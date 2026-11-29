@@ -309,7 +309,7 @@
     const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
     const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const loadImg = loadImgP;   // 🧰 js/util.js
-    /* 🧩 상자 하나 = svg foreignObject 한 조각 (진짜 css · 글꼴 · 상자 나무) → { fo, SW, SH, M, slow } · 굽기(bake)와 🎨 그림판 저장(padpaint cssSvg · 굽지 않고 css 그대로 · 도련 11-30)이 같이 써요
+    /* 🧩 상자 하나 = svg foreignObject 한 조각 (진짜 css · 글꼴 · 상자 나무) → { fo, SW, SH, M, slow } · 굽기(bake)가 써요 (⚠ 저장할 svg 안에 그대로 넣는 건 아이패드 사파리에서 안 보여서 안 써요 · 도련 11-30 시험)
        o.cls = 상자 이름 (한 svg 에 여럿이면 서로 다르게) · o.live = 움직임 그대로 (아니면 첫 장면에 멈춰요) · o.extra = 더 붙일 css */
     async function foOf(L, w, h, o) {
         o = o || {}; const cls = o.cls || 'cbx', S = '.' + cls;
@@ -355,7 +355,7 @@
     async function settle(ms = 8000) { const t0 = Date.now(); while (pend > 0 && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 40)); }
 
     const bakeWith = (L, w, h, extra) => bake(L, 'x', w, h, extra);   // 🎬 안에 든 상자 움직임 저장용 (그 상자만 · 그 상자 빼고 · padpaint cssSvg · 1324)
-    window.CB = { filterOf: null, bakeWith, foOf, cname, walk, partsOf, usedCls, htmlOf, hasAnimAll, PART, faceCss, FN, SIMPLE, GROUPS, LAYER, KO, FONTS, KP, DEF, OFF, PROP, fresh, ok, get, set, clone, decls, cssText, styleText, hasAnim, keyframes, paint, settle, expand,
+    window.CB = { filterOf: null, bakeWith, cname, walk, partsOf, usedCls, htmlOf, hasAnimAll, PART, faceCss, FN, SIMPLE, GROUPS, LAYER, KO, FONTS, KP, DEF, OFF, PROP, fresh, ok, get, set, clone, decls, cssText, styleText, hasAnim, keyframes, paint, settle, expand,
         get busy() { return pend; }, get tainted() { return tainted; },
         set onImg(f) { onImg = f; }, set onErr(f) { onErr = f; } };
 })();

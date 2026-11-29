@@ -1759,7 +1759,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return { s: bg + L.shapes.filter(q => !q.h).map(one).join(''), text: txt.join('') };
     }
     /* ---- 🧩 css 블록 상자 → svg ---- */
-    let foN = 0;                                                               // 🧩 CSS 그대로 넣는 상자 이름 (한 svg 안에서 서로 다르게)
     const CSS_SIMPLE = ['background-color', 'linear-gradient', 'border-radius', 'border', 'opacity', 'shadow', 'animation', 'transform-origin'];
     function cssAnim(L, D, K) {                                                // 🎬 움직임 (돌기 · 크기 · 옮기기 · 진하기만 · 나머지는 첫 장면 그대로)
         const A = CB.expand(L.blocks).filter(c => c.t === 'animation'); let part = false; if (!A.length) return '';
@@ -1775,12 +1774,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const simple = !String(L.text || '').trim() && !(L.kids || []).length && !CB.expand(L.pfl).length && !CB.expand(L.pfn).length && !CB.expand(L.pb).length && !CB.expand(L.pa).length && cards.every(c => CSS_SIMPLE.includes(c.t))
             && cards.filter(c => c.t === 'linear-gradient').every(c => !c.L || (c.L.sz === 'auto' && c.L.rep === 'repeat' && !+c.L.x && !+c.L.y)) && cards.filter(c => c.t === 'shadow').length <= 1 && !(first('shadow') && (first('shadow').v.inset || first('shadow').v.s.n))
             && (!first('border') || ['solid', 'dashed', 'dotted'].includes(first('border').v.s)) && (!first('border-radius') || first('border-radius').v.r.u === 'px' || first('border-radius').v.r.u === '%');
-        if (!simple && CB.foOf && !cards.some(c => c.t === 'svg-filter' && c.v.ref)) {   // 🧩 CSS 그대로 = 굽지 않아요 (도련 11-30 · 10~1000배 작아요 · 움직임도 모두 그대로 · svg 필터를 쓰는 상자만 예전처럼 구워요)
-            const F = await CB.foOf(L, w, h, { cls: 'cbx' + (++foN), live: true });
-            if (CB.hasAnimAll(L)) D.anim = true;
-            return `<g transform="translate(${n1(a - F.M)} ${n1(b - F.M)})">${F.fo}</g>`;
-        }
-        const anim = cssAnim(L, D, K);
+        const anim = cssAnim(L, D, K);   // ⚠ CSS 그대로 svg 안에 (foreignObject) 는 아이패드 사파리에서 그림이 안 보이고 씰 테두리도 안 붙어서 안 써요 (도련 11-30 시험)
         let inner, gx, gy;
         if (simple) {                                                           // ▣ svg 네모로 그대로
             const R = first('border-radius'), rx = R ? (R.v.r.u === '%' ? w * R.v.r.n / 100 : R.v.r.n) : 0, ry = R ? (R.v.r.u === '%' ? h * R.v.r.n / 100 : R.v.r.n) : 0, rr = `${rx ? ` rx="${n1(Math.min(rx, w / 2))}"` : ''}${ry ? ` ry="${n1(Math.min(ry, h / 2))}"` : ''}`;
