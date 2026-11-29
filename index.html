@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202611291850">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202611291907">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202611291850', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202611291907', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -67,6 +67,7 @@
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
     <link rel="stylesheet" href="css/roomexit.css?v=7733b9ef62">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/stickershare.css?v=3e6314d40e">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -660,6 +661,7 @@
                 <button class="svc-cat" type="button" id="moveRoom" data-place="room" onclick="closeModal('moveModal'); deskGoRoom()"><span class="svc-cat-icon">🚪</span><b>내 방</b><small>책상으로 돌아가기</small></button>   <!-- 🏪 가게 안에서 열면 이 칸 (js/desk.js deskMoveOpen) -->
                 <button class="svc-cat" type="button" id="moveShop" data-place="shop" onclick="closeModal('moveModal'); deskLeave(); deskRun('shop')"><span class="svc-cat-icon">🏪</span><b>기본상품 샵</b><small>스티커 · 소품 받기</small></button>
                 <button class="svc-cat" type="button" id="moveBooth" data-place="booth" onclick="closeModal('moveModal'); deskLeave(); openBoothPlace()"><span class="svc-cat-icon">📸</span><b>포토부스</b><small>스티커 만들기</small></button>   <!-- 📸 도련 11-08 · js/boothroom.js -->
+                <button class="svc-cat" type="button" id="moveShare" data-place="share" onclick="closeModal('moveModal'); deskLeave(); openStickerShare()"><span class="svc-cat-icon">🌈</span><b>스티커 공유</b><small>만든 스티커 나누기 · 받기</small></button>   <!-- 🌈 도련 11-29 · js/stickershare.js -->
                 <div id="moveCafe" style="display: contents">   <!-- ☕ 이동 칸들 (예전 카페 목록 창 #svcCats 는 영구 삭제 · 도련 11-10 · 여기가 원본) -->
                     <button class="svc-cat" type="button" id="svcCatDaily" data-place="cal" data-nw-any="coin" data-ico="cal" onclick="svcOpenCat('daily')"><span class="svc-cat-icon">🌱</span><b>벽걸이 달력</b><small>출석 · 생리 · D-day</small></button>
                     <button class="svc-cat" type="button" data-nw="coin" data-ico="gift" data-place="gacha" onclick="openRandomBox()"><span class="svc-cat-icon">🎁</span><b>문방구 캡슐기계</b><small>코인으로 스티커 뽑기</small></button>   <!-- 🎁 🌷 달력에서 빼서 따로 (도련 10-31) -->
@@ -769,7 +771,7 @@
     <script src="js/gdtry.js?v=785f081008"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=9d8d47acf2"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=6ab8ce7130"></script>
-    <script src="js/desk.js?v=c5bfd98fcc"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/desk.js?v=9cace9ac52"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/roomexit.js?v=64de6cb98b"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskpaint.js?v=3a2e8eae6f"></script>
     <script src="js/deskcustom.js?v=ee211a3bda"></script>   <!-- 🎨 소품 꾸미기 창 (색칠 + 불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->   <!-- 🎨 책상 소품 꾸미기 (칠하기 · 이미지 붙이기) -->
@@ -885,7 +887,8 @@
     <script src="js/own.js?v=8dd9f82f05"></script>   <!-- 🎒 유한 스티커 : 내 종이 저장 · 한 번 쓰면 영원히 사라져요 -->
     <script src="js/basket.js?v=74aca8863b"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품 샵 -->
     <script src="js/stktray.js?v=697d373956"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->
-    <script src="js/itemshare.js?v=48b92b95db"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
+    <script src="js/itemshare.js?v=762e9e6557"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
+    <script src="js/stickershare.js?v=b3951c67e9"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/스티커공유서버 · Cloudflare) -->
     <script src="js/shopscene.js?v=21ba2f88eb"></script>
     <script src="js/anime.js?v=7617816265"></script>   <!-- 🎬 애니 스타일 : SVG 그림을 단색 · 파스텔 선으로 (css/anime.css) -->   <!-- 🏪 기본상품 샵 가게 (문 → 연핑크 → 가게 안) -->
     <script src="js/pagedone.js?v=4b1189f616"></script>   <!-- ✅ 다이어리 페이지 완료 : 완료 전 = 이 기기에만 · 완료 = 드라이브에 한 번 · 완료한 페이지는 고칠 수 없어요 -->

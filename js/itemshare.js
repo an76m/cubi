@@ -6,6 +6,7 @@
    - 📥 불러오기 : 공용 포장을 열고 → 이 계정에서 이미 불러온 파일 번호면 거절 (같은 파일로 두 개 만들기 막기)
        → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (칠한 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요)
        불러온 파일 번호는 설정 / 책상설정.json (🔐) 'diary_share_got' 에 기억해요
+   - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 같은 묶음 번호(t)는 한 번만
    - 파일 모양 : { malang_share: 1, kind, by, d: 공용 포장 } · 예전 공유 파일(malang_sticker · 포장 없음)은 안 받아요 (개발 중 · 옮기는 코드 없음) */
 
         /* 🙈 공유 스위치 (도련 11-10) : 지금은 💻 📲 📱 모두 숨김 · 카페 = 만든 스티커 선보이기 · 공유 = 나중에 🚪 이동 › 다꾸러 광장에서
@@ -29,8 +30,8 @@
             if (paid) showMsg(`📤 저장했어요.<br><span style="font-size:12px;color:#777;">내가 만들지 않은 것 ${paid}개는 빼고 저장했어요.</span>`);   // paid = 빠진 수
             return true;
         }
-        /* 📤 스티커 종이들 (id = 종이 id) : 남은 칸 · 수량만 */
-        async function ishSaveStickers(ids, defName) {
+        /* 📤 스티커 종이들 (id = 종이 id) → 공용 포장에 넣을 것 { items, paid } : 남은 칸 · 수량만 · ✂️ 내가 만든 것만 (📤 공유 파일 · 🌈 스티커 공유 js/stickershare.js 같이) */
+        async function ishStickerItems(ids) {
             const items = []; let paid = 0;
             for (const id of ids) {
                 const r = await ownSheet(id); if (!r) continue;
@@ -43,8 +44,9 @@
                 if (!it.imgs.length) continue;
                 items.push(it);
             }
-            return ishSave('sticker', items, defName || '스티커', paid);
+            return { items, paid };
         }
+        async function ishSaveStickers(ids, defName) { const r = await ishStickerItems(ids); return ishSave('sticker', r.items, defName || '스티커', r.paid); }
         /* 📤 책상 소품 하나 (u) : 칠한 그림째 */
         async function ishSaveDesk(u) {
             const o = DK.items.find(x => x.u === u); if (!o) return false;
@@ -60,17 +62,22 @@
             inp.click();
         }
         async function ishImport(f) {
-            let o = null, body = null;
+            let o = null;
             try { o = JSON.parse(await f.text()); } catch (e) {}
-            if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.' + (o && (o.malang_sticker || o.malang_skin || o.malang_pattern) ? '<br><span style="font-size:12px;color:#777;">예전 방식 파일이라 받을 수 없어요.</span>' : '')); return; }
+            return ishReceive(o);
+        }
+        /* 📥 공용 포장 받기 (📥 공유 파일 · 🌈 스티커 공유 js/stickershare.js 같이) → 받은 수 (못 받으면 0 · 알림은 여기서) */
+        async function ishReceive(o, board) {                                // board = 🌈 스티커 공유에서 받음 (말만 달라요)
+            let body = null;
+            if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.' + (o && (o.malang_sticker || o.malang_skin || o.malang_pattern) ? '<br><span style="font-size:12px;color:#777;">예전 방식 파일이라 받을 수 없어요.</span>' : '')); return 0; return 0; }
             try { body = await ownUnlock(o.d, ISH_WHO); } catch (e) { body = null; }
-            if (!body || !body.t || !Array.isArray(body.items) || !ISH_NAME[body.kind]) { showMsg('⚠ 공유 파일이 깨졌어요.'); return; }
+            if (!body || !body.t || !Array.isArray(body.items) || !ISH_NAME[body.kind]) { showMsg('⚠ 공유 파일이 깨졌어요.'); return 0; }
             const got = ishGot();
-            if (got.includes(body.t)) { showMsg('📥 이미 불러온 파일이에요.<br><span style="font-size:12px;color:#777;">같은 파일로는 한 번만 받을 수 있어요.</span>'); return; }
+            if (got.includes(body.t)) { showMsg(board ? '📥 이미 받은 스티커예요.<br><span style="font-size:12px;color:#777;">같은 스티커는 한 번만 받을 수 있어요.</span>' : '📥 이미 불러온 파일이에요.<br><span style="font-size:12px;color:#777;">같은 파일로는 한 번만 받을 수 있어요.</span>'); return -1; }   // -1 = 이미 받은 묶음
             let n = 0, skip = 0;
             try {
                 if (body.kind === 'sticker') {
-                    if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return; }
+                    if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return 0; }
                     for (const it of body.items) {
                         if (!it || typeof it.k !== 'string' || !Array.isArray(it.imgs)) { skip++; continue; }
                         await ownTake({ k: it.k, from: 'share', by: body.by, nm: it.nm, ts: it.ts, baked: it.baked, imgs: it.imgs, wh: it.wh, x: it.x, q0: it.q0, b: it.b, th: it.th, noTh: !it.th });
@@ -87,5 +94,6 @@
             const where = body.kind === 'sticker' ? '✨ 스티커 → 서랍' : body.kind === 'desk' ? '📦 소품 보관함' : '🗄️ 문구함';
             showMsg(n ? `📥 받았어요! ${ISH_NAME[body.kind]} ${n}개${body.by ? ` <small>(by ${String(body.by).replace(/[<>&]/g, '')})</small>` : ''}<br><span style="font-size:12px;color:#777;">${where}에 넣었어요${skip ? ` · 이미 있는 ${skip}개는 건너뛰었어요` : ''}</span>`
                 : `받을 것이 없었어요${skip ? ` (이미 있는 ${skip}개)` : ''}.`);
+            return n;
         }
-        window.ishSaveStickers = ishSaveStickers; window.ishSaveDesk = ishSaveDesk; window.ishPick = ishPick; window.ishImport = ishImport;
+        window.ishSaveStickers = ishSaveStickers; window.ishStickerItems = ishStickerItems; window.ishPack = ishPack; window.ishReceive = ishReceive; window.ishSaveDesk = ishSaveDesk; window.ishPick = ishPick; window.ishImport = ishImport;
