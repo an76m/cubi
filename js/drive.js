@@ -28,7 +28,6 @@
                               (권마다 집게 · 구멍 · 링 · 꺼낸 장 = 그 권 폴더 / 상태.json · 982)
                               _내정보N.json    🔐 잠금 · 별명 · 생년월일 · 연락처 (개인정보)
                               (_백업.json      없앴어요 · 1272 · 목록이 없어지면 받은- · 종이 파일 · 장부로 되살려요)
-                      / 휴지통 / …                                      🗑 앱 휴지통 : 지운 것 · 덮어쓰기 전 모습 (js/trash.js · 30일 뒤 앱이 영구 삭제 · 구글 휴지통 안 써요)
            - 폴더가 없으면 저장할 때 자동으로 만들어요 · 같은 이름 폴더가 둘이면 먼저 만든 쪽으로 합쳐요
            - 📱 한 기기 기준 (1275 · 도련 11-17) : 올리기 전에 다른 기기를 묻거나 합치지 않아요 · 다른 기기 것은 켤 때 · 돌아올 때 구글 changes 로 받아요
            - 개발 중이라 예전 폴더(다꾸 · 스티커 · 다이어리 · 카페 …)에서 옮기는 코드는 없어요
@@ -96,7 +95,7 @@
             day: '날짜형바인더', dayNote: '날짜형노트', note: '페이지노트', binder: '페이지바인더',   // 📔 다이어리 종류 (도련 10-28 · 나중 날짜형노트)
             desk: '소품', gd: '문구', diary: '다이어리',   /* 📔 📕 다이어리 = 폴더 하나 · 한 권 = 그 안의 폴더 하나 (날짜형 · 페이지형 모두 · 도련 11-07) */   /* 🪑 ✏️ 소품 · 문구 = 폴더 하나씩 (도련 11-07 · 종류가 섞여 있어요 · 종류는 파일 안 상품 id · 벽지 · 책상판도 소품) */
             pattern: '배경지', noteCover: '노트',   /* 📓 내가 만든 노트 한 권 설계도 (표지 + 내지 · 도련 11-07 이름 고침) */ emptyBook: '빈스티커첩',   /* 📥 받은 스티커바인더 · 이형지북 = 한 폴더 (종류 없이 · 도련 11-08 · 🧩 바인더 재료는 다이어리 / _바인더재료목록.json) */
-            stkList: '스티커목록', design: '도안', doll: '인형돌', puppet: '인형극',   /* 📐 내 도안 = 내가 만든 스티커 원본 (쓰면 안 사라져요 · 한 장 더 찍기 · 도련 11-09 · js/own.js ownDesign*) */   /* 👧 꾸미기용 아바타 인형 = 인형돌 (책상 소품 인형 = DESK_DIRS.doll '인형' · 도련 11-04) */ settings: '설정', trash: '휴지통'
+            stkList: '스티커목록', design: '도안', doll: '인형돌', puppet: '인형극',   /* 📐 내 도안 = 내가 만든 스티커 원본 (쓰면 안 사라져요 · 한 장 더 찍기 · 도련 11-09 · js/own.js ownDesign*) */   /* 👧 꾸미기용 아바타 인형 = 인형돌 (책상 소품 인형 = DESK_DIRS.doll '인형' · 도련 11-04) */ settings: '설정'
         };
         /* 🪑 ✏️ 물건 종류 폴더 (도련 10-27 : 무료 · 유료 · 이벤트 · 공유받은 것 · 내가 만든 것 모두 종류가 같으면 같은 폴더) · 가질 때 생겨요 */
         /* ⚠ pencup 폴더 = '연필꽂이' 그대로 (화면 이름만 펜꽂이 · 도련 11-03) */
@@ -120,7 +119,7 @@
         const diagDev = (() => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } })();
         const diagVer = () => { try { return (document.querySelector('meta[name="app-version"]') || {}).content || ''; } catch (e) { return ''; } };   // 앱 버전 (파일 ?v= 는 지문이라 meta 로 · 1442)
         function diagWho() {                                                     // 누가 불렀는지 (함수 이름 두 개)
-            const L = String(new Error().stack || '').split('\n').slice(1).map(l => (/at (?:async )?([\w$.]+) /.exec(l) || [])[1]).filter(n => n && !/^(diag|diagWho|driveTrash|ownFileKill|Object\.|Promise|new |eval|async$)/.test(n));
+            const L = String(new Error().stack || '').split('\n').slice(1).map(l => (/at (?:async )?([\w$.]+) /.exec(l) || [])[1]).filter(n => n && !/^(diag|diagWho|driveKill|ownFileKill|Object\.|Promise|new |eval|async$)/.test(n));
             return L.slice(0, 2).join('<');
         }
         function diag(e, o) {
@@ -416,7 +415,7 @@
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / _목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
-            dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone', 'diary_dy_bin'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / _목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
+            dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / _목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
             bmown: ['diary_cover_own', 'diary_refill_own'],                                                   // 🧩 다이어리 / _바인더재료목록.json (표지 · 내지)
             esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / _목록.json (📒 바인더 · 🤍 이형지북)
             bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / _목록.json (💤 lazy)
@@ -426,9 +425,8 @@
         const DESK_WHICH = Object.keys(DESK_FILE_KEYS), DESK_KEYS = [].concat(...Object.values(DESK_FILE_KEYS));
         const isDeskFile = w => DESK_WHICH.includes(w);
         /* 🚛 영구삭제 칸 (도련 11-11 · 상품은 버리면 쓰레기차 = 바로 영구 삭제 · 되살리기 없음) : 그 종류 목록 파일 안 🔐 { u: 상품 번호, at } · 영원히 남아요
-           - '목록이 정답' : 두 기기 목록을 합칠 때 영구삭제 칸은 늘 양쪽을 모두 (지워지지 않아요) → 그 번호가 가진 목록에 남아 있으면 빼요 (영구삭제 > 휴지통 > 사용 중)
-           - 📔 쓴 다이어리의 휴지통 칸 diary_dy_bin 도 같은 파일 (쓴 다이어리 = 기록이 묶여 있어 30일 · js/dyyear.js) */
-        const GONE_OF = { dkown: { g: ['diary_dk_gone'], l: ['diary_desk_own', 'diary_skin_own'] }, gdown: { g: ['diary_gd_gone'], l: ['diary_gd_own'] }, dyown: { g: ['diary_dy_gone', 'diary_dy_bin'], l: ['diary_own'] }, bgown: { g: ['diary_bg_gone'], l: ['diary_bg_own'] } };
+           - '목록이 정답' : 두 기기 목록을 합칠 때 영구삭제 칸은 늘 양쪽을 모두 (지워지지 않아요) → 그 번호가 가진 목록에 남아 있으면 빼요 (영구삭제 > 사용 중) */
+        const GONE_OF = { dkown: { g: ['diary_dk_gone'], l: ['diary_desk_own', 'diary_skin_own'] }, gdown: { g: ['diary_gd_gone'], l: ['diary_gd_own'] }, dyown: { g: ['diary_dy_gone'], l: ['diary_own'] }, bgown: { g: ['diary_bg_gone'], l: ['diary_bg_own'] } };
         const GONE_KEYS = ['diary_dk_gone', 'diary_gd_gone', 'diary_dy_gone', 'diary_bg_gone'];
         const goneArr = v => { if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } } return Array.isArray(v) ? v.filter(x => x && typeof x.u === 'string') : []; };
         function goneUnion(k, theirs) {                                            // 이 기기가 고친 영구삭제 칸 + 다른 기기 것 = 모두
@@ -558,7 +556,7 @@
         function ledgerRetire(ids) { if (!lgLive()) return; LG.d.retired = [...new Set(LG.d.retired.concat(ids))].filter(x => x !== LG.d.root); ledgerSave(); }
         window.ledgerMix = ledgerMix; window.ledgerInfo = () => (LG.ok ? JSON.parse(JSON.stringify(LG.d)) : null);
         window.ledgerFlush = async () => { if (!LG.ok) return; ledgerSave(); await new Promise(ok => setTimeout(ok, 1700)); await LG.q; };   // 🧪 시험용 (기다렸다 저장까지)
-        function goneScrub(which) {                                                // 가진 목록에 남은 영구삭제 · 휴지통 번호를 빼요 (오래된 기기가 덮어쓴 것)
+        function goneScrub(which) {                                                // 가진 목록에 남은 영구삭제 번호를 빼요 (오래된 기기가 덮어쓴 것)
             const G = GONE_OF[which]; if (!G) return;
             G.g.forEach(k => { if (!GONE_KEYS.includes(k) || !lgLive()) return; const cur = goneArr(store.getItem(k)), all = ledgerMix(k, cur); if (all.length > cur.length) goneUnion(k, all); });   // 📒 장부의 영구삭제도 (바꿔치기한 예전 파일)
             const ids = new Set(); G.g.forEach(k => goneArr(store.getItem(k)).forEach(x => ids.add(x.u)));
@@ -664,7 +662,7 @@
             return SEAL_RE.test(t) ? sealOpen(t) : t;                         // 🔐 잠긴 json 은 열어서 글로 (도련 11-11)
         }
         /* 🔐 드라이브에 저장되는 모든 json 은 잠가요 (도련 11-11 · 사용자가 열어 보거나 고칠 수 없게) : 계정 열쇠 (🏠 로그인 없이 = 'device' · js/own.js ownSealText)
-             - 올릴 때 (driveUpsert) 잠그고 · 읽을 때 (readFileText) 열어요 → 일기 · 휴지통 · 인형 · 인형극 · 도안 · 설정 · 검색 … 부르는 쪽은 그대로
+             - 올릴 때 (driveUpsert) 잠그고 · 읽을 때 (readFileText) 열어요 → 일기 · 인형 · 인형극 · 도안 · 설정 · 검색 … 부르는 쪽은 그대로
              - 이미 잠긴 것 (ownLock {"v":1,"d"} · 스티커 · 목록 …) 은 그대로 · 못 열면 'corrupt' (덮어쓰지 않아요)
              - 예전에 글 그대로 저장한 파일은 sealOld 가 조금씩 잠가요 (잠근 뒤 다시 읽어 같은지 확인 · 다르면 원래대로) */
         const SEAL_RE = /^\{"mlk":1,"d":"/, LOCK_RE = /^\{"v":1,"d":"[A-Za-z0-9+/=]*"\}$/;
@@ -788,8 +786,7 @@
             rootPickP.catch(() => { rootPickP = null; });
             return rootPickP;
         }
-        /* 🗑 앱 휴지통 (도련 11-11 : 앱에서 지운 건 모두 앱 휴지통 · 구글 휴지통에 넘기지 않아요 · js/trash.js appTrash) : why 'u' 사용자 것 (🗑 화면) · 'a' 앱이 정리한 중복 (숨김) */
-        const toTrash = (id, path, why, old) => window.appTrash ? appTrash(id, path || '', why || 'u', old) : driveTrash(id);
+        /* 🔥 지우기 = 늘 바로 영구 삭제 (도련 11-29 · 앱 휴지통 · 구글 휴지통 없음) */
         const driveKill = id => gfetch(`${DRIVE_API}/${id}`, { method: 'DELETE' }).then(r => { if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status); });   // 🔥 영구 삭제 (빈 폴더처럼 담을 게 없는 것)
         /* 같은 이름 폴더 합치기 : 나중 폴더 안의 것을 모두 먼저 폴더로 옮기고, 빈 폴더는 영구 삭제 (11-11)
            (옮긴 것 중 또 같은 이름 폴더가 생기면 그 폴더를 열 때 다시 합쳐져요) */
@@ -1036,7 +1033,7 @@
             const { by: B, sealed } = await chunkFit(over => chunkSplit(which, over), seal, D.of);   // 📏 빗나가면 그 자리에서 다시 나눠요
             for (const n of [...new Set([...B.keys(), ...D.files.keys()])].sort((a, b) => a - b)) {
                 const cur = D.files.get(n), x = sealed.get(n);
-                if (!B.has(n)) { if (cur && n > 1) { await toTrash(cur.id, F.name + n + '.json', 'a'); D.files.delete(n); } continue; }   // 다 빠진 뒤쪽 파일 (앱 정리 · 숨김)
+                if (!B.has(n)) { if (cur && n > 1) { await driveKill(cur.id); D.files.delete(n); } continue; }   // 다 빠진 뒤쪽 파일 (앱 정리 · 숨김)
                 if (!x) { if (cur && (cur.modifiedTime || '') > mt) mt = cur.modifiedTime; continue; }   // 그대로
                 const name = F.name + n + '.json'; let saved;
                 try { saved = await driveUpsert(dir, name, cur && cur.id, x.up, true); }
@@ -1327,13 +1324,6 @@
             return mineWrote(j);
         }
 
-        async function driveTrash(fileId) {
-            diag('trash', { id: fileId });
-            const res = await gfetch(`${DRIVE_API}/${fileId}?fields=id`, {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ trashed: true })
-            });
-            if (!res.ok && res.status !== 404) throw await driveFail(res, 'trash');
-        }
 
 
 
@@ -1431,15 +1421,14 @@
             await dayDupFix(idx, name, key);
             const f = idx.files.get(name);
             const cur = f && f.id ? f : null;                                       // 📱 한 기기 기준 (도련 11-17) : 아는 파일에 바로 (올리기 전에 다른 기기를 묻지 않아요 · 돌아올 때 checkRemote)
-            if (val === null) {                                                     // 내용을 모두 지운 날 → 파일은 휴지통으로
-                if (cur) await (window.appTrashDay ? appTrashDay(key, cur.id) : driveTrash(cur.id));   // 🗑 앱 휴지통 (그날 내용 · 30일)
+            if (val === null) {                                                     // 내용을 모두 지운 날 → 파일은 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
+                if (cur) await driveKill(cur.id);
                 idx.files.delete(name); drive.dayMeta.set(key, '');
                 return;
             }
             let saved;
             try { saved = await driveUpsert(idx.folderId, name, cur && cur.id, val); }    // 있으면 덮어쓰기, 없으면 새 파일
             catch (e) { if (!(e && e.code === 'gone' && cur)) throw e; idx.files.delete(name); saved = await driveUpsert(idx.folderId, name, null, val); }   // 그 사이 지워진 파일 → 새로
-            if (dk0 && dk0.b && window.dyyUsedMark) dyyUsedMark(dk0.b);             // ✍️ 한 번 꾸미면 영원히 '쓴 다이어리' (도련 11-11 · 표지도)
             idx.files.set(name, { id: saved.id, name, modifiedTime: saved.modifiedTime });
             drive.dayMeta.set(key, saved.modifiedTime);
         }
@@ -1814,7 +1803,6 @@
                     const cur = store.getItem(k), mine = days[k];
                     if (cur === mine) continue;
                     if (cur !== null && !(await showAsk(`📅 <b>${dayLabel(dk)}</b>은 드라이브에도 일기가 있어요.<br>어느 쪽을 남길까요?<br><span style="font-size:12px;color:#777;">고르지 않은 쪽은 사라져요.</span>`, '👤 게스트로 쓴 것', '☁ 드라이브 것'))) continue;
-                    if (cur !== null && cur !== mine && window.trashKeepDay) await trashKeepDay(k, cur);   // 🗑 드라이브 것은 휴지통에
                     store.setItem(k, mine); moved++;
                 }
                 left = next;

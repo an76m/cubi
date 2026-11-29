@@ -5,7 +5,7 @@
    - 다이어리(말랑달콤/다이어리)와는 다른 폴더라서 일기·설정 저장과 서로 영향을 주지 않아요.
    - 저장할 때만 그 인형 파일 하나를 올려요. (설정을 바꿀 때마다 인형까지 올라가지 않음)
    - 로그인 없이 둘러보기(게스트)일 때는 이 기기(브라우저)에만 저장해요.
-   ※ 저장 코드(drive.js)의 getFolder · driveList · readFileText · driveUpsert · driveTrash 를 그대로 사용
+   ※ 저장 코드(drive.js)의 getFolder · driveList · readFileText · driveUpsert · driveKill 을 그대로 사용
    ※ 파일 불러오는 순서: … → pattern-maker → doll-render → doll-store → doll-room → service */
 
         const DOLL_FOLDERS = {
@@ -122,7 +122,7 @@
             }
             const prev = list.find(e => e.id === saved.id);
             if (prev && prev.name !== fname) await dollRenameFile(saved.id, fname);        // 이름을 바꿨으면 파일 이름도
-            if (origId && origId !== saved.id) { try { const o = list.find(e => e.id === origId); await (window.appTrash ? appTrash(origId, DOLL_FOLDERS.deco.concat((o && o.name) || '인형.json').join('/'), 'u', 1) : driveTrash(origId)); } catch (e) {} }   // 다른 인형을 덮어썼으면 원래 파일은 🗑 앱 휴지통으로 (도련 11-11)
+            if (origId && origId !== saved.id) { try { await driveKill(origId); } catch (e) {} }   // 다른 인형을 덮어썼으면 원래 파일은 🗑 앱 휴지통으로 (도련 11-11)
             dollCache.list = [{ id: saved.id, name: fname, doll: d, time: Date.parse(saved.modifiedTime) || now }].concat(list.filter(e => e.id !== saved.id && e.id !== origId));
             if (cur && !targetId) dollCache.list = null;   // 다른 기기 인형이 섞였으니 다음에 새로 읽어요
             return { id: saved.id, doll: d };
@@ -135,15 +135,14 @@
             if (!res.ok) throw new Error('rename ' + res.status);
         }
 
-        /* ---------- 지우기 (🗑 앱 휴지통 · 30일 · 도련 11-11) ---------- */
+        /* ---------- 지우기 (🔥 바로 영구 삭제 · 도련 11-29) ---------- */
         async function deleteDoll(id) {
             const list = await listDolls();
             if (!dollUseDrive()) {
                 const next = list.filter(e => e.id !== id);
                 writeGuestDolls(next); dollCache.list = next; return;
             }
-            const ent = list.find(e => e.id === id);
-            await (window.appTrash ? appTrash(id, DOLL_FOLDERS.deco.concat((ent && ent.name) || '인형.json').join('/'), 'u') : driveTrash(id));   // 🗑 앱 휴지통 (도련 11-11)
+            await driveKill(id);                                                // 🔥 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
             dollCache.list = list.filter(e => e.id !== id);
         }
 

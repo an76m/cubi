@@ -758,7 +758,7 @@
             name: e => `🪑 ${(dkCat(e.o.id) || {}).name || '책상 소품'}`,
             restore: async e => {
                 if (!dkCat(e.o.id)) throw new Error('gone');
-                if (DK.partial) await dkOwnReady();                               // 💤 먼저 가진 것 목록 (못 읽으면 에러 → 휴지통에 그대로)
+                if (DK.partial) await dkOwnReady();                               // 💤 먼저 가진 것 목록 (못 읽으면 에러)
                 const back = Object.assign({ at: 'box', x: 0, y: 0 }, e.o);
                 if (!DK.items.some(x => x.u === back.u)) DK.items.push(back);
                 if (DK.edit && DK.back) { const b = JSON.parse(DK.back.items); if (!b.some(x => x.u === back.u)) { b.push(back); DK.back.items = JSON.stringify(b); } }
@@ -842,7 +842,7 @@
             const fill = Math.max(0, DK_BOX_MIN - (none ? 1 : 0) - cells.length);
             const o = rows.find(x => x.u === DK.boxSel);
             const act = o ? (o.at === 'box' ? `<button type="button" class="btn primary" onclick="deskPut('${o.u}', 'desk')">🪑 책상에 놓기</button>` : `<button type="button" class="btn" onclick="deskPut('${o.u}', 'box')">📦 넣기</button>`)
-                + `<button type="button" class="btn iv-del" onclick="deskDiscard('${o.u}')" aria-label="휴지통">🗑</button>` : '';
+                + `<button type="button" class="btn iv-del" onclick="deskDiscard('${o.u}')" aria-label="버리기">🗑</button>` : '';
             box.innerHTML = `<div class="iv-body"><div class="iv-side">${side}</div><div class="iv-box"><div class="iv-in">${none}${cells.join('')}${'<span class="iv-c empty"></span>'.repeat(fill)}</div>`
                 + `<div class="iv-name">${o ? `<b>${dkName(o)}</b><small>${o.at === 'desk' ? '🪑 책상 위' : '📦 보관 중'}</small>` : ''}</div>${o ? `<div class="iv-foot">${act}</div>` : ''}</div></div>`;
             const sd = box.querySelector('.iv-side'); if (sd && sTop != null) sd.scrollTop = sTop;   // 왼쪽 목록은 보던 자리 그대로
@@ -906,7 +906,7 @@
                 /* 기능을 하나도 연결하지 않아도 ✔ 확인 돼요 (도련 10-31 · 🛠 책상 꾸미기는 책상 오른쪽 위 버튼으로 늘 열려요) */
                 const fn = DK.editFn, gone = JSON.parse(DK.back.items).filter(b => !DK.items.some(x => x.u === b.u));
                 DK.edit = false; dkSave();
-                if (gone.length) dkBin(gone).then(() => binTold(''));   // 🗑 버린 소품 → 휴지통 (js/bin.js)
+                if (gone.length) dkBin(gone).then(() => binTold(''));   // 🚛 버린 소품 = 바로 영구 삭제 (js/bin.js)
                 if (typeof prefSet === 'function') prefSet(DK_FN_KEY, DK_FN_LOCAL, fn);
                 dkArtCommit();                                                    // 🎨 색칠 · 🖼 사진 미리 보기 → 진짜 저장 (💾 저장 중)
             } else {

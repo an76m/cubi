@@ -275,10 +275,10 @@
                 card.title = p.name || '';
                 card.append(sw);
                 card.onclick = () => { if (!patSwiped) selectBgPattern(p.id); };
-                if (p.u) {                                                     // 🌈 받은 배경지 : 🗑 버리기 (휴지통 30일 · js/bgown.js)
+                if (p.u) {                                                     // 🌈 받은 배경지 : 🗑 버리기 (바로 영구 삭제 · js/bgown.js)
                     const wrap = document.createElement('div'); wrap.className = 'pat-item-wrap';
                     const acts = document.createElement('div'); acts.className = 'pat-actions';
-                    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = '🗑'; del.title = '휴지통';
+                    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = '🗑'; del.title = '버리기';
                     del.onclick = () => bgoDiscard(p.u);
                     acts.append(del); wrap.append(card, acts); frag.appendChild(wrap);
                 } else if (p.tier === 'my') {                                  // 내가만든 : 🗑 삭제
@@ -1381,7 +1381,7 @@
         const cabKinds = g => (g === 'knife' ? (window.skKinds ? skKinds() : []) : (window.rlKinds ? rlKinds() : []));
         const cabK = id => gdSuf(id);
         const cabAll = g => GD_TOOL.includes(g) ? cabKinds(g).map(t => g + '-' + t.id) : gdOwn(g);   // 🏪 기본상품 샵에 있는 모든 디자인
-        /* ✏️ 내 문구 (도련 10-27) : 처음엔 🎁 핀셋 + 필기구 5 (GD_STARTER · 도련 11-01) · 나머지는 🏪 기본상품 샵 '문구'에서 받고 · 서랍 속 🗑 버리기로 버려요 (→ 휴지통 30일 · gdBin)
+        /* ✏️ 내 문구 (도련 10-27) : 처음엔 🎁 핀셋 + 필기구 5 (GD_STARTER · 도련 11-01) · 나머지는 🏪 기본상품 샵 '문구'에서 받고 · 서랍 속 🗑 버리기로 버려요 (→ 바로 영구 삭제 · gdBin)
            저장 : 문구 / 🔐 _목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은- 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/desk.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
                   🎁 처음 선물 = 목록 한 줄만 (from 선물 · 받은- 파일 없음 · 버리면 목록에서 빠져요)
                   문구 / 받은-<c>.json = 가진 문구 하나에 파일 하나 (종류가 섞여요 · GD_DIRS 는 이름 표 · 도련 11-07) (js/coll.js · 기본 · 유료 · 이벤트 · 공유 모두 같은 폴더)
@@ -1460,7 +1460,7 @@
                 const pg = Math.min(pages - 1, Math.max(0, cabPage[g] || 0));
                 const tray = open ? `<div class="gdc-tray" data-g="${g}"><div class="gdc-grid">${own.slice(pg * CAB_PER, pg * CAB_PER + CAB_PER).map(id => `<button type="button" class="gdc-it${id === main ? ' main' : ''}${cabIsOn(id) ? ' on' : ''}${cabBin === g ? ' bin' : ''}" onclick="${cabBin === g ? `gdCabBinTap('${id}')` : `gdCabItem('${g}', '${id}')`}"><span class="gdc-ic ${g}">${cabArt(id)}</span><small>${cabName(id)}</small>${gdCount(id) > 1 ? `<b class="gdc-n">×${gdCount(id)}</b>` : ''}</button>`).join('')}</div>${pages > 1
                     ? `<div class="gdc-pg"><button type="button" aria-label="앞 칸" onclick="gdCabPage('${g}', -1)"${pg ? '' : ' disabled'}>‹</button>${Array.from({ length: pages }, (_, i) => `<i${i === pg ? ' class="on"' : ''}></i>`).join('')}<button type="button" aria-label="다음 칸" onclick="gdCabPage('${g}', 1)"${pg < pages - 1 ? '' : ' disabled'}>›</button></div>` : ''}`
-                    + `<div class="gdc-binrow"><button type="button" class="gdc-bin${cabBin === g ? ' on' : ''}" onclick="gdCabBinMode('${g}')">${cabBin === g ? '✓ 다 했어요' : '🗑 휴지통'}</button><button type="button" class="gdc-shop" onclick="gdCabShop()">🏪 더 받기</button></div></div>` : '';
+                    + `<div class="gdc-binrow"><button type="button" class="gdc-bin${cabBin === g ? ' on' : ''}" onclick="gdCabBinMode('${g}')">${cabBin === g ? '✓ 다 했어요' : '🗑 버리기'}</button><button type="button" class="gdc-shop" onclick="gdCabShop()">🏪 더 받기</button></div></div>` : '';
                 return `<div class="gdc-row${open ? ' open' : ''}"><button type="button" class="gdc-dr${on ? ' out' : ''}" data-g="${g}">
                     <span class="gdc-in"><span class="gdc-ic ${g}">${cabArt(main)}</span></span>
                     <span class="gdc-tag">${n}${own.length > 1 ? `<small>${cabName(main).replace(/^기본\s*/, '')} · ${own.length}개</small>` : ''}</span>
@@ -1542,7 +1542,7 @@
             if (!quiet && (!window.binAsk || !await binAsk(gdBinName(id) + (last ? '' : ` 하나 (${all.length}개 중)`)))) return false;
             prefSet(GD_OWN, GD_OWN_L, (gdOwnList() || []).filter(x => x.u !== o.u).map(gdRec));
             if (!pen && last) { const g = cabGOf(id); if (gdMain(g) === id) gdMainSet(g, cabOwn(g)[0]); }
-            await binAdd({ k: 'gd', id: o.u, o: Object.assign(gdRec(o), o.g ? { g: 1 } : {}) });   // 🎁 휴지통엔 선물이었는지도 (되돌리면 다시 선물 주소에)
+            await binAdd({ k: 'gd', id: o.u, o: Object.assign(gdRec(o), o.g ? { g: 1 } : {}) });   // 🎁 선물이었는지도
             gdBinAfter();
             if (!quiet) binTold('');
             return true;

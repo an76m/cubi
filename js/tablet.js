@@ -112,7 +112,7 @@
     }
     setInterval(() => { const t = q('ipTime'); if (t && IP.on) t.textContent = hm(); }, 5000);
 
-    /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (앱 휴지통 30일 · js/own.js ownDesignDrop)
+    /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (바로 영구 삭제 · js/own.js ownDesignDrop)
        뽑기는 책상 위 🖨 프린터에서 (여기서는 보고 버리기만) */
     const DZ = { k: '', sel: '', L: [], tok: 0 };
     const dzEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -149,12 +149,12 @@
         R.innerHTML = `<h4 class="dz-h">고른 도안</h4><div class="dz-pv">${e.th ? `<img src="${dzEsc(e.th)}" alt="" draggable="false">` : a[1]}</div>
             <b class="dz-nm">${dzEsc(dzName(e))}</b><small class="dz-meta">${a[1]} ${a[2]}${dzWhen(e) ? ' · ' + dzWhen(e) : ''}</small>
             <button type="button" class="dz-del" id="dzDel">🗑 도안 버리기</button>
-            <p class="dz-hint">버리면 다시 뽑을 수 없어요 · 서랍의 종이는 그대로예요<br>🗑 앱 휴지통에 30일 있어요 (⚙ 설정 → 💾 데이터 관리)</p>`;
+            <p class="dz-hint">버리면 다시 뽑을 수 없어요 · 서랍의 종이는 그대로예요</p>`;
         q('dzDel').onclick = async ev => {
             const b = ev.currentTarget; if (b.disabled) return;
-            if (typeof showAsk === 'function' && !(await showAsk(`🗑 <b>${dzEsc(dzName(e))}</b> 도안을 버릴까요?<br><span style="font-size:12px;color:#777;">버리면 다시 뽑을 수 없어요 · 서랍의 종이는 그대로예요<br>🗑 앱 휴지통에서 30일 안에 되살릴 수 있어요</span>`, '🗑 버리기', '취소'))) return;
+            if (!(await binAsk(dzName(e) + ' 도안', '서랍의 종이는 그대로예요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
             b.disabled = true; b.textContent = '🗑 버리는 중…';
-            try { await ownDesignDrop(e.id, true); } catch (er) { console.warn('📐 도안 버리기', er); b.disabled = false; b.textContent = '🗑 도안 버리기'; if (typeof showMsg === 'function') showMsg('⚠ 도안을 버리지 못했어요.<br>' + (window.ownErrText ? ownErrText(er) : '')); return; }
+            try { await ownDesignDrop(e.id); } catch (er) { console.warn('📐 도안 버리기', er); b.disabled = false; b.textContent = '🗑 도안 버리기'; if (typeof showMsg === 'function') showMsg('⚠ 도안을 버리지 못했어요.<br>' + (window.ownErrText ? ownErrText(er) : '')); return; }
             DZ.sel = ''; dzLoad();
         };
     }

@@ -85,7 +85,7 @@
             addEventListener('resize', () => { if (pk.on) pkPlace(); });
             r.querySelectorAll('.pk-t').forEach(b => b.onclick = () => pkToggle(b));
             r.querySelectorAll('.pk-tab[data-k]').forEach(b => b.onclick = () => pkTab(b.dataset.k));
-            pkq('pkBin').onclick = () => { pk.bin = !pk.bin; pkRender(); };       // 🗑 버리기 (도련 11-02 · 톡 = 휴지통 30일 · js/skins.js gdBin)
+            pkq('pkBin').onclick = () => { pk.bin = !pk.bin; pkRender(); };       // 🗑 버리기 (도련 11-02 · 톡 = 🔢 번호 확인 → 바로 영구 삭제 · js/skins.js gdBin)
             pkBand(pkq('pkTray'));
             pkq('pkDone').onclick = pkClose; r.addEventListener('click', e => { if (e.target === r) pkClose(); });   // ✕ 또는 창 밖 (도련 10-28)
             r.addEventListener('keydown', e => { if (e.key === 'Escape') pkClose(); });
@@ -157,7 +157,7 @@
             r.classList.toggle('binning', !!pk.bin); { const bb = pkq('pkBin'); if (bb) { bb.classList.toggle('on', !!pk.bin); bb.setAttribute('aria-pressed', !!pk.bin); bb.textContent = pk.bin ? '✓' : '🗑'; } }
             r.querySelectorAll('.pk-t').forEach(b => { const v = on.has(b.dataset.id); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
             r.querySelectorAll('[data-n]').forEach(n => { const c = [...on].filter(id => gdPre(id) === n.dataset.n).length; n.textContent = c || ''; });
-            if (pk.bin) { pkq('pkTip').innerHTML = `🗑 <b>버릴 필기구를 톡</b><small>휴지통에 30일 보관했다가 지워져요 · 다 했으면 ✓</small>`; return; }
+            if (pk.bin) { pkq('pkTip').innerHTML = `🗑 <b>버릴 필기구를 톡</b><small>버리면 바로 영구 삭제돼요 · 다 했으면 ✓</small>`; return; }
             pkq('pkTip').innerHTML = `필기구를 <b>좌우로 밀어</b> 넘기고 <b>톡</b> 골라요 · <b>${on.size}</b> / ${PK_MAX}개<small>♥ 고른 것만 펜꽂이에 꽂혀요</small>`;
         }
         function pkToggle(b) {

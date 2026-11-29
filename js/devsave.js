@@ -93,34 +93,6 @@
             await vRemove(p);
         }
 
-        /* ---------- 🗑 휴지통 칸 : 말랑달콤 / 휴지통 / 시각-xxxx.json ({ path : 원래 자리, at : 지운 때, text : 내용 }) + 목록.json
-           - 30일이 지나거나 휴지통이 너무 커지면 (50MB) 오래된 것부터 지워요
-           - ☁ 구글로 이동할 때 옮기지 않고 버려요 (dvPack) ---------- */
-        const TRASH = DV_TOP + '/휴지통', TRASH_IDX = TRASH + '/목록.json', TRASH_DAYS = 30;
-        const trashCap = () => 50 * 1048576;
-        async function vTrashIdx() { try { const a = JSON.parse(await vRead(TRASH_IDX) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-        async function vTrashSave(a) { await vWrite(TRASH_IDX, JSON.stringify(a)); }
-        async function vTrashPut(path, text) {
-            if (text == null || path.startsWith(TRASH + '/')) return;
-            const at = Date.now(), f = `${at}-${Math.random().toString(36).slice(2, 6)}.json`, body = JSON.stringify({ v: 1, path, at, text });
-            await vWrite(TRASH + '/' + f, body);
-            const a = await vTrashIdx(); a.push({ f, path, at, size: body.length }); await vTrashSave(a);
-            await vTrashPurge();
-        }
-        async function vTrashPurge() {
-            let a = await vTrashIdx(); const n = a.length, old = Date.now() - TRASH_DAYS * 864e5;
-            a.sort((x, y) => x.at - y.at);
-            let total = a.reduce((s, e) => s + (e.size || 0), 0);
-            while (a.length && (a[0].at < old || total > trashCap())) { const e = a.shift(); total -= e.size || 0; try { await vRemove(TRASH + '/' + e.f); } catch (x) {} }
-            if (a.length !== n) await vTrashSave(a);
-        }
-        async function vToTrash(p) {                                       // 파일 하나 · 폴더째
-            const e = V.idx.get(p); if (!e) return;
-            const files = e.k === 'f' ? [p] : Array.from(V.idx.keys()).filter(k => k.startsWith(p + '/') && V.idx.get(k).k === 'f');
-            for (const f of files) { const t = await vRead(f); if (t != null) await vTrashPut(f, t); }
-            await vRemove(p);
-        }
-
         /* ---------- 🪄 드라이브 API 흉내 : drive.js gfetch 가 로그인 없이(이 브라우저)일 때 여기로 와요 ---------- */
         const FOLDER = 'application/vnd.google-apps.folder';
         const vRes = (st, obj) => new Response(obj === undefined ? '' : typeof obj === 'string' ? obj : JSON.stringify(obj), { status: st, headers: { 'Content-Type': 'application/json' } });
@@ -198,11 +170,10 @@
                     if (u.searchParams.get('alt') === 'media') { const t = await vRead(p); return t === undefined ? vRes(404, {}) : vRes(200, t); }
                     return vRes(200, p === '' ? { id: 'root', name: '', mimeType: FOLDER, trashed: false } : vFile(p));
                 }
-                if (method === 'DELETE') { await vRemove(p); return vRes(200, {}); }   // 🔥 완전 삭제 (휴지통 칸에 안 넣어요 · 🎒 유한 스티커 js/own.js)
+                if (method === 'DELETE') { await vRemove(p); return vRes(200, {}); }   // 🔥 완전 삭제
                 if (method === 'PATCH' && upload) { const e = await vWrite(p, String(opts.body == null ? '' : opts.body)); return vRes(200, { id, modifiedTime: vIso(e.mt) }); }
                 if (method === 'PATCH') {
                     const add = u.searchParams.get('addParents'), meta = (() => { try { return JSON.parse(opts.body || '{}'); } catch (e) { return {}; } })();
-                    if (meta.trashed) { await vToTrash(p); return vRes(200, { id }); }   // 🗑 바로 지우지 않고 휴지통 칸으로 (js/trash.js)
                     let np = p;
                     if (add != null && vPath(add) != null) np = vJoin(vPath(add), vName(p));
                     if (meta.name) np = vJoin(vParent(np), meta.name);
@@ -223,7 +194,6 @@
             V.on = true; drive.local = true; drive.token = null;
             if (typeof waitForGoogle === 'function') waitForGoogle(15000).then(ok => { if (ok) driveClientMake(); });   // ☁ 구글로 로그인을 누르면 바로 창이 뜨게 미리 준비
             await loadFromDrive();                                         // 드라이브로 로그인할 때와 똑같이 읽어요 (설정 · 카페 · 모음 · 3일치)
-            vTrashPurge().catch(() => {});                                 // 🗑 30일 지난 것 비우기
             hideGate(); updateBadge();
             setTimeout(dvKeepNote, 1200);                                   // 📔 아이폰 · 아이패드 · 맥 사파리 = 일기를 지켜 주세요
             try { await postLoginTasks(); } catch (e) {}
@@ -285,10 +255,9 @@
               휴지통 이야기는 하지 않고 양쪽 휴지통까지 조용히 지워요
            3. 수락한 뒤에야 이삿짐을 싸요 · 진행 0 ~ 100% = 짐 싸기 + 구글 비우기(휴지통까지) + 옮기기 + 이 브라우저 비우기를 합친 것
            5. 끝나면 다음부터 구글로 열려요 (새로고침)
-           - 짐 = 말랑달콤 폴더의 파일 전부 (일기 · 설정 · 스티커 · 상품 목록 · 받은 파일 · 책상 자리 …) · 🗑 휴지통은 옮기지 않고 버려요
+           - 짐 = 말랑달콤 폴더의 파일 전부 (일기 · 설정 · 스티커 · 상품 목록 · 받은 파일 · 책상 자리 …)
            - 🔐 계정 열쇠로 잠긴 것은 이 브라우저 열쇠('device')로 열어 구글 계정 열쇠로 다시 잠가요 (내용은 그대로 · js/own.js ownLock)
            - 옮기다 실패하면 이 브라우저 것은 지우지 않아요 (다시 누르면 처음부터 다시 · 구글 쪽은 그때 다시 비워요) */
-        const DV_TRASH = DV_TOP + '/휴지통';   // 🗑 휴지통 칸
         const DV_LOCKED = /^\{"v":1,"d":"[A-Za-z0-9+/=]*"\}$/;           // ownLock 이 만든 글 모양
         async function dvSettle() {                                      // 아직 기다리는 저장까지 이 브라우저에 다 넣어요
             try { if (isCoverOpen && !turn) saveData(false); } catch (e) {}
@@ -296,14 +265,14 @@
             try { if (typeof collPump === 'function') await collPump(); } catch (e) {}
             try { if (typeof srUpload === 'function') await srUpload(); } catch (e) {}
         }
-        async function dvPack() {                                        // [[경로, 글]] · 🗑 휴지통 빼고 전부
+        async function dvPack() {                                        // [[경로, 글]] · 전부
             await vLoad();
             const all = await dvTx(['vdata'], 'readonly', async t => {
                 const st = t.objectStore('vdata');
                 const [ks, vs] = await Promise.all([dvReq(st.getAllKeys()), dvReq(st.getAll())]);
                 return ks.map((k, i) => [String(k), vs[i]]);
             });
-            return all.filter(([p, t]) => typeof t === 'string' && p.startsWith(DV_TOP + '/') && !p.startsWith(DV_TRASH + '/') && (V.idx.get(p) || {}).k === 'f');
+            return all.filter(([p, t]) => typeof t === 'string' && p.startsWith(DV_TOP + '/') && (V.idx.get(p) || {}).k === 'f');
         }
         async function dvRelock(text, to) {                              // 🔐 'device' 열쇠 → 구글 계정 열쇠 (파일 통째 · 안에 든 글 모두)
             const one = async str => { try { return await ownLock(await ownUnlock(str, 'device'), to); } catch (e) { return str; } };   // 못 열면 그대로

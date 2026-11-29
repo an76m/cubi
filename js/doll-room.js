@@ -184,7 +184,7 @@
                 mk('📔 붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
                 mk('✏️', '인형방에서 고치기', () => openDollRoom(ent.id));
                 mk('🗑', '지우기', async () => {
-                    if (!(await showMsg(`'${d.name || '이름 없는 인형'}' 인형을 지울까요?<br><span style="font-size:12px;color:#777;">드라이브에서는 휴지통으로 옮겨져요. 일기에 이미 붙인 인형은 그대로 남아요.</span>`, true))) return;
+                    if (!(await binAsk((d.name || '이름 없는 인형') + ' 인형', '일기에 이미 붙인 인형은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
                     try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
                     renderDollPicker();
                 });

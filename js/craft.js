@@ -134,8 +134,8 @@
                 };
                 cq('crBasket').onclick = () => { closeCraft(); if (window.openBasket) openBasket(); };
                 cq('crDel').onclick = async () => {
-                    if (!await showAsk(`🗑 <b>${htmlEsc(nm)}</b> 도안을 버릴까요?<br><span style="font-size:12px;color:#777;">버리면 다시 찍을 수 없어요 · 서랍의 종이는 그대로예요</span>`, '버리기', '취소')) return;
-                    try { await ownDesignDrop(e.id, true); } catch (er) { console.warn(er); }
+                    if (!await binAsk(nm + ' 도안', '서랍의 종이는 그대로예요')) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
+                    try { await ownDesignDrop(e.id); } catch (er) { console.warn(er); }
                     C.sel = null; C.sheet = false; paintWork(); loadMine();
                 };
                 return;

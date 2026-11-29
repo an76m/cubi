@@ -2850,19 +2850,6 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 
 /* 📁 로그인 없이 : 다시 오셨네요! (js/devsave.js dvAskAgain) */
 
-/* 🗑 휴지통 (js/trash.js) */
-.tr-box { max-width: 440px; width: min(94vw, 440px); }
-.tr-tip { margin: 0 0 10px; font-size: 13px; color: #6e5560; text-align: center; line-height: 1.55; word-break: keep-all; }
-.tr-list { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; }
-.tr-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--border-color); border-radius: 12px; background: #fff; }
-.tr-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: #4a3a42; }
-.tr-what b { overflow-wrap: anywhere; }
-.tr-what small { font-size: 11.5px; color: #8a7480; }
-.tr-back { font-size: 12.5px; padding: 6px 10px; white-space: nowrap; }
-.tr-empty-msg { padding: 16px 8px; text-align: center; font-size: 13px; color: #8a7480; line-height: 1.6; }
-.tr-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12.5px; color: #8a7480; }
-.tr-empty { font-size: 12.5px; padding: 6px 12px; }
-
 /* 📞 반짝이 피처폰 메신저 (js/fphone.js) */
 .fp-phone { position: fixed; z-index: 1400; left: 0; top: 0; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 8px 14px rgba(150,60,95,.28)); }
 .fp-phone[hidden] { display: none; }
@@ -4168,7 +4155,7 @@ html.dk-dropping .modal:not(.dk-keep) > .modal-content, html.dk-dropping .modal:
 .bc-sep { margin-top: 6px; font-size: 12px; font-weight: bold; color: #b8505e; }
 /* 💾 설정 → 저장 버튼 : 폰에서 줄이 바뀌면 낱말째 (불러오/기 처럼 끊기지 않게 · 도련 11-09) */
 #dmClearBtn, #dmLogoutBtn { word-break: keep-all; }
-.dmb-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; }   /* 💾 휴지통 · 지우기 목록 · 문제 기록 · 구글로 이동 = 모두 같은 크기 */
+.dmb-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; }   /* 💾 앱 정리하기 · 로그아웃 = 같은 크기 */
 .dmb-grid > .btn { margin: 0; min-width: 0; min-height: 52px; }
 .dmb-grid > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* 💾 세 개면 마지막 (로그아웃) 은 한 줄 가득 (도련 11-19 · 🧾 문제 기록은 상황판으로) */   /* 💾 네 버튼 늘 큼직하게 (도련 11-09 · 폰 휴지통 버튼 크기) */
 /* 📱 폰 가게 (도련 11-10 · js/shopscene.js SHOP_PH · .shop-scene.ph) : 세로 그림 · 이름표 · 팻말 = 아래 상자에 줄 바꿈 (겹치지 않게) */

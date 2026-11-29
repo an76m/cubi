@@ -283,7 +283,7 @@
         }
         async function dmkRoomDelete() {
             const d = dmkGet(dmkRm.id); if (!d) return;
-            if (!(await showMsg(`🗑 <b>${dmkEsc(d.g)}</b> 바인더를 버릴까요?<br><span style="font-size:12px;color:#777;">끼운 표지 · 내지도 함께 버려져요. 꾸민 페이지는 드라이브 다이어리 폴더에 그대로 남아요.</span>`, true))) return;
+            if (!(await binAsk(d.g + ' 바인더', '끼운 표지 · 내지도 함께 버려져요. 꾸민 페이지는 드라이브 다이어리 폴더에 그대로 남아요.'))) return;   // 🔢 번호 확인 (도련 11-29)
             if (dyNow().id === d.id) dySet(DY_DEF);
             dmkPut({ id: d.id, del: true });
             dmkRoomClose();

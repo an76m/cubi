@@ -220,3 +220,17 @@
 .smk-room .tpm-top { top: -8px; }
 
 #feedbackModal:not(.mt-from-set) .mt-back, #lockModal:not(.mt-from-set) .mt-back, #installModal:not(.mt-from-set) .mt-back { visibility: hidden; }   /* ‹ 설정 = 설정 메뉴에서 열었을 때만 (js/settings.js MT_FROM · 도련 11-20) */
+/* 🔢 버리기 번호 확인 (js/bin.js binAsk · 도련 11-29) : 손가락으로 누르는 숫자판 */
+.bin-ck { margin: 12px auto 0; max-width: 270px; text-align: center; }
+.bin-ck p { margin: 0 0 4px; font-size: 12px; color: #8a7a80; }
+.bin-code { display: block; font-size: 28px; letter-spacing: 6px; color: #d2557e; font-variant-numeric: tabular-nums; }
+.bin-in { display: flex; justify-content: center; gap: 6px; margin: 8px 0 10px; }
+.bin-in i { width: 30px; height: 38px; border-radius: 9px; border: 2px solid #f1d3dd; background: #fff; font-size: 20px; font-weight: 800; line-height: 34px; font-style: normal; color: #5b4b52; }
+.bin-in i.on { border-color: #ff9fbd; }
+.bin-ck.ok .bin-in i { border-color: #6cc48a; background: #effaf2; }
+.bin-ck.bad .bin-in i { border-color: #ff6b6b; background: #fff1f1; }
+.bin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.bin-pad button { min-height: 48px; border-radius: 12px; border: 1.5px solid #f1d3dd; background: #fff; font: inherit; font-size: 21px; font-weight: 800; color: #5b4b52; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.bin-pad button:active { background: #ffe3ec; transform: scale(.96); }
+.bin-pad button[data-k="b"], .bin-pad button[data-k="c"] { font-size: 15px; color: #8a7a80; }
+#customAlertConfirmBtn:disabled { opacity: .4; cursor: not-allowed; }

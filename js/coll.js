@@ -215,7 +215,7 @@
             collCache(collKey(C, 'o' + id), item, ent.m);
             await collQueue(Object.assign({ op: 'put', names: C.names, pre: C.pre, id, ent, item, base: old.m || 0, f: old.f || '' }, C.noIdx ? { noIdx: 1 } : {}));   // 원본만 (목록 묶음 없음 · 칠한 소품 다시 칠하기)
         }
-        async function collRemove(C, id, noIdx, keep) {                     // keep = 사용자가 직접 지움 → 🗑 앱 휴지통 (그 밖 = 버린 상품 30일 뒤 · 옮긴 원본 = 영구 삭제 · 도련 11-11)
+        async function collRemove(C, id, noIdx) {                           // 🔥 지우기 = 늘 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
             const old = collEnt(C, id) || {};
             noIdx = !!(noIdx || C.noIdx);
             if (collGuest()) {
@@ -227,7 +227,7 @@
             C.gone.add(id);
             C.pend = C.pend.filter(e => e.id !== id);
             collDel('orig', collKey(C, 'o' + id));
-            await collQueue(Object.assign({ op: 'del', names: C.names, pre: C.pre, id, f: old.f || '' }, noIdx ? { noIdx: 1 } : {}, keep ? { keep: 1 } : {}));
+            await collQueue(Object.assign({ op: 'del', names: C.names, pre: C.pre, id, f: old.f || '' }, noIdx ? { noIdx: 1 } : {}));
         }
         /* 화면용 목록에서 그 칸 바꾸기 */
         function collPatch(C, id, ent, item) {
@@ -302,8 +302,7 @@
                 let cur = v.f ? { id: v.f } : null;                            // 📱 한 기기 기준 = 아는 번호 그대로 (도련 11-17)
                 if (!cur && dir) cur = await findFile(dir, name);
                 if (cur) {
-                    if (v.keep && window.appTrash) await appTrash(cur.id, C.names.concat(name).join('/'), 'u');   // 🗑 사용자가 지운 것 = 앱 휴지통 30일
-                    else { const r = await gfetch(`${DRIVE_API}/${cur.id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status); }   // 🔥 버린 상품의 30일 뒤 · 옮긴 원본 = 영구 삭제 (구글 휴지통 안 거쳐요)
+                    const r = await gfetch(`${DRIVE_API}/${cur.id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status);   // 🔥 바로 영구 삭제 (구글 휴지통 · 앱 휴지통 없이)
                 }
                 if (!v.noIdx) await collListEdit(C, v.id, null);
                 C.gone.delete(v.id);
@@ -441,14 +440,14 @@
         /* 글자 → 짧은 확인 글자 (같은 그림인지 보기) */
         function collHash(s) { s = String(s || ''); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); }
 
-        window.collHash = collHash; window.collPump = collPump;   // 🗑 휴지통을 열 때 = 아직 못 올린 지우기를 먼저 (js/trash.js · 도련 11-15)
+        window.collHash = collHash; window.collPump = collPump;
         window.collOf = collOf; window.collAdd = collAdd; window.collSet = collSet; window.collRemove = collRemove; window.collItem = collItem;
         window.collAll = collAll; window.collEnt = collEnt; window.collThumb = collThumb; window.collNewId = collNewId;
         window.collLogin = collLogin; window.collWhoami = collWhoami; window.collGuestStart = collGuestStart; window.collCheck = collCheck;
 
         /* 🗂 상품 하나 = 파일 하나 (도련 11-05 · 목록에만 적던 것도 모두 : ✏️ 필기구 · 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 날짜형 다이어리)
              말랑달콤 / <종류 폴더> / 받은-<시각>.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/own.js ownLock)
-             ofAdd = 만들기 (로그인 때만 · 게스트는 이 기기 목록만) → 파일 id (목록 칸의 c) · ofDel = 지우기 (🗑 휴지통 30일 뒤)
+             ofAdd = 만들기 (로그인 때만 · 게스트는 이 기기 목록만) → 파일 id (목록 칸의 c) · ofDel = 지우기 (바로 영구 삭제)
              ofScan = 목록이 없어졌을 때 되살리기 (열리는 내 파일만 · 같은 u 는 새것 하나) · 드라이브를 못 읽으면 에러 (선물을 또 주지 않게) */
         const ofColl = n => collOf(dirPath(n), '받은-');
         async function ofAdd(n, it) {

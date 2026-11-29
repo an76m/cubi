@@ -362,7 +362,7 @@
                 (n, rows) => lock(Lf, n, listObj(n, rows)), cn);                  // 📚 나눠 담기 공통 (js/drive.js · 📏 비율 · 빗나가면 다시)
             const put = async (M, n, name, obj, x) => {                           // 바뀐 파일만 · obj 없음 = 다 빠진 파일 지우기 · x = 이미 잠근 것
                 const cur = M.get(n);
-                if (!obj) { if (cur) { try { if (typeof toTrash === 'function') await toTrash(cur.id, ownDirKey(k) + '/' + name, 'a'); else await driveTrash(cur.id); } catch (e) { console.warn('📚 빈 목록 파일 지우기', name, e); } M.delete(n); } return; }
+                if (!obj) { if (cur) { try { await driveKill(cur.id); } catch (e) { console.warn('📚 빈 목록 파일 지우기', name, e); } M.delete(n); } return; }
                 if (x === undefined) x = await lock(M, n, obj); if (!x) return;
                 const b = x.b, body = x.up; let saved;
                 try { saved = await driveUpsert(dir, name, cur && cur.id, body); }
@@ -651,7 +651,7 @@
             return (L || []).some(e => e && e.x && String(e.x.dz) === String(id) && ownAlive(e) && !O.spent.has(e.id));
         }
         window.ownDesignBusy = ownDesignBusy;
-        async function ownDesignDrop(id, keep) { const C = ownDesignColl(); if (C) await collRemove(C, id, false, keep); }   // keep = 사용자가 도안을 버림 → 🗑 앱 휴지통
+        async function ownDesignDrop(id) { const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
         window.ownDesigns = ownDesigns; window.ownDesignPrint = ownDesignPrint; window.ownDesignDrop = ownDesignDrop;
 
         /* ---------- 📂 종이 한 장 열기 : 늘 드라이브의 지금 모습 (다른 기기에서 쓴 칸은 비어 있어요) ---------- */
@@ -1003,7 +1003,7 @@
             const by = new Map([...P].map(([n, rs]) => [n, part(rs)]));
             for (const n of [...new Set([1, ...by.keys(), ...Af.keys()])].sort((p, q) => p - q)) {
                 const pp = by.get(n) || { bd: [], rl: [] }, cur = Af.get(n), name = ownAlbName(n);
-                if (n > 1 && !pp.bd.length && !pp.rl.length) { if (cur) { try { if (typeof toTrash === 'function') await toTrash(cur.id, ownDirKey(k) + '/' + name, 'a'); else await driveTrash(cur.id); } catch (e) { console.warn('📒 빈 스티커첩 파일 지우기', name, e); } Af.delete(n); } continue; }   // 다 빠진 뒤쪽 파일
+                if (n > 1 && !pp.bd.length && !pp.rl.length) { if (cur) { try { await driveKill(cur.id); } catch (e) { console.warn('📒 빈 스티커첩 파일 지우기', name, e); } Af.delete(n); } continue; }   // 다 빠진 뒤쪽 파일
                 const x = P.has(n) ? sealed.get(n) : await lock(n, objOf(n, pp)); if (!x) continue;
                 const b = x.b, body = x.up; let saved;
                 try { saved = await driveUpsert(dir, name, cur && cur.id, body); }
@@ -1149,8 +1149,8 @@
             return '인터넷 연결을 확인한 뒤 다시 해 주세요.';
         }
 
-        /* ---------- 🗑 버리기 (도련 11-02 · 현실처럼 모든 상품) : 목록에 bin 표시만 → 30일 휴지통 (js/bin.js) → 되살리기 = 표시 빼기 · 영구 삭제 = 목록에서 빼고 종이 파일 완전 삭제 ---------- */
-        /* kk = 종류 (휴지통 기록에 있어요) · 모르면 바구니에 읽어 둔 목록에서 찾아요 (버린 종이는 바구니에 안 보여서 모든 종류를 읽어요) */
+        /* ---------- 🚛 버리기 (도련 11-29 · 휴지통 없음) : 🔢 번호 확인 (js/bin.js binAsk) → 목록에서 빼고 종이 파일 완전 삭제 + 영구삭제 칸 ---------- */
+        /* kk = 종류 · 모르면 바구니에 읽어 둔 목록에서 찾아요 (버린 종이는 바구니에 안 보여서 모든 종류를 읽어요) */
         async function ownKindsFor(ids, kk) {
             if (kk && OWN_KIND[kk]) return [kk];
             const ks = [...new Set(ids.map(ownKindOf).filter(Boolean))];
