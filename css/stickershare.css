@@ -36,3 +36,4 @@
 .sgb-pc { cursor: pointer; }
 .sgb-pc:hover { border-color: #ff9fbd; }
 @media (max-width: 480px) { .sgb-grid { grid-template-columns: repeat(2, 1fr); } }
+.shx-pop .sgb-warn { display: inline-block; margin-top: 3px; font-size: 11px; color: #b06a86; }   /* 🚩 올리기 창 안내 마지막 줄 = 작게 (도련 11-29) */

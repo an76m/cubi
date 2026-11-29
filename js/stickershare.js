@@ -125,7 +125,7 @@
             sgbq('sgbWin').appendChild(pop);
             const id = await new Promise(ok => { pop.onclick = ev => { const c = ev.target.closest('.sgb-pc'); if (c) ok(c.dataset.id); else if (ev.target.closest('[data-no]') || ev.target === pop) ok(null); }; });
             pop.remove(); if (!id) return;
-            const e = L.find(x => x.id === id), a = await shxAsk('🌈 스티커 공유하기', e.nm || '스티커', '', false, '모두가 보고 받을 수 있어요 · 나쁜 그림 · 남의 그림은 올리지 말아 주세요');
+            const e = L.find(x => x.id === id), a = await shxAsk('🌈 스티커 공유하기', e.nm || '스티커', '', false, '모두가 보고 받을 수 있어요.<br>나쁜 그림 · 남의 그림을 그대로 따라 그린 것은 올리지 말아 주세요.<br><span class="sgb-warn">🚩 신고가 3번 모이면 숨겨지고, 지워질 수 있어요.</span>');   // 🚩 올리기 전에 한 번 더 생각하게 (도련 11-29)
             if (!a) return;
             const r = await ishStickerItems([id]); if (!r.items.length) { showMsg('📤 내가 만든 스티커만 올릴 수 있어요.'); return; }
             say('⏳ 올리는 중…');
