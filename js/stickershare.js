@@ -2,9 +2,9 @@
    🌈 스티커 공유 (장소 → 🌈 스티커 공유 · 도련 11-29) : 내가 만든 스티커를 올리고 · 다른 사람이 올린 스티커를 썸네일로 보고 받아요
    - 서버 = Cloudflare (도구/스티커공유서버 · Workers + Durable Objects + R2 · 내보내기 트래픽 무료) · 주소 SGB_URL
    - 묶음 = 📤 공유 파일과 같은 공용 포장 (js/itemshare.js ishStickerItems · ishPack · ishReceive) → 받으면 그 사람의 새 1개 · 같은 묶음은 한 번만
-   - 🔍 둘러보기 = 최신부터 30개씩 (썸네일 · 이름 · 만든 사람 · 장 수) · 📥 받기 = 구경 · 🏠 로그인 없이 · 구글 모두 (서랍에 들어가야 해서 ownMode)
+   - 🔍 둘러보기 = 누구나 · 최신부터 30개씩 (썸네일 · 이름 · 만든 사람 · 장 수) · 📥 받기 = 구글 로그인만 (도련 11-29) · 내가 올린 것도 받아요 (다 쓴 칸 채우기 · 같은 묶음은 한 번)
    - ⭐ 별 주기 (도련 11-29 '기분 안 나쁘게 반응') = 구글 로그인 + 받은 사람만 · 한 번 · 내 것엔 없어요 · 별 수는 📤 내 공유에서 올린 사람만 봐요
-   - 📤 내 공유 = 올리기 (✂️ 내가 만든 스티커만 · 한 장씩 · 이름 · 닉네임 = js/sharebox.js shxAsk) · 내 것 목록 + ⭐ 받은 별 · 내리기
+   - 📤 내 공유 = 올리기 (✂️ 내가 만든 스티커만 · 한 장씩 · 이름 · 닉네임 = js/sharebox.js shxAsk) · 내 것 목록 + ⭐ 받은 별 · 내리기 (🔍 둘러보기의 내 카드에도 [내리기])
    - 🚩 신고 (3번이면 서버가 숨겨요 · 관리 = 서버 주소/admin)
    - 🧪 시험 = localhost 에서 window.SGB_URL_TEST · SGB_TOK_TEST (tests/t_stkshare.py · 서버는 wrangler dev) */
 
@@ -65,25 +65,26 @@
             SGB.busy = false; if (SGB.tab === 'all') sgbPaint();
         }
         function sgbCard(it) {
-            const act = it.mine ? '<span class="sgb-me">내 스티커</span>'
-                : !it.got ? `<button type="button" class="sgb-get" data-a="get" data-id="${sgbEsc(it.id)}">📥 받기</button>`
-                : !sgbGoogle() ? '<span class="sgb-done">✓ 받았어요</span>'
+            const id = sgbEsc(it.id), get = `<button type="button" class="sgb-get" data-a="get" data-id="${id}">📥 받기</button>`;
+            const act = !sgbGoogle() ? '<span class="sgb-lock">🔐 구글 로그인하면 받을 수 있어요</span>'
+                : it.mine ? (it.got ? '<span class="sgb-done">✓ 받았어요</span>' : get) + `<button type="button" class="sgb-del" data-a="del" data-id="${id}">내리기</button>`   // 내 것 = 받기 (별 없음) + 내리기
+                : !it.got ? get
                 : it.star ? '<span class="sgb-done">⭐ 별 줬어요</span>'
-                : `<button type="button" class="sgb-star" data-a="star" data-id="${sgbEsc(it.id)}">⭐ 별 주기</button>`;
+                : `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 별 주기</button>`;
             return `<div class="sgb-card" data-id="${sgbEsc(it.id)}"><div class="sgb-th"><img src="${sgbEsc(it.th)}" alt="" loading="lazy" draggable="false"></div>
-                <b class="sgb-nm">${sgbEsc(it.nm)}</b><small>${it.by ? 'by ' + sgbEsc(it.by) + ' · ' : ''}${+it.n || 1}개</small>
+                <b class="sgb-nm">${sgbEsc(it.nm)}</b><small>${it.mine ? '📤 내 스티커 · ' : it.by ? 'by ' + sgbEsc(it.by) + ' · ' : ''}${+it.n || 1}개</small>
                 <div class="sgb-act">${act}</div>${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${sgbEsc(it.id)}" title="신고">🚩</button>`}</div>`;
         }
         function sgbPaint() {
             if (!SGB.items.length) { sgbSay('아직 공유된 스티커가 없어요.<br>📤 내 공유에서 내가 만든 스티커를 처음으로 올려 보세요!'); return; }
             sgbq('sgbBody').innerHTML = `<div class="sgb-grid">${SGB.items.map(sgbCard).join('')}</div>${SGB.next ? '<button type="button" class="btn sgb-more" data-a="more">더 보기</button>' : ''}
-                <p class="sgb-tip">📥 받으면 ✨ 스티커 서랍에 들어가요${sgbGoogle() ? ' · 마음에 들면 ⭐ 별을 주세요 (올린 사람만 별 수를 봐요)' : ' · ⭐ 별은 구글로 로그인했을 때 줄 수 있어요'}</p>`;
+                <p class="sgb-tip">📥 받으면 ✨ 스티커 서랍에 들어가요${sgbGoogle() ? ' · 마음에 들면 ⭐ 별을 주세요 (올린 사람만 별 수를 봐요)' : ' · 받기 · ⭐ 별은 구글로 로그인했을 때 할 수 있어요'}</p>`;
         }
         const sgbIt = id => SGB.items.find(x => x.id === id);
         async function sgbGet(id, b) {
-            if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return; }
+            if (!sgbGoogle()) { showMsg('🔐 구글로 로그인했을 때 받을 수 있어요.'); return; }
             b.disabled = true; b.textContent = '⏳ 받는 중…';
-            let pack = null; try { pack = await sgbApi('get', { id }); } catch (e) { b.disabled = false; b.textContent = '📥 받기'; showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
+            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { b.disabled = false; b.textContent = '📥 받기'; showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
             const n = await ishReceive(pack, true), it = sgbIt(id);
             if (it && n) it.got = 1;                                            // 받았거나 (n > 0) · 이미 받은 묶음 (-1)
             sgbPaint();
@@ -144,7 +145,7 @@
         }
         async function sgbDel(id) {
             if (!await showAsk('📤 이 스티커를 공유에서 내릴까요?<br><small>이미 받은 사람의 스티커는 그대로예요 · 받은 ⭐ 별도 함께 없어져요.</small>', '내리기', '취소')) return;
-            try { await sgbApi('del', { id }, true); SGB.items = SGB.items.filter(x => x.id !== id); sgbMine(); } catch (e) { showMsg(sgbErr(e)); }
+            try { await sgbApi('del', { id }, true); SGB.items = SGB.items.filter(x => x.id !== id); if (SGB.tab === 'mine') sgbMine(); else sgbPaint(); } catch (e) { showMsg(sgbErr(e)); }
         }
 
         function sgbClick(ev) {

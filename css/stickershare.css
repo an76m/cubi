@@ -21,7 +21,8 @@
 .sgb-get, .sgb-star { flex: 1; min-height: 36px; border-radius: 10px; border: 2px solid #ff9fbd; background: #ffe3ee; color: #c43d72; font-size: 13.5px; }
 .sgb-star { border-color: #ffd166; background: #fff6d8; color: #a8740a; }
 .sgb-act button:disabled { opacity: .55; }
-.sgb-done, .sgb-me { font-size: 12.5px; font-weight: 800; color: #a08090; }
+.sgb-done { font-size: 12.5px; font-weight: 800; color: #a08090; }
+.sgb-lock { font-size: 11.5px; font-weight: 700; color: #a08090; line-height: 1.4; }
 .sgb-stars { font-size: 15px; font-weight: 800; color: #a8740a; }
 .sgb-del { min-height: 32px; padding: 0 10px; border-radius: 10px; border: 2px solid #f1d3dd; background: #fff; color: #8a6a78; font-size: 12.5px; }
 .sgb-rep { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .85); font-size: 13px; opacity: .55; cursor: pointer; }
