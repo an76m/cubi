@@ -266,7 +266,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     const sl = (k, n, v, min, max, step, unit) => `<label class="pp-sl">${n}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step || 1}" value="${v}"><b>${unit === '%' ? Math.round(v * 100) + '%' : v + (unit || '')}</b></label>`;
     function paintTools() {
-        P.o.L.classList.toggle('pp-cssm', P.mode === 'css' || P.mode === 'svg');                  // 🧩 블록 모드 = 📥 사진 · 🎨 색 칸 없이 (픽셀 · 벡터에 있어요 · 도련 11-18)
+        P.o.L.classList.toggle('pp-cssm', P.mode === 'css' || P.mode === 'svg');
+        P.o.L.classList.toggle('pp-pxm', P.mode === 'px');                                         // 🖌️ 픽셀 모드 = 📎 사진만 (🌀 그림 → 벡터 · 🖌️ 픽셀 → 벡터 = 벡터 모드에 · 도련 11-29)                  // 🧩 블록 모드 = 📥 사진 · 🎨 색 칸 없이 (픽셀 · 벡터에 있어요 · 도련 11-18)
         if (P.mode === 'css') { cbTools(); return; }
         if (P.mode === 'svg') { sbTools(); return; }
         const V = P.mode === 'vec', T = V ? T_VC : T_PX;
