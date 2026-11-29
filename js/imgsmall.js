@@ -2,18 +2,18 @@
    "원본 모습은 그대로 · 용량은 가장 작게 · 크기는 다꾸하기 좋게 (페이지 안)" = 그림이 들어오는 세 길이 같은 규칙
      ✂️ 앱 = 다꾸러가 만드는 스티커 · 페이지에 굽는 그림 (js/elements.js cvSmall → imgBake)
      🧁 상품공방 = 🗜 그림 가볍게 ✅ 자동 (상품공방에 이 파일을 통째로 넣어 둬요 · <script id="imgEngine"> · 버전 IMGS.v 가 같아야 해요)
-     🤖 AI = 도구/스티커정리/말랑스티커.py small_auto (같은 규칙 · 같은 숫자를 파이썬으로)
+     🤖 AI = 도구/스티커정리/말랑스티커.py small (파이썬이 브라우저(Playwright)로 이 파일을 그대로 돌려요 · 도련 11-30)
    규칙 (01 인수인계서 2번 규칙 17 · 9-3)
      ① 크기 : 줄이기만 (절대 키우지 않아요) · max 를 주면 그 안으로 (스티커 = 📔 A6 한 쪽 IMGS.PAGE)
      ② 색이 96개 이하 = 원본 그대로 무손실
-     ③ 96색으로 줄여 봐요 (진한 색 = 입술 · 볼이 바래지 않게 · 아주 옅은 무늬 디더 = 말랑스티커.py q96 과 같은 방법)
+     ③ 96색으로 줄여 봐요 (진한 색 = 입술 · 볼이 바래지 않게 · 아주 옅은 무늬 디더)
         → 눈에 띄게 바뀐 점(색 거리 12 넘게)이 20% 이하면 = 96색 무손실 (도련 11-04 : 스티커 = 96색 · 눈으로 견줘 정했어요)
         → 넘으면 사진 같은 그림 = 투명 없으면 JPG 0.9 와 WebP 0.9 중 작은 것 · 투명 있으면 WebP 0.9
-     ④ (imgBakeBest · 기다려도 되는 곳) 손실 압축 JPG 0.9 · WebP 0.9 가 더 작고 바뀐 점이 10% 이하면 그것 = 가장 작은 것
+     ④ (imgBakeBest · 기다려도 되는 곳) 손실 WebP 를 꼼꼼히 (method 6) 품질 단계마다 (바닥 85 · 큰 그림 75 → 95) · 투명 없으면 JPG 0.9 도 → 더 작고 바뀐 점이 10% 이하인 것 · 원본 파일(o.orig)이 더 작으면 원본 그대로 (도련 11-30)
+        🧁 상품공방 · 🤖 AI 도구 (말랑스티커.py small → 브라우저로 이 파일) · ✂️ 앱 = 이 엔진 하나 · WebP 프로그램(WASM)도 하나 → 같은 그림이면 같은 결과 (바이트까지)
      무손실 = WebP 무손실 (픽셀 그대로)
      🗜 WebP = WASM 으로 구워요 (js/webp · 구글 libwebp · 도련 11-30) : 사파리 · 아이폰 · 아이패드도 WebP · 크롬도 브라우저 WebP 보다 9~17% 작아요
-        처음 구울 때 한 번 받아요 (281KB) · 받는 동안 · 못 받으면 (상품공방 · 인터넷 끊김) = 브라우저 굽기 (크롬 WebP · 사파리 PNG / JPG) · imgBakeBest (✅ 완료) 는 받을 때까지 기다려요
-     ⚠ 크롬 무손실 WebP 는 파이썬(Pillow method 6)보다 20%쯤 커요 → 🤖 AI 는 파이썬으로 굽고 (같은 규칙) · 앱 · 상품공방은 이 엔진
+        처음 구울 때 한 번 받아요 (281KB) · 🧁 상품공방은 html 안에 같이 넣어 둬요 · 받는 동안 · 못 받으면 (인터넷 끊김) = 브라우저 굽기 (크롬 WebP · 사파리 PNG / JPG) · imgBakeBest 는 받을 때까지 기다려요
    ⚠ 받은 서버 그림은 다시 굽지 않아요 (규칙 17 그대로 · 이 엔진은 '굽는' 곳만) */
 (function () {
     const IMGS = {
@@ -24,12 +24,16 @@
         QUANT_MAX: 20,       // 96색으로 줄여 눈에 띄게 바뀐 점이 이 % 넘으면 = 사진 같은 그림 (96색은 안 써요 · 자세한 일러스트 96색 = 보통 3~10%)
         LOSS_MAX: 10,        // 손실 압축(JPG · WebP 0.9)은 바뀐 점이 이 % 이하일 때만 (작은 스티커 깅엄 · 리본이 뭉개지면 15~20% = 안 골라져요)
         JPG: .9,             // 투명 없는 사진 같은 그림
-        LOSSY: .9,           // 투명 있는 사진 같은 그림
+        LOSSY: .9,           // 투명 있는 사진 같은 그림 (바로 굽기)
+        Q_STEPS: [75, 80, 85, 90, 95],   // 🗜 가장 작게 (imgBakeBest) : 손실 WebP 품질 단계 (꼼꼼히 = method 6 · 바닥부터 올려 가며 처음으로 바뀐 점 10% 이하인 것 · 도련 11-30 상품 229개로 재서 정했어요)
+        Q_MIN: 85,           //   바닥 품질 (스티커 질감 · 토끼 털이 지켜져요 · 80 부터 매끈해져요)
+        Q_BIG: 75,           //   큰 그림 바닥 (샵 배경처럼 화면에선 줄여 보여서 티가 안 나요)
+        BIG: 1200000,        //   큰 그림 = 점 120만 개 이상 (샵 배경 1670 × 942 · 속지 · 종이는 아래)
         SAMPLE: 40000,       // 색 고르기 · 먼저 견줘 보기에 쓰는 점 수 (큰 그림도 빠르게)
         PAGE: [457, 644]     // 📔 A6 한 쪽 = 105 × 148mm × 스티커 그림 1mm 4.35px (js/maker.js MK.STK_MM) · 스티커 크기 상한
     };
-    const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .5);   // 4×4 무늬 디더 (말랑스티커.py B4)
-    const WD = [1, 1.2, 1, 2.5];                                               // 색 거리 무게 (r g b a · 말랑스티커.py 와 같아요)
+    const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .5);   // 4×4 무늬 디더
+    const WD = [1, 1.2, 1, 2.5];                                               // 색 거리 무게 (r g b a)
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     let webpOk = null;
     function canWebp() {                                                       // 이 브라우저가 WebP 를 구울 수 있나 (사파리 = 못 해요)
@@ -42,13 +46,17 @@
         alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 };   // libwebp 기본값 (무손실 = quality 75 · method 4 : 빠르고 브라우저보다 작아요 · 11-30 재 봤어요)
     let wenc = null, wtry = null;
     function webpLoad() {
-        if (!wtry) wtry = import(new URL(WASM_JS, document.baseURI).href).then(m => m.default({ noInitialRun: true })).then(M => (wenc = M)).catch(e => { console.warn('🗜 WebP 프로그램을 못 받았어요', e); return null; });
+        if (!wtry) wtry = (async () => {
+            const em = document.getElementById('webpWasm');                     // 🧁 상품공방 = 프로그램을 html 안에 (파일로 열어서 옆 파일을 못 받아요 · <script id="webpEngine"> + <script id="webpWasm">)
+            if (em && window.IMGS_WEBP) { const b = atob(em.textContent.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return (wenc = await IMGS_WEBP({ noInitialRun: true, wasmBinary: u })); }
+            const m = await import(new URL(WASM_JS, document.baseURI).href); return (wenc = await m.default({ noInitialRun: true }));
+        })().catch(e => { console.warn('🗜 WebP 프로그램을 못 받았어요', e); return null; });
         return wtry;
     }
-    function webpUrl(c, q) {                                                   // q = 1 무손실 · 그 밖 = 손실 품질 (0~1) → data URL (프로그램이 없으면 브라우저 · 못 구우면 null)
+    function webpUrl(c, q, m) {                                                // q = 1 무손실 · 그 밖 = 손실 품질 (0~1) · m = 꼼꼼함 (4 보통 · 6 꼼꼼히) → data URL (프로그램이 없으면 브라우저 · 못 구우면 null)
         if (wenc) {
             try {
-                const d = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = wenc.encode(d.data, c.width, c.height, Object.assign({}, WOPT, q >= 1 ? { lossless: 1 } : { quality: Math.round(q * 100) }));
+                const d = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = wenc.encode(d.data, c.width, c.height, Object.assign({}, WOPT, q >= 1 ? { lossless: 1 } : { quality: Math.round(q * 100), method: m || 4 }));
                 if (r && r.length) { let s = ''; for (let i = 0; i < r.length; i += 8192) s += String.fromCharCode.apply(null, r.subarray(i, i + 8192)); return 'data:image/webp;base64,' + btoa(s); }
             } catch (e) { console.warn('🗜 WebP 굽기', e); }
         }
@@ -153,17 +161,24 @@
     /* 🗜 가장 작게 (기다려도 되는 곳 = ✅ 완료 · 🧁 상품공방 자동) : 위 결과 + 손실 압축(JPG 0.9 · 크롬 WebP 0.9)도 견줘 봐요
        → 더 작고 · 눈에 띄게 바뀐 점이 10% 이하인 것 (손실 WebP 가 작은 스티커 깅엄 · 리본을 뭉개면 10% 를 넘어 안 골라져요) */
     async function imgBakeBest(c, o) {
+        o = o || {};
         await webpLoad();                                                     // ✅ 완료 = WebP 프로그램을 받을 때까지 기다려요 (처음 한 번)
-        const r = imgBakeInfo(c, o);
-        const L = [];
-        if (hasWebp() && r.how !== 'webp') L.push(['webp', webpUrl(r.cv, IMGS.LOSSY)]);
-        if (r.op && r.how !== 'jpg') L.push(['jpg', jpg(r.cv)]);
-        let best = r;
-        for (const [how, url] of L.sort((a, b) => a[1].length - b[1].length)) {
-            if (url.length >= best.url.length) continue;
+        const r = imgBakeInfo(c, o); let best = r;
+        const tryOne = async (how, url) => {                                  // 더 작고 바뀐 점 10% 이하면 그것 → true · 너무 많이 바뀌었으면 false
             let loss = 100; try { loss = await lossOf(r.cv, url); } catch (e) {}
-            if (loss <= IMGS.LOSS_MAX) { best = Object.assign({}, r, { url, how, loss }); break; }
+            if (loss > IMGS.LOSS_MAX) return false;
+            best = Object.assign({}, r, { url, how, loss }); return true;
+        };
+        if (hasWebp()) {                                                      // ① 손실 WebP : 바닥 품질부터 올려 가며 (품질이 오를수록 커져요 → 처음 통과한 것 = 통과하는 것 중 가장 작은 것)
+            const fl = r.w * r.h >= IMGS.BIG ? IMGS.Q_BIG : IMGS.Q_MIN;
+            for (const q of IMGS.Q_STEPS.filter(v => v >= fl).sort((a, b) => a - b)) {
+                const url = webpUrl(r.cv, q / 100, 6); if (!url || url.length >= best.url.length) break;
+                if (await tryOne('webp', url)) break;
+            }
         }
+        if (r.op && r.how !== 'jpg') { const j = jpg(r.cv); if (j.length < best.url.length) await tryOne('jpg', j); }   // ② 투명 없으면 JPG 0.9 도
+        if (typeof o.orig === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(o.orig) && r.w === c.width && r.h === c.height && o.orig.length < best.url.length)
+            best = Object.assign({}, r, { url: o.orig, how: '원본 파일', loss: 0 });   // ③ 원본 파일이 더 작으면 그대로 (크기를 줄이지 않았을 때만)
         return best;
     }
     const imgBake = (c, o) => imgBakeInfo(c, o).url;

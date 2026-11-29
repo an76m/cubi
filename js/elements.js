@@ -32,7 +32,7 @@
         }
         /* 🗜 앱에서 그림 굽기 = 하나로 → 🗜 그림 굽기 엔진 js/imgsmall.js imgBake (도련 11-17 : 상품공방 · AI · 앱이 같은 규칙 · 원본 모습 그대로 · 용량은 가장 작게)
            96색 이하 = 원본 무손실 · 96색으로 줄여도 눈에 띄게 바뀐 점이 10% 이하 = 96색 무손실 · 사진 같은 그림 = JPG / WebP 0.9 (작은 것)
-           무손실 = 크롬 WebP · 사파리 · 아이폰 · 아이패드 = PNG · 받은 서버 스티커(96색 무손실 WebP)는 굽지 않고 그대로 (inlineImage = 작은 것) */
+           무손실 = WebP (WASM · 사파리도) · cvSmall = 바로 굽기 (기다릴 수 없는 곳) · 기다려도 되는 곳은 imgBakeBest (페이지에 담기 = inlineImage · 받은 파일이 더 작으면 그대로) */
         function cvSmall(c) {
             if (window.imgBake) { try { return imgBake(c); } catch (e) { console.warn('🗜 그림 굽기', e); } }
             return c.toDataURL('image/png');
@@ -41,7 +41,7 @@
 
         /* 🖼️ 페이지 그림은 주소가 아닌 그림 그대로(data) 일기 JSON에 담아요 (확정 원칙)
            → 불러올 때 개발자 구글 드라이브 · 앱스크립트 트래픽 0 · 주소로 붙은 그림은 한 번 그려서 바꾼 뒤 저장
-           - 긴 변 최대 1000px · cvSmall 로 굽기 (크롬 WebP 0.9 · 사파리 투명 PNG / 불투명 JPG) */
+           - 긴 변 최대 1000px · 🗜 그림 굽기 엔진 imgBakeBest 로 가장 작게 (받은 파일이 더 작으면 그대로) */
         const INLINE_MAX = 1000;
         function inlineImage(img) {
             const src = img.dataset.src;
@@ -53,25 +53,24 @@
                 img.dataset.src = url; img.src = url;
                 if (img.isConnected && typeof saveData === 'function') saveData(false);
             };
-            const baked = () => {
+            const baked = async orig => {                                       // 🗜 그림 굽기 엔진 가장 작게 (imgBakeBest · orig = 받은 파일이 더 작으면 그대로 · 도련 11-30 : 상품공방 · AI 와 같은 엔진)
                 try {
                     const k = Math.min(1, INLINE_MAX / Math.max(im.naturalWidth, im.naturalHeight));
                     const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
                     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
                     cv.getContext('2d').drawImage(im, 0, 0, w, h);
-                    return cvSmall(cv);
-                } catch (e) { return ''; }
+                    return (await imgBakeBest(cv, orig ? { orig } : {})).url;
+                } catch (e) { return orig || ''; }
             };
             im.onload = () => {
                 if (img.dataset.src !== src || !im.naturalWidth) return;
-                if (Math.max(im.naturalWidth, im.naturalHeight) > INLINE_MAX || /\.svg(\?|$)/i.test(src)) { put(baked()); return; }
-                // 줄일 필요가 없으면 받은 파일 그대로와 구운 것 중 작은 것 (서버 스티커 96색 무손실 WebP 는 보통 그대로 · 도련 11-04)
-                fetch(im.src).then(r => r.ok ? r.blob() : null).then(b => {
-                    if (!b || !/^image\/(png|jpeg|webp)$/.test(b.type)) { put(baked()); return; }
+                if (Math.max(im.naturalWidth, im.naturalHeight) > INLINE_MAX || /\.svg(\?|$)/i.test(src)) { baked().then(put); return; }
+                fetch(im.src).then(r => r.ok ? r.blob() : null).then(b => {             // 줄일 필요가 없으면 받은 파일도 후보 (서버 스티커는 보통 그대로 · 도련 11-04)
+                    if (!b || !/^image\/(png|jpeg|webp)$/.test(b.type)) { baked().then(put); return; }
                     const r = new FileReader();
-                    r.onload = () => { const a = String(r.result), c = baked(); put(c && c.length < a.length ? c : a); };
-                    r.onerror = () => put(baked()); r.readAsDataURL(b);
-                }).catch(() => put(baked()));
+                    r.onload = () => baked(String(r.result)).then(put);
+                    r.onerror = () => baked().then(put); r.readAsDataURL(b);
+                }).catch(() => baked().then(put));
             };
             im.src = resolveSrc(src);
         }
