@@ -637,14 +637,14 @@
                 const a = svg.indexOf('>', svg.indexOf('<svg')) + 1, z = svg.lastIndexOf('</svg>');
                 svg = svg.slice(0, a) + `<filter id="mlcf" color-interpolation-filters="sRGB"><feColorMatrix id="mlc" type="matrix" values="${vals}"/></filter><g filter="url(#mlcf)">` + svg.slice(a, z) + '</g>' + svg.slice(z);
             }
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            return svgData(svg);
         }
         async function elEdit(el) {
             const K = elEditKind(el); if (!K) return;
             const img = K.img;
             if (K.k === 'tape') {                                                // 🎀 붙인 길이 그대로 미리 보기 → 색 행렬만 받아요
                 const w = Math.max(40, Math.round(img.offsetWidth)), h = Math.max(10, Math.round(img.offsetHeight));
-                const pv = K.src.replace(/width%3D%22100%25%22%20height%3D%22100%25%22/, `width%3D%22${w}%22%20height%3D%22${h}%22`);
+                const pv = K.src.replace(/width=%22100%25%22 height=%22100%25%22/, `width=%22${w}%22 height=%22${h}%22`);   // 🧰 svgData 모양 (js/util.js)
                 const vals = await openStickerEdit(pv, { tools: ['color'], matrix: true }); if (!vals || !el.isConnected) return;
                 const out = elTapeTint(K.src, vals); img.dataset.src = out; img.src = out;
                 if (typeof saveData === 'function') saveData(false);

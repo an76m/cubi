@@ -159,7 +159,7 @@
 </svg>
 `;
         const tjX = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const tjSvgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const tjSvgUrl = svg => svgData(svg);
         const TJ_MASTER_URL = tjSvgUrl(TJ_MASTER_SVG);
         /* 다이어리에 붙일 그림 : 할머니 + 말풍선 */
         function tjStickSvg(g, r) {

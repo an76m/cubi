@@ -145,7 +145,7 @@
                 + `<text x="72" y="44" font-size="15" fill="#8a5a6a" font-family="${F}">${ddEsc(x.n)}</text>`
                 + `<text x="72" y="78" font-size="28" font-weight="bold" fill="#ff6b81" font-family="${F}">${c.big}</text></svg>`;
             if (typeof addImage !== 'function' || !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }
-            if (!addImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))) return;
+            if (!addImage(svgData(svg))) return;
             const el = document.querySelector('#canvasArea .element-box:last-child'); if (el) el.style.width = '170px';
             closeDday(); if (window.closeCalRoom) closeCalRoom();               // 📅 달력 화면에서 붙였으면 그 화면도 닫고 일기로
         }

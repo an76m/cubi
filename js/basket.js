@@ -1389,7 +1389,7 @@
             if (!shSeasonOn()) return [];
             const md = tzMD(),   /* 🕘 시계 한 곳 (js/util.js) */ inDays = v => { const m = /^(\d\d-\d\d)~(\d\d-\d\d)$/.exec(String(v || '').trim()); return !!m && (m[1] <= m[2] ? md >= m[1] && md <= m[2] : md >= m[1] || md <= m[2]); };   // 🔎 나오는 기간 = 상품 (MM-DD~MM-DD · 겨울처럼 해를 넘겨도)
             const L = window.prodShelf ? prodShelf('계절스티커').filter(x => inDays(x.P.기간)) : [];   // 🧁 계절 상품 (상품공방 · 도련 11-02) · 그림에 하얀 테두리가 이미 있어요
-            const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t)) : Promise.resolve(u);
+            const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => svgData(t)) : Promise.resolve(u);
             return L.map(x => { const us = Object.keys(x.u).sort().map(r => x.u[r]);
                 return { cnt: `씰 ${us.length}개`, inf: `🏷️ ${us.length}개`, look: 'grid', thumbs: us, take: async () => ({ k: 'seal', imgs: await Promise.all(us.map(asData)), baked: true }) }; }).filter(x => x.thumbs.length);
         }],
@@ -1401,7 +1401,7 @@
         const jobs = [], one = f => jobs.push(Promise.resolve().then(f).catch(e => { console.warn('🎁 처음 선물 스티커', e); return null; }));
         try { const kit = await basicKit(); kit.sheets.filter(x => x.P && x.P.처음받기 && !x.P.스토어).forEach(x => one(() => ownKitDesc(x.us, '', x.L))); } catch (e) { console.warn('🎁 처음 선물 씰', e); }
         for (const kind of ['piece', 'paper', 'tk', 'leaf', 'memo']) (window.sbStarter ? await sbStarter(kind) : []).forEach(x => one(x.take));
-        const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t)) : Promise.resolve(u);
+        const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => svgData(t)) : Promise.resolve(u);
         (window.prodList ? prodList('계절스티커') : []).filter(x => x.P.처음받기).forEach(x => { const us = Object.keys(x.u).sort().map(r => x.u[r]); if (us.length) one(async () => ({ k: 'seal', imgs: await Promise.all(us.map(asData)), baked: true })); });
         (window.capsStarter ? capsStarter() : []).forEach(f => one(f));        // 🎁 캡슐 (js/gacha.js)
         return (await Promise.all(jobs)).filter(Boolean);

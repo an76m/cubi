@@ -309,21 +309,28 @@
     const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
     const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const loadImg = loadImgP;   // 🧰 js/util.js
-    async function bake(L, key, w, h, extra) {
+    /* 🧩 상자 하나 = svg foreignObject 한 조각 (진짜 css · 글꼴 · 상자 나무) → { fo, SW, SH, M, slow } · 굽기(bake)와 🎨 그림판 저장(padpaint cssSvg · 굽지 않고 css 그대로 · 도련 11-30)이 같이 써요
+       o.cls = 상자 이름 (한 svg 에 여럿이면 서로 다르게) · o.live = 움직임 그대로 (아니면 첫 장면에 멈춰요) · o.extra = 더 붙일 css */
+    async function foOf(L, w, h, o) {
+        o = o || {}; const cls = o.cls || 'cbx', S = '.' + cls;
         const D = decls(L.blocks), M = Math.ceil(Math.max(w, h) * .5) + 80, SW = Math.ceil(w + M * 2), SH = Math.ceil(h + M * 2);
         let alltx = ''; walk(L, n => { alltx += n.text || ''; }); [L].concat(usedCls(L).map(nm => partsOf(L, { name: nm }))).forEach(P0 => { alltx += PART.map(([k]) => expand(P0[k]).filter(c => c.t === 'content').map(c => c.v.t).join('')).join(''); });
         const fam = ((D.find(([k]) => k === 'font-family') || [])[1] || "'Gowun Dodum'").replace(/'/g, ''), text = String(L.text || '') + alltx;
         const fonts = text.trim() ? await faceCss(fam, text) : '';
-        const rule = styleText(L, '.cbx', w, h, `position:absolute;left:${M}px;top:${M}px;`) + '.cbx,.cbx *,.cbx::before,.cbx::after,.cbx *::before,.cbx *::after{animation-play-state:paused!important;animation-delay:0s!important}' + (extra || '');   // 🎬 구운 그림 = 첫 장면
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}"><foreignObject x="0" y="0" width="${SW}" height="${SH}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${SW}px;height:${SH}px;margin:0;padding:0;"><style>${xml(fonts)} ${xml(rule)}</style><div class="cbx">${htmlOf(L)}</div></div></foreignObject></svg>`;
-        const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const rule = styleText(L, S, w, h, `position:absolute;left:${M}px;top:${M}px;`) + (o.live ? '' : `${S},${S} *,${S}::before,${S}::after,${S} *::before,${S} *::after{animation-play-state:paused!important;animation-delay:0s!important}`) + (o.extra || '');   // 🎬 구운 그림 = 첫 장면
+        const fo = `<foreignObject x="0" y="0" width="${SW}" height="${SH}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${SW}px;height:${SH}px;margin:0;padding:0;"><style>${xml(fonts)} ${xml(rule)}</style><div class="${cls}">${htmlOf(L)}</div></div></foreignObject>`;
+        return { fo, SW, SH, M, slow: /url\(|@font-face/.test(rule + fonts) };
+    }
+    async function bake(L, key, w, h, extra) {
+        const F = await foOf(L, w, h, { extra }), M = F.M, SW = F.SW, SH = F.SH;
+        const src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}">${F.fo}</svg>`);
         let im = await loadImg(src);
-        if (/url\(|@font-face/.test(rule + fonts)) { await new Promise(r => setTimeout(r, 60)); im = await loadImg(src); }   // 사파리 : 안의 그림 · 글꼴이 두 번째에 확실히
+        if (F.slow) { await new Promise(r => setTimeout(r, 60)); im = await loadImg(src); }   // 사파리 : 안의 그림 · 글꼴이 두 번째에 확실히
         const c = mkCv(SW, SH), x = c.getContext('2d'); x.drawImage(im, 0, 0);
         try { x.getImageData(0, 0, 1, 1); } catch (e) { tainted = true; if (onErr) onErr('taint'); return null; }
         const sf = expand(L.blocks).find(q => q.t === 'svg-filter' && q.v.ref), fm = sf && CB.filterOf ? CB.filterOf(sf.v.ref) : null;   // 🌀 css → svg : 구운 상자에 svg 블록 레이어의 필터를 입혀요 (순수 svg 라 아이패드도 같아요 · 11-19)
         if (fm) { const s2 = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}"><defs>${fm.svg}</defs><image width="${SW}" height="${SH}" href="${c.toDataURL('image/png')}" filter="url(#${fm.id})"/></svg>`;
-            try { const u2 = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s2); let i2 = await loadImg(u2); await new Promise(r => setTimeout(r, 40)); i2 = await loadImg(u2); x.clearRect(0, 0, SW, SH); x.drawImage(i2, 0, 0); } catch (e) { console.warn('🌀 svg 필터 쓰기', e); } }
+            try { const u2 = svgData(s2); let i2 = await loadImg(u2); await new Promise(r => setTimeout(r, 40)); i2 = await loadImg(u2); x.clearRect(0, 0, SW, SH); x.drawImage(i2, 0, 0); } catch (e) { console.warn('🌀 svg 필터 쓰기', e); } }
         return { key, c, M, w, h };
     }
     function queue(L, key, w, h) {
@@ -348,7 +355,7 @@
     async function settle(ms = 8000) { const t0 = Date.now(); while (pend > 0 && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 40)); }
 
     const bakeWith = (L, w, h, extra) => bake(L, 'x', w, h, extra);   // 🎬 안에 든 상자 움직임 저장용 (그 상자만 · 그 상자 빼고 · padpaint cssSvg · 1324)
-    window.CB = { filterOf: null, bakeWith, cname, walk, partsOf, usedCls, htmlOf, hasAnimAll, PART, faceCss, FN, SIMPLE, GROUPS, LAYER, KO, FONTS, KP, DEF, OFF, PROP, fresh, ok, get, set, clone, decls, cssText, styleText, hasAnim, keyframes, paint, settle, expand,
+    window.CB = { filterOf: null, bakeWith, foOf, cname, walk, partsOf, usedCls, htmlOf, hasAnimAll, PART, faceCss, FN, SIMPLE, GROUPS, LAYER, KO, FONTS, KP, DEF, OFF, PROP, fresh, ok, get, set, clone, decls, cssText, styleText, hasAnim, keyframes, paint, settle, expand,
         get busy() { return pend; }, get tainted() { return tainted; },
         set onImg(f) { onImg = f; }, set onErr(f) { onErr = f; } };
 })();

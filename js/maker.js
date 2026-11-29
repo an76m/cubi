@@ -117,7 +117,7 @@
             + (r.head ? `<text x="${W / 2}" y="${(r.glue ? H * .06 : 0) + Math.max(18, r.top * .55)}" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="${Math.max(14, W * .06)}" fill="${r.lc}">${esc(r.head)}</text>` : '')
             + `</g>${bw ? `<rect x="${bw / 2}" y="${bw / 2}" width="${W - bw}" height="${H - bw}" rx="${r.rad}" fill="none" stroke="${r.bc}" stroke-width="${bw}"/>` : ''}</svg>`;
     };
-    MK.url = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    MK.url = svg => svgData(svg);
     MK.css = r => { r = MK.clean('tile', r); return { backgroundColor: r.bg, backgroundImage: `url("${MK.url(MK.tileSvg(r))}")`, backgroundSize: '100% 100%' }; };   // 크기 없는 그림 = 칸 크기 그대로 이어져요
     /* svg → png (캔버스 · 그림 겹이 있어도) */
     MK.png = (svg, W, H) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { try { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(i, 0, 0, W, H); ok(c.toDataURL('image/png')); } catch (e) { no(e); } }; i.onerror = no; i.src = MK.url(svg); });

@@ -223,7 +223,7 @@
         const SLIM_PFX = 'data:image/svg+xml;charset=utf-8,';
         function slimDec(c) {                                         // sv: → 원래 SVG data 주소 (아니면 그대로)
             if (typeof c !== 'string' || !c.startsWith('sv:')) return c;
-            return SLIM_PFX + encodeURIComponent(c.slice(3));
+            return svgData(c.slice(3));                               // 🧰 js/util.js
         }
         function slimEnc(src) {                                       // SVG data 주소 → sv: (줄일 수 없으면 그대로)
             if (typeof src !== 'string' || !src.startsWith(SLIM_PFX)) return src;

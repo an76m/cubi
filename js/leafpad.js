@@ -239,7 +239,7 @@
         /* 당기기 시작한 쪽이 정해지면 : 떼어질 한 장(테이프 없는 그림)을 묶음 위에 똑같이 겹쳐 띄워요 · 아래엔 다음 장이 그대로 */
         function tkLift(d, dir) {
             const k = tkS.k, sh = tkShape(tk.edge, TW, TH), im = new Image();
-            im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tkPieceSvg(tk.pad, sh, false));
+            im.src = svgData(tkPieceSvg(tk.pad, sh, false));
             im.className = 'tk-fly'; im.draggable = false;
             const px = dir > 0 ? TW : 0;                                        // 매달린 쪽 윗모서리 (찢김이 끝나는 쪽)
             Object.assign(im.style, { width: (TW + 12) * k + 'px', left: tkS.x + -6 * k + 'px', top: tkS.y + 0 * k + 'px', transformOrigin: `${(px + 6) * k}px ${12 * k}px` });
@@ -303,7 +303,7 @@
         function tkStick(f, rot) {
             const pg = lfq('canvasArea'), P = pageK(pg), b = f.getBoundingClientRect(), [cx, cy] = pageIn(P.r, b.left + b.width / 2, b.top + b.height / 2);   // 📄 페이지에 놓기 하나 (js/elements.js)
             tkS.fly = null; f.remove();
-            const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tkPieceSvg(tk.pad, tkS.sh));
+            const src = svgData(tkPieceSvg(tk.pad, tkS.sh));
             if (!isCoverOpen) { closeTteokRoom(); return; }
             addText();                                                           // 떡메는 메모도 돼요 : 글상자 + 뒤에 떡메 그림 (짧게 톡 → 글쓰기)
             const el = pg.querySelector('.element-box:last-child'); if (!el) return;

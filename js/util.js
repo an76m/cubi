@@ -19,6 +19,8 @@ function idStamp(pre) {
     let ms = Math.floor(Date.now() / 1000) * 1000; if (ms <= ID_LAST) ms = ID_LAST + 1000; ID_LAST = ms;
     return `${pre}-${new Date(ms + 9 * 3600e3).toISOString().replace(/\D/g, '').slice(0, 14)}`;
 }
+/* 🖼 SVG → data 주소 하나 (도련 11-30 : 꼭 바꿔야 하는 글자만 · % # & " ' 줄바꿈 탭 → %XX · < > 띄어쓰기 · 한글은 그대로 = encodeURIComponent 보다 짧아요 · 앱 전체가 이것 하나) */
+const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%#&"'\r\n\t]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const josaOf = (w, a, b) => { w = String(w == null ? '' : w); const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
 const josa = (w, a, b) => String(w == null ? '' : w) + josaOf(w, a, b);

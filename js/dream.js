@@ -195,7 +195,7 @@ ${emo.slice(1).map((e, i) => `<text x="${side[i][0]}" y="${side[i][1]}" font-siz
 <rect x="15" y="15" width="270" height="390" rx="12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
 </svg>`;
         }
-        const dmSvgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const dmSvgUrl = svg => svgData(svg);
 
         /* 기본 풀이에서 꿈에 쓰지 않은 조건 이야기(…할수록 · …면 ~해요)는 빼고, 꿈에 쓴 상황 풀이만 덧붙여요 */
         function dmText(h) {

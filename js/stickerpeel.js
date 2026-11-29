@@ -32,7 +32,7 @@
                 const b = PEL_EDGE + 2, W = iw + b * 2, H = ih + b * 2, body = sv.replace(/^\s*<\?xml[^>]*>\s*/i, '').replace(/^\s*<!DOCTYPE[^>]*>\s*/i, ''), tag = (body.match(/<svg\b[^>]*>/i) || [''])[0];
                 const nt = tag.replace(/\s(width|height|x|y)\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/<svg\b/i, `<svg x="${b}" y="${b}" width="${iw}" height="${ih}"${/viewBox\s*=/i.test(tag) ? '' : ` viewBox="0 0 ${iw} ${ih}"`}`), inner = body.replace(tag, nt);
                 const out = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><filter id="peldie" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feMorphology in="SourceAlpha" operator="dilate" radius="${PEL_EDGE}" result="r"/><feFlood flood-color="#fff"/><feComposite in2="r" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#peldie)">${inner}</g></svg>`;
-                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out);
+                return svgData(out);
             }
             const b = die ? PEL_EDGE + 2 : 0, c = pelMk(iw + b * 2, ih + b * 2), x = c.getContext('2d');   // 테두리를 끄면 그림 크기 그대로
             const one = pelMk(c.width, c.height); one.getContext('2d').drawImage(im, b, b, iw, ih);
@@ -190,7 +190,7 @@
             if (!/<(animate|animateTransform|animateMotion|set)\b|animation\s*:/i.test(t)) return;
             o.anim = 1;
             const still = t.replace(/<(animate|animateTransform|animateMotion|set)\b[^>]*\/>/g, '').replace(/<(animate|animateTransform|animateMotion|set)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/animation\s*:[^;"}]*;?/g, '');
-            try { const im = await pelLoad('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(still)); o.a = pelAsset(im); } catch (e) { }
+            try { const im = await pelLoad(svgData(still)); o.a = pelAsset(im); } catch (e) { }
         }
         function pelLive(bo, skip) {
             const S = pelS, box = pelq('pelLive'); if (!box) return;

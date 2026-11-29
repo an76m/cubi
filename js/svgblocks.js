@@ -295,14 +295,14 @@
     const loadImg = loadImgP;   // 🧰 js/util.js
     async function bake(L, key, W, H) {
         const fonts = await fontsOf(L);
-        const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(build(L, W, H, fonts));
+        const src = svgData(build(L, W, H, fonts));
         let im = await loadImg(src); if (/href="data:|@font-face/.test(src.slice(0, 200000)) || fonts) { await new Promise(r => setTimeout(r, 60)); im = await loadImg(src); }
         const c = mkCv(W, H); c.getContext('2d').drawImage(im, 0, 0, W, H); return { key, c };
     }
     /* 🎬 움직임을 뺀 모습 (도련 11-19 · 1324 · 씰 시트에서 스티커 자리 찾기용) : 첫 장면이 비어 있는 움직임 (손글씨 하트처럼 점선이 밀려 나오는 것) 도 모양 그대로 */
     const stillSvg = t => t.replace(/<(animate|animateTransform|animateMotion|set)\b[^>]*\/>/g, '').replace(/<(animate|animateTransform|animateMotion|set)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/animation:[^;"}]*;?/g, '');
     async function bakeStill(L, W, H) {
-        const fonts = await fontsOf(L), src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(stillSvg(build(L, W, H, fonts)));
+        const fonts = await fontsOf(L), src = svgData(stillSvg(build(L, W, H, fonts)));
         let im = await loadImg(src); if (/@font-face/.test(src.slice(0, 200000)) || fonts) { await new Promise(r => setTimeout(r, 60)); im = await loadImg(src); }
         const c = mkCv(W, H); c.getContext('2d').drawImage(im, 0, 0, W, H); return c;
     }

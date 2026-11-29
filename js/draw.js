@@ -245,7 +245,7 @@
                 d.strokes = out; dw.erased = true;
                 if (!out.length) { el.remove(); if (selectedElement === el) selectedElement = null; return; }
                 const paths = out.map(st => { const at = penAttrs(st); return `<path d="${penPathD(st.pts)}" ${Object.keys(at).map(k => `${k}="${at[k]}"`).join(' ')}/>`; }).join('');
-                const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.bw} ${d.bh}" width="${d.bw}" height="${d.bh}"><!--malang-draw-->${paths}</svg>`);
+                const url = svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.bw} ${d.bh}" width="${d.bw}" height="${d.bh}"><!--malang-draw-->${paths}</svg>`);
                 if (img.dataset.src) img.dataset.src = url;
                 img.src = url; d.dirty = true;
             });
@@ -274,7 +274,7 @@
                 return `<path d="${d}" ${Object.keys(a).map(k => `${k}="${a[k]}"`).join(' ')}/>`;
             }).join('');
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${bw} ${bh}" width="${bw}" height="${bh}"><!--malang-draw-->${paths}</svg>`;
-            if (!addImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))) return;
+            if (!addImage(svgData(svg))) return;
             const el = spPage().querySelector('.element-box:last-child'); if (!el) return;
             const img = el.querySelector('img');
             el.style.width = bw + 'px'; el.style.height = bh + 'px';

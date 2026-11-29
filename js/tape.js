@@ -24,7 +24,7 @@
                 + `<g mask="url(#m)" opacity=".86"><rect width="100%" height="100%" fill="${t.bg}"/>${t.p ? '<rect width="100%" height="100%" fill="url(#p)"/>' : ''}${t.grad ? '<rect width="100%" height="100%" fill="url(#r)"/>' : ''}${t.extra || ''}`
                 + '<rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="1.5" fill="#fff" opacity=".45"/><rect y="100%" width="100%" height="1.5" transform="translate(0 -1.5)" fill="#000" opacity=".06"/></g></svg>';
         }
-        const tapeUrl = t => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tapeSvg(t));
+        const tapeUrl = t => svgData(tapeSvg(t));
         function isTapeSrc(src) { return String(src || '').indexOf(TAPE_MARK) >= 0; }
         /* 📏 실제 크기 테이프 (도련 11-14 · 11-16) : 그림 안의 tmm(한 칸 x 폭 mm) × MM_PX = 페이지 px (js/skins.js 한 곳)
            → 무늬 칸 크기를 그 px 로 다시 써서 붙여요 · 붙은 테이프 높이 = 실제 폭 · tmm 없는 테이프 (🧵 테이프 만들기) = 폭 PAPER_MM.tape */
@@ -33,7 +33,7 @@
             const k = MM_PX, m = s.match(/<!--tmm:([\d.]+)x([\d.]+)-->/); if (!m) return { url, h: Math.round(PAPER_MM.tape * k) };   // 📏 1mm = MM_PX
             const w = Math.round(+m[1] * k * 100) / 100, h = Math.max(6, Math.round(+m[2] * k));
             s = s.replace(/<pattern id="p" width="[\d.]+" height="[\d.]+"/, `<pattern id="p" width="${w}" height="${h}"`).replace(/(<pattern id="p"[^>]*>\s*<image [^>]*?)width="[\d.]+" height="[\d.]+"/, `$1width="${w}" height="${h}"`);
-            return { url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), h };
+            return { url: svgData(s), h };
         }
 
         /* 테이프 그림 하나를 다이어리에 붙이기 (🎀 마스킹테이프 · 🎀 내 마스킹테이프 공용) */

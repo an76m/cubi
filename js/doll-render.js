@@ -866,7 +866,7 @@
             return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}"${opts.attrs ? ' ' + opts.attrs : ''}><defs>${defs.join('')}</defs>${bg}${body}</svg>`;
         }
 
-        function dollDataUrl(D, opts) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dollSVG(D, opts)); }
+        function dollDataUrl(D, opts) { return svgData(dollSVG(D, opts)); }
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['doll-render'] = true;

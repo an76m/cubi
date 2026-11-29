@@ -402,7 +402,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const doc = $('ppDoc'); if (!doc) return; if (!el) { el = document.createElement('div'); el.id = 'ppLive'; el.className = 'pp-live'; doc.insertBefore(el, $('ppOv')); }
         if (sv) {                                                              // 🎬 SVG 움직임도 그림판에서 진짜로 (11-19 · 구운 그림은 첫 장면)
             P.liveL = L; const key = 'sv|' + P.W + 'x' + P.H + JSON.stringify(L.els);
-            if (el._k !== key) { el._k = key; el.innerHTML = `<img alt="" style="position:absolute;left:0;top:0;width:${P.W}px;height:${P.H}px" src="${SVG_PFX + encodeURIComponent(SB.build(L, P.W, P.H, ''))}">`; }
+            if (el._k !== key) { el._k = key; el.innerHTML = `<img alt="" style="position:absolute;left:0;top:0;width:${P.W}px;height:${P.H}px" src="${svgData(SB.build(L, P.W, P.H, ''))}">`; }
             Object.assign(el.style, { left: '0px', top: '0px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend }); return;
         }
         if (el._k && el._k.startsWith('sv|')) { el._k = ''; el.innerHTML = ''; }
@@ -1273,8 +1273,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'css') await CB.settle(); if (L.type === 'svg') { L.dirtyV = true; layerImg(L); await SB.settle(); L.dirtyV = true; }
         const cr = cropCv(layerImg(L)); if (!cr) return '';
         const vb = `${cr.x - 2} ${cr.y - 2} ${cr.c.width + 4} ${cr.c.height + 4}`, wh = `width="${cr.c.width + 4}" height="${cr.c.height + 4}"`;
-        if (L.type === 'svg') return SVG_PFX + encodeURIComponent(SB.build(L, P.W, P.H, await SB.fontsOf(L)).replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg $1${wh} viewBox="${vb}"`));
-        if (L.type === 'vec') { const D = [], r = vecSvg(L, D); return SVG_PFX + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${wh} viewBox="${vb}">${D.length ? `<defs>${D.join('')}</defs>` : ''}${r.s}</svg>`); }
+        if (L.type === 'svg') return svgData(SB.build(L, P.W, P.H, await SB.fontsOf(L)).replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg $1${wh} viewBox="${vb}"`));
+        if (L.type === 'vec') { const D = [], r = vecSvg(L, D); return svgData(`<svg xmlns="http://www.w3.org/2000/svg" ${wh} viewBox="${vb}">${D.length ? `<defs>${D.join('')}</defs>` : ''}${r.s}</svg>`); }
         return cr.c.toDataURL('image/png');
     }
     async function lyPick(t, L, all) {                                         // <select data-cbly> 고르면
@@ -1708,7 +1708,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
        사용자는 ✅ 완료만 · 앱이 두 가지를 다 만들어 보고 작은 쪽으로 (움직임이 있으면 svg · 무거운 svg 필터만 있으면 그림)
        svg = 벡터 · svg 블록은 그대로 · 픽셀 · 사진 · css 상자는 96색 그림으로 구워 넣고 움직임은 svg 쪽 (css 상자를 svg 안에 그대로 넣으면 아이패드에서 잘려요)
        간단한 css 상자 (바탕색 · 직선 그라데이션 · 둥근 모서리 · 실선 · 점선 테두리 · 그림자 · 투명도) = svg 네모로 바꿔요 (더 작아요) ================= */
-    const SVG_PFX = 'data:image/svg+xml;charset=utf-8,';
     const n1 = v => Math.round((+v || 0) * 10) / 10;
     const xa = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     function cropCv(c) {                                                       // 투명한 둘레 잘라내기 → { c, x, y } (빈 그림 = null)
@@ -1759,6 +1758,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return { s: bg + L.shapes.filter(q => !q.h).map(one).join(''), text: txt.join('') };
     }
     /* ---- 🧩 css 블록 상자 → svg ---- */
+    let foN = 0;                                                               // 🧩 CSS 그대로 넣는 상자 이름 (한 svg 안에서 서로 다르게)
     const CSS_SIMPLE = ['background-color', 'linear-gradient', 'border-radius', 'border', 'opacity', 'shadow', 'animation', 'transform-origin'];
     function cssAnim(L, D, K) {                                                // 🎬 움직임 (돌기 · 크기 · 옮기기 · 진하기만 · 나머지는 첫 장면 그대로)
         const A = CB.expand(L.blocks).filter(c => c.t === 'animation'); let part = false; if (!A.length) return '';
@@ -1769,11 +1769,17 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     async function cssSvg(L, D, K) {
         const W = P.W, H = P.H, bx = L.box || { x: .15, y: .15, w: .7, h: .7 }, a = bx.x * W, b = bx.y * H, w = Math.max(2, Math.round(bx.w * W)), h = Math.max(2, Math.round(bx.h * H));
-        const cards = CB.expand(L.blocks), first = t => cards.find(c => c.t === t), anim = cssAnim(L, D, K), to = first('transform-origin'), ox = to ? to.v.x / 100 : .5, oy = to ? to.v.y / 100 : .5;
+        const cards = CB.expand(L.blocks), first = t => cards.find(c => c.t === t), to = first('transform-origin'), ox = to ? to.v.x / 100 : .5, oy = to ? to.v.y / 100 : .5;
         const KA = (L.kids || []).length && CB.bakeWith ? CB.usedCls(L).filter(nm => CB.hasAnim(CB.partsOf(L, { name: nm }))) : [];   // 🌳 안에 든 상자의 움직임 (도련 11-19 · 1324 : 막대사탕 사탕만 돌기) = 그 상자만 따로 굽고 svg 로 움직여요
         const simple = !String(L.text || '').trim() && !(L.kids || []).length && !CB.expand(L.pfl).length && !CB.expand(L.pfn).length && !CB.expand(L.pb).length && !CB.expand(L.pa).length && cards.every(c => CSS_SIMPLE.includes(c.t))
             && cards.filter(c => c.t === 'linear-gradient').every(c => !c.L || (c.L.sz === 'auto' && c.L.rep === 'repeat' && !+c.L.x && !+c.L.y)) && cards.filter(c => c.t === 'shadow').length <= 1 && !(first('shadow') && (first('shadow').v.inset || first('shadow').v.s.n))
             && (!first('border') || ['solid', 'dashed', 'dotted'].includes(first('border').v.s)) && (!first('border-radius') || first('border-radius').v.r.u === 'px' || first('border-radius').v.r.u === '%');
+        if (!simple && CB.foOf && !cards.some(c => c.t === 'svg-filter' && c.v.ref)) {   // 🧩 CSS 그대로 = 굽지 않아요 (도련 11-30 · 10~1000배 작아요 · 움직임도 모두 그대로 · svg 필터를 쓰는 상자만 예전처럼 구워요)
+            const F = await CB.foOf(L, w, h, { cls: 'cbx' + (++foN), live: true });
+            if (CB.hasAnimAll(L)) D.anim = true;
+            return `<g transform="translate(${n1(a - F.M)} ${n1(b - F.M)})">${F.fo}</g>`;
+        }
+        const anim = cssAnim(L, D, K);
         let inner, gx, gy;
         if (simple) {                                                           // ▣ svg 네모로 그대로
             const R = first('border-radius'), rx = R ? (R.v.r.u === '%' ? w * R.v.r.n / 100 : R.v.r.n) : 0, ry = R ? (R.v.r.u === '%' ? h * R.v.r.n / 100 : R.v.r.n) : 0, rr = `${rx ? ` rx="${n1(Math.min(rx, w / 2))}"` : ''}${ry ? ` ry="${n1(Math.min(ry, h / 2))}"` : ''}`;
@@ -1833,7 +1839,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const rec = { fmt: 'img', img: img.length, svg: 0, anim: false, heavy: false };
         P.lastPick = P.lastPick || []; P.lastPick.push(rec);
         if (!built) { rec.why = 'clip'; return img; }
-        const url = SVG_PFX + encodeURIComponent(built.svg); Object.assign(rec, { svg: url.length, anim: built.anim, heavy: built.heavy, part: built.part });
+        const url = svgData(built.svg); Object.assign(rec, { svg: url.length, anim: built.anim, heavy: built.heavy, part: built.part });
         try { await tmoP(new Promise((ok, no) => { const im = new Image(); im.onload = () => im.naturalWidth ? ok() : no(new Error('svg')); im.onerror = () => no(new Error('svg')); im.src = url; }), 6000); } catch (e) { rec.why = 'load'; console.warn('✨ svg 저장 확인', e); return img; }
         const useSvg = built.anim || (!built.heavy && url.length < img.length * (/<image /.test(built.svg) ? .9 : 1));   // 그림이 든 svg 는 10% 넘게 작을 때만 (다듬기 · 사진틀은 그림만 돼요)
         if (useSvg) { rec.fmt = 'svg'; if (built.anim) P.savedAnim = true; return url; }

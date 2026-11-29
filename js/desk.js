@@ -61,7 +61,7 @@
             if (P.숨김) o.off = 1;
             return o;
         };
-        const DK_GHOST = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect x="4" y="4" width="72" height="72" rx="14" fill="#fff" stroke="#e8c6d4" stroke-width="3" stroke-dasharray="6 5"/><text x="40" y="50" font-size="30" text-anchor="middle" fill="#d9a3b8">?</text></svg>');
+        const DK_GHOST = svgData('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect x="4" y="4" width="72" height="72" rx="14" fill="#fff" stroke="#e8c6d4" stroke-width="3" stroke-dasharray="6 5"/><text x="40" y="50" font-size="30" text-anchor="middle" fill="#d9a3b8">?</text></svg>');
         const DESK_ITEMS = [], DK_CAT = new Map();                                // 소품이 많아져도 바로 찾기
         function dkBuild() {                                                       // 🧁 서버 상품 그대로 (js/prod.js)
             DESK_ITEMS.length = 0; DK_CAT.clear();

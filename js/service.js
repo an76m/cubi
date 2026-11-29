@@ -67,7 +67,7 @@
                     .replace('>오늘 하루도 말랑하게, 달콤하게 💕<', '>📢 새 소식이 도착했어요!<')
                     .replace('>표지를 넘겨 오늘의 이야기를 남겨 보세요<', '>편지를 눌러서 확인해 보세요<');
             }
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t);
+            return svgData(t);
         }
         const NOTICE_PLACEHOLDER = noticeCardSvg(false);
         const NT = { cur: null, at: 0, busy: false, built: false };

@@ -195,7 +195,7 @@
         const x = c.getContext('2d'); x.scale(R, R);
         const ox = img.offsetLeft - P, oy = img.offsetTop - P, iw = img.offsetWidth, ih = img.offsetHeight;
         if (kind === 'tape') {                          // 🎀 SVG 테이프는 붙인 길이 그대로 다시 그려요
-            const s = img.getAttribute('src').replace(/width%3D%22100%25%22%20height%3D%22100%25%22/, `width%3D%22${Math.round(iw)}%22%20height%3D%22${Math.round(ih)}%22`);   // 무늬 크기는 붙인 그대로 (캔버스가 R배로 그려요)
+            const s = img.getAttribute('src').replace(/width=%22100%25%22 height=%22100%25%22/, `width=%22${Math.round(iw)}%22 height=%22${Math.round(ih)}%22`);   // 무늬 크기는 붙인 그대로 (캔버스가 R배로 그려요)
             x.drawImage(await load(s), ox, oy, iw, ih);
         } else {
             x.drawImage(await load(kind === 'note' ? (el.dataset.tkSrc || img.src) : (img.currentSrc || img.src)), ox, oy, iw, ih);
