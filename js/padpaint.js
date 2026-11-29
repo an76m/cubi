@@ -726,7 +726,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         s.pts.forEach((a, i) => {
             const on = P.pt && P.pt.s === s && P.pt.i === i;
             [a.hi, a.ho].forEach(h => { if (!h || (Math.abs(h.x - a.x) < .5 && Math.abs(h.y - a.y) < .5)) return; if (!on && !pen) return; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(h.x, h.y); x.stroke(); x.beginPath(); x.arc(h.x, h.y, hs * .8, 0, 7); x.fillStyle = '#fff'; x.fill(); x.stroke(); });
-            x.fillStyle = on ? '#4aa8ff' : '#fff'; x.fillRect(a.x - hs, a.y - hs, hs * 2, hs * 2); x.strokeRect(a.x - hs, a.y - hs, hs * 2, hs * 2);
+            x.save(); x.beginPath(); x.arc(a.x, a.y, 3.2 * k, 0, 7); x.fillStyle = on ? '#e0457b' : '#fff'; x.fill(); x.strokeStyle = '#e0457b'; x.lineWidth = 1.6 * k; x.stroke(); x.restore();   // ⚪ 점 = 작은 흰 동그라미 + 분홍 테 · 고른 점 = 분홍으로 채움 (도련 11-29 · 예전 파란 네모)
         });
     }
     const handles = (b, k) => [{ x: b.x - 4 * k, y: b.y - 4 * k, c: 'nw' }, { x: b.x + b.w + 4 * k, y: b.y - 4 * k, c: 'ne' }, { x: b.x - 4 * k, y: b.y + b.h + 4 * k, c: 'sw' }, { x: b.x + b.w + 4 * k, y: b.y + b.h + 4 * k, c: 'se' }];
