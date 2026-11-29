@@ -283,7 +283,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (P.tool === 'brush') h += `<h4>붓 모양</h4><div class="pp-brushes">${BRUSH.map(([k, n]) => `<button type="button" data-b="${k}" class="${k === P.brush ? 'on' : ''}"><canvas width="160" height="52" data-pv="${k}"></canvas><span>${n}</span></button>`).join('')}</div>`;
             if (P.tool === 'stamp') h += `<h4>스탬프 모양</h4><div class="pp-chips pick">${STAMPS.map(([k, n]) => `<button type="button" data-stk="${k}" class="${k === (P.stampK || 'heart') ? 'on' : ''}">${n}</button>`).join('')}<button type="button" data-stj="1" class="${P.stampJ !== false ? 'on' : ''}">🎲 흩뿌리기</button></div>`;
             if (P.tool === 'grad') h += `<h4>그라데이션</h4><div class="pp-chips pick"><button type="button" data-gs="linear" class="${(P.gradS || 'linear') === 'linear' ? 'on' : ''}">➖ 직선</button><button type="button" data-gs="radial" class="${P.gradS === 'radial' ? 'on' : ''}">⭕ 원형</button><button type="button" data-gk="clear" class="${(P.gradK || 'clear') === 'clear' ? 'on' : ''}">지금 색 → 투명</button><button type="button" data-gk="two" class="${P.gradK === 'two' ? 'on' : ''}">지금 색 → <i style="background:${P.recent[0] || '#fff'}"></i> 최근 색</button></div><p class="pp-hint">종이 위를 끌어요 · 레이어의 🫧 그린 곳만 칠을 켜면 그림 안에만</p>`;
-            if (['brush', 'pencil', 'marker'].includes(P.tool)) h += `<div class="pp-chips pick"><button type="button" data-qs="1" class="${P.qshape !== false ? 'on' : ''}">✨ 선 정리 (그리다 멈추면 반듯하게)</button></div><p class="pp-hint">✨ ${P.qshape !== false ? '켜짐' : '꺼짐'} · 선을 긋고 <b>손을 떼지 말고 잠깐 (0.6초) 멈추면</b> → 곧은 선 · 한 바퀴 돌리면 동그라미로 바뀌어요</p>`;   // 무엇인지 알려 줘요 (도련 11-20)
+            if (['brush', 'pencil', 'marker'].includes(P.tool)) h += `<div class="pp-chips pick"><button type="button" data-qs="1" class="${P.qshape !== false ? 'on' : ''}">✨ 선 정리 (그리다 멈추면 반듯하게)</button></div><p class="pp-hint">✨ ${P.qshape !== false ? '켜짐' : '꺼짐'} · 선을 긋고 <b>손을 떼지 말고 잠깐 (0.6초) 멈추면</b> → 곧은 선 · 휘어 그리면 부드러운 곡선 · 한 바퀴 돌리면 동그라미로 바뀌어요</p>`;   // 무엇인지 알려 줘요 (도련 11-20)
             if (P.tool === 'shape') h += `<h4>도형</h4><div class="pp-chips pick">${[['rect', '네모'], ['ellipse', '동그라미'], ['line', '선']].map(([k, n]) => `<button type="button" data-sk="${k}" class="${k === P.shapeK ? 'on' : ''}">${n}</button>`).join('')}<button type="button" data-sf="1" class="${P.shapeFill ? 'on' : ''}">🎨 채우기</button></div>`;
             h += sl('size', '크기', P.size, 1, 120, 1, 'px') + sl('op', '투명도', P.op, .05, 1, .05, '%');
             if (!['fill', 'drop', 'lasso', 'move', 'zoom', 'text', 'grad', 'smudge'].includes(P.tool)) h += sl('soft', '부드럽게', P.soft, 0, 1, .05, '%') + sl('stab', '떨림 보정', P.stab, 0, .95, .05, '%');
@@ -522,16 +522,26 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             cx.save(); cx.globalAlpha = 1 - k * .85; cx.drawImage(L.cv, c.x - r, c.y - r, D, D, 0, 0, D, D); cx.restore(); }   // 지금 자리 색이 붓에 묻어요
         d.last = p; renderAll();
     }
-    function qsArm() {                                                         // ✨ 선 정리 : 그리다가 멈추면 (0.6초) 반듯한 선 · 동그라미로
+    function qsArm() {                                                         // ✨ 선 정리 : 그리다가 멈추면 (0.6초) 곧은 선 · 부드러운 곡선 · 동그라미로
         const d = P.drag; clearTimeout(d.qsT); if (d.qsDone) return;
+        if (!window.Trace1 && !d.qsLoad) { d.qsLoad = 1; trNeed().catch(() => {}); }   // 〰 곡선 맞춤 = js/trace1.js Trace1.fit (트레이싱과 한 벌 · 처음 그릴 때 미리 불러요)
         d.qsT = setTimeout(() => { if (P.drag !== d || !d.pts || d.pts.length < 6) return; const A = d.pts, f = A[0], l = A[A.length - 1];
             let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; A.forEach(q => { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
             const diag = Math.hypot(x1 - x0, y1 - y0) || 1, closed = Math.hypot(l.x - f.x, l.y - f.y) < diag * .2, P2 = [];
-            if (closed) { let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2; if (Math.abs(rx - ry) < Math.max(rx, ry) * .18) rx = ry = (rx + ry) / 2; for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2; P2.push({ x: cx + Math.cos(t) * rx, y: cy + Math.sin(t) * ry }); } }
+            const len = Math.hypot(l.x - f.x, l.y - f.y) || 1, sd = A.map(q => ((q.x - f.x) * (l.y - f.y) - (q.y - f.y) * (l.x - f.x)) / len), dev = Math.max(...sd.map(Math.abs));   // 곧은 선에서 얼마나 벗어났나 (± = 어느 쪽)
+            let bend = 0, dir = 0, ext = 0; const hy = dev * .25; sd.forEach(v => { if (!dir) { if (Math.abs(v - ext) > hy) { dir = Math.sign(v - ext); ext = v; } return; } if ((v - ext) * dir > 0) ext = v; else if (Math.abs(v - ext) > hy) { bend++; dir = -dir; ext = v; } });   // 굽은 곳 수 (작은 떨림은 빼고)
+            const curve = !closed && dev > Math.max(6, len * .04) && bend <= 2;       // 크게 휘었고 굽은 곳이 1 (활) · 2 (S) 개면 = 부드러운 곡선 · 더 많이 왔다 갔다 = 떨린 곧은 선 (도련 11-29)
+            if (curve && !window.Trace1) return;                                       // 엔진을 아직 못 받았으면 그대로 둬요
+            if (curve) {
+                const S = A.map((q, i) => { const k = Math.min(3, i, A.length - 1 - i); let x = 0, y = 0; for (let j = -k; j <= k; j++) { x += A[i + j].x; y += A[i + j].y; } return [x / (2 * k + 1), y / (2 * k + 1)]; });   // 떨림 고르기 (끝은 그대로)
+                const at = i => S[Math.max(0, Math.min(S.length - 1, i))], m = Math.min(6, S.length >> 2) || 1, U = Trace1.unit;
+                const segs = Trace1.fit(S, U([at(m)[0] - S[0][0], at(m)[1] - S[0][1]]), U([at(S.length - 1 - m)[0] - S[S.length - 1][0], at(S.length - 1 - m)[1] - S[S.length - 1][1]]), Math.max(4, diag * .04));
+                segs.forEach(c => { for (let i = 0; i <= 30; i++) { const t = i / 30, u = 1 - t; P2.push({ x: u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0], y: u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1] }); } });
+            } else if (closed) { let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2; if (Math.abs(rx - ry) < Math.max(rx, ry) * .18) rx = ry = (rx + ry) / 2; for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2; P2.push({ x: cx + Math.cos(t) * rx, y: cy + Math.sin(t) * ry }); } }
             else for (let i = 0; i <= 60; i++) P2.push({ x: f.x + (l.x - f.x) * i / 60, y: f.y + (l.y - f.y) * i / 60 });
             const x = d.cv.getContext('2d'); x.clearRect(0, 0, P.W, P.H); const r = d.r || P.size / 2;
             for (let i = 1; i < P2.length; i++) { const a = P2[i - 1], b = P2[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(.5, r * (d.B.sp || .12)))); for (let j = 1; j <= n; j++) { const xx = a.x + (b.x - a.x) * j / n, yy = a.y + (b.y - a.y) * j / n; wdab(x, xx, yy, r, d.B, d.erase ? '#000' : P.color); symPts(xx, yy).forEach(([u, v]) => wdab(x, u, v, r, d.B, d.erase ? '#000' : P.color)); } }
-            d.qsDone = true; say(closed ? '✨ 동그라미로 정리했어요' : '✨ 곧은 선으로 정리했어요', 1000); renderAll(); }, 600);
+            d.qsDone = true; say(closed ? '✨ 동그라미로 정리했어요' : curve ? '✨ 부드러운 곡선으로 정리했어요' : '✨ 곧은 선으로 정리했어요', 1000); renderAll(); }, 600);
     }
     function gradApply(a, b) {                                                 // 🌈 그라데이션 채우기
         const L = P.cur; if (!canPaint(L)) return; histPx(L); const x = L.cv.getContext('2d'), [R, G, B] = hexRgb(P.color), c2 = (P.gradK || 'clear') === 'clear' ? `rgba(${R},${G},${B},0)` : (P.recent[0] || '#ffffff');
