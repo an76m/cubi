@@ -104,7 +104,7 @@
         if (!trLoad) trLoad = TR_JS.reduce((q, src) => q.then(() => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { trLoad = null; no(new Error(src)); }; document.head.appendChild(sc); })), Promise.resolve());
         return trLoad;
     }
-    const pathD = s => { const a = s.pts; if (!a.length) return ''; const P2 = q => `${n1(q.x)} ${n1(q.y)}`, seg = (u, v) => `C${P2(u.ho || u)} ${P2(v.hi || v)} ${P2(v)}`; let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (a.length === 1) d += 'l0 0'; if (s.closed && a.length > 2) d += seg(a[a.length - 1], a[0]) + 'Z'; return d; };
+    const pathD = s => { const a = s.pts; if (!a.length) return ''; const P2 = q => `${n1(q.x)} ${n1(q.y)}`, seg = (u, v) => `C${P2(u.ho || u)} ${P2(v.hi || v)} ${P2(v)}`; let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (a.length === 1) d += 'l0 0'; if (s.closed && a.length > 1) d += seg(a[a.length - 1], a[0]) + 'Z'; return d; };
     function trFills(L) {                                                       // 🎨 선 (보이는 · 보이지 않는) 을 막으로 · 표시 자리에서 채우기 (js/paint_render.js) · 끄는 동안 = 반 크기
         if (!window.PaintRender) { trNeed().then(() => { P.layers.forEach(l => { if (l.paints) l.dirtyV = true; }); renderAll(); }).catch(() => {}); return null; }
         const lines = []; L.shapes.forEach(s => { if (s.k !== 'path' || !s.pts.length) return; if (s.h) lines.push({ d: pathD(s), h: 1 }); else if (s.stroke && s.sw > 0) lines.push(Object.assign({ d: pathD(s), w: s.sw }, s.z ? { z: 1 } : {})); });
@@ -626,7 +626,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (s.k === 'path') {
             const a = s.pts; if (!a.length) return p; p.moveTo(a[0].x, a[0].y);
             const seg = (u, v) => p.bezierCurveTo(u.ho ? u.ho.x : u.x, u.ho ? u.ho.y : u.y, v.hi ? v.hi.x : v.x, v.hi ? v.hi.y : v.y, v.x, v.y);
-            for (let i = 1; i < a.length; i++) seg(a[i - 1], a[i]); if (s.closed && a.length > 2) { seg(a[a.length - 1], a[0]); p.closePath(); }
+            for (let i = 1; i < a.length; i++) seg(a[i - 1], a[i]); if (s.closed && a.length > 1) { seg(a[a.length - 1], a[0]); p.closePath(); }
             return p;
         }
         const m = new DOMMatrix().translate(s.x + s.w / 2, s.y + s.h / 2).rotate(s.rot || 0), q = new Path2D(), w = s.w, h = s.h, x0 = -w / 2, y0 = -h / 2;
@@ -1695,7 +1695,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const geo = (s, at) => {                                               // 모양 하나 (칠 · 선은 at)
             if (s.k === 'text') return `<text x="${n1(s.x)}" y="${n1(s.y)}" font-size="${n1(s.fs)}" font-family="Jua,'Gowun Dodum',sans-serif" dominant-baseline="text-before-edge"${s.rot ? ` transform="rotate(${n1(s.rot)} ${n1(s.x)} ${n1(s.y)})"` : ''} ${at}>${xa(s.text)}</text>`;
             if (s.k === 'path') { const a = s.pts; if (!a.length) return ''; const P2 = q => `${n1(q.x)} ${n1(q.y)}`, seg = (u, v) => `C${P2(u.ho || u)} ${P2(v.hi || v)} ${P2(v)}`;
-                let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (s.closed && a.length > 2) d += seg(a[a.length - 1], a[0]) + 'Z'; return `<path d="${d}" ${at}/>`; }
+                let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (s.closed && a.length > 1) d += seg(a[a.length - 1], a[0]) + 'Z'; return `<path d="${d}" ${at}/>`; }
             const w = s.w, h = s.h, cx = s.x + w / 2, cy = s.y + h / 2, tf = `transform="translate(${n1(cx)} ${n1(cy)})${s.rot ? ` rotate(${n1(s.rot)})` : ''}"`, aw = Math.abs(w), ah = Math.abs(h);
             if (s.k === 'rect') { const r = Math.min(s.r || 0, aw / 2, ah / 2); return `<rect x="${n1(-aw / 2)}" y="${n1(-ah / 2)}" width="${n1(aw)}" height="${n1(ah)}"${r ? ` rx="${n1(r)}"` : ''} ${tf} ${at}/>`; }
             if (s.k === 'ellipse') return `<ellipse rx="${n1(aw / 2)}" ry="${n1(ah / 2)}" ${tf} ${at}/>`;
