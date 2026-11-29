@@ -218,7 +218,7 @@
             const text = lbq('lbText').value.trim();
             if (text.length < LB_MIN) { return; }
             lb.busy = true; const btn = lbq('lbSendBtn'), label = btn.textContent; btn.disabled = true; btn.textContent = '🕊️ 보내는 중…';
-            const r = await lbCall('send', { text, paper: lb.paper, sticker: lb.sticker, replyTo: lb.replyTo || '' });
+            const r = await gaugeDo('🕊️ 편지를 보내고 있어요', '', () => lbCall('send', { text, paper: lb.paper, sticker: lb.sticker, replyTo: lb.replyTo || '' }));   // ⏳ 가운데 게이지 (js/util.js)
             lb.busy = false; btn.disabled = false; btn.textContent = label;
             if (!r || !r.ok) { showMsg('⚠️ ' + (LB_ERR[r && r.error] || LB_ERR.server)); return; }
             const wasReply = lb.replyTo;

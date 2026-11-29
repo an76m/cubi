@@ -517,7 +517,7 @@
             return c;
         }
         async function psShot() {
-            try { const c = await psScenePng(PS.show, PS.sc, psScene().lines.length ? 0 : null); c.toBlob(b => { if (b) downloadBlob(b, `${psName(PS.show)}_${PS.sc + 1}장면.png`); }, 'image/png'); }
+            try { const c = await gaugeDo('📷 장면 사진을 만들고 있어요', '', () => psScenePng(PS.show, PS.sc, psScene().lines.length ? 0 : null)); c.toBlob(b => { if (b) downloadBlob(b, `${psName(PS.show)}_${PS.sc + 1}장면.png`); }, 'image/png'); }   // ⏳ 가운데 게이지 (js/util.js)
             catch (e) { console.warn(e); showMsg('⚠ 사진을 만들지 못했어요.'); }
         }
         async function psStick() {

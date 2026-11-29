@@ -229,6 +229,7 @@
         if (S.busy || !S.items.length) return;
         if (!window.ownAdd) { showMsg('스티커를 저장하지 못했어요.'); return; }
         S.busy = true; paintPaper(); q('shmDone').textContent = '🏷️ 시트를 만드는 중…';
+        const g = gaugeWait('🏷️ 시트를 만들고 있어요');                       // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             const [W, H] = dims(), k = OUT_H / H, L = S.items.slice().sort((a, b) => a.z - b.z), imgs = [], wh = [], b = [];
             for (const it of L) {
@@ -239,6 +240,7 @@
                 finPaint(c, cw, ch);
                 const u = window.imgBake ? imgBake(cv) : cv.toDataURL('image/png');   // 🗜 js/imgsmall.js (도련 11-17)
                 imgs.push(u); wh.push([cw, ch]); b.push([(it.cx - bw / 2) / W, (it.cy - bh / 2) / H, bw / W, bh / H]);
+                g.set(imgs.length / L.length * 70);
             }
             const title = S.title.trim();
             const sbc = document.createElement('canvas'); sbc.width = Math.round(SB_H * W / H); sbc.height = SB_H; bgPaint(sbc.getContext('2d'), sbc.width, sbc.height, title);
@@ -248,13 +250,14 @@
             const ims = await Promise.all(imgs.map(loadImg));
             ims.forEach((im, i) => t.drawImage(im, b[i][0] * tc.width, b[i][1] * tc.height, b[i][2] * tc.width, b[i][3] * tc.height));
             let th = ''; try { th = tc.toDataURL('image/webp', .8); } catch (e) {} if (!/^data:image\/webp/.test(th)) th = tc.toDataURL('image/png');
+            g.set(80, '🏷️ 시트를 넣고 있어요');
             const dzr = await ownAdd({ k: 'seal', from: 'mine', nm: (title || '내가 꾸민 시트').slice(0, 20), baked: true, imgs, wh, L: { r: W / H, b }, x: { sb } }, { th });
-            S.items = []; S.sel = null; S.title = ''; q('shmTitle').value = '';
+            g.close(); S.items = []; S.sel = null; S.title = ''; q('shmTitle').value = '';
             S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완료' : '🏷️ 시트 완성';
             closeSheetMaker(true);
             if (String(dzr || '').startsWith('design:') && window.ownDzMsg) ownDzMsg(dzr, '🏷️ 시트'); else showMsg('🏷️ 시트 한 장이 나왔어요!<br><span style="font-size:12px;color:#777;">🗄️ 서랍 · 🏷️ 씰에 들어갔어요. 기본 씰스티커처럼 떼어 쓸 수 있어요.</span>');
         } catch (e) {
-            console.warn('🗂️ 시트 완성', e);
+            console.warn('🗂️ 시트 완성', e); g.close();
             S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완료' : '🏷️ 시트 완성'; paintPaper();
             showMsg('⚠ 시트를 저장하지 못했어요.<br><span style="font-size:12px;color:#777;">로그인 · 인터넷 연결을 확인하고 다시 해 주세요.</span>');
         }

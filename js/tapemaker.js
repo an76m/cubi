@@ -125,7 +125,7 @@
             if (tpmS.m === 'd') { tpmExport(); if (!tpmS.dimg) { showMsg('✏️ 먼저 네모 칸에 그려 주세요.'); return; } }
             const o = tpmCur(), u = tpmUrl(o);                                // 🎒 만든 테이프 = 🧺 바구니에 한 롤 (붙인 길이만큼 줄어요 · js/own.js)
             let id = '';
-            try { id = await ownTake({ k: 'tape', from: 'mine', imgs: [u], th: u }); }
+            try { id = await gaugeDo('🎀 테이프를 서랍에 넣고 있어요', '', () => ownTake({ k: 'tape', from: 'mine', imgs: [u], th: u })); }   // ⏳ 가운데 게이지 (js/util.js)
             catch (e) { showMsg('⚠ 테이프를 서랍에 넣지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); return; }
             closeTapeMaker();
             if (stick) { if (window.bkOpenSheet) bkOpenSheet(id); return; }

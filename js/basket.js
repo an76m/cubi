@@ -1774,7 +1774,7 @@
     async function shReceive(x, into, btn, ok) {
         if (!window.ownTake || !ownMode()) { showMsg('🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 스티커를 받을 수 있어요.'); return; }
         btn.disabled = true; btn.classList.add('busy'); btn.textContent = '받는 중…';
-        bagStart(); let bagOk = false;
+        bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             const { real, sid } = await shGetOne(x, into);
             bagOk = true; bagNote(x, real, x.tool, sid);
@@ -1784,7 +1784,7 @@
             console.warn(e);
             btn.classList.remove('busy'); btn.textContent = '🧺 받기'; btn.disabled = false;
             showMsg('⚠ 스티커를 받지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : ''));
-        } finally { bagEnd(bagOk); }
+        } finally { g.close(); bagEnd(bagOk); }
     }
     /* 🧺 카드에서 바로 받기 (확대 없이 · 도련 10-26) : 받으면 버튼이 초록 '보관함 확인' (📒 🤍 정리 도구도 · 도련 11-16) */
     async function shQuick(i, btn) {

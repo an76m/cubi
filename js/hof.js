@@ -57,7 +57,7 @@
             const btn = document.querySelector('#arOverlay .ar-btn.hof');
             if (!p.ticket) return;
             hof.busy = true; if (btn) { btn.disabled = true; btn.textContent = '🏆 올리는 중…'; }
-            const r = await hofCall('submit', { game: p.game, score: p.score, ticket: p.ticket });
+            const r = await gaugeDo('🏆 기록을 올리고 있어요', '', () => hofCall('submit', { game: p.game, score: p.score, ticket: p.ticket }));   // ⏳ 가운데 게이지 (js/util.js)
             hof.busy = false;
             if (r.ok) {
                 hof.pending = null; delete hof.cache[p.game];

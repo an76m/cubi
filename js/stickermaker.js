@@ -313,8 +313,9 @@
             const all = [...document.querySelectorAll('.smk-room .smk-go')], old = btn ? btn.textContent : '';
             all.forEach(b => { b.disabled = true; });
             if (btn) { btn.classList.add('busy'); btn.textContent = label; }
+            const g = gaugeWait(label.replace(/…$/, '') + ' · 잠깐만요');           // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try { await fn(); }
-            finally { smkLock = false; all.forEach(b => { b.disabled = false; }); if (btn) { btn.classList.remove('busy'); btn.textContent = old; } }
+            finally { g.close(); smkLock = false; all.forEach(b => { b.disabled = false; }); if (btn) { btn.classList.remove('busy'); btn.textContent = old; } }
         }
         function smFinish(act, btn) { return smkRun(btn, SM_STICK[act] || act === 'text' ? '📌 붙이는 중…' : '💾 저장하는 중…', () => smDoFinish(act)); }
         /* 🎒 만든 씰 → 🧺 바구니에 종이 한 장 (js/own.js) · smAdd.last = 넣은 종이 id (📌 붙이기는 그 종이를 바로 열어요) */

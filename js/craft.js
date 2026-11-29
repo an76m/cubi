@@ -126,7 +126,7 @@
                     const b = ev.currentTarget; if (b.disabled) return;
                     if (window.ownDesignBusy && await ownDesignBusy(e.id)) { showMsg('🖨 이 도안으로 뽑은 스티커가 <b>서랍에 아직 있어요</b>.<br><span style="font-size:12px;color:#777;">다 쓰거나 🗑 버리면 다시 뽑을 수 있어요.</span>'); return; }   // 도련 11-14
                     b.disabled = true; b.textContent = '찍는 중…';
-                    let sid = null; try { sid = await ownDesignPrint(e.id); } catch (er) { console.warn('📄 한 장 더', er); }
+                    let sid = null; try { sid = await gaugeDo('🖨 뽑고 있어요', '', () => ownDesignPrint(e.id)); } catch (er) { console.warn('📄 한 장 더', er); }   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
                     b.disabled = false; b.textContent = '🖨 뽑기';
                     if (!sid) { showMsg('⚠ 찍지 못했어요.<br><span style="font-size:12px;color:#777;">잠시 후 다시 해 주세요.</span>'); return; }
                     buzz(10); prBadge();

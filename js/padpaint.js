@@ -134,10 +134,11 @@
         return out;
     }
     async function trImport(img, place, name, keep) {                          // 🌀 그림 (ImageData) → 새 트레이싱 레이어 · place(vbW, vbH) → { k, ox, oy } · keep(x, y) = 그 페인트 칸을 남길지
-        if (P.busyTr) return; P.busyTr = true; say('🌀 그림을 선으로 바꾸는 중… (처음엔 엔진을 불러와요)', 60000);
+        if (P.busyTr) return; P.busyTr = true;
+        const g = gaugeWait('🌀 그림을 선으로 바꾸고 있어요', '처음엔 엔진을 불러와요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             await trNeed();
-            const r = await TraceLine.run(img, {}, (v, m) => say(`🌀 ${m} ${Math.round(v * 100)}%`, 60000)), doc = r.doc, pl = place(doc.vb[0], doc.vb[1]);
+            const r = await TraceLine.run(img, {}, (v, m) => g.set(v * 100, `🌀 ${m}`)), doc = r.doc, pl = place(doc.vb[0], doc.vb[1]);
             histSt(); commitFloat(); penEnd();
             const L = addLayer('vec', name || ('트레이싱 ' + (P.layers.filter(l => l.paints).length + 1)));
             L.shapes = trShapes(doc, pl.k, pl.ox, pl.oy); L.paints = doc.paints.filter(q => !keep || keep(q.x * img.width / doc.vb[0], q.y * img.height / doc.vb[1])).map(q => ({ x: pl.ox + q.x * pl.k, y: pl.oy + q.y * pl.k, c: q.c })); L.loose = []; L.dirtyV = true;
@@ -145,7 +146,7 @@
             modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); paintFloats();
             say(`🌀 다 됐어요 · 선 ${r.lines} · 🎨 페인트 칸 ${r.paints} · ◦ 점 고치기로 점을 움직여요`, 3200);
         } catch (e) { console.warn('🌀 트레이싱', e); say('⚠ 선으로 바꾸지 못했어요 · 인터넷 연결을 확인해 주세요', 3200); }
-        finally { P.busyTr = false; }
+        finally { P.busyTr = false; g.close(); }
     }
     function trFromFile(f) {                                                    // 📥 하드의 그림 → 종이 가운데 (80% 안에 맞게)
         const u = URL.createObjectURL(f), im = new Image();
@@ -1927,6 +1928,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (window.dkTrialNoSave && dkTrialNoSave()) return false;
         if (!window.draftWrite) { if (window.comingSoon) comingSoon('💾 임시보관'); return false; }
         const b = auto ? null : $('ppTmp'); P.saving = true; if (b) { b.disabled = true; b.textContent = '💾 저장 중…'; }
+        const g = auto ? null : gaugeWait('💾 이 기기에 임시보관하고 있어요');   // ⏳ 누른 저장만 (자동 저장은 조용히 · js/util.js)
         try {
             P.dirty = false;                                                  // 저장하는 사이에 그린 것은 다음 자동 저장으로
             await draftWrite(DRAFT_K[P.kind] || P.kind, snapshot()); P.savedAt = Date.now(); tmpShow();
@@ -1934,7 +1936,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             return true;
         }
         catch (e) { P.dirty = true; console.warn('💾 임시보관', e); if (!auto && window.showMsg) showMsg('⚠ 임시보관하지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '잠시 뒤 다시 해 주세요.')); return false; }
-        finally { P.saving = false; if (b && b.isConnected) { b.disabled = false; b.textContent = '💾 임시보관'; } }
+        finally { P.saving = false; if (g) g.close(); if (b && b.isConnected) { b.disabled = false; b.textContent = '💾 임시보관'; } }
     }
     tsAuto({ dirty: () => P.on && !P.tour && P.dirty && !P.saving && !P.drag && !P.fl && !P.pen, save: () => saveDraft(true, true) });   // 📱 자동 임시보관 = 공통 (js/tempsave.js TS.ms · 앱을 내릴 때도 · 바뀐 게 있을 때만 · 이 기기에만 · 도련 11-15)
     function restoreDraft(d, keep) {                                          // keep = 📐 규격 바꾸기 (조용히 · 그린 것은 그대로)

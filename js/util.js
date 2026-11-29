@@ -61,6 +61,19 @@ function gaugeOpen(title, sub, id) {
     document.body.appendChild(el);
     return { el, set: (p, t) => { if (t != null) el.querySelector('b').textContent = t; gaugeSet(el, p); }, close: () => el.remove() };
 }
+/* ⏳ 기다리는 곳 게이지 = 하나 (도련 11-30 '사용자가 기다려야 하는 모든 곳 · 화면 가운데') : 0.3초 넘게 걸릴 때만 떠요 (금방 끝나면 안 보여요)
+   gaugeWait(제목, 작은 글) → { set(p, 제목), close() } · p 를 모르면 = 천천히 차올라요 (90% 까지) · p (0~100) 를 주면 그 값 · 닫을 때 100% 를 잠깐 보여 줘요
+   gaugeDo(제목, 작은 글, job(set)) = job 이 끝나면 (실패해도) 닫아요 → job 의 결과 */
+function gaugeWait(title, sub) {
+    let G = null, p = 0, real = false, off = false, tick = 0;
+    const show = () => { if (off || G) return; G = gaugeOpen(title, sub || '잠깐만 기다려 주세요'); G.set(p); tick = setInterval(() => { if (!real && G) { p += (90 - p) * .05; G.set(p); } }, 200); };
+    const tm = setTimeout(show, 300);
+    return {
+        set(v, t) { if (t != null) title = t; if (v != null) { real = true; p = v; } if (G) G.set(p, t); },
+        close() { off = true; clearTimeout(tm); clearInterval(tick); if (G) { const g = G; G = null; g.set(100); setTimeout(() => g.close(), 220); } }
+    };
+}
+async function gaugeDo(title, sub, job) { const g = gaugeWait(title, sub); try { return await job(g.set); } finally { g.close(); } }
 function mkCanvas(w, h, up) { const c = document.createElement('canvas'), f = up ? Math.ceil : Math.round; c.width = Math.max(1, f(w)); c.height = Math.max(1, f(h)); return c; }   // 🖼 빈 그림판 (up = 올림)
 function tintCanvas(src, fill) { const c = mkCanvas(src.width, src.height), d = c.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = fill; d.fillRect(0, 0, c.width, c.height); return c; }   // 🎨 그림 모양대로 한 색
 function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }   // ▢ 둥근 네모 길

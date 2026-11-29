@@ -227,14 +227,16 @@
             if (srBook()) {                                                     // 📕 유한 : 그 권의 검색 목록 + 목록에 없는 장만 읽어서
                 if (srOn()) {
                     srq('srStatus').textContent = '📕 이 다이어리를 살펴보는 중…';
-                    try { await srBookSync((i, n) => { srq('srStatus').textContent = `📕 검색 목록을 만드는 중… ${i} / ${n}장`; }); } catch (e) { srq('srStatus').textContent = '⚠ 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; }
+                    const g = gaugeWait('📕 검색 목록을 만들고 있어요');          // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+                    try { await srBookSync((i, n) => { srq('srStatus').textContent = `📕 검색 목록을 만드는 중… ${i} / ${n}장`; g.set(n ? i / n * 100 : 0, `📕 검색 목록을 만들고 있어요 · ${i} / ${n}장`); }); } catch (e) { srq('srStatus').textContent = '⚠ 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; } finally { g.close(); }
                     srRun();
                 }
                 return;
             }
             if (srOn() && !sr.synced) {
                 srq('srStatus').textContent = '📔 일기 목록을 살펴보는 중…';
-                try { await srSync((i, n) => { srq('srStatus').textContent = `📔 검색 목록을 만드는 중… ${i} / ${n}일 (처음 한 번만)`; }); } catch (e) { srq('srStatus').textContent = '⚠ 일기 목록을 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; }
+                const g = gaugeWait('📔 검색 목록을 만들고 있어요', '처음 한 번만 · 잠깐만 기다려 주세요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+                try { await srSync((i, n) => { srq('srStatus').textContent = `📔 검색 목록을 만드는 중… ${i} / ${n}일 (처음 한 번만)`; g.set(n ? i / n * 100 : 0, `📔 검색 목록을 만들고 있어요 · ${i} / ${n}일`); }); } catch (e) { srq('srStatus').textContent = '⚠ 일기 목록을 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; } finally { g.close(); }
                 srRun();
             }
         }

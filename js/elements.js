@@ -1152,16 +1152,12 @@
         function clearCanvas() { document.getElementById('canvasArea').innerHTML = ''; }
 
 
-        /* 💾 저장 중 (도련 10-19 · 페이지 팝업메뉴 저장) : 하얀 바탕 · 화면 가운데 · 너무 빨리 끝나도 잠깐은 보여요 */
-        let saveBusyAt = 0;
+        /* 💾 저장 중 (도련 10-19 · 페이지 팝업메뉴 저장 · 11-30 = ⏳ 가운데 게이지 하나 js/util.js gaugeWait) : saveBusy(글) = 열기 · 글 바꾸기 · saveBusy(false) = 닫기 */
+        let saveG = null;
         function saveBusy(t) {
-            let b = document.getElementById('saveBusy');
-            if (t) {
-                if (!b) { b = document.createElement('div'); b.id = 'saveBusy'; b.className = 'save-busy'; document.body.appendChild(b); }
-                b.textContent = t; b.classList.add('on'); saveBusyAt = Date.now(); return Promise.resolve();
-            }
-            const wait = Math.max(0, 600 - (Date.now() - saveBusyAt));
-            return new Promise(r => setTimeout(() => { if (b) b.classList.remove('on'); r(); }, wait));
+            if (t) { if (saveG) saveG.set(null, t); else saveG = gaugeWait(t, '창을 닫지 말고 잠깐 기다려 주세요'); return Promise.resolve(); }
+            if (saveG) { saveG.close(); saveG = null; }
+            return Promise.resolve();
         }
         window.saveBusy = saveBusy;
 

@@ -74,14 +74,14 @@
             if (!body || !body.t || !Array.isArray(body.items) || !ISH_NAME[body.kind]) { showMsg('⚠ 공유 파일이 깨졌어요.'); return 0; }
             const got = ishGot();
             if (got.includes(body.t)) { showMsg(board ? '📥 이미 받은 스티커예요.<br><span style="font-size:12px;color:#777;">같은 스티커는 한 번만 받을 수 있어요.</span>' : '📥 이미 불러온 파일이에요.<br><span style="font-size:12px;color:#777;">같은 파일로는 한 번만 받을 수 있어요.</span>'); return -1; }   // -1 = 이미 받은 묶음
-            let n = 0, skip = 0;
+            let n = 0, skip = 0; const g = gaugeWait('📥 받은 것을 넣고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try {
                 if (body.kind === 'sticker') {
                     if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return 0; }
                     for (const it of body.items) {
                         if (!it || typeof it.k !== 'string' || !Array.isArray(it.imgs)) { skip++; continue; }
                         await ownTake({ k: it.k, from: 'share', by: body.by, nm: it.nm, ts: it.ts, baked: it.baked, imgs: it.imgs, wh: it.wh, x: it.x, q0: it.q0, b: it.b, th: it.th, noTh: !it.th });
-                        n++;
+                        n++; g.set((n + skip) / body.items.length * 100);
                     }
                 } else if (body.kind === 'desk') {
                     if (window.deskOwnReady) await deskOwnReady();                  // 💤 먼저 가진 소품 목록 (도련 11-07)
@@ -90,6 +90,7 @@
                     for (const it of body.items) { const r = it && window.gdGive ? gdGive(it.id, true, 'share') : 'no'; /* 같은 것이 있어도 하나 더 (도련 11-07) */ if (r === 'ok') n++; else skip++; }
                 }
             } catch (e) { console.warn(e); showMsg('⚠ 받다가 멈췄어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); }
+            finally { g.close(); }
             if (n || !skip) { got.push(body.t); if (typeof prefSet === 'function') prefSet(ISH_GOT, ISH_GOT_L, got.slice(-ISH_GOT_MAX)); }   // 하나라도 받았으면 이 파일은 끝
             const where = body.kind === 'sticker' ? '✨ 스티커 → 서랍' : body.kind === 'desk' ? '📦 소품 보관함' : '🗄️ 문구함';
             showMsg(n ? `📥 받았어요! ${ISH_NAME[body.kind]} ${n}개${body.by ? ` <small>(by ${String(body.by).replace(/[<>&]/g, '')})</small>` : ''}<br><span style="font-size:12px;color:#777;">${where}에 넣었어요${skip ? ` · 이미 있는 ${skip}개는 건너뛰었어요` : ''}</span>`

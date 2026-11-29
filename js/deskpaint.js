@@ -123,9 +123,13 @@
         async function dpDone() {                                                 // ✕ 닫기 = 책상에 미리 보기 (저장은 하단 ✔ 완료)
             if (!DP.dirty && !DP.decal) { dpClose(); return; }
             const out = dpCv(DP.W, DP.H); dpCompose(out.getContext('2d'), true);
-            const url = window.imgBakeBest ? (await imgBakeBest(out)).url : out.toDataURL('image/png');   // 🗜 js/imgsmall.js (도련 11-17)
-            const o = DP.o; dpClose();
-            try { await dkArtDraft(o, url); } catch (e) { console.warn(e); if (window.showMsg) showMsg('⚠ 꾸민 소품을 저장하지 못했어요.'); }
+            const g = gaugeWait('🎨 꾸민 소품을 저장하고 있어요');               // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+            try {
+                const url = (await imgBakeBest(out)).url; g.set(70);              // 🗜 js/imgsmall.js (도련 11-17)
+                const o = DP.o; dpClose();
+                await dkArtDraft(o, url);
+            } catch (e) { console.warn(e); if (window.showMsg) showMsg('⚠ 꾸민 소품을 저장하지 못했어요.'); }
+            finally { g.close(); }
         }
         /* 저장 : 그 소품의 받은- 파일에 덮어쓰기 (🎁 선물이라 파일이 없으면 처음 한 번 파일 만들기) */
         async function dpSave(o, url) {

@@ -949,7 +949,7 @@
         async function dollSavePhoto() {
             try {
                 const clear = document.getElementById('drClear') && document.getElementById('drClear').checked;
-                downloadBlob(await dollCardBlob(DR.doll, clear), `malang_doll_${dollStamp()}.png`);
+                downloadBlob(await gaugeDo('📷 사진을 만들고 있어요', '', () => dollCardBlob(DR.doll, clear)), `malang_doll_${dollStamp()}.png`);   // ⏳ 가운데 게이지 (js/util.js)
             } catch (e) { showMsg('사진을 만들지 못했어요.<br>잠시 후 다시 시도해 주세요.'); }
         }
         /* 💾 인형 파일로 저장 : 씰스티커 저장처럼 파일 이름 · 만든 사람을 먼저 물어봐요 (js/sharebox.js shxAsk) */

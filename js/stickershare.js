@@ -84,8 +84,10 @@
         async function sgbGet(id, b) {
             if (!sgbGoogle()) { showMsg('🔐 구글로 로그인했을 때 받을 수 있어요.'); return; }
             b.disabled = true; b.textContent = '⏳ 받는 중…';
-            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { b.disabled = false; b.textContent = '📥 받기'; showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
-            const n = await ishReceive(pack, true), it = sgbIt(id);
+            const g = gaugeWait('📥 스티커를 받고 있어요');                   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); b.disabled = false; b.textContent = '📥 받기'; showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
+            g.close(); const n = await ishReceive(pack, true);   // 넣는 동안은 ishReceive 의 게이지
+            const it = sgbIt(id);
             if (it && n) it.got = 1;                                            // 받았거나 (n > 0) · 이미 받은 묶음 (-1)
             sgbPaint();
         }
@@ -128,12 +130,12 @@
             const e = L.find(x => x.id === id), a = await shxAsk('🌈 스티커 공유하기', e.nm || '스티커', '', false, '모두가 보고 받을 수 있어요.<br>나쁜 그림 · 남의 그림을 그대로 따라 그린 것은 올리지 말아 주세요.<br><span class="sgb-warn">🚩 신고가 3번 모이면 숨겨지고, 지워질 수 있어요.</span>');   // 🚩 올리기 전에 한 번 더 생각하게 (도련 11-29)
             if (!a) return;
             const r = await ishStickerItems([id]); if (!r.items.length) { showMsg('📤 내가 만든 스티커만 올릴 수 있어요.'); return; }
-            say('⏳ 올리는 중…');
+            say('⏳ 올리는 중…'); const g = gaugeWait('📤 스티커를 올리고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try {
-                const pack = await ishPack('sticker', r.items, a.by), th = await sgbThumb(r.items[0].th || e.th);
-                await sgbApi('up', { nm: a.name, by: a.by, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack }, true);
+                const pack = await ishPack('sticker', r.items, a.by), th = await sgbThumb(r.items[0].th || e.th); g.set(40);
+                await sgbApi('up', { nm: a.name, by: a.by, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack }, true); g.close();
                 SGB.items = []; SGB.next = 0; showMsg('🌈 올렸어요!<br><small>🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
-            } catch (er) { console.warn('🌈 올리기', er); showMsg(sgbErr(er)); }
+            } catch (er) { g.close(); console.warn('🌈 올리기', er); showMsg(sgbErr(er)); }
             function say(t) { const b = sgbq('sgbBody').querySelector('.sgb-up'); if (b) { b.disabled = true; b.textContent = t; } }
         }
         /* 썸네일 = 160px webp (서버 80KB 까지) */
