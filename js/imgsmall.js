@@ -8,9 +8,11 @@
      ② 색이 96개 이하 = 원본 그대로 무손실
      ③ 96색으로 줄여 봐요 (진한 색 = 입술 · 볼이 바래지 않게 · 아주 옅은 무늬 디더 = 말랑스티커.py q96 과 같은 방법)
         → 눈에 띄게 바뀐 점(색 거리 12 넘게)이 20% 이하면 = 96색 무손실 (도련 11-04 : 스티커 = 96색 · 눈으로 견줘 정했어요)
-        → 넘으면 사진 같은 그림 = 투명 없으면 JPG 0.9 와 WebP 0.9 중 작은 것 · 투명 있으면 WebP 0.9 (사파리 = JPG · 원본 PNG)
+        → 넘으면 사진 같은 그림 = 투명 없으면 JPG 0.9 와 WebP 0.9 중 작은 것 · 투명 있으면 WebP 0.9
      ④ (imgBakeBest · 기다려도 되는 곳) 손실 압축 JPG 0.9 · WebP 0.9 가 더 작고 바뀐 점이 10% 이하면 그것 = 가장 작은 것
-     무손실 = 크롬 WebP (toDataURL webp 1.0 = 무손실 · 11-17 재 봤어요 : 픽셀 그대로 · 반투명 점만 브라우저 계산으로 1~2 차이) · WebP 를 못 굽는 브라우저 (사파리 · 아이폰 · 아이패드) = PNG
+     무손실 = WebP 무손실 (픽셀 그대로)
+     🗜 WebP = WASM 으로 구워요 (js/webp · 구글 libwebp · 도련 11-30) : 사파리 · 아이폰 · 아이패드도 WebP · 크롬도 브라우저 WebP 보다 9~17% 작아요
+        처음 구울 때 한 번 받아요 (281KB) · 받는 동안 · 못 받으면 (상품공방 · 인터넷 끊김) = 브라우저 굽기 (크롬 WebP · 사파리 PNG / JPG) · imgBakeBest (✅ 완료) 는 받을 때까지 기다려요
      ⚠ 크롬 무손실 WebP 는 파이썬(Pillow method 6)보다 20%쯤 커요 → 🤖 AI 는 파이썬으로 굽고 (같은 규칙) · 앱 · 상품공방은 이 엔진
    ⚠ 받은 서버 그림은 다시 굽지 않아요 (규칙 17 그대로 · 이 엔진은 '굽는' 곳만) */
 (function () {
@@ -22,7 +24,7 @@
         QUANT_MAX: 20,       // 96색으로 줄여 눈에 띄게 바뀐 점이 이 % 넘으면 = 사진 같은 그림 (96색은 안 써요 · 자세한 일러스트 96색 = 보통 3~10%)
         LOSS_MAX: 10,        // 손실 압축(JPG · WebP 0.9)은 바뀐 점이 이 % 이하일 때만 (작은 스티커 깅엄 · 리본이 뭉개지면 15~20% = 안 골라져요)
         JPG: .9,             // 투명 없는 사진 같은 그림
-        LOSSY: .9,           // 투명 있는 사진 같은 그림 (크롬)
+        LOSSY: .9,           // 투명 있는 사진 같은 그림
         SAMPLE: 40000,       // 색 고르기 · 먼저 견줘 보기에 쓰는 점 수 (큰 그림도 빠르게)
         PAGE: [457, 644]     // 📔 A6 한 쪽 = 105 × 148mm × 스티커 그림 1mm 4.35px (js/maker.js MK.STK_MM) · 스티커 크기 상한
     };
@@ -34,6 +36,25 @@
         if (webpOk === null) { try { webpOk = mk(2, 2).toDataURL('image/webp', 1).startsWith('data:image/webp'); } catch (e) { webpOk = false; } }
         return webpOk;
     }
+    /* 🗜 WebP 굽기 프로그램 (WASM) : 처음 구울 때 한 번 받아요 (첫 화면 자리 기준 · 상품공방처럼 파일이 없는 곳 = 못 받음 → 브라우저 굽기) */
+    const WASM_JS = 'js/webp/webp_enc.js?v=d4fdb157df';
+    const WOPT = { quality: 75, target_size: 0, target_PSNR: 0, method: 4, sns_strength: 50, filter_strength: 60, filter_sharpness: 0, filter_type: 1, partitions: 0, segments: 4, pass: 1, show_compressed: 0, preprocessing: 0, autofilter: 0, partition_limit: 0,
+        alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 };   // libwebp 기본값 (무손실 = quality 75 · method 4 : 빠르고 브라우저보다 작아요 · 11-30 재 봤어요)
+    let wenc = null, wtry = null;
+    function webpLoad() {
+        if (!wtry) wtry = import(new URL(WASM_JS, document.baseURI).href).then(m => m.default({ noInitialRun: true })).then(M => (wenc = M)).catch(e => { console.warn('🗜 WebP 프로그램을 못 받았어요', e); return null; });
+        return wtry;
+    }
+    function webpUrl(c, q) {                                                   // q = 1 무손실 · 그 밖 = 손실 품질 (0~1) → data URL (프로그램이 없으면 브라우저 · 못 구우면 null)
+        if (wenc) {
+            try {
+                const d = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = wenc.encode(d.data, c.width, c.height, Object.assign({}, WOPT, q >= 1 ? { lossless: 1 } : { quality: Math.round(q * 100) }));
+                if (r && r.length) { let s = ''; for (let i = 0; i < r.length; i += 8192) s += String.fromCharCode.apply(null, r.subarray(i, i + 8192)); return 'data:image/webp;base64,' + btoa(s); }
+            } catch (e) { console.warn('🗜 WebP 굽기', e); }
+        }
+        return canWebp() ? c.toDataURL('image/webp', q) : null;
+    }
+    const hasWebp = () => !!wenc || canWebp();
     /* ① 크기 : max = 긴 변 숫자 또는 [가로, 세로] 상자 · 줄이기만 (많이 줄일 땐 반씩 = 부드럽게) */
     function imgFit(c, max) {
         if (!max) return c;
@@ -103,21 +124,21 @@
         return { c: o, loss: all ? bad / all * 100 : 0 };
     }
     function opaque(c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return false; return true; }
-    const lossless = c => canWebp() ? c.toDataURL('image/webp', 1) : c.toDataURL('image/png');
+    const lossless = c => webpUrl(c, 1) || c.toDataURL('image/png');
     const jpg = c => { const j = mk(c.width, c.height), x = j.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, j.width, j.height); x.drawImage(c, 0, 0); return j.toDataURL('image/jpeg', IMGS.JPG); };
     const small = L => L.filter(v => v && v[1]).sort((a, b) => a[1].length - b[1].length)[0];
     /* 🗜 굽기 (바로 · 손으로 자르고 뜯는 곳 = js/elements.js cvSmall) : 캔버스 → { url, how, loss, w, h, cv }
        o.max = 크기 상한 (긴 변 숫자 · [가로, 세로]) · o.col = 색 수 (0 = 줄이지 않기) · 손실 압축은 사진 같은 그림에만 (눈에 띄게 바뀐 점을 재려면 기다려야 해서 · imgBakeBest 가 재요) */
     function imgBakeInfo(c, o) {
-        o = o || {}; c = imgFit(c, o.max);
+        o = o || {}; c = imgFit(c, o.max); webpLoad();
         let op = false; try { op = opaque(c); } catch (e) { return { url: c.toDataURL('image/png'), how: 'png', loss: 0, w: c.width, h: c.height, cv: c }; }
         let r; try { r = o.col === 0 ? 'photo0' : quant(c, o.col); } catch (e) { r = 'photo'; }
         let best;
         if (r === null) best = ['원본', lossless(c), 0];
         else if (r === 'photo0') best = ['원본', lossless(c), 0];                              // o.col = 0 : 색을 줄이지 않아요 (🧁 상품공방 '원본 색')
         else if (r !== 'photo' && r.loss <= IMGS.QUANT_MAX) best = [(o.col || IMGS.COL) + '색', lossless(r.c), r.loss];
-        else if (op) best = small([['jpg', jpg(c), -1], canWebp() && ['webp', c.toDataURL('image/webp', IMGS.LOSSY), -1]]);   // 📸 사진 같은 그림 = JPG 0.9 · 크롬은 WebP 0.9 와 견줘 작은 것
-        else best = canWebp() ? ['webp', c.toDataURL('image/webp', IMGS.LOSSY), -1] : ['png', c.toDataURL('image/png'), 0];
+        else if (op) best = small([['jpg', jpg(c), -1], hasWebp() && ['webp', webpUrl(c, IMGS.LOSSY), -1]]);   // 📸 사진 같은 그림 = JPG 0.9 와 WebP 0.9 중 작은 것
+        else best = hasWebp() ? ['webp', webpUrl(c, IMGS.LOSSY), -1] : ['png', c.toDataURL('image/png'), 0];
         return { url: best[1], how: best[0], loss: best[2], w: c.width, h: c.height, cv: c, op };
     }
     /* 📉 구운 그림이 원본과 얼마나 다른가 (눈에 띄게 바뀐 점 %) */
@@ -132,9 +153,10 @@
     /* 🗜 가장 작게 (기다려도 되는 곳 = ✅ 완료 · 🧁 상품공방 자동) : 위 결과 + 손실 압축(JPG 0.9 · 크롬 WebP 0.9)도 견줘 봐요
        → 더 작고 · 눈에 띄게 바뀐 점이 10% 이하인 것 (손실 WebP 가 작은 스티커 깅엄 · 리본을 뭉개면 10% 를 넘어 안 골라져요) */
     async function imgBakeBest(c, o) {
+        await webpLoad();                                                     // ✅ 완료 = WebP 프로그램을 받을 때까지 기다려요 (처음 한 번)
         const r = imgBakeInfo(c, o);
         const L = [];
-        if (canWebp() && r.how !== 'webp') L.push(['webp', r.cv.toDataURL('image/webp', IMGS.LOSSY)]);
+        if (hasWebp() && r.how !== 'webp') L.push(['webp', webpUrl(r.cv, IMGS.LOSSY)]);
         if (r.op && r.how !== 'jpg') L.push(['jpg', jpg(r.cv)]);
         let best = r;
         for (const [how, url] of L.sort((a, b) => a[1].length - b[1].length)) {
@@ -145,6 +167,6 @@
         return best;
     }
     const imgBake = (c, o) => imgBakeInfo(c, o).url;
-    IMGS.fit = imgFit; IMGS.quant = quant; IMGS.webp = canWebp; IMGS.loss = lossOf;
+    IMGS.fit = imgFit; IMGS.quant = quant; IMGS.webp = hasWebp; IMGS.webpLoad = webpLoad; IMGS.loss = lossOf;
     window.IMGS = IMGS; window.imgBake = imgBake; window.imgBakeInfo = imgBakeInfo; window.imgBakeBest = imgBakeBest;
 })();
