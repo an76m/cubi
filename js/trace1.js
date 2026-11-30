@@ -218,85 +218,11 @@
     }
     return out;
   }
-  /* ---------- 🧼 단순하게 (도련 11-30 '뭉개진 건 무시하고 단순화시켜서 트레이싱') ----------
-     테두리 하나마다 : ① 거의 원 · 타원 → 타원 ② 거의 (둥근) 사각형 → 둥근 사각형 ③ 나머지 = 꺾인 곳 찾기 → 곧은 곳은 직선 (거의 가로 · 세로면 딱 가로 · 세로) · 굽은 곳만 곡선 (느슨하게)
-     AI 가 쓰는 svg 처럼 도형으로 → 점이 적어요 · 원본과 일부러 다르게 만들어서 '바뀐 점 %' 는 커요 */
-  const KAP = .5523;
-  const area2 = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
-  const lineSeg = (a, b) => [a, add(a, mul(sub(b, a), 1 / 3)), add(a, mul(sub(b, a), 2 / 3)), b];
-  const revSegs = S => S.slice().reverse().map(c => [c[3], c[2], c[1], c[0]]);
-  const orient = (segs, A) => { const pts = segs.map(c => c[0]); return (area2(pts) > 0) === (A > 0) ? segs : revSegs(segs); };
-  function ellOf(P, tol) {                                             // 넓이 · 무게중심 · 2차 모멘트 → 타원 (돌아간 것도)
-    let A = 0, cx = 0, cy = 0, xx = 0, yy = 0, xy = 0; const n = P.length;
-    for (let i = 0; i < n; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % n], c = x0 * y1 - x1 * y0; A += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; xx += (x0 * x0 + x0 * x1 + x1 * x1) * c; yy += (y0 * y0 + y0 * y1 + y1 * y1) * c; xy += (x0 * y1 + 2 * x0 * y0 + 2 * x1 * y1 + x1 * y0) * c; }
-    A /= 2; if (Math.abs(A) < 1) return null; cx /= 6 * A; cy /= 6 * A;
-    const sxx = xx / 12 / A - cx * cx, syy = yy / 12 / A - cy * cy, sxy = xy / 24 / A - cx * cy;
-    const tr = sxx + syy, dt = Math.sqrt(Math.max(0, (sxx - syy) * (sxx - syy) / 4 + sxy * sxy)), l1 = tr / 2 + dt, l2 = tr / 2 - dt;
-    if (l2 <= 0) return null;
-    const a = 2 * Math.sqrt(l1), b = 2 * Math.sqrt(l2), th = Math.abs(sxy) < 1e-9 ? (sxx >= syy ? 0 : Math.PI / 2) : Math.atan2(l1 - sxx, sxy);
-    const co = Math.cos(th), si = Math.sin(th); let dev = 0;
-    for (const p of P) { const dx = p[0] - cx, dy = p[1] - cy, u = dx * co + dy * si, v = -dx * si + dy * co, r = Math.hypot(u / a, v / b); dev = Math.max(dev, Math.abs(r - 1) * Math.min(a, b)); if (dev > tol) return null; }
-    const pt = (u, v) => [cx + u * co - v * si, cy + u * si + v * co], k = KAP;
-    const segs = [[pt(a, 0), pt(a, k * b), pt(k * a, b), pt(0, b)], [pt(0, b), pt(-k * a, b), pt(-a, k * b), pt(-a, 0)], [pt(-a, 0), pt(-a, -k * b), pt(-k * a, -b), pt(0, -b)], [pt(0, -b), pt(k * a, -b), pt(a, -k * b), pt(a, 0)]];
-    if (Math.abs(a - b) < tol) return { kind: 'circle', segs: ellOf.circ(cx, cy, (a + b) / 2) };
-    return { kind: 'ellipse', segs };
-  }
-  ellOf.circ = (cx, cy, r) => { const k = KAP * r; return [[[cx + r, cy], [cx + r, cy + k], [cx + k, cy + r], [cx, cy + r]], [[cx, cy + r], [cx - k, cy + r], [cx - r, cy + k], [cx - r, cy]], [[cx - r, cy], [cx - r, cy - k], [cx - k, cy - r], [cx, cy - r]], [[cx, cy - r], [cx + k, cy - r], [cx + r, cy - k], [cx + r, cy]]]; };
-  function rrOf(P, A, tol) {                                           // 가로 · 세로로 선 둥근 사각형 (r = 0 이면 사각형)
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const p of P) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-    const w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return null;
-    const r = Math.max(0, Math.min(Math.min(w, h) / 2, Math.sqrt(Math.max(0, (w * h - Math.abs(A)) / (4 - Math.PI)))));
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = w / 2 - r, hh = h / 2 - r;
-    for (const p of P) { const qx = Math.abs(p[0] - cx) - hw, qy = Math.abs(p[1] - cy) - hh, d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; if (Math.abs(d) > tol) return null; }
-    const k = KAP * r, S = [], L = (a, b) => { if (Math.hypot(b[0] - a[0], b[1] - a[1]) > .01) S.push(lineSeg(a, b)); };
-    if (r < .5) { const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; for (let i = 0; i < 4; i++) S.push(lineSeg(c[i], c[(i + 1) % 4])); return { kind: 'rect', segs: S }; }
-    L([x0 + r, y0], [x1 - r, y0]); S.push([[x1 - r, y0], [x1 - r + k, y0], [x1, y0 + r - k], [x1, y0 + r]]);
-    L([x1, y0 + r], [x1, y1 - r]); S.push([[x1, y1 - r], [x1, y1 - r + k], [x1 - r + k, y1], [x1 - r, y1]]);
-    L([x1 - r, y1], [x0 + r, y1]); S.push([[x0 + r, y1], [x0 + r - k, y1], [x0, y1 - r + k], [x0, y1 - r]]);
-    L([x0, y1 - r], [x0, y0 + r]); S.push([[x0, y0 + r], [x0, y0 + r - k], [x0 + r - k, y0], [x0 + r, y0]]);
-    return { kind: 'rrect', segs: S };
-  }
-  function rdp(P, eps) {                                               // 닫힌 선 → 남길 점 번호 (Ramer–Douglas–Peucker)
-    const n = P.length; let far = 0, fd = -1; for (let i = 1; i < n; i++) { const d = norm(sub(P[i], P[0])); if (d > fd) { fd = d; far = i; } }
-    const keep = new Uint8Array(n); keep[0] = keep[far] = 1;
-    const go = (i, j) => { const a = P[i], b = P[j % n], ab = sub(b, a), L = norm(ab) || 1; let k = -1, e = eps; for (let m = i + 1; m < j; m++) { const d = Math.abs(ab[0] * (P[m % n][1] - a[1]) - ab[1] * (P[m % n][0] - a[0])) / L; if (d > e) { e = d; k = m; } } if (k > 0) { keep[k % n] = 1; go(i, k); go(k, j); } };
-    go(0, far); go(far, n);
-    const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(i); return out;
-  }
-  function simpleFit(P0, A, G) {
-    const S = G.S, tol = G.TOL;
-    const e = ellOf(P0, tol); if (e) return orient(e.segs, A);
-    const r = rrOf(P0, A, tol); if (r) return orient(r.segs, A);
-    const st = Math.max(1, S >> 1), P = smooth(P0, S).filter((_, i) => i % st === 0), n = P.length; if (n < 4) return null;
-    const V = rdp(P, tol), m = V.length; if (m < 3) return null;
-    const turn = j => { const a = unit(sub(P[V[j]], P[V[(j - 1 + m) % m]])), b = unit(sub(P[V[(j + 1) % m]], P[V[j]])); return Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180 / Math.PI; };
-    const len = j => norm(sub(P[V[(j + 1) % m]], P[V[j]]));
-    const isC = V.map((_, j) => turn(j) > 28 || (turn(j) > 12 && Math.min(len(j), len((j - 1 + m) % m)) > 6 * S));   // 꺾인 곳 (곧은 두 변이 만나면 덜 꺾여도)
-    const C = []; for (let j = 0; j < m; j++) if (isC[j]) C.push(j);
-    if (!C.length) { const PP = P.concat([P[0]]), t = unit(sub(P[1], P[n - 1])); return fit(PP, t, mul(t, -1), G.ERR * 2.5); }
-    const K = C.map(j => P[V[j]].slice());                              // 꺾인 점 → 거의 가로 · 세로인 직선이면 딱 맞춰요
-    const straight = C.map((j, q) => ((C[(q + 1) % C.length] - j + m) % m) === 1 || C.length === 1 && m === 1);
-    for (let q = 0; q < C.length; q++) {
-      if (!straight[q]) continue; const a = K[q], b = K[(q + 1) % K.length], d = sub(b, a), ang = Math.abs(Math.atan2(d[1], d[0]) * 180 / Math.PI);
-      if (Math.min(ang, 180 - ang) < 7) { const y = (a[1] + b[1]) / 2; a[1] = b[1] = y; } else if (Math.abs(ang - 90) < 7) { const x = (a[0] + b[0]) / 2; a[0] = b[0] = x; }
-    }
-    const segs = [];
-    for (let q = 0; q < C.length; q++) {
-      const a = K[q], b = K[(q + 1) % K.length];
-      if (straight[q]) { segs.push(lineSeg(a, b)); continue; }
-      const i0 = V[C[q]], i1 = V[C[(q + 1) % C.length]], sl = []; for (let i = i0; ; i = (i + 1) % n) { sl.push(P[i]); if (i === i1) break; }
-      if (sl.length < 3) { segs.push(lineSeg(a, b)); continue; }
-      sl[0] = a; sl[sl.length - 1] = b;
-      for (const c of fit(sl, unit(sub(sl[Math.min(2, sl.length - 1)], sl[0])), unit(sub(sl[Math.max(0, sl.length - 3)], sl[sl.length - 1])), G.ERR * 2.5)) segs.push(c);
-    }
-    return segs;
-  }
   function fillD(m, W, H, G) {
     let s = '';
     for (const c of contours(m, W, H)) {
       if (Math.abs(c.A) < G.SPK) continue;
-      const segs = G.simple ? simpleFit(c.P, c.A, G) : fitClosed(c.P, G); if (segs && segs.length) s += segsD(segs, G.U);
+      const segs = fitClosed(c.P, G); if (segs && segs.length) s += segsD(segs, G.U);
     }
     return s;
   }
@@ -437,9 +363,7 @@
   }
   /* ---------- 1단계 (면 그대로) ---------- */
   async function run(img, o = {}, prog = () => {}) {
-    if (o.simple) o = Object.assign({ speckK: 14 }, o);                     // 🧼 단순하게 = 작은 얼룩 더 지워요
     const Q = await prep(img, o, prog), { w0, h0, S, UN, G, cent, t0 } = Q, { W, H, lblB } = await vote(Q, prog);
-    if (o.simple) Object.assign(G, { simple: true, TOL: (o.tol || 1.4) * S });
     // ③ 층 쌓기 → 곡선 → SVG
     prog(.7, '층 쌓는 중…'); await tick();
     const lay = stack(lblB, W, H, cent, S), parts = [];

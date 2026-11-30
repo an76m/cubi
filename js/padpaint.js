@@ -97,7 +97,7 @@
         L.shapes.forEach(s => drawShape(x, s)); L.dirtyV = false;
     }
     /* ================= 🌀 그림 → 벡터 (트레이싱 · 도련 11-29) ================= */
-    const TR_JS = ['js/paint_render.js?v=85424083e3', 'js/trace1.js?v=a2fec08352', 'js/trace_line.js?v=17f5843ecc'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
+    const TR_JS = ['js/paint_render.js?v=85f807ca38', 'js/trace1.js?v=7504e19ee8', 'js/trace_line.js?v=17f5843ecc'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
     let trLoad = null;
     function trNeed() {
         if (window.PaintRender && window.TraceLine) return Promise.resolve();
