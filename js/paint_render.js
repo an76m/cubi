@@ -5,9 +5,9 @@
      paints = 페인트 통 표시 : 그 자리가 든 빈 칸 (선으로 막힌 곳) 을 그 색으로 · 그림 가장자리에 닿은 칸 = 바깥이라 안 칠해요
      shapes = 선이 안 둘러싼 색 (볼터치 · 하이라이트 · 눈 …) · 칠 위 · 선 아래
    그리는 차례 = 페인트 칠 (선 밑으로 조금 넓혀 틈 없게) → 모양 → 선
-   window.PaintRender = { render(doc, canvas, scale), fills(doc, W, H, scale) → ImageData, fillsAA(… , k) = k 배로 칠해 줄이기, strokeMask(ctx, lines, scale), svg(doc) → svg 글 }
+   window.PaintRender = { fills(doc, W, H, scale) → ImageData, fillsAA(… , k) = k 배로 칠해 줄이기, strokeMask(ctx, lines, scale), fillPaths(doc, W, H, scale) → 칠 path 글, svg(doc) → svg 글 }
    svg(doc) = 그림 json → svg 파일 하나 (도련 11-30 '상품공방도 그림판처럼 깔끔한 선') : 칠 = 페인트 칸을 면으로 (가장자리는 선 밑에 숨어서 느슨하게 · js/trace1.js 테두리 · 곡선) → 모양 → 선 (굵기 있는 선 하나 · 둥근 끝) · 전부 벡터 (그림 안 넣어요)
-   쓰는 곳 = trace_line.js (칸 찾기) · trace_edit.js (편집 미리보기) · 앱 스티커 (나중) — 한 벌 */
+   쓰는 곳 = trace_line.js (칸 찾기) · 그림판 padpaint.js (화면 칠 · 저장 svg 의 칠 = fillPaths) · 상품공방 · 도구 트레이싱 html — 한 벌 */
 (function () {
   'use strict';
   function strokeMask(ctx, lines, s) {                                 // 선 + 막 (z) 을 검정으로 (칸 나누기용)
@@ -74,28 +74,21 @@
     }
     return out;
   }
-  function render(doc, canvas, scale) {                                // 다 그리기 (앱 스티커) · scale = 원본 px 배율 (1 = 원본 크기)
-    const s = (doc.w / doc.vb[0]) * (scale || 1), W = Math.round(doc.vb[0] * s), H = Math.round(doc.vb[1] * s);
-    canvas.width = W; canvas.height = H; const cx = canvas.getContext('2d');
-    cx.putImageData(fillsAA(doc, W, H, s, 2), 0, 0);
-    cx.save(); cx.setTransform(s, 0, 0, s, 0, 0);
-    for (const sh of doc.shapes) { cx.fillStyle = sh.c; cx.fill(new Path2D(sh.d)); }
-    cx.lineCap = 'round'; cx.lineJoin = 'round';
-    for (const l of doc.lines) { if (l.h) continue; cx.strokeStyle = l.c; cx.lineWidth = l.w; cx.stroke(new Path2D(l.d)); }
-    cx.restore();
-  }
-  function svg(doc) {                                                  // 그림 json → svg 글 (칠도 벡터 · Trace1 이 있어야 해요)
-    const T = window.Trace1, s = Math.max(1, doc.w / doc.vb[0]), W = Math.round(doc.vb[0] * s), H = Math.round(doc.vb[1] * s), f = fills(doc, W, H, s).data, N = W * H;
-    const n2 = v => +(+v).toFixed(2), G = { S: 1, ERR: 1.5, U: 1, SPK: 6 }, by = new Map();
+  function fillPaths(doc, W, H, s) {                                   // 🎨 페인트 칸 → 색마다 path (W × H 칸 좌표 · 가장자리는 선 밑이라 느슨하게) · svg() 와 그림판 저장이 같이 (도련 11-30)
+    const T = window.Trace1, f = fills(doc, W, H, s).data, N = W * H, G = { S: 1, ERR: 1.5, U: 1, SPK: 6 }, by = new Map();
     for (let i = 0; i < N; i++) { if (f[i * 4 + 3] < 128) continue; const k = (f[i * 4] << 16) | (f[i * 4 + 1] << 8) | f[i * 4 + 2]; let m = by.get(k); if (!m) by.set(k, m = new Uint8Array(N)); m[i] = 1; }
     let fill = '';
     for (const [k, m] of by) {
       let d = ''; for (const c of T.contours(m, W, H)) { if (Math.abs(c.A) < G.SPK) continue; const sg = T.fitClosed(c.P, G); if (sg && sg.length) d += T.segsD(sg, 1); }
       if (d) fill += `<path fill="#${k.toString(16).padStart(6, '0')}" d="${d}"/>`;
     }
+    return fill;
+  }
+  function svg(doc) {                                                  // 그림 json → svg 글 (칠도 벡터 · Trace1 이 있어야 해요)
+    const s = Math.max(1, doc.w / doc.vb[0]), W = Math.round(doc.vb[0] * s), H = Math.round(doc.vb[1] * s), n2 = v => +(+v).toFixed(2), fill = fillPaths(doc, W, H, s);
     const sh = doc.shapes.map(x => `<path fill="${x.c}" d="${x.d}"/>`).join('');
     const ln = doc.lines.filter(l => !l.h).map(l => `<path stroke="${l.c}" stroke-width="${n2(l.w)}" d="${l.d}"/>`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${doc.w}" height="${doc.h}" viewBox="0 0 ${n2(doc.vb[0])} ${n2(doc.vb[1])}">` + (fill ? `<g transform="scale(${n2(1 / s * 1e4) / 1e4})">${fill}</g>` : '') + sh + (ln ? `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${ln}</g>` : '') + '</svg>';
   }
-  window.PaintRender = { render, fills, fillsAA, strokeMask, svg };
+  window.PaintRender = { fills, fillsAA, strokeMask, fillPaths, svg };
 })();

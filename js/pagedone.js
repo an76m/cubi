@@ -311,5 +311,5 @@
     window.pgCloseAsk = closeAsk;
     window.pgDone = done; window.pgDoneOf = pgDoneOf;
     window.pgTest = () => ({ uns: [...PG.uns], key: PG.key, done: PG.done, drafts: [...PG.drafts.keys()], orig: [...PG.orig.keys()], busy: PG.busy, at: PG.at, gating: PG.gating });
-    window.pgSaveNow = saveNow; window.pgBusyKey = () => PG.busy ? PG.busyKey || '' : '';
+    window.pgSaveNow = saveNow;
 })();

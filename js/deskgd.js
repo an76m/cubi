@@ -480,7 +480,6 @@
             return true;
         };
         window.dkwPendOff = () => { [...DKW.fl.keys()].forEach(id => dkwFloatOff(id, true)); dkwDeskSoon(); };   // 🧹 다른 곳으로 갈 때 = 모두 제자리로 (js/desk.js deskReset)
-        window.dkwOutNow = () => dkwOutAll();                                    // ✋ 밖에 나온 문구 (페이지 위 · 떠 있는 것 · js/deskmove.js 넣기)
         window.dkwBack = id => { dkwBackOne(id); dkwDeskSoon(); };              // ✋ 제자리로
         async function dkwUse(id, at) {                                          // at = 그 자리 (끌어 놓은 곳 · 떠 있던 곳 · 없으면 가운데)
             const air = !dkwOpenNow() && dkwDesk(), tr = dkwq('dkwTray'), cu = dkwq('dkwCup'), keep = air && ((tr && !tr.hidden) || (cu && !cu.hidden));   // 🗄️ 열린 서랍에서 꺼내 공중에 = 서랍은 열린 채 (도련 11-12 : 원하는 만큼 꺼내요 · 닫기는 손으로)
@@ -498,7 +497,6 @@
         }
         const dkwDone = id => async (x, y) => { if (window.dkDropOn && await dkDropOn(x, y, { k: 'gd', id })) return; dkwUse(id, { x, y }); };   // 놓은 자리에 (들어갈 보관함 = 넣기 · 펼친 다이어리 = 그 자리에서 손에 · 접혀 있으면 그 자리에 떠요)
         function dkwManual(id, src, ev) { if (window.dkCarry) dkCarry(src, ev, dkwDone(id)); else dkwUse(id); }   // ✋ 끌어내기 (바로 · 뽑은 채로 · js/deskmove.js)
-        window.dkwArtOf = id => dkwArt(id);
         /* 🗄️ 서랍 문구 : 끌면 = 끌어내기 (👆 위아래로 밀면 = 내리기 · js/desk.js dkShelfDir) */
         document.addEventListener('pointerdown', ev => {
             const it = ev.target.closest && ev.target.closest('#dkwTray .dkw-it[data-id]');

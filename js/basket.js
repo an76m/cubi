@@ -1706,7 +1706,7 @@
         if (!o.pv && !o.thumbs && !['binder', 'relbook', 'dskin', 'bg', 'diary'].includes(o.look)) return null;   // 그릴 것이 없으면 = 예전 아이콘
         return o;
     }
-    window.shItemsOf = shItems; window.shLookKeep = shLookKeep; window.shLookMini = lk => { try { return lk && lk.look ? shLook(lk) : ''; } catch (e) { return ''; } };
+ window.shLookKeep = shLookKeep; window.shLookMini = lk => { try { return lk && lk.look ? shLook(lk) : ''; } catch (e) { return ''; } };
     function bagEnd(ok) {
         BAG.n = Math.max(0, BAG.n - 1); if (ok) BAG.ok++;
         if (BAG.n || !BAG.ok) { if (!BAG.n) BAG.ok = 0; return; }

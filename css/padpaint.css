@@ -217,8 +217,8 @@
 .pp-cbt textarea { font: inherit; font-size: 13px; border: 2px solid #f1d3dd; border-radius: 8px; padding: 5px 7px; resize: vertical; }
 .pp-cbcode { margin: 6px 0 0; padding: 9px 10px; border-radius: 10px; background: #3f2b35; color: #ffe3ec; font-size: 10.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow: auto; user-select: text; }
 /* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
-.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
-.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"] { display: none !important; }   /* 🖌️ 픽셀 모드 = 📎 사진만 (도련 11-29) */
+.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm .pp-trm, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
+.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"], .pp-pxm .pp-trm { display: none !important; }   /* 🖌️ 픽셀 모드 = 📎 사진만 (도련 11-29) */
 .pp-cbg > b em { font-style: normal; font-weight: 700; font-size: 10px; color: #a88a95; margin-left: 5px; }
 .pp-cbh button.nm { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; overflow: hidden; }
 .pp-cbh button.nm span { max-width: 100%; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -371,3 +371,4 @@
 .pp-stage[data-tool="direct"][data-pm="add"] { cursor: copy; }
 .pp-stage[data-tool="direct"][data-pm="rm"], .pp-stage[data-tool="direct"][data-pm="sm"], .pp-stage[data-tool="direct"][data-pm="cn"], .pp-stage[data-tool="direct"][data-pm="cut"] { cursor: pointer; }
 .pp-stage[data-tool="direct"][data-pm="simp"] { cursor: crosshair; }
+.pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */

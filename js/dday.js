@@ -166,7 +166,6 @@
         /* 📅 달력 화면 (js/calroom.js · 도련 10-31) : 이 창의 목록 · 만들기를 달력 화면으로 옮겨 그대로 써요 */
         window.ddayPrep = () => { ddBuild(); dd.list = ddRead(); ddFormClose(); ddRenderList(); return ddq('ddayRoom'); };
         window.ddayList = () => dd.list;
-        window.ddayCount = (x, base) => ddCount(x, base);
         window.ddayFormDate = k => { const i = ddq('ddDate'); if (i && !ddq('ddFormBox').hidden) i.value = k; };   // 달력에서 날짜를 누르면 만들던 D-day 날짜로
         window.ddRefresh = ddRefresh;
         window.ddStaticHtml = ddStaticHtml;

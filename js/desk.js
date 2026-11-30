@@ -1198,7 +1198,6 @@
                 const B = dkBags(); if (B[n]) { B[n].x = x; B[n].y = y; dkBagsSet(B); dkBagHint(); } };   // 🛍️ 안내도 봉투 따라
             b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
         }
-        window.deskBagDrop = () => deskBagsPaint();
         /* 봉투 속 : 화면 맨 위 카드 줄 (봉투 위) · 카드를 끌어 책상 소품에 */
         function deskBagOpen(n) {
             let pn = document.getElementById('dkBagPanel');

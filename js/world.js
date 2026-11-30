@@ -40,7 +40,6 @@
             me: person({ me: true }), ppl: new Map(), key: {}, joy: null, goal: null, raf: 0, last: 0,
             net: { ws: null, st: 'off', max: 100, sent: 0, retry: 0, timer: 0, ping: 0, myImg: '' } };
         const q = id => document.getElementById(id);
-        const wOn = () => S.on;
         const local = () => typeof FT_LOCAL !== 'undefined' && FT_LOCAL;
         const wUrl = () => (S.ev && S.ev.url) || (local() && window.WORLD_URL_TEST) || WORLD_URL;   // 🎉 이벤트 광장 · 🧪 로컬 시험 서버
         const online = () => !!wUrl();
@@ -425,7 +424,7 @@
             else { S.last = 0; S.raf = requestAnimationFrame(loop); if (online() && !N.ws && N.st !== 'again') netOpen(); }   // 돌아오면 끊긴 연결 다시
         });
         window.WORLD_BASE = () => (local() && window.WORLD_URL_TEST) || WORLD_URL;   // 🎉 이벤트 알림판 = 평소 광장 서버 /event (js/service.js evLiveCheck)
-        window.openWorld = openWorld; window.closeWorld = closeWorld; window.worldOn = wOn; window.WORLD = S;
+        window.openWorld = openWorld; window.closeWorld = closeWorld; window.WORLD = S;
         window.worldReconnect = () => { N.retry = 0; netOpen(); };
         window.worldTapSt = () => { if (online() && S.on && N.st !== 'on' && N.st !== 'login') worldReconnect(); };   // '다른 창에서 들어갔어요' · '꽉 찼어요' 를 누르면 다시 들어가기
     })();

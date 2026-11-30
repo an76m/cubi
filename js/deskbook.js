@@ -203,8 +203,8 @@
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && trayOn() && !document.querySelector('.modal[style*="flex"]')) { e.stopPropagation(); shut(); } }, true);
 
-    window.dbkIn = dbkIn; window.dbkPut = dbkPut; window.dbkDrop = dbkDrop; window.dbkFits = fits; window.dbkSlotGone = dbkSlotGone;
-    window.dbkOpen = dbkOpen; window.dbkClose = dbkClose; window.dbkHere = here; window.dbkMoveIn = dbkMoveIn;
+    window.dbkIn = dbkIn; window.dbkPut = dbkPut; window.dbkDrop = dbkDrop; window.dbkSlotGone = dbkSlotGone;
+    window.dbkOpen = dbkOpen; window.dbkClose = dbkClose; window.dbkMoveIn = dbkMoveIn;
     window.dbkMatIn = id => !!dbkIn(id, matOf(id)); window.dbkMatGone = matGone;
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskbook'] = true;

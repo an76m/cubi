@@ -150,7 +150,6 @@
         const KIT_BASE = 'https://malang-img.pages.dev';                    // ← 🖼️ 그림 보관함 (Cloudflare Pages 주소 · 끝에 / 없이)
         const kitOk = f => typeof f === 'string' && /^[0-9a-f]{16}\.(png|jpg|gif|webp|svg)$/.test(f);
         const kitUrl = f => KIT_BASE + '/k/' + f;
-        const libCatName = c => c.replace(/^\d+\s*[.)_\-]?\s*/, '') || c;
         window.elOrig = elOrig;
 
         /* 📦 목록 = 상품 조각 (도련 11-23 · 1442 · js/prod.js prodIndex · prodParts) : 'kit:images' · 'kit:sheets' · 'kit:종류' · 지문이 같은 조각은 이 기기 것 그대로 (malang_kit_last) · 바뀐 조각만 받아요
@@ -223,7 +222,7 @@
             return basicKitP;
         }
         /* (미리 받기는 안 해요 · 겉표지를 열 때 버벅여서 · 도련 10-25 → 기본상품 샵을 열 때 받아요) */
-        window.basicKit = basicKit; window.kitName = libCatName;
+        window.basicKit = basicKit;
 
 
         /* 🔒 페이지 스티커 크기 바꾸기 막기 (도련 · 2026-10-16) : 빨간 점선 네모의 꼭짓점 · 두 손가락 · 마우스 휠로 크기가 안 바뀌어요 (돌리기 · 옮기기는 그대로)

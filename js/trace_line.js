@@ -209,7 +209,6 @@
     // ⑤ 선 = 사람이 펜으로 그리듯 (도련 11-29 '빨간 선 하나하나가 덩어리') : 마디에서 곧게 이어지는 토막끼리 짝 → 따라가며 하나로
     //    T 자 = 곧은 두 쪽이 이어지고 줄기는 거기서 끝 · 한 바퀴 돌아오면 닫힌 선 (테두리 · 창 · 나사 …)
     prog(.82, '선 잇는 중…'); await tick();
-    const segDist = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy, u = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)) : 0; return Math.hypot(a[0] + u * vx - p[0], a[1] + u * vy - p[1]); };
     const U = t.unit, endDir = (o, e) => {                             // 끝에서 바깥으로 향하는 방향 (굵기 1.5배쯤 안쪽 점에서)
       const P = o.P, n = P.length, want = Math.max(3, o.w * .8); let k = 1, d = 0;
       if (e === 0) { while (k < n - 1 && d < want) { d += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); k++; } return U([P[0][0] - P[k][0], P[0][1] - P[k][1]]); }

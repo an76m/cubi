@@ -11,7 +11,6 @@
     const D = { reqs: [], marks: [], errs: [], opens: [], names: new Map(), srv: { n: 0, b: 0 }, svc: {}, mem: {}, urls: new Map(), oh: new Map(), gh: { sess: 0, day: {} }, on: false, tab: 'sum', timer: 0, filt: '' };
     const now = () => performance.now() - T0;
     const mark = (n, extra) => { D.marks.push({ n, t: now(), x: extra || '' }); };
-    window.dashMark = mark;
     mark('📄 코드 읽기 시작 (dash.js)');
 
     /* 💯 구글 드라이브 점수 */
@@ -238,7 +237,6 @@
     }
     let pt = 0; const paintSoon = () => { clearTimeout(pt); pt = setTimeout(() => paint(false), 250); };
     function table(head, rows) { return `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${typeof c === 'number' || /^[\d,.]+(KB|MB|B|ms|점|번|%)?$/.test(String(c)) ? ' class="n"' : ''}>${typeof c === 'number' ? fmt(c) : c}</td>`).join('')}</tr>`).join('')}</table>`; }
-    function kindRows(s) { return Object.keys(PTS).filter(k => k !== 'other').map(k => [KN[k] + ` <span class="tip">(${PTS[k]}점)</span>`, s.k[k].n, s.k[k].p]); }
     function byFeat(L) { const m = new Map(); L.forEach(r => { const x = m.get(r.feat) || { n: 0, p: 0, b: 0 }; x.n++; x.p += r.pts; x.b += r.up + r.down; m.set(r.feat, x); }); return [...m.entries()].sort((a, b) => b[1].p - a[1].p); }
     function prodState() { return window.PROD_FAIL ? '🛑 못 받음 (멈춤)' : window.PROD_FROM === 'dev' ? '⚡ 기기 목록 (서버 버전 확인)' : '🧁 서버에서 받은 목록'; }
 

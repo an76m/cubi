@@ -1390,18 +1390,6 @@
             } catch (e) { console.warn('카페 기록을 합치지 못해서 이 기기 것으로 둬요:', k, e); return mine; }
             return pick();
         }
-        /* 다른 기기 설정이 들어왔을 때 화면에 바로 보이는 것만 다시 (글꼴 · 페이지 · 보이는 것 · D-day) */
-        async function applyRemoteSettings() {
-            try {
-                if (typeof patPrepare === 'function') await patPrepare();
-                if (typeof loadBgPattern === 'function') loadBgPattern();       // 배경지 다시 적용 (js/skins.js)
-                loadUIFont();
-                if (typeof showApply === 'function') showApply();
-                if (typeof ddRefresh === 'function') ddRefresh();
-                if (typeof noticeRefresh === 'function') noticeRefresh();      // 📢 다른 기기에서 본 공지는 여기서도 그만 흔들려요 (js/service.js)
-            } catch (e) { console.warn(e); }
-        }
-
         /* 설정 · 목록 파일 올리기 (📱 한 기기 기준 · 도련 11-17 : 올리기 전에 드라이브를 묻거나 합치지 않아요 · 다른 기기 것은 돌아올 때 checkRemote) */
         async function writeKeyFile(which, mine) {
             const F = KEY_FILES[which];
@@ -2011,7 +1999,6 @@
         let changeTok = null;
         const mineAt = new Map(), mineIds = new Set();                       // 파일 id → { mt, md5 } 내가 올린 모습 · 이 창이 손댄 파일 id
         function mineWrote(f) { if (f && f.id) { mineIds.add(f.id); if (f.modifiedTime || f.md5Checksum) mineAt.set(f.id, { mt: f.modifiedTime || '', md5: f.md5Checksum || '' }); if (mineAt.size > 500) mineAt.delete(mineAt.keys().next().value); } return f; }
-        window.driveMineTouch = id => { if (id) mineIds.add(id); };          // 지우기 · 휴지통 · 폴더 만들기 (gfetch 가 저절로)
         async function changesStart() {
             changeTok = null;
             if (drive.local) return;

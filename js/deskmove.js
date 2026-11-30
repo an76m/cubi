@@ -7,7 +7,6 @@
    - 펼친 다이어리 페이지에 쓰는 건 예전 그대로 · 다이어리는 톡 할 때만 펴져요 (상품을 꺼내도 저절로 안 떠요)
    - 어떤 상품이 어디로 : 🎀 마테 = 정리함 · 마스킹테이프 서랍 / 📒 스티커 종이 · 떡메 · 메모지 · 속지 = 그 종류 서랍 / ✏️ 문구 = 펜꽂이 · 문구 서랍 */
 (function () {
-    const C = () => ({ x: innerWidth / 2, y: innerHeight / 2 });
     const itemOf = t => t && DK.items.find(i => i.u === t.dataset.u);
     const isRack = t => dkDef(t).hold === 'tape';
     /* 이 보관함에 들어갈 수 있나요 : o = { k: 'tape' | 'stk' | 'gd', id, kind } */
@@ -175,7 +174,7 @@
             setTimeout(end, 800);
         });
     }
-    window.dkFly = fly; window.dkCarry = carry; window.dkDropOn = dropOn; window.dkStore = store; window.dkCenter = C;
+    window.dkFly = fly; window.dkCarry = carry; window.dkDropOn = dropOn;
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
