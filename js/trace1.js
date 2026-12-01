@@ -218,11 +218,39 @@
     }
     return out;
   }
+  function ellipseSegs(P, tol, loose) {                                         // 동그라미 · 타원 = 점 2개 (긴 축 양 끝 · 조절자 = 짧은 반지름 × 4/3) · 원본에서 tol 넘게 어긋나면 null
+    const n = P.length; if (n < 10) return null;
+    let mx = 0, my = 0; for (const [x, y] of P) { mx += x; my += y; } mx /= n; my /= n;
+    let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of P) { const dx = x - mx, dy = y - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+    const th = .5 * Math.atan2(2 * sxy, sxx - syy), u = [Math.cos(th), Math.sin(th)], v = [-u[1], u[0]];
+    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+    for (const [x, y] of P) { const p = (x - mx) * u[0] + (y - my) * u[1], q = (x - mx) * v[0] + (y - my) * v[1]; a0 = Math.min(a0, p); a1 = Math.max(a1, p); b0 = Math.min(b0, q); b1 = Math.max(b1, q); }
+    const a = (a1 - a0) / 2, b = (b1 - b0) / 2; if (b < 1.5 || a / b > 6) return null;
+    const cx = mx + u[0] * (a0 + a) + v[0] * (b0 + b), cy = my + u[1] * (a0 + a) + v[1] * (b0 + b);
+    let over = 0;
+    for (const [x, y] of P) {                                          // 어긋남 = 타원 반지름 방향으로 잰 거리 (어림) · 작은 혹 몇 개 (5% · 3배 안) 는 봐줘요
+      const p = (x - cx) * u[0] + (y - cy) * u[1], q = (x - cx) * v[0] + (y - cy) * v[1], rho = Math.hypot(p / a, q / b), e = Math.abs(rho - 1) * Math.hypot(p, q) / Math.max(rho, 1e-9);
+      if (e > tol * 3) return null; if (e > tol) over++;
+    }
+    if (over > n * (loose ? .08 : .03)) return null;
+    const A = [cx + u[0] * a, cy + u[1] * a], B = [cx - u[0] * a, cy - u[1] * a], k = 4 / 3 * b;
+    return [[A, [A[0] + v[0] * k, A[1] + v[1] * k], [B[0] + v[0] * k, B[1] + v[1] * k], B], [B, [B[0] - v[0] * k, B[1] - v[1] * k], [A[0] - v[0] * k, A[1] - v[1] * k], A]];
+  }
+  function fitFace(P, G) {                                             // 🎨 면 테두리 (닫힌 픽셀 테두리) → 곡선 = ✒️ 선 그리기 경계선과 같은 방법 (도련 12-01 '선 그리기 면 점은 깔끔 · 그림 그대로는 지저분')
+    const S = G.S, r = Math.max(1, Math.min(3, Math.floor(P.length / 10)));   // 동그라미 = 점 2개 · 아니면 계단을 한 번 고르게 (1~3칸) · 오차 1.2배 넉넉히 (점 적고 매끈)
+    const el = ellipseSegs(P, Math.max(1.5 * S, 1));
+    if (el) {                                                            // 도는 방향 = 원래 테두리와 같게 (구멍 = 반대 방향이어야 비어요 · 고리 버튼이 꽉 찬 점이 되던 것)
+      const ar = Q => { let a = 0; for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
+      const E4 = [el[0][0], el[0][1], el[0][2], el[0][3], el[1][1], el[1][2]];
+      return (ar(P) > 0) === (ar(E4) > 0) ? el : el.slice().reverse().map(g => g.slice().reverse());
+    }
+    return fitClosed(smooth(P, r), Object.assign({}, G, { ERR: G.ERR * 1.2 }));
+  }
   function fillD(m, W, H, G) {
     let s = '';
     for (const c of contours(m, W, H)) {
       if (Math.abs(c.A) < G.SPK) continue;
-      const segs = fitClosed(c.P, G); if (segs && segs.length) s += segsD(segs, G.U);
+      const segs = fitFace(c.P, G); if (segs && segs.length) s += segsD(segs, G.U);
     }
     return s;
   }
@@ -378,5 +406,5 @@
   }
   const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-  window.Trace1 = { run, prep, vote, fit, segsD, contours, fitClosed, smooth, edt2, label, nearestFill, fillholes, hx, lum, unit };   // prep · vote · 도구 = 선 그리기 (trace_line.js) 도 같이                       // fit · segsD = 2단계 · 점 고치기도 같이 쓸 수 있게
+  window.Trace1 = { run, prep, vote, fit, segsD, contours, fitClosed, fitFace, ellipseSegs, smooth, edt2, label, nearestFill, fillholes, hx, lum, unit };   // prep · vote · 도구 = 선 그리기 (trace_line.js) 도 같이                       // fit · segsD = 2단계 · 점 고치기도 같이 쓸 수 있게
 })();

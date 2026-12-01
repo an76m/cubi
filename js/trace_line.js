@@ -78,24 +78,7 @@
     return segs;
   }
   function openD(segs, U) { const d = T().segsD(segs, U); return d.replace(/z$/, ''); }
-  function ellipseSegs(P, tol, loose) {                                       // 동그라미 · 타원 = 점 2개 (긴 축 양 끝 · 조절자 = 짧은 반지름 × 4/3) · 원본에서 tol 넘게 어긋나면 null
-    const n = P.length; if (n < 10) return null;
-    let mx = 0, my = 0; for (const [x, y] of P) { mx += x; my += y; } mx /= n; my /= n;
-    let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of P) { const dx = x - mx, dy = y - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
-    const th = .5 * Math.atan2(2 * sxy, sxx - syy), u = [Math.cos(th), Math.sin(th)], v = [-u[1], u[0]];
-    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
-    for (const [x, y] of P) { const p = (x - mx) * u[0] + (y - my) * u[1], q = (x - mx) * v[0] + (y - my) * v[1]; a0 = Math.min(a0, p); a1 = Math.max(a1, p); b0 = Math.min(b0, q); b1 = Math.max(b1, q); }
-    const a = (a1 - a0) / 2, b = (b1 - b0) / 2; if (b < 1.5 || a / b > 6) return null;
-    const cx = mx + u[0] * (a0 + a) + v[0] * (b0 + b), cy = my + u[1] * (a0 + a) + v[1] * (b0 + b);
-    let over = 0;
-    for (const [x, y] of P) {                                          // 어긋남 = 타원 반지름 방향으로 잰 거리 (어림) · 작은 혹 몇 개 (5% · 3배 안) 는 봐줘요
-      const p = (x - cx) * u[0] + (y - cy) * u[1], q = (x - cx) * v[0] + (y - cy) * v[1], rho = Math.hypot(p / a, q / b), e = Math.abs(rho - 1) * Math.hypot(p, q) / Math.max(rho, 1e-9);
-      if (e > tol * 3) return null; if (e > tol) over++;
-    }
-    if (over > n * (loose ? .08 : .03)) return null;
-    const A = [cx + u[0] * a, cy + u[1] * a], B = [cx - u[0] * a, cy - u[1] * a], k = 4 / 3 * b;
-    return [[A, [A[0] + v[0] * k, A[1] + v[1] * k], [B[0] + v[0] * k, B[1] + v[1] * k], B], [B, [B[0] - v[0] * k, B[1] - v[1] * k], [A[0] - v[0] * k, A[1] - v[1] * k], A]];
-  }
+  const ellipseSegs = (P, tol, loose) => T().ellipseSegs(P, tol, loose);   // 동그라미 = 점 2개 (trace1.js 한 벌 · 그림 그대로 면도 같이 · 도련 12-01)
 
   async function run(img, o = {}, prog = () => {}) {
     const t = T(), Q = await t.prep(img, Object.assign({ speckK: 3.5, liteMerge: 8 }, o), p => prog(p * .5, '색 정리 중…'))   /* 작은 점 (나사 가운데) 도 남겨요 · 비슷한 밝은 색 (화면 반짝이 흰색 · 크림) 도 따로 */, { w0, h0, S, UN, G, cent, t0 } = Q;
@@ -397,7 +380,7 @@
         if (dLine[Y * W + X] <= 9 || !free[Y * W + X]) { const u = U([a[0] - b[0], a[1] - b[1]]), q = [a[0] + u[0] * 3, a[1] + u[1] * 3]; if (end) P.push(q); else P.unshift(q); }
       }
       const r = Math.max(1, Math.min(3, Math.floor(P.length / 10)));
-      const segs = (closed && ellipseSegs(P.slice(0, -1), Math.max(1.5 * S, 1))) || (closed ? t.fitClosed(t.smooth(P.slice(0, -1), r), GB) : fitOpen(smoothOpen(P, r), GB)); if (!segs || !segs.length) continue;   // 동그란 경계 (볼터치 · 눈) = 점 2개
+      const segs = closed ? t.fitFace(P.slice(0, -1), G) : fitOpen(smoothOpen(P, r), GB);   // 닫힌 경계 = 면 테두리 맞추기 한 벌 (trace1.js fitFace · 그림 그대로와 같이) if (!segs || !segs.length) continue;   // 동그란 경계 (볼터치 · 눈) = 점 2개
       lines.push({ d: closed ? t.segsD(segs, G.U) : openD(segs, G.U), h: 1 });
     }
     // ⑨ 페인트 표시 = 칸마다 하나 (경계에서 가장 먼 곳)
