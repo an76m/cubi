@@ -377,3 +377,4 @@
 .pp-cssm .pp-trk, .pp-pxm .pp-trk { display: none !important; }
 .pp-trd span { font-size: 11px; color: #9a7a86; } .pp-trd b { min-width: 52px; }   /* 🎚 단순 ↔ 디테일 (도련 12-01) */
 .pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
+.pp-allpt { display: flex; align-items: center; gap: 5px; margin: 7px 0 2px; font-size: 12px; font-weight: 800; cursor: pointer; }   /* 👁 점 모두 보기 (도련 12-01) */

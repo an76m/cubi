@@ -179,8 +179,8 @@
         const doc = res.doc, ink = doc.shapes.length ? trFaces(`<svg>${doc.shapes.map(q => `<path fill="${q.c}" d="${q.d}"/>`).join('')}</svg>`, pl.k, pl.ox, pl.oy) : [];   // ✒️ 선 = 꽉 찬 잉크 덩어리 (눈동자 · 까만 머리) = 선 색 면 (선 밑)
         L.shapes = ink.concat(trShapes(doc, pl.k, pl.ox, pl.oy)); T.ink = ink.length;
     }
-    async function trImport(img, place, name, keep, imgA) {                          // 🌀 그림 (ImageData) → 새 트레이싱 레이어 · place(vbW, vbH) → { k, ox, oy } · keep(x, y) = 그 페인트 칸을 남길지
-        if (P.busyTr) return; P.busyTr = true;
+    async function trImport(img, place, name, keep, imgA, into) {                    // into = 다시 바꿀 레이어 (방법 · 선 굵기 한계를 바꾸면 그 자리에서 · 상품공방과 같아요 · 도련 12-01)                          // 🌀 그림 (ImageData) → 새 트레이싱 레이어 · place(vbW, vbH) → { k, ox, oy } · keep(x, y) = 그 페인트 칸을 남길지
+        while (P.busyTr) await waitMs(120); P.busyTr = true;   // 다시 바꾸는 중이면 끝날 때까지 기다려요 (그냥 버리지 않아요)
         let M = TR_M[P.trM] ? P.trM : 'auto'; const g = gaugeWait(M === 'plain' ? '🎨 그림을 면으로 바꾸고 있어요' : '🌀 그림을 벡터로 바꾸고 있어요', '처음엔 엔진을 불러와요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             await trNeed();
@@ -189,9 +189,11 @@
             const r = plain ? await Trace1.run(imgA || img, { detail: det }, (v, m) => g.set(v * 100, `🖼 ${m || ''}`))
                 : await TraceLine.run(img, Object.assign({ detail: det }, M === 'line' ? { only: 'line' } : {}, P.trK ? { thick: P.trK } : {}), (v, m) => g.set(v * 100, `🌀 ${m}`));
             const vb = plain ? (r.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) || []).slice(1).map(Number) : r.doc.vb, pl = place(vb[0], vb[1]);
-            histSt(); commitFloat(); penEnd();
-            const L = addLayer('vec', name || ((plain ? '면 ' : M === 'line' ? '선 ' : '트레이싱 ') + (P.layers.length + 1)));
-            L._tr = { r, pl, plain };                                                    // 🎚 단순 ↔ 디테일 다시 맞추기용 (이 화면에서만 · 저장 안 해요)
+            commitFloat(); penEnd(); const re = into && P.layers.includes(into);
+            if (re) histVec(into); else histSt();
+            const L = re ? into : addLayer('vec', name || ((plain ? '면 ' : M === 'line' ? '선 ' : '트레이싱 ') + (P.layers.length + 1)));
+            if (re) { L.paints = plain ? undefined : []; L.loose = []; }
+            L._tr = { r, pl, plain, src: [img, place, name, keep, imgA] };                                                    // 🎚 단순 ↔ 디테일 다시 맞추기용 (이 화면에서만 · 저장 안 해요)
             trApply(L, r); L._tr.sig = JSON.stringify(L.shapes);
             if (!plain) { const doc = r.doc; L.paints = doc.paints.filter(q => !keep || keep(q.x * img.width / doc.vb[0], q.y * img.height / doc.vb[1])).map(q => ({ x: pl.ox + q.x * pl.k, y: pl.oy + q.y * pl.k, c: q.c })); L.loose = []; }
             L.dirtyV = true; P.cur = L; P.mode = 'vec'; P.tool = 'direct'; P.sel = null; P.pt = null; P.many = []; P.dirty = true;
@@ -201,7 +203,12 @@
         } catch (e) { console.warn('🌀 트레이싱', e); say('⚠ 선으로 바꾸지 못했어요 · 인터넷 연결을 확인해 주세요', 3200); }
         finally { P.busyTr = false; g.close(); }
     }
-    let trDT = 0;
+    let trDT = 0, trRT = 0;
+    function trRedo() {                                                         // 📏 선 굵기 한계 · 방법을 바꾸면 = 방금 바꾼 레이어 (아직 안 고쳤으면) 를 그 자리에서 다시 바꿔요 (상품공방과 같아요 · 도련 12-01)
+        const L = P.cur; if (!L || !L._tr || !L._tr.src) return;
+        if (JSON.stringify(L.shapes) !== L._tr.sig) { say('✋ 점을 고친 레이어라 다음 바꾸기부터 써요', 2200); return; }
+        const [img, place, name, keep, imgA] = L._tr.src; trImport(img, place, name, keep, imgA, L);
+    }
     function trRefit() {                                                        // 🎚 슬라이더 = 방금 바꾼 레이어 (아직 안 고쳤으면) 곡선만 다시 맞춰요 (빨라요 · 도련 12-01) · 고친 레이어 = 다음 바꾸기부터
         const L = P.cur; if (!L || !L._tr || !L._tr.r.refit) return;
         if (JSON.stringify(L.shapes) !== L._tr.sig) { say('✋ 점을 고친 레이어라 단순 ↔ 디테일은 다음 바꾸기부터 써요', 2200); return; }
@@ -281,7 +288,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             <p class="pp-hint pp-endt">💾 임시보관은 작업 중인 이 기기에만 임시로 저장돼요<br>📐 완료된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 도련 11-15 : 버튼 밑 두 줄
         o.L.onclick = e => { const a = e.target.closest('[data-a]'); if (a) { if (a.dataset.a === 'photo') $('ppFile').click(); if (a.dataset.a === 'trf') $('ppTrFile').click(); if (a.dataset.a === 'trpx') trFromPx(); } };
         const trUi = () => { const k = $('ppTrK'); $('ppTrM').value = TR_M[P.trM] ? P.trM : 'auto'; k.hidden = P.trM === 'plain'; k.querySelector('input').value = P.trK || 0; k.querySelector('b').textContent = P.trK ? P.trK + 'px' : '자동'; const dd = $('ppTrD'), dv = P.trD == null ? 5 : P.trD; dd.querySelector('input').value = dv; dd.querySelector('b').textContent = TR_D(dv); };   // 🎚 단순 ↔ 디테일 (세 가지 모두)   // 🎨 면 = 선을 안 찾아서 굵기 한계 없음
-        $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); };
+        $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); trRedo(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); clearTimeout(trRT); trRT = setTimeout(trRedo, 400); };
         $('ppTrD').querySelector('input').oninput = e => { P.trD = +e.target.value; trUi(); clearTimeout(trDT); trDT = setTimeout(trRefit, 180); }; trUi();
         $('ppTrFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) trFromFile(f); };
         if (P.kind === 'piece') { $('ppPcAdd').onclick = pcAdd; $('ppPcs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; P.pcs.splice(+b.dataset.i, 1); P.dirty = true; pcPaint(); }; pcPaint(); }
@@ -338,7 +345,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppToolT').innerHTML = V ? '✒️ 벡터 도구<em>클릭 = 꺾인 점 · 끌면 곡선</em>' : '🖌️ 픽셀 도구<em>펜 압력 · 떨림 보정</em>';
         $('ppTools').innerHTML = T.map(([k, i, n]) => `<button type="button" data-t="${k}" class="${k === P.tool ? 'on' : ''}">${i}<small>${n}</small></button>`).join('');
         let h = '';
-        if (V) h = (P.tool === 'direct' ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div><p class="pp-hint">${PM_SAY[P.pm || 'move']}${P.pm === 'simp' || P.pm === 'join' ? '' : ' · 모양을 한 번 누르면 점이 보여요'}</p>`   // ◦ 고르고 → 점 · 선 누르기 (도련 11-29 · 왼쪽 메뉴 · 예전 떠 있는 점 막대)
+        if (V) h = (P.tool === 'direct' ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-allpt" title="고르지 않아도 이 레이어 모든 모양의 점이 보여요 · 보이는 점은 바로 눌러 고쳐요 (도련 12-01)"><input type="checkbox" data-allpt${P.allPts ? ' checked' : ''}> 점 모두 보기</label><p class="pp-hint">${PM_SAY[P.pm || 'move']}${P.pm === 'simp' || P.pm === 'join' || P.allPts ? '' : ' · 모양을 한 번 누르면 점이 보여요'}</p>`   // ◦ 고르고 → 점 · 선 누르기 (도련 11-29 · 왼쪽 메뉴 · 예전 떠 있는 점 막대)
             : '')   // 점 찍기 방법 안내는 없앴어요 (도련 11-29 '찍어 보면 금방 알아요')
             + sl('vsw', '선 굵기', P.vsw, 0, 40, 1, 'px') + sl('vround', '둥글기', P.vround, 0, 80, 1, '') + sl('op', '투명도', P.op, .05, 1, .05, '%')
             + sl('polyN', '다각형 변', P.polyN || 6, 3, 12, 1, '') + sl('radN', '빙글 복사', P.radN || 6, 2, 24, 1, '개')
@@ -376,6 +383,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const gk = e.target.closest('[data-gk]'); if (gk) { P.gradK = gk.dataset.gk; paintTools(); }
         if (e.target.closest('[data-qs]')) { P.qshape = P.qshape === false; paintTools(); }
         const pmb = e.target.closest('[data-pm]'); if (pmb) pmSet(pmb.dataset.pm);
+        if (e.target.matches && e.target.matches('[data-allpt]')) { P.allPts = e.target.checked; paintTools(); drawOv(); }   // 👁 점 모두 보기
     }
 
     /* ---------- 🎨 색 ---------- */
@@ -833,6 +841,13 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const A = P.joinA; if (A) { const a = A.s.pts[A.i]; x.setLineDash([]); x.fillStyle = 'rgba(255,111,145,.35)'; x.strokeStyle = '#e0457b'; x.lineWidth = 2.4 * k; x.beginPath(); x.arc(a.x, a.y, 10 * k, 0, 7); x.fill(); x.stroke(); }
             x.restore();
         }
+        if (P.tool === 'direct' && P.allPts && !simpOn() && P.cur && P.cur.type === 'vec') {   // 👁 점 모두 보기 (도련 12-01) = 고르지 않은 모양도 점 · 선 (보이지 않는 경계선 = 회색)
+            x.save(); x.lineWidth = 1.1 * k;
+            P.cur.shapes.forEach(q => { if (q === s || q.k !== 'path' || !q.pts.length) return; const c = q.h ? '#a9a1a6' : '#e0457b';
+                x.save(); x.globalAlpha = .55; x.strokeStyle = q.h ? '#a9a1a6' : '#4aa8ff'; x.stroke(shapePath(q)); x.restore();
+                x.fillStyle = '#fff'; x.strokeStyle = c; q.pts.forEach(a => { x.beginPath(); x.arc(a.x, a.y, 3.4 * k, 0, 7); x.fill(); x.stroke(); }); });
+            x.restore();
+        }
         if (!s) return;
         if (P.many.length > 1) { x.save(); x.strokeStyle = '#ff6f91'; x.lineWidth = 1.6 * k; x.setLineDash([5 * k, 4 * k]); let X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9; P.many.forEach(q => { const b = bbox(q); x.strokeRect(b.x - 3 * k, b.y - 3 * k, b.w + 6 * k, b.h + 6 * k); X0 = Math.min(X0, b.x); Y0 = Math.min(Y0, b.y); X1 = Math.max(X1, b.x + b.w); Y1 = Math.max(Y1, b.y + b.h); }); x.strokeStyle = '#4aa8ff'; x.strokeRect(X0 - 8 * k, Y0 - 8 * k, X1 - X0 + 16 * k, Y1 - Y0 + 16 * k); x.restore(); return; }
         if (P.tool === 'direct') { if (simpOn()) return; anchors(x, s, k, false); if (P.tool === 'direct' && P.pm === 'add' && P.addHover) { const q = P.addHover; x.save(); x.fillStyle = '#fff'; x.strokeStyle = '#7a5cff'; x.lineWidth = 1.6 * k; x.beginPath(); x.arc(q.x, q.y, 5 * k, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(q.x - 3 * k, q.y); x.lineTo(q.x + 3 * k, q.y); x.moveTo(q.x, q.y - 3 * k); x.lineTo(q.x, q.y + 3 * k); x.stroke(); x.restore(); } return; }
@@ -1099,6 +1114,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (t === 'direct') {
             const pm = P.pm || 'move';
             if (pm === 'join') { joinDown(p); return; }   // 🔗 붙이기 = 고른 모양과 상관없이 선 끝 점 (도련 12-01)
+            if (P.allPts && pm !== 'add' && !(P.sel && hitAnchor(P.sel, p))) { const L = P.cur, q = L && L.type === 'vec' ? [...L.shapes].reverse().find(z => z.k === 'path' && hitAnchor(z, p)) : null; if (q) { P.sel = q; P.many = [q]; P.pt = null; } }   // 👁 점 모두 보기 = 보이는 점을 바로 (그 모양이 저절로 골라져요)
             if (pm === 'add') { const s0 = P.sel && P.sel.k === 'path' ? P.sel : null, h0 = segHit(s0, p), s1 = h0 ? s0 : topShape(p), h = h0 || (s1 && s1.k === 'path' ? segHit(s1, p) : null); if (h) { P.sel = s1; P.many = [s1]; splitAt(s1, h.i, h.t); paintProps(); return; } }   // ➕ 누른 자리에 (고른 모양 먼저 · 아니면 누른 선)
             else if (P.sel) { const h = hitAnchor(P.sel, p);
                 if (h && pm === 'move') { histVec(P.cur); P.pt = { s: P.sel, i: h.i }; P.drag = { anchor: h, s: P.sel, p0: p, mates: h.h ? [] : mates(P.cur, P.sel, h.i) }; renderAll(); paintFloats(); return; }
