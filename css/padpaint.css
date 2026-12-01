@@ -370,6 +370,6 @@
 .pp-done-k { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: #fff8d6; border: 1.5px dashed #f2d36b; color: #6b4438; cursor: default; }   /* 완성 모양 = 알려 주는 글 (누르는 단추 아님 · 도련 11-20) */
 /* ◦ 점 고치기 할 일 = 마우스 모양 (js/padpaint.js PM · 도련 11-29) */
 .pp-stage[data-tool="direct"][data-pm="add"] { cursor: copy; }
-.pp-stage[data-tool="direct"][data-pm="rm"], .pp-stage[data-tool="direct"][data-pm="sm"], .pp-stage[data-tool="direct"][data-pm="cn"], .pp-stage[data-tool="direct"][data-pm="cut"] { cursor: pointer; }
+.pp-stage[data-tool="direct"][data-pm="rm"], .pp-stage[data-tool="direct"][data-pm="sm"], .pp-stage[data-tool="direct"][data-pm="cn"], .pp-stage[data-tool="direct"][data-pm="cut"], .pp-stage[data-tool="direct"][data-pm="join"] { cursor: pointer; }
 .pp-stage[data-tool="direct"][data-pm="simp"] { cursor: crosshair; }
 .pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
