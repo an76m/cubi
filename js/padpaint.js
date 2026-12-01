@@ -1855,7 +1855,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         };
         const txt = []; const walk = s => { if (s.k === 'text') txt.push(s.text); if (s.items) s.items.forEach(walk); }; L.shapes.forEach(walk);
         let bg = ''; if (L.paints && L.paints.length && window.PaintRender && window.Trace1) bg = PaintRender.fillPaths(trDoc(L), Math.round(P.W), Math.round(P.H), 1);   // 🎨 페인트 칸 = 벡터 면 (선 밑 · 가장자리는 선이 덮어요 · 도련 11-30 '칠까지 벡터') · 엔진은 부르는 쪽이 먼저 불러요 (trNeed)
-        return { s: bg + L.shapes.filter(q => !q.h).map(one).join(''), text: txt.join('') };
+        return { s: bg + L.shapes.filter(q => !(q.k === 'path' && q.h)).map(one).join(''), text: txt.join('') };   // 안 보이는 경계선 (트레이싱 h: 1) 만 빼요 · 네모 · 동그라미 · 하트 · 별의 h = 높이 (도련 12-01 : 저장하면 빠졌어요)
     }
     /* ---- 🧩 css 블록 상자 → svg ---- */
     const CSS_SIMPLE = ['background-color', 'linear-gradient', 'border-radius', 'border', 'opacity', 'shadow', 'animation', 'transform-origin'];
