@@ -94,7 +94,7 @@
     function vecPaint(L) {                                                      // ✒️ 벡터 레이어 → 그림 (바뀔 때만)
         const x = L.cache.getContext('2d'); x.clearRect(0, 0, P.W, P.H);
         if (L.paints && L.paints.length) { const f = trFills(L); if (f) x.drawImage(f, 0, 0, P.W, P.H); }   // 🎨 페인트 칸 = 선 밑에 먼저
-        L.shapes.forEach(s => drawShape(x, s)); L.dirtyV = false;
+        L.shapes.forEach(s => drawShape(x, s)); L.dirtyV = false; L._ver = (L._ver || 0) + 1;   // 🔍 화면 공간 그림(layerHi)이 다시 그려요
     }
     /* ================= 🌀 그림 → 벡터 (트레이싱 · 도련 11-29) ================= */
     const TR_JS = ['js/paint_render.js?v=e90e38ed3e', 'js/trace1.js?v=7504e19ee8', 'js/trace_line.js?v=f9564b7996'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
@@ -253,7 +253,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             <h4 id="ppColT">🎨 색</h4><div class="pp-col"><canvas id="ppSv" width="172" height="172"></canvas><div><canvas id="ppHue" width="300" height="24"></canvas><div class="pp-sw" id="ppSw"></div></div></div>
             <div class="pp-cur"><span id="ppNow"></span>지금 색 · 최근 <span id="ppRec"></span></div>
             <input type="file" accept="image/*" id="ppFile" hidden><input type="file" accept="image/*" id="ppTrFile" hidden>`;
-        o.C.innerHTML = `<div class="pp-stage" id="ppStage"><div class="pp-doc${P.kind === 'tk' ? ' pp-tkdoc' : ''}${P.kind === 'tape' ? ' pp-tpdoc' : ''}" id="ppDoc">${P.kind === 'tk' ? '<i class="pp-gluebar" id="ppGlueBar"></i>' : ''}${P.kind === 'tape' ? `<canvas class="pp-ghost l" id="ppGhL" width="${P.W}" height="${P.H}"></canvas><canvas class="pp-ghost r" id="ppGhR" width="${P.W}" height="${P.H}"></canvas>` : ''}<canvas id="ppCv" width="${P.W}" height="${P.H}"></canvas><canvas id="ppOv" width="${P.W}" height="${P.H}"></canvas></div>
+        o.C.innerHTML = `<div class="pp-stage" id="ppStage"><div class="pp-doc${P.kind === 'tk' ? ' pp-tkdoc' : ''}${P.kind === 'tape' ? ' pp-tpdoc' : ''}" id="ppDoc">${P.kind === 'tk' ? '<i class="pp-gluebar" id="ppGlueBar"></i>' : ''}${P.kind === 'tape' ? `<canvas class="pp-ghost l" id="ppGhL" width="${P.W}" height="${P.H}"></canvas><canvas class="pp-ghost r" id="ppGhR" width="${P.W}" height="${P.H}"></canvas>` : ''}<canvas id="ppCv" width="${P.W}" height="${P.H}"></canvas><canvas id="ppHi" width="1" height="1" hidden></canvas><canvas id="ppOv" width="${P.W}" height="${P.H}"></canvas></div>
                 <i class="pp-brush" id="ppBr"></i><div class="pp-fl" id="ppFlS" hidden></div><div class="pp-say" id="ppSay"></div></div>
             <div class="pp-view"><button type="button" data-v="out">－</button><b id="ppZ">100%</b><button type="button" data-v="in">＋</button><button type="button" data-v="hand">✋ 손바닥</button><button type="button" data-v="grid">▦ 격자</button><button type="button" data-v="sym">⇋ 대칭</button><button type="button" data-v="fit">🔲 맞춤</button><button type="button" data-v="real" title="화면에 실제 크기(mm)로">📏 실제 크기</button>${P.kind === 'tape' ? '<button type="button" data-v="wrap" class="on" title="왼쪽 끝 · 오른쪽 끝이 이어져요">🔁 이어그리기</button>' : ''}</div>`;
         o.R.innerHTML = (P.kind === 'piece' ? `<h4>🧩 담은 조각<em id="ppPcN">0 / 4</em></h4><div class="ipd-pcs" id="ppPcs"></div><button type="button" class="pp-pcadd" id="ppPcAdd">➕ 이 조각 담기<small>담고 나면 새 조각을 그려요</small></button>` : '') + (P.kind === 'tape' ? `<h4>🎀 테이프 미리보기<em>한 칸이 쭉 이어져요</em></h4><div class="pp-tapepv" id="ppTapePv"></div>` : '') + (P.kind === 'tk' ? `<h4>💗 풀칠 띠 색<em>떡메 윗부분 · 묶음에 붙은 자리</em></h4><div class="pp-glue" id="ppGlue">${GLUES.map(([v, n]) => `<button type="button" data-g="${v}"><i style="background:${v || 'var(--dy-accent, #ff8fb1)'}"></i>${n}</button>`).join('')}</div>` : '') + `<div class="pp-rtab" id="ppRTab" role="tablist"><button type="button" data-rt="ly" role="tab">🗂️ 레이어</button><button type="button" data-rt="bk" role="tab">🧩 기능</button></div><div class="pp-lysec"><h4>🗂️ 레이어<em>위가 앞이에요 · 끌어서 순서</em></h4><div class="pp-layers" id="ppLy"></div>
@@ -399,7 +399,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const d = $('ppDoc'); if (!d) return; const k = P.base * P.z;
         Object.assign(d.style, { width: P.W + 'px', height: P.H + 'px', transform: `translate(${P.px}px, ${P.py}px) scale(${k})` });
         const mw = mmW(), kr = mw ? MM_PX * mw / P.W : 0;                 // 📏 100% = 실제 크기 (도련 11-14 · 실제 mm 를 모르는 종이만 맞춤 기준)
-        $('ppZ').textContent = Math.round((kr ? k / kr : P.z) * 100) + '%'; $('ppZ').title = kr ? '100% = 실제 크기' : '100% = 맞춤'; paintFloats();
+        $('ppZ').textContent = Math.round((kr ? k / kr : P.z) * 100) + '%'; $('ppZ').title = kr ? '100% = 실제 크기' : '100% = 맞춤'; paintFloats(); hiSoon();
     }
     function zoomAt(f, cx, cy) {
         const st = $('ppStage').getBoundingClientRect(), z = Math.max(.25, Math.min(8, P.z * f)), k0 = P.base * P.z, k1 = P.base * z;
@@ -422,27 +422,71 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* ================= 그리기 (합치기) ================= */
     let raf = 0;
     function renderAll() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); drawOv(); thumbsSoon(); if (P.cut && P.cut.on && !P.drag) cutSoon(); }); }
-    let clipC = null;
-    function clipTo(img, base) {                                               // 📎 클리핑 = 아래 레이어 그림 모양 안에만
-        if (!clipC || clipC.width !== P.W || clipC.height !== P.H) clipC = mkCv(P.W, P.H); const x = clipC.getContext('2d');
-        x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, P.W, P.H); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; return clipC;
+    let clipC = null, clipH = null;
+    function clipTo(img, base, R) {                                            // 📎 클리핑 = 아래 레이어 그림 모양 안에만 (base 와 같은 공간 · R = 🔍 선명하게 보기)
+        let c = R ? clipH : clipC; if (!c || c.width !== base.width || c.height !== base.height) { c = mkCv(base.width, base.height); if (R) { c._hi = 1; clipH = c; } else clipC = c; } const x = c.getContext('2d');
+        x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); spDraw(x, img, 0, 0, R); x.globalCompositeOperation = 'destination-in'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; return c;
     }
-    function compose(x, withStroke) {
-        x.save(); x.clearRect(0, 0, P.W, P.H); let base = null;
-        const pp = P.layers.find(l => l.type === 'paper'); if ((!pp || !pp.vis) && P.cut && P.cut.on && P.cutImg) x.drawImage(P.cutImg, 0, 0);   // ✂️ 종이를 꺼도 칼선은 그림 밑에 (도련 11-20 : 종이 끄고 흰 테두리가 안 보였어요)
+    /* 🔍 선명하게 보기 (도련 12-01 '벡터인데 확대하면 흐려요') : 화면 = 종이 크기 캔버스(ppCv)를 CSS 로 키워요 → 확대하면 흐려요
+       → 보이는 곳만 화면 해상도(× 기기 배율)로 다시 그린 캔버스 ppHi 를 위에 · ✒️ 벡터 레이어 = 그 배율로 새로 그려 늘 선명 · 픽셀 레이어 = 원래 픽셀이라 키우기만
+       · 겹 그림 ppOv (점 · 손잡이) 도 같은 칸 · ppCv 는 그대로 (좌표 · 미리보기 · 저장은 종이 크기) · R = { x, y 종이 px · w, h 캔버스 px · s 배율 } */
+    function spDraw(cx, img, dx, dy, R) {                                      // 종이 좌표 그림 → 이 공간 (R 없으면 그대로 · R = 화면 배율로 · _hi = 이미 화면 공간)
+        if (R && !img._hi) { cx.save(); cx.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); cx.drawImage(img, dx || 0, dy || 0); cx.restore(); }
+        else cx.drawImage(img, (dx || 0) * (R ? R.s : 1), (dy || 0) * (R ? R.s : 1));
+    }
+    function hiBox() {                                                         // 🔍 보이는 종이 칸 (기기 픽셀에 맞춰) · 못 재면 null
+        const st = $('ppStage'), cv = $('ppCv'); if (!st || !cv || !P.W) return null;
+        const rs = st.getBoundingClientRect(), rd = cv.getBoundingClientRect(); if (rd.width < 1 || rs.width < 1) return null;
+        const dpr = window.devicePixelRatio || 1, k = rd.width / P.W; let s = k * dpr;
+        const x0 = Math.max(0, (rs.left - rd.left) / k), y0 = Math.max(0, (rs.top - rd.top) / k), x1 = Math.min(P.W, (rs.right - rd.left) / k), y1 = Math.min(P.H, (rs.bottom - rd.top) / k); if (x1 <= x0 || y1 <= y0) return null;
+        const big = (x1 - x0) * (y1 - y0) * s * s; if (big > 12e6) s *= Math.sqrt(12e6 / big);   // 아주 큰 화면 = 가볍게
+        const ox = rd.left * dpr, oy = rd.top * dpr, dl = Math.floor(ox + x0 * s), dt = Math.floor(oy + y0 * s), w = Math.max(1, Math.ceil(ox + x1 * s) - dl), h = Math.max(1, Math.ceil(oy + y1 * s) - dt);
+        return { x: (dl - ox) / s, y: (dt - oy) / s, w, h, s };
+    }
+    function hiPlace(c, R) {                                                   // 캔버스를 보이는 칸에 (종이 좌표 · 부모가 확대해 줘요)
+        if (c.width !== R.w) c.width = R.w; if (c.height !== R.h) c.height = R.h;
+        Object.assign(c.style, { left: R.x + 'px', top: R.y + 'px', width: R.w / R.s + 'px', height: R.h / R.s + 'px', right: 'auto', bottom: 'auto' });
+    }
+    function layerHi(L, R) {                                                   // ✒️ 벡터 레이어 = 화면 배율로 새로 (바뀌었거나 칸이 바뀔 때만) · 그 밖 = 종이 크기 그림 그대로
+        const img = layerImg(L); if (L.type !== 'vec') return img;
+        const key = [L._ver, R.x, R.y, R.w, R.h, R.s, !!(P.drag && P.drag.anchor)].join(); if (L._hc && L._hk === key) return L._hc;
+        const c = L._hc && L._hc.width === R.w && L._hc.height === R.h ? L._hc : mkCv(R.w, R.h), x = c.getContext('2d'); c._hi = 1;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, R.w, R.h); x.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s);
+        if (L.paints && L.paints.length) {                                     // 🎨 페인트 칸 = 벡터 면 (저장 svg 와 같은 PaintRender.fillPaths · 끄는 동안 = 예전 그림)
+            const fp = hiFills(L); if (fp) fp.forEach(q => { x.fillStyle = q.c; x.fill(q.p); }); else { const f = trFills(L); if (f) x.drawImage(f, 0, 0, P.W, P.H); }
+        }
+        L.shapes.forEach(s => drawShape(x, s)); L._hc = c; L._hk = key; return c;
+    }
+    function hiFills(L) {                                                      // 🎨 페인트 칸 → [{ c 색, p Path2D }] (바뀔 때만 · 끄는 동안 · 엔진 없으면 null)
+        if (!L.paints || !L.paints.length || !window.PaintRender || !window.Trace1 || typeof Path2D === 'undefined') return null;
+        if (P.drag && (P.drag.anchor || P.drag.smove || P.drag.vmoveAll || P.drag.handle || P.drag.manyMove)) return null;
+        const doc = trDoc(L), key = JSON.stringify([doc.lines, L.paints, P.W, P.H]); if (L._hfk === key) return L._hf;
+        clearTimeout(L._hfT); L._hfT = setTimeout(() => {                    // 칠 면 계산 (0.2초쯤) = 손을 뗀 뒤 잠깐 있다가 · 그동안은 예전 칠 그림
+            if (!P.on || P.layers.indexOf(L) < 0) return; const d2 = trDoc(L), k2 = JSON.stringify([d2.lines, L.paints, P.W, P.H]), out = [];
+            String(PaintRender.fillPaths(d2, Math.round(P.W), Math.round(P.H), 1)).replace(/<path fill="([^"]+)" d="([^"]+)"\/>/g, (m, c, d) => { out.push({ c, p: new Path2D(d) }); return ''; });
+            L._hfk = k2; L._hf = out; L._hk = null; renderAll();
+        }, 250);
+        return null;
+    }
+    function compose(x, withStroke, R) {                                      // R = 🔍 화면 공간 (보이는 곳만 · 화면 배율) · 없으면 종이 크기
+        const W = R ? R.w : P.W, H = R ? R.h : P.H, put = (img, dx, dy) => spDraw(x, img, dx, dy, R), vis = P.layers.filter(l => l.vis && l.type !== 'paper');
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); let base = null;
+        const pp = P.layers.find(l => l.type === 'paper'); if ((!pp || !pp.vis) && P.cut && P.cut.on && P.cutImg) put(P.cutImg);   // ✂️ 종이를 꺼도 칼선은 그림 밑에 (도련 11-20 : 종이 끄고 흰 테두리가 안 보였어요)
         for (const L of P.layers) {
             if (!L.vis) continue;
-            if (L.type === 'paper') { x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; x.drawImage(layerImg(L), 0, 0); if (P.cut && P.cut.on && P.cutImg) { x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(P.cutImg, 0, 0); } continue; }
+            if (L.type === 'paper') { x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; put(layerImg(L)); if (P.cut && P.cut.on && P.cutImg) { x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; put(P.cutImg); } continue; }
             if (withStroke && L === P.liveL) continue;                     // 🎬 움직이는 블록 레이어 = 위 진짜 css 가 보여요
-            let img = layerImg(L);
+            let img = R ? layerHi(L, R) : layerImg(L);
             if (withStroke && L === P.cur && P.drag && P.drag.stroke) img = strokePreview(L);
-            if (withStroke && L === P.cur && P.fl) { const t = tmp(); const tx = t.getContext('2d'); tx.clearRect(0, 0, P.W, P.H); tx.drawImage(img, 0, 0); tx.drawImage(P.fl.cv, P.fl.dx, P.fl.dy); img = t; }
-            if (withStroke && L === P.cur && P.drag && P.drag.moveL) { x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; x.drawImage(img, P.drag.dx, P.drag.dy); continue; }
-            if (L.clip && base) img = clipTo(img, base); else if (!L.clip) { if (!L._bc || L._bc.width !== P.W || L._bc.height !== P.H) L._bc = mkCv(P.W, P.H); const bx = L._bc.getContext('2d'); bx.clearRect(0, 0, P.W, P.H); bx.drawImage(img, 0, 0); base = L._bc; }
-            x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; x.drawImage(img, 0, 0);
+            if (withStroke && L === P.cur && P.fl) { const t = R ? (tmpH = tmpH && tmpH.width === W && tmpH.height === H ? tmpH : Object.assign(mkCv(W, H), { _hi: 1 })) : tmp(); const tx = t.getContext('2d'); tx.clearRect(0, 0, W, H); spDraw(tx, img, 0, 0, R); spDraw(tx, P.fl.cv, P.fl.dx, P.fl.dy, R); img = t; }
+            if (withStroke && L === P.cur && P.drag && P.drag.moveL) { x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; put(img, P.drag.dx, P.drag.dy); continue; }
+            const nx = vis[vis.indexOf(L) + 1];                             // 바로 위 레이어가 📎 클리핑일 때만 모양을 남겨요
+            if (L.clip && base) img = clipTo(img, base, R); else if (!L.clip) { base = null; if (nx && nx.clip) { const k = R ? '_bh' : '_bc'; if (!L[k] || L[k].width !== W || L[k].height !== H) L[k] = Object.assign(mkCv(W, H), R ? { _hi: 1 } : {}); const bx = L[k].getContext('2d'); bx.clearRect(0, 0, W, H); spDraw(bx, img, 0, 0, R); base = L[k]; } }
+            x.globalAlpha = L.op; x.globalCompositeOperation = L.blend; put(img);
         }
         x.restore();
     }
+    let tmpH = null;
     function cbLive() {                                                        // 🎬 움직이는 블록 = 그림판에선 진짜 css 로 움직여요 (고른 블록 레이어 · 구운 그림은 첫 장면)
         const L = P.cur, sv = P.on && P.mode === 'svg' && L && L.type === 'svg' && L.vis && window.SB && SB.hasAnim(L), on = sv || (P.on && P.mode === 'css' && L && L.type === 'css' && L.vis && window.CB && CB.hasAnimAll(L)); let el = $('ppLive');
         if (!on) { if (el) el.remove(); P.liveL = null; return; }
@@ -457,8 +501,16 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (el._k !== key) { el._k = key; el.innerHTML = `<style>${CB.styleText(L, '#ppLive .lv', w, h, 'position:absolute;left:0;top:0;')}</style><div class="lv">${CB.htmlOf(L)}</div>`; }
         Object.assign(el.style, { left: bx.x * P.W + 'px', top: bx.y * P.H + 'px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend });
     }
+    function renderHi() {                                                     // 🔍 선명하게 보기 : 벡터 레이어가 보이고 화면이 종이보다 촘촘할 때만 (그 밖 = ppCv 그대로)
+        const h = $('ppHi'), c = $('ppCv'); if (!h || !c) return; clearTimeout(hiT);
+        const R = hiBox(), on = !!R && R.s > 1.02 && P.layers.some(l => l.vis && l.type === 'vec' && ((l.shapes && l.shapes.length) || (l.paints && l.paints.length)));
+        if (!on) { if (!h.hidden) { h.hidden = true; h.width = h.height = 1; } c.style.visibility = ''; return; }
+        hiPlace(h, R); compose(h.getContext('2d'), true, R); h.hidden = false; c.style.visibility = 'hidden';
+    }
+    let hiT = 0;
+    function hiSoon() { const h = $('ppHi'), c = $('ppCv'); if (h && c && !h.hidden) c.style.visibility = ''; clearTimeout(hiT); hiT = setTimeout(renderAll, 90); }   // 옮기거나 키우는 동안 = 밑 그림도 보여요 · 멈추면 다시 선명하게
     function render() {
-        const c = $('ppCv'); if (!c) return; cbLive(); compose(c.getContext('2d'), true);
+        const c = $('ppCv'); if (!c) return; cbLive(); compose(c.getContext('2d'), true); renderHi();
         const dc = $('ppDoc'), pp = P.layers.find(l => l.type === 'paper'); if (dc) dc.classList.toggle('pp-clear', !!pp && (!pp.vis || pp.op < 1));   /* 투명도를 낮춰도 바둑판이 비쳐요 (도련 11-20 : 하얀 바탕이라 안 바뀐 것 같았어요) */   // 👁 종이를 끄면 = 투명 바탕 (바둑판 · 도련 11-20)
         if (P.kind === 'tape') { ['ppGhL', 'ppGhR'].forEach(id => { const g = $(id); if (g) { const x = g.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.drawImage(c, 0, 0); } }); tapePvSoon(); }   // 🎀 양옆 = 이어지는 칸 (흐리게)
     }
@@ -480,7 +532,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* 겹 그림 (격자 · 대칭선 · 올가미 · 점 · 손잡이) */
     function drawOv() {
-        const c = $('ppOv'); if (!c) return; const x = c.getContext('2d'), k = 1 / Math.max(.05, scale()); x.clearRect(0, 0, P.W, P.H);
+        const c = $('ppOv'); if (!c) return; const x = c.getContext('2d'), k = 1 / Math.max(.05, scale()), R = hiBox();   // 🔍 점 · 손잡이도 화면 배율로 (보이는 칸)
+        if (R) { hiPlace(c, R); x.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); } else { if (c.width !== P.W) c.width = P.W; if (c.height !== P.H) c.height = P.H; Object.assign(c.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); x.setTransform(1, 0, 0, 1, 0, 0); } x.clearRect(0, 0, P.W, P.H);
         if (P.grid) { x.strokeStyle = 'rgba(107,68,56,.14)'; x.lineWidth = k; for (let i = 50; i < P.W; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, P.H); x.stroke(); } for (let j = 50; j < P.H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(P.W, j); x.stroke(); } }
         if (P.symN) { x.save(); x.strokeStyle = 'rgba(255,111,145,.55)'; x.setLineDash([8 * k, 6 * k]); x.lineWidth = 1.5 * k; const R = Math.hypot(P.W, P.H); for (let i = 0; i < P.symN * 2; i++) { const a = i * Math.PI / P.symN; x.beginPath(); x.moveTo(P.W / 2, P.H / 2); x.lineTo(P.W / 2 + Math.cos(a) * R, P.H / 2 + Math.sin(a) * R); x.stroke(); } x.restore(); }
         if (P.drag && P.drag.gradPv) { x.save(); x.strokeStyle = '#4aa8ff'; x.lineWidth = 2 * k; x.setLineDash([6 * k, 4 * k]); x.beginPath(); x.moveTo(P.drag.a.x, P.drag.a.y); x.lineTo(P.drag.b.x, P.drag.b.y); x.stroke(); x.setLineDash([]); x.fillStyle = P.color; x.beginPath(); x.arc(P.drag.a.x, P.drag.a.y, 7 * k, 0, 7); x.fill(); x.stroke(); x.restore(); }
@@ -705,20 +758,20 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     function maskShape(x, s) {                                                 // 모양 실루엣 (검정) · 합치기 · 빼기 · 겹친 곳 계산용
         x.fillStyle = '#000'; x.strokeStyle = '#000';
-        if (s.k === 'group') { x.drawImage(groupMask(s), 0, 0); return; }
+        if (s.k === 'group') { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(groupMask(s, x), 0, 0); x.restore(); return; }
         if (s.k === 'text') { x.save(); x.translate(s.x, s.y); x.rotate((s.rot || 0) * Math.PI / 180); x.font = `${s.fs}px Jua, 'Gowun Dodum', sans-serif`; x.textBaseline = 'top'; x.fillText(s.text, 0, 0); x.restore(); return; }
         const p = shapePath(s); if (s.closed || s.k !== 'path') x.fill(p); else { x.lineWidth = s.sw || 4; x.lineCap = 'round'; x.stroke(p); }
     }
-    function groupMask(g) {
-        const c = mkCv(P.W, P.H), x = c.getContext('2d');
-        g.items.forEach((it, i) => { x.globalCompositeOperation = !i || g.bop === 'union' || g.bop === 'none' ? 'source-over' : g.bop === 'sub' ? 'destination-out' : 'destination-in'; if (g.bop === 'int' && i) { const t = mkCv(P.W, P.H); maskShape(t.getContext('2d'), it); x.drawImage(t, 0, 0); } else maskShape(x, it); });
+    function groupMask(g, x0) {                                                // x0 = 그릴 곳 (크기 · 변환을 따라요 · 🔍 화면 배율에서도 선명) · 없으면 종이 크기
+        const W = x0 ? x0.canvas.width : P.W, H = x0 ? x0.canvas.height : P.H, tf = x0 ? x0.getTransform() : null, c = mkCv(W, H), x = c.getContext('2d'); if (tf) x.setTransform(tf);
+        g.items.forEach((it, i) => { x.globalCompositeOperation = !i || g.bop === 'union' || g.bop === 'none' ? 'source-over' : g.bop === 'sub' ? 'destination-out' : 'destination-in'; if (g.bop === 'int' && i) { const t = mkCv(W, H), tx = t.getContext('2d'); if (tf) tx.setTransform(tf); maskShape(tx, it); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(t, 0, 0); x.restore(); } else maskShape(x, it); });
         return c;
     }
     function drawShape(x, s) {
         if (s.k === 'group') {                                                 // 📦 그룹 · ⊕ 합치기 · ⊖ 빼기 · ⊗ 겹친 곳
             if (s.bop === 'none') { x.save(); x.globalAlpha = s.op == null ? 1 : s.op; s.items.forEach(it => drawShape(x, it)); x.restore(); return; }
-            const m = groupMask(s), mx = m.getContext('2d'); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = fillOf(mx, s) || P.color; mx.fillRect(0, 0, P.W, P.H);
-            x.save(); x.globalAlpha = s.op == null ? 1 : s.op; x.drawImage(m, 0, 0); x.restore(); return;
+            const m = groupMask(s, x), mx = m.getContext('2d'); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = fillOf(mx, s) || P.color; mx.fillRect(-1e6, -1e6, 2e6, 2e6);   /* 그라데이션 = 모양 좌표 그대로 */
+            x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = s.op == null ? 1 : s.op; x.drawImage(m, 0, 0); x.restore(); return;
         }
         x.save(); x.globalAlpha = s.op == null ? 1 : s.op;
         if (s.k === 'text') { x.translate(s.x, s.y); x.rotate((s.rot || 0) * Math.PI / 180); x.font = `${s.fs}px Jua, 'Gowun Dodum', sans-serif`; x.textBaseline = 'top'; if (s.fill) { x.fillStyle = s.fill; x.fillText(s.text, 0, 0); } if (s.stroke && s.sw) { x.lineWidth = s.sw / 2; x.strokeStyle = s.stroke; x.strokeText(s.text, 0, 0); } x.restore(); return; }
