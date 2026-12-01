@@ -344,7 +344,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppToolT').innerHTML = V ? '✒️ 벡터 도구<em>클릭 = 꺾인 점 · 끌면 곡선</em>' : '🖌️ 픽셀 도구<em>펜 압력 · 떨림 보정</em>';
         $('ppTools').innerHTML = T.map(([k, i, n]) => `<button type="button" data-t="${k}" class="${k === P.tool ? 'on' : ''}">${i}<small>${n}</small></button>`).join('');
         let h = '';
-        if (V) h = (P.tool === 'direct' ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-allpt" title="고르지 않아도 이 레이어 모든 모양의 점이 보여요 · 보이는 점은 바로 눌러 고쳐요 (도련 12-01)"><input type="checkbox" data-allpt${P.allPts ? ' checked' : ''}> 점 모두 보기</label><p class="pp-hint">${PM_SAY[P.pm || 'move']}${P.pm === 'simp' || P.pm === 'join' || P.allPts ? '' : ' · 모양을 한 번 누르면 점이 보여요'}</p>`   // ◦ 고르고 → 점 · 선 누르기 (도련 11-29 · 왼쪽 메뉴 · 예전 떠 있는 점 막대)
+        if (V) h = (P.tool === 'direct' ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-allpt" title="고르지 않아도 이 레이어 모든 모양의 점이 보여요 · 보이는 점은 바로 눌러 고쳐요 (도련 12-01)"><input type="checkbox" data-allpt${P.allPts ? ' checked' : ''}> 점 모두 보기</label><label class="pp-allpt" title="손잡이 (파란 선) 기울기를 왼쪽 · 오른쪽 따로 (끈 점은 꺾인 점이 돼요 · 도련 12-01)"><input type="checkbox" data-hsep${P.hSep ? ' checked' : ''}> 손잡이 따로 (기울기)</label><p class="pp-hint">${PM_SAY[P.pm || 'move']}${P.pm === 'simp' || P.pm === 'join' || P.allPts ? '' : ' · 모양을 한 번 누르면 점이 보여요'}</p>`   // ◦ 고르고 → 점 · 선 누르기 (도련 11-29 · 왼쪽 메뉴 · 예전 떠 있는 점 막대)
             : '')   // 점 찍기 방법 안내는 없앴어요 (도련 11-29 '찍어 보면 금방 알아요')
             + sl('vsw', '선 굵기', P.vsw, 0, 40, 1, 'px') + sl('vround', '둥글기', P.vround, 0, 80, 1, '') + sl('op', '투명도', P.op, .05, 1, .05, '%')
             + sl('polyN', '다각형 변', P.polyN || 6, 3, 12, 1, '') + sl('radN', '빙글 복사', P.radN || 6, 2, 24, 1, '개')
@@ -383,6 +383,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (e.target.closest('[data-qs]')) { P.qshape = P.qshape === false; paintTools(); }
         const pmb = e.target.closest('[data-pm]'); if (pmb) pmSet(pmb.dataset.pm);
         if (e.target.matches && e.target.matches('[data-allpt]')) { P.allPts = e.target.checked; paintTools(); drawOv(); }   // 👁 점 모두 보기
+        if (e.target.matches && e.target.matches('[data-hsep]')) { P.hSep = e.target.checked; paintTools(); }   // ✂️ 손잡이 따로 (기울기)
     }
 
     /* ---------- 🎨 색 ---------- */
@@ -1161,7 +1162,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (d.anchor) {
             const a = d.s.pts[d.anchor.i];
             if (!d.anchor.h) { const dx = p.x - a.x, dy = p.y - a.y; [a].concat(d.mates || []).forEach(q => { q.x += dx; q.y += dy; if (q.hi) { q.hi.x += dx; q.hi.y += dy; } if (q.ho) { q.ho.x += dx; q.ho.y += dy; } }); }   // 닿은 점 (다른 선 끝 · 경계선) 도 같이
-            else { const h = d.anchor.h, o = h === 'hi' ? 'ho' : 'hi'; a[h] = { x: p.x, y: p.y }; if (a.sm && a[o]) { const L0 = Math.hypot(a[o].x - a.x, a[o].y - a.y), L1 = Math.hypot(p.x - a.x, p.y - a.y) || 1; a[o] = { x: a.x - (p.x - a.x) * L0 / L1, y: a.y - (p.y - a.y) * L0 / L1 }; } }
+            else { const h = d.anchor.h, o = h === 'hi' ? 'ho' : 'hi'; a[h] = { x: p.x, y: p.y }; if (P.hSep) a.sm = false; if (a.sm && a[o]) { const L0 = Math.hypot(a[o].x - a.x, a[o].y - a.y), L1 = Math.hypot(p.x - a.x, p.y - a.y) || 1; a[o] = { x: a.x - (p.x - a.x) * L0 / L1, y: a.y - (p.y - a.y) * L0 / L1 }; } }
             P.cur.dirtyV = true; renderAll(); paintFloats(); return;
         }
         if (d.handle) {
