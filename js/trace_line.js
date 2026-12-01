@@ -81,6 +81,7 @@
   const ellipseSegs = (P, tol, loose) => T().ellipseSegs(P, tol, loose);   // 동그라미 = 점 2개 (trace1.js 한 벌 · 그림 그대로 면도 같이 · 도련 12-01)
 
   async function run(img, o = {}, prog = () => {}) {
+    const only = o.only === 'line', TK = +o.thick || 0;               // only 'line' = ✒️ 선 (라인아트 · 칠 · 경계선 없이 · 꽉 찬 잉크 덩어리 = 선 색 면) · thick = 선 굵기 한계 (그림 px · 이보다 굵으면 면 · 0 = 자동) (도련 12-01 '선 · 선+면 · 면 세 가지')
     const t = T(), Q = await t.prep(img, Object.assign({ speckK: 3.5, liteMerge: 8 }, o), p => prog(p * .5, '색 정리 중…'))   /* 작은 점 (나사 가운데) 도 남겨요 · 비슷한 밝은 색 (화면 반짝이 흰색 · 크림) 도 따로 */, { w0, h0, S, UN, G, cent, t0 } = Q;
     const { W, H, lblB } = await t.vote(Q, (p, m) => prog(.3 + p * .2, m));
     const N = W * H, ids = Object.keys(cent).map(Number);
@@ -94,8 +95,9 @@
     }
     const present = ids.filter(c => area[c]), tot = present.reduce((s, c) => s + area[c], 0);
     const tmax = Math.max(...present.filter(c => area[c] >= tot * .02).map(c => thick[c]));   // 굵은 칠 기준 (선 색이 가장 넓을 때도 · 카세트 11-29)
-    const fat = present.filter(c => thick[c] > Math.max(1.0 * S, .4 * tmax)), big = (fat.length ? fat : present).reduce((a, b) => (area[b] > area[a] ? b : a));
-    const isThin = c => thick[c] <= Math.max(1.0 * S, .4 * tmax), fl0 = present.filter(c => !isThin(c));
+    const TL = TK ? TK * S / 2 : Math.max(1.0 * S, .4 * tmax);        // 선 색 굵기 한계 (반 굵기 · 안쪽 px) = 슬라이더 또는 자동
+    const fat = present.filter(c => thick[c] > TL), big = (fat.length ? fat : present).reduce((a, b) => (area[b] > area[a] ? b : a));
+    const isThin = c => thick[c] <= TL, fl0 = present.filter(c => !isThin(c));
     const dark = Math.min(fl0.length ? Math.min(...fl0.map(c => t.lum(cent[c]))) - 15 : 999, t.lum(cent[big]) - 40);
     const LINES = present.filter(c => isThin(c) && t.lum(cent[c]) < dark);
     if (!LINES.length) { const dk = present.reduce((a, b) => (t.lum(cent[b]) < t.lum(cent[a]) ? b : a)); if (area[dk] / Math.max(1, thick[dk]) ** 2 > 40) LINES.push(dk); }   // 칠이 없는 그림 (픽셀에 펜으로 그린 선) = 길쭉하게 이어진 가장 진한 색이 선
@@ -104,7 +106,7 @@
     const dl2 = t.edt2(notL, W, H), DT = new Float32Array(N); for (let i = 0; i < N; i++) DT[i] = Math.sqrt(dl2[i]);   // 선 칸 안쪽 거리
     const vv = []; for (let i = 0; i < N; i++) if (linem[i]) vv.push(DT[i]); const hw = Math.max(1, median(vv) * 2);   // 선 굵기 반 (대표)
     // 동그란 덩어리 (눈 · 코) = 면 : 굵기 반의 1.6배로 열어도 남고 · 둘레에 선이 안 붙은 것
-    const R = hw * 1.6, core = new Uint8Array(N); for (let i = 0; i < N; i++) core[i] = linem[i] && DT[i] > R ? 1 : 0;
+    const R = TK ? TK * S / 2 : hw * 1.6, core = new Uint8Array(N); for (let i = 0; i < N; i++) core[i] = linem[i] && DT[i] > R ? 1 : 0;
     const dc = t.edt2(core, W, H), open = new Uint8Array(N); for (let i = 0; i < N; i++) open[i] = linem[i] && dc[i] <= R * R ? 1 : 0;
     const OL = t.label(open, W, H, true), solid = new Uint8Array(N);
     if (OL.n) {
@@ -306,6 +308,18 @@
       }
       lines.push(Object.assign({ d, c: t.hx(cent[o.c]), w: +(o.w * G.U).toFixed(1) }, o.z ? { z: 1 } : {}));
     }
+    const f3 = v => +v.toFixed(3), lineW = +(median(ST.map(q => q.w)) / S).toFixed(1);   // lineW = 대표 선 굵기 (그림 px · 슬라이더 안내)
+    const fin = (paints, shapes) => { const doc = { v: 1, w: w0, h: h0, vb: [f3(w0 / UN), f3(h0 / UN)], lines, paints, shapes }; prog(1, '다 됐어요'); return { json: JSON.stringify(doc), doc, lines: lines.length, paints: paints.length, shapes: shapes.length, w: w0, h: h0, lineW, ms: Math.round(performance.now() - t0) }; };
+    if (only) {                                                        // ✒️ 선만 = 꽉 찬 잉크 덩어리 (눈동자 · 까만 머리) 는 선 색 면으로 남겨요 (빼면 눈이 사라져요) · 칠 · 경계선은 없어요
+      const SL = t.label(solid, W, H, true), shapes = [];
+      for (let k = 1; k <= SL.n; k++) {
+        if (SL.size[k] < G.SPK) continue; const m = new Uint8Array(N), cc = {}; for (let i = 0; i < N; i++) if (SL.lab[i] === k) { m[i] = 1; cc[lblB[i]] = (cc[lblB[i]] || 0) + 1; }
+        const c = +Object.keys(cc).reduce((a, b) => (cc[b] > cc[a] ? b : a)); let d = '';
+        for (const q of t.contours(m, W, H)) { if (Math.abs(q.A) < G.SPK) continue; const sg = t.fitFace(q.P, G); if (sg && sg.length) d += t.segsD(sg, G.U); }
+        if (d) shapes.push({ d, c: t.hx(cent[c]) });
+      }
+      return fin([], shapes);
+    }
     // ⑦ 칸 = 선을 그린 뒤 남은 빈 곳을 색이 같은 덩어리로 (도련 11-29 '면 처리 없이 · 점에 속한 공간 · 색이 다른 곳은 보이지 않는 선으로')
     //    아주 작은 덩어리 · 선에 바짝 붙은 얇은 띠 (원본 선 둘레 흐린 빛) = 옆 덩어리에 합쳐요
     prog(.88, '칸 나누는 중…'); await tick();
@@ -404,10 +418,20 @@
         for (const c of t.contours(m, W, H)) { if (Math.abs(c.A) < G.SPK) continue; const sg = t.fitClosed(c.P, GB); if (sg && sg.length) { lines.push({ d: t.segsD(sg, G.U), h: 1 }); fixed++; } }
       }
       if (fixed) prog(.98, `새는 칸 ${fixed}곳 막았어요`); }
-    const shapes = [];
-    const f3 = v => +v.toFixed(3), doc = { v: 1, w: w0, h: h0, vb: [f3(w0 / UN), f3(h0 / UN)], lines, paints, shapes };
-    prog(1, '다 됐어요');
-    return { json: JSON.stringify(doc), doc, lines: lines.length, paints: paints.length, shapes: shapes.length, w: w0, h: h0, ms: Math.round(performance.now() - t0) };
+    return fin(paints, []);
   }
-  window.TraceLine = { run };
+  function kind(img) {                                                 // 🤖 그림 보고 추천 : 'line' 선 (칠한 색 거의 없음) · 'both' 선 + 면 · 'plain' 면 (진한 가는 선 없음) · 160px 로 줄여 어림 (빨라요)
+    const k = Math.min(1, 160 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k)), a = img.data, n = w * h, dk = new Uint8Array(n);
+    const Ls = new Float32Array(n).fill(-1); let op = 0, nd = 0, nc = 0;   // Ls = 밝기 (-1 = 투명 · 종이)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (Math.min(img.height - 1, Math.floor(y / k)) * img.width + Math.min(img.width - 1, Math.floor(x / k))) * 4; if (a[i + 3] < 128) continue; op++;
+      const r = a[i], g = a[i + 1], b = a[i + 2], L = .299 * r + .587 * g + .114 * b, sat = Math.max(r, g, b) - Math.min(r, g, b); if (L >= 232 && sat <= 28) continue; Ls[y * w + x] = L; }
+    const v = Ls.filter(q => q >= 0).sort(); if (v.length < op * .005) return 'plain';
+    const lim = Math.min(v[Math.floor(v.length * .05)] + 45, 200);     // 선 색 = 그림에서 가장 어두운 쪽 (분홍 선 · 갈색 선도)
+    for (let i = 0; i < n; i++) { if (Ls[i] < 0) continue; if (Ls[i] <= lim) { dk[i] = 1; nd++; } else nc++; }
+    if (!op || nd < op * .005) return 'plain';
+    let core = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (dk[i] && dk[i - 1] && dk[i + 1] && dk[i - w] && dk[i + w] && dk[i - w - 1] && dk[i - w + 1] && dk[i + w - 1] && dk[i + w + 1]) core++; }
+    if (core > nd * .6) return 'plain';                                // 진한 색이 굵은 덩어리 = 선이 아니에요
+    return nc < op * .03 ? 'line' : 'both';
+  }
+  window.TraceLine = { run, kind };
 })();

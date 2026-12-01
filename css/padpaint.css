@@ -372,4 +372,7 @@
 .pp-stage[data-tool="direct"][data-pm="add"] { cursor: copy; }
 .pp-stage[data-tool="direct"][data-pm="rm"], .pp-stage[data-tool="direct"][data-pm="sm"], .pp-stage[data-tool="direct"][data-pm="cn"], .pp-stage[data-tool="direct"][data-pm="cut"], .pp-stage[data-tool="direct"][data-pm="join"] { cursor: pointer; }
 .pp-stage[data-tool="direct"][data-pm="simp"] { cursor: crosshair; }
+.pp-trk { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11.5px; font-weight: 800; }   /* 선 굵기 한계 (도련 12-01) */
+.pp-trk[hidden] { display: none; } .pp-trk input { flex: 1; min-width: 0; } .pp-trk b { min-width: 34px; text-align: right; color: #c2547a; }
+.pp-cssm .pp-trk, .pp-pxm .pp-trk { display: none !important; }
 .pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
