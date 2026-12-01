@@ -56,11 +56,14 @@
     for (const p of pix) if (deg.get(p) === 2) for (const q of nb(p)) if (!seen.has(key(p, q))) { const L = walk(p, q); out.push({ L, e0: false, e1: false, closed: L[0] === L[L.length - 1] }); }
     return out.map(o => ({ P: o.L.map(i => [i % W + .5, (i - i % W) / W + .5]), e0: o.e0, e1: o.e1, closed: !!o.closed, a: o.L[0], b: o.L[o.L.length - 1] }));   // a · b = 끝 칸 번호
   }
-  function smoothOpen(P, r) {
+  const cutAt = (P, K) => { const ks = [...K].filter(k => k > 0 && k < P.length - 1).sort((a, b) => a - b), out = []; let a = 0; for (const k of ks) { out.push(P.slice(a, k + 1)); a = k; } out.push(P.slice(a)); return out; };   // K = 꼭짓점 번호 (이음매에서 꺾인 곳 · 도련 12-01)
+  function smoothOpen(P, r, K) {                                       // K 꼭짓점은 그대로 · 그 양쪽을 따로 고르게
+    if (K && K.size) { const ps = cutAt(P, K); return ps.reduce((q, p, j) => q.concat((j ? smoothOpen(p, r).slice(1) : smoothOpen(p, r))), []); }
     if (r < 1 || P.length < 3) return P;
     return P.map((p, i) => { if (i === 0 || i === P.length - 1) return p; const a = Math.max(0, i - r), b = Math.min(P.length, i + r + 1); let x = 0, y = 0; for (let k = a; k < b; k++) { x += P[k][0]; y += P[k][1]; } return [x / (b - a), y / (b - a)]; });
   }
-  function fitOpen(P, G) {                                             // 열린 선 → 곡선 (끝은 그대로 · 뾰족한 곳에서 끊어요)
+  function fitOpen(P, G, K) {                                          // 열린 선 → 곡선 (끝은 그대로 · 뾰족한 곳에서 끊어요 · K 꼭짓점 = 꼭 끊어요)
+    if (K && K.size) { let segs = []; for (const p of cutAt(P, K)) { if (p.length < 2) continue; const sg = fitOpen(p, G); if (sg) segs = segs.concat(sg); } return segs.length ? segs : null; }
     const t = T(), U = t.unit, st = Math.max(1, G.S >> 1);
     let Q = smoothOpen(P, Math.max(1, G.S >> 1)); Q = [Q[0]].concat(Q.slice(1, -1).filter((_, i) => i % st === 0), [Q[Q.length - 1]]);
     if (Q.length < 2) return null;
@@ -214,6 +217,35 @@
       if (e === 0) { while (k < n - 1 && d < want) { d += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); k++; } return U([P[0][0] - P[k][0], P[0][1] - P[k][1]]); }
       while (k < n - 1 && d < want) { d += Math.hypot(P[n - k][0] - P[n - k - 1][0], P[n - k][1] - P[n - k - 1][1]); k++; } return U([P[n - 1][0] - P[n - 1 - k][0], P[n - 1][1] - P[n - 1 - k][1]]);
     };
+    // ⑤-1 이어진 선은 벡터로도 이어지게 · 갈림길 (교차선) 은 붙게 (도련 12-01 '발바닥 = 선 하나 · 핵심은 교차선은 붙어야')
+    //   ① 두 갈림길 사이 아주 짧은 토막 (굵은 선이 만나 뼈대가 둘로 갈린 것 · 발톱 밑동) = 마디 하나로 합쳐요 → 발톱 = 그 마디의 고리
+    //   ② 모서리 잔가지 (V 모서리 바깥 끝으로 돋은 짧은 가지 · 다른 두 선이 꺾이는 쪽) = 지우고 그 끝 = 모서리 꼭짓점
+    //   ③ 한 마디에 닿는 선 끝 = 모두 같은 점 (마디 점) → 겹쳐 그려도 벌어지지 않아요
+    { const par = new Map(), fd = v => { while (par.has(v)) v = par.get(v); return v; };
+      const pk = o => (o.na < o.nb ? o.na + ',' + o.nb : o.nb + ',' + o.na), twin = new Map(); for (const o of E) if (!o.closed && !o.e0 && !o.e1 && o.na !== o.nb) twin.set(pk(o), (twin.get(pk(o)) || 0) + 1);   // 두 마디를 잇는 토막 수
+      for (const o of E) if (!o.closed && !o.e0 && !o.e1 && o.na !== o.nb && twin.get(pk(o)) >= 2 && len(o.P) <= o.w * 3) { const a = fd(o.na), b = fd(o.nb); if (a !== b) { par.set(b, a); o.drop = true; } }   // 다른 토막으로도 이어진 두 마디 (작은 고리의 밑동) 만 · 맞닿은 동그라미 둘 사이 다리는 그대로 (합치면 동그라미가 찌그러져요)
+      E = E.filter(o => !o.drop); for (const o of E) if (!o.closed) { if (!o.e0) o.na = fd(o.na); if (!o.e1) o.nb = fd(o.nb); }
+      E = E.filter(o => o.closed || o.e0 || o.e1 || o.na !== o.nb || len(o.P) >= o.w * 3);   // 합친 마디 안에 남은 아주 짧은 고리
+      const at = v => { const l = []; E.forEach((o, i) => { if (o.closed) return; if (!o.e0 && o.na === v) l.push([i, 0]); if (!o.e1 && o.nb === v) l.push([i, 1]); }); return l; };
+      const NP = new Map(), nodes = new Set(); E.forEach(o => { if (o.closed) return; if (!o.e0) nodes.add(o.na); if (!o.e1) nodes.add(o.nb); });
+      for (const v of nodes) {                                         // ② 모서리 잔가지
+        const l = at(v); if (l.length !== 3) continue;
+        const sp = l.find(([i, e]) => { const o = E[i]; return (e === 0 ? o.e1 : o.e0) && len(o.P) <= o.w * 3; }); if (!sp) continue;
+        const rest = l.filter(q => q !== sp); if (rest.some(([i]) => i === sp[0])) continue;
+        const so = E[sp[0]], tip = sp[1] === 0 ? so.P[so.P.length - 1] : so.P[0], bas = sp[1] === 0 ? so.P[0] : so.P[so.P.length - 1];
+        const d1 = endDir(E[rest[0][0]], rest[0][1]), d2 = endDir(E[rest[1][0]], rest[1][1]), m = [d1[0] + d2[0], d1[1] + d2[1]], ml = Math.hypot(m[0], m[1]);
+        if (ml < .6) continue; const sd = U([tip[0] - bas[0], tip[1] - bas[1]]); if ((m[0] * sd[0] + m[1] * sd[1]) / ml < .8) continue;
+        so.drop = true; NP.set(v, tip);
+      }
+      E = E.filter(o => !o.drop);
+      const acc = new Map(); E.forEach(o => { if (o.closed) return; [[o.na, o.P[0], o.e0], [o.nb, o.P[o.P.length - 1], o.e1]].forEach(([v, p, fr]) => { if (fr) return; const a = acc.get(v) || [0, 0, 0]; a[0] += p[0]; a[1] += p[1]; a[2]++; acc.set(v, a); }); });
+      for (const [v, a] of acc) if (!NP.has(v)) NP.set(v, [a[0] / a[2], a[1] / a[2]]);
+      for (const o of E) {                                             // ③ 끝을 마디 점에 (가까운 뼈대 점은 빼요 · 갈고리가 생기지 않게)
+        if (o.closed) continue; const r = o.w * .6;
+        if (!o.e0) { const q = NP.get(o.na); o.P = o.P.slice(); while (o.P.length > 2 && Math.hypot(o.P[1][0] - q[0], o.P[1][1] - q[1]) < r) o.P.shift(); o.P[0] = q.slice(); }
+        if (!o.e1) { const q = NP.get(o.nb); o.P = o.P.slice(); while (o.P.length > 2 && Math.hypot(o.P[o.P.length - 2][0] - q[0], o.P[o.P.length - 2][1] - q[1]) < r) o.P.pop(); o.P[o.P.length - 1] = q.slice(); }
+      } }
+    const isRing = o => (o._ring == null ? (o._ring = o.P.length > 10 && !!ellipseSegs(o.P.slice(0, -1), Math.max(1.2 * S, o.w * .12))) : o._ring);   // 마디로 돌아오는 깔끔한 동그라미 (맞닿은 버튼 · 나사) = 늘 제 끝끼리 · 다른 선에 안 끼워요 (점 2개 원 그대로 · 닿은 자리는 같은 점 · 도련 12-01)
     const ends = new Map(), mate = new Map(), key = (i, e) => i * 2 + e;   // 마디 → [끝] · 끝 → 짝 끝
     E.forEach((o, i) => { if (o.closed) return; [[o.na, 0, o.e0], [o.nb, 1, o.e1]].forEach(([v, e, free]) => { if (free) return; if (!ends.has(v)) ends.set(v, []); ends.get(v).push([i, e]); }); });
     for (const list of ends.values()) {
@@ -223,22 +255,48 @@
         if (i === j && len(A.P) < A.w * 4) continue;
         const da = endDir(A, e), db = endDir(Bq, f), ang = Math.acos(Math.max(-1, Math.min(1, -(da[0] * db[0] + da[1] * db[1])))) * 180 / Math.PI;
         const oth = (o, x) => (x === 0 ? o.nb : o.na), loop = i === j || (oth(A, e) === oth(Bq, f) && oth(A, e) >= 0);   // 제 끝끼리 (한 토막이 마디로 돌아옴 = 동그라미) 도 고리   // 두 토막이 양쪽 마디를 같이 = 이으면 고리 (릴 · 나사 테두리) → 먼저
+        if (i === j) { pr.push([-999, key(i, e), key(j, f)]); continue; }   // 마디로 돌아오는 고리 = 늘 제 끝끼리 (맞닿은 버튼이 8 자로 이어지지 않게 · 작은 고리는 아래 ⑤-2 가 지나가는 선에 끼워요)
         if (ang < (loop ? 90 : 55)) pr.push([ang - (i === j ? 120 : loop ? 60 : 0), key(i, e), key(j, f)]);   // 제 끝끼리 (동그라미 하나) > 두 토막 고리 > 곧은 짝 (닿은 동그라미 둘이 8 자로 이어지지 않게)
       }
       pr.sort((a, b) => a[0] - b[0]);
       for (const [, x, y] of pr) if (!mate.has(x) && !mate.has(y)) { mate.set(x, y); mate.set(y, x); }
+      const left = list.filter(([i, e]) => !mate.has(key(i, e))), lp = [];   // 곧은 짝 · 고리를 짓고 남은 끝 = 꺾여도 덜 꺾인 쌍부터 이어요 (V 모서리 · Y · 발톱 마디 · 도련 12-01 '이어진 선은 이어지게') · 홀수면 하나만 거기서 끝 (끝 = 마디 점에 붙어요)
+      for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) { const [i, e] = left[a], [j, f] = left[b]; if (i === j || E[i].c !== E[j].c) continue; const da = endDir(E[i], e), db = endDir(E[j], f); lp.push([-(da[0] * db[0] + da[1] * db[1]), key(i, e), key(j, f)]); }
+      lp.sort((a, b) => b[0] - a[0]); for (const [, x, y] of lp) if (!mate.has(x) && !mate.has(y)) { mate.set(x, y); mate.set(y, x); }
+    }
+    // ⑤-2 고리 끼워 넣기 (도련 12-01) : 닫힌 선 (발톱 고리) 이 다른 선과 한 마디를 지나면 그 선에 끼워 한 줄로 (그 마디에서 짝을 바꿔요 · 색 · 굵기가 같은 선끼리)
+    const endNode = k => (k & 1 ? E[k >> 1].nb : E[k >> 1].na);
+    for (let guard = 0; guard < 500; guard++) {
+      const tid = new Int32Array(E.length).fill(-1), shut = [], tl = []; let nT = 0;
+      for (let s0 = 0; s0 < E.length; s0++) {
+        if (tid[s0] >= 0 || E[s0].closed) continue; const st = [s0]; tid[s0] = nT; let open = false;
+        while (st.length) { const i = st.pop(); for (const e of [0, 1]) { const m = mate.get(key(i, e)); if (m == null) { open = true; continue; } const j = m >> 1; if (tid[j] < 0) { tid[j] = nT; st.push(j); } } }
+        shut.push(!open); nT++;
+      }
+      for (let i = 0; i < E.length; i++) if (tid[i] >= 0) tl[tid[i]] = (tl[tid[i]] || 0) + len(E[i].P);   // 선마다 길이
+      let did = false;
+      for (const list of ends.values()) {
+        const c = list.map(([i, e]) => key(i, e)).find(k => shut[tid[k >> 1]] && mate.has(k) && endNode(mate.get(k)) === endNode(k) && !isRing(E[k >> 1])); if (c == null) continue;
+        const d = mate.get(c), T0 = tid[c >> 1], o = list.map(([i, e]) => key(i, e)).find(k => tid[k >> 1] !== T0 && E[k >> 1].c === E[c >> 1].c && Math.abs(E[k >> 1].w - E[c >> 1].w) <= Math.max(E[k >> 1].w, E[c >> 1].w) * .4 && tl[tid[k >> 1]] >= tl[T0] * 2); if (o == null) continue;   // 고리가 지나가는 선보다 훨씬 작을 때만 (발톱 · 고리 장식) · 비슷한 크기 (맞닿은 버튼 둘) 는 따로
+        const b = mate.get(o); mate.set(o, c); mate.set(c, o);
+        if (b != null) { mate.set(d, b); mate.set(b, d); } else mate.delete(d);
+        did = true; break;
+      }
+      if (!did) break;
     }
     const seen = new Set(), ST = [];                                   // ST = 선 { P, closed, c, w }
     const follow = (i, ein) => {                                       // i 번 토막에 ein 끝으로 들어가 따라가요
-      let P = [], wl = 0, ws = 0, closed = false; const c = E[i].c, s0 = key(i, ein);
+      let P = [], wl = 0, ws = 0, closed = false, pv = null; const c = E[i].c, s0 = key(i, ein), K = new Set();   // K = 이음매에서 35도 넘게 꺾인 곳 = 꼭짓점 (V 모서리 · 발톱 끝 · 다듬어도 뾰족하게)
       for (;;) {
-        seen.add(i); const o = E[i], Q = ein === 0 ? o.P : o.P.slice().reverse(), l = len(o.P); P = P.length ? P.concat(Q.slice(1)) : Q.slice(); wl += l; ws += l * o.w;
+        seen.add(i); const o = E[i], Q = ein === 0 ? o.P : o.P.slice().reverse(), l = len(o.P);
+        if (pv) { const a = endDir(pv[0], pv[1]), b = endDir(o, ein); if (Math.acos(Math.max(-1, Math.min(1, -(a[0] * b[0] + a[1] * b[1])))) * 180 / Math.PI > 35) K.add(P.length - 1); }
+        P = P.length ? P.concat(Q.slice(1)) : Q.slice(); wl += l; ws += l * o.w; pv = [o, 1 - ein];
         const out = key(i, 1 - ein), nx = mate.get(out); if (nx == null) break;
         if (nx === s0) { closed = true; break; }
         const j = nx >> 1; if (seen.has(j)) break; i = j; ein = nx & 1;
       }
       if (closed) P.push(P[0]);
-      return { P, closed, c, w: ws / Math.max(1e-9, wl) };
+      return { P, closed, c, w: ws / Math.max(1e-9, wl), K: closed ? null : K };
     };
     E.forEach((o, i) => { if (o.closed) { seen.add(i); ST.push({ P: o.P, closed: true, c: o.c, w: o.w }); } });
     E.forEach((o, i) => { if (seen.has(i)) return; for (const e of [0, 1]) if (!mate.has(key(i, e))) { ST.push(follow(i, e)); return; } });   // 끝이 있는 선
@@ -261,7 +319,7 @@
       else {                                                           // 뼈대 지그재그 = 굵기 반의 반만큼 고르게 (짧은 선은 덜 · 입 ω 가 펴지지 않게) → 조금 넉넉한 오차로 (선이 흔들리지 않게)
         const r = Math.max(1, Math.min(Math.round(hw * .5), Math.floor(o.P.length / 14))), GLn = Object.assign({}, G, { ERR: Math.max(G.ERR * 1.5, o.w * .12) });   // 오차 = 선 굵기의 12% (굵은 선의 작은 흔들림은 따라가지 않아요 · 점 적게)
         const el = o.closed ? ellipseSegs(o.P.slice(0, -1), Math.max(1.2 * S, o.w * .12)) : null;   // 동그라미 선 (나사 · 버튼 · 릴) = 점 2개
-        const segs = el || (o.closed ? t.fitClosed(t.smooth(o.P.slice(0, -1), r), GLn) : fitOpen(smoothOpen(o.P, r), GLn)); if (!segs || !segs.length) continue; d = o.closed ? t.segsD(segs, G.U) : openD(segs, G.U);
+        const segs = el || (o.closed ? t.fitClosed(t.smooth(o.P.slice(0, -1), r), GLn) : fitOpen(smoothOpen(o.P, r, o.K), GLn, o.K)); if (!segs || !segs.length) continue; d = o.closed ? t.segsD(segs, G.U) : openD(segs, G.U);
       }
       lines.push(Object.assign({ d, c: t.hx(cent[o.c]), w: +(o.w * G.U).toFixed(1) }, o.z ? { z: 1 } : {}));
     }
