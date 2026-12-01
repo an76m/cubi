@@ -236,21 +236,25 @@
     const A = [cx + u[0] * a, cy + u[1] * a], B = [cx - u[0] * a, cy - u[1] * a], k = 4 / 3 * b;
     return [[A, [A[0] + v[0] * k, A[1] + v[1] * k], [B[0] + v[0] * k, B[1] + v[1] * k], B], [B, [B[0] - v[0] * k, B[1] - v[1] * k], [A[0] - v[0] * k, A[1] - v[1] * k], A]];
   }
-  function fitFace(P, G) {                                             // 🎨 면 테두리 (닫힌 픽셀 테두리) → 곡선 = ✒️ 선 그리기 경계선과 같은 방법 (도련 12-01 '선 그리기 면 점은 깔끔 · 그림 그대로는 지저분')
-    const S = G.S, r = Math.max(1, Math.min(3, Math.floor(P.length / 10)));   // 동그라미 = 점 2개 · 아니면 계단을 한 번 고르게 (1~3칸) · 오차 1.2배 넉넉히 (점 적고 매끈)
-    const el = ellipseSegs(P, Math.max(1.5 * S, 1));
+  /* 🎚 단순 ↔ 디테일 (도련 12-01 '울퉁불퉁을 어디까지 표현할지 슬라이더로') : detail 0 (단순) ~ 5 (처음 · 예전과 같아요) ~ 10 (디테일)
+     → df = 곡선 오차 배수 (0 = 8배 · 5 = 1배 · 10 = 1/8배) · 다듬기 폭도 같이 (단순 = 넓게 · 디테일 = 안 다듬어요) · 동그라미 판정도 단순 쪽은 넉넉히 */
+  const df = d => 2 ** ((5 - (d == null || d === '' || isNaN(d) ? 5 : +d)) * .6);
+  const rS = (r, f) => (f >= 1 ? Math.round(r * Math.min(3, Math.sqrt(f))) : f < .45 ? 0 : r);
+  function fitFace(P, G, f = 1) {                                      // 🎨 면 테두리 (닫힌 픽셀 테두리) → 곡선 = ✒️ 선 그리기 경계선과 같은 방법 (도련 12-01 '선 그리기 면 점은 깔끔 · 그림 그대로는 지저분') · f = df
+    const S = G.S, r = rS(Math.max(1, Math.min(3, Math.floor(P.length / 10))), f);   // 동그라미 = 점 2개 · 아니면 계단을 한 번 고르게 (1~3칸) · 오차 1.2배 넉넉히 (점 적고 매끈)
+    const el = ellipseSegs(P, Math.max(1.5 * S, 1) * Math.max(1, f));
     if (el) {                                                            // 도는 방향 = 원래 테두리와 같게 (구멍 = 반대 방향이어야 비어요 · 고리 버튼이 꽉 찬 점이 되던 것)
       const ar = Q => { let a = 0; for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
       const E4 = [el[0][0], el[0][1], el[0][2], el[0][3], el[1][1], el[1][2]];
       return (ar(P) > 0) === (ar(E4) > 0) ? el : el.slice().reverse().map(g => g.slice().reverse());
     }
-    return fitClosed(smooth(P, r), Object.assign({}, G, { ERR: G.ERR * 1.2 }));
+    return fitClosed(smooth(P, r), Object.assign({}, G, { ERR: G.ERR * 1.2 * f }));
   }
-  function fillD(m, W, H, G) {
+  function fillD(cs, G, f) {                                           // cs = 테두리들 (contours · 다시 맞출 때 그대로 써요)
     let s = '';
-    for (const c of contours(m, W, H)) {
+    for (const c of cs) {
       if (Math.abs(c.A) < G.SPK) continue;
-      const segs = fitFace(c.P, G); if (segs && segs.length) s += segsD(segs, G.U);
+      const segs = fitFace(c.P, G, f); if (segs && segs.length) s += segsD(segs, G.U);
     }
     return s;
   }
@@ -394,17 +398,17 @@
     const Q = await prep(img, o, prog), { w0, h0, S, UN, G, cent, t0 } = Q, { W, H, lblB } = await vote(Q, prog);
     // ③ 층 쌓기 → 곡선 → SVG
     prog(.7, '층 쌓는 중…'); await tick();
-    const lay = stack(lblB, W, H, cent, S), parts = [];
-    for (let k = 0; k < lay.length; k++) {
-      prog(.75 + .24 * k / lay.length, `곡선 맞추는 중… ${k + 1} / ${lay.length}`); await tick();
-      const d = fillD(lay[k][1], W, H, G); if (d) parts.push(`<path fill="${hx(cent[lay[k][0]])}" d="${d}"/>`);
-    }
-    const f = v => +v.toFixed(3);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w0}" height="${h0}" viewBox="0 0 ${f(w0 / UN)} ${f(h0 / UN)}">` + parts.join('') + '</svg>';
+    const lay = stack(lblB, W, H, cent, S), CS = [];
+    for (let k = 0; k < lay.length; k++) { prog(.75 + .2 * k / lay.length, `테두리 따는 중… ${k + 1} / ${lay.length}`); await tick(); CS.push(contours(lay[k][1], W, H)); }
+    const f = v => +v.toFixed(3), build = d => {                         // 🎚 곡선 맞추기 = 단순 ↔ 디테일 (다시 맞추기 = 테두리는 그대로 · 곡선만)
+      const F = df(d), parts = []; for (let k = 0; k < lay.length; k++) { const p = fillD(CS[k], G, F); if (p) parts.push(`<path fill="${hx(cent[lay[k][0]])}" d="${p}"/>`); }
+      return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w0}" height="${h0}" viewBox="0 0 ${f(w0 / UN)} ${f(h0 / UN)}">` + parts.join('') + '</svg>', colors: parts.length };
+    };
+    prog(.96, '곡선 맞추는 중…'); await tick(); const R = build(o.detail);
     prog(1, '다 됐어요');
-    return { svg, colors: parts.length, w: w0, h: h0, ms: Math.round(performance.now() - t0) };
+    return Object.assign(R, { w: w0, h: h0, ms: Math.round(performance.now() - t0), refit: d => Object.assign(build(d), { w: w0, h: h0 }) });
   }
   const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-  window.Trace1 = { run, prep, vote, fit, segsD, contours, fitClosed, fitFace, ellipseSegs, smooth, edt2, label, nearestFill, fillholes, hx, lum, unit };   // prep · vote · 도구 = 선 그리기 (trace_line.js) 도 같이                       // fit · segsD = 2단계 · 점 고치기도 같이 쓸 수 있게
+  window.Trace1 = { run, prep, vote, fit, segsD, contours, fitClosed, fitFace, ellipseSegs, smooth, df, rS, edt2, label, nearestFill, fillholes, hx, lum, unit };   // prep · vote · 도구 = 선 그리기 (trace_line.js) 도 같이                       // fit · segsD = 2단계 · 점 고치기도 같이 쓸 수 있게
 })();

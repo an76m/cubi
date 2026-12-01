@@ -81,7 +81,7 @@
   const ellipseSegs = (P, tol, loose) => T().ellipseSegs(P, tol, loose);   // 동그라미 = 점 2개 (trace1.js 한 벌 · 그림 그대로 면도 같이 · 도련 12-01)
 
   async function run(img, o = {}, prog = () => {}) {
-    const only = o.only === 'line', TK = +o.thick || 0;               // only 'line' = ✒️ 선 (라인아트 · 칠 · 경계선 없이 · 꽉 찬 잉크 덩어리 = 선 색 면) · thick = 선 굵기 한계 (그림 px · 이보다 굵으면 면 · 0 = 자동) (도련 12-01 '선 · 선+면 · 면 세 가지')
+    const only = o.only === 'line', TK = +o.thick || 0, F0 = T().df(o.detail);   // F0 = 🎚 단순 ↔ 디테일 (곡선 오차 배수 · trace1.js df)               // only 'line' = ✒️ 선 (라인아트 · 칠 · 경계선 없이 · 꽉 찬 잉크 덩어리 = 선 색 면) · thick = 선 굵기 한계 (그림 px · 이보다 굵으면 면 · 0 = 자동) (도련 12-01 '선 · 선+면 · 면 세 가지')
     const t = T(), Q = await t.prep(img, Object.assign({ speckK: 3.5, liteMerge: 8 }, o), p => prog(p * .5, '색 정리 중…'))   /* 작은 점 (나사 가운데) 도 남겨요 · 비슷한 밝은 색 (화면 반짝이 흰색 · 크림) 도 따로 */, { w0, h0, S, UN, G, cent, t0 } = Q;
     const { W, H, lblB } = await t.vote(Q, (p, m) => prog(.3 + p * .2, m));
     const N = W * H, ids = Object.keys(cent).map(Number);
@@ -291,7 +291,7 @@
     prog(.85, '선 곡선 맞추는 중…'); await tick();
     const gap = o => Math.hypot(o.P[0][0] - o.P[o.P.length - 1][0], o.P[0][1] - o.P[o.P.length - 1][1]);
     for (const o of ST) o.z = !o.closed && gap(o) <= o.w * 6 && len(o.P) > gap(o) * 10;
-    const RU = v => Math.round(v * G.U), lines = [];
+    const RU = v => Math.round(v * G.U), lines = [], RC = [], add = g => { RC.push(g); const v = g(F0); if (v) lines.push(v); return v; };   // 🎚 선마다 맞추는 방법 (g(f) → 선 | null) 을 기억 = 단순 ↔ 디테일만 바꿔 다시 맞추기 (refit)
     for (const o of ST) {
       let d;
       const touch = q => ST.some(x => x !== o && x.P.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) <= Math.max(o.w, x.w) * .75));
@@ -302,23 +302,29 @@
         if (near) continue; d = `M${RU(c[0])} ${RU(c[1])}l0 0`;
       }   // 외톨이 아주 짧은 선 = 점 하나 (둥근 끝 = 동그라미)
       else {                                                           // 뼈대 지그재그 = 굵기 반의 반만큼 고르게 (짧은 선은 덜 · 입 ω 가 펴지지 않게) → 조금 넉넉한 오차로 (선이 흔들리지 않게)
-        const r = Math.max(1, Math.min(Math.round(hw * .5), Math.floor(o.P.length / 14))), GLn = Object.assign({}, G, { ERR: Math.max(G.ERR * 1.5, o.w * .12) });   // 오차 = 선 굵기의 12% (굵은 선의 작은 흔들림은 따라가지 않아요 · 점 적게)
-        const el = o.closed ? ellipseSegs(o.P.slice(0, -1), Math.max(1.2 * S, o.w * .12)) : null;   // 동그라미 선 (나사 · 버튼 · 릴) = 점 2개
-        const segs = el || (o.closed ? t.fitClosed(t.smooth(o.P.slice(0, -1), r), GLn) : fitOpen(smoothOpen(o.P, r, o.K), GLn, o.K)); if (!segs || !segs.length) continue; d = o.closed ? t.segsD(segs, G.U) : openD(segs, G.U);
+        const r0 = Math.max(1, Math.min(Math.round(hw * .5), Math.floor(o.P.length / 14))), at = Object.assign({ c: t.hx(cent[o.c]), w: +(o.w * G.U).toFixed(1) }, o.z ? { z: 1 } : {});
+        add(f => { const r = t.rS(r0, f), GLn = Object.assign({}, G, { ERR: Math.max(G.ERR * 1.5, o.w * .12) * f });   // 오차 = 선 굵기의 12% (굵은 선의 작은 흔들림은 따라가지 않아요 · 점 적게) × 🎚
+          const el = o.closed ? ellipseSegs(o.P.slice(0, -1), Math.max(1.2 * S, o.w * .12) * Math.max(1, f)) : null;   // 동그라미 선 (나사 · 버튼 · 릴) = 점 2개
+          const segs = el || (o.closed ? t.fitClosed(t.smooth(o.P.slice(0, -1), r), GLn) : fitOpen(smoothOpen(o.P, r, o.K), GLn, o.K)); if (!segs || !segs.length) return null;
+          return Object.assign({ d: o.closed ? t.segsD(segs, G.U) : openD(segs, G.U) }, at); });
+        continue;
       }
-      lines.push(Object.assign({ d, c: t.hx(cent[o.c]), w: +(o.w * G.U).toFixed(1) }, o.z ? { z: 1 } : {}));
+      const ln = Object.assign({ d, c: t.hx(cent[o.c]), w: +(o.w * G.U).toFixed(1) }, o.z ? { z: 1 } : {}); add(() => ln);   // 짧은 꼭지 · 점 = 디테일과 상관없어요
     }
     const f3 = v => +v.toFixed(3), lineW = +(median(ST.map(q => q.w)) / S).toFixed(1);   // lineW = 대표 선 굵기 (그림 px · 슬라이더 안내)
-    const fin = (paints, shapes) => { const doc = { v: 1, w: w0, h: h0, vb: [f3(w0 / UN), f3(h0 / UN)], lines, paints, shapes }; prog(1, '다 됐어요'); return { json: JSON.stringify(doc), doc, lines: lines.length, paints: paints.length, shapes: shapes.length, w: w0, h: h0, lineW, ms: Math.round(performance.now() - t0) }; };
+    const pack = (ls, paints, shapes) => { const doc = { v: 1, w: w0, h: h0, vb: [f3(w0 / UN), f3(h0 / UN)], lines: ls, paints, shapes }; return { json: JSON.stringify(doc), doc, lines: ls.length, paints: paints.length, shapes: shapes.length, w: w0, h: h0, lineW }; };
+    const fin = (paints, SR) => {                                      // SR = 면 모양 맞추는 방법들 · refit(detail) = 🎚 곡선만 다시 맞추기 (선 뼈대 · 테두리 · 페인트 칸은 그대로 · 빨라요)
+      const shp = F => SR.map(g => g(F)).filter(Boolean), r = pack(lines, paints, shp(F0)); prog(1, '다 됐어요');
+      return Object.assign(r, { ms: Math.round(performance.now() - t0), refit: d => { const F = t.df(d); return pack(RC.map(g => g(F)).filter(Boolean), paints, shp(F)); } });
+    };
     if (only) {                                                        // ✒️ 선만 = 꽉 찬 잉크 덩어리 (눈동자 · 까만 머리) 는 선 색 면으로 남겨요 (빼면 눈이 사라져요) · 칠 · 경계선은 없어요
-      const SL = t.label(solid, W, H, true), shapes = [];
+      const SL = t.label(solid, W, H, true), SR = [];
       for (let k = 1; k <= SL.n; k++) {
         if (SL.size[k] < G.SPK) continue; const m = new Uint8Array(N), cc = {}; for (let i = 0; i < N; i++) if (SL.lab[i] === k) { m[i] = 1; cc[lblB[i]] = (cc[lblB[i]] || 0) + 1; }
-        const c = +Object.keys(cc).reduce((a, b) => (cc[b] > cc[a] ? b : a)); let d = '';
-        for (const q of t.contours(m, W, H)) { if (Math.abs(q.A) < G.SPK) continue; const sg = t.fitFace(q.P, G); if (sg && sg.length) d += t.segsD(sg, G.U); }
-        if (d) shapes.push({ d, c: t.hx(cent[c]) });
+        const c = t.hx(cent[+Object.keys(cc).reduce((a, b) => (cc[b] > cc[a] ? b : a))]), cs = t.contours(m, W, H).filter(q => Math.abs(q.A) >= G.SPK);
+        SR.push(f => { let d = ''; for (const q of cs) { const sg = t.fitFace(q.P, G, f); if (sg && sg.length) d += t.segsD(sg, G.U); } return d ? { d, c } : null; });
       }
-      return fin([], shapes);
+      return fin([], SR);
     }
     // ⑦ 칸 = 선을 그린 뒤 남은 빈 곳을 색이 같은 덩어리로 (도련 11-29 '면 처리 없이 · 점에 속한 공간 · 색이 다른 곳은 보이지 않는 선으로')
     //    아주 작은 덩어리 · 선에 바짝 붙은 얇은 띠 (원본 선 둘레 흐린 빛) = 옆 덩어리에 합쳐요
@@ -366,7 +372,7 @@
       const m = new Uint8Array(N); for (let i = 0; i < N; i++) if (CC.lab[i] === k) m[i] = 1;
       const cs = t.contours(t.fillholes(m, W, H), W, H); if (cs.length !== 1) continue;
       const P0 = cs[0].P, el = ellipseSegs(P0, Math.max(1.5 * S, 1.2), true); if (!el) continue;
-      lines.push({ d: t.segsD(el, G.U), h: 1 }); done[k] = 1;
+      add(f => ({ d: t.segsD((f > 1 && ellipseSegs(P0, Math.max(1.5 * S, 1.2) * f, true)) || el, G.U), h: 1 })); done[k] = 1;
     }
     const V = W + 1, deg = new Uint8Array(V * (H + 1)), ed = new Uint8Array(V * (H + 1)); // ed 비트 : 1 = → (x,y)-(x+1,y) · 2 = ↓ (x,y)-(x,y+1)
     const cOf = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : col[y * W + x]);
@@ -393,9 +399,9 @@
         const a = end ? P[P.length - 1] : P[0], b = end ? P[Math.max(0, P.length - 4)] : P[Math.min(P.length - 1, 3)], X = Math.min(W - 1, Math.max(0, Math.round(a[0]))), Y = Math.min(H - 1, Math.max(0, Math.round(a[1])));
         if (dLine[Y * W + X] <= 9 || !free[Y * W + X]) { const u = U([a[0] - b[0], a[1] - b[1]]), q = [a[0] + u[0] * 3, a[1] + u[1] * 3]; if (end) P.push(q); else P.unshift(q); }
       }
-      const r = Math.max(1, Math.min(3, Math.floor(P.length / 10)));
-      const segs = closed ? t.fitFace(P.slice(0, -1), G) : fitOpen(smoothOpen(P, r), GB);   // 닫힌 경계 = 면 테두리 맞추기 한 벌 (trace1.js fitFace · 그림 그대로와 같이) if (!segs || !segs.length) continue;   // 동그란 경계 (볼터치 · 눈) = 점 2개
-      lines.push({ d: closed ? t.segsD(segs, G.U) : openD(segs, G.U), h: 1 });
+      const r0 = Math.max(1, Math.min(3, Math.floor(P.length / 10)));
+      add(f => { const segs = closed ? t.fitFace(P.slice(0, -1), G, f) : fitOpen(smoothOpen(P, t.rS(r0, f)), Object.assign({}, GB, { ERR: GB.ERR * f }));   // 닫힌 경계 = 면 테두리 맞추기 한 벌 (trace1.js fitFace · 그림 그대로와 같이)
+        return segs && segs.length ? { d: closed ? t.segsD(segs, G.U) : openD(segs, G.U), h: 1 } : null; });
     }
     // ⑨ 페인트 표시 = 칸마다 하나 (경계에서 가장 먼 곳)
     prog(.95, '페인트 표시 찍는 중…'); await tick();
@@ -415,7 +421,7 @@
       let fixed = 0;
       for (let k = 1; k <= CC.n; k++) if (CC.sz[k] >= G.SPK && bad[k] > CC.sz[k] * .3) {
         const m = new Uint8Array(N); for (let i = 0; i < N; i++) if (CC.lab[i] === k) m[i] = 1;
-        for (const c of t.contours(m, W, H)) { if (Math.abs(c.A) < G.SPK) continue; const sg = t.fitClosed(c.P, GB); if (sg && sg.length) { lines.push({ d: t.segsD(sg, G.U), h: 1 }); fixed++; } }
+        for (const c of t.contours(m, W, H)) { if (Math.abs(c.A) < G.SPK) continue; if (add(f => { const sg = t.fitClosed(c.P, Object.assign({}, GB, { ERR: GB.ERR * f })); return sg && sg.length ? { d: t.segsD(sg, G.U), h: 1 } : null; })) fixed++; }
       }
       if (fixed) prog(.98, `새는 칸 ${fixed}곳 막았어요`); }
     return fin(paints, []);

@@ -98,7 +98,7 @@
     }
     /* ================= 🌀 그림 → 벡터 (트레이싱 · 도련 11-29) ================= */
     const TR_M = { auto: '🤖 자동', line: '✒️ 선', both: '✒️🎨 선 + 면', plain: '🎨 면' };   // 🌀 트레이싱 세 가지 (도련 12-01 '선 · 선+면 · 면') · line = TraceLine only · both = TraceLine · plain = Trace1.run
-    const TR_JS = ['js/paint_render.js?v=e90e38ed3e', 'js/trace1.js?v=2c0b9a01de', 'js/trace_line.js?v=003ed6b78b'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
+    const TR_JS = ['js/paint_render.js?v=e90e38ed3e', 'js/trace1.js?v=371bec5c49', 'js/trace_line.js?v=ff393b8b96'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
     let trLoad = null;
     function trNeed() {
         if (window.PaintRender && window.TraceLine) return Promise.resolve();
@@ -171,31 +171,43 @@
         }
         return out;
     }
+    const ptsOf = L => L.shapes.reduce((n, q) => n + (q.pts ? q.pts.length : q.items ? q.items.reduce((m, it) => m + (it.pts ? it.pts.length : 0), 0) : 0), 0);   // 점 수 (안내)
+    const TR_D = d => (d <= 1 ? '단순' : d <= 3 ? '조금 단순' : d <= 6 ? '보통' : d <= 8 ? '조금 디테일' : '디테일');
+    function trApply(L, res) {                                                  // 트레이싱 결과 → 레이어 모양 (🎚 다시 맞출 때도 같이) · 페인트 칸은 처음 그대로
+        const T = L._tr, pl = T.pl;
+        if (T.plain) { L.shapes = trFaces(res.svg, pl.k, pl.ox, pl.oy); return; }
+        const doc = res.doc, ink = doc.shapes.length ? trFaces(`<svg>${doc.shapes.map(q => `<path fill="${q.c}" d="${q.d}"/>`).join('')}</svg>`, pl.k, pl.ox, pl.oy) : [];   // ✒️ 선 = 꽉 찬 잉크 덩어리 (눈동자 · 까만 머리) = 선 색 면 (선 밑)
+        L.shapes = ink.concat(trShapes(doc, pl.k, pl.ox, pl.oy)); T.ink = ink.length;
+    }
     async function trImport(img, place, name, keep, imgA) {                          // 🌀 그림 (ImageData) → 새 트레이싱 레이어 · place(vbW, vbH) → { k, ox, oy } · keep(x, y) = 그 페인트 칸을 남길지
         if (P.busyTr) return; P.busyTr = true;
         let M = TR_M[P.trM] ? P.trM : 'auto'; const g = gaugeWait(M === 'plain' ? '🎨 그림을 면으로 바꾸고 있어요' : '🌀 그림을 벡터로 바꾸고 있어요', '처음엔 엔진을 불러와요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             await trNeed();
             const auto = M === 'auto'; if (auto) M = TraceLine.kind(imgA || img);   // 🤖 자동 = 그림 보고 골라요 (도련 12-01 · 고른 것을 알려 줘요)
-            const pre = auto ? `🤖 ${TR_M[M]}으로 골랐어요 · ` : '';
-            if (M === 'plain') {                                                         // 🖼 그림 그대로 (도련 11-30 '그림판에서도 고를 수 있게') = 색마다 면 (Trace1.run · 상품공방 🖼 그림 그대로와 같아요)
-                const r = await Trace1.run(imgA || img, {}, (v, m) => g.set(v * 100, `🖼 ${m || ''}`)), vb = (r.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) || []).slice(1).map(Number), pl = place(vb[0], vb[1]);
-                histSt(); commitFloat(); penEnd();
-                const L = addLayer('vec', name || ('면 ' + (P.layers.length + 1))); L.shapes = trFaces(r.svg, pl.k, pl.ox, pl.oy); L.dirtyV = true;
-                P.cur = L; P.mode = 'vec'; P.tool = 'direct'; P.sel = null; P.pt = null; P.many = []; P.dirty = true;
-                modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); paintFloats();
-                say(`${pre}🎨 다 됐어요 · 색 ${r.colors} · 면 ${L.shapes.length} · ◦ 점 고치기로 점을 움직여요`, 3600); return;
-            }
-            const r = await TraceLine.run(img, Object.assign(M === 'line' ? { only: 'line' } : {}, P.trK ? { thick: P.trK } : {}), (v, m) => g.set(v * 100, `🌀 ${m}`)), doc = r.doc, pl = place(doc.vb[0], doc.vb[1]);
+            const pre = auto ? `🤖 ${TR_M[M]}으로 골랐어요 · ` : '', det = P.trD == null ? 5 : P.trD, plain = M === 'plain';
+            const r = plain ? await Trace1.run(imgA || img, { detail: det }, (v, m) => g.set(v * 100, `🖼 ${m || ''}`))
+                : await TraceLine.run(img, Object.assign({ detail: det }, M === 'line' ? { only: 'line' } : {}, P.trK ? { thick: P.trK } : {}), (v, m) => g.set(v * 100, `🌀 ${m}`));
+            const vb = plain ? (r.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) || []).slice(1).map(Number) : r.doc.vb, pl = place(vb[0], vb[1]);
             histSt(); commitFloat(); penEnd();
-            const L = addLayer('vec', name || ((M === 'line' ? '선 ' : '트레이싱 ') + (P.layers.filter(l => l.paints).length + 1)));
-            const ink = doc.shapes.length ? trFaces(`<svg>${doc.shapes.map(q => `<path fill="${q.c}" d="${q.d}"/>`).join('')}</svg>`, pl.k, pl.ox, pl.oy) : [];   // ✒️ 선 = 꽉 찬 잉크 덩어리 (눈동자 · 까만 머리) = 선 색 면 (선 밑)
-            L.shapes = ink.concat(trShapes(doc, pl.k, pl.ox, pl.oy)); L.paints = doc.paints.filter(q => !keep || keep(q.x * img.width / doc.vb[0], q.y * img.height / doc.vb[1])).map(q => ({ x: pl.ox + q.x * pl.k, y: pl.oy + q.y * pl.k, c: q.c })); L.loose = []; L.dirtyV = true;
-            P.cur = L; P.mode = 'vec'; P.tool = 'direct'; P.sel = null; P.pt = null; P.many = []; P.dirty = true;
+            const L = addLayer('vec', name || ((plain ? '면 ' : M === 'line' ? '선 ' : '트레이싱 ') + (P.layers.length + 1)));
+            L._tr = { r, pl, plain };                                                    // 🎚 단순 ↔ 디테일 다시 맞추기용 (이 화면에서만 · 저장 안 해요)
+            trApply(L, r); L._tr.sig = JSON.stringify(L.shapes);
+            if (!plain) { const doc = r.doc; L.paints = doc.paints.filter(q => !keep || keep(q.x * img.width / doc.vb[0], q.y * img.height / doc.vb[1])).map(q => ({ x: pl.ox + q.x * pl.k, y: pl.oy + q.y * pl.k, c: q.c })); L.loose = []; }
+            L.dirtyV = true; P.cur = L; P.mode = 'vec'; P.tool = 'direct'; P.sel = null; P.pt = null; P.many = []; P.dirty = true;
             modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); paintFloats();
-            say(`${pre}🌀 다 됐어요 · 선 ${r.lines}${M === 'line' ? (ink.length ? ` · 잉크 면 ${ink.length}` : '') : ` · 🎨 페인트 칸 ${r.paints}`} · 선 굵기 ≈ ${r.lineW}px${P.trK ? ` (한계 ${P.trK}px)` : ''} · ◦ 점 고치기로 점을 움직여요`, 4000);
+            if (plain) say(`${pre}🎨 다 됐어요 · 색 ${r.colors} · 면 ${L.shapes.length} · 점 ${ptsOf(L)} · ◦ 점 고치기로 점을 움직여요`, 3600);
+            else say(`${pre}🌀 다 됐어요 · 선 ${r.doc.lines.filter(l => !l.h).length}${M === 'line' ? (L._tr.ink ? ` · 잉크 면 ${L._tr.ink}` : '') : ` · 🎨 페인트 칸 ${r.paints}`} · 점 ${ptsOf(L)} · 선 굵기 ≈ ${r.lineW}px${P.trK ? ` (한계 ${P.trK}px)` : ''} · ◦ 점 고치기로 점을 움직여요`, 4000);
         } catch (e) { console.warn('🌀 트레이싱', e); say('⚠ 선으로 바꾸지 못했어요 · 인터넷 연결을 확인해 주세요', 3200); }
         finally { P.busyTr = false; g.close(); }
+    }
+    let trDT = 0;
+    function trRefit() {                                                        // 🎚 슬라이더 = 방금 바꾼 레이어 (아직 안 고쳤으면) 곡선만 다시 맞춰요 (빨라요 · 도련 12-01) · 고친 레이어 = 다음 바꾸기부터
+        const L = P.cur; if (!L || !L._tr || !L._tr.r.refit) return;
+        if (JSON.stringify(L.shapes) !== L._tr.sig) { say('✋ 점을 고친 레이어라 단순 ↔ 디테일은 다음 바꾸기부터 써요', 2200); return; }
+        histVec(L); const res = L._tr.r.refit(P.trD); trApply(L, res); L._tr.sig = JSON.stringify(L.shapes);
+        L.sel = null; P.sel = null; P.pt = null; P.many = []; L.dirtyV = true; P.dirty = true; renderAll(); paintFloats(); paintProps();
+        say(`🎚 ${TR_D(P.trD)} · 점 ${ptsOf(L)}개`, 1400);
     }
     function trFromFile(f) {                                                    // 📥 하드의 그림 → 종이 가운데 (80% 안에 맞게)
         const u = URL.createObjectURL(f), im = new Image();
@@ -252,7 +264,7 @@
 ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" title="속지 규격 (다이어리 규격 중에서)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 속지를 다이어리에 끼워 보고 · 그 다이어리 크기로 맞춰요"></button><button type="button" class="pp-specb pp-two" data-q="two" title="📄 한 페이지 디자인 (양쪽에 같이도) · 📖 양쪽 디자인 (왼쪽 · 오른쪽 따로)"></button>' : ''}${P.kind === 'paper' ? '<button type="button" class="pp-specb" data-q="seal" title="모조지 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 모조지를 다이어리 옆에 실제 크기 비율로 놓아 봐요"></button>' : ''}${P.kind === 'seal' ? '<button type="button" class="pp-specb" data-q="seal" title="씰 시트 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 씰 스티커를 다이어리에 실제 크기 비율로 붙여 봐요"></button>' : ''}${P.kind === 'piece' ? '<button type="button" class="pp-specb" data-q="seal" title="조각 판 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 조각을 다이어리에 실제 크기 비율로 붙여 봐요"></button>' : ''}${P.kind === 'tk' || P.kind === 'tape' ? `<button type="button" class="pp-specb" data-q="size" title="${P.kind === 'tape' ? '테이프' : '떡메모지'} 실제 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 ${P.kind === 'tape' ? '테이프' : '떡메'}를 다이어리에 실제 크기로 붙여 봐요"></button>` : ''}<div class="pp-qa"><button type="button" data-q="undo" title="되돌리기 (Ctrl+Z)">↶</button><button type="button" data-q="redo" title="다시 (Ctrl+Y)">↷</button></div>`;
         bar.appendChild(x);
         x.addEventListener('click', e => { if (e.target.closest('[data-tour]')) { if (window.padTour) padTour.open(); return; } const m = e.target.closest('[data-m]'), qq = e.target.closest('[data-q]'); if (m) setMode(m.dataset.m); if (qq && qq.dataset.q === 'seal') { paperPop(); return; } if (qq && qq.dataset.q === 'two') { twoFlip(); return; } if (qq) qq.dataset.q === 'spec' ? (P.kind === 'tk' || P.kind === 'tape' ? tkPastePop() : P.kind === 'seal' || P.kind === 'piece' || P.kind === 'paper' ? sealPastePop() : specPop()) : qq.dataset.q === 'size' ? sizePop() : (qq.dataset.q === 'undo' ? undo : redo)(); });
-        o.L.innerHTML = `<h4 id="ppSrcT">📥 가져오기</h4><div class="pp-src"><button type="button" data-a="photo">📎 사진</button><button type="button" data-a="trf" title="하드의 그림을 선 + 페인트 칸 벡터로 (점을 움직여 고쳐요)">🌀 그림 → 벡터</button><button type="button" data-a="trpx" title="픽셀 레이어에 그린 그림을 같은 자리에 벡터로">🖌️ 픽셀 → 벡터</button></div><select class="pp-trm" id="ppTrM" title="그림 → 벡터 · 픽셀 → 벡터 방법 (도련 12-01 세 가지) · 🤖 자동 = 그림 보고 골라요 · ✒️ 선 = 라인아트 (선만 · 꽉 찬 잉크 덩어리는 면) · ✒️🎨 선 + 면 = 선 그리고 색칠한 그림 · 🎨 면 = 선 없이 색으로만 그린 그림">${Object.entries(TR_M).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><div class="pp-trk" id="ppTrK" title="이보다 굵은 칠은 선이 아니라 면 (✒️ 선 · ✒️🎨 선 + 면 · 0 = 자동 · 그림 px)"><span>선 굵기 한계</span><input type="range" min="0" max="80" step="1"><b></b></div>
+        o.L.innerHTML = `<h4 id="ppSrcT">📥 가져오기</h4><div class="pp-src"><button type="button" data-a="photo">📎 사진</button><button type="button" data-a="trf" title="하드의 그림을 선 + 페인트 칸 벡터로 (점을 움직여 고쳐요)">🌀 그림 → 벡터</button><button type="button" data-a="trpx" title="픽셀 레이어에 그린 그림을 같은 자리에 벡터로">🖌️ 픽셀 → 벡터</button></div><select class="pp-trm" id="ppTrM" title="그림 → 벡터 · 픽셀 → 벡터 방법 (도련 12-01 세 가지) · 🤖 자동 = 그림 보고 골라요 · ✒️ 선 = 라인아트 (선만 · 꽉 찬 잉크 덩어리는 면) · ✒️🎨 선 + 면 = 선 그리고 색칠한 그림 · 🎨 면 = 선 없이 색으로만 그린 그림">${Object.entries(TR_M).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><div class="pp-trk" id="ppTrK" title="이보다 굵은 칠은 선이 아니라 면 (✒️ 선 · ✒️🎨 선 + 면 · 0 = 자동 · 그림 px)"><span>선 굵기 한계</span><input type="range" min="0" max="80" step="1"><b></b></div><div class="pp-trk pp-trd" id="ppTrD" title="원본의 작은 울퉁불퉁함을 어디까지 따라갈지 (도련 12-01) · 단순 = 점 적고 매끈 · 디테일 = 점 많고 원본 그대로 · 방금 바꾼 레이어는 끄는 대로 다시 맞춰요"><span>단순</span><input type="range" min="0" max="10" step="1"><span>디테일</span><b></b></div>
             <h4 id="ppToolT"></h4><div class="pp-tools" id="ppTools"></div><div id="ppOpt"></div>
             <h4 id="ppColT">🎨 색</h4><div class="pp-col"><canvas id="ppSv" width="172" height="172"></canvas><div><canvas id="ppHue" width="300" height="24"></canvas><div class="pp-sw" id="ppSw"></div></div></div>
             <div class="pp-cur"><span id="ppNow"></span>지금 색 · 최근 <span id="ppRec"></span></div>
@@ -268,8 +280,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             <p class="pp-tmpt" id="ppTmpT">📱 이 기기에 임시보관 (자동으로도 저장돼요)</p>
             <p class="pp-hint pp-endt">💾 임시보관은 작업 중인 이 기기에만 임시로 저장돼요<br>📐 완료된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 도련 11-15 : 버튼 밑 두 줄
         o.L.onclick = e => { const a = e.target.closest('[data-a]'); if (a) { if (a.dataset.a === 'photo') $('ppFile').click(); if (a.dataset.a === 'trf') $('ppTrFile').click(); if (a.dataset.a === 'trpx') trFromPx(); } };
-        const trUi = () => { const k = $('ppTrK'); $('ppTrM').value = TR_M[P.trM] ? P.trM : 'auto'; k.hidden = P.trM === 'plain'; k.querySelector('input').value = P.trK || 0; k.querySelector('b').textContent = P.trK ? P.trK + 'px' : '자동'; };   // 🎨 면 = 선을 안 찾아서 굵기 한계 없음
-        $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); }; trUi();
+        const trUi = () => { const k = $('ppTrK'); $('ppTrM').value = TR_M[P.trM] ? P.trM : 'auto'; k.hidden = P.trM === 'plain'; k.querySelector('input').value = P.trK || 0; k.querySelector('b').textContent = P.trK ? P.trK + 'px' : '자동'; const dd = $('ppTrD'), dv = P.trD == null ? 5 : P.trD; dd.querySelector('input').value = dv; dd.querySelector('b').textContent = TR_D(dv); };   // 🎚 단순 ↔ 디테일 (세 가지 모두)   // 🎨 면 = 선을 안 찾아서 굵기 한계 없음
+        $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); };
+        $('ppTrD').querySelector('input').oninput = e => { P.trD = +e.target.value; trUi(); clearTimeout(trDT); trDT = setTimeout(trRefit, 180); }; trUi();
         $('ppTrFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) trFromFile(f); };
         if (P.kind === 'piece') { $('ppPcAdd').onclick = pcAdd; $('ppPcs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; P.pcs.splice(+b.dataset.i, 1); P.dirty = true; pcPaint(); }; pcPaint(); }
         $('ppFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
