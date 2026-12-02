@@ -1822,7 +1822,7 @@
         }
 
         async function driveLogout() {                                          // 🚪 로그아웃 = 계정 바꾸기 (도련 12-02 : 이 기기 기록 지우기 체크는 없앴어요 · 기기 사본은 계정마다 따로라 섞이지 않아요 · 자세한 지우기 = 📊 상황판)
-            const yes = await showMsg('로그아웃할까요?<br><span style="font-size:12px;color:#777;">구글 드라이브에 저장된 일기는 그대로 남아 있어요.</span>', true);
+            const yes = await showMsg('로그아웃할까요?', true);
             if (!yes) return;
             try { if (!turn) saveData(false); } catch (e) {}                   // 쓰던 글도 메모리에
             while (drive.ready && !drive.guest && !drive.wiped && !drive.stopped && (drive.dirty || drive.uploading)) {   // ☁ 다 올린 뒤에만 로그아웃 (못 올리면 다시 시도 · 취소)
