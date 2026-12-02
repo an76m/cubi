@@ -46,7 +46,7 @@
         const loggedIn = () => (local() && !!window.WORLD_TOK_TEST) || (typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local);
 
         /* 그림 읽기 · 화면 배율에 맞게 미리 그려 두기 (매번 SVG 를 그리면 느려요) */
-        const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+        const load = loadImgOk;   // 🖼 js/util.js (12-02)
         async function loadAll() { await Promise.all(NAMES.map(async n => { if (!S.img[n]) S.img[n] = await load(PIC[n]); })); }
         function raster(img, w, h) {
             const k = Math.min(S.z * S.dpr, 2), c = document.createElement('canvas');

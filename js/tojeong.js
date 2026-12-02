@@ -158,7 +158,7 @@
   <g fill="#ffd36b"><path d="M30 60 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path d="M186 40 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z"/></g>
 </svg>
 `;
-        const tjX = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const tjX = htmlEsc;   // 🧰 js/util.js (12-02 공통으로)
         const tjSvgUrl = svg => svgData(svg);
         const TJ_MASTER_URL = tjSvgUrl(TJ_MASTER_SVG);
         /* 다이어리에 붙일 그림 : 할머니 + 말풍선 */

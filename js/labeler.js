@@ -86,7 +86,7 @@
             tick(); lcd();
         }
         /* 🔊 키 소리 (✨ 연출 소리를 끄면 조용히) */
-        function snd(f, d, type, vol) { try { if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || .035, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sndOut()); o.start(t); o.stop(t + d + .02); } catch (e) {} }
+        const snd = (f, d, type, vol) => window.sndTone && sndTone(f, d, type, vol || .035);   // 🔊 js/sound.js (기계 소리 공통 · 12-02)
         const tick = () => snd(1800 + Math.random() * 300, .03, 'square', .025);
 
         /* ---------- 📟 화면 ---------- */
@@ -170,8 +170,7 @@
             return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 + 1.7 * u * sy - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
         }
         const machAt = (m, st, ms) => { m.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none'; m.style.translate = st ? st.t : ''; m.style.scale = st ? st.s : ''; };
-        function showNow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }
-        function hideNow(w) { w.style.transition = 'none'; w.classList.add('hide'); void w.offsetWidth; w.style.transition = ''; }
+        const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
         const deskImg = el => el && (el.querySelector(':scope > img') || el);
         /* 🛫 책상에서 떠올라 가운데로 (다이어리처럼) · 책상이 없으면 아래에서 쏙 */
         function openLabeler(el) {
@@ -214,16 +213,7 @@
 
         /* ---------- 🖨 인쇄 = 오른쪽 틈에서 라벨이 찌이익 ---------- */
         const wait = waitMs;   // 🧰 js/util.js
-        function zzz(ms) {                                                      // 찌이익 (연출 소리를 끄면 조용히)
-            try {
-                if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), t0 = ac.currentTime, len = ms / 1000;
-                const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
-                for (let i = 0; i < d.length; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (.5 + .5 * Math.sign(Math.sin(t * 2 * Math.PI * 30))); }
-                const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .9;
-                g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.06, t0 + .04); g.gain.setValueAtTime(.06, t0 + len - .08); g.gain.linearRampToValueAtTime(0, t0 + len);
-                s.connect(f).connect(g).connect(sndOut()); s.start(t0); s.stop(t0 + len);
-            } catch (e) {}
-        }
+        const zzz = ms => window.sndNoise && sndNoise(ms, 3200, .9, t => .5 + .5 * Math.sign(Math.sin(t * 2 * Math.PI * 30)), .06, .04, .08);   // 찌이익 (🔊 js/sound.js · 12-02)
         function sync() { api().set({ text: full().trim(), font: fonts()[L.fi][0], color: colors()[L.ci], tsz: SIZES[L.si][0], border: L.border }); }
         async function print() {
             if (L.busy || !L.on) return;

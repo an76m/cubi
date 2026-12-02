@@ -113,8 +113,7 @@
             const b = pq('sprBody'), R = b.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, u = w / 100;
             return `translate(${R.left + R.width / 2 - (S.left + S.width / 2)}px, ${R.top + R.height / 2 - (S.top + S.height / 2)}px) scale(${(w + 2 * PAD * u) / S.width}, ${(h + 2 * PAD * u) / S.height})`;
         }
-        function showNow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }
-        function hideNow(w) { w.style.transition = 'none'; w.classList.add('hide'); void w.offsetWidth; w.style.transition = ''; }
+        const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
         function setView(v, anim) {                                               // front · top (기울기 연출)
             const m = pq('sprMach'); P.view = v;
             m.classList.remove('tilt-in', 'stand-up'); void m.offsetWidth;
@@ -244,16 +243,7 @@
         }
 
         /* ---------- 🔊 (✨ 연출 소리를 끄면 조용히) ---------- */
-        function noise(ms, freq, vol, chop) {
-            try {
-                if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), t0 = ac.currentTime, len = ms / 1000;
-                const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
-                for (let i = 0; i < d.length; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (chop ? .55 + .45 * Math.sign(Math.sin(t * 2 * Math.PI * chop)) : Math.exp(-t * 26)); }
-                const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .7;
-                g.gain.setValueAtTime(vol, t0); g.gain.setValueAtTime(vol, t0 + len - .06); g.gain.linearRampToValueAtTime(0, t0 + len);
-                s.connect(f).connect(g).connect(sndOut()); s.start(t0); s.stop(t0 + len);
-            } catch (e) {}
-        }
+        const noise = (ms, freq, vol, chop) => window.sndNoise && sndNoise(ms, freq, .7, t => chop ? .55 + .45 * Math.sign(Math.sin(t * 2 * Math.PI * chop)) : Math.exp(-t * 26), vol, 0, .06);   // 🔊 js/sound.js (12-02)
         function beep(f, d, type, vol) { try { if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sndOut()); o.start(t); o.stop(t + d + .02); } catch (e) {} }
 
         /* ---------- 🖨 전원 꾹 = 일어서고 → 지이잉 → 종이가 조금씩 · 위에서부터 그림 ---------- */

@@ -51,7 +51,7 @@
         box.classList.remove('done'); box.classList.add('go'); lcd.textContent = '뽑는 중…'; msg.innerHTML = '';
         pap.innerHTML = e && e.th ? `<img src="${esc(e.th)}" alt="">` : `<span>${(KN[k] || ['📐'])[0]}</span>`;
         q('phPrList').querySelectorAll('.php-go').forEach(b => { b.disabled = true; });
-        const [sid] = await Promise.all([window.ownPrintDesign ? ownPrintDesign(id) : '', new Promise(r => setTimeout(r, 900))]);   // 지이잉 (종이가 나오는 동안)
+        const [sid] = await Promise.all([window.ownPrintDesign ? ownPrintDesign(id) : '', waitMs(900)]);   // 지이잉 (종이가 나오는 동안)
         PR.going = false; box.classList.remove('go');
         if (!sid || sid === 'busy') {
             lcd.textContent = '뽑지 못했어요';

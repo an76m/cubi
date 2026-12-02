@@ -73,7 +73,7 @@
         }
         const dkCat = id => DK_CAT.get(id) || null;
         const dkDef = el => dkCat(el.dataset.id) || {};
-        /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상 위 다이어리가 깔개(flat) 소품 위에 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판) */
+        /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상에 깔개(flat) 소품이 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판 · ⚙ 다이어리 바탕 설정보다 먼저 · js/deskskin.js dsUnderDraw) */
         /* 🍭 깔개는 못 옮겨요 : 늘 지금 다이어리 밑 (가운데 · 앞 끝이 다이어리보다 조금 앞) · 다이어리가 없으면 상품 처음 자리 */
         function dkMatFollow(st) {
             const v = st.querySelector('.dk-vol.cur');
@@ -128,7 +128,7 @@
             if (dkOwnP && dkOwnGen === drive.gen) return dkOwnP;
             const gen = dkOwnGen = drive.gen;
             dkOwnP = keyFileLoad('dkown').then(async ok => {
-                while (giftBusy) await new Promise(r => setTimeout(r, 120));      // 🎁 선물 · 되살리기를 정하는 중이면 끝난 뒤에
+                while (giftBusy) await waitMs(120);      // 🎁 선물 · 되살리기를 정하는 중이면 끝난 뒤에
                 if (gen !== drive.gen || !ok) return false;
                 const ed = DK.edit && DK.back ? { items: DK.items, back: JSON.parse(DK.back.items) } : null;   // 🛠 꾸미는 중에 목록이 왔어요 (도련 11-08 : 꾸미기는 목록 없이 먼저 열려요)
                 if (DK.edit && !ed) return true;
@@ -2464,7 +2464,7 @@
                 if (typeof isCoverOpen !== 'undefined' && isCoverOpen && typeof saveData === 'function') await deskSaveSure();
                 deskCloseDiary();
                 const t0 = Date.now();
-                while ((H.classList.contains('desk-show') || deskAnim) && Date.now() - t0 < 6000) await new Promise(r => setTimeout(r, 80));
+                while ((H.classList.contains('desk-show') || deskAnim) && Date.now() - t0 < 6000) await waitMs(80);
                 if (!H.classList.contains('desk-show')) run();
             } finally { deskTopBusy = false; }
         }
@@ -2481,7 +2481,7 @@
                 let r = why();
                 if (!r) { try { await saveData(false); if (n && window.saveBusy) await saveBusy(false); return; } catch (e) { console.warn('저장', e); r = '저장하다 문제가 생겼어요'; } }
                 if (window.saveBusy) saveBusy(`💾 저장이 늦어지고 있어요 · ${r} · 다시 저장하는 중 (${n + 1}번째)`);
-                await new Promise(ok => setTimeout(ok, Math.min(1000 * (n + 1), 5000)));   // 1초 · 2초 … 5초마다
+                await waitMs(Math.min(1000 * (n + 1), 5000));   // 1초 · 2초 … 5초마다
             }
         }
         window.deskTopGo = deskTopGo;

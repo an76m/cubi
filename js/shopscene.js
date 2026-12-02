@@ -79,7 +79,7 @@
             if (calmMotion()) { SC.busy = true; pic.then(() => { SC.busy = false; go(); }); return; }
             const d = shopWayDir(k || SC.corner), toL = k ? d === 'l' : d !== 'l';   // 왼쪽 코너로 = 화면이 오른쪽으로 밀려요 (내가 왼쪽으로 걸어가니까)
             SC.busy = true; el.classList.remove('walk-in', 'from-l', 'from-r'); el.classList.add('walk-out', toL ? 'to-r' : 'to-l');
-            Promise.all([pic, new Promise(r => setTimeout(r, 360))]).then(() => {
+            Promise.all([pic, waitMs(360)]).then(() => {
                 go(); el.classList.remove('walk-out', 'to-l', 'to-r'); el.classList.add('walk-in', toL ? 'from-l' : 'from-r');
                 requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('walk-on')));
                 setTimeout(() => { el.classList.remove('walk-in', 'walk-on', 'from-l', 'from-r'); SC.busy = false; }, 420);

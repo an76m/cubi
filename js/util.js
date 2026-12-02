@@ -78,6 +78,30 @@ function mkCanvas(w, h, up) { const c = document.createElement('canvas'), f = up
 function tintCanvas(src, fill) { const c = mkCanvas(src.width, src.height), d = c.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = fill; d.fillRect(0, 0, c.width, c.height); return c; }   // 🎨 그림 모양대로 한 색
 function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }   // ▢ 둥근 네모 길
 const loadImgP = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });   // 🖼 그림 불러오기 (실패 = 거절)
+const loadImgOk = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });   // 🖼 그림 불러오기 (실패 = null · 도련 12-02 공통으로 모음)
+function snapShow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }   // ⚡ 움직임 없이 바로 보이기 · 숨기기 (기계 창 공통 · 12-02)
+function snapHide(w) { w.style.transition = 'none'; w.classList.add('hide'); void w.offsetWidth; w.style.transition = ''; }
+/* 🔘 스트랩 (끈 똑딱이 · 📔 겉표지 js/dyyear.js · 📚 책 엔진 js/book.js 가 같이 · 도련 12-02 공통으로 모음) : 이 기기 malang_strap { key: 0 = 풀림 } · 처음 = 잠김 */
+const STRAP_LS = 'malang_strap';
+const strapIsOpen = key => { const m = lsGet(STRAP_LS, {}); return !!m && typeof m === 'object' && m[key] === 0; };
+function strapPut(key, open) { const m0 = lsGet(STRAP_LS, {}), m = m0 && typeof m0 === 'object' ? m0 : {}; if (open) m[key] = 0; else delete m[key]; lsSet(STRAP_LS, m); }
+function strapDrag(e, band, host, done) {                                // 끈 끌기 : 오른쪽 = 풀기 · 왼쪽 = 잠그기 · host = open · drag · snap 붙는 것 · done(열림) = 바뀌었을 때만
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const o0 = host.classList.contains('open'), w = band.getBoundingClientRect().width || 70, x0 = e.clientX; let r = o0 ? 180 : 0;
+    try { band.setPointerCapture(e.pointerId); } catch (er) {}
+    host.classList.add('drag');
+    const mv = ev => { if (ev.pointerId !== e.pointerId) return; r = clampN((o0 ? 180 : 0) + (ev.clientX - x0) / w * 180, 0, 180); host.style.setProperty('--sr', r.toFixed(1) + 'deg'); };
+    const up = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        band.removeEventListener('pointermove', mv); band.removeEventListener('pointerup', up); band.removeEventListener('pointercancel', up);
+        host.classList.remove('drag'); host.style.removeProperty('--sr');
+        const open = r > 90; if (open === o0) return;
+        host.classList.toggle('open', open); rePop(host, 'snap'); done(open);
+    };
+    band.addEventListener('pointermove', mv); band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
+}
+function strapNudgeFx(book, strap) { if (book) { rePop(book, 'cv-nudge'); clearTimeout(book._nt); book._nt = setTimeout(() => book.classList.remove('cv-nudge'), 450); } if (strap) rePop(strap, 'hint'); }   // 잠긴 채 열면 = 들썩 + 끈 반짝
 
 /* 🔊 떼는 소리 하나 (도련 11-13 · 🏷️ 씰 · 🧩 조각봉투 · 🍡 떡메가 같이 써요) : 사각사각 이어지는 잡음 · 돌려주는 함수(v) = 크기 (0 = 조용)
    o = { hz: 소리 높이, q, hit: 굵은 알갱이 비율, lo: 나머지 알갱이 크기 } · 소리 설정을 따라요 (js/sound.js sndFx · sndOut) */
@@ -210,7 +234,8 @@ document.addEventListener('keydown', e => {
     if (window.deskGoRoom) deskGoRoom(); else p.close();
 });
 window.placeAdd = placeAdd; window.placeIn = placeIn; window.placeOut = placeOut;
-function strFp(t) { t = t == null ? '' : String(t); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return t.length + ':' + (h >>> 0).toString(36); }   // FNV-1a
+function fnv32(t, h0) { t = String(t == null ? '' : t); let h = h0 == null ? 2166136261 : h0; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }   // 🔢 FNV-1a 한 곳 (12-02 · 부르는 곳마다 >>> 0 · 모양은 그대로)
+function strFp(t) { t = t == null ? '' : String(t); const h = fnv32(t); return t.length + ':' + (h >>> 0).toString(36); }   // FNV-1a
 
 /* 🫧 memIdb(이름) = 메모리 IndexedDB 흉내 (도련 12-02 '로그인 없이 다꾸하기 = 다꾸는 하지만 앱을 끄면 다 날아가요 · 기기 저장 코드는 지우지 말고 브라우저 저장만 막아줘')
    - 진짜 IndexedDB 와 같은 모양 : db.transaction(이름, 모드) → objectStore → get · put · delete · getAll · getAllKeys · count · clear (요청 = onsuccess · 거래 = oncomplete)

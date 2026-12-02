@@ -121,7 +121,7 @@
             if (typeof drive === 'undefined' || !drive.ready || drive.guest) return '';
             for (let i = 0; i < 40 && !(typeof pr !== 'undefined' && pr.code); i++) {
                 if (i === 6 && typeof prHere === 'function') prHere();
-                await new Promise(r => setTimeout(r, 500));
+                await waitMs(500);
             }
             return typeof pr !== 'undefined' ? pr.code || '' : '';
         }

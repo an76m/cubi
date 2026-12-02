@@ -282,7 +282,7 @@
             if (k.startsWith('diary_')) return 'guest';
             return 'pref';
         }
-        const bcWait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms || 3000))]);
+        const bcWait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), waitMs(ms || 3000)]);
         function bcIdb(name, fn, mode) {                                          // 있는 DB 만 열어요 (없는 이름을 열면 빈 DB 가 생겨서)
             return bcWait(new Promise(ok => {
                 let made = false, q;
@@ -381,10 +381,10 @@
                 try { if (navigator.serviceWorker) { const R = await bcWait(navigator.serviceWorker.getRegistrations(), 2000); if (Array.isArray(R)) await Promise.all(R.map(r => bcWait(r.unregister()))); } } catch (e) {}
             }]);
             if (S('etc')) T.push(['🧪 그 밖의 브라우저 파일 지우는 중', async () => { try { if (navigator.storage && navigator.storage.getDirectory) { const R = await navigator.storage.getDirectory(); for await (const [n] of R.entries()) await bcWait(R.removeEntry(n, { recursive: true })); } } catch (e) {} }]);
-            for (let i = 0; i < T.length; i++) { bcProg(title, T[i][0], i, T.length); try { await T[i][1](); } catch (e) {} await new Promise(r => setTimeout(r, 120)); }   // 너무 빨라도 무엇을 했는지 보이게 잠깐
+            for (let i = 0; i < T.length; i++) { bcProg(title, T[i][0], i, T.length); try { await T[i][1](); } catch (e) {} await waitMs(120); }   // 너무 빨라도 무엇을 했는지 보이게 잠깐
         }
         async function bcFlush() {                                                // ☁ 지우기 전에 못 올린 것 먼저 (최대 15초)
-            try { if (typeof drive !== 'undefined' && drive.ready && !drive.guest && drive.dirty && typeof flushUpload === 'function') { bcProg('☁ 드라이브에 먼저 올리는 중', '바뀐 내용을 잃지 않게 올리고 지워요 (최대 15초)'); await Promise.race([flushUpload(), new Promise(r => setTimeout(r, 15000))]); } } catch (e) {} finally { bcProgOff(); }
+            try { if (typeof drive !== 'undefined' && drive.ready && !drive.guest && drive.dirty && typeof flushUpload === 'function') { bcProg('☁ 드라이브에 먼저 올리는 중', '바뀐 내용을 잃지 않게 올리고 지워요 (최대 15초)'); await Promise.race([flushUpload(), waitMs(15000)]); } } catch (e) {} finally { bcProgOff(); }
         }
         async function clearBrowserStore() {
             bcProg('🧹 살펴보는 중', '이 브라우저에 남은 것을 세고 있어요');
@@ -407,7 +407,7 @@
             if (!S('pend') && typeof drive !== 'undefined' && drive.dirty && !await showMsg('⚠ 아직 드라이브에 올리지 못한 것이 있어요.<br>새로고침하면 다음에 다시 올려요. 계속할까요?', true)) return;
             await bcRunSel(G, S, '🧹 지우는 중');
             bcProg('✅ 다 지웠어요', '앱을 새로 여는 중이에요', 1, 1);
-            await new Promise(r => setTimeout(r, 700));
+            await waitMs(700);
             removeEventListener('beforeunload', BCP.leave);                      // 새로 열 때는 묻지 않아요
             location.reload();
         }

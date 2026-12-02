@@ -44,7 +44,7 @@
     }
     /* 이 바구니의 쌓인 순서만 바꿔요 (다른 바구니 순서는 그대로) */
     function bkSetOrder(ord) { const L = bkLay(), mine = new Set(ord); L.o = L.o.filter(id => !mine.has(id)).concat(ord); }
-    function bkRnd(id, n) { let h = 2166136261 ^ n; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 2246822507); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+    function bkRnd(id, n) { let h = fnv32(id, 2166136261 ^ n); h ^= h >>> 13; h = Math.imul(h, 2246822507); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
     /* 쌓인 순서 : 끌었거나 뒤적인 것은 기억한 순서 · 나머지는 받은 순서 (새것이 위) */
     function bkOrder() {
         const L = bkLay(), byId = new Map(B.list.map(e => [e.id, e]));
@@ -279,7 +279,7 @@
     async function bkLift() {
         const H = document.documentElement;
         if (UI.menu() || H.classList.contains('desk-show') || !window.deskOpenDiary) return;
-        deskOpenDiary(); await new Promise(r => setTimeout(r, 680));
+        deskOpenDiary(); await waitMs(680);
     }
     window.bkLift = bkLift;
     /* 서랍 창은 그대로 둔 채 떼는 화면이 그 위에 떠요 (💻 📲 · 도련 11-05) · 📱 폰만 화면이 좁아 서랍 창이 잠깐 비켜요 (js/stickermaker.js stkLeave) */
@@ -1438,7 +1438,7 @@
         const ink = d => { for (let i = 3; i < d.length; i += 4) if (d[i] > 60) return true; return false; };
         const res = [], plain = [];
         for (let k = 0; k < cps.length; k++) {
-            if (k && k % 150 === 0) await new Promise(r => setTimeout(r, 0));     // 화면이 멈추지 않게 조금씩
+            if (k && k % 150 === 0) await waitMs(0);     // 화면이 멈추지 않게 조금씩
             const cp = cps[k]; let ch = String.fromCodePoint(cp);
             if (!/\p{Extended_Pictographic}/u.test(ch)) continue;
             if (!/\p{Emoji_Presentation}/u.test(ch)) ch += '\uFE0F';

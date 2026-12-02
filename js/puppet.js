@@ -551,7 +551,7 @@
             L.classList.remove('open'); R.classList.remove('open');
             card.innerHTML = `<b>🎭 ${psEsc(PS.show.title || '이름 없는 인형극')}</b>${PS.show.by ? `<small>by ${psEsc(PS.show.by)}</small>` : ''}`; card.className = 'ps-card show';
             psTone(523, .4, .05); setTimeout(() => psTone(784, .5, .05), 180);
-            await new Promise(r => setTimeout(r, 1500));
+            await waitMs(1500);
             if (!PS.play || PS.play.ended) return;
             card.className = 'ps-card';
             L.classList.add('open'); R.classList.add('open');
@@ -608,10 +608,10 @@
             const p = PS.play; if (!p) return;
             p.ended = true; clearTimeout(p.timer); clearInterval(p.typing);
             const L = pzq('psCurL'), R = pzq('psCurR'), card = pzq('psCard');
-            await new Promise(r => setTimeout(r, 400));
+            await waitMs(400);
             L.classList.remove('open'); R.classList.remove('open');
             [784, 659, 523].forEach((f, i) => setTimeout(() => psTone(f, .45, .05), 300 + i * 200));
-            await new Promise(r => setTimeout(r, 1100));
+            await waitMs(1100);
             if (PS.play !== p) return;
             card.innerHTML = `<b>🎬 끝</b><small>${psEsc(PS.show.title || '')}</small><div class="ps-card-btns"><button type="button" onclick="psPlay(0, PS.play && PS.play.fromList)">🔁 다시 보기</button><button type="button" onclick="psPlayEnd()">✕ 닫기</button></div>`;
             card.className = 'ps-card show end';

@@ -324,8 +324,8 @@
         window.ownOrphanHeal = ownOrphanHeal;
         /* 🏷 받는 중 표시 (도련 12-02 · 드라이브 요청 0) : 받기 시작 = 이 기기에 종류를 적고 · 목록까지 쓰면 지워요 → 남아 있으면 = 끊겼어요 → 그 종류만 점검 */
         const OWN_TAKING = 'malang_own_taking';
-        const takingGet = () => { try { const v = JSON.parse(localStorage.getItem(OWN_TAKING) || 'null'); return v && Array.isArray(v.ks) ? v : null; } catch (e) { return null; } };
-        const takingSet = v => { try { if (v && v.ks.length) localStorage.setItem(OWN_TAKING, JSON.stringify(v)); else localStorage.removeItem(OWN_TAKING); } catch (e) {} };
+        const takingGet = () => { const v = lsGet(OWN_TAKING, null); return v && Array.isArray(v.ks) ? v : null; };   // 🧰 js/util.js lsGet · lsSet
+        const takingSet = v => { if (v && v.ks.length) lsSet(OWN_TAKING, v); else try { localStorage.removeItem(OWN_TAKING); } catch (e) {} };
         function takingAdd(ks) { if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave())) return; const v = takingGet() || { who: O.kw || '', ks: [], at: 0 }; if (v.who !== (O.kw || '')) return; v.ks = [...new Set(v.ks.concat(ks))]; v.at = Date.now(); takingSet(v); }
         function takingDone(ks) { const v = takingGet(); if (!v || v.who !== (O.kw || '')) return; v.ks = v.ks.filter(k => !ks.includes(k)); takingSet(v); }
         if (window.schedTask) schedTask('빠진 종이', async () => {               // 🔧 끊긴 받기가 있을 때만 (평소 = 드라이브 요청 0)
@@ -893,7 +893,7 @@
         window.addEventListener('online', () => { if (ownPendGet().some(p => !p.h)) ownReplay(); });
 
         /* ---------- 🖼️ 종이 미리보기 (만든 스티커 : 바구니 칸 · 뗀 자리는 비워요) ---------- */
-        const ownImg = src => new Promise(ok => { if (!src) { ok(null); return; } const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+        const ownImg = loadImgOk;   // 🖼 js/util.js (12-02)
         /* 👻 뗀 자리 실루엣 : 그림은 버리고 모양(투명도)만 · 긴 쪽 128px PNG (하얀 테두리째 · 다 쓰면 종이와 함께 지워져요) */
         async function ownGhostCell(s, k) {                                     // 👻 한 칸을 비우며 그 자리 모양을 남겨요 (하나로 · 다이어리에 씀 · 이형지북에 가 있음 · 이 기기에서 쓰는 중 · 다 씀)
             if (s.imgs[k] == null) return;

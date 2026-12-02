@@ -100,7 +100,7 @@
         }
         /* 🎁 처음 선물 테이프 (도련 11-04 · 상품공방 '처음받기') : 처음 온 다꾸러가 한 롤씩 받아요 → 책상 마테 정리함에 꽂아요 (js/desk.js giftEnsure · js/desktape.js dktStarter) */
         const sbStarterTapes = () => sbStarter('tape');
-        const collHashS = s => { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+        const collHashS = s => (fnv32(String(s)) >>> 0).toString(36);   // 🔢 js/util.js fnv32
         /* 🎁 선물 전용 테이프 (이벤트 · 저금통 · 상품공방 '선물') : [{ id, name, url }] */
         let sbGift = null;
         async function sbGiftTapes() { return (sbGift = (await sbList('tape')).filter(x => x.P && x.P.선물).map(x => ({ id: String(x.P.id || ''), name: String(x.P.이름 || ''), url: x.url }))); }

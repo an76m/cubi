@@ -439,7 +439,7 @@
 
 
         /* 글자 → 짧은 확인 글자 (같은 그림인지 보기) */
-        function collHash(s) { s = String(s || ''); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); }
+        function collHash(s) { s = String(s || ''); return (fnv32(s) >>> 0).toString(36) + s.length.toString(36); }   // 🔢 js/util.js fnv32
 
         window.collHash = collHash; window.collPump = collPump;
         window.collOf = collOf; window.collAdd = collAdd; window.collSet = collSet; window.collRemove = collRemove; window.collItem = collItem;

@@ -21,7 +21,7 @@
     const coverOpen = () => typeof isCoverOpen !== 'undefined' && isCoverOpen;
     const curVol = () => { try { return window.dkyCur ? dkyCur() : (window.dyyBookId ? dyyBookId() : ''); } catch (e) { return ''; } };   // 지금 펼친 권 (js/desk.js)
     const floating = () => document.documentElement.classList.contains('desk-show');                       // 다이어리가 떠 있어요 (표지 덮인 채여도)
-    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const wait = waitMs;
     async function until(f, ms) { const t = Date.now() + ms; while (Date.now() < t) { try { if (f()) return true; } catch (e) {} await wait(80); } return false; }
     const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 

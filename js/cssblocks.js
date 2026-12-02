@@ -325,12 +325,12 @@
         const F = await foOf(L, w, h, { extra }), M = F.M, SW = F.SW, SH = F.SH;
         const src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}">${F.fo}</svg>`);
         let im = await loadImg(src);
-        if (F.slow) { await new Promise(r => setTimeout(r, 60)); im = await loadImg(src); }   // 사파리 : 안의 그림 · 글꼴이 두 번째에 확실히
+        if (F.slow) { await waitMs(60); im = await loadImg(src); }   // 사파리 : 안의 그림 · 글꼴이 두 번째에 확실히
         const c = mkCv(SW, SH), x = c.getContext('2d'); x.drawImage(im, 0, 0);
         try { x.getImageData(0, 0, 1, 1); } catch (e) { tainted = true; if (onErr) onErr('taint'); return null; }
         const sf = expand(L.blocks).find(q => q.t === 'svg-filter' && q.v.ref), fm = sf && CB.filterOf ? CB.filterOf(sf.v.ref) : null;   // 🌀 css → svg : 구운 상자에 svg 블록 레이어의 필터를 입혀요 (순수 svg 라 아이패드도 같아요 · 11-19)
         if (fm) { const s2 = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}"><defs>${fm.svg}</defs><image width="${SW}" height="${SH}" href="${c.toDataURL('image/png')}" filter="url(#${fm.id})"/></svg>`;
-            try { const u2 = svgData(s2); let i2 = await loadImg(u2); await new Promise(r => setTimeout(r, 40)); i2 = await loadImg(u2); x.clearRect(0, 0, SW, SH); x.drawImage(i2, 0, 0); } catch (e) { console.warn('🌀 svg 필터 쓰기', e); } }
+            try { const u2 = svgData(s2); let i2 = await loadImg(u2); await waitMs(40); i2 = await loadImg(u2); x.clearRect(0, 0, SW, SH); x.drawImage(i2, 0, 0); } catch (e) { console.warn('🌀 svg 필터 쓰기', e); } }
         return { key, c, M, w, h };
     }
     function queue(L, key, w, h) {
@@ -352,7 +352,7 @@
         if (r) { if (r.key === key) ox.drawImage(r.c, a - r.M, b - r.M); else { const kx = w / r.w, ky = h / r.h; ox.drawImage(r.c, a - r.M * kx, b - r.M * ky, r.c.width * kx, r.c.height * ky); } }
         if (!r || r.key !== key) { L._cbWw = w; L._cbWh = h; queue(L, key, w, h); }
     }
-    async function settle(ms = 8000) { const t0 = Date.now(); while (pend > 0 && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 40)); }
+    async function settle(ms = 8000) { const t0 = Date.now(); while (pend > 0 && Date.now() - t0 < ms) await waitMs(40); }
 
     const bakeWith = (L, w, h, extra) => bake(L, 'x', w, h, extra);   // 🎬 안에 든 상자 움직임 저장용 (그 상자만 · 그 상자 빼고 · padpaint cssSvg · 1324)
     window.CB = { filterOf: null, bakeWith, cname, walk, partsOf, usedCls, htmlOf, hasAnimAll, PART, faceCss, FN, SIMPLE, GROUPS, LAYER, KO, FONTS, KP, DEF, OFF, PROP, fresh, ok, get, set, clone, decls, cssText, styleText, hasAnim, keyframes, paint, settle, expand,

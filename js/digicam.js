@@ -110,8 +110,7 @@
             return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
         }
         const cardAt = (st, ms) => { const c = dq('dcmCard'); c.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none'; c.style.translate = st ? st.t : ''; c.style.scale = st ? st.s : ''; };
-        function showNow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }
-        function hideNow(w) { w.style.transition = 'none'; w.classList.add('hide'); void w.offsetWidth; w.style.transition = ''; }
+        const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
         function flip(back) { const c = dq('dcmCard'); c.classList.toggle('rear', back); }
         function flipNow(back) { const c = dq('dcmCard'); c.style.transition = 'none'; c.classList.toggle('rear', back); void c.offsetWidth; c.style.transition = ''; }
         function openDigicam(o) {
@@ -157,17 +156,8 @@
         }
 
         /* ---------- 🔊 소리 (✨ 연출 소리를 끄면 조용히) ---------- */
-        function snd(f, d, type, vol) { try { if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || .03, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sndOut()); o.start(t); o.stop(t + d + .02); } catch (e) {} }
-        function noise(ms, freq, vol, chop) {
-            try {
-                if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const ac = sndCtx(), t0 = ac.currentTime, len = ms / 1000;
-                const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
-                for (let i = 0; i < d.length; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (chop ? .5 + .5 * Math.sign(Math.sin(t * 2 * Math.PI * chop)) : Math.exp(-t * 30)); }
-                const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8;
-                g.gain.setValueAtTime(vol, t0); g.gain.setValueAtTime(vol, t0 + len - .05); g.gain.linearRampToValueAtTime(0, t0 + len);
-                s.connect(f).connect(g).connect(sndOut()); s.start(t0); s.stop(t0 + len);
-            } catch (e) {}
-        }
+        const snd = (f, d, type, vol) => window.sndTone && sndTone(f, d, type, vol || .03);   // 🔊 js/sound.js (기계 소리 공통 · 12-02)
+        const noise = (ms, freq, vol, chop) => window.sndNoise && sndNoise(ms, freq, .8, t => chop ? .5 + .5 * Math.sign(Math.sin(t * 2 * Math.PI * chop)) : Math.exp(-t * 30), vol, 0, .05);
         const click = () => { noise(90, 2400, .12); setTimeout(() => noise(70, 1600, .09), 110); };   // 찰-칵
         function say(t, ms) { D.msg = t; clearTimeout(D.msgT); D.msgT = setTimeout(() => { D.msg = ''; }, ms || 1300); }
 

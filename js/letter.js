@@ -126,7 +126,7 @@
             if (lb.getting || !lb.data) return;
             lb.getting = true;
             lbq('lbIn').innerHTML = '<div class="lb-wait lb-getting"><span>📮</span><p>우체통을 열어 보는 중…</p></div>';
-            const [r] = await Promise.all([lbCall('get'), new Promise(ok => setTimeout(ok, 1800))]);
+            const [r] = await Promise.all([lbCall('get'), waitMs(1800)]);
             lb.getting = false;
             if (!r || !r.ok) {
                 lbq('lbIn').innerHTML = `<div class="lb-empty">⚠️ ${LB_ERR[r && r.error] || LB_ERR.server}<br><button type="button" onclick="lbRender()">◀ 돌아가기</button></div>`;

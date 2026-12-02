@@ -77,15 +77,12 @@
            - 잠겨 있으면 표지가 안 열려요 (밀면 들썩 · js/page.js grab → dyStrapLocked · dyStrapNudge)
            - 끈을 오른쪽으로 끌면 = 풀려요 (끈이 바깥으로 젖혀져요) · 풀린 끈을 왼쪽으로 끌어 덮으면 = 잠겨요 · 덮을 때 저절로 안 잠겨요 (수동 · 도련 11-28)
            - 잠김 · 풀림 = 권마다 이 기기에 (malang_strap · 화면 모습이라 드라이브엔 안 올려요) */
-        const STRAP_LS = 'malang_strap';
         function dyStrapNow() {
             const b = dyyBook(), t = !dyyBasic() && typeof dkType === 'function' ? dkType() : null;
             const d = b && dyyBasic() ? DY_DESIGNS.find(x => x.id === dyyColor(b.c)) : t;
             return d && d.strap ? { key: String((b && b.id) || (t && t.id) || 'x') } : null;
         }
-        const strapMap = () => { try { const m = JSON.parse(localStorage.getItem(STRAP_LS) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } };
-        const strapShut = key => strapMap()[key] !== 0;                       // 처음 = 잠긴 채 와요
-        function strapSet(key, shut) { const m = strapMap(); if (shut) delete m[key]; else m[key] = 0; try { localStorage.setItem(STRAP_LS, JSON.stringify(m)); } catch (e) {} }
+        const strapShut = key => !strapIsOpen(key);                           // 처음 = 잠긴 채 와요 (저장 = js/util.js strapIsOpen · strapPut · 책 엔진과 같이)
         function dyStrapPaint() {
             const cp = document.getElementById('coverPage'), bk = document.getElementById('diaryBook'), s = dyStrapNow(); document.documentElement.classList.toggle('dy-strap', !!s);
             let el = document.getElementById('cvStrap');
@@ -99,35 +96,16 @@
             el.dataset.k = s.key; el.classList.toggle('open', !strapShut(s.key)); el.style.removeProperty('--sr');
             { const cs = getComputedStyle(cp), band = el.querySelector('.cv-band'); Object.assign(band.style, { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor, backgroundSize: cs.backgroundSize, backgroundPosition: '0 0' }); }   // 끈 = 표지와 같은 무늬 그대로
         }
-        let strapDg = null;
-        function strapDown(e) {
-            const el = document.getElementById('cvStrap'); if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-            e.preventDefault(); e.stopPropagation();
-            const band = e.currentTarget, open = el.classList.contains('open'), w = band.getBoundingClientRect().width || 80;
-            strapDg = { id: e.pointerId, x: e.clientX, open, w, band, el, r: open ? 180 : 0 };
-            try { band.setPointerCapture(e.pointerId); } catch (er) {}
-            el.classList.add('drag');
-            band.addEventListener('pointermove', strapMove); band.addEventListener('pointerup', strapUp); band.addEventListener('pointercancel', strapUp);
-        }
-        function strapMove(e) {
-            const d = strapDg; if (!d || e.pointerId !== d.id) return;
-            const dx = (e.clientX - d.x) * ((window.dyRot && dyRot()) ? 1 : 1);   // 겉표지는 돌리지 않아요
-            d.r = Math.max(0, Math.min(180, (d.open ? 180 : 0) + dx / d.w * 180));   // 오른쪽으로 끌면 젖혀져요 · 왼쪽으로 끌면 덮여요
-            d.el.style.setProperty('--sr', d.r.toFixed(1) + 'deg');
-        }
-        function strapUp(e) {
-            const d = strapDg; if (!d || e.pointerId !== d.id) return; strapDg = null;
-            ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => d.band.removeEventListener(t, [strapMove, strapUp, strapUp][i]));
-            const open = d.r > 90; d.el.classList.remove('drag'); d.el.style.removeProperty('--sr');
-            if (open !== d.open) { strapSet(d.el.dataset.k, !open); d.el.classList.toggle('open', open); d.el.classList.remove('snap'); void d.el.offsetWidth; d.el.classList.add('snap'); strapSnd(); }
+        function strapDown(e) {                                                // 🔘 끌기 = js/util.js strapDrag (책 엔진과 같이)
+            const el = document.getElementById('cvStrap'); if (!el) return;
+            strapDrag(e, e.currentTarget, el, open => { strapPut(el.dataset.k, open); strapSnd(); });
         }
         function strapSnd() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = strapSnd.a || (strapSnd.a = new C()), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(500, t + .05); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .08); } catch (e) {} }   // 🔊 딱!
         let strapTold = 0;
         window.dyStrapLocked = () => { const s = dyStrapNow(); return !!s && strapShut(s.key) && !!document.getElementById('cvStrap'); };
         window.dyStrapNudge = e => {                                           // 잠긴 채 밀면 = 표지가 들썩 · 처음 몇 번은 말풍선
             const cp = document.getElementById('coverPage'), el = document.getElementById('cvStrap'); if (!cp) return;
-            cp.classList.remove('cv-nudge'); void cp.offsetWidth; cp.classList.add('cv-nudge'); setTimeout(() => cp.classList.remove('cv-nudge'), 450);
-            if (el) { el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+            strapNudgeFx(cp, el);                                              // 들썩 + 끈 반짝 (js/util.js · 책 엔진과 같이)
             if (strapTold < 3 && window.bubbleAt && el) { strapTold++; const r = el.querySelector('.cv-band').getBoundingClientRect(); bubbleAt('strapSay', 'twz-say', '🔘 끈을 오른쪽으로 끌어 똑딱이를 먼저 풀어요', r.left + r.width / 2, r.top, { half: 140, dy: 14, top: 40 }); }
         };
         window.dyStrapPaint = dyStrapPaint; window.strapSnd = strapSnd;

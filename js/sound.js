@@ -131,6 +131,21 @@
             });
         }
         window.sndBag = sndBag;
+        /* 🔊 기계 소리 공통 (도련 12-02 · 📷 디카 · 🖨️ 프린터 · 🏷️ 라벨기가 같이) : 연출 소리를 끄면 조용히
+           sndTone(높이, 길이 초, 모양, 크기) = 삑 · sndNoise(ms, 높이, Q, 모양 t → 배수, 크기, 커지는 초, 줄어드는 초) = 지익 · 찰칵 */
+        function sndTone(f, d, type, vol) { try { if (!sndOn()) return; const ac = sndCtx(); if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sndOut()); o.start(t); o.stop(t + d + .02); } catch (e) {} }
+        function sndNoise(ms, freq, q, shape, vol, fadeIn, tail) {
+            try {
+                if (!sndOn()) return; const ac = sndCtx(); if (!ac) return; const t0 = ac.currentTime, len = ms / 1000;
+                const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / ac.sampleRate);
+                const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+                if (fadeIn) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + fadeIn); } else g.gain.setValueAtTime(vol, t0);
+                g.gain.setValueAtTime(vol, t0 + len - tail); g.gain.linearRampToValueAtTime(0, t0 + len);
+                s.connect(f).connect(g).connect(sndOut()); s.start(t0); s.stop(t0 + len);
+            } catch (e) {}
+        }
+        window.sndTone = sndTone; window.sndNoise = sndNoise;
         window.sndDrawer = sndDrawer; window.sndShopBell = sndShopBell; window.sndTarotDoor = sndTarotDoor; window.sndArcadeDoor = sndArcadeDoor; window.sndCtx = sndCtx; window.sndOut = () => snd.out; window.sndOn = sndOn;   // 🪑 소품 소리 · 알람 (js/deskcustom.js)
 
         /* ---------- 🔊 연출 소리 켜고 끄기 (연출 화면의 버튼 · 설정 공용) ---------- */

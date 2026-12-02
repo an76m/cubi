@@ -32,7 +32,7 @@
     const IP = { on: false, el: null, o: null, busy: false, app: null, D: null };
     const q = id => document.getElementById(id);
     const quiet = () => window.calmMotion && calmMotion();
-    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const wait = waitMs;
     const hm = () => { const n = window.tzNow ? tzNow() : new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); };
 
     function build() {
@@ -115,7 +115,7 @@
     /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (바로 영구 삭제 · js/own.js ownDesignDrop)
        뽑기는 책상 위 🖨 프린터에서 (여기서는 보고 버리기만) */
     const DZ = { k: '', sel: '', L: [], tok: 0 };
-    const dzEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const dzEsc = htmlEsc;   // 🧰 js/util.js (12-02 공통으로)
     const dzName = e => (e.x && e.x.nm) || ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[2] || '도안');
     const dzWhen = e => { const t = +e.id; if (!(t > 1e12)) return ''; const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
     function dzOpen() {

@@ -355,7 +355,7 @@
                         let ok = false;
                         for (let a = 0; a < 3 && !ok; a++) {
                             try { await driveUpsert(await getFolder(parts, true), name, null, body); ok = true; }
-                            catch (e) { if (e && e.code === 'gone') resetDriveCaches(); if (a === 2) throw e; await new Promise(r => setTimeout(r, 800)); }
+                            catch (e) { if (e && e.code === 'gone') resetDriveCaches(); if (a === 2) throw e; await waitMs(800); }
                         }
                         tick(1, '옮기는 중');
                     }
@@ -376,7 +376,7 @@
             try { localStorage.setItem('gdrive_authed', '1'); } catch (e) {}
             tick(Math.max(1, Math.ceil(files.length / 10)), '다 됐어요');
             dvBusy('🚚 ☁ 구글로 이동 중… <b>100%</b>');
-            await new Promise(r => setTimeout(r, 400));
+            await waitMs(400);
             hideGate();
             await showMsg('☁ <b>구글로 이동했어요!</b><br><span style="font-size:12px;color:#777;">이 브라우저의 다이어리는 지웠어요.<br>이제 구글로 로그인해서 써요.</span>');
             dvBusy('☁ 구글 드라이브로 여는 중…');

@@ -130,7 +130,7 @@
             if (typeof drive === 'undefined' || !drive.ready || drive.guest) return show('구글로 로그인하면 코드가 생겨요', false);
             for (let i = 0; i < 40 && !(typeof pr !== 'undefined' && pr.code); i++) {          // 접속 신호의 답을 기다려요 (최대 20초)
                 if (i === 6 && typeof prHere === 'function') prHere();
-                await new Promise(r => setTimeout(r, 500));
+                await waitMs(500);
             }
             if (typeof pr === 'undefined' || !pr.code) return show('잠시 후 다시 열어 주세요', false);
             pig.code = pr.code;

@@ -185,7 +185,7 @@
                 atq('atFlipBtns').innerHTML = `<button class="at-go" type="button" onclick="atFlipClose()">좋아요</button>`;
             }
         }
-        function atLater(ms) { return new Promise(r => setTimeout(r, ms)); }
+        function atLater(ms) { return waitMs(ms); }
         function atFlipClose() { const w = atq('atFlipWrap'); if (w) w.hidden = true; }
         function atToBox() { atFlipClose(); closeAttend(); if (window.closeCalRoom) closeCalRoom(); if (typeof openGacha === 'function') openGacha(); }
 

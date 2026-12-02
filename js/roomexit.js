@@ -14,7 +14,7 @@
       · 드라이브 요청 0 (이 기기 한 칸) · 새로고침 · 업데이트로 다시 열어도 버튼 없이 나간 것으로 봐요 · 📱 폰(하단 메뉴)은 버튼이 없어서 안 해요 */
 (function () {
     let busy = false;
-    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const wait = waitMs;
     const calm = () => typeof calmMotion === 'function' && calmMotion();
     const D = () => (typeof drive !== 'undefined' ? drive : null);
 

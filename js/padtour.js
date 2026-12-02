@@ -450,8 +450,8 @@
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
-    const wait = ms => new Promise(r => setTimeout(r, T.fast ? 0 : ms / T.speed));
-    async function hold() { while (T.on && T.pause && !T.step) await new Promise(r => setTimeout(r, 80)); T.step = false; }
+    const wait = ms => waitMs(T.fast ? 0 : ms / T.speed);
+    async function hold() { while (T.on && T.pause && !T.step) await waitMs(80); T.step = false; }
     function ui() {
         if ($('#ptCur')) return;
         const d = document.createElement('div'); d.id = 'ptWrap';
@@ -479,7 +479,7 @@
     async function tap() { const c = $('#ptCur'); if (!c) return; c.classList.remove('tap'); void c.offsetWidth; c.classList.add('tap'); await wait(260); }
     function ring(el) { const g = $('#ptRing'); if (!g) return; if (!el) { g.style.display = 'none'; return; } const r = el.getBoundingClientRect(); Object.assign(g.style, { display: 'block', left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }); }
     const find = t => typeof t === 'function' ? t() : $(t);
-    async function get(t) { for (let k = 0; k < 80; k++) { const el = find(t); if (el && el.offsetParent !== null) return el; await new Promise(r => setTimeout(r, 50)); } return find(t); }
+    async function get(t) { for (let k = 0; k < 80; k++) { const el = find(t); if (el && el.offsetParent !== null) return el; await waitMs(50); } return find(t); }
     function userDid(el, ev) { return new Promise(ok => { const f = e => { if (e.target === el || el.contains(e.target)) { document.removeEventListener(ev, f, true); ok(true); } }; document.addEventListener(ev, f, true); const s = setInterval(() => { if (!T.on || T.step) { clearInterval(s); document.removeEventListener(ev, f, true); T.step = false; ok(false); } }, 100); }); }
     function setVal(el, v) { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
     async function doStep(s, run) {
@@ -511,7 +511,7 @@
             if (DR.length > 2) { for (const f of DR.slice(1)) { const q = pt(f); ev('pointermove', q); c.style.left = q.clientX + 'px'; c.style.top = q.clientY + 'px'; if (T.fast) await new Promise(r => requestAnimationFrame(r)); else await wait(25); } }   /* 그림판은 한 화면에 한 번만 받아요 (빠르게도 한 점씩) */   // 〰️ 길 따라 (점 여러 개)
             else for (let k = 1; k <= n; k++) { const q = { clientX: A.clientX + (B.clientX - A.clientX) * k / n, clientY: A.clientY + (B.clientY - A.clientY) * k / n }; ev('pointermove', q); c.style.left = q.clientX + 'px'; c.style.top = q.clientY + 'px'; await wait(30); }
             ev('pointerup', B); }
-        if (s.pause) await new Promise(r => setTimeout(r, s.pause));   // 그림판이 칸을 다시 그릴 때까지 (이름 바꾸기 = 0.5초 뒤)
+        if (s.pause) await waitMs(s.pause);   // 그림판이 칸을 다시 그릴 때까지 (이름 바꾸기 = 0.5초 뒤)
         await wait(s.say ? 900 : 350); return true;
     }
     async function play(ex) {

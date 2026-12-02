@@ -67,7 +67,7 @@
             const last = rows[rows.length - 1], pct = last.length === 1 ? last[0] * 10 : last[0] * 10 + last[1];
             return { chars, strokes: chars.map(([ch]) => nmStroke(ch)), rows, pct: pct === 0 ? 100 : pct };
         }
-        function nmSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+        function nmSeed(s) { return fnv32(s) >>> 0; }   // 🔢 js/util.js fnv32
 
         /* ---------- 🔊 효과음 (파일 없이 만들어요 · 아이폰 무음 모드에서도 들리게) ---------- */
         const nmAudio = () => typeof sndFx === 'function' ? sndFx() : null;       // 연출 소리가 꺼져 있으면 null (js/sound.js)

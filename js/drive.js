@@ -359,7 +359,7 @@
             /* 너무 자주 요청했거나(429 · 403 rateLimit) 구글이 잠깐 아플 때(5xx) : 1 · 2 · 4 · 8초 쉬고 다시 */
             const tries = opts._tries || 0;
             if (tries < 4 && !opts.keepalive && (res.status === 429 || res.status >= 500 || (res.status === 403 && /rate/i.test(await driveReason(res))))) {
-                await new Promise(r => setTimeout(r, 1000 * 2 ** tries + Math.random() * 400));
+                await waitMs(1000 * 2 ** tries + Math.random() * 400);
                 return gfetchRaw(url, Object.assign({}, opts, { _tries: tries + 1 }), retried);
             }
             return res;
@@ -564,7 +564,7 @@
         }
         function ledgerRetire(ids) { if (!lgLive()) return; LG.d.retired = [...new Set(LG.d.retired.concat(ids))].filter(x => x !== LG.d.root); ledgerSave(); }
         window.ledgerMix = ledgerMix; window.ledgerInfo = () => (LG.ok ? JSON.parse(JSON.stringify(LG.d)) : null);
-        window.ledgerFlush = async () => { if (!LG.ok) return; ledgerSave(); await new Promise(ok => setTimeout(ok, 1700)); await LG.q; };   // 🧪 시험용 (기다렸다 저장까지)
+        window.ledgerFlush = async () => { if (!LG.ok) return; ledgerSave(); await waitMs(1700); await LG.q; };   // 🧪 시험용 (기다렸다 저장까지)
         function goneScrub(which) {                                                // 가진 목록에 남은 영구삭제 번호를 빼요 (오래된 기기가 덮어쓴 것)
             const G = GONE_OF[which]; if (!G) return;
             G.g.forEach(k => { if (!GONE_KEYS.includes(k) || !lgLive()) return; const cur = goneArr(store.getItem(k)), all = ledgerMix(k, cur); if (all.length > cur.length) goneUnion(k, all); });   // 📒 장부의 영구삭제도 (바꿔치기한 예전 파일)
@@ -581,7 +581,7 @@
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best']);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
-        function vaultHash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).padStart(7, '0').slice(-7); }
+        function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32
         function vaultMix(bytes) {
             let s = parseInt(vaultHash(VAULT_SALT), 36) || 1;
             return bytes.map(b => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return b ^ (s & 255); });
@@ -808,7 +808,7 @@
                     /* 🛟 드라이브는 방금 만든 파일이 목록에 늦게 나올 때가 있어요 → 옮긴 뒤 조금 기다렸다 다시 보고, 두 번 연달아 비어 있을 때만 휴지통으로 (도련 11-06 · 목록 파일이 든 폴더째 휴지통에 들어가던 것) */
                     let empty = 0, diagMoved = 0;
                     for (let round = 0; round < 6 && empty < 2; round++) {
-                        if (round) await new Promise(r => setTimeout(r, 4000));
+                        if (round) await waitMs(4000);
                         const kids = await driveList(`'${id}' in parents and trashed=false`, 'id');
                         if (!kids.length) { empty++; continue; }
                         empty = 0;
@@ -1806,7 +1806,7 @@
                 left = next;
                 if (left.length && round === 2) {
                     if (await showMsg(`⚠ ${left.length}일치는 드라이브를 읽지 못해서 아직 못 옮겼어요.<br>다시 시도할까요?<br><span style="font-size:12px;color:#777;">취소하면 그 날짜의 게스트 일기는 사라져요.</span>`, true)) round = -1;
-                } else if (left.length) await new Promise(r => setTimeout(r, 1500));
+                } else if (left.length) await waitMs(1500);
             }
             if (!moved) return;
             applyLoadedData();

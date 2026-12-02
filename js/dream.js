@@ -160,8 +160,8 @@
 
 
         /* ---------- 🖼 꿈 카드 그림 (직접 그린 그림 · 파일 없음) ---------- */
-        const dmX = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        function dmSeed(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+        const dmX = htmlEsc;   // 🧰 js/util.js (12-02 공통으로)
+        function dmSeed(str) { let h = fnv32(str); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
         function dmCardSvg(text, hits, v) {
             const rnd = dmSeed(text);
             const SKY = { good: ['#2b2a6b', '#b0629e', '#ffc48f'], mix: ['#1e2457', '#5a4a9a', '#c4a0dc'], care: ['#121a3a', '#2c3f74', '#6f8fc4'] }[v.c];

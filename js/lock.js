@@ -89,7 +89,7 @@
             lk2.buf += k; lockDots();
             if (lk2.buf.length < 4) return;
             const pin = lk2.buf;
-            await new Promise(r => setTimeout(r, 120));
+            await waitMs(120);
             if (lk2.mode === 'unlock' || lk2.mode === 'check') {
                 const rec = lk2.rec || lockRead();
                 if (rec && await lockHash(pin, rec.s) === rec.h) {
