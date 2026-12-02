@@ -1544,6 +1544,7 @@
 
         async function postLoginTasks() {
             await recoverPendingBackup();
+            if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
@@ -1978,6 +1979,7 @@
                 //                                                                         그 사이 다른 기기가 고쳤어요 = ☁ 드라이브 것 그대로 (이 기기 것은 버려요 · 휴지통에도 안 넣어요 · 도련 11-22)
             }
             if (!keep) await forget();
+            diag('pendRecover', { all: Object.keys(p.items).length, safe: safe.length, cafe: cafe.length, drop: Object.keys(p.items).filter(k => !safe.includes(k) && !cafe.includes(k)).join(',').slice(0, 200) });   // 🧾 이어 올리기 (도련 12-02)
             if (!safe.length && !cafe.length) return;
             const put = k => { const v = p.items[k]; if (v === null) store.removeItem(k); else store.setItem(k, v); };
             try {                                                               // 🤫 묻지 않고 앱이 알아서 (도련 11-22 '사용자는 이런 메세지가 나오면 어떻게 할지 몰라요')
