@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612021737">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612021747">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612021737', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612021747', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -840,7 +840,7 @@
     <script src="js/postroom.js?v=ba8dddddc1"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
     <script src="js/world.js?v=45536256fd"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
     <script src="js/deskgd.js?v=dffbb53528"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
-    <script src="js/desktape.js?v=47d5d93566"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
+    <script src="js/desktape.js?v=b08be02bab"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
     <script src="js/deskbook.js?v=99321b7f8c"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
     <script src="js/desklights.js?v=a36c150328"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->

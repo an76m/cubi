@@ -36,8 +36,22 @@
     }
     window.dktHeld = () => desk() ? held() : new Set();
     /* 🎀 그리기 : 소품 안에 롤 + 앞벽 */
+    /* 🛟 처음 선물 롤 되찾기 (도련 12-02 : 처음 선물 직후 앱을 바로 끄면 칸 저장이 빠졌어요 · 롤은 받았는데 정리함이 비어요)
+       칸 기록이 한 번도 없는 정리함(처음담기 있음) + 어디에도 안 꽂힌 처음 선물 롤 → 받은 순서대로 꽂아요 (한 번 꽂으면 기록이 생겨서 다시 안 해요 · 손으로 뺀 정리함은 기록이 있어서 그대로) */
+    function heal() {
+        if (trying() || !T.list || T.who !== who() || (typeof DK !== 'undefined' && DK.starting) || Object.values(T.ov).some(a => (a || []).some(Boolean))) return;
+        const M = read(), H = held(); let did = false;
+        const free = T.list.filter(e => e.k === 'tape' && e.start && !H.has(e.id) && !(window.dsHas && dsHas(e.id)));
+        document.querySelectorAll('#deskStage .desk-item').forEach(el => {
+            if (!free.length || !isRack(el) || M[el.dataset.u] !== undefined) return;
+            const F = dkDef(el).firstIn; if (!Array.isArray(F) || !F.length) return;
+            const n = Math.min(slotsOf(el).length, F.length); M[el.dataset.u] = Array.from({ length: n }, () => free.length ? free.shift().id : null); did = true;
+        });
+        if (did) { write(M); if (window.diag) diag('tapeHeal', {}); }
+    }
     function paint() {
         if (!desk()) return;
+        heal();
         const M = read(); let dirty = false;
         document.querySelectorAll('#deskStage .desk-item, .ds-try-st .desk-item').forEach(el => {
             let host = el.querySelector(':scope > .dkt-rack');
