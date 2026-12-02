@@ -2126,8 +2126,10 @@
         let openStopped = false;
         async function openStop() {
             if (openStopped) return; openStopped = true;
+            try { if (!turn) saveData(false); } catch (e) {}                   // 쓰던 글도 메모리에
+            try { savePending(); } catch (e) {}                                 // 🛟 못 올린 것은 버리지 않고 이 기기에 보관 (도련 12-02) → 다시 열 때 칸마다 맞춰 올려요 (recoverPendingBackup · 다른 기기가 고친 칸은 드라이브 것)
             drive.stopped = true; clearTimeout(uploadTimer); clearTimeout(pendTimer);
-            drive.dirtyKeys.clear(); drive.base.clear(); try { clearPending(); } catch (e) {}       // 못 올린 것은 버려요 (드라이브가 1순위)
+            drive.dirtyKeys.clear(); drive.base.clear();
             if (window.showMsg) await showMsg('📱 다른 기기에서 말랑달콤을 열었어요.<br>한 번에 한 기기에서만 쓸 수 있어요.<br><span style="font-size:12px;color:#777;">이 기기는 저장을 멈췄어요 · 확인을 누르면 이 기기에서 다시 열어요</span>');
             driveReopen('');
         }
@@ -2148,9 +2150,9 @@
                 if (ch.some(c => c.fileId === drive.rootId && (c.removed || !c.file || c.file.trashed))) { rootReset(); return; }   // 🗑 다른 기기에서 말랑달콤 폴더를 지웠으면 이 창도 처음 상태로 (changes 안에 있어요 · 따로 묻지 않아요)
                 diag('remote', { n: ch.length });
                 try { if (!turn) saveData(false); } catch (e) {}           // 쓰던 글을 먼저 메모리에
-                const mineN = drive.dirtyKeys.size;                            // ☁ 드라이브가 1순위 (도련 11-22) : 이 기기에서 못 올린 것은 버리고 드라이브 것으로 · 묻지도 알리지도 않아요
+                const mineN = drive.dirtyKeys.size;                            // ☁ 드라이브가 1순위 (도련 11-22) · 이 기기에서 못 올린 것은 보관했다가 다른 기기가 안 고친 칸만 올려요 (도련 12-02) · 묻지도 알리지도 않아요
                 if (!mineN && await refreshChanged(ch)) return;               // ⚡ 바뀐 파일만 다시 받아요 (도련 11-17 · 새로 열기 21번 → 바뀐 것만)
-                driveReopen('');                                               // 조용히 새로 열기 (못 올린 것 · 보관본은 버려요)
+                driveReopen('');                                               // 조용히 새로 열기 (못 올린 것은 기기에 보관 → 다시 열 때 칸마다 맞춰 올려요 · 도련 12-02)
             })().catch(e => console.warn('다른 기기 변경 확인 실패:', e)).finally(() => { remoteChecking = null; });
             return remoteChecking;
         }
@@ -2215,8 +2217,9 @@
             } catch (e) { console.warn('바뀐 파일만 받기 실패 → 새로 열기', e); return false; }
         }
         async function driveReopen(msg) {                                    // ☁ 드라이브 것으로 새로 열기 = 이 기기에서 못 올린 것은 버리고 앱을 다시 열어요 (가장 확실해요)
+            try { if (!drive.stopped) savePending(); } catch (e) {}           // 🛟 못 올린 것은 버리지 않고 이 기기에 보관 (도련 12-02) → 다시 열면 칸마다 맞춰 올려요 (recoverPendingBackup)
             drive.reopening = true; clearTimeout(uploadTimer);
-            drive.dirtyKeys.clear(); drive.base.clear(); try { clearPending(); } catch (e) {}
+            drive.dirtyKeys.clear(); drive.base.clear();
             if (msg && window.showMsg) await showMsg(msg);
             location.reload();
         }

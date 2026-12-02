@@ -278,6 +278,58 @@
            - 같은 종이 파일이 둘이면(옛 파일을 못 지운 채) 나중 것만 · 다른 계정 파일이라 하나도 못 풀면 되살리지 않아요 (null → 'corrupt')
            - 바인더 · 이형지 자리는 그 종류 스티커첩(또는 그 백업)이 기억해요
            - 목록이 없고 백업도 없으면 처음 쓰는 종류 → [] (한 번 보고 나면 다시 찾지 않아요) · 목록이 깨졌으면 백업이 없어도 종이 파일로 되살려요 */
+        /* 종이 파일 하나 → 목록 한 칸 (되살리기 ownRescue · 🗓 빠진 종이 점검 ownOrphanHeal 이 같이 써요) · b = 예전 목록 칸 (있으면 그 표시 그대로) */
+        async function ownEntOf(x, s, k, b) {
+            const id = s.id, sx = s.x || {};
+                const e = b ? Object.assign({}, b) : { id, at: Date.parse(x.createdTime) || Date.now(), from: s.from || 'basic', nm: s.nm || '' };
+                e.f = x.id; e.k = s.k || e.k || k; e.n = s.imgs.length || 1;
+                e.u = s.imgs.map((v, j) => v == null ? j : -1).filter(j => j >= 0); delete e.m;   // 🤍 이형지북 스티커는 되살리지 못해요 → 그 칸은 시트로 돌아와요
+                if (s.q0) { e.q0 = s.q0; e.q = Math.max(0, +s.q || 0); }
+                if (!b) {
+                    if (s.ts) e.ts = 1;
+                    if (s.b) e.b = s.b;
+                    if (s.start) e.start = 1; if (s.via) e.via = s.via; if (s.rel) e.rel = 1;   // 🛟 종이 파일에서 되살릴 때 표시도 (도련 11-09)
+                    if (sx.pad || sx.lf || sx.pp || sx.glue || sx.bg) e.x = { pad: sx.pad, lf: sx.lf, pp: sx.pp, glue: sx.glue, bg: sx.bg, w: sx.w, h: sx.h, tc: sx.tc };   // w · h · tc = 그림 메모지 크기 · 글자색
+                    if (e.k === 'tape') e.th = s.imgs.find(Boolean) || '';            // 🎀 테이프 = 테이프 그림 그대로 (받을 때처럼 · 정사각형 미리보기면 책상 롤이 하얗게 보여요 · 11-11)
+                    else if (e.k === 'tk' && sx.pad === 'my') e.th = s.imgs[0] || '';
+                    else if (!(e.k === 'memo' && sx.pp && sx.pp !== 'img')) e.th = await ownThumb(s.imgs).catch(() => '');
+                } else if (e.k === 'tape') { const u = s.imgs.find(Boolean); if (u && /^data:image\/svg/.test(u)) e.th = u; }   // 🎀 (11-11)
+                else if (e.th && !e.us && e.k !== 'tk' && e.k !== 'memo') e.th = await ownThumb(s.imgs).catch(() => e.th);   // 뗀 자리가 비게
+            return e;
+        }
+        /* 🗓 빠진 종이 점검 (도련 12-02 · js/sched.js) : 받기 중간에 끊기면 종이 파일은 생겼는데 목록에 못 들어가요 (ownAddMany = 종이 먼저 → 목록)
+           → 그 종류 폴더의 종이 중 목록에 없는 것 (만든 지 3분 넘음 · 영구삭제 아님) = 목록 끝에 더해요 · 종류마다 하루 한 번 · 목록이 있을 때만 (없으면 ownRescue) */
+        async function ownOrphanHeal(k) {
+            const dir = await ownKindDir(k, false); if (!dir) return 0;
+            const list = await ownIdxRead(k); if (!Array.isArray(list)) return 0;
+            const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,createdTime', true)).filter(x => /^[a-z0-9]+\.json$/i.test(x.name));
+            const knownF = new Set(list.map(e => e.f)), knownI = new Set(list.map(e => e.id));
+            const goneS = new Set((ownK(k).gone || []).map(x => x.u));
+            const cand = files.filter(x => !knownF.has(x.id) && Date.now() - Date.parse(x.createdTime || 0) > 3 * 60 * 1000);
+            if (!cand.length) return 0;
+            const add = [];
+            for (const x of cand) {
+                let s; try { s = await ownUnlock(await readFileText(x.id)); } catch (e) { continue; }
+                if (!s || !Array.isArray(s.imgs) || !/^[\w-]{4,40}$/.test(s.id || '') || knownI.has(s.id) || goneS.has(s.id) || (s.k && s.k !== k)) continue;
+                const e = await ownEntOf(x, s, k, null); if (ownHas(e)) { add.push(e); knownI.add(s.id); }
+            }
+            if (!add.length) return 0;
+            return ownSerial(async () => {
+                const L = await ownIdxRead(k), have = new Set(L.map(e => e.id)), out = L.concat(add.filter(e => !have.has(e.id)));
+                await ownIdxWrite(k, out); ownSetKind(k, out); ownTell();
+                if (window.diag) diag('orphanHeal', { k, n: add.length });
+                return add.length;
+            });
+        }
+        window.ownOrphanHeal = ownOrphanHeal;
+        if (window.schedTask) schedTask('빠진 종이', async () => {               // 🔧 점검표 · 하루 한 번 (계정마다 · 이 기기) · 못 닿으면 다음에 다시
+            if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave())) return true;
+            const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), key = 'malang_orphan_day', who = O.kw || '';
+            try { if (localStorage.getItem(key) === who + '|' + day) return true; } catch (e) {}
+            for (const k of OWN_KS) { try { await ownOrphanHeal(k); } catch (e) { console.warn('🗓 빠진 종이', k, e); return false; } }
+            try { localStorage.setItem(key, who + '|' + day); } catch (e) {}
+            return true;
+        });
         async function ownRescue(k, why) {
             const nk = O.kw + '|' + k;
             const none = () => { if (why === 'missing') { O.noR.add(nk); if (window.diag) diag('noList', { k }); return []; } return null; };   // 🧾 목록 없음 = 빈 목록으로 (처음 쓰는 종류)
@@ -306,21 +358,7 @@
             if (!bkOk && !got.size) return none();
             const list = [];
             for (const [id, { x, s }] of got) {
-                const b = base.find(e => e.id === id), sx = s.x || {};
-                const e = b ? Object.assign({}, b) : { id, at: Date.parse(x.createdTime) || Date.now(), from: s.from || 'basic', nm: s.nm || '' };
-                e.f = x.id; e.k = s.k || e.k || k; e.n = s.imgs.length || 1;
-                e.u = s.imgs.map((v, j) => v == null ? j : -1).filter(j => j >= 0); delete e.m;   // 🤍 이형지북 스티커는 되살리지 못해요 → 그 칸은 시트로 돌아와요
-                if (s.q0) { e.q0 = s.q0; e.q = Math.max(0, +s.q || 0); }
-                if (!b) {
-                    if (s.ts) e.ts = 1;
-                    if (s.b) e.b = s.b;
-                    if (s.start) e.start = 1; if (s.via) e.via = s.via; if (s.rel) e.rel = 1;   // 🛟 종이 파일에서 되살릴 때 표시도 (도련 11-09)
-                    if (sx.pad || sx.lf || sx.pp || sx.glue || sx.bg) e.x = { pad: sx.pad, lf: sx.lf, pp: sx.pp, glue: sx.glue, bg: sx.bg, w: sx.w, h: sx.h, tc: sx.tc };   // w · h · tc = 그림 메모지 크기 · 글자색
-                    if (e.k === 'tape') e.th = s.imgs.find(Boolean) || '';            // 🎀 테이프 = 테이프 그림 그대로 (받을 때처럼 · 정사각형 미리보기면 책상 롤이 하얗게 보여요 · 11-11)
-                    else if (e.k === 'tk' && sx.pad === 'my') e.th = s.imgs[0] || '';
-                    else if (!(e.k === 'memo' && sx.pp && sx.pp !== 'img')) e.th = await ownThumb(s.imgs).catch(() => '');
-                } else if (e.k === 'tape') { const u = s.imgs.find(Boolean); if (u && /^data:image\/svg/.test(u)) e.th = u; }   // 🎀 (11-11)
-                else if (e.th && !e.us && e.k !== 'tk' && e.k !== 'memo') e.th = await ownThumb(s.imgs).catch(() => e.th);   // 뗀 자리가 비게
+                const e = await ownEntOf(x, s, k, base.find(e => e.id === id));
                 if (ownHas(e)) list.push(e);                                      // 🗑 버린 종이도 그대로 (백업의 bin 표시째)
             }
             list.sort((p, q) => (p.at || 0) - (q.at || 0));
