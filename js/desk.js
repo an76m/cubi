@@ -298,7 +298,7 @@
                     if (!back) giftMark();                                             // 🎁 처음 선물을 줬어요 (다시 주지 않게)
                     DK.fresh = false; dkSave();                                        // 🪑 소품 / _목록1.json (선물도 받은 것과 똑같이 · 도련 11-07)
                     if (lostD) diag('rescue', { w: 'dk', n: DK.items.length });
-                    if (!back) { dkStarterLinks(); DK.starting = true; Promise.all([dkStarterTapes(), dkStarterMore()]).finally(() => { DK.starting = false; }); }   // 🛟 첫 백업은 처음 선물을 다 넣은 뒤 (도련 11-06 · 마테 자리까지)                // 🎁 처음 온 다꾸러 = 기본 펜꽂이 · 서랍장 한 칸을 미리 이어 둬요 (도련 11-02) · 처음 선물 테이프 (도련 11-04) · 그 밖의 스티커 · 스티커첩 · 페이지 다이어리 (도련 11-06)
+                    if (!back) giftTodoStart();   // 🗓 처음 선물 남은 일 = 할 일 목록 (끊겨도 다음에 이어서 · js/sched.js)   // 🛟 첫 백업은 처음 선물을 다 넣은 뒤 (도련 11-06 · 마테 자리까지)                // 🎁 처음 온 다꾸러 = 기본 펜꽂이 · 서랍장 한 칸을 미리 이어 둬요 (도련 11-02) · 처음 선물 테이프 (도련 11-04) · 그 밖의 스티커 · 스티커첩 · 페이지 다이어리 (도련 11-06)
                     deskItemsRender(); deskModeRender();
                 }
                 if (gdNull) {
@@ -315,29 +315,60 @@
         /* 🎁 처음 선물 테이프 (도련 11-04 · 상품공방 마스킹테이프 '처음받기') : 한 롤씩 받아서 (내 스티커 목록) 책상 위 정리함 상품 '처음담기' 칸에 꽂아요 (도련 11-06 · 어느 정리함에도 없는 롤은 스티커 서랍에만) */
         async function dkStarterTapes() {
             try {
-                if (!window.sbStarterTapes || !window.ownTake || !(window.ownMode && ownMode())) return;
+                if (!window.sbStarterTapes || !window.ownTake || !(window.ownMode && ownMode())) return false;
+                const had = window.ownList ? await ownList(true, 'tape') : null; if (!Array.isArray(had)) return false;
+                if (had.some(e => e.start)) return true;                              // 🗓 이미 받았어요 (이어 하기 · 두 번 주지 않아요 · 칸은 점검표가 채워요 js/desktape.js)
                 const L = await sbStarterTapes(), ds = await Promise.all(L.map(t => t.take().catch(e => { console.warn('🎁 처음 선물 테이프', t.id, e); return null; })));   // 무늬는 한꺼번에 (빨라요)
                 const its = ds.map((d, i) => d && { tmp: `tmp-${i}-${Date.now()}`, th: d.th, q0: d.q0, d, pid: L[i].id }).filter(Boolean);   // 🎀 어느 칸 = 정리함 상품 '처음담기' (pid = 테이프 상품 id)
                 if (window.dktStarterShow) dktStarterShow(its);                     // 👀 보이는 것부터 : 정리함에 바로 (도련 11-04)
                 let ids = [];                                                         // 💾 드라이브 저장은 뒤에서 한 번에 (종이 파일 동시에 · 목록 한 번 · 도련 11-04)
                 try { ids = window.ownTakeMany ? await ownTakeMany(its.map(it => Object.assign(it.d, { from: 'basic', start: 1 }))) : []; } catch (e) { console.warn('🎁 처음 선물 테이프', e); }   // 🎁 처음받기 = 무료(basic) + start (도련 11-09)
                 its.forEach((it, i) => { if (ids[i] && window.dktStarterReal) dktStarterReal(it.tmp, ids[i]); else if (window.dktStarterDrop) dktStarterDrop(it.tmp); });
-            } catch (e) { console.warn('🎁 처음 선물 테이프', e); }
+                return ids.filter(Boolean).length === its.length;
+            } catch (e) { console.warn('🎁 처음 선물 테이프', e); return false; }
         }
         /* 🎁 그 밖의 처음 선물 (도련 11-06 · 상품공방 '처음받기' 체크 = 처음 온 다꾸러에게 · 앱은 상품공방이 체크한 것만 줘요)
            🏷️ 씰 · 🧩 조각 · 📄 모조지 · 🧻 떡메 · 📃 속지 · 📝 메모지 · 🌸 계절 · 🎁 캡슐 = 그 종류 목록 (js/basket.js bkStarterSheets · 로그인 · 폴더 저장일 때)
            📒 스티커바인더 · 🤍 이형지북 = 📥 받은 목록 (종류 없이 · bkStarterTools · 도련 11-08) · 📓 페이지노트 · 🗂️ 페이지바인더 = 내가 만든 칸 (js/dymaker.js dmkStarter) */
-        async function dkStarterMore() {
-            try { if (window.dmkStarter) await dmkStarter(); } catch (e) { console.warn('🎁 처음 선물 다이어리', e); }
-            if (!window.ownTakeMany || !(window.ownMode && ownMode())) return;
-            try { if (window.bkStarterTools) await bkStarterTools(); } catch (e) { console.warn('🎁 처음 선물 스티커첩', e); }
+        async function dkStarterDy() { try { if (window.dmkStarter) await dmkStarter(); return true; } catch (e) { console.warn('🎁 처음 선물 다이어리', e); return false; } }
+        async function dkStarterTools() {
+            if (!window.ownTakeMany || !(window.ownMode && ownMode())) return false;
+            try { if (window.bkStarterTools) await bkStarterTools(); return true; } catch (e) { console.warn('🎁 처음 선물 스티커첩', e); return false; }
+        }
+        async function dkStarterSheets() {
+            if (!window.ownTakeMany || !(window.ownMode && ownMode())) return false;
             try {
-                const ds = window.bkStarterSheets ? await bkStarterSheets() : []; if (!ds.length) return;
+                const ds = window.bkStarterSheets ? await bkStarterSheets() : []; if (!ds.length) return true;
                 ds.forEach(d => Object.assign(d, { from: 'basic', start: 1 }));     // 🎁 처음받기 = 무료(basic) + start (캡슐도 · 도련 11-09)
                 const ids = await ownTakeMany(ds), cap = ds.find((d, i) => d.cap && ids[i]);
                 if (cap && window.capsGiftPop) capsGiftPop(cap.cap);              // 🎁 캡슐 = '첫 선물이 도착했어요' 창 (js/gacha.js)
-            } catch (e) { console.warn('🎁 처음 선물 스티커', e); }
+                return ids.filter(Boolean).length === ds.length;
+            } catch (e) { console.warn('🎁 처음 선물 스티커', e); return false; }
         }
+        /* 🗓 처음 선물 할 일 목록 (도련 12-02 : 받자마자 끄면 남은 선물이 영영 안 왔어요) : 설정 'diary_gift_todo' = 남은 일 [이름 …] (드라이브 · 기기 보관 바로)
+           하나 끝날 때마다 지워요 · 끊기면 다음에 열 때 남은 것만 (js/sched.js '처음 선물') · 모두 끝 = 키를 지워요 */
+        const GIFT_TODO = 'diary_gift_todo', GIFT_TODO_L = 'malang_gift_todo';
+        const GIFT_STEP = { links: async () => { dkStarterLinks(); return true; }, tapes: dkStarterTapes, dy: dkStarterDy, tools: dkStarterTools, sheets: dkStarterSheets };
+        const giftTodo = () => { const v = typeof prefGet === 'function' ? prefGet(GIFT_TODO, GIFT_TODO_L) : null; return Array.isArray(v) ? v.filter(k => GIFT_STEP[k]) : []; };
+        const giftTodoPut = L => { if (typeof prefSet !== 'function') return; prefSet(GIFT_TODO, GIFT_TODO_L, L.length ? L : null); if (window.driveSaveSoon) driveSaveSoon(); };
+        function giftTodoStart() { giftTodoPut(Object.keys(GIFT_STEP)); if (window.schedKick) schedKick(); }
+        let giftRun = null;
+        async function giftResume() {
+            if (giftRun) return giftRun;
+            if (!giftTodo().length) return true;
+            DK.starting = true;
+            giftRun = (async () => {
+                for (const k of giftTodo()) {
+                    if (DK.edit) return false;
+                    let ok = false; try { ok = await GIFT_STEP[k](); } catch (e) { console.warn('🎁 처음 선물', k, e); }
+                    if (ok === false) return false;                                   // 순서대로 (앞이 안 되면 다음에 다시)
+                    giftTodoPut(giftTodo().filter(x => x !== k));
+                }
+                return true;
+            })();
+            try { return await giftRun; } finally { giftRun = null; DK.starting = false; if (window.dktPaint) dktPaint(); }
+        }
+        if (window.schedTask) schedTask('처음 선물', () => giftResume());   // 🛟 남은 처음 선물 이어 하기 (끊겼던 것만)
         /* 🎁 처음 연결 (도련 11-06 · 상품공방 책상소품 '처음연결' · '처음칸' · 앱은 그대로 따라 해요) : 소품 전체 = ✏️ 펜꽂이 · 📔 다이어리 기능 · 서랍 칸 = 🗄️ 문구함 · 📔 · 스티커 한 종류 (이름표 = 글)
            처음 선물로 놓인 소품 · 상품 순서대로 · 한 창 = 한 자리 (먼저 고른 소품) · 이미 연결이 있으면(다른 기기 · 되살리기) 그대로 */
         function dkStarterLinks() {
@@ -565,7 +596,7 @@
             const prev = DK.seen; dkLoad();
             if (DK.seen !== prev) { deskItemsRender(); deskBoxRender(); }
             deskBagsPaint();                                                       // 🛍️ 봉투 · 처음 봉투 안내도 드라이브 것으로
-            giftEnsure().then(() => { dkFilesFill(); if (window.gdFilesFill) gdFilesFill(); if (window.mineSoon) mineSoon(); });   // 📦 선물도 실물로
+            giftEnsure().then(() => { if (window.schedKick) schedKick(); dkFilesFill(); if (window.gdFilesFill) gdFilesFill(); if (window.mineSoon) mineSoon(); });   // 📦 선물도 실물로
         }
 
         /* 🚪 이동 창 (도련 10-31) : 🏪 기본상품 샵 (가게 안에서는 🚪 내 방) + ☕ 칸 전부 (#moveCafe · 새 칸 = index.html 에 한 줄)

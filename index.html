@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612021747">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612021806">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612021747', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612021806', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -765,12 +765,13 @@
             if (c && c.prod && typeof c.prod === 'object' && c.v) { window.MALANG_PROD = c; window.PROD_FROM = 'dev'; }
             else document.write('<script src="https://malang-img.pages.dev/prod.js"><\/script>'); })();</script>
     <script src="js/prod.js?v=15ac660b02"></script>   <!-- 🧁 상품 목록 읽기 (prodList) -->
+    <script src="js/sched.js"></script>   <!-- 🗓 스케줄 : 처음 선물 이어 하기 · 점검표 (도련 12-02) -->
     <script src="js/gdpic.js?v=1fe396ce5e"></script>   <!-- 🧁 문구 그림 = 상품공방 그림 + 속성 그대로 (gdPic · 앱은 모양을 그리지 않아요) -->
     <script src="js/space.js?v=f6a0bed7af"></script>   <!-- 🏠 공간 : 문구는 하나 · 저장은 공간이 정해요 (진짜 다이어리 = 저장 · 연습장 = 저장 안 함) -->
     <script src="js/gdtry.js?v=8267e85159"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=9d8d47acf2"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
-    <script src="js/drive.js?v=0348b40f29"></script>
-    <script src="js/desk.js?v=cc2ec9ccfd"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/drive.js?v=e8efd4096d"></script>
+    <script src="js/desk.js?v=bfacf1b715"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/roomexit.js?v=64de6cb98b"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskpaint.js?v=491a3a062b"></script>
     <script src="js/deskcustom.js?v=3d7f32a5b4"></script>   <!-- 🎨 소품 꾸미기 창 (색칠 + 불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->   <!-- 🎨 책상 소품 꾸미기 (칠하기 · 이미지 붙이기) -->
@@ -840,7 +841,7 @@
     <script src="js/postroom.js?v=ba8dddddc1"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
     <script src="js/world.js?v=45536256fd"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
     <script src="js/deskgd.js?v=dffbb53528"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
-    <script src="js/desktape.js?v=b08be02bab"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
+    <script src="js/desktape.js?v=310b5218da"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
     <script src="js/deskbook.js?v=99321b7f8c"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
     <script src="js/desklights.js?v=a36c150328"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
@@ -895,7 +896,7 @@
     <!-- 🛡 파일 누락 확인 : 하나라도 못 읽었으면 다이어리를 시작하지 않아서 잘못된 저장을 막아요 -->
     <script>
         (function () {
-            var need = ['uimode', 'prod', 'onlyone', 'drive', 'coll', 'mine', 'app', 'page', 'elements', 'settings', 'patterns', 'pattern-recipe', 'skins', 'bin', 'dyown', 'dyyear', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-render', 'doll-store', 'doll-room', 'doll-move', 'glrun', 'char-move', 'service'];
+            var need = ['uimode', 'prod', 'sched', 'onlyone', 'drive', 'coll', 'mine', 'app', 'page', 'elements', 'settings', 'patterns', 'pattern-recipe', 'skins', 'bin', 'dyown', 'dyyear', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-render', 'doll-store', 'doll-room', 'doll-move', 'glrun', 'char-move', 'service'];
             var loaded = window.MALLANG_LOADED || {};
             var missing = need.filter(function (k) { return !loaded[k]; });
             if (!missing.length) return;

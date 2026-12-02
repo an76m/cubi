@@ -176,11 +176,13 @@
             setItem(k, v) {
                 v = String(v);
                 if (v === 'undefined' || this._m.get(k) === v) return;
+                const old = this._m.has(k) ? this._m.get(k) : null;
                 this._m.set(k, v);
-                if (!this._silent) markDirty(k);
+                if (!this._silent) markDirty(k, old);
             },
             removeItem(k) {
-                if (this._m.delete(k) && !this._silent) markDirty(k);
+                const old = this._m.has(k) ? this._m.get(k) : null;
+                if (this._m.delete(k) && !this._silent) markDirty(k, old);
             },
             /* 드라이브에서 읽어온 값을 '변경됨' 표시 없이 넣기 (null이면 비우기) */
             putLoaded(k, v) { if (v === null || v === undefined) this._m.delete(k); else this._m.set(k, String(v)); },
@@ -195,6 +197,7 @@
             ready: false,      // 설정을 성공적으로 불러온 상태 (이때부터만 업로드 허용)
             local: false,      // 🏠 로그인 없이 이 브라우저 (js/devsave.js) : 드라이브와 똑같이 움직여요
             guest: false, uploading: false, needAuth: false, error: false, lastSaved: null,
+            base: new Map(),   // 🧷 올리기 전 칸마다 '드라이브에 있던 값' (markDirty · savePending · recoverPendingBackup · 도련 12-02)
             rootId: null, wiped: false,   // 🗑 이 창이 본 말랑달콤 폴더 · 지워진 걸 알아챈 뒤 (rootGone · rootReset : 더 올리지 않고 처음 상태로 다시 열기)
             gen: 0,            // 다시 불러오기 할 때마다 증가 (예전 요청의 결과가 뒤늦게 섞이는 것 방지)
             inflight: null,    // 지금 업로드 중인 키
@@ -218,8 +221,9 @@
         let uploadChain = Promise.resolve(true);
         let pendingToken = null;
 
-        function markDirty(key) {
+        function markDirty(key, old) {
             if (drive.guest) { if (typeof LOCAL_TEST !== 'undefined' && LOCAL_TEST && typeof localTestSave === 'function') localTestSave(); updateBadge(); return; }
+            if (!drive.dirtyKeys.has(key) && !drive.base.has(key)) drive.base.set(key, old === undefined ? null : old);   // 🧷 바꾸기 전 값 = 드라이브에 있던 값 (칸마다 · 이어 올릴 때 다른 기기가 이 칸을 고쳤나 보는 기준 · 도련 12-02)
             drive.dirtyKeys.add(key);
             if (drive.ready) {
                 if (!dirtySince) dirtySince = Date.now();
@@ -243,11 +247,16 @@
             if (drive.dirty && drive.ready && !drive.guest) flushUpload();
         };
         window.driveHeld = () => holdN > 0;
+        /* 🗓 꼭 남겨야 하는 것 (처음 선물 할 일 목록 · 도련 12-02) = 기기에 바로 보관 + 곧 올리기 (1분 기다리지 않아요) */
+        window.driveSaveSoon = () => {
+            if (!drive.ready || drive.guest || drive.wiped || drive.stopped || drive.reopening) return;
+            savePending(); clearTimeout(uploadTimer); if (!holdN) uploadTimer = setTimeout(() => flushUpload(), 1500);
+        };
         window.driveLater = fn => { if (holdN) holdQ.push(fn); else fn(); };
         /* 🛟 못 올린 것 이 기기 보관 (도련 11-22) : 바꾼 뒤 3초 쉬면 (계속 바꿔도 10초에 한 번) 브라우저에 보관
            = 앱이 갑자기 꺼져도 (브라우저가 죽음 · 폰이 앱을 끔 · 전원) 다음에 켜면 알아서 올려요 (recoverPendingBackup)
            · 바뀔 때마다 바로는 안 해요 (앱이 느려져요) · 드라이브 올리기 1분은 그대로 (요청 줄이기) · 앱을 내릴 때 · 못 올렸을 때는 예전처럼 바로 */
-        const PEND_MS = 3000, PEND_MAX_MS = 10000;
+        const PEND_MS = 1000, PEND_MAX_MS = 3000;   // 🛟 1초 쉬면 · 계속 바꿔도 3초에 한 번 (도련 12-02 : 3 · 10초 사이에 끄면 빠졌어요)
         let pendTimer = null, pendSince = 0;
         function pendNow() {
             pendTimer = null; pendSince = 0;
@@ -1231,7 +1240,7 @@
             clearTimeout(uploadTimer);
             drive.gen++;
             store.clear();
-            drive.dirtyKeys.clear(); drive.loadedDays.clear(); drive.dayLoads.clear(); drive.dayMeta.clear();
+            drive.dirtyKeys.clear(); drive.base.clear(); drive.loadedDays.clear(); drive.dayLoads.clear(); drive.dayMeta.clear();
             if (settings) Object.keys(settings).forEach(k => { if (isSettingKey(k) && keyFile(k) === 'settings') store.putLoaded(k, JSON.stringify(settings[k])); });
             drive.cafeBase = new Map();
             if (cafe) Object.keys(cafe).forEach(k => { if (keyFile(k) === 'cafe') { store.putLoaded(k, JSON.stringify(cafe[k])); drive.cafeBase.set(k, JSON.stringify(cafe[k])); } });
@@ -1460,7 +1469,7 @@
         /* 지워졌으면 : 메모리 · 임시 보관본에 든 옛 내용을 올리지 않고 처음 상태로 다시 열어요 */
         async function rootReset() {
             drive.wiped = true; clearTimeout(uploadTimer); diag('root', {});
-            drive.dirtyKeys.clear(); clearPending();
+            drive.dirtyKeys.clear(); drive.base.clear(); clearPending();
             const { forget } = await readAllPending(); await forget();
             location.reload();                                                  // 다시 열리면 = 초기화 (freshStart · 알림은 거기서 한 번)
         }
@@ -1488,7 +1497,7 @@
                     const group = isOwnFile(key) ? [key] : Array.from(drive.dirtyKeys).filter(k => !isOwnFile(k) && keyFile(k) === keyFile(key));
                     group.forEach(k => { drive.dirtyKeys.delete(k); done.add(k); });   // 올리는 도중 또 바뀌면 다시 표시됨
                     drive.inflight = key;
-                    try { await driveWriteKey(key, false, new Set(group)); sent.push(isOwnFile(key) ? key : keyFile(key)); }
+                    try { await driveWriteKey(key, false, new Set(group)); sent.push(isOwnFile(key) ? key : keyFile(key)); group.forEach(k => { if (!drive.dirtyKeys.has(k)) drive.base.delete(k); }); }
                     catch (e) {
                         group.forEach(k => drive.dirtyKeys.add(k)); allOk = false;
                         if (e && e.code === 'auth') { authFail = true; break; }
@@ -1859,17 +1868,18 @@
         function savePending() {
             if (drive.wiped) return;
             try {
-                const items = {}, b = {}, bv = {};
+                const items = {}, b = {}, bv = {}, bk = {};
                 drive.dirtyKeys.forEach(k => { items[k] = store.getItem(k); });          // null = 내용을 지운 날
                 if (drive.inflight && !(drive.inflight in items)) items[drive.inflight] = store.getItem(drive.inflight);
                 Object.keys(items).forEach(k => {                                         // 그때 드라이브 파일의 수정 시각 (기기 시계가 아니라 구글 시각)
                     if (isOwnFile(k)) { if (drive.dayMeta.has(k)) b[k] = drive.dayMeta.get(k); }
                     else if (isSettingKey(k)) {
                         const f = drive[KEY_FILES[keyFile(k)].prop]; b[k] = f && f.modifiedTime || '';
+                        if (drive.base.has(k)) bk[k] = drive.base.get(k);                // 🧷 이 칸이 바뀌기 전 드라이브 값
                         if (keyFile(k) === 'cafe' && drive.cafeBase.has(k)) bv[k] = drive.cafeBase.get(k);   // ☕ 합칠 때 기준
                     }
                 });
-                const rec = { savedAt: Date.now(), tab: PEND_TAB, who: pendWho(), items, b, bv };   // who : 어느 계정 · 어느 폴더 것인지
+                const rec = { savedAt: Date.now(), tab: PEND_TAB, who: pendWho(), items, b, bv, bk };   // who : 어느 계정 · 어느 폴더 것인지
                 if (!(window.dvNoSave && dvNoSave())) try { localStorage.setItem(PEND_LS, JSON.stringify(rec)); }   // 🫧 로그인 없이 = 브라우저에 안 남겨요
                 catch (e) { try { localStorage.removeItem(PEND_LS); } catch (x) {} }     // 너무 커서 못 담으면 옛 보관본이 남지 않게 지우고 IndexedDB 만
                 pendTx('readwrite', st => st.put(rec, PEND_TAB));
@@ -1899,13 +1909,14 @@
             };
             if (!recs.length) return { p: null, forget };
             recs.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));               // 오래된 것부터 → 나중 것이 덮어요
-            const p = { savedAt: 0, items: {}, b: {}, bv: {}, at: {} };
+            const p = { savedAt: 0, items: {}, b: {}, bv: {}, bk: {}, at: {} };
             recs.forEach(r => {
                 if (typeof r.items !== 'object') return;
                 Object.keys(r.items).forEach(k => {
                     p.items[k] = r.items[k]; p.at[k] = r.savedAt || 0;
                     if (r.b && k in r.b) p.b[k] = r.b[k]; else delete p.b[k];
                     if (r.bv && k in r.bv) p.bv[k] = r.bv[k]; else delete p.bv[k];
+                    if (r.bk && k in r.bk) p.bk[k] = r.bk[k]; else delete p.bk[k];
                 });
                 p.savedAt = Math.max(p.savedAt, r.savedAt || 0);
             });
@@ -1934,7 +1945,7 @@
             const { p, forget } = await readAllPending();
             if (!p) { await forget(); return; }
             if (!drive.local && !(await getFolder([TOP_FOLDER_NAME], false).catch(() => 'x'))) { await forget(); return; }   // 🗑 말랑달콤 폴더가 없으면 옛 보관본은 버려요 (처음 상태)
-            const B = p.b && typeof p.b === 'object' ? p.b : {}, BV = p.bv && typeof p.bv === 'object' ? p.bv : {};
+            const B = p.b && typeof p.b === 'object' ? p.b : {}, BV = p.bv && typeof p.bv === 'object' ? p.bv : {}, BK = p.bk && typeof p.bk === 'object' ? p.bk : {};
             const safe = [], cafe = [];
             let keep = false;                                                           // 💤 목록을 못 읽어 비교 못 한 칸이 있으면 보관본을 지우지 않아요
             for (const k of Object.keys(p.items)) {
@@ -1963,6 +1974,7 @@
                 if (store.getItem(k) === v) continue;                                   // 내용이 같음 (이미 올라갔어요)
                 if (!dk && keyFile(k) === 'cafe') cafe.push(k);
                 else if (k in B && B[k] === now) safe.push(k);                          // 그 사이 아무도 안 고쳤어요
+                else if (!dk && k in BK && BK[k] === store.getItem(k)) safe.push(k);    // 🧷 파일은 바뀌었어도 이 칸은 그대로 = 이 기기 것을 올려요 (도련 12-02 : 같은 파일의 다른 칸이 먼저 올라가서 통째로 버려지던 구멍)
                 //                                                                         그 사이 다른 기기가 고쳤어요 = ☁ 드라이브 것 그대로 (이 기기 것은 버려요 · 휴지통에도 안 넣어요 · 도련 11-22)
             }
             if (!keep) await forget();
@@ -2115,7 +2127,7 @@
         async function openStop() {
             if (openStopped) return; openStopped = true;
             drive.stopped = true; clearTimeout(uploadTimer); clearTimeout(pendTimer);
-            drive.dirtyKeys.clear(); try { clearPending(); } catch (e) {}       // 못 올린 것은 버려요 (드라이브가 1순위)
+            drive.dirtyKeys.clear(); drive.base.clear(); try { clearPending(); } catch (e) {}       // 못 올린 것은 버려요 (드라이브가 1순위)
             if (window.showMsg) await showMsg('📱 다른 기기에서 말랑달콤을 열었어요.<br>한 번에 한 기기에서만 쓸 수 있어요.<br><span style="font-size:12px;color:#777;">이 기기는 저장을 멈췄어요 · 확인을 누르면 이 기기에서 다시 열어요</span>');
             driveReopen('');
         }
@@ -2204,7 +2216,7 @@
         }
         async function driveReopen(msg) {                                    // ☁ 드라이브 것으로 새로 열기 = 이 기기에서 못 올린 것은 버리고 앱을 다시 열어요 (가장 확실해요)
             drive.reopening = true; clearTimeout(uploadTimer);
-            drive.dirtyKeys.clear(); try { clearPending(); } catch (e) {}
+            drive.dirtyKeys.clear(); drive.base.clear(); try { clearPending(); } catch (e) {}
             if (msg && window.showMsg) await showMsg(msg);
             location.reload();
         }

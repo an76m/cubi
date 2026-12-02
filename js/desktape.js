@@ -49,6 +49,7 @@
         });
         if (did) { write(M); if (window.diag) diag('tapeHeal', {}); }
     }
+    if (window.schedTask) schedTask('마테 정리함 칸', () => { if (!desk() || !who()) return true; if (!T.list || T.who !== who()) { load(); return false; } paint(); return true; });   // 🔧 점검표 : 빈 정리함 칸 되찾기 (heal)
     function paint() {
         if (!desk()) return;
         heal();
