@@ -28,6 +28,7 @@
     /* ---------- 💾 이 기기 보관 (IndexedDB · 계정마다) ---------- */
     let dbP = null;
     function db() {
+        if (window.dvNoSave && dvNoSave()) return Promise.resolve(memIdb('mallang-pgdraft'));   // 🫧 로그인 없이 = 메모리 (도련 12-02)
         if (!dbP) dbP = new Promise(ok => {
             try { const r = indexedDB.open('mallang-pgdraft', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); }
             catch (e) { ok(null); }

@@ -25,6 +25,7 @@
 
         /* ---------- IndexedDB ---------- */
         function collDb() {
+            if (window.dvNoSave && dvNoSave()) return Promise.resolve(memIdb('mallang-coll'));   // 🫧 로그인 없이 = 메모리 (보낼 함 · 도련 12-02)
             if (COLL.db) return COLL.db;
             COLL.db = new Promise(ok => {
                 let r;

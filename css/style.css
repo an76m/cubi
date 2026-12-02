@@ -3872,6 +3872,7 @@ body.dg-on #deskShopGo { box-shadow: 3px 3px 0 #e6dcf8, 0 0 0 3px rgba(245, 165,
 .gate-art .gate-sub { color: #9a6eaa; font-weight: 700; }
 .gate-art .gf-desc { color: #8b6c98; }
 .gate-art .gf-desc i { color: #b39cc2; }
+.gf-desc.gf-main, .gate-art .gf-desc.gf-main { font-size: 14px; font-weight: 800; color: #7a4f8c; }   /* 🔐 첫 화면 설명 한 줄 (도련 12-02 · 잘 보이게) */
 .gate-art .gate-msg { color: #8b6c98; }
 .gate-art .gate-book { border: 1.6px solid #9a6eaa; border-radius: 5px 10px 10px 5px; box-sizing: border-box;
     background: linear-gradient(90deg, rgba(248, 160, 192, .38) 50%, transparent 0) 0 0 / 10px 10px, linear-gradient(rgba(248, 160, 192, .38) 50%, transparent 0) 0 0 / 10px 10px, #fff3ef;

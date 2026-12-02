@@ -211,3 +211,32 @@ document.addEventListener('keydown', e => {
 });
 window.placeAdd = placeAdd; window.placeIn = placeIn; window.placeOut = placeOut;
 function strFp(t) { t = t == null ? '' : String(t); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return t.length + ':' + (h >>> 0).toString(36); }   // FNV-1a
+
+/* 🫧 memIdb(이름) = 메모리 IndexedDB 흉내 (도련 12-02 '로그인 없이 다꾸하기 = 다꾸는 하지만 앱을 끄면 다 날아가요 · 기기 저장 코드는 지우지 말고 브라우저 저장만 막아줘')
+   - 진짜 IndexedDB 와 같은 모양 : db.transaction(이름, 모드) → objectStore → get · put · delete · getAll · getAllKeys · count · clear (요청 = onsuccess · 거래 = oncomplete)
+   - 로그인 없이 쓰는 동안 (dvNoSave()) : 🏠 다꾸 원본 (devsave.js dvDb) · 📚 보낼 함 (coll.js collDb · 사본은 로그인 없이면 원래 안 만들어요) · 💾 다이어리 임시저장 (pagedone.js) · 🎨 그림판 임시보관 (drive.js ppdb) · 📄 내 종이 (own.js ownPdb) · ⏳ 못 올린 것 (drive.js pendDb) 이 진짜 대신 이걸 받아요
+   - 이 창에만 · 새로고침 · 앱을 끄면 사라져요 (빠른 로딩 사본 = 상품 그림 · 목록 등은 그대로 브라우저에) */
+const MEM_IDB = new Map();
+function memIdb(name) {
+    if (!MEM_IDB.has(name)) MEM_IDB.set(name, new Map());
+    const S = MEM_IDB.get(name), st = n => { if (!S.has(n)) S.set(n, Object.assign(new Map(), { ai: 0 })); return S.get(n); };   // ai = 자동 번호 (add · autoIncrement)
+    const nk = k => (typeof k === 'string' ? 's' + k : 'j' + JSON.stringify(k)), cp = v => { try { return v && typeof v === 'object' ? structuredClone(v) : v; } catch (e) { return v; } };
+    return {
+        name, objectStoreNames: { contains: () => true, length: S.size, [Symbol.iterator]: () => S.keys() }, close() {}, createObjectStore: n => st(n),
+        transaction(names, mode) {
+            const t = { mode, oncomplete: null, onerror: null, onabort: null }; let live = 0, done = false;
+            const fin = () => { if (done || live) return; done = true; setTimeout(() => t.oncomplete && t.oncomplete({ target: t }), 0); };
+            const req = f => { const q = { result: undefined, readyState: 'pending', transaction: t }; live++; queueMicrotask(() => { try { q.result = f(); } catch (e) { q.error = e; } q.readyState = 'done'; if (q.error) { q.onerror && q.onerror({ target: q }); } else q.onsuccess && q.onsuccess({ target: q }); live--; queueMicrotask(fin); }); return q; };
+            t.objectStore = n => { const m = st(n); return {
+                get: k => req(() => { const e = m.get(nk(k)); return e ? cp(e[1]) : undefined; }),
+                put: (v, k) => req(() => { if (k === undefined) k = ++m.ai; m.set(nk(k), [k, cp(v)]); return k; }), add: (v, k) => req(() => { if (k === undefined) k = ++m.ai; m.set(nk(k), [k, cp(v)]); return k; }),
+                openCursor: () => { const L = [...m.values()]; let i = 0; const q = { result: null, transaction: t }; live++;   // 차례로 (c.continue)
+                    const step = () => queueMicrotask(() => { const e = L[i++]; q.result = e ? { key: e[0], primaryKey: e[0], value: cp(e[1]), continue: step } : null; q.onsuccess && q.onsuccess({ target: q }); if (!e) { live--; queueMicrotask(fin); } }); step(); return q; },
+                delete: k => req(() => { m.delete(nk(k)); }), clear: () => req(() => { m.clear(); }), count: () => req(() => m.size),
+                getAll: () => req(() => [...m.values()].map(e => cp(e[1]))), getAllKeys: () => req(() => [...m.values()].map(e => e[0])) }; };
+            queueMicrotask(fin); return t;
+        }
+    };
+}
+window.memIdb = memIdb;
+

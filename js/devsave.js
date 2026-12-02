@@ -13,11 +13,13 @@
 
         const DV_MODE = 'malang_dev_mode';                 // 'idb' (이 브라우저 저장공간) · 없으면 쓰지 않음
         const DV_DB = 'malang-device', DV_TOP = '말랑달콤';
-        const V = { on: false, mode: '', idx: new Map(), stale: false, last: 0 };
+        const V = { on: false, mode: '', idx: new Map(), stale: false, last: 0, mem: true };   // mem = 🫧 브라우저에 저장하지 않아요 (도련 12-02 '로그인 없이 = 앱을 끄면 다 날아가요' · false 로 바꾸면 예전처럼 이 브라우저 IndexedDB)
+        window.dvNoSave = () => !!(V.mem && (V.on || V.mode));          // 🫧 지금 로그인 없이 쓰는 중 = 이 기기 임시저장들도 메모리로 (util.js memIdb)
 
         /* ---------- 작은 저장소 (IndexedDB) : vmeta 파일 정보 · vdata 내용 ---------- */
         let dvDbP = null;
         function dvDb() {
+            if (V.mem) return Promise.resolve(memIdb(DV_DB));             // 🫧 메모리 (이 창에만)
             if (!dvDbP) dvDbP = new Promise((ok, no) => {
                 let r; try { r = indexedDB.open(DV_DB, 2); } catch (e) { no(e); return; }
                 r.onupgradeneeded = () => {
@@ -197,7 +199,7 @@
             hideGate(); updateBadge();
             setTimeout(dvKeepNote, 1200);                                   // 📔 아이폰 · 아이패드 · 맥 사파리 = 일기를 지켜 주세요
             try { await postLoginTasks(); } catch (e) {}
-            if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   // 지우지 말아 주세요 (묻는 창 없이 되는 브라우저만)
+            if (!V.mem && navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   // 지우지 말아 주세요 (묻는 창 없이 되는 브라우저만)
         }
         /* 📔 일기를 지켜 주세요 (도련 11-17) : 로그인 없이 + 애플 웹킷(아이폰 · 아이패드 · 맥 사파리 · 앱으로 열지 않음) = 7일 넘게 안 열면 브라우저가 지울 수 있어요
              - 다꾸한 장이 있을 때만 (처음 받은 선물만 있으면 안 띄워요) · 하루 한 번 (malang_keep_day) · 화면 가운데 크게 · 📲 앱으로 설치 · ☁ 구글로 이동 · 닫기
@@ -216,7 +218,7 @@
         }
         function dvKeepNote(force) {
             try {
-                if (!V.on || !window.insWebkitCap || !insWebkitCap()) return false;
+                if (!V.on || V.mem || !window.insWebkitCap || !insWebkitCap()) return false;   // 🫧 메모리면 지킬 게 없어요
                 const n = dvDiaryCount(); if (!n) return false;
                 const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
                 if (!force && localStorage.getItem(DV_KEEP) === today) return false;
@@ -241,6 +243,7 @@
 
         /* '로그인 없이 다꾸하기' → 묻는 창 없이 바로 이 브라우저 저장공간(idb)으로 시작 → 💻 책상 · 📱 겉표지 (도련 10-28 · "어디에 둘까요?" 창 없앰) */
         async function dvChoose() {
+            V.mode = 'idb';                                                 // 🫧 고르자마자 = 이 기기 임시저장들도 메모리로
             try { await dvDb(); } catch (e) { enterGuestMode(); showMsg('⚠ 이 브라우저에서는 저장할 수 없어서 구경만 할 수 있어요.<br><span style="font-size:12px;color:#777;">시크릿 모드라면 일반 창으로 열어 주세요.</span>'); return; }
             dvSetMode('idb'); showGate('wait', '📔 다이어리를 펴는 중…');
             try { localStorage.removeItem('gdrive_authed'); } catch (e) {}   // 🚪 마지막에 고른 쪽으로 : 로그인 없이를 골랐으면 다음에도 첫 화면 (구글 자동 로그인 안 함)

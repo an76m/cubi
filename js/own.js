@@ -678,7 +678,7 @@
            el : 붙은 페이지 요소 (다른 기기에서 이미 쓴 칸이면 페이지에서 빼요) */
         /* 📄 완료 전 모조지 = 남은 종이 그림을 이 기기(IndexedDB)에 · 종이마다 마지막 것 하나 (도련 11-14) */
         let ownPdbP = null;
-        const ownPdb = () => ownPdbP || (ownPdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ownpaper', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));
+        const ownPdb = () => (window.dvNoSave && dvNoSave()) ? Promise.resolve(memIdb('mallang-ownpaper')) : ownPdbP || (ownPdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ownpaper', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));   // 🫧 로그인 없이 = 메모리 (도련 12-02)
         async function ownPdTx(mode, fn) { const d = await ownPdb(); if (!d) throw new Error('idb'); return new Promise((ok, no) => { try { const t = d.transaction('d', mode), r = fn(t.objectStore('d')); t.oncomplete = () => ok(r ? r.result : true); t.onerror = t.onabort = () => no(t.error); } catch (e) { no(e); } }); }
         const ownPdKey = id => (O.kw || ownWho()) + '|' + id;
         const OWN_PC = new Map();                                                // 📄 남은 종이 그림 (이 기기 · 방금 것 기억 = 임시보관 때 기다리지 않고 바로 담아요)

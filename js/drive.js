@@ -1544,7 +1544,7 @@
         /* 📱 태블릿 그림판 💾 임시보관 = 이 기기에만 (도련 11-14 · 다이어리 임시보관과 같게) : IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 저장 (js/padpaint.js)
            드라이브에는 임시보관 파일이 없어요 → 앱을 열 때 드라이브를 묻지 않아요 (예전 '도안/작업중-' 찾기는 없앴어요 · 도련 11-17 · 쓸데없는 요청 1번) */
         let ppdbP = null;
-        const ppdb = () => ppdbP || (ppdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ppdraft', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));
+        const ppdb = () => (window.dvNoSave && dvNoSave()) ? Promise.resolve(memIdb('mallang-ppdraft')) : ppdbP || (ppdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ppdraft', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));   // 🫧 로그인 없이 = 메모리 (도련 12-02)
         async function ppdTx(mode, fn) { const d = await ppdb(); if (!d) throw new Error('이 기기에 저장할 수 없어요'); return new Promise((ok, no) => { try { const t = d.transaction('d', mode), r = fn(t.objectStore('d')); t.oncomplete = () => ok(r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error('idb')); } catch (e) { no(e); } }); }
         const ppdKey = k => pendWho() + '|' + k;
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
@@ -1837,6 +1837,7 @@
         const PEND_LS = PENDING_KEY + ':' + PEND_TAB;
         let pendDbP = null;
         function pendDb() {
+            if (window.dvNoSave && dvNoSave()) return Promise.resolve(memIdb('mallang-pending'));   // 🫧 로그인 없이 = 메모리
             if (!pendDbP) pendDbP = new Promise(ok => {
                 try {
                     const r = indexedDB.open('mallang-pending', 1);
@@ -1869,7 +1870,7 @@
                     }
                 });
                 const rec = { savedAt: Date.now(), tab: PEND_TAB, who: pendWho(), items, b, bv };   // who : 어느 계정 · 어느 폴더 것인지
-                try { localStorage.setItem(PEND_LS, JSON.stringify(rec)); }
+                if (!(window.dvNoSave && dvNoSave())) try { localStorage.setItem(PEND_LS, JSON.stringify(rec)); }   // 🫧 로그인 없이 = 브라우저에 안 남겨요
                 catch (e) { try { localStorage.removeItem(PEND_LS); } catch (x) {} }     // 너무 커서 못 담으면 옛 보관본이 남지 않게 지우고 IndexedDB 만
                 pendTx('readwrite', st => st.put(rec, PEND_TAB));
             } catch (e) { /* 임시 보관은 포기하고 업로드만 시도 */ }
