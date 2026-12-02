@@ -359,7 +359,7 @@
             el.querySelector('.bc-pn').textContent = n ? `${Math.min(i + 1, n)} / ${n} 단계` : '';
         }
         function bcProgOff() { if (BCP.el) { BCP.el.remove(); BCP.el = null; } removeEventListener('beforeunload', BCP.leave); }
-        /* 고른 칸 지우기 (지우기 목록 · 🧹 앱 정리하기 · 🚪 로그아웃 때 같이 씀) : S(id) = 그 칸을 지울지 */
+        /* 고른 칸 지우기 (📊 상황판 지우기 목록 · 🧹 앱 정리하기 · 🚪 로그아웃 지우기는 12-02 없앴어요) : S(id) = 그 칸을 지울지 */
         async function bcRunSel(G, S, title) {
             const delDb = n => bcWait(new Promise(r => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); }), 3000);
             const clr = (db, sts) => Promise.all(sts.map(st => bcTx(db, st, 'readwrite', o => o.clear())));
@@ -386,35 +386,6 @@
         async function bcFlush() {                                                // ☁ 지우기 전에 못 올린 것 먼저 (최대 15초)
             try { if (typeof drive !== 'undefined' && drive.ready && !drive.guest && drive.dirty && typeof flushUpload === 'function') { bcProg('☁ 드라이브에 먼저 올리는 중', '바뀐 내용을 잃지 않게 올리고 지워요 (최대 15초)'); await Promise.race([flushUpload(), new Promise(r => setTimeout(r, 15000))]); } } catch (e) {} finally { bcProgOff(); }
         }
-        /* 🧹 앱 정리하기 (12-02 : 설정 버튼은 없앴어요 · 앱이 스스로 고쳐요 = index.html 🩹 · 손으로는 📊 상황판 지우기 목록) (도련 11-20 · 예전 이름 '앱 새로 받기' · 도련 11-19 · 1318 · 사용자용은 이것 하나 · 자세한 지우기 목록은 📊 상황판 → 브라우저 저장)
-           코드가 꼬였을 때 : 📦 앱 코드 보관함 · 업데이트 장치 + 🖼 읽어 둔 스티커 · 목록 · 드라이브 읽기 기억만 지우고 새로 열어요
-           ⚠ 못 올린 것 · 완료 전 임시보관 · 로그인 없이 쓴 일기 · 로그인 · 화면 기억은 그대로 */
-        async function appRefresh() {
-            if (!await showAsk('🧹 <b>앱 정리하기</b><br><small style="color:#777">화면이 이상하거나 잘 안 될 때 눌러요.<br>내 일기 · 스티커는 그대로예요.</small>', '정리하기', '취소')) return;
-            await bcFlush();
-            bcProg('🧹 살펴보는 중', '잠깐만 기다려요');
-            let G; try { G = await bcScan(); } finally { bcProgOff(); }
-            const S = id => (id === 'app' || id === 'cache') && !!(G[id] && G[id].n);
-            await bcRunSel(G, S, '🧹 앱 정리하는 중');
-            bcProg('✅ 다 정리했어요', '앱을 다시 여는 중이에요', 1, 1);
-            await new Promise(r => setTimeout(r, 600));
-            removeEventListener('beforeunload', BCP.leave);
-            location.reload();
-        }
-        /* 🚪 로그아웃 때 '이 기기에 남은 내 기록도 지우기' (도련 11-19 · 1318 · js/drive.js driveLogout 이 불러요)
-           지워요 : 읽어 둔 스티커 · 목록 · 이 기기 화면 기억 · 문제 기록 · 로그인 기억 / 남겨요 : 앱 코드 (내 기록이 아니에요) · 못 올린 것 · 로그인 없이 쓴 일기 · 게스트
-           📝 완료 전 임시보관 (이 기기에만 있어요) 이 있으면 한 번 더 물어요 → 지우기 / 남기기 */
-        async function logoutClear() {
-            await bcFlush();
-            bcProg('🚪 살펴보는 중', '이 기기에 남은 것을 세고 있어요');
-            let G; try { G = await bcScan(); } finally { bcProgOff(); }
-            let draft = false;
-            if (G.draft && G.draft.n) draft = await showAsk(`📝 <b>완료 전 작업이 ${G.draft.n}개 있어요</b><br><small style="color:#777">그리던 도안 · 완료 전 페이지는 이 기기에만 있어요.<br>지우면 되살릴 수 없어요.</small>`, '같이 지우기', '남겨 두기');
-            const K = ['cache', 'pref', 'diag', 'login'].concat(draft ? ['draft'] : []);
-            const S = id => K.includes(id) && !!(G[id] && G[id].n);
-            await bcRunSel(G, S, '🚪 이 기기 기록 지우는 중');
-            bcProgOff();
-        }
         async function clearBrowserStore() {
             bcProg('🧹 살펴보는 중', '이 브라우저에 남은 것을 세고 있어요');
             let G; try { G = await bcScan(); } finally { bcProgOff(); }
@@ -440,7 +411,7 @@
             removeEventListener('beforeunload', BCP.leave);                      // 새로 열 때는 묻지 않아요
             location.reload();
         }
-        window.clearBrowserStore = clearBrowserStore; window.appRefresh = appRefresh; window.logoutClear = logoutClear; window.bcProg = bcProg; window.bcProgOff = bcProgOff;   // 🧹 자세한 목록 = 📊 상황판 (js/dash.js) 에서만
+        window.clearBrowserStore = clearBrowserStore; window.bcProg = bcProg; window.bcProgOff = bcProgOff;   // 🧹 자세한 목록 = 📊 상황판 (js/dash.js) 에서만
         /* 🧾 문제 기록 보기 = 📊 백엔드 상황판 🧾 기록 탭으로 옮겼어요 (도련 11-19 · 1316 "사용자가 볼 필요 없잖아" · js/dash.js) */
 
 
