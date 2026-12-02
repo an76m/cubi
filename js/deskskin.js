@@ -239,12 +239,11 @@
         const DS_UNDER = 'diary_desk_under', DS_UNDER_L = 'malang_desk_under';
         const dsUnderGet = () => prefGet(DS_UNDER, DS_UNDER_L) === 'bg' ? 'bg' : 'top';
         function dsUnderDraw() {
-            const v = dsUnderGet();
+            const m = window.dkMatUnder ? dkMatUnder() : null, v = m ? 'top' : dsUnderGet();   // 🍭 장패드가 깔려 있으면 설정과 상관없이 장패드 무늬 (js/desk.js dkMatUnder)
             document.documentElement.classList.toggle('dk-under-top', v === 'top');
             document.querySelectorAll('#dsUnderPick [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
             const el = document.getElementById('dkUnder'); if (!el) return;
             const t = dsOn(dsCur(), 'top'), c = t ? dsCat(t) : null, k = (typeof DK !== 'undefined' && (DK.bs || DK.s)) || 1;
-            const m = v === 'top' && window.dkMatUnder ? dkMatUnder() : null;   // 🍭 깔개 위 다이어리 = 깔개 무늬 (js/desk.js dkMatUnder)
             if (m) { el.style.background = `url("${m.src}") 0 0 / ${(m.w * k).toFixed(1)}px ${(m.h * k).toFixed(1)}px repeat`; return; }
             el.style.background = !c ? '' : c.img && c.iw && c.ih ? `url("${c.img}") 0 0 / ${(c.iw * k).toFixed(1)}px ${(c.ih * k).toFixed(1)}px repeat ${(c.t && c.t[0]) || ''}` : (c.t && c.t[0]) || '';   // 바탕색 = 윗면 색 (책상 모드 바탕 --dku-c)
         }
@@ -254,7 +253,7 @@
             let c = '#f8d1de', i = 'none', s = 'auto', p = '0 0', r = 'repeat';
             try {
                 dsUnderDraw();
-                const el = dsUnderGet() === 'top' ? document.getElementById('dkUnder') : (document.querySelector('.bg-pattern-layer') && H.classList.contains('bg-pattern-on') ? document.querySelector('.bg-pattern-layer') : null);
+                const el = document.documentElement.classList.contains('dk-under-top') ? document.getElementById('dkUnder') : (document.querySelector('.bg-pattern-layer') && H.classList.contains('bg-pattern-on') ? document.querySelector('.bg-pattern-layer') : null);
                 if (el) { const cs = getComputedStyle(el); c = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : c; i = cs.backgroundImage || 'none'; s = cs.backgroundSize || 'auto'; p = cs.backgroundPosition || '0 0'; r = cs.backgroundRepeat || 'repeat'; }
                 else if (dsUnderGet() === 'bg') c = getComputedStyle(document.body).backgroundColor || c;
             } catch (e) { console.warn('🪵 책상 모드 바탕', e); }

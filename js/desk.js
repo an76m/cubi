@@ -83,13 +83,9 @@
                 if (isFinite(x) && isFinite(y)) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
             });
         }
-        window.dkMatUnder = () => {
-            const st = document.getElementById('deskStage'), v = st && st.querySelector('.dk-vol.cur'); if (!v) return null;
-            const box = e => [parseFloat(e.style.left), parseFloat(e.style.top), parseFloat(e.style.width), parseFloat(e.style.height)];
-            const [l, t, w, h] = box(v), cx = l + w / 2, cy = t + h * .75;
-            const m = [...st.querySelectorAll('.desk-item.flat')].filter(e => { const [L, T, W, H] = box(e); return cx >= L && cx <= L + W && cy >= T && cy <= T + H; })
-                .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0)).map(e => dkDef(e).mat).find(Boolean);
-            return m || null;
+        window.dkMatUnder = () => {                                              // 깔개는 늘 다이어리 밑이라 책상에 있으면 바로 그 무늬 (맨 앞 것)
+            const st = document.getElementById('deskStage'); if (!st) return null;
+            return [...st.querySelectorAll('.desk-item.flat')].sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0)).map(e => dkDef(e).mat).find(Boolean) || null;
         };
         const DK_SNAP = 'malang_desk_snap';
         const dkGet = lsGet, dkSet = lsSet;                                     // 🧰 js/util.js
