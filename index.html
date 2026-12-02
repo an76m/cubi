@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612012315">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612021454">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612012315', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612021454', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -43,7 +43,7 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=3889dd54c4" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=031ddba0d1">
+    <link rel="stylesheet" href="css/style.css?v=ae39f15597">
     <link rel="stylesheet" href="css/dakku.css?v=32aed59058">
     <link rel="stylesheet" href="css/anime.css?v=5a8f372281">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
@@ -123,11 +123,13 @@
             <!-- 속페이지 -->
             <div class="page inner-page" id="innerPage" style="display:none;">
                 <div class="page-header" id="pageHeader">
+                    <button type="button" class="page-nav-btn page-rot" data-r="-1" title="왼쪽으로 돌리기 (90°)" aria-label="다이어리 왼쪽으로 돌리기" onclick="window.dyTurn && dyTurn(-1)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 10a8 8 0 1 1 2 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4.5v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button type="button" class="page-nav-btn page-side on" data-s="l" title="왼쪽 페이지" aria-label="왼쪽 페이지" aria-pressed="true" onclick="dvToggle(dvDev(), 'l')"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity=".9" stroke="currentColor" stroke-width="1.8"/><rect x="12.8" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity="0" stroke="currentColor" stroke-width="1.8"/></svg></button>   <!-- 📖 왼쪽 · 오른쪽 페이지 스위치 (js/skins.js dvToggle · 도련 10-29) -->
                     <button type="button" class="page-nav-btn page-arrow" title="이전 날" aria-label="이전 날" onclick="changeDate(-1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <span class="page-date-wrap"><button type="button" class="page-cal-btn" title="한 달 모아보기" aria-label="한 달 모아보기" onclick="window.openMonth && openMonth()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.8" rx="4" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2.2"/><path d="M3.2 10.4h17.6M8.2 2.8v4.4M15.8 2.8v4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><g fill="currentColor"><circle cx="8" cy="14.4" r="1.2"/><circle cx="12" cy="14.4" r="1.2"/><circle cx="16" cy="14.4" r="1.2"/></g></svg></button><span id="pageDateDisplay" class="page-date-btn" role="button" tabindex="0" title="한 달 모아보기 · 📕 펼침면 수 ↔ 날짜" onclick="window.dkTap ? dkTap() : window.openMonth && openMonth()">2026. 09. 30 (수)</span><button type="button" class="page-search-btn" title="일기 검색" aria-label="일기 검색" onclick="window.openSearch ? openSearch() : comingSoon('🔍 검색')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="6.3" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2.4"/><line x1="15" y1="15" x2="20.6" y2="20.6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></span>
                     <button type="button" class="page-nav-btn page-arrow" title="다음 날" aria-label="다음 날" onclick="changeDate(1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button type="button" class="page-nav-btn page-side on" data-s="r" title="오른쪽 페이지" aria-label="오른쪽 페이지" aria-pressed="true" onclick="dvToggle(dvDev(), 'r')"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity="0" stroke="currentColor" stroke-width="1.8"/><rect x="12.8" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity=".9" stroke="currentColor" stroke-width="1.8"/></svg></button>
+                    <button type="button" class="page-nav-btn page-rot" data-r="1" title="오른쪽으로 돌리기 (90°)" aria-label="다이어리 오른쪽으로 돌리기" onclick="window.dyTurn && dyTurn(1)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19.5 10a8 8 0 1 0-2 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4.5v5.5h-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 </div>
                 <div class="canvas-area" id="canvasArea"></div>
                 <div id="driveBadge" class="drive-badge" onclick="onBadgeClick()"></div>
@@ -776,7 +778,7 @@
     <script src="js/mine.js?v=abd265a47e"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
     <script src="js/sound.js?v=b762fb2db0"></script>
     <script src="js/app.js?v=cc740d389e"></script>
-    <script src="js/page.js?v=482a3e92dc"></script>
+    <script src="js/page.js?v=a2ca6cc14d"></script>
     <script src="js/elements.js?v=418f232f84"></script>
     <script src="js/tapmenu.js?v=991f87343e"></script>
     <script src="js/settings.js?v=b907894941"></script>

@@ -450,11 +450,11 @@
             return x >= r.right - z ? 1 : x <= r.left + z ? -1 : 0;
         }
         /* 🔄 다이어리 돌리기 (도련 11-28 '현실처럼 돌려서 다꾸' · 2D 툴처럼 보기만 돌려요 · 붙인 것 · 저장은 그대로)
-           - 네 모서리(종이 밖 테두리 + 안쪽 조금 · .dr-h)를 잡고 끌면 돌아가요 → 놓으면 가까운 90도에 착 · 화면에 맞게 살짝 작아져요
+           - 📅 날짜바 양 끝 ↺ ↻ 버튼 = 누를 때마다 90도 (도련 12-02 · 모서리 잡고 돌리기는 지웠어요) · 👆👆 두 손가락 비틀기 = 놓으면 가까운 90도 · 옆으로 누우면 화면에 맞게 살짝 작아져요
            - 돌아가는 점 = 종이(#canvasArea) 가운데 · 화면 → 종이 바꾸기는 여기 하나 : dyIn(화면 점 → 안 돌린 점) · dyOut(거꾸로) · dyVec(움직인 거리 → 종이 px) · dyRect(상자 · 너비 ÷ offsetWidth = 배율)
            - 지금 맞춘 것 = 📌 스티커 붙이기 · 옮기기 · 늘이기 · ✏️ 펜 · 그 밖의 문구는 돌린 동안 막아요 (gdHold) · 페이지 넘기기 · 바인더 꺼내기도 쉬어요
            - 기억하지 않아요 (겉표지를 덮으면 바로 · 앱을 켜면 늘 똑바로) */
-        const DRT = { a: 0, s: 1, t: [0, 0], drag: null };
+        const DRT = { a: 0, s: 1, t: [0, 0] };
         const drW = () => document.getElementById('diaryWrapper');
         function drVis() {                                                      // 돌아가는 상자 = 보이는 종이 (📱 한 쪽 보기 = 종이 ∩ 책 · 두 상자 모두 같이 돌아서 겹친 곳 가운데는 그대로)
             const c = document.getElementById('canvasArea'), b = document.getElementById('diaryBook'), r = c && c.getBoundingClientRect(); if (!r || !r.width) return null;
@@ -515,44 +515,20 @@
             const cx = Math.min(window.innerWidth - 20 - hw, Math.max(20 + hw, P0[0]));   // 가로는 그 자리 그대로 (화면 밖이면 안으로)
             return { s: sc, t: [Math.round(cx - P0[0]), Math.round(cy - P0[1])] };
         }
-        function drPlace() {                                                    // 모서리 손잡이 = 다이어리 판(.dy-cov) 네 모서리
-            const ip = document.getElementById('innerPage'); if (!ip || DRT.drag) return;
-            let h = document.getElementById('drH');
-            if (!h) { h = document.createElement('div'); h.id = 'drH'; h.className = 'dr-h'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = ['tl', 'tr', 'bl', 'br'].map(c => `<i class="${c}"></i>`).join(''); h.addEventListener('pointerdown', drDown); }
-            if (h.parentNode !== ip) ip.appendChild(h);
-            drTwist();
-            const cov = ip.querySelector('#dyBack > .dy-cov') || document.getElementById('canvasArea'); if (!cov) return;
-            if (!DRT.a) { drOrigin(); drHy0(); }
-            const a = dyRect(ip), k = a.width / (ip.offsetWidth || a.width) || 1; let b = dyRect(cov);
-            const bk = document.getElementById('diaryBook'), cv = document.getElementById('canvasArea');
-            if (bk && cv && bk.classList.contains('dy-one')) {                    // 📱 한 쪽 보기 = 보이는 쪽 (종이 ∩ 책) + 판 둘레만큼
-                const c = dyRect(cv), o = dyRect(bk), L = Math.max(c.left, o.left), R = Math.min(c.right, o.right);
-                b = { left: L - (c.left - b.left), right: R + (b.right - c.right), top: b.top, bottom: b.bottom }; b.width = b.right - b.left; b.height = b.bottom - b.top;
-            }
-            Object.assign(h.style, { left: ((b.left - a.left) / k).toFixed(1) + 'px', top: ((b.top - a.top) / k).toFixed(1) + 'px', width: (b.width / k).toFixed(1) + 'px', height: (b.height / k).toFixed(1) + 'px' });
+        function drPlace() {                                                    // 돌리기 준비 (두 손가락 비틀기 · 돌아가는 점) · 모서리 손잡이는 지웠어요 (도련 12-02)
+            const ip = document.getElementById('innerPage'); if (!ip) return;
+            drTwist(); if (!DRT.a) { drOrigin(); drHy0(); }
         }
         function drLetGo() { try { if (window.gdLetGo) gdLetGo(); if (window.skLetGo) skLetGo(); if (window.penRest) penRest(); } catch (e) {} }
-        function drDown(e) {
-            if (!e.target.closest('.dr-h > i') || !isCoverOpen || turn || (e.pointerType === 'mouse' && e.button !== 0)) return;
-            e.preventDefault(); e.stopPropagation(); drLetGo();
-            if (!DRT.a) { drOrigin(); drHy0(); }
-            const P = drPivot(); DRT.drag = { id: e.pointerId, P, a0: Math.atan2(e.clientY - P.y, e.clientX - P.x) * 180 / Math.PI, b0: DRT.a, el: e.target };
-            try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
-            drW().classList.add('dr-on');
-            e.target.addEventListener('pointermove', drMove); e.target.addEventListener('pointerup', drUp); e.target.addEventListener('pointercancel', drUp);
-        }
-        function drMove(e) {
-            const d = DRT.drag; if (!d || e.pointerId !== d.id) return;
-            const a = Math.atan2(e.clientY - d.P.y, e.clientX - d.P.x) * 180 / Math.PI; let da = a - d.a0; da = ((da + 540) % 360) - 180;
-            drApply(d.b0 + da, DRT.s, false);
-        }
-        function drUp(e) {
-            const d = DRT.drag; if (!d || e.pointerId !== d.id) return;
-            ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => d.el.removeEventListener(t, [drMove, drUp, drUp][i]));
-            DRT.drag = null; drW().classList.remove('dr-on');
-            const to = d.b0 + Math.round((DRT.a - d.b0) / 90) * 90, n = ((to % 360) + 360) % 360, f = drFit(n);
+        function drSnap(to) {                                                   // 그 각도로 착 (90도씩 · 화면에 맞게 크기 · 0.3초 뒤 0~359 로 정리)
+            const n = ((to % 360) + 360) % 360, f = drFit(n);
             drApply(to, f.s, true, f.t);
-            setTimeout(() => { if (DRT.drag) return; drApply(n, f.s, false); drPlace(); if (typeof positionTextPanel === 'function') positionTextPanel(); if (window.bdSync) bdSync(); }, 300);
+            setTimeout(() => { if (drTw) return; drApply(n, f.s, false); drPlace(); if (typeof positionTextPanel === 'function') positionTextPanel(); if (window.bdSync) bdSync(); }, 300);
+        }
+        function drTurn(dir) {                                                  // 🔄 날짜바 ↺ (-1) · ↻ (+1) = 90도씩 (도련 12-02)
+            if (!isCoverOpen || turn) return; drLetGo();
+            if (!DRT.a) { drOrigin(); drHy0(); }
+            drSnap(Math.round(DRT.a / 90) * 90 + 90 * dir);
         }
         /* 👆👆 두 손가락으로 비틀기 (빈 종이 · 판 위 · 스티커 · 문구 위는 그것만) : 15도 넘게 비틀면 돌기 시작 → 놓으면 90도 맞춤 */
         let drTw = null;
@@ -560,8 +536,8 @@
         function drTwist() {
             const w = drW(); if (!w || w._drTw) return; w._drTw = 1;
             w.addEventListener('touchstart', e => {
-                if (!isCoverOpen || turn || e.touches.length !== 2 || DRT.drag) { if (e.touches.length !== 2) drTw = null; return; }
-                if ([...e.touches].some(t => t.target.closest && t.target.closest('.element-box, .bd-tool, button, textarea, input, .dr-h'))) return;
+                if (!isCoverOpen || turn || e.touches.length !== 2) { if (e.touches.length !== 2) drTw = null; return; }
+                if ([...e.touches].some(t => t.target.closest && t.target.closest('.element-box, .bd-tool, button, textarea, input'))) return;
                 drTw = { a0: drAng(e.touches), b0: DRT.a, on: false };
             }, { passive: true });
             w.addEventListener('touchmove', e => {
@@ -574,14 +550,12 @@
             }, { passive: false });
             const end = e => {
                 if (!drTw || e.touches.length >= 2) return; const t = drTw; drTw = null; if (!t.on) return;
-                const to = t.b0 + Math.round((DRT.a - t.b0) / 90) * 90, n = ((to % 360) + 360) % 360, f = drFit(n);
-                drApply(to, f.s, true, f.t);
-                setTimeout(() => { if (DRT.drag || drTw) return; drApply(n, f.s, false); drPlace(); if (typeof positionTextPanel === 'function') positionTextPanel(); if (window.bdSync) bdSync(); }, 300);
+                drSnap(t.b0 + Math.round((DRT.a - t.b0) / 90) * 90);
             };
             w.addEventListener('touchend', end); w.addEventListener('touchcancel', end);
         }
         function drReset() { if (DRT.a || DRT.s !== 1) { drApply(0, 1, false, [0, 0]); if (window.bdSync) bdSync(); } }
-        window.dyRotSet = a => { if (!DRT.a) { drOrigin(); drHy0(); } const f = drFit(a); drApply(a, f.s, false, f.t); drPlace(); };   // 🧪 시험용 (바로 돌려 놓기)
+        window.dyTurn = drTurn; window.dyRotSet = a => { if (!DRT.a) { drOrigin(); drHy0(); } const f = drFit(a); drApply(a, f.s, false, f.t); drPlace(); };   // 🧪 시험용 (바로 돌려 놓기)
         window.dyIn = dyIn; window.dyOut = dyOut; window.dyVec = dyVec; window.dyRect = dyRect; window.dyRot = dyRot; window.dyScale = dyScale; window.drPlace = drPlace;
         function setupCurlDrag() {
             const wrapper = document.getElementById('diaryWrapper');
@@ -589,7 +563,7 @@
             CURL = bookTurner({
                 el: wrapper, pt: e => dyIn(e.clientX, e.clientY),   // 🔄 돌린 다이어리 = 종이 방향으로 끌어요
                 grab: e => {                                                     // 펼친 뒤엔 끝을 잡아야 · 겉표지는 어디든 (그림 · 글 · 버튼 위는 안 넘겨요)
-                    if (turn || DRT.drag || e.target.closest('.element-box, button, textarea, input, select, .dr-h')) return false;   // 🔄 모서리 손잡이는 안 넘겨요
+                    if (turn || e.target.closest('.element-box, button, textarea, input, select')) return false;
                     if (!isCoverOpen && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }   // 🔘 스트랩이 잠겨 있으면 안 열려요 (js/dyyear.js)
                     const edge = isCoverOpen ? curlEdgeAt(dyIn(e.clientX, e.clientY)[0], book) : 0;   // 🔄 돌린 다이어리 = 종이 끝 기준 (현실처럼)
                     return isCoverOpen && !edge ? false : edge;
