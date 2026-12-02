@@ -328,6 +328,7 @@
             if (!t) return;
             const g = bookCurlAt(t.W, d, t.dir, t.edgeL);
             t.d = g.d;
+            if (t.isCover) bgReveal(t.W ? g.d / t.W : 0);                       // 🪑 표지를 넘기는 만큼 책상 → 바탕 (도련 12-02)
             t.flap.style.display = t.shadow.style.display = g.show ? 'block' : 'none';
             t.flap.style.width = g.fw + 'px'; t.shadow.style.width = g.sw + 'px';
             t.pageEl.style.clipPath = g.clip;
@@ -383,7 +384,16 @@
             t.pageEl.style.clipPath = '';
             setTimeout(() => { if (layoutDirty) refreshLayout(); }, 0);
             turn = null;
+            if (t.isCover) bgReveal(null);                                       // 다 넘겼으면 바탕 · 덜 넘겼으면 책상 (dkBgSync)
             updateTextPanel();
+        }
+        /* 🪑 📖 책상 모드 : 표지를 넘기는 만큼 책상이 걷히고 바탕(책상판 · 장패드 · 배경지)이 깔려요 (도련 12-02 : 다 펼친 뒤 한꺼번에 X)
+           p = 0 ~ 1 (넘긴 만큼) · null = 끝 (html.dk-bgrev 지우고 dkBgSync 가 마지막 모습) · css/style.css html.dk-bgrev */
+        function bgReveal(p) {
+            const H = document.documentElement;
+            if (p == null) { H.classList.remove('dk-bgrev'); H.style.removeProperty('--dk-open'); if (window.dkBgSync) dkBgSync(); return; }
+            if (!(UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing'))) return;
+            H.style.setProperty('--dk-open', Math.max(0, Math.min(1, p)).toFixed(3)); H.classList.add('dk-bgrev');
         }
 
         /* 📅 원하는 날짜 페이지로 가기 (표지가 닫혀 있으면 열고, 다른 날짜면 저장한 뒤 그 날로) → 그날 일기를 다 불러온 뒤 done() */
