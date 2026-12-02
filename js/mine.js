@@ -17,7 +17,8 @@
        🚨 비상 (서버에 없거나 서버 모습이 내 것과 달라요) + 기기에 그 그림이 없어요 → 1) 서버에 같은 그림 이름이 있으면 서버 2) 없으면 드라이브 그림 묶음 (파일 번호로 바로 · 요청 1번)
    - 기기 보관 (IndexedDB 'malang-mine' · 계정|묶음) : 목록 + 받아 둔 그림 (서버에서 받은 것 · 비상 때 드라이브에서 받은 것)
    - 두 기기 : 쓰기 전에 드라이브 목록이 바뀌었으면 먼저 읽어서 합쳐요 (상품 id 기준 · 빠지는 것 없이) · 하루 한 번 받은- 파일과 맞춰 봐요 (모든 폴더 이름 목록 요청 1번 · 빠진 것만 읽어요)
-   - 그리기 = js/prod.js prodList : 서버와 다른 것만 내 실물로 (mineDiff) · 같은 그림은 서버 주소 그대로 · 다르면 내 그림 (blob) · 바뀌면 prodRebuild (각 파일의 prodHook)
+   - 🔄 (도련 12-02) 서버에 있는 상품 = 늘 서버 지금 모습 · 내 실물은 서버에서 지운 상품만 그려요 (받은 기록은 그대로 두어요)
+   - 그리기 = js/prod.js prodList : 서버에 없는 것만 내 실물로 (mineDiff) · 같은 그림은 서버 주소 그대로 · 다르면 내 그림 (blob) · 바뀌면 prodRebuild (각 파일의 prodHook)
    - 게스트 = 이 기기에만 · 로그인 = 드라이브 + 이 기기 */
 (function () {
     const G = {                                                                // 묶음 → 폴더 (drive.js DIRS) · 상품 종류 · rcv = 받은- 파일이 있어요
@@ -78,7 +79,7 @@
     function mineDiff(K) {
         if (M.diff[K]) return M.diff[K];
         const B = KINDS[K] && M.k[KINDS[K]], D = {};
-        if (B) Object.keys(B.items).forEach(k => { const x = B.items[k]; if (x.K !== K) return; const id = k.slice(K.length + 1), s = window.prodRawOf ? prodRawOf(K, id) : null; if (!s || LOOK(s) !== LOOK(x)) D[id] = Object.assign({ id }, x); });   // 🚨 서버가 없으면 가진 것 모두 내 실물로 (그림 = 기기 · 드라이브)
+        if (B) Object.keys(B.items).forEach(k => { const x = B.items[k]; if (x.K !== K) return; const id = k.slice(K.length + 1), s = window.prodRawOf ? prodRawOf(K, id) : null; if (!s) D[id] = Object.assign({ id }, x); });   // 🔄 서버에 있으면 늘 서버 지금 모습 (도련 12-02 : 상품공방에서 고치면 가진 다꾸러 것도 새 모습) · 내 실물 = 서버에서 지웠을 때만 (비상)   // 🚨 서버가 없으면 가진 것 모두 내 실물로 (그림 = 기기 · 드라이브)
         return (M.diff[K] = D);
     }
     function apply() {                                                         // 다른 것이 바뀌었을 때만 다시 그려요

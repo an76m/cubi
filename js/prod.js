@@ -2,7 +2,7 @@
    🧁 상품 목록 (도련 11-02 · 상품공방) : 이모지만 빼고 모든 상품은 서버(Cloudflare malang-img)에 있어요 · 코드에는 상품이 없어요
    - index.html 이 바로 앞에서 https://malang-img.pages.dev/prod.js 를 읽어요 → window.MALANG_PROD = { v, prod: { 종류: [{ id, P, f: { 역할: 지문 이름 }, wh: { 역할: [가로, 세로] }, h: 모습 번호 }] } }
    - 📦 받은 상품 = 받은 그때 모습 (도련 11-16 · js/mine.js 내 실물) : 🪑 소품 · ✏️ 문구는 받는 순간 다꾸러 드라이브에 실물(속성 + 그림)이 생겨요
-       → 서버에서 고치거나 지워도 가진 다꾸러 것은 그대로 · 바꿔 주려면 나중에 업데이트 기능 · 아직 실물이 없는 종류(스티커 디자인 · 벽지 · 다이어리 …)는 서버 그대로
+       → 🔄 서버에서 고치면 가진 다꾸러 것도 새 모습 (도련 12-02) · 서버에서 지워도 가진 다꾸러 것은 그대로 · 바꿔 주려면 나중에 업데이트 기능 · 아직 실물이 없는 종류(스티커 디자인 · 벽지 · 다이어리 …)는 서버 그대로
        prodList(종류) = 서버 + 내 실물 (숨김 포함 · 가진 것 그리기) · prodShelf(종류) = 진열할 것만 (🏪 샵 · 늘 서버) · prodSrv = 서버 그대로
    - P = 상품공방 속성 (이름 · 분류 · 순서 · 숨김 · 신상 · 스토어 · 종류별 값) · 🎁 기본 = 무료 · 💎 스토어 = 유료 (P.스토어 · 무료 샵 · 처음 선물에서 빠져요) · 숨김 상품도 목록에 있어요 (진열만 빼요 prodShelf)
    - 받지 못했으면 다이어리를 시작하지 않아요 (index.html 파일 누락 확인 · '다시 열기') */
@@ -33,7 +33,7 @@ const prodSrv = k => PROD_C.srv[k] || (PROD_C.srv[k] = prodSort((Array.isArray(P
 /* 📦 prodList = 서버 + 내 실물 (도련 11-16 · js/mine.js) : 내가 받은 상품은 받은 그때 모습 (서버에서 고치거나 지워도 그대로) · 서버와 같으면 서버 것 그대로 */
 const prodList = k => {
     if (PROD_C.all[k]) return PROD_C.all[k];
-    const S = prodSrv(k), D = window.mineDiff ? mineDiff(k) : null;           // D = 서버와 다른 내 실물만 { id: 서버 줄 모양 }
+    const S = prodSrv(k), D = window.mineDiff ? mineDiff(k) : null;           // D = 서버에 없는 내 실물만 (서버에 있으면 늘 서버 · 도련 12-02) { id: 서버 줄 모양 }
     if (!D || !Object.keys(D).length) return (PROD_C.all[k] = S);
     const raw = new Map((Array.isArray(PROD_RAW[k]) ? PROD_RAW[k] : []).filter(x => x && typeof x.id === 'string').map(x => [x.id, x]));
     const L = S.map(x => D[x.id] ? prodOne(D[x.id], raw.get(x.id)) || x : x);
