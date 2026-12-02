@@ -1476,7 +1476,7 @@
         /* 🔁 못 올렸을 때 다시 올리기 (도련 11-25) : 30초 → 1분 → 2분 → 5분 (계속 5분) · 올리면 처음부터 · 인터넷이 돌아오면 (online) 기다리지 않고 바로 */
         const UP_RETRY = [30000, 60000, 120000, 300000];
         let upFails = 0;
-        addEventListener('online', () => { if (drive.error && !drive.full && uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; flushUpload(); } });
+        addEventListener('online', () => { lastRemoteCheck = 0; if (drive.error && !drive.full && uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; flushUpload(); } });   // 🔒 다시 연결 = 올리기 전에 꼭 다른 기기부터 확인 (lastRemoteCheck = 0)
         function flushUpload(opts) {
             const force = !!(opts && opts.force);
             clearTimeout(uploadTimer); dirtySince = 0;
@@ -1487,6 +1487,11 @@
                     if (drive.loadedDays.has(k) && store.getItem(k) !== null && !(window.pgHeld && pgHeld(k))) drive.dirtyKeys.add(k);   // ✅ 완료 전 페이지는 올리지 않아요 (js/pagedone.js)
                 }
                 if (!drive.dirty || drive.wiped) return true;
+                if (!drive.local && !document.hidden && Date.now() - lastRemoteCheck > 3000) {   // 🔒 올리기 전 확인 (도련 12-02 : 오래된 기기가 다른 기기의 새 것을 덮어쓰지 않게 · 올리기마다 요청 1번 · 올리기는 1분에 한 번이라 많아야 1분에 1번)
+                    try { await checkRemote(true); } catch (e) {}
+                    if (drive.stopped || drive.reopening || !drive.ready) return false;   // 다른 기기가 켜졌거나 바꿨어요 = 멈추고 · 새로 열기 (못 올린 것은 보관 → 칸마다 맞춰 올려요)
+                    if (!drive.dirty) return true;
+                }
                 drive.uploading = true; updateBadge();
                 let allOk = true, authFail = false, full = false;
                 const sent = [];
@@ -1870,6 +1875,22 @@
                 } catch (e) { ok(null); }
             });
         }
+        /* 🧷 겹친 사본 (도련 12-02) : 같은 칸 · 같은 날을 두 기기가 고쳤으면 드라이브 것이 이기고 · 진 쪽(이 기기 것)은 이 기기 'mallang-conflict' 에 계정마다 · 30일 · 묻지 않아요 (도련 11-22)
+           📊 상황판 / 콘솔 dvConflicts() 로 꺼내 볼 수 있어요 */
+        let cfDbP = null;
+        function cfDb() {
+            if (window.dvNoSave && dvNoSave()) return Promise.resolve(memIdb('mallang-conflict'));
+            if (!cfDbP) cfDbP = new Promise(ok => { try { const r = indexedDB.open('mallang-conflict', 1); r.onupgradeneeded = () => r.result.createObjectStore('c', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } });
+            return cfDbP;
+        }
+        async function keepConflict(L) {
+            const db = await cfDb(); if (!db) return;
+            const who = pendWho(), at = Date.now();
+            await new Promise(ok => { try { const tx = db.transaction('c', 'readwrite'), st = tx.objectStore('c'); L.forEach(x => st.add({ who, at, k: x.k, v: x.v })); tx.oncomplete = tx.onerror = tx.onabort = () => ok(); } catch (e) { ok(); } });
+            diag('conflict', { n: L.length, k: L.map(x => x.k).join(',').slice(0, 160) });
+            try { const tx = db.transaction('c', 'readwrite'), st = tx.objectStore('c'), r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if (at - (c.value.at || 0) > 30 * 864e5) c.delete(); c.continue(); }; } catch (e) {}   // 30일 지난 사본은 정리
+        }
+        window.dvConflicts = async () => { const db = await cfDb(); if (!db) return []; return new Promise(ok => { try { const r = db.transaction('c').objectStore('c').getAll(); r.onsuccess = () => ok((r.result || []).filter(x => x.who === pendWho())); r.onerror = () => ok([]); } catch (e) { ok([]); } }); };
         function savePending() {
             if (drive.wiped) return;
             try {
@@ -1982,6 +2003,8 @@
                 else if (!dk && k in BK && BK[k] === store.getItem(k)) safe.push(k);    // 🧷 파일은 바뀌었어도 이 칸은 그대로 = 이 기기 것을 올려요 (도련 12-02 : 같은 파일의 다른 칸이 먼저 올라가서 통째로 버려지던 구멍)
                 //                                                                         그 사이 다른 기기가 고쳤어요 = ☁ 드라이브 것 그대로 (이 기기 것은 버려요 · 휴지통에도 안 넣어요 · 도련 11-22)
             }
+            const lost = Object.keys(p.items).filter(k => !safe.includes(k) && !cafe.includes(k) && (k.startsWith('diary_') || isOwnFile(k)) && p.items[k] !== store.getItem(k) && p.items[k] != null);
+            if (lost.length) await keepConflict(lost.map(k => ({ k, v: p.items[k] })));   // 🧷 다른 기기와 겹친 칸 = 드라이브 것을 따르고 이 기기 것은 사본으로 (버리지 않아요 · 도련 12-02)
             if (!keep) await forget();
             diag('pendRecover', { all: Object.keys(p.items).length, safe: safe.length, cafe: cafe.length, drop: Object.keys(p.items).filter(k => !safe.includes(k) && !cafe.includes(k)).join(',').slice(0, 200) });   // 🧾 이어 올리기 (도련 12-02)
             if (!safe.length && !cafe.length) return;
@@ -2083,6 +2106,27 @@
         let openAt = 0;
         const openKey = () => OPEN_LS + ':' + pendWho();
         const openMine = () => { try { return localStorage.getItem(openKey()) || ''; } catch (e) { return ''; } };
+        /* 🎁 처음 선물 맡기 (도련 12-02 : 두 기기가 동시에 처음 열면 선물이 두 번) : 앱 숨은 칸(appDataFolder)에 '_처음선물.json' (이 기기 번호) 을 남기고
+           1.5초 뒤 다시 봐서 가장 먼저 만든 기기만 줘요 · 2분 지난 표시는 없는 셈 (그 기기가 중간에 꺼졌어요) · 계정마다 평생 한 번 (요청 3번) · 못 닿으면 = 맡아요 (예전처럼) */
+        async function driveGiftClaim() {
+            if (drive.local || !drive.ready || drive.guest) return true;
+            const NAME = '_처음선물.json', me = diagDev;
+            const list = async () => { const r = await gfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${encodeURIComponent(`name='${NAME}' and trashed=false`)}&fields=files(id,createdTime,appProperties)&pageSize=20`); return r.ok ? ((await r.json()).files || []) : null; };
+            try {
+                let L = await list(); if (!L) return true;
+                const live = x => Date.now() - Date.parse(x.createdTime || 0) < 120000;
+                if (L.some(x => live(x) && (x.appProperties || {}).dev !== me)) return false;   // 다른 기기가 맡았어요
+                if (!L.some(x => live(x))) {
+                    const b = 'diary_boundary_' + Math.random().toString(36).slice(2), meta = { name: NAME, mimeType: 'application/json', parents: ['appDataFolder'], appProperties: { dev: me } };
+                    const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n{}\r\n--${b}--`;
+                    await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+                    await waitMs(1500); L = (await list()) || L;
+                }
+                const w = L.filter(live).sort((a, c) => (a.createdTime || '').localeCompare(c.createdTime || '') || a.id.localeCompare(c.id))[0];
+                return !w || (w.appProperties || {}).dev === me;
+            } catch (e) { return true; }
+        }
+        window.driveGiftClaim = driveGiftClaim;
         async function openMark() {
             if (drive.local || !drive.ready || drive.guest) return;
             const lk = openKey(), body = JSON.stringify({ at: Date.now() }), ON = { appProperties: { on: '1' } };   // 🔌 켜짐 = on '1' (끌 때 '0' · openOff)

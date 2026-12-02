@@ -323,9 +323,9 @@
         }
         window.ownOrphanHeal = ownOrphanHeal;
         /* 🏷 받는 중 표시 (도련 12-02 · 드라이브 요청 0) : 받기 시작 = 이 기기에 종류를 적고 · 목록까지 쓰면 지워요 → 남아 있으면 = 끊겼어요 → 그 종류만 점검 */
-        const OWN_TAKING = 'malang_own_taking';
-        const takingGet = () => { const v = lsGet(OWN_TAKING, null); return v && Array.isArray(v.ks) ? v : null; };   // 🧰 js/util.js lsGet · lsSet
-        const takingSet = v => { if (v && v.ks.length) lsSet(OWN_TAKING, v); else try { localStorage.removeItem(OWN_TAKING); } catch (e) {} };
+        const OWN_TAKING = 'diary_own_taking', OWN_TAKING_L = 'malang_own_taking';   // ☁ 드라이브 설정 (도련 12-02 : 다른 기기에서도 끊긴 받기를 이어서 점검 · 설정은 원래 묶어 올려서 요청 0)
+        const takingGet = () => { const v = typeof prefGet === 'function' ? prefGet(OWN_TAKING, OWN_TAKING_L) : null; return v && Array.isArray(v.ks) ? v : null; };
+        const takingSet = v => { if (typeof prefSet === 'function') prefSet(OWN_TAKING, OWN_TAKING_L, v && v.ks.length ? v : null); };
         function takingAdd(ks) { if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave())) return; const v = takingGet() || { who: O.kw || '', ks: [], at: 0 }; if (v.who !== (O.kw || '')) return; v.ks = [...new Set(v.ks.concat(ks))]; v.at = Date.now(); takingSet(v); }
         function takingDone(ks) { const v = takingGet(); if (!v || v.who !== (O.kw || '')) return; v.ks = v.ks.filter(k => !ks.includes(k)); takingSet(v); }
         if (window.schedTask) schedTask('빠진 종이', async () => {               // 🔧 끊긴 받기가 있을 때만 (평소 = 드라이브 요청 0)

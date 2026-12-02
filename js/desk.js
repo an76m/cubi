@@ -292,6 +292,9 @@
                     if (had && ((DK.fresh && lostD) || (gdNull && lostG))) { try { files = await dkScan(); } catch (e) { console.warn('되살리기', e); return; } }
                 }
                 const back = !!had;                                                   // 예전에 쓰던 사람 (처음 선물을 받은 적 있어요) → 되살리기
+                if (DK.fresh && !back && giftOn() && window.driveGiftClaim && !(await driveGiftClaim())) {   // 🎁 다른 기기가 지금 처음 선물을 주는 중 (도련 12-02 : 두 번 받지 않게) → 조금 뒤 새로 열어서 그 선물을 받아 와요
+                    diag('giftWait', {}); setTimeout(() => location.reload(), 15000); return;
+                }
                 if (window.gdOwnList) gdNull = gdOwnList() === null;
                 if (DK.fresh) {
                     DK.items = back ? dkRebuild(had, files) : dkStarter().map(o => Object.assign(o, { g: 1 }));
