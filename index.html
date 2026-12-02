@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612021840">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612021906">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612021840', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612021906', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -43,7 +43,7 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=3889dd54c4" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=2b8175e1a6">
+    <link rel="stylesheet" href="css/style.css?v=84ddcb1532">
     <link rel="stylesheet" href="css/dakku.css?v=32aed59058">
     <link rel="stylesheet" href="css/anime.css?v=5a8f372281">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
@@ -590,7 +590,6 @@
                 <label>💾 데이터 관리</label>
             <div id="driveStatusText" style="font-size:12px; color:#666; margin:0 0 8px; text-align:left;"></div>
             <div class="dmb-grid">   <!-- 💾 버튼 같은 크기 (도련 11-09 · 한 칸이 두 줄이면 모두 그 높이) -->
-                <button class="btn" style="flex:1; justify-content:center;" id="dmClearBtn" onclick="appRefresh()">🧹 앱 정리하기</button>   <!-- 🔄 코드가 꼬였을 때 = 앱 코드 · 읽어 둔 것만 지우고 새로 (도련 11-19 · 1318 · 자세한 지우기 목록은 F2 📊 상황판 → 브라우저 저장) -->
                 <button class="btn" style="flex:1; justify-content:center;" id="dmLogoutBtn" onclick="driveLogout()">🚪 로그아웃</button>   <!-- 🔄 드라이브에서 다시 불러오기는 없앴어요 (도련 11-09 · 다른 기기 것은 1분마다 · 돌아올 때 저절로) -->
             </div>
             </div>
@@ -770,7 +769,7 @@
     <script src="js/space.js?v=f6a0bed7af"></script>   <!-- 🏠 공간 : 문구는 하나 · 저장은 공간이 정해요 (진짜 다이어리 = 저장 · 연습장 = 저장 안 함) -->
     <script src="js/gdtry.js?v=8267e85159"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=9d8d47acf2"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
-    <script src="js/drive.js?v=7c184cd0e0"></script>
+    <script src="js/drive.js?v=da927842b4"></script>
     <script src="js/desk.js?v=bfacf1b715"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/roomexit.js?v=64de6cb98b"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskpaint.js?v=491a3a062b"></script>
@@ -782,7 +781,7 @@
     <script src="js/page.js?v=a2ca6cc14d"></script>
     <script src="js/elements.js?v=418f232f84"></script>
     <script src="js/tapmenu.js?v=991f87343e"></script>
-    <script src="js/settings.js?v=b907894941"></script>
+    <script src="js/settings.js?v=700db843e1"></script>
     <script src="js/patterns.js?v=6dbd0c9053"></script>
     <script src="js/pattern-recipe.js?v=c74fa4f1b8"></script>
     <script src="js/skins.js?v=89aa3050f0"></script>
@@ -900,6 +899,18 @@
             var loaded = window.MALLANG_LOADED || {};
             var missing = need.filter(function (k) { return !loaded[k]; });
             if (!missing.length) return;
+            /* 🩹 스스로 고치기 (도련 12-02 '사용자가 앱 정리하기를 누르게 하면 안 돼요') : 버전마다 한 번 = 이 기기 앱 코드 보관함 · 업데이트 장치를 지우고 다시 열어요 (일기 · 못 올린 것은 그대로)
+               그래도 못 읽으면 아래 안내 화면 */
+            var FIX = 'malang_autofix', ver = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+            var tried = ''; try { tried = localStorage.getItem(FIX) || ''; } catch (e) { tried = ver; }
+            if (tried !== ver && window.Promise) {
+                try { localStorage.setItem(FIX, ver); } catch (e) {}
+                var jobs = [];
+                try { if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('malang-code') === 0; }).map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+                try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+                Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+                return;
+            }
             window.onload = function () {
                 document.body.innerHTML =
                     '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#ffe6f0;padding:16px;">' +

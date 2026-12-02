@@ -1821,13 +1821,17 @@
             hideGate(); updateBadge();
         }
 
-        async function driveLogout() {
-            window.__loClear = false;                                          // 🧹 이 기기 기록도 지우기 (도련 11-19 · 1318 · 공용 기기 · 고르면 js/settings.js logoutClear)
-            const yes = await showMsg('로그아웃할까요?<br><span style="font-size:12px;color:#777;">구글 드라이브에 저장된 일기는 그대로 남아 있어요.</span>'
-                + (window.logoutClear ? '<label style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="loClearChk" onchange="window.__loClear = this.checked"> 이 기기에서 내 기록 지우기</label><span style="display:block;font-size:11px;color:#999;margin-top:2px">다른 사람과 같이 쓰는 기기라면 체크해 주세요</span>' : ''), true);
+        async function driveLogout() {                                          // 🚪 로그아웃 = 계정 바꾸기 (도련 12-02 : 이 기기 기록 지우기 체크는 없앴어요 · 기기 사본은 계정마다 따로라 섞이지 않아요 · 자세한 지우기 = 📊 상황판)
+            const yes = await showMsg('로그아웃할까요?<br><span style="font-size:12px;color:#777;">구글 드라이브에 저장된 일기는 그대로 남아 있어요.</span>', true);
             if (!yes) return;
-            if (drive.ready && drive.dirty) await flushUpload();
-            if (window.__loClear && window.logoutClear) { try { await logoutClear(); } catch (e) { console.warn('🧹 로그아웃 지우기', e); } }
+            try { if (!turn) saveData(false); } catch (e) {}                   // 쓰던 글도 메모리에
+            while (drive.ready && !drive.guest && !drive.wiped && !drive.stopped && (drive.dirty || drive.uploading)) {   // ☁ 다 올린 뒤에만 로그아웃 (못 올리면 다시 시도 · 취소)
+                if (window.bcProg) bcProg('☁ 저장하는 중', '드라이브에 올리고 있어요');
+                let ok = false; try { ok = await flushUpload(); } catch (e) {}
+                if (window.bcProgOff) bcProgOff();
+                if (ok && !drive.dirty) break;
+                if (!(await showAsk('☁ 아직 저장하지 못한 게 있어요.<br><span style="font-size:12px;color:#777;">인터넷 연결을 확인해 주세요.</span>', '다시 시도', '취소'))) return;
+            }
             try { localStorage.removeItem(AUTH_FLAG_KEY); } catch (e) {}
             location.reload();
         }
