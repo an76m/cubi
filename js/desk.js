@@ -46,6 +46,7 @@
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
+            if (x.u.목록) o.pic = x.u.목록; else delete o.pic;   // 🖼 샵 · 소품함 칸 그림 (책상 그림과 따로 · 장패드 = 정면)
             if (x.u.깔개) { const wh = (x.wh && x.wh.깔개) || [400, 400]; o.mat = { src: x.u.깔개, w: wh[0] / 2, h: wh[1] / 2 }; } else delete o.mat;   // 🍭 깔개 소품 무늬 = 다이어리 바탕 (2배 그림 · js/deskskin.js dsUnderDraw)   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
             o.kind = String(o.kind).replace(/[\/\\'"<>`]/g, '').slice(0, 20);   // 🆕 새 종류 = 상품공방 폴더 이름 그대로 (도련 11-06 · 드라이브 폴더 · 보관함 칸 이름)
             o.can = (DK_CAN_OF[o.kind] || []).slice();   // 🧩 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요')
@@ -73,6 +74,15 @@
         const dkCat = id => DK_CAT.get(id) || null;
         const dkDef = el => dkCat(el.dataset.id) || {};
         /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상 위 다이어리가 깔개(flat) 소품 위에 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판) */
+        /* 🍭 깔개는 못 옮겨요 : 늘 지금 다이어리 밑 (가운데 · 앞 끝이 다이어리보다 조금 앞) · 다이어리가 없으면 상품 처음 자리 */
+        function dkMatFollow(st) {
+            const v = st.querySelector('.dk-vol.cur');
+            st.querySelectorAll('.desk-item.flat').forEach(e => {
+                const d = dkDef(e), w = parseFloat(e.style.width), h = parseFloat(e.style.height); let x = +d.x, y = +d.y;
+                if (v) { const l = parseFloat(v.style.left), t = parseFloat(v.style.top), vw = parseFloat(v.style.width), vh = parseFloat(v.style.height); x = l + vw / 2 - w / 2; y = Math.min(DESK_H - h, t + vh + 28 - h); }
+                if (isFinite(x) && isFinite(y)) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
+            });
+        }
         window.dkMatUnder = () => {
             const st = document.getElementById('deskStage'), v = st && st.querySelector('.dk-vol.cur'); if (!v) return null;
             const box = e => [parseFloat(e.style.left), parseFloat(e.style.top), parseFloat(e.style.width), parseFloat(e.style.height)];
@@ -812,7 +822,7 @@
             dkSave(); deskModeRender(); deskBoxRender(); deskEditPaint();
             return it;
         }
-        const deskShopList = () => (window.prodShelf ? prodShelf('책상소품') : []).map(dkItemOf).filter(Boolean).map(d => ({ id: d.id, name: d.name, src: d.src, wall: !!d.wall, kind: d.kind, kn: d.kn, ki: d.ki }));   // 🏪 샵 = 늘 서버 모습 · kind = 코너 칸 (js/basket.js)
+        const deskShopList = () => (window.prodShelf ? prodShelf('책상소품') : []).map(dkItemOf).filter(Boolean).map(d => ({ id: d.id, name: d.name, src: d.pic || d.src, wall: !!d.wall, kind: d.kind, kn: d.kn, ki: d.ki }));   // 🏪 샵 = 늘 서버 모습 · kind = 코너 칸 (js/basket.js)
         /* 📦 소품 보관함 창 */
         /* 🗂 보관함 종류 칸 (도련 10-27 · 드라이브 종류 폴더와 같은 이름 : 서랍장 · 시계 · 책꽂이 … · 많아져도 찾기 쉽게) : 가진 종류만 · [이름 개수] */
         const dkKinds = () => [...new Set((typeof DESK_DIRS !== 'undefined' ? Object.keys(DESK_DIRS) : []).concat(DESK_ITEMS.map(d => d.kind)))];   // 🆕 새 종류도 (도련 11-06)
@@ -1089,6 +1099,7 @@
         const dkItemBox = el => (el.classList.contains('wall') || dkIsBox(el)) ? null : dkBoxAt(parseFloat(el.style.left) + parseFloat(el.style.width) / 2, parseFloat(el.style.top) + parseFloat(el.style.height), el);
         function dkLayers() {
             const stg = document.getElementById('deskStage'); if (!stg) return;
+            dkMatFollow(stg);
             const items = [...stg.querySelectorAll('.desk-item, .dk-vol')], dy = null, surfs = deskSurfs(null);   // 📔 다이어리 권도 소품처럼 (안 · 위 · 바닥 순서)
             const bot = el => parseFloat(el.style.top) + parseFloat(el.style.height);
             const par = new Map();                                                // 무엇의 [안 'in' | 위 'on'] 인지
@@ -1160,7 +1171,7 @@
         const dkbSub = it => it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 카드 아래 작은 글 = 무엇인지
         const dkGdIc = it => { const p = it.k === 'gd' && it.gid && window.gdPic ? gdPic(it.gid) : null; return p ? `<i class="dkb-gd${p.h / p.w > 2.2 ? ' tall' : ''}"><img src="${htmlEsc(p.u)}" alt="" draggable="false"></i>` : ''; };   // ✏️ 문구 = 그 상품 그림 (도련 11-03 · 현실처럼 · 길쭉한 필기구는 비스듬히)
         const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)
-        const dkKindIc = it => dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : it.src ? `<img src="${it.src}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
+        const dkKindIc = it => dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${it.src}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
         const dkBagXY = (bg, n) => isFinite(+bg.x) && isFinite(+bg.y) ? [+bg.x, +bg.y] : [960 + [0, -300, 300, -600, 600][n % 5] + 41 * Math.floor(n / 5), 953 - 16 * Math.floor(n / 5)];
         function deskBagAdd(L) {
             if (!Array.isArray(L) || !L.length) return;
@@ -2198,6 +2209,7 @@
             el.addEventListener('pointermove', ev => {
                 if (!p || ev.pointerId !== p.id || p.tap) return;
                 if (!p.on && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 4) return;
+                if (el.classList.contains('flat')) return;                       // 🍭 깔개는 끌어도 안 움직여요 (늘 다이어리 밑 · dkMatFollow)
                 if (!p.on) { deskSelect(el); DK.drag = true; }
                 p.on = true; el.classList.add('lift');
                 let x = p.l + (ev.clientX - p.x0) / DK.s, y = p.t + (ev.clientY - p.y0) / DK.s;
