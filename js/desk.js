@@ -45,7 +45,8 @@
             Object.assign(o, { id: x.id, src: x.u.디자인, name: String(P.이름 || '').trim() || '책상 소품',   /* 🏷 이름 없어도 돼요 */ w: +o.w, h: +o.h, x: +o.x, y: +o.y });
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
-            if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
+            if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
+            if (x.u.깔개) { const wh = (x.wh && x.wh.깔개) || [400, 400]; o.mat = { src: x.u.깔개, w: wh[0] / 2, h: wh[1] / 2 }; } else delete o.mat;   // 🍭 깔개 소품 무늬 = 다이어리 바탕 (2배 그림 · js/deskskin.js dsUnderDraw)   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
             o.kind = String(o.kind).replace(/[\/\\'"<>`]/g, '').slice(0, 20);   // 🆕 새 종류 = 상품공방 폴더 이름 그대로 (도련 11-06 · 드라이브 폴더 · 보관함 칸 이름)
             o.can = (DK_CAN_OF[o.kind] || []).slice();   // 🧩 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요')
             if (P.종류이름) o.kn = String(P.종류이름).slice(0, 12); if (P.종류아이콘) o.ki = String(P.종류아이콘).slice(0, 4);   // 🏪 샵 · 보관함 칸 이름 (새 종류)
@@ -71,6 +72,15 @@
         }
         const dkCat = id => DK_CAT.get(id) || null;
         const dkDef = el => dkCat(el.dataset.id) || {};
+        /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상 위 다이어리가 깔개(flat) 소품 위에 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판) */
+        window.dkMatUnder = () => {
+            const st = document.getElementById('deskStage'), v = st && st.querySelector('.dk-vol.cur'); if (!v) return null;
+            const box = e => [parseFloat(e.style.left), parseFloat(e.style.top), parseFloat(e.style.width), parseFloat(e.style.height)];
+            const [l, t, w, h] = box(v), cx = l + w / 2, cy = t + h * .75;
+            const m = [...st.querySelectorAll('.desk-item.flat')].filter(e => { const [L, T, W, H] = box(e); return cx >= L && cx <= L + W && cy >= T && cy <= T + H; })
+                .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0)).map(e => dkDef(e).mat).find(Boolean);
+            return m || null;
+        };
         const DK_SNAP = 'malang_desk_snap';
         const dkGet = lsGet, dkSet = lsSet;                                     // 🧰 js/util.js
         const DK = { s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} };   // art = 🎨 칠한 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
