@@ -4187,5 +4187,7 @@ body:has(.mg-gauge) #customAlertModal { z-index: 10060 !important; }   /* 저장
 .diary-wrapper.dr-anim { transition: rotate .28s cubic-bezier(.3, .7, .3, 1), scale .28s ease; }
 .page-rot { width: 32px; height: 32px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; color: var(--primary-dark, #c2547a); -webkit-tap-highlight-color: transparent; }   /* 다른 날짜바 버튼처럼 테두리 없이 (12-02) */
 .page-rot:active { transform: scale(.88); }
+.inner-page .page-header { transition: opacity .3s ease; }   /* 🔄 다 돌면 스르륵 (js/page.js drTurn) */
+.inner-page .page-header.ph-rot { opacity: 0; pointer-events: none; transition: opacity .14s ease; }   /* 🔄 돌아가는 동안 스르륵 사라져요 */
 .page-header { --rot-add: 64px; }
 @media (min-width: 600px) { .inner-page .page-header { min-width: max-content; } }   /* 📅 날짜바는 버튼이 겹칠 만큼 줄어들지 않아요 (좁으면 페이지보다 조금 넓어져도 가운데 그대로 · 도련 12-02 돋보기 · > 겹침) */   /* ↺ ↻ 두 개 자리만큼 날짜바를 더 길게 (도련 12-02 '억지로 끼워 넣지 말고 늘려서') */

@@ -538,6 +538,8 @@
         function drTurn(dir) {                                                  // 🔄 날짜바 ↺ (-1) · ↻ (+1) = 90도씩 (도련 12-02)
             if (!isCoverOpen || turn) return; drLetGo();
             if (!DRT.a) { drOrigin(); drHy0(); }
+            const ph = document.getElementById('pageHeader');                   // 📅 돌아가는 동안 날짜바는 살짝 사라졌다가 다 돌면 다시 (도련 12-02 · css .ph-rot)
+            if (ph) { ph.classList.add('ph-rot'); clearTimeout(drTurn.t); drTurn.t = setTimeout(() => ph.classList.remove('ph-rot'), 360); }
             drSnap(Math.round(DRT.a / 90) * 90 + 90 * dir);
         }
         /* 👆👆 두 손가락으로 비틀기 (빈 종이 · 판 위 · 스티커 · 문구 위는 그것만) : 15도 넘게 비틀면 돌기 시작 → 놓으면 90도 맞춤 */
