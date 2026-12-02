@@ -1088,7 +1088,7 @@
             const key = (el, d) => {                                              // 사전 순서로 비교하는 자리 열쇠
                 if (keyMemo.has(el)) return keyMemo.get(el);
                 const p = d < 6 ? par.get(el) : null;
-                const k = p ? key(p.el, d + 1).concat([p.k === 'in' ? 1 : 3, bOf(el)]) : [el !== dy && el.classList.contains('wall') ? -1 : 0, bOf(el)];
+                const k = p ? key(p.el, d + 1).concat([p.k === 'in' ? 1 : 3, bOf(el)]) : [el !== dy && el.classList.contains('wall') ? -1 : el !== dy && el.classList.contains('flat') ? -.5 : 0, bOf(el)];   // 🍭 깔개(flat) = 책상 위 모든 것 밑
                 keyMemo.set(el, k); return k;
             };
             const fronts = new Map();                                             // 담는 소품 → 안에 든 게 있나
@@ -1758,7 +1758,7 @@
         }
         window.deskBagAdd = deskBagAdd; window.deskBagOpen = deskBagOpen; window.deskBagHold = deskBagHold;
         function deskItemHtml(it, p) {
-            const st = `left:${p.x}px;top:${p.y}px;width:${it.w}px;height:${it.h}px`, cls = 'desk-item' + (it.wall ? ' wall' : '') + (p.fl && dkFlipOk(it) ? ' dk-fl' : '');   // ↔ 좌우 바꾼 소품 (그림만 · 바늘은 그대로)
+            const st = `left:${p.x}px;top:${p.y}px;width:${it.w}px;height:${it.h}px`, cls = 'desk-item' + (it.wall ? ' wall' : '') + (it.flat ? ' flat' : '') + (p.fl && dkFlipOk(it) ? ' dk-fl' : '');   // ↔ 좌우 바꾼 소품 (그림만 · 바늘은 그대로)
             let over = '';
             if (it.clock && (it.can || []).includes('clock')) {                     // 🕰 바늘 (소품 종류 기능 clock · DK_CAN_OF) (지금 시각 · deskTick)
                 const c = it.clock, d = c.r * 2, hh = d * it.w / it.h;
