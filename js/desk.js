@@ -952,6 +952,7 @@
             peg: '📷 사진을 끌어 전구줄에 걸어 보세요',                         // 한 줄 (도련 11-12 : 길면 안 읽어요)
             lights: '💡 줄 끝을 끌어 걸어 보세요',
             wall: '🧱 끌어서 벽에 걸어 보세요',
+            flat: '🍭 다이어리 밑에 늘 깔려 있어요',
             desk: '🪑 끌어서 책상에 놓아 보세요'
         };
         const DT = { L: null };
@@ -970,7 +971,7 @@
             const st = dsRoom('dk', deskTrialEnd);
             L.forEach(o => { st.insertAdjacentHTML('beforeend', deskItemHtml(dkCat(o.id), o)); dkTryWire(st.lastElementChild); });
             document.documentElement.classList.add('dk-trial');
-            const tip = c.hold === 'tape' ? DK_TRY_TIP.tape : (c.can || []).some(f => ['label', 'camera', 'print', 'pad'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
+            const tip = c.hold === 'tape' ? DK_TRY_TIP.tape : (c.can || []).some(f => ['label', 'camera', 'print', 'pad'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
             dkTrialUi(true, tip);
             L.forEach(o => { if (window.dcApply) dcApply(o.u); }); deskTick(); if (window.dlPaint) dlPaint(); if (window.dktPaint) dktPaint();
             const u0 = 'try-' + id;
@@ -997,6 +998,7 @@
             el.addEventListener('pointermove', ev => {
                 if (!p || ev.pointerId !== p.id) return;
                 if (!p.on && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 4) return;
+                if (el.classList.contains('flat')) return;                       // 🍭 깔개는 적용해보기에서도 고정
                 p.on = true; el.classList.add('lift');
                 const s = el.parentElement.getBoundingClientRect().width / el.parentElement.offsetWidth || 1;
                 el.style.left = (p.l + (ev.clientX - p.x0) / s) + 'px'; el.style.top = (p.t + (ev.clientY - p.y0) / s) + 'px';
