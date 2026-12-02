@@ -322,12 +322,17 @@
             });
         }
         window.ownOrphanHeal = ownOrphanHeal;
-        if (window.schedTask) schedTask('빠진 종이', async () => {               // 🔧 점검표 · 하루 한 번 (계정마다 · 이 기기) · 못 닿으면 다음에 다시
-            if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave())) return true;
-            const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), key = 'malang_orphan_day', who = O.kw || '';
-            try { if (localStorage.getItem(key) === who + '|' + day) return true; } catch (e) {}
-            for (const k of OWN_KS) { try { await ownOrphanHeal(k); } catch (e) { console.warn('🗓 빠진 종이', k, e); return false; } }
-            try { localStorage.setItem(key, who + '|' + day); } catch (e) {}
+        /* 🏷 받는 중 표시 (도련 12-02 · 드라이브 요청 0) : 받기 시작 = 이 기기에 종류를 적고 · 목록까지 쓰면 지워요 → 남아 있으면 = 끊겼어요 → 그 종류만 점검 */
+        const OWN_TAKING = 'malang_own_taking';
+        const takingGet = () => { try { const v = JSON.parse(localStorage.getItem(OWN_TAKING) || 'null'); return v && Array.isArray(v.ks) ? v : null; } catch (e) { return null; } };
+        const takingSet = v => { try { if (v && v.ks.length) localStorage.setItem(OWN_TAKING, JSON.stringify(v)); else localStorage.removeItem(OWN_TAKING); } catch (e) {} };
+        function takingAdd(ks) { if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave())) return; const v = takingGet() || { who: O.kw || '', ks: [], at: 0 }; if (v.who !== (O.kw || '')) return; v.ks = [...new Set(v.ks.concat(ks))]; v.at = Date.now(); takingSet(v); }
+        function takingDone(ks) { const v = takingGet(); if (!v || v.who !== (O.kw || '')) return; v.ks = v.ks.filter(k => !ks.includes(k)); takingSet(v); }
+        if (window.schedTask) schedTask('빠진 종이', async () => {               // 🔧 끊긴 받기가 있을 때만 (평소 = 드라이브 요청 0)
+            const v = takingGet(); if (!v || !v.ks.length) return true;
+            if (ownMode() !== 'drive' || (window.dvNoSave && dvNoSave()) || v.who !== (O.kw || '')) return true;
+            if (Date.now() - v.at < 210000) return false;                     // 방금 끊긴 것 = 종이가 3분 지나야 점검해요 (받는 중인 것과 섞이지 않게) → 조금 뒤 다시
+            for (const k of v.ks.slice()) { try { await ownOrphanHeal(k); takingDone([k]); } catch (e) { console.warn('🗓 빠진 종이', k, e); return false; } }
             return true;
         });
         async function ownRescue(k, why) {
@@ -584,6 +589,7 @@
             return ownSerial(async () => {
                 const one = b => ownFileNew(b.full).catch(e => { console.warn('📦 종이 만들기', e); return ''; });
                 const ks = [...new Set(built.map(b => b.ent.k))];
+                takingAdd(ks);                                                    // 🏷 받는 중 (끊기면 다음에 그 종류만 점검)
                 const firsts = ks.map(k => built.find(b => b.ent.k === k));             // 종류마다 첫 장 = 종류 폴더를 만들어요 (동시에 만들면 폴더가 둘 생겨요)
                 const f0 = await Promise.all(firsts.map(one));
                 firsts.forEach((b, i) => { b.ent.f = f0[i]; });
@@ -598,7 +604,8 @@
                         await ownIdxWrite(k, out);
                         ownSetKind(k, out); done.add(k);
                     }
-                } catch (e) { ok.filter(b => !done.has(b.ent.k)).forEach(b => ownFileKill(b.ent.f).catch(() => {})); if (done.size) ownTell(); throw e; }   // 목록에 못 넣은 종류의 종이 파일만 치워요
+                } catch (e) { takingDone([...done]); ok.filter(b => !done.has(b.ent.k)).forEach(b => ownFileKill(b.ent.f).catch(() => {})); if (done.size) ownTell(); throw e; }   // 목록에 못 넣은 종류의 종이 파일만 치워요
+                takingDone(ks);
                 ownTell();
                 return built.map(b => b.ent.f ? b.id : null);
             });
@@ -638,6 +645,7 @@
             }
             const { id, full, ent } = ownBuild(sheet, meta);
             return ownSerial(async () => {
+                takingAdd([ent.k]);                                               // 🏷 받는 중 (끊기면 다음에 그 종류만 점검)
                 ent.f = await ownFileNew(full);
                 try {
                     const list = await ownIdxRead(ent.k);                         // 다른 기기가 고친 목록 위에 더해요 (그 종류 목록만)
@@ -646,7 +654,8 @@
                     list.push(ent);
                     await ownIdxWrite(ent.k, list);
                     ownSetKind(ent.k, list);
-                } catch (e) { ownFileKill(ent.f).catch(() => {}); throw e; }   // 목록에 못 넣었으면 종이 파일도 치워요
+                } catch (e) { ownFileKill(ent.f).catch(() => {}); throw e; }   // 목록에 못 넣었으면 종이 파일도 치워요 (🏷 받는 중 표시는 남겨 둬요 = 다음에 점검)
+                takingDone([ent.k]);
                 ownTell();
                 if (sheet.from === 'mine' && !(meta && meta.noDesign)) ownDesignSave(sheet, meta).then(() => ownTell(), e => console.warn('📐 도안', e));   // ✂️ 만든 것 = 도안도 저절로 (도련 11-09)
                 return id;
