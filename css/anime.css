@@ -724,7 +724,7 @@ html.an .cover-page .cover-notice, html.an .cover-page .drag-hint { translate: 5
 .desk-shop-go:active { translate: 1px 1px; box-shadow: 2px 2px 0 #e6dcf8; }
 html:not(.desk-on) .desk-top-r, html.desk-edit .desk-top-r, body:has(.shop-scene.on) .desk-top-r { display: none; }
 /* ✕ 책상으로 (도련 11-15 · js/desk.js dkModeXBuild) : 📔 다이어리모드 · 📒 스티커정리모드 · 🧩 바인더조립모드 = 오른쪽 위 메뉴 · 이동 대신 ✕ 하나 · ⛔ 🔑 잠금 스위치 영구 삭제 */
-.dk-mode-x { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 1002; display: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #c2457a; font: inherit; font-size: 26px; font-weight: 900; line-height: 1; cursor: pointer; }   /* ✕ 글자만 (도련 11-15 · 흰 동그라미 없이) */
+.dk-mode-x { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 1002; display: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(160,90,110,.22); color: #c2457a; font: inherit; font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; }   /* ✕ + 흰 동그라미 (도련 12-02 : 무늬 바탕 위에서 잘 안 보여요 · 11-15 글자만 → 다시 동그라미) */
 .dk-mode-x:hover { color: #e0628f; }
 .dk-mode-x:active { translate: 1px 1px; }
 /* 🏪 샵 사용해보기 · 적용해보기 닫기 = 같은 ✕ 글자만 (도련 11-15 · js/gdtry.js .gdt-x · js/deskskin.js .ds-try-x · js/desk.js .dk-try-x · 자리는 각 줄) */
