@@ -51,6 +51,10 @@
             addEventListener('resize', () => { if (!SC.on) return; if (SC.ph !== UI.tall()) { shopSceneClose(true); return; } shopFit(); });   // 폰 ↔ 넓은 화면이 바뀌면 가게를 닫아요
             return el;
         }
+        /* 🔵 가게 아이콘 테두리 색 (도련 12-04 · css .shop-spot) : 🪑 책상소품 = 묶음 색 (벽 꾸미기 분홍 · 가구 보라 · 정리 민트 · 기계 파랑 · 꾸밈 주황 · 모르는 새 종류 = 분홍) · 다른 구역 = 구역 색 */
+        const SPOT_GRP = [['#f27fa5', '벽지 집게사진 전구줄 벽선반 게시판 시계'], ['#a585e6', '책상 서랍장 받침대 스탠드 조명 책꽂이'], ['#47b99e', '바구니 소품바구니 펜꽂이 연필꽂이 마테정리함'], ['#5c9be6', '라벨기 디카 프린터 태블릿'], ['#f2a04e', '인형 장패드']];
+        const SPOT_CN = { tool: '#a585e6', gd: '#47b99e' };
+        const shopSpotCol = n => SC.corner === 'desk' ? ((SPOT_GRP.find(([, L]) => L.split(' ').includes(n)) || ['#f27fa5'])[0]) : (SPOT_CN[SC.corner] || '#f27fa5');
         function shopSpotsPaint() {
             const el = document.getElementById('shopScene'), box = el && el.querySelector('.shop-spots'); if (!box) return;
             const C = SC.corner ? shopC(SC.corner) : null, M = shopC('');
@@ -65,7 +69,7 @@
             }
             box.innerHTML = SC.spots.map(([k, n, , , ic, d]) => d
                 ? `<button type="button" class="shop-spot shop-way ${d}" data-k="${k}" onclick="shopSpot('${k}')"><span class="sw-board">${d === 'l' ? '<i class="sw-ar">◀</i>' : ''}<i class="shop-ic">${ic}</i><b>${n}</b>${d === 'r' ? '<i class="sw-ar">▶</i>' : ''}</span><i class="sw-pole"></i></button>`   // 🪧 코너 팻말
-                : `<button type="button" class="shop-spot" data-k="${k}" onclick="shopSpot('${k}')"><i class="shop-ic">${ic}</i><b>${n}</b></button>`).join('');
+                : `<button type="button" class="shop-spot" data-k="${k}" style="--sg:${shopSpotCol(n)}" onclick="shopSpot('${k}')"><i class="shop-ic">${ic}</i><b>${n}</b></button>`).join('');
             const room = el.querySelector('.shop-room'), src = (C || M).img; if (room.getAttribute('src') !== src) room.setAttribute('src', src);
             el.classList.toggle('corner', !!C); el.querySelector('.shop-cs b').textContent = (C || M).n;   // 🪧 간판 = 코너 이름
         }
