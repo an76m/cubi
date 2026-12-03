@@ -1515,7 +1515,7 @@
     }
     function shCorner(k) {
         SH.corner = k;
-        if (window.shopSceneOn && shopSceneOn() && window.shopCorner && k !== 'bg') { ['shelfKindModal', 'shelfCornerModal'].forEach(id => { if (vis(id)) { shZoomOff(); closeModal(id); } }); shopCorner(k); return; }   // 💻 가게 안 = 코너로 걸어가요
+        if (window.shopSceneOn && shopSceneOn() && window.shopCorner && k !== 'bg' && !(window.shop3dOn && shop3dOn())) {   /* 🧊 3D 가게 = 코너 창 (2D 코너 그림이 없어요) */ ['shelfKindModal', 'shelfCornerModal'].forEach(id => { if (vis(id)) { shZoomOff(); closeModal(id); } }); shopCorner(k); return; }   // 💻 가게 안 = 코너로 걸어가요
         const cats = shCatList(k) || [], rows = [];
         for (let i = 0; i < cats.length; i += 3) rows.push(cats.slice(i, i + 3));
         const tt = bq('shcTitle'); if (tt) tt.textContent = '🏪 ' + SH_CORNER[k];
@@ -2391,5 +2391,12 @@
         load: async force => bkFree(window.ownOpen ? await ownOpen(force) : { list: await ownList(force), album: { bd: [], rl: [] } })
     };
     window.openBasket = openBasket; window.bkOpenKind = bkOpenKind; window.bkReopen = bkReopen; window.bkRender = bkRender; window.bkOpenSheet = bkOpenSheet;
+    /* 🧊 3D 기본상품점 (js/shop3d.js · 도련 12-03) : 진열대에 놓을 상품 · 같은 모습 (2D 창 카드와 같은 shLook) · 톡 = 그 상품 창 (그 칸 · 🔍 확대) */
+    async function shOpenItem(k, i) {
+        const items = await shItems(k), x = items[i]; if (!x) return;
+        const cats = shCatList(k); await shOpenKind(k, cats ? shCatOf(k, x) : undefined);
+        if (SH.kind === k && SH.items[i]) shZoom(i);                         // 📔 다이어리는 열 때마다 새 목록 (같은 차례)
+    }
+    window.shItems = shItems; window.shLookHtml = x => shLook(x); window.shOpenItem = shOpenItem; window.shSeasonOn = shSeasonOn;
     window.openShelf = openShelf; window.shOpenKind = shOpenKind; window.shCorner = shCorner; window.shBack = shBack; window.shCatList = shCatList; window.shZoom = shZoom; window.shZoomOff = shZoomOff; window.shGoSee = shGoSee; window.shPage = shPage; window.shTake = shTake;
 })();

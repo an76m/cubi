@@ -3956,6 +3956,22 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 .shop-x { position: absolute; right: 14px; top: 14px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e9a8bd; background: #fff; color: #d94f7a; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 10px rgba(150, 70, 100, .25); }
 .shop-scene:not(.inside) .shop-x { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .shop-spot { animation: none; } }
+/* 🧊 3D 기본상품점 (도련 12-03 · js/shop3d.js · 기능 스위치 shop3d) : 가게 안 그림 · 이름표 대신 판대기 3D · 문 · 장소 · 봉투는 그대로 */
+.shop-scene.d3 .shop-room, .shop-scene.d3 .shop-cs, .shop-scene.d3 .shop-spots, .shop-scene.d3 .shop-back { display: none; }
+.s3view { position: absolute; inset: 0; overflow: hidden; background: #fbe3e9; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; perspective-origin: 50% 50%; }
+.s3cam { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.s3cam, .s3g, .s3p { transform-style: preserve-3d; }
+.s3g, .s3p { position: absolute; left: 0; top: 0; }
+.s3p { box-sizing: border-box; }
+.s3pd { display: grid; place-items: center; overflow: hidden; cursor: pointer; }
+.s3pd .sh-look { width: 100%; pointer-events: none; }
+.s3more { flex-direction: column; background: #fff; border: 4px dashed #f3b6c9; border-radius: 14px; color: #d94f7a; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.s3more b { font-size: 40px; } .s3more span { font-weight: 800; font-size: 20px; } .s3more small { font-size: 18px; color: #b0708a; }
+.s3tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%) rotateY(var(--s3yaw)); transform-origin: 50% 100%; display: flex; align-items: center; gap: 4px; white-space: nowrap; padding: 4px 12px 4px 6px; border-radius: 999px; background: #fff; border: 2px solid #f3b6c9; box-shadow: 0 2px 0 #f0a8bb; color: #c2416a; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.s3ic { display: block; width: 26px; height: 24px; font-style: normal; } .s3ic svg { width: 100%; height: 100%; overflow: visible; }
+.s3spin { animation: s3spin 40s linear infinite; }
+@keyframes s3spin { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .s3spin { animation: none; } }
 /* 🏪 코너 (도련 11-04 · js/shopscene.js shopCorner) : 왼쪽 위 ‹ 스티커 코너 · 그림 위 구름 간판 = 코너 이름 (.shop-cs)
    🚶 옮길 때 = 팻말 쪽으로 걸어가요 : 지금 코너가 반대쪽으로 밀려나며 흐려지고 → 새 코너가 그쪽에서 들어와요 */
 .shop-scene.walk-out .shop-in { transition: transform .36s cubic-bezier(.5, 0, .9, .6), opacity .36s ease-in; opacity: 0; }
@@ -4191,3 +4207,4 @@ body:has(.mg-gauge) #customAlertModal { z-index: 10060 !important; }   /* 저장
 .inner-page .page-header.ph-rot { opacity: 0; pointer-events: none; transition: opacity .14s ease; }   /* 🔄 돌아가는 동안 스르륵 사라져요 */
 .page-header { --rot-add: 64px; }
 @media (min-width: 600px) { .inner-page .page-header { min-width: max-content; } }   /* 📅 날짜바는 버튼이 겹칠 만큼 줄어들지 않아요 (좁으면 페이지보다 조금 넓어져도 가운데 그대로 · 도련 12-02 돋보기 · > 겹침) */   /* ↺ ↻ 두 개 자리만큼 날짜바를 더 길게 (도련 12-02 '억지로 끼워 넣지 말고 늘려서') */
+.s3view .s3p { pointer-events: none; } .s3view .s3floor, .s3view .s3pd { pointer-events: auto; }   /* 🧊 톡 = 바닥 · 상품 · 이름표만 (벽 · 진열대 판이 가로채지 않게) */
