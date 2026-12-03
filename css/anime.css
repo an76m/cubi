@@ -813,27 +813,28 @@ html.desk-on #moveSetBtn { visibility: hidden; }   /* 🚪 이동 창 왼쪽 위
 
 /* 🚪 장소 (도련 11-24 · 시안 작업_1124_장소배경시안 D) : 가운데 연보라 팝업 (도련 11-25 · 메뉴 전체를 감싸요 · 뒤 화면이 둘레에 보여요 · 1477 반투명은 1478 에 되돌림) · 가운데에 🏷 금테 문패 제목 + 🟨 파스텔 카드 칸 · ✕ = 팝업 오른쪽 위 · 📱 설정 = 팝업 왼쪽 위
      칸 = PC · 📲 4줄 / 좁으면 2줄 · 넘치면 화면에서 내려 보기 */
-#moveModal > .modal-content { position: fixed; inset: 0; box-sizing: border-box !important; width: min(920px, calc(100vw - 24px)) !important; max-width: none !important; height: fit-content; max-height: calc(100dvh - 24px) !important; margin: auto !important; padding: 62px 22px 26px !important; border: 2px solid #fff !important; border-radius: 28px !important; outline: 0 !important; box-shadow: 0 12px 34px rgba(110, 80, 150, .32) !important; background: radial-gradient(ellipse at 50% 35%, #f7eefb, #ece2f7 50%, #ddd2f0) !important; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }
+#moveModal > .modal-content { position: fixed; inset: 0; box-sizing: border-box !important; width: min(920px, calc(100vw - 24px)) !important; max-width: none !important; height: fit-content; max-height: calc(100dvh - 24px) !important; margin: auto !important; padding: 62px 22px 26px !important; border: 2px solid #fff !important; border-radius: 28px !important; outline: 0 !important; box-shadow: 0 12px 34px rgba(110, 80, 150, .32) !important; background: #fffaf0 radial-gradient(#ecd9c8 1.4px, transparent 1.6px) 0 0 / 22px 22px !important; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }
 #moveModal .dk-tape { display: none !important; }
 #moveModal > .modal-content::before, #moveModal > .modal-content::after { display: none !important; }
-#moveModal .modal-title.mt-bar { flex: none; margin: 0 0 22px; }
+#moveModal .modal-title.mt-bar { flex: none; margin: 0; min-height: 0; padding: 0; }
+#moveModal .modal-title.mt-bar .mt-text { display: none !important; }   /* 📒 제목(장소 문패) 없이 = 칸만 (도련 12-04 · 설정 · ✕ 는 그대로) */
 #moveModal .modal-title.mt-bar .mt-back { position: absolute; left: 14px; top: 14px; }
 #moveModal .modal-title.mt-bar .mt-x { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; font-size: 18px; border-radius: 50%; background: rgba(255, 250, 246, .94) !important; border: 1.5px solid #e9a9bd !important; box-shadow: 0 2px 8px rgba(130, 90, 160, .22) !important; }
 html.an #moveModal .modal-title.mt-bar .mt-text { clip-path: none !important; overflow: visible !important; max-width: none !important; background: radial-gradient(ellipse at 50% 35%, #fffaf0, #fbe6d6) !important; border: 3px solid #d9a441 !important; border-radius: 999px !important; padding: 9px 40px !important; font-size: 21px !important; color: #9a4b62 !important; letter-spacing: 3px; box-shadow: 0 0 0 2px #fff3d6 inset, 0 0 0 1.5px #b9852c, 0 5px 10px rgba(130, 80, 140, .25) !important; }
-#moveModal > .modal-content > .svc-cats { flex: none; width: min(860px, 100%); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 6px 2px; }
+#moveModal > .modal-content > .svc-cats { flex: none; width: min(860px, 100%); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 10px; padding: 6px 2px; }
 @media (max-width: 600px) { #moveModal > .modal-content > .svc-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-/* 🟨 칸 = 파스텔 카드 (노랑 · 분홍 · 하늘 · 도련 11-24 시안 작업_1124_장소칸시안 B) : 위 = 아이콘 크게 · 아래 = 제목 · 부제 */
-#moveModal .svc-cat:not(.svc-extra):not([hidden]) { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; text-align: center; min-height: 132px; padding: 16px 8px 12px; border: 2px solid #fff; border-radius: 20px; background: var(--mv-note, #fff7dc); box-shadow: 0 4px 10px rgba(120, 90, 160, .14); }
+/* 📒 칸 = 스티커북 (도련 12-04 · 시안 장소_시안4가지 4번) : 동그란 스티커(흰 테두리 + 장소 색 --mv-c · 칸마다 index.html) + 이름 = 색 테이프 + 부제 · (준비중)도 같은 색 */
+#moveModal .svc-cat:not(.svc-extra):not([hidden]) { display: block; grid-column: auto; min-height: 0; padding: 4px 2px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; color: #4a3540; }
 #moveModal .svc-cat:not(.svc-extra)::before { display: none; }
-#moveModal .svc-cats > .svc-cat:nth-child(3n+1), #moveCafe > .svc-cat:nth-child(3n+1) { --mv-note: #fff7dc; }
-#moveModal .svc-cats > .svc-cat:nth-child(3n+2), #moveCafe > .svc-cat:nth-child(3n+2) { --mv-note: #fff0f4; }
-#moveModal .svc-cats > .svc-cat:nth-child(3n), #moveCafe > .svc-cat:nth-child(3n) { --mv-note: #eef7ff; }
-@media (hover: hover) { #moveModal .svc-cat:not(.svc-extra):hover { transform: translateY(-3px); box-shadow: 0 8px 14px rgba(120, 90, 160, .2); } }
-#moveModal .svc-cat:not(.svc-extra) .svc-cat-icon { display: grid; place-items: center; width: 58px; height: 58px; font-size: 34px; margin-bottom: 6px; }
+#moveModal .svc-cat:not(.svc-extra) .svc-cat-icon { display: grid; place-items: center; width: 80px; height: 80px; margin: 0 auto; border-radius: 50%; font-size: 36px; background: radial-gradient(circle, var(--mv-c, #fde3ec) 0 33px, #fff 34px); box-shadow: 0 2px 3px rgba(106, 74, 58, .2), 0 0 0 1px rgba(0, 0, 0, .03); filter: none; }
 #moveModal .svc-cat:not(.svc-extra) .svc-cat-icon svg { width: 50px; height: 50px; }
-#moveModal .svc-cat:not(.svc-extra) b { font-size: 15px; color: #6b4a63; }
-#moveModal .svc-cat:not(.svc-extra) small { font-size: 11.5px; color: #9a7a90; }
-#moveModal .svc-cat:not(.svc-extra) i { font-size: 10.5px; }
+#moveModal .svc-cat:not(.svc-extra) b { display: table; margin: 10px auto 4px; padding: 2px 12px; background: var(--mv-c, #fde3ec); font-size: 19px; font-weight: 400; color: #4a3540; transform: rotate(-2deg); word-break: keep-all; }
+#moveModal .svc-cat:not(.svc-extra):nth-child(even) b { transform: rotate(2deg); }
+#moveModal .svc-cat:not(.svc-extra) small { display: inline; font-size: 13px; color: #9a7f8c; }
+#moveModal .svc-cat:not(.svc-extra) i { display: inline; margin: 0 0 0 3px; font-size: 13px; color: #c68aa0; opacity: 1; }
+@media (hover: hover) { #moveModal .svc-cat:not(.svc-extra):hover { transform: none; box-shadow: none; } #moveModal .svc-cat:not(.svc-extra):hover .svc-cat-icon { transform: rotate(0) translateY(-4px) scale(1.06); box-shadow: 0 10px 14px rgba(106, 74, 58, .22); } }
+@media (max-width: 600px) { #moveModal .svc-cat:not(.svc-extra) b { font-size: 17px; } }
+#moveModal .svc-cat:not(.svc-extra) .svc-badge { top: 2px; right: calc(50% - 46px); }   /* 🔴 알림 = 스티커 오른쪽 위 */
 
 /* ✏️ 문구 셀 애니 (도련 11-02) : 그림자 없이 (그림은 상품공방 그림 그대로 · js/gdpic.js) */
 html.an .dkw-t, html.an .dkw-desk .dkw-t { filter: none !important; }
