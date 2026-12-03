@@ -3954,7 +3954,7 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 .shop-spot:not(.shop-way) { width: 86px; height: 86px; padding: 0; gap: 1px; justify-content: center; border: 0; border-radius: 50%; background: #fff; }
 #shopScene .shop-spot:not(.shop-way) { box-shadow: 0 0 0 3px #fff, 0 0 0 6.5px var(--sg, #f27fa5), 0 6px 14px rgba(110, 50, 80, .32) !important; }   /* 🎨 꾸미기 테마의 '단추 그림자 없음'(css/anime.css)보다 먼저 */
 .shop-spot:not(.shop-way):hover { scale: 1.07; }
-.shop-spot:not(.shop-way) b { font-size: 12px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
+.shop-spot:not(.shop-way) b { font-size: 12.5px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
 .shop-ic { display: block; width: 44px; height: 38px; font-size: 28px; font-style: normal; line-height: 38px; text-align: center; }
 .shop-ic svg { width: 100%; height: 100%; overflow: visible; }
 @keyframes shopBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
