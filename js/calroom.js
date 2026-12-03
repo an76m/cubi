@@ -33,7 +33,7 @@
                     <div class="cr-box" id="crCy"><div class="cr-h">🩷 생리</div></div>
                     <div class="cr-none" id="crNone">위 버튼을 눌러 메뉴를 열어 보세요</div>
                 </div>
-                <button type="button" class="cr-go desk-shop-go" onclick="deskMoveOpen()">장소</button>   <!-- 🚪 닫기 대신 이동 (도련 10-31 · 벽 달력도 한 장소) -->
+                <button type="button" class="shop-x cr-x" onclick="closeCalRoom()" aria-label="닫기">✕</button>   <!-- ✕ 닫기 = 책상으로 (도련 12-04 : 💻 📲 달력은 책상의 📅 탁상 달력으로 열어요 · 모양 = 가게 ✕ .shop-x 같이 씀) -->
             </div>`;
             document.body.appendChild(el);
             el.addEventListener('click', e => { if (e.target.closest('.cr-side')) { clearTimeout(cr.t); cr.t = setTimeout(crRender, 60); } });   // 옮겨 온 원래 창에서 고치면 달력 칸도 다시
