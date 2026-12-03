@@ -11,10 +11,10 @@
    - 받은 권 = 다이어리 / _목록.json 'diary_own' 의 t: 'date' 줄 (권 하나에 한 줄 · from · js/dyown.js · 981) · 펼친 권 'diary_year' (설정.json · 게스트는 이 기기)
    - 📓 날짜형노트 = 완제품 (샵에서 받으면 바로 권) · 🗂️ 날짜형바인더 = 조립품 (샵 = 해가 적힌 표지 + 날짜 내지 재료 → 🧩 조립하면 권 · 내지는 표지의 해를 따라가요 · 도련 11-07)
    - 처음 온 다꾸러는 그 해 '처음받기' 디자인을 한 권씩 받아요 (상품 속성 · 한 번만 · 다 버려도 다시 주지 않아요 → 샵에서 받아요)
-   - 해가 바뀌면 새 다이어리는 🏪 기본상품 샵 → 📔 다이어리 → 날짜형에서 받아요 (공짜여도 받으러 가는 습관 · 도련)
+   - 해가 바뀌면 새 다이어리는 🏪 기본상품점 → 📔 다이어리 → 날짜형에서 받아요 (공짜여도 받으러 가는 습관 · 도련)
        · 받은 해의 12월 31일 다음으로 넘기거나 · 새해에 다이어리를 펼치면 "○○ 기본 다이어리를 받아 주세요" · 더 안 넘어가요
    - 📔 다이어리 보관소 (다이어리 창) : 받은 권이 쌓여요 · 톡 = 그 권을 펼쳐요 (그 색으로) · 🗑 = 버리기 (js/bin.js · 마지막 한 권도 · 🔢 번호 확인 → 바로 영구 삭제 · 도련 11-29)
-       · 다이어리가 한 권도 없으면 펼치지 못하고 "🏪 기본상품 샵에서 받아 주세요"
+       · 다이어리가 한 권도 없으면 펼치지 못하고 "🏪 기본상품점에서 받아 주세요"
    - 펼친 권의 색 = 다이어리에만 (표지 · 테두리 · 강조 · 속지 · dyyColorPaint · 앱 화면은 늘 기본 색 · 도련 11-05)
    ※ js/skins.js · js/bin.js 다음에 읽어요 (dyStep · dyOpenDate · dkEnd · dyTabSet · dfDays · js/page.js getDateKey · goToDate · beginCurl · js/search.js 가 여기 함수를 불러요) */
 
@@ -49,7 +49,7 @@
         let dyyNoneAt = 0;
         function dyyNone() {
             if (!dyyBasic() || dyyBooks().length) return false;
-            if (performance.now() - dyyNoneAt > 1500) { dyyNoneAt = performance.now(); showAsk('📔 다이어리가 없어요.<br>🏪 기본상품 샵 → 📔 다이어리에서 받아 주세요.<br><small>꾸민 기록이 있는 다이어리는 버려도 30일 안에 ⚙ 설정 → 🗑 휴지통에서 되살릴 수 있어요</small>', '🏪 받으러 가기', '나중에').then(ok => { if (ok) dyyShop(); }); }
+            if (performance.now() - dyyNoneAt > 1500) { dyyNoneAt = performance.now(); showAsk('📔 다이어리가 없어요.<br>🏪 기본상품점 → 📔 다이어리에서 받아 주세요.<br><small>꾸민 기록이 있는 다이어리는 버려도 30일 안에 ⚙ 설정 → 🗑 휴지통에서 되살릴 수 있어요</small>', '🏪 받으러 가기', '나중에').then(ok => { if (ok) dyyShop(); }); }
             return true;
         }
         /* 그 날짜가 펼친 권의 해 안이면 그대로 · 아니면 null (넘기기 · 꾸민 날 건너뛰기) */
@@ -293,11 +293,11 @@
             else await showMsg(`📔 ${y} 다이어리의 첫날이에요.`);
             dyyMsgAt = performance.now();
         }
-        /* 그 해 다이어리가 없어요 → 올해면 🏪 기본상품 샵으로 · 아직 안 온 해면 기다려요 */
+        /* 그 해 다이어리가 없어요 → 올해면 🏪 기본상품점으로 · 아직 안 온 해면 기다려요 */
         async function dyyNeed(y) {
-            if (y > dyyThis()) { await showMsg(`📔 ${y} 기본 다이어리는<br><b>${y}년 1월 1일</b>부터 🏪 기본상품 샵에서 받을 수 있어요.`); return; }
+            if (y > dyyThis()) { await showMsg(`📔 ${y} 기본 다이어리는<br><b>${y}년 1월 1일</b>부터 🏪 기본상품점에서 받을 수 있어요.`); return; }
             if (y < dyyThis()) { await showMsg(`📔 ${y} 기본 다이어리가 없어요.`); return; }
-            if (await showAsk(`🎉 ${y}년이 되었어요!<br><b>${y} 기본 다이어리</b>를 받아 주세요.<br><small>🏪 기본상품 샵 → 📔 다이어리에서 받아요</small>`, '🏪 받으러 가기', '나중에')) dyyShop();
+            if (await showAsk(`🎉 ${y}년이 되었어요!<br><b>${y} 기본 다이어리</b>를 받아 주세요.<br><small>🏪 기본상품점 → 📔 다이어리에서 받아요</small>`, '🏪 받으러 가기', '나중에')) dyyShop();
         }
         function dyyShop() { if (typeof openShelf === 'function') { const b = dyyBook(); if (window.SH_SET_CAT) SH_SET_CAT('tool', b && dyyIsNote(b) ? 'dyn' : 'dyb'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); } }
         /* 새해에 다이어리를 펼치면 (js/skins.js dyOpenDate) : 올해 다이어리가 없으면 한 번 알려요 */
@@ -306,7 +306,7 @@
             setTimeout(() => { if (performance.now() - dyyMsgAt < 2500) return; dyyMsgAt = performance.now(); dyyNeed(dyyThis()).then(() => { dyyMsgAt = performance.now(); }); }, 900);
         }
 
-        /* 🏪 기본상품 샵 → 📔 다이어리 코너 → 날짜형 바인더 · 날짜형 노트 (js/basket.js) : 올해 디자인마다 · 같은 것도 또 받아요 (받을 때마다 새 다이어리 한 권) */
+        /* 🏪 기본상품점 → 📔 다이어리 코너 → 날짜형 바인더 · 날짜형 노트 (js/basket.js) : 올해 디자인마다 · 같은 것도 또 받아요 (받을 때마다 새 다이어리 한 권) */
         function dyyShopList() {
             const y = dyyThis();
             return DY_DESIGNS.filter(d => !d.off && prodList(d.K).some(x => x.id === d.id)).map(d => d.ch === 'b'
@@ -366,7 +366,7 @@
                 return 'ok';
             }
             const id = dyyNewId(y, d);                                         // 📓 날짜형노트 = 완제품 → 바로 권
-            dyoPut(dyyLineNew(id, 'basic'));                                   // 🏪 기본상품 샵 (나중 유료 = 'paid')
+            dyoPut(dyyLineNew(id, 'basic'));                                   // 🏪 기본상품점 (나중 유료 = 'paid')
             dyyFile(id, 'basic', true);                                        // 🗂 권 폴더 + 다이어리.json (도련 11-05)
             window.dyyLastGiven = { id, t: Date.now() };                       // 🛍️ 봉투 카드가 이 권을 기억해요 (끌어 놓으면 책상 그 자리 · js/basket.js bagNote)
             if (window.shopBagOn && shopBagOn() && window.dkBagHold) dkBagHold(id);   // 🏪 가게에서 산 것 = 봉투 속 (책상에 꺼내 놓을 때까지 책상에 없어요 · 펼쳐 둔 권도 그대로 · 도련 10-30)
@@ -406,7 +406,7 @@
         window.dyyPast = dyyPast;
         window.dyyPastMark = () => { dyyPastAt = dyyPast(); dyyPastTag(); };
         window.dyyPastLock = () => dyyPastAt && dyyPast();
-        window.dyyPastSay = () => { if (!dyyPast()) return false; if (performance.now() - dyyPastMsg > 1500) { dyyPastMsg = performance.now(); showMsg(`🔒 ${dyyBook().y} 다이어리는 해가 지나서 읽기만 할 수 있어요.<br><span style="font-size:12px;color:#777;">${dyyThis()} 다이어리는 🏪 기본상품 샵 → 📔 다이어리에서 받아요</span>`); } return true; };
+        window.dyyPastSay = () => { if (!dyyPast()) return false; if (performance.now() - dyyPastMsg > 1500) { dyyPastMsg = performance.now(); showMsg(`🔒 ${dyyBook().y} 다이어리는 해가 지나서 읽기만 할 수 있어요.<br><span style="font-size:12px;color:#777;">${dyyThis()} 다이어리는 🏪 기본상품점 → 📔 다이어리에서 받아요</span>`); } return true; };
         function dyyPastTag() {                                                // 🔒 펼친 장 위 작은 표시
             const ip = document.getElementById('innerPage'); if (!ip) return;
             let t = document.getElementById('dyPastTag'); const on = dyyPast();
@@ -428,7 +428,7 @@
             const next = dyyBook();
             if (open) { if (next) { dyyOpenSet(next.id); if (dyyBasic()) dyyReload(); } else dyyShut(); }
             if (window.dyTabSet) dyTabSet('free');
-            await binTold(dyyBooks().length ? '' : '새 다이어리는 🏪 기본상품 샵 → 📔 다이어리에서 받을 수 있어요');
+            await binTold(dyyBooks().length ? '' : '새 다이어리는 🏪 기본상품점 → 📔 다이어리에서 받을 수 있어요');
         }
         /* 다이어리가 한 권도 없으면 펼친 다이어리를 덮어요 (겉표지로) */
         function dyyShut() {
@@ -467,7 +467,7 @@
             const H = window.deskBagHold ? deskBagHold() : null;                 // 🛍️ 봉투 속 다이어리는 꺼낼 때까지 보관소에 없어요 (💻 📲)
             const sub = window.dySubNow ? dySubNow() : '', subOk = b => sub === 'b' ? !dyyIsNote(b) : sub === 'n' ? dyyIsNote(b) : true;   // 📔 날짜형바인더 · 📓 날짜형노트 버튼 (도련 11-11)
             const all = dyyBooks().filter(b => !(H && H.d.has(b.id)) && subOk(b)).sort((a, b) => (b.id === cur) - (a.id === cur) || b.y - a.y || b.n - a.n);
-            if (!all.length) return `<div class="cs-empty">${sub === 'b' ? '📔 날짜형바인더가' : sub === 'n' ? '📓 날짜형노트가' : '📔 다이어리가'} 없어요.<br>🏪 기본상품 샵 → 📔 다이어리에서 받아 주세요.<br><button type="button" class="btn primary" style="margin-top:10px" onclick="closeModal('dyModal'); dyyShop()">🏪 받으러 가기</button></div>`;
+            if (!all.length) return `<div class="cs-empty">${sub === 'b' ? '📔 날짜형바인더가' : sub === 'n' ? '📓 날짜형노트가' : '📔 다이어리가'} 없어요.<br>🏪 기본상품점 → 📔 다이어리에서 받아 주세요.<br><button type="button" class="btn primary" style="margin-top:10px" onclick="closeModal('dyModal'); dyyShop()">🏪 받으러 가기</button></div>`;
             const kinds = DYY_KINDS.filter(([k]) => all.some(b => dyyKindOf(b) === k));
             if (kinds.length < 2 || !kinds.some(([k]) => k === dyyFilter)) dyyFilter = 'all';
             const chips = kinds.length > 1 ? `<div class="dyy-chips">${[['all', '전체']].concat(kinds).map(([k, n]) => `<button type="button" class="${k === dyyFilter ? 'on' : ''}" onclick="dyyFilterSet('${k}')">${n}</button>`).join('')}</div>` : '';

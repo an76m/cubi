@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/bgown.js
-   🌈 배경지 = 상품 (도련 10-28 · 다이어리처럼) : 🏪 기본상품 샵 → 🌈 배경지 (🎨 단색 · ☁️ 패턴) 에서 받아야 내 것 · 같은 것도 또 받아요 · 🗑 버리면 바로 영구 삭제
+   🌈 배경지 = 상품 (도련 10-28 · 다이어리처럼) : 🏪 기본상품점 → 🌈 배경지 (🎨 단색 · ☁️ 패턴) 에서 받아야 내 것 · 같은 것도 또 받아요 · 🗑 버리면 바로 영구 삭제
    - 🌈 배경지 창의 '기본' 칸 = 내 배경지 보관함 (받은 것만) · 처음 온 다꾸러는 상품공방에서 '처음받기'에 체크한 배경지를 들고 시작해요 (도련 11-06 · 앱이 정하지 않아요)
    - 내 배경지 'diary_bg_own' [{ u: 하나하나 id, p: 배경지 id (js/patterns.js BG_PATTERNS = 서버 상품), c: 파일 id }] (🔐 배경지 / _목록.json · 게스트는 이 기기 · 도련 11-07)
        · 💤 앱을 켤 때 안 읽어요 (폰 · 책상 모두 · 지금 깐 배경지는 설정.json) → 🌈 배경지 창 · 🏪 샵 받기 · 🗑 버리기 · 되돌리기 때 bgoReady 가 한 번 읽어요 (js/drive.js keyFileLoad)
@@ -82,14 +82,14 @@
             await binAdd(Object.assign({ k: 'bg', id: u, p: it.p }, it.c ? { c: it.c } : {}, it.g ? { g: 1 } : {})); 
             if (typeof bgPattern !== 'undefined' && bgPattern && bgPattern.id === it.p && !bgoOwned().some(x => x.p === it.p) && typeof clearBgPattern === 'function') clearBgPattern();   // 쓰던 배경지가 하나도 안 남으면 배경을 빼요
             if (typeof renderPatternList === 'function') renderPatternList();
-            await binTold(bgoOwned().length ? '' : '배경지는 🏪 기본상품 샵 → 🌈 배경지에서 받을 수 있어요');
+            await binTold(bgoOwned().length ? '' : '배경지는 🏪 기본상품점 → 🌈 배경지에서 받을 수 있어요');
         }
         BIN_KINDS.bg = {
             name: e => { const p = bgoPat(e.p); return `🌈 ${p ? p.name + ' ' : ''}배경지`; },
             restore: async e => { await bgoReady(); if (bgoPat(e.p)) bgoSet(bgoOwned().filter(x => x.u !== e.id).concat([Object.assign({ u: e.id, p: e.p }, e.c ? { c: e.c } : {}, e.g ? { g: 1 } : {})]));  },
             purge: e => ofDel(DIRS.pattern, e.c)                                // 🗂 배경지 폴더 파일 (도련 11-05)
         };
-        /* 🏪 기본상품 샵 → 🌈 배경지 (js/basket.js) : 🎨 단색 · ☁️ 패턴 · 같은 것도 또 받아요 */
+        /* 🏪 기본상품점 → 🌈 배경지 (js/basket.js) : 🎨 단색 · ☁️ 패턴 · 같은 것도 또 받아요 */
         function bgoShopList() { return BG_PATTERNS.filter(p => p.tier === 'free').map(p => ({ cnt: p.name || '배경지', look: 'bg', pid: p.id, sec: patG(p), give: () => bgoGive(p.id), name: `${p.name || ''} 배경지`.trim() })); }
 
         window.bgoGiftIds = () => BG_PATTERNS.filter(p => p.gift).map(p => p.id);   // 🎁 상품공방 처음받기 (되살리기 · js/desk.js giftRead)

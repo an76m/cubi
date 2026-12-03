@@ -128,7 +128,7 @@
             const { s, x, y } = coverFit(ARO_W, ARO_H, [60, 1620, 60, 640]);
             st.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
         }
-        /* 🚪 오락실 문 (기본상품 샵 · 타로카페처럼) */
+        /* 🚪 오락실 문 (기본상품점 · 타로카페처럼) */
         const ARO_PH = { W: 941, H: 1672, cx: 470, cy: 860, sy: 160 };          // 📱 세로 분홍 유리문 (img/arcade-door-m.webp · 도련 11-09) · 손잡이 사이 · '뿅뿅오락실' 글자 자리
         const aroGo = () => ({ id: 'aroDoor', cls: 'aro-door', step: 'enter', snd: 'sndArcadeDoor', sign: { cls: 'aro-door-sign', text: '뿅뿅오락실' },
                 land: { img: 'img/arcade-door.webp?v=b113d41adf', W: ARO_W, H: ARO_H, focus: [500, 1170, 80, 800], at: [836, 600], sign: [836, 150, 46] },

@@ -145,7 +145,7 @@ function bubbleAt(id, cls, t, x, y, o) {
 /* 💬 안내 한 줄 톡 (떼기 화면들 · 같은 글이면 그대로) : e = 글 자리 · S = 그 화면 상태 (S.hint 에 지금 글) */
 function hintPop(e, S, h) { if (!e || S.hint === h) return; S.hint = h; e.innerHTML = h; rePop(e); }
 
-/* 🖼 장소 그림 = 화면을 꽉 채워요 (도련 10-31 · 기본상품 샵처럼 · 남는 곳 · 흐린 배경 없이) : 넘치는 쪽은 잘라요
+/* 🖼 장소 그림 = 화면을 꽉 채워요 (도련 10-31 · 기본상품점처럼 · 남는 곳 · 흐린 배경 없이) : 넘치는 쪽은 잘라요
    focus = [왼, 오른, 위, 아래] 꼭 보여야 하는 곳 (그림 px) → 잘리는 자리를 그쪽으로 밀어요 · 화면이 focus 보다 좁으면 focus 가운데
    돌려주는 것 { s: 배율, x, y: 그림 왼쪽 위의 화면 자리 } */
 function coverFit(W, H, focus) {

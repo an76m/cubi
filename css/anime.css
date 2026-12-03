@@ -32,7 +32,7 @@ html.an .modal .modal-title.mt-bar .mt-text { border: 0 !important; border-radiu
   background: #ffd3df !important; clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%) !important; outline: 0 !important; }
 html.an .modal .modal-title.mt-bar .mt-text { font-size: 18px !important; padding: 6px 34px !important; overflow: visible !important; }
 html.an .modal .mt-x, html.an .modal .mt-back { background: var(--an-cr) !important; border: 1.4px solid var(--an-ol) !important; box-shadow: none !important; color: #e07595 !important; }
-/* ---------- 🧺 바구니 · 🏪 기본상품 샵 ---------- */
+/* ---------- 🧺 바구니 · 🏪 기본상품점 ---------- */
 html.an .bk-bin { background: #ecc39b !important; border: 1.6px solid var(--an-ol) !important; box-shadow: inset 0 7px 0 #d9a97c, 4px 4px 0 var(--an-sh) !important; }
 html.an .bk-bin::before, html.an .bk-bin::after, html.an .bk-pile, html.an .bk-pile::before, html.an .bk-pile::after { background-image: none !important; }
 html.an .bk-pile { background-color: transparent !important; }
@@ -55,7 +55,7 @@ html.an .ab-tabs button.on { background: #ffe0ea !important; color: #c8457a !imp
 html.an .inner-page .dy-fold { background: linear-gradient(90deg, transparent calc(50% - .7px), var(--an-ol) calc(50% - .7px) calc(50% + .7px), transparent calc(50% + .7px)) !important; opacity: 1; }
 html.an .inner-page .page-header { background: var(--page-bg) !important; border: 1.3px solid var(--an-ol) !important; box-shadow: 3px 3px 0 var(--an-sh) !important; }
 html.an .inner-page .ps-st { background: var(--page-bg) !important; box-shadow: inset 0 0 0 1.4px var(--an-ol) !important; }
-/* ✂️ 문구 도구(페이지 위 핀셋 · 칼 …) · 기본상품 샵 도구 그림 : 파스텔 아웃라인 */
+/* ✂️ 문구 도구(페이지 위 핀셋 · 칼 …) · 기본상품점 도구 그림 : 파스텔 아웃라인 */
 html.an .bd-tool svg, html.an .sh-tool svg, html.an .gdc-wrap svg, html.an .pc-tool svg, html.an .pc-held svg, html.an .twz svg, html.an .sk-knife svg, html.an .rl-ruler svg, html.an .scs-cur svg { filter: none !important; }   /* 문구 = 조각마다 제 색의 진한 선 (js/anime.js darkC · 페이지 위 2px · 목록 아이콘 1.2px · 도련 10-30) · 그림자 없음 */
 html.an .bd-tool:not(.need), html.an .pc-tool, html.an .twz, html.an .sk-knife, html.an .scs-cur { filter: none !important; }   /* 문구 그림자 없음 · 알려 주는 반짝(.need)은 그대로 */
 /* ---------- 🪑 책상 라벨 · 📱 하단 메뉴 ---------- */
@@ -260,7 +260,7 @@ html .modal .mt-x, html.an .modal .mt-x, .modal-title.mt-bar .mt-x, .dp-x, .x-on
 .wl-view-box, .pk-body { position: relative; }
 .dr-head-btns .x-only { position: static; }
 
-/* 📔 기본 다이어리 = 연핑크 6공 바인더 A6 (도련 10-28 · js/dyyear.js) : 🏪 기본상품 샵 카드 · 📔 다이어리 보관소 해 표시 */
+/* 📔 기본 다이어리 = 연핑크 6공 바인더 A6 (도련 10-28 · js/dyyear.js) : 🏪 기본상품점 카드 · 📔 다이어리 보관소 해 표시 */
 .dy-yr .dy-stage { position: relative; }
 .dy-yr-n { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: #fff; border: 1.2px solid var(--an-ol, #bba6d6); color: #c8457a; font: 800 12px/1.3 'Jua', sans-serif; }
 /* 📔 보관소 🗑 버리기 (js/dyyear.js dyyDiscard) */
@@ -585,7 +585,7 @@ html.desk-edit .dky-lb { pointer-events: none; }   /* 🏷 다이어리 이름�
 
 /* 📚 📔 세운 다이어리 두께 (도련 10-29 · js/desk.js dkyThickPaint · 도련 포토샵 시안) : 표지가 위로 이어지고 그 안에 종이 단면 */
 
-/* 🚪 기본상품 샵 → 내 방 문 → 책상 (도련 10-30 · js/shopscene.js shopSceneClose) */
+/* 🚪 기본상품점 → 내 방 문 → 책상 (도련 10-30 · js/shopscene.js shopSceneClose) */
 .shop-home { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; }
 .shop-home img { position: absolute; user-select: none; -webkit-user-drag: none; }
 .shop-scene.home .shop-home { opacity: 1; transition: opacity .45s ease; }
@@ -717,7 +717,7 @@ html.an .cover-page.cv-book .cv-year { display: none !important; }   /* 📓 다
 /* 📢 겉표지 공지 카드 · 밀어서 열기 = 왼쪽 책등을 뺀 표지의 가운데 (도련 10-30) */
 html.an .cover-page .cover-notice:not(.img) { width: 72cqw; }   /* 스샷 자리 (책등과 오른쪽 끝 사이 가운데) */
 html.an .cover-page .cover-notice, html.an .cover-page .drag-hint { translate: 5cqw 0; }
-/* 🏪 책상 오른쪽 위 = 기본상품 샵 바로 가기 (도련 10-30 · js/desk.js deskBuild · 책상만 볼 때 · 다이어리를 펼치거나 🛠 꾸미는 동안은 숨겨요) */
+/* 🏪 책상 오른쪽 위 = 기본상품점 바로 가기 (도련 10-30 · js/desk.js deskBuild · 책상만 볼 때 · 다이어리를 펼치거나 🛠 꾸미는 동안은 숨겨요) */
 .desk-top-r { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 995; display: flex; gap: 8px; }   /* 🪑 오른쪽 위 : 🛠 책상 꾸미기 · 🚪 이동 (도련 10-31) */
 .desk-shop-go { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border: 2px solid #e88fb0; border-radius: 999px; background: #fff; color: #c2457a; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 3px 3px 0 #e6dcf8; }
 .desk-shop-go:hover { background: #fff0f5; }

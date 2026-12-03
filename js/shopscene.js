@@ -1,17 +1,17 @@
 /* 말랑달콤 다이어리 - js/shopscene.js
-   🏪 기본상품 샵 가게 (도련 10-27 · 🪑 책상 화면에서 🏪 기본상품 샵 소품을 누르면)
-   - 분홍 문(img/shop-door.webp · 알림판에 '기본상품 샵') 이 화면을 채우고 → 🔔 딸랑~ (설정 ✨ 연출 소리) · 로그인 화면처럼 문 쪽으로 다가가며 연핑크 빛 → 가게 안(img/shop-inside.webp)
-   - 가게 안 진열대마다 이름표 = 기본상품 샵 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품 · 🌸 계절은 이벤트 때만)
-       톡 = 그 상품을 고르는 창 (js/basket.js shOpenKind) · 창의 '‹ 기본상품 샵' = 창만 닫고 가게 안 그대로
+   🏪 기본상품점 가게 (도련 10-27 · 🪑 책상 화면에서 🏪 기본상품점 소품을 누르면)
+   - 분홍 문(img/shop-door.webp · 알림판에 '기본상품점') 이 화면을 채우고 → 🔔 딸랑~ (설정 ✨ 연출 소리) · 로그인 화면처럼 문 쪽으로 다가가며 연핑크 빛 → 가게 안(img/shop-inside.webp)
+   - 가게 안 진열대마다 이름표 = 기본상품점 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품 · 🌸 계절은 이벤트 때만)
+       톡 = 그 상품을 고르는 창 (js/basket.js shOpenKind) · 창의 '‹ 기본상품점' = 창만 닫고 가게 안 그대로
    - 그림은 화면을 꽉 채우고(cover) · 이름표 자리는 그림 픽셀 기준 → 화면 자리로 · 화면 밖으로 잘리면 안쪽으로 당겨요
-   - 🚪 이동 (오른쪽 위 · 도련 10-31) → 이동 창 (js/desk.js deskMoveOpen) 의 🚪 내 방 = 내 방 문(img/room-door.webp)을 지나 책상으로 (도련 10-30) · ▤ 하단 메뉴 화면도 같은 가게 (예전 기본상품 샵 창 영구 삭제 · 도련 11-10)
-   - 💻 PC · 아이패드만 (도련 10-27 · html.desk-on = 화면 짧은 쪽 600px 이상 + 🪑 책상 화면) · 📱 폰 · 하단 메뉴 화면은 늘 예전 기본상품 샵 창 · 가게 안에서 화면이 좁아지면 가게를 닫고 기본상품 샵 창으로 */
+   - 🚪 이동 (오른쪽 위 · 도련 10-31) → 이동 창 (js/desk.js deskMoveOpen) 의 🚪 내 방 = 내 방 문(img/room-door.webp)을 지나 책상으로 (도련 10-30) · ▤ 하단 메뉴 화면도 같은 가게 (예전 기본상품점 창 영구 삭제 · 도련 11-10)
+   - 💻 PC · 아이패드만 (도련 10-27 · html.desk-on = 화면 짧은 쪽 600px 이상 + 🪑 책상 화면) · 📱 폰 · 하단 메뉴 화면은 늘 예전 기본상품점 창 · 가게 안에서 화면이 좁아지면 가게를 닫고 기본상품점 창으로 */
 
         const DOOR_W = 1672, DOOR_H = 941;
         const SHOP_SIGN = { cx: 835, cy: 431, w: 393, h: 148 };                   // 문 알림판 안쪽 (그림 px · 10-28 새 그림)
         /* 🏪 코너 그림 · 간판 · 아이콘 자리 = 서버 상품 '샵' (상품공방 🏪 샵 배치 · 도련 11-04 : 코너가 늘거나 종류가 늘어도 코드를 고치지 않게)
            P.구역 = stk(입구 · 스티커) · tool · gd · desk · P.간판 = [가운데 x, y, 폭, 높이] · P.자리 = { 열쇠: [x, y] } · P.길 = { 구역: [x, y, l|r] } (입구의 다른 구역 가는 팻말) · 모두 그림 px
-           구역 하나라도 없거나 모자라면 = 가게를 열지 않아요 (빈 값을 짐작하지 않아요 · 기본상품 샵 창으로) */
+           구역 하나라도 없거나 모자라면 = 가게를 열지 않아요 (빈 값을 짐작하지 않아요 · 기본상품점 창으로) */
         const SHOP_CN = ['stk', 'tool', 'gd', 'desk'];
         const shopCnOn = c => !(c === 'desk' && UI.phone());                      // 📱 폰 = 책상이 없어서 🪑 책상소품 팻말만 숨겨요 (도련 11-12 · 지우지 않아요 : 나중에 폰 책상 모드가 생기면 이 줄만)
         const SHOP_STK = [['seal', '씰스티커'], ['piece', '조각스티커'], ['paper', '모조지스티커'], ['tape', '마스킹테이프'], ['tk', '떡메모지'], ['memo', '메모지'], ['leaf', '속지'], ['season', '🌸 계절 스티커']];   // 🏷️ 입구 = 스티커 종류 (앱이 아는 종류 · 🌸 계절은 이벤트 때만 · 🌈 배경지는 가게에 안 나와요)
@@ -24,12 +24,12 @@
             const L = (window.prodShelf ? prodShelf('샵') : []), D = {}, DP = {};   // 📱 화면 = '폰' 인 샵 상품 = 폰 그림 · 간판 (도련 11-10 · 상품공방에 올려요 · 깃허브 아니에요)
             L.forEach(x => { if (!ok(x)) { console.warn('🏪 샵 구역 속성이 모자라요 (상품공방 샵) :', x.id); return; } const T = x.P.화면 === '폰' ? DP : D; if (!T[x.P.구역]) T[x.P.구역] = { n: x.P.이름, img: x.u.디자인, W: x.wh.디자인[0], H: x.wh.디자인[1], sign: x.P.간판.map(Number), at: x.P.자리, ways: x.P.길 && typeof x.P.길 === 'object' ? x.P.길 : {} }; });
             const miss = SHOP_CN.filter(c => !D[c]); if (miss.length) { console.warn('🏪 샵 구역이 없어요 (상품공방 샵) :', miss.join(' · ')); return null; }
-            const pm = SHOP_CN.filter(c => !DP[c]); if (pm.length) console.warn('🏪 📱 폰 샵 구역이 없어요 (상품공방 샵 · 화면 = 폰) → 폰은 기본상품 샵 창 :', pm.join(' · '));
+            const pm = SHOP_CN.filter(c => !DP[c]); if (pm.length) console.warn('🏪 📱 폰 샵 구역이 없어요 (상품공방 샵 · 화면 = 폰) → 폰은 기본상품점 창 :', pm.join(' · '));
             D[' ph'] = pm.length ? null : DP;
             return (SHOP_D = D);
         }
         /* 📱 폰 가게 (도련 11-10 · 세로 그림 941 × 1672) : 입구 문 → 스티커 코너(입구) · 다이어리 · 문구 · 책상소품 · 코너 이름 · 칸 · 팻말은 서버(상품공방 샵) 그대로
-           그림 · 간판 자리만 폰 것 (상품공방 '샵' 상품 · 화면 = 📱 폰 · 구역마다 하나 · 넷이 다 있어야 열려요 · 모자라면 예전 기본상품 샵 창) · 이름표는 그림 자리 대신 아래 상자에 줄 바꿈 (폰은 좁아서 15칸이 겹쳐요) · 산 것은 🛍️ 봉투 없이 바로 서랍 (폰은 책상이 없어요 · shopBagOn) */
+           그림 · 간판 자리만 폰 것 (상품공방 '샵' 상품 · 화면 = 📱 폰 · 구역마다 하나 · 넷이 다 있어야 열려요 · 모자라면 예전 기본상품점 창) · 이름표는 그림 자리 대신 아래 상자에 줄 바꿈 (폰은 좁아서 15칸이 겹쳐요) · 산 것은 🛍️ 봉투 없이 바로 서랍 (폰은 책상이 없어요 · shopBagOn) */
         const SHOP_PH = { W: 941, H: 1672,                // 📱 문만 앱 그림 (💻 문처럼 · 코너 그림 · 간판은 상품공방 샵 '화면 = 폰' · 1048 도련)
             door: { img: 'img/shop-door-m.webp?v=3d9179e9d5', sign: [472, 750, 320, 140], go: [472, 970] } };
         const shopC = c => { const A = shopData() || {}, D = A[c || 'stk']; if (!D || !SC.ph) return D; const P = (A[' ph'] || {})[c || 'stk']; return P ? Object.assign({}, D, { img: P.img, W: P.W, H: P.H, sign: P.sign }) : D; };   // 📱 이름 · 칸 · 팻말 = 💻 것 · 그림 · 간판 = 폰 것
@@ -44,7 +44,7 @@
             el = document.createElement('div'); el.id = 'shopScene'; el.className = 'shop-scene';
             el.innerHTML = `<div class="shop-in"><img class="shop-room" src="${shopC('').img}" alt="" draggable="false"><div class="shop-cs"><b></b></div><div class="shop-spots"></div></div>
                 <button type="button" class="shop-back" onclick="shopCorner('')">‹ ${htmlEsc(shopC('').n)}</button>
-                <div class="shop-door"><img src="img/shop-door.webp?v=53bdb831d2" alt="" draggable="false"><div class="shop-sign"><b>기본상품 샵</b><small>말랑달콤</small></div></div>
+                <div class="shop-door"><img src="img/shop-door.webp?v=53bdb831d2" alt="" draggable="false"><div class="shop-sign"><b>기본상품점</b><small>말랑달콤</small></div></div>
                 <div class="shop-home"><img src="img/room-door.webp?v=6d7683e228" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>
                 <button type="button" class="shop-x" onclick="deskMoveOpen()">장소</button>`;
             document.body.appendChild(el);
@@ -101,7 +101,7 @@
             const D = shopCover(DW, DH), door = el.querySelector('.shop-door img'), sign = el.querySelector('.shop-sign');
             door.style.width = DW * D.s + 'px'; door.style.height = DH * D.s + 'px'; door.style.left = D.x + 'px'; door.style.top = D.y + 'px';
             sign.style.left = (D.x + S.cx * D.s) + 'px'; sign.style.top = (D.y + S.cy * D.s) + 'px';
-            sign.style.width = S.w * D.s + 'px'; sign.style.height = S.h * D.s + 'px'; sign.style.fontSize = (S.h * D.s * (ph ? .3 : .34)) + 'px';   // '기본상품 샵' 다섯 글자가 판 안에 넉넉히 (도련 10-28)
+            sign.style.width = S.w * D.s + 'px'; sign.style.height = S.h * D.s + 'px'; sign.style.fontSize = (S.h * D.s * (ph ? .3 : .34)) + 'px';   // '기본상품점' 다섯 글자가 판 안에 넉넉히 (도련 10-28)
             homeFit(el);
             el.querySelector('.shop-door').style.transformOrigin = ph ? `${D.x + SHOP_PH.door.go[0] * D.s}px ${D.y + SHOP_PH.door.go[1] * D.s}px` : `${D.x + SHOP_SIGN.cx * D.s}px ${D.y + 560 * D.s}px`;   // 문 손잡이 쪽으로 다가가요
         }
@@ -137,7 +137,7 @@
         /* 🚪 → 🩷 → 🏪 */
         const shopDoorSrc = () => UI.tall() ? SHOP_PH.door.img : 'img/shop-door.webp?v=53bdb831d2';   // 🚪 가게 문 그림 (📱 = 세로 문)
         function shopSceneOpen() {
-            if (!shopData() || (UI.tall() && !shopData()[' ph'])) { if (window.showMsg) showMsg('🏪 기본상품 샵을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품 샵 창은 영구 삭제 · 도련 11-10)
+            if (!shopData() || (UI.tall() && !shopData()[' ph'])) { if (window.showMsg) showMsg('🏪 기본상품점을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품점 창은 영구 삭제 · 도련 11-10)
             if (SC.on || SC.busy) return;
             SC.busy = true; picReady(shopDoorSrc()).then(() => { SC.busy = false; shopSceneIn(); });   // ⏳ 문 그림이 준비되면 = 문째로 한꺼번에 (도련 11-23 · js/util.js)
         }

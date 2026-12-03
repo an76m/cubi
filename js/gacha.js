@@ -154,7 +154,7 @@
         function gcsApproach() { placeGo(gcsGo()); }                            // 🛣️ 문방구 앞 길 → 캡슐기계 (js/util.js placeGo)
         function gcSceneFit() {
             const st = gq('gcsStage'); if (!st) return;
-            const { s, x, y } = coverFit(GCS_W, GCS_H, [790, 1615, 60, 700]);   // 그림 = 화면 꽉 (기본상품 샵처럼 · 흐린 배경 없이) · 우리 기계 + 메뉴판은 늘 보이게
+            const { s, x, y } = coverFit(GCS_W, GCS_H, [790, 1615, 60, 700]);   // 그림 = 화면 꽉 (기본상품점처럼 · 흐린 배경 없이) · 우리 기계 + 메뉴판은 늘 보이게
             st.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
         }
         /* ---------- 화면 만들기 ---------- */

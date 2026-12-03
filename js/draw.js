@@ -41,8 +41,8 @@
         function openDraw() {
             if (dw.on) { penWake(true); return; }   // ✏️ 이미 필기 중(쉬는 중 포함) = 펜꽂이를 다시 펼쳐요 (쓴 것 · 구석 펜꽂이 그대로)
             if (spKeep() && !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }   // 🏠 연습장(저장 안 하는 공간)은 다이어리 · 가진 필기구와 상관없어요 (js/space.js)
-            if (spKeep() && window.pkHas && !pkHas()) {                                      // ✏️ 필기구가 없으면 펜꽂이를 못 써요 (도련 10-31 · 🏪 기본상품 샵에서 받아요)
-                showAsk('✏️ 아직 필기구가 없어요.<br><span style="font-size:12px;color:#777;">🏪 기본상품 샵 → 문구에서 색연필 · 형광펜 · 지우개를 받아 와요</span>', '🏪 받으러 가기', '닫기').then(go => { if (go && window.gdCabShop) gdCabShop(); });
+            if (spKeep() && window.pkHas && !pkHas()) {                                      // ✏️ 필기구가 없으면 펜꽂이를 못 써요 (도련 10-31 · 🏪 기본상품점에서 받아요)
+                showAsk('✏️ 아직 필기구가 없어요.<br><span style="font-size:12px;color:#777;">🏪 기본상품점 → 문구에서 색연필 · 형광펜 · 지우개를 받아 와요</span>', '🏪 받으러 가기', '닫기').then(go => { if (go && window.gdCabShop) gdCabShop(); });
                 return;
             }
             if (selectedElement) { selectedElement.classList.remove('selected'); selectedElement = null; if (typeof updateTextPanel === 'function') updateTextPanel(); }

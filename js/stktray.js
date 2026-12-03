@@ -46,7 +46,7 @@
             return `<button type="button" class="stp-k${k === T.kind ? ' on' : ''}" onclick="stpKind('${k}')">${A.kinds[k]}<small>${n}</small></button>`; }).join('');
         const L = T.list.filter(e => A.kindOf(e) === T.kind && !T.draft.includes(e.id)).sort((a, b) => b.at - a.at);
         q('stpGrid').innerHTML = L.length ? L.map(e => `<div class="stp-c" data-id="${htmlEsc(e.id)}">${A.card(e)}</div>`).join('')
-            : `<p class="stp-empty">${T.list.some(e => A.kindOf(e) === T.kind) ? '이 종류는 다 쟁반에 담았어요 🍽' : '아직 이 종류 스티커가 없어요.<br>🏪 기본상품 샵에서 받아 오거나 ✂️ 직접 만들어요.'}</p>`;
+            : `<p class="stp-empty">${T.list.some(e => A.kindOf(e) === T.kind) ? '이 종류는 다 쟁반에 담았어요 🍽' : '아직 이 종류 스티커가 없어요.<br>🏪 기본상품점에서 받아 오거나 ✂️ 직접 만들어요.'}</p>`;
         const cn = q('stpCnt'); if (cn) cn.textContent = T.draft.length ? T.draft.length + '개 담았어요 · 톡 = 빼기' : '';
         q('stpTin').innerHTML = T.draft.length ? T.draft.map(id => `<div class="stp-c in" data-id="${htmlEsc(id)}">${A.card(M.get(id))}</div>`).join('')
             : '<p class="stp-hint">위 스티커를 톡 하면 여기 담겨요</p>';

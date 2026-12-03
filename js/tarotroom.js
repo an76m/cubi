@@ -77,7 +77,7 @@
             const t = el.querySelector('.tro-ttl'); Object.assign(t.style, { left: x + 836 * s + 'px', top: Math.max(10, y + 92 * s) + 'px', scale: String(s) });
             el.querySelectorAll('.tro-tag').forEach(b => { const [tx, ty] = TRO_CARDS[+b.dataset.i][4], h = (b.offsetHeight || 54) * s, w = (b.offsetWidth || 120) * s / 2 + 8; Object.assign(b.style, { left: Math.max(w, Math.min(innerWidth - w, x + tx * s)) + 'px', top: Math.min(y + ty * s, innerHeight - h - 8) + 'px', scale: String(s) }); });
         }
-        /* 🚪 타로카페 문 (도련 10-31 · 기본상품 샵 들어갈 때처럼) : 보라 나무문(img/tarot-door.webp) 이 화면을 채우고 → 🔔 스르릉~ (✨ 연출 소리)
+        /* 🚪 타로카페 문 (도련 10-31 · 기본상품점 들어갈 때처럼) : 보라 나무문(img/tarot-door.webp) 이 화면을 채우고 → 🔔 스르릉~ (✨ 연출 소리)
            → 둥근 달 창 쪽으로 다가가며 보랏빛 · 금빛 → 타로카페 (문 뒤에서 미리 열어 둬요) · 동작 줄이기면 바로 */
         const TRO_DOOR = { cx: 836, cy: 290, sy: 668 };                             // 달 창 가운데 · 문 위 '타로카페' 글자 자리 (그림 px)
         

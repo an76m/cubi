@@ -335,7 +335,7 @@
         window.spawnTteok = spawnTteok; window.closeTteokRoom = closeTteokRoom; window.tkNoteDress = tkNoteDress;
         window.tkMiniHtml = tkMiniHtml;
 
-/* 📃 그림 속지(lf-my) 칸 : 그림의 가로:세로를 --lf-r 로 (도련 10-24 · 🏪 기본상품 샵 · 🧺 바구니 칸) */
+/* 📃 그림 속지(lf-my) 칸 : 그림의 가로:세로를 --lf-r 로 (도련 10-24 · 🏪 기본상품점 · 🧺 바구니 칸) */
 (function () {
     const seen = new WeakSet();
     const fit = el => {

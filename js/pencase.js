@@ -28,7 +28,7 @@
         ];
         let pkAllC = null;
         const pkAll = () => pkAllC || (pkAllC = PK_KINDS.reduce((a, g) => a.concat(g.list()), []));   // 처음 쓸 때 만들어요
-        /* ✏️ 가진 필기구 (도련 11-01 : 처음엔 🎁 5개 · js/skins.js GD_STARTER · 더는 🏪 기본상품 샵 '문구 → 필기구'에서 받아요) = 내 문구 목록 'diary_gd_own' 안의 필기구 (js/skins.js gdGive) */
+        /* ✏️ 가진 필기구 (도련 11-01 : 처음엔 🎁 5개 · js/skins.js GD_STARTER · 더는 🏪 기본상품점 '문구 → 필기구'에서 받아요) = 내 문구 목록 'diary_gd_own' 안의 필기구 (js/skins.js gdGive) */
         const pkIsId = id => pkAll().some(t => t.id === id);
         const pkOwnIds = () => { const L = window.gdOwnList ? gdOwnList() : null, H = window.deskBagHold ? deskBagHold() : null; return [...new Set((L || []).map(o => o.id))].filter(id => pkIsId(id) && !(H && H.g.has(id))); };   // 같은 필기구가 여럿이어도 한 자루로 (도련 11-07)   // 🛍️ 봉투 속 필기구는 꺼낼 때까지 없어요
         const pkName = t => t.name;
@@ -208,7 +208,7 @@
                 setTimeout(() => { r.hidden = true; pk.on = false; pk.busy = false; }, 220);
             }, 60);
         }
-        /* 🏪 기본상품 샵 '문구 → 필기구' (js/skins.js gdShopList · gdGive) */
+        /* 🏪 기본상품점 '문구 → 필기구' (js/skins.js gdShopList · gdGive) */
         const pkShopList = () => pkAll().filter(t => !t.off).map(t => ({ id: t.id, g: 'pen', kind: '필기구', name: pkName(t), art: pkSvg(t) }));
         function pkAdd(id) {                                                    // 받은 필기구 = 펜꽂이에도 (고른 목록이 있을 때 · 24개까지)
             const v = prefGet(PK_KEY, PK_LOCAL);

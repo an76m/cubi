@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/basket.js
-   🧺 내 바구니 · 🏪 기본상품 샵 (도련 10-25 · 유한 스티커 · 저장 · 쓰기는 js/own.js)
+   🧺 내 바구니 · 🏪 기본상품점 (도련 10-25 · 유한 스티커 · 저장 · 쓰기는 js/own.js)
    - ✨ 스티커 창 → 🧺 내 바구니 : 종류 아이콘 8개 → 종류마다 바구니 하나 (도련 10-25 · 온갖 종류가 한데 섞이지 않게) · 위에서 내려다본 바구니
    - 바구니 안 : 받거나 만든 스티커 종이가 마구 쌓여요 (정리 · 카테고리 · 찾기 · 이름 없음 = 진짜 바구니처럼)
        · 종이는 살짝 기울고 겹쳐 쌓여요 · 새로 들어온 종이가 맨 위
@@ -8,7 +8,7 @@
        · 다 쓴 종이는 바구니에서 사라져요 · 종이 자리 · 쌓인 순서는 이 기기에만 기억 (localStorage · 드라이브에 쓰지 않아요)
        · 화면에는 맨 위 BK_MAX 장만 그려요 (수백 장이어도 버벅이지 않게)
        · 나중에 🗂️ 바인더 · 바구니 · 라벨을 사서 정리하는 기능을 이 위에 얹어요 (도련 10-25)
-   - ✨ 스티커 창 → 🏪 기본상품 샵 : 종류 아이콘 8개 → 그 종류의 기본상품 샵 창 (카테고리 · 이름 없이 · 새로 들어온 것이 맨 앞 · 도련 10-25)
+   - ✨ 스티커 창 → 🏪 기본상품점 : 종류 아이콘 8개 → 그 종류의 기본상품점 창 (카테고리 · 이름 없이 · 새로 들어온 것이 맨 앞 · 도련 10-25)
        · 🔍 확대 = 그 스티커 전체 모습 + 아래 🧺 받기
        · [🧺 받기] = 그 스티커 종이를 새로 한 장 받아 바구니로 (공짜 · 몇 번이든 · 같은 스티커도 받을 때마다 새 종이 · 도련 10-25)
    - 모든 종류 (10-25) : 🏷️ 씰 · 😀 이모지(씰로 떼요) · 🧩 조각 · 📄 모조지 · 🎀 테이프 · 📝 메모지 · 🧻 떡메 · 📃 속지 (+ 🌸 계절 · 🎁 캡슐 선물)
@@ -356,7 +356,7 @@
        · 📒 바인더 = 종이째 포켓에 꽂기 (시트 수 · 한 쪽 포켓 = 그 바인더 상품) · 🤍 이형지북 = 한 칸씩 떼어 모으기 (20쪽 · 🏷️ 씰 · 😀 이모지 · 🧩 조각만)
        · 📒 정리하기(정리 책상) : 위 = 바구니 종이 한 줄 · 아래 = 바인더 포켓 / 이형지 → 끌어 놓거나 · 톡 고르고 톡 놓기
        · 이형지로 옮겨도 쓴 게 아니에요 (파일 없이 시트의 그 칸을 가리켜요 · 도련 11-21 · 다이어리에 붙일 때 사라져요 · js/own.js ownRelBatch)
-       · 바인더 · 이형지북도 🏪 기본상품 샵 → 📔 다이어리에서 받아 와야 내 것이 돼요 (공짜여도 받아서 가지고 · 칸이 차면 또 받아요 · 도련 10-25)
+       · 바인더 · 이형지북도 🏪 기본상품점 → 📔 다이어리에서 받아 와야 내 것이 돼요 (공짜여도 받아서 가지고 · 칸이 차면 또 받아요 · 도련 10-25)
          → 처음부터 '받아서 가진 것을 쓰면 줄어든다'를 알게 해요 (처음 선물 · ＋ 버튼 없음)
        · 정리한 모습은 스티커목록의 스티커첩.json(암호화)에 저장 → 다른 기기에서도 그대로 ---------- */
     const AB = { drag: null, busy: false };
@@ -429,7 +429,7 @@
     }
     /* 📒 🤍 새 책 id = 종류 앞머리-받은 한국 시각 14자리 (sbd 스티커바인더 · rlb 이형지북 · 상품 id 와 같은 규칙 · js/util.js idStamp · 도련 11-15) */
     const frNew = (t, pid, from) => { const P = (t === 'bd' ? AB_BDP : AB_RL).find(x => x.id === pid); return { id: idStamp(t === 'bd' ? 'sbd' : 'rlb'), pid: P.id, n: +(t === 'bd' ? P.P.장수 : P.P.쪽수), lb: '', at: Date.now(), from }; };
-    /* 🏪 기본상품 샵에서 받기 = 종류 없이 📥 받은 목록에 (도련 11-08 · 예전엔 넣을 서랍을 골랐어요) */
+    /* 🏪 기본상품점에서 받기 = 종류 없이 📥 받은 목록에 (도련 11-08 · 예전엔 넣을 서랍을 골랐어요) */
     async function abTakeTool(t, pid) {
         await frReady();
         const o = frNew(t, pid, 'basic');
@@ -519,7 +519,7 @@
         const nm = t === 'bd' ? '바인더' : '이형지북', fr = abFreeHtml(t);
         if (fr) showMsg(`<b>📥 받아 둔 ${nm}</b><br><small style="color:#777;">톡 = 이 서랍 ${nm}로 불러와요</small>${fr}`);
         else if (abFreeBag(t)) showMsg(`🛍️ ${nm}${t === 'bd' ? '가' : '이'} 아직 책상 위 봉투에 있어요.<br><small style="color:#777;">봉투에서 꺼내 책상에 놓으면 불러올 수 있어요</small>`);
-        else showMsg(`받아 둔 ${nm}${t === 'bd' ? '가' : '이'} 없어요.<br><button type="button" class="btn bk-again" onclick="closeMsg();abGoShelf()">🏪 기본상품 샵에서 받아 오기</button>`);
+        else showMsg(`받아 둔 ${nm}${t === 'bd' ? '가' : '이'} 없어요.<br><button type="button" class="btn bk-again" onclick="closeMsg();abGoShelf()">🏪 기본상품점에서 받아 오기</button>`);
     }
     /* 📥 불러오기 = 화면에만 (도련 11-21 '불러오기만 해도 드라이브에서 파일이 옮겨져요 · 아무 일도 안 일어나기를') : AB.loads 에 적어 두고 책을 이 서랍 스티커첩에 얹어요
          · 드라이브 = ✔ 완료 때 (abFlush · 스티커첩에 더하기 + 📥 목록에서 빼기 + 원본 파일 지우기) · 이 기기 = 꽂거나 붙인 뒤 임시보관할 때만 (불러오기만 = 바뀐 것 아님)
@@ -695,7 +695,7 @@
         const rl = rls.map(r => `<button type="button" class="ab-rlc" onclick="abOpen('rl','${esc(r.id)}')"><span class="ab-rlsheet">${abRelMini(r)}${r.lb ? `<i class="ab-lb">${esc(r.lb)}</i>` : ''}</span><small>${r.it.length}개 · ${r.n}페이지</small></button>`).join('');
         body.innerHTML = (BD_KINDS.has(B.kind) ? `<div class="ab-sec"><h4 class="ab-h"><span>📒 바인더</span><small>종이째 꽂아 둬요</small></h4><div class="ab-row">${bd}${plus('bd')}</div></div>` : '')
             + (REL_KINDS.has(B.kind) ? `<div class="ab-sec"><h4 class="ab-h"><span>🤍 이형지북</span><small>하나씩 떼어 모아요</small></h4><div class="ab-row">${rl}${plus('rl')}</div></div>` : '')
-            + '<p class="bk-note">바인더 · 이형지북은 🏪 기본상품 샵에서 받아 와서 📥 불러와 써요 · 빈 책은 ↩ 빼기로 돌려놔요<br>톡 하면 펼쳐져요 · 정리는 🗄️ 서랍 → 📒 정리에서 해요</p>';
+            + '<p class="bk-note">바인더 · 이형지북은 🏪 기본상품점에서 받아 와서 📥 불러와 써요 · 빈 책은 ↩ 빼기로 돌려놔요<br>톡 하면 펼쳐져요 · 정리는 🗄️ 서랍 → 📒 정리에서 해요</p>';
     }
     function abRelMini(r) { return r.it.filter(t => !t.pg).slice(0, 14).map(t => { const e = B.byId.get(t.s); return e && e.th ? `<img src="${esc(e.th)}" alt="" style="left:${(t.x * 100).toFixed(1)}%;top:${(t.y * 100).toFixed(1)}%;--r:${(+t.r).toFixed(1)}deg">` : ''; }).join(''); }
 
@@ -1353,10 +1353,10 @@
     window.bkView = bkView; window.abOpen = abOpen; window.abGoShelf = abGoShelf; window.abLabel = abLabel;
     window.abDesk = abDesk; window.abKindMenu = abKindMenu; window.abKindGo = abKindGo; window.bkGetKind = bkGetKind; window.shQuick = shQuick; window.bkGlowGet = bkGlowGet; window.abMode = abMode; window.abTapSheet = abTapSheet; window.abItGrab = abItGrab; window.abPlace = abPlace; window.abBkGo = abBkGo; window.abBkHold = abBkHold;
 
-    /* ---------- 🏪 기본상품 샵 (도련 10-25) : 아이콘 8개 → 그 종류의 기본상품 샵 창 → 🔍 확대 → 🧺 받기
+    /* ---------- 🏪 기본상품점 (도련 10-25) : 아이콘 8개 → 그 종류의 기본상품점 창 → 🔍 확대 → 🧺 받기
        카테고리 · 스티커 이름 없이 (현실 가게도 그렇게 팔아요) · 새로 들어온 것이 맨 앞 · 📄 모조지 = 그림 한 장이 한 장 (도련 10-29 · 모양 · 배경 구분 없음) ---------- */
     const SH = { kind: '', items: [], zoom: -1, seq: 0 };
-    /* 종류 : [아이콘 이름, 창 이름, 상품 만들기] (기본상품 샵 첫 창의 아이콘 순서 = 이 순서) */
+    /* 종류 : [아이콘 이름, 창 이름, 상품 만들기] (기본상품점 첫 창의 아이콘 순서 = 이 순서) */
     const SH_KINDS = {
         seal: ['씰스티커', async () => {
             const kit = await basicKit(), out = [];
@@ -1448,26 +1448,26 @@
         }
         return res.length >= 20 ? res : res.concat(plain);                    // 색 이모지 글꼴이 없는 기기면 보이는 것 모두
     }
-    /* 🚶 기본상품 샵은 걸어가서 (도련 11-01) : 💻 📲 책상 화면에서는 어디서 '받기'를 눌러도 이동 → 🏪 기본상품 샵 과 똑같이 가게로 들어가요
-       (책상에서 바로 받는 창이 뜨지 않게 · 가게 안에서는 진열대 이름표로) · 📱 폰 · 하단 메뉴 화면 = 예전 기본상품 샵 창 그대로 */
-    const shMustWalk = () => !(window.shopSceneOn && shopSceneOn());   // 💻 📲 📱 모두 가게로 걸어가요 (예전 기본상품 샵 창 영구 삭제 · 도련 11-10)
+    /* 🚶 기본상품점은 걸어가서 (도련 11-01) : 💻 📲 책상 화면에서는 어디서 '받기'를 눌러도 이동 → 🏪 기본상품점 과 똑같이 가게로 들어가요
+       (책상에서 바로 받는 창이 뜨지 않게 · 가게 안에서는 진열대 이름표로) · 📱 폰 · 하단 메뉴 화면 = 예전 기본상품점 창 그대로 */
+    const shMustWalk = () => !(window.shopSceneOn && shopSceneOn());   // 💻 📲 📱 모두 가게로 걸어가요 (예전 기본상품점 창 영구 삭제 · 도련 11-10)
     function shWalk() {
         if (SH.walking) return; SH.walking = true; setTimeout(() => { SH.walking = false; }, 1500);
         const go = () => { ['basketModal', 'basketKindModal', 'shelfCornerModal', 'shelfKindModal', 'deskBoxModal', 'gdCabModal', 'moveModal'].forEach(id => { if (vis(id)) closeModal(id); });
             if (window.deskLeave) deskLeave(); if (window.deskRun) deskRun('shop'); };
         if (document.documentElement.classList.contains('desk-edit')) {                // 🛠 꾸미는 중이면 먼저 마칠지 물어봐요
-            showAsk('🛠 책상 꾸미기를 마치고<br>🏪 기본상품 샵으로 갈까요?', '저장하고 가기', '그대로 꾸미기').then(ok => { if (ok && window.deskEditEnd) { deskEditEnd(true); setTimeout(go, 300); } });
+            showAsk('🛠 책상 꾸미기를 마치고<br>🏪 기본상품점으로 갈까요?', '저장하고 가기', '그대로 꾸미기').then(ok => { if (ok && window.deskEditEnd) { deskEditEnd(true); setTimeout(go, 300); } });
             return;
         }
         if (window.deskTopGo) deskTopGo(go); else go();                       // 📔 펼친 다이어리는 저장하고 접은 뒤 (위 버튼들과 같게)
     }
     window.shWalk = shWalk;
-    /* 🏪 기본상품 샵 = 가게로 걸어가요 (예전 종류 아이콘 창은 영구 삭제 · 도련 11-10) · 가게 안이면 고르는 창만 닫고 가게 그대로 */
+    /* 🏪 기본상품점 = 가게로 걸어가요 (예전 종류 아이콘 창은 영구 삭제 · 도련 11-10) · 가게 안이면 고르는 창만 닫고 가게 그대로 */
     function openShelf() {
         if (window.shopSceneOn && shopSceneOn()) { if (vis('shelfKindModal')) { shZoomOff(); closeModal('shelfKindModal'); } return; }   // js/shopscene.js
         shWalk();
     }
-    /* 그 종류의 기본상품 샵 창 */
+    /* 그 종류의 기본상품점 창 */
     async function shOpenKind(k, c) {
         const K = SH_KINDS[k]; if (!K) return;
         if (shMustWalk()) { shWalk(); return; }                                // 💻 📲 책상 = 가게로 걸어가요 (가게 안 진열대에서만 이 창)
@@ -1481,9 +1481,9 @@
         const box = bq('shkWrap'); SH.kind = k; SH.items = []; SH.pg = 0; SH.cat = c || ''; SH.got = new Set(); shZoomOff();
         const seq = ++SH.seq;
         box.scrollTop = 0;
-        if (!SH.cache[k]) box.innerHTML = bkMsg('기본상품 샵을 채우는 중…');
+        if (!SH.cache[k]) box.innerHTML = bkMsg('기본상품점을 채우는 중…');
         let items = [];
-        try { items = await shItems(k); } catch (e) { console.warn(e); if (seq === SH.seq) box.innerHTML = bkMsg('⚠ 기본상품 샵을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', `<button type="button" class="btn bk-again" onclick="shOpenKind('${k}')">🔄 다시 불러오기</button>`); return; }
+        try { items = await shItems(k); } catch (e) { console.warn(e); if (seq === SH.seq) box.innerHTML = bkMsg('⚠ 기본상품점을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', `<button type="button" class="btn bk-again" onclick="shOpenKind('${k}')">🔄 다시 불러오기</button>`); return; }
         if (seq !== SH.seq) return;                                              // 그사이 다른 종류를 열었어요
         SH.items = items;
         shDraw(k);
@@ -1524,7 +1524,7 @@
         if (vis('shelfKindModal')) { shZoomOff(); closeModal('shelfKindModal'); }
         openModal('shelfCornerModal');
     }
-    function shBack() {                                                        // 창의 ← : 💻 가게 안 = 창만 닫기 (코너 그대로) · 코너에서 왔으면 코너 · 아니면 기본상품 샵
+    function shBack() {                                                        // 창의 ← : 💻 가게 안 = 창만 닫기 (코너 그대로) · 코너에서 왔으면 코너 · 아니면 기본상품점
         if (window.shopSceneOn && shopSceneOn()) { shZoomOff(); closeModal('shelfKindModal'); return; }
         if (SH.corner && shCatList(SH.kind) && SH.corner === SH.kind) { shCorner(SH.kind); return; }
         shZoomOff(); closeModal('shelfKindModal');
@@ -1613,7 +1613,7 @@
             seen.add(u); const im = new Image(); im.decoding = 'async'; im.src = u;
         }));
     }
-    /* (미리 채우기 shWarm 은 지웠어요 · 겉표지를 열 때 버벅여서 · 도련 10-25 → 기본상품 샵을 열 때 채우고 그다음부터 기억해요) */
+    /* (미리 채우기 shWarm 은 지웠어요 · 겉표지를 열 때 버벅여서 · 도련 10-25 → 기본상품점을 열 때 채우고 그다음부터 기억해요) */
     /* 🔢 수량 · 정보가 있는 상품 (🧩 조각 수 · 🧻 📝 장 수 · 🎀 길이 · 폭) = 그림 아래 한 줄 (도련 11-28 · js/stk-basic.js inf) */
     function shLook(x, big) { const h = shLook0(x, big); return x.inf ? `<span class="sh-infw">${h}<small class="sh-side">${esc(x.inf)}</small></span>` : h; }
     function shLook0(x, big) {
@@ -1657,7 +1657,7 @@
         return `<div class="sh-item"><button type="button" class="sh-look" onclick="shZoom(${i})" aria-label="${esc(x.cnt || '확대')}">${shLook(x)}</button>`   /* 목록 카드 = 그림 + 버튼만 (도련 11-25 · 설명 글은 🔍 확대에만) */
             + `<div class="sh-btns"><button type="button" class="sh-take sh-zoombtn" onclick="shZoom(${i})">${SH.kind === 'gd' ? '사용해보기' : SH.kind === 'desk' ? '적용해보기' : SH_TRY.includes(x.look) ? '📖 펼쳐보기' : '🔍 확대'}</button>${SH.got && SH.got.has(i) ? `<button type="button" class="sh-take sh-get got" onclick="shGoSee('${shIntoOf(x)}', 0)">${shGotText(x)}</button>` : `<button type="button" class="sh-take sh-get" onclick="shQuick(${i}, this)">${x.give ? '🎁 받기' : '🧺 받기'}</button>`}</div></div>`;   // 받은 것은 창을 닫았다 열 때까지 초록 (쪽을 넘겨도 그대로 · 도련 10-26)   // 받기를 바로 (도련 10-26 · 처음 온 사람은 받으러 와요)
     }
-    /* 🔍 확대 : 그 스티커 전체 모습 + 아래 🧺 받기 (기본상품 샵 창 안에 겹쳐 떠요 · 창이 하나라는 규칙 그대로) */
+    /* 🔍 확대 : 그 스티커 전체 모습 + 아래 🧺 받기 (기본상품점 창 안에 겹쳐 떠요 · 창이 하나라는 규칙 그대로) */
     function shZoom(i) {
         const x = SH.items[i], z = bq('shZoom'); if (!x || !z) return;
         if (x.look === 'dskin' && x.sid && window.dsTry) { dsTry(x.sid); return; }
@@ -2059,8 +2059,8 @@
     window.dsTapeOut = async (id, at) => { if (!dsEntry(id) && window.ownList) { try { DS.more = await ownList(false, 'tape'); } catch (e) {} } const d = dsTake(id, at, true); if (d) { const e = dsEntry(id); if (e && e.k === 'tape') dsBig(d); } return !!d; };   // 🎀 마테 정리함에서 톡 = 롤을 페이지 위에 꺼내 크게 → 롤에서 끌어 뽑아 써요 (js/desktape.js · 도련 11-03)
     window.dsHas = id => DS.m.has(id);
 
-    /* ---------- 🎨 기본상품 샵 물건 그림 (도련 10-25 · 입체감 있는 손그림 SVG · 그림 파일 없이) ----------
-       stkArt(종류) → SVG 글 (72×64 · 진한 갈색 아웃라인 #7b5a63) · 기본상품 샵 선반(.st2-goods)에 넣어요 */
+    /* ---------- 🎨 기본상품점 물건 그림 (도련 10-25 · 입체감 있는 손그림 SVG · 그림 파일 없이) ----------
+       stkArt(종류) → SVG 글 (72×64 · 진한 갈색 아웃라인 #7b5a63) · 기본상품점 선반(.st2-goods)에 넣어요 */
     let ART_N = 0;
     function stkArt(k) {
         const u = 'a' + (++ART_N), sh = `<filter id="${u}s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#6e4050" flood-opacity=".28"/></filter>`;
@@ -2331,7 +2331,7 @@
         const go = () => { const w = document.querySelector('#shelfKindModal > .modal-content'); if (!w || w.dataset.fr) return; w.dataset.fr = 1; new ResizeObserver(() => shkFrame()).observe(w); };
         document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
     })();
-    /* 👆 상품 창 바깥을 누르면 닫혀요 (도련 10-28 · ✕ 없음) = 예전 '‹ 기본상품 샵' 과 같아요 : 🏪 가게 안이면 가게 그대로 · ▤ 하단 메뉴 · 📱 폰은 기본상품 샵 창으로
+    /* 👆 상품 창 바깥을 누르면 닫혀요 (도련 10-28 · ✕ 없음) = 예전 '‹ 기본상품점' 과 같아요 : 🏪 가게 안이면 가게 그대로 · ▤ 하단 메뉴 · 📱 폰은 기본상품점 창으로
        · 다른 창(🗄️ 문구함 · 확인 창 · 꺼내 둔 스티커창) · 가게 진열대 이름표를 누른 것은 닫지 않아요 */
     (function shkOutside() {
         let down = null;
@@ -2347,7 +2347,7 @@
             const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 400);   // 닫는 톡이 밑의 것까지 누르지 않게
         }, true);
     })();
-    /* 📦 기본상품 샵 옮기기 (도련 10-25 · 🗄️ 문구함 gdCabMovable 과 같게) : 아무 데나 잡고 8px 넘게 끌면 옮겨져요 · 짧게 톡은 그대로 · 끈 뒤 톡은 무시 · ✕ 는 끌기 아님 */
+    /* 📦 기본상품점 옮기기 (도련 10-25 · 🗄️ 문구함 gdCabMovable 과 같게) : 아무 데나 잡고 8px 넘게 끌면 옮겨져요 · 짧게 톡은 그대로 · 끈 뒤 톡은 무시 · ✕ 는 끌기 아님 */
     (function objMovable() {
         const go = () => ['shelfCornerModal', 'shelfKindModal'].forEach(id => {
             const w = document.querySelector('#' + id + ' > .obj-win'); if (!w || w.dataset.mv) return; w.dataset.mv = 1;
@@ -2370,7 +2370,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
     })();
 
-    function stkArtFill() {                                                   // 기본상품 샵의 물건 자리에 그림을 넣어요 (한 번)
+    function stkArtFill() {                                                   // 기본상품점의 물건 자리에 그림을 넣어요 (한 번)
         document.querySelectorAll('.st2-slot').forEach(b => { const k = (b.className.match(/\bg-(\w+)/) || [])[1], g = b.querySelector('.st2-goods'); if (k && g && !g.dataset.art) { g.innerHTML = stkArt(k); g.dataset.art = 1; g.classList.add('art'); } });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stkArtFill); else stkArtFill();

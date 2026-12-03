@@ -1036,7 +1036,7 @@
 
         /* ===== ☕ 카페 카테고리 (1단계 카테고리 → 2단계 놀이) ===== */
         .svc-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .svc-cat[hidden] { display: none !important; }   /* 🚪 이동 창 : 책상 = 🏪 기본상품 샵 · 가게 안 = 🚪 내 방 */
+        .svc-cat[hidden] { display: none !important; }   /* 🚪 이동 창 : 책상 = 🏪 기본상품점 · 가게 안 = 🚪 내 방 */
         .svc-cat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 12px; border-radius: 18px; cursor: pointer; font-family: inherit;
             border: 2px solid var(--border-color); background: linear-gradient(180deg, #fff 0%, var(--page-bg) 100%); color: #444; transition: transform .15s, box-shadow .15s; }
         @media (hover: hover) { .svc-cat:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.08); } }
@@ -3227,7 +3227,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .bd-tool.punch.press svg { transform: scale(.9); }
 /* 🎈 든 문구도 🪡 핀셋처럼 공중에 둥실 (도련 10-21) : ✂️ 가위(+ 십자선 같이) · 🕳️ 펀칭기 · 🔪 칼 · 🩹 양면테이프 · 누르는 동안(body.gd-press) · 구멍 자리에 착 붙었을 때 · 자르는 중엔 멈춰요 */
 .bd-tool.held.punch, .bd-tool.held.tape, .scs-cur, .scs-aim, .sk-knife.held { animation: gdBob 1.5s ease-in-out infinite alternate; }   /* 🎈 든 문구 둥실 (10-21 · 1.5초) */
-body:has(#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display: flex"], #basketModal[style*="display: flex"], #basketKindModal[style*="display: flex"], #shelfCornerModal[style*="display: flex"], #shelfKindModal[style*="display: flex"]) :is(.pin-cur, .scs-cur, .scs-aim, .sk-room, .pc-room) { z-index: 990 !important; }   /* 🗂 문구함 · ✨ 스티커 창 · 🧺 바구니 · 🏪 기본상품 샵 : 든 문구는 그 창 뒤로 (비키지 않아요 · js/elements.js PIN_COVER) */
+body:has(#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display: flex"], #basketModal[style*="display: flex"], #basketKindModal[style*="display: flex"], #shelfCornerModal[style*="display: flex"], #shelfKindModal[style*="display: flex"]) :is(.pin-cur, .scs-cur, .scs-aim, .sk-room, .pc-room) { z-index: 990 !important; }   /* 🗂 문구함 · ✨ 스티커 창 · 🧺 바구니 · 🏪 기본상품점 : 든 문구는 그 창 뒤로 (비키지 않아요 · js/elements.js PIN_COVER) */
 /* 🗂 문구함 · ✨ 스티커 창이 떠 있으면 손에 든 문구는 그 창 뒤로 · 🪟 고르는 창에서는 🪡 핀셋 · ✂️ 가위만 창 위 (칼 · 필기구는 뒤) (도련 10-22 · 📒 수첩은 늘 위 · js/elements.js pinCovered)
    🚪 스티커 떼는 창(흰 종이 · 조각 봉투)이 떠 있어도 하단 메뉴는 눌려요 (누르면 그 창은 닫혀요 · js/settings.js winOne) */
 
@@ -3450,7 +3450,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .snb-pick .btn b i { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px; background: #eee; color: #888; vertical-align: 2px; }
 .snb-pick .btn b i.v2 { background: #ff8fb1; color: #fff; }
 
-/* ===== 🆕 스티커 고르는 창 v2 (js/stkv2.js · 도련 10-23) : 🪟 기본상품 샵 · 세트 카드 / 📒 바인더 수첩 ===== */
+/* ===== 🆕 스티커 고르는 창 v2 (js/stkv2.js · 도련 10-23) : 🪟 기본상품점 · 세트 카드 / 📒 바인더 수첩 ===== */
 
 /* 📒 수첩 v2 : 시트 뒷종이 · 인덱스 탭 · 포스트잇 · 리본 · 돋보기 */
 
@@ -3470,7 +3470,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
    (바인더 6공 링 · 펀칭 구멍 .dy-holes 는 따로라 그대로) */
 :root, .inner-page .canvas-area, .lf-slide, .lf-pick .lf-sw, .lm-box, .dmk-rfth { --lf-holes: linear-gradient(transparent, transparent) !important; }
 
-/* ═══════ 🎒 유한 스티커 (10-25 · js/own.js · js/basket.js) : ✨ 스티커 창 2칸 · 🧺 내 바구니 · 🏪 기본상품 샵 ═══════ */
+/* ═══════ 🎒 유한 스티커 (10-25 · js/own.js · js/basket.js) : ✨ 스티커 창 2칸 · 🧺 내 바구니 · 🏪 기본상품점 ═══════ */
 /* 🧺 바구니 : 뒷벽 · 종이 더미 · 앞 테두리(종이 아래쪽이 바구니 안에 쏙 들어간 것처럼) */
 .bk-content { width: min(94vw, 460px); }
 .bk-wrap { position: relative; }
@@ -3506,7 +3506,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .bk-msg .bk-again { display: flex; margin: 10px auto 0; }
 .bk-bin.empty + .bk-msg { padding-top: 6px; }
 @media (max-width: 480px) { .bk-sh { width: 74px; padding: 5px; } .bk-sh.one { width: 64px; } }
-/* 🏪 기본상품 샵 : 카테고리 매대(선반) · 옆으로 밀어 보는 종이 · 이름표 · 🧺 받기 */
+/* 🏪 기본상품점 : 카테고리 매대(선반) · 옆으로 밀어 보는 종이 · 이름표 · 🧺 받기 */
 .sh-content { width: min(94vw, 560px); }
 .sh-wrap { max-height: min(62vh, 560px); overflow-y: auto; padding: 2px 2px 4px; overscroll-behavior: contain; }
 .sh-item { flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; gap: 4px; scroll-snap-align: start; }
@@ -3518,7 +3518,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .sh-take.busy { opacity: .7; }
 .sh-take.got { background: #7cc7a0; }
 
-/* 🎒 바구니 카드 · 기본상품 샵 코너 (모든 종류 · 10-25) : 남은 양은 두께(--q)로만 */
+/* 🎒 바구니 카드 · 기본상품점 코너 (모든 종류 · 10-25) : 남은 양은 두께(--q)로만 */
 .bk-sh.k-tape, .bk-sh.k-tk, .bk-sh.k-memo, .bk-sh.k-leaf { width: auto; padding: 6px; background: transparent; border: 0; box-shadow: none; }
 .bk-roll { position: relative; display: block; width: 74px; height: 74px; border-radius: 50%; background: #fffaf2; box-shadow: 0 2px 6px rgba(110,80,95,.25); }
 .bk-roll i { position: absolute; inset: 0; border-radius: 50%; background-size: auto 30px; background-repeat: repeat; -webkit-mask: radial-gradient(circle, transparent calc(36px - 22px * var(--q, 1)), #000 calc(37px - 22px * var(--q, 1))); mask: radial-gradient(circle, transparent calc(36px - 22px * var(--q, 1)), #000 calc(37px - 22px * var(--q, 1))); }
@@ -3534,7 +3534,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .sh-pad { display: grid; place-items: center; width: 100%; min-height: 84px; }
 .sh-paper.one img { display: block; width: 100%; height: auto; }
 .sh-paper svg.sh-pv { display: block; width: 100%; height: 100%; }   /* 🖼️ 묶음 미리보기 (p/ 파일 속 내 칸만) */
-/* 🏪 기본상품 샵 종류 창 (10-25) : 카테고리 없이 한 매대 · 🔍 확대 */
+/* 🏪 기본상품점 종류 창 (10-25) : 카테고리 없이 한 매대 · 🔍 확대 */
 .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 10px; padding: 8px 4px 4px; }
 .sh-grid .sh-item { flex: none; padding-bottom: 12px; border-bottom: 2px dashed #f6c3d5; }   /* 매대 줄 = 핑크 점선 (도련 10-25 · 갈색 막대 대신) */
 .sh-look { display: flex; justify-content: center; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; }
@@ -3620,7 +3620,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .ab-ghost .bk-sh { position: relative; left: auto; top: auto; transform: none; }
 .ab-ghost.st img { width: 100%; height: auto; display: block; }
 .ab-done { min-width: 140px; }
-/* 🗂️ 기본상품 샵 정리 도구 (바인더 · 이형지북) */
+/* 🗂️ 기본상품점 정리 도구 (바인더 · 이형지북) */
 .sh-tool { display: grid; place-items: center; width: 100%; min-height: 128px; padding: 6px 0; }
 .sh-tool.sh-gd svg { width: 78%; height: auto; max-height: 120px; pointer-events: none; }   /* ✏️ 문구 · 🪑 책상 소품 (도련 10-27) */
 .sh-tool.sh-gd.sh-pen svg { width: auto; height: 100px; }   /* ✏️ 필기구 = 세로로 길어서 높이로 (이름표에 안 겹치게 · 도련 10-31) */
@@ -3631,7 +3631,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 /* 🧺 바구니 안 종이 2배 (도련 10-25 · 바인더 포켓 · 정리 책상 줄은 그대로) */
 .bk-pile .bk-sh { width: 172px; padding: 10px; border-radius: 14px; }
 .bk-pile .bk-sh.one { width: 148px; }
-html:not(.is-phone) .bk-pile .bk-sh:is(.k-seal, .k-piece, .k-paper) { width: 200px; }   /* 💻 PC · 패드 = 기본상품 샵 카드만큼 (도련 11-05) */
+html:not(.is-phone) .bk-pile .bk-sh:is(.k-seal, .k-piece, .k-paper) { width: 200px; }   /* 💻 PC · 패드 = 기본상품점 카드만큼 (도련 11-05) */
 html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width: 176px; }
 .bk-pile .bk-grid { gap: 5px; }
 .bk-pile .bk-sh.k-tape > *, .bk-pile .bk-sh.k-tk > *, .bk-pile .bk-sh.k-memo > *, .bk-pile .bk-sh.k-leaf > * { zoom: 2; }
@@ -3663,7 +3663,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .ab-pk .bk-sh { width: 100%; padding: 6px; border-radius: 8px; }
 .ab-pk .bk-sh .bk-grid { gap: 4px; }
 .ab-pk .bk-sh.k-tape > *, .ab-pk .bk-sh.k-tk > *, .ab-pk .bk-sh.k-memo > *, .ab-pk .bk-sh.k-leaf > * { zoom: 1.5; }
-/* 🏪 기본상품 샵 한 쪽 = 3줄 · 확대 버튼 줄 맞춤 · 얇은 점선 (도련 10-25) */
+/* 🏪 기본상품점 한 쪽 = 3줄 · 확대 버튼 줄 맞춤 · 얇은 점선 (도련 10-25) */
 #shelfKindModal .sh-wrap { max-height: none; overflow: visible; }
 .sh-tip { margin: 0 2px 8px; padding: 7px 10px; border-radius: 10px; background: #fff6f9; border: 1.5px dashed #f2bfd0; font-size: 12px; line-height: 1.5; color: #8a5a6a; word-break: keep-all; text-align: left; }   /* 💡 매대 사용 팁 (도련 10-31 · js/basket.js SH_TIPS) */
 .sh-tip b { color: #c2457a; }
@@ -3684,7 +3684,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .pin-cur { z-index: 2147483000 !important; }
 .pel-room.pel-rel { background: transparent; }
 
-/* 🏪 기본상품 샵 = 가게 선반 (도련 10-25 · 이름표를 골라요 · 디지털 아이콘 대신) */
+/* 🏪 기본상품점 = 가게 선반 (도련 10-25 · 이름표를 골라요 · 디지털 아이콘 대신) */
 #shelfCornerModal .sub-modal-btns { margin-top: 0; }
 
 .st2-store { width: 100%; max-width: 360px; margin: 0 auto; }
@@ -3727,7 +3727,7 @@ body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .p
 .g-piece { --gr: 5deg; } .g-paper { --gr: -4deg; } .g-tape { --gr: 4deg; } .g-tk { --gr: -6deg; } .g-leaf { --gr: 6deg; } .g-emoji { --gr: -4deg; } .g-memo { --gr: 5deg; } .g-tool { --gr: -5deg; }
 .st2-goods.art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-/* 📦 기본상품 샵 · 수납함 = 창 없이 물건처럼 (도련 10-25 · 시안 '물건처럼' · 🗄️ 문구함처럼 다이어리 위에 둥 · 아무 데나 잡고 끌면 옮겨져요 js/basket.js objMovable) */
+/* 📦 기본상품점 · 수납함 = 창 없이 물건처럼 (도련 10-25 · 시안 '물건처럼' · 🗄️ 문구함처럼 다이어리 위에 둥 · 아무 데나 잡고 끌면 옮겨져요 js/basket.js objMovable) */
 #shelfCornerModal .dk-tape { display: none; }   /* 모서리 테이프 없이 */
 #shelfCornerModal > .modal-content.obj-win { position: relative; width: min(310px, 88vw); max-width: none; max-height: none; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 12px rgba(120, 60, 80, .28)); touch-action: none; user-select: none; -webkit-user-select: none; }
 .obj-win.moving { cursor: grabbing; }
@@ -3760,7 +3760,7 @@ body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .p
 .bk-say span { font-size: 13.5px; }
 .bk-say em { font-style: normal; font-weight: 800; color: #d64a70; }
 @keyframes bkGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 60, 90, 0); } 20%, 60% { box-shadow: 0 0 0 4px rgba(240, 60, 90, .55), 0 0 18px 6px rgba(240, 60, 90, .45); } 40%, 80% { box-shadow: 0 0 0 2px rgba(240, 60, 90, .25), 0 0 8px 2px rgba(240, 60, 90, .2); } }
-/* 🏪 기본상품 샵 종류 창 = 작은 진열장 (도련 10-26 · 휑하지 않게 · 스티커 크기는 예전 그대로 : 이름표는 카드 아래 끝에 겹쳐 한 줄 아껴요) : 차양 · 연한 하늘 유리 진열장 · 칸마다 핑크 선반 · 이름표 · [확대][받기] */
+/* 🏪 기본상품점 종류 창 = 작은 진열장 (도련 10-26 · 휑하지 않게 · 스티커 크기는 예전 그대로 : 이름표는 카드 아래 끝에 겹쳐 한 줄 아껴요) : 차양 · 연한 하늘 유리 진열장 · 칸마다 핑크 선반 · 이름표 · [확대][받기] */
 .sh-case { position: relative; margin: 12px 0 0; padding: 16px 4px 2px; border: 1.7px solid #7b5a63; border-radius: 14px; background: linear-gradient(#f6fbff, #fffdfb 70%); box-shadow: 0 3px 0 #ffe0ea, inset 0 0 0 4px rgba(255,255,255,.7); }
 .sh-case .sh-grid .sh-item { position: relative; border-bottom: 0; padding-bottom: 12px; }
 .sh-case .sh-grid { gap: 8px 8px; padding: 2px 2px 0; }
@@ -3772,7 +3772,7 @@ body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .p
 .sh-btns .sh-take { padding: 5px 9px; font-size: 12px; white-space: nowrap; }
 .sh-btns .sh-zoombtn { background: #fff; color: #c2457a; box-shadow: inset 0 0 0 1.5px #f2a7c0, 0 2px 0 rgba(0,0,0,.06); }
 .sh-btns .sh-get.got { background: #7cc7a0; }
-/* 🏪 기본상품 샵 차양 (도련 10-26) : 차양을 길게 내려 제목 간판은 차양 한가운데 · ✕ 는 차양 오른쪽 끝 가운데 · 차양 끝과 진열장 사이는 조금 떠 있어요 (기둥은 그만큼 짧게) */
+/* 🏪 기본상품점 차양 (도련 10-26) : 차양을 길게 내려 제목 간판은 차양 한가운데 · ✕ 는 차양 오른쪽 끝 가운데 · 차양 끝과 진열장 사이는 조금 떠 있어요 (기둥은 그만큼 짧게) */
 #shelfCornerModal .obj-win .st2-awning { height: 58px; }
 #shelfCornerModal .obj-win .st2-sign { position: absolute; left: 50%; top: 12px; margin: 0; translate: -50% 0; }
 #shelfCornerModal .obj-win > .modal-title.mt-bar { right: -4px; top: 13px; }
@@ -3780,8 +3780,8 @@ body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .p
 #shelfCornerModal .st2-pole { top: 56px; }
 /* 🗂️ 꺼내 둔 스티커창 (basket.js dsTake · 도련 10-26) : 페이지 위에 몇 장이든 · 떼는 화면이 열리면 그 위로 올라와서 다른 종이를 톡 할 수 있어요 */
 #dskLayer { position: fixed; inset: 0; z-index: 1010; pointer-events: none; }   /* 창들 위 (꺼내자마자 보여요 · 끌어서 옮겨요) */
-/* 🎀 기본상품 샵 상품 창 = 레이스 창 (도련 10-28 시안 · 모든 종류 같은 창 #shelfKindModal)
-   하얀 물결 레이스 + 파스텔 별 줄(js/basket.js shkFrame SVG) · 분홍 리본 제목 · ◀ ▶ 는 창 양옆 가운데 · 쪽 번호는 아래 가운데 · ✕ · ‹ 기본상품 샵 없음 = 바깥을 누르면 닫혀요 (shkOutside) */
+/* 🎀 기본상품점 상품 창 = 레이스 창 (도련 10-28 시안 · 모든 종류 같은 창 #shelfKindModal)
+   하얀 물결 레이스 + 파스텔 별 줄(js/basket.js shkFrame SVG) · 분홍 리본 제목 · ◀ ▶ 는 창 양옆 가운데 · 쪽 번호는 아래 가운데 · ✕ · ‹ 기본상품점 없음 = 바깥을 누르면 닫혀요 (shkOutside) */
 #shelfKindModal > .modal-content.obj-win { position: relative; box-sizing: border-box; width: min(94vw, 520px); max-width: none; max-height: none; margin-bottom: 40px; padding: 50px 40px 58px; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 14px rgba(150, 70, 100, .28)); touch-action: none; user-select: none; -webkit-user-select: none; }
 #shelfKindModal .dk-tape { display: none; }
 #shelfKindModal .shk-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }   /* 창(filter) 안에서 맨 뒤 */
@@ -3847,7 +3847,7 @@ html:not(.is-phone) .dsk .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width: 176
 .dg-step em { font-style: normal; font-weight: 700; color: #b23b6c; } .dg-step > span:last-child { word-break: keep-all; }   /* 낱말 중간에서 줄이 안 바뀌게 */
 .dg-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fff0f5; display: flex; align-items: center; justify-content: center; }
 .dg-ic svg { width: 27px; height: 26px; }
-body.dg-on .toolbar .tb-move { box-shadow: 0 0 0 3px rgba(245, 165, 36, .35), 0 0 14px 3px rgba(245, 165, 36, .35); }   /* 🩷 메모가 떠 있으면 📱 아래 🚪 이동이 빛나요 (도련 11-10 · 메모 글 = 이동 → 기본상품 샵) */
+body.dg-on .toolbar .tb-move { box-shadow: 0 0 0 3px rgba(245, 165, 36, .35), 0 0 14px 3px rgba(245, 165, 36, .35); }   /* 🩷 메모가 떠 있으면 📱 아래 🚪 이동이 빛나요 (도련 11-10 · 메모 글 = 이동 → 기본상품점) */
 body.dg-on #deskShopGo { box-shadow: 3px 3px 0 #e6dcf8, 0 0 0 3px rgba(245, 165, 36, .35), 0 0 14px 3px rgba(245, 165, 36, .45); }   /* 🩷 메모가 떠 있으면 🚪 이동이 살짝 빛나요 (도련 10-31 · 시작하는 곳) */
 /* 🎀 롤에서 뽑는 테이프 (도련 10-26 · js/basket.js dsPull) : 롤 밑에서 풀려 나와요 */
 .dsk-pull { position: absolute; transform-origin: 0 50%; background-repeat: repeat-x; background-size: auto 100%; opacity: .92; box-shadow: 0 1px 3px rgba(110, 80, 95, .2); pointer-events: none; }
@@ -3926,7 +3926,7 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 .dkt-chip.on { background: #e2557f; border-color: #e2557f; color: #fff; font-weight: 800; }
 .dkt-chip.need { border-color: #f5a524; border-style: dashed; }
 .dkt-act { display: flex; justify-content: center; gap: 6px; }
-/* 🏪 기본상품 샵 가게 (js/shopscene.js) : 문 → 다가가며 연핑크 빛 → 가게 안 · 고르는 창(.modal z 1000)은 위에 */
+/* 🏪 기본상품점 가게 (js/shopscene.js) : 문 → 다가가며 연핑크 빛 → 가게 안 · 고르는 창(.modal z 1000)은 위에 */
 .shop-scene { display: none; position: fixed; inset: 0; z-index: 990; overflow: hidden; background: #fadfe8; }
 .shop-scene.on { display: block; animation: shopIn .35s ease; }
 .shop-scene.leave { animation: shopOut .38s ease forwards; }
