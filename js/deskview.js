@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/deskview.js
-   🧊 소품 크게 보기 공간 (도련 12-03 · 🐠 수족관 어항이 처음) : 책상에선 2D 그림 · 톡 = 3D 를 먼저 준비하고 (그 자리에 작은 기다림 표시)
+   🧊 소품 크게 보기 공간 (도련 12-03 · 🐠 수족관 어항이 처음) : 책상에선 2D 그림 · 톡 = 3D 를 먼저 준비하고 (기다림 표시 없이 · 도련 '디지털 느낌이라 보기 안 좋아')
    → 준비되면 책상 위 그 자리의 2D 가 같은 모습의 3D(정면)로 바뀌고 → 그대로 커지며 단색 바탕의 다른 공간이 돼요 → 다 크면 3D 가 비스듬히 돌아가며 드러나요
    (도련 '확대된 2D 가 3D 로 바뀌면 이질감 · 하나라는 생각이 들어야 해' · 조금 늦게 떠도 3D 가 준비된 다음에)
    - 무엇을 보여 줄지 = 상품 안 코드 (3D.html · 엔진 = 수족관 공용 three.min.js · js/desk.js dkItemOf o.view) → 앱에는 물고기 · 어항 코드가 없어요
@@ -14,7 +14,7 @@
     function dvOpen(v, el) {
         if (cur || !v || !v.src) return;
         const ov = document.createElement('div'); ov.className = 'dv' + (calm() ? ' calm' : '');
-        ov.innerHTML = '<div class="dv-bg"></div><div class="dv-box"><iframe class="dv-fr" title="크게 보기" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><i class="dv-wait" aria-hidden="true"></i></div><button type="button" class="dv-x" aria-label="닫기">✕</button>';
+        ov.innerHTML = '<div class="dv-bg"></div><div class="dv-box"><iframe class="dv-fr" title="크게 보기" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><button type="button" class="dv-x" aria-label="닫기">✕</button>';
         const box = ov.querySelector('.dv-box'), fr = ov.querySelector('.dv-fr');
         place(box, el.getBoundingClientRect()); document.body.appendChild(ov);
         const C = cur = { ov, el, box, fr, ready: false };
