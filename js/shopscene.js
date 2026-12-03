@@ -36,21 +36,19 @@
         /* 🖼 구역 그림 미리 받기 (도련 11-04 : 처음 걸어갈 때 그림이 늦게 떠서 이름만 먼저 바뀌었어요) : 가게에 들어갈 때 모두 받아 두고 · 옮길 땐 그 그림이 준비된 뒤에 바꿔요 */
         const shopPicAll = () => { if (shopData()) SHOP_CN.forEach(c => picReady(shopC(c).img)); };   // 🖼 js/util.js picReady (그림 준비 공용)
         const HOME_SIGN = { cx: 836, cy: 490, w: 420, h: 200 };                   // 🚪 내 방 문 타원 판 안쪽 (img/room-door.webp px · 도련 10-30)
-        const SC = { on: false, busy: false, corner: '', spots: [], ph: false, bag: false, d3: false };
-        const s3 = () => !!(window.shop3dOn && shop3dOn());                     // 🧊 3D 가게 (기능 스위치 shop3d · js/shop3d.js) = 가게 안 그림 · 이름표 대신 3D (문 · 내 방 문 · 장소 · 봉투는 그대로)
+        const SC = { on: false, busy: false, corner: '', spots: [], ph: false, bag: false };
 
         function shopCover(W, H) { const s = Math.max(innerWidth / W, innerHeight / H); return { s, x: (innerWidth - W * s) / 2, y: (innerHeight - H * s) / 2 }; }
         function shopBuild() {
             let el = document.getElementById('shopScene'); if (el) return el;
             el = document.createElement('div'); el.id = 'shopScene'; el.className = 'shop-scene';
-            const M0 = shopC('') || { img: '', n: '' };                          // 🧊 3D 만 쓸 때는 샵 코너 그림이 없어도 돼요
-            el.innerHTML = `<div class="shop-in"><img class="shop-room" src="${M0.img}" alt="" draggable="false"><div class="shop-cs"><b></b></div><div class="shop-spots"></div></div>
-                <button type="button" class="shop-back" onclick="shopCorner('')">‹ ${htmlEsc(M0.n)}</button>
+            el.innerHTML = `<div class="shop-in"><img class="shop-room" src="${shopC('').img}" alt="" draggable="false"><div class="shop-cs"><b></b></div><div class="shop-spots"></div></div>
+                <button type="button" class="shop-back" onclick="shopCorner('')">‹ ${htmlEsc(shopC('').n)}</button>
                 <div class="shop-door"><img src="img/shop-door.webp?v=53bdb831d2" alt="" draggable="false"><div class="shop-sign"><b>기본상품점</b><small>말랑달콤</small></div></div>
                 <div class="shop-home"><img src="img/room-door.webp?v=6d7683e228" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>
                 <button type="button" class="shop-x" onclick="deskMoveOpen()">장소</button>`;
             document.body.appendChild(el);
-            addEventListener('resize', () => { if (!SC.on) return; if (!SC.d3 && SC.ph !== UI.tall()) { shopSceneClose(true); return; } shopFit(); });   // 🧊 3D = 세로 · 가로 모두 그대로   // 폰 ↔ 넓은 화면이 바뀌면 가게를 닫아요
+            addEventListener('resize', () => { if (!SC.on) return; if (SC.ph !== UI.tall()) { shopSceneClose(true); return; } shopFit(); });   // 폰 ↔ 넓은 화면이 바뀌면 가게를 닫아요
             return el;
         }
         function shopSpotsPaint() {
@@ -74,7 +72,7 @@
         /* 🚶 코너 옮기기 ('' = 스티커 코너 · 입구 · 도련 11-04 연출) : 팻말 화살표 쪽으로 걸어가요 = 지금 코너가 반대쪽으로 밀려나며 흐려지고 → 새 코너가 그쪽에서 들어와요 (돌아올 땐 거꾸로) */
         const shopWayDir = k => { const w = shopC('').ways[k]; return Array.isArray(w) && w[2] === 'r' ? 'r' : 'l'; };   // 그 코너가 입구의 어느 쪽인지
         function shopCorner(k) {
-            const el = document.getElementById('shopScene'); if (!el || SC.d3 || !SC.on || SC.busy || (k && (k === 'stk' || !shopC(k) || !shopCnOn(k))) || SC.corner === k) return;
+            const el = document.getElementById('shopScene'); if (!el || !SC.on || SC.busy || (k && (k === 'stk' || !shopC(k) || !shopCnOn(k))) || SC.corner === k) return;
             ['shelfKindModal', 'shelfCornerModal'].forEach(id => { const m = document.getElementById(id); if (m && m.style.display && m.style.display !== 'none') { if (window.shZoomOff) shZoomOff(); m.style.display = 'none'; } });
             const go = () => { SC.corner = k; shopSpotsPaint(); shopFit(); };
             const pic = picReady(shopC(k).img, 4000);   // 그림이 준비되면 (늦어도 4초)
@@ -89,10 +87,6 @@
         }
         function shopFit() {
             const el = document.getElementById('shopScene'); if (!el) return;
-            if (!SC.d3) shopRoomFit(el);
-            shopDoorFit(el);
-        }
-        function shopRoomFit(el) {
             const A = shopC(SC.corner), R = shopCover(A.W, A.H), room = el.querySelector('.shop-room'), cs = el.querySelector('.shop-cs');
             room.style.width = A.W * R.s + 'px'; room.style.height = A.H * R.s + 'px'; room.style.left = R.x + 'px'; room.style.top = R.y + 'px';
             const [sx, sy, sw, sh] = A.sign; Object.assign(cs.style, { left: R.x + sx * R.s + 'px', top: R.y + sy * R.s + 'px', width: sw * R.s + 'px', height: sh * R.s + 'px', fontSize: Math.min(sh * .44, sw / Math.max(4, cs.textContent.length) * 1.05) * R.s + 'px' });   // 🪧 글씨가 간판 안에 들어가게
@@ -103,8 +97,6 @@
                 const x = Math.max(M + w / 2, Math.min(innerWidth - M - w / 2, R.x + sp[2] * R.s)), y = Math.max(M + 56 + h / 2, Math.min(innerHeight - M - h / 2, R.y + sp[3] * R.s));   // 화면 밖이면 안쪽으로 (위는 ✕ 자리 비우기)
                 b.style.left = x + 'px'; b.style.top = y + 'px';
             });
-        }
-        function shopDoorFit(el) {
             const ph = SC.ph, DW = ph ? SHOP_PH.W : DOOR_W, DH = ph ? SHOP_PH.H : DOOR_H, S = ph ? { cx: SHOP_PH.door.sign[0], cy: SHOP_PH.door.sign[1], w: SHOP_PH.door.sign[2], h: SHOP_PH.door.sign[3] } : SHOP_SIGN;   // 📱 세로 문
             const D = shopCover(DW, DH), door = el.querySelector('.shop-door img'), sign = el.querySelector('.shop-sign');
             door.style.width = DW * D.s + 'px'; door.style.height = DH * D.s + 'px'; door.style.left = D.x + 'px'; door.style.top = D.y + 'px';
@@ -145,15 +137,15 @@
         /* 🚪 → 🩷 → 🏪 */
         const shopDoorSrc = () => UI.tall() ? SHOP_PH.door.img : 'img/shop-door.webp?v=53bdb831d2';   // 🚪 가게 문 그림 (📱 = 세로 문)
         function shopSceneOpen() {
-            if (!s3() && (!shopData() || (UI.tall() && !shopData()[' ph']))) { if (window.showMsg) showMsg('🏪 기본상품점을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품점 창은 영구 삭제 · 도련 11-10)
+            if (!shopData() || (UI.tall() && !shopData()[' ph'])) { if (window.showMsg) showMsg('🏪 기본상품점을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품점 창은 영구 삭제 · 도련 11-10)
             if (SC.on || SC.busy) return;
             SC.busy = true; picReady(shopDoorSrc()).then(() => { SC.busy = false; shopSceneIn(); });   // ⏳ 문 그림이 준비되면 = 문째로 한꺼번에 (도련 11-23 · js/util.js)
         }
         function shopSceneIn() {
-            SC.ph = UI.tall(); SC.bag = UI.desk(); SC.d3 = s3();   // 🏘️ 📱 세로 가게 · 🛍️ 봉투 = 💻 📲 책상에서만 (하단 메뉴 · 📱 = 바로 서랍)
-            const el = shopBuild(); el.classList.toggle('ph', SC.ph); el.classList.toggle('d3', SC.d3);
+            SC.ph = UI.tall(); SC.bag = UI.desk();   // 🏘️ 📱 세로 가게 · 🛍️ 봉투 = 💻 📲 책상에서만 (하단 메뉴 · 📱 = 바로 서랍)
+            const el = shopBuild(); el.classList.toggle('ph', SC.ph);
             { const di = el.querySelector('.shop-door img'), src = shopDoorSrc(); if (di.getAttribute('src') !== src) di.setAttribute('src', src); }
-            SC.corner = ''; if (SC.d3) shop3dStart(el.querySelector('.shop-in')); else { shopSpotsPaint(); shopPicAll(); }   // 🖼 구역 그림 미리 · 🧊 3D = 입구부터 (문 뒤에서 미리 지어 둬요)
+            SC.corner = ''; shopSpotsPaint(); shopPicAll();   // 🖼 구역 그림 미리
             if (window.deskReset) deskReset();                                   // 🧹 책상 위 창은 닫고 · 꺼내 둔 상품은 제자리로 (도련 11-05 · 11-11 · js/desk.js)
             document.querySelectorAll('.modal').forEach(m => { if (m.style.display === 'flex' || m.style.display === 'block') { const x = m.querySelector('.mt-x'); if (x) x.click(); else m.style.display = 'none'; } });
             SC.on = true; SC.busy = true;
@@ -171,7 +163,7 @@
             const el = document.getElementById('shopScene'); if (!el || !SC.on || (SC.busy && !quick)) return;
             if (quick !== true && window.bagBusy && bagBusy()) { const al = document.getElementById('customAlertModal'); if (window.showMsg && !(al && al.style.display === 'flex')) { const ok = document.getElementById('customAlertConfirmBtn'); if (ok) ok.textContent = '확인'; showMsg('🛍️ 상품을 담는 중이에요'); } return; }   // 받는 중 · 봉투 안내가 끝나기 전에는 못 나가요 (도련 10-30) · 묻는 창(하나 더 받기)이 떠 있으면 그 창을 덮지 않고 · 안내 버튼은 늘 '확인'
             ['shelfKindModal', 'shelfCornerModal'].forEach(id => { const m = document.getElementById(id); if (m && m.style.display !== 'none' && m.style.display) { if (window.shZoomOff) shZoomOff(); m.style.display = 'none'; } });
-            const done = () => { el.classList.remove('on', 'inside', 'enter', 'leave', 'home', 'home-go'); if (SC.d3 && window.shop3dStop) shop3dStop(); SC.on = false; SC.busy = false; const L = window.SHOP_BAG || []; window.SHOP_BAG = []; if (L.length && window.deskBagAdd) setTimeout(() => deskBagAdd(L), 250); };   // 🛍️ 산 것을 봉투에 담아 책상 위에 (js/desk.js)
+            const done = () => { el.classList.remove('on', 'inside', 'enter', 'leave', 'home', 'home-go'); SC.on = false; SC.busy = false; const L = window.SHOP_BAG || []; window.SHOP_BAG = []; if (L.length && window.deskBagAdd) setTimeout(() => deskBagAdd(L), 250); };   // 🛍️ 산 것을 봉투에 담아 책상 위에 (js/desk.js)
             if (quick === true || calmMotion()) { el.classList.add('leave'); setTimeout(done, 380); return; }
             SC.busy = true;
             picReady(homeSrc()).then(() => {                                    // ⏳ 내 방 문 그림이 준비되면
@@ -181,12 +173,12 @@
             });
         }
         function shopSpot(k) {
-            if (SC.d3 || SC.busy || !window.shOpenKind) return;
+            if (SC.busy || !window.shOpenKind) return;
             if (SC.corner) { shOpenKind(SC.corner, k); return; }                  // 코너 안 = 그 칸만 보이는 창
             if (k !== 'stk' && shopC(k)) { shopCorner(k); return; }                      // 📔 ✂️ 🪑 = 그 코너로
             const [kk, c] = k.split(':'); shOpenKind(kk, c);
         }
         const shopSceneOn = () => SC.on;
         window.shopBagOn = () => SC.on && SC.bag;                               // 🛍️ 산 것 = 봉투 (💻 📲 책상 · 📱 폰은 바로 서랍)
-        document.addEventListener('keydown', e => { if (SC.on && e.key === 'Escape' && !document.querySelector('.modal[style*="flex"], .modal[style*="block"]')) { if (SC.corner && !SC.d3) shopCorner(''); else shopSceneClose(); } });   // 코너 안 = 스티커 코너로
+        document.addEventListener('keydown', e => { if (SC.on && e.key === 'Escape' && !document.querySelector('.modal[style*="flex"], .modal[style*="block"]')) { if (SC.corner) shopCorner(''); else shopSceneClose(); } });   // 코너 안 = 스티커 코너로
         window.shopSceneOpen = shopSceneOpen; window.shopSceneClose = shopSceneClose; window.shopSpot = shopSpot; window.shopSceneOn = shopSceneOn; window.shopCorner = shopCorner;
