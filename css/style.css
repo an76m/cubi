@@ -4054,17 +4054,20 @@ html.desk-on.dk-bgrev.dk-under-top .dk-under { display: block; opacity: var(--dk
 html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; opacity: var(--dk-open, 0); }
 .desk-item > img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .desk-item.dk-fl > img { transform: scaleX(-1); }
-.dv { position: fixed; inset: 0; z-index: 6000; }   /* 🧊 소품 크게 보기 공간 (js/deskview.js · 단색 바탕 = 그 소품에만 집중) */
-.dv-bg { position: absolute; inset: 0; background: #eef1f6; opacity: 0; transition: opacity .4s; }
+.dv { position: fixed; inset: 0; z-index: 6000; pointer-events: none; }   /* 🧊 소품 크게 보기 공간 (js/deskview.js · 3D 준비 → 그 자리에서 커지며 단색 바탕 = 그 소품에만 집중) */
+.dv.ready { pointer-events: auto; }
+.dv-bg { position: absolute; inset: 0; background: #eef1f6; opacity: 0; transition: opacity .42s; }
 .dv.on .dv-bg { opacity: 1; }
-.dv-box { position: absolute; overflow: hidden; border-radius: 18px; transition: left .45s cubic-bezier(.3, .7, .2, 1), top .45s cubic-bezier(.3, .7, .2, 1), width .45s cubic-bezier(.3, .7, .2, 1), height .45s cubic-bezier(.3, .7, .2, 1), border-radius .45s; }
-.dv.on .dv-box { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
-.dv-pic { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .35s; pointer-events: none; }
-.dv-fr { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .45s; background: transparent; pointer-events: none; }
-.dv.ready .dv-fr { opacity: 1; pointer-events: auto; } .dv.ready .dv-pic { opacity: 0; }
-.dv-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #c2416a; font-size: 20px; font-weight: 800; box-shadow: 0 2px 10px #c4607a40; cursor: pointer; opacity: 0; transition: opacity .3s .2s; }
-.dv.on .dv-x { opacity: 1; }
-.dv.calm .dv-box, .dv.calm .dv-bg, .dv.calm .dv-fr, .dv.calm .dv-pic, .dv.calm .dv-x { transition: none; }
+.dv-box { position: absolute; transition: left .46s cubic-bezier(.3, .7, .2, 1), top .46s cubic-bezier(.3, .7, .2, 1), width .46s cubic-bezier(.3, .7, .2, 1), height .46s cubic-bezier(.3, .7, .2, 1); }
+.dv.on .dv-box { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+.dv-fr { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }   /* 준비될 때까지 안 보이게 그려 둬요 (책상 2D 그대로) */
+.dv.ready .dv-fr { opacity: 1; }
+.dv-wait { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 4px solid #fff; border-top-color: #e8577e; box-shadow: 0 1px 6px #0002; animation: dvSpin .8s linear infinite; }
+.dv.ready .dv-wait { display: none; }
+@keyframes dvSpin { to { transform: rotate(360deg); } }
+.dv-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #c2416a; font-size: 20px; font-weight: 800; box-shadow: 0 2px 10px #c4607a40; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s .25s; }
+.dv.on .dv-x { opacity: 1; pointer-events: auto; }
+.dv.calm .dv-box, .dv.calm .dv-bg, .dv.calm .dv-x { transition: none; }
 /* 🗄 서랍 열고 닫기 (도련 11-04 · js/desk.js dkDrawerPull) : 앞판 = 그림을 칸대로 잘라 앞으로 (아래로 조금 · 크게) · 뒤 = 서랍 속 (그림 · 없으면 그림자) */
 .dkd-hole { position: absolute; pointer-events: none; border-radius: 6%/10%; background: linear-gradient(#3e2430, #6b4452 60%, #8a5d6b); background-size: cover; background-position: center; box-shadow: inset 0 10px 14px rgba(0, 0, 0, .45); }
 .dkd-front { position: absolute; overflow: hidden; pointer-events: none; transform-origin: 50% 0; transition: transform .22s cubic-bezier(.2, .7, .3, 1.15), filter .22s; }
