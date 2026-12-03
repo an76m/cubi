@@ -18,10 +18,11 @@ const prodGood = p => !!(p && p.prod && typeof p.prod === 'object' && Object.val
 const prodKeep = p => { try { const t = JSON.stringify(p); if (localStorage.getItem(PROD_LS) !== t) localStorage.setItem(PROD_LS, t); } catch (e) { console.warn('🧁 이 기기에 상품 목록을 못 뒀어요 (다음에 켤 때 서버에서 다시)', e); } };
 if (window.PROD_FROM !== 'dev' && prodGood(window.MALANG_PROD)) prodKeep(window.MALANG_PROD);
 const PROD_OKF = f => typeof f === 'string' && /^[0-9a-f]{16}\.(png|jpg|gif|webp|svg)$/.test(f);
+const PROD_OKC = f => typeof f === 'string' && /^[0-9a-f]{16}\.(html|js)$/.test(f);   // 🧊 코드 파일 (🐠 수족관 3D 보기 · 엔진 · 도련 12-03) = 늘 서버에서 (내 실물 · 드라이브로 안 옮겨요 · js/mine.js 는 그림만)
 let PROD_RAW = (window.MALANG_PROD && window.MALANG_PROD.prod && typeof window.MALANG_PROD.prod === 'object') ? window.MALANG_PROD.prod : {};
 const prodOne = (x, srv) => {                                                // 서버 줄 하나 → 앱 모양 (srv = 같은 id 서버 것 · 📦 내 실물일 때)
     if (!x || typeof x.id !== 'string' || !x.f || typeof x.f !== 'object') return null;
-    const u = {}; Object.keys(x.f).forEach(r => { const f = x.f[r]; if (!PROD_OKF(f)) return; u[r] = (srv === undefined || (srv && srv.f && srv.f[r] === f)) ? PROD_BASE + '/k/' + f : ((window.mineUrl && mineUrl(f)) || PROD_BASE + '/k/' + f); });   // 📦 같은 그림 = 서버 주소 그대로 · 다르거나 서버에 없으면 내 드라이브 그림
+    const u = {}; Object.keys(x.f).forEach(r => { const f = x.f[r]; if (PROD_OKC(f)) { u[r] = PROD_BASE + '/k/' + f; return; } if (!PROD_OKF(f)) return; u[r] = (srv === undefined || (srv && srv.f && srv.f[r] === f)) ? PROD_BASE + '/k/' + f : ((window.mineUrl && mineUrl(f)) || PROD_BASE + '/k/' + f); });   // 📦 같은 그림 = 서버 주소 그대로 · 다르거나 서버에 없으면 내 드라이브 그림
     let P = x.P && typeof x.P === 'object' && !Array.isArray(x.P) ? x.P : {};
     if (srv !== undefined) { const S = (srv && srv.P) || {}; P = Object.assign({}, P, { 숨김: srv ? !!S.숨김 || !!S.스토어 : true, 처음받기: srv ? !!S.처음받기 : false, 순서: srv ? S.순서 : P.순서 }); }   // 📦 진열 · 처음 선물은 늘 서버가 정해요 (서버에 없으면 숨김 = 가진 사람만)
     if (P.스토어) P = Object.assign({}, P, { 숨김: true, 처음받기: false });   // 💎 스토어(유료) 상품 = 아직 무료 샵 · 처음 선물에 안 나와요 (말랑달콤 스토어가 생기면 거기서 · 가진 사람은 그대로)

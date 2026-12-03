@@ -46,6 +46,7 @@
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
+            if (/\.html$/.test(x.u['3D'] || '') && /\.js$/.test(x.u.엔진 || '')) o.view = { src: x.u['3D'], eng: x.u.엔진 }; else delete o.view;   // 🧊 톡 = 크게 3D 보기 (🐠 수족관 어항 · js/deskview.js · 상품 안 코드)
             if (x.u.목록) o.pic = x.u.목록; else delete o.pic;   // 🖼 샵 · 소품함 칸 그림 (책상 그림과 따로 · 장패드 = 정면)
             if (x.u.깔개) { const wh = (x.wh && x.wh.깔개) || [400, 400]; o.mat = { src: x.u.깔개, w: wh[0] / 2, h: wh[1] / 2 }; } else delete o.mat;   // 🍭 깔개 소품 무늬 = 다이어리 바탕 (2배 그림 · js/deskskin.js dsUnderDraw)   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
             o.kind = String(o.kind).replace(/[\/\\'"<>`]/g, '').slice(0, 20);   // 🆕 새 종류 = 상품공방 폴더 이름 그대로 (도련 11-06 · 드라이브 폴더 · 보관함 칸 이름)
@@ -2205,6 +2206,7 @@
              dkItemEditTap = 🛠 꾸미기 톡 = 고르기 (그린 칸이면 그 칸) · 🏪 적용해보기 톡 = 앱처럼 소품 동작 + 기능 창
              dkItemDrop = 🛠 · 🏪 끌어 놓기 = 집게 사진은 줄에 · 자리 저장 (같이 움직인 것 · 다이어리 권도) */
         function dkItemTap(el, x, y) {
+            const v = dkDef(el).view; if (v && window.dvOpen) { dvOpen(v, el); return; }   // 🧊 크게 3D 보기 (🐠 어항 · js/deskview.js)
             if (window.dcTap && dcTap(el, x, y)) return;
             if (dkHomeTap(el, x, y)) return;
             if (el.dataset.fn) deskRun(el.dataset.fn);
