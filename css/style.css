@@ -4054,6 +4054,7 @@ html.desk-on.dk-bgrev.dk-under-top .dk-under { display: block; opacity: var(--dk
 html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; opacity: var(--dk-open, 0); }
 .desk-item > img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .desk-item.dk-fl > img { transform: scaleX(-1); }
+.desk-item > .dk-fish { position: absolute; pointer-events: none; }   /* 🐠 어항 물고기 (js/deskfish.js · 물 자리 위 캔버스) */
 /* 🗄 서랍 열고 닫기 (도련 11-04 · js/desk.js dkDrawerPull) : 앞판 = 그림을 칸대로 잘라 앞으로 (아래로 조금 · 크게) · 뒤 = 서랍 속 (그림 · 없으면 그림자) */
 .dkd-hole { position: absolute; pointer-events: none; border-radius: 6%/10%; background: linear-gradient(#3e2430, #6b4452 60%, #8a5d6b); background-size: cover; background-position: center; box-shadow: inset 0 10px 14px rgba(0, 0, 0, .45); }
 .dkd-front { position: absolute; overflow: hidden; pointer-events: none; transform-origin: 50% 0; transition: transform .22s cubic-bezier(.2, .7, .3, 1.15), filter .22s; }

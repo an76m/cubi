@@ -36,7 +36,7 @@
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
         /* 🧩 소품 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요' · 상품공방 DK_CAN_OF 와 같게) : turn ↔ 좌우 돌리기 · light 💡 불빛 · clock 🕰 시계 · memo 📝 메모 붙이기
            rope 🎐 전구줄 (js/desklights.js) · peg 📷 집게 사진 · label 🏷️ 라벨 기계 (js/labelmaker.js) · camera 📷 말랑 디카 · print 🖨️ 스티커 프린터 (js/stickerprinter.js) · pad 📱 태블릿 (js/tablet.js) · 새 종류 = 기능 없음 */
-        const DK_CAN_OF = { lamp: ['turn', 'light'], clock: ['clock'], board: ['memo'], lights: ['rope'], peg: ['peg'], labeler: ['label'], digicam: ['camera'], printer: ['print'], tablet: ['pad'] };
+        const DK_CAN_OF = { lamp: ['turn', 'light'], clock: ['clock'], board: ['memo'], lights: ['rope'], peg: ['peg'], labeler: ['label'], digicam: ['camera'], printer: ['print'], tablet: ['pad'], 어항: ['fish'] };   // 🐠 어항 = 물고기가 헤엄쳐요 (js/deskfish.js · 소품 '물 자리' tank %)
         const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
         const dkItemOf = x => {                                                   // 상품 하나 → 소품 정보
             const P = x.P || {}, o = Object.assign({}, P.소품 && typeof P.소품 === 'object' ? P.소품 : {});
@@ -1817,6 +1817,7 @@
                 const c = it.clock, d = c.r * 2, hh = d * it.w / it.h;
                 over = `<svg class="dk-hands" viewBox="-50 -50 100 100" aria-hidden="true" style="left:${c.cx}%;top:${c.cy}%;width:${d}%;height:${hh}%"><line class="hr" x1="0" y1="6" x2="0" y2="-24"/><line class="mn" x1="0" y1="8" x2="0" y2="-38"/><line class="sc" x1="0" y1="10" x2="0" y2="-41"/><circle r="4.5"/></svg>`;
             }
+            if ((it.can || []).includes('fish') && Array.isArray(it.tank) && it.tank.length === 4) { const [l, t, r, b] = it.tank; over += `<canvas class="dk-fish" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"></canvas>`; }   // 🐠 물고기 (js/deskfish.js)
             if (it.lcd) { const [l, t, r, b] = it.lcd; over = `<span class="dk-lcd" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b></b></span>`; }
             if ((it.can || []).includes('pad')) { const [l, t, r, b] = Array.isArray(it.scr) && it.scr.length === 4 ? it.scr : [3.8, 4.7, 96.3, 75.7]; over += `<span class="dk-pad" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b></b><span>${['leaf', 'tk', 'tape', 'seal', 'piece', 'paper'].map(k => `<i>${window.tbIcon ? tbIcon(k) : ''}</i>`).join('')}</span></span>`; }   // 📱 태블릿 홈 화면 (작게 · 시계 · 앱 · js/tablet.js)
             return `<div class="${cls}" data-id="${it.id}" data-u="${p.u || it.id}" role="img" aria-label="${it.name}" style="${st}"><img src="${(p.u && DK.art[p.u]) || it.src}" alt="" draggable="false" crossorigin="anonymous">${over}</div>`;
