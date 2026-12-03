@@ -42,14 +42,20 @@
     function dcSave(o) { dkPersist(o); dcApply(o.u); }
 
     /* ---------- 🪟 꾸미기 창 ---------- */
+    function dcTabs(u) {                                                    // 이 소품 꾸미기 창의 칸들 (없으면 = 🎨 꾸미기 버튼도 없어요)
+        const o = dcItem(u); if (!o) return [];
+        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = (tr || (window.ftOn && !ftOn('dkpaint')) ? [] : ['paint']).concat(K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []);   // 🏪 적용해보기 = 색칠 · 누르는 곳 빼고 기능만 · 🎨 색칠 = 기능 스위치 dkpaint
+        if (K && K.act && dcFnOf(u) && !tr) tabs.unshift('area');
+        return tabs;
+    }
+    window.dcTabs = dcTabs;
     function dcOpen(u, keep) {
         const o = dcItem(u); if (!o) return;
         DC.u = u; DC.area = null;
-        const K = dcKind(o), tabs = (window.dkTryItem && dkTryItem(u) ? [] : ['paint']).concat(K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []);   // 🏪 적용해보기 = 색칠 · 누르는 곳 빼고 기능만
-        if (K && K.act && dcFnOf(u) && !(window.dkTryItem && dkTryItem(u))) tabs.unshift('area');
+        const tabs = dcTabs(u);
         if (!tabs.length) return;   /* 👆 누르는 곳 = 맨 앞 · 꾸미기 열면 바로 보여 줌 */
         if (!keep) DC.mi = -1;
-        if (!keep || !tabs.includes(DC.tab)) DC.tab = window.dkTryItem && dkTryItem(u) ? tabs[0] : tabs[0] === 'area' ? 'area' : (tabs[1] || 'paint');
+        if (!keep || !tabs.includes(DC.tab)) DC.tab = window.dkTryItem && dkTryItem(u) ? tabs[0] : tabs[0] === 'area' ? 'area' : tabs[0] === 'paint' ? (tabs[1] || 'paint') : tabs[0];   // 🎨 색칠이 숨으면 = 첫 칸
         const t = document.getElementById('deskCsTitle'); if (t) t.textContent = window.dkTryItem && dkTryItem(u) ? '✨ ' + dkName(o) : '🎨 ' + dkName(o) + ' 꾸미기';
         const bar = document.getElementById('deskCsTabs');
         if (bar) bar.innerHTML = tabs.map(k => `<button type="button" class="dcs-tab${k === DC.tab ? ' on' : ''}" onclick="dcTab('${k}')">${DC_TAB[k]}</button>`).join('');
