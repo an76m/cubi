@@ -1252,6 +1252,11 @@
                 const B = dkBags(); if (B[n]) { B[n].x = x; B[n].y = y; dkBagsSet(B); dkBagHint(); } };   // 🛍️ 안내도 봉투 따라
             b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
         }
+        /* 🛍️ 봉투 속 안내 = 들어 있는 상품에 맞게 (도련 12-04 · '소품' 이란 말 대신) : 넣는 것 (스티커 · 문구 … = 서랍에) · 놓는 것 (책상 소품 · 다이어리 · 스티커첩 = 책상 · 서랍 위에) · 🧱 벽지 = 벽 · 🪵 책상 = 책상
+           섞여 있으면 줄마다 하나씩 · 실제로 가는 곳은 아래 dkbGrab 이 정해요 (여기는 글만) */
+        const DKB_HOW = { in: '📥 <b>서랍</b>에 끌어다 넣어요 · 서랍을 누르면 꺼내 쓸 수 있어요', put: '🪑 <b>책상</b>이나 <b>서랍</b> 위에 끌어다 놓아요', wall: '🧱 벽지는 <b>벽</b>에 끌어다 놓아요', top: '🪵 책상은 <b>책상</b>에 끌어다 놓아요' };
+        const dkbHow = it => it.ds === 'wall' ? 'wall' : it.ds ? 'top' : (it.k === 'desk' || it.k === 'tool' || it.al) ? 'put' : 'in';
+        const dkbHowTxt = L => Object.keys(DKB_HOW).filter(k => L.some(it => dkbHow(it) === k)).map(k => DKB_HOW[k]).join('<br>');
         /* 봉투 속 : 화면 맨 위 카드 줄 (봉투 위) · 카드를 끌어 책상 소품에 */
         function deskBagOpen(n) {
             let pn = document.getElementById('dkBagPanel');
@@ -1259,7 +1264,7 @@
             if (!bg) { if (pn) pn.hidden = true; return; }
             if (!pn) { pn = document.createElement('div'); pn.id = 'dkBagPanel'; pn.className = 'dkb-pn'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); }
             pn.dataset.n = n;
-            pn.innerHTML = `<div class="dkb-top"><b>🛍️ 봉투 속</b><small>상품을 원하는 소품에 끌어다 넣어요<br>소품을 누르면 상품을 사용할 수 있어요</small><button type="button" class="dkb-x" onclick="deskBagOpen(-1)" aria-label="닫기">✕</button></div>`
+            pn.innerHTML = `<div class="dkb-top"><b>🛍️ 봉투 속</b><small>${dkbHowTxt(bg.it)}</small><button type="button" class="dkb-x" onclick="deskBagOpen(-1)" aria-label="닫기">✕</button></div>`
                 + `<div class="dkb-cards">${bg.it.map((it, j) => `<div class="dkb-card" data-j="${j}">${dkKindIc(it)}${DKB_STK.includes(it.k) && !it.al ? `<b>${DKH_NAMES[it.k]}</b>` : `<b>${htmlEsc(it.n || DKH_NAMES[it.k] || '')}</b><small>${dkbSub(it)}</small>`}</div>`).join('')}</div>`;
             pn.querySelectorAll('.dkb-card').forEach(c => c.addEventListener('pointerdown', e => dkbGrab(e, n, +c.dataset.j, c)));
             pn.hidden = false;
