@@ -97,6 +97,7 @@ html.an .pc-lay { filter: none; }
 .dkt-roll { position: absolute; padding: 0; border: 1.6px solid rgba(110, 70, 90, .55); border-radius: 5px / 9%; background: #fff; overflow: hidden; pointer-events: auto; cursor: pointer; box-shadow: inset -3px 0 0 rgba(255, 255, 255, .45), inset 3px 0 0 rgba(0, 0, 0, .06); }
 .dkt-roll > i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background-repeat: repeat-x; background-size: auto 100%; transform: rotate(90deg); pointer-events: none; }
 .dkt-roll:hover { translate: 0 -6px; }
+html.desk-edit #deskStage .dkt-roll:hover { translate: none; cursor: inherit; }   /* 🛠 책상 꾸미기 = 롤은 정리함의 일부 (도련 12-04 · js/desktape.js wire) */
 .dkt-roll.dkt-lift { opacity: .35; }
 /* 🎀 칸 고르는 창 (도련 11-04 · js/desktape.js pickSlot · 서랍장 .dkz-pick 과 같은 틀) */
 .dkz-pick.dkt-pick { width: min(440px, 80vw); }

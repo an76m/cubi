@@ -3,7 +3,7 @@
    - 상품 '담는것' = tape 인 책상소품 (상품공방 '마테 정리함' · 도련 11-06 · 종류가 달라도 돼요) · 칸 = 상품 '소품.slots' (그림 위 세로 칸 · [왼, 위, 오른, 아래] %) · 앞벽 그림이 있으면 앞 가로대가 롤 앞을 가려요
    - 🛍️ 봉투의 마스킹테이프 카드를 정리함에 끌어다 놓으면 = 정리함 그림이 크게 뜨고 꽂을 빈 칸을 골라요 (서랍장처럼 · 도련 11-04) · 칸이 모자라면 안 들어가요 (봉투에 그대로)
    - 꽂힌 롤 = 옆모습 (그 테이프 무늬 · 남은 길이만큼 지름이 줄어요) · 톡 = 다이어리를 펴고 바로 페이지에 붙여요 (정리함엔 그대로)
-   - 🛠 책상 꾸미기에서만 : 롤을 끌어 다른 칸 · 다른 정리함으로 (차 있으면 서로 바꿔요) · 정리함 밖에 놓으면 서랍(마스킹테이프 칸)으로
+   - 🛠 책상 꾸미기 : 롤은 정리함의 일부 (롤을 잡아도 정리함째 옮겨요 · 도련 12-04) · 🏪 가상 빈 방 정리함만 롤을 끌어 다른 칸 · 밖 = 빼기
    - 정리함에 꽂힌 테이프는 바구니 · 서랍 마스킹테이프 칸에 안 보여요 (js/desk.js deskBagHold 의 s 에 더해요 · 한 곳에만 있어요)
    - 저장 : 'diary_desk_tape' { 소품 u: [칸마다 테이프 id | null] } → 🔐 설정 / 배치.json (도련 11-06 · js/drive.js DESK_FILE_KEYS · 게스트 'malang_desk_tape') */
 (function () {
@@ -81,9 +81,11 @@
     /* 롤 톡 = 바로 쓰기 · 끌기 = 손으로 꺼내기 · 🛠 꾸미기 = 끌어 옮기기 (끌기 하나로 · js/deskmove.js dkDrag) */
     function wire(b, el) {
         b.addEventListener('pointerdown', ev => {
-            if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
-            const id = b.dataset.id, i = +b.dataset.i, u = el.dataset.u;
-            if (!DK.edit && !(window.dkTryItem && dkTryItem(u))) {             // 평소 : 톡 = 가운데로 · 끌기 = 손으로 꺼내기 (도련 11-11) · 🏪 가상 빈 방 정리함 = 꾸미기처럼 옮겨 보기 · 톡 = 빼기
+            if (ev.button > 0) return;
+            const id = b.dataset.id, i = +b.dataset.i, u = el.dataset.u, tr = !!(window.dkTryItem && dkTryItem(u));
+            if (DK.edit && !tr) return;                                         // 🛠 책상 꾸미기 = 롤은 정리함의 일부 : 롤을 잡아도 정리함째 옮겨요 (도련 12-04 · 소품 끌기로 그대로 · 넣고 빼기는 평소 화면 칸 톡)
+            ev.preventDefault(); ev.stopPropagation();
+            if (!DK.edit && !tr) {             // 평소 : 톡 = 가운데로 · 끌기 = 손으로 꺼내기 (도련 11-11) · 🏪 가상 빈 방 정리함 = 꾸미기처럼 옮겨 보기 · 톡 = 빼기
                 const x0 = ev.clientX, y0 = ev.clientY;
                 const mv = e => { if (e.pointerId !== ev.pointerId || !dkFar(x0, y0, e)) return; off(); follow(id, { u, i }, e); };   // ✋ 끌기 시작 = 바로 큰 롤(꺼낸 모습)이 손을 따라와요 (도련 11-11)
                 const up = e => { if (e.pointerId !== ev.pointerId) return; off(); if (e.type === 'pointerup') use(id, b); };
@@ -91,7 +93,7 @@
                 addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
                 return;
             }
-            dkDrag(ev, b, {                                                     // 🛠 꾸미기 : 롤 그림이 잡은 자리 그대로 따라와요 → 다른 칸 · 정리함 밖 = 서랍으로
+            dkDrag(ev, b, {                                                     // 🏪 가상 빈 방 정리함 : 롤 그림이 잡은 자리 그대로 따라와요 → 다른 칸 · 정리함 밖 = 빼기
                 grab: true, at: null, from: 'dkt-lift',
                 ghost: () => { const g = b.cloneNode(true); g.className = 'dkt-roll dkt-ghost'; return g; },
                 tap: () => { if (!trying()) return; const M0 = read(), f0 = (M0[u] || []).slice(); f0[i] = null; M0[u] = f0; write(M0); paint(); },   // 🏪 꽂힌 롤 톡 = 빼기 (아래 테이프 줄로)
