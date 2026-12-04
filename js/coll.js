@@ -193,7 +193,7 @@
             const id = collNewId(), ent = { id, th: th || '', x: x || {}, f: '', m: Date.now() };
             noIdx = !!(noIdx || C.noIdx);
             if (collGuest()) {
-                if (noIdx) { await collPut('local', collKey(C, 'o' + id), { item }); return id; }   // 게스트 = 원본만 이 기기에 (칠한 소품 그림 · 목록 묶음 없음)
+                if (noIdx) { await collPut('local', collKey(C, 'o' + id), { item }); return id; }   // 게스트 = 원본만 이 기기에 (사진 넣은 소품 그림 · 목록 묶음 없음)
                 await collIndex(C);
                 await collPut('local', collKey(C, 'o' + id), { item });
                 collGuestList(C, ent, null);
@@ -214,7 +214,7 @@
             }
             if (!C.noIdx) collPatch(C, id, ent, item);
             collCache(collKey(C, 'o' + id), item, ent.m);
-            await collQueue(Object.assign({ op: 'put', names: C.names, pre: C.pre, id, ent, item, base: old.m || 0, f: old.f || '' }, C.noIdx ? { noIdx: 1 } : {}));   // 원본만 (목록 묶음 없음 · 칠한 소품 다시 칠하기)
+            await collQueue(Object.assign({ op: 'put', names: C.names, pre: C.pre, id, ent, item, base: old.m || 0, f: old.f || '' }, C.noIdx ? { noIdx: 1 } : {}));   // 원본만 (목록 묶음 없음 · 사진 넣은 소품 다시 넣기)
         }
         async function collRemove(C, id, noIdx) {                           // 🔥 지우기 = 늘 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
             const old = collEnt(C, id) || {};

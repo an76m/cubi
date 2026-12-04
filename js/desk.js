@@ -90,7 +90,7 @@
         };
         const DK_SNAP = 'malang_desk_snap';
         const dkGet = lsGet, dkSet = lsSet;                                     // 🧰 js/util.js
-        const DK = { s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} };   // art = 🎨 칠한 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
+        const DK = { s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} };   // art = 🖼 사진 넣은 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
 
         /* 📦 내 소품 목록 */
         /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / _목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }
@@ -134,7 +134,7 @@
                 const ed = DK.edit && DK.back ? { items: DK.items, back: JSON.parse(DK.back.items) } : null;   // 🛠 꾸미는 중에 목록이 왔어요 (도련 11-08 : 꾸미기는 목록 없이 먼저 열려요)
                 if (DK.edit && !ed) return true;
                 const was = DK.seen; DK.partial = false;
-                const own = prefGet(DK_OWN_KEY, DK_OWN_LOCAL), pos = prefGet(DK_POS_KEY, DK_POS_LOCAL);   // 💤 안 읽은 동안 책상 위에서 바뀐 것(칠하기 · 파일 번호)은 배치.json 이 새것 → 목록에도
+                const own = prefGet(DK_OWN_KEY, DK_OWN_LOCAL), pos = prefGet(DK_POS_KEY, DK_POS_LOCAL);   // 💤 안 읽은 동안 책상 위에서 바뀐 것(사진 넣기 · 파일 번호)은 배치.json 이 새것 → 목록에도
                 if (Array.isArray(own) && pos && typeof pos === 'object') {
                     let ch = false;
                     const L = own.map(o => { const p = o && pos[o.u]; if (!p || typeof p.id !== 'string') return o; const n = Object.assign({ u: o.u }, o.from ? { from: o.from } : {}, o.start ? { start: 1 } : {}); /* 🎁 처음받기 표시도 (도련 11-09) */ Object.keys(p).forEach(k => { if (!DK_SPOT.includes(k)) n[k] = p[k]; }); /* 🎁 받은 곳(from)은 목록에만 (그대로) */ if (JSON.stringify(n) !== JSON.stringify(o)) ch = true; return n; });
@@ -250,7 +250,7 @@
                     if (!/^(받은|내)-\d+\.json$/.test(f.name)) continue;             // 목록 파일은 빼요
                     let w, it; try { w = JSON.parse(await readFileText(f.id)); it = await dkUnseal(w && w.item); } catch (e) { continue; }   // 🔐 남의 것 · 깨진 것은 무시
                     if (!it || typeof it.id !== 'string' || !w.id) continue;
-                    out[t].push(Object.assign({ u: typeof it.u === 'string' ? it.u : it.id, id: it.id, c: String(w.id), p: typeof it.img === 'string' ? 1 : 0, mt: String(f.modifiedTime || '') }, it.start ? { g: 1 } : {}));   /* 🎁 칠한 선물 파일 = 선물 기억도 */
+                    out[t].push(Object.assign({ u: typeof it.u === 'string' ? it.u : it.id, id: it.id, c: String(w.id), p: typeof it.img === 'string' ? 1 : 0, mt: String(f.modifiedTime || '') }, it.start ? { g: 1 } : {}));   /* 🎁 사진 넣은 선물 파일 = 선물 기억도 */
                 }
             }
             const one = L => { const m = new Map(); L.sort((a, b) => b.mt.localeCompare(a.mt)).forEach(r => { if (!m.has(r.u)) m.set(r.u, r); }); return [...m.values()]; };   // 같은 u 는 하나 (새것)
@@ -753,20 +753,20 @@
                 deskWire(at.previousElementSibling);
                 dkArtLoad(o);
             });
-            DK.items.forEach(o => { if (o.at !== 'desk') dkArtLoad(o); });          // 📦 보관함의 칠한 소품 그림도
+            DK.items.forEach(o => { if (o.at !== 'desk') dkArtLoad(o); });          // 📦 보관함의 사진 넣은 소품 그림도
             if (window.dcApplyAll) dcApplyAll();                                  // 💡 불빛 · 🔢 숫자 (js/deskcustom.js)
             dknPaintAll(); dkVolsPaint(); deskZAll(); deskTick(); deskFnPaint(); deskFit(); deskBagsPaint(); if (window.dktPaint) dktPaint(); if (window.dlPaint) dlPaint();   // 💡 전구줄   // 🎀 마테 정리함 롤   // 📔 나머지 다이어리 권
         }
-        /* 🎨 칠한 소품 (p: 1) = 종류 폴더 파일에 칠한 그림이 들어 있어요 (js/deskpaint.js) → 읽어서 그 소품 그림만 바꿔요 */
+        /* 🖼 사진 넣은 소품 (p: 1) = 종류 폴더 파일에 그 그림이 들어 있어요 (dkArtSave) → 읽어서 그 소품 그림만 바꿔요 */
         const dkSrc = o => DK.art[o.u] || (dkCat(o.id) || {}).src || '';
         function dkArtPaint(u) { document.querySelectorAll(`[data-u="${u}"] > img, [data-art-u="${u}"]`).forEach(im => { im.src = DK.art[u]; }); }
         async function dkArtLoad(o) {
             if (!o.p || !o.c || DK.art[o.u]) { if (DK.art[o.u]) dkArtPaint(o.u); return; }
             const C = dkColl(o.id); if (!C) return;
-            try { const it = await dkUnseal(await collItem(C, o.c)); if (it && it.u === o.u && typeof it.img === 'string') { DK.art[o.u] = it.img; dkArtPaint(o.u); } } catch (e) { console.warn('칠한 소품', e); }   // 다른 소품 파일(u 가 다름)이면 안 써요
+            try { const it = await dkUnseal(await collItem(C, o.c)); if (it && it.u === o.u && typeof it.img === 'string') { DK.art[o.u] = it.img; dkArtPaint(o.u); } } catch (e) { console.warn('사진 넣은 소품', e); }   // 다른 소품 파일(u 가 다름)이면 안 써요
         }
-        /* 🛠 꾸미는 중에도 바로 저장해야 하는 것 (칠하기 · 받기) : 취소해도 남게 들어오기 전 모습에도 같이 넣어요 */
-        /* 💾 소품 정보 저장 : 🛠 꾸미는 동안(커스텀 · 색칠 미리 보기)은 저장하지 않고 들고만 있다가 하단 ✔ 완료 때 한꺼번에 (취소 = 처음대로 · 도련 10-28 : 완료는 하나)
+        /* 🛠 꾸미는 중에도 바로 저장해야 하는 것 (사진 넣기 · 받기) : 취소해도 남게 들어오기 전 모습에도 같이 넣어요 */
+        /* 💾 소품 정보 저장 : 🛠 꾸미는 동안(커스텀 · 사진 미리 보기)은 저장하지 않고 들고만 있다가 하단 ✔ 완료 때 한꺼번에 (취소 = 처음대로 · 도련 10-28 : 완료는 하나)
              sys = 알람이 울린 날처럼 꾸미기와 상관없는 기록 → 꾸미는 중에도 바로 (취소해도 남아요) */
         function dkPersist(it, sys) {
             if (dkTryItem(it.u)) return;                                          // 🏪 가상 빈 방 소품 = 저장할 곳이 없어요 (deskTrial)
@@ -777,8 +777,8 @@
             DK.back.items = JSON.stringify(b);
             dkItemsPut(b);
         }
-        /* 고른 소품 위 버튼 : 🎨 칠하기 · 📦 보관함에 넣기 · 🗑 버리기 */
-        function deskTipAct(a) { const el = DK.sel; if (!el) return; const u = el.dataset.u; deskSelect(null); if (a === 'paint') { if (window.dcOpen) dcOpen(u); else if (window.dpOpen) dpOpen(u); }   /* 🎨 꾸미기 창 (색칠 + 소품별 · js/deskcustom.js) */ else if (a === 'share') { if (window.ishSaveDesk) ishSaveDesk(u); } else if (a === 'box') deskPut(u, 'box'); else deskDiscard(u); }
+        /* 고른 소품 위 버튼 : 🎨 꾸미기 · 📦 보관함에 넣기 · 🗑 버리기 */
+        function deskTipAct(a) { const el = DK.sel; if (!el) return; const u = el.dataset.u; deskSelect(null); if (a === 'deco') { if (window.dcOpen) dcOpen(u); }   /* 🎨 꾸미기 창 (소품별 · js/deskcustom.js) */ else if (a === 'share') { if (window.ishSaveDesk) ishSaveDesk(u); } else if (a === 'box') deskPut(u, 'box'); else deskDiscard(u); }
         function dkFnBlock(u, what) {                                              // 기능 소품은 못 넣고 못 버려요 (🛠 꾸미기에서는 돼요 · 기능이 빠지고 확정 때 확인)
             if (DK.edit) { Object.keys(DK.editFn).forEach(k => { if (DK.editFn[k] === u) delete DK.editFn[k]; }); return false; }
             const fn = dkFnOf(u); if (!fn) return false;
@@ -817,7 +817,7 @@
                 dkSave();
                 deskItemsRender(); deskModeRender(); deskBoxRender();
             },
-            purge: e => { if (!e.o.g) dkFileDel(e.o); }                          // 🔥 소품 폴더 받은- 파일 (🎁 선물은 파일이 없어요 · 칠한 선물은 c 가 있어서 지워요)
+            purge: e => { if (!e.o.g) dkFileDel(e.o); }                          // 🔥 소품 폴더 받은- 파일 (🎁 선물은 파일이 없어요 · 사진 넣은 선물은 c 가 있어서 지워요)
         };
         /* 🏪 기본상품점에서 받기 (js/basket.js) : 'have' = 이미 있어요 (묻고 나서 force) · 'ok' = 📦 보관함에 넣었어요 */
         async function deskGive(id, force) {
@@ -827,7 +827,7 @@
             const it = deskReceive(id, 'basic'); window.deskLastGiven = { u: it && it.u, t: Date.now() };   // 🛍️ 봉투 카드가 이 소품을 기억해요
             return 'ok';
         }
-        /* 새 소품 하나 들어오기 (🏪 기본상품점 · 📥 공유 파일) = 무조건 이 계정의 새 1개 : 새 u + 🔐 내 열쇠로 종류 폴더 파일 · img = 칠한 그림(공유받은 것) */
+        /* 새 소품 하나 들어오기 (🏪 기본상품점 · 📥 공유 파일) = 무조건 이 계정의 새 1개 : 새 u + 🔐 내 열쇠로 종류 폴더 파일 · img = 사진 넣은 그림(공유받은 것) */
         function deskReceive(id, from, img) {
             const c = dkCat(id); if (!c) return null;
             const it = { u: id + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), id, at: 'box', x: c.x, y: c.y };
@@ -845,7 +845,7 @@
             keep();
             const done = () => { const cur = DK.items.find(x => x.u === it.u); if (cur && it.c) cur.c = it.c; if (it.c && !keep()) dkSave(); };
             const C = dkColl(id);
-            if (img && C) {                                                       // 🗂 칠한 그림째 파일 하나
+            if (img && C) {                                                       // 🗂 사진 넣은 그림째 파일 하나
                 dkAdding.add(it.u);
                 dkRealOf(id).then(r => dkSeal(Object.assign({ u: it.u, id, from, img }, r))).then(sl => collAdd(C, sl, '', { id })).then(cid => { it.c = cid; dkGot(cid); done(); })
                     .catch(e => console.warn('소품 파일', e)).finally(() => dkAdding.delete(it.u));
@@ -960,11 +960,11 @@
                 DK.edit = false; dkSave();
                 if (gone.length) dkBin(gone).then(() => binTold(''));   // 🚛 버린 소품 = 바로 영구 삭제 (js/bin.js)
                 if (typeof prefSet === 'function') prefSet(DK_FN_KEY, DK_FN_LOCAL, fn);
-                dkArtCommit();                                                    // 🎨 색칠 · 🖼 사진 미리 보기 → 진짜 저장 (💾 저장 중)
+                dkArtCommit();                                                    // 🖼 사진 미리 보기 → 진짜 저장 (💾 저장 중)
             } else {
                 DK.edit = false; DK.items = JSON.parse(DK.back.items); DK.seen = DK.back.items;
                 if (DK.back.home !== JSON.stringify(dkHomes())) dkHomesSet(JSON.parse(DK.back.home));   // 👆 칸 고친 것 되돌리기
-                dkArtUndo();                                                      // 🎨 색칠 미리 보기는 처음 그림으로
+                dkArtUndo();                                                      // 🖼 사진 미리 보기는 처음 그림으로
             }
             DK.editFn = null; DK.back = null;
             if (window.dsEditEnd) dsEditEnd(!!ok);                                // 🧱 🪵 완료 = 저장 · 취소 = 처음대로
@@ -1054,10 +1054,24 @@
         window.deskTrial = deskTrial; window.deskTrialEnd = deskTrialEnd; window.dkItem = dkItem; window.dkTryItem = dkTryItem;
         window.dkTrialNoSave = () => { if (!DT.L) return false; if (window.showMsg) showMsg('🏪 적용해보기에서는 저장되지 않아요'); return true; };   // 🏷️📷🖨️ 기계가 만든 것 = 가상 빈 방에서는 만들어 보기만 (한 곳)
         /* 위 막대 (확정 가능 여부) · 아래 📦 보관함 줄 */
-        /* 🎨 색칠 · 🖼 사진 미리 보기 (도련 10-28) : 창을 닫으면 책상에 칠한 모습만 보여 주고 (어울리나 전체로 보기) · 하단 ✔ 완료 때 파일에 저장 · ✕ 취소 = 처음 그림
-             DK.artPend { u: 칠한 그림 } · DK.artOld { u: 칠하기 전 그림(없으면 null) } */
+        /* 🖼 사진 넣은 소품 그림 (도련 10-28 · 12-04 색칠 영구 삭제 = 사진 넣기만) : 넣으면 책상에 미리 보여 주고 · 하단 ✔ 완료 때 파일에 저장 · ✕ 취소 = 처음 그림
+             DK.artPend { u: 사진 넣은 그림 } · DK.artOld { u: 넣기 전 그림(없으면 null) }
+             저장 = 소품 / 받은-<c>.json 의 item = 🔐 { s: 암호 } → 열면 { u, id, from, img } · 🎁 처음 선물 소품은 처음 넣을 때 소품 폴더에 자기 파일이 생겨요 · 배치.json 엔 p: 1 만 (그림은 그 파일 · dkArtLoad) */
+        async function dkArtSave(o, url) {
+            const C = dkColl(o.id); if (!C) throw new Error('coll');
+            const gift = !!o.g;
+            DK.art[o.u] = url; dkArtPaint(o.u);
+            if (o.c && !gift) {                                                   // 그림만 바꾸고 나머지(받은 곳 · 나중에 붙을 정보)는 그대로 · 🔐 다시 암호화
+                let old = null; try { old = await dkUnseal(await collItem(C, o.c)); } catch (e) { console.warn(e); }
+                const item = Object.assign({}, old && old.u === o.u ? old : { u: o.u, id: o.id, from: 'basic' }, old && old.pr ? {} : await dkRealOf(o.id), { img: url, made: Date.now() });   // 📦 실물이 없던 파일이면 같이
+                await collSet(C, o.c, await dkSeal(item), '', { id: o.id });
+            } else { o.c = await collAdd(C, await dkSeal(Object.assign({ u: o.u, id: o.id, from: 'basic', start: 1 }, await dkRealOf(o.id), { img: url, made: Date.now() })), '', { id: o.id }); dkGot(o.c); }
+            o.p = 1;
+            dkPersist(o);
+            deskBoxRender(); deskEditPaint();
+        }
         function dkArtDraft(o, url) {
-            if (!DK.edit) return window.dpSave ? dpSave(o, url) : null;           // 꾸미기 밖이면 바로 저장
+            if (!DK.edit) return dkArtSave(o, url);                               // 꾸미기 밖이면 바로 저장
             DK.artPend = DK.artPend || {}; DK.artOld = DK.artOld || {};
             if (!(o.u in DK.artOld)) DK.artOld[o.u] = DK.art[o.u] || null;
             DK.artPend[o.u] = url; DK.art[o.u] = url; dkArtPaint(o.u);
@@ -1071,11 +1085,11 @@
             const P = DK.artPend || {}, L = Object.keys(P).map(u => [DK.items.find(x => x.u === u), P[u]]).filter(x => x[0]);   // 버린 소품은 빼고
             DK.artPend = DK.artOld = null; if (!L.length) return;
             if (window.saveBusy) saveBusy('💾 꾸민 소품 저장 중…');
-            let bad = 0; for (const [o, url] of L) { try { await dpSave(o, url); } catch (e) { console.warn(e); bad++; } }
+            let bad = 0; for (const [o, url] of L) { try { await dkArtSave(o, url); } catch (e) { console.warn(e); bad++; } }
             if (window.saveBusy) await saveBusy(false);
             if (bad && window.showMsg) showMsg('⚠ 꾸민 소품을 저장하지 못했어요.<br><small>인터넷 연결을 확인하고 다시 꾸며 주세요</small>');
         }
-        window.dkArtDraft = dkArtDraft;
+        window.dkArtDraft = dkArtDraft; window.dkArtSave = dkArtSave;
         function deskEditPaint() {
             dkSnapBtn();
             const bar = document.getElementById('deskEditBar'), tray = document.getElementById('deskEditTray'); if (!bar || !tray) return;
@@ -1108,7 +1122,7 @@
         /* 🧺 넣을 수 있는 소품 (도련 10-29 · 사실적으로 · 자유롭게) : 소품 정보에 front(앞벽 마스크) + mouth(입구)가 있으면 = '담는 소품'
            - 넣는 것 = 책상 위 모든 소품(벽에 건 것 · 다른 담는 소품은 빼고) + 📔 다이어리 : 바닥 가운데가 입구 안이면 담는 소품과 앞벽 사이
            - 여러 개 = 바닥이 아래인 것이 앞 · 담는 소품을 옮기면 안에 든 것도 같이 · 크기 · 자리는 사용자 마음 (맞춰 주지 않아요)
-           - 앞벽 = 같은 그림을 앞벽 마스크로 잘라 한 겹 더 (칠한 그림도 그대로) · 안에 든 게 있을 때만 */
+           - 앞벽 = 같은 그림을 앞벽 마스크로 잘라 한 겹 더 (사진 넣은 그림도 그대로) · 안에 든 게 있을 때만 */
         const dkIsBox = el => { const d = dkDef(el); return !!(d.front && d.mouth) && d.hold !== 'tape'; };   // 🎀 마테 정리함 앞벽은 롤만 가려요 (소품을 담지 않아요)
         function dkBoxAt(x, y, skip) {
             let best = null;
@@ -2368,7 +2382,7 @@
             const me = DK.items.find(x => x.u === u), bx = dkItemBox(el), bo = bx && DK.items.find(x => x.u === bx.dataset.u);
             tip.innerHTML = `<b class="dkt-hd"><span class="dkt-chip">🪑 소품</span>${me ? htmlEsc(dkName(me)) : ''}${bo ? `<small>🧺 ${htmlEsc(dkName(bo))} 안</small>` : ''}</b>`
                 + `<div class="dkt-act">${me && dkHoldOk(me.id).length ? `<button type="button" class="desk-snap${fi ? ' on' : ''}" onclick="deskFnOpen()">🔗 기능 연결</button>` : ''}`   // 기능 연결은 창으로 (도련 10-28) · 연결돼도 글은 늘 '기능 연결' (기능 이름이면 샵 가는 버튼으로 착각 · 도련 10-28)
-                + `${!window.dcTabs || dcTabs(u).length ? `<button type="button" class="desk-snap" onclick="deskTipAct('paint')">🎨 꾸미기</button>` : ''}<button type="button" class="desk-snap" onclick="deskTipAct('box')">📦 넣기</button></div>`   // 🎨 꾸미기 = 칸이 있을 때만 (🎨 색칠 숨김 · 기능 스위치 dkpaint)
+                + `${!window.dcTabs || dcTabs(u).length ? `<button type="button" class="desk-snap" onclick="deskTipAct('deco')">🎨 꾸미기</button>` : ''}<button type="button" class="desk-snap" onclick="deskTipAct('box')">📦 넣기</button></div>`   // 🎨 꾸미기 = 칸이 있을 때만
                 + `<div class="dkt-act"><button type="button" class="desk-snap" onclick="dknPanel(true)">🏷 소품 이름표</button>${el.classList.contains('flat') ? '' : '<button type="button" class="desk-snap" onclick="deskLayer(1)">⬆ 앞으로</button><button type="button" class="desk-snap" onclick="deskLayer(-1)">⬇ 뒤로</button>'}${me && dkFlipOk(dkCat(me.id)) ? `<button type="button" class="desk-snap${me.fl ? ' on' : ''}" onclick="deskFlip()">↔ 좌우</button>` : ''}${(DK.items.find(x => x.u === u) || {}).lz ? '<button type="button" class="desk-snap" onclick="deskLayer(0)">↺ 자동</button>' : ''}</div>`;   // 🗂 레이어 (도련 10-29 : 자동 + 손으로)   // 🧲 딱 맞추기 = 작업대 · 📤 저장(공유)은 숨김 · 🗑 버리기는 📦 소품함에서
             deskTipPlace();
         }

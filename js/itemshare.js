@@ -4,7 +4,7 @@
    - 📤 저장 : 내 열쇠로 잠긴 물건을 풀어서 → 모든 말랑달콤 앱이 여는 '공용 포장'(사람은 못 고침)으로 다시 싸고 → 파일 번호(t)를 붙여 기기에 저장
        저장해도 내 것은 그대로 (공유 = 복사) · ✂️ 내가 만든 것(from: 'mine')만 저장돼요 (도련 11-09 · 무료 · 선물 · 공유받은 것 · 유료는 안 돼요)
    - 📥 불러오기 : 공용 포장을 열고 → 이 계정에서 이미 불러온 파일 번호면 거절 (같은 파일로 두 개 만들기 막기)
-       → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (칠한 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요)
+       → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요)
        불러온 파일 번호는 설정 / 책상설정.json (🔐) 'diary_share_got' 에 기억해요
    - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 같은 묶음 번호(t)는 한 번만
    - 파일 모양 : { malang_share: 1, kind, by, d: 공용 포장 } · 예전 공유 파일(malang_sticker · 포장 없음)은 안 받아요 (개발 중 · 옮기는 코드 없음) */
@@ -47,7 +47,7 @@
             return { items, paid };
         }
         async function ishSaveStickers(ids, defName) { const r = await ishStickerItems(ids); return ishSave('sticker', r.items, defName || '스티커', r.paid); }
-        /* 📤 책상 소품 하나 (u) : 칠한 그림째 */
+        /* 📤 책상 소품 하나 (u) : 사진 넣은 그림째 */
         async function ishSaveDesk(u) {
             const o = DK.items.find(x => x.u === u); if (!o) return false;
             let from = 'basic', img = '';

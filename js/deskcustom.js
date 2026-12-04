@@ -1,8 +1,8 @@
 /* 말랑달콤 다이어리 - js/deskcustom.js
-   🎨 책상 소품 꾸미기 창 (도련 10-28) = 🎨 색칠(모든 소품) + 그 소품만의 탭 + 👆 누르는 곳
+   🎨 책상 소품 꾸미기 창 (도련 10-28 · 12-04 색칠 영구 삭제) = 그 소품만의 탭 + 👆 누르는 곳 (칸이 없는 소품은 🎨 꾸미기 버튼도 없어요)
    - 💡 스탠드 : 켜고 끄기 · 불빛 색            (톡 = 켜고 끄기)
    - 🔢 디지털 시계 : 숫자 글꼴 · 색  · ⏰ 알람 (시계 모두 · 울리면 시계를 톡 = 끄기)
-   - 🖼 사진   : 내 사진 넣기 · 그림 그리기(🎨 색칠 창)
+   - 🖼 사진   : 내 사진 넣기
    - 📝 게시판 : 메모지 고르기 + 글 쓰기 → 게시판에 붙이기 (최대 8장 · 끌어서 옮기기 · 톡 = 고치기 · 떼기)
    - 👆 누르는 곳 : 기능(다이어리 · 설정 …)이 연결된 소품만 · 네모 안 = 소품 동작 · 나머지 그림 = 연결된 기능
        네모가 소품의 85% 이상이면 기능을 누를 자리가 없어서 고쳐 달라고 해요 · 너무 작으면(그림 px 28 미만) 안 돼요
@@ -19,12 +19,12 @@
         peg: { tabs: ['photo'] },                                           // 📷 집게 사진 : 내 사진 넣기 (줄에 집기 = js/desklights.js)
         label: { tabs: [], act: 'label' }, camera: { tabs: [], act: 'camera' }, print: { tabs: [], act: 'print' }, pad: { tabs: [], act: 'pad' }, cal: { tabs: [], act: 'cal' }                                   // 🏷️ 라벨 스티커 기계 : 톡 = 기계가 공중에 떠서 크게 → 글씨 스티커 (js/labeler.js · 도련 11-08)
     };
-    const DC_TAB = { paint: '🎨 색칠', light: '💡 불빛', digits: '🔢 숫자', alarm: '⏰ 알람', photo: '🖼 사진', memo: '📝 메모', area: '👆 누르는 곳' };
+    const DC_TAB = { light: '💡 불빛', digits: '🔢 숫자', alarm: '⏰ 알람', photo: '🖼 사진', memo: '📝 메모', area: '👆 누르는 곳' };
     const DC_LIGHT = ['#fff3c4', '#ffd9a8', '#ffc8dc', '#d7c8ff', '#c4ecff', '#cff5dc'];   // 💡 불빛 색 (맨 앞 = 기본 · 다꾸러가 바꿔 골라요 · 색은 앱 코드 · 모양만 상품공방 '소품.glow' · 도련 11-03)
     const dcLights = () => DC_LIGHT;
     const DC_INK = ['#4f6f93', '#c8457a', '#8f7bd6', '#2f7a5c', '#d98a1e', '#5e4250'];
     const DC_FONT = [['Jua', '말랑'], ["'Press Start 2P'", '픽셀'], ['Gaegu', '손글씨'], ["'Do Hyeon'", '또박']];
-    const DC = { u: null, tab: 'paint', area: null, ring: null, mi: -1, mp: 'post' };
+    const DC = { u: null, tab: '', area: null, ring: null, mi: -1, mp: 'post' };
     /* 📝 메모지 : [종류, 이름] (모양은 css/anime.css .dk-memo.m-종류) · 게시판 코르크 칸 (그림 %) */
     const DC_PAPER = [['post', '포스트잇'], ['pink', '줄노트'], ['grid', '모눈'], ['mint', '민트'], ['lilac', '체크'], ['letter', '편지지']];
     const DC_CORK = [6, 25, 95, 94], DC_MEMO_MAX = 8;
@@ -44,7 +44,7 @@
     /* ---------- 🪟 꾸미기 창 ---------- */
     function dcTabs(u) {                                                    // 이 소품 꾸미기 창의 칸들 (없으면 = 🎨 꾸미기 버튼도 없어요)
         const o = dcItem(u); if (!o) return [];
-        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = (tr || (window.ftOn && !ftOn('dkpaint')) ? [] : ['paint']).concat(K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []);   // 🏪 적용해보기 = 색칠 · 누르는 곳 빼고 기능만 · 🎨 색칠 = 기능 스위치 dkpaint
+        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : [];   // 🏪 적용해보기 = 누르는 곳 빼고 기능만
         if (K && K.act && dcFnOf(u) && !tr) tabs.unshift('area');
         return tabs;
     }
@@ -55,7 +55,7 @@
         const tabs = dcTabs(u);
         if (!tabs.length) return;   /* 👆 누르는 곳 = 맨 앞 · 꾸미기 열면 바로 보여 줌 */
         if (!keep) DC.mi = -1;
-        if (!keep || !tabs.includes(DC.tab)) DC.tab = window.dkTryItem && dkTryItem(u) ? tabs[0] : tabs[0] === 'area' ? 'area' : tabs[0] === 'paint' ? (tabs[1] || 'paint') : tabs[0];   // 🎨 색칠이 숨으면 = 첫 칸
+        if (!keep || !tabs.includes(DC.tab)) DC.tab = tabs[0];
         const t = document.getElementById('deskCsTitle'); if (t) t.textContent = window.dkTryItem && dkTryItem(u) ? '✨ ' + dkName(o) : '🎨 ' + dkName(o) + ' 꾸미기';
         const bar = document.getElementById('deskCsTabs');
         if (bar) bar.innerHTML = tabs.map(k => `<button type="button" class="dcs-tab${k === DC.tab ? ' on' : ''}" onclick="dcTab('${k}')">${DC_TAB[k]}</button>`).join('');
@@ -67,8 +67,7 @@
         const o = dcItem(DC.u), box = document.getElementById('deskCsBody'); if (!o || !box) return;
         const cs = dcCs(o), sw = (L, cur, fn) => `<div class="dcs-sw">${L.map(c => `<button type="button" class="${c === cur ? 'on' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${c}"></button>`).join('')}</div>`;
         const T = DC.tab;
-        if (T === 'paint') box.innerHTML = `<p class="dcs-p">소품 모양 안에 붓으로 칠하거나 그림을 붙여요.</p><button type="button" class="btn primary dcs-big" onclick="dcPaint()">🎨 색칠하러 가기</button>`;
-        else if (T === 'light') box.innerHTML = `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`
+        if (T === 'light') box.innerHTML = `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`
             + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div><p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>`;
         else if (T === 'digits') box.innerHTML = `<div class="dcs-row"><b>글꼴</b><div class="dcs-font">${DC_FONT.map(([f, n]) => `<button type="button" class="btn${(cs.font || DC_FONT[0][0]) === f ? ' primary' : ''}" style="font-family:${f}" onclick="dcFont(&quot;${f.replace(/'/g, '&#39;')}&quot;)">${n} 12:34</button>`).join('')}</div></div>`
             + `<div class="dcs-row"><b>숫자 색</b>${sw(DC_INK, cs.ink || DC_INK[0], 'dcInk')}</div>`;
@@ -76,11 +75,10 @@
             box.innerHTML = `<div class="dcs-row"><b>시각</b><input type="time" class="dcs-time" value="${a.t}" onchange="dcAlarm(this.value, null)"></div>`
                 + `<div class="dcs-row"><b>알람</b><button type="button" class="btn${a.on ? ' primary' : ''}" onclick="dcAlarm(null, ${!a.on})">${a.on ? '⏰ 켜짐' : '💤 꺼짐'}</button><button type="button" class="btn" onclick="dcRingTest()">🔔 들어 보기</button></div>`
                 + `<p class="dcs-p">다이어리가 열려 있을 때 그 시각이 되면 시계가 울려요 · 울리는 시계를 톡 하면 꺼져요</p>`; }
-        else if (T === 'photo') box.innerHTML = `<p class="dcs-p">사진 칸에 내 사진을 넣거나, 직접 그림을 그려요.</p><div class="dcs-snd"><button type="button" class="btn primary" onclick="dcPhoto()">🖼 내 사진 넣기</button><button type="button" class="btn" onclick="dcPaint()">✏️ 그림 그리기</button></div><p class="dcs-p">책상 꾸미기 아래 ✔ 완료를 누르면 저장돼요</p>`;
+        else if (T === 'photo') box.innerHTML = `<p class="dcs-p">사진 칸에 내 사진을 넣어요.</p><div class="dcs-snd"><button type="button" class="btn primary" onclick="dcPhoto()">🖼 내 사진 넣기</button></div><p class="dcs-p">책상 꾸미기 아래 ✔ 완료를 누르면 저장돼요</p>`;
         else if (T === 'area') dcAreaBody(box, o);
         else if (T === 'memo') dcMemoBody(box, o);
     }
-    function dcPaint() { const u = DC.u; if (window.closeModal) closeModal('deskCsModal'); if (window.dpOpen) dpOpen(u); }
     /* 💡 */
     function dcLamp() { const o = dcItem(DC.u); if (!o) return; dcCs(o).on = !o.cs.on; dcSave(o); dcBody(); }
     function dcLight(c) { const o = dcItem(DC.u); if (!o) return; Object.assign(dcCs(o), { light: c, on: true }); dcSave(o); dcBody(); }
@@ -102,7 +100,7 @@
         const ac = dcAc(); if (!ac) return; const t = ac.currentTime + .02, b = dcBus(ac, .3);
         [0, .18, .36].forEach(d => dcTone(ac, b, t + d, 1760, 0, .12, 'square', .35));
     }
-    /* 🖼 사진 넣기 : 지금 그림 위 사진 칸(photo %)에 내 사진을 꽉 채워 그려 한 장으로 → 칠한 그림과 같은 파일 (js/deskpaint.js dpSave) */
+    /* 🖼 사진 넣기 : 지금 그림 위 사진 칸(photo %)에 내 사진을 꽉 채워 그려 한 장으로 → 소품 그림 파일 (js/desk.js dkArtDraft · dkArtSave) */
     function dcPhoto() {
         const o = dcItem(DC.u), P = dcCat(o).photo; if (!o || !P) return;
         const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
@@ -269,7 +267,7 @@
         if (window.showMsg) showMsg(`⏰ ${hm} 알람이에요!`).then(() => dcRingStop());
     }, 1000);
 
-    /* 🏪 적용해보기 (도련 11-12) : 처음부터 기능 창이 떠 있어요 (색칠 빼고 · 버튼 없이 바로) · 기계(라벨기 · 디카 · 프린터) = 기계가 바로 떠요 · 소품을 톡 = 앱처럼 동작 + 창 */
+    /* 🏪 적용해보기 (도련 11-12) : 처음부터 기능 창이 떠 있어요 (버튼 없이 바로) · 기계(라벨기 · 디카 · 프린터) = 기계가 바로 떠요 · 소품을 톡 = 앱처럼 동작 + 창 */
     const dcTrialTabs = o => { const K = dcKind(o); return K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []; };
     function dcTrialOpen(u, did, first) {
         const o = dcItem(u); if (!o || !(window.dkTryItem && dkTryItem(u))) return;
@@ -281,7 +279,7 @@
     }
     function dcTrialOff() { dcRingStop(); const M = document.getElementById('deskCsModal'); if (M) M.classList.remove('dct-l'); if (M && M.style.display === 'flex' && window.closeModal) closeModal('deskCsModal'); }
     window.dcTrialOpen = dcTrialOpen; window.dcTrialOff = dcTrialOff;
-    window.dcOpen = dcOpen; window.dcTab = dcTab; window.dcPaint = dcPaint; window.dcLamp = dcLamp; window.dcLight = dcLight; window.dcFont = dcFont; window.dcInk = dcInk;
+    window.dcOpen = dcOpen; window.dcTab = dcTab; window.dcLamp = dcLamp; window.dcLight = dcLight; window.dcFont = dcFont; window.dcInk = dcInk;
     window.dcMemoPaper = dcMemoPaper; window.dcMemoNew = dcMemoNew; window.dcMemoAdd = dcMemoAdd; window.dcMemoDel = dcMemoDel;
     window.dcAlarm = dcAlarm; window.dcRingTest = dcRingTest; window.dcPhoto = dcPhoto;
     window.dcAreaReset = dcAreaReset; window.dcAreaSave = dcAreaSave; window.dcApply = dcApply; window.dcApplyAll = dcApplyAll; window.dcTap = dcTap;
