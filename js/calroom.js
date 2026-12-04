@@ -89,10 +89,9 @@
             if (window.ddayFormDate) ddayFormDate(k);
             crRender();
         }
-        /* 🏠 거실 벽걸이 달력 전환 (도련 11-01 · 우체통 · 타로카페 · 캡슐기계와 같은 전환) : 햇살 드는 거실(img/cal-living.webp) → 벽의 달력 쪽으로 커지며 따뜻한 분홍빛 → 달력 · 동작 줄이기면 바로 */
-        const crGo = () => ({ id: 'crGo', cls: 'pr-walk cr-walk',
-                land: { img: 'img/cal-living.webp?v=448941666c', W: CR_W, H: CR_H, focus: [820, 1460, 60, 640], at: [1142, 278] },
-                port: { img: 'img/cal-living-m.webp?v=b9d24becbe', W: CRM.W, H: CRM.H, focus: [560, 941, 380, 700], at: CRM.liv } });
+        /* 🏠 거실 벽걸이 달력 전환 (도련 11-01 · 우체통 · 타로카페 · 캡슐기계와 같은 전환) : 햇살 드는 거실(img/cal-living-m.webp · 📱 폰만) → 벽의 달력 쪽으로 커지며 따뜻한 분홍빛 → 달력 · 동작 줄이기면 바로 */
+        const crGo = () => { const P = { img: 'img/cal-living-m.webp?v=b9d24becbe', W: CRM.W, H: CRM.H, focus: [560, 941, 380, 700], at: CRM.liv };   // 📱 거실 그림 하나 (도련 12-04 · 💻 📲 은 거실 없이 바로 · 폰을 눕혀도 같은 그림)
+            return { id: 'crGo', cls: 'pr-walk cr-walk', land: P, port: P }; };
         function crApproach() { placeGo(crGo()); }                               // 🏠 거실 → 벽걸이 달력 (js/util.js placeGo)
         /* 📱 폰 벽걸이 달력 (도련 11-09) : 거실 → 달력 연출은 💻 📲 와 같고 · 달력(img/cal-room-m.webp) 아래 빈 칸에 예전 폰 버튼 셋 (📅 출석 도장판 · 🩷 생리 달력 · ⏳ D-day = 원래 창을 그대로 열어요)
            그림은 가로를 맞춰 달력이 다 보이게 (남는 곳 = 그림 가장자리 분홍) · 나가기 = 오른쪽 위 '이동' */
