@@ -1153,14 +1153,14 @@
             fronts.forEach((v, b) => list.push({ el: b, front: 1, k: key(b, 0).concat([2]) }));
             const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i] === undefined) return -1; if (b[i] === undefined) return 1; if (a[i] !== b[i]) return a[i] - b[i]; } return 0; };
             list.sort((a, b) => cmp(a.k, b.k));
-            /* 🗂 손으로 고른 레이어 (lz = 겹친 것 몇 개만큼 앞 + / 뒤 -) : 자동 순서에서 겹친 것들만 세어 옮겨요 (안 겹친 건 앞뒤가 안 보여서) */
+            /* 🗂 손으로 고른 레이어 (lz = 겹친 것 몇 개만큼 앞 + / 뒤 -) : 자동 순서에서 겹친 것들만 세어 옮겨요 (안 겹친 건 앞뒤가 안 보여서) · 층(벽 · 깔개 · 가구 · 소품)은 못 넘어요 */
             const rectOf = o => o.el.getBoundingClientRect();
             const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
             DK.lzDone = new Map();
             list.filter(o => !o.front).forEach(o => {
                 const lz = o.el.classList.contains('dk-vol') ? +(dkvPos(o.el.dataset.b).lz || 0) : +((DK.items.find(x => x.u === o.el.dataset.u) || {}).lz || 0); if (!lz) return;
                 let i = list.indexOf(o), n = 0; const r = rectOf(o), d = Math.sign(lz); list.splice(i, 1);
-                for (let j = d > 0 ? i : i - 1; j >= 0 && j < list.length && n < Math.abs(lz); j += d) if (hit(r, rectOf(list[j]))) { n++; i = d > 0 ? j + 1 : j; }
+                for (let j = d > 0 ? i : i - 1; j >= 0 && j < list.length && n < Math.abs(lz) && list[j].k[0] === o.k[0]; j += d) if (hit(r, rectOf(list[j]))) { n++; i = d > 0 ? j + 1 : j; }   // 같은 층 안에서만 (도련 12-04 · 가구가 '앞으로'로 소품을 덮지 않게 · 소품도 가구 뒤로 안 가요)
                 list.splice(i, 0, o); DK.lzDone.set(o.el, n * d);
             });
             const fz = new Map();
