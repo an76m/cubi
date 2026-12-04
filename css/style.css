@@ -4077,6 +4077,9 @@ html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { displ
 .dkd-front { position: absolute; overflow: hidden; pointer-events: none; transform-origin: 50% 0; transition: transform .22s cubic-bezier(.2, .7, .3, 1.15), filter .22s; }
 .dkd-front > img { position: absolute; max-width: none; pointer-events: none; }
 .dkd-front.open { transform: translateY(16%) scale(1.06); filter: drop-shadow(0 10px 8px rgba(80, 30, 50, .35)); }   /* ↔ 좌우 바꾼 소품 (도련 10-31 · js/desk.js deskFlip · 바늘 · 이름표는 그대로) */
+.dkd-hole.door { border-radius: 3%; background: linear-gradient(90deg, #4a2a36, #7a5060 70%, #8a5d6b); box-shadow: inset 8px 0 14px rgba(0, 0, 0, .45); }   /* 🚪 여닫이 문 (도련 12-04 · js/desk.js dkDrawerPull · 상품 '소품.door') : 왼쪽 경첩으로 열려요 */
+.dkd-front.door { transform-origin: 0 50%; transition: transform .34s cubic-bezier(.25, .8, .35, 1.05), filter .34s; }
+.dkd-front.door.open { transform: perspective(700px) rotateY(-68deg); filter: drop-shadow(-4px 8px 6px rgba(80, 30, 50, .3)); }
 .dk-hands { position: absolute; translate: -50% -50%; overflow: visible; pointer-events: none; }
 .dk-hands line { stroke: #6b4a3f; stroke-linecap: round; }
 .dk-hands .hr { stroke-width: 5; } .dk-hands .mn { stroke-width: 3.5; } .dk-hands .sc { stroke: #e2557f; stroke-width: 1.6; }

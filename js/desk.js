@@ -430,7 +430,7 @@
             });
         })();
         const DK_SLOT_NM = ['위', '가운데', '아래'];
-        const dkSlotNm = (i, n) => n > 3 ? `${i + 1}번째` : DK_SLOT_NM[i] || `${i + 1}번째`;   // 3칸 = 위 · 가운데 · 아래 · 더 많으면 번호
+        const dkSlotNm = (i, n) => n === 1 ? '안쪽' : n > 3 ? `${i + 1}번째` : DK_SLOT_NM[i] || `${i + 1}번째`;   // 1칸 = 안쪽 (🚪 하트 문 선반 · 도련 12-04) · 3칸 = 위 · 가운데 · 아래 · 더 많으면 번호
         const dkHold = id => { const c = dkCat(id); return (c && DK_HOLD_OF[c.hold]) || null; };   // 🧺 상품 '담는것' (도련 11-06)
         const dkSlots = id => { const c = dkCat(id); return (c && c.slots && c.slots.length && dkHold(id) && dkHold(id).ok) ? c.slots : null; };   // 칸이 있는 소품 (서랍장)
         const dkHoldOk = id => { const h = dkHold(id); return h ? (h.all || h.ok) : []; };
@@ -1734,8 +1734,9 @@
             const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id);
             if (!img || calmMotion() || el.querySelector(':scope > .dkd-front:not(.bye)')) { if (run) run(); return; }   // .bye = 닫히는 중인 앞판 (다른 서랍으로 바로 넘어가요)
             const W = r[2] - r[0], H = r[3] - r[1], box = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
-            const hole = document.createElement('i'); hole.className = 'dkd-hole'; hole.style.cssText = box + (c && c.inside ? `;background-image:url("${c.inside}")` : '');
-            const fr = document.createElement('i'); fr.className = 'dkd-front'; fr.style.cssText = box;
+            const dr = c && c.door ? ' door' : '';                              // 🚪 여닫이 문 (상품 '소품.door' · 도련 12-04) = 앞판이 앞으로 나오지 않고 왼쪽 경첩으로 열려요
+            const hole = document.createElement('i'); hole.className = 'dkd-hole' + dr; hole.style.cssText = box + (c && c.inside ? `;background-image:url("${c.inside}")` : '');
+            const fr = document.createElement('i'); fr.className = 'dkd-front' + dr; fr.style.cssText = box;
             fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
             img.after(hole, fr);
             if (window.sndDrawer) sndDrawer(true);
