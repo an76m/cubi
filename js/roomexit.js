@@ -87,7 +87,7 @@
         await wait(calm() ? 400 : 1400);
         el.classList.add('night');                                              // 🌙 불 꺼진 문 (계속)
         el.addEventListener('pointerup', () => location.reload(), { once: true });   // 톡 = 다시 들어오기
-        await wait(4000);
+        await wait(2000);                                                       // 🌙 밤 화면 2초 보여 주고 (도련 12-04 · 예전 4초)
         try { window.close(); } catch (e) {}                                      // 💻 설치한 앱 창 = 닫혀요 · 🌐 탭은 그림 그대로
     }
 
