@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/roomexit.js
-   🚪 내 방 나가기 (도련 11-23 · 책상 오른쪽 위 '이동 ▾' → [내 방 나가기] · js/desk.js DKG_ITEMS)
+   🚪 내 방 나가기 = 🌙 잠들기 (도련 11-23 · 12-04 = 왼쪽 아래 ⏻ 전원 버튼 rxPower · 앱 어디서나 늘 보여요)
    ① 로그인 때 보던 문 화면 (그림만 · 로그인 창 · 글씨 없이 · css/roomexit.css 가 같은 그림을 써요 · #driveGate 는 건드리지 않아요)
    ② 저장 못 한 것을 드라이브에 모두 올리며 게이지 (설정 · 책상 · 목록 = drive.js flushUpload · 모음 = coll.js collPump
       · 스티커 목록 = own.js ownSerial · 못 쓴 칸 ownReplay · 실물 목록 = mine.js mineFlush) · 기다리던 것만 올려요 (새 요청을 만들지 않아요)
@@ -9,9 +9,9 @@
    ③ 인사 글씨 = 처음부터 게이지 위에 같이 (도련 11-23 · 1438 '한꺼번에 · 글씨 밑에 게이지') · 다 되면 요정 = 웃는 눈 · 요술봉 흔들기 → 문 화면 페이드아웃 → 🌙 어두운 화면 '불 꺼진 문' (팻말 살랑 · 하트 수면등 · 별 깜빡 · 글씨 없음 · 1416 도련 11-23 시안 C)
       → 4초 뒤 앱 끄기 (window.close) · 💻 설치한 앱 창 = 닫혀요 · 🌐 브라우저 탭은 못 닫아서 그 그림이 그대로 · 톡 = 다시 들어오기 (새로 열기)
       · 시안 = 인수인계 작업_1123_방나가기시안/ (예전 1413 카메라 아웃은 없앴어요)
-   💗 버튼 없이 끈 다음 = 이동 ▾ 를 가리키는 화살표 (도련 11-23 · 1414) : 💻 📲 책상이 보이면 이 기기에 '켜 둠' 표시 (localStorage malang_rx_open)
+   💗 버튼 없이 끈 다음 = ⏻ 전원 버튼을 가리키는 화살표 (도련 11-23 · 1414) : 💻 📲 책상이 보이면 이 기기에 '켜 둠' 표시 (localStorage malang_rx_open)
       · 내 방 나가기 = 표시 지움 · 다음에 켤 때 표시가 남아 있으면 = 지난번엔 버튼 없이 껐어요 → 화살표 + 한 줄 (이동 ▾ 를 누르거나 · 화살표 톡 · 20초 = 사라져요)
-      · 드라이브 요청 0 (이 기기 한 칸) · 새로고침 · 업데이트로 다시 열어도 버튼 없이 나간 것으로 봐요 · 📱 폰(하단 메뉴)은 버튼이 없어서 안 해요 */
+      · 드라이브 요청 0 (이 기기 한 칸) · 새로고침 · 업데이트로 다시 열어도 버튼 없이 나간 것으로 봐요 · 📱 폰도 같아요 (전원 버튼이 늘 있어서) */
 (function () {
     let busy = false;
     const wait = waitMs;
@@ -116,25 +116,38 @@
     }
     window.roomExit = roomExit;
 
-    /* 💗 지난번에 버튼 없이 껐으면 = 이동 ▾ 를 가리키는 화살표 */
+    /* ⏻ 전원 버튼 (도련 12-04 · 예전 오른쪽 위 '장소 ▾ → 잠들기') : 왼쪽 아래 · 앱 어디서나 늘 보여요 (책상 · 다이어리 · 장소 · 창 위에도 · 📱 = 하단 메뉴 위)
+       톡 = 잠들기 (저장 게이지 → 인사 → 불 꺼진 문) · 잠드는 동안은 숨어요 (문 화면이 덮어요) */
+    function rxPower() {
+        if (document.getElementById('rxPower')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'rxPower'; b.className = 'rx-pw'; b.title = '잠들기'; b.setAttribute('aria-label', '잠들기 (저장하고 끄기)');
+        b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#ffe3ec" stroke="#7b5a63" stroke-width="2.4"/><circle cx="17" cy="15" r="3.2" fill="#fff" opacity=".8"/><path d="M16.6,16.8 A10.4,10.4 0 1 0 31.4,16.8" fill="none" stroke="#e0567f" stroke-width="3.6" stroke-linecap="round"/><path d="M24,11.5 V23.5" stroke="#e0567f" stroke-width="3.6" stroke-linecap="round"/></svg>';
+        b.addEventListener('click', () => roomExit());
+        document.body.appendChild(b);
+    }
+    if (document.body) rxPower(); else document.addEventListener('DOMContentLoaded', rxPower);
+    window.rxPower = rxPower;
+
+    /* 💗 지난번에 버튼 없이 껐으면 = ⏻ 전원 버튼을 가리키는 화살표 + 한 줄 (버튼 바로 위 · 도련 12-04) */
     const RX_OPEN = 'malang_rx_open';
     function rxHint() {
-        const m = document.getElementById('deskMoveMenu'); if (!m || m.querySelector('.rx-hint')) return;
+        rxPower(); if (document.querySelector('.rx-hint')) return;
+        const m = document.body;
         const h = document.createElement('div'); h.className = 'rx-hint'; h.setAttribute('role', 'note');
         h.innerHTML = '<svg class="rx-arw" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3 L35 21 L26 21 L26 42 Q26 45 23 45 L17 45 Q14 45 14 42 L14 21 L5 21 Z" fill="#ffb3cd" stroke="#c8457a" stroke-width="2.6" stroke-linejoin="round"/><path d="M17.5 25 L17.5 39" stroke="#ffe3ee" stroke-width="3" stroke-linecap="round"/></svg>'
-            + '<span class="rx-tip">그냥 끄면 저장되지 않을 수 있어요.<br>다음엔 꼭 <b>잠들기</b>로 꺼 주세요</span>';   // 도련 11-23 : 불이익이 느껴지게 · 하트 빼고
+            + '<span class="rx-tip">그냥 끄면 저장되지 않을 수 있어요.<br>다음엔 꼭 아래 <b>⏻ 전원 버튼</b>으로 꺼 주세요</span>';   // 도련 11-23 : 불이익이 느껴지게 · 하트 빼고 · 12-04 = 전원 버튼
         m.appendChild(h);
         const off = () => { if (!h.isConnected) return; h.classList.add('bye'); setTimeout(() => h.remove(), 350); };
         h.addEventListener('click', off);
-        const b = document.getElementById('deskShopGo'); if (b) b.addEventListener('click', off, { once: true });
+        const b = document.getElementById('rxPower'); if (b) b.addEventListener('click', off, { once: true });
         setTimeout(off, 20000);
     }
     async function rxBoot() {
         for (let i = 0; i < 600; i++) {                                         // 로그인해서 책상이 보일 때까지 (5분까지)
             await wait(500);
-            const d = D(), g = document.getElementById('driveGate'), b = document.getElementById('deskShopGo');
+            const d = D(), g = document.getElementById('driveGate'), b = document.getElementById('rxPower');
             if (!d || !(d.ready || d.local) || d.guest) continue;               // 👀 구경은 빼요
-            if (!window.UI || !UI.desk() || (g && g.style.display !== 'none')) continue;
+            if (g && g.style.display !== 'none') continue;                     // 로그인 화면이 걷히면 (💻 📲 📱 모두 · 전원 버튼은 어디서나)
             if (!b || !b.getBoundingClientRect().width) continue;
             let was = false; try { was = localStorage.getItem(RX_OPEN) === '1'; localStorage.setItem(RX_OPEN, '1'); } catch (e) { return; }
             if (was) setTimeout(rxHint, 900);                                   // 문이 열리고 책상이 자리 잡은 뒤
