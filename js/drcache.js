@@ -37,6 +37,7 @@
         D.on = false; D.lists.clear(); D.about.clear();
         if (!who || !window.indexedDB) return '';
         try { await open(); } catch (e) { return ''; }
+        if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   // 🛡 이 기기 보관을 지우지 말아 주세요 (도련 12-04 · 구글로 쓸 때만 = 읽어 둔 것 + ✅ 완료 전 꾸미던 페이지 · 로그인 없이 = 저장 안 해서 필요 없어요 · 묻는 창 없이 되는 브라우저만)
         if (D.who !== who) D.who = who;
         let m = null; try { m = await req(tx('m', 'readonly').get(who)); } catch (e) {}
         D.tok = (m && m.tok) || ''; D.ix.clear(); D.size = 0;

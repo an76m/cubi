@@ -199,7 +199,6 @@
             hideGate(); updateBadge();
             setTimeout(dvKeepNote, 1200);                                   // 📔 아이폰 · 아이패드 · 맥 사파리 = 일기를 지켜 주세요
             try { await postLoginTasks(); } catch (e) {}
-            if (!V.mem && navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   // 지우지 말아 주세요 (묻는 창 없이 되는 브라우저만)
         }
         /* 📔 일기를 지켜 주세요 (도련 11-17) : 로그인 없이 + 애플 웹킷(아이폰 · 아이패드 · 맥 사파리 · 앱으로 열지 않음) = 7일 넘게 안 열면 브라우저가 지울 수 있어요
              - 다꾸한 장이 있을 때만 (처음 받은 선물만 있으면 안 띄워요) · 하루 한 번 (malang_keep_day) · 화면 가운데 크게 · 📲 앱으로 설치 · ☁ 구글로 이동 · 닫기
