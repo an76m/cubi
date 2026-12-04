@@ -4,23 +4,23 @@
 @keyframes crIn { from { opacity: 0; } }
 body.cal-on .desk-top-r { display: none; }
 .cr-stage { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; }
-.cr-bg { position: absolute; inset: 0; width: 1672px; height: 941px; pointer-events: none; user-select: none; filter: drop-shadow(0 14px 16px rgba(90, 60, 50, .22)); }   /* 벽에 걸린 그림자 */
+.cr-bg { position: absolute; inset: 0; width: 1672px; height: 941px; pointer-events: none; user-select: none; filter: drop-shadow(0 14px 16px rgba(90, 60, 120, .2)); }   /* 📅 보라 탁상 달력 (img/cal-room.svg · 도련 12-04) */
 .cr-room button { font-family: inherit; cursor: pointer; }
 
 /* 제목 · 달 넘기기 (달력 위 띠) */
-.cr-ttl { position: absolute; left: 836px; top: 115px; translate: -50% 0; display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px; background: #fff7f2; border: 2.5px solid #5b3240; white-space: nowrap; }
-.cr-ttl span { min-width: 120px; text-align: center; font-weight: 900; font-size: 26px; color: #c2457a; letter-spacing: 1px; }
-.cr-ttl small { font-size: 16px; color: #8a5a6a; font-weight: 700; margin-right: 6px; letter-spacing: 0; }
-.cr-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #ffe3ec; color: #c2457a; font-size: 24px; font-weight: 900; line-height: 1; padding: 0 0 3px; }
-.cr-nav:hover { background: #ffd0de; }
+.cr-ttl { position: absolute; left: 836px; top: 40px; translate: -50% 0; display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px; background: #fff; border: 3px solid #9a7cd0; box-shadow: 0 3px 8px rgba(120, 90, 170, .2); white-space: nowrap; }
+.cr-ttl span { min-width: 120px; text-align: center; font-weight: 900; font-size: 26px; color: #7d5cc4; letter-spacing: 1px; }
+.cr-ttl small { font-size: 16px; color: #9a86b8; font-weight: 700; margin-right: 6px; letter-spacing: 0; }
+.cr-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #ece4ff; color: #7d5cc4; font-size: 24px; font-weight: 900; line-height: 1; padding: 0 0 3px; }
+.cr-nav:hover { background: #ddd0fb; }
 
 /* 달력 칸 (그림 아래 빈 곳 · 5줄 · 6줄) */
-.cr-grid { position: absolute; left: 146px; top: 446px; width: 939px; height: 430px; background: #fdf3ec; border: 2.5px solid #5b3240; border-radius: 10px; box-sizing: border-box; overflow: hidden; }
-.cr-wd { position: absolute; top: 0; height: 26px; line-height: 26px; text-align: center; font-size: 14px; font-weight: 800; color: #8a5a6a; background: #ffe9ef; border-bottom: 1.6px solid #5b3240; box-sizing: border-box; }
+.cr-grid { position: absolute; left: 146px; top: 446px; width: 939px; height: 430px; background: #fbf8ff; border: 2.5px solid #9a7cd0; border-radius: 10px; box-sizing: border-box; overflow: hidden; }
+.cr-wd { position: absolute; top: 0; height: 26px; line-height: 26px; text-align: center; font-size: 14px; font-weight: 800; color: #8a74a8; background: #efe7fb; border-bottom: 1.6px solid #c4b2ef; box-sizing: border-box; }
 .cr-wd.sun { color: #e2557f; } .cr-wd.sat { color: #5a86c8; }
-.cr-c { position: absolute; box-sizing: border-box; border: 0; border-right: 1.6px solid #5b3240; border-bottom: 1.6px solid #5b3240; background: none; padding: 0; text-align: left; color: inherit; }
-button.cr-c:hover { background: #fff0f5; }
-.cr-c.cr-empty { background: rgba(240, 220, 214, .35); }
+.cr-c { position: absolute; box-sizing: border-box; border: 0; border-right: 1.6px solid #d9ccf6; border-bottom: 1.6px solid #d9ccf6; background: none; padding: 0; text-align: left; color: inherit; }
+button.cr-c:hover { background: #f4eefe; }
+.cr-c.cr-empty { background: rgba(220, 208, 246, .3); }
 .cr-c.sel { background: #ffe9f0; box-shadow: inset 0 0 0 2.5px #f08aa8; }
 .cr-n { position: absolute; left: 7px; top: 4px; font-size: 17px; font-weight: 800; color: #5b3240; }
 .cr-c.sun .cr-n { color: #e2557f; } .cr-c.sat .cr-n { color: #5a86c8; }

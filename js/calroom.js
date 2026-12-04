@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/calroom.js
    📅 달력 (도련 10-31) : 💻 PC · 📲 아이패드에서 '달력' 칸을 누르면 (📱 폰 = 11-09 세로 그림 · 달력 안에 버튼 셋 · CRM · crmBuild)
-   - 벽에 건 달력 그림(img/cal-room.webp) 아래 빈 곳에 한 달 칸을 그려요 : 출석 도장 · 🩸 생리 · 예정 · 가임기 · 배란 · 📌 D-day
+   - 📅 보라 탁상 달력 그림(img/cal-room.svg · 도련 12-04 = 책상 탁상 달력과 같은 그림체 · 위 = 그림 띠 · 가운데 = 제목) 아래 빈 곳에 한 달 칸을 그려요 : 출석 도장 · 🩸 생리 · 예정 · 가임기 · 배란 · 📌 D-day
    - 기능은 원래 창 그대로 (새로 만들지 않아요) : 열 때 원래 창의 부분을 이 화면으로 옮겨 오고 · 닫을 때 제자리로
        📅 출석 도장판 (js/attend.js) = 오늘 도장 꾹 · 연속 · 가장 긴 연속 · 모은 도장 · 🪙 코인 뒤집기 연출
        🩷 생리 달력 (js/cycle.js) = 지금 상태 · 고른 날(생리 중 · 양 · 몸 상태) · 평균 주기 · 기간 · 안내
@@ -23,7 +23,7 @@
         function crBuild() {
             let el = crq('calRoom'); if (el) return el;
             el = document.createElement('div'); el.id = 'calRoom'; el.className = 'cr-room';
-            el.innerHTML = `<div class="cr-stage" id="crStage"><img class="cr-bg" src="img/cal-room.webp?v=fc3904efb9" alt="" draggable="false">
+            el.innerHTML = `<div class="cr-stage" id="crStage"><img class="cr-bg" src="img/cal-room.svg" alt="" draggable="false">
                 <div class="cr-ttl"><button type="button" class="cr-nav" onclick="crMove(-1)" aria-label="지난달">‹</button><span id="crTitle"></span><button type="button" class="cr-nav" onclick="crMove(1)" aria-label="다음 달">›</button></div>
                 <div class="cr-grid" id="crGrid"></div>
                 <div class="cr-tabs" id="crTabs"></div>   <!-- 위 버튼 줄 = 오른쪽 메뉴 보이기 · 숨기기 -->
@@ -121,10 +121,11 @@
             Object.assign(crq('crmBox').style, { left: x + l * s + 'px', top: y + tp * s + 'px', width: (r - l) * s + 'px', height: (b - tp) * s + 'px' });
         }
         async function openCalRoom() {
-            if (!(await placeReady(crGo()))) return;                             // ⏳ 거실 그림이 준비되면 (단색 없이 · js/util.js)
+            const ph = UI.tall();
+            if (ph && !(await placeReady(crGo()))) return;                       // ⏳ 📱 거실 그림이 준비되면 (단색 없이 · js/util.js)
             if (window.closePostRoom) closePostRoom();
-            if (UI.tall()) { crApproach(); const el = crmBuild(); el.classList.add('show'); crmFit(); placeIn('cal-on'); return; }   // 📱
-            crApproach();                                                        // 🏠 거실 → 벽걸이 달력 (달력은 뒤에서 미리 열어 둬요)
+            if (ph) { crApproach(); const el = crmBuild(); el.classList.add('show'); crmFit(); placeIn('cal-on'); return; }   // 📱
+            // 💻 📲 = 거실 없이 바로 달력 (도련 12-04 · 책상 📅 탁상 달력 톡 → 스르르 · css .cr-room crIn)
             const el = crBuild(), T = new Date(); cr.y = T.getFullYear(); cr.m = T.getMonth();
             if (!cr.moved.length) {
                 crBorrow(crq('crAt'), attendPrep(), ['#atGo', '.at-stats', '.at-tip']);
