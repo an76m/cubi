@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/calroom.js
-   📅 달력 (도련 10-31) : 💻 PC · 📲 아이패드에서 '달력' 칸을 누르면 (📱 폰 = 11-09 세로 그림 · 달력 안에 버튼 셋 · CRM · crmBuild)
+   📅 달력 (도련 10-31) : 💻 PC · 📲 아이패드에서 '달력' 칸을 누르면 (📱 폰 = 보라 카드 안에 버튼 셋 · crmBuild)
    - 📅 보라 탁상 달력 그림(img/cal-room.svg · 도련 12-04 = 책상 탁상 달력과 같은 그림체 · 위 = 그림 띠 · 가운데 = 제목) 아래 빈 곳에 한 달 칸을 그려요 : 출석 도장 · 🩸 생리 · 예정 · 가임기 · 배란 · 📌 D-day
    - 기능은 원래 창 그대로 (새로 만들지 않아요) : 열 때 원래 창의 부분을 이 화면으로 옮겨 오고 · 닫을 때 제자리로
        📅 출석 도장판 (js/attend.js) = 오늘 도장 꾹 · 연속 · 가장 긴 연속 · 모은 도장 · 🪙 코인 뒤집기 연출
@@ -89,18 +89,11 @@
             if (window.ddayFormDate) ddayFormDate(k);
             crRender();
         }
-        /* 🏠 거실 벽걸이 달력 전환 (도련 11-01 · 우체통 · 타로카페 · 캡슐기계와 같은 전환) : 햇살 드는 거실(img/cal-living-m.webp · 📱 폰만) → 벽의 달력 쪽으로 커지며 따뜻한 분홍빛 → 달력 · 동작 줄이기면 바로 */
-        const crGo = () => { const P = { img: 'img/cal-living-m.webp?v=b9d24becbe', W: CRM.W, H: CRM.H, focus: [560, 941, 380, 700], at: CRM.liv };   // 📱 거실 그림 하나 (도련 12-04 · 💻 📲 은 거실 없이 바로 · 폰을 눕혀도 같은 그림)
-            return { id: 'crGo', cls: 'pr-walk cr-walk', land: P, port: P }; };
-        function crApproach() { placeGo(crGo()); }                               // 🏠 거실 → 벽걸이 달력 (js/util.js placeGo)
-        /* 📱 폰 벽걸이 달력 (도련 11-09) : 거실 → 달력 연출은 💻 📲 와 같고 · 달력(img/cal-room-m.webp) 아래 빈 칸에 예전 폰 버튼 셋 (📅 출석 도장판 · 🩷 생리 달력 · ⏳ D-day = 원래 창을 그대로 열어요)
-           그림은 가로를 맞춰 달력이 다 보이게 (남는 곳 = 그림 가장자리 분홍) · 나가기 = 오른쪽 위 '이동' */
-        const CRM = { W: 941, H: 1672, box: [70, 762, 873, 1277], liv: [786, 530] };
+        /* 📱 폰 달력 (도련 11-09 · 12-04 그림 없이) : 보라 카드 하나에 예전 폰 버튼 셋 (📅 출석 도장판 · 🩷 생리 달력 · ⏳ D-day = 원래 창을 그대로 열어요) · 닫기 = 오른쪽 위 ✕ */
         function crmBuild() {
             let el = crq('calRoomM'); if (el) return el;
             el = document.createElement('div'); el.id = 'calRoomM'; el.className = 'cr-room crm';
-            el.innerHTML = `<img class="crm-bg" id="crmBg" src="img/cal-room-m.webp?v=1ece47841f" alt="" draggable="false">
-                <div class="crm-box" id="crmBox">
+            el.innerHTML = `<div class="crm-box" id="crmBox"><h3 class="crm-t">📅 달력</h3>
                     <div class="crm-btns">
                         <button type="button" class="crm-b" onclick="window.openAttend ? openAttend() : comingSoon('📅 출석 도장판')"><span>📅</span><b>출석 도장판</b><small>도장 찍고 코인 찾기</small></button>
                         <button type="button" class="crm-b" onclick="window.openCycle ? openCycle() : comingSoon('🩷 생리 달력')"><span>🩷</span><b>생리 달력</b><small>예정일 · 가임기</small></button>
@@ -108,23 +101,14 @@
                     </div>
                     <p class="crm-tip">💡 📅 출석 도장판 어딘가에 <b>🪙 코인</b>이 숨어 있어요. 찾은 코인으로 🎁 문방구 캡슐기계에서 <b>움직이는 캡슐 스티커</b>를 뽑아요.</p>
                 </div>
-                <button type="button" class="cr-go desk-shop-go crm-go" onclick="deskMoveOpen()">장소</button>`;
+                <button type="button" class="shop-x cr-x crm-x" onclick="closeCalRoom()">✕</button>`;
             document.body.appendChild(el);
             return el;
         }
-        function crmFit() {
-            const el = crq('calRoomM'); if (!el) return;
-            const P = CRM, s = Math.min(Math.max(innerWidth / P.W, innerHeight / P.H), innerWidth / 900), x = (innerWidth - P.W * s) / 2, y = (innerHeight - P.H * s) / 2;
-            Object.assign(crq('crmBg').style, { width: P.W * s + 'px', height: P.H * s + 'px', left: x + 'px', top: y + 'px' });
-            const [l, tp, r, b] = P.box;
-            Object.assign(crq('crmBox').style, { left: x + l * s + 'px', top: y + tp * s + 'px', width: (r - l) * s + 'px', height: (b - tp) * s + 'px' });
-        }
         async function openCalRoom() {
-            const ph = UI.tall();
-            if (ph && !(await placeReady(crGo()))) return;                       // ⏳ 📱 거실 그림이 준비되면 (단색 없이 · js/util.js)
             if (window.closePostRoom) closePostRoom();
-            if (ph) { crApproach(); const el = crmBuild(); el.classList.add('show'); crmFit(); placeIn('cal-on'); return; }   // 📱
-            // 💻 📲 = 거실 없이 바로 달력 (도련 12-04 · 책상 📅 탁상 달력 톡 → 스르르 · css .cr-room crIn)
+            if (UI.tall()) { const el = crmBuild(); el.classList.add('show'); placeIn('cal-on'); return; }   // 📱 바로 보라 카드
+            // 💻 📲 = 바로 달력 (도련 12-04 · 책상 📅 탁상 달력 톡 → 스르르 · css .cr-room crIn)
             const el = crBuild(), T = new Date(); cr.y = T.getFullYear(); cr.m = T.getMonth();
             if (!cr.moved.length) {
                 crBorrow(crq('crAt'), attendPrep(), ['#atGo', '.at-stats', '.at-tip']);
@@ -143,7 +127,7 @@
             crGiveBack();
         }
         const crmOn = () => !!crq('calRoomM') && crq('calRoomM').classList.contains('show');   // 📱
-        placeAdd({ on: () => crOn() || crmOn(), fit: () => { if (crOn()) crFit(); if (crmOn()) crmFit(); }, close: closeCalRoom,
+        placeAdd({ on: () => crOn() || crmOn(), fit: () => { if (crOn()) crFit(); }, close: closeCalRoom,
             esc: () => !!(crq('atFlipWrap') && !crq('atFlipWrap').hidden) });   // 🪙 코인 뒤집기 중엔 Esc 안 받아요 (js/util.js 장소 틀)
         window.openCalRoom = openCalRoom; window.closeCalRoom = closeCalRoom; window.crMove = crMove; window.crToggle = crToggle; window.crPick = crPick;
 

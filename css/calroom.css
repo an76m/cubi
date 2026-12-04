@@ -63,20 +63,16 @@ button.cr-c:hover { background: #f4eefe; }
 .cr-room .dd-form { box-shadow: none; padding: 4px 2px; }
 .cr-room .at-flip-wrap { z-index: 10; }
 
-/* 🏠 거실 벽걸이 달력 전환 (도련 11-01 · js/calroom.js crApproach) : 우체통 전환(.pr-walk · css/postroom.css)을 같이 써요 · 색만 따뜻한 분홍 */
-.pr-walk.cr-walk { background: #f3d6cb; }
-.cr-walk .pr-walk-in::after { background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #fffaf4 0, #ffe9e6 16%, #f9cfd6 42%, #f3c4c4 70%, #f3d6cb 92%); }
-
-/* 📱 폰 벽걸이 달력 (도련 11-09 · js/calroom.js crmBuild) : 세로 달력 그림 · 아래 빈 칸에 버튼 셋 + 💡 안내 */
-.cr-room.crm { background: #fddbdf; }
-.crm-bg { position: absolute; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.crm-box { position: absolute; box-sizing: border-box; padding: 10px 10px 8px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+/* 📱 폰 달력 (도련 12-04 · js/calroom.js crmBuild) : 그림 없이 보라 카드 · 버튼 셋 + 💡 안내 */
+.cr-room.crm { background: radial-gradient(circle at 50% 30%, #f6effd 0, #e9dcf8 60%, #ddccf2 100%); display: flex; align-items: center; justify-content: center; }
+.crm-box { position: relative; box-sizing: border-box; width: min(92vw, 420px); padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 12px; background: #fff; border: 3px solid #b89ae6; border-radius: 22px; box-shadow: 0 8px 0 #d8c6f3, 0 16px 30px rgba(90, 60, 140, .18); }
+.crm-t { margin: 0; text-align: center; font-size: 19px; font-weight: 900; color: #6a4aa8; }
 .crm-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-.crm-b { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px 9px; border-radius: 16px; border: 2px solid #f0a7b9; background: #fff; color: #5b3240; box-shadow: 0 3px 0 #f6c3cf; }
-.crm-b:active { transform: translateY(2px); box-shadow: 0 1px 0 #f6c3cf; }
+.crm-b { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px 9px; border-radius: 16px; border: 2px solid #c9b2ef; background: #faf6ff; color: #4b3570; box-shadow: 0 3px 0 #ddd0f5; }
+.crm-b:active { transform: translateY(2px); box-shadow: 0 1px 0 #ddd0f5; }
 .crm-b span { font-size: 26px; line-height: 1.1; }
 .crm-b b { font-size: 13px; font-weight: 900; white-space: nowrap; }
-.crm-b small { font-size: 9.5px; color: #a07d8a; font-weight: 700; white-space: nowrap; }
-.crm-tip { margin: 0; font-size: 10.5px; line-height: 1.5; color: #9a7d8a; text-align: center; word-break: keep-all; }
-.crm-tip b { color: #d0577e; }
-.crm-go { position: absolute; right: 12px; top: 12px; transform: none; }
+.crm-b small { font-size: 9.5px; color: #8f7fae; font-weight: 700; white-space: nowrap; }
+.crm-tip { margin: 0; font-size: 10.5px; line-height: 1.5; color: #8f7fae; text-align: center; word-break: keep-all; }
+.crm-tip b { color: #7a52c7; }
+.crm-x { position: absolute; right: 12px; top: 12px; }
