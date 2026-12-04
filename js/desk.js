@@ -1102,7 +1102,7 @@
         }
         /* 앞뒤 : 아래쪽(앞)에 놓인 것이 앞 · 벽에 건 것은 늘 뒤 · 다른 소품 위에 올린 것은 그 소품 바로 앞 */
         /* 앞뒤 (도련 10-29 · 사실적으로) : 모든 소품 + 📔 다이어리 + 앞벽을 한 줄로 세워 차례대로 z
-           - 벽에 건 것 < 책상 위 (바닥이 아래일수록 앞) · 다른 소품 위에 올린 것 = 그 소품 바로 앞 (같은 면 위끼리는 바닥 순서)
+           - 벽에 건 것 < 깔개 < 🗄 가구(DK_FURN · 도련 12-04) < 그 외 소품 · 다이어리 (같은 층끼리는 바닥이 아래일수록 앞) · 다른 소품 위에 올린 것 = 그 소품 바로 앞 (같은 면 위끼리는 바닥 순서)
            - 담는 소품 안 = 담는 소품 → 안에 든 것(바닥 순서) → 앞벽 → 위에 올린 것 · 다이어리도 똑같이 (늘 맨 앞이 아니에요) */
         function deskZAll() { dkLayers(); }
         /* 🧺 넣을 수 있는 소품 (도련 10-29 · 사실적으로 · 자유롭게) : 소품 정보에 front(앞벽 마스크) + mouth(입구)가 있으면 = '담는 소품'
@@ -1130,6 +1130,7 @@
             return r ? r.y : y;
         }
         const dkItemBox = el => (el.classList.contains('wall') || dkIsBox(el)) ? null : dkBoxAt(parseFloat(el.style.left) + parseFloat(el.style.width) / 2, parseFloat(el.style.top) + parseFloat(el.style.height), el);
+        const DK_FURN = new Set(['drawer', 'riser', 'wallshelf', 'taperack', 'bookshelf']);   // 🗄 가구 (도련 12-04) : 서랍장 · 정리대 · 받침대 · 선반 · 마테 정리함 · 책꽂이 = 늘 다른 소품 · 다이어리 뒤 (같은 층끼리는 바닥 순서)
         function dkLayers() {
             const stg = document.getElementById('deskStage'); if (!stg) return;
             dkMatFollow(stg);
@@ -1142,7 +1143,7 @@
             const key = (el, d) => {                                              // 사전 순서로 비교하는 자리 열쇠
                 if (keyMemo.has(el)) return keyMemo.get(el);
                 const p = d < 6 ? par.get(el) : null;
-                const k = p ? key(p.el, d + 1).concat([p.k === 'in' ? 1 : 3, bOf(el)]) : [el !== dy && el.classList.contains('wall') ? -1 : el !== dy && el.classList.contains('flat') ? -.5 : 0, bOf(el)];   // 🍭 깔개(flat) = 책상 위 모든 것 밑
+                const k = p ? key(p.el, d + 1).concat([p.k === 'in' ? 1 : 3, bOf(el)]) : [el.classList.contains('wall') ? -1 : el.classList.contains('flat') ? -.5 : DK_FURN.has(dkDef(el).kind) ? 0 : .5, bOf(el)];   // 🍭 깔개(flat) = 책상 위 모든 것 밑 · 🗄 가구 = 그 외 소품 · 다이어리 밑
                 keyMemo.set(el, k); return k;
             };
             const fronts = new Map();                                             // 담는 소품 → 안에 든 게 있나
