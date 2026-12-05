@@ -46,6 +46,7 @@
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
+            if (x.u.불꽃 && Array.isArray(o.flame) && o.flame.length === 4 && o.flame.every(v => isFinite(+v))) o.fire = x.u.불꽃; else { delete o.fire; delete o.flame; }   // 🕯️ 불꽃 그림 + 자리 [왼 · 위 · 오른 · 아래] % = 불을 켜면 살랑살랑 (js/deskcustom.js dcFlame · 도련 12-05)
             if (/\.html$/.test(x.u['3D'] || '') && /\.js$/.test(x.u.엔진 || '')) o.view = { src: x.u['3D'], eng: x.u.엔진 }; else delete o.view;   // 🧊 톡 = 크게 3D 보기 (🐠 수족관 어항 · js/deskview.js · 상품 안 코드)
             if (x.u.목록) o.pic = x.u.목록; else delete o.pic;   // 🖼 샵 · 소품함 칸 그림 (책상 그림과 따로 · 장패드 = 정면)
             if (x.u.깔개) { const wh = (x.wh && x.wh.깔개) || [400, 400]; o.mat = { src: x.u.깔개, w: wh[0] / 2, h: wh[1] / 2 }; } else delete o.mat;   // 🍭 깔개 소품 무늬 = 다이어리 바탕 (2배 그림 · js/deskskin.js dsUnderDraw)   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
@@ -1741,25 +1742,46 @@
             return L;
         };
         const dkdOn = h => h && (h.classList.contains('modal') ? (h.style.display === 'flex' || h.style.display === 'block') : !h.hidden);
-        function dkDrawerPull(el, r, run) {
-            const key = el.dataset.u + '|' + r.join(',');
-            if (DKD.cur && DKD.cur.key === key) { dkDrawerShut(true); return; }  // 다시 톡 = 닫기
-            if (DKD.cur) { const w = DKD.cur.win; dkDrawerShut(false); if (w) dkdHide(w[1]); }   // 다른 서랍 = 열린 서랍(앞판은 닫히고 · 창은 바로 치워요) → 이 서랍 창이 위에서 내려와요
-            dkdUnhide();
-            const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id);
-            if (!img || calmMotion() || el.querySelector(':scope > .dkd-front:not(.bye)')) { if (run) run(); return; }   // .bye = 닫히는 중인 앞판 (다른 서랍으로 바로 넘어가요)
-            const W = r[2] - r[0], H = r[3] - r[1], box = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
-            const dr = c && c.door ? ' door' : '';                              // 🚪 여닫이 문 (상품 '소품.door' · 도련 12-04) = 앞판이 앞으로 나오지 않고 왼쪽 경첩으로 열려요
-            const hole = document.createElement('i'); hole.className = 'dkd-hole' + dr; hole.style.cssText = box + (c && c.inside ? `;background-image:url("${c.inside}")` : '');
-            const fr = document.createElement('i'); fr.className = 'dkd-front' + dr; fr.style.cssText = box;
+        /* 🗄 서랍 여는 모양 하나로 (도련 12-05 '앞으로 빼는 것 · 옆으로 여는 것 · 왼쪽 · 오른쪽') : 상품 '소품.open' = 칸마다 'pull' · 'left' · 'right' (쉼표로 · 하나만 쓰면 모든 칸 · 없으면 pull)
+             pull = 앞판이 앞으로 (조금 아래로 · 조금 크게) · left = 🚪 왼쪽 경첩 문 · right = 🚪 오른쪽 경첩 문 · 새 모양 = 여기 한 줄
+             f = 열린 만큼 0 ~ 1 · drag = 끄는 쪽 [x, y] (그 쪽으로 끌면 열려요) · len = 다 열릴 때까지 끄는 길이 (칸 크기 배) */
+        const DKD_WAY = {
+            pull: { cls: '', tf: f => `translateY(${16 * f}%) scale(${1 + .06 * f})`, drag: [0, 1], len: .55 },
+            left: { cls: ' door left', tf: f => `perspective(700px) rotateY(${-68 * f}deg)`, drag: [-1, 0], len: .62 },
+            right: { cls: ' door right', tf: f => `perspective(700px) rotateY(${68 * f}deg)`, drag: [1, 0], len: .62 }
+        };
+        const dkdWay = (el, r) => {                                              // 이 칸이 여는 모양
+            const o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id), S = (c && c.slots) || [];
+            const L = String((c && c.open) || '').split(',').map(t => t.trim()), i = S.findIndex(q => q.join(',') === r.join(','));
+            const w = L.length > 1 ? L[i] : L[0]; return DKD_WAY[w] ? w : 'pull';
+        };
+        function dkdMake(el, r) {                                               // 앞판 · 서랍 속 만들기 (아직 닫힌 모습) → D
+            const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img) return null;
+            const W = r[2] - r[0], H = r[3] - r[1], box = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`, way = dkdWay(el, r), wy = DKD_WAY[way];
+            const hole = document.createElement('i'); hole.className = 'dkd-hole' + wy.cls; hole.style.cssText = box + (c && c.inside ? `;background-image:url("${c.inside}")` : '');
+            const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = box;
             fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
             img.after(hole, fr);
-            if (window.sndDrawer) sndDrawer(true);
             const tags = [...el.querySelectorAll(':scope > .dkn-tag')].filter(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; });   // 🏷 그 칸 이름표도 앞판과 같이
             const ew = el.offsetWidth / 100, eh = el.offsetHeight / 100;
-            tags.forEach(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); g.dataset.dkd = `translate(${((x - (r[0] + W / 2)) * .06) * ew}px, ${((y - r[1]) * .06 + H * .16) * eh}px) scale(1.06)`; g.style.transition = 'transform .22s cubic-bezier(.2, .7, .3, 1.15)'; });
-            requestAnimationFrame(() => requestAnimationFrame(() => { fr.classList.add('open'); tags.forEach(g => { g.style.transform = g.dataset.dkd; }); }));
-            const D = { key, hole, fr, tags, win: null, t: 0 };
+            tags.forEach(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); g.dataset.dx = way === 'pull' ? ((x - (r[0] + W / 2)) * .06) * ew : (x - (way === 'left' ? r[0] : r[2])) * -.62 * ew; g.dataset.dy = way === 'pull' ? ((y - r[1]) * .06 + H * .16) * eh : 0; });
+            return { key: el.dataset.u + '|' + r.join(','), el, r, way, hole, fr, tags, win: null, t: 0, f: 0, px: [W * ew, H * eh] };
+        }
+        function dkdSet(D, f, slide) {                                          // 열린 만큼 (slide = 부드럽게 · 끄는 동안은 손가락 그대로)
+            D.f = Math.max(0, Math.min(1, f)); const wy = DKD_WAY[D.way];
+            [D.fr].concat(D.tags).forEach(x => { x.style.transition = slide ? '' : 'none'; });
+            D.fr.style.transform = wy.tf(D.f); D.fr.classList.toggle('open', D.f > .02);
+            D.tags.forEach(g => { if (!slide) g.style.transition = 'none'; else g.style.transition = 'transform .26s cubic-bezier(.2, .7, .3, 1.15)'; g.style.transform = D.way === 'pull' ? `translate(${g.dataset.dx * D.f}px, ${g.dataset.dy * D.f}px) scale(${1 + .06 * D.f})` : `translateX(${g.dataset.dx * D.f}px) scaleX(${1 - .62 * D.f})`; });
+        }
+        function dkDrawerPull(el, r, run, D0) {                                 // 톡 = 열기 · 다시 톡 = 닫기 · D0 = 끌어서 이미 연 서랍 (✋ dkdDrag)
+            const key = el.dataset.u + '|' + r.join(',');
+            if (!D0 && DKD.cur && DKD.cur.key === key) { dkDrawerShut(true); return; }   // 다시 톡 = 닫기
+            if (DKD.cur && DKD.cur !== D0) { const w = DKD.cur.win; dkDrawerShut(false); if (w) dkdHide(w[1]); }   // 다른 서랍 = 열린 서랍(앞판은 닫히고 · 창은 바로 치워요) → 이 서랍 창이 위에서 내려와요
+            dkdUnhide();
+            if (!D0 && (calmMotion() || el.querySelector(':scope > .dkd-front:not(.bye)'))) { if (run) run(); return; }   // .bye = 닫히는 중인 앞판 (다른 서랍으로 바로 넘어가요)
+            const D = D0 || dkdMake(el, r); if (!D) { if (run) run(); return; }
+            if (!D0 && window.sndDrawer) sndDrawer(true);
+            if (D0) dkdSet(D, 1, true); else requestAnimationFrame(() => requestAnimationFrame(() => dkdSet(D, 1, true)));
             if (!run) { setTimeout(() => dkdFront(D), 760); return; }            // 든 게 없는 서랍 = 쏙 열렸다 닫혀요
             DKD.cur = D;
             dkdBoxes().forEach(([b, h]) => { if (h.id === 'basketKindModal' || h.id === 'dkwTray') dkdHide(h); });   // 서랍 밖에서 떠 있던 서랍 창(가운데)은 먼저 치워요 → 이 서랍에서 다시 내려와요 (도련 11-05)
@@ -1775,7 +1797,32 @@
                     if (performance.now() - t0 < 1800) requestAnimationFrame(look); else { dkdUnhide(); dkDrawerShut(false); }   // 창이 안 떴으면 서랍만 닫아요
                 };
                 look();
-            }, 240);
+            }, D0 ? 120 : 240);
+        }
+        /* ✋ 서랍 끌어서 열고 닫기 (도련 12-05) : 평소 책상에서 서랍 칸을 누른 채 여는 쪽으로 끌면 손가락 따라 열려요 (pull = 아래로 · left 문 = 왼쪽으로 · right 문 = 오른쪽으로)
+             반 넘게 끌고 놓으면 = 톡처럼 열려요 (든 창이 내려와요) · 덜 끌면 닫혀요 · 열린 서랍을 반대로 끌면 닫혀요 · 끌지 않고 놓으면 = 톡 그대로 (deskWire)
+             → dkdDrag(el, x, y) = 끌 수 있는 서랍이면 { move(x, y), up(x, y) → 끌었으면 true } · 아니면 null */
+        function dkdDrag(el, x0, y0) {
+            if (DK.edit || calmMotion()) return null;
+            const u = el.dataset.u, o = DK.items.find(q => q.u === u), S = o && dkSlots(o.id); if (!S) return null;
+            const p = dkzPct(el, x0, y0), c = { el, u, o, S, desk: UI.desk(), edit: false, hold: dkHoldOk(o.id), z: dkzHit(dkHomes()[u] || [], p), si: S.findIndex(r => p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3]) };
+            if (c.si < 0 || !DK_TAP.find(t => t[1](c)) || DK_TAP.find(t => t[1](c))[0].indexOf('🗄') !== 0) return null;   // 톡이 서랍 여닫기인 칸만
+            const r = S[c.si], key = u + '|' + r.join(','), mine = DKD.cur && DKD.cur.key === key ? DKD.cur : null;
+            let D = mine, on = false;
+            const f0 = () => mine ? 1 : 0, fOf = (x, y) => { const wy = DKD_WAY[D.way], k = DK.s || 1, dx = (x - x0) / k * wy.drag[0], dy = (y - y0) / k * wy.drag[1]; return f0() + (dx + dy) / Math.max(48, (wy.drag[0] ? D.px[0] : D.px[1]) * wy.len); };   // 작은 서랍도 48px 은 끌어야 다 열려요
+            return {
+                move(x, y) {
+                    if (!on) { if (Math.hypot(x - x0, y - y0) < 8) return; if (!D) { if (el.querySelector(':scope > .dkd-front')) return; D = dkdMake(el, r); if (!D) return; if (window.sndDrawer) sndDrawer(true); } on = true; }
+                    dkdSet(D, fOf(x, y), false);
+                },
+                up(x, y) {
+                    if (!on) return false;
+                    const f = fOf(x, y), run = dkZoneRun(c) || (c.desk && c.hold.length ? () => dkEmptyOpen(u, c.si) : null);
+                    if (mine) { if (f < .6) dkDrawerShut(true); else dkdSet(D, 1, true); return true; }   // 열린 서랍 = 반대로 끌었으면 닫혀요
+                    if (f >= .4) dkDrawerPull(el, r, run, D); else { dkdSet(D, 0, true); dkdFront(D); }
+                    return true;
+                }
+            };
         }
         const dkdAway = () => document.body.classList.contains('fc-lock') || (window.stkAway && stkAway()) || !!document.querySelector('#pelRoom.show, #pcbRoom.show, #pmRoom.show, #tkRoom.show, #spkRoom.show');   // 🏷️ 떼는 화면 · 봉투 · 모조지 · 떡메 (서랍 창이 잠깐 비켜요 · js/stickermaker.js stkLeave)
         function dkdHide(h) { if (h.classList.contains('modal')) { if (h.style.display === 'flex') closeModal(h.id); } else { h.classList.remove('show'); h.hidden = true; if (!document.querySelector('.dkw-room:not([hidden])')) document.documentElement.classList.remove('dkw-on'); } }   // 창 바로 치우기 (연출 없이)
@@ -1789,8 +1836,8 @@
             D.t = setInterval(() => { if (DKD.cur === D && !dkdOn(host) && !dkdAway()) dkDrawerShut(false); }, 250);   // 창을 다른 데서 닫으면 서랍도 (스티커를 떼러 잠깐 비킨 동안은 그대로 · 닫으면 다시 맨 위로)
         }
         function dkdFront(D) {
-            D.fr.classList.remove('open'); D.fr.classList.add('bye'); D.tags.forEach(g => { g.style.transform = ''; }); if (window.sndDrawer) sndDrawer(false);
-            setTimeout(() => { D.hole.remove(); D.fr.remove(); D.tags.forEach(g => { g.style.transition = ''; delete g.dataset.dkd; }); }, 280);
+            dkdSet(D, 0, true); D.fr.classList.add('bye'); if (window.sndDrawer) sndDrawer(false);
+            setTimeout(() => { D.hole.remove(); D.fr.remove(); D.tags.forEach(g => { g.style.transition = g.style.transform = ''; delete g.dataset.dx; delete g.dataset.dy; }); }, 300);
         }
         function dkDrawerShut(anim) {                                           // anim = 창이 위로 올라가며 사라져요 (서랍 톡 · 다른 서랍)
             const D = DKD.cur; if (!D) return; DKD.cur = null; clearInterval(D.t); dkdUnhide();
@@ -2250,7 +2297,7 @@
             let p = null;
             el.addEventListener('pointerdown', ev => {
                 if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
-                if (!DK.edit) { p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, tap: true }; return; }   // 평소 = 톡만 (안 움직여요)
+                if (!DK.edit) { p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, tap: true, dd: dkdDrag(el, ev.clientX, ev.clientY) }; if (p.dd) try { el.setPointerCapture(ev.pointerId); } catch (e) {} return; }   // 평소 = 톡만 (안 움직여요) · ✋ 서랍 칸 = 끌어서 열고 닫기
                 p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false };
                 if (dkDef(el).surf) {                                            // 위에 올려 둔 물건은 함께 움직여요
                     const mine = deskSurfs(null).filter(s => s.el === el);
@@ -2263,6 +2310,7 @@
                 try { el.setPointerCapture(ev.pointerId); } catch (e) {}
             });
             el.addEventListener('pointermove', ev => {
+                if (p && ev.pointerId === p.id && p.dd) { p.dd.move(ev.clientX, ev.clientY); return; }   // ✋ 서랍 끌기
                 if (!p || ev.pointerId !== p.id || p.tap) return;
                 if (!p.on && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 4) return;
                 if (el.classList.contains('flat')) return;                       // 🍭 깔개는 끌어도 안 움직여요 (늘 다이어리 밑 · dkMatFollow)
@@ -2293,6 +2341,7 @@
             const up = ev => {
                 if (!p || ev.pointerId !== p.id) return; const was = p; p = null; el.classList.remove('lift'); deskGuide(null, null); DK.drag = false;
                 const x = ev.clientX, y = ev.clientY, tap = ev.type !== 'pointercancel';
+                if (was.dd && was.dd.up(x, y)) return;                                // ✋ 서랍을 끌었어요
                 if (was.tap) { if (tap && Math.hypot(x - was.x0, y - was.y0) < 10) dkItemTap(el, x, y); return; }   // 평소 = 톡만
                 if (!was.on) { if (tap) dkItemEditTap(el, x, y); return; }           // 🛠 · 🏪 움직이지 않았어요 = 톡
                 dkItemDrop(el, was.riders);                                           // 🛠 · 🏪 끌어 놓았어요 (손가락이 끊겨도 옮긴 자리는 저장)

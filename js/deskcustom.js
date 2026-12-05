@@ -196,6 +196,7 @@
         if (can.includes('light')) {
             el.classList.toggle('lit', !!cs.on); el.style.setProperty('--lt', cs.light || dcLights(o)[0]);
             dcGlow(el, dcCat(o));                                              // 💡 불빛 모양 = 상품 '소품.glow' (상품공방에서 점을 찍어요 · 도련 11-03)
+            dcFlame(el, dcCat(o));                                             // 🕯️ 불꽃 (캔들)
         }
         if (can.includes('memo')) {                                               // 📝 붙인 메모 (누르면 그대로 게시판 기능 · 메모는 못 눌러요)
             let w = el.querySelector(':scope > .dk-memos'); if (!w) { w = document.createElement('div'); w.className = 'dk-memos'; w.setAttribute('aria-hidden', 'true'); el.appendChild(w); }
@@ -229,6 +230,16 @@
         g.dataset.sig = sig; g.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`); g.setAttribute('preserveAspectRatio', 'none');
         g.innerHTML = `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" style="stop-color:var(--lt)" stop-opacity=".95"/><stop offset=".5" style="stop-color:var(--lt)" stop-opacity=".7"/><stop offset=".8" style="stop-color:var(--lt)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lt)" stop-opacity="0"/></radialGradient></defs><polygon points="${P.map(p => p.join(',')).join(' ')}" fill="url(#${id})"/>`;
         paint();
+    }
+    /* 🕯️ 불꽃 (도련 12-05 '촛불이 흔들렸으면') : 상품 폴더 불꽃.svg + '소품.flame' [왼 · 위 · 오른 · 아래] % · 디자인에는 불꽃이 없어요 (심지만)
+       켜면 (.lit) 보이고 아래 가운데(심지)를 잡고 살랑살랑 흔들려요 (CSS dk-flame) · 끄면 안 보여요 · ↔ 돌린 소품 = 자리도 반대쪽 */
+    function dcFlame(el, c) {
+        let f = el.querySelector(':scope > .dk-flame');
+        if (!c || !c.fire) { if (f) f.remove(); return; }
+        if (!f) { f = document.createElement('img'); f.className = 'dk-flame'; f.alt = ''; f.draggable = false; f.setAttribute('aria-hidden', 'true'); f.style.animationDelay = -(Math.random() * 2).toFixed(2) + 's'; el.appendChild(f); }
+        if (f.getAttribute('src') !== c.fire) f.src = c.fire;
+        const [l, t, r, b] = c.flame.map(Number), fl = el.classList.contains('dk-fl');
+        Object.assign(f.style, { left: (fl ? 100 - r : l) + '%', top: t + '%', width: (r - l) + '%', height: (b - t) + '%' });
     }
     function dcGlowPrune() {                                                   // 책상에서 빠진 스탠드의 불빛은 지워요
         const L = document.querySelector('#deskStage > .dk-lights'); if (!L) return;
