@@ -36,7 +36,7 @@
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
         /* 🧩 소품 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요' · 상품공방 DK_CAN_OF 와 같게) : turn ↔ 좌우 돌리기 · light 💡 불빛 · clock 🕰 시계 · memo 📝 메모 붙이기
            rope 🎐 전구줄 (js/desklights.js) · peg 📷 집게 사진 · label 🏷️ 라벨 기계 (js/labelmaker.js) · camera 📷 말랑 디카 · print 🖨️ 스티커 프린터 (js/stickerprinter.js) · pad 📱 태블릿 (js/tablet.js) · cal 📅 탁상 달력 = 벽걸이 달력 (도련 12-04) · 새 종류 = 기능 없음 */
-        const DK_CAN_OF = { lamp: ['turn', 'light'], clock: ['clock'], board: ['memo'], lights: ['rope'], peg: ['peg'], labeler: ['label'], digicam: ['camera'], printer: ['print'], tablet: ['pad'], deskcal: ['cal'] };
+        const DK_CAN_OF = { lamp: ['turn', 'light'], clock: ['clock'], board: ['memo'], lights: ['rope'], peg: ['peg'], labeler: ['label'], digicam: ['camera'], printer: ['print'], tablet: ['pad'], deskcal: ['cal'], candle: ['turn', 'light'] };
         const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
         const dkItemOf = x => {                                                   // 상품 하나 → 소품 정보
             const P = x.P || {}, o = Object.assign({}, P.소품 && typeof P.소품 === 'object' ? P.소품 : {});
