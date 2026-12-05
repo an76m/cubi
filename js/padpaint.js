@@ -175,7 +175,8 @@
     }
     async function trImport(img, place, name, keep, imgA, into) {                    // into = 다시 바꿀 레이어 (방법 · 선 굵기 한계를 바꾸면 그 자리에서 · 상품공방과 같아요 · 도련 12-01)                          // 🌀 그림 (ImageData) → 새 트레이싱 레이어 · place(vbW, vbH) → { k, ox, oy } · keep(x, y) = 그 페인트 칸을 남길지
         while (P.busyTr) await waitMs(120); P.busyTr = true;   // 다시 바꾸는 중이면 끝날 때까지 기다려요 (그냥 버리지 않아요)
-        const M = TR_M[P.trM] ? P.trM : 'line';   // 처음 = ✒️ 선 (도련 12-01) const g = gaugeWait(M === 'plain' ? '🎨 그림을 면으로 바꾸고 있어요' : '🌀 그림을 벡터로 바꾸고 있어요', '처음엔 엔진을 불러와요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+        const M = TR_M[P.trM] ? P.trM : 'line';   // 처음 = ✒️ 선 (도련 12-01)
+        const g = gaugeWait(M === 'plain' ? '🎨 그림을 면으로 바꾸고 있어요' : '🌀 그림을 벡터로 바꾸고 있어요', '처음엔 엔진을 불러와요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
         try {
             await trNeed();
             const pre = '', det = P.trD == null ? 5 : P.trD, plain = M === 'plain';

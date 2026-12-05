@@ -217,7 +217,7 @@
         window.isGift = isGift;
         const GIFTED_KEY = 'diary_gifted', GIFTED_LOCAL = 'malang_gifted';
         const giftGiven = () => typeof prefGet === 'function' && !!prefGet(GIFTED_KEY, GIFTED_LOCAL);
-        function giftMark() { if (!giftGiven() && typeof prefSet === 'function') prefSet(GIFTED_KEY, GIFTED_LOCAL, Date.now()); }
+        function giftMark() { if (giftGiven() || typeof prefSet !== 'function') return; prefSet(GIFTED_KEY, GIFTED_LOCAL, Date.now()); giftTodoStart(); }   // 🗓 '줬다' 표시와 남은 선물 할 일을 늘 같이 (도련 12-05 : 따로 찍히면 그사이 꺼졌을 때 마테 선물이 영영 안 왔어요 · tests/t_sched)
         window.giftMark = giftMark;  window.giftGiven = giftGiven;
         /* 되살리기에 넘기는 처음 선물 = 백업 속 from 선물 : 처음 선물을 준 적이 없으면 null */
         async function giftRead() {
@@ -299,7 +299,7 @@
                     if (!back) giftMark();                                             // 🎁 처음 선물을 줬어요 (다시 주지 않게)
                     DK.fresh = false; dkSave();                                        // 🪑 소품 / _목록1.json (선물도 받은 것과 똑같이 · 도련 11-07)
                     if (lostD) diag('rescue', { w: 'dk', n: DK.items.length });
-                    if (!back) giftTodoStart();   // 🗓 처음 선물 남은 일 = 할 일 목록 (끊겨도 다음에 이어서 · js/sched.js)   // 🛟 첫 백업은 처음 선물을 다 넣은 뒤 (도련 11-06 · 마테 자리까지)                // 🎁 처음 온 다꾸러 = 기본 펜꽂이 · 서랍장 한 칸을 미리 이어 둬요 (도련 11-02) · 처음 선물 테이프 (도련 11-04) · 그 밖의 스티커 · 스티커첩 · 페이지 다이어리 (도련 11-06)
+                    /* 🗓 처음 선물 남은 일 = giftMark 가 같이 시작해요 */   // 🗓 처음 선물 남은 일 = 할 일 목록 (끊겨도 다음에 이어서 · js/sched.js)   // 🛟 첫 백업은 처음 선물을 다 넣은 뒤 (도련 11-06 · 마테 자리까지)                // 🎁 처음 온 다꾸러 = 기본 펜꽂이 · 서랍장 한 칸을 미리 이어 둬요 (도련 11-02) · 처음 선물 테이프 (도련 11-04) · 그 밖의 스티커 · 스티커첩 · 페이지 다이어리 (도련 11-06)
                     deskItemsRender(); deskModeRender();
                 }
                 if (gdNull) {
