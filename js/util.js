@@ -38,6 +38,42 @@ const tzMD = () => tzDay().slice(5);
 const tzText = (t, o) => new Date(t).toLocaleString('ko-KR', Object.assign({}, o, { timeZone: DIARY_TZ.name }));
 const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).padStart(2, '0'); return d.getFullYear() + sep + z(d.getMonth() + 1) + sep + z(d.getDate()); };   // 📅 기기 날짜 글자 (다이어리 페이지 날짜 · 'YYYY-MM-DD' · sep 로 '.' '. ')
 
+/* 📦 쓸 때 읽는 코드 하나로 (도련 12-05 · 효율 정리 3단계 '가끔 쓰는 방은 들어갈 때') : 처음 켤 때 안 읽고 그 방에 들어갈 때 한 번만 읽어요
+   - JS_LAZY = 묶음 이름 → 파일 (js/ 아래 · .js 빼고 · 차례대로) · 파일 주소(?v= 지문) = index.html <template id="keepFiles"> 한 곳 (sw.js 보관 · ai_zip 지문)
+   - jsNeed(묶음) → 다 읽으면 끝나는 약속 (같은 묶음은 한 번만 · 못 읽으면 다음에 다시)
+   - JS_GO = 들어가는 함수 : 부르면 묶음을 읽고 → 진짜 함수 (진짜가 이 이름을 덮어써요) · 값이 함수면 = 아직 안 읽었을 때 그것만 (닫기 · 고침 확인 = 열린 적 없으니 할 일 없음)
+   - 새 방 = JS_LAZY 한 줄 + JS_GO 한 줄 + index.html 은 <script> 대신 keepFiles 에 */
+const JS_LAZY = {
+    paint: ['padpaint', 'padtourview', 'padtour'],                               // 🎨 그림판 · 🎓 따라 보기
+    trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
+    puppet: ['puppet'],                                                          // 🎭 인형극
+    charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기 · ✨ 셰이더 스티커
+    fortune: ['fortune'],                                                        // 🔮 포춘카드
+    tojeong: ['lib/korean-lunar-calendar.min', 'tojeong'],                       // ☀️ 토정비결 (음력)
+    dream: ['dream-data', 'dream'],                                              // 🌙 꿈해몽 (상징 사전)
+    namematch: ['namematch']                                                     // 🦉 이름 궁합
+};
+const JS_GO = {
+    paint: { ppOpen: null, ppClose: () => {}, ppDirty: () => false, ppDiscard: () => {}, ppSaveDraft: () => true },
+    puppet: { openPuppetShow: null }, charmove: { openCharMove: null, cmvDress: null, glrDress: null },
+    fortune: { openFortuneCard: null }, tojeong: { openTojeong: null }, dream: { openDream: null }, namematch: { openNameMatch: null }
+};
+const JS_ONCE = {};
+const jsSrc = n => { const t = document.getElementById('keepFiles'), s = t && t.content.querySelector(`script[src^="js/${n}.js?"]`); return s ? s.getAttribute('src') : 'js/' + n + '.js'; };
+function jsNeed(g) {
+    if (!JS_LAZY[g]) return Promise.reject(new Error('jsNeed ' + g));
+    return JS_ONCE[g] || (JS_ONCE[g] = JS_LAZY[g].reduce((q, n) => q.then(() => new Promise((ok, no) => {
+        const s = document.createElement('script'); s.src = jsSrc(n); s.onload = ok; s.onerror = () => { delete JS_ONCE[g]; no(new Error('📦 못 읽었어요 ' + n)); }; document.head.appendChild(s);
+    })), Promise.resolve()));
+}
+Object.keys(JS_GO).forEach(g => Object.keys(JS_GO[g]).forEach(name => {
+    const idle = JS_GO[g][name], stub = function (...a) {
+        if (idle && !JS_ONCE[g]) return idle(...a);
+        return jsNeed(g).then(() => window[name] !== stub ? window[name](...a) : undefined, e => { console.warn(e); if (window.showWarn) showWarn('인터넷 연결을 확인해 주세요<br><small>필요한 화면을 불러오지 못했어요</small>'); });
+    };
+    window[name] = stub;
+}));
+
 /* 🧰 자잘한 공용 도구 (도련 11-13 · 파일마다 같은 걸 만들지 않기 · 파일 안 옛 이름은 이것을 가리키기만 해요) */
 const waitMs = ms => new Promise(r => setTimeout(r, ms));                      // ⏳ 기다리기
 /* 🔁 다시 해 보기 (도련 11-25 · 공통) : fn 이 실패하면 1 · 2 · 4초 쉬고 다시 (모두 4번 · sw.js retry 와 같은 간격) · 마지막 실패는 그대로 던져요 · again(e) = 다시 해 볼 실패인지 (없으면 모두) */

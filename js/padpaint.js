@@ -98,13 +98,7 @@
     }
     /* ================= 🌀 그림 → 벡터 (트레이싱 · 도련 11-29) ================= */
     const TR_M = { line: '✒️ 선', both: '✒️🎨 선 + 면', plain: '🎨 면' };   // 🌀 트레이싱 세 가지 (도련 12-01 '선 · 선+면 · 면' · 🤖 자동은 뺐어요 · 처음 = ✒️ 선 · 어느 방법이든 그림은 그대로 · 점 두는 곳만 달라요) · line = TraceLine only · both = TraceLine · plain = Trace1.run
-    const TR_JS = ['js/paint_render.js?v=e90e38ed3e', 'js/trace1.js?v=371bec5c49', 'js/trace_line.js?v=0e0a827cca'];   // 엔진 한 벌 (도구/그림트레이싱 html 도 이 파일을 넣어요) · 쓸 때만 불러요
-    let trLoad = null;
-    function trNeed() {
-        if (window.PaintRender && window.TraceLine) return Promise.resolve();
-        if (!trLoad) trLoad = TR_JS.reduce((q, src) => q.then(() => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { trLoad = null; no(new Error(src)); }; document.head.appendChild(sc); })), Promise.resolve());
-        return trLoad;
-    }
+    const trNeed = () => jsNeed('trace');   // 🌀 엔진 한 벌 = 쓸 때만 (js/util.js JS_LAZY trace · 도구/그림트레이싱 html 도 이 파일을 넣어요)
     const pathD = s => { const a = s.pts; if (!a.length) return ''; const P2 = q => `${n1(q.x)} ${n1(q.y)}`, seg = (u, v) => `C${P2(u.ho || u)} ${P2(v.hi || v)} ${P2(v)}`; let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (a.length === 1) d += 'l0 0'; if (s.closed && a.length > 1) d += seg(a[a.length - 1], a[0]) + 'Z'; return d; };
     function trDoc(L) {                                                         // 트레이싱 레이어 → 그림 json (선 = 막 · 페인트 표시) · 화면 칠 · 저장 svg 칠이 같이
         const lines = []; L.shapes.forEach(s => { if (s.k !== 'path' || !s.pts.length) return; if (s.h) lines.push({ d: pathD(s), h: 1 }); else if (s.stroke && s.sw > 0) lines.push(Object.assign({ d: pathD(s), w: s.sw }, s.z ? { z: 1 } : {})); });
@@ -2060,7 +2054,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
 
     /* ================= 💾 임시보관 (도안/작업중-<종류>.json · 도련 11-14) ================= */
-    const DRAFT_K = { leaf: '속지', tk: '떡메', tape: '마테', piece: '조각', paper: '모조지', seal: '씰' };
+    const DRAFT_K = window.PP_DRAFT_K;   // 💾 임시보관 이름 = js/tablet.js (그림판을 읽기 전에도 써요 · 도련 12-05)
     const isBlank = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; };
     function photoData(im) {                                                  // 📎 사진 = 종이 크기에 맞게 줄여서 (긴 쪽 1800px · JPEG)
         const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = mkCv(Math.round(im.width * k), Math.round(im.height * k));
@@ -2309,7 +2303,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         show();
     }
 
-    window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppSaveDraft = saveDraft; window.PP_DRAFT_K = DRAFT_K; window.ppSpecList = specList;
+    window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
     window.ppTourHook = {                                                     // 🎓 예시 보기 (js/padtour.js) : 지금 그림은 보관 · 빈 연습 종이 · 끝나면 가져가기 / 그냥 닫기
         get still() { return !!P.still; }, get kind() { return P.kind; },                                     // 🎬 움직임 숨기는 종류 (속지 · 떡메 · 모조지 · 테이프)
         get on() { return !!P.on; }, get busy() { return !!P.tour; },

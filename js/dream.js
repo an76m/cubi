@@ -19,23 +19,12 @@
         const DM_TONE = { good: { t: '좋은 꿈', c: 'good' }, mix: { t: '반반', c: 'mix' }, care: { t: '살펴보기', c: 'care' } };
         const DM_COLORS = ['하늘색', '연분홍', '민트', '라벤더', '노랑', '살구색', '하얀색', '연두색', '코랄', '보라색'];
 
-        const dm = { built: false, open: false, mood: 'happy', loaded: null, last: null, cat: '전체', from: 'write' };
+        const dm = { built: false, open: false, mood: 'happy', last: null, cat: '전체', from: 'write' };
         const dq = id => document.getElementById(id);
         const dmEsc = htmlEsc;   // 🧰 js/util.js
 
         /* 상징 사전 불러오기 (처음 한 번) */
-        function dmLoad() {
-            if (typeof DREAM_SYMBOLS !== 'undefined') return Promise.resolve();
-            if (dm.loaded) return dm.loaded;
-            dm.loaded = new Promise((res, rej) => {
-                const s = document.createElement('script');
-                s.src = 'js/dream-data.js?v=f86132316f';   // ?v= = 파일 지문 (도구/버전찍기/ai_stamp.py · 글자 그대로)
-                s.onload = () => typeof DREAM_SYMBOLS !== 'undefined' ? res() : rej(new Error('data'));
-                s.onerror = () => { dm.loaded = null; rej(new Error('load')); };
-                document.head.appendChild(s);
-            });
-            return dm.loaded;
-        }
+        const dmLoad = () => jsNeed('dream');   // 📦 같은 묶음에 들어 있어요 (js/util.js JS_LAZY · 도련 12-05)
 
         /* ---------- 꿈 글에서 상징 찾기 ---------- */
         function dmFind(text) {

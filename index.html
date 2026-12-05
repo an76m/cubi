@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612051919">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612052033">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612051919', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612052033', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -34,7 +34,7 @@
 
     <script src="js/features.js?v=262cb372fe"></script>   <!-- 🔓 기능 공개 스위치 (다른 것보다 먼저) -->
     <script src="js/dash.js?v=be4e02da7a"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
-    <script src="js/util.js?v=d1920866a8"></script>
+    <script src="js/util.js?v=f8cfc198a0"></script>
     <script src="js/imgsmall.js?v=7083285990"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
     <script src="js/tempsave.js?v=b2a0069abf"></script>   <!-- 💾 임시보관 공통 (자동 60초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
     <script src="js/book.js?v=2362e245cc"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
@@ -773,7 +773,11 @@
     <script src="js/gdtry.js?v=8267e85159"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=4c6665fd9b"></script>
-    <script src="js/desk.js?v=921fef04d4"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/desk.js?v=05143a1dea"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/deskdrawer.js?v=c4563a8b90"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskbag.js?v=59ec8f286b"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskvol.js?v=125d62d386"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=b5c90ddcd9"></script>   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/roomexit.js?v=e512ccce95"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e6bb0fb319"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
@@ -802,9 +806,6 @@
     <script src="js/doll-store.js?v=efc1c1d3cd"></script>
     <script src="js/doll-room.js?v=8e6026801f"></script>
     <script src="js/doll-move.js?v=071e904889"></script>
-    <script src="js/glrun.js?v=057a9ca27a"></script>
-    <script src="js/char-move.js?v=0317c2634a"></script>
-    <script src="js/puppet.js?v=52b016ace2"></script>
     <script src="js/service.js?v=be726af8d9"></script>
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->
     <script src="js/gacha.js?v=a95e3a922e"></script>
@@ -814,15 +815,12 @@
     <!-- 🎵 배경음악 (없어도 다이어리는 정상 동작) -->
     <script src="js/bgm.js?v=241a47a072"></script>
     <!-- 🔮 포춘카드 (없어도 다이어리는 정상 동작) -->
-    <script src="js/fortune.js?v=5d6b7b7bd9"></script>
     <!-- 🕹️ 오락실 (없어도 다이어리는 정상 동작) -->
     <script src="js/arcade.js?v=757a0884b6"></script>
     <script src="js/hof.js?v=905668ad52"></script>
     <!-- 🌙 꿈해몽 (상징 사전 js/dream-data.js 는 꿈해몽을 열 때 불러와요 · 없어도 다이어리는 정상 동작) -->
     <script src="js/ritual.js?v=891dc52f6c"></script>
-    <script src="js/dream.js?v=cd0caabc9d"></script>
     <!-- 🎍 토정비결 (음력 계산 js/lib/korean-lunar-calendar.min.js 는 토정비결을 열 때 불러와요 · 없어도 다이어리는 정상 동작) -->
-    <script src="js/tojeong.js?v=dfd8f96802"></script>
     <script src="js/plant.js?v=6668a8b8e6"></script>
     <script src="js/attend.js?v=287d56bd01"></script>
     <script src="js/tape.js?v=ec69c4cc92"></script>
@@ -859,11 +857,8 @@
     <script src="js/stickerprinter.js?v=bfd9594d6f"></script>   <!-- 🖨️ 말랑 스티커 프린터 : 책상에서 떠올라 → 사진 한 장 · 여러 장 → 버튼 꾹 = 종이가 지이잉 (예전 🖼️ 앨범에서 골라 만들기) -->   <!-- 📷 말랑 디카 : 책상에서 떠올라 휙 → 화면 보며 사진 스티커 · 폴라로이드처럼 출력 (예전 📷 사진 찍어 만들기) -->   <!-- 🏷️ 라벨 스티커 기계 : 책상에서 떠올라 자판으로 글씨 스티커 (예전 🔤 글씨 스티커) -->
     <script src="js/cssblocks.js?v=a7718f3387"></script>   <!-- 🧩 블록 레이어 엔진 (그림판 · css 기능을 블록으로 · 도련 11-18) -->
     <script src="js/svgblocks.js?v=da21545a03"></script>   <!-- 🌀 svg 블록 레이어 엔진 (그림판 · svg 기능을 블록으로 · 도련 11-18) -->
-    <script src="js/padpaint.js?v=6b940a791e"></script>   <!-- 🎨 태블릿 그림판 : 레이어 · 픽셀 · 벡터 (속지부터) -->
-    <script src="js/padtourview.js?v=44ae34c768"></script>   <!-- 🎓 따라 보기 미리보기 = 예시마다 진짜 CSS · SVG 코드 (도련 11-19 · 1312) -->
-    <script src="js/padtour.js?v=07b1a08b34"></script>   <!-- 🎓 그림판 따라 보기 (예시를 고르면 마우스가 움직이며 만들어요 · 도련 11-19) -->
-    <script src="js/tablet.js?v=b1eb3a20b5"></script>   <!-- 📱 태블릿 : 책상에서 크게 → 앱 6개 (속지 · 떡메 · 마테 · 씰 시트 꾸미기 · 🧩 조각 · 📄 모조지 그림 앱) -->
-    <script src="js/phonepaint.js?v=42418e6758"></script>   <!-- 🎨 📱 폰 그림판 : 태블릿 그림판을 한 손 크기로 (속지 · 떡메 · 마테 · 씰 · 조각 · 모조지 · 도련 11-14) -->
+    <script src="js/tablet.js?v=31586edeae"></script>   <!-- 📱 태블릿 : 책상에서 크게 → 앱 6개 (속지 · 떡메 · 마테 · 씰 시트 꾸미기 · 🧩 조각 · 📄 모조지 그림 앱) -->
+    <script src="js/phonepaint.js?v=19bbc74821"></script>   <!-- 🎨 📱 폰 그림판 : 태블릿 그림판을 한 손 크기로 (속지 · 떡메 · 마테 · 씰 · 조각 · 모조지 · 도련 11-14) -->
     <script src="js/phoneprint.js?v=4a1cc157fd"></script>   <!-- 🖨 📱 폰 프린터 : 📐 내 도안 → 서랍 (제작 규칙 · 도련 11-14) -->
     <script src="js/sheetmaker.js?v=0dd0db6faf"></script>   <!-- 🗂️ 시트 꾸미기 : 그림 여러 개 → 씰 시트 한 장 (✂️ 스티커 만들기 → 🏷️ 씰) -->
     <script src="js/sticker.js?v=300f208a0e"></script>   <!-- 🏷️ 스티커 엔진 (핀셋 · 떼는 소리 · 붙이기 · 🏷️ 씰 · 🧩 조각 · 📄 모조지가 같이 · 도련 11-16) -->
@@ -878,7 +873,6 @@
     <script src="js/peelfx.js?v=1e57778686"></script>
     <script src="js/tapemaker.js?v=575160ea5f"></script>
     <script src="js/sharebox.js?v=1721627e8d"></script>
-    <script src="js/namematch.js?v=61173ca039"></script>
     <script src="js/psytest-data.js?v=0bf524581b"></script>
     <script src="js/psytest.js?v=86f3821703"></script>
     <script src="js/letter.js?v=43787ebfc1"></script>
@@ -898,7 +892,7 @@
     <!-- 🛡 파일 누락 확인 : 하나라도 못 읽었으면 다이어리를 시작하지 않아서 잘못된 저장을 막아요 -->
     <script>
         (function () {
-            var need = ['uimode', 'prod', 'sched', 'onlyone', 'drive', 'coll', 'mine', 'app', 'page', 'elements', 'settings', 'patterns', 'pattern-recipe', 'skins', 'bin', 'dyown', 'dyyear', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-render', 'doll-store', 'doll-room', 'doll-move', 'glrun', 'char-move', 'service'];
+            var need = ['uimode', 'prod', 'sched', 'onlyone', 'drive', 'coll', 'mine', 'app', 'page', 'elements', 'settings', 'patterns', 'pattern-recipe', 'skins', 'bin', 'dyown', 'dyyear', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-render', 'doll-store', 'doll-room', 'doll-move', 'service'];
             var loaded = window.MALLANG_LOADED || {};
             var missing = need.filter(function (k) { return !loaded[k]; });
             if (!missing.length) return;
@@ -927,6 +921,6 @@
     </script>
     <!-- 🖼 keepFiles : 첫 화면에 없지만 앱이 쓰는 파일 = 기기 보관함에 넣어 두기 (도련 11-23 · sw.js 가 이 첫 화면의 ?v= 파일을 받아 둬요 · template 이라 첫 화면에서 바로 받지는 않아요)
          장소 연출 그림 · 광장 그림 · 열 때 부르는 코드 (꿈해몽 사전 · 음력 계산) · ?v= = 파일 지문 (도구/버전찍기/ai_stamp.py 가 찍어요) · js 에서 새 파일을 부르면 여기도 한 줄 (tests/t_picready.py 가 확인) -->
-    <template id="keepFiles"><img src="img/desk-wide.webp?v=f5507e1cb0" alt=""><img src="img/arcade-door-m.webp?v=c514cbf9a4" alt=""><img src="img/arcade-door.webp?v=b113d41adf" alt=""><img src="img/arcade-room.webp?v=b3d6817563" alt=""><img src="img/booth-street-m.webp?v=27fa28f41e" alt=""><img src="img/booth-street.webp?v=19d6873502" alt=""><img src="img/booth.webp?v=f36ec0e32e" alt=""><img src="img/cal-room.svg" alt=""><img src="img/gacha-room.webp?v=150822641f" alt=""><img src="img/gacha-street-m.webp?v=f986150364" alt=""><img src="img/gacha-street.webp?v=8a2d7c6ac2" alt=""><img src="img/post-box-m.webp?v=20425bbcca" alt=""><img src="img/post-box.webp?v=54aa4a4c20" alt=""><img src="img/post-street-m.webp?v=9f416023ae" alt=""><img src="img/post-street.webp?v=ed3775c10e" alt=""><img src="img/room-door-m.webp?v=48e3462ca0" alt=""><img src="img/room-door.webp?v=6d7683e228" alt=""><img src="img/shop-door-m.webp?v=3d9179e9d5" alt=""><img src="img/shop-door.webp?v=53bdb831d2" alt=""><img src="img/tarot-door-m.webp?v=ad5ca4f8f8" alt=""><img src="img/tarot-door.webp?v=5fa5846982" alt=""><img src="img/tarot-room-m.webp?v=3b690f6cd8" alt=""><img src="img/tarot-room.webp?v=c57e1558c9" alt=""><img src="img/world/ground.svg?v=53ca76b92d" alt=""><img src="img/world/tree.svg?v=7dfb0a4d61" alt=""><img src="img/world/bench.svg?v=94215c83bb" alt=""><img src="img/world/fountain.svg?v=f2b2b16c23" alt=""><img src="img/world/flower.svg?v=198cdac65b" alt=""><img src="img/world/shop1.svg?v=1fb8589f83" alt=""><img src="img/world/shop2.svg?v=28e151b1ec" alt=""><img src="img/world/lamp.svg?v=0f11c56e61" alt=""><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script></template>
+    <template id="keepFiles"><!-- 📦 쓸 때 읽는 코드 (js/util.js JS_LAZY · 도련 12-05) --><script src="js/padpaint.js?v=76727bae8d"></script><script src="js/padtourview.js?v=44ae34c768"></script><script src="js/padtour.js?v=07b1a08b34"></script><script src="js/puppet.js?v=52b016ace2"></script><script src="js/glrun.js?v=057a9ca27a"></script><script src="js/char-move.js?v=0317c2634a"></script><script src="js/fortune.js?v=5d6b7b7bd9"></script><script src="js/tojeong.js?v=8983f003a4"></script><script src="js/dream.js?v=8bcc6e00d7"></script><script src="js/namematch.js?v=61173ca039"></script><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script><script src="js/paint_render.js?v=e90e38ed3e"></script><script src="js/trace1.js?v=371bec5c49"></script><script src="js/trace_line.js?v=0e0a827cca"></script><img src="img/desk-wide.webp?v=f5507e1cb0" alt=""><img src="img/arcade-door-m.webp?v=c514cbf9a4" alt=""><img src="img/arcade-door.webp?v=b113d41adf" alt=""><img src="img/arcade-room.webp?v=b3d6817563" alt=""><img src="img/booth-street-m.webp?v=27fa28f41e" alt=""><img src="img/booth-street.webp?v=19d6873502" alt=""><img src="img/booth.webp?v=f36ec0e32e" alt=""><img src="img/cal-room.svg" alt=""><img src="img/gacha-room.webp?v=150822641f" alt=""><img src="img/gacha-street-m.webp?v=f986150364" alt=""><img src="img/gacha-street.webp?v=8a2d7c6ac2" alt=""><img src="img/post-box-m.webp?v=20425bbcca" alt=""><img src="img/post-box.webp?v=54aa4a4c20" alt=""><img src="img/post-street-m.webp?v=9f416023ae" alt=""><img src="img/post-street.webp?v=ed3775c10e" alt=""><img src="img/room-door-m.webp?v=48e3462ca0" alt=""><img src="img/room-door.webp?v=6d7683e228" alt=""><img src="img/shop-door-m.webp?v=3d9179e9d5" alt=""><img src="img/shop-door.webp?v=53bdb831d2" alt=""><img src="img/tarot-door-m.webp?v=ad5ca4f8f8" alt=""><img src="img/tarot-door.webp?v=5fa5846982" alt=""><img src="img/tarot-room-m.webp?v=3b690f6cd8" alt=""><img src="img/tarot-room.webp?v=c57e1558c9" alt=""><img src="img/world/ground.svg?v=53ca76b92d" alt=""><img src="img/world/tree.svg?v=7dfb0a4d61" alt=""><img src="img/world/bench.svg?v=94215c83bb" alt=""><img src="img/world/fountain.svg?v=f2b2b16c23" alt=""><img src="img/world/flower.svg?v=198cdac65b" alt=""><img src="img/world/shop1.svg?v=1fb8589f83" alt=""><img src="img/world/shop2.svg?v=28e151b1ec" alt=""><img src="img/world/lamp.svg?v=0f11c56e61" alt=""><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script></template>
 </body>
 </html>

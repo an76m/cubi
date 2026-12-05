@@ -97,8 +97,9 @@
         const el = build(k); PH.on = true; PH.k = k;
         document.body.classList.add('phw-on');
         el.classList.add('show');
-        ppOpen(Object.assign({ kind: k, W: 900, H: 1395, bar: q('phwBar'), L: q('phwL'), C: q('phwC'), R: q('phwR'), draft,
+        await ppOpen(Object.assign({ kind: k, W: 900, H: 1395, bar: q('phwBar'), L: q('phwL'), C: q('phwC'), R: q('phwR'), draft,
             done: () => { closePhonePaint(true); if (window.craftRefresh) craftRefresh(); } }, KIND[k][2]));
+        if (tok !== PH.tok) return;                                             // 📦 그림판을 처음 읽는 동안 닫았으면 그만 (js/util.js jsNeed)
         tab(k === 'piece' ? 'R' : 'L');                                         // 🧩 조각은 담은 조각 칸부터 (판은 닫힌 채 · 누르면 그 칸)
         if (PH.obs) PH.obs.disconnect();
         PH.obs = new MutationObserver(mirror); ['ppTmpT', 'ppPcN', 'ppGo'].forEach(id => { const e = q(id); if (e) PH.obs.observe(e, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled'] }); });   // 💾 상태 · 🧩 개수 · ✅ 만 지켜봐요

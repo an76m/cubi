@@ -41,22 +41,11 @@
             { star: 0, t: '처음과 끝이 고르게 이어지는 운이에요. 큰 굴곡 없이 차분하게 한 해를 걸어가요.' },
             { star: -1, t: '마무리에 조금 더 마음을 써야 하는 운이에요. 욕심을 덜어 내고 하던 일을 정성껏 매듭지으면 들어온 복이 새지 않아요.' }
         ];
-        const tj = { built: false, open: false, libLoad: null, last: null };
+        const tj = { built: false, open: false, last: null };
         const tq = id => document.getElementById(id);
 
         /* 음력 계산 도구 불러오기 (처음 한 번) */
-        function tjLoad() {
-            if (window.KoreanLunarCalendar) return Promise.resolve();
-            if (tj.libLoad) return tj.libLoad;
-            tj.libLoad = new Promise((res, rej) => {
-                const s = document.createElement('script');
-                s.src = 'js/lib/korean-lunar-calendar.min.js?v=f206f9ba81';   // ?v= = 파일 지문 (도구/버전찍기/ai_stamp.py · 글자 그대로)
-                s.onload = () => window.KoreanLunarCalendar ? res() : rej(new Error('lib'));
-                s.onerror = () => { tj.libLoad = null; rej(new Error('load')); };
-                document.head.appendChild(s);
-            });
-            return tj.libLoad;
-        }
+        const tjLoad = () => jsNeed('tojeong');   // 📦 같은 묶음에 들어 있어요 (js/util.js JS_LAZY · 도련 12-05)
 
         /* ---------- 괘 짓기 ---------- */
         const tjNum = (cg, jj) => TJ_CG[cg] + TJ_JJ[jj];
