@@ -48,7 +48,7 @@
 
     /* ---------- 색 ---------- */
     const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, '0')).join('');
-    MK.mix = mix;
+    MK.mix = mix; MK.defs = defsOf; MK.NS = NS;   // 🧁 상품공방 mkTool (마테 · 책상판 · 보기 그림) 도 같이 써요 (도련 12-05)
     /* 📔 다이어리 4색 : 표지 색 하나 → 표지 · 테두리 · 강조 · 속지 (다꾸러가 하나씩 바꿀 수도 있어요) */
     MK.dyAuto = c => { c = hex(c) ? c.toLowerCase() : '#ff9dbb'; return { 표지색: `linear-gradient(135deg, ${c} 0%, ${mix(c, '#ffffff', .55)} 99%)`, 테두리색: mix(c, '#ffffff', .3), 강조색: mix(c, '#000000', .18), 속지색: mix(c, '#ffffff', .9) }; };
 
