@@ -19,7 +19,7 @@
        보관함 ↔ 책상 · 🗑 버리기 = 🛠 책상 꾸미기에서 (▤ 하단 메뉴 화면이면 📦 소품 보관함 창) · 버린 것은 기본상품점에서 다시 받아요
    - 저장 (도련 10-27)
        소품 / 🔐 _목록1.json … 'diary_desk_own' [{u: 하나하나 id, id: 소품, c: 받은- 파일 id, g · p · cs · tag}] (가진 것 전부 · 💤 dkOwnReady · 03_저장지도 1-1) · 📍 배치.json 'diary_desk_pos' {u: {x, y, lz, fl, lp, lb, on}} (책상 위에 놓인 것만) · ⚙ 책상설정.json 'diary_desk_fn' {기능: u} (js/drive.js DESK_FILE_KEYS · 게스트는 이 기기 · 도련 11-06)
-       소품 / 받은-<c>.json = 가진 소품 하나에 파일 하나 (종류가 섞여요 · 종류 = 파일 안 상품 id · DESK_DIRS 는 이름 표 · js/coll.js · 뒤에서 차례로 올려요)
+       소품 / 받은-<c>.json = 가진 소품 하나에 파일 하나 (종류가 섞여요 · 종류 = 파일 안 상품 id · 종류 이름 = js/deskdef.js · js/coll.js · 뒤에서 차례로 올려요)
          기본상품점 · 나중에 유료 · 이벤트 · 공유 = 받은- · 내가 만든 것 = 내- · 버리면 그 파일도 지워요
        🎁 처음 선물 (도련 11-07 · 선물 폴더 · _선물.json 없음) : 처음 한 번 받는 책상 소품 + 문구 (+ 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 처음 다이어리) = 그 목록에 한 줄 (from 선물 · g: 1) · 받은- 파일은 없어요
          버리면 목록에서 빠져요 · 처음 선물을 줬다 = 설정.json diary_gifted · 목록 · 배치.json 이 없어지면 🛟 되살리기 (giftEnsure)
@@ -34,9 +34,6 @@
              slots = 서랍 칸 [왼 · 위 · 오른 · 아래] (그림 %) · surf = 올리는 면 [세로 자리, 왼쪽 끝, 오른쪽 끝] (소품 px) · clock = 바늘 { cx, cy, r } · lcd · photo = [왼 · 위 · 오른 · 아래] %
            처음받기 = 🎁 기본 세트 (아니면 nost) · 숨김 = 샵에서만 빠지고 가진 다꾸러는 그대로 · 소품은 꾸미기 상품이라 고치면 모두 새 모습 */
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
-        /* 🧩 소품 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요' · 상품공방 DK_CAN_OF 와 같게) : turn ↔ 좌우 돌리기 · light 💡 불빛 · clock 🕰 시계 · memo 📝 메모 붙이기
-           rope 🎐 전구줄 (js/desklights.js) · peg 📷 집게 사진 · label 🏷️ 라벨 기계 (js/labelmaker.js) · camera 📷 말랑 디카 · print 🖨️ 스티커 프린터 (js/stickerprinter.js) · pad 📱 태블릿 (js/tablet.js) · cal 📅 탁상 달력 = 벽걸이 달력 (도련 12-04) · 새 종류 = 기능 없음 */
-        const DK_CAN_OF = { lamp: ['turn', 'light'], clock: ['clock'], board: ['memo'], lights: ['rope'], peg: ['peg'], labeler: ['label'], digicam: ['camera'], printer: ['print'], tablet: ['pad'], deskcal: ['cal'], candle: ['turn', 'light'] };
         const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
         const dkItemOf = x => {                                                   // 상품 하나 → 소품 정보
             const P = x.P || {}, o = Object.assign({}, P.소품 && typeof P.소품 === 'object' ? P.소품 : {});
@@ -51,7 +48,7 @@
             if (x.u.목록) o.pic = x.u.목록; else delete o.pic;   // 🖼 샵 · 소품함 칸 그림 (책상 그림과 따로 · 장패드 = 정면)
             if (x.u.깔개) { const wh = (x.wh && x.wh.깔개) || [400, 400]; o.mat = { src: x.u.깔개, w: wh[0] / 2, h: wh[1] / 2 }; } else delete o.mat;   // 🍭 깔개 소품 무늬 = 다이어리 바탕 (2배 그림 · js/deskskin.js dsUnderDraw)   // 🗄 서랍 속 그림 (없으면 그림자 · js/desk.js dkDrawerPull)
             o.kind = String(o.kind).replace(/[\/\\'"<>`]/g, '').slice(0, 20);   // 🆕 새 종류 = 상품공방 폴더 이름 그대로 (도련 11-06 · 드라이브 폴더 · 보관함 칸 이름)
-            o.can = (DK_CAN_OF[o.kind] || []).slice();   // 🧩 기능 = 소품 종류로만 (도련 11-27 '현실처럼 · 기능을 섞지 않아요')
+            o.can = dkKindCan(o.kind);   // 🧩 기능 = 소품 종류로만 (js/deskdef.js DESK_KINDS)
             if (P.종류이름) o.kn = String(P.종류이름).slice(0, 12); if (P.종류아이콘) o.ki = String(P.종류아이콘).slice(0, 4);   // 🏪 샵 · 보관함 칸 이름 (새 종류)
             if (o.can.includes('rope')) o.bulbs = ((o.줄 && o.줄.그림) || []).map(g => g && x.u[g.f] ? { src: x.u[g.f], pv: g.pv, s: g.s } : null).filter(Boolean);   // 💡 전구줄 그림 (상품 폴더의 전구1 … · js/desklights.js)
             if (P.처음받기) delete o.nost; else o.nost = 1;
@@ -193,11 +190,10 @@
             DK.items = L; DK.seen = JSON.stringify(L);
         }
         /* 🗂 종류 폴더 파일 (js/coll.js) */
-        const dkDirOf = k => (typeof DESK_DIRS !== 'undefined' && DESK_DIRS[k]) || String(k || '');   // 🆕 종류 폴더 = 표에 있으면 그 이름 · 새 종류면 종류 이름 그대로 (도련 11-06)
-        const dkDirs = () => [...new Set((typeof DESK_DIRS !== 'undefined' ? Object.values(DESK_DIRS) : []).concat(DESK_ITEMS.map(d => dkDirOf(d.kind)).filter(Boolean)))];
+        const dkDirs = () => [...new Set(Object.values(DESK_KINDS).map(d => d.n).concat(DESK_ITEMS.map(d => dkKindName(d.kind)).filter(Boolean)))];   // 🗂 종류 이름들 (js/deskdef.js · 새 종류 = 종류 이름 그대로 · 도련 11-06)
         window.dkDirs = dkDirs;
-        const dkKN = k => ({ basket: '바구니' })[k] || (DESK_ITEMS.find(d => d.kind === k && d.kn) || {}).kn || dkDirOf(k);         // 소품함에 보일 종류 이름 (폴더는 '소품바구니' · 🧺 스티커 바구니와 헷갈리지 않게 · 도련 10-28)
-        const dkColl = id => { const c = dkCat(id); if (!(typeof collOf === 'function' && c && typeof DESK_DIRS !== 'undefined')) return null; const C = collOf(dirPath(DIRS.desk), '받은-'); C.noIdx = true; return C; };   // 🪑 소품 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 소품 / _목록N · 도련 11-07)
+        const dkKN = k => (DESK_ITEMS.find(d => d.kind === k && d.kn) || {}).kn || dkKindName(k);         // 소품함에 보일 종류 이름 (폴더는 '소품바구니' · 🧺 스티커 바구니와 헷갈리지 않게 · 도련 10-28)
+        const dkColl = id => { const c = dkCat(id); if (!(typeof collOf === 'function' && c)) return null; const C = collOf(dirPath(DIRS.desk), '받은-'); C.noIdx = true; return C; };   // 🪑 소품 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 소품 / _목록N · 도련 11-07)
         const dkAdding = new Set();                                                // 파일을 만드는 중인 소품 u (두 번 만들지 않게)
         /* 🔐 받은- 파일 내용은 스티커처럼 계정마다 다른 열쇠로 암호화 (도련 10-27 · 복사해도 하나 · 남의 것은 못 열어요 · js/own.js)
               파일 안에 고유 번호 u · 목록(소품 / _목록N · 암호화)에 있는 u 만 내 것 · 같은 u 는 하나만 */
@@ -857,7 +853,7 @@
         const deskShopList = () => (window.prodShelf ? prodShelf('책상소품') : []).map(dkItemOf).filter(Boolean).map(d => ({ id: d.id, name: d.name, src: d.pic || d.src, wall: !!d.wall, kind: d.kind, kn: d.kn, ki: d.ki }));   // 🏪 샵 = 늘 서버 모습 · kind = 코너 칸 (js/basket.js)
         /* 📦 소품 보관함 창 */
         /* 🗂 보관함 종류 칸 (도련 10-27 · 드라이브 종류 폴더와 같은 이름 : 서랍장 · 시계 · 책꽂이 … · 많아져도 찾기 쉽게) : 가진 종류만 · [이름 개수] */
-        const dkKinds = () => [...new Set((typeof DESK_DIRS !== 'undefined' ? Object.keys(DESK_DIRS) : []).concat(DESK_ITEMS.map(d => d.kind)))];   // 🆕 새 종류도 (도련 11-06)
+        const dkKinds = () => [...new Set(Object.keys(DESK_KINDS).concat(DESK_ITEMS.map(d => d.kind)))];   // 🆕 새 종류도 (도련 11-06 · js/deskdef.js)
         const dkKindOf = o => (dkCat(o.id) || {}).kind || '';
         function dkTabs(list, key, fn) {                                          // → { html, kind, rows } · key = DK 에 기억할 칸 이름
             const have = dkKinds().filter(k => list.some(o => dkKindOf(o) === k));
@@ -1117,7 +1113,7 @@
         }
         /* 앞뒤 : 아래쪽(앞)에 놓인 것이 앞 · 벽에 건 것은 늘 뒤 · 다른 소품 위에 올린 것은 그 소품 바로 앞 */
         /* 앞뒤 (도련 10-29 · 사실적으로) : 모든 소품 + 📔 다이어리 + 앞벽을 한 줄로 세워 차례대로 z
-           - 벽에 건 것 < 깔개 < 🗄 가구(DK_FURN · 도련 12-04) < 그 외 소품 · 다이어리 (같은 층끼리는 바닥이 아래일수록 앞 · 가구 · 선반 위에 올린 소품도 소품 층) · 소품 위에 올린 것 = 그 소품 바로 앞 (같은 면 위끼리는 바닥 순서)
+           - 벽에 건 것 < 깔개 < 🗄 가구(js/deskdef.js DESK_KINDS furn · 도련 12-04) < 그 외 소품 · 다이어리 (같은 층끼리는 바닥이 아래일수록 앞 · 가구 · 선반 위에 올린 소품도 소품 층) · 소품 위에 올린 것 = 그 소품 바로 앞 (같은 면 위끼리는 바닥 순서)
            - 담는 소품 안 = 담는 소품 → 안에 든 것(바닥 순서) → 앞벽 → 위에 올린 것 · 다이어리도 똑같이 (늘 맨 앞이 아니에요) */
         function deskZAll() { dkLayers(); }
         /* 🧺 넣을 수 있는 소품 (도련 10-29 · 사실적으로 · 자유롭게) : 소품 정보에 front(앞벽 마스크) + mouth(입구)가 있으면 = '담는 소품'
@@ -1145,7 +1141,6 @@
             return r ? r.y : y;
         }
         const dkItemBox = el => (el.classList.contains('wall') || dkIsBox(el)) ? null : dkBoxAt(parseFloat(el.style.left) + parseFloat(el.style.width) / 2, parseFloat(el.style.top) + parseFloat(el.style.height), el);
-        const DK_FURN = new Set(['drawer', 'riser', 'wallshelf', 'taperack', 'bookshelf']);   // 🗄 가구 (도련 12-04) : 서랍장 · 정리대 · 받침대 · 선반 · 마테 정리함 · 책꽂이 = 늘 다른 소품 · 다이어리 뒤 (같은 층끼리는 바닥 순서)
         function dkLayers() {
             const stg = document.getElementById('deskStage'); if (!stg) return;
             dkMatFollow(stg);
@@ -1155,7 +1150,7 @@
             items.forEach(el => { const b = dkItemBox(el); if (b) { par.set(el, { el: b, k: 'in' }); return; } const on = deskOn(el, surfs); if (on) par.set(el, { el: on.el, k: 'on' }); });
             const st = null;
             const keyMemo = new Map(), bOf = el => el === dy ? st.y : bot(el);
-            const lay = el => el.classList.contains('wall') ? -1 : el.classList.contains('flat') ? -.5 : DK_FURN.has(dkDef(el).kind) ? 0 : .5;   // 층 : 벽 < 🍭 깔개(flat · 책상 위 모든 것 밑) < 🗄 가구 < 그 외 소품 · 다이어리
+            const lay = el => el.classList.contains('wall') ? -1 : el.classList.contains('flat') ? -.5 : dkKindFurn(dkDef(el).kind) ? 0 : .5;   // 층 : 벽 < 🍭 깔개(flat · 책상 위 모든 것 밑) < 🗄 가구 < 그 외 소품 · 다이어리
             const key = (el, d) => {                                              // 사전 순서로 비교하는 자리 열쇠
                 if (keyMemo.has(el)) return keyMemo.get(el);
                 const p0 = d < 6 ? par.get(el) : null, p = p0 && !(p0.k === 'on' && lay(el) === .5 && lay(p0.el) < .5) ? p0 : null;   // 🪵 가구 · 선반 위에 올린 소품 = 그 가구 순서를 따르지 않고 소품 층 (도련 12-04 · 위에 걸린 선반의 소품이 아래 선반 뒤로 가던 것)
@@ -1742,18 +1737,10 @@
             return L;
         };
         const dkdOn = h => h && (h.classList.contains('modal') ? (h.style.display === 'flex' || h.style.display === 'block') : !h.hidden);
-        /* 🗄 서랍 여는 모양 하나로 (도련 12-05 '앞으로 빼는 것 · 옆으로 여는 것 · 왼쪽 · 오른쪽') : 상품 '소품.open' = 칸마다 'pull' · 'left' · 'right' (쉼표로 · 하나만 쓰면 모든 칸 · 없으면 pull)
-             pull = 앞판이 앞으로 (조금 아래로 · 조금 크게) · left = 🚪 왼쪽 경첩 문 · right = 🚪 오른쪽 경첩 문 · 새 모양 = 여기 한 줄
-             f = 열린 만큼 0 ~ 1 · drag = 끄는 쪽 [x, y] (그 쪽으로 끌면 열려요) · len = 다 열릴 때까지 끄는 길이 (칸 크기 배) */
-        const DKD_WAY = {
-            pull: { cls: '', tf: f => `translateY(${16 * f}%) scale(${1 + .06 * f})`, drag: [0, 1], len: .55 },
-            left: { cls: ' door left', tf: f => `perspective(700px) rotateY(${-68 * f}deg)`, drag: [-1, 0], len: .62 },
-            right: { cls: ' door right', tf: f => `perspective(700px) rotateY(${68 * f}deg)`, drag: [1, 0], len: .62 }
-        };
+        /* 🗄 서랍 여는 모양 = js/deskdef.js DKD_WAY (상품 '소품.open' · 칸마다 pull · left · right · 상품공방과 같은 표 · 도련 12-05) */
         const dkdWay = (el, r) => {                                              // 이 칸이 여는 모양
             const o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id), S = (c && c.slots) || [];
-            const L = String((c && c.open) || '').split(',').map(t => t.trim()), i = S.findIndex(q => q.join(',') === r.join(','));
-            const w = L.length > 1 ? L[i] : L[0]; return DKD_WAY[w] ? w : 'pull';
+            return dkdWayOf(c && c.open, S.findIndex(q => q.join(',') === r.join(',')));
         };
         function dkdMake(el, r) {                                               // 앞판 · 서랍 속 만들기 (아직 닫힌 모습) → D
             const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img) return null;
@@ -1883,7 +1870,7 @@
         function deskItemHtml(it, p) {
             const st = `left:${p.x}px;top:${p.y}px;width:${it.w}px;height:${it.h}px`, cls = 'desk-item' + (it.wall ? ' wall' : '') + (it.flat ? ' flat' : '') + (p.fl && dkFlipOk(it) ? ' dk-fl' : '');   // ↔ 좌우 바꾼 소품 (그림만 · 바늘은 그대로)
             let over = '';
-            if (it.clock && (it.can || []).includes('clock')) {                     // 🕰 바늘 (소품 종류 기능 clock · DK_CAN_OF) (지금 시각 · deskTick)
+            if (it.clock && (it.can || []).includes('clock')) {                     // 🕰 바늘 (소품 종류 기능 clock · js/deskdef.js) (지금 시각 · deskTick)
                 const c = it.clock, d = c.r * 2, hh = d * it.w / it.h;
                 over = `<svg class="dk-hands" viewBox="-50 -50 100 100" aria-hidden="true" style="left:${c.cx}%;top:${c.cy}%;width:${d}%;height:${hh}%"><line class="hr" x1="0" y1="6" x2="0" y2="-24"/><line class="mn" x1="0" y1="8" x2="0" y2="-38"/><line class="sc" x1="0" y1="10" x2="0" y2="-41"/><circle r="4.5"/></svg>`;
             }
@@ -2409,7 +2396,7 @@
             }
         }
         /* ↔ 좌우 바꾸기 (도련 10-31 · 11-03) : 현실에서 물건을 돌려 놓는 것 (그림 뒤집기가 아니에요) · 돌릴 수 있는 종류만 = DK_TURN (지금 🪔 스탠드) · 저장 fl: 1 */
-        /* ↔ 돌릴 수 있는 소품 = 기능 turn (스탠드 · DK_CAN_OF · 뒤집기가 아니에요 · 불빛도 돌린 쪽으로) */
+        /* ↔ 돌릴 수 있는 소품 = 기능 turn (스탠드 · js/deskdef.js · 뒤집기가 아니에요 · 불빛도 돌린 쪽으로) */
         const dkFlipOk = c => !!c && Array.isArray(c.can) && c.can.includes('turn');
         function deskFlip() {
             const el = DK.sel, o = el && DK.items.find(x => x.u === el.dataset.u); if (!o || !dkFlipOk(dkCat(o.id))) return;
