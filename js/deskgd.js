@@ -332,9 +332,10 @@
            전체 = 종류마다 돌아가며 하나씩 (필기구 · 가위 · 테이프 · 자 · 다시 필기구 …) · 칸막이 안 = 최근에 넣은 것부터 (dkwAtPut 기록 차례)
            서랍 안 = js/desk.js dkShelf (첫 줄부터 · 3줄까지 보이고 넘으면 슬라이더로 내려요 · 끌면 꺼내기 · 보이는 만큼만 그려요 · 책 서랍과 같은 것 · 1363) */
         const dkwKindName = id => dkwIsPen(id) ? '필기구' : ((GD_CAB.find(x => x[0] === cabGOf(id)) || [])[1] || '문구');   // 🗂 걸러 보기 = 문구 종류 하나씩 (도련 11-20 · 1362 · 예전 = 상품 '서랍칸' 묶음 이름)
-        function dkwTrayList() {                                                  // → { cats: [[이름, [id 최근 먼저]]], all: 전체 차례 }
-            const at = dkwAt(), mine = new Set(dkwHere(DKW.place)), rank = new Map(dkwOwnAll().map((id, i) => [id, i]));
-            const ids = Object.keys(at).filter(id => at[id] === DKW.place && mine.has(id) && !dkwOut(id)).reverse();   // ✋ 밖에 나온 문구는 서랍에 없어요 (도련 11-11)
+        function dkwTrayList(place) {                                             // → { cats: [[이름, [id 최근 먼저]]], all: 전체 차례 } · place = 그 서랍 (없으면 지금 열린 서랍 · 🔍 투명 칸도 같은 차례)
+            place = place || DKW.place;
+            const at = dkwAt(), mine = new Set(dkwHere(place)), rank = new Map(dkwOwnAll().map((id, i) => [id, i]));
+            const ids = Object.keys(at).filter(id => at[id] === place && mine.has(id) && !dkwOut(id)).reverse();   // ✋ 밖에 나온 문구는 서랍에 없어요 (도련 11-11)
             const M = new Map();
             ids.forEach(id => { const sn = dkwKindName(id); if (!M.has(sn)) M.set(sn, []); M.get(sn).push(id); });
             const cats = [...M].sort((x, y) => Math.min(...x[1].map(i => rank.get(i))) - Math.min(...y[1].map(i => rank.get(i))));
@@ -573,7 +574,7 @@
         setInterval(() => { try { dkwBackPaint(); } catch (er) {} }, 600);         // 꺼내고 치울 때 · 다이어리를 펴고 접을 때 (가벼워요)
         addEventListener('resize', () => { try { dkwBackPaint(); } catch (er) {} });
         window.dkwCupOpen = dkwCupOpen; window.dkwDeskPaint = dkwDeskPaint; window.dkwDeskSoon = () => dkwDeskSoon(); window.dkwTrayOpen = dkwTrayOpen; window.dkwClose = dkwClose; window.dkwUse = dkwUse; window.dkwOpenFor = dkwOpenFor; window.dkwAtPut = dkwAtPut; window.dkwHere = dkwHere; window.dkwCanCup = dkwCanCup; window.dkwNameOf = dkwOutName; window.dkwAtMove = (a, b) => { const m = dkwAt(); let ch = false; Object.keys(m).forEach(id => { if (m[id] === a) { m[id] = b; ch = true; } }); if (ch) { dkwAtSet(m); dkwDeskSoon(); } }; window.dkwOut = dkwOut; window.DKW_MAX = DKW_MAX;
-        window.dkwSeeArt = (p, n) => dkwHere(p).filter(id => !dkwOut(id)).reverse().slice(0, n).map(id => ({ a: dkwArt(id), pen: dkwIsPen(id) }));   // 🔍 투명 서랍 칸 = 최근에 넣은 문구 n 개 그림 (js/deskdrawer.js dkSeePaint)
+        window.dkwSeeArt = (p, n) => dkwTrayList(p).all.slice(0, n).map(id => ({ a: dkwArt(id), pen: dkwIsPen(id) }));   // 🔍 투명 서랍 칸 = 서랍 창 '전체' 차례 그대로 앞 n 개 그림 (js/deskdrawer.js dkSeePaint · 도련 12-07)
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskgd'] = true;
