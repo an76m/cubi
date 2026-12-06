@@ -196,6 +196,7 @@
            🛟 로그인했는데 받은 권 목록이 없으면 = 먼저 권 폴더를 봐요 (있으면 되살리기 · 없으면 처음 선물 · 도련 11-05) */
         function dyySync() {
             if (!dyoHas()) {
+                if (window.PROD_OFF) return;                                     // 🛟 상품 서버가 없으면 처음 선물 · 되살리기는 쉬어요 (빈 목록으로 권을 걸러 빈 목록을 저장하지 않게 · 도련 12-07)
                 if (!dyyOnline() || drive.newbie) dyyGift();                     // 👤 게스트 = 이 기기 목록만 · 🆕 처음 온 다꾸러 = 뒤지지 않고 바로 선물
                 else if (!dyyBusy) {
                     dyyBusy = true;

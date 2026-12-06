@@ -163,7 +163,7 @@
          미리보기 = 기본상품 목록 (basicKit · 서버) 에서 그 종이의 첫 그림 주소로 찾아요 · 목록을 아직 안 받았으면 한 번 받고 다시 그려요 */
     let BK_PV = null, BK_PVW = false;
     const bkPvOf = e => {
-        if (!(e.k === 'seal' || e.k === 'piece') || !Array.isArray(e.us) || !e.us.length) return null;
+        if (!(e.k === 'seal' || e.k === 'piece') || !Array.isArray(e.us) || !e.us.length || window.PROD_OFF) return null;   // 🛟 상품 서버가 없으면 = 서랍 창 카드 (그림이 안 나오면 bkImgFail = 드라이브 종이 파일)
         if (!BK_PV) { if (!BK_PVW && window.basicKit) { BK_PVW = true; basicKit().then(K => { const M = new Map(); [K.sheets || []].concat(Object.values(K.kits || {})).forEach(L => L.forEach(x => { if (x && x.pv && x.us && x.us[0]) M.set(x.us[0], x.pv); })); BK_PV = M; if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => {}); } return null; }
         return BK_PV.get(e.us[0]) || null;
     };

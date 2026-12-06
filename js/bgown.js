@@ -51,7 +51,7 @@
             bgoP = (async () => {
                 await keyFileLoad('bgown');
                 if (gen !== drive.gen) return false;
-                if (!bgoHas()) { if (drive.newbie) bgoGift(); else await bgoRescue(); }
+                if (!bgoHas() && !window.PROD_OFF) { if (drive.newbie) bgoGift(); else await bgoRescue(); }   // 🛟 상품 서버가 없으면 처음 선물 · 되살리기는 쉬어요 (도련 12-07)
                 if (gen !== drive.gen) return false;
                 for (const it of bgoOwned().filter(x => !x.c && !x.g)) await bgoFile(it, 'basic');   // 파일이 아직 없는 것 (예전에 받은 것도) → 배경지 폴더에
                 return true;

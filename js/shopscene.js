@@ -141,6 +141,7 @@
         /* 🚪 → 🩷 → 🏪 */
         const shopDoorSrc = () => UI.tall() ? SHOP_PH.door.img : 'img/shop-door.webp?v=53bdb831d2';   // 🚪 가게 문 그림 (📱 = 세로 문)
         function shopSceneOpen() {
+            if (window.PROD_OFF) { if (window.showMsg) showMsg('🏪 상품 서버에 연결하지 못해서<br>기본상품점이 잠시 쉬어요<br><span style="font-size:12px;color:#777;">가진 것은 그대로 쓸 수 있어요</span>'); return; }   // 🛟 도련 12-07
             if (!shopData() || (UI.tall() && !shopData()[' ph'])) { if (window.showMsg) showMsg('🏪 기본상품점을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품점 창은 영구 삭제 · 도련 11-10)
             if (SC.on || SC.busy) return;
             SC.busy = true; picReady(shopDoorSrc()).then(() => { SC.busy = false; shopSceneIn(); });   // ⏳ 문 그림이 준비되면 = 문째로 한꺼번에 (도련 11-23 · js/util.js)

@@ -11,6 +11,7 @@
     window.schedTask = (name, fn) => { if (typeof fn === 'function' && !S.list.some(x => x.name === name)) S.list.push({ name, fn }); };
     async function run() {
         if (S.busy) { S.again = true; return; }
+        if (window.PROD_OFF) return;                                         // 🛟 상품 서버가 없으면 스케줄은 쉬어요 (빈 상품 목록으로 점검하면 가진 것을 잘못 고쳐요 · 다음에 켤 때 · 도련 12-07)
         S.busy = true; S.again = false; clearTimeout(S.t);
         let left = [];
         try {

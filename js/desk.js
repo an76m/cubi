@@ -272,6 +272,7 @@
         /* 드라이브를 읽은 뒤 : 소품 · 문구 목록이 아직 없으면 → 되살리기 (백업 · 백업 속 선물 · 소품 · 문구 폴더) · 아무것도 없으면 처음 선물 (책상 소품 모두 + 문구 모두) */
         let giftBusy = false;
         async function giftEnsure() {
+            if (window.PROD_OFF) return;                                          // 🛟 상품 서버가 없으면 처음 선물 · 되살리기는 쉬어요 (빈 상품 목록으로 판단하면 가진 것을 잘못 덮어써요 · 도련 12-07)
             if (DK.partial && drive.deskLocked) { dkOwnReady().catch(() => {}); return; }   // 💤 배치.json 을 못 열었어요 → 먼저 가진 것 목록을 읽고 (읽은 뒤 다시 와요)
             if (DK.posLost) DK.posLost = false;                                    // 📍 자리만 잃었어요 (배치.json 이 없어짐) = 가진 것은 목록 그대로 · 모두 보관함에 (백업 없음 · 도련 11-17)
             let gdNull = window.gdOwnList ? gdOwnList() === null : false;
