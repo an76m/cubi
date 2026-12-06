@@ -300,4 +300,13 @@ function memIdb(name) {
     };
 }
 window.memIdb = memIdb;
+/* 🗃 이 기기 작은 보관함 (도련 12-07 · 기기에만 기억 · 드라이브 요청 없음) : idbKV(이름) → { get(키), put(키, 값) } (값 = Blob · 글자 · 객체 · IndexedDB 그대로 · 못 열면 조용히 없음)
+     · 🏷️ 서버 없을 때 씰 미리보기 (js/basket.js bkSeeCards) · 새로 기기 기억이 필요하면 이것을 써요 */
+function idbKV(name) {
+    let P = null;
+    const db = () => P || (P = new Promise(ok => { try { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore('v'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));
+    const go = (mode, fn) => db().then(d => d ? new Promise(ok => { try { const q = fn(d.transaction('v', mode).objectStore('v')); q.onsuccess = () => ok(q.result); q.onerror = () => ok(undefined); } catch (e) { ok(undefined); } }) : undefined);
+    return { get: k => go('readonly', s => s.get(k)), put: (k, v) => go('readwrite', s => s.put(v, k)) };
+}
+window.idbKV = idbKV;
 

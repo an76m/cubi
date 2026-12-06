@@ -129,12 +129,12 @@
     /* 🚨 상품 서버 그림이 안 나와요 (도련 11-20 · 길 두 개) : 그 종이 파일(드라이브 · 받은 그때 그림 원본)에서 같은 칸 그림으로 · 썸네일은 만들지 않아요 (원본을 그대로 작게)
          · 종이 하나 = 한 번만 읽어요 (이 창 기억 · 다시 켜도 ⚡ js/drcache.js 가 기억) · 그래도 없으면 숨겨요 */
     const BK_EMG = new Map();
+    const bkSheetImgs = id => { if (!BK_EMG.has(id)) BK_EMG.set(id, window.ownSheetImgs ? ownSheetImgs(id).then(r => (r && r.imgs) || []).catch(() => []) : Promise.resolve([])); return BK_EMG.get(id); };   // 종이 하나 = 한 번만 읽어요 (🚨 서랍 창 · 🔍 투명 칸 미리보기 같이)
     window.bkImgFail = im => {
         const c = im && im.closest('[data-id]'), i = im ? +im.dataset.i : NaN;
         if (!c || !(i >= 0) || im.dataset.emg || !window.ownSheetImgs) { if (im) im.style.visibility = 'hidden'; return; }
         im.dataset.emg = '1'; const id = c.dataset.id;
-        if (!BK_EMG.has(id)) BK_EMG.set(id, ownSheetImgs(id).then(r => (r && r.imgs) || []).catch(() => []));
-        BK_EMG.get(id).then(L => { if (L[i]) im.src = L[i]; else im.style.visibility = 'hidden'; });
+        bkSheetImgs(id).then(L => { if (L[i]) im.src = L[i]; else im.style.visibility = 'hidden'; });
     };
     function bkCard(e) {
         const back = abBackCells(e.id), used = new Set((e.u || []).filter(i => !back.includes(i)).concat(abRelPend(e.id))), cols = Math.ceil(Math.sqrt(e.n)), x = e.x || {}, q = e.q0 ? Math.max(.08, e.q / e.q0) : 1;
@@ -156,7 +156,7 @@
     /* 🖼️ 묶음 미리보기 한 칸 (포장기 p/ 한 파일 = 시트 8장 세로로 · 내 칸만 잘라 보여요 · 🏪 샵 카드 · 🔍 투명 서랍 칸 같이) */
     const pvSvgHtml = p => `<svg class="sh-pv" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><svg width="${p.w}" height="${p.h}"><image href="${esc(p.u)}" x="0" y="${-p.y}" width="${p.w}" height="${p.H}"/></svg></svg>`;
     /* 🔍 투명 서랍 칸 (도련 12-07 · js/deskdrawer.js dkSeePaint) : 그 종류 서랍 종이 n 장
-         🏷️ 씰 · 🧩 조각 = 상품의 진열대 미리보기 한 칸 (pvSvgHtml · 시트 모습 그대로 작은 그림 한 장 · 그림 16장을 다시 그리지 않아요 · 도련 12-07) · 미리보기가 없으면 (🎬 움직이는 그림 · 내가 만든 씰) 서랍 창 카드
+         🏷️ 씰 · 🧩 조각 = 상품의 진열대 미리보기 한 칸 (pvSvgHtml · 시트 모습 그대로 작은 그림 한 장 · 그림 16장을 다시 그리지 않아요 · 도련 12-07) · 🛟 서버가 없으면 = 이 기기가 그린 미리보기 (bkLocalPv) · 미리보기가 없으면 (🎬 움직이는 그림 · 내가 만든 씰) 서랍 창 카드
          🎀 마테 = 롤 · 떡메 · 메모지 · 속지 = 종이 (서랍 창 카드 그대로 bkCard · 원래 그림 한 장)
          목록 = 그 종류 스티커 목록 (ownPeek) · 아직 안 읽었으면 🎀 마테 정리함처럼 그 종류만 한 번 읽고 (ownOpen 'keep' = 서랍 열기와 같은 길 · 켤 때 '바뀐 것 묻기'로 이 기기 기억 drcache 에서 · 도련 12-07) 다시 그려요 · 그 사이 = null (부르는 곳이 대표 그림)
          스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터
@@ -173,11 +173,31 @@
         if (!who || !window.ownOpen || BK_SEE_LD.has(key)) return; BK_SEE_LD.add(key);
         window.ownOpen('keep', k).then(() => { if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => BK_SEE_LD.delete(key));
     };
+    /* 🛟 서버가 없을 때 씰 · 조각 미리보기 (도련 12-07 '상품공방이 만들 수 있으면 앱도' · '기기에 기억') : 드라이브 종이 파일 그림 (bkSheetImgs · 처음 한 번) → 포장기 pvLay 와 같은 모양
+         (흰 종이 · 배치대로 · 가로 240) 한 장 → 이 기기에만 기억 (idbKV 'malang-pv' · 계정|종이 id · 드라이브에 안 올려요 · 다음엔 요청 0) · 기기를 바꾸면 그 기기가 한 번 다시 그려요 */
+    const BK_LPV = new Map(), BK_LPVW = new Set(), bkPvDb = window.idbKV ? idbKV('malang-pv') : null;
+    const bkPvWho = () => { const m = window.ownMode ? window.ownMode() : ''; return m === 'drive' ? (typeof COLL !== 'undefined' && COLL.who) || '' : m; };
+    const bkLocalPv = e => {
+        if (!(e.k === 'seal' || e.k === 'piece') || !e.L || !Array.isArray(e.L.b)) return null;
+        const key = bkPvWho() + '|' + e.id; if (BK_LPV.has(key)) return BK_LPV.get(key);
+        if (!BK_LPVW.has(key) && bkPvDb) { BK_LPVW.add(key); (async () => {
+            const keep = b => { const W = 240, H = Math.round(W / (+e.L.r || .7)); BK_LPV.set(key, { u: URL.createObjectURL(b), y: 0, h: H, H, w: W }); if (window.dkSeeSoon) dkSeeSoon(); };
+            const had = await bkPvDb.get(key); if (had instanceof Blob) { keep(had); return; }
+            const L = await bkSheetImgs(e.id); if (!L.length) return;
+            const W = 240, H = Math.round(W / (+e.L.r || .7)), c = document.createElement('canvas'); c.width = W; c.height = H;
+            const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+            for (let i = 0; i < e.L.b.length; i++) { const b = e.L.b[i]; if (!b || !L[i]) continue; const im = new Image(); im.crossOrigin = 'anonymous'; im.src = L[i]; try { await im.decode(); g.drawImage(im, b[0] * W, b[1] * H, b[2] * W, b[3] * H); } catch (x) {} }
+            const bl = await new Promise(ok => c.toBlob(ok, 'image/webp', .86)); if (!bl) return;
+            bkPvDb.put(key, bl); keep(bl);
+        })().catch(() => {}); }
+        return null;
+    };
     window.bkSeeCards = (k, n) => {
         const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) { bkSeeLoad(k); return null; }
         const pl = bkPlaced(p.album || {}), H = bkHold();
         return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => {
-            const v = bkPvOf(e); if (v) return { h: `<span class="dks-pv">${pvSvgHtml(v)}</span>`, k: e.k, r: v.w / v.h, pv: 1 };
+            const v = bkPvOf(e) || (window.PROD_OFF ? bkLocalPv(e) : null); if (v) return { h: `<span class="dks-pv">${pvSvgHtml(v)}</span>`, k: e.k, r: v.w / v.h, pv: 1 };
+            if (window.PROD_OFF && (e.k === 'seal' || e.k === 'piece') && e.L) return { h: '<span class="dks-pv"></span>', k: e.k, r: +e.L.r || .7, pv: 1 };   // 🛟 미리보기를 그리는 동안 = 흰 종이 (다 그리면 다시 그려요)
             return { h: bkCard(e), k: e.k, r: e.L && +e.L.r > 0 ? +e.L.r : 0 };
         });
     };
