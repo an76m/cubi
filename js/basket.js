@@ -195,7 +195,8 @@
     window.bkSeeCards = (k, n) => {
         const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) { bkSeeLoad(k); return null; }
         const pl = bkPlaced(p.album || {}), H = bkHold();
-        return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => {
+        return p.list.filter(e => e.k === k && !pl.has(e.id) && !DS.m.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0))   // 🗂️ 페이지에 꺼내 둔 종이도 빼요 (서랍 창 abSplit 과 같은 잣대 · 도련 12-07)
+            .slice(-n).reverse().map(e => {
             const v = bkPvOf(e) || (window.PROD_OFF ? bkLocalPv(e) : null); if (v) return { h: `<span class="dks-pv">${pvSvgHtml(v)}</span>`, k: e.k, r: v.w / v.h, pv: 1 };
             if (window.PROD_OFF && (e.k === 'seal' || e.k === 'piece') && e.L) return { h: '<span class="dks-pv"></span>', k: e.k, r: +e.L.r || .7, pv: 1 };   // 🛟 미리보기를 그리는 동안 = 흰 종이 (다 그리면 다시 그려요)
             return { h: bkCard(e), k: e.k, r: e.L && +e.L.r > 0 ? +e.L.r : 0 };
@@ -1904,7 +1905,7 @@
     window.bkDrawerKind = () => vis('basketKindModal') && B.view === 'bin' ? B.kind : '';   // 🗄️ 지금 열린 스티커 · 마테 서랍 종류 ('' = 없음 · js/deskmove.js 넣기 · 도련 11-12)
     window.dsMoveId = (id, x, y) => { const d = DS.m.get(id); if (d) dsMove(d, x, y); };   // ✋ 꺼낸 것을 손 · 날아오기로 옮겨요 (js/desktape.js)                                      // ✋ 제자리로 (바구니 · 서랍)
     function dsDrop(id) {
-        const d = DS.m.get(id); if (!d) return; if (DS.act === id) dsShut(); dsRewind(d); d.el.remove(); DS.m.delete(id); DS.c.delete(id); DS.v.delete(id); if (window.dktPaint) dktPaint();   // 🎀 마테 정리함 롤이 다시 또렷하게
+        const d = DS.m.get(id); if (!d) return; if (DS.act === id) dsShut(); dsRewind(d); d.el.remove(); DS.m.delete(id); DS.c.delete(id); DS.v.delete(id); if (window.dktPaint) dktPaint(); if (window.dkSeeSoon) dkSeeSoon();   // 🔍 투명 칸에 다시 (도련 12-07)   // 🎀 마테 정리함 롤이 다시 또렷하게
         if (vis('basketKindModal') && B.view === 'bin') { abSplit(); B.sig = bkSig(); bkDraw(); }   // 치운 종이는 바구니로 돌아와요
     }
     function dsTake(id, at, keep) {                                          // 다이어리를 안 열어도 꺼내 놓을 수 있어요 (도련 11-05 · 떼어 붙일 때만 다이어리가 열려 있어야 해요 · bkOpenSheet)
@@ -1913,7 +1914,7 @@
         if (!d) {
             const n = DS.m.size;
             d = { id, el: document.createElement('div'), x: innerWidth * .3 + (n % 5) * 26, y: innerHeight * .32 + (n % 5) * 30 };
-            d.el.className = 'dsk'; d.el.dataset.id = id; dsLayer().appendChild(d.el); DS.m.set(id, d); dsWire(d);
+            d.el.className = 'dsk'; d.el.dataset.id = id; dsLayer().appendChild(d.el); DS.m.set(id, d); dsWire(d); if (window.dkSeeSoon) dkSeeSoon();   // 🔍 꺼낸 종이 = 투명 칸에서도 빠져요 (도련 12-07 '문구 · 다이어리처럼')
         }
         if (at) { d.x = at.x; d.y = at.y; }
         dsPaint(d); dsFront(d); dsPrep(id).catch(() => {});
