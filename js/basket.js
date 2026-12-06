@@ -158,7 +158,8 @@
     /* 🔍 투명 서랍 칸 (도련 12-07 · js/deskdrawer.js dkSeePaint) : 그 종류 서랍 종이 n 장
          🏷️ 씰 · 🧩 조각 = 상품의 진열대 미리보기 한 칸 (pvSvgHtml · 시트 모습 그대로 작은 그림 한 장 · 그림 16장을 다시 그리지 않아요 · 도련 12-07) · 미리보기가 없으면 (🎬 움직이는 그림 · 내가 만든 씰) 서랍 창 카드
          🎀 마테 = 롤 · 떡메 · 메모지 · 속지 = 종이 (서랍 창 카드 그대로 bkCard · 원래 그림 한 장)
-         목록 = 이 기기에 이미 읽은 것만 (ownPeek · 드라이브 요청 0) · 아직 안 읽었으면 null (부르는 곳이 대표 그림) · 스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터
+         목록 = 그 종류 스티커 목록 (ownPeek) · 아직 안 읽었으면 🎀 마테 정리함처럼 그 종류만 한 번 읽고 (ownOpen 'keep' = 서랍 열기와 같은 길 · 켤 때 '바뀐 것 묻기'로 이 기기 기억 drcache 에서 · 도련 12-07) 다시 그려요 · 그 사이 = null (부르는 곳이 대표 그림)
+         스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터
          미리보기 = 기본상품 목록 (basicKit · 서버) 에서 그 종이의 첫 그림 주소로 찾아요 · 목록을 아직 안 받았으면 한 번 받고 다시 그려요 */
     let BK_PV = null, BK_PVW = false;
     const bkPvOf = e => {
@@ -166,8 +167,14 @@
         if (!BK_PV) { if (!BK_PVW && window.basicKit) { BK_PVW = true; basicKit().then(K => { const M = new Map(); [K.sheets || []].concat(Object.values(K.kits || {})).forEach(L => L.forEach(x => { if (x && x.pv && x.us && x.us[0]) M.set(x.us[0], x.pv); })); BK_PV = M; if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => {}); } return null; }
         return BK_PV.get(e.us[0]) || null;
     };
+    const BK_SEE_LD = new Set();                                               // 읽기 시작한 종류 (계정마다 한 번)
+    const bkSeeLoad = k => {
+        const m = window.ownMode ? window.ownMode() : '', who = m === 'drive' ? (typeof COLL !== 'undefined' && COLL.who) || '' : m, key = who + '|' + k;   // 로그인이 끝나기 전엔 읽지 않아요 (js/desktape.js who 와 같은 잣대)
+        if (!who || !window.ownOpen || BK_SEE_LD.has(key)) return; BK_SEE_LD.add(key);
+        window.ownOpen('keep', k).then(() => { if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => BK_SEE_LD.delete(key));
+    };
     window.bkSeeCards = (k, n) => {
-        const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) return null;
+        const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) { bkSeeLoad(k); return null; }
         const pl = bkPlaced(p.album || {}), H = bkHold();
         return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => {
             const v = bkPvOf(e); if (v) return { h: `<span class="dks-pv">${pvSvgHtml(v)}</span>`, k: e.k, r: v.w / v.h, pv: 1 };
