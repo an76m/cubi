@@ -296,12 +296,14 @@
             const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img || !c) return null;
             const S = c.slots || [], si = S.findIndex(q => q.join(',') === r.join(',')), F = si >= 0 ? dkdFronts(c, si) : [{ r, way: 'pull', self: 1 }];
             const pct = q => { const W = q[2] - q[0], H = q[3] - q[1]; return { box: `left:${q[0]}%;top:${q[1]}%;width:${W}%;height:${H}%`, crop: `left:${-q[0] / W * 100}%;top:${-q[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%` }; };
-            const ss = dkdUnder(c, F), seeOn = !!(c.glass && ss.some(s => dkSeeOf(c.see, s))), holes = [], frs = [], ins = [];
+            const gl = c.door || c.glass, ss = dkdUnder(c, F), seeOn = !!(gl && ss.some(s => dkSeeOf(c.see, s))), holes = [], frs = [], ins = [];
             F.forEach(f => {                                                    // 판마다 : 서랍 속 (원래 자리) + 앞판 (그림을 잘라 · 🔍 유리도 그 판만큼)
-                const wy = DKD_WAY[f.way], p = pct(f.r);
-                const hole = document.createElement('i'); hole.className = 'dkd-hole' + wy.cls; hole.style.cssText = p.box + (c.inside ? `;background-image:url("${c.inside}")` : ''); holes.push(hole);
+                const wy = DKD_WAY[f.way], p = pct(f.r), lay = !!c.door && f.way !== 'pull';   // 🚪 문 그림 따로 (도련 12-07) = 여닫이 판은 문 그림만 열리고 뒤는 서랍속 그림 (선반) · 빼는 서랍은 예전처럼
+                const hole = document.createElement('i'); hole.className = 'dkd-hole' + wy.cls + (lay ? ' lay' : '');
+                hole.style.cssText = p.box + (c.inside && !c.door ? `;background-image:url("${c.inside}")` : ''); if (lay) hole.innerHTML = `<img src="${htmlEsc(c.inside)}" alt="" draggable="false" style="${p.crop}">`; holes.push(hole);
                 const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = p.box; fr.dataset.ss = ' ' + ss.join(' ') + ' ';
-                fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="${p.crop}">` + (seeOn ? `<img class="dks-g" src="${htmlEsc(c.glass)}" alt="" draggable="false" style="${p.crop}">` : '');
+                fr.innerHTML = lay ? `<img src="${htmlEsc(c.door)}" alt="" draggable="false" style="${p.crop}">`
+                    : `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="${p.crop}">` + (seeOn && !c.door ? `<img class="dks-g" src="${htmlEsc(gl)}" alt="" draggable="false" style="${p.crop}">` : '');
                 frs.push({ fr, way: f.way });
             });
             const move = F.length === 1 && F[0].self && F[0].way === 'pull';   // 빼는 서랍 = 든 물건이 앞판과 같이 · 🚪 문 · 판 = 든 물건은 안에 그대로 (서랍 속 위)
@@ -441,13 +443,14 @@
             document.querySelectorAll('#deskStage .desk-item').forEach(el => {
                 el.querySelectorAll(':scope > .dks').forEach(x => x.remove());
                 const u = el.dataset.u, o = DK.items.find(x => x.u === u), c = o && dkCat(o.id), img = el.querySelector(':scope > img');
-                if (!c || !c.glass || !c.slots || !img) return;
+                const gl = c && (c.door || c.glass); if (!gl || !c.slots || !img) return;   // 🚪 문 그림 따로 = 서랍속 → 든 물건 → 문 그림 (도련 12-07)
                 const Z = dkHomes()[u] || [], eh = parseFloat(el.style.height) || el.offsetHeight, ew = parseFloat(el.style.width) || el.offsetWidth, L = [];
                 c.slots.forEach((r, s) => {
                     if (!dkSeeOf(c.see, s)) return;
                     const W = r[2] - r[0], H = r[3] - r[1], z = Z.find(e => e.s === s), b = document.createElement('i');
                     b.className = 'dks'; b.dataset.s = s; b.style.cssText = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
-                    b.innerHTML = `<b class="dks-in">${dksInner(u, s, z && z.k, eh * H / 100 * .84, ew * W / 100 * .9)}</b><img class="dks-g" src="${htmlEsc(c.glass)}" alt="" draggable="false" crossorigin="anonymous" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
+                    const cp = `left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%`;
+                    b.innerHTML = (c.door ? `<img class="dks-g" src="${htmlEsc(c.inside)}" alt="" draggable="false" style="${cp}">` : '') + `<b class="dks-in">${dksInner(u, s, z && z.k, eh * H / 100 * .84, ew * W / 100 * .9)}</b><img class="dks-g" src="${htmlEsc(gl)}" alt="" draggable="false" crossorigin="anonymous" style="${cp}">`;
                     if (el.querySelector(`:scope > .dkd-front[data-ss~="${s}"]`)) b.style.visibility = 'hidden';   // 지금 열린 칸 = 앞판이 들고 있어요
                     L.push(b);
                 });

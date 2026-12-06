@@ -4062,6 +4062,7 @@ html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { displ
 .dkd-front.open { filter: drop-shadow(0 10px 8px rgba(80, 30, 50, .35)); }   /* 🗄 열린 만큼 = js/desk.js DKD_WAY (style.transform · 도련 12-05) */
 .dkd-hole.door { border-radius: 3%; background: linear-gradient(90deg, #4a2a36, #7a5060 70%, #8a5d6b); box-shadow: inset 8px 0 14px rgba(0, 0, 0, .45); }   /* 🚪 여닫이 문 (상품 '소품.open' left · right · js/desk.js DKD_WAY) */
 .dkd-hole.door.right { background: linear-gradient(270deg, #4a2a36, #7a5060 70%, #8a5d6b); box-shadow: inset -8px 0 14px rgba(0, 0, 0, .45); }
+.dkd-hole.lay { overflow: hidden; background: none; box-shadow: none; border-radius: 0; } .dkd-hole.lay > img { position: absolute; max-width: none; pointer-events: none; }   /* 🚪 문 그림 따로 (상품 '문' + '서랍속' · 도련 12-07) = 문 뒤 = 서랍속 그림 그대로 */
 .dkd-front.door { transform-origin: 0 50%; transition: transform .34s cubic-bezier(.25, .8, .35, 1.05), filter .34s; } .dkd-front.door.right { transform-origin: 100% 50%; }
 .dkd-front.door.open { filter: drop-shadow(-4px 8px 6px rgba(80, 30, 50, .3)); } .dkd-front.door.right.open { filter: drop-shadow(4px 8px 6px rgba(80, 30, 50, .3)); }
 /* 🔍 투명 서랍 칸 (도련 12-06 · js/deskdrawer.js dkSeePaint) : 서랍장 그림 위 = 든 물건 (불투명 · 선반을 가려요) → 유리 그림 그 칸만큼 (맨 앞) · 서랍을 열면 앞판 안에 같은 것 */
