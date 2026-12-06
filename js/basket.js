@@ -153,12 +153,26 @@
     function abLayHtml(L, srcs, used) {
         return `<i class="bk-lay" style="--r:${(+L.r).toFixed(4)}">${L.b.map((v, i) => used && used.has(i) ? '' : `<img src="${esc(srcs[i] || '')}" alt="" loading="lazy" draggable="false" style="left:${(v[0] * 100).toFixed(2)}%;top:${(v[1] * 100).toFixed(2)}%;width:${(v[2] * 100).toFixed(2)}%;height:${(v[3] * 100).toFixed(2)}%" data-i="${i}" onerror="bkImgFail(this)">`).join('')}</i>`;   // 🚨 data-i = 그 칸 (서버 그림이 안 나오면 종이 파일 그림)
     }
-    /* 🔍 투명 서랍 칸 (도련 12-07 · js/deskdrawer.js dkSeePaint) : 그 종류 서랍 종이 n 장 = 서랍 창 카드 그대로 (bkCard · 🏷️ 씰 = 시트 통째 · 🎀 마테 = 롤 · 떡메 · 메모지 · 속지 = 종이)
-         이 기기에 이미 읽은 목록만 (ownPeek · 드라이브 요청 0) · 아직 안 읽었으면 null (부르는 곳이 대표 그림) · 스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터 */
+    /* 🖼️ 묶음 미리보기 한 칸 (포장기 p/ 한 파일 = 시트 8장 세로로 · 내 칸만 잘라 보여요 · 🏪 샵 카드 · 🔍 투명 서랍 칸 같이) */
+    const pvSvgHtml = p => `<svg class="sh-pv" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><svg width="${p.w}" height="${p.h}"><image href="${esc(p.u)}" x="0" y="${-p.y}" width="${p.w}" height="${p.H}"/></svg></svg>`;
+    /* 🔍 투명 서랍 칸 (도련 12-07 · js/deskdrawer.js dkSeePaint) : 그 종류 서랍 종이 n 장
+         🏷️ 씰 · 🧩 조각 = 상품의 진열대 미리보기 한 칸 (pvSvgHtml · 시트 모습 그대로 작은 그림 한 장 · 그림 16장을 다시 그리지 않아요 · 도련 12-07) · 미리보기가 없으면 (🎬 움직이는 그림 · 내가 만든 씰) 서랍 창 카드
+         🎀 마테 = 롤 · 떡메 · 메모지 · 속지 = 종이 (서랍 창 카드 그대로 bkCard · 원래 그림 한 장)
+         목록 = 이 기기에 이미 읽은 것만 (ownPeek · 드라이브 요청 0) · 아직 안 읽었으면 null (부르는 곳이 대표 그림) · 스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터
+         미리보기 = 기본상품 목록 (basicKit · 서버) 에서 그 종이의 첫 그림 주소로 찾아요 · 목록을 아직 안 받았으면 한 번 받고 다시 그려요 */
+    let BK_PV = null, BK_PVW = false;
+    const bkPvOf = e => {
+        if (!(e.k === 'seal' || e.k === 'piece') || !Array.isArray(e.us) || !e.us.length) return null;
+        if (!BK_PV) { if (!BK_PVW && window.basicKit) { BK_PVW = true; basicKit().then(K => { const M = new Map(); [K.sheets || []].concat(Object.values(K.kits || {})).forEach(L => L.forEach(x => { if (x && x.pv && x.us && x.us[0]) M.set(x.us[0], x.pv); })); BK_PV = M; if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => {}); } return null; }
+        return BK_PV.get(e.us[0]) || null;
+    };
     window.bkSeeCards = (k, n) => {
         const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) return null;
         const pl = bkPlaced(p.album || {}), H = bkHold();
-        return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => ({ h: bkCard(e), k: e.k, r: e.L && +e.L.r > 0 ? +e.L.r : 0 }));
+        return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => {
+            const v = bkPvOf(e); if (v) return { h: `<span class="dks-pv">${pvSvgHtml(v)}</span>`, k: e.k, r: v.w / v.h, pv: 1 };
+            return { h: bkCard(e), k: e.k, r: e.L && +e.L.r > 0 ? +e.L.r : 0 };
+        });
     };
     const KIND_NAME = { seal: '씰스티커', piece: '조각스티커', paper: '모조지스티커', tape: '마스킹테이프', memo: '메모지', tk: '떡메모지', leaf: '속지' };
     /* 바구니 꼬리표 : 무엇이 몇 개 (도련 10-25 · '5장'만으로는 헷갈려요) */
@@ -1633,7 +1647,7 @@
         if (x.look === 'tape') return `<div class="sh-tape"><i style="background-image:url(&quot;${esc(src[0])}&quot;)"></i></div>`;
         if (x.look === 'tkimg') return `<div class="sh-pad">${window.tkMiniHtml ? tkMiniHtml('my', { src: src[0] }) : ''}</div>`;
         if (x.look === 'leafimg') return shOrigHtml(src[0], x.lb ? shOgLb(x.lb[0], x.lb[1], x.two) : '', x.two, x.ar);   // 📃 속지 = 원본 그림 그대로 (도련 11-28 · 반쪽 = 한 쪽 · 양쪽 = 펼친 두 쪽 · 사기 전에 알 수 있게)
-        if (!big && x.pv && x.look === 'grid') { const p = x.pv; return `<div class="sh-paper"><svg class="sh-pv" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><svg width="${p.w}" height="${p.h}"><image href="${esc(p.u)}" x="0" y="${-p.y}" width="${p.w}" height="${p.H}"/></svg></svg></div>`; }   // 🖼️ 묶음 미리보기 (작은 그림 수십 장 대신 · 포장기 p/ 한 파일에서 내 칸만 잘라 보여요)
+        if (!big && x.pv && x.look === 'grid') return `<div class="sh-paper">${pvSvgHtml(x.pv)}</div>`;   // 🖼️ 묶음 미리보기 (작은 그림 수십 장 대신 · 포장기 p/ 한 파일에서 내 칸만 잘라 보여요)
         if (x.L && x.look === 'grid' && (big || !x.pv)) return `<div class="sh-paper sh-lay">${abLayHtml(x.L, src)}</div>`;   // 🗺️ 시트 배치 그대로
         if (x.look === 'memoimg' || x.look === 'sheet') return `<div class="sh-paper one"><img src="${esc(src[0])}" alt="" loading="lazy"></div>`;
         return `<div class="sh-paper${n === 1 ? ' one' : ''}"><i class="bk-grid" style="--c:${cols}">${src.map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</i></div>`;

@@ -4075,6 +4075,7 @@ html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { displ
 .dks-gd svg, .dks-stk svg, .dks-mat svg { display: block; width: 100%; height: 100%; }
 .dks-stk { position: absolute; top: 4%; width: 44%; height: 90%; display: block; }
 .dks-bk { position: absolute; bottom: 2%; display: block; transform-origin: 0 100%; }
+.dks-pv { display: block; width: 100%; height: 100%; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(110, 80, 95, .3); overflow: hidden; } .dks-pv > svg { display: block; width: 100%; height: 100%; }   /* 🏷️ 씰 · 조각 = 진열대 미리보기 한 칸 (흰 종이) */
 .dks-bk .bk-sh { position: relative !important; left: auto; top: auto; width: 100% !important; max-width: none; transform: none; pointer-events: none; box-shadow: 0 1px 2px rgba(110, 80, 95, .25); }   /* 🏷️ 서랍 창 카드 그대로 (css/stktray.css .stp-c 처럼) */
 .dks-vol { position: absolute; bottom: 4%; transform-origin: 0 100%; display: block; }
 .dks-vol > * { position: absolute; }
