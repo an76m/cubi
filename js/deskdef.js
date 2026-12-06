@@ -49,6 +49,18 @@ const DKD_WAY = {
 };
 const dkdWays = v => String(v == null ? '' : v).split(',').map(t => t.trim());   // '소품.open' → 칸마다
 const dkdWayOf = (v, i) => { const L = dkdWays(v), w = L.length > 1 ? L[i] : L[0]; return DKD_WAY[w] ? w : 'pull'; };   // i 번째 칸이 여는 모양
+/* 🚪 칸과 여는 판 나누기 (도련 12-07 '칸은 가로인데 열리는 건 세로') : 상품 '소품.doors' = 여는 판 (문 · 앞판) [왼, 위, 오른, 아래] % · 비우면 칸이 그대로 앞판 (빼는 서랍 · 예전 그대로)
+     판이 있으면 '소품.open' = 판마다 (없으면 칸마다) · 칸을 누르면 그 칸에 겹친 판이 모두 열려요 (유리 장식장 = 가운데 선반 톡 → 문 두 짝) · 판이 안 겹친 칸 = 칸 자체가 앞판 (빼기)
+     dkdFronts(소품, 칸 번호) → [{ r 판 네모, way 여는 모양, self 칸 자체 }] · dkdUnder(소품, 판들) → 그 판 뒤의 칸 번호들 (🔍 투명 칸 물건 · 유리) */
+const dkdOv = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));   // 두 네모 겹친 넓이
+const dkdDoors = o => (Array.isArray(o && o.doors) ? o.doors : []).filter(d => Array.isArray(d) && d.length >= 4 && d.slice(0, 4).every(v => isFinite(+v)));
+function dkdFronts(o, si) {
+    const S = (o && o.slots) || [], r = S[si], D = dkdDoors(o); if (!r) return [];
+    if (!D.length) return [{ r, way: dkdWayOf(o.open, si), self: 1 }];                       // 판 없음 = 칸이 앞판 (예전 그대로)
+    const L = D.map((d, i) => ({ r: d.slice(0, 4).map(Number), way: dkdWayOf(o.open, i) })).filter(f => dkdOv(f.r, r) > (r[2] - r[0]) * (r[3] - r[1]) * .2);
+    return L.length ? L : [{ r, way: 'pull', self: 1 }];                                     // 판이 안 겹친 칸 = 빼는 서랍
+}
+const dkdUnder = (o, F) => ((o && o.slots) || []).map((r, i) => F.some(f => f.self ? f.r === r : dkdOv(f.r, r) > (r[2] - r[0]) * (r[3] - r[1]) * .2) ? i : -1).filter(i => i >= 0);
 /* 🔍 투명 칸 (도련 12-06 · B안) : 상품 '소품.see' = 칸마다 쉼표로 1 (투명) · 0 (닫힌 칸) · 하나만 쓰면 모든 칸 · 없으면 모두 닫힌 칸
      투명 칸 = 서랍장 그림 (안쪽 · 선반 = 맨 뒤) → 든 물건 → 상품 '유리' 그림 (유리 칸만 옅은 유리색 + 반짝이 · 상품공방 🔍 유리 그림 만들기) · 유리 그림이 없으면 투명 칸도 없어요 */
 const dkSeeOf = (v, i) => { const L = dkdWays(v), t = L.length > 1 ? L[i] : L[0]; return t === '1'; };   // i 번째 칸이 투명한가요

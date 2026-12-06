@@ -291,34 +291,37 @@
             return L;
         };
         const dkdOn = h => h && (h.classList.contains('modal') ? (h.style.display === 'flex' || h.style.display === 'block') : !h.hidden);
-        /* 🗄 서랍 여는 모양 = js/deskdef.js DKD_WAY (상품 '소품.open' · 칸마다 pull · left · right · 상품공방과 같은 표 · 도련 12-05) */
-        const dkdWay = (el, r) => {                                              // 이 칸이 여는 모양
-            const o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id), S = (c && c.slots) || [];
-            return dkdWayOf(c && c.open, S.findIndex(q => q.join(',') === r.join(',')));
-        };
-        function dkdMake(el, r) {                                               // 앞판 · 서랍 속 만들기 (아직 닫힌 모습) → D
-            const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img) return null;
-            const W = r[2] - r[0], H = r[3] - r[1], box = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`, way = dkdWay(el, r), wy = DKD_WAY[way];
-            const hole = document.createElement('i'); hole.className = 'dkd-hole' + wy.cls; hole.style.cssText = box + (c && c.inside ? `;background-image:url("${c.inside}")` : '');
-            const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = box;
-            fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
-            img.after(hole, fr);
-            const si = ((c && c.slots) || []).findIndex(q => q.join(',') === r.join(',')), sb = si >= 0 ? el.querySelector(`:scope > .dks[data-s="${si}"]`) : null;   // 🔍 투명 칸 = 든 물건 · 유리도 앞판과 같이 (dkSeePaint)
-            fr.dataset.si = si;
-            if (sb) {                                                           // 🚪 문 = 든 물건은 안에 그대로 (서랍 속 위) · 유리만 문과 같이 · 빼는 서랍 = 둘 다 앞판과 같이
-                const inn = sb.querySelector(':scope > .dks-in'), gl = sb.querySelector(':scope > .dks-g');
-                if (wy.cls) { if (inn) hole.appendChild(inn.cloneNode(true)); if (gl) fr.appendChild(gl.cloneNode(true)); } else fr.insertAdjacentHTML('beforeend', sb.innerHTML);
+        /* 🗄 서랍 여는 모양 = js/deskdef.js DKD_WAY (상품 '소품.open' · 판마다 (판이 없으면 칸마다) pull · left · right · 상품공방과 같은 표 · 도련 12-05 · 🚪 판 = dkdFronts 12-07) */
+        function dkdMake(el, r) {                                               // 앞판 · 서랍 속 만들기 (아직 닫힌 모습) → D · 🚪 판이 있으면 그 칸 앞의 판 여러 장이 같이 (js/deskdef.js dkdFronts · 도련 12-07)
+            const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img || !c) return null;
+            const S = c.slots || [], si = S.findIndex(q => q.join(',') === r.join(',')), F = si >= 0 ? dkdFronts(c, si) : [{ r, way: 'pull', self: 1 }];
+            const pct = q => { const W = q[2] - q[0], H = q[3] - q[1]; return { box: `left:${q[0]}%;top:${q[1]}%;width:${W}%;height:${H}%`, crop: `left:${-q[0] / W * 100}%;top:${-q[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%` }; };
+            const ss = dkdUnder(c, F), seeOn = !!(c.glass && ss.some(s => dkSeeOf(c.see, s))), holes = [], frs = [], ins = [];
+            F.forEach(f => {                                                    // 판마다 : 서랍 속 (원래 자리) + 앞판 (그림을 잘라 · 🔍 유리도 그 판만큼)
+                const wy = DKD_WAY[f.way], p = pct(f.r);
+                const hole = document.createElement('i'); hole.className = 'dkd-hole' + wy.cls; hole.style.cssText = p.box + (c.inside ? `;background-image:url("${c.inside}")` : ''); holes.push(hole);
+                const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = p.box; fr.dataset.ss = ' ' + ss.join(' ') + ' ';
+                fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="${p.crop}">` + (seeOn ? `<img class="dks-g" src="${htmlEsc(c.glass)}" alt="" draggable="false" style="${p.crop}">` : '');
+                frs.push({ fr, way: f.way });
+            });
+            const move = F.length === 1 && F[0].self && F[0].way === 'pull';   // 빼는 서랍 = 든 물건이 앞판과 같이 · 🚪 문 · 판 = 든 물건은 안에 그대로 (서랍 속 위)
+            ss.forEach(s => {                                                   // 🔍 투명 칸 물건 (dkSeePaint 의 .dks 를 그대로) · 제자리 칸은 숨겨요
+                const sb = el.querySelector(`:scope > .dks[data-s="${s}"]`), inn = sb && sb.querySelector(':scope > .dks-in'); if (!sb) return;
+                if (inn && move) frs[0].fr.insertBefore(inn.cloneNode(true), frs[0].fr.querySelector('.dks-g'));
+                else if (inn) { const q = pct(S[s]), w = document.createElement('i'); w.className = 'dkd-in'; w.style.cssText = q.box; w.appendChild(inn.cloneNode(true)); ins.push(w); }
                 sb.style.visibility = 'hidden';
-            }
+            });
+            img.after(...holes, ...ins, ...frs.map(x => x.fr));
+            const way = frs[0].way, W = r[2] - r[0], H = r[3] - r[1];
             const tags = [...el.querySelectorAll(':scope > .dkn-tag')].filter(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; });   // 🏷 그 칸 이름표도 앞판과 같이
-            const ew = el.offsetWidth / 100, eh = el.offsetHeight / 100;
-            tags.forEach(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); g.dataset.dx = way === 'pull' ? ((x - (r[0] + W / 2)) * .06) * ew : (x - (way === 'left' ? r[0] : r[2])) * -.62 * ew; g.dataset.dy = way === 'pull' ? ((y - r[1]) * .06 + H * .16) * eh : 0; });
-            return { key: el.dataset.u + '|' + r.join(','), el, r, way, hole, fr, tags, si, win: null, t: 0, f: 0, px: [W * ew, H * eh] };
+            const ew = el.offsetWidth / 100, eh = el.offsetHeight / 100, fr0 = F[0].r;
+            tags.forEach(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); g.dataset.dx = way === 'pull' ? ((x - (r[0] + W / 2)) * .06) * ew : (x - (way === 'left' ? fr0[0] : fr0[2])) * -.62 * ew; g.dataset.dy = way === 'pull' ? ((y - r[1]) * .06 + H * .16) * eh : 0; });
+            return { key: el.dataset.u + '|' + r.join(','), el, r, way, frs, holes, ins, ss, tags, win: null, t: 0, f: 0, px: [(fr0[2] - fr0[0]) * ew, (fr0[3] - fr0[1]) * eh] };
         }
-        function dkdSet(D, f, slide) {                                          // 열린 만큼 (slide = 부드럽게 · 끄는 동안은 손가락 그대로)
-            D.f = Math.max(0, Math.min(1, f)); const wy = DKD_WAY[D.way];
-            [D.fr].concat(D.tags).forEach(x => { x.style.transition = slide ? '' : 'none'; });
-            D.fr.style.transform = wy.tf(D.f); D.fr.classList.toggle('open', D.f > .02);
+        function dkdSet(D, f, slide) {                                          // 열린 만큼 (slide = 부드럽게 · 끄는 동안은 손가락 그대로) · 판마다 제 여는 모양
+            D.f = Math.max(0, Math.min(1, f));
+            D.frs.map(x => x.fr).concat(D.tags).forEach(x => { x.style.transition = slide ? '' : 'none'; });
+            D.frs.forEach(x => { x.fr.style.transform = DKD_WAY[x.way].tf(D.f); x.fr.classList.toggle('open', D.f > .02); });
             D.tags.forEach(g => { if (!slide) g.style.transition = 'none'; else g.style.transition = 'transform .26s cubic-bezier(.2, .7, .3, 1.15)'; g.style.transform = D.way === 'pull' ? `translate(${g.dataset.dx * D.f}px, ${g.dataset.dy * D.f}px) scale(${1 + .06 * D.f})` : `translateX(${g.dataset.dx * D.f}px) scaleX(${1 - .62 * D.f})`; });
         }
         function dkDrawerPull(el, r, run, D0) {                                 // 톡 = 열기 · 다시 톡 = 닫기 · D0 = 끌어서 이미 연 서랍 (✋ dkdDrag)
@@ -384,8 +387,12 @@
             D.t = setInterval(() => { if (DKD.cur === D && !dkdOn(host) && !dkdAway()) dkDrawerShut(false); }, 250);   // 창을 다른 데서 닫으면 서랍도 (스티커를 떼러 잠깐 비킨 동안은 그대로 · 닫으면 다시 맨 위로)
         }
         function dkdFront(D) {
-            dkdSet(D, 0, true); D.fr.classList.add('bye'); if (window.sndDrawer) sndDrawer(false);
-            setTimeout(() => { D.hole.remove(); D.fr.remove(); const sb = D.el.querySelector(`:scope > .dks[data-s="${D.si}"]`); if (sb && !D.el.querySelector(`:scope > .dkd-front[data-si="${D.si}"]`)) sb.style.visibility = '';   /* 🔍 투명 칸 다시 보여요 (그 사이 다시 그렸어도) */ D.tags.forEach(g => { g.style.transition = g.style.transform = ''; delete g.dataset.dx; delete g.dataset.dy; }); }, 300);
+            dkdSet(D, 0, true); D.frs.forEach(x => x.fr.classList.add('bye')); if (window.sndDrawer) sndDrawer(false);
+            setTimeout(() => {
+                D.holes.concat(D.ins, D.frs.map(x => x.fr)).forEach(x => x.remove());
+                D.ss.forEach(s => { const sb = D.el.querySelector(`:scope > .dks[data-s="${s}"]`); if (sb && !D.el.querySelector(`:scope > .dkd-front[data-ss~="${s}"]`)) sb.style.visibility = ''; });   // 🔍 투명 칸 다시 보여요 (그 사이 다시 그렸어도 · 다른 판이 열린 칸은 그대로)
+                D.tags.forEach(g => { g.style.transition = g.style.transform = ''; delete g.dataset.dx; delete g.dataset.dy; });
+            }, 300);
         }
         function dkDrawerShut(anim) {                                           // anim = 창이 위로 올라가며 사라져요 (서랍 톡 · 다른 서랍)
             const D = DKD.cur; if (!D) return; DKD.cur = null; clearInterval(D.t); dkdUnhide();
@@ -422,7 +429,7 @@
             if (k.indexOf('h:') === 0) {                                       // 🏷️ 스티커 = 서랍 창 카드 그대로 (basket.js bkSeeCards · 씰 = 시트 통째 · 마테 = 롤) · 아직 안 읽었으면 대표 그림 둘
                 const C = window.bkSeeCards ? bkSeeCards(k.slice(2), DKS_N.stk) : null;
                 if (C && C.length) {
-                    const nat = c => c.pv ? [86, 86 / c.r] : c.k === 'tape' ? [86, 86] : c.r ? [86, 86 / c.r + 12] : [86, 100], hh = Math.min(ih * .94, iw * .42), z = hh / Math.max(...C.map(c => nat(c)[1])), cw = 86 * z;   // 카드 본래 크기 (서랍 창 86px) → 작게 (칸 높이 · 칸 폭의 42% 중 작은 쪽 · 도련 12-07 '아주 작게')
+                    const nat = c => c.pv ? [86, 86 / c.r] : c.k === 'tape' ? [86, 86] : c.r ? [86, 86 / c.r + 12] : [86, 100], hh = Math.min(ih * .72, iw * .3), z = hh / Math.max(...C.map(c => nat(c)[1])), cw = 86 * z;   // 카드 본래 크기 (서랍 창 86px) → 작게 (칸 높이 72% · 칸 폭 30% 중 작은 쪽 · 도련 12-07 '아주 작게')
                     const step = C.length > 1 ? Math.min(cw * .78, Math.max(cw * .25, (iw - cw) / (C.length - 1))) : 0;   // 넓으면 나란히 · 좁으면 겹쳐 펼쳐요
                     return C.map((c, i) => `<i class="dks-bk" style="left:${(i * step).toFixed(1)}px;width:${nat(c)[0]}px;height:${nat(c)[1]}px;transform:scale(${z.toFixed(3)}) rotate(${(i % 2 ? 4 : -4) * (C.length > 1 ? 1 : 0)}deg)">${c.h}</i>`).join('');
                 }
@@ -441,7 +448,7 @@
                     const W = r[2] - r[0], H = r[3] - r[1], z = Z.find(e => e.s === s), b = document.createElement('i');
                     b.className = 'dks'; b.dataset.s = s; b.style.cssText = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
                     b.innerHTML = `<b class="dks-in">${dksInner(u, s, z && z.k, eh * H / 100 * .84, ew * W / 100 * .9)}</b><img class="dks-g" src="${htmlEsc(c.glass)}" alt="" draggable="false" crossorigin="anonymous" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
-                    if (el.querySelector(`:scope > .dkd-front[data-si="${s}"]`)) b.style.visibility = 'hidden';   // 지금 열린 칸 = 앞판이 들고 있어요
+                    if (el.querySelector(`:scope > .dkd-front[data-ss~="${s}"]`)) b.style.visibility = 'hidden';   // 지금 열린 칸 = 앞판이 들고 있어요
                     L.push(b);
                 });
                 if (L.length) img.after(...L);
