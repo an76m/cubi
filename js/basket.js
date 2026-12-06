@@ -2022,7 +2022,7 @@
     }
     function dsSmall(d) {
         if (!d.el.classList.contains('big')) return;
-        const e = dsEntry(d.id); if (e && e.k === 'tape') { d.el.classList.add('rest'); return; }   // 🎀 테이프 롤은 작아지지 않아요 · 살짝 흐려질 뿐 (크기 = 남은 길이 · 도련 11-04)
+        const e = dsEntry(d.id); if (e && e.k === 'tape') { d.el.classList.add('rest'); return; }   // 🎀 테이프 롤은 작아지지 않고 늘 선명해요 (크기 = 남은 길이 · 도련 11-04 · 12-07 흐리게 없앰)
         d.el.classList.remove('big'); dsPaint(d);
     }
     async function dsUse(d) {

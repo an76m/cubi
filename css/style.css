@@ -3856,7 +3856,6 @@ body.dg-on #deskShopGo { box-shadow: 3px 3px 0 #e6dcf8, 0 0 0 3px rgba(245, 165,
 .bk-roll > .dsk-tab { position: absolute; right: -16px; top: 50%; width: 22px; height: 26%; translate: 0 -50%; transform: rotate(-8deg); background-size: auto 100%; background-repeat: repeat-x; border-radius: 0 3px 3px 0; box-shadow: 0 1px 3px rgba(110, 80, 95, .3); cursor: grab; pointer-events: auto; clip-path: polygon(0 0, 100% 0, 88% 25%, 100% 50%, 88% 75%, 100% 100%, 0 100%); }   /* 🎀 롤 끝 = 잡아 뽑는 곳 (도련 11-04) */
 .dsk-x.mid { right: auto; translate: -50% -50%; }   /* 🎀 테이프 롤 ✕ = 롤 가운데 */
 @keyframes dskCut { to { scale: 1.12; } }
-.dsk.big.rest { opacity: .72; transition: opacity .3s; }   /* 🎀 안 쓰는 테이프 롤 = 크기 그대로 · 살짝 흐리게 */
 
 /* 🚪 로그인 화면 = 커튼 달린 분홍 문 + 레이스 알림판 (도련 10-26 · img/gate-wide.webp 💻 아이패드 · PC / img/gate-tall.webp 📱 폰)
    카드는 알림판 가운데에 붙고 알림판 안에 들어가게 크기를 맞춰요 (js/drive.js gateFit · 그림 속 알림판 자리) */
