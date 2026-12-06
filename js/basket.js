@@ -1725,7 +1725,7 @@
         if (!el) { el = document.createElement('div'); el.id = 'shBag'; el.className = 'sh-bag'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.onclick = () => bagHide(); document.body.appendChild(el); }
         el.innerHTML = '<i class="sh-bag-in">' + BAG_SVG + '</i><b class="sh-bag-msg">상품을 담았어요</b>';   // 봉투 + 아래 한 줄 (도련 10-29 · 흰 창 없이)
         el.classList.remove('bye'); rePop(el, 'on');
-        clearTimeout(BAG.t); BAG.t = setTimeout(bagHide, 2200);
+        clearTimeout(BAG.t); BAG.t = setTimeout(bagHide, 1200);   // 보이는 시간 = 1.2초 + 사라지기 0.3초 = 1.5초 (도련 12-06 · 예전 2.5초)
         if (window.sndBag) sndBag();                                         // 🔔 띠링~ (설정에서 소리를 끄면 조용히)
     }
     function bagHide() { const el = bq('shBag'); if (!el || !el.classList.contains('on')) return; el.classList.add('bye'); clearTimeout(BAG.t); BAG.t = setTimeout(() => el.classList.remove('on', 'bye'), 320); }
