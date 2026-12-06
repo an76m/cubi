@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - css/dakku.css
-   🎀 다꾸 다이컷 : 모든 창을 모눈 종이 카드 + 마스킹테이프 + 다이컷 스티커 아이콘으로 (꾸미는 코드 js/dakku.js · 제목 줄 js/settings.js mtDecorate)
+   🎀 다꾸 다이컷 : 모든 창을 모눈 종이 카드 + 다이컷 스티커 아이콘으로 (꾸미는 코드 js/dakku.js · 제목 줄 js/settings.js mtDecorate)
    색은 다이어리 스킨을 따라가요 : --primary-accent(포인트) · --border-color(테두리) · --win-fill(창 안쪽) · --win-border(창 테두리) */
 :root {
     --dk-accent: var(--primary-accent, #ff6b81);
@@ -9,9 +9,6 @@
     --dk-dot: color-mix(in srgb, var(--border-color, #ffb6c1) 32%, transparent);
     --dk-ribbon: color-mix(in srgb, var(--primary-accent, #ff6b81) 24%, #fff);
     --dk-ribbon-ink: color-mix(in srgb, var(--primary-accent, #ff6b81) 72%, #4a2030);
-    --dk-tape-a: color-mix(in srgb, var(--primary-accent, #ff6b81) 38%, #fff);
-    --dk-tape-b: color-mix(in srgb, var(--primary-accent, #ff6b81) 16%, #fff);
-    --dk-tape-c: #c9e8da; --dk-tape-d: #e6f6ee;
     --dk-out: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(150, 90, 110, .28));
 }
 
@@ -25,12 +22,8 @@
     padding-top: 30px;
 }
 .modal-content:has(> .modal-title.mt-bar) { padding-top: 8px; }   /* ‹ 이전 · 제목 리본 · ✕ 를 한 줄에 (제목이 따로 한 줄을 차지하지 않게) */
-@media (max-width: 520px) { .modal-content { width: calc(100vw - 80px); } }   /* 📱 창 양옆에 틈을 둬서 모서리 테이프가 창 밖으로 삐져나와 보여요 (padding 은 따로라 실제 폭은 화면 - 36px 쯤) */
-.modal .modal-content { overflow-x: hidden; overscroll-behavior-x: none; }   /* 모서리 테이프가 살짝 삐져나와도 창 안이 좌우로 밀리지 않게 (위아래로만 움직여요) */
-.dk-tape { position: absolute; width: 84px; height: 24px; opacity: .92; pointer-events: none; z-index: 1;   /* ‹ 이전 · ✕ 닫기(z 3)는 테이프 위에 */
-    clip-path: polygon(0 8%,6% 0,12% 10%,18% 0,24% 8%,30% 0,36% 8%,42% 0,48% 8%,54% 0,60% 8%,66% 0,72% 8%,78% 0,84% 8%,90% 0,96% 10%,100% 0,100% 92%,94% 100%,88% 92%,82% 100%,76% 92%,70% 100%,64% 92%,58% 100%,52% 92%,46% 100%,40% 92%,34% 100%,28% 92%,22% 100%,16% 92%,10% 100%,4% 92%,0 100%); }
-.dk-tape.l { transform: rotate(-16deg); background: repeating-linear-gradient(90deg, var(--dk-tape-a) 0 7px, var(--dk-tape-b) 7px 14px); }
-.dk-tape.r { transform: rotate(14deg); background: repeating-linear-gradient(45deg, var(--dk-tape-c) 0 6px, var(--dk-tape-d) 6px 12px); }
+@media (max-width: 520px) { .modal-content { width: calc(100vw - 80px); } }   /* 📱 창 양옆에 틈을 둬요 (padding 은 따로라 실제 폭은 화면 - 36px 쯤) */
+.modal .modal-content { overflow-x: hidden; overscroll-behavior-x: none; }   /* 창 안이 좌우로 밀리지 않게 (위아래로만 움직여요) */
 
 /* ---------- 제목 리본 · ‹ 뒤로 · ✕ ---------- */
 .modal-title.mt-bar { display: block; position: static; text-align: center; margin: 0 0 12px; font-size: 15px; line-height: 1.3; }
@@ -152,7 +145,7 @@
 .sending-card { background: var(--win-fill, #fffdf8); background-image: radial-gradient(var(--dk-dot) 1.1px, transparent 1.3px); background-size: 15px 15px; border: 0; border-radius: 16px; box-shadow: 0 14px 34px rgba(160, 90, 110, .26); }
 
 /* ---------- ✂️ 만들기 화면들 (스티커 · 글씨스티커 · 마스킹테이프 js/stickermaker.js · js/tapemaker.js · 포토부스 js/photobooth.js)
-   📃 속지 만들기 창과 같은 모양 : 스킨 바탕 위 모눈 종이 카드 + 모서리 테이프 + 제목 리본 + 줄무늬 큰 버튼 + 점선 작은 버튼 ---------- */
+   📃 속지 만들기 창과 같은 모양 : 스킨 바탕 위 모눈 종이 카드 + 제목 리본 + 줄무늬 큰 버튼 + 점선 작은 버튼 ---------- */
 .smk-room, .pb-room { background: var(--bg-color); color: var(--dk-ink); }
 .smk-room .smk-bar, .pb-room .pb-bar { background: color-mix(in srgb, var(--bg-color) 92%, transparent); padding-bottom: 14px; }
 .smk-bar b, .pb-bar b { flex: 0 1 auto; margin: 0 auto; max-width: calc(100% - 100px); box-sizing: border-box; padding: 7px 28px; font-size: 15px; font-weight: 800; line-height: 1.3;
@@ -163,10 +156,6 @@
 .smk-wrap, .pb-wrap { position: relative; width: calc(100% - 32px); max-width: 440px; margin: 6px auto max(24px, env(safe-area-inset-bottom)); padding: 20px 16px 22px; border-radius: 16px;
     background-color: var(--win-fill, #fffdf8); background-image: radial-gradient(var(--dk-dot) 1.1px, transparent 1.3px); background-size: 15px 15px;
     border: 1.5px solid var(--win-border, transparent); box-shadow: 0 14px 34px rgba(160, 90, 110, .2), 0 2px 0 rgba(0, 0, 0, .04); }
-.smk-wrap::before, .smk-wrap::after, .pb-wrap::before, .pb-wrap::after { content: ''; position: absolute; top: -7px; width: 84px; height: 24px; opacity: .92; pointer-events: none;
-    clip-path: polygon(0 8%,6% 0,12% 10%,18% 0,24% 8%,30% 0,36% 8%,42% 0,48% 8%,54% 0,60% 8%,66% 0,72% 8%,78% 0,84% 8%,90% 0,96% 10%,100% 0,100% 92%,94% 100%,88% 92%,82% 100%,76% 92%,70% 100%,64% 92%,58% 100%,52% 92%,46% 100%,40% 92%,34% 100%,28% 92%,22% 100%,16% 92%,10% 100%,4% 92%,0 100%); }
-.smk-wrap::before, .pb-wrap::before { left: -18px; transform: rotate(-16deg); background: repeating-linear-gradient(90deg, var(--dk-tape-a) 0 7px, var(--dk-tape-b) 7px 14px); }
-.smk-wrap::after, .pb-wrap::after { right: -18px; transform: rotate(14deg); background: repeating-linear-gradient(45deg, var(--dk-tape-c) 0 6px, var(--dk-tape-d) 6px 12px); }
 /* 큰 버튼 : 줄무늬 리본 (✨ 나만의 스티커 만들기 버튼과 같은 모양) · 작은 버튼 : 하얀 점선 */
 .smk-room .smk-go, .pb-room .pb-go { position: relative; border: 0; border-radius: 14px; color: var(--dk-ribbon-ink); font-weight: 800; font-size: 15px;
     background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dk-accent) 32%, #fff) 0 10px, color-mix(in srgb, var(--dk-accent) 22%, #fff) 10px 20px);
@@ -203,7 +192,7 @@
 
 /* ---------- ✂️ 만들기 화면 → 가운데 뜨는 팝업 창 (📃 속지 만들기 창처럼 · 뒤의 다이어리가 보여요)
    제목 줄(.smk-bar · .pb-bar)이 카드 윗부분 · 아래(.smk-wrap · .pb-wrap)가 카드 몸통이고 몸통만 위아래로 움직여요
-   모서리 테이프는 제목 줄에 붙어서 카드 밖으로 삐져나와요 ---------- */
+   ---------- */
 .smk-room, .pb-room { background: transparent; overflow: hidden; padding: max(14px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom)); box-sizing: border-box;
     filter: drop-shadow(0 12px 22px rgba(160, 90, 110, .24)); }
 .smk-room.show, .pb-room.show { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -211,12 +200,6 @@
     background-color: var(--win-fill, #fffdf8); background-image: radial-gradient(var(--dk-dot) 1.1px, transparent 1.3px); background-size: 15px 15px; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .smk-room .smk-wrap, .pb-room .pb-wrap { flex: 0 1 auto; width: calc(100% - 40px); max-width: 440px; min-height: 0; margin: 0; padding: 8px 16px 20px; border-radius: 0 0 16px 16px; box-shadow: none;
     background-position: 0 -4px; overflow-y: auto; overscroll-behavior: contain; }
-.smk-wrap::before, .smk-wrap::after, .pb-wrap::before, .pb-wrap::after { display: none; }
-.smk-bar::before, .smk-bar::after, .pb-bar::before, .pb-bar::after { content: ''; position: absolute; top: -7px; width: 84px; height: 24px; opacity: .92; pointer-events: none; z-index: 0;
-    clip-path: polygon(0 8%,6% 0,12% 10%,18% 0,24% 8%,30% 0,36% 8%,42% 0,48% 8%,54% 0,60% 8%,66% 0,72% 8%,78% 0,84% 8%,90% 0,96% 10%,100% 0,100% 92%,94% 100%,88% 92%,82% 100%,76% 92%,70% 100%,64% 92%,58% 100%,52% 92%,46% 100%,40% 92%,34% 100%,28% 92%,22% 100%,16% 92%,10% 100%,4% 92%,0 100%); }
-.smk-bar::before, .pb-bar::before { left: -18px; transform: rotate(-16deg); background: repeating-linear-gradient(90deg, var(--dk-tape-a) 0 7px, var(--dk-tape-b) 7px 14px); }
-.smk-bar::after, .pb-bar::after { right: -18px; transform: rotate(14deg); background: repeating-linear-gradient(45deg, var(--dk-tape-c) 0 6px, var(--dk-tape-d) 6px 12px); }
-.smk-bar > *, .pb-bar > * { position: relative; z-index: 1; }   /* ‹ · ✕ 는 테이프 위에 */
 .smk-room .tpm-top { top: -8px; }
 
 #feedbackModal:not(.mt-from-set) .mt-back, #lockModal:not(.mt-from-set) .mt-back, #installModal:not(.mt-from-set) .mt-back { visibility: hidden; }   /* ‹ 설정 = 설정 메뉴에서 열었을 때만 (js/settings.js MT_FROM · 도련 11-20) */

@@ -128,23 +128,18 @@
         if (k && ICON[k]) ic.innerHTML = svg(k);
     }
 
-    /* 창 모서리 테이프 : 창(스크롤되는 상자) 밖 · 바깥 화면(.modal)에 붙여서 창 테두리 밖으로 삐져나와요 (안에 넣으면 잘려요)
-       창 크기 · 화면 크기가 바뀌면 다시 맞춰요 */
-    function dkTapes(m, box) {
-        const l = document.createElement('span'), r = document.createElement('span');
-        l.className = 'dk-tape l'; r.className = 'dk-tape r';
-        box.after(l, r);
-        /* offsetLeft · offsetTop 은 창이 톡 뜨는 애니메이션(크기 · 기울기) 중에도 바뀌지 않아서, 테이프가 처음부터 제자리에 붙어요 */
+    /* 창이 톡 뜨는 중심 = 창 가운데 (css/style.css winPop) · 창 크기 · 화면 크기가 바뀌거나 창을 끌어 옮기면 다시 맞춰요
+       (창 모서리 분홍 · 초록 테이프는 영구 삭제 · 도련 12-06) */
+    function dkOrigin(m, box) {
+        /* offsetLeft · offsetTop 은 창이 톡 뜨는 애니메이션(크기 · 기울기) 중에도 바뀌지 않아요 */
         const fit = () => {
             if (!box.offsetWidth) return;
             const x = box.offsetLeft, y = box.offsetTop;
-            l.style.left = (x - 18) + 'px'; l.style.top = (y - 7) + 'px';
-            r.style.left = (x + box.offsetWidth - r.offsetWidth + 18) + 'px'; r.style.top = (y - 7) + 'px';
-            m.style.transformOrigin = (x + box.offsetWidth / 2) + 'px ' + (y + box.offsetHeight / 2) + 'px';   // 창과 테이프가 창 가운데를 중심으로 같이 톡 (css/style.css winPop)
+            m.style.transformOrigin = (x + box.offsetWidth / 2) + 'px ' + (y + box.offsetHeight / 2) + 'px';
         };
         if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
         addEventListener('resize', fit);
-        box.addEventListener('dk-move', fit);                      // 창을 끌어서 옮기면 테이프도 같이 (js/skins.js setupSkinWindows)
+        box.addEventListener('dk-move', fit);                      // 창을 끌어서 옮기면 (js/skins.js setupSkinWindows)
         fit();
     }
 
@@ -152,7 +147,7 @@
         if (!m || m.dataset.dk) return; m.dataset.dk = '1';
         const box = m.querySelector('.modal-content, .alert-card'); if (!box) return;
         if (box.classList.contains('alert-card')) box.insertAdjacentHTML('afterbegin', `<span class="dk-heart">${svg('heartS')}</span>`);
-        else dkTapes(m, box);
+        else dkOrigin(m, box);
         /* 메뉴 칸 : 아이콘은 다이컷 스티커 · 이름은 점선 라벨 */
         box.querySelectorAll('.service-btn').forEach((b, i) => {
             const ic = b.querySelector('.service-icon'); if (!ic) return;

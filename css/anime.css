@@ -12,8 +12,6 @@ html.an {
 /* ---------- 🪟 창 ---------- */
 html.an .modal .modal-content:not(.obj-win) { background: var(--an-cr) !important; border: 1.6px solid var(--an-ol) !important; box-shadow: 6px 7px 0 var(--an-wsh) !important; }
 html.an .alert-card:not(.gate-card) { background: var(--an-cr) !important; border: 1.6px solid var(--an-ol) !important; box-shadow: 6px 7px 0 var(--an-wsh) !important; }
-html.an .modal .dk-tape.l, html.an .dk-tape.l { background: #ffc6d6 !important; border: 1.3px solid var(--an-ol); opacity: 1 !important; }
-html.an .modal .dk-tape.r, html.an .dk-tape.r { background: #bfead6 !important; border: 1.3px solid var(--an-ol); opacity: 1 !important; }
 html.an .modal .dk-die { filter: none !important; }
 html.an .modal .service-btn .dk-lb { border: 1.3px solid var(--an-ol) !important; background: #fff !important; box-shadow: none; color: var(--an-ink) !important; }
 /* ---------- 🔘 버튼 = 동그란 알약 · 단색 (도련 10-28 통일) : 보통 · 고르지 않은 것 = 흰색 / 고른 것 · 주인공 버튼 = 연분홍 ---------- */
@@ -811,7 +809,6 @@ html.desk-on #moveSetBtn { visibility: hidden; }   /* 🚪 이동 창 왼쪽 위
 /* 🚪 장소 (도련 11-24 · 시안 작업_1124_장소배경시안 D) : 가운데 연보라 팝업 (도련 11-25 · 메뉴 전체를 감싸요 · 뒤 화면이 둘레에 보여요 · 1477 반투명은 1478 에 되돌림) · 가운데에 🏷 금테 문패 제목 + 🟨 파스텔 카드 칸 · ✕ = 팝업 오른쪽 위 · 📱 설정 = 팝업 왼쪽 위
      칸 = PC · 📲 4줄 / 좁으면 2줄 · 넘치면 화면에서 내려 보기 */
 #moveModal > .modal-content { position: fixed; inset: 0; box-sizing: border-box !important; width: min(920px, calc(100vw - 24px)) !important; max-width: none !important; height: fit-content; max-height: calc(100dvh - 24px) !important; margin: auto !important; padding: 62px 22px 26px !important; border: 2px solid #fff !important; border-radius: 28px !important; outline: 0 !important; box-shadow: 0 12px 34px rgba(110, 80, 150, .32) !important; background: #fffaf0 radial-gradient(#ecd9c8 1.4px, transparent 1.6px) 0 0 / 22px 22px !important; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }
-#moveModal .dk-tape { display: none !important; }
 #moveModal > .modal-content::before, #moveModal > .modal-content::after { display: none !important; }
 #moveModal .modal-title.mt-bar { flex: none; margin: 0; min-height: 0; padding: 0; }
 #moveModal .modal-title.mt-bar .mt-text { display: none !important; }   /* 📒 제목(장소 문패) 없이 = 칸만 (도련 12-04 · 설정 · ✕ 는 그대로) */
@@ -914,7 +911,6 @@ html.dk-trial #deskCsModal.dct-l { justify-content: flex-start; padding-right: 0
 .ab-ph .abs-bar .ab-done { order: 2; padding: 6px 12px; }
 /* 💾 임시보관 (도련 11-15 · 다이어리와 같은 [💾 임시보관] [✔ 완료] · js/tempsave.js) */
 #basketKindModal.abs-dkmode .abs-grip { background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .08); }
-#basketKindModal.ab-space .dk-tape, #basketKindModal.ab-flt .dk-tape { display: none !important; }   /* 창 모서리 테이프(분홍 · 초록)는 정리 공간 · 떠 있는 책(창 없음)에선 안 보여요 (도련 11-22) */
 /* 📒 🤍 책상에서 띄운 스티커첩 = 📔 다이어리처럼 (도련 11-22 · js/basket.js abUpLand · js/book.js desk) : 덮인 동안 막대 없음 · 떠 있는 동안 책상 위 그 권은 숨어요 */
 .ab-uphost { position: fixed; inset: 0; z-index: 900; pointer-events: none; --ol: #8d6f7f; }   /* 책상에 띄운 책들 자리 (창 1000 밑 · 다이어리 위 · 빈 곳은 책상을 만져요) */
 .bk.desk.shut .bk-bar { visibility: hidden; }

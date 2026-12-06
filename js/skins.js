@@ -120,7 +120,7 @@
                     const y = clamp(start.oy + e.clientY - start.y, -baseT, Math.max(-baseT, window.innerHeight - r.height - baseT));
                     moved.add(modal.id);
                     box.style.position = 'relative'; box.style.left = x + 'px'; box.style.top = y + 'px';   // transform 이 아니라 left · top : 창이 따로 겹 층을 만들지 않아야 ← · ✕ 버튼이 테이프 위에 나와요
-                    box.dispatchEvent(new Event('dk-move'));                   // 모서리 테이프도 창을 따라가게 (js/dakku.js dkTapes)
+                    box.dispatchEvent(new Event('dk-move'));                   // 창이 뜨는 중심도 창을 따라가게 (js/dakku.js dkOrigin)
                 });
                 const end = () => { start = null; };
                 box.addEventListener('pointerup', end);
