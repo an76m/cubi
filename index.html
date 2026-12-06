@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612062241">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612062250">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612062241', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612062250', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -67,7 +67,7 @@
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
-    <link rel="stylesheet" href="css/roomexit.css?v=4a7fbe7caa">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/roomexit.css?v=deaa46af87">   <!-- 🌙 잠들기 (js/roomexit.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=8ac3512c7b">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -779,7 +779,7 @@
     <script src="js/deskbag.js?v=59ec8f286b"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskvol.js?v=125d62d386"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=b5c90ddcd9"></script>   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
-    <script src="js/roomexit.js?v=e512ccce95"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=ec98a24acc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e6bb0fb319"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>
     <script src="js/mine.js?v=01d5128d12"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->

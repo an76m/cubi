@@ -7,7 +7,7 @@
       · 못 올렸으면 묻기 [다시 저장] [그대로 나가기 = 이 기기에 보관 → 다음에 켜면 올려요 (drive.js savePending · recoverPendingBackup)]
    ② 게이지 양옆 = 로그인 화면 요정 둘 (#gateLoginBtn · #gateGuestBtn 의 .gf-fy 를 그대로 복사 · 파랑은 거울로 마주 봐요 · 1416)
    ③ 인사 글씨 = 처음부터 게이지 위에 같이 (도련 11-23 · 1438 '한꺼번에 · 글씨 밑에 게이지') · 다 되면 요정 = 웃는 눈 · 요술봉 흔들기 → 문 화면 페이드아웃 → 🌙 어두운 화면 '불 꺼진 문' (팻말 살랑 · 하트 수면등 · 별 깜빡 · 글씨 없음 · 1416 도련 11-23 시안 C)
-      → 4초 뒤 앱 끄기 (window.close) · 💻 설치한 앱 창 = 닫혀요 · 🌐 브라우저 탭은 못 닫아서 그 그림이 그대로 · 톡 = 다시 들어오기 (새로 열기)
+      → 2초 뒤 앱 끄기 (window.close) · 💻 설치한 앱 창 = 닫혀요 · 🌐 브라우저 탭은 못 닫아서 그 그림 + 가운데 '이제 창을 닫아도 돼요' (rxBye · 도련 12-06) · 톡 = 다시 들어오기 (새로 열기)
       · 시안 = 인수인계 작업_1123_방나가기시안/ (예전 1413 카메라 아웃은 없앴어요)
    💗 버튼 없이 끈 다음 = ⏻ 전원 버튼을 가리키는 화살표 (도련 11-23 · 1414) : 💻 📲 책상이 보이면 이 기기에 '켜 둠' 표시 (localStorage malang_rx_open)
       · 내 방 나가기 = 표시 지움 · 다음에 켤 때 표시가 남아 있으면 = 지난번엔 버튼 없이 껐어요 → 화살표 + 한 줄 (이동 ▾ 를 누르거나 · 화살표 톡 · 20초 = 사라져요)
@@ -79,7 +79,7 @@
         + '<g fill="#ffe9a8" stroke="#c9a85a" stroke-width="3"><path class="rx-tw" d="M300 220 l9 20 20 9 -20 9 -9 20 -9 -20 -20 -9 20 -9z"/><path class="rx-tw d1" d="M1350 180 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7z"/><path class="rx-tw d2" d="M380 560 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z"/></g>'
         + '</svg>';
     /* 💗 인사 → 페이드아웃 → 🌙 불 꺼진 문 → 앱 끄기 */
-    async function leave(el) {
+    async function leave(el, how) {
         el.classList.add('hi');                                                 // 요정 웃는 눈 · 요술봉 (인사 글씨는 처음부터 게이지 위에 · 1438)
         await wait(calm() ? 800 : 1600);
         el.querySelector('.rx-night').innerHTML = NIGHT;
@@ -89,6 +89,16 @@
         el.addEventListener('pointerup', () => location.reload(), { once: true });   // 톡 = 다시 들어오기
         await wait(2000);                                                       // 🌙 밤 화면 2초 보여 주고 (도련 12-04 · 예전 4초)
         try { window.close(); } catch (e) {}                                      // 💻 설치한 앱 창 = 닫혀요 · 🌐 탭은 그림 그대로
+        await wait(600);                                                        // 여기까지 왔으면 = 창이 안 닫히는 곳 (브라우저 탭 · 사파리 …)
+        rxBye(el, how);
+    }
+    /* 🌐 창이 안 닫히는 곳만 = 가운데 '창을 닫아도 돼요' (도련 12-06) · how = 어떻게 저장했나 (drive ☁ · here 이 기기 보관 · none 올릴 곳 없음 = 👀 구경 · 로그인 전) */
+    const RX_BYE = { drive: '안전하게 저장했어요', here: '이 기기에 보관했어요 · 다음에 켜면 저장해요', none: '오늘 다꾸는 여기까지예요' };
+    function rxBye(el, how) {
+        if (!el.isConnected || el.querySelector('.rx-bye')) return;
+        const b = document.createElement('div'); b.className = 'rx-bye'; b.setAttribute('role', 'status');
+        b.innerHTML = '<b>' + (RX_BYE[how] || RX_BYE.drive) + '</b><small>이제 창을 닫아도 돼요</small>';
+        el.appendChild(b); requestAnimationFrame(() => b.classList.add('on'));
     }
 
     async function roomExit() {
@@ -99,19 +109,20 @@
             const el = build();
             await wait(30); el.classList.add('on');                             // 🚪 문 화면이 스르르
             await wait(calm() ? 100 : 700);
+            const d0 = D(); let how = !d0 || d0.guest || !d0.ready || d0.wiped ? 'none' : 'drive';   // 🌐 '창을 닫아도 돼요' 글 (rxBye)
             for (;;) {
                 if (await saveAll(el)) break;
                 el.classList.add('wait');
                 const again = await showAsk('☁ 아직 저장하지 못한 게 있어요.<br><span style="font-size:12px;color:#777;">그대로 잠들면 이 기기에 보관했다가 다음에 켤 때 저장해요.</span>', '다시 저장', '그대로 잠들기');
                 el.classList.remove('wait');
-                if (!again) { try { if (typeof savePending === 'function') savePending(); } catch (e) {} break; }
+                if (!again) { try { if (typeof savePending === 'function') savePending(); } catch (e) {} how = 'here'; break; }
                 setP(el, 0);
             }
             try { localStorage.removeItem(RX_OPEN); } catch (e) {}              // 💗 잘 나갔어요 (다음에 켤 때 화살표 없음)
             if (window.openOff) openOff();                                     // 🔌 드라이브에 이 기기 '꺼짐' (다른 기기에서 '꺼 주세요'가 안 떠요 · js/drive.js)
             await wait(450);
             el.classList.add('done'); el.querySelector('.rx-gt').textContent = '저장했어요';   // 다 올렸어요 (게이지 · 글씨는 그대로 · 도련 11-23)
-            await leave(el);
+            await leave(el, how);
         } finally { busy = false; }
     }
     window.roomExit = roomExit;

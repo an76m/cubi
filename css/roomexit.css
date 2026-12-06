@@ -28,13 +28,19 @@
 .rx-night { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .rx.night .rx-night { opacity: 1; } .rx.night { cursor: pointer; }
 .rx-night svg { width: 100%; height: 100%; display: block; }
+/* 🌐 창이 안 닫히는 곳만 = 가운데 '이제 창을 닫아도 돼요' (도련 12-06 · js/roomexit.js rxBye) : 밤 화면 위 어두운 쪽지 · 단색 + 진한 선 */
+.rx-bye { position: absolute; left: 50%; top: 50%; translate: -50% -50%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); padding: 18px 30px 16px; text-align: center; border-radius: 22px;
+    background: #2a2236; border: 3px solid #9a6eaa; box-shadow: 0 0 0 6px rgba(29, 23, 36, .7); opacity: 0; scale: .85; transition: opacity .45s ease, scale .45s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.rx-bye.on { opacity: 1; scale: 1; }
+.rx-bye b { display: block; font-family: 'Jua', var(--system-font), sans-serif; font-weight: 400; font-size: 24px; line-height: 1.35; color: #ffb3cd; word-break: keep-all; }
+.rx-bye small { display: block; margin-top: 6px; font-family: 'Jua', var(--system-font), sans-serif; font-size: 18px; color: #ffe9a8; }
 .rx-tw { animation: rxTw 2.4s steps(1) infinite; } .rx-tw.d1 { animation-delay: -.8s; } .rx-tw.d2 { animation-delay: -1.6s; }
 @keyframes rxTw { 0% { opacity: 1; } 50% { opacity: .25; } }
 .rx-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: rxSway 3s ease-in-out infinite; }
 @keyframes rxSway { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
 .rx-glow { animation: rxGlow 3s ease-in-out infinite; } .rx-glow.g2 { animation-delay: -.5s; }
 @keyframes rxGlow { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
-@media (prefers-reduced-motion: reduce) { .rx, .rx-scene, .rx-night, .rx-hi { transition: opacity .3s ease !important; } .rx-fy, .rx-tw, .rx-sway, .rx-glow, .rx-hi small span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rx, .rx-scene, .rx-night, .rx-hi, .rx-bye { transition: opacity .3s ease !important; } .rx-fy, .rx-tw, .rx-sway, .rx-glow, .rx-hi small span { animation: none; } }
 #deskMoveMenu .dtm-list { left: auto; right: 0; }   /* 🚪 이동 ▾ 목록 = 화면 오른쪽 끝에 맞춰요 (안 잘리게) */
 body:has(#roomExit) #customAlertModal { z-index: 2147483200 !important; }   /* 못 올렸을 때 묻는 창 = 문 화면 위로 */
 /* 💗 지난번에 버튼 없이 껐으면 = 이동 ▾ 를 가리키는 화살표 + 한 줄 (도련 11-23 · js/roomexit.js rxHint) · 셀 애니 (단색 + 진한 선 · 딱 떨어지는 그늘) */
