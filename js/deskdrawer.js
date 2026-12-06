@@ -401,14 +401,16 @@
         window.dkDrawerShut = dkDrawerShut;
         /* 🔍 투명 서랍 칸 (도련 12-06 · B안 '앞에 물건 때문에 뒤에 서랍칸이 보이면 안 돼요') : 상품 '소품.see' (js/deskdef.js dkSeeOf) + '유리' 그림이 있는 칸만
              칸마다 .dks = [든 물건 .dks-in (불투명 · 서랍장 그림의 선반 · 안쪽을 가려요)] + [유리 그림을 그 칸만큼 자른 것 .dks-g (옅은 유리색 + 반짝이 · 맨 앞)] · 서랍장 그림 바로 위
-             든 물건 = ✏️ 문구 (최근 3개 · 필기구는 눕혀요 · deskgd.js dkwSeeArt) · 📔 📒 🧩 책 · 재료 (4권 · deskbook.js dbkSeeArt) · 🏷️ 스티커 (그 종류 그림 둘 · basket.js stkArt) · 빈 칸 = 유리만
+             든 물건 = 한 칸에 5개까지 (도련 12-07) : ✏️ 문구 (최근 것 · 필기구는 눕혀요 · deskgd.js dkwSeeArt) · 📔 📒 🧩 책 · 재료 (deskbook.js dbkSeeArt) · 🏷️ 스티커 (서랍 창 카드 그대로 = 씰 시트 통째 · 마테 롤 · 종이 · basket.js bkSeeCards · 서랍을 처음 열기 전 = 그 종류 대표 그림 둘 stkArt) · 빈 칸 = 유리만
              🚫 드라이브 요청 0 (이미 이 기기에 있는 목록 · 그림만) · 서랍을 열면 앞판이 이 칸을 그대로 들고 나와요 (dkdMake) · 다시 그리기 = 문구 (dkwDeskPaint) · 책 (deskbook save) · 칸 (dkHomesSet) 바뀔 때 */
-        const DKS_N = { gd: 3, bk: 4 };
+        const DKS_N = { gd: 5, bk: 5, stk: 5 };   // 한 칸에 대표 5개까지 (도련 12-07)
         function dksInner(u, s, k, ih, iw) {                                   // 칸 안 물건 html (ih · iw = 칸 안 높이 · 폭 px)
             if (!k) return '';
             if (k === 'gd') {
                 const L = window.dkwSeeArt ? dkwSeeArt(u + ':' + s, DKS_N.gd) : [];
-                return L.map((x, i) => x.pen ? `<i class="dks-gd pen" style="left:${26 + i * 22}%;top:${30 + i * 16}%">${x.a}</i>` : `<i class="dks-gd" style="left:${18 + i * 30}%">${x.a}</i>`).join('');
+                const P = L.filter(x => x.pen), T = L.filter(x => !x.pen), f = (i, n) => n > 1 ? i / (n - 1) : .5;   // 필기구 = 비스듬히 겹쳐 눕혀요 · 그 밖 = 세워서 겹쳐요 (필기구가 있으면 오른쪽에)
+                return P.map((x, i) => `<i class="dks-gd pen" style="left:${(T.length ? 22 : 30) + f(i, P.length) * (T.length ? 22 : 40)}%;top:${26 + f(i, P.length) * 48}%">${x.a}</i>`).join('')
+                    + T.map((x, i) => `<i class="dks-gd" style="left:${(P.length ? 62 : 16) + f(i, T.length) * (P.length ? 28 : 68)}%">${x.a}</i>`).join('');
             }
             if (dkBk(k)) {
                 const side = ih > iw * .9, gap = Math.max(2, ih * .04), fit = h => window.dbkSeeArt ? dbkSeeArt(u, s, DKS_N.bk, h, side) : [];   // 높은 칸 = 책등 (책꽂이처럼) · 넓은 칸 = 표지
@@ -418,7 +420,15 @@
                 L.forEach(b => { b.el.style.left = x + 'px'; box.appendChild(b.el); x += b.w + gap; });
                 return box.innerHTML;
             }
-            if (k.indexOf('h:') === 0 && window.stkArt) { const a = stkArt(k.slice(2)); return `<i class="dks-stk" style="left:10%;rotate:-7deg">${a}</i><i class="dks-stk" style="left:42%;rotate:6deg">${a}</i>`; }
+            if (k.indexOf('h:') === 0) {                                       // 🏷️ 스티커 = 서랍 창 카드 그대로 (basket.js bkSeeCards · 씰 = 시트 통째 · 마테 = 롤) · 아직 안 읽었으면 대표 그림 둘
+                const C = window.bkSeeCards ? bkSeeCards(k.slice(2), DKS_N.stk) : null;
+                if (C && C.length) {
+                    const nat = c => c.k === 'tape' ? [86, 86] : c.r ? [86, 86 / c.r + 12] : [86, 100], z = ih * .94 / Math.max(...C.map(c => nat(c)[1])), cw = 86 * z;   // 카드 본래 크기 (서랍 창 86px) → 칸 높이에 맞춰요
+                    const step = C.length > 1 ? Math.min(cw * .78, Math.max(cw * .25, (iw - cw) / (C.length - 1))) : 0;   // 넓으면 나란히 · 좁으면 겹쳐 펼쳐요
+                    return C.map((c, i) => `<i class="dks-bk" style="left:${(i * step).toFixed(1)}px;width:${nat(c)[0]}px;height:${nat(c)[1]}px;transform:scale(${z.toFixed(3)}) rotate(${(i % 2 ? 4 : -4) * (C.length > 1 ? 1 : 0)}deg)">${c.h}</i>`).join('');
+                }
+                if (window.stkArt) { const a = stkArt(k.slice(2)); return `<i class="dks-stk" style="left:10%;rotate:-7deg">${a}</i><i class="dks-stk" style="left:42%;rotate:6deg">${a}</i>`; }
+            }
             return '';
         }
         function dksPaint() {

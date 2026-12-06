@@ -108,6 +108,7 @@
             const [got] = await Promise.all([window.ownOpen ? ownOpen(force, B.kind) : ownList(force, B.kind).then(list => ({ list, album: { bd: [], rl: [], g: {} } })), frReady().catch(() => {})]);   // 그 종류의 목록 · 스티커첩을 동시에 · 📥 받아 둔 책 목록도 (F5 뒤 정리 공간에서 비어 보이던 것 · 도련 11-23)
             B.all = got.list.slice();
             B.album = bkUnbag(JSON.parse(JSON.stringify(got.album)));
+            if (window.dkSeeSoon) dkSeeSoon();                                  // 🔍 투명 서랍 칸 = 이제 읽은 종이로 (js/deskdrawer.js)
             abReapply();                                                        // 아직 저장 안 된 정리는 그 위에 다시 (화면이 되돌아가지 않게)
         }
         catch (e) {
@@ -152,6 +153,13 @@
     function abLayHtml(L, srcs, used) {
         return `<i class="bk-lay" style="--r:${(+L.r).toFixed(4)}">${L.b.map((v, i) => used && used.has(i) ? '' : `<img src="${esc(srcs[i] || '')}" alt="" loading="lazy" draggable="false" style="left:${(v[0] * 100).toFixed(2)}%;top:${(v[1] * 100).toFixed(2)}%;width:${(v[2] * 100).toFixed(2)}%;height:${(v[3] * 100).toFixed(2)}%" data-i="${i}" onerror="bkImgFail(this)">`).join('')}</i>`;   // 🚨 data-i = 그 칸 (서버 그림이 안 나오면 종이 파일 그림)
     }
+    /* 🔍 투명 서랍 칸 (도련 12-07 · js/deskdrawer.js dkSeePaint) : 그 종류 서랍 종이 n 장 = 서랍 창 카드 그대로 (bkCard · 🏷️ 씰 = 시트 통째 · 🎀 마테 = 롤 · 떡메 · 메모지 · 속지 = 종이)
+         이 기기에 이미 읽은 목록만 (ownPeek · 드라이브 요청 0) · 아직 안 읽었으면 null (부르는 곳이 대표 그림) · 스티커첩에 꽂은 것 · 봉투 속 · 다 쓴 것은 빼요 · 최근 것부터 */
+    window.bkSeeCards = (k, n) => {
+        const p = window.ownPeek ? ownPeek(k) : null; if (!p || !p.list) return null;
+        const pl = bkPlaced(p.album || {}), H = bkHold();
+        return p.list.filter(e => e.k === k && !pl.has(e.id) && !(H && H.s.has(e.id)) && !(e.q0 && e.q <= 0)).slice(-n).reverse().map(e => ({ h: bkCard(e), k: e.k, r: e.L && +e.L.r > 0 ? +e.L.r : 0 }));
+    };
     const KIND_NAME = { seal: '씰스티커', piece: '조각스티커', paper: '모조지스티커', tape: '마스킹테이프', memo: '메모지', tk: '떡메모지', leaf: '속지' };
     /* 바구니 꼬리표 : 무엇이 몇 개 (도련 10-25 · '5장'만으로는 헷갈려요) */
     function bkCount(n) {
@@ -581,10 +589,9 @@
         } catch (e) { abToast('', 'off'); abErr(e); }
     }
 
+    const bkPlaced = a => { const placed = new Set(); (a.bd || []).forEach(b => Object.values(b.p || {}).forEach(id => placed.add(id))); (a.rl || []).forEach(r => (r.it || []).forEach(t => placed.add(t.s))); return placed; };   // 📒 스티커첩에 꽂은 종이 (서랍에 없어요 · abSplit · 🔍 bkSeeCards)
     function abSplit() {
-        const a = B.album || { bd: [], rl: [] }, placed = new Set();
-        (a.bd || []).forEach(b => Object.values(b.p || {}).forEach(id => placed.add(id)));
-        (a.rl || []).forEach(r => (r.it || []).forEach(t => placed.add(t.s)));
+        const a = B.album || { bd: [], rl: [] }, placed = bkPlaced(a);
         const bo = abBackOps(); bo.forEach(o => placed.add(o.id));                // ↩ 돌려놓은 이형지북 줄은 바구니에 안 보여요 (✔ 완료 때 없어져요)
         const all = B.all.concat([...AB.backSrc.values()].filter(e => bo.some(o => o.s === e.id) && !B.all.some(x => x.id === e.id)));   // 바구니에 안 보이던 시트 = 돌려놓은 동안 보여요
         B.byId = new Map(all.map(e => [e.id, e]));
