@@ -30,7 +30,7 @@
         const dkwItemEl = u => u ? document.querySelector(`#deskStage .desk-item[data-u="${u}"]`) : null;
         /* 🏠 문구의 집 (위 설명) */
         const dkwAt = () => { const v = prefGet(DKW_AT_KEY, DKW_AT_L); return v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, v) : {}; };
-        const dkwAtSet = m => prefSet(DKW_AT_KEY, DKW_AT_L, m);
+        const dkwAtSet = m => { prefSet(DKW_AT_KEY, DKW_AT_L, m); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 옮기면 옛 투명 칸에서도 빠져요 (도련 12-07)
         const dkwOwnAll = () => dkwPens().map(t => t.id).concat(dkwOwnOf(GD_CAB.map(x => x[0])));   // 가진 문구 (봉투 속은 빼요)
         const dkwIsCupU = u => { const o = DK.items.find(x => x.u === u); if (!o) return !!DK.partial; return dkHoldOk(o.id).includes('pc') && !dkSlots(o.id); };
         function dkwPlaceOk(p) { const [u, s] = String(p).split(':'); return s == null ? dkwIsCupU(u) : (dkHomes()[u] || []).some(e => e.k === 'gd' && e.s === +s); }

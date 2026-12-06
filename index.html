@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612070312">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612070332">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612070312', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612070332', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -44,7 +44,7 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=3889dd54c4" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=b18ae189a2">
+    <link rel="stylesheet" href="css/style.css?v=35fbe5ae28">
     <link rel="stylesheet" href="css/dakku.css?v=5ae70e3b92">
     <link rel="stylesheet" href="css/anime.css?v=76f4e878b5">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
@@ -774,10 +774,10 @@
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=d164dfa95c"></script>
     <script src="js/desk.js?v=92d819014d"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
-    <script src="js/deskdrawer.js?v=998909d64c"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskdrawer.js?v=fe229a0e8c"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskbag.js?v=0352728c30"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskvol.js?v=125d62d386"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskbag.js?v=89fab2d153"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskvol.js?v=c56c9ccbec"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=b5c90ddcd9"></script>   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/roomexit.js?v=ec98a24acc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e6bb0fb319"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
@@ -840,8 +840,8 @@
     <script src="js/calroom.js?v=2046ff9663"></script>   <!-- 📅 달력 : 출석 · 생리 · D-day 한 장 (💻 📲) -->
     <script src="js/postroom.js?v=ba8dddddc1"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
     <script src="js/world.js?v=4450611509"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
-    <script src="js/deskgd.js?v=549f63344a"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
-    <script src="js/desktape.js?v=1d24a5d751"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
+    <script src="js/deskgd.js?v=70ca71763a"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
+    <script src="js/desktape.js?v=f706bb2c31"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
     <script src="js/deskbook.js?v=976eac49c8"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
     <script src="js/desklights.js?v=ba7ce9f936"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
@@ -880,8 +880,8 @@
     <script src="js/piggy.js?v=ab7865325a"></script>
     <script src="js/wall.js?v=31435cadb1"></script>
     <script src="js/arrival.js?v=e1d87364d1"></script>
-    <script src="js/own.js?v=70fd407794"></script>   <!-- 🎒 유한 스티커 : 내 종이 저장 · 한 번 쓰면 영원히 사라져요 -->
-    <script src="js/basket.js?v=a9b0fdf046"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품점 -->
+    <script src="js/own.js?v=eecb880c77"></script>   <!-- 🎒 유한 스티커 : 내 종이 저장 · 한 번 쓰면 영원히 사라져요 -->
+    <script src="js/basket.js?v=7d3bbef09e"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품점 -->
     <script src="js/stktray.js?v=8298cc5d17"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->
     <script src="js/itemshare.js?v=64e511e685"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
     <script src="js/stickershare.js?v=1f1af2124b"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/스티커공유서버 · Cloudflare) -->

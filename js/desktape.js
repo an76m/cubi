@@ -12,7 +12,7 @@
     const desk = UI.desk;
     const trying = () => !!T.try;                                             // 🏪 가상 빈 방 정리함 (js/desk.js deskTrial · 도련 11-12 · 11-27) = 그 칸은 화면에만 (저장할 곳 없음)
     const read = () => { const v0 = typeof prefGet === 'function' ? prefGet(DKT_KEY, DKT_L) : null, v = v0 && typeof v0 === 'object' && !Array.isArray(v0) ? v0 : {}; return T.try ? Object.assign({}, v, JSON.parse(JSON.stringify(T.try.M))) : v; };   // 가상 정리함 칸 = 그 정리함만 따로
-    const write = v => { if (trying()) { T.try.M = { [T.try.u]: v[T.try.u] || [] }; trayPaint(); return; } if (typeof prefSet === 'function') prefSet(DKT_KEY, DKT_L, v); };
+    const write = v => { if (trying()) { T.try.M = { [T.try.u]: v[T.try.u] || [] }; trayPaint(); return; } if (typeof prefSet === 'function') prefSet(DKT_KEY, DKT_L, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 정리함에 꽂으면 서랍 투명 칸에서 빠져요 (도련 12-07)
     const isRack = el => !!el && dkDef(el).hold === 'tape';   // 🧺 상품 '담는것' = 마테 롤 (도련 11-06 · 종류가 아니라 상품)
     const slotsOf = el => (dkDef(el).slots || []).filter(r => Array.isArray(r) && r.length === 4);
     const entry = id => (T.list || []).find(e => e.id === id) || T.tmp.get(id) || null;   // T.tmp = 🎁 아직 드라이브에 저장 중인 처음 선물 롤 (먼저 보여 줘요)

@@ -200,6 +200,7 @@
             const L = OWN_KS.filter(k => O.kd[k] && O.kd[k].live), A = OWN_KS.filter(k => O.kd[k] && O.kd[k].alb);
             O.idx = L.length ? ownPick(L) : null;
             O.album = A.length ? ownAlbPick(A) : null;
+            if (window.dkSeeSoon) dkSeeSoon();                                  // 🔍 투명 서랍 칸도 다시 (스티커를 옮기면 옛 칸에 잔재가 남지 않게 · 도련 12-07 · js/deskdrawer.js)
         }
         /* 🧾 아직 드라이브에 다 못 지운 칸 · 수량(ownPendGet)을 얹은 모습 (도련 11-09 · 구글은 한 장 지우는 데 몇 초 걸려요)
            → 9개를 빨리 붙이면 1개 지운 목록이 먼저 와서 '8개 남음'으로 되살아나 보이던 것 · 얹어서 보면 늘 이 화면에서 쓴 만큼 */

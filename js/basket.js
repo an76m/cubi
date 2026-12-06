@@ -167,11 +167,11 @@
         if (!BK_PV) { if (!BK_PVW && window.basicKit) { BK_PVW = true; basicKit().then(K => { const M = new Map(); [K.sheets || []].concat(Object.values(K.kits || {})).forEach(L => L.forEach(x => { if (x && x.pv && x.us && x.us[0]) M.set(x.us[0], x.pv); })); BK_PV = M; if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => {}); } return null; }
         return BK_PV.get(e.us[0]) || null;
     };
-    const BK_SEE_LD = new Set();                                               // 읽기 시작한 종류 (계정마다 한 번)
+    const BK_SEE_LD = new Map();                                               // 종류마다 읽는 중 (1) · 다 읽은 시각 → 목록이 지워지면 (다른 곳에서 새로 읽기 · 바뀜) 3초 뒤 다시 한 번 (도련 12-07 '옮기면 잔재가 남아요')
     const bkSeeLoad = k => {
-        const m = window.ownMode ? window.ownMode() : '', who = m === 'drive' ? (typeof COLL !== 'undefined' && COLL.who) || '' : m, key = who + '|' + k;   // 로그인이 끝나기 전엔 읽지 않아요 (js/desktape.js who 와 같은 잣대)
-        if (!who || !window.ownOpen || BK_SEE_LD.has(key)) return; BK_SEE_LD.add(key);
-        window.ownOpen('keep', k).then(() => { if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => BK_SEE_LD.delete(key));
+        const m = window.ownMode ? window.ownMode() : '', who = m === 'drive' ? (typeof COLL !== 'undefined' && COLL.who) || '' : m, key = who + '|' + k, t = BK_SEE_LD.get(key);   // 로그인이 끝나기 전엔 읽지 않아요 (js/desktape.js who 와 같은 잣대)
+        if (!who || !window.ownOpen || t === 1 || (t && Date.now() - t < 3000)) return; BK_SEE_LD.set(key, 1);
+        window.ownOpen('keep', k).then(() => { BK_SEE_LD.set(key, Date.now()); if (window.dkSeeSoon) dkSeeSoon(); }).catch(() => BK_SEE_LD.set(key, Date.now()));
     };
     /* 🛟 서버가 없을 때 씰 · 조각 미리보기 (도련 12-07 '상품공방이 만들 수 있으면 앱도' · '기기에 기억') : 드라이브 종이 파일 그림 (bkSheetImgs · 처음 한 번) → 포장기 pvLay 와 같은 모양
          (흰 종이 · 배치대로 · 가로 240) 한 장 → 이 기기에만 기억 (idbKV 'malang-pv' · 계정|종이 id · 드라이브에 안 올려요 · 다음엔 요청 0) · 기기를 바꾸면 그 기기가 한 번 다시 그려요 */
