@@ -431,9 +431,9 @@
             if (k.indexOf('h:') === 0) {                                       // 🏷️ 스티커 = 서랍 창 카드 그대로 (basket.js bkSeeCards · 씰 = 시트 통째 · 마테 = 롤) · 아직 안 읽었으면 빈 칸 (대표 그림은 영구 삭제 · 도련 12-07 '옛 그림이 나와요')
                 const C = window.bkSeeCards ? bkSeeCards(k.slice(2), DKS_N.stk) : null;
                 if (C && C.length) {
-                    const nat = c => c.pv ? [86, 86 / c.r] : c.k === 'tape' ? [86, 86] : c.r ? [86, 86 / c.r + 12] : [86, 100], hh = Math.min(ih * .72, iw * .3), z = hh / Math.max(...C.map(c => nat(c)[1])), cw = 86 * z;   // 카드 본래 크기 (서랍 창 86px) → 작게 (칸 높이 72% · 칸 폭 30% 중 작은 쪽 · 도련 12-07 '아주 작게')
-                    const step = C.length > 1 ? Math.min(cw * .78, Math.max(cw * .25, (iw - cw) / (C.length - 1))) : 0;   // 넓으면 나란히 · 좁으면 겹쳐 펼쳐요
-                    return C.map((c, i) => `<i class="dks-bk" style="left:${(i * step).toFixed(1)}px;width:${nat(c)[0]}px;height:${nat(c)[1]}px;transform:scale(${z.toFixed(3)}) rotate(${(i % 2 ? 4 : -4) * (C.length > 1 ? 1 : 0)}deg)">${c.h}</i>`).join('');
+                    const nat = c => c.pv ? [86, 86 / c.r] : c.k === 'tape' ? [86, 86] : c.r ? [86, 86 / c.r + 12] : [86, 100], hh = Math.min(ih * .72, iw * .3), mw = Math.max(...C.map(c => nat(c)[0])), fw = iw / (C.length * mw + (C.length - 1) * mw * .12), z = Math.min(hh / Math.max(...C.map(c => nat(c)[1])), fw), cw = mw * z;   // 칸 폭에 다 들어가게 (나란히 · 도련 12-07 '씰도 나란히')   // 카드 본래 크기 (서랍 창 86px) → 작게 (칸 높이 72% · 칸 폭 30% 중 작은 쪽 · 도련 12-07 '아주 작게')
+                    const step = cw * 1.12;   // 다른 물건처럼 나란히 (겹치지 않게 · 도련 12-07)
+                    return C.map((c, i) => `<i class="dks-bk" style="left:${(i * step).toFixed(1)}px;width:${nat(c)[0]}px;height:${nat(c)[1]}px;transform:scale(${z.toFixed(3)})">${c.h}</i>`).join('');
                 }
             }
             return '';
