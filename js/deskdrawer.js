@@ -309,8 +309,8 @@
             const move = F.length === 1 && F[0].self && F[0].way === 'pull';   // 빼는 서랍 = 든 물건이 앞판과 같이 · 🚪 문 · 판 = 든 물건은 안에 그대로 (서랍 속 위)
             ss.forEach(s => {                                                   // 🔍 투명 칸 물건 (dkSeePaint 의 .dks 를 그대로) · 제자리 칸은 숨겨요
                 const sb = el.querySelector(`:scope > .dks[data-s="${s}"]`), inn = sb && sb.querySelector(':scope > .dks-in'); if (!sb) return;
-                if (inn && move) frs[0].fr.insertBefore(inn.cloneNode(true), frs[0].fr.querySelector('.dks-g'));
-                else if (inn) { const q = pct(S[s]), w = document.createElement('i'); w.className = 'dkd-in'; w.style.cssText = q.box; w.appendChild(inn.cloneNode(true)); ins.push(w); }
+                if (inn && move) { frs[0].fr.dataset.mv = s; frs[0].fr.insertBefore(inn.cloneNode(true), frs[0].fr.querySelector('.dks-g')); }
+                else if (inn) { const q = pct(S[s]), w = document.createElement('i'); w.className = 'dkd-in'; w.dataset.s = s; w.style.cssText = q.box; w.appendChild(inn.cloneNode(true)); ins.push(w); }   // 빈 칸도 자리를 만들어 둬요 (열린 채로 넣으면 바로 보이게 · dksPaint)
                 sb.style.visibility = 'hidden';
             });
             img.after(...holes, ...ins, ...frs.map(x => x.fr));
@@ -450,7 +450,11 @@
                     b.className = 'dks'; b.dataset.s = s; b.style.cssText = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
                     const cp = `left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%`;
                     b.innerHTML = (c.door ? `<img class="dks-g" src="${htmlEsc(c.inside)}" alt="" draggable="false" style="${cp}">` : '') + `<b class="dks-in">${dksInner(u, s, z && z.k, eh * H / 100 * .84, ew * W / 100 * .9)}</b><img class="dks-g" src="${htmlEsc(gl)}" alt="" draggable="false" crossorigin="anonymous" style="${cp}">`;
-                    if (el.querySelector(`:scope > .dkd-front[data-ss~="${s}"]`)) b.style.visibility = 'hidden';   // 지금 열린 칸 = 앞판이 들고 있어요
+                    if (el.querySelector(`:scope > .dkd-front[data-ss~="${s}"]`)) {   // 지금 열린 칸 = 앞판 · 서랍 속이 들고 있어요 → 그 모습도 지금 것으로 (열린 채로 빼고 넣어도 바로 · 도련 12-07 '실시간으로')
+                        b.style.visibility = 'hidden';
+                        const old = el.querySelector(`:scope > .dkd-in[data-s="${s}"] > .dks-in, :scope > .dkd-front[data-mv="${s}"] > .dks-in`), nw = b.querySelector(':scope > .dks-in');
+                        if (old && nw) old.replaceWith(nw.cloneNode(true));
+                    }
                     L.push(b);
                 });
                 if (L.length) img.after(...L);
