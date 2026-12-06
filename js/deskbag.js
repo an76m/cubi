@@ -21,7 +21,7 @@
             });
             return H;
         };
-        const dkHomesSet = v => { const was = typeof prefGet === 'function' ? prefGet(DKH_KEY, DKH_LOCAL) : null; if (typeof prefSet === 'function') prefSet(DKH_KEY, DKH_LOCAL, v); if (window.dbkSlotGone) dbkSlotGone(was, v); };   // 📔 📒 칸이 빠지거나 바뀌면 안의 책은 책상 위로 (js/deskbook.js)
+        const dkHomesSet = v => { const was = typeof prefGet === 'function' ? prefGet(DKH_KEY, DKH_LOCAL) : null; if (typeof prefSet === 'function') prefSet(DKH_KEY, DKH_LOCAL, v); if (window.dbkSlotGone) dbkSlotGone(was, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 📔 📒 칸이 빠지거나 바뀌면 안의 책은 책상 위로 (js/deskbook.js)
         const dkbSub = it => it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 카드 아래 작은 글 = 무엇인지
         const dkGdIc = it => { const p = it.k === 'gd' && it.gid && window.gdPic ? gdPic(it.gid) : null; return p ? `<i class="dkb-gd${p.h / p.w > 2.2 ? ' tall' : ''}"><img src="${htmlEsc(p.u)}" alt="" draggable="false"></i>` : ''; };   // ✏️ 문구 = 그 상품 그림 (도련 11-03 · 현실처럼 · 길쭉한 필기구는 비스듬히)
         const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)

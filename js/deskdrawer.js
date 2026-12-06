@@ -303,10 +303,17 @@
             const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = box;
             fr.innerHTML = `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
             img.after(hole, fr);
+            const si = ((c && c.slots) || []).findIndex(q => q.join(',') === r.join(',')), sb = si >= 0 ? el.querySelector(`:scope > .dks[data-s="${si}"]`) : null;   // 🔍 투명 칸 = 든 물건 · 유리도 앞판과 같이 (dkSeePaint)
+            fr.dataset.si = si;
+            if (sb) {                                                           // 🚪 문 = 든 물건은 안에 그대로 (서랍 속 위) · 유리만 문과 같이 · 빼는 서랍 = 둘 다 앞판과 같이
+                const inn = sb.querySelector(':scope > .dks-in'), gl = sb.querySelector(':scope > .dks-g');
+                if (wy.cls) { if (inn) hole.appendChild(inn.cloneNode(true)); if (gl) fr.appendChild(gl.cloneNode(true)); } else fr.insertAdjacentHTML('beforeend', sb.innerHTML);
+                sb.style.visibility = 'hidden';
+            }
             const tags = [...el.querySelectorAll(':scope > .dkn-tag')].filter(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; });   // 🏷 그 칸 이름표도 앞판과 같이
             const ew = el.offsetWidth / 100, eh = el.offsetHeight / 100;
             tags.forEach(g => { const x = parseFloat(g.style.left), y = parseFloat(g.style.top); g.dataset.dx = way === 'pull' ? ((x - (r[0] + W / 2)) * .06) * ew : (x - (way === 'left' ? r[0] : r[2])) * -.62 * ew; g.dataset.dy = way === 'pull' ? ((y - r[1]) * .06 + H * .16) * eh : 0; });
-            return { key: el.dataset.u + '|' + r.join(','), el, r, way, hole, fr, tags, win: null, t: 0, f: 0, px: [W * ew, H * eh] };
+            return { key: el.dataset.u + '|' + r.join(','), el, r, way, hole, fr, tags, si, win: null, t: 0, f: 0, px: [W * ew, H * eh] };
         }
         function dkdSet(D, f, slide) {                                          // 열린 만큼 (slide = 부드럽게 · 끄는 동안은 손가락 그대로)
             D.f = Math.max(0, Math.min(1, f)); const wy = DKD_WAY[D.way];
@@ -378,7 +385,7 @@
         }
         function dkdFront(D) {
             dkdSet(D, 0, true); D.fr.classList.add('bye'); if (window.sndDrawer) sndDrawer(false);
-            setTimeout(() => { D.hole.remove(); D.fr.remove(); D.tags.forEach(g => { g.style.transition = g.style.transform = ''; delete g.dataset.dx; delete g.dataset.dy; }); }, 300);
+            setTimeout(() => { D.hole.remove(); D.fr.remove(); const sb = D.el.querySelector(`:scope > .dks[data-s="${D.si}"]`); if (sb && !D.el.querySelector(`:scope > .dkd-front[data-si="${D.si}"]`)) sb.style.visibility = '';   /* 🔍 투명 칸 다시 보여요 (그 사이 다시 그렸어도) */ D.tags.forEach(g => { g.style.transition = g.style.transform = ''; delete g.dataset.dx; delete g.dataset.dy; }); }, 300);
         }
         function dkDrawerShut(anim) {                                           // anim = 창이 위로 올라가며 사라져요 (서랍 톡 · 다른 서랍)
             const D = DKD.cur; if (!D) return; DKD.cur = null; clearInterval(D.t); dkdUnhide();
@@ -392,6 +399,47 @@
             };
         }
         window.dkDrawerShut = dkDrawerShut;
+        /* 🔍 투명 서랍 칸 (도련 12-06 · B안 '앞에 물건 때문에 뒤에 서랍칸이 보이면 안 돼요') : 상품 '소품.see' (js/deskdef.js dkSeeOf) + '유리' 그림이 있는 칸만
+             칸마다 .dks = [든 물건 .dks-in (불투명 · 서랍장 그림의 선반 · 안쪽을 가려요)] + [유리 그림을 그 칸만큼 자른 것 .dks-g (옅은 유리색 + 반짝이 · 맨 앞)] · 서랍장 그림 바로 위
+             든 물건 = ✏️ 문구 (최근 3개 · 필기구는 눕혀요 · deskgd.js dkwSeeArt) · 📔 📒 🧩 책 · 재료 (4권 · deskbook.js dbkSeeArt) · 🏷️ 스티커 (그 종류 그림 둘 · basket.js stkArt) · 빈 칸 = 유리만
+             🚫 드라이브 요청 0 (이미 이 기기에 있는 목록 · 그림만) · 서랍을 열면 앞판이 이 칸을 그대로 들고 나와요 (dkdMake) · 다시 그리기 = 문구 (dkwDeskPaint) · 책 (deskbook save) · 칸 (dkHomesSet) 바뀔 때 */
+        const DKS_N = { gd: 3, bk: 4 };
+        function dksInner(u, s, k, ih, iw) {                                   // 칸 안 물건 html (ih · iw = 칸 안 높이 · 폭 px)
+            if (!k) return '';
+            if (k === 'gd') {
+                const L = window.dkwSeeArt ? dkwSeeArt(u + ':' + s, DKS_N.gd) : [];
+                return L.map((x, i) => x.pen ? `<i class="dks-gd pen" style="left:${26 + i * 22}%;top:${30 + i * 16}%">${x.a}</i>` : `<i class="dks-gd" style="left:${18 + i * 30}%">${x.a}</i>`).join('');
+            }
+            if (dkBk(k)) {
+                const side = ih > iw * .9, gap = Math.max(2, ih * .04), fit = h => window.dbkSeeArt ? dbkSeeArt(u, s, DKS_N.bk, h, side) : [];   // 높은 칸 = 책등 (책꽂이처럼) · 넓은 칸 = 표지
+                let L = fit(ih * .86); const tw = L.reduce((a, b) => a + b.w + gap, 6); if (tw > iw) L = fit(ih * .86 * iw / tw);   // 칸 폭에 다 들어가게
+                let x = 6;
+                const box = document.createElement('div');
+                L.forEach(b => { b.el.style.left = x + 'px'; box.appendChild(b.el); x += b.w + gap; });
+                return box.innerHTML;
+            }
+            if (k.indexOf('h:') === 0 && window.stkArt) { const a = stkArt(k.slice(2)); return `<i class="dks-stk" style="left:10%;rotate:-7deg">${a}</i><i class="dks-stk" style="left:42%;rotate:6deg">${a}</i>`; }
+            return '';
+        }
+        function dksPaint() {
+            document.querySelectorAll('#deskStage .desk-item').forEach(el => {
+                el.querySelectorAll(':scope > .dks').forEach(x => x.remove());
+                const u = el.dataset.u, o = DK.items.find(x => x.u === u), c = o && dkCat(o.id), img = el.querySelector(':scope > img');
+                if (!c || !c.glass || !c.slots || !img) return;
+                const Z = dkHomes()[u] || [], eh = parseFloat(el.style.height) || el.offsetHeight, ew = parseFloat(el.style.width) || el.offsetWidth, L = [];
+                c.slots.forEach((r, s) => {
+                    if (!dkSeeOf(c.see, s)) return;
+                    const W = r[2] - r[0], H = r[3] - r[1], z = Z.find(e => e.s === s), b = document.createElement('i');
+                    b.className = 'dks'; b.dataset.s = s; b.style.cssText = `left:${r[0]}%;top:${r[1]}%;width:${W}%;height:${H}%`;
+                    b.innerHTML = `<b class="dks-in">${dksInner(u, s, z && z.k, eh * H / 100 * .84, ew * W / 100 * .9)}</b><img class="dks-g" src="${htmlEsc(c.glass)}" alt="" draggable="false" crossorigin="anonymous" style="left:${-r[0] / W * 100}%;top:${-r[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%">`;
+                    if (el.querySelector(`:scope > .dkd-front[data-si="${s}"]`)) b.style.visibility = 'hidden';   // 지금 열린 칸 = 앞판이 들고 있어요
+                    L.push(b);
+                });
+                if (L.length) img.after(...L);
+            });
+        }
+        let dksT = 0; const dkSeeSoon = () => { clearTimeout(dksT); dksT = setTimeout(() => { try { dksPaint(); } catch (e) { console.warn('🔍 투명 칸', e); } }, 120); };
+        window.dkSeePaint = () => { try { dksPaint(); } catch (e) { console.warn('🔍 투명 칸', e); } }; window.dkSeeSoon = dkSeeSoon;
         /* 🗄 서랍에서 내려온 스티커 · 마테 서랍 창 = 창 밖 빈 책상 · 벽 톡 = 창이 올라가며 서랍도 닫혀요 (도련 11-13 · ✏️ 문구함처럼)
            그 창은 뒤가 눌려야 해서(꺼낸 스티커 끌기) 창 밖이 책상으로 그대로 와요 → 소품이 없는 빈 곳만 · 소품 톡은 그 소품 기능 그대로 */
         document.addEventListener('click', e => {

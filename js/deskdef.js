@@ -49,4 +49,8 @@ const DKD_WAY = {
 };
 const dkdWays = v => String(v == null ? '' : v).split(',').map(t => t.trim());   // '소품.open' → 칸마다
 const dkdWayOf = (v, i) => { const L = dkdWays(v), w = L.length > 1 ? L[i] : L[0]; return DKD_WAY[w] ? w : 'pull'; };   // i 번째 칸이 여는 모양
+/* 🔍 투명 칸 (도련 12-06 · B안) : 상품 '소품.see' = 칸마다 쉼표로 1 (투명) · 0 (닫힌 칸) · 하나만 쓰면 모든 칸 · 없으면 모두 닫힌 칸
+     투명 칸 = 서랍장 그림 (안쪽 · 선반 = 맨 뒤) → 든 물건 → 상품 '유리' 그림 (유리 칸만 옅은 유리색 + 반짝이 · 상품공방 🔍 유리 그림 만들기) · 유리 그림이 없으면 투명 칸도 없어요 */
+const dkSeeOf = (v, i) => { const L = dkdWays(v), t = L.length > 1 ? L[i] : L[0]; return t === '1'; };   // i 번째 칸이 투명한가요
+const dkSeeBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => t !== '1' && t !== '0') ? '1 · 0 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 투명 ${L.length}개` : ''; };   // 🧁 검수
 const dkdWayBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => !DKD_WAY[t]) ? Object.keys(DKD_WAY).join(' · ') + ' 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 모양 ${L.length}개` : ''; };   // 🧁 검수

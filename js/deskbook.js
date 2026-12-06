@@ -25,7 +25,7 @@
     const kindOf = b => b && b.mat ? 'bm' : b && (b.t === 'bd' || b.t === 'rl') ? 'ab' : 'dy';
     const bookOf = id => dkvEvery().find(x => x.id === id) || matOf(id);
     const say = (h) => { if (window.showMsg) showMsg(h); };
-    const save = M => { if (typeof prefSet === 'function') prefSet(DKY_KEY, DKY_LOCAL, M); };
+    const save = M => { if (typeof prefSet === 'function') prefSet(DKY_KEY, DKY_LOCAL, M); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 투명 서랍 칸도 다시 (js/deskdrawer.js)
     function slotOk(u, s, k) {                                                    // 책상 위 서랍장의 그 칸이 그 종류 책 서랍이에요
         const o = DK.items.find(x => x.u === u); if (!o || o.at !== 'desk') return false;
         return (dkHomes()[u] || []).some(e => e.s === +s && dkBk(e.k) === k);
@@ -168,10 +168,10 @@
     const kindName = b => b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '표지' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
     const sizeName = b => b.mat ? String(b.n || '') : dkSpecOf(dkvMm(b));
     /* 🧩 재료 카드 (조립 바구니와 같은 그림 · js/dymaker.js) */
+    const matArt = (b, h) => { const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
     function matCard(b, H) {
         const it = document.createElement('div'); it.className = 'dbk-it dbk-mat'; it.dataset.b = b.id;
-        const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414, h = 96;
-        const art = cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '';
+        const cv = b.t === 'cover' || b.t === 'dcover', art = matArt(b, 96).a;
         const ic = b.t === 'dcover' || b.t === 'drefill' ? '📅' : cv ? '🗂️' : '📄', sub = b.t === 'dcover' ? b.y + ' · ' + (b.n || '') : b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
         it.title = `${ic} ${b.g || ''}`;
         it.innerHTML = `<span class="dbk-art" style="height:${H}px">${art}</span><b>${ic} ${htmlEsc(b.g || (cv ? '표지' : '내지'))}</b><small>${htmlEsc(sub)}</small>`;
@@ -205,6 +205,15 @@
 
     window.dbkIn = dbkIn; window.dbkPut = dbkPut; window.dbkDrop = dbkDrop; window.dbkSlotGone = dbkSlotGone;
     window.dbkOpen = dbkOpen; window.dbkClose = dbkClose; window.dbkMoveIn = dbkMoveIn;
+    /* 🔍 투명 서랍 칸 (도련 12-06 · js/deskdrawer.js dkSeePaint) : 그 칸 책 n 권 = 세운 책 그림 (책상 · 서랍 창과 같은 dkvMake) · 🧩 재료 = 조립 바구니 그림 · 높이 H px 에 맞춰요
+         → [{ el, w }] (w = 맞춘 폭 px) */
+    window.dbkSeeArt = (u, s, n, H, side) => here(u, s).slice(0, n).map(b => {   // side = 책등이 보이게 꽂기 (높은 칸 · 책꽂이처럼)
+        if (b.mat) { const h = Math.round(H), m = matArt(b, h), el = document.createElement('span'); el.className = 'dks-mat'; el.innerHTML = m.a; return { el, w: h / m.R }; }
+        const p = side ? 'side' : 'front', v = Object.assign({}, dkyMap()[b.id] || {}, { p, x: 0, y: 0 }), [w, h] = dkvSz(b, p), z = H / h;
+        const vol = dkvMake(b, v, false); vol.style.left = vol.style.top = '0px'; vol.removeAttribute('role');
+        const el = document.createElement('span'); el.className = 'dks-vol'; el.style.cssText = `width:${w}px;height:${h}px;transform:scale(${z.toFixed(3)})`; el.appendChild(vol);
+        return { el, w: w * z };
+    });
     window.dbkMatIn = id => !!dbkIn(id, matOf(id)); window.dbkMatGone = matGone;
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskbook'] = true;

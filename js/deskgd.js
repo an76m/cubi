@@ -229,6 +229,7 @@
                 let host = el.querySelector(':scope > .dkw-desk'); if (!host) { host = document.createElement('div'); host.className = 'dkw-desk'; el.appendChild(host); }
                 dkwCupScene(host, u, img.src, F, el.offsetWidth || parseFloat(el.style.width), el.offsetHeight || parseFloat(el.style.height), el.classList.contains('dk-fl'), false);
             });
+            if (window.dkSeePaint) dkSeePaint();                                  // 🔍 투명 서랍 칸에 든 문구도 (js/deskdrawer.js · 도련 12-06)
         }
         let dkwDpT = 0; const dkwDeskSoon = () => { clearTimeout(dkwDpT); dkwDpT = setTimeout(() => { try { dkwDeskPaint(); } catch (e) { console.warn('✏️ 책상 펜꽂이', e); } }, 120); };
         new MutationObserver(dkwDeskSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // 다이어리를 펴고 접을 때 (꺼낸 도구가 돌아오면)
@@ -572,6 +573,7 @@
         setInterval(() => { try { dkwBackPaint(); } catch (er) {} }, 600);         // 꺼내고 치울 때 · 다이어리를 펴고 접을 때 (가벼워요)
         addEventListener('resize', () => { try { dkwBackPaint(); } catch (er) {} });
         window.dkwCupOpen = dkwCupOpen; window.dkwDeskPaint = dkwDeskPaint; window.dkwDeskSoon = () => dkwDeskSoon(); window.dkwTrayOpen = dkwTrayOpen; window.dkwClose = dkwClose; window.dkwUse = dkwUse; window.dkwOpenFor = dkwOpenFor; window.dkwAtPut = dkwAtPut; window.dkwHere = dkwHere; window.dkwCanCup = dkwCanCup; window.dkwNameOf = dkwOutName; window.dkwAtMove = (a, b) => { const m = dkwAt(); let ch = false; Object.keys(m).forEach(id => { if (m[id] === a) { m[id] = b; ch = true; } }); if (ch) { dkwAtSet(m); dkwDeskSoon(); } }; window.dkwOut = dkwOut; window.DKW_MAX = DKW_MAX;
+        window.dkwSeeArt = (p, n) => dkwHere(p).filter(id => !dkwOut(id)).reverse().slice(0, n).map(id => ({ a: dkwArt(id), pen: dkwIsPen(id) }));   // 🔍 투명 서랍 칸 = 최근에 넣은 문구 n 개 그림 (js/deskdrawer.js dkSeePaint)
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskgd'] = true;
