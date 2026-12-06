@@ -419,7 +419,7 @@
                 return L.map((x, i) => `<i class="dks-gd" style="left:${(g + i * (w + g)).toFixed(1)}px;width:${w.toFixed(1)}px">${x.a}</i>`).join('');
             }
             if (dkBk(k)) {
-                const side = ih > iw * .9, gap = Math.max(2, ih * .04), fit = h => window.dbkSeeArt ? dbkSeeArt(u, s, DKS_N.bk, h, side) : [];   // 높은 칸 = 책등 (책꽂이처럼) · 넓은 칸 = 표지
+                const gap = Math.max(2, ih * .04), fit = h => window.dbkSeeArt ? dbkSeeArt(u, s, DKS_N.bk, h) : [];   // 늘 표지 정면 (도련 12-07 · 예전 높은 칸 = 책등)
                 let L = fit(ih * .86); const tw = L.reduce((a, b) => a + b.w + gap, 6); if (tw > iw) L = fit(ih * .86 * iw / tw);   // 칸 폭에 다 들어가게
                 let x = 6;
                 const box = document.createElement('div');
