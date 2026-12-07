@@ -943,9 +943,10 @@
             return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(b); });
         }
         /* 🎁 처음 선물 씰 (도련 11-06 · 상품공방 '처음받기') : 씰 시트 → ownTakeMany 에 넘길 종이 (ownTakeKit 과 같은 모양) */
-        async function ownKitDesc(us, nm, L) { return { k: 'seal', from: 'basic', nm, baked: !!L, imgs: await Promise.all(us.map(ownBlobUrl)), us, L }; }
+        const ownKitUrl = async u => ownBlobUrl(window.kitPlain ? await kitPlain(u) : u);   // 📦 뭉치 자리 = 잘라서 낱장으로 (js/elements.js kitPlain · 그다음은 그대로)
+        async function ownKitDesc(us, nm, L) { return { k: 'seal', from: 'basic', nm, baked: !!L, imgs: await Promise.all(us.map(ownKitUrl)), us, L }; }
         async function ownTakeKit(us, nm, L) {
-            const imgs = await Promise.all(us.map(ownBlobUrl));
+            const imgs = await Promise.all(us.map(ownKitUrl));
             return ownAdd({ k: 'seal', from: 'basic', nm, baked: !!L, imgs, wh: await ownSizes(imgs), L }, { us });   // 🗺️ 배치 시트는 하얀 테두리째 잘라서 더 두르지 않아요
         }
         /* ✂️ 만든 씰 : 하얀 테두리를 이미 두른 그림들 → 내 종이로 */

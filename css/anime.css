@@ -535,7 +535,7 @@ body:has(#basketKindModal.ab-space) .ab-ghost { z-index: 2147482000; }
 
 /* 🗺️ 씰 시트 배치 그대로 (도련 10-29 · js/basket.js abLayHtml) : 흰 종이 위 원래 자리 · 크기 */
 .bk-lay { position: relative; display: block; width: 100%; aspect-ratio: var(--r, .7); background: #fff; border-radius: 6px; overflow: hidden; }
-.bk-lay > img { position: absolute; object-fit: contain; pointer-events: none; }
+.bk-lay > img, .bk-lay > .kit-sp { position: absolute; object-fit: contain; pointer-events: none; }
 .bk-sh:has(> .bk-lay) { padding: 6px; }
 .sh-paper.sh-lay { display: block; padding: 6px; }
 

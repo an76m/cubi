@@ -69,7 +69,7 @@
             list.forEach(x => {
                 const urls = x.urls || [x.url], bigs = urls.map(u => thumb(u, 360));
                 if (kind === 'piece') out.push({ bigs, pv: x.pv, cnt: `조각 ${urls.length}개`, inf: `🧩 ${urls.length}조각`, look: 'grid', thumbs: urls.map(u => thumb(u, 96)),
-                    take: async () => ({ k, imgs: await Promise.all(urls.map(u => sbDie(kitAt(u, 600)))), baked: true }) });
+                    take: async () => ({ k, imgs: await Promise.all(urls.map(async u => sbDie(kitAt(window.kitPlain ? await kitPlain(u) : u, 600)))), baked: true }) });   // 📦 뭉치 자리 = 잘라서 낱장으로
                 else if (kind === 'paper') out.push({ bigs, cnt: '모조지 한 장', look: 'sheet', thumbs: [thumb(urls[0], 240)],   // 📄 받은 그림 한 장 = 모조지 한 장 (도련 10-29 · 모양 · 배경 구분 없음 · 오릴지 통째로 뗄지는 다꾸러가)
                     take: async () => ({ k, imgs: [(await sbData(kitAt(urls[0], 1200))).src] }) });
                 else if (kind === 'tape') out.push({ bigs, cnt: '한 롤', inf: `🎀 ${+x.P.롤길이 >= 1000 ? +(x.P.롤길이 / 1000).toFixed(2) + 'm' : (+x.P.롤길이 || 0) + 'mm'} · 폭 ${+x.P.테이프폭 || 0}mm`, look: 'tape', thumbs: [thumb(x.url, 240)], take: () => sbTapeTake(x) });   // 🎀 한 롤 길이 · 폭 = 상품 (롤길이 · 테이프폭)

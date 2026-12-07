@@ -125,16 +125,20 @@
     const bkSig = () => { try { const H = bkHold(); return JSON.stringify([B.all.map(e => [e.id, e.u, e.q, e.th ? e.th.length : 0]), B.album, H ? [[...H.s], [...H.b]] : 0]); } catch (e) { return String(Math.random()); } };
     /* (바구니 미리 읽기 bkWarm 도 지웠어요 · 도련 10-25 → 처음 열 때 한 번 읽고, 그다음부터는 기억한 목록으로 바로 그려요) */
     /* 바구니 카드 : 종류마다 모양 · 남은 양은 두께(--q)로만 */
-    const kitImg = (u, i) => `<img src="${esc(u)}" alt="" loading="lazy" draggable="false" data-i="${i}" onerror="bkImgFail(this)">`;
+    const kitImg = (u, i) => kitImgHtml(u, `loading="lazy" data-i="${i}" onerror="bkImgFail(this)"`);   // 📦 뭉치 = 자리만 (js/elements.js)
     /* 🚨 상품 서버 그림이 안 나와요 (도련 11-20 · 길 두 개) : 그 종이 파일(드라이브 · 받은 그때 그림 원본)에서 같은 칸 그림으로 · 썸네일은 만들지 않아요 (원본을 그대로 작게)
          · 종이 하나 = 한 번만 읽어요 (이 창 기억 · 다시 켜도 ⚡ js/drcache.js 가 기억) · 그래도 없으면 숨겨요 */
     const BK_EMG = new Map();
     const bkSheetImgs = id => { if (!BK_EMG.has(id)) BK_EMG.set(id, window.ownSheetImgs ? ownSheetImgs(id).then(r => (r && r.imgs) || []).catch(() => []) : Promise.resolve([])); return BK_EMG.get(id); };   // 종이 하나 = 한 번만 읽어요 (🚨 서랍 창 · 🔍 투명 칸 미리보기 같이)
     window.bkImgFail = im => {
-        const c = im && im.closest('[data-id]'), i = im ? +im.dataset.i : NaN;
-        if (!c || !(i >= 0) || im.dataset.emg || !window.ownSheetImgs) { if (im) im.style.visibility = 'hidden'; return; }
-        im.dataset.emg = '1'; const id = c.dataset.id;
-        bkSheetImgs(id).then(L => { if (L[i]) im.src = L[i]; else im.style.visibility = 'hidden'; });
+        const c = im && im.closest('[data-id]'), i = im ? +(im.dataset ? im.dataset.i : im.getAttribute('data-i')) : NaN;
+        if (!c || !(i >= 0) || im.getAttribute('data-emg') || !window.ownSheetImgs) { if (im) im.style.visibility = 'hidden'; return; }
+        im.setAttribute('data-emg', '1'); const id = c.dataset.id;
+        bkSheetImgs(id).then(L => {
+            if (!L[i]) { im.style.visibility = 'hidden'; return; }
+            if (im.tagName.toLowerCase() === 'image') { const v = im.closest('svg.kit-sp').viewBox.baseVal; ['x', 'y'].forEach(a => im.setAttribute(a, 0)); im.setAttribute('width', v.width); im.setAttribute('height', v.height); im.setAttribute('preserveAspectRatio', 'xMidYMid meet'); im.setAttribute('href', L[i]); }   // 📦 뭉치 자리 = 종이 그림 한 장으로
+            else im.src = L[i];
+        });
     };
     function bkCard(e) {
         const back = abBackCells(e.id), used = new Set((e.u || []).filter(i => !back.includes(i)).concat(abRelPend(e.id))), cols = Math.ceil(Math.sqrt(e.n)), x = e.x || {}, q = e.q0 ? Math.max(.08, e.q / e.q0) : 1;
@@ -151,7 +155,7 @@
     }
     /* 🗺️ 시트 배치 그대로 (도련 10-29) : 흰 종이 (가로÷세로 = L.r) 위 원래 자리 · 크기 (% 라 카드 · 확대 어디서나) */
     function abLayHtml(L, srcs, used) {
-        return `<i class="bk-lay" style="--r:${(+L.r).toFixed(4)}">${L.b.map((v, i) => used && used.has(i) ? '' : `<img src="${esc(srcs[i] || '')}" alt="" loading="lazy" draggable="false" style="left:${(v[0] * 100).toFixed(2)}%;top:${(v[1] * 100).toFixed(2)}%;width:${(v[2] * 100).toFixed(2)}%;height:${(v[3] * 100).toFixed(2)}%" data-i="${i}" onerror="bkImgFail(this)">`).join('')}</i>`;   // 🚨 data-i = 그 칸 (서버 그림이 안 나오면 종이 파일 그림)
+        return `<i class="bk-lay" style="--r:${(+L.r).toFixed(4)}">${L.b.map((v, i) => used && used.has(i) ? '' : kitImgHtml(srcs[i], `loading="lazy" data-i="${i}" onerror="bkImgFail(this)"`, `left:${(v[0] * 100).toFixed(2)}%;top:${(v[1] * 100).toFixed(2)}%;width:${(v[2] * 100).toFixed(2)}%;height:${(v[3] * 100).toFixed(2)}%`)).join('')}</i>`;   // 🚨 data-i = 그 칸 (서버 그림이 안 나오면 종이 파일 그림)
     }
     /* 🖼️ 묶음 미리보기 한 칸 (포장기 p/ 한 파일 = 시트 8장 세로로 · 내 칸만 잘라 보여요 · 🏪 샵 카드 · 🔍 투명 서랍 칸 같이) */
     const pvSvgHtml = p => `<svg class="sh-pv" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><svg width="${p.w}" height="${p.h}"><image href="${esc(p.u)}" x="0" y="${-p.y}" width="${p.w}" height="${p.H}"/></svg></svg>`;
@@ -1657,6 +1661,7 @@
     function shPreload(list) {
         const seen = SH.pre || (SH.pre = new Set());
         list.forEach(([x]) => (x.pv ? [x.pv.u] : x.thumbs || []).forEach(u => {
+            u = String(u || '').split('#')[0];                             // 📦 뭉치 = 한 장만 (같은 뭉치 자리들)
             if (!u || /^data:/.test(u) || seen.has(u)) return;
             seen.add(u); const im = new Image(); im.decoding = 'async'; im.src = u;
         }));
@@ -1678,7 +1683,7 @@
         if (!big && x.pv && x.look === 'grid') return `<div class="sh-paper">${pvSvgHtml(x.pv)}</div>`;   // 🖼️ 묶음 미리보기 (작은 그림 수십 장 대신 · 포장기 p/ 한 파일에서 내 칸만 잘라 보여요)
         if (x.L && x.look === 'grid' && (big || !x.pv)) return `<div class="sh-paper sh-lay">${abLayHtml(x.L, src)}</div>`;   // 🗺️ 시트 배치 그대로
         if (x.look === 'memoimg' || x.look === 'sheet') return `<div class="sh-paper one"><img src="${esc(src[0])}" alt="" loading="lazy"></div>`;
-        return `<div class="sh-paper${n === 1 ? ' one' : ''}"><i class="bk-grid" style="--c:${cols}">${src.map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</i></div>`;
+        return `<div class="sh-paper${n === 1 ? ' one' : ''}"><i class="bk-grid" style="--c:${cols}">${src.map(u => kitImgHtml(u, `loading="lazy" onerror="this.style.visibility='hidden'"`)).join('')}</i></div>`;
     }
     /* 📄 내지 · 📃 속지 썸네일 = 원본 그림 그대로 (도련 11-28 '꾸미지 말고 그냥 보여줘') : 반쪽 = 한 쪽 · 양쪽 = 펼친 두 쪽 (그림 비율 그대로)
        📄 한 쪽 / 📖 양쪽 = 이름표 두째 줄 (사기 전에 알 수 있게 · 디자인 안) · 가운데 이름표 (표지와 같은 자리 · 아이콘 (해) 이름 / 규격 · 펼침면 수) */

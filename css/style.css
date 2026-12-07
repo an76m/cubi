@@ -3495,6 +3495,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 @keyframes bkWig { 0%, 100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 4deg)) scale(1.04); } }
 .bk-grid { display: grid; grid-template-columns: repeat(var(--c, 3), 1fr); gap: 3px; font-style: normal; pointer-events: none; }
 .bk-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.bk-grid .kit-sp { display: block; width: 100%; aspect-ratio: 1; }   /* 📦 그림 뭉치의 한 자리 (js/elements.js kitImgHtml · img 와 같은 자리 · 도련 12-07) */
 .bk-hole { display: block; aspect-ratio: 1; border-radius: 7px; background: rgba(214,206,222,.3); outline: 1.2px dashed rgba(190,178,200,.6); outline-offset: -3px; }
 .bk-tools { display: flex; justify-content: center; margin: 8px 0 2px; }
 .bk-tools .btn { font-size: 13px; padding: 6px 14px; }
@@ -3674,6 +3675,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .sh-grid .sh-paper { box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 100%; max-height: 100%; padding: 6px; }
 .sh-grid .sh-paper .bk-grid { width: 100%; height: 100%; grid-auto-rows: minmax(0, 1fr); align-content: center; }
 .sh-grid .sh-paper .bk-grid img { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; object-fit: contain; }
+.sh-grid .sh-paper .bk-grid .kit-sp { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; }
 .sh-grid .sh-paper.one { width: auto; max-width: 100%; }
 .sh-grid .sh-paper.one img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
 .sh-grid .sh-pad, .sh-grid .sh-tool, .sh-grid .sh-leaf, .sh-grid .sh-tape { min-height: 0; padding: 0; zoom: var(--sh-z, 1); }

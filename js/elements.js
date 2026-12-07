@@ -151,6 +151,23 @@
         const kitOk = f => typeof f === 'string' && /^[0-9a-f]{16}\.(png|jpg|gif|webp|svg)$/.test(f);
         const kitUrl = f => KIT_BASE + '/k/' + f;
         window.elOrig = elOrig;
+        /* 📦 그림 뭉치 (도련 12-07 '택배 방법만 고쳐요' · 상품공방 포장 at) : 씰 · 조각 시트 그림 = 뭉치 한 장의 한 자리 → 주소 = 뭉치 주소#sp=x,y,w,h,뭉치가로,뭉치세로
+             kitSp(주소) = 자리 (뭉치가 아니면 null) · kitImgHtml(주소, 속성, 모양) = 보여 주기 (뭉치 = 그 자리만 보이는 svg · 잘라 내지 않아요 · 아니면 img)
+             kitPlain(주소) = 받을 때 = 그 자리를 잘라 낱장 그림 주소 (blob · 뭉치는 한 번만 받아요 · 아니면 주소 그대로) → 그다음은 기존 기능 그대로 (떼기 · 다꾸 · 드라이브) */
+        const kitSp = u => { const m = /^(.*)#sp=(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)$/.exec(u || ''); return m ? { src: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5], W: +m[6], H: +m[7] } : null; };
+        const kitImgHtml = (u, attrs, style) => {
+            const s = kitSp(u); if (!s) return `<img src="${htmlEsc(u || '')}" alt="" draggable="false" ${attrs || ''}${style ? ` style="${style}"` : ''}>`;
+            return `<svg class="kit-sp" viewBox="0 0 ${s.w} ${s.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"${style ? ` style="${style}"` : ''}><svg width="${s.w}" height="${s.h}"><image href="${htmlEsc(s.src)}" x="${-s.x}" y="${-s.y}" width="${s.W}" height="${s.H}" ${attrs || ''}/></svg></svg>`;   // 안쪽 svg = 그 자리 밖은 잘려요 (칸이 네모가 아니어도 옆 그림이 안 비쳐요)
+        };
+        const KIT_GO = new Map();                                            // 받는 중인 뭉치 (같은 뭉치를 동시에 여러 번 받지 않게 · 다 받으면 지워요)
+        async function kitPlain(u) {
+            const s = kitSp(u); if (!s) return u;
+            let p = KIT_GO.get(s.src); if (!p) { p = fetch(s.src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('kit ' + r.status); return r.blob(); }); KIT_GO.set(s.src, p); p.finally(() => setTimeout(() => KIT_GO.delete(s.src), 0)).catch(() => {}); }
+            const bm = await createImageBitmap(await p, s.x, s.y, s.w, s.h), c = mkCanvas(s.w, s.h); c.getContext('2d').drawImage(bm, 0, 0);
+            const b = await new Promise(ok => c.toBlob(ok, 'image/webp', 1)); if (!b) throw new Error('kit crop');
+            const o = URL.createObjectURL(b); setTimeout(() => URL.revokeObjectURL(o), 120000); return o;
+        }
+        window.kitSp = kitSp; window.kitImgHtml = kitImgHtml; window.kitPlain = kitPlain;
 
         /* 📦 목록 = 상품 조각 (도련 11-23 · 1442 · js/prod.js prodIndex · prodParts) : 'kit:images' · 'kit:sheets' · 'kit:종류' · 지문이 같은 조각은 이 기기 것 그대로 (malang_kit_last) · 바뀐 조각만 받아요
            서버 조각표를 못 받으면 = 이 기기에 둔 목록으로 (없으면 keepTrying 이 다시) · 조각표가 없는 서버(404) = list.json 통째로 */
@@ -168,7 +185,10 @@
             if (ix) {
                 const names = Object.keys(ix.p).filter(n => n.startsWith('kit:'));
                 if (!names.includes('kit:images')) throw new Error('server');
-                got = await prodParts(ix, names, K.i, n => K.d[n]);
+                if (ix.k && !Object.keys(K.i).length) {                      // 📦 처음 기기 = 조각 모두 한 장 (요청 1번 · 도련 12-07) → 그다음은 바뀐 조각만
+                    try { const all = await PROD_GET(KIT_BASE + '/d/' + ix.k + '.json', 8000, 'default').then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))); if (all && names.every(n => n in all)) got = all; } catch (e) {}
+                }
+                if (!got) got = await prodParts(ix, names, K.i, n => K.d[n]);
                 const i = {}; names.forEach(n => { i[n] = ix.p[n]; });
                 if (JSON.stringify(K.i) !== JSON.stringify(i)) { const dd = {}; names.forEach(n => { dd[n] = got[n]; }); lsSet(KIT_LS, { i, d: dd }); }
             } else if (Object.keys(K.d).length) got = K.d;                    // 서버가 안 보여요 = 이 기기에 둔 것
@@ -189,20 +209,24 @@
         const kitP = P => P && typeof P === 'object' && !Array.isArray(P) ? P : {};   // 🧁 상품 속성 (이름 · 분류 · 순서 · 신상 · 종류별 값 · 상품공방이 넣어요)
         function kitParse(d) {
             {
-                const us = fs => (Array.isArray(fs) ? fs : []).filter(kitOk).slice(0, KIT_MAX).map(kitUrl);
+                const us = (fs, at) => {                                     // 📦 뭉치가 있으면 = 뭉치의 그 자리 (kitSp)
+                    const A = Array.isArray(at) && kitOk(at[0]) && +at[1] > 0 && +at[2] > 0 && Array.isArray(at[3]) && at[3].length === (fs || []).length ? at : null;
+                    return (Array.isArray(fs) ? fs : []).map((f, i) => [f, i]).filter(([f]) => kitOk(f)).slice(0, KIT_MAX).map(([f, i]) => { const r = A && A[3][i]; return r && r.length === 4 && r.every(n => n >= 0) ? `${kitUrl(A[0])}#sp=${r.map(Math.round).join(',')},${Math.round(A[1])},${Math.round(A[2])}` : kitUrl(f); });
+                };
                 const pv = a => Array.isArray(a) && /^[0-9a-f]{16}$/.test(a[0]) && a.slice(1).every(n => typeof n === 'number' && n >= 0) ? { u: KIT_BASE + '/p/' + a[0] + '.webp', y: a[1], h: a[2], H: a[3], w: a[4] } : null;   // 🖼️ 묶음 미리보기 (포장기가 8장씩 한 파일에 세로로 · pa = [지문, y, 높이, 전체 높이, 폭] · 기본상품점 카드용)
                 const kits = {};
                 Object.keys(d.kits && typeof d.kits === 'object' ? d.kits : {}).forEach(k => {
-                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs), pv: pv(x.pa), P: kitP(x.P) } : kitOk(x.f) ? { c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) } : null)
+                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) } : kitOk(x.f) ? { c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) } : null)
                         .filter(x => x && (x.u || (x.us && x.us.length)));
                 });
                 return {
                     images: d.images.filter(x => x && kitOk(x.f)).map(x => ({ u: kitUrl(x.f), c: String(x.c || '') })),
-                    sheets: (Array.isArray(d.sheets) ? d.sheets : []).map(x => x && Object.assign({ c: String(x.c || ''), us: us(x.fs), pv: pv(x.pa), P: kitP(x.P) }, kitLay(x))).filter(x => x && x.us.length),
+                    sheets: (Array.isArray(d.sheets) ? d.sheets : []).map(x => x && Object.assign({ c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) }, kitLay(x))).filter(x => x && x.us.length),
                     kits
                 };
             }
         }
+        window.__kitParse = kitParse;   // 🧪 시험용 (tests/t_atlas.py)
         /* 기본스티커 목록 (앱을 켠 동안 한 번) : { images, sheets, kits }
            실패하면 받을 때까지 5초마다 알아서 다시 해요 (js/drive.js keepTrying · 창을 닫아도 뒤에서 계속)
            씰 · 조각 · 모조지스티커 · 테이프 · 메모지 · 떡메 · 속지 창이 모두 이 목록 하나를 같이 기다려요 */
