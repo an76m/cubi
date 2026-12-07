@@ -3688,8 +3688,6 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .nw-day li { font-size: 14px; line-height: 1.6; color: #5e4250; }
 .nw-up { margin: 8px 0 0; padding: 9px 12px; background: #fff7fa; border: 1.5px solid #f6d3df; border-radius: 12px; }
 .nw-up b { font-size: 15px; color: #8a3f5f; } .nw-up p { margin: 3px 0 0; font-size: 14px; line-height: 1.6; color: #5e4250; }
-.nw-sum { text-align: center; margin: 0 0 14px; padding: 12px; background: linear-gradient(#fff0f6, #ffe6f0); border: 1.5px solid #f2b5ca; border-radius: 14px; }
-.nw-sum b { display: block; font-size: 18px; color: #b0406a; } .nw-sum small { font-size: 13px; color: #9a6a7e; }
 .news-content.nw-wide { width: min(760px, 94vw); max-width: none; height: min(86vh, 900px); display: flex; flex-direction: column; }
 .nw-wide .nw-body { padding: 4px 14px; }
 .nw-lh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

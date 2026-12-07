@@ -5,7 +5,6 @@
    - ⚠ 작업일지 = 노력을 보여 주는 글이에요 (실제 작업 그대로 아님) · 적으면 안 되는 것 : 상황판 · 비밀번호 · 숨겨 둔 기능 · 보이지 않는 폴더 · 서버 · 보안 · 시험 도구 · 남의 이름
    - 새 기능을 내보내면 NEWS_UP 맨 위 · 작업한 날은 NEWS_LOG 맨 위에 한 줄씩 (02_작업기록.md 를 보고 짧게 · 01 '📢 소식 글' 규칙) */
 (function () {
-    const NEWS_TOTAL = 1644;                                                   // 🛠 지금까지 고친 횟수 (작업일지 맨 위 · 배포 때 올려요)
     /* 📢 새로 생긴 기능 + 쓰는 법 (없어지거나 정리한 것은 안 적어요) : [날짜, [[이름, 활용법] …]] */
     const NEWS_UP = [
         ['12-07', [['🗄️ 투명 서랍장', '서랍 안에 넣은 다이어리 · 문구 · 스티커가 밖에서 비쳐 보여요. 자주 쓰는 걸 넣어 두면 한눈에 찾아요.'],
@@ -152,9 +151,7 @@
     const NV = { tab: 'up' };
     function body() {
         if (NV.tab === 'up') return NEWS_UP.map(([d, L]) => `<div class="nw-day"><b class="nw-d">${esc(d)}</b>${L.map(([t, h]) => `<div class="nw-up"><b>${esc(t)}</b><p>${esc(h)}</p></div>`).join('')}</div>`).join('');
-        if (NV.tab === 'log') { const sum = NEWS_LOG.reduce((a, x) => a + x[1], 0);
-            return `<div class="nw-sum"><b>🛠 지금까지 ${NEWS_TOTAL.toLocaleString()}번 고쳤어요</b><small>작업한 날 ${NEWS_LOG.length}일 · 기록한 작업 ${sum.toLocaleString()}건 · 오늘도 만드는 중 🎀</small></div>`
-                + NEWS_LOG.map(([d, n, h, L]) => `<div class="nw-day nw-log"><div class="nw-lh"><b class="nw-d">${esc(d)}</b><b class="nw-lt">${esc(h)}</b><small class="nw-n">작업 ${n}건</small></div><ol>${L.map(([t, x]) => `<li><b>${esc(t)}</b> <span>${esc(x)}</span></li>`).join('')}</ol></div>`).join(''); }
+        if (NV.tab === 'log') return NEWS_LOG.map(([d, n, h, L]) => `<div class="nw-day nw-log"><div class="nw-lh"><b class="nw-d">${esc(d)}</b><b class="nw-lt">${esc(h)}</b><small class="nw-n">작업 ${n}건</small></div><ol>${L.map(([t, x]) => `<li><b>${esc(t)}</b> <span>${esc(x)}</span></li>`).join('')}</ol></div>`).join('');
         return NEWS_HELP.map(([h, L]) => `<div class="nw-day"><b class="nw-h">${esc(h)}</b><ul>${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
     }
     function paint() {
