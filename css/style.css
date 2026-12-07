@@ -4057,6 +4057,7 @@ html.desk-on.dk-bgon .desk-bg { opacity: 0; visibility: hidden; transition: opac
 html.desk-on.dk-floor.dk-under-top .dk-under { display: block; }
 html.desk-on.dk-floor.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }
 html.desk-on.dk-floor .desk-bg { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+html.desk-on.dk-floor .desk-top-r { display: none !important; }   /* 바닥 = 오른쪽 위 메뉴 안 보여요 (서랍 밖 톡 = 닫기 · 도련 12-07) */
 html.desk-on .dsk, html.desk-on .dkw-fl { transition: transform .4s ease, filter .4s ease; }
 html.desk-on .dsk.dk-settle, html.desk-on .dkw-fl.dk-settle { transition: transform .4s ease, filter .4s ease, left .4s ease, top .4s ease; }
 html.desk-on.dk-lay .dsk:not(.lift):not(.act) { transform: perspective(760px) rotateX(var(--dk-tilt, 55deg)) scale(.66); transform-origin: 50% 60%; filter: drop-shadow(0 2px 1.5px rgba(110,70,90,.3)); }
