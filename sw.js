@@ -10,6 +10,7 @@
    ▶ 인터넷이 느려도 version.txt 답을 끝까지 기다려요 (도련 11-12 · 예전 2.5초에서 그만두면 폰에서 옛 버전이 열렸어요)
    ▶ 첫 화면(index.html)은 늘 '?t=지금' 을 붙여 받아요 (도련 11-12 : 깃허브 앞의 중간 서버가 첫 화면을 10분까지 들고 있어서 · 올린 직후에도 새것)
    ▶ 🛑 못 받으면 (도련 11-25) : version.txt · 새 첫 화면을 1 · 2 · 4초 쉬고 다시 (모두 4번) → 그래도 안 되면 멈춤 화면 '인터넷 연결을 확인해 주세요 [🔄 다시 시도]' · 예전 버전 보관함으로 열지 않아요 (예전 코드로 저장하면 데이터가 꼬일 수 있어요) · version.txt 가 없다는 답(404) = 깃허브 첫 화면 그대로
+   ▶ 🔄 업데이트 기록 = 열 때 (보관함 · 깃허브 · 멈춤) · 새 보관함 만들기 (됨 · 못 받은 파일) 한 줄씩 → 상황판 '🔄 업데이트 점검' (도련 12-07)
    ▶ 📊 깃허브에 보낸 요청 = gh() 로 세요 (도련 11-25 · 이번 열기 · 날마다 · 'malang-dash' 보관함 · js/dash.js 상황판이 물어봐요)
    ※ 이 파일은 꼭 index.html 과 같은 폴더(맨 위)에 있어야 해요 */
 
@@ -35,7 +36,15 @@ const dayKST = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 1
 async function dashLoad() { if (dash) return dash; try { const r = await (await caches.open('malang-dash')).match(DASH_KEY); dash = r ? await r.json() : null; } catch (e) { } return (dash = dash && dash.day ? dash : { sess: 0, day: {} }); }
 function dashSave() { clearTimeout(dashT); dashT = setTimeout(() => { const ks = Object.keys(dash.day).sort(); while (ks.length > 14) delete dash.day[ks.shift()]; caches.open('malang-dash').then(c => c.put(DASH_KEY, new Response(JSON.stringify(dash)))).catch(() => {}); }, 1000); }
 async function gh(req, opt) { try { await dashLoad(); dash.sess++; const d = dayKST(); dash.day[d] = (dash.day[d] || 0) + 1; dashSave(); } catch (e) { } return fetch(req, opt); }   // 🐙 깃허브로 가는 fetch 는 모두 이것으로
-self.addEventListener('message', e => { if (e.data && e.data.dash && e.ports[0]) dashLoad().then(d => e.ports[0].postMessage(d)).catch(() => {}); });
+/* 🔄 업데이트 기록 (도련 12-07 '롤백이 전달이 안 돼요 · 원인을 찾게') : 열 때마다 · 보관함 만들 때마다 한 줄 (최근 20 · 'malang-dash' 보관함 /__upd__) · js/dash.js 상황판 '🔄 업데이트 점검'이 물어봐요 */
+const UPD_KEY = '/__upd__';
+async function updLog(o) { try { const c = await caches.open('malang-dash'), r = await c.match(UPD_KEY), L = r ? await r.json() : []; L.push(Object.assign({ t: new Date().toISOString() }, o)); while (L.length > 20) L.shift(); await c.put(UPD_KEY, new Response(JSON.stringify(L))); } catch (e) { } }
+async function updRead() { try { const r = await (await caches.open('malang-dash')).match(UPD_KEY); return r ? await r.json() : []; } catch (e) { return []; } }
+self.addEventListener('message', e => {
+    if (e.data && e.data.dash && e.ports[0]) dashLoad().then(d => e.ports[0].postMessage(d)).catch(() => {});
+    if (e.data && e.data.upd && e.ports[0]) updRead().then(L => e.ports[0].postMessage({ log: L, building, sw: SW_V })).catch(() => {});
+});
+const SW_V = '1664';                                              // 🔄 이 워커 판 (고치면 올려요 · 상황판에 보여요)
 const BASE = new URL('./', self.location).href;                 // 사이트 맨 위
 const INDEX_KEY = BASE + 'index.html';
 const checkIndex = () => gh(INDEX_KEY, { cache: 'no-cache' });   // 🛟 안전망 = 바뀌었는지만 (같으면 304 · 몇 바이트 · 1442 : 예전엔 열 때마다 첫 화면 100KB 를 통째로) · 깃허브 중간 서버 때문에 늦어도 10분
@@ -80,7 +89,8 @@ async function build(html) {
         await c.put(INDEX_KEY, new Response(html, { headers: HTML_H }));
         await c.put(OK_KEY, new Response(v));                       // ✔ 다 받았어요 (이 표시가 있어야 이 보관함을 써요)
         await sweep(v); FRESH.clear();
-    } catch (e) { await caches.delete(name); }                       // 하나라도 못 받으면 = 이 보관함은 버려요 (다음에 열 때 다시)
+        updLog({ k: 'build', v, ok: 1, n: got.length });
+    } catch (e) { await caches.delete(name); updLog({ k: 'build', v, ok: 0, err: String(e && e.message || e).slice(0, 160) }); }   // 하나라도 못 받으면 = 이 보관함은 버려요 (다음에 열 때 다시)
     finally { building = ''; }
 }
 const FRESH = new Map();                                          // 📄 이 창이 방금 깃허브에서 받은 ?v= 파일 (새 보관함에 그대로 · 다 만들면 비워요)
@@ -104,21 +114,23 @@ async function openPage(e) {
     if (!isApp(req.url)) return gh(req).catch(() => stopPage('말랑달콤'));   // 다른 쪽 (녹화 · 안내 페이지 …) = 예전 그대로
     try { await dashLoad(); dash.sess = 0; } catch (e) { }                // 📊 이번 열기 = 여기부터 세요
     const want = await askVersion();
-    if (want === null) return stopPage('앱 업데이트 확인');           // 🛑 버전을 끝내 못 물었어요 = 보관함(예전 버전)으로 열지 않고 멈춰요 (도련 11-25 · 예전 코드로 저장하면 데이터가 꼬일 수 있어요)
-    if (want === 'off') { await offAll(); return gh(req, { cache: 'no-cache' }).catch(() => stopPage('말랑달콤')); }   // 🚨 비상구
+    if (want === null) { updLog({ k: 'open', want: null, how: 'stop' }); return stopPage('앱 업데이트 확인'); }           // 🛑 버전을 끝내 못 물었어요 = 보관함(예전 버전)으로 열지 않고 멈춰요 (도련 11-25 · 예전 코드로 저장하면 데이터가 꼬일 수 있어요)
+    if (want === 'off') { updLog({ k: 'open', want, how: 'off' }); await offAll(); return gh(req, { cache: 'no-cache' }).catch(() => stopPage('말랑달콤')); }   // 🚨 비상구
     const have = await readyVersion();
     if (have && want === have) {                                     // 같은 버전 → 보관함
         const r = await cachedIndex(have);
         if (r) {
+            updLog({ k: 'open', want, have, how: 'cache' });
             e.waitUntil(checkIndex().then(x => x.ok ? x.text() : '').then(t => { const m = VER_RE.exec(t); if (m && m[1] !== have) return build(t); }).catch(() => {}));   // 🛟 첫 화면이 바뀌었으면 다음 열 때 새것
             return r;
         }
     }
     try {                                                            // 새 버전 (또는 보관함 없음 · version.txt 가 없음) = 깃허브에서 바로 · 못 받으면 1 · 2 · 4초 쉬고 다시
         const r = await retry(async () => { const x = await freshIndex(); if (x.status >= 500) throw new Error(String(x.status)); return x; });
-        if (!r.ok) return r;
-        const html = await r.text();
+        if (!r.ok) { updLog({ k: 'open', want, have, how: 'fresh', st: r.status }); return r; }
+        const html = await r.text(), hm = VER_RE.exec(html);
+        updLog({ k: 'open', want, have, how: 'fresh', page: hm && hm[1] });
         e.waitUntil(build(html));
         return new Response(html, { status: r.status, headers: HTML_H });
-    } catch (err) { return stopPage('앱 업데이트'); }                  // 🛑 예전 버전으로 열지 않아요 (도련 11-25)
+    } catch (err) { updLog({ k: 'open', want, have, how: 'stop', err: String(err && err.message || err).slice(0, 120) }); return stopPage('앱 업데이트'); }                  // 🛑 예전 버전으로 열지 않아요 (도련 11-25)
 }
