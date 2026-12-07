@@ -4058,15 +4058,13 @@ html.desk-on.dk-floor.dk-under-top .dk-under { display: block; }
 html.desk-on.dk-floor.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }
 html.desk-on.dk-floor .desk-bg { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
 html.desk-on.dk-floor .desk-top-r { display: none !important; }   /* 바닥 = 오른쪽 위 메뉴 안 보여요 (서랍 밖 톡 = 닫기 · 도련 12-07) */
-html.desk-on .dsk { transition: opacity .45s ease; } html.desk-on .dkw-fl { transition: transform .4s ease; }
-html.desk-on .dkw-fl.dk-settle { transition: transform .4s ease, left .4s ease, top .4s ease; }
-html.desk-on.dk-lay .dsk { opacity: 0; pointer-events: none; }   /* 🪄 책상이 보이면 바닥 종이는 스르르 사라지고 책상 위에 미리 놓인 종이(.dk-ly)가 보여요 (js/deskfloor.js) */
-#deskStage > .dk-ly { position: absolute; display: none; cursor: pointer; }
+html.desk-on .dsk, html.desk-on .dkw-fl { transition: opacity .45s ease; }
+html.desk-on.dk-lay .dsk, html.desk-on.dk-lay .dkw-fl:not(.sel) { opacity: 0; pointer-events: none; } html.desk-on.dk-lay .dkw-fl:not(.sel) > i { pointer-events: none; }   /* 🪄 책상이 보이면 바닥 종이는 스르르 사라지고 책상 위에 미리 놓인 종이(.dk-ly)가 보여요 (js/deskfloor.js) */
+#deskStage > .dk-ly { position: absolute; display: none; cursor: grab; touch-action: none; } #deskStage > .dk-ly.drag { cursor: grabbing; }
 html.desk-on.dk-lay #deskStage > .dk-ly { display: block; }
 #deskStage > .dk-ly > i { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: block; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 2px 1.5px rgba(110,70,90,.28)); }
+#deskStage > .dk-ly.gd > i > i svg { width: 100%; height: 100%; display: block; }
 #deskStage > .dk-ly .bk-sh { position: relative; left: auto; top: auto; width: 100%; height: 100%; transform: none; margin: 0; zoom: 1; }
-html.desk-on.dk-lay .dkw-fl:not(.lift):not(.sel) { transform: perspective(760px) rotateX(var(--dk-tilt, 55deg)) scale(.7); }
-html.desk-on.dk-lay .dkw-fl:not(.lift):not(.sel) > i { animation: none; filter: drop-shadow(1px 3px 1.5px rgba(90,60,70,.32)); }
 /* 📖 표지를 넘기는 동안 = 넘긴 만큼 (js/page.js bgReveal · --dk-open 0 ~ 1 · 도련 12-02) */
 html.desk-on.dk-bgrev .desk-bg { opacity: calc(1 - var(--dk-open, 0)) !important; visibility: visible !important; transition: none !important; }
 html.desk-on.dk-bgrev.dk-under-top .dk-under { display: block; opacity: var(--dk-open, 0); }
