@@ -648,6 +648,7 @@
             if (document.body.classList.contains('tarot-on')) return 'tarot';
             if (document.body.classList.contains('arc-on')) return 'game';
             if (document.body.classList.contains('gacha-on')) return 'gacha';
+            if (document.body.classList.contains('aqua-on')) return 'aqua';   // 🐠 수족관 (js/aquarium.js)
             if (document.body.classList.contains('cal-on')) return 'cal';
             if (document.body.classList.contains('bth-on')) return 'booth';   // 📸 포토부스 거리 (js/boothroom.js)
             if (document.body.classList.contains('sgb-on')) return 'share';   // 🌈 스티커 공유 (js/stickershare.js)
@@ -715,7 +716,7 @@
         const DKG_ITEMS = [['장소', () => deskMoveOpen()], ['설정', () => openSettingsMenu()]];   // 🌙 잠들기 = 왼쪽 아래 ⏻ 전원 버튼으로 옮겼어요 (도련 12-04 · js/roomexit.js rxPower)   // ⚙ 설정 = 예전 이동 창 왼쪽 위 '설정' 버튼 자리 (💻 📲 에선 이동 창에서 뺐어요 · 도련 11-23)
         DKM.deskMoveMenu = { items: DKG_ITEMS };
         window.DTM = DTM;  window.dtmToggle = dtmToggle;  window.dtmRun = dtmRun;
-        function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
+        function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeAquaRoom) closeAquaRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
         function deskGoRoom() {                                                  // 🚪 내 방 = 어디서든 내 방 문을 지나 책상으로 (도련 10-31 · 가게는 가게 연출 · 그 밖 = roomGo)
             dtmNext();                                                           // 🔽 돌아올 때마다 오른쪽 위 메뉴가 다음 것으로 (도련 11-01)
             if (window.shopSceneOn && shopSceneOn()) { shopSceneClose(); return; }
@@ -1092,6 +1093,10 @@
             if (!b) { b = document.createElement('div'); b.id = 'dkTry'; b.className = 'dk-try'; document.body.appendChild(b); }
             b.innerHTML = `<div class="dk-try-tip">${tip}</div>`;               // 핵심 한 줄만
         }
+        /* 🐠 어항 = 소품 종류 '어항' 또는 3D 보기 소품 (js/aquarium.js · 키우는 기록 o.aq = 배치.json) */
+        const dkIsTank = c => !!c && (c.kind === '어항' || !!c.view);
+        window.dkTanks = () => DK.items.filter(o => dkIsTank(dkCat(o.id)));
+        window.dkCat = dkCat; window.dkPersist = dkPersist;
         window.deskTrial = deskTrial;  window.deskTrialEnd = deskTrialEnd;  window.dkItem = dkItem;  window.dkTryItem = dkTryItem;
         window.dkTrialNoSave = () => { if (!DT.L) return false; if (window.showMsg) showMsg('🏪 적용해보기에서는 저장되지 않아요'); return true; };   // 🏷️📷🖨️ 기계가 만든 것 = 가상 빈 방에서는 만들어 보기만 (한 곳)
         /* 위 막대 (확정 가능 여부) · 아래 📦 보관함 줄 */
@@ -1380,7 +1385,7 @@
              dkItemEditTap = 🛠 꾸미기 톡 = 고르기 (그린 칸이면 그 칸) · 🏪 적용해보기 톡 = 앱처럼 소품 동작 + 기능 창
              dkItemDrop = 🛠 · 🏪 끌어 놓기 = 집게 사진은 줄에 · 자리 저장 (같이 움직인 것 · 다이어리 권도) */
         function dkItemTap(el, x, y) {
-            const v = dkDef(el).view; if (v && window.dvOpen) { dvOpen(v, el); return; }   // 🧊 크게 3D 보기 (🐠 어항 · js/deskview.js)
+            const v = dkDef(el).view; if (v && window.dvOpen) { if (dkIsTank(dkDef(el)) && window.aqView && aqView(el, v)) return; dvOpen(v, el); return; }   // 🧊 크게 3D 보기 (🐠 어항 · js/deskview.js)
             if (window.dcTap && dcTap(el, x, y)) return;
             if (dkHomeTap(el, x, y)) return;
             if (el.dataset.fn) deskRun(el.dataset.fn);

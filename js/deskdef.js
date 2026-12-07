@@ -32,7 +32,8 @@ const DESK_KINDS = {
     tablet: { n: '태블릿', ic: '📱', can: ['pad'] },
     deskcal: { n: '달력', ic: '📅', can: ['cal'] },
     doll: { n: '인형', ic: '🧸' },
-    vase: { n: '꽃병', ic: '💐' }
+    vase: { n: '꽃병', ic: '💐' },
+    어항: { n: '어항', ic: '🐠' }   // 🐠 수족관 (js/aquarium.js · 톡 = 3D + 돌보기)
 };
 const DESK_SKIN_KINDS = { wallpaper: { n: '벽지', ic: '🧱', sk: 'wall' }, desktop: { n: '책상', ic: '🪵', sk: 'top' } };
 const dkKindCan = k => ((DESK_KINDS[k] || {}).can || []).slice();               // 그 종류 기능
