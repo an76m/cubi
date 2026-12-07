@@ -50,6 +50,7 @@
                 return await res.json();
             } catch (e) { return { ok: false, error: 'network' }; }
         }
+        window.gcForget = () => gcApi('forget');   // 🧨 새 사용자로 처음부터 = 랜덤박스 시트에서 내 줄만 (js/settings.js wipeAsNew · 도련 12-07)
         const GC_ERR = {
             setup: '🎁 문방구 캡슐기계를 준비하고 있어요. 조금만 기다려 주세요!',
             login: '☁ 구글 계정으로 로그인하면 하루 한 번 돌릴 수 있어요.',

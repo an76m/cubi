@@ -20,7 +20,14 @@
         const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbzuhJ24tR7VbfKfX-lGI8-BRpPDx3d_J0UwR9x94RxPd2H3mvJiea-vn7EvRRCt2IgMag/exec';   // ← '말랑달콤 사람들' 앱스크립트 웹 앱 주소
         const PR_EVERY = 3 * 60 * 60 * 1000;            // 3시간
         const pr = { last: 0, me: '', code: '', gLast: 0, gBusy: false };
-        const prOk = () => MEMBER_API_URL && typeof drive !== 'undefined' && drive.ready && !drive.guest;
+        /* 🧨 새 사용자로 처음부터 (📊 상황판 · js/settings.js wipeAsNew · 도련 12-07) : 회원 목록 시트에서 내 줄만 지워요 (서버가 구글 로그인으로 누구인지 확인 · 남의 줄은 못 지워요) · 그 뒤로 이 창은 더 안 보내요 */
+        window.prForget = async () => {
+            pr.stop = true; if (!MEMBER_API_URL) return { ok: true };
+            await ensureToken();
+            const r = await fetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify({ action: 'forget', token: drive.token }) });
+            return await r.json();
+        };
+        const prOk = () => MEMBER_API_URL && !pr.stop && typeof drive !== 'undefined' && drive.ready && !drive.guest;
         function prDevice() {
             const ua = navigator.userAgent;
             if (/iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return '태블릿';
