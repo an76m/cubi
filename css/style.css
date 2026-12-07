@@ -3676,7 +3676,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .sh-grid .sh-paper .bk-grid { width: 100%; height: 100%; grid-auto-rows: minmax(0, 1fr); align-content: center; }
 .sh-grid .sh-paper .bk-grid img { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; object-fit: contain; }
 .sh-grid .sh-paper .bk-grid .kit-sp { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; }
-/* 📢 업데이트 · 🛠 작업일지 · ❓ 도움말 (js/news.js · 도련 12-07 · 짧게 · 날짜) */
+/* 🛠 작업일지 · ❓ 도움말 (js/news.js · 도련 12-07 · 짧게 · 날짜) */
 .news-content { width: min(440px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
 .nw-body { overflow-y: auto; flex: 1; min-height: 160px; padding: 0 4px; }
 .nw-day { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1.5px dashed #f3c9d8; }
@@ -3686,8 +3686,6 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .nw-n { margin-left: 8px; font-size: 12px; color: #c98aa3; }
 .nw-day ul { margin: 6px 0 0; padding-left: 20px; }
 .nw-day li { font-size: 14px; line-height: 1.6; color: #5e4250; }
-.nw-up { margin: 8px 0 0; padding: 9px 12px; background: #fff7fa; border: 1.5px solid #f6d3df; border-radius: 12px; }
-.nw-up b { font-size: 15px; color: #8a3f5f; } .nw-up p { margin: 3px 0 0; font-size: 14px; line-height: 1.6; color: #5e4250; }
 .news-content.nw-wide { width: min(760px, 94vw); max-width: none; height: min(86vh, 900px); display: flex; flex-direction: column; }
 .nw-wide .nw-body { padding: 4px 14px; }
 .nw-lh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
