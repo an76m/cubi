@@ -293,7 +293,7 @@
         const dkdOn = h => h && (h.classList.contains('modal') ? (h.style.display === 'flex' || h.style.display === 'block') : !h.hidden);
         /* 🗄 서랍 여는 모양 = js/deskdef.js DKD_WAY (상품 '소품.open' · 판마다 (판이 없으면 칸마다) pull · left · right · 상품공방과 같은 표 · 도련 12-05 · 🚪 판 = dkdFronts 12-07) */
         function dkdMake(el, r) {                                               // 앞판 · 서랍 속 만들기 (아직 닫힌 모습) → D · 🚪 판이 있으면 그 칸 앞의 판 여러 장이 같이 (js/deskdef.js dkdFronts · 도련 12-07)
-            const img = el.querySelector(':scope > img'), o = DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img || !c) return null;
+            const img = el.querySelector(':scope > img'), o = window.dkItem ? dkItem(el.dataset.u) : DK.items.find(x => x.u === el.dataset.u), c = o && dkCat(o.id); if (!img || !c) return null;   // 🏪 가상 빈 방 소품도 (dkItem)
             const S = c.slots || [], si = S.findIndex(q => q.join(',') === r.join(',')), F = si >= 0 ? dkdFronts(c, si) : [{ r, way: 'pull', self: 1 }];
             const pct = q => { const W = q[2] - q[0], H = q[3] - q[1]; return { box: `left:${q[0]}%;top:${q[1]}%;width:${W}%;height:${H}%`, crop: `left:${-q[0] / W * 100}%;top:${-q[1] / H * 100}%;width:${100 / W * 100}%;height:${100 / H * 100}%` }; };
             const gl = c.door || c.glass, ss = dkdUnder(c, F), seeOn = !!(gl && ss.some(s => dkSeeOf(c.see, s))), holes = [], frs = [], ins = [];
@@ -326,6 +326,19 @@
             D.frs.forEach(x => { x.fr.style.transform = DKD_WAY[x.way].tf(D.f); x.fr.classList.toggle('open', D.f > .02); });
             D.tags.forEach(g => { if (!slide) g.style.transition = 'none'; else g.style.transition = 'transform .26s cubic-bezier(.2, .7, .3, 1.15)'; g.style.transform = D.way === 'pull' ? `translate(${g.dataset.dx * D.f}px, ${g.dataset.dy * D.f}px) scale(${1 + .06 * D.f})` : `translateX(${g.dataset.dx * D.f}px) scaleX(${1 - .62 * D.f})`; });
         }
+        /* 🏪 가상 빈 방 서랍 (도련 12-07 '상품점은 모든 상품이 체험 · 저장만 안 되게') : 톡 = 그 칸 앞판 · 문이 열려요 · 다시 톡 = 닫혀요 · 다른 칸 = 바꿔 열어요 · 든 것 · 창 · 저장 없음 (dkdMake · dkdSet · dkdFront 그대로) */
+        const DKT = { cur: null };
+        window.dkTryDrawer = (el, x, y) => {
+            const o = window.dkTryItem && dkTryItem(el.dataset.u), S = o && dkSlots(o.id); if (!S || !S.length || calmMotion()) return false;
+            const p = dkzPct(el, x, y), si = S.findIndex(r => p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3]); if (si < 0) return false;
+            const r = S[si], key = el.dataset.u + '|' + r.join(','), cur = DKT.cur && DKT.cur.el.isConnected ? DKT.cur : null; DKT.cur = null;
+            if (cur) dkdFront(cur);
+            if (cur && cur.key === key) return true;                                 // 다시 톡 = 닫기
+            const D = dkdMake(el, r); if (!D) return true;
+            D.key = key; DKT.cur = D; if (window.sndDrawer) sndDrawer(true);
+            requestAnimationFrame(() => requestAnimationFrame(() => dkdSet(D, 1, true)));
+            return true;
+        };
         function dkDrawerPull(el, r, run, D0) {                                 // 톡 = 열기 · 다시 톡 = 닫기 · D0 = 끌어서 이미 연 서랍 (✋ dkdDrag)
             const key = el.dataset.u + '|' + r.join(',');
             if (!D0 && DKD.cur && DKD.cur.key === key) { dkDrawerShut(true); return; }   // 다시 톡 = 닫기

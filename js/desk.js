@@ -1016,7 +1016,9 @@
         const DK_TRY_TIP = {
             tape: '🎀 테이프를 톡 하거나 끌어서 칸에 꽂아 보세요',
             machine: '✨ 기계를 톡 해서 만들어 보세요 (저장은 안 돼요)',
-            peg: '📷 사진을 끌어 전구줄에 걸어 보세요',                         // 한 줄 (도련 11-12 : 길면 안 읽어요)
+            peg: '📷 사진을 끌어 전구줄에 걸어 보세요',
+            drawer: '🗄 서랍 · 문을 톡 해서 열어 보세요',
+            view: '🧊 톡 해서 크게 보세요',                         // 한 줄 (도련 11-12 : 길면 안 읽어요)
             lights: '💡 줄 끝을 끌어 걸어 보세요',
             wall: '🧱 끌어서 벽에 걸어 보세요',
             flat: '🍭 다이어리 밑에 늘 깔려 있어요',
@@ -1038,7 +1040,7 @@
             const st = dsRoom('dk', deskTrialEnd);
             L.forEach(o => { st.insertAdjacentHTML('beforeend', deskItemHtml(dkCat(o.id), o)); dkTryWire(st.lastElementChild); });
             document.documentElement.classList.add('dk-trial');
-            const tip = c.hold === 'tape' ? DK_TRY_TIP.tape : (c.can || []).some(f => ['label', 'camera', 'print', 'pad'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
+            const tip = c.view ? DK_TRY_TIP.view : c.hold === 'tape' ? DK_TRY_TIP.tape : (c.slots || []).length && !(c.can || []).length ? DK_TRY_TIP.drawer : (c.can || []).some(f => ['label', 'camera', 'print', 'pad'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
             dkTrialUi(true, tip);
             L.forEach(o => { if (window.dcApply) dcApply(o.u); }); deskTick(); if (window.dlPaint) dlPaint(); if (window.dktPaint) dktPaint();
             const u0 = 'try-' + id;
@@ -1077,7 +1079,10 @@
                 const o = dkTryItem(el.dataset.u); if (!o) return;
                 if (was.on) { o.x = parseFloat(el.style.left); o.y = parseFloat(el.style.top); if (window.dlPegDrop) dlPegDrop(el); return; }
                 if (ev.type === 'pointercancel') return;
-                const did = window.dcTap && dcTap(el, ev.clientX, ev.clientY); if (window.dcTrialOpen) dcTrialOpen(el.dataset.u, did);
+                const v = dkDef(el).view; if (v && window.dvOpen) { dvOpen(v, el); return; }   // 🧊 3D 보기도 (도련 12-07 '상품점은 모든 상품이 체험 · 저장만 안 되게')
+                const did = window.dcTap && dcTap(el, ev.clientX, ev.clientY);
+                if (!did && window.dkTryDrawer && dkTryDrawer(el, ev.clientX, ev.clientY)) return;   // 🗄 서랍 · 문 = 톡 열고 · 다시 톡 닫고 (든 것 · 창 없음)
+                if (window.dcTrialOpen) dcTrialOpen(el.dataset.u, did);
             };
             el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
         }
