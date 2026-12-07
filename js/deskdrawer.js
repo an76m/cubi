@@ -349,7 +349,7 @@
             if (!D0 && window.sndDrawer) sndDrawer(true);
             if (D0) dkdSet(D, 1, true); else requestAnimationFrame(() => requestAnimationFrame(() => dkdSet(D, 1, true)));
             if (!run) { setTimeout(() => dkdFront(D), 760); return; }            // 든 게 없는 서랍 = 쏙 열렸다 닫혀요
-            DKD.cur = D;
+            DKD.cur = D; if (window.dkFloorSync) dkFloorSync();                  // 🪵 서랍이 열리면 바닥 (js/deskfloor.js)
             dkdBoxes().forEach(([b, h]) => { if (h.id === 'basketKindModal' || h.id === 'dkwTray') dkdHide(h); });   // 서랍 밖에서 떠 있던 서랍 창(가운데)은 먼저 치워요 → 이 서랍에서 다시 내려와요 (도련 11-05)
             const now = dkdBoxes(), before = new Set(now.map(x => x[0])), t0 = performance.now();
             setTimeout(() => {
@@ -410,7 +410,7 @@
             }, 300);
         }
         function dkDrawerShut(anim) {                                           // anim = 창이 위로 올라가며 사라져요 (서랍 톡 · 다른 서랍)
-            const D = DKD.cur; if (!D) return; DKD.cur = null; clearInterval(D.t); dkdUnhide();
+            const D = DKD.cur; if (!D) return; DKD.cur = null; clearInterval(D.t); dkdUnhide(); if (window.dkFloorSync) dkFloorSync();   // 🪵 닫히면 책상 (꺼낸 것은 책상 위에 누워요 · js/deskfloor.js)
             dkdFront(D);
             const w = D.win; if (!w) return;
             const [box, host] = w, done = () => { host.classList.remove('dk-drop'); box.getAnimations().forEach(a => a.cancel()); };
@@ -421,6 +421,7 @@
             };
         }
         window.dkDrawerShut = dkDrawerShut;
+        window.dkDrawerCur = () => DKD.cur;                                     // 🪵 지금 열린 서랍 (js/deskfloor.js)
         /* 🔍 투명 서랍 칸 (도련 12-06 · B안 '앞에 물건 때문에 뒤에 서랍칸이 보이면 안 돼요') : 상품 '소품.see' (js/deskdef.js dkSeeOf) + '유리' 그림이 있는 칸만
              칸마다 .dks = [든 물건 .dks-in (불투명 · 서랍장 그림의 선반 · 안쪽을 가려요)] + [유리 그림을 그 칸만큼 자른 것 .dks-g (옅은 유리색 + 반짝이 · 맨 앞)] · 서랍장 그림 바로 위
              든 물건 = 한 칸에 5개까지 (도련 12-07) : ✏️ 문구 (서랍 창 '전체' 차례 · 세워서 나란히 = 서랍 창 모습 · deskgd.js dkwSeeArt) · 📔 📒 🧩 책 · 재료 (deskbook.js dbkSeeArt) · 🏷️ 스티커 (작게 · 씰 · 조각 = 진열대 미리보기 한 칸 · 마테 롤 · 종이 = 서랍 창 카드 · basket.js bkSeeCards · 목록을 읽기 전 = 빈 칸) · 빈 칸 = 유리만

@@ -4053,6 +4053,15 @@ html.desk-on.dk-bgon.dk-under-top .dk-under { display: block; }
 html.desk-on.dk-bgon.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }
 html.desk-on .desk-bg { transition: opacity .45s ease; }
 html.desk-on.dk-bgon .desk-bg { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+/* 🪵 서랍을 열면 바닥 · 닫으면 꺼낸 것이 책상 위에 누워요 (도련 12-07 · js/deskfloor.js · 다이어리 바탕과 같은 것) */
+html.desk-on.dk-floor.dk-under-top .dk-under { display: block; }
+html.desk-on.dk-floor.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }
+html.desk-on.dk-floor .desk-bg { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+html.desk-on .dsk, html.desk-on .dkw-fl { transition: transform .4s ease, filter .4s ease; }
+html.desk-on .dsk.dk-settle, html.desk-on .dkw-fl.dk-settle { transition: transform .4s ease, filter .4s ease, left .4s ease, top .4s ease; }
+html.desk-on.dk-lay .dsk:not(.lift):not(.act) { transform: perspective(760px) rotateX(var(--dk-tilt, 55deg)) scale(.66); transform-origin: 50% 60%; filter: drop-shadow(0 2px 1.5px rgba(110,70,90,.3)); }
+html.desk-on.dk-lay .dkw-fl:not(.lift):not(.sel) { transform: perspective(760px) rotateX(var(--dk-tilt, 55deg)) scale(.7); }
+html.desk-on.dk-lay .dkw-fl:not(.lift):not(.sel) > i { animation: none; filter: drop-shadow(1px 3px 1.5px rgba(90,60,70,.32)); }
 /* 📖 표지를 넘기는 동안 = 넘긴 만큼 (js/page.js bgReveal · --dk-open 0 ~ 1 · 도련 12-02) */
 html.desk-on.dk-bgrev .desk-bg { opacity: calc(1 - var(--dk-open, 0)) !important; visibility: visible !important; transition: none !important; }
 html.desk-on.dk-bgrev.dk-under-top .dk-under { display: block; opacity: var(--dk-open, 0); }
