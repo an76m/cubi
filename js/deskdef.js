@@ -62,7 +62,7 @@ function dkdFronts(o, si) {
 }
 const dkdUnder = (o, F) => ((o && o.slots) || []).map((r, i) => F.some(f => f.self ? f.r === r : dkdOv(f.r, r) > (r[2] - r[0]) * (r[3] - r[1]) * .2) ? i : -1).filter(i => i >= 0);
 /* 🔍 투명 칸 (도련 12-06 · B안) : 상품 '소품.see' = 칸마다 쉼표로 1 (투명) · 0 (닫힌 칸) · 하나만 쓰면 모든 칸 · 없으면 모두 닫힌 칸
-     투명 칸 = 서랍장 그림 (안쪽 · 선반 = 맨 뒤) → 든 물건 → 상품 '유리' 그림 (유리 칸만 옅은 유리색 + 반짝이 · 상품공방 🔍 유리 그림 만들기) · 유리 그림이 없으면 투명 칸도 없어요 */
+     투명 칸 = 서랍장 그림 (안쪽 · 선반 = 맨 뒤) → 든 물건 → 상품 '유리' (🔲 마스크 = 앱이 디자인으로 유리 그림을 구워요 · 상품공방 🔍 유리 마스크 만들기 · 🚪 소품.gl 'door' = 색 있는 문 그림 · 디자인 = 안쪽 · js/desk.js dkBake · 도련 12-07) · 유리 그림이 없으면 투명 칸도 없어요 */
 const dkSeeOf = (v, i) => { const L = dkdWays(v), t = L.length > 1 ? L[i] : L[0]; return t === '1'; };   // i 번째 칸이 투명한가요
 const dkSeeBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => t !== '1' && t !== '0') ? '1 · 0 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 투명 ${L.length}개` : ''; };   // 🧁 검수
 const dkdWayBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => !DKD_WAY[t]) ? Object.keys(DKD_WAY).join(' · ') + ' 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 모양 ${L.length}개` : ''; };   // 🧁 검수

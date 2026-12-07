@@ -35,6 +35,41 @@
            처음받기 = 🎁 기본 세트 (아니면 nost) · 숨김 = 샵에서만 빠지고 가진 다꾸러는 그대로 · 소품은 꾸미기 상품이라 고치면 모두 새 모습 */
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
         const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
+        /* 🍞 이 기기가 굽는 그림 (도련 12-07 '그림 한 장 줄이기' · 씰 미리보기 bkLocalPv 와 같은 방식) : 상품 그림 두 장 → 한 장 · 이 기기에만 기억 (idbKV 'malang-pv' · 드라이브 · 서버에 안 올려요 · 다음엔 바로)
+             mix = 디자인(안쪽) 위에 유리(문 그림)를 겹친 모습 (🚪 장식장 · 샵 · 소품함 · 책상 바탕) · glass = 디자인에서 유리 마스크의 반투명 곳 = 유리색 한 가지 (가운데 값 · 선반 선이 물건 앞에 오지 않게) · 마스크 알파 그대로
+             구우면 = 그 그림을 쓰던 곳 (책상 · 샵 · 소품함 img) 을 바꾸고 투명 칸을 다시 그려요 · 처음엔 null (mix = 문 그림 · glass = 투명 칸 없음) */
+        const DK_BK = new Map(), DK_BKW = new Set(), dkBkDb = window.idbKV ? idbKV('malang-pv') : null;
+        const dkBkKey = (id, k, L) => [k, id].concat(L.map(u => /^data:/.test(u) ? u.length + u.slice(-40) : u)).join('|');
+        function dkBake(id, k, L) {
+            const key = dkBkKey(id, k, L); if (DK_BK.has(key)) return DK_BK.get(key);
+            if (DK_BKW.has(key) || !dkBkDb) return null; DK_BKW.add(key);
+            (async () => {
+                let bl = await dkBkDb.get(key);
+                if (!(bl instanceof Blob)) {
+                    const I = await Promise.all(L.map(u => new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = no; im.src = u; })));
+                    const W = I[0].naturalWidth, H = I[0].naturalHeight, c = mkCanvas(W, H), g = c.getContext('2d');
+                    g.drawImage(I[0], 0, 0, W, H);
+                    if (k === 'mix') g.drawImage(I[1], 0, 0, W, H);
+                    else {
+                        const D = g.getImageData(0, 0, W, H), d = D.data, m = mkCanvas(W, H), mg = m.getContext('2d'); mg.drawImage(I[1], 0, 0, W, H);
+                        const M = mg.getImageData(0, 0, W, H).data, gl = i => M[i + 3] < 250 && d[i + 3] > 8, h = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]; let n = 0;
+                        for (let i = 0; i < d.length; i += 4) if (gl(i) && Math.min(d[i], d[i + 1], d[i + 2]) <= 232) { h[0][d[i]]++; h[1][d[i + 1]]++; h[2][d[i + 2]]++; n++; }
+                        const med = a => { let s = 0; for (let v = 0; v < 256; v++) { s += a[v]; if (s * 2 >= n) return v; } return 220; }, col = h.map(med);
+                        for (let i = 0; i < d.length; i += 4) { if (gl(i)) { d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; } d[i + 3] = Math.min(d[i + 3], M[i + 3]); }
+                        g.putImageData(D, 0, 0);
+                    }
+                    bl = await new Promise(ok => c.toBlob(ok, 'image/webp', .9)); if (!bl) return;
+                    dkBkDb.put(key, bl);
+                }
+                const u = URL.createObjectURL(bl); DK_BK.set(key, u);
+                const o = DK_CAT.get(id), old = o && (k === 'mix' ? o.src : null);
+                if (o) { if (k === 'mix') o.src = u; else o.glass = u; }
+                if (old) document.querySelectorAll('img').forEach(im => { if (im.getAttribute('src') === old) im.src = u; });   // 책상 · 샵 · 소품함 · 체험에 이미 그린 그림도
+                if (window.dkSeeSoon) dkSeeSoon();
+            })().catch(e => { DK_BKW.delete(key); console.warn('🍞 그림 굽기 실패 :', id, k, e); });
+            return null;
+        }
+        window.dkBake = dkBake;   // 🧪 시험용 (tests/t_see.py)
         const dkItemOf = x => {                                                   // 상품 하나 → 소품 정보
             const P = x.P || {}, o = Object.assign({}, P.소품 && typeof P.소품 === 'object' ? P.소품 : {});
             const num = v => v !== '' && v != null && isFinite(+v);              // 🔎 크기 · 처음 자리 · 이름 = 상품 그대로 (도련 11-02 · 빠지면 안 나와요 · 상품공방이 검수)
@@ -43,8 +78,9 @@
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
-            if (x.u.유리) o.glass = x.u.유리; else delete o.glass;   // 🔍 투명 칸 유리 그림 (소품.see · js/deskdrawer.js dkSeePaint · 도련 12-06)
-            if (x.u.문 && x.u.서랍속) o.door = x.u.문; else delete o.door;   // 🚪 문 그림 따로인 장식장 (도련 12-07) = 서랍속(안쪽 · 맨 뒤) → 든 물건 → 문(문 · 유리 · 맨 앞) · 문을 열면 문 그림만 열려요 · 디자인 = 둘을 겹친 그림 (샵 · 닫힌 모습)
+            delete o.glass; delete o.door; delete o.mask;                          // 🔍 투명 칸 (소품.see · js/deskdrawer.js dkSeePaint · 도련 12-07 그림 두 장) : 유리 = 소품.gl 이 정해요 (상품공방이 적어요)
+            if (x.u.유리 && o.gl === 'door') { o.door = x.u.유리; o.inside = x.u.디자인; o.src = dkBake(o.id, 'mix', [x.u.디자인, x.u.유리]) || x.u.유리; }   // 🚪 문 그림 = 디자인(안쪽 · 맨 뒤) → 든 물건 → 유리(문 · 맨 앞) · 문을 열면 유리 그림의 문만 · 보이는 그림 = 이 기기가 둘을 겹친 그림 (그리는 동안 = 문 그림)
+            else if (x.u.유리) { o.mask = x.u.유리; const g = dkBake(o.id, 'glass', [x.u.디자인, x.u.유리]); if (g) o.glass = g; }   // 🔲 유리 마스크 (흰 = 그림 · 반투명 = 유리) = 이 기기가 디자인으로 유리 그림을 구워요 (구우면 투명 칸이 보여요)
             if (x.u.불꽃 && Array.isArray(o.flame) && o.flame.length === 4 && o.flame.every(v => isFinite(+v))) o.fire = x.u.불꽃; else { delete o.fire; delete o.flame; }   // 🕯️ 불꽃 그림 + 자리 [왼 · 위 · 오른 · 아래] % = 불을 켜면 살랑살랑 (js/deskcustom.js dcFlame · 도련 12-05)
             if (/\.html$/.test(x.u['3D'] || '') && /\.js$/.test(x.u.엔진 || '')) o.view = { src: x.u['3D'], eng: x.u.엔진 }; else delete o.view;   // 🧊 톡 = 크게 3D 보기 (🐠 수족관 어항 · js/deskview.js · 상품 안 코드)
             if (x.u.목록) o.pic = x.u.목록; else delete o.pic;   // 🖼 샵 · 소품함 칸 그림 (책상 그림과 따로 · 장패드 = 정면)
