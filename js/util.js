@@ -100,13 +100,25 @@ function gaugeOpen(title, sub, id) {
 /* ⏳ 기다리는 곳 게이지 = 하나 (도련 11-30 '사용자가 기다려야 하는 모든 곳 · 화면 가운데') : 0.3초 넘게 걸릴 때만 떠요 (금방 끝나면 안 보여요)
    gaugeWait(제목, 작은 글) → { set(p, 제목), close() } · p 를 모르면 = 천천히 차올라요 (90% 까지) · p (0~100) 를 주면 그 값 · 닫을 때 100% 를 잠깐 보여 줘요
    gaugeDo(제목, 작은 글, job(set)) = job 이 끝나면 (실패해도) 닫아요 → job 의 결과 */
-function gaugeWait(title, sub) {
-    let G = null, p = 0, real = false, off = false, tick = 0;
+function gaugeWait(title, sub, lock) {
+    let G = null, p = 0, real = false, off = false, tick = 0, unlock = null;
     const show = () => { if (off || G) return; G = gaugeOpen(title, sub || '잠깐만 기다려 주세요'); G.set(p); tick = setInterval(() => { if (!real && G) { p += (90 - p) * .05; G.set(p); } }, 200); };
     const tm = setTimeout(show, 300);
+    const hide = () => { off = true; clearTimeout(tm); clearInterval(tick); if (G) { const g = G; G = null; g.set(100); setTimeout(() => g.close(), 220); } };
+    /* 🔒 lock (도련 12-07 '받는 동안 화면 고정 · 하나 끝나고 다음 일') = 누른 순간부터 끝날 때까지 터치 · 클릭 · 키가 아무 데도 안 가요 (묻는 창 #customAlertModal 만 돼요)
+         lock.ms (기본 20초) 넘게 걸리거나 인터넷이 끊기면 = 게이지를 닫고 화면을 풀고 📶 연결 안내 (하던 일은 뒤에서 마저 · 먹통이 되지 않게) */
+    if (lock) {
+        const EV = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchend', 'keydown'];
+        const stop = e => { if (e.target && e.target.closest && e.target.closest('#customAlertModal')) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+        EV.forEach(t => addEventListener(t, stop, { capture: true, passive: false }));
+        let lim = 0; const arm = () => { lim = setTimeout(() => { const a = document.getElementById('customAlertModal'); if (a && a.style.display === 'flex') arm(); else fail(); }, lock.ms || 20000); };   // 묻는 창에 답하는 동안은 기다려요
+        const fail = () => { if (!unlock) return; unlock(); hide(); if (window.showWarn) showWarn('📶 인터넷이 느리거나 끊겼어요.<br>연결을 확인해 주세요.<br><span style="font-size:12px;color:#888;">받던 것은 연결되면 마저 받아요</span>'); };
+        unlock = () => { EV.forEach(t => removeEventListener(t, stop, true)); clearTimeout(lim); removeEventListener('offline', fail); unlock = null; };
+        arm(); addEventListener('offline', fail);
+    }
     return {
         set(v, t) { if (t != null) title = t; if (v != null) { real = true; p = v; } if (G) G.set(p, t); },
-        close() { off = true; clearTimeout(tm); clearInterval(tick); if (G) { const g = G; G = null; g.set(100); setTimeout(() => g.close(), 220); } }
+        close() { if (unlock) unlock(); hide(); }
     };
 }
 async function gaugeDo(title, sub, job) { const g = gaugeWait(title, sub); try { return await job(g.set); } finally { g.close(); } }

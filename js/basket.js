@@ -1780,9 +1780,14 @@
     function bagHide() { const el = bq('shBag'); if (!el || !el.classList.contains('on')) return; el.classList.add('bye'); clearTimeout(BAG.t); BAG.t = setTimeout(() => el.classList.remove('on', 'bye'), 320); }
     window.bagShow = bagShow; window.BAG_SVG = BAG_SVG;
     window.bagBusy = () => BAG.n > 0 || !!(bq('shBag') && bq('shBag').classList.contains('on'));   // 🛍️ 받는 중 · 봉투 안내가 떠 있는 중 (🚪 내 방으로 못 가요 · js/shopscene.js)
-    async function shGive(x) {
-        bagStart(); let ok = false;
-        try { ok = await shGive0(x); return ok; } finally { bagEnd(ok); }
+    /* 🔒 받기는 하나씩 (도련 12-07 '여러 개를 한꺼번에 누르고 창을 닫고 … 데이터가 꼬일 것 같아요') : 앞의 받기가 끝나야 다음 받기 · 받는 동안 화면 고정 (gaugeWait lock) */
+    let SH_RX = Promise.resolve();
+    const shOne = job => { const run = SH_RX.then(job, job); SH_RX = run.catch(() => {}); return run; };
+    function shGive(x) {
+        return shOne(async () => {
+            bagStart(); let ok = false; const g = gaugeWait('🧺 받고 있어요', '', {});
+            try { ok = await shGive0(x); return ok; } finally { g.close(); bagEnd(ok); }
+        });
     }
     async function shGive0(x) {
         let r = await x.give(false);
@@ -1822,7 +1827,10 @@
     async function shReceive(x, into, btn, ok) {
         if (!window.ownTake || !ownMode()) { showMsg('🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 스티커를 받을 수 있어요.'); return; }
         btn.disabled = true; btn.classList.add('busy'); btn.textContent = '받는 중…';
-        bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
+        return shOne(() => shReceive0(x, into, btn, ok));
+    }
+    async function shReceive0(x, into, btn, ok) {
+        bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요', '', {});   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30) · 🔒 받는 동안 화면 고정 (12-07)
         try {
             const { real, sid } = await shGetOne(x, into);
             bagOk = true; bagNote(x, real, x.tool, sid);
