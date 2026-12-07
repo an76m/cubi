@@ -111,12 +111,10 @@
         const dkCat = id => DK_CAT.get(id) || null;
         const dkDef = el => dkCat(el.dataset.id) || {};
         /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상에 깔개(flat) 소품이 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판 · ⚙ 다이어리 바탕 설정보다 먼저 · js/deskskin.js dsUnderDraw) */
-        /* 🍭 깔개는 못 옮겨요 : 늘 지금 다이어리 밑 (가운데 · 앞 끝이 다이어리보다 조금 앞) · 다이어리가 없으면 상품 처음 자리 */
+        /* 🍭 깔개(장패드)는 못 옮겨요 : 늘 상품 처음 자리 (책상 가운데 아래 · 상품점 적용해보기와 같아요 · 도련 12-07 '넣었다 빼도 늘 그 자리' · 예전 = 다이어리를 따라다녔어요) */
         function dkMatFollow(st) {
-            const v = st.querySelector('.dk-vol.cur');
             st.querySelectorAll('.desk-item.flat').forEach(e => {
-                const d = dkDef(e), w = parseFloat(e.style.width), h = parseFloat(e.style.height); let x = +d.x, y = +d.y;
-                if (v) { const l = parseFloat(v.style.left), t = parseFloat(v.style.top), vw = parseFloat(v.style.width), vh = parseFloat(v.style.height); x = l + vw / 2 - w / 2; y = Math.min(DESK_H - h, t + vh + 28 - h); }
+                const d = dkDef(e), x = +d.x, y = +d.y;
                 if (isFinite(x) && isFinite(y)) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
             });
         }
@@ -1021,7 +1019,7 @@
             view: '🧊 톡 해서 크게 보세요',                         // 한 줄 (도련 11-12 : 길면 안 읽어요)
             lights: '💡 줄 끝을 끌어 걸어 보세요',
             wall: '🧱 끌어서 벽에 걸어 보세요',
-            flat: '🍭 다이어리 밑에 늘 깔려 있어요',
+            flat: '🍭 책상 가운데 아래에 늘 깔려 있어요 (옮길 수 없어요)',
             desk: '🪑 끌어서 책상에 놓아 보세요'
         };
         const DT = { L: null };
@@ -1417,7 +1415,7 @@
                 if (p && ev.pointerId === p.id && p.dd) { p.dd.move(ev.clientX, ev.clientY); return; }   // ✋ 서랍 끌기
                 if (!p || ev.pointerId !== p.id || p.tap) return;
                 if (!p.on && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 4) return;
-                if (el.classList.contains('flat')) return;                       // 🍭 깔개는 끌어도 안 움직여요 (늘 다이어리 밑 · dkMatFollow)
+                if (el.classList.contains('flat')) return;                       // 🍭 깔개는 끌어도 안 움직여요 (늘 상품 처음 자리 · dkMatFollow)
                 if (!p.on) { deskSelect(el); DK.drag = true; }
                 p.on = true; el.classList.add('lift');
                 let x = p.l + (ev.clientX - p.x0) / DK.s, y = p.t + (ev.clientY - p.y0) / DK.s;
