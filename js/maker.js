@@ -136,12 +136,12 @@
         }
         if (t) {
             if (top.img) defs += pat(top, k + 'T');
-            body += `<rect x="0" y="826" width="1920" height="166" fill="${t[0]}"/>${top.img ? `<rect x="0" y="826" width="1920" height="166" fill="url(#${k}T)"/>` : ''}`
+            body += `<rect x="0" y="826" width="1920" height="181" fill="${t[0]}"/>${top.img ? `<rect x="0" y="826" width="1920" height="181" fill="url(#${k}T)"/>` : ''}`   // 🪵 상판 = 앞 모서리 선까지 (도련 12-07 '흰 띠 없애고 선을 아래로' · 예전 흰 띠 t[2] 는 안 써요)
                 + `<rect x="0" y="827" width="1920" height="27" fill="${t[1]}"/>`   // 벽 아래 그늘 띠
-                + `<rect x="0" y="992" width="1920" height="17" fill="${t[2]}"/><rect x="0" y="1009" width="1920" height="28" fill="${t[3]}"/><rect x="0" y="1037" width="1920" height="43" fill="${t[4]}"/>`;
+                + `<rect x="0" y="1007" width="1920" height="30" fill="${t[3]}"/><rect x="0" y="1037" width="1920" height="43" fill="${t[4]}"/>`;
         }
         const ln = `stroke="${ol || '#5b3f4a'}" stroke-width="3" fill="none" stroke-linejoin="round"`;
-        body += `<g ${ln}><path d="M0 826 H1920 M0 992 H1920 M0 1037 H1920"/></g>`;
+        body += `<g ${ln}><path d="M0 826 H1920 M0 1007 H1920 M0 1037 H1920"/></g>`;
         const vb = !sw ? '0 0 1920 1080' : sw === 'all' ? '0 0 1920 1080' : wall ? '0 0 1920 804' : '0 818 1920 262';   // 견본 = 벽만 · 책상만 · all = 방 전체
         return `<svg ${sw ? 'class="ds-sw"' : 'class="desk-skin"'} ${NS} data-an="1" viewBox="${vb}" preserveAspectRatio="${sw ? 'xMidYMid slice' : 'none'}" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
     };
