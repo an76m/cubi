@@ -24,7 +24,7 @@
     const esc = s => htmlEsc(s);   // 🧰 js/util.js
     const NV = { tab: 'help' };
     function body() {
-        if (NV.tab === 'log') return LOG ? LOG.map(([d, L]) => `<div class="nw-day nw-log"><div class="nw-lh"><b class="nw-d">${esc(d)}</b><small class="nw-n">작업 ${L.length}건</small></div><ol>${L.map(([t, x]) => `<li><b>${esc(t)}</b>${x ? ` <span>${esc(x)}</span>` : ''}</li>`).join('')}</ol></div>`).join('') : '<p class="nw-wait">🎀 불러오는 중…</p>';
+        if (NV.tab === 'log') return LOG ? `<ul class="nw-log nw-flat">${LOG.map(([n, t, x]) => `<li><span class="nw-no">${esc(n)}</span> <b>${esc(t)}</b>${x ? ` <span>${esc(x)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="nw-wait">🎀 불러오는 중…</p>';   // 작업 번호 = 원래 번호 그대로 · 날짜 X (도련 12-07)
         return NEWS_HELP.map(([h, L]) => `<div class="nw-day"><b class="nw-h">${esc(h)}</b><ul>${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
     }
     function paint() {

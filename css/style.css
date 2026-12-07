@@ -3681,21 +3681,17 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .nw-body { overflow-y: auto; flex: 1; min-height: 160px; padding: 0 4px; }
 .nw-day { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1.5px dashed #f3c9d8; }
 .nw-day:last-child { border-bottom: 0; }
-.nw-d { display: inline-block; background: #fff0f6; border: 1.5px solid #f2b5ca; border-radius: 999px; padding: 1px 10px; font-size: 13px; color: #b0406a; }
 .nw-h { font-size: 15px; color: #7a4a5e; }
-.nw-n { margin-left: 8px; font-size: 12px; color: #c98aa3; }
 .nw-day ul { margin: 6px 0 0; padding-left: 20px; }
 .nw-day li { font-size: 14px; line-height: 1.6; color: #5e4250; }
 .news-content.nw-wide { width: min(760px, 94vw); max-width: none; height: min(86vh, 900px); display: flex; flex-direction: column; }
 .nw-wide .nw-body { padding: 4px 14px; }
-.nw-lh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.nw-lt { font-size: 15px; color: #7a3a58; } .nw-log .nw-n { margin-left: auto; }
-.nw-log ol { margin: 6px 0 0; padding-left: 22px; }
 .nw-log li { font-size: 13px; line-height: 1.6; color: #5e4250; margin: 0 0 4px; }
 .nw-log li b { color: inherit; font-weight: 400; }
-.nw-log .nw-d { background: none; border: 0; padding: 0; border-radius: 0; font-size: 13px; font-weight: 400; color: #5e4250; }   /* 작업일지 날짜 = 본문 글씨와 같게 (도련 12-07) */ .nw-log li b::after { content: ' —'; color: #d9a5b9; font-weight: 400; }
+.nw-log li b::after { content: ' —'; color: #d9a5b9; font-weight: 400; }
+.nw-flat { list-style: none; margin: 0; padding: 0 2px; } .nw-flat li { padding: 6px 0; border-bottom: 1px dashed #f3d6e1; } .nw-no { color: #5e4250; }   /* 작업일지 = 번호 줄 (도련 12-07) */
 .nw-wait { text-align: center; color: #b0406a; margin: 30px 0; }
-.nw-log li b:only-child::after { content: none; }
+.nw-log li b:last-child::after { content: none; }
 .nw-foot { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
 .sh-grid .sh-paper.one { width: auto; max-width: 100%; }
 .sh-grid .sh-paper.one img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
