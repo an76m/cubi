@@ -984,6 +984,7 @@
 
         async function saveData(showAlert = false) {
             if (!isCoverOpen) return;
+            if (window.shopTryOn && shopTryOn()) return;                         // 🏪 상품점 시연 중 = 일기도 저장 안 해요 (js/util.js)
             if (window.pgDoneNow && pgDoneNow()) return;                           // ✅ 완료한 페이지는 다시 저장하지 않아요 (고칠 수 없어요 · js/pagedone.js)
             if (window.dyyPastLock && dyyPastLock()) return;                   // 🔒 지난 해 다이어리 = 저장하지 않아요 (펼칠 때 이미 지난 해였던 장만 · 자정 전에 쓰던 장은 저장해요)
             const canvas = document.getElementById('canvasArea');

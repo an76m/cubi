@@ -1051,6 +1051,8 @@
             if (!DT.L) return;
             DT.L = null; dkTrialUi(false); document.documentElement.classList.remove('dk-trial');
             if (window.dktTrial) dktTrial(false); if (window.dcTrialOff) dcTrialOff();
+            ['closeLabeler', 'closeDigicam', 'closeStickerPrinter', 'closeTablet'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 시연에서 연 기계 · 태블릿도 같이 닫아요
+            Object.keys(DK.art).forEach(u => { if (u.startsWith('try-')) delete DK.art[u]; });   // 🧹 시연 사진 = 메모리에서 지워요
             if (window.dsTryOff) dsTryOff();
             if (window.dlPaint) dlPaint();
         }
@@ -1097,6 +1099,7 @@
              DK.artPend { u: 사진 넣은 그림 } · DK.artOld { u: 넣기 전 그림(없으면 null) }
              저장 = 소품 / 받은-<c>.json 의 item = 🔐 { s: 암호 } → 열면 { u, id, from, img } · 🎁 처음 선물 소품은 처음 넣을 때 소품 폴더에 자기 파일이 생겨요 · 배치.json 엔 p: 1 만 (그림은 그 파일 · dkArtLoad) */
         async function dkArtSave(o, url) {
+            if (window.shopTryOn && shopTryOn()) { DK.art[o.u] = url; dkArtPaint(o.u); return; }   // 🏪 시연 = 그림은 메모리에만 (닫으면 지워요 · deskTrialEnd)
             const C = dkColl(o.id); if (!C) throw new Error('coll');
             const gift = !!o.g;
             DK.art[o.u] = url; dkArtPaint(o.u);

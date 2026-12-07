@@ -24,8 +24,15 @@ const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%
 const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const josaOf = (w, a, b) => { w = String(w == null ? '' : w); const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
 const josa = (w, a, b) => String(w == null ? '' : w) + josaOf(w, a, b);
-function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+/* 🏪 상품점 시연 = 저장 없음 (도련 12-07 '시연만 · 저장되면 안 돼 · 모든 건 메모리 · 닫으면 메모리에서 지워져야') : 시연 창이 하나라도 열려 있으면 (html.shop-try)
+     기기 기억(lsSet · prefSet) = 메모리에만 · 스티커 · 도안 만들기 · 버리기 (js/own.js) · 임시보관 (drive.js draftWrite) · 일기 저장 (elements.js saveData) · 소품 사진 (desk.js dkArtSave) = 안 해요
+     시연 창 = 🪑 적용해보기 (desk.js deskTrial) · 🧱 🪵 벽지 · 책상판 (deskskin.js dsTry) · ✏️ 사용해보기 (gdtry.js) · 📖 펼쳐보기 (book.js bookTry) · 모두 닫히면 메모리를 비워요 */
+const SHOP_TRY = window.SHOP_TRY = { on: new Set(), mem: new Map() };
+function shopTryOn() { return SHOP_TRY.on.size > 0; }
+function shopTry(name, on) { if (on) SHOP_TRY.on.add(name); else SHOP_TRY.on.delete(name); const o = shopTryOn(); document.documentElement.classList.toggle('shop-try', o); if (!o) SHOP_TRY.mem.clear(); }
+const shopTryErr = () => Object.assign(new Error('shop-try'), { code: 'try' });   // 🏪 시연 중 저장 = 이 오류 (js/own.js ownErrText 가 알아들어요)
+function lsGet(k, d) { if (SHOP_TRY.on.size && SHOP_TRY.mem.has('ls:' + k)) { const v = SHOP_TRY.mem.get('ls:' + k); return v == null ? d : v; } try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { if (SHOP_TRY.on.size) { SHOP_TRY.mem.set('ls:' + k, v); return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 /* 🕘 시계 한 곳 (도련 11-13 · 🌏 해외 서비스 때 여기 한 곳만 고치면 다 같이) : 다이어리의 '오늘 · 하루 한 번' 기준 시간대 = DIARY_TZ
    - 지금 = 🇰🇷 한국 (자정에 하루가 바뀌어요) · 선물 · 캡슐 · 공지 · 기간 상품 · 백업 하루 한 번 … 모두 이것만 써요

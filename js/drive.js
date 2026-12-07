@@ -613,6 +613,7 @@
            - 게스트 = 이 기기 브라우저만 · 로그인 · 게스트를 고르기 전에는 처음 값 (읽은 뒤 applyLoadedData 가 다시 그려요)
            - 앱이 갑자기 꺼져 못 올린 것은 따로 (gdrive_pending_backup · 계정 확인 · 올리면 지움) */
         function prefGet(key, local) {
+            if (window.SHOP_TRY && SHOP_TRY.on.size && SHOP_TRY.mem.has('p:' + key)) return SHOP_TRY.mem.get('p:' + key);   // 🏪 시연 중 = 메모리 (js/util.js)
             let v = null;
             if (drive.ready && !drive.guest) { try { v = store.getItem(key); } catch (e) {} }
             else if (drive.guest) { try { v = localStorage.getItem(local); } catch (e) {} }
@@ -620,6 +621,7 @@
             try { return JSON.parse(v); } catch (e) { return v; }
         }
         function prefSet(key, local, val) {
+            if (window.shopTryOn && shopTryOn()) { SHOP_TRY.mem.set('p:' + key, val == null ? null : JSON.parse(JSON.stringify(val))); return; }   // 🏪 시연 중 = 메모리에만 (닫으면 지워져요)
             const t = JSON.stringify(val);
             try { if (drive.ready && !drive.guest) store.setItem(key, t); } catch (e) {}
             if (drive.guest) try { localStorage.setItem(local, t); } catch (e) {}
@@ -1564,8 +1566,8 @@
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
         window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, size: 0 } : null; };
         window.draftRead = async k => { const r = await draftRec(k); return r ? r.obj : null; };
-        window.draftWrite = async (k, obj) => { await ppdTx('readwrite', st => st.put({ k, at: Date.now(), obj }, ppdKey(k))); };
-        window.draftDrop = async k => { await ppdTx('readwrite', st => st.delete(ppdKey(k))); };
+        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.put({ k, at: Date.now(), obj }, ppdKey(k))); };
+        window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); };
 
         /* 드라이브에서 불러온 데이터를 화면에 반영 */
         function applyLoadedData() {

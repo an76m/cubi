@@ -199,6 +199,7 @@
         /* 🛬 닫기 = 책상 제자리로 내려가요 */
         function close(after) {
             if (!L.on) return; L.on = false; L.busy = false;
+            if (window.shopTryOn && shopTryOn()) { L.text = ''; L.cur = null; L.out = ''; }   // 🏪 시연에서 쓴 글 = 닫으면 지워요
             const room = lq('lbmRoom'), fly = lq('lbmFly'), wrap = lq('lbmWrap'), el = L.src, img = deskImg(el);
             const inp = lq('lbmIn'); if (inp) inp.blur();
             const done = () => { room.classList.remove('show', 'lit', 'bye'); document.body.classList.remove('lbm-on'); if (el) el.style.visibility = ''; wrap.classList.remove('hide'); if (after) after(); };

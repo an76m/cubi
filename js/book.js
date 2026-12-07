@@ -228,7 +228,7 @@ function bookOpen(host, spec) {
         }, true);
         B.mv = bookMover({                                                  // ✋ 막대 끌기 = 공통 (bookMover · 다이어리 날짜바와 같아요)
             el: R, from: () => ({ x: B.cx, y: B.y }), to: (x, y) => place(x, y), on: () => R.classList.add('mv'),
-            off: () => { R.classList.remove('mv'); try { localStorage.setItem(spec.posKey, JSON.stringify({ cx: Math.round(B.cx), y: Math.round(B.y) })); } catch (er) {} }
+            off: () => { R.classList.remove('mv'); lsSet(spec.posKey, { cx: Math.round(B.cx), y: Math.round(B.y) }); }
         });
         R.addEventListener('pointerdown', e => {
             if (spec.inline || (e.pointerType === 'mouse' && e.button > 0) || B.busy || !e.target.closest('.bk-bar')) return;   // 막대 = 옮기기 (버튼 위에서 끌어도 · 살짝 누르면 버튼)
@@ -308,12 +308,12 @@ window.bookHoles = bookHoles; window.BOOK_RING = BOOK_RING; window.BOOK_RINGS = 
    - 쓰는 곳 = js/basket.js shZoom (📔 다이어리 · 노트 · 바인더 표지 · 내지 = js/dyyear.js dyyTrySpec · 📒 🤍 = basket.js abTrySpec) */
 const BKT_SIDE = 'malang_bktry_side';
 function bookTry(spec) {
-    bookTryOff();
+    bookTryOff(); shopTry('book', true);
     const r = document.createElement('div'); r.id = 'bkTry'; r.className = 'gdt bk-try';
     document.body.appendChild(r);
     r.addEventListener('pointerdown', e => { if (e.target === r) bookTryOff(); });   // 책 밖 바탕을 누르면 닫혀요 (✕ = 책 막대에 하나)
     bookTry.B = bookOpen(r, Object.assign({ side: () => lsGet(BKT_SIDE, 'lr'), setSide: v => lsSet(BKT_SIDE, v) }, spec, { inline: false, posKey: 'malang_bktry_pos', pg: 0, open: !!spec.open, onClose: bookTryOff, onPage: null, wire: null, desk: false }));
     return true;
 }
-function bookTryOff() { if (bookTry.B) { bookTry.B.destroy(); bookTry.B = null; } const r = document.getElementById('bkTry'); if (r) r.remove(); }
+function bookTryOff() { if (bookTry.B) { bookTry.B.destroy(); bookTry.B = null; } shopTry('book', false); const r = document.getElementById('bkTry'); if (r) r.remove(); }
 window.bookTry = bookTry; window.bookTryOff = bookTryOff;

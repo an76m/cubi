@@ -585,6 +585,7 @@
            sheet : { k, from, nm, ts, baked, imgs, wh } · meta : { us (kit 그림 주소) · th (작은 그림) } → id */
         /* 📦 여러 장을 한 번에 (도련 11-04 · 처음 선물 테이프 10롤 = 하나씩이면 드라이브 30번 · 10초 넘게) : 종이 파일은 동시에 만들고 · 종류마다 목록은 한 번만 읽고 써요 → [id …] */
         async function ownAddMany(items) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             ownReady();
             const built = items.map(([sheet, meta]) => ownBuild(sheet, meta));
             return ownSerial(async () => {
@@ -612,6 +613,7 @@
             });
         }
         async function ownTakeMany(ds) {                                         // ownTake 여러 장 (같은 모양)
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const items = [];
             for (const d of ds) {
                 const imgs = (d.imgs || []).slice(), th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));
@@ -640,6 +642,7 @@
             return { id, full, ent };
         }
         async function ownAdd(sheet, meta) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             ownReady();
             if (sheet && sheet.from === 'mine' && ownDesignOnly() && !(meta && (meta.noDesign || meta.print))) {   // 📱 폰 작업실도 같은 규칙 (도련 11-14 · ownDesignOnly)   // 📱 태블릿에서 만든 것 = 📐 도안만 (서랍은 🖨 프린터에서 · 도련 11-14)
                 const did = await ownDesignSave(sheet, meta); ownAdd.design = did; ownTell(); return 'design:' + did;
@@ -671,6 +674,7 @@
            - 한 칸 : { id, th, x: { k 종류, nm 이름 } } · 원본 : { v: 1, sheet : ownAdd 에 넣은 종이 (수량 · 쓴 칸 없이), meta : { th } } */
         const ownDesignColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '내-') : null;
         async function ownDesignSave(sheet, meta) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const C = ownDesignColl(); if (!C) return '';
             const s = { k: sheet.k || 'seal', from: 'mine', nm: sheet.nm || '', ts: sheet.ts ? 1 : 0, baked: !!sheet.baked, imgs: (sheet.imgs || []).slice(0, 150), wh: sheet.wh || [], x: sheet.x || {} };
             ['L', 'b', 'q0'].forEach(k => { if (sheet[k] != null) s[k] = sheet[k]; });
@@ -681,7 +685,8 @@
             const C = ownDesignColl(); if (!C) return [];
             return (await collAll(C)).filter(e => e && e.x && (!k || e.x.k === k)).sort((a, b) => (+b.id || 0) - (+a.id || 0));
         }
-        async function ownDesignPrint(id) {                                      // 🖨 도안 → 새 종이 (제작 규칙대로) → 새 종이 id
+        async function ownDesignPrint(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+                                                 // 🖨 도안 → 새 종이 (제작 규칙대로) → 새 종이 id
             const C = ownDesignColl(); if (!C) throw new Error('ready');
             const it = await collItem(C, id); if (!it || !it.sheet) throw new Error('gone');
             const R = ownRules(), s = Object.assign({}, it.sheet, { from: 'mine', imgs: (it.sheet.imgs || []).slice() });
@@ -699,7 +704,7 @@
             return (L || []).some(e => e && e.x && String(e.x.dz) === String(id) && ownAlive(e) && !O.spent.has(e.id));
         }
         window.ownDesignBusy = ownDesignBusy;
-        async function ownDesignDrop(id) { const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
+        async function ownDesignDrop(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
         window.ownDesigns = ownDesigns; window.ownDesignPrint = ownDesignPrint; window.ownDesignDrop = ownDesignDrop;
 
         /* ---------- 📂 종이 한 장 열기 : 늘 드라이브의 지금 모습 (다른 기기에서 쓴 칸은 비어 있어요) ---------- */
@@ -946,17 +951,20 @@
         const ownKitUrl = async u => ownBlobUrl(window.kitPlain ? await kitPlain(u) : u);   // 📦 뭉치 자리 = 잘라서 낱장으로 (js/elements.js kitPlain · 그다음은 그대로)
         async function ownKitDesc(us, nm, L) { return { k: 'seal', from: 'basic', nm, baked: !!L, imgs: await Promise.all(us.map(ownKitUrl)), us, L }; }
         async function ownTakeKit(us, nm, L) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = await Promise.all(us.map(ownKitUrl));
             return ownAdd({ k: 'seal', from: 'basic', nm, baked: !!L, imgs, wh: await ownSizes(imgs), L }, { us });   // 🗺️ 배치 시트는 하얀 테두리째 잘라서 더 두르지 않아요
         }
         /* ✂️ 만든 씰 : 하얀 테두리를 이미 두른 그림들 → 내 종이로 */
         async function ownTakeMine(srcs, opt) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = (Array.isArray(srcs) ? srcs : [srcs]).filter(Boolean);
             return ownAdd({ k: 'seal', from: 'mine', nm: (opt && opt.nm) || '', ts: opt && opt.ts, baked: true, imgs, wh: await ownSizes(imgs) }, { th: await ownThumb(imgs) });
         }
 
         /* 🎒 아무 종류나 새 종이로 (기본상품점 · 만들기 · 선물) : d = { k, from, nm, imgs, baked, ts, x, q0, us, th } · th 가 없으면 그림으로 만들어요 */
         async function ownTake(d) {
+            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = (d.imgs || []).slice();
             const th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));   // noTh : 바구니가 모양을 직접 그려요 (그린 떡메 · 속지 · 메모지)
             return ownAdd({ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b },
@@ -1195,6 +1203,7 @@
             if (c === 'auth') return '다시 로그인해 주세요.';
             if (c === 'relfull') return '이 페이지는 가득 찼어요. 다른 페이지에 붙여 주세요.';
             if (c === 'gone') return '스티커첩이 바뀌었어요. 다시 열어 주세요.';
+            if (c === 'try') return '🏪 상품점 시연 중에는 저장되지 않아요.';
             return '인터넷 연결을 확인한 뒤 다시 해 주세요.';
         }
 

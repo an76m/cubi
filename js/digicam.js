@@ -141,6 +141,7 @@
         /* 🛬 닫기 = 휙 앞모습으로 → 책상 제자리로 */
         function close(after) {
             if (!D.on) return; D.on = false; D.busy = false; camStop(); D.menu = -1;
+            if (window.shopTryOn && shopTryOn()) { D.img = null; D.path = []; D.st = 'home'; }   // 🏪 시연에서 찍은 사진 = 닫으면 지워요
             const room = dq('dcmRoom'), fly = dq('dcmFly'), wrap = dq('dcmWrap'), el = D.src, img = deskImg(el);
             const done = () => { room.classList.remove('show', 'lit', 'bye'); document.body.classList.remove('dcm-on'); if (el) el.style.visibility = ''; wrap.classList.remove('hide'); flipNow(false); if (after) after(); };
             const S0 = img && el.isConnected ? img.getBoundingClientRect() : null;

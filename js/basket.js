@@ -1835,6 +1835,7 @@
         return shOne(() => shReceive0(x, into, btn, ok));
     }
     async function shReceive0(x, into, btn, ok) {
+        if (shopTryOn()) ['dsTryOff', 'gdTryOff', 'bookTryOff'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 받기 = 진짜 · 열린 시연 창부터 닫아요 (시연 중엔 저장이 막혀 있어요 · js/util.js)
         bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요', '', {});   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30) · 🔒 받는 동안 화면 고정 (12-07)
         try {
             const { real, sid } = await shGetOne(x, into);

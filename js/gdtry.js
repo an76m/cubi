@@ -65,7 +65,7 @@
         st.addEventListener('pointerdown', down);
         fit();
         G.sp = { page: () => G.page, host: () => G.st, book: () => G.st, open: () => true, rect: p => p.getBoundingClientRect(), keep: false };
-        spUse(G.sp);                                                              // 🏠 연습장 = 저장하지 않는 공간 (닫으면 진짜 다이어리로)
+        spUse(G.sp); shopTry('gd', true);                                                              // 🏠 연습장 = 저장하지 않는 공간 (닫으면 진짜 다이어리로)
         start();
         return true;
     }
@@ -76,7 +76,7 @@
             if (G.z0 != null) zIndexCounter = G.z0;                               // 🧱 진짜 다이어리 겹침 번호 그대로
             spUse(null);                                                          // 🏠 다시 진짜 다이어리 공간으로
         }
-        const r = document.getElementById('gdTry'); if (r) r.remove(); G = null; document.body.classList.remove('gdt-on', 'gdt-rk');
+        const r = document.getElementById('gdTry'); if (r) r.remove(); G = null; document.body.classList.remove('gdt-on', 'gdt-rk'); shopTry('gd', false);
     }
     /* 📦 문구마다 준비물 → 그 문구를 손에 (진짜 기능 그대로) */
     function start() {

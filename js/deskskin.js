@@ -168,7 +168,7 @@
             const st = r.querySelector('.ds-try-st'), f = r._off; r._off = null; if (f) f();   // 다른 것이 열려 있었으면 = 먼저 닫아요
             st.querySelectorAll(':scope > :not(.desk-room)').forEach(e => e.remove());
             r.classList.toggle('dk', k === 'dk'); r._off = off || null;
-            r.hidden = false; dsTryFit();
+            r.hidden = false; dsTryFit(); shopTry('room', true);   // 🏪 시연 = 저장 없음 (js/util.js)
             return st;
         }
         function dsTry(id) {
@@ -186,6 +186,7 @@
             const r = document.getElementById('dsTry'); if (!r || r.hidden) return;
             r.hidden = true; r.querySelectorAll('.ds-try-st > :not(.desk-room)').forEach(e => e.remove());
             const f = r._off; r._off = null; if (f) f();                       // 🪑 소품 적용해보기 끝 (js/desk.js deskTrialEnd)
+            shopTry('room', false);                                               // 🧹 메모리 비우기 (js/util.js)
         }
         window.dsTry = dsTry; window.dsTryOff = dsTryOff; window.dsRoom = dsRoom;
         /* 🗑 버리기 (마지막 하나도 · 쓰던 것이면 그림 그대로로) */
