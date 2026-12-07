@@ -417,7 +417,9 @@
              3) 이 브라우저 전부 (위 🧹 지우기 목록 bcRunSel 모두 + localStorage · sessionStorage 통째) · 막혀서 못 지운 IndexedDB 는 다음 켤 때 맨 먼저 (js/dash.js malang_wipe_idb)
              하나라도 실패 = 새로고침하지 않고 무엇이 안 됐는지만 (반쯤 지운 채로 첫 시동하지 않게) · 다른 기기 · 구글 허락 · 건의함 · 파이어스토어는 그대로 */
         async function wipeAsNew() {
-            if ((window.prompt('🧨 새 사용자로 처음부터\n\n내 드라이브 말랑달콤 폴더 · 숨은 공간 · 시트의 내 기록 · 이 브라우저 기억을 모두 영구로 지워요.\n되살릴 수 없어요.\n\n하려면 지우기 라고 써 주세요.') || '').trim() !== '지우기') return;
+            window.__wipeTx = '';                                                    // 브라우저 prompt 는 상황판 따로 창에서 누르면 안 떠요 (도련 12-07 '반응이 없어') → 앱 안 묻는 창 + 입력 칸
+            const go = await showAsk(`🧨 <b>새 사용자로 처음부터</b><br><br>내 드라이브 말랑달콤 폴더 · 숨은 공간 · 시트의 내 기록 · 이 브라우저 기억을 모두 <b>영구로</b> 지워요.<br>되살릴 수 없어요.<br><br>하려면 <b>지우기</b> 라고 써 주세요.<br><input type="text" autocomplete="off" oninput="window.__wipeTx=this.value" style="margin-top:8px;width:80%;padding:6px 8px;border:1.5px solid #e8b4c8;border-radius:8px;font-size:15px;text-align:center">`, '지우기', '취소');
+            if (!go || String(window.__wipeTx || '').trim() !== '지우기') { if (go) showMsg('지우기 라고 써야 지워요. 아무것도 지우지 않았어요.'); return; }
             const T = '🧨 새 사용자로 처음부터', bad = [], g = typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local;
             if (g) {
                 drive.wiped = true;                                                  // 지우는 동안 · 그 뒤로 더 올리지 않아요
