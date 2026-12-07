@@ -12,7 +12,7 @@
    - 저장하지 않아요 (메모리에만 · 도련 12-07) · 마음에 안 들면 이 파일과 css 'dk-floor · dk-lay · dk-ly' 만 빼면 예전 그대로 */
 (function () {
     const H = document.documentElement;
-    const LY_X = [330, 1590], LY_Y = [890, 1030];                              // 🪄 책상 위 띠 = 놓이는 곳 · 옮길 수 있는 곳 (방 그림 px · 1920 × 1080 · 가운데 · 바닥 끝 · 다이어리 처음 자리 976)
+    const LY_X = [330, 1590], LY_Y = [890, 1000];                              // 🪄 책상 위 띠 = 놓이는 곳 · 옮길 수 있는 곳 (방 그림 px · 1920 × 1080 · 가운데 · 바닥 끝 · 다이어리 처음 자리 976)
     const desk = () => typeof UI !== 'undefined' && UI.desk() && H.classList.contains('desk-on');
     function dkFloorSync() {
         const on = desk() && !!(window.dkDrawerCur && dkDrawerCur()) && !H.classList.contains('desk-show');
