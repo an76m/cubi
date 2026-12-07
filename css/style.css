@@ -3676,6 +3676,21 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .sh-grid .sh-paper .bk-grid { width: 100%; height: 100%; grid-auto-rows: minmax(0, 1fr); align-content: center; }
 .sh-grid .sh-paper .bk-grid img { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; object-fit: contain; }
 .sh-grid .sh-paper .bk-grid .kit-sp { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; }
+/* 📢 업데이트 · 🛠 작업일지 · ❓ 도움말 (js/news.js · 도련 12-07 · 짧게 · 날짜) */
+.news-content { width: min(440px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+.nw-tabs { display: flex; gap: 6px; justify-content: center; margin: 2px 0 10px; flex-wrap: wrap; }
+.nw-tabs .btn { min-height: 32px; padding: 0 12px; font-size: 14px; }
+.nw-tabs .btn.on { background: #ffd6e4; border-color: #e88aab; color: #b0406a; font-weight: 700; }
+.nw-body { overflow-y: auto; flex: 1; min-height: 160px; padding: 0 4px; }
+.nw-day { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1.5px dashed #f3c9d8; }
+.nw-day:last-child { border-bottom: 0; }
+.nw-d { display: inline-block; background: #fff0f6; border: 1.5px solid #f2b5ca; border-radius: 999px; padding: 1px 10px; font-size: 13px; color: #b0406a; }
+.nw-h { font-size: 15px; color: #7a4a5e; }
+.nw-n { margin-left: 8px; font-size: 12px; color: #c98aa3; }
+.nw-day ul { margin: 6px 0 0; padding-left: 20px; }
+.nw-day li { font-size: 14px; line-height: 1.6; color: #5e4250; }
+.nw-tip { text-align: center; font-size: 13px; color: #b0406a; margin: 0 0 10px; }
+.nw-foot { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
 .sh-grid .sh-paper.one { width: auto; max-width: 100%; }
 .sh-grid .sh-paper.one img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
 .sh-grid .sh-pad, .sh-grid .sh-tool, .sh-grid .sh-leaf, .sh-grid .sh-tape { min-height: 0; padding: 0; zoom: var(--sh-z, 1); }
