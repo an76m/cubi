@@ -1538,6 +1538,7 @@
         let items = [];
         try { items = await shItems(k); } catch (e) { console.warn(e); if (seq === SH.seq) box.innerHTML = bkMsg('⚠ 기본상품점을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', `<button type="button" class="btn bk-again" onclick="shOpenKind('${k}')">🔄 다시 불러오기</button>`); return; }
         if (seq !== SH.seq) return;                                              // 그사이 다른 종류를 열었어요
+        items.forEach(x => { x.hp = window.heartPrice ? heartPrice(k, x) : 0; });   // 💗 값 (js/heart.js 값표 한 곳 · 도련 12-08)
         SH.items = items;
         shDraw(k);
     }
@@ -1706,9 +1707,10 @@
     window.shRefillHtml = shRefillHtml;
     const SH_TRY = ['diary', 'note', 'pbinder', 'pnote', 'refill', 'binder', 'relbook'];   // 📖 펼쳐보기 되는 모양 (책)
     const shTrySpec = x => !SH_TRY.includes(x.look) ? null : x.tool ? abTrySpec(x) : window.dyyTrySpec ? dyyTrySpec(x) : null;
+    const shBuyText = x => x.hp ? `<span class="ht-buy"><i class="ht-h"></i>${x.hp}</span>` : x.give ? '🎁 받기' : '🧺 받기';   // 💗 하트 값만 (도련 12-08 · '사기' 글은 빼요)
     function shCard(x, i) {
         return `<div class="sh-item"><button type="button" class="sh-look" onclick="shZoom(${i})" aria-label="${esc(x.cnt || '확대')}">${shLook(x)}</button>`   /* 목록 카드 = 그림 + 버튼만 (도련 11-25 · 설명 글은 🔍 확대에만) */
-            + `<div class="sh-btns"><button type="button" class="sh-take sh-zoombtn" onclick="shZoom(${i})">${SH.kind === 'gd' ? '사용해보기' : SH.kind === 'desk' ? '적용해보기' : SH_TRY.includes(x.look) ? '📖 펼쳐보기' : '🔍 확대'}</button>${SH.got && SH.got.has(i) ? `<button type="button" class="sh-take sh-get got" onclick="shGoSee('${shIntoOf(x)}', 0)">${shGotText(x)}</button>` : `<button type="button" class="sh-take sh-get" onclick="shQuick(${i}, this)">${x.give ? '🎁 받기' : '🧺 받기'}</button>`}</div></div>`;   // 받은 것은 창을 닫았다 열 때까지 초록 (쪽을 넘겨도 그대로 · 도련 10-26)   // 받기를 바로 (도련 10-26 · 처음 온 사람은 받으러 와요)
+            + `<div class="sh-btns"><button type="button" class="sh-take sh-zoombtn" onclick="shZoom(${i})">${SH.kind === 'gd' ? '사용해보기' : SH.kind === 'desk' ? '적용해보기' : SH_TRY.includes(x.look) ? '📖 펼쳐보기' : '🔍 확대'}</button>${SH.got && SH.got.has(i) ? `<button type="button" class="sh-take sh-get got" onclick="shGoSee('${shIntoOf(x)}', 0)">${shGotText(x)}</button>` : `<button type="button" class="sh-take sh-get" onclick="shQuick(${i}, this)">${shBuyText(x)}</button>`}</div></div>`;   // 받은 것은 창을 닫았다 열 때까지 초록 (쪽을 넘겨도 그대로 · 도련 10-26)   // 받기를 바로 (도련 10-26 · 처음 온 사람은 받으러 와요)
     }
     /* 🔍 확대 : 그 스티커 전체 모습 + 아래 🧺 받기 (기본상품점 창 안에 겹쳐 떠요 · 창이 하나라는 규칙 그대로) */
     function shZoom(i) {
@@ -1721,7 +1723,7 @@
         let pick = '';
         /* 📒 🤍 정리 도구 = 종류를 고르지 않아요 (도련 11-08 · 받아서 스티커 창에서 📥 불러와요) */
         z.innerHTML = `<div class="sh-zcard"><div class="sh-zlook k-${esc(SH.kind)}">${shLook(x, true)}</div><small class="sh-cnt">${esc(x.cnt || '')}</small>${x.desc ? `<small class="sh-desc">${esc(x.desc)}</small>` : ''}${pick}`
-            + `<div class="sh-zbtns"><button type="button" class="sh-take sh-zoombtn sh-zclose" onclick="shZoomOff()">닫기</button><button type="button" class="sh-take sh-zget" onclick="shTake(this)">${x.give ? '🎁 받기' : '🧺 받기'}</button></div></div>`;
+            + `<div class="sh-zbtns"><button type="button" class="sh-take sh-zoombtn sh-zclose" onclick="shZoomOff()">닫기</button><button type="button" class="sh-take sh-zget" onclick="shTake(this)">${shBuyText(x)}</button></div></div>`;
         z.hidden = false;
         z.onclick = e => { if (e.target === z) shZoomOff(); };                // 닫기 = [닫기] 버튼 (도련 11-04) 또는 확대 밖을 톡
     }
@@ -1788,10 +1790,20 @@
     /* 🔒 받기는 하나씩 (도련 12-07 '여러 개를 한꺼번에 누르고 창을 닫고 … 데이터가 꼬일 것 같아요') : 앞의 받기가 끝나야 다음 받기 · 받는 동안 화면 고정 (gaugeWait lock) */
     let SH_RX = Promise.resolve();
     const shOne = job => { const run = SH_RX.then(job, job); SH_RX = run.catch(() => {}); return run; };
+    /* 💗 하트로 사기 (도련 12-08 · js/heart.js) : 먼저 하트를 빼고 (영수증) → 받기 → 안 되면 돌려줘요 · 모자라면 안내만 */
+    async function shPay(x) {
+        if (!x.hp) return { tid: '' };
+        if (!window.heartSpend) { showMsg('💗 하트를 준비하고 있어요. 잠시 후 다시 해 주세요.'); return null; }
+        const r = await heartSpend(x.hp, `${SH.kind}:${x.name || x.cnt || ''}`);
+        if (!r || !r.ok) { showMsg(window.heartErrText ? heartErrText(r) : '⚠ 하트를 쓰지 못했어요.'); return null; }
+        return r;
+    }
+    const shUnpay = p => { if (p && p.tid && window.heartRefund) heartRefund(p.tid); };
     function shGive(x) {
         return shOne(async () => {
+            const pay = await shPay(x); if (!pay) return false;
             bagStart(); let ok = false; const g = gaugeWait('🧺 받고 있어요', '', {});
-            try { ok = await shGive0(x); return ok; } finally { g.close(); bagEnd(ok); }
+            try { ok = await shGive0(x); return ok; } finally { g.close(); bagEnd(ok); if (!ok) shUnpay(pay); }   // 💗 못 받았거나 취소 = 돌려줘요
         });
     }
     async function shGive0(x) {
@@ -1836,6 +1848,7 @@
     }
     async function shReceive0(x, into, btn, ok) {
         if (shopTryOn()) ['dsTryOff', 'gdTryOff', 'bookTryOff'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 받기 = 진짜 · 열린 시연 창부터 닫아요 (시연 중엔 저장이 막혀 있어요 · js/util.js)
+        const pay = await shPay(x); if (!pay) { btn.classList.remove('busy'); btn.innerHTML = shBuyText(x); btn.disabled = false; return; }   // 💗 하트 먼저
         bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요', '', {});   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30) · 🔒 받는 동안 화면 고정 (12-07)
         try {
             const { real, sid } = await shGetOne(x, into);
@@ -1844,7 +1857,8 @@
             ok();
         } catch (e) {
             console.warn(e);
-            btn.classList.remove('busy'); btn.textContent = '🧺 받기'; btn.disabled = false;
+            btn.classList.remove('busy'); btn.innerHTML = shBuyText(x); btn.disabled = false;
+            shUnpay(pay);                                                         // 💗 못 받았어요 = 돌려줘요
             showMsg('⚠ 스티커를 받지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : ''));
         } finally { g.close(); bagEnd(bagOk); }
     }

@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/arrival.js
-   🎁 선물 도착 : 🪙 코인 · 🎀 마스킹테이프 · 🎁 캡슐 스티커 · 🖼️ 배경화면 을 '알림 창 하나'로 보여 줘요 + 메뉴에 NEW 표시
+   🎁 선물 도착 : 💗 하트 · 🎀 마스킹테이프 · 🎁 캡슐 스티커 · 🖼️ 배경화면 을 '알림 창 하나'로 보여 줘요 + 메뉴에 NEW 표시
    - 서버(말랑달콤 사람들)가 도착 신호 한 장을 남겨요 (js/presence.js 가 로그인할 때 · 벨이 울릴 때 · 벨이 안 되면 10분마다 받아 와요)
-       { t: 🎀 · s: 🎁 → { all 또는 이름: [끝나는 날, 늘어남(1=원래 있던 것에 이어 붙음), 더한 일수] } , c: 🪙 [더한 개수, 지금 코인] , w: 🖼️ { 번호: [이름, 링크] } , n: 신호 번호 }
+       { t: 🎀 · s: 🎁 → { all 또는 이름: [끝나는 날, 늘어남(1=원래 있던 것에 이어 붙음), 더한 일수] } , c: 💗 [더한 개수, 지금 하트] , w: 🖼️ { 번호: [이름, 링크] } , n: 신호 번호 }
    - 놓치지 않게 (알림이 안 뜨는 일이 없게)
        ① 신호를 받으면 먼저 이 기기에 저장(malang_arrive)하고 → 그다음에 서버에 '받았어요'(gift_ack)를 알려요 · 서버는 그때까지 신호를 지우지 않아요
        ② 창은 사용자가 '닫기'를 눌러야 닫혀요 · 닫기 전에 다이어리를 꺼도 다음에 켜면 다시 떠요
@@ -9,7 +9,7 @@
        ④ 여러 번 받아도 한 창에 합쳐서(기간은 더해서) 보여 줘요
    - 🔔 NEW 표시 : 선물을 받으면 그 아이템이 있는 메뉴 버튼에 표시가 붙고, 안으로 들어갈수록 어느 버튼인지 이어져요 · 그 버튼을 누르면 사라져요
        index.html 의 data-nw="종류" (그 자리 버튼 · 누르면 사라짐) · data-nw-any="종류,종류" (바깥 버튼 · 안쪽 것이 하나라도 새것이면 표시)
-       종류 : tape 🎀 · caps 🎁 · coin 🪙 · wall 🖼️
+       종류 : tape 🎀 · caps 🎁 · coin 💗 하트 · wall 🖼️
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
         const AR_PENDING = 'malang_arrive';          // 아직 '닫기'를 안 누른 도착 알림 (합쳐 둔 한 장)
@@ -64,7 +64,7 @@
         window.addEventListener('load', () => setTimeout(nwRefresh, 800));
 
         /* ---------- 📥 도착 신호 받기 (js/presence.js 의 prGift 가 불러요) ---------- */
-        function arMerge(a, g) {                        // g 를 a 에 합치기 : 기간 · 코인은 더하고, 끝나는 날은 새것 · 이미 열려 있던 거면 '이어 붙음' 표시 유지
+        function arMerge(a, g) {                        // g 를 a 에 합치기 : 기간 · 하트는 더하고, 끝나는 날은 새것 · 이미 열려 있던 거면 '이어 붙음' 표시 유지
             ['t', 'p', 's'].forEach(k => {
                 if (!g[k] || typeof g[k] !== 'object') return;
                 const o = a[k] = a[k] || {};
@@ -105,14 +105,15 @@
             if (!s || typeof s !== 'object' || typeof capsToBasket !== 'function' || typeof capsList !== 'function') return;
             Object.keys(s).forEach(id => { const k = capsList().find(x => x.id === id); if (k) capsToBasket(k); });
         }
-        function arCoin(c) {                            // 🪙 랜덤박스가 열려 있으면 코인 표시 바로 맞추기
+        function arCoin(c) {                            // 💗 랜덤박스가 열려 있으면 하트 표시 바로 맞추기
             if (!Array.isArray(c) || c[1] == null) return;
+            if (window.heartSet) heartSet(+c[1], +c[0] || 0);           // 💗 ⏻ 옆 알약 (js/heart.js)
             try { if (typeof gc !== 'undefined' && gc.open && typeof gcSetCoin === 'function') gcSetCoin(+c[1]); } catch (e) {}
         }
 
         /* ---------- 🎁 도착 창 (하나) ---------- */
         const AR_WHERE = {
-            coin: ['🪙', '코인', '🚪 장소 → 🎁 문방구 캡슐기계'],
+            coin: ['💗', '하트', '🏪 기본상품점 · 🎁 문방구 캡슐기계'],
             tape: ['🎀', '마스킹테이프', '✨ 스티커 → 🎀 마스킹테이프 → 이벤트'],
             caps: ['🎁', '캡슐 스티커', '✨ 스티커 → 🎁 캡슐 스티커'],
             wall: ['🖼️', '배경화면', '☕ 카페 → 📱 말랑달콤 배경화면']
@@ -154,7 +155,7 @@
             }
             const old = document.getElementById('arPop'); if (old) old.remove();
             const rows = []; let allMore = true, any = false;
-            if (Array.isArray(g.c)) { any = true; allMore = false; rows.push(arRow('coin', `<b>코인 +${+g.c[0] || 0}개</b>${g.c[1] != null ? `<small class="gp-dd">지금 코인 <em>${+g.c[1]}개</em></small>` : ''}`, true)); }
+            if (Array.isArray(g.c)) { any = true; allMore = false; rows.push(arRow('coin', `<b>하트 +${+g.c[0] || 0}개</b>${g.c[1] != null ? `<small class="gp-dd">지금 하트 <em>${+g.c[1]}개</em></small>` : ''}`, true)); }
             [['tape', g.t], ['caps', g.s]].forEach(([kind, sig]) => {
                 const gr = arNames(kind, sig); if (!gr.length) return;
                 any = true;

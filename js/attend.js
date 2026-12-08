@@ -2,10 +2,10 @@
    📅 출석 도장판 : 하루에 한 번 도장을 꾹! (카페 → 매일 → 📅 출석 도장판)
    - 오늘 날짜에만 찍을 수 있어요. 지나간 날은 나중에 찍을 수 없어요.
    - 날마다 도장 그림이 달라요. (날짜로 정해져서 어느 기기에서 봐도 같은 그림)
-   - 🪙 숨은 코인 : 달력에 한 달에 7번 코인이 숨어 있어요. 도장을 찍으면 그날 칸이 휘리릭 뒤집히다가 앞면이 보여요.
-     숨은 날인지는 랜덤박스 서버만 알아요 (랜덤박스_앱스크립트.gs · stamp) · 몇 개 남았는지는 보여 주지 않아요 (모르는 게 더 두근두근)
-     그날 도장을 못 찍으면 그 코인은 놓쳐요 · 찾은 코인으로 🎁 랜덤박스(js/gacha.js)에서 캡슐을 뽑아요
-     로그인하지 않으면(게스트) 코인을 찾을 수 없어요
+   - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 뒤집히다가 앞면 = 💗 +3 · 한 달에 세 번 숨은 날 = 💗 +10
+     숨은 날인지는 랜덤박스 서버만 알아요 (랜덤박스_앱스크립트.gs · stamp) · 몇 번 남았는지는 보여 주지 않아요 (모르는 게 더 두근두근)
+     그날 도장을 못 찍으면 그날 하트는 놓쳐요 · 하트로 🏪 기본상품점 · 🎁 문방구 캡슐기계(js/gacha.js)
+     🏠 로그인 없이 = 이 기기 하트 (숨은 날 없이 3개)
    - 기록은 놀이 기록(설정/기록.json)에 암호로 저장 (🔐 js/drive.js 암호 보관) → 다른 기기에서도 같은 도장판. 게스트는 이 기기에 기억
    ※ 이 파일이 없어도 다이어리는 정상 동작 (출석 도장판만 '준비 중') */
 
@@ -48,12 +48,12 @@
 
         function atTotal() { return Object.values(atS.d).reduce((a, b) => a + b.length, 0); }
 
-        /* ---------- 🪙 숨은 코인 : 랜덤박스 서버에 '오늘 도장 찍었어요' 알리기 ----------
+        /* ---------- 💗 하트 : '오늘 도장 찍었어요' 알리기 (js/heart.js heartStamp = 서버 · 🏠 이 기기) ----------
            하루 한 번 · 같은 날 다시 물어봐도 같은 답 → 연결이 끊겨 못 물어봤으면 다음에 열 때 다시 물어봐요 */
         const AT_SENT = 'malang_stamp_sent';            // 서버에 알린 날 (이 기기)
         async function atAskCoin() {
-            if (typeof gcApi !== 'function') return { ok: false, error: 'setup' };
-            const r = await gcApi('stamp');
+            if (typeof heartStamp !== 'function') return { ok: false, error: 'setup' };
+            const r = await heartStamp();
             if (r.ok) try { localStorage.setItem(AT_SENT, atDay()); } catch (e) {}
             return r;
         }
@@ -85,7 +85,7 @@
                   <div><small>모은 도장</small><b id="atTotal">0</b>개</div>
                 </div>
                 <button class="at-go" type="button" id="atGo" onclick="atPress()"></button>
-                <p class="at-tip">🪙 달력 어딘가에 <b>코인</b>이 숨어 있어요. 도장을 찍으면 그날 칸이 뒤집혀요. 코인이 나오면 🎁 문방구 캡슐기계에서 캡슐을 뽑을 수 있어요!<br>숨은 날에 도장을 못 찍으면 그 코인은 사라져요.</p>
+                <p class="at-tip">💗 도장을 찍으면 <b>하트 3개</b>! 한 달에 세 번 숨은 날에는 <b>하트 10개</b>가 나와요.<br>하트로 🏪 기본상품점에서 사고, 🎁 문방구 캡슐기계도 돌려요.</p>
               </div>
               <div class="at-flip-wrap" id="atFlipWrap" hidden>
                 <div class="at-flip-stage">
@@ -138,7 +138,7 @@
 
         /* ---------- 📅 도장 꾹 → 칸이 휘리릭 뒤집히다가 앞면 공개 ---------- */
         const AT_SPIN_MIN = 2600;                        // 최소 뒤집기 시간 (서버 답이 빨라도 두근두근하게)
-        const AT_MISS = ['오늘은 코인이 숨어 있지 않았어요', '여기엔 없었네요! 내일 또 찾아봐요', '꽁꽁 숨었나 봐요… 내일 만나요 🌙', '오늘도 와 줘서 고마워요 💕'];
+        const AT_MISS = ['오늘도 와 줘서 고마워요 💕', '하트 차곡차곡! 내일 또 만나요 🌙', '오늘의 하트 도착!', '꾹! 오늘도 한 칸 채웠어요'];
         async function atPress() {
             const T = atToday();
             if (atHas(T.y, T.m, T.d) || atS.busy) return;
@@ -167,20 +167,20 @@
             const [r] = await Promise.all([ask, atLater(AT_SPIN_MIN)]);
             clearInterval(ticks);
             if (atq('atFlipWrap').hidden) return;                    // 창을 닫았어요 (📅 달력 화면에서도 · 그 화면을 닫으면 숨어요)
-            const hit = !!(r && r.ok && r.hit);
+            const hit = !!(r && r.ok && r.hit), add = r && r.ok ? +r.add || 0 : 0;
             atq('atFront').classList.add(hit ? 'coin' : 'miss');
-            atq('atFront').innerHTML = hit ? '<span class="at-coin">C</span><b>코인!</b>' : `<em style="--c:${s.c}">${s.e}</em><b>${T.d}일 도장</b>`;
+            atq('atFront').innerHTML = hit ? `<span class="at-coin"><i class="ht-h"></i></span><b>하트 +${add}!</b>` : `<em style="--c:${s.c}">${s.e}</em><b>${T.d}일 도장${add ? ` · 💗 +${add}` : ''}</b>`;
             card.classList.remove('spin'); card.classList.add('land');
             await atLater(1100);
             if (hit) {
                 atSfx.win(); atConfetti();
-                atq('atFlipMsg').innerHTML = '🎉 <b>숨은 코인</b>을 찾았어요!';
+                atq('atFlipMsg').innerHTML = `🎉 숨은 날! <b>하트 ${add}개</b>를 찾았어요!`;
                 atq('atFlipBtns').innerHTML = `<button class="at-go" type="button" onclick="atToBox()">🎁 문방구 캡슐기계에서 캡슐 뽑기</button>
-                    <button class="at-pop-later" type="button" onclick="atFlipClose()">나중에 뽑을게요</button>`;
+                    <button class="at-pop-later" type="button" onclick="atFlipClose()">좋아요</button>`;
             } else {
                 atSfx.miss();
-                const why = r && r.error === 'login' ? '구글로 로그인하면 숨은 코인을 찾을 수 있어요'
-                    : r && !r.ok ? '코인을 확인하지 못했어요. 다음에 열면 다시 확인해요' : AT_MISS[Math.floor(Math.random() * AT_MISS.length)];
+                const why = r && r.error === 'login' ? '구글로 로그인하면 하트를 받을 수 있어요'
+                    : r && !r.ok ? '하트를 확인하지 못했어요. 다음에 열면 다시 확인해요' : `💗 하트 ${add}개! ` + AT_MISS[Math.floor(Math.random() * AT_MISS.length)];
                 atq('atFlipMsg').textContent = why;
                 atq('atFlipBtns').innerHTML = `<button class="at-go" type="button" onclick="atFlipClose()">좋아요</button>`;
             }
@@ -224,7 +224,7 @@
             atq('attendRoom').classList.add('show');
             document.body.classList.add('fc-lock');
             atRender();
-            /* 오늘 도장은 찍었는데 서버에 못 알렸으면 (연결 끊김 등) 지금 다시 알리고, 코인이면 보여 줘요 */
+            /* 오늘 도장은 찍었는데 서버에 못 알렸으면 (연결 끊김 등) 지금 다시 알리고, 숨은 날이면 보여 줘요 */
             if (atHas(T.y, T.m, T.d) && !atSent() && !atS.busy) atAskCoin().then(r => { if (r.ok && r.hit && !r.again) { atS.busy = true; atFlip(T, Promise.resolve(r)).then(() => { atS.busy = false; }); } });
         }
         function closeAttend() {

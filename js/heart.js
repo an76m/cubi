@@ -1,0 +1,115 @@
+/* 말랑달콤 다이어리 - js/heart.js
+   💗 하트 (도련 12-08 '앱 안의 돈 = 하트 하나 · 코인 → 하트 · 기본상품점은 하트로 사요 · 한 자리 값 · 출석에만 지급')
+   - 💗 어디에 = 로그인 : 랜덤박스 서버 (앱스크립트/랜덤박스_앱스크립트.gs '코인' 탭 · 칸 이름은 예전 그대로) · 🏠 로그인 없이 : 이 기기에만 (malang_heart_guest)
+   - 💗 받기 = 📅 출석 도장 하루 한 번 3개 · 숨은 날 (한 달에 3번 · 서버만 알아요) 10개 · 처음 (이미 쓰던 사람도 한 번) 50개 · 🏠 로그인 없이 = 숨은 날 없이 3개
+   - 💗 쓰기 = 🏪 기본상품점 사기 (값 = heartPrice · 1~9) · 🎁 문방구 캡슐기계 한 번 2개 (서버 PLAY_COST)
+       사기 순서 = heartSpend (먼저 빼요) → 받기 → 안 되면 heartRefund (영수증 30분) · 사용자 데이터를 지우지 않으려고 '먼저 빼고 · 실패면 돌려주기'
+   - 💗 보이기 = 왼쪽 아래 ⏻ 전원 버튼 옆 알약 (#heartPill · 늘 보여요 · 톡 = 하트 안내) · 늘면 +n 이 톡 떠올라요
+   - 💗 쓰면 = 화면 가운데 큰 하트 + -n 이 떨어지고 '남은 하트 m개' (heartSpentFx · 도련 12-08 '하트라는 존재와 얼마 남았는지 그때그때') · 화면을 막지 않아요
+   - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · 보이기 heartSet */
+(function () {
+    /* ---------- 💗 값표 (한 자리 · 도련 12-08 · 종류 = 기본상품점 칸 SH_KINDS · 안쪽 = 소품 종류 · 문구 종류 · 다이어리 종류) ---------- */
+    const HEART_PRICE = {
+        seal: 1, piece: 1, paper: 1, tape: 2, tk: 1, leaf: 1, memo: 1, bg: 1, season: 2,
+        gd: { pen: 1, clip: 1, tweez: 2, tape: 2, ruler: 2, knife: 2, scissors: 3, punch: 3, _: 2 },                  // ✏️ 문구 (필기구 · 집게 · 핀셋 · 양면테이프 · 자 · 칼 · 가위 · 펀칭기)
+        desk: { basket: 3, pencup: 3, doll: 3, 인형: 3, clock: 3, peg: 3, lights: 4, lamp: 4, board: 4, riser: 4, taperack: 4, bookshelf: 4, wallshelf: 5, drawer: 6, tablet: 8,
+            wallpaper: 5, desktop: 5, _: 4 },                                                                         // 🪑 책상 소품 · 🧱 벽지 · 🪵 책상판
+        tool: { dyb: 7, dyn: 5, pgb: 7, pgn: 5, dyr: 2, pgr: 2, bd: 4, rl: 3, _: 4 }                                   // 📔 날짜형 바인더 · 노트 · 페이지 바인더 · 노트 · 내지 · 📒 스티커 바인더 · 🤍 이형지북
+    };
+    function heartPrice(kind, x) {
+        const T = HEART_PRICE[kind]; if (T == null) return 0;
+        if (typeof T === 'number') return T;
+        const k = kind === 'gd' ? x.g : kind === 'desk' ? x.sec : kind === 'tool' ? (x.cat || x.tool) : '';
+        const v = T[k] != null ? T[k] : T._;
+        return Math.max(1, Math.min(9, v | 0));
+    }
+
+    /* ---------- 💗 지갑 ---------- */
+    const HT = { n: null };
+    const GUEST_K = 'malang_heart_guest', START = 50, DAY = 3;
+    const dv = () => (typeof drive !== 'undefined' ? drive : null);
+    const isLogin = () => { const d = dv(); return !!(d && d.ready && !d.guest); };
+    const isGuest = () => { const d = dv(); return !!(d && d.ready && d.guest); };
+    const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    function gLoad() { const g = lsGet(GUEST_K, null); return g && typeof g === 'object' ? g : { n: START, last: '' }; }   // 🏠 처음 = 50개
+    function gSave(g) { lsSet(GUEST_K, g); }
+    const api = (a, x) => (typeof gcApi === 'function' ? gcApi(a, x) : Promise.resolve({ ok: false, error: 'setup' }));
+
+    async function heartStatus() {
+        if (isGuest()) { const g = gLoad(); gSave(g); heartSet(g.n); return { ok: true, coins: g.n }; }
+        if (!isLogin()) { heartSet(null); return { ok: false, error: 'login' }; }
+        const r = await api('status'); if (r && r.ok) heartSet(+r.coins || 0); return r;
+    }
+    async function heartStamp() {                                                // 📅 출석 도장 (js/attend.js) → { ok, hit, add, coins, again }
+        if (isGuest()) {
+            const g = gLoad(), t = today();
+            if (g.last === t) return { ok: true, hit: false, add: DAY, coins: g.n, again: true };
+            g.last = t; g.n += DAY; gSave(g); heartSet(g.n, DAY); return { ok: true, hit: false, add: DAY, coins: g.n };
+        }
+        const r = await api('stamp');
+        if (r && r.ok) heartSet(+r.coins || 0, r.again ? 0 : +r.add || 0);
+        return r;
+    }
+    async function heartSpend(n, what) {                                         // → { ok, tid } · { ok: false, error: 'noheart' | 'login' | 'network' … , coins }
+        n = Math.floor(+n || 0); if (n < 1) return { ok: true, tid: '' };
+        if (window.shopTryOn && shopTryOn()) return { ok: false, error: 'try' };
+        if (isGuest()) { const g = gLoad(); if (g.n < n) return { ok: false, error: 'noheart', coins: g.n }; g.n -= n; gSave(g); heartSet(g.n); heartSpentFx(n, g.n); return { ok: true, tid: 'g' + n }; }
+        if (!isLogin()) return { ok: false, error: 'login' };
+        const r = await api('spend', { n, what: String(what || '').slice(0, 60) });
+        if (r && r.coins != null) heartSet(+r.coins || 0);
+        if (r && r.ok) heartSpentFx(n, +r.coins || 0);
+        return r && r.ok ? { ok: true, tid: r.tid } : (r || { ok: false, error: 'network' });
+    }
+    async function heartRefund(tid) {                                            // 받기가 안 됐어요 → 돌려줘요 (영수증 한 번만)
+        if (!tid) return;
+        if (/^g\d$/.test(tid)) { const g = gLoad(); g.n += +tid.slice(1); gSave(g); heartSet(g.n); return; }
+        for (let i = 0; i < 3; i++) { const r = await api('refund', { tid }); if (r && r.ok) { heartSet(+r.coins || 0); return; } if (r && (r.error === 'gone' || r.error === 'bad')) return; await waitMs(1500); }
+    }
+    const HEART_ERR = {
+        noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 3개 · 숨은 날은 10개</small>`,
+        login: () => '🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 하트를 쓸 수 있어요.',
+        try: () => '🏪 상품점 시연 중에는 살 수 없어요.',
+        network: () => '📶 하트 서버에 연결하지 못했어요.<br>잠시 후 다시 해 주세요.'
+    };
+    const heartErrText = r => (HEART_ERR[r && r.error] || HEART_ERR.network)(r && r.coins);
+
+    /* ---------- 💗 보이기 : ⏻ 옆 알약 ---------- */
+    function pill() {
+        let b = document.getElementById('heartPill');
+        if (!b && document.body) {
+            b = document.createElement('button'); b.type = 'button'; b.id = 'heartPill'; b.className = 'ht-pill'; b.hidden = true;
+            b.setAttribute('aria-label', '내 하트');
+            b.innerHTML = '<i class="ht-h"></i><b class="ht-n">0</b>';
+            b.onclick = () => { if (window.showMsg) showMsg(`💗 하트 <b>${HT.n || 0}개</b><br><small>📅 출석 도장 = 매일 3개 · 한 달에 세 번 숨은 날 = 10개<br>🏪 기본상품점 · 🎁 문방구 캡슐기계에서 써요</small>`); };
+            document.body.appendChild(b);
+        }
+        return b;
+    }
+    function heartSet(n, add) {
+        HT.n = n; const b = pill(); if (!b) return;
+        b.hidden = n == null; if (n == null) return;
+        b.querySelector('.ht-n').textContent = n;
+        if (add > 0) {
+            const f = document.createElement('span'); f.className = 'ht-plus'; f.textContent = '+' + add; b.appendChild(f);
+            b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');   // 하트 그림 = css/heart.css .ht-h setTimeout(() => f.remove(), 1400);
+        }
+    }
+    /* 💗 쓰면 = 화면 가운데 (큰 하트가 콩 → -n 이 떨어지고 → 남은 하트 · 1.6초 · 톡 안 막아요) */
+    function heartSpentFx(n, left) {
+        const old = document.getElementById('heartFx'); if (old) old.remove();
+        const el = document.createElement('div'); el.id = 'heartFx'; el.className = 'ht-fx';
+        el.innerHTML = `<div class="ht-fx-box"><i class="ht-h ht-fx-big"></i><b class="ht-fx-minus">-${n}</b><span class="ht-fx-left">남은 하트 <i class="ht-h"></i><b>${left}</b>개</span></div>`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+    }
+    /* 처음 = 로그인 · 🏠 로그인 없이가 정해지면 한 번 (드라이브 요청 0 · 서버 한 번) · 다시 보이면 (다른 기기에서 썼을 수 있어요 · 10분에 한 번까지) */
+    let lastAsk = 0;
+    function heartWake() { const d = dv(); if (!d || !d.ready) return false; lastAsk = Date.now(); heartStatus(); return true; }
+    (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastAsk > 600000) heartWake(); });
+
+    Object.assign(window, { heartSpentFx, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
+})();
+
+/* 이 파일을 끝까지 문제없이 읽었다는 표시 */
+(window.MALLANG_LOADED = window.MALLANG_LOADED || {})['heart'] = true;

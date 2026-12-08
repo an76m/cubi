@@ -1,16 +1,16 @@
 /* 말랑달콤 다이어리 - js/gacha.js
    🎁 랜덤박스 : 문방구 캡슐 뽑기 기계
-   - 🪙 코인 1개로 한 번 뽑아요. 코인은 📅 출석 도장판의 숨은 날에 도장을 찍으면 나와요 (js/attend.js)
+   - 💗 하트 2개로 한 번 뽑아요 (도련 12-08 코인 → 하트 · js/heart.js) · 하트는 📅 출석 도장 (매일 3개 · 숨은 날 10개 · js/attend.js)
    - 캡슐에서 🎁 캡슐 스티커(움직이는 스티커 10종 · js/capsule-stickers.js)가 나오면 🧺 바구니에 그 스티커 한 장이 쏙 (🎒 유한 스티커 10-25 · 한 번 붙이면 끝 · js/own.js)
      (서버는 예전처럼 30일 선물권을 기억하지만 다이어리는 쓰지 않아요 · 첫 선물도 바구니로)
-   - 코인 · 당첨 · 선물권은 모두 '랜덤박스 서버'(구글 앱스크립트)가 정하고 기억해요.
+   - 하트 · 당첨 · 선물권은 모두 '랜덤박스 서버'(구글 앱스크립트)가 정하고 기억해요.
      선물권 목록은 이 기기에도 기억해 둬서 스티커 창을 열자마자 보여요 (서버 답이 오면 맞춰요)
    - 서버 코드 : 랜덤박스_앱스크립트.gs (랜덤박스 시트 → 확장 프로그램 → Apps Script 에 붙여 넣기)
      배포한 웹 앱 주소를 아래 GACHA_API_URL 에 넣어요.
    - 로그인한 사용자만 돌릴 수 있어요 (구글 계정으로 하루 한 번을 확인하기 때문)
    - 🎁 첫 선물 (도련 11-06) : 상품공방 캡슐스티커 '처음받기'에 체크한 것을 처음 온 다꾸러 바구니에 (capsStarter · js/desk.js giftEnsure)
      앱 · 랜덤박스 서버가 고르지 않아요 (예전 서버 welcome 은 이제 부르지 않아요) · 하나도 체크하지 않으면 캡슐 첫 선물은 없어요
-     → '첫 선물이 도착했어요' 창으로 움직이는 스티커를 보여 주고, 얻는 방법(출석 도장 → 코인 → 랜덤박스)을 알려 줘요
+     → '첫 선물이 도착했어요' 창으로 움직이는 스티커를 보여 주고, 얻는 방법(출석 도장 → 하트 → 랜덤박스)을 알려 줘요
    - 이 파일이 없어도 다이어리는 정상 동작 (랜덤박스만 '준비 중')
    ※ 파일 불러오는 순서: … → service → gacha */
 
@@ -39,25 +39,26 @@
 
         /* ---------- 랜덤박스 서버와 이야기하기 ----------
            보내는 것 : 다이어리 로그인 정보(토큰) — 서버가 구글에 '누구인지'만 확인해요
-           받는 것   : status → { coins, passes, rate } · play → { kind: 'miss'|'sticker', id, until, coins, passes } · stamp → { hit, coins } */
+           받는 것   : status → { coins, passes, rate, cost } · play → { kind: 'miss'|'sticker', id, until, coins, passes } · stamp → { hit, add, coins } · spend → { coins, tid } · refund → { coins }
+           (coins = 💗 하트 수 · 말 이름은 예전 그대로 · 💗 지갑 = js/heart.js) */
         function gcUseDrive() { return typeof drive !== 'undefined' && drive.ready && !drive.guest; }
-        async function gcApi(action) {                 // 📅 출석 도장판(js/attend.js)도 같이 써요 : stamp
+        async function gcApi(action, extra) {          // 💗 js/heart.js 도 같이 써요 : stamp · status · spend · refund (extra = 더 보낼 것)
             if (!GACHA_API_URL) return { ok: false, error: 'setup' };
             if (!gcUseDrive()) return { ok: false, error: 'login' };
             try { await ensureToken(); } catch (e) { return { ok: false, error: 'login' }; }
             try {
-                const res = await fetch(GACHA_API_URL, { method: 'POST', body: JSON.stringify({ action, token: drive.token }) });
+                const res = await fetch(GACHA_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({}, extra || {}, { action, token: drive.token })) });
                 return await res.json();
             } catch (e) { return { ok: false, error: 'network' }; }
         }
-        window.gcForget = () => gcApi('forget');   // 🧨 새 사용자로 처음부터 = 랜덤박스 시트에서 내 줄만 (js/settings.js wipeAsNew · 도련 12-07)
+        window.gcApi = gcApi; window.gcForget = () => gcApi('forget');   // 🧨 새 사용자로 처음부터 = 랜덤박스 시트에서 내 줄만 (js/settings.js wipeAsNew · 도련 12-07)
         const GC_ERR = {
             setup: '🎁 문방구 캡슐기계를 준비하고 있어요. 조금만 기다려 주세요!',
             login: '☁ 구글 계정으로 로그인하면 하루 한 번 돌릴 수 있어요.',
             auth: '☁ 로그인 정보를 확인하지 못했어요. 다이어리를 새로고침해 주세요.',
             network: '📶 문방구 캡슐기계 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.',
             server: '⚠ 문방구 캡슐기계 서버에 문제가 생겼어요. 잠시 후 다시 해 주세요.',
-            nocoin: '🪙 코인이 없어요. 📅 출석 도장판에 숨은 코인을 찾아보세요!'
+            nocoin: '💗 하트가 모자라요. 📅 출석 도장을 찍으면 매일 하트 3개!'
         };
 
         /* ---------- 🎁 캡슐 스티커 선물권 [{ id, until:'yyyy-MM-dd' }] · 당첨된 순서 (서버가 정한 순서 그대로) ---------- */
@@ -79,8 +80,8 @@
               <div class="cs-guide-t">✨ 움직이는 캡슐 스티커, 이렇게 모아요</div>
               <ol>
                 <li><b>🚪 장소 → 📅 벽걸이 달력 → 출석 도장</b>에서 하루 한 번 도장을 찍어요</li>
-                <li>한 달에 몇 번, 도장 밑에 숨은 <b>🪙 코인</b>이 나와요</li>
-                <li><b>🚪 장소 → 🎁 문방구 캡슐기계</b>에 코인을 넣고 캡슐을 뽑아요</li>
+                <li>도장을 찍을 때마다 <b>💗 하트</b>를 받아요 (숨은 날은 더 많이)</li>
+                <li><b>🚪 장소 → 🎁 문방구 캡슐기계</b>에 하트를 넣고 캡슐을 뽑아요</li>
                 <li>나온 스티커는 <b>30일 동안</b> 여기 <b>🎁 캡슐 스티커</b> 칸에서 붙일 수 있어요</li>
               </ol>
               <button type="button" class="btn cs-guide-go" onclick="capsGoAttend()">📅 출석 도장 찍으러 가기</button>
@@ -169,14 +170,14 @@
               <div class="gc-wrap">
                 <div class="gc-head">
                   <div class="gc-title">🎁 문방구 캡슐기계</div>
-                  <span class="gc-chip" id="gcChip"><span class="gc-coin-ico">C</span><span id="gcChipText">코인 확인 중…</span></span>
+                  <span class="gc-chip" id="gcChip"><span class="gc-coin-ico"><i class="ht-h"></i></span><span id="gcChipText">하트 확인 중…</span></span>
                   <button class="gc-x win-x" type="button" onclick="closeGacha()" aria-label="닫기">✕</button>
                 </div>
                 <div class="gc-machine">
                   <div class="gc-dome" id="gcDome"><canvas id="gcCanvas" width="500" height="460"></canvas></div>
                   <div class="gc-body" id="gcBody">
-                    <div class="gc-label">MALANG CAPSULE<small>코인 1개 · 한 번</small></div>
-                    <div class="gc-slot"><i></i><div class="gc-coin" id="gcCoin">C</div><span>코인 1개</span></div>
+                    <div class="gc-label">MALANG CAPSULE<small>하트 2개 · 한 번</small></div>
+                    <div class="gc-slot"><i></i><div class="gc-coin" id="gcCoin"><i class="ht-h"></i></div><span>하트 2개</span></div>
                     <button class="gc-crank" id="gcCrank" type="button" disabled aria-label="손잡이 돌리기"><span class="gc-bar" id="gcBar"></span></button>
                     <div class="gc-crank-hint" id="gcCrankHint"></div>
                     <div class="gc-chute"></div>
@@ -189,12 +190,12 @@
                     <span class="gc-tap" id="gcTap" hidden>캡슐을 톡톡 눌러 열어요</span>
                   </div>
                 </div>
-                <div class="gc-say" id="gcSay">코인을 넣고 손잡이를 돌려 보세요!</div>
-                <button class="gc-main" id="gcInsert" type="button">🪙 코인 넣기</button>
-                <button class="gc-main gc-find" id="gcFind" type="button" onclick="gcGoAttend()" hidden>📅 출석 도장판에서 숨은 코인 찾기</button>
+                <div class="gc-say" id="gcSay">하트를 넣고 손잡이를 돌려 보세요!</div>
+                <button class="gc-main" id="gcInsert" type="button">💗 하트 2개 넣기</button>
+                <button class="gc-main gc-find" id="gcFind" type="button" onclick="gcGoAttend()" hidden>📅 출석 도장 찍고 하트 받기</button>
                 <div class="gc-result" id="gcResult" hidden></div>
                 <details class="gc-odds"><summary>🎲 확률 안내</summary><table id="gcOdds"></table>
-                  <p>🪙 코인은 📅 출석 도장판에 한 달에 몇 번 숨어 있어요. 숨은 날 도장을 찍으면 찾을 수 있어요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
+                  <p>💗 하트는 📅 출석 도장을 찍으면 매일 3개 · 한 달에 세 번 숨은 날은 10개예요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
                 <button class="gc-sound snd-fx snd-fx-text" id="gcSound" type="button" onclick="sndToggleFx()">${typeof sndOn === 'function' && !sndOn() ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'}</button>
               </div>
               <canvas class="gc-burst" id="gcBurst"></canvas>`;
@@ -293,21 +294,24 @@
             gq('gcTap').hidden = true; gq('gcResult').hidden = true;
             gq('gcDome').classList.remove('mixing');
         }
-        /* 코인 : 'checking'(확인 중) · 숫자(가진 코인 수) · 'error'(로그인 필요 등) */
+        /* 💗 하트 : 'checking'(확인 중) · 숫자(가진 하트 수) · 'error'(로그인 필요 등) · 한 번 = GC_COST 개 */
         function gcSetCoin(state, err) {
             gc.coin = state;
             const n = typeof state === 'number' ? state : 0, ok = typeof state === 'number';
             const chip = gq('gcChip'), txt = gq('gcChipText'), btn = gq('gcInsert'), say = gq('gcSay'), find = gq('gcFind');
-            chip.classList.toggle('empty', !n && !gc.test);
-            txt.textContent = gc.test && ok ? '🧪 테스트 모드 · 무제한' : state === 'checking' ? '코인 확인 중…' : ok ? `코인 ${n}개` : '코인 없음';
-            btn.disabled = !(n > 0 || (gc.test && ok));
-            find.hidden = !(ok && !n && !gc.test);
+            const can = n >= GC_COST;
+            chip.classList.toggle('empty', !can && !gc.test);
+            txt.textContent = gc.test && ok ? '🧪 테스트 모드 · 무제한' : state === 'checking' ? '하트 확인 중…' : ok ? `하트 ${n}개` : '하트 없음';
+            btn.disabled = !(can || (gc.test && ok));
+            find.hidden = !(ok && !can && !gc.test);
             say.textContent = state === 'checking' ? '…' : !ok ? (GC_ERR[err] || GC_ERR.server)
-                : (n || gc.test) ? '코인을 넣고 손잡이를 돌려 보세요!' : '코인이 없어요.\n📅 출석 도장판 어딘가에 코인이 숨어 있어요!';
+                : (can || gc.test) ? '하트를 넣고 손잡이를 돌려 보세요!' : `하트가 모자라요 (한 번 = ${GC_COST}개).\n📅 출석 도장을 찍으면 매일 하트 3개!`;
+            if (ok && window.heartSet) heartSet(n);                          // 💗 ⏻ 옆 알약도 (js/heart.js)
         }
 
-        /* ---------- 1. 코인 넣기 ---------- */
-        /* 코인이 떨어지는 모습 · 소리는 누르는 순간 바로 나와요 (서버 답을 기다리지 않아요 · 결과는 서버가 정하니까 연출만 먼저) */
+        /* ---------- 1. 하트 넣기 ---------- */
+        const GC_COST = 2;                                                   // 💗 한 번 = 하트 2개 (서버 PLAY_COST 와 같아요)
+        /* 하트 동전이 떨어지는 모습 · 소리는 누르는 순간 바로 나와요 (서버 답을 기다리지 않아요 · 결과는 서버가 정하니까 연출만 먼저) */
         function gcDropCoin() {
             const coin = gq('gcCoin'); rePop(coin, 'drop');
             gcSfx.coin(); gcBuzz(20);
@@ -317,7 +321,7 @@
             gcUnlockAudio();
             gc.stage = 'asking';
             gq('gcInsert').disabled = true;
-            gq('gcSay').textContent = '코인을 넣는 중…';
+            gq('gcSay').textContent = '하트를 넣는 중…';
             const t0 = performance.now();
             gcDropCoin();
             const r = await gcApi('play');                  // 결과는 서버가 정해요 (연출은 그대로)
@@ -331,15 +335,15 @@
             capsSet(r.passes);
             gc.test = !!r.test;
             gc.stage = 'coin';
-            gq('gcChipText').textContent = gc.test ? '🧪 테스트 모드 · 무제한' : `코인 ${r.coins}개`;
-            gq('gcSay').textContent = '짤랑! 코인이 들어갔어요';
+            gq('gcChipText').textContent = gc.test ? '🧪 테스트 모드 · 무제한' : `하트 ${r.coins}개`; if (window.heartSet) heartSet(r.coins);
+            gq('gcSay').textContent = '짤랑! 하트가 들어갔어요';
             gcLater(() => {
                 gc.stage = 'turning'; gc.turned = 0; gc.ticks = 0;
                 const c = gq('gcCrank'); c.disabled = false; c.classList.add('ready');
                 gq('gcCrankHint').textContent = gc.box ? '손잡이를\n돌려요' : '손잡이를 한 바퀴 돌려요 ↻';   // 🏪 그림 기계 = 짧게 (손잡이 오른쪽 · 도련 10-31)
                 gq('gcSay').textContent = '손잡이를 끝까지 돌려 주세요!';
                 c.focus({ preventScroll: true });
-            }, Math.max(350, 800 - (performance.now() - t0)));    // 코인이 다 떨어진 뒤에 손잡이 (서버가 늦게 답해도 바로 이어져요)
+            }, Math.max(350, 800 - (performance.now() - t0)));    // 하트가 다 떨어진 뒤에 손잡이 (서버가 늦게 답해도 바로 이어져요)
         }
 
         /* ---------- 2. 손잡이 ---------- */
@@ -416,7 +420,7 @@
                 gcSfx.miss();
                 box.innerHTML = `<h3>꽝!</h3>
                     <div class="gc-fortune">🍀 오늘의 말랑 한마디<br><b>${GACHA_FORTUNES[Math.floor(Math.random() * GACHA_FORTUNES.length)]}</b></div>`;
-                gq('gcSay').textContent = '아쉬워요! 다음 코인을 기대해요';
+                gq('gcSay').textContent = '아쉬워요! 다음 캡슐을 기대해요';
             } else {
                 box.className = 'gc-result win';
                 gcSfx.win(); gcBuzz([60, 40, 60, 40, 120]); gcConfetti();
@@ -428,11 +432,11 @@
                 gc.own = capsToBasket(k);
                 gq('gcSay').textContent = '축하해요! 정말 운이 좋아요!';
             }
-            if (o.coins > 0 || gc.test) {                          // 코인이 남았으면 바로 한 번 더
+            if (o.coins >= GC_COST || gc.test) {                   // 하트가 남았으면 바로 한 번 더
                 const again = document.createElement('button');
                 again.type = 'button'; again.className = 'gc-main gc-again';
-                again.textContent = gc.test ? '🔁 한 번 더 돌리기 (테스트 모드)' : `🪙 코인 하나 더 넣기 (${o.coins}개 남음)`;
-                again.onclick = () => { gcReset(); gcSetCoin(gc.test ? 1 : o.coins); gq('gcCapsule').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+                again.textContent = gc.test ? '🔁 한 번 더 돌리기 (테스트 모드)' : `💗 하트 ${GC_COST}개 더 넣기 (${o.coins}개 남음)`;
+                again.onclick = () => { gcReset(); gcSetCoin(gc.test ? GC_COST : o.coins); gq('gcCapsule').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
                 box.appendChild(again);
             }
         }

@@ -2,7 +2,7 @@
    📅 달력 (도련 10-31) : 💻 PC · 📲 아이패드에서 '달력' 칸을 누르면 (📱 폰 = 보라 카드 안에 버튼 셋 · crmBuild)
    - 📅 보라 탁상 달력 그림(img/cal-room.svg · 도련 12-04 = 책상 탁상 달력과 같은 그림체 · 위 = 그림 띠 · 가운데 = 제목) 아래 빈 곳에 한 달 칸을 그려요 : 출석 도장 · 🩸 생리 · 예정 · 가임기 · 배란 · 📌 D-day
    - 기능은 원래 창 그대로 (새로 만들지 않아요) : 열 때 원래 창의 부분을 이 화면으로 옮겨 오고 · 닫을 때 제자리로
-       📅 출석 도장판 (js/attend.js) = 오늘 도장 꾹 · 연속 · 가장 긴 연속 · 모은 도장 · 🪙 코인 뒤집기 연출
+       📅 출석 도장판 (js/attend.js) = 오늘 도장 꾹 · 연속 · 가장 긴 연속 · 모은 도장 · 💗 하트 뒤집기 연출
        🩷 생리 달력 (js/cycle.js) = 지금 상태 · 고른 날(생리 중 · 양 · 몸 상태) · 평균 주기 · 기간 · 안내
        ⏳ D-day (js/dday.js) = 목록 (📌 페이지에 보이기 · 📔 일기에 붙이기 · ✏️ 고치기 · 🗑️ 지우기) · ＋ 만들기
    - 달력 칸을 누르면 = 그날 고르기 (생리 기록할 날 · 만들던 D-day 날짜)
@@ -95,11 +95,11 @@
             el = document.createElement('div'); el.id = 'calRoomM'; el.className = 'cr-room crm';
             el.innerHTML = `<div class="crm-box" id="crmBox"><h3 class="crm-t">📅 달력</h3>
                     <div class="crm-btns">
-                        <button type="button" class="crm-b" onclick="window.openAttend ? openAttend() : comingSoon('📅 출석 도장판')"><span>📅</span><b>출석 도장판</b><small>도장 찍고 코인 찾기</small></button>
+                        <button type="button" class="crm-b" onclick="window.openAttend ? openAttend() : comingSoon('📅 출석 도장판')"><span>📅</span><b>출석 도장판</b><small>도장 찍고 하트 받기</small></button>
                         <button type="button" class="crm-b" onclick="window.openCycle ? openCycle() : comingSoon('🩷 생리 달력')"><span>🩷</span><b>생리 달력</b><small>예정일 · 가임기</small></button>
                         <button type="button" class="crm-b" onclick="window.openDday ? openDday() : comingSoon('⏳ D-day')"><span>⏳</span><b>D-day</b><small>기다리는 날 세기</small></button>
                     </div>
-                    <p class="crm-tip">💡 📅 출석 도장판 어딘가에 <b>🪙 코인</b>이 숨어 있어요. 찾은 코인으로 🎁 문방구 캡슐기계에서 <b>움직이는 캡슐 스티커</b>를 뽑아요.</p>
+                    <p class="crm-tip">💡 📅 출석 도장을 찍으면 <b>💗 하트</b>를 받아요. 하트로 🎁 문방구 캡슐기계에서 <b>움직이는 캡슐 스티커</b>를 뽑아요.</p>
                 </div>
                 <button type="button" class="shop-x cr-x crm-x" onclick="closeCalRoom()">✕</button>`;
             document.body.appendChild(el);
@@ -112,7 +112,7 @@
             const el = crBuild(), T = new Date(); cr.y = T.getFullYear(); cr.m = T.getMonth();
             if (!cr.moved.length) {
                 crBorrow(crq('crAt'), attendPrep(), ['#atGo', '.at-stats', '.at-tip']);
-                crBorrow(el, crq('attendRoom'), ['#atFlipWrap']);                // 🪙 코인 뒤집기 = 화면 전체 (그림처럼 줄지 않게)
+                crBorrow(el, crq('attendRoom'), ['#atFlipWrap']);                // 💗 하트 뒤집기 = 화면 전체 (그림처럼 줄지 않게)
                 crBorrow(crq('crCy'), cyclePrep(), ['#cyNow', '#cyDay', '#cyStats', '.cy-note']);
                 crBorrow(crq('crDd'), ddayPrep(), ['#ddList', '#ddAddBtn', '#ddFormBox', '.dd-note']);
             }
@@ -128,7 +128,7 @@
         }
         const crmOn = () => !!crq('calRoomM') && crq('calRoomM').classList.contains('show');   // 📱
         placeAdd({ on: () => crOn() || crmOn(), fit: () => { if (crOn()) crFit(); }, close: closeCalRoom,
-            esc: () => !!(crq('atFlipWrap') && !crq('atFlipWrap').hidden) });   // 🪙 코인 뒤집기 중엔 Esc 안 받아요 (js/util.js 장소 틀)
+            esc: () => !!(crq('atFlipWrap') && !crq('atFlipWrap').hidden) });   // 💗 하트 뒤집기 중엔 Esc 안 받아요 (js/util.js 장소 틀)
         window.openCalRoom = openCalRoom; window.closeCalRoom = closeCalRoom; window.crMove = crMove; window.crToggle = crToggle; window.crPick = crPick;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
