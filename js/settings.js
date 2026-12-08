@@ -412,7 +412,7 @@
             location.reload();
         }
         /* 🧨 새 사용자로 처음부터 (📊 상황판 · 도련 12-07 '첫 접속 사용자 시험') : 버튼 하나로 나 · 이 브라우저만 처음 모습으로 → 바로 새로고침 = 로그인 화면
-             1) 시트의 내 줄 (말랑달콤 사람들 js/presence.js prForget · 랜덤박스 js/gacha.js gcForget · 서버가 구글 로그인으로 확인 = 남의 줄은 못 지워요 · 건의함은 빼요)
+             1) 시트의 내 줄 (말랑달콤 사람들 js/presence.js prForget · 서버가 구글 로그인으로 확인 = 남의 줄은 못 지워요 · 건의함은 빼요)
              2) 내 드라이브 말랑달콤 폴더 (예전_ 폴더 · 휴지통에 든 것까지 · 휴지통 거치지 않고 영구) + 숨은 공간 (appDataFolder 전부)
              3) 이 브라우저 전부 (위 🧹 지우기 목록 bcRunSel 모두 + localStorage · sessionStorage 통째) · 막혀서 못 지운 IndexedDB 는 다음 켤 때 맨 먼저 (js/dash.js malang_wipe_idb)
              하나라도 실패 = 새로고침하지 않고 무엇이 안 됐는지만 (반쯤 지운 채로 첫 시동하지 않게) · 다른 기기 · 구글 허락 · 건의함 · 파이어스토어는 그대로 */
@@ -424,7 +424,7 @@
             if (g) {
                 drive.wiped = true;                                                  // 지우는 동안 · 그 뒤로 더 올리지 않아요
                 bcProg(T, '📋 시트의 내 기록 지우는 중', 0, 4);
-                for (const [n, f] of [['말랑달콤 사람들', window.prForget], ['랜덤박스', window.gcForget]]) {
+                for (const [n, f] of [['말랑달콤 사람들', window.prForget]]) {   // 🎁 랜덤박스 시트는 없앴어요 (도련 12-09 · 뽑기 = 앱)
                     try { const r = f ? await f() : { ok: false }; if (!r || !r.ok) bad.push(n + ' 시트 (' + ((r && r.error) || '응답 없음') + (r && r.error === 'action' ? ' · 앱스크립트 새 배포가 필요해요' : '') + ')'); } catch (e) { bad.push(n + ' 시트 (연결 실패)'); }
                 }
                 if (bad.length) { drive.wiped = false; bcProgOff(); showMsg('⚠ 시트의 내 기록을 못 지워서 <b>아무것도 지우지 않았어요</b>.<br><br>' + bad.map(b => '· ' + htmlEsc(b)).join('<br>')); return; }   // 시트가 안 되면 드라이브 · 브라우저도 그대로 (반쯤 지우지 않게)
