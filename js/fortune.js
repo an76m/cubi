@@ -1,40 +1,34 @@
 /* 말랑달콤 다이어리 - js/fortune.js
    🔮 포춘카드 : 마음속 질문 하나를 떠올리고 카드 한 장을 골라 메시지를 받아요 (카페 → 🔮 포춘카드)
-   - 카드 고르기는 '포춘카드 서버'(구글 앱스크립트)가 해요. 다이어리 코드에는 카드 목록이 없어요.
-     서버 코드 : 포춘카드_앱스크립트.gs (포춘카드 시트 → 확장 프로그램 → Apps Script 에 붙여 넣기)
-     배포한 웹 앱 주소를 아래 FORTUNE_API_URL 에 넣어요.
+   - 카드 = 상품공방 '포춘카드' 상품 (도련 12-09 · 그림 디자인.webp + 속성 메시지 · 숨긴 것은 안 나와요) · 앱이 한 장 골라요 (바로 전 카드는 피해요)
+     예전 포춘카드 앱스크립트 · 구글 드라이브 폴더는 은퇴했어요 · 카드를 더하거나 고치는 것 = 상품공방
    - 로그인하지 않아도(둘러보기) 뽑을 수 있어요. 뽑은 카드는 📌 다이어리에 붙일 수 있어요.
    ※ 이 파일이 없어도 다이어리는 정상 동작 (포춘카드만 '준비 중')
    ※ 파일 불러오는 순서: … → service → gacha → bgm → fortune */
 
-        const FORTUNE_API_URL = 'https://script.google.com/macros/s/AKfycbwWsQSPOirHEvIb1K3v-GUrzr7zYMgnQtj7loWVDCMKdWvzRTUuly24NYwqQomm-GSrSA/exec';                     // ← 포춘카드 앱스크립트 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
-        const FC_TIMEOUT_MS = 12000;                    // 서버가 이보다 늦으면 '다시 해 주세요'
         const FC_FAN = 7;                               // 펼쳐 놓는 카드 수
 
-        const fc = { built: false, open: false, stage: 'intro', req: null, card: null, last: -1, timers: [], noise: null };
+        const fc = { built: false, open: false, stage: 'intro', req: null, card: null, last: '', timers: [], noise: null };
         const fq = id => document.getElementById(id);
         function fcLater(fn, ms) { const t = setTimeout(fn, ms); fc.timers.push(t); return t; }
         function fcClearTimers() { fc.timers.forEach(clearTimeout); fc.timers = []; }
 
         /* ---------- 포춘카드 서버 : 카드 한 장 받기 + 이미지 미리 받기 ---------- */
+        /* 🔮 카드 한 장 고르기 (상품 목록 · js/prod.js) → 그림을 다 받아 둔 뒤에 뒤집어요 */
+        const fcCards = () => (window.prodShelf ? prodShelf('포춘카드') : []).filter(x => x.u && x.u.디자인 && String((x.P || {}).메시지 || '').trim());
         function fcRequest() {
-            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), FC_TIMEOUT_MS);
-            const url = FORTUNE_API_URL + '?action=draw&last=' + fc.last + '&t=' + Date.now();
-            return fetch(url, { credentials: 'omit', signal: ctl.signal })
-                .then(r => r.json())
-                .then(d => {
-                    if (!d || !d.ok) throw new Error((d && d.error) || 'server');
-                    fc.last = d.n;
-                    const src = d.id ? 'https://lh3.googleusercontent.com/d/' + d.id : d.url;
-                    const card = { id: d.id, src, show: d.id ? src + '=w1000' : src, text: d.text || '' };
-                    return new Promise(res => {                          // 이미지를 다 받아 둔 뒤에 뒤집어야 깔끔해요
-                        const img = new Image();
-                        img.onload = () => { card.w = img.naturalWidth; card.h = img.naturalHeight; res(card); };
-                        img.onerror = () => { card.bad = true; res(card); };
-                        img.src = card.show;
-                    });
-                })
-                .finally(() => clearTimeout(timer));
+            const L = fcCards();
+            if (!L.length) return Promise.reject(new Error('empty'));
+            let i = Math.floor(Math.random() * L.length);
+            if (L.length > 1 && L[i].id === fc.last) i = (i + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length;
+            const x = L[i]; fc.last = x.id;
+            const card = { id: x.id, src: x.u.디자인, show: x.u.디자인, text: String(x.P.메시지).trim() };
+            return new Promise(res => {                                         // 그림을 다 받아 둔 뒤에 뒤집어야 깔끔해요
+                const img = new Image();
+                img.onload = () => { card.w = img.naturalWidth; card.h = img.naturalHeight; res(card); };
+                img.onerror = () => { card.bad = true; res(card); };
+                img.src = card.show;
+            });
         }
 
         /* ---------- 화면 ---------- */
@@ -93,7 +87,6 @@
             document.body.classList.add('fc-lock');
             fc.open = true;
             fcReset();
-            if (typeof warmServer === 'function') warmServer(FORTUNE_API_URL);
         }
         function closeFortuneCard() {
             fc.open = false;
@@ -209,7 +202,6 @@
             fq('fcCount').textContent = '';
             fq('fcCard').className = 'fc-card-3d';
             msg.textContent = e && e.message === 'empty' ? '아직 준비된 카드가 없어요.\n조금만 기다려 주세요!'
-                : e && e.name === 'AbortError' ? '카드를 받아 오는 데 너무 오래 걸렸어요.\n잠시 후 다시 해 주세요.'
                 : '카드를 받아 오지 못했어요.\n인터넷 연결을 확인하고 다시 해 주세요.';
             msg.classList.add('on');
             fq('fcActions').classList.add('on');
