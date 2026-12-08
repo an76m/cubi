@@ -416,7 +416,7 @@
         /* 🔐 암호 보관 : 출석 · 화분 기록은 설정.json 에서 무엇인지 알아볼 수 없게 저장해요
            - 이름도 뜻 없는 글자 (VAULT_KEYS) · 내용은 뒤섞은 글자 + 앞 7자리 확인 표시
            - 누가 글자를 하나라도 고치면 확인 표시가 맞지 않아서 그 기록은 버리고 처음부터 (고칠 이유가 없게) */
-        const VAULT_KEYS = ['zq7k2m', 'xr4p9w'];
+        const VAULT_KEYS = ['zq7k2m', 'xr4p9w', 'hk5t2v'];   // hk5t2v = 💗 하트 지갑 (js/heart.js · 도련 12-08)
         /* 🪑 책상배치 폴더 = 역할마다 파일 하나 (도련 11-06 · 예전엔 배치.json 하나에 목록 · 자리 · 설정이 다 있었어요) · 모두 🔐 계정 열쇠 · 바뀐 파일만 올라가요 (소품을 옮기면 배치.json 만) */
         const DESK_FILE_KEYS = {
             desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home', 'diary_desk_rv'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
@@ -858,7 +858,7 @@
                 let id = miss ? null : await findFolder(name, parentId);
                 if (!id && create) {
                     id = await createFolder(name, parentId);
-                    if (id && key === TOP_FOLDER_NAME) { if (window.heartFresh) setTimeout(heartFresh, 0); if (window.welcomeSoon) welcomeSoon(); }   // 💗 맨 위 폴더를 새로 = 첫 사용자 · 폴더를 지웠어요 → 하트도 처음부터 (js/heart.js) · 👋 처음 안내 (js/welcome.js · 도련 12-08)
+                    if (id && key === TOP_FOLDER_NAME && window.welcomeSoon) welcomeSoon();   // 👋 맨 위 폴더를 새로 = 첫 사용자 · 폴더를 지웠어요 → 처음 안내 (js/welcome.js · 💗 하트는 설정에 있어서 저절로 처음부터)
                     if (id) (drive.madeDirs = drive.madeDirs || new Map()).set(id, new Map());   // 빈 폴더 (그 안에 만드는 파일은 driveUpsert 가 적어요)
                     diag('mkdir', { p: key, id, miss: miss ? 1 : 0 });
                     /* 📱 한 기기 기준 (도련 11-17) : 만든 뒤 '다른 기기도 만들었나' 다시 찾기는 없앴어요 (폴더마다 요청 1번 · 처음 접속) · 그래도 둘이 되면 다음에 찾을 때 findFolder 가 먼저 만든 쪽으로 합쳐요 */

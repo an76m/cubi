@@ -105,10 +105,10 @@
             if (!s || typeof s !== 'object' || typeof capsToBasket !== 'function' || typeof capsList !== 'function') return;
             Object.keys(s).forEach(id => { const k = capsList().find(x => x.id === id); if (k) capsToBasket(k); });
         }
-        function arCoin(c) {                            // 💗 랜덤박스가 열려 있으면 하트 표시 바로 맞추기
-            if (!Array.isArray(c) || c[1] == null) return;
-            if (window.heartSet) heartSet(+c[1], +c[0] || 0);           // 💗 ⏻ 옆 알약 (js/heart.js)
-            try { if (typeof gc !== 'undefined' && gc.open && typeof gcSetCoin === 'function') gcSetCoin(+c[1]); } catch (e) {}
+        function arCoin(c) {                            // 💝 주인이 보낸 하트 = 내 설정 지갑에 더해요 (js/heart.js heartAdd · 같은 신호는 arPush 가 번호로 걸러요)
+            if (!Array.isArray(c) || !(+c[0] > 0) || !window.heartAdd) return;
+            heartAdd(+c[0], true);
+            try { if (typeof gc !== 'undefined' && gc.open && gc.stage === 'idle' && typeof gcSetCoin === 'function' && window.heartNow) gcSetCoin(heartNow()); } catch (e) {}
         }
 
         /* ---------- 🎁 도착 창 (하나) ---------- */

@@ -3,7 +3,7 @@
    - 💗 하트 2개로 한 번 뽑아요 (도련 12-08 코인 → 하트 · js/heart.js) · 하트는 📅 출석 도장 (매일 3개 · 숨은 날 10개 · js/attend.js)
    - 캡슐에서 🎁 캡슐 스티커(움직이는 스티커 10종 · js/capsule-stickers.js)가 나오면 🧺 바구니에 그 스티커 한 장이 쏙 (🎒 유한 스티커 10-25 · 한 번 붙이면 끝 · js/own.js)
      (서버는 예전처럼 30일 선물권을 기억하지만 다이어리는 쓰지 않아요 · 첫 선물도 바구니로)
-   - 하트 · 당첨 · 선물권은 모두 '랜덤박스 서버'(구글 앱스크립트)가 정하고 기억해요.
+   - 당첨 · 선물권은 '랜덤박스 서버'(구글 앱스크립트)가 정하고 기억해요 · 💗 하트는 사용자 설정 (js/heart.js · 넣기 = 앱이 먼저 빼요 · 도련 12-08)
      선물권 목록은 이 기기에도 기억해 둬서 스티커 창을 열자마자 보여요 (서버 답이 오면 맞춰요)
    - 서버 코드 : 랜덤박스_앱스크립트.gs (랜덤박스 시트 → 확장 프로그램 → Apps Script 에 붙여 넣기)
      배포한 웹 앱 주소를 아래 GACHA_API_URL 에 넣어요.
@@ -39,10 +39,10 @@
 
         /* ---------- 랜덤박스 서버와 이야기하기 ----------
            보내는 것 : 다이어리 로그인 정보(토큰) — 서버가 구글에 '누구인지'만 확인해요
-           받는 것   : status → { coins, passes, rate, cost } · play → { kind: 'miss'|'sticker', id, until, coins, passes } · stamp → { hit, add, coins } · spend → { coins, tid } · refund → { coins }
-           (coins = 💗 하트 수 · 말 이름은 예전 그대로 · 💗 지갑 = js/heart.js) */
+           받는 것   : status → { passes, rate, test } · play → { kind: 'miss'|'sticker', id, until, passes, test }
+           💗 하트는 서버가 아니라 사용자 설정 (js/heart.js · 도련 12-08) : 넣기 = 앱이 먼저 heartUse('gacha') 로 빼고 → play · 서버가 안 되면 돌려줘요 */
         function gcUseDrive() { return typeof drive !== 'undefined' && drive.ready && !drive.guest; }
-        async function gcApi(action, extra) {          // 💗 js/heart.js 도 같이 써요 : stamp · status · spend · refund (extra = 더 보낼 것)
+        async function gcApi(action, extra) {          // status · play · welcome · forget (extra = 더 보낼 것)
             if (!GACHA_API_URL) return { ok: false, error: 'setup' };
             if (!gcUseDrive()) return { ok: false, error: 'login' };
             try { await ensureToken(); } catch (e) { return { ok: false, error: 'login' }; }
@@ -51,14 +51,13 @@
                 return await res.json();
             } catch (e) { return { ok: false, error: 'network' }; }
         }
-        window.gcApi = gcApi; window.gcForget = () => gcApi('forget');   // 🧨 새 사용자로 처음부터 = 랜덤박스 시트에서 내 줄만 (js/settings.js wipeAsNew · 도련 12-07)
+        window.gcForget = () => gcApi('forget');   // 🧨 새 사용자로 처음부터 = 랜덤박스 시트에서 내 줄만 (js/settings.js wipeAsNew · 도련 12-07)
         const GC_ERR = {
             setup: '🎁 문방구 캡슐기계를 준비하고 있어요. 조금만 기다려 주세요!',
             login: '☁ 구글 계정으로 로그인하면 하루 한 번 돌릴 수 있어요.',
             auth: '☁ 로그인 정보를 확인하지 못했어요. 다이어리를 새로고침해 주세요.',
             network: '📶 문방구 캡슐기계 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.',
-            server: '⚠ 문방구 캡슐기계 서버에 문제가 생겼어요. 잠시 후 다시 해 주세요.',
-            nocoin: '💗 하트가 모자라요. 📅 출석 도장을 찍으면 매일 하트 3개!'
+            server: '⚠ 문방구 캡슐기계 서버에 문제가 생겼어요. 잠시 후 다시 해 주세요.'
         };
 
         /* ---------- 🎁 캡슐 스티커 선물권 [{ id, until:'yyyy-MM-dd' }] · 당첨된 순서 (서버가 정한 순서 그대로) ---------- */
@@ -266,11 +265,11 @@
             gc.lastT = 0; gc.acc = 0;
             gcLoop();
             gcRenderOdds();
-            gcSetCoin('checking');
+            gcSetCoin(gcHave());                                             // 💗 하트 = 설정에서 바로 (서버를 기다리지 않아요 · js/heart.js)
             const r = await gcApi('status');
             if (!gc.open || gc.stage !== 'idle') return;
             gc.test = !!(r.ok && r.test);
-            if (r.ok) { capsSet(r.passes); gcRenderOdds(r.rate); gcSetCoin(r.coins); }
+            if (r.ok) { capsSet(r.passes); gcRenderOdds(r.rate); gcSetCoin(gcHave()); }
             else gcSetCoin('error', r.error);
         }
         function closeGacha() {
@@ -294,6 +293,7 @@
             gq('gcTap').hidden = true; gq('gcResult').hidden = true;
             gq('gcDome').classList.remove('mixing');
         }
+        const gcHave = () => { const n = window.heartNow ? heartNow() : null; return typeof n === 'number' ? n : 'checking'; };
         /* 💗 하트 : 'checking'(확인 중) · 숫자(가진 하트 수) · 'error'(로그인 필요 등) · 한 번 = GC_COST 개 */
         function gcSetCoin(state, err) {
             gc.coin = state;
@@ -306,11 +306,10 @@
             find.hidden = !(ok && !can && !gc.test);
             say.textContent = state === 'checking' ? '…' : !ok ? (GC_ERR[err] || GC_ERR.server)
                 : (can || gc.test) ? '하트를 넣고 손잡이를 돌려 보세요!' : `하트가 모자라요 (한 번 = ${GC_COST}개).\n📅 출석 도장을 찍으면 매일 하트 3개!`;
-            if (ok && window.heartSet) heartSet(n);                          // 💗 ⏻ 옆 알약도 (js/heart.js)
         }
 
         /* ---------- 1. 하트 넣기 ---------- */
-        const GC_COST = 2;                                                   // 💗 한 번 = 하트 2개 (서버 PLAY_COST 와 같아요)
+        const GC_COST = 2;                                                   // 💗 한 번 = 하트 2개 (js/heart.js HEART_PRICE.play.gacha 와 같아요)
         /* 하트 동전이 떨어지는 모습 · 소리는 누르는 순간 바로 나와요 (서버 답을 기다리지 않아요 · 결과는 서버가 정하니까 연출만 먼저) */
         function gcDropCoin() {
             const coin = gq('gcCoin'); rePop(coin, 'drop');
@@ -321,21 +320,29 @@
             gcUnlockAudio();
             gc.stage = 'asking';
             gq('gcInsert').disabled = true;
+            let pay = { tid: '' };
+            if (!gc.test && window.heartUse) {                                // 💗 하트 계산기 → 빼기 (js/heart.js · 도련 12-08)
+                pay = await heartUse('gacha', '캡슐 한 번');
+                if (!pay) { gc.stage = 'idle'; gcSetCoin(gcHave()); return; }
+            }
             gq('gcSay').textContent = '하트를 넣는 중…';
             const t0 = performance.now();
             gcDropCoin();
             const r = await gcApi('play');                  // 결과는 서버가 정해요 (연출은 그대로)
-            if (!gc.open) return;
             if (!r.ok) {
+                if (pay.tid && window.heartRefund) await heartRefund(pay.tid);    // 💗 못 뽑았어요 = 돌려줘요
+                if (!gc.open) return;
                 gc.stage = 'idle';
-                gcSetCoin(r.error === 'nocoin' ? 0 : 'error', r.error);
+                gcSetCoin('error', r.error);
                 return;
             }
-            gc.outcome = { kind: r.kind, id: r.id || '', until: r.until || '', coins: r.coins };
+            if (!gc.open) return;
+            const left = gcHave();
+            gc.outcome = { kind: r.kind, id: r.id || '', until: r.until || '', coins: left };
             capsSet(r.passes);
             gc.test = !!r.test;
             gc.stage = 'coin';
-            gq('gcChipText').textContent = gc.test ? '🧪 테스트 모드 · 무제한' : `하트 ${r.coins}개`; if (window.heartSet) heartSet(r.coins);
+            gq('gcChipText').textContent = gc.test ? '🧪 테스트 모드 · 무제한' : `하트 ${left}개`;
             gq('gcSay').textContent = '짤랑! 하트가 들어갔어요';
             gcLater(() => {
                 gc.stage = 'turning'; gc.turned = 0; gc.ticks = 0;
@@ -436,7 +443,7 @@
                 const again = document.createElement('button');
                 again.type = 'button'; again.className = 'gc-main gc-again';
                 again.textContent = gc.test ? '🔁 한 번 더 돌리기 (테스트 모드)' : `💗 하트 ${GC_COST}개 더 넣기 (${o.coins}개 남음)`;
-                again.onclick = () => { gcReset(); gcSetCoin(gc.test ? GC_COST : o.coins); gq('gcCapsule').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+                again.onclick = () => { gcReset(); gcSetCoin(gc.test ? GC_COST : gcHave()); gq('gcCapsule').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
                 box.appendChild(again);
             }
         }
