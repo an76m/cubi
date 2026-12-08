@@ -4,11 +4,11 @@
    - 📬 받은 편지 : 마음의 준비가 되면 '📬 편지 받기'를 눌러요 → 누군가의 편지가 하루 2통까지 도착해요 → 💌 답장 한 번 · 📌 다이어리에 붙이기 · 🚨 신고
                    (편지함을 열기만 하면 받은 편지 · 보낸 편지만 보여요 · 새 편지는 버튼을 눌러야 와요)
    - 📤 보낸 편지 : 날아가는 중 / 도착했어요 / 답장이 왔어요
-   - 편지는 '익명 편지함 서버'(구글 앱스크립트 · 익명편지함_앱스크립트.gs)가 배달해요. 배포 주소를 LB_API_URL 에 넣어요.
+   - 편지는 말랑 API 서버 (Cloudflare · 도구/말랑API · /lb · 도련 12-09 '익명도 옮겨줘')가 배달해요. 관리 = 🎛 관리센터 ✉ 익명편지 탭.
    - 로그인한 사람만 쓸 수 있어요 (구글 계정으로 진짜 사용자인지만 확인 · 이메일이나 이름은 보내지 않아요)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (익명 편지함만 '준비 중') */
 
-        const LB_API_URL = 'https://script.google.com/macros/s/AKfycbxjsaT_LZphZAkzx5PDTINh_uuEsSLaBb8c7KeBV_1wjV64Iv_MC99bk519sByxrjiv6A/exec';                       // ← 익명 편지함 앱스크립트 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
+        const LB_API_URL = 'https://malang-api.podcast20260131.workers.dev/lb';                       // ← 말랑 API 서버 익명편지함 길
         const LB_MAX = 300, LB_MIN = 5;
         const LB_PAPERS = [
             { id: 'pink', n: '분홍 하트', bg: '#fff0f5', line: '#ffd1e1', ac: '#ff7fa3', deco: '💗' },
