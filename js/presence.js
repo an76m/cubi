@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/presence.js
-   👥 접속 신호 : 로그인한 사람이 다이어리를 쓰는지 '말랑달콤 사람들' 서버의 '회원 목록' 탭에 🟢 on / ⚪ off 를 남겨요
-   - 서버 코드 : 말랑달콤사람들_앱스크립트.gs · 배포한 웹 앱 주소를 아래 MEMBER_API_URL 에 넣어요 (비어 있으면 아무것도 안 보내요)
+   👥 접속 신호 : 로그인한 사람이 다이어리를 쓰는지 말랑달콤 서버 회원 목록에 🟢 on / ⚪ off 를 남겨요 (🎛 관리센터 👥 회원 탭)
+   - 서버 = 말랑달콤 서버 /member (도구/말랑달콤서버/member.js · 도련 12-09 '회원목록도 옮겨줘' · 예전 '말랑달콤 사람들' 앱스크립트와 같은 모양) · 주소 MEMBER_API_URL (비어 있으면 아무것도 안 보내요)
    - 신호는 딱 세 가지 (사람이 많아도 서버가 바쁘지 않게)
        ① 로그인해서 다이어리가 열리면 '들어왔어요' → on
        ② 창 · 탭 · 앱을 닫으면 '나가요' → off
@@ -17,7 +17,7 @@
    - 게스트는 보내지 않아요
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
-        const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbzuhJ24tR7VbfKfX-lGI8-BRpPDx3d_J0UwR9x94RxPd2H3mvJiea-vn7EvRRCt2IgMag/exec';   // ← '말랑달콤 사람들' 앱스크립트 웹 앱 주소
+        const MEMBER_API_URL = 'https://malang-server.podcast20260131.workers.dev/member';   // ← 말랑달콤 서버 회원 목록 (🖼️ 배경화면은 안 써요 = 빈 목록)
         const PR_EVERY = 3 * 60 * 60 * 1000;            // 3시간
         const pr = { last: 0, me: '', code: '', gLast: 0, gBusy: false };
         /* 🧨 새 사용자로 처음부터 (📊 상황판 · js/settings.js wipeAsNew · 도련 12-07) : 회원 목록 시트에서 내 줄만 지워요 (서버가 구글 로그인으로 누구인지 확인 · 남의 줄은 못 지워요) · 그 뒤로 이 창은 더 안 보내요 */

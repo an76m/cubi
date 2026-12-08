@@ -13,7 +13,7 @@
 <title>저금 확인 · 말랑달콤</title>
 <!-- 말랑달콤 다이어리 - piggy-check/index.html
      📱 저금 확인 앱 (주인 전용) : 휴대폰에서 저금 코드를 찾아 버튼 하나로 '저금 확인' (시트에서 ☑ 체크한 것과 똑같아요)
-     - 서버 : 말랑달콤사람들_앱스크립트.gs (admin_find · admin_save) · 관리 열쇠가 맞아야만 동작 (처음 한 번 setupAdmin 실행 → 열쇠를 여기에 넣기)
+     - 서버 : 말랑달콤 서버 /member (도구/말랑달콤서버/member.js · admin_find · admin_save · admin_give) · 🔑 말랑달콤 열쇠가 맞아야만 동작 (관리센터 ☁ 서버에서 정한 열쇠를 여기에 한 번)
      - 확실하게 : 요청마다 번호를 붙여 보내요 → 인터넷이 끊겨 다시 보내도 한 번만 처리
                   처리된 뒤 시트를 다시 읽어서 🎀 · 🍬 전체 끝나는 날 · 저금 횟수가 맞는지 확인 → 맞으면 '저금 확인 완료' 창
      - 맨 위 탭 3개 : 💗 저금 확인 · 🎁 아이템 주기 · 🖼️ 배경화면 주기 (같은 저금 코드 검색을 쓰고, 탭마다 그 일만 보여요)
@@ -118,9 +118,9 @@
 
     <!-- 🔑 관리 열쇠 (처음 한 번) -->
     <div class="card key" id="keyCard" hidden>
-        <label class="t">🔑 관리 열쇠</label>
-        <p class="hint" style="margin:0 0 10px">앱스크립트에서 <b>setupAdmin</b> 을 실행하면 '실행 로그'에 나와요. 한 번만 넣으면 이 휴대폰이 기억해요.</p>
-        <input id="keyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="관리 열쇠 붙여 넣기">
+        <label class="t">🔑 말랑달콤 열쇠</label>
+        <p class="hint" style="margin:0 0 10px">관리센터 ☁ 서버에서 정한 <b>말랑달콤 열쇠</b>예요. 한 번만 넣으면 이 휴대폰이 기억해요.</p>
+        <input id="keyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="말랑달콤 열쇠 붙여 넣기">
         <p class="err" id="keyErr" hidden></p>
         <button class="btn" id="keyBtn" type="button" onclick="keySave()">열쇠 넣기</button>
     </div>
@@ -149,7 +149,7 @@
 <div class="pop" id="pop" hidden></div>
 
 <script>
-    const API = 'https://script.google.com/macros/s/AKfycbzuhJ24tR7VbfKfX-lGI8-BRpPDx3d_J0UwR9x94RxPd2H3mvJiea-vn7EvRRCt2IgMag/exec';   // '말랑달콤 사람들' 서버 (다이어리 js/presence.js 의 MEMBER_API_URL 과 같아요)
+    const API = 'https://malang-server.podcast20260131.workers.dev/member';   // 말랑달콤 서버 회원 목록 (도련 12-09 · 다이어리 js/presence.js MEMBER_API_URL 과 같아요)
     const KEY_LOCAL = 'pc_key';
     const $ = id => document.getElementById(id);
     const st = { key: '', list: [], t: 0, seq: 0, busy: '', tab: 'save' };
@@ -270,7 +270,7 @@
         try {
             r = await api({ action: 'admin_save', code, rid }, 4);                       // 같은 번호(rid)라 몇 번 보내도 한 번만 처리돼요
             if (r.ok) {
-                if (b) b.innerHTML = '<span class="spin"></span> 시트에 잘 적혔는지 확인 중…';
+                if (b) b.innerHTML = '<span class="spin"></span> 잘 적혔는지 확인 중…';
                 const f = await api({ action: 'admin_find', q: code }, 4);
                 now = f.ok ? (f.list || []).find(x => x.code === code) : null;
                 ok = !!now && now.tape === r.tape && now.pat === r.pat && now.count === r.count;
@@ -286,14 +286,14 @@
     function popOk(r) {
         pop(`<div class="pop-ic">✓</div>
           <div class="pop-t">저금 확인 완료!</div>
-          <div class="pop-s">시트에 잘 적힌 것까지 확인했어요 💕</div>
+          <div class="pop-s">서버에 잘 적힌 것까지 확인했어요 💕</div>
           <div class="pop-d"><b>${esc(r.code)}</b><br>🎀 마스킹테이프 전체 <b>${md(r.tape)}</b>까지 (${dLeft(r.tape)})${addLine(r.tfrom, r.add, r.tape)}<br>🍬 달콤배경지 전체 <b>${md(r.pat)}</b>까지 (${dLeft(r.pat)})${addLine(r.pfrom, r.add, r.pat)}<br>${r.count}번째 저금</div>
           <div class="pop-s" style="font-size:12.5px">${SENT}</div>
           <div class="pop-btns"><button class="btn" type="button" onclick="unpop()">닫기</button></div>`);
     }
     function popBad(code, rid, r) {
-        const why = !r.ok && r.error === 'key' ? '관리 열쇠가 맞지 않아요.' : !r.ok && r.error === 'none' ? '그 저금 코드를 시트에서 찾지 못했어요.'
-            : r.ok ? '저금 확인은 보냈는데, 시트에서 확인하지 못했어요.' : '인터넷이 불안해서 서버에 닿지 못했어요.';
+        const why = !r.ok && r.error === 'key' ? '말랑달콤 열쇠가 맞지 않아요.' : !r.ok && r.error === 'none' ? '그 저금 코드를 서버에서 찾지 못했어요.'
+            : r.ok ? '저금 확인은 보냈는데, 서버에서 확인하지 못했어요.' : '인터넷이 불안해서 서버에 닿지 못했어요.';
         st.retry = { code, rid };
         pop(`<div class="pop-ic bad">!</div>
           <div class="pop-t">아직 확인되지 않았어요</div>
@@ -460,11 +460,11 @@
           <div class="pop-btns"><button class="btn" type="button" onclick="unpop()">닫기</button></div>`);
     }
     function giveBad(r) {
-        const why = r.error === 'key' ? '관리 열쇠가 맞지 않아요.' : r.error === 'none' ? '그 저금 코드를 시트에서 찾지 못했어요.'
+        const why = r.error === 'key' ? '말랑달콤 열쇠가 맞지 않아요.' : r.error === 'none' ? '그 저금 코드를 서버에서 찾지 못했어요.'
             : r.error === 'nofolder' ? `드라이브에서 <b>${esc(r.path || '배경화면 폴더')}</b> 폴더를 찾지 못했어요.<br>내 드라이브에 이 경로의 폴더가 있는지 확인해 주세요. (아무것도 보내지 않았어요)`
             : r.error === 'setup' ? '회원 서버에 랜덤박스 연결(GACHA_API_URL · GACHA_KEY)이 아직 안 되어 있어요.'
             : r.error === 'gacha' ? '🪙 코인 · 🎁 스티커를 랜덤박스 서버에 전하지 못했어요.' + (r.tape || r.pat ? '<br>(🎀 · 🍬 는 이미 들어갔어요)' : '')
-            : r.ok ? '보냈는데 시트에서 확인하지 못했어요.' : '인터넷이 불안해서 서버에 닿지 못했어요.';
+            : r.ok ? '보냈는데 서버에서 확인하지 못했어요.' : '인터넷이 불안해서 서버에 닿지 못했어요.';
         const retry = !(r.error === 'none' || r.error === 'key' || r.error === 'setup' || r.error === 'bad' || r.error === 'nofolder');
         pop(`<div class="pop-ic bad">!</div><div class="pop-t" style="text-align:center">아직 완료되지 않았어요</div>
           <div class="pop-s" style="text-align:center">${why}<br><small>${retry ? '<b>다시 시도</b>는 같은 요청이라 이미 들어간 건 두 번 들어가지 않아요.' : ''}</small></div>
