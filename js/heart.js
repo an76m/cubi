@@ -94,13 +94,14 @@
             b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');   // 하트 그림 = css/heart.css .ht-h setTimeout(() => f.remove(), 1400);
         }
     }
-    /* 💗 쓰면 = 화면 가운데 (큰 하트가 콩 → -n 이 떨어지고 → 남은 하트 · 1.6초 · 톡 안 막아요) */
+    /* 💗 쓰면 = 화면 가운데 (가진 하트 → -n → 남은 하트 · 3.2초 · 톡 안 막아요) */
     function heartSpentFx(n, left) {
         const old = document.getElementById('heartFx'); if (old) old.remove();
         const el = document.createElement('div'); el.id = 'heartFx'; el.className = 'ht-fx';
-        el.innerHTML = `<div class="ht-fx-box"><i class="ht-h ht-fx-big"></i><b class="ht-fx-minus">-${n}</b><span class="ht-fx-left">남은 하트 <i class="ht-h"></i><b>${left}</b>개</span></div>`;
+        el.innerHTML = `<div class="ht-fx-box"><div class="ht-fx-row ht-fx-was">가진 하트 <i class="ht-h"></i><b>${left + n}</b></div>`
+            + `<b class="ht-fx-minus">-${n}</b><div class="ht-fx-row ht-fx-left">남은 하트 <i class="ht-h"></i><b>${left}</b></div></div>`;
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1700);
+        setTimeout(() => el.remove(), 3200);
     }
     /* 처음 = 로그인 · 🏠 로그인 없이가 정해지면 한 번 (드라이브 요청 0 · 서버 한 번) · 다시 보이면 (다른 기기에서 썼을 수 있어요 · 10분에 한 번까지) */
     let lastAsk = 0;

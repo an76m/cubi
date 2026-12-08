@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612082130">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612082137">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612082130', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612082137', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -66,7 +66,7 @@
     <link rel="stylesheet" href="css/tarotroom.css?v=5f80b8bc44">   <!-- 🔮 타로카페 (💻 📲 · js/tarotroom.js) -->
     <link rel="stylesheet" href="css/aquarium.css?v=f2f82547d2">   <!-- 🐠 수족관 장소 · 어항 돌보기 판 (js/aquarium.js) -->
     <link rel="stylesheet" href="css/clawroom.css?v=2afb315d27">   <!-- 🕹 인형뽑기 장소 (js/clawroom.js) -->
-    <link rel="stylesheet" href="css/heart.css?v=e4c3888777">   <!-- 💗 하트 알약 · 값 · 하트 동전 (js/heart.js) -->
+    <link rel="stylesheet" href="css/heart.css?v=0a51604a34">   <!-- 💗 하트 알약 · 값 · 하트 동전 (js/heart.js) -->
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
@@ -827,7 +827,7 @@
     <script src="js/service.js?v=be726af8d9"></script>
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->
     <script src="js/gacha.js?v=4356b3735a"></script>
-    <script src="js/heart.js?v=41d4fff55d"></script>   <!-- 💗 하트 지갑 · 값표 · ⏻ 옆 알약 (랜덤박스 서버 · 🏠 이 기기) -->
+    <script src="js/heart.js?v=e258d10d56"></script>   <!-- 💗 하트 지갑 · 값표 · ⏻ 옆 알약 (랜덤박스 서버 · 🏠 이 기기) -->
     <script src="js/presence.js?v=42381c8779"></script>
     <script src="js/fbase.js?v=469bad7753"></script>   <!-- 🔥 파이어스토어 연결 (🔔 선물 벨 · 📞 전화기) -->
     <script src="js/fphone.js?v=b6959d773f"></script>   <!-- 📞 반짝이 피처폰 메신저 (로그인 회원끼리) -->

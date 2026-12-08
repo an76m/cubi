@@ -1,11 +1,11 @@
 /* 💗 하트 (js/heart.js · 도련 12-08 코인 → 하트) : ⏻ 전원 버튼 옆 알약 · 기본상품점 값 · 캡슐기계 · 출석 뒤집기 하트
    하트 그림 = .ht-h 하나 (분홍 속 + 진한 갈색 테두리 · 도련 12-08 '흰 하트는 잘 안 보여요') */
 .ht-h { display: inline-block; width: 1.15em; height: 1.05em; vertical-align: -.16em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 20.4C5.6 15.7 2.2 12.4 2.2 8.2a4.9 4.9 0 0 1 9.8-1.4a4.9 4.9 0 0 1 9.8 1.4c0 4.2-3.4 7.5-9.8 12.2z' fill='%23ff9bb9' stroke='%236b3a4a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; flex: none; }
-.ht-pill { position: fixed; left: 70px; bottom: calc(var(--rx-pw-b, 14px) + 9px + env(safe-area-inset-bottom, 0px)); z-index: 2147483050; display: inline-flex; align-items: center; gap: 5px;
-    height: 34px; padding: 0 13px 0 7px; border: 2px solid #ffd0de; border-radius: 18px; background: #fffaf6; color: #c2416f; font: 800 15px/1 'Jua', var(--system-font, sans-serif);
+.ht-pill { position: fixed; left: 70px; bottom: calc(var(--rx-pw-b, 14px) + 9px + env(safe-area-inset-bottom, 0px)); z-index: 2147483050; display: inline-flex; align-items: center; gap: 3px;
+    height: 34px; padding: 0 10px 0 4px; border: 2px solid #ffd0de; border-radius: 18px; background: #fffaf6; color: #c2416f; font: 800 23px/1 'Jua', var(--system-font, sans-serif);
     box-shadow: 0 3px 0 #ffd0de, 0 4px 10px rgba(120, 60, 80, .18); cursor: pointer; }
 .ht-pill[hidden] { display: none; }
-.ht-pill .ht-h { font-size: 20px; }
+.ht-pill .ht-h { font-size: 26px; }   /* 도련 12-08 '알약을 꽉 차게' */
 .ht-pill.pop .ht-h { animation: htPop .5s cubic-bezier(.3, 1.6, .5, 1); }
 .ht-plus { position: absolute; left: 50%; top: -6px; translate: -50% 0; color: #ff4f8b; font-size: 15px; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: htUp 1.3s ease-out forwards; }
 @keyframes htPop { 40% { transform: scale(1.45) rotate(-10deg); } }
@@ -20,15 +20,19 @@ body:has(#roomExit.on) .ht-pill { display: none; }
 .at-front.coin { background: radial-gradient(circle at 35% 30%, #ffffff, #fff1f6 55%, #ffd6e4) !important; border-color: #ffffff !important; color: #9b2c55 !important;
     box-shadow: 0 0 0 6px rgba(255, 166, 193, .4), 0 0 40px 10px rgba(255, 166, 193, .6), 0 10px 28px rgba(0, 0, 0, .25) !important; }
 .at-coin { width: 96px !important; height: 88px !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 84px !important; }
-/* 💗 쓰면 = 화면 가운데 연출 (heartSpentFx · 톡을 막지 않아요) */
-.ht-fx { position: fixed; left: 0; right: 0; top: max(10px, 3%); z-index: 2147483100; display: flex; justify-content: center; pointer-events: none; }   /* 화면 가운데 위 (🛍️ 봉투 연출 = 가운데 · 겹치지 않게) */
-.ht-fx-box { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 16px; border-radius: 26px; background: rgba(255, 250, 246, .94); box-shadow: 0 8px 30px rgba(120, 60, 80, .25); animation: htFxBox 1.7s ease both; font-family: 'Jua', var(--system-font, sans-serif); }
-.ht-fx-big { font-size: 46px; animation: htFxBeat .6s cubic-bezier(.3, 1.6, .5, 1) both; }
-.ht-fx-minus { position: absolute; top: -6px; left: 50px; color: #e2457b; font-size: 26px; font-weight: 900; text-shadow: 0 2px 0 #fff; animation: htFxDrop 1.2s .15s ease-in both; }
-.ht-fx-left { margin-left: 18px; color: #7b5a63; font-size: 17px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; animation: htFxIn .3s .35s ease both; }
-.ht-fx-left b { color: #e2457b; font-size: 20px; }
-@keyframes htFxBox { 0% { opacity: 0; transform: scale(.7); } 12%, 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.95) translateY(-10px); } }   /* 가운데 위 작게 한 줄 = 🛍️ 봉투(가운데)와 안 겹쳐요 */
-@keyframes htFxBeat { 0% { transform: scale(.4); } 45% { transform: scale(1.18); } 70% { transform: scale(.92); } 100% { transform: scale(1); } }
-@keyframes htFxDrop { 0% { opacity: 0; transform: translateY(-14px); } 20% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(34px); } }
-@keyframes htFxIn { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .ht-fx-box, .ht-fx-big, .ht-fx-minus, .ht-fx-left { animation-duration: .01s; } .ht-fx-box { animation: none; } }
+/* 💗 쓰면 = 화면 가운데 연출 (heartSpentFx · 톡을 막지 않아요 · 도련 12-08 '가운데로 · 더 길게 · 얼마 차감 얼마 남음 확실히') */
+.ht-fx { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; padding-bottom: 12vh; pointer-events: none; }
+.ht-fx-box { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 210px; padding: 16px 26px 18px; border: 3px solid #ffd0de; border-radius: 28px; background: rgba(255, 250, 246, .97); box-shadow: 0 10px 36px rgba(120, 60, 80, .3); color: #7b5a63; font-family: 'Jua', var(--system-font, sans-serif); animation: htFxBox 3.2s ease both; }
+.ht-fx-row { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+.ht-fx-row .ht-h { font-size: 30px; }
+.ht-fx-row b { font-size: 30px; color: #7b5a63; }
+.ht-fx-was b { transition: opacity .3s; }
+.ht-fx-minus { color: #e2457b; font-size: 40px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 #fff; animation: htFxDrop .55s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ht-fx-left { padding: 6px 14px; border-radius: 18px; background: #ffe6ef; animation: htFxIn .4s 1s ease both; }
+.ht-fx-left .ht-h { font-size: 40px; animation: htFxBeat .6s 1s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ht-fx-left b { font-size: 40px; color: #e2457b; }
+@keyframes htFxBox { 0% { opacity: 0; transform: scale(.7); } 8%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.95) translateY(-10px); } }
+@keyframes htFxBeat { 0% { transform: scale(.4); } 45% { transform: scale(1.25); } 70% { transform: scale(.92); } 100% { transform: scale(1); } }
+@keyframes htFxDrop { 0% { opacity: 0; transform: translateY(-16px) scale(.6); } 100% { opacity: 1; transform: none; } }
+@keyframes htFxIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ht-fx-minus, .ht-fx-left, .ht-fx-left .ht-h { animation: none; } .ht-fx-box { animation-duration: 3.2s; } }
