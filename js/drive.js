@@ -858,7 +858,7 @@
                 let id = miss ? null : await findFolder(name, parentId);
                 if (!id && create) {
                     id = await createFolder(name, parentId);
-                    if (id && key === TOP_FOLDER_NAME && window.heartFresh) setTimeout(heartFresh, 0);   // 💗 맨 위 폴더를 새로 = 첫 사용자 · 폴더를 지웠어요 → 하트도 처음부터 (js/heart.js · 도련 12-08)
+                    if (id && key === TOP_FOLDER_NAME) { if (window.heartFresh) setTimeout(heartFresh, 0); if (window.welcomeSoon) welcomeSoon(); }   // 💗 맨 위 폴더를 새로 = 첫 사용자 · 폴더를 지웠어요 → 하트도 처음부터 (js/heart.js) · 👋 처음 안내 (js/welcome.js · 도련 12-08)
                     if (id) (drive.madeDirs = drive.madeDirs || new Map()).set(id, new Map());   // 빈 폴더 (그 안에 만드는 파일은 driveUpsert 가 적어요)
                     diag('mkdir', { p: key, id, miss: miss ? 1 : 0 });
                     /* 📱 한 기기 기준 (도련 11-17) : 만든 뒤 '다른 기기도 만들었나' 다시 찾기는 없앴어요 (폴더마다 요청 1번 · 처음 접속) · 그래도 둘이 되면 다음에 찾을 때 findFolder 가 먼저 만든 쪽으로 합쳐요 */
