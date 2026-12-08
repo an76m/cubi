@@ -68,7 +68,7 @@
         for (let i = 0; i < 3; i++) { const r = await api('refund', { tid }); if (r && r.ok) { heartSet(+r.coins || 0); return; } if (r && (r.error === 'gone' || r.error === 'bad')) return; await waitMs(1500); }
     }
     const HEART_ERR = {
-        noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 3개 · 숨은 날은 10개</small>`,
+        noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 3개</small>`,
         login: () => '🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 하트를 쓸 수 있어요.',
         try: () => '🏪 상품점 시연 중에는 살 수 없어요.',
         network: () => '📶 하트 서버에 연결하지 못했어요.<br>잠시 후 다시 해 주세요.'
@@ -82,7 +82,7 @@
             b = document.createElement('button'); b.type = 'button'; b.id = 'heartPill'; b.className = 'ht-pill'; b.hidden = true;
             b.setAttribute('aria-label', '내 하트');
             b.innerHTML = '<i class="ht-h"></i><b class="ht-n">0</b>';
-            b.onclick = () => { if (window.showMsg) showMsg(`💗 하트 <b>${HT.n || 0}개</b><br><small>📅 출석 도장 = 매일 3개 · 한 달에 세 번 숨은 날 = 10개<br>🏪 기본상품점 · 🎁 문방구 캡슐기계에서 써요</small>`); };
+            b.onclick = () => { if (window.showMsg) showMsg(`💗 하트 <b>${HT.n || 0}개</b><br><small>📅 출석 도장 = 매일 3개<br>🏪 기본상품점 · 🎁 문방구 캡슐기계에서 써요</small>`); };
             document.body.appendChild(b);
         }
         return b;

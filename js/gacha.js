@@ -80,7 +80,7 @@
               <div class="cs-guide-t">✨ 움직이는 캡슐 스티커, 이렇게 모아요</div>
               <ol>
                 <li><b>🚪 장소 → 📅 벽걸이 달력 → 출석 도장</b>에서 하루 한 번 도장을 찍어요</li>
-                <li>도장을 찍을 때마다 <b>💗 하트</b>를 받아요 (숨은 날은 더 많이)</li>
+                <li>도장을 찍을 때마다 <b>💗 하트</b>를 받아요</li>
                 <li><b>🚪 장소 → 🎁 문방구 캡슐기계</b>에 하트를 넣고 캡슐을 뽑아요</li>
                 <li>나온 스티커는 <b>30일 동안</b> 여기 <b>🎁 캡슐 스티커</b> 칸에서 붙일 수 있어요</li>
               </ol>
@@ -195,7 +195,7 @@
                 <button class="gc-main gc-find" id="gcFind" type="button" onclick="gcGoAttend()" hidden>📅 출석 도장 찍고 하트 받기</button>
                 <div class="gc-result" id="gcResult" hidden></div>
                 <details class="gc-odds"><summary>🎲 확률 안내</summary><table id="gcOdds"></table>
-                  <p>💗 하트는 📅 출석 도장을 찍으면 매일 3개 · 한 달에 세 번 숨은 날은 10개예요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
+                  <p>💗 하트는 📅 출석 도장을 찍으면 매일 3개예요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
                 <button class="gc-sound snd-fx snd-fx-text" id="gcSound" type="button" onclick="sndToggleFx()">${typeof sndOn === 'function' && !sndOn() ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'}</button>
               </div>
               <canvas class="gc-burst" id="gcBurst"></canvas>`;
