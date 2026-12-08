@@ -260,7 +260,7 @@
         p.innerHTML = `<div class="dh"><b>📊 백엔드 상황판</b>${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}<button data-a="copy">📋 복사</button><button data-a="x">✕</button></div><div class="db"></div>`;
         p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { D.tab = b.dataset.t; paint(true); } else if (b.dataset.a === 'x') dashToggle(false); else if (b.dataset.a === 'copy') copy(b); else if (b.dataset.a === 'upd') { UPD.txt = ''; paint(true); updRun(); } else if (b.dataset.a === 'wipe') { if (window.wipeAsNew) { try { window.focus(); } catch (x) { } wipeAsNew(); } } else if (b.dataset.a === 'bclear') { if (window.clearBrowserStore) { try { window.focus(); } catch (x) { } clearBrowserStore(); } } else if (b.dataset.a === 'reset') { if (confirm('날마다 기록을 지울까요?')) { days = {}; localStorage.removeItem(DAYS_KEY); paint(true); } } });
         p.addEventListener('input', e => { const i = e.target; if (i.dataset.c) { calc[i.dataset.c] = +i.value || 0; try { localStorage.setItem(CALC_KEY, JSON.stringify(calc)); } catch (x) { } paintSoon(); } else if (i.dataset.f != null) { D.filt = i.value; paintSoon(); } });
-        p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); dashToggle(false); } e.stopPropagation(); });   // 상황판 안에서 누른 키는 앱으로 안 가요 (F2 · Esc = 닫기)
+        p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); dashToggle(false); } e.stopPropagation(); });   // 상황판 안에서 누른 키는 앱으로 안 가요 (Esc = 닫기)
         if (DOC === document) drag(p);
         DOC.body.appendChild(p); return p;
     }
@@ -490,7 +490,7 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
             return;
         }
         D.on = true; hookAll();
-        if (!(D.win && !D.win.closed) && !popup(on === 'again')) { if (on === 'again') { D.on = false; return; } DOC = document; }   // 팝업이 막혔어요 → 앱 안 (옮길 수 있는 창) · 새로고침 뒤 다시 붙기는 막히면 그냥 둬요 (F2 로)
+        if (!(D.win && !D.win.closed) && !popup(on === 'again')) { if (on === 'again') { D.on = false; return; } DOC = document; }   // 팝업이 막혔어요 → 앱 안 (옮길 수 있는 창) · 새로고침 뒤 다시 붙기는 막히면 그냥 둬요
         try { localStorage.setItem(OPEN_KEY, '1'); } catch (e) { }
         const p = el(); p.style.display = 'flex';
         paint(true); D.timer = setInterval(() => { if (D.win && D.win.closed) { dashToggle(false); return; } if (D.tab !== 'store' && D.tab !== 'users') paint(false); }, 1000);
