@@ -5,8 +5,11 @@
    - 💗 쓰기 = 🏪 기본상품점 사기 (값 = heartPrice · 1~9) · 🎁 문방구 캡슐기계 한 번 2개 (서버 PLAY_COST)
        사기 순서 = heartSpend (먼저 빼요) → 받기 → 안 되면 heartRefund (영수증 30분) · 사용자 데이터를 지우지 않으려고 '먼저 빼고 · 실패면 돌려주기'
    - 💗 보이기 = 왼쪽 아래 ⏻ 전원 버튼 옆 알약 (#heartPill · 늘 보여요 · 톡 = 하트 안내) · 늘면 +n 이 톡 떠올라요
-   - 💗 쓰면 = 화면 가운데 큰 하트 + -n 이 떨어지고 '남은 하트 m개' (heartSpentFx · 도련 12-08 '하트라는 존재와 얼마 남았는지 그때그때') · 화면을 막지 않아요
-   - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · 보이기 heartSet */
+   - 💗 사기 전 = 하트 계산기 heartAsk (도련 12-08 '실수가 아닌지 확인 버튼을 하트 정보와 붙였어요') : 가진 하트 − 쓸 하트 = 남을 하트 · ❤확인 / 취소 · 살 때마다 늘 떠요
+       ❤확인 = 숫자가 남을 하트로 바뀌고 1초 안에 사라져요 (받기를 기다리지 않아요 · 다 못 받았으면 게이지) · 모자라면 확인이 흐려지고 '하트가 n개 모자라요'
+       계산기가 떠 있는 동안 상품을 미리 받아 둬요 (pre · 메모리에만 · 취소 = 버려요 · js/basket.js shPre)
+   - 💗 처음부터 = 맨 위 말랑달콤 폴더를 새로 만들 때 (첫 사용자 · 폴더를 지웠을 때 · js/drive.js getFolder) heartFresh = 랜덤박스 시트의 내 줄을 지우고 다시 50개
+   - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · heartFresh · 보이기 heartSet · 계산기 heartAsk */
 (function () {
     /* ---------- 💗 값표 (한 자리 · 도련 12-08 · 종류 = 기본상품점 칸 SH_KINDS · 안쪽 = 소품 종류 · 문구 종류 · 다이어리 종류) ---------- */
     const HEART_PRICE = {
@@ -53,11 +56,10 @@
     async function heartSpend(n, what) {                                         // → { ok, tid } · { ok: false, error: 'noheart' | 'login' | 'network' … , coins }
         n = Math.floor(+n || 0); if (n < 1) return { ok: true, tid: '' };
         if (window.shopTryOn && shopTryOn()) return { ok: false, error: 'try' };
-        if (isGuest()) { const g = gLoad(); if (g.n < n) return { ok: false, error: 'noheart', coins: g.n }; g.n -= n; gSave(g); heartSet(g.n); heartSpentFx(n, g.n); return { ok: true, tid: 'g' + n }; }
+        if (isGuest()) { const g = gLoad(); if (g.n < n) return { ok: false, error: 'noheart', coins: g.n }; g.n -= n; gSave(g); heartSet(g.n); return { ok: true, tid: 'g' + n }; }
         if (!isLogin()) return { ok: false, error: 'login' };
         const r = await api('spend', { n, what: String(what || '').slice(0, 60) });
         if (r && r.coins != null) heartSet(+r.coins || 0);
-        if (r && r.ok) heartSpentFx(n, +r.coins || 0);
         return r && r.ok ? { ok: true, tid: r.tid } : (r || { ok: false, error: 'network' });
     }
     async function heartRefund(tid) {                                            // 받기가 안 됐어요 → 돌려줘요 (영수증 한 번만)
@@ -94,14 +96,50 @@
             b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');   // 하트 그림 = css/heart.css .ht-h setTimeout(() => f.remove(), 1400);
         }
     }
-    /* 💗 쓰면 = 화면 가운데 (가진 하트 → -n → 남은 하트 · 3.2초 · 톡 안 막아요) */
-    function heartSpentFx(n, left) {
-        const old = document.getElementById('heartFx'); if (old) old.remove();
-        const el = document.createElement('div'); el.id = 'heartFx'; el.className = 'ht-fx';
-        el.innerHTML = `<div class="ht-fx-box"><div class="ht-fx-row ht-fx-was">가진 하트 <i class="ht-h"></i><b>${left + n}</b></div>`
-            + `<b class="ht-fx-minus">-${n}</b><div class="ht-fx-row ht-fx-left">남은 하트 <i class="ht-h"></i><b>${left}</b></div></div>`;
+    /* 💗 하트 계산기 (사기 전 확인 · 도련 12-08) : n = 쓸 하트 · what = 상품 이름 · pre = 미리 받는 중 (Promise · 없으면 줄 안 보여요) → true = ❤확인 · false = 취소 */
+    function heartAsk(n, what, pre) {
+        n = Math.floor(+n || 0); if (n < 1) return Promise.resolve(true);
+        const old = document.getElementById('heartCalc'); if (old) old.remove();
+        const el = document.createElement('div'); el.id = 'heartCalc'; el.className = 'ht-calc-dim';
+        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        el.innerHTML = `<div class="ht-calc" role="dialog" aria-label="하트 계산기"><div class="ht-calc-top"><span>하트 계산기</span><i class="ht-calc-sun"></i></div>`
+            + `<div class="ht-calc-scr"><div class="ht-calc-row"><span>가진 하트</span><b class="ht-have"><i class="ht-h"></i><em>…</em></b></div>`
+            + `<div class="ht-calc-row ht-calc-minus"><span>쓸 하트</span><b>− ${n}</b></div><hr>`
+            + `<div class="ht-calc-row ht-calc-eq"><span>남을 하트</span><b class="ht-left">…</b></div></div>`
+            + (what ? `<div class="ht-calc-what">${esc(String(what).slice(0, 30))}</div>` : '')
+            + `<div class="ht-calc-lack" hidden></div>`
+            + `<div class="ht-calc-btns"><button type="button" class="ht-calc-no">취소</button><button type="button" class="ht-calc-ok" disabled><i class="ht-h"></i>확인</button></div>`
+            + (pre ? '<div class="ht-calc-dl">미리 받는 중…</div>' : '') + '</div>';
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3200);
+        const q = s => el.querySelector(s), ok = q('.ht-calc-ok');
+        let have = null, done = false;
+        const draw = () => {
+            if (have == null) return;
+            const left = have - n, short = left < 0;
+            q('.ht-have em').textContent = have;
+            q('.ht-left').innerHTML = short ? '모자라요' : `<i class="ht-h"></i>${left}`;
+            q('.ht-left').classList.toggle('short', short);
+            const L = q('.ht-calc-lack'); L.hidden = !short; if (short) L.textContent = `하트가 ${-left}개 모자라요`;
+            ok.disabled = short || done;
+        };
+        if (HT.n != null) { have = HT.n; draw(); }
+        else heartStatus().then(r => { if (r && r.ok) { have = +r.coins || 0; draw(); } else if (!done) { q('.ht-calc-lack').hidden = false; q('.ht-calc-lack').textContent = '하트를 확인하지 못했어요'; } });
+        if (pre) pre.then(() => { const d = q('.ht-calc-dl'); if (d) d.textContent = '미리 받기 끝 ✓'; }, () => { const d = q('.ht-calc-dl'); if (d) d.textContent = ''; });
+        return new Promise(res => {
+            const end = (v, wait) => {
+                if (done) return; done = true; ok.disabled = true;
+                setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); res(v); }, wait);
+            };
+            q('.ht-calc-no').onclick = () => end(false, 0);
+            el.onclick = e => { if (e.target === el) end(false, 0); };
+            ok.onclick = () => { if (ok.disabled) return; q('.ht-have em').textContent = have - n; q('.ht-have').classList.add('pop'); end(true, 550); };   // 가진 하트 → 남을 하트 · 1초 안에 사라져요
+        });
+    }
+    /* 💗 처음부터 (맨 위 말랑달콤 폴더를 새로 만들었어요 · js/drive.js) : 랜덤박스 시트의 내 줄을 지우고 → 다시 읽으면 50개 */
+    async function heartFresh() {
+        if (!isLogin() || typeof gcForget !== 'function') return;
+        try { await gcForget(); } catch (e) { console.warn('💗 처음부터', e); }
+        heartStatus();
     }
     /* 처음 = 로그인 · 🏠 로그인 없이가 정해지면 한 번 (드라이브 요청 0 · 서버 한 번) · 다시 보이면 (다른 기기에서 썼을 수 있어요 · 10분에 한 번까지) */
     let lastAsk = 0;
@@ -109,7 +147,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastAsk > 600000) heartWake(); });
 
-    Object.assign(window, { heartSpentFx, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
+    Object.assign(window, { heartAsk, heartFresh, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

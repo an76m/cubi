@@ -20,19 +20,35 @@ body:has(#roomExit.on) .ht-pill { display: none; }
 .at-front.coin { background: radial-gradient(circle at 35% 30%, #ffffff, #fff1f6 55%, #ffd6e4) !important; border-color: #ffffff !important; color: #9b2c55 !important;
     box-shadow: 0 0 0 6px rgba(255, 166, 193, .4), 0 0 40px 10px rgba(255, 166, 193, .6), 0 10px 28px rgba(0, 0, 0, .25) !important; }
 .at-coin { width: 96px !important; height: 88px !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 84px !important; }
-/* 💗 쓰면 = 화면 가운데 연출 (heartSpentFx · 톡을 막지 않아요 · 도련 12-08 '가운데로 · 더 길게 · 얼마 차감 얼마 남음 확실히') */
-.ht-fx { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; padding-bottom: 12vh; pointer-events: none; }
-.ht-fx-box { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 210px; padding: 16px 26px 18px; border: 3px solid #ffd0de; border-radius: 28px; background: rgba(255, 250, 246, .97); box-shadow: 0 10px 36px rgba(120, 60, 80, .3); color: #7b5a63; font-family: 'Jua', var(--system-font, sans-serif); animation: htFxBox 3.2s ease both; }
-.ht-fx-row { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
-.ht-fx-row .ht-h { font-size: 30px; }
-.ht-fx-row b { font-size: 30px; color: #7b5a63; }
-.ht-fx-was b { transition: opacity .3s; }
-.ht-fx-minus { color: #e2457b; font-size: 40px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 #fff; animation: htFxDrop .55s .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-.ht-fx-left { padding: 6px 14px; border-radius: 18px; background: #ffe6ef; animation: htFxIn .4s 1s ease both; }
-.ht-fx-left .ht-h { font-size: 40px; animation: htFxBeat .6s 1s cubic-bezier(.3, 1.6, .5, 1) both; }
-.ht-fx-left b { font-size: 40px; color: #e2457b; }
-@keyframes htFxBox { 0% { opacity: 0; transform: scale(.7); } 8%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.95) translateY(-10px); } }
-@keyframes htFxBeat { 0% { transform: scale(.4); } 45% { transform: scale(1.25); } 70% { transform: scale(.92); } 100% { transform: scale(1); } }
-@keyframes htFxDrop { 0% { opacity: 0; transform: translateY(-16px) scale(.6); } 100% { opacity: 1; transform: none; } }
-@keyframes htFxIn { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .ht-fx-minus, .ht-fx-left, .ht-fx-left .ht-h { animation: none; } .ht-fx-box { animation-duration: 3.2s; } }
+/* 💗 하트 계산기 (heartAsk · 사기 전 확인 · 도련 12-08) */
+.ht-calc-dim { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; background: rgba(80, 40, 55, .35); animation: htIn .2s ease both; }
+.ht-calc-dim.out { animation: htOut .3s ease forwards; }
+.ht-calc { width: min(280px, 88vw); padding: 16px 16px 18px; border: 3px solid #6b3a4a; border-radius: 30px; background: linear-gradient(#ffc4d6, #ffadc6); color: #6b3a4a; font-family: 'Jua', var(--system-font, sans-serif);
+    box-shadow: 0 7px 0 #6b3a4a, 0 18px 30px rgba(80, 40, 55, .35); animation: htCalcPop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ht-calc-dim.out .ht-calc { animation: htCalcOut .3s ease forwards; }
+.ht-calc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #fff; font-size: 16px; text-shadow: 0 2px 0 #6b3a4a; }
+.ht-calc-sun { width: 38px; height: 14px; border: 2px solid #6b3a4a; border-radius: 5px; background: repeating-linear-gradient(90deg, #6b3a4a 0 8px, #8d5566 8px 9.5px); }
+.ht-calc-scr { padding: 10px 14px; border: 3px solid #6b3a4a; border-radius: 16px; background: #f4fbe9; box-shadow: inset 0 3px 0 rgba(0, 0, 0, .08); }
+.ht-calc-row { display: flex; justify-content: space-between; align-items: center; color: #6d7a5c; font-size: 17px; line-height: 1.6; }
+.ht-calc-row b { display: inline-flex; align-items: center; gap: 4px; color: #6b3a4a; font-size: 24px; }
+.ht-calc-row b em { font-style: normal; }
+.ht-calc-row b.pop { animation: htPop .5s cubic-bezier(.3, 1.6, .5, 1); color: #e2457b; }
+.ht-calc-minus b { color: #e2457b; }
+.ht-calc-scr hr { margin: 4px 0; border: 0; border-top: 3px dashed #b9c6a6; }
+.ht-calc-eq b { color: #e2457b; font-size: 34px; }
+.ht-calc-eq b.short { color: #b33; font-size: 24px; }
+.ht-calc-what { margin-top: 8px; color: #fff; font-size: 14px; text-align: center; text-shadow: 0 1px 0 #6b3a4a; }
+.ht-calc-lack { margin-top: 8px; padding: 4px; border: 2px solid #6b3a4a; border-radius: 10px; background: #b33; color: #fff; font-size: 15px; text-align: center; }
+.ht-calc-lack[hidden] { display: none; }
+.ht-calc-btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 12px; }
+.ht-calc-btns button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 52px; border: 3px solid #6b3a4a; border-radius: 16px; background: #fff; color: #6b3a4a; box-shadow: 0 4px 0 #6b3a4a; font: inherit; font-size: 19px; cursor: pointer; }
+.ht-calc-btns button:active { transform: translateY(3px); box-shadow: 0 1px 0 #6b3a4a; }
+.ht-calc-ok { color: #e2457b !important; }
+.ht-calc-ok .ht-h { font-size: 28px; }
+.ht-calc-ok:disabled { opacity: .45; cursor: default; }
+.ht-calc-dl { margin-top: 6px; color: #fff; font-size: 12px; text-align: center; text-shadow: 0 1px 0 #6b3a4a; opacity: .9; min-height: 1em; }
+@keyframes htIn { from { opacity: 0; } }
+@keyframes htOut { to { opacity: 0; } }
+@keyframes htCalcPop { from { opacity: 0; transform: scale(.6); } }
+@keyframes htCalcOut { to { opacity: 0; transform: scale(.8) translateY(20px); } }
+@media (prefers-reduced-motion: reduce) { .ht-calc, .ht-calc-dim, .ht-calc-row b.pop { animation: none; } }

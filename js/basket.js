@@ -1415,7 +1415,7 @@
             const kit = await basicKit(), out = [];
             kit.sheets.filter(x => !(x.P && x.P.스토어)).reverse().forEach(x => out.push([x.us, x.pv, x.L]));   // 💎 스토어(유료) 씰은 빼요       // 새로 들어온 것(뒤 번호)이 맨 앞 · pv = 묶음 미리보기 한 장
             kit.images.slice().reverse().forEach(x => out.push([[x.u]]));            // 낱장
-            const items = out.map(([us, pv, L]) => ({ cnt: `씰 ${us.length}개`, inf: `🏷️ ${us.length}개`, look: 'grid', pv, L, thumbs: us, bigs: us, take: () => ownTakeKit(us, '', L) }));   // 🗺️ L = 시트 배치 그대로
+            const items = out.map(([us, pv, L]) => ({ cnt: `씰 ${us.length}개`, inf: `🏷️ ${us.length}개`, look: 'grid', pv, L, thumbs: us, bigs: us, take: () => ownKitDesc(us, '', L) }));   // 🗺️ L = 시트 배치 그대로
             return items;
         }],
         piece: ['조각스티커', async () => window.sbShelf ? sbShelf('piece') : []],
@@ -1799,7 +1799,18 @@
         return r;
     }
     const shUnpay = p => { if (p && p.tid && window.heartRefund) heartRefund(p.tid); };
+    /* 💗 하트 계산기 (js/heart.js heartAsk · 도련 12-08) : 값이 있는 상품 = 살 때마다 · 떠 있는 동안 미리 받기 (shPre) · true = ❤확인 */
+    const shAsk = (x, pre) => !x.hp || !window.heartAsk ? Promise.resolve(true) : heartAsk(x.hp, x.name || x.cnt || '', pre);
+    /* ⏬ 미리 받기 (도련 12-08 '계산기가 뜨는 순간 뒤에서 받아 두고 · 취소 = 버리고 · 확인 = 드라이브로') : take() = 그림을 받아 종이 정보로만 (메모리 · 드라이브에 안 써요) → 확인하면 ownTake */
+    function shPre(x) {
+        if (!x.hp || !x.take || x.def || x.tool) return null;
+        const p = Promise.resolve().then(() => x.take()); p.catch(() => {});   // 취소하면 아무도 안 기다려요 (그냥 버려요)
+        return p;
+    }
     function shGive(x) {
+        return shAsk(x).then(go => !go ? false : shGive1(x));
+    }
+    function shGive1(x) {
         return shOne(async () => {
             const pay = await shPay(x); if (!pay) return false;
             bagStart(); let ok = false; const g = gaugeWait('🧺 받고 있어요', '', {});
@@ -1832,26 +1843,29 @@
     window.SH_SET_CAT = (k, c) => { SH.wantCat = { k, c }; };             // 📔 새해 다이어리 받으러 갈 때 그 칸부터 (js/dyyear.js)
     function shZoomOff() { const z = bq('shZoom'); if (z) { z.hidden = true; z.innerHTML = ''; } SH.zoom = -1; if (SH.redraw) { SH.redraw = false; shDraw(SH.kind); } }
     /* 🧺 받기 하나 = 카드 · 확대 같은 코드 (도련 11-16 : 📒 🤍 정리 도구도 카드에서 바로) → { real (실제로 들어간 바구니), sid (그 종이) } */
-    async function shGetOne(x, into) {
+    async function shGetOne(x, into, pre) {
         let real = into, sid = null;                                          // 🛍️ 봉투 = 실제로 들어간 바구니 (도련 11-01) · 봉투 카드가 이 종이를 기억해요
         if (x.tool) { if (!window.ownAlbum) throw new Error('ready'); await abTakeTool(x.tool, x.pid); }   // 📒 🤍 정리 도구 = 📥 받은 목록 (종류 없이 · 도련 11-08)
         else if (x.def) { sid = await ownTake(x.def); real = bkKindOf(x.def); }
-        else { const r = await x.take(); if (r && typeof r === 'object') { sid = await ownTake(r); real = bkKindOf(r); } else if (typeof r === 'string') sid = r; }   // take() : 새 종이 id(씰) 또는 종이 정보
+        else { const r = await (pre || x.take()); if (r && typeof r === 'object') { sid = await ownTake(r); real = bkKindOf(r); } else if (typeof r === 'string') sid = r; }   // take() : 새 종이 id(씰) 또는 종이 정보
         return { real, sid };
     }
     const shIntoOf = x => x.tool ? 'stool' : shInto();                       // 📒 🤍 정리 도구 = 책상 위 (shGoSee 'stool')
     /* 🧺 받기 하나 (도련 11-24 '복사된 기능은 하나로' · 카드 shQuick · 확대 shTake 가 같이) : 로그인 확인 → '받는 중…' → 🛍️ 봉투 → 받기 → 됐으면 ok() (버튼 · 글 바꾸기는 부르는 쪽) · 못 받으면 버튼 되돌리고 알림 */
     async function shReceive(x, into, btn, ok) {
         if (!window.ownTake || !ownMode()) { showMsg('🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 스티커를 받을 수 있어요.'); return; }
-        btn.disabled = true; btn.classList.add('busy'); btn.textContent = '받는 중…';
-        return shOne(() => shReceive0(x, into, btn, ok));
+        const pre = shPre(x);
+        btn.disabled = true;
+        if (!await shAsk(x, pre)) { btn.disabled = false; return; }                // 💗 취소 = 미리 받은 것은 버려요
+        btn.classList.add('busy'); btn.textContent = '받는 중…';
+        return shOne(() => shReceive0(x, into, btn, ok, pre));
     }
-    async function shReceive0(x, into, btn, ok) {
+    async function shReceive0(x, into, btn, ok, pre) {
         if (shopTryOn()) ['dsTryOff', 'gdTryOff', 'bookTryOff'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 받기 = 진짜 · 열린 시연 창부터 닫아요 (시연 중엔 저장이 막혀 있어요 · js/util.js)
         const pay = await shPay(x); if (!pay) { btn.classList.remove('busy'); btn.innerHTML = shBuyText(x); btn.disabled = false; return; }   // 💗 하트 먼저
         bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요', '', {});   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30) · 🔒 받는 동안 화면 고정 (12-07)
         try {
-            const { real, sid } = await shGetOne(x, into);
+            const { real, sid } = await shGetOne(x, into, pre);
             bagOk = true; bagNote(x, real, x.tool, sid);
             buzz(10);
             ok();
@@ -2413,7 +2427,7 @@
         let down = null;
         document.addEventListener('pointerdown', e => {
             const m = document.getElementById('shelfKindModal');
-            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, #customAlertModal, #dskLayer, .shop-spot, .shop-x, .ds-try, .gdt') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
+            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, #customAlertModal, #dskLayer, .shop-spot, .shop-x, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
         }, true);
         document.addEventListener('pointerup', e => {
             if (!down) return; const [x, y] = down; down = null;
