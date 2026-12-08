@@ -1,0 +1,6 @@
+/* 🕹 인형뽑기 장소 (js/clawroom.js · 도련 12-08) : 화면 가득 기계 창 (js/clawgame.html) + 오른쪽 위 장소 */
+.claw-room { position: fixed; inset: 0; z-index: 1500; display: none; background: linear-gradient(180deg, #ffe9f2, #fdf3e7); }
+.claw-room.show { display: block; animation: crIn .25s ease both; }
+.claw-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+.claw-go { position: absolute; right: 18px; top: 14px; z-index: 2; }
+@media (max-width: 640px) { .claw-go { right: 12px; top: 12px; } }

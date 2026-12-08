@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612080324">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612081455">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612080324', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612081455', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -65,6 +65,7 @@
     <link rel="stylesheet" href="css/sheetmaker.css?v=3f9136d5e3">   <!-- 🗂️ 시트 꾸미기 (js/sheetmaker.js) -->   <!-- 🎨 다꾸 작업실 (js/craft.js) -->
     <link rel="stylesheet" href="css/tarotroom.css?v=5f80b8bc44">   <!-- 🔮 타로카페 (💻 📲 · js/tarotroom.js) -->
     <link rel="stylesheet" href="css/aquarium.css?v=f2f82547d2">   <!-- 🐠 수족관 장소 · 어항 돌보기 판 (js/aquarium.js) -->
+    <link rel="stylesheet" href="css/clawroom.css?v=2afb315d27">   <!-- 🕹 인형뽑기 장소 (js/clawroom.js) -->
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
@@ -681,6 +682,7 @@
                     <button style="--mv-c: #fde8ef" class="svc-cat" type="button" data-ico="doll" onclick="svcOpenCat('make')"><span class="svc-cat-icon">🧸</span><b>인형방</b><small>인형 옷 입히기</small></button>
                     <button style="--mv-c: #e1eaff" class="svc-cat" type="button" data-ft="arcade" data-ico="game" data-place="game" onclick="svcOpenCat('game')"><span class="svc-cat-icon">🕹️</span><b>뿅뿅오락실</b><small>미니 게임</small></button>
                     <button style="--mv-c: #deeffb" class="svc-cat" type="button" data-place="aqua" onclick="openAquaRoom()"><span class="svc-cat-icon">🐠</span><b>수족관</b><small>물고기 · 먹이 · 기계 받기</small></button>   <!-- 🐠 수족관 (도련 12-08 · 예전 '거실 어항 (준비중)' · js/aquarium.js) -->
+                    <button style="--mv-c: #ffe3ee" class="svc-cat" type="button" data-place="claw" onclick="openClawRoom()"><span class="svc-cat-icon">🕹</span><b>인형뽑기</b><small>집게로 캡슐 속 인형 뽑기</small></button>   <!-- 🕹 인형뽑기 (도련 12-08 · js/clawroom.js · 기계 = js/clawgame.html) -->
                     <!-- 🙈 보고·듣기는 지금 숨겨 둬요 (코드는 그대로 · hidden 을 지우면 다시 보여요) -->
                     <button style="--mv-c: #ede7f9" class="svc-cat" type="button" hidden onclick="svcOpenCat('watch')"><span class="svc-cat-icon">🎧</span><b>보고·듣기</b><small>음악 · 이야기 · 영상</small></button>
                     <button style="--mv-c: #fde2e7" class="svc-cat" type="button" data-ico="letter" data-place="post" onclick="svcOpenCat('together')"><span class="svc-cat-icon">💌</span><b>우체통</b><small>편지 · 건의함</small></button>
@@ -785,13 +787,14 @@
     <script src="js/gdtry.js?v=af242c6df8"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=6b290e83f3"></script>
-    <script src="js/desk.js?v=dcadfbfe4b"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/desk.js?v=7943c4cc90"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/deskdrawer.js?v=a4d1002868"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskbag.js?v=89fab2d153"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskbag.js?v=c25e58ab68"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskvol.js?v=c56c9ccbec"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=bfbb87ee72"></script>
     <script src="js/aquarium.js?v=3868f48dbe"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
+    <script src="js/clawroom.js?v=d69e2e7227"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/roomexit.js?v=ec98a24acc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e6bb0fb319"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>

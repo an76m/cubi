@@ -27,13 +27,15 @@
         const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)
         const dkKindIc = it => dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${it.src}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
         const dkBagXY = (bg, n) => isFinite(+bg.x) && isFinite(+bg.y) ? [+bg.x, +bg.y] : [960 + [0, -300, 300, -600, 600][n % 5] + 41 * Math.floor(n / 5), 953 - 16 * Math.floor(n / 5)];
-        function deskBagAdd(L) {
+        function deskBagAdd(L, key) {                                        // key = 같은 봉투에 모으기 (🕹 인형뽑기 한 번 들어간 동안 · js/clawroom.js)
             if (!Array.isArray(L) || !L.length) return;
-            const B = dkBags(), at = B.map((b, i) => dkBagXY(b, i));             // 🛍️ 봉투는 끝없이 늘어요 (도련 10-30 : 정리는 다꾸러 마음 · 알림 없음)
+            const B = dkBags(), at = B.map((b, i) => dkBagXY(b, i));
+            const same = key && B.find(b => b.key === key);
+            if (same) { same.it = same.it.concat(L); dkBagsSet(B); deskBagsPaint(); return; }             // 🛍️ 봉투는 끝없이 늘어요 (도련 10-30 : 정리는 다꾸러 마음 · 알림 없음)
             const SL = [960, 660, 1260, 360, 1560], free = (x, y) => !at.some(p => Math.abs(p[0] - x) < 126 && Math.abs(p[1] - y) < 69);
             let x = 960, y = 953;
             for (let r = 0; r < 40; r++) { const c = SL.map(v => [v + 41 * r, 953 - 16 * r]).find(([a, b]) => free(a, b)); if (c) { [x, y] = c; break; } }   // 비어 있는 자리부터 · 다 차면 조금씩 비켜서 겹쳐요
-            B.push({ t: Date.now(), it: L, x, y });
+            B.push(Object.assign({ t: Date.now(), it: L, x, y }, key ? { key: String(key).slice(0, 40) } : {}));
             dkBagsSet(B); deskBagsPaint();
         }
         function deskBagsPaint() {

@@ -649,6 +649,7 @@
             if (document.body.classList.contains('arc-on')) return 'game';
             if (document.body.classList.contains('gacha-on')) return 'gacha';
             if (document.body.classList.contains('aqua-on')) return 'aqua';   // 🐠 수족관 (js/aquarium.js)
+            if (document.body.classList.contains('claw-on')) return 'claw';   // 🕹 인형뽑기 (js/clawroom.js)
             if (document.body.classList.contains('cal-on')) return 'cal';
             if (document.body.classList.contains('bth-on')) return 'booth';   // 📸 포토부스 거리 (js/boothroom.js)
             if (document.body.classList.contains('sgb-on')) return 'share';   // 🌈 스티커 공유 (js/stickershare.js)
@@ -716,7 +717,7 @@
         const DKG_ITEMS = [['장소', () => deskMoveOpen()], ['설정', () => openSettingsMenu()]];   // 🌙 잠들기 = 왼쪽 아래 ⏻ 전원 버튼으로 옮겼어요 (도련 12-04 · js/roomexit.js rxPower)   // ⚙ 설정 = 예전 이동 창 왼쪽 위 '설정' 버튼 자리 (💻 📲 에선 이동 창에서 뺐어요 · 도련 11-23)
         DKM.deskMoveMenu = { items: DKG_ITEMS };
         window.DTM = DTM;  window.dtmToggle = dtmToggle;  window.dtmRun = dtmRun;
-        function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeAquaRoom) closeAquaRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
+        function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeAquaRoom) closeAquaRoom(); if (window.closeClawRoom) closeClawRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
         function deskGoRoom() {                                                  // 🚪 내 방 = 어디서든 내 방 문을 지나 책상으로 (도련 10-31 · 가게는 가게 연출 · 그 밖 = roomGo)
             dtmNext();                                                           // 🔽 돌아올 때마다 오른쪽 위 메뉴가 다음 것으로 (도련 11-01)
             if (window.shopSceneOn && shopSceneOn()) { shopSceneClose(); return; }
@@ -889,6 +890,13 @@
             return it;
         }
         const deskShopList = () => (window.prodShelf ? prodShelf('책상소품') : []).map(dkItemOf).filter(Boolean).map(d => ({ id: d.id, name: d.name, src: d.pic || d.src, wall: !!d.wall, kind: d.kind, kn: d.kn, ki: d.ki }));   // 🏪 샵 = 늘 서버 모습 · kind = 코너 칸 (js/basket.js)
+        /* 🕹 인형뽑기 상품 (js/clawroom.js) = 가게 '인형' (상품 폴더 맨 위 '인형' · 숨김) · 아직 없으면 기본상품점의 인형 종류 */
+        window.deskDollList = () => {
+            const rows = window.prodSrv ? prodSrv('책상소품') : [];
+            let L = rows.filter(x => x.P && x.P.가게 === '인형');
+            if (!L.length) L = rows.filter(x => x.P && !x.P.숨김 && ['doll', '인형'].includes(String((x.P.소품 || {}).kind || '')));
+            return L.map(dkItemOf).filter(Boolean).map(d => ({ id: d.id, name: d.name, src: d.pic || d.src }));
+        };
         /* 📦 소품 보관함 창 */
         /* 🗂 보관함 종류 칸 (도련 10-27 · 드라이브 종류 폴더와 같은 이름 : 서랍장 · 시계 · 책꽂이 … · 많아져도 찾기 쉽게) : 가진 종류만 · [이름 개수] */
         const dkKinds = () => [...new Set(Object.keys(DESK_KINDS).concat(DESK_ITEMS.map(d => d.kind)))];   // 🆕 새 종류도 (도련 11-06 · js/deskdef.js)
