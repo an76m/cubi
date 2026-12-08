@@ -107,6 +107,16 @@
         + `<g fill="#ff9fb8"><circle cx="10.2" cy="12.5" r="1.4"/><circle cx="19.3" cy="21.5" r="1.4"/><circle cx="29.3" cy="12.5" r="1.4"/><circle cx="10.2" cy="31" r="1.4"/><circle cx="29.3" cy="31" r="1.4"/></g></g>`
         + `<path d="M23 31.5l13-13 3.6 3.6-13 13-5 1.4z" fill="#c9b6ff" ${K}/><path d="M36 18.5l2.1-2.1a1.8 1.8 0 0 1 2.5 0l1.1 1.1a1.8 1.8 0 0 1 0 2.5l-2.1 2.1" fill="#ff9fb8" ${K}/>`
         + plus;
+    /* 🚪 내 방 · 🕹 인형뽑기 · 🧳 여행 (도련 12-08 '이모지 같아 · 다른 아이콘처럼 이쁘게') */
+    ICON.room = `<rect x="12" y="6" width="24" height="36" rx="3.5" fill="#f6c9a8" ${K}/><rect x="16" y="18.5" width="16" height="9.5" rx="2" fill="#fde3cf" ${K}/><rect x="16" y="31" width="16" height="7.5" rx="2" fill="#fde3cf" ${K}/>`
+        + `<path d="${heart(24, 9.6, .5)}" fill="#ff9fb8" ${K}/><circle cx="30.5" cy="29.6" r="1.9" fill="#ffd36b" ${K}/><path d="M8 42h32" ${S}/>`;
+    ICON.claw = `<rect x="9" y="5.5" width="30" height="8" rx="3.5" fill="#ff9fb8" ${K}/><g fill="#fff">${[14, 19, 24, 29, 34].map(x => `<circle cx="${x}" cy="9.5" r="1.2"/>`).join('')}</g>`
+        + `<rect x="11" y="13.5" width="26" height="18" fill="#e3f4ff" ${K}/><path d="M24 13.5v5" ${S}/><rect x="21.3" y="18.3" width="5.4" height="3.6" rx="1.2" fill="#fff" ${K}/><path d="M22.3 22l-2.6 3.6M25.7 22l2.6 3.6" ${S}/>`
+        + `<circle cx="17.5" cy="28.6" r="2.9" fill="#ffb4c8" ${K}/><circle cx="23.6" cy="29" r="2.5" fill="#fff1a6" ${K}/><circle cx="30.8" cy="28.7" r="2.8" fill="#b9e6d3" ${K}/><path d="M14.5 17.5l2.4-1.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
+        + `<rect x="9" y="31.5" width="30" height="11" rx="2.5" fill="#ffc6d6" ${K}/><rect x="27" y="34.5" width="8.5" height="5" rx="1.3" fill="${INK}"/><path d="M15 40.2v-2.6" ${S}/><circle cx="15" cy="36.9" r="1.9" fill="#ff8fab" ${K}/>`;
+    ICON.trip = `<path d="M19 13v-3.2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V13" fill="none" ${K}/><rect x="8.5" y="13" width="31" height="25" rx="4.5" fill="#b9e6d3" ${K}/>`
+        + `<path d="M16.5 13v25M31.5 13v25" stroke="#7fc8ad" stroke-width="2.6"/><path d="${heart(24, 21.6, .62)}" fill="#ff9fb8" ${K}/>${spark(34.5, 31, 3.6, '#ffe08f')}`
+        + `<circle cx="13.5" cy="31.5" r="2.6" fill="#fff" ${K}/><circle cx="14" cy="40.5" r="2" fill="#fff" ${K}/><circle cx="34" cy="40.5" r="2" fill="#fff" ${K}/>`;
     const svg = k => `<svg class="dk-ico" viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
     const ROT = [-5, 3, -2, 4, -3, 2, -4, 5, -1, 3, -3, 2];
 
@@ -115,7 +125,7 @@
         '이모지': 'emoji', '계절 스티커': 'season', '캡슐스티커': 'caps', '마스킹테이프': 'tape', '조각스티커': 'piece', '씰스티커': 'seal', '모조지스티커': 'paper', '속지': 'leaf', '메모지': 'memo', '떡메모지': 'tteok',
         '포토부스': 'booth', '사진찍기': 'cam', '사진고르기': 'pick', '사진찍어 만들기': 'cam', '조각스티커 만들기': 'piece', '씰스티커 만들기': 'seal', '모조지스티커 만들기': 'paper', '앨범골라 만들기': 'pick', '글씨 스티커': 'text', '글씨스티커 만들기': 'text', '마스킹테이프 만들기': 'tapemk', '속지 만들기': 'leafmk', '떡메모지 만들기': 'tteokmk',
         '내 서랍': 'drawer', '기본상품점': 'shelf', '내 바구니': 'basket', '다이어리 고르기': 'diary', '다이어리': 'dybook', '노트': 'note', '바인더': 'binder', '페이지노트': 'note', '페이지바인더': 'binder', '표지 꾸미기': 'cover', '페이지': 'leaf', '배경지 만들기': 'patmk', '배경지': 'cloud', '이미지로 배경지': 'pick', '그려서 배경지': 'brush',
-        '펫 키우기': 'paw',
+        '펫 키우기': 'paw', '내 방': 'room', '인형뽑기': 'claw', '여행': 'trip',
         '말랑달콤 저금통': 'piggy', '말랑달콤 배경화면': 'wall', '말랑달콤 문구점': 'shop',
         '출석 도장판': 'cal', '문방구 캡슐기계': 'gift', '생리 달력': 'calheart', 'D-day': 'dday',
         '포춘카드': 'card', '꿈해몽': 'moon', '토정비결': 'scroll', '이름 궁합': 'hearts', '심리테스트': 'mind',
