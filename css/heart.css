@@ -52,11 +52,17 @@ body:has(#roomExit.on) .ht-pill { display: none; }
 @keyframes htCalcPop { from { opacity: 0; transform: scale(.6); } }
 @keyframes htCalcOut { to { opacity: 0; transform: scale(.8) translateY(20px); } }
 @media (prefers-reduced-motion: reduce) { .ht-calc, .ht-calc-dim, .ht-calc-row b.pop { animation: none; } }
-/* 👋 처음 안내 (js/welcome.js · 확인 창 showMsg 안) */
+/* ❓ 도움말 두 칸 (js/news.js · 💗 할 수 있는 것 · 📖 사용법) · 👋 처음 안내 = '할 수 있는 것' 칸 (js/welcome.js) */
+.nw-subs { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; justify-content: center; padding: 2px 0 10px; background: #fffaf6; }
+.nw-sub { padding: 7px 16px; border: 2px solid #ffd0de; border-radius: 16px; background: #fff; color: #7a4a5e; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.nw-sub.on { border-color: #ff9bb9; background: #ff9bb9; color: #fff; }
 .wc-box { text-align: left; }
-.wc-title { display: block; text-align: center; color: #c2416f; font-size: 19px; }
-.wc-sub { display: block; margin: 2px 0 8px; text-align: center; color: #9a7a84; font-size: 13px; }
-.wc-list { margin: 0; padding-left: 26px; max-height: 52vh; overflow-y: auto; color: #5d4650; font-size: 14px; line-height: 1.55; }
-.wc-list li { margin: 2px 0; }
+.wc-title { display: block; text-align: center; color: #c2416f; font-size: 20px; }
+.wc-sub { display: block; margin: 2px 0 10px; text-align: center; color: #9a7a84; font-size: 13px; }
+.wc-list { margin: 0; padding-left: 30px; color: #5d4650; font-size: 15px; line-height: 1.65; }
+.wc-list li { margin: 3px 0; }
 .wc-list li::marker { color: #e2457b; font-weight: 800; }
-.wc-last { margin: 10px 0 0; padding: 8px 10px; border-radius: 12px; background: #ffe6ef; color: #7b3a52; font-size: 14px; line-height: 1.45; }
+.wc-again, .wc-last { margin: 12px 0 0; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.wc-again { background: #eef6ff; color: #3e5a7a; }
+.wc-last { background: #ffe6ef; color: #7b3a52; }
+html.is-phone .wc-list { padding-left: 24px; font-size: 14px; }
