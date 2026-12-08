@@ -94,7 +94,6 @@
                 lbTab('in'); lbLoad();
             }
             if (v === 'fb') {
-                if (typeof warmServer === 'function' && typeof FEEDBACK_SCRIPT_URL !== 'undefined') warmServer(FEEDBACK_SCRIPT_URL);
                 prBorrow(prq('prFbIn'), prq('feedbackModal'), ['#feedbackInput', '.feedback-count', '#feedbackSendBtn']);
             }
             prShow(v);
