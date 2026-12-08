@@ -166,7 +166,7 @@ const metalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: .8
 const hubMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: .4, roughness: .3 });
 const rubberMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: .85, metalness: .05 });
 const ANCHOR_Y = 4.0;
-const C = { x: START.x, z: START.z, hubY: 3.45, maxY: 3.45, minY: 1.0, phase: 'IDLE', timer: 0, touchT: 0, loaded: false,
+const C = { x: START.x, z: START.z, hubY: 3.2, maxY: 3.2, minY: 1.0, phase: 'IDLE', timer: 0, touchT: 0, loaded: false,
   swingX: 0, swingZ: 0, swingVelX: 0, swingVelZ: 0, prevX: START.x, prevZ: START.z, velX: 0, velZ: 0,
   hubPos: new THREE.Vector3(START.x, 3.45, START.z), hubQuat: new THREE.Quaternion() };
 
@@ -249,13 +249,14 @@ function drive(b, x, y, z, q, h) {
 const _tp = new THREE.Vector3(), _tq = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _qt = new THREE.Quaternion(), _lp = new THREE.Vector3(), _e = new THREE.Euler(), _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);
 // 🎢 흔들리는 진자 (출발 · 멈춤 = 출렁 · 인형을 들면 더)
 function pendulum(dt) {
-  const vx = (C.x - C.prevX) / dt, vz = (C.z - C.prevZ) / dt, ax = THREE.MathUtils.clamp((vx - C.velX) / dt, -22, 22), az = THREE.MathUtils.clamp((vz - C.velZ) / dt, -22, 22);
+  /* 🎢 많이 흔들려요 (도련 12-08 '화살표로 움직이면 집게가 많이 흔들렸으면') : 기계 머리가 출발 · 멈출 때 바뀐 속도만큼 집게가 뒤로 처졌다 앞으로 쏠려요 (가속도를 깎지 않고 그대로) */
+  const vx = (C.x - C.prevX) / dt, vz = (C.z - C.prevZ) / dt, dvx = vx - C.velX, dvz = vz - C.velZ;
   C.prevX = C.x; C.prevZ = C.z; C.velX = vx; C.velZ = vz;
-  const L = Math.max(.45, ANCHOR_Y - C.hubY), g = 14, damp = C.phase === 'CLOSING' ? 3.2 : 1.55, sens = swing() * (C.loaded ? 1.35 : 1);
-  C.swingVelX += (-(g / L) * Math.sin(C.swingX) - damp * C.swingVelX - (ax / L) * Math.cos(C.swingX) * .55 * sens) * dt;
-  C.swingVelZ += (-(g / L) * Math.sin(C.swingZ) - damp * C.swingVelZ - (az / L) * Math.cos(C.swingZ) * .55 * sens) * dt;
+  const L = Math.max(.45, ANCHOR_Y - C.hubY), g = 14, damp = C.phase === 'CLOSING' ? 3.2 : C.phase === 'IDLE' ? .7 : 1.1, sens = swing() * (C.loaded ? 1.35 : 1), K = 1.05;
+  C.swingVelX += (-(g / L) * Math.sin(C.swingX) - damp * C.swingVelX) * dt - (dvx / L) * Math.cos(C.swingX) * K * sens;
+  C.swingVelZ += (-(g / L) * Math.sin(C.swingZ) - damp * C.swingVelZ) * dt - (dvz / L) * Math.cos(C.swingZ) * K * sens;
   C.swingX += C.swingVelX * dt; C.swingZ += C.swingVelZ * dt;
-  for (const k of ['X', 'Z']) if (Math.abs(C['swing' + k]) > .42) { C['swing' + k] = Math.sign(C['swing' + k]) * .42; C['swingVel' + k] *= -.3; }
+  for (const k of ['X', 'Z']) if (Math.abs(C['swing' + k]) > .7) { C['swing' + k] = Math.sign(C['swing' + k]) * .7; C['swingVel' + k] *= -.4; }
   C.hubPos.set(C.x + Math.sin(C.swingX) * L, ANCHOR_Y - Math.cos(C.swingX) * Math.cos(C.swingZ) * L, C.z + Math.sin(C.swingZ) * L);
   _e.set(-C.swingZ, 0, C.swingX, 'XYZ'); C.hubQuat.setFromEuler(_e);
 }
@@ -426,7 +427,7 @@ function play(dt) {
       let mx = 0, mz = 0; if (keys.has('right')) { mx += r.x; mz += r.z; } if (keys.has('left')) { mx -= r.x; mz -= r.z; } if (keys.has('up')) { mx += f.x; mz += f.z; } if (keys.has('down')) { mx -= f.x; mz -= f.z; }
       const m = Math.hypot(mx, mz); if (m > 0) { C.x += mx / m * sp; C.z += mz / m * sp; }
     }
-    C.x = Math.max(-IX + .45, Math.min(IX - .45, C.x)); C.z = Math.max(-IZ + .45, Math.min(IZ - .45, C.z));
+    C.x = Math.max(-IX + .6, Math.min(IX - .6, C.x)); C.z = Math.max(-IZ + .6, Math.min(IZ - .6, C.z));   // 흔들려도 유리 밖으로 안 나가게
     for (const p of prongs) p.angle = toward(p.angle, ANG.idle, dt * 1.5);
   } else if (C.phase === 'DESCENDING') {                            // 첨부 코드처럼 = 활짝 벌리고 바닥 근처까지 쭉 내려가요
     for (const p of prongs) p.angle += (ANG.open - p.angle) * Math.min(1, dt * 8);
