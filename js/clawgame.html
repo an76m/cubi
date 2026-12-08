@@ -82,7 +82,7 @@
 </div>
 <button id="go">⬇<br>내리기</button>
 <div id="win"><canvas id="fx"></canvas><div class="wbox"><div class="rays"></div><div class="cap"><div class="ctop"></div><div class="cband"></div><div class="cbot"></div></div><div class="doll"></div><div class="wmsg"></div><button id="wok" type="button">좋아요!</button></div></div>
-<div id="tip">방향키 · 화살표 = 집게 이동 · 스페이스 / 내리기 = 집기 · 화면 끌기 = 살짝 돌려 보기</div>
+<div id="tip">방향키 · 화살표 = 집게 이동 (보는 쪽 기준) · 스페이스 / 내리기 = 집기 · 끌기 = 빙 돌려 보기 · 휠 · 두 손가락 = 가까이 · 오른쪽 끌기 = 옮겨 보기</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -105,8 +105,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
 camera.position.set(0, 3.6, 9.2);
 const orbit = new OrbitControls(camera, cv);
-orbit.target.set(0, 1.9, 0); orbit.enablePan = false; orbit.enableDamping = true;
-orbit.minAzimuthAngle = -.55; orbit.maxAzimuthAngle = .55; orbit.minPolarAngle = .9; orbit.maxPolarAngle = 1.55; orbit.minDistance = 6; orbit.maxDistance = 12;
+orbit.target.set(0, 1.9, 0); orbit.enableDamping = true;                      // 🎥 제약 없이 (도련 12-08) = 빙 돌기 · 위아래 · 가까이 · 멀리 · 옮겨 보기 (두 손가락 · 오른쪽 끌기)
+orbit.minDistance = 2.5; orbit.maxDistance = 22; orbit.screenSpacePanning = true;
 
 scene.add(new THREE.HemisphereLight(0xfff4f8, 0xf3d2df, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2.5, 7, 4); sun.castShadow = true;
@@ -420,7 +420,12 @@ function play(dt) {
   const grip = pow(), sp = 1.6 * dt;
   C.loaded = (C.phase === 'ASCENDING' || C.phase === 'RETURNING') && touch.p.some(Boolean);
   if (C.phase === 'IDLE') {
-    if (keys.has('left')) C.x -= sp; if (keys.has('right')) C.x += sp; if (keys.has('up')) C.z -= sp; if (keys.has('down')) C.z += sp;
+    { // 🎥 화면 기준으로 움직여요 (뒤로 돌아가서 봐도 ▶ = 화면 오른쪽 · ▲ = 화면 안쪽)
+      const f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 1e-6) f.set(0, 0, -1); f.normalize();
+      const r = new THREE.Vector3(-f.z, 0, f.x);
+      let mx = 0, mz = 0; if (keys.has('right')) { mx += r.x; mz += r.z; } if (keys.has('left')) { mx -= r.x; mz -= r.z; } if (keys.has('up')) { mx += f.x; mz += f.z; } if (keys.has('down')) { mx -= f.x; mz -= f.z; }
+      const m = Math.hypot(mx, mz); if (m > 0) { C.x += mx / m * sp; C.z += mz / m * sp; }
+    }
     C.x = Math.max(-IX + .45, Math.min(IX - .45, C.x)); C.z = Math.max(-IZ + .45, Math.min(IZ - .45, C.z));
     for (const p of prongs) p.angle = toward(p.angle, ANG.idle, dt * 1.5);
   } else if (C.phase === 'DESCENDING') {                            // 첨부 코드처럼 = 활짝 벌리고 바닥 근처까지 쭉 내려가요
