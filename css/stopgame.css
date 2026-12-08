@@ -1,0 +1,37 @@
+/* ⏱️ 10초 맞추기 장소 (js/stopgame.js · 도련 12-09) */
+.stop-room { position: fixed; inset: 0; z-index: 1500; display: none; overflow-y: auto; background: #fdf1f4 radial-gradient(circle at 20% 10%, #fff 0 6%, transparent 7%) 0 0 / 60px 60px; color: #6b3a4a; font-family: 'Jua', var(--system-font, sans-serif); user-select: none; -webkit-user-select: none; }
+.stop-room.show { display: block; animation: crIn .25s ease both; }
+.stop-go { position: absolute; right: 18px; top: 14px; z-index: 2; }
+.sg-wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 12px 30px; }
+.sg-h { margin: 0; font-size: 24px; }
+.sg-sub { margin: -6px 0 0; font-size: 14px; color: #9a6a7a; }
+.sg-watch { position: relative; width: min(320px, 82vw); aspect-ratio: 1 / 1.12; }
+.sg-crown { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 56px; height: 30px; border: 3px solid #6b3a4a; border-radius: 12px 12px 6px 6px; background: #ffd0de; }
+.sg-face { position: absolute; bottom: 0; width: 100%; aspect-ratio: 1; border: 5px solid #6b3a4a; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe6ef 70%);
+    box-shadow: 0 8px 0 #6b3a4a, 0 18px 30px rgba(120, 60, 80, .25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow: hidden; }
+.sg-ring { position: absolute; inset: 14px; border-radius: 50%; border: 3px dashed #f6b8cc; }
+.sg-goal { font-size: 15px; color: #b07a8a; }
+.sg-num { font-size: clamp(60px, 20vw, 92px); font-weight: 400; line-height: 1; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+.sg-num.hide { color: transparent; text-shadow: 0 0 18px rgba(107, 58, 74, .45); }
+.sg-num.hit { color: #e2457b; animation: sgBeat .6s cubic-bezier(.3, 1.6, .5, 1); }
+.sg-num.near { color: #e38a2b; }
+@keyframes sgBeat { 40% { transform: scale(1.25); } }
+.sg-verdict { min-height: 26px; font-size: 19px; }
+.sg-btn { width: min(320px, 82vw); height: 84px; border: 4px solid #6b3a4a; border-radius: 26px; background: linear-gradient(#ffc4d6, #ff9bb9); color: #fff; font: inherit; font-size: 30px;
+    text-shadow: 0 2px 0 #6b3a4a; box-shadow: 0 7px 0 #6b3a4a; cursor: pointer; touch-action: manipulation; }
+.sg-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #6b3a4a; }
+.sg-btn.stop { background: linear-gradient(#ffe08a, #ffc94a); }
+.sg-opt { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border: 2px solid #ffd0de; border-radius: 14px; background: #fff; font-size: 14px; }
+.sg-board { width: min(320px, 82vw); padding: 10px 14px; border: 3px solid #ffd0de; border-radius: 18px; background: #fff; }
+.sg-bh { display: block; margin-bottom: 6px; font-size: 16px; }
+.sg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; font-size: 13px; color: #9a6a7a; }
+.sg-stats b { display: block; font-size: 22px; color: #6b3a4a; }
+.sg-hist { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.sg-hist span { padding: 2px 7px; border-radius: 10px; background: #f6eef1; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sg-hist span.hit { background: #e2457b; color: #fff; }
+.sg-hist span.near { background: #ffe3b8; }
+.sg-burst { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.sg-burst i { position: absolute; left: 50%; top: 40%; width: 12px; height: 12px; border-radius: 50%; animation: sgFly 1.1s ease-out forwards; }
+@keyframes sgFly { to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+@media (max-width: 640px) { .stop-go { right: 12px; top: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sg-num.hit, .sg-burst i { animation: none; } }

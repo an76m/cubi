@@ -117,6 +117,10 @@
     ICON.trip = `<path d="M19 13v-3.2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V13" fill="none" ${K}/><rect x="8.5" y="13" width="31" height="25" rx="4.5" fill="#b9e6d3" ${K}/>`
         + `<path d="M16.5 13v25M31.5 13v25" stroke="#7fc8ad" stroke-width="2.6"/><path d="${heart(24, 21.6, .62)}" fill="#ff9fb8" ${K}/>${spark(34.5, 31, 3.6, '#ffe08f')}`
         + `<circle cx="13.5" cy="31.5" r="2.6" fill="#fff" ${K}/><circle cx="14" cy="40.5" r="2" fill="#fff" ${K}/><circle cx="34" cy="40.5" r="2" fill="#fff" ${K}/>`;
+    /* ⏱️ 10초 맞추기 (도련 12-09) */
+    ICON.stop = `<rect x="20" y="4.5" width="8" height="5" rx="1.6" fill="#ff9fb8" ${K}/><path d="M24 9.5v3" ${S}/><path d="M35.5 13.5l2.6-2.6" ${S}/>`
+        + `<circle cx="24" cy="27" r="14.5" fill="#fff6cf" ${K}/><circle cx="24" cy="27" r="10.5" fill="#fff" stroke="#ffc6d6" stroke-width="2.2" stroke-dasharray="2.4 2.6"/>`
+        + `<path d="M24 27V19.5" ${S}/><path d="M24 27l5 3" ${S}/><circle cx="24" cy="27" r="1.9" fill="#ff8fab" ${K}/>${spark(37.5, 38.5, 3.4, '#ffe08f')}`;
     const svg = k => `<svg class="dk-ico" viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
     const ROT = [-5, 3, -2, 4, -3, 2, -4, 5, -1, 3, -3, 2];
 
@@ -125,7 +129,7 @@
         '이모지': 'emoji', '계절 스티커': 'season', '캡슐스티커': 'caps', '마스킹테이프': 'tape', '조각스티커': 'piece', '씰스티커': 'seal', '모조지스티커': 'paper', '속지': 'leaf', '메모지': 'memo', '떡메모지': 'tteok',
         '포토부스': 'booth', '사진찍기': 'cam', '사진고르기': 'pick', '사진찍어 만들기': 'cam', '조각스티커 만들기': 'piece', '씰스티커 만들기': 'seal', '모조지스티커 만들기': 'paper', '앨범골라 만들기': 'pick', '글씨 스티커': 'text', '글씨스티커 만들기': 'text', '마스킹테이프 만들기': 'tapemk', '속지 만들기': 'leafmk', '떡메모지 만들기': 'tteokmk',
         '내 서랍': 'drawer', '기본상품점': 'shelf', '내 바구니': 'basket', '다이어리 고르기': 'diary', '다이어리': 'dybook', '노트': 'note', '바인더': 'binder', '페이지노트': 'note', '페이지바인더': 'binder', '표지 꾸미기': 'cover', '페이지': 'leaf', '배경지 만들기': 'patmk', '배경지': 'cloud', '이미지로 배경지': 'pick', '그려서 배경지': 'brush',
-        '펫 키우기': 'paw', '내 방': 'room', '인형뽑기': 'claw', '여행': 'trip',
+        '펫 키우기': 'paw', '내 방': 'room', '인형뽑기': 'claw', '여행': 'trip', '10초 맞추기': 'stop',
         '말랑달콤 저금통': 'piggy', '말랑달콤 배경화면': 'wall', '말랑달콤 문구점': 'shop',
         '출석 도장판': 'cal', '문방구 캡슐기계': 'gift', '생리 달력': 'calheart', 'D-day': 'dday',
         '포춘카드': 'card', '꿈해몽': 'moon', '토정비결': 'scroll', '이름 궁합': 'hearts', '심리테스트': 'mind',
