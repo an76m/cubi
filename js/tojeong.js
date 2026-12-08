@@ -249,6 +249,7 @@
                     : e.message === 'future' ? '운세를 볼 해보다 늦게 태어난 날짜예요.' : '이 날짜는 운세를 계산할 수 없어요.');
                 return;
             }
+            if (window.heartUse && !await heartUse('tojeong', `${g.year}년 토정비결`, 'tj:' + [b.y, b.m, b.d, b.solar ? 1 : 0, b.leap ? 1 : 0, g.year].join('-'), 'year')) return;   // 💗 하트 3 (같은 생일 · 같은 해 = 그해 내내 공짜 · js/heart.js)
             prefSet(TJ_BIRTH_KEY, TJ_BIRTH_LOCAL, b);
             tj.last = { g, r: tjRead(g) };
             const box = tq('tjResult'), L = tj.last;      // ✨ 괘를 짓는 연출 (js/ritual.js)

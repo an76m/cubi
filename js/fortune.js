@@ -109,7 +109,11 @@
         function fcAgain() { fcReset(); }
 
         /* 1. 시작 → 마음속 질문 떠올리기 (이때 서버에 미리 카드를 받아 둬요) */
-        function fcStart() {
+        async function fcStart() {
+            if (fc.stage === 'think' || fc.paying) return;
+            fc.paying = true; let ok = true;
+            try { if (window.heartUse) ok = !!await heartUse('fortune', '포춘카드'); } finally { fc.paying = false; }   // 💗 하트 1 (뽑을 때마다 · js/heart.js)
+            if (!ok) return;
             fcSound();
             fc.stage = 'think';
             fc.req = fcRequest();

@@ -84,6 +84,7 @@
         }
         async function psyThink() {
             const t = psy.test, sc = t.r.map(() => 0);
+            if (window.heartUse && !await heartUse('psy', '심리테스트 결과', 'psy:' + t.id + ':' + psy.ans.join(''))) { document.querySelectorAll('#psyQ .on').forEach(b => b.classList.remove('on')); return; }   // 💗 하트 2 (문제를 다 풀고 결과를 열 때 · 같은 날 같은 답 = 공짜 · 취소 = 마지막 문제 그대로)
             let last = 0;
             psy.ans.forEach((k, i) => { const r = t.q[i][1][k][1]; sc[r]++; last = r; });
             const max = Math.max(...sc);

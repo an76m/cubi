@@ -136,6 +136,7 @@
             const text = dq('drText').value.trim();
             if (text.length < 2) { dq('drText').focus(); return; }
             try { await dmLoad(); } catch (e) { return; }
+            if (window.heartUse && !await heartUse('dream', '꿈해몽', 'dm:' + fnv32(text))) return;   // 💗 하트 1 (같은 날 같은 꿈 = 공짜 · js/heart.js)
             const hits = dmFind(text);
             dm.last = { text, hits, mood: dm.mood };
             dm.from = 'write';

@@ -9,7 +9,7 @@
        ❤확인 = 숫자가 남을 하트로 바뀌고 1초 안에 사라져요 (받기를 기다리지 않아요 · 다 못 받았으면 게이지) · 모자라면 확인이 흐려지고 '하트가 n개 모자라요'
        계산기가 떠 있는 동안 상품을 미리 받아 둬요 (pre · 메모리에만 · 취소 = 버려요 · js/basket.js shPre)
    - 💗 처음부터 = 맨 위 말랑달콤 폴더를 새로 만들 때 (첫 사용자 · 폴더를 지웠을 때 · js/drive.js getFolder) heartFresh = 랜덤박스 시트의 내 줄을 지우고 다시 50개
-   - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · heartFresh · 보이기 heartSet · 계산기 heartAsk */
+   - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · heartFresh · 보이기 heartSet · 계산기 heartAsk · 놀이 heartUse (값 HEART_PRICE.play) */
 (function () {
     /* ---------- 💗 값표 (한 자리 · 도련 12-08 · 종류 = 기본상품점 칸 SH_KINDS · 안쪽 = 소품 종류 · 문구 종류 · 다이어리 종류) ---------- */
     const HEART_PRICE = {
@@ -17,7 +17,8 @@
         gd: { pen: 1, clip: 1, tweez: 2, tape: 2, ruler: 2, knife: 2, scissors: 3, punch: 3, _: 2 },                  // ✏️ 문구 (필기구 · 집게 · 핀셋 · 양면테이프 · 자 · 칼 · 가위 · 펀칭기)
         desk: { basket: 3, pencup: 3, doll: 3, 인형: 3, clock: 3, peg: 3, lights: 4, lamp: 4, board: 4, riser: 4, taperack: 4, bookshelf: 4, wallshelf: 5, drawer: 6, tablet: 8,
             wallpaper: 5, desktop: 5, _: 4 },                                                                         // 🪑 책상 소품 · 🧱 벽지 · 🪵 책상판
-        tool: { dyb: 7, dyn: 5, pgb: 7, pgn: 5, dyr: 2, pgr: 2, bd: 4, rl: 3, _: 4 }                                   // 📔 날짜형 바인더 · 노트 · 페이지 바인더 · 노트 · 내지 · 📒 스티커 바인더 · 🤍 이형지북
+        tool: { dyb: 7, dyn: 5, pgb: 7, pgn: 5, dyr: 2, pgr: 2, bd: 4, rl: 3, _: 4 },                                  // 📔 날짜형 바인더 · 노트 · 페이지 바인더 · 노트 · 내지 · 📒 스티커 바인더 · 🤍 이형지북
+        play: { claw: 2, booth: 1, dream: 1, fortune: 1, tojeong: 3, psy: 2, name: 1 }                                 // 🎮 놀이 (도련 12-08) : 🕹 인형뽑기 한 판 · 📸 포토부스 스티커 · 🔮 타로카페 꿈해몽 · 포춘카드 · 토정비결 · 심리테스트 · 이름 궁합 (heartUse)
     };
     function heartPrice(kind, x) {
         const T = HEART_PRICE[kind]; if (T == null) return 0;
@@ -135,6 +136,24 @@
             ok.onclick = () => { if (ok.disabled) return; q('.ht-have em').textContent = have - n; q('.ht-have').classList.add('pop'); end(true, 550); };   // 가진 하트 → 남을 하트 · 1초 안에 사라져요
         });
     }
+    /* 🎮 놀이에 하트 쓰기 (도련 12-08 · 틀 하나) : key = HEART_PRICE.play · 계산기 → ❤확인 → 빼기 → { tid } (안 되면 null · 안내는 여기서)
+       once = 이미 본 결과 (같은 날 · span 'year' = 같은 해) 는 다시 볼 때 공짜 · 이 기기 기억 (malang_heart_seen) · tid 로 못 했을 때 heartRefund */
+    const SEEN_K = 'malang_heart_seen';
+    const seenTag = span => span === 'year' ? today().slice(0, 4) : today();
+    async function heartUse(key, what, once, span) {
+        const n = HEART_PRICE.play[key] || 0; if (!n) return { tid: '' };
+        const seen = (window.lsGet && lsGet(SEEN_K, null)) || {};
+        if (once && seen[once] === seenTag(span)) return { tid: '' };
+        if (!await heartAsk(n, what)) return null;
+        const r = await heartSpend(n, `${key}:${what || ''}`);
+        if (!r || !r.ok) { if (window.showMsg) showMsg(heartErrText(r)); return null; }
+        if (once && window.lsSet) {
+            const t = today(), y = t.slice(0, 4), o = {};
+            Object.keys(seen).forEach(k => { if (seen[k] === t || seen[k] === y) o[k] = seen[k]; });   // 지난 것은 버려요
+            o[once] = seenTag(span); lsSet(SEEN_K, o);
+        }
+        return r;
+    }
     /* 💗 처음부터 (맨 위 말랑달콤 폴더를 새로 만들었어요 · js/drive.js) : 랜덤박스 시트의 내 줄을 지우고 → 다시 읽으면 50개 */
     async function heartFresh() {
         if (!isLogin() || typeof gcForget !== 'function') return;
@@ -147,7 +166,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastAsk > 600000) heartWake(); });
 
-    Object.assign(window, { heartAsk, heartFresh, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
+    Object.assign(window, { heartAsk, heartUse, heartFresh, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

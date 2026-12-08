@@ -3,7 +3,7 @@
 <!-- 말랑달콤 다이어리 - js/clawgame.html
      🕹 인형뽑기 기계 (도련 12-08 · 시안 3 = 분홍 기계 + 첨부 갈고리 + 캡슐) : 장소 '인형뽑기' 창 안의 작은 창 (js/clawroom.js 가 열어요)
      - 엔진 = three.js 0.160 + cannon-es 0.20 (jsdelivr · 인터넷이 있어야 해요) · 물리 = 바닥 근처까지 내려가 오므리기 (첨부 코드 그대로)
-     - 앱과 말 : 앱 → cl-prizes { L: [{ id, name, src }] } (뽑을 수 있는 인형 = 상품 '인형' 가게) · 창 → cl-ready · cl-win { id } (캡슐이 출구로 = 그 인형) · 앱 → cl-say { m }
+     - 앱과 말 : 앱 → cl-prizes { L: [{ id, name, src }] } (뽑을 수 있는 인형 = 상품 '인형' 가게) · 창 → cl-ready · cl-win { id } (캡슐이 출구로 = 그 인형) · 앱 → cl-say { m } · 창 → cl-pay (⬇ 누름 = 하트 2) → 앱 → cl-paid { ok }
      - 캡슐 안 인형 = 출구로 나올 때 정해요 (보이는 얼굴은 꾸밈) · 축하 = 캡슐이 흔들 → 톡 열리며 반짝 → 그 인형 그림 -->
 <head>
 <meta charset="utf-8">
@@ -412,7 +412,16 @@ document.querySelectorAll('#pad button').forEach(b => {
   b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, off));
 });
 $('go').addEventListener('click', () => drop());
-function drop() { if (C.phase !== 'IDLE') return; setSt('DESCENDING'); sfxGo(); }
+/* 💗 한 판 = 앱에 하트를 물어요 (cl-pay → cl-paid { ok } · 앱 밖에서 열면 그냥) */
+let payWait = false;
+function drop() {
+  if (C.phase !== 'IDLE' || payWait) return;
+  if (parent === window) { setSt('DESCENDING'); sfxGo(); return; }
+  payWait = true; $('go').disabled = true; toApp({ t: 'cl-pay' });
+}
+addEventListener('message', e => { const d = e.data || {}; if (e.source !== parent || d.t !== 'cl-paid') return;
+  payWait = false; if (C.phase !== 'IDLE') return;
+  if (d.ok) { setSt('DESCENDING'); sfxGo(); } else $('go').disabled = false; });
 
 const ANG = { idle: .58, open: .72, shut: .06 };                   // 첨부 갈고리 각도 (클수록 벌어짐)
 const toward = (v, to, sp) => Math.abs(to - v) <= sp ? to : v + Math.sign(to - v) * sp;

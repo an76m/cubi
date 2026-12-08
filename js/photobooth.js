@@ -203,11 +203,13 @@
             if (typeof pelBake !== 'function' || typeof smAdd !== 'function') { comingSoon('🏷️ 씰스티커'); return; }
             pb.busy = true;
             const all = [...document.querySelectorAll('#boothRoom .pb-go')]; all.forEach(b => { b.disabled = true; });
+            let pay = null, made = false;
             try {
+                if (window.heartUse) { pay = await heartUse('booth', '포토부스 스티커'); if (!pay) return; }   // 💗 하트 1 (스티커로 만들 때만 · 다시 찍기 · 💾 내 기기에 저장 = 공짜 · 못 만들면 돌려줘요 · js/heart.js)
                 let src = pbOut();
                 if (k === 'paper') { if (!window.pmMakeSheet) { comingSoon('📄 모조지스티커'); return; } try { src = await pmMakeSheet([src]); } catch (e) { showMsg('모조지스티커를 만들지 못했어요.'); return; } }
                 else try { src = await pelBake(src); } catch (e) {}
-                const r = await smAdd(src, k);
+                const r = await smAdd(src, k); made = r === 'ok';
                 if (stick) {
                     smAddMsg(r, k, true); closeBooth();
                     if (r === 'ok' && window.bkOpenSheet && smAdd.last) bkOpenSheet(smAdd.last);   // 🎒 바구니에 넣은 종이를 바로 열어요 (js/basket.js)
@@ -215,7 +217,7 @@
                 }
                 if (r === 'ok') closeBooth();
                 smAddMsg(r, k, false);
-            } finally { pb.busy = false; all.forEach(b => { b.disabled = false; }); }
+            } finally { pb.busy = false; all.forEach(b => { b.disabled = false; }); if (pay && pay.tid && !made && window.heartRefund) heartRefund(pay.tid); }
         }
         function pbSave() {
             const a = document.createElement('a'), n = new Date();

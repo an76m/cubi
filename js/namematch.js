@@ -143,11 +143,12 @@
             nmq('nmRoom').scrollTop = 0;
         }
 
-        function nmStart() {
+        async function nmStart() {
             const clean = v => v.replace(/\s/g, '');
             const a = clean(nmq('nmA').value), b = clean(nmq('nmB').value);
             if (!a || !b) { (a ? nmq('nmB') : nmq('nmA')).focus(); return; }
             if (!/^[가-힣]+$/.test(a + b)) { return; }
+            if (window.heartUse && !await heartUse('name', '이름 궁합', 'nm:' + a + '|' + b + '|' + nm.rel)) return;   // 💗 하트 1 (같은 날 같은 이름 = 공짜 · js/heart.js)
             const r1 = nmCalc(a, b), r2 = nmCalc(b, a);
             const tier = NM_TIERS.find(t => r1.pct >= t.min), ti = NM_TIERS.indexOf(tier);
             const seed = nmSeed(a + '|' + b + '|' + nm.rel);

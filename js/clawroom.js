@@ -32,6 +32,11 @@
         const d = e.data;
         if (d.t === 'cl-ready') f.contentWindow.postMessage({ t: 'cl-prizes', L: prizes() }, '*');
         else if (d.t === 'cl-win' && d.id) clWin(String(d.id));
+        else if (d.t === 'cl-pay') {                                              // 💗 한 판 = 하트 2 (도련 12-08 · ⬇ 버튼을 누를 때 · 못 뽑아도 돌려주지 않아요 · js/heart.js heartUse)
+            const reply = ok => { try { f.contentWindow.postMessage({ t: 'cl-paid', ok }, '*'); } catch (x) {} };
+            if (!window.heartUse) { reply(true); return; }
+            heartUse('claw', '인형뽑기 한 판').then(r => reply(!!r), () => reply(false));
+        }
     }
     addEventListener('message', onMsg);
 
