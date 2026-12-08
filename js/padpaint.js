@@ -98,7 +98,7 @@
     }
     /* ================= 🌀 그림 → 벡터 (트레이싱 · 도련 11-29) ================= */
     const TR_M = { line: '✒️ 선', both: '✒️🎨 선 + 면', plain: '🎨 면' };   // 🌀 트레이싱 세 가지 (도련 12-01 '선 · 선+면 · 면' · 🤖 자동은 뺐어요 · 처음 = ✒️ 선 · 어느 방법이든 그림은 그대로 · 점 두는 곳만 달라요) · line = TraceLine only · both = TraceLine · plain = Trace1.run
-    const trNeed = () => jsNeed('trace');   // 🌀 엔진 한 벌 = 쓸 때만 (js/util.js JS_LAZY trace · 도구/그림트레이싱 html 도 이 파일을 넣어요)
+    const trNeed = () => jsNeed('trace');   // 🌀 엔진 한 벌 = 쓸 때만 (js/util.js JS_LAZY trace · 도구/AI도구/그림트레이싱 html 도 이 파일을 넣어요)
     const pathD = s => { const a = s.pts; if (!a.length) return ''; const P2 = q => `${n1(q.x)} ${n1(q.y)}`, seg = (u, v) => `C${P2(u.ho || u)} ${P2(v.hi || v)} ${P2(v)}`; let d = 'M' + P2(a[0]); for (let i = 1; i < a.length; i++) d += seg(a[i - 1], a[i]); if (a.length === 1) d += 'l0 0'; if (s.closed && a.length > 1) d += seg(a[a.length - 1], a[0]) + 'Z'; return d; };
     function trDoc(L) {                                                         // 트레이싱 레이어 → 그림 json (선 = 막 · 페인트 표시) · 화면 칠 · 저장 svg 칠이 같이
         const lines = []; L.shapes.forEach(s => { if (s.k !== 'path' || !s.pts.length) return; if (s.h) lines.push({ d: pathD(s), h: 1 }); else if (s.stroke && s.sw > 0) lines.push(Object.assign({ d: pathD(s), w: s.sw }, s.z ? { z: 1 } : {})); });

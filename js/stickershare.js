@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/stickershare.js
    🌈 스티커 공유 (장소 → 🌈 스티커 공유 · 도련 11-29) : 내가 만든 스티커를 올리고 · 다른 사람이 올린 스티커를 썸네일로 보고 받아요
-   - 서버 = Cloudflare (도구/스티커공유서버 · Workers + Durable Objects + R2 · 내보내기 트래픽 무료) · 주소 SGB_URL
+   - 서버 = Cloudflare (도구/말랑달콤서버 share.js · Workers + Durable Objects · 카드 등록 없이) · 주소 SGB_URL
    - 묶음 = 📤 공유 파일과 같은 공용 포장 (js/itemshare.js ishStickerItems · ishPack · ishReceive) → 받으면 그 사람의 새 1개 · 같은 묶음은 한 번만
    - 🔍 둘러보기 = 누구나 · 최신부터 30개씩 (썸네일 · 이름 · 만든 사람 · 장 수) · 📥 받기 = 구글 로그인만 (도련 11-29) · 내가 올린 것도 받아요 (다 쓴 칸 채우기 · 같은 묶음은 한 번)
    - ⭐ 별 주기 (도련 11-29 '기분 안 나쁘게 반응') = 구글 로그인 + 받은 사람만 · 한 번 · 내 것엔 없어요 · 별 수는 📤 내 공유에서 올린 사람만 봐요
@@ -8,7 +8,7 @@
    - 🚩 신고 (3번이면 서버가 숨겨요 · 관리 = 서버 주소/admin)
    - 🧪 시험 = localhost 에서 window.SGB_URL_TEST · SGB_TOK_TEST (tests/t_stkshare.py · 서버는 wrangler dev) */
 
-        const SGB_URL = 'https://malang-share.podcast20260131.workers.dev';
+        const SGB_URL = 'https://malang-server.podcast20260131.workers.dev/share';   // 말랑달콤 서버 /share (도련 12-09 '서버 하나로' · 예전 malang-share)
         const sgbLocal = () => typeof FT_LOCAL !== 'undefined' && FT_LOCAL;
         const sgbUrl = () => (sgbLocal() && window.SGB_URL_TEST) || SGB_URL;
         const sgbGoogle = () => (sgbLocal() && !!window.SGB_TOK_TEST) || (typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local);

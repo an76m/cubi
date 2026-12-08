@@ -86,7 +86,7 @@
             pelKeep();
         }
         /* 🗺️ 시트 한 장 배치 그대로 (L.b = 그림마다 [x, y, w, h] 시트 대비 0~1) : 흰 종이 BH 높이 · 스티커 s 배 */
-        const PEL_SHEET_H = 644;                                             // A6 시트 세로 148mm = 644px (스티커 그림 기준 · 도구/스티커정리/4_시트그대로.py 와 같아요 · 띄울 때 × dyImgK)
+        const PEL_SHEET_H = 644;                                             // A6 시트 세로 148mm = 644px (스티커 그림 기준 · 도구/AI도구/스티커정리/4_시트그대로.py 와 같아요 · 띄울 때 × dyImgK)
         function pelLaySheet(cx, cy, BH, s) {
             const S = pelS, BW = BH * S.L.r;
             S.board = { cx, cy, w: BW, h: BH, sheet: 1 };

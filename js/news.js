@@ -3,10 +3,10 @@
    - 넓은 단독 창 #newsModal · 설정에서 고른 것 하나만 보여요 (← 설정 X) · openNews('log' | 'help', 'can' | 'how') · ❓ 도움말 안 = 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
    - 글은 짧게 (한 줄 · 단답형) · 날짜를 적어요
    - ⚠ 작업일지 = 노력을 보여 주는 글이에요 (실제 작업 그대로 아님) · 적으면 안 되는 것 : 상황판 · 비밀번호 · 숨겨 둔 기능 · 보이지 않는 폴더 · 서버 · 보안 · 시험 도구 · 남의 이름
-   - 작업일지는 worklog.json (도구/작업일지/작업일지만들기.py · 01 '📢 소식 글' 규칙) */
+   - 작업일지는 worklog.json (도구/AI도구/작업일지/작업일지만들기.py · 01 '📢 소식 글' 규칙) */
 (function () {
     /* 🛠 작업일지 = 작업양을 보여 주는 글 (읽으라고가 아니라 · 스크롤을 한참 · 도련 12-07)
-       worklog.json = 도구/작업일지/작업일지만들기.py 가 02_작업기록.md 에서 민감한 것을 빼고 만들어요 · 창을 열 때만 받아요 */
+       worklog.json = 도구/AI도구/작업일지/작업일지만들기.py 가 02_작업기록.md 에서 민감한 것을 빼고 만들어요 · 창을 열 때만 받아요 */
     let LOG = null;
     const logLoad = () => LOG ? Promise.resolve(LOG) : fetch('worklog.json?v=' + ((document.querySelector('meta[name=app-version]') || {}).content || ''))
         .then(r => r.ok ? r.json() : []).catch(() => []).then(j => (LOG = j));

@@ -307,9 +307,9 @@
         function openRandomBox() { if (typeof openGacha === 'function') openGacha(); else comingSoon('🎁 문방구 캡슐기계'); }   // js/gacha.js
 
         /* =====================================================================
-           💌 건의함 : 작성한 내용을 말랑 API 서버로 전송 (도련 12-09 · 예전 구글 앱스크립트 → Cloudflare · 도구/말랑API · 📋 관리판에서 읽어요)
+           💌 건의함 : 작성한 내용을 말랑달콤 서버로 전송 (도련 12-09 · 예전 구글 앱스크립트 → Cloudflare · 도구/말랑달콤서버 · 🎛 관리센터에서 읽어요)
            ===================================================================== */
-        const FEEDBACK_API_URL = 'https://malang-api.podcast20260131.workers.dev/fb';
+        const FEEDBACK_API_URL = 'https://malang-server.podcast20260131.workers.dev/fb';
 
         /* ☕ 서버 미리 깨우기 : 앱스크립트는 쉬다가 처음 요청을 받으면 깨어나는 데 몇 초~십몇 초 걸려요.
            그 기능을 여는 순간 그 서버 하나에만 '일어나' 신호(doGet · 시트에는 아무것도 안 씀)를 미리 보내 두면,

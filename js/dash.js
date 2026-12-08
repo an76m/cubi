@@ -30,14 +30,14 @@
     const isDrive = url => /^https:\/\/www\.googleapis\.com\/(drive|upload\/drive)\//.test(url);
     const isSrv = url => url.startsWith('https://malang-img.pages.dev');
     /* 🌐 어디로 보낸 요청인가 (도련 11-25 · 종류별 요청 수) : ☁ 구글 드라이브 = fetch 감싸기 · 🐙 깃허브 (앱 코드 · 같은 사이트) = 서비스 워커가 센 것 + 워커 없이 간 것 · 그 밖 = 브라우저 기록 (PerformanceObserver) */
-    const SVC = [['drive', '☁ 구글 드라이브'], ['gh', '🐙 깃허브 (앱 코드)'], ['srv', '🧁 상품 서버'], ['gas', '📜 앱스크립트'], ['world', '🎪 광장 서버'], ['login', '🔑 구글 로그인'], ['other', '🌐 그 밖']];
+    const SVC = [['drive', '☁ 구글 드라이브'], ['gh', '🐙 깃허브 (앱 코드)'], ['srv', '🧁 상품 서버'], ['gas', '📜 앱스크립트'], ['world', '☁ 말랑달콤 서버'], ['login', '🔑 구글 로그인'], ['other', '🌐 그 밖']];
     function svcOf(url) {
         if (isDrive(url)) return 'drive';
         let u; try { u = new URL(url, location.href); } catch (e) { return 'other'; }
         if (u.origin === location.origin) return 'gh';
         if (isSrv(u.href)) return 'srv';
         if (/^script\.google(usercontent)?\.com$/.test(u.hostname)) return 'gas';
-        if (/^malang-world\./.test(u.hostname)) return 'world';                // 🎪 광장 · 이벤트 (Cloudflare Workers · js/world.js · 웹소켓 연결은 못 세요)
+        if (/^malang-server\./.test(u.hostname)) return 'world';               // ☁ 말랑달콤 서버 (광장 이벤트 · 스티커 공유 · 건의 · 편지 · 웹소켓 연결은 못 세요)
         if (/^(accounts\.google\.com|oauth2\.googleapis\.com|apis\.google\.com)$/.test(u.hostname)) return 'login';
         return 'other';
     }
