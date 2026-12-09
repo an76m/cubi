@@ -1,8 +1,8 @@
 /* 🌳 말랑 광장 (도련 11-02 · js/world.js) : 임시 2.5D 월드 · 화면 꽉 · 캔버스 하나 + 위에 버튼 몇 개 */
-.wd-room { position: fixed; inset: 0; z-index: 1500; display: none; overflow: hidden; background: #c9edc0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wd-room { position: fixed; inset: 0; z-index: 1500; display: none; overflow: hidden; background: #fdf1ec; touch-action: none; user-select: none; -webkit-user-select: none; }
 .wd-room.show { display: block; animation: crIn .25s ease both; }
 .wd-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
-.wd-room.loading::after { content: '🌳 광장으로 가는 중…'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #7b5a63; background: #c9edc0; }
+.wd-room.loading::after { content: "🌳 광장으로 가는 중…"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #7b5a63; background: #fdf1ec; }
 .wd-title { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, .88); color: #7b5a63; font-size: 16px; font-weight: 900; box-shadow: 3px 3px 0 #e6dcf8; pointer-events: none; }
 .wd-title small { font-size: 12px; font-weight: 700; color: #b08a96; margin-left: 4px; pointer-events: auto; cursor: pointer; }
 .wd-go { position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); }

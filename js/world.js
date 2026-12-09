@@ -1,8 +1,10 @@
 /* 말랑달콤 다이어리 - js/world.js
    🌳 말랑 광장 = 👭 말랑달콤 다꾸러 모임방 (도련 11-02 · 임시 2.5D 월드)
    - 이동 창 · 카페 창의 '👭 말랑달콤 다꾸러 모임방' 칸 (data-place="world" · 네이버 카페 링크 대신)
-   - 땅 2400 × 1600 (img/world/ground.svg) 위에 나무 · 벤치 · 분수 · 꽃 · 가게 · 가로등 그림 (img/world/*.svg · 같은 이름으로 바꾸면 그림만 바뀌어요)
-       물건은 발끝(아래 가운데) 기준 · 아래쪽에 있는 것이 앞에 그려져요 (y 순서) · 분수 물 · 가게 벽 · 나무 줄기는 못 지나가요
+   - 🏙 말랑 거리 (도련 12-10) : 메뉴 가게 13곳 + 가운데 분수 광장 · SVG 로 그린 거리를 WebP 한 장으로 구웠어요 (img/world/street.webp)
+       사람이 뒤로 지나갈 수 있는 소품 (나무 · 분수 · 가로등 · 벤치 · 수레 · 매표소 …) = 같은 그림의 조각 (img/world/street-front.webp) → 사람 앞에 있을 때만 다시 그려요 (아래쪽이 앞 · y 순서)
+       땅은 마름모 칸 (u · v) · 거리 그림 1px = 광장 좌표 1.6 (서버 plaza.js 의 2400 × 1600 그대로) · 못 지나가는 곳 = ST.blk (가게 · 소품 · 꽃밭 · 분수)
+       그림 원본 = 도구/AI도구/말랑거리 (street.py → bake.py → 넣기.py 로 다시 굽기)
    - 캐릭터 = 인형방의 내 첫 인형 (없으면 기본 마네킹) · 이름표 = 내 닉네임(없으면 인형 이름) · 왼쪽으로 가면 뒤집기 · 걸을 때 콩콩
    - 움직이기 : 💻 방향키 · WASD · 땅 클릭 / 📱 왼쪽 아래 조이스틱 · 땅 톡 · Enter = 말하기 칸
    - 👭 같이 걷기 (2단계 · 도련 11-02) : 광장 (도구/말랑달콤서버 plaza.js · Cloudflare Durable Objects) 에 WebSocket 으로
@@ -19,22 +21,14 @@
     (function () {
         const WORLD_URL = 'https://malang-server.podcast20260131.workers.dev/plaza';                                                   // 🌐 광장 = 말랑달콤 서버 /plaza (도련 12-09 '서버 하나로' · 예전 malang-world)
         const W = 2400, H = 1600;
-        const SPEED = 260, CH_H = 140, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (땅 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
-        /* 물건 : [그림, 발끝 x, 발끝 y, 크기 배율, 못 지나가는 타원 [가로 반지름, 세로 반지름, 위로 올리기]] */
-        const OBJ = [
-            ['fountain', 1260, 950, 1, [150, 64, 50]],
-            ['shop1', 800, 650, 1, [150, 40, 20]], ['shop2', 1720, 650, 1, [150, 40, 20]],
-            ['bench', 990, 1130, .9, [90, 18, 6]], ['bench', 1530, 1130, .9, [90, 18, 6]],
-            ['lamp', 1100, 560, 1, [14, 8, 0]], ['lamp', 1420, 560, 1, [14, 8, 0]], ['lamp', 1080, 1250, 1, [14, 8, 0]], ['lamp', 1440, 1250, 1, [14, 8, 0]],
-            ['tree', 300, 420, 1, [34, 14, 4]], ['tree', 540, 300, .9, [30, 12, 4]], ['tree', 2000, 330, 1, [34, 14, 4]], ['tree', 2230, 560, .9, [30, 12, 4]],
-            ['tree', 180, 700, .85, [30, 12, 4]], ['tree', 360, 1260, 1, [34, 14, 4]], ['tree', 660, 1420, .9, [30, 12, 4]], ['tree', 900, 1300, .8, [28, 12, 4]],
-            ['tree', 1650, 1260, .85, [30, 12, 4]], ['tree', 1920, 1330, 1, [34, 14, 4]], ['tree', 2170, 1160, .9, [30, 12, 4]], ['tree', 2280, 1480, .8, [28, 12, 4]],
-            ['tree', 900, 220, .8, [28, 12, 4]], ['tree', 1600, 240, .85, [30, 12, 4]],
-            ['flower', 620, 560], ['flower', 1900, 560], ['flower', 520, 1100], ['flower', 2040, 1080], ['flower', 1000, 1460], ['flower', 1560, 1460],
-            ['flower', 200, 1500], ['flower', 2200, 260], ['flower', 760, 1040, .8], ['flower', 1760, 1020, .8]
-        ];
-        const PIC = { ground: 'img/world/ground.svg?v=53ca76b92d', tree: 'img/world/tree.svg?v=7dfb0a4d61', bench: 'img/world/bench.svg?v=94215c83bb', fountain: 'img/world/fountain.svg?v=f2b2b16c23', flower: 'img/world/flower.svg?v=198cdac65b', shop1: 'img/world/shop1.svg?v=1fb8589f83', shop2: 'img/world/shop2.svg?v=28e151b1ec', lamp: 'img/world/lamp.svg?v=0f11c56e61' };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp.py)
+        const SPEED = 200, CH_H = 88, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
+        /* 🏙 거리 자료 (도구/AI도구/말랑거리 가 만들어요) : 거리 그림 크기 · 마름모 원점 · 조각 배율 rs · occ = [앞뒤 순서 u+v, x, y, w, h, 조각 sx, sy, sw, sh] · blk = 못 지나가는 곳 ['c', u, v, r] · ['box', u0, v0, u1, v1] · lamps = 꼬마전구 가로등 머리 */
+        const ST = {"w":1470,"h":1000,"ox":735,"oy":262,"rs":3,"occ":[[4.2,742,300,18,32,0,0,54,96],[4.35,703,307,22,28,56,0,66,84],[4.6,754,307,18,32,124,0,54,96],[5.05,682,323,18,23,180,0,54,69],[6.4,813,345,16,22,236,0,48,66],[6.7,822,349,18,23,286,0,54,69],[7.25,837,353,22,28,342,0,66,84],[7.35,607,355,22,28,410,0,66,84],[9.45,911,394,16,22,478,0,48,66],[9.8,813,383,52,47,528,0,156,141],[10.15,519,396,18,31,686,0,54,93],[10.25,935,406,18,23,742,0,54,69],[11.35,479,419,22,28,798,0,66,84],[12.55,1007,438,22,28,866,0,66,84],[13.15,1028,443,18,32,934,0,54,96],[13.4,490,441,52,47,990,0,156,141],[13.45,415,458,16,22,1148,0,48,66],[13.47,1038,449,18,32,1198,0,54,96],[14.25,904,457,106,61,1254,0,318,183],[14.5,383,455,24,42,1574,0,72,126],[15.05,1089,474,18,32,1648,0,54,96],[15.37,1099,479,18,32,1704,0,54,96],[15.45,428,479,93,55,1760,0,279,165],[16.25,1128,503,16,22,0,185,48,66],[16.3,842,498,22,28,50,185,66,84],[16.4,323,485,24,43,118,185,72,129],[17.35,289,511,18,32,192,185,54,96],[18.45,1196,532,22,28,248,185,66,84],[19.1,499,490,71,81,316,185,213,243],[19.2,929,501,63,71,531,185,189,213],[19.2,727,511,16,61,722,185,48,183],[19.25,1223,550,18,23,772,185,54,69],[19.35,226,552,16,22,828,185,48,66],[20.4,811,475,170,150,878,185,510,450],[20.75,189,576,25,21,1390,185,75,63],[20.9,192,577,43,36,1467,185,129,108],[20.9,989,571,22,28,1598,185,66,84],[21.35,1290,575,18,32,1666,185,54,96],[22.55,122,603,18,23,1722,185,54,69],[22.95,137,616,21,24,1778,185,63,72],[23.6,107,623,27,20,1843,185,81,60],[23.6,507,592,48,51,0,637,144,153],[23.6,916,592,48,51,146,637,144,153],[24.5,151,586,63,71,292,637,189,213],[24.5,1258,586,63,71,483,637,189,213],[25.0,912,604,16,61,674,637,48,183],[25.0,541,604,16,61,724,637,48,183],[25.0,662,559,146,141,774,637,438,423],[26.8,854,655,52,47,1214,637,156,141],[26.8,563,655,52,47,1372,637,156,141],[29.6,653,700,52,47,1530,637,156,141],[29.6,765,700,52,47,1688,637,156,141],[30.8,727,696,16,61,1846,637,48,183],[34.67,700,715,130,135,0,1062,390,405],[34.8,701,800,16,21,392,1062,48,63],[34.9,881,752,63,71,442,1062,189,213],[35.0,522,744,71,81,633,1062,213,243],[35.15,709,806,16,21,848,1062,48,63],[36.6,759,829,16,21,898,1062,48,63]],"blk":[["box",16.45,16.05,19.25,17.6],["c",2.35,1.85,0.25],["c",2.75,1.85,0.25],["c",4.55,1.85,0.25],["c",4.85,1.85,0.25],["c",5.4,1.85,0.25],["c",7.6,1.85,0.25],["c",8.4,1.85,0.25],["c",10.7,1.85,0.25],["c",11.3,1.85,0.2],["c",11.62,1.85,0.2],["c",13.2,1.85,0.2],["c",13.52,1.85,0.2],["c",14.4,1.85,0.25],["c",16.6,1.85,0.25],["c",17.4,1.85,0.25],["c",19.5,1.85,0.25],["c",1.85,2.5,0.25],["c",1.85,5.5,0.25],["c",1.85,3.2,0.25],["c",1.85,8.3,0.3],["c",1.85,9.5,0.25],["c",1.85,11.6,0.25],["c",1.95,12.55,0.35],["c",1.95,14.45,0.35],["c",1.85,15.5,0.25],["c",1.85,17.5,0.25],["c",2.05,18.7,0.2],["c",2.2,21.4,0.2],["c",1.85,20.7,0.25],["c",17.0,17.8,0.2],["c",17.3,17.85,0.2],["c",18.8,17.8,0.2],["c",8.6,15.0,0.55],["c",15.0,8.6,0.55],["c",6.4,12.7,0.45],["c",13.1,6.1,0.45],["c",20.2,14.7,0.45],["c",14.7,20.3,0.45],["c",3.6,20.9,0.45],["c",20.9,3.6,0.45],["c",9.6,9.6,0.2],["c",15.4,9.6,0.2],["c",9.6,15.4,0.2],["c",15.4,15.4,0.2],["box",10.5,15.35,11.7,15.95],["box",13.3,15.35,14.5,15.95],["box",15.35,10.5,15.95,11.7],["box",15.35,13.3,15.95,14.5],["box",5.9,2.95,7.1,3.55],["box",2.95,9.5,3.55,10.7],["c",10.0,6.3,0.3],["c",14.6,6.3,0.3],["c",12.5,12.5,2.35],["box",9.3,3.2,11.9,4.1],["box",3.2,10.7,4.1,12.9],["c",10.06,7.46,0.25],["c",14.94,7.46,0.25],["c",6.6,13.2,1.55],["c",13.2,6.6,1.55],["c",20.0,15.0,1.15],["c",15.0,20.0,1.15]],"lamps":[[735.0,519.2],[920.6,612.0],[549.4,612.0],[735.0,704.8]]};
+        const K = 1.6, MW = ST.w * K, MH = ST.h * K;                            // 거리 그림 1px = 광장 1.6
+        const PIC = { bg: 'img/world/street.webp?v=70815607da', front: 'img/world/street-front.webp?v=2022ab673d' };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp.py)
         const NAMES = Object.keys(PIC);
+        const uvOf = (x, y) => { const a = (x / K - ST.ox) / 32, b = (y / K - ST.oy) / 16; return [(a + b) / 2, (b - a) / 2]; };
+        const xyOf = (u, v) => [(ST.ox + (u - v) * 32) * K, (ST.oy + (u + v) * 16) * K];
         const person = o => Object.assign({ x: 1260, y: 1160, tx: 1260, ty: 1160, ar: 208 / 470, face: 1, walk: 0, t: Math.random() * 9, img: null, ras: null, name: '나', say: '', sayT: 0 }, o);
         const S = { on: false, built: false, img: {}, ras: {}, z: 1, dpr: 1, vw: 0, vh: 0, cam: { x: 1260, y: 1100 },
             me: person({ me: true }), ppl: new Map(), key: {}, joy: null, goal: null, raf: 0, last: 0,
@@ -56,8 +50,7 @@
         }
         const pRas = p => { if (p.img) p.ras = raster(p.img, CH_H * p.ar, CH_H); };
         function rasterAll() {
-            S.ras = {};
-            NAMES.forEach(n => { const i = S.img[n]; if (!i) return; const w = n === 'ground' ? W : i.naturalWidth || i.width, h = n === 'ground' ? H : i.naturalHeight || i.height; S.ras[n] = { c: raster(i, w, h), w, h }; });
+            S.ras = { ok: 1 };                                                  // 거리 그림은 WebP 그대로 (사람만 미리 그려 둬요)
             pRas(S.me); S.ppl.forEach(pRas); if (S.mq) pRas(S.mq);
         }
         /* 🧸 내 인형 (인형방 첫 인형 · 없으면 기본 마네킹) */
@@ -81,11 +74,13 @@
         }
 
         /* 🚧 못 지나가는 곳 */
-        const COLL = OBJ.filter(o => o[4]).map(o => ({ x: o[1], y: o[2] - o[4][2] * (o[3] || 1), rx: o[4][0] * (o[3] || 1) + CH_R, ry: o[4][1] * (o[3] || 1) + CH_R * .5 }));
-        const blocked = (x, y) => x < 70 || x > W - 70 || y < 120 || y > H - 50 || COLL.some(c => ((x - c.x) / c.rx) ** 2 + ((y - c.y) / c.ry) ** 2 < 1);
-        function spawn() {                                                      // 광장 둘레 아무 데나 (겹치지 않게)
-            for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, r = 200 + Math.random() * 80, x = 1260 + Math.cos(a) * r * 1.3, y = 900 + Math.sin(a) * r * .8 + 80; if (!blocked(x, y)) { S.me.x = x; S.me.y = y; return; } }
-            S.me.x = 1260; S.me.y = 1160;
+        const blocked = (x, y) => {
+            const [u, v] = uvOf(x, y);
+            return !(u > 1.72 && v > 1.72 && u < 21.85 && v < 21.85) || ST.blk.some(b => b[0] === 'c' ? Math.hypot(u - b[1], v - b[2]) < b[3] + .15 : u > b[1] && u < b[3] && v > b[2] && v < b[4]);
+        };
+        function spawn() {                                                      // 분수 광장 둘레 아무 데나 (겹치지 않게)
+            for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 2, [x, y] = xyOf(12.5 + Math.cos(a) * r, 12.5 + Math.sin(a) * r); if (!blocked(x, y)) { S.me.x = x; S.me.y = y; return; } }
+            [S.me.x, S.me.y] = xyOf(12.6, 16.6);
         }
 
         function fit() {
@@ -93,12 +88,12 @@
             S.vw = innerWidth; S.vh = innerHeight; S.dpr = Math.min(2, devicePixelRatio || 1);
             const z = Math.max(.55, Math.min(1.25, Math.min(S.vw, S.vh) / 700));
             c.width = Math.round(S.vw * S.dpr); c.height = Math.round(S.vh * S.dpr);
-            if (z !== S.z || !S.ras.ground) { S.z = z; rasterAll(); }
+            if (z !== S.z || !S.ras.ok) { S.z = z; rasterAll(); }
         }
         function camClamp() {
             const hw = S.vw / S.z / 2, hh = S.vh / S.z / 2;
-            S.cam.x = W <= hw * 2 ? W / 2 : Math.max(hw, Math.min(W - hw, S.cam.x));
-            S.cam.y = H <= hh * 2 ? H / 2 : Math.max(hh, Math.min(H - hh, S.cam.y));
+            S.cam.x = MW <= hw * 2 ? MW / 2 : Math.max(hw, Math.min(MW - hw, S.cam.x));
+            S.cam.y = MH <= hh * 2 ? MH / 2 : Math.max(hh, Math.min(MH - hh, S.cam.y));
         }
 
         /* 한 번 움직이기 */
@@ -146,32 +141,55 @@
         }
 
         /* 그리기 */
+        const BULB = ['#f696aa', '#ffc88c', '#ffec96', '#b4e6be', '#a0d2f6', '#c8b0f0'];
+        const PET = Array.from({ length: 40 }, () => ({ x: Math.random() * MW, y: Math.random() * MH, ph: Math.random() * 6, life: Math.random() * 10, c: Math.random() < .5 ? '#f8b8ca' : '#ffe0e8' }));
         function draw() {
-            const c = q('wdCanvas'), g = c.getContext('2d'), z = S.z * S.dpr;
-            g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#c9edc0'; g.fillRect(0, 0, c.width, c.height);
+            const c = q('wdCanvas'), g = c.getContext('2d'), z = S.z * S.dpr, T = performance.now() / 1000;
+            g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fdf1ec'; g.fillRect(0, 0, c.width, c.height);
             const ox = S.vw / S.z / 2 - S.cam.x, oy = S.vh / S.z / 2 - S.cam.y;
             g.setTransform(z, 0, 0, z, ox * z, oy * z);
-            const gr = S.ras.ground; if (gr) g.drawImage(gr.c, 0, 0, W, H);
-            if (S.goal) { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 4; g.beginPath(); g.ellipse(S.goal.x, S.goal.y, 18, 8, 0, 0, 7); g.stroke(); }
-            const L = OBJ.map(o => ({ y: o[2], o })).concat([{ y: S.me.y, p: S.me }]);
+            g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+            const vx0 = -ox - 200, vx1 = -ox + S.vw / S.z + 200, vy0 = -oy - 50, vy1 = -oy + S.vh / S.z + 400;
+            const bg = S.img.bg; if (bg) { const sx = Math.max(0, -ox), sy = Math.max(0, -oy), sw = Math.min(MW, -ox + S.vw / S.z) - sx, sh = Math.min(MH, -oy + S.vh / S.z) - sy, r = bg.naturalWidth / MW;   // 보이는 곳만
+                if (sw > 0 && sh > 0) g.drawImage(bg, sx * r, sy * r, sw * r, sh * r, sx, sy, sw, sh); }
+            const [fx, fy] = xyOf(12.5, 12.5); g.fillStyle = '#fff';             // ⛲ 분수 물 반짝
+            for (let i = 0; i < 10; i++) { const a = i * 2.4 + T * .6, k = .3 + .55 * ((i * 37) % 10) / 10; if (Math.sin(T * 5 + i * 3) > .2) g.fillRect(fx + Math.cos(a) * 80 * k, fy - 19 + Math.sin(a) * 35 * k, 5, 1.6); }
+            if (S.goal) { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(S.goal.x, S.goal.y, 14, 6.5, 0, 0, 7); g.stroke(); }
+            const L = ST.occ.map(o => ({ y: (ST.oy + o[0] * 16) * K, o })).concat([{ y: S.me.y, p: S.me }]);
             S.ppl.forEach(p => L.push({ y: p.y, p }));
             L.sort((a, b) => a.y - b.y);
-            const vx0 = -ox - 200, vx1 = -ox + S.vw / S.z + 200, vy0 = -oy - 50, vy1 = -oy + S.vh / S.z + 400;
+            const drawn = [], fr = S.img.front, rs = ST.rs, m = S.me;
             L.forEach(it => {
-                if (it.p) { if (it.p.x > vx0 && it.p.x < vx1 && it.p.y > vy0 && it.p.y < vy1) drawP(g, it.p); return; }
-                const [n, x, y, sc = 1] = it.o, r = S.ras[n]; if (!r || x < vx0 || x > vx1 || y < vy0 || y > vy1) return;
-                const w = r.w * sc, h = r.h * sc, m = S.me;
-                const cover = y > m.y && Math.abs(x - m.x) < w / 2 + 20 && y - h < m.y - 20;   // 내 인형이 뒤에 숨으면 앞 물건을 살짝 비치게
-                if (cover) g.globalAlpha = .5;
-                g.drawImage(r.c, x - w / 2, y - h, w, h);
+                if (it.p) { const p = it.p; if (p.x > vx0 && p.x < vx1 && p.y > vy0 && p.y < vy1) { drawP(g, p); drawn.push({ x: p.x - 40, y: p.y - CH_H - 30, w: 80, h: CH_H + 40, me: p.me }); } return; }
+                const o = it.o, x = o[1] * K, y = o[2] * K, w = o[3] * K, h = o[4] * K;
+                if (!fr || x > vx1 || x + w < vx0 || y > vy1 || y + h < vy0) return;
+                const hit = drawn.filter(r => r.x < x + w && r.x + r.w > x && r.y < y + h && r.y + r.h > y);
+                if (!hit.length) return;                                        // 사람 앞에 있을 때만 다시 그려요 (뒤 그림엔 이미 있어요)
+                if (hit.some(r => r.me)) g.globalAlpha = .55;                    // 내 인형이 뒤에 숨으면 앞 물건을 살짝 비치게
+                g.drawImage(fr, o[5], o[6], o[7], o[8], x, y, w, h);
                 g.globalAlpha = 1;
+            });
+            [[0, 1], [0, 2], [1, 3], [2, 3]].forEach(([a, b], bi) => {          // 💡 꼬마전구 (가로등 넷을 둘레로)
+                const [x0, y0] = ST.lamps[a].map(v => v * K), [x1, y1] = ST.lamps[b].map(v => v * K), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + 48;
+                g.strokeStyle = '#967888'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+                for (let j = 1; j < 14; j++) {
+                    const t = j / 14, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1 + 3, on = (Math.floor(T * 2) + j + bi) % 3 !== 0;
+                    if (on) { g.fillStyle = 'rgba(255,240,180,.3)'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
+                    g.fillStyle = on ? BULB[j % 6] : '#eadde0'; g.beginPath(); g.arc(x, y, 2.9, 0, 7); g.fill(); g.lineWidth = .8; g.strokeStyle = '#4e3446'; g.stroke();
+                }
+            });
+            PET.forEach(q => {                                                   // 🌸 꽃잎
+                q.life -= 1 / 60; q.y += .22; q.x += Math.sin(T * 1.5 + q.ph) * .25 + .1;
+                if (q.life < 0 || q.y > MH) Object.assign(q, { x: Math.random() * MW, y: Math.random() * MH * .6, life: 4 + Math.random() * 8 });
+                if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) return;
+                g.save(); g.translate(q.x, q.y); g.rotate(T * 2 + q.ph); g.fillStyle = q.c; g.beginPath(); g.ellipse(0, 0, 3.2, 1.8, 0, 0, 7); g.fill(); g.restore();
             });
             S.ppl.forEach(p => drawSay(g, p)); drawSay(g, S.me);                 // 말풍선은 맨 앞 (내 것이 제일 위)
         }
-        const hopOf = p => p.walk * Math.abs(Math.sin(p.t * 11)) * 14;
+        const hopOf = p => p.walk * Math.abs(Math.sin(p.t * 11)) * 9;
         function drawP(g, p) {
             const hop = hopOf(p), sq = 1 + p.walk * .05 * Math.cos(p.t * 22);
-            g.fillStyle = 'rgba(90,60,70,.18)'; g.beginPath(); g.ellipse(p.x, p.y, 28 - hop * .6, 9 - hop * .2, 0, 0, 7); g.fill();
+            g.fillStyle = 'rgba(90,60,70,.18)'; g.beginPath(); g.ellipse(p.x, p.y, 19 - hop * .6, 6.5 - hop * .2, 0, 0, 7); g.fill();
             const h = CH_H * sq, w = CH_H * p.ar / sq;
             g.save(); g.translate(p.x, p.y - hop); g.scale(p.face, 1);
             if (p.ras) g.drawImage(p.ras, -w / 2, -h, w, h);
