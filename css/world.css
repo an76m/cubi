@@ -6,6 +6,8 @@
 .wd-title { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, .88); color: #7b5a63; font-size: 16px; font-weight: 900; box-shadow: 3px 3px 0 #e6dcf8; pointer-events: none; }
 .wd-title small { font-size: 12px; font-weight: 700; color: #b08a96; margin-left: 4px; pointer-events: auto; cursor: pointer; }
 .wd-go { position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); }
+.wd-hide { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(max(14px, env(safe-area-inset-top)) + 44px); border: 2px solid #f3c6d6; background: rgba(255,255,255,.92); color: #7b5a63; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }   /* 🙈 닉네임 숨기기 (도련 12-09) */
+.wd-hide.on { background: #ffe3ee; border-color: #f06f9a; color: #c2457a; }
 .wd-joy { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 64px); width: 124px; height: 124px; border-radius: 50%; background: rgba(255, 255, 255, .45); border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 4px 14px rgba(120, 80, 100, .18); touch-action: none; display: none; }
 .wd-joy i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #ffb3cb; border: 3px solid #fff; box-shadow: 0 3px 0 #e88fb0; }
 @media (pointer: coarse) { .wd-joy { display: block; } }

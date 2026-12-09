@@ -67,7 +67,7 @@
             if (typeof dollNewMannequin === 'function' && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(dollNewMannequin(), { pfx: 'wq', bg: false, crop: true })); if (i) { S.mq = person({ img: i, ar: (i.naturalWidth || 208) / (i.naturalHeight || 470) }); pRas(S.mq); } }
             if (!D && typeof dollNewMannequin === 'function') D = dollNewMannequin();
             let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
-            S.me.name = String(nick || name || '다꾸러').trim().slice(0, 12) || '다꾸러';
+            S.me.real = String(nick || name || '다꾸러').trim().slice(0, 12) || '다꾸러'; S.me.name = wdName();
             if (D && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(D, { pfx: 'wd', bg: false, crop: true })); if (i) { S.me.img = i; S.me.ar = (i.naturalWidth || 208) / (i.naturalHeight || 470); pRas(S.me); } }   // 배경 없이 · 인형 둘레만
             S.net.myImg = '';
             S.me.img0 = S.me.img; S.me.ar0 = S.me.ar;                            // 🎉 이벤트옷을 입었다가 나오면 다시 이 인형
@@ -212,7 +212,7 @@
             const el = q('wdSt'); if (!el) return;
             const n = S.ppl.size + 1;
             el.textContent = !online() ? '임시 · 혼자 걷기'
-                : N.st === 'on' ? `${n}명 · 최대 ${N.max}명` : N.st === 'again' ? '다른 창에서 들어갔어요' : N.st === 'login' ? '로그인이 필요해요' : N.st === 'full' ? (S.ev ? '방이 꽉 찼어요' : `광장이 꽉 찼어요 (최대 ${N.max}명) · 잠시 뒤에 다시 와 주세요`) : N.st === 'soon' ? '아직 안 열렸어요' : N.st === 'ended' ? '끝났어요' : '연결하는 중…';
+                : N.st === 'on' ? `${n}명 · 최대 ${N.max}명` : N.st === 'again' ? '다른 창에서 들어갔어요' : N.st === 'login' ? '로그인이 필요해요' : N.st === 'full' ? (S.ev ? '방이 꽉 찼어요' : `광장이 꽉 찼어요 (최대 ${N.max}명) · 잠시 뒤에 다시 와 주세요`) : N.st === 'soon' ? '아직 안 열렸어요' : N.st === 'ended' ? '끝났어요' : N.st === 'blocked' ? '광장을 이용할 수 없어요' : '연결하는 중…';
             const inp = q('wdSayIn'); if (inp) inp.placeholder = !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요';
         }
         const send = o => { try { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
@@ -243,6 +243,7 @@
                 if (e.code === 4401) { N.st = 'login'; status(); return; }
                 if (e.code === 4409) { N.st = 'full'; status(); return; }
                 if (e.code === 4403) { N.st = 'ended'; status(); return; }                // 🚪 상황판에서 내보냄
+                if (e.code === 4451) { N.st = 'blocked'; status(); return; }              // 🚫 관리센터에서 막은 계정 (다시 연결하지 않아요)
                 if (e.code === 4423 || e.code === 4410) { N.st = e.code === 4423 ? 'soon' : 'ended'; status(); return; }   // 📅 예약 : 아직 · 끝 (다시 연결하지 않아요)
                 if (!S.on) return;
                 N.st = 'wait'; status();
@@ -282,7 +283,7 @@
             else if (m.t === 'out') { S.ppl.delete(m.id); status(); }
             else if (m.t === 'notice') noticeToast(String(m.s || '').slice(0, 100));   // 📢 상황판 공지
             else if (m.t === 'end') { N.st = 'ended'; status(); if (window.showMsg) showMsg(String(m.s || '🎆 파티가 끝났어요!').slice(0, 80)); }   // 📅 끝 시간 (서버가 내보내요)
-            else if (m.t === 'err') { N.st = m.e === 'login' ? 'login' : m.e === 'full' ? 'full' : m.e === 'soon' ? 'soon' : m.e === 'ended' || m.e === 'ban' ? 'ended' : 'wait'; status();
+            else if (m.t === 'err') { N.st = m.e === 'login' ? 'login' : m.e === 'full' ? 'full' : m.e === 'soon' ? 'soon' : m.e === 'ended' || m.e === 'ban' ? 'ended' : m.e === 'blocked' ? 'blocked' : 'wait'; status();
                 if (m.e === 'ban' && window.showMsg) showMsg('🚪 이번 파티에는 들어올 수 없어요.');
                 if ((m.e === 'soon' || m.e === 'ended') && window.showMsg) showMsg(m.e === 'soon' ? `🎉 아직 안 열렸어요.<br><b>${tzText(+m.from || Date.now(), { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b>에 열려요.` : '🎆 파티가 끝났어요!<br>다음에 또 만나요.'); if (m.e === 'login' && window.showMsg) showMsg('🔒 로그인이 확인되지 않았어요.<br>다시 로그인한 뒤 들어와 주세요.'); }
         }
@@ -338,15 +339,28 @@
         }
 
         /* 화면 */
+        /* 🙈 닉네임 숨기기 (도련 12-09 '부끄러움이 많거나 누가 귀찮게 할 때') : 숨기면 '다꾸러 🐰' 처럼 (들어올 때마다 동물이 바뀌어요) · 이 기기에 기억 */
+        const WD_HIDE = 'malang_wd_hide', WD_ANI = ['🐰', '🐻', '🐱', '🐶', '🐥', '🦊', '🐼', '🐨', '🐹', '🐧'];
+        const wdHidden = () => { try { return localStorage.getItem(WD_HIDE) === '1'; } catch (e) { return false; } };
+        S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)];
+        const wdName = () => wdHidden() ? S.anon : (S.me.real || S.me.name || '다꾸러');
+        function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? `다른 다꾸러에게 '${S.anon}' 으로 보여요 · 누르면 내 이름을 보여요` : '누르면 내 이름을 숨기고 동물 이름으로 보여요'; b.classList.toggle('on', h); } }
+        function wdHideToggle() {
+            try { localStorage.setItem(WD_HIDE, wdHidden() ? '0' : '1'); } catch (e) {}
+            S.me.name = wdName(); wdHidePaint();
+            send({ t: 'me', n: S.me.name, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });   // 다른 다꾸러 화면의 이름표도 바로 바뀌어요
+        }
         function build() {
             let el = q('worldRoom'); if (el) return el;
             el = document.createElement('div'); el.id = 'worldRoom'; el.className = 'wd-room';
             el.innerHTML = `<canvas id="wdCanvas"></canvas>
                 <div class="wd-title">🌳 말랑 광장 <small id="wdSt" onclick="worldTapSt()"></small></div>
                 <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">장소</button>
+                <button type="button" class="wd-hide" id="wdHide"></button>
                 <div class="wd-joy" id="wdJoy"><i></i></div>
                 <form class="wd-say" id="wdSay" autocomplete="off"><input id="wdSayIn" maxlength="${SAY_MAX}" enterkeyhint="send"><button type="submit" class="btn">말하기</button></form>`;
             document.body.appendChild(el);
+            q('wdHide').onclick = wdHideToggle; wdHidePaint();
             const cv = el.querySelector('canvas');
             cv.addEventListener('pointerdown', e => {                                // 땅 톡 · 클릭 = 그곳으로 걸어가기
                 if (document.activeElement === q('wdSayIn')) q('wdSayIn').blur();
@@ -387,6 +401,7 @@
             const el = build();
             el.classList.add('show'); document.body.classList.add('cal-on', 'world-on');
             S.on = true; S.key = {}; S.goal = null;
+            S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)]; S.me.name = wdName(); wdHidePaint();   // 숨긴 이름은 들어올 때마다 새 동물
             S.ev = opt && typeof opt.url === 'string' && /^(https?|wss?):\/\//.test(opt.url) ? { url: opt.url, name: String(opt.name || '🎉 이벤트 광장').slice(0, 30) } : null;   // 🎉 이벤트 광장 (js/service.js openEventWorld)
             const tt = el.querySelector('.wd-title'); if (tt && tt.firstChild) tt.firstChild.textContent = (S.ev ? S.ev.name : '🌳 말랑 광장') + ' ';
             el.classList.toggle('wd-ev', !!S.ev);
