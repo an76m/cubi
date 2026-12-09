@@ -17,15 +17,20 @@
        인형 그림은 키 96px 작은 그림 (9KB 까지) · 묶음 b { m: [[id, x, y, tx, ty, s, f] …] } 도 받아요 (집 PC 서버)
    - 🎉 이벤트 광장 (도련 11-06) : openWorld({ url, name }) = 그 서버로 (집 PC + Cloudflare Tunnel · 도구/광장서버_집PC) · 입구는 notice.json 'ev' (js/service.js evPaint)
        서버가 looks (이벤트옷 그림 주소) 를 주면 인형 대신 그 옷 (l = 몇 번 옷) · 나가면 내 인형으로 돌아와요
-   - 닫기 없음 = 오른쪽 위 '이동' (다른 장소처럼) · Esc = 내 방 */
+   - 닫기 없음 = 오른쪽 위 '이동' (다른 장소처럼) · Esc = 내 방
+   - 🚶 걸어서 가기 (도련 12-10) : 장소 창에서 가게를 고르면 = 거리에서 내 인형이 그 가게 문까지 걸어가서 → 들어가요 (그 가게 화면)
+       출발 = 지금 있는 가게 문 앞 · 광장이면 지금 자리 · 그 밖 (내 방 · 달력 …) = 🏠 화면 아래에서 올라와요 (앞 길 끝 · 도련 12-10 대문 없이) · 🚪 내 방 = 그 길로 걸어가 화면 아래로 내려가서 책상
+       👭 모임방 = 광장 가운데 분수 앞까지 걸어가서 멈춰요 (그다음은 평소 광장 · 같이 걷기)
+       혼자 걸어요 (서버 연결 없음 · 로그인 없이도) · 길 찾기 = 마름모 칸 0.25 격자 A* · 2초 안 · 화면 톡 · Esc = 바로 도착
+       칸 = index.html #moveModal 칸의 data-walk (가게 문 = ST.doors · 집 · 광장 = ST.home) · 📱 폰 (하단 메뉴) 은 예전처럼 바로 */
     (function () {
         const WORLD_URL = 'https://malang-server.podcast20260131.workers.dev/plaza';                                                   // 🌐 광장 = 말랑달콤 서버 /plaza (도련 12-09 '서버 하나로' · 예전 malang-world)
         const W = 2400, H = 1600;
         const SPEED = 200, CH_H = 88, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
         /* 🏙 거리 자료 (도구/AI도구/말랑거리 가 만들어요) : 거리 그림 크기 · 마름모 원점 · 조각 배율 rs · occ = [앞뒤 순서 u+v, x, y, w, h, 조각 sx, sy, sw, sh] · blk = 못 지나가는 곳 ['c', u, v, r] · ['box', u0, v0, u1, v1] · lamps = 꼬마전구 가로등 머리 */
-        const ST = {"w":1470,"h":1000,"ox":735,"oy":262,"rs":3,"occ":[[4.2,742,300,18,32,0,0,54,96],[4.35,703,307,22,28,56,0,66,84],[4.6,754,307,18,32,124,0,54,96],[5.05,682,323,18,23,180,0,54,69],[6.4,813,345,16,22,236,0,48,66],[6.7,822,349,18,23,286,0,54,69],[7.25,837,353,22,28,342,0,66,84],[7.35,607,355,22,28,410,0,66,84],[9.45,911,394,16,22,478,0,48,66],[9.8,813,383,52,47,528,0,156,141],[10.15,519,396,18,31,686,0,54,93],[10.25,935,406,18,23,742,0,54,69],[11.35,479,419,22,28,798,0,66,84],[12.55,1007,438,22,28,866,0,66,84],[13.15,1028,443,18,32,934,0,54,96],[13.4,490,441,52,47,990,0,156,141],[13.45,415,458,16,22,1148,0,48,66],[13.47,1038,449,18,32,1198,0,54,96],[14.25,904,457,106,61,1254,0,318,183],[14.5,383,455,24,42,1574,0,72,126],[15.05,1089,474,18,32,1648,0,54,96],[15.37,1099,479,18,32,1704,0,54,96],[15.45,428,479,93,55,1760,0,279,165],[16.25,1128,503,16,22,0,185,48,66],[16.3,842,498,22,28,50,185,66,84],[16.4,323,485,24,43,118,185,72,129],[17.35,289,511,18,32,192,185,54,96],[18.45,1196,532,22,28,248,185,66,84],[19.1,499,490,71,81,316,185,213,243],[19.2,929,501,63,71,531,185,189,213],[19.2,727,511,16,61,722,185,48,183],[19.25,1223,550,18,23,772,185,54,69],[19.35,226,552,16,22,828,185,48,66],[20.4,811,475,170,150,878,185,510,450],[20.75,189,576,25,21,1390,185,75,63],[20.9,192,577,43,36,1467,185,129,108],[20.9,989,571,22,28,1598,185,66,84],[21.35,1290,575,18,32,1666,185,54,96],[22.55,122,603,18,23,1722,185,54,69],[22.95,137,616,21,24,1778,185,63,72],[23.6,107,623,27,20,1843,185,81,60],[23.6,507,592,48,51,0,637,144,153],[23.6,916,592,48,51,146,637,144,153],[24.5,151,586,63,71,292,637,189,213],[24.5,1258,586,63,71,483,637,189,213],[25.0,912,604,16,61,674,637,48,183],[25.0,541,604,16,61,724,637,48,183],[25.0,662,559,146,141,774,637,438,423],[26.8,854,655,52,47,1214,637,156,141],[26.8,563,655,52,47,1372,637,156,141],[29.6,653,700,52,47,1530,637,156,141],[29.6,765,700,52,47,1688,637,156,141],[30.8,727,696,16,61,1846,637,48,183],[34.67,700,715,130,135,0,1062,390,405],[34.8,701,800,16,21,392,1062,48,63],[34.9,881,752,63,71,442,1062,189,213],[35.0,522,744,71,81,633,1062,213,243],[35.15,709,806,16,21,848,1062,48,63],[36.6,759,829,16,21,898,1062,48,63]],"blk":[["box",16.45,16.05,19.25,17.6],["c",2.35,1.85,0.25],["c",2.75,1.85,0.25],["c",4.55,1.85,0.25],["c",4.85,1.85,0.25],["c",5.4,1.85,0.25],["c",7.6,1.85,0.25],["c",8.4,1.85,0.25],["c",10.7,1.85,0.25],["c",11.3,1.85,0.2],["c",11.62,1.85,0.2],["c",13.2,1.85,0.2],["c",13.52,1.85,0.2],["c",14.4,1.85,0.25],["c",16.6,1.85,0.25],["c",17.4,1.85,0.25],["c",19.5,1.85,0.25],["c",1.85,2.5,0.25],["c",1.85,5.5,0.25],["c",1.85,3.2,0.25],["c",1.85,8.3,0.3],["c",1.85,9.5,0.25],["c",1.85,11.6,0.25],["c",1.95,12.55,0.35],["c",1.95,14.45,0.35],["c",1.85,15.5,0.25],["c",1.85,17.5,0.25],["c",2.05,18.7,0.2],["c",2.2,21.4,0.2],["c",1.85,20.7,0.25],["c",17.0,17.8,0.2],["c",17.3,17.85,0.2],["c",18.8,17.8,0.2],["c",8.6,15.0,0.55],["c",15.0,8.6,0.55],["c",6.4,12.7,0.45],["c",13.1,6.1,0.45],["c",20.2,14.7,0.45],["c",14.7,20.3,0.45],["c",3.6,20.9,0.45],["c",20.9,3.6,0.45],["c",9.6,9.6,0.2],["c",15.4,9.6,0.2],["c",9.6,15.4,0.2],["c",15.4,15.4,0.2],["box",10.5,15.35,11.7,15.95],["box",13.3,15.35,14.5,15.95],["box",15.35,10.5,15.95,11.7],["box",15.35,13.3,15.95,14.5],["box",5.9,2.95,7.1,3.55],["box",2.95,9.5,3.55,10.7],["c",10.0,6.3,0.3],["c",14.6,6.3,0.3],["c",12.5,12.5,2.35],["box",9.3,3.2,11.9,4.1],["box",3.2,10.7,4.1,12.9],["c",10.06,7.46,0.25],["c",14.94,7.46,0.25],["c",6.6,13.2,1.55],["c",13.2,6.6,1.55],["c",20.0,15.0,1.15],["c",15.0,20.0,1.15]],"lamps":[[735.0,519.2],[920.6,612.0],[549.4,612.0],[735.0,704.8]]};
+        const ST = {"w":1470,"h":1000,"ox":735,"oy":262,"rs":3,"occ":[[4.2,742,300,18,32,0,0,54,96],[4.35,703,307,22,28,56,0,66,84],[4.6,754,307,18,32,124,0,54,96],[5.05,682,323,18,23,180,0,54,69],[6.4,813,345,16,22,236,0,48,66],[6.7,822,349,18,23,286,0,54,69],[7.25,837,353,22,28,342,0,66,84],[7.35,607,355,22,28,410,0,66,84],[9.45,911,394,16,22,478,0,48,66],[9.8,813,383,52,47,528,0,156,141],[10.15,519,396,18,31,686,0,54,93],[10.25,935,406,18,23,742,0,54,69],[11.35,479,419,22,28,798,0,66,84],[12.55,1007,438,22,28,866,0,66,84],[13.15,1028,443,18,32,934,0,54,96],[13.4,490,441,52,47,990,0,156,141],[13.45,415,458,16,22,1148,0,48,66],[13.47,1038,449,18,32,1198,0,54,96],[14.25,904,457,106,61,1254,0,318,183],[14.5,383,455,24,42,1574,0,72,126],[15.05,1089,474,18,32,1648,0,54,96],[15.37,1099,479,18,32,1704,0,54,96],[15.45,428,479,93,55,1760,0,279,165],[16.25,1128,503,16,22,0,185,48,66],[16.3,842,498,22,28,50,185,66,84],[16.4,323,485,24,43,118,185,72,129],[17.35,289,511,18,32,192,185,54,96],[18.45,1196,532,22,28,248,185,66,84],[19.1,499,490,71,81,316,185,213,243],[19.2,929,501,63,71,531,185,189,213],[19.2,727,511,16,61,722,185,48,183],[19.25,1223,550,18,23,772,185,54,69],[19.35,226,552,16,22,828,185,48,66],[20.4,811,475,170,150,878,185,510,450],[20.75,189,576,25,21,1390,185,75,63],[20.9,192,577,43,36,1467,185,129,108],[20.9,989,571,22,28,1598,185,66,84],[21.35,1290,575,18,32,1666,185,54,96],[22.55,122,603,18,23,1722,185,54,69],[22.95,137,616,21,24,1778,185,63,72],[23.6,107,623,27,20,1843,185,81,60],[23.6,507,592,48,51,0,637,144,153],[23.6,916,592,48,51,146,637,144,153],[24.5,151,586,63,71,292,637,189,213],[24.5,1258,586,63,71,483,637,189,213],[25.0,912,604,16,61,674,637,48,183],[25.0,541,604,16,61,724,637,48,183],[25.0,662,559,146,141,774,637,438,423],[26.8,854,655,52,47,1214,637,156,141],[26.8,563,655,52,47,1372,637,156,141],[29.6,653,700,52,47,1530,637,156,141],[29.6,765,700,52,47,1688,637,156,141],[30.38,992,647,130,135,0,1062,390,405],[30.5,992,732,16,21,392,1062,48,63],[30.8,727,696,16,61,442,1062,48,183],[30.85,1000,737,16,21,492,1062,48,63],[32.3,1050,760,16,21,542,1062,48,63],[34.9,881,752,63,71,592,1062,189,213],[35.0,522,744,71,81,783,1062,213,243]],"blk":[["box",18.85,9.35,21.65,10.9],["c",2.35,1.85,0.25],["c",2.75,1.85,0.25],["c",4.55,1.85,0.25],["c",4.85,1.85,0.25],["c",5.4,1.85,0.25],["c",7.6,1.85,0.25],["c",8.4,1.85,0.25],["c",10.7,1.85,0.25],["c",11.3,1.85,0.2],["c",11.62,1.85,0.2],["c",13.2,1.85,0.2],["c",13.52,1.85,0.2],["c",14.4,1.85,0.25],["c",16.6,1.85,0.25],["c",17.4,1.85,0.25],["c",19.5,1.85,0.25],["c",1.85,2.5,0.25],["c",1.85,5.5,0.25],["c",1.85,3.2,0.25],["c",1.85,8.3,0.3],["c",1.85,9.5,0.25],["c",1.85,11.6,0.25],["c",1.95,12.55,0.35],["c",1.95,14.45,0.35],["c",1.85,15.5,0.25],["c",1.85,17.5,0.25],["c",2.05,18.7,0.2],["c",2.2,21.4,0.2],["c",1.85,20.7,0.25],["c",19.4,11.1,0.2],["c",19.7,11.15,0.2],["c",21.2,11.1,0.2],["c",8.6,15.0,0.55],["c",15.0,8.6,0.55],["c",6.4,12.7,0.45],["c",13.1,6.1,0.45],["c",20.2,14.7,0.45],["c",14.7,20.3,0.45],["c",3.6,20.9,0.45],["c",20.9,3.6,0.45],["c",9.6,9.6,0.2],["c",15.4,9.6,0.2],["c",9.6,15.4,0.2],["c",15.4,15.4,0.2],["box",10.5,15.35,11.7,15.95],["box",13.3,15.35,14.5,15.95],["box",15.35,10.5,15.95,11.7],["box",15.35,13.3,15.95,14.5],["box",5.9,2.95,7.1,3.55],["box",2.95,9.5,3.55,10.7],["c",10.0,6.3,0.3],["c",14.6,6.3,0.3],["c",12.5,12.5,2.35],["box",9.3,3.2,11.9,4.1],["box",3.2,10.7,4.1,12.9],["c",10.06,7.46,0.25],["c",14.94,7.46,0.25],["c",6.6,13.2,1.55],["c",13.2,6.6,1.55],["c",20.0,15.0,1.15],["c",15.0,20.0,1.15]],"lamps":[[735.0,519.2],[920.6,612.0],[549.4,612.0],[735.0,704.8]],"doors":{"shop":[3.5,1.85],"booth":[6.5,1.85],"share":[9.5,1.85],"gacha":[12.5,1.85],"tarot":[15.5,1.85],"doll":[18.5,1.85],"resident":[1.85,4.0],"post":[1.85,7.5],"aqua":[1.85,10.5],"claw":[1.85,13.5],"stop":[1.85,16.5],"pet":[1.85,19.5],"trip":[20.25,11.1]},"home":{"out":[18.0,21.75],"plaza":[12.5,15.2]}};
         const K = 1.6, MW = ST.w * K, MH = ST.h * K;                            // 거리 그림 1px = 광장 1.6
-        const PIC = { bg: 'img/world/street.webp?v=70815607da', front: 'img/world/street-front.webp?v=2022ab673d' };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp.py)
+        const PIC = { bg: 'img/world/street.webp?v=d40fb2aaf9', front: 'img/world/street-front.webp?v=237b48d2ca' };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp.py)
         const NAMES = Object.keys(PIC);
         const uvOf = (x, y) => { const a = (x / K - ST.ox) / 32, b = (y / K - ST.oy) / 16; return [(a + b) / 2, (b - a) / 2]; };
         const xyOf = (u, v) => [(ST.ox + (u - v) * 32) * K, (ST.oy + (u + v) * 16) * K];
@@ -55,9 +60,9 @@
         }
         /* 🧸 내 인형 (인형방 첫 인형 · 없으면 기본 마네킹) */
         async function myDoll() {
+            if (!S.mq && typeof dollNewMannequin === 'function' && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(dollNewMannequin(), { pfx: 'wq', bg: false, crop: true })); if (i) { S.mq = person({ img: i, ar: (i.naturalWidth || 208) / (i.naturalHeight || 470) }); pRas(S.mq); } }   // 기본 마네킹 먼저 (🚶 인형이 늦으면 이 모습으로 걸어요)
             let D = null;
             try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; } } catch (e) { console.warn('🌳 인형', e); }
-            if (typeof dollNewMannequin === 'function' && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(dollNewMannequin(), { pfx: 'wq', bg: false, crop: true })); if (i) { S.mq = person({ img: i, ar: (i.naturalWidth || 208) / (i.naturalHeight || 470) }); pRas(S.mq); } }
             if (!D && typeof dollNewMannequin === 'function') D = dollNewMannequin();
             let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
             S.me.real = nick || '다꾸러'; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 '다꾸러' · js/resident.js)
@@ -74,11 +79,41 @@
         }
 
         /* 🚧 못 지나가는 곳 */
-        const blocked = (x, y) => {
-            const [u, v] = uvOf(x, y);
-            return !(u > 1.72 && v > 1.72 && u < 21.85 && v < 21.85) || ST.blk.some(b => b[0] === 'c' ? Math.hypot(u - b[1], v - b[2]) < b[3] + .15 : u > b[1] && u < b[3] && v > b[2] && v < b[4]);
-        };
-        function spawn() {                                                      // 분수 광장 둘레 아무 데나 (겹치지 않게)
+        const walkUV = (u, v) => u > 1.72 && v > 1.72 && u < 21.85 && v < 21.85 && !ST.blk.some(b => b[0] === 'c' ? Math.hypot(u - b[1], v - b[2]) < b[3] + .15 : u > b[1] && u < b[3] && v > b[2] && v < b[4]);
+        const blocked = (x, y) => !walkUV(...uvOf(x, y));
+        /* 🚶 길 찾기 (마름모 칸 0.25 격자 A* → 곧게 펴기) : a · b = [u, v] → 광장 좌표 점들 */
+        function findPath(a, b) {
+            const G = .25, O = 1.75, n = Math.ceil((21.9 - O) / G), id = (i, j) => i * n + j, cu = i => O + (i + .5) * G;
+            const ok = new Uint8Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) ok[id(i, j)] = walkUV(cu(i), cu(j)) ? 1 : 0;
+            const cell = ([u, v]) => { let bi = Math.max(0, Math.min(n - 1, Math.floor((u - O) / G))), bj = Math.max(0, Math.min(n - 1, Math.floor((v - O) / G)));
+                if (ok[id(bi, bj)]) return [bi, bj]; let best = null, bd = 1e9;
+                for (let i = Math.max(0, bi - 8); i < Math.min(n, bi + 9); i++) for (let j = Math.max(0, bj - 8); j < Math.min(n, bj + 9); j++) if (ok[id(i, j)]) { const d = (i - bi) ** 2 + (j - bj) ** 2; if (d < bd) { bd = d; best = [i, j]; } }
+                return best; };
+            const s = cell(a), t = cell(b); if (!s || !t) return null;
+            const g = new Float32Array(n * n).fill(1e9), from = new Int32Array(n * n).fill(-1), shut = new Uint8Array(n * n), heap = [];
+            const h = k => Math.hypot(Math.floor(k / n) - t[0], k % n - t[1]);
+            const push = (k, f) => { heap.push([f, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+            const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+            const S0 = id(s[0], s[1]), T0 = id(t[0], t[1]); g[S0] = 0; push(S0, h(S0));
+            while (heap.length) {
+                const [, k] = pop(); if (shut[k]) continue; shut[k] = 1; if (k === T0) break;
+                const i = Math.floor(k / n), j = k % n;
+                for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+                    if (!di && !dj) continue; const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= n || b2 >= n) continue;
+                    const k2 = id(a2, b2); if (!ok[k2] || shut[k2] || (di && dj && (!ok[id(i, b2)] || !ok[id(a2, j)]))) continue;
+                    const ng = g[k] + (di && dj ? 1.414 : 1); if (ng < g[k2]) { g[k2] = ng; from[k2] = k; push(k2, ng + h(k2)); }
+                }
+            }
+            if (!shut[T0]) return null;
+            const cells = []; for (let k = T0; k !== -1; k = from[k]) cells.unshift([cu(Math.floor(k / n)), cu(k % n)]);
+            cells[0] = a; cells.push(b);
+            const clear = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.ceil(d / .1); for (let i = 1; i < m; i++) { const t2 = i / m; if (!walkUV(p[0] + (q[0] - p[0]) * t2, p[1] + (q[1] - p[1]) * t2)) return false; } return true; };
+            const pts = [cells[0]]; let c = 0;
+            while (c < cells.length - 1) { let j = cells.length - 1; while (j > c + 1 && !clear(cells[c], cells[j])) j--; pts.push(cells[j]); c = j; }
+            return pts.slice(1).map(p => xyOf(p[0], p[1]));
+        }
+        function spawn(at) {                                                    // 분수 광장 둘레 아무 데나 (겹치지 않게) · 🚶 at = [u, v] 그 자리
+            if (at) { [S.me.x, S.me.y] = xyOf(at[0], at[1]); return; }
             for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 2, [x, y] = xyOf(12.5 + Math.cos(a) * r, 12.5 + Math.sin(a) * r); if (!blocked(x, y)) { S.me.x = x; S.me.y = y; return; } }
             [S.me.x, S.me.y] = xyOf(12.6, 16.6);
         }
@@ -102,15 +137,21 @@
             const k = S.key;
             if (k.ArrowLeft || k.a) dx -= 1; if (k.ArrowRight || k.d) dx += 1; if (k.ArrowUp || k.w) dy -= 1; if (k.ArrowDown || k.s) dy += 1;
             if (S.joy && S.joy.on) { dx = S.joy.dx; dy = S.joy.dy; }
-            if (dx || dy) S.goal = null;
-            else if (S.goal) { dx = S.goal.x - m.x; dy = S.goal.y - m.y; if (Math.hypot(dx, dy) < 6) { S.goal = null; dx = dy = 0; } }
+            if (S.walk) {                                                       // 🚶 걸어서 가는 중엔 길대로만
+                dx = dy = 0;
+                if (S.walk.sink) { m.rise = Math.min(1, (m.rise || 0) + dt / .4); if (m.rise >= 1) walkEnd(true); return; }   // 🏠 화면 아래로 내려가요
+            }
+            if (m.rise > 0) m.rise = Math.max(0, m.rise - dt / .5);                    // 🏠 화면 아래에서 올라와요
+            if (dx || dy) { S.goal = null; S.path = null; }
+            else if (S.path && !S.goal) { const p = S.path.shift(); if (p) S.goal = { x: p[0], y: p[1] }; else { S.path = null; walkEnd(); } }
+            if (!(dx || dy) && S.goal) { dx = S.goal.x - m.x; dy = S.goal.y - m.y; if (Math.hypot(dx, dy) < 6) { S.goal = null; dx = dy = 0; } }
             const len = Math.hypot(dx, dy);
             if (len > 0) {
-                const sp = SPEED * Math.min(1, S.joy && S.joy.on ? len : 1) * dt, ux = dx / len * sp, uy = dy / len * sp;
+                const sp = Math.min(len, SPEED * (S.path ? S.pathK : 1) * Math.min(1, S.joy && S.joy.on ? len : 1) * dt), ux = dx / len * sp, uy = dy / len * sp;
                 let moved = false;
                 if (!blocked(m.x + ux, m.y)) { m.x += ux; moved = true; }
                 if (!blocked(m.x, m.y + uy)) { m.y += uy; moved = true; }
-                if (!moved) S.goal = null;
+                if (!moved) { S.goal = null; if (S.path) { S.path = null; walkEnd(); } }
                 if (Math.abs(dx) > .15 * len) m.face = dx < 0 ? -1 : 1;
                 m.walk = moved ? Math.min(1, m.walk + dt * 8) : Math.max(0, m.walk - dt * 6);
             } else m.walk = Math.max(0, m.walk - dt * 6);
@@ -154,13 +195,13 @@
                 if (sw > 0 && sh > 0) g.drawImage(bg, sx * r, sy * r, sw * r, sh * r, sx, sy, sw, sh); }
             const [fx, fy] = xyOf(12.5, 12.5); g.fillStyle = '#fff';             // ⛲ 분수 물 반짝
             for (let i = 0; i < 10; i++) { const a = i * 2.4 + T * .6, k = .3 + .55 * ((i * 37) % 10) / 10; if (Math.sin(T * 5 + i * 3) > .2) g.fillRect(fx + Math.cos(a) * 80 * k, fy - 19 + Math.sin(a) * 35 * k, 5, 1.6); }
-            if (S.goal) { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(S.goal.x, S.goal.y, 14, 6.5, 0, 0, 7); g.stroke(); }
+            if (S.goal && !S.path) { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(S.goal.x, S.goal.y, 14, 6.5, 0, 0, 7); g.stroke(); }
             const L = ST.occ.map(o => ({ y: (ST.oy + o[0] * 16) * K, o })).concat([{ y: S.me.y, p: S.me }]);
             S.ppl.forEach(p => L.push({ y: p.y, p }));
             L.sort((a, b) => a.y - b.y);
             const drawn = [], fr = S.img.front, rs = ST.rs, m = S.me;
             L.forEach(it => {
-                if (it.p) { const p = it.p; if (p.x > vx0 && p.x < vx1 && p.y > vy0 && p.y < vy1) { drawP(g, p); drawn.push({ x: p.x - 40, y: p.y - CH_H - 30, w: 80, h: CH_H + 40, me: p.me }); } return; }
+                if (it.p) { const p = it.p; if (p.x > vx0 && p.x < vx1 && p.y > vy0 && p.y < vy1) { if (p.rise) { g.save(); g.globalAlpha = 1 - p.rise; g.translate(0, p.rise * 90); drawP(g, p); g.restore(); } else drawP(g, p); drawn.push({ x: p.x - 40, y: p.y - CH_H - 30, w: 80, h: CH_H + 40, me: p.me }); } return; }
                 const o = it.o, x = o[1] * K, y = o[2] * K, w = o[3] * K, h = o[4] * K;
                 if (!fr || x > vx1 || x + w < vx0 || y > vy1 || y + h < vy0) return;
                 const hit = drawn.filter(r => r.x < x + w && r.x + r.w > x && r.y < y + h && r.y + r.h > y);
@@ -393,11 +434,13 @@
                 <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">장소</button>
                 <button type="button" class="wd-hide" id="wdHide"></button>
                 <div class="wd-joy" id="wdJoy"><i></i></div>
+                <div class="wd-walk-tip" id="wdWalkTip"></div>
                 <form class="wd-say" id="wdSay" autocomplete="off"><input id="wdSayIn" maxlength="${SAY_MAX}" enterkeyhint="send"><button type="submit" class="btn">말하기</button></form>`;
             document.body.appendChild(el);
             q('wdHide').onclick = wdHideToggle; wdHidePaint();
             const cv = el.querySelector('canvas');
             cv.addEventListener('pointerdown', e => {                                // 땅 톡 · 클릭 = 그곳으로 걸어가기
+                if (S.walk) { walkEnd(true); return; }                           // 🚶 걸어서 가는 중 톡 = 바로 도착
                 if (document.activeElement === q('wdSayIn')) q('wdSayIn').blur();
                 const x = S.cam.x + (e.clientX - S.vw / 2) / S.z, y = S.cam.y + (e.clientY - S.vh / 2) / S.z;
                 const hit = [...S.ppl.values()].find(p => Math.abs(x - p.x) < 45 && y < p.y + 12 && y > p.y - CH_H - 30);   // 👤 다른 다꾸러 톡 = 메뉴 (도련 12-09 · 지금은 🚨 신고)
@@ -430,6 +473,8 @@
             return el;
         }
         async function openWorld(opt) {
+            const wk = opt && opt.walk;                                           // 🚶 { from, to, done, name, plaza }
+            if (wk && !wk.plaza) return walkOpen(wk);
             if (online() && !loggedIn()) {                                       // 🔒 로그인한 다꾸러만 (도련 11-02)
                 if (window.showMsg) showMsg('🔒 말랑달콤 다꾸러 모임방은<br>로그인한 다꾸러만 들어올 수 있어요.<br><span style="font-size:12px;color:#777;">구글 로그인 뒤에 다시 와 주세요.</span>');
                 return;
@@ -444,15 +489,46 @@
             const tt = el.querySelector('.wd-title'); if (tt && tt.firstChild) tt.firstChild.textContent = (S.ev ? S.ev.name : '🌳 말랑 광장') + ' ';
             el.classList.toggle('wd-ev', !!S.ev);
             status();
-            if (!S.built) { el.classList.add('loading'); await Promise.all([loadAll(), myDoll()]); S.built = true; el.classList.remove('loading'); }
+            if (!S.built) { el.classList.add('loading'); S.dollP = myDoll(); await Promise.all([loadAll(), S.dollP]); S.built = true; el.classList.remove('loading'); }
+            else if (S.dollP) await S.dollP;                                     // 🚶 걷다가 아직 못 만든 인형 그림 (다른 다꾸러에게 보낼 그림)
             if (!S.on) return;
-            spawn();
+            spawn(wk && wk.from); S.me.rise = wk && wk.fromHome ? 1 : 0;
             S.ras = {}; fit(); S.cam.x = S.me.x; S.cam.y = S.me.y; camClamp();
+            if (wk) walkPath(wk.to);                                             // 👭 모임방 = 분수 앞까지 걸어가서 멈춰요 (그다음은 평소 광장)
             cancelAnimationFrame(S.raf); S.last = 0; S.raf = requestAnimationFrame(loop);
             netOpen();
         }
+        /* 🚶 걸어서 가기 : 혼자 (서버 없이) · 도착하면 광장을 닫고 done (그 가게 열기) */
+        function walkPath(to) {
+            S.path = findPath(uvOf(S.me.x, S.me.y), to) || [xyOf(to[0], to[1])]; S.goal = null;
+            let L = 0, px = S.me.x, py = S.me.y; S.path.forEach(([x, y]) => { L += Math.hypot(x - px, y - py); px = x; py = y; });
+            S.pathK = Math.max(1, L / (SPEED * 1.7));                            // 2초 안 (도련 12-10 '1~2초')
+        }
+        async function walkOpen(wk) {
+            if (typeof closeModal === 'function') { closeModal('serviceModal'); closeModal('moveModal'); }
+            const el = build();
+            el.classList.add('show', 'wd-walk'); document.body.classList.add('cal-on', 'world-on');
+            S.on = true; S.key = {}; S.goal = null; S.ev = null; S.walk = wk;
+            q('wdWalkTip').textContent = `🚶 ${wk.name || ''}${wk.name ? (/[가-힣]$/.test(wk.name) && (wk.name.charCodeAt(wk.name.length - 1) - 0xac00) % 28 === 0 ? '로' : '으로') : ''} 가는 중 · 화면을 누르면 바로 가요`;
+            if (!S.built) { el.classList.add('loading'); S.dollP = myDoll(); await Promise.all([loadAll(), Promise.race([S.dollP, new Promise(r => setTimeout(r, 1200))])]); S.built = true; el.classList.remove('loading'); }   // 인형이 늦으면 기본 모습으로 먼저 걸어요
+            if (!S.on || S.walk !== wk) return;
+            spawn(wk.from); S.me.rise = wk.fromHome ? 1 : 0;
+            S.ras = {}; fit(); S.cam.x = S.me.x; S.cam.y = S.me.y - 40; camClamp();
+            walkPath(wk.to);
+            cancelAnimationFrame(S.raf); S.last = 0; S.raf = requestAnimationFrame(loop);
+        }
+        function walkEnd(force) {
+            const wk = S.walk;
+            if (!wk) return;                                                     // 👭 모임방 = 그냥 멈춰요
+            if (wk.home && !force && !wk.sink) { wk.sink = true; S.path = null; S.goal = null; return; }   // 🏠 내 방 = 내려가는 모습 뒤에
+            S.walk = null; S.path = null; S.goal = null; S.me.rise = 0;
+            if (wk.to) [S.me.x, S.me.y] = xyOf(wk.to[0], wk.to[1]);
+            closeWorld();
+            setTimeout(() => { try { wk.done && wk.done(); } catch (e) { console.warn('🚶', e); } }, 30);
+        }
         function closeWorld() {
             const el = q('worldRoom'); if (!el || !S.on) return;
+            el.classList.remove('wd-walk'); if (S.walk) { S.walk = null; S.path = null; }
             S.on = false; cancelAnimationFrame(S.raf); S.joy = null; S.key = {};
             netClose();
             S.ev = null; S.looks = null; lookOff();                              // 🎉 이벤트에서 나오면 평소 광장 · 내 인형
@@ -462,6 +538,7 @@
         const modalUp = () => !!document.querySelector('.modal[style*="flex"]');
         document.addEventListener('keydown', e => {
             if (!S.on || modalUp()) return;
+            if (S.walk) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { walkEnd(true); e.preventDefault(); } return; }
             if (e.key === 'Escape') { if (typing()) document.activeElement.blur(); else if (window.deskGoRoom) deskGoRoom(); else closeWorld(); return; }
             if (typing()) return;
             const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -476,6 +553,25 @@
             if (document.hidden) cancelAnimationFrame(S.raf);
             else { S.last = 0; S.raf = requestAnimationFrame(loop); if (online() && !N.ws && N.st !== 'again') netOpen(); }   // 돌아오면 끊긴 연결 다시
         });
+        /* 🚶 장소 창 칸 톡 → 걸어서 (window 잡기 = 다른 칸 처리보다 먼저 · 도착하면 같은 칸을 한 번 더 눌러요 = 원래 하던 일) */
+        const WK = { pass: false };
+        const DOOR_AT = { shop: 1, booth: 1, share: 1, gacha: 1, tarot: 1, aqua: 1, claw: 1, stop: 1, post: 1 };   // deskHere() 이름 = 가게 (그 문 앞에서 출발)
+        window.addEventListener('click', e => {
+            if (WK.pass) return;
+            const b = e.target.closest && e.target.closest('#moveModal .svc-cat[data-walk]'); if (!b || b.hidden) return;
+            if ((window.UI && UI.menu && UI.menu()) || (window.ftOn && !ftOn('world')) || S.walk) return;   // 📱 폰 = 예전처럼 바로
+            const to = b.dataset.walk, here = window.deskHere ? deskHere() : 'room';
+            const from = here === 'world' && S.on ? uvOf(S.me.x, S.me.y) : DOOR_AT[here] && ST.doors[here] ? ST.doors[here] : ST.home.out;
+            const dest = to === 'home' ? ST.home.out : to === 'plaza' ? ST.home.plaza : ST.doors[to]; if (!dest) return;
+            if (to === 'plaza' && online() && !loggedIn()) return;               // 🔒 로그인 안내는 원래 칸이 해요
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (typeof closeModal === 'function') closeModal('moveModal');
+            if (window.shopSceneOn && shopSceneOn()) shopSceneClose(true);
+            if (window.deskReset) deskReset(); else if (window.deskLeave) deskLeave();
+            const name = to === 'home' ? '내 방' : (b.querySelector('b') || b).textContent.replace(/\s+/g, ' ').trim();
+            const again = () => { WK.pass = true; try { b.click(); } finally { WK.pass = false; } };
+            openWorld({ walk: { from, to: dest, name, plaza: to === 'plaza', home: to === 'home', fromHome: from === ST.home.out, done: again } });
+        }, true);
         window.WORLD_BASE = () => (local() && window.WORLD_URL_TEST) || WORLD_URL;   // 🎉 이벤트 알림판 = 평소 광장 서버 /event (js/service.js evLiveCheck)
         window.openWorld = openWorld; window.closeWorld = closeWorld; window.WORLD = S;
         window.worldReconnect = () => { N.retry = 0; netOpen(); };

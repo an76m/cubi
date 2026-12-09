@@ -21,3 +21,8 @@ body.world-on .desk-top-r { display: none; }
 /* 👤 다른 다꾸러 톡 메뉴 (도련 12-09 · 🚨 신고) */
 .wd-person { position: absolute; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 250, 243, .97); box-shadow: 0 6px 20px rgba(90, 61, 74, .22); color: #5a3d4a; max-width: calc(100% - 24px); }
 .wd-person b { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 🚶 걸어서 가기 (도련 12-10 · js/world.js walkOpen) : 거리만 보이고 아래 한 줄 안내 · 버튼 · 말하기 · 조이스틱 숨김 */
+.wd-walk-tip { display: none; }
+.wd-room.wd-walk { z-index: 1750; }   /* 가게를 나설 때 그 가게의 길 연출(1700)보다 위 */
+.wd-room.wd-walk .wd-walk-tip { display: block; position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 9px 18px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #7b5a63; font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 3px 3px 0 #e6dcf8; pointer-events: none; }
+.wd-room.wd-walk .wd-title, .wd-room.wd-walk .wd-go, .wd-room.wd-walk .wd-hide, .wd-room.wd-walk .wd-say, .wd-room.wd-walk .wd-joy { display: none; }
