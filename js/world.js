@@ -281,6 +281,7 @@
             else if (m.t === 'in' || m.t === 're') { addP(m); status(); }
             else if (m.t === 'go') goApply([m.id, m.x, m.y, m.tx, m.ty, m.s, m.f]);
             else if (m.t === 'b') (Array.isArray(m.m) ? m.m : []).forEach(goApply);     // 📦 묶음 (집 PC 서버)
+            else if (m.t === 'rep') showMsg(m.ok ? '🚨 신고했어요<br>말랑달콤이 확인해 볼게요 ♡' : m.e === 'many' ? '오늘은 더 신고할 수 없어요' : m.e === 'gone' ? '그 다꾸러는 광장을 떠났어요' : '신고하지 못했어요');   // 🚨 (plaza.js → Store rp.plaza)
             else if (m.t === 'say') { const p = S.ppl.get(m.id); if (p) { p.say = String(m.s || '').slice(0, 100); p.sayT = performance.now() + SAY_MS; } }
             else if (m.t === 'out') { S.ppl.delete(m.id); status(); }
             else if (m.t === 'notice') noticeToast(String(m.s || '').slice(0, 100));   // 📢 상황판 공지
@@ -347,6 +348,20 @@
         S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)];
         const wdName = () => wdHidden() ? S.anon : (S.me.real || S.me.name || '다꾸러');
         function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? `다른 다꾸러에게 '${S.anon}' 으로 보여요 · 누르면 내 이름을 보여요` : '누르면 내 이름을 숨기고 동물 이름으로 보여요'; b.classList.toggle('on', h); } }
+        /* 👤 다른 다꾸러 메뉴 (톡) : 🚨 신고 = 까닭 고르기 (js/resident.js) → 서버가 진짜 계정으로 받아요 (🙈 이름 숨김이어도) */
+        function wdPersonClose() { const m = q('wdPerson'); if (m) m.remove(); }
+        function wdPerson(p) {
+            wdPersonClose();
+            const m = document.createElement('div'); m.id = 'wdPerson'; m.className = 'wd-person';
+            m.innerHTML = `<b></b><button type="button" class="btn" data-a="rep">🚨 신고</button><button type="button" class="btn" data-a="x">닫기</button>`;
+            m.querySelector('b').textContent = p.dev ? '🍭 말랑달콤' : p.name;
+            m.onclick = async e => {
+                const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return;
+                wdPersonClose(); if (a.a !== 'rep' || typeof reportPick !== 'function') return;
+                const w = await reportPick(p.dev ? '말랑달콤' : p.name); if (w) send({ t: 'rep', id: p.id, w });
+            };
+            q('worldRoom').appendChild(m);
+        }
         function wdHideToggle() {
             try { localStorage.setItem(WD_HIDE, wdHidden() ? '0' : '1'); } catch (e) {}
             S.me.name = wdName(); wdHidePaint();
@@ -367,6 +382,9 @@
             cv.addEventListener('pointerdown', e => {                                // 땅 톡 · 클릭 = 그곳으로 걸어가기
                 if (document.activeElement === q('wdSayIn')) q('wdSayIn').blur();
                 const x = S.cam.x + (e.clientX - S.vw / 2) / S.z, y = S.cam.y + (e.clientY - S.vh / 2) / S.z;
+                const hit = [...S.ppl.values()].find(p => Math.abs(x - p.x) < 45 && y < p.y + 12 && y > p.y - CH_H - 30);   // 👤 다른 다꾸러 톡 = 메뉴 (도련 12-09 · 지금은 🚨 신고)
+                if (hit) { wdPerson(hit); return; }
+                wdPersonClose();
                 S.goal = { x: Math.max(70, Math.min(W - 70, x)), y: Math.max(120, Math.min(H - 50, y)) };
             });
             const joy = q('wdJoy'), knob = joy.querySelector('i');

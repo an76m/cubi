@@ -231,6 +231,13 @@
             fpRender(true);
         }
 
+        /* 🚨 신고 (도련 12-09 · 까닭 고르기 · 보내기 = js/resident.js · 관리센터 🚨 신고 탭) */
+        async function fpReport(nick) {
+            if (!nick || typeof reportPick !== 'function') return;
+            const w = await reportPick(nick); if (!w) return;
+            const e = await reportSend({ kind: 'phone', why: w, nick });
+            fpToast(e || '🚨 신고했어요 · 말랑달콤이 확인해 볼게요');
+        }
         /* ---------- 화면 ---------- */
         function fpToast(x) {
             const t = fpq('.fp-toast'); if (!t) return;
@@ -252,7 +259,7 @@
             if (fp.view === 'chat' && fp.convs.has(fp.cur)) {
                 const c = fp.convs.get(fp.cur); c.unread = 0;
                 return `${tabs}<div class="fp-msgs">${c.msgs.map(m => m.sys ? `<div class="fp-sys">${fpEsc(m.x)}</div>` : `<div class="fp-msg ${m.me ? 'me' : ''}">${fpEsc(m.x)}</div>`).join('')}</div>
-                    <div class="fp-row fp-send"><input class="fp-in" maxlength="500" placeholder="${c.state === 'on' ? '문자 쓰기' : '연결하는 중…'}" ${c.state === 'on' ? '' : 'disabled'}><button type="button" class="fp-btn ok" data-a="send" ${c.state === 'on' ? '' : 'disabled'}>➤</button></div>`;
+                    <div class="fp-row fp-send"><input class="fp-in" maxlength="500" placeholder="${c.state === 'on' ? '문자 쓰기' : '연결하는 중…'}" ${c.state === 'on' ? '' : 'disabled'}><button type="button" class="fp-btn ok" data-a="send" ${c.state === 'on' ? '' : 'disabled'}>➤</button><button type="button" class="fp-mini" data-a="report" title="신고" aria-label="신고">🚨</button></div>`;
             }
             if (fp.view === 'add') return `${tabs}<div class="fp-pad"><div class="fp-title">친구 등록</div><div class="fp-dim">서로 등록해야 전화가 돼요</div>
                 <div class="fp-row"><input class="fp-in" maxlength="10" placeholder="친구 닉네임"><button type="button" class="fp-btn ok" data-a="addok">등록</button></div>
@@ -286,6 +293,7 @@
             else if (a === 'reject') fpReject(fp.ring[0]);
             else if (a === 'hang') fpHangCalling();
             else if (a === 'resident') { if (typeof openResident === 'function') openResident(); }
+            else if (a === 'report') fpReport(fp.cur);
             else if (a === 'home') { fp.view = 'home'; fpRender(); }
             else if (a === 'add') { fp.view = 'add'; fpRender(); const i = fpq('.fp-in'); if (i) i.focus(); }
             else if (a === 'addok') {

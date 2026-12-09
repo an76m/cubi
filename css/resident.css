@@ -34,3 +34,19 @@
 /* 만든 사람 칸 = 주민증 닉네임 (고칠 수 없어요 · js/sharebox.js · js/puppet.js) */
 .shx-by, .ps-by { display: block; padding: 8px 10px; border-radius: 10px; background: #fff5f8; color: #c2457a; font-weight: 700; }
 .shx-by small, .ps-by small { color: #b0899a; font-weight: 400; }
+/* 📮 민원 접수 · 💌 건의하기 · 🚨 신고 까닭 고르기 (도련 12-09) */
+.rs-desk { display: flex; gap: 8px; margin-top: 12px; }
+.rs-desk .btn { flex: 1; justify-content: center; }
+.rs-min { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #fff; border: 2px solid #f6d6e0; }
+.rs-min small { font-size: 12px; line-height: 1.6; color: #8a6a77; }
+.rs-min input, .rs-min textarea { font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 12px; border: 2px solid #f6c3d1; background: #fffdfb; resize: vertical; }
+.rs-min input:focus, .rs-min textarea:focus { outline: none; border-color: #ff8fb1; }
+.rs-min .rs-in { align-items: center; justify-content: flex-end; }
+.rs-min .rs-err { flex: 1; }
+.rs-whys { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-whys label { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: #fff0f5; font-size: 13px; cursor: pointer; }
+.rs-whys input { accent-color: #ff8fb1; margin: 0; }
+.rs-pick { z-index: 2950; }
+.rs-pick .rs-note { margin-bottom: 10px; }
+.rs-picks { display: flex; flex-direction: column; gap: 6px; }
+.rs-picks .btn { justify-content: center; }
