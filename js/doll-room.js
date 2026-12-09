@@ -868,11 +868,10 @@
         /* ---------- ⑧ 완성 ---------- */
         function donePanel() {
             const d = DR.doll, c = dollCounts(d);
-            let nick = d.by;
-            if (!nick) nick = nickGet();                                       // ✏️ 지난번 닉네임 (js/drive.js)
+            const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
             return `<p class="dr-intro">🎉 인형이 완성됐어요! 이름을 지어 주고 저장하거나 일기에 붙여 보세요.</p>
                 <div class="dr-group"><h4>인형 이름 <small class="dr-note" id="drFileName"></small></h4><input type="text" id="drName" class="btn dr-text" maxlength="12" value="${dollText(d.name, 12)}" placeholder="예) 로라"></div>
-                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><input type="text" id="drBy" class="btn dr-text" maxlength="12" value="${dollText(nick, 12)}" placeholder="카페 닉네임"></div>
+                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
                 <div class="dr-group"><h4>제작 기록</h4><p class="dr-record">${c.pieces ? '🔥 어려움' : '😊 쉬움'} · ⏱ ${dollTimeText(d.stats.ms)} · 🧩 조각 ${c.pieces}개 · 📍 점 ${c.pts.toLocaleString()}개</p></div>
                 <div class="dr-done-btns">
                     <button type="button" class="btn btn-primary" data-ddone="attach">${DR.attachEl ? '📔 일기의 이 인형 바꾸기' : '📔 일기에 붙이기'}</button>
@@ -892,13 +891,11 @@
             const sync = () => {
                 fileHint();
                 DR.doll.name = dollText(document.getElementById('drName').value, 12);
-                DR.doll.by = dollText(document.getElementById('drBy').value, 12);
                 dollChanged();
                 clearTimeout(DR.cardT); DR.cardT = setTimeout(refreshCard, 300);
             };
             document.getElementById('drName').addEventListener('input', sync);
-            document.getElementById('drBy').addEventListener('input', sync);
-            DR.doll.by = dollText(document.getElementById('drBy').value, 12);
+            DR.doll.by = document.getElementById('drBy').dataset.by;
             fileHint();
             refreshCard();
         }
@@ -959,7 +956,7 @@
             const a = await shxAsk('💾 인형 파일로 저장', d.name || '내 인형', d.by, false, '인형을 불러온 사람에게 <b>만든 사람</b>으로 보여요');
             if (!a) return;
             d.by = a.by;
-            if (DR.doll) { DR.doll.by = a.by; const by = document.getElementById('drBy'); if (by) by.value = a.by; dollChanged(); }   // 완성 화면의 '만든 사람'도 같이
+            if (DR.doll) { DR.doll.by = a.by; dollChanged(); }
             downloadBlob(new Blob([JSON.stringify({ malang_doll: 1, name: d.name, by: d.by, doll: d })], { type: 'application/json' }), `${a.name}.json`);
         }
         function importDollFile(e) {

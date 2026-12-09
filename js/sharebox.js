@@ -10,27 +10,24 @@
         /* 파일 이름 · 만든 사람 묻기 → { name, by } 또는 null */
         function shxAsk(title, defName, defBy, noBy, hint) {            // noBy : 만든 사람 칸 없이 (🎭 인형극 제목 묻기) · hint : 만든 사람 칸 아래 안내 
             return new Promise(resolve => {
-                let nick = defBy || '';
-                if (!nick) nick = nickGet();                                // ✏️ 지난번 닉네임 (js/drive.js)
+                const nick = defBy || nickGet();                            // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 남이 만든 것은 그 사람 이름 그대로 · js/resident.js)
                 const el = document.createElement('div');
                 el.className = 'shx-pop';
                 el.innerHTML = `<div class="alert-card shx-card"><b class="shx-t">${shxEsc(title)}</b>
                     <label>파일 이름<input type="text" id="shxName" maxlength="40" value="${shxEsc(defName)}" enterkeyhint="next"></label>
-                    ${noBy ? '<small>카페에 올릴 때 보이는 파일 이름이에요</small>' : `<label>만든 사람<input type="text" id="shxBy" maxlength="12" value="${shxEsc(nick)}" placeholder="닉네임 (안 써도 돼요)" enterkeyhint="done"></label>
+                    ${noBy ? '<small>카페에 올릴 때 보이는 파일 이름이에요</small>' : `<label>만든 사람<span class="shx-by">${nick ? shxEsc(nick) : '<small>🏛 주민센터에서 닉네임을 정하면 들어가요</small>'}</span></label>
                     <small>${hint || ''}</small>`}
                     <div class="alert-btns"><button type="button" class="btn btn-primary" data-ok>💾 저장</button><button type="button" class="btn" data-no>취소</button></div></div>`;
                 document.body.appendChild(el);
                 const done = ok => {
-                    const name = shxTxt(shxq('shxName').value, 40).replace(/[\\/:*?"|.]/g, '').trim(), by = noBy ? '' : shxTxt(shxq('shxBy').value, 12);
+                    const name = shxTxt(shxq('shxName').value, 40).replace(/[\\/:*?"|.]/g, '').trim(), by = noBy ? '' : nick;
                     if (ok && !name) { shxq('shxName').focus(); return; }
                     el.remove();
-                    if (ok) nickSet(by);
                     resolve(ok ? { name, by } : null);
                 };
                 el.querySelector('[data-ok]').onclick = () => done(true);
                 el.querySelector('[data-no]').onclick = () => done(false);
-                shxq('shxName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (noBy) done(true); else shxq('shxBy').focus(); } };
-                if (!noBy) shxq('shxBy').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
+                shxq('shxName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } };
             });
         }
         function shxDownload(obj, name) {

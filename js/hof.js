@@ -16,10 +16,7 @@
             ticket: '이 판은 시작할 때 명예의 전당에 연결되지 않아서 올릴 수 없어요. 다음 판에 올려 주세요!',
             check: '이 점수는 확인이 안 돼서 올리지 못했어요.',
             often: '조금 전에 올렸어요. 잠시 뒤에 다시 올려 주세요.',
-            nick_length: '닉네임은 2~10자로 지어 주세요.',
-            nick_chars: '닉네임은 한글 · 영어 · 숫자 · _ 만 쓸 수 있어요.',
-            nick_bad: '그 닉네임은 쓸 수 없어요. 다른 이름으로 지어 주세요.',
-            nick_taken: '이미 누가 쓰고 있는 닉네임이에요.'
+            nick_taken: '명예의 전당에서 이미 누가 쓰고 있는 닉네임이에요. 💌 건의함으로 알려 주세요.'
         };
         const hof = { built: false, open: false, game: 'shooter', tab: 'week', tickets: {}, cache: {}, nick: null, busy: false, pending: null };
         const hq = id => document.getElementById(id);
@@ -68,31 +65,17 @@
                 return;
             }
             if (btn) { btn.disabled = false; btn.textContent = '🏆 명예의 전당에 올리기'; }
-            if (r.error === 'nick' && !nickJustSet) { hofAskNick(() => hofSubmit(true)); return; }
+            if (r.error === 'nick' && !nickJustSet) { if (await hofUseNick()) hofSubmit(true); return; }
         }
 
-        /* ---------- 닉네임 ---------- */
-        function hofAskNick(after) {
-            hofBuild();
-            const w = hq('hofNickWrap');
-            hq('hofNickInput').value = hof.nick || '';
-            hq('hofNickErr').textContent = '';
-            w.hidden = false; w.dataset.open = '1';
-            hof.afterNick = after || null;
-            setTimeout(() => hq('hofNickInput').focus(), 50);
+        /* ---------- 닉네임 = 🪪 주민증 닉네임 (도련 12-09 · js/resident.js) · 명예의 전당에서 따로 정하지 않아요 ---------- */
+        async function hofUseNick() {
+            const n = nickGet();
+            if (!n) { if (await showAsk('🏆 명예의 전당에는 🪪 주민증 닉네임으로 올라가요.<br>주민센터에서 닉네임을 먼저 정해 주세요.', '🏛 주민센터 가기', '나중에')) openResident(); return false; }
+            const r = await hofCall('nick', { nick: n });
+            if (!r.ok) { showMsg(HOF_ERR[r.error] || HOF_ERR.server); return false; }
+            hof.nick = r.nick; hof.cache = {}; return true;
         }
-        async function hofSaveNick() {
-            const v = hq('hofNickInput').value.trim(), b = hq('hofNickSave');
-            b.disabled = true;
-            const r = await hofCall('nick', { nick: v });
-            b.disabled = false;
-            if (!r.ok) { hq('hofNickErr').textContent = HOF_ERR[r.error] || HOF_ERR.server; return; }
-            hof.nick = r.nick; hof.cache = {};
-            hq('hofNickWrap').hidden = true;
-            if (hof.afterNick) { const f = hof.afterNick; hof.afterNick = null; f(); }
-            if (hof.open) hofLoad();
-        }
-        function hofCloseNick() { hq('hofNickWrap').hidden = true; hof.afterNick = null; }
 
         /* ---------- 명예의 전당 화면 ---------- */
         function hofBuild() {
@@ -115,19 +98,6 @@
                 <p class="hof-tip">💡 오락실에서 게임이 끝나면 <b>🏆 명예의 전당에 올리기</b>로 점수를 올려요. 이번 주 순위는 매주 월요일 0시에 새로 시작해요!</p>
               </div>`;
             document.body.appendChild(el);
-            const nw = document.createElement('div');                       // 닉네임 창은 오락실 위에서도 뜨도록 따로
-            nw.innerHTML = `<div class="hof-nick-wrap" id="hofNickWrap" hidden>
-                <div class="hof-nick">
-                  <b>🏆 명예의 전당 닉네임</b>
-                  <p>순위표에 보일 이름이에요. (2~10자 · 한글 · 영어 · 숫자)<br>이메일이나 진짜 이름은 보이지 않아요.</p>
-                  <input id="hofNickInput" maxlength="10" placeholder="예: 말랑공주" autocomplete="off">
-                  <div class="hof-nick-err" id="hofNickErr"></div>
-                  <button type="button" class="hof-go" id="hofNickSave" onclick="hofSaveNick()">정하기</button>
-                  <button type="button" class="hof-later" onclick="hofCloseNick()">취소</button>
-                </div>
-              </div>`;
-            document.body.appendChild(nw.firstElementChild);
-            hq('hofNickInput').addEventListener('keydown', e => { if (e.key === 'Enter') hofSaveNick(); });
         }
         function hofPick(id) { hof.game = id; hofLoad(); }
         function hofTab(t) { hof.tab = t; hofRender(); }
@@ -142,6 +112,7 @@
             if (!r.ok) { hq('hofList').innerHTML = `<div class="hof-empty">${HOF_ERR[r.error] || HOF_ERR.server}</div>`; return; }
             hof.cache[g] = { at: Date.now(), r };
             if (r.me && r.me.nick) hof.nick = r.me.nick;
+            if (hofLogged() && hof.nick && nickGet() && hof.nick !== nickGet()) hofUseNick().then(ok => { if (ok) hofLoad(); });   // 🪪 주민증 닉네임으로 맞춰요
             hofRender();
         }
         function hofRender() {
@@ -161,7 +132,7 @@
             const cnt = hof.tab === 'week' ? r.weekCount : r.allCount;
             me.innerHTML = (m ? `나 <b>${hofEsc(r.me.nick)}</b> · <b>${m.rank}위</b> / ${hofNum(cnt)}명 · ${hofNum(m.score)}점`
                 : (hof.tab === 'week' ? '이번 주에는 아직 내 기록이 없어요' : '아직 내 기록이 없어요'))
-                + (r.me && r.me.nick ? ` <button type="button" class="hof-nick-btn" onclick="hofAskNick()">✏️ 닉네임</button>` : '');
+                ;
         }
         function openHof(gameId) {
             if (!hofOn()) { if (typeof comingSoon === 'function') comingSoon('🏆 명예의 전당'); return; }

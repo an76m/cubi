@@ -86,6 +86,7 @@
       mask: `<path d="M8 10q11 4 22 0v12c0 8-5 13-11 13S8 30 8 22z" fill="#fff" ${K}/><path d="M13 19q2-2 4 0M21 19q2-2 4 0M14 26q5 4 10 0" ${S}/><path d="M24 17q8 3 17 0v10c0 7-4 11-8.5 11-3 0-5.5-1.6-7-4" fill="#ffd36b" ${K}/><path d="M28.5 23q1.5 1.5 3 0M35 23q1.5 1.5 3 0M30 32q3-2.5 6 0" ${S}/>`,
       joy: `<path d="M9 33h30l2 6H7z" fill="#ffb4c8" ${K}/><rect x="7" y="38" width="34" height="4" rx="2" fill="#ff9fb8" ${K}/><path d="M24 33V18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="14" r="6.5" fill="#ff6b88" ${K}/><path d="M21.5 11.5a3 3 0 0 1 2.5-1.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="34" cy="35.5" r="1.6" fill="#ffd36b"/>`,
       trophy: `<path d="M15 8h18v9a9 9 0 0 1-18 0z" fill="#ffd36b" ${K}/><path d="M15 11H9.5a4.5 4.5 0 0 0 5.5 7M33 11h5.5a4.5 4.5 0 0 1-5.5 7" ${S}/><path d="M22 26h4v6h-4z" fill="#ffd36b" ${K}/><rect x="15" y="32" width="18" height="8" rx="2" fill="#e9c9a0" ${K}/><path d="${star(24, 15.5, 4.6, 2)}" fill="#fff"/>`,
+      idcard: `<rect x="5" y="11" width="38" height="27" rx="4" fill="#fff7ec" ${K}/><path d="M5 15a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v3H5z" fill="#ffb4c8" ${K}/><circle cx="15.5" cy="27" r="5.5" fill="#ffe7d9" ${K}/>${face(15.5, 27.5, 3.4)}<path d="M25 25h12M25 30.5h8" fill="none" stroke="#c9a7b4" stroke-width="2.2" stroke-linecap="round"/>`,   // 🪪 주민센터 (도련 12-09)
       people: `<circle cx="17" cy="17" r="6.5" fill="#ffe7d9" ${K}/><circle cx="31" cy="17" r="6.5" fill="#ffe7d9" ${K}/><path d="M6 39a11 11 0 0 1 22 0z" fill="#ffb4c8" ${K}/><path d="M20 39a11 11 0 0 1 22 0z" fill="#b9e6d3" ${K}/>${face(17, 17.5, 4)}${face(31, 17.5, 4)}`,
       dollshow: `<path d="M6 10h36v4H6z" fill="#ff8fab" ${K}/><path d="M7 14c3 8 3 18 0 26h7c2-8 2-18 0-26zM41 14c-3 8-3 18 0 26h-7c-2-8-2-18 0-26z" fill="#ffb4c8" ${K}/><circle cx="24" cy="27" r="6" fill="#ffe7d9" ${K}/>${face(24, 27.5, 4.5)}`,
       /* ⚙ 설정 */
@@ -133,7 +134,7 @@
         '말랑달콤 저금통': 'piggy', '말랑달콤 배경화면': 'wall', '말랑달콤 문구점': 'shop',
         '출석 도장판': 'cal', '문방구 캡슐기계': 'gift', '생리 달력': 'calheart', 'D-day': 'dday',
         '포춘카드': 'card', '꿈해몽': 'moon', '토정비결': 'scroll', '이름 궁합': 'hearts', '심리테스트': 'mind',
-        '인형방': 'doll', '인형극': 'dollshow', '뿅뿅오락실': 'joy', '명예의 전당': 'trophy', '익명 편지함': 'letter', '말랑달콤 다꾸러 모임방': 'people',
+        '인형방': 'doll', '인형극': 'dollshow', '뿅뿅오락실': 'joy', '명예의 전당': 'trophy', '익명 편지함': 'letter', '말랑달콤 다꾸러 모임방': 'people', '주민센터': 'idcard',
         '설정': 'gear', '건의함': 'letter', '다이어리앱 잠금': 'lock', '배경음악': 'music', '앱으로 설치하기': 'install'
     };
     const own = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();

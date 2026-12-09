@@ -133,7 +133,7 @@
             say('⏳ 올리는 중…'); const g = gaugeWait('📤 스티커를 올리고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try {
                 const pack = await ishPack('sticker', r.items, a.by), th = await sgbThumb(r.items[0].th || e.th); g.set(40);
-                await sgbApi('up', { nm: a.name, by: a.by, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack }, true); g.close();
+                await sgbApi('up', { nm: a.name, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack }, true); g.close();
                 SGB.items = []; SGB.next = 0; showMsg('🌈 올렸어요!<br><small>🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
             } catch (er) { g.close(); console.warn('🌈 올리기', er); showMsg(sgbErr(er)); }
             function say(t) { const b = sgbq('sgbBody').querySelector('.sgb-up'); if (b) { b.disabled = true; b.textContent = t; } }

@@ -62,12 +62,12 @@
         }
         /* 🧸 내 인형 (인형방 첫 인형 · 없으면 기본 마네킹) */
         async function myDoll() {
-            let D = null, name = '';
-            try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; name = L[0].name || ''; } } catch (e) { console.warn('🌳 인형', e); }
+            let D = null;
+            try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; } } catch (e) { console.warn('🌳 인형', e); }
             if (typeof dollNewMannequin === 'function' && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(dollNewMannequin(), { pfx: 'wq', bg: false, crop: true })); if (i) { S.mq = person({ img: i, ar: (i.naturalWidth || 208) / (i.naturalHeight || 470) }); pRas(S.mq); } }
             if (!D && typeof dollNewMannequin === 'function') D = dollNewMannequin();
             let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
-            S.me.real = String(nick || name || '다꾸러').trim().slice(0, 12) || '다꾸러'; S.me.name = wdName();
+            S.me.real = nick || '다꾸러'; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 '다꾸러' · js/resident.js)
             if (D && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(D, { pfx: 'wd', bg: false, crop: true })); if (i) { S.me.img = i; S.me.ar = (i.naturalWidth || 208) / (i.naturalHeight || 470); pRas(S.me); } }   // 배경 없이 · 인형 둘레만
             S.net.myImg = '';
             S.me.img0 = S.me.img; S.me.ar0 = S.me.ar;                            // 🎉 이벤트옷을 입었다가 나오면 다시 이 인형
@@ -178,8 +178,9 @@
             else if (S.mq && S.mq.ras && !p.imgWant) g.drawImage(S.mq.ras, -CH_H * S.mq.ar / 2, -h, CH_H * S.mq.ar, h);   // 그림이 없는 다꾸러 = 기본 마네킹
             else { g.fillStyle = '#ffd6e2'; g.strokeStyle = '#7b5a63'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -h / 2, w / 2.4, h / 2.2, 0, 0, 7); g.fill(); g.stroke(); }
             g.restore();
-            /* 이름표 (나 = 분홍) */
+            /* 이름표 (나 = 분홍) · 🍭 개발자 = 이름 대신 그림 (서버가 정해요 · 흉내 못 내요) */
             const ty = p.y - CH_H - hop - 10;
+            if (p.dev && DEV_IMG.complete && DEV_IMG.naturalWidth) { const bh = 30, bw = bh * DEV_IMG.naturalWidth / DEV_IMG.naturalHeight; g.drawImage(DEV_IMG, p.x - bw / 2, ty - bh / 2, bw, bh); return; }
             g.font = '800 15px "Pretendard", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
             const tw = g.measureText(p.name).width + 18;
             g.fillStyle = p.me ? 'rgba(255,214,226,.95)' : 'rgba(255,255,255,.9)'; rr(g, p.x - tw / 2, ty - 12, tw, 24, 12); g.fill();
@@ -231,7 +232,7 @@
             ws.onopen = () => {
                 if (N.ws !== ws) return;
                 N.retry = 0;
-                send({ t: 'me', n: S.me.name, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
+                send({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
                 N.lg = null;
                 clearInterval(N.ping); N.ping = setInterval(() => { try { ws.readyState === 1 && ws.send('ping'); } catch (e) {} }, 30000);   // 살아 있어요 (서버를 깨우지 않는 신호)
             };
@@ -258,11 +259,12 @@
             S.ppl.clear();
             if (!quiet) { N.st = 'off'; status(); }
         }
+        const DEV_IMG = new Image(); DEV_IMG.src = 'img/dev-badge.svg';
         function addP(o) {
             if (!o || !o.id || o.id === N.id) return;
             const old = S.ppl.get(o.id);
             const p = old || person({ id: o.id, x: o.x, y: o.y });
-            Object.assign(p, { name: String(o.n || '다꾸러').slice(0, 12), tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
+            Object.assign(p, { name: String(o.n || '다꾸러').slice(0, 12), dev: !!o.d, tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
             if (!old) { p.x = p.tx; p.y = p.ty; }
             if (o.tx != null) { p.sp = +o.s || 0; if (p.sp > 0) { p.tx = +o.tx; p.ty = +o.ty; } }   // 🧭 걷는 중에 들어왔으면 그 목적지로
             const look = S.looks && o.l != null ? S.looks[o.l] : '';                  // 🎉 이벤트옷 (상품 서버 그림)
@@ -275,7 +277,7 @@
         }
         function netMsg(m) {
             if (!m || typeof m !== 'object') return;
-            if (m.t === 'hi') { N.id = m.id; N.max = m.max; N.st = 'on'; S.ppl.clear(); lookSet(m); (m.ppl || []).forEach(addP); status(); }
+            if (m.t === 'hi') { N.id = m.id; N.max = m.max; if (m.n) S.me.name = String(m.n).slice(0, 12); S.me.dev = !!m.d; N.st = 'on'; S.ppl.clear(); lookSet(m); (m.ppl || []).forEach(addP); status(); }
             else if (m.t === 'in' || m.t === 're') { addP(m); status(); }
             else if (m.t === 'go') goApply([m.id, m.x, m.y, m.tx, m.ty, m.s, m.f]);
             else if (m.t === 'b') (Array.isArray(m.m) ? m.m : []).forEach(goApply);     // 📦 묶음 (집 PC 서버)
@@ -348,7 +350,7 @@
         function wdHideToggle() {
             try { localStorage.setItem(WD_HIDE, wdHidden() ? '0' : '1'); } catch (e) {}
             S.me.name = wdName(); wdHidePaint();
-            send({ t: 'me', n: S.me.name, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });   // 다른 다꾸러 화면의 이름표도 바로 바뀌어요
+            send({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });   // 다른 다꾸러 화면의 이름표도 바로 바뀌어요
         }
         function build() {
             let el = q('worldRoom'); if (el) return el;

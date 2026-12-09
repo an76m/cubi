@@ -50,7 +50,7 @@
 
         /* ---------- 인형극 데이터 : 알려진 값만 통과 (파일 · 다른 사람 인형극도 안전하게) ---------- */
         function psNew() { return { v: 1, title: '', by: psNick(), cast: [], pics: [], scenes: [{ bg: 'room', actors: [], lines: [] }] }; }
-        function psNick() { return nickGet(); }                                   // ✏️ 지난번 닉네임 (js/drive.js)
+        function psNick() { return nickGet(); }                                   // 🪪 주민증 닉네임 (js/resident.js · 고칠 수 없어요)
         function psClean(o) {
             if (!o || typeof o !== 'object') return null;
             const cast = (Array.isArray(o.cast) ? o.cast : []).slice(0, PS_MAX_CAST).map(c => { const d = c && sanitizeDoll(c.doll); return d ? (typeof c.src === 'string' && /^[\w-]{1,80}$/.test(c.src) ? { doll: d, src: c.src } : { doll: d }) : null; });
@@ -144,7 +144,7 @@
                 <div id="psEdit" style="display:none">
                   <div class="ps-meta">
                     <label>제목<input type="text" id="psTitle" maxlength="20" placeholder="예) 로라의 소풍 대작전"></label>
-                    <label>만든 사람<input type="text" id="psBy" maxlength="12" placeholder="닉네임"></label>
+                    <label>만든 사람<span id="psBy" class="ps-by"></span></label>
                   </div>
                   <div class="ps-stagewrap"><div class="ps-stage" id="psStage"></div></div>
                   <div class="ps-scenes" id="psScenes"></div>
@@ -187,7 +187,6 @@
             pzq('psFile').onchange = psImport;
             pzq('psList').addEventListener('click', psListClick);
             pzq('psTitle').addEventListener('input', e => { PS.show.title = dollText(e.target.value, 20); PS.dirty = true; });
-            pzq('psBy').addEventListener('input', e => { PS.show.by = dollText(e.target.value, 12); PS.dirty = true; });
             pzq('psTabs').addEventListener('click', e => { const b = e.target.closest('[data-pst]'); if (b) { PS.tab = b.dataset.pst; psRenderStage(); psRenderPanel(); } });
             pzq('psScenes').addEventListener('click', psSceneClick);
             pzq('psPanel').addEventListener('click', psPanelClick);
@@ -253,7 +252,7 @@
         function psOpenEdit(ent, show) {
             PS.show = show; PS.id = ent ? ent.id : null; PS.mt = ent ? ent.mt : null; PS.nm = ent ? ent.name : null; PS.dirty = !ent; PS.sc = 0; PS.sel = -1; PS.tab = show.scenes[0].actors.length ? 'lines' : 'cast';
             pzq('psListPane').style.display = 'none'; pzq('psEdit').style.display = '';
-            pzq('psTitle').value = show.title; pzq('psBy').value = show.by;
+            pzq('psTitle').value = show.title; pzq('psBy').textContent = show.by || '🏛 주민센터에서 닉네임을 정하면 들어가요';
             psRenderEd();
         }
         const psScene = () => PS.show.scenes[PS.sc];
@@ -442,7 +441,6 @@
             try {
                 if (!(await psSaveStore())) return false;
                 PS.dirty = false;
-                nickSet(PS.show.by);
                 if (msg) showMsg(`💾 '${psEsc(PS.show.title)}' 인형극을 저장했어요!${psDrive() ? `<br><span style="font-size:12px;color:#777;">${PS_FOLDER().join(' / ')} / ${psEsc(psName(PS.show))}.json</span>` : '<br><span style="font-size:12px;color:#777;">로그인하지 않아서 이 기기에만 저장했어요.</span>'}`);
                 return true;
             } catch (e) { console.error('인형극 저장 오류:', e); showMsg('⚠ 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 저장해 주세요.'); return false; }
@@ -457,7 +455,7 @@
             if (!PS.show) return;
             const a = await shxAsk('📤 인형극 파일로 저장', psName(PS.show), PS.show.by, false, '불러온 사람에게 <b>만든 사람</b>으로 보여요');
             if (!a) return;
-            PS.show.by = a.by; pzq('psBy').value = a.by;
+            PS.show.by = a.by; pzq('psBy').textContent = a.by || '🏛 주민센터에서 닉네임을 정하면 들어가요';
             const blob = new Blob([JSON.stringify(Object.assign({ malang_show: 1 }, psPack(PS.show)))], { type: 'application/json' });
             downloadBlob(blob, `${a.name}.json`);
         }

@@ -1,0 +1,36 @@
+/* 🪪 말랑달콤 주민센터 (js/resident.js · 도련 12-09) */
+.rs-pop { position: fixed; inset: 0; z-index: 2900; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(90, 61, 74, .22); }
+.rs-pop[hidden] { display: none; }
+.rs-box { width: min(420px, 100%); max-height: 100%; overflow-y: auto; background: #fffaf3; border-radius: 24px; padding: 16px 16px 20px; box-shadow: 0 12px 40px rgba(90, 61, 74, .25); color: #5a3d4a; }
+.rs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
+.rs-x { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f6c3d1; background: #fff; color: #e27396; font-size: 16px; cursor: pointer; }
+.rs-card { border-radius: 18px; overflow: hidden; background: #fff; border: 2px solid #f6d6e0; box-shadow: 0 4px 0 #f6d6e0; }
+.rs-top { background: linear-gradient(90deg, #ffb4c8, #ffd3b6); color: #fff; font-weight: 800; padding: 9px 14px; letter-spacing: .5px; text-shadow: 0 1px 0 rgba(194, 69, 122, .35); }
+.rs-body { display: flex; gap: 14px; padding: 14px; align-items: flex-start; }
+.rs-face { flex: none; width: 78px; height: 96px; border-radius: 12px; background: #fff1f5; border: 2px dashed #f6c3d1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #c9a7b4; }
+.rs-face span { font-size: 30px; opacity: .6; }
+.rs-face small { font-size: 11px; }
+.rs-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.rs-row { display: flex; align-items: center; gap: 10px; }
+.rs-row.rs-col { flex-direction: column; align-items: stretch; gap: 5px; }
+.rs-k { font-size: 12px; font-weight: 700; color: #b0899a; }
+.rs-name { font-size: 20px; color: #c2457a; word-break: break-all; }
+.rs-dev { height: 30px; width: auto; }
+.rs-in { display: flex; gap: 6px; }
+.rs-in input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 12px; border: 2px solid #f6c3d1; background: #fffdfb; }
+.rs-in input:focus { outline: none; border-color: #ff8fb1; }
+.rs-in .btn { flex: none; }
+.rs-hint { font-size: 12px; color: #b0899a; }
+.rs-err { font-size: 12.5px; color: #e2556f; min-height: 0; }
+.rs-err:empty { display: none; }
+.rs-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #b0899a; }
+.rs-chip { border: 1.5px solid #ffb4c8; background: #fff0f5; color: #c2457a; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.rs-badge { margin: 0; align-self: flex-start; font-size: 12px; font-weight: 800; color: #fff; background: #ffa3bd; border-radius: 999px; padding: 3px 10px; }
+.rs-note { margin: 0; font-size: 12px; line-height: 1.6; color: #8a6a77; }
+.rs-welcome { line-height: 1.7; }
+.rs-welcome .rs-wbig { font-size: 34px; margin-bottom: 4px; }
+.rs-welcome b { color: #c2457a; }
+.rs-welcome span { display: block; margin-top: 6px; font-size: 13px; color: #8a6a77; }
+/* 만든 사람 칸 = 주민증 닉네임 (고칠 수 없어요 · js/sharebox.js · js/puppet.js) */
+.shx-by, .ps-by { display: block; padding: 8px 10px; border-radius: 10px; background: #fff5f8; color: #c2457a; font-weight: 700; }
+.shx-by small, .ps-by small { color: #b0899a; font-weight: 400; }

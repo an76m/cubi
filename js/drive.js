@@ -428,7 +428,7 @@
             esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / _목록.json (📒 바인더 · 🤍 이형지북)
             bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / _목록.json (💤 lazy)
 
-            me: ['diary_lock', 'diary_nick', 'diary_tojeong_birth', 'diary_fp_contacts']                      // 🔐 _내정보.json : 🔒 잠금(해시) · 별명 · 생년월일 · 전화기 연락처
+            me: ['diary_lock', 'diary_id_nick', 'diary_tojeong_birth', 'diary_fp_contacts']                      // 🔐 _내정보.json : 🔒 잠금(해시) · 별명 · 생년월일 · 전화기 연락처
         };
         const DESK_WHICH = Object.keys(DESK_FILE_KEYS), DESK_KEYS = [].concat(...Object.values(DESK_FILE_KEYS));
         const isDeskFile = w => DESK_WHICH.includes(w);
@@ -626,10 +626,10 @@
             try { if (drive.ready && !drive.guest) store.setItem(key, t); } catch (e) {}
             if (drive.guest) try { localStorage.setItem(local, t); } catch (e) {}
         }
-        /* ✏️ 내 닉네임 (배경지 · 공유 · 인형 · 인형극 '만든 사람' 칸에 미리 채워요) */
-        const NICK_KEY = 'diary_nick', NICK_LOCAL = 'malang_pattern_nick';
+        /* 🪪 주민증 닉네임 (도련 12-09 · js/resident.js) : 서버 이름을 기억만 해요 (js/fbase.js 가 들어올 때마다 맞춰요) · 만든 사람 칸 · 광장 · 명예의 전당이 이 이름 */
+        const NICK_KEY = 'diary_id_nick', NICK_LOCAL = 'malang_id_nick';
         function nickGet() { const v = prefGet(NICK_KEY, NICK_LOCAL); return typeof v === 'string' ? v : ''; }
-        function nickSet(v) { if (v) prefSet(NICK_KEY, NICK_LOCAL, String(v)); }
+        function nickSet(v) { v = String(v || ''); if (v !== nickGet()) prefSet(NICK_KEY, NICK_LOCAL, v); }
         /* ✋ 쓰는 손 (도련 · 10-17) : 왼손 · 오른손 중 골라요 → 필기구 · 핀셋 · 🗑 삭제 · 스티커 칼이 그쪽 손에 든 모양으로 누워요 (끝 = 손끝은 그대로)
            저장: 설정.json 'diary_hand' ('left' | 'right') · 게스트는 이 기기 'malang_hand' */
         const HAND_KEY = 'diary_hand', HAND_LOCAL = 'malang_hand';

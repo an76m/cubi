@@ -3,7 +3,7 @@
    - 출입증 : 말랑달콤사람들_앱스크립트.gs 의 fb_hello (구글 로그인 확인 → uid = 회원번호 · 닉네임이 있으면 nl · nd)
    - 🔔 선물 벨 : bells/{회원번호} 를 듣고 있다가 울리면 → 지우고 → 앱스크립트에서 선물을 한 번 받아 와요 (js/presence.js 의 prGiftAsk)
               벨이 안 될 때(연결 안 됨 · 하루 무료량)는 presence.js 가 예전처럼 10분마다 물어봐요 (fbBellOn() 이 false)
-   - 📞 피처폰 (js/fphone.js) 도 이 연결을 같이 써요 : fbOn() · FB.nick · 'fbauth' 이벤트 · fbSignIn(새 출입증)
+   - 📞 피처폰 (js/fphone.js) 도 이 연결을 같이 써요 : fbOn() · FB.nick (= 🪪 주민증 닉네임 · js/resident.js) · 'fbauth' 이벤트 · fbSignIn(새 출입증)
    - 폴더 저장 · 구경만 하기는 연결하지 않아요
    ※ 이 파일이 없어도 다이어리는 정상 동작 (선물은 10분마다 확인) */
 
@@ -34,6 +34,7 @@
             const { U, auth } = await fbLoad();
             const cred = await U.signInWithCustomToken(auth, ft);
             FB.uid = cred.user.uid; FB.nick = nick || ''; FB.on = true; FB.err = '';
+            nickSet(FB.nick);                                                  // 🪪 주민증 닉네임 = 서버 이름을 이 기기도 따라가요 (js/drive.js)
             fbBell();
             window.dispatchEvent(new CustomEvent('fbauth'));
         }
@@ -43,7 +44,7 @@
             try {
                 const r = await fbApi('fb_hello');
                 if (!r || !r.ok) throw new Error(r && r.error || 'hello');
-                await fbSignIn(r.ft, r.nick || '');
+                await fbSignIn(r.ft, r.nick || ''); fbGone(r);
             } catch (e) {
                 console.warn('🔥 파이어스토어 연결:', e);
                 if (fbQuota(e)) { FB.err = 'quota'; FB.retryAt = Date.now() + 600000; }
@@ -57,7 +58,7 @@
         async function fbFromHere(j) {
             try {
                 if (!(j && j.ok && j.ft)) throw new Error((j && j.error) || 'hello');   // 서버가 출입증을 못 줬어요 = 1분 뒤 fbStart 가 따로 한 번
-                await fbSignIn(j.ft, j.nick || '');
+                await fbSignIn(j.ft, j.nick || ''); fbGone(j);
             } catch (e) {
                 console.warn('🔥 파이어스토어 연결:', e);
                 if (fbQuota(e)) { FB.err = 'quota'; FB.retryAt = Date.now() + 600000; } else if (FB.err !== 'setup') FB.err = 'net';
@@ -65,6 +66,8 @@
             }
             FB.starting = false;
         }
+        let fbGoneSaid = false;
+        function fbGone(r) { if (r && r.gone && !fbGoneSaid && typeof residentGone === 'function') { fbGoneSaid = true; residentGone(); } }   // 🪪 관리센터가 지운 닉네임 → 한 번만 알려요 (js/resident.js)
         window.fbHereBegin = fbHereBegin; window.fbFromHere = fbFromHere;
         function fbStop() {
             if (FB.bellUnsub) { try { FB.bellUnsub(); } catch (e) {} }

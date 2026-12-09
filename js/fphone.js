@@ -9,7 +9,7 @@
      30초 안에 안 받으면 '자리에 없어요' · 받으면 WebRTC 로 두 브라우저가 직접 연결 → 서버는 빠져요
    - 문자 중에 다른 친구가 걸면 또 울려요 → 받으면 대화가 하나 더 (위 이름표로 바꿔요) · 받든 말든 사용자 마음
    - 연결이 잘 안 되면 끊고 포기 · 끊으면 대화는 사라져요 · 친구를 지우면 그 친구와의 대화도 바로 끊겨요
-   - 서버 : 파이어스토어 연결은 js/fbase.js (로그인한 회원 모두 · 출입증에 닉네임) · 닉네임 정하기는 앱스크립트 fp_nick → 새 출입증으로 다시 들어가요
+   - 서버 : 파이어스토어 연결은 js/fbase.js (로그인한 회원 모두 · 출입증에 닉네임) · 닉네임 = 🪪 주민증 닉네임 (🏛 주민센터 js/resident.js 에서 한 번 정해요 · 바꿀 수 없어요) → 새 출입증으로 다시 들어가요
             신호 : 파이어스토어 softsweetdiary-phone · inbox/{받는 닉네임 소문자}/sig · users/{닉네임 소문자} (보안 규칙은 파이어베이스 콘솔)
             읽은 신호는 바로 지워요 · 오래된 신호(90초)는 무시하고 지워요 · 하루 무료량을 넘으면 '오늘은 쉬어요'
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
@@ -231,25 +231,6 @@
             fpRender(true);
         }
 
-        /* ---------- 닉네임 ---------- */
-        async function fpSetNick(n) {
-            n = String(n || '').trim();
-            if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_♡♥★☆]{2,10}$/.test(n)) { fpToast('2~10글자 · 한글 영어 숫자로 지어 주세요'); return; }
-            fp.busy = true; fpRender();
-            try {
-                const old = fp.nick;
-                const r = await fbApi('fp_nick', { nick: n });
-                if (r && r.ok) {
-                    if (old && fp.on && fpNl(old) !== fpNl(r.nick)) { const { F, db } = FB.sdk; await F.deleteDoc(F.doc(db, 'users', fpNl(old))).catch(() => {}); }   // 옛 닉네임은 '등록 안 됨'으로
-                    fp.nick = r.nick; fp.nickTry = null; fp.view = 'home'; fpToast(`반가워요, ${r.nick} ♡`);
-                    try { await fbSignIn(r.ft, r.nick); } catch (e) { console.warn(e); fp.err = fpQuota(e) ? 'quota' : 'net'; }   // → 'fbauth' → 우편함 듣기
-                }
-                else if (r && r.error === 'taken') { fp.nickTry = { n, suggest: r.suggest || [] }; fpToast('이미 있는 닉네임이에요'); }
-                else fpToast(r && r.error === 'rule' ? '쓸 수 없는 닉네임이에요' : '닉네임을 정하지 못했어요');
-            } catch (e) { fpToast('인터넷 연결을 확인해 주세요'); }
-            fp.busy = false; fpRender();
-        }
-
         /* ---------- 화면 ---------- */
         function fpToast(x) {
             const t = fpq('.fp-toast'); if (!t) return;
@@ -258,19 +239,13 @@
         }
         function fpScreenHTML() {
             if (!fpUsable()) return `<div class="fp-pad fp-center">📵<br>구글로 로그인하면<br>친구와 문자할 수 있어요</div>`;
-            if (!fbOn() && !FB.err && fp.view !== 'nick') return `<div class="fp-pad fp-center">📶 연결 중…</div>`;
+            if (!fbOn() && !FB.err) return `<div class="fp-pad fp-center">📶 연결 중…</div>`;
             if (fp.ring.length) {
                 const r = fp.ring[0];
                 return `<div class="fp-pad fp-center fp-ringv"><div class="fp-big">📞</div><b>${fpEsc(r.from)}</b><div class="fp-dim">전화가 왔어요${fp.ring.length > 1 ? ` (+${fp.ring.length - 1})` : ''}</div>
                     <div class="fp-row"><button type="button" class="fp-btn ok" data-a="accept">받기</button><button type="button" class="fp-btn no" data-a="reject">거절</button></div></div>`;
             }
-            if (!fp.nick || fp.view === 'nick') {
-                const s = fp.nickTry;
-                return `<div class="fp-pad"><div class="fp-title">내 닉네임 정하기</div><div class="fp-dim">친구가 이 닉네임으로 나를 등록해요</div>
-                    <div class="fp-row"><input class="fp-in" maxlength="10" placeholder="닉네임" value="${s ? fpEsc(s.n) : fpEsc(fp.nick)}"><button type="button" class="fp-btn ok" data-a="nick" ${fp.busy ? 'disabled' : ''}>등록</button></div>
-                    ${s && s.suggest.length ? `<div class="fp-dim">이건 어때요?</div><div class="fp-chips">${s.suggest.map(n => `<button type="button" class="fp-chip" data-a="pick" data-n="${fpEsc(n)}">${fpEsc(n)}</button>`).join('')}</div>` : ''}
-                    ${fp.nick ? `<button type="button" class="fp-link" data-a="home">← 돌아가기</button>` : ''}</div>`;
-            }
+            if (!fp.nick) return `<div class="fp-pad fp-center">🪪<br>주민센터에서 닉네임을 정하면<br>친구와 전화할 수 있어요<div class="fp-row"><button type="button" class="fp-btn ok" data-a="resident">🏛 주민센터</button></div></div>`;   // 🪪 닉네임 = 주민증 (js/resident.js · 도련 12-09)
             if (fp.view === 'calling' && fp.calling) return `<div class="fp-pad fp-center"><div class="fp-big fp-wave">📞</div><b>${fpEsc(fp.calling.nick)}</b><div class="fp-dim">거는 중<span class="fp-dots"></span></div>
                 <div class="fp-row"><button type="button" class="fp-btn no" data-a="hang">끊기</button></div></div>`;
             const tabs = fp.convs.size ? `<div class="fp-tabs">${[...fp.convs.values()].map(c => `<button type="button" class="fp-tab${c.nick === fp.cur && fp.view === 'chat' ? ' on' : ''}" data-a="tab" data-n="${fpEsc(c.nick)}">${fpEsc(c.nick)}${c.unread ? `<i>${c.unread}</i>` : ''}</button>`).join('')}<button type="button" class="fp-tab${fp.view !== 'chat' ? ' on' : ''}" data-a="home">☰</button></div>` : '';
@@ -284,7 +259,7 @@
                 <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
             const list = fpContacts();
             if (fp.sel >= list.length) fp.sel = Math.max(0, list.length - 1);
-            return `${tabs}<div class="fp-head">♥ ${fpEsc(fp.nick)}<button type="button" class="fp-mini" data-a="nickedit" aria-label="닉네임 바꾸기">✎</button></div>
+            return `${tabs}<div class="fp-head">♥ ${fpEsc(fp.nick)}</div>
                 <div class="fp-list">${list.length ? list.map((n, i) => `<div class="fp-item${i === fp.sel ? ' on' : ''}" data-a="sel" data-i="${i}"><span>${fpEsc(n)}</span><button type="button" class="fp-mini call" data-a="call" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)}에게 전화">📞</button><button type="button" class="fp-mini" data-a="del" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)} 지우기">✕</button></div>`).join('') : `<div class="fp-dim fp-center">아직 친구가 없어요</div>`}</div>
                 <button type="button" class="fp-link" data-a="add">＋ 친구 등록</button>${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
         }
@@ -310,9 +285,7 @@
             if (a === 'accept') fpAccept(fp.ring[0]);
             else if (a === 'reject') fpReject(fp.ring[0]);
             else if (a === 'hang') fpHangCalling();
-            else if (a === 'nick') fpSetNick(fpq('.fp-in') && fpq('.fp-in').value);
-            else if (a === 'pick') fpSetNick(b.dataset.n);
-            else if (a === 'nickedit') { fp.view = 'nick'; fp.nickTry = null; fpRender(); }
+            else if (a === 'resident') { if (typeof openResident === 'function') openResident(); }
             else if (a === 'home') { fp.view = 'home'; fpRender(); }
             else if (a === 'add') { fp.view = 'add'; fpRender(); const i = fpq('.fp-in'); if (i) i.focus(); }
             else if (a === 'addok') {
@@ -419,7 +392,7 @@
                 if (!fp.open && !fp.dragged && (e.target === el || e.target.closest('.fp-closed'))) fpSetOpen(true);   // 잡고 누르면 클릭이 폰 전체로 와요 (pointer capture)
             });
             el.addEventListener('keydown', e => {
-                if (e.key === 'Enter' && e.target.classList.contains('fp-in')) { e.preventDefault(); fpAction(fp.view === 'chat' ? 'send' : fp.view === 'add' ? 'addok' : 'nick'); }
+                if (e.key === 'Enter' && e.target.classList.contains('fp-in')) { e.preventDefault(); if (fp.view === 'chat' || fp.view === 'add') fpAction(fp.view === 'chat' ? 'send' : 'addok'); }
                 if (e.key === 'Enter' && e.target.classList.contains('fp-closed')) fpSetOpen(true);
             });
             fpDrag(el);
@@ -469,7 +442,6 @@
         function fpAuthed() {
             fp.nick = FB.nick; fp.err = ''; fp.retryAt = Date.now() + 60000;   // 우편함이 안 열리면 1분 뒤 다시
             if (!fp.el || fp.el.hidden) return;
-            if (fbOn() && !fp.nick) fp.view = 'nick';
             fpConnect().catch(e => { console.warn('📞 우편함:', e); fp.err = fpQuota(e) ? 'quota' : 'net'; }).then(fpRender);
             fpRender();
         }
