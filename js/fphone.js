@@ -1,8 +1,9 @@
 /* 말랑달콤 다이어리 - js/fphone.js
    📞 반짝이 피처폰 메신저 (도련 · 2026-10-14)
-   - 📞 전화기 = 🏪 기본상품점 책상소품 종류 '전화기' (도련 12-10 · js/deskdef.js phone) 를 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 전화기 톡 = 펼치기 (js/deskcustom.js)
+   - 📞 전화기 = 🏪 기본상품점 책상소품 종류 '전화기' (도련 12-10 · js/deskdef.js phone) : 가지고 있으면 (책상 위 · 📦 보관함 어디든) 전화 · 문자를 받아요
        📞 · ⏻ 아래 '친구등록' · '차단목록' 단추 (폰 몸통) · 이름 줄 오른쪽 끝 '도움말' (FP_HELP)
-   - 페이지 옆에 접힌 폴더폰이 놓여 있어요 → 끌어서 옮기고 (위치는 이 기기에 기억) · 누르면 열려요
+   - 🛫 라벨기 · 프린터처럼 (도련 12-10) : 책상 위 전화기 톡 → 떠올라 가운데 크게 (fpShow) · ⌄ · 뒤 톡 · Esc · 처음 화면 ⏻ = 책상 자리로 내려가요 (fpHide) · 떠 있는 폰 없음
+       닫혀 있는 동안 전화가 오면 = 저절로 떠올라 울려요 · 새 문자 = 책상 위 전화기가 반짝 (fpDeskMark · .fp-new)
    - 구글로 로그인한 회원끼리 · 둘 다 다이어리를 켜 둔 동안만 쓰는 1:1 문자 (부재중 · 기록 없음)
    - 닉네임 : 전화기에서 정해요 → 서버 '회원 목록' R 칸 (겹치면 다른 닉네임 추천)
    - 연락처 = 내 전화기에 등록한 닉네임들 (🔐 설정 / _내정보.json · 구글 드라이브 · 도련 11-06) · 서버는 몰라요
@@ -20,10 +21,10 @@
             읽은 신호는 바로 지워요 · 오래된 신호(90초)는 무시하고 지워요 · 하루 무료량을 넘으면 '오늘은 쉬어요'
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
-        const FP_CONTACTS = 'diary_fp_contacts', FP_POS = 'malang_fp_pos', FP_BLOCK = 'diary_fp_block';
+        const FP_CONTACTS = 'diary_fp_contacts', FP_BLOCK = 'diary_fp_block';
         const FP_RING = 30000, FP_LINK = 15000, FP_OLD = 90000;
         const FP_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
-        const fp = { el: null, open: false, on: false, unsub: null, nick: '', view: 'home', sel: 0, convs: new Map(), cur: '', ring: [], calling: null, busy: false, err: '', toastT: 0, ringT: 0, buzzT: 0, tone: null, nickTry: null };
+        const fp = { el: null, open: false, act: false, src: null, on: false, unsub: null, nick: '', view: 'home', sel: 0, convs: new Map(), cur: '', ring: [], calling: null, busy: false, err: '', toastT: 0, ringT: 0, buzzT: 0, tone: null, nickTry: null };
         const fpq = s => fp.el && fp.el.querySelector(s);
         const fpEsc = htmlEsc;   // 🧰 js/util.js
         const fpUsable = () => typeof fbUsable === 'function' && fbUsable();
@@ -216,6 +217,7 @@
 
         /* ---------- 알람 · 진동 · 벨소리 ---------- */
         function fpRingOn() {
+            if (!fp.open) fpShow(fpDeskEl());                                 // 📞 전화가 오면 책상 위 전화기에서 떠올라요 (다른 곳에 있어도 가운데로)
             fp.el.classList.add('ringing');
             if (!fp.ringT) {
                 const tick = () => {
@@ -310,10 +312,9 @@
         }
         function fpRender(keepFocus) {
             if (!fp.el) return;
-            const scr = fpq('.fp-screen'), outer = fpq('.fp-outer-txt');
+            const scr = fpq('.fp-screen');
             const bn = fpq('.fp-bar-nick'); if (bn) bn.textContent = fp.nick ? '♥ ' + fp.nick : '';
-            if (outer) outer.textContent = fp.ring.length ? '📞 ' + fp.ring[0].from : [...fp.convs.values()].some(c => c.unread) ? '✉ 새 문자' : fpClock();
-            fp.el.classList.toggle('is-open', fp.open);
+            fpDeskMark();
             if (!scr || !fp.open) return;
             const inp = scr.querySelector('.fp-in'), had = inp && document.activeElement === inp ? inp.value : null;
             scr.querySelector('.fp-body').innerHTML = fpScreenHTML();
@@ -322,15 +323,13 @@
             if (ni && had != null && !keepFocus) { ni.value = had; ni.focus(); }
             if (ni && keepFocus) ni.focus();
         }
-        const fpClock = () => { const d = new Date(); return `♡ ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-        setInterval(() => { if (fp.el && !fp.open) fpRender(); }, 30000);
 
         function fpAction(a, b) {
             const list = fpContacts();
             if (a === 'accept') fpAccept(fp.ring[0]);
             else if (a === 'reject') fpReject(fp.ring[0]);
             else if (a === 'hang') fpHangCalling();
-            else if (a === 'resident') { if (typeof openResident === 'function') openResident(); }
+            else if (a === 'resident') { fpHide(); if (typeof openResident === 'function') openResident(); }   // 폰은 책상으로 내려놓고 주민센터
             else if (a === 'report') fpReport(fp.cur);
             else if (a === 'home') { fp.view = 'home'; fpRender(); }
             else if (a === 'add') { fp.view = 'add'; fpRender(); const i = fpq('.fp-in'); if (i) i.focus(); }
@@ -393,10 +392,42 @@
             if ((k === 'up' || k === 'down') && fp.view === 'home' && list.length) { fp.sel = (fp.sel + (k === 'up' ? -1 : 1) + list.length) % list.length; fpRender(); }
             if (k === 'ok' && fp.view === 'home' && list[fp.sel]) fpCall(list[fp.sel]);
         }
-        function fpSetOpen(o) {
-            fp.open = o;
-            fpRender(); fpClamp();
+        /* ---------- 🛫 열기 · 🛬 닫기 = 책상 위 전화기에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') ---------- */
+        function fpSetOpen(o) { if (o) fpShow(fp.src || fpDeskEl()); else fpHide(); }
+        const fpQuiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fpDeskEl = () => [...document.querySelectorAll('#deskStage .desk-item')].find(e => window.dkCat && ((window.dkCat(e.dataset.id) || {}).can || []).includes('phone')) || null;   // 책상 위 전화기 (보관함이면 없음)
+        function fpFrom(el) { const im = el && el.isConnected && (el.querySelector(':scope > img') || el), S = im && im.getBoundingClientRect(); return S && S.width > 4 ? S : null; }
+        function fpFit() { fp.el.style.left = (innerWidth - 210) / 2 + 'px'; fp.el.style.top = (innerHeight - 430) / 2 + 'px'; return Math.min(1.6, innerHeight * .9 / 430, innerWidth * .9 / 214); }   // 가운데 · 화면에 맞는 크기
+        function fpAt(S, k, ms) {                                               // S = 책상 그림 칸 (없으면 가운데 크게)
+            const e = fp.el; e.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none';
+            e.style.translate = S ? `${S.left + S.width / 2 - innerWidth / 2}px ${S.top + S.height / 2 - innerHeight / 2}px` : '0px 0px'; e.style.scale = S ? String(S.height / 430) : String(k);
         }
+        function fpBack(on) {                                                   // 뒤 어둡게 · 톡 = 닫기
+            let b = document.getElementById('fpBack');
+            if (!b) { b = document.createElement('div'); b.id = 'fpBack'; b.className = 'fp-back'; b.onclick = () => fpHide(); document.body.appendChild(b); }
+            b.classList.toggle('on', on);
+        }
+        function fpShow(src) {
+            if (!fp.act || fp.open) return;
+            fpBuild(); fp.open = true; fp.src = src || null;
+            const k = fpFit(), S = fpQuiet() ? null : fpFrom(fp.src);
+            fp.el.hidden = false; fpBack(true); fpRender();
+            if (S) { fpAt(S, k, 0); void fp.el.offsetWidth; fp.src.style.visibility = 'hidden'; requestAnimationFrame(() => requestAnimationFrame(() => fpAt(null, k, 520))); }
+            else { fpAt(null, k, 0); if (fp.src) fp.src.style.visibility = 'hidden'; }
+        }
+        function fpHide() {
+            if (!fp.open) return;
+            fp.open = false; fpBack(false);
+            const src = fp.src, S = fpQuiet() ? null : fpFrom(src), inp = fpq('.fp-in'); if (inp) inp.blur();
+            const done = () => { if (fp.open) return; fp.el.hidden = true; if (src) src.style.visibility = ''; fpDeskMark(); };
+            if (S) { fpAt(S, 0, 480); setTimeout(done, 500); } else done();
+        }
+        function fpDeskMark() {                                                 // 닫혀 있는 동안 = 책상 위 전화기가 울려요 · 새 문자 반짝
+            const d = fpDeskEl(); if (!d) return;
+            d.classList.toggle('fp-new', !fp.open && (fp.ring.length > 0 || [...fp.convs.values()].some(c => c.unread > 0)));
+        }
+        addEventListener('resize', () => { if (fp.open) fpAt(null, fpFit(), 0); });
+        addEventListener('keydown', e => { if (e.key === 'Escape' && fp.open && !document.querySelector('.modal[style*="flex"]')) fpHide(); });
 
         /* ---------- 폰 그림 (SVG · 반짝이 핑크 · 직접 그린 모양) ---------- */
         function fpSvgOpen() {
@@ -429,86 +460,27 @@
               <g class="fp-charm"><path d="M198 220 q8 10 4 24" fill="none" stroke="#c9b6c0" stroke-width="2" stroke-dasharray="3 2"/><path d="M202 252c-5-7-15-5-15 3 0 7 15 16 15 16s15-9 15-16c0-8-10-10-15-3z" fill="url(#fpGem)" stroke="#d9608f" stroke-width="1"/></g>
             </svg>`;
         }
-        function fpSvgClosed() {
-            return `<svg class="fp-svg" viewBox="0 0 120 170" aria-hidden="true">
-              <defs>
-                <linearGradient id="fpBodyC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd3e4"/><stop offset=".5" stop-color="#f7a9c7"/><stop offset="1" stop-color="#ef8fb5"/></linearGradient>
-                <pattern id="fpGlitC" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff" opacity=".75"/><circle cx="6" cy="5.5" r=".7" fill="#fff" opacity=".5"/></pattern>
-                <radialGradient id="fpGemC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e2558f"/></radialGradient>
-              </defs>
-              <rect x="8" y="6" width="100" height="156" rx="24" fill="url(#fpBodyC)" stroke="#d9789f" stroke-width="2"/>
-              <rect x="8" y="6" width="100" height="156" rx="24" fill="url(#fpGlitC)"/>
-              <rect x="26" y="30" width="64" height="44" rx="9" fill="#5b3446"/>
-              <circle cx="58" cy="18" r="5" fill="#5b3446" stroke="#f2b9cf" stroke-width="2"/>
-              <path d="M58 100c-5-7-15-5-15 3 0 7 15 16 15 16s15-9 15-16c0-8-10-10-15-3z" fill="url(#fpGemC)" stroke="#d9608f" stroke-width="1"/>
-              <g class="fp-charm"><path d="M108 120 q8 8 4 20" fill="none" stroke="#c9b6c0" stroke-width="2" stroke-dasharray="3 2"/><path d="M112 146c-4-5-12-4-12 2 0 5 12 12 12 12s12-7 12-12c0-6-8-7-12-2z" fill="url(#fpGemC)"/></g>
-            </svg>`;
-        }
         function fpBuild() {
             if (fp.el) return;
             const el = document.createElement('div');
             el.id = 'fpPhone'; el.className = 'fp-phone'; el.hidden = true;
-            el.innerHTML = `<div class="fp-closed" role="button" tabindex="0" aria-label="피처폰 열기">${fpSvgClosed()}<div class="fp-outer"><span class="fp-outer-txt"></span></div></div>
-                <div class="fp-opened">${fpSvgOpen()}<div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
+            el.innerHTML = `<div class="fp-opened">${fpSvgOpen()}<div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
                 <button type="button" class="fp-fold" aria-label="피처폰 접기">⌄</button></div>`;
             document.body.appendChild(el); fp.el = el;
             el.addEventListener('click', e => {
                 const k = e.target.closest('.fp-k'); if (k) { fpKey(k.dataset.k); return; }
                 const b = e.target.closest('[data-a]'); if (b && !b.disabled) { fpAction(b.dataset.a, b); return; }
                 if (e.target.closest('.fp-fold')) { fpSetOpen(false); return; }
-                if (!fp.open && !fp.dragged && (e.target === el || e.target.closest('.fp-closed'))) fpSetOpen(true);   // 잡고 누르면 클릭이 폰 전체로 와요 (pointer capture)
             });
             el.addEventListener('keydown', e => {
                 if (e.key === 'Enter' && e.target.classList.contains('fp-in')) { e.preventDefault(); if (fp.view === 'chat' || fp.view === 'add') fpAction(fp.view === 'chat' ? 'send' : 'addok'); }
-                if (e.key === 'Enter' && e.target.classList.contains('fp-closed')) fpSetOpen(true);
             });
-            fpDrag(el);
-            fpPlace();
         }
-        /* ---------- 끌어서 옮기기 (화면 · 버튼은 빼고 몸통을 잡아요) ---------- */
-        function fpDrag(el) {
-            let d = null;
-            el.addEventListener('pointerdown', e => {
-                if (e.button > 0 || e.target.closest('.fp-screen, .fp-k, .fp-fold, button, input')) return;
-                const r = el.getBoundingClientRect();
-                d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false };
-                fp.dragged = false;
-                try { el.setPointerCapture(e.pointerId); } catch (x) {}
-            });
-            el.addEventListener('pointermove', e => {
-                if (!d || d.id !== e.pointerId) return;
-                if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
-                d.moved = true; fp.dragged = true; e.preventDefault();
-                el.style.left = (e.clientX - d.dx) + 'px'; el.style.top = (e.clientY - d.dy) + 'px';
-                fpClamp();
-            });
-            const up = e => {
-                if (!d || d.id !== e.pointerId) return;
-                if (d.moved) { try { localStorage.setItem(FP_POS, JSON.stringify({ x: parseFloat(el.style.left) / innerWidth, y: parseFloat(el.style.top) / innerHeight })); } catch (x) {} setTimeout(() => { fp.dragged = false; }, 0); }
-                d = null;
-            };
-            el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-        }
-        function fpPlace() {
-            let p = lsGet(FP_POS, null);
-            const pg = document.getElementById('diaryWrapper'), r = pg ? pg.getBoundingClientRect() : { right: innerWidth - 20, bottom: innerHeight - 120 };
-            const x = p && isFinite(p.x) ? p.x * innerWidth : Math.min(innerWidth - 110, r.right - 60), y = p && isFinite(p.y) ? p.y * innerHeight : Math.min(innerHeight - 260, r.bottom - 300);
-            fp.el.style.left = x + 'px'; fp.el.style.top = y + 'px';
-            fpClamp();
-        }
-        function fpClamp() {
-            if (!fp.el || fp.el.hidden) return;
-            const r = fp.el.getBoundingClientRect();
-            const x = Math.max(4, Math.min(innerWidth - r.width - 4, r.left)), y = Math.max(4, Math.min(innerHeight - Math.min(r.height, innerHeight - 8) - 4, r.top));
-            fp.el.style.left = x + 'px'; fp.el.style.top = y + 'px';
-        }
-        addEventListener('resize', () => { if (fp.el) fpPlace(); });
-
         /* ---------- 켜기 : 로그인 + 📞 전화기 소품을 가지고 있으면 (다이어리를 펼치지 않아도) ---------- */
         /* 파이어스토어에 들어가면 (처음 · 닉네임을 바꿨을 때 · 로그아웃) → 우편함 다시 */
         function fpAuthed() {
             fp.nick = FB.nick; fp.err = ''; fp.retryAt = Date.now() + 60000;   // 우편함이 안 열리면 1분 뒤 다시
-            if (!fp.el || fp.el.hidden) return;
+            if (!fp.act) return;
             fpConnect().catch(e => { console.warn('📞 우편함:', e); fp.err = fpQuota(e) ? 'quota' : 'net'; }).then(fpRender);
             fpRender();
         }
@@ -516,11 +488,11 @@
         function fpSync() {
             const show = fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));   // 📞 전화기를 가지고 있으면 늘 (다이어리를 펼치지 않은 책상에서도 · 도련 12-10 '톡해도 반응이 없어')
             if (!show) {
-                if (fp.el && !fp.el.hidden) { fp.el.hidden = true; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
+                if (fp.act) { fpHide(); fp.act = false; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
                 return;
             }
             fpBuild();
-            if (fp.el.hidden) { fp.el.hidden = false; fpPlace(); fpAuthed(); }
+            if (!fp.act) { fp.act = true; fpAuthed(); }                       // 📞 전화기가 있으면 닫혀 있어도 전화 · 문자를 받아요
             else if (fbOn() && fp.nick && !fp.on && Date.now() >= (fp.retryAt || 0)) fpAuthed();             // 우편함이 끊겼으면 다시
         }
         setInterval(fpSync, 1500);
@@ -529,10 +501,7 @@
         function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
         window.fpOpenFromDesk = el => {
             fpSync();
-            if (fp.el && !fp.el.hidden) {
-                if (el && !lsGet(FP_POS, null)) { const r = el.getBoundingClientRect(); fp.el.style.left = (r.right + 12) + 'px'; fp.el.style.top = (r.bottom - 440) + 'px'; }   // 옮긴 적이 없으면 책상 위 전화기 옆에서 펼쳐요
-                return fpSetOpen(true);
-            }
+            if (fp.act) return fpShow(el);
             if (!window.showMsg) return;                                      // 안 뜬 까닭에 맞게 (도련 12-10)
             if (typeof ftOn === 'function' && !ftOn('fphone')) return showMsg('📞 전화기는 준비 중이에요');
             if (!fpUsable()) return showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');

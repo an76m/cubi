@@ -2842,15 +2842,10 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 /* 📁 로그인 없이 : 다시 오셨네요! (js/devsave.js dvAskAgain) */
 
 /* 📞 반짝이 피처폰 메신저 (js/fphone.js) */
-.fp-phone { position: fixed; z-index: 1400; left: 0; top: 0; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 8px 14px rgba(150,60,95,.28)); }
+.fp-phone { position: fixed; z-index: 1601; left: 0; top: 0; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 8px 14px rgba(150,60,95,.28)); }
 .fp-phone[hidden] { display: none; }
 .fp-phone .fp-svg { display: block; width: 100%; height: 100%; }
-.fp-closed { position: relative; width: 84px; height: 119px; cursor: grab; }
-.fp-opened { position: relative; display: none; width: min(210px, 52vw); aspect-ratio: 210 / 430; max-height: 86vh; cursor: grab; }
-.fp-phone.is-open .fp-closed { display: none; }
-.fp-phone.is-open .fp-opened { display: block; }
-.fp-outer { position: absolute; left: 21.7%; top: 17.6%; width: 53.3%; height: 25.9%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.fp-outer-txt { color: #ffd9e8; font: 700 10px/1.2 'Galmuri11', 'DungGeunMo', monospace, sans-serif; text-align: center; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.fp-opened { position: relative; width: 210px; height: 430px; }   /* 크기 = js/fphone.js fpFit (scale · 가운데) */
 .fp-screen { position: absolute; left: 12.4%; top: 6.05%; width: 75.2%; height: 37.2%; border-radius: 8px; background: linear-gradient(180deg, #ffe1ee, #ffc6de); color: #5b3446; overflow: hidden; display: flex; flex-direction: column; cursor: auto; font-family: 'Galmuri11', 'DungGeunMo', 'Gaegu', sans-serif; font-size: 11.5px; }
 .fp-bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px; font-size: 9px; color: #a14b72; background: rgba(255,255,255,.4); }
 .fp-bar-nick { max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -2898,14 +2893,18 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 .fp-wave { animation: fpWave .9s ease-in-out infinite; display: inline-block; }
 @keyframes fpWave { 50% { transform: rotate(-14deg) scale(1.1); } }
 .fp-charm { transform-origin: 200px 220px; animation: fpSwing 3.2s ease-in-out infinite; }
-.fp-closed .fp-charm { transform-origin: 108px 120px; }
 @keyframes fpSwing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
 .fp-phone.ringing { animation: fpShake .5s linear infinite; }
 .fp-phone.ringing .fp-charm { animation-duration: .5s; }
 .fp-phone.buzz { animation: fpShake .25s linear 2; }
-@keyframes fpShake { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: -3px 0; rotate: -3deg; } 40% { translate: 3px 0; rotate: 3deg; } 60% { translate: -2px 0; rotate: -2deg; } 80% { translate: 2px 0; rotate: 2deg; } }
+@keyframes fpShake { 0%, 100% { transform: none; } 20% { transform: translateX(-3px) rotate(-3deg); } 40% { transform: translateX(3px) rotate(3deg); } 60% { transform: translateX(-2px) rotate(-2deg); } 80% { transform: translateX(2px) rotate(2deg); } }   /* transform 만 (자리 · 크기 = translate · scale 속성 · fpAt) */
 .fp-ringv b { font-size: 14px; color: #c2385c; }
-@media (prefers-reduced-motion: reduce) { .fp-phone.ringing, .fp-phone.buzz, .fp-charm, .fp-wave { animation: none; } }
+/* 🛫 책상 위 전화기에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') : 뒤 어둡게 · 톡 = 닫기 · 닫혀 있는 동안 전화 · 새 문자 = 책상 위 전화기가 반짝 */
+.fp-back { position: fixed; inset: 0; z-index: 1600; background: rgba(60, 30, 50, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+.fp-back.on { opacity: 1; pointer-events: auto; }
+#deskStage .desk-item.fp-new { animation: fpNew 1.2s ease-in-out infinite; }
+@keyframes fpNew { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 120, 170, 0)); } 50% { filter: drop-shadow(0 0 10px rgba(255, 120, 170, .95)); } }
+@media (prefers-reduced-motion: reduce) { .fp-phone.ringing, .fp-phone.buzz, .fp-charm, .fp-wave, #deskStage .desk-item.fp-new { animation: none; } }
 
 /* 👝 보관함 (js/pencase.js) : ✏️ 펜꽂이 앞 '보관함' 버튼 → 보이는 쪽 한가운데에 열린 틴 케이스 (뚜껑 · 고무밴드 없음 · 도련 10-19) · 종류 칸을 골라 서 있는 도구를 톡 → 펜꽂이에 꽂아요 */
 
