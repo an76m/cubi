@@ -21,9 +21,21 @@ function idStamp(pre) {
 }
 /* 🖼 SVG → data 주소 하나 (도련 11-30 : 꼭 바꿔야 하는 글자만 · % # & " ' 줄바꿈 탭 → %XX · < > 띄어쓰기 · 한글은 그대로 = encodeURIComponent 보다 짧아요 · 앱 전체가 이것 하나) */
 const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%#&"'\r\n\t]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+/* 🌐 주소 한 곳 (도련 12-11 '흩어진 것들 한 곳에') : 말랑달콤 서버 (편지 · 회원 · 건의 · 스티커 공유 · 모임터) · 상품 서버는 js/prod.js PROD_BASE 한 곳 */
+const MALANG_SERVER = 'https://malang-server.podcast20260131.workers.dev';
+/* 🏷 화면 이름 한 곳 (도련 12-11 '외출이 23곳 · 한 곳에서 고치면 다 바뀌게') : js = TXT.이름 · index.html = data-txt="이름" (글자) · data-txt-node="이름" (아이콘 옆 이름 글자만) · data-txt-aria="이름" (읽어 주는 이름) → txtFill() 이 채워요
+   ⚠ 이름 뒤 조사 (은/는 · 으로/로) = josa(TXT.이름, '은', '는') 로 (이름이 바뀌어도 맞게) · 공원 맵 간판 (img/world · 도구/AI도구/말랑거리) 은 그림이라 따로 다시 구워요 */
+const TXT = { out: '외출', dollShop: '인형돌 공방', meet: '모임터' };
+function txtFill(root) {
+    (root || document).querySelectorAll('[data-txt]').forEach(e => { const v = TXT[e.dataset.txt]; if (v != null) e.textContent = (e.dataset.txtPre || '') + v; });
+    (root || document).querySelectorAll('[data-txt-node]').forEach(e => { const v = TXT[e.dataset.txtNode], t = [...e.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (v != null && t) t.textContent = v; });   // 아이콘 · 작은 글 옆 이름 글자만
+    (root || document).querySelectorAll('[data-txt-aria]').forEach(e => { const v = TXT[e.dataset.txtAria]; if (v != null) e.setAttribute('aria-label', v); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => txtFill()); else txtFill();
 const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const josaOf = (w, a, b) => { w = String(w == null ? '' : w); const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
 const josa = (w, a, b) => String(w == null ? '' : w) + josaOf(w, a, b);
+const roOf = w => { const c = String(w == null ? '' : w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };   // 으로/로 (ㄹ 받침 = 로 · 길로 · 공방으로)
 /* 🏪 상품점 시연 = 저장 없음 (도련 12-07 '시연만 · 저장되면 안 돼 · 모든 건 메모리 · 닫으면 메모리에서 지워져야') : 시연 창이 하나라도 열려 있으면 (html.shop-try)
      기기 기억(lsSet · prefSet) = 메모리에만 · 스티커 · 도안 만들기 · 버리기 (js/own.js) · 임시보관 (drive.js draftWrite) · 일기 저장 (elements.js saveData) · 소품 사진 (desk.js dkArtSave) = 안 해요
      시연 창 = 🪑 적용해보기 (desk.js deskTrial) · 🧱 🪵 벽지 · 책상판 (deskskin.js dsTry) · ✏️ 사용해보기 (gdtry.js) · 📖 펼쳐보기 (book.js bookTry) · 모두 닫히면 메모리를 비워요 */

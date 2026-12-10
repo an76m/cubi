@@ -67,7 +67,7 @@
     }
     async function fetchData(f) {
         try {
-            const r = await fetch((typeof PROD_BASE !== 'undefined' ? PROD_BASE : 'https://malang-img.pages.dev') + '/k/' + f); if (!r.ok) return '';
+            const r = await fetch(PROD_BASE + '/k/' + f); if (!r.ok) return '';
             const b = await r.blob();
             return await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || '')); fr.onerror = () => res(''); fr.readAsDataURL(b); });
         } catch (e) { return ''; }

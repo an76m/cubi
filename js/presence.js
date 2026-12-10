@@ -17,7 +17,7 @@
    - 게스트는 보내지 않아요
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
-        const MEMBER_API_URL = 'https://malang-server.podcast20260131.workers.dev/member';   // ← 말랑달콤 서버 회원 목록 (🖼️ 배경화면은 안 써요 = 빈 목록)
+        const MEMBER_API_URL = MALANG_SERVER + '/member';   // ← 말랑달콤 서버 회원 목록 (🖼️ 배경화면은 안 써요 = 빈 목록)
         const PR_EVERY = 3 * 60 * 60 * 1000;            // 3시간
         const pr = { last: 0, me: '', code: '', gLast: 0, gBusy: false };
         /* 🧨 새 사용자로 처음부터 (📊 상황판 · js/settings.js wipeAsNew · 도련 12-07) : 말랑달콤 서버 회원 목록에서 내 기록만 지워요 (회원 줄 · 선물 신호 · 저금 · 지급 기록 · 서버가 구글 로그인으로 누구인지 확인 · 남의 것은 못 지워요) · 그 뒤로 이 창은 더 안 보내요 */

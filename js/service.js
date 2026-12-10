@@ -271,7 +271,7 @@
             const stamp = typeof attendDone === 'function' && !attendDone();             // 📅 오늘 출석 안 했으면
             mark('svcCatDaily', stamp ? 1 : '');                              // 🚪 이동 창 벽걸이 달력 칸
         }
-        const SVC_CAT_NAMES = { make: '🧸 인형돌 공방', watch: '🎧 보고·듣기' };
+        const SVC_CAT_NAMES = { make: ('🧸 ' + TXT.dollShop), watch: '🎧 보고·듣기' };
         function svcOpenCat(id) {
             if (id === 'daily' && window.openCalRoom) return openCalRoom();   // 📅 💻 📲 = 달력 한 장 · 📱 = 세로 달력 안에 버튼 셋 (도련 11-09) (출석 · 생리 · D-day · 도련 10-31 · js/calroom.js)
             if (id === 'game' && window.openArcRoom) return openArcRoom();   /* 📱 도 (유리문 → 오락기 창 · 아이콘 둘 창은 안 써요 · 도련 11-09) */   // 🕹️ 💻 📲 = 뿅뿅오락실 장소 (화면마다 게임 · 도련 11-01 · js/arcroom.js)
@@ -309,7 +309,7 @@
         /* =====================================================================
            💌 건의함 : 작성한 내용을 말랑달콤 서버로 전송 (도련 12-09 · 예전 구글 앱스크립트 → Cloudflare · 도구/말랑달콤서버 · 🎛 관리센터에서 읽어요)
            ===================================================================== */
-        const FEEDBACK_API_URL = 'https://malang-server.podcast20260131.workers.dev/fb';
+        const FEEDBACK_API_URL = MALANG_SERVER + '/fb';
 
         /* ☕ 서버 미리 깨우기 : 앱스크립트는 쉬다가 처음 요청을 받으면 깨어나는 데 몇 초~십몇 초 걸려요.
            그 기능을 여는 순간 그 서버 하나에만 '일어나' 신호(doGet · 시트에는 아무것도 안 씀)를 미리 보내 두면,

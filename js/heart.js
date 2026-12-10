@@ -109,7 +109,7 @@
         n = Math.floor(+n || 0); if (n < 1) return Promise.resolve(true);
         const old = document.getElementById('heartCalc'); if (old) old.remove();
         const el = document.createElement('div'); el.id = 'heartCalc'; el.className = 'ht-calc-dim';
-        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const esc = htmlEsc;   // 🧰 js/util.js 한 곳
         el.innerHTML = `<div class="ht-calc" role="dialog" aria-label="하트 계산기"><div class="ht-calc-top"><span>하트 계산기</span><i class="ht-calc-sun"></i></div>`
             + `<div class="ht-calc-scr"><div class="ht-calc-row"><span>가진 하트</span><b class="ht-have"><i class="ht-h"></i><em>…</em></b></div>`
             + `<div class="ht-calc-row ht-calc-minus"><span>쓸 하트</span><b>− ${n}</b></div><hr>`

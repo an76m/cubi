@@ -216,7 +216,7 @@
             <h3>⚙ 기계</h3><div class="aq-cards" data-s="mc"></div>
             <p class="aq-tip">책상 위 어항을 톡 = 크게 보며 돌보기 · 앱을 꺼 둬도 시간은 흘러요</p></div>
             <div class="aq-toast"></div>
-            <button type="button" class="aq-go desk-shop-go" onclick="deskMoveOpen()">외출</button>`;
+            <button type="button" class="aq-go desk-shop-go" onclick="deskMoveOpen()">${TXT.out}</button>`;
         document.body.appendChild(el);
         el.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || b.disabled) return;

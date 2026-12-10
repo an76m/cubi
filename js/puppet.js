@@ -165,7 +165,7 @@
                     <button type="button" class="btn" id="psBack">◀ 목록</button>
                   </div>
                 </div>
-                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← 인형돌 공방</button>
+                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← ${TXT.dollShop}</button>
               </div>
             </div>
             <div class="ps-play" id="psPlay" hidden>
@@ -323,7 +323,7 @@
                 pzq('psDolls').innerHTML = (list.length || inCast.length) ?
                     list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(dollWhen(e.doll, e.time))}</small></button>`).join('') +
                     inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(psRole(ci))} 🎭</small></button>`).join('')
-                    : '<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌 공방에서 배우를 만들어 주세요!</div>';
+                    : ('<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 ' + TXT.dollShop + '에서 배우를 만들어 주세요!</div>');
                 PS.dollList = list;
                 return;
             }
@@ -470,7 +470,7 @@
             if (f.size > 8e6) { showMsg('인형극 파일이 너무 커요.'); return; }
             f.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (x) {}
-                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>👧 인형돌 공방의 📂 인형돌 불러오기로 넣어 주세요.'); return; }
+                if (o && o.malang_doll) { showMsg(('👧 인형돌 파일이에요.<br>👧 ' + TXT.dollShop + '의 📂 인형돌 불러오기로 넣어 주세요.')); return; }
                 const show = o && o.malang_show ? psClean(o) : null;
                 if (!show) { showMsg('⚠ 말랑달콤 인형극 파일이 아니에요.'); return; }
                 if (!show.title) show.title = '받은 인형극';

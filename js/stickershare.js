@@ -8,7 +8,7 @@
    - 🚩 신고 (3번이면 서버가 숨겨요 · 관리 = 서버 주소/admin)
    - 🧪 시험 = localhost 에서 window.SGB_URL_TEST · SGB_TOK_TEST (tests/t_stkshare.py · 서버는 wrangler dev) */
 
-        const SGB_URL = 'https://malang-server.podcast20260131.workers.dev/share';   // 말랑달콤 서버 /share (도련 12-09 '서버 하나로' · 예전 malang-share)
+        const SGB_URL = MALANG_SERVER + '/share';   // 말랑달콤 서버 /share (도련 12-09 '서버 하나로' · 예전 malang-share)
         const sgbLocal = () => typeof FT_LOCAL !== 'undefined' && FT_LOCAL;
         const sgbUrl = () => (sgbLocal() && window.SGB_URL_TEST) || SGB_URL;
         const sgbGoogle = () => (sgbLocal() && !!window.SGB_TOK_TEST) || (typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local);
@@ -39,7 +39,7 @@
         function sgbBuild() {
             if (sgbq('sgbWin')) return;
             const w = document.createElement('div'); w.id = 'sgbWin'; w.className = 'sgb-win'; w.hidden = true;
-            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back">‹ 외출</button><b>🌈 스티커 공유</b><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
+            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back">‹ ${TXT.out}</button><b>🌈 스티커 공유</b><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
                 <div class="sgb-tabs" role="tablist"><button type="button" data-tab="all" role="tab">🔍 둘러보기</button><button type="button" data-tab="mine" role="tab">📤 내 공유</button></div>
                 <div class="sgb-body" id="sgbBody"></div>`;
             document.body.appendChild(w);

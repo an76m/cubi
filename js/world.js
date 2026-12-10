@@ -30,7 +30,7 @@
        혼자 걸어요 (서버 연결 없음 · 로그인 없이도) · 길 찾기 = 마름모 칸 0.25 격자 A* · 2초 안 · 화면 톡 · Esc = 바로 도착
        칸 = index.html #moveModal 칸의 data-walk (가게 문 = ST.doors · 집 · 광장 = ST.home) · 📱 폰 (하단 메뉴) 은 예전처럼 바로 */
     (function () {
-        const WORLD_URL = 'https://malang-server.podcast20260131.workers.dev/plaza';                                                   // 🌐 광장 = 말랑달콤 서버 /plaza (도련 12-09 '서버 하나로' · 예전 malang-world)
+        const WORLD_URL = MALANG_SERVER + '/plaza';                                                   // 🌐 광장 = 말랑달콤 서버 /plaza (도련 12-09 '서버 하나로' · 예전 malang-world)
         const W = 2400, H = 1600;
         const SPEED = 170, CH_H = 88, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
         /* 🏙 거리 자료 (도구/AI도구/말랑거리 가 만들어요) : 거리 그림 크기 · 마름모 원점 · 조각 배율 rs · occ = [앞뒤 순서 u+v, x, y, w, h, 조각 sx, sy, sw, sh] · blk = 못 지나가는 곳 ['c', u, v, r] · ['box', u0, v0, u1, v1] · lamps = 꼬마전구 가로등 머리 */
@@ -446,12 +446,11 @@
         const WD_OPT_HELP = helpHtml('🧸 인형돌로 다니기', [
             ['🧸 나는 인형돌', [['인형돌로 다니기', '광장과 메뉴를 내 인형돌이 되어 돌아다녀요'], ['이름', '내 닉네임이 여기에 나와요 (닉네임 숨기기면 안 나와요)']]],
             ['🏷 닉네임', [['보이기', '광장에서 내 닉네임이 보여요'], ['숨기기', '내 닉네임이 안 보여요 (아무 이름도 안 보여요)'], ['닉네임이 없으면', '아무 이름도 안 보여요 (🏛 주민센터에서 만들어요)']]],
-            ['🎀 인형돌', [['내 인형돌', '인형돌 공방의 첫 인형돌이 광장의 내 모습이 돼요'], ['임시 인형돌', '모두 똑같은 기본 인형돌이에요']]],
+            ['🎀 인형돌', [['내 인형돌', (TXT.dollShop + '의 첫 인형돌이 광장의 내 모습이 돼요')], ['임시 인형돌', '모두 똑같은 기본 인형돌이에요']]],
             ['🚫 차단한 사람 표시', [['켜기', '내가 차단한 사람 이름표에 🚫 가 붙어요 (나만 보여요)'], ['끄기', '🚫 를 붙이지 않아요']]],
             ['🚫 광장에서 차단하기', [['차단', '다른 다꾸러를 톡 → 🚫 차단'], ['상대에게 나는', '이름 없이 임시 인형돌로 보여요'], ['말풍선', '서로 안 보여요'], ['차단 풀기', '그 다꾸러를 톡 → 🔓 차단 풀기 (피처폰 차단목록에서도 돼요)']]]
         ]);
         /* 🧸 '당신은 인형돌' (도련 12-10 · 12-11 '인형돌은 나를 표현한 모습 = 닉네임 · 인형 이름 아니에요') : '인형돌 라라로 다니기' (라라 = 내 닉네임 · 받침 따라 로/으로) · 닉네임이 없거나 숨기면 '인형돌로 다니기' · 임시 = '임시 인형돌 …' */
-        const roOf = w => { const c = String(w || '').trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
         const wdWalkName = () => { let nk = ''; try { nk = !wdHidden() && typeof nickGet === 'function' ? String(nickGet() || '').trim() : ''; } catch (e) {} const base = wdDollOn() ? '인형돌' : '임시 인형돌'; return nk ? `${base} ${nk}${roOf(nk)} 다니기` : `${base}로 다니기`; };
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
@@ -499,7 +498,7 @@
             el = document.createElement('div'); el.id = 'worldRoom'; el.className = 'wd-room';
             el.innerHTML = `<canvas id="wdCanvas"></canvas>
                 <div class="wd-title">🌳 말랑 광장 <small id="wdSt" onclick="worldTapSt()"></small></div>
-                <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">외출</button>
+                <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">${TXT.out}</button>
                 <button type="button" class="wd-hide" id="wdHide"></button>
                 <div class="wd-joy" id="wdJoy"><i></i></div>
                 <div class="wd-walk-tip" id="wdWalkTip"></div>
@@ -544,7 +543,7 @@
             const wk = opt && opt.walk;                                           // 🚶 { from, to, done, name, plaza }
             if (wk && !wk.plaza) return walkOpen(wk);
             if (online() && !loggedIn()) {                                       // 🔒 로그인한 다꾸러만 (도련 11-02)
-                if (window.showMsg) showMsg('🔒 말랑달콤 다꾸러 모임터은<br>로그인한 다꾸러만 들어올 수 있어요.<br><span style="font-size:12px;color:#777;">구글 로그인 뒤에 다시 와 주세요.</span>');
+                if (window.showMsg) showMsg(('🔒 말랑달콤 다꾸러 ' + josa(TXT.meet, '은', '는') + '<br>로그인한 다꾸러만 들어올 수 있어요.<br><span style="font-size:12px;color:#777;">구글 로그인 뒤에 다시 와 주세요.</span>'));
                 return;
             }
             if (typeof closeModal === 'function') { closeModal('serviceModal'); closeModal('moveModal'); }
@@ -577,7 +576,7 @@
             const el = build(); useMap('street');                                // 🏠 메뉴 이동 = 평지 + 메뉴 건물 맵
             el.classList.add('show', 'wd-walk'); document.body.classList.add('cal-on', 'world-on');
             S.on = true; S.key = {}; S.goal = null; S.ev = null; S.walk = wk;
-            q('wdWalkTip').textContent = `🚶 ${wk.name || ''}${wk.name ? (/[가-힣]$/.test(wk.name) && (wk.name.charCodeAt(wk.name.length - 1) - 0xac00) % 28 === 0 ? '로' : '으로') : ''} 가는 중 · 화면을 누르면 바로 가요`;
+            q('wdWalkTip').textContent = `🚶 ${wk.name || ''}${wk.name ? roOf(wk.name) : ''} 가는 중 · 화면을 누르면 바로 가요`;
             if (!S.built) { el.classList.add('loading'); S.dollP = myDoll(); await Promise.all([loadAll(), Promise.race([S.dollP, new Promise(r => setTimeout(r, 1200))])]); S.built = true; el.classList.remove('loading'); }
             else if (!S.img.bg) { el.classList.add('loading'); await loadAll(); el.classList.remove('loading'); }   // 인형이 늦으면 기본 모습으로 먼저 걸어요
             if (!S.on || S.walk !== wk) return;

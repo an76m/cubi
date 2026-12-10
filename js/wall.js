@@ -69,7 +69,7 @@
             box.innerHTML = `
               <div class="wl-hero">
                 <div class="wl-hero-t">✨ 매일 보는 화면을 말랑달콤하게</div>
-                <div class="wl-hero-s">움직이는 모습은 <a href="#" class="wl-link" onclick="goCafe(); return false;">👭 말랑달콤 다꾸러 모임터</a>에서 볼 수 있어요</div>
+                <div class="wl-hero-s">움직이는 모습은 <a href="#" class="wl-link" onclick="goCafe(); return false;">👭 말랑달콤 다꾸러 ${TXT.meet}</a>에서 볼 수 있어요</div>
                 <button type="button" class="btn wl-guide" onclick="wlGuide()">📖 내 기기에 설정하는 방법</button>
               </div>
               <div class="pg-tabs">
@@ -106,7 +106,7 @@
               <div class="wl-view-box ${w.kind}"><button type="button" class="x-only" onclick="wlUnview()" aria-label="닫기">✕</button>
                 <div class="wl-view-frame wl-dev ${w.kind}"><span class="wl-scr"><img src="${wlImg(w.img, WL_PX[w.kind === 'pc' ? 'pc' : 'phone'])}" alt="" draggable="false" oncontextmenu="return false" referrerpolicy="no-referrer" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='${wlImg2(w.img, WL_PX[w.kind === 'pc' ? 'pc' : 'phone'])}'}"></span></div>
                 <div class="wl-view-t">${wlEsc(w.name)} <b>${wlMine[w.no] ? '✅ 내 배경화면' : wlWon(w.price)}</b></div>
-                <div class="wl-view-s">움직이는 모습은 <a href="#" class="wl-link" onclick="goCafe(); return false;">👭 말랑달콤 다꾸러 모임터</a>에서 볼 수 있어요</div>
+                <div class="wl-view-s">움직이는 모습은 <a href="#" class="wl-link" onclick="goCafe(); return false;">👭 말랑달콤 다꾸러 ${TXT.meet}</a>에서 볼 수 있어요</div>
                 <div class="wl-view-btns">
                   <button type="button" class="btn btn-primary pg-copy" onclick="wlUnview(); ${wlMine[w.no] ? 'wlLinkPop' : 'wlPick'}(${w.no})">${wlMine[w.no] ? '🎁 받기' : '💬 주문'}</button>
                 </div>

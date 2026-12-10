@@ -20,7 +20,7 @@
 
         /* 🧸 인형돌은 이름이 없어요 (도련 12-11 '나를 표현한 모습 = 닉네임 · 인형에 이름이 붙으면 그 이름으로 모임터를 다닌다고 생각할 수 있어') :
            저장 이름 = 다른 상품처럼 종류 + 시각 + 임의 번호 (doll-20261211011705-37) · 예전에 이름을 붙인 인형돌은 그대로 (파일은 안 건드려요 · 화면엔 만든 날) */
-        function dollNewId() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `doll-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}-${Math.floor(10 + Math.random() * 90)}`; }
+        function dollNewId() { return idStamp('doll') + '-' + Math.floor(10 + Math.random() * 90); }   // 🆔 js/util.js idStamp (상품 id 와 같은 규칙) + 임의 번호
         function dollWhen(d, time) {                            // 화면에 보이는 것 = 만든 날 (이름 대신)
             const m = /^doll-(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec((d && d.name) || '');
             if (m) return `${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}`;

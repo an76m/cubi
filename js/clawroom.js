@@ -46,7 +46,7 @@
         let el = cl$('clawRoom');
         if (!el) {
             el = document.createElement('div'); el.id = 'clawRoom'; el.className = 'claw-room';
-            el.innerHTML = `<button type="button" class="claw-go desk-shop-go" onclick="deskMoveOpen()">외출</button>`;
+            el.innerHTML = `<button type="button" class="claw-go desk-shop-go" onclick="deskMoveOpen()">${TXT.out}</button>`;
             document.body.appendChild(el);
         }
         const q = ((document.querySelector('meta[name="app-version"]') || {}).content || '').replace(/\W/g, '');   // 🔢 앱 버전 = 새 기계 (작은 창은 sw 보관함을 안 거쳐요)

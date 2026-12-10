@@ -75,12 +75,12 @@
                 <div class="doll-draft" id="dollDraftNote" style="display:none"></div>
                 <div class="doll-grid" id="dollGrid"></div>
                 <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:12px;" onclick="closeModal('dollPicker')">닫기</button>
-                <button class="btn" type="button" onclick="dollBack('dollPicker', () => closeModal('dollPicker'))">← 인형돌 공방</button>   <!-- ‹ 인형방 = 제목 줄 왼쪽 (settings.js mtDecorate · 도련 11-24) -->
+                <button class="btn" type="button" onclick="dollBack('dollPicker', () => closeModal('dollPicker'))">← ${TXT.dollShop}</button>   <!-- ‹ 인형방 = 제목 줄 왼쪽 (settings.js mtDecorate · 도련 11-24) -->
               </div>
             </div>
             <div class="doll-room" id="dollRoom" style="display:none">
               <div class="dr-head">
-                <b class="dr-title">👧 인형돌 공방</b>
+                <b class="dr-title">👧 ${TXT.dollShop}</b>
                 <span class="dr-stats" id="drStats"></span>
                 <div class="dr-head-btns">
                   <button class="btn" type="button" onclick="dollSaveToList(true)">💾 저장</button>
@@ -115,7 +115,7 @@
                 <div class="modal-title">👧 인형돌 표정 바꾸기</div>
                 <div id="dollQuickBody"></div>
                 <div class="sub-modal-btns">
-                  <button class="btn" type="button" onclick="dollQuickToRoom()">✏️ 인형돌 공방에서 자세히</button>
+                  <button class="btn" type="button" onclick="dollQuickToRoom()">✏️ ${TXT.dollShop}에서 자세히</button>
                   <button class="btn" type="button" onclick="closeModal('dollQuick')">닫기</button>
                 </div>
               </div>
@@ -182,7 +182,7 @@
                 const acts = document.createElement('div'); acts.className = 'doll-card-acts';
                 const mk = (label, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label; b.title = title; b.onclick = fn; acts.appendChild(b); };
                 mk('📔 붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
-                mk('✏️', '인형돌 공방에서 고치기', () => openDollRoom(ent.id));
+                mk('✏️', (TXT.dollShop + '에서 고치기'), () => openDollRoom(ent.id));
                 mk('🗑', '지우기', async () => {
                     if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
                     try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
@@ -913,7 +913,7 @@
             x.fillStyle = '#7a5a62'; x.font = `24px ${font}`;
             x.fillText(`${c2.pieces ? '🔥 어려움' : '😊 쉬움'} · 제작 ${dollTimeText(D.stats.ms)}` + (c2.pieces ? ` · 조각 ${c2.pieces}개 · 점 ${c2.pts.toLocaleString()}개` : ''), W / 2, 1006);
             x.fillStyle = '#c9a4ad'; x.font = `22px ${font}`;
-            x.fillText('말랑달콤 다이어리 · 👧 인형돌 공방', W / 2, 1070);
+            x.fillText(('말랑달콤 다이어리 · 👧 ' + TXT.dollShop), W / 2, 1070);
             return await new Promise(r => c.toBlob(r, 'image/png'));
         }
         function dollStamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; }

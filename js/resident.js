@@ -12,7 +12,7 @@
     const RS = { busy: false, suggest: [], min: false };
     const RP_WHY = ['괴롭혀요', '나쁜 말을 해요', '이상한 닉네임', '남인 척해요', '그 밖에'];   // 🚨 서버 report.js RP_WHY 와 같아요
     const rq = id => document.getElementById(id);
-    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = htmlEsc;   // 🧰 js/util.js 한 곳
     const DEV = '말랑달콤';
     const nickNow = () => (typeof FB !== 'undefined' && FB.on && FB.nick) || nickGet();
     const isDev = n => n === DEV;
