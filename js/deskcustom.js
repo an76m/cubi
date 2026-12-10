@@ -261,7 +261,7 @@
         if (K.act === 'camera') { if (window.openDigicam) openDigicam({ el }); return true; }   // 📷 말랑 디카 (도련 11-08)
         if (K.act === 'print') { if (window.openStickerPrinter) openStickerPrinter({ el }); return true; }   // 🖨️ 말랑 스티커 프린터 (도련 11-08)
         if (K.act === 'cal') { const b = document.getElementById('svcCatDaily'); if (b) b.click(); return true; }   // 📅 탁상 달력 : 톡 = 장소 창 '벽걸이 달력' 칸을 누른 것과 같아요 (창 정리 · 알림 표시 · js/desk.js #moveCafe · 도련 12-04)
-        if (K.act === 'phone') { if (window.fpOpenFromDesk) fpOpenFromDesk(); return true; }   // 📞 전화기 : 톡 = 피처폰 펼치기 (js/fphone.js · 도련 12-10)
+        if (K.act === 'phone') { if (window.fpOpenFromDesk) fpOpenFromDesk(el); return true; }   // 📞 전화기 : 톡 = 피처폰 펼치기 (js/fphone.js · 도련 12-10)
         if (K.act === 'pad') { if (window.openTablet) openTablet(el, dcCat(o)); return true; }   // 📱 태블릿 : 크게 → 앱 6개 (js/tablet.js · 도련 11-13)
         if (K.act === 'lamp') { dcCs(o).on = !o.cs.on; dcSave(o); }
         if (K.act === 'lights') { dcCs(o).off = !o.cs.off; if (!o.cs.off) delete o.cs.off; dcSave(o); }

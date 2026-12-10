@@ -504,7 +504,7 @@
         }
         addEventListener('resize', () => { if (fp.el) fpPlace(); });
 
-        /* ---------- 켜기 : 다이어리가 열리면 페이지 옆에 ---------- */
+        /* ---------- 켜기 : 로그인 + 📞 전화기 소품을 가지고 있으면 (다이어리를 펼치지 않아도) ---------- */
         /* 파이어스토어에 들어가면 (처음 · 닉네임을 바꿨을 때 · 로그아웃) → 우편함 다시 */
         function fpAuthed() {
             fp.nick = FB.nick; fp.err = ''; fp.retryAt = Date.now() + 60000;   // 우편함이 안 열리면 1분 뒤 다시
@@ -514,7 +514,7 @@
         }
         window.addEventListener('fbauth', fpAuthed);
         function fpSync() {
-            const show = isCoverOpen && fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));
+            const show = fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));   // 📞 전화기를 가지고 있으면 늘 (다이어리를 펼치지 않은 책상에서도 · 도련 12-10 '톡해도 반응이 없어')
             if (!show) {
                 if (fp.el && !fp.el.hidden) { fp.el.hidden = true; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
                 return;
@@ -527,9 +527,12 @@
         window.fpSync = fpSync;
         /* 📞 전화기 = 🏪 기본상품점 책상소품 (도련 12-10) : 소품 종류 phone (js/deskdef.js) 을 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 전화기 톡 = 펼치기 */
         function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
-        window.fpOpenFromDesk = () => {
+        window.fpOpenFromDesk = el => {
             fpSync();
-            if (fp.el && !fp.el.hidden) return fpSetOpen(true);
+            if (fp.el && !fp.el.hidden) {
+                if (el && !lsGet(FP_POS, null)) { const r = el.getBoundingClientRect(); fp.el.style.left = (r.right + 12) + 'px'; fp.el.style.top = (r.bottom - 440) + 'px'; }   // 옮긴 적이 없으면 책상 위 전화기 옆에서 펼쳐요
+                return fpSetOpen(true);
+            }
             if (!window.showMsg) return;                                      // 안 뜬 까닭에 맞게 (도련 12-10)
             if (typeof ftOn === 'function' && !ftOn('fphone')) return showMsg('📞 전화기는 준비 중이에요');
             if (!fpUsable()) return showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');
