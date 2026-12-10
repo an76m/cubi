@@ -25,7 +25,7 @@
             board: false,     // 🎲 장소 창 '보드게임 (준비중)' 칸 (12-04 숨김 · 도련)
             honey: false,     // 🍯 장소 창 '꿀농장 (준비중)' 칸 (12-04 숨김 · 도련 · js openHoney 는 그대로)
             plant: false,     // 🌷 장소 창 '베란다 화분 (준비중)' 칸 (12-04 숨김 · 도련)
-            fphone: false     // 📞 반짝이 피처폰 메신저 (로그인한 회원끼리 · 서버 말랑달콤사람들 .gs 새 버전이 필요해요)
+            fphone: true      // 📞 반짝이 피처폰 메신저 (로그인한 회원끼리 · 도련 12-10 켬 · 🏪 기본상품점 책상소품 '전화기'를 가지고 있어야 떠요)
         };
         /* 💻 내 컴퓨터(index.html 더블클릭 · localhost)에서는 모든 기능이 보여요 → 새 기능 소개 영상용 (사이트는 위 FEATURES 그대로) */
         const FT_LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);

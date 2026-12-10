@@ -530,7 +530,9 @@
         window.fpOpenFromDesk = () => {
             fpSync();
             if (fp.el && !fp.el.hidden) return fpSetOpen(true);
-            if (window.showMsg) showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');
+            if (!window.showMsg) return;                                      // 안 뜬 까닭에 맞게 (도련 12-10)
+            if (typeof ftOn === 'function' && !ftOn('fphone')) return showMsg('📞 전화기는 준비 중이에요');
+            if (!fpUsable()) return showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');
         };
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
