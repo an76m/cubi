@@ -12,6 +12,7 @@
    - 🚫 차단 (도련 12-10) : 친구를 고르면 목록 아래 '🚫 차단' → 차단만 (목록에 🚫 로 남아요) · 차단 + 목록에서 숨기기 를 골라요
        차단한 친구 = 걸 수 없고 · 그 친구가 걸어도 울리지 않아요 (상대에겐 목록에 없는 것처럼 '걸 수 없어요' · 차단한 줄 몰라요) · 하던 대화는 바로 끊겨요 · 다시 등록해도 막혀요
        '🚫 차단 목록' = 숨긴 친구 👀 다시 보이기 · 🔓 차단 풀기 · 차단 기록 = diary_fp_block (🔐 _내정보.json · 연락처처럼 서버는 몰라요)
+       👭 광장에서 한 차단도 같은 목록 (window.blkAll · blkAdd · blkDel · js/world.js) · 이름 숨긴 사람 = 'h:…' 열쇠 → '이름 숨긴 다꾸러 (광장)' 로만 보여요 (전화 차단엔 안 쓰여요)
    - 서버 : 파이어스토어 연결은 js/fbase.js (로그인한 회원 모두 · 출입증에 닉네임) · 닉네임 = 🪪 주민증 닉네임 (🏛 주민센터 js/resident.js 에서 한 번 정해요 · 바꿀 수 없어요) → 새 출입증으로 다시 들어가요
             신호 : 파이어스토어 softsweetdiary-phone · inbox/{받는 닉네임 소문자}/sig · users/{닉네임 소문자} (보안 규칙은 파이어베이스 콘솔)
             읽은 신호는 바로 지워요 · 오래된 신호(90초)는 무시하고 지워요 · 하루 무료량을 넘으면 '오늘은 쉬어요'
@@ -40,6 +41,10 @@
             fp.ring.filter(r => r.from.toLowerCase() === String(n).toLowerCase()).forEach(r => fpReject(r));
         }
         function fpUnblock(n) { const o = fpBlocks(); delete o[String(n).toLowerCase()]; fpSaveBlocks(o); }
+        /* 👭 광장도 같은 차단 목록 (js/world.js · 도련 12-10) : 열쇠 = 소문자 닉네임 · 'h:…' = 광장에서 차단한 이름 숨긴 사람 (서버만 누군지 알아요) */
+        window.blkAll = fpBlocks;
+        window.blkAdd = (k, e) => { const o = fpBlocks(); k = String(k).toLowerCase(); if (!k) return; o[k] = Object.assign({ n: k, hide: false, at: Date.now() }, o[k] && { hide: o[k].hide }, e); fpSaveBlocks(o); const c = e && e.n && !e.h && (fp.convs.get(e.n) || [...fp.convs.values()].find(x => x.nick.toLowerCase() === k)); if (c) fpEnd(c, '', false); fpRender(); };
+        window.blkDel = k => { const o = fpBlocks(); delete o[String(k).toLowerCase()]; fpSaveBlocks(o); fpRender(); };
         function fpUnhide(n) { const o = fpBlocks(), k = String(n).toLowerCase(); if (o[k]) { o[k].hide = false; fpSaveBlocks(o); } }
 
         /* ---------- 파이어스토어 (신호 우편함 · 연결은 js/fbase.js) ---------- */
@@ -288,8 +293,9 @@
             }
             if (fp.view === 'blist') {                                             // 🚫 차단 목록 : 숨긴 친구 보이기 · 차단 풀기
                 const B = Object.values(fpBlocks()).sort((a, b) => b.at - a.at);
+                const K = Object.keys(fpBlocks()).sort((a, b) => fpBlocks()[b].at - fpBlocks()[a].at), O = fpBlocks();
                 return `${tabs}<div class="fp-pad"><div class="fp-title">🚫 차단 목록</div><div class="fp-dim">🔓 차단을 풀면 다시 전화 · 문자를 할 수 있어요</div>
-                    <div class="fp-list">${B.length ? B.map(b => `<div class="fp-item fp-blk"><span>${b.hide ? '🙈' : '🚫'} ${fpEsc(b.n)}</span>${b.hide && fpHas(b.n) ? `<button type="button" class="fp-mini" data-a="unhide" data-n="${fpEsc(b.n)}">👀 보이기</button>` : ''}<button type="button" class="fp-mini" data-a="unblk" data-n="${fpEsc(b.n)}">🔓 풀기</button></div>`).join('') : `<div class="fp-dim fp-center">차단한 친구가 없어요</div>`}</div>
+                    <div class="fp-list">${K.length ? K.map(k => { const b = O[k]; return `<div class="fp-item fp-blk"><span>${b.h ? '🚫 이름 숨긴 다꾸러 <small>(광장)</small>' : `${b.hide ? '🙈' : '🚫'} ${fpEsc(b.n)}`}</span>${!b.h && b.hide && fpHas(b.n) ? `<button type="button" class="fp-mini" data-a="unhide" data-n="${fpEsc(b.n)}">👀 보이기</button>` : ''}<button type="button" class="fp-mini" data-a="unblk" data-k="${fpEsc(k)}" data-n="${fpEsc(b.n)}">🔓 풀기</button></div>`; }).join('') : `<div class="fp-dim fp-center">차단한 친구가 없어요</div>`}</div>
                     <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
             }
             const list = fpShown(), nb = Object.keys(fpBlocks()).length;
@@ -351,7 +357,7 @@
                 fpToast(hide ? `🙈 ${n} 차단하고 숨겼어요 · 🚫 차단 목록에서 풀 수 있어요` : `🚫 ${n} 차단했어요 · 언제든 풀 수 있어요`); fpRender();
             }
             else if (a === 'blist') { fp.view = 'blist'; fpRender(); }
-            else if (a === 'unblk') { const n = b.dataset.n; fpUnblock(n); fpToast(`🔓 ${n} 차단을 풀었어요`); if (!Object.keys(fpBlocks()).length && fp.view === 'blist') fp.view = 'home'; fpRender(); }
+            else if (a === 'unblk') { const n = b.dataset.n, k = b.dataset.k; if (k) { const o = fpBlocks(); delete o[k]; fpSaveBlocks(o); } else fpUnblock(n); fpToast(`🔓 ${/^h:/.test(k || '') ? '이름 숨긴 다꾸러' : n} 차단을 풀었어요`); if (!Object.keys(fpBlocks()).length && fp.view === 'blist') fp.view = 'home'; fpRender(); }
             else if (a === 'unhide') { const n = b.dataset.n; fpUnhide(n); fpToast(`👀 ${n} 목록에 다시 보여요 (🚫 차단은 그대로)`); fpRender(); }
             else if (a === 'call') fpCall(b.dataset.n);
             else if (a === 'tab') { fp.cur = b.dataset.n; fp.view = 'chat'; fpRender(); }

@@ -17,6 +17,10 @@
        인형 그림은 키 96px 작은 그림 (9KB 까지) · 묶음 b { m: [[id, x, y, tx, ty, s, f] …] } 도 받아요 (집 PC 서버)
    - 🎉 이벤트 광장 (도련 11-06) : openWorld({ url, name }) = 그 서버로 (집 PC + Cloudflare Tunnel · 도구/광장서버_집PC) · 입구는 notice.json 'ev' (js/service.js evPaint)
        서버가 looks (이벤트옷 그림 주소) 를 주면 인형 대신 그 옷 (l = 몇 번 옷) · 나가면 내 인형으로 돌아와요
+   - 👭 광장 옵션 (도련 12-10 · 장소 창 맨 위 · wdOptsPaint) : 🏷 닉네임 보이기 | 숨기기 (malang_wd_hide) · 🧸 캐릭터 내 인형 | 임시 캐릭터 (malang_wd_doll · 처음엔 모두 임시) · 🚫 차단한 사람 표시 켜기 | 끄기 (malang_wd_blkmark)
+       🧸 임시 캐릭터 = 분홍 원피스 · 갈색 머리 여자 아이 하나 (TMP_SVG · 말랑 거리 시안 캐릭터) · 그림이 없는 다꾸러도 이 모습
+   - 🚫 광장 차단 (도련 12-10) : 사람 톡 → 🚫 차단 · 🔓 차단 풀기 (피처폰과 같은 차단 목록 · window.blkAdd) → me 의 bl 로 서버에 (plaza.js view)
+       나를 차단한 사람에게 나는 = 동물 이름 + 임시 캐릭터 · 내가 차단한 사람 = 이름표에 🚫 (나만 · 이름을 숨겨도) · 서로 말풍선 안 보여요 · 🎉 이벤트 광장(집 PC)은 아직 차단 없음
    - 닫기 없음 = 오른쪽 위 '이동' (다른 장소처럼) · Esc = 내 방
    - 🚶 걸어서 가기 (도련 12-10) : 장소 창에서 가게를 고르면 = 거리에서 내 인형이 그 가게 문까지 걸어가서 → 들어가요 (그 가게 화면)
        출발 = 지금 있는 가게 문 앞 · 광장이면 지금 자리 · 그 밖 (내 방 · 달력 …) = 🏠 화면 아래에서 올라와요 (앞 길 끝 · 도련 12-10 대문 없이) · 🚪 내 방 = 그 길로 걸어가 화면 아래로 내려가서 책상
@@ -60,14 +64,16 @@
         }
         /* 🧸 내 인형 (인형방 첫 인형 · 없으면 기본 마네킹) */
         async function myDoll() {
-            if (!S.mq && typeof dollNewMannequin === 'function' && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(dollNewMannequin(), { pfx: 'wq', bg: false, crop: true })); if (i) { S.mq = person({ img: i, ar: (i.naturalWidth || 208) / (i.naturalHeight || 470) }); pRas(S.mq); } }   // 기본 마네킹 먼저 (🚶 인형이 늦으면 이 모습으로 걸어요)
+            if (!S.mq) { const i = await load(TMP_URL); if (i) { S.mq = person({ img: i, ar: 25 / 35 }); pRas(S.mq); } }   // 🧸 임시 캐릭터 먼저 (🚶 인형이 늦어도 · 그림이 없는 다꾸러도 이 모습)
+            let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
+            S.me.real = nick || '다꾸러'; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 '다꾸러' · js/resident.js)
+            if (!wdDollOn()) { meLook(); return; }                              // 🧸 처음엔 임시 캐릭터 (내 인형을 고르면 그때 만들어요)
             let D = null;
             try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; } } catch (e) { console.warn('🌳 인형', e); }
             if (!D && typeof dollNewMannequin === 'function') D = dollNewMannequin();
-            let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
-            S.me.real = nick || '다꾸러'; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 '다꾸러' · js/resident.js)
             if (D && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(D, { pfx: 'wd', bg: false, crop: true })); if (i) { S.me.img = i; S.me.ar = (i.naturalWidth || 208) / (i.naturalHeight || 470); pRas(S.me); } }   // 배경 없이 · 인형 둘레만
             S.net.myImg = '';
+            S.dollImg = S.me.img; S.dollAr = S.me.ar;
             S.me.img0 = S.me.img; S.me.ar0 = S.me.ar;                            // 🎉 이벤트옷을 입었다가 나오면 다시 이 인형
             try {                                                                // 👭 다른 다꾸러에게 보낼 작은 그림 한 장 (키 96px · 9KB 까지 · 도련 11-06 집 업로드 아끼기)
                 if (S.me.img) {
@@ -76,6 +82,14 @@
                     for (const qv of [.75, .55, .35]) { let u = c.toDataURL('image/webp', qv); if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/png'); if (u.length <= 9000) { S.net.myImg = u; break; } }
                 }
             } catch (e) { console.warn('🌳 인형 그림', e); }                        // (그림을 못 만들면 다른 사람에게는 기본 모습)
+            S.dollNet = S.net.myImg; S.dollDone = true; meLook();
+        }
+        /* 🧸 내 모습 = 내 인형 | 임시 캐릭터 (옵션) · 다른 다꾸러에게도 (임시 = 그림 없이 보내요 → 받는 쪽이 임시 캐릭터) */
+        function meLook() {
+            if (wdDollOn() && S.dollImg) { S.me.img = S.dollImg; S.me.ar = S.dollAr; S.net.myImg = S.dollNet || ''; }
+            else if (S.mq) { S.me.img = S.mq.img; S.me.ar = S.mq.ar; S.net.myImg = ''; }
+            S.me.img0 = S.me.img; S.me.ar0 = S.me.ar;
+            if (S.me.img) pRas(S.me);
         }
 
         /* 🚧 못 지나가는 곳 */
@@ -241,9 +255,10 @@
             const ty = p.y - CH_H - hop - 10;
             if (p.dev && DEV_IMG.complete && DEV_IMG.naturalWidth) { const bh = 30, bw = bh * DEV_IMG.naturalWidth / DEV_IMG.naturalHeight; g.drawImage(DEV_IMG, p.x - bw / 2, ty - bh / 2, bw, bh); return; }
             g.font = '800 15px "Pretendard", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-            const tw = g.measureText(p.name).width + 18;
-            g.fillStyle = p.me ? 'rgba(255,214,226,.95)' : 'rgba(255,255,255,.9)'; rr(g, p.x - tw / 2, ty - 12, tw, 24, 12); g.fill();
-            g.fillStyle = p.me ? '#c2457a' : '#7b5a63'; g.fillText(p.name, p.x, ty + 1);
+            const bk = p.blk && wdMarkOn(), nm = bk ? '🚫 ' + p.name : p.name;   // 🚫 내가 차단한 사람 (나만 보여요 · 옵션)
+            const tw = g.measureText(nm).width + 18;
+            g.fillStyle = p.me ? 'rgba(255,214,226,.95)' : bk ? 'rgba(236,232,236,.95)' : 'rgba(255,255,255,.9)'; rr(g, p.x - tw / 2, ty - 12, tw, 24, 12); g.fill();
+            g.fillStyle = p.me ? '#c2457a' : bk ? '#9a8a92' : '#7b5a63'; g.fillText(nm, p.x, ty + 1);
         }
         function drawSay(g, p) {
             if (!p.say) return;
@@ -275,6 +290,8 @@
                 : N.st === 'on' ? `${n}명 · 최대 ${N.max}명` : N.st === 'again' ? '다른 창에서 들어갔어요' : N.st === 'login' ? '로그인이 필요해요' : N.st === 'full' ? (S.ev ? '방이 꽉 찼어요' : `광장이 꽉 찼어요 (최대 ${N.max}명) · 잠시 뒤에 다시 와 주세요`) : N.st === 'soon' ? '아직 안 열렸어요' : N.st === 'ended' ? '끝났어요' : N.st === 'blocked' ? '광장을 이용할 수 없어요' : '연결하는 중…';
             const inp = q('wdSayIn'); if (inp) inp.placeholder = !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요';
         }
+        const blKeys = () => { try { return window.blkAll ? Object.keys(blkAll()).slice(0, 300) : []; } catch (e) { return []; } };   // 🚫 내 차단 목록 (js/fphone.js)
+        const meMsg = () => ({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, bl: blKeys(), x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
         const send = o => { try { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
         async function netOpen() {
             if (!online() || !S.on) return;
@@ -291,7 +308,7 @@
             ws.onopen = () => {
                 if (N.ws !== ws) return;
                 N.retry = 0;
-                send({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
+                send(meMsg());
                 N.lg = null;
                 clearInterval(N.ping); N.ping = setInterval(() => { try { ws.readyState === 1 && ws.send('ping'); } catch (e) {} }, 30000);   // 살아 있어요 (서버를 깨우지 않는 신호)
             };
@@ -319,11 +336,14 @@
             if (!quiet) { N.st = 'off'; status(); }
         }
         const DEV_IMG = new Image(); DEV_IMG.src = 'img/dev-badge.svg';
+        /* 🧸 임시 캐릭터 (도련 12-10 '시안에서 만든 여자 캐릭터 1개로 통일 · 처음엔 모두 임시') : 말랑 거리 시안 (도구/AI도구/말랑거리 street.py person) 분홍 원피스 · 갈색 똥머리 */
+        const TMP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.5 -33 25 35" width="200" height="280"><polygon points="-3.2,-5.0 -1.4,-5.0 -1.4,0.0 -3.2,0.0" fill="#ffe2ce" stroke="#4e3446" stroke-width="0.5" stroke-linejoin="round"/><polygon points="1.4,-5.0 3.2,-5.0 3.2,0.0 1.4,0.0" fill="#ffe2ce" stroke="#4e3446" stroke-width="0.5" stroke-linejoin="round"/><ellipse cx="-2.5" cy="-0.3" rx="1.8" ry="1.2" fill="#644c56" stroke="#4e3446" stroke-width="0.4"/><ellipse cx="2.5" cy="-0.3" rx="1.8" ry="1.2" fill="#644c56" stroke="#4e3446" stroke-width="0.4"/><polygon points="-4.5,-15.0 4.5,-15.0 6.5,-4.5 -6.5,-4.5" fill="#ffaabe" stroke="#4e3446" stroke-width="0.9" stroke-linejoin="round"/><polygon points="2.0,-15.0 4.5,-15.0 6.5,-4.5 3.0,-4.5" fill="#e095a7"/><polyline points="-5.8,-6.0 5.8,-6.0" fill="none" stroke="#ffccd8" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><polygon points="-7.0,-14.0 -5.2,-14.0 -5.2,-8.0 -7.0,-8.0" fill="#ffaabe" stroke="#4e3446" stroke-width="0.5" stroke-linejoin="round"/><ellipse cx="-6.1" cy="-7.3" rx="1.0" ry="1.0" fill="#ffe2ce" stroke="#4e3446" stroke-width="0.4"/><polygon points="5.2,-14.0 7.0,-14.0 7.0,-8.0 5.2,-8.0" fill="#e095a7" stroke="#4e3446" stroke-width="0.5" stroke-linejoin="round"/><ellipse cx="6.1" cy="-7.3" rx="1.0" ry="1.0" fill="#ffe2ce" stroke="#4e3446" stroke-width="0.4"/><ellipse cx="-8.0" cy="-28.0" rx="3.2" ry="3.2" fill="#785046" stroke="#4e3446" stroke-width="0.8"/><ellipse cx="8.0" cy="-28.0" rx="3.2" ry="3.2" fill="#785046" stroke="#4e3446" stroke-width="0.8"/><ellipse cx="0.0" cy="-23.5" rx="8.5" ry="8.0" fill="#ffe2ce" stroke="#4e3446" stroke-width="1"/><path d="M-8.6,-23 A8.6,8.6 0 0 1 8.6,-23 Q4,-26 1,-25.5 Q-3,-25 -5,-26.5 Q-6,-22 -8.6,-23Z" fill="#785046" stroke="#4e3446" stroke-width=".9" stroke-linejoin="round"/><path d="M-4,-29 q3,-2.5 6,-1.5" fill="none" stroke="#a78d86" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="-1.6" cy="-22.0" rx="0.9" ry="1.3" fill="#4e3446"/><ellipse cx="4.0" cy="-22.0" rx="0.9" ry="1.3" fill="#4e3446"/><ellipse cx="-1.9" cy="-22.5" rx="0.3" ry="0.3" fill="#ffffff"/><ellipse cx="3.7" cy="-22.5" rx="0.3" ry="0.3" fill="#ffffff"/><ellipse cx="-4.6" cy="-19.6" rx="1.5" ry="0.8" fill="#ffaab4"/><ellipse cx="6.4" cy="-19.6" rx="1.5" ry="0.8" fill="#ffaab4"/><path d="M.6,-19.5 q.9,.9 1.8,0" fill="none" stroke="#4e3446" stroke-width=".7" stroke-linecap="round"/></svg>';
+        const TMP_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TMP_SVG);
         function addP(o) {
             if (!o || !o.id || o.id === N.id) return;
             const old = S.ppl.get(o.id);
             const p = old || person({ id: o.id, x: o.x, y: o.y });
-            Object.assign(p, { name: String(o.n || '다꾸러').slice(0, 12), dev: !!o.d, tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
+            Object.assign(p, { name: String(o.n || '다꾸러').slice(0, 12), dev: !!o.d, blk: !!o.b, tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
             if (!old) { p.x = p.tx; p.y = p.ty; }
             if (o.tx != null) { p.sp = +o.s || 0; if (p.sp > 0) { p.tx = +o.tx; p.ty = +o.ty; } }   // 🧭 걷는 중에 들어왔으면 그 목적지로
             const look = S.looks && o.l != null ? S.looks[o.l] : '';                  // 🎉 이벤트옷 (상품 서버 그림)
@@ -341,6 +361,13 @@
             else if (m.t === 'go') goApply([m.id, m.x, m.y, m.tx, m.ty, m.s, m.f]);
             else if (m.t === 'b') (Array.isArray(m.m) ? m.m : []).forEach(goApply);     // 📦 묶음 (집 PC 서버)
             else if (m.t === 'rep') showMsg(m.ok ? '🚨 신고했어요<br>말랑달콤이 확인해 볼게요 ♡' : m.e === 'many' ? '오늘은 더 신고할 수 없어요' : m.e === 'gone' ? '그 다꾸러는 광장을 떠났어요' : '신고하지 못했어요');   // 🚨 (plaza.js → Store rp.plaza)
+            else if (m.t === 'blk' || m.t === 'ublk') {                         // 🚫 광장 차단 답 (열쇠 = 닉네임 또는 숨긴 사람 열쇠)
+                if (m.e || !m.k) { showMsg(m.e === 'gone' ? '그 다꾸러는 광장을 떠났어요' : '지금은 할 수 없어요'); return; }
+                if (m.t === 'blk') { if (window.blkAdd) blkAdd(m.k, m.n ? { n: m.n } : { n: '이름 숨긴 다꾸러', h: 1 }); }
+                else if (window.blkDel) blkDel(m.k);
+                const p = S.ppl.get(m.id); if (p) { p.blk = m.t === 'blk'; if (p.blk) p.say = ''; }
+                noticeToast(m.t === 'blk' ? '🚫 차단했어요 · 피처폰 🚫 차단 목록에서 언제든 풀 수 있어요' : '🔓 차단을 풀었어요', 1);
+            }
             else if (m.t === 'say') { const p = S.ppl.get(m.id); if (p) { p.say = String(m.s || '').slice(0, 100); p.sayT = performance.now() + SAY_MS; } }
             else if (m.t === 'out') { S.ppl.delete(m.id); status(); }
             else if (m.t === 'notice') noticeToast(String(m.s || '').slice(0, 100));   // 📢 상황판 공지
@@ -350,10 +377,10 @@
                 if ((m.e === 'soon' || m.e === 'ended') && window.showMsg) showMsg(m.e === 'soon' ? `🎉 아직 안 열렸어요.<br><b>${tzText(+m.from || Date.now(), { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b>에 열려요.` : '🎆 파티가 끝났어요!<br>다음에 또 만나요.'); if (m.e === 'login' && window.showMsg) showMsg('🔒 로그인이 확인되지 않았어요.<br>다시 로그인한 뒤 들어와 주세요.'); }
         }
         /* 📢 상황판 공지 : 화면 위 가운데 띠 (8초) */
-        function noticeToast(s) {
+        function noticeToast(s, raw) {
             if (!s) return; const el = q('worldRoom'); if (!el) return;
             let t = el.querySelector('.wd-notice'); if (!t) { t = document.createElement('div'); t.className = 'wd-notice'; el.appendChild(t); }
-            t.textContent = '📢 ' + s; popFor(t, 8000);   // ✨ js/util.js (잠깐 보이기 하나)
+            t.textContent = (raw ? '' : '📢 ') + s; popFor(t, raw ? 4000 : 8000);   // ✨ js/util.js (잠깐 보이기 하나)
         }
         /* 🧭 받은 '가는 곳' : [id, 지금 x, y, 목적지 tx, ty, 빠르기 s (0 = 멈춤), 방향 f] */
         function goApply(a) {
@@ -404,6 +431,24 @@
         /* 🙈 닉네임 숨기기 (도련 12-09 '부끄러움이 많거나 누가 귀찮게 할 때') : 숨기면 '다꾸러 🐰' 처럼 (들어올 때마다 동물이 바뀌어요) · 이 기기에 기억 */
         const WD_HIDE = 'malang_wd_hide', WD_ANI = ['🐰', '🐻', '🐱', '🐶', '🐥', '🦊', '🐼', '🐨', '🐹', '🐧'];
         const wdHidden = () => { try { return localStorage.getItem(WD_HIDE) === '1'; } catch (e) { return false; } };
+        const WD_DOLL = 'malang_wd_doll', WD_MARK = 'malang_wd_blkmark';
+        const wdDollOn = () => { try { return localStorage.getItem(WD_DOLL) === '1'; } catch (e) { return false; } };   // 🧸 처음엔 임시 캐릭터
+        const wdMarkOn = () => { try { return localStorage.getItem(WD_MARK) !== '0'; } catch (e) { return true; } };   // 🚫 처음엔 표시
+        /* 👭 광장 옵션 (장소 창 맨 위 · js/desk.js deskMoveOpen 이 불러요) */
+        function wdOptsPaint() {
+            const box = q('mvOpts'); if (!box) return;
+            const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
+            box.innerHTML = `<div class="mv-opts-t">👭 광장에서 나는</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🧸 캐릭터', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 캐릭터')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}`;
+            box.onclick = e => {
+                const o = (e.target.closest('[data-o]') || {}).dataset; if (!o || !o.o) return;
+                const set = (k, v) => { try { localStorage.setItem(k, v); } catch (er) {} };
+                if (o.o === 'nick1' || o.o === 'nick0') { set(WD_HIDE, o.o === 'nick0' ? '1' : '0'); S.me.name = wdName(); wdHidePaint(); }
+                if (o.o === 'doll1' || o.o === 'doll0') { set(WD_DOLL, o.o === 'doll1' ? '1' : '0'); if (o.o === 'doll1' && !S.dollDone && S.built) myDoll().then(() => { if (S.on) send(meMsg()); }); else meLook(); }
+                if (o.o === 'mark1' || o.o === 'mark0') set(WD_MARK, o.o === 'mark1' ? '1' : '0');
+                wdOptsPaint(); if (S.on) send(meMsg());
+            };
+        }
+        window.wdOptsPaint = wdOptsPaint;
         S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)];
         const wdName = () => wdHidden() ? S.anon : (S.me.real || S.me.name || '다꾸러');
         function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? `다른 다꾸러에게 '${S.anon}' 으로 보여요 · 누르면 내 이름을 보여요` : '누르면 내 이름을 숨기고 동물 이름으로 보여요'; b.classList.toggle('on', h); } }
@@ -412,11 +457,15 @@
         function wdPerson(p) {
             wdPersonClose();
             const m = document.createElement('div'); m.id = 'wdPerson'; m.className = 'wd-person';
-            m.innerHTML = `<b></b><button type="button" class="btn" data-a="rep">🚨 신고</button><button type="button" class="btn" data-a="x">닫기</button>`;
-            m.querySelector('b').textContent = p.dev ? '🍭 말랑달콤' : p.name;
+            const canBlk = !S.ev && N.st === 'on' && window.blkAdd;              // 🚫 광장 차단 (🎉 이벤트 광장은 아직)
+            m.innerHTML = `<b></b><button type="button" class="btn" data-a="rep">🚨 신고</button>${canBlk ? `<button type="button" class="btn" data-a="${p.blk ? 'ublk' : 'blk'}">${p.blk ? '🔓 차단 풀기' : '🚫 차단'}</button>` : ''}<button type="button" class="btn" data-a="x">닫기</button>`;
+            m.querySelector('b').textContent = (p.blk ? '🚫 ' : '') + (p.dev ? '🍭 말랑달콤' : p.name);
             m.onclick = async e => {
                 const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return;
-                wdPersonClose(); if (a.a !== 'rep' || typeof reportPick !== 'function') return;
+                wdPersonClose();
+                if (a.a === 'blk') { const nm = htmlEsc(p.dev ? '말랑달콤' : p.name); if (await showMsg(`<b>${nm}</b> 을(를) 차단할까요?<br><span style="font-size:12px;color:#777;">서로 말풍선이 안 보이고, 그 다꾸러에게 나는 이름 모를 임시 캐릭터로 보여요.<br>차단한 사람에겐 🚫 가 나만 보이게 붙어요.<br>🔓 언제든 풀 수 있어요 (피처폰 🚫 차단 목록 · 여기서 톡)</span>`, true)) send({ t: 'blk', id: p.id }); return; }
+                if (a.a === 'ublk') { send({ t: 'ublk', id: p.id }); return; }
+                if (a.a !== 'rep' || typeof reportPick !== 'function') return;
                 const w = await reportPick(p.dev ? '말랑달콤' : p.name); if (w) send({ t: 'rep', id: p.id, w });
             };
             q('worldRoom').appendChild(m);
@@ -424,7 +473,7 @@
         function wdHideToggle() {
             try { localStorage.setItem(WD_HIDE, wdHidden() ? '0' : '1'); } catch (e) {}
             S.me.name = wdName(); wdHidePaint();
-            send({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });   // 다른 다꾸러 화면의 이름표도 바로 바뀌어요
+            send(meMsg());   // 다른 다꾸러 화면의 이름표도 바로 바뀌어요
         }
         function build() {
             let el = q('worldRoom'); if (el) return el;

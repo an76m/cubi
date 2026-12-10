@@ -665,6 +665,7 @@
             document.querySelectorAll('#moveModal > .modal-content > .svc-cats > [data-place]').forEach(b => { b.hidden = b.dataset.place === here; });   // 📍 지금 있는 곳은 목록에서 빼요 (도련 10-31 · 규칙 하나 · 칸마다 data-place 이름표)
             if (box) box.querySelectorAll('.svc-cat').forEach(b => b.classList.toggle('mv-here', !!b.dataset.place && b.dataset.place === here));   // 📍 지금 있는 곳은 빼요
             if (typeof svcDailyBadges === 'function') svcDailyBadges();
+            if (window.wdOptsPaint) wdOptsPaint();                               // 👭 광장 옵션 (닉네임 · 캐릭터 · 차단 표시 · js/world.js · 도련 12-10)
             openModal('moveModal');
         }
         window.deskMoveOpen = deskMoveOpen;
