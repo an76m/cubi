@@ -294,17 +294,17 @@
             if (fp.view === 'blist') {                                             // 🚫 차단 목록 : 숨긴 친구 보이기 · 차단 풀기
                 const B = Object.values(fpBlocks()).sort((a, b) => b.at - a.at);
                 const K = Object.keys(fpBlocks()).sort((a, b) => fpBlocks()[b].at - fpBlocks()[a].at), O = fpBlocks();
-                return `${tabs}<div class="fp-pad"><div class="fp-title">🚫 차단 목록</div><div class="fp-dim">🔓 차단을 풀면 다시 전화 · 문자를 할 수 있어요</div>
+                return `${tabs}<div class="fp-pad"><div class="fp-title">🚫 차단 목록${K.length ? ` (${K.length})` : ''}</div><div class="fp-dim">🔓 차단을 풀면 다시 전화 · 문자를 할 수 있어요</div>
                     <div class="fp-list">${K.length ? K.map(k => { const b = O[k]; return `<div class="fp-item fp-blk"><span>${b.h ? '🚫 이름 숨긴 다꾸러 <small>(광장)</small>' : `${b.hide ? '🙈' : '🚫'} ${fpEsc(b.n)}`}</span>${!b.h && b.hide && fpHas(b.n) ? `<button type="button" class="fp-mini" data-a="unhide" data-n="${fpEsc(b.n)}">👀 보이기</button>` : ''}<button type="button" class="fp-mini" data-a="unblk" data-k="${fpEsc(k)}" data-n="${fpEsc(b.n)}">🔓 풀기</button></div>`; }).join('') : `<div class="fp-dim fp-center">차단한 친구가 없어요</div>`}</div>
                     <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
             }
-            const list = fpShown(), nb = Object.keys(fpBlocks()).length;
+            const list = fpShown();
             if (fp.sel >= list.length) fp.sel = Math.max(0, list.length - 1);
             const selN = list[fp.sel], selB = selN && fpBlk(selN);
-            return `${tabs}<div class="fp-head">♥ ${fpEsc(fp.nick)}</div>
+            return `${tabs}<div class="fp-head"><span>♥ ${fpEsc(fp.nick)}</span><button type="button" class="fp-help" data-a="help" title="피처폰 도움말" aria-label="피처폰 도움말">❔</button></div>
                 <div class="fp-list">${list.length ? list.map((n, i) => `<div class="fp-item${i === fp.sel ? ' on' : ''}${fpBlk(n) ? ' fp-blk' : ''}" data-a="sel" data-i="${i}"><span>${fpBlk(n) ? '🚫 ' : ''}${fpEsc(n)}</span>${fpBlk(n) ? '' : `<button type="button" class="fp-mini call" data-a="call" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)}에게 전화">📞</button>`}<button type="button" class="fp-mini" data-a="del" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)} 지우기">✕</button></div>`).join('') : `<div class="fp-dim fp-center">아직 친구가 없어요</div>`}</div>
                 ${selN ? `<div class="fp-row fp-selact">${selB ? `<button type="button" class="fp-btn" data-a="unblk" data-n="${fpEsc(selN)}">🔓 ${fpEsc(selN)} 차단 풀기</button>` : `<button type="button" class="fp-btn" data-a="blk" data-n="${fpEsc(selN)}">🚫 ${fpEsc(selN)} 차단</button>`}</div>` : ''}
-                <button type="button" class="fp-link" data-a="add">＋ 친구 등록</button>${nb ? `<button type="button" class="fp-link" data-a="blist">🚫 차단 목록 (${nb})</button>` : ''}${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
+                ${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
         }
         function fpRender(keepFocus) {
             if (!fp.el) return;
@@ -357,6 +357,7 @@
                 fpToast(hide ? `🙈 ${n} 차단하고 숨겼어요 · 🚫 차단 목록에서 풀 수 있어요` : `🚫 ${n} 차단했어요 · 언제든 풀 수 있어요`); fpRender();
             }
             else if (a === 'blist') { fp.view = 'blist'; fpRender(); }
+            else if (a === 'help') { if (window.showMsg) showMsg(FP_HELP); }   // ❔ 피처폰 도움말 (설정 도움말과 따로 · 도련 12-10)
             else if (a === 'unblk') { const n = b.dataset.n, k = b.dataset.k; if (k) { const o = fpBlocks(); delete o[k]; fpSaveBlocks(o); } else fpUnblock(n); fpToast(`🔓 ${/^h:/.test(k || '') ? '이름 숨긴 다꾸러' : n} 차단을 풀었어요`); if (!Object.keys(fpBlocks()).length && fp.view === 'blist') fp.view = 'home'; fpRender(); }
             else if (a === 'unhide') { const n = b.dataset.n; fpUnhide(n); fpToast(`👀 ${n} 목록에 다시 보여요 (🚫 차단은 그대로)`); fpRender(); }
             else if (a === 'call') fpCall(b.dataset.n);
@@ -364,6 +365,12 @@
             else if (a === 'send') fpSendMsg();
         }
         /* 키패드 : 📞 통화 · ⏻ 끊기 · ▲▼ 고르기 · ♥ 확인 */
+        const FP_HELP = `<div class="mv-help-box"><b>📞 피처폰</b>
+            <p><b>친구등록</b> (📞 아래)<br>친구 닉네임을 등록해요. 서로 등록해야 전화가 돼요.</p>
+            <p><b>📞 전화 · 문자</b><br>친구를 고르고 📞 (또는 ♥) → 상대가 받으면 문자를 주고받아요. ⏻ = 끊기 · 돌아가기.</p>
+            <p><b>🚫 차단하기</b><br>친구를 고르면 아래 '🚫 차단' → 차단만 하거나, 차단하고 목록에서 숨길 수 있어요. 차단하면 서로 전화 · 문자를 할 수 없고, 상대는 차단된 걸 몰라요.</p>
+            <p><b>차단목록</b> (⏻ 아래)<br>차단 목록이에요. 👀 보이기 = 숨긴 친구를 다시 목록에 · 🔓 풀기 = 차단 풀기. 광장에서 차단한 사람도 여기 같이 있어요.</p>
+            <p><b>🚨 신고</b><br>문자 창의 🚨 로 신고할 수 있어요.</p></div>`;
         function fpKey(k) {
             if (!fp.open) { fpSetOpen(true); return; }
             const list = fpShown();
@@ -372,6 +379,7 @@
                 if (fp.view === 'chat') return fpSendMsg();
                 if (fp.view === 'home' && list[fp.sel]) return fpCall(list[fp.sel]);
             }
+            if (k === 'add' || k === 'blist') { if (fp.ring.length || fp.calling) return; fp.view = k; fpRender(); const i = k === 'add' && fpq('.fp-in'); if (i) i.focus(); return; }   // ＋ 친구 등록 · 🚫 차단 목록 = 📞 · ⏻ 아래 단추 (도련 12-10 '화면이 좁아')
             if (k === 'end') {
                 if (fp.ring.length) return fpReject(fp.ring[0]);
                 if (fp.calling) return fpHangCalling();
@@ -407,6 +415,8 @@
               <path d="M105 14c-3-4-9-3-9 2 0 4 9 9 9 9s9-5 9-9c0-5-6-6-9-2z" fill="url(#fpGem)"/>
               <g class="fp-k" data-k="call"><rect x="22" y="228" width="44" height="26" rx="13" fill="#bff0cf" stroke="#5fbf86" stroke-width="1.5"/><text x="44" y="246" text-anchor="middle" font-size="14">📞</text></g>
               <g class="fp-k" data-k="end"><rect x="144" y="228" width="44" height="26" rx="13" fill="#ffc7d2" stroke="#e0607d" stroke-width="1.5"/><text x="166" y="246" text-anchor="middle" font-size="13" fill="#c2385c" font-family="sans-serif" font-weight="700">⏻</text></g>
+              <g class="fp-k" data-k="add"><rect x="20" y="262" width="48" height="19" rx="9.5" fill="#fff3f8" stroke="#e7a3bd" stroke-width="1.2"/><text x="44" y="275.5" text-anchor="middle" font-size="9" fill="#b14a75" font-family="sans-serif" font-weight="700">친구등록</text></g>
+              <g class="fp-k" data-k="blist"><rect x="142" y="262" width="48" height="19" rx="9.5" fill="#fff3f8" stroke="#e7a3bd" stroke-width="1.2"/><text x="166" y="275.5" text-anchor="middle" font-size="9" fill="#b14a75" font-family="sans-serif" font-weight="700">차단목록</text></g>
               <circle cx="105" cy="262" r="34" fill="#ffe3ee" stroke="#e7a3bd" stroke-width="1.5"/>
               <g class="fp-k" data-k="up"><path d="M93 240 L105 230 L117 240 Z" fill="#e58fb3"/><rect x="88" y="226" width="34" height="18" fill="transparent"/></g>
               <g class="fp-k" data-k="down"><path d="M93 284 L105 294 L117 284 Z" fill="#e58fb3"/><rect x="88" y="280" width="34" height="18" fill="transparent"/></g>

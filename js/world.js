@@ -435,13 +435,19 @@
         const wdDollOn = () => { try { return localStorage.getItem(WD_DOLL) === '1'; } catch (e) { return false; } };   // 🧸 처음엔 임시 캐릭터
         const wdMarkOn = () => { try { return localStorage.getItem(WD_MARK) !== '0'; } catch (e) { return true; } };   // 🚫 처음엔 표시
         /* 👭 광장 옵션 (장소 창 맨 위 · js/desk.js deskMoveOpen 이 불러요) */
+        const WD_OPT_HELP = `<div class="mv-help-box"><b>🧸 인형돌 설정</b>
+            <p><b>🏷 닉네임</b><br>숨기면 광장에서 '다꾸러 🐰' 같은 동물 이름으로 보여요. 들어올 때마다 동물이 바뀌어요.</p>
+            <p><b>🎀 인형돌</b><br>광장에서 나는 인형돌이에요.<br>'내 인형' = 인형방 첫 인형이 내 인형돌이 돼요.<br>'임시 인형돌' = 모두 똑같은 기본 인형돌이에요.</p>
+            <p><b>🚫 차단한 사람 표시</b><br>내가 차단한 사람 이름 앞에 🚫 를 붙여요. 이 표시는 나만 보여요.</p>
+            <p><b>🚫 광장에서 차단하기</b><br>다른 다꾸러를 톡 → 🚫 차단. 차단한 사람에겐 내가 동물 이름과 임시 인형돌로 보이고, 말풍선도 서로 안 보여요. 피처폰 차단 목록에서 언제든 풀 수 있어요.</p></div>`;
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
             const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
-            box.innerHTML = `<div class="mv-opts-t">👭 광장에서 나는</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🧸 캐릭터', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 캐릭터')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}`;
+            box.innerHTML = `<div class="mv-opts-t">🧸 인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">❔</button>`;
             box.onclick = e => {
                 const o = (e.target.closest('[data-o]') || {}).dataset; if (!o || !o.o) return;
                 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (er) {} };
+                if (o.o === 'help') { if (window.showMsg) showMsg(WD_OPT_HELP); return; }   // ❔ 광장 옵션 도움말 (설정 도움말과 따로 · 도련 12-10)
                 if (o.o === 'nick1' || o.o === 'nick0') { set(WD_HIDE, o.o === 'nick0' ? '1' : '0'); S.me.name = wdName(); wdHidePaint(); }
                 if (o.o === 'doll1' || o.o === 'doll0') { set(WD_DOLL, o.o === 'doll1' ? '1' : '0'); if (o.o === 'doll1' && !S.dollDone && S.built) myDoll().then(() => { if (S.on) send(meMsg()); }); else meLook(); }
                 if (o.o === 'mark1' || o.o === 'mark0') set(WD_MARK, o.o === 'mark1' ? '1' : '0');
@@ -463,7 +469,7 @@
             m.onclick = async e => {
                 const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return;
                 wdPersonClose();
-                if (a.a === 'blk') { const nm = htmlEsc(p.dev ? '말랑달콤' : p.name); if (await showMsg(`<b>${nm}</b> 을(를) 차단할까요?<br><span style="font-size:12px;color:#777;">서로 말풍선이 안 보이고, 그 다꾸러에게 나는 이름 모를 임시 캐릭터로 보여요.<br>차단한 사람에겐 🚫 가 나만 보이게 붙어요.<br>🔓 언제든 풀 수 있어요 (피처폰 🚫 차단 목록 · 여기서 톡)</span>`, true)) send({ t: 'blk', id: p.id }); return; }
+                if (a.a === 'blk') { const nm = htmlEsc(p.dev ? '말랑달콤' : p.name); if (await showMsg(`<b>${nm}</b> 을(를) 차단할까요?<br><span style="font-size:12px;color:#777;">서로 말풍선이 안 보이고, 그 다꾸러에게 나는 이름 모를 임시 인형돌로 보여요.<br>차단한 사람에겐 🚫 가 나만 보이게 붙어요.<br>🔓 언제든 풀 수 있어요 (피처폰 🚫 차단 목록 · 여기서 톡)</span>`, true)) send({ t: 'blk', id: p.id }); return; }
                 if (a.a === 'ublk') { send({ t: 'ublk', id: p.id }); return; }
                 if (a.a !== 'rep' || typeof reportPick !== 'function') return;
                 const w = await reportPick(p.dev ? '말랑달콤' : p.name); if (w) send({ t: 'rep', id: p.id, w });
