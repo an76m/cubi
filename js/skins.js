@@ -1828,7 +1828,7 @@
         /* 페이지 둘레 꾸밈 : 커버(뒤) · 가운데 접힘 · 링 · 밴드 · 책갈피 끈(앞) */
         function dyParts(t) {
             const back = [], front = [];
-            const rings = n => { let h = ''; for (let i = 0; i < n; i++) h += '<i></i>'; return h; };
+            const rings = n => { let h = ''; for (let i = 0; i < n; i++) h += `<i>${window.BOOK_RING || ''}</i>`; return h; };   // 🔗 앱 공통 링 (js/book.js · 도련 12-10)
             back.push('<b class="dy-cov"></b>');
             front.push(t.b === 'ring' ? '<span class="dy-gap"></span>' : '<span class="dy-fold"></span>');   // 🗂️ 바인더는 링 때문에 두 속지가 떨어져 있어요 (가운데로 표지 안쪽이 보여요)
             if (t.b === 'ring') front.push(`<span class="dy-rings">${rings(6)}</span><span class="dy-tape"></span><span class="dy-tape b"></span><span class="dy-seam"></span><span class="dy-edge-w"><i class="dy-edge-f"></i></span>`

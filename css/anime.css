@@ -699,8 +699,9 @@ html.an .dy-gap { top: -1.2cqw !important; bottom: -1.2cqw !important; width: va
 html.an .inner-page.dy-bo .dy-gap { width: .35cqw !important; margin-left: -.175cqw !important; }
 html.an .dy-gap::before { background: transparent !important; box-shadow: none !important; }
 /* 링 6개 (선 · 핑크 · 그늘 세 겹 = 같은 모양 마스크 · 선 색은 다이어리를 따라가요) */
-/* 📁 링 = 그 상품의 링.svg 한 개 (도련 11-18 · js/dyyear.js --dy-ring · 앱에 링 그림 코드 없음) */
-html.an .dy-rings i { background: var(--dy-ring, none) !important; }
+/* 🔗 링 = 앱 공통 링 하나 (js/book.js BOOK_RING · js/skins.js dyParts 가 넣어요 · 도련 12-10 '모두 공통 링으로 통일') */
+html.an .dy-rings i { background: none !important; }
+.dy-rings i > svg { display: block; width: 100%; height: 100%; }
 /* 닫은 겉표지 (책상 위 다이어리도) */
 html.an .cover-page, html.an .cover-page.cv-book { background: var(--dyv-img), var(--dyv) !important; border: 0 !important; border-radius: 3cqw 6.5cqw 6.5cqw 3cqw !important; }
 html.an #diaryBook .cover-page { box-shadow: 0 0 0 3.5px var(--dyv-ol), 8px 9px 0 0 var(--dyv-sh) !important; }
