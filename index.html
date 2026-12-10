@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612110124">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612110132">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612110124', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612110132', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -148,7 +148,7 @@
         <button type="button" class="tb-btn tb-skin" aria-label="다이어리" onclick="openModal('skinModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.8 5.4v15c3.9-1 7.6-.6 11.2 1.6 3.6-2.2 7.3-2.6 11.2-1.6v-15z" fill="#ee7f9f"/><path d="M12 5.4C9.2 3.6 6.1 3.2 3.2 3.9v14.2c2.9-.7 6-.3 8.8 1.5z" fill="#fff" stroke="#ee7f9f" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 5.4c2.8-1.8 5.9-2.2 8.8-1.5v14.2c-2.9-.7-6-.3-8.8 1.5z" fill="#fff" stroke="#ee7f9f" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 8.4q2.6-.5 4.6.5M5.6 11.4q2.6-.5 4.6.5M5.6 14.4q1.9-.4 3.4.3" stroke="#f3a3b9" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M16.5 13l-2.1-2a1.25 1.25 0 0 1 2.1-1.4 1.25 1.25 0 0 1 2.1 1.4z" fill="#ee7f9f"/><path d="M13.6 18.6v4.2l1.1-1 1.1 1v-4.6" fill="#ffd36b"/></svg><span>다이어리</span></button>
         <button type="button" class="tb-btn tb-sticker" data-nw-any="tape,caps" aria-label="스티커" onclick="openBasket()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.2h13a2.6 2.6 0 0 1 2.6 2.6v8.6L14.4 21H5.5a2.6 2.6 0 0 1-2.6-2.6V5.8a2.6 2.6 0 0 1 2.6-2.6z" fill="#f2a12a"/><path d="M21.1 14.4h-4.3a2.4 2.4 0 0 0-2.4 2.4V21z" fill="#fff" fill-opacity=".72"/><path d="M12 6.6l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#fff"/></svg><span>스티커</span></button>
         <button type="button" class="tb-btn tb-gd" aria-label="문구함" onclick="openGdCab()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 1.6l1 6.4M12.3 1l-.2 7M14.8 1.8l-1.2 6.2" stroke-width="1.7" stroke-linecap="round" fill="none" stroke="#f08aa8"/><path d="M8.6 6.4h6.8l-.7 3H9.3z" fill="#ffb3c8"/><rect x="4" y="9.2" width="16" height="13.6" rx="2.4" fill="#5fa8d8"/><rect x="5.6" y="10.8" width="12.8" height="3" rx=".9" fill="#e9f5fd"/><rect x="5.6" y="14.9" width="12.8" height="3" rx=".9" fill="#e9f5fd"/><rect x="5.6" y="19" width="12.8" height="2.4" rx=".9" fill="#e9f5fd"/><rect x="10.4" y="11.8" width="3.2" height="1" rx=".5" fill="#5fa8d8"/><rect x="10.4" y="15.9" width="3.2" height="1" rx=".5" fill="#5fa8d8"/></svg><span>문구함</span></button>
-        <button type="button" class="tb-btn tb-move" data-nw-any="coin,wall" aria-label="장소" onclick="deskMoveOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#4fa860"/><rect x="7.5" y="5" width="9" height="16.5" rx="1" fill="#cdebc3"/><circle cx="14.4" cy="13" r="1.2" fill="#2f6b3a"/><path d="M3 21.5h18" stroke="#2f6b3a" stroke-width="1.8" stroke-linecap="round"/></svg><span>장소</span></button>   <!-- 📱 폰만 : ☕ 카페 · ⚙ 설정 대신 🚪 이동 (설정은 이동 창 왼쪽 위 · 도련 11-09) -->
+        <button type="button" class="tb-btn tb-move" data-nw-any="coin,wall" aria-label="외출" onclick="deskMoveOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#4fa860"/><rect x="7.5" y="5" width="9" height="16.5" rx="1" fill="#cdebc3"/><circle cx="14.4" cy="13" r="1.2" fill="#2f6b3a"/><path d="M3 21.5h18" stroke="#2f6b3a" stroke-width="1.8" stroke-linecap="round"/></svg><span>외출</span></button>   <!-- 📱 폰만 : ☕ 카페 · ⚙ 설정 대신 🚪 이동 (설정은 이동 창 왼쪽 위 · 도련 11-09) -->
     </div>
 
     <!-- 글상자 꾸미기 패널 -->
@@ -672,7 +672,7 @@
     <!-- 🚪 장소 (도련 10-31 · 11-24 이름 '이동' → '장소' · 화면 꽉 연보라 바탕 + 금테 문패 제목 + 쪽지 칸 · css/anime.css) · 왼쪽 위 '설정' = 📱 폰만 (💻 📲 = 장소 ▾ 의 [설정] · 도련 11-23) -->
     <div class="modal" id="moveModal">
         <div class="modal-content">
-            <div class="modal-title mt-bar"><button class="mt-btn mt-back" id="moveSetBtn" type="button" onclick="closeModal('moveModal'); deskLeave(); openSettingsMenu()" aria-label="설정 메뉴">설정</button><span class="mt-text">장소</span><button class="mt-btn mt-x" type="button" onclick="closeModal('moveModal')" aria-label="닫기">✕</button></div>
+            <div class="modal-title mt-bar"><button class="mt-btn mt-back" id="moveSetBtn" type="button" onclick="closeModal('moveModal'); deskLeave(); openSettingsMenu()" aria-label="설정 메뉴">설정</button><span class="mt-text">외출</span><button class="mt-btn mt-x" type="button" onclick="closeModal('moveModal')" aria-label="닫기">✕</button></div>
             <div class="mv-walk" id="mvWalk"></div><div class="mv-opts" id="mvOpts"></div>
             <!-- 🗺 도련 12-11 : 오프라인 = 서버 없이 걷는 연출 · 온라인 = 서버로 진짜 다꾸러를 만나요 (나누기 = 그 사이 점선 하나 · 맨 위 점선은 뺐어요) -->
             <div class="svc-cats">
@@ -716,7 +716,7 @@
     <!-- ☕ 카페 모달 (코드 안에서는 serviceModal 이라는 이름을 그대로 써요) -->
     <div class="modal" id="serviceModal">
         <div class="modal-content">
-            <div class="modal-title mt-bar"><button class="mt-btn mt-back mt-none" type="button" id="svcBack" onclick="closeModal('serviceModal'); if (window.deskMoveOpen) deskMoveOpen()" aria-label="장소로">‹ 장소</button><span class="mt-text" id="svcTitle">☕ 카페</span><button class="mt-btn mt-x" type="button" onclick="closeModal('serviceModal')" aria-label="닫기">✕</button></div>
+            <div class="modal-title mt-bar"><button class="mt-btn mt-back mt-none" type="button" id="svcBack" onclick="closeModal('serviceModal'); if (window.deskMoveOpen) deskMoveOpen()" aria-label="외출로">‹ 외출</button><span class="mt-text" id="svcTitle">☕ 카페</span><button class="mt-btn mt-x" type="button" onclick="closeModal('serviceModal')" aria-label="닫기">✕</button></div>
             <!-- 🧸 인형 · 🎧 보고·듣기 칸 (☕ 카페 목록 · 매일 · 운세 · 함께 창은 영구 삭제 · 도련 11-10) -->
             <div class="svc-panel" id="svcPanel-make" hidden>
                 <div class="service-grid">
@@ -797,17 +797,17 @@
     <script src="js/gdtry.js?v=af242c6df8"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=e561bff914"></script>
-    <script src="js/desk.js?v=f8fa0009e7"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/desk.js?v=82b98cee5f"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/deskdrawer.js?v=a4d1002868"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=c25e58ab68"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskvol.js?v=fa2be1edf8"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=bfbb87ee72"></script>
-    <script src="js/aquarium.js?v=3868f48dbe"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
-    <script src="js/clawroom.js?v=6ec4c2a853"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
-    <script src="js/stopgame.js?v=3706763676"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
+    <script src="js/aquarium.js?v=81e970936e"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
+    <script src="js/clawroom.js?v=5ec9f8a3db"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
+    <script src="js/stopgame.js?v=2dde0c5e62"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=0e2349591b"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=ec98a24acc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=0c5ea55d28"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=6b946c84a5"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>
     <script src="js/mine.js?v=119890bd0b"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
@@ -817,7 +817,7 @@
     <script src="js/elements.js?v=efb8cedbec"></script>
     <script src="js/tapmenu.js?v=991f87343e"></script>
     <script src="js/settings.js?v=18bc5c9e12"></script>
-    <script src="js/news.js?v=89c0a09722"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
+    <script src="js/news.js?v=772501d66d"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
     <script src="js/patterns.js?v=6dbd0c9053"></script>
     <script src="js/pattern-recipe.js?v=c74fa4f1b8"></script>
     <script src="js/skins.js?v=d60b9b8475"></script>
@@ -826,7 +826,7 @@
     <script src="js/dyyear.js?v=c6862042ca"></script>
     <script src="js/bgown.js?v=c0ad436949"></script>
     <script src="js/deskskin.js?v=8b3eb75f9f"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
-    <script src="js/dkguide.js?v=e47f6506f5"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
+    <script src="js/dkguide.js?v=a84a1186d2"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
     <script src="js/dymaker.js?v=122724a77d"></script>
     <script src="js/binderroom.js?v=409f4672f0"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
@@ -837,7 +837,7 @@
     <script src="js/doll-move.js?v=8c04077f9c"></script>
     <script src="js/service.js?v=4e66e0e9d9"></script>
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->
-    <script src="js/gacha.js?v=386df4a79d"></script>
+    <script src="js/gacha.js?v=5d56a56b2f"></script>
     <script src="js/heart.js?v=6821fd1f99"></script>   <!-- 💗 하트 지갑 · 값표 · ⏻ 옆 알약 (랜덤박스 서버 · 🏠 이 기기) -->
     <script src="js/welcome.js?v=08b810bc95"></script>   <!-- 👋 처음 안내 (앱에서 할 수 있는 것 · 기능이 바뀌면 목록도 같이) -->
     <script src="js/presence.js?v=159cbd7830"></script>
@@ -867,18 +867,18 @@
     <script src="js/stamp.js?v=98c99b1458"></script>
     <script src="js/search.js?v=42eabbf648"></script>
     <script src="js/dday.js?v=20ab1d1118"></script>
-    <script src="js/boothroom.js?v=c813751105"></script>   <!-- 📸 포토부스 거리 : LED 간판 · 브라운관 · 커튼 = 포토부스 -->
+    <script src="js/boothroom.js?v=cb21da7866"></script>   <!-- 📸 포토부스 거리 : LED 간판 · 브라운관 · 커튼 = 포토부스 -->
     <script src="js/calroom.js?v=50508a28e9"></script>   <!-- 📅 달력 : 출석 · 생리 · D-day 한 장 (💻 📲) -->
-    <script src="js/postroom.js?v=2157ede621"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
-    <script src="js/world.js?v=7b56030e56"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
+    <script src="js/postroom.js?v=4e9a26eb0e"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
+    <script src="js/world.js?v=f0bce7b97c"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
     <script src="js/deskgd.js?v=70ca71763a"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
     <script src="js/desktape.js?v=f706bb2c31"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
     <script src="js/deskbook.js?v=976eac49c8"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
     <script src="js/desklights.js?v=ba7ce9f936"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
     <script src="js/craft.js?v=c3408cd637"></script>   <!-- 🎨 다꾸 작업실 : 스티커 · 배경지 만들기 한 곳에 (💻 📲 📱) -->
-    <script src="js/tarotroom.js?v=14841fed1b"></script>   <!-- 🔮 타로카페 : 카드 다섯 장 = 메뉴 (💻 📲) -->
-    <script src="js/arcroom.js?v=36efa09cde"></script>   <!-- 🕹️ 뿅뿅오락실 장소 : 오락기 화면마다 게임 (💻 📲) -->
+    <script src="js/tarotroom.js?v=c9f62a9c21"></script>   <!-- 🔮 타로카페 : 카드 다섯 장 = 메뉴 (💻 📲) -->
+    <script src="js/arcroom.js?v=a2d1b5619b"></script>   <!-- 🕹️ 뿅뿅오락실 장소 : 오락기 화면마다 게임 (💻 📲) -->
     <script src="js/show.js?v=ddf6b2861f"></script>
     <script src="js/press.js?v=bf955110d7"></script>
     <script src="js/photobooth.js?v=3590b6938a"></script>
@@ -915,8 +915,8 @@
     <script src="js/basket.js?v=879b886e10"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품점 -->
     <script src="js/stktray.js?v=8298cc5d17"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->
     <script src="js/itemshare.js?v=64e511e685"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
-    <script src="js/stickershare.js?v=2ceac03e50"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/말랑달콤서버 · Cloudflare) -->
-    <script src="js/shopscene.js?v=a2f9dbf1a1"></script>
+    <script src="js/stickershare.js?v=7037a5e777"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/말랑달콤서버 · Cloudflare) -->
+    <script src="js/shopscene.js?v=aa6f8332c5"></script>
     <script src="js/anime.js?v=7617816265"></script>   <!-- 🎬 애니 스타일 : SVG 그림을 단색 · 파스텔 선으로 (css/anime.css) -->   <!-- 🏪 기본상품점 가게 (문 → 연핑크 → 가게 안) -->
     <script src="js/pagedone.js?v=68fb137208"></script>   <!-- ✅ 다이어리 페이지 완료 : 완료 전 = 이 기기에만 · 완료 = 드라이브에 한 번 · 완료한 페이지는 고칠 수 없어요 -->
 

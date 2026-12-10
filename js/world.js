@@ -499,7 +499,7 @@
             el = document.createElement('div'); el.id = 'worldRoom'; el.className = 'wd-room';
             el.innerHTML = `<canvas id="wdCanvas"></canvas>
                 <div class="wd-title">🌳 말랑 광장 <small id="wdSt" onclick="worldTapSt()"></small></div>
-                <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">장소</button>
+                <button type="button" class="wd-go desk-shop-go" onclick="deskMoveOpen()">외출</button>
                 <button type="button" class="wd-hide" id="wdHide"></button>
                 <div class="wd-joy" id="wdJoy"><i></i></div>
                 <div class="wd-walk-tip" id="wdWalkTip"></div>

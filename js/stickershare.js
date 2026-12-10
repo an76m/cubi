@@ -39,7 +39,7 @@
         function sgbBuild() {
             if (sgbq('sgbWin')) return;
             const w = document.createElement('div'); w.id = 'sgbWin'; w.className = 'sgb-win'; w.hidden = true;
-            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back">‹ 장소</button><b>🌈 스티커 공유</b><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
+            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back">‹ 외출</button><b>🌈 스티커 공유</b><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
                 <div class="sgb-tabs" role="tablist"><button type="button" data-tab="all" role="tab">🔍 둘러보기</button><button type="button" data-tab="mine" role="tab">📤 내 공유</button></div>
                 <div class="sgb-body" id="sgbBody"></div>`;
             document.body.appendChild(w);
