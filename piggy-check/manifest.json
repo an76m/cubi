@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "말랑달콤 저금 확인",
-  "short_name": "저금 확인",
-  "description": "말랑달콤 저금통 저금 확인 (주인 전용)",
+  "name": "말랑달콤 관리",
+  "short_name": "말랑 관리",
+  "description": "말랑달콤 관리센터 휴대폰 (주인 전용)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,17 @@
   "background_color": "#fff0f5",
   "theme_color": "#ff8fb1",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
