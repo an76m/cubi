@@ -512,8 +512,8 @@
         try { await frReady(); } catch (e) {}                                     // 📥 받아 둔 책 목록 먼저 (스티커첩을 못 읽어도 · 도련 11-23)
         let a; try { a = await ownAlbumGet(); } catch (e) { return []; }
         const ids = new Set((a.bd || []).map(b => b.id).concat((a.rl || []).map(r => r.id)));   // 불러오다 멈춰 두 곳에 있으면 = 스티커첩 쪽 (📥 목록 것은 안 보여요)
-        const free = frAll('bd').filter(x => !ids.has(x.id)).map(b => ({ id: b.id, t: 'bd', k: '', lb: b.lb || '', col: abCol(b), mm: abMmOf('bd', b), face: abFace('bd', b) })).concat(frAll('rl').filter(x => !ids.has(x.id)).map(r => ({ id: r.id, t: 'rl', k: '', lb: r.lb || '', col: abRlCol(r), mm: abMmOf('rl', r), face: abFace('rl', r) })));   // 📥 종류 없는 책 (도련 11-08)
-        return (a.bd || []).map(b => ({ id: b.id, t: 'bd', k: b.k, lb: b.lb || '', col: abCol(b), mm: abMmOf('bd', b), face: abFace('bd', b) })).concat((a.rl || []).map(r => ({ id: r.id, t: 'rl', k: r.k, lb: r.lb || '', col: abRlCol(r), mm: abMmOf('rl', r), face: abFace('rl', r) })), free);
+        const free = frAll('bd').filter(x => !ids.has(x.id)).map(b => ({ id: b.id, t: 'bd', k: '', lb: b.lb || '', col: abCol(b), pid: (abBdP(b) || {}).id || '', mm: abMmOf('bd', b), face: abFace('bd', b) })).concat(frAll('rl').filter(x => !ids.has(x.id)).map(r => ({ id: r.id, t: 'rl', k: '', lb: r.lb || '', col: abRlCol(r), pid: (abRlP(r) || {}).id || '', mm: abMmOf('rl', r), face: abFace('rl', r) })));   // 📥 종류 없는 책 (도련 11-08)
+        return (a.bd || []).map(b => ({ id: b.id, t: 'bd', k: b.k, lb: b.lb || '', col: abCol(b), pid: (abBdP(b) || {}).id || '', mm: abMmOf('bd', b), face: abFace('bd', b) })).concat((a.rl || []).map(r => ({ id: r.id, t: 'rl', k: r.k, lb: r.lb || '', col: abRlCol(r), pid: (abRlP(r) || {}).id || '', mm: abMmOf('rl', r), face: abFace('rl', r) })), free);
     };
     window.abOpenAt = (k, v, id) => abUpRise(v, k, id);                       // 🪑 책상의 책 = 📔 다이어리처럼 그 권에서 떠올라요 (여러 권 · 다이어리와도 같이 · 도련 11-22)
     function abGoShelf() { openShelf(); shOpenKind('tool'); }

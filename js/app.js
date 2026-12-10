@@ -178,6 +178,15 @@ let fontList = [
             ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; if (u.표지 || u.링) DY_FILES[x.id] = { face: u.표지 || '', fw: +wh[0] || 0, fh: +wh[1] || 0, ring: u.링 || '' }; }));
         }
         dyFilesBuild();
+        /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
+           색 = 표지 · 테두리 · 강조색 (다꾸러가 고른 색도 그대로) · 앱 = js/deskvol.js dkvMake 가 그 값으로 접어 그려요 · 상품 아닌 직접 만든 표지 = css 기본 */
+        const DY_LOOK = {};
+        function dyLookBuild() {
+            Object.keys(DY_LOOK).forEach(k => delete DY_LOOK[k]);
+            ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트', '스티커바인더', '이형지북'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const L = x.P && x.P.책모양; if (L && typeof L === 'object') DY_LOOK[x.id] = L; }));
+        }
+        dyLookBuild();
+        window.dyLook = id => (id && DY_LOOK[id]) || null;
         window.dyFaceCss = (id, u) => { const f = DY_FILES[id]; if (!(f && f.face && f.fw > 0 && f.fh > 0)) return 'none'; return u === 'px' && f.fw >= 100 ? `url("${f.face}") center / 100% 100% no-repeat` : `url("${f.face}") 0 0 / ${f.fw}${u || 'cqw'} ${f.fh}${u || 'cqw'} repeat`; };   // 📐 표지 = 규격 크기 한 장 (도련 11-28 · 그림 1 = 종이 폭 1% · 가로 100 = 한 장) : 다이어리 겉 · 펼친 둘레 (cqw) = 그대로 · 책상 위 권 · 견본 (px) = 그 칸에 한 장 · 작은 한 칸 = 이어 깔기
         window.dyRingCss = id => { const f = DY_FILES[id]; return f && f.ring ? `url("${f.ring}") center / 100% 100% no-repeat` : ''; };   // 링 한 개 (css --dy-ring · 없으면 '' = 앱 기본 링)
         /* 📅 📄 바인더 내지 = 서버 상품 (상품공방 '날짜형내지' · '페이지내지' · 도련 11-07 · 종류 = 폴더) : date 날짜 내지 (해 없음 · 끼운 표지의 해를 따라가요) · page 페이지 내지 (쪽수 · 내지 구간)
@@ -193,7 +202,7 @@ let fontList = [
             }));
         }
         dyRefillsBuild();
-        if (window.prodHook) prodHook(() => { dyColorsBuild(); dyFilesBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
+        if (window.prodHook) prodHook(() => { dyColorsBuild(); dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
 
         window.onload = () => oneReady(() => {                                  // 🔒 이 창이 다이어리를 맡았을 때만 시작 (한 기기에 하나 · js/onlyone.js)
             setupCurlDrag();
