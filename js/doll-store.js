@@ -59,7 +59,7 @@
                                     if (!d) return;
                                     if (!d.name) d.name = dollText(f.name.replace(/\.json$/i, ''), 12);
                                     out.push({ id: f.id, name: f.name, doll: d, time: Date.parse(f.modifiedTime) || 0 });
-                                } catch (e) { console.warn('인형 파일을 읽지 못했어요:', f.name, e); }
+                                } catch (e) { console.warn('인형돌 파일을 읽지 못했어요:', f.name, e); }
                             }));
                         }
                     }
@@ -76,14 +76,14 @@
            같은 이름의 다른 인형이 있으면 물어보고 (opts.ask) 바꾸거나 '이름 (2)'로 저장 */
         async function saveDoll(doll, id, opts = {}) {
             const d = sanitizeDoll(doll);
-            if (!d) { showMsg('⚠ 인형이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return null; }
+            if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return null; }
             const list = await listDolls();
             const origId = id || null;
             let fname = dollFileName(d.name);
             const same = list.find(e => e.name === fname && e.id !== origId);
             let replaceId = null;
             if (same) {
-                const yes = opts.ask === false ? false : await showMsg(`'${dollText(d.name, 12)}' 이름의 인형이 이미 있어요.<br>그 인형을 지금 인형으로 바꿀까요?<br><span style="font-size:12px;color:#777;">취소를 누르면 '${dollText(d.name, 12)} (2)'처럼 새 이름으로 저장해요.</span>`, true);
+                const yes = opts.ask === false ? false : await showMsg(`'${dollText(d.name, 12)}' 이름의 인형돌이 이미 있어요.<br>그 인형돌을 지금 인형돌로 바꿀까요?<br><span style="font-size:12px;color:#777;">취소를 누르면 '${dollText(d.name, 12)} (2)'처럼 새 이름으로 저장해요.</span>`, true);
                 if (yes) replaceId = same.id;
                 else {
                     for (let n = 2; n < 100; n++) {
@@ -95,7 +95,7 @@
             }
             const targetId = replaceId || origId;
             if (!targetId && list.length >= DOLL_MAX_COUNT) {
-                showMsg(`👧 인형은 최대 ${DOLL_MAX_COUNT}개까지 저장할 수 있어요.<br>안 쓰는 인형을 지운 뒤 다시 저장해 주세요.`);
+                showMsg(`👧 인형돌은 최대 ${DOLL_MAX_COUNT}개까지 저장할 수 있어요.<br>안 쓰는 인형돌을 지운 뒤 다시 저장해 주세요.`);
                 return null;
             }
             const now = Date.now();

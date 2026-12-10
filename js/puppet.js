@@ -133,7 +133,7 @@
               <div class="modal-content ps-box">
                 <div class="modal-title">🎭 인형극</div>
                 <div id="psListPane">
-                  <p class="ps-tip">내 인형들이 배우가 되어 짧은 이야기를 연기해요.<br>장면마다 배경 · 자리 · 대사를 정하면 막이 열리고 공연이 시작돼요!</p>
+                  <p class="ps-tip">내 인형돌들이 배우가 되어 짧은 이야기를 연기해요.<br>장면마다 배경 · 자리 · 대사를 정하면 막이 열리고 공연이 시작돼요!</p>
                   <div class="ps-top-btns">
                     <button type="button" class="btn btn-primary" id="psNewBtn">➕ 새 인형극 만들기</button>
                     <button type="button" class="btn" id="psOpenFile">📂 파일 불러오기</button>
@@ -150,7 +150,7 @@
                   <div class="ps-scenes" id="psScenes"></div>
                   <div class="ps-tabs" id="psTabs">
                     <button type="button" data-pst="bg">🏞 배경</button>
-                    <button type="button" data-pst="cast">🧸 인형</button>
+                    <button type="button" data-pst="cast">🧸 인형돌</button>
                     <button type="button" data-pst="lines">💬 대사</button>
                   </div>
                   <div class="ps-panel" id="psPanel"></div>
@@ -164,7 +164,7 @@
                     <button type="button" class="btn" id="psBack">◀ 목록</button>
                   </div>
                 </div>
-                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← 인형방</button>
+                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← 인형돌방</button>
               </div>
             </div>
             <div class="ps-play" id="psPlay" hidden>
@@ -267,15 +267,15 @@
                 const c = show.cast[a.c]; if (!c) return;
                 const face = opt.speak === i && opt.face ? PS_FACES[opt.face] : null;
                 const d = face ? Object.assign({}, c.doll, ['eyes', 'mouth', 'brows'].reduce((o, k) => (face[k] ? Object.assign(o, { [k]: face[k] }) : o), {})) : c.doll;
-                h += `<img class="ps-actor${opt.sel === i ? ' sel' : ''}${opt.speak === i ? ' speak' : ''}" data-psa="${i}" alt="${psEsc(c.doll.name || '인형')}" draggable="false" style="left:${a.x}%;top:${a.y}%;height:${(55 * a.s).toFixed(1)}%;z-index:${Math.round(a.y * 10)};${a.f ? '--fx:-1;' : ''}" src="${dollDataUrl(d, { bg: false, crop: true, live: true, hop: opt.speak === i, pfx: 'ps' + i + (opt.tick || '') })}">`;
+                h += `<img class="ps-actor${opt.sel === i ? ' sel' : ''}${opt.speak === i ? ' speak' : ''}" data-psa="${i}" alt="${psEsc(c.doll.name || '인형돌')}" draggable="false" style="left:${a.x}%;top:${a.y}%;height:${(55 * a.s).toFixed(1)}%;z-index:${Math.round(a.y * 10)};${a.f ? '--fx:-1;' : ''}" src="${dollDataUrl(d, { bg: false, crop: true, live: true, hop: opt.speak === i, pfx: 'ps' + i + (opt.tick || '') })}">`;
             });
             return h;
         }
         function psRenderStage() {
             const st = pzq('psStage'), s = psScene();
             st.innerHTML = psStageHtml(PS.show, PS.sc, { sel: PS.sel });
-            if (!s.actors.length) st.insertAdjacentHTML('beforeend', '<div class="ps-hint">🧸 인형 탭에서 배우를 데려와 주세요</div>');
-            else if (PS.tab !== 'lines') st.insertAdjacentHTML('beforeend', '<div class="ps-hint small">👆 인형을 끌어서 자리를 옮겨요</div>');
+            if (!s.actors.length) st.insertAdjacentHTML('beforeend', '<div class="ps-hint">🧸 인형돌 탭에서 배우를 데려와 주세요</div>');
+            else if (PS.tab !== 'lines') st.insertAdjacentHTML('beforeend', '<div class="ps-hint small">👆 인형돌을 끌어서 자리를 옮겨요</div>');
         }
         function psRenderScenes() {
             const n = PS.show.scenes.length;
@@ -308,29 +308,29 @@
             }
             if (PS.tab === 'cast') {
                 const a = PS.sel >= 0 ? s.actors[PS.sel] : null;
-                let h = a ? `<div class="ps-actctl"><b>🎬 ${psEsc(PS.show.cast[a.c].doll.name || '인형')}</b>
+                let h = a ? `<div class="ps-actctl"><b>🎬 ${psEsc(PS.show.cast[a.c].doll.name || '인형돌')}</b>
                     <div class="dmv-range"><small>작게</small><input type="range" data-psk="s" min="0.4" max="1.8" step="0.05" value="${a.s}"><small>크게</small></div>
                     <div class="ps-actbtns"><button type="button" class="btn" data-psk="flip">↔ 뒤집기</button><button type="button" class="btn" data-psk="front">⬆ 앞으로</button><button type="button" class="btn" data-psk="out">🗑 무대에서 빼기</button></div></div>`
-                    : (s.actors.length ? '<p class="ps-note">무대의 인형을 누르면 크기 · 방향을 바꿀 수 있어요.</p>' : '');
-                h += `<h4 class="ps-h4">내 인형 데려오기 <small>(장면마다 ${PS_MAX_ACT}명까지)</small></h4><div class="ps-dolls" id="psDolls"><div class="ps-empty">☁ 인형을 불러오는 중…</div></div>`;
+                    : (s.actors.length ? '<p class="ps-note">무대의 인형돌을 누르면 크기 · 방향을 바꿀 수 있어요.</p>' : '');
+                h += `<h4 class="ps-h4">내 인형돌 데려오기 <small>(장면마다 ${PS_MAX_ACT}명까지)</small></h4><div class="ps-dolls" id="psDolls"><div class="ps-empty">☁ 인형돌을 불러오는 중…</div></div>`;
                 P.innerHTML = h;
                 let list = [];
-                try { list = await keepTrying(() => listDolls(), { alive: () => ktShown(pzq('psDolls')), onTry: n => { const d = pzq('psDolls'); if (d) d.innerHTML = `<div class="ps-empty">${KT_MSG(n)}</div>`; } }); } catch (e) { if (!pzq('psDolls')) return; pzq('psDolls').innerHTML = '<div class="ps-empty">⚠ 인형을 불러오지 못했어요.</div>'; return; }
+                try { list = await keepTrying(() => listDolls(), { alive: () => ktShown(pzq('psDolls')), onTry: n => { const d = pzq('psDolls'); if (d) d.innerHTML = `<div class="ps-empty">${KT_MSG(n)}</div>`; } }); } catch (e) { if (!pzq('psDolls')) return; pzq('psDolls').innerHTML = '<div class="ps-empty">⚠ 인형돌을 불러오지 못했어요.</div>'; return; }
                 if (PS.tab !== 'cast' || !pzq('psDolls')) return;
                 const inCast = PS.show.cast.map((c, i) => c ? i : -1).filter(i => i >= 0 && !list.some(e => e.id === PS.show.cast[i].src));
                 pzq('psDolls').innerHTML = (list.length || inCast.length) ?
-                    list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(e.doll.name || '인형')}</small></button>`).join('') +
-                    inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(PS.show.cast[ci].doll.name || '인형')} 🎭</small></button>`).join('')
-                    : '<div class="ps-empty">아직 만든 인형이 없어요.<br>먼저 👧 인형방에서 배우를 만들어 주세요!</div>';
+                    list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(e.doll.name || '인형돌')}</small></button>`).join('') +
+                    inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(PS.show.cast[ci].doll.name || '인형돌')} 🎭</small></button>`).join('')
+                    : '<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌방에서 배우를 만들어 주세요!</div>';
                 PS.dollList = list;
                 return;
             }
             /* 💬 대사 */
-            const who = (w) => `<select data-psl="w">${s.actors.map((a, i) => `<option value="${i}"${w === i ? ' selected' : ''}>${psEsc(PS.show.cast[a.c].doll.name || '인형 ' + (i + 1))}</option>`).join('')}<option value="-1"${w === -1 ? ' selected' : ''}>📢 해설</option></select>`;
+            const who = (w) => `<select data-psl="w">${s.actors.map((a, i) => `<option value="${i}"${w === i ? ' selected' : ''}>${psEsc(PS.show.cast[a.c].doll.name || '인형돌 ' + (i + 1))}</option>`).join('')}<option value="-1"${w === -1 ? ' selected' : ''}>📢 해설</option></select>`;
             const face = (e, dis) => `<select data-psl="e"${dis ? ' disabled' : ''}>${Object.keys(PS_FACES).map(k => `<option value="${k}"${e === k ? ' selected' : ''}>${PS_FACES[k].n}</option>`).join('')}</select>`;
             P.innerHTML = (s.lines.length ? `<div class="ps-lines">${s.lines.map((l, i) => `<div class="ps-ln" data-psli="${i}"><span class="ps-ln-n">${i + 1}</span><div class="ps-ln-m"><div class="ps-ln-sel">${who(l.w)}${face(l.e, l.w < 0)}</div><input type="text" data-psl="t" maxlength="${PS_MAX_TEXT}" value="${psEsc(l.t)}" placeholder="${l.w < 0 ? '해설 : 어느 맑은 날…' : '대사를 써 주세요'}"></div><div class="ps-ln-b"><button type="button" data-psl="up"${i ? '' : ' disabled'}>▲</button><button type="button" data-psl="x">✕</button></div></div>`).join('')}</div>` : '<p class="ps-note">아직 대사가 없어요. 대사가 없는 장면은 공연에서 잠깐 보여 주고 넘어가요.</p>') +
                 `<button type="button" class="btn ps-addln" data-psl="add"${s.lines.length >= PS_MAX_LINES ? ' disabled' : ''}>➕ 대사 더하기</button>` +
-                (s.actors.length ? '' : '<p class="ps-note">🧸 인형을 먼저 무대에 세우면 누가 말할지 고를 수 있어요. (지금은 📢 해설만)</p>');
+                (s.actors.length ? '' : '<p class="ps-note">🧸 인형돌을 먼저 무대에 세우면 누가 말할지 고를 수 있어요. (지금은 📢 해설만)</p>');
         }
         async function psPanelClick(e) {
             const s = psScene();
@@ -465,7 +465,7 @@
             if (f.size > 8e6) { showMsg('인형극 파일이 너무 커요.'); return; }
             f.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (x) {}
-                if (o && o.malang_doll) { showMsg('👧 인형 파일이에요.<br>👧 인형방의 📂 인형 불러오기로 넣어 주세요.'); return; }
+                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>👧 인형돌방의 📂 인형돌 불러오기로 넣어 주세요.'); return; }
                 const show = o && o.malang_show ? psClean(o) : null;
                 if (!show) { showMsg('⚠ 말랑달콤 인형극 파일이 아니에요.'); return; }
                 if (!show.title) show.title = '받은 인형극';

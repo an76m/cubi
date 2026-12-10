@@ -43,9 +43,9 @@
             wrap.innerHTML = `
             <div class="modal" id="dollMove">
               <div class="modal-content dmv-box">
-                <div class="modal-title">💃 인형 움직이기</div>
+                <div class="modal-title">💃 인형돌 움직이기</div>
                 <div id="dmvPick">
-                  <p class="dmv-tip">움직임을 줄 인형을 골라 주세요.</p>
+                  <p class="dmv-tip">움직임을 줄 인형돌을 골라 주세요.</p>
                   <div class="doll-grid" id="dmvGrid"></div>
                 </div>
                 <div id="dmvEdit" style="display:none">
@@ -63,10 +63,10 @@
                         <div class="dmv-grp"><h4>움직임</h4><div class="dmv-chips" id="dmvStyles"></div></div>
                         <div class="dmv-grp"><h4>속도</h4><div class="dmv-range"><small>느리게</small><input type="range" id="dmvSpeed" min="0.5" max="2" step="0.1"><small>빠르게</small></div></div>
                         <div class="dmv-grp"><h4>세기</h4><div class="dmv-range"><small>살짝</small><input type="range" id="dmvAmp" min="0.4" max="1.8" step="0.1"><small>크게</small></div></div>
-                        <p class="dmv-note">👆 인형을 톡 누르면 반응해요!</p>
+                        <p class="dmv-note">👆 인형돌을 톡 누르면 반응해요!</p>
                       </div>
                       <div id="dmvCustom" style="display:none">
-                        <p class="dmv-note dmv-how">① 포즈를 고르고 ② 고칠 부위(인형 위 동그라미도 눌러져요)를 눌러 ③ 슬라이더로 자세를 만들어요. ➕ 새 포즈로 다음 장면을 만들면 포즈에서 포즈로 이어져서 움직여요.</p>
+                        <p class="dmv-note dmv-how">① 포즈를 고르고 ② 고칠 부위(인형돌 위 동그라미도 눌러져요)를 눌러 ③ 슬라이더로 자세를 만들어요. ➕ 새 포즈로 다음 장면을 만들면 포즈에서 포즈로 이어져서 움직여요.</p>
                         <div class="dmv-grp"><h4>포즈 <small id="dmvPoseInfo"></small></h4>
                           <div class="dmv-chips" id="dmvPoses"></div>
                           <div class="dmv-row2">
@@ -90,10 +90,10 @@
                     <button class="btn btn-primary" type="button" id="dmvAttach">📔 일기에 붙이기</button>
                     <button class="btn" type="button" id="dmvPlay" style="display:none">▶ 움직여 보기</button>
                     <button class="btn" type="button" id="dmvSave">💾 저장</button>
-                    <button class="btn" type="button" id="dmvBack">◀ 다른 인형</button>
+                    <button class="btn" type="button" id="dmvBack">◀ 다른 인형돌</button>
                   </div>
                 </div>
-                <button class="btn dmv-close" type="button" onclick="closeDollMove()">닫기</button><button class="btn" type="button" onclick="dollBack('dollMove', closeDollMove)">← 인형방</button>
+                <button class="btn dmv-close" type="button" onclick="closeDollMove()">닫기</button><button class="btn" type="button" onclick="dollBack('dollMove', closeDollMove)">← 인형돌방</button>
               </div>
             </div>`;
             document.body.appendChild(wrap.firstElementChild);
@@ -158,14 +158,14 @@
             document.getElementById('dmvEdit').style.display = 'none';
             DMV.doll = null; DMV.dirty = false; DMV.play = false;
             const grid = document.getElementById('dmvGrid');
-            grid.innerHTML = '<div class="doll-empty">☁ 인형을 불러오는 중…</div>';
+            grid.innerHTML = '<div class="doll-empty">☁ 인형돌을 불러오는 중…</div>';
             let list;
             try { list = await keepTrying(() => listDolls(force), { alive: () => ktShown(grid), onTry: n => { grid.innerHTML = `<div class="doll-empty">${KT_MSG(n)}</div>`; } }); }
-            catch (e) { if (!ktShown(grid)) return; grid.innerHTML = '<div class="doll-empty">⚠ 인형을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'; return; }
+            catch (e) { if (!ktShown(grid)) return; grid.innerHTML = '<div class="doll-empty">⚠ 인형돌을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'; return; }
             grid.innerHTML = '';
             if (!list.length) {
-                grid.innerHTML = '<div class="doll-empty">아직 만든 인형이 없어요.<br>먼저 👧 인형방에서 인형을 만들어 주세요!</div>';
-                const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '👧 인형방으로 가기';
+                grid.innerHTML = '<div class="doll-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌방에서 인형돌을 만들어 주세요!</div>';
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '👧 인형돌방으로 가기';
                 b.style.cssText = 'grid-column:1/-1;justify-self:center;';
                 b.onclick = () => { closeModal('dollMove'); openDollPicker(); };
                 grid.appendChild(b);
@@ -176,8 +176,8 @@
                 const card = document.createElement('button');
                 card.type = 'button'; card.className = 'doll-card dmv-card';
                 const img = document.createElement('img');
-                img.alt = d.name || '인형'; img.src = dollDataUrl(d, { bg: true, pfx: 'mp' + i, live: true });
-                const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = d.name || '이름 없는 인형';
+                img.alt = d.name || '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'mp' + i, live: true });
+                const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = d.name || '이름 없는 인형돌';
                 card.append(img, nm);
                 card.onclick = () => dmvOpenEdit(ent);
                 grid.appendChild(card);
@@ -318,11 +318,11 @@
                 if (!r) return null;
                 DMV.id = r.id; DMV.doll = dollClone(r.doll); DMV.dirty = false;
                 if (DMV.mode === 'custom' && DMV.doll.motion.s !== 'custom') DMV.mode = 'basic';
-                if (msg) showMsg('💾 움직임을 저장했어요!<br><span style="font-size:12px;color:#777;">일기에 붙인 인형은 📔 일기에 붙이기로 다시 붙이거나, 인형을 두 번 눌러 움직임을 바꿔요.</span>');
+                if (msg) showMsg('💾 움직임을 저장했어요!<br><span style="font-size:12px;color:#777;">일기에 붙인 인형돌은 📔 일기에 붙이기로 다시 붙이거나, 인형돌을 두 번 눌러 움직임을 바꿔요.</span>');
                 dmvRender();
                 return r;
             } catch (e) {
-                console.error('인형 움직임 저장 오류:', e);
+                console.error('인형돌 움직임 저장 오류:', e);
                 showMsg('⚠ 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 저장해 주세요.');
                 return null;
             } finally { DMV.saving = false; }
