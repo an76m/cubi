@@ -217,7 +217,7 @@
 
         /* ---------- 알람 · 진동 · 벨소리 ---------- */
         function fpRingOn() {
-            if (!fp.open) fpShow(fpDeskEl());                                 // 📞 전화가 오면 책상 위 전화기에서 떠올라요 (다른 곳에 있어도 가운데로)
+            if (!fp.open) fpShow(fpDeskEl(), true);                           // 📞 전화가 오면 책상 위 전화기에서 떠올라요 (다른 곳에 있어도 가운데로)
             fp.el.classList.add('ringing');
             if (!fp.ringT) {
                 const tick = () => {
@@ -397,19 +397,42 @@
         const fpQuiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         const fpDeskEl = () => [...document.querySelectorAll('#deskStage .desk-item')].find(e => window.dkCat && ((window.dkCat(e.dataset.id) || {}).can || []).includes('phone')) || null;   // 책상 위 전화기 (보관함이면 없음)
         function fpFrom(el) { const im = el && el.isConnected && (el.querySelector(':scope > img') || el), S = im && im.getBoundingClientRect(); return S && S.width > 4 ? S : null; }
-        function fpFit() { fp.el.style.left = (innerWidth - 210) / 2 + 'px'; fp.el.style.top = (innerHeight - 430) / 2 + 'px'; return Math.min(1.6, innerHeight * .9 / 430, innerWidth * .9 / 214); }   // 가운데 · 화면에 맞는 크기
+        function fpFit() { const h = fp.h || 430; fp.el.style.left = (innerWidth - 210) / 2 + 'px'; fp.el.style.top = (innerHeight - h) / 2 + 'px'; return Math.min(1.6, innerHeight * .9 / h, innerWidth * .9 / 214); }   // 가운데 · 화면에 맞는 크기 (폰 그림 210px 너비 기준)
         function fpAt(S, k, ms) {                                               // S = 책상 그림 칸 (없으면 가운데 크게)
             const e = fp.el; e.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none';
-            e.style.translate = S ? `${S.left + S.width / 2 - innerWidth / 2}px ${S.top + S.height / 2 - innerHeight / 2}px` : '0px 0px'; e.style.scale = S ? String(S.height / 430) : String(k);
+            e.style.translate = S ? `${S.left + S.width / 2 - innerWidth / 2}px ${S.top + S.height / 2 - innerHeight / 2}px` : '0px 0px'; e.style.scale = S ? String(S.height / (fp.h || 430)) : String(k);
         }
         function fpBack(on) {                                                   // 뒤 어둡게 · 톡 = 닫기
             let b = document.getElementById('fpBack');
             if (!b) { b = document.createElement('div'); b.id = 'fpBack'; b.className = 'fp-back'; b.onclick = () => fpHide(); document.body.appendChild(b); }
             b.classList.toggle('on', on);
         }
-        function fpShow(src) {
+        /* 🎨 폰 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 펼친 폰 그림 · 속성 소품.phone = { scr: 화면 [왼, 위, 오른, 아래] %, keys: { call · end · up · down · ok · add · blist : [왼, 위, 오른, 아래] % } }
+           앱은 그림을 그리지 않아요 · 값이 모자란 전화기는 열지 않아요 (빈 값을 짐작하지 않아요 · 상품공방 검수) */
+        const FP_KEYS = { call: '전화 걸기 · 받기', end: '끊기 · 돌아가기', up: '위', down: '아래', ok: '확인', add: '친구등록', blist: '차단목록' };
+        const fpOk4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
+        function fpArt(src) {
+            const cat = id => (window.dkCat && window.dkCat(id)) || {};
+            const id = (src && src.dataset && src.dataset.id) || (window.deskOwnIds ? window.deskOwnIds().find(i => (cat(i).can || []).includes('phone')) : '') || '';
+            const c = cat(id), P = c.phone || {};
+            return c.big && fpOk4(P.scr) && P.keys && typeof P.keys === 'object' ? { id, big: c.big, scr: P.scr.map(Number), keys: P.keys } : null;
+        }
+        function fpDress(A) {                                                   // 그 전화기 상품의 그림 · 화면 · 단추 자리
+            if (fp.artId === A.id) return; fp.artId = A.id;
+            fpq('.fp-art').src = A.big;
+            const [l, t, r, b] = A.scr, sc = fpq('.fp-screen'); Object.assign(sc.style, { left: l + '%', top: t + '%', width: (r - l) + '%', height: (b - t) + '%' });
+            fpq('.fp-keys').innerHTML = Object.keys(FP_KEYS).filter(k => fpOk4(A.keys[k])).map(k => { const [x0, y0, x1, y1] = A.keys[k].map(Number); return `<button type="button" class="fp-k" data-k="${k}" aria-label="${FP_KEYS[k]}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></button>`; }).join('');
+        }
+        function fpShow(src, noMsg) {
             if (!fp.act || fp.open) return;
-            fpBuild(); fp.open = true; fp.src = src || null;
+            fpBuild();
+            const A = fpArt(src);
+            if (!A) { if (!noMsg && window.showMsg) showMsg('📞 이 전화기는 아직 준비 중이에요'); return; }
+            fpDress(A);
+            const img = fpq('.fp-art');
+            if (!(img.complete && img.naturalWidth)) { img.addEventListener('load', () => fpShow(src, noMsg), { once: true }); return; }
+            fp.el.hidden = false; fp.h = fpq('.fp-opened').offsetHeight || 430;
+            fp.open = true; fp.src = src || null;
             const k = fpFit(), S = fpQuiet() ? null : fpFrom(fp.src);
             fp.el.hidden = false; fpBack(true); fpRender();
             if (S) { fpAt(S, k, 0); void fp.el.offsetWidth; fp.src.style.visibility = 'hidden'; requestAnimationFrame(() => requestAnimationFrame(() => fpAt(null, k, 520))); }
@@ -429,42 +452,11 @@
         addEventListener('resize', () => { if (fp.open) fpAt(null, fpFit(), 0); });
         addEventListener('keydown', e => { if (e.key === 'Escape' && fp.open && !document.querySelector('.modal[style*="flex"]')) fpHide(); });
 
-        /* ---------- 폰 그림 (SVG · 반짝이 핑크 · 직접 그린 모양) ---------- */
-        function fpSvgOpen() {
-            const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
-            const kp = keys.map((k, i) => { const x = 30 + (i % 3) * 50, y = 312 + Math.floor(i / 3) * 27; return `<rect x="${x}" y="${y}" width="40" height="19" rx="9.5" fill="url(#fpKey)" stroke="#e7a3bd" stroke-width="1"/><text x="${x + 20}" y="${y + 13.5}" text-anchor="middle" font-size="11" fill="#b14a75" font-family="sans-serif">${k}</text>`; }).join('');
-            return `<svg class="fp-svg" viewBox="0 0 210 430" aria-hidden="true">
-              <defs>
-                <linearGradient id="fpBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd3e4"/><stop offset=".5" stop-color="#f7a9c7"/><stop offset="1" stop-color="#ef8fb5"/></linearGradient>
-                <linearGradient id="fpKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6fa"/><stop offset="1" stop-color="#ffd9e8"/></linearGradient>
-                <pattern id="fpGlit" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" opacity=".75"/><circle cx="6.5" cy="6" r=".8" fill="#fff" opacity=".5"/></pattern>
-                <radialGradient id="fpGem" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e2558f"/></radialGradient>
-              </defs>
-              <rect x="12" y="6" width="186" height="196" rx="30" fill="url(#fpBody)" stroke="#d9789f" stroke-width="2"/>
-              <rect x="12" y="6" width="186" height="196" rx="30" fill="url(#fpGlit)"/>
-              <rect x="26" y="26" width="158" height="160" rx="14" fill="#5b3446"/>
-              <rect x="12" y="206" width="186" height="216" rx="30" fill="url(#fpBody)" stroke="#d9789f" stroke-width="2"/>
-              <rect x="12" y="206" width="186" height="216" rx="30" fill="url(#fpGlit)"/>
-              <rect x="60" y="196" width="90" height="16" rx="8" fill="#f2b9cf" stroke="#d9789f" stroke-width="1.5"/>
-              <path d="M105 14c-3-4-9-3-9 2 0 4 9 9 9 9s9-5 9-9c0-5-6-6-9-2z" fill="url(#fpGem)"/>
-              <g class="fp-k" data-k="call"><rect x="22" y="228" width="44" height="26" rx="13" fill="#bff0cf" stroke="#5fbf86" stroke-width="1.5"/><text x="44" y="246" text-anchor="middle" font-size="14">📞</text></g>
-              <g class="fp-k" data-k="end"><rect x="144" y="228" width="44" height="26" rx="13" fill="#ffc7d2" stroke="#e0607d" stroke-width="1.5"/><text x="166" y="246" text-anchor="middle" font-size="13" fill="#c2385c" font-family="sans-serif" font-weight="700">⏻</text></g>
-              <g class="fp-k" data-k="add"><rect x="20" y="262" width="48" height="19" rx="9.5" fill="#fff3f8" stroke="#e7a3bd" stroke-width="1.2"/><text x="44" y="275.5" text-anchor="middle" font-size="9" fill="#b14a75" font-family="sans-serif" font-weight="700">친구등록</text></g>
-              <g class="fp-k" data-k="blist"><rect x="142" y="262" width="48" height="19" rx="9.5" fill="#fff3f8" stroke="#e7a3bd" stroke-width="1.2"/><text x="166" y="275.5" text-anchor="middle" font-size="9" fill="#b14a75" font-family="sans-serif" font-weight="700">차단목록</text></g>
-              <circle cx="105" cy="262" r="34" fill="#ffe3ee" stroke="#e7a3bd" stroke-width="1.5"/>
-              <g class="fp-k" data-k="up"><path d="M93 240 L105 230 L117 240 Z" fill="#e58fb3"/><rect x="88" y="226" width="34" height="18" fill="transparent"/></g>
-              <g class="fp-k" data-k="down"><path d="M93 284 L105 294 L117 284 Z" fill="#e58fb3"/><rect x="88" y="280" width="34" height="18" fill="transparent"/></g>
-              <g class="fp-k" data-k="ok"><path d="M105 255c-5-7-15-5-15 3 0 7 15 16 15 16s15-9 15-16c0-8-10-10-15-3z" fill="url(#fpGem)" stroke="#d9608f" stroke-width="1"/></g>
-              ${kp}
-              <path d="M38 410c-2-3-7-2-7 1 0 3 7 7 7 7s7-4 7-7c0-3-5-4-7-1z M172 410c-2-3-7-2-7 1 0 3 7 7 7 7s7-4 7-7c0-3-5-4-7-1z" fill="url(#fpGem)"/>
-              <g class="fp-charm"><path d="M198 220 q8 10 4 24" fill="none" stroke="#c9b6c0" stroke-width="2" stroke-dasharray="3 2"/><path d="M202 252c-5-7-15-5-15 3 0 7 15 16 15 16s15-9 15-16c0-8-10-10-15-3z" fill="url(#fpGem)" stroke="#d9608f" stroke-width="1"/></g>
-            </svg>`;
-        }
         function fpBuild() {
             if (fp.el) return;
             const el = document.createElement('div');
             el.id = 'fpPhone'; el.className = 'fp-phone'; el.hidden = true;
-            el.innerHTML = `<div class="fp-opened">${fpSvgOpen()}<div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
+            el.innerHTML = `<div class="fp-opened"><img class="fp-art" alt="" draggable="false"><div class="fp-keys"></div><div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
                 <button type="button" class="fp-fold" aria-label="피처폰 접기">⌄</button></div>`;
             document.body.appendChild(el); fp.el = el;
             el.addEventListener('click', e => {
