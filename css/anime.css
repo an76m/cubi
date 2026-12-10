@@ -362,12 +362,12 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .abx-tag { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 10px 0 0; }   /* 🏷️ 라벨 · 몇 장 · 빼기 = 책 아래 가운데 (도련 11-22) */
 .abx-tag .ab-lbdesk { flex: 0 1 200px; background: #fffdf6; border-color: var(--ol); }   /* 🏷️ 라벨 = 똑바로 (도련 11-22 · css/style.css .ab-lbdesk 도) */
 .abx-cnt { flex: none; padding: 3px 9px; border-radius: 999px; background: #fffaf2; color: #8a5a6e; font-size: 11.5px; font-weight: 700; }
-.abx-pg { position: relative; box-sizing: border-box; height: var(--ph, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.2%; padding: 6% 5% 9%; border: 1.6px solid var(--ol); border-radius: 6px; background: #fffefb; }
+.abx-pg { position: relative; box-sizing: border-box; height: var(--ph, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.2%; padding: 6% 5% 9%; border: 1.6px solid var(--ol); border-radius: 6px; background: var(--pk-paper, #fffefb); }
 .abx-pg.end { background: #fbf6ef; background-image: repeating-linear-gradient(0deg, transparent 0 22px, #f1e6d8 22px 23px); }
-.abx-pg .ab-pk { position: relative; min-height: 0; padding: 12% 7% 7%; border: 1.6px solid #9cbfd8; border-radius: 4px; background: #eaf4fb; color: #7d9db6; font-size: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.abx-pg .ab-pk::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7%; background: #d4e7f5; border-bottom: 1.4px solid #9cbfd8; pointer-events: none; }   /* 포켓 입구 */
-.abx-pg .ab-pk::after { content: ''; position: absolute; right: 10%; top: 16%; width: 6px; height: 30%; border-radius: 3px; background: rgba(255,255,255,.75); transform: rotate(14deg); pointer-events: none; z-index: 2; }   /* 비닐 반짝 */
-.abx-pg .ab-pk.full { background: #eaf4fb; border-color: #9cbfd8; }
+.abx-pg .ab-pk { position: relative; min-height: 0; padding: 12% 7% 7%; border: 1.6px solid var(--pk-ln, #9cbfd8); border-radius: 4px; background: var(--pk-bg, #eaf4fb); color: var(--pk-tx, #7d9db6); font-size: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.abx-pg .ab-pk::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7%; background: var(--pk-top, #d4e7f5); border-bottom: 1.4px solid var(--pk-ln, #9cbfd8); pointer-events: none; }   /* 포켓 입구 */
+.abx-pg .ab-pk::after { content: ''; position: absolute; right: 10%; top: 16%; width: 6px; height: 30%; border-radius: 3px; background: var(--pk-gl, rgba(255,255,255,.75)); transform: rotate(14deg); pointer-events: none; z-index: 2; }   /* 비닐 반짝 */
+.abx-pg .ab-pk.full { background: var(--pk-bg, #eaf4fb); border-color: var(--pk-ln, #9cbfd8); }   /* 🎨 포켓 색 = 상품 '속지모양' (js/basket.js abInVars · 도련 12-10) */
 .abx-pg .ab-pk.ab-over { border: 2px dashed #ff6b88; background: #ffeef3; }
 .abx-no { position: absolute; bottom: 2.4%; left: 50%; translate: -50% 0; font-size: 11px; color: #b49aa8; font-weight: 700; pointer-events: none; }
 
@@ -465,13 +465,13 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 /* 쪽 안 (포켓 · 이형지) */
 .bk .abx-pg .ab-pk .bk-sh { width: 100% !important; max-width: 100%; max-height: 100%; box-sizing: border-box; padding: 6%; border: 1.4px solid var(--ol) !important; box-shadow: none !important; background: #fff !important; border-radius: 8px; cursor: pointer; }
 .bk .ab-rel.abf-rl { position: relative; margin: 0; border: 1.6px solid var(--ol); border-radius: 4px; outline: 0; overflow: hidden;
-    background-color: #fdfcff; background-image: repeating-linear-gradient(125deg, transparent 0 46px, #f2eef9 46px 70px, transparent 70px 96px, #f7f4fb 96px 104px) !important; }
+    background-color: var(--rl-paper, #fdfcff); background-image: repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
 .bk .ab-rel.abf-rl .ab-it { width: calc(var(--ph) * .104); height: calc(var(--ph) * .104); }
 .bk .ab-rel.abf-rl .ab-it[style*="--iw"] { width: calc(var(--iw) / var(--stk-mm) * var(--mmk) * 1px); height: calc(var(--ih) / var(--stk-mm) * var(--mmk) * 1px); }   /* 📏 🤍 붙인 스티커 = 실제 크기 (그림 px ÷ STK_MM × 화면 1mm · js/book.js --mmk · 도련 11-16) */
 .bk .ab-rel.abf-rl .ab-relhint { color: #b4a6c4; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
 
 /* 🤍 스프링 이형지북 (왼쪽 스프링 · 반짝이는 이형지 · 뒤로 겹친 종이) */
-    background-color: #fdfcff; background-image: repeating-linear-gradient(125deg, transparent 0 46px, #f2eef9 46px 70px, transparent 70px 96px, #f7f4fb 96px 104px) !important; }
+    background-color: var(--rl-paper, #fdfcff); background-image: repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
 .abs-book .ab-rel.srt.ab-over, .abs-book .ab-rel.srt.ready { outline: 2px dashed #ff6b88; outline-offset: -6px; }   /* 🤍 여기에 놓여요 */
 .abs-basket.ab-over { outline: 3px dashed #ff6b88; outline-offset: 4px; border-radius: 16px; } .abx-mat.ab-over { outline: 3px dashed #fff; outline-offset: -8px; }   /* 📒 꽂은 종이 → 바구니 · 🤍 이형지북 스티커 → 매트 (여기에 놓여요) */
 .abx-pg .ab-pk.full { cursor: grab; } .ab-pk.ab-lifted .bk-sh { opacity: .35; }
