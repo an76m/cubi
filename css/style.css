@@ -2872,6 +2872,12 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 .fp-item { display: flex; align-items: center; gap: 3px; padding: 4px 7px; cursor: pointer; }
 .fp-item span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fp-item.on { background: var(--pick); color: var(--pick-ink); font-weight: bold; }
+.fp-item.fp-blk span { color: #a99aa2; }   /* 🚫 차단한 친구 (도련 12-10) */
+.fp-selact { justify-content: center; margin-top: 4px; }
+.fp-selact .fp-btn { background: #fff; color: #b14a75; border: 1.5px solid #f3a8c2; font-size: 11px; }
+.fp-col { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.fp-col .fp-btn { text-align: left; padding: 6px 9px; }
+.fp-col .fp-btn small { display: block; font-weight: 400; font-size: 9.5px; color: #8f7a84; margin-top: 1px; }
 .fp-mini { border: none; background: rgba(255,255,255,.7); border-radius: 7px; font-size: 10px; padding: 2px 5px; cursor: pointer; color: #b14a75; }
 .fp-tabs { display: flex; gap: 2px; padding: 2px 3px; overflow-x: auto; background: rgba(255,255,255,.35); flex: none; }
 .fp-tab { border: none; background: rgba(255,255,255,.6); color: #8a4466; border-radius: 7px 7px 0 0; font: inherit; font-size: 10px; padding: 2px 6px; white-space: nowrap; cursor: pointer; position: relative; }

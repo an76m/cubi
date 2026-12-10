@@ -9,12 +9,15 @@
      30초 안에 안 받으면 '자리에 없어요' · 받으면 WebRTC 로 두 브라우저가 직접 연결 → 서버는 빠져요
    - 문자 중에 다른 친구가 걸면 또 울려요 → 받으면 대화가 하나 더 (위 이름표로 바꿔요) · 받든 말든 사용자 마음
    - 연결이 잘 안 되면 끊고 포기 · 끊으면 대화는 사라져요 · 친구를 지우면 그 친구와의 대화도 바로 끊겨요
+   - 🚫 차단 (도련 12-10) : 친구를 고르면 목록 아래 '🚫 차단' → 차단만 (목록에 🚫 로 남아요) · 차단 + 목록에서 숨기기 를 골라요
+       차단한 친구 = 걸 수 없고 · 그 친구가 걸어도 울리지 않아요 (상대에겐 목록에 없는 것처럼 '걸 수 없어요' · 차단한 줄 몰라요) · 하던 대화는 바로 끊겨요 · 다시 등록해도 막혀요
+       '🚫 차단 목록' = 숨긴 친구 👀 다시 보이기 · 🔓 차단 풀기 · 차단 기록 = diary_fp_block (🔐 _내정보.json · 연락처처럼 서버는 몰라요)
    - 서버 : 파이어스토어 연결은 js/fbase.js (로그인한 회원 모두 · 출입증에 닉네임) · 닉네임 = 🪪 주민증 닉네임 (🏛 주민센터 js/resident.js 에서 한 번 정해요 · 바꿀 수 없어요) → 새 출입증으로 다시 들어가요
             신호 : 파이어스토어 softsweetdiary-phone · inbox/{받는 닉네임 소문자}/sig · users/{닉네임 소문자} (보안 규칙은 파이어베이스 콘솔)
             읽은 신호는 바로 지워요 · 오래된 신호(90초)는 무시하고 지워요 · 하루 무료량을 넘으면 '오늘은 쉬어요'
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
-        const FP_CONTACTS = 'diary_fp_contacts', FP_POS = 'malang_fp_pos';
+        const FP_CONTACTS = 'diary_fp_contacts', FP_POS = 'malang_fp_pos', FP_BLOCK = 'diary_fp_block';
         const FP_RING = 30000, FP_LINK = 15000, FP_OLD = 90000;
         const FP_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
         const fp = { el: null, open: false, on: false, unsub: null, nick: '', view: 'home', sel: 0, convs: new Map(), cur: '', ring: [], calling: null, busy: false, err: '', toastT: 0, ringT: 0, buzzT: 0, tone: null, nickTry: null };
@@ -26,6 +29,18 @@
         function fpContacts() { try { const a = JSON.parse(store.getItem(FP_CONTACTS) || '[]'); return Array.isArray(a) ? a.filter(n => typeof n === 'string') : []; } catch (e) { return []; } }
         function fpSaveContacts(a) { store.setItem(FP_CONTACTS, JSON.stringify(a)); }
         const fpHas = n => fpContacts().some(x => x.toLowerCase() === String(n).toLowerCase());
+        /* 🚫 차단 (도련 12-10) : { 소문자 닉네임: { n: 닉네임, hide: 목록에서 숨김, at } } */
+        function fpBlocks() { try { const o = JSON.parse(store.getItem(FP_BLOCK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+        function fpSaveBlocks(o) { store.setItem(FP_BLOCK, JSON.stringify(o)); }
+        const fpBlk = n => fpBlocks()[String(n).toLowerCase()] || null;
+        const fpShown = () => fpContacts().filter(n => !(fpBlk(n) || {}).hide);   // 목록에 보이는 친구 (숨긴 친구 빼고)
+        function fpBlockSet(n, hide) {
+            const o = fpBlocks(); o[String(n).toLowerCase()] = { n, hide: !!hide, at: Date.now() }; fpSaveBlocks(o);
+            const c = fp.convs.get(n) || [...fp.convs.values()].find(x => x.nick.toLowerCase() === String(n).toLowerCase()); if (c) fpEnd(c, '', false);   // 하던 대화는 바로 끊겨요
+            fp.ring.filter(r => r.from.toLowerCase() === String(n).toLowerCase()).forEach(r => fpReject(r));
+        }
+        function fpUnblock(n) { const o = fpBlocks(); delete o[String(n).toLowerCase()]; fpSaveBlocks(o); }
+        function fpUnhide(n) { const o = fpBlocks(), k = String(n).toLowerCase(); if (o[k]) { o[k].hide = false; fpSaveBlocks(o); } }
 
         /* ---------- 파이어스토어 (신호 우편함 · 연결은 js/fbase.js) ---------- */
         const fpNl = n => String(n).toLowerCase();
@@ -117,6 +132,7 @@
         /* ---------- 걸기 ---------- */
         async function fpCall(nick) {
             if (!nick || fp.calling) return;
+            if (fpBlk(nick)) { fpToast(`🚫 차단한 친구예요 · 차단을 풀면 걸 수 있어요`); return; }
             if (fp.convs.has(nick)) { fp.cur = nick; fp.view = 'chat'; fpRender(); return; }
             if (!fp.on) { fpToast(fpErr() === 'quota' ? FP_QUOTA_MSG : '📶 연결 중이에요. 잠시 후 다시 걸어 주세요'); if (fbOn()) fpConnect().catch(e => { fp.err = fpQuota(e) ? 'quota' : 'net'; }); return; }
             const id = fpId(), pc = fpPC(), c = { nick, pc, dc: null, msgs: [], state: 'link', unread: 0, linkT: 0 };
@@ -155,7 +171,7 @@
             if (!s || !s.from) return;
             const k = fp.calling;
             if (s.t === 'call') {
-                if (!fpHas(s.from)) { fpSend('nope', s.from, s.id).catch(() => {}); return; }   // 내 목록에 없으면 울리지 않아요
+                if (!fpHas(s.from) || fpBlk(s.from)) { fpSend('nope', s.from, s.id).catch(() => {}); return; }   // 내 목록에 없거나 🚫 차단한 친구면 울리지 않아요 (상대에겐 똑같이 '걸 수 없어요')
                 if (fp.convs.has(s.from)) fpEnd(fp.convs.get(s.from), '', true);                // 같은 친구가 다시 걸면 새로
                 if (!fp.ring.some(r => r.id === s.id)) { fp.ring.push({ from: s.from, id: s.id, sdp: s.sdp, t0: Date.now() }); fpRingOn(); }
                 return;
@@ -264,11 +280,25 @@
             if (fp.view === 'add') return `${tabs}<div class="fp-pad"><div class="fp-title">친구 등록</div><div class="fp-dim">서로 등록해야 전화가 돼요</div>
                 <div class="fp-row"><input class="fp-in" maxlength="10" placeholder="친구 닉네임"><button type="button" class="fp-btn ok" data-a="addok">등록</button></div>
                 <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
-            const list = fpContacts();
+            if (fp.view === 'block' && fp.blkN) {                                 // 🚫 차단 고르기
+                const n = fpEsc(fp.blkN);
+                return `${tabs}<div class="fp-pad"><div class="fp-title">🚫 ${n} 차단</div><div class="fp-dim">차단하면 서로 전화 · 문자를 할 수 없어요<br>상대에게는 차단한 걸 알리지 않아요<br>🔓 언제든 '차단 목록'에서 풀 수 있어요</div>
+                    <div class="fp-col"><button type="button" class="fp-btn no" data-a="blkok" data-h="0">🚫 차단만 하기<small>목록에 🚫 로 남아요</small></button><button type="button" class="fp-btn no" data-a="blkok" data-h="1">🙈 차단 + 목록에서 숨기기<small>차단 목록에서 다시 보이게 할 수 있어요</small></button></div>
+                    <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
+            }
+            if (fp.view === 'blist') {                                             // 🚫 차단 목록 : 숨긴 친구 보이기 · 차단 풀기
+                const B = Object.values(fpBlocks()).sort((a, b) => b.at - a.at);
+                return `${tabs}<div class="fp-pad"><div class="fp-title">🚫 차단 목록</div><div class="fp-dim">🔓 차단을 풀면 다시 전화 · 문자를 할 수 있어요</div>
+                    <div class="fp-list">${B.length ? B.map(b => `<div class="fp-item fp-blk"><span>${b.hide ? '🙈' : '🚫'} ${fpEsc(b.n)}</span>${b.hide && fpHas(b.n) ? `<button type="button" class="fp-mini" data-a="unhide" data-n="${fpEsc(b.n)}">👀 보이기</button>` : ''}<button type="button" class="fp-mini" data-a="unblk" data-n="${fpEsc(b.n)}">🔓 풀기</button></div>`).join('') : `<div class="fp-dim fp-center">차단한 친구가 없어요</div>`}</div>
+                    <button type="button" class="fp-link" data-a="home">← 돌아가기</button></div>`;
+            }
+            const list = fpShown(), nb = Object.keys(fpBlocks()).length;
             if (fp.sel >= list.length) fp.sel = Math.max(0, list.length - 1);
+            const selN = list[fp.sel], selB = selN && fpBlk(selN);
             return `${tabs}<div class="fp-head">♥ ${fpEsc(fp.nick)}</div>
-                <div class="fp-list">${list.length ? list.map((n, i) => `<div class="fp-item${i === fp.sel ? ' on' : ''}" data-a="sel" data-i="${i}"><span>${fpEsc(n)}</span><button type="button" class="fp-mini call" data-a="call" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)}에게 전화">📞</button><button type="button" class="fp-mini" data-a="del" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)} 지우기">✕</button></div>`).join('') : `<div class="fp-dim fp-center">아직 친구가 없어요</div>`}</div>
-                <button type="button" class="fp-link" data-a="add">＋ 친구 등록</button>${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
+                <div class="fp-list">${list.length ? list.map((n, i) => `<div class="fp-item${i === fp.sel ? ' on' : ''}${fpBlk(n) ? ' fp-blk' : ''}" data-a="sel" data-i="${i}"><span>${fpBlk(n) ? '🚫 ' : ''}${fpEsc(n)}</span>${fpBlk(n) ? '' : `<button type="button" class="fp-mini call" data-a="call" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)}에게 전화">📞</button>`}<button type="button" class="fp-mini" data-a="del" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)} 지우기">✕</button></div>`).join('') : `<div class="fp-dim fp-center">아직 친구가 없어요</div>`}</div>
+                ${selN ? `<div class="fp-row fp-selact">${selB ? `<button type="button" class="fp-btn" data-a="unblk" data-n="${fpEsc(selN)}">🔓 ${fpEsc(selN)} 차단 풀기</button>` : `<button type="button" class="fp-btn" data-a="blk" data-n="${fpEsc(selN)}">🚫 ${fpEsc(selN)} 차단</button>`}</div>` : ''}
+                <button type="button" class="fp-link" data-a="add">＋ 친구 등록</button>${nb ? `<button type="button" class="fp-link" data-a="blist">🚫 차단 목록 (${nb})</button>` : ''}${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
         }
         function fpRender(keepFocus) {
             if (!fp.el) return;
@@ -300,8 +330,9 @@
                 const n = (fpq('.fp-in') && fpq('.fp-in').value || '').trim();
                 if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_♡♥★☆]{2,10}$/.test(n)) { fpToast('닉네임을 확인해 주세요'); return; }
                 if (fp.nick && n.toLowerCase() === fp.nick.toLowerCase()) { fpToast('내 닉네임이에요'); return; }
+                if (fpBlk(n)) { fpToast(`🚫 차단한 친구예요 · 차단 목록에서 풀 수 있어요`); return; }
                 if (!fpHas(n)) fpSaveContacts(list.concat(n));
-                fp.view = 'home'; fp.sel = fpContacts().length - 1; fpToast(`${n} 등록했어요`); fpRender();
+                fp.view = 'home'; fp.sel = fpShown().length - 1; fpToast(`${n} 등록했어요`); fpRender();
             }
             else if (a === 'del') {
                 const n = b.dataset.n;
@@ -313,6 +344,15 @@
                 });
             }
             else if (a === 'sel') { fp.sel = +b.dataset.i || 0; fpRender(); }
+            else if (a === 'blk') { fp.blkN = b.dataset.n; fp.view = 'block'; fpRender(); }
+            else if (a === 'blkok') {
+                const n = fp.blkN, hide = b.dataset.h === '1'; if (!n) return;
+                fpBlockSet(n, hide); fp.view = 'home'; fp.blkN = '';
+                fpToast(hide ? `🙈 ${n} 차단하고 숨겼어요 · 🚫 차단 목록에서 풀 수 있어요` : `🚫 ${n} 차단했어요 · 언제든 풀 수 있어요`); fpRender();
+            }
+            else if (a === 'blist') { fp.view = 'blist'; fpRender(); }
+            else if (a === 'unblk') { const n = b.dataset.n; fpUnblock(n); fpToast(`🔓 ${n} 차단을 풀었어요`); if (!Object.keys(fpBlocks()).length && fp.view === 'blist') fp.view = 'home'; fpRender(); }
+            else if (a === 'unhide') { const n = b.dataset.n; fpUnhide(n); fpToast(`👀 ${n} 목록에 다시 보여요 (🚫 차단은 그대로)`); fpRender(); }
             else if (a === 'call') fpCall(b.dataset.n);
             else if (a === 'tab') { fp.cur = b.dataset.n; fp.view = 'chat'; fpRender(); }
             else if (a === 'send') fpSendMsg();
@@ -320,7 +360,7 @@
         /* 키패드 : 📞 통화 · ⏻ 끊기 · ▲▼ 고르기 · ♥ 확인 */
         function fpKey(k) {
             if (!fp.open) { fpSetOpen(true); return; }
-            const list = fpContacts();
+            const list = fpShown();
             if (k === 'call') {
                 if (fp.ring.length) return fpAccept(fp.ring[0]);
                 if (fp.view === 'chat') return fpSendMsg();
