@@ -202,7 +202,7 @@
             let w = el.querySelector(':scope > .dk-memos'); if (!w) { w = document.createElement('div'); w.className = 'dk-memos'; w.setAttribute('aria-hidden', 'true'); el.appendChild(w); }
             w.innerHTML = (cs.memos || []).map((m, i) => dcMemoHtml(m, i)).join('');
         }
-        const lcd = el.querySelector('.dk-lcd b'); if (lcd) { lcd.style.fontFamily = cs.font ? `${cs.font}, 'Jua', sans-serif` : ''; lcd.style.color = cs.ink || ''; lcd.style.fontSize = cs.font && /Press/.test(cs.font) ? '19px' : ''; }
+        const lcd = el.querySelector('.dk-lcd b'); if (lcd) { const T = dcCat(o).lcdText || {}, F = `${T.font || 'Jua'}, sans-serif`, z = +T.size || 30; lcd.style.fontFamily = cs.font ? `${cs.font}, ${F}` : F; lcd.style.color = cs.ink || T.color || ''; lcd.style.fontSize = (cs.font && /Press/.test(cs.font) ? Math.round(z * 19 / 30) : z) + 'px'; }   // 🔢 다꾸러가 고른 글꼴 · 색 → 없으면 상품 소품.lcdText (도련 12-10)
     }
     /* 💡 불빛 (도련 11-03) : 상품 '소품.glow' = 점 [x, y] (소품 크기 % · 소품 밖도 돼요) 를 이은 모양 · 1 · 2번 점 가운데(갓 입구)에서 밝고 멀어질수록 흐려져 끝은 0 (가장자리도 번져서 0) · 없으면 불빛 없어요 (검수 = 상품공방)
        불빛은 소품 안이 아니라 책상 위 따로 한 겹 (#deskStage > .dk-lights · 모든 소품 위) = 앞에 놓인 소품에도 빛이 비쳐요 · 스탠드를 옮기거나 돌리면 따라가요 */

@@ -4091,11 +4091,9 @@ html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { displ
 .dks-vol > * { position: absolute; }
 .dks-mat { position: absolute; bottom: 4%; display: block; }
 .dk-hands { position: absolute; translate: -50% -50%; overflow: visible; pointer-events: none; }
-.dk-hands line { stroke: #6b4a3f; stroke-linecap: round; }
-.dk-hands .hr { stroke-width: 5; } .dk-hands .mn { stroke-width: 3.5; } .dk-hands .sc { stroke: #e2557f; stroke-width: 1.6; }
-.dk-hands circle { fill: #c9905e; stroke: #8a5a3c; stroke-width: 1.5; }
+.dk-hands > svg { display: block; width: 100%; height: 100%; overflow: visible; }   /* 🕰 바늘 = 상품 바늘.svg */
 .dk-lcd { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.dk-lcd b { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-weight: 400; font-size: 30px; letter-spacing: 1px; color: #4f6f93; text-shadow: 0 0 6px rgba(255, 255, 255, .7); }
+.dk-lcd b { font-weight: 400; letter-spacing: 1px; }   /* 글꼴 · 크기 · 색 · 빛 = 상품 소품.lcdText */
 .dk-lcd i { font-style: normal; } .dk-lcd i.off { opacity: .25; }
 .dk-lcd small { font-size: 11px; margin-left: 3px; letter-spacing: 0; vertical-align: 2px; }
 /* 📔 책상에 눕혀 놓은 다이어리 (js/desk.js) : 지금 겉표지를 작게 복사 · 원근으로 눕히고 · 앞쪽에 책 두께(종이 단면 + 아래 표지)를 그려요 (도련 10-26) */

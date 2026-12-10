@@ -77,7 +77,8 @@
             Object.assign(o, { id: x.id, src: x.u.디자인, name: String(P.이름 || '').trim() || '책상 소품',   /* 🏷 이름 없어도 돼요 */ w: +o.w, h: +o.h, x: +o.x, y: +o.y });
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
-            if (x.u.앞모습) o.face = x.u.앞모습; else delete o.face;   // 🖨️ 앞모습 그림 (프린터 · 크게 = 위 모습 · 도련 12-10)
+            if (x.u.앞모습) o.face = x.u.앞모습; else delete o.face;
+            if (x.u.바늘) o.hands = x.u.바늘; else delete o.hands;   // 🕰 시계 바늘 그림 (도련 12-10)   // 🖨️ 앞모습 그림 (프린터 · 크게 = 위 모습 · 도련 12-10)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
             delete o.glass; delete o.door; delete o.mask;                          // 🔍 투명 칸 (소품.see · js/deskdrawer.js dkSeePaint · 도련 12-07 그림 두 장) : 유리 = 소품.gl 이 정해요 (상품공방이 적어요)
             if (x.u.유리 && o.gl === 'door') { o.door = x.u.유리; o.inside = x.u.디자인; o.src = dkBake(o.id, 'mix', [x.u.디자인, x.u.유리]) || x.u.유리; }   // 🚪 문 그림 = 디자인(안쪽 · 맨 뒤) → 든 물건 → 유리(문 · 맨 앞) · 문을 열면 유리 그림의 문만 · 보이는 그림 = 이 기기가 둘을 겹친 그림 (그리는 동안 = 문 그림)
@@ -1266,11 +1267,12 @@
         function deskItemHtml(it, p) {
             const st = `left:${p.x}px;top:${p.y}px;width:${it.w}px;height:${it.h}px`, cls = 'desk-item' + (it.wall ? ' wall' : '') + (it.flat ? ' flat' : '') + (p.fl && dkFlipOk(it) ? ' dk-fl' : '');   // ↔ 좌우 바꾼 소품 (그림만 · 바늘은 그대로)
             let over = '';
-            if (it.clock && (it.can || []).includes('clock')) {                     // 🕰 바늘 (소품 종류 기능 clock · js/deskdef.js) (지금 시각 · deskTick)
+            if (it.clock && it.hands && (it.can || []).includes('clock')) {          // 🕰 바늘 = 상품 바늘.svg (도련 12-10 · 12시를 보는 .hr 시침 · .mn 분침 · .sc 초침 · 가운데 0,0) → 지금 시각으로 돌려요 (deskTick)
                 const c = it.clock, d = c.r * 2, hh = d * it.w / it.h;
-                over = `<svg class="dk-hands" viewBox="-50 -50 100 100" aria-hidden="true" style="left:${c.cx}%;top:${c.cy}%;width:${d}%;height:${hh}%"><line class="hr" x1="0" y1="6" x2="0" y2="-24"/><line class="mn" x1="0" y1="8" x2="0" y2="-38"/><line class="sc" x1="0" y1="10" x2="0" y2="-41"/><circle r="4.5"/></svg>`;
+                over = `<span class="dk-hands" data-src="${htmlEsc(it.hands)}" aria-hidden="true" style="left:${c.cx}%;top:${c.cy}%;width:${d}%;height:${hh}%"></span>`;
             }
-            if (it.lcd) { const [l, t, r, b] = it.lcd; over = `<span class="dk-lcd" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b></b></span>`; }
+            const lt = it.lcdText;                                                   // 🔢 숫자 화면 글씨 = 상품 소품.lcdText { font, size, color, glow } (도련 12-10)
+            if (it.lcd && lt && lt.color && +lt.size > 0) { const [l, t, r, b] = it.lcd; over = `<span class="dk-lcd" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b style="font-family:${htmlEsc(String(lt.font || 'Jua'))}, sans-serif;font-size:${+lt.size}px;color:${htmlEsc(String(lt.color))};text-shadow:${lt.glow ? '0 0 6px ' + htmlEsc(String(lt.glow)) : 'none'}"></b></span>`; }
             if ((it.can || []).includes('pad')) { const [l, t, r, b] = Array.isArray(it.scr) && it.scr.length === 4 ? it.scr : [3.8, 4.7, 96.3, 75.7]; over += `<span class="dk-pad" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b></b><span>${['leaf', 'tk', 'tape', 'seal', 'piece', 'paper'].map(k => `<i>${window.tbIcon ? tbIcon(k) : ''}</i>`).join('')}</span></span>`; }   // 📱 태블릿 홈 화면 (작게 · 시계 · 앱 · js/tablet.js)
             return `<div class="${cls}" data-id="${it.id}" data-u="${p.u || it.id}" role="img" aria-label="${it.name}" style="${st}"><img src="${(p.u && DK.art[p.u]) || it.src}" alt="" draggable="false" crossorigin="anonymous">${over}</div>`;
         }
@@ -1278,10 +1280,10 @@
         function deskTick() {
             if (UI.menu()) return;
             const n = new Date(), h = n.getHours(), m = n.getMinutes(), sec = n.getSeconds();
-            document.querySelectorAll('#deskStage .dk-hands, .ds-try-st .dk-hands').forEach(sv => {
-                sv.querySelector('.hr').setAttribute('transform', `rotate(${(h % 12) * 30 + m * .5})`);
-                sv.querySelector('.mn').setAttribute('transform', `rotate(${m * 6 + sec * .1})`);
-                sv.querySelector('.sc').setAttribute('transform', `rotate(${sec * 6})`);
+            document.querySelectorAll('#deskStage .dk-hands, .ds-try-st .dk-hands').forEach(sp => {
+                if (sp.dataset.art !== sp.dataset.src) { if (!sp.dataset.ld) { sp.dataset.ld = 1; artInto(sp, sp.dataset.src).then(() => { delete sp.dataset.ld; }); } return; }   // 🎨 바늘 그림을 받은 뒤
+                const set = (c, a) => sp.querySelectorAll('.' + c).forEach(e => e.setAttribute('transform', `rotate(${a})`));
+                set('hr', (h % 12) * 30 + m * .5); set('mn', m * 6 + sec * .1); set('sc', sec * 6);
             });
             document.querySelectorAll('#deskStage .dk-pad > b, .ds-try-st .dk-pad > b').forEach(b => { b.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); });   // 📱 태블릿 시계
             document.querySelectorAll('#deskStage .dk-lcd b, .ds-try-st .dk-lcd b').forEach(b => { b.innerHTML = `${h % 12 || 12}<i${sec % 2 ? ' class="off"' : ''}>:</i>${String(m).padStart(2, '0')}<small>${h < 12 ? 'AM' : 'PM'}</small>`; });   // 12시간 (21시 → 9 PM · 도련 10-26)
