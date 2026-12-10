@@ -5,7 +5,7 @@
        한글 완성 글자 · 영어 · 숫자 2~10자 · 한 번 정하면 끝 (두 번 묻기) · 겹치지 않아요 (대소문자는 같은 이름)
        서버 = 말랑달콤 서버 /member action nick (member.js mb.setnick) · 출입증(ft)도 새로 받아요 → 📞 전화기 바로 사용
        관리센터가 지운 닉네임 (불쾌한 이름) = 서버 gone → 다음에 들어올 때 한 번 '새 닉네임을 정해 주세요' (js/fbase.js → residentGone)
-   - 📮 민원 접수 · 💌 건의하기 (우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 전화기 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
+   - 📮 민원 접수 · 💌 건의하기 (🙈 숨겨 둬요 · 도련 12-11 '민원과 건의가 겹쳐 보여' → 건의 = 💌 우체통만 · hidden 을 지우면 다시 · 우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 전화기 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
    - 🍭 개발자 (도련) = 닉네임 '말랑달콤' (관리센터에서만) → 이름 대신 img/dev-badge.svg
    - 이 기기 기억 = js/drive.js nickGet · nickSet (서버 이름을 따라가요) */
 (function () {
@@ -38,7 +38,7 @@
                 <small class="rs-hint">한글 · 영어 · 숫자 2~10자</small><small class="rs-err" id="rsErr"></small>
                 ${RS.suggest.length ? `<div class="rs-chips"><small>이건 어때요?</small>${RS.suggest.map(s => `<button type="button" class="rs-chip" data-n="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}</div>
             <p class="rs-note">📞 전화기 · 👭 광장 · 🌈 스티커 공유 · 🏆 명예의 전당에서 이 닉네임으로 보여요<br>한 번 정하면 바꿀 수 없어요<br>다른 다꾸러가 불쾌할 수 있는 닉네임은 지워질 수 있어요. 그땐 새 닉네임을 정해 주세요.</p>`;
-        const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn">💌 건의하기</button></div>
+        const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn" hidden>💌 건의하기</button></div>
             ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 전화기에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
                 <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
                 <input id="rsMinNick" maxlength="10" placeholder="누구인지 알면 닉네임 (안 써도 돼요)" autocomplete="off">

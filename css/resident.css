@@ -50,3 +50,4 @@
 .rs-pick .rs-note { margin-bottom: 10px; }
 .rs-picks { display: flex; flex-direction: column; gap: 6px; }
 .rs-picks .btn { justify-content: center; }
+.rs-desk [hidden] { display: none !important; }   /* 🙈 숨긴 칸 (💌 건의하기 · 도련 12-11) */
