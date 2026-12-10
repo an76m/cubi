@@ -450,8 +450,8 @@
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
             const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
-            const wk = q('mvWalk'); if (wk) wk.textContent = '🧸 ' + wdWalkName();   // 🧸 장소 창 맨 위 크게 = 나는 인형돌 (도련 12-10 '빨간 네모 자리에 크게')
-            box.innerHTML = `<div class="mv-opts-t">🧸 인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형돌', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">도움말</button>`;
+            const wk = q('mvWalk'); if (wk) wk.textContent = wdWalkName();   // 🧸 장소 창 맨 위 크게 = 나는 인형돌 (도련 12-10 '빨간 네모 자리에 크게')
+            box.innerHTML = `<div class="mv-opts-t">인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형돌', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">도움말</button>`;
             box.onclick = e => {
                 const o = (e.target.closest('[data-o]') || {}).dataset; if (!o || !o.o) return;
                 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (er) {} };
