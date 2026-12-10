@@ -70,6 +70,7 @@
             if (!wdDollOn()) { meLook(); return; }                              // 🧸 처음엔 임시 캐릭터 (내 인형을 고르면 그때 만들어요)
             let D = null;
             try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; } } catch (e) { console.warn('🌳 인형', e); }
+            S.dollName = D && D.name ? String(D.name).trim().slice(0, 12) : ''; if (q('mvOpts')) wdOptsPaint();   // 🧸 '인형돌 라라로 다니기' (도련 12-10)
             if (!D && typeof dollNewMannequin === 'function') D = dollNewMannequin();
             if (D && typeof dollDataUrl === 'function') { const i = await load(dollDataUrl(D, { pfx: 'wd', bg: false, crop: true })); if (i) { S.me.img = i; S.me.ar = (i.naturalWidth || 208) / (i.naturalHeight || 470); pRas(S.me); } }   // 배경 없이 · 인형 둘레만
             S.net.myImg = '';
@@ -436,16 +437,20 @@
         const wdDollOn = () => { try { return localStorage.getItem(WD_DOLL) === '1'; } catch (e) { return false; } };   // 🧸 처음엔 임시 캐릭터
         const wdMarkOn = () => { try { return localStorage.getItem(WD_MARK) !== '0'; } catch (e) { return true; } };   // 🚫 처음엔 표시
         /* 👭 광장 옵션 (장소 창 맨 위 · js/desk.js deskMoveOpen 이 불러요) */
-        const WD_OPT_HELP = helpHtml('🧸 인형돌 설정', [
+        const WD_OPT_HELP = helpHtml('🧸 인형돌로 다니기', [
+            ['🧸 나는 인형돌', [['인형돌로 다니기', '광장과 메뉴를 내 인형돌이 되어 돌아다녀요'], ['이름', '내 인형을 고르면 그 인형 이름이 여기에 나와요']]],
             ['🏷 닉네임', [['보이기', '광장에서 내 닉네임이 보여요'], ['숨기기', '내 닉네임이 안 보여요 (아무 이름도 안 보여요)'], ['닉네임이 없으면', '아무 이름도 안 보여요 (🏛 주민센터에서 만들어요)']]],
             ['🎀 인형돌', [['내 인형', '인형방 첫 인형이 내 인형돌이 돼요'], ['임시 인형돌', '모두 똑같은 기본 인형돌이에요']]],
             ['🚫 차단한 사람 표시', [['켜기', '내가 차단한 사람 이름표에 🚫 가 붙어요 (나만 보여요)'], ['끄기', '🚫 를 붙이지 않아요']]],
             ['🚫 광장에서 차단하기', [['차단', '다른 다꾸러를 톡 → 🚫 차단'], ['상대에게 나는', '이름 없이 임시 인형돌로 보여요'], ['말풍선', '서로 안 보여요'], ['차단 풀기', '그 다꾸러를 톡 → 🔓 차단 풀기 (피처폰 차단목록에서도 돼요)']]]
         ]);
+        /* 🧸 '당신은 인형돌' (도련 12-10) : 내 인형 = '인형돌 라라로 다니기' (인형방 첫 인형 이름 · 받침 따라 로/으로) · 이름이 없으면 '인형돌로 다니기' · 임시 = '임시 인형돌로 다니기' */
+        const roOf = w => { const c = String(w || '').trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
+        const wdWalkName = () => !wdDollOn() ? '임시 인형돌로 다니기' : S.dollName ? `인형돌 ${S.dollName}${roOf(S.dollName)} 다니기` : '인형돌로 다니기';
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
             const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
-            box.innerHTML = `<div class="mv-opts-t">🧸 인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">도움말</button>`;
+            box.innerHTML = `<div class="mv-opts-t">🧸 ${htmlEsc(wdWalkName())}</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">도움말</button>`;
             box.onclick = e => {
                 const o = (e.target.closest('[data-o]') || {}).dataset; if (!o || !o.o) return;
                 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (er) {} };
