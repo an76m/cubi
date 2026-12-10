@@ -13,6 +13,7 @@
 (function () {
     /* ---------- 💗 값표 (한 자리 · 도련 12-08 · 종류 = 기본상품점 칸 SH_KINDS · 안쪽 = 소품 종류 · 문구 종류 · 다이어리 종류) ---------- */
     const HEART_PRICE = {
+        idcard: 10,                                                                                                   // 🪪 주민증 발급 · 재발급 수수료 (도련 12-11 · js/resident.js)
         seal: 1, piece: 1, paper: 1, tape: 2, tk: 1, leaf: 1, memo: 1, bg: 1, season: 2,
         gd: { pen: 1, clip: 1, tweez: 2, tape: 2, ruler: 2, knife: 2, scissors: 3, punch: 3, _: 2 },                  // ✏️ 문구 (필기구 · 집게 · 핀셋 · 양면테이프 · 자 · 칼 · 가위 · 펀칭기)
         desk: { basket: 3, pencup: 3, doll: 3, 인형: 3, clock: 3, peg: 3, lights: 4, lamp: 4, board: 4, riser: 4, taperack: 4, bookshelf: 4, wallshelf: 5, drawer: 6, tablet: 8,

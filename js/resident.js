@@ -7,7 +7,11 @@
        관리센터가 지운 닉네임 (불쾌한 이름) = 서버 gone → 다음에 들어올 때 한 번 '새 닉네임을 정해 주세요' (js/fbase.js → residentGone)
    - 📮 민원 접수 · 💌 건의하기 (🙈 숨겨 둬요 · 도련 12-11 '민원과 건의가 겹쳐 보여' → 건의 = 💌 우체통만 · hidden 을 지우면 다시 · 우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 전화기 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
    - 🍭 개발자 (도련) = 닉네임 '말랑달콤' (관리센터에서만) → 이름 대신 img/dev-badge.svg
-   - 이 기기 기억 = js/drive.js nickGet · nickSet (서버 이름을 따라가요) */
+   - 이 기기 기억 = js/drive.js nickGet · nickSet (서버 이름을 따라가요)
+   - 📝 주민증 발급 (도련 12-11 '신청서 쓰고 · 사진 찍고 · 수수료 내고 · 발급받는 연출') : 📝 말랑달콤 주민증 발급 신청서 (닉네임 · ✍ 확인란 = '닉네임은 바꿀 수 없어요' 따라 쓰기 · 작성방법 및 유의사항)
+       → 마지막 확인 (닉네임 크게) → 📷 증명사진 (내 인형돌 모음에서 · 하늘색 배경 · 하나 둘 셋 찰칵) → 💗 수수료 (하트 계산기 · js/heart.js HEART_PRICE.idcard)
+       → 🖨 발급 (이때 서버에 닉네임 · 안 되면 하트 돌려주고 신청서로) → 🪪 주민증 · 🔁 재발급 = 프로필 사진만 (사진 → 수수료 → 발급)
+       증명사진 = 이 기기 lsSet('malang_id_photo') (작은 그림 한 장 · 주민증에만) */
 (function () {
     const RS = { busy: false, suggest: [], min: false };
     const RP_WHY = ['괴롭혀요', '나쁜 말을 해요', '이상한 닉네임', '남인 척해요', '그 밖에'];   // 🚨 서버 report.js RP_WHY 와 같아요
@@ -29,15 +33,11 @@
     }
     function card() {
         const n = nickNow(), on = typeof fbUsable === 'function' && fbUsable();
-        const face = `<div class="rs-face" aria-hidden="true"><span>🙂</span><small>사진은 곧</small></div>`;
+        const ph = lsGet(PHOTO_K, ''), face = ph ? `<div class="rs-face rs-face-ph"><img src="${esc(ph)}" alt="증명사진"></div>` : `<div class="rs-face" aria-hidden="true"><span>🙂</span><small>사진 없음</small></div>`;
         let body;
         if (!on) body = `<p class="rs-note">구글로 로그인하면 주민증을 만들 수 있어요</p>`;
-        else if (n) body = `<div class="rs-row"><span class="rs-k">닉네임</span>${nickHTML(n, 'rs-name')}</div><p class="rs-badge">🏡 말랑달콤 주민</p><p class="rs-note">한 번 정한 닉네임은 바꿀 수 없어요 ♡</p>`;
-        else body = `<div class="rs-row rs-col"><span class="rs-k">닉네임</span>
-                <div class="rs-in"><input id="rsNick" maxlength="10" placeholder="닉네임" autocomplete="off" enterkeyhint="done"><button type="button" class="btn btn-primary" id="rsGo" ${RS.busy ? 'disabled' : ''}>정하기</button></div>
-                <small class="rs-hint">한글 · 영어 · 숫자 2~10자</small><small class="rs-err" id="rsErr"></small>
-                ${RS.suggest.length ? `<div class="rs-chips"><small>이건 어때요?</small>${RS.suggest.map(s => `<button type="button" class="rs-chip" data-n="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}</div>
-            <p class="rs-note">📞 전화기 · 👭 광장 · 🌈 스티커 공유 · 🏆 명예의 전당에서 이 닉네임으로 보여요<br>한 번 정하면 바꿀 수 없어요<br>다른 다꾸러가 불쾌할 수 있는 닉네임은 지워질 수 있어요. 그땐 새 닉네임을 정해 주세요.</p>`;
+        else if (n) body = `<div class="rs-row"><span class="rs-k">닉네임</span>${nickHTML(n, 'rs-name')}</div><p class="rs-badge">🏡 말랑달콤 주민</p><button type="button" class="btn rs-re" id="rsRe">📷 재발급 (프로필 사진 바꾸기)</button>`;
+        else body = `<p class="rs-note">아직 주민증이 없어요.<br>주민증을 만들면 📞 전화기 · 👭 광장 · 🌈 스티커 공유에서 내 닉네임으로 보여요.</p><button type="button" class="btn btn-primary" id="rsApply">📝 주민증 발급 신청</button>`;
         const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn" hidden>💌 건의하기</button></div>
             ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 전화기에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
                 <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
@@ -51,30 +51,125 @@
         el.querySelector('.rs-wrap').innerHTML = card();
         if (rq('rsMinBtn')) { rq('rsMinBtn').onclick = () => { RS.min = !RS.min; draw(); if (RS.min) rq('rsMinText').focus(); }; rq('rsFbBtn').onclick = () => { closeResident(); openFeedback(); }; }
         if (rq('rsMinGo')) rq('rsMinGo').onclick = sendMin;
-        const i = rq('rsNick'); if (!i) return;
-        i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); setNick(i.value); } };
-        rq('rsGo').onclick = () => setNick(i.value);
-        el.querySelectorAll('.rs-chip').forEach(b => b.onclick = () => { i.value = b.dataset.n; rq('rsErr').textContent = ''; });
+        if (rq('rsApply')) rq('rsApply').onclick = () => issueForm('');
+        if (rq('rsRe')) rq('rsRe').onclick = () => issuePhoto(true);
     }
-    async function setNick(v) {
-        const n = String(v || '').normalize('NFC').trim(), err = rq('rsErr');
-        const w = why(n); if (w) { err.textContent = w; return; }
-        if (!(await showAsk(`🪪 닉네임을 <b>${esc(n)}</b>(으)로 정할까요?<br><span style="font-size:12px;color:#8a5a6b;">한 번 정하면 바꿀 수 없어요</span>`, '정할래요', '다시 생각할래요'))) return;
-        if (!(await showAsk(`정말 <b>${esc(n)}</b> 맞나요?<br><span style="font-size:12px;color:#8a5a6b;">마지막으로 한 번 더 확인해요</span>`, '네, 이걸로', '아니요'))) return;
-        RS.busy = true; draw();
-        try {
-            const r = await fbApi('nick', { nick: n });
-            if (r && r.ok) {
-                RS.suggest = []; nickSet(r.nick);
-                try { await fbSignIn(r.ft, r.nick); } catch (e) { console.warn('🔥 새 출입증:', e); }
-                window.dispatchEvent(new CustomEvent('nickset'));
-                RS.busy = false; draw(); showMsg(`<div class="rs-welcome"><div class="rs-wbig">🪪🎉</div><b>${esc(r.nick)}</b> 님,<br><b>말랑달콤 주민</b>이 되신 걸 환영해요!<br><span>광장에서 만나는 다꾸러들도 모두 같은 말랑달콤 주민이에요.<br>반갑게 인사해 주세요 ♡</span></div>`); return;   // 🎉 주민이 된 걸 환영 (도련 12-09 '앱에 애정 · 광장에서 만났을 때 같은 주민이라는 느낌')
-            }
-            RS.busy = false;
-            if (r && r.error === 'fixed') { nickSet(r.nick); draw(); return; }
-            if (r && r.error === 'taken') { RS.suggest = r.suggest || []; draw(); rq('rsNick').value = n; rq('rsErr').textContent = '이미 있는 닉네임이에요'; return; }
-            draw(); rq('rsNick').value = n; rq('rsErr').textContent = r && r.error === 'rule' ? '사용할 수 없는 닉네임이에요' : r && r.error === 'banned' ? '주민증을 만들 수 없어요' : '닉네임을 정하지 못했어요';
-        } catch (e) { RS.busy = false; draw(); rq('rsErr').textContent = '인터넷 연결을 확인해 주세요'; }
+    /* ---------- 📝 주민증 발급 (도련 12-11) ---------- */
+    const PHOTO_K = 'malang_id_photo', CQ = '닉네임은 바꿀 수 없어요';
+    const ISS = { nick: '', photo: '', tid: '' };
+    const wrap = h => { const w = rq('rsPop').querySelector('.rs-wrap'); w.innerHTML = h; return w; };
+    function issueForm(nick, err) {
+        ISS.nick = nick || ISS.nick || '';
+        const w = wrap(`<div class="is-paper"><h3>말랑달콤 주민증 발급 신청서</h3>
+            <p class="is-lead">※ 아래의 작성방법과 유의사항을 읽고 적어 주세요.</p>
+            <div class="is-grid"><div class="is-rows">
+                <div class="is-row"><label>닉네임</label><input id="isNick" maxlength="10" placeholder="한글 · 영어 · 숫자 2~10자" autocomplete="off" value="${esc(ISS.nick)}"></div>
+                <div class="is-row"><label>신청 종류</label><span>☑ 처음 발급 &nbsp;☐ 재발급 <small>(프로필 사진만 바꿀 수 있어요)</small></span></div>
+                <div class="is-row"><label>신청일</label><span>${new Date().toLocaleDateString('ko-KR')}</span></div>
+            </div><div class="is-photo">사진<br><small>다음 단계</small></div></div>
+            <small class="rs-err" id="isErr">${esc(err || '')}</small>
+            ${RS.suggest.length ? `<div class="rs-chips"><small>이건 어때요?</small>${RS.suggest.map(x => `<button type="button" class="rs-chip" data-n="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+            <div class="is-cf"><b>✍ 확인란</b><small>아래 문장을 그대로 따라 적어 주세요</small><em>${CQ}</em><input id="isCf" maxlength="20" placeholder="여기에 똑같이 적어 주세요" autocomplete="off"><small class="is-ok" id="isOk"></small></div>
+            <div class="is-notes"><b>○ 작성방법 및 유의사항</b>
+                <p class="is-nb">※ 닉네임은 한 번 정하면 다시 바꿀 수 없어요. 재발급을 받아도 닉네임은 그대로예요.</p>
+                <p>· 닉네임은 한글 · 영어 · 숫자로 2~10자까지 적을 수 있어요.</p>
+                <p>· 진짜 이름 · 생일 · 주소 · 전화번호는 적지 마세요.</p>
+                <p>· 다른 다꾸러가 불쾌할 수 있는 닉네임은 지워질 수 있어요. 그때는 새 닉네임을 정해야 해요.</p>
+                <p>· 재발급은 프로필 사진만 바꿀 수 있어요. 재발급 때는 신청서를 다시 쓰지 않아요.</p>
+                <p>· 주민증의 닉네임은 광장 · 전화기 · 스티커 공유 · 명예의 전당에서 내 이름표가 돼요.</p>
+                <p>· 발급 수수료는 하트 ${heartFee()}개예요.</p></div></div>
+            <div class="is-btns"><button type="button" class="btn" id="isBack">← 주민센터</button><button type="button" class="btn btn-primary" id="isGo" disabled>📝 제출하기</button></div>`);
+        const same = () => rq('isCf').value.replace(/\s+/g, ' ').trim() === CQ;   // ✍ 띄어쓰기 한 칸까지는 봐줘요
+        rq('isCf').oninput = () => { const ok = same(); rq('isOk').textContent = ok ? '✅ 확인했어요' : rq('isCf').value ? '문장이 조금 달라요' : ''; rq('isOk').classList.toggle('on', ok); rq('isGo').disabled = !ok; };
+        w.querySelectorAll('.rs-chip').forEach(b => b.onclick = () => { rq('isNick').value = b.dataset.n; rq('isErr').textContent = ''; });
+        rq('isBack').onclick = () => { RS.suggest = []; draw(); };
+        rq('isGo').onclick = async () => {
+            const n = String(rq('isNick').value || '').normalize('NFC').trim(), e = why(n);
+            if (e) { rq('isErr').textContent = e; rq('isNick').focus(); return; }
+            if (!same()) return;
+            ISS.nick = n;
+            if (!(await showAsk(`<div class="is-last">이 닉네임으로 정할까요?<div class="is-big">${esc(n)}</div><span>닉네임은 <b>한 번 정하면 다시 바꿀 수 없어요.</b><br>글자 하나하나 다시 확인해 주세요.</span></div>`, '이대로 정할게요', '✏️ 다시 쓸게요'))) { rq('isNick').focus(); rq('isNick').select(); return; }
+            issuePhoto(false);
+        };
+    }
+    const heartFee = () => (window.heartPrice ? heartPrice('idcard') : 10);
+    /* 📷 증명사진 : 내 인형돌 모음에서 · 하늘색 배경 · 하나 둘 셋 찰칵 */
+    async function issuePhoto(re) {
+        wrap(`<div class="is-studio-wrap"><h3>📷 증명사진</h3><p class="rs-note">어떤 인형돌로 찍을까요?</p><div class="is-pick" id="isPick"><small>☁ 인형돌을 불러오는 중…</small></div>
+            <div class="is-studio" id="isStudio"><div class="is-count" id="isCount"></div><div class="is-flash" id="isFlash"></div></div>
+            <div class="is-btns"><button type="button" class="btn" id="isBack">← ${re ? '주민센터' : '신청서'}</button><button type="button" class="btn" id="isSnap" disabled>📷 찰칵</button><button type="button" class="btn btn-primary" id="isUse" disabled>이 사진으로</button></div></div>`);
+        rq('isBack').onclick = () => re ? draw() : issueForm();
+        let L = []; try { L = typeof listDolls === 'function' ? await listDolls() : []; } catch (e) {}
+        if (!rq('isPick')) return;
+        let cur = -1, shot = '';
+        const pick = i => { cur = i; shot = ''; rq('isUse').disabled = true; rq('isSnap').disabled = false; rq('isSnap').textContent = '📷 찰칵';
+            rq('isPick').querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+            const st = rq('isStudio'); st.querySelectorAll('img').forEach(x => x.remove()); const im = new Image(); im.alt = ''; im.src = dollDataUrl(L[i].doll, { bg: false, crop: true, pfx: 'isp' + i }); st.prepend(im); };
+        if (!L.length) { rq('isPick').innerHTML = `<small>아직 만든 인형돌이 없어요 · 사진 없이 발급할 수 있어요<br>(🧸 ${TXT.dollShop}에서 만들면 재발급으로 사진을 넣을 수 있어요)</small>`; rq('isUse').disabled = false; rq('isUse').textContent = '사진 없이 할게요'; }
+        else { rq('isPick').innerHTML = L.slice(0, 12).map((e, i) => `<button type="button"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'isk' + i })}"></button>`).join(''); rq('isPick').querySelectorAll('button').forEach((b, i) => b.onclick = () => pick(i)); pick(0); }
+        rq('isSnap').onclick = () => {
+            rq('isSnap').disabled = true; let k = 0; const W = ['하나', '둘', '셋'];
+            const t = setInterval(() => {
+                if (!rq('isCount')) return clearInterval(t);
+                if (k < 3) { rq('isCount').textContent = W[k++]; return; }
+                clearInterval(t); rq('isCount').textContent = ''; const f = rq('isFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+                photoOf(rq('isStudio').querySelector('img')).then(u => { shot = u; rq('isUse').disabled = !u; rq('isSnap').disabled = false; rq('isSnap').textContent = '🔁 다시 찍기'; });
+            }, 600);
+        };
+        rq('isUse').onclick = () => { ISS.photo = L.length ? shot : ''; issueFee(re); };
+    }
+    function photoOf(img) {                                                     // 하늘색 배경 + 인형돌 → 작은 그림 한 장 (120 × 150)
+        return new Promise(res => {
+            const go = () => { try {
+                const c = document.createElement('canvas'); c.width = 120; c.height = 150; const g = c.getContext('2d');
+                const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#cfe8fb'); gr.addColorStop(1, '#b6dbf6'); g.fillStyle = gr; g.fillRect(0, 0, 120, 150);
+                const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), h = 162, w = h * ar; g.drawImage(img, (120 - w) / 2, 150 - h * .93, w, h);
+                res(c.toDataURL('image/webp', .85));
+            } catch (e) { res(''); } };
+            if (img && img.complete && img.naturalWidth) go(); else if (img) { img.onload = go; img.onerror = () => res(''); } else res('');
+        });
+    }
+    /* 💗 수수료 : 하트 계산기 → 빼기 */
+    async function issueFee(re) {
+        const n = heartFee();
+        if (!(await heartAsk(n, re ? '🪪 주민증 재발급' : '🪪 주민증 발급'))) return re ? draw() : issuePhoto(false);
+        const r = await heartSpend(n, re ? 'idcard:re' : 'idcard');
+        if (!r || !r.ok) { showMsg(heartErrText(r)); return re ? draw() : issuePhoto(false); }
+        ISS.tid = r.tid; issuePrint(re);
+    }
+    /* 🖨 발급 : 처음 = 이때 서버에 닉네임 (안 되면 하트를 돌려주고 신청서로) */
+    async function issuePrint(re) {
+        wrap(`<div class="is-print"><p class="is-pt">접수됐어요! 주민증을 만들고 있어요 🖨</p><div class="is-printer"><i></i></div><div class="is-bar"><i id="isBar"></i></div></div>`);
+        requestAnimationFrame(() => { const b = rq('isBar'); if (b) b.style.width = '100%'; });
+        const wait = new Promise(r => setTimeout(r, 2400));
+        let r = { ok: true };
+        if (!re) { RS.busy = true; try { r = await fbApi('nick', { nick: ISS.nick }); } catch (e) { r = { ok: false, error: 'net' }; } RS.busy = false; }
+        await wait;
+        if (!r || !r.ok) {
+            if (r && r.error === 'fixed') { nickSet(r.nick); }
+            else { if (ISS.tid) heartRefund(ISS.tid); ISS.tid = '';
+                RS.suggest = (r && r.error === 'taken' && r.suggest) || [];
+                return issueForm(ISS.nick, r && r.error === 'taken' ? '이미 있는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'rule' ? '사용할 수 없는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'banned' ? '주민증을 만들 수 없어요' : '인터넷 연결을 확인해 주세요 · 하트는 돌려드렸어요'); }
+        }
+        if (ISS.photo) lsSet(PHOTO_K, ISS.photo); else if (re) { /* 재발급 사진 없음 = 그대로 */ }
+        if (!re && r.nick) {
+            RS.suggest = []; nickSet(r.nick);
+            try { await fbSignIn(r.ft, r.nick); } catch (e) { console.warn('🔥 새 출입증:', e); }
+            window.dispatchEvent(new CustomEvent('nickset'));
+        }
+        ISS.tid = ''; issueDone(re);
+    }
+    /* 🪪 주민증 받기 */
+    function issueDone(re) {
+        const n = nickNow(), ph = lsGet(PHOTO_K, '');
+        wrap(`<div class="is-done"><div class="is-card"><div class="rs-top">🪪 말랑달콤 주민증</div><div class="is-cbody">
+                ${ph ? `<img class="is-cph" src="${esc(ph)}" alt="증명사진">` : '<div class="is-cph is-none">🙂</div>'}
+                <div class="is-cinfo">${nickHTML(n, 'is-cname')}<span>발급일 ${new Date().toLocaleDateString('ko-KR')}</span></div></div>
+                <div class="is-chief">말랑달콤 주민센터장</div><div class="is-seal">말랑<br>달콤</div><div class="is-shine"></div></div>
+            <p class="is-pt">🎉 ${re ? '주민증을 다시 받았어요!' : '주민증이 나왔어요!'}</p>
+            ${re ? '' : `<p class="rs-note">${esc(n)} 님, <b>말랑달콤 주민</b>이 되신 걸 환영해요!<br>광장에서 만나는 다꾸러들도 모두 같은 말랑달콤 주민이에요. 반갑게 인사해 주세요 ♡</p>`}
+            <button type="button" class="btn btn-primary" id="isFin">확인</button></div>`);
+        rq('isFin').onclick = () => draw();
     }
     /* 🚨 신고 보내기 (주민센터 민원 · 📞 전화기) → 서버 /member action report (report.js) */
     const RP_ERR = { nonick: '그런 닉네임을 찾지 못했어요', self: '나 자신은 신고할 수 없어요', empty: '어떤 일이 있었는지 적어 주세요', many: '오늘은 더 접수할 수 없어요. 내일 다시 해 주세요', banned: '접수할 수 없어요' };
