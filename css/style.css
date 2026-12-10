@@ -4225,6 +4225,6 @@ body:has(.mg-gauge) #customAlertModal { z-index: 10060 !important; }   /* 저장
 .inner-page .page-header.ph-rot { opacity: 0; pointer-events: none; transition: opacity .14s ease; }   /* 🔄 돌아가는 동안 스르륵 사라져요 */
 .page-header { --rot-add: 64px; }
 @media (min-width: 600px) { .inner-page .page-header { min-width: max-content; } }   /* 📅 날짜바는 버튼이 겹칠 만큼 줄어들지 않아요 (좁으면 페이지보다 조금 넓어져도 가운데 그대로 · 도련 12-02 돋보기 · > 겹침) */   /* ↺ ↻ 두 개 자리만큼 날짜바를 더 길게 (도련 12-02 '억지로 끼워 넣지 말고 늘려서') */
-/* ❔ 피처폰 도움말 (도련 12-10 · 이름 줄 오른쪽 끝 · js/fphone.js FP_HELP) */
-.fp-help { border: 1.5px solid #f3a8c2; background: #fff; border-radius: 50%; width: 18px; height: 18px; padding: 0; font-size: 10px; line-height: 1; cursor: pointer; flex: none; }
+/* 📖 피처폰 도움말 (도련 12-10 · 이름 줄 오른쪽 끝 · js/fphone.js FP_HELP) */
+.fp-help { border: 1.2px solid #f3a8c2; background: #fff; border-radius: 999px; padding: 1px 6px; font: inherit; font-size: 9.5px; font-weight: 700; color: #b14a75; line-height: 1.3; cursor: pointer; flex: none; }
 .fp-help:hover { background: #ffe3ee; }

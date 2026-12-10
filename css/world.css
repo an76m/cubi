@@ -34,3 +34,8 @@ body.world-on .desk-top-r { display: none; }
 .mv-seg { display: inline-flex; border: 1.5px solid #f3a8c2; border-radius: 999px; overflow: hidden; background: #fff; }
 .mv-seg button { border: none; background: none; font: inherit; font-size: 12px; padding: 3px 10px; color: #9a7a88; cursor: pointer; }
 .mv-seg button.on { background: #ff9fbd; color: #fff; }
+.mv-help { border: 1.5px solid #f3a8c2; background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; color: #b14a75; cursor: pointer; margin-left: auto; }
+.mv-help:hover { background: #ffe3ee; }
+.mv-help-box { text-align: left; font-size: 13.5px; line-height: 1.55; }
+.mv-help-box > b { display: block; text-align: center; margin-bottom: 6px; color: #b14a75; }
+.mv-help-box p { margin: 8px 0 0; }

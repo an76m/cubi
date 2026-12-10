@@ -1,5 +1,7 @@
 /* 말랑달콤 다이어리 - js/fphone.js
    📞 반짝이 피처폰 메신저 (도련 · 2026-10-14)
+   - 📞 전화기 = 🏪 기본상품점 책상소품 종류 '전화기' (도련 12-10 · js/deskdef.js phone) 를 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 전화기 톡 = 펼치기 (js/deskcustom.js)
+       📞 · ⏻ 아래 '친구등록' · '차단목록' 단추 (폰 몸통) · 이름 줄 오른쪽 끝 '도움말' (FP_HELP)
    - 페이지 옆에 접힌 폴더폰이 놓여 있어요 → 끌어서 옮기고 (위치는 이 기기에 기억) · 누르면 열려요
    - 구글로 로그인한 회원끼리 · 둘 다 다이어리를 켜 둔 동안만 쓰는 1:1 문자 (부재중 · 기록 없음)
    - 닉네임 : 전화기에서 정해요 → 서버 '회원 목록' R 칸 (겹치면 다른 닉네임 추천)
@@ -301,7 +303,7 @@
             const list = fpShown();
             if (fp.sel >= list.length) fp.sel = Math.max(0, list.length - 1);
             const selN = list[fp.sel], selB = selN && fpBlk(selN);
-            return `${tabs}<div class="fp-head"><span>♥ ${fpEsc(fp.nick)}</span><button type="button" class="fp-help" data-a="help" title="피처폰 도움말" aria-label="피처폰 도움말">❔</button></div>
+            return `${tabs}<div class="fp-head"><span>♥ ${fpEsc(fp.nick)}</span><button type="button" class="fp-help" data-a="help" title="피처폰 도움말">도움말</button></div>
                 <div class="fp-list">${list.length ? list.map((n, i) => `<div class="fp-item${i === fp.sel ? ' on' : ''}${fpBlk(n) ? ' fp-blk' : ''}" data-a="sel" data-i="${i}"><span>${fpBlk(n) ? '🚫 ' : ''}${fpEsc(n)}</span>${fpBlk(n) ? '' : `<button type="button" class="fp-mini call" data-a="call" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)}에게 전화">📞</button>`}<button type="button" class="fp-mini" data-a="del" data-n="${fpEsc(n)}" aria-label="${fpEsc(n)} 지우기">✕</button></div>`).join('') : `<div class="fp-dim fp-center">아직 친구가 없어요</div>`}</div>
                 ${selN ? `<div class="fp-row fp-selact">${selB ? `<button type="button" class="fp-btn" data-a="unblk" data-n="${fpEsc(selN)}">🔓 ${fpEsc(selN)} 차단 풀기</button>` : `<button type="button" class="fp-btn" data-a="blk" data-n="${fpEsc(selN)}">🚫 ${fpEsc(selN)} 차단</button>`}</div>` : ''}
                 ${fpErr() === 'quota' ? `<div class="fp-dim">💤 ${FP_QUOTA_MSG}</div>` : fpErr() === 'setup' ? `<div class="fp-dim">🔧 전화 서비스 준비 중이에요</div>` : fpErr() || !fp.on ? `<div class="fp-dim">📶 연결이 불안정해요</div>` : ''}`;
@@ -357,7 +359,7 @@
                 fpToast(hide ? `🙈 ${n} 차단하고 숨겼어요 · 🚫 차단 목록에서 풀 수 있어요` : `🚫 ${n} 차단했어요 · 언제든 풀 수 있어요`); fpRender();
             }
             else if (a === 'blist') { fp.view = 'blist'; fpRender(); }
-            else if (a === 'help') { if (window.showMsg) showMsg(FP_HELP); }   // ❔ 피처폰 도움말 (설정 도움말과 따로 · 도련 12-10)
+            else if (a === 'help') { if (window.showMsg) showMsg(FP_HELP); }   // 📖 피처폰 도움말 (설정 도움말과 따로 · 도련 12-10)
             else if (a === 'unblk') { const n = b.dataset.n, k = b.dataset.k; if (k) { const o = fpBlocks(); delete o[k]; fpSaveBlocks(o); } else fpUnblock(n); fpToast(`🔓 ${/^h:/.test(k || '') ? '이름 숨긴 다꾸러' : n} 차단을 풀었어요`); if (!Object.keys(fpBlocks()).length && fp.view === 'blist') fp.view = 'home'; fpRender(); }
             else if (a === 'unhide') { const n = b.dataset.n; fpUnhide(n); fpToast(`👀 ${n} 목록에 다시 보여요 (🚫 차단은 그대로)`); fpRender(); }
             else if (a === 'call') fpCall(b.dataset.n);
@@ -511,7 +513,7 @@
         }
         window.addEventListener('fbauth', fpAuthed);
         function fpSync() {
-            const show = isCoverOpen && fpUsable() && (typeof ftOn !== 'function' || ftOn('fphone'));
+            const show = isCoverOpen && fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));
             if (!show) {
                 if (fp.el && !fp.el.hidden) { fp.el.hidden = true; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
                 return;
@@ -522,6 +524,13 @@
         }
         setInterval(fpSync, 1500);
         window.fpSync = fpSync;
+        /* 📞 전화기 = 🏪 기본상품점 책상소품 (도련 12-10) : 소품 종류 phone (js/deskdef.js) 을 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 전화기 톡 = 펼치기 */
+        function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
+        window.fpOpenFromDesk = () => {
+            fpSync();
+            if (fp.el && !fp.el.hidden) return fpSetOpen(true);
+            if (window.showMsg) showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');
+        };
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['fphone'] = true;

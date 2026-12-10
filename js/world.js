@@ -443,11 +443,11 @@
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
             const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
-            box.innerHTML = `<div class="mv-opts-t">🧸 인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">❔</button>`;
+            box.innerHTML = `<div class="mv-opts-t">🧸 인형돌 설정</div>${seg('🏷 닉네임', !wdHidden(), 'nick1', 'nick0', '보이기', '숨기기')}${seg('🎀 인형돌', wdDollOn(), 'doll1', 'doll0', '내 인형', '임시 인형돌')}${seg('🚫 차단한 사람 표시', wdMarkOn(), 'mark1', 'mark0', '켜기', '끄기')}<button type="button" class="mv-help" data-o="help" title="인형돌 설정 도움말">도움말</button>`;
             box.onclick = e => {
                 const o = (e.target.closest('[data-o]') || {}).dataset; if (!o || !o.o) return;
                 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (er) {} };
-                if (o.o === 'help') { if (window.showMsg) showMsg(WD_OPT_HELP); return; }   // ❔ 광장 옵션 도움말 (설정 도움말과 따로 · 도련 12-10)
+                if (o.o === 'help') { if (window.showMsg) showMsg(WD_OPT_HELP); return; }   // 📖 인형돌 설정 도움말 (설정 도움말과 따로 · 도련 12-10)
                 if (o.o === 'nick1' || o.o === 'nick0') { set(WD_HIDE, o.o === 'nick0' ? '1' : '0'); S.me.name = wdName(); wdHidePaint(); }
                 if (o.o === 'doll1' || o.o === 'doll0') { set(WD_DOLL, o.o === 'doll1' ? '1' : '0'); if (o.o === 'doll1' && !S.dollDone && S.built) myDoll().then(() => { if (S.on) send(meMsg()); }); else meLook(); }
                 if (o.o === 'mark1' || o.o === 'mark0') set(WD_MARK, o.o === 'mark1' ? '1' : '0');
