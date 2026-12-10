@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612102346">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612102347">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612102346', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612102347', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=0123dced96">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
-    <link rel="stylesheet" href="css/world.css?v=6105ec5182">   <!-- 🌳 말랑 광장 (임시 2.5D · js/world.js) -->
+    <link rel="stylesheet" href="css/world.css?v=d1ce3be70d">   <!-- 🌳 말랑 광장 (임시 2.5D · js/world.js) -->
     <link rel="stylesheet" href="css/deskgd.css?v=aae2597c9c">   <!-- 🪑 책상 모드 문구 (js/deskgd.js) -->
     <link rel="stylesheet" href="css/gdtry.css?v=7a80beeb95">   <!-- 🏪 문구 사용해보기 가상 연습장 (js/gdtry.js) -->
     <link rel="stylesheet" href="css/craft.css?v=a66e7fec0c">
@@ -673,7 +673,7 @@
     <div class="modal" id="moveModal">
         <div class="modal-content">
             <div class="modal-title mt-bar"><button class="mt-btn mt-back" id="moveSetBtn" type="button" onclick="closeModal('moveModal'); deskLeave(); openSettingsMenu()" aria-label="설정 메뉴">설정</button><span class="mt-text">장소</span><button class="mt-btn mt-x" type="button" onclick="closeModal('moveModal')" aria-label="닫기">✕</button></div>
-            <div class="mv-opts" id="mvOpts"></div>
+            <div class="mv-walk" id="mvWalk"></div><div class="mv-opts" id="mvOpts"></div>
             <div class="svc-cats">
                 <button style="--mv-c: #fbeedc" class="svc-cat" type="button" id="moveRoom" data-place="room" data-walk="home" onclick="closeModal('moveModal'); deskGoRoom()"><span class="svc-cat-icon">🚪</span><b>내 방</b><small>책상으로 돌아가기</small></button>   <!-- 🏪 가게 안에서 열면 이 칸 (js/desk.js deskMoveOpen) -->
                 <button style="--mv-c: #fde8ef" class="svc-cat" type="button" id="moveShop" data-place="shop" data-walk="shop" onclick="closeModal('moveModal'); deskLeave(); deskRun('shop')"><span class="svc-cat-icon">🏪</span><b>기본상품점</b><small>스티커 · 소품 받기</small></button>
@@ -866,7 +866,7 @@
     <script src="js/boothroom.js?v=c813751105"></script>   <!-- 📸 포토부스 거리 : LED 간판 · 브라운관 · 커튼 = 포토부스 -->
     <script src="js/calroom.js?v=50508a28e9"></script>   <!-- 📅 달력 : 출석 · 생리 · D-day 한 장 (💻 📲) -->
     <script src="js/postroom.js?v=2157ede621"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
-    <script src="js/world.js?v=f3adb31192"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
+    <script src="js/world.js?v=a7bb240ae4"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
     <script src="js/deskgd.js?v=70ca71763a"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
     <script src="js/desktape.js?v=f706bb2c31"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
