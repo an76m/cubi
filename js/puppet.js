@@ -133,7 +133,7 @@
               <div class="modal-content ps-box">
                 <div class="modal-title">🎭 인형극</div>
                 <div id="psListPane">
-                  <p class="ps-tip">내 인형돌들이 배우가 되어 짧은 이야기를 연기해요.<br>장면마다 배경 · 자리 · 대사를 정하면 막이 열리고 공연이 시작돼요!</p>
+                  <p class="ps-tip">내 인형돌이 배우가 되어 짧은 이야기를 연기해요.<br>장면마다 배경 · 자리 · 대사를 정하면 막이 열리고 공연이 시작돼요!</p>
                   <div class="ps-top-btns">
                     <button type="button" class="btn btn-primary" id="psNewBtn">➕ 새 인형극 만들기</button>
                     <button type="button" class="btn" id="psOpenFile">📂 파일 불러오기</button>
@@ -164,7 +164,7 @@
                     <button type="button" class="btn" id="psBack">◀ 목록</button>
                   </div>
                 </div>
-                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← 인형돌방</button>
+                <button class="btn ps-close" type="button" onclick="closePuppetShow()">닫기</button><button class="btn" type="button" onclick="dollBack('puppetShow', closePuppetShow)">← 인형돌 공방</button>
               </div>
             </div>
             <div class="ps-play" id="psPlay" hidden>
@@ -321,7 +321,7 @@
                 pzq('psDolls').innerHTML = (list.length || inCast.length) ?
                     list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(e.doll.name || '인형돌')}</small></button>`).join('') +
                     inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(PS.show.cast[ci].doll.name || '인형돌')} 🎭</small></button>`).join('')
-                    : '<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌방에서 배우를 만들어 주세요!</div>';
+                    : '<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌 공방에서 배우를 만들어 주세요!</div>';
                 PS.dollList = list;
                 return;
             }
@@ -465,7 +465,7 @@
             if (f.size > 8e6) { showMsg('인형극 파일이 너무 커요.'); return; }
             f.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (x) {}
-                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>👧 인형돌방의 📂 인형돌 불러오기로 넣어 주세요.'); return; }
+                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>👧 인형돌 공방의 📂 인형돌 불러오기로 넣어 주세요.'); return; }
                 const show = o && o.malang_show ? psClean(o) : null;
                 if (!show) { showMsg('⚠ 말랑달콤 인형극 파일이 아니에요.'); return; }
                 if (!show.title) show.title = '받은 인형극';

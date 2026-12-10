@@ -93,7 +93,7 @@
                     <button class="btn" type="button" id="dmvBack">◀ 다른 인형돌</button>
                   </div>
                 </div>
-                <button class="btn dmv-close" type="button" onclick="closeDollMove()">닫기</button><button class="btn" type="button" onclick="dollBack('dollMove', closeDollMove)">← 인형돌방</button>
+                <button class="btn dmv-close" type="button" onclick="closeDollMove()">닫기</button><button class="btn" type="button" onclick="dollBack('dollMove', closeDollMove)">← 인형돌 공방</button>
               </div>
             </div>`;
             document.body.appendChild(wrap.firstElementChild);
@@ -164,8 +164,8 @@
             catch (e) { if (!ktShown(grid)) return; grid.innerHTML = '<div class="doll-empty">⚠ 인형돌을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'; return; }
             grid.innerHTML = '';
             if (!list.length) {
-                grid.innerHTML = '<div class="doll-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌방에서 인형돌을 만들어 주세요!</div>';
-                const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '👧 인형돌방으로 가기';
+                grid.innerHTML = '<div class="doll-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌 공방에서 인형돌을 만들어 주세요!</div>';
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '👧 인형돌 공방으로 가기';
                 b.style.cssText = 'grid-column:1/-1;justify-self:center;';
                 b.onclick = () => { closeModal('dollMove'); openDollPicker(); };
                 grid.appendChild(b);
