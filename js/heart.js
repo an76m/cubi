@@ -9,6 +9,7 @@
    - 💗 사기 전 = 하트 계산기 heartAsk (도련 12-08 '실수가 아닌지 확인 버튼을 하트 정보와 붙였어요') : 가진 하트 − 쓸 하트 = 남을 하트 · ❤확인 / 취소 · 살 때마다 늘 떠요
        ❤확인 = 숫자가 남을 하트로 바뀌고 1초 안에 사라져요 (받기를 기다리지 않아요 · 다 못 받았으면 게이지) · 모자라면 확인이 흐려지고 '하트가 n개 모자라요'
        계산기가 떠 있는 동안 상품을 미리 받아 둬요 (pre · 메모리에만 · 취소 = 버려요 · js/basket.js shPre)
+   - 📒 하트 기록 (도련 12-11 👛 지갑) : 지갑 g = [[시각, ±n, 이름] …] 최근 40줄 · heartLog() → js/wallet.js · 💗 알약 톡 = 👛 지갑 열기
    - 🧩 틀 하나 : 값표 HEART_PRICE (여기 한 곳) · 지갑 heartStatus · heartStamp · heartSpend · heartRefund · heartAdd · 보이기 heartSet · 계산기 heartAsk · 놀이 heartUse (값 HEART_PRICE.play) */
 (function () {
     /* ---------- 💗 값표 (한 자리 · 도련 12-08 · 종류 = 기본상품점 칸 SH_KINDS · 안쪽 = 소품 종류 · 문구 종류 · 다이어리 종류) ---------- */
@@ -38,9 +39,15 @@
     function wLoad() {                                                           // 없으면 (처음 · 말랑달콤 폴더를 지웠어요 · 누가 고쳤어요) = 50개 · 새 씨앗
         if (!ready()) return null;
         const o = typeof vaultGet === 'function' ? vaultGet(HEART_KEY, !dv().guest) : null;
-        if (o && typeof o === 'object' && typeof o.s === 'string' && Number.isFinite(+o.n)) return { n: Math.max(0, Math.floor(+o.n)), last: String(o.last || ''), hit: !!o.hit, s: o.s };
-        return { n: START, last: '', hit: false, s: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) };
+        if (o && typeof o === 'object' && typeof o.s === 'string' && Number.isFinite(+o.n)) return { n: Math.max(0, Math.floor(+o.n)), last: String(o.last || ''), hit: !!o.hit, s: o.s, g: Array.isArray(o.g) ? o.g.slice(-LOG_MAX) : [] };
+        return { n: START, last: '', hit: false, s: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), g: [[Date.now(), START, '🎁 처음 하트']] };
     }
+    const LOG_MAX = 40;
+    const wLog = (w, d, name) => { w.g = (w.g || []).concat([[Date.now(), d, String(name || '').slice(0, 30)]]).slice(-LOG_MAX); };
+    /* 📒 기록 이름 : 'idcard' · 'idcard:re' · 'seal:하트 스티커' · 'gacha:🎁 캡슐' → 보기 좋은 이름 */
+    const KIND_NAME = { idcard: '🪪 주민증 발급', 'idcard:re': '🪪 주민증 재발급', gacha: '🎁 캡슐', claw: '🕹 인형뽑기', booth: '📸 포토부스', dream: '🔮 꿈해몽', fortune: '🔮 포춘카드', tojeong: '🔮 토정비결', psy: '🔮 심리테스트', name: '🔮 이름풀이' };
+    const logName = what => { what = String(what || ''); if (KIND_NAME[what]) return KIND_NAME[what]; const i = what.indexOf(':'), k = i < 0 ? what : what.slice(0, i), x = i < 0 ? '' : what.slice(i + 1); return x ? (KIND_NAME[k] && !/^\p{Extended_Pictographic}/u.test(x) ? KIND_NAME[k].split(' ')[0] + ' ' + x : x) : (KIND_NAME[k] || '🏪 기본상품점'); };
+    function heartLog() { const w = wLoad(); return w ? w.g.slice().reverse() : null; }
     function wSave(w) { if (typeof vaultPut === 'function') vaultPut(HEART_KEY, w, !dv().guest); }
     /* 🤫 그 달 숨은 날 3개 = 씨앗 + 그 달 계산 (늘 같은 답 · 달마다 · 사람마다 달라요 · 저장 안 해요) */
     function hiddenDays(seed, ym) {
@@ -58,7 +65,7 @@
         const t = today();
         if (w.last === t) return { ok: true, hit: w.hit, add: w.hit ? HIDDEN : DAY, coins: w.n, again: true };
         const hit = hiddenDays(w.s, t.slice(0, 7)).includes(+t.slice(8)), add = hit ? HIDDEN : DAY;
-        w.last = t; w.hit = hit; w.n += add; wSave(w); heartSet(w.n, add);
+        w.last = t; w.hit = hit; w.n += add; wLog(w, add, '📅 출석 도장'); wSave(w); heartSet(w.n, add);
         return { ok: true, hit, add, coins: w.n };
     }
     const PAID = new Map();                                                      // 영수증 = 이 창에서만 (돌려주기 한 번)
@@ -67,14 +74,14 @@
         if (window.shopTryOn && shopTryOn()) return { ok: false, error: 'try' };
         const w = wLoad(); if (!w) return { ok: false, error: 'login' };
         if (w.n < n) return { ok: false, error: 'noheart', coins: w.n };
-        w.n -= n; wSave(w); heartSet(w.n);
+        w.n -= n; wLog(w, -n, logName(what)); wSave(w); heartSet(w.n);
         const tid = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); PAID.set(tid, n);
         return { ok: true, tid, coins: w.n };
     }
-    async function heartRefund(tid) { const n = PAID.get(tid); if (!n) return; PAID.delete(tid); heartAdd(n); }   // 받기가 안 됐어요 → 돌려줘요 (한 번만)
-    function heartAdd(n, pop) {                                                  // 💝 주인 선물 · 돌려주기
+    async function heartRefund(tid) { const n = PAID.get(tid); if (!n) return; PAID.delete(tid); heartAdd(n, false, '↩ 돌려받았어요'); }   // 받기가 안 됐어요 → 돌려줘요 (한 번만)
+    function heartAdd(n, pop, name) {                                            // 💝 주인 선물 · 돌려주기
         n = Math.floor(+n || 0); if (n < 1) return; const w = wLoad(); if (!w) return;
-        w.n += n; wSave(w); heartSet(w.n, pop ? n : 0);
+        w.n += n; wLog(w, n, name || '💝 선물'); wSave(w); heartSet(w.n, pop ? n : 0);
     }
     const HEART_ERR = {
         noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 3개</small>`,
@@ -89,9 +96,9 @@
         let b = document.getElementById('heartPill');
         if (!b && document.body) {
             b = document.createElement('button'); b.type = 'button'; b.id = 'heartPill'; b.className = 'ht-pill'; b.hidden = true;
-            b.setAttribute('aria-label', '내 하트');
-            b.innerHTML = '<i class="ht-h"></i><b class="ht-n">0</b>';
-            b.onclick = () => { if (window.showMsg) showMsg(`💗 하트 <b>${HT.n || 0}개</b><br><small>📅 출석 도장 = 매일 3개<br>🏪 기본상품점 · 🎁 문방구 캡슐기계에서 써요</small>`); };
+            b.setAttribute('aria-label', '내 지갑');
+            b.innerHTML = '<i class="ht-h"></i><b class="ht-n">0</b><span class="ht-wal" aria-hidden="true">👛</span>';
+            b.onclick = () => { if (window.walletOpen) walletOpen(); };   // 👛 지갑 (js/wallet.js · 도련 12-11)
             document.body.appendChild(b);
         }
         return b;
@@ -167,7 +174,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 
-    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartNow: () => HT.n });
+    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

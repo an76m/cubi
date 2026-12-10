@@ -55,7 +55,7 @@
         if (rq('rsRe')) rq('rsRe').onclick = () => issuePhoto(true);
     }
     /* ---------- 📝 주민증 발급 (도련 12-11) ---------- */
-    const PHOTO_K = 'malang_id_photo', CQ = '닉네임은 바꿀 수 없어요';
+    const PHOTO_K = 'malang_id_photo', DATE_K = 'malang_id_date', CQ = '닉네임은 바꿀 수 없어요';
     const ISS = { nick: '', photo: '', tid: '' };
     const wrap = h => { const w = rq('rsPop').querySelector('.rs-wrap'); w.innerHTML = h; return w; };
     function issueForm(nick, err) {
@@ -151,7 +151,8 @@
                 RS.suggest = (r && r.error === 'taken' && r.suggest) || [];
                 return issueForm(ISS.nick, r && r.error === 'taken' ? '이미 있는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'rule' ? '사용할 수 없는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'banned' ? '주민증을 만들 수 없어요' : '인터넷 연결을 확인해 주세요 · 하트는 돌려드렸어요'); }
         }
-        if (ISS.photo) lsSet(PHOTO_K, ISS.photo); else if (re) { /* 재발급 사진 없음 = 그대로 */ }
+        if (ISS.photo) lsSet(PHOTO_K, ISS.photo);
+        lsSet(DATE_K, ymd(new Date()));                                         // 🪪 발급일 (👛 지갑 · js/wallet.js)
         if (!re && r.nick) {
             RS.suggest = []; nickSet(r.nick);
             try { await fbSignIn(r.ft, r.nick); } catch (e) { console.warn('🔥 새 출입증:', e); }
@@ -159,12 +160,13 @@
         }
         ISS.tid = ''; issueDone(re);
     }
+    const idDay = () => { const d = lsGet(DATE_K, ''); return d ? d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1. $2. $3.') : ''; };
     /* 🪪 주민증 받기 */
     function issueDone(re) {
         const n = nickNow(), ph = lsGet(PHOTO_K, '');
         wrap(`<div class="is-done"><div class="is-card"><div class="rs-top">🪪 말랑달콤 주민증</div><div class="is-cbody">
                 ${ph ? `<img class="is-cph" src="${esc(ph)}" alt="증명사진">` : '<div class="is-cph is-none">🙂</div>'}
-                <div class="is-cinfo">${nickHTML(n, 'is-cname')}<span>발급일 ${new Date().toLocaleDateString('ko-KR')}</span></div></div>
+                <div class="is-cinfo">${nickHTML(n, 'is-cname')}<span>발급일 ${idDay()}</span></div></div>
                 <div class="is-chief">말랑달콤 주민센터장</div><div class="is-seal">말랑<br>달콤</div><div class="is-shine"></div></div>
             <p class="is-pt">🎉 ${re ? '주민증을 다시 받았어요!' : '주민증이 나왔어요!'}</p>
             ${re ? '' : `<p class="rs-note">${esc(n)} 님, <b>말랑달콤 주민</b>이 되신 걸 환영해요!<br>광장에서 만나는 다꾸러들도 모두 같은 말랑달콤 주민이에요. 반갑게 인사해 주세요 ♡</p>`}
@@ -218,7 +220,7 @@
         if (await showAsk('🪪 닉네임이 말랑달콤 규칙에 맞지 않아 지워졌어요.<br>주민센터에서 새 닉네임을 정해 주세요.', '🏛 주민센터 가기', '나중에')) openResident();
     }
     window.addEventListener('fbauth', () => { const el = rq('rsPop'); if (el && !el.hidden && !RS.busy) draw(); });
-    window.openResident = openResident; window.closeResident = closeResident; window.residentGone = residentGone; window.nickHTML = nickHTML; window.reportPick = reportPick; window.reportSend = reportSend;
+    window.openResident = openResident; window.closeResident = closeResident; window.residentGone = residentGone; window.nickHTML = nickHTML; window.idDay = idDay; window.reportPick = reportPick; window.reportSend = reportSend;
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
