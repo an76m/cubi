@@ -17,10 +17,10 @@
        인형 그림은 키 96px 작은 그림 (9KB 까지) · 묶음 b { m: [[id, x, y, tx, ty, s, f] …] } 도 받아요 (집 PC 서버)
    - 🎉 이벤트 광장 (도련 11-06) : openWorld({ url, name }) = 그 서버로 (집 PC + Cloudflare Tunnel · 도구/광장서버_집PC) · 입구는 notice.json 'ev' (js/service.js evPaint)
        서버가 looks (이벤트옷 그림 주소) 를 주면 인형 대신 그 옷 (l = 몇 번 옷) · 나가면 내 인형으로 돌아와요
-   - 👭 광장 옵션 (도련 12-10 · 장소 창 맨 위 · wdOptsPaint) : 🏷 닉네임 보이기 | 숨기기 (malang_wd_hide) · 🧸 캐릭터 내 인형 | 임시 캐릭터 (malang_wd_doll · 처음엔 모두 임시) · 🚫 차단한 사람 표시 켜기 | 끄기 (malang_wd_blkmark)
-       🧸 임시 캐릭터 = 분홍 원피스 · 갈색 머리 여자 아이 하나 (TMP_SVG · 말랑 거리 시안 캐릭터) · 그림이 없는 다꾸러도 이 모습
+   - 👭 광장 옵션 (도련 12-10 · 장소 창 맨 위 · wdOptsPaint) : 🏷 닉네임 보이기 | 숨기기 (malang_wd_hide) · 🎀 인형돌 내 인형 | 임시 인형돌 (malang_wd_doll · 처음엔 모두 임시) · 🚫 차단한 사람 표시 켜기 | 끄기 (malang_wd_blkmark)
+       🎀 임시 인형돌 = 분홍 원피스 · 갈색 머리 여자 아이 하나 (TMP_SVG · 말랑 거리 시안 캐릭터) · 그림이 없는 다꾸러도 이 모습
    - 🚫 광장 차단 (도련 12-10) : 사람 톡 → 🚫 차단 · 🔓 차단 풀기 (피처폰과 같은 차단 목록 · window.blkAdd) → me 의 bl 로 서버에 (plaza.js view)
-       나를 차단한 사람에게 나는 = 동물 이름 + 임시 캐릭터 · 내가 차단한 사람 = 이름표에 🚫 (나만 · 이름을 숨겨도) · 서로 말풍선 안 보여요 · 🎉 이벤트 광장(집 PC)은 아직 차단 없음
+       나를 차단한 사람에게 나는 = 이름 없이 + 임시 인형돌 · 내가 차단한 사람 = 이름표에 🚫 (나만 · 이름을 숨겨도) · 서로 말풍선 안 보여요 · 🎉 이벤트 광장(집 PC)은 아직 차단 없음
    - 닫기 없음 = 오른쪽 위 '이동' (다른 장소처럼) · Esc = 내 방
    - 🚶 걸어서 가기 (도련 12-10) : 장소 창에서 가게를 고르면 = 거리에서 내 인형이 그 가게 문까지 걸어가서 → 들어가요 (그 가게 화면)
        출발 = 지금 있는 가게 문 앞 · 광장이면 지금 자리 · 그 밖 (내 방 · 달력 …) = 🏠 화면 아래에서 올라와요 (앞 길 끝 · 도련 12-10 대문 없이) · 🚪 내 방 = 그 길로 걸어가 화면 아래로 내려가서 책상
@@ -66,7 +66,7 @@
         async function myDoll() {
             if (!S.mq) { const i = await load(TMP_URL); if (i) { S.mq = person({ img: i, ar: 25 / 35 }); pRas(S.mq); } }   // 🧸 임시 캐릭터 먼저 (🚶 인형이 늦어도 · 그림이 없는 다꾸러도 이 모습)
             let nick = ''; try { nick = typeof nickGet === 'function' ? nickGet() : ''; } catch (e) {}
-            S.me.real = nick || '다꾸러'; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 '다꾸러' · js/resident.js)
+            S.me.real = nick || ''; S.me.name = wdName();   // 🪪 이름 = 주민증 닉네임 (서버도 같은 이름을 붙여요 · 없으면 이름 없음 · 임시 닉네임은 없어요 = 남의 닉네임과 겹칠 수 있어서 · 도련 12-10 · js/resident.js)
             if (!wdDollOn()) { meLook(); return; }                              // 🧸 처음엔 임시 캐릭터 (내 인형을 고르면 그때 만들어요)
             let D = null;
             try { const L = typeof listDolls === 'function' ? await Promise.race([listDolls(), new Promise(r => setTimeout(() => r([]), 4000))]) : []; if (L && L[0]) { D = L[0].doll; } } catch (e) { console.warn('🌳 인형', e); }
@@ -255,7 +255,8 @@
             const ty = p.y - CH_H - hop - 10;
             if (p.dev && DEV_IMG.complete && DEV_IMG.naturalWidth) { const bh = 30, bw = bh * DEV_IMG.naturalWidth / DEV_IMG.naturalHeight; g.drawImage(DEV_IMG, p.x - bw / 2, ty - bh / 2, bw, bh); return; }
             g.font = '800 15px "Pretendard", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-            const bk = p.blk && wdMarkOn(), nm = bk ? '🚫 ' + p.name : p.name;   // 🚫 내가 차단한 사람 (나만 보여요 · 옵션)
+            const bk = p.blk && wdMarkOn(), nm = bk ? ('🚫 ' + p.name).trim() : p.name;   // 🚫 내가 차단한 사람 (나만 보여요 · 옵션 · 이름이 없어도 🚫 는 보여요)
+            if (!nm) return;                                                     // 이름 없음 (숨김 · 닉네임을 안 만듦) = 이름표 없이
             const tw = g.measureText(nm).width + 18;
             g.fillStyle = p.me ? 'rgba(255,214,226,.95)' : bk ? 'rgba(236,232,236,.95)' : 'rgba(255,255,255,.9)'; rr(g, p.x - tw / 2, ty - 12, tw, 24, 12); g.fill();
             g.fillStyle = p.me ? '#c2457a' : bk ? '#9a8a92' : '#7b5a63'; g.fillText(nm, p.x, ty + 1);
@@ -291,7 +292,7 @@
             const inp = q('wdSayIn'); if (inp) inp.placeholder = !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요';
         }
         const blKeys = () => { try { return window.blkAll ? Object.keys(blkAll()).slice(0, 300) : []; } catch (e) { return []; } };   // 🚫 내 차단 목록 (js/fphone.js)
-        const meMsg = () => ({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, a: S.anon, img: N.myImg, bl: blKeys(), x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
+        const meMsg = () => ({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, img: N.myImg, bl: blKeys(), x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
         const send = o => { try { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
         async function netOpen() {
             if (!online() || !S.on) return;
@@ -343,7 +344,7 @@
             if (!o || !o.id || o.id === N.id) return;
             const old = S.ppl.get(o.id);
             const p = old || person({ id: o.id, x: o.x, y: o.y });
-            Object.assign(p, { name: String(o.n || '다꾸러').slice(0, 12), dev: !!o.d, blk: !!o.b, tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
+            Object.assign(p, { name: String(o.n || '').slice(0, 12), dev: !!o.d, blk: !!o.b, tx: +o.x || 1260, ty: +o.y || 1160, face: o.f === -1 ? -1 : 1 });
             if (!old) { p.x = p.tx; p.y = p.ty; }
             if (o.tx != null) { p.sp = +o.s || 0; if (p.sp > 0) { p.tx = +o.tx; p.ty = +o.ty; } }   // 🧭 걷는 중에 들어왔으면 그 목적지로
             const look = S.looks && o.l != null ? S.looks[o.l] : '';                  // 🎉 이벤트옷 (상품 서버 그림)
@@ -356,7 +357,7 @@
         }
         function netMsg(m) {
             if (!m || typeof m !== 'object') return;
-            if (m.t === 'hi') { N.id = m.id; N.max = m.max; if (m.n) S.me.name = String(m.n).slice(0, 12); S.me.dev = !!m.d; N.st = 'on'; S.ppl.clear(); lookSet(m); (m.ppl || []).forEach(addP); status(); }
+            if (m.t === 'hi') { N.id = m.id; N.max = m.max; S.me.name = String(m.n || '').slice(0, 12); S.me.dev = !!m.d; N.st = 'on'; S.ppl.clear(); lookSet(m); (m.ppl || []).forEach(addP); status(); }
             else if (m.t === 'in' || m.t === 're') { addP(m); status(); }
             else if (m.t === 'go') goApply([m.id, m.x, m.y, m.tx, m.ty, m.s, m.f]);
             else if (m.t === 'b') (Array.isArray(m.m) ? m.m : []).forEach(goApply);     // 📦 묶음 (집 PC 서버)
@@ -428,18 +429,19 @@
         }
 
         /* 화면 */
-        /* 🙈 닉네임 숨기기 (도련 12-09 '부끄러움이 많거나 누가 귀찮게 할 때') : 숨기면 '다꾸러 🐰' 처럼 (들어올 때마다 동물이 바뀌어요) · 이 기기에 기억 */
-        const WD_HIDE = 'malang_wd_hide', WD_ANI = ['🐰', '🐻', '🐱', '🐶', '🐥', '🦊', '🐼', '🐨', '🐹', '🐧'];
+        /* 🙈 닉네임 숨기기 (도련 12-09 '부끄러움이 많거나 누가 귀찮게 할 때') : 숨기면 이름표 없이 (임시 닉네임 없음 = 남의 닉네임과 겹칠 수 있어서 · 도련 12-10) · 이 기기에 기억 */
+        const WD_HIDE = 'malang_wd_hide';
         const wdHidden = () => { try { return localStorage.getItem(WD_HIDE) === '1'; } catch (e) { return false; } };
         const WD_DOLL = 'malang_wd_doll', WD_MARK = 'malang_wd_blkmark';
         const wdDollOn = () => { try { return localStorage.getItem(WD_DOLL) === '1'; } catch (e) { return false; } };   // 🧸 처음엔 임시 캐릭터
         const wdMarkOn = () => { try { return localStorage.getItem(WD_MARK) !== '0'; } catch (e) { return true; } };   // 🚫 처음엔 표시
         /* 👭 광장 옵션 (장소 창 맨 위 · js/desk.js deskMoveOpen 이 불러요) */
-        const WD_OPT_HELP = `<div class="mv-help-box"><b>🧸 인형돌 설정</b>
-            <p><b>🏷 닉네임</b><br>숨기면 광장에서 '다꾸러 🐰' 같은 동물 이름으로 보여요. 들어올 때마다 동물이 바뀌어요.</p>
-            <p><b>🎀 인형돌</b><br>광장에서 나는 인형돌이에요.<br>'내 인형' = 인형방 첫 인형이 내 인형돌이 돼요.<br>'임시 인형돌' = 모두 똑같은 기본 인형돌이에요.</p>
-            <p><b>🚫 차단한 사람 표시</b><br>내가 차단한 사람 이름 앞에 🚫 를 붙여요. 이 표시는 나만 보여요.</p>
-            <p><b>🚫 광장에서 차단하기</b><br>다른 다꾸러를 톡 → 🚫 차단. 차단한 사람에겐 내가 동물 이름과 임시 인형돌로 보이고, 말풍선도 서로 안 보여요. 피처폰 차단 목록에서 언제든 풀 수 있어요.</p></div>`;
+        const WD_OPT_HELP = helpHtml('🧸 인형돌 설정', [
+            ['🏷 닉네임', [['보이기', '광장에서 내 닉네임이 보여요'], ['숨기기', '내 닉네임이 안 보여요 (아무 이름도 안 보여요)'], ['닉네임이 없으면', '아무 이름도 안 보여요 (🏛 주민센터에서 만들어요)']]],
+            ['🎀 인형돌', [['내 인형', '인형방 첫 인형이 내 인형돌이 돼요'], ['임시 인형돌', '모두 똑같은 기본 인형돌이에요']]],
+            ['🚫 차단한 사람 표시', [['켜기', '내가 차단한 사람 이름표에 🚫 가 붙어요 (나만 보여요)'], ['끄기', '🚫 를 붙이지 않아요']]],
+            ['🚫 광장에서 차단하기', [['차단', '다른 다꾸러를 톡 → 🚫 차단'], ['상대에게 나는', '이름 없이 임시 인형돌로 보여요'], ['말풍선', '서로 안 보여요'], ['차단 풀기', '그 다꾸러를 톡 → 🔓 차단 풀기 (피처폰 차단목록에서도 돼요)']]]
+        ]);
         function wdOptsPaint() {
             const box = q('mvOpts'); if (!box) return;
             const seg = (k, on, a, b, ta, tb) => `<div class="mv-opt"><span>${k}</span><div class="mv-seg"><button type="button" class="${on ? 'on' : ''}" data-o="${a}">${ta}</button><button type="button" class="${on ? '' : 'on'}" data-o="${b}">${tb}</button></div></div>`;
@@ -455,9 +457,8 @@
             };
         }
         window.wdOptsPaint = wdOptsPaint;
-        S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)];
-        const wdName = () => wdHidden() ? S.anon : (S.me.real || S.me.name || '다꾸러');
-        function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? `다른 다꾸러에게 '${S.anon}' 으로 보여요 · 누르면 내 이름을 보여요` : '누르면 내 이름을 숨기고 동물 이름으로 보여요'; b.classList.toggle('on', h); } }
+        const wdName = () => wdHidden() ? '' : (S.me.real || '');   // 🙈 숨기면 이름이 안 보여요 (임시 닉네임 없음 · 도련 12-10)
+        function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? '다른 다꾸러에게 내 이름이 안 보여요 · 누르면 내 이름을 보여요' : '누르면 내 이름을 숨겨요 이름으로 보여요'; b.classList.toggle('on', h); } }
         /* 👤 다른 다꾸러 메뉴 (톡) : 🚨 신고 = 까닭 고르기 (js/resident.js) → 서버가 진짜 계정으로 받아요 (🙈 이름 숨김이어도) */
         function wdPersonClose() { const m = q('wdPerson'); if (m) m.remove(); }
         function wdPerson(p) {
@@ -465,11 +466,11 @@
             const m = document.createElement('div'); m.id = 'wdPerson'; m.className = 'wd-person';
             const canBlk = !S.ev && N.st === 'on' && window.blkAdd;              // 🚫 광장 차단 (🎉 이벤트 광장은 아직)
             m.innerHTML = `<b></b><button type="button" class="btn" data-a="rep">🚨 신고</button>${canBlk ? `<button type="button" class="btn" data-a="${p.blk ? 'ublk' : 'blk'}">${p.blk ? '🔓 차단 풀기' : '🚫 차단'}</button>` : ''}<button type="button" class="btn" data-a="x">닫기</button>`;
-            m.querySelector('b').textContent = (p.blk ? '🚫 ' : '') + (p.dev ? '🍭 말랑달콤' : p.name);
+            m.querySelector('b').textContent = ((p.blk ? '🚫 ' : '') + (p.dev ? '🍭 말랑달콤' : p.name)).trim();
             m.onclick = async e => {
                 const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return;
                 wdPersonClose();
-                if (a.a === 'blk') { const nm = htmlEsc(p.dev ? '말랑달콤' : p.name); if (await showMsg(`<b>${nm}</b> 을(를) 차단할까요?<br><span style="font-size:12px;color:#777;">서로 말풍선이 안 보이고, 그 다꾸러에게 나는 이름 모를 임시 인형돌로 보여요.<br>차단한 사람에겐 🚫 가 나만 보이게 붙어요.<br>🔓 언제든 풀 수 있어요 (피처폰 🚫 차단 목록 · 여기서 톡)</span>`, true)) send({ t: 'blk', id: p.id }); return; }
+                if (a.a === 'blk') { const nm = htmlEsc(p.dev ? '말랑달콤' : p.name); if (await showMsg(`${nm ? `<b>${nm}</b> 을(를)` : '이 다꾸러를'} 차단할까요?<br><span style="font-size:12px;color:#777;">서로 말풍선이 안 보이고, 그 다꾸러에게 나는 이름 없이 임시 인형돌로 보여요.<br>차단한 사람에겐 🚫 가 나만 보이게 붙어요.<br>🔓 언제든 풀 수 있어요 (피처폰 🚫 차단 목록 · 여기서 톡)</span>`, true)) send({ t: 'blk', id: p.id }); return; }
                 if (a.a === 'ublk') { send({ t: 'ublk', id: p.id }); return; }
                 if (a.a !== 'rep' || typeof reportPick !== 'function') return;
                 const w = await reportPick(p.dev ? '말랑달콤' : p.name); if (w) send({ t: 'rep', id: p.id, w });
@@ -539,7 +540,7 @@
             const el = build();
             el.classList.add('show'); document.body.classList.add('cal-on', 'world-on');
             S.on = true; S.key = {}; S.goal = null;
-            S.anon = '다꾸러 ' + WD_ANI[Math.floor(Math.random() * WD_ANI.length)]; S.me.name = wdName(); wdHidePaint();   // 숨긴 이름은 들어올 때마다 새 동물
+            S.me.name = wdName(); wdHidePaint();
             S.ev = opt && typeof opt.url === 'string' && /^(https?|wss?):\/\//.test(opt.url) ? { url: opt.url, name: String(opt.name || '🎉 이벤트 광장').slice(0, 30) } : null;   // 🎉 이벤트 광장 (js/service.js openEventWorld)
             const tt = el.querySelector('.wd-title'); if (tt && tt.firstChild) tt.firstChild.textContent = (S.ev ? S.ev.name : '🌳 말랑 광장') + ' ';
             el.classList.toggle('wd-ev', !!S.ev);

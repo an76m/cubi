@@ -96,7 +96,7 @@
     function reportPick(who) {
         return new Promise(res => {
             const el = document.createElement('div'); el.className = 'rs-pop rs-pick';
-            el.innerHTML = `<div class="rs-box"><div class="rs-head"><b>🚨 ${esc(who)} 신고</b><button type="button" class="rs-x" aria-label="닫기">✕</button></div>
+            el.innerHTML = `<div class="rs-box"><div class="rs-head"><b>🚨 ${who ? esc(who) + " " : ""}신고</b><button type="button" class="rs-x" aria-label="닫기">✕</button></div>
                 <p class="rs-note">어떤 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>신고한 사람은 상대에게 알려지지 않아요.</p>
                 <div class="rs-picks">${RP_WHY.map(w => `<button type="button" class="btn" data-w="${w}">${w}</button>`).join('')}</div></div>`;
             const done = w => { el.remove(); res(w); };

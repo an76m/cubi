@@ -329,3 +329,9 @@ function idbKV(name) {
 }
 window.idbKV = idbKV;
 
+
+/* 📖 도움말 틀 하나 (도련 12-10 '이야기처럼 이어 쓰지 말고 · 닉네임 보이기 - 설명 · 닉네임 숨기기 - 설명 · 모든 도움말은 이렇게') : 묶음 제목 + 한 줄에 하나 '이름 - 설명'
+   helpHtml('제목', [['묶음 제목', [['이름', '설명'], …]], …]) → showMsg 에 넣어요 (인형돌 설정 js/world.js · 피처폰 js/fphone.js) · 모양 = css/style.css .hp-* */
+function helpHtml(title, groups) {
+    return `<div class="hp-box"><div class="hp-t">${title}</div>${groups.map(([h, rows]) => `<div class="hp-g"><b>${h}</b>${rows.map(([k, v]) => `<div class="hp-r"><span>${k}</span><i>-</i><em>${v}</em></div>`).join('')}</div>`).join('')}</div>`;
+}
