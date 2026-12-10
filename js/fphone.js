@@ -418,8 +418,7 @@
             return c.big && fpOk4(P.scr) && P.keys && typeof P.keys === 'object' ? { id, big: c.big, scr: P.scr.map(Number), keys: P.keys } : null;
         }
         function fpDress(A) {                                                   // 그 전화기 상품의 그림 · 화면 · 단추 자리
-            if (fp.artId === A.id) return; fp.artId = A.id;
-            fpq('.fp-art').src = A.big;
+            if (fp.dressed === A.id) return; fp.dressed = A.id;
             const [l, t, r, b] = A.scr, sc = fpq('.fp-screen'); Object.assign(sc.style, { left: l + '%', top: t + '%', width: (r - l) + '%', height: (b - t) + '%' });
             fpq('.fp-keys').innerHTML = Object.keys(FP_KEYS).filter(k => fpOk4(A.keys[k])).map(k => { const [x0, y0, x1, y1] = A.keys[k].map(Number); return `<button type="button" class="fp-k" data-k="${k}" aria-label="${FP_KEYS[k]}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></button>`; }).join('');
         }
@@ -428,9 +427,8 @@
             fpBuild();
             const A = fpArt(src);
             if (!A) { if (!noMsg && window.showMsg) showMsg('📞 이 전화기는 아직 준비 중이에요'); return; }
+            if (fp.artId !== A.big) { if (fp.artLoad) return; fp.artLoad = true; artInto(fpq('.fp-art'), A.big).then(ok => { fp.artLoad = false; if (ok) { fp.artId = A.big; fpShow(src, noMsg); } else if (!noMsg && window.showMsg) showMsg('📞 이 전화기는 아직 준비 중이에요'); }); return; }   // 🎨 그림을 받은 뒤
             fpDress(A);
-            const img = fpq('.fp-art');
-            if (!(img.complete && img.naturalWidth)) { img.addEventListener('load', () => fpShow(src, noMsg), { once: true }); return; }
             fp.el.hidden = false; fp.h = fpq('.fp-opened').offsetHeight || 430;
             fp.open = true; fp.src = src || null;
             const k = fpFit(), S = fpQuiet() ? null : fpFrom(fp.src);
@@ -456,7 +454,7 @@
             if (fp.el) return;
             const el = document.createElement('div');
             el.id = 'fpPhone'; el.className = 'fp-phone'; el.hidden = true;
-            el.innerHTML = `<div class="fp-opened"><img class="fp-art" alt="" draggable="false"><div class="fp-keys"></div><div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
+            el.innerHTML = `<div class="fp-opened"><div class="fp-art"></div><div class="fp-keys"></div><div class="fp-screen"><div class="fp-bar"><span>📶</span><span class="fp-bar-nick"></span><span>▮▮▮</span></div><div class="fp-body"></div><div class="fp-toast" hidden></div></div>
                 <button type="button" class="fp-fold" aria-label="피처폰 접기">⌄</button></div>`;
             document.body.appendChild(el); fp.el = el;
             el.addEventListener('click', e => {

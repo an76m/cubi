@@ -5,6 +5,7 @@
    - 화면(LCD) = 쓰는 글씨 · 글꼴 · 크기 · 색 · 테두리 · 한/영 · 글자 수 / 기능 키 = 글꼴 · 크기 · 색 · 테두리 · 전체 지움 / 자판 = 한글(두벌식 · 글자가 모여요) · 영어 · 숫자 기호
      💻 키보드로 쳐도 돼요 (숨은 입력칸 · 한글 입력기 그대로) · 📱 📲 = 화면 자판만 (기기 키보드가 안 올라와요)
    - 🖨 인쇄 = 오른쪽 손잡이 틈에서 라벨이 찌이익 나와요 → 📌 다이어리에 붙이기 · 💾 씰스티커로 저장 · ✏️ 다시 쓰기
+   - 🎨 기계 모습 = 상품 폴더 크게.* + 속성 소품.mach (도련 12-10 · 앱 코드에 기계 그림 없음 · 자판 키 · 화면 글씨만 앱이 그려요)
    - 그림 · 저장 = 예전 글씨 스티커와 같아요 (js/stickermaker.js smTextApi · 🏷️ 씰스티커 · 하얀 테두리 · 🗄️ 서랍 내가만든) */
     (function () {
         const MAXN = 12;
@@ -117,21 +118,16 @@
                 <img class="lbm-fly" id="lbmFly" alt="" draggable="false">
                 <div class="lbm-wrap" id="lbmWrap">
                   <div class="lbm-mach" id="lbmMach">
-                    <div class="lbm-handle"><i class="lbm-slit"></i></div>
+                    <div class="lbm-art" id="lbmArt"></div>
                     <div class="lbm-out" id="lbmOut"><div class="lbm-tape"><img id="lbmOutImg" alt="" draggable="false"></div></div>
                     <div class="lbm-body">
-                      <div class="lbm-head">
-                        <div class="lbm-brand"><b>라벨기</b><small>글씨 스티커 만들기</small></div>
-                        <div class="lbm-lcd" id="lbmLcd">
-                          <div class="lbm-st"><span id="lbmF"></span><span id="lbmS"></span><i id="lbmC"></i><span id="lbmB">테두리</span><span id="lbmM"></span></div>
-                          <div class="lbm-line"><div class="lbm-txt" id="lbmTxt"></div></div>
-                          <div class="lbm-n" id="lbmN"></div>
-                        </div>
-                        <div class="lbm-pw"><button type="button" class="lbm-k lbm-k-off" id="lbmOff" aria-label="닫기">⏻<small>끄기</small></button></div>
+                      <div class="lbm-lcd" id="lbmLcd">
+                        <div class="lbm-st"><span id="lbmF"></span><span id="lbmS"></span><i id="lbmC"></i><span id="lbmB">테두리</span><span id="lbmM"></span></div>
+                        <div class="lbm-line"><div class="lbm-txt" id="lbmTxt"></div></div>
+                        <div class="lbm-n" id="lbmN"></div>
                       </div>
-                      <div class="lbm-fn">
-                        <button type="button" class="lbm-k lbm-k-f" data-k="font">글꼴</button><button type="button" class="lbm-k lbm-k-f" data-k="size">크기</button><button type="button" class="lbm-k lbm-k-f" data-k="color">색</button><button type="button" class="lbm-k lbm-k-f" data-k="border">테두리</button><button type="button" class="lbm-k lbm-k-f lbm-k-clr" data-k="clear">전체 지움</button>
-                      </div>
+                      <button type="button" class="lbm-hit" id="lbmOff" aria-label="끄기"></button>
+                      ${Object.keys(LB_KEYS).map(k => `<button type="button" class="lbm-hit" data-k="${k}" aria-label="${LB_KEYS[k]}"></button>`).join('')}
                       <div class="lbm-kb" id="lbmKb"></div>
                     </div>
                   </div>
@@ -143,7 +139,7 @@
                 </div>
                 <input id="lbmIn" class="lbm-in" maxlength="${MAXN}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="라벨 글씨">`;
             document.body.appendChild(el);
-            const press = e => { const b = e.target.closest('.lbm-k[data-k]'); if (!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 110); key(b.dataset.k); };   // 누르자마자 (💻 입력칸 초점이 그대로)
+            const press = e => { const b = e.target.closest('[data-k]'); if (!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 110); key(b.dataset.k); };   // 누르자마자 (💻 입력칸 초점이 그대로)
             el.querySelector('.lbm-body').addEventListener('pointerdown', press);
             lq('lbmOff').onclick = () => close();
             lq('lbmBack').onclick = () => { if (!L.busy) close(); };
@@ -158,16 +154,28 @@
         }
         /* 📐 기계 크기 (--u = 기계 너비의 1%) */
         function fit() {
-            const W = Math.min(innerWidth * .94, 720, (innerHeight - 90) / .98), m = lq('lbmMach');   // 몸통 ≈ .7 + 위 라벨 자리 .22 + 단추
-            m.style.setProperty('--u', W / 100 + 'px'); m.style.width = W + 'px';
+            const ar = L.ar || .7, W = Math.min(innerWidth * .94, 720, (innerHeight - 90) / (ar + .24)), m = lq('lbmMach');   // 기계 그림 비율 + 위 라벨 자리
+            m.style.setProperty('--u', W / 100 + 'px'); m.style.width = W + 'px'; m.style.height = W * ar + 'px';
             return m.getBoundingClientRect();
         }
+        /* 🎨 기계 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 기계 그림 · 소품.mach = { lcd: 화면, kb: 자판 칸, keys: { off · font · size · color · border · clear : 단추 }, out: [왼, 오른, 위 %] 라벨 나오는 곳 }
+           앱은 그림 위에 화면 글씨 · 자판 · 투명 단추만 (js/desk.js dkArtOf) */
+        const LB_KEYS = { font: '글꼴', size: '크기', color: '색', border: '테두리', clear: '전체 지움' };
+        function dress(A) {
+            const M = A.mach, K = M.keys || {};
+            lq('lbmLcd').style.cssText = rectCss(M.lcd); lq('lbmKb').style.cssText = rectCss(M.kb);
+            const off = lq('lbmOff'); off.hidden = !rect4(K.off); if (rect4(K.off)) off.style.cssText = rectCss(K.off);
+            lq('lbmRoom').querySelectorAll('.lbm-hit[data-k]').forEach(b => { const r = K[b.dataset.k]; b.hidden = !rect4(r); if (rect4(r)) b.style.cssText = rectCss(r); });
+            const o = lq('lbmOut'), out = Array.isArray(M.out) && M.out.length === 3 ? M.out.map(Number) : null;
+            if (out) Object.assign(o.style, { left: out[0] + '%', width: (out[1] - out[0]) + '%', bottom: (100 - out[2]) + '%' });
+        }
+        const lbOk = A => !!A && rect4(A.mach.lcd) && rect4(A.mach.kb) && Array.isArray(A.mach.out) && A.mach.out.length === 3;
         const FLY = 560, SWAP = 160;
         /* 🛫 진짜 기계가 그대로 날아요 (도련 11-11 : 책상 그림 → 진짜 기계로 바꿔 끼면 예전 영어 글씨가 잠깐 보였어요 · 이제 그림을 띄우지 않아요)
            책상 그림 칸(S)에 진짜 기계를 줄여 겹쳐 두고 → 제자리로 (translate · scale 만 · 기울기는 그대로) */
         function machFrom(S, R, flipX) {
-            const m = lq('lbmMach'), w = m.offsetWidth, h = m.offsetHeight, u = w / 100, sx = S.width / (w + 6 * u), sy = S.height / (h + 6.4 * u);
-            return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 + 1.7 * u * sy - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
+            const m = lq('lbmMach'), sx = S.width / m.offsetWidth, sy = S.height / m.offsetHeight;
+            return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
         }
         const machAt = (m, st, ms) => { m.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none'; m.style.translate = st ? st.t : ''; m.style.scale = st ? st.s : ''; };
         const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
@@ -175,7 +183,11 @@
         /* 🛫 책상에서 떠올라 가운데로 (다이어리처럼) · 책상이 없으면 아래에서 쏙 */
         function openLabeler(el) {
             if (L.on) return;
-            if (!api()) { if (window.comingSoon) comingSoon('🏷️ 라벨 스티커 기계'); return; }
+            const A = window.dkArtOf ? dkArtOf(el, 'label') : null;
+            if (!api() || !lbOk(A)) { if (window.comingSoon) comingSoon('🏷️ 라벨 스티커 기계'); return; }   // 기계 그림 · 자리값이 없으면 열지 않아요
+            build();
+            if (L.artId !== A.big) { if (L.artLoad) return; L.artLoad = true; artInto(lq('lbmArt'), A.big).then(ok => { L.artLoad = false; if (ok) { L.artId = A.big; openLabeler(el); } else if (window.comingSoon) comingSoon('🏷️ 라벨 스티커 기계'); }); return; }   // 🎨 그림을 받은 뒤 열어요
+            dress(A); L.ar = artAr(lq('lbmArt')) || .7;
             if (typeof closeModal === 'function') ['stickerToolModal', 'stickerSrcModal', 'moveModal'].forEach(id => { const m = lq(id); if (m && m.style.display === 'flex') closeModal(id); });
             const room = build(); L.on = true; L.src = el || null; L.busy = false; L.out = '';
             if (!fonts().some((f, i) => i === L.fi)) L.fi = 0;

@@ -2844,7 +2844,8 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 /* 📞 반짝이 피처폰 메신저 (js/fphone.js) */
 .fp-phone { position: fixed; z-index: 1601; left: 0; top: 0; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 8px 14px rgba(150,60,95,.28)); }
 .fp-phone[hidden] { display: none; }
-.fp-art { display: block; width: 100%; height: auto; pointer-events: none; }   /* 🎨 펼친 폰 그림 = 상품 크게.* (js/fphone.js fpDress) */
+.fp-art { pointer-events: none; }
+.fp-art > svg, .fp-art > img { display: block; width: 100%; height: auto; }   /* 🎨 펼친 폰 그림 = 상품 크게.* (js/fphone.js fpDress) */
 .fp-k { position: absolute; padding: 0; border: 0; background: none; border-radius: 40%; cursor: pointer; }   /* 단추 자리 = 상품 소품.phone.keys */
 .fp-k:active { background: rgba(90, 40, 60, .12); }
 .fp-opened { position: relative; width: 210px; }   /* 높이 = 그림 비율 · 크기 = js/fphone.js fpFit (scale · 가운데) */

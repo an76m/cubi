@@ -77,6 +77,7 @@
             Object.assign(o, { id: x.id, src: x.u.디자인, name: String(P.이름 || '').trim() || '책상 소품',   /* 🏷 이름 없어도 돼요 */ w: +o.w, h: +o.h, x: +o.x, y: +o.y });
             if (x.u.앞벽) o.front = x.u.앞벽; else delete o.front;
             if (x.u.크게) o.big = x.u.크게; else delete o.big;   // 📱 크게 떴을 때 그림 (태블릿 · js/tablet.js)
+            if (x.u.앞모습) o.face = x.u.앞모습; else delete o.face;   // 🖨️ 앞모습 그림 (프린터 · 크게 = 위 모습 · 도련 12-10)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
             delete o.glass; delete o.door; delete o.mask;                          // 🔍 투명 칸 (소품.see · js/deskdrawer.js dkSeePaint · 도련 12-07 그림 두 장) : 유리 = 소품.gl 이 정해요 (상품공방이 적어요)
             if (x.u.유리 && o.gl === 'door') { o.door = x.u.유리; o.inside = x.u.디자인; o.src = dkBake(o.id, 'mix', [x.u.디자인, x.u.유리]) || x.u.유리; }   // 🚪 문 그림 = 디자인(안쪽 · 맨 뒤) → 든 물건 → 유리(문 · 맨 앞) · 문을 열면 유리 그림의 문만 · 보이는 그림 = 이 기기가 둘을 겹친 그림 (그리는 동안 = 문 그림)
@@ -1108,6 +1109,14 @@
         const dkIsTank = c => !!c && (c.kind === '어항' || !!c.view);
         window.dkTanks = () => DK.items.filter(o => dkIsTank(dkCat(o.id)));
         window.dkCat = dkCat; window.dkPersist = dkPersist;
+        /* 🎨 크게 뜨는 기계 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* 그림 + 소품.mach 자리값 (화면 · 단추 · 나오는 곳 %)
+           톡한 소품 → 내가 가진 것 → 샵 상품 순 · 그림이나 자리값이 없으면 null (짐작하지 않아요 · 상품공방 검수) · 🏷️ js/labeler.js · 🖨️ js/stickerprinter.js · 📷 js/digicam.js */
+        function dkArtOf(el, f) {
+            const ok = o => !!o && (o.can || []).includes(f) && !!o.big && !!o.mach && typeof o.mach === 'object';
+            const t = el && el.dataset && el.dataset.id ? DK_CAT.get(el.dataset.id) : null; if (ok(t)) return t;
+            return DK.items.map(o => DK_CAT.get(o.id)).find(ok) || DESK_ITEMS.find(ok) || null;
+        }
+        window.dkArtOf = dkArtOf;
         window.deskTrial = deskTrial;  window.deskTrialEnd = deskTrialEnd;  window.dkItem = dkItem;  window.dkTryItem = dkTryItem;
         window.dkTrialNoSave = () => { if (!DT.L) return false; if (window.showMsg) showMsg('🏪 적용해보기에서는 저장되지 않아요'); return true; };   // 🏷️📷🖨️ 기계가 만든 것 = 가상 빈 방에서는 만들어 보기만 (한 곳)
         /* 위 막대 (확정 가능 여부) · 아래 📦 보관함 줄 */

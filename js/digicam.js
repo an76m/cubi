@@ -7,7 +7,7 @@
      MENU = 종류 (🏷️ 씰 · 🧩 조각 · 📄 모조지) · 하얀 테두리 (모조지만) · 사진 다시 / DISP = 처음으로 (카메라 = 앞 ↔ 뒤)
    - 셔터 (또는 OK) = 🖨 출력 → 위 틈에서 폴라로이드처럼 사진 한 장이 쓱 (하얗던 필름에 그림이 천천히) → 📌 다이어리에 붙이기 (펴져 있을 때) · 💾 만들기 · 📷 다시 찍기
    - 그림 · 저장 = 예전 사진 스티커와 같아요 (js/stickermaker.js smPhotoApi) · 사진은 이 기기 안에서만 (어디에도 보내지 않아요)
-   - 책상 그림(디자인.png) = 이 디카 앞모습을 그대로 찍은 것 (몸통 둘레 3u) · 디카 모습을 바꾸면 책상 그림도 다시 찍어요 */
+   - 🎨 모습 = 상품 폴더 (도련 12-10) : 크게.* (뒷모습) · 앞모습.* · 소품.mach 자리값 · 앱 코드에 디카 그림 없음 · 책상 그림(디자인) = 앞모습 */
     (function () {
         const D = { on: false, st: 'home', sel: 0, kind: 'seal', shape: 'circle', zoom: 1, ox: 0, oy: 0, path: [], border: true, img: null,
             stream: null, face: 'environment', menu: -1, mrow: 0, busy: false, src: null, saving: false, drag: null, sm: null, msg: '', msgT: 0 };
@@ -21,54 +21,30 @@
         const shapeName = s => ((shapes().find(x => x[0] === s) || [, s])[1] || '').replace(/^[^가-힣]+\s*/, '');
         const wait = waitMs;   // 🧰 js/util.js
 
-        /* ---------- 화면 만들기 (앞모습 · 뒷모습 = 한 장의 앞뒤) ---------- */
-        const FRONT = `
-            <i class="dcm-top dcm-shut-f"></i><i class="dcm-top dcm-pow-f"></i>
-            <div class="dcm-bd"></div>
-            <i class="dcm-flash"></i>
-            <div class="dcm-lens"><i class="dcm-l1"></i><i class="dcm-l2"></i><i class="dcm-l3"></i></div>   <!-- 렌즈 둘레 영어 글씨는 없앴어요 (도련 11-11 : 한국 다꾸러에게 한글만) -->
-            <svg class="dcm-deco" viewBox="0 0 60 60" aria-hidden="true" data-an="1">
-              <g stroke="#5b3a46" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M15 8c-3-4-9-1-7 3 1 3 7 6 7 6s6-3 7-6c2-4-4-7-7-3z" fill="#ff8fb1"/>
-                <path d="M15 29C9 22 3 24 4 29s7 6 11 1zM15 29c6-7 12-5 11 0s-7 6-11 1z" fill="#fff"/><path d="M14 31l-3 7M16 31l3 7" fill="none"/><circle cx="15" cy="29.6" r="2.4" fill="#ff8fb1"/>
-                <path d="M41 6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff"/>
-                <path d="M40 40c-4-4-11-1-8 4 2 3 8 7 8 7s6-4 8-7c3-5-4-8-8-4z" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
-                <path d="M16 46c-3-3-8 0-6 3 1 2 6 5 6 5s5-3 6-5c2-3-3-6-6-3z" fill="#ffd6e4"/>
-                <path d="M49 46c0-4 3-6 6-7M49 46c-2 1-3 4-3 6" fill="none"/><circle cx="46" cy="53" r="3" fill="#ff6b8b"/><circle cx="53" cy="51" r="3" fill="#ff6b8b"/>
-              </g>
-            </svg>
-            <div class="dcm-name"><b>디카</b><small>셀카 스티커 만들기</small></div>`;
-        const BACK = `
-            <i class="dcm-top dcm-shut" id="dcmShut" data-k="shut" role="button" aria-label="셔터"></i><i class="dcm-top dcm-pow" id="dcmOff" role="button" aria-label="끄기"></i>
-            <i class="dcm-slit"></i>
-            <div class="dcm-bd"></div>
-            <div class="dcm-scr"><canvas id="dcmLcd"></canvas><i class="dcm-pearl a"></i><i class="dcm-pearl b"></i></div>
-            <b class="dcm-bname">셀카 스티커 만들기</b>
-            <i class="dcm-heart" aria-hidden="true"></i>
-            <div class="dcm-spk" aria-hidden="true">${'<i></i>'.repeat(7)}</div>
-            <button type="button" class="dcm-k dcm-sm" style="left:69u;top:7u" data-k="W">W</button>
-            <button type="button" class="dcm-k dcm-sm" style="left:77u;top:7u" data-k="T">T</button>
-            <button type="button" class="dcm-k dcm-sm" style="left:69u;top:15u" data-k="album" aria-label="앨범">▶</button>
-            <button type="button" class="dcm-k dcm-sm dcm-rec" style="left:77u;top:15u" data-k="cam" aria-label="카메라"><i></i></button>
-            <div class="dcm-pad">
-              <button type="button" class="dcm-k dcm-ar u" data-k="U" aria-label="위">▲</button><button type="button" class="dcm-k dcm-ar d" data-k="D" aria-label="아래">▼</button>
-              <button type="button" class="dcm-k dcm-ar l" data-k="L" aria-label="왼쪽">◀</button><button type="button" class="dcm-k dcm-ar r" data-k="R" aria-label="오른쪽">▶</button>
-              <button type="button" class="dcm-k dcm-ok" data-k="OK">OK</button>
-            </div>
-            <button type="button" class="dcm-k dcm-wd" style="left:68u;top:51u" data-k="MENU">MENU</button>
-            <button type="button" class="dcm-k dcm-wd" style="left:81u;top:51u" data-k="DISP">DISP</button>`;
+        /* ---------- 🎨 디카 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') ----------
+           크게.* = 뒷모습 (화면 + 단추) · 앞모습.* = 앞모습 (둘이 같은 크기 · 한 장의 앞뒤) · 소품.mach = { lcd: 화면, keys: { shut · off · W · T · album · cam · U · D · L · R · OK · MENU · DISP }, out: [왼, 오른, 위 %] 사진 나오는 틈 } (뒷모습 그림 위 %)
+           앱은 그림 위에 화면 · 투명 단추만 (js/desk.js dkArtOf · js/util.js artInto) */
+        const DC_KEYS = { shut: '셔터', W: 'W', T: 'T', album: '앨범', cam: '카메라', U: '위', D: '아래', L: '왼쪽', R: '오른쪽', OK: 'OK', MENU: 'MENU', DISP: 'DISP' };
+        const dcOk = A => !!A && !!A.face && rect4(A.mach.lcd) && Array.isArray(A.mach.out) && A.mach.out.length === 3;
+        function dress(A) {
+            const M = A.mach, K = M.keys || {};
+            dq('dcmLcd').style.cssText = rectCss(M.lcd);
+            dq('dcmRoom').querySelectorAll('.dcm-hit[data-k]').forEach(b => { const r = K[b.dataset.k]; b.hidden = !rect4(r); if (rect4(r)) b.style.cssText = rectCss(r); });
+            const off = dq('dcmOff'); off.hidden = !rect4(K.off); if (rect4(K.off)) off.style.cssText = rectCss(K.off);
+            D.out = M.out.map(Number);
+        }
+
         function build() {
             let el = dq('dcmRoom'); if (el) return el;
             el = document.createElement('div'); el.id = 'dcmRoom'; el.className = 'dcm-room';
-            const u = h => h.replace(/(\d+(?:\.\d+)?)u\b/g, 'calc(var(--u) * $1)');
             el.innerHTML = `<div class="dcm-back" id="dcmBack"></div>
                 <img class="dcm-fly" id="dcmFly" alt="" draggable="false">
                 <div class="dcm-wrap" id="dcmWrap">
                   <div class="dcm-mach" id="dcmMach">
                     <div class="dcm-out" id="dcmOut"><div class="dcm-pol" id="dcmPol"><div class="dcm-film"><img id="dcmPolImg" alt="" draggable="false"><i class="dcm-dev"></i></div><b class="dcm-cap" id="dcmCap"></b></div></div>
                     <div class="dcm-card" id="dcmCard">
-                      <div class="dcm-face dcm-front">${FRONT}</div>
-                      <div class="dcm-face dcm-rear">${u(BACK)}</div>
+                      <div class="dcm-face dcm-front"><div class="dcm-art" id="dcmArtF"></div></div>
+                      <div class="dcm-face dcm-rear"><div class="dcm-art" id="dcmArtR"></div><canvas id="dcmLcd" class="dcm-lcd"></canvas><button type="button" class="dcm-hit" id="dcmOff" aria-label="끄기"></button>${Object.keys(DC_KEYS).map(k => `<button type="button" class="dcm-hit" data-k="${k}" aria-label="${DC_KEYS[k]}"></button>`).join('')}</div>
                     </div>
                   </div>
                   <div class="dcm-acts" id="dcmActs" hidden>
@@ -95,8 +71,9 @@
         }
         /* 📐 크기 (--u = 몸통 너비의 1% · 몸통 = 100u × 62u · 위로 사진 나올 자리) */
         function fit() {
-            const W = Math.min(innerWidth * .95, 720, (innerHeight - 110) / 1.08), m = dq('dcmMach');
-            m.style.setProperty('--u', W / 100 + 'px'); m.style.width = W + 'px';
+            const ar = D.ar || .62, W = Math.min(innerWidth * .95, 720, (innerHeight - 110) / (.46 + ar)), m = dq('dcmMach');   // 위 사진 자리 46u + 디카 그림 비율
+            m.style.setProperty('--u', W / 100 + 'px'); m.style.width = W + 'px'; dq('dcmCard').style.height = W * ar + 'px';
+            const o = dq('dcmOut'), out = D.out || [9.8, 47, 8]; Object.assign(o.style, { left: out[0] + '%', width: (out[1] - out[0]) + '%', height: (W * .46 + W * ar * out[2] / 100) + 'px' });   // 📸 사진 = 뒷모습 틈에서
             return m.getBoundingClientRect();
         }
         function lcdSize() { const c = dq('dcmLcd'); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.max(10, Math.round(r.width * dpr)); c.height = Math.max(10, Math.round(r.height * dpr)); }
@@ -115,7 +92,11 @@
         function flipNow(back) { const c = dq('dcmCard'); c.style.transition = 'none'; c.classList.toggle('rear', back); void c.offsetWidth; c.style.transition = ''; }
         function openDigicam(o) {
             o = o || {}; if (D.on) return;
-            if (!api()) { if (window.comingSoon) comingSoon('📷 말랑 디카'); return; }
+            const A = window.dkArtOf ? dkArtOf(o.el || null, 'camera') : null;
+            if (!api() || !dcOk(A)) { if (window.comingSoon) comingSoon('📷 말랑 디카'); return; }   // 그림 · 자리값이 없으면 열지 않아요
+            build();
+            if (D.artId !== A.big + '|' + A.face) { if (D.artLoad) return; D.artLoad = true; Promise.all([artInto(dq('dcmArtR'), A.big), artInto(dq('dcmArtF'), A.face)]).then(([a, b]) => { D.artLoad = false; if (a && b) { D.artId = A.big + '|' + A.face; openDigicam(o); } else if (window.comingSoon) comingSoon('📷 말랑 디카'); }); return; }   // 🎨 그림을 받은 뒤 열어요
+            dress(A); D.ar = artAr(dq('dcmArtR')) || .62;
             if (typeof closeModal === 'function') ['stickerToolModal', 'stickerSrcModal', 'moveModal'].forEach(id => { const m = dq(id); if (m && m.style.display === 'flex') closeModal(id); });
             if (window.closeCraft && document.body.classList.contains('craft-on')) closeCraft();
             const room = build(), el = o.el || null;

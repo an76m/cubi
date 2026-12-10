@@ -12,7 +12,7 @@
    - 마지막 단계에서 전원 버튼 꾹 = 프린터가 앞으로 일어서고 → 지이잉 (몸 덜덜 · 노란 불 깜빡) → 틈에서 종이가 조금씩 · 위에서부터 그림 → 초록 불
      → 📌 톡! 떼어 다이어리에 (펴져 있을 때만) · 💾 톡! 떼어 서랍에 = 종이가 휙 → 하나 더 뽑기 (다시 위 화면)
    - 그림 · 저장 = 예전 앨범 스티커와 같아요 (js/stickermaker.js smPhotoApi.finishMany) · 사진은 이 기기 안에서만
-   - 책상 그림(디자인.png) = 앞모습 그림(MACH)을 그대로 찍은 것 (둘레 3u) · 앞모습을 바꾸면 책상 그림도 다시 찍어요 (위 모습 TOP 은 책상 그림과 상관없어요) */
+   - 🎨 모습 = 상품 폴더 (도련 12-10) : 크게.* (위 모습) · 앞모습.* · 소품.mach 자리값 · 책상 그림(디자인) = 앞모습 둘레 3u (떠오를 때 바꿔 껴요) · 앱 코드에 프린터 그림 없음 */
     (function () {
         const MAX = 10, PRINT = 3600, TILT = 420;
         const P = { on: false, view: 'front', step: 0, ds: [], di: 0, img: new Map(), busyD: new Set(), loading: false, kind: 'seal', src: null, busy: false, saving: false, st: 'edit', msg: '', msgT: 0 };
@@ -25,40 +25,18 @@
         const wait = waitMs;   // 🧰 js/util.js
         const cur = () => P.ds[P.di];
 
-        /* 🩷 앞모습 (셀 애니 · 도련 고친 그림) · 500 × 250 (y 40 부터) · 틈 = y 69 */
-        const C = { body: '#ffd9e5', shade: '#f4b3c8', light: '#fff3f7', ln: '#6b4a55' };
-        const MACH = `<svg class="spr-svg" viewBox="0 40 500 250" data-an="1" aria-hidden="true">
-            <g stroke="${C.ln}" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M38 132 C36 78 52 52 96 50 L408 50 C444 50 460 64 462 96 L464 132 Z" fill="${C.body}" stroke-width="5"/>
-              <rect x="108" y="61" width="296" height="16" rx="8" fill="${C.ln}" stroke-width="0"/>
-              <path d="M118 69 L394 69" stroke="${C.light}" stroke-width="3.5"/>
-              <rect class="spr-led" x="368" y="94" width="28" height="11" rx="5.5" fill="#7fd3b0" stroke-width="3"/>
-              <g class="spr-pw"><ellipse cx="431" cy="100" rx="25" ry="14.5" fill="${C.shade}" stroke-width="4"/><ellipse cx="431" cy="96" rx="17" ry="9" fill="#fff" stroke-width="3"/>
-                <path d="M431 90.5 L431 96 M425.5 92 A6.6 5.6 0 1 0 436.5 92" fill="none" stroke="#ff7a93" stroke-width="2.6"/></g>
-              <rect x="20" y="120" width="460" height="152" rx="32" fill="${C.body}" stroke-width="5"/>
-              <path d="M44 150 C44 141 51 136 62 136 L446 136" fill="none" stroke="${C.light}" stroke-width="7"/>
-              <path d="M24 222 L476 222" stroke="#c9a3b3" stroke-width="3" stroke-dasharray="2 10"/>
-              <rect x="38" y="178" width="30" height="60" rx="10" fill="${C.shade}" stroke-width="4"/>
-              <rect x="45" y="190" width="16" height="10" rx="4" fill="#b98a9c" stroke-width="0"/>
-              <rect x="210" y="248" width="80" height="12" rx="6" fill="#e9bccb" stroke-width="0"/>
-            </g></svg>`;
-        /* 🔽 위에서 내려다본 모습 (위 화면 시안) · 500 × 320 · 화면 = x56 y172 252×104 · 십자 = (400, 218) */
-        const TOP = `<svg class="spr-svg" viewBox="0 0 500 320" data-an="1" aria-hidden="true">
-            <g stroke="${C.ln}" stroke-linejoin="round" stroke-linecap="round">
-              <rect x="14" y="112" width="472" height="194" rx="38" fill="${C.body}" stroke-width="4.5"/>
-              <path d="M36 296 L464 296" stroke="${C.shade}" stroke-width="7"/>
-              <rect x="40" y="14" width="420" height="132" rx="38" fill="${C.body}" stroke-width="4.5"/>
-              <path d="M66 30 L434 30" stroke="${C.light}" stroke-width="6"/>
-              <rect x="80" y="46" width="340" height="18" rx="9" fill="${C.ln}" stroke-width="0"/>
-              <path d="M92 55 L408 55" stroke="${C.light}" stroke-width="3"/>
-              <text x="64" y="118" font-family="Jua, sans-serif" font-size="13" fill="#c06a8f" stroke="none" letter-spacing="1">내 도안 프린터</text>
-              <rect class="spr-led" x="330" y="92" width="30" height="12" rx="6" fill="#7fd3b0" stroke-width="3"/>
-              <g class="spr-pw"><circle cx="410" cy="98" r="22" fill="${C.shade}" stroke-width="4"/><circle cx="410" cy="98" r="14" fill="#fff" stroke-width="3"/>
-                <path d="M410 91 L410 98 M403.5 94 A8 8 0 1 0 416.5 94" fill="none" stroke="#ff7a93" stroke-width="2.6"/></g>
-              <rect x="44" y="160" width="276" height="128" rx="18" fill="#4a3540" stroke-width="4"/>
-              <circle cx="400" cy="218" r="54" fill="#fde3ec" stroke-width="4"/>
-            </g></svg>`;
-        const at = (x, y) => `left:${x / 5}%;top:${y / 3.2}%`;                       // 위 모습 좌표 → % (500 × 320)
+        /* 🎨 프린터 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 위에서 내려다본 모습 · 앞모습.* = 앞모습
+           소품.mach = { top: { lcd: 화면, keys: { PW · U · D · L · R · OK · BACK · FRONT : 단추 } }, front: { led: 불, slit: [왼, 오른, 위 %] 종이 나오는 틈 } } (모두 그 그림 위 %)
+           앱은 그림 위에 화면 · 투명 단추 · 불빛만 (js/desk.js dkArtOf · js/util.js artInto) */
+        const PR_KEYS = { PW: '전원 버튼 · 출력', U: '위', D: '아래', L: '왼쪽', R: '오른쪽', OK: 'OK', BACK: '뒤로', FRONT: '앞으로' };
+        const prOk = A => !!A && !!A.face && !!A.mach.top && !!A.mach.front && rect4(A.mach.top.lcd) && Array.isArray(A.mach.front.slit) && A.mach.front.slit.length === 3;
+        function dress(A) {
+            const T = A.mach.top, F = A.mach.front, K = T.keys || {};
+            pq('sprLcd').style.cssText = rectCss(T.lcd);
+            pq('sprTop').querySelectorAll('.spr-hit[data-k]').forEach(b => { const r = K[b.dataset.k]; b.hidden = !rect4(r); if (rect4(r)) b.style.cssText = rectCss(r); });
+            const led = pq('sprLed'); led.hidden = !rect4(F.led); if (rect4(F.led)) led.style.cssText = rectCss(F.led);
+            P.slit = F.slit.map(Number);
+        }
         function build() {
             let el = pq('sprRoom'); if (el) return el;
             el = document.createElement('div'); el.id = 'sprRoom'; el.className = 'spr-room';
@@ -68,19 +46,12 @@
                   <div class="spr-mach" id="sprMach">
                     <div class="spr-front" id="sprFront">
                       <div class="spr-pz" id="sprPz"><div class="spr-paper" id="sprPaper"><div class="spr-ink" id="sprInk"><img id="sprSheet" alt="" draggable="false"></div></div></div>
-                      <div class="spr-body" id="sprBody">${MACH}<button type="button" class="spr-pwb" id="sprPw" aria-label="위에서 보기"></button></div>
+                      <div class="spr-body" id="sprBody"><div class="spr-art" id="sprArtF"></div><i class="spr-led" id="sprLed"></i><button type="button" class="spr-pwb" id="sprPw" aria-label="위에서 보기"></button></div>
                     </div>
                     <div class="spr-top" id="sprTop">
-                      ${TOP}
-                      <canvas class="spr-lcd" id="sprLcd" style="left:11.2%;top:53.75%;width:50.4%;height:32.5%"></canvas>
-                      <button type="button" class="spr-tk spr-tpw" style="${at(410, 98)}" data-k="PW" aria-label="전원 버튼 · 출력"></button>
-                      <button type="button" class="spr-tk spr-ar" style="${at(400, 180)}" data-k="U" aria-label="위">▲</button>
-                      <button type="button" class="spr-tk spr-ar" style="${at(400, 256)}" data-k="D" aria-label="아래">▼</button>
-                      <button type="button" class="spr-tk spr-ar" style="${at(362, 218)}" data-k="L" aria-label="왼쪽">◀</button>
-                      <button type="button" class="spr-tk spr-ar" style="${at(438, 218)}" data-k="R" aria-label="오른쪽">▶</button>
-                      <button type="button" class="spr-tk spr-ok" style="${at(400, 218)}" data-k="OK">OK</button>
-                      <button type="button" class="spr-tk spr-pill" style="${at(366, 289)}" data-k="BACK">뒤로</button>
-                      <button type="button" class="spr-tk spr-pill" style="${at(436, 289)}" data-k="FRONT">앞으로</button>
+                      <div class="spr-art" id="sprArtT"></div>
+                      <canvas class="spr-lcd" id="sprLcd"></canvas>
+                      ${Object.keys(PR_KEYS).map(k => `<button type="button" class="spr-hit" data-k="${k}" aria-label="${PR_KEYS[k]}"></button>`).join('')}
                     </div>
                     <i class="spr-floor" aria-hidden="true"></i>
                   </div>
@@ -90,16 +61,18 @@
             document.body.appendChild(el);
             pq('sprBack').onclick = () => { if (!P.busy) close(); };
             pq('sprPw').onclick = () => { if (P.view === 'front' && P.st === 'edit' && !P.busy) toTop(); };
-            pq('sprTop').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 130); if (b.dataset.k === 'PW') { const t = pq('sprTop'); t.classList.add('pw'); setTimeout(() => t.classList.remove('pw'), 160); } key(b.dataset.k); });
+            pq('sprTop').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 130); key(b.dataset.k); });
             pq('sprCtl').addEventListener('click', ctlClick);
             addEventListener('resize', () => { if (P.on) fit(); });
             return el;
         }
         /* 📐 --u = 프린터 너비의 1% · 앞모습 = 위 종이 자리 64u + 몸 50u · 위 모습 = 100u × 64u (아래에 맞춰요) */
         function fit() {
-            const W = Math.min(innerWidth * .95, 540, (innerHeight - 170) / 1.14), m = pq('sprMach');
+            const aF = P.arF || .5, aT = P.arT || .64, W = Math.min(innerWidth * .95, 540, (innerHeight - 170) / (.64 + aF)), m = pq('sprMach');   // 위 종이 자리 64u + 앞모습 · 위 모습 = 그림 비율
             m.style.setProperty('--u', W / 100 + 'px'); m.style.width = W + 'px';
-            m.style.setProperty('--ts', Math.max(1, Math.min(1.32, innerWidth * .98 / W, (innerHeight - 150) / (W * .64))));   // 위 모습은 화면이 잘 보이게 더 크게 (앞모습 자리 안에서)
+            pq('sprArtF').style.height = W * aF + 'px'; pq('sprTop').style.height = W * aT + 'px';
+            const sl = P.slit || [22, 78, 11.6], pz = pq('sprPz'); Object.assign(pz.style, { left: sl[0] + '%', width: (sl[1] - sl[0]) + '%', height: (W * .64 + W * aF * sl[2] / 100) + 'px' }); pq('sprPaper').style.bottom = W * aF * sl[2] / 100 + 'px';   // 🧻 종이 = 앞모습 틈에서
+            m.style.setProperty('--ts', Math.max(1, Math.min(1.32, innerWidth * .98 / W, (innerHeight - 150) / (W * aT))));   // 위 모습은 화면이 잘 보이게 더 크게 (앞모습 자리 안에서)
             const cv = pq('sprLcd'), k = Math.min(2, devicePixelRatio || 1) * (+m.style.getPropertyValue('--ts') || 1);   // 기울기 · 키움을 빼고 잰 크기 (offset) × 키움
             if (cv.offsetWidth > 4) { cv.width = Math.round(cv.offsetWidth * k); cv.height = Math.round(cv.offsetHeight * k); }
             draw();
@@ -127,7 +100,11 @@
             o = o || {}; if (P.on) return;
             if (typeof closeModal === 'function') ['stickerToolModal', 'stickerSrcModal', 'moveModal'].forEach(id => { const m = pq(id); if (m && m.style.display === 'flex') closeModal(id); });
             if (window.closeCraft && document.body.classList.contains('craft-on')) closeCraft();
-            const room = build(), el = o.el || null;
+            const el = o.el || null, A = window.dkArtOf ? dkArtOf(el, 'print') : null;
+            if (!prOk(A)) { if (window.comingSoon) comingSoon('🖨️ 말랑 스티커 프린터'); return; }   // 그림 · 자리값이 없으면 열지 않아요
+            const room = build();
+            if (P.artId !== A.big + '|' + A.face) { if (P.artLoad) return; P.artLoad = true; Promise.all([artInto(pq('sprArtT'), A.big), artInto(pq('sprArtF'), A.face)]).then(([a, b]) => { P.artLoad = false; if (a && b) { P.artId = A.big + '|' + A.face; openStickerPrinter(o); } else if (window.comingSoon) comingSoon('🖨️ 말랑 스티커 프린터'); }); return; }   // 🎨 그림을 받은 뒤 열어요
+            dress(A); P.arF = artAr(pq('sprArtF')) || .5; P.arT = artAr(pq('sprArtT')) || .64;
             Object.assign(P, { on: true, src: el, busy: false, saving: false, st: 'edit', msg: '' });
             P.step = 0; loadDesigns();                                              // 📐 내 도안 (도련 11-14)
             pq('sprPaper').className = 'spr-paper'; pq('sprBody').classList.remove('buzz', 'busy', 'ready');

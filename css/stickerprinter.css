@@ -16,21 +16,25 @@
 
 .spr-mach { --u: 4.6px; --ln: #6b4a55; position: relative; flex: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .spr-body { position: relative; z-index: 1; }
-.spr-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.spr-art > svg, .spr-art > img { display: block; width: 100%; height: 100%; }   /* 🎨 모습 = 상품 크게.* · 앞모습.* (js/stickerprinter.js dress) */
+.spr-top .spr-art { position: absolute; inset: 0; }
+.spr-led { position: absolute; z-index: 1; border-radius: 99px; pointer-events: none; }   /* 💡 불 자리 = 상품 소품.mach.front.led · 평소엔 그림 그대로 */
+.spr-led[hidden] { display: none; }
+.spr-body.busy .spr-led { background: #ffd166; animation: sprBlink .45s ease-in-out infinite; }
+.spr-body.ready .spr-led { background: #7fd3b0; animation: sprBlink 1s ease-in-out infinite; }
+.spr-hit { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; border-radius: 40%; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 단추 자리 = 상품 소품.mach.top.keys */
+.spr-hit.down { background: rgba(107, 74, 85, .16); }
+.spr-hit[hidden] { display: none; }
+.spr-hit:focus-visible { outline: 3px solid #ff5f8f; outline-offset: 2px; }
 .spr-floor { position: absolute; z-index: 0; left: calc(var(--u) * 8); right: calc(var(--u) * 8); bottom: calc(var(--u) * -2.6); height: calc(var(--u) * 6); border-radius: 50%; background: rgba(107, 74, 85, .16); }
 .spr-pwb { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 100%; border: 0; border-radius: calc(var(--u) * 6); background: transparent; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }   /* 앞모습 톡 = 위에서 보기 */
 .spr-pwb:focus-visible { outline: 3px solid #ff5f8f; outline-offset: 2px; }
-.spr-pw { transition: transform .1s; }
-.spr-pw.down { transform: translateY(3px); }
-.spr-led { transition: fill .2s; }
-.spr-body.busy .spr-led { fill: #ffd166; animation: sprBlink .45s ease-in-out infinite; }
-.spr-body.ready .spr-led { animation: sprBlink 1s ease-in-out infinite; }
 .spr-body.buzz { animation: sprBuzz .11s linear infinite; }
 @keyframes sprBuzz { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.5px, .5px); } 75% { transform: translate(1.5px, -.5px); } }
 @keyframes sprBlink { 50% { opacity: .3; } }
 
 /* 📄 종이 자리 (틈 = 프린터 위에서 5.8u · 그 아래는 안 보여요) */
-.spr-pz { position: absolute; z-index: 2; left: calc(var(--u) * 22); width: calc(var(--u) * 56); top: 0; height: calc(var(--u) * 69.8); overflow: hidden; }
+.spr-pz { position: absolute; z-index: 2; top: 0;   /* 자리 = 상품 소품.mach.front.slit (js/stickerprinter.js fit) */ overflow: hidden; }
 .spr-paper { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 5.8); height: calc(var(--u) * 62); display: none; transform: translateY(100%); }
 .spr-paper.on { display: block; }
 .spr-paper.rise { animation: sprRise 3.6s linear forwards; }
@@ -65,7 +69,7 @@
 
 /* 🔽 앞모습 ↔ 위에서 내려다본 모습 (위 화면 시안 · 도련 11-08) */
 .spr-front { position: relative; padding-top: calc(var(--u) * 64); transform-origin: 50% 100%; }
-.spr-top { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 64); display: none; transform-origin: 50% 100%; scale: var(--ts, 1); z-index: 3; }
+.spr-top { position: absolute; left: 0; right: 0; bottom: 0;   /* 높이 = 위 모습 그림 비율 (fit) */ display: none; transform-origin: 50% 100%; scale: var(--ts, 1); z-index: 3; }
 .spr-mach.is-top .spr-top { display: block; }
 .spr-mach.is-top .spr-front { visibility: hidden; }
 .spr-mach.tilt-in .spr-top { animation: sprTilt .42s cubic-bezier(.25, .9, .3, 1) both; }
@@ -73,14 +77,3 @@
 @keyframes sprTilt { 0% { transform: perspective(calc(var(--u) * 200)) rotateX(-64deg) translateY(calc(var(--u) * 6)); opacity: 0; } 45% { opacity: 1; } 100% { transform: perspective(calc(var(--u) * 200)) rotateX(0); } }
 @keyframes sprStand { 0% { transform: perspective(calc(var(--u) * 200)) rotateX(58deg); opacity: .2; } 100% { transform: perspective(calc(var(--u) * 200)) rotateX(0); opacity: 1; } }
 .spr-lcd { position: absolute; border-radius: calc(var(--u) * 2); touch-action: none; cursor: grab; }
-.spr-tk { position: absolute; translate: -50% -50%; margin: 0; padding: 0; font-family: 'Jua', sans-serif; color: var(--ln); cursor: pointer; -webkit-tap-highlight-color: transparent; display: flex; align-items: center; justify-content: center; }
-.spr-tk:focus-visible { outline: 3px solid #ff5f8f; outline-offset: 2px; }
-.spr-ar { width: calc(var(--u) * 8); height: calc(var(--u) * 8); border: 0; background: transparent; color: #c06a8f; font-size: calc(var(--u) * 3.2); border-radius: calc(var(--u) * 2); }
-.spr-ar.down { color: var(--ln); transform: translateY(2px); }
-.spr-ok { width: calc(var(--u) * 8.6); height: calc(var(--u) * 8.6); border-radius: 50%; border: calc(var(--u) * .6) solid var(--ln); background: #fff; box-shadow: 0 calc(var(--u) * .7) 0 var(--ln); font-size: calc(var(--u) * 2.8); }
-.spr-ok.down { transform: translateY(calc(var(--u) * .6)); box-shadow: 0 calc(var(--u) * .1) 0 var(--ln); }
-.spr-pill { width: calc(var(--u) * 10.4); height: calc(var(--u) * 5); border-radius: 99px; border: calc(var(--u) * .6) solid var(--ln); background: #ffe3ec; box-shadow: 0 calc(var(--u) * .5) 0 var(--ln); font-size: calc(var(--u) * 2.3); white-space: nowrap; }
-.spr-pill.down { transform: translateY(calc(var(--u) * .4)); box-shadow: 0 calc(var(--u) * .1) 0 var(--ln); }
-.spr-tpw { width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; border: 0; background: transparent; }
-.spr-top .spr-pw { transition: transform .1s; transform-box: fill-box; transform-origin: center; }
-.spr-top.pw .spr-pw { transform: scale(.92); }

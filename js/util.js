@@ -335,3 +335,38 @@ window.idbKV = idbKV;
 function helpHtml(title, groups) {
     return `<div class="hp-box"><div class="hp-t">${title}</div>${groups.map(([h, rows]) => `<div class="hp-g"><b>${h}</b>${rows.map(([k, v]) => `<div class="hp-r"><span>${k}</span><i>-</i><em>${v}</em></div>`).join('')}</div>`).join('')}</div>`;
 }
+
+/* 📐 자리값 [왼, 위, 오른, 아래] % (상품 속성 · 도련 12-10 기계 그림 = 상품 폴더) : rect4 = 숫자 넷이 맞나요 · rectCss = 그 자리 style */
+const rect4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
+const rectCss = a => `left:${+a[0]}%;top:${+a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%`;
+
+/* 🎨 상품 그림 넣기 (도련 12-10 '깃 = 기능 · 디자인은 상품공방' · 📞 전화기 · 🏷️ 라벨기 · 🖨️ 프린터 · 📷 디카 크게 뜬 모습)
+   .svg = 글을 받아 그대로 넣어요 (앱 글꼴 · 불빛 같은 상태 class 가 그림 안까지) · 그 밖 = 그림 한 장 · true = 넣었어요 · artAr = 세로 ÷ 가로 */
+const ART_SVG = new Map();
+function svgClean(t) {
+    const s = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
+    if (!s || s.nodeName.toLowerCase() !== 'svg') return '';
+    s.querySelectorAll('script, foreignObject').forEach(e => e.remove());
+    [s, ...s.querySelectorAll('*')].forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) e.removeAttribute(a.name); }));
+    s.setAttribute('data-an', '1');                                       // 🎬 상품 그림 그대로 (js/anime.js 가 바꾸지 않아요 · 문구처럼)
+    return s.outerHTML;
+}
+async function artInto(box, url) {
+    if (!box || !url) return false;
+    if (box.dataset.art === url) return true;
+    if (/\.svg([?#]|$)/i.test(url)) {
+        let t = ART_SVG.get(url);
+        if (!t) { try { const r = await fetch(url); if (!r.ok) return false; t = svgClean(await r.text()); } catch (e) { return false; } if (!t) return false; ART_SVG.set(url, t); }
+        box.innerHTML = t;
+    } else {
+        const im = new Image(); im.alt = ''; im.draggable = false; im.crossOrigin = 'anonymous'; im.src = url;
+        try { await im.decode(); } catch (e) { return false; }
+        box.innerHTML = ''; box.appendChild(im);
+    }
+    box.dataset.art = url; return true;
+}
+function artAr(box) {
+    const s = box && box.querySelector(':scope > svg'), im = box && box.querySelector(':scope > img');
+    if (s) { const v = s.viewBox && s.viewBox.baseVal; if (v && v.width) return v.height / v.width; const w = parseFloat(s.getAttribute('width')), h = parseFloat(s.getAttribute('height')); return w && h ? h / w : 0; }
+    return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0;
+}
