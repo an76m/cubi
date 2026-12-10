@@ -175,16 +175,16 @@
                 const card = document.createElement('div');
                 card.className = 'doll-card';
                 const img = document.createElement('img');
-                img.alt = d.name || '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'pk' + i, live: true });
+                img.alt = '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'pk' + i, live: true });
                 const nm = document.createElement('div'); nm.className = 'doll-card-name';
-                nm.textContent = (d.name || '이름 없는 인형돌') + (d.stats.hard ? ' 🔥' : '');
+                nm.textContent = dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : '');   // 🧸 이름 대신 만든 날
                 nm.title = ent.name;
                 const acts = document.createElement('div'); acts.className = 'doll-card-acts';
                 const mk = (label, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label; b.title = title; b.onclick = fn; acts.appendChild(b); };
                 mk('📔 붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
                 mk('✏️', '인형돌 공방에서 고치기', () => openDollRoom(ent.id));
                 mk('🗑', '지우기', async () => {
-                    if (!(await binAsk((d.name || '이름 없는 인형돌') + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
+                    if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
                     try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
                     renderDollPicker();
                 });
@@ -225,19 +225,12 @@
             if (DR.saving) return false;
             const d = sanitizeDoll(DR.doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return false; }
-            if (!d.name) {
-                DR.step = DOLL_LAST; renderDollRoom();
-                await showMsg('👧 먼저 인형돌 이름을 지어 주세요.<br><span style="font-size:12px;color:#777;">이름이 그대로 파일 이름이 돼요. (예: 로라 → 로라.json)</span>');
-                const n = document.getElementById('drName'); if (n) n.focus();
-                return false;
-            }
             DR.saving = true;
             try {
                 const r = await saveDoll(d, DR.editId);
                 if (!r) return false;
                 DR.editId = r.id;
-                DR.doll.name = r.doll.name;                                  // 같은 이름이 있어서 '로라 (2)'로 바뀌었을 수 있음
-                const nameIn = document.getElementById('drName'); if (nameIn) nameIn.value = r.doll.name;
+                DR.doll.name = r.doll.name;                                  // 🧸 저장 이름 (doll-시각-번호 · 화면엔 안 보여요)
                 DR.dirty = false; clearDraft();
                 return true;
             } catch (e) {
@@ -869,8 +862,7 @@
         function donePanel() {
             const d = DR.doll, c = dollCounts(d);
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
-            return `<p class="dr-intro">🎉 인형돌이 완성됐어요! 이름을 지어 주고 저장하거나 일기에 붙여 보세요.</p>
-                <div class="dr-group"><h4>인형돌 이름 <small class="dr-note" id="drFileName"></small></h4><input type="text" id="drName" class="btn dr-text" maxlength="12" value="${dollText(d.name, 12)}" placeholder="예) 로라"></div>
+            return `<p class="dr-intro">🎉 인형돌이 완성됐어요! 저장하거나 일기에 붙여 보세요.</p>
                 <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
                 <div class="dr-group"><h4>제작 기록</h4><p class="dr-record">${c.pieces ? '🔥 어려움' : '😊 쉬움'} · ⏱ ${dollTimeText(d.stats.ms)} · 🧩 조각 ${c.pieces}개 · 📍 점 ${c.pts.toLocaleString()}개</p></div>
                 <div class="dr-done-btns">
@@ -884,19 +876,7 @@
                 <div class="dr-group"><h4>자랑 카드 미리보기 (카페에 올리기 좋아요)</h4><img id="drCard" class="dr-card" alt="자랑 카드 미리보기"></div>`;
         }
         function afterDonePanel() {
-            const fileHint = () => {
-                const nm = dollText(document.getElementById('drName').value, 12);
-                document.getElementById('drFileName').textContent = nm ? `→ ${dollUseDrive() ? dollFolderText() + ' / ' : ''}${dollFileName(nm)}` : '(이름이 파일 이름이 돼요)';
-            };
-            const sync = () => {
-                fileHint();
-                DR.doll.name = dollText(document.getElementById('drName').value, 12);
-                dollChanged();
-                clearTimeout(DR.cardT); DR.cardT = setTimeout(refreshCard, 300);
-            };
-            document.getElementById('drName').addEventListener('input', sync);
-            DR.doll.by = document.getElementById('drBy').dataset.by;
-            fileHint();
+            DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)
             refreshCard();
         }
         async function refreshCard() {
@@ -929,7 +909,7 @@
             const c2 = dollCounts(D);
             x.textAlign = 'center';
             x.fillStyle = '#f0688a'; x.font = `40px ${font}`;
-            x.fillText('🎀 ' + (D.name || '나의 인형돌') + (D.by ? '  ·  만든이 ' + D.by : ''), W / 2, 960);
+            x.fillText('🎀 ' + (D.by ? D.by + '의 인형돌' : '나의 인형돌'), W / 2, 960);
             x.fillStyle = '#7a5a62'; x.font = `24px ${font}`;
             x.fillText(`${c2.pieces ? '🔥 어려움' : '😊 쉬움'} · 제작 ${dollTimeText(D.stats.ms)}` + (c2.pieces ? ` · 조각 ${c2.pieces}개 · 점 ${c2.pts.toLocaleString()}개` : ''), W / 2, 1006);
             x.fillStyle = '#c9a4ad'; x.font = `22px ${font}`;
@@ -953,7 +933,7 @@
         async function dollSaveFile() {
             const d = sanitizeDoll(DR.doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 파일로 저장할 수 없어요.'); return; }
-            const a = await shxAsk('💾 인형돌 파일로 저장', d.name || '내 인형돌', d.by, false, '인형돌을 불러온 사람에게 <b>만든 사람</b>으로 보여요');
+            const a = await shxAsk('💾 인형돌 파일로 저장', '내 인형돌', d.by, false, '인형돌을 불러온 사람에게 <b>만든 사람</b>으로 보여요');
             if (!a) return;
             d.by = a.by;
             if (DR.doll) { DR.doll.by = a.by; dollChanged(); }
@@ -969,7 +949,7 @@
                 let d = null;
                 try { const o = JSON.parse(m ? m[0] : txt); d = sanitizeDoll(o && o.doll ? o.doll : o); } catch (err) { d = null; }
                 if (!d) { showMsg('⚠ 인형돌 파일이 아니거나 깨진 파일이에요.'); return; }
-                if (!d.name) d.name = '불러온 인형돌';
+                d.name = '';                                                 // 🧸 불러온 인형돌도 이름 없이 (저장하면 doll-시각-번호)
                 try {
                     const r = await saveDoll(d, null);
                     if (r) { renderDollPicker(); }
@@ -1153,7 +1133,7 @@
             }
             el.dataset.doll = JSON.stringify(d);
             const img = document.createElement('img');
-            img.alt = d.name || '인형돌';
+            img.alt = '인형돌';
             img.src = dollDataUrl(d, { bg: false, crop: true, live: true });
             el.appendChild(img);
             if (!el.style.width) el.style.width = '130px';

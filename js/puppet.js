@@ -49,11 +49,12 @@
         const psClamp = (v, a, b, d) => { v = parseFloat(v); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
 
         /* ---------- 인형극 데이터 : 알려진 값만 통과 (파일 · 다른 사람 인형극도 안전하게) ---------- */
+        const psRole = ci => { const c = PS.show && PS.show.cast[ci]; return (c && c.role) || `배우 ${ci + 1}`; };   // 🎭 배역 · 비어 있으면 배우 1 · 2 …
         function psNew() { return { v: 1, title: '', by: psNick(), cast: [], pics: [], scenes: [{ bg: 'room', actors: [], lines: [] }] }; }
         function psNick() { return nickGet(); }                                   // 🪪 주민증 닉네임 (js/resident.js · 고칠 수 없어요)
         function psClean(o) {
             if (!o || typeof o !== 'object') return null;
-            const cast = (Array.isArray(o.cast) ? o.cast : []).slice(0, PS_MAX_CAST).map(c => { const d = c && sanitizeDoll(c.doll); return d ? (typeof c.src === 'string' && /^[\w-]{1,80}$/.test(c.src) ? { doll: d, src: c.src } : { doll: d }) : null; });
+            const cast = (Array.isArray(o.cast) ? o.cast : []).slice(0, PS_MAX_CAST).map(c => { const d = c && sanitizeDoll(c.doll); if (!d) return null; const r = Object.assign({ doll: d }, typeof c.src === 'string' && /^[\w-]{1,80}$/.test(c.src) ? { src: c.src } : {}), ro = dollText(c.role, 10); if (ro) r.role = ro; return r; });   // 🎭 role = 배역 (도련 12-11 · 인형돌엔 이름이 없어요 · 그 인형극 안에서만)
             const pics = (Array.isArray(o.pics) ? o.pics : []).slice(0, PS_MAX_PICS).map(u => typeof u === 'string' && u.length < 900000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : null);
             const scenes = (Array.isArray(o.scenes) ? o.scenes : []).slice(0, PS_MAX_SCENES).map(s => {
                 if (!s || typeof s !== 'object') return null;
@@ -74,7 +75,7 @@
                 let bg = s.bg;
                 if (/^pic\d$/.test(bg)) { const i = +bg.slice(3); if (!usedP.has(i) && show.pics[i]) { usedP.set(i, pics.length); pics.push(show.pics[i]); } bg = usedP.has(i) ? 'pic' + usedP.get(i) : 'room'; }
                 const actors = s.actors.filter(a => show.cast[a.c]).map(a => {
-                    if (!usedC.has(a.c)) { usedC.set(a.c, cast.length); cast.push(show.cast[a.c].src ? { doll: show.cast[a.c].doll, src: show.cast[a.c].src } : { doll: show.cast[a.c].doll }); }
+                    if (!usedC.has(a.c)) { usedC.set(a.c, cast.length); const c0 = show.cast[a.c]; cast.push(Object.assign({ doll: c0.doll }, c0.src ? { src: c0.src } : {}, c0.role ? { role: c0.role } : {})); }
                     return Object.assign({}, a, { c: usedC.get(a.c) });
                 });
                 return { bg, actors, lines: s.lines.filter(l => l.t).map(l => ({ w: l.w, e: l.e, t: l.t })) };
@@ -267,7 +268,7 @@
                 const c = show.cast[a.c]; if (!c) return;
                 const face = opt.speak === i && opt.face ? PS_FACES[opt.face] : null;
                 const d = face ? Object.assign({}, c.doll, ['eyes', 'mouth', 'brows'].reduce((o, k) => (face[k] ? Object.assign(o, { [k]: face[k] }) : o), {})) : c.doll;
-                h += `<img class="ps-actor${opt.sel === i ? ' sel' : ''}${opt.speak === i ? ' speak' : ''}" data-psa="${i}" alt="${psEsc(c.doll.name || '인형돌')}" draggable="false" style="left:${a.x}%;top:${a.y}%;height:${(55 * a.s).toFixed(1)}%;z-index:${Math.round(a.y * 10)};${a.f ? '--fx:-1;' : ''}" src="${dollDataUrl(d, { bg: false, crop: true, live: true, hop: opt.speak === i, pfx: 'ps' + i + (opt.tick || '') })}">`;
+                h += `<img class="ps-actor${opt.sel === i ? ' sel' : ''}${opt.speak === i ? ' speak' : ''}" data-psa="${i}" alt="${psEsc(psRole(a.c))}" draggable="false" style="left:${a.x}%;top:${a.y}%;height:${(55 * a.s).toFixed(1)}%;z-index:${Math.round(a.y * 10)};${a.f ? '--fx:-1;' : ''}" src="${dollDataUrl(d, { bg: false, crop: true, live: true, hop: opt.speak === i, pfx: 'ps' + i + (opt.tick || '') })}">`;
             });
             return h;
         }
@@ -308,7 +309,8 @@
             }
             if (PS.tab === 'cast') {
                 const a = PS.sel >= 0 ? s.actors[PS.sel] : null;
-                let h = a ? `<div class="ps-actctl"><b>🎬 ${psEsc(PS.show.cast[a.c].doll.name || '인형돌')}</b>
+                let h = a ? `<div class="ps-actctl"><b>🎬 ${psEsc(psRole(a.c))}</b>
+                    <label class="ps-role">배역 <input type="text" data-psk="role" maxlength="10" value="${psEsc(PS.show.cast[a.c].role || '')}" placeholder="예) 공주, 토끼"></label>
                     <div class="dmv-range"><small>작게</small><input type="range" data-psk="s" min="0.4" max="1.8" step="0.05" value="${a.s}"><small>크게</small></div>
                     <div class="ps-actbtns"><button type="button" class="btn" data-psk="flip">↔ 뒤집기</button><button type="button" class="btn" data-psk="front">⬆ 앞으로</button><button type="button" class="btn" data-psk="out">🗑 무대에서 빼기</button></div></div>`
                     : (s.actors.length ? '<p class="ps-note">무대의 인형돌을 누르면 크기 · 방향을 바꿀 수 있어요.</p>' : '');
@@ -319,14 +321,14 @@
                 if (PS.tab !== 'cast' || !pzq('psDolls')) return;
                 const inCast = PS.show.cast.map((c, i) => c ? i : -1).filter(i => i >= 0 && !list.some(e => e.id === PS.show.cast[i].src));
                 pzq('psDolls').innerHTML = (list.length || inCast.length) ?
-                    list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(e.doll.name || '인형돌')}</small></button>`).join('') +
-                    inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(PS.show.cast[ci].doll.name || '인형돌')} 🎭</small></button>`).join('')
+                    list.map((e, i) => `<button type="button" class="ps-doll" data-psd="${i}"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'pd' + i })}"><small>${psEsc(dollWhen(e.doll, e.time))}</small></button>`).join('') +
+                    inCast.map(ci => `<button type="button" class="ps-doll" data-psc="${ci}"><img alt="" src="${dollDataUrl(PS.show.cast[ci].doll, { bg: false, crop: true, pfx: 'pc' + ci })}"><small>${psEsc(psRole(ci))} 🎭</small></button>`).join('')
                     : '<div class="ps-empty">아직 만든 인형돌이 없어요.<br>먼저 👧 인형돌 공방에서 배우를 만들어 주세요!</div>';
                 PS.dollList = list;
                 return;
             }
             /* 💬 대사 */
-            const who = (w) => `<select data-psl="w">${s.actors.map((a, i) => `<option value="${i}"${w === i ? ' selected' : ''}>${psEsc(PS.show.cast[a.c].doll.name || '인형돌 ' + (i + 1))}</option>`).join('')}<option value="-1"${w === -1 ? ' selected' : ''}>📢 해설</option></select>`;
+            const who = (w) => `<select data-psl="w">${s.actors.map((a, i) => `<option value="${i}"${w === i ? ' selected' : ''}>${psEsc(psRole(a.c))}</option>`).join('')}<option value="-1"${w === -1 ? ' selected' : ''}>📢 해설</option></select>`;
             const face = (e, dis) => `<select data-psl="e"${dis ? ' disabled' : ''}>${Object.keys(PS_FACES).map(k => `<option value="${k}"${e === k ? ' selected' : ''}>${PS_FACES[k].n}</option>`).join('')}</select>`;
             P.innerHTML = (s.lines.length ? `<div class="ps-lines">${s.lines.map((l, i) => `<div class="ps-ln" data-psli="${i}"><span class="ps-ln-n">${i + 1}</span><div class="ps-ln-m"><div class="ps-ln-sel">${who(l.w)}${face(l.e, l.w < 0)}</div><input type="text" data-psl="t" maxlength="${PS_MAX_TEXT}" value="${psEsc(l.t)}" placeholder="${l.w < 0 ? '해설 : 어느 맑은 날…' : '대사를 써 주세요'}"></div><div class="ps-ln-b"><button type="button" data-psl="up"${i ? '' : ' disabled'}>▲</button><button type="button" data-psl="x">✕</button></div></div>`).join('')}</div>` : '<p class="ps-note">아직 대사가 없어요. 대사가 없는 장면은 공연에서 잠깐 보여 주고 넘어가요.</p>') +
                 `<button type="button" class="btn ps-addln" data-psl="add"${s.lines.length >= PS_MAX_LINES ? ' disabled' : ''}>➕ 대사 더하기</button>` +
@@ -354,6 +356,7 @@
                 PS.sel = s.actors.length - 1; PS.dirty = true; psRenderStage(); psRenderPanel(); return;
             }
             const k = e.target.closest('[data-psk]');
+            if (k && k.dataset.psk === 'role') return;   // 🎭 배역 칸 = 적는 중 (다시 그리지 않아요)
             if (k && PS.sel >= 0) {
                 const a = s.actors[PS.sel]; if (!a) return;
                 if (k.dataset.psk === 'flip') a.f = !a.f;
@@ -381,6 +384,8 @@
         }
         function psPanelInput(e) {
             const s = psScene();
+            const ro = e.target.closest('[data-psk="role"]');                     // 🎭 배역 (도련 12-11)
+            if (ro && PS.sel >= 0 && s.actors[PS.sel]) { const c = PS.show.cast[s.actors[PS.sel].c]; if (c) { const v = dollText(ro.value, 10); if (v) c.role = v; else delete c.role; PS.dirty = true; const b = ro.closest('.ps-actctl').querySelector('b'); if (b) b.textContent = '🎬 ' + psRole(s.actors[PS.sel].c); } return; }
             const k = e.target.closest('[data-psk="s"]');
             if (k && PS.sel >= 0 && s.actors[PS.sel]) {
                 s.actors[PS.sel].s = parseFloat(k.value); PS.dirty = true;
@@ -572,7 +577,7 @@
                 if (speak >= 0 && s.actors[speak]) {
                     const a = s.actors[speak], top = a.y - 55 * a.s - 3;
                     bub.className = 'ps-bub' + (top < 16 ? ' low' : ''); bub.style.left = Math.max(25, Math.min(75, a.x)) + '%'; bub.style.top = (top < 16 ? 3 : top) + '%';   // 머리가 너무 위면 무대 위쪽에
-                    bub.innerHTML = `<small>${psEsc(show.cast[a.c].doll.name || '')}</small><span class="ps-bub-t"></span>`;
+                    bub.innerHTML = `<small>${psEsc((show.cast[a.c] && show.cast[a.c].role) || '')}</small><span class="ps-bub-t"></span>`;
                 } else { bub.className = 'ps-bub nar'; bub.innerHTML = '<span class="ps-bub-t"></span>'; }
                 stage.appendChild(bub);
                 const t = bub.querySelector('.ps-bub-t'); t.dataset.full = ln.t;

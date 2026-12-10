@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612110106">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612110124">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612110106', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612110124', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -44,7 +44,7 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=3889dd54c4" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=5142664df2">
+    <link rel="stylesheet" href="css/style.css?v=15b22ee396">
     <link rel="stylesheet" href="css/dakku.css?v=5ae70e3b92">
     <link rel="stylesheet" href="css/anime.css?v=e40b8d4d58">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
@@ -831,10 +831,10 @@
     <script src="js/binderroom.js?v=409f4672f0"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
     <script src="js/doll-art.js?v=f915514812"></script>
-    <script src="js/doll-render.js?v=cef55c6614"></script>
-    <script src="js/doll-store.js?v=6348e0a0f2"></script>
-    <script src="js/doll-room.js?v=46977f42a2"></script>
-    <script src="js/doll-move.js?v=bb661fcb85"></script>
+    <script src="js/doll-render.js?v=8db0d3478b"></script>
+    <script src="js/doll-store.js?v=eff929fa76"></script>
+    <script src="js/doll-room.js?v=256539b1e1"></script>
+    <script src="js/doll-move.js?v=8c04077f9c"></script>
     <script src="js/service.js?v=4e66e0e9d9"></script>
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->
     <script src="js/gacha.js?v=386df4a79d"></script>
@@ -870,7 +870,7 @@
     <script src="js/boothroom.js?v=c813751105"></script>   <!-- 📸 포토부스 거리 : LED 간판 · 브라운관 · 커튼 = 포토부스 -->
     <script src="js/calroom.js?v=50508a28e9"></script>   <!-- 📅 달력 : 출석 · 생리 · D-day 한 장 (💻 📲) -->
     <script src="js/postroom.js?v=2157ede621"></script>   <!-- 📮 우체통 : 익명 편지함 · 건의함 (💻 📲) -->
-    <script src="js/world.js?v=7a76e6226b"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
+    <script src="js/world.js?v=7b56030e56"></script>   <!-- 🌳 말랑 광장 : 임시 2.5D 월드 · 혼자 걷기 (features world) -->
     <script src="js/deskgd.js?v=70ca71763a"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
     <script src="js/desktape.js?v=f706bb2c31"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
@@ -952,6 +952,6 @@
     </script>
     <!-- 🖼 keepFiles : 첫 화면에 없지만 앱이 쓰는 파일 = 기기 보관함에 넣어 두기 (도련 11-23 · sw.js 가 이 첫 화면의 ?v= 파일을 받아 둬요 · template 이라 첫 화면에서 바로 받지는 않아요)
          장소 연출 그림 · 광장 그림 · 열 때 부르는 코드 (꿈해몽 사전 · 음력 계산) · ?v= = 파일 지문 (도구/버전찍기/ai_stamp.py 가 찍어요) · js 에서 새 파일을 부르면 여기도 한 줄 (tests/t_picready.py 가 확인) -->
-    <template id="keepFiles"><!-- 📦 쓸 때 읽는 코드 (js/util.js JS_LAZY · 도련 12-05) --><script src="js/padpaint.js?v=c9cadfb059"></script><script src="js/padtourview.js?v=44ae34c768"></script><script src="js/padtour.js?v=07b1a08b34"></script><script src="js/puppet.js?v=4a968724d9"></script><script src="js/glrun.js?v=057a9ca27a"></script><script src="js/char-move.js?v=bf16c304f4"></script><script src="js/fortune.js?v=363fcf76e0"></script><script src="js/tojeong.js?v=b95588614c"></script><script src="js/dream.js?v=0ac2b13635"></script><script src="js/namematch.js?v=c9410bd249"></script><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script><script src="js/paint_render.js?v=e90e38ed3e"></script><script src="js/trace1.js?v=371bec5c49"></script><script src="js/trace_line.js?v=0e0a827cca"></script><img src="img/desk-wide.webp?v=c5a23de2b1" alt=""><img src="img/arcade-door-m.webp?v=c514cbf9a4" alt=""><img src="img/arcade-door.webp?v=b113d41adf" alt=""><img src="img/arcade-room.webp?v=b3d6817563" alt=""><img src="img/booth-street-m.webp?v=27fa28f41e" alt=""><img src="img/booth-street.webp?v=19d6873502" alt=""><img src="img/booth.webp?v=f36ec0e32e" alt=""><img src="img/cal-room.svg" alt=""><img src="img/gacha-room.webp?v=150822641f" alt=""><img src="img/gacha-street-m.webp?v=f986150364" alt=""><img src="img/gacha-street.webp?v=8a2d7c6ac2" alt=""><img src="img/post-box-m.webp?v=20425bbcca" alt=""><img src="img/post-box.webp?v=54aa4a4c20" alt=""><img src="img/post-street-m.webp?v=9f416023ae" alt=""><img src="img/post-street.webp?v=ed3775c10e" alt=""><img src="img/room-door-m.webp?v=48e3462ca0" alt=""><img src="img/room-door.webp?v=6d7683e228" alt=""><img src="img/shop-door-m.webp?v=3d9179e9d5" alt=""><img src="img/shop-door.webp?v=53bdb831d2" alt=""><img src="img/tarot-door-m.webp?v=ad5ca4f8f8" alt=""><img src="img/tarot-door.webp?v=5fa5846982" alt=""><img src="img/tarot-room-m.webp?v=3b690f6cd8" alt=""><img src="img/tarot-room.webp?v=c57e1558c9" alt=""><img src="img/world/street.webp?v=c134f5290d" alt=""><img src="img/world/street-front.webp?v=2f263bf71a" alt=""><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script></template>
+    <template id="keepFiles"><!-- 📦 쓸 때 읽는 코드 (js/util.js JS_LAZY · 도련 12-05) --><script src="js/padpaint.js?v=c9cadfb059"></script><script src="js/padtourview.js?v=44ae34c768"></script><script src="js/padtour.js?v=07b1a08b34"></script><script src="js/puppet.js?v=f30f1ffd45"></script><script src="js/glrun.js?v=057a9ca27a"></script><script src="js/char-move.js?v=bf16c304f4"></script><script src="js/fortune.js?v=363fcf76e0"></script><script src="js/tojeong.js?v=b95588614c"></script><script src="js/dream.js?v=0ac2b13635"></script><script src="js/namematch.js?v=c9410bd249"></script><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script><script src="js/paint_render.js?v=e90e38ed3e"></script><script src="js/trace1.js?v=371bec5c49"></script><script src="js/trace_line.js?v=0e0a827cca"></script><img src="img/desk-wide.webp?v=c5a23de2b1" alt=""><img src="img/arcade-door-m.webp?v=c514cbf9a4" alt=""><img src="img/arcade-door.webp?v=b113d41adf" alt=""><img src="img/arcade-room.webp?v=b3d6817563" alt=""><img src="img/booth-street-m.webp?v=27fa28f41e" alt=""><img src="img/booth-street.webp?v=19d6873502" alt=""><img src="img/booth.webp?v=f36ec0e32e" alt=""><img src="img/cal-room.svg" alt=""><img src="img/gacha-room.webp?v=150822641f" alt=""><img src="img/gacha-street-m.webp?v=f986150364" alt=""><img src="img/gacha-street.webp?v=8a2d7c6ac2" alt=""><img src="img/post-box-m.webp?v=20425bbcca" alt=""><img src="img/post-box.webp?v=54aa4a4c20" alt=""><img src="img/post-street-m.webp?v=9f416023ae" alt=""><img src="img/post-street.webp?v=ed3775c10e" alt=""><img src="img/room-door-m.webp?v=48e3462ca0" alt=""><img src="img/room-door.webp?v=6d7683e228" alt=""><img src="img/shop-door-m.webp?v=3d9179e9d5" alt=""><img src="img/shop-door.webp?v=53bdb831d2" alt=""><img src="img/tarot-door-m.webp?v=ad5ca4f8f8" alt=""><img src="img/tarot-door.webp?v=5fa5846982" alt=""><img src="img/tarot-room-m.webp?v=3b690f6cd8" alt=""><img src="img/tarot-room.webp?v=c57e1558c9" alt=""><img src="img/world/street.webp?v=c134f5290d" alt=""><img src="img/world/street-front.webp?v=2f263bf71a" alt=""><script src="js/dream-data.js?v=f86132316f"></script><script src="js/lib/korean-lunar-calendar.min.js?v=f206f9ba81"></script></template>
 </body>
 </html>

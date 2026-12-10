@@ -176,8 +176,8 @@
                 const card = document.createElement('button');
                 card.type = 'button'; card.className = 'doll-card dmv-card';
                 const img = document.createElement('img');
-                img.alt = d.name || '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'mp' + i, live: true });
-                const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = d.name || '이름 없는 인형돌';
+                img.alt = '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'mp' + i, live: true });
+                const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = dollWhen(d, ent.time);   // 🧸 이름 대신 만든 날 (도련 12-11)
                 card.append(img, nm);
                 card.onclick = () => dmvOpenEdit(ent);
                 grid.appendChild(card);

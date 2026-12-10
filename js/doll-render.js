@@ -82,7 +82,7 @@
             }
             if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
             const M = DOLL_MANNEQUIN, out = dollClone(M);
-            out.name = dollText(d.name, 12); out.by = dollText(d.by, 12);
+            out.name = dollText(d.name, 24); out.by = dollText(d.by, 12);
             Object.keys(DOLL_ENUMS).forEach(k => { out[k] = DOLL_ENUMS[k].includes(d[k]) ? d[k] : M[k]; });
             DOLL_COLORS.forEach(k => { out[k] = dollColor(d[k], M[k]); });
             Object.keys(DOLL_NUMS).forEach(k => { out[k] = dollNum(d[k], DOLL_NUMS[k], M[k]); });

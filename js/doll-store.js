@@ -18,9 +18,19 @@
         const dollCache = { list: null, loading: null, mode: '' };   // [{ id, name(파일 이름), doll, time }]
         const dollUseDrive = () => drive.ready && !drive.guest;
 
-        /* 인형 이름 → 파일 이름 (드라이브에서 헷갈리는 기호는 빼기) */
+        /* 🧸 인형돌은 이름이 없어요 (도련 12-11 '나를 표현한 모습 = 닉네임 · 인형에 이름이 붙으면 그 이름으로 모임터를 다닌다고 생각할 수 있어') :
+           저장 이름 = 다른 상품처럼 종류 + 시각 + 임의 번호 (doll-20261211011705-37) · 예전에 이름을 붙인 인형돌은 그대로 (파일은 안 건드려요 · 화면엔 만든 날) */
+        function dollNewId() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `doll-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}-${Math.floor(10 + Math.random() * 90)}`; }
+        function dollWhen(d, time) {                            // 화면에 보이는 것 = 만든 날 (이름 대신)
+            const m = /^doll-(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec((d && d.name) || '');
+            if (m) return `${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}`;
+            if (time) { const t = new Date(time), z = n => String(n).padStart(2, '0'); return `${t.getMonth() + 1}월 ${t.getDate()}일 ${z(t.getHours())}:${z(t.getMinutes())}`; }
+            return '인형돌';
+        }
+        window.dollWhen = dollWhen;
+        /* 저장 이름 → 파일 이름 (드라이브에서 헷갈리는 기호는 빼기) */
         function dollFileName(name) {
-            return (dollText(name, 12).replace(/[\\/:*?|]/g, '').trim() || '이름없는인형') + '.json';
+            return (dollText(name, 24).replace(/[\\/:*?|]/g, '').trim() || dollNewId()) + '.json';
         }
         function dollFolderText() { return DOLL_FOLDERS.deco.join(' / '); }
 
@@ -57,7 +67,7 @@
                                 try {
                                     const d = sanitizeDoll(await readFileText(f.id));
                                     if (!d) return;
-                                    if (!d.name) d.name = dollText(f.name.replace(/\.json$/i, ''), 12);
+                                    if (!d.name) d.name = dollText(f.name.replace(/\.json$/i, ''), 24);
                                     out.push({ id: f.id, name: f.name, doll: d, time: Date.parse(f.modifiedTime) || 0 });
                                 } catch (e) { console.warn('인형돌 파일을 읽지 못했어요:', f.name, e); }
                             }));
@@ -79,6 +89,7 @@
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return null; }
             const list = await listDolls();
             const origId = id || null;
+            if (!d.name) d.name = dollNewId();                   // 🧸 새 인형돌 = doll-시각-번호
             let fname = dollFileName(d.name);
             const same = list.find(e => e.name === fname && e.id !== origId);
             let replaceId = null;

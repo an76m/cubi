@@ -2646,6 +2646,8 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .ps-bgc.add { border-style: dashed; }
 .ps-actctl { padding: 10px; border-radius: 14px; background: #fff8fb; border: 2px solid #ffe0ea; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ps-actctl > b { font-size: 13.5px; color: #5a3d4a; }
+.ps-role { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8a6a78; }   /* 🎭 배역 (도련 12-11) */
+.ps-role input { flex: 1; min-width: 0; padding: 6px 10px; border: 2px solid #ffd6e4; border-radius: 10px; font: inherit; background: #fff; }
 .ps-actbtns { display: flex; gap: 6px; flex-wrap: wrap; }
 .ps-actbtns .btn { font-size: 12.5px; padding: 5px 10px; }
 .ps-h4 { margin: 4px 0 8px; font-size: 13px; color: var(--primary-accent); }
