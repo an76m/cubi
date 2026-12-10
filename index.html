@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612110037">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612110043">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612110037', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612110043', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -674,7 +674,7 @@
         <div class="modal-content">
             <div class="modal-title mt-bar"><button class="mt-btn mt-back" id="moveSetBtn" type="button" onclick="closeModal('moveModal'); deskLeave(); openSettingsMenu()" aria-label="설정 메뉴">설정</button><span class="mt-text">장소</span><button class="mt-btn mt-x" type="button" onclick="closeModal('moveModal')" aria-label="닫기">✕</button></div>
             <div class="mv-walk" id="mvWalk"></div><div class="mv-opts" id="mvOpts"></div>
-            <div class="mv-sec"></div>   <!-- 🗺 도련 12-11 : 오프라인 = 서버 없이 걷는 연출 · 온라인 = 서버로 진짜 다꾸러를 만나요 -->
+            <!-- 🗺 도련 12-11 : 오프라인 = 서버 없이 걷는 연출 · 온라인 = 서버로 진짜 다꾸러를 만나요 (나누기 = 그 사이 점선 하나 · 맨 위 점선은 뺐어요) -->
             <div class="svc-cats">
                 <button style="--mv-c: #fbeedc" class="svc-cat" type="button" id="moveRoom" data-place="room" data-walk="home" onclick="closeModal('moveModal'); deskGoRoom()"><span class="svc-cat-icon">🚪</span><b>내 방</b><small>책상으로 돌아가기</small></button>   <!-- 🏪 가게 안에서 열면 이 칸 (js/desk.js deskMoveOpen) -->
                 <button style="--mv-c: #fde8ef" class="svc-cat" type="button" id="moveShop" data-place="shop" data-walk="shop" onclick="closeModal('moveModal'); deskLeave(); deskRun('shop')"><span class="svc-cat-icon">🏪</span><b>기본상품점</b><small>스티커 · 소품 받기</small></button>
