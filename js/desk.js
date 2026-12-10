@@ -671,7 +671,7 @@
             openModal('moveModal');
         }
         window.deskMoveOpen = deskMoveOpen;
-        /* ☕ 이동 칸 톡 (#moveCafe = 칸 원본 · 예전엔 카페 목록 창 #svcCats 를 베꼈어요 · 도련 11-10) : 이동 창 닫고 지금 장소를 떠난 뒤 그 칸 · 🚧 (준비중) · 👭 모임방(data-keep) = 이동 창 · 지금 장소 그대로 */
+        /* ☕ 이동 칸 톡 (#moveCafe = 칸 원본 · 예전엔 카페 목록 창 #svcCats 를 베꼈어요 · 도련 11-10) : 이동 창 닫고 지금 장소를 떠난 뒤 그 칸 · 🚧 (준비중) · 👭 모임터(data-keep) = 이동 창 · 지금 장소 그대로 */
         document.addEventListener('click', e => {
             const b = e.target.closest && e.target.closest('#moveCafe .svc-cat'); if (!b) return;
             if (/준비중/.test(b.textContent) || b.hasAttribute('data-keep')) return;

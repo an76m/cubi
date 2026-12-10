@@ -1,8 +1,8 @@
 /* 말랑달콤 다이어리 - js/world.js
-   🌳 말랑 광장 = 👭 말랑달콤 다꾸러 모임방 (도련 11-02 · 임시 2.5D 월드)
-   - 이동 창 · 카페 창의 '👭 말랑달콤 다꾸러 모임방' 칸 (data-place="world" · 네이버 카페 링크 대신)
+   🌳 말랑 광장 = 👭 말랑달콤 다꾸러 모임터 (도련 11-02 · 임시 2.5D 월드)
+   - 이동 창 · 카페 창의 '👭 말랑달콤 다꾸러 모임터' 칸 (data-place="world" · 네이버 카페 링크 대신)
    - 🗺 맵 두 장 (도련 12-11 '오프라인 이동 · 온라인 이동') : 🏠 메뉴 이동 = 아무것도 없는 평지 + 메뉴 건물 13곳 (img/world/street.webp · MAPS.street · 서버 없이 걷는 연출)
-       👭 다꾸러 모임방 = 메뉴 건물 없이 가운데 분수 광장 + 둘레 공원 (img/world/park.webp · MAPS.park · 아래 길 끝에서 걸어 올라와 분수 앞 · 서버) · useMap
+       👭 다꾸러 모임터 = 메뉴 건물 없이 가운데 분수 광장 + 둘레 공원 (img/world/park.webp · MAPS.park · 아래 길 끝에서 걸어 올라와 분수 앞 · 서버) · useMap
    - 🏙 말랑 거리 (도련 12-10) : SVG 로 그린 맵을 WebP 한 장으로 구웠어요
        사람이 뒤로 지나갈 수 있는 소품 (나무 · 분수 · 가로등 · 벤치 · 수레 · 매표소 …) = 같은 그림의 조각 (img/world/street-front.webp) → 사람 앞에 있을 때만 다시 그려요 (아래쪽이 앞 · y 순서)
        땅은 마름모 칸 (u · v) · 거리 그림 1px = 광장 좌표 1.6 (서버 plaza.js 의 2400 × 1600 그대로) · 못 지나가는 곳 = ST.blk (가게 · 소품 · 꽃밭 · 분수)
@@ -26,7 +26,7 @@
    - 닫기 없음 = 오른쪽 위 '이동' (다른 장소처럼) · Esc = 내 방
    - 🚶 걸어서 가기 (도련 12-10) : 장소 창에서 가게를 고르면 = 거리에서 내 인형이 그 가게 문까지 걸어가서 → 들어가요 (그 가게 화면)
        출발 = 지금 있는 가게 문 앞 · 광장이면 지금 자리 · 그 밖 (내 방 · 달력 …) = 🏠 화면 아래에서 올라와요 (앞 길 끝 · 도련 12-10 대문 없이) · 🚪 내 방 = 그 길로 걸어가 화면 아래로 내려가서 책상
-       👭 모임방 = 광장 가운데 분수 앞까지 걸어가서 멈춰요 (그다음은 평소 광장 · 같이 걷기)
+       👭 모임터 = 광장 가운데 분수 앞까지 걸어가서 멈춰요 (그다음은 평소 광장 · 같이 걷기)
        혼자 걸어요 (서버 연결 없음 · 로그인 없이도) · 길 찾기 = 마름모 칸 0.25 격자 A* · 2초 안 · 화면 톡 · Esc = 바로 도착
        칸 = index.html #moveModal 칸의 data-walk (가게 문 = ST.doors · 집 · 광장 = ST.home) · 📱 폰 (하단 메뉴) 은 예전처럼 바로 */
     (function () {
@@ -34,12 +34,12 @@
         const W = 2400, H = 1600;
         const SPEED = 170, CH_H = 88, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
         /* 🏙 거리 자료 (도구/AI도구/말랑거리 가 만들어요) : 거리 그림 크기 · 마름모 원점 · 조각 배율 rs · occ = [앞뒤 순서 u+v, x, y, w, h, 조각 sx, sy, sw, sh] · blk = 못 지나가는 곳 ['c', u, v, r] · ['box', u0, v0, u1, v1] · lamps = 꼬마전구 가로등 머리 */
-        const MAPS = {};   // 🗺 맵 두 장 (도련 12-11) : 🏠 street = 메뉴 이동 (평지 + 메뉴 건물 · 서버 없이 걸어가는 연출) · 👭 park = 다꾸러 모임방 (가운데 분수 광장 + 공원 · 서버)
+        const MAPS = {};   // 🗺 맵 두 장 (도련 12-11) : 🏠 street = 메뉴 이동 (평지 + 메뉴 건물 · 서버 없이 걸어가는 연출) · 👭 park = 다꾸러 모임터 (가운데 분수 광장 + 공원 · 서버)
         MAPS.street = {"w":1470,"h":1000,"ox":735,"oy":262,"rs":3,"occ":[[30.38,992,647,130,135,0,0,390,405]],"blk":[["box",18.85,9.35,21.65,10.9]],"lamps":[],"doors":{"shop":[3.5,1.85],"booth":[6.5,1.85],"share":[9.5,1.85],"gacha":[12.5,1.85],"tarot":[15.5,1.85],"doll":[18.5,1.85],"resident":[1.85,4.0],"post":[1.85,7.5],"aqua":[1.85,10.5],"claw":[1.85,13.5],"stop":[1.85,16.5],"pet":[1.85,19.5],"trip":[20.25,11.1]},"home":{"out":[18.0,21.75],"plaza":[12.5,15.2]}};
         MAPS.park = {"w":1470,"h":1000,"ox":735,"oy":262,"rs":3,"occ":[[4.5,763,260,67,77,0,0,201,231],[4.7,635,264,67,77,203,0,201,231],[6.2,816,344,29,22,406,0,87,66],[6.4,617,347,29,22,495,0,87,66],[7.4,866,315,61,68,584,0,183,204],[7.8,533,322,61,68,769,0,183,204],[9.8,813,383,52,47,954,0,156,141],[10.4,946,355,67,77,1112,0,201,231],[10.6,453,358,67,77,1315,0,201,231],[10.9,650,401,52,47,1518,0,156,141],[10.9,768,401,52,47,1676,0,156,141],[12.7,1017,448,29,22,1834,0,87,66],[12.9,416,451,29,22,1923,0,87,66],[13.4,490,441,52,47,0,233,156,141],[14.25,904,457,106,61,158,233,318,183],[15.2,1104,488,29,22,478,233,87,66],[15.4,329,491,29,22,567,233,87,66],[15.45,428,479,93,55,656,233,279,165],[16.3,842,498,22,28,937,233,66,84],[17.3,236,474,61,68,1005,233,183,204],[17.5,1183,477,61,68,1190,233,183,204],[19.1,499,490,71,81,1375,233,213,243],[19.2,929,501,63,71,1590,233,189,213],[19.2,727,511,16,61,1781,233,48,183],[19.85,290,548,99,58,0,478,297,174],[19.85,1080,548,99,58,299,478,297,174],[20.2,1272,512,67,77,598,478,201,231],[20.4,811,475,170,150,801,478,510,450],[20.4,127,515,67,77,1313,478,201,231],[20.9,989,571,22,28,1516,478,66,84],[23.0,1352,565,61,68,1584,478,183,204],[23.0,60,565,61,68,1769,478,183,204],[24.5,151,586,63,71,0,930,189,213],[24.5,1258,586,63,71,191,930,189,213],[25.0,912,604,16,61,382,930,48,183],[25.0,541,604,16,61,432,930,48,183],[25.0,662,559,146,141,482,930,438,423],[25.6,1021,613,16,61,922,930,48,183],[26.8,854,655,52,47,972,930,156,141],[26.8,563,655,52,47,1130,930,156,141],[27.6,1095,679,22,28,1288,930,66,84],[27.8,359,682,22,28,1356,930,66,84],[28.2,1174,696,29,22,1424,930,87,66],[28.2,265,696,29,22,1513,930,87,66],[29.2,922,694,52,47,1602,930,156,141],[29.6,653,700,52,47,1760,930,156,141],[29.6,765,700,52,47,0,1355,156,141],[30.8,727,696,16,61,158,1355,48,183],[31.0,1027,700,16,61,208,1355,48,183],[33.4,1012,771,22,28,258,1355,66,84],[33.4,436,771,22,28,326,1355,66,84],[34.9,881,752,63,71,394,1355,189,213],[35.0,522,744,71,81,585,1355,213,243]],"blk":[["c",6.4,12.7,0.28],["c",13.1,6.1,0.28],["c",20.2,14.7,0.28],["c",14.7,20.3,0.28],["c",3.6,20.9,0.28],["c",20.9,3.6,0.28],["c",9.6,9.6,0.12],["c",15.4,9.6,0.12],["c",9.6,15.4,0.12],["c",15.4,15.4,0.12],["box",10.5,15.35,11.7,15.95],["box",13.3,15.35,14.5,15.95],["box",15.35,10.5,15.95,11.7],["box",15.35,13.3,15.95,14.5],["box",5.9,2.95,7.1,3.55],["box",2.95,9.5,3.55,10.7],["c",10.0,6.3,0.3],["c",14.6,6.3,0.3],["c",12.5,12.5,1.55],["box",9.3,3.2,11.9,4.1],["box",3.2,10.7,4.1,12.9],["c",10.06,7.46,0.25],["c",14.94,7.46,0.25],["c",18.6,9.4,1.4],["c",3.2,1.3,0.28],["c",6.2,1.2,0.28],["c",9.0,1.4,0.28],["c",16.2,1.3,0.28],["c",19.0,1.2,0.28],["c",21.6,1.4,0.28],["c",1.3,3.4,0.28],["c",1.2,6.6,0.28],["c",1.4,9.2,0.28],["c",1.3,16.0,0.28],["c",1.2,19.2,0.28],["c",1.4,21.6,0.28],["c",4.6,1.6,0.3],["c",11.0,1.7,0.3],["c",13.6,1.6,0.3],["c",1.6,4.8,0.3],["c",1.7,11.2,0.3],["c",1.6,13.8,0.3],["c",21.2,7.0,0.3],["c",7.0,21.2,0.3],["box",17.3,10.95,18.5,11.55],["box",3.9,6.05,5.1,6.65],["box",6.05,3.9,6.65,5.1],["box",3.3,14.9,4.2,17.3],["box",14.9,3.3,17.3,4.2],["c",17.4,8.2,0.12],["c",20.2,10.8,0.12],["c",21.2,12.2,0.3],["c",12.2,21.2,0.3],["c",8.2,19.6,0.3],["c",19.6,8.0,0.3],["c",6.6,13.2,0.95],["c",13.2,6.6,0.95],["c",20.0,15.0,0.55],["c",15.0,20.0,0.55]],"lamps":[[735.0,519.2],[920.6,612.0],[549.4,612.0],[735.0,704.8]],"doors":{},"home":{"out":[18.0,21.75],"plaza":[19.6,19.6]}};
         let ST = MAPS.street;
         const K = 1.6, MW = ST.w * K, MH = ST.h * K;                            // 거리 그림 1px = 광장 1.6
-        const PICS = { street: { bg: 'img/world/street.webp?v=c134f5290d', front: 'img/world/street-front.webp?v=2f263bf71a' }, park: { bg: 'img/world/park.webp?v=8d0673f8c3', front: 'img/world/park-front.webp?v=cfbd72e01d' } };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp)
+        const PICS = { street: { bg: 'img/world/street.webp?v=c134f5290d', front: 'img/world/street-front.webp?v=2f263bf71a' }, park: { bg: 'img/world/park.webp?v=2c379efc0c', front: 'img/world/park-front.webp?v=84ac21a2f3' } };   // 주소는 글자 그대로 (?v= = 파일 지문 · 도구/버전찍기/ai_stamp)
         const NAMES = ['bg', 'front'];
         const uvOf = (x, y) => { const a = (x / K - ST.ox) / 32, b = (y / K - ST.oy) / 16; return [(a + b) / 2, (b - a) / 2]; };
         const xyOf = (u, v) => [(ST.ox + (u - v) * 32) * K, (ST.oy + (u + v) * 16) * K];
@@ -56,7 +56,7 @@
         /* 그림 읽기 · 화면 배율에 맞게 미리 그려 두기 (매번 SVG 를 그리면 느려요) */
         const load = loadImgOk;   // 🖼 js/util.js (12-02)
         async function loadAll() { const pic = PICS[S.map]; await Promise.all(NAMES.map(async n => { if (!S.img[n]) S.img[n] = await load(pic[n]); })); }
-        function useMap(k) { S.map = k; ST = MAPS[k]; S.imgs[k] = S.imgs[k] || {}; S.img = S.imgs[k]; }   // 🗺 🏠 street = 메뉴 이동 · 👭 park = 모임방 (도련 12-11)
+        function useMap(k) { S.map = k; ST = MAPS[k]; S.imgs[k] = S.imgs[k] || {}; S.img = S.imgs[k]; }   // 🗺 🏠 street = 메뉴 이동 · 👭 park = 모임터 (도련 12-11)
         function raster(img, w, h) {
             const k = Math.min(S.z * S.dpr, 2), c = document.createElement('canvas');
             c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
@@ -133,7 +133,7 @@
             while (c < cells.length - 1) { let j = cells.length - 1; while (j > c + 1 && !clear(cells[c], cells[j])) j--; pts.push(cells[j]); c = j; }
             return pts.slice(1).map(p => xyOf(p[0], p[1]));
         }
-        function spawn(at) {                                                    // 🚶 at = [u, v] 그 자리 · 없으면 👭 모임방 시작 자리 (앞 잔디 동그라미 · 겹치지 않게 조금씩 흩어져요)
+        function spawn(at) {                                                    // 🚶 at = [u, v] 그 자리 · 없으면 👭 모임터 시작 자리 (앞 잔디 동그라미 · 겹치지 않게 조금씩 흩어져요)
             if (at) { [S.me.x, S.me.y] = xyOf(at[0], at[1]); return; }
             const c = ST.home.plaza;
             for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = Math.random() * .9, [x, y] = xyOf(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r); if (!blocked(x, y)) { S.me.x = x; S.me.y = y; return; } }
@@ -232,7 +232,7 @@
                 g.drawImage(fr, o[5], o[6], o[7], o[8], x, y, w, h);
                 g.globalAlpha = 1;
             });
-            if (ST.lamps.length >= 4) [[0, 1], [0, 2], [1, 3], [2, 3]].forEach(([a, b], bi) => {          // 💡 꼬마전구 (가로등 넷을 둘레로 · 👭 모임방만)
+            if (ST.lamps.length >= 4) [[0, 1], [0, 2], [1, 3], [2, 3]].forEach(([a, b], bi) => {          // 💡 꼬마전구 (가로등 넷을 둘레로 · 👭 모임터만)
                 const [x0, y0] = ST.lamps[a].map(v => v * K), [x1, y1] = ST.lamps[b].map(v => v * K), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + 48;
                 g.strokeStyle = '#967888'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
                 for (let j = 1; j < 14; j++) {
@@ -545,12 +545,12 @@
             const wk = opt && opt.walk;                                           // 🚶 { from, to, done, name, plaza }
             if (wk && !wk.plaza) return walkOpen(wk);
             if (online() && !loggedIn()) {                                       // 🔒 로그인한 다꾸러만 (도련 11-02)
-                if (window.showMsg) showMsg('🔒 말랑달콤 다꾸러 모임방은<br>로그인한 다꾸러만 들어올 수 있어요.<br><span style="font-size:12px;color:#777;">구글 로그인 뒤에 다시 와 주세요.</span>');
+                if (window.showMsg) showMsg('🔒 말랑달콤 다꾸러 모임터은<br>로그인한 다꾸러만 들어올 수 있어요.<br><span style="font-size:12px;color:#777;">구글 로그인 뒤에 다시 와 주세요.</span>');
                 return;
             }
             if (typeof closeModal === 'function') { closeModal('serviceModal'); closeModal('moveModal'); }
             if (window.deskLeave) deskLeave();
-            const el = build(); useMap('park');                                  // 👭 모임방 = 공원 맵
+            const el = build(); useMap('park');                                  // 👭 모임터 = 공원 맵
             el.classList.add('show'); document.body.classList.add('cal-on', 'world-on');
             S.on = true; S.key = {}; S.goal = null;
             S.me.name = wdName(); wdHidePaint();
@@ -561,7 +561,7 @@
             if (!S.built) { el.classList.add('loading'); S.dollP = myDoll(); await Promise.all([loadAll(), S.dollP]); S.built = true; el.classList.remove('loading'); }
             else { if (!S.img.bg) { el.classList.add('loading'); await loadAll(); el.classList.remove('loading'); } if (S.dollP) await S.dollP; }                                     // 🚶 걷다가 아직 못 만든 인형 그림 (다른 다꾸러에게 보낼 그림)
             if (!S.on) return;
-            spawn(); S.me.rise = 0;                                              // 👭 모임방 = 앞 잔디 동그라미 안에서 바로 시작 (도련 12-11 '분수로 걸어가지 말고')
+            spawn(); S.me.rise = 0;                                              // 👭 모임터 = 앞 잔디 동그라미 안에서 바로 시작 (도련 12-11 '분수로 걸어가지 말고')
             S.ras = {}; fit(); S.cam.x = S.me.x; S.cam.y = S.me.y; camClamp();
             cancelAnimationFrame(S.raf); S.last = 0; S.raf = requestAnimationFrame(loop);
             netOpen();
@@ -573,7 +573,7 @@
             S.pathK = Math.max(1, L / (SPEED * 2.2));                            // 2초쯤 (도련 12-10 "1~2초" → "약간 더 느리게")
         }
         async function walkOpen(wk) {
-            if (S.on && !S.walk) netClose();                                    // 👭 모임방에서 메뉴로 = 연결을 먼저 끊어요 (맵이 달라요)
+            if (S.on && !S.walk) netClose();                                    // 👭 모임터에서 메뉴로 = 연결을 먼저 끊어요 (맵이 달라요)
             if (typeof closeModal === 'function') { closeModal('serviceModal'); closeModal('moveModal'); }
             const el = build(); useMap('street');                                // 🏠 메뉴 이동 = 평지 + 메뉴 건물 맵
             el.classList.add('show', 'wd-walk'); document.body.classList.add('cal-on', 'world-on');
@@ -589,7 +589,7 @@
         }
         function walkEnd(force) {
             const wk = S.walk;
-            if (!wk) return;                                                     // 👭 모임방 = 그냥 멈춰요
+            if (!wk) return;                                                     // 👭 모임터 = 그냥 멈춰요
             if (wk.home && !force && !wk.sink) { wk.sink = true; S.path = null; S.goal = null; return; }   // 🏠 내 방 = 내려가는 모습 뒤에
             S.walk = null; S.path = null; S.goal = null; S.me.rise = 0;
             if (wk.to) [S.me.x, S.me.y] = xyOf(wk.to[0], wk.to[1]);
@@ -631,7 +631,7 @@
             const b = e.target.closest && e.target.closest('#moveModal .svc-cat[data-walk]'); if (!b || b.hidden) return;
             if ((window.UI && UI.menu && UI.menu()) || (window.ftOn && !ftOn('world')) || S.walk) return;   // 📱 폰 = 예전처럼 바로
             const to = b.dataset.walk, here = window.deskHere ? deskHere() : 'room';
-            const M = to === 'plaza' ? MAPS.park : MAPS.street;                  // 🗺 모임방 = 공원 맵 (아래에서 걸어 올라와요) · 그 밖 = 메뉴 건물 맵
+            const M = to === 'plaza' ? MAPS.park : MAPS.street;                  // 🗺 모임터 = 공원 맵 (아래에서 걸어 올라와요) · 그 밖 = 메뉴 건물 맵
             const from = to === 'plaza' ? (here === 'world' && S.on && S.map === 'park' ? uvOf(S.me.x, S.me.y) : M.home.out) : DOOR_AT[here] && M.doors[here] ? M.doors[here] : M.home.out;
             const dest = to === 'home' ? M.home.out : to === 'plaza' ? M.home.plaza : M.doors[to]; if (!dest) return;
             if (to === 'plaza' && online() && !loggedIn()) return;               // 🔒 로그인 안내는 원래 칸이 해요
