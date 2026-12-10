@@ -1,13 +1,16 @@
 /* 💗 하트 (js/heart.js · 도련 12-08 코인 → 하트) : ⏻ 전원 버튼 옆 알약 · 기본상품점 값 · 캡슐기계 · 출석 뒤집기 하트
    하트 그림 = .ht-h 하나 (분홍 속 + 진한 갈색 테두리 · 도련 12-08 '흰 하트는 잘 안 보여요') */
 .ht-h { display: inline-block; width: 1.15em; height: 1.05em; vertical-align: -.16em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 20.4C5.6 15.7 2.2 12.4 2.2 8.2a4.9 4.9 0 0 1 9.8-1.4a4.9 4.9 0 0 1 9.8 1.4c0 4.2-3.4 7.5-9.8 12.2z' fill='%23ff9bb9' stroke='%236b3a4a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; flex: none; }
-.ht-pill { position: fixed; left: 70px; bottom: calc(var(--rx-pw-b, 14px) + 9px + env(safe-area-inset-bottom, 0px)); z-index: 2147483050; display: inline-flex; align-items: center; gap: 3px;
-    height: 34px; padding: 0 10px 0 4px; border: 2px solid #ffd0de; border-radius: 18px; background: #fffaf6; color: #c2416f; font: 800 23px/1 'Jua', var(--system-font, sans-serif);
-    box-shadow: 0 3px 0 #ffd0de, 0 4px 10px rgba(120, 60, 80, .18); cursor: pointer; }
+.ht-pill { position: fixed; left: 66px; bottom: calc(var(--rx-pw-b, 14px) + 1px + env(safe-area-inset-bottom, 0px)); z-index: 2147483050; width: 84px; height: 67px; padding: 0; border: 0; background: none; cursor: pointer;
+    filter: drop-shadow(0 3px 0 #e795b1) drop-shadow(0 5px 7px rgba(150, 60, 90, .25)); transition: transform .08s, filter .08s; -webkit-tap-highlight-color: transparent; }   /* 👛 손지갑 = 볼록 · 누르면 쏙 (도련 12-11 시안 H) */
+.ht-pill:active { transform: translateY(3px); filter: drop-shadow(0 0 0 #e795b1) drop-shadow(0 2px 3px rgba(150, 60, 90, .2)); }
 .ht-pill[hidden] { display: none; }
-.ht-pill .ht-h { font-size: 26px; }   /* 도련 12-08 '알약을 꽉 차게' */
+.ht-wsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ht-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; display: inline-flex; align-items: center; gap: 2px; min-width: 50px; height: 21px; padding: 0 8px 0 5px; justify-content: center;
+    border: 1.2px solid #d9577e; border-radius: 11px; background: #fff; color: #e2457b; font: 900 17px/1 'Jua', var(--system-font, sans-serif); white-space: nowrap; }   /* 덮개 위 하얀 이름표 💗 n */
+.ht-pill .ht-h { font-size: 15px; }
 .ht-pill.pop .ht-h { animation: htPop .5s cubic-bezier(.3, 1.6, .5, 1); }
-.ht-plus { position: absolute; left: 50%; top: -6px; translate: -50% 0; color: #ff4f8b; font-size: 15px; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: htUp 1.3s ease-out forwards; }
+.ht-plus { position: absolute; left: 50%; top: -8px; translate: -50% 0; color: #ff4f8b; font-size: 15px; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: htUp 1.3s ease-out forwards; }
 @keyframes htPop { 40% { transform: scale(1.45) rotate(-10deg); } }
 @keyframes htUp { from { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
 body:has(#roomExit.on) .ht-pill { display: none; }

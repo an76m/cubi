@@ -5,7 +5,7 @@
    - 💗 받기 = 📅 출석 도장 하루 한 번 3개 · 숨은 날 10개 (한 달에 3번 · 그 사람 씨앗 + 그 달로 계산 · 날짜는 저장 안 해요 · 사용자 글엔 안 적어요 · 도련 12-08 '몰라야 재밌지') · 💝 주인 선물 heartAdd (js/arrival.js)
    - 💗 쓰기 = 🏪 기본상품점 (heartPrice · 1~9) · 🎮 놀이 heartUse (HEART_PRICE.play · 🎁 캡슐 · 🕹 인형뽑기 · 📸 포토부스 · 🔮 타로카페)
        사기 순서 = heartSpend (먼저 빼요) → 받기 → 안 되면 heartRefund (영수증 · 이 창에서 한 번만) · 사용자 데이터를 지우지 않으려고 '먼저 빼고 · 실패면 돌려주기'
-   - 💗 보이기 = 왼쪽 아래 ⏻ 전원 버튼 옆 알약 (#heartPill · 늘 보여요 · 톡 = 하트 안내) · 늘면 +n 이 톡 떠올라요
+   - 💗 보이기 = 왼쪽 아래 ⏻ 전원 버튼 옆 👛 손지갑 (#heartPill · 덮개 이름표에 💗 n · 늘 보여요 · 톡 = 👛 지갑 열기 · 도련 12-11) · 늘면 +n 이 톡 떠올라요
    - 💗 사기 전 = 하트 계산기 heartAsk (도련 12-08 '실수가 아닌지 확인 버튼을 하트 정보와 붙였어요') : 가진 하트 − 쓸 하트 = 남을 하트 · ❤확인 / 취소 · 살 때마다 늘 떠요
        ❤확인 = 숫자가 남을 하트로 바뀌고 1초 안에 사라져요 (받기를 기다리지 않아요 · 다 못 받았으면 게이지) · 모자라면 확인이 흐려지고 '하트가 n개 모자라요'
        계산기가 떠 있는 동안 상품을 미리 받아 둬요 (pre · 메모리에만 · 취소 = 버려요 · js/basket.js shPre)
@@ -91,13 +91,27 @@
     };
     const heartErrText = r => (HEART_ERR[r && r.error] || HEART_ERR.network)(r && r.coins);
 
+    /* 👛 지갑 그림 (도련 12-11 '이쁜 손지갑' 시안 H · 분홍 가죽 덮개 + 금색 돌림 단추 + 바느질 땀) */
+    const WALLET_SVG = `<svg class="ht-wsvg" viewBox="0 0 100 80" aria-hidden="true"><defs>
+        <linearGradient id="htwB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fb9"/><stop offset="1" stop-color="#f07198"/></linearGradient>
+        <linearGradient id="htwF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8cb"/><stop offset="1" stop-color="#ff87a8"/></linearGradient>
+        <linearGradient id="htwG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e8b44f"/></linearGradient></defs>
+        <rect x="6" y="10" width="88" height="62" rx="10" fill="url(#htwB)" stroke="#d9577e" stroke-width="1.5"/>
+        <rect x="10.5" y="14.5" width="79" height="53" rx="7" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="2.6 2.2" opacity=".75"/>
+        <path d="M6 22Q6 10 18 10H82Q94 10 94 22V38Q94 56 74 56H26Q6 56 6 38Z" fill="#000" opacity=".18" transform="translate(0 3)"/>
+        <path d="M6 22Q6 10 18 10H82Q94 10 94 22V38Q94 56 74 56H26Q6 56 6 38Z" fill="url(#htwF)" stroke="#d9577e" stroke-width="1.5"/>
+        <path d="M10.5 22Q10.5 14.5 18 14.5H82Q89.5 14.5 89.5 22V37Q89.5 51.5 73 51.5H27Q10.5 51.5 10.5 37Z" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="2.6 2.2" opacity=".8"/>
+        <path d="M14 13H86" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28"/>
+        <ellipse cx="50" cy="55" rx="7.5" ry="6.5" fill="url(#htwG)" stroke="#a87524" stroke-width="1.2"/>
+        <rect x="47.2" y="50" width="5.6" height="10" rx="2.8" fill="#f5d27a" stroke="#a87524" stroke-width="1"/>
+        <circle cx="47.5" cy="52.5" r="1.4" fill="#fff" opacity=".8"/></svg>`;
     /* ---------- 💗 보이기 : ⏻ 옆 알약 ---------- */
     function pill() {
         let b = document.getElementById('heartPill');
         if (!b && document.body) {
             b = document.createElement('button'); b.type = 'button'; b.id = 'heartPill'; b.className = 'ht-pill'; b.hidden = true;
             b.setAttribute('aria-label', '내 지갑');
-            b.innerHTML = '<i class="ht-h"></i><b class="ht-n">0</b><span class="ht-wal" aria-hidden="true">👛</span>';
+            b.innerHTML = WALLET_SVG + '<span class="ht-tag"><i class="ht-h"></i><b class="ht-n">0</b></span>';   // 👛 분홍 가죽 덮개 지갑 + 덮개 위 하얀 이름표 💗 n (도련 12-11 시안 H)
             b.onclick = () => { if (window.walletOpen) walletOpen(); };   // 👛 지갑 (js/wallet.js · 도련 12-11)
             document.body.appendChild(b);
         }
