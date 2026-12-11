@@ -16,13 +16,16 @@
   .pill { background: #fff; color: #b5456d; font-weight: 800; padding: 8px 16px; border-radius: 20px; box-shadow: 0 3px 12px #b5456d22; font-size: 14px; }
   #say { position: fixed; left: 50%; top: 64px; translate: -50% 0; background: #fff; color: #7a4a62; font-weight: 800; padding: 9px 18px; border-radius: 20px; box-shadow: 0 4px 14px #0002; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; }
   #say.on { opacity: 1; }
-  #pad { position: fixed; left: 22px; bottom: 22px; display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 58px); gap: 4px; }
+  #pad { position: fixed; left: 26px; top: 52%; translate: 0 -50%; display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(3, 84px); gap: 6px; opacity: .6; transition: opacity .2s; }   /* 📲 패드 = 가운데쯤 크게 · 반투명 (도련 12-11 '지갑이 방향키를 가려요') */
+  #pad:hover, #pad:active, #pad:focus-within { opacity: .95; }
+  #pad button:not(.c) { font-size: 30px; }
   #pad button, #go { border: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #pad button { border-radius: 16px; background: #fff; color: #d4608c; font-size: 22px; font-weight: 900; box-shadow: 0 4px 0 #f2b8cd, 0 6px 14px #0001; }
   #pad button:active, #pad button.on { transform: translateY(3px); box-shadow: 0 1px 0 #f2b8cd; }
   #pad .c { background: radial-gradient(circle at 40% 35%, #fff, #ffd6e5); box-shadow: none; pointer-events: none; font-size: 13px; color: #c27a98; }
-  #go { position: fixed; right: 26px; bottom: 30px; width: 116px; height: 116px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ffb3cc, #ff6f9f 60%, #e2457b); color: #fff; font-size: 20px; font-weight: 900; box-shadow: 0 7px 0 #b8335f, 0 10px 22px #b8335f55; text-shadow: 0 1px 2px #0003; }
+  #go { position: fixed; right: 30px; top: 52%; margin-top: -70px; opacity: .7; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ffb3cc, #ff6f9f 60%, #e2457b); color: #fff; font-size: 20px; font-weight: 900; box-shadow: 0 7px 0 #b8335f, 0 10px 22px #b8335f55; text-shadow: 0 1px 2px #0003; }
   #go:active { transform: translateY(5px); box-shadow: 0 2px 0 #b8335f; }
+  #go:hover, #go:active { opacity: .95; }
   #go:disabled { filter: grayscale(.6) brightness(1.05); }
   #tune { display: none !important; position: fixed; right: 18px; top: 14px; background: #fffffff0; border-radius: 14px; padding: 8px 12px; font-size: 12px; color: #7a4a62; font-weight: 700; box-shadow: 0 3px 12px #0001; }
   #tune input[type=range] { width: 110px; vertical-align: middle; accent-color: #ff6f9f; }

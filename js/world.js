@@ -296,7 +296,8 @@
             const n = S.ppl.size + 1;
             el.textContent = !online() ? '임시 · 혼자 걷기'
                 : N.st === 'on' ? `${n}명 · 최대 ${N.max}명` : N.st === 'again' ? '다른 창에서 들어갔어요' : N.st === 'login' ? '로그인이 필요해요' : N.st === 'full' ? (S.ev ? '방이 꽉 찼어요' : `광장이 꽉 찼어요 (최대 ${N.max}명) · 잠시 뒤에 다시 와 주세요`) : N.st === 'soon' ? '아직 안 열렸어요' : N.st === 'ended' ? '끝났어요' : N.st === 'blocked' ? '광장을 이용할 수 없어요' : '연결하는 중…';
-            const inp = q('wdSayIn'); if (inp) inp.placeholder = !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요';
+            const inp = q('wdSayIn'), mute = online() && wdHidden();         // 🙈 닉네임을 숨기면 말하기 없음 (도련 12-11 '닉네임이 있으면 나쁜 말을 할 가능성이 낮아요' · 서버 plaza.js 도 막아요)
+            if (inp) { inp.placeholder = mute ? '🙈 닉네임을 숨기면 말할 수 없어요' : !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요'; inp.disabled = mute; const sb = inp.nextElementSibling; if (sb) sb.disabled = mute; if (mute) inp.value = ''; }
         }
         const blKeys = () => { try { return window.blkAll ? Object.keys(blkAll()).slice(0, 300) : []; } catch (e) { return []; } };   // 🚫 내 차단 목록 (js/fphone.js)
         const meMsg = () => ({ t: 'me', n: S.me.name, h: wdHidden() ? 1 : 0, img: N.myImg, bl: blKeys(), x: Math.round(S.me.x), y: Math.round(S.me.y), f: S.me.face });
@@ -470,7 +471,7 @@
         }
         window.wdOptsPaint = wdOptsPaint;
         const wdName = () => wdHidden() ? '' : (S.me.real || '');   // 🙈 숨기면 이름이 안 보여요 (임시 닉네임 없음 · 도련 12-10)
-        function wdHidePaint() { const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? '다른 다꾸러에게 내 이름이 안 보여요 · 누르면 내 이름을 보여요' : '누르면 내 이름을 숨겨요 이름으로 보여요'; b.classList.toggle('on', h); } }
+        function wdHidePaint() { try { status(); } catch (e) {} const b = q('wdHide'); if (b) { const h = wdHidden(); b.textContent = h ? '🙈 이름 숨김' : '🙂 이름 보임'; b.title = h ? '다른 다꾸러에게 내 이름이 안 보여요 · 누르면 내 이름을 보여요' : '누르면 내 이름을 숨겨요 이름으로 보여요'; b.classList.toggle('on', h); } }
         /* 👤 다른 다꾸러 메뉴 (톡) : 🚨 신고 = 까닭 고르기 (js/resident.js) → 서버가 진짜 계정으로 받아요 (🙈 이름 숨김이어도) */
         function wdPersonClose() { const m = q('wdPerson'); if (m) m.remove(); }
         function wdPerson(p) {
@@ -535,6 +536,7 @@
                 e.preventDefault(); const i = q('wdSayIn'), s = i.value.replace(/\s+/g, ' ').trim().slice(0, SAY_MAX);
                 if (!s) return;
                 if (online() && N.st !== 'on') return;                               // 연결되기 전에는 그대로 (지우지 않아요)
+                if (online() && wdHidden()) return;                                  // 🙈 닉네임 숨김 = 말하기 없음
                 S.me.say = s; S.me.sayT = performance.now() + SAY_MS; i.value = '';
                 if (online()) send({ t: 'say', s });
             });
