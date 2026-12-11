@@ -222,7 +222,7 @@
     window.addEventListener('fbauth', () => { const el = rq('rsPop'); if (el && !el.hidden && !RS.busy) draw(); });
     /* 🪪 주민증 확인 (도련 12-11 '다른 다꾸러를 만나는 곳은 주민증 필요') : 외출 ▾ 점선 아래 = 🌈 스티커 공유 · 👭 모임터 · 🎉 이벤트 광장
          있으면 = 카드를 '삑!' 찍는 짧은 연출 → 들어가요 · 없으면 = 주민만 들어갈 수 있어요 + 🪪 주민센터로 가기 (발급하면 바로 거기로) */
-    const GATE = { after: null, busy: false };
+    const GATE = { after: null, busy: false, ok: {} };   // ok = 방금 확인한 곳 (걸어서 가는 동안 · 도착해서 다시 누를 때 또 '삑' 하지 않게 · 2분)
     const GATE_NAME = { share: '🌈 스티커 공유', meet: () => '👭 ' + TXT.meet, event: '🎉 이벤트 광장' };
     async function residentGate(what, go) {
         if (GATE.busy || typeof go !== 'function') return;
@@ -231,13 +231,14 @@
             if (!(await showAsk(`<b>${esc(nm)}</b>${josaOf(nm, '은', '는')} 주민만 들어갈 수 있어요<br><small>🪪 주민증을 만들면 바로 들어갈 수 있어요</small>`, '🪪 주민센터로 가기', '다음에'))) return;
             GATE.after = go; if (window.closeModal) try { closeModal('moveModal'); } catch (e) {} openResident(); return;
         }
+        if (GATE.ok[what] > Date.now()) { go(); return; }
         GATE.busy = true;
         const el = document.createElement('div'); el.className = 'rg-dim';
         el.innerHTML = `<div class="rg-box"><div class="rg-reader"><i class="rg-led"></i></div><div class="rg-card"><span>🪪</span><b>${esc(n)}</b></div><div class="rg-say">삑!</div><small>주민 확인 · ${esc(nm)}</small></div>`;
         document.body.appendChild(el);
         setTimeout(() => el.classList.add('rg-ok'), 520);
         await new Promise(r => setTimeout(r, 1000));
-        el.classList.add('rg-out'); setTimeout(() => el.remove(), 250); GATE.busy = false;
+        el.classList.add('rg-out'); setTimeout(() => el.remove(), 250); GATE.busy = false; GATE.ok[what] = Date.now() + 120000;
         go();
     }
     /* 점선 이름표 : 주민증 없음 = '🪪 주민증 필요' (톡 = 주민센터) · 있음 = '🪪 주민 전용' */

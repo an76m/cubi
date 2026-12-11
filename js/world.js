@@ -631,6 +631,8 @@
             if (WK.pass) return;
             const b = e.target.closest && e.target.closest('#moveModal .svc-cat[data-walk]'); if (!b || b.hidden) return;
             if ((window.UI && UI.menu && UI.menu()) || (window.ftOn && !ftOn('world')) || S.walk) return;   // 📱 폰 = 예전처럼 바로
+            const gate = (b.getAttribute('onclick') || '').match(/residentGate\('(\w+)'/);   // 🪪 주민증 확인 먼저 (걸어가기 전에 · 도련 12-11 '모임터 들어가는데 확인 연출이 안 나와요')
+            if (gate && window.residentGate && !WK.gated) { e.preventDefault(); e.stopImmediatePropagation(); residentGate(gate[1], () => { WK.gated = true; try { b.click(); } finally { WK.gated = false; } }); return; }
             const to = b.dataset.walk, here = window.deskHere ? deskHere() : 'room';
             const M = to === 'plaza' ? MAPS.park : MAPS.street;                  // 🗺 모임터 = 공원 맵 (아래에서 걸어 올라와요) · 그 밖 = 메뉴 건물 맵
             const from = to === 'plaza' ? (here === 'world' && S.on && S.map === 'park' ? uvOf(S.me.x, S.me.y) : M.home.out) : DOOR_AT[here] && M.doors[here] ? M.doors[here] : M.home.out;
