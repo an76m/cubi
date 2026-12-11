@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gacha.js
    🎁 랜덤박스 : 문방구 캡슐 뽑기 기계
-   - 💗 하트 2개로 한 번 뽑아요 (도련 12-08 코인 → 하트 · js/heart.js) · 하트는 📅 출석 도장 (매일 3개 · 숨은 날 10개 · js/attend.js)
+   - 💗 하트 2개로 한 번 뽑아요 (도련 12-08 코인 → 하트 · js/heart.js) · 하트는 📅 출석 도장 (매일 10개 · 숨은 날 50개 · 값 = js/heart.js)
    - 캡슐에서 🎁 캡슐 스티커(상품공방 '캡슐스티커' · 숨기지 않은 것)가 나오면 그 종류 서랍에 한 장이 쏙 (🎒 유한 스티커 · 한 번 붙이면 끝 · js/own.js)
    - 뽑기는 앱 안에서 (도련 12-09 '랜덤박스도 앱으로' · 개발자 서버 · 시트 없음 · 요청 0) : 당첨 GC_RATE (60%) · 나머지 꽝 (오늘의 한마디)
      💗 하트는 사용자 설정 (js/heart.js · 넣기 = heartUse('gacha') 계산기 → 빼기)
@@ -167,7 +167,7 @@
                 <button class="gc-main gc-find" id="gcFind" type="button" onclick="gcGoAttend()" hidden>📅 출석 도장 찍고 하트 받기</button>
                 <div class="gc-result" id="gcResult" hidden></div>
                 <details class="gc-odds"><summary>🎲 확률 안내</summary><table id="gcOdds"></table>
-                  <p>💗 하트는 📅 출석 도장을 찍으면 매일 3개예요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
+                  <p>💗 하트는 📅 출석 도장을 찍으면 매일 ${window.HEART_DAY || 10}개예요.<br>🎁 캡슐 스티커는 30일 선물권이에요. 같은 스티커가 또 나오면 30일이 더 늘어나요.</p></details>
                 <button class="gc-sound snd-fx snd-fx-text" id="gcSound" type="button" onclick="sndToggleFx()">${typeof sndOn === 'function' && !sndOn() ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'}</button>
               </div>
               <canvas class="gc-burst" id="gcBurst"></canvas>`;
@@ -274,7 +274,7 @@
             btn.disabled = !can;
             find.hidden = !(ok && !can);
             say.textContent = state === 'checking' ? '…' : !ok ? (GC_ERR[err] || GC_ERR.setup)
-                : can ? '하트를 넣고 손잡이를 돌려 보세요!' : `하트가 모자라요 (한 번 = ${GC_COST}개).\n📅 출석 도장을 찍으면 매일 하트 3개!`;
+                : can ? '하트를 넣고 손잡이를 돌려 보세요!' : `하트가 모자라요 (한 번 = ${GC_COST}개).\n📅 출석 도장을 찍으면 매일 하트 ${window.HEART_DAY || 10}개!`;
         }
 
         /* ---------- 1. 하트 넣기 ---------- */

@@ -2,7 +2,7 @@
    💗 하트 (도련 12-08 '앱 안의 돈 = 하트 하나 · 코인 → 하트 · 기본상품점은 하트로 사요 · 한 자리 값 · 출석에만 지급')
    - 💗 어디에 = 사용자 설정 (도련 12-08 '하트는 무료 · 설정 파일에') : 로그인 = 드라이브 설정 파일 · 🏠 로그인 없이 = 이 기기 (같은 이름) · 🔐 금고 칸 HEART_KEY (이름 뜻 없음 · 내용 뒤섞음 + 확인 표시 · 고치면 버려져요 · js/drive.js vaultGet · vaultPut)
        지갑 = { n: 하트 수, last: 마지막 도장 날, hit: 그날 숨은 날, s: 숨은 날 씨앗 } · 처음 (없으면) 50개 · 말랑달콤 폴더를 지우면 설정도 지워져 저절로 처음부터 · 개발자 서버에 묻지 않아요 (바로 · 요청 0)
-   - 💗 받기 = 📅 출석 도장 하루 한 번 3개 · 숨은 날 10개 (한 달에 3번 · 그 사람 씨앗 + 그 달로 계산 · 날짜는 저장 안 해요 · 사용자 글엔 안 적어요 · 도련 12-08 '몰라야 재밌지') · 💝 주인 선물 heartAdd (js/arrival.js)
+   - 💗 받기 = 📅 출석 도장 하루 한 번 10개 · 숨은 날 50개 (한 달에 2번 · 도련 12-11 · 값 = 아래 DAY · HIDDEN · HIDDEN_PER_MONTH 한 곳 · 글 = window.HEART_DAY · 그 사람 씨앗 + 그 달로 계산 · 날짜는 저장 안 해요 · 사용자 글엔 안 적어요 · 도련 12-08 '몰라야 재밌지') · 💝 주인 선물 heartAdd (js/arrival.js)
    - 💗 쓰기 = 🏪 기본상품점 (heartPrice · 1~9) · 🎮 놀이 heartUse (HEART_PRICE.play · 🎁 캡슐 · 🕹 인형뽑기 · 📸 포토부스 · 🔮 타로카페)
        사기 순서 = heartSpend (먼저 빼요) → 받기 → 안 되면 heartRefund (영수증 · 이 창에서 한 번만) · 사용자 데이터를 지우지 않으려고 '먼저 빼고 · 실패면 돌려주기'
    - 💗 보이기 = 왼쪽 아래 ⏻ 전원 버튼 옆 👛 손지갑 (#heartPill · 덮개 이름표에 💗 n · 늘 보여요 · 톡 = 👛 지갑 열기 · 도련 12-11) · 늘면 +n 이 톡 떠올라요
@@ -32,7 +32,8 @@
 
     /* ---------- 💗 지갑 (사용자 설정 · 🔐 금고 칸) ---------- */
     const HT = { n: null };
-    const HEART_KEY = 'hk5t2v', START = 50, DAY = 3, HIDDEN = 10, HIDDEN_PER_MONTH = 3;   // HEART_KEY = js/drive.js VAULT_KEYS 에도 있어요
+    const HEART_KEY = 'hk5t2v', START = 50, DAY = 10, HIDDEN = 50, HIDDEN_PER_MONTH = 2;   // 📅 도장 10 · 숨은 날 50 · 한 달 2번 (도련 12-11)
+    window.HEART_DAY = DAY;                                                          // 글에 쓰는 '매일 하트 n개' (js/attend.js · js/gacha.js)   // HEART_KEY = js/drive.js VAULT_KEYS 에도 있어요
     const dv = () => (typeof drive !== 'undefined' ? drive : null);
     const ready = () => { const d = dv(); return !!(d && d.ready); };
     const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -49,7 +50,7 @@
     const logName = what => { what = String(what || ''); if (KIND_NAME[what]) return KIND_NAME[what]; const i = what.indexOf(':'), k = i < 0 ? what : what.slice(0, i), x = i < 0 ? '' : what.slice(i + 1); return x ? (KIND_NAME[k] && !/^\p{Extended_Pictographic}/u.test(x) ? KIND_NAME[k].split(' ')[0] + ' ' + x : x) : (KIND_NAME[k] || '🏪 기본상품점'); };
     function heartLog() { const w = wLoad(); return w ? w.g.slice().reverse() : null; }
     function wSave(w) { if (typeof vaultPut === 'function') vaultPut(HEART_KEY, w, !dv().guest); }
-    /* 🤫 그 달 숨은 날 3개 = 씨앗 + 그 달 계산 (늘 같은 답 · 달마다 · 사람마다 달라요 · 저장 안 해요) */
+    /* 🤫 그 달 숨은 날 (HIDDEN_PER_MONTH) = 씨앗 + 그 달 계산 (늘 같은 답 · 달마다 · 사람마다 달라요 · 저장 안 해요) */
     function hiddenDays(seed, ym) {
         const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), days = [];
         for (let i = 0; days.length < Math.min(HIDDEN_PER_MONTH, last) && i < 200; i++) { const v = (fnv32(seed + '|' + ym + '|' + i) >>> 0) % last + 1; if (!days.includes(v)) days.push(v); }
@@ -91,7 +92,7 @@
         w.n += n; wLog(w, n, name || '💝 선물'); wSave(w); heartSet(w.n, pop ? n : 0);
     }
     const HEART_ERR = {
-        noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 3개</small>`,
+        noheart: c => `💗 하트가 모자라요${c != null ? ` (지금 ${c}개)` : ''}<br><small>📅 출석 도장을 찍으면 매일 하트 ${DAY}개</small>`,
         login: () => '🔐 구글 계정으로 로그인하거나<br>🏠 로그인 없이 다꾸할 때 하트를 쓸 수 있어요.',
         try: () => '🏪 상품점 시연 중에는 살 수 없어요.',
         network: () => '⚠ 하트를 쓰지 못했어요.<br>잠시 후 다시 해 주세요.'

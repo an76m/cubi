@@ -2,7 +2,7 @@
    📅 출석 도장판 : 하루에 한 번 도장을 꾹! (카페 → 매일 → 📅 출석 도장판)
    - 오늘 날짜에만 찍을 수 있어요. 지나간 날은 나중에 찍을 수 없어요.
    - 날마다 도장 그림이 달라요. (날짜로 정해져서 어느 기기에서 봐도 같은 그림)
-   - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 뒤집히다가 앞면 = 💗 +3 · 한 달에 세 번 숨은 날 = 💗 +10
+   - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 뒤집히다가 앞면 = 💗 +HEART_DAY (12-11 = 10) · 한 달에 두 번 숨은 날 = 💗 +50 (js/heart.js HIDDEN)
      숨은 날 = js/heart.js 가 그 사람 씨앗 + 그 달로 계산 (저장 안 해요) · 숨은 날이 있다는 것도 미리 알리지 않아요 (도련 12-08 '몰라야 재밌지' · 도움말 · 안내 글 X · 찾았을 때만 '🎉 숨은 날!')
      그날 도장을 못 찍으면 그날 하트는 놓쳐요 · 하트로 🏪 기본상품점 · 🎁 문방구 캡슐기계(js/gacha.js)
      하트 지갑 = 사용자 설정 (🏠 로그인 없이 = 이 기기 · 숨은 날도 같아요)
@@ -85,7 +85,7 @@
                   <div><small>모은 도장</small><b id="atTotal">0</b>개</div>
                 </div>
                 <button class="at-go" type="button" id="atGo" onclick="atPress()"></button>
-                <p class="at-tip">💗 도장을 찍으면 <b>하트 3개</b>!<br>하트로 🏪 기본상품점에서 사고, 🎁 문방구 캡슐기계도 돌려요.</p>
+                <p class="at-tip">💗 도장을 찍으면 <b>하트 ${window.HEART_DAY || 10}개</b>!<br>하트로 🏪 기본상품점에서 사고, 🎁 문방구 캡슐기계도 돌려요.</p>
               </div>
               <div class="at-flip-wrap" id="atFlipWrap" hidden>
                 <div class="at-flip-stage">
