@@ -508,10 +508,13 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
         if (!PC.on || !D.on) return;
         const txt = (UPD.txt ? UPD.txt + '\n\n' : '') + report(true) + '\n\n' + logTxt;
         const dev = (/iPad|Android|Mobile/i.test(navigator.userAgent) ? '📲 ' : '💻 ') + innerWidth + '×' + innerHeight;
+        PC.st = '⏳ 보내는 중'; pcPaint();
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);   // ⏳ 브라우저가 '내 PC 접근' 허락을 기다리면 끝없이 멈춰요 → 15초면 그만 (도련 12-11)
         try {
-            const r = await fetch('http://127.0.0.1:8799/dash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: PC.id, dev, ver: (document.querySelector('meta[name="app-version"]') || {}).content || '', txt }) });
+            const r = await fetch('http://127.0.0.1:8799/dash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: PC.id, dev, ver: (document.querySelector('meta[name="app-version"]') || {}).content || '', txt }), signal: ac.signal });
             PC.st = r.ok ? '✓ ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '✕';
-        } catch (e) { PC.st = '✕ 꺼져 있어요'; }
+        } catch (e) { PC.st = e && e.name === 'AbortError' ? '✕ 앱 창에서 허용을 눌러 주세요' : '✕ 꺼져 있거나 막혔어요'; }
+        clearTimeout(to);
         pcPaint();
     }
     setInterval(pcSend, 60000);
