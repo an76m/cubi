@@ -69,3 +69,26 @@ body:has(#roomExit.on) .ht-pill { display: none; }
 .wc-again { background: #eef6ff; color: #3e5a7a; }
 .wc-last { background: #ffe6ef; color: #7b3a52; }
 html.is-phone .wc-list { padding-left: 24px; font-size: 14px; }
+
+/* ✨ 하트가 생겼어요 (도련 12-11 · js/heart.js heartGain) : 화면 가운데 큰 하트 + '+n' + 가진 하트 세기 → 작은 하트들이 지갑으로 */
+.hg-dim { position: fixed; inset: 0; z-index: 2147483200; display: flex; align-items: center; justify-content: center; background: rgba(255, 235, 243, .55); backdrop-filter: blur(2px); cursor: pointer; animation: htIn .25s; }
+.hg-dim.hg-out { animation: htOut .35s forwards; }
+.hg-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 260px; padding: 26px 34px 22px; border-radius: 28px; background: #fff; border: 3px solid #ffc3d6;
+    box-shadow: 0 6px 0 #ffd0de, 0 18px 40px rgba(200, 80, 130, .3); animation: hgPop .55s cubic-bezier(.3, 1.6, .5, 1); }
+.hg-rays { position: absolute; left: 50%; top: 58px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none; z-index: 0;
+    background: repeating-conic-gradient(rgba(255, 170, 200, .35) 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: hgSpin 6s linear infinite; }
+.hg-big { position: relative; z-index: 1; font-size: 84px; filter: drop-shadow(0 6px 10px rgba(226, 69, 123, .35)); animation: hgBeat .9s .55s ease-in-out 2; }
+.hg-plus { position: relative; z-index: 1; font: 900 46px/1 'Jua', var(--system-font, sans-serif); color: #e2457b; text-shadow: 0 3px 0 #ffd0de; animation: hgPlus .5s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hg-what { position: relative; z-index: 1; font-size: 15px; font-weight: 800; color: #9a6a80; }
+.hg-count { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 16px; border-radius: 99px; background: #fff3f7; font: 900 24px/1 'Jua', var(--system-font, sans-serif); color: #c2416f; }
+.hg-count .ht-h { font-size: 22px; } .hg-count span { color: #b98da0; font-size: 14px; font-family: var(--system-font, sans-serif); font-weight: 800; }
+body.hg-on .ht-pill { z-index: 2147483202; }
+.hg-count em { font-style: normal; min-width: 1.8em; text-align: left; display: inline-block; }
+.hg-count em.hg-done { color: #e2457b; animation: htPop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.hg-fly { position: fixed; z-index: 2147483201; font-size: 26px; margin: -13px 0 0 -14px; pointer-events: none; animation: hgFly 1s cubic-bezier(.5, -.2, .7, 1) both; }
+@keyframes hgPop { from { transform: scale(.3); opacity: 0; } }
+@keyframes hgPlus { from { transform: scale(.2) translateY(20px); opacity: 0; } }
+@keyframes hgBeat { 30% { transform: scale(1.18); } 60% { transform: scale(.96); } }
+@keyframes hgSpin { to { transform: rotate(360deg); } }
+@keyframes hgFly { 0% { transform: translate(0, 0) scale(1.3); opacity: 1; } 40% { transform: translate(var(--wx), -40px) scale(1.1); } 100% { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .hg-box, .hg-big, .hg-plus, .hg-rays, .hg-fly { animation: none; } }

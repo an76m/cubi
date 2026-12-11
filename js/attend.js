@@ -166,7 +166,8 @@
             const ticks = setInterval(() => atSfx.tick(), 140);
             const [r] = await Promise.all([ask, atLater(AT_SPIN_MIN)]);
             clearInterval(ticks);
-            if (atq('atFlipWrap').hidden) return;                    // 창을 닫았어요 (📅 달력 화면에서도 · 그 화면을 닫으면 숨어요)
+            if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add, after: r.coins };   // 💗 뒤집기가 끝나고 사라지면 = 하트 생기는 연출 (js/heart.js heartGain · 도련 12-11)
+            if (atq('atFlipWrap').hidden) { atGain(); return; }                    // 창을 닫았어요 (📅 달력 화면에서도 · 그 화면을 닫으면 숨어요)
             const hit = !!(r && r.ok && r.hit), add = r && r.ok ? +r.add || 0 : 0;
             atq('atFront').classList.add(hit ? 'coin' : 'miss');
             atq('atFront').innerHTML = hit ? `<span class="at-coin"><i class="ht-h"></i></span><b>하트 +${add}!</b>` : `<em style="--c:${s.c}">${s.e}</em><b>${T.d}일 도장${add ? ` · 💗 +${add}` : ''}</b>`;
@@ -186,7 +187,8 @@
             }
         }
         function atLater(ms) { return waitMs(ms); }
-        function atFlipClose() { const w = atq('atFlipWrap'); if (w) w.hidden = true; }
+        function atFlipClose() { const w = atq('atFlipWrap'); if (w) w.hidden = true; atGain(); }
+        function atGain() { const g = atS.gain; atS.gain = null; if (g && typeof heartGain === 'function') heartGain(g.add, g.after, '📅 출석 도장'); }
         function atToBox() { atFlipClose(); closeAttend(); if (window.closeCalRoom) closeCalRoom(); if (typeof openGacha === 'function') openGacha(); }
 
         /* 소리 (연출 소리가 꺼져 있으면 조용히 · js/sound.js) */

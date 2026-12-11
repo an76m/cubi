@@ -134,6 +134,36 @@
             b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');   // 하트 그림 = css/heart.css .ht-h setTimeout(() => f.remove(), 1400);
         }
     }
+    /* ✨ 하트가 생겼어요 (도련 12-11 '빠져나갈 때 계산기가 있듯이 · 생길 때도 화면 가운데에 잘 보이게') : 큰 하트 톡 + '+n' + 가진 하트 세기 (전 → 후) → 작은 하트들이 ⏻ 옆 지갑으로 쏙
+         n = 받은 하트 · after = 받은 뒤 하트 (없으면 지금) · what = 어디서 (📅 출석 도장 …) · 톡 = 바로 닫기 */
+    function heartGain(n, after, what) {
+        n = Math.floor(+n || 0); if (n < 1 || !document.body) return;
+        const old = document.getElementById('heartGain'); if (old) old.remove();
+        const to = Number.isFinite(+after) ? +after : (HT.n || 0), from = Math.max(0, to - n);
+        const el = document.createElement('div'); el.id = 'heartGain'; el.className = 'hg-dim';
+        el.innerHTML = `<div class="hg-box" role="status" aria-live="polite"><div class="hg-rays"></div><i class="ht-h hg-big"></i>`
+            + `<b class="hg-plus">+${n}</b><div class="hg-what">${htmlEsc(String(what || '💗 하트를 받았어요'))}</div>`
+            + `<div class="hg-count"><span>가진 하트</span><i class="ht-h"></i><em>${from}</em></div></div>`;
+        document.body.appendChild(el); document.body.classList.add('hg-on');   // 지갑은 연출 위로 (하트가 들어가는 게 보여요)
+        const em = el.querySelector('.hg-count em'), t0 = performance.now() + 700, dur = 900;
+        const tick = now => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (now - t0) / dur)); em.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); else em.classList.add('hg-done'); };
+        requestAnimationFrame(tick);
+        let gone = false;
+        const fly = () => {                                                      // 작은 하트들이 지갑으로
+            const box = el.querySelector('.hg-big'), pill = document.getElementById('heartPill'); if (!box || !pill || pill.hidden) return;
+            const a = box.getBoundingClientRect(), b = pill.getBoundingClientRect();
+            for (let i = 0; i < 7; i++) {
+                const h = document.createElement('i'); h.className = 'ht-h hg-fly';
+                h.style.left = (a.left + a.width / 2) + 'px'; h.style.top = (a.top + a.height / 2) + 'px';
+                h.style.setProperty('--dx', (b.left + b.width / 2 - a.left - a.width / 2) + 'px'); h.style.setProperty('--dy', (b.top + b.height / 3 - a.top - a.height / 2) + 'px');
+                h.style.setProperty('--wx', ((i - 3) * 22) + 'px'); h.style.animationDelay = (i * 60) + 'ms';
+                document.body.appendChild(h); setTimeout(() => h.remove(), 1100 + i * 60);
+            }
+            setTimeout(() => { pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop'); }, 800);
+        };
+        const close = () => { if (gone) return; gone = true; fly(); el.classList.add('hg-out'); setTimeout(() => el.remove(), 350); setTimeout(() => { if (!document.getElementById('heartGain')) document.body.classList.remove('hg-on'); }, 1600); };
+        el.onclick = close; setTimeout(close, 2600);
+    }
     /* 💗 하트 계산기 (사기 전 확인 · 도련 12-08) : n = 쓸 하트 · what = 상품 이름 · pre = 미리 받는 중 (Promise · 없으면 줄 안 보여요) → true = ❤확인 · false = 취소 */
     function heartAsk(n, what, pre) {
         n = Math.floor(+n || 0); if (n < 1) return Promise.resolve(true);
@@ -196,7 +226,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 
-    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartNow: () => HT.n });
+    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartGain, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
