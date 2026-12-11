@@ -171,7 +171,7 @@
             <p class="is-pt">🎉 ${re ? '주민증을 다시 받았어요!' : '주민증이 나왔어요!'}</p>
             ${re ? '' : `<p class="rs-note">${esc(n)} 님, <b>말랑달콤 주민</b>이 되신 걸 환영해요!<br>광장에서 만나는 다꾸러들도 모두 같은 말랑달콤 주민이에요. 반갑게 인사해 주세요 ♡</p>`}
             <button type="button" class="btn btn-primary" id="isFin">확인</button></div>`);
-        rq('isFin').onclick = () => draw();
+        rq('isFin').onclick = () => { const f = GATE.after; GATE.after = null; if (f && !re) { closeResident(); f(); } else draw(); };   // 🪪 모임터 · 스티커 공유에서 왔으면 = 발급 뒤 바로 거기로 (도련 12-11)
     }
     /* 🚨 신고 보내기 (주민센터 민원 · 📞 전화기) → 서버 /member action report (report.js) */
     const RP_ERR = { nonick: '그런 닉네임을 찾지 못했어요', self: '나 자신은 신고할 수 없어요', empty: '어떤 일이 있었는지 적어 주세요', many: '오늘은 더 접수할 수 없어요. 내일 다시 해 주세요', banned: '접수할 수 없어요' };
@@ -220,6 +220,31 @@
         if (await showAsk('🪪 닉네임이 말랑달콤 규칙에 맞지 않아 지워졌어요.<br>주민센터에서 새 닉네임을 정해 주세요.', '🏛 주민센터 가기', '나중에')) openResident();
     }
     window.addEventListener('fbauth', () => { const el = rq('rsPop'); if (el && !el.hidden && !RS.busy) draw(); });
+    /* 🪪 주민증 확인 (도련 12-11 '다른 다꾸러를 만나는 곳은 주민증 필요') : 외출 ▾ 점선 아래 = 🌈 스티커 공유 · 👭 모임터 · 🎉 이벤트 광장
+         있으면 = 카드를 '삑!' 찍는 짧은 연출 → 들어가요 · 없으면 = 주민만 들어갈 수 있어요 + 🪪 주민센터로 가기 (발급하면 바로 거기로) */
+    const GATE = { after: null, busy: false };
+    const GATE_NAME = { share: '🌈 스티커 공유', meet: () => '👭 ' + TXT.meet, event: '🎉 이벤트 광장' };
+    async function residentGate(what, go) {
+        if (GATE.busy || typeof go !== 'function') return;
+        const nm = typeof GATE_NAME[what] === 'function' ? GATE_NAME[what]() : (GATE_NAME[what] || '여기'), n = nickNow();
+        if (!n) {
+            if (!(await showAsk(`<b>${esc(nm)}</b>${josaOf(nm, '은', '는')} 주민만 들어갈 수 있어요<br><small>🪪 주민증을 만들면 바로 들어갈 수 있어요</small>`, '🪪 주민센터로 가기', '다음에'))) return;
+            GATE.after = go; if (window.closeModal) try { closeModal('moveModal'); } catch (e) {} openResident(); return;
+        }
+        GATE.busy = true;
+        const el = document.createElement('div'); el.className = 'rg-dim';
+        el.innerHTML = `<div class="rg-box"><div class="rg-reader"><i class="rg-led"></i></div><div class="rg-card"><span>🪪</span><b>${esc(n)}</b></div><div class="rg-say">삑!</div><small>주민 확인 · ${esc(nm)}</small></div>`;
+        document.body.appendChild(el);
+        setTimeout(() => el.classList.add('rg-ok'), 520);
+        await new Promise(r => setTimeout(r, 1000));
+        el.classList.add('rg-out'); setTimeout(() => el.remove(), 250); GATE.busy = false;
+        go();
+    }
+    /* 점선 이름표 : 주민증 없음 = '🪪 주민증 필요' (톡 = 주민센터) · 있음 = '🪪 주민 전용' */
+    function mvNeedPaint() { const b = document.getElementById('mvNeed'); if (!b) return; const on = !!nickNow(); b.textContent = on ? '🪪 주민 전용' : '🪪 주민증 필요'; b.classList.toggle('on', on); }
+    function mvNeedTap() { if (nickNow()) { if (window.showMsg) showMsg('🪪 점선 아래는 다른 다꾸러와 함께하는 곳이에요<br><small>주민증이 있어서 바로 들어갈 수 있어요</small>'); return; } try { closeModal('moveModal'); } catch (e) {} openResident(); }
+    window.addEventListener('nickset', mvNeedPaint);
+    window.residentGate = residentGate; window.mvNeedPaint = mvNeedPaint; window.mvNeedTap = mvNeedTap;
     window.openResident = openResident; window.closeResident = closeResident; window.residentGone = residentGone; window.nickHTML = nickHTML; window.idDay = idDay; window.reportPick = reportPick; window.reportSend = reportSend;
 })();
 
