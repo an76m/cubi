@@ -416,7 +416,7 @@ ${mine ? `<h4>📦 내 실물 (js/mine.js)</h4>${table(['묶음', '상품', '기
     async function storePaint(box) {
         const s = await browserStore(); if (!D.on || D.tab !== 'store') return;
         const det = (title, body) => `<details><summary>${title}</summary>${body}</details>`;
-        box.innerHTML = `<p><button data-a="wipe">🧨 새 사용자로 처음부터</button> <span class="tip">내 드라이브 말랑달콤 폴더 · 숨은 공간 · 서버의 내 기록 (회원 목록 · 저금 · 선물) · 이 브라우저를 모두 지우고 바로 새로고침 (앱 창에서 · '지우기' 입력)</span></p><p><button data-a="bclear">🧹 브라우저 지우기 목록 (자세히 · 앱 창에서 열려요)</button> <span class="tip">설정에서 옮겨 왔어요 (11-19 · 사용자는 ⚙ 설정 🧹 앱 정리하기 · 🚪 로그아웃 때 지우기만)</span></p>${s.est ? `<p>브라우저가 이 사이트에 쓴 양 <b>${kb(s.est.usage || 0)}</b> <span class="tip">/ 쓸 수 있는 양 ${kb(s.est.quota || 0)}</span></p>` : ''}
+        box.innerHTML = `<p><button data-a="bclear">🧹 브라우저 지우기 목록 (자세히 · 앱 창에서 열려요)</button> <span class="tip">설정에서 옮겨 왔어요 (11-19 · 사용자는 ⚙ 설정 🧹 앱 정리하기 · 🚪 로그아웃 때 지우기만)</span></p>${s.est ? `<p>브라우저가 이 사이트에 쓴 양 <b>${kb(s.est.usage || 0)}</b> <span class="tip">/ 쓸 수 있는 양 ${kb(s.est.quota || 0)}</span></p>` : ''}
 <h4>🗂 localStorage (${s.ls.length}개 · ${kb(sum(s.ls, x => x.b))} · 모든 탭 · 앱을 지워도 남아요)</h4>${table(['이름', '크기'], s.ls.map(x => [`<code>${esc(x.k)}</code>`, kb(x.b)]))}
 ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>${table(['이름', '크기'], s.ss.map(x => [`<code>${esc(x.k)}</code>`, kb(x.b)]))}` : ''}
 <h4>🗄 IndexedDB (${s.idb.length}개 데이터베이스)</h4>${s.idb.map(d => det(`<b>${esc(d.name)}</b> <span class="tip">${d.stores.map(x => x.s + ' ' + x.cnt + '개').join(' · ') || '(못 열어요)'}</span>`, d.stores.map(x => `<h4>${esc(x.s)} (${x.cnt}개${x.cnt > x.keys.length ? ' · 앞 ' + x.keys.length + '개만' : ''})</h4>${table(['이름 (키)'], x.keys.map(k => [`<code>${esc(k)}</code>`]))}`).join(''))).join('') || '<p class="tip">없어요</p>'}
@@ -505,6 +505,7 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
         return `<p style="margin:4px 0 8px;color:#c25a80;font-weight:800">🧪 시험용 단추예요 (정식 기능이 아니에요 · 다른 사용자에겐 없어요)</p>`
             + row('undo', '🧪 오늘 도장 되돌리기', '오늘 출석 도장을 지우고 오늘 받은 하트를 빼요 → 다시 찍어 볼 수 있어요')
             + row('idDel', '🧪 내 주민증 지우기', '서버의 내 닉네임 + 이 기기의 증명사진 · 발급일을 지워요 → 처음 발급부터 다시 (하트는 그대로) · 처음 한 번 말랑달콤 열쇠')
+            + row('wipe', '🧨 새 사용자로 처음부터', '내 드라이브 말랑달콤 폴더 · 숨은 공간 · 서버의 내 기록 (회원 목록 · 저금 · 선물) · 이 브라우저를 모두 지우고 바로 새로고침 (앱 창에서 · 「지우기」 입력)')   // 🧨 브라우저 저장 탭에서 옮겼어요 (도련 12-11 · 시험할 때 나를 지우기)
             + row('keyForget', '🔑 열쇠 잊기', '이 기기에 기억한 말랑달콤 열쇠를 지워요');
     }
     async function idDel(b) {                                                  // 🧪 내 주민증 지우기 (서버 = 관리 열쇠로 닉네임 비우기 · quiet = '지워졌어요' 안내 없이)
