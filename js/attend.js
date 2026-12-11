@@ -235,6 +235,16 @@
         function attendDone() { const T = atToday(), a = atRead()[atYm(T.y, T.m)]; return !!a && a.includes(T.d); }   // 오늘 도장 찍었나요?
         window.openAttend = openAttend;
         window.attendDone = attendDone;
+        /* 🧪 오늘 도장 되돌리기 (도련 12-11 시험용 · 📊 상황판 단추 · js/dash.js) : 오늘 도장 지우기 + 오늘 받은 하트 빼기 (js/heart.js heartUnstamp) → 다시 찍어 볼 수 있어요 */
+        window.attendUndoToday = async () => {
+            const T = atToday(), k = atYm(T.y, T.m); atS.d = atRead();
+            const had = !!(atS.d[k] && atS.d[k].includes(T.d));
+            if (had) { atS.d[k] = atS.d[k].filter(d => d !== T.d); if (!atS.d[k].length) delete atS.d[k]; atWrite(); }
+            try { localStorage.removeItem(AT_SENT); } catch (e) {}
+            const h = typeof heartUnstamp === 'function' ? heartUnstamp() : { ok: false };
+            if (atS.built) atRender();
+            return { had, sub: h.ok ? h.sub : 0, login: h.error === 'login' };
+        };
         /* 📅 달력 화면 (js/calroom.js · 도련 10-31) : 이 도장판의 버튼 · 숫자 · 뒤집기를 달력 화면으로 옮겨 그대로 써요 */
         window.attendPrep = () => { atBuild(); atS.d = atRead(); const T = atToday(); atS.y = T.y; atS.m = T.m; atRender(); return atq('attendRoom'); };
         window.attendInfo = (y, m) => ({ days: (atS.d[atYm(y, m)] || []).slice(), stamp: d => atStamp(y, m, d) });

@@ -68,6 +68,13 @@
         w.last = t; w.hit = hit; w.n += add; wLog(w, add, '📅 출석 도장'); wSave(w); heartSet(w.n, add);
         return { ok: true, hit, add, coins: w.n };
     }
+    function heartUnstamp() {                                                    // 🧪 오늘 도장 되돌리기 (js/attend.js attendUndoToday · 📊 상황판) → { ok, sub }
+        const w = wLoad(); if (!w) return { ok: false, error: 'login' };
+        if (w.last !== today()) return { ok: true, sub: 0 };
+        const sub = Math.min(w.n, w.hit ? HIDDEN : DAY);
+        w.n -= sub; w.last = ''; w.hit = false; wLog(w, -sub, '🧪 도장 되돌림'); wSave(w); heartSet(w.n);
+        return { ok: true, sub };
+    }
     const PAID = new Map();                                                      // 영수증 = 이 창에서만 (돌려주기 한 번)
     async function heartSpend(n, what) {                                         // → { ok, tid, coins } · { ok: false, error: 'noheart' | 'login' | 'try', coins }
         n = Math.floor(+n || 0); if (n < 1) return { ok: true, tid: '' };
@@ -188,7 +195,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 
-    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartNow: () => HT.n });
+    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
