@@ -114,3 +114,9 @@
 .is-seal { position: absolute; right: 14px; bottom: 10px; width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #e2457b; color: #e2457b; font-size: 10px; font-weight: 900; display: grid; place-items: center; text-align: center; line-height: 1.1; transform: rotate(-12deg); opacity: .85; }
 .is-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .7) 45%, transparent 60%); animation: isSh 2.4s 1s; transform: translateX(-100%); }
 @keyframes isSh { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* 🔍 증명사진 확대 · 축소 (도련 12-11 · 얼굴 중심) */
+.is-studio img { transition: transform .12s; }
+.is-zoom { display: flex; align-items: center; gap: 8px; width: 220px; }
+.is-zoom input { flex: 1; accent-color: #ff8fb1; }
+.is-zoom button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #f3b5c8; background: #fff; color: #e2457b; font-weight: 900; cursor: pointer; }

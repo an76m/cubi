@@ -36,14 +36,16 @@
         q('.wl-x').onclick = walletClose;
         el.onclick = e => { if (e.target === el) walletClose(); };
         if (q('#wlGo')) q('#wlGo').onclick = () => { walletClose(); if (window.openResident) openResident(); };
+        if (q('#wlCard') && window.residentGatePending && residentGatePending()) { q('#wlCard').classList.add('wl-show'); const t = q('.wl-tap'); if (t) t.textContent = '👆 주민증을 눌러 보여 주세요'; }   // 🪪 모임터 · 스티커 공유 입구에서 왔어요 (js/resident.js)
         if (q('#wlCard')) q('#wlCard').onclick = () => {
+            if (window.residentGatePending && residentGatePending()) { walletClose(); residentGatePass(); return; }
             const b = document.createElement('div'); b.className = 'wl-big'; b.innerHTML = idCard(true) + '<p>아무 데나 누르면 지갑으로 돌아가요</p>';
             b.onclick = () => b.remove(); el.appendChild(b);
         };
     }
     function walletClose() { const o = document.getElementById('walletPop'); if (o) o.remove(); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('walletPop')) walletClose(); });
-    Object.assign(window, { walletOpen, walletClose });
+    Object.assign(window, { walletOpen, walletClose, walletIdCard: idCard });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

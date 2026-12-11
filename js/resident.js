@@ -97,15 +97,20 @@
     async function issuePhoto(re) {
         wrap(`<div class="is-studio-wrap"><h3>📷 증명사진</h3><p class="rs-note">어떤 인형돌로 찍을까요?</p><div class="is-pick" id="isPick"><small>☁ 인형돌을 불러오는 중…</small></div>
             <div class="is-studio" id="isStudio"><div class="is-count" id="isCount"></div><div class="is-flash" id="isFlash"></div></div>
+            <div class="is-zoom"><button type="button" id="isZo" aria-label="작게">－</button><input type="range" id="isZ" min="1" max="3" step="0.05" value="1" aria-label="확대"><button type="button" id="isZi" aria-label="크게">＋</button></div>
             <div class="is-btns"><button type="button" class="btn" id="isBack">← ${re ? '주민센터' : '신청서'}</button><button type="button" class="btn" id="isSnap" disabled>📷 찰칵</button><button type="button" class="btn btn-primary" id="isUse" disabled>이 사진으로</button></div></div>`);
         rq('isBack').onclick = () => re ? draw() : issueForm();
         let L = []; try { L = typeof listDolls === 'function' ? await listDolls() : []; } catch (e) {}
         if (!rq('isPick')) return;
         let cur = -1, shot = '';
+        /* 🔍 확대 · 축소 (도련 12-11 '확대할수록 얼굴 중심으로') : 얼굴 = 그림 위에서 ZF 쯤 · 찍을 때도 같은 모양 (photoOf) */
+        const zoom = z => { Z = Math.max(1, Math.min(3, +z || 1)); rq('isZ').value = Z; const im = rq('isStudio').querySelector('img'); if (im) im.style.transform = `translateX(-50%) scale(${Z})`; if (shot) { shot = ''; rq('isUse').disabled = true; rq('isSnap').textContent = '📷 찰칵'; } };
+        rq('isZ').oninput = e => zoom(e.target.value); rq('isZo').onclick = () => zoom(Z - .25); rq('isZi').onclick = () => zoom(Z + .25);
+        rq('isStudio').onwheel = e => { e.preventDefault(); zoom(Z + (e.deltaY < 0 ? .1 : -.1)); };
         const pick = i => { cur = i; shot = ''; rq('isUse').disabled = true; rq('isSnap').disabled = false; rq('isSnap').textContent = '📷 찰칵';
             rq('isPick').querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
-            const st = rq('isStudio'); st.querySelectorAll('img').forEach(x => x.remove()); const im = new Image(); im.alt = ''; im.src = dollDataUrl(L[i].doll, { bg: false, crop: true, pfx: 'isp' + i }); st.prepend(im); };
-        if (!L.length) { rq('isPick').innerHTML = `<small>아직 만든 인형돌이 없어요 · 사진 없이 발급할 수 있어요<br>(🧸 ${TXT.dollShop}에서 만들면 재발급으로 사진을 넣을 수 있어요)</small>`; rq('isUse').disabled = false; rq('isUse').textContent = '사진 없이 할게요'; }
+            const st = rq('isStudio'); st.querySelectorAll('img').forEach(x => x.remove()); const im = new Image(); im.alt = ''; im.style.transformOrigin = `50% ${ZF * 100}%`; im.src = dollDataUrl(L[i].doll, { bg: false, crop: true, pfx: 'isp' + i }); st.prepend(im); zoom(Z); };
+        if (!L.length) { rq('isStudio').parentNode.querySelector('.is-zoom').hidden = true; rq('isPick').innerHTML = `<small>아직 만든 인형돌이 없어요 · 사진 없이 발급할 수 있어요<br>(🧸 ${TXT.dollShop}에서 만들면 재발급으로 사진을 넣을 수 있어요)</small>`; rq('isUse').disabled = false; rq('isUse').textContent = '사진 없이 할게요'; }
         else { rq('isPick').innerHTML = L.slice(0, 12).map((e, i) => `<button type="button"><img alt="" src="${dollDataUrl(e.doll, { bg: false, crop: true, pfx: 'isk' + i })}"></button>`).join(''); rq('isPick').querySelectorAll('button').forEach((b, i) => b.onclick = () => pick(i)); pick(0); }
         rq('isSnap').onclick = () => {
             rq('isSnap').disabled = true; let k = 0; const W = ['하나', '둘', '셋'];
@@ -118,21 +123,29 @@
         };
         rq('isUse').onclick = () => { ISS.photo = L.length ? shot : ''; issueFee(re); };
     }
+    let Z = 1; const ZF = .2;   // 🔍 확대 (1~3) · 얼굴 자리 (그림 위에서 20%)
     function photoOf(img) {                                                     // 하늘색 배경 + 인형돌 → 작은 그림 한 장 (120 × 150)
         return new Promise(res => {
             const go = () => { try {
                 const c = document.createElement('canvas'); c.width = 120; c.height = 150; const g = c.getContext('2d');
                 const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#cfe8fb'); gr.addColorStop(1, '#b6dbf6'); g.fillStyle = gr; g.fillRect(0, 0, 120, 150);
-                const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), h = 162, w = h * ar; g.drawImage(img, (120 - w) / 2, 150 - h * .93, w, h);
+                // 사진관 (200 × 250 · 그림 높이 270 · 아래 -8) 과 같은 자리 · 같은 확대 (얼굴 ZF 기준) → 120 × 150 으로 줄여요
+                const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), H0 = 270, W0 = H0 * ar, x0 = (200 - W0) / 2, y0 = 250 + 8 - H0, ox = 100, oy = y0 + H0 * ZF, k = 120 / 200;
+                g.drawImage(img, (ox + (x0 - ox) * Z) * k, (oy + (y0 - oy) * Z) * k, W0 * Z * k, H0 * Z * k);
                 res(c.toDataURL('image/webp', .85));
             } catch (e) { res(''); } };
             if (img && img.complete && img.naturalWidth) go(); else if (img) { img.onload = go; img.onerror = () => res(''); } else res('');
         });
     }
     /* 💗 수수료 : 하트 계산기 → 빼기 */
+    function issueCancel(re) {                                                 // ✋ 수수료를 안 내면 = 이번 발급은 모두 없던 일 (신청서 · 사진 다 지워요 · 도련 12-11)
+        ISS.nick = ''; ISS.photo = ''; ISS.tid = ''; RS.suggest = []; GATE.after = null; Z = 1;
+        draw(); if (window.showMsg) showMsg(re ? '🪪 재발급을 그만뒀어요' : '🪪 주민증 발급을 그만뒀어요<br><small>적은 신청서와 사진은 지웠어요</small>');
+    }
     async function issueFee(re) {
         const n = heartFee();
-        if (!(await heartAsk(n, re ? '🪪 주민증 재발급' : '🪪 주민증 발급'))) return re ? draw() : issuePhoto(false);
+        if (!(await showAsk(`🪪 주민증 ${re ? '재발급' : '발급'} 수수료는 <b>💗 하트 ${n}개</b>예요<br>수수료를 내고 ${re ? '재발급' : '발급'}할까요?<br><small>안 내면 ${re ? '재발급' : '발급'}이 모두 취소돼요</small>`, '💗 수수료 낼게요', '안 낼게요'))) return issueCancel(re);
+        if (!(await heartAsk(n, re ? '🪪 주민증 재발급' : '🪪 주민증 발급'))) return issueCancel(re);
         const r = await heartSpend(n, re ? 'idcard:re' : 'idcard');
         if (!r || !r.ok) { showMsg(heartErrText(r)); return re ? draw() : issuePhoto(false); }
         ISS.tid = r.tid; issuePrint(re);
@@ -232,20 +245,35 @@
             GATE.after = go; if (window.closeModal) try { closeModal('moveModal'); } catch (e) {} openResident(); return;
         }
         if (GATE.ok[what] > Date.now()) { go(); return; }
-        GATE.busy = true;
+        /* 👛 지갑에서 주민증을 꺼내 보여 주기 (도련 12-11 '증 확인이 필요하다고 하고 왼쪽 아래 지갑을 터치하라고 · 지갑을 쓸 수 있다는 걸 알려 줘요') */
+        gateHintClose(); try { closeModal('moveModal'); } catch (e) {}
+        GATE.pend = { what, go, nm };
+        const el = document.createElement('div'); el.id = 'rgHint'; el.className = 'rg-hint';
+        el.innerHTML = `<div class="rg-bub"><b>🪪 주민증 확인이 필요해요</b><span>${esc(nm)}에 들어가려면<br>왼쪽 아래 <b>👛 지갑</b>을 눌러 주민증을 보여 주세요</span><button type="button" class="btn" id="rgNo">다음에</button></div><i class="rg-arrow">👇</i>`;
+        document.body.appendChild(el); document.body.classList.add('rg-wait');
+        el.onclick = e => { if (e.target === el || e.target.id === 'rgNo') gateHintClose(true); };
+    }
+    function gateHintClose(cancel) { const h = document.getElementById('rgHint'); if (h) h.remove(); document.body.classList.remove('rg-wait'); if (cancel) GATE.pend = null; }
+    const gatePending = () => !!GATE.pend;
+    /* 👛 지갑에서 주민증을 톡 = 확인 연출 (진짜 주민증이 단말기에 '삑' → PASS) → 들어가요 */
+    async function gatePass() {
+        const p = GATE.pend; if (!p || GATE.busy) return; GATE.busy = true; gateHintClose();
+        const card = window.walletIdCard ? walletIdCard(true) : `<div class="wl-id wl-id-big"><b>${esc(nickNow())}</b></div>`;
         const el = document.createElement('div'); el.className = 'rg-dim';
-        el.innerHTML = `<div class="rg-box"><div class="rg-reader"><i class="rg-led"></i></div><div class="rg-card"><span>🪪</span><b>${esc(n)}</b></div><div class="rg-say">삑!</div><small>주민 확인 · ${esc(nm)}</small></div>`;
+        el.innerHTML = `<div class="rg-stage"><div class="rg-card2">${card}</div><div class="rg-reader2"><i class="rg-led"></i><span>주민 확인</span></div><div class="rg-pass">PASS</div><small>${esc(p.nm)}</small></div>`;
         document.body.appendChild(el);
-        setTimeout(() => el.classList.add('rg-ok'), 520);
-        await new Promise(r => setTimeout(r, 1000));
-        el.classList.add('rg-out'); setTimeout(() => el.remove(), 250); GATE.busy = false; GATE.ok[what] = Date.now() + 120000;
-        go();
+        setTimeout(() => el.classList.add('rg-tap'), 400);
+        setTimeout(() => el.classList.add('rg-ok'), 1100);
+        await new Promise(r => setTimeout(r, 2100));
+        el.classList.add('rg-out'); setTimeout(() => el.remove(), 250);
+        GATE.busy = false; GATE.pend = null; GATE.ok[p.what] = Date.now() + 120000;
+        p.go();
     }
     /* 점선 이름표 : 주민증 없음 = '🪪 주민증 필요' (톡 = 주민센터) · 있음 = '🪪 주민 전용' */
     function mvNeedPaint() { const b = document.getElementById('mvNeed'); if (!b) return; const on = !!nickNow(); b.textContent = on ? '🪪 주민 전용' : '🪪 주민증 필요'; b.classList.toggle('on', on); }
     function mvNeedTap() { if (nickNow()) { if (window.showMsg) showMsg('🪪 점선 아래는 다른 다꾸러와 함께하는 곳이에요<br><small>주민증이 있어서 바로 들어갈 수 있어요</small>'); return; } try { closeModal('moveModal'); } catch (e) {} openResident(); }
     window.addEventListener('nickset', mvNeedPaint);
-    window.residentGate = residentGate; window.mvNeedPaint = mvNeedPaint; window.mvNeedTap = mvNeedTap;
+    window.residentGate = residentGate; window.residentGatePending = gatePending; window.residentGatePass = gatePass; window.mvNeedPaint = mvNeedPaint; window.mvNeedTap = mvNeedTap;
     window.openResident = openResident; window.closeResident = closeResident; window.residentGone = residentGone; window.nickHTML = nickHTML; window.idDay = idDay; window.reportPick = reportPick; window.reportSend = reportSend;
 })();
 

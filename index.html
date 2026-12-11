@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="202612111637">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="202612111704">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '202612111637', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '202612111704', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=0123dced96">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
-    <link rel="stylesheet" href="css/world.css?v=0bb4d1086a">   <!-- 🌳 말랑 광장 (임시 2.5D · js/world.js) -->
+    <link rel="stylesheet" href="css/world.css?v=2cc68b9c79">   <!-- 🌳 말랑 광장 (임시 2.5D · js/world.js) -->
     <link rel="stylesheet" href="css/deskgd.css?v=aae2597c9c">   <!-- 🪑 책상 모드 문구 (js/deskgd.js) -->
     <link rel="stylesheet" href="css/gdtry.css?v=7a80beeb95">   <!-- 🏪 문구 사용해보기 가상 연습장 (js/gdtry.js) -->
     <link rel="stylesheet" href="css/craft.css?v=a66e7fec0c">
@@ -67,7 +67,7 @@
     <link rel="stylesheet" href="css/aquarium.css?v=f2f82547d2">   <!-- 🐠 수족관 장소 · 어항 돌보기 판 (js/aquarium.js) -->
     <link rel="stylesheet" href="css/clawroom.css?v=2afb315d27">   <!-- 🕹 인형뽑기 장소 (js/clawroom.js) -->
     <link rel="stylesheet" href="css/stopgame.css?v=bdde10fd35">   <!-- ⏱️ 10초 맞추기 장소 (js/stopgame.js) -->
-    <link rel="stylesheet" href="css/resident.css?v=fa01924162">   <!-- 🪪 주민센터 (js/resident.js) -->
+    <link rel="stylesheet" href="css/resident.css?v=4016f7bc04">   <!-- 🪪 주민센터 (js/resident.js) -->
     <link rel="stylesheet" href="css/heart.css?v=180d1e7a6b">   <!-- 💗 하트 알약 · 값 · 하트 동전 (js/heart.js) -->
     <link rel="stylesheet" href="css/wallet.css?v=d9e4d98535">   <!-- 👛 지갑 (js/wallet.js · 도련 12-11) -->
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
@@ -808,7 +808,7 @@
     <script src="js/aquarium.js?v=83eda2f953"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/clawroom.js?v=c17db7269c"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=a97948a3fc"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
-    <script src="js/resident.js?v=6aabeaff98"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
+    <script src="js/resident.js?v=9407ba2e96"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
     <script src="js/roomexit.js?v=0c5ea55d28"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=6b946c84a5"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>
@@ -841,7 +841,7 @@
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->
     <script src="js/gacha.js?v=d5d7bc9f37"></script>
     <script src="js/heart.js?v=57cf9e826d"></script>   <!-- 💗 하트 지갑 · 값표 · ⏻ 옆 알약 (랜덤박스 서버 · 🏠 이 기기) -->
-    <script src="js/wallet.js?v=11f3a1624d"></script>   <!-- 👛 지갑 = 🪪 주민증 + 💗 하트 · 기록 (도련 12-11) -->
+    <script src="js/wallet.js?v=bb5f5198c6"></script>   <!-- 👛 지갑 = 🪪 주민증 + 💗 하트 · 기록 (도련 12-11) -->
     <script src="js/welcome.js?v=08b810bc95"></script>   <!-- 👋 처음 안내 (앱에서 할 수 있는 것 · 기능이 바뀌면 목록도 같이) -->
     <script src="js/presence.js?v=273433b959"></script>
     <script src="js/fbase.js?v=8f521067de"></script>   <!-- 🔥 파이어스토어 연결 (🔔 선물 벨 · 📞 전화기) -->
