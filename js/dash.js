@@ -250,15 +250,15 @@
 #dashP .card small{display:block;color:#a07a88}#dashP .bar{height:9px;background:#ff9fbc;border-radius:5px;min-width:2px}#dashP .warn{color:#d23c3c}#dashP .ok{color:#2e9b5e}
 #dashP input{width:110px;border:1px solid #f0b8c8;border-radius:6px;padding:2px 6px;font:inherit}#dashP .tip{color:#9a7884;font-size:12px}#dashP code{background:#fff0f5;padding:0 4px;border-radius:4px}
 #dashP{resize:both;overflow:hidden;min-width:360px;min-height:240px}#dashP .dh{cursor:move;user-select:none}#dashP details{margin:2px 0}#dashP summary{cursor:pointer}`;
-    const TABS = [['sum', '요약'], ['upd', '🔄 업데이트'], ['req', '드라이브 요청'], ['users', '사용자 수'], ['speed', '속도'], ['data', '데이터'], ['store', '브라우저 저장'], ['state', '상태'], ['days', '날마다'], ['log', '🧾 기록'], ['drv', '🗂 드라이브']];
+    const TABS = [['sum', '요약'], ['upd', '🔄 업데이트'], ['req', '드라이브 요청'], ['users', '사용자 수'], ['speed', '속도'], ['data', '데이터'], ['store', '브라우저 저장'], ['state', '상태'], ['days', '날마다'], ['log', '🧾 기록'], ['drv', '🗂 드라이브'], ['test', '🧪 테스트']];   // 🧪 테스트 = 도련이 시험할 때 쓰는 단추 모음 (도련 12-11 '앞으로 테스트를 위해 요구하는 기능은 여기에')
     const esc = s => htmlEsc(s);   // 🧰 js/util.js (dash.js 가 util.js 보다 먼저 읽혀서 = 쓸 때 불러요)
     let DOC = document;                                                       // 그리는 곳 = 따로 창 (팝업) 또는 앱 안 (팝업이 막혔을 때)
     function el() {
         let p = DOC.getElementById('dashP'); if (p) return p;
         const st = DOC.createElement('style'); st.textContent = css + (DOC !== document ? POP_CSS : ''); DOC.head.appendChild(st);
         p = DOC.createElement('div'); p.id = 'dashP';
-        p.innerHTML = `<div class="dh"><b>📊 백엔드 상황판</b>${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}<button data-a="copy">📋 복사</button><button data-a="undo" title="시험용 : 오늘 출석 도장을 지우고 오늘 받은 하트를 빼요 (다시 찍어 볼 수 있어요)">🧪 오늘 도장 되돌리기</button><button data-a="x">✕</button></div><div class="db"></div>`;
-        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { D.tab = b.dataset.t; paint(true); } else if (b.dataset.a === 'x') dashToggle(false); else if (b.dataset.a === 'copy') copy(b); else if (b.dataset.a === 'undo') undoStamp(b); else if (b.dataset.a === 'upd') { UPD.txt = ''; paint(true); updRun(); } else if (b.dataset.a === 'wipe') { if (window.wipeAsNew) { try { window.focus(); } catch (x) { } wipeAsNew(); } } else if (b.dataset.a === 'bclear') { if (window.clearBrowserStore) { try { window.focus(); } catch (x) { } clearBrowserStore(); } } else if (b.dataset.a === 'reset') { if (confirm('날마다 기록을 지울까요?')) { days = {}; localStorage.removeItem(DAYS_KEY); paint(true); } } });
+        p.innerHTML = `<div class="dh"><b>📊 백엔드 상황판</b>${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}<button data-a="copy">📋 복사</button><button data-a="x">✕</button></div><div class="db"></div>`;
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { D.tab = b.dataset.t; paint(true); } else if (b.dataset.a === 'x') dashToggle(false); else if (b.dataset.a === 'copy') copy(b); else if (b.dataset.a === 'undo') undoStamp(b); else if (b.dataset.a === 'idDel') idDel(b); else if (b.dataset.a === 'keyForget') { try { localStorage.removeItem(TEST_KEY); } catch (er) {} b.textContent = '✅ 열쇠를 잊었어요'; } else if (b.dataset.a === 'upd') { UPD.txt = ''; paint(true); updRun(); } else if (b.dataset.a === 'wipe') { if (window.wipeAsNew) { try { window.focus(); } catch (x) { } wipeAsNew(); } } else if (b.dataset.a === 'bclear') { if (window.clearBrowserStore) { try { window.focus(); } catch (x) { } clearBrowserStore(); } } else if (b.dataset.a === 'reset') { if (confirm('날마다 기록을 지울까요?')) { days = {}; localStorage.removeItem(DAYS_KEY); paint(true); } } });
         p.addEventListener('input', e => { const i = e.target; if (i.dataset.c) { calc[i.dataset.c] = +i.value || 0; try { localStorage.setItem(CALC_KEY, JSON.stringify(calc)); } catch (x) { } paintSoon(); } else if (i.dataset.f != null) { D.filt = i.value; paintSoon(); } });
         p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); dashToggle(false); } e.stopPropagation(); });   // 상황판 안에서 누른 키는 앱으로 안 가요 (Esc = 닫기)
         if (DOC === document) drag(p);
@@ -428,6 +428,7 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
         p.querySelectorAll('.dh button[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === D.tab));
         const ae = DOC.activeElement, focus = ae && p.contains(ae) && ae.tagName === 'INPUT' ? ae.dataset : null;
         if (D.tab === 'store') { if (full) { box.innerHTML = VIEW.store(); storePaint(box); } return; }
+        if (D.tab === 'test') { if (full) box.innerHTML = testHtml(); return; }   // 🧪 테스트 = 단추만 (1초마다 다시 그리지 않아요)
         if (D.tab === 'log') { if (full) logPaint(box); return; }   // 🧾 기록 = 탭을 누를 때만 다시 읽어요
         if (D.tab === 'drv') { drvPaint(box, full); return; }      // 🗂 드라이브 = 바뀔 때만 다시 그려요
         const top = box.scrollTop;
@@ -497,6 +498,31 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
     }
     window.addEventListener('pagehide', () => { D.leaving = true; if (D.win && !D.win.closed) try { D.win.close(); } catch (e) { } });
     try { localStorage.removeItem(OPEN_KEY); } catch (e) { }
+    /* 🧪 테스트 탭 (도련 12-11 · 정식 기능 아님 · 도련이 시험할 때만) : 새 시험 단추는 여기에 한 줄씩 더해요 */
+    const TEST_KEY = 'malang_test_key';                                        // 🔑 말랑달콤 열쇠 (서버를 만지는 시험 단추만 · 이 기기에만 · '열쇠 잊기' 로 지워요)
+    function testHtml() {
+        const row = (a, t, d) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed #f0d6e0"><button data-a="${a}" style="min-width:190px">${t}</button><small style="color:#9a7a88">${d}</small></div>`;
+        return `<p style="margin:4px 0 8px;color:#c25a80;font-weight:800">🧪 시험용 단추예요 (정식 기능이 아니에요 · 다른 사용자에겐 없어요)</p>`
+            + row('undo', '🧪 오늘 도장 되돌리기', '오늘 출석 도장을 지우고 오늘 받은 하트를 빼요 → 다시 찍어 볼 수 있어요')
+            + row('idDel', '🧪 내 주민증 지우기', '서버의 내 닉네임 + 이 기기의 증명사진 · 발급일을 지워요 → 처음 발급부터 다시 (하트는 그대로) · 처음 한 번 말랑달콤 열쇠')
+            + row('keyForget', '🔑 열쇠 잊기', '이 기기에 기억한 말랑달콤 열쇠를 지워요');
+    }
+    async function idDel(b) {                                                  // 🧪 내 주민증 지우기 (서버 = 관리 열쇠로 닉네임 비우기 · quiet = '지워졌어요' 안내 없이)
+        const me = window.memberMe ? memberMe() : '';
+        if (!me) { b.textContent = '❌ 로그인 먼저 (회원번호 없음)'; return; }
+        if (!(await showAsk('🧪 내 주민증을 지울까요?<br><small>닉네임 · 증명사진 · 발급일이 지워지고 처음 발급부터 다시 할 수 있어요</small>', '지울게요', '그만둘게요'))) return;
+        let key = ''; try { key = localStorage.getItem(TEST_KEY) || ''; } catch (e) {}
+        if (!key) { key = (prompt('🔑 말랑달콤 열쇠 (처음 한 번만 · 이 기기에 기억해요)') || '').trim(); if (!key) return; }
+        b.disabled = true; b.textContent = '⏳ 지우는 중…';
+        let j = null; try { j = await (await fetch(MALANG_SERVER + '/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, act: 'mb.save', id: me, nick: '', quiet: 1 }) })).json(); } catch (e) { j = { ok: false, error: 'net' }; }
+        b.disabled = false;
+        if (!j || !j.ok) { if (j && j.error === 'key') try { localStorage.removeItem(TEST_KEY); } catch (e) {} b.textContent = j && j.error === 'key' ? '❌ 열쇠가 달라요' : '❌ 못 지웠어요 (' + ((j && j.error) || '?') + ')'; return; }
+        try { localStorage.setItem(TEST_KEY, key); } catch (e) {}
+        lsSet('malang_id_photo', ''); lsSet('malang_id_date', '');
+        if (typeof FB !== 'undefined') FB.nick = ''; if (typeof nickSet === 'function') nickSet('');
+        window.dispatchEvent(new CustomEvent('nickset'));
+        b.textContent = '✅ 지웠어요 · 🪪 주민센터에서 다시 발급해 보세요'; setTimeout(() => { b.textContent = '🧪 내 주민증 지우기'; }, 4000);
+    }
     async function undoStamp(b) {                                              // 🧪 오늘 도장 되돌리기 (도련 12-11 · js/attend.js attendUndoToday)
         if (!window.attendUndoToday) { b.textContent = '❌ 도장판이 없어요'; return; }
         const r = await attendUndoToday();
