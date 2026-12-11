@@ -12,7 +12,7 @@
 
     function build() {
         const el = document.createElement('div'); el.id = 'stopRoom'; el.className = 'stop-room';
-        el.innerHTML = `<button type="button" class="stop-go desk-shop-go" onclick="deskMoveOpen()">${TXT.out}</button>
+        el.innerHTML = `${outMenuHtml('stop-go')}
             <div class="sg-wrap">
               <h2 class="sg-h">⏱️ 10초 딱 맞추기</h2>
               <p class="sg-sub">10.00에서 딱 멈춰 보세요!</p>

@@ -696,7 +696,7 @@
         function dkMenuToggle(id, on) {
             const m = document.getElementById(id); if (!m) return;
             const L = m.querySelector('.dtm-list'), open = on === undefined ? L.hidden : on;
-            if (open) Object.keys(DKM).forEach(k => { if (k !== id) dkMenuToggle(k, false); });   // 목록은 하나만
+            if (open) { Object.keys(DKM).forEach(k => { if (k !== id) dkMenuToggle(k, false); }); if (!L.children.length) dkMenuPaint(id); }   // 목록은 하나만 · 장소 외출 ▾ = 처음 열 때 그려요
             L.hidden = !open; m.classList.toggle('open', open); m.querySelector('.dtm-main').setAttribute('aria-expanded', String(open));
         }
         function dkMenuRun(id, i) { dkMenuToggle(id, false); const M = DKM[id], it = M && M.items[i]; if (!it) return; if (M.before) M.before(); dkModesOff(); deskTopGo(it[1]); }
@@ -719,8 +719,11 @@
         window.dtmShow = dtmShow;  window.dkModesOff = dkModesOff;  // 🧺 공중에 떠 있는 스티커창은 바구니로 정리 (이동처럼 · 도련 11-09)
         function dtmNext() { DTM.i = (DTM.i + 1) % DTM_ITEMS.length; dtmPaint(); }
         /* 🚪 이동 ▾ (도련 11-23 · 위 ▾ 틀 그대로) : [이동] = 갈 곳 고르는 창 · [설정] = ⚙ 설정 메뉴 · [내 방 나가기] = 저장 게이지 → 인사 → 🌙 불 꺼진 문 → 앱 끄기 (js/roomexit.js) */
-        const DKG_ITEMS = [[TXT.out, () => deskMoveOpen()], ['설정', () => openSettingsMenu()]];   // 🌙 잠들기 = 왼쪽 아래 ⏻ 전원 버튼으로 옮겼어요 (도련 12-04 · js/roomexit.js rxPower)   // ⚙ 설정 = 예전 이동 창 왼쪽 위 '설정' 버튼 자리 (💻 📲 에선 이동 창에서 뺐어요 · 도련 11-23)
+        const DKG_ITEMS = [[TXT.out, () => deskMoveOpen()], ['설정', () => { if (window.deskLeave) deskLeave(); openSettingsMenu(); }]];   // ⚙ 설정 = 장소에서 나와 책상 위에서 열어요 (외출 창의 [설정] 과 같아요 · 도련 12-11)   // 🌙 잠들기 = 왼쪽 아래 ⏻ 전원 버튼으로 옮겼어요 (도련 12-04 · js/roomexit.js rxPower)   // ⚙ 설정 = 예전 이동 창 왼쪽 위 '설정' 버튼 자리 (💻 📲 에선 이동 창에서 뺐어요 · 도련 11-23)
         DKM.deskMoveMenu = { items: DKG_ITEMS };
+        /* 🚪 외출 ▾ 한 곳 (도련 12-11 '어디를 가든 외출 · 설정이 보이게 · 흩어져 있으면 공통으로') : 장소마다 오른쪽 위 = outMenuHtml('그 장소 자리 class') · 목록 = 책상과 같은 DKG_ITEMS (외출 · 설정) */
+        let outN = 0;
+        window.outMenuHtml = cls => { const id = 'outMenu' + (++outN); DKM[id] = { items: DKG_ITEMS }; return dkMenuHtml(id, TXT.out).replace('<span class="dtm"', `<span class="dtm out-dd ${cls || ''}"`); };
         window.DTM = DTM;  window.dtmToggle = dtmToggle;  window.dtmRun = dtmRun;
         function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeAquaRoom) closeAquaRoom(); if (window.closeClawRoom) closeClawRoom(); if (window.closeStopRoom) closeStopRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
         function deskGoRoom() {                                                  // 🚪 내 방 = 어디서든 내 방 문을 지나 책상으로 (도련 10-31 · 가게는 가게 연출 · 그 밖 = roomGo)

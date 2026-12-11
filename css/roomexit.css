@@ -63,7 +63,7 @@ body:has(#roomExit) #customAlertModal { z-index: 2147483200 !important; }   /* �
 /* ⏻ 전원 버튼 = 🌙 잠들기 (도련 12-04 · js/roomexit.js rxPower) : 왼쪽 아래 (12-04 · 오른쪽은 메뉴를 가려요) · 앱 어디서나 늘 위에 (창 · 장소 위에도 · 잠드는 문 화면 .rx 보다는 아래) · 📱 = 하단 메뉴 위 */
 :root { --rx-pw-b: 14px; }
 html:not(.desk-on) { --rx-pw-b: 86px; }
-.rx-pw { position: fixed; left: 12px; bottom: calc(var(--rx-pw-b) + env(safe-area-inset-bottom, 0px)); z-index: 2147483050; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 3px 6px rgba(120, 60, 80, .3)); transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+.rx-pw { position: fixed; left: 12px; bottom: calc(var(--rx-pw-b) + env(safe-area-inset-bottom, 0px)); z-index: 2147483055; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 3px 6px rgba(120, 60, 80, .3)); transition: transform .15s; -webkit-tap-highlight-color: transparent; }
 .rx-pw svg { display: block; width: 100%; height: 100%; }
 .rx-pw:hover { transform: scale(1.08); } .rx-pw:active { transform: scale(.94); }
 html.an .rx-pw { box-shadow: none !important; }

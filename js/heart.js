@@ -35,7 +35,7 @@
     const HEART_KEY = 'hk5t2v', START = 50, DAY = 10, HIDDEN = 50, HIDDEN_PER_MONTH = 2;   // 📅 도장 10 · 숨은 날 50 · 한 달 2번 (도련 12-11)
     window.HEART_DAY = DAY;                                                          // 글에 쓰는 '매일 하트 n개' (js/attend.js · js/gacha.js)   // HEART_KEY = js/drive.js VAULT_KEYS 에도 있어요
     const dv = () => (typeof drive !== 'undefined' ? drive : null);
-    const ready = () => { const d = dv(); return !!(d && d.ready); };
+    const ready = () => { const d = dv(); return !!(d && (d.ready || d.guest)); };   // 🏠 로그인 없이도 지갑 (이 기기 · 도련 12-11 '어디서든 보이게')
     const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     function wLoad() {                                                           // 없으면 (처음 · 말랑달콤 폴더를 지웠어요 · 누가 고쳤어요) = 50개 · 새 씨앗
         if (!ready()) return null;
@@ -222,7 +222,7 @@
         return r;
     }
     /* 알약 숫자 = 로그인 · 🏠 로그인 없이가 정해지면 · 다시 보이면 (설정을 다시 읽었을 수 있어요 · 요청 없음) */
-    function heartWake() { const d = dv(); if (!d || !d.ready) return false; heartStatus(); return true; }
+    function heartWake() { const d = dv(); if (!d || !(d.ready || d.guest)) return false; heartStatus(); return true; }
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 

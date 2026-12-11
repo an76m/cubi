@@ -787,13 +787,13 @@ html.desk-show .desk-hint, html.desk-edit .desk-hint { display: none; }
 .dtm-list { position: absolute; left: 0; top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .dtm-list[hidden] { display: none; }
 /* 🎀 책상 오른쪽 위 = 정리 책상 '씰스티커 ▾' 버튼과 같은 모양 (도련 11-11 : ▾ 동그라미 + 메뉴 두 개로 나뉜 게 별로 → 버튼 하나 · 아이콘 없이) · 누르면 흰 카드 목록 · 고르면 실행 */
-.desk-top-r .desk-shop-go { height: 34px; gap: 5px; padding: 0 14px; border: 1.6px solid #e8bfd2; border-radius: 17px; background: #fff; color: #c8457a; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(141, 111, 127, .12); }
-.desk-top-r .desk-shop-go:hover, .dtm.open .dtm-main { border-color: #e07ba0; background: #fff4f8; }
-.desk-top-r .desk-shop-go:active { translate: 0 1px; box-shadow: none; }
+:is(.desk-top-r, .out-dd) .desk-shop-go { height: 34px; gap: 5px; padding: 0 14px; border: 1.6px solid #e8bfd2; border-radius: 17px; background: #fff; color: #c8457a; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(141, 111, 127, .12); }
+:is(.desk-top-r, .out-dd) .desk-shop-go:hover, .dtm.open .dtm-main { border-color: #e07ba0; background: #fff4f8; }
+:is(.desk-top-r, .out-dd) .desk-shop-go:active { translate: 0 1px; box-shadow: none; }
 .dtm-main b { color: #a68dc8; font-size: 11px; transition: transform .2s; } .dtm.open .dtm-main b { transform: rotate(180deg); }
-.desk-top-r .dtm-list { gap: 2px; min-width: 100%; box-sizing: border-box; padding: 6px; background: #fff; border: 1.6px solid #e8bfd2; border-radius: 14px; box-shadow: 0 6px 18px rgba(141, 111, 127, .22); }
-.desk-top-r .dtm-list button { display: block; padding: 7px 14px; border: 0; border-radius: 10px; background: none; color: #7a5a6c; font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
-.desk-top-r .dtm-list button:hover { background: #fff0f6; } .desk-top-r .dtm-list button.on { background: #ffe3ee; color: #c8457a; }
+:is(.desk-top-r, .out-dd) .dtm-list { gap: 2px; min-width: 100%; box-sizing: border-box; padding: 6px; background: #fff; border: 1.6px solid #e8bfd2; border-radius: 14px; box-shadow: 0 6px 18px rgba(141, 111, 127, .22); }
+:is(.desk-top-r, .out-dd) .dtm-list button { display: block; padding: 7px 14px; border: 0; border-radius: 10px; background: none; color: #7a5a6c; font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
+:is(.desk-top-r, .out-dd) .dtm-list button:hover { background: #fff0f6; } :is(.desk-top-r, .out-dd) .dtm-list button.on { background: #ffe3ee; color: #c8457a; }
 html.desk-on #moveSetBtn { visibility: hidden; }   /* 🚪 이동 창 왼쪽 위 '설정' = 📱 폰만 · 💻 📲 = 오른쪽 위 이동 ▾ [설정] (도련 11-23 · 자리는 남겨 제목이 가운데 그대로) */
 
 /* 🗄️ 서랍 고르기 (도련 11-01 · js/desk.js dkzChoose) : 알림 창 안에 서랍장 그림 + 칸 버튼 */
@@ -969,3 +969,7 @@ html.is-phone .cv-strap { top: 42px; bottom: -6px; width: calc(100% + 6px); }
 .bk-book.shut.cv-nudge { animation: cvNudge .42s ease-in-out; }
 .bk-cover .bk-sock { position: absolute; top: 74%; right: 22%; width: 5%; aspect-ratio: 1; translate: 0 -50%; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle, #74747f 0 30%, #c9c9d2 30%); border: 1.5px solid #74747f; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .bk-cover:has(.bk-strap.open) .bk-sock, .bk-cover:has(.bk-strap.drag) .bk-sock { opacity: 1; }
+
+/* 🚪 외출 ▾ 한 곳 (도련 12-11 · js/desk.js outMenuHtml) : 장소마다 오른쪽 위 · 목록은 오른쪽 끝에 맞춰요 */
+.out-dd { display: inline-flex; } .out-dd .dtm-list { left: auto; right: 0; z-index: 5; }
+.shop-go { position: absolute; right: 14px; top: 14px; z-index: 3; } .shop-scene:not(.inside) .shop-go, .shop-scene.home .shop-go { opacity: 0; pointer-events: none; } .shop-scene.ph .shop-go { right: 10px; top: 10px; }   /* 🏪 가게 안 외출 ▾ */

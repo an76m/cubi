@@ -2431,7 +2431,7 @@
         let down = null;
         document.addEventListener('pointerdown', e => {
             const m = document.getElementById('shelfKindModal');
-            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, #customAlertModal, #dskLayer, .shop-spot, .shop-x, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
+            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, #customAlertModal, #dskLayer, .shop-spot, .shop-x, .out-dd, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
         }, true);
         document.addEventListener('pointerup', e => {
             if (!down) return; const [x, y] = down; down = null;
