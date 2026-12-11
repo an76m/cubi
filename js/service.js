@@ -403,7 +403,7 @@
             const timer = setTimeout(() => ctl.abort(), FEEDBACK_TIMEOUT_MS);
             let ok = false, reason = '';
             try {
-                const res = await fetch(FEEDBACK_API_URL, {
+                const res = await srvFetch(FEEDBACK_API_URL, {   // ☁ 다시 시도 (같은 확인 번호 = 서버가 한 번만)
                     method: 'POST', credentials: 'omit', signal: ctl.signal,
                     body: new URLSearchParams({ comment: text, id: msgId, me: (typeof pr !== 'undefined' && pr.me) || '' })   // comment=내용 & id=확인 번호 & me=회원번호 (로그인했을 때만)
                 });
@@ -411,7 +411,7 @@
                 ok = !!(data && data.ok);
                 if (!ok) reason = data && data.error === 'many' ? 'many' : 'server';
             } catch (err) {
-                reason = err && err.name === 'AbortError' ? 'timeout' : 'network';
+                reason = err && err.name === 'AbortError' ? 'timeout' : err && err.offline ? 'network' : 'srv';
                 console.error('건의사항 전송 오류:', err);
             } finally {
                 clearTimeout(timer);
@@ -432,6 +432,7 @@
                     timeout: '연결이 잠깐 늦어지고 있어요.<br>전송 버튼을 한 번 더 눌러 주세요.',
                     network: '인터넷 연결을 확인하고<br>다시 시도해 주세요.',
                     server: '서버에서 저장하지 못했어요.<br>잠시 후 다시 시도해 주세요.',
+                    srv: '☁ 말랑달콤 서버가 잠깐 쉬는 중이에요.<br>잠시 후 다시 시도해 주세요.',
                     many: '짧은 시간에 너무 많이 보냈어요.<br>10분 뒤에 다시 보내 주세요.'
                 }[reason] + '<br><span style="font-size:12px;color:#999;">적은 내용은 그대로 남아 있어요.</span>');
             }

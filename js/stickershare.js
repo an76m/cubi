@@ -26,14 +26,14 @@
         async function sgbApi(op, body, need) {
             let tok = '';
             if (need || sgbGoogle()) { try { tok = await sgbTok(); } catch (e) { if (need) throw Object.assign(new Error('login'), { code: 'login' }); } }
-            const go = t => fetch(sgbUrl().replace(/\/$/, '') + '/' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, t ? { tok: t } : {})) });
-            let r = await go(tok);
+            const go = t => srvFetch(sgbUrl().replace(/\/$/, '') + '/' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, t ? { tok: t } : {})) });
+            let r; try { r = await go(tok); } catch (e) { throw Object.assign(new Error(srvErrText(e)), { code: 'srv', msg: srvErrText(e) }); }   // ☁ 다시 시도해도 안 됨
             if (r.status === 401 && tok && !(sgbLocal() && window.SGB_TOK_TEST)) { try { tok = await sgbTok(true); r = await go(tok); } catch (e) {} }
             const j = await r.json().catch(() => null);
             if (!r.ok) throw Object.assign(new Error((j && j.e) || 'http ' + r.status), { code: (j && j.e) || 'http' });
             return j;
         }
-        const sgbErr = e => ({ login: '🔐 구글로 로그인했을 때 할 수 있어요.', day: '📤 오늘은 20개까지 올릴 수 있어요. 내일 또 올려 주세요.', big: '⚠ 스티커가 너무 커서 올릴 수 없어요.', gone: '이 스티커는 내려갔어요.', notgot: '⭐ 받은 스티커에만 별을 줄 수 있어요.' })[e && e.code] || '⚠ 스티커 공유 서버에 닿지 못했어요.<br><small>인터넷 연결을 확인하고 다시 해 주세요.</small>';
+        const sgbErr = e => ({ login: '🔐 구글로 로그인했을 때 할 수 있어요.', day: '📤 오늘은 20개까지 올릴 수 있어요. 내일 또 올려 주세요.', big: '⚠ 스티커가 너무 커서 올릴 수 없어요.', gone: '이 스티커는 내려갔어요.', notgot: '⭐ 받은 스티커에만 별을 줄 수 있어요.', srv: e && e.msg })[e && e.code] || '⚠ 스티커 공유 서버에 닿지 못했어요.<br><small>인터넷 연결을 확인하고 다시 해 주세요.</small>';
 
         /* ---------- 창 (전체 화면) ---------- */
         function sgbBuild() {

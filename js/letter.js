@@ -33,7 +33,7 @@
             limit: '오늘 보낼 수 있는 편지를 다 썼어요. 내일 또 써 주세요 💌',
             blocked: '신고가 쌓여서 지금은 편지를 쓸 수 없어요.',
             reply: '이 편지에는 답장할 수 없어요.', replied: '이미 답장을 보낸 편지예요.',
-            network: '편지함 서버와 연결하지 못했어요. 잠시 후 다시 해 주세요.', server: '편지함 서버에 문제가 생겼어요. 잠시 후 다시 해 주세요.'
+            network: '📶 인터넷 연결을 확인해 주세요.', server: '☁ 말랑달콤 서버가 잠깐 쉬는 중이에요. 잠시 후 다시 해 주세요.'
         };
         const lb = { built: false, tab: 'in', data: null, busy: false, paper: 'pink', sticker: '💌', replyTo: null, open: null, getting: false, just: 0, empty: false };
         const lbq = id => document.getElementById(id);
@@ -45,9 +45,10 @@
         async function lbCall(action, data) {
             try {
                 const body = Object.assign({ action, token: drive.token }, data || {});
-                const res = await fetch(LB_API_URL, { method: 'POST', body: JSON.stringify(body) });
+                if (action === 'send') body.rq = srvRq();                              // ✉ 다시 시도해도 한 통만 (서버가 같은 rq 는 한 번만)
+                const res = await srvFetch(LB_API_URL, { method: 'POST', body: JSON.stringify(body) });   // ☁ 다시 시도 (js/util.js)
                 return await res.json();
-            } catch (e) { return { ok: false, error: 'network' }; }
+            } catch (e) { return { ok: false, error: e && e.offline ? 'network' : 'server' }; }
         }
         /* 🔊 소리 (js/ritual.js 의 소리 도구를 빌려 써요) */
         function lbSfx(k) {

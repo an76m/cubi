@@ -42,7 +42,7 @@
             try { await ensureToken(); } catch (e) { pr.last = Date.now() - PR_EVERY + 30000; return; }          // 못 닿으면 30초 뒤 다시 (3시간을 기다리면 선물을 늦게 받아요)
             const fb = !!(window.fbHereBegin && fbHereBegin());                // 🔥 파이어스토어 출입증도 같이 받기 (도련 11-25 · 앱스크립트 요청 2번 → 1번 · js/fbase.js fbFromHere)
             try {
-                const res = await fetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, fb ? { fb: 1 } : {})) });
+                const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, fb ? { fb: 1 } : {})) });
                 const j = await res.json();
                 if (fb) fbFromHere(j);
                 if (!(j && j.ok)) pr.last = Date.now() - PR_EVERY + 30000;

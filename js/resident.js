@@ -156,13 +156,13 @@
         requestAnimationFrame(() => { const b = rq('isBar'); if (b) b.style.width = '100%'; });
         const wait = new Promise(r => setTimeout(r, 2400));
         let r = { ok: true };
-        if (!re) { RS.busy = true; try { r = await fbApi('nick', { nick: ISS.nick }); } catch (e) { r = { ok: false, error: 'net' }; } RS.busy = false; }
+        if (!re) { RS.busy = true; try { r = await fbApi('nick', { nick: ISS.nick }); } catch (e) { r = { ok: false, error: 'net', why: srvErrText(e) }; } RS.busy = false; }
         await wait;
         if (!r || !r.ok) {
             if (r && r.error === 'fixed') { nickSet(r.nick); }
             else { if (ISS.tid) heartRefund(ISS.tid); ISS.tid = '';
                 RS.suggest = (r && r.error === 'taken' && r.suggest) || [];
-                return issueForm(ISS.nick, r && r.error === 'taken' ? '이미 있는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'rule' ? '사용할 수 없는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'banned' ? '주민증을 만들 수 없어요' : '인터넷 연결을 확인해 주세요 · 하트는 돌려드렸어요'); }
+                return issueForm(ISS.nick, r && r.error === 'taken' ? '이미 있는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'rule' ? '사용할 수 없는 닉네임이에요 · 하트는 돌려드렸어요' : r && r.error === 'banned' ? '주민증을 만들 수 없어요' : (r && r.why || '인터넷 연결을 확인해 주세요') + ' · 하트는 돌려드렸어요'); }
         }
         if (ISS.photo) lsSet(PHOTO_K, ISS.photo);
         lsSet(DATE_K, ymd(new Date()));                                         // 🪪 발급일 (👛 지갑 · js/wallet.js)
@@ -189,8 +189,8 @@
     /* 🚨 신고 보내기 (주민센터 민원 · 📞 전화기) → 서버 /member action report (report.js) */
     const RP_ERR = { nonick: '그런 닉네임을 찾지 못했어요', self: '나 자신은 신고할 수 없어요', empty: '어떤 일이 있었는지 적어 주세요', many: '오늘은 더 접수할 수 없어요. 내일 다시 해 주세요', banned: '접수할 수 없어요' };
     async function reportSend(o) {
-        try { const r = await fbApi('report', o); return r && r.ok ? '' : RP_ERR[r && r.error] || '접수하지 못했어요'; }
-        catch (e) { return '인터넷 연결을 확인해 주세요'; }
+        try { const r = await fbApi('report', Object.assign({ rq: srvRq() }, o)); return r && r.ok ? '' : RP_ERR[r && r.error] || '접수하지 못했어요'; }   // 🚨 rq = 다시 시도해도 한 번만
+        catch (e) { return srvErrText(e); }
     }
     async function sendMin() {
         const why = (document.querySelector('input[name="rsWhy"]:checked') || {}).value || '그 밖에', nick = rq('rsMinNick').value.normalize('NFC').trim(), text = rq('rsMinText').value.trim();

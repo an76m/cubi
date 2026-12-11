@@ -23,6 +23,22 @@ function idStamp(pre) {
 const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%#&"'\r\n\t]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 /* 🌐 주소 한 곳 (도련 12-11 '흩어진 것들 한 곳에') : 말랑달콤 서버 (편지 · 회원 · 건의 · 스티커 공유 · 모임터) · 상품 서버는 js/prod.js PROD_BASE 한 곳 */
 const MALANG_SERVER = 'https://malang-server.podcast20260131.workers.dev';
+/* ☁ 서버 부르기 한 곳 (도련 12-11 '서버가 꺼졌을 때 앱이 알아서 다시 · 안 되면 서버 상황을 말해 주기') : 말랑달콤 서버를 부르는 곳은 모두 srvFetch
+   실패 (연결 안 됨 · 5xx) = 1초 · 2초 · 4초 뒤 다시 (서버를 올리는 몇 초는 모르고 지나가요) · 4xx = 그대로 돌려줘요 · 인터넷이 끊겼으면 바로 그만
+   두 번 들어가면 안 되는 일 (편지 보내기 · 신고) = body 에 rq (srvRq()) → 서버가 같은 rq 는 한 번만 (api.js Store) · 안 되면 srvErrText(e) = 인터넷 / 서버 쉬는 중 구분 */
+async function srvFetch(url, opt, o) {
+    const waits = [1000, 2000, 4000]; let last = null;
+    for (let i = 0; ; i++) {
+        try { const r = await fetch(url, opt); if (r.status < 500 || r.status === 501) return r; last = Object.assign(new Error('server ' + r.status), { srv: true }); }
+        catch (e) { last = e; if (typeof navigator !== 'undefined' && navigator.onLine === false) { e.offline = true; throw e; } if (e && e.name === 'AbortError') throw e; }
+        if (i >= waits.length) break;
+        if (o && o.onWait) try { o.onWait(i + 1); } catch (e) {}
+        await new Promise(r => setTimeout(r, waits[i]));
+    }
+    last.srv = true; throw last;
+}
+const srvRq = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const srvErrText = e => e && e.offline ? '📶 인터넷 연결을 확인해 주세요' : '☁ 말랑달콤 서버가 잠깐 쉬는 중이에요 · 잠시 후 다시 해 주세요';
 /* 🏷 화면 이름 한 곳 (도련 12-11 '외출이 23곳 · 한 곳에서 고치면 다 바뀌게') : js = TXT.이름 · index.html = data-txt="이름" (글자) · data-txt-node="이름" (아이콘 옆 이름 글자만) · data-txt-aria="이름" (읽어 주는 이름) → txtFill() 이 채워요
    ⚠ 이름 뒤 조사 (은/는 · 으로/로) = josa(TXT.이름, '은', '는') 로 (이름이 바뀌어도 맞게) · 공원 맵 간판 (img/world · 도구/AI도구/말랑거리) 은 그림이라 따로 다시 구워요 */
 const TXT = { out: '외출', dollShop: '인형돌 공방', meet: '모임터' };

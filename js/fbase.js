@@ -25,7 +25,7 @@
         }
         async function fbApi(action, data) {                                     // 앱스크립트 (구글 로그인 확인이 필요한 것)
             await ensureToken();
-            const res = await fetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: drive.token }, data || {})), credentials: 'omit' });
+            const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: drive.token }, data || {})), credentials: 'omit' });   // ☁ 다시 시도 (js/util.js)
             return res.json();
         }
         /* 출입증으로 들어가기 (처음 · 닉네임을 바꿨을 때) → 'fbauth' 이벤트 */
