@@ -36,12 +36,12 @@
             hairPaint: [],    // 🎨 머리 염색 붓 (머리 안에만 보여요)
             layers: [],
             motion: { s: 'idle', v: 1, a: 1, T: 2.4, i: 1, k: [] },      // 💃 움직임 : s 스타일(또는 'custom') · v 속도 · a 세기 · T 길이(초) · i 기본 숨쉬기·깜빡임 같이 · k 내가 만든 포즈들 [{t, p:{뼈대:[회전,가로,세로,가로배율,세로배율]}}] (js/doll-move.js)
-            shape: { head: 1, faceW: 1, earS: 1, earY: 0, tall: 1, arm: 1, leg: 1, limb: 1 },
+            shape: { head: 1, faceW: 1, earS: 1, earY: 0, earGap: 0, tall: 1, arm: 1, leg: 1, fat: 1 },   // earGap 귀 간격 · fat 체형 (살집 · 도련 12-13 · 예전 팔다리 굵기 대신)
             face: { eyeY: 0, eyeS: 1, eyeGap: 0, eyeTilt: 0, browY: 0, browS: 1, browGap: 0, browTilt: 0, mouthY: 0, mouthS: 1, browColor: '#6e3f36' },   // 👀 눈 · 눈썹 · 입 세부 (도련 12-12 · 위치 · 간격 = 인형돌 칸 px · 크기 = 배율 · 눈썹 색 = 고른 색 (처음 기본 갈색 · 머리색 따라가기는 뺐어요) · DOLL_FACE)   // 📐 얼굴 · 몸 비율 (도련 12-12 · dollcraft_vector_studio 참고 · 뼈대 배율로 그려요 · DOLL_SHAPE)
             stats: { ms: 0, hard: false, created: 0 }
         };
         /* 📐 얼굴 · 몸 비율 범위 (1 = 처음 모습 · earY = 귀 위아래 (바탕 그림 칸)) · 볼살 · 턱 · 허리 · 골반 · 어깨는 바탕 그림 · 옷이 한 장이라 못 바꿔요 (어깨를 넓히면 바지 가랑이가 벌어져요 · 12-12 시험) */
-        const DOLL_SHAPE = { head: [0.8, 1.25], faceW: [0.85, 1.15], earS: [0.6, 1.5], earY: [-60, 60], tall: [0.85, 1.2], arm: [0.8, 1.2], leg: [0.8, 1.25], limb: [0.8, 1.25] };
+        const DOLL_SHAPE = { head: [0.8, 1.25], faceW: [0.85, 1.15], earS: [0.6, 1.5], earY: [-60, 60], earGap: [-40, 40], tall: [0.85, 1.2], arm: [0.8, 1.2], leg: [0.8, 1.25], fat: [0.8, 1.3] };
         /* 👀 얼굴 바탕 그림 나누기 : 눈 둘레 조각 (쌍꺼풀 · 눈꼬리 선 · 눈 그늘) = 눈을 옮기면 같이 (바탕 칸 x 215 ~ 380 · 거울 · y 395 ~ 535 · 작은 조각만) · 한 번 계산해 둬요 */
         const DOLL_HEAD_SPLIT = new WeakMap();                                   // 머리 그림마다 (앱 틀 · 사용자 '내 틀')
         function dollHeadSplit(H = DOLL_ART.head) {
@@ -973,12 +973,14 @@
                 if (SH) {
                     const sc = (id, px, py, sx, sy) => { if (Math.abs(sx - 1) > 1e-4 || Math.abs(sy - 1) > 1e-4) shapeG[id] = { p: dA2(px, py), s: [sx, sy] }; };
                     const T = SH.tall;
-                    sc('upper', 426, 1040, 1, T);
-                    sc('head', 426, 650, SH.head * SH.faceW, SH.head / T);
+                    const F = SH.fat;                                                   // 🍙 체형 = 상체 · 하체를 가운데 기준 가로로 (팔 · 다리 · 옷이 같이 따라와요) · 머리는 그대로
+                    sc('upper', 426, 1040, F, T);
+                    sc('hip', 426, 975, F, 1);
+                    sc('head', 426, 650, SH.head * SH.faceW / F, SH.head / T);
                     [-1, 1].forEach(s => {
                         const k = s < 0 ? 'L' : 'R', a = DOLL_BONE['arm' + k].pv, l = DOLL_BONE['leg' + k].pv;
-                        sc('arm' + k, a[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, a[1] / DOLL_ART_K, SH.limb, SH.arm);
-                        sc('leg' + k, l[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, l[1] / DOLL_ART_K, SH.limb, T * SH.leg);
+                        sc('arm' + k, a[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, a[1] / DOLL_ART_K, 1, SH.arm);
+                        sc('leg' + k, l[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, l[1] / DOLL_ART_K, 1, T * SH.leg);
                     });
                 }
                 const W = (id, str) => {
@@ -1007,9 +1009,9 @@
                 const sl = P.outfitSleeve(-1) + P.outfitSleeve(1);
                 put('root', A(`<ellipse cx="426" cy="${dN(FEET)}" rx="240" ry="30" fill="#000" opacity=".08"/>`) + layers('back'));
                 put('hairB', A(hb) + dye(hb, 'mHB'));
-                put('head', A(SH && (SH.earS !== 1 || SH.earY) ? (() => {             // 📐 귀 크기 · 위치 (왼 · 오른 귀 따로 · 귀 가운데가 축)
+                put('head', A(SH && (SH.earS !== 1 || SH.earY || SH.earGap) ? (() => {   // 📐 귀 크기 · 위치 · 간격 (왼 · 오른 귀 따로 · 귀 가운데가 축)
                     grp('eS', P.skinArt('ears'));
-                    return [[-1, 214], [1, 638]].map(([s, cx]) => `<g transform="translate(${cx} ${dN(490 + SH.earY)}) scale(${SH.earS}) translate(${-cx} -490)">${use('eS', rect('e' + (s < 0 ? 'L' : 'R'), s < 0 ? -200 : 426, -200, s < 0 ? 426 : 1100, 2100))}</g>`).join('');
+                    return [[-1, 214], [1, 638]].map(([s, cx]) => `<g transform="translate(${cx + s * SH.earGap} ${dN(490 + SH.earY)}) scale(${SH.earS}) translate(${-cx} -490)">${use('eS', rect('e' + (s < 0 ? 'L' : 'R'), s < 0 ? -200 : 426, -200, s < 0 ? 426 : 1100, 2100))}</g>`).join('');
                 })() : P.skinArt('ears')));
                 put('upper', A(P.hood() + P.skinArt('body')));
                 /* 다리 : 허벅지 · 종아리(무릎 아래) */
