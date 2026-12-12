@@ -9,8 +9,8 @@
 /* 💗 n = 하트 + 숫자 한 벌 (도련 12-12 '지갑과 상품점 같은 소스') : 모양 = .ht-num · 글 = js/heart.js heartNum(n) · 👛 지갑 · 🏪 기본상품점 같이 써요 */
 .ht-num { display: inline-flex; align-items: center; justify-content: center; gap: 2px; color: #e2457b; font: 900 17px/1 'Jua', var(--system-font, sans-serif); white-space: nowrap; }
 .ht-num .ht-h { font-size: 15px; vertical-align: 0; }
-.ht-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-width: 50px; height: 21px; padding: 0 8px 0 5px;
-    border: 1.2px solid #d9577e; border-radius: 11px; background: #fff; }   /* 덮개 위 하얀 이름표 (안 = .ht-num) */
+.ht-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; display: inline-flex; align-items: center; justify-content: center; min-width: 50px; height: 21px; padding: 0 8px 0 5px;
+    border: 1.2px solid #d9577e; border-radius: 11px; background: #fff; }   /* 덮개 위 하얀 이름표 (안 = .ht-num) · 가운데 맞춤 = 12-12 예전 지갑 모습 그대로 (1758 에서 빠졌던 것) */
 .ht-pill.pop .ht-h { animation: htPop .5s cubic-bezier(.3, 1.6, .5, 1); }
 .ht-plus { position: absolute; left: 50%; top: -8px; translate: -50% 0; color: #ff4f8b; font-size: 15px; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: htUp 1.3s ease-out forwards; }
 @keyframes htPop { 40% { transform: scale(1.45) rotate(-10deg); } }

@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261212162831">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261212163930">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261212162831', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261212163930', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -68,7 +68,7 @@
     <link rel="stylesheet" href="css/clawroom.css?v=2afb315d27">   <!-- 🕹 인형뽑기 장소 (js/clawroom.js) -->
     <link rel="stylesheet" href="css/stopgame.css?v=bdde10fd35">   <!-- ⏱️ 10초 맞추기 장소 (js/stopgame.js) -->
     <link rel="stylesheet" href="css/resident.css?v=4016f7bc04">   <!-- 🪪 주민센터 (js/resident.js) -->
-    <link rel="stylesheet" href="css/heart.css?v=f600bcbe97">   <!-- 💗 하트 알약 · 값 · 하트 동전 (js/heart.js) -->
+    <link rel="stylesheet" href="css/heart.css?v=e5e2a1d00d">   <!-- 💗 하트 알약 · 값 · 하트 동전 (js/heart.js) -->
     <link rel="stylesheet" href="css/wallet.css?v=d9e4d98535">   <!-- 👛 지갑 (js/wallet.js · 도련 12-11) -->
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
