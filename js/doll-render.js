@@ -438,7 +438,7 @@
             return `<g class="dl-patch" data-pi="${i}" transform="translate(${q.x} ${q.y}) rotate(${q.r}) scale(${q.s})">${g}</g>`;
         }
 
-        function dollParts(D, pfx, defs, baseEdit) {
+        function dollParts(D, pfx, defs, baseEdit, noShade) {
             const C = 426;
             const cl = part => D.cloth[part];
             const fillOf = part => cl(part).pat === 'none' ? cl(part).color : `url(#${pfx}-pat-${part})`;
@@ -458,7 +458,7 @@
                     const col = ln(f) ? lineCol('#' + c) : map('#' + c);
                     if (f === 3) return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${dN((w || 8) * (ln(f) ? D.lineW / DOLL_MANNEQUIN.lineW : 1))}" stroke-linecap="round" stroke-linejoin="round"/>`;   // 🧸 그린 인형 틀의 선 (12-13) · ✏️ 선 두께 = 굵기 × 비율
                     if (f === 2) return `<path d="${d}" fill="${col}" fill-rule="evenodd"${ln(f) ? lineFx() : ''}/>`;
-                    if (f === 1) return `<path d="${d}" fill="${col}" fill-rule="evenodd" filter="url(#${pfx}-soft)" clip-path="url(#${cid})"/>`;
+                    if (f === 1) return noShade ? '' : `<path d="${d}" fill="${col}" fill-rule="evenodd" filter="url(#${pfx}-soft)" clip-path="url(#${cid})"/>`;   // 🧸 기본몸 단계 = 명암 없이 (12-13)
                     return `<path d="${d}" fill="${col}" stroke="${col}" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd"/>`;
                 }).join('');
                 return clip ? `<g clip-path="url(#${clip})">${out}</g>` : out;
@@ -841,7 +841,7 @@
            opts.live  : ✨ 살아 움직이기 (숨쉬기 · 눈 깜빡 · 고개 살랑 · 머리카락 살랑 · SVG 안의 SMIL 이라 <img> 로 붙여도 움직여요)
                         '움직임 줄이기'를 켠 기기에서는 가만히 있어요 */
         function dollSVG(D, opts = {}) {
-            const pfx = opts.pfx || 'dl', defs = [], P = dollParts(D, pfx, defs, !!opts.baseEdit);
+            const pfx = opts.pfx || 'dl', defs = [], P = dollParts(D, pfx, defs, !!opts.baseEdit, !!opts.noShade);
             const PK = 1 / DOLL_ART_K;
             ['top', 'bottom', 'dress'].forEach(p => defs.push(dollPatternDef(`${pfx}-pat-${p}`, D.cloth[p], PK)));
             defs.push(`<filter id="${pfx}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>`,
@@ -879,6 +879,7 @@
                 mouth: s => (!s || (F.mouthS === 1 && !F.mouthY)) ? s : `<g transform="translate(426 ${dN(555 + PXA(F.mouthY))}) scale(${F.mouthS}) translate(-426 -555)">${s}</g>`
             };
             if (opts.bare) { const sa = P.skinArt; Object.assign(P, { eyes: () => '', brows: () => '', mouth: () => '', makeup: () => '', eyeMakeup: () => '', glasses: () => '', skinArt: n => sa(n === 'head' ? 'headBase' : n) }); }   // 🧍 체형·피부 단계 = 몸 · 피부만 (눈 둘레 선도 빼요)
+            if (opts.noInner) P.innerWear = () => '';                                    // 🧸 기본몸 단계 = 속옷 없이 (12-13)
             const SH = !opts.noShape && dollShapeOn(D) ? D.shape : null;                            // 📐 얼굴 · 몸 비율 (뼈대 배율 · 뼈대 그림 길로)
             const rig = !!opts.pose || !!SH || (MO.s === 'custom' && MK.length >= 2 && liveOK);      // 🦴 직접 만든 움직임 (또는 편집기의 정지 포즈 미리보기 · 📐 비율)
             const rigLive = rig && liveOK && !opts.pose;

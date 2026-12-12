@@ -29,14 +29,15 @@
         };
 
         const DOLL_STEPS = [
-            { id: 'skin',   label: '① 체형·피부' },
-            { id: 'face',   label: '② 눈·코·입', hard: true, slot: 'face' },
-            { id: 'makeup', label: '③ 화장',     hard: true, slot: 'face' },      // 화장 ↔ 헤어 자리 바꿈 (도련 12-12)
-            { id: 'hair',   label: '④ 헤어',     hard: true, slot: 'hair' },
-            { id: 'cloth',  label: '⑤ 옷',       hard: true, slot: 'cloth' },
-            { id: 'deco',   label: '⑥ 옷 꾸미기' },
-            { id: 'acc',    label: '⑦ 소품',     hard: true, slot: 'top' },
-            { id: 'done',   label: '⑧ 완성' }
+            { id: 'base',   label: '① 기본몸' },                                       // 🧸 앱 기본몸 / 내 기본몸 고르기 · 그리기 (도련 12-13 · 처음엔 백지)
+            { id: 'skin',   label: '② 체형·피부' },
+            { id: 'face',   label: '③ 눈·코·입', hard: true, slot: 'face' },
+            { id: 'makeup', label: '④ 화장',     hard: true, slot: 'face' },      // 화장 ↔ 헤어 자리 바꿈 (도련 12-12)
+            { id: 'hair',   label: '⑤ 헤어',     hard: true, slot: 'hair' },
+            { id: 'cloth',  label: '⑥ 옷',       hard: true, slot: 'cloth' },
+            { id: 'deco',   label: '⑦ 옷 꾸미기' },
+            { id: 'acc',    label: '⑧ 소품',     hard: true, slot: 'top' },
+            { id: 'done',   label: '⑨ 완성' }
         ];
         const DOLL_LAST = DOLL_STEPS.length - 1;
         /* 어려움 버전 부품 : [이름, 그릴 위치(slot), 추천 도구, 추천 색(함수 또는 값)] */
@@ -203,7 +204,7 @@
             DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
             DR.mode = {}; DR.history = []; DR.future = []; DR.sel = -1; DR.drawing = null; DR.dirty = !!doll;
-            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.part = null; DR.be = null;
+            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.part = null; DR.be = null; DR.pick = !!(ent || doll);   // 🧸 새 인형돌 = 기본몸부터 (백지)
             closeModal('dollPicker');
             document.getElementById('dollRoom').style.display = 'flex';
             renderDollRoom();
@@ -277,11 +278,12 @@
         function renderDollStage() {
             const host = document.getElementById('drDoll');
             const still = isHardStep() || easyTouch() || !!DR.touch || !!DR.drag || !!DR.be;          // 만지는 중엔 가만히
-            const bare = DOLL_STEPS[DR.step].id === 'skin';                       // 🧍 체형·피부 단계 = 몸 · 피부 · 속옷만 (도련 12-12)
+            const sid = DOLL_STEPS[DR.step].id, isBase = sid === 'base', bare = sid === 'skin' || isBase;   // 🧍 체형·피부 = 몸 · 피부 · 속옷만 (12-12) · 🧸 기본몸 = 몸만 (속옷 · 명암 없이 · 12-13)
             let D = DR.react && !bare ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
-            if (bare && DR.be && !DR.be.start) D = Object.assign({}, D, { lineColor: DOLL_MANNEQUIN.lineColor, lineW: DOLL_MANNEQUIN.lineW });   // 🧸 틀 그리는 중 = 선 그대로 보이게
+            if (isBase) D = Object.assign({}, D, { lineColor: DOLL_MANNEQUIN.lineColor, lineW: DOLL_MANNEQUIN.lineW, skin: DOLL_MANNEQUIN.skin });   // 기본몸 = 피부 · 선 처음 그대로
+            if (isBase && (!DR.pick || (DR.be && DR.be.start && !D.base))) D = Object.assign({}, D, { base: { lw: 3, iw: 3, parts: {} } });   // 처음 = 백지
             if (bare) D = Object.assign({}, D, { hairBack: 'none', hairFront: 'none', top: 'none', bottom: 'none', dress: 'none', shoes: 'none', acc: {}, layers: [], paint: [], patch: [], hairPaint: [] });
-            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: isHardStep() || easyTouch() || !!DR.be, bare, baseEdit: !!(DR.be && !DR.be.start) });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
+            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: isHardStep() || easyTouch() || isBase, bare, baseEdit: isBase, noInner: isBase, noShade: isBase });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
             const svg = document.getElementById('drSvg');
             svg.classList.toggle('pick', isHardStep() && (DR.tool === 'select' || DR.tool === 'node'));
             drawOverlay();
@@ -301,7 +303,8 @@
         function dollGoStep(delta) {
             stopDollReplay();
             if (DR.drawing) finishDrawing(false);
-            if (DR.be) { if (DR.be.drawing) beFinishPen(false); DR.be = null; }      // 🧸 다른 단계로 = 틀 그리기 끝
+            if (DR.be) { if (DR.be.drawing) beFinishPen(false); DR.be = null; }      // 🧸 다른 단계로 = 기본몸 그리기 끝
+            if (DOLL_STEPS[DR.step].id === 'base' && delta > 0) DR.pick = true;      // 안 고르고 넘어가면 = 앱 기본몸
             DR.step = Math.max(0, Math.min(DOLL_LAST, DR.step + delta));
             DR.sel = -1; DR.part = null; DR.psel = -1; DR.salon = null;
             dollChanged();
@@ -352,7 +355,7 @@
         function drawOverlay() {
             const ov = document.getElementById('drOverlay');
             if (!ov) return;
-            if (DR.be) { ov.innerHTML = beOverlay(); return; }                   // 🧸 인형 틀 그리기
+            if (DR.be) { ov.innerHTML = beOverlay(); return; }                   // 🧸 기본몸 그리기
             let h = '';
             const k = 1 / DR.zoom;
             /* ✒ 어려움 미리보기 = dollcraft_vector_studio 그대로 (대칭 선 · 선택 상자 · 노드 · 핸들 · 그리는 중인 경로) · 인형돌 칸이 반이라 크기는 k 배 */
@@ -577,7 +580,7 @@
             const P = e => { const p = svgPoint(e, document.getElementById('drSvg') || ov); return { x: p[0], y: p[1] }; };
             /* ✒ 누르기 = dollcraft stageSvg pointerdown 그대로 (노드 · 선택 · 펜 · 브러시 · 도형) */
             const down = e => {
-                if (DR.be) { if (e.currentTarget === ov) beDown(e); return; }          // 🧸 인형 틀 그리기
+                if (DR.be) { if (e.currentTarget === ov) beDown(e); return; }          // 🧸 기본몸 그리기
                 if (!isHardStep() || DR.replay || e.button === 1) return;
                 const pt = P(e), k = 1 / DR.zoom;
                 if (DR.tool === 'node') {
@@ -643,7 +646,7 @@
             document.addEventListener('keydown', e => {
                 if (document.getElementById('dollRoom').style.display !== 'flex') return;
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-                if (e.code !== 'Space' && DR.be && beKey(e)) return;                    // 🧸 인형 틀 그리기
+                if (e.code !== 'Space' && DR.be && beKey(e)) return;                    // 🧸 기본몸 그리기
                 if (e.code === 'Space') { e.preventDefault(); if (!DR.space) { DR.space = true; document.getElementById('drStage').style.cursor = 'grab'; } return; }   // ✋ dollcraft
                 if (e.key === 'Escape' && DR.drawing) { DR.drawing = null; DR.vdrag = null; drawOverlay(); }
                 if (e.key === 'Enter' && DR.drawing && DR.drawing.type === 'pen') finishDrawing(false);   // dollcraft : Enter = 열린 채로 끝
@@ -750,10 +753,9 @@
                 h += `<div class="dr-mode"><button type="button" class="chip${m === 'easy' ? ' on' : ''}" data-dmode="easy">😊 쉬움 (고르기)</button><button type="button" class="chip${m === 'hard' ? ' on' : ''}" data-dmode="hard">🔥 어려움 (직접 그리기)</button></div>`;
                 if (m === 'hard') { P.innerHTML = h + hardPanel(st); return; }
             }
-            if (st.id === 'skin' && DR.be) { P.innerHTML = bePanel(); return; }       // 🧸 인형 틀 그리기
+            if (st.id === 'base') { P.innerHTML = DR.be ? bePanel() : bePickPanel(); return; }   // 🧸 기본몸
             switch (st.id) {
                 case 'skin':
-                    h += beSkinGroup();
                     h += `<p class="dr-intro">맨몸 인형돌에서 시작해요. 피부색부터 골라 주세요.</p>`;
                     h += grp('피부색', colorsD('skin', SKIN_SW), '첫 번째 색이 기본 피부색이에요.');
                     h += grp('속옷 색', colorsD('inner', ['#fdbed1'].concat(CLOTH_SW)));
@@ -1052,9 +1054,9 @@
             if (!b) return;
             const ds = b.dataset;
             dollActive();
-            if (ds.be) {                                                          // 🧸 인형 틀
+            if (ds.be) {                                                          // 🧸 기본몸
                 if (ds.be === 'open') { beOpen(); return; }
-                if (ds.be === 'appbase' && !DR.be) { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); renderDollRoom(); } return; }
+                if ((ds.be === 'appbase' || ds.be === 'pickapp') && !DR.be) { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
                 beAct(ds); return;
             }
             if (ds.dset) { dSet(ds.dset, ds.val); return; }
@@ -1135,7 +1137,7 @@
             const t = e.target, room = document.getElementById('dollRoom');
             if (!room || !room.contains(t)) return;
             dollActive();
-            if (t.dataset.ber && DR.be) { beInput(t); return; }                  // 🧸 인형 틀
+            if (t.dataset.ber && DR.be) { beInput(t); return; }                  // 🧸 기본몸
             if (t.dataset.drange) {
                 const ks = t.dataset.drange.split('.'), last = ks.pop();
                 ks.reduce((o, k) => o[k], DR.doll)[last] = parseFloat(t.value);
@@ -1169,9 +1171,9 @@
         });
 
         /* =====================================================================
-           🧸 인형 틀 그리기 (① 체형·피부 · 도련 12-13 '사용자가 자기 기본 틀을 만들어 고르기')
-           - 시작 3가지 : 🧸 앱 기본 틀 고치기 · ✏️ 처음부터 점 찍기 · 🖼 밑그림 깔고 그리기 (+ 내 다른 인형돌의 틀 가져오기)
-           - 틀 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양)
+           🧸 기본몸 (① 기본몸 단계 · 도련 12-13 '사용자가 자기 기본몸을 만들어 고르기 · 처음엔 백지 · 속옷 · 명암은 빼고')
+           - 처음 = 백지 → 🧸 앱 기본몸 / ✏️ 내 기본몸 만들기 (🧸 앱 기본몸 고치기 · ✏️ 처음부터 점 찍기 · 🖼 밑그림 깔고 그리기 · 내 다른 인형돌의 기본몸 가져오기)
+           - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양)
            - 그리는 동안 = DR.be.work (노드 펼친 것) · 바꿀 때마다 DR.doll.base 로 (되돌리기 = 인형돌 되돌리기 그대로)
            - 좌표 = 바탕 칸 (853 × 1844) · 화면 (300 × 470) ↔ 바탕 칸 = DOLL_ART_X · DOLL_ART_K
            ===================================================================== */
@@ -1212,7 +1214,7 @@
             if (how === 'app') DR.doll.base = dollClone(DOLL_BASE);
             else if (how === 'copy') DR.doll.base = beBaseOf(from);
             else DR.doll.base = { lw: DOLL_BASE.lw, iw: DOLL_BASE.iw, parts: Object.fromEntries(BE_PARTS.map(([p]) => [p, { sh: [], sd: 1 }])) };
-            DR.be.start = false; DR.be.idx = -1; DR.be.node = -1; DR.be.drawing = null;
+            DR.be.start = false; DR.be.idx = -1; DR.be.node = -1; DR.be.drawing = null; DR.pick = true;
             DR.be.tool = how === 'app' || how === 'copy' ? 'node' : 'pen';
             beLoad(); dollChanged(); renderDollRoom();
             if (how === 'under') beUnderPick();
@@ -1277,7 +1279,7 @@
             if (B.start) return '';
             if (B.un) { const u = B.un, [x, y] = beA2S(u.x, u.y); h += `<image href="${u.src}" x="${x}" y="${y}" width="${u.w * u.s * DOLL_ART_K}" height="${u.h * u.s * DOLL_ART_K}" opacity="${u.op}" preserveAspectRatio="none" pointer-events="none"/>`; }
             if (B.ref > 0) {
-                if (!beRefSvg) beRefSvg = dollSVG(sanitizeDoll({}), { bare: true, pfx: 'beref', noShape: true, bg: false }).replace('<svg ', '<svg x="0" y="0" width="300" height="470" ');
+                if (!beRefSvg) beRefSvg = dollSVG(sanitizeDoll({}), { bare: true, pfx: 'beref', noShape: true, bg: false, noInner: true, noShade: true }).replace('<svg ', '<svg x="0" y="0" width="300" height="470" ');
                 h += `<g opacity="${B.ref}" pointer-events="none">${beRefSvg}</g>`;
             }
             h += `<line x1="${DOLL_VCX}" y1="0" x2="${DOLL_VCX}" y2="470" stroke="#7C6BFF" stroke-width="${0.8 * k}" stroke-dasharray="${4 * k} ${3 * k}" opacity=".5" pointer-events="none"/>`;
@@ -1308,7 +1310,7 @@
             return h;
         }
         function beHint() {
-            const B = DR.be; if (!B || B.start) return '🧸 인형 틀 : 어떻게 시작할지 골라 주세요';
+            const B = DR.be; if (!B || B.start) return '🧸 기본몸 : 어떻게 시작할지 골라 주세요';
             return B.tool === 'pen' ? '🖊️ 펜 : 클릭 = 점 · 끌기 = 곡선 · 첫 점 = 닫힌 모양 · Enter = 열린 선 · 🪞 가운데 줄 → 가운데 줄 = 반쪽만 그려도 돼요'
                 : B.tool === 'add' ? '➕ 점 넣기 : 고른 모양의 파란 선 위를 누르면 점이 생겨요'
                 : '✒️ 노드 : 선을 누르면 고르기 · 점 · 손잡이 끌기 (손잡이는 따로 · Shift = 일자로) · 선 위 두 번 = 점 넣기 · Delete = 점 지우기 · Space / 가운데 단추 = 이동';
@@ -1375,29 +1377,29 @@
             const rg = (k, l, min, max, st, v, txt) => `<label class="dr-shape"><b>${l}</b><div class="range"><input type="range" min="${min}" max="${max}" step="${st}" value="${v}" data-ber="${k}"><span>${txt}</span></div></label>`;
             if (B.start) {
                 const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId);
-                return grp('🧸 인형 틀 만들기', `<p class="dr-note">어떻게 시작할까요? 만든 틀은 이 인형돌과 같이 저장돼요.</p>
-                    <div class="dr-start"><button type="button" class="chip" data-be="s-app">🧸 앱 기본 틀 고치기<small>지금 앱 인형 틀의 점을 가져와 고쳐요</small></button>
-                    <button type="button" class="chip" data-be="s-blank">✏️ 처음부터 점 찍기<small>빈 인형에서 흐린 앱 인형을 보며 그려요</small></button>
+                return grp('✏️ 내 기본몸 만들기', `<p class="dr-note">어떻게 시작할까요? 만든 기본몸은 이 인형돌과 같이 저장돼요.</p>
+                    <div class="dr-start"><button type="button" class="chip" data-be="s-app">🧸 앱 기본몸 고치기<small>앱 기본몸의 점을 가져와 고쳐요</small></button>
+                    <button type="button" class="chip" data-be="s-blank">✏️ 처음부터 점 찍기<small>백지에서 흐린 앱 기본몸을 보며 그려요</small></button>
                     <button type="button" class="chip" data-be="s-under">🖼 밑그림 깔고 그리기<small>내 그림을 밑에 깔고 따라 그려요</small></button>
-                    ${mine.length ? `<b class="dr-sub">내 다른 인형돌의 틀 가져오기</b>${mine.slice(0, 12).map(e => `<button type="button" class="chip" data-be="s-copy" data-beid="${e.id}">🧸 ${dollWhen(e.doll, e.time)}</button>`).join('')}` : ''}</div>
+                    ${mine.length ? `<b class="dr-sub">내 다른 인형돌의 기본몸 가져오기</b>${mine.slice(0, 12).map(e => `<button type="button" class="chip" data-be="s-copy" data-beid="${e.id}">🧸 ${dollWhen(e.doll, e.time)}</button>`).join('')}` : ''}</div>
                     <div class="chips" style="margin-top:8px"><button type="button" class="chip" data-be="close">← 돌아가기</button></div>`);
             }
             const W = B.work, P = W.parts[B.part], x = beCur(), n = x && B.node >= 0 ? x.nodes[B.node] : null;
-            let h = grp('🧸 인형 틀 그리기', `<div class="chips">${[['node', '✒️ 노드 A'], ['add', '➕ 점 넣기 +'], ['pen', '🖊️ 펜 P']].map(([t, l]) => `<button type="button" class="chip${B.tool === t ? ' on' : ''}" data-be="tool" data-bet="${t}">${l}</button>`).join('')}<button type="button" class="chip${B.sym ? ' on' : ''}" data-be="sym">🪞 대칭</button></div>
+            let h = grp('✏️ 내 기본몸 그리기', `<div class="chips">${[['node', '✒️ 노드 A'], ['add', '➕ 점 넣기 +'], ['pen', '🖊️ 펜 P']].map(([t, l]) => `<button type="button" class="chip${B.tool === t ? ' on' : ''}" data-be="tool" data-bet="${t}">${l}</button>`).join('')}<button type="button" class="chip${B.sym ? ' on' : ''}" data-be="sym">🪞 대칭</button></div>
                 ${B.drawing ? '<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-be="penend">✔ 열린 선으로 끝내기 (Enter)</button><button type="button" class="chip" data-be="pencancel">✖ 그리던 것 취소</button></div>' : ''}
                 <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-daction="undo">↩ 되돌리기</button><button type="button" class="chip" data-daction="redo">↪ 다시</button><button type="button" class="chip" data-be="close">✔ 다 그렸어요</button></div>`);
             h += grp('🧩 부위 (먼저 고르고 그려요)', `<div class="chips">${BE_PARTS.map(([p, l]) => { const c = W.parts[p].shapes.length; return `<button type="button" class="chip${B.part === p ? ' on' : ''}" data-be="part" data-bep="${p}">${l}${c ? ` ${c}` : ''}</button>`; }).join('')}</div>`
                 + (P.shapes.length ? `<div class="dr-layers" style="margin-top:6px">${P.shapes.map((s, i) => `<div class="dr-layer${i === B.idx ? ' on' : ''}"><button type="button" class="dr-lname" data-be="pick" data-bei="${i}"><i style="background:${s.fill ? '#fdead9' : '#fff'}"></i>${s.fill ? '모양' : '선'} ${i + 1} <small>${s.nodes.length}점 · ${s.kind === 'half' ? '반쪽+거울' : s.kind === 'pair' ? '🪞 거울' : '한쪽'}</small></button><button type="button" class="dr-li" data-be="sfill" data-bei="${i}" title="칠하기 켜기/끄기">${s.fill ? '🩷' : '〰'}</button><button type="button" class="dr-li" data-be="sdel" data-bei="${i}" title="지우기">✕</button></div>`).join('')}</div>`
-                    : '<p class="dr-note">아직 없어요. 🖊️ 펜으로 점을 찍어 그려 보세요. 안 그린 부위는 앱 기본 틀로 보여요.</p>')
-                + `<div class="chips" style="margin-top:6px"><button type="button" class="chip${P.sd ? ' on' : ''}" data-be="shade">${P.sd ? '☑' : '☐'} 원래 음영 쓰기</button></div>`);
+                    : '<p class="dr-note">아직 없어요. 🖊️ 펜으로 점을 찍어 그려 보세요. 안 그린 부위는 다 그린 뒤 앱 기본몸으로 보여요.</p>')
+);
             if (n) h += grp(`고른 점 #${B.node + 1}`, `<div class="chips"><button type="button" class="chip" data-be="align">〰️ 손잡이 일자로</button><button type="button" class="chip" data-be="corner">📐 손잡이 접기</button><button type="button" class="chip" data-be="pullout">↔ 손잡이 꺼내기</button>
                 <button type="button" class="chip" data-be="gap">${n.gap ? '✏️ 다음 구간 선 잇기' : '✂️ 다음 구간 선 없애기'}</button><button type="button" class="chip" data-be="ndel">🗑 점 지우기</button></div>`, '빨간 테두리 점 = 다음 점까지 선이 없어요 (어깨처럼 덮이는 곳)');
             h += grp('🖊 선 굵기', rg('lw', '바깥 선', 1, 20, 0.5, W.lw, W.lw) + rg('iw', '안쪽 선', 1, 16, 0.5, W.iw, W.iw));
-            h += grp('👀 겹쳐 보기', rg('ref', '앱 인형', 0, 1, 0.05, B.ref, Math.round(B.ref * 100) + '%')
+            h += grp('👀 겹쳐 보기', rg('ref', '앱 기본몸', 0, 1, 0.05, B.ref, Math.round(B.ref * 100) + '%')
                 + (B.un ? rg('uop', '밑그림', 0, 1, 0.05, B.un.op, Math.round(B.un.op * 100) + '%') + rg('us', '크기', 0.05, 6, 0.01, B.un.s, Math.round(B.un.s * 100) + '%') + rg('ux', '가로', -853, 853, 1, B.un.x, B.un.x) + rg('uy', '세로', -1844, 1844, 1, B.un.y, B.un.y)
                     + '<div class="chips"><button type="button" class="chip" data-be="unpick">🖼 다른 밑그림</button><button type="button" class="chip" data-be="undel">🗑 밑그림 빼기</button></div>'
                     : '<div class="chips"><button type="button" class="chip" data-be="unpick">🖼 밑그림 불러오기</button></div>'), '밑그림은 그리는 동안만 보여요 (저장 안 돼요)');
-            h += grp('🆕 다시 시작', '<div class="chips"><button type="button" class="chip" data-be="restart">🆕 새로 시작 (3가지)</button><button type="button" class="chip" data-be="appbase">🧸 앱 기본 틀로 돌아가기</button></div>', '되돌리기 (↩) 로 앞의 틀에 돌아갈 수 있어요');
+            h += grp('🆕 다시 시작', '<div class="chips"><button type="button" class="chip" data-be="restart">🆕 새로 시작 (3가지)</button><button type="button" class="chip" data-be="appbase">🧸 앱 기본몸으로</button></div>', '되돌리기 (↩) 로 앞의 기본몸에 돌아갈 수 있어요');
             return h;
         }
         function beAct(ds) {
@@ -1409,7 +1411,7 @@
             if (a === 's-under') return beStart('under');
             if (a === 's-copy') { const e = (dollCache.list || []).find(q => q.id === ds.beid); if (e && e.doll.base) beStart('copy', e.doll.base); return; }
             if (a === 'restart') { if (B.drawing) beFinishPen(false); B.start = true; renderDollRoom(); return; }
-            if (a === 'appbase') { dollPush(); DR.doll.base = null; dollChanged(); beClose(); return; }
+            if (a === 'appbase') { dollPush(); DR.doll.base = null; DR.pick = true; dollChanged(); beClose(); return; }
             if (a === 'tool') { if (B.drawing) beFinishPen(false); B.tool = ds.bet; B.node = -1; renderDollRoom(); return; }
             if (a === 'sym') { B.sym = !B.sym; renderDollPanel(); return; }
             if (a === 'penend') { beFinishPen(false); return; }
@@ -1436,11 +1438,13 @@
             if (B.un && k[0] === 'u') { const key = { uop: 'op', us: 's', ux: 'x', uy: 'y' }[k]; B.un[key] = v; span.textContent = key === 'op' || key === 's' ? Math.round(v * 100) + '%' : v; drawOverlay(); return; }
             if (k === 'lw' || k === 'iw') { if (!t.dataset.pushed) { dollPush(); t.dataset.pushed = 1; } B.work[k] = v; span.textContent = v; beSave(); renderDollStage(); }
         }
-        /* ---------- ① 체형·피부 칸 : 틀 고르기 ---------- */
-        function beSkinGroup() {
-            const has = !!DR.doll.base;
-            return grp('🧸 인형 틀', `<div class="chips"><button type="button" class="chip${has ? '' : ' on'}" data-be="appbase">🧸 앱 기본 틀</button>${has ? '<button type="button" class="chip on" data-be="open">✏️ 내 틀</button>' : ''}</div>
-                <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-be="open">${has ? '✏️ 내 틀 고치기' : '✏️ 내 틀 만들기'}</button></div>`, '앱 기본 틀을 고치거나, 처음부터 점을 찍거나, 밑그림을 깔고 내 인형 틀을 그려요');
+        /* ---------- ① 기본몸 칸 : 고르기 (처음 = 백지) ---------- */
+        function bePickPanel() {
+            const has = !!DR.doll.base, next = `<div class="chips" style="margin-top:8px"><button type="button" class="chip on" onclick="dollGoStep(1)">다음 : ${DOLL_STEPS[1].label} →</button></div>`;
+            if (!DR.pick) return `<p class="dr-intro">어떤 기본몸으로 인형돌을 만들까요?</p>` + grp('🧸 기본몸 고르기', `<div class="dr-start"><button type="button" class="chip" data-be="pickapp">🧸 앱 기본몸<small>말랑달콤이 준비한 몸으로 시작해요</small></button>
+                <button type="button" class="chip" data-be="open">✏️ 내 기본몸 만들기<small>앱 기본몸을 고치거나 · 처음부터 · 밑그림을 깔고 그려요</small></button></div>`);
+            return grp('🧸 기본몸', `<div class="chips"><button type="button" class="chip${has ? '' : ' on'}" data-be="appbase">🧸 앱 기본몸</button>${has ? '<button type="button" class="chip on" data-be="open">✏️ 내 기본몸</button>' : ''}</div>
+                <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-be="open">${has ? '✏️ 내 기본몸 고치기' : '✏️ 내 기본몸 만들기'}</button></div>`, '기본몸 = 맨몸 모양 (속옷 · 명암 · 피부색은 다음 단계에서)') + next;
         }
 
         /* =====================================================================

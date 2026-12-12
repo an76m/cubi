@@ -593,7 +593,7 @@
         .dr-li { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 11px; cursor: pointer; flex-shrink: 0; }
         .dr-li:hover { background: rgba(0,0,0,.07); }
         .dr-start { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }   /* 🧸 인형 틀 시작 3가지 (12-13) */
-        .dr-start .chip { text-align: left; border-radius: 12px; padding: 7px 12px; }
+        .dr-start .chip { display: block; width: 100%; text-align: left; border-radius: 12px; padding: 7px 12px; }
         .dr-start .chip small { display: block; font-size: 11px; color: #8d7380; font-weight: 400; }
         .dr-start .dr-sub { margin-top: 4px; }
         .dr-layers { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
