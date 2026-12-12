@@ -204,7 +204,7 @@
             DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
             DR.mode = {}; DR.history = []; DR.future = []; DR.sel = -1; DR.drawing = null; DR.dirty = !!doll;
-            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.part = null; DR.be = null; DR.pick = !!(ent || doll);   // 🧸 새 인형돌 = 기본몸부터 (백지)
+            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.part = null; DR.pick = !!(ent || doll);   // 🧸 새 인형돌 = 기본몸부터 (백지)
             closeModal('dollPicker');
             document.getElementById('dollRoom').style.display = 'flex';
             renderDollRoom();
@@ -258,7 +258,7 @@
         }
         /* 되돌리기 : 인형 전체(제작 기록 빼고)를 찍어 둬요 */
         const dollSnap = () => JSON.stringify(Object.assign({}, DR.doll, { stats: undefined }));
-        function dollRestore(t) { const o = JSON.parse(t); Object.keys(o).forEach(k => { DR.doll[k] = o[k]; }); DR.sel = -1; DR.psel = -1; if (DR.be && !DR.be.start) beLoad(); dollChanged(); renderDollRoom(); }
+        function dollRestore(t) { const o = JSON.parse(t); Object.keys(o).forEach(k => { DR.doll[k] = o[k]; }); DR.sel = -1; DR.psel = -1; dollChanged(); renderDollRoom(); }
         function dollPush() { DR.history.push(dollSnap()); if (DR.history.length > 80) DR.history.shift(); DR.future = []; }
         function dollUndo() {
             if (DR.drawing) { if (DR.drawing.nodes) DR.drawing.nodes.pop(); if (!DR.drawing.nodes || !DR.drawing.nodes.length) DR.drawing = null; drawOverlay(); return; }
@@ -277,11 +277,11 @@
            ===================================================================== */
         function renderDollStage() {
             const host = document.getElementById('drDoll');
-            const still = isHardStep() || easyTouch() || !!DR.touch || !!DR.drag || !!DR.be;          // 만지는 중엔 가만히
+            const still = isHardStep() || easyTouch() || !!DR.touch || !!DR.drag;          // 만지는 중엔 가만히
             const sid = DOLL_STEPS[DR.step].id, isBase = sid === 'base', bare = sid === 'skin' || isBase;   // 🧍 체형·피부 = 몸 · 피부 · 속옷만 (12-12) · 🧸 기본몸 = 몸만 (속옷 · 명암 없이 · 12-13)
             let D = DR.react && !bare ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
             if (isBase) D = Object.assign({}, D, { lineColor: DOLL_MANNEQUIN.lineColor, lineW: DOLL_MANNEQUIN.lineW, skin: DOLL_MANNEQUIN.skin });   // 기본몸 = 피부 · 선 처음 그대로
-            if (isBase && (!DR.pick || (DR.be && DR.be.start && !D.base))) D = Object.assign({}, D, { base: { lw: 3, iw: 3, parts: {} } });   // 처음 = 백지
+            if (isBase && !DR.pick) D = Object.assign({}, D, { base: { lw: 3, iw: 3, parts: {} } });   // 처음 = 백지
             if (bare) D = Object.assign({}, D, { hairBack: 'none', hairFront: 'none', top: 'none', bottom: 'none', dress: 'none', shoes: 'none', acc: {}, layers: [], paint: [], patch: [], hairPaint: [] });
             host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: isHardStep() || easyTouch() || isBase, bare, baseEdit: isBase, noInner: isBase, noShade: isBase });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
             const svg = document.getElementById('drSvg');
@@ -294,8 +294,8 @@
             document.getElementById('drSteps').innerHTML = DOLL_STEPS.map((s, i) => `<button type="button" class="dr-step${i === DR.step ? ' on' : ''}${i < DR.step ? ' passed' : ''}" onclick="dollGoStep(${i - DR.step})">${s.label}</button>`).join('');
             const c = dollCounts(DR.doll);
             document.getElementById('drStats').textContent = `⏱ ${dollTimeText(DR.doll.stats.ms)} · 🧩 조각 ${c.pieces} · 📍 점 ${c.pts}${c.pieces ? ' · 🔥 어려움' : ''}`;
-            document.getElementById('drHint').textContent = DR.be ? beHint() : isHardStep() ? hardHint() : easyHint();
-            document.getElementById('drOverlay').style.pointerEvents = (DR.be && !DR.be.start) || (isHardStep() && DR.tool !== 'select' && DR.tool !== 'node') || easyTouch() ? 'auto' : 'none';
+            document.getElementById('drHint').textContent = isHardStep() ? hardHint() : easyHint();
+            document.getElementById('drOverlay').style.pointerEvents = (isHardStep() && DR.tool !== 'select' && DR.tool !== 'node') || easyTouch() ? 'auto' : 'none';
             renderDollStage();
             renderDollPanel();
         }
@@ -303,7 +303,6 @@
         function dollGoStep(delta) {
             stopDollReplay();
             if (DR.drawing) finishDrawing(false);
-            if (DR.be) { if (DR.be.drawing) beFinishPen(false); DR.be = null; }      // 🧸 다른 단계로 = 기본몸 그리기 끝
             if (DOLL_STEPS[DR.step].id === 'base' && delta > 0) DR.pick = true;      // 안 고르고 넘어가면 = 앱 기본몸
             DR.step = Math.max(0, Math.min(DOLL_LAST, DR.step + delta));
             DR.sel = -1; DR.part = null; DR.psel = -1; DR.salon = null;
@@ -355,7 +354,6 @@
         function drawOverlay() {
             const ov = document.getElementById('drOverlay');
             if (!ov) return;
-            if (DR.be) { ov.innerHTML = beOverlay(); return; }                   // 🧸 기본몸 그리기
             let h = '';
             const k = 1 / DR.zoom;
             /* ✒ 어려움 미리보기 = dollcraft_vector_studio 그대로 (대칭 선 · 선택 상자 · 노드 · 핸들 · 그리는 중인 경로) · 인형돌 칸이 반이라 크기는 k 배 */
@@ -580,7 +578,6 @@
             const P = e => { const p = svgPoint(e, document.getElementById('drSvg') || ov); return { x: p[0], y: p[1] }; };
             /* ✒ 누르기 = dollcraft stageSvg pointerdown 그대로 (노드 · 선택 · 펜 · 브러시 · 도형) */
             const down = e => {
-                if (DR.be) { if (e.currentTarget === ov) beDown(e); return; }          // 🧸 기본몸 그리기
                 if (!isHardStep() || DR.replay || e.button === 1) return;
                 const pt = P(e), k = 1 / DR.zoom;
                 if (DR.tool === 'node') {
@@ -646,7 +643,6 @@
             document.addEventListener('keydown', e => {
                 if (document.getElementById('dollRoom').style.display !== 'flex') return;
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-                if (e.code !== 'Space' && DR.be && beKey(e)) return;                    // 🧸 기본몸 그리기
                 if (e.code === 'Space') { e.preventDefault(); if (!DR.space) { DR.space = true; document.getElementById('drStage').style.cursor = 'grab'; } return; }   // ✋ dollcraft
                 if (e.key === 'Escape' && DR.drawing) { DR.drawing = null; DR.vdrag = null; drawOverlay(); }
                 if (e.key === 'Enter' && DR.drawing && DR.drawing.type === 'pen') finishDrawing(false);   // dollcraft : Enter = 열린 채로 끝
@@ -753,7 +749,7 @@
                 h += `<div class="dr-mode"><button type="button" class="chip${m === 'easy' ? ' on' : ''}" data-dmode="easy">😊 쉬움 (고르기)</button><button type="button" class="chip${m === 'hard' ? ' on' : ''}" data-dmode="hard">🔥 어려움 (직접 그리기)</button></div>`;
                 if (m === 'hard') { P.innerHTML = h + hardPanel(st); return; }
             }
-            if (st.id === 'base') { P.innerHTML = DR.be ? bePanel() : bePickPanel(); return; }   // 🧸 기본몸
+            if (st.id === 'base') { P.innerHTML = bePickPanel(); return; }   // 🧸 기본몸
             switch (st.id) {
                 case 'skin':
                     h += `<p class="dr-intro">맨몸 인형돌에서 시작해요. 피부색부터 골라 주세요.</p>`;
@@ -1056,8 +1052,8 @@
             dollActive();
             if (ds.be) {                                                          // 🧸 기본몸
                 if (ds.be === 'open') { beOpen(); return; }
-                if ((ds.be === 'appbase' || ds.be === 'pickapp') && !DR.be) { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
-                beAct(ds); return;
+                if (ds.be === 'appbase' || ds.be === 'pickapp') { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
+                return;
             }
             if (ds.dset) { dSet(ds.dset, ds.val); return; }
             if (ds.dtoggle) { dSet(ds.dtoggle, !dGet(ds.dtoggle)); return; }
@@ -1137,7 +1133,6 @@
             const t = e.target, room = document.getElementById('dollRoom');
             if (!room || !room.contains(t)) return;
             dollActive();
-            if (t.dataset.ber && DR.be) { beInput(t); return; }                  // 🧸 기본몸
             if (t.dataset.drange) {
                 const ks = t.dataset.drange.split('.'), last = ks.pop();
                 ks.reduce((o, k) => o[k], DR.doll)[last] = parseFloat(t.value);
@@ -1172,272 +1167,15 @@
 
         /* =====================================================================
            🧸 기본몸 (① 기본몸 단계 · 도련 12-13 '사용자가 자기 기본몸을 만들어 고르기 · 처음엔 백지 · 속옷 · 명암은 빼고')
-           - 처음 = 백지 → 🧸 앱 기본몸 / ✏️ 내 기본몸 만들기 (🧸 앱 기본몸 고치기 · ✏️ 처음부터 점 찍기 · 🖼 밑그림 깔고 그리기 · 내 다른 인형돌의 기본몸 가져오기)
-           - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양)
-           - 그리는 동안 = DR.be.work (노드 펼친 것) · 바꿀 때마다 DR.doll.base 로 (되돌리기 = 인형돌 되돌리기 그대로)
-           - 좌표 = 바탕 칸 (853 × 1844) · 화면 (300 × 470) ↔ 바탕 칸 = DOLL_ART_X · DOLL_ART_K
+           - 처음 = 백지 → 🧸 앱 기본몸 / ✏️ 내 기본몸 만들기
+           - ✏️ 내 기본몸 = 🧁 상품공방 기본몸 편집기와 같은 편집기 (도련 12-13 'A' · js/doll-base-edit.js · 쓸 때 읽어요 · 고치기는 도구/AI도구/인형바탕편집/기본몸편집_틀.html → 만들기.py)
+           - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양) · 💾 저장 = 인형돌 되돌리기에도 들어가요
            ===================================================================== */
-        const BE_PARTS = [['head', '머리'], ['ears', '귀'], ['body', '몸통'], ['arms', '팔'], ['legs', '다리']];
-        const BE_KIND = { h: 'half', p: 'pair', f: 'free' }, BE_K = { half: 'h', pair: 'p', free: 'f' };
-        const beA2S = (x, y) => [DOLL_ART_X + x * DOLL_ART_K, y * DOLL_ART_K];   // 바탕 칸 → 화면
-        const beS2A = (x, y) => [(x - DOLL_ART_X) / DOLL_ART_K, y / DOLL_ART_K];
-        const beR = v => Math.round(v * 10) / 10;
-        function bePx() { const el = document.getElementById('drStageInner'); return 300 / Math.max(1, el ? el.clientWidth : 300) / DOLL_ART_K; }   // 화면 1px = 바탕 칸 몇
         function beOpen() {
-            DR.be = { part: 'head', idx: -1, node: -1, tool: 'pen', sym: true, drawing: null, drag: null, last: null, ref: 0.5, un: null, start: !DR.doll.base, work: null };
-            if (DR.doll.base) beLoad();
-            DR.zoom = 1; DR.panX = DR.panY = 0; applyDollZoom();
-            renderDollRoom();
-        }
-        function beClose() { DR.be = null; renderDollRoom(); }
-        function beLoad() {                                                       // DR.doll.base → 펼친 노드
-            const B = DR.doll.base || { lw: 3, iw: 3, parts: {} }, w = { lw: B.lw, iw: B.iw, parts: {} };
-            BE_PARTS.forEach(([p]) => {
-                const q = B.parts[p] || { sh: [], sd: 1 };
-                w.parts[p] = { sd: q.sd !== 0, shapes: q.sh.map(x => ({ kind: BE_KIND[x.k], closed: !!x.c, fill: !!x.f, w: x.w, nodes: x.n.map(a => ({ x: a[0], y: a[1], inX: a[2], inY: a[3], outX: a[4], outY: a[5], gap: !!a[6] })) })) };
-            });
-            DR.be.work = w;
-            if (DR.be.idx >= 0 && !(w.parts[DR.be.part].shapes[DR.be.idx])) { DR.be.idx = -1; DR.be.node = -1; }
-        }
-        function beSave() {                                                       // 펼친 노드 → DR.doll.base
-            const w = DR.be.work, parts = {};
-            BE_PARTS.forEach(([p]) => {
-                const q = w.parts[p];
-                parts[p] = { sd: q.sd ? 1 : 0, sh: q.shapes.map(x => { const o = { k: BE_K[x.kind], c: x.closed ? 1 : 0, f: x.fill ? 1 : 0, n: x.nodes.map(n => [beR(n.x), beR(n.y), beR(n.inX), beR(n.inY), beR(n.outX), beR(n.outY), n.gap ? 1 : 0]) }; if (x.w) o.w = x.w; return o; }) };
-            });
-            DR.doll.base = dollSanBase({ lw: w.lw, iw: w.iw, parts });
-            dollChanged();
-        }
-        function beBaseOf(B) { return B ? dollClone(B) : null; }
-        function beStart(how, from) {                                             // 🆕 시작
-            dollPush();
-            if (how === 'app') DR.doll.base = dollClone(DOLL_BASE);
-            else if (how === 'copy') DR.doll.base = beBaseOf(from);
-            else DR.doll.base = { lw: DOLL_BASE.lw, iw: DOLL_BASE.iw, parts: Object.fromEntries(BE_PARTS.map(([p]) => [p, { sh: [], sd: 1 }])) };
-            DR.be.start = false; DR.be.idx = -1; DR.be.node = -1; DR.be.drawing = null; DR.pick = true;
-            DR.be.tool = how === 'app' || how === 'copy' ? 'node' : 'pen';
-            beLoad(); dollChanged(); renderDollRoom();
-            if (how === 'under') beUnderPick();
-        }
-        function beUnderPick() {
-            let f = document.getElementById('beUnderFile');
-            if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*,.svg'; f.id = 'beUnderFile'; f.hidden = true; document.body.appendChild(f);
-                f.onchange = () => { const fl = f.files[0]; f.value = ''; if (!fl || !DR.be) return; const rd = new FileReader();
-                    rd.onload = () => { const im = new Image(); im.onload = () => { const w = im.naturalWidth || 800, h = im.naturalHeight || 800, s = Math.min(853 / w, 1844 / h);
-                        DR.be.un = { src: rd.result, w, h, s, x: Math.round((853 - w * s) / 2), y: Math.round((1844 - h * s) / 2), op: 0.5 }; DR.be.ref = 0; renderDollRoom(); }; im.src = rd.result; };
-                    rd.readAsDataURL(fl); }; }
-            f.click();
-        }
-        /* ---------- 노드 도우미 (편집기와 같은 셈 · doll-render.js dollBaseFull) ---------- */
-        const beCur = () => DR.be && DR.be.work && DR.be.idx >= 0 ? DR.be.work.parts[DR.be.part].shapes[DR.be.idx] || null : null;
-        const beFull = x => dollBaseFull(BE_K[x.kind], x.nodes, x.closed);
-        function beBez(a, b, t) { const u = 1 - t, f = (p0, p1, p2, p3) => u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; return { x: f(a.x, a.outX, b.inX, b.x), y: f(a.y, a.outY, b.inY, b.y) }; }
-        function beNear(x, p, lim) {
-            const N = x.nodes, closed = x.kind === 'half' ? false : x.closed, cnt = closed ? N.length : N.length - 1;
-            let best = null;
-            for (let i = 0; i < cnt; i++) { const a = N[i], b = N[(i + 1) % N.length]; for (let s = 1; s < 30; s++) { const q = beBez(a, b, s / 30), d = Math.hypot(q.x - p.x, q.y - p.y); if (!best || d < best.d) best = { d, i, t: s / 30 }; } }
-            return best && best.d <= lim ? best : null;
-        }
-        function beHitAll(p) {                                                    // 누른 곳에서 가까운 모양 (모든 부위 · 거울 쪽도)
-            let best = null; const lim = 12 * bePx();
-            BE_PARTS.forEach(([pt]) => DR.be.work.parts[pt].shapes.forEach((x, i) => {
-                const pm = { x: 2 * DOLL_BCX - p.x, y: p.y };
-                [p].concat(x.kind !== 'free' ? [pm] : []).forEach(q => { const b = beNear(x, q, lim); if (b && (!best || b.d < best.d)) best = { d: b.d, part: pt, idx: i }; });
-            }));
-            return best;
-        }
-        function beInsert(x, p) {
-            const b = beNear(x, p, 12 * bePx()); if (!b) return false;
-            const N = x.nodes, { i, t } = b, a = N[i], c = N[(i + 1) % N.length], L = (u, v) => ({ x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t });
-            const q0 = L({ x: a.x, y: a.y }, { x: a.outX, y: a.outY }), q1 = L({ x: a.outX, y: a.outY }, { x: c.inX, y: c.inY }), q2 = L({ x: c.inX, y: c.inY }, { x: c.x, y: c.y }), r0 = L(q0, q1), r2 = L(q1, q2), m = L(r0, r2);
-            dollPush();
-            a.outX = q0.x; a.outY = q0.y; c.inX = q2.x; c.inY = q2.y;
-            N.splice(i + 1, 0, { x: m.x, y: m.y, inX: r0.x, inY: r0.y, outX: r2.x, outY: r2.y, gap: a.gap });
-            DR.be.node = i + 1; beSave(); renderDollRoom(); return true;
-        }
-        function beFinishPen(close) {
-            const d = DR.be.drawing; DR.be.drawing = null;
-            if (!d || d.nodes.length < 2) { drawOverlay(); return; }
-            const N = d.nodes, a = N[0], b = N[N.length - 1], snap = 18;
-            let x;
-            if (DR.be.sym && !close && N.length >= 3 && Math.abs(a.x - DOLL_BCX) < snap && Math.abs(b.x - DOLL_BCX) < snap) {   // 🪞 가운데 → 가운데 = 반쪽 모양
-                if (a.y > b.y) N.reverse();
-                [N[0], N[N.length - 1]].forEach(n => { const dx = DOLL_BCX - n.x; n.x += dx; n.inX += dx; n.outX += dx; });
-                if (N.reduce((s, n) => s + n.x, 0) / N.length > DOLL_BCX) N.forEach((n, i) => { N[i] = Object.assign({}, n, { x: 2 * DOLL_BCX - n.x, inX: 2 * DOLL_BCX - n.inX, outX: 2 * DOLL_BCX - n.outX }); });
-                x = { kind: 'half', closed: true, fill: true, nodes: N };
-            } else x = { kind: DR.be.sym ? 'pair' : 'free', closed: !!close, fill: !!close, nodes: N };
-            dollPush();
-            DR.be.work.parts[DR.be.part].shapes.push(x);
-            DR.be.idx = DR.be.work.parts[DR.be.part].shapes.length - 1; DR.be.node = -1;
-            beSave(); renderDollRoom();
-        }
-        /* ---------- 화면 위 (원본 · 밑그림 · 노드) ---------- */
-        let beRefSvg = '';
-        window.addEventListener('malang:dollbase', () => { beRefSvg = ''; });   // 🧸 앱 기본몸이 새로 왔어요 (상품 서버)
-        function beOverlay() {
-            const k = 1 / DR.zoom, B = DR.be;
-            let h = '';
-            if (B.start) return '';
-            if (B.un) { const u = B.un, [x, y] = beA2S(u.x, u.y); h += `<image href="${u.src}" x="${x}" y="${y}" width="${u.w * u.s * DOLL_ART_K}" height="${u.h * u.s * DOLL_ART_K}" opacity="${u.op}" preserveAspectRatio="none" pointer-events="none"/>`; }
-            if (B.ref > 0) {
-                if (!beRefSvg) beRefSvg = dollSVG(sanitizeDoll({}), { bare: true, pfx: 'beref', noShape: true, bg: false, noInner: true, noShade: true }).replace('<svg ', '<svg x="0" y="0" width="300" height="470" ');
-                h += `<g opacity="${B.ref}" pointer-events="none">${beRefSvg}</g>`;
-            }
-            h += `<line x1="${DOLL_VCX}" y1="0" x2="${DOLL_VCX}" y2="470" stroke="#7C6BFF" stroke-width="${0.8 * k}" stroke-dasharray="${4 * k} ${3 * k}" opacity=".5" pointer-events="none"/>`;
-            const S = (x, y) => beA2S(x, y).map(v => dN(v)).join(' ');
-            const path = f => { const N = f.nodes; if (!N.length) return ''; let d = `M${S(N[0].x, N[0].y)}`; const sg = (a, b) => ` C${S(a.outX, a.outY)} ${S(b.inX, b.inY)} ${S(b.x, b.y)}`; for (let i = 1; i < N.length; i++) d += sg(N[i - 1], N[i]); return f.closed ? d + sg(N[N.length - 1], N[0]) + 'Z' : d; };
-            const x = beCur();
-            if (x) {
-                beFull(x).forEach((f, fi) => { h += `<path d="${path(f)}" fill="none" stroke="#3d8bff" stroke-width="${1.1 * k}" opacity="${fi ? 0.35 : 0.9}" pointer-events="none"/>`; });
-                if (B.tool !== 'pen') {
-                    const N = x.nodes, half = x.kind === 'half'; let hh = '';
-                    N.forEach((n, i) => {
-                        const [ax, ay] = beA2S(n.x, n.y), sz = (i === B.node ? 6 : 4.6) * k;
-                        if (i === B.node) [['in', n.inX, n.inY, !(half && i === 0)], ['out', n.outX, n.outY, !(half && i === N.length - 1)]].forEach(([hd, hx, hy, ok]) => {
-                            if (!ok || Math.hypot(hx - n.x, hy - n.y) < 0.5) return;
-                            const [sx, sy] = beA2S(hx, hy);
-                            hh += `<line x1="${ax}" y1="${ay}" x2="${sx}" y2="${sy}" stroke="#7C6BFF" stroke-width="${0.7 * k}" pointer-events="none"/><circle data-bh="${hd}" data-idx="${i}" cx="${sx}" cy="${sy}" r="${3.2 * k}" fill="#fff" stroke="#7C6BFF" stroke-width="${0.9 * k}" style="cursor:move"/>`;
-                        });
-                        h += `<rect data-bh="anchor" data-idx="${i}" x="${ax - sz / 2}" y="${ay - sz / 2}" width="${sz}" height="${sz}" fill="${i === B.node ? '#7C6BFF' : '#fff'}" stroke="${n.gap ? '#ff4d6d' : '#7C6BFF'}" stroke-width="${0.9 * k}" style="cursor:move"/>`;
-                    });
-                    h += hh;
-                }
-            }
-            if (B.drawing && B.drawing.nodes.length) {
-                const f = { nodes: B.drawing.nodes, closed: false };
-                if (B.sym) h += `<path d="${path({ nodes: f.nodes.map(n => Object.assign({}, n, { x: 2 * DOLL_BCX - n.x, inX: 2 * DOLL_BCX - n.inX, outX: 2 * DOLL_BCX - n.outX })), closed: false })}" fill="none" stroke="#ff6b9a" stroke-width="${k}" stroke-dasharray="${4 * k} ${3 * k}" opacity=".6" pointer-events="none"/>`;
-                h += `<path d="${path(f)}" fill="none" stroke="#ff6b9a" stroke-width="${1.4 * k}" pointer-events="none"/>` + f.nodes.map(n => { const [ax, ay] = beA2S(n.x, n.y); return `<rect x="${ax - 2 * k}" y="${ay - 2 * k}" width="${4 * k}" height="${4 * k}" fill="#fff" stroke="#ff6b9a" stroke-width="${0.7 * k}" pointer-events="none"/>`; }).join('');
-            }
-            return h;
-        }
-        function beHint() {
-            const B = DR.be; if (!B || B.start) return '🧸 기본몸 : 어떻게 시작할지 골라 주세요';
-            return B.tool === 'pen' ? '🖊️ 펜 : 클릭 = 점 · 끌기 = 곡선 · 첫 점 = 닫힌 모양 · Enter = 열린 선 · 🪞 가운데 줄 → 가운데 줄 = 반쪽만 그려도 돼요'
-                : B.tool === 'add' ? '➕ 점 넣기 : 고른 모양의 파란 선 위를 누르면 점이 생겨요'
-                : '✒️ 노드 : 선을 누르면 고르기 · 점 · 손잡이 끌기 (손잡이는 따로 · Shift = 일자로) · 선 위 두 번 = 점 넣기 · Delete = 점 지우기 · Space / 가운데 단추 = 이동';
-        }
-        /* ---------- 누르기 · 끌기 · 놓기 ---------- */
-        function beDown(e) {
-            const B = DR.be; if (!B || B.start || DR.replay || e.button !== 0 || DR.pan) return;
-            const sp = svgPoint(e, document.getElementById('drOverlay')), [axx, ayy] = beS2A(sp[0], sp[1]), p = { x: axx, y: ayy };
-            e.preventDefault(); dollActive();
-            if (B.tool === 'pen') {
-                if (!B.drawing) B.drawing = { nodes: [] };
-                const dn = B.drawing.nodes;
-                if (dn.length >= 3 && Math.hypot(p.x - dn[0].x, p.y - dn[0].y) < 10 * bePx()) { beFinishPen(true); return; }
-                const nn = { x: p.x, y: p.y, inX: p.x, inY: p.y, outX: p.x, outY: p.y };
-                dn.push(nn); B.drag = { mode: 'pull', node: nn };
-                if (dn.length === 1) renderDollPanel();
-                drawOverlay(); return;
-            }
-            const hd = e.target.dataset && e.target.dataset.bh, x = beCur();
-            const now = Date.now(), dbl = B.last && now - B.last.t < 400 && Math.hypot(e.clientX - B.last.x, e.clientY - B.last.y) < 6;
-            B.last = dbl ? null : { t: now, x: e.clientX, y: e.clientY };
-            if (hd && x) { B.node = +e.target.dataset.idx; dollPush(); B.drag = { mode: hd, x, idx: B.node, moved: false }; renderDollPanel(); drawOverlay(); return; }
-            if (x && (B.tool === 'add' || dbl) && beInsert(x, p)) return;
-            if (x && beNear(x, p, 12 * bePx())) { B.node = -1; renderDollPanel(); drawOverlay(); return; }
-            const hit = beHitAll(p);
-            if (hit) { B.part = hit.part; B.idx = hit.idx; B.node = -1; renderDollPanel(); drawOverlay(); return; }
-            B.node = -1; renderDollPanel(); drawOverlay();
-        }
-        window.addEventListener('pointermove', e => {
-            const B = DR.be; if (!B || !B.drag) return;
-            const sp = svgPoint(e, document.getElementById('drOverlay')), [px, py] = beS2A(sp[0], sp[1]), v = B.drag;
-            if (v.mode === 'pull') { const n = v.node; n.outX = px; n.outY = py; n.inX = 2 * n.x - px; n.inY = 2 * n.y - py; drawOverlay(); return; }
-            const n = v.x.nodes[v.idx]; v.moved = true;
-            if (v.mode === 'anchor') {
-                let x = px; if (v.x.kind === 'half' && (v.idx === 0 || v.idx === v.x.nodes.length - 1)) x = DOLL_BCX;   // 반쪽 모양 위 · 아래 끝 = 가운데 줄
-                const dx = x - n.x, dy = py - n.y; n.x = x; n.y = py; n.inX += dx; n.inY += dy; n.outX += dx; n.outY += dy;
-            } else {
-                const o = v.mode === 'in' ? 'out' : 'in';
-                n[v.mode + 'X'] = px; n[v.mode + 'Y'] = py;
-                if (e.shiftKey) { const L = Math.hypot(n[o + 'X'] - n.x, n[o + 'Y'] - n.y), a = Math.atan2(n.y - py, n.x - px); n[o + 'X'] = n.x + Math.cos(a) * L; n[o + 'Y'] = n.y + Math.sin(a) * L; }   // Shift = 반대쪽도 일자로
-            }
-            if (!v.raf) v.raf = requestAnimationFrame(() => { v.raf = 0; if (!DR.be) return; beSave(); renderDollStage(); });
-        });
-        window.addEventListener('pointerup', () => {
-            const B = DR.be; if (!B || !B.drag) return;
-            const v = B.drag; B.drag = null;
-            if (v.mode === 'pull') return;
-            if (!v.moved) DR.history.pop(); else { beSave(); renderDollRoom(); }
-        });
-        function beKey(e) {                                                       // true = 이 키는 틀 그리기가 썼어요
-            const B = DR.be; if (!B || B.start) return false;
-            if (e.key === 'Enter' && B.drawing) { beFinishPen(false); return true; }
-            if (e.key === 'Escape') { B.drawing = null; B.node = -1; drawOverlay(); renderDollPanel(); return true; }
-            if ((e.key === 'Delete' || e.key === 'Backspace') && B.node >= 0) { e.preventDefault(); beAct({ be: 'ndel' }); return true; }
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (B.drawing) { B.drawing.nodes.pop(); if (!B.drawing.nodes.length) B.drawing = null; drawOverlay(); } else dollUndo(); return true; }
-            if (e.ctrlKey || e.metaKey || e.altKey) return false;
-            const T = { a: 'node', p: 'pen', '+': 'add', '=': 'add' }[e.key.toLowerCase()];
-            if (T) { if (B.drawing) beFinishPen(false); B.tool = T; B.node = -1; renderDollRoom(); return true; }
-            return false;
-        }
-        /* ---------- 오른쪽 칸 ---------- */
-        function bePanel() {
-            const B = DR.be;
-            const rg = (k, l, min, max, st, v, txt) => `<label class="dr-shape"><b>${l}</b><div class="range"><input type="range" min="${min}" max="${max}" step="${st}" value="${v}" data-ber="${k}"><span>${txt}</span></div></label>`;
-            if (B.start) {
-                const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId);
-                return grp('✏️ 내 기본몸 만들기', `<p class="dr-note">어떻게 시작할까요? 만든 기본몸은 이 인형돌과 같이 저장돼요.</p>
-                    <div class="dr-start"><button type="button" class="chip" data-be="s-app">🧸 앱 기본몸 고치기<small>앱 기본몸의 점을 가져와 고쳐요</small></button>
-                    <button type="button" class="chip" data-be="s-blank">✏️ 처음부터 점 찍기<small>백지에서 흐린 앱 기본몸을 보며 그려요</small></button>
-                    <button type="button" class="chip" data-be="s-under">🖼 밑그림 깔고 그리기<small>내 그림을 밑에 깔고 따라 그려요</small></button>
-                    ${mine.length ? `<b class="dr-sub">내 다른 인형돌의 기본몸 가져오기</b>${mine.slice(0, 12).map(e => `<button type="button" class="chip" data-be="s-copy" data-beid="${e.id}">🧸 ${dollWhen(e.doll, e.time)}</button>`).join('')}` : ''}</div>
-                    <div class="chips" style="margin-top:8px"><button type="button" class="chip" data-be="close">← 돌아가기</button></div>`);
-            }
-            const W = B.work, P = W.parts[B.part], x = beCur(), n = x && B.node >= 0 ? x.nodes[B.node] : null;
-            let h = grp('✏️ 내 기본몸 그리기', `<div class="chips">${[['node', '✒️ 노드 A'], ['add', '➕ 점 넣기 +'], ['pen', '🖊️ 펜 P']].map(([t, l]) => `<button type="button" class="chip${B.tool === t ? ' on' : ''}" data-be="tool" data-bet="${t}">${l}</button>`).join('')}<button type="button" class="chip${B.sym ? ' on' : ''}" data-be="sym">🪞 대칭</button></div>
-                ${B.drawing ? '<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-be="penend">✔ 열린 선으로 끝내기 (Enter)</button><button type="button" class="chip" data-be="pencancel">✖ 그리던 것 취소</button></div>' : ''}
-                <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-daction="undo">↩ 되돌리기</button><button type="button" class="chip" data-daction="redo">↪ 다시</button><button type="button" class="chip" data-be="close">✔ 다 그렸어요</button></div>`);
-            h += grp('🧩 부위 (먼저 고르고 그려요)', `<div class="chips">${BE_PARTS.map(([p, l]) => { const c = W.parts[p].shapes.length; return `<button type="button" class="chip${B.part === p ? ' on' : ''}" data-be="part" data-bep="${p}">${l}${c ? ` ${c}` : ''}</button>`; }).join('')}</div>`
-                + (P.shapes.length ? `<div class="dr-layers" style="margin-top:6px">${P.shapes.map((s, i) => `<div class="dr-layer${i === B.idx ? ' on' : ''}"><button type="button" class="dr-lname" data-be="pick" data-bei="${i}"><i style="background:${s.fill ? '#fdead9' : '#fff'}"></i>${s.fill ? '모양' : '선'} ${i + 1} <small>${s.nodes.length}점 · ${s.kind === 'half' ? '반쪽+거울' : s.kind === 'pair' ? '🪞 거울' : '한쪽'}</small></button><button type="button" class="dr-li" data-be="sfill" data-bei="${i}" title="칠하기 켜기/끄기">${s.fill ? '🩷' : '〰'}</button><button type="button" class="dr-li" data-be="sdel" data-bei="${i}" title="지우기">✕</button></div>`).join('')}</div>`
-                    : '<p class="dr-note">아직 없어요. 🖊️ 펜으로 점을 찍어 그려 보세요. 안 그린 부위는 다 그린 뒤 앱 기본몸으로 보여요.</p>')
-);
-            if (n) h += grp(`고른 점 #${B.node + 1}`, `<div class="chips"><button type="button" class="chip" data-be="align">〰️ 손잡이 일자로</button><button type="button" class="chip" data-be="corner">📐 손잡이 접기</button><button type="button" class="chip" data-be="pullout">↔ 손잡이 꺼내기</button>
-                <button type="button" class="chip" data-be="gap">${n.gap ? '✏️ 다음 구간 선 잇기' : '✂️ 다음 구간 선 없애기'}</button><button type="button" class="chip" data-be="ndel">🗑 점 지우기</button></div>`, '빨간 테두리 점 = 다음 점까지 선이 없어요 (어깨처럼 덮이는 곳)');
-            h += grp('🖊 선 굵기', rg('lw', '바깥 선', 1, 20, 0.5, W.lw, W.lw) + rg('iw', '안쪽 선', 1, 16, 0.5, W.iw, W.iw));
-            h += grp('👀 겹쳐 보기', rg('ref', '앱 기본몸', 0, 1, 0.05, B.ref, Math.round(B.ref * 100) + '%')
-                + (B.un ? rg('uop', '밑그림', 0, 1, 0.05, B.un.op, Math.round(B.un.op * 100) + '%') + rg('us', '크기', 0.05, 6, 0.01, B.un.s, Math.round(B.un.s * 100) + '%') + rg('ux', '가로', -853, 853, 1, B.un.x, B.un.x) + rg('uy', '세로', -1844, 1844, 1, B.un.y, B.un.y)
-                    + '<div class="chips"><button type="button" class="chip" data-be="unpick">🖼 다른 밑그림</button><button type="button" class="chip" data-be="undel">🗑 밑그림 빼기</button></div>'
-                    : '<div class="chips"><button type="button" class="chip" data-be="unpick">🖼 밑그림 불러오기</button></div>'), '밑그림은 그리는 동안만 보여요 (저장 안 돼요)');
-            h += grp('🆕 다시 시작', '<div class="chips"><button type="button" class="chip" data-be="restart">🆕 새로 시작 (3가지)</button><button type="button" class="chip" data-be="appbase">🧸 앱 기본몸으로</button></div>', '되돌리기 (↩) 로 앞의 기본몸에 돌아갈 수 있어요');
-            return h;
-        }
-        function beAct(ds) {
-            const B = DR.be; if (!B) return;
-            const a = ds.be, W = B.work, P = W && W.parts[B.part], x = beCur(), n = x && B.node >= 0 ? x.nodes[B.node] : null;
-            if (a === 'close') { if (B.drawing) beFinishPen(false); beClose(); return; }
-            if (a === 's-app') return beStart('app');
-            if (a === 's-blank') return beStart('blank');
-            if (a === 's-under') return beStart('under');
-            if (a === 's-copy') { const e = (dollCache.list || []).find(q => q.id === ds.beid); if (e && e.doll.base) beStart('copy', e.doll.base); return; }
-            if (a === 'restart') { if (B.drawing) beFinishPen(false); B.start = true; renderDollRoom(); return; }
-            if (a === 'appbase') { dollPush(); DR.doll.base = null; DR.pick = true; dollChanged(); beClose(); return; }
-            if (a === 'tool') { if (B.drawing) beFinishPen(false); B.tool = ds.bet; B.node = -1; renderDollRoom(); return; }
-            if (a === 'sym') { B.sym = !B.sym; renderDollPanel(); return; }
-            if (a === 'penend') { beFinishPen(false); return; }
-            if (a === 'pencancel') { B.drawing = null; renderDollRoom(); return; }
-            if (a === 'part') { if (B.drawing) beFinishPen(false); B.part = ds.bep; B.idx = -1; B.node = -1; renderDollRoom(); return; }
-            if (a === 'pick') { B.idx = +ds.bei; B.node = -1; if (B.tool === 'pen') B.tool = 'node'; renderDollRoom(); return; }
-            if (a === 'unpick') { beUnderPick(); return; }
-            if (a === 'undel') { B.un = null; if (!B.ref) B.ref = 0.5; renderDollRoom(); return; }
-            dollPush();
-            if (a === 'sfill') { const s = P.shapes[+ds.bei]; s.fill = !s.fill; if (s.fill && s.kind !== 'half') s.closed = true; }
-            else if (a === 'sdel') { P.shapes.splice(+ds.bei, 1); B.idx = -1; B.node = -1; }
-            else if (a === 'shade') P.sd = !P.sd;
-            else if (n && a === 'align') { const L1 = Math.hypot(n.inX - n.x, n.inY - n.y) || 20, L2 = Math.hypot(n.outX - n.x, n.outY - n.y) || 20, N = x.nodes, p0 = N[(B.node - 1 + N.length) % N.length], p1 = N[(B.node + 1) % N.length]; let ang = Math.atan2(n.outY - n.inY, n.outX - n.inX); if (n.inX === n.outX && n.inY === n.outY) ang = Math.atan2(p1.y - p0.y, p1.x - p0.x); n.inX = n.x - Math.cos(ang) * L1; n.inY = n.y - Math.sin(ang) * L1; n.outX = n.x + Math.cos(ang) * L2; n.outY = n.y + Math.sin(ang) * L2; }
-            else if (n && a === 'corner') { n.inX = n.outX = n.x; n.inY = n.outY = n.y; }
-            else if (n && a === 'pullout') { const N = x.nodes, p0 = N[(B.node - 1 + N.length) % N.length], p1 = N[(B.node + 1) % N.length]; n.inX = n.x - (p1.x - p0.x) / 6; n.inY = n.y - (p1.y - p0.y) / 6; n.outX = n.x + (p1.x - p0.x) / 6; n.outY = n.y + (p1.y - p0.y) / 6; }
-            else if (n && a === 'gap') n.gap = !n.gap;
-            else if (n && a === 'ndel') { const half = x.kind === 'half'; if ((half && (B.node === 0 || B.node === x.nodes.length - 1)) || x.nodes.length <= (half ? 3 : 2)) { DR.history.pop(); return; } x.nodes.splice(B.node, 1); B.node = -1; }
-            else { DR.history.pop(); return; }
-            beSave(); renderDollRoom();
-        }
-        function beInput(t) {
-            const B = DR.be, k = t.dataset.ber, v = parseFloat(t.value), span = t.parentElement.querySelector('span');
-            if (k === 'ref') { B.ref = v; span.textContent = Math.round(v * 100) + '%'; drawOverlay(); return; }
-            if (B.un && k[0] === 'u') { const key = { uop: 'op', us: 's', ux: 'x', uy: 'y' }[k]; B.un[key] = v; span.textContent = key === 'op' || key === 's' ? Math.round(v * 100) + '%' : v; drawOverlay(); return; }
-            if (k === 'lw' || k === 'iw') { if (!t.dataset.pushed) { dollPush(); t.dataset.pushed = 1; } B.work[k] = v; span.textContent = v; beSave(); renderDollStage(); }
+            const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
+            dollBaseEditOpen({ base: DR.doll.base || null, mine,
+                save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
+                close: () => renderDollRoom() });
         }
         /* ---------- ① 기본몸 칸 : 고르기 (처음 = 백지) ---------- */
         function bePickPanel() {

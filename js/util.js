@@ -86,12 +86,13 @@ const JS_LAZY = {
     fortune: ['fortune'],                                                        // 🔮 포춘카드
     tojeong: ['lib/korean-lunar-calendar.min', 'tojeong'],                       // ☀️ 토정비결 (음력)
     dream: ['dream-data', 'dream'],                                              // 🌙 꿈해몽 (상징 사전)
-    namematch: ['namematch']                                                     // 🦉 이름 궁합
+    namematch: ['namematch'],                                                    // 🦉 이름 궁합
+    dollbase: ['doll-base-edit-html', 'doll-base-edit']                          // 🧸 내 기본몸 편집기 (상품공방과 같은 편집기 · 도련 12-13)
 };
 const JS_GO = {
     paint: { ppOpen: null, ppClose: () => {}, ppDirty: () => false, ppDiscard: () => {}, ppSaveDraft: () => true },
     puppet: { openPuppetShow: null }, charmove: { openCharMove: null, cmvDress: null, glrDress: null },
-    fortune: { openFortuneCard: null }, tojeong: { openTojeong: null }, dream: { openDream: null }, namematch: { openNameMatch: null }
+    fortune: { openFortuneCard: null }, tojeong: { openTojeong: null }, dream: { openDream: null }, namematch: { openNameMatch: null }, dollbase: { dollBaseEditOpen: null }
 };
 const JS_ONCE = {};
 const jsSrc = n => { const t = document.getElementById('keepFiles'), s = t && t.content.querySelector(`script[src^="js/${n}.js?"]`); return s ? s.getAttribute('src') : 'js/' + n + '.js'; };
