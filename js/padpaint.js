@@ -344,7 +344,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             + sl('vsw', '선 굵기', P.vsw, 0, 40, 1, 'px') + sl('vround', '둥글기', P.vround, 0, 80, 1, '') + sl('op', '투명도', P.op, .05, 1, .05, '%')
             + sl('polyN', '다각형 변', P.polyN || 6, 3, 12, 1, '') + sl('radN', '빙글 복사', P.radN || 6, 2, 24, 1, '개')
             + (simpOn() ? sl('simpE', '🖌 단순화 세기', P.simpE || 3, 1, 10, 1, '') + sl('simpR', '🖌 브러시 크기', P.simpR || 20, 6, 60, 1, 'px') + `<p class="pp-hint">🖌 점이 많은 곳을 문지르면 더 적은 점으로 다시 맞춰요 · 끝 점은 그대로</p>` : '')
-            + (pickOn() ? sl('pickR', '🎯 범위', P.pickR || 14, 6, 40, 1, 'px') + ((P.pm || 'move') === 'move' ? `<p class="pp-hint">✋ 점 고르기 : 누르기 = 하나 · Ctrl + 누르기 = 하나씩 더하기 · Shift + 누르기 = 사이 점 모두 · 빈 곳을 끌면 상자 안 점 모두 → 고른 점을 끌면 같이 움직여요 · Delete = 고른 점 빼기</p>` : '') : '')
+            + (pickOn() ? sl('pickR', '🎯 범위', P.pickR || 14, 6, 40, 1, 'px') + ((P.pm || 'move') === 'move' ? `<p class="pp-hint">✋ 점 고르기 : 누르기 = 하나 · Ctrl + 누르기 = 하나씩 더하기 · Shift + 누르기 = 사이 점 모두 · 점이 아닌 곳을 누른 채 끌면 🎯 범위가 지나간 점 모두 → 고른 점을 끌면 같이 움직여요 · Delete = 고른 점 빼기</p>` : '') : '')
             + `<p class="pp-hint">↖️ 선택 → 떠 있는 막대 : ➕ 더 고르기 (여러 개) → 합치기 · 빼기 · 겹친 곳 · 그룹 · 정렬 / 🌀 빙글 복사 · 🌈 그라데이션</p>`;
         else {
             if (P.tool === 'brush') h += `<h4>붓 모양</h4><div class="pp-brushes">${BRUSH.map(([k, n]) => `<button type="button" data-b="${k}" class="${k === P.brush ? 'on' : ''}"><canvas width="160" height="52" data-pv="${k}"></canvas><span>${n}</span></button>`).join('')}</div>`;
@@ -831,8 +831,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.pen && P.pen.s) { const a = P.pen.s.pts, last = a[a.length - 1]; if (last && P.pen.hover) { x.strokeStyle = 'rgba(74,168,255,.8)'; x.setLineDash([5 * k, 4 * k]); x.lineWidth = 1.2 * k; x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(P.pen.hover.x, P.pen.hover.y); x.stroke(); x.setLineDash([]); } anchors(x, P.pen.s, k, true); }
         if (P.drag && P.drag.curve) { x.strokeStyle = P.color; x.lineWidth = P.vsw; x.lineCap = x.lineJoin = 'round'; x.beginPath(); P.drag.curve.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke(); }
         if (P.drag && P.drag.newS) { drawShape(x, P.drag.newS); }
-        if (pickOn() && P.hoverS && !(P.drag && (P.drag.anchor || P.drag.mgroup || P.drag.mbox))) { x.save(); x.fillStyle = 'rgba(255,107,154,.12)'; x.strokeStyle = '#ff6b9a'; x.lineWidth = k; x.beginPath(); x.arc(P.hoverS.x, P.hoverS.y, (P.pickR || 14) * k, 0, 7); x.fill(); x.stroke(); x.restore(); }   // 🎯 범위
-        if (P.drag && P.drag.mbox) { const a = P.drag.a, b = P.drag.b; x.save(); x.fillStyle = 'rgba(74,168,255,.08)'; x.strokeStyle = '#4aa8ff'; x.lineWidth = k; x.setLineDash([4 * k, 3 * k]); x.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); x.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); x.restore(); }   // ✋ 상자
+        if (pickOn() && P.hoverS && !(P.drag && (P.drag.anchor || P.drag.mgroup))) { x.save(); x.fillStyle = 'rgba(255,107,154,.12)'; x.strokeStyle = '#ff6b9a'; x.lineWidth = k; x.beginPath(); x.arc(P.hoverS.x, P.hoverS.y, (P.pickR || 14) * k, 0, 7); x.fill(); x.stroke(); x.restore(); }   // 🎯 범위
+        if (P.drag && P.drag.msw && P.drag.go && P.drag.path.length > 1) { x.save(); x.strokeStyle = 'rgba(255,107,154,.18)'; x.lineWidth = 2 * (P.pickR || 14) * k; x.lineCap = x.lineJoin = 'round'; x.beginPath(); P.drag.path.forEach((q, i) => i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y)); x.stroke(); x.restore(); }   // ✋ 지나간 자리
         if (P.tool === 'direct' && (P.mpts || []).length) { const seen = new Set(); P.mpts.forEach(q => { if (q.s !== P.sel && !seen.has(q.s)) { seen.add(q.s); anchors(x, q.s, k, false); } }); }   // 고른 점이 있는 다른 모양도 점 보이기
         if (P.tool === 'direct' && P.pm === 'join' && P.cur && P.cur.type === 'vec') {   // 🔗 붙일 수 있는 끝 점 = 점선 동그라미 · 고른 첫 끝 = 분홍 (도련 12-01)
             x.save(); x.lineWidth = 1.6 * k; x.setLineDash([3 * k, 3 * k]); x.strokeStyle = '#7a5cff';
@@ -1012,6 +1012,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const mpHas = (s, i) => (P.mpts || []).some(q => q.s === s && q.i === i);   // ✋ 여러 점 고르기 { s, i }
     const PM_SAY = { move: '✋ 점 · 손잡이를 끌어 옮겨요', add: '➕ 선 위 원하는 곳을 누르면 그 자리에 점이 생겨요', rm: '➖ 지울 점을 눌러요', sm: '⌒ 둥글게 할 점을 눌러요', cn: '∠ 꺾을 점을 눌러요', cut: '✂️ 끊을 점을 눌러요 (닫힌 선 = 열려요 · 가운데 점 = 둘로 · 붙은 선은 떨어져요)', join: '🔗 선 끝 점 둘을 차례로 눌러요 (다른 선 = 한 선으로 · 같은 선 양 끝 = 닫혀요)', simp: '🖌 점이 많은 곳을 문지르면 더 적은 점으로 맞춰요' };
     function pmSet(k) { P.pm = k; P.addHover = null; P.joinA = null; $('ppStage').dataset.pm = k; say(PM_SAY[k] + (P.sel || k === 'simp' || k === 'join' ? '' : ' · 먼저 모양을 한 번 눌러 점을 보여 줘요'), 1800); paintTools(); drawOv(); }
+    function sweepHit(p) {                                                     // ✋ 🎯 범위 안 점 = 고르기 (이 레이어 모양 모두)
+        const r = pickR(), M = P.mpts = P.mpts || [];
+        P.cur.shapes.forEach(s => { if (s.k !== 'path' || s.h) return; s.pts.forEach((a, i) => { if (dist(a, p) <= r && !mpHas(s, i)) M.push({ s, i }); }); });
+    }
     function mptsDel() {                                                       // ✋ 고른 점 여러 개 빼기 (점 2개 아래로는 안 줄여요)
         const L = P.cur; histVec(L); let n = 0; const by = new Map(); P.mpts.forEach(q => { if (!by.has(q.s)) by.set(q.s, []); by.get(q.s).push(q.i); });
         by.forEach((is, s) => { is.sort((a, b) => b - a).forEach(i => { if (s.pts.length > 2) { s.pts.splice(i, 1); n++; } }); });
@@ -1137,7 +1141,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                     P.mpts = [{ s: hs, i: h.i }]; histVec(P.cur); P.pt = { s: hs, i: h.i }; P.drag = { anchor: h, s: hs, p0: p, mates: mates(P.cur, hs, h.i) }; renderAll(); paintFloats(); return;
                 }
             }
-            if (pm === 'move' && P.cur && P.cur.type === 'vec') { P.drag = { mbox: 1, a: p, b: p, add: e.ctrlKey || e.metaKey || e.shiftKey }; return; }   // ✋ 점이 아닌 곳을 누른 채 끌기 = 상자 안 점 모두 (선 · 면 위에서 시작해도 · 도련 12-13) · 그냥 누르기 = 그 자리 모양 고르기 (up)
+            if (pm === 'move' && P.cur && P.cur.type === 'vec') { P.drag = { msw: 1, a: p, path: [p], go: false, add: e.ctrlKey || e.metaKey || e.shiftKey }; return; }   // ✋ 점이 아닌 곳을 누른 채 끌기 = 🎯 범위가 지나간 점 모두 (도련 12-13 : 상자 고르기는 뺐어요) · 그냥 누르기 = 그 자리 모양 고르기 (up)
             if (P.sel && pm !== 'move' && pm !== 'add') { const h = hitAnchor(P.sel, p);
                 if (h && !h.h && pm === 'cut') { if (P.sel.k === 'path') cutAt(P.sel, h.i); paintFloats(); return; }   // ✂️ 분리 (붙은 점이면 같이 움직이던 것도 떼요)
                 if (h && !h.h) { pointOp(P.sel, h.i, pm); return; } }               // ➖ ⌒ ∠ = 누른 점에 바로
@@ -1180,7 +1184,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (d.newS) { const b = e.shiftKey ? sq(d.a, p) : p; Object.assign(d.newS, { x: Math.min(d.a.x, b.x), y: Math.min(d.a.y, b.y), w: Math.abs(b.x - d.a.x), h: Math.abs(b.y - d.a.y) }); drawOv(); return; }
         if (d.manyMove) { P.many.forEach(q => moveShape(q, p.x - d.last.x, p.y - d.last.y)); d.last = p; P.cur.dirtyV = true; renderAll(); paintFloats(); return; }
         if (d.smove) { moveShape(d.s, p.x - d.last.x, p.y - d.last.y); d.last = p; P.cur.dirtyV = true; renderAll(); paintFloats(); return; }
-        if (d.mbox) { d.b = p; drawOv(); return; }
+        if (d.msw) { if (!d.go) { if (dist(p, d.a) * scale() < 4) return; d.go = true; if (!d.add) P.mpts = []; P.pt = null; sweepHit(d.a); } d.path.push(p); sweepHit(p); P.hoverS = p; renderAll(); return; }
         if (d.mgroup) { const dx = p.x - d.p0.x, dy = p.y - d.p0.y; d.orig.forEach(({ a, o }) => { a.x = o.x + dx; a.y = o.y + dy; if (a.hi && o.hi) { a.hi.x = o.hi.x + dx; a.hi.y = o.hi.y + dy; } if (a.ho && o.ho) { a.ho.x = o.ho.x + dx; a.ho.y = o.ho.y + dy; } }); P.cur.dirtyV = true; renderAll(); return; }   // ✋ 고른 점 같이
         if (d.anchor) {
             const a = d.s.pts[d.anchor.i];
@@ -1210,12 +1214,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (d.shapePv) { histPx(P.cur); const x = P.cur.cv.getContext('2d'); x.save(); x.globalAlpha = P.op; if (P.cur.aLock) x.globalCompositeOperation = 'source-atop'; shapePx(x, d.a, d.b); x.restore(); P.dirty = true; renderAll(); return; }
         if (d.curve) { P.drag = d; curveEnd(); return; }
         if (d.simp) { simpApply(d); return; }
-        if (d.mbox) {                                                             // ✋ 상자 안 점 모두 (이 레이어 모양 모두)
-            if (Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * scale() < 4) { const s = topShape(d.a); P.sel = s; P.pt = null; P.mpts = []; if (s && s.k !== 'path') say('◦ 점은 점 찍기 · 곡선으로 그린 모양에 있어요 · 이 모양은 ↖️ 선택으로 크기 · 돌리기'); renderAll(); paintFloats(); paintProps(); return; }   // 그냥 누르기 = 그 자리 모양 고르기
-            const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), y1 = Math.max(d.a.y, d.b.y), M = d.add ? (P.mpts || []) : [];
-            P.cur.shapes.forEach(s => { if (s.k !== 'path' || s.h) return; s.pts.forEach((a, i) => { if (a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1 && !M.some(q => q.s === s && q.i === i)) M.push({ s, i }); }); });
-            P.mpts = M; P.pt = M.length === 1 ? { s: M[0].s, i: M[0].i } : null; P.sel = M.length ? M[0].s : null; P.ptA = null;
-            say(M.length ? `✋ 점 ${M.length}개를 골랐어요 · 고른 점을 끌면 같이 움직여요` : '✋ 상자 안에 점이 없어요', 1600); renderAll(); paintFloats(); return;
+        if (d.msw) {                                                              // ✋ 지나간 점 모두 (이 레이어 모양 모두)
+            if (!d.go) { const s = topShape(d.a); P.sel = s; P.pt = null; P.mpts = []; if (s && s.k !== 'path') say('◦ 점은 점 찍기 · 곡선으로 그린 모양에 있어요 · 이 모양은 ↖️ 선택으로 크기 · 돌리기'); renderAll(); paintFloats(); paintProps(); return; }   // 그냥 누르기 = 그 자리 모양 고르기
+            const M = P.mpts || []; P.pt = M.length === 1 ? { s: M[0].s, i: M[0].i } : null; P.sel = M.length ? M[0].s : null; P.ptA = null;
+            say(M.length ? `✋ 점 ${M.length}개를 골랐어요 · 고른 점을 끌면 같이 움직여요` : '✋ 지나간 자리에 점이 없어요', 1600); renderAll(); paintFloats(); return;
         }
         if (d.newS && d.line && dist(d.newS.pts[0], d.newS.pts[1]) < 4) d.newS.pts[1].x += 120;
         if (d.newS) { const s = d.newS; if (!d.line && s.w < 4 && s.h < 4) { Object.assign(s, { x: d.a.x - 60, y: d.a.y - 60, w: 120, h: 120 }); } const L = P.cur; histVec(L); L.shapes.push(s); L.dirtyV = true; P.sel = s; P.dirty = true; setTool('select'); renderAll(); paintFloats(); paintProps(); return; }
