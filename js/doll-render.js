@@ -36,7 +36,7 @@
             layers: [],
             motion: { s: 'idle', v: 1, a: 1, T: 2.4, i: 1, k: [] },      // 💃 움직임 : s 스타일(또는 'custom') · v 속도 · a 세기 · T 길이(초) · i 기본 숨쉬기·깜빡임 같이 · k 내가 만든 포즈들 [{t, p:{뼈대:[회전,가로,세로,가로배율,세로배율]}}] (js/doll-move.js)
             shape: { head: 1, faceW: 1, earS: 1, earY: 0, tall: 1, arm: 1, leg: 1, limb: 1 },
-            face: { eyeY: 0, eyeS: 1, eyeGap: 0, browY: 0, browS: 1, browGap: 0, mouthY: 0, mouthS: 1, browColor: '#6e3f36' },   // 👀 눈 · 눈썹 · 입 세부 (도련 12-12 · 위치 · 간격 = 인형돌 칸 px · 크기 = 배율 · 눈썹 색 = 고른 색 (처음 기본 갈색 · 머리색 따라가기는 뺐어요) · DOLL_FACE)   // 📐 얼굴 · 몸 비율 (도련 12-12 · dollcraft_vector_studio 참고 · 뼈대 배율로 그려요 · DOLL_SHAPE)
+            face: { eyeY: 0, eyeS: 1, eyeGap: 0, eyeTilt: 0, browY: 0, browS: 1, browGap: 0, browTilt: 0, mouthY: 0, mouthS: 1, browColor: '#6e3f36' },   // 👀 눈 · 눈썹 · 입 세부 (도련 12-12 · 위치 · 간격 = 인형돌 칸 px · 크기 = 배율 · 눈썹 색 = 고른 색 (처음 기본 갈색 · 머리색 따라가기는 뺐어요) · DOLL_FACE)   // 📐 얼굴 · 몸 비율 (도련 12-12 · dollcraft_vector_studio 참고 · 뼈대 배율로 그려요 · DOLL_SHAPE)
             stats: { ms: 0, hard: false, created: 0 }
         };
         /* 📐 얼굴 · 몸 비율 범위 (1 = 처음 모습 · earY = 귀 위아래 (바탕 그림 칸)) · 볼살 · 턱 · 허리 · 골반 · 어깨는 바탕 그림 · 옷이 한 장이라 못 바꿔요 (어깨를 넓히면 바지 가랑이가 벌어져요 · 12-12 시험) */
@@ -57,7 +57,8 @@
             });
             return (DOLL_HEAD_SPLIT = [base, eye]);
         }
-        const DOLL_FACE = { eyeY: [-12, 12], eyeS: [0.7, 1.4], eyeGap: [-10, 10], browY: [-12, 12], browS: [0.6, 1.5], browGap: [-10, 10], mouthY: [-10, 12], mouthS: [0.6, 1.6] };
+        const DOLL_FACE = { eyeY: [-12, 12], eyeS: [0.7, 1.4], eyeGap: [-10, 10], eyeTilt: [-14, 14], browY: [-12, 12], browS: [0.6, 1.5], browGap: [-10, 10], browTilt: [-14, 14],   // ↗ 기울기 (°) = atelier_doll_pro 눈 기울기 범위 · 눈썹도 같이 (도련 12-13)
+                      mouthY: [-10, 12], mouthS: [0.6, 1.6] };
         const dollShapeOn = D => !!D.shape && Object.keys(DOLL_SHAPE).some(k => D.shape[k] !== DOLL_MANNEQUIN.shape[k]);
 
         const DOLL_ENUMS = {
@@ -788,16 +789,16 @@
             const liveOK = !!opts.live && !(typeof matchMedia === 'function' && calmMotion());
             /* 👀 눈 · 눈썹 · 입 세부 : 왼 · 오른쪽을 따로 (가운데 426 기준 반쪽씩) 옮기고 · 키우고 · 벌려요 (바탕 그림 칸 · 위치 · 간격은 인형돌 px → 바탕 칸) */
             const F = D.face || DOLL_MANNEQUIN.face, PXA = v => v / DOLL_ART_K;
-            const fxPair = (key, lc, rc, s, gap, dy) => str => {
-                if (!str || (s === 1 && !gap && !dy)) return str;
+            const fxPair = (key, lc, rc, s, gap, dy, tl = 0) => str => {
+                if (!str || (s === 1 && !gap && !dy && !tl)) return str;
                 defs.push(`<g id="${pfx}-fx${key}">${str}</g>`, `<clipPath id="${pfx}-fx${key}L"><rect x="-300" y="-300" width="726" height="2400"/></clipPath>`, `<clipPath id="${pfx}-fx${key}R"><rect x="426" y="-300" width="900" height="2400"/></clipPath>`);
-                return [[-1, lc], [1, rc]].map(([sd, c]) => `<g transform="translate(${dN(c[0] + sd * PXA(gap))} ${dN(c[1] + PXA(dy))}) scale(${s}) translate(${-c[0]} ${-c[1]})"><use xlink:href="#${pfx}-fx${key}" clip-path="url(#${pfx}-fx${key}${sd < 0 ? 'L' : 'R'})"/></g>`).join('');
+                return [[-1, lc], [1, rc]].map(([sd, c]) => `<g transform="translate(${dN(c[0] + sd * PXA(gap))} ${dN(c[1] + PXA(dy))}) ${tl ? ` rotate(${-sd * tl})` : ''} scale(${s}) translate(${-c[0]} ${-c[1]})"><use xlink:href="#${pfx}-fx${key}" clip-path="url(#${pfx}-fx${key}${sd < 0 ? 'L' : 'R'})"/></g>`).join('');
             };
             const fxN = { n: 0 };
             const FX = {
-                eye: s => fxPair('e' + (fxN.n++), [316, 474], [536, 474], F.eyeS, F.eyeGap, F.eyeY)(s),
-                brow: s => fxPair('b' + (fxN.n++), [321, 355], [531, 355], F.browS, F.browGap, F.browY)(s),
-                eyeMoved: !opts.bare && (F.eyeS !== 1 || !!F.eyeGap || !!F.eyeY),
+                eye: s => fxPair('e' + (fxN.n++), [316, 474], [536, 474], F.eyeS, F.eyeGap, F.eyeY, F.eyeTilt)(s),   // ↗ 기울기 = 왼쪽 + · 오른쪽 거울 (atelier eyeTilt × dir)
+                brow: s => fxPair('b' + (fxN.n++), [321, 355], [531, 355], F.browS, F.browGap, F.browY, F.browTilt)(s),
+                eyeMoved: !opts.bare && (F.eyeS !== 1 || !!F.eyeGap || !!F.eyeY || !!F.eyeTilt),
                 mouth: s => (!s || (F.mouthS === 1 && !F.mouthY)) ? s : `<g transform="translate(426 ${dN(555 + PXA(F.mouthY))}) scale(${F.mouthS}) translate(-426 -555)">${s}</g>`
             };
             if (opts.bare) { const sa = P.skinArt; Object.assign(P, { eyes: () => '', brows: () => '', mouth: () => '', makeup: () => '', eyeMakeup: () => '', glasses: () => '', skinArt: n => sa(n === 'head' ? 'headBase' : n) }); }   // 🧍 체형·피부 단계 = 몸 · 피부만 (눈 둘레 선도 빼요)

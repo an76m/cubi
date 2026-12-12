@@ -732,6 +732,7 @@
             if (fmt === 'x') return v.toFixed(2);                                 // 📐 비율 (1.00 = 처음)
             if (fmt === 'ear') return Math.round(v * DOLL_ART_K) + 'px';
             if (fmt === 'px') return (Math.round(v * 10) / 10) + 'px';
+            if (fmt === 'deg') return Math.round(v) + '°';
             return Math.round(v * 100) + '%';
         }
         const togglesD = list => `<div class="chips">${list.map(([path, l]) => `<button type="button" class="chip${dGet(path) ? ' on' : ''}" data-dtoggle="${path}">${l}</button>`).join('')}</div>`;
@@ -759,17 +760,17 @@
                     }
                     break;
                 case 'face':
-                    h += grp('눈', chipsD('eyes', [['basic', '기본'], ['sparkle', '반짝눈'], ['smile', '웃는눈'], ['wink', '윙크'], ['sleepy', '졸린눈'], ['heart', '하트눈']]));
-                    h += grp('눈동자 색', colorsD('eyeColor', EYE_SW));
-                    h += grp('눈썹', chipsD('brows', [['basic', '기본'], ['worried', '시무룩'], ['strong', '씩씩'], ['none', '없음']]));
-                    h += grp('입', chipsD('mouth', [['cat', '고양이'], ['smile', '스마일'], ['open', '활짝'], ['o', '오!'], ['pout', '뽀뽀']]));
-                    {   /* 👀 세부 (도련 12-12 · dollcraft 표정 '세부 커스텀' 참고 · js/doll-render.js DOLL_FACE 범위) */
-                        const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('face.' + k, DOLL_FACE[k][0], DOLL_FACE[k][1], f === 'px' ? 0.5 : 0.01, f || 'x')}</label>`;
-                        h += grp('👀 눈 세부', R('eyeY', '세로 위치', 'px') + R('eyeS', '크기') + R('eyeGap', '좌우 간격', 'px'));
+                    {   /* 👀 세부 (도련 12-12 · dollcraft 표정 '세부 커스텀' 참고 · js/doll-render.js DOLL_FACE 범위) · 순서 = 눈썹 → 눈 → 입 (도련 12-13) */
+                        const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('face.' + k, DOLL_FACE[k][0], DOLL_FACE[k][1], f === 'px' ? 0.5 : f === 'deg' ? 1 : 0.01, f || 'x')}</label>`;
+                        h += grp('눈썹', chipsD('brows', [['basic', '기본'], ['worried', '시무룩'], ['strong', '씩씩'], ['none', '없음']]));
                         h += grp('🤨 눈썹 세부', `<b class="dr-sub">색</b>${colorsD('face.browColor', ['#6e3f36', '#3a2420', '#8a5a3c', '#c49a6c', '#2e221f'])}`
-                            + R('browY', '세로 위치', 'px') + R('browS', '크기') + R('browGap', '좌우 간격', 'px'));
+                            + R('browY', '세로 위치', 'px') + R('browS', '크기') + R('browGap', '좌우 간격', 'px') + R('browTilt', '기울기', 'deg'));
+                        h += grp('눈', chipsD('eyes', [['basic', '기본'], ['sparkle', '반짝눈'], ['smile', '웃는눈'], ['wink', '윙크'], ['sleepy', '졸린눈'], ['heart', '하트눈']]));
+                        h += grp('눈동자 색', colorsD('eyeColor', EYE_SW));
+                        h += grp('👀 눈 세부', R('eyeY', '세로 위치', 'px') + R('eyeS', '크기') + R('eyeGap', '좌우 간격', 'px') + R('eyeTilt', '기울기', 'deg'));   // ↗ atelier_doll_pro 눈 기울기
+                        h += grp('입', chipsD('mouth', [['cat', '고양이'], ['smile', '스마일'], ['open', '활짝'], ['o', '오!'], ['pout', '뽀뽀']]));
                         h += grp('👄 입 세부', R('mouthY', '세로 위치', 'px') + R('mouthS', '크기')
-                            + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dfacereset="1">↺ 눈 · 눈썹 · 입 처음 자리</button></div>`);
+                            + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dfacereset="1">↺ 눈썹 · 눈 · 입 처음 자리</button></div>`);
                     }
                     break;
                 case 'hair':
