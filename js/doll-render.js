@@ -22,7 +22,7 @@
             hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTip: '#f5a3c0', hairTipA: 0,      // 💇 미용실 : 자른 높이(바탕 그림 칸) · 기른 정도 · 빗질 · 끝 물들이기
             top: 'none', bottom: 'none', dress: 'none', shoes: 'none',
             acc: { bow: false, headband: false, crown: false, glasses: false, beret: false, flower: false, tie: false },
-            accColor: '#ff6b8f', bg: 'dots', flip: false,
+            accColor: '#ff6b8f', bg: 'color', bgColor: '#ffffff', flip: false,   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
             cloth: {
                 top:    { color: '#ffffff', pat: 'none', patColor: '#ffd1dc', patSize: 1, sleeve: 'short', len: 0.5, slen: 0.42, fl: 1 },
                 bottom: { color: '#ff9fb6', pat: 'none', patColor: '#ffffff', patSize: 1, sleeve: 'short', len: 0.45, slen: 0.42, fl: 1 },
@@ -46,9 +46,9 @@
             mouth: ['cat', 'smile', 'open', 'o', 'pout'],
             hairBack: ['none', 'long', 'bob', 'twin', 'pony', 'bun', 'short'], hairFront: ['none', 'blunt', 'wispy', 'side', 'part', 'up', 'spiky'],
             top: ['none', 'tee', 'blouse', 'shirt', 'hoodie', 'cardigan'], bottom: ['none', 'skirt', 'suspender', 'pants'],
-            dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots'], bg: ['dots', 'sky', 'check', 'room', 'none']
+            dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots'], bg: ['color', 'dots', 'sky', 'check', 'room', 'none']
         };
-        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'inner', 'hairTip'];
+        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'inner', 'hairTip', 'bgColor'];
         const DOLL_NUMS = { blushA: [0, 1], lipA: [0, 1], shadowA: [0, 0.8], hairCut: [200, 1844], bangCut: [200, 1844], hairGrow: [0.5, 2.5], hairSway: [-1, 1], hairTipA: [0, 1] };
         const DOLL_STAMPS = ['heart', 'star', 'dot', 'flower', 'sparkle'];
         const DOLL_PATCHES = ['button', 'heart', 'star', 'bow', 'lace', 'pocket', 'flower'];
@@ -891,7 +891,7 @@
             if (live && opts.hop) body = `<g>${anim('translate', '0 0;0 -16;0 0;0 -5;0 0', 0.7, 'keyTimes="0;.3;.6;.8;1" repeatCount="1"').replace('repeatCount="indefinite" ', '')}${body}</g>`;   // 💕 콩 뛰기 (한 번)
             if (D.flip) body = `<g transform="translate(${DOLL_W} 0) scale(-1 1)">${body}</g>`;
             const vb = opts.crop ? (rig ? '0 -12 300 482' : '46 0 208 470') : `0 0 ${DOLL_W} ${DOLL_H}`;   // 직접 만든 움직임은 팔다리가 넓게 움직여서 옆을 덜 잘라요
-            const bg = opts.bg === false ? '' : (DOLL_BGS(pfx)[D.bg] || '');
+            const bg = opts.bg === false ? '' : D.bg === 'color' ? `<rect x="-200" y="-200" width="700" height="900" fill="${D.bgColor}"/>` : (DOLL_BGS(pfx)[D.bg] || '');   // 🎨 배경 색 (12-12)
             return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}"${opts.attrs ? ' ' + opts.attrs : ''}><defs>${defs.join('')}</defs>${bg}${body}</svg>`;
         }
 

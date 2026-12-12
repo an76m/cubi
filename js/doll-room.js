@@ -28,7 +28,7 @@
         };
 
         const DOLL_STEPS = [
-            { id: 'skin',   label: '① 피부' },
+            { id: 'skin',   label: '① 체형·피부' },
             { id: 'face',   label: '② 눈·코·입', hard: true, slot: 'face' },
             { id: 'hair',   label: '③ 헤어',     hard: true, slot: 'hair' },
             { id: 'makeup', label: '④ 화장',     hard: true, slot: 'face' },
@@ -104,10 +104,6 @@
                   </div>
                 </div>
                 <div class="dr-panel" id="drPanel"></div>
-              </div>
-              <div class="dr-foot">
-                <button class="btn" type="button" id="drPrev" onclick="dollGoStep(-1)">◀ 이전 단계</button>
-                <button class="btn btn-primary" type="button" id="drNext" onclick="dollGoStep(1)">다음 단계 ▶</button>
               </div>
             </div>
             <div class="modal" id="dollQuick">
@@ -288,10 +284,6 @@
         function renderDollRoom() {
             const st = DOLL_STEPS[DR.step];
             document.getElementById('drSteps').innerHTML = DOLL_STEPS.map((s, i) => `<button type="button" class="dr-step${i === DR.step ? ' on' : ''}${i < DR.step ? ' passed' : ''}" onclick="dollGoStep(${i - DR.step})">${s.label}</button>`).join('');
-            document.getElementById('drPrev').disabled = DR.step === 0;
-            const next = document.getElementById('drNext');
-            next.style.display = DR.step === DOLL_LAST ? 'none' : '';
-            next.textContent = DR.step === DOLL_LAST - 1 ? '완성하기 ▶' : '다음 단계 ▶';
             const c = dollCounts(DR.doll);
             document.getElementById('drStats').textContent = `⏱ ${dollTimeText(DR.doll.stats.ms)} · 🧩 조각 ${c.pieces} · 📍 점 ${c.pts}${c.pieces ? ' · 🔥 어려움' : ''}`;
             document.getElementById('drHint').textContent = isHardStep() ? hardHint() : easyHint();
@@ -325,6 +317,11 @@
         }
 
         /* ---------- 확대 ---------- */
+        /* 🖱 마우스 휠 (가운데 단추) = 확대 · 축소 (도련 12-12) */
+        document.addEventListener('wheel', e => {
+            const st = document.getElementById('drStage'); if (!st || !st.contains(e.target) || e.ctrlKey) return;
+            e.preventDefault(); dollZoom(e.deltaY < 0 ? 0.4 : -0.4);   // 한 칸 = 20%
+        }, { passive: false });
         function dollZoom(dir) { DR.zoom = Math.max(1, Math.min(4, Math.round((DR.zoom + dir * 0.5) * 10) / 10)); applyDollZoom(); }
         function applyDollZoom() {
             const inner = document.getElementById('drStageInner'), stage = document.getElementById('drStage');
@@ -694,6 +691,7 @@
         function dSet(path, v) {
             const ks = path.split('.'), last = ks.pop();
             ks.reduce((o, k) => o[k], DR.doll)[last] = v;
+            if (last === 'bgColor') DR.doll.bg = 'color';                            // 🎨 배경 색을 고르면 = 색 배경
             if (last === 'sleeve' && SLEEVE_LEN[v]) ks.reduce((o, k) => o[k], DR.doll).slen = SLEEVE_LEN[v];   // 소매 모양을 고르면 길이도 그 모양 기본으로
             dollActive(); dollChanged(); renderDollStage(); renderDollPanel();
             const c = dollCounts(DR.doll);
@@ -703,7 +701,7 @@
         function chipsD(path, opts) { const cur = dGet(path); return `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip${cur === v ? ' on' : ''}" data-dset="${path}" data-val="${v}">${l}</button>`).join('')}</div>`; }
         function colorsD(path, list) {
             const cur = dGet(path), id = 'dc-' + path.replace(/\./g, '-');
-            return `<div class="swatches">${list.map(c => `<button type="button" class="sw${cur === c ? ' on' : ''}" style="background:${c}" data-dset="${path}" data-val="${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="${id}" value="${cur}" data-dcolor="${path}" title="직접 고르기"></div>`;
+            return `<div class="swatches">${list.map(c => `<button type="button" class="sw${cur === c ? ' on' : ''}" style="background:${c}${/^#fff(fff)?$/i.test(c) ? ';box-shadow:inset 0 0 0 1.5px #e3d4da' : ''}" data-dset="${path}" data-val="${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="${id}" value="${cur}" data-dcolor="${path}" title="직접 고르기"></div>`;
         }
         function rangeD(path, min, max, step, fmt) {
             const v = dGet(path), id = 'dr-' + path.replace(/\./g, '-');
@@ -732,7 +730,7 @@
                     h += `<p class="dr-intro">맨몸 인형돌에서 시작해요. 피부색부터 골라 주세요.</p>`;
                     h += grp('피부색', colorsD('skin', SKIN_SW), '첫 번째 색이 기본 피부색이에요.');
                     h += grp('속옷 색', colorsD('inner', ['#fdbed1'].concat(CLOTH_SW)));
-                    h += grp('배경', chipsD('bg', [['dots', '딸기우유 도트'], ['sky', '맑은 하늘'], ['check', '민트 체크'], ['room', '내 방'], ['none', '없음']]));
+                    h += grp('배경 색', colorsD('bgColor', ['#ffffff', '#fff0f5', '#fdf3e7', '#eef7ff', '#effaf3', '#f4efff']), '오른쪽 끝 = 직접 고르기 · 처음 = 흰색');   // 🎨 (도련 12-12 · 무늬 배경 대신 색)
                     {   /* 📐 얼굴 · 몸 비율 (도련 12-12 · js/doll-render.js DOLL_SHAPE 범위 · 1.00 = 처음 모습) */
                         const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('shape.' + k, DOLL_SHAPE[k][0], DOLL_SHAPE[k][1], k === 'earY' ? 2 : 0.01, f || 'x')}</label>`;
                         h += grp('📐 얼굴 형태', R('head', '머리 크기') + R('faceW', '얼굴 너비') + R('earS', '귀 크기') + R('earY', '귀 위치', 'ear'));
@@ -1097,7 +1095,7 @@
             }
             if (t.dataset.dhcin) DR.hcolor = t.value;
             if (t.dataset.dpcin) { DR.pcolor = t.value; if (DR.psel >= 0 && DR.deco === 'patch') { DR.doll.patch[DR.psel].c = t.value; dollChanged(); renderDollStage(); } }
-            if (t.dataset.dcolor) { const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; dollChanged(); renderDollStage(); }
+            if (t.dataset.dcolor) { const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; if (last === 'bgColor') DR.doll.bg = 'color'; dollChanged(); renderDollStage(); }
             if (t.dataset.dcolorpick) { DR.color = t.value; if (DR.sel >= 0) { const L = DR.doll.layers[DR.sel]; L.fill = t.value; L.stroke = L.kind === 'poly' ? (L.w <= 0.5 ? t.value : dDark(t.value, 0.38)) : t.value; dollChanged(); renderDollStage(); } }
             if (t.dataset.dopt) {
                 DR[t.dataset.dopt] = parseFloat(t.value);
