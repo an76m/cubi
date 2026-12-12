@@ -22,9 +22,6 @@ html .sh-take.sh-take:has(> .ht-num), html.an .sh-take.sh-take:has(> .ht-num) { 
 /* 🎁 캡슐기계 · 📅 출석 = 하트 (예전 노란 코인 C) */
 .gc-coin-ico { background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; font-size: 18px !important; }
 .gc-coin { background: none !important; box-shadow: none !important; font-size: 30px !important; }
-.at-front.coin { background: radial-gradient(circle at 35% 30%, #ffffff, #fff1f6 55%, #ffd6e4) !important; border-color: #ffffff !important; color: #9b2c55 !important;
-    box-shadow: 0 0 0 6px rgba(255, 166, 193, .4), 0 0 40px 10px rgba(255, 166, 193, .6), 0 10px 28px rgba(0, 0, 0, .25) !important; }
-.at-coin { width: 96px !important; height: 88px !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 84px !important; }
 /* 💗 하트 계산기 (heartAsk · 사기 전 확인 · 도련 12-08) */
 .ht-calc-dim { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; background: rgba(80, 40, 55, .35); animation: htIn .2s ease both; }
 .ht-calc-dim.out { animation: htOut .3s ease forwards; }

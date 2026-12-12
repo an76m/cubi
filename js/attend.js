@@ -2,7 +2,7 @@
    📅 출석 도장판 : 하루에 한 번 도장을 꾹! (카페 → 매일 → 📅 출석 도장판)
    - 오늘 날짜에만 찍을 수 있어요. 지나간 날은 나중에 찍을 수 없어요.
    - 날마다 도장 그림이 달라요. (날짜로 정해져서 어느 기기에서 봐도 같은 그림)
-   - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 뒤집히다가 앞면 = 💗 +HEART_DAY (12-11 = 10) · 한 달에 두 번 숨은 날 = 💗 +50 (js/heart.js HIDDEN)
+   - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 돌다가 바로 💗 하트 받은 연출 (heartGain) = +HEART_DAY (12-11 = 10) · 한 달에 두 번 숨은 날 = 💗 +50 (js/heart.js HIDDEN)
      숨은 날 = js/heart.js 가 그 사람 씨앗 + 그 달로 계산 (저장 안 해요) · 숨은 날이 있다는 것도 미리 알리지 않아요 (도련 12-08 '몰라야 재밌지' · 도움말 · 안내 글 X · 찾았을 때만 '🎉 숨은 날!')
      그날 도장을 못 찍으면 그날 하트는 놓쳐요 · 하트로 🏪 기본상품점 · 🎁 문방구 캡슐기계(js/gacha.js)
      하트 지갑 = 사용자 설정 (🏠 로그인 없이 = 이 기기 · 숨은 날도 같아요)
@@ -90,13 +90,11 @@
               <div class="at-flip-wrap" id="atFlipWrap" hidden>
                 <div class="at-flip-stage">
                   <div class="at-card" id="atCard">
-                    <div class="at-face at-front" id="atFront"></div>
+                    <div class="at-face at-front"></div>
                     <div class="at-face at-back"><b id="atBackDay"></b><small>말랑달콤</small></div>
                   </div>
                   <div class="at-flip-msg" id="atFlipMsg"></div>
-                  <div class="at-flip-btns" id="atFlipBtns"></div>
                 </div>
-                <canvas class="at-burst" id="atBurst"></canvas>
               </div>`;
             document.body.appendChild(el);
         }
@@ -136,9 +134,8 @@
             atS.y = y; atS.m = m; atRender();
         }
 
-        /* ---------- 📅 도장 꾹 → 칸이 휘리릭 뒤집히다가 앞면 공개 ---------- */
+        /* ---------- 📅 도장 꾹 → 칸이 휘리릭 돌다가 바로 💗 하트 받은 연출 (도련 12-12) ---------- */
         const AT_SPIN_MIN = 2600;                        // 최소 뒤집기 시간 (서버 답이 빨라도 두근두근하게)
-        const AT_MISS = ['오늘도 와 줘서 고마워요 💕', '하트 차곡차곡! 내일 또 만나요 🌙', '오늘의 하트 도착!', '꾹! 오늘도 한 칸 채웠어요'];
         async function atPress() {
             const T = atToday();
             if (atHas(T.y, T.m, T.d) || atS.busy) return;
@@ -152,13 +149,11 @@
             await atFlip(T, atAskCoin());
             atS.busy = false;
         }
-        /* 큰 카드가 빙글빙글 → 서버 답 + 최소 시간이 지나면 천천히 멈추며 앞면 */
+        /* 큰 카드가 빙글빙글 → 서버 답 + 최소 시간이 지나면 닫고 💗 하트 받은 연출 */
         async function atFlip(T, ask) {
-            const wrap = atq('atFlipWrap'), card = atq('atCard'), s = atStamp(T.y, T.m, T.d);
+            const wrap = atq('atFlipWrap'), card = atq('atCard');
             atq('atBackDay').textContent = (T.m + 1) + '월 ' + T.d + '일';
-            atq('atFront').className = 'at-face at-front';
-            atq('atFront').innerHTML = '';
-            atq('atFlipMsg').textContent = '두근두근…'; atq('atFlipBtns').innerHTML = '';
+            atq('atFlipMsg').textContent = '두근두근…';
             card.className = 'at-card'; void card.offsetWidth;
             wrap.hidden = false;
             await atLater(450);                                   // 칸이 커지며 떠오르기
@@ -166,30 +161,14 @@
             const ticks = setInterval(() => atSfx.tick(), 140);
             const [r] = await Promise.all([ask, atLater(AT_SPIN_MIN)]);
             clearInterval(ticks);
-            if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add, after: r.coins };   // 💗 뒤집기가 끝나고 사라지면 = 하트 생기는 연출 (js/heart.js heartGain · 도련 12-11)
-            if (atq('atFlipWrap').hidden) { atGain(); return; }                    // 창을 닫았어요 (📅 달력 화면에서도 · 그 화면을 닫으면 숨어요)
-            const hit = !!(r && r.ok && r.hit), add = r && r.ok ? +r.add || 0 : 0;
-            atq('atFront').classList.add(hit ? 'coin' : 'miss');
-            atq('atFront').innerHTML = hit ? `<span class="at-coin"><i class="ht-h"></i></span><b>하트 +${add}!</b>` : `<em style="--c:${s.c}">${s.e}</em><b>${T.d}일 도장${add ? ` · 💗 +${add}` : ''}</b>`;
-            card.classList.remove('spin'); card.classList.add('land');
-            await atLater(1100);
-            if (hit) {
-                atSfx.win(); atConfetti();
-                atq('atFlipMsg').innerHTML = `🎉 숨은 날! <b>하트 ${add}개</b>를 찾았어요!`;
-                atq('atFlipBtns').innerHTML = `<button class="at-go" type="button" onclick="atToBox()">🎁 문방구 캡슐기계에서 캡슐 뽑기</button>
-                    <button class="at-pop-later" type="button" onclick="atFlipClose()">좋아요</button>`;
-            } else {
-                atSfx.miss();
-                const why = r && r.error === 'login' ? '구글로 로그인하면 하트를 받을 수 있어요'
-                    : r && !r.ok ? '하트를 확인하지 못했어요. 다음에 열면 다시 확인해요' : `💗 하트 ${add}개! ` + AT_MISS[Math.floor(Math.random() * AT_MISS.length)];
-                atq('atFlipMsg').textContent = why;
-                atq('atFlipBtns').innerHTML = `<button class="at-go" type="button" onclick="atFlipClose()">좋아요</button>`;
-            }
+            if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add, after: r.coins };
+            const hit = !!(r && r.ok && r.hit);
+            atFlipClose(hit ? '🎉 숨은 날! 📅 출석 도장' : '📅 출석 도장');   // 돌다가 바로 💗 하트 받은 연출 (js/heart.js heartGain · 도련 12-12 '앞면 공개 화면 영구 삭제')
+            if (r && !r.ok) showMsg(r.error === 'login' ? '구글로 로그인하면 하트를 받을 수 있어요' : '하트를 확인하지 못했어요. 다음에 열면 다시 확인해요');
         }
         function atLater(ms) { return waitMs(ms); }
-        function atFlipClose() { const w = atq('atFlipWrap'); if (w) w.hidden = true; atGain(); }
-        function atGain() { const g = atS.gain; atS.gain = null; if (g && typeof heartGain === 'function') heartGain(g.add, g.after, '📅 출석 도장'); }
-        function atToBox() { atFlipClose(); closeAttend(); if (window.closeCalRoom) closeCalRoom(); if (typeof openGacha === 'function') openGacha(); }
+        function atFlipClose(what) { const w = atq('atFlipWrap'), c = atq('atCard'); if (w) w.hidden = true; if (c) c.className = 'at-card'; atGain(what); }
+        function atGain(what) { const g = atS.gain; atS.gain = null; if (g && typeof heartGain === 'function') heartGain(g.add, g.after, what || '📅 출석 도장'); }
 
         /* 소리 (연출 소리가 꺼져 있으면 조용히 · js/sound.js) */
         function atTone(f, dur, type, vol, at) {
@@ -201,22 +180,8 @@
         }
         const atSfx = {
             stamp() { atTone(160, .18, 'sine', .3); atTone(90, .25, 'triangle', .15, .02); },
-            tick() { atTone(1300 + Math.random() * 400, .05, 'triangle', .06); },
-            win() { [1319, 1568, 2093, 2637].forEach((f, i) => atTone(f, .5, 'triangle', .12, i * .09)); atTone(2637, .8, 'sine', .06, .45); },
-            miss() { atTone(660, .25, 'triangle', .1); atTone(880, .35, 'triangle', .08, .12); }
+            tick() { atTone(1300 + Math.random() * 400, .05, 'triangle', .06); }
         };
-        function atConfetti() {
-            if (calmMotion()) return;
-            const cv = atq('atBurst'), g = cv.getContext('2d'), C = ['#ffd23f', '#ff7aa8', '#6cc4ff', '#9be27a', '#c79bff'];
-            cv.width = innerWidth; cv.height = innerHeight;
-            const ps = Array.from({ length: 120 }, () => ({ x: innerWidth / 2, y: innerHeight * .42, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 4, r: 4 + Math.random() * 5, c: C[Math.floor(Math.random() * C.length)], a: Math.random() * 6 }));
-            let f = 0;
-            (function anim() {
-                g.clearRect(0, 0, cv.width, cv.height);
-                for (const p of ps) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); }
-                if (++f < 150) requestAnimationFrame(anim); else g.clearRect(0, 0, cv.width, cv.height);
-            })();
-        }
 
         function openAttend() {
             if (typeof closeModal === 'function') closeModal('serviceModal');
