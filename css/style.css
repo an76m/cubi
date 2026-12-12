@@ -584,11 +584,15 @@
         .dr-shape { display: block; margin-top: 4px; } .dr-shape > b { display: block; font-size: 12px; font-weight: 600; color: #7a5a68; }   /* 📐 얼굴 · 몸 비율 (도련 12-12) */
         .doll-room .range input { flex: 1; min-width: 0; accent-color: var(--primary-accent); }
         .doll-room .range span { width: 44px; text-align: right; font-size: 12px; color: #888; font-variant-numeric: tabular-nums; }
-        .dr-layers { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
-        .dr-layer { display: flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; text-align: left; padding: 4px 8px; border-radius: 10px; border: 1.5px solid #eee; background: #fff; cursor: pointer; }
+        .dr-layer { display: flex; align-items: center; gap: 1px; padding: 2px 4px 2px 2px; border-radius: 10px; border: 1.5px solid #eee; background: #fff; }   /* 🗂 dollcraft 레이어 줄 (12-12) */
         .dr-layer.on { border-color: #3d8bff; background: #eef5ff; }
-        .dr-layer i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); flex-shrink: 0; }
-        .dr-layer small { color: #aaa; margin-left: auto; }
+        .dr-layer.off .dr-lname { opacity: .45; }
+        .dr-lname { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; text-align: left; padding: 3px 6px; border: 0; background: none; cursor: pointer; white-space: nowrap; overflow: hidden; }
+        .dr-lname i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); flex-shrink: 0; }
+        .dr-lname small { color: #aaa; margin-left: auto; }
+        .dr-li { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 11px; cursor: pointer; flex-shrink: 0; }
+        .dr-li:hover { background: rgba(0,0,0,.07); }
+        .dr-layers { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
         .dr-text { width: 100%; text-align: left; font-weight: normal; }
         .dr-record { margin: 0; font-size: 13px; color: #555; }
         .dr-done-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }

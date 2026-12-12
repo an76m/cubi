@@ -885,19 +885,15 @@
             }
             h += grp('도우미', `<div class="chips"><button type="button" class="chip" data-daction="undo">↩ 되돌리기</button><button type="button" class="chip" data-daction="redo">↪ 다시</button>
                 ${DR.drawing && DR.drawing.type === 'pen' ? '<button type="button" class="chip" data-daction="line">✔ 열린 채로 끝내기 (Enter)</button><button type="button" class="chip" data-daction="cancel">✖ 그리던 것 취소</button>' : ''}</div>`);
-            const L = DR.sel >= 0 ? DR.doll.layers[DR.sel] : null;
-            if (L) {
-                h += grp(`고른 조각: ${L.name || '이름 없음'} (${{ poly: '채운 조각', line: '선', brush: '붓', vec: L.closed ? '닫힌 벡터' : '열린 벡터' }[L.kind]})`,
-                    `<div class="chips"><button type="button" class="chip" data-dlayer="up">⬆ 앞으로</button><button type="button" class="chip" data-dlayer="down">⬇ 뒤로</button>
-                    <button type="button" class="chip" data-dlayer="dup">📄 복제</button>
-                    <button type="button" class="chip" data-dlayer="hide">${L.hidden ? '👁 보이기' : '🙈 숨기기'}</button><button type="button" class="chip" data-dlayer="lock">${L.lock ? '🔓 잠금 풀기' : '🔒 잠그기'}</button><button type="button" class="chip" data-dlayer="del">🗑 지우기</button></div>`,
-                    '위 🎨 벡터 스타일을 바꾸면 고른 조각에 바로 적용돼요.');
-            }
             /* 이 단계에서 그린 조각 목록 */
             const slots = st.id === 'hair' ? ['back', 'hair'] : [st.slot];
             const mine = DR.doll.layers.map((Lx, i) => [Lx, i]).filter(([Lx]) => slots.includes(Lx.slot));
             h += grp(`이 단계 조각 (${mine.length})`, `<div class="chips" style="margin-bottom:6px"><button type="button" class="chip" data-daction="newvec">＋ 새 벡터 조각</button></div>` + (mine.length
-                ? `<div class="dr-layers">${mine.slice().reverse().map(([Lx, i]) => `<button type="button" class="dr-layer${i === DR.sel ? ' on' : ''}" data-dselect="${i}"><i style="background:${Lx.kind === 'poly' || (Lx.kind === 'vec' && !Lx.nf) ? Lx.fill : Lx.stroke}"></i>${Lx.name || '조각'} <small>${(Lx.nodes || Lx.pts).length}점${Lx.hidden ? ' · 숨김' : ''}${Lx.lock ? ' · 🔒' : ''}</small></button>`).join('')}</div>`
+                ? `<div class="dr-layers">${mine.slice().reverse().map(([Lx, i]) => {   // 🗂 조각 줄 = dollcraft 레이어 줄처럼 (이름 + 아이콘 단추 · 도련 12-12 · 📄 복제 · 🔒 잠금은 앱에만)
+                    const ib = (act, ic, t) => `<button type="button" class="dr-li" data-dlayer="${act}" data-dli="${i}" title="${t}">${ic}</button>`;
+                    return `<div class="dr-layer${i === DR.sel ? ' on' : ''}${Lx.hidden ? ' off' : ''}"><button type="button" class="dr-lname" data-dselect="${i}"><i style="background:${Lx.kind === 'poly' || (Lx.kind === 'vec' && !Lx.nf) ? Lx.fill : Lx.stroke}"></i>${Lx.name || '조각'} <small>${(Lx.nodes || Lx.pts).length}점</small></button>`
+                        + ib('hide', Lx.hidden ? '🚫' : '👁', '보이기/숨기기') + ib('up', '▲', '앞으로') + ib('down', '▼', '뒤로') + ib('dup', '📄', '복제') + ib('lock', Lx.lock ? '🔒' : '🔓', Lx.lock ? '잠금 풀기' : '잠그기') + ib('del', '✕', '지우기') + `</div>`;
+                }).join('')}</div><p class="dr-note">위 🎨 벡터 스타일을 바꾸면 고른 조각에 바로 적용돼요.</p>`
                 : '<p class="dr-note">아직 그린 조각이 없어요. 부품을 고르고 펜으로 점을 찍어 보세요!</p>'));
             return h;
         }
@@ -1093,7 +1089,7 @@
                 dollChanged(); renderDollRoom(); return;
             }
             if (ds.daction === 'cancel') { DR.drawing = null; DR.vdrag = null; renderDollRoom(); return; }
-            if (ds.dlayer) { dollLayerAction(ds.dlayer); return; }
+            if (ds.dlayer) { if (ds.dli) DR.sel = +ds.dli; dollLayerAction(ds.dlayer); return; }
             if (ds.dselect) { DR.sel = +ds.dselect; DR.tool = 'select'; renderDollRoom(); return; }
             if (ds.ddone === 'save') { dollSaveToList(true); return; }
             if (ds.ddone === 'photo') { dollSavePhoto(); return; }
