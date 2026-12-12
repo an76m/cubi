@@ -114,6 +114,16 @@
         <rect x="47.2" y="50" width="5.6" height="10" rx="2.8" fill="#f5d27a" stroke="#a87524" stroke-width="1"/>
         <circle cx="47.5" cy="52.5" r="1.4" fill="#fff" opacity=".8"/></svg>`;
     /* 💗 n 한 벌 = 하트 + 숫자 (👛 지갑 · 🏪 기본상품점 같이 · 모양 = css/heart.css .ht-num · 도련 12-12) */
+    /* 📅 그날 출석 도장으로 받은 하트 수 = 숨은 날 HIDDEN · 아니면 DAY (도련 12-12 · 드라이브에 따로 안 적어요 · 지갑 씨앗 + 그 달로 계산 · 지갑이 없으면 DAY) */
+    const HD_MEMO = new Map();
+    function heartDayOf(y, m, d) {                                              // m = 0 ~ 11
+        const w = wLoad(); if (!w) return DAY;
+        const ym = y + '-' + String(m + 1).padStart(2, '0'), k = w.s + '|' + ym;
+        if (!HD_MEMO.has(k)) HD_MEMO.set(k, hiddenDays(w.s, ym));
+        return HD_MEMO.get(k).includes(d) ? HIDDEN : DAY;
+    }
+    /* 💗 출석 도장 = 하트 테두리 + 그날 받은 하트 수 (도련 12-12 시안 · 모양 = css/heart.css .ht-stamp · 📅 달력 · 출석 도장판 같이) · 크기 = 감싼 칸의 font-size */
+    const heartStampHtml = n => `<span class="ht-stamp"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.4C5.6 15.7 2.2 12.4 2.2 8.2a4.9 4.9 0 0 1 9.8-1.4a4.9 4.9 0 0 1 9.8 1.4c0 4.2-3.4 7.5-9.8 12.2z"/></svg><b>${n}</b></span>`;
     const heartNum = n => `<span class="ht-num"><i class="ht-h"></i><b class="ht-n">${n}</b></span>`;
     /* ---------- 💗 보이기 : ⏻ 옆 알약 ---------- */
     function pill() {
@@ -228,7 +238,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 
-    Object.assign(window, { heartNum, heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartGain, heartNow: () => HT.n });
+    Object.assign(window, { heartNum, heartDayOf, heartStampHtml, heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartGain, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

@@ -17,6 +17,7 @@
 
         function atYm(y, m) { return y + '-' + String(m + 1).padStart(2, '0'); }
         function atToday() { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() }; }
+        function atStampHtml(y, m, d) { return window.heartStampHtml ? heartStampHtml(heartDayOf(y, m, d)) : '💗'; }   // 💗 도장 = 하트 + 그날 받은 하트 수 (js/heart.js · 도련 12-12 · 📅 달력도 이것)
         function atStamp(y, m, d) { const i = (y * 372 + m * 31 + d) * 7 % AT_STAMPS.length; return { e: AT_STAMPS[i], c: AT_COLORS[(y + m * 3 + d) % AT_COLORS.length] }; }
 
         /* ---------- 저장 ---------- */
@@ -109,9 +110,9 @@
             for (let d = 1; d <= last; d++) {
                 const isT = y === T.y && m === T.m && d === T.d;
                 const fut = y > T.y || (y === T.y && (m > T.m || (m === T.m && d > T.d)));
-                const s = atStamp(y, m, d), has = atHas(y, m, d);
+                const has = atHas(y, m, d);
                 h += `<span class="at-cell${isT ? ' at-today' : ''}${fut ? ' at-fut' : ''}${has ? ' at-on' : ''}${has && pop && isT ? ' at-pop' : ''}"><i>${d}</i>`
-                    + (has ? `<em style="--c:${s.c}">${s.e}</em>` : '') + '</span>';
+                    + (has ? `<em>${atStampHtml(y, m, d)}</em>` : '') + '</span>';
             }
             atq('atGrid').innerHTML = h;
             const cnt = (atS.d[atYm(y, m)] || []).length;
@@ -214,4 +215,4 @@
         };
         /* 📅 달력 화면 (js/calroom.js · 도련 10-31) : 이 도장판의 버튼 · 숫자 · 뒤집기를 달력 화면으로 옮겨 그대로 써요 */
         window.attendPrep = () => { atBuild(); atS.d = atRead(); const T = atToday(); atS.y = T.y; atS.m = T.m; atRender(); return atq('attendRoom'); };
-        window.attendInfo = (y, m) => ({ days: (atS.d[atYm(y, m)] || []).slice(), stamp: d => atStamp(y, m, d) });
+        window.attendInfo = (y, m) => ({ days: (atS.d[atYm(y, m)] || []).slice(), stamp: d => atStampHtml(y, m, d) });   // 📅 달력 (js/calroom.js) = 같은 하트 도장

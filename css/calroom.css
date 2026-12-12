@@ -27,7 +27,7 @@ button.cr-c:hover { background: #f4eefe; }
 .cr-c.fut .cr-n { opacity: .55; }
 .cr-c.today { box-shadow: inset 0 0 0 3px #e2557f; }
 .cr-c.today .cr-n { left: 4px; padding: 0 7px; border-radius: 999px; background: #e2557f; color: #fff !important; opacity: 1; }
-.cr-stamp { position: absolute; right: 6px; bottom: 6px; width: 36px; height: 36px; border-radius: 50%; border: 2.4px solid var(--c); display: grid; place-items: center; font-size: 19px; font-style: normal; rotate: -12deg; background: rgba(255, 255, 255, .75); }
+.cr-stamp { position: absolute; right: 6px; bottom: 6px; font-size: 42px; font-style: normal; rotate: -12deg; line-height: 0; }   /* 💗 하트 도장 (css/heart.css .ht-stamp · 도련 12-12) */
 .cr-per { position: absolute; left: 0; right: 0; bottom: 0; height: 11px; background: #f7a3b8; }
 .cr-per.s { left: 6px; border-radius: 6px 0 0 6px; } .cr-per.e { right: 6px; border-radius: 0 6px 6px 0; } .cr-per.s.e { border-radius: 6px; }
 .cr-per.pre { height: 5px; bottom: 3px; background: repeating-linear-gradient(90deg, #f7a3b8 0 8px, transparent 8px 13px); }

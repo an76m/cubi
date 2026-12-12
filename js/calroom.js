@@ -70,7 +70,7 @@
                 if (p || pp) { const [a, b] = run(mk); bar = `<i class="cr-per${pp ? ' pre' : ''}${!a || c === 0 ? ' s' : ''}${!b || c === 6 ? ' e' : ''}"></i>`; }
                 else if (fe) bar = `<i class="cr-fe${mk === 'ov' ? ' ov' : ''}" title="${mk === 'ov' ? '배란 예정일' : '가임기 예상'}"></i>`;
                 const flag = dd[k] ? `<span class="cr-flag">${dd[k][0].e || '⭐'} ${htmlEsc(dd[k][0].n)}${dd[k].length > 1 ? ' +' + (dd[k].length - 1) : ''}</span>` : '';
-                const st = at.days.includes(d) ? (s => `<em class="cr-stamp" style="--c:${s.c}">${s.e}</em>`)(at.stamp(d)) : '';
+                const st = at.days.includes(d) ? `<em class="cr-stamp">${at.stamp(d)}</em>` : '';   // 💗 하트 도장 (js/attend.js · heart.js heartStampHtml)
                 h += `<button type="button" class="cr-c${c === 0 ? ' sun' : c === 6 ? ' sat' : ''}${k === tk ? ' today' : ''}${k === C.sel ? ' sel' : ''}${k > tk ? ' fut' : ''}" style="${box}" onclick="crPick('${k}')"><span class="cr-n">${d}</span>${C.sym(k) ? '<i class="cr-sym"></i>' : ''}${bar}${flag}${st}</button>`;
             }
             crq('crGrid').innerHTML = h;

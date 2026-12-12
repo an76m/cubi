@@ -1175,9 +1175,7 @@
         .at-fut { background: #fdf6f2; } .at-fut i { opacity: .45; }
         .at-today { box-shadow: 0 0 0 2px #f39a7e inset; } .at-today i { color: #e2667a; font-weight: bold; }
         .at-on i { position: absolute; top: -3px; left: 0; font-size: 9px; opacity: .7; }
-        .at-cell em { --c: #e8546e; font-style: normal; width: 88%; height: 88%; border-radius: 50%; display: grid; place-items: center;
-            font-size: clamp(15px, 5.2vw, 22px); border: 2.5px solid var(--c); background: color-mix(in srgb, var(--c) 14%, #fff);
-            box-shadow: 0 0 0 2px #fff inset; transform: rotate(-12deg); }
+        .at-cell em { font-style: normal; font-size: 30px; line-height: 0; transform: rotate(-12deg); }   /* 💗 하트 도장 (css/heart.css .ht-stamp · 도련 12-12) */
         .at-pop em { animation: atStamp .55s cubic-bezier(.3,1.6,.5,1) both; }
         @keyframes atStamp { 0% { transform: scale(2.4) rotate(-30deg); opacity: 0; } 60% { transform: scale(.88) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-12deg); } }
         .at-count { margin-top: 10px; text-align: center; font-size: 14px; }
