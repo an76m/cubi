@@ -149,7 +149,7 @@
                     fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'),
                     w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0.05, 1], 1),
                     pat: DOLL_PATS.includes(L.pat) ? L.pat : 'none', patColor: dollColor(L.patColor, '#ffffff'),
-                    name: dollText(L.name, 12), hidden: !!L.hidden
+                    name: dollText(L.name, 12), hidden: !!L.hidden, nf: !!L.nf, ns: !!L.ns   // 🎨 nf = 채우기 없음 · ns = 선 없음 (도련 12-12 벡터 스타일)
                 });
             });
             const mo = d.motion && typeof d.motion === 'object' ? d.motion : {};
@@ -690,10 +690,10 @@
                     ? `<circle data-li="${i}" cx="${L.pts[0][0]}" cy="${L.pts[0][1]}" r="${L.w / 2}" fill="${L.stroke}"${op}/>`
                     : `<polyline data-li="${i}" points="${pts}" fill="none" stroke="${L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"${op}/>`;
             }
-            if (L.kind === 'line') return `<path data-li="${i}" d="${dollLayerPath(L.pts, false)}" fill="none" stroke="${L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"${op}/>`;
+            if (L.kind === 'line') return `<path data-li="${i}" d="${dollLayerPath(L.pts, false)}" fill="none" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"${op}/>`;
             let fill = L.fill;
             if (L.pat !== 'none') { const id = `${pfx}-lp${i}`; defs.push(dollPatternDef(id, { color: L.fill, pat: L.pat, patColor: L.patColor, patSize: 1 })); fill = `url(#${id})`; }
-            return `<path data-li="${i}" d="${dollLayerPath(L.pts, true)}" fill="${fill}" stroke="${L.stroke}" stroke-width="${L.w}" stroke-linejoin="round"${op}/>`;
+            return `<path data-li="${i}" d="${dollLayerPath(L.pts, true)}" fill="${L.nf ? 'none' : fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linejoin="round"${op}${L.nf ? ' pointer-events="visibleStroke"' : ''}/>`;
         }
 
         const DOLL_BGS = pfx => ({
