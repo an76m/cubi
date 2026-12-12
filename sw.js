@@ -3,7 +3,7 @@
      1) version.txt (사이트 맨 위 · 숫자 한 줄 · 예 20261009-1238) 를 늘 새로 물어봐요 (몇십 바이트)
      2) 기기 보관함(코드 보관함 = 'malang-code-<버전>')이 그 버전과 같으면 → 깃허브에 묻지 않고 보관함에서 바로 열어요 (코드 126개를 다시 묻지 않아요)
         다르거나 없으면 → 깃허브에서 새 첫 화면을 받아 열고 · 조금 뒤 뒤에서 새 보관함을 만들어요 (다 받은 뒤에만 바꾸고 · 하나라도 못 받으면 안 바꿔요)
-     3) 보관함에서 열었어도 뒤에서 첫 화면이 바뀌었는지 한 번 더 물어봐요 (같으면 304 · 몇 바이트) (version.txt 를 빼먹고 올려도 다음 열 때 새것 · 갇히지 않게)
+     3) 확인은 version.txt 하나뿐 (도련 12-12 · 예전 '첫 화면 한 번 더 확인' 안전망은 뺐어요 : 버전 · 지문은 도련 PC 올리기 bat 이 늘 같이 찍어서 버전만 보면 돼요)
    ▶ 📄 파일 주소의 ?v= = 그 파일 내용의 지문 (도구/버전찍기/ai_stamp.py · 1442) : 새 버전이어도 지문이 같은 파일은 이 기기 것을 그대로 (새 보관함에 옮겨 담아요) · 바뀐 파일만 깃허브에서
    ▶ 쓰는 동안 : 아무것도 확인하지 않아요 · 보관함 안의 파일(?v= 붙은 코드 · 그림)만 꺼내 줘요 · 일기 · 드라이브 · 스티커 그림은 보관하지 않아요 (늘 원래대로)
    ▶ 🚨 비상구 : version.txt 에 'off' 라고 쓰면 모든 기기가 보관함을 지우고 예전처럼 깃허브에서 바로 열어요 · 설정의 '브라우저 저장 지우기'도 보관함 · 서비스 워커를 지워요
@@ -44,10 +44,9 @@ self.addEventListener('message', e => {
     if (e.data && e.data.dash && e.ports[0]) dashLoad().then(d => e.ports[0].postMessage(d)).catch(() => {});
     if (e.data && e.data.upd && e.ports[0]) updRead().then(L => e.ports[0].postMessage({ log: L, building, sw: SW_V })).catch(() => {});
 });
-const SW_V = '1664';                                              // 🔄 이 워커 판 (고치면 올려요 · 상황판에 보여요)
+const SW_V = '1760';                                              // 🔄 이 워커 판 (고치면 올려요 · 상황판에 보여요)
 const BASE = new URL('./', self.location).href;                 // 사이트 맨 위
 const INDEX_KEY = BASE + 'index.html';
-const checkIndex = () => gh(INDEX_KEY, { cache: 'no-cache' });   // 🛟 안전망 = 바뀌었는지만 (같으면 304 · 몇 바이트 · 1442 : 예전엔 열 때마다 첫 화면 100KB 를 통째로) · 깃허브 중간 서버 때문에 늦어도 10분
 const freshIndex = () => gh(INDEX_KEY + '?t=' + Date.now(), { cache: 'no-store' });   // 첫 화면은 늘 깃허브 원본에서 (도련 11-12 : 기기 보관 · 중간 서버(CDN) 10분 보관을 모두 건너뛰어요)
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -121,7 +120,6 @@ async function openPage(e) {
         const r = await cachedIndex(have);
         if (r) {
             updLog({ k: 'open', want, have, how: 'cache' });
-            e.waitUntil(checkIndex().then(x => x.ok ? x.text() : '').then(t => { const m = VER_RE.exec(t); if (m && m[1] !== have) return build(t); }).catch(() => {}));   // 🛟 첫 화면이 바뀌었으면 다음 열 때 새것
             return r;
         }
     }
