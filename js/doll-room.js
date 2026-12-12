@@ -277,12 +277,12 @@
         function renderDollStage() {
             const host = document.getElementById('drDoll');
             const still = easyTouch() || !!DR.touch || !!DR.drag;          // 만지는 중엔 가만히
-            const sid = DOLL_STEPS[DR.step].id, isBase = sid === 'base', bare = sid === 'skin' || isBase;   // 🧍 체형·피부 = 몸 · 피부 · 속옷만 (12-12) · 🧸 기본몸 = 몸만 (속옷 · 명암 없이 · 12-13)
+            const sid = DOLL_STEPS[DR.step].id, isBase = sid === 'base', bare = sid === 'skin' || isBase;   // 🧍 체형·피부 = 몸 · 피부만 (12-12 · 속옷 그림은 12-13 영구삭제) · 🧸 기본몸 = 몸만 (명암 없이 · 12-13)
             let D = DR.react && !bare ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
             if (isBase) D = Object.assign({}, D, { lineColor: DOLL_MANNEQUIN.lineColor, lineW: DOLL_MANNEQUIN.lineW, skin: DOLL_MANNEQUIN.skin });   // 기본몸 = 피부 · 선 처음 그대로
             if (isBase && !DR.pick) D = Object.assign({}, D, { base: { lw: 3, iw: 3, parts: {} } });   // 처음 = 백지
             if (bare) D = Object.assign({}, D, { hairBack: 'none', hairFront: 'none', top: 'none', bottom: 'none', dress: 'none', shoes: 'none', acc: {}, layers: [], paint: [], patch: [], hairPaint: [] });
-            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: easyTouch() || isBase, bare, baseEdit: isBase, noInner: isBase, noShade: isBase });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
+            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: easyTouch() || isBase, bare, baseEdit: isBase, noShade: isBase });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
             const svg = document.getElementById('drSvg');
             drawOverlay();
         }
@@ -570,7 +570,6 @@
                 case 'skin':
                     h += `<p class="dr-intro">맨몸 인형돌에서 시작해요. 피부색부터 골라 주세요.</p>`;
                     h += grp('피부색', colorsD('skin', SKIN_SW), '첫 번째 색이 기본 피부색이에요.');
-                    h += grp('속옷 색', colorsD('inner', ['#fdbed1'].concat(CLOTH_SW)));
                     h += grp('✏️ 선화', `<b class="dr-sub">외곽선 색상</b>${colorsD('lineColor', ['#764e47', '#4a2e2b', '#2e221f', '#8a5a3c', '#c26a7a'])}<label class="dr-shape"><b>선 두께</b>${rangeD('lineW', 1, 6, 0.2, 'px')}</label>`, '첫 번째 색 · 3.2px = 처음 모습');   // ✏️ dollcraft 선화 (음영은 뺐어요 · 도련 12-12)
                     h += grp('배경 색', colorsD('bgColor', ['#ffffff', '#fff0f5', '#fdf3e7', '#eef7ff', '#effaf3', '#f4efff']), '오른쪽 끝 = 직접 고르기 · 처음 = 흰색');   // 🎨 (도련 12-12 · 무늬 배경 대신 색)
                     {   /* 📐 얼굴 · 몸 비율 (도련 12-12 · js/doll-render.js DOLL_SHAPE 범위 · 1.00 = 처음 모습) */
@@ -680,7 +679,7 @@
             if (q && DR.deco === 'patch') h += grp(`고른 것: ${PATCH_NAMES[q.k]}`, `<span class="dr-note">크기</span>${rangeX('patch-s', 0.4, 3, 0.05, q.s, Math.round(q.s * 100) + '%')}<span class="dr-note">돌리기</span>${rangeX('patch-r', -180, 180, 5, q.r, q.r + '°')}
                 <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dpatchact="del">🗑 떼기</button><button type="button" class="chip" data-dpatchact="dup">📄 하나 더</button></div>`, '위의 색을 누르면 고른 것 색도 바뀌어요.');
             h += grp(`꾸민 것 (칠 ${D.paint.length} · 붙임 ${D.patch.length})`, `<div class="chips"><button type="button" class="chip" data-ddecoclear="paint">🧽 칠한 것 모두 지우기</button><button type="button" class="chip" data-ddecoclear="patch">🧷 붙인 것 모두 떼기</button></div>`,
-                D.top === 'none' && D.bottom === 'none' && D.dress === 'none' ? '옷을 안 입었으면 속옷 위에 칠해져요. ⑤ 옷에서 먼저 옷을 골라 보세요.' : '');
+                D.top === 'none' && D.bottom === 'none' && D.dress === 'none' ? '옷 위에만 칠해져요. ⑥ 옷에서 먼저 옷을 골라 보세요.' : '');
             return h;
         }
 
@@ -827,7 +826,7 @@
             base.bg = D.bg;
             const frames = [dollClone(base)];
             const step = keys => { const f = dollClone(frames[frames.length - 1]); keys.forEach(k => { f[k] = dollClone(D[k]); }); frames.push(f); };
-            step(['skin', 'inner']);
+            step(['skin']);
             step(['eyes', 'eyeColor', 'brows', 'mouth']);
             step(['hairBack', 'hairFront', 'hairColor']);
             step(['blush', 'blushA', 'lip', 'lipA', 'shadow', 'shadowA', 'lashes', 'freckles']);

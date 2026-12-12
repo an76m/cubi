@@ -18,7 +18,7 @@
             v: 2, name: '', by: '',
             skin: '#fdead9', eyes: 'basic', eyeColor: '#8c564c', brows: 'basic', mouth: 'cat',
             blush: '#ff8fa3', blushA: 0, lip: '#ff5c7a', lipA: 0, shadow: '#c9a7ff', shadowA: 0, lashes: false, freckles: false,
-            hairBack: 'none', hairFront: 'none', hairColor: '#7a4b3a', inner: '#fdbed1',
+            hairBack: 'none', hairFront: 'none', hairColor: '#7a4b3a',
             hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTip: '#f5a3c0', hairTipA: 0,      // 💇 미용실 : 자른 높이(바탕 그림 칸) · 기른 정도 · 빗질 · 끝 물들이기
             top: 'none', bottom: 'none', dress: 'none', shoes: 'none',
             acc: { bow: false, headband: false, crown: false, glasses: false, beret: false, flower: false, tie: false },
@@ -122,7 +122,7 @@
             top: ['none', 'tee', 'blouse', 'shirt', 'hoodie', 'cardigan'], bottom: ['none', 'skirt', 'suspender', 'pants'],
             dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots'], bg: ['color', 'dots', 'sky', 'check', 'room', 'none']
         };
-        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'inner', 'hairTip', 'bgColor', 'lineColor'];
+        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'hairTip', 'bgColor', 'lineColor'];
         const DOLL_NUMS = { blushA: [0, 1], lipA: [0, 1], shadowA: [0, 0.8], hairCut: [200, 1844], bangCut: [200, 1844], hairGrow: [0.5, 2.5], hairSway: [-1, 1], hairTipA: [0, 1], lineW: [1, 6] };
         const DOLL_STAMPS = ['heart', 'star', 'dot', 'flower', 'sparkle'];
         const DOLL_PATCHES = ['button', 'heart', 'star', 'bow', 'lace', 'pocket', 'flower'];
@@ -513,33 +513,19 @@
             /* ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께) : 처음 값이면 바탕 그림 그대로 */
             const lineCol = c => D.lineColor === DOLL_MANNEQUIN.lineColor ? skin(c) : dToneFrom(c, DOLL_MANNEQUIN.lineColor, D.lineColor);
             const skinArt = name => art(name, skin);
-            const inner = name => art(name, c => dRecolor(c, DOLL_MANNEQUIN.inner, D.inner));
-            function innerWear(part) {
-                const ln = dDark(D.inner, 0.3);
-                return (part === 'top' ? '' : inner('bottom')) + (part === 'bottom' ? '' : inner('top') +
-                    `<path d="M300 990 Q426 1000 552 990" fill="none" stroke="${ln}" stroke-width="3" opacity=".7"/>` +
-                    `<path d="M426 764 C410 750 396 754 398 766 C400 778 414 776 426 768 C438 776 452 778 454 766 C456 754 442 750 426 764Z" fill="${dLight(D.inner, 0.2)}" stroke="${ln}" stroke-width="2.5"/>` +
-                    `<path d="M426 768 Q420 780 414 792 M426 768 Q432 780 438 792" fill="none" stroke="${ln}" stroke-width="3" stroke-linecap="round"/>` +
-                    `<path d="M420 930 Q426 946 432 930" fill="none" stroke="${dTone('#d9a593', D.skin)}" stroke-width="3" stroke-linecap="round"/>`);
-            }
-
             /* ---------- 얼굴 ---------- */
             const EYE_INK = '#3d1911';
-            const EYE_SKIN = ['#f6c7b2', '#d08a81', '#fde1ce', '#fdead9'];
-            const eyeArt = clip => art('eyes', c => EYE_SKIN.includes(c) ? dTone(c, D.skin) : dRecolor(c, DOLL_MANNEQUIN.eyeColor, D.eyeColor), clip);
-            const clipRect = (id, x, y, w, h) => { defs.push(`<clipPath id="${pfx}-${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`); return `${pfx}-${id}`; };
             const arcEye = s => { const P = p => s < 0 ? p : dMx(p); return `<path d="M${dPt(P([262, 488]))} Q${dPt(P([314, 430]))} ${dPt(P([370, 482]))}" fill="none" stroke="${EYE_INK}" stroke-width="10" stroke-linecap="round"/><path d="M${dPt(P([264, 486]))} l${s * 18} -8" stroke="${EYE_INK}" stroke-width="7" stroke-linecap="round"/>`; };
             function eyes() {
                 const star = (x, y, r) => `<path d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="#fff"/>`;
                 const heart = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 8 C-14 -2 -11 -14 0 -7 C11 -14 14 -2 0 8Z" fill="#ff5c8a" stroke="#fff" stroke-width=".6"/>`;
                 switch (D.eyes) {
-                    case 'sparkle': return eyeArt() + star(302, 452, 20) + star(526, 452, 20) + `<circle cx="340" cy="500" r="6" fill="#fff"/><circle cx="564" cy="500" r="6" fill="#fff"/>`;
-                    case 'heart': return eyeArt() + heart(322, 482, 2.4) + heart(530, 482, 2.4);
+                    case 'sparkle': return star(302, 452, 20) + star(526, 452, 20) + `<circle cx="340" cy="500" r="6" fill="#fff"/><circle cx="564" cy="500" r="6" fill="#fff"/>`;
+                    case 'heart': return heart(322, 482, 2.4) + heart(530, 482, 2.4);
                     case 'smile': return arcEye(-1) + arcEye(1);
-                    case 'wink': return eyeArt(clipRect('wk', 426, 380, 300, 200)) + arcEye(-1);
-                    case 'sleepy': return eyeArt(clipRect('sl', 200, 462, 460, 120)) +
-                        both(s => { const P = p => s < 0 ? p : dMx(p); return `<path d="M${dPt(P([254, 466]))} Q${dPt(P([314, 452]))} ${dPt(P([376, 464]))}" fill="none" stroke="${EYE_INK}" stroke-width="10" stroke-linecap="round"/>`; });
-                    default: return eyeArt();
+                    case 'wink': return arcEye(-1);
+                    case 'sleepy': return both(s => { const P = p => s < 0 ? p : dMx(p); return `<path d="M${dPt(P([254, 466]))} Q${dPt(P([314, 452]))} ${dPt(P([376, 464]))}" fill="none" stroke="${EYE_INK}" stroke-width="10" stroke-linecap="round"/>`; });
+                    default: return '';                                                // 기본 눈 = 예전 그림 영구삭제 (도련 12-13 · 새로 그려 넣을 자리)
                 }
             }
             function brows() {
@@ -549,7 +535,7 @@
                     case 'none': return '';
                     case 'worried': return br('M288 370 Q322 360 354 342', 9);
                     case 'strong': return br('M284 350 Q322 348 358 370', 12);
-                    default: return art('brows', c => dRecolor(c, '#6e3f36', col));
+                    default: return '';                                                // 기본 눈썹 = 예전 그림 영구삭제 (도련 12-13)
                 }
             }
             function mouth() {
@@ -559,7 +545,7 @@
                     case 'open': return `<path d="M400 543 Q426 550 452 543 Q448 584 426 586 Q404 584 400 543Z" fill="${lipMix('#c84b5c')}" stroke="#9c4a48" stroke-width="4" stroke-linejoin="round"/><path d="M410 570 Q426 560 442 570 Q436 583 426 584 Q416 583 410 570Z" fill="#ff9aae"/>`;
                     case 'o': return `<ellipse cx="426" cy="558" rx="11" ry="14" fill="${lipMix('#c84b5c')}" stroke="#9c4a48" stroke-width="4"/>`;
                     case 'pout': return `<path d="M410 553 Q418 541 426 550 Q434 541 442 553 Q426 568 410 553Z" fill="${lipMix('#e8667e')}" stroke="#b44a5c" stroke-width="3" stroke-linejoin="round"/>`;
-                    default: return (D.lipA > 0 ? `<ellipse cx="426" cy="555" rx="15" ry="6" fill="${D.lip}" opacity="${dN(D.lipA * 0.7)}" filter="url(#${pfx}-soft)"/>` : '') + art('mouth', c => dTone(dMix(c, '#9c4a48', 0.35), D.skin));
+                    default: return (D.lipA > 0 ? `<ellipse cx="426" cy="555" rx="15" ry="6" fill="${D.lip}" opacity="${dN(D.lipA * 0.7)}" filter="url(#${pfx}-soft)"/>` : '');   // 기본 입 = 예전 그림 영구삭제 (도련 12-13) · 립 색만
                 }
             }
             function eyeMakeup() {                                              // 👀 눈 둘레 화장 (섀도 · 속눈썹) = 눈과 같이 움직여요
@@ -813,7 +799,7 @@
                 return `<path d="M410 664 L442 664 L436 690 L416 690Z" fill="${c}" stroke="${ln}" stroke-width="4" stroke-linejoin="round"/><path d="M416 690 L436 690 L452 810 L426 840 L400 810Z" fill="${c}" stroke="${ln}" stroke-width="4" stroke-linejoin="round"/>`;
             }
 
-            return { skinArt, innerWear, eyes, brows, mouth, makeup, eyeMakeup, hairFront, hairBack, hood, topWear, sleeves, outfitSleeve, bottomWear, straps, dressWear, shoes, accessories, glasses, tie, fillOf };
+            return { skinArt, eyes, brows, mouth, makeup, eyeMakeup, hairFront, hairBack, hood, topWear, sleeves, outfitSleeve, bottomWear, straps, dressWear, shoes, accessories, glasses, tie, fillOf };
         }
 
         /* ---------- 직접 그린 조각 (어려움 버전) ---------- */
@@ -902,7 +888,6 @@
                 mouth: s => (!s || (F.mouthS === 1 && !F.mouthY)) ? s : `<g transform="translate(426 ${dN(555 + PXA(F.mouthY))}) scale(${F.mouthS}) translate(-426 -555)">${s}</g>`
             };
             if (opts.bare) Object.assign(P, { eyes: () => '', brows: () => '', mouth: () => '', makeup: () => '', eyeMakeup: () => '', glasses: () => '' });   // 🧍 체형·피부 단계 = 몸 · 피부만
-            if (opts.noInner) P.innerWear = () => '';                                    // 🧸 기본몸 단계 = 속옷 없이 (12-13)
             const SH = !opts.noShape && dollShapeOn(D) ? D.shape : null;                            // 📐 얼굴 · 몸 비율 (뼈대 배율 · 뼈대 그림 길로)
             const rig = !!opts.pose || !!SH || (MO.s === 'custom' && MK.length >= 2 && liveOK);      // 🦴 직접 만든 움직임 (또는 편집기의 정지 포즈 미리보기 · 📐 비율)
             const rigLive = rig && liveOK && !opts.pose;
@@ -983,7 +968,6 @@
                 const poly = (id, pts) => { defs.push(`<clipPath id="${pfx}-${id}"><polygon points="${pts.map(dPt).join(' ')}"/></clipPath>`); return id; };
                 const SIDE = s => s < 0 ? [-100, 426] : [426, 1000], K = s => s < 0 ? 'L' : 'R';
                 /* 몸통 */
-                const iwB = P.innerWear('bottom'), iwT = P.innerWear('top');
                 const lowerStr = dress ? P.dressWear('skirt') : (D.bottom === 'skirt' || D.bottom === 'suspender' ? P.bottomWear() : '');
                 const pantsStr = !dress && D.bottom === 'pants' ? P.bottomWear() : '';
                 const frontStr = (dress ? P.dressWear('top', true) : (tucked ? '' : top) + P.straps()) + P.tie();
@@ -1002,8 +986,6 @@
                     put('leg' + k, A(use('lS', rect('lu' + k, x0, 1000, x1, 1424))));
                     put('shin' + k, A(use('lS', rect('ls' + k, x0, 1410, x1, 2000)) + P.shoes(s)));
                 });
-                put('hip', A(iwB));
-                put('upper', A(iwT));
                 put('skirt', A(lowerStr.indexOf('<') >= 0 && dress ? lowerStr : ''));
                 if (!dress) {
                     put('upper', A(tucked ? top : ''));
@@ -1036,7 +1018,7 @@
                 if (!sl) arms();
                 put('upper', A(frontStr));
                 if (sl) arms();
-                if (D.paint.length) put('upper', `<g ${mask('mCl', wh(iwB + iwT + lowerStr + (dress ? '' : (tucked ? top : '') + pantsStr) + frontStr))}>${dollPaintSVG(D.paint)}</g>`);
+                if (D.paint.length) put('upper', `<g ${mask('mCl', wh(lowerStr + (dress ? '' : (tucked ? top : '') + pantsStr) + frontStr))}>${dollPaintSVG(D.paint)}</g>`);
                 if (D.patch.length) put('upper', `<g class="dl-patches">${D.patch.map(dollPatchSVG).join('')}</g>`);
                 put('upper', layers('cloth'));
                 /* 머리 */
@@ -1059,7 +1041,7 @@
                 body = rigBody();
             } else {
             /* 👗 옷 (팔 앞 · 뒤) */
-            const clothBack = P.innerWear() + P.shoes() + (dress ? P.dressWear('skirt') : (tucked ? top : '') + P.bottomWear());
+            const clothBack = P.shoes() + (dress ? P.dressWear('skirt') : (tucked ? top : '') + P.bottomWear());
             const clothFront = (dress ? P.dressWear('top') : (tucked ? '' : top) + topSleeves + P.straps()) + P.tie();
             body = A('<ellipse cx="426" cy="1802" rx="240" ry="30" fill="#000" opacity=".08"/>');
             body += layers('back');
