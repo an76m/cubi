@@ -101,7 +101,7 @@
                     <button class="btn" type="button" onclick="dollZoom(-1)" aria-label="작게">－</button>
                     <span id="drZoomVal">100%</span>
                     <button class="btn" type="button" onclick="dollZoom(1)" aria-label="크게">＋</button>
-                    <button class="btn" type="button" onclick="DR.zoom = 1; applyDollZoom()">맞춤</button>
+                    <button class="btn" type="button" onclick="DR.zoom = 1; DR.panX = DR.panY = 0; applyDollZoom()">맞춤</button>
                     <span class="dr-hint" id="drHint"></span>
                   </div>
                 </div>
@@ -203,7 +203,7 @@
             DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
             DR.mode = {}; DR.history = []; DR.future = []; DR.sel = -1; DR.drawing = null; DR.dirty = !!doll;
-            DR.lastAct = Date.now(); DR.zoom = 1; DR.part = null;
+            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.part = null;
             closeModal('dollPicker');
             document.getElementById('dollRoom').style.display = 'flex';
             renderDollRoom();
@@ -330,17 +330,18 @@
         document.addEventListener('pointerdown', e => {
             const st = document.getElementById('drStage'); if (!st || !st.contains(e.target) || !(DR.space || e.button === 1)) return;
             e.preventDefault(); e.stopPropagation();
-            DR.pan = { x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; st.style.cursor = 'grabbing';
+            DR.pan = { x: e.clientX, y: e.clientY, l: DR.panX || 0, t: DR.panY || 0 }; st.style.cursor = 'grabbing';   // dollcraft 처럼 = 확대 100% 에서도 옮겨져요 (스크롤 아님)
         }, true);
         document.addEventListener('mousedown', e => { const st = document.getElementById('drStage'); if (st && st.contains(e.target) && e.button === 1) e.preventDefault(); }, true);   // 가운데 단추 자동 스크롤 막기
-        window.addEventListener('pointermove', e => { if (!DR.pan) return; const st = document.getElementById('drStage'); st.scrollLeft = DR.pan.l - (e.clientX - DR.pan.x); st.scrollTop = DR.pan.t - (e.clientY - DR.pan.y); });
+        window.addEventListener('pointermove', e => { if (!DR.pan) return; DR.panX = DR.pan.l + e.clientX - DR.pan.x; DR.panY = DR.pan.t + e.clientY - DR.pan.y; document.getElementById('drStageInner').style.transform = `translate(${DR.panX}px, ${DR.panY}px)`; });
         window.addEventListener('pointerup', () => { if (!DR.pan) return; DR.pan = null; const st = document.getElementById('drStage'); if (st) st.style.cursor = DR.space ? 'grab' : ''; });
-        document.addEventListener('keyup', e => { if (e.code === 'Space' && DR.space) { DR.space = false; const st = document.getElementById('drStage'); if (st) st.style.cursor = ''; } });
+        document.addEventListener('keyup', e => { if (e.code === 'Space' && DR.space) { e.preventDefault(); DR.space = false; const st = document.getElementById('drStage'); if (st) st.style.cursor = ''; } });
         function dollZoom(dir) { DR.zoom = Math.max(1, Math.min(4, Math.round((DR.zoom + dir * 0.5) * 10) / 10)); applyDollZoom(); }
         function applyDollZoom() {
             const inner = document.getElementById('drStageInner'), stage = document.getElementById('drStage');
             const base = Math.max(120, Math.min(stage.clientWidth - 4, (stage.clientHeight - 4) * 300 / 470));   // 화면에 꼭 맞는 크기
             inner.style.width = Math.round(base * DR.zoom) + 'px';
+            inner.style.transform = DR.panX || DR.panY ? `translate(${DR.panX}px, ${DR.panY}px)` : '';   // ✋ 옮긴 만큼
             document.getElementById('drZoomVal').textContent = Math.round(DR.zoom * 100) + '%';
             requestAnimationFrame(() => { stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; stage.scrollTop = (stage.scrollHeight - stage.clientHeight) * 0.3; });
         }
