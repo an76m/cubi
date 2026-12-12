@@ -316,7 +316,7 @@
         }
         function hardHint() {                                                     // dollcraft applyModeUI hints 그대로
             return ({ select: '선택 (V): 벡터 조각 드래그 이동', node: '노드 편집 (A): 앵커/핸들 드래그 | Delete: 노드 삭제', pen: '펜 툴 (P): 클릭으로 점 추가, 드래그로 곡선 | Enter/첫점 클릭: 완료',
-                brush: '벡터 브러시 (B): 자유롭게 그리면 부드러운 베지어 경로로 변환', ellipse: '타원 도형 (U): 드래그하여 편집 가능한 베지어 타원 생성', rect: '사각형 도형: 드래그하여 편집 가능한 베지어 사각형 생성' })[DR.tool] || '';
+                ellipse: '타원 도형 (U): 드래그하여 편집 가능한 베지어 타원 생성', rect: '사각형 도형: 드래그하여 편집 가능한 베지어 사각형 생성' })[DR.tool] || '';
         }
 
         /* ---------- 확대 ---------- */
@@ -591,7 +591,6 @@
                     if (dn.length === 1) renderDollPanel();                          // ✔ 열린 채로 끝내기 단추
                     drawOverlay(); return;
                 }
-                if (DR.tool === 'brush') { DR.drawing = { type: 'brush', raw: [pt], nodes: [{ x: pt.x, y: pt.y, inX: pt.x, inY: pt.y, outX: pt.x, outY: pt.y, smooth: true }] }; DR.vdrag = { mode: 'brush' }; drawOverlay(); return; }
                 if (DR.tool === 'ellipse' || DR.tool === 'rect') { DR.drawing = { type: DR.tool, startX: pt.x, startY: pt.y, nodes: [] }; DR.vdrag = { mode: 'shape' }; return; }
             };
             ov.addEventListener('pointerdown', down);
@@ -609,7 +608,6 @@
                     else if (v.h === 'out') { n.outX = lx; n.outY = ly; if (n.smooth) { n.inX = 2 * n.x - lx; n.inY = 2 * n.y - ly; } }
                     v.moved = true;
                 } else if (v.mode === 'penPull') { const n = v.node; n.outX = pt.x; n.outY = pt.y; n.inX = 2 * n.x - pt.x; n.inY = 2 * n.y - pt.y; drawOverlay(); return; }
-                else if (v.mode === 'brush') { const d = DR.drawing; if (d.raw.length < DOLL_MAX_PTS * 4) d.raw.push(pt); d.nodes = dollFitFreehand(d.raw); drawOverlay(); return; }
                 else if (v.mode === 'shape') {
                     const d = DR.drawing, x = Math.min(d.startX, pt.x), y = Math.min(d.startY, pt.y), w = Math.abs(pt.x - d.startX), hh = Math.abs(pt.y - d.startY);
                     d.nodes = d.type === 'ellipse' ? dollEllipseNodes(x + w / 2, y + hh / 2, Math.max(1, w / 2), Math.max(1, hh / 2)) : dollRectNodes(x, y, Math.max(2, w), Math.max(2, hh));
@@ -622,7 +620,6 @@
                 const v = DR.vdrag; if (!v) return;
                 DR.vdrag = null;
                 if (v.mode === 'moveLayer' || v.mode === 'moveOld' || v.mode === 'nodeHandle') { if (!v.moved) DR.history.pop(); else dollChanged(); renderDollRoom(); return; }
-                if (v.mode === 'brush') { const d = DR.drawing; DR.drawing = null; if (d && d.nodes.length >= 2) { const f = DR.nf; DR.nf = true; commitVec(d.nodes, false, '브러시 선'); DR.nf = f; } else drawOverlay(); return; }
                 if (v.mode === 'shape') { const d = DR.drawing; DR.drawing = null; if (d && d.nodes.length >= 4 && d.nodes.some(n => n.x !== d.nodes[0].x)) commitVec(d.nodes, true, d.type === 'ellipse' ? '타원' : '사각형'); else drawOverlay(); return; }
             });
             ov.addEventListener('pointermove', e => { if (isHardStep()) { DR.hover = svgPoint(e); } });
@@ -634,7 +631,7 @@
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); dollUndo(); }
                 if ((e.key === 'Delete' || e.key === 'Backspace') && isHardStep() && DR.tool === 'node' && DR.node >= 0 && !DR.drawing) { e.preventDefault(); dollLayerAction('nodeDel'); return; }   // dollcraft : 노드 지우기
                 if (e.key === 'Delete' && DR.sel >= 0 && !DR.drawing) dollLayerAction('del');
-                const TK = { v: 'select', a: 'node', p: 'pen', b: 'brush', u: 'ellipse' }[e.key.toLowerCase()];   // ⌨ 도구 (dollcraft 그대로)
+                const TK = { v: 'select', a: 'node', p: 'pen', u: 'ellipse' }[e.key.toLowerCase()];   // ⌨ 도구 (dollcraft · 브러시는 12-12 뺐어요)
                 if (TK && isHardStep() && !e.ctrlKey && !e.metaKey && !e.altKey) { if (DR.drawing && DR.drawing.type === 'pen') finishDrawing(false); DR.drawing = null; DR.tool = TK; DR.node = -1; renderDollRoom(); }
             });
         }
@@ -854,7 +851,7 @@
             h += grp('그릴 부품 (누르면 추천 도구·색으로 바뀌어요)', `<div class="chips">${parts.map(p => `<button type="button" class="chip${DR.part === p[0] ? ' on' : ''}" data-dpart="${p[0]}">${p[0]}</button>`).join('')}</div>`,
                 st.id === 'hair' ? '뒷머리는 몸 뒤쪽, 나머지는 얼굴 위쪽에 그려져요.' : st.id === 'face' ? '흰자 → 눈동자 → 동공 → 반짝이 순서로 겹쳐 그리면 예쁜 눈이 돼요.' : '');
             /* 🧰 도구 = dollcraft_vector_studio 그대로 (⌨ V A P B U · 사각 · 대칭) */
-            const TOOLS = [['select', '↖️', '선택 V', '선택 / 이동 (V)'], ['node', '✒️', '노드 A', '노드 / 베지어 핸들 편집 (A)'], ['pen', '🖊️', '펜 P', '펜 툴 — 클릭:직선, 드래그:곡선 (P)'], ['brush', '🖌️', '브러시 B', '벡터 브러시 — 자유곡선 자동 베지어화 (B)'], ['ellipse', '⭕', '타원 U', '타원 도형 (U)'], ['rect', '⬜', '사각', '둥근 사각형 도형']];
+            const TOOLS = [['select', '↖️', '선택 V', '선택 / 이동 (V)'], ['node', '✒️', '노드 A', '노드 / 베지어 핸들 편집 (A)'], ['pen', '🖊️', '펜 P', '펜 툴 — 클릭:직선, 드래그:곡선 (P)'], ['ellipse', '⭕', '타원 U', '타원 도형 (U)'], ['rect', '⬜', '사각', '둥근 사각형 도형']];
             h += grp('도구', `<div class="dr-tools">${TOOLS.map(([k, i, l, t]) => `<button type="button" class="dr-tool${DR.tool === k ? ' on' : ''}" data-dtool="${k}" title="${t}"><span>${i}</span>${l}</button>`).join('')}<button type="button" class="dr-tool dr-sym${DR.mirror ? ' on' : ''}" data-dmirror="1" title="좌우 대칭 모드 (가운데 기준)"><span>🪞</span>대칭</button></div>`);
             /* 🎨 벡터 속성 = dollcraft 인스펙터 그대로 (고른 벡터 조각 · 없으면 새로 그릴 것) */
             const S = DR.sel >= 0 ? DR.doll.layers[DR.sel] : null;
@@ -1095,12 +1092,12 @@
             DR.part = name;
             const p = curPart();
             if (!p) return;
-            DR.tool = p[2] === 'brush' ? 'brush' : 'pen';
+            DR.tool = 'pen';                                                       // 🖌️ 브러시 도구는 뺐어요 (도련 12-12) · 붓 부품도 펜으로
             DR.color = typeof p[3] === 'function' ? p[3](DR.doll) : p[3];
             DR.nf = false; DR.ns = false;
             if (p[2] === 'pen') { DR.scolor = dDark(DR.color, 0.38); DR.scAuto = true; DR.w = 1.8; } else { DR.scolor = DR.color; DR.scAuto = false; }   // 🎨 채운 조각 = 진한 테두리 · 선 · 붓 = 그 색
             if (p[2] === 'line') DR.w = name === '하이라이트' ? 3 : 2.2;
-            if (p[2] === 'brush') { DR.w = name === '볼터치' ? 12 : name === '점·주근깨' ? 2.5 : 8; DR.op = name === '점·주근깨' ? 0.7 : 0.45; }
+            if (p[2] === 'brush') { DR.w = 1; DR.ns = true; DR.op = name === '점·주근깨' ? 0.7 : 0.45; }   // 볼터치 · 섀도 · 점 = 선 없는 연한 조각 (펜으로)
             else DR.op = name === '반짝이' ? 0.95 : 1;
         }
         document.addEventListener('input', e => {

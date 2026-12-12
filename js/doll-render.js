@@ -715,19 +715,6 @@
             ];
         }
         function dollRectNodes(x, y, w, h) { return [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }].map(p => ({ x: p.x, y: p.y, inX: p.x, inY: p.y, outX: p.x, outY: p.y, smooth: false })); }
-        function dollFitFreehand(raw, gap = 6) {                                    // 자유 곡선 → 부드러운 베지어 (dollcraft fitFreehandToNodes · 간격 = 칸이 반이라 6)
-            if (raw.length < 2) return [];
-            const f = [raw[0]];
-            for (let i = 1; i < raw.length; i++) { const pv = f[f.length - 1]; if (Math.hypot(raw[i].x - pv.x, raw[i].y - pv.y) >= gap) f.push(raw[i]); }
-            if (f.length < 2) f.push(raw[raw.length - 1]);
-            const nodes = f.map(p => ({ x: p.x, y: p.y, inX: p.x, inY: p.y, outX: p.x, outY: p.y, smooth: true }));
-            for (let i = 0; i < nodes.length; i++) {
-                const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(nodes.length - 1, i + 1)], n = nodes[i];
-                const dx = (next.x - prev.x) * 0.22, dy = (next.y - prev.y) * 0.22;
-                n.inX = n.x - dx; n.inY = n.y - dy; n.outX = n.x + dx; n.outY = n.y + dy;
-            }
-            return nodes;
-        }
         function dollLayerSVG(L, i, pfx, defs) {
             if (L.hidden) return '';
             if (L.kind === 'vec') return `<g data-li="${i}" transform="translate(${L.tx || 0} ${L.ty || 0})" opacity="${L.op ?? 1}"><path d="${dollNodesD(L.nodes, L.closed)}" fill="${L.nf ? 'none' : L.fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
