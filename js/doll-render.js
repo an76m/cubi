@@ -23,7 +23,8 @@
             top: 'none', bottom: 'none', dress: 'none', shoes: 'none',
             acc: { bow: false, headband: false, crown: false, glasses: false, beret: false, flower: false, tie: false },
             accColor: '#ff6b8f', bg: 'color', bgColor: '#ffffff', flip: false,
-            lineColor: '#764e47', lineW: 3.2,   // ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께 1~6 · 처음 = 바탕 그림 그대로)   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
+            lineColor: '#764e47', lineW: 3.2,
+            base: null,                                                                       // 🧸 내 틀 (null = 앱 기본 틀 · 도련 12-13)   // ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께 1~6 · 처음 = 바탕 그림 그대로)   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
             cloth: {
                 top:    { color: '#ffffff', pat: 'none', patColor: '#ffd1dc', patSize: 1, sleeve: 'short', len: 0.5, slen: 0.42, fl: 1 },
                 bottom: { color: '#ff9fb6', pat: 'none', patColor: '#ffffff', patSize: 1, sleeve: 'short', len: 0.45, slen: 0.42, fl: 1 },
@@ -42,20 +43,91 @@
         /* 📐 얼굴 · 몸 비율 범위 (1 = 처음 모습 · earY = 귀 위아래 (바탕 그림 칸)) · 볼살 · 턱 · 허리 · 골반 · 어깨는 바탕 그림 · 옷이 한 장이라 못 바꿔요 (어깨를 넓히면 바지 가랑이가 벌어져요 · 12-12 시험) */
         const DOLL_SHAPE = { head: [0.8, 1.25], faceW: [0.85, 1.15], earS: [0.6, 1.5], earY: [-60, 60], tall: [0.85, 1.2], arm: [0.8, 1.2], leg: [0.8, 1.25], limb: [0.8, 1.25] };
         /* 👀 얼굴 바탕 그림 나누기 : 눈 둘레 조각 (쌍꺼풀 · 눈꼬리 선 · 눈 그늘) = 눈을 옮기면 같이 (바탕 칸 x 215 ~ 380 · 거울 · y 395 ~ 535 · 작은 조각만) · 한 번 계산해 둬요 */
-        let DOLL_HEAD_SPLIT = null;
-        function dollHeadSplit() {
-            if (DOLL_HEAD_SPLIT) return DOLL_HEAD_SPLIT;
+        const DOLL_HEAD_SPLIT = new WeakMap();                                   // 머리 그림마다 (앱 틀 · 사용자 '내 틀')
+        function dollHeadSplit(H = DOLL_ART.head) {
+            if (!H) return [[], []];
+            if (DOLL_HEAD_SPLIT.has(H)) return DOLL_HEAD_SPLIT.get(H);
             const box = sp => { let x = 0, y = 0, c = '', a = [1e9, 1e9, -1e9, -1e9]; const tk = sp.match(/[a-zA-Z]|-?\d+(?:\.\d+)?/g) || [];
                 for (let i = 0; i < tk.length;) { if (/[a-zA-Z]/.test(tk[i])) { c = tk[i++]; continue; } const p = +tk[i++], q = +tk[i++]; if (c === 'M') { x = p; y = q; c = 'l'; } else { x += p; y += q; } a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }
                 return a; };
             const near = b => b[2] - b[0] < 130 && b[1] >= 395 && b[3] <= 535 && ((b[0] >= 215 && b[2] <= 380) || (b[0] >= 472 && b[2] <= 637));
             const base = [], eye = [];
-            DOLL_ART.head.forEach(([c, d, f], i) => {
-                if (i === 0 || f !== 2) { base.push(DOLL_ART.head[i]); return; }   // 맨 처음 = 얼굴 모양 (자르기 틀) · 음영 · 바깥 선 (f=3) 은 그대로 (눈 둘레 선 = f=2 만 나눠요 · 12-13)
+            H.forEach(([c, d, f], i) => {
+                if (i === 0 || f !== 2) { base.push(H[i]); return; }   // 맨 처음 = 얼굴 모양 (자르기 틀) · 음영 · 바깥 선 (f=3) 은 그대로 (눈 둘레 선 = f=2 만 나눠요 · 12-13)
                 const subs = d.split(/(?=M)/), e = subs.filter(s => near(box(s))), r = subs.filter(s => !near(box(s)));
                 if (r.length) base.push([c, r.join(''), f]); if (e.length) eye.push([c, e.join(''), f]);
             });
-            return (DOLL_HEAD_SPLIT = [base, eye]);
+            DOLL_HEAD_SPLIT.set(H, [base, eye]); return [base, eye];
+        }
+        /* 🧸 인형 틀 = 노드 → 피부 부위 그림 (도련 12-13) : 앱 기본 틀 (doll-art.js DOLL_BASE) 과 사용자 '내 틀' (D.base · 공방 ① 체형·피부) 이 같은 길
+           틀 = { lw 바깥 선 굵기, iw 안쪽 선 굵기, parts: { head|ears|body|arms|legs: { sh: [{ k: h 반쪽+거울 | p 거울 짝 | f 한쪽, c 닫힘, f 칠, w?, n: [[x, y, inX, inY, outX, outY, 선없음]] }], sd 음영 } } } (바탕 칸 853 × 1844)
+           그림 = [피부 바탕 (음영 자르기 틀), 음영 (doll-art.js 그대로), 머리 눈 둘레 선, 바깥 · 안쪽 선 [색, d, 3, 굵기]] */
+        const DOLL_BASE_PARTS = ['head', 'ears', 'body', 'arms', 'legs'], DOLL_BCX = 426;
+        const dBN = a => ({ x: a[0], y: a[1], inX: a[2], inY: a[3], outX: a[4], outY: a[5], gap: !!a[6] });
+        const dBMir = n => Object.assign({}, n, { x: 2 * DOLL_BCX - n.x, inX: 2 * DOLL_BCX - n.outX, inY: n.outY, outX: 2 * DOLL_BCX - n.inX, outY: n.inY });   // 거울 + 방향 반대 (반쪽)
+        const dBMirS = n => Object.assign({}, n, { x: 2 * DOLL_BCX - n.x, inX: 2 * DOLL_BCX - n.inX, outX: 2 * DOLL_BCX - n.outX });                           // 거울 · 방향 그대로 (짝)
+        function dollBaseFull(k, N, closed) {                                    // 노드 (펼친 것) → 그릴 줄 [{nodes, gaps, closed}]
+            if (k === 'h') {
+                const m = N.length, t = Object.assign({}, N[0]), b = Object.assign({}, N[m - 1]);
+                t.x = DOLL_BCX; t.inX = 2 * DOLL_BCX - t.outX; t.inY = t.outY; b.x = DOLL_BCX; b.outX = 2 * DOLL_BCX - b.inX; b.outY = b.inY;
+                const L = [t, ...N.slice(1, m - 1), b], R = [];
+                for (let i = m - 2; i >= 1; i--) R.push(dBMir(L[i]));
+                const gaps = L.slice(0, m - 1).map(n => !!n.gap);
+                for (let i = m - 2; i >= 0; i--) gaps.push(!!L[i].gap);
+                return [{ nodes: L.concat(R), gaps, closed: true }];
+            }
+            const a = { nodes: N, gaps: N.map(n => !!n.gap), closed: !!closed };
+            return k === 'p' ? [a, { nodes: N.map(dBMirS), gaps: a.gaps, closed: a.closed }] : [a];
+        }
+        const dBSeg = (a, b) => ` C${dN(a.outX)} ${dN(a.outY)} ${dN(b.inX)} ${dN(b.inY)} ${dN(b.x)} ${dN(b.y)}`;
+        function dollBasePath(f) { const N = f.nodes; if (!N.length) return ''; let d = `M${dN(N[0].x)} ${dN(N[0].y)}`; for (let i = 1; i < N.length; i++) d += dBSeg(N[i - 1], N[i]); return f.closed ? d + dBSeg(N[N.length - 1], N[0]) + 'Z' : d; }
+        function dollBaseStroke(f) {                                             // 선 = 'gap' 구간은 빼고
+            if (!f.gaps.some(Boolean)) return dollBasePath(f);
+            const N = f.nodes, n = N.length, cnt = f.closed ? n : n - 1, st = f.closed ? f.gaps.findIndex(g => g) : -1;
+            let d = '', pen = false;
+            for (let s = 1; s <= cnt; s++) {
+                const i = (st + s + n) % n, j = (i + 1) % n;
+                if (!f.closed && i === n - 1) break;
+                if (f.gaps[i]) { pen = false; continue; }
+                if (!pen) { d += `M${dN(N[i].x)} ${dN(N[i].y)}`; pen = true; }
+                d += dBSeg(N[i], N[j]);
+            }
+            return d;
+        }
+        const DOLL_BASE_ART = new Map();                                          // 틀 → 그림 (같은 틀은 한 번만)
+        function dollBaseArt(B) {
+            if (!B || !B.parts) return null;
+            const key = JSON.stringify(B);
+            if (DOLL_BASE_ART.has(key)) return DOLL_BASE_ART.get(key);
+            const out = {};
+            DOLL_BASE_PARTS.forEach(p => {
+                const P = B.parts[p]; if (!P || !P.sh || !P.sh.length) return;
+                const [fc, lc] = DOLL_BASE_COL[p], full = P.sh.map(x => dollBaseFull(x.k, x.n.map(dBN), x.c));
+                const L = [[fc, full.filter((x, i) => P.sh[i].f).map(fs => fs.map(dollBasePath).join('')).join('') || 'M0 0Z', 0]];
+                (DOLL_ART[p] || []).forEach(x => { if ((x[2] === 1 && P.sd !== 0) || (p === 'head' && x[2] === 2)) L.push(x); });   // 음영 · 눈 둘레 선 = 그대로
+                full.forEach((fs, i) => { const d = fs.map(dollBaseStroke).join(''); if (d) L.push([lc, d, 3, P.sh[i].f ? B.lw : (P.sh[i].w || B.iw)]); });
+                out[p] = L;
+            });
+            if (DOLL_BASE_ART.size > 30) DOLL_BASE_ART.clear();
+            DOLL_BASE_ART.set(key, out);
+            return out;
+        }
+        function dollSanBase(b) {                                                 // 🧸 '내 틀' 검사
+            if (!b || typeof b !== 'object' || !b.parts || typeof b.parts !== 'object') return null;
+            const o = { lw: Math.round(dollNum(b.lw, [1, 20], 3) * 10) / 10, iw: Math.round(dollNum(b.iw, [1, 16], 3) * 10) / 10, parts: {} };
+            DOLL_BASE_PARTS.forEach(p => {
+                const q = b.parts[p]; if (!q || !Array.isArray(q.sh)) return;
+                const sh = q.sh.slice(0, 16).map(x => {
+                    if (!x || !Array.isArray(x.n)) return null;
+                    const n = x.n.slice(0, 160).filter(a => Array.isArray(a) && a.length >= 6).map(a => [0, 1, 2, 3, 4, 5].map(i => Math.round(dollNum(a[i], [-400, 2300], 0) * 10) / 10).concat(a[6] ? 1 : 0));
+                    if (n.length < 2) return null;
+                    const r = { k: ['h', 'p', 'f'].includes(x.k) ? x.k : 'f', c: x.c ? 1 : 0, f: x.f ? 1 : 0, n };
+                    if (x.w) r.w = Math.round(dollNum(x.w, [0.5, 20], 3) * 10) / 10;
+                    return r;
+                }).filter(Boolean);
+                o.parts[p] = { sh, sd: q.sd === 0 ? 0 : 1 };
+            });
+            return Object.keys(o.parts).length ? o : null;
         }
         const DOLL_FACE = { eyeY: [-12, 12], eyeS: [0.7, 1.4], eyeGap: [-10, 10], eyeTilt: [-14, 14], browY: [-12, 12], browS: [0.6, 1.5], browGap: [-10, 10], browTilt: [-14, 14],   // ↗ 기울기 (°) = atelier_doll_pro 눈 기울기 범위 · 눈썹도 같이 (도련 12-13)
                       mouthY: [-10, 12], mouthS: [0.6, 1.6] };
@@ -183,6 +255,7 @@
             const mkk = mk.filter((q, i) => (i === 0 ? true : q.t > mk[i - 1].t) && q.t < mT);
             if (mkk.length) mkk[0].t = 0;
             out.motion = { s: DOLL_MOVE_NAMES.includes(mo.s) || (mo.s === 'custom' && mkk.length >= 2) ? mo.s : 'idle', v: Math.round(dollNum(mo.v, [0.5, 2], 1) * 10) / 10, a: Math.round(dollNum(mo.a, [0.4, 1.8], 1) * 10) / 10, T: mT, i: mo.i === 0 ? 0 : 1, k: mkk };
+            out.base = dollSanBase(d.base);                                               // 🧸 내 틀
             const st = d.stats || {};
             out.stats = { ms: dollNum(st.ms, [0, 1e10], 0), hard: !!st.hard || out.layers.length > 0, created: dollNum(st.created, [0, 1e14], 0) };
             if (JSON.stringify(out).length > DOLL_MAX_JSON) return null;
@@ -257,6 +330,7 @@
             return Math.abs(p[0] - 426) < Math.abs(q[0] - 426) ? { i: p, o: q } : { i: q, o: p };
         }
         const dN = v => Math.round(v * 10) / 10;
+        Object.assign(DOLL_ART, dollBaseArt(DOLL_BASE));                          // 🧸 앱 기본 틀 그림 (DOLL_ART 피부 부위엔 음영 · 눈 둘레 선만 있다가 여기서 채워요)
         /* ---------- 🦴 직접 만든 움직임(custom) : 움직이는 부위(뼈대)와 축 위치 ----------
            좌표는 300 × 470 칸 · 축(pv) 은 그 부위가 돌고 커지는 중심 · up 은 위 뼈대(위가 움직이면 같이 움직여요)
            side -1 = 화면 왼쪽 · 1 = 화면 오른쪽 (오른쪽 부위는 '바깥쪽이 +'가 되도록 회전 방향을 뒤집어요) */
@@ -364,7 +438,7 @@
             return `<g class="dl-patch" data-pi="${i}" transform="translate(${q.x} ${q.y}) rotate(${q.r}) scale(${q.s})">${g}</g>`;
         }
 
-        function dollParts(D, pfx, defs) {
+        function dollParts(D, pfx, defs, baseEdit) {
             const C = 426;
             const cl = part => D.cloth[part];
             const fillOf = part => cl(part).pat === 'none' ? cl(part).color : `url(#${pfx}-pat-${part})`;
@@ -375,7 +449,7 @@
 
             /* ---------- 바탕 몸 (doll-art.js) ---------- */
             function art(name, map, clip, list) {
-                const L = DOLL_ART[name];
+                const L = artOf(name);
                 if (!L) return '';
                 const cid = `${pfx}-c-${name}`;
                 if (!defs.some(x => x.startsWith(`<clipPath id="${cid}">`))) defs.push(`<clipPath id="${cid}"><path d="${L[0][1]}"/></clipPath>`);
@@ -390,6 +464,8 @@
                 return clip ? `<g clip-path="url(#${clip})">${out}</g>` : out;
             }
             const skin = c => dTone(c, D.skin);
+            const UB = D.base ? dollBaseArt(D.base) : null;                       // 🧸 내 틀 (없는 부위 = 앱 기본 틀 · 공방에서 틀 그리는 중엔 안 그린 부위는 비워요)
+            const artOf = name => (UB && UB[name]) || (baseEdit && D.base && DOLL_BASE_PARTS.includes(name) ? null : DOLL_ART[name]);
             /* ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께) : 처음 값이면 바탕 그림 그대로 */
             const lineCol = c => D.lineColor === DOLL_MANNEQUIN.lineColor ? skin(c) : dToneFrom(c, DOLL_MANNEQUIN.lineColor, D.lineColor);
             const lineFx = () => {
@@ -399,7 +475,7 @@
                 if (!defs.some(x => x.startsWith(`<filter id="${id}"`))) defs.push(`<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feMorphology operator="${dw > 0 ? 'dilate' : 'erode'}" radius="${(Math.abs(dw) * (dw > 0 ? 1 : 0.35) / 2 / DOLL_ART_K).toFixed(2)}"/></filter>`);
                 return ` filter="url(#${id})"`;
             };
-            const skinArt = name => name === 'headBase' || name === 'headEye' ? art('head', skin, null, dollHeadSplit()[name === 'headEye' ? 1 : 0]) : art(name, skin);   // 👀 얼굴 바탕 = 눈 둘레 선 (쌍꺼풀 · 눈꼬리) 과 나머지
+            const skinArt = name => name === 'headBase' || name === 'headEye' ? art('head', skin, null, dollHeadSplit(artOf('head'))[name === 'headEye' ? 1 : 0]) : art(name, skin);   // 👀 얼굴 바탕 = 눈 둘레 선 (쌍꺼풀 · 눈꼬리) 과 나머지
             const inner = name => art(name, c => dRecolor(c, DOLL_MANNEQUIN.inner, D.inner));
             function innerWear(part) {
                 const ln = dDark(D.inner, 0.3);
@@ -765,7 +841,7 @@
            opts.live  : ✨ 살아 움직이기 (숨쉬기 · 눈 깜빡 · 고개 살랑 · 머리카락 살랑 · SVG 안의 SMIL 이라 <img> 로 붙여도 움직여요)
                         '움직임 줄이기'를 켠 기기에서는 가만히 있어요 */
         function dollSVG(D, opts = {}) {
-            const pfx = opts.pfx || 'dl', defs = [], P = dollParts(D, pfx, defs);
+            const pfx = opts.pfx || 'dl', defs = [], P = dollParts(D, pfx, defs, !!opts.baseEdit);
             const PK = 1 / DOLL_ART_K;
             ['top', 'bottom', 'dress'].forEach(p => defs.push(dollPatternDef(`${pfx}-pat-${p}`, D.cloth[p], PK)));
             defs.push(`<filter id="${pfx}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>`,
