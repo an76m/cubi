@@ -1137,7 +1137,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                     P.mpts = [{ s: hs, i: h.i }]; histVec(P.cur); P.pt = { s: hs, i: h.i }; P.drag = { anchor: h, s: hs, p0: p, mates: mates(P.cur, hs, h.i) }; renderAll(); paintFloats(); return;
                 }
             }
-            if (pm === 'move' && !topShape(p) && P.cur && P.cur.type === 'vec') { P.drag = { mbox: 1, a: p, b: p, add: e.ctrlKey || e.metaKey || e.shiftKey }; return; }   // ✋ 빈 곳 끌기 = 상자 안 점 모두
+            if (pm === 'move' && P.cur && P.cur.type === 'vec') { P.drag = { mbox: 1, a: p, b: p, add: e.ctrlKey || e.metaKey || e.shiftKey }; return; }   // ✋ 점이 아닌 곳을 누른 채 끌기 = 상자 안 점 모두 (선 · 면 위에서 시작해도 · 도련 12-13) · 그냥 누르기 = 그 자리 모양 고르기 (up)
             if (P.sel && pm !== 'move' && pm !== 'add') { const h = hitAnchor(P.sel, p);
                 if (h && !h.h && pm === 'cut') { if (P.sel.k === 'path') cutAt(P.sel, h.i); paintFloats(); return; }   // ✂️ 분리 (붙은 점이면 같이 움직이던 것도 떼요)
                 if (h && !h.h) { pointOp(P.sel, h.i, pm); return; } }               // ➖ ⌒ ∠ = 누른 점에 바로
@@ -1211,7 +1211,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (d.curve) { P.drag = d; curveEnd(); return; }
         if (d.simp) { simpApply(d); return; }
         if (d.mbox) {                                                             // ✋ 상자 안 점 모두 (이 레이어 모양 모두)
-            if (Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * scale() < 4) { P.sel = null; P.pt = null; P.mpts = []; renderAll(); paintFloats(); paintProps(); return; }
+            if (Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * scale() < 4) { const s = topShape(d.a); P.sel = s; P.pt = null; P.mpts = []; if (s && s.k !== 'path') say('◦ 점은 점 찍기 · 곡선으로 그린 모양에 있어요 · 이 모양은 ↖️ 선택으로 크기 · 돌리기'); renderAll(); paintFloats(); paintProps(); return; }   // 그냥 누르기 = 그 자리 모양 고르기
             const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), y1 = Math.max(d.a.y, d.b.y), M = d.add ? (P.mpts || []) : [];
             P.cur.shapes.forEach(s => { if (s.k !== 'path' || s.h) return; s.pts.forEach((a, i) => { if (a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1 && !M.some(q => q.s === s && q.i === i)) M.push({ s, i }); }); });
             P.mpts = M; P.pt = M.length === 1 ? { s: M[0].s, i: M[0].i } : null; P.sel = M.length ? M[0].s : null; P.ptA = null;
