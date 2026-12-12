@@ -375,6 +375,35 @@
             { id: 'shinR', name: '🦶 오른 종아리·발', up: 'legR', pv: dA2(dLegC(1, DOLL_KNEE_Y), DOLL_KNEE_Y), side: 1 }
         ];
         const DOLL_BONE = Object.fromEntries(DOLL_BONES.map(b => [b.id, b]));
+        /* 📐 비율 = 뼈대마다 배율 (바탕 칸 853 × 1844 기준 축 · 몸통 · 다리는 허리선 1040 이 축) · 그림 (rigBody) 과 ✏️ 내 기본몸 편집기 (dollShapeXf) 가 같이 써요 */
+        function dollShapeScales(SH) {
+            const o = {}, sc = (id, px, py, sx, sy) => { if (Math.abs(sx - 1) > 1e-4 || Math.abs(sy - 1) > 1e-4) o[id] = { p: [px, py], s: [sx, sy] }; };
+            const T = SH.tall, F = SH.fat;                                       // 🍙 체형 = 상체 · 하체를 가운데 기준 가로로 (팔 · 다리 · 옷이 같이 따라와요) · 머리는 그대로
+            sc('upper', 426, 1040, F, T);
+            sc('hip', 426, 975, F, 1);
+            sc('head', 426, 650, SH.head * SH.faceW / F, SH.head / T);
+            [-1, 1].forEach(s => {
+                const k = s < 0 ? 'L' : 'R', a = DOLL_BONE['arm' + k].pv, l = DOLL_BONE['leg' + k].pv;
+                sc('arm' + k, (a[0] - DOLL_ART_X) / DOLL_ART_K, a[1] / DOLL_ART_K, 1, SH.arm);
+                sc('leg' + k, (l[0] - DOLL_ART_X) / DOLL_ART_K, l[1] / DOLL_ART_K, 1, T * SH.leg);
+            });
+            return o;
+        }
+        const dollShapeFeet = SH => ({ FEET: SH ? 1040 + 762 * SH.tall * SH.leg : 1802, TOPY: SH ? 1040 - 390 * SH.tall - 650 * SH.head : 0 });   // 📐 발 · 머리 끝 (바탕 칸)
+        const dollShapeFit = SH => { const { FEET, TOPY } = dollShapeFeet(SH); return { FEET, TOPY, fs: Math.min(1, 1802 / Math.max(1, FEET - TOPY)), dy: 1802 - FEET }; };   // 📐 칸 안에 (발 = 처음 자리 · 넘치면 발을 축으로 줄여요)
+        const dollEarXf = (SH, s) => { const cx = s < 0 ? 214 : 638; return [SH.earS, SH.earS, cx + s * SH.earGap - SH.earS * cx, 490 + SH.earY - SH.earS * 490]; };   // 📐 귀 크기 · 위치 · 간격 (귀 가운데가 축)
+        /* ✏️ 내 기본몸 편집기 (도련 12-13 dollcraft '벡터 경로로 변환') : 부위마다 [sx, sy, tx, ty] (c = 가운데 · L · R) = 지금 비율로 보이는 모양 그대로 고치고 · 저장할 땐 되돌려요 (비율 슬라이더는 그대로 같이 움직여요) */
+        function dollShapeXf(D) {
+            const SH = dollShapeOn(D) ? D.shape : null; if (!SH) return null;
+            const G = dollShapeScales(SH), { fs, dy } = dollShapeFit(SH);
+            const one = q => q ? [q.s[0], q.s[1], q.p[0] - q.s[0] * q.p[0], q.p[1] - q.s[1] * q.p[1]] : [1, 1, 0, 0];
+            const cat = (A, B) => [A[0] * B[0], A[1] * B[1], A[0] * B[2] + A[2], A[1] * B[3] + A[3]];   // B 먼저 → A
+            const fit = [fs, fs, 426 * (1 - fs), 1802 * (1 - fs) + fs * dy];
+            const chain = (...ids) => cat(fit, ids.reduce((m, id) => cat(one(G[id]), m), [1, 1, 0, 0]));   // 안쪽 뼈대부터 → 칸 맞추기
+            const hd = chain('head', 'upper');
+            return { head: { c: hd }, body: { c: chain('upper') }, ears: { L: cat(hd, dollEarXf(SH, -1)), R: cat(hd, dollEarXf(SH, 1)) },
+                arms: { L: chain('armL', 'upper'), R: chain('armR', 'upper') }, legs: { L: chain('legL', 'hip'), R: chain('legR', 'hip') } };
+        }
         const DOLL_POSE_DEF = [0, 0, 0, 1, 1];                                  // [회전°, 가로, 세로, 가로배율, 세로배율]
         const DOLL_POSE_LIM = [[-120, 120], [-60, 60], [-60, 60], [0.3, 2], [0.3, 2]];
         const DOLL_MAX_POSES = 12;
@@ -945,17 +974,7 @@
                 /* 📐 비율 = 뼈대마다 배율 (포즈 안쪽 · 아래 뼈대는 위 뼈대 배율을 물려받아서 되돌려요) · 몸통 · 다리는 허리선(바탕 1040)이 축 */
                 const shapeG = {};
                 if (SH) {
-                    const sc = (id, px, py, sx, sy) => { if (Math.abs(sx - 1) > 1e-4 || Math.abs(sy - 1) > 1e-4) shapeG[id] = { p: dA2(px, py), s: [sx, sy] }; };
-                    const T = SH.tall;
-                    const F = SH.fat;                                                   // 🍙 체형 = 상체 · 하체를 가운데 기준 가로로 (팔 · 다리 · 옷이 같이 따라와요) · 머리는 그대로
-                    sc('upper', 426, 1040, F, T);
-                    sc('hip', 426, 975, F, 1);
-                    sc('head', 426, 650, SH.head * SH.faceW / F, SH.head / T);
-                    [-1, 1].forEach(s => {
-                        const k = s < 0 ? 'L' : 'R', a = DOLL_BONE['arm' + k].pv, l = DOLL_BONE['leg' + k].pv;
-                        sc('arm' + k, a[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, a[1] / DOLL_ART_K, 1, SH.arm);
-                        sc('leg' + k, l[0] / DOLL_ART_K - DOLL_ART_X / DOLL_ART_K, l[1] / DOLL_ART_K, 1, T * SH.leg);
-                    });
+                    const G = dollShapeScales(SH); Object.keys(G).forEach(id => { shapeG[id] = { p: dA2(G[id].p[0], G[id].p[1]), s: G[id].s }; });
                 }
                 const W = (id, str) => {
                     if (!str) return '';
@@ -968,7 +987,7 @@
                     return str;
                 };
                 /* 📐 발 자리 = 다리 길이 · 키를 바꾸면 발이 내려가요 → 그림자도 발 밑으로 · 끝에 전체를 발이 처음 자리(1802)에 오게 · 칸보다 크면 줄여요 */
-                const FEET = SH ? 1040 + 762 * SH.tall * SH.leg : 1802, TOPY = SH ? 1040 - 390 * SH.tall - 650 * SH.head : 0;
+                const { FEET, fs } = dollShapeFit(SH);
                 const Z = [], put = (id, str) => { if (!str) return; const l = Z[Z.length - 1]; if (l && l[0] === id) l[1] += str; else Z.push([id, str]); };
                 const use = (id, clip) => `<use xlink:href="#${pfx}-${id}"${clip ? ` clip-path="url(#${pfx}-${clip})"` : ''}/>`;
                 const grp = (id, str) => defs.push(`<g id="${pfx}-${id}">${str}</g>`);
@@ -985,7 +1004,7 @@
                 put('hairB', A(hb) + dye(hb, 'mHB'));
                 put('head', A(SH && (SH.earS !== 1 || SH.earY || SH.earGap) ? (() => {   // 📐 귀 크기 · 위치 · 간격 (왼 · 오른 귀 따로 · 귀 가운데가 축)
                     grp('eS', P.skinArt('ears'));
-                    return [[-1, 214], [1, 638]].map(([s, cx]) => `<g transform="translate(${cx + s * SH.earGap} ${dN(490 + SH.earY)}) scale(${SH.earS}) translate(${-cx} -490)">${use('eS', rect('e' + (s < 0 ? 'L' : 'R'), s < 0 ? -200 : 426, -200, s < 0 ? 426 : 1100, 2100))}</g>`).join('');
+                    return [-1, 1].map(s => { const m = dollEarXf(SH, s); return `<g transform="matrix(${m[0]} 0 0 ${m[1]} ${dN(m[2])} ${dN(m[3])})">${use('eS', rect('e' + (s < 0 ? 'L' : 'R'), s < 0 ? -200 : 426, -200, s < 0 ? 426 : 1100, 2100))}</g>`; }).join('');
                 })() : P.skinArt('ears')));
                 put('upper', A(P.hood() + P.skinArt('body')));
                 /* 다리 : 허벅지 · 종아리(무릎 아래) */
@@ -1044,7 +1063,7 @@
                 put('root', layers('top'));
                 const out = Z.map(([id, str]) => W(id, str)).join('');
                 if (!SH) return out;
-                const fs = Math.min(1, 1802 / Math.max(1, FEET - TOPY)), fp = dA2(426, 1802), dy = (1802 - FEET) * DOLL_ART_K;   // 📐 칸 안에 (발 = 처음 자리 · 넘치면 발을 축으로 줄여요)
+                const fp = dA2(426, 1802), dy = (1802 - FEET) * DOLL_ART_K;   // 📐 칸 안에 (dollShapeFit)
                 return `<g transform="translate(${dPt(fp)}) scale(${f4(fs)}) translate(${dN(-fp[0])} ${dN(-fp[1] + dy)})">${out}</g>`;
             }
             let body;

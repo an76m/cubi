@@ -762,6 +762,8 @@
                         h += grp('📐 얼굴 형태', R('head', '머리 크기') + R('faceW', '얼굴 너비') + R('earS', '귀 크기') + R('earY', '귀 위치', 'ear') + R('earGap', '귀 간격', 'ear'));
                         h += grp('📐 몸 비율', R('tall', '키') + R('arm', '팔 길이') + R('leg', '다리 길이') + R('fat', '🍙 체형 (마름 ↔ 통통)')
                             + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dshapereset="1">↺ 처음 비율</button></div>`);
+                        h += grp('✒️ 몸 점 고치기', `<p class="dr-note">이 몸은 위 슬라이더로 바뀌어요. 점을 직접 고치려면 아래 단추를 눌러요. 지금 비율로 보이는 모양 그대로 열리고, 고친 뒤에도 슬라이더는 그대로 같이 움직여요.</p>
+                            <div class="chips"><button type="button" class="chip on" data-be="open">✒️ 벡터 경로로 변환 (편집 가능)</button></div>`);   // 🧸 dollcraft '쉬움 모드 파츠 → 벡터 경로로 변환' (도련 12-13) = ✏️ 내 기본몸 편집기
                     }
                     break;
                 case 'face':
@@ -1173,7 +1175,7 @@
            ===================================================================== */
         function beOpen() {
             const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
-            dollBaseEditOpen({ base: DR.doll.base || null, mine,
+            dollBaseEditOpen({ base: DR.doll.base || null, mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
                 save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
                 close: () => renderDollRoom() });
         }

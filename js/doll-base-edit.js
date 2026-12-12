@@ -3,10 +3,10 @@
    - 쓸 때 읽어요 (js/util.js JS_LAZY dollbase) · 화면 전체 칸 안 iframe (편집기 글 · 이름이 앱과 안 섞이게)
    - 🌀 트레이싱 엔진 = 그림판과 같은 파일 (paint_render · trace1 · trace_line · ?v= 지문 그대로 = jsSrc)
    - 주고받기 (postMessage malangDollBase) : ready → load { base, mine } · save { base } → saved { ok, err } · close
-   - dollBaseEditOpen({ base, mine: [{ name, base }], save(base) → true/false, close() }) */
+   - dollBaseEditOpen({ base, mine: [{ name, base }], xf (doll-render.js dollShapeXf · 📐 비율 그대로 보이게), save(base) → true/false, close() }) */
 (function () {
     let box = null, opt = null;
-    window.dollBaseEditApp = () => JSON.parse(JSON.stringify({ base: DOLL_BASE, col: DOLL_BASE_COL }));   // 편집기가 처음에 불러요 = 지금 앱 기본몸 (상품 서버에서 새로 왔으면 그것 · 사본 = 편집기가 앱 것을 못 건드려요)
+    window.dollBaseEditApp = () => JSON.parse(JSON.stringify({ base: DOLL_BASE, col: DOLL_BASE_COL, xf: (opt && opt.xf) || null }));   // 편집기가 처음에 불러요 = 지금 앱 기본몸 (상품 서버에서 새로 왔으면 그것 · 사본 = 편집기가 앱 것을 못 건드려요)
     const html = () => DOLL_BASE_EDIT_HTML.replace('<!--ENGINES-->', ['paint_render', 'trace1', 'trace_line'].map(n => `<script src="${jsSrc(n)}"><\/script>`).join(''));
     function end() { if (!box) return; box.remove(); box = null; const o = opt; opt = null; if (o && o.close) o.close(); }
     window.addEventListener('message', e => {
