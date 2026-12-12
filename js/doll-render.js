@@ -331,6 +331,38 @@
         }
         const dN = v => Math.round(v * 10) / 10;
         Object.assign(DOLL_ART, dollBaseArt(DOLL_BASE));                          // 🧸 앱 기본 틀 그림 (DOLL_ART 피부 부위엔 음영 · 눈 둘레 선만 있다가 여기서 채워요)
+        /* 🧸 앱 기본몸 = 상품 서버에서 (도련 12-13 '상품공방에서 고쳐 상품과 함께 올리기' · 사용자 모르게)
+           상품공방 🧸 인형돌 칸 → 상품 폴더 인형돌/기본몸.json → 📦 포장 = 조각 'doll:base' → 여기서 지문을 보고 바뀐 것만 받아요 (js/prod.js prodIndex · prodParts)
+           없거나 못 받으면 = 코드의 기본몸 (doll-art.js) · 받은 것은 이 기기에 기억 (malang_dollbase_app · 다음에 켤 때 바로) · 바뀌면 'malang:dollbase' 알림 */
+        const DOLL_BASE_CODE = dollClone(DOLL_BASE), DOLL_BASE_KEY = 'malang_dollbase_app';
+        function dollUseAppBase(B) {
+            const S = B ? dollSanBase(B) : null, U = S || DOLL_BASE_CODE;
+            if (B && !S) return false;
+            DOLL_BASE.lw = U.lw; DOLL_BASE.iw = U.iw; DOLL_BASE.parts = Object.assign({}, DOLL_BASE_CODE.parts, U.parts);
+            Object.assign(DOLL_ART, dollBaseArt(DOLL_BASE));
+            return true;
+        }
+        (function dollAppBaseInit() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(DOLL_BASE_KEY) || 'null'); } catch (e) {}
+            if (saved && saved.b && !dollUseAppBase(saved.b)) saved = null;
+            const go = () => {
+                if (typeof window.prodIndex !== 'function') return;
+                window.prodIndex().then(ix => {
+                    const h = ix && ix.p && ix.p['doll:base'];
+                    if (!h) { if (saved) { dollUseAppBase(null); try { localStorage.removeItem(DOLL_BASE_KEY); } catch (e) {} saved = null; window.dispatchEvent(new Event('malang:dollbase')); } return; }   // 서버에서 뺐어요 = 코드 기본몸
+                    if (saved && saved.h === h) return;
+                    return window.prodParts(ix, ['doll:base'], {}, () => undefined).then(got => {
+                        const b = got['doll:base'];
+                        if (!dollUseAppBase(b)) return;
+                        saved = { h, b }; try { localStorage.setItem(DOLL_BASE_KEY, JSON.stringify(saved)); } catch (e) {}
+                        window.dispatchEvent(new Event('malang:dollbase'));
+                    });
+                }).catch(() => {});
+            };
+            window.dollAppBaseCheck = go;                                           // (상품 다시 확인할 때도 부를 수 있어요)
+            if (document.readyState === 'complete') setTimeout(go, 1500); else window.addEventListener('load', () => setTimeout(go, 1500));
+        })();
         /* ---------- 🦴 직접 만든 움직임(custom) : 움직이는 부위(뼈대)와 축 위치 ----------
            좌표는 300 × 470 칸 · 축(pv) 은 그 부위가 돌고 커지는 중심 · up 은 위 뼈대(위가 움직이면 같이 움직여요)
            side -1 = 화면 왼쪽 · 1 = 화면 오른쪽 (오른쪽 부위는 '바깥쪽이 +'가 되도록 회전 방향을 뒤집어요) */

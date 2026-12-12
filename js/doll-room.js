@@ -1273,6 +1273,7 @@
         }
         /* ---------- 화면 위 (원본 · 밑그림 · 노드) ---------- */
         let beRefSvg = '';
+        window.addEventListener('malang:dollbase', () => { beRefSvg = ''; });   // 🧸 앱 기본몸이 새로 왔어요 (상품 서버)
         function beOverlay() {
             const k = 1 / DR.zoom, B = DR.be;
             let h = '';
