@@ -35,7 +35,7 @@
             { id: 'makeup', label: '④ 화장',     hard: true, slot: 'face' },      // 화장 ↔ 헤어 자리 바꿈 (도련 12-12)
             { id: 'hair',   label: '⑤ 헤어',     hard: true, slot: 'hair' },
             { id: 'cloth',  label: '⑥ 옷',       hard: true, slot: 'cloth' },
-            { id: 'deco',   label: '⑦ 옷 꾸미기' },
+            { id: 'deco',   label: '⑦ 옷 꾸미기', hard: true, slot: 'deco' },   // 🔥 옷 위 조각 (12-13)
             { id: 'acc',    label: '⑧ 소품',     hard: true, slot: 'top' },
             { id: 'done',   label: '⑨ 완성' }
         ];
@@ -49,6 +49,7 @@
             makeup: [['볼터치', 'face', 'brush', d => d.blush], ['아이섀도', 'face', 'brush', d => d.shadow], ['립', 'face', 'pen', d => d.lip], ['점·주근깨', 'face', 'brush', d => dDark(d.skin, 0.4)]],
             cloth:  [['상의', 'cloth', 'pen', '#ffd1dc'], ['소매', 'cloth', 'pen', '#ffd1dc'], ['하의', 'cloth', 'pen', '#b9dcff'], ['카라', 'cloth', 'pen', '#ffffff'],
                      ['단추', 'cloth', 'pen', '#ffffff'], ['리본', 'cloth', 'pen', '#ff6b8f'], ['신발', 'cloth', 'pen', '#ff6b8f'], ['장식선', 'cloth', 'line', '#5a3d3d']],
+            deco:   [['장식', 'deco', 'pen', '#ff6b8f'], ['무늬 선', 'deco', 'line', '#5a3d3d'], ['반짝이', 'deco', 'pen', '#ffffff'], ['스티커', 'deco', 'pen', '#ffe08a']],
             acc:    [['머리 리본', 'top', 'pen', '#ff6b8f'], ['머리핀', 'top', 'pen', '#ffd54f'], ['목걸이', 'top', 'line', '#ffd54f'], ['가방', 'top', 'pen', '#c9b6ff'], ['반짝이 효과', 'top', 'brush', '#ffffff']]
         };
         const DOLL_SWATCH = ['#ffffff', '#2a1a17', '#7a4b3a', '#ffd1dc', '#ff9fb6', '#ff6b8f', '#ffe08a', '#c9f0d6', '#b9dcff', '#c9b6ff', '#3b3b55', '#efe4de'];
@@ -578,7 +579,7 @@
                         h += grp('📐 몸 비율', R('tall', '키') + R('arm', '팔 길이') + R('leg', '다리 길이') + R('fat', '🍙 체형 (마름 ↔ 통통)')
                             + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dshapereset="1">↺ 처음 비율</button></div>`);
                         h += grp('✒️ 몸 점 고치기', `<p class="dr-note">이 몸은 위 슬라이더로 바뀌어요. 점을 직접 고치려면 아래 단추를 눌러요. 지금 비율로 보이는 모양 그대로 열리고, 고친 뒤에도 슬라이더는 그대로 같이 움직여요.</p>
-                            <div class="chips"><button type="button" class="chip on" data-be="open">✒️ 벡터 경로로 변환 (편집 가능)</button></div>`);   // 🧸 dollcraft '쉬움 모드 파츠 → 벡터 경로로 변환' (도련 12-13) = ✏️ 내 기본몸 편집기
+                            <div class="chips"><button type="button" class="chip on" data-be="open" data-bedirect="1">✒️ 벡터 경로로 변환 (편집 가능)</button></div>`);   // 🧸 dollcraft '쉬움 모드 파츠 → 벡터 경로로 변환' (도련 12-13) = ✏️ 내 기본몸 편집기
                     }
                     break;
                 case 'face':
@@ -637,6 +638,8 @@
                     break;
                 case 'done': h += donePanel(); break;
             }
+            if (DOLL_EASY_STEP[st.id]) h += grp('✒️ 쉬움 → 어려움', `<p class="dr-note">이 단계 요소는 위에서 고른 모양으로 만들어져요. 점을 직접 고치려면 아래 단추로 편집 가능한 벡터 조각으로 바꿔요. 바꾼 요소는 🔥 어려움 조각이 되고 쉬움 고르기는 비워져요.</p>
+                <div class="chips"><button type="button" class="chip on" data-deasy="vec">✒️ 벡터 경로로 변환 (편집 가능)</button></div>`);   // dollcraft '쉬움 모드 파츠 → 벡터 경로로 변환' (도련 12-13)
             P.innerHTML = h;
             if (st.id === 'done') afterDonePanel();
         }
@@ -704,6 +707,14 @@
         }
         const dollUnderUrl = D => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dollSVG(D, { bg: false, pfx: 'dbeu' })
             .replace(/<svg([^>]*?)viewBox="[^"]*"/, (m, a) => `<svg${a} width="853" height="1844" viewBox="${DOLL_ART_X} 0 ${853 * DOLL_ART_K} ${1844 * DOLL_ART_K}"`));   // 🖼 인형돌 → 바탕 칸 그림
+        function easyToVec() {                                                    // ✒️ 쉬움 요소 → 🔥 어려움 벡터 조각 (doll-render.js dollEasyVec) → 벡터 편집기
+            const st = DOLL_STEPS[DR.step], list = DOLL_EASY_STEP[st.id] || [], D = DR.doll;
+            const add = list.flatMap(([k, slot, name]) => dollEasyVec(D, k, slot, name));
+            if (!add.length) { document.getElementById('drHint').textContent = '✒️ 바꿀 요소가 없어요 · 위에서 먼저 골라 보세요'; return; }
+            dollPush(); D.layers.push(...add); list.forEach(q => q[3](D));
+            DR.mode[st.id] = 'hard'; dollChanged(); renderDollRoom();
+            hardOpen();
+        }
         function hardOpen() {
             const st = DOLL_STEPS[DR.step], slots = hardSlots(st), D = DR.doll, K = DOLL_ART_K, X0 = DOLL_ART_X, XF = dollShapeXf(D);
             const M = slot => (XF && XF.slot[slot]) || [1, 1, 0, 0], inv = m => [1 / m[0], 1 / m[1], -m[2] / m[0], -m[3] / m[1]], R = v => Math.round(v * 10) / 10;
@@ -867,7 +878,7 @@
             const ds = b.dataset;
             dollActive();
             if (ds.be) {                                                          // 🧸 기본몸
-                if (ds.be === 'open') { beOpen(); return; }
+                if (ds.be === 'open') { beOpen(!!ds.bedirect); return; }
                 if (ds.be === 'appbase' || ds.be === 'pickapp') { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
                 return;
             }
@@ -898,7 +909,8 @@
                 DR.mode[DOLL_STEPS[DR.step].id] = ds.dmode;
                 renderDollRoom(); return;
             }
-            if (ds.dhard) { hardOpen(); return; }                                    // 🔥 ✏️ 벡터 편집기
+            if (ds.dhard) { hardOpen(); return; }
+            if (ds.deasy) { easyToVec(); return; }                                    // 🔥 ✏️ 벡터 편집기
             if (ds.daction === 'undo') { dollUndo(); return; }
             if (ds.daction === 'redo') { dollRedo(); return; }
             if (ds.ddone === 'save') { dollSaveToList(true); return; }
@@ -950,9 +962,9 @@
            - ✏️ 내 기본몸 = 🧁 상품공방 기본몸 편집기와 같은 편집기 (도련 12-13 'A' · js/doll-base-edit.js · 쓸 때 읽어요 · 고치기는 도구/AI도구/인형바탕편집/기본몸편집_틀.html → 만들기.py)
            - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양) · 💾 저장 = 인형돌 되돌리기에도 들어가요
            ===================================================================== */
-        function beOpen() {
+        function beOpen(direct) {                                                // direct = ② 벡터 경로로 변환 : 내 기본몸이 없으면 앱 기본몸 그대로 바로 (시작 고르기 없이)
             const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
-            dollBaseEditOpen({ base: DR.doll.base || null, mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
+            dollBaseEditOpen({ base: DR.doll.base || (direct ? dollClone(DOLL_BASE) : null), mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
                 save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
                 close: () => renderDollRoom() });
         }
