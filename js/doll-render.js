@@ -402,7 +402,8 @@
             const chain = (...ids) => cat(fit, ids.reduce((m, id) => cat(one(G[id]), m), [1, 1, 0, 0]));   // 안쪽 뼈대부터 → 칸 맞추기
             const hd = chain('head', 'upper');
             return { head: { c: hd }, body: { c: chain('upper') }, ears: { L: cat(hd, dollEarXf(SH, -1)), R: cat(hd, dollEarXf(SH, 1)) },
-                arms: { L: chain('armL', 'upper'), R: chain('armR', 'upper') }, legs: { L: chain('legL', 'hip'), R: chain('legR', 'hip') } };
+                arms: { L: chain('armL', 'upper'), R: chain('armR', 'upper') }, legs: { L: chain('legL', 'hip'), R: chain('legR', 'hip') },
+                slot: { cloth: chain('upper'), face: hd, hair: hd, back: chain(), top: chain() } };   // 🔥 단계 조각 칸 (layers('…') 를 넣는 뼈대 그대로)
         }
         const DOLL_POSE_DEF = [0, 0, 0, 1, 1];                                  // [회전°, 가로, 세로, 가로배율, 세로배율]
         const DOLL_POSE_LIM = [[-120, 120], [-60, 60], [-60, 60], [0.3, 2], [0.3, 2]];
@@ -824,7 +825,6 @@
             return d;
         }
         /* ✒ 베지어 노드 (dollcraft_vector_studio.html 그대로 · 노드 = { x, y, inX, inY, outX, outY, smooth } · 인형돌 칸 300 × 470 · 가운데 150) */
-        const DOLL_VCX = 150;
         function dollNodesD(nodes, closed = true) {
             if (!nodes || nodes.length === 0) return '';
             let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
@@ -832,18 +832,6 @@
             if (closed && nodes.length > 1) { const p = nodes[nodes.length - 1], c = nodes[0]; d += ` C ${p.outX.toFixed(1)} ${p.outY.toFixed(1)}, ${c.inX.toFixed(1)} ${c.inY.toFixed(1)}, ${c.x.toFixed(1)} ${c.y.toFixed(1)} Z`; }
             return d;
         }
-        const dollMirrorNode = n => ({ x: 2 * DOLL_VCX - n.x, y: n.y, inX: 2 * DOLL_VCX - n.inX, inY: n.inY, outX: 2 * DOLL_VCX - n.outX, outY: n.outY, smooth: n.smooth });
-        const dollMirrorNodes = nodes => nodes.map(dollMirrorNode);
-        function dollEllipseNodes(cx, cy, rx, ry) {
-            const k = 0.55228475;
-            return [
-                { x: cx, y: cy - ry, inX: cx - rx * k, inY: cy - ry, outX: cx + rx * k, outY: cy - ry, smooth: true },
-                { x: cx + rx, y: cy, inX: cx + rx, inY: cy - ry * k, outX: cx + rx, outY: cy + ry * k, smooth: true },
-                { x: cx, y: cy + ry, inX: cx + rx * k, inY: cy + ry, outX: cx - rx * k, outY: cy + ry, smooth: true },
-                { x: cx - rx, y: cy, inX: cx - rx, inY: cy + ry * k, outX: cx - rx, outY: cy - ry * k, smooth: true }
-            ];
-        }
-        function dollRectNodes(x, y, w, h) { return [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }].map(p => ({ x: p.x, y: p.y, inX: p.x, inY: p.y, outX: p.x, outY: p.y, smooth: false })); }
         function dollLayerSVG(L, i, pfx, defs) {
             if (L.hidden) return '';
             if (L.kind === 'vec') return `<g data-li="${i}" transform="translate(${L.tx || 0} ${L.ty || 0})" opacity="${L.op ?? 1}"><path d="${dollNodesD(L.nodes, L.closed)}" fill="${L.nf ? 'none' : L.fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;

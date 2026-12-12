@@ -3,10 +3,11 @@
    - 쓸 때 읽어요 (js/util.js JS_LAZY dollbase) · 화면 전체 칸 안 iframe (편집기 글 · 이름이 앱과 안 섞이게)
    - 🌀 트레이싱 엔진 = 그림판과 같은 파일 (paint_render · trace1 · trace_line · ?v= 지문 그대로 = jsSrc)
    - 주고받기 (postMessage malangDollBase) : ready → load { base, mine } · save { base } → saved { ok, err } · close
+   - 🔥 단계 '직접 그리기' = 같은 편집기 (layers { step, title, slot, parts, items, under, style } · save(items) · js/doll-room.js hardOpen)
    - dollBaseEditOpen({ base, mine: [{ name, base }], xf (doll-render.js dollShapeXf · 📐 비율 그대로 보이게), save(base) → true/false, close() }) */
 (function () {
     let box = null, opt = null;
-    window.dollBaseEditApp = () => JSON.parse(JSON.stringify({ base: DOLL_BASE, col: DOLL_BASE_COL, xf: (opt && opt.xf) || null }));   // 편집기가 처음에 불러요 = 지금 앱 기본몸 (상품 서버에서 새로 왔으면 그것 · 사본 = 편집기가 앱 것을 못 건드려요)
+    window.dollBaseEditApp = () => JSON.parse(JSON.stringify({ base: DOLL_BASE, col: DOLL_BASE_COL, xf: (opt && opt.xf) || null, layers: (opt && opt.layers) || null }));   // 편집기가 처음에 불러요 = 지금 앱 기본몸 (상품 서버에서 새로 왔으면 그것 · 사본 = 편집기가 앱 것을 못 건드려요)
     const html = () => DOLL_BASE_EDIT_HTML.replace('<!--ENGINES-->', ['paint_render', 'trace1', 'trace_line'].map(n => `<script src="${jsSrc(n)}"><\/script>`).join(''));
     function end() { if (!box) return; box.remove(); box = null; const o = opt; opt = null; if (o && o.close) o.close(); }
     window.addEventListener('message', e => {
@@ -15,7 +16,7 @@
         if (m.malangDollBase === 'ready') w.postMessage({ malangDollBase: 'load', base: opt.base, mine: opt.mine || [] }, '*');
         else if (m.malangDollBase === 'save') {
             let ok = false, err = '';
-            try { ok = !!opt.save(m.base); if (ok) opt.base = m.base; else err = '기본몸 모양이 이상해요'; } catch (x) { err = String((x && x.message) || x); }
+            try { ok = !!opt.save('items' in m ? m.items : m.base); if (ok && !('items' in m)) opt.base = m.base; else if (!ok) err = '모양이 이상해요'; } catch (x) { err = String((x && x.message) || x); }
             w.postMessage({ malangDollBase: 'saved', ok, err }, '*');
         } else if (m.malangDollBase === 'close') end();
     });
