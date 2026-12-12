@@ -35,7 +35,7 @@
             layers: [],
             motion: { s: 'idle', v: 1, a: 1, T: 2.4, i: 1, k: [] },      // 💃 움직임 : s 스타일(또는 'custom') · v 속도 · a 세기 · T 길이(초) · i 기본 숨쉬기·깜빡임 같이 · k 내가 만든 포즈들 [{t, p:{뼈대:[회전,가로,세로,가로배율,세로배율]}}] (js/doll-move.js)
             shape: { head: 1, faceW: 1, earS: 1, earY: 0, tall: 1, arm: 1, leg: 1, limb: 1 },
-            face: { eyeY: 0, eyeS: 1, eyeGap: 0, browY: 0, browS: 1, browGap: 0, mouthY: 0, mouthS: 1, browColor: '' },   // 👀 눈 · 눈썹 · 입 세부 (도련 12-12 · 위치 · 간격 = 인형돌 칸 px · 크기 = 배율 · 눈썹 색 '' = 머리색 따라 · DOLL_FACE)   // 📐 얼굴 · 몸 비율 (도련 12-12 · dollcraft_vector_studio 참고 · 뼈대 배율로 그려요 · DOLL_SHAPE)
+            face: { eyeY: 0, eyeS: 1, eyeGap: 0, browY: 0, browS: 1, browGap: 0, mouthY: 0, mouthS: 1, browColor: '#6e3f36' },   // 👀 눈 · 눈썹 · 입 세부 (도련 12-12 · 위치 · 간격 = 인형돌 칸 px · 크기 = 배율 · 눈썹 색 = 고른 색 (처음 기본 갈색 · 머리색 따라가기는 뺐어요) · DOLL_FACE)   // 📐 얼굴 · 몸 비율 (도련 12-12 · dollcraft_vector_studio 참고 · 뼈대 배율로 그려요 · DOLL_SHAPE)
             stats: { ms: 0, hard: false, created: 0 }
         };
         /* 📐 얼굴 · 몸 비율 범위 (1 = 처음 모습 · earY = 귀 위아래 (바탕 그림 칸)) · 볼살 · 턱 · 허리 · 골반 · 어깨는 바탕 그림 · 옷이 한 장이라 못 바꿔요 (어깨를 넓히면 바지 가랑이가 벌어져요 · 12-12 시험) */
@@ -127,7 +127,7 @@
             }).filter(Boolean);
             out.paint = strokes(d.paint); out.hairPaint = strokes(d.hairPaint);
             Object.keys(DOLL_FACE).forEach(k => { out.face[k] = Math.round(dollNum(d.face && d.face[k], DOLL_FACE[k], M.face[k]) * 100) / 100; });   // 👀
-            out.face.browColor = d.face && /^#[0-9a-f]{6}$/i.test(d.face.browColor) ? d.face.browColor : '';
+            out.face.browColor = d.face && /^#[0-9a-f]{6}$/i.test(d.face.browColor) ? d.face.browColor : M.face.browColor;
             Object.keys(DOLL_SHAPE).forEach(k => { out.shape[k] = Math.round(dollNum(d.shape && d.shape[k], DOLL_SHAPE[k], M.shape[k]) * 100) / 100; });   // 📐
             out.patch = (Array.isArray(d.patch) ? d.patch : []).slice(0, 120).filter(q => q && DOLL_PATCHES.includes(q.k))
                 .map(q => ({ k: q.k, c: dollColor(q.c, '#ffffff'), x: xy(q.x, [-60, 360]), y: xy(q.y, [-60, 530]), s: dollNum(q.s, [0.3, 4], 1), r: Math.round(dollNum(q.r, [-180, 180], 0)) }));
@@ -413,7 +413,7 @@
                 }
             }
             function brows() {
-                const col = D.face && D.face.browColor ? D.face.browColor : D.hairFront !== 'none' || D.hairBack !== 'none' ? dDark(D.hairColor, 0.25) : '#6e3f36';   // 👀 눈썹 색 (고르면 그 색)
+                const col = (D.face && D.face.browColor) || '#6e3f36';                    // 👀 눈썹 색 = 고른 색 (도련 12-12 '머리색 따라' 뺌)
                 const br = (d, w) => both(s => `<path d="${s < 0 ? d : d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${852 - x} ${y}`)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`);
                 switch (D.brows) {
                     case 'none': return '';
