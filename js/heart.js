@@ -113,13 +113,15 @@
         <ellipse cx="50" cy="55" rx="7.5" ry="6.5" fill="url(#htwG)" stroke="#a87524" stroke-width="1.2"/>
         <rect x="47.2" y="50" width="5.6" height="10" rx="2.8" fill="#f5d27a" stroke="#a87524" stroke-width="1"/>
         <circle cx="47.5" cy="52.5" r="1.4" fill="#fff" opacity=".8"/></svg>`;
+    /* 💗 n 한 벌 = 하트 + 숫자 (👛 지갑 · 🏪 기본상품점 같이 · 모양 = css/heart.css .ht-num · 도련 12-12) */
+    const heartNum = n => `<span class="ht-num"><i class="ht-h"></i><b class="ht-n">${n}</b></span>`;
     /* ---------- 💗 보이기 : ⏻ 옆 알약 ---------- */
     function pill() {
         let b = document.getElementById('heartPill');
         if (!b && document.body) {
             b = document.createElement('button'); b.type = 'button'; b.id = 'heartPill'; b.className = 'ht-pill'; b.hidden = true;
             b.setAttribute('aria-label', '내 지갑');
-            b.innerHTML = WALLET_SVG + '<span class="ht-tag"><i class="ht-h"></i><b class="ht-n">0</b></span>';   // 👛 분홍 가죽 덮개 지갑 + 덮개 위 하얀 이름표 💗 n (도련 12-11 시안 H)
+            b.innerHTML = WALLET_SVG + `<span class="ht-tag">${heartNum(0)}</span>`;   // 👛 분홍 가죽 덮개 지갑 + 덮개 위 하얀 이름표 💗 n (도련 12-11 시안 H)
             b.onclick = () => { if (window.walletOpen) walletOpen(); };   // 👛 지갑 (js/wallet.js · 도련 12-11)
             document.body.appendChild(b);
         }
@@ -226,7 +228,7 @@
     (function wait() { if (!heartWake()) setTimeout(wait, 1500); })();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') heartWake(); });
 
-    Object.assign(window, { heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartGain, heartNow: () => HT.n });
+    Object.assign(window, { heartNum, heartAsk, heartUse, heartAdd, heartPrice, heartStatus, heartStamp, heartSpend, heartRefund, heartSet, heartErrText, heartLog, heartUnstamp, heartGain, heartNow: () => HT.n });
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

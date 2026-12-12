@@ -6,22 +6,19 @@
 .ht-pill:active { transform: translateY(3px); filter: drop-shadow(0 0 0 #e795b1) drop-shadow(0 2px 3px rgba(150, 60, 90, .2)); }
 .ht-pill[hidden] { display: none; }
 .ht-wsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ht-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; display: inline-flex; align-items: center; gap: 2px; min-width: 50px; height: 21px; padding: 0 8px 0 5px; justify-content: center;
-    border: 1.2px solid #d9577e; border-radius: 11px; background: #fff; color: #e2457b; font: 900 17px/1 'Jua', var(--system-font, sans-serif); white-space: nowrap; }   /* 덮개 위 하얀 이름표 💗 n */
-.ht-pill .ht-h { font-size: 15px; }
+/* 💗 n = 하트 + 숫자 한 벌 (도련 12-12 '지갑과 상품점 같은 소스') : 모양 = .ht-num · 글 = js/heart.js heartNum(n) · 👛 지갑 · 🏪 기본상품점 같이 써요 */
+.ht-num { display: inline-flex; align-items: center; justify-content: center; gap: 2px; color: #e2457b; font: 900 17px/1 'Jua', var(--system-font, sans-serif); white-space: nowrap; }
+.ht-num .ht-h { font-size: 15px; vertical-align: 0; }
+.ht-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-width: 50px; height: 21px; padding: 0 8px 0 5px;
+    border: 1.2px solid #d9577e; border-radius: 11px; background: #fff; }   /* 덮개 위 하얀 이름표 (안 = .ht-num) */
 .ht-pill.pop .ht-h { animation: htPop .5s cubic-bezier(.3, 1.6, .5, 1); }
 .ht-plus { position: absolute; left: 50%; top: -8px; translate: -50% 0; color: #ff4f8b; font-size: 15px; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: htUp 1.3s ease-out forwards; }
 @keyframes htPop { 40% { transform: scale(1.45) rotate(-10deg); } }
 @keyframes htUp { from { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
 body:has(#roomExit.on) .ht-pill { display: none; }
 @media (prefers-reduced-motion: reduce) { .ht-pill.pop .ht-h, .ht-plus { animation: none; } .ht-plus { display: none; } }
-/* 🏪 기본상품점 '❤ 3 사기' */
-/* 🏪 기본상품점 사기 단추 = 분홍 바탕 없이 흰 바탕 + 하트 · 숫자 크게 (도련 12-12 '하트 수량이 잘 보이게') */
-.ht-buy { display: inline-flex; align-items: center; gap: 3px; color: #e2457b; font-weight: 900; font-size: 16px; line-height: 1; }
-.ht-buy .ht-h { vertical-align: 0; }
-.ht-bn { font: inherit; position: relative; top: .08em; }   /* 숫자는 아래 꼬리가 없어 위로 떠 보여요 → 조금 내려 하트와 같은 가운데 (도련 12-12) */
-html .sh-take.sh-take:has(> .ht-buy), html.an .sh-take.sh-take:has(> .ht-buy) { background: #fff !important; padding: 3px 12px !important; display: inline-flex; align-items: center; justify-content: center; }   /* 하트 · 숫자 = 단추 가운데 (도련 12-12) */
-.sh-zbtns .ht-buy { font-size: 19px; }
+/* 🏪 기본상품점 사기 단추 = 분홍 바탕 없이 흰 바탕 + 💗 n (.ht-num = 지갑과 같은 모양 · 크기 · 색 · 도련 12-12) */
+html .sh-take.sh-take:has(> .ht-num), html.an .sh-take.sh-take:has(> .ht-num) { background: #fff !important; padding: 3px 12px !important; display: inline-flex; align-items: center; justify-content: center; }   /* 💗 n = 단추 가운데 */
 /* 🎁 캡슐기계 · 📅 출석 = 하트 (예전 노란 코인 C) */
 .gc-coin-ico { background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; font-size: 18px !important; }
 .gc-coin { background: none !important; box-shadow: none !important; font-size: 30px !important; }
