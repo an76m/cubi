@@ -16,7 +16,10 @@
 body:has(#roomExit.on) .ht-pill { display: none; }
 @media (prefers-reduced-motion: reduce) { .ht-pill.pop .ht-h, .ht-plus { animation: none; } .ht-plus { display: none; } }
 /* 🏪 기본상품점 '❤ 3 사기' */
-.ht-buy { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; margin-right: 2px; border-radius: 10px; background: #fff; color: #e2457b; font-weight: 900; }
+/* 🏪 기본상품점 사기 단추 = 분홍 바탕 없이 흰 바탕 + 하트 · 숫자 크게 (도련 12-12 '하트 수량이 잘 보이게') */
+.ht-buy { display: inline-flex; align-items: center; gap: 3px; color: #e2457b; font-weight: 900; font-size: 16px; line-height: 1; }
+html .sh-take.sh-take:has(> .ht-buy), html.an .sh-take.sh-take:has(> .ht-buy) { background: #fff !important; padding: 3px 12px !important; }
+.sh-zbtns .ht-buy { font-size: 19px; }
 /* 🎁 캡슐기계 · 📅 출석 = 하트 (예전 노란 코인 C) */
 .gc-coin-ico { background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; font-size: 18px !important; }
 .gc-coin { background: none !important; box-shadow: none !important; font-size: 30px !important; }
