@@ -101,6 +101,7 @@
                     <button class="btn" type="button" onclick="dollZoom(-1)" aria-label="작게">－</button>
                     <span id="drZoomVal">100%</span>
                     <button class="btn" type="button" onclick="dollZoom(1)" aria-label="크게">＋</button>
+                    <button class="btn" type="button" onclick="DR.zoom = 1; applyDollZoom()">맞춤</button>
                     <span class="dr-hint" id="drHint"></span>
                   </div>
                 </div>
@@ -325,6 +326,16 @@
             const st = document.getElementById('drStage'); if (!st || !st.contains(e.target) || e.ctrlKey) return;
             e.preventDefault(); dollZoom(e.deltaY < 0 ? 0.4 : -0.4);   // 한 칸 = 20%
         }, { passive: false });
+        /* ✋ 화면 이동 = Space + 끌기 · 가운데 단추 끌기 (dollcraft · 도련 12-12) */
+        document.addEventListener('pointerdown', e => {
+            const st = document.getElementById('drStage'); if (!st || !st.contains(e.target) || !(DR.space || e.button === 1)) return;
+            e.preventDefault(); e.stopPropagation();
+            DR.pan = { x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; st.style.cursor = 'grabbing';
+        }, true);
+        document.addEventListener('mousedown', e => { const st = document.getElementById('drStage'); if (st && st.contains(e.target) && e.button === 1) e.preventDefault(); }, true);   // 가운데 단추 자동 스크롤 막기
+        window.addEventListener('pointermove', e => { if (!DR.pan) return; const st = document.getElementById('drStage'); st.scrollLeft = DR.pan.l - (e.clientX - DR.pan.x); st.scrollTop = DR.pan.t - (e.clientY - DR.pan.y); });
+        window.addEventListener('pointerup', () => { if (!DR.pan) return; DR.pan = null; const st = document.getElementById('drStage'); if (st) st.style.cursor = DR.space ? 'grab' : ''; });
+        document.addEventListener('keyup', e => { if (e.code === 'Space' && DR.space) { DR.space = false; const st = document.getElementById('drStage'); if (st) st.style.cursor = ''; } });
         function dollZoom(dir) { DR.zoom = Math.max(1, Math.min(4, Math.round((DR.zoom + dir * 0.5) * 10) / 10)); applyDollZoom(); }
         function applyDollZoom() {
             const inner = document.getElementById('drStageInner'), stage = document.getElementById('drStage');
@@ -566,7 +577,7 @@
                 const pt = P(e), k = 1 / DR.zoom;
                 if (DR.tool === 'node') {
                     const hd = e.target.closest && e.target.closest('[data-hd]'), sel = DR.sel >= 0 ? DR.doll.layers[DR.sel] : null;
-                    if (hd && sel && sel.kind === 'vec') { e.preventDefault(); dollActive(); DR.node = +hd.dataset.idx; dollPush(); DR.vdrag = { mode: 'nodeHandle', L: sel, idx: DR.node, h: hd.dataset.hd, moved: false }; renderDollRoom(); return; }
+                    if (hd && sel && sel.kind === 'vec' && !sel.lock) { e.preventDefault(); dollActive(); DR.node = +hd.dataset.idx; dollPush(); DR.vdrag = { mode: 'nodeHandle', L: sel, idx: DR.node, h: hd.dataset.hd, moved: false }; renderDollRoom(); return; }
                     const g = e.target.closest && e.target.closest('[data-li]');
                     if (g) { DR.sel = +g.dataset.li; DR.node = -1; renderDollRoom(); }
                     return;
@@ -576,6 +587,7 @@
                     if (!g) { DR.sel = -1; renderDollRoom(); return; }
                     e.preventDefault(); dollActive();
                     DR.sel = +g.dataset.li; const L = DR.doll.layers[DR.sel];
+                    if (L.lock) { renderDollRoom(); return; }                          // 🔒 잠근 조각 = 고르기만 (dollcraft !sel.locked)
                     dollPush();
                     DR.vdrag = L.kind === 'vec' ? { mode: 'moveLayer', L, sx: pt.x, sy: pt.y, ox: L.tx || 0, oy: L.ty || 0, moved: false } : { mode: 'moveOld', L, sx: pt.x, sy: pt.y, orig: dollClone(L.pts), moved: false };
                     renderDollRoom(); return;
@@ -626,6 +638,7 @@
             document.addEventListener('keydown', e => {
                 if (document.getElementById('dollRoom').style.display !== 'flex') return;
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') { e.preventDefault(); if (!DR.space) { DR.space = true; document.getElementById('drStage').style.cursor = 'grab'; } return; }   // ✋ dollcraft
                 if (e.key === 'Escape' && DR.drawing) { DR.drawing = null; DR.vdrag = null; drawOverlay(); }
                 if (e.key === 'Enter' && DR.drawing && DR.drawing.type === 'pen') finishDrawing(false);   // dollcraft : Enter = 열린 채로 끝
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); dollUndo(); }
@@ -654,6 +667,7 @@
             if (act === 'nodeSmooth' && V && V.nodes[DR.node]) { const n = V.nodes[DR.node]; n.smooth = !n.smooth; if (!n.smooth) { n.inX = n.x; n.inY = n.y; n.outX = n.x; n.outY = n.y; } }
             if (act === 'nodeDel' && V && V.nodes[DR.node] && V.nodes.length > 2) { V.nodes.splice(DR.node, 1); DR.node = -1; }
             if (act === 'hide') Ls[i].hidden = !Ls[i].hidden;
+            if (act === 'lock') Ls[i].lock = !Ls[i].lock;                          // 🔒 잠그기 (dollcraft locked)
             if (act === 'close' && V) V.closed = !V.closed;                          // 🔒 경로 닫기 · 🔓 열기 (dollcraft)
             dollChanged(); renderDollRoom();
         }
@@ -734,6 +748,7 @@
                     h += `<p class="dr-intro">맨몸 인형돌에서 시작해요. 피부색부터 골라 주세요.</p>`;
                     h += grp('피부색', colorsD('skin', SKIN_SW), '첫 번째 색이 기본 피부색이에요.');
                     h += grp('속옷 색', colorsD('inner', ['#fdbed1'].concat(CLOTH_SW)));
+                    h += grp('✏️ 선화', `<b class="dr-sub">외곽선 색상</b>${colorsD('lineColor', ['#764e47', '#4a2e2b', '#2e221f', '#8a5a3c', '#c26a7a'])}<label class="dr-shape"><b>선 두께</b>${rangeD('lineW', 1, 6, 0.2, 'px')}</label>`, '첫 번째 색 · 3.2px = 처음 모습');   // ✏️ dollcraft 선화 (음영은 뺐어요 · 도련 12-12)
                     h += grp('배경 색', colorsD('bgColor', ['#ffffff', '#fff0f5', '#fdf3e7', '#eef7ff', '#effaf3', '#f4efff']), '오른쪽 끝 = 직접 고르기 · 처음 = 흰색');   // 🎨 (도련 12-12 · 무늬 배경 대신 색)
                     {   /* 📐 얼굴 · 몸 비율 (도련 12-12 · js/doll-render.js DOLL_SHAPE 범위 · 1.00 = 처음 모습) */
                         const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('shape.' + k, DOLL_SHAPE[k][0], DOLL_SHAPE[k][1], k === 'earY' ? 2 : 0.01, f || 'x')}</label>`;
@@ -875,15 +890,15 @@
                 h += grp(`고른 조각: ${L.name || '이름 없음'} (${{ poly: '채운 조각', line: '선', brush: '붓', vec: L.closed ? '닫힌 벡터' : '열린 벡터' }[L.kind]})`,
                     `<div class="chips"><button type="button" class="chip" data-dlayer="up">⬆ 앞으로</button><button type="button" class="chip" data-dlayer="down">⬇ 뒤로</button>
                     <button type="button" class="chip" data-dlayer="dup">📄 복제</button>
-                    <button type="button" class="chip" data-dlayer="hide">${L.hidden ? '👁 보이기' : '🙈 숨기기'}</button><button type="button" class="chip" data-dlayer="del">🗑 지우기</button></div>`,
+                    <button type="button" class="chip" data-dlayer="hide">${L.hidden ? '👁 보이기' : '🙈 숨기기'}</button><button type="button" class="chip" data-dlayer="lock">${L.lock ? '🔓 잠금 풀기' : '🔒 잠그기'}</button><button type="button" class="chip" data-dlayer="del">🗑 지우기</button></div>`,
                     '위 🎨 벡터 스타일을 바꾸면 고른 조각에 바로 적용돼요.');
             }
             /* 이 단계에서 그린 조각 목록 */
             const slots = st.id === 'hair' ? ['back', 'hair'] : [st.slot];
             const mine = DR.doll.layers.map((Lx, i) => [Lx, i]).filter(([Lx]) => slots.includes(Lx.slot));
-            h += grp(`이 단계 조각 (${mine.length})`, mine.length
-                ? `<div class="dr-layers">${mine.slice().reverse().map(([Lx, i]) => `<button type="button" class="dr-layer${i === DR.sel ? ' on' : ''}" data-dselect="${i}"><i style="background:${Lx.kind === 'poly' || (Lx.kind === 'vec' && !Lx.nf) ? Lx.fill : Lx.stroke}"></i>${Lx.name || '조각'} <small>${(Lx.nodes || Lx.pts).length}점${Lx.hidden ? ' · 숨김' : ''}</small></button>`).join('')}</div>`
-                : '<p class="dr-note">아직 그린 조각이 없어요. 부품을 고르고 펜으로 점을 찍어 보세요!</p>');
+            h += grp(`이 단계 조각 (${mine.length})`, `<div class="chips" style="margin-bottom:6px"><button type="button" class="chip" data-daction="newvec">＋ 새 벡터 조각</button></div>` + (mine.length
+                ? `<div class="dr-layers">${mine.slice().reverse().map(([Lx, i]) => `<button type="button" class="dr-layer${i === DR.sel ? ' on' : ''}" data-dselect="${i}"><i style="background:${Lx.kind === 'poly' || (Lx.kind === 'vec' && !Lx.nf) ? Lx.fill : Lx.stroke}"></i>${Lx.name || '조각'} <small>${(Lx.nodes || Lx.pts).length}점${Lx.hidden ? ' · 숨김' : ''}${Lx.lock ? ' · 🔒' : ''}</small></button>`).join('')}</div>`
+                : '<p class="dr-note">아직 그린 조각이 없어요. 부품을 고르고 펜으로 점을 찍어 보세요!</p>'));
             return h;
         }
 
@@ -1071,6 +1086,12 @@
             if (ds.daction === 'undo') { dollUndo(); return; }
             if (ds.daction === 'redo') { dollRedo(); return; }
             if (ds.daction === 'line') { finishDrawing(false); return; }
+            if (ds.daction === 'newvec') {                                          // ＋ 새 벡터 조각 (dollcraft btnAddVecLayer : 가운데 분홍 동그라미 → 노드 도구)
+                dollPush(); dollActive();
+                const L = Object.assign(newVec(dollEllipseNodes(DOLL_VCX, 211, 23, 23), true, '커스텀 벡터'), { fill: '#ffb7d5', nf: false });
+                DR.doll.layers.push(L); DR.sel = DR.doll.layers.length - 1; DR.node = -1; DR.drawing = null; DR.tool = 'node';
+                dollChanged(); renderDollRoom(); return;
+            }
             if (ds.daction === 'cancel') { DR.drawing = null; DR.vdrag = null; renderDollRoom(); return; }
             if (ds.dlayer) { dollLayerAction(ds.dlayer); return; }
             if (ds.dselect) { DR.sel = +ds.dselect; DR.tool = 'select'; renderDollRoom(); return; }

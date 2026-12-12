@@ -22,7 +22,8 @@
             hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTip: '#f5a3c0', hairTipA: 0,      // 💇 미용실 : 자른 높이(바탕 그림 칸) · 기른 정도 · 빗질 · 끝 물들이기
             top: 'none', bottom: 'none', dress: 'none', shoes: 'none',
             acc: { bow: false, headband: false, crown: false, glasses: false, beret: false, flower: false, tie: false },
-            accColor: '#ff6b8f', bg: 'color', bgColor: '#ffffff', flip: false,   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
+            accColor: '#ff6b8f', bg: 'color', bgColor: '#ffffff', flip: false,
+            lineColor: '#764e47', lineW: 3.2,   // ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께 1~6 · 처음 = 바탕 그림 그대로)   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
             cloth: {
                 top:    { color: '#ffffff', pat: 'none', patColor: '#ffd1dc', patSize: 1, sleeve: 'short', len: 0.5, slen: 0.42, fl: 1 },
                 bottom: { color: '#ff9fb6', pat: 'none', patColor: '#ffffff', patSize: 1, sleeve: 'short', len: 0.45, slen: 0.42, fl: 1 },
@@ -66,8 +67,8 @@
             top: ['none', 'tee', 'blouse', 'shirt', 'hoodie', 'cardigan'], bottom: ['none', 'skirt', 'suspender', 'pants'],
             dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots'], bg: ['color', 'dots', 'sky', 'check', 'room', 'none']
         };
-        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'inner', 'hairTip', 'bgColor'];
-        const DOLL_NUMS = { blushA: [0, 1], lipA: [0, 1], shadowA: [0, 0.8], hairCut: [200, 1844], bangCut: [200, 1844], hairGrow: [0.5, 2.5], hairSway: [-1, 1], hairTipA: [0, 1] };
+        const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'inner', 'hairTip', 'bgColor', 'lineColor'];
+        const DOLL_NUMS = { blushA: [0, 1], lipA: [0, 1], shadowA: [0, 0.8], hairCut: [200, 1844], bangCut: [200, 1844], hairGrow: [0.5, 2.5], hairSway: [-1, 1], hairTipA: [0, 1], lineW: [1, 6] };
         const DOLL_STAMPS = ['heart', 'star', 'dot', 'flower', 'sparkle'];
         const DOLL_PATCHES = ['button', 'heart', 'star', 'bow', 'lace', 'pocket', 'flower'];
         const DOLL_MAX_PAINT = 400;
@@ -143,7 +144,7 @@
                     out.layers.push({ slot: DOLL_SLOTS.includes(L.slot) ? L.slot : 'cloth', kind: 'vec', nodes, closed: !!L.closed,
                         fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'), nf: !!L.nf, ns: !!L.ns,
                         w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0, 1], 1), tx: r(L.tx, -300, 300), ty: r(L.ty, -470, 470),
-                        name: dollText(L.name, 12), hidden: !!L.hidden });
+                        name: dollText(L.name, 12), hidden: !!L.hidden, lock: !!L.lock });   // 🔒 lock = 잠금 (dollcraft locked · 못 옮겨요)
                     return;
                 }
                 if (!L || typeof L !== 'object' || !Array.isArray(L.pts)) return;
@@ -162,7 +163,7 @@
                     fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'),
                     w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0.05, 1], 1),
                     pat: DOLL_PATS.includes(L.pat) ? L.pat : 'none', patColor: dollColor(L.patColor, '#ffffff'),
-                    name: dollText(L.name, 12), hidden: !!L.hidden, nf: !!L.nf, ns: !!L.ns   // 🎨 nf = 채우기 없음 · ns = 선 없음 (도련 12-12 벡터 스타일)
+                    name: dollText(L.name, 12), hidden: !!L.hidden, lock: !!L.lock, nf: !!L.nf, ns: !!L.ns   // 🎨 nf = 채우기 없음 · ns = 선 없음 (도련 12-12 벡터 스타일)
                 });
             });
             const mo = d.motion && typeof d.motion === 'object' ? d.motion : {};
@@ -225,6 +226,10 @@
             return dHex([(h + ht - hb + 1) % 1, Math.max(0, Math.min(1, s * st / Math.max(0.05, sb))), Math.max(0, Math.min(1, nl))]);
         }
         /* 피부색 : 채널마다 같은 비율로 (선·그림자까지 자연스럽게 따라옴) */
+        function dToneFrom(c, from, to) {                                        // ✏️ from 을 to 로 바꾼 만큼 c 도 (밝기 차이는 그대로)
+            const A = dRgb(c), B = dRgb(from), T = dRgb(to);
+            return '#' + A.map((v, i) => Math.max(0, Math.min(255, Math.round(v * (T[i] + 1) / (B[i] + 1)))).toString(16).padStart(2, '0')).join('');
+        }
         function dTone(c, to) {
             if (to === DOLL_MANNEQUIN.skin) return c;
             const A = dRgb(c), B = dRgb(DOLL_MANNEQUIN.skin), T = dRgb(to);
@@ -373,15 +378,25 @@
                 if (!L) return '';
                 const cid = `${pfx}-c-${name}`;
                 if (!defs.some(x => x.startsWith(`<clipPath id="${cid}">`))) defs.push(`<clipPath id="${cid}"><path d="${L[0][1]}"/></clipPath>`);
+                const ln = f => f === 2 && map === skin;                           // ✏️ 피부 바탕의 선 조각
                 const out = (list || L).map(([c, d, f]) => {
-                    const col = map('#' + c);
-                    if (f === 2) return `<path d="${d}" fill="${col}" fill-rule="evenodd"/>`;
+                    const col = ln(f) ? lineCol('#' + c) : map('#' + c);
+                    if (f === 2) return `<path d="${d}" fill="${col}" fill-rule="evenodd"${ln(f) ? lineFx() : ''}/>`;
                     if (f === 1) return `<path d="${d}" fill="${col}" fill-rule="evenodd" filter="url(#${pfx}-soft)" clip-path="url(#${cid})"/>`;
                     return `<path d="${d}" fill="${col}" stroke="${col}" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd"/>`;
                 }).join('');
                 return clip ? `<g clip-path="url(#${clip})">${out}</g>` : out;
             }
             const skin = c => dTone(c, D.skin);
+            /* ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께) : 처음 값이면 바탕 그림 그대로 */
+            const lineCol = c => D.lineColor === DOLL_MANNEQUIN.lineColor ? skin(c) : dToneFrom(c, DOLL_MANNEQUIN.lineColor, D.lineColor);
+            const lineFx = () => {
+                const dw = D.lineW - DOLL_MANNEQUIN.lineW;
+                if (Math.abs(dw) < 0.01) return '';
+                const id = `${pfx}-lw`;
+                if (!defs.some(x => x.startsWith(`<filter id="${id}"`))) defs.push(`<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feMorphology operator="${dw > 0 ? 'dilate' : 'erode'}" radius="${(Math.abs(dw) * (dw > 0 ? 1 : 0.35) / 2 / DOLL_ART_K).toFixed(2)}"/></filter>`);
+                return ` filter="url(#${id})"`;
+            };
             const skinArt = name => name === 'headBase' || name === 'headEye' ? art('head', skin, null, dollHeadSplit()[name === 'headEye' ? 1 : 0]) : art(name, skin);   // 👀 얼굴 바탕 = 눈 둘레 선 (쌍꺼풀 · 눈꼬리) 과 나머지
             const inner = name => art(name, c => dRecolor(c, DOLL_MANNEQUIN.inner, D.inner));
             function innerWear(part) {
