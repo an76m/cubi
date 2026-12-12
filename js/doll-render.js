@@ -51,7 +51,7 @@
             const near = b => b[2] - b[0] < 130 && b[1] >= 395 && b[3] <= 535 && ((b[0] >= 215 && b[2] <= 380) || (b[0] >= 472 && b[2] <= 637));
             const base = [], eye = [];
             DOLL_ART.head.forEach(([c, d, f], i) => {
-                if (i === 0) { base.push([c, d, f]); return; }                  // 맨 처음 = 얼굴 모양 (자르기 틀)
+                if (i === 0 || f !== 2) { base.push(DOLL_ART.head[i]); return; }   // 맨 처음 = 얼굴 모양 (자르기 틀) · 음영 · 바깥 선 (f=3) 은 그대로 (눈 둘레 선 = f=2 만 나눠요 · 12-13)
                 const subs = d.split(/(?=M)/), e = subs.filter(s => near(box(s))), r = subs.filter(s => !near(box(s)));
                 if (r.length) base.push([c, r.join(''), f]); if (e.length) eye.push([c, e.join(''), f]);
             });
@@ -379,9 +379,10 @@
                 if (!L) return '';
                 const cid = `${pfx}-c-${name}`;
                 if (!defs.some(x => x.startsWith(`<clipPath id="${cid}">`))) defs.push(`<clipPath id="${cid}"><path d="${L[0][1]}"/></clipPath>`);
-                const ln = f => f === 2 && map === skin;                           // ✏️ 피부 바탕의 선 조각
-                const out = (list || L).map(([c, d, f]) => {
+                const ln = f => (f === 2 || f === 3) && map === skin;              // ✏️ 피부 바탕의 선 조각
+                const out = (list || L).map(([c, d, f, w]) => {
                     const col = ln(f) ? lineCol('#' + c) : map('#' + c);
+                    if (f === 3) return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${dN((w || 8) * (ln(f) ? D.lineW / DOLL_MANNEQUIN.lineW : 1))}" stroke-linecap="round" stroke-linejoin="round"/>`;   // 🧸 그린 인형 틀의 선 (12-13) · ✏️ 선 두께 = 굵기 × 비율
                     if (f === 2) return `<path d="${d}" fill="${col}" fill-rule="evenodd"${ln(f) ? lineFx() : ''}/>`;
                     if (f === 1) return `<path d="${d}" fill="${col}" fill-rule="evenodd" filter="url(#${pfx}-soft)" clip-path="url(#${cid})"/>`;
                     return `<path d="${d}" fill="${col}" stroke="${col}" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd"/>`;
