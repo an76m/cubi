@@ -83,6 +83,7 @@
             crq('crNone').hidden = CR_ITEMS.some(([k]) => M[k]);
         }
         function crToggle(k) { const M = crMenu(); M[k] = M[k] ? 0 : 1; prefSet(CR_MENU, CR_MENU_L, M); crMenuShow(); }
+        window.calRoomRefresh = () => { if (crq('crGrid')) crRender(); };   // 💗 출석 도장이 칸에 찍힐 때 (js/attend.js · 하트 받은 연출과 같이 · 도련 12-12)
         function crMove(d) { let m = cr.m + d, y = cr.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } cr.y = y; cr.m = m; crRender(); }
         function crPick(k) {                                                     // 그날 고르기 = 🩷 생리 기록할 날 · ⏳ 만들던 D-day 날짜
             if (window.cyPick) cyPick(k);

@@ -29,6 +29,7 @@
             vaultPut(AT_KEY, atS.d, atSync());
         }
         function atHas(y, m, d) { const a = atS.d[atYm(y, m)]; return !!a && a.includes(d); }
+        const atShown = (y, m, d) => atHas(y, m, d) && atS.hold !== atYm(y, m) + '-' + d;   // 💗 도장 꾹 = 기록은 바로 · 칸 도장은 하트 받은 연출 때 (도련 12-12 '누르자마자 찍히면 연출이 무용지물')
 
         /* 오늘(또는 어제)부터 거꾸로 이어진 날 수 */
         function atStreak() {
@@ -110,7 +111,7 @@
             for (let d = 1; d <= last; d++) {
                 const isT = y === T.y && m === T.m && d === T.d;
                 const fut = y > T.y || (y === T.y && (m > T.m || (m === T.m && d > T.d)));
-                const has = atHas(y, m, d);
+                const has = atShown(y, m, d);
                 h += `<span class="at-cell${isT ? ' at-today' : ''}${fut ? ' at-fut' : ''}${has ? ' at-on' : ''}${has && pop && isT ? ' at-pop' : ''}"><i>${d}</i>`
                     + (has ? `<em>${atStampHtml(y, m, d)}</em>` : '') + '</span>';
             }
@@ -145,7 +146,8 @@
             atS.d[k] = (atS.d[k] || []).concat(T.d).sort((a, b) => a - b);
             atWrite();
             atS.y = T.y; atS.m = T.m;
-            atRender(true);
+            atS.hold = k + '-' + T.d;                                            // 칸 도장은 아직 (빙글빙글 동안 숨겨요)
+            atRender();
             atSfx.stamp();
             await atFlip(T, atAskCoin());
             atS.busy = false;
@@ -164,7 +166,8 @@
             clearInterval(ticks);
             if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add, after: r.coins };
             const hit = !!(r && r.ok && r.hit);
-            atFlipClose(hit ? '🎉 숨은 날! 📅 출석 도장' : '📅 출석 도장');   // 돌다가 바로 💗 하트 받은 연출 (js/heart.js heartGain · 도련 12-12 '앞면 공개 화면 영구 삭제')
+            atFlipClose(hit ? '🎉 숨은 날! 📅 출석 도장' : '📅 출석 도장');
+            if (atS.hold) { atS.hold = null; atRender(true); if (window.calRoomRefresh) calRoomRefresh(); }   // 💗 하트 받은 연출과 같이 칸에 도장 꾹 (출석 도장판 · 📅 달력)   // 돌다가 바로 💗 하트 받은 연출 (js/heart.js heartGain · 도련 12-12 '앞면 공개 화면 영구 삭제')
             if (r && !r.ok) showMsg(r.error === 'login' ? '구글로 로그인하면 하트를 받을 수 있어요' : '하트를 확인하지 못했어요. 다음에 열면 다시 확인해요');
         }
         function atLater(ms) { return waitMs(ms); }
@@ -215,4 +218,4 @@
         };
         /* 📅 달력 화면 (js/calroom.js · 도련 10-31) : 이 도장판의 버튼 · 숫자 · 뒤집기를 달력 화면으로 옮겨 그대로 써요 */
         window.attendPrep = () => { atBuild(); atS.d = atRead(); const T = atToday(); atS.y = T.y; atS.m = T.m; atRender(); return atq('attendRoom'); };
-        window.attendInfo = (y, m) => ({ days: (atS.d[atYm(y, m)] || []).slice(), stamp: d => atStampHtml(y, m, d) });   // 📅 달력 (js/calroom.js) = 같은 하트 도장
+        window.attendInfo = (y, m) => ({ days: (atS.d[atYm(y, m)] || []).filter(d => atShown(y, m, d)), stamp: d => atStampHtml(y, m, d) });   // 📅 달력 (js/calroom.js) = 같은 하트 도장
