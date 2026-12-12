@@ -1711,7 +1711,7 @@
     window.shRefillHtml = shRefillHtml;
     const SH_TRY = ['diary', 'note', 'pbinder', 'pnote', 'refill', 'binder', 'relbook'];   // 📖 펼쳐보기 되는 모양 (책)
     const shTrySpec = x => !SH_TRY.includes(x.look) ? null : x.tool ? abTrySpec(x) : window.dyyTrySpec ? dyyTrySpec(x) : null;
-    const shBuyText = x => x.hp ? `<span class="ht-buy"><i class="ht-h"></i>${x.hp}</span>` : x.give ? '🎁 받기' : '🧺 받기';   // 💗 하트 값만 (도련 12-08 · '사기' 글은 빼요)
+    const shBuyText = x => x.hp ? `<span class="ht-buy"><i class="ht-h"></i><b class="ht-bn">${x.hp}</b></span>` : x.give ? '🎁 받기' : '🧺 받기';   // 💗 하트 값만 (도련 12-08 · '사기' 글은 빼요)
     function shCard(x, i) {
         return `<div class="sh-item"><button type="button" class="sh-look" onclick="shZoom(${i})" aria-label="${esc(x.cnt || '확대')}">${shLook(x)}</button>`   /* 목록 카드 = 그림 + 버튼만 (도련 11-25 · 설명 글은 🔍 확대에만) */
             + `<div class="sh-btns"><button type="button" class="sh-take sh-zoombtn" onclick="shZoom(${i})">${SH.kind === 'gd' ? '사용해보기' : SH.kind === 'desk' ? '적용해보기' : SH_TRY.includes(x.look) ? '📖 펼쳐보기' : '🔍 확대'}</button>${SH.got && SH.got.has(i) ? `<button type="button" class="sh-take sh-get got" onclick="shGoSee('${shIntoOf(x)}', 0)">${shGotText(x)}</button>` : `<button type="button" class="sh-take sh-get" onclick="shQuick(${i}, this)">${shBuyText(x)}</button>`}</div></div>`;   // 받은 것은 창을 닫았다 열 때까지 초록 (쪽을 넘겨도 그대로 · 도련 10-26)   // 받기를 바로 (도련 10-26 · 처음 온 사람은 받으러 와요)
