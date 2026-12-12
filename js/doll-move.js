@@ -256,7 +256,7 @@
             const $ = id => document.getElementById(id), M = DMV.doll.motion, custom = DMV.mode === 'custom';
             if (custom) { DMV.pk = Math.max(0, Math.min(DMV.pk, M.k.length - 1)); if (!DOLL_BONE[DMV.sel]) DMV.sel = 'head'; }
             let svg;
-            if (custom && !DMV.play) svg = dollSVG(DMV.doll, { bg: true, pfx: 'mv', pose: dmvPose().p });
+            if (custom && !DMV.play) svg = dollSVG(DMV.doll, { bg: true, pfx: 'mv', pose: dmvPose().p, noShape: true });   // 📐 포즈 손잡이 = 처음 비율 위에서 (뼈대 점이 맞게)
             else {
                 const D = DMV.react && !custom ? Object.assign({}, DMV.doll, { eyes: 'smile', mouth: 'open' }) : DMV.doll;
                 svg = dollSVG(D, { bg: true, pfx: 'mv', live: true, hop: DMV.react && !custom });

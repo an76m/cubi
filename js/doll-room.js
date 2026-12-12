@@ -201,6 +201,7 @@
             const ent = id ? (dollCache.list || []).find(e => e.id === id) : null;
             DR.editId = ent ? ent.id : (doll && id ? id : null);
             DR.doll = doll ? dollClone(doll) : (ent ? dollClone(ent.doll) : dollNewMannequin());
+            DR.doll.shape = Object.assign({}, DOLL_MANNEQUIN.shape, DR.doll.shape);   // 📐 비율 칸 (없으면 처음 모습)
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
             DR.mode = {}; DR.history = []; DR.future = []; DR.sel = -1; DR.drawing = null; DR.dirty = !!doll;
             DR.lastAct = Date.now(); DR.zoom = 1; DR.part = null;
@@ -278,7 +279,7 @@
             const host = document.getElementById('drDoll');
             const still = isHardStep() || easyTouch() || !!DR.touch || !!DR.drag;          // 만지는 중엔 가만히
             const D = DR.react ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
-            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react });
+            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react, noShape: isHardStep() || easyTouch() });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
             const svg = document.getElementById('drSvg');
             svg.classList.toggle('pick', isHardStep() && DR.tool === 'select');
             drawOverlay();
@@ -712,6 +713,8 @@
             v = +v;
             if (fmt === 'h') return ['아담', '아담', '보통', '키큼', '키큼'][Math.round(v * 4)];
             if (fmt === 'len') return v < 0.3 ? '짧게' : v < 0.7 ? '중간' : '길게';
+            if (fmt === 'x') return v.toFixed(2);                                 // 📐 비율 (1.00 = 처음)
+            if (fmt === 'ear') return Math.round(v * DOLL_ART_K) + 'px';
             return Math.round(v * 100) + '%';
         }
         const togglesD = list => `<div class="chips">${list.map(([path, l]) => `<button type="button" class="chip${dGet(path) ? ' on' : ''}" data-dtoggle="${path}">${l}</button>`).join('')}</div>`;
@@ -730,6 +733,12 @@
                     h += grp('피부색', colorsD('skin', SKIN_SW), '첫 번째 색이 기본 피부색이에요.');
                     h += grp('속옷 색', colorsD('inner', ['#fdbed1'].concat(CLOTH_SW)));
                     h += grp('배경', chipsD('bg', [['dots', '딸기우유 도트'], ['sky', '맑은 하늘'], ['check', '민트 체크'], ['room', '내 방'], ['none', '없음']]));
+                    {   /* 📐 얼굴 · 몸 비율 (도련 12-12 · js/doll-render.js DOLL_SHAPE 범위 · 1.00 = 처음 모습) */
+                        const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('shape.' + k, DOLL_SHAPE[k][0], DOLL_SHAPE[k][1], k === 'earY' ? 2 : 0.01, f || 'x')}</label>`;
+                        h += grp('📐 얼굴 형태', R('head', '머리 크기') + R('faceW', '얼굴 너비') + R('earS', '귀 크기') + R('earY', '귀 위치', 'ear'));
+                        h += grp('📐 몸 비율', R('tall', '키') + R('arm', '팔 길이') + R('leg', '다리 길이') + R('limb', '팔다리 굵기')
+                            + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dshapereset="1">↺ 처음 비율</button></div>`);
+                    }
                     break;
                 case 'face':
                     h += grp('눈', chipsD('eyes', [['basic', '기본'], ['sparkle', '반짝눈'], ['smile', '웃는눈'], ['wink', '윙크'], ['sleepy', '졸린눈'], ['heart', '하트눈']]));
@@ -1007,6 +1016,7 @@
             if (ds.dtoggle) { dSet(ds.dtoggle, !dGet(ds.dtoggle)); return; }
             if (ds.ctarget) { DR.clothTarget = ds.ctarget; renderDollPanel(); return; }
             if (ds.dsalon) { DR.salon = ds.dsalon === 'off' || DR.salon === ds.dsalon ? null : ds.dsalon; renderDollRoom(); return; }
+            if (ds.dshapereset) { dollPush(); DR.doll.shape = dollClone(DOLL_MANNEQUIN.shape); dollChanged(); renderDollRoom(); return; }   // 📐
             if (ds.dsalonreset) { dollPush(); Object.assign(DR.doll, { hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTipA: 0, hairPaint: [] }); dollChanged(); renderDollRoom(); return; }
             if (ds.dhc) { DR.hcolor = ds.dhc; renderDollPanel(); return; }
             if (ds.dtailor) {
