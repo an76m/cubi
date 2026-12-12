@@ -198,6 +198,7 @@
             DR.editId = ent ? ent.id : (doll && id ? id : null);
             DR.doll = doll ? dollClone(doll) : (ent ? dollClone(ent.doll) : dollNewMannequin());
             DR.doll.shape = Object.assign({}, DOLL_MANNEQUIN.shape, DR.doll.shape);   // 📐 비율 칸 (없으면 처음 모습)
+            DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
             DR.mode = {}; DR.history = []; DR.future = []; DR.sel = -1; DR.drawing = null; DR.dirty = !!doll;
             DR.lastAct = Date.now(); DR.zoom = 1; DR.part = null;
@@ -274,8 +275,10 @@
         function renderDollStage() {
             const host = document.getElementById('drDoll');
             const still = isHardStep() || easyTouch() || !!DR.touch || !!DR.drag;          // 만지는 중엔 가만히
-            const D = DR.react ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
-            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react, noShape: isHardStep() || easyTouch() });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
+            const bare = DOLL_STEPS[DR.step].id === 'skin';                       // 🧍 체형·피부 단계 = 몸 · 피부 · 속옷만 (도련 12-12)
+            let D = DR.react && !bare ? Object.assign({}, DR.doll, { eyes: 'smile', mouth: 'open' }) : DR.doll;
+            if (bare) D = Object.assign({}, D, { hairBack: 'none', hairFront: 'none', top: 'none', bottom: 'none', dress: 'none', shoes: 'none', acc: {}, layers: [], paint: [], patch: [], hairPaint: [] });
+            host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: isHardStep() || easyTouch(), bare });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
             const svg = document.getElementById('drSvg');
             svg.classList.toggle('pick', isHardStep() && DR.tool === 'select');
             drawOverlay();
@@ -713,6 +716,7 @@
             if (fmt === 'len') return v < 0.3 ? '짧게' : v < 0.7 ? '중간' : '길게';
             if (fmt === 'x') return v.toFixed(2);                                 // 📐 비율 (1.00 = 처음)
             if (fmt === 'ear') return Math.round(v * DOLL_ART_K) + 'px';
+            if (fmt === 'px') return (Math.round(v * 10) / 10) + 'px';
             return Math.round(v * 100) + '%';
         }
         const togglesD = list => `<div class="chips">${list.map(([path, l]) => `<button type="button" class="chip${dGet(path) ? ' on' : ''}" data-dtoggle="${path}">${l}</button>`).join('')}</div>`;
@@ -743,6 +747,14 @@
                     h += grp('눈동자 색', colorsD('eyeColor', EYE_SW));
                     h += grp('눈썹', chipsD('brows', [['basic', '기본'], ['worried', '시무룩'], ['strong', '씩씩'], ['none', '없음']]));
                     h += grp('입', chipsD('mouth', [['cat', '고양이'], ['smile', '스마일'], ['open', '활짝'], ['o', '오!'], ['pout', '뽀뽀']]));
+                    {   /* 👀 세부 (도련 12-12 · dollcraft 표정 '세부 커스텀' 참고 · js/doll-render.js DOLL_FACE 범위) */
+                        const R = (k, l, f) => `<label class="dr-shape"><b>${l}</b>${rangeD('face.' + k, DOLL_FACE[k][0], DOLL_FACE[k][1], f === 'px' ? 0.5 : 0.01, f || 'x')}</label>`;
+                        h += grp('👀 눈 세부', R('eyeY', '세로 위치', 'px') + R('eyeS', '크기') + R('eyeGap', '좌우 간격', 'px'));
+                        h += grp('🤨 눈썹 세부', `<b class="dr-sub">색</b>${colorsD('face.browColor', ['#6e3f36', '#3a2420', '#8a5a3c', '#c49a6c', '#2e221f'])}<div class="chips" style="margin:4px 0"><button type="button" class="chip${DR.doll.face.browColor ? '' : ' on'}" data-dset="face.browColor" data-val="">머리색 따라</button></div>`
+                            + R('browY', '세로 위치', 'px') + R('browS', '크기') + R('browGap', '좌우 간격', 'px'));
+                        h += grp('👄 입 세부', R('mouthY', '세로 위치', 'px') + R('mouthS', '크기')
+                            + `<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dfacereset="1">↺ 눈 · 눈썹 · 입 처음 자리</button></div>`);
+                    }
                     break;
                 case 'hair':
                     h += grp('머리 색', colorsD('hairColor', HAIR_SW));
@@ -1014,6 +1026,7 @@
             if (ds.dtoggle) { dSet(ds.dtoggle, !dGet(ds.dtoggle)); return; }
             if (ds.ctarget) { DR.clothTarget = ds.ctarget; renderDollPanel(); return; }
             if (ds.dsalon) { DR.salon = ds.dsalon === 'off' || DR.salon === ds.dsalon ? null : ds.dsalon; renderDollRoom(); return; }
+            if (ds.dfacereset) { dollPush(); DR.doll.face = dollClone(DOLL_MANNEQUIN.face); dollChanged(); renderDollRoom(); return; }   // 👀
             if (ds.dshapereset) { dollPush(); DR.doll.shape = dollClone(DOLL_MANNEQUIN.shape); dollChanged(); renderDollRoom(); return; }   // 📐
             if (ds.dsalonreset) { dollPush(); Object.assign(DR.doll, { hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTipA: 0, hairPaint: [] }); dollChanged(); renderDollRoom(); return; }
             if (ds.dhc) { DR.hcolor = ds.dhc; renderDollPanel(); return; }
