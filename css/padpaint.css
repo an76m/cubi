@@ -469,3 +469,9 @@
 #tbWs.tb-paint #tbWsR, #tbWs.tb-paint #tbWsL { word-break: keep-all; }
 #tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* ⏻ 전원 · 💗 지갑 (늘 떠 있어요) 위에서 끝나요 · 넘치면 칸 안에서 내려 봐요 */
 #tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"] { font-family: Arial, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; }
+/* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · motion.html = 시안 D) : 세 칸 위에 덮어요 · 모션 동안 그림판만의 위 단추 (예시 보기 · 크기 · 붙여 보기 · ↶ ↷) 는 숨겨요 (모션 안에 따로 있어요) */
+.pp-mo-on.shm-body, .shm-body:has(> .pp-mo) { position: relative; }
+.pp-mo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff3f6; z-index: 6; }
+.pp-mo[hidden] { display: none; }
+#tbWs.pp-mo-on .pp-tourb, #tbWs.pp-mo-on .pp-specb, #tbWs.pp-mo-on .pp-qa { display: none !important; }
+.phw .pp-mode [data-m="mo"] { display: none; }   /* 📱 폰은 아직 (모션 화면이 넓어요) */
