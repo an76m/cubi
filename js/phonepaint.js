@@ -73,7 +73,7 @@
         if (s) put(sub, s.textContent);
         put(q('phwPc'), n ? ' · 🧩 ' + n.textContent : '');
         const go = q('ppGo'), g2 = q('phwGo'); if (go && g2) { if (g2.disabled !== go.disabled) g2.disabled = go.disabled; put(g2, go.disabled ? go.textContent : '✅ 완료'); }
-        const tb = document.querySelector('#ppTools button.on'); if (tb) put(q('phwTool'), (tb.firstChild && tb.firstChild.textContent || '').trim() || '🎨');
+        const tb = document.querySelector('#ppTools button.on'); if (tb) put(q('phwTool'), (tb.dataset.e || tb.firstChild && tb.firstChild.textContent || '').trim() || '🎨');   // data-e = 도구 그림 글자 (태블릿은 색 칸 아이콘 · 12-14)
         const now = q('ppNow'), dot = q('phwDot'); if (now && dot) { const c = now.style.background || ''; if (dot.style.background !== c) dot.style.background = c; }
     }
     async function openPhonePaint(k) {

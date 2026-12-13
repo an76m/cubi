@@ -378,3 +378,87 @@
 .pp-trd span { font-size: 11px; color: #9a7a86; } .pp-trd b { min-width: 52px; }   /* 🎚 단순 ↔ 디테일 (도련 12-01) */
 .pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
 .pp-allpt { display: flex; align-items: center; gap: 5px; margin: 7px 0 2px; font-size: 12px; font-weight: 800; cursor: pointer; }   /* 👁 점 모두 보기 (도련 12-01) */
+
+/* ================= 🎀 그림판 UI = 시안 A '스티커 다이어리' (도련 12-14 · 캔버스 '말랑 그림판 UI 시안') =================
+   카드 = 흰 바탕 + 연분홍 선 + 아래로 떨어지는 연보라 그림자 · 고른 것 = 연분홍 + 분홍 선 · 도구 = 색 칸 아이콘 · 오른쪽 = 탭 (레이어 · 고른 레이어 · 칼선 · 완성 · 🧩 기능) */
+.pp-ti { width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; line-height: 1; background: #fff0f5; }
+.pp-ti svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp-ti.pk { background: #fde3ec; color: #d9708f; } .pp-ti.lv { background: #ece5fb; color: #8f7ad6; } .pp-ti.pc { background: #fde9dc; color: #d98a5f; }
+.pp-ti.sk { background: #e1f1fb; color: #4f97c4; } .pp-ti.yl { background: #fff3cf; color: #c9962b; }
+.pp-rtab { display: flex; } .pp-rtab button[hidden] { display: none; }
+[data-rt="ly"] .pp-rbox > :is(#ppPropT, #ppProp, #ppCut), [data-rt="pr"] .pp-rbox > :is(.pp-lysec, #ppCut), [data-rt="cut"] .pp-rbox > :is(.pp-lysec, #ppPropT, #ppProp), [data-rt="bk"] .pp-rbox > :is(.pp-lysec, #ppCut) { display: none !important; }
+.pp-rbox { display: flex; flex-direction: column; gap: 8px; }
+.pp-cutsec:empty { display: none; }
+
+#tbWs.tb-paint { --pp-lw: 300px; --pp-rw: 330px; --pa-ln: #f3c6d6; --pa-sh: 4px 4px 0 #e9ddf8; --pa-pk: #ee86ac; --pa-pick: #ffe3ec; --pa-ink: #5a3d4e; --pa-mu: #8a6878; }
+#tbWs.tb-paint.smk-room { background: #fff3f6; color: var(--pa-ink); }
+#tbWs.tb-paint .shm-bar { height: 76px; background: #fff; border-bottom: 2px solid var(--pa-ln); gap: 10px; }
+#tbWs.tb-paint .shm-x { min-height: 44px; border: 2px solid var(--pa-ln); color: var(--pa-ink); padding: 0 16px; }
+#tbWs.tb-paint .shm-sign { border: 2px solid #e7b85e; background: #fff1c9; color: #6b4a12; border-radius: 22px; box-shadow: none; font-family: Jua, sans-serif; font-weight: 400; font-size: 15px; padding: 9px 16px; }
+#tbWs.tb-paint .shm-sign small { display: none; }
+#tbWs.tb-paint .pp-barx { gap: 10px; }
+#tbWs.tb-paint .pp-mode { margin: 0 auto; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 26px; padding: 5px; gap: 4px; }
+#tbWs.tb-paint .pp-mode button { border: 2px solid transparent; border-radius: 20px; padding: 8px 16px; font-family: Jua, sans-serif; font-weight: 400; font-size: 15px; color: var(--pa-mu); }
+#tbWs.tb-paint .pp-mode button small { display: none; }
+#tbWs.tb-paint .pp-mode button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .pp-tourb { flex-direction: row; align-items: center; min-height: 44px; border-radius: 22px; border: 2px solid #c9b3ec; background: #efe6fb; color: #4e3a78; font-weight: 800; padding: 0 14px; }
+#tbWs.tb-paint .pp-tourb small { display: none; }
+#tbWs.tb-paint .pp-specb { flex-direction: row; align-items: center; gap: 6px; min-height: 44px; border-radius: 22px; border: 2px solid var(--pa-ln); padding: 0 14px; color: var(--pa-ink); }
+#tbWs.tb-paint .pp-specb b { color: var(--pa-ink); font-weight: 800; font-size: 13.5px; }
+#tbWs.tb-paint .pp-specb small { font-size: 12px; color: var(--pa-mu); }
+#tbWs.tb-paint .pp-specb[data-q="spec"] { border-color: #9fd4be; background: #e3f6ee; } #tbWs.tb-paint .pp-specb[data-q="spec"] b { color: #245a45; } #tbWs.tb-paint .pp-specb[data-q="spec"] small { color: #3e7a60; }
+#tbWs.tb-paint .pp-qa button { width: 44px; height: 44px; border-radius: 22px; border: 2px solid var(--pa-ln); color: var(--pa-ink); }
+
+#tbWs.tb-paint .shm-body { background: #fff3f6; gap: 16px; padding: 16px; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+#tbWs.tb-paint #tbWsL, #tbWs.tb-paint #tbWsR { background: none; border: 0; border-radius: 0; padding: 0 6px 6px 0; gap: 12px; }
+#tbWs.tb-paint .pp-card { background: #fff; border: 2px solid var(--pa-ln); border-radius: 20px; box-shadow: var(--pa-sh); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+#tbWs.tb-paint .pp-card h4, #tbWs.tb-paint .pp-rbox h4 { font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); margin: 0; }
+#tbWs.tb-paint .pp-card h4 em, #tbWs.tb-paint .pp-rbox h4 em { font-family: inherit; font-size: 11px; color: var(--pa-mu); font-weight: 400; }
+#tbWs.tb-paint .pp-c-opt:has(#ppOpt:empty) { display: none; }
+#tbWs.tb-paint #ppOpt { display: flex; flex-direction: column; gap: 8px; }
+.pp-cssm .pp-c-src, .pp-cssm .pp-c-col { display: none !important; }
+#tbWs.tb-paint .pp-src button { border: 2px solid #9fd4be; background: #e3f6ee; color: #245a45; border-radius: 16px; min-height: 34px; }
+#tbWs.tb-paint .pp-tools { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+#tbWs.tb-paint .pp-tools > button { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
+#tbWs.tb-paint .pp-tools > button small { margin: 0; font-size: 10.5px; font-weight: 700; color: #6e5262; }
+#tbWs.tb-paint .pp-tools > button.on { background: var(--pa-pick); border-color: var(--pa-pk); }
+#tbWs.tb-paint .pp-brushes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#tbWs.tb-paint .pp-brushes button { height: 50px; border: 2px solid #f6dce5; border-radius: 12px; }
+#tbWs.tb-paint .pp-brushes button.on { border-color: var(--pa-pk); background: var(--pa-pick); box-shadow: none; }
+#tbWs.tb-paint .pp-sl { font-weight: 700; font-size: 12.5px; color: var(--pa-ink); grid-template-columns: 64px 1fr 40px; }
+#tbWs.tb-paint .pp-sl input, #tbWs.tb-paint .pp-trk input { accent-color: var(--pa-pk); }
+#tbWs.tb-paint .pp-sl b { color: var(--pa-mu); font-weight: 700; }
+#tbWs.tb-paint .pp-chips button.on, #tbWs.tb-paint .pp-prop .r button.on, #tbWs.tb-paint .pp-view button.on { background: var(--pa-pick); border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .pp-chips button, #tbWs.tb-paint .pp-prop .r button { border: 2px solid var(--pa-ln); padding: 4px 10px; font-size: 11.5px; font-weight: 700; }
+#tbWs.tb-paint .pp-prop .r { font-weight: 700; font-size: 12.5px; grid-template-columns: 64px 1fr; }
+#tbWs.tb-paint #ppSv { border: 2px solid var(--pa-ln); border-radius: 16px; }
+#tbWs.tb-paint #ppNow { border-radius: 12px; }
+
+#tbWs.tb-paint .tb-mid { background-color: #fce9ef; background-image: linear-gradient(#f6d3df 1px, transparent 1px), linear-gradient(90deg, #f6d3df 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--pa-ln); border-radius: 24px; padding: 12px 12px 14px; }
+#tbWs.tb-paint .pp-doc { box-shadow: 0 0 0 2px #ebb7c9, 6px 6px 0 2px #e9ddf8; }
+#tbWs.tb-paint .pp-view { background: #fff; border: 2px solid var(--pa-ln); box-shadow: var(--pa-sh); padding: 6px; gap: 4px; }
+#tbWs.tb-paint .pp-view button { border: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; background: transparent; color: var(--pa-ink); font-weight: 700; font-size: 12.5px; }
+#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"] { width: 36px; padding: 0; background: #fbe4ec; font-size: 16px; }
+
+#tbWs.tb-paint .pp-rtab { gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-bottom: 0; border-radius: 20px 20px 0 0; flex: none; }
+#tbWs.tb-paint .pp-rtab button { min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; }
+#tbWs.tb-paint .pp-rtab button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .pp-rbox { flex: 1 1 auto; min-height: 160px; overflow-y: auto; background: #fff; border: 2px solid var(--pa-ln); border-top: 2px solid var(--pa-ln); border-radius: 0 0 20px 20px; box-shadow: var(--pa-sh); padding: 14px; margin-top: -12px; }
+#tbWs.tb-paint .pp-ly { border: 2px solid #f6dce5; border-radius: 16px; padding: 6px 8px; }
+#tbWs.tb-paint .pp-ly.on { border-color: var(--pa-pk); background: #fff0f5; }
+#tbWs.tb-paint .pp-ly canvas { border: 2px solid var(--pa-ln); border-radius: 10px; }
+#tbWs.tb-paint .pp-layers { max-height: none; }
+#tbWs.tb-paint .pp-lyb { gap: 6px; }
+#tbWs.tb-paint .pp-lyb button { border: 2px solid var(--pa-ln); border-radius: 16px; padding: 7px 0; font-size: 11.5px; font-weight: 700; color: var(--pa-ink); }
+#tbWs.tb-paint .pp-lyb button.add { background: #fff; border-style: dashed; }
+#tbWs.tb-paint .pp-lyb [data-l="px"] { border-color: #ee86ac; color: #b4537a; } #tbWs.tb-paint .pp-lyb [data-l="vec"] { border-color: #8fb7e8; color: #2f5f94; }
+#tbWs.tb-paint .pp-lyb [data-l="css"] { border-color: #8fcbae; color: #2e6a50; } #tbWs.tb-paint .pp-lyb [data-l="svg"] { border-color: #b79be6; color: #5a3f8e; }
+#tbWs.tb-paint .pp-end { gap: 10px; flex: none; margin-top: 0; }
+#tbWs.tb-paint .pp-end button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
+#tbWs.tb-paint .pp-tmp { border: 2px solid var(--pa-ln); color: var(--pa-ink); background: #fff; }
+#tbWs.tb-paint .pp-go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
+#tbWs.tb-paint .pp-endt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
+#tbWs.tb-paint .pp-rbox h4 { flex-wrap: wrap; row-gap: 2px; } #tbWs.tb-paint .pp-rbox h4 em { margin-left: auto; }
+#tbWs.tb-paint .pp-barx { min-width: 0; }
+@media (max-width: 1560px) { #tbWs.tb-paint .pp-specb small { display: none; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 7px 12px; } #tbWs.tb-paint .pp-barx { gap: 7px; } }
+@media (max-width: 1280px) { #tbWs.tb-paint .shm-sign { font-size: 13px; padding: 8px 11px; } #tbWs.tb-paint .shm-x { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 6px 9px; font-size: 14px; } #tbWs.tb-paint .pp-specb b { font-size: 12px; } #tbWs.tb-paint .pp-qa button { width: 38px; height: 38px; } #tbWs.tb-paint .shm-bar { gap: 7px; padding-left: 12px; padding-right: 12px; } }
