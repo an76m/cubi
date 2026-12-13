@@ -1267,8 +1267,6 @@
         .gp-s em { font-style: normal; font-weight: bold; color: #c2456f; }
         @keyframes cwIn { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
-           /* 🌸 계절 스티커 : 아직 철이 아닌 것
-        @media (hover: hover) { .sticker-grid button.cs-it:hover { background: #fff0f5; } }
 
         /* ===== 🏆 명예의 전당 (js/hof.js) ===== */
         .ar-btn.hof { background: linear-gradient(#ffd86b, #ffb52e); box-shadow: 0 4px 0 #c9861a; margin-top: 4px; }
@@ -1370,16 +1368,6 @@
             mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath d='M50 90 C10 62 0 40 6 22 C12 4 36 -2 50 18 C64 -2 88 4 94 22 C100 40 90 62 50 90Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
         .element-box.fr-cloud img, .fr-chip.fr-cloud i { -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath d='M22 68 C6 68 0 56 4 46 C8 36 18 34 22 36 C22 18 38 8 52 14 C60 2 82 4 86 22 C98 24 102 40 96 52 C92 62 84 68 74 68Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
             mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath d='M22 68 C6 68 0 56 4 46 C8 36 18 34 22 36 C22 18 38 8 52 14 C60 2 82 4 86 22 C98 24 102 40 96 52 C92 62 84 68 74 68Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-
-        /* ===== 🌸 계절 테마 (js/season.js) ===== */
-        .season-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-        html.season-fx body { background-color: transparent; }
-        .season-layer i { position: absolute; top: -30px; display: block; background: center / contain no-repeat; opacity: .85; animation: ssFall linear infinite; }
-        .season-su i { top: auto; bottom: -30px; animation-name: ssRise; opacity: .7; }
-        @keyframes ssFall { 0% { transform: translate(0, -30px) rotate(0); } 100% { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
-        @keyframes ssRise { 0% { transform: translate(0, 30px) scale(.6); } 100% { transform: translate(var(--dx), -110vh) scale(1.2); } }
-
-        .season-corner { position: absolute; right: 4px; bottom: 4px; width: 76px; height: 76px; background: center / contain no-repeat; pointer-events: none; z-index: 0; opacity: .9; }
 
         /* ===== 🔒 다이어리 잠금 (js/lock.js) ===== */
         .lock-screen { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px;
@@ -1588,7 +1576,7 @@
         .dd-note { margin: 0; font-size: 12.5px; line-height: 1.7; color: #8a7a70; word-break: keep-all; }
 
         /* ===== 👀 페이지에 보이는 것 (js/show.js) ===== */
-        html.hide-stamp .page-stamps, html.hide-dday .page-dday, html.hide-corner .season-corner { display: none !important; }
+        html.hide-stamp .page-stamps, html.hide-dday .page-dday { display: none !important; }
         .show-group #showSwitches { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
         .form-group .show-row { display: flex; margin: 0; color: inherit; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff7fa; border: 1px solid #f6dde6; cursor: pointer; }
         .show-row b { display: block; font-size: 14px; } .show-row small { font-size: 11.5px; color: #999; }
@@ -3072,9 +3060,9 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .inner-page.dy-bo-go .dy-edge-w, .inner-page.dy-bo .dy-edge-w, .inner-page.dy-bo-back .dy-edge-w { opacity: 1; }
 .dy-edge-f { position: absolute; top: 12px; bottom: 12px; left: 40px; right: 40px; border-radius: var(--bd-rad, 11px 18px 18px 11px); box-shadow: var(--bd-ring, 0 0 0 4px #fff), 4.6px 9.2px 23px rgba(160, 90, 110, .16), 0 0 0 100cqw var(--bg-color, #ffe6f0); transition: left .75s cubic-bezier(.45, .05, .3, 1), right .75s cubic-bezier(.45, .05, .3, 1); }
 .inner-page.dy-bo .dy-edge-f { left: calc(40px + var(--gh)); right: calc(40px + var(--gh)); }
-/* 종이 위 기분 · 날씨 도장 · D-day · 계절 모서리도 종이와 같이 (도련 10-18) */
-.inner-page.dy-bdl .page-stamps, .inner-page.dy-bdl .page-dday, .inner-page.dy-bdl .season-corner { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
-.inner-page.dy-bo .page-stamps, .inner-page.dy-bo .season-corner { translate: calc(var(--gh) * -1) 0; }
+/* 종이 위 기분 · 날씨 도장 · D-day 도 종이와 같이 (도련 10-18) */
+.inner-page.dy-bdl .page-stamps, .inner-page.dy-bdl .page-dday { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
+.inner-page.dy-bo .page-stamps { translate: calc(var(--gh) * -1) 0; }
 .inner-page.dy-bo .page-dday { translate: var(--gh) 0; }
 /* 버튼 자리 = 가운데 링 자리 전부 (js/skins.js bdHit) · 버튼은 그림만 */
 .dy-bo-btn { pointer-events: none !important; }
@@ -3160,10 +3148,10 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .inner-page.dy-free #canvasArea > * { pointer-events: none !important; }
 .inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/skins.js bdFreeBox · elements.js twzPick) */
 .inner-page.dy-free .dy-gap, .inner-page.dy-free .dy-holes, .inner-page.dy-free .dy-edge-w, .inner-page.dy-free .dy-seam, .inner-page.dy-free .dy-bo-btn { opacity: 0 !important; transition: opacity .3s; }
-.inner-page.dy-free .page-stamps, .inner-page.dy-free .page-dday, .inner-page.dy-free .season-corner, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
+.inner-page.dy-free .page-stamps, .inner-page.dy-free .page-dday, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
 /* ✋ 링을 옆으로 끄는 동안 (js/skins.js bdRingStart · --bs 0 닫힘 ~ 1 열림) */
 .inner-page.dy-dg .dy-bo-btn { opacity: .35; }
-.inner-page.dy-dg .dy-rings, .inner-page.dy-dg .dy-cov, .inner-page.dy-dg .dy-gap, .inner-page.dy-dg .dy-gap::before, .inner-page.dy-dg #canvasArea > .element-box, .inner-page.dy-dg .dy-edge-w, .inner-page.dy-dg .dy-edge-f, .inner-page.dy-dg .dy-seam, .inner-page.dy-dg .page-stamps, .inner-page.dy-dg .page-dday, .inner-page.dy-dg .season-corner, .inner-page.dy-dg #canvasArea, .inner-page.dy-dg .dy-holes i { transition: none !important; }
+.inner-page.dy-dg .dy-rings, .inner-page.dy-dg .dy-cov, .inner-page.dy-dg .dy-gap, .inner-page.dy-dg .dy-gap::before, .inner-page.dy-dg #canvasArea > .element-box, .inner-page.dy-dg .dy-edge-w, .inner-page.dy-dg .dy-edge-f, .inner-page.dy-dg .dy-seam, .inner-page.dy-dg .page-stamps, .inner-page.dy-dg .page-dday, .inner-page.dy-dg #canvasArea, .inner-page.dy-dg .dy-holes i { transition: none !important; }
 .inner-page[data-dg="ring"] .dy-rings { opacity: calc(1 - var(--bs, 0)) !important; transform: scaleX(calc(1 + .3 * var(--bs, 0))) !important; }
 .inner-page[data-dg="ring"] .dy-gap::before { opacity: calc(1 - var(--bs, 0)) !important; }
 #diaryBook.dy-one.dy-r .dy-bo-btn { transform: translate(8px, -50%); }

@@ -880,7 +880,7 @@
             if (!ip) return;
             ip.classList.remove('dy-free');
             ip.querySelectorAll('.bd-sheet, .bd-hl, .bd-back, .gd-slot').forEach(x => x.remove());
-            ip.querySelectorAll('#canvasArea > .element-box, .page-stamps, .page-dday, .season-corner').forEach(x => { x.style.removeProperty('translate'); x.style.removeProperty('rotate'); });
+            ip.querySelectorAll('#canvasArea > .element-box, .page-stamps, .page-dday').forEach(x => { x.style.removeProperty('translate'); x.style.removeProperty('rotate'); });
         }
         function bdFreeApply() {                                                // 그 쪽에 붙은 것들도 같이 (쪽 가운데를 축으로)
             const ip = document.getElementById('innerPage'), cv = document.getElementById('canvasArea'), bk = document.getElementById('diaryBook'); if (!bdFree || !ip || !cv || !bk) return;
@@ -897,7 +897,7 @@
             cv.querySelectorAll(':scope > .element-box').forEach(el => {
                 const r = el.classList.contains('bd-r'); move(el, r ? Rr : L, (r ? 1 : -1) * gh, ox, oy);
             });
-            ip.querySelectorAll(':scope > .page-stamps, :scope > .season-corner').forEach(el => move(el, Rr, 0, 0, 0));
+            ip.querySelectorAll(':scope > .page-stamps').forEach(el => move(el, Rr, 0, 0, 0));
             ip.querySelectorAll(':scope > .page-dday').forEach(el => move(el, L, 0, 0, 0));
         }
         function bdFreeSel(side) {

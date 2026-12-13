@@ -206,7 +206,6 @@ let fontList = [
         window.onload = () => oneReady(() => {                                  // 🔒 이 창이 다이어리를 맡았을 때만 시작 (한 기기에 하나 · js/onlyone.js)
             setupCurlDrag();
             if (typeof loadBgPattern === 'function') loadBgPattern();   // 🌈 전체 배경지 (js/skins.js)
-            if (typeof seasonRestore === 'function') seasonRestore();   // 🌸 계절 테마 (js/season.js · 닫혀 있으면 아무것도 안 해요)
             setupFontSelects();
             setupPanelDrag();
             loadUIFont();

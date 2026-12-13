@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/shopscene.js
    🏪 기본상품점 가게 (도련 10-27 · 🪑 책상 화면에서 🏪 기본상품점 소품을 누르면)
    - 분홍 문(img/shop-door.webp · 알림판에 '기본상품점') 이 화면을 채우고 → 🔔 딸랑~ (설정 ✨ 연출 소리) · 로그인 화면처럼 문 쪽으로 다가가며 연핑크 빛 → 가게 안(img/shop-inside.webp)
-   - 가게 안 진열대마다 이름표 = 기본상품점 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품 · 🌸 계절은 이벤트 때만)
+   - 가게 안 진열대마다 이름표 = 기본상품점 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품)
        톡 = 그 상품을 고르는 창 (js/basket.js shOpenKind) · 창의 '‹ 기본상품점' = 창만 닫고 가게 안 그대로
    - 그림은 화면을 꽉 채우고(cover) · 이름표 자리는 그림 픽셀 기준 → 화면 자리로 · 화면 밖으로 잘리면 안쪽으로 당겨요
    - 🚪 이동 (오른쪽 위 · 도련 10-31) → 이동 창 (js/desk.js deskMoveOpen) 의 🚪 내 방 = 내 방 문(img/room-door.webp)을 지나 책상으로 (도련 10-30) · ▤ 하단 메뉴 화면도 같은 가게 (예전 기본상품점 창 영구 삭제 · 도련 11-10)
@@ -14,8 +14,7 @@
            구역 하나라도 없거나 모자라면 = 가게를 열지 않아요 (빈 값을 짐작하지 않아요 · 기본상품점 창으로) */
         const SHOP_CN = ['stk', 'tool', 'gd', 'desk'];
         const shopCnOn = c => !(c === 'desk' && UI.phone());                      // 📱 폰 = 책상이 없어서 🪑 책상소품 팻말만 숨겨요 (도련 11-12 · 지우지 않아요 : 나중에 폰 책상 모드가 생기면 이 줄만)
-        const SHOP_STK = [['seal', '씰스티커'], ['piece', '조각스티커'], ['paper', '모조지스티커'], ['tape', '마스킹테이프'], ['tk', '떡메모지'], ['memo', '메모지'], ['leaf', '속지'], ['season', '🌸 계절 스티커']];   // 🏷️ 입구 = 스티커 종류 (앱이 아는 종류 · 🌸 계절은 이벤트 때만 · 🌈 배경지는 가게에 안 나와요)
-        const SHOP_ICON = { season: '🌸' };
+        const SHOP_STK = [['seal', '씰스티커'], ['piece', '조각스티커'], ['paper', '모조지스티커'], ['tape', '마스킹테이프'], ['tk', '떡메모지'], ['memo', '메모지'], ['leaf', '속지']];   // 🏷️ 입구 = 스티커 종류 (앱이 아는 종류 · 🌈 배경지는 가게에 안 나와요)
         const SHOP_WAY_IC = {};                                                   // 🪧 팻말 아이콘 = basket.js stkArt('tool' · 'gd' · 'desk') 손그림 (도련 11-07 · 이모지 대신)
         let SHOP_D = null;
         function shopData() {
@@ -62,9 +61,8 @@
                 const cats = window.shCatList ? shCatList(SC.corner) || [] : []; let free = 0;
                 SC.spots = cats.map(([c, n, ic]) => { let p = C.at[c]; if (!p) { console.warn('🏪 구역 아이콘 자리가 없어요 (상품공방 샵 배치) :', SC.corner, c); p = [300 + (free++ % 6) * 215, 820]; } return [c, n, p[0], p[1], ic]; });
             } else {
-                const season = typeof SEASON_OPEN !== 'undefined' && SEASON_OPEN;
                 let free = 0; const at = k => { const p = M.at[k]; if (Array.isArray(p)) return p; console.warn('🏪 입구 자리가 없어요 (상품공방 샵 배치) :', k); return [300 + (free++ % 6) * 215, 820]; };
-                SC.spots = SHOP_STK.filter(s => s[0] !== 'season' || season).map(([k, n]) => [k, n, ...at(k), SHOP_ICON[k] || (window.stkArt ? stkArt(k) : '')])
+                SC.spots = SHOP_STK.map(([k, n]) => [k, n, ...at(k), window.stkArt ? stkArt(k) : ''])
                     .concat(SHOP_CN.filter(c => c !== 'stk' && shopCnOn(c) && Array.isArray(M.ways[c])).map(c => { const [x, y, d] = M.ways[c]; return [c, shopC(c).n, x, y, SHOP_WAY_IC[c] || (window.stkArt ? stkArt(c) : ''), d === 'r' ? 'r' : 'l']; }));   // 🪧 다른 구역 가는 팻말 (이름 = 그 구역 이름 · '코너' 말 안 써요 · 도련 11-04)
             }
             box.innerHTML = SC.spots.map(([k, n, , , ic, d]) => d
