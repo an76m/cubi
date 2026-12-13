@@ -2089,7 +2089,7 @@
                     const j = await res.json();
                     if (window.DRC) await DRC.apply(dnRe(j.changes));              // ⚡ 바뀐 것은 기억에서 잊어요 (내 것 · 다른 기기 것 모두)
                     drcGone(j.changes);
-                    (j.changes || []).forEach(c => { if (openAt && c.file && c.file.name === OPEN_NAME && !changeMine(c) && (c.file.appProperties || {}).on !== '0' && Date.parse(c.file.modifiedTime || c.time || '') > openAt) drive.otherOpen = true; });   // 🔌 나보다 나중에 다른 기기가 열었어요
+                    (j.changes || []).forEach(c => { if (openAt && c.file && c.file.name === OPEN_NAME && c.fileId !== openMine() && !changeMine(c) && (c.file.appProperties || {}).on !== '0' && (c.file.appProperties || {}).hb !== '1' && Date.parse(c.file.modifiedTime || c.time || '') > openAt) drive.otherOpen = true; });   // 🔌 나보다 나중에 다른 기기가 열었어요
                     (j.changes || []).forEach(c => { if (c.fileId && !changeMine(c) && !(c.file && ((c.file.spaces || []).includes('appDataFolder') || c.file.name === LEDGER_NAME))) out.push(c); });   // 📒 장부는 화면과 상관없어요 (다음에 쓸 때 다시 읽어요)
                     if (window.mineHint) (j.changes || []).forEach(c => { if (!changeMine(c)) mineHint(c.fileId); });   // 📦 내 실물 목록
                     if (j.newStartPageToken) { changeTok = j.newStartPageToken; drive.lastChanges = j.changes || []; if (window.DRC && DRC.on) await DRC.ready(changeTok); return out; }
@@ -2102,9 +2102,13 @@
              켤 때 = 숨은 칸(appDataFolder)에 '열림' 표시 1번 쓰기 (이 기기 파일 하나 · 번호는 이 기기에 기억 · 요청 1번)
              → 먼저 켜 둔 기기는 돌아올 때 이미 하는 '바뀐 것 묻기'(changes) 에서 나보다 나중 표시를 보면 = 멈춰요 (요청 0번 더)
              멈춘 기기 = 안 올려요 · 못 올린 것은 버려요 (☁ 드라이브가 1순위) · 안내를 닫으면 = 이 기기에서 다시 열기 (그러면 다른 기기가 멈춰요)
-             같은 브라우저 다른 탭도 같아요 (탭마다 '이 창이 쓴 것'이 달라서) · 🏠 로그인 없이 쓰기는 이 브라우저 하나라 안 해요 */
-        const OPEN_NAME = '_열림.json', OPEN_LS = 'malang_open_id';
-        let openAt = 0;
+             같은 브라우저 다른 탭도 같아요 (탭마다 '이 창이 쓴 것'이 달라서) · 🏠 로그인 없이 쓰기는 이 브라우저 하나라 안 해요
+           🔌 꺼도 '켜져 있어요'가 뜨던 것 고침 (도련 12-13) : 앱을 그냥 닫거나 (밀어서 닫기 · 폰이 정리) 로그인 표가 끝나 '꺼짐'을 못 남긴 표시
+             · 화면을 내리면 = 꺼짐 (visibilitychange · 폰은 창 닫기보다 잘 가요) · 다시 올리면 = 켜짐 (지금 쓰는 기기가 이겨요)
+             · 쓰는 동안 30분마다 = 살아 있어요 (hb '1' · 다른 기기는 이걸 '나중에 켰어요'로 보지 않아요 · 요청 1번)
+             · 1시간 넘게 안 고쳐진 켜짐 표시 = 꺼진 셈 (경고 안 해요) · 이 기기가 예전에 만든 표시 (dev 같음) = 꺼짐으로 정리 */
+        const OPEN_NAME = '_열림.json', OPEN_LS = 'malang_open_id', OPEN_BEAT = 30 * 60000, OPEN_STALE = 60 * 60000;   // 💓 살아 있어요 30분마다 · ⏳ 1시간 = 꺼진 셈
+        let openAt = 0, openBeatAt = 0;
         const openKey = () => OPEN_LS + ':' + pendWho();
         const openMine = () => { try { return localStorage.getItem(openKey()) || ''; } catch (e) { return ''; } };
         /* 🎁 처음 선물 맡기 (도련 12-02 : 두 기기가 동시에 처음 열면 선물이 두 번) : 앱 숨은 칸(appDataFolder)에 '_처음선물.json' (이 기기 번호) 을 남기고
@@ -2130,9 +2134,9 @@
         window.driveGiftClaim = driveGiftClaim;
         async function openMark() {
             if (drive.local || !drive.ready || drive.guest) return;
-            const lk = openKey(), body = JSON.stringify({ at: Date.now() }), ON = { appProperties: { on: '1' } };   // 🔌 켜짐 = on '1' (끌 때 '0' · openOff)
+            const lk = openKey(), body = JSON.stringify({ at: Date.now() }), ON = { appProperties: { on: '1', hb: '0', dev: diagDev, beat: String(Date.now()) } };   // 🔌 켜짐 = on '1' (끌 때 '0' · openOff) · hb '0' = 새로 켰어요 · dev = 이 기기
             const part = meta => { const b = 'diary_boundary_' + Math.random().toString(36).slice(2); return { b, body: `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${b}--` }; };
-            const id = openMine(); openOffSent = false;
+            const id = openMine(); openOffSent = false; openSlept = false;
             try {
                 let r = null;
                 if (id) { const m = part(ON); r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart&fields=id,modifiedTime`, { method: 'PATCH', headers: { 'Content-Type': 'multipart/related; boundary=' + m.b }, body: m.body }); }
@@ -2143,6 +2147,7 @@
                 }
                 const j = await r.json(); try { localStorage.setItem(lk, j.id); } catch (e) {}
                 openAt = Date.parse(j.modifiedTime || '') || 0;                  // 구글 시각 (기기 시계는 안 믿어요)
+                openBeatAt = Date.now();
                 openTell(j.id);
             } catch (e) { console.warn('🔌 열림 표시', e); }
         }
@@ -2152,7 +2157,10 @@
              · 사용자가 안 꺼도 괜찮아요 = 지금 안전장치 그대로 (나중에 켠 이 기기가 이기고 · 먼저 켠 기기는 저장을 멈춰요) */
         const OPEN_TOLD = 'malang_open_told';
         function openTell(mine) {
-            const on = (drive.openSeen || []).filter(f => f.id !== mine && (f.appProperties || {}).on === '1'); drive.openSeen = null;
+            const seen = drive.openSeen || []; drive.openSeen = null;
+            const old = seen.filter(f => f.id !== mine && (f.appProperties || {}).on === '1' && (f.appProperties || {}).dev === diagDev);   // 🧹 이 기기가 예전에 만든 표시 (캐시를 지워 번호를 잊었어요) = 꺼짐으로
+            old.forEach(f => gfetch(`${DRIVE_API}/${f.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).catch(() => {}));
+            const on = seen.filter(f => f.id !== mine && !old.includes(f) && (f.appProperties || {}).on === '1' && Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE);   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
             if (!on.length) return;
             let told = []; try { told = JSON.parse(localStorage.getItem(OPEN_TOLD) || '[]'); } catch (e) {} if (!Array.isArray(told)) told = [];
             const keys = on.map(f => f.id + '@' + (f.modifiedTime || '')), fresh = keys.filter(k => !told.includes(k));
@@ -2163,8 +2171,9 @@
         }
         /* 🔌 끌 때 = 내 표시를 '꺼짐'으로 (요청 1번 · 도련 11-23) : 💗 내 방 나가기 (js/roomexit.js) · 창을 닫을 때 (pagehide · keepalive = 닫혀도 대개 가요)
              · 표시 글자만 바꿔요 (on '0') · 다른 기기는 이 바뀜을 '나중에 켰어요'로 보지 않아요 (changesForeign) */
-        let openOffSent = false;
+        let openOffSent = false, openSlept = false;   // openSlept = 💗 잠들기로 껐어요 (화면을 다시 올려도 켜짐으로 안 바꿔요)
         function openOff(keep) {
+            if (!keep) openSlept = true;
             if (openOffSent || drive.local || !drive.ready || drive.guest || !drive.token) return Promise.resolve();
             const id = openMine(); if (!id) return Promise.resolve();
             openOffSent = true;
@@ -2173,7 +2182,19 @@
             } catch (e) { return Promise.resolve(); }
         }
         window.addEventListener('pagehide', () => openOff(true));
-        window.addEventListener('pageshow', e => { if (e.persisted && openOffSent) openMark(); });   // 되돌아온 창 (뒤로 가기 보관) = 다시 켜짐
+        document.addEventListener('visibilitychange', () => {                // 📱 화면을 내리면 = 꺼짐 · 올리면 = 켜짐 (도련 12-13 · 내렸다 올릴 때마다 요청 2번)
+            if (drive.local || !drive.ready || drive.guest || drive.stopped || drive.reopening) return;
+            if (document.hidden) { openOff(true); return; }
+            if (openOffSent && !openSlept) Promise.resolve(checkRemote(true)).finally(() => { if (!document.hidden && openOffSent && !openSlept && !drive.stopped && !drive.reopening && !drive.otherOpen) openMark(); });   // 다른 기기가 그새 켰는지 먼저 (그러면 이 기기가 멈추고 새로 열어요) → 아니면 켜짐
+        });
+        function openBeat() {                                                 // 💓 쓰는 동안 30분마다 = 살아 있어요 (표시 글자만 · hb '1' = 다른 기기가 멈추지 않아요)
+            if (document.hidden || openOffSent || drive.local || !drive.ready || drive.guest || drive.stopped || !openAt || Date.now() - openBeatAt < OPEN_BEAT) return;
+            const id = openMine(); if (!id) return;
+            openBeatAt = Date.now();
+            gfetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '1', hb: '1', beat: String(Date.now()) } }) }).catch(() => {});   // 글자만 바꾸면 구글 시각은 그대로라 = beat 에 시각
+        }
+        setInterval(openBeat, 60000); window.openBeat = openBeat;
+        window.addEventListener('pageshow', e => { if (e.persisted && openOffSent && !openSlept) openMark(); });   // 되돌아온 창 (뒤로 가기 보관) = 다시 켜짐
         let openStopped = false;
         async function openStop() {
             if (openStopped) return; openStopped = true;
