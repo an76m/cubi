@@ -462,3 +462,10 @@
 #tbWs.tb-paint .pp-barx { min-width: 0; }
 @media (max-width: 1560px) { #tbWs.tb-paint .pp-specb small { display: none; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 7px 12px; } #tbWs.tb-paint .pp-barx { gap: 7px; } }
 @media (max-width: 1280px) { #tbWs.tb-paint .shm-sign { font-size: 13px; padding: 8px 11px; } #tbWs.tb-paint .shm-x { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 6px 9px; font-size: 14px; } #tbWs.tb-paint .pp-specb b { font-size: 12px; } #tbWs.tb-paint .pp-qa button { width: 38px; height: 38px; } #tbWs.tb-paint .shm-bar { gap: 7px; padding-left: 12px; padding-right: 12px; } }
+/* 🎀 12-14 다듬기 (도련 스샷) : 도구 이름 붙음 · 설정 이름 꺾임 · 레이어 단추 글자 · 안내 글 끝 한 글자 · 색 카드가 전원 단추 · 지갑에 가려짐 · − 단추 */
+#tbWs.tb-paint .pp-tools > button small { font-size: 9.5px; letter-spacing: -.3px; white-space: nowrap; }
+#tbWs.tb-paint .pp-sl { grid-template-columns: 76px 1fr 38px; } #tbWs.tb-paint .pp-sl { white-space: nowrap; }
+#tbWs.tb-paint .pp-lyb button { padding: 7px 6px; white-space: nowrap; font-size: 11px; }
+#tbWs.tb-paint #tbWsR, #tbWs.tb-paint #tbWsL { word-break: keep-all; }
+#tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* ⏻ 전원 · 💗 지갑 (늘 떠 있어요) 위에서 끝나요 · 넘치면 칸 안에서 내려 봐요 */
+#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"] { font-family: Arial, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; }
