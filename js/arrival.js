@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/arrival.js
-   🎁 선물 도착 : 💗 하트 · 🎀 마스킹테이프 · 🎁 캡슐 스티커 · 🖼️ 배경화면 을 '알림 창 하나'로 보여 줘요 + 메뉴에 NEW 표시
+   🎁 선물 도착 (🎁 아이템 주기 = 이벤트 선물 · 🐷 저금 선물은 없어요 도련 12-13) : 💗 하트 · 🎁 캡슐 스티커 · 🖼️ 배경화면 을 '알림 창 하나'로 보여 줘요 + 메뉴에 NEW 표시
    - 서버(말랑달콤 사람들)가 도착 신호 한 장을 남겨요 (js/presence.js 가 로그인할 때 · 벨이 울릴 때 · 벨이 안 되면 10분마다 받아 와요)
-       { t: 🎀 · s: 🎁 → { all 또는 이름: [끝나는 날, 늘어남(1=원래 있던 것에 이어 붙음), 더한 일수] } , c: 💗 [더한 개수, 지금 하트] , w: 🖼️ { 번호: [이름, 링크] } , n: 신호 번호 }
+       { s: 🎁 → { all 또는 이름: [끝나는 날, 늘어남(1=원래 있던 것에 이어 붙음), 더한 일수] } , c: 💗 [더한 개수, 지금 하트] , w: 🖼️ { 번호: [이름, 링크] } , n: 신호 번호 }
    - 놓치지 않게 (알림이 안 뜨는 일이 없게)
        ① 신호를 받으면 먼저 이 기기에 저장(malang_arrive)하고 → 그다음에 서버에 '받았어요'(gift_ack)를 알려요 · 서버는 그때까지 신호를 지우지 않아요
        ② 창은 사용자가 '닫기'를 눌러야 닫혀요 · 닫기 전에 다이어리를 꺼도 다음에 켜면 다시 떠요
@@ -9,7 +9,7 @@
        ④ 여러 번 받아도 한 창에 합쳐서(기간은 더해서) 보여 줘요
    - 🔔 NEW 표시 : 선물을 받으면 그 아이템이 있는 메뉴 버튼에 표시가 붙고, 안으로 들어갈수록 어느 버튼인지 이어져요 · 그 버튼을 누르면 사라져요
        index.html 의 data-nw="종류" (그 자리 버튼 · 누르면 사라짐) · data-nw-any="종류,종류" (바깥 버튼 · 안쪽 것이 하나라도 새것이면 표시)
-       종류 : tape 🎀 · caps 🎁 · coin 💗 하트 · wall 🖼️
+       종류 : caps 🎁 · coin 💗 하트 · wall 🖼️
    ※ 이 파일이 없어도 다이어리는 정상 동작 */
 
         const AR_PENDING = 'malang_arrive';          // 아직 '닫기'를 안 누른 도착 알림 (합쳐 둔 한 장)
@@ -34,7 +34,7 @@
         function nwMark(g) {
             const n = nwGet(); n.me = arMe();
             const put = (k, o) => { if (!o || typeof o !== 'object' || !Object.keys(o).length) return; n[k] = n[k] && typeof n[k] === 'object' ? n[k] : {}; Object.keys(o).forEach(id => { n[k][id] = 1; }); };
-            put('tape', g.t); put('caps', g.s); put('wall', g.w);
+            put('caps', g.s); put('wall', g.w);
             if (g.c) n.coin = 1;
             prefSet(AR_NEW_KEY, AR_NEW, n); nwRefresh();
         }
@@ -52,7 +52,7 @@
             if (el && nwOn(el.dataset.nw)) setTimeout(() => nwClear(el.dataset.nw), 0);
         }, true);
         /* 하단메뉴 ✨ 스티커의 NEW : 안쪽 버튼을 눌러야 사라지는데, 그 버튼이 안 보이는 종류(기간이 끝나 🎀 마스킹테이프 버튼이 숨은 경우 등)는
-           지울 방법이 없어서 계속 남았어요 → 스티커 창을 열 때 '눈에 안 보이는 버튼의 NEW'는 같이 지워요 */
+           지울 방법이 없어서 계속 남았어요 (지금 종류 = 🎁 캡슐 스티커) → 스티커 창을 열 때 '눈에 안 보이는 버튼의 NEW'는 같이 지워요 */
         document.addEventListener('click', e => {
             const tb = e.target.closest && e.target.closest('.tb-sticker[data-nw-any]'); if (!tb) return;
             setTimeout(() => tb.dataset.nwAny.split(',').forEach(k => {
@@ -65,7 +65,7 @@
 
         /* ---------- 📥 도착 신호 받기 (js/presence.js 의 prGift 가 불러요) ---------- */
         function arMerge(a, g) {                        // g 를 a 에 합치기 : 기간 · 하트는 더하고, 끝나는 날은 새것 · 이미 열려 있던 거면 '이어 붙음' 표시 유지
-            ['t', 'p', 's'].forEach(k => {
+            ['s'].forEach(k => {
                 if (!g[k] || typeof g[k] !== 'object') return;
                 const o = a[k] = a[k] || {};
                 Object.keys(g[k]).forEach(id => {
@@ -86,14 +86,13 @@
         function arPush(g) {
             if (!g || typeof g !== 'object') return false;
             const hasT = o => o && typeof o === 'object' && Object.keys(o).length;
-            if (!(hasT(g.t) || hasT(g.p) || hasT(g.s) || hasT(g.w) || Array.isArray(g.c))) { arAck(g.n); return false; }
+            if (!(hasT(g.s) || hasT(g.w) || Array.isArray(g.c))) { arAck(g.n); return false; }
             const n = String(g.n || ''), seen = arRead(AR_SEEN, []);
             if (n && seen.indexOf(n) >= 0) { arAck(n); return false; }              // 이미 받아 둔 신호 : 지우라고만 다시 알려요
             const p = arRead(AR_PENDING, null), a = p && p.me === arMe() && p.g ? p.g : {};
             arMerge(a, g);
             arWrite(AR_PENDING, { me: arMe(), g: a });                              // ① 먼저 이 기기에 저장
             if (n) { seen.push(n); arWrite(AR_SEEN, seen.slice(-30)); }
-            if (typeof giftApply === 'function') giftApply(g);                       // 🎀 지금 가진 것에 바로 합치기 (js/settings.js)
             if (g.w && typeof wlGift === 'function') wlGift(g.w);                    // 🖼️ 받은 배경화면 목록에 더하기 (js/wall.js)
             arCaps(g.s); arCoin(g.c);
             nwMark(g);
@@ -114,15 +113,13 @@
         /* ---------- 🎁 도착 창 (하나) ---------- */
         const AR_WHERE = {
             coin: ['💗', '하트', '🏪 기본상품점 · 🎁 문방구 캡슐기계'],
-            tape: ['🎀', '마스킹테이프', '✨ 스티커 → 🎀 마스킹테이프 → 이벤트'],
             caps: ['🎁', '캡슐 스티커', '✨ 스티커 → 🎁 캡슐 스티커'],
             wall: ['🖼️', '배경화면', '☕ 카페 → 📱 말랑달콤 배경화면']
         };
         const arDay = u => { const d = new Date(u + 'T00:00:00'); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
         function arNames(kind, sig) {                   // 신호 → 보여 줄 묶음 [{ names:[…], until, more, add }] (같은 기간끼리 한 줄)
-            const lib = kind === 'tape' ? (window.sbGiftTapesNow ? sbGiftTapesNow() : [])   // 🎁 선물 테이프 = 서버 상품 (상품공방 '선물')
-                : (typeof capsList === 'function' ? capsList() : []);
-            const whole = kind === 'tape' ? '마스킹테이프 전체' : '캡슐 스티커 전체';
+            const lib = typeof capsList === 'function' ? capsList() : [];
+            const whole = '캡슐 스티커 전체';
             const groups = {};
             Object.keys(sig || {}).sort((x, y) => (x === 'all' ? -1 : y === 'all' ? 1 : 0)).forEach(id => {
                 const v = sig[id]; if (!Array.isArray(v)) return;
@@ -131,13 +128,15 @@
             });
             return Object.keys(groups).map(k => groups[k]);
         }
+        const arLeft = d => arDayOk(d) && d >= tzDay() ? Math.round((Date.parse(d) - Date.parse(tzDay())) / 864e5) : -1;   // 0 = 오늘이 마지막 날 · 지났으면 -1 (🕘 js/util.js tzDay)
+        const arLabel = n => n < 0 ? '' : n ? 'D-' + n : 'D-day';
         function arPeriod(x) {                          // 한 묶음의 기간 안내 : 끝나는 날 · 남은 기간 · (원래 있던 거면) 원래 + 더한 기간
-            const left = x.until && typeof giftLeft === 'function' ? giftLeft(x.until) : -1, dl = left >= 0 && typeof dLabel === 'function' ? dLabel(left) : '';
+            const left = x.until ? arLeft(x.until) : -1, dl = left >= 0 ? arLabel(left) : '';
             const lines = [];
             if (x.until) lines.push(`${arDay(x.until)}까지${dl ? ` · 남은 기간 <em>${dl}</em>` : ''}`);
             if (x.add > 0) {
                 const before = left - x.add;
-                lines.push(x.more && before >= 0 ? `원래 <b>${typeof dLabel === 'function' ? dLabel(before) : before + '일'}</b> + <b>${x.add}일</b> = <b>${dl}</b> 로 늘어났어요` : `<b>${x.add}일</b> 동안 쓸 수 있어요${x.more ? ' (기간이 늘어났어요)' : ''}`);
+                lines.push(x.more && before >= 0 ? `원래 <b>${arLabel(before)}</b> + <b>${x.add}일</b> = <b>${dl}</b> 로 늘어났어요` : `<b>${x.add}일</b> 동안 쓸 수 있어요${x.more ? ' (기간이 늘어났어요)' : ''}`);
             }
             return lines.join('<br>');
         }
@@ -150,13 +149,10 @@
             const p = arRead(AR_PENDING, null);
             if (!p || !p.g || p.me !== arMe()) return false;
             const g = p.g;
-            if (g.t && Object.keys(g.t).length && window.sbGiftTapes && !sbGiftTapesNow().length && !arShow.wait) {   // 🎁 선물 테이프 이름(서버)을 먼저 받고 띄워요 (못 받으면 그대로)
-                arShow.wait = 1; sbGiftTapes().catch(() => {}).then(() => { arShow(); arShow.wait = 0; }); return true;
-            }
             const old = document.getElementById('arPop'); if (old) old.remove();
             const rows = []; let allMore = true, any = false;
             if (Array.isArray(g.c)) { any = true; allMore = false; rows.push(arRow('coin', `<b>하트 +${+g.c[0] || 0}개</b>${g.c[1] != null ? `<small class="gp-dd">지금 하트 <em>${+g.c[1]}개</em></small>` : ''}`, true)); }
-            [['tape', g.t], ['caps', g.s]].forEach(([kind, sig]) => {
+            [['caps', g.s]].forEach(([kind, sig]) => {
                 const gr = arNames(kind, sig); if (!gr.length) return;
                 any = true;
                 if (!gr.every(x => x.more)) allMore = false;
@@ -208,7 +204,7 @@
         }
         function arGo(kind) {                           // '열어 보기' : 그 아이템이 있는 자리로 바로
             try {
-                if (kind === 'tape' || kind === 'caps') { if (window.openBasket) openBasket(); }   // 🎒 받은 스티커는 🧺 바구니에
+                if (kind === 'caps') { if (window.openBasket) openBasket(); }   // 🎒 받은 스티커는 🧺 바구니에
                 else if (kind === 'coin') openRandomBox();
                 else if (kind === 'wall') openWall();
             } catch (e) {}

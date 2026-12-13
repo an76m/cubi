@@ -7,9 +7,9 @@
        ③ 열어 둔 동안 3시간마다 '아직 있어요' (3시간이 넘도록 신호가 없으면 서버가 off 로 봐요)
      다른 탭 · 앱으로 잠깐 다녀오는 건 신호를 보내지 않아요
    - 보내는 건 구글 로그인 확인용 정보와 기기 종류(PC · 휴대폰 · 태블릿)뿐 (이메일 · 일기 내용은 보내지 않아요)
-   - '들어왔어요' · '아직 있어요' 의 답으로 🐷 저금통 선물(🎀 전체 + 디자인별 끝나는 날) · 내 저금 코드를 받아요 → setGift (js/settings.js) · prCode (js/piggy.js)
+   - '들어왔어요' · '아직 있어요' 의 답으로 내 저금 코드를 받아요 → prCode (js/piggy.js) · 🐷 저금 선물은 없어요 (도련 12-13 영구삭제 · 저금 = 후원만)
    - 🖼️ 배경화면 : 로그인 신호의 답 walls 로 '내가 받은 배경화면'을 맞추고(wlSetMine) · 도착 신호 w 는 링크 창(wlGift)으로 보여 줘요 (js/wall.js)
-   - 🎁 선물 도착 : 주인이 저금 확인 · 아이템 주기를 하면 서버에 도착 신호가 남아요 → 💗 · 🎀 · 🎁 · 🖼️ 를 알림 창 하나로 보여 줘요 (js/arrival.js 의 arPush)
+   - 🎁 선물 도착 : 주인이 🎁 아이템 주기(이벤트 선물)를 하면 서버에 도착 신호가 남아요 → 💗 · 🎁 · 🖼️ 를 알림 창 하나로 보여 줘요 (js/arrival.js 의 arPush)
        신호는 다이어리가 '받아서 저장했어요' 하고 알릴 때까지 서버에 남아 있어요 → 다이어리를 안 쓰는 동안 받은 선물도, 접속하면 바로 떠요
        🔔 선물 벨 (js/fbase.js) : 주인이 선물을 주는 순간 파이어스토어가 벨을 울려 줘요 → 그때 한 번만 물어봐요 (로그인 확인 없이 회원번호로 · 아주 가벼워요)
        벨이 안 될 때(연결 안 됨 · 하루 무료량) = 다이어리로 돌아오는 순간 · 켤 때 · 3시간마다 here 의 답으로 (10분마다는 없앴어요 · 도련 11-13)
@@ -46,7 +46,6 @@
                 const j = await res.json();
                 if (fb) fbFromHere(j);
                 if (!(j && j.ok)) pr.last = Date.now() - PR_EVERY + 30000;
-                if (j && j.ok && typeof setGift === 'function') setGift(j.tape, j.tp);
                 if (j && j.ok && typeof wlSetMine === 'function') wlSetMine(j.walls);          // 🖼️ 내가 받은 배경화면 (js/wall.js)
                 if (j && j.ok && j.me) pr.me = String(j.me);
                 if (j && j.ok && j.code) { pr.code = String(j.code); try { localStorage.setItem('malang_code', pr.code); } catch (e) {} }   // 🛍️ 문구점 주문에 저금 코드를 같이 적으려고 (shop/shop.js)
@@ -54,7 +53,7 @@
             } catch (e) { pr.last = Date.now() - PR_EVERY + 30000; if (fb) fbFromHere(null); }
         }
 
-        /* 🎁 선물 도착 신호 물어보기 (가벼운 GET · 답 : { gift: { t: {…}, p: {…} } | '' }) */
+        /* 🎁 선물 도착 신호 물어보기 (가벼운 GET · 답 : { gift: { s · c · w … } | '' }) */
         async function prGiftAsk(bell) {
             if (!pr.me || pr.gBusy || (!bell && document.hidden) || !prOk()) { if (bell) pr.gAgain = true; return; }
             pr.gBusy = true; pr.gLast = Date.now();
@@ -69,7 +68,7 @@
             if (pr.gAgain) { pr.gAgain = false; setTimeout(() => prGiftAsk(true), 1500); }   // 묻는 사이 벨이 또 울렸으면
         }
         const prBell = () => typeof fbBellOn === 'function' && fbBellOn();
-        function prGift(g) {                                  // g : { t · p · s : { all | 이름: [끝나는 날, 늘어남, 더한 일수] }, c: [더한 하트, 지금 하트], w: { 배경화면 번호: [이름, 링크] }, n: 신호 번호 } (받은 것만 들어 있어요)
+        function prGift(g) {                                  // g : { s : { all | 이름: [끝나는 날, 늘어남, 더한 일수] }, c: [더한 하트, 지금 하트], w: { 배경화면 번호: [이름, 링크] }, n: 신호 번호 } (받은 것만 들어 있어요)
             if (typeof arPush === 'function') arPush(g);                           // 저장 → 서버에 '받았어요' → 도착 창 하나 (js/arrival.js)
         }
         /* ⏱ 벨이 안 될 때 10분마다 묻던 것은 없앴어요 (도련 11-13 · 앱스크립트 부담 줄이기) : 선물 표시는 받아 갈 때까지 남아 있어서 못 받는 일은 없어요
@@ -83,10 +82,9 @@
             try { navigator.sendBeacon(MEMBER_API_URL, JSON.stringify({ action: 'bye', token: drive.token })); } catch (e) {}
         }
         const prFirst = setInterval(() => {                                                 // ① 로그인되면 곧바로
-            if (typeof drive !== 'undefined' && drive.ready && drive.guest) { clearInterval(prFirst); if (typeof setGift === 'function') setGift('', {}); if (typeof wlSetMine === 'function') wlSetMine([]); return; }   // 게스트는 선물 없음
+            if (typeof drive !== 'undefined' && drive.ready && drive.guest) { clearInterval(prFirst); if (typeof wlSetMine === 'function') wlSetMine([]); return; }   // 게스트는 선물 없음
             if (prOk()) { clearInterval(prFirst); if (!pr.last) prHere(); }
         }, 1000);
         setInterval(() => { if (Date.now() - pr.last >= PR_EVERY) prHere(); }, 15000);      // ③ 그 뒤로 3시간마다
-        setInterval(() => { if (typeof giftRefresh === 'function') giftRefresh(); }, 60000);   // 선물 기간이 열어 둔 중에 끝나면 닫기
         window.addEventListener('pagehide', prBye);                                         // ② 닫을 때
         window.addEventListener('pageshow', e => { if (e.persisted) prHere(); });            // 닫았던 페이지가 그대로 되살아나면 다시 on

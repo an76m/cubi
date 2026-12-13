@@ -84,7 +84,7 @@
         }
         async function sbShelf(kind) {
             let list = []; try { list = await sbList(kind); } catch (e) {}
-            return sbCards(kind, list.filter(x => !(x.P && (x.P.선물 || x.P.스토어))).filter(x => sbNeed(kind, x)).reverse());     // 🎁 선물 전용(이벤트 · 저금통) · 💎 스토어(유료)는 무료 샵에 진열 안 해요
+            return sbCards(kind, list.filter(x => !(x.P && (x.P.선물 || x.P.스토어))).filter(x => sbNeed(kind, x)).reverse());     // 🎁 선물 전용(이벤트) · 💎 스토어(유료)는 무료 샵에 진열 안 해요
         }
         /* 🎁 처음 선물 (도련 11-06 · 상품공방 '처음받기' · 앱은 상품공방이 체크한 것만 줘요) : 그 종류 [{ id, take }] · 선물 전용이어도 체크하면 줘요 · 💎 스토어는 빼요 */
         async function sbStarter(kind) {
@@ -101,11 +101,7 @@
         /* 🎁 처음 선물 테이프 (도련 11-04 · 상품공방 '처음받기') : 처음 온 다꾸러가 한 롤씩 받아요 → 책상 마테 정리함에 꽂아요 (js/desk.js giftEnsure · js/desktape.js dktStarter) */
         const sbStarterTapes = () => sbStarter('tape');
         const collHashS = s => (fnv32(String(s)) >>> 0).toString(36);   // 🔢 js/util.js fnv32
-        /* 🎁 선물 전용 테이프 (이벤트 · 저금통 · 상품공방 '선물') : [{ id, name, url }] */
-        let sbGift = null;
-        async function sbGiftTapes() { return (sbGift = (await sbList('tape')).filter(x => x.P && x.P.선물).map(x => ({ id: String(x.P.id || ''), name: String(x.P.이름 || ''), url: x.url }))); }
-        const sbGiftTapesNow = () => sbGift || [];                                      // 받기 전이면 [] (이름 대신 id 가 보여요)
-        window.sbShelf = sbShelf; window.sbStarterTapes = sbStarterTapes; window.sbStarter = sbStarter; window.sbDie = sbDie; window.sbGiftTapes = sbGiftTapes; window.sbGiftTapesNow = sbGiftTapesNow;
+        window.sbShelf = sbShelf; window.sbStarterTapes = sbStarterTapes; window.sbStarter = sbStarter; window.sbDie = sbDie;
     })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

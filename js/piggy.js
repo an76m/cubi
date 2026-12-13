@@ -1,14 +1,11 @@
 /* 말랑달콤 다이어리 - js/piggy.js
    💗 말랑달콤 저금통 (카페 → 💗 말랑달콤 저금통)
-   - 정해진 금액 없이, 마음이 가는 만큼 넣어 주면 한 달 동안 고마움 선물(🎀 마스킹테이프)이 열려요
-   - 얼마를 넣어도 똑같이 30일 · 사람들이 만들어 나눈 페이지 · 배경지는 언제나 누구나
-   - 주인은 '말랑달콤 사람들' 시트에서 저금 코드를 찾아 '저금 확인 ☑' 을 체크하면 끝 (말랑달콤사람들_앱스크립트.gs · 📱 piggy-check 앱도 돼요)
+   - 정해진 금액 없이, 마음이 가는 만큼 넣어 주는 후원이에요 · 🐷 저금 선물(대가)은 없어요 (도련 12-13 영구삭제 · 저금 확인 · 🎀 선물 기간 없음)
    - 마음은 카카오페이 오픈채팅 송금으로 받아요 (서로 실명이 안 보여요) : 말랑달콤 1:1 오픈채팅방에 저금 코드를 붙여 넣고 송금
        휴대폰 : 버튼 하나로 저금 코드 복사 + 채팅방 열기 · PC · 태블릿 : QR 코드 (카카오페이 송금은 휴대폰 카카오톡에서만 돼요)
    - 저금 코드 : '말랑' + 4글자 · 처음 접속할 때 서버가 겹치지 않게 정해 줘요 (접속 신호의 답 · js/presence.js 의 pr.code)
        → 채팅에 적힌 코드로 누가 넣었는지 알아요
-   - 선물이 열렸는지는 js/settings.js 의 tapeOn() 이 알려 줘요 (🎀 끝나는 날은 접속 신호의 답으로 받아요 : js/presence.js)
-   - 🎁 선물 도착 창 : 💗 · 🎀 · 🎁 · 🖼️ 를 한 창으로 보여 줘요 (js/arrival.js · 닫기를 눌러야 닫혀요) · 신호는 js/presence.js 가 받아 와요
+   - 🔊 pigCoin (동전 소리) = 🎁 선물 도착 창 (js/arrival.js) 도 같이 써요
    ※ 이 파일이 없으면 저금통 버튼을 눌러도 아무 일도 없어요 (다이어리는 정상) */
 
         /* 💬 말랑달콤 1:1 오픈채팅방 주소 : 다이어리 맨 위 폴더의 an.txt 에 적어요 (오픈채팅=https://open.kakao.com/o/…) */
@@ -60,14 +57,10 @@
         /* ---------- 화면 만들기 ---------- */
         function pigBuild() {
             const box = document.getElementById('pigBody'); if (!box) return;
-            const tapes = window.sbGiftTapesNow ? sbGiftTapesNow() : [];   // 🎁 선물 테이프 = 서버 상품 (상품공방 '선물') · 아직 못 받았으면 받고 다시 그려요
-            if (!tapes.length && window.sbGiftTapes && !pigBuild.ask) { pigBuild.ask = 1; sbGiftTapes().then(L => { if (L.length) pigBuild(); }).catch(() => {}); }
             box.innerHTML = `
               <div class="pg-hero">${PIG_SVG}
                 <div class="pg-hero-t">말랑달콤 저금통</div>
-                <div class="pg-hero-s">작은 마음을 넣어 주면, 달콤한 선물로 보답할게요 💝</div>
               </div>
-              <div class="pg-thanks" id="pigThanks" hidden></div>
 
               <div class="pg-letter">
                 <p>안녕하세요, <b>말랑달콤</b>이에요 🌷</p>
@@ -77,27 +70,12 @@
               </div>
 
               <div class="pg-sec">
-                <div class="pg-sec-t">🎁 고마움 선물 <span>한 달 동안 활짝 열려요</span></div>
-                <div class="pg-gift">
-                  <p class="pg-gift-d">🎀 마스킹테이프 <b>${tapes.length}가지</b></p>
-                  <p class="pg-gift-d">사진 모서리나 글 위에 붙이는 다꾸 테이프예요. 붙인 뒤 길이도 마음대로!</p>
-                  <p class="pg-where">📍 선물이 열리면 다이어리 아래 <b>✨ 스티커</b> → <b>🎀 마스킹테이프</b> 칸에 생겨요</p>
-                  <div class="pg-tapes">${tapes.map((t, i) => `<div class="pg-tp"><span style="background-image:url(&quot;${t.url}&quot;);--r:${(i % 3 - 1) * 3}deg"></span><small>${t.name}</small></div>`).join('')}</div>
-                </div>
-                <ul class="pg-promise">
-                  <li>💗 얼마를 넣어도 똑같이 <b>한 달 동안 모두</b> 쓸 수 있어요</li>
-                  <li>🌷 한 달이 지나도 이미 붙인 테이프는 <b>그대로 남아요</b></li>
-                </ul>
-              </div>
-
-              <div class="pg-sec">
                 <div class="pg-sec-t">💗 마음 넣는 방법</div>
                 <ol class="pg-steps">
                   <li><b>내 저금 코드를 확인해요</b>
                     <div class="pg-code-row"><span class="pg-code" id="pigCode">확인하는 중…</span><button type="button" class="btn pg-mini" id="pigCodeCopy" onclick="pigCopy(pig.code, '저금 코드')" disabled>📋 복사</button></div>
                   </li>
                   <li><b>말랑달콤 채팅방에서 마음을 보내요</b><br><span id="pigHow"></span></li>
-                  <li><b>확인되면 선물이 열려요</b><br><span>하나하나 직접 확인하고 열어 드려요. 조금만 기다려 주세요 💕</span></li>
                 </ol>
                 <div class="pg-send">
                   <div class="pg-send-top">💬 말랑달콤 1:1 채팅방 <small>카카오페이 송금</small></div>
@@ -108,17 +86,6 @@
 
               <div class="pg-foot">마음을 넣어 주신 모든 분들, 정말 정말 고마워요 💕</div>`;
             pig.built = true;
-        }
-
-        /* 선물이 열려 있으면 고마움 띠 (전체면 남은 날, 디자인별이면 몇 가지) */
-        function pigThanks() {
-            const el = document.getElementById('pigThanks'); if (!el) return;
-            const t = typeof tapeOn === 'function' && tapeOn();
-            el.hidden = !t;
-            if (!t) return;
-            el.innerHTML = '💝 마음을 넣어 주셔서 고마워요! 선물이 열려 있어요<br>'
-                + (giftOk(giftBox.ta) ? `🎀 마스킹테이프 전체 <b>${dLabel(giftLeft(giftBox.ta))}</b>` : `🎀 마스킹테이프 <b>${giftCount(giftBox.tp)}가지</b>`)
-                + '<br><small>디자인마다 남은 날은 ✨ 스티커 → 🎀 마스킹테이프 → 이벤트 칸에서 볼 수 있어요</small>';
         }
 
         /* 내 저금 코드 (구글 로그인했을 때만) */
@@ -201,7 +168,6 @@
         function openPiggy() {
             if (typeof closeModal === 'function') closeModal('serviceModal');
             if (!pig.built) pigBuild();
-            pigThanks();
             openModal('piggyModal');
             const sc = document.querySelector('#piggyModal .modal-content'); if (sc) sc.scrollTop = 0;
             const art = document.querySelector('#pigBody .pg-hero');
