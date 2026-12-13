@@ -379,7 +379,7 @@
 .pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
 .pp-allpt { display: flex; align-items: center; gap: 5px; margin: 7px 0 2px; font-size: 12px; font-weight: 800; cursor: pointer; }   /* 👁 점 모두 보기 (도련 12-01) */
 
-/* ================= 🎀 그림판 UI = 시안 A '스티커 다이어리' (도련 12-14 · 캔버스 '말랑 그림판 UI 시안') =================
+/* ================= 🎀 그림판 UI = 시안 A '스티커 다이어리' (도련 12-14 · 캔버스 '말랑 그림판 UI 시안') · 1794 = 1793 사이트 올리기 실패 (깃허브 탓) 다시 =================
    카드 = 흰 바탕 + 연분홍 선 + 아래로 떨어지는 연보라 그림자 · 고른 것 = 연분홍 + 분홍 선 · 도구 = 색 칸 아이콘 · 오른쪽 = 탭 (레이어 · 고른 레이어 · 칼선 · 완성 · 🧩 기능) */
 .pp-ti { width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; line-height: 1; background: #fff0f5; }
 .pp-ti svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
