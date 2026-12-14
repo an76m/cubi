@@ -225,7 +225,7 @@ body.app .mid{display:block;position:relative;flex:1;min-height:0;border:2px sol
 body.app .mid.hasft{padding-top:0}
 body.app .float:has(#bBg),body.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
 body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 그림판 종이 레이어 그림 (::before · 1814) · 없으면 흰색 */
-body.app .stage .empty,body.app .stage .empty b{color:#8a6878}body.app .stage .empty button{color:#b4537a;border:2px solid #f3c6d6;background:#fff}   /* 빈 무대 안내 = 밝은 종이 위 (1814) */
+body.app .stage .empty{display:none!important}   /* 종이 위 안내 글씨 없음 = 다른 종이와 같게 (도련 12-14 · 1815) */
 body.app .stage::before{content:'';position:absolute;inset:0;background:var(--paper,none) center/100% 100% no-repeat;opacity:var(--paper-op,1);pointer-events:none}
 body.app .stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;box-shadow:0 0 0 2px #ebb7c9,6px 6px 0 2px #e9ddf8}   /* 그림판 .pp-doc 과 같은 종이 */
 body.app .stage canvas{inset:auto}
