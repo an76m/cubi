@@ -215,8 +215,8 @@
             const vx0 = -ox - 200, vx1 = -ox + S.vw / S.z + 200, vy0 = -oy - 50, vy1 = -oy + S.vh / S.z + 400;
             const bg = S.img.bg; if (bg) { const sx = Math.max(0, -ox), sy = Math.max(0, -oy), sw = Math.min(MW, -ox + S.vw / S.z) - sx, sh = Math.min(MH, -oy + S.vh / S.z) - sy, r = bg.naturalWidth / MW;   // 보이는 곳만
                 if (sw > 0 && sh > 0) g.drawImage(bg, sx * r, sy * r, sw * r, sh * r, sx, sy, sw, sh); }
-            const [fx, fy] = xyOf(12.5, 12.5); g.fillStyle = '#fff';             // ⛲ 분수 물 반짝
-            for (let i = 0; i < 10; i++) { const a = i * 2.4 + T * .6, k = .3 + .55 * ((i * 37) % 10) / 10; if (Math.sin(T * 5 + i * 3) > .2) g.fillRect(fx + Math.cos(a) * 80 * k, fy - 19 + Math.sin(a) * 35 * k, 5, 1.6); }
+            const [fx, fy] = xyOf(12.5, 12.5); g.fillStyle = '#fff';             // ⛲ 분수 물 반짝 = 👭 모임터만 (🏠 거리에는 분수가 없어요 · 12-14)
+            if (S.map === 'park') for (let i = 0; i < 10; i++) { const a = i * 2.4 + T * .6, k = .3 + .55 * ((i * 37) % 10) / 10; if (Math.sin(T * 5 + i * 3) > .2) g.fillRect(fx + Math.cos(a) * 80 * k, fy - 19 + Math.sin(a) * 35 * k, 5, 1.6); }
             if (S.goal && !S.path) { g.strokeStyle = 'rgba(255,143,177,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(S.goal.x, S.goal.y, 14, 6.5, 0, 0, 7); g.stroke(); }
             const L = ST.occ.map(o => ({ y: (ST.oy + o[0] * (ST.th || 16)) * K, o })).concat([{ y: S.me.y, p: S.me }]);
             S.ppl.forEach(p => L.push({ y: p.y, p }));
