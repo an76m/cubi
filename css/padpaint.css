@@ -479,3 +479,10 @@
 .pp-rtab, #tbWs.tb-paint .pp-rtab { display: none !important; }
 #tbWs.tb-paint .pp-rbox { border-radius: 20px; margin-top: 0; border-top: 2px solid var(--pa-ln); }
 .pp-rbox > #ppPropT:not(:empty), .pp-rbox > #ppPropT2:not([hidden]):not(:empty), .pp-rbox > #ppCut:not(:empty) { margin-top: 6px; padding-top: 12px; border-top: 2px dashed #f6d3df; }
+/* 🗂️ 오른쪽 = 제목마다 따로 창 (도련 12-14 '왼쪽처럼 타이틀에 따라 분리 · 레이어가 많아도 내려서 다 보게') : .pp-rbox = 투명 · 내려 보는 칸 · 안에 .pp-rcard (레이어 · 고른 레이어 · (블록) 레이어 설정 · 칼선 · 완성) */
+#tbWs.tb-paint .pp-rbox { background: none; border: 0; box-shadow: none; padding: 0 6px 6px 0; gap: 12px; }
+.pp-rcard { display: flex; flex-direction: column; gap: 8px; flex: none; }
+#tbWs.tb-paint .pp-rcard { background: #fff; border: 2px solid var(--pa-ln); border-radius: 20px; box-shadow: var(--pa-sh); padding: 12px 14px; }
+.pp-rcard[hidden] { display: none !important; }
+#ppCutC:has(#ppCut:empty) { display: none; }
+.pp-rbox > #ppPropT:not(:empty), .pp-rbox > #ppPropT2:not([hidden]):not(:empty), .pp-rbox > #ppCut:not(:empty), .pp-rcard > #ppPropT, .pp-rcard > #ppPropT2, .pp-rcard > #ppCut { margin-top: 0; padding-top: 0; border-top: 0; }
