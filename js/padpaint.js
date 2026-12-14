@@ -287,7 +287,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         o.R.innerHTML = (P.kind === 'piece' ? `<h4>🧩 담은 조각<em id="ppPcN">0 / 4</em></h4><div class="ipd-pcs" id="ppPcs"></div><button type="button" class="pp-pcadd" id="ppPcAdd">➕ 이 조각 담기<small>담고 나면 새 조각을 그려요</small></button>` : '') + (P.kind === 'tape' ? `<h4>🎀 테이프 미리보기<em>한 칸이 쭉 이어져요</em></h4><div class="pp-tapepv" id="ppTapePv"></div>` : '') + (P.kind === 'tk' ? `<h4>💗 풀칠 띠 색<em>떡메 윗부분 · 묶음에 붙은 자리</em></h4><div class="pp-glue" id="ppGlue">${GLUES.map(([v, n]) => `<button type="button" data-g="${v}"><i style="background:${v || 'var(--dy-accent, #ff8fb1)'}"></i>${n}</button>`).join('')}</div>` : '') + `<div class="pp-rtab" id="ppRTab" role="tablist"><button type="button" data-rt="ly" role="tab">레이어</button><button type="button" data-rt="pr" role="tab">고른 레이어</button><button type="button" data-rt="cut" role="tab">칼선 · 완성</button><button type="button" data-rt="bk" role="tab">🧩 기능</button></div><div class="pp-rbox"><div class="pp-lysec"><h4>🗂️ 레이어<em>위가 앞이에요 · 끌어서 순서</em></h4><div class="pp-layers" id="ppLy"></div>
             <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 픽셀</button><button type="button" class="add" data-l="vec">＋ 벡터</button><button type="button" class="add" data-l="css">＋ CSS</button><button type="button" class="add" data-l="svg">＋ SVG</button><button type="button" data-l="dup">⧉ 복제</button><button type="button" data-l="del">🗑 삭제</button></div>
             <div class="pp-lyb three"><button type="button" data-l="merge">⤓ 아래로 합치기</button><button type="button" data-l="lock">🔒 잠그기</button><button type="button" data-l="cutl">✂ 잘라 붙이기</button></div></div>
-            <h4 id="ppPropT"></h4><div id="ppProp" class="pp-prop"></div><div id="ppCut" class="pp-prop pp-cutsec"></div></div>
+            <h4 id="ppPropT"></h4><div id="ppProp" class="pp-prop"></div><h4 id="ppPropT2" hidden></h4><div id="ppProp2" class="pp-prop" hidden></div><div id="ppCut" class="pp-prop pp-cutsec"></div></div>
             <div class="pp-end"><button type="button" class="pp-tmp" id="ppTmp">💾 임시보관</button><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완료</button></div>
             <p class="pp-tmpt" id="ppTmpT">📱 이 기기에 임시보관 (자동으로도 저장돼요)</p>
             <p class="pp-hint pp-endt">💾 임시보관은 작업 중인 이 기기에만 임시로 저장돼요<br>📐 완료된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 도련 11-15 : 버튼 밑 두 줄
@@ -305,7 +305,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppRTab').onclick = e => { const b = e.target.closest('[data-rt]'); if (!b) return; P.rTab = b.dataset.rt; paintProps(); };   // 🧩 블록 모드 = 오른쪽 탭 (도련 11-18 · 레이어 | 블록)
         rszWire();
         $('ppGo').onclick = save; $('ppTmp').onclick = () => saveDraft();
-        $('ppProp').oninput = $('ppProp').onclick = $('ppCut').oninput = $('ppCut').onclick = onProp;
+        $('ppProp').oninput = $('ppProp').onclick = $('ppProp2').oninput = $('ppProp2').onclick = $('ppCut').oninput = $('ppCut').onclick = onProp;
         colorWire(); paintTools(); modeBtns(); specBtn(); glueShow();
         if ($('ppGlue')) $('ppGlue').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; P.glue = b.dataset.g; P.dirty = true; glueShow(); };
         const st = $('ppStage');
@@ -1316,18 +1316,22 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ---------- 오른쪽 아래 : 고른 것 설정 ---------- */
     const chip = (k, v, n, on) => `<button type="button" data-${k}="${v}" class="${on ? 'on' : ''}">${n}</button>`;
-    function rTab() {                                                          // 🗂️ 오른쪽 탭 = 레이어 · 고른 레이어 · 칼선 · 완성 (+ 🧩 기능 = 블록 레이어를 골랐을 때만 · 도련 11-18 · 12-14 시안 A)
-        const R = P.o && P.o.R, on = P.cur && ((P.mode === 'css' && P.cur.type === 'css') || (P.mode === 'svg' && P.cur.type === 'svg')); if (!R) return false;
+    function rTab() {                                                          // 🗂️ 오른쪽 = 탭 없이 한 칸 (도련 12-14 '카테고리로 나눌 필요 없을 것 같아') : 🗂️ 레이어 → 고른 레이어 (블록 레이어면 🧩 · 🌀 기능 + 레이어 설정) → ✂️ 칼선 · 완성 · 돌려주는 값 = 지금 블록 기능 칸을 보여요?
+        const R = P.o && P.o.R, on = !!P.cur && ((P.mode === 'css' && P.cur.type === 'css') || (P.mode === 'svg' && P.cur.type === 'svg')); if (!R) return false;
         const shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp;
-        if (!P.rTab) P.rTab = 'ly'; if (P.rTab === 'bk' && !on) P.rTab = 'ly'; if (P.rTab === 'cut' && !cut) P.rTab = 'pr';
-        R.dataset.rt = P.rTab; R.classList.add('pp-tabon'); R.classList.toggle('pp-tab-bk', !!on && P.rTab === 'bk');
-        R.querySelectorAll('#ppRTab [data-rt]').forEach(b => { const k = b.dataset.rt, o = k === P.rTab; b.hidden = (k === 'bk' && !on) || (k === 'cut' && !cut); b.classList.toggle('on', o); b.setAttribute('aria-selected', o); });
-        return on && P.rTab === 'bk';
+        P.rTab = 'all'; R.dataset.rt = 'all'; R.classList.remove('pp-tabon', 'pp-tab-bk'); const c = R.querySelector('#ppCut'); if (c) c.style.display = cut ? '' : 'none';
+        return on;
     }
-    window.ppTabOf = el => { const R = P.o && P.o.R; if (!R || !el || !R.contains(el)) return false; const k = el.closest('.pp-lysec') ? 'ly' : el.closest('#ppCut') ? 'cut' : el.closest('#ppProp') ? (rTab() ? 'bk' : 'pr') : ''; if (!k || k === P.rTab) return false; P.rTab = k; paintProps(); return true; };   // 🎓 예시 구경하기 = 숨은 탭 칸이면 그 탭을 열어요
+    window.ppTabOf = el => false;   // 탭이 없어져서 (12-14) 늘 보여요 · 🎓 예시 · 시험이 부르던 자리 그대로   // 🎓 예시 구경하기 = 숨은 탭 칸이면 그 탭을 열어요
     function paintProps() {
-        const box = $('ppProp'), T = $('ppPropT'); if (!box) return; const L = P.cur, s = P.sel, cutBox = $('ppCut'); if (cutBox) cutBox.innerHTML = '';
-        if (rTab()) { if (L.type === 'svg') { T.innerHTML = '🌀 ' + esc(L.name) + '<em>SVG 공식 기능을 하나씩 붙여요</em>'; box.innerHTML = sbPanel(L); return; } T.innerHTML = '🧩 ' + esc(L.name) + '<em>CSS 공식 기능을 하나씩 쌓아요</em>'; box.innerHTML = cbPanel(L); return; }
+        const bk = rTab(), B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; B2.hidden = T2.hidden = !bk; }
+        if (bk) { const L = P.cur, box = $('ppProp'), T = $('ppPropT');   // 🧩 · 🌀 블록 레이어 = 기능 칸 + 아래에 레이어 설정 (예전 '고른 레이어' 탭 · 12-14 한 칸으로)
+            if (L.type === 'svg') { T.innerHTML = '🌀 ' + esc(L.name) + '<em>SVG 공식 기능을 하나씩 붙여요</em>'; box.innerHTML = sbPanel(L); } else { T.innerHTML = '🧩 ' + esc(L.name) + '<em>CSS 공식 기능을 하나씩 쌓아요</em>'; box.innerHTML = cbPanel(L); }
+            propsBody(B2, T2); return; }
+        propsBody($('ppProp'), $('ppPropT'));
+    }
+    function propsBody(box, T) {                                               // 🎚 고른 레이어 · 고른 모양 설정 + ✂️ 칼선 · 완성
+        if (!box) return; const L = P.cur, s = P.sel, cutBox = $('ppCut'); if (cutBox) cutBox.innerHTML = '';
         if (P.mode === 'vec' && s && L && L.shapes && L.shapes.includes(s)) {
             T.textContent = '✒️ 고른 모양';
             box.innerHTML = `<div class="r"><span>칠하기</span><div>${chip('vf', 'cur', `<i style="background:${s.fill || 'transparent'}"></i>${s.fill ? '바꾸기' : '지금 색'}`, !!s.fill)}${chip('vf', 'none', '없음', !s.fill)}</div></div>
