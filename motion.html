@@ -201,43 +201,57 @@ body.ui-d .pt-bub{color:#1d1820}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--tip);color:var(--pn2);padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
 .toast.on{opacity:1}
 
-/* ════════ 🎀 앱 안 모양 = 그림판 시안 A 에 맞춘 시안 D (도련 12-14) : body.app ════════
-   위 막대 없음 (그림판 위 막대를 써요) · 왼쪽 = 층 만들기 + 알갱이 도구 카드 · 가운데 = 연분홍 모눈 판 + 시간 막대 카드 · 오른쪽 = 단계 탭 (그리기 · 입히기 · 움직이기 · 내보내기) + 설정 카드 · 화면 색 고르기 없음 */
-html body.app[class]{--bg:#fff3f6;--hd:#fff;--pn:#fff;--pn2:#fff;--fl:#fff;--flb:#f3c6d6;--ink:#5a3d4e;--tx2:#6e5262;--mu:#8a6878;--mu2:#8a6878;--ln:#f3c6d6;--ln2:#f3c6d6;--sep:#fbe4ec;--soft:#fff3f6;--hov:#ffe3ec;--ac:#c94e78;--ac2:#ffe3ec;--ac3:#ee86ac;--act:#fff;--dk:#f4709b;--dkt:#fff;--tabbg:#fbe4ec;--sel:#fff;--selt:#b4537a;--trk:#fbe4ec;--pink:#f4709b;--lane:#fff6f9;--sh:150,110,190;--tip:rgba(90,61,78,.94);--logo:#f4709b;background:#fff3f6;grid-template-rows:minmax(0,1fr);padding:0 0 4px}
+/* ════════ 🎀 앱 안 모양 = 그림판 틀 그대로 (도련 12-14 '다른 메뉴와 따로 노는 느낌') : body.app ════════
+   위 막대 = 그림판 것 (예시 보기 · ↶ ↷ 은 moApp 로 이어져요) · 칸 너비 = 그림판 --pp-lw · --pp-rw (끌기 손잡이도 그림판 것) · 가운데 = 연분홍 모눈 판 + 그림판 규격 종이 + 아래 보기 막대 · 시간 막대 = 판 아래 (접기) · 오른쪽 = 단계 탭 + 설정 + 임시보관 · 도안완료 */
+html body.app[class]{--bg:#fff3f6;--hd:#fff;--pn:#fff;--pn2:#fff;--fl:#fff;--flb:#f3c6d6;--ink:#5a3d4e;--tx2:#6e5262;--mu:#8a6878;--mu2:#8a6878;--ln:#f3c6d6;--ln2:#f3c6d6;--sep:#fbe4ec;--soft:#fff3f6;--hov:#ffe3ec;--ac:#c94e78;--ac2:#ffe3ec;--ac3:#ee86ac;--act:#fff;--dk:#f4709b;--dkt:#fff;--tabbg:#fbe4ec;--sel:#fff;--selt:#b4537a;--trk:#fbe4ec;--pink:#f4709b;--lane:#fff6f9;--sh:150,110,190;--tip:rgba(90,61,78,.94);--logo:#f4709b;background:#fff3f6;grid-template-rows:minmax(0,1fr)}
 body.app header{display:none}
-body.app .uip,body.app #bUi,body.app #uiPop{display:none!important}
-body.app main{grid-template-columns:300px minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr) 250px;gap:12px 16px;padding:16px}
-body.app .rail{grid-row:1/3;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto}
+body.app #uiPop,body.app #bUi{display:none!important}
+body.app main{grid-template-columns:var(--lw,300px) minmax(0,1fr) var(--rw,330px);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px}
+body.app .rail{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto;padding:0 6px 6px 0;margin-bottom:78px}
 body.app .railc{background:#fff;border:2px solid #f3c6d6;border-radius:20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
+body.app .mcard{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+body.app .mcard h4,body.app .rail .addc .addh{font:16px Jua,sans-serif;color:#5a3d4e;margin:0;text-align:left}
+body.app .mcard .row{display:flex;gap:6px}body.app .mcard .row button{flex:1;min-height:34px;border-radius:16px;border:2px solid #9fd4be;background:#e3f6ee;color:#245a45;font-weight:700;cursor:pointer}
 body.app .rail .addc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 14px}
-body.app .rail .addc .addh{grid-column:1/-1;text-align:left;font:16px Jua,sans-serif;color:#5a3d4e;margin:0 0 4px}
+body.app .rail .addc .addh{grid-column:1/-1;margin-bottom:4px}
 body.app .railc .addk{width:auto}
 body.app .rail #ftools{position:static;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 14px}
 body.app .rail #ftools[hidden]{display:none!important}
 body.app .rail #ftools::before{content:'알갱이 도구';grid-column:1/-1;font:16px Jua,sans-serif;color:#5a3d4e;margin-bottom:2px}
 body.app .rail #ftools button{width:auto;height:44px;border-radius:14px}
 body.app .rail #ftools .fsep{display:none}
-body.app .mid{grid-column:2;grid-row:1;border:2px solid #f3c6d6;border-radius:24px;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px}
+body.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+body.app .mid{flex:1;min-height:0;border:2px solid #f3c6d6;border-radius:24px;overflow:hidden;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px;padding-bottom:62px}
 body.app .mid.hasft{padding-top:0}
-body.app .stage{border-radius:18px;box-shadow:0 0 0 2px #ebb7c9,6px 6px 0 2px #e9ddf8}
+body.app .stage{border-radius:2px;box-shadow:0 0 0 1px #ebc3d1,0 10px 24px -14px rgba(150,110,190,.45)}
+body.app .stage canvas{inset:auto}
 body.app .toolc{right:14px}
-body.app .float{top:14px;right:70px}
-body.app .hr.apphr{position:absolute;left:14px;top:14px;z-index:4;gap:6px}
-body.app .hr.apphr .menu{left:0;right:auto}
-body.app .hbtn{height:38px;border-radius:19px;border:2px solid #c9b3ec;background:#efe6fb;color:#4e3a78;font-weight:600}
-body.app .hr.apphr .ibt{width:38px;height:38px;border-radius:19px;border:2px solid #f3c6d6;background:#fff;color:#5a3d4e}
-body.app .hr.apphr .hsep{display:none}
-body.app .bottom{grid-column:2;grid-row:2;background:#fff;border:2px solid #f3c6d6;border-radius:20px;box-shadow:4px 4px 0 #e9ddf8;overflow:hidden;backdrop-filter:none}
-body.app .ctl{border-bottom:2px solid #fbe4ec}
+body.app .float{top:14px;right:14px}
+body.app .mview{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:6px;border-radius:26px;background:#fff;border:2px solid #f3c6d6;box-shadow:4px 4px 0 #e9ddf8;white-space:nowrap}
+body.app .mview button{border:0;min-height:36px;padding:0 12px;border-radius:18px;background:transparent;color:#5a3d4e;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+body.app .mview button.on{background:#ffe3ec;color:#b4537a}
+body.app .mview .zb{width:36px;padding:0;background:#fbe4ec;font:900 18px/1 Arial,sans-serif}
+body.app .mview b{min-width:46px;text-align:center;font-size:12.5px}
+body.app .mid.panon #over{cursor:grab}
+body.app .bottom{flex:none;background:#fff;border:2px solid #f3c6d6;border-radius:20px;box-shadow:4px 4px 0 #e9ddf8;overflow:hidden;backdrop-filter:none}
+body.app .bottom.fold .film{display:none}
+body.app .tlfold{position:absolute;right:10px;top:9px;z-index:3;height:30px;padding:0 12px;border-radius:15px;border:2px solid #f3c6d6;background:#fff;color:#8a6878;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+body.app .ctl{border-bottom:2px solid #fbe4ec;padding:0 10px;margin-right:88px;gap:6px;overflow-x:auto;scrollbar-width:none}body.app .ctl::-webkit-scrollbar{display:none}
 body.app .ctl label{border:2px solid #f3c6d6;border-radius:17px;height:34px}
 body.app .ctl .seg{border:2px solid #f3c6d6;border-radius:17px}
+body.app .ctl .seg button{border:0;background:none;border-radius:13px}body.app .ctl .seg button.on{background:#fff;color:#b4537a;box-shadow:0 0 0 2px #ee86ac}
 body.app .round.big{background:#f4709b;box-shadow:0 0 0 2px #d9668f}
-body.app .strip canvas{background:#fffaf5}
-body.app .rcol{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;min-height:0}
+body.app .rcol{display:flex;flex-direction:column;gap:12px;min-height:0}
+body.app .rtabw{flex:1;min-height:0;display:flex;flex-direction:column}
 body.app .rcol .steps{flex:none;display:flex;gap:4px;padding:8px;background:#fbe4ec;border:2px solid #f3c6d6;border-bottom:0;border-radius:20px 20px 0 0}
 body.app .rcol .steps button{flex:1;padding:0 4px;height:38px;border:2px solid transparent;border-radius:14px;font:14px Jua,sans-serif;color:#8a6878}
 body.app .rcol .steps button.on{background:#fff;border-color:#ee86ac;color:#b4537a;box-shadow:none}
 body.app .right{flex:1;background:#fff;border:2px solid #f3c6d6;border-radius:0 0 20px 20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
+body.app .mend{display:flex;gap:10px;flex:none}
+body.app .mend button{flex:1;min-height:56px;border-radius:20px;font:17px Jua,sans-serif;box-shadow:4px 4px 0 #e9ddf8;cursor:pointer}
+body.app .mend .tmp{border:2px solid #f3c6d6;color:#5a3d4e;background:#fff}body.app .mend .go{flex:1.4;background:#f4709b;border:2px solid #d9668f;color:#fff}
+body.app .mendt{font-weight:700;color:#8a6878;font-size:11.5px;line-height:1.5;margin:0;word-break:keep-all;text-align:center}
+body.app #exPop{position:fixed;top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:50}
 body.app .card h2{font:16px Jua,sans-serif;color:#5a3d4e}
 body.app .pill{border:2px solid #f3c6d6;border-radius:16px}
 body.app .pill.on{background:#ffe3ec;color:#b4537a;border-color:#ee86ac}
@@ -248,9 +262,6 @@ body.app .big.soft{background:#ffe3ec;color:#b4537a;border-color:#ee86ac}
 body.app .ib button{border:2px solid #f6dce5}
 body.app .ib button.on{border-color:#ee86ac;background:#ffe3ec}
 body.app input[type=range]{accent-color:#ee86ac}
-body.app .stage.dark .empty b{color:#fff}
-body.app .ctl .seg button{border:0;background:none;border-radius:13px}body.app .ctl .seg button.on{background:#fff;color:#b4537a;box-shadow:0 0 0 2px #ee86ac}
-body.app .mid{padding-top:56px}
 </style></head><body class="ui-a app">
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
@@ -752,8 +763,9 @@ function updRail() {
   A.append(h('div', { class: 'addh' }, '층 만들기'), ...ADDS.map(([k, n, d, bg, c]) => h('button', { class: 'addk', 'data-k': k, title: n + (d ? ' · ' + d : ''), onclick: () => addLayer(k) }, h('span', { class: 'ic', style: `background:${bg};color:${c}` }, ic(TSVG[k][0])), h('small', {}, n === '그라데이션' ? '그라데' : n))));
   const R = $('#toolc'); R.innerHTML = '';
   const tb = (n, tt, on, f, dis) => h('button', { class: on ? 'on' : '', title: tt, disabled: !!dis, onclick: f }, ic(n));
-  R.append(tb('undo', '되돌리기 (Ctrl+Z)', false, undo, !S.hist.length), tb('redo', '다시 (Ctrl+Y)', false, redo, !S.fut.length), h('hr'),
-    tb('rule', '격자 · 가운데 선 보기 (바탕과 상관없이 · 맞춰 놓을 때)', S.grid, () => { S.grid = !S.grid; updRail(); dirty(); }),
+  const APP = document.body.classList.contains('app');
+  if (!APP) R.append(tb('undo', '되돌리기 (Ctrl+Z)', false, undo, !S.hist.length), tb('redo', '다시 (Ctrl+Y)', false, redo, !S.fut.length), h('hr'));
+  R.append(APP ? '' : tb('rule', '격자 · 가운데 선 보기 (바탕과 상관없이 · 맞춰 놓을 때)', S.grid, () => { S.grid = !S.grid; updRail(); dirty(); }),
     tb('path', '길 · 손잡이 보기', S.showPath, () => { S.showPath = !S.showPath; updRail(); dirty(); }),
     tb('ghost', '어니언 : 고른 층의 앞뒤 모습을 흐리게 (분홍 = 앞 · 파랑 = 뒤)', S.onion, () => { S.onion = !S.onion; updRail(); dirty(); }),
     tb('tilt', '틸트 : 무대 위 마우스 쪽으로 기울어요 (미리보기)', S.tilt, () => { S.tilt = !S.tilt; S.tx = S.ty = 0; updRail(); dirty(); }),
@@ -1435,6 +1447,7 @@ function tick(now) {
 }
 function draw() { renderScene(CX, S.t, W, true); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
 function fit() {   // 아래 시간 막대 = 층 수만큼 (최대 320) · 무대 = 남은 자리에 꽉
+  if (document.body.classList.contains('app')) return appFit();
   const rows = S.P.layers.length; $('#bottom').style.height = Math.min(330, 52 + 64 + Math.max(1, rows) * 36 + 40) + 'px';
   const M = $('#mid'), sz = Math.floor(clamp(Math.min(M.clientWidth - 150, M.clientHeight - 40 - (M.classList.contains('hasft') && !document.body.classList.contains('app') ? 52 : 0) - (document.body.classList.contains('app') ? 70 : 0)), 220, 640)); const st = $('#stage'); st.style.width = st.style.height = sz + 'px'; thumbsLater();
 }
@@ -1445,13 +1458,50 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
     for (const L of P.layers) { if (!TYPE_IC[L.type] || !L.look || !L.move || !L.scat || !L.keys) return false; if (L.type === 'fx' && !(L.fx && Array.isArray(L.fx.frames) && Array.isArray(L.fx.paint) && Array.isArray(L.fx.cd))) return false; }
     const keep = S.P; S.P = P; try { renderScene(poolCv('fit', 64).getContext('2d'), 0, 64, false); } finally { S.P = keep; } return true; } catch (e) { return false; }
 }
+// ════════ 14-1. 🎀 앱 안 = 그림판 틀 그대로 (도련 12-14) ════════
+// 그림판(js/padpaint.js moSync)이 moApp.sync({W,H,lw,rw}) 로 종이 규격 · 칸 너비를 알려 줘요 → 같은 자리 · 같은 종이 비율
+// 무대 속 좌표는 그대로 512 정사각 (예시 · 길 · 투어 좌표 안 바뀜) · 보이는 종이 = 그 가운데를 규격 비율로 잘라 보여요
+const APPV = { pw: 1, ph: 1, z: 1, fold: false };
+function appLayout() {
+  const mn = document.querySelector('main'), mid = $('#mid'), rail = document.querySelector('.rail'), rt = $('#right');
+  document.body.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
+  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 작업'),
+    h('div', { class: 'row' }, h('button', { onclick: () => $('#bNew').click() }, '🆕 새로'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
+  rail.prepend(card); rail.append($('#ftools'));
+  const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
+  mid.append(h('div', { class: 'mview', id: 'mview' },
+    h('button', { class: 'zb', title: '작게', onclick: () => appZoom(1 / 1.25) }, '－'), h('b', { id: 'mvZ' }, '100%'), h('button', { class: 'zb', title: '크게', onclick: () => appZoom(1.25) }, '＋'),
+    h('button', { id: 'mvGrid', title: '격자 · 가운데 선 보기', onclick: () => { S.grid = !S.grid; updRail(); dirty(); appMark(); } }, '▦ 격자'),
+    h('button', { title: '종이를 판에 꽉 맞춰요', onclick: () => { APPV.z = 1; appFit(); } }, '⤢ 맞춤')));
+  const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
+  const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
+  const soon = () => toast('🎬 모션은 아직 임시보관 · 도안완료 준비 중이에요');
+  rc.append(tw, h('div', { class: 'mend' }, h('button', { class: 'tmp', onclick: soon }, '💾 임시보관'), h('button', { class: 'go', onclick: soon }, '✅ 도안완료')),
+    h('p', { class: 'mendt' }, '🎬 모션은 이 기기에 저절로 기억돼요 · 다이어리에 붙이기는 곧 열려요'));
+  addEventListener('resize', () => fit());
+}
+function appMark() { const g = $('#mvGrid'); if (g) g.classList.toggle('on', !!S.grid); }
+function appZoom(f) { APPV.z = clamp(APPV.z * f, .3, 4); appFit(); }
+function appFit() {
+  const B = $('#bottom'), rows = S.P.layers.length;
+  B.classList.toggle('fold', APPV.fold); const fb = B.querySelector('.tlfold'); if (fb) fb.textContent = APPV.fold ? '▴ 시간 막대' : '▾ 접기';
+  B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
+  const M = $('#mid'), st = $('#stage'), aw = M.clientWidth - 110, ah = M.clientHeight - 62 - 40;
+  if (aw < 40 || ah < 40) return thumbsLater();
+  const base = Math.min(aw / APPV.pw, ah / APPV.ph), sw = Math.round(APPV.pw * base * APPV.z), sh = Math.round(APPV.ph * base * APPV.z), sq = Math.max(sw, sh);
+  st.style.width = sw + 'px'; st.style.height = sh + 'px';
+  for (const c of st.querySelectorAll('canvas')) { c.style.width = c.style.height = sq + 'px'; c.style.left = (sw - sq) / 2 + 'px'; c.style.top = (sh - sq) / 2 + 'px'; }
+  const z = $('#mvZ'); if (z) z.textContent = Math.round(APPV.z * 100) + '%'; appMark(); thumbsLater();
+}
+window.moApp = {                                                               // 그림판 위 막대 → 모션
+  sync(o) { const r = document.documentElement.style; if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
+    if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H); APPV.pw = o.W / m; APPV.ph = o.H / m; } fit(); },
+  undo() { undo(); }, redo() { redo(); },
+  ex() { const p = $('#exPop'); p.hidden = !p.hidden; },
+  soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
+};
 function init() {
-  if (document.body.classList.contains('app')) {   // 🎀 앱 안 (시안 D) : 예시 · 새로 · 열기 · 저장 = 판 왼쪽 위 · 단계 탭 = 오른쪽 위 · 알갱이 도구 = 왼쪽 카드 · 시간 막대 = 가운데 아래
-    const hr = document.querySelector('header .hr'), mn = document.querySelector('main'), rt = $('#right'), rc = document.createElement('div');
-    hr.classList.add('apphr'); $('#mid').prepend(hr);
-    rc.className = 'rcol'; rt.before(rc); rc.append($('#steps'), rt);
-    document.querySelector('.rail').append($('#ftools')); mn.append($('#bottom'));
-  }
+  if (document.body.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
   let P = null; try { const s = localStorage.getItem('malang_fxlab'); if (s) { const j = JSON.parse(s); if (j && Array.isArray(j.layers)) P = j; } } catch (e) { }
   if (P && !fits(P)) { P = null; setTimeout(() => toast('예전 모양 저장본이라 새로 시작해요 (💾 파일은 그대로예요)'), 400); }
   S.P = P || newProject(); lastSnap = snap(); S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null;
