@@ -242,7 +242,7 @@ body.app .ctl label{border:2px solid #f3c6d6;border-radius:17px;height:34px}
 body.app .ctl .seg{border:2px solid #f3c6d6;border-radius:17px}
 body.app .ctl .seg button{border:0;background:none;border-radius:13px}body.app .ctl .seg button.on{background:#fff;color:#b4537a;box-shadow:0 0 0 2px #ee86ac}
 body.app .round.big{background:#f4709b;box-shadow:0 0 0 2px #d9668f}
-body.app .rcol{display:flex;flex-direction:column;gap:12px;min-height:0}
+body.app .rcol{display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:var(--endh,0px)}
 body.app .rtabw{flex:1;min-height:0;display:flex;flex-direction:column}
 body.app .right{flex:1;background:#fff;border:2px solid #f3c6d6;border-radius:0 0 20px 20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
 body.app .rcol .steps{display:flex}body.app .rcol .steps button{flex:1}body.app .mend{display:flex}body.app .mend button{flex:1;cursor:pointer}body.app .mend .go{flex:1.4}   /* 자리만 · 모양 = css/ppui.css */
@@ -1476,9 +1476,7 @@ function appLayout() {
     vb('sym', '⇋ 대칭', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요'), vb('fit', '🔲 맞춤'), vb('real', '📏 실제 크기', '화면에 실제 크기(mm)로')));
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
-  const soon = () => toast('🎬 모션은 아직 임시보관 · 도안완료 준비 중이에요');
-  rc.append(tw, h('div', { class: 'mend' }, h('button', { class: 'tmp', onclick: soon }, '💾 임시보관'), h('button', { class: 'go', onclick: soon }, '✅ 도안완료')),
-    h('p', { class: 'mendt' }, '🎬 모션은 이 기기에 저절로 기억돼요 · 다이어리에 붙이기는 곧 열려요'));
+  rc.append(tw);   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
   PaperView.attach(mid, { V: () => APPV, apply: appView0, hand: () => APPV.hand, skip: '.mview, .toolc, .menu, .float',
     cancel: () => { if (drag) { drag = null; $('#stage').classList.remove('rec'); dirty(); } } });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 (그림판과 한 벌)
   PaperView.watch(mid, { V: () => APPV, apply: appView0, first: appInit });
@@ -1515,6 +1513,7 @@ function appFit() {                                                            /
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
   sync(o) { const r = document.documentElement.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
+    if (o.endh != null) r.setProperty('--endh', o.endh + 'px');
     if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
     let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = Math.round(W * o.W / m), nh = Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
     if ((o.sw || 0) !== APPV.sw) { APPV.sw = o.sw || 0; re = true; }
