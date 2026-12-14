@@ -345,7 +345,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (on) { commitFloat(); penEnd(); moSync(); } modeBtns();
     }
     function moApi() { const f = $('ppMo'); try { return f && f.contentWindow && f.contentWindow.moApp; } catch (e) { return null; } }   // 🎬 모션 칸 안 (motion.html window.moApp)
-    function moSync() { const A = P.mo && moApi(); if (!A || !P.o) return; A.sync({ W: P.W, H: P.H, sw: mmW() ? MM_PX * mmW() : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth }); }   // 종이 규격 · 실제 크기 px (그림판 100% 와 같게 · 모르면 0 = 맞춤) · 칸 너비를 모션에 (그림판과 같은 자리 · 같은 종이)
+    function moSync() { const A = P.mo && moApi(); if (!A || !P.o) return; const pp = P.layers.find(l => l.type === 'paper'), pk = pp ? JSON.stringify(pp.mk) + P.W + 'x' + P.H + pp.op + pp.vis : '';   // 🧵 종이 = 그림판 종이 레이어 그대로 (도련 12-14 '모션은 종이가 왜 달라?')
+        if (pk !== P.moPk) { P.moPk = pk; P.moPaper = pp && pp.vis && pp.cv ? pp.cv.toDataURL('image/png') : ''; P.moPop = pp ? pp.op : 1; }
+        A.sync({ W: P.W, H: P.H, sw: mmW() ? MM_PX * mmW() : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop }); }   // 종이 규격 · 실제 크기 px (그림판 100% 와 같게 · 모르면 0 = 맞춤) · 칸 너비를 모션에 (그림판과 같은 자리 · 같은 종이)
     function setMode(m) {
         if (P.mode === m) return; commitFloat(); penEnd(); P.mode = m; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; paintFloats();
         const want = m;

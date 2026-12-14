@@ -224,7 +224,9 @@ body.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-heigh
 body.app .mid{display:block;position:relative;flex:1;min-height:0;border:2px solid #f3c6d6;border-radius:24px;overflow:hidden;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px;padding:0}
 body.app .mid.hasft{padding-top:0}
 body.app .float:has(#bBg),body.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
-body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 늘 흰색 */
+body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 그림판 종이 레이어 그림 (::before · 1814) · 없으면 흰색 */
+body.app .stage .empty,body.app .stage .empty b{color:#8a6878}body.app .stage .empty button{color:#b4537a;border:2px solid #f3c6d6;background:#fff}   /* 빈 무대 안내 = 밝은 종이 위 (1814) */
+body.app .stage::before{content:'';position:absolute;inset:0;background:var(--paper,none) center/100% 100% no-repeat;opacity:var(--paper-op,1);pointer-events:none}
 body.app .stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;box-shadow:0 0 0 2px #ebb7c9,6px 6px 0 2px #e9ddf8}   /* 그림판 .pp-doc 과 같은 종이 */
 body.app .stage canvas{inset:auto}
 body.app .toolc{right:14px}
@@ -1523,7 +1525,7 @@ function appFit() {                                                            /
   if (!APPV.ready) appInit(); else appView0();
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
-  sync(o) { const r = document.documentElement.style; if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
+  sync(o) { const r = document.documentElement.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
     let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = Math.round(W * o.W / m), nh = Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
     if ((o.sw || 0) !== APPV.sw) { APPV.sw = o.sw || 0; re = true; }
     if (re) APPV.ready = false; fit(); },
