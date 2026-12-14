@@ -486,3 +486,9 @@
 .pp-rcard[hidden] { display: none !important; }
 #ppCutC:has(#ppCut:empty) { display: none; }
 .pp-rbox > #ppPropT:not(:empty), .pp-rbox > #ppPropT2:not([hidden]):not(:empty), .pp-rbox > #ppCut:not(:empty), .pp-rcard > #ppPropT, .pp-rcard > #ppPropT2, .pp-rcard > #ppCut { margin-top: 0; padding-top: 0; border-top: 0; }
+/* 🧵 종이 고르기 (도련 12-14 · js/padpaint.js PAPERS) */
+.pp-pkh { margin-top: 6px !important; }
+.pp-pks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pp-pk { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 2px solid #f6dce5; border-radius: 14px; background: #fff; font-family: inherit; font-weight: 700; font-size: 10.5px; line-height: 1.2; color: #5a3d4e; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pp-pk i { width: 100%; max-width: 46px; height: 40px; border-radius: 6px; box-shadow: 0 0 0 1px #ead7de inset; }
+.pp-pk.on { border-color: #ee86ac; background: #ffe3ec; color: #b4537a; }

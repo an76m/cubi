@@ -57,7 +57,7 @@
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
         if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); P.savedAt = +o.draft.at || 0; tmpShow(); }
         else {
-            const paper = addLayer('paper', '종이', { lock: true, mk: Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });
+            const paper = addLayer('paper', '종이', { lock: true, mk: P.kind === 'leaf' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 📃 속지 기본 = 📒 다이어리 페이지 (도련 12-14 · 예전 = 흰 종이) · 떡메 · 테이프 등은 그대로
             const L1 = addLayer('px', '그림 1'); P.cur = L1;
             buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); paintProps();
         }
@@ -89,7 +89,19 @@
         if (at == null) { const i = P.cur ? P.layers.indexOf(P.cur) + 1 : P.layers.length; P.layers.splice(i, 0, L); } else P.layers.splice(at, 0, L);
         return L;
     }
+    /* 🧵 종이 종류 (도련 12-14 '종이 종류를 여러 개 · 기본 = 다이어리 페이지') : mk = js/maker.js paperSvg 레시피 · 줄 간격(gap)은 비우면 종이 높이에 맞춰요 */
+    const PAPERS = [['diary', '다이어리', { bg: '#fff8ee', g: 'line', lc: '#f3dcc8' }], ['white', '흰 종이', { bg: '#ffffff', g: 'plain' }], ['cream', '크림', { bg: '#fff8ee', g: 'plain' }],
+        ['pinkline', '분홍 줄', { bg: '#fff3f6', g: 'line', lc: '#f6cfdc' }], ['grid', '모눈', { bg: '#ffffff', g: 'grid', lc: '#e3ecf5' }], ['dot', '점', { bg: '#fffdf8', g: 'dot', lc: '#e6d3c2' }],
+        ['kraft', '크라프트', { bg: '#e8d2b2', g: 'plain' }], ['night', '밤', { bg: '#2f2a36', g: 'dot', lc: '#4d4658' }]];
+    const paperMk = k => Object.assign({ pk: k }, (PAPERS.find(p => p[0] === k) || PAPERS[0])[2]);
     function paperPaint(L) {                                                    // 🧵 종이 (js/maker.js 속지 종이 그대로)
+        if (L.mk && L.mk.pk) {                                                 // 🧵 고른 종이 (PAPERS) = 여기서 바로 그려요 · 줄 굵기 · 간격 = 종이 크기에 맞춰 (다이어리 페이지처럼 또렷하게)
+            const m = L.mk, x = L.cv.getContext('2d'), g = Math.round(P.H / 15), lw = Math.max(1.5, P.W / 380); x.clearRect(0, 0, P.W, P.H); x.fillStyle = m.bg; x.fillRect(0, 0, P.W, P.H); x.strokeStyle = x.fillStyle = m.lc || '#f3dcc8'; x.lineWidth = lw;
+            if (m.g === 'line') for (let y = g; y < P.H - 4; y += g) { x.beginPath(); x.moveTo(0, y); x.lineTo(P.W, y); x.stroke(); }
+            if (m.g === 'grid') { const q = Math.round(g / 2); for (let y = q; y < P.H; y += q) { x.beginPath(); x.moveTo(0, y); x.lineTo(P.W, y); x.stroke(); } for (let X = q; X < P.W; X += q) { x.beginPath(); x.moveTo(X, 0); x.lineTo(X, P.H); x.stroke(); } }
+            if (m.g === 'dot') { const q = Math.round(g / 2); for (let y = q; y < P.H; y += q) for (let X = q; X < P.W; X += q) { x.beginPath(); x.arc(X, y, lw * 1.3, 0, 7); x.fill(); } }
+            return;
+        }
         const x = L.cv.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.fillStyle = L.mk.bg || '#fff'; x.fillRect(0, 0, P.W, P.H);
         if (window.MK && MK.paperSvg && MK.url) {
             const im = new Image(); im.onload = () => { x.clearRect(0, 0, P.W, P.H); x.drawImage(im, 0, 0, P.W, P.H); renderAll(); paintLayers(); }; im.src = MK.url(MK.paperSvg(Object.assign({}, L.mk, { top: 0, head: '' }), P.W, P.H));   // 위 여백 · 머리글 없음 (예전 임시보관에 남아 있어도)
@@ -1348,7 +1360,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!L) { box.innerHTML = ''; T.textContent = ''; return; }
         T.textContent = '🗂️ 고른 레이어 · ' + L.name;
         let h = '';
-        if (L.type === 'paper') h = `<label class="pp-sl">투명도<input type="range" data-pk="lop" min="0" max="1" step=".05" value="${L.op}"><b>${Math.round(L.op * 100)}%</b></label><p class="pp-hint">🧵 종이는 맨 아래에 늘 있어요 · 종이를 꾸미려면 🧩 CSS · 🌀 SVG 레이어를 써요 (상자 ⬛ 종이 가득)</p>`;   // 🧵 종이 투명도 (도련 11-20)
+        if (L.type === 'paper') h = `<label class="pp-sl">투명도<input type="range" data-pk="lop" min="0" max="1" step=".05" value="${L.op}"><b>${Math.round(L.op * 100)}%</b></label><h4 class="pp-pkh">🧵 종이 고르기</h4><div class="pp-pks">${PAPERS.map(([k, n, m]) => `<button type="button" class="pp-pk${(L.mk && L.mk.pk || (L.mk && L.mk.bg === '#ffffff' && (!L.mk.g || L.mk.g === 'plain') ? 'white' : '')) === k ? ' on' : ''}" data-paper="${k}"><i style="background:${m.bg};${m.g === 'line' ? `background-image:repeating-linear-gradient(transparent 0 7px,${m.lc} 7px 8px)` : m.g === 'grid' ? `background-image:linear-gradient(${m.lc} 1px,transparent 1px),linear-gradient(90deg,${m.lc} 1px,transparent 1px);background-size:8px 8px` : m.g === 'dot' ? `background-image:radial-gradient(${m.lc} 1.2px,transparent 1.5px);background-size:8px 8px` : ''}"></i>${n}</button>`).join('')}</div><p class="pp-hint">🧵 종이는 맨 아래에 늘 있어요 · 종이를 꾸미려면 🧩 CSS · 🌀 SVG 레이어를 써요 (상자 ⬛ 종이 가득)</p>`;   // 🧵 종이 투명도 (도련 11-20)
         else {
             h = `<div class="r"><span>섞는 법</span><div>${BLEND.map(([v, n]) => chip('bl', v, n, L.blend === v)).join('')}</div></div>
                 <label class="pp-sl">투명도<input type="range" data-pk="lop" min="0" max="1" step=".05" value="${L.op}"><b>${Math.round(L.op * 100)}%</b></label>
@@ -1404,6 +1416,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (ds.clip) { histSt(); L.clip = !L.clip; say(L.clip ? '📎 바로 아래 레이어 그림 안에만 보여요' : '📎 클리핑 끔'); }
         if (ds.cut) { P.cut = Object.assign({ on: false, w: 12, c: '#ffffff' }, P.cut); P.cut.on = !P.cut.on; cutSoon(); }
         if (ds.cutc) { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut); P.cut.c = ds.cutc === 'cur' ? P.color : ds.cutc; P.cut.on = true; cutSoon(); }
+        if (ds.paper && L && L.type === 'paper') { L.mk = paperMk(ds.paper); paperPaint(L); renderAll(); paintLayers(); paintProps(); P.dirty = true; return; }   // 🧵 종이 고르기 (12-14)
         if (ds.cutsh) { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut); P.cut.sh = !P.cut.sh; cutSoon(); }
         if (ds.adj) { if (ds.adj === 'reset' && P.adj && P.adj.L === L) { const x = L.cv.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.drawImage(P.adj.base, 0, 0); } P.adj = null; }
         if (ds.lk) { histSt(); L.lock = !L.lock; }
@@ -2179,7 +2192,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (o.type === 'px' && o.png) loadImg(o.png).then(im => { if (im) { L.cv.getContext('2d').drawImage(im, 0, 0); renderAll(); thumbsSoon(); } });
             if (o.type === 'photo') { Object.assign(L, { fit: o.fit || '', s: o.s || 1, ox: o.ox || 0, oy: o.oy || 0, wash: o.wash || 0, imgData: o.img }); loadImg(o.img).then(im => { if (im) { L.img = im; photoPaint(L); renderAll(); thumbsSoon(); } }); }
         });
-        if (!P.layers.some(l => l.type === 'paper')) { const pp = addLayer('paper', '종이', { lock: true, mk: { bg: '#ffffff' } }, 0); paperPaint(pp); }
+        if (!P.layers.some(l => l.type === 'paper')) { const pp = addLayer('paper', '종이', { lock: true, mk: paperMk('diary') }, 0); paperPaint(pp); }
         P.cur = P.layers[d.cur] || P.layers[P.layers.length - 1];
         modeBtns(); paintTools(); setColor(P.color); renderAll(); paintLayers(); paintProps();
         document.querySelectorAll('.pp-view [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'grid' && P.grid) || (b.dataset.v === 'sym' && (P.sym || P.symN)) || (b.dataset.v === 'wrap' && P.wrap)));
