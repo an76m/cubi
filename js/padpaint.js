@@ -71,7 +71,7 @@
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
         const pop = $('ppPop'); if (pop) pop.remove();
-        const mo = $('moRoot'); if (mo) { mo.hidden = true; if (mo.parentElement) mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); } P.mo = false; P.moL = null; { const c = document.querySelector('#moRoot .pp-lysec'); if (c) c.remove(); P.lyHome = null; }   // 🎬 모션 칸도 닫아요 (모션은 이 기기에 저절로 기억 · 다음에 그대로)
+        const mo = $('moRoot'); if (mo) { mo.hidden = true; if (mo.parentElement) mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); } P.mo = false; P.moL = null; { const c = document.querySelector('#moRoot .pp-rbox'); if (c) c.remove(); document.querySelectorAll('.pp-rbox-ph').forEach(x => x.remove()); P.lyHome = null; }   // 🎬 모션 칸도 닫아요 (모션은 이 기기에 저절로 기억 · 다음에 그대로)
     }
     const ppDirty = () => !!(P.on && P.dirty);
     async function ppDiscard() {                                              // 🗑 나갈 때 '지우기' : 자동 임시보관을 멈추고 (저장 중이면 끝날 때까지 기다려요 · 그다음 지워야 다시 안 생겨요)
@@ -371,9 +371,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             .catch(() => { P.mo = false; P.moL = null; body.classList.remove('pp-mo-on'); if (ws) ws.classList.remove('pp-mo-on'); modeBtns(); say('🎬 모션을 불러오지 못했어요 · 다시 눌러 보세요'); });
     }
     function moLyCard(on) {                                                     // 🗂️ 모션 칸에서도 같은 레이어 카드 (도련 12-15 '모션에도 픽셀 · 벡터 · css · svg · 모션 레이어가 같이') : 카드 그대로 모션 왼쪽 위로 옮겨요 · 나오면 제자리
-        const ly = $('ppLy'), c = ly && ly.closest('.pp-lysec'); if (!c) return;
-        if (on) { const host = document.querySelector('#moRoot #moLyHost'); if (!host || c.parentElement === host) return; P.lyHome = [c.parentElement, c.nextSibling]; host.appendChild(c); }
-        else if (P.lyHome) { const [p, n] = P.lyHome; P.lyHome = null; if (p.isConnected) p.insertBefore(c, n && n.parentNode === p ? n : null); else c.remove(); }
+        const ly = $('ppLy'), c = ly && ly.closest('.pp-rbox'); if (!c) return;   // 🗂️ 레이어 카테고리 통째로 (레이어 · 고른 레이어 · 칼선 · 1826)
+        if (on) { const host = document.querySelector('#moRoot #moLyHost'); if (!host || c.parentElement === host) return; const ph = document.createElement('div'); ph.className = 'pp-rbox-ph'; ph.style.cssText = 'flex:1 1 auto;min-height:0'; c.before(ph); P.lyHome = [c.parentElement, ph]; host.appendChild(c); if (window.moApp && moApp.lyTab) moApp.lyTab(moApp.lyTab()); }   // 빈 자리 = 끝 단추가 아래에 그대로
+        else if (P.lyHome) { const [p, n] = P.lyHome; P.lyHome = null; if (p.isConnected) p.insertBefore(c, n && n.parentNode === p ? n : null); else c.remove(); if (n) n.remove(); }
     }
     function moFix() { if (!P.mo) return; const L = P.cur && P.cur.type === 'mo' ? P.cur : [...P.layers].reverse().find(l => l.type === 'mo'); if (!L) { moShow(false); return; } if (L !== P.moL) moPick(L); else moSync(); }   // 🎬 모션 칸에서 레이어를 지우거나 복제한 뒤
     function moPick(L) { if (!L || !P.mo) return; if (P.moL && P.moL !== L) moStill(P.moL); P.cur = L; P.moL = L; P.moPk = ''; window.moApp.load(L.mo); moList(); moSync(); paintLayers(); }
@@ -1388,18 +1388,26 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ---------- 오른쪽 아래 : 고른 것 설정 ---------- */
     const chip = (k, v, n, on) => `<button type="button" data-${k}="${v}" class="${on ? 'on' : ''}">${n}</button>`;
-    function rTab() {                                                          // 🗂️ 오른쪽 = 탭 없이 한 칸 (도련 12-14 '카테고리로 나눌 필요 없을 것 같아') : 🗂️ 레이어 → 고른 레이어 (블록 레이어면 🧩 · 🌀 기능 + 레이어 설정) → ✂️ 칼선 · 완성 · 돌려주는 값 = 지금 블록 기능 칸을 보여요?
-        const R = P.o && P.o.R, on = !!P.cur && ((P.mode === 'css' && P.cur.type === 'css') || (P.mode === 'svg' && P.cur.type === 'svg')); if (!R) return false;
-        const shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp;
-        P.rTab = 'all'; R.dataset.rt = 'all'; R.classList.remove('pp-tabon', 'pp-tab-bk'); const c = R.querySelector('#ppCutC'); if (c) c.style.display = cut ? '' : 'none';   // 창 = 제목마다 따로 (12-14 · 왼쪽 .pp-card 처럼)
-        return on;
+    function rTab() {                                                          // 🗂️ 오른쪽 카테고리 (도련 12-15) : 픽셀 · 벡터 = 🗂️ 레이어 한 칸 (탭 없음) · CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG (모션 = 모션 칸 위 막대에 🗂️ 레이어 · 그리기 · 입히기 · 움직이기) · 돌려주는 값 = 지금 🧩 · 🌀 칸을 보여요?
+        const R = P.o && P.o.R, blk = !!P.cur && ((P.mode === 'css' && P.cur.type === 'css') || (P.mode === 'svg' && P.cur.type === 'svg')); if (!R) return false;
+        if (!blk) P.rTab = 'all'; else if (P.rTab !== 'ly') P.rTab = 'bk';
+        const bk = blk && P.rTab === 'bk', shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp && !bk;
+        R.dataset.rt = P.rTab; R.classList.remove('pp-tabon', 'pp-tab-bk'); R.classList.toggle('pp-rt-tabs', blk); R.classList.toggle('pp-rt-bk', bk);
+        const c = R.querySelector('#ppCutC'); if (c) c.style.display = cut ? '' : 'none';
+        const T = $('ppRTab'); if (T) T.innerHTML = blk ? [['ly', '🗂️ 레이어'], ['bk', P.cur.type === 'svg' ? '🌀 SVG' : '🧩 CSS']].map(([k, n]) => `<button type="button" data-rt="${k}" role="tab" class="${P.rTab === k ? 'on' : ''}">${n}</button>`).join('') : '';
+        return bk;
     }
-    window.ppTabOf = el => false;   // 탭이 없어져서 (12-14) 늘 보여요 · 🎓 예시 · 시험이 부르던 자리 그대로   // 🎓 예시 구경하기 = 숨은 탭 칸이면 그 탭을 열어요
+    window.ppTabOf = el => {                                                   // 🎓 예시 · 시험 : 숨은 카테고리 칸이면 그 카테고리를 열어요
+        if (!el || !P.o) return false;
+        if (P.rTab === 'bk' && el.closest && el.closest('.pp-lysec, #ppProp2C, #ppCutC') && P.o.R.contains(el)) { P.rTab = 'ly'; paintProps(); return true; }
+        if (el.closest && el.closest('#moRoot #moLyHost') && window.moApp && moApp.lyTab && !moApp.lyTab()) { moApp.lyTab(true); return true; }
+        return false;
+    };
     function paintProps() {
-        const bk = rTab(), B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; $('ppProp2C').hidden = !bk; }
-        if (bk) { const L = P.cur, box = $('ppProp'), T = $('ppPropT');   // 🧩 · 🌀 블록 레이어 = 기능 칸 + 아래에 레이어 설정 (예전 '고른 레이어' 탭 · 12-14 한 칸으로)
+        const bk = rTab(), B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; $('ppProp2C').hidden = true; }
+        if (bk) { const L = P.cur, box = $('ppProp'), T = $('ppPropT');   // 🧩 · 🌀 카테고리 = 기능 칸만 (레이어 설정 · 칼선 = 🗂️ 레이어 카테고리)
             if (L.type === 'svg') { T.innerHTML = '🌀 ' + esc(L.name) + '<em>SVG 공식 기능을 하나씩 붙여요</em>'; box.innerHTML = sbPanel(L); } else { T.innerHTML = '🧩 ' + esc(L.name) + '<em>CSS 공식 기능을 하나씩 쌓아요</em>'; box.innerHTML = cbPanel(L); }
-            propsBody(B2, T2); return; }
+            return; }
         propsBody($('ppProp'), $('ppPropT'));
     }
     function propsBody(box, T) {                                               // 🎚 고른 레이어 · 고른 모양 설정 + ✂️ 칼선 · 완성

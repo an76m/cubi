@@ -436,7 +436,10 @@ const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 �
 const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#mo-${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
 function updRail() {
   const T = $('#steps'); T.innerHTML = '';
-  TABS.forEach(([k, n, tt]) => T.append(h('button', { class: S.tab === k ? 'on' : '', title: tt, onclick: () => { S.tab = k; S.pathArm = false; S.recArm = false; S.ltRec = null; updRail(); renderPanel(); dirty(); } }, n)));
+  const LY = ROOT.classList.contains('app') && !!document.querySelector('#moRoot #moLyHost .pp-rbox');   // 🗂️ 레이어 카테고리 = 그림판과 같은 레이어 칸 (도련 12-15 · 1826)
+  if (LY) T.append(h('button', { class: APPL.ly ? 'on' : '', 'data-ly': '1', title: '그림판 레이어 · 고른 레이어 · 칼선', onclick: () => lyTab(true) }, '🗂️ 레이어'));
+  ROOT.classList.toggle('mo-lytab', LY && !!APPL.ly);
+  TABS.forEach(([k, n, tt]) => T.append(h('button', { class: S.tab === k && !(LY && APPL.ly) ? 'on' : '', title: tt, onclick: () => { APPL.ly = false; S.tab = k; S.pathArm = false; S.recArm = false; S.ltRec = null; updRail(); renderPanel(); dirty(); } }, n)));
   const A = $('#rail'); A.innerHTML = '';   // 왼쪽 = 층 만들기 7개 늘 보여요 (도련 12-14 '숨어 있지 말고 밖에')
   A.append(h('div', { class: 'addh' }, '층 만들기'), ...ADDS.map(([k, n, d, bg, c]) => h('button', { class: 'addk', 'data-k': k, title: n + (d ? ' · ' + d : ''), onclick: () => addLayer(k) }, h('span', { class: 'ic', style: `background:${bg};color:${c}` }, ic(TSVG[k][0])), h('small', {}, n === '그라데이션' ? '그라데' : n))));
   const R = $('#toolc'); R.innerHTML = '';
@@ -1144,7 +1147,8 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
 //   APPV = PaperView 보기 { W, H (종이 css 크기 = 긴 쪽 512) · base · z · px · py · rot } · #stage 가 종이 · 그 안 캔버스 = 512 정사각 (가운데 맞춤 · 넘치는 곳은 잘려요)
 //   100% = 실제 크기 (그림판 view 와 같은 셈 · sw = 실제 크기 너비 px · 0 = 모르면 맞춤 기준) · 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면)
 //   판 크기가 바뀌면 (칸 끌기 · 시간 막대 접기) = 종이 크기 그대로 · 가운데 기준 (PaperView.watch)
-const APPL = { items: [], pick: null, add: null };   // 🎬 모션 레이어 목록 (그림판이 알려 줘요 · moApp.list)
+const APPL = { items: [], pick: null, add: null, ly: false };
+function lyTab(on) { if (on == null) return !!APPL.ly; APPL.ly = !!on; updRail(); if (!on) renderPanel(); }   // 🎬 모션 레이어 목록 (그림판이 알려 줘요 · moApp.list)
 const APPV = { W: 512, H: 512, base: 1, z: 1, px: 0, py: 0, rot: 0, sw: 0, hand: false, fold: false, ready: false };
 function APPB() { return ROOT.classList.contains('app'); }   // 앱 안이에요?
 const appOff = () => ({ x: (APPV.W - W) / 2, y: (APPV.H - W) / 2 });   // 종이 안 캔버스 자리
@@ -1161,7 +1165,7 @@ function appLayout() {
     vb('sym', '⇋ 대칭', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요'), vb('fit', '🔲 맞춤'), vb('real', '📏 실제 크기', '화면에 실제 크기(mm)로')));
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
-  rc.append(h('div', { class: 'mlyhost', id: 'moLyHost' }), tw);   // 🗂️ 오른쪽 위 = 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 자리 · 같은 카드 하나 · 도련 12-15 · 1825) · 그 아래 = 모션 그리기 · 입히기 · 움직이기   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
+  rc.append(tw); rt.after(h('div', { class: 'mlyhost', id: 'moLyHost' }));   // 🗂️ 오른쪽 위 = 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 자리 · 같은 카드 하나 · 도련 12-15 · 1825) · 그 아래 = 모션 그리기 · 입히기 · 움직이기   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
   PaperView.attach(mid, { V: () => APPV, apply: appView0, hand: () => APPV.hand, skip: '.mview, .toolc, .menu, .float',
     cancel: () => { if (drag) { drag = null; $('#stage').classList.remove('rec'); dirty(); } } });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 (그림판과 한 벌)
   PaperView.watch(mid, { V: () => APPV, apply: appView0, first: appInit });
@@ -1213,6 +1217,7 @@ window.moApp = {                                                               /
   render(p, t, size) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;
     const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), t == null ? P.dur * .5 : t, size, false); } finally { S.P = keep; } return c; },
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
+  lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
     APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
   ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)

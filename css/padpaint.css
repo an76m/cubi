@@ -482,4 +482,13 @@
 /* 🗂️ 모션 칸 왼쪽 위 = 그림판 레이어 카드 그대로 (도련 12-15 · 1824 · 오른쪽 칸 밖이라 그 칸 글자 모양을 같이 줘요) */
 html #moRoot.app #moLyHost h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 2px; margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); text-align: left; }
 html #moRoot.app #moLyHost h4 em { margin-left: auto; font-family: inherit; font-style: normal; font-size: 11px; color: var(--pa-mu); font-weight: 400; }
-html #moRoot.app #moLyHost { flex: none; }
+/* 🗂️ 오른쪽 카테고리 (도련 12-15 · 1826) : CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG (모양 = 모션 그리기 · 입히기 · 움직이기 막대와 같게 · css/ppui.css .steps) */
+#tbWs.tb-paint .pp-rt-tabs .pp-rtab { display: flex !important; gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 20px; flex: none; margin-bottom: 10px; }
+#tbWs.tb-paint .pp-rt-tabs .pp-rtab button { flex: 1; min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; cursor: pointer; }
+#tbWs.tb-paint .pp-rt-tabs .pp-rtab button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .pp-rt-bk .pp-rbox > :is(.pp-lysec, #ppProp2C, #ppCutC) { display: none !important; }
+/* 🎬 모션 = 🗂️ 레이어 · 그리기 · 입히기 · 움직이기 (그림판 레이어 칸이 #moLyHost 로 와요) */
+html #moRoot.app:not(.mo-lytab) #moLyHost { display: none; }
+html #moRoot.app.mo-lytab #right { display: none !important; }
+html #moRoot.app #moLyHost { flex: 1; min-height: 0; overflow: auto; padding-top: 10px; }
+html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); border-radius: 20px; }
