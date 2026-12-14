@@ -448,7 +448,7 @@
 #tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* ⏻ 전원 · 💗 지갑 (늘 떠 있어요) 위에서 끝나요 · 넘치면 칸 안에서 내려 봐요 */
 /* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · moSync · motion.html moApp) : 세 칸 위에 덮어요 · 위 막대는 그대로 (예시 보기 · ↶ ↷ = 모션으로 · 규격 = 모션 종이도 같이) · 칸 끌기 손잡이 (.pp-rsz z 6) 가 모션 위에 떠요 */
 .pp-mo-on.shm-body, .shm-body:has(> .pp-mo) { position: relative; }
-.pp-mo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff3f6; z-index: 5; }
+.pp-mo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff3f6; z-index: 5; transition: opacity .12s; }
 .pp-mo[hidden] { display: none; }
 .phw .pp-mode [data-m="mo"] { display: none; }   /* 📱 폰은 아직 (모션 화면이 넓어요) */
 

@@ -55,11 +55,11 @@
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
-        if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); P.savedAt = +o.draft.at || 0; tmpShow(); }
+        if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }
         else {
             const paper = addLayer('paper', '종이', { lock: true, mk: P.kind !== 'tape' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 🧵 새 종이 기본 = 📒 다이어리 페이지 (도련 12-14 '새 종이 = 기본 종이를 다이어리로' · 속지 · 씰 · 떡메 · 모조지 모두) · 🎀 테이프만 예전 그대로 (띠 색)
             const L1 = addLayer('px', '그림 1'); P.cur = L1;
-            buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); paintProps();
+            buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); moPre(); paintProps();
         }
         requestAnimationFrame(() => realSize(true));                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
         window.addEventListener('resize', rszOn);   // 창 크기 = P.ro (js/paperview.js watch) 가 종이 크기 그대로 document.addEventListener('keydown', onKey);
@@ -340,10 +340,18 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function modeBtns() { document.querySelectorAll('#ppBarX [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (P.mo ? 'mo' : P.mode))); }
     function moShow(on) {                                                       // 🎬 모션 = 그림판 위 막대 벡터와 CSS 사이 (도련 12-14 · 시안 D) : motion.html 을 세 칸 위에 덮어 보여요 · 그림판 그림 · 레이어는 그대로 (P.mode 안 바꿔요)
         on = !!on; if (!P.o || (!on && !P.mo)) return; P.mo = on; const body = P.o.L.parentElement; let f = $('ppMo');
-        // 🔢 motion.html 주소 : PC 올리기(stamp.js)가 지문을 찍어 줘요 · 아직 0 이면 앱 버전 V 를 붙여 새것 (12-14 '예시 보기가 안 움직여' = 예전 motion.html 이 남아 있었어요)
-        if (on && !f) { f = document.createElement('iframe'); f.id = 'ppMo'; f.className = 'pp-mo'; f.title = '🎬 모션'; f.addEventListener('load', moSync); const MV = 'motion.html?v=0'; f.src = /v=0$/.test(MV) ? MV + '&b=' + (window.V || Date.now()) : MV; body.appendChild(f); }   // 처음 누를 때만 불러요 · 작업은 motion.html 이 이 기기에 저절로 기억
-        if (f) f.hidden = !on; body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on);
+        if (on && !f) f = moMake();
+        if (f && on && f.hidden) { f.style.opacity = '0'; f.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = ''; })); } else if (f) f.hidden = !on;   // 보일 때 자리 잡는 한 틀은 가려요 (깜박임 없게)
+        body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on);
         if (on) { commitFloat(); penEnd(); moSync(); } modeBtns();
+    }
+    // 🎬 motion.html 미리 불러 두기 (도련 12-14 '모션 누르면 새로 불러오듯 깜박') : 그림판을 열고 잠시 뒤 숨긴 채로 불러요 → 모션을 누르면 바로 보여요
+    // 🔢 motion.html 주소 : PC 올리기(stamp.js)가 지문을 찍어 줘요 · 아직 0 이면 앱 버전 V 를 붙여 새것 (12-14 '예시 보기가 안 움직여' = 예전 motion.html 이 남아 있었어요)
+    function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs') && !$('ppMo')) moMake(); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
+    function moMake() {
+        const body = P.o && P.o.L.parentElement; if (!body) return null; let f = $('ppMo'); if (f) return f;
+        f = document.createElement('iframe'); f.id = 'ppMo'; f.className = 'pp-mo'; f.title = '🎬 모션'; f.hidden = true; f.addEventListener('load', moSync);
+        const MV = 'motion.html?v=0'; f.src = /v=0$/.test(MV) ? MV + '&b=' + (window.V || Date.now()) : MV; body.appendChild(f); return f;
     }
     function moApi() { const f = $('ppMo'); try { return f && f.contentWindow && f.contentWindow.moApp; } catch (e) { return null; } }   // 🎬 모션 칸 안 (motion.html window.moApp)
     function moSync() { const A = P.mo && moApi(); if (!A || !P.o) return; const pp = P.layers.find(l => l.type === 'paper'), pk = pp ? JSON.stringify(pp.mk) + P.W + 'x' + P.H + pp.op + pp.vis : '';   // 🧵 종이 = 그림판 종이 레이어 그대로 (도련 12-14 '모션은 종이가 왜 달라?')
