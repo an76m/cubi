@@ -1,28 +1,28 @@
 /* 말랑달콤 다이어리 - css/ppui.css
    🎀 그림판 틀 한 벌 (도련 12-14 '픽셀 · 벡터 · CSS · SVG · 모션이 하나 · 같은 기능은 같이') : 색 · 카드 · 제목 · 단추 · 슬라이더 · 판 · 종이 · 보기 막대 · 탭 · 임시보관 / 도안완료
-   = 여기 한 곳에서만 정해요 · 그림판 (#tbWs.tb-paint · css/padpaint.css) 과 🎬 모션 (motion.html body.app) 이 같이 써요 → 한쪽만 고치지 말고 여기를
-   불러오는 곳 = index.html (padpaint.css 앞) · motion.html <link> */
-#tbWs.tb-paint, body.app { --pp-lw: 300px; --pp-rw: 330px; --pa-ln: #f3c6d6; --pa-sh: 4px 4px 0 #e9ddf8; --pa-pk: #ee86ac; --pa-pick: #ffe3ec; --pa-ink: #5a3d4e; --pa-mu: #8a6878; }
-#tbWs.tb-paint .pp-card, body.app .railc, body.app .bottom { background: #fff; border: 2px solid var(--pa-ln); border-radius: 20px; box-shadow: var(--pa-sh); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: none; }
-#tbWs.tb-paint .pp-card h4, #tbWs.tb-paint .pp-rbox h4, body.app .mcard h4, body.app .rail .addc .addh, body.app .card h2 { font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); margin: 0; }
-#tbWs.tb-paint .pp-src button, body.app .mcard .row button { border: 2px solid #9fd4be; background: #e3f6ee; color: #245a45; border-radius: 16px; min-height: 34px; }
-#tbWs.tb-paint .pp-sl input, #tbWs.tb-paint .pp-trk input, body.app input[type=range] { accent-color: var(--pa-pk); }
-#tbWs.tb-paint .pp-chips button.on, #tbWs.tb-paint .pp-prop .r button.on, #tbWs.tb-paint .pp-view button.on, body.app .pill.on, body.app .seg button.on, body.app .ib button.on, body.app .mview button.on { background: var(--pa-pick); border-color: var(--pa-pk); color: #b4537a; }
-#tbWs.tb-paint .tb-mid, body.app .mid { background-color: #fce9ef; background-image: linear-gradient(#f6d3df 1px, transparent 1px), linear-gradient(90deg, #f6d3df 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--pa-ln); border-radius: 24px; padding: 12px 12px 14px; }
-#tbWs.tb-paint .pp-doc, body.app .stage { box-shadow: 0 0 0 2px #ebb7c9, 6px 6px 0 2px #e9ddf8; }
-#tbWs.tb-paint .pp-view, body.app .mview { background: #fff; border: 2px solid var(--pa-ln); box-shadow: var(--pa-sh); padding: 6px; gap: 4px; }
-#tbWs.tb-paint .pp-view button, body.app .mview button { border: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; background: transparent; color: var(--pa-ink); font-weight: 700; font-size: 12.5px; }
-#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"], body.app .mview [data-v=out], body.app .mview [data-v=in] { width: 36px; padding: 0; background: #fbe4ec; font-size: 16px; }
-#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"], body.app .mview [data-v=out], body.app .mview [data-v=in] { font-family: Arial, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; }
-#tbWs.tb-paint .pp-rtab, body.app .rcol .steps { gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-bottom: 0; border-radius: 20px 20px 0 0; flex: none; }
-#tbWs.tb-paint .pp-rtab button, body.app .rcol .steps button { min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; }
-#tbWs.tb-paint .pp-rtab button.on, body.app .rcol .steps button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
-#tbWs.tb-paint .pp-end, body.app .mend { gap: 10px; flex: none; margin-top: 0; }
-#tbWs.tb-paint .pp-end button, body.app .mend button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
-#tbWs.tb-paint .pp-tmp, body.app .mend .tmp { border: 2px solid var(--pa-ln); color: var(--pa-ink); background: #fff; }
-#tbWs.tb-paint .pp-go, body.app .mend .go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
-#tbWs.tb-paint .pp-endt, body.app .mendt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
+   = 여기 한 곳에서만 정해요 · 그림판 (#tbWs.tb-paint · css/padpaint.css) 과 🎬 모션 (js/motion.js · css/motion.css #moRoot.app) 이 같이 써요 → 한쪽만 고치지 말고 여기를
+   불러오는 곳 = index.html (padpaint.css 앞) · (모션은 같은 페이지라 따로 안 불러요) */
+#tbWs.tb-paint, html #moRoot.app { --pp-lw: 300px; --pp-rw: 330px; --pa-ln: #f3c6d6; --pa-sh: 4px 4px 0 #e9ddf8; --pa-pk: #ee86ac; --pa-pick: #ffe3ec; --pa-ink: #5a3d4e; --pa-mu: #8a6878; }
+#tbWs.tb-paint .pp-card, html #moRoot.app .railc, html #moRoot.app .bottom { background: #fff; border: 2px solid var(--pa-ln); border-radius: 20px; box-shadow: var(--pa-sh); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+#tbWs.tb-paint .pp-card h4, #tbWs.tb-paint .pp-rbox h4, html #moRoot.app .mcard h4, html #moRoot.app .rail .addc .addh, html #moRoot.app .card h2 { font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); margin: 0; }
+#tbWs.tb-paint .pp-src button, html #moRoot.app .mcard .row button { border: 2px solid #9fd4be; background: #e3f6ee; color: #245a45; border-radius: 16px; min-height: 34px; }
+#tbWs.tb-paint .pp-sl input, #tbWs.tb-paint .pp-trk input, html #moRoot.app input[type=range] { accent-color: var(--pa-pk); }
+#tbWs.tb-paint .pp-chips button.on, #tbWs.tb-paint .pp-prop .r button.on, #tbWs.tb-paint .pp-view button.on, html #moRoot.app .pill.on, html #moRoot.app .seg button.on, html #moRoot.app .ib button.on, html #moRoot.app .mview button.on { background: var(--pa-pick); border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .tb-mid, html #moRoot.app .mid { background-color: #fce9ef; background-image: linear-gradient(#f6d3df 1px, transparent 1px), linear-gradient(90deg, #f6d3df 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--pa-ln); border-radius: 24px; padding: 12px 12px 14px; }
+#tbWs.tb-paint .pp-doc, html #moRoot.app .stage { box-shadow: 0 0 0 2px #ebb7c9, 6px 6px 0 2px #e9ddf8; }
+#tbWs.tb-paint .pp-view, html #moRoot.app .mview { background: #fff; border: 2px solid var(--pa-ln); box-shadow: var(--pa-sh); padding: 6px; gap: 4px; }
+#tbWs.tb-paint .pp-view button, html #moRoot.app .mview button { border: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; background: transparent; color: var(--pa-ink); font-weight: 700; font-size: 12.5px; }
+#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"], html #moRoot.app .mview [data-v=out], html #moRoot.app .mview [data-v=in] { width: 36px; padding: 0; background: #fbe4ec; font-size: 16px; }
+#tbWs.tb-paint .pp-view [data-v="out"], #tbWs.tb-paint .pp-view [data-v="in"], html #moRoot.app .mview [data-v=out], html #moRoot.app .mview [data-v=in] { font-family: Arial, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; }
+#tbWs.tb-paint .pp-rtab, html #moRoot.app .rcol .steps { gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-bottom: 0; border-radius: 20px 20px 0 0; flex: none; }
+#tbWs.tb-paint .pp-rtab button, html #moRoot.app .rcol .steps button { min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; }
+#tbWs.tb-paint .pp-rtab button.on, html #moRoot.app .rcol .steps button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
+#tbWs.tb-paint .pp-end, html #moRoot.app .mend { gap: 10px; flex: none; margin-top: 0; }
+#tbWs.tb-paint .pp-end button, html #moRoot.app .mend button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
+#tbWs.tb-paint .pp-tmp, html #moRoot.app .mend .tmp { border: 2px solid var(--pa-ln); color: var(--pa-ink); background: #fff; }
+#tbWs.tb-paint .pp-go, html #moRoot.app .mend .go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
+#tbWs.tb-paint .pp-endt, html #moRoot.app .mendt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
 /* 1819 하나로 3단계 : 도구 칸 (그림판 도구 · 모션 층 만들기) · 고르는 작은 단추 (그림판 칩 · 모션 pill · seg) */
-#tbWs.tb-paint .pp-tools > button, body.app .railc .addk { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
-#tbWs.tb-paint .pp-tools > button small, body.app .railc .addk small { margin: 0; font-size: 10.5px; font-weight: 700; color: #6e5262; }
-#tbWs.tb-paint .pp-chips button, #tbWs.tb-paint .pp-prop .r button, body.app .pill, body.app .seg button { border: 2px solid var(--pa-ln); padding: 4px 10px; font-size: 11.5px; font-weight: 700; }
+#tbWs.tb-paint .pp-tools > button, html #moRoot.app .railc .addk { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
+#tbWs.tb-paint .pp-tools > button small, html #moRoot.app .railc .addk small { margin: 0; font-size: 10.5px; font-weight: 700; color: #6e5262; }
+#tbWs.tb-paint .pp-chips button, #tbWs.tb-paint .pp-prop .r button, html #moRoot.app .pill, html #moRoot.app .seg button { border: 2px solid var(--pa-ln); padding: 4px 10px; font-size: 11.5px; font-weight: 700; }

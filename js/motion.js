@@ -1,340 +1,22 @@
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>말랑 그림판 · 모션</title>
-<!-- 📤 내보내기 탭 · 💾 파일로 저장 · 📋 설정값 복사 = 영구 삭제 (도련 12-14 '앱 밖으로 파일이 나가면 안 돼') · 작업은 이 기기에 저절로 기억 (localStorage) · 📂 열기 (밖 → 안) 는 그대로 -->
-<!-- 🎬 앱 그림판의 🎬 모션 칸 (도련 12-14 · 그림판 위 막대 벡터와 CSS 사이 · js/padpaint.js moShow 가 iframe 으로 열어요)
-     = 관리센터 🧪 도구 탭 도구/시험도구/모션.html 을 옮겨 온 사본 + 맨 끝 '앱 안 모양' (시안 D · 캔버스 '말랑 그림판 UI 시안' · 작업_1214_그림판UI시안/)
-     ⚠ 관리센터 모션.html 은 따로 (도련 12-14 '관리센터의 모션은 건들지마') · 기능을 고치면 두 곳 모두 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<!-- 🧪 관리센터 도구 탭 시험용 · 이름 = 모션 (도련 12-14 · 처음 이름 종합툴, 12-13) : 이미 만든 걸 고르는 툴이 아니라, 부품으로 밑바닥부터 만드는 툴
-     순서 = 상상하는 순서 : 🧸 그리기(픽셀 · 선 · 글자 · 가져온 그림 · 알갱이) → 🎨 입히기(겉모습 · 표면 효과) → 🎬 움직이기(열쇠 · 길 · 자동 움직임 · 나타나기) → 층 겹치기 → 📤 내보내기
-     오늘 이야기를 모두 합쳤어요 : AI툴(겉모습 + 움직임 + 입자) · 개발자A(겉모습) · 개발자B(움직임) · 시안1(알갱이 규칙 칸) · 시안3(알갱이 그리기 · 무대 손잡이 · 층 막대 · 필름 띠) · 홀로 · 글리터 · 일렁이기 · 네온 · 선 그리기 -->
-<link rel="stylesheet" href="css/ppui.css?v=a1a3bdb707">   <!-- 🎀 그림판 틀 한 벌 (앱 안 · body.app) -->
-<style>
-/* ── 🎀 모양 (도련 12-14 시안 A3 구조 · 왼쪽 = 층 만들기 7개 늘 보임 · 오른쪽 떠 있는 = 보기 도구 · 시안_층만들기늘밖에) · 🎨 화면 색 4가지 = body 의 ui-a · ui-b · ui-c · ui-d (도련 12-14 '시안 톤 4개 중 고르기' · 이 브라우저에 기억 malang_fxlab_ui) */
-body.ui-a{--bg:#f8f4f1;--hd:rgba(255,255,255,.72);--pn:#fff;--pn2:#fff;--fl:rgba(255,255,255,.85);--flb:#fff;--ink:#3a2e33;--tx2:#6f5f67;--mu:#a1919a;--mu2:#9c8aa0;--ln:#efe5e1;--ln2:#e6d9d4;--sep:#f3ebe8;--soft:#f6f0ee;--hov:#f3ece9;--ac:#d9708f;--ac2:#fbeef2;--ac3:#f4d3dd;--act:#fff;--dk:#3a2e33;--dkt:#fff;--tabbg:#f3ece9;--sel:#fff;--selt:#3a2e33;--trk:#f0e6e3;--pink:#f1a9bf;--lane:#faf6f5;--sh:110,60,90;--tip:rgba(58,46,51,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
-body.ui-e{--bg:radial-gradient(1200px 700px at 30% 20%,#fde9f1,transparent),radial-gradient(900px 600px at 85% 80%,#e9e3fb,transparent),#f7f2f6;--hd:rgba(255,248,251,.85);--pn:#fff;--pn2:#fff;--fl:rgba(255,255,255,.8);--flb:#fff;--ink:#3a2e40;--tx2:#6f5f67;--mu:#a1919a;--mu2:#9c8aa0;--ln:#efe5e1;--ln2:#eadde3;--sep:#f3ebe8;--soft:#f6f0ee;--hov:#f6eef3;--ac:#d9708f;--ac2:#fbeef2;--ac3:#f4d3dd;--act:#fff;--dk:#3a2e40;--dkt:#fff;--tabbg:rgba(255,255,255,.75);--sel:#3a2e40;--selt:#fff;--trk:#efe3ea;--pink:#f1a9bf;--lane:#fbf7f8;--sh:110,60,110;--tip:rgba(58,46,64,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
-body.ui-e .steps{border:1px solid #fff;border-radius:18px;padding:5px;box-shadow:0 12px 30px -16px rgba(110,60,110,.3)}body.ui-e .steps button{border-radius:13px}body.ui-e .steps button.on{box-shadow:none}
-body.ui-f{--bg:radial-gradient(1200px 700px at 30% 20%,#fde9f1,transparent),radial-gradient(900px 600px at 85% 80%,#e9e3fb,transparent),#f7f2f6;--hd:rgba(255,246,250,.55);--pn:rgba(255,250,253,.5);--pn2:rgba(255,255,255,.78);--fl:rgba(255,255,255,.72);--flb:rgba(255,255,255,.9);--ink:#3a2e40;--tx2:#6f5f67;--mu:#a593a8;--mu2:#9c8aa0;--ln:rgba(217,112,143,.14);--ln2:rgba(217,112,143,.22);--sep:rgba(217,112,143,.1);--soft:rgba(255,255,255,.62);--hov:rgba(255,255,255,.75);--ac:#d9708f;--ac2:rgba(251,230,238,.85);--ac3:#f4d3dd;--act:#fff;--dk:#3a2e40;--dkt:#fff;--tabbg:rgba(255,255,255,.6);--sel:#3a2e40;--selt:#fff;--trk:rgba(217,112,143,.16);--pink:#f1a9bf;--lane:rgba(255,255,255,.45);--sh:110,60,110;--tip:rgba(58,46,64,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
-body.ui-f{background-attachment:fixed}body.ui-f .steps{border:1px solid #fff;border-radius:18px;padding:5px;box-shadow:0 12px 30px -16px rgba(110,60,110,.3)}body.ui-f .steps button{border-radius:13px}body.ui-f .steps button.on{box-shadow:none}
-body.ui-f .menu,body.ui-f .tr-box{background:rgba(255,252,254,.96)}body.ui-f .right,body.ui-f .bottom,body.ui-f header{backdrop-filter:blur(20px) saturate(1.2)}
-body.ui-b{--bg:linear-gradient(135deg,#efe9fb,#fbeef5 60%,#eaf1fb);--hd:rgba(255,255,255,.55);--pn:rgba(255,255,255,.66);--pn2:rgba(255,255,255,.85);--fl:rgba(255,255,255,.7);--flb:rgba(255,255,255,.9);--ink:#3a3150;--tx2:#6c6386;--mu:#9a90b3;--mu2:#9a90b3;--ln:rgba(160,140,200,.18);--ln2:rgba(160,140,200,.3);--sep:rgba(160,140,200,.14);--soft:rgba(240,236,252,.85);--hov:rgba(239,234,252,.9);--ac:#8f7ad6;--ac2:#efeafc;--ac3:#d9cff5;--act:#fff;--dk:linear-gradient(135deg,#a995e6,#e59ac0);--dkt:#fff;--tabbg:rgba(255,255,255,.6);--sel:#fff;--selt:#3a3150;--trk:#e7e1f6;--pink:#c6b6f3;--lane:rgba(240,236,252,.55);--sh:90,70,150;--tip:rgba(58,49,80,.94);--logo:linear-gradient(135deg,#c6b6f3,#f2b3cf)}
-body.ui-c{--bg:#f3ede4;--hd:#fbf8f3;--pn:#fbf8f3;--pn2:#fffdf9;--fl:rgba(251,248,243,.92);--flb:#e6ddd0;--ink:#4a3f36;--tx2:#7a6a5c;--mu:#a59684;--mu2:#a59684;--ln:#e6ddd0;--ln2:#dacfbf;--sep:#ebe3d7;--soft:#efe7dc;--hov:#efe7dc;--ac:#c08a6a;--ac2:#f4e9df;--ac3:#e7d3c3;--act:#fff;--dk:#4a3f36;--dkt:#fff;--tabbg:transparent;--sel:transparent;--selt:#4a3f36;--trk:#e8dfd2;--pink:#d9b39a;--lane:#f7f2ea;--sh:80,50,30;--tip:rgba(74,63,54,.94);--logo:#c08a6a}
-body.ui-d{--bg:#1d1820;--hd:#221d25;--pn:#252028;--pn2:#2a242d;--fl:rgba(42,36,45,.92);--flb:#342c37;--ink:#f2e8ec;--tx2:#c9bcc6;--mu:#9c8f9f;--mu2:#a596a6;--ln:#342c37;--ln2:#43394a;--sep:#2f2832;--soft:#2f2832;--hov:#3a3140;--ac:#f0a3b8;--ac2:#3a2a33;--ac3:#5a3e4b;--act:#2a1d24;--dk:linear-gradient(135deg,#f0c3a8,#e7a0b4);--dkt:#2a1d24;--tabbg:#2a242d;--sel:#3a3140;--selt:#fff;--trk:#3a3140;--pink:#c98ca0;--lane:#29232c;--sh:0,0,0;--tip:rgba(242,232,236,.95);--logo:linear-gradient(135deg,#f0c3a8,#e7a0b4)}
-:root{--deep:var(--ac);--line:var(--ln);--muted:var(--mu);--mint:#7fdcc0;--sky:#8fd0ff;--lemon:#ffe27a;--lav:#c9a8ff}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Pretendard,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em;display:grid;grid-template-rows:64px minmax(0,1fr) auto;user-select:none;overflow:hidden}
-svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
-button{font:inherit;color:inherit}
-.sp{flex:1}
-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;background:var(--hd);box-shadow:0 1px 0 var(--ln),0 8px 24px -18px rgba(var(--sh),.35);position:relative;z-index:6}
-.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;white-space:nowrap}.logo i{width:24px;height:24px;border-radius:8px;background:var(--logo)}.logo small{font-weight:500;color:var(--mu);font-size:11px}
-.steps{display:flex;gap:2px;background:var(--tabbg);border-radius:14px;padding:4px}
-.steps button{border:0;background:none;cursor:pointer;padding:8px 18px;border-radius:10px;color:var(--mu2);font-weight:500;white-space:nowrap}
-.steps button:hover{color:var(--ink)}.steps button.on{background:var(--sel);color:var(--selt);box-shadow:0 1px 3px rgba(var(--sh),.14)}
-.hr{display:flex;align-items:center;gap:4px;justify-content:flex-end;position:relative}
-.hbtn{height:32px;border-radius:10px;border:1px solid var(--ln2);background:var(--pn2);color:var(--tx2);padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-.ibt{width:32px;height:32px;border-radius:9px;border:0;background:none;color:var(--mu2);display:grid;place-items:center;cursor:pointer;flex:none}
-.hbtn:hover,.ibt:hover{background:var(--hov);color:var(--ink)}
-.hsep{width:1px;height:16px;background:var(--ln2);margin:0 4px;flex:none}
-.menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--pn);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:16px;padding:8px;box-shadow:0 20px 50px -18px rgba(var(--sh),.4);z-index:30;min-width:250px}
-body.ui-b .menu,body.ui-b .menu h6{margin:10px 10px 4px;font-size:11px;color:var(--mu);font-weight:500}
-.menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
-.menu button:hover{background:var(--ac2)}
-.menu .lead{background:var(--ac2);color:var(--ac);font-weight:600}.menu .lead small{display:block;color:var(--mu);font-size:11px;font-weight:400}
-.menu button.on{color:var(--ac);font-weight:600}
-.uip{display:flex;gap:3px;flex:none}.uip i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
-main{display:grid;grid-template-columns:92px minmax(0,1fr) 330px;min-height:0}
-.rail{display:flex;align-items:center;justify-content:center;min-height:0}
-.railc{background:var(--fl);backdrop-filter:blur(12px);border:1px solid var(--flb);border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 36px -16px rgba(var(--sh),.3)}
-.railc button{width:42px;height:42px;border-radius:14px;border:0;background:none;color:var(--mu2);display:grid;place-items:center;cursor:pointer;position:relative}
-.railc button:hover{background:var(--hov);color:var(--ink)}.railc button.on{background:var(--ac2);color:var(--ac)}.railc button:disabled{opacity:.3;cursor:default;background:none}
-.railc button .ud{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#6fcfae;box-shadow:0 0 0 2px var(--pn2)}
-.addc{padding:8px 6px;gap:2px}.addh{font-size:10px;color:var(--mu);text-align:center;margin:2px 0 4px;font-weight:600}
-.railc .addk{width:58px;height:auto;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;color:var(--tx2)}.railc .addk .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}.railc .addk svg.i{width:17px;height:17px}.railc .addk small{font-size:10.5px;font-weight:500}.railc .addk:hover{background:var(--hov)}
-.toolc{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:2}.toolc button{width:38px;height:38px;border-radius:12px}
-.railc hr{border:0;border-top:1px solid var(--ln);margin:4px 8px}
-.float.ftools{left:50%;right:auto;top:12px;transform:translateX(-50%);flex-direction:row;padding:4px;gap:2px;border-radius:16px}.ftools button{width:36px;height:36px;border-radius:11px}.ftools .fsep{width:1px;background:var(--ln);margin:6px 4px}
-.mid{position:relative;display:grid;place-items:center;min-width:0;min-height:0}.mid.hasft{padding-top:52px}
-.float{position:absolute;top:16px;right:70px;display:flex;gap:4px;background:var(--fl);border:1px solid var(--flb);border-radius:12px;padding:3px;box-shadow:0 8px 22px -14px rgba(var(--sh),.3)}
-.bgd{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln2);display:block}
-.bgm{top:58px;right:70px;min-width:0;width:236px}
-.bgg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px}
-.menu .bgg button{flex-direction:column;gap:4px;padding:6px 0;font-size:11px;color:var(--mu);align-items:center}
-.bgg i{width:30px;height:30px;border-radius:9px;border:1px solid var(--ln2);display:block}
-.bgg button.on{color:var(--ac);font-weight:600}.bgg button.on i{outline:2px solid var(--ac);outline-offset:2px}
-.bgi-dark{background:#221b27}.bgi-check{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/10px 10px}.bgi-light{background:#fffaf2}.bgi-paper{background:#fff8ee repeating-linear-gradient(#fff8ee 0 6px,#f3dcc8 6px 7px)}.bgi-grid{background:#fffdf8 linear-gradient(#e2e8f4 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,#e2e8f4 1px,transparent 1px) 0 0/6px 6px}
-.stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(var(--sh),.5);flex:none}
-body.ui-c .stage{border-radius:8px}body.ui-d .stage{box-shadow:0 0 0 1px var(--ln),0 20px 60px -20px #000}
-.stage.dark{background:#221b27 conic-gradient(#2b2330 25%,transparent 0 50%,#2b2330 0 75%,transparent 0) 0 0/24px 24px}
-.stage.check{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/24px 24px}
-.stage.light{background:#fffaf2}
-.stage.paper{background:#fff8ee repeating-linear-gradient(#fff8ee 0 27px,#f3dcc8 27px 28px)}
-.stage.grid{background:#fffdf8 linear-gradient(#e9eef8 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#e9eef8 1px,transparent 1px) 0 0/16px 16px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#over{touch-action:none}
-.stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#d8c9d8;pointer-events:none;font-size:12px;text-align:center}
-.stage .empty b{color:#fff;font-size:15px;font-weight:600}
-.stage .empty>svg.i{width:34px;height:34px;color:#d9a7c4}
-.stage .empty button{pointer-events:auto;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;padding:0 13px;display:flex;align-items:center;gap:6px;cursor:pointer}
-.stage:not(.dark) .empty,.stage:not(.dark) .empty b{color:#a1919a}.stage:not(.dark) .empty button{color:#3a2e33;border-color:#e6d9d4;background:#fff}
-.stage .tip{position:absolute;left:50%;top:10px;translate:-50% 0;background:rgba(58,46,64,.85);color:#fff;font-size:12px;padding:4px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
-.stage.rec{box-shadow:0 0 0 4px #ff5a7a,0 10px 30px rgba(255,90,122,.35)}
-/* 아래 : 시간 막대 */
-.bottom{background:var(--pn);backdrop-filter:blur(16px);box-shadow:0 -1px 0 var(--ln),0 -8px 24px -20px rgba(var(--sh),.35);position:relative;z-index:4;display:flex;flex-direction:column;min-height:0}
-.ctl{display:flex;gap:8px;align-items:center;padding:0 14px;height:52px;border-bottom:1px solid var(--sep);flex:none;white-space:nowrap}
-.round{width:34px;height:34px;border-radius:10px;border:0;cursor:pointer;background:none;color:var(--mu2);display:grid;place-items:center}
-.round:hover{background:var(--hov);color:var(--ink)}.round.on{background:var(--ac2);color:var(--ac)}
-.round.big{margin:0;padding:0;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--act);box-shadow:0 2px 6px -3px var(--ac)}
-body.ui-b .round.big,body.ui-d .round.big{background:var(--dk)}body.ui-c .round.big{border-radius:8px}
-.round.big svg.i{fill:var(--act)!important}
-.tnum{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px}
-.ctl label{height:30px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;gap:5px;color:var(--tx2);font-size:12px}
-.ctl label input,.ctl label select{border:0;background:transparent;font-weight:600;color:var(--ink);padding:0;width:auto}
-.ctl input[type=number]{width:44px}
-.ctl .seg{margin:0;gap:2px;background:var(--soft);border-radius:9px;padding:2px}.ctl .seg button{padding:4px 9px;border-radius:7px;background:none}.ctl .seg button.on{background:var(--pn2);color:var(--ac);box-shadow:0 1px 3px rgba(var(--sh),.12)}
-.vsep{width:1px;height:20px;background:var(--ln);flex:none}
-.film{flex:1;padding:6px 14px 10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
-.trow{display:flex;align-items:center;gap:6px}
-.lrow{display:flex;align-items:center;gap:6px;margin-top:2px;border-radius:10px}
-.lrow.on{background:var(--ac2)}
-.who{width:300px;flex:none;display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px 6px;cursor:pointer;height:34px}
-.who i.lt{width:24px;height:24px;border-radius:7px;background:#2b2330;display:grid;place-items:center;flex:none;margin-right:4px}.who i.lt svg.i{width:14px;height:14px}
-.who b{flex:1;font-size:12.5px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.who input{flex:1;width:60px;font-size:12px;padding:1px 4px}
-.who button{border:0;background:none;cursor:pointer;padding:3px;border-radius:6px;color:var(--mu2);display:grid;place-items:center}
-.who button svg.i{width:14px;height:14px}
-.who button:hover{background:var(--pn2);color:var(--ink)}.who .off{opacity:.3}
-.lane{position:relative;flex:1;height:28px;background:repeating-linear-gradient(90deg,var(--lane) 0 12.5%,transparent 12.5% 25%);border-radius:10px;cursor:pointer}
-.bar{position:absolute;top:6px;bottom:6px;border-radius:8px;cursor:grab;min-width:8px}
-body.ui-d .bar{opacity:.85}
-.bar .hd{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize}
-.bar .hd.l{left:-2px}.bar .hd.r{right:-2px}
-.bar .hd::after{content:'';position:absolute;left:3px;top:4px;bottom:4px;width:3px;border-radius:2px;background:rgba(255,255,255,.85)}
-.dia{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--pn2);border:1.5px solid var(--ac);transform:rotate(45deg);border-radius:2px;cursor:ew-resize;z-index:2}
-.dia.now{background:var(--lemon)}
-.strip{position:relative;flex:1;height:40px;cursor:ew-resize}
-.strip canvas{width:100%;height:100%;display:block;border-radius:10px;background:#221b27}
-.head{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ac);border-radius:2px;pointer-events:none;z-index:3}
-.rows{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;min-height:0}
-.hint{color:var(--mu);font-size:11.5px}
-/* 오른쪽 : 옵션 */
-.right{overflow:auto;background:var(--pn);backdrop-filter:blur(16px);min-height:0;box-shadow:-1px 0 0 var(--ln),-8px 0 24px -20px rgba(var(--sh),.35);position:relative;z-index:3}
-.lth{width:32px;height:32px;border-radius:9px;background:#2b2330;display:grid;place-items:center;flex:none}
-.card{padding:14px 18px 16px;border-bottom:1px solid var(--sep)}
-.card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
-.card h2 em{font-style:normal;margin-left:auto;font-size:11px;color:var(--mu);font-weight:400}
-.card h3{margin:14px 0 4px;font-size:12px;color:var(--tx2);font-weight:600}
-.pill{border:1px solid var(--ln);background:var(--pn2);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-.pill:hover{border-color:var(--ac3)}.pill.on{background:var(--dk);color:var(--dkt);border-color:transparent}
-.pill:disabled{opacity:.4;cursor:default}
-.pill.tog.on{background:var(--ac2);color:var(--ac);border-color:var(--ac3);font-weight:600}
-select,input[type=number],input[type=text],textarea{font:inherit;border:1px solid var(--ln);border-radius:8px;padding:4px 7px;background:var(--pn2);color:var(--ink)}
-textarea{width:100%;resize:vertical;min-height:54px}
-.row{display:grid;grid-template-columns:80px 1fr 46px 18px;gap:8px;align-items:center;margin:5px 0}
-.row label{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .v{font-size:11.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--trk)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-5px;box-shadow:0 0 0 1.5px var(--ac),0 1px 4px rgba(0,0,0,.25)}
-input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--trk)}
-input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--pink)}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ac)}
-.kb{border:0;background:none;cursor:pointer;font-size:12px;color:var(--ln2);padding:0}
-.kb.has{color:var(--mu)}.kb.on{color:var(--ac)}
-.seg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.seg button{border:0;background:var(--soft);color:var(--tx2);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
-.seg button:hover{color:var(--ink)}.seg button.on{background:var(--ac2);color:var(--ac);font-weight:600}
-body.ui-c .seg button,body.ui-c .pill,body.ui-c .hbtn,body.ui-c .ctl label,body.ui-c .item,body.ui-c .menu,body.ui-c body.ui-c .steps{gap:6px;padding:0}body.ui-c .steps button{border-radius:0;padding:8px 6px;margin:0 6px;border-bottom:2px solid transparent}body.ui-c .steps button.on{box-shadow:none;border-bottom-color:var(--ac);font-weight:600}
-body.ui-c .logo{font-family:'Nanum Myeongjo',Georgia,serif;font-size:17px}body.ui-c .logo i{border-radius:4px}
-body.ui-b .logo i{border-radius:50%}
-.ib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
-.ib button{border:1px solid var(--ln);background:var(--pn2);border-radius:12px;padding:6px 2px;cursor:pointer;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px}
-.ib button b{font-size:17px;font-weight:400;line-height:1.2}
-.ib button:hover{background:var(--ac2)}
-.ib button.on{background:var(--ac2);border-color:var(--ac)}
-.item{border:1px solid var(--ln);border-radius:12px;padding:6px 10px 8px;margin:8px 0}
-.item.off{opacity:.5}
-.item .it{display:flex;align-items:center;gap:4px;font-weight:600;font-size:12.5px;color:var(--ink);margin-bottom:2px}
-.item .it button{border:0;background:none;cursor:pointer;padding:0 2px;font-size:12px}
-.flex{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-input[type=color]{width:28px;height:24px;border:1px solid var(--ln);border-radius:7px;padding:0;background:var(--pn2);cursor:pointer}
-.chk{display:flex;align-items:center;gap:6px;font-size:12px;margin:4px 0;cursor:pointer;color:var(--ink)}
-.chk input{accent-color:var(--ac)}
-.pgrid{touch-action:none;image-rendering:pixelated;border-radius:10px;cursor:crosshair;display:block;margin:6px auto}
-.pal{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;align-items:center}
-.pal i{width:20px;height:20px;border-radius:50%;border:2px solid var(--pn2);box-shadow:0 0 0 1px var(--ln);cursor:pointer}
-.pal i.on{box-shadow:0 0 0 2px var(--ac)}
-.curve{width:100%;height:64px;background:#2a2230;border-radius:10px;touch-action:none;cursor:crosshair;display:block}
-.ribbon{position:relative;height:24px;border-radius:12px;margin:6px 8px 28px;cursor:copy;box-shadow:0 0 0 1px var(--ln)}
-.drop{position:absolute;top:100%;width:18px;height:20px;margin:4px 0 0 -9px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln2);cursor:grab}
-.drop.on{box-shadow:0 0 0 2px var(--ac)}
-.note{font-size:12px;color:var(--mu);line-height:1.6;margin:4px 0}
-.big{width:100%;border:0;border-radius:12px;padding:9px;cursor:pointer;background:var(--dk);color:var(--dkt);font-weight:600;margin-top:8px}
-.big.soft{background:var(--ac2);color:var(--ac)}
-.myrow{display:grid;grid-template-columns:62px 1fr 20px;gap:6px;align-items:center;margin:4px 0}.myrow b{font-size:11.5px;color:var(--tx2);font-weight:500;white-space:nowrap}.myrow button{border:0;background:none;cursor:pointer;color:var(--mu);padding:0;display:grid;place-items:center}.myrow button svg.i{width:15px;height:15px}
-.mylane{width:100%;height:40px;border-radius:10px;background:#2a2230;display:block;touch-action:none;cursor:crosshair}
-.mine{border:1px solid var(--ln);border-radius:12px;padding:4px 8px;background:var(--pn2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}.mine:hover{border-color:var(--ac)}.mine span{font-size:11.5px;font-weight:600;color:var(--ink)}
-/* B 라벤더 드림 = 판들이 떠 있어요 */
-body.ui-b{background-attachment:fixed}
-body.ui-b main{gap:10px;padding:10px 10px 0}body.ui-b .right{border-radius:22px;border:1px solid rgba(255,255,255,.8)}body.ui-b .bottom{margin:10px;border-radius:22px;border:1px solid rgba(255,255,255,.8)}body.ui-b header{margin:10px 10px 0;border-radius:20px;border:1px solid rgba(255,255,255,.8)}
-body.ui-b{grid-template-rows:74px minmax(0,1fr) auto}body.ui-b .stage{border-radius:28px}
-.pt-cur{position:fixed;left:50%;top:50%;z-index:99995;pointer-events:none;transition-property:left,top;transition-timing-function:cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-.pt-cur i{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;border:3px solid var(--deep);opacity:0}.pt-cur.tap i{animation:pttap .35s ease-out}@keyframes pttap{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
-.pt-bub{position:fixed;z-index:99994;display:none;max-width:280px;background:var(--tip);color:var(--pn);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:12px;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);transition:left .4s,top .4s}
-body.ui-d .pt-bub{color:#1d1820}
-.pt-ring{position:fixed;z-index:99993;display:none;border:2px solid var(--ac);border-radius:12px;pointer-events:none;animation:ptring 1s ease-in-out infinite}@keyframes ptring{50%{box-shadow:0 0 0 6px var(--ac3)}}
-.pt-bar{position:fixed;z-index:99996;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:var(--pn);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:16px;padding:6px 8px 6px 14px;box-shadow:0 16px 40px -16px rgba(var(--sh),.45);white-space:nowrap}
-.pt-bar b{font-size:13px;font-weight:600}.pt-bar span{font-size:12px;color:var(--mu);margin:0 6px 0 2px}.pt-bar button{font:inherit;font-size:12px;padding:6px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--tx2);cursor:pointer}.pt-bar button:hover{color:var(--ink)}.pt-bar button.on{background:var(--ac2);color:var(--ac);font-weight:600}
-.pt-done{position:fixed;z-index:99997;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 24px 60px -20px rgba(var(--sh),.5);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.pt-done b{font-size:13px}.pt-done small{color:var(--mu);font-size:11.5px;margin-right:4px}.pt-done button{font:inherit;font-size:12px;padding:6px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}.pt-done button:hover{background:var(--ac2);color:var(--ac)}
-.pt-no{position:fixed;inset:0;z-index:99998;background:rgba(30,20,30,.25);backdrop-filter:blur(2px);display:grid;place-items:center}
-.tr-box{position:relative;background:var(--pn);border-radius:20px;padding:20px 22px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 70px -24px rgba(var(--sh),.55)}body.ui-b .tr-box{background:rgba(255,255,255,.96)}.tr-box h3{margin:0 0 14px;color:var(--ink);font-size:16px;font-weight:700}.tr-box h3 em{display:block;font-style:normal;font-size:12px;color:var(--mu);font-weight:400;margin-top:3px}
-.tr-x{position:absolute;right:14px;top:14px;border:0;background:var(--soft);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--tx2)}
-.pt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.pt-card{font:inherit;color:var(--ink);border:1px solid var(--ln);background:var(--pn2);border-radius:14px;padding:8px 8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:center;transition:.15s}.pt-card:hover{border-color:var(--ac3);box-shadow:0 12px 26px -16px rgba(var(--sh),.45)}.pt-card>b{font-size:13px;font-weight:600;color:var(--ink)}
-.pt-view{height:130px;border-radius:10px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}.pt-view canvas{width:130px;height:130px}
-.tr-v.dark{background:#221b27}.tr-v.light,.tr-v.paper{background:#fffaf2}.tr-v.check,.tr-v.grid{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/16px 16px}
-.pt-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}.pt-tags em{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:8px;background:var(--soft);color:var(--tx2)}
-.pt-tip{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--mu);word-break:keep-all}
-.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--tip);color:var(--pn2);padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
-.toast.on{opacity:1}
-
-/* ════════ 🎀 앱 안 모양 = 그림판 틀 그대로 (도련 12-14 '다른 메뉴와 따로 노는 느낌') : body.app ════════
-   위 막대 = 그림판 것 (예시 보기 · ↶ ↷ 은 moApp 로 이어져요) · 칸 너비 = 그림판 --pp-lw · --pp-rw (끌기 손잡이도 그림판 것) · 가운데 = 연분홍 모눈 판 + 그림판 규격 종이 + 아래 보기 막대 · 시간 막대 = 판 아래 (접기) · 오른쪽 = 단계 탭 + 설정 + 임시보관 · 도안완료 */
-html body.app[class]{--bg:#fff3f6;--hd:#fff;--pn:#fff;--pn2:#fff;--fl:#fff;--flb:#f3c6d6;--ink:#5a3d4e;--tx2:#6e5262;--mu:#8a6878;--mu2:#8a6878;--ln:#f3c6d6;--ln2:#f3c6d6;--sep:#fbe4ec;--soft:#fff3f6;--hov:#ffe3ec;--ac:#c94e78;--ac2:#ffe3ec;--ac3:#ee86ac;--act:#fff;--dk:#f4709b;--dkt:#fff;--tabbg:#fbe4ec;--sel:#fff;--selt:#b4537a;--trk:#fbe4ec;--pink:#f4709b;--lane:#fff6f9;--sh:150,110,190;--tip:rgba(90,61,78,.94);--logo:#f4709b;background:#fff3f6;grid-template-rows:minmax(0,1fr)}
-body.app header{display:none}
-body.app #uiPop,body.app #bUi{display:none!important}
-body.app main{grid-template-columns:var(--lw,300px) minmax(0,1fr) var(--rw,330px);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px}
-body.app .rail{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto;padding:0 6px 6px 0;margin-bottom:78px}
-body.app .mcard{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
-body.app .mcard h4,body.app .rail .addc .addh{text-align:left}
-body.app .mcard .row{display:flex;gap:6px}body.app .mcard .row button{flex:1;font-weight:700;cursor:pointer}
-body.app .rail .addc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 14px}
-body.app .rail .addc .addh{grid-column:1/-1;margin-bottom:4px}
-body.app .railc .addk{width:auto}
-body.app .rail #ftools{position:static;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 14px}
-body.app .rail #ftools[hidden]{display:none!important}
-body.app .rail #ftools::before{content:'알갱이 도구';grid-column:1/-1;font:16px Jua,sans-serif;color:#5a3d4e;margin-bottom:2px}
-body.app .rail #ftools button{width:auto;height:44px;border-radius:14px}
-body.app .rail #ftools .fsep{display:none}
-body.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
-body.app .mid{display:block;position:relative;flex:1;min-height:0;overflow:hidden;padding:0}   /* 판 모양 = css/ppui.css */
-body.app .mid.hasft{padding-top:0}
-body.app .float:has(#bBg),body.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
-body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 그림판 종이 레이어 그림 (::before · 1814) · 없으면 흰색 */
-body.app .strip canvas{background:#fff}   /* 시간 막대 장면 띠 = 밝은 종이색 (미리 불러 둘 때 검게 보이던 것 · 1820) */
-body.app .stage .empty{display:none!important}   /* 종이 위 안내 글씨 없음 = 다른 종이와 같게 (도련 12-14 · 1815) */
-body.app .stage::before{content:'';position:absolute;inset:0;background:var(--paper,none) center/100% 100% no-repeat;opacity:var(--paper-op,1);pointer-events:none}
-body.app .stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0}   /* 종이 그림자 = css/ppui.css (그림판 .pp-doc 과 한 벌) */
-body.app .stage canvas{inset:auto}
-body.app .toolc{right:14px}
-body.app .float{top:14px;right:14px}
-body.app .mview{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;border-radius:26px;white-space:nowrap}   /* 보기 막대 모양 = css/ppui.css */
-body.app .mview b{min-width:42px;text-align:center;font-size:12px}
-body.app .mid.panon #over{cursor:grab}body.app .mid.panon #over:active{cursor:grabbing}
-body.app .bottom{flex:none;overflow:hidden;backdrop-filter:none;padding:0;display:block;gap:0}
-body.app .bottom.fold .film{display:none}
-body.app .tlfold{position:absolute;right:10px;top:9px;z-index:3;height:30px;padding:0 12px;border-radius:15px;border:2px solid #f3c6d6;background:#fff;color:#8a6878;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
-body.app .ctl{border-bottom:2px solid #fbe4ec;padding:0 10px;margin-right:88px;gap:6px;overflow-x:auto;scrollbar-width:none}body.app .ctl::-webkit-scrollbar{display:none}
-body.app .ctl label{border:2px solid #f3c6d6;border-radius:17px;height:34px}
-body.app .ctl .seg{border:2px solid #f3c6d6;border-radius:17px}
-body.app .ctl .seg button{border:0;background:none;border-radius:13px}body.app .ctl .seg button.on{background:#fff;color:#b4537a;box-shadow:0 0 0 2px #ee86ac}
-body.app .round.big{background:#f4709b;box-shadow:0 0 0 2px #d9668f}
-body.app .rcol{display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:var(--endh,0px)}
-body.app .rtabw{flex:1;min-height:0;display:flex;flex-direction:column}
-body.app .right{flex:1;background:#fff;border:2px solid #f3c6d6;border-radius:0 0 20px 20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
-body.app .rcol .steps{display:flex}body.app .rcol .steps button{flex:1}body.app .mend{display:flex}body.app .mend button{flex:1;cursor:pointer}body.app .mend .go{flex:1.4}   /* 자리만 · 모양 = css/ppui.css */
-body.app .mendt{line-height:1.5;margin:0;word-break:keep-all;text-align:center}
-body.app .tr-v,body.app .tr-v.dark,body.app .tr-v.check,body.app .tr-v.light,body.app .tr-v.paper,body.app .tr-v.grid{background:#fff4f7;border-radius:14px}   /* 미리보기 = 흰 종이 (그림판 예시 카드와 같게) */
-body.app #exPop{position:fixed;top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:50}
-body.app .pill{border-radius:16px}
-body.app .seg button{background:#fff;border-radius:14px}
-body.app .big{background:#f4709b;border:2px solid #d9668f;border-radius:16px}
-body.app .big.soft{background:#ffe3ec;color:#b4537a;border-color:#ee86ac}
-body.app .ib button{border:2px solid #f6dce5}
-body.app .ib button.on{border-color:#ee86ac;background:#ffe3ec}
-</style></head><body class="ui-a app">
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
-<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></symbol>
-<symbol id="brush" viewBox="0 0 24 24"><path d="M19 4c-4 2-8 6-10 10l2 2c4-2 8-6 10-10z"/><path d="M9 14c-3 0-4 2-4 5 2 0 5-1 5-4"/></symbol>
-<symbol id="text" viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></symbol>
-<symbol id="img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-8 8"/></symbol>
-<symbol id="grad" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 14l10-10M8 20L20 8"/></symbol>
-<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.6 1.4L21 18l-1.4.6L19 20l-.6-1.4L17 18l1.4-.6z"/></symbol>
-<symbol id="path" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c6-1 3-9 10-10" stroke-dasharray="2 2.5"/></symbol>
-<symbol id="ghost" viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="10" rx="2" opacity=".45"/><rect x="11" y="7" width="10" height="10" rx="2"/></symbol>
-<symbol id="tilt" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
-<symbol id="undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
-<symbol id="redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></symbol>
-<symbol id="cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></symbol>
-<symbol id="new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v6M9 13h6"/></symbol>
-<symbol id="open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
-
-<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
-<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/></symbol>
-<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 013 0v6M11 10V4a1.5 1.5 0 013 0v6M14 10V5a1.5 1.5 0 013 0v7M17 9a1.5 1.5 0 013 0v5a7 7 0 01-7 7h-1a6 6 0 01-5-3l-3-5a1.5 1.5 0 012.5-1.5L8 13"/></symbol>
-<symbol id="rule" viewBox="0 0 24 24"><path d="M4 20V4l16 16z"/><path d="M8 16h4"/></symbol>
-<symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
-<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></symbol>
-<symbol id="scis" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></symbol>
-<symbol id="up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
-<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-<symbol id="first" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M18 6l-8 6 8 6z"/></symbol>
-<symbol id="once" viewBox="0 0 24 24"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/><path d="M20 6v12"/></symbol>
-<symbol id="eraser" viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19H8z"/><path d="M9.5 10.5l5 5"/></symbol>
-<symbol id="grav" viewBox="0 0 24 24"><path d="M12 4v13"/><path d="M7 12l5 5 5-5"/><path d="M6 21h12"/></symbol>
-<symbol id="fan" viewBox="0 0 24 24"><path d="M12 20L4 9a11 11 0 0116 0z"/><path d="M12 20L9 8M12 20l3-12"/></symbol>
-<symbol id="swirl" viewBox="0 0 24 24"><path d="M12 12a2 2 0 112 2 4 4 0 01-4-4 6 6 0 016-6M12 12a2 2 0 10-2-2 4 4 0 004 4 6 6 0 01-6 6"/></symbol>
-<symbol id="magnet" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0012 0V4"/><path d="M6 8h4M14 8h4"/></symbol>
-<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></symbol>
-<symbol id="broom" viewBox="0 0 24 24"><path d="M19 3l-7 7"/><path d="M12 10l2 2-5 8c-2 0-5-3-5-5z"/><path d="M7 15l2 2"/></symbol>
-<symbol id="palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.3-1.7-.3-.9.3-1.8 1.3-1.8H17a4 4 0 004-4c0-5-4-10.5-9-10.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol>
-</defs></svg>
-<header>
- <div class="logo"><i></i>말랑 효과공방 <small>모션</small></div>
- <nav class="steps" id="steps"></nav>
- <div class="hr">
-  <button class="hbtn" id="bEx" title="예시 구경하기 · 예시 뜯어보기"><svg class="i"><use href="#cap"/></svg>예시</button>
-  <span class="hsep"></span>
-  <button class="ibt" id="bNew" title="새로"><svg class="i"><use href="#new"/></svg></button>
-  <button class="ibt" id="bOpen" title="열기 (파일)"><svg class="i"><use href="#open"/></svg></button>
-  <span class="hsep"></span>
-  <button class="ibt" id="bUi" title="화면 색 고르기"><svg class="i"><use href="#palette"/></svg></button>
-  <div class="menu" id="uiPop" hidden><h6>화면 색</h6><div id="uiList"></div></div>
-  <div class="menu" id="exPop" hidden><button class="lead" id="bTour"><svg class="i"><use href="#cap"/></svg><span>예시 구경하기<small>마우스가 처음부터 만드는 모습을 보여 줘요</small></span></button><h6>예시 뜯어보기 · 열어서 층을 하나씩 눌러 봐요</h6><div id="exList"></div></div>
-  <input type="file" id="fOpen" accept=".json,application/json" hidden>
-  <input type="file" id="fImg" accept="image/*,.svg" hidden>
- </div>
-</header>
-<main>
- <nav class="rail"><div class="railc addc" id="rail"></div></nav>
- <section class="mid" id="mid">
-  <div class="stage dark" id="stage"><canvas id="cv" width="512" height="512"></canvas><canvas id="over" width="512" height="512"></canvas>
-   <div class="empty" id="empty"><svg class="i"><use href="#spark"/></svg><b>빈 무대예요</b><span>왼쪽에서 층을 골라 시작해요</span><button id="bTour2"><svg class="i"><use href="#cap"/></svg>예시 구경하기</button></div>
-   <div class="tip" id="tip" hidden></div></div>
-  <div class="float railc ftools" id="ftools" hidden></div>
-  <div class="railc toolc" id="toolc"></div>
-  <div class="float"><button class="ibt" id="bBg" title="바탕"><i class="bgd" id="bgDot"></i></button></div>
-  <div class="menu bgm" id="bgPop" hidden><h6>바탕</h6><div class="bgg" id="bgList"></div></div>
- </section>
- <aside class="right" id="right"></aside>
-</main>
-<section class="bottom" id="bottom"><div class="ctl" id="ctl"></div><div class="film" id="film"></div></section>
-<div class="toast" id="toast"></div>
-<script src="js/paperview.js?v=c1a26976ad"></script>   <!-- 🧻 종이 보기 = 그림판과 한 벌 (앱 안) -->
-<script>
+/* 말랑달콤 다이어리 - js/motion.js
+   🎬 그림판 모션 칸 (도련 12-15 '모션도 다른 칸처럼 칸만 바뀌게 · 잘 되던 기능이 안 되거나 안 보이면 안 돼') : 예전 motion.html (iframe) 을 그림판과 같은 페이지 안으로
+   - window.moBoot(host) = 처음 한 번 : #moRoot 를 host (그림판 세 칸 자리) 에 붙이고 모션을 시작해요 · 모양 = css/motion.css (#moRoot 안에만)
+   - 모션 코드는 이 함수 안에만 있어요 (앱 이름과 안 겹치게) · 밖으로 = window.moApp (그림판 → 모션) · window.fxTour (예시 따라 보기)
+   - 화면 찾기 = ROOT 안에서만 ($) · 그림 모음 이름 = mo- · 숨어 있을 땐 그리기 쉼 · 단축키 · 붙여넣기 안 받음
+   - ⚠ 관리센터 도구/시험도구/모션.html 은 따로 (건드리지 않아요) */
+(function () {
 'use strict';
+const MARKUP = "<svg width=\"0\" height=\"0\" style=\"position:absolute\"><defs>\n<symbol id=\"mo-pen\" viewBox=\"0 0 24 24\"><path d=\"M4 20l4-1 11-11-3-3L5 16z\"/><path d=\"M14 6l3 3\"/></symbol>\n<symbol id=\"mo-grid\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 10h16M4 15h16M10 4v16M15 4v16\"/></symbol>\n<symbol id=\"mo-brush\" viewBox=\"0 0 24 24\"><path d=\"M19 4c-4 2-8 6-10 10l2 2c4-2 8-6 10-10z\"/><path d=\"M9 14c-3 0-4 2-4 5 2 0 5-1 5-4\"/></symbol>\n<symbol id=\"mo-text\" viewBox=\"0 0 24 24\"><path d=\"M5 6V5h14v1M12 5v14M9 19h6\"/></symbol>\n<symbol id=\"mo-img\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.5\"/><path d=\"M20 16l-5-5-8 8\"/></symbol>\n<symbol id=\"mo-grad\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M4 14l10-10M8 20L20 8\"/></symbol>\n<symbol id=\"mo-spark\" viewBox=\"0 0 24 24\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 16l.6 1.4L21 18l-1.4.6L19 20l-.6-1.4L17 18l1.4-.6z\"/></symbol>\n<symbol id=\"mo-path\" viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"18\" r=\"2\"/><circle cx=\"19\" cy=\"6\" r=\"2\"/><path d=\"M7 17c6-1 3-9 10-10\" stroke-dasharray=\"2 2.5\"/></symbol>\n<symbol id=\"mo-ghost\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"7\" width=\"10\" height=\"10\" rx=\"2\" opacity=\".45\"/><rect x=\"11\" y=\"7\" width=\"10\" height=\"10\" rx=\"2\"/></symbol>\n<symbol id=\"mo-tilt\" viewBox=\"0 0 24 24\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12L4 7.5\"/></symbol>\n<symbol id=\"mo-undo\" viewBox=\"0 0 24 24\"><path d=\"M9 14L4 9l5-5\"/><path d=\"M4 9h10a6 6 0 010 12h-3\"/></symbol>\n<symbol id=\"mo-redo\" viewBox=\"0 0 24 24\"><path d=\"M15 14l5-5-5-5\"/><path d=\"M20 9H10a6 6 0 000 12h3\"/></symbol>\n<symbol id=\"mo-cap\" viewBox=\"0 0 24 24\"><path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2 9 2 12 0v-5\"/></symbol>\n<symbol id=\"mo-book\" viewBox=\"0 0 24 24\"><path d=\"M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z\"/></symbol>\n<symbol id=\"mo-new\" viewBox=\"0 0 24 24\"><path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M12 10v6M9 13h6\"/></symbol>\n<symbol id=\"mo-open\" viewBox=\"0 0 24 24\"><path d=\"M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z\"/></symbol>\n\n<symbol id=\"mo-eye\" viewBox=\"0 0 24 24\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>\n<symbol id=\"mo-lock\" viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></symbol>\n<symbol id=\"mo-plus\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"mo-loop\" viewBox=\"0 0 24 24\"><path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 01-4 4H4\"/></symbol>\n<symbol id=\"mo-hand\" viewBox=\"0 0 24 24\"><path d=\"M8 13V5a1.5 1.5 0 013 0v6M11 10V4a1.5 1.5 0 013 0v6M14 10V5a1.5 1.5 0 013 0v7M17 9a1.5 1.5 0 013 0v5a7 7 0 01-7 7h-1a6 6 0 01-5-3l-3-5a1.5 1.5 0 012.5-1.5L8 13\"/></symbol>\n<symbol id=\"mo-rule\" viewBox=\"0 0 24 24\"><path d=\"M4 20V4l16 16z\"/><path d=\"M8 16h4\"/></symbol>\n<symbol id=\"mo-dots\" viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/></symbol>\n<symbol id=\"mo-help\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01\"/></symbol>\n<symbol id=\"mo-scis\" viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"7\" r=\"2.5\"/><circle cx=\"6\" cy=\"17\" r=\"2.5\"/><path d=\"M8 8.5L20 17M8 15.5L20 7\"/></symbol>\n<symbol id=\"mo-up\" viewBox=\"0 0 24 24\"><path d=\"M6 15l6-6 6 6\"/></symbol>\n<symbol id=\"mo-down\" viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></symbol>\n<symbol id=\"mo-copy\" viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3\"/></symbol>\n<symbol id=\"mo-x\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></symbol>\n<symbol id=\"mo-first\" viewBox=\"0 0 24 24\"><path d=\"M6 5v14\"/><path d=\"M18 6l-8 6 8 6z\"/></symbol>\n<symbol id=\"mo-once\" viewBox=\"0 0 24 24\"><path d=\"M4 12h12\"/><path d=\"M13 8l4 4-4 4\"/><path d=\"M20 6v12\"/></symbol>\n<symbol id=\"mo-eraser\" viewBox=\"0 0 24 24\"><path d=\"M8 20h12\"/><path d=\"M4.5 15.5l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19H8z\"/><path d=\"M9.5 10.5l5 5\"/></symbol>\n<symbol id=\"mo-grav\" viewBox=\"0 0 24 24\"><path d=\"M12 4v13\"/><path d=\"M7 12l5 5 5-5\"/><path d=\"M6 21h12\"/></symbol>\n<symbol id=\"mo-fan\" viewBox=\"0 0 24 24\"><path d=\"M12 20L4 9a11 11 0 0116 0z\"/><path d=\"M12 20L9 8M12 20l3-12\"/></symbol>\n<symbol id=\"mo-swirl\" viewBox=\"0 0 24 24\"><path d=\"M12 12a2 2 0 112 2 4 4 0 01-4-4 6 6 0 016-6M12 12a2 2 0 10-2-2 4 4 0 004 4 6 6 0 01-6 6\"/></symbol>\n<symbol id=\"mo-magnet\" viewBox=\"0 0 24 24\"><path d=\"M6 4v8a6 6 0 0012 0V4\"/><path d=\"M6 8h4M14 8h4\"/></symbol>\n<symbol id=\"mo-bulb\" viewBox=\"0 0 24 24\"><path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z\"/></symbol>\n<symbol id=\"mo-broom\" viewBox=\"0 0 24 24\"><path d=\"M19 3l-7 7\"/><path d=\"M12 10l2 2-5 8c-2 0-5-3-5-5z\"/><path d=\"M7 15l2 2\"/></symbol>\n<symbol id=\"mo-palette\" viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 100 18c1 0 1.6-.8 1.3-1.7-.3-.9.3-1.8 1.3-1.8H17a4 4 0 004-4c0-5-4-10.5-9-10.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/></symbol>\n</defs></svg>\n<header>\n <div class=\"logo\"><i></i>말랑 효과공방 <small>모션</small></div>\n <nav class=\"steps\" id=\"steps\"></nav>\n <div class=\"hr\">\n  <button class=\"hbtn\" id=\"bEx\" title=\"예시 구경하기 · 예시 뜯어보기\"><svg class=\"i\"><use href=\"#mo-cap\"/></svg>예시</button>\n  <span class=\"hsep\"></span>\n  <button class=\"ibt\" id=\"bNew\" title=\"새로\"><svg class=\"i\"><use href=\"#mo-new\"/></svg></button>\n  <button class=\"ibt\" id=\"bOpen\" title=\"열기 (파일)\"><svg class=\"i\"><use href=\"#mo-open\"/></svg></button>\n  <span class=\"hsep\"></span>\n  <button class=\"ibt\" id=\"bUi\" title=\"화면 색 고르기\"><svg class=\"i\"><use href=\"#mo-palette\"/></svg></button>\n  <div class=\"menu\" id=\"uiPop\" hidden><h6>화면 색</h6><div id=\"uiList\"></div></div>\n  <div class=\"menu\" id=\"exPop\" hidden><button class=\"lead\" id=\"bTour\"><svg class=\"i\"><use href=\"#mo-cap\"/></svg><span>예시 구경하기<small>마우스가 처음부터 만드는 모습을 보여 줘요</small></span></button><h6>예시 뜯어보기 · 열어서 층을 하나씩 눌러 봐요</h6><div id=\"exList\"></div></div>\n  <input type=\"file\" id=\"fOpen\" accept=\".json,application/json\" hidden>\n  <input type=\"file\" id=\"fImg\" accept=\"image/*,.svg\" hidden>\n </div>\n</header>\n<main>\n <nav class=\"rail\"><div class=\"railc addc\" id=\"rail\"></div></nav>\n <section class=\"mid\" id=\"mid\">\n  <div class=\"stage dark\" id=\"stage\"><canvas id=\"cv\" width=\"512\" height=\"512\"></canvas><canvas id=\"over\" width=\"512\" height=\"512\"></canvas>\n   <div class=\"empty\" id=\"empty\"><svg class=\"i\"><use href=\"#mo-spark\"/></svg><b>빈 무대예요</b><span>왼쪽에서 층을 골라 시작해요</span><button id=\"bTour2\"><svg class=\"i\"><use href=\"#mo-cap\"/></svg>예시 구경하기</button></div>\n   <div class=\"tip\" id=\"tip\" hidden></div></div>\n  <div class=\"float railc ftools\" id=\"ftools\" hidden></div>\n  <div class=\"railc toolc\" id=\"toolc\"></div>\n  <div class=\"float\"><button class=\"ibt\" id=\"bBg\" title=\"바탕\"><i class=\"bgd\" id=\"bgDot\"></i></button></div>\n  <div class=\"menu bgm\" id=\"bgPop\" hidden><h6>바탕</h6><div class=\"bgg\" id=\"bgList\"></div></div>\n </section>\n <aside class=\"right\" id=\"right\"></aside>\n</main>\n<section class=\"bottom\" id=\"bottom\"><div class=\"ctl\" id=\"ctl\"></div><div class=\"film\" id=\"film\"></div></section>\n<div class=\"toast\" id=\"toast\"></div>";
+let ROOT = null;
+window.moBoot = host => {
+  if (ROOT) { if (ROOT.parentElement !== host) host.appendChild(ROOT); return ROOT; }
+  ROOT = document.createElement('div'); ROOT.id = 'moRoot'; ROOT.className = 'ui-a app'; ROOT.innerHTML = MARKUP; host.appendChild(ROOT);
+  boot(); return ROOT;
+};
+function boot() {
+
 // ════════ 0. 작은 도구 ════════
-const $ = s => document.querySelector(s);
+const $ = s => ROOT.querySelector(s);   // 🎬 모션 칸 안에서만 찾아요 (#moRoot)
 const cap = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) { } };   // 🎓 예시 구경하기의 가짜 마우스도 받게
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, RAD = Math.PI / 180;
 const W = 512;                                   // 무대 = 512 × 512 (내보낼 때만 크기를 바꿔요)
@@ -750,7 +432,7 @@ const note = s => h('div', { class: 'note', html: s });
 
 // ════════ 9. 왼쪽 단계 탭 · 재생 칸 ════════
 const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 열쇠 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
-const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
+const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#mo-${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
 function updRail() {
   const T = $('#steps'); T.innerHTML = '';
   TABS.forEach(([k, n, tt]) => T.append(h('button', { class: S.tab === k ? 'on' : '', title: tt, onclick: () => { S.tab = k; S.pathArm = false; S.recArm = false; S.ltRec = null; updRail(); renderPanel(); dirty(); } }, n)));
@@ -758,7 +440,7 @@ function updRail() {
   A.append(h('div', { class: 'addh' }, '층 만들기'), ...ADDS.map(([k, n, d, bg, c]) => h('button', { class: 'addk', 'data-k': k, title: n + (d ? ' · ' + d : ''), onclick: () => addLayer(k) }, h('span', { class: 'ic', style: `background:${bg};color:${c}` }, ic(TSVG[k][0])), h('small', {}, n === '그라데이션' ? '그라데' : n))));
   const R = $('#toolc'); R.innerHTML = '';
   const tb = (n, tt, on, f, dis) => h('button', { class: on ? 'on' : '', title: tt, disabled: !!dis, onclick: f }, ic(n));
-  const APP = document.body.classList.contains('app');
+  const APP = ROOT.classList.contains('app');
   if (!APP) R.append(tb('undo', '되돌리기 (Ctrl+Z)', false, undo, !S.hist.length), tb('redo', '다시 (Ctrl+Y)', false, redo, !S.fut.length), h('hr'));
   R.append(APP ? '' : tb('rule', '격자 · 가운데 선 보기 (바탕과 상관없이 · 맞춰 놓을 때)', S.grid, () => { S.grid = !S.grid; updRail(); dirty(); }),
     tb('path', '길 · 손잡이 보기', S.showPath, () => { S.showPath = !S.showPath; updRail(); dirty(); }),
@@ -779,7 +461,7 @@ function updRail() {
     moved ? h('button', { 'data-f': 'reset', title: '움직임 다 지우기 (길 · 중력 · 소용돌이 · 끌림 → 그 자리로)', onclick: () => { F.fly = null; F.gx = F.gy = 0; F.swirl = 0; F.att = 0; commit(); updRail(); renderPanel(); bump(); toast('🧹 움직임을 지웠어요 (↶ 뒤로로 되살려요)'); } }, ic('broom')) : null].filter(Boolean));   // 없는 단추(null)는 빼요
 }
 const UIS = [['a', '로즈 아이보리', ['#f8f4f1', '#d9708f', '#3a2e33']], ['b', '라벤더 드림', ['#efe9fb', '#8f7ad6', '#f2b3cf']], ['c', '밀크티 노트', ['#f3ede4', '#c08a6a', '#4a3f36']], ['d', '밤 작업실', ['#1d1820', '#f0a3b8', '#f0c3a8']], ['e', '말랑 처음 색', ['#fde9f1', '#d9708f', '#e9e3fb']], ['f', '말랑 몽글', ['#fde9f1', '#e9e3fb', '#d9708f']]];   // f = 처음 색 바탕이 옆 · 아래 판까지 비쳐요 (도련 12-14)   // e = 처음 모션 색 (12-14 tools 0078 · 도련 '원래 색도 다시')
-function setUi(k, keep) { if (!UIS.some(u => u[0] === k)) k = 'a'; document.body.classList.remove('ui-a', 'ui-b', 'ui-c', 'ui-d', 'ui-e', 'ui-f'); document.body.classList.add('ui-' + k); if (!keep) try { localStorage.setItem('malang_fxlab_ui', k); } catch (e) { }
+function setUi(k, keep) { if (!UIS.some(u => u[0] === k)) k = 'a'; ROOT.classList.remove('ui-a', 'ui-b', 'ui-c', 'ui-d', 'ui-e', 'ui-f'); ROOT.classList.add('ui-' + k); if (!keep) try { localStorage.setItem('malang_fxlab_ui', k); } catch (e) { }
   const L = $('#uiList'); L.innerHTML = ''; UIS.forEach(([v, n, c]) => L.append(h('button', { class: v === k ? 'on' : '', 'data-ui': v, onclick: () => { $('#uiPop').hidden = true; setUi(v); } }, h('span', { class: 'uip' }, ...c.map(x => h('i', { style: 'background:' + x }))), n))); thumbsLater(); }   // 🎨 화면 색 (도련 12-14 · 이 브라우저에 기억)
 const BGS = [['dark', '밤'], ['check', '체크'], ['light', '크림'], ['paper', '공책'], ['grid', '모눈']];
 function updBg() {   // 무대 오른쪽 위 : 바탕 고르기
@@ -865,7 +547,7 @@ let liveN = 0;
 function onTime() {
   const D = S.P.dur, hd = $('#head'); if (hd) hd.style.left = S.t / D * 100 + '%';
   const tn = $('#tnum'); if (tn) tn.textContent = S.t.toFixed(2) + ' / ' + D.toFixed(2) + '초';
-  document.querySelectorAll('.dia').forEach(d => d.classList.toggle('now', Math.abs(+d.dataset.t - S.t) < fr() / 2));
+  ROOT.querySelectorAll('.dia').forEach(d => d.classList.toggle('now', Math.abs(+d.dataset.t - S.t) < fr() / 2));
   if (!S.play || ++liveN % 4 === 0) LIVE.forEach(f => f());
   dirty();
 }
@@ -1433,6 +1115,7 @@ const EXAMPLES = {   // 이름 + 그 예시 (예시 = EX_DATA · 구경하기가
 // ════════ 16. 소리 · 재생 · 화면 맞추기 · 시작 ════════
 let lastT = performance.now();
 function tick(now) {
+  if (ROOT.hidden) { lastT = now; requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
   const dt = Math.min(.1, (now - lastT) / 1000) * S.speed; lastT = now;
   if (S.play && S.P.layers.length && (!drag || drag.k === 'rec' || drag.k === 'lrec')) { const pt = S.t, D = S.P.dur; let t = S.t + dt;
     if (t >= D) { if (S.P.loop) t %= D; else { t = D; S.play = false; updCtl(); } }
@@ -1442,9 +1125,9 @@ function tick(now) {
 }
 function draw() { renderScene(CX, S.t, W, true); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
 function fit() {   // 아래 시간 막대 = 층 수만큼 (최대 320) · 무대 = 남은 자리에 꽉
-  if (document.body.classList.contains('app')) return appFit();
+  if (ROOT.classList.contains('app')) return appFit();
   const rows = S.P.layers.length; $('#bottom').style.height = Math.min(330, 52 + 64 + Math.max(1, rows) * 36 + 40) + 'px';
-  const M = $('#mid'), sz = Math.floor(clamp(Math.min(M.clientWidth - 150, M.clientHeight - 40 - (M.classList.contains('hasft') && !document.body.classList.contains('app') ? 52 : 0) - (document.body.classList.contains('app') ? 70 : 0)), 220, 640)); const st = $('#stage'); st.style.width = st.style.height = sz + 'px'; thumbsLater();
+  const M = $('#mid'), sz = Math.floor(clamp(Math.min(M.clientWidth - 150, M.clientHeight - 40 - (M.classList.contains('hasft') && !ROOT.classList.contains('app') ? 52 : 0) - (ROOT.classList.contains('app') ? 70 : 0)), 220, 640)); const st = $('#stage'); st.style.width = st.style.height = sz + 'px'; thumbsLater();
 }
 function openEx(k) { loadProject(mkEx(EXAMPLES[k][1]), EXAMPLES[k][0] + ' · 층을 하나씩 눌러 뜯어봐요 (↶ 로 돌아가요)'); }   // 📂 예시 뜯어보기
 function renderAll() { $('#stage').className = 'stage ' + S.P.bg; updRail(); updCtl(); renderTimeline(); renderPanel(); fit(); dirty(); }
@@ -1461,13 +1144,13 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
 //   100% = 실제 크기 (그림판 view 와 같은 셈 · sw = 실제 크기 너비 px · 0 = 모르면 맞춤 기준) · 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면)
 //   판 크기가 바뀌면 (칸 끌기 · 시간 막대 접기) = 종이 크기 그대로 · 가운데 기준 (PaperView.watch)
 const APPV = { W: 512, H: 512, base: 1, z: 1, px: 0, py: 0, rot: 0, sw: 0, hand: false, fold: false, ready: false };
-function APPB() { return document.body.classList.contains('app'); }   // 앱 안이에요?
+function APPB() { return ROOT.classList.contains('app'); }   // 앱 안이에요?
 const appOff = () => ({ x: (APPV.W - W) / 2, y: (APPV.H - W) / 2 });   // 종이 안 캔버스 자리
 function appPt(e) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appOff(), p = PaperView.inv(APPV, e.clientX - r.left - M.clientLeft, e.clientY - r.top - M.clientTop); return { x: p.x - o.x, y: p.y - o.y }; }   // 화면 → 무대 (돌려도 맞아요)
 function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appOff(), q = PaperView.fwd(APPV, x + o.x, y + o.y); return [r.left + M.clientLeft + q.x, r.top + M.clientTop + q.y]; }   // 무대 → 화면
 function appLayout() {
-  const mid = $('#mid'), rail = document.querySelector('.rail'), rt = $('#right');
-  document.body.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
+  const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
+  ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 작업'),
     h('div', { class: 'row' }, h('button', { onclick: () => $('#bNew').click() }, '🆕 새로'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
   rail.prepend(card); rail.append($('#ftools'));
@@ -1502,7 +1185,7 @@ function appView0() {                                                          /
   Object.assign(st.style, { width: APPV.W + 'px', height: APPV.H + 'px', transform: PaperView.css(APPV) });
   for (const c of st.querySelectorAll('canvas')) Object.assign(c.style, { width: W + 'px', height: W + 'px', left: o.x + 'px', top: o.y + 'px' });
   const k = PaperView.K(APPV), kr = APPV.sw > 0 ? APPV.sw / APPV.W : 0, z = $('#mvZ'); if (z) { z.textContent = Math.round((kr ? k / kr : APPV.z) * 100) + '%'; z.title = kr ? '100% = 실제 크기' : '100% = 맞춤'; }
-  document.querySelectorAll('#mview [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && APPV.hand) || (b.dataset.v === 'grid' && !!S.grid) || (b.dataset.v === 'sym' && !!S.pix.mirror)));
+  ROOT.querySelectorAll('#mview [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && APPV.hand) || (b.dataset.v === 'grid' && !!S.grid) || (b.dataset.v === 'sym' && !!S.pix.mirror)));
   $('#mid').classList.toggle('panon', APPV.hand); thumbsLater();
 }
 function appFit() {                                                            // 시간 막대 높이 · 보기 다시 그리기 (종이 크기는 그대로)
@@ -1513,7 +1196,7 @@ function appFit() {                                                            /
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
-  sync(o) { const r = document.documentElement.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
+  sync(o) { const r = ROOT.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
     if (o.endh != null) r.setProperty('--endh', o.endh + 'px');
     if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
     let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = Math.round(W * o.W / m), nh = Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
@@ -1526,7 +1209,7 @@ window.moApp = {                                                               /
   soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
 };
 function init() {
-  if (document.body.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
+  if (ROOT.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
   let P = null; try { const s = localStorage.getItem('malang_fxlab'); if (s) { const j = JSON.parse(s); if (j && Array.isArray(j.layers)) P = j; } } catch (e) { }
   if (P && !fits(P)) { P = null; setTimeout(() => toast('예전 모양 저장본이라 새로 시작해요 (💾 파일은 그대로예요)'), 400); }
   S.P = P || newProject(); lastSnap = snap(); S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null;
@@ -1540,9 +1223,9 @@ function init() {
   $('#bOpen').onclick = () => $('#fOpen').click();
   $('#fOpen').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const j = JSON.parse(t); if (!fits(j)) throw 0; loadProject(j, '📂 열었어요'); } catch (er) { toast('이 파일은 열 수 없어요 (예전 모양이거나 다른 파일)'); } }); e.target.value = ''; };
   $('#fImg').onchange = e => { const f = e.target.files[0]; if (f && imgCb) readImage(f, imgCb); };
-  document.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { readImage(it.getAsFile(), add2); toast('🖼 붙여넣었어요'); } });
+  document.addEventListener('paste', e => { if (ROOT.hidden) return; const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { readImage(it.getAsFile(), add2); toast('🖼 붙여넣었어요'); } });
   const st = $('#stage'); st.ondragover = e => e.preventDefault(); st.ondrop = e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) readImage(f, add2); };
-  document.addEventListener('keydown', e => { const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+  document.addEventListener('keydown', e => { if (ROOT.hidden) return; const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
     if (e.key === ' ') { e.preventDefault(); $('#bPlay').click(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.play = false; S.t = clamp(snapT(S.t + (e.key === 'ArrowRight' ? fr() : -fr())), 0, S.P.dur); updCtl(); } else if (e.key === 'Delete') { const L = selL(); if (L) delLayer(L); } });
   addEventListener('resize', fit); renderAll(); requestAnimationFrame(tick);
@@ -1556,7 +1239,7 @@ function init() {
 const TR = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false, keep: null, err: '', done: false };
 const twait = ms => new Promise(r => setTimeout(r, TR.fast ? 0 : ms / TR.speed));
 const vis = e => !!e && e.offsetParent !== null;
-const root = sc => typeof sc === 'function' ? sc() : document.querySelector(sc || 'body');
+const root = sc => typeof sc === 'function' ? sc() : (!sc || sc === 'body' ? ROOT : ROOT.querySelector(sc));
 const norm = s => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim();   // 그림 글자 빼고 비교 (단추 글자가 차분해져도 찾아요)
 const fnd = (sel, txt, sc) => () => { const R = root(sc); return R ? [...R.querySelectorAll(sel)].find(e => vis(e) && (!txt || norm(e.textContent).includes(norm(txt)))) || null : null; };
 const ADD = k => fnd(`#rail button[data-k="${k}"]`, null, 'body'), TAB = n => fnd('#steps button', n), BT = (n, sc) => fnd('button', n, sc || '#right'), CTL = n => fnd('button', n, '#ctl');
@@ -1569,7 +1252,7 @@ const CHK = (n, sc) => () => { const l = fnd('label.chk', n, sc)(); return l && 
 const SEL = (n, sc) => () => { const f = fnd('.flex', n, sc)(); return f && f.querySelector('select'); };
 const COL = (n, sc) => () => { const f = fnd('.flex', n, sc)(); return f && f.querySelector('input[type=color]'); };
 const PALC = (c, sc) => fnd(`.pal i[title="${c}"]`, null, sc || '#right');
-const ITEM = n => () => [...document.querySelectorAll('#right .item')].filter(e => vis(e) && norm(e.textContent).includes(norm(n))).pop() || null;
+const ITEM = n => () => [...ROOT.querySelectorAll('#right .item')].filter(e => vis(e) && norm(e.textContent).includes(norm(n))).pop() || null;
 const LBT = (n, t) => () => { const w = fnd('.lrow .who', n, '#film')(); return w && [...w.querySelectorAll('button')].find(b => (b.title || '').startsWith(t)); };
 const PG = fnd('canvas.pgrid', null, '#right'), PGI = sc => fnd('canvas.pgrid', null, sc);
 const IT = no => ITEM(`내 표면 ${no}`);
@@ -1578,7 +1261,7 @@ const RIBSET = (sc, cols, say = '') => { const st = [{ cv: IN(sc, '.ribbon .drop
   for (let i = 1; i < cols.length - 1; i++) st.push({ cv: IN(sc, '.ribbon'), pts: [[i / (cols.length - 1), .5]], say: i === 1 ? '리본을 눌러 방울을 더해요' : '' }, { col: COL('고른 방울 색', sc), val: cols[i], say: '' });
   return st; };   // 🎨 색 리본을 손으로 (빨리 칠하기 대신)
 const LANE = (sc, nm) => () => { const r = root(sc); if (!r) return null; const row = [...r.querySelectorAll('.myrow')].find(e => vis(e) && norm(e.querySelector('b').textContent).includes(norm(nm))); return row && row.querySelector('canvas'); };
-const CURVE = (sc, n = 0) => IN(sc, 'canvas.curve', n), EASEL = () => { const h3 = [...document.querySelectorAll('#right h3')].find(e => e.textContent.includes('오는 길')); return h3 && h3.nextElementSibling; };
+const CURVE = (sc, n = 0) => IN(sc, 'canvas.curve', n), EASEL = () => { const h3 = [...ROOT.querySelectorAll('#right h3')].find(e => e.textContent.includes('오는 길')); return h3 && h3.nextElementSibling; };
 const crv = (f, n = 16) => wave(n, u => [u, clamp(f(u), .02, .98)]);   // 줄 위를 긋는 손 (화면 y 비율)
 const lanePts = (f, lo, hi) => wave(16, u => [u, clamp(1 - (f(u) - lo) / (hi - lo), .01, .99)]);
 const HUMP = sc => ({ cv: CURVE(sc), pts: () => crv(u => 1 - Math.max(0, Math.sin(u * TAU)) * .95), say: '진하기 줄을 볼록하게 그어요 = 하나씩 반짝' });
@@ -1755,7 +1438,7 @@ function trUi() {
   d.innerHTML = `<div id="trCur" class="pt-cur"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
     <div id="trBub" class="pt-bub"></div><div id="trRing" class="pt-ring"></div>
     <div id="trBar" class="pt-bar"><b id="trT"></b><span id="trN"></span><button data-tr="play">멈춤</button><button data-tr="next" title="다음 한 걸음">한 걸음</button><button data-tr="again" title="처음부터">처음부터</button><button data-tr="slow" title="느리게">느리게</button><button data-tr="fast" title="빠르게">빠르게</button><button data-tr="follow" title="반짝이는 곳을 내가 눌러요">따라 하기</button><button data-tr="stop">끝내기</button></div>`;
-  document.body.appendChild(d);
+  ROOT.appendChild(d);
   $('#trBar').onclick = e => { const b = e.target.closest('[data-tr]'); if (!b) return; const k = b.dataset.tr;
     if (k === 'play') { TR.pause = !TR.pause; b.textContent = TR.pause ? '계속' : '멈춤'; } if (k === 'next') { TR.pause = true; TR.step = true; $('#trBar [data-tr="play"]').textContent = '계속'; }
     if (k === 'again') trRestart(); if (k === 'slow') TR.speed = Math.max(.4, TR.speed / 1.5); if (k === 'fast') TR.speed = Math.min(4, TR.speed * 1.5);
@@ -1804,7 +1487,7 @@ async function trPlay(ex) {
 }
 function trAsk() {
   const m = document.createElement('div'); m.className = 'pt-done'; m.id = 'trDone'; const bar = $('#trBar'); if (bar) bar.style.display = 'none';
-  m.innerHTML = `<b>완성!</b><small>${EXAMPLES[TR.ex.k][0]}</small><button data-td="close">닫기</button><button data-td="again">다시 보기</button><button data-td="more">다른 예시</button>`; document.body.appendChild(m);
+  m.innerHTML = `<b>완성!</b><small>${EXAMPLES[TR.ex.k][0]}</small><button data-td="close">닫기</button><button data-td="again">다시 보기</button><button data-td="more">다른 예시</button>`; ROOT.appendChild(m);
   m.onclick = e => { const b = e.target.closest('[data-td]'); if (!b) return; m.remove(); if (bar) bar.style.display = ''; const k = b.dataset.td; if (k === 'close') trFinish(); if (k === 'again') trRestart(); if (k === 'more') { trFinish(); trOpen(); } };
 }
 function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음처럼
@@ -1819,7 +1502,7 @@ function trFinish() { TR.run++; const d = $('#trDone'); if (d) d.remove(); const
 function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
   const old = $('#trPick'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'trPick'; m.className = 'pt-no';
   m.innerHTML = `<div class="tr-box"><button class="tr-x">✕</button><h3>${APPB() ? '🎓 예시 보기' : '예시 구경하기'} <em>누르면 마우스가 움직이며 처음부터 만들어요 · 지금 작업은 그대로 두고 연습 종이에서</em></h3><div class="pt-cards" id="trCards"></div><p class="pt-tip">멈춤 · 한 걸음씩 · 느리게 · 빠르게 · 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
-  document.body.appendChild(m); const box = m.querySelector('#trCards');
+  ROOT.appendChild(m); const box = m.querySelector('#trCards');
   const live = [];   // 🎞 미리보기 = 움직여요 (도련 12-14 '예시 보기가 안 움직여') · 창이 닫히면 멈춰요
   TOURS.forEach((ex, i) => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);
     const used = [...new Set(P.layers.map(l => TYPE_N[l.type]))];
@@ -1844,5 +1527,7 @@ const EX_DATA = {
   jelly: {"v":1,"dur":2.4,"fps":24,"loop":true,"bg":"check","layers":[{"id":"jelly1","name":"픽셀 그림","type":"pixel","vis":true,"t0":0,"t1":2.4,"x":256,"y":256,"s":22,"r":0,"o":70,"keys":{},"look":{"blend":"source-over","outline":{"on":false,"w":6,"c":"#ffffff"},"shadow":{"on":false,"x":4,"y":6,"b":8,"c":"#6b3a4a","a":35},"glow":{"on":false,"b":16,"c":"#ffd0e4","a":90},"fx":[]},"my":{"dx":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"dy":[0,-1.3,-2.6,-3.8,-5,-6.1,-7.1,-7.9,-8.7,-9.2,-9.7,-9.9,-10,-9.9,-9.7,-9.2,-8.7,-7.9,-7.1,-6.1,-5,-3.8,-2.6,-1.3,0,1.3,2.6,3.8,5,6.1,7.1,7.9,8.7,9.2,9.7,9.9,10,9.9,9.7,9.2,8.7,7.9,7.1,6.1,5,3.8,2.6,1.3],"rot":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"sc":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"sq":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"fp":[99.9,99.1,96.6,92.4,86.6,79.3,70.7,60.9,50,38.3,25.9,13.1,0,-13.1,-25.9,-38.3,-50,-60.9,-70.7,-79.3,-86.6,-92.4,-96.6,-99.1,-99.9,-99.1,-96.6,-92.4,-86.6,-79.3,-70.7,-60.9,-50,-38.3,-25.9,-13.1,0,13.1,25.9,38.3,50,60.9,70.7,79.3,86.6,92.4,96.6,99.1]},"move":{"ein":null,"eout":null},"clip":false,"lock":false,"depth":0,"flt":{},"scat":{"n":18,"w":460,"h":460,"s0":60,"s1":140,"rot":25,"seed":1,"desync":true},"px":{"w":8,"h":8,"d":["","#ff7aa6","#ff7aa6","","","#ff7aa6","#ff7aa6","","#ff7aa6","#ffc2d6","#ffc2d6","#ff7aa6","#ff7aa6","#ffc2d6","#ffc2d6","#ff7aa6","#ff7aa6","#ffc2d6","#ffffff","#ffc2d6","#ffc2d6","#ffc2d6","#ffc2d6","#ff7aa6","#ff7aa6","#ffc2d6","#ffc2d6","#ffc2d6","#ffc2d6","#ffc2d6","#ffc2d6","#ff7aa6","","#ff7aa6","#ffc2d6","#ffc2d6","#ffc2d6","#ffc2d6","#ff7aa6","","","","#ff7aa6","#ffc2d6","#ffc2d6","#ff7aa6","","","","","","#ff7aa6","#ff7aa6","","","","","","","","","","",""]}},{"id":"jelly2","name":"그라데이션","type":"grad","vis":true,"t0":0,"t1":2.4,"x":256,"y":256,"s":100,"r":0,"o":100,"keys":{},"look":{"blend":"source-over","outline":{"on":false,"w":6,"c":"#ffffff"},"shadow":{"on":true,"x":4,"y":6,"b":8,"c":"#6b3a4a","a":35},"glow":{"on":false,"b":16,"c":"#ffd0e4","a":90},"fx":[{"k":"my","a":70,"mode":"source-atop","tile":null,"lay":"grid","ts":20,"cnt":24,"seed":3,"cm":"rib","cols":[{"p":0,"c":"#ff7aa6"},{"p":1,"c":"#c9a8ff"}],"bw":120,"hard":false,"one":true,"pos":0.8,"ang":90,"n":0,"op":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"edge":0,"bl":0,"wv":{"k":"warp","dir":"y","prof":[0,0.131,0.259,0.383,0.5,0.609,0.707,0.793,0.866,0.924,0.966,0.991,1,0.991,0.966,0.924,0.866,0.793,0.707,0.609,0.5,0.383,0.259,0.131,0,-0.131,-0.259,-0.383,-0.5,-0.609,-0.707,-0.793,-0.866,-0.924,-0.966,-0.991,-1,-0.991,-0.966,-0.924,-0.866,-0.793,-0.707,-0.609,-0.5,-0.383,-0.259,-0.131],"amp":6,"rep":1,"n":1,"steps":0,"jit":false,"on":true},"lt":{"on":false,"x":0.32,"y":0.28,"r":0.3,"soft":70,"c":"#ffffff","pth":null,"sx":1,"rot":0}},{"k":"my","a":100,"mode":"source-atop","tile":{"w":8,"h":8,"d":["","","#ffffff","#ffffff","#ffffff","","","","","#ffffff","","","","#ffffff","","","#ffffff","","","","","","#ffffff","","#ffffff","","","","","","#ffffff","","#ffffff","","","","","","#ffffff","","","#ffffff","","","","#ffffff","","","","","#ffffff","#ffffff","#ffffff","","","","","","","","","","",""]},"lay":"scatter","ts":14,"cnt":10,"seed":3,"cm":"own","cols":[{"p":0,"c":"#ff9bb9"},{"p":1,"c":"#c9a8ff"}],"bw":120,"hard":false,"one":false,"pos":0.5,"ang":-90,"n":1,"op":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"edge":0,"bl":0,"wv":{"k":"warp","dir":"y","prof":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"amp":6,"rep":2,"n":1,"steps":0,"jit":false,"on":false},"lt":{"on":false,"x":0.32,"y":0.28,"r":0.3,"soft":70,"c":"#ffffff","pth":null,"sx":1,"rot":0}},{"k":"my","a":100,"mode":"source-atop","tile":null,"lay":"grid","ts":20,"cnt":24,"seed":3,"cm":"rib","cols":[{"p":0,"c":"#ffffff"},{"p":1,"c":"#ffffff"}],"bw":120,"hard":false,"one":false,"pos":0.5,"ang":30,"n":0,"op":[0.35,0.485,0.614,0.732,0.833,0.913,0.968,0.996,0.996,0.968,0.913,0.833,0.732,0.614,0.485,0.35],"edge":10,"bl":0,"wv":{"k":"warp","dir":"y","prof":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"amp":6,"rep":2,"n":1,"steps":0,"jit":false,"on":false},"lt":{"on":false,"x":0.32,"y":0.28,"r":0.3,"soft":70,"c":"#ffffff","pth":null,"sx":1,"rot":0}},{"k":"my","a":100,"mode":"source-atop","tile":null,"lay":"grid","ts":20,"cnt":24,"seed":3,"cm":"off","cols":[{"p":0,"c":"#ff9bb9"},{"p":1,"c":"#c9a8ff"}],"bw":120,"hard":false,"one":false,"pos":0.5,"ang":30,"n":0,"op":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"edge":0,"bl":0,"wv":{"k":"warp","dir":"y","prof":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"amp":6,"rep":2,"n":1,"steps":0,"jit":false,"on":false},"lt":{"on":true,"x":0.32,"y":0.28,"r":0.3,"soft":70,"c":"#ffffff","pth":null,"sx":1.8,"rot":-30}}]},"my":{"dx":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"dy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rot":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"sc":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"sq":[0,1.6,3,4.2,5.2,5.8,6,5.8,5.2,4.2,3,1.6,0,-1.6,-3,-4.2,-5.2,-5.8,-6,-5.8,-5.2,-4.2,-3,-1.6,0,1.6,3,4.2,5.2,5.8,6,5.8,5.2,4.2,3,1.6,0,-1.6,-3,-4.2,-5.2,-5.8,-6,-5.8,-5.2,-4.2,-3,-1.6],"fp":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]},"move":{"ein":null,"eout":null},"clip":false,"lock":false,"depth":0,"flt":{},"scat":{"n":1,"w":320,"h":220,"s0":60,"s1":120,"rot":30,"seed":1,"desync":true},"gr":{"kind":"radial","cols":[{"p":0,"c":"#ffd1e1"},{"p":0.5,"c":"#e2457b"},{"p":1,"c":"#8fd0ff"},{"p":0.5,"c":"#ff9bb9"}],"ang":30,"n":0,"w":230,"h":230,"r":120}},{"id":"jelly3","name":"글자","type":"text","vis":true,"t0":0,"t1":2.4,"x":256,"y":256,"s":100,"r":0,"o":75,"keys":{},"look":{"blend":"source-over","outline":{"on":false,"w":6,"c":"#ffffff"},"shadow":{"on":false,"x":4,"y":6,"b":8,"c":"#6b3a4a","a":35},"glow":{"on":false,"b":16,"c":"#ffd0e4","a":90},"fx":[]},"my":{"dx":[30,29.7,29,27.7,26,23.8,21.2,18.3,15,11.5,7.8,3.9,0,-3.9,-7.8,-11.5,-15,-18.3,-21.2,-23.8,-26,-27.7,-29,-29.7,-30,-29.7,-29,-27.7,-26,-23.8,-21.2,-18.3,-15,-11.5,-7.8,-3.9,0,3.9,7.8,11.5,15,18.3,21.2,23.8,26,27.7,29,29.7],"dy":[0,1.7,3.4,5,6.5,7.9,9.2,10.3,11.3,12,12.6,12.9,13,12.9,12.6,12,11.3,10.3,9.2,7.9,6.5,5,3.4,1.7,0,-1.7,-3.4,-5,-6.5,-7.9,-9.2,-10.3,-11.3,-12,-12.6,-12.9,-13,-12.9,-12.6,-12,-11.3,-10.3,-9.2,-7.9,-6.5,-5,-3.4,-1.7],"rot":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"sc":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"sq":[0,1.6,3,4.2,5.2,5.8,6,5.8,5.2,4.2,3,1.6,0,-1.6,-3,-4.2,-5.2,-5.8,-6,-5.8,-5.2,-4.2,-3,-1.6,0,1.6,3,4.2,5.2,5.8,6,5.8,5.2,4.2,3,1.6,0,-1.6,-3,-4.2,-5.2,-5.8,-6,-5.8,-5.2,-4.2,-3,-1.6],"fp":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]},"move":{"ein":null,"eout":null},"clip":true,"lock":false,"depth":0,"flt":{},"scat":{"n":1,"w":320,"h":220,"s0":60,"s1":120,"rot":30,"seed":1,"desync":true},"txt":{"s":"말랑","size":70,"font":"round","c":"#ffffff","b":true}}]}
 };
 init();
-</script>
-</body></html>
+
+window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
+}
+})();

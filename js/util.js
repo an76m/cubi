@@ -80,6 +80,7 @@ const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).pa
    - 새 방 = JS_LAZY 한 줄 + JS_GO 한 줄 + index.html 은 <script> 대신 keepFiles 에 */
 const JS_LAZY = {
     paint: ['paperview', 'padpaint', 'padtourview', 'padtour'],                  // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌) · 🎓 따라 보기
+    motion: ['motion'],                                                          // 🎬 그림판 모션 칸 (같은 페이지 · 1821 · 그림판 열면 잠시 뒤 미리)
     trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
     puppet: ['puppet'],                                                          // 🎭 인형극
     charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기 · ✨ 셰이더 스티커

@@ -75,7 +75,7 @@ html.an .pc-hint, html.an .pc-tipnote { background: var(--an-cr) !important; bor
 html.an .pc-x { background: var(--an-cr) !important; border: 1.4px solid var(--an-ol) !important; box-shadow: none !important; color: #e07595 !important; }
 
 /* 🔘 버튼 그림자는 모두 없음 (도련 10-28) */
-html.an button:not(.desk-item):not(.gf-btn), html.an .btn, html.an [role="button"] { box-shadow: none !important; }
+html.an button:not(.desk-item):not(.gf-btn):not(#moRoot *), html.an .btn, html.an [role="button"]:not(#moRoot *) { box-shadow: none !important; }   /* 🎬 모션 칸 (#moRoot · 1821 같은 페이지) 은 빼요 = 예전 따로 화면일 때 모양 그대로 */
 html.an .modal .ab-tabs button.on { box-shadow: 0 0 0 1.5px var(--an-pkl) !important; }
 /* 버튼 안쪽 흰 점선 · 테두리 점선도 없음 (모든 창) */
 html.an .btn::before, html.an #customAlertConfirmBtn::before, html.an .btn-primary::before { display: none !important; }

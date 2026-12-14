@@ -71,7 +71,7 @@
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
         const pop = $('ppPop'); if (pop) pop.remove();
-        const mo = $('ppMo'); if (mo) { mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); mo.remove(); } P.mo = false;   // 🎬 모션 판도 닫아요
+        const mo = $('moRoot'); if (mo) { mo.hidden = true; if (mo.parentElement) mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); } P.mo = false;   // 🎬 모션 칸도 닫아요 (모션은 이 기기에 저절로 기억 · 다음에 그대로)
     }
     const ppDirty = () => !!(P.on && P.dirty);
     async function ppDiscard() {                                              // 🗑 나갈 때 '지우기' : 자동 임시보관을 멈추고 (저장 중이면 끝날 때까지 기다려요 · 그다음 지워야 다시 안 생겨요)
@@ -338,22 +338,21 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppFlS').onclick = e => { const f = e.target.closest('[data-fx]'); if (f) { flAct(f.dataset.fx); return; } const b = e.target.closest('[data-s]'); if (b) shapeAct(b.dataset.s); };
     }
     function modeBtns() { document.querySelectorAll('#ppBarX [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (P.mo ? 'mo' : P.mode))); }
-    function moShow(on) {                                                       // 🎬 모션 = 그림판 위 막대 벡터와 CSS 사이 (도련 12-14 · 시안 D) : motion.html 을 세 칸 위에 덮어 보여요 · 그림판 그림 · 레이어는 그대로 (P.mode 안 바꿔요)
-        on = !!on; if (!P.o || (!on && !P.mo)) return; P.mo = on; const body = P.o.L.parentElement; let f = $('ppMo');
-        if (on && !f) f = moMake();
-        if (f && on && f.hidden) { f.style.opacity = '0'; f.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = ''; })); } else if (f) f.hidden = !on;   // 보일 때 자리 잡는 한 틀은 가려요 (깜박임 없게)
-        body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on);
-        if (on) { commitFloat(); penEnd(); moSync(); } modeBtns();
+    function moShow(on) {                                                       // 🎬 모션 = 그림판 위 막대 벡터와 CSS 사이 (도련 12-14) : js/motion.js 가 세 칸 자리에 #moRoot 를 덮어요 (같은 페이지 · 1821 부터 iframe 아님) · 그림판 그림 · 레이어는 그대로 (P.mode 안 바꿔요)
+        on = !!on; if (!P.o || (!on && !P.mo)) return; P.mo = on; const body = P.o.L.parentElement;
+        body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on); modeBtns();
+        if (!on) { const r = $('moRoot'); if (r) r.hidden = true; return; }
+        commitFloat(); penEnd();
+        moMake().then(r => { if (!r || !P.mo) return; if (r.hidden) { r.style.opacity = '0'; r.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { r.style.opacity = ''; })); } moSync(); })   // 보일 때 자리 잡는 한 틀은 가려요
+            .catch(() => { P.mo = false; body.classList.remove('pp-mo-on'); if (ws) ws.classList.remove('pp-mo-on'); modeBtns(); say('🎬 모션을 불러오지 못했어요 · 다시 눌러 보세요'); });
     }
-    // 🎬 motion.html 미리 불러 두기 (도련 12-14 '모션 누르면 새로 불러오듯 깜박') : 그림판을 열고 잠시 뒤 숨긴 채로 불러요 → 모션을 누르면 바로 보여요
-    // 🔢 motion.html 주소 : PC 올리기(stamp.js)가 지문을 찍어 줘요 · 아직 0 이면 앱 버전 V 를 붙여 새것 (12-14 '예시 보기가 안 움직여' = 예전 motion.html 이 남아 있었어요)
-    function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs') && !$('ppMo')) moMake(); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
+    // 🎬 모션 미리 불러 두기 (도련 12-14 '모션 누르면 새로 불러오듯 깜박') : 그림판을 열고 잠시 뒤 js/motion.js 를 읽고 숨긴 채 만들어 둬요 → 모션을 누르면 칸만 바뀌어요
+    function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs')) moMake().catch(() => {}); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
     function moMake() {
-        const body = P.o && P.o.L.parentElement; if (!body) return null; let f = $('ppMo'); if (f) return f;
-        f = document.createElement('iframe'); f.id = 'ppMo'; f.className = 'pp-mo'; f.title = '🎬 모션'; f.hidden = true; f.addEventListener('load', moSync);
-        const MV = 'motion.html?v=0'; f.src = /v=0$/.test(MV) ? MV + '&b=' + (window.V || Date.now()) : MV; body.appendChild(f); return f;
+        const body = P.o && P.o.L.parentElement; if (!body) return Promise.resolve(null);
+        return (window.moBoot ? Promise.resolve() : jsNeed('motion')).then(() => { const had = $('moRoot'); const r = window.moBoot(body); if (!had && !P.mo) r.hidden = true; return r; });
     }
-    function moApi() { const f = $('ppMo'); try { return f && f.contentWindow && f.contentWindow.moApp; } catch (e) { return null; } }   // 🎬 모션 칸 안 (motion.html window.moApp)
+    function moApi() { return $('moRoot') && window.moApp || null; }          // 🎬 모션 칸 안 (js/motion.js window.moApp)
     function moSync() { const A = P.mo && moApi(); if (!A || !P.o) return; const pp = P.layers.find(l => l.type === 'paper'), pk = pp ? JSON.stringify(pp.mk) + P.W + 'x' + P.H + pp.op + pp.vis : '';   // 🧵 종이 = 그림판 종이 레이어 그대로 (도련 12-14 '모션은 종이가 왜 달라?')
         if (pk !== P.moPk) { P.moPk = pk; P.moPaper = pp && pp.vis && pp.cv ? pp.cv.toDataURL('image/png') : ''; P.moPop = pp ? pp.op : 1; }
         const E = P.o.R.querySelector('.pp-end'), endh = E ? Math.max(0, P.o.R.getBoundingClientRect().bottom - E.getBoundingClientRect().top) : 0;   // 끝 단추 자리 = 모션 오른쪽 칸이 비워 둬요

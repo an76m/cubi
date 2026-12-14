@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/paperview.js
    🧻 그림판 종이 보기 한 벌 (도련 12-14 '겉모습뿐 아니라 내부 기능도 통일')
-   - 쓰는 곳 = 🎨 그림판 js/padpaint.js (픽셀 · 벡터 · CSS · SVG) + 🎬 모션 motion.html (앱 안) — 둘 다 이 파일 하나로 움직여요
+   - 쓰는 곳 = 🎨 그림판 js/padpaint.js (픽셀 · 벡터 · CSS · SVG) + 🎬 모션 js/motion.js (같은 페이지 · 1821) — 둘 다 이 파일 하나로 움직여요
    - 보기 V = { W, H (종이 css 크기) · base (맞춤 배율) · z (확대 · base 에 곱해요) · px, py (판 안 종이 왼쪽 위) · rot (돌림 · 라디안) }
      → 종이 transform = translate(px,py) · 종이 가운데 기준 rotate(rot) · scale(base × z)
    - 손 : 🖱 휠 = 그 자리 확대 · 🖱 가운데 단추 끌기 = 옮기기 · ✋ 손바닥 (또는 스페이스 누른 채) 끌기 = 옮기기

@@ -446,10 +446,9 @@
 #tbWs.tb-paint .pp-lyb button { padding: 7px 6px; white-space: nowrap; font-size: 11px; }
 #tbWs.tb-paint #tbWsR, #tbWs.tb-paint #tbWsL { word-break: keep-all; }
 #tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* ⏻ 전원 · 💗 지갑 (늘 떠 있어요) 위에서 끝나요 · 넘치면 칸 안에서 내려 봐요 */
-/* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · moSync · motion.html moApp) : 세 칸 위에 덮어요 · 위 막대는 그대로 (예시 보기 · ↶ ↷ = 모션으로 · 규격 = 모션 종이도 같이) · 칸 끌기 손잡이 (.pp-rsz z 6) 가 모션 위에 떠요 */
-.pp-mo-on.shm-body, .shm-body:has(> .pp-mo) { position: relative; }
-.pp-mo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff3f6; z-index: 5; transition: opacity .12s; }
-.pp-mo[hidden] { display: none; }
+/* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · moSync · js/motion.js moApp) : 세 칸 위에 덮어요 · 위 막대는 그대로 (예시 보기 · ↶ ↷ = 모션으로 · 규격 = 모션 종이도 같이) · 칸 끌기 손잡이 (.pp-rsz z 6) 가 모션 위에 떠요 */
+.pp-mo-on.shm-body, .shm-body:has(> #moRoot) { position: relative; }
+#moRoot { background: #fff3f6; transition: opacity .12s; }   /* 🎬 모션 칸 = js/motion.js · 자리 · 모양 = css/motion.css (1821 부터 같은 페이지) */
 .phw .pp-mode [data-m="mo"] { display: none; }   /* 📱 폰은 아직 (모션 화면이 넓어요) */
 
 /* 🗂️ 오른쪽 = 탭 없이 한 칸 (도련 12-14 '레이어 · 고른 레이어 · 칼선 · 완성 합쳐줘 · 카테고리로 나눌 필요 없을 것 같아' · js/padpaint.js rTab) : 레이어 → 고른 레이어 (블록 = 기능 + 레이어 설정) → 칼선 · 완성 · 사이 = 점선 */
@@ -474,5 +473,5 @@
 #tbWs.tb-paint .shm-x { margin-left: auto; }
 #tbWs.tb-paint .pp-barx { overflow-x: auto; scrollbar-width: none; } #tbWs.tb-paint .pp-barx::-webkit-scrollbar { display: none; } #tbWs.tb-paint .pp-barx > * { flex: none; }   /* 좁은 화면 (아이패드) = 막대 안에서 옆으로 밀어 봐요 · ✕ 와 안 겹쳐요 */
 @media (max-width: 1300px) { #tbWs.tb-paint .pp-barx { gap: 5px; } #tbWs.tb-paint .pp-mode button { padding: 6px 7px; font-size: 13px; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 8px; font-size: 12.5px; } #tbWs.tb-paint .shm-sign { padding: 8px 9px; } }   /* 아이패드 가로 (1180 ~ 1300) = 한 줄에 다 (12-14) */
-/* 🎬 모션 칸에서도 그림판 💾 임시보관 · ✅ 도안완료 그대로 = 모션 판 (iframe z 5) 위로 (12-14 하나로 2단계 · motion.html 은 그 자리를 비워요 --endh) */
+/* 🎬 모션 칸에서도 그림판 💾 임시보관 · ✅ 도안완료 그대로 = 모션 칸 (#moRoot z 5) 위로 (12-14 하나로 2단계 · motion.html 은 그 자리를 비워요 --endh) */
 #tbWs.pp-mo-on #tbWsR .pp-end, #tbWs.pp-mo-on #tbWsR .pp-tmpt, #tbWs.pp-mo-on #tbWsR .pp-endt { position: relative; z-index: 7; }

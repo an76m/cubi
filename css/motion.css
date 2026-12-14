@@ -1,0 +1,250 @@
+/* 말랑달콤 다이어리 - css/motion.css
+   🎬 그림판 모션 칸 (도련 12-15 '모션도 다른 칸처럼 칸만 바뀌게') = 예전 motion.html (따로 된 화면 · iframe) 의 모양을 #moRoot 안에만 · 만든 곳 = js/motion.js
+   ⚠ 관리센터 도구/시험도구/모션.html 은 따로 (건드리지 않아요) */
+#moRoot{position:absolute;inset:0;z-index:5;overflow:hidden;--deep:initial;--line:initial;--muted:initial;--lw:initial;--rw:initial}#moRoot[hidden]{display:none!important}   /* --deep · --line · --muted = 예전처럼 없음 (앱 :root 값이 스며들지 않게) */
+
+/* ── 🎀 모양 (도련 12-14 시안 A3 구조 · 왼쪽 = 층 만들기 7개 늘 보임 · 오른쪽 떠 있는 = 보기 도구 · 시안_층만들기늘밖에) · 🎨 화면 색 4가지 = body 의 ui-a · ui-b · ui-c · ui-d (도련 12-14 '시안 톤 4개 중 고르기' · 이 브라우저에 기억 malang_fxlab_ui) */
+html #moRoot.ui-a{--bg:#f8f4f1;--hd:rgba(255,255,255,.72);--pn:#fff;--pn2:#fff;--fl:rgba(255,255,255,.85);--flb:#fff;--ink:#3a2e33;--tx2:#6f5f67;--mu:#a1919a;--mu2:#9c8aa0;--ln:#efe5e1;--ln2:#e6d9d4;--sep:#f3ebe8;--soft:#f6f0ee;--hov:#f3ece9;--ac:#d9708f;--ac2:#fbeef2;--ac3:#f4d3dd;--act:#fff;--dk:#3a2e33;--dkt:#fff;--tabbg:#f3ece9;--sel:#fff;--selt:#3a2e33;--trk:#f0e6e3;--pink:#f1a9bf;--lane:#faf6f5;--sh:110,60,90;--tip:rgba(58,46,51,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
+html #moRoot.ui-e{--bg:radial-gradient(1200px 700px at 30% 20%,#fde9f1,transparent),radial-gradient(900px 600px at 85% 80%,#e9e3fb,transparent),#f7f2f6;--hd:rgba(255,248,251,.85);--pn:#fff;--pn2:#fff;--fl:rgba(255,255,255,.8);--flb:#fff;--ink:#3a2e40;--tx2:#6f5f67;--mu:#a1919a;--mu2:#9c8aa0;--ln:#efe5e1;--ln2:#eadde3;--sep:#f3ebe8;--soft:#f6f0ee;--hov:#f6eef3;--ac:#d9708f;--ac2:#fbeef2;--ac3:#f4d3dd;--act:#fff;--dk:#3a2e40;--dkt:#fff;--tabbg:rgba(255,255,255,.75);--sel:#3a2e40;--selt:#fff;--trk:#efe3ea;--pink:#f1a9bf;--lane:#fbf7f8;--sh:110,60,110;--tip:rgba(58,46,64,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
+html #moRoot.ui-e .steps{border:1px solid #fff;border-radius:18px;padding:5px;box-shadow:0 12px 30px -16px rgba(110,60,110,.3)}html #moRoot.ui-e .steps button{border-radius:13px}html #moRoot.ui-e .steps button.on{box-shadow:none}
+html #moRoot.ui-f{--bg:radial-gradient(1200px 700px at 30% 20%,#fde9f1,transparent),radial-gradient(900px 600px at 85% 80%,#e9e3fb,transparent),#f7f2f6;--hd:rgba(255,246,250,.55);--pn:rgba(255,250,253,.5);--pn2:rgba(255,255,255,.78);--fl:rgba(255,255,255,.72);--flb:rgba(255,255,255,.9);--ink:#3a2e40;--tx2:#6f5f67;--mu:#a593a8;--mu2:#9c8aa0;--ln:rgba(217,112,143,.14);--ln2:rgba(217,112,143,.22);--sep:rgba(217,112,143,.1);--soft:rgba(255,255,255,.62);--hov:rgba(255,255,255,.75);--ac:#d9708f;--ac2:rgba(251,230,238,.85);--ac3:#f4d3dd;--act:#fff;--dk:#3a2e40;--dkt:#fff;--tabbg:rgba(255,255,255,.6);--sel:#3a2e40;--selt:#fff;--trk:rgba(217,112,143,.16);--pink:#f1a9bf;--lane:rgba(255,255,255,.45);--sh:110,60,110;--tip:rgba(58,46,64,.94);--logo:linear-gradient(135deg,#f6b5c8,#b9a5e6)}
+html #moRoot.ui-f{background-attachment:fixed}html #moRoot.ui-f .steps{border:1px solid #fff;border-radius:18px;padding:5px;box-shadow:0 12px 30px -16px rgba(110,60,110,.3)}html #moRoot.ui-f .steps button{border-radius:13px}html #moRoot.ui-f .steps button.on{box-shadow:none}
+html #moRoot.ui-f .menu,html #moRoot.ui-f .tr-box{background:rgba(255,252,254,.96)}html #moRoot.ui-f .right,html #moRoot.ui-f .bottom,html #moRoot.ui-f header{backdrop-filter:blur(20px) saturate(1.2)}
+html #moRoot.ui-b{--bg:linear-gradient(135deg,#efe9fb,#fbeef5 60%,#eaf1fb);--hd:rgba(255,255,255,.55);--pn:rgba(255,255,255,.66);--pn2:rgba(255,255,255,.85);--fl:rgba(255,255,255,.7);--flb:rgba(255,255,255,.9);--ink:#3a3150;--tx2:#6c6386;--mu:#9a90b3;--mu2:#9a90b3;--ln:rgba(160,140,200,.18);--ln2:rgba(160,140,200,.3);--sep:rgba(160,140,200,.14);--soft:rgba(240,236,252,.85);--hov:rgba(239,234,252,.9);--ac:#8f7ad6;--ac2:#efeafc;--ac3:#d9cff5;--act:#fff;--dk:linear-gradient(135deg,#a995e6,#e59ac0);--dkt:#fff;--tabbg:rgba(255,255,255,.6);--sel:#fff;--selt:#3a3150;--trk:#e7e1f6;--pink:#c6b6f3;--lane:rgba(240,236,252,.55);--sh:90,70,150;--tip:rgba(58,49,80,.94);--logo:linear-gradient(135deg,#c6b6f3,#f2b3cf)}
+html #moRoot.ui-c{--bg:#f3ede4;--hd:#fbf8f3;--pn:#fbf8f3;--pn2:#fffdf9;--fl:rgba(251,248,243,.92);--flb:#e6ddd0;--ink:#4a3f36;--tx2:#7a6a5c;--mu:#a59684;--mu2:#a59684;--ln:#e6ddd0;--ln2:#dacfbf;--sep:#ebe3d7;--soft:#efe7dc;--hov:#efe7dc;--ac:#c08a6a;--ac2:#f4e9df;--ac3:#e7d3c3;--act:#fff;--dk:#4a3f36;--dkt:#fff;--tabbg:transparent;--sel:transparent;--selt:#4a3f36;--trk:#e8dfd2;--pink:#d9b39a;--lane:#f7f2ea;--sh:80,50,30;--tip:rgba(74,63,54,.94);--logo:#c08a6a}
+html #moRoot.ui-d{--bg:#1d1820;--hd:#221d25;--pn:#252028;--pn2:#2a242d;--fl:rgba(42,36,45,.92);--flb:#342c37;--ink:#f2e8ec;--tx2:#c9bcc6;--mu:#9c8f9f;--mu2:#a596a6;--ln:#342c37;--ln2:#43394a;--sep:#2f2832;--soft:#2f2832;--hov:#3a3140;--ac:#f0a3b8;--ac2:#3a2a33;--ac3:#5a3e4b;--act:#2a1d24;--dk:linear-gradient(135deg,#f0c3a8,#e7a0b4);--dkt:#2a1d24;--tabbg:#2a242d;--sel:#3a3140;--selt:#fff;--trk:#3a3140;--pink:#c98ca0;--lane:#29232c;--sh:0,0,0;--tip:rgba(242,232,236,.95);--logo:linear-gradient(135deg,#f0c3a8,#e7a0b4)}
+#moRoot{--mint:#7fdcc0;--sky:#8fd0ff;--lemon:#ffe27a;--lav:#c9a8ff}
+#moRoot,#moRoot *{box-sizing:border-box}
+#moRoot [hidden]{display:none!important}
+#moRoot{height:100%}
+#moRoot{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Pretendard,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em;display:grid;grid-template-rows:64px minmax(0,1fr) auto;user-select:none;overflow:hidden}
+#moRoot svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+#moRoot button{font:inherit;color:inherit}
+#moRoot .sp{flex:1}
+#moRoot header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;background:var(--hd);box-shadow:0 1px 0 var(--ln),0 8px 24px -18px rgba(var(--sh),.35);position:relative;z-index:6}
+#moRoot .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;white-space:nowrap}#moRoot .logo i{width:24px;height:24px;border-radius:8px;background:var(--logo)}#moRoot .logo small{font-weight:500;color:var(--mu);font-size:11px}
+#moRoot .steps{display:flex;gap:2px;background:var(--tabbg);border-radius:14px;padding:4px}
+#moRoot .steps button{border:0;background:none;cursor:pointer;padding:8px 18px;border-radius:10px;color:var(--mu2);font-weight:500;white-space:nowrap}
+#moRoot .steps button:hover{color:var(--ink)}#moRoot .steps button.on{background:var(--sel);color:var(--selt);box-shadow:0 1px 3px rgba(var(--sh),.14)}
+#moRoot .hr{display:flex;align-items:center;gap:4px;justify-content:flex-end;position:relative}
+#moRoot .hbtn{height:32px;border-radius:10px;border:1px solid var(--ln2);background:var(--pn2);color:var(--tx2);padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+#moRoot .ibt{width:32px;height:32px;border-radius:9px;border:0;background:none;color:var(--mu2);display:grid;place-items:center;cursor:pointer;flex:none}
+#moRoot .hbtn:hover,#moRoot .ibt:hover{background:var(--hov);color:var(--ink)}
+#moRoot .hsep{width:1px;height:16px;background:var(--ln2);margin:0 4px;flex:none}
+#moRoot .menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--pn);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:16px;padding:8px;box-shadow:0 20px 50px -18px rgba(var(--sh),.4);z-index:30;min-width:250px}
+html #moRoot.ui-b .menu,html #moRoot.ui-b .menu h6{margin:10px 10px 4px;font-size:11px;color:var(--mu);font-weight:500}
+#moRoot .menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
+#moRoot .menu button:hover{background:var(--ac2)}
+#moRoot .menu .lead{background:var(--ac2);color:var(--ac);font-weight:600}#moRoot .menu .lead small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+#moRoot .menu button.on{color:var(--ac);font-weight:600}
+#moRoot .uip{display:flex;gap:3px;flex:none}#moRoot .uip i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+#moRoot main{display:grid;grid-template-columns:92px minmax(0,1fr) 330px;min-height:0}
+#moRoot .rail{display:flex;align-items:center;justify-content:center;min-height:0}
+#moRoot .railc{background:var(--fl);backdrop-filter:blur(12px);border:1px solid var(--flb);border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 36px -16px rgba(var(--sh),.3)}
+#moRoot .railc button{width:42px;height:42px;border-radius:14px;border:0;background:none;color:var(--mu2);display:grid;place-items:center;cursor:pointer;position:relative}
+#moRoot .railc button:hover{background:var(--hov);color:var(--ink)}#moRoot .railc button.on{background:var(--ac2);color:var(--ac)}#moRoot .railc button:disabled{opacity:.3;cursor:default;background:none}
+#moRoot .railc button .ud{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#6fcfae;box-shadow:0 0 0 2px var(--pn2)}
+#moRoot .addc{padding:8px 6px;gap:2px}#moRoot .addh{font-size:10px;color:var(--mu);text-align:center;margin:2px 0 4px;font-weight:600}
+#moRoot .railc .addk{width:58px;height:auto;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;color:var(--tx2)}#moRoot .railc .addk .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}#moRoot .railc .addk svg.i{width:17px;height:17px}#moRoot .railc .addk small{font-size:10.5px;font-weight:500}#moRoot .railc .addk:hover{background:var(--hov)}
+#moRoot .toolc{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:2}#moRoot .toolc button{width:38px;height:38px;border-radius:12px}
+#moRoot .railc hr{border:0;border-top:1px solid var(--ln);margin:4px 8px}
+#moRoot .float.ftools{left:50%;right:auto;top:12px;transform:translateX(-50%);flex-direction:row;padding:4px;gap:2px;border-radius:16px}#moRoot .ftools button{width:36px;height:36px;border-radius:11px}#moRoot .ftools .fsep{width:1px;background:var(--ln);margin:6px 4px}
+#moRoot .mid{position:relative;display:grid;place-items:center;min-width:0;min-height:0}#moRoot .mid.hasft{padding-top:52px}
+#moRoot .float{position:absolute;top:16px;right:70px;display:flex;gap:4px;background:var(--fl);border:1px solid var(--flb);border-radius:12px;padding:3px;box-shadow:0 8px 22px -14px rgba(var(--sh),.3)}
+#moRoot .bgd{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln2);display:block}
+#moRoot .bgm{top:58px;right:70px;min-width:0;width:236px}
+#moRoot .bgg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px}
+#moRoot .menu .bgg button{flex-direction:column;gap:4px;padding:6px 0;font-size:11px;color:var(--mu);align-items:center}
+#moRoot .bgg i{width:30px;height:30px;border-radius:9px;border:1px solid var(--ln2);display:block}
+#moRoot .bgg button.on{color:var(--ac);font-weight:600}#moRoot .bgg button.on i{outline:2px solid var(--ac);outline-offset:2px}
+#moRoot .bgi-dark{background:#221b27}#moRoot .bgi-check{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/10px 10px}#moRoot .bgi-light{background:#fffaf2}#moRoot .bgi-paper{background:#fff8ee repeating-linear-gradient(#fff8ee 0 6px,#f3dcc8 6px 7px)}#moRoot .bgi-grid{background:#fffdf8 linear-gradient(#e2e8f4 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,#e2e8f4 1px,transparent 1px) 0 0/6px 6px}
+#moRoot .stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(var(--sh),.5);flex:none}
+html #moRoot.ui-c .stage{border-radius:8px}html #moRoot.ui-d .stage{box-shadow:0 0 0 1px var(--ln),0 20px 60px -20px #000}
+#moRoot .stage.dark{background:#221b27 conic-gradient(#2b2330 25%,transparent 0 50%,#2b2330 0 75%,transparent 0) 0 0/24px 24px}
+#moRoot .stage.check{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/24px 24px}
+#moRoot .stage.light{background:#fffaf2}
+#moRoot .stage.paper{background:#fff8ee repeating-linear-gradient(#fff8ee 0 27px,#f3dcc8 27px 28px)}
+#moRoot .stage.grid{background:#fffdf8 linear-gradient(#e9eef8 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#e9eef8 1px,transparent 1px) 0 0/16px 16px}
+#moRoot .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#moRoot #over{touch-action:none}
+#moRoot .stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#d8c9d8;pointer-events:none;font-size:12px;text-align:center}
+#moRoot .stage .empty b{color:#fff;font-size:15px;font-weight:600}
+#moRoot .stage .empty>svg.i{width:34px;height:34px;color:#d9a7c4}
+#moRoot .stage .empty button{pointer-events:auto;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;padding:0 13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#moRoot .stage:not(.dark) .empty,#moRoot .stage:not(.dark) .empty b{color:#a1919a}#moRoot .stage:not(.dark) .empty button{color:#3a2e33;border-color:#e6d9d4;background:#fff}
+#moRoot .stage .tip{position:absolute;left:50%;top:10px;translate:-50% 0;background:rgba(58,46,64,.85);color:#fff;font-size:12px;padding:4px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
+#moRoot .stage.rec{box-shadow:0 0 0 4px #ff5a7a,0 10px 30px rgba(255,90,122,.35)}
+/* 아래 : 시간 막대 */
+#moRoot .bottom{background:var(--pn);backdrop-filter:blur(16px);box-shadow:0 -1px 0 var(--ln),0 -8px 24px -20px rgba(var(--sh),.35);position:relative;z-index:4;display:flex;flex-direction:column;min-height:0}
+#moRoot .ctl{display:flex;gap:8px;align-items:center;padding:0 14px;height:52px;border-bottom:1px solid var(--sep);flex:none;white-space:nowrap}
+#moRoot .round{width:34px;height:34px;border-radius:10px;border:0;cursor:pointer;background:none;color:var(--mu2);display:grid;place-items:center}
+#moRoot .round:hover{background:var(--hov);color:var(--ink)}#moRoot .round.on{background:var(--ac2);color:var(--ac)}
+#moRoot .round.big{margin:0;padding:0;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--act);box-shadow:0 2px 6px -3px var(--ac)}
+html #moRoot.ui-b .round.big,html #moRoot.ui-d .round.big{background:var(--dk)}html #moRoot.ui-c .round.big{border-radius:8px}
+#moRoot .round.big svg.i{fill:var(--act)!important}
+#moRoot .tnum{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px}
+#moRoot .ctl label{height:30px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;gap:5px;color:var(--tx2);font-size:12px}
+#moRoot .ctl label input,#moRoot .ctl label select{border:0;background:transparent;font-weight:600;color:var(--ink);padding:0;width:auto}
+#moRoot .ctl input[type=number]{width:44px}
+#moRoot .ctl .seg{margin:0;gap:2px;background:var(--soft);border-radius:9px;padding:2px}#moRoot .ctl .seg button{padding:4px 9px;border-radius:7px;background:none}#moRoot .ctl .seg button.on{background:var(--pn2);color:var(--ac);box-shadow:0 1px 3px rgba(var(--sh),.12)}
+#moRoot .vsep{width:1px;height:20px;background:var(--ln);flex:none}
+#moRoot .film{flex:1;padding:6px 14px 10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#moRoot .trow{display:flex;align-items:center;gap:6px}
+#moRoot .lrow{display:flex;align-items:center;gap:6px;margin-top:2px;border-radius:10px}
+#moRoot .lrow.on{background:var(--ac2)}
+#moRoot .who{width:300px;flex:none;display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px 6px;cursor:pointer;height:34px}
+#moRoot .who i.lt{width:24px;height:24px;border-radius:7px;background:#2b2330;display:grid;place-items:center;flex:none;margin-right:4px}#moRoot .who i.lt svg.i{width:14px;height:14px}
+#moRoot .who b{flex:1;font-size:12.5px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#moRoot .who input{flex:1;width:60px;font-size:12px;padding:1px 4px}
+#moRoot .who button{border:0;background:none;cursor:pointer;padding:3px;border-radius:6px;color:var(--mu2);display:grid;place-items:center}
+#moRoot .who button svg.i{width:14px;height:14px}
+#moRoot .who button:hover{background:var(--pn2);color:var(--ink)}#moRoot .who .off{opacity:.3}
+#moRoot .lane{position:relative;flex:1;height:28px;background:repeating-linear-gradient(90deg,var(--lane) 0 12.5%,transparent 12.5% 25%);border-radius:10px;cursor:pointer}
+#moRoot .bar{position:absolute;top:6px;bottom:6px;border-radius:8px;cursor:grab;min-width:8px}
+html #moRoot.ui-d .bar{opacity:.85}
+#moRoot .bar .hd{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize}
+#moRoot .bar .hd.l{left:-2px}#moRoot .bar .hd.r{right:-2px}
+#moRoot .bar .hd::after{content:'';position:absolute;left:3px;top:4px;bottom:4px;width:3px;border-radius:2px;background:rgba(255,255,255,.85)}
+#moRoot .dia{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--pn2);border:1.5px solid var(--ac);transform:rotate(45deg);border-radius:2px;cursor:ew-resize;z-index:2}
+#moRoot .dia.now{background:var(--lemon)}
+#moRoot .strip{position:relative;flex:1;height:40px;cursor:ew-resize}
+#moRoot .strip canvas{width:100%;height:100%;display:block;border-radius:10px;background:#221b27}
+#moRoot .head{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ac);border-radius:2px;pointer-events:none;z-index:3}
+#moRoot .rows{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;min-height:0}
+#moRoot .hint{color:var(--mu);font-size:11.5px}
+/* 오른쪽 : 옵션 */
+#moRoot .right{overflow:auto;background:var(--pn);backdrop-filter:blur(16px);min-height:0;box-shadow:-1px 0 0 var(--ln),-8px 0 24px -20px rgba(var(--sh),.35);position:relative;z-index:3}
+#moRoot .lth{width:32px;height:32px;border-radius:9px;background:#2b2330;display:grid;place-items:center;flex:none}
+#moRoot .card{padding:14px 18px 16px;border-bottom:1px solid var(--sep)}
+#moRoot .card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+#moRoot .card h2 em{font-style:normal;margin-left:auto;font-size:11px;color:var(--mu);font-weight:400}
+#moRoot .card h3{margin:14px 0 4px;font-size:12px;color:var(--tx2);font-weight:600}
+#moRoot .pill{border:1px solid var(--ln);background:var(--pn2);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+#moRoot .pill:hover{border-color:var(--ac3)}#moRoot .pill.on{background:var(--dk);color:var(--dkt);border-color:transparent}
+#moRoot .pill:disabled{opacity:.4;cursor:default}
+#moRoot .pill.tog.on{background:var(--ac2);color:var(--ac);border-color:var(--ac3);font-weight:600}
+#moRoot select,#moRoot input[type=number],#moRoot input[type=text],#moRoot textarea{font:inherit;border:1px solid var(--ln);border-radius:8px;padding:4px 7px;background:var(--pn2);color:var(--ink)}
+#moRoot textarea{width:100%;resize:vertical;min-height:54px}
+#moRoot .row{display:grid;grid-template-columns:80px 1fr 46px 18px;gap:8px;align-items:center;margin:5px 0}
+#moRoot .row label{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moRoot .row .v{font-size:11.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+#moRoot input[type=range]{width:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer}
+#moRoot input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--trk)}
+#moRoot input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-5px;box-shadow:0 0 0 1.5px var(--ac),0 1px 4px rgba(0,0,0,.25)}
+#moRoot input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--trk)}
+#moRoot input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--pink)}
+#moRoot input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ac)}
+#moRoot .kb{border:0;background:none;cursor:pointer;font-size:12px;color:var(--ln2);padding:0}
+#moRoot .kb.has{color:var(--mu)}#moRoot .kb.on{color:var(--ac)}
+#moRoot .seg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#moRoot .seg button{border:0;background:var(--soft);color:var(--tx2);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
+#moRoot .seg button:hover{color:var(--ink)}#moRoot .seg button.on{background:var(--ac2);color:var(--ac);font-weight:600}
+html #moRoot.ui-c .seg button,html #moRoot.ui-c .pill,html #moRoot.ui-c .hbtn,html #moRoot.ui-c .ctl label,html #moRoot.ui-c .item,html #moRoot.ui-c .menu,html #moRoot.ui-c body.ui-c .steps{gap:6px;padding:0}html #moRoot.ui-c .steps button{border-radius:0;padding:8px 6px;margin:0 6px;border-bottom:2px solid transparent}html #moRoot.ui-c .steps button.on{box-shadow:none;border-bottom-color:var(--ac);font-weight:600}
+html #moRoot.ui-c .logo{font-family:'Nanum Myeongjo',Georgia,serif;font-size:17px}html #moRoot.ui-c .logo i{border-radius:4px}
+html #moRoot.ui-b .logo i{border-radius:50%}
+#moRoot .ib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+#moRoot .ib button{border:1px solid var(--ln);background:var(--pn2);border-radius:12px;padding:6px 2px;cursor:pointer;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px}
+#moRoot .ib button b{font-size:17px;font-weight:400;line-height:1.2}
+#moRoot .ib button:hover{background:var(--ac2)}
+#moRoot .ib button.on{background:var(--ac2);border-color:var(--ac)}
+#moRoot .item{border:1px solid var(--ln);border-radius:12px;padding:6px 10px 8px;margin:8px 0}
+#moRoot .item.off{opacity:.5}
+#moRoot .item .it{display:flex;align-items:center;gap:4px;font-weight:600;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+#moRoot .item .it button{border:0;background:none;cursor:pointer;padding:0 2px;font-size:12px}
+#moRoot .flex{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#moRoot input[type=color]{width:28px;height:24px;border:1px solid var(--ln);border-radius:7px;padding:0;background:var(--pn2);cursor:pointer}
+#moRoot .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin:4px 0;cursor:pointer;color:var(--ink)}
+#moRoot .chk input{accent-color:var(--ac)}
+#moRoot .pgrid{touch-action:none;image-rendering:pixelated;border-radius:10px;cursor:crosshair;display:block;margin:6px auto}
+#moRoot .pal{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;align-items:center}
+#moRoot .pal i{width:20px;height:20px;border-radius:50%;border:2px solid var(--pn2);box-shadow:0 0 0 1px var(--ln);cursor:pointer}
+#moRoot .pal i.on{box-shadow:0 0 0 2px var(--ac)}
+#moRoot .curve{width:100%;height:64px;background:#2a2230;border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+#moRoot .ribbon{position:relative;height:24px;border-radius:12px;margin:6px 8px 28px;cursor:copy;box-shadow:0 0 0 1px var(--ln)}
+#moRoot .drop{position:absolute;top:100%;width:18px;height:20px;margin:4px 0 0 -9px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln2);cursor:grab}
+#moRoot .drop.on{box-shadow:0 0 0 2px var(--ac)}
+#moRoot .note{font-size:12px;color:var(--mu);line-height:1.6;margin:4px 0}
+#moRoot .big{width:100%;border:0;border-radius:12px;padding:9px;cursor:pointer;background:var(--dk);color:var(--dkt);font-weight:600;margin-top:8px}
+#moRoot .big.soft{background:var(--ac2);color:var(--ac)}
+#moRoot .myrow{display:grid;grid-template-columns:62px 1fr 20px;gap:6px;align-items:center;margin:4px 0}#moRoot .myrow b{font-size:11.5px;color:var(--tx2);font-weight:500;white-space:nowrap}#moRoot .myrow button{border:0;background:none;cursor:pointer;color:var(--mu);padding:0;display:grid;place-items:center}#moRoot .myrow button svg.i{width:15px;height:15px}
+#moRoot .mylane{width:100%;height:40px;border-radius:10px;background:#2a2230;display:block;touch-action:none;cursor:crosshair}
+#moRoot .mine{border:1px solid var(--ln);border-radius:12px;padding:4px 8px;background:var(--pn2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}#moRoot .mine:hover{border-color:var(--ac)}#moRoot .mine span{font-size:11.5px;font-weight:600;color:var(--ink)}
+/* B 라벤더 드림 = 판들이 떠 있어요 */
+html #moRoot.ui-b{background-attachment:fixed}
+html #moRoot.ui-b main{gap:10px;padding:10px 10px 0}html #moRoot.ui-b .right{border-radius:22px;border:1px solid rgba(255,255,255,.8)}html #moRoot.ui-b .bottom{margin:10px;border-radius:22px;border:1px solid rgba(255,255,255,.8)}html #moRoot.ui-b header{margin:10px 10px 0;border-radius:20px;border:1px solid rgba(255,255,255,.8)}
+html #moRoot.ui-b{grid-template-rows:74px minmax(0,1fr) auto}html #moRoot.ui-b .stage{border-radius:28px}
+#moRoot .pt-cur{position:fixed;left:50%;top:50%;z-index:99995;pointer-events:none;transition-property:left,top;transition-timing-function:cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+#moRoot .pt-cur i{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;border:3px solid var(--deep);opacity:0}#moRoot .pt-cur.tap i{animation:mo-pttap .35s ease-out}@keyframes mo-pttap{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+#moRoot .pt-bub{position:fixed;z-index:99994;display:none;max-width:280px;background:var(--tip);color:var(--pn);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:12px;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);transition:left .4s,top .4s}
+html #moRoot.ui-d .pt-bub{color:#1d1820}
+#moRoot .pt-ring{position:fixed;z-index:99993;display:none;border:2px solid var(--ac);border-radius:12px;pointer-events:none;animation:mo-ptring 1s ease-in-out infinite}@keyframes mo-ptring{50%{box-shadow:0 0 0 6px var(--ac3)}}
+#moRoot .pt-bar{position:fixed;z-index:99996;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:var(--pn);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:16px;padding:6px 8px 6px 14px;box-shadow:0 16px 40px -16px rgba(var(--sh),.45);white-space:nowrap}
+#moRoot .pt-bar b{font-size:13px;font-weight:600}#moRoot .pt-bar span{font-size:12px;color:var(--mu);margin:0 6px 0 2px}#moRoot .pt-bar button{font:inherit;font-size:12px;padding:6px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--tx2);cursor:pointer}#moRoot .pt-bar button:hover{color:var(--ink)}#moRoot .pt-bar button.on{background:var(--ac2);color:var(--ac);font-weight:600}
+#moRoot .pt-done{position:fixed;z-index:99997;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 24px 60px -20px rgba(var(--sh),.5);display:flex;align-items:center;gap:6px;white-space:nowrap}
+#moRoot .pt-done b{font-size:13px}#moRoot .pt-done small{color:var(--mu);font-size:11.5px;margin-right:4px}#moRoot .pt-done button{font:inherit;font-size:12px;padding:6px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}#moRoot .pt-done button:hover{background:var(--ac2);color:var(--ac)}
+#moRoot .pt-no{position:fixed;inset:0;z-index:99998;background:rgba(30,20,30,.25);backdrop-filter:blur(2px);display:grid;place-items:center}
+#moRoot .tr-box{position:relative;background:var(--pn);border-radius:20px;padding:20px 22px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 70px -24px rgba(var(--sh),.55)}html #moRoot.ui-b .tr-box{background:rgba(255,255,255,.96)}#moRoot .tr-box h3{margin:0 0 14px;color:var(--ink);font-size:16px;font-weight:700}#moRoot .tr-box h3 em{display:block;font-style:normal;font-size:12px;color:var(--mu);font-weight:400;margin-top:3px}
+#moRoot .tr-x{position:absolute;right:14px;top:14px;border:0;background:var(--soft);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--tx2)}
+#moRoot .pt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+#moRoot .pt-card{font:inherit;color:var(--ink);border:1px solid var(--ln);background:var(--pn2);border-radius:14px;padding:8px 8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:center;transition:.15s}#moRoot .pt-card:hover{border-color:var(--ac3);box-shadow:0 12px 26px -16px rgba(var(--sh),.45)}#moRoot .pt-card>b{font-size:13px;font-weight:600;color:var(--ink)}
+#moRoot .pt-view{height:130px;border-radius:10px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}#moRoot .pt-view canvas{width:130px;height:130px}
+#moRoot .tr-v.dark{background:#221b27}#moRoot .tr-v.light,#moRoot .tr-v.paper{background:#fffaf2}#moRoot .tr-v.check,#moRoot .tr-v.grid{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/16px 16px}
+#moRoot .pt-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#moRoot .pt-tags em{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:8px;background:var(--soft);color:var(--tx2)}
+#moRoot .pt-tip{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--mu);word-break:keep-all}
+#moRoot .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--tip);color:var(--pn2);padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+#moRoot .toast.on{opacity:1}
+
+/* ════════ 🎀 앱 안 모양 = 그림판 틀 그대로 (도련 12-14 '다른 메뉴와 따로 노는 느낌') : body.app ════════
+   위 막대 = 그림판 것 (예시 보기 · ↶ ↷ 은 moApp 로 이어져요) · 칸 너비 = 그림판 --pp-lw · --pp-rw (끌기 손잡이도 그림판 것) · 가운데 = 연분홍 모눈 판 + 그림판 규격 종이 + 아래 보기 막대 · 시간 막대 = 판 아래 (접기) · 오른쪽 = 단계 탭 + 설정 + 임시보관 · 도안완료 */
+html #moRoot.app[class]{--bg:#fff3f6;--hd:#fff;--pn:#fff;--pn2:#fff;--fl:#fff;--flb:#f3c6d6;--ink:#5a3d4e;--tx2:#6e5262;--mu:#8a6878;--mu2:#8a6878;--ln:#f3c6d6;--ln2:#f3c6d6;--sep:#fbe4ec;--soft:#fff3f6;--hov:#ffe3ec;--ac:#c94e78;--ac2:#ffe3ec;--ac3:#ee86ac;--act:#fff;--dk:#f4709b;--dkt:#fff;--tabbg:#fbe4ec;--sel:#fff;--selt:#b4537a;--trk:#fbe4ec;--pink:#f4709b;--lane:#fff6f9;--sh:150,110,190;--tip:rgba(90,61,78,.94);--logo:#f4709b;background:#fff3f6;grid-template-rows:minmax(0,1fr)}
+html #moRoot.app header{display:none}
+html #moRoot.app #uiPop,html #moRoot.app #bUi{display:none!important}
+html #moRoot.app main{grid-template-columns:var(--lw,300px) minmax(0,1fr) var(--rw,330px);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px}
+html #moRoot.app .rail{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto;padding:0 6px 6px 0;margin-bottom:78px}
+html #moRoot.app .mcard{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+html #moRoot.app .mcard h4,html #moRoot.app .rail .addc .addh{text-align:left}
+html #moRoot.app .mcard .row{display:flex;gap:6px}html #moRoot.app .mcard .row button{flex:1;font-weight:700;cursor:pointer}
+html #moRoot.app .rail .addc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 14px}
+html #moRoot.app .rail .addc .addh{grid-column:1/-1;margin-bottom:4px}
+html #moRoot.app .railc .addk{width:auto}
+html #moRoot.app .rail #ftools{position:static;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 14px}
+html #moRoot.app .rail #ftools[hidden]{display:none!important}
+html #moRoot.app .rail #ftools::before{content:'알갱이 도구';grid-column:1/-1;font:16px Jua,sans-serif;color:#5a3d4e;margin-bottom:2px}
+html #moRoot.app .rail #ftools button{width:auto;height:44px;border-radius:14px}
+html #moRoot.app .rail #ftools .fsep{display:none}
+html #moRoot.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+html #moRoot.app .mid{display:block;position:relative;flex:1;min-height:0;overflow:hidden;padding:0}   /* 판 모양 = css/ppui.css */
+html #moRoot.app .mid.hasft{padding-top:0}
+html #moRoot.app .float:has(#bBg),html #moRoot.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
+html #moRoot.app .stage,html #moRoot.app .stage.dark,html #moRoot.app .stage.check,html #moRoot.app .stage.light,html #moRoot.app .stage.paper,html #moRoot.app .stage.grid{background:#fff}   /* 종이 = 그림판 종이 레이어 그림 (::before · 1814) · 없으면 흰색 */
+html #moRoot.app .strip canvas{background:#fff}   /* 시간 막대 장면 띠 = 밝은 종이색 (미리 불러 둘 때 검게 보이던 것 · 1820) */
+html #moRoot.app .stage .empty{display:none!important}   /* 종이 위 안내 글씨 없음 = 다른 종이와 같게 (도련 12-14 · 1815) */
+html #moRoot.app .stage::before{content:'';position:absolute;inset:0;background:var(--paper,none) center/100% 100% no-repeat;opacity:var(--paper-op,1);pointer-events:none}
+html #moRoot.app .stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0}   /* 종이 그림자 = css/ppui.css (그림판 .pp-doc 과 한 벌) */
+html #moRoot.app .stage canvas{inset:auto}
+html #moRoot.app .toolc{right:14px}
+html #moRoot.app .float{top:14px;right:14px}
+html #moRoot.app .mview{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;border-radius:26px;white-space:nowrap}   /* 보기 막대 모양 = css/ppui.css */
+html #moRoot.app .mview b{min-width:42px;text-align:center;font-size:12px}
+html #moRoot.app .mid.panon #over{cursor:grab}html #moRoot.app .mid.panon #over:active{cursor:grabbing}
+html #moRoot.app .bottom{flex:none;overflow:hidden;backdrop-filter:none;padding:0;display:block;gap:0}
+html #moRoot.app .bottom.fold .film{display:none}
+html #moRoot.app .tlfold{position:absolute;right:10px;top:9px;z-index:3;height:30px;padding:0 12px;border-radius:15px;border:2px solid #f3c6d6;background:#fff;color:#8a6878;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+html #moRoot.app .ctl{border-bottom:2px solid #fbe4ec;padding:0 10px;margin-right:88px;gap:6px;overflow-x:auto;scrollbar-width:none}html #moRoot.app .ctl::-webkit-scrollbar{display:none}
+html #moRoot.app .ctl label{border:2px solid #f3c6d6;border-radius:17px;height:34px}
+html #moRoot.app .ctl .seg{border:2px solid #f3c6d6;border-radius:17px}
+html #moRoot.app .ctl .seg button{border:0;background:none;border-radius:13px}html #moRoot.app .ctl .seg button.on{background:#fff;color:#b4537a;box-shadow:0 0 0 2px #ee86ac}
+html #moRoot.app .round.big{background:#f4709b;box-shadow:0 0 0 2px #d9668f}
+html #moRoot.app .rcol{display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:var(--endh,0px)}
+html #moRoot.app .rtabw{flex:1;min-height:0;display:flex;flex-direction:column}
+html #moRoot.app .right{flex:1;background:#fff;border:2px solid #f3c6d6;border-radius:0 0 20px 20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
+html #moRoot.app .rcol .steps{display:flex}html #moRoot.app .rcol .steps button{flex:1}html #moRoot.app .mend{display:flex}html #moRoot.app .mend button{flex:1;cursor:pointer}html #moRoot.app .mend .go{flex:1.4}   /* 자리만 · 모양 = css/ppui.css */
+html #moRoot.app .mendt{line-height:1.5;margin:0;word-break:keep-all;text-align:center}
+html #moRoot.app .tr-v,html #moRoot.app .tr-v.dark,html #moRoot.app .tr-v.check,html #moRoot.app .tr-v.light,html #moRoot.app .tr-v.paper,html #moRoot.app .tr-v.grid{background:#fff4f7;border-radius:14px}   /* 미리보기 = 흰 종이 (그림판 예시 카드와 같게) */
+html #moRoot.app #exPop{position:fixed;top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:50}
+html #moRoot.app .pill{border-radius:16px}
+html #moRoot.app .seg button{background:#fff;border-radius:14px}
+html #moRoot.app .big{background:#f4709b;border:2px solid #d9668f;border-radius:16px}
+html #moRoot.app .big.soft{background:#ffe3ec;color:#b4537a;border-color:#ee86ac}
+html #moRoot.app .ib button{border:2px solid #f6dce5}
+html #moRoot.app .ib button.on{border-color:#ee86ac;background:#ffe3ec}
