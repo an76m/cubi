@@ -1826,11 +1826,15 @@ function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리
   const old = $('#trPick'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'trPick'; m.className = 'pt-no';
   m.innerHTML = `<div class="tr-box"><button class="tr-x">✕</button><h3>${APPB() ? '🎓 예시 보기' : '예시 구경하기'} <em>누르면 마우스가 움직이며 처음부터 만들어요 · 지금 작업은 그대로 두고 연습 종이에서</em></h3><div class="pt-cards" id="trCards"></div><p class="pt-tip">멈춤 · 한 걸음씩 · 느리게 · 빠르게 · 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
   document.body.appendChild(m); const box = m.querySelector('#trCards');
-  TOURS.forEach((ex, i) => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; }
+  const live = [];   // 🎞 미리보기 = 움직여요 (도련 12-14 '예시 보기가 안 움직여') · 창이 닫히면 멈춰요
+  TOURS.forEach((ex, i) => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);
     const used = [...new Set(P.layers.map(l => TYPE_N[l.type]))];
     const b = document.createElement('button'); b.className = 'pt-card'; b.dataset.i = i; b.innerHTML = `<span class="pt-view tr-v ${P.bg}"></span><b>${EXAMPLES[ex.k][0]}</b><span class="pt-tags">${used.map(u => `<em>${u}</em>`).join('')}</span><small class="pt-tip">${ex.d}</small>`;
     b.querySelector('.pt-view').append(c); box.append(b); });
   m.onclick = e => { if (e.target === m || e.target.closest('.tr-x')) { m.remove(); return; } const c = e.target.closest('[data-i]'); if (!c) return; m.remove(); trStart(TOURS[+c.dataset.i]); };
+  const t0 = performance.now(), tick = now => { if (!m.isConnected) return; const keep = S.P;
+    try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
 }
 window.fxTour = { open: trOpen, start: i => trStart(TOURS[i]), finish: trFinish, TOURS, get state() { return { on: TR.on, i: TR.i, n: TR.ex ? TR.ex.s.length : 0, done: TR.done, err: TR.err }; }, set fast(v) { TR.fast = !!v; } };
 
