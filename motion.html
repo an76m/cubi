@@ -253,6 +253,7 @@ body.app .mend{display:flex;gap:10px;flex:none}
 body.app .mend button{flex:1;min-height:56px;border-radius:20px;font:17px Jua,sans-serif;box-shadow:4px 4px 0 #e9ddf8;cursor:pointer}
 body.app .mend .tmp{border:2px solid #f3c6d6;color:#5a3d4e;background:#fff}body.app .mend .go{flex:1.4;background:#f4709b;border:2px solid #d9668f;color:#fff}
 body.app .mendt{font-weight:700;color:#8a6878;font-size:11.5px;line-height:1.5;margin:0;word-break:keep-all;text-align:center}
+body.app .tr-v,body.app .tr-v.dark,body.app .tr-v.check,body.app .tr-v.light,body.app .tr-v.paper,body.app .tr-v.grid{background:#fff4f7;border-radius:14px}   /* 미리보기 = 흰 종이 (그림판 예시 카드와 같게) */
 body.app #exPop{position:fixed;top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:50}
 body.app .card h2{font:16px Jua,sans-serif;color:#5a3d4e}
 body.app .pill{border:2px solid #f3c6d6;border-radius:16px}
@@ -1527,7 +1528,7 @@ window.moApp = {                                                               /
     if ((o.sw || 0) !== APPV.sw) { APPV.sw = o.sw || 0; re = true; }
     if (re) APPV.ready = false; fit(); },
   undo() { undo(); }, redo() { redo(); },
-  ex() { const p = $('#exPop'); p.hidden = !p.hidden; },
+  ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
   soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
 };
 function init() {
@@ -1823,7 +1824,7 @@ function trFinish() { TR.run++; const d = $('#trDone'); if (d) d.remove(); const
   const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, tapMode: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
 function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
   const old = $('#trPick'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'trPick'; m.className = 'pt-no';
-  m.innerHTML = `<div class="tr-box"><button class="tr-x">✕</button><h3>예시 구경하기 <em>누르면 마우스가 움직이며 처음부터 만들어요 · 지금 작업은 그대로 두고 연습 종이에서</em></h3><div class="pt-cards" id="trCards"></div><p class="pt-tip">멈춤 · 한 걸음씩 · 느리게 · 빠르게 · 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
+  m.innerHTML = `<div class="tr-box"><button class="tr-x">✕</button><h3>${APPB() ? '🎓 예시 보기' : '예시 구경하기'} <em>누르면 마우스가 움직이며 처음부터 만들어요 · 지금 작업은 그대로 두고 연습 종이에서</em></h3><div class="pt-cards" id="trCards"></div><p class="pt-tip">멈춤 · 한 걸음씩 · 느리게 · 빠르게 · 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
   document.body.appendChild(m); const box = m.querySelector('#trCards');
   TOURS.forEach((ex, i) => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; }
     const used = [...new Set(P.layers.map(l => TYPE_N[l.type]))];
