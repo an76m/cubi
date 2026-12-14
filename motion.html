@@ -223,6 +223,8 @@ body.app .rail #ftools .fsep{display:none}
 body.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 body.app .mid{flex:1;min-height:0;border:2px solid #f3c6d6;border-radius:24px;overflow:hidden;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px;padding-bottom:62px}
 body.app .mid.hasft{padding-top:0}
+body.app .float:has(#bBg),body.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
+body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 늘 흰색 */
 body.app .stage{border-radius:2px;box-shadow:0 0 0 1px #ebc3d1,0 10px 24px -14px rgba(150,110,190,.45)}
 body.app .stage canvas{inset:auto}
 body.app .toolc{right:14px}
@@ -862,7 +864,7 @@ let thT = 0; function thumbsLater() { clearTimeout(thT); thT = setTimeout(drawTh
 function drawThumbs() {
   const c = $('#stripCv'); if (!c) return; const r = c.getBoundingClientRect(); if (!r.width) return; const dp = devicePixelRatio || 1;
   c.width = Math.round(r.width * dp); c.height = Math.round(r.height * dp); const x = c.getContext('2d'), N = 8, cw = c.width / N, TS = 128, T = poolCv('thumb', TS), tx = T.getContext('2d');
-  x.fillStyle = S.P.bg === 'dark' ? '#221b27' : '#fffaf2'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = APPB() ? '#fff' : S.P.bg === 'dark' ? '#221b27' : '#fffaf2'; x.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < N; i++) { const t = (i + .5) / N * S.P.dur; renderScene(tx, t, TS, false); const s = Math.min(cw, c.height); x.drawImage(T, i * cw + (cw - s) / 2, (c.height - s) / 2, s, s);
     x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); }
 }
@@ -1265,7 +1267,7 @@ const lbb = (L, P) => L.type === 'fx' || (L.scat && L.scat.n > 1) ? { x0: 0, y0:
 function arrow(x, a, b, col, k, lab) { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 3 * k; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.beginPath(); x.moveTo(b[0] + Math.cos(an) * 4 * k, b[1] + Math.sin(an) * 4 * k); x.lineTo(b[0] + Math.cos(an + 2.5) * 11 * k, b[1] + Math.sin(an + 2.5) * 11 * k); x.lineTo(b[0] + Math.cos(an - 2.5) * 11 * k, b[1] + Math.sin(an - 2.5) * 11 * k); x.fill(); if (lab) { x.font = `${11 * k}px sans-serif`; x.fillText(lab, b[0] + 8 * k, b[1] - 6 * k); } }
 function drawOver() {
   const x = OV, k = cssK(), L = selL(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, W);
-  if (S.grid) { const lt = S.P.bg === 'dark'; x.save(); x.lineWidth = k; for (let i = 1; i < 16; i++) { const p = i * W / 16, mid = i === 8; x.strokeStyle = mid ? (lt ? 'rgba(255,160,190,.55)' : 'rgba(217,112,143,.55)') : (lt ? 'rgba(255,255,255,.09)' : 'rgba(80,60,90,.1)'); if (i % 4 === 0 && !mid) x.strokeStyle = lt ? 'rgba(255,255,255,.17)' : 'rgba(80,60,90,.18)'; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); } x.restore(); }   // ▦ 격자 (32칸마다 · 가운데 십자 = 분홍 · 바탕과 상관없이 · 저장 안 해요)
+  if (S.grid) { const lt = S.P.bg === 'dark' && !APPB(); x.save(); x.lineWidth = k; for (let i = 1; i < 16; i++) { const p = i * W / 16, mid = i === 8; x.strokeStyle = mid ? (lt ? 'rgba(255,160,190,.55)' : 'rgba(217,112,143,.55)') : (lt ? 'rgba(255,255,255,.09)' : 'rgba(80,60,90,.1)'); if (i % 4 === 0 && !mid) x.strokeStyle = lt ? 'rgba(255,255,255,.17)' : 'rgba(80,60,90,.18)'; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); } x.restore(); }   // ▦ 격자 (32칸마다 · 가운데 십자 = 분홍 · 바탕과 상관없이 · 저장 안 해요)
   if (S.onion && L && L.vis) { const D = S.P.dur, c = poolCv('onion', W); [[-6, '#ff7aa6'], [-3, '#ff7aa6'], [3, '#8fd0ff'], [6, '#8fd0ff']].forEach(([f, col]) => { let t2 = S.t + f * fr(); if (S.P.loop) t2 = ((t2 % D) + D) % D; else if (t2 < 0 || t2 > D) return;
     if (!renderLayer(c, L, t2, 1)) return; const T = tintCv(c, col, 1, 'm2'); x.globalAlpha = Math.abs(f) === 3 ? .3 : .16; x.drawImage(T, 0, 0); x.globalAlpha = 1; }); }   // 👻 어니언
   if (L && L.vis && L.my && S.showPath && !(drag && drag.k === 'rec')) { x.save(); x.strokeStyle = 'rgba(255,90,122,.45)'; x.lineWidth = 1.6 * k; x.setLineDash([4 * k, 5 * k]); x.beginPath(); for (let i = 0; i <= MYN; i++) { const q = pose(L, i / MYN * S.P.dur); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }   // 🎬 내 움직임 길
@@ -1461,7 +1463,8 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
 // ════════ 14-1. 🎀 앱 안 = 그림판 틀 그대로 (도련 12-14) ════════
 // 그림판(js/padpaint.js moSync)이 moApp.sync({W,H,lw,rw}) 로 종이 규격 · 칸 너비를 알려 줘요 → 같은 자리 · 같은 종이 비율
 // 무대 속 좌표는 그대로 512 정사각 (예시 · 길 · 투어 좌표 안 바뀜) · 보이는 종이 = 그 가운데를 규격 비율로 잘라 보여요
-const APPV = { pw: 1, ph: 1, z: 1, fold: false };
+const APPV = { pw: 1, ph: 1, sw: 0, z: 1, fill: false, fold: false };   // sw = 종이 실제 크기 너비 px (그림판 100% = 실제 크기 · 0 = 모름) · fill = 맞춤 눌렀어요
+function APPB() { return document.body.classList.contains('app'); }   // 앱 안이에요?
 function appLayout() {
   const mn = document.querySelector('main'), mid = $('#mid'), rail = document.querySelector('.rail'), rt = $('#right');
   document.body.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
@@ -1472,7 +1475,7 @@ function appLayout() {
   mid.append(h('div', { class: 'mview', id: 'mview' },
     h('button', { class: 'zb', title: '작게', onclick: () => appZoom(1 / 1.25) }, '－'), h('b', { id: 'mvZ' }, '100%'), h('button', { class: 'zb', title: '크게', onclick: () => appZoom(1.25) }, '＋'),
     h('button', { id: 'mvGrid', title: '격자 · 가운데 선 보기', onclick: () => { S.grid = !S.grid; updRail(); dirty(); appMark(); } }, '▦ 격자'),
-    h('button', { title: '종이를 판에 꽉 맞춰요', onclick: () => { APPV.z = 1; appFit(); } }, '⤢ 맞춤')));
+    h('button', { title: '종이를 판에 꽉 맞춰요', onclick: () => { APPV.z = 1; APPV.fill = true; appFit(); } }, '⤢ 맞춤')));
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
   const soon = () => toast('🎬 모션은 아직 임시보관 · 도안완료 준비 중이에요');
@@ -1488,14 +1491,15 @@ function appFit() {
   B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
   const M = $('#mid'), st = $('#stage'), aw = M.clientWidth - 110, ah = M.clientHeight - 62 - 40;
   if (aw < 40 || ah < 40) return thumbsLater();
-  const base = Math.min(aw / APPV.pw, ah / APPV.ph), sw = Math.round(APPV.pw * base * APPV.z), sh = Math.round(APPV.ph * base * APPV.z), sq = Math.max(sw, sh);
+  const fitB = Math.min(aw / APPV.pw, ah / APPV.ph), rb = APPV.sw > 0 ? APPV.sw / APPV.pw : 0;   // 맞춤 · 실제 크기 (그림판처럼 처음엔 실제 크기 · 화면에 안 들어가면 맞춤)
+  const base = APPV.fill || !rb || rb > fitB ? fitB : rb, sw = Math.round(APPV.pw * base * APPV.z), sh = Math.round(APPV.ph * base * APPV.z), sq = Math.max(sw, sh);
   st.style.width = sw + 'px'; st.style.height = sh + 'px';
   for (const c of st.querySelectorAll('canvas')) { c.style.width = c.style.height = sq + 'px'; c.style.left = (sw - sq) / 2 + 'px'; c.style.top = (sh - sq) / 2 + 'px'; }
-  const z = $('#mvZ'); if (z) z.textContent = Math.round(APPV.z * 100) + '%'; appMark(); thumbsLater();
+  const z = $('#mvZ'); if (z) z.textContent = Math.round((rb ? sw / APPV.sw : APPV.z) * 100) + '%'; appMark(); thumbsLater();
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   sync(o) { const r = document.documentElement.style; if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
-    if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H); APPV.pw = o.W / m; APPV.ph = o.H / m; } fit(); },
+    if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H); APPV.pw = o.W / m; APPV.ph = o.H / m; } APPV.sw = o.sw || 0; fit(); },
   undo() { undo(); }, redo() { redo(); },
   ex() { const p = $('#exPop'); p.hidden = !p.hidden; },
   soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
@@ -1536,7 +1540,7 @@ const norm = s => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+
 const fnd = (sel, txt, sc) => () => { const R = root(sc); return R ? [...R.querySelectorAll(sel)].find(e => vis(e) && (!txt || norm(e.textContent).includes(norm(txt)))) || null : null; };
 const ADD = k => fnd(`#rail button[data-k="${k}"]`, null, 'body'), TAB = n => fnd('#steps button', n), BT = (n, sc) => fnd('button', n, sc || '#right'), CTL = n => fnd('button', n, '#ctl');
 const RT = k => fnd(`#ftools button[data-f="${k}"]`, null, 'body');   // 무대 위 알갱이 도구 막대
-const BG = n => Object.assign(fnd('#bgList button', n), { open: () => $('#bBg') });   // 바탕 고르기 (메뉴를 열고 → 고르기)
+const BG = n => Object.assign(fnd('#bgList button', n), { open: () => $('#bBg'), bg: true });   // 앱 안 = 바탕 고르기 없음 → 건너뛰어요 (trStep)   // 바탕 고르기 (메뉴를 열고 → 고르기)
 const ROWOF = (n, sc) => () => { const R = root(sc || '#right'); return R ? [...R.querySelectorAll('.row')].find(r => vis(r) && norm(r.querySelector('label').textContent).includes(norm(n))) || null : null; };
 const ROW = (n, sc) => () => { const r = ROWOF(n, sc)(); return r && r.querySelector('input[type=range]'); };
 const KB = (n, sc) => () => { const r = ROWOF(n, sc)(); return r && r.querySelector('.kb'); };
@@ -1754,6 +1758,7 @@ async function trDrag(el, pts, dt = 30) {   // 손으로 끄는 것처럼 (무�
 async function trHold() { while (TR.on && TR.pause && !TR.step) await new Promise(r => setTimeout(r, 80)); TR.step = false; }
 async function trStep(s, run) {
   await trHold(); if (!TR.on || run !== TR.run) return false; trBub(s.say || '');
+  if (s.c && s.c.bg && APPB()) return true;   // 🎀 앱 안 = 종이는 늘 흰색 (그림판과 같게 · 도련 12-14)
   if (s.c && s.opt) { const el = s.c(); if (!vis(el)) return true; }
   if (s.c && s.c.open && !vis(s.c())) { const ob = s.c.open(); if (ob) { await trTo(ob); await trTap(); ob.click(); await twait(300); } }   // 메뉴 안 단추 = 메뉴부터 열어요
   if (s.c) { const el = await trGet(s.c); if (!el) { if (s.opt) return true; throw new Error('없음 ' + s.c); } await trTo(el);
