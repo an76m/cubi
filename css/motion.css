@@ -248,3 +248,7 @@ html #moRoot.app .big{background:#f4709b;border:2px solid #d9668f;border-radius:
 html #moRoot.app .big.soft{background:#ffe3ec;color:#b4537a;border-color:#ee86ac}
 html #moRoot.app .ib button{border:2px solid #f6dce5}
 html #moRoot.app .ib button.on{border-color:#ee86ac;background:#ffe3ec}
+/* 🎬 모션 스티커 목록 (그림판 모션 레이어 · 1822) */
+#moRoot .molist{display:flex;flex-direction:column;gap:4px}#moRoot .molist:empty{display:none}#moRoot .mol{min-height:34px;border-radius:14px;border:2px solid #f6dce5;background:#fff;color:#5a3d4e;font-weight:700;font-size:12.5px;text-align:left;padding:0 12px;cursor:pointer;font-family:inherit}#moRoot .mol.on{border-color:#ee86ac;background:#ffe3ec;color:#b4537a}
+#moRoot.app .railc .molist .mol{width:100%;height:auto;min-height:34px;display:flex;align-items:center;place-items:initial;padding:6px 12px;border:2px solid #f6dce5;background:#fff;color:#5a3d4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moRoot.app .railc .molist .mol.on{border-color:#ee86ac;background:#ffe3ec;color:#b4537a}

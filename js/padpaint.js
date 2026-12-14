@@ -34,7 +34,7 @@
     const BRUSH = [['pencil', '연필'], ['round', '둥근 펜'], ['water', '수채'], ['crayon', '크레용'], ['hi', '형광펜'], ['glit', '반짝이'], ['pixel', '픽셀 아트']];
     const STAMPS = [['heart', '💗 하트'], ['star', '⭐ 별'], ['spark', '✨ 반짝'], ['flower', '🌸 꽃'], ['dot', '⚪ 동그라미'], ['drop', '💧 물방울']];   // ⭐ 스탬프 붓 (도련 11-18)
     const BLEND = [['source-over', '보통'], ['multiply', '곱하기'], ['screen', '밝게'], ['overlay', '겹치기'], ['darken', '어두운 쪽'], ['lighten', '밝은 쪽'], ['color-dodge', '닷지'], ['soft-light', '부드럽게'], ['difference', '차이'], ['hue', '색상만'], ['color', '색만']];   // 🧩 css 섞는 법 모두 (도련 11-18)
-    const TAG = { paper: ['pp', '종이'], photo: ['ph', '사진'], px: ['px', '픽셀'], vec: ['vc', '벡터'], css: ['cb', 'CSS'], svg: ['sv', 'SVG'] };
+    const TAG = { paper: ['pp', '종이'], photo: ['ph', '사진'], px: ['px', '픽셀'], vec: ['vc', '벡터'], css: ['cb', 'CSS'], svg: ['sv', 'SVG'], mo: ['mo', '모션'] };
     const P = {};                                                                // 지금 그림판
     let uid = 1;
     const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -71,7 +71,7 @@
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
         const pop = $('ppPop'); if (pop) pop.remove();
-        const mo = $('moRoot'); if (mo) { mo.hidden = true; if (mo.parentElement) mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); } P.mo = false;   // 🎬 모션 칸도 닫아요 (모션은 이 기기에 저절로 기억 · 다음에 그대로)
+        const mo = $('moRoot'); if (mo) { mo.hidden = true; if (mo.parentElement) mo.parentElement.classList.remove('pp-mo-on'); const ws = mo.closest('#tbWs'); if (ws) ws.classList.remove('pp-mo-on'); } P.mo = false; P.moL = null;   // 🎬 모션 칸도 닫아요 (모션은 이 기기에 저절로 기억 · 다음에 그대로)
     }
     const ppDirty = () => !!(P.on && P.dirty);
     async function ppDiscard() {                                              // 🗑 나갈 때 '지우기' : 자동 임시보관을 멈추고 (저장 중이면 끝날 때까지 기다려요 · 그다음 지워야 다시 안 생겨요)
@@ -297,7 +297,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 <i class="pp-brush" id="ppBr"></i><div class="pp-fl" id="ppFlS" hidden></div><div class="pp-say" id="ppSay"></div></div>
             <div class="pp-view"><button type="button" data-v="out">－</button><b id="ppZ">100%</b><button type="button" data-v="in">＋</button><button type="button" data-v="hand">✋ 손바닥</button><button type="button" data-v="grid">▦ 격자</button><button type="button" data-v="sym">⇋ 대칭</button><button type="button" data-v="fit">🔲 맞춤</button><button type="button" data-v="real" title="화면에 실제 크기(mm)로">📏 실제 크기</button>${P.kind === 'tape' ? '<button type="button" data-v="wrap" class="on" title="왼쪽 끝 · 오른쪽 끝이 이어져요">🔁 이어그리기</button>' : ''}</div>`;
         o.R.innerHTML = (P.kind === 'piece' ? `<h4>🧩 담은 조각<em id="ppPcN">0 / 4</em></h4><div class="ipd-pcs" id="ppPcs"></div><button type="button" class="pp-pcadd" id="ppPcAdd">➕ 이 조각 담기<small>담고 나면 새 조각을 그려요</small></button>` : '') + (P.kind === 'tape' ? `<h4>🎀 테이프 미리보기<em>한 칸이 쭉 이어져요</em></h4><div class="pp-tapepv" id="ppTapePv"></div>` : '') + (P.kind === 'tk' ? `<h4>💗 풀칠 띠 색<em>떡메 윗부분 · 묶음에 붙은 자리</em></h4><div class="pp-glue" id="ppGlue">${GLUES.map(([v, n]) => `<button type="button" data-g="${v}"><i style="background:${v || 'var(--dy-accent, #ff8fb1)'}"></i>${n}</button>`).join('')}</div>` : '') + `<div class="pp-rtab" id="ppRTab" role="tablist"><button type="button" data-rt="ly" role="tab">레이어</button><button type="button" data-rt="pr" role="tab">고른 레이어</button><button type="button" data-rt="cut" role="tab">칼선 · 완성</button><button type="button" data-rt="bk" role="tab">🧩 기능</button></div><div class="pp-rbox"><div class="pp-lysec pp-rcard"><h4>🗂️ 레이어<em>위가 앞이에요 · 끌어서 순서</em></h4><div class="pp-layers" id="ppLy"></div>
-            <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 픽셀</button><button type="button" class="add" data-l="vec">＋ 벡터</button><button type="button" class="add" data-l="css">＋ CSS</button><button type="button" class="add" data-l="svg">＋ SVG</button><button type="button" data-l="dup">⧉ 복제</button><button type="button" data-l="del">🗑 삭제</button></div>
+            <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 픽셀</button><button type="button" class="add" data-l="vec">＋ 벡터</button><button type="button" class="add" data-l="css">＋ CSS</button><button type="button" class="add" data-l="svg">＋ SVG</button><button type="button" class="add" data-l="mo">＋ 모션</button><button type="button" data-l="dup">⧉ 복제</button><button type="button" data-l="del">🗑 삭제</button></div>
             <div class="pp-lyb three"><button type="button" data-l="merge">⤓ 아래로 합치기</button><button type="button" data-l="lock">🔒 잠그기</button><button type="button" data-l="cutl">✂ 잘라 붙이기</button></div></div>
             <div class="pp-rcard" id="ppPropC"><h4 id="ppPropT"></h4><div id="ppProp" class="pp-prop"></div></div><div class="pp-rcard" id="ppProp2C" hidden><h4 id="ppPropT2"></h4><div id="ppProp2" class="pp-prop"></div></div><div class="pp-rcard" id="ppCutC"><div id="ppCut" class="pp-prop pp-cutsec"></div></div></div>
             <div class="pp-end"><button type="button" class="pp-tmp" id="ppTmp">💾 임시보관</button><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완료</button></div>
@@ -326,7 +326,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         st.addEventListener('pointerleave', () => { $('ppBr').hidden = true; });
         PaperView.attach(st, { V: () => P, apply: view, skip: '.pp-fl, .pp-tin', hand: () => P.hand, space: () => P.space, cancel: dragCancel });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 = js/paperview.js (모션과 한 벌 · 도련 12-14)
         if (P.ro) P.ro.disconnect(); P.ro = PaperView.watch(st, { V: () => P, apply: view, first: () => { fit(); requestAnimationFrame(() => realSize(true)); } });   // 칸 · 창 크기가 바뀌어도 종이 크기 그대로 · 가운데 기준
-        st.addEventListener('dblclick', e => { if (P.tool === 'pen' && P.pen) penEnd(); });
+        st.addEventListener('dblclick', e => { if (P.cur && P.cur.type === 'mo' && !P.mo) { moShow(true); return; } if (P.tool === 'pen' && P.pen) penEnd(); });
         if (!window._ppPopDrag) { window._ppPopDrag = 1; document.addEventListener('pointerdown', e => {   // ✋ 그림판 창 (📐 크기 · 📔 끼워 보기 …) = 머리줄을 끌면 옮겨요 (도련 11-20)
             const h = e.target.closest && e.target.closest('.pp-pop .pp-pop-h'); if (!h || e.target.closest('button, input, select')) return;
             const w = h.closest('.pp-pop'), r = w.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY; e.preventDefault();
@@ -338,25 +338,54 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppFlS').onclick = e => { const f = e.target.closest('[data-fx]'); if (f) { flAct(f.dataset.fx); return; } const b = e.target.closest('[data-s]'); if (b) shapeAct(b.dataset.s); };
     }
     function modeBtns() { document.querySelectorAll('#ppBarX [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (P.mo ? 'mo' : P.mode))); }
-    function moShow(on) {                                                       // 🎬 모션 = 그림판 위 막대 벡터와 CSS 사이 (도련 12-14) : js/motion.js 가 세 칸 자리에 #moRoot 를 덮어요 (같은 페이지 · 1821 부터 iframe 아님) · 그림판 그림 · 레이어는 그대로 (P.mode 안 바꿔요)
-        on = !!on; if (!P.o || (!on && !P.mo)) return; P.mo = on; const body = P.o.L.parentElement;
-        body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on); modeBtns();
-        if (!on) { const r = $('moRoot'); if (r) r.hidden = true; return; }
-        commitFloat(); penEnd();
-        moMake().then(r => { if (!r || !P.mo) return; if (r.hidden) { r.style.opacity = '0'; r.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { r.style.opacity = ''; })); } moSync(); })   // 보일 때 자리 잡는 한 틀은 가려요
-            .catch(() => { P.mo = false; body.classList.remove('pp-mo-on'); if (ws) ws.classList.remove('pp-mo-on'); modeBtns(); say('🎬 모션을 불러오지 못했어요 · 다시 눌러 보세요'); });
+    /* 🎬 모션 레이어 (도련 12-15 '모션도 임시보관 · 도안저장 · 씰 시트처럼 여러 개') : 레이어 하나 = 움직이는 스티커 한 장
+       - L.mo = 모션 전부 (js/motion.js 모션 · 그 안 층 · 시간 · 글자 줄) · L.mb = 종이 위 정사각 상자 { x, y = 종이 비율 · s = 한 변 / 종이 폭 }
+       - L.cv = 종이 위에 보일 한 장면 (moStill · 가운데 시각) · 🎬 모션 칸 = 고른 모션 레이어를 고쳐요 (아래 시간 막대 = 그 안 층)
+       - 저장 : 임시보관 = o.mo · o.mb · 도안완료 = moBake (장면 띠 · 2단계) */
+    const moSide = L => Math.max(8, Math.round(L.mb.s * P.W));
+    const moXY = L => [Math.round(L.mb.x * P.W), Math.round(L.mb.y * P.H)];
+    function moBoxDef() { const s = Math.min(P.W, P.H) * .6 / P.W; return { x: (1 - s) / 2, y: (P.H - s * P.W) / 2 / P.H, s }; }   // 처음 = 가운데 · 종이 짧은 쪽의 60%
+    function moFirst() { try { if (!localStorage.getItem('malang_fxlab_lay')) { localStorage.setItem('malang_fxlab_lay', '1'); return localStorage.getItem('malang_fxlab') || ''; } } catch (e) { } return ''; }   // 처음 한 번 = 예전 모션 칸에서 하던 것 이어서 (1821 까지는 레이어 없이 이 기기에 하나)
+    function moEngine() {                                                       // 모션 그리기 엔진 (js/motion.js) · 안 보여도 장면 그림은 만들어요 (폰 · 임시보관 열 때)
+        if (window.moApp && window.moApp.render) return Promise.resolve(window.moApp);
+        return jsNeed('motion').then(() => { const host = (P.o && P.o.L.closest('#tbWs') && P.o.L.parentElement) || document.body, had = document.getElementById('moRoot'), r = window.moBoot(host); if (!had && !P.mo) r.hidden = true; moHook(); return window.moApp; });
     }
+    function moHook() { const A = window.moApp; if (A && !A._pp) { A._pp = 1; A.onSave = s => { const L = P.moL; if (L && P.mo) { L.mo = s; P.dirty = true; } }; } }   // 모션에서 바뀔 때마다 = 그 레이어에 (임시보관 · 도안완료에 같이)
+    function moQuick(L) { const g = L.cv.getContext('2d'), s2 = moSide(L), [x, y] = moXY(L); g.clearRect(0, 0, P.W, P.H); if (L._mf) g.drawImage(L._mf, x, y, s2, s2); renderAll(); }   // 끄는 동안 = 마지막 장면을 늘려서
+    function moStill(L) {
+        if (!L || L.type !== 'mo' || !L.mb) return; const v = L._sv = (L._sv || 0) + 1;
+        moEngine().then(A => { if (!A || v !== L._sv || !P.on) return; const s2 = moSide(L), c = A.render(L.mo, null, Math.min(1024, s2)); L._mf = c; moQuick(L); thumbsSoon(); if (P.cur === L) drawOv(); }).catch(() => { });
+    }
+    function moShow(on) {                                                       // 🎬 모션 칸 = 고른 모션 레이어 고치기 (없으면 하나 만들어요) · js/motion.js 가 세 칸 자리에 #moRoot 를 덮어요 (같은 페이지)
+        on = !!on; if (!P.o || (!on && !P.mo)) return; const body = P.o.L.parentElement, ws = body.closest('#tbWs');
+        if (on) {
+            let L = P.cur && P.cur.type === 'mo' ? P.cur : [...P.layers].reverse().find(l => l.type === 'mo');
+            if (!L) { histSt(); L = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: moFirst() }); P.dirty = true; }
+            P.cur = L; P.moL = L;
+        } else if (P.moL) { moStill(P.moL); }
+        P.mo = on; body.classList.toggle('pp-mo-on', on); if (ws) ws.classList.toggle('pp-mo-on', on); modeBtns(); paintLayers(); paintProps(); drawOv();
+        if (!on) { const r = $('moRoot'); if (r) r.hidden = true; P.moL = null; return; }
+        commitFloat(); penEnd();
+        moMake().then(r => { if (!r || !P.mo || !P.moL) return; moHook(); window.moApp.load(P.moL.mo); moList();
+            if (r.hidden) { r.style.opacity = '0'; r.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { r.style.opacity = ''; })); } moSync(); })   // 보일 때 자리 잡는 한 틀은 가려요
+            .catch(() => { P.mo = false; P.moL = null; body.classList.remove('pp-mo-on'); if (ws) ws.classList.remove('pp-mo-on'); modeBtns(); say('🎬 모션을 불러오지 못했어요 · 다시 눌러 보세요'); });
+    }
+    function moPick(L) { if (!L || !P.mo) return; if (P.moL && P.moL !== L) moStill(P.moL); P.cur = L; P.moL = L; P.moPk = ''; window.moApp.load(L.mo); moList(); moSync(); paintLayers(); }
+    function moList() { const A = window.moApp; if (!A || !A.list) return; A.list([...P.layers].reverse().filter(l => l.type === 'mo').map(l => ({ id: l.id, name: l.name, on: l === P.moL })),
+        id => moPick(P.layers.find(l => l.id === id)), () => { histSt(); const N = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: '' }); P.dirty = true; moStill(N); moPick(N); }); }
     // 🎬 모션 미리 불러 두기 (도련 12-14 '모션 누르면 새로 불러오듯 깜박') : 그림판을 열고 잠시 뒤 js/motion.js 를 읽고 숨긴 채 만들어 둬요 → 모션을 누르면 칸만 바뀌어요
     function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs')) moMake().catch(() => {}); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
     function moMake() {
         const body = P.o && P.o.L.parentElement; if (!body) return Promise.resolve(null);
-        return (window.moBoot ? Promise.resolve() : jsNeed('motion')).then(() => { const had = $('moRoot'); const r = window.moBoot(body); if (!had && !P.mo) r.hidden = true; return r; });
+        return (window.moBoot ? Promise.resolve() : jsNeed('motion')).then(() => { const had = $('moRoot'); const r = window.moBoot(body); if (!had && !P.mo) r.hidden = true; moHook(); return r; });
     }
     function moApi() { return $('moRoot') && window.moApp || null; }          // 🎬 모션 칸 안 (js/motion.js window.moApp)
-    function moSync() { const A = P.mo && moApi(); if (!A || !P.o) return; const pp = P.layers.find(l => l.type === 'paper'), pk = pp ? JSON.stringify(pp.mk) + P.W + 'x' + P.H + pp.op + pp.vis : '';   // 🧵 종이 = 그림판 종이 레이어 그대로 (도련 12-14 '모션은 종이가 왜 달라?')
-        if (pk !== P.moPk) { P.moPk = pk; P.moPaper = pp && pp.vis && pp.cv ? pp.cv.toDataURL('image/png') : ''; P.moPop = pp ? pp.op : 1; }
+    function moSync() {                                                         // 모션 칸에 = 그 레이어 상자 (정사각) · 실제 크기 · 칸 너비 · 바탕 = 그 레이어 아래 그림 (상자만큼)
+        const A = P.mo && moApi(), L = P.moL; if (!A || !P.o || !L) return; const s2 = moSide(L), [bx, by] = moXY(L), i = P.layers.indexOf(L);
+        const pk = [L.id, s2, bx, by, i, P.hist.length, P.W, P.H].join();
+        if (pk !== P.moPk) { P.moPk = pk; const c = mkCv(s2, s2), g = c.getContext('2d'); for (const l of P.layers.slice(0, i)) { if (!l.vis) continue; g.globalAlpha = l.op; g.globalCompositeOperation = l.blend || 'source-over'; g.drawImage(layerImg(l), -bx, -by); } P.moPaper = c.toDataURL('image/png'); P.moPop = 1; }
         const E = P.o.R.querySelector('.pp-end'), endh = E ? Math.max(0, P.o.R.getBoundingClientRect().bottom - E.getBoundingClientRect().top) : 0;   // 끝 단추 자리 = 모션 오른쪽 칸이 비워 둬요
-        A.sync({ W: P.W, H: P.H, sw: mmW() ? MM_PX * mmW() : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh }); }   // 종이 규격 · 실제 크기 px (그림판 100% 와 같게 · 모르면 0 = 맞춤) · 칸 너비를 모션에 (그림판과 같은 자리 · 같은 종이)
+        A.sync({ W: s2, H: s2, sw: mmW() ? MM_PX * mmW() * s2 / P.W : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh }); }
     function setMode(m) {
         if (P.mode === m) return; commitFloat(); penEnd(); P.mode = m; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; paintFloats();
         const want = m;
@@ -367,7 +396,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         P.tool = m === 'px' ? 'brush' : m === 'css' ? 'cbmove' : m === 'svg' ? 'sbmove' : 'pen'; if (m === 'css' || m === 'svg') P.rTab = 'bk';
         modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps();
     }
-    const lyName = t => t === 'svg' ? 'SVG ' + (P.layers.filter(l => l.type === 'svg').length + 1) : t === 'px' ? '그림 ' + (P.layers.filter(l => l.type === 'px').length + 1) : t === 'css' ? 'CSS ' + (P.layers.filter(l => l.type === 'css').length + 1) : '모양 ' + (P.layers.filter(l => l.type === 'vec').length + 1);
+    const lyName = t => t === 'mo' ? '모션 ' + (P.layers.filter(l => l.type === 'mo').length + 1) : t === 'svg' ? 'SVG ' + (P.layers.filter(l => l.type === 'svg').length + 1) : t === 'px' ? '그림 ' + (P.layers.filter(l => l.type === 'px').length + 1) : t === 'css' ? 'CSS ' + (P.layers.filter(l => l.type === 'css').length + 1) : '모양 ' + (P.layers.filter(l => l.type === 'vec').length + 1);
     function setTool(t) {
         if (t === P.tool) return; commitFloat(); penEnd(); P.tool = t; P.joinA = null; P.mpts = []; if (t === 'direct') { P.pm = 'move'; P.addHover = null; $('ppStage').dataset.pm = 'move'; }   // ◦ 점 고치기 = 처음엔 ✋ 옮기기 if (!['select', 'direct'].includes(t)) { P.pt = null; } if (!['select', 'direct', 'paint'].includes(t)) P.sel = null;
         paintTools(); drawOv(); paintFloats(); paintProps();
@@ -601,6 +630,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.grid) { x.strokeStyle = 'rgba(107,68,56,.14)'; x.lineWidth = k; for (let i = 50; i < P.W; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, P.H); x.stroke(); } for (let j = 50; j < P.H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(P.W, j); x.stroke(); } }
         if (P.symN) { x.save(); x.strokeStyle = 'rgba(255,111,145,.55)'; x.setLineDash([8 * k, 6 * k]); x.lineWidth = 1.5 * k; const R = Math.hypot(P.W, P.H); for (let i = 0; i < P.symN * 2; i++) { const a = i * Math.PI / P.symN; x.beginPath(); x.moveTo(P.W / 2, P.H / 2); x.lineTo(P.W / 2 + Math.cos(a) * R, P.H / 2 + Math.sin(a) * R); x.stroke(); } x.restore(); }
         if (P.drag && P.drag.gradPv) { x.save(); x.strokeStyle = '#4aa8ff'; x.lineWidth = 2 * k; x.setLineDash([6 * k, 4 * k]); x.beginPath(); x.moveTo(P.drag.a.x, P.drag.a.y); x.lineTo(P.drag.b.x, P.drag.b.y); x.stroke(); x.setLineDash([]); x.fillStyle = P.color; x.beginPath(); x.arc(P.drag.a.x, P.drag.a.y, 7 * k, 0, 7); x.fill(); x.stroke(); x.restore(); }
+        if (P.cur && P.cur.type === 'mo' && !P.mo && P.cur.mb) { const s2 = moSide(P.cur), [bx, by] = moXY(P.cur); x.save(); x.setLineDash([8 * k, 6 * k]); x.strokeStyle = '#ee86ac'; x.lineWidth = 2 * k; x.strokeRect(bx, by, s2, s2); x.setLineDash([]); x.fillStyle = '#fff'; x.lineWidth = 2.5 * k; x.beginPath(); x.arc(bx + s2, by + s2, 9 * k, 0, 7); x.fill(); x.stroke(); x.restore(); }   // 🎬 모션 상자 · 크기 점
         if (P.sym) { x.strokeStyle = 'rgba(74,168,255,.6)'; x.setLineDash([8 * k, 6 * k]); x.lineWidth = 1.5 * k; x.beginPath(); x.moveTo(P.W / 2, 0); x.lineTo(P.W / 2, P.H); x.stroke(); x.setLineDash([]); }
         if (P.lasso && P.lasso.length > 1) { x.setLineDash([6 * k, 5 * k]); x.strokeStyle = '#4aa8ff'; x.lineWidth = 1.6 * k; x.beginPath(); P.lasso.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke(); x.setLineDash([]); }
         if (P.fl) { x.setLineDash([6 * k, 5 * k]); x.strokeStyle = '#4aa8ff'; x.lineWidth = 1.6 * k; const b = P.fl.box; x.strokeRect(b.x + P.fl.dx, b.y + P.fl.dy, b.w, b.h); x.setLineDash([]); }
@@ -737,6 +767,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!L) return false;
         if (!L.vis) { say('👁 숨긴 레이어예요 · 눈을 켜 주세요'); return false; }
         if (L.lock) { say('🔒 잠긴 레이어예요'); return false; }
+        if (L.type === 'mo') { say('🎬 모션 레이어예요 · 상자를 끌어 옮기고 · 두 번 눌러 고쳐요'); return false; }
         if (L.type !== 'px') { say(L.type === 'vec' ? '✒️ 벡터 레이어예요 · 픽셀 레이어를 골라요' : L.type === 'css' ? '🧩 CSS 레이어예요 · 픽셀 레이어를 골라요' : L.type === 'photo' ? '📎 사진 레이어예요 · 픽셀 레이어를 골라요' : '🧵 종이예요 · 픽셀 레이어를 골라요'); return false; }
         return true;
     }
@@ -1134,6 +1165,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const st = $('ppStage'); try { st.setPointerCapture(e.pointerId); } catch (er) {}
         const p = toDoc(e); P.down = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
         const t = P.tool;
+        if (P.cur && P.cur.type === 'mo' && !P.mo && P.cur.mb) {                // 🎬 모션 레이어 = 상자 끌어 옮기기 · 오른쪽 아래 점 = 크기 (1822)
+            const L = P.cur, s2 = moSide(L), [bx, by] = moXY(L), k = 1 / Math.max(.05, scale()), rz = Math.hypot(p.x - bx - s2, p.y - by - s2) < 24 * k;
+            if (rz || (p.x >= bx && p.x <= bx + s2 && p.y >= by && p.y <= by + s2)) P.drag = { moBox: rz ? 'rz' : 'mv', L, p0: p, mb: Object.assign({}, L.mb), h: snapSt() };
+            else say('🎬 모션 레이어예요 · 상자를 끌어 옮기고 · 두 번 눌러 고쳐요', 1600);
+            return;
+        }
         if (P.mode === 'px') {
             if (t === 'zoom') { zoomAt(e.altKey || e.shiftKey ? 1 / 1.4 : 1.4, e.clientX, e.clientY); return; }
             if (t === 'drop') { pick(p); return; }
@@ -1206,6 +1243,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     function move(e) {
         const p = toDoc(e), br = $('ppBr');
+        if (P.drag && P.drag.moBox) { const d = P.drag, L = d.L; d.moved = true; if (d.moBox === 'mv') { L.mb.x = d.mb.x + (p.x - d.p0.x) / P.W; L.mb.y = d.mb.y + (p.y - d.p0.y) / P.H; } else L.mb.s = Math.max(.08, Math.min(1.2, d.mb.s + Math.max(p.x - d.p0.x, p.y - d.p0.y) / P.W)); moQuick(L); drawOv(); return; }
         if (P.mode === 'px' && ['brush', 'pencil', 'marker', 'air', 'erase', 'stamp', 'smudge'].includes(P.tool) && !P.hand) { const s = $('ppStage').getBoundingClientRect(), r = Math.max(4, (P.tool === 'pencil' ? Math.max(1, P.size * .35) : P.size / 2) * scale() * (P.tool === 'air' ? 3 : 1)); br.hidden = false; Object.assign(br.style, { left: (e.clientX - s.left - r) + 'px', top: (e.clientY - s.top - r) + 'px', width: r * 2 + 'px', height: r * 2 + 'px' }); } else br.hidden = true;
         if (P.pen && !P.drag) { P.pen.hover = p; drawOv(); }
         if (P.mode === 'vec' && (simpOn() || pickOn())) { P.hoverS = p; if (!P.drag) drawOv(); }
@@ -1254,6 +1292,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!d) return;
         if (d.stroke) { strokeEnd(); return; }
         P.drag = null;
+        if (d.moBox) { if (d.moved) { push(d.h); P.dirty = true; moStill(d.L); paintProps(); } else drawOv(); return; }
         if (d.smudge) { P.dirty = true; renderAll(); return; }
         if (d.gradPv) { gradApply(d.a, d.b); drawOv(); return; }
         if (d.lasso) { lassoClose(); return; }
@@ -1291,7 +1330,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function push(h) { P.hist.push(h); if (P.hist.length > H_MAX) P.hist.shift(); P.redo = []; }
     function histPx(L) { const c = mkCv(P.W, P.H); c.getContext('2d').drawImage(L.cv, 0, 0); push({ t: 'px', L, c }); }
     function histVec(L) { push({ t: 'vec', L, s: JSON.stringify(L.shapes) }); }
-    const snapSt = () => ({ t: 'st', layers: P.layers.map(l => ({ l, p: { type: l.type, shapes: l.type === 'vec' ? JSON.parse(JSON.stringify(l.shapes)) : l.shapes, name: l.name, vis: l.vis, lock: l.lock, op: l.op, blend: l.blend, aLock: l.aLock, clip: !!l.clip, s: l.s, ox: l.ox, oy: l.oy, wash: l.wash, mk: l.mk && Object.assign({}, l.mk), blocks: l.blocks && JSON.parse(JSON.stringify(l.blocks)), pb: l.pb && JSON.parse(JSON.stringify(l.pb)), pa: l.pa && JSON.parse(JSON.stringify(l.pa)), els: l.els && JSON.parse(JSON.stringify(l.els)), box: l.box && Object.assign({}, l.box), text: l.text } })), cur: P.cur });
+    const snapSt = () => ({ t: 'st', layers: P.layers.map(l => ({ l, p: { type: l.type, shapes: l.type === 'vec' ? JSON.parse(JSON.stringify(l.shapes)) : l.shapes, name: l.name, vis: l.vis, lock: l.lock, op: l.op, blend: l.blend, aLock: l.aLock, clip: !!l.clip, s: l.s, ox: l.ox, oy: l.oy, wash: l.wash, mk: l.mk && Object.assign({}, l.mk), blocks: l.blocks && JSON.parse(JSON.stringify(l.blocks)), pb: l.pb && JSON.parse(JSON.stringify(l.pb)), pa: l.pa && JSON.parse(JSON.stringify(l.pa)), els: l.els && JSON.parse(JSON.stringify(l.els)), box: l.box && Object.assign({}, l.box), text: l.text, mo: l.mo, mb: l.mb && Object.assign({}, l.mb) } })), cur: P.cur });
     function histSt() { push(snapSt()); }
     function restore(h) {
         if (h.t === 'multi') return { t: 'multi', items: h.items.slice().reverse().map(restore).reverse() };
@@ -1301,7 +1340,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     function undo() { commitFloat(); penEnd(); const h = P.hist.pop(); if (!h) { say('더 되돌릴 게 없어요', 900); return; } P.redo.push(restore(h)); after(); }
     function redo() { const h = P.redo.pop(); if (!h) return; P.hist.push(restore(h)); after(); }
-    function after() { P.dirty = true; renderAll(); paintLayers(); paintProps(); paintFloats(); }
+    function after() { P.layers.forEach(l => { if (l.type === 'mo') moStill(l); }); P.dirty = true; renderAll(); paintLayers(); paintProps(); paintFloats(); }
 
     /* ================= 🗂️ 레이어 칸 ================= */
     function paintLayers() {
@@ -1327,9 +1366,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function layerAct(a) {
         if (a === 'cutl') { if (!cutToLayer()) say('✂ 올가미(➰)로 떼어 낸 뒤 눌러요'); return; }
         commitFloat(); penEnd(); const L = P.cur;
+        if (a === 'mo') { histSt(); const N = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: moFirst() }); P.cur = N; moStill(N); P.dirty = true; renderAll(); paintLayers(); paintProps(); moShow(true); return; }   // 🎬 모션 레이어 = 움직이는 스티커 한 장 (1822)
         if (a === 'px' || a === 'vec' || a === 'css' || a === 'svg') { histSt(); P.cur = addLayer(a, lyName(a)); if (P.mode !== a) { P.mode = a; P.tool = a === 'px' ? 'brush' : a === 'css' ? 'cbmove' : a === 'svg' ? 'sbmove' : 'pen'; modeBtns(); paintTools(); } P.sel = null; }
-        if (a === 'dup' && L) { if (L.type === 'paper') { say('🧵 종이는 하나예요'); return; } histSt(); const N = addLayer(L.type, L.name + ' 복사', { op: L.op, blend: L.blend, aLock: L.aLock, img: L.img, s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, blocks: L.blocks && JSON.parse(JSON.stringify(L.blocks)), pb: L.pb && JSON.parse(JSON.stringify(L.pb)), pa: L.pa && JSON.parse(JSON.stringify(L.pa)), els: L.els && JSON.parse(JSON.stringify(L.els)), box: L.box && Object.assign({}, L.box), text: L.text }); if (L.type === 'vec') { N.shapes = JSON.parse(JSON.stringify(L.shapes)); if (L.paints) { N.paints = JSON.parse(JSON.stringify(L.paints)); N.loose = (L.loose || []).slice(); } } else if (L.type !== 'css') N.cv.getContext('2d').drawImage(L.cv, 0, 0); P.cur = N; }
+        if (a === 'dup' && L) { if (L.type === 'paper') { say('🧵 종이는 하나예요'); return; } histSt(); const N = addLayer(L.type, L.name + ' 복사', { op: L.op, blend: L.blend, aLock: L.aLock, img: L.img, s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, blocks: L.blocks && JSON.parse(JSON.stringify(L.blocks)), pb: L.pb && JSON.parse(JSON.stringify(L.pb)), pa: L.pa && JSON.parse(JSON.stringify(L.pa)), els: L.els && JSON.parse(JSON.stringify(L.els)), box: L.box && Object.assign({}, L.box), text: L.text, mo: L.mo, mb: L.mb && Object.assign({}, L.mb, { x: L.mb.x + .03, y: L.mb.y + .03 }) }); if (L.type === 'mo') moStill(N); if (L.type === 'vec') { N.shapes = JSON.parse(JSON.stringify(L.shapes)); if (L.paints) { N.paints = JSON.parse(JSON.stringify(L.paints)); N.loose = (L.loose || []).slice(); } } else if (L.type !== 'css') N.cv.getContext('2d').drawImage(L.cv, 0, 0); P.cur = N; }
         if (a === 'del' && L) { if (L.type === 'paper') { say('🧵 종이는 지울 수 없어요 · 꾸미려면 🧩 CSS · 🌀 SVG 레이어를 써요'); return; } if (P.layers.filter(l => l.type !== 'paper').length <= 1 && P.layers.length <= 2) { histSt(); clearLayer(L); renderAll(); paintLayers(); return; } histSt(); const i = P.layers.indexOf(L); P.layers.splice(i, 1); P.cur = P.layers[Math.max(1, i - 1)] || P.layers[P.layers.length - 1]; P.sel = null; }
+        if (a === 'merge' && L && (L.type === 'mo' || (P.layers[P.layers.indexOf(L) - 1] || {}).type === 'mo')) { say('🎬 모션 레이어는 합칠 수 없어요 (움직임이 사라져요)'); return; }
         if (a === 'merge' && L) { const i = P.layers.indexOf(L), B = P.layers[i - 1]; if (!B || B.type === 'paper' || L.type === 'paper') { say('⤓ 아래에 합칠 레이어가 없어요 (종이에는 안 합쳐요)'); return; } const pc = mkCv(P.W, P.H); pc.getContext('2d').drawImage(B.cv, 0, 0); push({ t: 'multi', items: [snapSt(), { t: 'px', L: B, c: pc }] }); const bx = B.cv.getContext('2d'); if (B.type === 'vec' || B.type === 'css' || B.type === 'svg') { bx.clearRect(0, 0, P.W, P.H); bx.drawImage(layerImg(B), 0, 0); B.type = 'px'; delete B.cache; B.shapes = []; delete B.blocks; delete B.box; delete B.els; } bx.save(); bx.globalAlpha = L.op; bx.globalCompositeOperation = L.blend; bx.drawImage(layerImg(L), 0, 0); bx.restore(); P.layers.splice(i, 1); P.cur = B; say('⤓ 합쳤어요 (픽셀이 돼요)'); }
         if (a === 'lock' && L) { histSt(); L.lock = !L.lock; }
         P.dirty = true; renderAll(); paintLayers(); paintProps(); paintFloats();
@@ -1377,6 +1418,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 <label class="pp-sl">투명도<input type="range" data-pk="lop" min="0" max="1" step=".05" value="${L.op}"><b>${Math.round(L.op * 100)}%</b></label>
                 <div class="r"><span>잠금</span><div>${chip('lk', 1, '🔒 레이어', L.lock)}${L.type === 'px' ? chip('al', 1, '🫧 그린 곳만 칠', L.aLock) : ''}</div></div>
                 <div class="r"><span>클리핑</span><div>${chip('clip', 1, '📎 아래 레이어 그림 안에만', !!L.clip)}</div></div>`;
+            if (L.type === 'mo') h = `<div class="r"><span>모션</span><div><button type="button" data-moedit="1">🎬 모션 고치기</button><button type="button" data-mocen="1">가운데로</button></div></div><label class="pp-sl">크기<input type="range" data-pk="mos" min=".08" max="1" step=".01" value="${L.mb.s}"><b>${Math.round(L.mb.s * 100)}%</b></label><p class="pp-hint">🎬 종이 위 상자를 끌어 옮기고 · 오른쪽 아래 점으로 크기 · 두 번 눌러 고쳐요</p>` + h;   // 🎬 모션 레이어 (1822)
             if (L.type === 'px') { const A = P.adj && P.adj.L === L ? P.adj : { h: 0, s: 100, b: 100, bl: 0 };
                 h += `<h4>🎨 색 조정<em>움직이면 바로 · 적용하면 끝</em></h4><label class="pp-sl">색 돌리기<input type="range" data-pk="ah" min="-180" max="180" value="${A.h}"><b>${A.h}°</b></label><label class="pp-sl">채도<input type="range" data-pk="as" min="0" max="200" value="${A.s}"><b>${A.s}%</b></label><label class="pp-sl">밝기<input type="range" data-pk="ab" min="0" max="200" value="${A.b}"><b>${A.b}%</b></label><label class="pp-sl">흐리게<input type="range" data-pk="abl" min="0" max="20" value="${A.bl}"><b>${A.bl}</b></label>
                     <div class="r"><span></span><div><button type="button" data-adj="ok"${P.adj && P.adj.L === L ? '' : ' disabled'}>✔ 적용</button><button type="button" data-adj="reset"${P.adj && P.adj.L === L ? '' : ' disabled'}>↺ 처음대로</button></div></div>`; }
@@ -1413,10 +1455,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (r && e.type === 'input') {
             const k = r.dataset.pk, v = +r.value, now = Date.now(); if (now - propH > 800) { if (['r', 'sw', 'op', 'ga'].includes(k)) histVec(L); else if (!['ah', 'as', 'ab', 'abl'].includes(k)) histSt(); } propH = now;
             if (k === 'r') s.r = v; if (k === 'sw') s.sw = v; if (k === 'op') s.op = v; if (k === 'ga' && s.grad) { s.grad.ang = v; L.dirtyV = true; r.nextElementSibling.textContent = v + '°'; P.dirty = true; renderAll(); return; } if (['r', 'sw', 'op'].includes(k)) L.dirtyV = true;
-            if (k === 'lop') L.op = v; if (k === 'ps') { L.s = v; photoPaint(L); } if (k === 'pw') { L.wash = v; photoPaint(L); }
+            if (k === 'mos') { L.mb.s = v; moQuick(L); clearTimeout(P.moT); P.moT = setTimeout(() => moStill(L), 250); } if (k === 'lop') L.op = v; if (k === 'ps') { L.s = v; photoPaint(L); } if (k === 'pw') { L.wash = v; photoPaint(L); }
             if (k === 'cw') { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut, { w: v }); r.nextElementSibling.textContent = v + 'px'; P.dirty = true; cutSoon(); return; }
             if (['ah', 'as', 'ab', 'abl'].includes(k)) { adjSet(L, k, v); r.nextElementSibling.textContent = v + (k === 'ah' ? '°' : k === 'abl' ? '' : '%'); return; }
-            r.nextElementSibling.textContent = k === 'op' || k === 'lop' || k === 'ps' || k === 'pw' ? Math.round(v * 100) + '%' : k === 'sw' ? v + 'px' : Math.round(v);
+            r.nextElementSibling.textContent = k === 'op' || k === 'lop' || k === 'mos' || k === 'ps' || k === 'pw' ? Math.round(v * 100) + '%' : k === 'sw' ? v + 'px' : Math.round(v);
             P.dirty = true; renderAll(); if (k === 'lop') thumbsSoon(); return;
         }
         if (e.type !== 'click') return;
@@ -1427,6 +1469,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (ds.clip) { histSt(); L.clip = !L.clip; say(L.clip ? '📎 바로 아래 레이어 그림 안에만 보여요' : '📎 클리핑 끔'); }
         if (ds.cut) { P.cut = Object.assign({ on: false, w: 12, c: '#ffffff' }, P.cut); P.cut.on = !P.cut.on; cutSoon(); }
         if (ds.cutc) { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut); P.cut.c = ds.cutc === 'cur' ? P.color : ds.cutc; P.cut.on = true; cutSoon(); }
+        if (ds.moedit) { moShow(true); return; }
+        if (ds.mocen && L && L.type === 'mo') { histSt(); L.mb.x = (1 - L.mb.s) / 2; L.mb.y = (P.H - L.mb.s * P.W) / 2 / P.H; moStill(L); P.dirty = true; return; }
         if (ds.paper && L && L.type === 'paper') { L.mk = paperMk(ds.paper); paperPaint(L); renderAll(); paintLayers(); paintProps(); P.dirty = true; return; }   // 🧵 종이 고르기 (12-14)
         if (ds.cutsh) { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut); P.cut.sh = !P.cut.sh; cutSoon(); }
         if (ds.adj) { if (ds.adj === 'reset' && P.adj && P.adj.L === L) { const x = L.cv.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.drawImage(P.adj.base, 0, 0); } P.adj = null; }
@@ -2164,6 +2208,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 if (L.type === 'vec') { o.shapes = L.shapes; if (L.paints && L.paints.length) { o.paints = L.paints; o.loose = L.loose || []; } }   // 🎨 트레이싱 페인트 칸 · 뗀 점
                 if (L.type === 'css') { o.blocks = L.blocks; o.pb = L.pb || []; o.pa = L.pa || []; o.pfl = L.pfl || []; o.pfn = L.pfn || []; o.kids = L.kids || []; o.cls = L.cls || {}; o.box = L.box; o.text = L.text || ''; }
                 if (L.type === 'svg') o.els = L.els;                           // 🌀 svg 도형 · 블록 (그림도 블록 안에)   // 🧩 블록 (그림 깔기 그림 · 내 블록 속도 블록 안에)
+                if (L.type === 'mo') { o.mo = L.mo || ''; o.mb = L.mb; }       // 🎬 모션 레이어 = 모션 전부 (그 안 층 · 시간) + 종이 위 상자 (1822)
                 if (L.type === 'photo') Object.assign(o, { img: L.imgData || (L.imgData = photoData(L.img)), s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, fit: L.fit || '' });
                 return o;
             }) };
@@ -2200,6 +2245,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (o.type === 'css') { L.blocks = (o.blocks || []).filter(CB.ok); L.pb = (o.pb || []).filter(CB.ok); L.pa = (o.pa || []).filter(CB.ok); L.box = o.box || { x: .15, y: .15, w: .7, h: .7 }; L.text = o.text || ''; L.pfl = (o.pfl || []).filter(CB.ok); L.pfn = (o.pfn || []).filter(CB.ok); L.kids = Array.isArray(o.kids) ? o.kids : [];
                 L.cls = {}; Object.entries(o.cls || {}).forEach(([k, v]) => { L.cls[k] = {}; CB.PART.forEach(([q]) => { L.cls[k][q] = ((v || {})[q] || []).filter(CB.ok); }); }); L.dirtyV = true; }
             if (o.type === 'svg') { L.els = (o.els || []).filter(SB.okEl); L.dirtyV = true; }
+            if (o.type === 'mo') { L.mo = o.mo || ''; L.mb = o.mb || moBoxDef(); moStill(L); }
             if (o.type === 'px' && o.png) loadImg(o.png).then(im => { if (im) { L.cv.getContext('2d').drawImage(im, 0, 0); renderAll(); thumbsSoon(); } });
             if (o.type === 'photo') { Object.assign(L, { fit: o.fit || '', s: o.s || 1, ox: o.ox || 0, oy: o.oy || 0, wash: o.wash || 0, imgData: o.img }); loadImg(o.img).then(im => { if (im) { L.img = im; photoPaint(L); renderAll(); thumbsSoon(); } }); }
         });

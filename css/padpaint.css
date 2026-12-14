@@ -475,3 +475,7 @@
 @media (max-width: 1300px) { #tbWs.tb-paint .pp-barx { gap: 5px; } #tbWs.tb-paint .pp-mode button { padding: 6px 7px; font-size: 13px; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 8px; font-size: 12.5px; } #tbWs.tb-paint .shm-sign { padding: 8px 9px; } }   /* 아이패드 가로 (1180 ~ 1300) = 한 줄에 다 (12-14) */
 /* 🎬 모션 칸에서도 그림판 💾 임시보관 · ✅ 도안완료 그대로 = 모션 칸 (#moRoot z 5) 위로 (12-14 하나로 2단계 · motion.html 은 그 자리를 비워요 --endh) */
 #tbWs.pp-mo-on #tbWsR .pp-end, #tbWs.pp-mo-on #tbWsR .pp-tmpt, #tbWs.pp-mo-on #tbWsR .pp-endt { position: relative; z-index: 7; }
+/* 🎬 모션 레이어 (도련 12-15 · 1822 · js/padpaint.js moStill · moShow) */
+.tag.mo { background: #fff0d6; color: #a8741a; }
+#tbWs.tb-paint .pp-lyb [data-l="mo"] { border-color: #e7b85e; color: #8a5a12; }
+.phw .pp-lyb [data-l="mo"] { display: none; }   /* 📱 폰 그림판 = 모션 칸 없음 */

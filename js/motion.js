@@ -398,7 +398,8 @@ function renderScene(ctx, t, size, keep) {
 const snap = () => JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : v);
 let lastSnap = '';
 function commit() { const s = snap(); if (s === lastSnap) return; S.hist.push(lastSnap); if (S.hist.length > 80) S.hist.shift(); S.fut = []; lastSnap = s; store(); thumbsLater(); updRail(); }
-function store() { if (typeof TR !== 'undefined' && TR.on) return; try { localStorage.setItem('malang_fxlab', lastSnap); } catch (e) { } }
+function store() { if (typeof TR !== 'undefined' && TR.on) return; if (window.moApp && moApp.onSave) moApp.onSave(lastSnap);   // 🎬 그림판 모션 레이어에 (1822)
+  try { localStorage.setItem('malang_fxlab', lastSnap); } catch (e) { } }
 function restore(s) { S.P = JSON.parse(s); lastSnap = s; if (!selL()) S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null; S.t = Math.min(S.t, S.P.dur); renderAll(); store(); }
 function undo() { if (!S.hist.length) return; S.fut.push(lastSnap); restore(S.hist.pop()); }
 function redo() { if (!S.fut.length) return; S.hist.push(lastSnap); restore(S.fut.pop()); }
@@ -1143,6 +1144,7 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
 //   APPV = PaperView 보기 { W, H (종이 css 크기 = 긴 쪽 512) · base · z · px · py · rot } · #stage 가 종이 · 그 안 캔버스 = 512 정사각 (가운데 맞춤 · 넘치는 곳은 잘려요)
 //   100% = 실제 크기 (그림판 view 와 같은 셈 · sw = 실제 크기 너비 px · 0 = 모르면 맞춤 기준) · 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면)
 //   판 크기가 바뀌면 (칸 끌기 · 시간 막대 접기) = 종이 크기 그대로 · 가운데 기준 (PaperView.watch)
+const APPL = { items: [], pick: null, add: null };   // 🎬 모션 레이어 목록 (그림판이 알려 줘요 · moApp.list)
 const APPV = { W: 512, H: 512, base: 1, z: 1, px: 0, py: 0, rot: 0, sw: 0, hand: false, fold: false, ready: false };
 function APPB() { return ROOT.classList.contains('app'); }   // 앱 안이에요?
 const appOff = () => ({ x: (APPV.W - W) / 2, y: (APPV.H - W) / 2 });   // 종이 안 캔버스 자리
@@ -1151,8 +1153,8 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 작업'),
-    h('div', { class: 'row' }, h('button', { onclick: () => $('#bNew').click() }, '🆕 새로'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
+  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 스티커'), h('div', { class: 'molist', id: 'moList' }),   // 그림판 모션 레이어 (하나 = 움직이는 스티커 한 장 · 1822)
+    h('div', { class: 'row' }, h('button', { id: 'moAdd', onclick: () => APPL.add && APPL.add() }, '＋ 새 모션'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const vb = (v, t, tt) => h('button', { type: 'button', 'data-v': v, title: tt || '', onclick: () => appView(v) }, t);   // 보기 막대 = 그림판 .pp-view 와 같은 단추 · 같은 차례
@@ -1205,6 +1207,15 @@ window.moApp = {                                                               /
     if (!APPV.shown) { APPV.shown = true; renderAll(); return; }   // 미리 불러 둔 채 숨어 있다 처음 보일 때 = 시간 막대 · 칸을 다시 그려요 (1820)
     fit(); },
   undo() { undo(); }, redo() { redo(); },
+  // 🎬 그림판 모션 레이어 (1822) : load = 그 레이어 모션 열기 · get = 지금 모션 · render = 한 장면 그림 (저장 · 종이 위 모습) · still = 종이에 보일 장면 시각 · list = 왼쪽 모션 스티커 목록
+  load(p) { let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
+    S.P = P; lastSnap = snap(); S.hist = []; S.fut = []; S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; S.recArm = false; renderAll(); },
+  get() { return snap(); },
+  render(p, t, size) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;
+    const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), t == null ? P.dur * .5 : t, size, false); } finally { S.P = keep; } return c; },
+  info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
+  list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
+    APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
   ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
   soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
 };
