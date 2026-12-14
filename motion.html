@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말랑 그림판 · 모션</title>
+<!-- 📤 내보내기 탭 · 💾 파일로 저장 · 📋 설정값 복사 = 영구 삭제 (도련 12-14 '앱 밖으로 파일이 나가면 안 돼') · 작업은 이 기기에 저절로 기억 (localStorage) · 📂 열기 (밖 → 안) 는 그대로 -->
 <!-- 🎬 앱 그림판의 🎬 모션 칸 (도련 12-14 · 그림판 위 막대 벡터와 CSS 사이 · js/padpaint.js moShow 가 iframe 으로 열어요)
      = 관리센터 🧪 도구 탭 도구/시험도구/모션.html 을 옮겨 온 사본 + 맨 끝 '앱 안 모양' (시안 D · 캔버스 '말랑 그림판 UI 시안' · 작업_1214_그림판UI시안/)
      ⚠ 관리센터 모션.html 은 따로 (도련 12-14 '관리센터의 모션은 건들지마') · 기능을 고치면 두 곳 모두 -->
@@ -268,7 +269,7 @@ body.app .mid{padding-top:56px}
 <symbol id="book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></symbol>
 <symbol id="new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v6M9 13h6"/></symbol>
 <symbol id="open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
-<symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -301,7 +302,6 @@ body.app .mid{padding-top:56px}
   <span class="hsep"></span>
   <button class="ibt" id="bNew" title="새로"><svg class="i"><use href="#new"/></svg></button>
   <button class="ibt" id="bOpen" title="열기 (파일)"><svg class="i"><use href="#open"/></svg></button>
-  <button class="ibt" id="bSave" title="저장 (파일로)"><svg class="i"><use href="#save"/></svg></button>
   <span class="hsep"></span>
   <button class="ibt" id="bUi" title="화면 색 고르기"><svg class="i"><use href="#palette"/></svg></button>
   <div class="menu" id="uiPop" hidden><h6>화면 색</h6><div id="uiList"></div></div>
@@ -743,7 +743,7 @@ const card = (title, em, ...kids) => h('div', { class: 'card' }, h('h2', {}, tit
 const note = s => h('div', { class: 'note', html: s });
 
 // ════════ 9. 왼쪽 단계 탭 · 재생 칸 ════════
-const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 열쇠 · 길 · 내 움직임 · 나타나기'], ['out', '내보내기', '④ 움직이는 그림 · 설정값']];
+const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 열쇠 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
 const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
 function updRail() {
   const T = $('#steps'); T.innerHTML = '';
@@ -890,7 +890,6 @@ function toPixel(L, n, keepS) {   // 🖼 → 👾 가져온 그림을 픽셀 �
 // ════════ 12. 오른쪽 칸 (고른 층 + 지금 단계) ════════
 function renderPanel() {
   updRail(); LIVE = []; const R = $('#right'), st = R.scrollTop; R.innerHTML = ''; const L = selL();
-  if (S.tab === 'out') { outPanel(R); R.scrollTop = st; return; }
   if (!L) { R.append(h('div', { class: 'card', style: 'border:0;padding:28px 22px' }, h('b', { style: 'font-size:14px;display:block;line-height:1.5' }, '층을 고르면', h('br'), '여기에 옵션이 나와요'),
     note('처음이면 위 <b>예시</b> → 예시 구경하기로 만드는 모습을 봐요.'))); return; }
   R.append(h('div', { class: 'card', style: 'padding:14px 18px' }, h('div', { class: 'flex', style: 'flex-wrap:nowrap' }, h('i', { class: 'lth', style: 'color:' + TSVG[L.type][1] }, ic(TSVG[L.type][0])), h('span', {}, h('b', { style: 'font-size:14px;display:block' }, L.name), h('span', { class: 'hint' }, TYPE_N[L.type])), h('span', { class: 'sp' }), h('span', { class: 'hint' }, `${L.t0.toFixed(2)} ~ ${L.t1.toFixed(2)}초`))));
@@ -1092,21 +1091,6 @@ function movePanel(R, L) {
   R.append(ioCard(L));
 }
 
-// ── 📤 ⑤ 내보내기 ──
-const EX = { size: 512, lossless: false, cols: 8 };
-function outPanel(R) {
-  const kb = (new Blob([snap()]).size / 1024).toFixed(1);
-  R.append(card('🖼 움직이는 그림 (WebP)', '스티커 · 다이어리에',
-    seg([[256, '256'], [512, '512'], [768, '768']], () => EX.size, v => { EX.size = v; }), chk('🔍 더 선명하게 (무손실 · 크기 ↑)', () => EX.lossless, v => { EX.lossless = v; }),
-    note(`${S.P.dur}초 · ${S.P.fps}칸/초 = ${Math.round(S.P.dur * S.P.fps)}장 · ${S.P.loop ? '🔁 계속 반복' : '1️⃣ 한 번'}`),
-    h('button', { class: 'big', onclick: () => exportWebp() }, '🖼 움직이는 WebP 받기')));
-  R.append(card('🎬 영상 (WebM)', '한 바퀴 녹화', note('영상은 투명이 안 돼서 무대 바탕색을 깔아요.'), h('button', { class: 'big soft', onclick: () => exportWebm() }, '🎬 WebM 영상 받기')));
-  R.append(card('🎞 움직임 칸 그림', '한 장에 칸칸이 (WebP)', seg([[8, '8칸'], [16, '16칸'], [24, '24칸']], () => EX.cols, v => { EX.cols = v; }), h('button', { class: 'big soft', onclick: () => exportSheet() }, '🎞 칸 그림 받기'), h('button', { class: 'big soft', onclick: () => exportSheetMeta() }, '📄 칸 그림 정보 (JSON)')));
-  R.append(card('📸 지금 한 장', '', h('button', { class: 'big soft', onclick: () => exportStill() }, '📸 지금 모습 WebP')));
-  R.append(card('📋 설정값', kb + ' KB', note('앱에는 그림 대신 이 설정값만 저장하면 다이어리 위에서 그대로 다시 그려요 (가볍고 언제든 고쳐요).'),
-    h('div', { class: 'flex' }, h('button', { class: 'pill', onclick: saveFile }, '💾 파일로 저장'), h('button', { class: 'pill', onclick: () => $('#fOpen').click() }, '📂 열기'),
-      h('button', { class: 'pill', onclick: () => { navigator.clipboard?.writeText(snap()).then(() => toast('📋 설정값을 복사했어요'), () => toast('복사가 막혔어요 · 💾 저장을 써요')); } }, '📋 복사'))));
-}
 
 // ── 🎬 내 움직임 만들기 : ① 🖐 녹화 → ② 〰 줄로 다듬기 → 🎒 보관함 (도련 12-13 '눌러서 고르는 게 아니라 내가 만들었다는 성취감') ──
 const REC = [['move', '🖐 옮기기', ['dx', 'dy']], ['rot', '↻ 돌리기', ['rot']], ['sc', '🔍 크기', ['sc']], ['sq', '🍮 말랑', ['sq']], ['fp', '🃏 뒤집기', ['fp']]];
@@ -1416,39 +1400,6 @@ OVC.onpointerup = () => {
   dirty();
 };
 
-// ════════ 14. 내보내기 (움직이는 WebP = 칸마다 WebP 를 이어 붙여요) ════════
-function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
-const stamp = () => { const d = new Date(), z = v => String(v).padStart(2, '0'); return `${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
-function dataBytes(u) { const b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-function concat(arr) { const n = arr.reduce((s, a) => s + a.length, 0), o = new Uint8Array(n); let i = 0; for (const a of arr) { o.set(a, i); i += a.length; } return o; }
-function webpChunks(b) { const out = [], dv = new DataView(b.buffer); let o = 12; while (o + 8 <= b.length) { const id = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]), sz = dv.getUint32(o + 4, true); out.push({ id, data: b.slice(o + 8, o + 8 + sz) }); o += 8 + sz + (sz & 1); } return out; }
-function chunk(id, data) { const pad = data.length & 1, b = new Uint8Array(8 + data.length + pad); for (let i = 0; i < 4; i++) b[i] = id.charCodeAt(i); new DataView(b.buffer).setUint32(4, data.length, true); b.set(data, 8); return b; }
-const u24 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255];
-const tick0 = () => new Promise(r => setTimeout(r, 0));
-async function buildWebp(size, q) {
-  const D = S.P.dur, n = Math.max(1, Math.round(D * S.P.fps)), c = poolCv('exp', size), x = c.getContext('2d'), parts = []; let prev = 0;
-  for (let i = 0; i < n; i++) { renderScene(x, i * D / n, size, false); const ch = webpChunks(dataBytes(c.toDataURL('image/webp', q))).filter(o => o.id === 'ALPH' || o.id === 'VP8 ' || o.id === 'VP8L');   // 칸 안에는 그림 조각만 (ICCP · VP8X 빼기)
-    const end = Math.round((i + 1) * D / n * 1000), dur = Math.max(1, end - prev); prev = end;
-    parts.push(chunk('ANMF', concat([new Uint8Array([...u24(0), ...u24(0), ...u24(size - 1), ...u24(size - 1), ...u24(dur), 2]), ...ch.map(o => chunk(o.id, o.data))]))); if (i % 6 === 5) await tick0(); }
-  const body = concat([new TextEncoder().encode('WEBP'), chunk('VP8X', new Uint8Array([0x12, 0, 0, 0, ...u24(size - 1), ...u24(size - 1)])), chunk('ANIM', new Uint8Array([0, 0, 0, 0, S.P.loop ? 0 : 1, 0])), ...parts]);
-  const head = new Uint8Array(8); head.set(new TextEncoder().encode('RIFF')); new DataView(head.buffer).setUint32(4, body.length, true); return concat([head, body]);
-}
-async function exportWebp() { if (!S.P.layers.length) return toast('먼저 층을 만들어요'); toast('🖼 만드는 중…'); await tick0(); const b = await buildWebp(EX.size, EX.lossless ? 1 : .9); dl(new Blob([b], { type: 'image/webp' }), `효과_${stamp()}.webp`); toast(`🖼 받았어요 · ${(b.length / 1024).toFixed(0)} KB`); }
-function exportSheet() { const n = EX.cols, cols = Math.min(8, n), rows = Math.ceil(n / cols), cell = 192, c = document.createElement('canvas'); c.width = cols * cell; c.height = rows * cell; const x = c.getContext('2d'), T = poolCv('sheet', cell), tx = T.getContext('2d');
-  for (let i = 0; i < n; i++) { renderScene(tx, i * S.P.dur / n, cell, false); x.drawImage(T, (i % cols) * cell, Math.floor(i / cols) * cell); }
-  c.toBlob(b => { dl(b, `효과칸_${n}칸_${stamp()}.webp`); toast('🎞 칸 그림을 받았어요'); }, 'image/webp', .92); }
-function exportStill() { const c = document.createElement('canvas'); c.width = c.height = EX.size; renderScene(c.getContext('2d'), S.t, EX.size, false); c.toBlob(b => { dl(b, `효과_한장_${stamp()}.webp`); toast('📸 받았어요'); }, 'image/webp', .92); }
-async function exportWebm() {
-  if (!S.P.layers.length) return toast('먼저 층을 만들어요'); if (!window.MediaRecorder) return toast('이 브라우저는 영상 녹화가 안 돼요');
-  const size = EX.size, c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), T = poolCv('vid', size), st = c.captureStream(0), tr = st.getVideoTracks()[0];
-  const mt = ['video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)), rec = new MediaRecorder(st, { mimeType: mt, videoBitsPerSecond: 5e6 }), ch = []; rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
-  const BG = { dark: '#221b27', check: '#ffffff', light: '#fffaf2', paper: '#fff8ee', grid: '#fffdf8' }[S.P.bg] || '#ffffff', n = Math.max(1, Math.round(S.P.dur * S.P.fps));
-  toast('🎬 녹화 중… (' + S.P.dur + '초)'); rec.start();
-  for (let i = 0; i < n; i++) { renderScene(T.getContext('2d'), i * S.P.dur / n, size, false); x.fillStyle = BG; x.fillRect(0, 0, size, size); x.drawImage(T, 0, 0); if (tr.requestFrame) tr.requestFrame(); await new Promise(r => setTimeout(r, 1000 / S.P.fps)); }
-  await new Promise(r => { rec.onstop = r; rec.stop(); }); const b = new Blob(ch, { type: 'video/webm' }); dl(b, `효과영상_${stamp()}.webm`); toast(`🎬 받았어요 · ${(b.size / 1024).toFixed(0)} KB`);
-}
-function exportSheetMeta() { const n = EX.cols, cols = Math.min(8, n); dl(new Blob([JSON.stringify({ 칸수: n, 가로칸: cols, 세로칸: Math.ceil(n / cols), 칸크기: 192, 길이초: S.P.dur, 칸마다초: +(S.P.dur / n).toFixed(4), 반복: S.P.loop }, null, 1)], { type: 'application/json' }), `효과칸_${n}칸_정보_${stamp()}.json`); toast('📄 칸 그림 정보를 받았어요'); }
-function saveFile() { dl(new Blob([snap()], { type: 'application/json' }), `효과설정_${stamp()}.json`); toast('💾 저장했어요'); }
 
 // ════════ 15. 예시 (같은 부품으로 만든 것 · 열어서 뜯어봐요) ════════
 const myOf = f => { const m = newMy(); for (const k in f) for (let i = 0; i < MYN; i++) m[k][i] = +f[k](i / MYN).toFixed(1); return m; };   // 예시용 (손으로 그린 줄과 같은 모양)
@@ -1511,7 +1462,7 @@ function init() {
   document.addEventListener('pointerdown', e => { for (const [p, b] of [['#exPop', '#bEx'], ['#bgPop', '#bBg'], ['#uiPop', '#bUi']]) { const P = $(p); if (!P.hidden && !P.contains(e.target) && !e.target.closest(b)) P.hidden = true; } });   // 밖을 누르면 닫혀요
   $('#bNew').onclick = () => loadProject(newProject(), '🆕 새로 시작해요 (↶ 로 돌아가요)');
   $('#bTour').onclick = () => { $('#exPop').hidden = true; trOpen(); }; $('#bTour2').onclick = () => trOpen();
-  $('#bSave').onclick = saveFile; $('#bOpen').onclick = () => $('#fOpen').click();
+  $('#bOpen').onclick = () => $('#fOpen').click();
   $('#fOpen').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const j = JSON.parse(t); if (!fits(j)) throw 0; loadProject(j, '📂 열었어요'); } catch (er) { toast('이 파일은 열 수 없어요 (예전 모양이거나 다른 파일)'); } }); e.target.value = ''; };
   $('#fImg').onchange = e => { const f = e.target.files[0]; if (f && imgCb) readImage(f, imgCb); };
   document.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { readImage(it.getAsFile(), add2); toast('🖼 붙여넣었어요'); } });
