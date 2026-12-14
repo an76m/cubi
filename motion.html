@@ -221,20 +221,20 @@ body.app .rail #ftools::before{content:'알갱이 도구';grid-column:1/-1;font:
 body.app .rail #ftools button{width:auto;height:44px;border-radius:14px}
 body.app .rail #ftools .fsep{display:none}
 body.app .ccol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
-body.app .mid{flex:1;min-height:0;border:2px solid #f3c6d6;border-radius:24px;overflow:hidden;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px;padding-bottom:62px}
+body.app .mid{display:block;position:relative;flex:1;min-height:0;border:2px solid #f3c6d6;border-radius:24px;overflow:hidden;background-color:#fce9ef;background-image:linear-gradient(#f6d3df 1px,transparent 1px),linear-gradient(90deg,#f6d3df 1px,transparent 1px);background-size:24px 24px;padding:0}
 body.app .mid.hasft{padding-top:0}
 body.app .float:has(#bBg),body.app #bgPop{display:none!important}   /* 바탕 고르기 없음 = 픽셀 · 벡터 · CSS · SVG 와 같게 (도련 12-14) */
 body.app .stage,body.app .stage.dark,body.app .stage.check,body.app .stage.light,body.app .stage.paper,body.app .stage.grid{background:#fff}   /* 종이 = 늘 흰색 */
-body.app .stage{border-radius:2px;box-shadow:0 0 0 1px #ebc3d1,0 10px 24px -14px rgba(150,110,190,.45)}
+body.app .stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;box-shadow:0 0 0 2px #ebb7c9,6px 6px 0 2px #e9ddf8}   /* 그림판 .pp-doc 과 같은 종이 */
 body.app .stage canvas{inset:auto}
 body.app .toolc{right:14px}
 body.app .float{top:14px;right:14px}
 body.app .mview{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:6px;border-radius:26px;background:#fff;border:2px solid #f3c6d6;box-shadow:4px 4px 0 #e9ddf8;white-space:nowrap}
 body.app .mview button{border:0;min-height:36px;padding:0 12px;border-radius:18px;background:transparent;color:#5a3d4e;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
 body.app .mview button.on{background:#ffe3ec;color:#b4537a}
-body.app .mview .zb{width:36px;padding:0;background:#fbe4ec;font:900 18px/1 Arial,sans-serif}
-body.app .mview b{min-width:46px;text-align:center;font-size:12.5px}
-body.app .mid.panon #over{cursor:grab}
+body.app .mview [data-v=out],body.app .mview [data-v=in]{width:36px;padding:0;background:#fbe4ec;font:900 18px/1 Arial,sans-serif}
+body.app .mview b{min-width:42px;text-align:center;font-size:12px}
+body.app .mid.panon #over{cursor:grab}body.app .mid.panon #over:active{cursor:grabbing}
 body.app .bottom{flex:none;background:#fff;border:2px solid #f3c6d6;border-radius:20px;box-shadow:4px 4px 0 #e9ddf8;overflow:hidden;backdrop-filter:none}
 body.app .bottom.fold .film{display:none}
 body.app .tlfold{position:absolute;right:10px;top:9px;z-index:3;height:30px;padding:0 12px;border-radius:15px;border:2px solid #f3c6d6;background:#fff;color:#8a6878;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
@@ -338,6 +338,7 @@ body.app input[type=range]{accent-color:#ee86ac}
 </main>
 <section class="bottom" id="bottom"><div class="ctl" id="ctl"></div><div class="film" id="film"></div></section>
 <div class="toast" id="toast"></div>
+<script src="js/paperview.js?v=c1a26976ad"></script>   <!-- 🧻 종이 보기 = 그림판과 한 벌 (앱 안) -->
 <script>
 'use strict';
 // ════════ 0. 작은 도구 ════════
@@ -737,7 +738,7 @@ const calm = c => { if (typeof c !== 'string') return c; const t = c.replace(PIC
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   if (props) for (const k in props) { const v = props[k]; if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e[k] = v; else if (k === 'html') e.innerHTML = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
-  if (CALM.has(tag)) kids = kids.map(calm);   // 단추 · 이름표 · 제목 앞 그림 글자는 빼요 (차분하게 · 글자가 남을 때만)
+  if (CALM.has(tag) && !APPB()) kids = kids.map(calm);   // 단추 · 이름표 · 제목 앞 그림 글자는 빼요 (차분하게 · 글자가 남을 때만) · 🎀 앱 안 = 그림판처럼 그림 글자 그대로 (도련 12-14 통일)
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e;
 }
 let LIVE = [];
@@ -1245,8 +1246,8 @@ function ioCard(L) {   // 🎬 나타날 때 · 사라질 때 줄
 
 // ════════ 13. 무대 : 손잡이 · 끌기 · 그리기 ════════
 const OVC = $('#over'), OV = OVC.getContext('2d'), CV = $('#cv'), CX = CV.getContext('2d');
-const cssK = () => W / (OVC.getBoundingClientRect().width || W);
-const stagePt = e => { const r = OVC.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * W }; };
+const cssK = () => APPB() ? 1 / PaperView.K(APPV) : W / (OVC.getBoundingClientRect().width || W);   // 화면 1px = 무대 몇 칸 (앱 = 종이 보기 배율)
+const stagePt = e => { if (APPB()) return appPt(e); const r = OVC.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * W }; };
 function handles(L) {
   const P = pose(L, S.t), k = cssK(), out = [];
   if (L.type === 'fx') { const F = L.fx, c = Math.cos(P.r * RAD), s = Math.sin(P.r * RAD), rot = (vx, vy) => [P.x + (vx * c - vy * s) * P.s, P.y + (vx * s + vy * c) * P.s];
@@ -1463,43 +1464,68 @@ function fits(P) {   // 지금 모양 저장본만 열어요 (모양이 다르�
 // ════════ 14-1. 🎀 앱 안 = 그림판 틀 그대로 (도련 12-14) ════════
 // 그림판(js/padpaint.js moSync)이 moApp.sync({W,H,lw,rw}) 로 종이 규격 · 칸 너비를 알려 줘요 → 같은 자리 · 같은 종이 비율
 // 무대 속 좌표는 그대로 512 정사각 (예시 · 길 · 투어 좌표 안 바뀜) · 보이는 종이 = 그 가운데를 규격 비율로 잘라 보여요
-const APPV = { pw: 1, ph: 1, sw: 0, z: 1, fill: false, fold: false };   // sw = 종이 실제 크기 너비 px (그림판 100% = 실제 크기 · 0 = 모름) · fill = 맞춤 눌렀어요
+// 종이 보기 = js/paperview.js (그림판 픽셀 · 벡터 · CSS · SVG 와 한 벌 · 도련 12-14 '내부 기능도 통일')
+//   APPV = PaperView 보기 { W, H (종이 css 크기 = 긴 쪽 512) · base · z · px · py · rot } · #stage 가 종이 · 그 안 캔버스 = 512 정사각 (가운데 맞춤 · 넘치는 곳은 잘려요)
+//   100% = 실제 크기 (그림판 view 와 같은 셈 · sw = 실제 크기 너비 px · 0 = 모르면 맞춤 기준) · 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면)
+//   판 크기가 바뀌면 (칸 끌기 · 시간 막대 접기) = 종이 크기 그대로 · 가운데 기준 (PaperView.watch)
+const APPV = { W: 512, H: 512, base: 1, z: 1, px: 0, py: 0, rot: 0, sw: 0, hand: false, fold: false, ready: false };
 function APPB() { return document.body.classList.contains('app'); }   // 앱 안이에요?
+const appOff = () => ({ x: (APPV.W - W) / 2, y: (APPV.H - W) / 2 });   // 종이 안 캔버스 자리
+function appPt(e) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appOff(), p = PaperView.inv(APPV, e.clientX - r.left - M.clientLeft, e.clientY - r.top - M.clientTop); return { x: p.x - o.x, y: p.y - o.y }; }   // 화면 → 무대 (돌려도 맞아요)
+function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appOff(), q = PaperView.fwd(APPV, x + o.x, y + o.y); return [r.left + M.clientLeft + q.x, r.top + M.clientTop + q.y]; }   // 무대 → 화면
 function appLayout() {
-  const mn = document.querySelector('main'), mid = $('#mid'), rail = document.querySelector('.rail'), rt = $('#right');
+  const mid = $('#mid'), rail = document.querySelector('.rail'), rt = $('#right');
   document.body.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 작업'),
     h('div', { class: 'row' }, h('button', { onclick: () => $('#bNew').click() }, '🆕 새로'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
-  mid.append(h('div', { class: 'mview', id: 'mview' },
-    h('button', { class: 'zb', title: '작게', onclick: () => appZoom(1 / 1.25) }, '－'), h('b', { id: 'mvZ' }, '100%'), h('button', { class: 'zb', title: '크게', onclick: () => appZoom(1.25) }, '＋'),
-    h('button', { id: 'mvGrid', title: '격자 · 가운데 선 보기', onclick: () => { S.grid = !S.grid; updRail(); dirty(); appMark(); } }, '▦ 격자'),
-    h('button', { title: '종이를 판에 꽉 맞춰요', onclick: () => { APPV.z = 1; APPV.fill = true; appFit(); } }, '⤢ 맞춤')));
+  const vb = (v, t, tt) => h('button', { type: 'button', 'data-v': v, title: tt || '', onclick: () => appView(v) }, t);   // 보기 막대 = 그림판 .pp-view 와 같은 단추 · 같은 차례
+  mid.append(h('div', { class: 'mview', id: 'mview' }, vb('out', '－'), h('b', { id: 'mvZ' }, '100%'), vb('in', '＋'), vb('hand', '✋ 손바닥'), vb('grid', '▦ 격자'),
+    vb('sym', '⇋ 대칭', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요'), vb('fit', '🔲 맞춤'), vb('real', '📏 실제 크기', '화면에 실제 크기(mm)로')));
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
   const soon = () => toast('🎬 모션은 아직 임시보관 · 도안완료 준비 중이에요');
   rc.append(tw, h('div', { class: 'mend' }, h('button', { class: 'tmp', onclick: soon }, '💾 임시보관'), h('button', { class: 'go', onclick: soon }, '✅ 도안완료')),
     h('p', { class: 'mendt' }, '🎬 모션은 이 기기에 저절로 기억돼요 · 다이어리에 붙이기는 곧 열려요'));
+  PaperView.attach(mid, { V: () => APPV, apply: appView0, hand: () => APPV.hand, skip: '.mview, .toolc, .menu, .float',
+    cancel: () => { if (drag) { drag = null; $('#stage').classList.remove('rec'); dirty(); } } });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 (그림판과 한 벌)
+  PaperView.watch(mid, { V: () => APPV, apply: appView0, first: appInit });
   addEventListener('resize', () => fit());
 }
-function appMark() { const g = $('#mvGrid'); if (g) g.classList.toggle('on', !!S.grid); }
-function appZoom(f) { APPV.z = clamp(APPV.z * f, .3, 4); appFit(); }
-function appFit() {
+function appInit() {                                                           // 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면 · 그림판 fit + realSize(true) 와 같게)
+  const M = $('#mid'), w = M.clientWidth, h = M.clientHeight; if (!w || !h) return; APPV.ready = true;
+  PaperView.fit(APPV, w, h); const k = APPV.sw > 0 ? APPV.sw / APPV.W : 0; if (k && APPV.W * k <= w - 20 && APPV.H * k <= h - 20) PaperView.setK(APPV, k, w, h); appView0();
+}
+function appView(v) {                                                          // 보기 막대 (그림판 onView 와 같은 일)
+  const M = $('#mid'), w = M.clientWidth, h = M.clientHeight;
+  if (v === 'in' || v === 'out') PaperView.zoomAt(APPV, v === 'in' ? 1.25 : 1 / 1.25, null, null, w, h);
+  if (v === 'fit') PaperView.fit(APPV, w, h);
+  if (v === 'real') { const k = APPV.sw > 0 ? APPV.sw / APPV.W : 0; if (!k) toast('📏 이 종이는 실제 크기를 몰라요'); else { if (APPV.W * k > w - 20 || APPV.H * k > h - 20) toast('📏 실제 크기는 화면보다 커요 · 손바닥으로 옮겨 보세요'); PaperView.setK(APPV, k, w, h); } }
+  if (v === 'hand') APPV.hand = !APPV.hand;
+  if (v === 'grid') { S.grid = !S.grid; updRail(); dirty(); }
+  if (v === 'sym') { S.pix.mirror = !S.pix.mirror; toast(S.pix.mirror ? '⇋ 대칭 : 왼쪽 · 오른쪽에 같이 그려져요 (픽셀 그림)' : '대칭 끔'); renderPanel(); }
+  appView0();
+}
+function appView0() {                                                          // 종이 자리 · 확대 · 돌림을 화면에 (그림판 view 와 같은 셈)
+  const st = $('#stage'), o = appOff(); if (!st) return;
+  Object.assign(st.style, { width: APPV.W + 'px', height: APPV.H + 'px', transform: PaperView.css(APPV) });
+  for (const c of st.querySelectorAll('canvas')) Object.assign(c.style, { width: W + 'px', height: W + 'px', left: o.x + 'px', top: o.y + 'px' });
+  const k = PaperView.K(APPV), kr = APPV.sw > 0 ? APPV.sw / APPV.W : 0, z = $('#mvZ'); if (z) { z.textContent = Math.round((kr ? k / kr : APPV.z) * 100) + '%'; z.title = kr ? '100% = 실제 크기' : '100% = 맞춤'; }
+  document.querySelectorAll('#mview [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && APPV.hand) || (b.dataset.v === 'grid' && !!S.grid) || (b.dataset.v === 'sym' && !!S.pix.mirror)));
+  $('#mid').classList.toggle('panon', APPV.hand); thumbsLater();
+}
+function appFit() {                                                            // 시간 막대 높이 · 보기 다시 그리기 (종이 크기는 그대로)
   const B = $('#bottom'), rows = S.P.layers.length;
   B.classList.toggle('fold', APPV.fold); const fb = B.querySelector('.tlfold'); if (fb) fb.textContent = APPV.fold ? '▴ 시간 막대' : '▾ 접기';
   B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
-  const M = $('#mid'), st = $('#stage'), aw = M.clientWidth - 110, ah = M.clientHeight - 62 - 40;
-  if (aw < 40 || ah < 40) return thumbsLater();
-  const fitB = Math.min(aw / APPV.pw, ah / APPV.ph), rb = APPV.sw > 0 ? APPV.sw / APPV.pw : 0;   // 맞춤 · 실제 크기 (그림판처럼 처음엔 실제 크기 · 화면에 안 들어가면 맞춤)
-  const base = APPV.fill || !rb || rb > fitB ? fitB : rb, sw = Math.round(APPV.pw * base * APPV.z), sh = Math.round(APPV.ph * base * APPV.z), sq = Math.max(sw, sh);
-  st.style.width = sw + 'px'; st.style.height = sh + 'px';
-  for (const c of st.querySelectorAll('canvas')) { c.style.width = c.style.height = sq + 'px'; c.style.left = (sw - sq) / 2 + 'px'; c.style.top = (sh - sq) / 2 + 'px'; }
-  const z = $('#mvZ'); if (z) z.textContent = Math.round((rb ? sw / APPV.sw : APPV.z) * 100) + '%'; appMark(); thumbsLater();
+  if (!APPV.ready) appInit(); else appView0();
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   sync(o) { const r = document.documentElement.style; if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
-    if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H); APPV.pw = o.W / m; APPV.ph = o.H / m; } APPV.sw = o.sw || 0; fit(); },
+    let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = Math.round(W * o.W / m), nh = Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
+    if ((o.sw || 0) !== APPV.sw) { APPV.sw = o.sw || 0; re = true; }
+    if (re) APPV.ready = false; fit(); },
   undo() { undo(); }, redo() { redo(); },
   ex() { const p = $('#exPop'); p.hidden = !p.hidden; },
   soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
@@ -1770,7 +1796,7 @@ async function trStep(s, run) {
     if (el.type === 'range' && !TR.fast) { const a = +el.value, b = +val, n = 12; for (let k = 1; k <= n; k++) { el.value = a + (b - a) * k / n; el.dispatchEvent(new Event('input', { bubbles: true })); await twait(30); } el.dispatchEvent(new Event('change', { bubbles: true })); }
     else if ((el.tagName === 'TEXTAREA' || el.type === 'text') && !TR.fast) { for (let k = 1; k <= String(val).length; k++) { el.value = String(val).slice(0, k); el.dispatchEvent(new Event('input', { bubbles: true })); await twait(90); } el.dispatchEvent(new Event('change', { bubbles: true })); }
     else trSet(el, val); }
-  else if (s.st) { const r = OVC.getBoundingClientRect(), P = (typeof s.st === 'function' ? s.st() : s.st).map(([x, y]) => [r.left + x / W * r.width, r.top + y / W * r.height]); await trDrag(OVC, P, s.dt || 30); }
+  else if (s.st) { const r = OVC.getBoundingClientRect(), P = (typeof s.st === 'function' ? s.st() : s.st).map(([x, y]) => APPB() ? appScr(x, y) : [r.left + x / W * r.width, r.top + y / W * r.height]); await trDrag(OVC, P, s.dt || 30); }
   else if (s.cv) { const el = await trGet(s.cv); if (!el) throw new Error('그림 칸 없음 ' + (s.say || '')); el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const P = (typeof s.pts === 'function' ? s.pts() : s.pts).map(([x, y]) => [r.left + x * r.width, r.top + y * r.height]); await trDrag(el, P, s.dt || 40); }
   else if (s.strip != null) { const el = $('#strip'), r = el.getBoundingClientRect(), x = r.left + clamp(s.strip / S.P.dur, 0, .999) * r.width, y = r.top + r.height / 2; await trMove(x, y); await trTap(); pev(el, 'pointerdown', x, y); pev(el, 'pointerup', x, y); }
   await twait(s.say ? 900 : 350); return true;

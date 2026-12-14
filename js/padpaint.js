@@ -62,12 +62,12 @@
             buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); paintProps();
         }
         requestAnimationFrame(() => realSize(true));                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
-        window.addEventListener('resize', fit); window.addEventListener('resize', rszOn); document.addEventListener('keydown', onKey);
+        window.addEventListener('resize', rszOn);   // 창 크기 = P.ro (js/paperview.js watch) 가 종이 크기 그대로 document.addEventListener('keydown', onKey);
     }
     const rszOn = () => { if (P.rszPlace) P.rszPlace(); };
     function ppClose() {
         if (!P.on) return; P.on = false;
-        window.removeEventListener('resize', fit); window.removeEventListener('resize', rszOn); document.removeEventListener('keydown', onKey);
+        window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
         const pop = $('ppPop'); if (pop) pop.remove();
@@ -311,7 +311,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const st = $('ppStage');
         st.addEventListener('pointerdown', down); st.addEventListener('pointermove', move); st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
         st.addEventListener('pointerleave', () => { $('ppBr').hidden = true; });
-        st.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
+        PaperView.attach(st, { V: () => P, apply: view, skip: '.pp-fl, .pp-tin', hand: () => P.hand, space: () => P.space, cancel: dragCancel });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 = js/paperview.js (모션과 한 벌 · 도련 12-14)
+        if (P.ro) P.ro.disconnect(); P.ro = PaperView.watch(st, { V: () => P, apply: view, first: () => { fit(); requestAnimationFrame(() => realSize(true)); } });   // 칸 · 창 크기가 바뀌어도 종이 크기 그대로 · 가운데 기준
         st.addEventListener('dblclick', e => { if (P.tool === 'pen' && P.pen) penEnd(); });
         if (!window._ppPopDrag) { window._ppPopDrag = 1; document.addEventListener('pointerdown', e => {   // ✋ 그림판 창 (📐 크기 · 📔 끼워 보기 …) = 머리줄을 끌면 옮겨요 (도련 11-20)
             const h = e.target.closest && e.target.closest('.pp-pop .pp-pop-h'); if (!h || e.target.closest('button, input, select')) return;
@@ -433,19 +434,17 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ================= 보기 (확대 · 손바닥 · 맞춤) ================= */
     function fit() {
-        const st = $('ppStage'); if (!st) return; const r = st.getBoundingClientRect(); if (!r.width) return;
-        P.base = Math.min((r.width - 30) / P.W, (r.height - 30) / P.H); P.z = 1; P.px = (r.width - P.W * P.base) / 2; P.py = (r.height - P.H * P.base) / 2; view(); moSync();
+        const st = $('ppStage'); if (!st || !st.clientWidth) return;
+        PaperView.fit(P, st.clientWidth, st.clientHeight); view(); moSync();   // 🧻 js/paperview.js (모션과 한 벌)
     }
     function view() {
         const d = $('ppDoc'); if (!d) return; const k = P.base * P.z;
-        Object.assign(d.style, { width: P.W + 'px', height: P.H + 'px', transform: `translate(${P.px}px, ${P.py}px) scale(${k})` });
+        Object.assign(d.style, { width: P.W + 'px', height: P.H + 'px', transform: PaperView.css(P) });   // 옮기기 · 확대 · 돌리기 = js/paperview.js
         const mw = mmW(), kr = mw ? MM_PX * mw / P.W : 0;                 // 📏 100% = 실제 크기 (도련 11-14 · 실제 mm 를 모르는 종이만 맞춤 기준)
         $('ppZ').textContent = Math.round((kr ? k / kr : P.z) * 100) + '%'; $('ppZ').title = kr ? '100% = 실제 크기' : '100% = 맞춤'; paintFloats(); hiSoon();
     }
     function zoomAt(f, cx, cy) {
-        const st = $('ppStage').getBoundingClientRect(), z = Math.max(.25, Math.min(8, P.z * f)), k0 = P.base * P.z, k1 = P.base * z;
-        const sx = (cx ?? st.left + st.width / 2) - st.left, sy = (cy ?? st.top + st.height / 2) - st.top;
-        P.px = sx - (sx - P.px) * k1 / k0; P.py = sy - (sy - P.py) * k1 / k0; P.z = z; view();
+        const E = $('ppStage'), st = E.getBoundingClientRect(); PaperView.zoomAt(P, f, cx == null ? null : cx - st.left - E.clientLeft, cy == null ? null : cy - st.top - E.clientTop, E.clientWidth, E.clientHeight); view();
     }
     function onView(v) {
         if (v === 'in') zoomAt(1.25); if (v === 'out') zoomAt(1 / 1.25); if (v === 'fit') fit(); if (v === 'real') realSize();
@@ -456,9 +455,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         document.querySelectorAll('.pp-view [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && P.hand) || (b.dataset.v === 'grid' && P.grid) || (b.dataset.v === 'sym' && (P.sym || P.symN)) || (b.dataset.v === 'wrap' && P.wrap)));
         drawOv();
     }
-    const toDoc = e => { const r = $('ppCv').getBoundingClientRect(); return { x: (e.clientX - r.left) * P.W / r.width, y: (e.clientY - r.top) * P.H / r.height }; };
-    const scale = () => { const r = $('ppCv').getBoundingClientRect(); return r.width / P.W; };   // 화면 px / 종이 px
-    const toScr = p => { const r = $('ppCv').getBoundingClientRect(), s = $('ppStage').getBoundingClientRect(), k = r.width / P.W; return { x: r.left - s.left + p.x * k, y: r.top - s.top + p.y * k }; };
+    const toDoc = e => { const E = $('ppStage'), s = E.getBoundingClientRect(); return PaperView.inv(P, e.clientX - s.left - E.clientLeft, e.clientY - s.top - E.clientTop); };   // 돌려도 맞아요 (js/paperview.js)
+    const scale = () => PaperView.K(P);   // 화면 px / 종이 px
+    const toScr = p => PaperView.fwd(P, p.x, p.y);
 
     /* ================= 그리기 (합치기) ================= */
     let raf = 0;
@@ -476,7 +475,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         else cx.drawImage(img, (dx || 0) * (R ? R.s : 1), (dy || 0) * (R ? R.s : 1));
     }
     function hiBox() {                                                         // 🔍 보이는 종이 칸 (기기 픽셀에 맞춰) · 못 재면 null
-        const st = $('ppStage'), cv = $('ppCv'); if (!st || !cv || !P.W) return null;
+        const st = $('ppStage'), cv = $('ppCv'); if (!st || !cv || !P.W || P.rot) return null;   // 돌린 종이 = 큰 칸 그림 안 써요
         const rs = st.getBoundingClientRect(), rd = cv.getBoundingClientRect(); if (rd.width < 1 || rs.width < 1) return null;
         const dpr = window.devicePixelRatio || 1, k = rd.width / P.W; let s = k * dpr;
         const x0 = Math.max(0, (rs.left - rd.left) / k), y0 = Math.max(0, (rs.top - rd.top) / k), x1 = Math.min(P.W, (rs.right - rd.left) / k), y1 = Math.min(P.H, (rs.bottom - rd.top) / k); if (x1 <= x0 || y1 <= y0) return null;
@@ -1099,12 +1098,17 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
 
     /* ================= 손가락 · 마우스 ================= */
+    function dragCancel() {                                                     // 👆👆 둘째 손가락이 닿으면 = 첫 손가락으로 그리던 것 버려요 (js/paperview.js)
+        const d = P.drag; P.drag = null; P.down = null; P.lasso = null; if (!d) return;
+        if (d.smudge) { const h = P.hist.pop(); if (h) restore(h); }
+        if (d.stroke) { if (d.airT) clearInterval(d.airT); clearTimeout(d.qsT); if (d.cv) d.cv.getContext('2d').clearRect(0, 0, P.W, P.H); P.hist.pop(); }   // 붓 = 시작할 때 넣은 되돌리기 칸도 빼요
+        renderAll(); drawOv();
+    }
     function down(e) {
         if (e.target.closest('.pp-fl, .pp-tin')) return;
         if (e.pointerType === 'mouse' && e.button > 0 && e.button !== 1) return;
         const st = $('ppStage'); try { st.setPointerCapture(e.pointerId); } catch (er) {}
         const p = toDoc(e); P.down = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
-        if (P.hand || e.button === 1 || P.space) { P.drag = { pan: 1, x: e.clientX, y: e.clientY, px: P.px, py: P.py }; return; }
         const t = P.tool;
         if (P.mode === 'px') {
             if (t === 'zoom') { zoomAt(e.altKey || e.shiftKey ? 1 / 1.4 : 1.4, e.clientX, e.clientY); return; }
@@ -1414,9 +1418,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const mk = side => { const h = document.createElement('div'); h.className = 'pp-rsz'; h.title = '끌어서 칸 넓이 바꾸기 · 두 번 누르면 처음대로'; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical'); host.appendChild(h);
             h.addEventListener('pointerdown', e => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); const x0 = e.clientX, v0 = W[side] || RSZ0[side], k = host.getBoundingClientRect().width / host.offsetWidth || 1;
                 const mv = ev => { const other = side === 'l' ? (W.r || RSZ0.r) : (W.l || RSZ0.l), mx = Math.max(200, host.offsetWidth - other - 380); W[side] = Math.round(Math.max(200, Math.min(mx, 560, v0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0) / k))); apply(); place(); };
-                const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); h.classList.remove('on'); lsSet(RSZ_K, W); fit(); place(); };
+                const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); h.classList.remove('on'); lsSet(RSZ_K, W); place(); };   // 종이는 P.ro 가 크기 그대로 · 가운데 기준 (도련 12-14 '놓으면 종이가 커져' 고침)
                 h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
-            h.addEventListener('dblclick', () => { delete W[side]; lsSet(RSZ_K, W); apply(); fit(); place(); });
+            h.addEventListener('dblclick', () => { delete W[side]; lsSet(RSZ_K, W); apply(); place(); });
             return h; };
         host.classList.add('pp-rszhost'); const hl = mk('l'), hr = mk('r'); apply(); requestAnimationFrame(place); setTimeout(place, 300);
         P.rszPlace = place;
@@ -2305,7 +2309,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const st = $('ppStage'), mw = mmW(); if (!st || !mw) { if (!auto) say('📏 이 종이는 실제 크기를 몰라요'); return; }
         const r = st.getBoundingClientRect(), k = MM_PX * mw / P.W;
         if (P.W * k > r.width - 20 || P.H * k > r.height - 20) { if (auto) return; say('📏 실제 크기는 화면보다 커요 · 손바닥으로 옮겨 보세요', 2000); }
-        P.z = k / P.base; P.px = (r.width - P.W * k) / 2; P.py = (r.height - P.H * k) / 2; view();
+        PaperView.setK(P, k, st.clientWidth, st.clientHeight); view();
         if (!auto) say(`📏 실제 크기 (${mw}mm${P.kind === 'tk' || P.kind === 'tape' ? ' × ' + P.tkmm[1] + 'mm' : ''})`, 1400);
     }
     function sizePop() {
