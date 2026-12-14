@@ -327,7 +327,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function modeBtns() { document.querySelectorAll('#ppBarX [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (P.mo ? 'mo' : P.mode))); }
     function moShow(on) {                                                       // 🎬 모션 = 그림판 위 막대 벡터와 CSS 사이 (도련 12-14 · 시안 D) : motion.html 을 세 칸 위에 덮어 보여요 · 그림판 그림 · 레이어는 그대로 (P.mode 안 바꿔요)
         on = !!on; if (!P.o || (!on && !P.mo)) return; P.mo = on; const body = P.o.L.parentElement; let f = $('ppMo');
-        if (on && !f) { f = document.createElement('iframe'); f.id = 'ppMo'; f.className = 'pp-mo'; f.title = '🎬 모션'; f.addEventListener('load', moSync); f.src = 'motion.html?v=0'; body.appendChild(f); }   // 처음 누를 때만 불러요 · 작업은 motion.html 이 이 기기에 저절로 기억
+        if (on && !f) { f = document.createElement('iframe'); f.id = 'ppMo'; f.className = 'pp-mo'; f.title = '🎬 모션'; f.addEventListener('load', moSync); const MV = 'motion.html?v=0'; f.src = /v=0$/.test(MV) ? MV + '&b=' + (window.V || Date.now()) : MV;   // 🔢 PC 올리기(stamp.js)가 지문을 찍어 줘요 · 아직 0 이면 앱 버전을 붙여 새것 (12-14 '예시 보기가 안 움직여' = 예전 motion.html 이 남아 있었어요) body.appendChild(f); }   // 처음 누를 때만 불러요 · 작업은 motion.html 이 이 기기에 저절로 기억
         if (f) f.hidden = !on; body.classList.toggle('pp-mo-on', on); const ws = body.closest('#tbWs'); if (ws) ws.classList.toggle('pp-mo-on', on);
         if (on) { commitFloat(); penEnd(); moSync(); } modeBtns();
     }
