@@ -1154,15 +1154,14 @@ function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 파일'), h('div', { class: 'row' }, h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));   // 모션 파일 불러오기 (예전 그대로)
-  const lyh = h('div', { class: 'mlyhost', id: 'moLyHost' });   // 🗂️ 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 카드 하나 · 도련 12-15 · 1824)
-  rail.prepend(lyh, card); rail.append($('#ftools'));
+  rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const vb = (v, t, tt) => h('button', { type: 'button', 'data-v': v, title: tt || '', onclick: () => appView(v) }, t);   // 보기 막대 = 그림판 .pp-view 와 같은 단추 · 같은 차례
   mid.append(h('div', { class: 'mview', id: 'mview' }, vb('out', '－'), h('b', { id: 'mvZ' }, '100%'), vb('in', '＋'), vb('hand', '✋ 손바닥'), vb('grid', '▦ 격자'),
     vb('sym', '⇋ 대칭', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요'), vb('fit', '🔲 맞춤'), vb('real', '📏 실제 크기', '화면에 실제 크기(mm)로')));
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
-  rc.append(tw);   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
+  rc.append(h('div', { class: 'mlyhost', id: 'moLyHost' }), tw);   // 🗂️ 오른쪽 위 = 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 자리 · 같은 카드 하나 · 도련 12-15 · 1825) · 그 아래 = 모션 그리기 · 입히기 · 움직이기   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
   PaperView.attach(mid, { V: () => APPV, apply: appView0, hand: () => APPV.hand, skip: '.mview, .toolc, .menu, .float',
     cancel: () => { if (drag) { drag = null; $('#stage').classList.remove('rec'); dirty(); } } });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 (그림판과 한 벌)
   PaperView.watch(mid, { V: () => APPV, apply: appView0, first: appInit });
