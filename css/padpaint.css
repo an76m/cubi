@@ -397,7 +397,7 @@
 #tbWs.tb-paint .shm-sign { border: 2px solid #e7b85e; background: #fff1c9; color: #6b4a12; border-radius: 22px; box-shadow: none; font-family: Jua, sans-serif; font-weight: 400; font-size: 15px; padding: 9px 16px; }
 #tbWs.tb-paint .shm-sign small { display: none; }
 #tbWs.tb-paint .pp-barx { gap: 10px; }
-#tbWs.tb-paint .pp-mode { margin: 0 auto; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 26px; padding: 5px; gap: 4px; }
+#tbWs.tb-paint .pp-mode { margin: 0; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 26px; padding: 5px; gap: 4px; }
 #tbWs.tb-paint .pp-mode button { border: 2px solid transparent; border-radius: 20px; padding: 8px 16px; font-family: Jua, sans-serif; font-weight: 400; font-size: 15px; color: var(--pa-mu); }
 #tbWs.tb-paint .pp-mode button small { display: none; }
 #tbWs.tb-paint .pp-mode button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
@@ -460,7 +460,7 @@
 #tbWs.tb-paint .pp-endt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
 #tbWs.tb-paint .pp-rbox h4 { flex-wrap: wrap; row-gap: 2px; } #tbWs.tb-paint .pp-rbox h4 em { margin-left: auto; }
 #tbWs.tb-paint .pp-barx { min-width: 0; }
-@media (max-width: 1560px) { #tbWs.tb-paint .pp-specb small { display: none; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 7px 12px; } #tbWs.tb-paint .pp-barx { gap: 7px; } }
+@media (max-width: 1760px) { #tbWs.tb-paint .pp-specb small { display: none; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 7px 12px; } #tbWs.tb-paint .pp-barx { gap: 7px; } }
 @media (max-width: 1280px) { #tbWs.tb-paint .shm-sign { font-size: 13px; padding: 8px 11px; } #tbWs.tb-paint .shm-x { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 6px 9px; font-size: 14px; } #tbWs.tb-paint .pp-specb b { font-size: 12px; } #tbWs.tb-paint .pp-qa button { width: 38px; height: 38px; } #tbWs.tb-paint .shm-bar { gap: 7px; padding-left: 12px; padding-right: 12px; } }
 /* 🎀 12-14 다듬기 (도련 스샷) : 도구 이름 붙음 · 설정 이름 꺾임 · 레이어 단추 글자 · 안내 글 끝 한 글자 · 색 카드가 전원 단추 · 지갑에 가려짐 · − 단추 */
 #tbWs.tb-paint .pp-tools > button small { font-size: 9.5px; letter-spacing: -.3px; white-space: nowrap; }
@@ -492,3 +492,8 @@
 .pp-pk { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 2px solid #f6dce5; border-radius: 14px; background: #fff; font-family: inherit; font-weight: 700; font-size: 10.5px; line-height: 1.2; color: #5a3d4e; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pp-pk i { width: 100%; max-width: 46px; height: 40px; border-radius: 6px; box-shadow: 0 0 0 1px #ead7de inset; }
 .pp-pk.on { border-color: #ee86ac; background: #ffe3ec; color: #b4537a; }
+
+/* 📏 위 막대 = 왼쪽부터 붙여요 (도련 12-14 '빈 공간 안 보이게 · 아이패드에서 다 보이게') : 칸 사이 빈 곳 없이 · ✕ 만 오른쪽 끝 */
+#tbWs.tb-paint .shm-x { margin-left: auto; }
+#tbWs.tb-paint .pp-barx { overflow-x: auto; scrollbar-width: none; } #tbWs.tb-paint .pp-barx::-webkit-scrollbar { display: none; } #tbWs.tb-paint .pp-barx > * { flex: none; }   /* 좁은 화면 (아이패드) = 막대 안에서 옆으로 밀어 봐요 · ✕ 와 안 겹쳐요 */
+@media (max-width: 1300px) { #tbWs.tb-paint .pp-barx { gap: 5px; } #tbWs.tb-paint .pp-mode button { padding: 6px 7px; font-size: 13px; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 8px; font-size: 12.5px; } #tbWs.tb-paint .shm-sign { padding: 8px 9px; } }   /* 아이패드 가로 (1180 ~ 1300) = 한 줄에 다 (12-14) */

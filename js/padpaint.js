@@ -57,7 +57,7 @@
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
         if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); P.savedAt = +o.draft.at || 0; tmpShow(); }
         else {
-            const paper = addLayer('paper', '종이', { lock: true, mk: P.kind === 'leaf' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 📃 속지 기본 = 📒 다이어리 페이지 (도련 12-14 · 예전 = 흰 종이) · 떡메 · 테이프 등은 그대로
+            const paper = addLayer('paper', '종이', { lock: true, mk: P.kind !== 'tape' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 🧵 새 종이 기본 = 📒 다이어리 페이지 (도련 12-14 '새 종이 = 기본 종이를 다이어리로' · 속지 · 씰 · 떡메 · 모조지 모두) · 🎀 테이프만 예전 그대로 (띠 색)
             const L1 = addLayer('px', '그림 1'); P.cur = L1;
             buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); paintProps();
         }
