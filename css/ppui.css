@@ -22,3 +22,7 @@
 #tbWs.tb-paint .pp-tmp, body.app .mend .tmp { border: 2px solid var(--pa-ln); color: var(--pa-ink); background: #fff; }
 #tbWs.tb-paint .pp-go, body.app .mend .go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
 #tbWs.tb-paint .pp-endt, body.app .mendt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
+/* 1819 하나로 3단계 : 도구 칸 (그림판 도구 · 모션 층 만들기) · 고르는 작은 단추 (그림판 칩 · 모션 pill · seg) */
+#tbWs.tb-paint .pp-tools > button, body.app .railc .addk { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
+#tbWs.tb-paint .pp-tools > button small, body.app .railc .addk small { margin: 0; font-size: 10.5px; font-weight: 700; color: #6e5262; }
+#tbWs.tb-paint .pp-chips button, #tbWs.tb-paint .pp-prop .r button, body.app .pill, body.app .seg button { border: 2px solid var(--pa-ln); padding: 4px 10px; font-size: 11.5px; font-weight: 700; }

@@ -415,15 +415,12 @@
 #tbWs.tb-paint #ppOpt { display: flex; flex-direction: column; gap: 8px; }
 .pp-cssm .pp-c-src, .pp-cssm .pp-c-col { display: none !important; }
 #tbWs.tb-paint .pp-tools { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-#tbWs.tb-paint .pp-tools > button { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
-#tbWs.tb-paint .pp-tools > button small { margin: 0; font-size: 10.5px; font-weight: 700; color: #6e5262; }
 #tbWs.tb-paint .pp-tools > button.on { background: var(--pa-pick); border-color: var(--pa-pk); }
 #tbWs.tb-paint .pp-brushes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 #tbWs.tb-paint .pp-brushes button { height: 50px; border: 2px solid #f6dce5; border-radius: 12px; }
 #tbWs.tb-paint .pp-brushes button.on { border-color: var(--pa-pk); background: var(--pa-pick); box-shadow: none; }
 #tbWs.tb-paint .pp-sl { font-weight: 700; font-size: 12.5px; color: var(--pa-ink); grid-template-columns: 64px 1fr 40px; }
 #tbWs.tb-paint .pp-sl b { color: var(--pa-mu); font-weight: 700; }
-#tbWs.tb-paint .pp-chips button, #tbWs.tb-paint .pp-prop .r button { border: 2px solid var(--pa-ln); padding: 4px 10px; font-size: 11.5px; font-weight: 700; }
 #tbWs.tb-paint .pp-prop .r { font-weight: 700; font-size: 12.5px; grid-template-columns: 64px 1fr; }
 #tbWs.tb-paint #ppSv { border: 2px solid var(--pa-ln); border-radius: 16px; }
 #tbWs.tb-paint #ppNow { border-radius: 12px; }
