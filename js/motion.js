@@ -1153,9 +1153,9 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 스티커'), h('div', { class: 'molist', id: 'moList' }),   // 그림판 모션 레이어 (하나 = 움직이는 스티커 한 장 · 1822)
-    h('div', { class: 'row' }, h('button', { id: 'moAdd', onclick: () => APPL.add && APPL.add() }, '＋ 새 모션'), h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));
-  rail.prepend(card); rail.append($('#ftools'));
+  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 파일'), h('div', { class: 'row' }, h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));   // 모션 파일 불러오기 (예전 그대로)
+  const lyh = h('div', { class: 'mlyhost', id: 'moLyHost' });   // 🗂️ 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 카드 하나 · 도련 12-15 · 1824)
+  rail.prepend(lyh, card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const vb = (v, t, tt) => h('button', { type: 'button', 'data-v': v, title: tt || '', onclick: () => appView(v) }, t);   // 보기 막대 = 그림판 .pp-view 와 같은 단추 · 같은 차례
   mid.append(h('div', { class: 'mview', id: 'mview' }, vb('out', '－'), h('b', { id: 'mvZ' }, '100%'), vb('in', '＋'), vb('hand', '✋ 손바닥'), vb('grid', '▦ 격자'),

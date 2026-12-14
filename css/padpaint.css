@@ -479,3 +479,7 @@
 .tag.mo { background: #fff0d6; color: #a8741a; }
 #tbWs.tb-paint .pp-lyb [data-l="mo"] { border-color: #e7b85e; color: #8a5a12; }
 .phw .pp-lyb [data-l="mo"] { display: none; }   /* 📱 폰 그림판 = 모션 칸 없음 */
+/* 🗂️ 모션 칸 왼쪽 위 = 그림판 레이어 카드 그대로 (도련 12-15 · 1824 · 오른쪽 칸 밖이라 그 칸 글자 모양을 같이 줘요) */
+html #moRoot.app #moLyHost h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 2px; margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); text-align: left; }
+html #moRoot.app #moLyHost h4 em { margin-left: auto; font-family: inherit; font-style: normal; font-size: 11px; color: var(--pa-mu); font-weight: 400; }
+html #moRoot.app #moLyHost { flex: none; }
