@@ -1160,9 +1160,8 @@ function appLayout() {
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 파일'), h('div', { class: 'row' }, h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));   // 모션 파일 불러오기 (예전 그대로)
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
-  const vb = (v, t, tt) => h('button', { type: 'button', 'data-v': v, title: tt || '', onclick: () => appView(v) }, t);   // 보기 막대 = 그림판 .pp-view 와 같은 단추 · 같은 차례
-  mid.append(h('div', { class: 'mview', id: 'mview' }, vb('out', '－'), h('b', { id: 'mvZ' }, '100%'), vb('in', '＋'), vb('hand', '✋ 손바닥'), vb('grid', '▦ 격자'),
-    vb('sym', '⇋ 대칭', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요'), vb('fit', '🔲 맞춤'), vb('real', '📏 실제 크기', '화면에 실제 크기(mm)로')));
+  const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
+  mv.onclick = e => { const b = e.target.closest('[data-v]'); if (b) appView(b.dataset.v); }; mid.append(mv);
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
   rc.append(tw); rt.after(h('div', { class: 'mlyhost', id: 'moLyHost' }));   // 🗂️ 오른쪽 위 = 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 자리 · 같은 카드 하나 · 도련 12-15 · 1825) · 그 아래 = 모션 그리기 · 입히기 · 움직이기   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
@@ -1176,7 +1175,15 @@ function appPlace(k) {                                                         /
   const M = $('#mid'), w = M.clientWidth, h = M.clientHeight, hh = h, [VW, VH, f] = appExt(); APPV.base = Math.min((w - 30) / VW, (hh - 30) / VH); if (!k) k = APPV.base;
   APPV.bw = w; APPV.bh = h; APPV.rot = 0; APPV.z = k / APPV.base; APPV.px = (w - VW * k) / 2 + f[0] * APPV.W * k; APPV.py = (hh - VH * k) / 2 + f[1] * APPV.H * k;
 }
-function appInit() {                                                           // 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면 · 그림판 fit + realSize(true) 와 같게)
+const appPc = () => { const f = APPV.fr || [0, 0, 1, 1]; return [f[2] * APPV.W, (-f[0] + f[2] / 2) * APPV.W, (-f[1] + f[3] / 2) * APPV.H]; };   // 종이 한 장 = [너비, 가운데 x, y] (무대 칸)
+function appTake() {                                                           // 🤝 그림판과 같은 보기 하나 (PaperView.SH) 대로 놓기 · ✋ ▦ ⇋ 도
+  const M = $('#mid'), w = M.clientWidth, h = M.clientHeight; if (!w || !h || !APPV.fr) return false; const H = PaperView.SH;
+  APPV.hand = H.hand; S.grid = H.grid; S.pix.mirror = H.sym;
+  const [VW, VH] = appExt(); APPV.base = Math.min((w - 30) / VW, (h - 30) / VH); const [pw, cx, cy] = appPc();
+  if (!PaperView.take(APPV, pw, cx, cy, w, h)) return false; APPV.ready = true; appView0(); updRail(); dirty(); return true;
+}
+function appInit() {                                                           // 처음 · 규격이 바뀌면 = 그림판과 같은 보기 (없으면 맞춤 → 실제 크기 · 그림판 fit + realSize(true) 와 같게)
+  if (appTake()) return;
   const M = $('#mid'), w = M.clientWidth, h = M.clientHeight; if (!w || !h) return; APPV.ready = true;
   const [VW, VH] = appExt(), k = APPV.sw > 0 ? APPV.sw / APPV.W : 0; appPlace(k && VW * k <= w - 20 && VH * k <= h - 20 ? k : 0); appView0();
 }
@@ -1188,6 +1195,7 @@ function appView(v) {                                                          /
   if (v === 'hand') APPV.hand = !APPV.hand;
   if (v === 'grid') { S.grid = !S.grid; updRail(); dirty(); }
   if (v === 'sym') { S.pix.mirror = !S.pix.mirror; toast(S.pix.mirror ? '⇋ 대칭 : 왼쪽 · 오른쪽에 같이 그려져요 (픽셀 그림)' : '대칭 끔'); renderPanel(); }
+  { const H = PaperView.SH; H.hand = !!APPV.hand; H.grid = !!S.grid; H.sym = !!S.pix.mirror; }   // 🤝 그림판과 같은 켜짐
   appView0();
 }
 function appView0() {                                                          // 종이 자리 · 확대 · 돌림을 화면에 (그림판 view 와 같은 셈)
@@ -1199,6 +1207,7 @@ function appView0() {                                                          /
   const k = PaperView.K(APPV), kr = APPV.sw > 0 ? APPV.sw / APPV.W : 0, z = $('#mvZ'); if (z) { z.textContent = Math.round((kr ? k / kr : APPV.z) * 100) + '%'; z.title = kr ? '100% = 실제 크기' : '100% = 맞춤'; }
   ROOT.querySelectorAll('#mview [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && APPV.hand) || (b.dataset.v === 'grid' && !!S.grid) || (b.dataset.v === 'sym' && !!S.pix.mirror)));
   $('#mid').classList.toggle('panon', APPV.hand); thumbsLater();
+  if (APPV.fr && APPV.ready && !ROOT.hidden && !APPV.wait) { const M = $('#mid'), [pw, cx, cy] = appPc(); PaperView.share(APPV, pw, cx, cy, M.clientWidth, M.clientHeight); }   // 🤝 그림판과 같은 보기 하나
 }
 function appFit() {                                                            // 시간 막대 높이 · 보기 다시 그리기 (종이 크기는 그대로)
   const B = $('#bottom'), rows = S.P.layers.length;
@@ -1229,6 +1238,7 @@ window.moApp = {                                                               /
     if (c0 !== c) { const q = full * ws / W; c.getContext('2d').drawImage(c0, (full - q) / 2, (full - q) / 2, q, q, 0, 0, size, size); } return c; },
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
+  take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
     APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
   ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
@@ -1461,27 +1471,26 @@ const TOURS = [
 // ── 화면 (그림판 예시보기와 같은 생김새) ──
 const TB = s => document.querySelector(s);   // 조절 막대는 모션 칸 밖 (body) 에 있어요
 function trUi() {
-  if ($('#trCur')) return; const d = document.createElement('div'); d.id = 'trWrap';
-  d.innerHTML = `<div id="trCur" class="pt-cur"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
-    <div id="trBub" class="pt-bub"></div><div id="trRing" class="pt-ring"></div>`;
-  ROOT.appendChild(d); document.querySelectorAll('#trBar').forEach(x => x.remove()); document.body.insertAdjacentHTML('beforeend', PaperView.tourBar('tr'));   // 조절 막대 = 그림판 예시 보기와 같은 막대 하나 (PaperView.tourBar · 1827)
+  if (TB('#trCur')) return; const d = document.createElement('div'); d.id = 'trWrap';
+  d.innerHTML = PaperView.tourWrap('tr');   // 🎓 마우스 · 말풍선 · 반짝 고리 = 그림판 예시 보기와 한 벌 (js/paperview.js · 모션 칸 밖 body)
+  document.body.appendChild(d); document.querySelectorAll('#trBar').forEach(x => x.remove()); document.body.insertAdjacentHTML('beforeend', PaperView.tourBar('tr'));   // 조절 막대 = 그림판 예시 보기와 같은 막대 하나 (PaperView.tourBar · 1827)
   TB('#trBar').onclick = e => { const b = e.target.closest('[data-tr]'); if (!b) return; const k = b.dataset.tr;
     if (k === 'play') { TR.pause = !TR.pause; b.textContent = TR.pause ? '▶' : '⏸'; } if (k === 'next') { TR.pause = true; TR.step = true; TB('#trBar [data-tr="play"]').textContent = '▶'; }
     if (k === 'again') trRestart(); if (k === 'slow') TR.speed = Math.max(.4, TR.speed / 1.5); if (k === 'fast') TR.speed = Math.min(4, TR.speed * 1.5);
     if (k === 'follow') { TR.follow = !TR.follow; b.classList.toggle('on', TR.follow); } if (k === 'stop') trFinish(); };
 }
-function trBub(t) { const b = $('#trBub'); if (!b) return; b.textContent = t || ''; b.style.display = t ? 'block' : 'none'; }
-async function trMove(x, y, ms = 650) { const c = $('#trCur'); if (!c) return; c.style.transitionDuration = (TR.fast ? 0 : ms / TR.speed) + 'ms'; c.style.left = x + 'px'; c.style.top = y + 'px';
-  const b = $('#trBub'); if (b) { b.style.left = Math.min(innerWidth - 300, x + 24) + 'px'; b.style.top = Math.min(innerHeight - 60, Math.max(8, y + 26)) + 'px'; } await twait(ms + 50); }
+function trBub(t) { const b = TB('#trBub'); if (!b) return; b.textContent = t || ''; b.style.display = t ? 'block' : 'none'; }
+async function trMove(x, y, ms = 650) { const c = TB('#trCur'); if (!c) return; c.style.transitionDuration = (TR.fast ? 0 : ms / TR.speed) + 'ms'; c.style.left = x + 'px'; c.style.top = y + 'px';
+  const b = TB('#trBub'); if (b) { b.style.left = Math.min(innerWidth - 300, x + 24) + 'px'; b.style.top = Math.min(innerHeight - 60, Math.max(8, y + 26)) + 'px'; } await twait(ms + 50); }
 async function trTo(el) { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = el.getBoundingClientRect(); await trMove(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2); }
-async function trTap() { const c = $('#trCur'); if (!c) return; c.classList.remove('tap'); void c.offsetWidth; c.classList.add('tap'); await twait(260); }
-function trRing(el) { const g = $('#trRing'); if (!g) return; if (!el) { g.style.display = 'none'; return; } const r = el.getBoundingClientRect(); Object.assign(g.style, { display: 'block', left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }); }
+async function trTap() { const c = TB('#trCur'); if (!c) return; c.classList.remove('tap'); void c.offsetWidth; c.classList.add('tap'); await twait(260); }
+function trRing(el) { const g = TB('#trRing'); if (!g) return; if (!el) { g.style.display = 'none'; return; } const r = el.getBoundingClientRect(); Object.assign(g.style, { display: 'block', left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }); }
 async function trGet(f) { for (let k = 0; k < 60; k++) { const el = f(); if (vis(el)) return el; await new Promise(r => setTimeout(r, 50)); } return null; }
 function trUser(el, ev) { return new Promise(ok => { const f = e => { if (e.target === el || el.contains(e.target)) { document.removeEventListener(ev, f, true); ok(true); } }; document.addEventListener(ev, f, true); const s = setInterval(() => { if (!TR.on || TR.step) { clearInterval(s); document.removeEventListener(ev, f, true); TR.step = false; ok(false); } }, 100); }); }
 function trSet(el, v) { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
 const pev = (el, k, x, y) => el.dispatchEvent(new PointerEvent(k, { bubbles: true, pointerId: 79, pointerType: 'mouse', button: 0, buttons: k === 'pointerup' ? 0 : 1, isPrimary: true, clientX: x, clientY: y }));
 async function trDrag(el, pts, dt = 30) {   // 손으로 끄는 것처럼 (무대 · 그림 칸 · 필름 띠)
-  const c = $('#trCur'); await trMove(pts[0][0], pts[0][1], 500); pev(el, 'pointerdown', ...pts[0]); c.style.transitionDuration = '0ms';
+  const c = TB('#trCur'); await trMove(pts[0][0], pts[0][1], 500); pev(el, 'pointerdown', ...pts[0]); c.style.transitionDuration = '0ms';
   for (const p of pts.slice(1)) { pev(el, 'pointermove', ...p); c.style.left = p[0] + 'px'; c.style.top = p[1] + 'px'; await (TR.fast ? new Promise(r => requestAnimationFrame(r)) : twait(dt)); }
   const e = pts[pts.length - 1]; pev(el, 'pointerup', ...e); window.dispatchEvent(new PointerEvent('pointerup', { clientX: e[0], clientY: e[1] }));
 }
@@ -1512,9 +1521,7 @@ async function trPlay(ex) {
   if (run !== TR.run) return; TR.done = true; trBub(''); trRing(null); if (!TR.fast) trAsk();
 }
 function trAsk() {
-  const m = document.createElement('div'); m.className = 'pt-done'; m.id = 'trDone'; const bar = TB('#trBar'); if (bar) bar.style.display = 'none';
-  m.innerHTML = `<b>완성!</b><small>${EXAMPLES[TR.ex.k][0]}</small><button data-td="close">닫기</button><button data-td="again">다시 보기</button><button data-td="more">다른 예시</button>`; ROOT.appendChild(m);
-  m.onclick = e => { const b = e.target.closest('[data-td]'); if (!b) return; m.remove(); if (bar) bar.style.display = ''; const k = b.dataset.td; if (k === 'close') trFinish(); if (k === 'again') trRestart(); if (k === 'more') { trFinish(); trOpen(); } };
+  trBub(''); PaperView.tourDone('tr', EXAMPLES[TR.ex.k][0], k => { if (k === 'close') trFinish(); if (k === 'again') trRestart(); if (k === 'more') { trFinish(); trOpen(); } });   // 🎉 그림판과 한 벌
 }
 function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음처럼
   S.P = newProject(); lastSnap = snap(); S.hist = []; S.fut = []; S.sel = null; S.tab = 'make'; S.t = 0; S.play = true;
@@ -1522,19 +1529,13 @@ function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음�
   renderAll();
 }
 function trStart(ex) { if (!TR.on) TR.keep = { snap: lastSnap, hist: S.hist, fut: S.fut, sel: S.sel, tab: S.tab }; TR.on = true; TR.pause = false; TR.err = ''; trUi(); trFresh(); trPlay(ex); }
-function trRestart() { const ex = TR.ex; if (!ex) return; const d = $('#trDone'); if (d) d.remove(); TR.pause = false; const b = TB('#trBar [data-tr="play"]'); if (b) b.textContent = '⏸'; trFresh(); trPlay(ex); }
-function trFinish() { TR.run++; const d = $('#trDone'); if (d) d.remove(); const w = $('#trWrap'); if (w) w.remove(); const tb = TB('#trBar'); if (tb) tb.remove(); if (!TR.on) return; TR.on = false; drag = null; S.recLive = null;
+function trRestart() { const ex = TR.ex; if (!ex) return; const d = TB('#trDone'); if (d) d.remove(); TR.pause = false; const b = TB('#trBar [data-tr="play"]'); if (b) b.textContent = '⏸'; trFresh(); trPlay(ex); }
+function trFinish() { TR.run++; const d = TB('#trDone'); if (d) d.remove(); const w = TB('#trWrap'); if (w) w.remove(); const tb = TB('#trBar'); if (tb) tb.remove(); if (!TR.on) return; TR.on = false; drag = null; S.recLive = null;
   const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, tapMode: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
 function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
-  const old = $('#trPick'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'trPick'; m.className = 'pt-no';
-  m.innerHTML = `<div class="tr-box"><button class="tr-x">✕</button><h3>${APPB() ? '🎓 예시 보기' : '예시 구경하기'} <em>누르면 마우스가 움직이며 처음부터 만들어요 · 지금 작업은 그대로 두고 연습 종이에서</em></h3><div class="pt-cards" id="trCards"></div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
-  ROOT.appendChild(m); const box = m.querySelector('#trCards');
-  const live = [];   // 🎞 미리보기 = 움직여요 (도련 12-14 '예시 보기가 안 움직여') · 창이 닫히면 멈춰요
-  TOURS.forEach((ex, i) => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);
-    const used = [...new Set(P.layers.map(l => TYPE_N[l.type]))];
-    const b = document.createElement('button'); b.className = 'pt-card'; b.dataset.i = i; b.innerHTML = `<span class="pt-view tr-v ${P.bg}"></span><b>${EXAMPLES[ex.k][0]}</b><span class="pt-tags">${used.map(u => `<em>${u}</em>`).join('')}</span><small class="pt-tip">${ex.d}</small>`;
-    b.querySelector('.pt-view').append(c); box.append(b); });
-  m.onclick = e => { if (e.target === m || e.target.closest('.tr-x')) { m.remove(); return; } const c = e.target.closest('[data-i]'); if (!c) return; m.remove(); trStart(TOURS[+c.dataset.i]); };
+  const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);   // 🎞 미리보기 = 움직여요 (도련 12-14) · 창이 닫히면 멈춰요
+    return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });
+  const m = PaperView.tourPick({ id: 'trPick', sub: '예시를 누르면 마우스가 움직이며 만들어요 · 지금 작업은 그대로 두고 연습 종이에서', cards, pick: i => { trStart(TOURS[i]); } });   // 🎓 고르는 창 = 그림판과 한 벌
   const t0 = performance.now(), tick = now => { if (!m.isConnected) return; const keep = S.P;
     try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);

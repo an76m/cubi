@@ -455,9 +455,7 @@
     function ui() {
         if ($('#ptCur')) return;
         const d = document.createElement('div'); d.id = 'ptWrap';
-        d.innerHTML = `<div id="ptCur" class="pt-cur" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
-            <div id="ptBub" class="pt-bub"></div><div id="ptRing" class="pt-ring"></div>
-            ${PaperView.tourBar('pt')}`;
+        d.innerHTML = PaperView.tourWrap('pt') + PaperView.tourBar('pt');   // 🎓 모션 예시 보기와 한 벌 (js/paperview.js)
         document.body.appendChild(d);
         $('#ptBar').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt;
             if (k === 'play') { T.pause = !T.pause; b.textContent = T.pause ? '▶' : '⏸'; }
@@ -523,11 +521,7 @@
         if (run !== T.run) return; T.done = true; bub(''); ring(null); if (!T.fast) ask();
     }
     function ask() {
-        const m = document.createElement('div'); m.className = 'pt-done'; m.id = 'ptDone';
-        m.innerHTML = `<b>🎉 완성!</b><small>${T.ex.e} ${T.ex.n}</small><button type="button" data-pd="close">✕ 닫기</button><button type="button" data-pd="again">↺ 다시</button><button type="button" data-pd="more">🎓 다른 예시</button>`; const bar = document.getElementById('ptBar'); if (bar) bar.style.display = 'none'; bub('');
-        document.body.appendChild(m);
-        m.onclick = e => { const b = e.target.closest('[data-pd]'); if (!b) return; m.remove(); const bar = document.getElementById('ptBar'); if (bar) bar.style.display = ''; const k = b.dataset.pd;
-            if (k === 'close') finish(false); if (k === 'again') restart(); if (k === 'more') { finish(false); open(); } };
+        bub(''); PaperView.tourDone('pt', `${T.ex.e} ${T.ex.n}`, k => { if (k === 'close') finish(false); if (k === 'again') restart(); if (k === 'more') { finish(false); open(); } });   // 🎓 모션과 한 벌
     }
     function restart() { const ex = T.ex; if (!ex) return; const d = $('#ptDone'); if (d) d.remove(); ppTourHook.end(false); ppTourHook.begin(); T.pause = false; const b = $('#ptBar [data-pt="play"]'); if (b) b.textContent = '⏸'; play(ex); }
     function start(ex) {
@@ -551,15 +545,10 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     function open() {
-        const old = $('#ptPick'); if (old) old.remove();
-        const m = document.createElement('div'); m.id = 'ptPick'; m.className = 'pt-pick'; const cur = nowKind();
-        const card = x => `<button type="button" class="pt-card${canRun(x) ? '' : ' no'}" data-ex="${TOUR.indexOf(x)}"><span class="pt-view">${window.PT_VIEW ? PT_VIEW.get(x.k) : ''}</span><b>${x.e} ${x.n}</b>
-            <span class="pt-tags">${usedOf(x).map(m => `<em class="pt-tg ${m}">${UN[m]}</em>`).join('')}</span><small class="pt-tip">${x.d}</small></button>`;   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444 '카테고리와 팁만 봐도 머리에 그려지게')
-        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>🎓 예시 보기<em>예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b></em></h3>
-            <div class="pt-cards">${TOUR.map(card).join('')}</div>
-            <p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
-        document.body.appendChild(m);
-        m.onclick = e => { if (e.target === m || e.target.closest('[data-pp="x"]')) { m.remove(); return; } const c = e.target.closest('[data-ex]'); if (!c) return; const ex = TOUR[+c.dataset.ex]; if (!canRun(ex)) { noRun(ex); return; } m.remove(); start(ex); };
+        const cur = nowKind();   // 🎓 고르는 창 = 모션과 한 벌 (PaperView.tourPick)
+        PaperView.tourPick({ id: 'ptPick', sub: `예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
+            cards: TOUR.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m => [m, UN[m]]), tip: x.d, no: !canRun(x) })),   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444)
+            pick: i => { const ex = TOUR[i]; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } });
     }
     window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
 })();

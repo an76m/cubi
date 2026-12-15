@@ -492,3 +492,4 @@ html #moRoot.app:not(.mo-lytab) #moLyHost { display: none; }
 html #moRoot.app.mo-lytab #right { display: none !important; }
 html #moRoot.app #moLyHost { flex: 1; min-height: 0; overflow: auto; padding-top: 10px; }
 html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); border-radius: 20px; }
+.pt-tags .pt-tg.mo { background: #fff0d6; color: #b07a1f; }   /* 🎬 모션 예시 = 쓴 층 (1830 · 고르는 창 한 벌) */

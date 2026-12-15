@@ -34,6 +34,37 @@
     function setK(V, k, w, h) {                   // 배율 k (화면 px / 종이 px) · 판 가운데에 · 돌림 0 (📏 실제 크기)
         V.bw = w; V.bh = h; V.rot = 0; V.z = k / V.base; V.px = (w - V.W * k) / 2; V.py = (h - V.H * k) / 2;
     }
+    /* 🤝 그림판 · 모션이 같이 쓰는 보기 하나 (도련 12-15 '같은 건 동일한 기능') : 종이가 판 가운데에서 얼마나 떨어졌나 (cx, cy · 화면 px) · 종이 화면 너비 (ws) · 돌림 · ✋ · ▦ · ⇋
+       share = 지금 보기를 적어 두기 · take = 적어 둔 대로 놓기 (칸을 바꿔도 종이가 같은 크기 · 같은 자리) */
+    const SH = { ws: 0, cx: 0, cy: 0, rot: 0, hand: false, grid: false, sym: false };
+    function share(V, pw, pcx, pcy, w, h) { if (!w || !h || !pw || !V.base) return; const q = fwd(V, pcx, pcy); SH.ws = K(V) * pw; SH.cx = q.x - w / 2; SH.cy = q.y - h / 2; SH.rot = V.rot || 0; }
+    function take(V, pw, pcx, pcy, w, h) {
+        if (!SH.ws || !w || !h || !pw) return false; const k = SH.ws / pw; if (!V.base) V.base = k; V.z = k / V.base; V.rot = SH.rot; V.px = V.px || 0; V.py = V.py || 0;
+        const q = fwd(V, pcx, pcy); V.px += w / 2 + SH.cx - q.x; V.py += h / 2 + SH.cy - q.y; V.bw = w; V.bh = h; return true;
+    }
+    function viewBar(zid, symT) {                 // 보기 막대 단추 한 벌 (그림판 .pp-view · 모션 #mview)
+        return `<button type="button" data-v="out">－</button><b id="${zid}">100%</b><button type="button" data-v="in">＋</button><button type="button" data-v="hand">✋ 손바닥</button><button type="button" data-v="grid">▦ 격자</button><button type="button" data-v="sym"${symT ? ` title="${symT}"` : ''}>⇋ 대칭</button><button type="button" data-v="fit">🔲 맞춤</button><button type="button" data-v="real" title="화면에 실제 크기(mm)로">📏 실제 크기</button>`;
+    }
+    /* 🎓 예시 보기 한 벌 (그림판 js/padtour.js 'pt' · 모션 js/motion.js 'tr' · 모양 = css/padpaint.css .pt-*) : 마우스 · 말풍선 · 반짝 고리 · 고르는 창 · 완성 창 */
+    function tourWrap(p) {
+        return `<div id="${p}Cur" class="pt-cur" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div><div id="${p}Bub" class="pt-bub"></div><div id="${p}Ring" class="pt-ring"></div>`;
+    }
+    function tourDone(p, name, act) {             // 🎉 완성 창 · act(k) = close · again · more
+        const m = document.createElement('div'); m.className = 'pt-done'; m.id = p + 'Done';
+        m.innerHTML = `<b>🎉 완성!</b><small>${name}</small><button type="button" data-pd="close">✕ 닫기</button><button type="button" data-pd="again">↺ 다시</button><button type="button" data-pd="more">🎓 다른 예시</button>`;
+        const bar = document.getElementById(p + 'Bar'); if (bar) bar.style.display = 'none'; document.body.appendChild(m);
+        m.onclick = e => { const b = e.target.closest('[data-pd]'); if (!b) return; m.remove(); if (bar) bar.style.display = ''; act(b.dataset.pd); };
+        return m;
+    }
+    function tourPick(o) {                        // 고르는 창 · o = { id, sub, cards: [{ view (글 · 그림 요소), name, tags: [[칸, 이름]], tip, no }], pick(i) }
+        const old = document.getElementById(o.id); if (old) old.remove();
+        const m = document.createElement('div'); m.id = o.id; m.className = 'pt-pick';
+        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>🎓 예시 보기<em>${o.sub}</em></h3><div class="pt-cards">${o.cards.map((c, i) => `<button type="button" class="pt-card${c.no ? ' no' : ''}" data-ex="${i}"><span class="pt-view">${typeof c.view === 'string' ? c.view : ''}</span><b>${c.name}</b><span class="pt-tags">${c.tags.map(([k, n]) => `<em class="pt-tg ${k}">${n}</em>`).join('')}</span><small class="pt-tip">${c.tip}</small></button>`).join('')}</div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
+        o.cards.forEach((c, i) => { if (c.view && typeof c.view !== 'string') m.querySelector(`[data-ex="${i}"] .pt-view`).append(c.view); });
+        document.body.appendChild(m);
+        m.onclick = e => { if (e.target === m || e.target.closest('[data-pp="x"]')) { m.remove(); return; } const c = e.target.closest('[data-ex]'); if (!c) return; if (o.pick(+c.dataset.ex) !== false) m.remove(); };
+        return m;
+    }
     function tourBar(p) {                         // 🎓 예시 보기 조절 막대 한 벌 (도련 12-15 '모션 메뉴는 지우고 하나를 같이') : 그림판 js/padtour.js (p='pt') · 모션 js/motion.js (p='tr') · 모양 = css/padpaint.css .pt-bar
         return `<div id="${p}Bar" class="pt-bar"><b id="${p}T"></b><span id="${p}N"></span><button type="button" data-${p}="play">⏸</button><button type="button" data-${p}="next" title="다음 한 걸음">⏭</button><button type="button" data-${p}="again" title="처음부터">↺</button><button type="button" data-${p}="slow" title="느리게">🐢</button><button type="button" data-${p}="fast" title="빠르게">🐇</button><button type="button" data-${p}="follow" title="반짝이는 곳을 내가 눌러요">✋ 따라 하기</button><button type="button" data-${p}="stop">✕ 끝내기</button></div>`;
     }
@@ -77,6 +108,7 @@
         };
         el.addEventListener('pointerup', end, true); el.addEventListener('pointercancel', end, true);
         el.style.touchAction = 'none';
+        el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } });   // 판은 안 굴러가요 (종이가 판보다 크면 가운데 단추 · 초점이 판을 굴려서 종이 자리 · 누른 곳이 어긋났어요 · 1830)
         return { busy: () => !!(pan || two) };
     }
     /* 판 크기가 바뀌면 = 종이 크기 그대로 · 가운데 기준 자리 그대로 (처음 크기가 생길 때 = first ()) */
@@ -88,5 +120,5 @@
         });
         ro.observe(el); return ro;
     }
-    window.PaperView = { tourBar, fwd, inv, css, zoomAt, fit, setK, attach, watch, K, ZMIN, ZMAX };
+    window.PaperView = { tourWrap, tourDone, tourPick, SH, share, take, viewBar, tourBar, fwd, inv, css, zoomAt, fit, setK, attach, watch, K, ZMIN, ZMAX };
 })();

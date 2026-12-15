@@ -173,22 +173,6 @@ html #moRoot.ui-b .logo i{border-radius:50%}
 html #moRoot.ui-b{background-attachment:fixed}
 html #moRoot.ui-b main{gap:10px;padding:10px 10px 0}html #moRoot.ui-b .right{border-radius:22px;border:1px solid rgba(255,255,255,.8)}html #moRoot.ui-b .bottom{margin:10px;border-radius:22px;border:1px solid rgba(255,255,255,.8)}html #moRoot.ui-b header{margin:10px 10px 0;border-radius:20px;border:1px solid rgba(255,255,255,.8)}
 html #moRoot.ui-b{grid-template-rows:74px minmax(0,1fr) auto}html #moRoot.ui-b .stage{border-radius:28px}
-#moRoot .pt-cur{position:fixed;left:50%;top:50%;z-index:99995;pointer-events:none;transition-property:left,top;transition-timing-function:cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-#moRoot .pt-cur i{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;border:3px solid var(--deep);opacity:0}#moRoot .pt-cur.tap i{animation:mo-pttap .35s ease-out}@keyframes mo-pttap{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
-#moRoot .pt-bub{position:fixed;z-index:99994;display:none;max-width:280px;background:var(--tip);color:var(--pn);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:12px;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);transition:left .4s,top .4s}
-html #moRoot.ui-d .pt-bub{color:#1d1820}
-#moRoot .pt-ring{position:fixed;z-index:99993;display:none;border:2px solid var(--ac);border-radius:12px;pointer-events:none;animation:mo-ptring 1s ease-in-out infinite}@keyframes mo-ptring{50%{box-shadow:0 0 0 6px var(--ac3)}}
-#moRoot .pt-done{position:fixed;z-index:99997;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 24px 60px -20px rgba(var(--sh),.5);display:flex;align-items:center;gap:6px;white-space:nowrap}
-#moRoot .pt-done b{font-size:13px}#moRoot .pt-done small{color:var(--mu);font-size:11.5px;margin-right:4px}#moRoot .pt-done button{font:inherit;font-size:12px;padding:6px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}#moRoot .pt-done button:hover{background:var(--ac2);color:var(--ac)}
-#moRoot .pt-no{position:fixed;inset:0;z-index:99998;background:rgba(30,20,30,.25);backdrop-filter:blur(2px);display:grid;place-items:center}
-#moRoot .tr-box{position:relative;background:var(--pn);border-radius:20px;padding:20px 22px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 70px -24px rgba(var(--sh),.55)}html #moRoot.ui-b .tr-box{background:rgba(255,255,255,.96)}#moRoot .tr-box h3{margin:0 0 14px;color:var(--ink);font-size:16px;font-weight:700}#moRoot .tr-box h3 em{display:block;font-style:normal;font-size:12px;color:var(--mu);font-weight:400;margin-top:3px}
-#moRoot .tr-x{position:absolute;right:14px;top:14px;border:0;background:var(--soft);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--tx2)}
-#moRoot .pt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-#moRoot .pt-card{font:inherit;color:var(--ink);border:1px solid var(--ln);background:var(--pn2);border-radius:14px;padding:8px 8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:center;transition:.15s}#moRoot .pt-card:hover{border-color:var(--ac3);box-shadow:0 12px 26px -16px rgba(var(--sh),.45)}#moRoot .pt-card>b{font-size:13px;font-weight:600;color:var(--ink)}
-#moRoot .pt-view{height:130px;border-radius:10px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}#moRoot .pt-view canvas{width:130px;height:130px}
-#moRoot .tr-v.dark{background:#221b27}#moRoot .tr-v.light,#moRoot .tr-v.paper{background:#fffaf2}#moRoot .tr-v.check,#moRoot .tr-v.grid{background:#fff conic-gradient(#f1e7ec 25%,transparent 0 50%,#f1e7ec 0 75%,transparent 0) 0 0/16px 16px}
-#moRoot .pt-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#moRoot .pt-tags em{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:8px;background:var(--soft);color:var(--tx2)}
-#moRoot .pt-tip{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--mu);word-break:keep-all}
 #moRoot .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--tip);color:var(--pn2);padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
 #moRoot .toast.on{opacity:1}
 
@@ -238,7 +222,6 @@ html #moRoot.app .rtabw{flex:1;min-height:0;display:flex;flex-direction:column}
 html #moRoot.app .right{flex:1;background:#fff;border:2px solid #f3c6d6;border-radius:0 0 20px 20px;box-shadow:4px 4px 0 #e9ddf8;backdrop-filter:none}
 html #moRoot.app .rcol .steps{display:flex}html #moRoot.app .rcol .steps button{flex:1}html #moRoot.app .mend{display:flex}html #moRoot.app .mend button{flex:1;cursor:pointer}html #moRoot.app .mend .go{flex:1.4}   /* 자리만 · 모양 = css/ppui.css */
 html #moRoot.app .mendt{line-height:1.5;margin:0;word-break:keep-all;text-align:center}
-html #moRoot.app .tr-v,html #moRoot.app .tr-v.dark,html #moRoot.app .tr-v.check,html #moRoot.app .tr-v.light,html #moRoot.app .tr-v.paper,html #moRoot.app .tr-v.grid{background:#fff4f7;border-radius:14px}   /* 미리보기 = 흰 종이 (그림판 예시 카드와 같게) */
 html #moRoot.app #exPop{position:fixed;top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:50}
 html #moRoot.app .pill{border-radius:16px}
 html #moRoot.app .seg button{background:#fff;border-radius:14px}
