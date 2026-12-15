@@ -48,12 +48,12 @@ function copyTo(dst, src) { const x = clr(dst); x.drawImage(src, 0, 0); }
 const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: true, grid: false, hist: [], fut: [], dirty: true,
   pen: { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 },
   pix: { c: '#ff7aa6', tool: 'pen', mirror: false }, pathArm: false, rib: 0, tip: '', fi: 0, ftool: 'look', fsz: 2,
-  bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, onion: false, tilt: false, tx: 0, ty: 0, speed: 1, tapMode: false, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
+  bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, speed: 1, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
 function newProject() { return { v: 1, dur: 2, fps: 24, loop: true, bg: 'dark', layers: [] }; }
 function baseLayer(type, name) {
   return { id: uid(), name, type, vis: true, t0: 0, t1: S.P.dur, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {},
     look: { blend: 'source-over', outline: { on: false, w: 6, c: '#ffffff' }, shadow: { on: false, x: 4, y: 6, b: 8, c: '#6b3a4a', a: 35 }, glow: { on: false, b: 16, c: '#ffd0e4', a: 90 }, fx: [] },
-    my: null, move: { ein: null, eout: null }, clip: false, lock: false, depth: 0, flt: {}, scat: { n: 1, w: 320, h: 220, s0: 60, s1: 120, rot: 30, seed: 1, desync: true } };
+    my: null, move: { ein: null, eout: null }, clip: false, lock: false, flt: {}, scat: { n: 1, w: 320, h: 220, s0: 60, s1: 120, rot: 30, seed: 1, desync: true } };
 }
 const PAL = ['#ffffff', '#ffd1e1', '#ff9bb9', '#ff7aa6', '#e2457b', '#6b3a4a', '#2a2230', '#ffe27a', '#ffb36b', '#d9a074', '#7fdcc0', '#8fd0ff', '#c9a8ff', '#b8f0a0'];
 function fromRows(rows, map) { const d = []; rows.forEach(r => [...r].forEach(ch => d.push(map[ch] || ''))); return d; }
@@ -126,7 +126,6 @@ function pose(L, t) {
   const ei = L.move.ein, eo = L.move.eout;
   if (ei) { const u = (t - L.t0) / Math.max(.01, ei.d); if (u < 1) io(ei, clamp(u, 0, 1)); }          // 나타날 때 줄 (처음 → 끝)
   if (eo) { const u = 1 - (L.t1 - t) / Math.max(.01, eo.d); if (u > 0) io(eo, clamp(u, 0, 1)); }      // 사라질 때 줄 (사라지기 시작 → 끝)
-  if (S.tilt && L.depth) { P.x += S.tx * L.depth; P.y += S.ty * L.depth; }   // 🖱️ 틸트 = 깊이만큼 따라 움직여요 (미리보기)
   return P;
 }
 
@@ -324,7 +323,7 @@ const SURFX = {
     const D = S.P.dur, ph = t / D, sc = e.tile && e.lay === 'scatter', glob = sc ? 1 : curveAt(e.op, frac(ph)), lit = e.lt && e.lt.on;
     if (glob <= .002 && !lit) return;
     const T = poolCv('s1', c.width), x = clr(T); x.setTransform(k, 0, 0, k, 0, 0);
-    const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0, cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2, R = Math.hypot(w, h) / 2 + 4, a = e.ang * RAD, ca = Math.cos(a), sa = Math.sin(a), tl = S.tilt ? S.tx : 0;
+    const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0, cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2, R = Math.hypot(w, h) / 2 + 4, a = e.ang * RAD, ca = Math.cos(a), sa = Math.sin(a), tl = 0;
     const ribbon = X => {   // ② 색 리본을 방향 따라 (반복 띠 · 한 줄 · 딱딱하게 = 프리즘)
       const bw = Math.max(4, e.bw), st = e.cols.slice().sort((p, q) => p.p - q.p), col = u => e.hard ? st[Math.min(st.length - 1, Math.floor(clamp(u, 0, .9999) * st.length))].c : rampAt(st, u);
       X.save(); X.translate(cx, cy); X.rotate(a);
@@ -442,15 +441,8 @@ function updRail() {
   TABS.forEach(([k, n, tt]) => T.append(h('button', { class: S.tab === k && !(LY && APPL.ly) ? 'on' : '', title: tt, onclick: () => { APPL.ly = false; S.tab = k; S.pathArm = false; S.recArm = false; S.ltRec = null; updRail(); renderPanel(); dirty(); } }, n)));
   const A = $('#rail'); A.innerHTML = '';   // 왼쪽 = 층 만들기 7개 늘 보여요 (도련 12-14 '숨어 있지 말고 밖에')
   A.append(h('div', { class: 'addh' }, '층 만들기'), ...ADDS.map(([k, n, d, bg, c]) => h('button', { class: 'addk', 'data-k': k, title: n + (d ? ' · ' + d : ''), onclick: () => addLayer(k) }, h('span', { class: 'ic', style: `background:${bg};color:${c}` }, ic(TSVG[k][0])), h('small', {}, n === '그라데이션' ? '그라데' : n))));
-  const R = $('#toolc'); R.innerHTML = '';
-  const tb = (n, tt, on, f, dis) => h('button', { class: on ? 'on' : '', title: tt, disabled: !!dis, onclick: f }, ic(n));
-  const APP = ROOT.classList.contains('app');
-  if (!APP) R.append(tb('undo', '되돌리기 (Ctrl+Z)', false, undo, !S.hist.length), tb('redo', '다시 (Ctrl+Y)', false, redo, !S.fut.length), h('hr'));
-  R.append(APP ? '' : tb('rule', '격자 · 가운데 선 보기 (바탕과 상관없이 · 맞춰 놓을 때)', S.grid, () => { S.grid = !S.grid; updRail(); dirty(); }),
-    tb('path', '길 · 손잡이 보기', S.showPath, () => { S.showPath = !S.showPath; updRail(); dirty(); }),
-    tb('ghost', '어니언 : 고른 층의 앞뒤 모습을 흐리게 (분홍 = 앞 · 파랑 = 뒤)', S.onion, () => { S.onion = !S.onion; updRail(); dirty(); }),
-    tb('tilt', '틸트 : 무대 위 마우스 쪽으로 기울어요 (미리보기)', S.tilt, () => { S.tilt = !S.tilt; S.tx = S.ty = 0; updRail(); dirty(); }),
-    tb('hand', '터뜨리기 미리보기 : 무대를 누르면 👆 켠 알갱이 층이 그 자리에서 다시 나와요', S.tapMode, () => { S.tapMode = !S.tapMode; updRail(); toast(S.tapMode ? '👆 무대를 눌러 봐요' : '👆 끔'); }));
+  const R = $('#toolc'); R.innerHTML = ''; R.hidden = true;   // 🧹 무대 오른쪽 도구 칸 없앰 (도련 12-15 · 어니언 · 틸트 · 터뜨리기 영구 삭제) · 〰 길 · 손잡이 = 아래 보기 막대로
+  const pb = $('#mview [data-v="path"]'); if (pb) pb.classList.toggle('on', !!S.showPath);
   const FT = $('#ftools'); FT.innerHTML = ''; const L = selL(); FT.hidden = !L || L.type !== 'fx' || S.tab !== 'make'; if ($('#mid').classList.contains('hasft') !== !FT.hidden) { $('#mid').classList.toggle('hasft', !FT.hidden); setTimeout(fit); } if (FT.hidden) return;   // ✨ 알갱이 층 : 무대 위 도구 막대 (도련 12-11 시안3 · 초록 점 = 쓰고 있어요)
   const F = L.fx, g = L.look.glow, dot = u => u ? h('i', { class: 'ud' }) : null, fset = k => () => { S.ftool = k; updRail(); renderPanel(); dirty(); };
   const fb = (k, n, tt, u) => h('button', { class: S.ftool === k ? 'on' : '', 'data-f': k, title: tt, onclick: fset(k) }, ic(n), dot(u));
@@ -774,7 +766,6 @@ function movePanel(R, L) {
       f('🌀 소용돌이', 'swirl', -540, 540, 1, '°/초'), f('살랑 세기', 'wob', 0, 80, 1, 'px'), f('살랑 빠르기', 'wobf', .1, 8, .1, '번/초'),
       f('빙글빙글', 'spin', -900, 900, 1, '°/초'), chk('가는 쪽으로 머리 돌리기', () => F.align, v => { F.align = v; }),
       f('🍎 끌림', 'att', 0, 6, .05), f('제각각', 'rand', 0, 100, 1, '%'), curveEd(F.cd, '🏃 얼마나 갔나 (길 · 거리)'),
-      chk('👆 누르면 그 자리에서 다시 (위 👆 단추를 켜고 무대를 눌러 봐요)', () => F.tap, v => { F.tap = v; }),
       h('div', { class: 'flex' }, seg([[true, '🧷 남기기'], [false, '🎒 따라가기']], () => F.world, v => { F.world = v; }), h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: () => { F.seed = Math.floor(Math.random() * 9999); commit(); bump(); } }, '🎲 다시 섞기')),
       note('🧷 남기기 = 나오는 곳이 움직이면 알갱이가 자리에 남아 꼬리가 돼요 · 🎒 따라가기 = 나오는 곳과 같이 움직여요<br>🍎 끌림을 올리면 사과 손잡이가 나와요 (그쪽으로 빨려 가요).'))); }
   const kr = Object.keys(KP).filter(p => p !== 'draw' || L.type === 'vector');
@@ -787,7 +778,6 @@ function movePanel(R, L) {
     ...kr.map(p => sl(KP[p], () => keyVal(L, p, S.t), v => setProp(L, p, v), rng[p][0], rng[p][1], 1, '', [L, p])),
     anyKey.length ? easeEd(anyKey) : null,
     note('멈춘 채로 시간을 옮기고 ◆ 를 누르거나, 열쇠가 있는 칸을 바꾸면 그때 열쇠가 저절로 생겨요. 무대에서 끌어도 돼요.')));
-  R.append(card('🖱️ 틸트 깊이', '위 🖱️ 를 켜고 무대 위에서 마우스를 움직여요', sl('깊이', () => L.depth, v => { L.depth = v; }, -60, 60, 1, 'px'), note('홀로 · 프리즘 · 젤리 광택 · 반짝 지나가기도 마우스 쪽으로 바뀌어요.')));
   R.append(ioCard(L));
 }
 
@@ -954,8 +944,6 @@ function arrow(x, a, b, col, k, lab) { const an = Math.atan2(b[1] - a[1], b[0] -
 function drawOver() {
   const x = OV, k = cssK(), L = selL(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, W);
   if (S.grid) { const lt = S.P.bg === 'dark' && !APPB(); x.save(); x.lineWidth = k; for (let i = 1; i < 16; i++) { const p = i * W / 16, mid = i === 8; x.strokeStyle = mid ? (lt ? 'rgba(255,160,190,.55)' : 'rgba(217,112,143,.55)') : (lt ? 'rgba(255,255,255,.09)' : 'rgba(80,60,90,.1)'); if (i % 4 === 0 && !mid) x.strokeStyle = lt ? 'rgba(255,255,255,.17)' : 'rgba(80,60,90,.18)'; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); } x.restore(); }   // ▦ 격자 (32칸마다 · 가운데 십자 = 분홍 · 바탕과 상관없이 · 저장 안 해요)
-  if (S.onion && L && L.vis) { const D = S.P.dur, c = poolCv('onion', W); [[-6, '#ff7aa6'], [-3, '#ff7aa6'], [3, '#8fd0ff'], [6, '#8fd0ff']].forEach(([f, col]) => { let t2 = S.t + f * fr(); if (S.P.loop) t2 = ((t2 % D) + D) % D; else if (t2 < 0 || t2 > D) return;
-    if (!renderLayer(c, L, t2, 1)) return; const T = tintCv(c, col, 1, 'm2'); x.globalAlpha = Math.abs(f) === 3 ? .3 : .16; x.drawImage(T, 0, 0); x.globalAlpha = 1; }); }   // 👻 어니언
   if (L && L.vis && L.my && S.showPath && !(drag && drag.k === 'rec')) { x.save(); x.strokeStyle = 'rgba(255,90,122,.45)'; x.lineWidth = 1.6 * k; x.setLineDash([4 * k, 5 * k]); x.beginPath(); for (let i = 0; i <= MYN; i++) { const q = pose(L, i / MYN * S.P.dur); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }   // 🎬 내 움직임 길
   if (L && L.vis && !S.pathArm && !S.recArm && S.showPath) { const { P, list } = handles(L);
     if (L.type === 'fx') { const F = L.fx, H = Object.fromEntries(list.map(o => [o.id, o.p])); x.save(); x.translate(P.x, P.y); x.rotate(P.r * RAD); x.scale(P.s, P.s); x.setLineDash([5 * k, 4 * k]); x.strokeStyle = 'rgba(255,226,122,.9)'; x.lineWidth = 1.5 * k / P.s; const e = F.esz;
@@ -981,7 +969,7 @@ function drawOver() {
   if (drag && drag.k === 'fly') { x.save(); x.lineCap = 'round'; x.strokeStyle = '#c9a8ff'; x.lineWidth = 3 * k; x.setLineDash([7 * k, 5 * k]); x.beginPath(); tracePath(x, drag.sp, false); x.stroke(); x.restore(); }
   if (drag && (drag.k === 'pen' || drag.k === 'path')) { x.save(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = drag.k === 'pen' ? S.pen.c : '#7fdcc0'; x.lineWidth = drag.k === 'pen' ? Math.max(1, S.pen.w) : 3 * k; if (drag.k === 'path') x.setLineDash([6 * k, 5 * k]); x.beginPath(); tracePath(x, drag.sp, false); x.stroke(); x.restore(); }
 }
-function tipNow() { const L = selL(); if (drag && drag.k === 'lrec') return '🔦 빛 길 녹화 중 · 손을 떼면 끝'; if (S.ltRec && S.tab === 'look') return '🔦 무대를 잡고 움직이면 빛 길이 녹화돼요'; if (drag && drag.k === 'rec') return '🔴 녹화 중 · 손을 떼면 끝'; if (S.recArm && S.tab === 'move' && L) return '⏺ 무대를 잡고 움직이면 녹화돼요'; if (S.tapMode) return '👆 무대를 눌러 터뜨려 봐요'; if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look') return { brush: '🖌 나오는 곳을 칠해요', erase: '🧽 칠한 곳을 지워요', fly: '〰 알갱이가 날아갈 길을 그려요' }[S.ftool]; if (L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move') return S.bru.tool === 'brush' ? '🖌 무대 위에 칠해요' : '🧽 지울 곳을 문질러요'; return S.pathArm ? '✏️ 무대에 길을 그려요 (손을 떼면 줄에 적혀요)' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') ? '✏️ 무대 위에 그려요 · 옮기려면 ✋' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') ? '🧽 지울 선을 눌러요' : ''; }
+function tipNow() { const L = selL(); if (drag && drag.k === 'lrec') return '🔦 빛 길 녹화 중 · 손을 떼면 끝'; if (S.ltRec && S.tab === 'look') return '🔦 무대를 잡고 움직이면 빛 길이 녹화돼요'; if (drag && drag.k === 'rec') return '🔴 녹화 중 · 손을 떼면 끝'; if (S.recArm && S.tab === 'move' && L) return '⏺ 무대를 잡고 움직이면 녹화돼요'; if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look') return { brush: '🖌 나오는 곳을 칠해요', erase: '🧽 칠한 곳을 지워요', fly: '〰 알갱이가 날아갈 길을 그려요' }[S.ftool]; if (L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move') return S.bru.tool === 'brush' ? '🖌 무대 위에 칠해요' : '🧽 지울 곳을 문질러요'; return S.pathArm ? '✏️ 무대에 길을 그려요 (손을 떼면 줄에 적혀요)' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') ? '✏️ 무대 위에 그려요 · 옮기려면 ✋' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') ? '🧽 지울 선을 눌러요' : ''; }
 function toLocal(L, p) { const P = pose(L, S.t), c = Math.cos(-P.r * RAD), s = Math.sin(-P.r * RAD), dx = p.x - P.x, dy = p.y - P.y; return [(dx * c - dy * s) / (P.s * P.sx || 1), (dx * s + dy * c) / (P.s * P.sy || 1)]; }
 function resampleLine(p, step) { if (p.length < 4) return p.slice(); const o = [p[0], p[1]]; let lx = p[0], ly = p[1]; for (let i = 2; i < p.length; i += 2) { const d = Math.hypot(p[i] - lx, p[i + 1] - ly); if (d >= step) { o.push(p[i], p[i + 1]); lx = p[i]; ly = p[i + 1]; } } if (o[o.length - 2] !== p[p.length - 2]) o.push(p[p.length - 2], p[p.length - 1]); return o; }
 function chaikin(p, n) { for (let r = 0; r < n; r++) { if (p.length < 6) break; const o = [p[0], p[1]]; for (let i = 0; i < p.length - 2; i += 2) o.push(.75 * p[i] + .25 * p[i + 2], .75 * p[i + 1] + .25 * p[i + 3], .25 * p[i] + .75 * p[i + 2], .25 * p[i + 1] + .75 * p[i + 3]); o.push(p[p.length - 2], p[p.length - 1]); p = o; } return p; }
@@ -998,7 +986,6 @@ function inPoly(q, p) { let c = false; for (let i = 0, j = q.length - 1; i < q.l
 let drag = null;
 OVC.onpointerdown = e => {
   const p = stagePt(e), L = selL(), k = cssK(); cap(OVC, e);
-  if (S.tapMode) { let any = false; for (const l of S.P.layers) if (l.type === 'fx' && l.fx.tap) { setProp(l, 'x', Math.round(p.x)); setProp(l, 'y', Math.round(p.y)); any = true; } S.t = 0; S.play = true; updCtl(); if (!any) toast('알갱이 층의 👆 칸을 켜요 (🎬 움직이기)'); dirty(); return; }
   if (L && S.ltRec && S.tab === 'look' && L.look.fx.includes(S.ltRec)) { const e = S.ltRec; if (!e.lt.pth) e.lt.pth = { x: Array(MYN).fill(e.lt.x), y: Array(MYN).fill(e.lt.y) }; S.play = true; updCtl(); drag = { k: 'lrec', L, e, px: p.x, py: p.y, tr: [p.x, p.y], lastI: null }; return; }   // 🔦 빛 길 녹화
   if (L && S.recArm && S.tab === 'move') {   // 🔴 내 움직임 녹화 : 잡고 있는 동안 지금 칸에 손 위치를 적어요
     if (!L.my) L.my = newMy(); const P = pose(L, S.t), m = L.my; S.play = true; updCtl();
@@ -1019,7 +1006,6 @@ OVC.onpointerdown = e => {
 };
 OVC.onpointermove = e => {
   const p = stagePt(e);
-  if (S.tilt && !drag) { S.tx = clamp(p.x / W * 2 - 1, -1, 1); S.ty = clamp(p.y / W * 2 - 1, -1, 1); dirty(); }
   if (drag && drag.k === 'lrec') { drag.px = p.x; drag.py = p.y; drag.tr.push(p.x, p.y); return; }
   if (drag && drag.k === 'rec') { drag.px = p.x; drag.py = p.y; drag.tr.push(p.x, p.y); if (drag.tr.length > 600) drag.tr.splice(0, 2); return; }
   if (drag && drag.k === 'cell') { paintCells(drag.L, p); return; }
@@ -1045,7 +1031,6 @@ OVC.onpointermove = e => {
       case 'rot': setProp(L, 'r', Math.round(drag.r0 + (Math.atan2(dy, dx) - drag.a0) / RAD)); break;
     } LIVE.forEach(f => f()); dirty(); }
 };
-OVC.onpointerleave = () => { if (S.tilt) { S.tx = S.ty = 0; dirty(); } };
 function pathToMy(L, pts, o, tf) {   // ✏️ 그린 길 → 〰 줄 (좌우 · 위아래 · 돌기) = 고칠 수 있게
   const pa = { pts }, m = L.my || newMy(); let prev = null, acc = 0; const bx = keyVal(L, 'x', 0), by = keyVal(L, 'y', 0);
   const D = S.P.dur, span = Math.max(1e-3, L.t1 - L.t0);   // 나오는 때 동안 길 끝까지 · 그 밖에는 처음 · 끝 자리에
@@ -1168,7 +1153,8 @@ function appLayout() {
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
-  mv.onclick = e => { const b = e.target.closest('[data-v]'); if (b) appView(b.dataset.v); }; mid.append(mv);
+  mv.insertAdjacentHTML('beforeend', '<button type="button" data-v="path" title="길 · 손잡이 보기">〰 길 · 손잡이</button>');   // 🎬 모션만 있는 단추 하나 (무대 오른쪽 도구 칸에서 옮겨 왔어요 · 12-15)
+  mv.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'path') { S.showPath = !S.showPath; updRail(); dirty(); return; } appView(b.dataset.v); }; mid.append(mv);
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
   rc.append(tw); rt.after(h('div', { class: 'mlyhost', id: 'moLyHost' }));   // 🗂️ 오른쪽 위 = 그림판 레이어 카드가 여기로 와요 (픽셀 · 벡터 · CSS · SVG 와 같은 자리 · 같은 카드 하나 · 도련 12-15 · 1825) · 그 아래 = 모션 그리기 · 입히기 · 움직이기   // 💾 임시보관 · ✅ 도안완료 = 그림판 단추 그대로 (모션 판 위에 떠요 · 그 자리 = --endh 만큼 비워요 · 12-14 하나로 2단계)
@@ -1214,6 +1200,7 @@ function appView0() {                                                          /
   const k = PaperView.K(APPV), kr = APPV.sw > 0 ? APPV.sw / APPV.W : 0, z = $('#mvZ'); if (z) { z.textContent = Math.round((kr ? k / kr : APPV.z) * 100) + '%'; z.title = kr ? '100% = 실제 크기' : '100% = 맞춤'; }
   ROOT.querySelectorAll('#mview [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'hand' && APPV.hand) || (b.dataset.v === 'grid' && !!S.grid) || (b.dataset.v === 'sym' && !!S.pix.mirror)));
   $('#mid').classList.toggle('panon', APPV.hand); thumbsLater();
+  { const pb = $('#mview [data-v="path"]'); if (pb) pb.classList.toggle('on', !!S.showPath); }   // 〰 길 · 손잡이 켜짐
   if (APPV.fr && APPV.ready && !ROOT.hidden && !APPV.wait) { const M = $('#mid'), [pw, cx, cy] = appPc(); PaperView.share(APPV, pw, cx, cy, M.clientWidth, M.clientHeight); }   // 🤝 그림판과 같은 보기 하나
 }
 function appFit() {                                                            // 시간 막대 높이 · 보기 다시 그리기 (종이 크기는 그대로)
@@ -1532,13 +1519,13 @@ function trAsk() {
 }
 function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음처럼
   S.P = newProject(); lastSnap = snap(); S.hist = []; S.fut = []; S.sel = null; S.tab = 'make'; S.t = 0; S.play = true;
-  Object.assign(S, { pathArm: false, recArm: false, ftool: 'look', fi: 0, tapMode: false, speed: 1, recK: 'move' }); S.pen = { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 }; S.pix = { c: '#ff7aa6', tool: 'pen', mirror: false }; S.popt = { e: 'inOut', turn: false, back: false };
+  Object.assign(S, { pathArm: false, recArm: false, ftool: 'look', fi: 0, speed: 1, recK: 'move' }); S.pen = { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 }; S.pix = { c: '#ff7aa6', tool: 'pen', mirror: false }; S.popt = { e: 'inOut', turn: false, back: false };
   renderAll();
 }
 function trStart(ex) { if (!TR.on) TR.keep = { snap: lastSnap, hist: S.hist, fut: S.fut, sel: S.sel, tab: S.tab }; TR.on = true; TR.pause = false; TR.err = ''; trUi(); trFresh(); trPlay(ex); }
 function trRestart() { const ex = TR.ex; if (!ex) return; const d = TB('#trDone'); if (d) d.remove(); TR.pause = false; const b = TB('#trBar [data-tr="play"]'); if (b) b.textContent = '⏸'; trFresh(); trPlay(ex); }
 function trFinish() { TR.run++; const d = TB('#trDone'); if (d) d.remove(); const w = TB('#trWrap'); if (w) w.remove(); const tb = TB('#trBar'); if (tb) tb.remove(); if (!TR.on) return; TR.on = false; drag = null; S.recLive = null;
-  const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, tapMode: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
+  const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
 function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
   const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);   // 🎞 미리보기 = 움직여요 (도련 12-14) · 창이 닫히면 멈춰요
     return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });
