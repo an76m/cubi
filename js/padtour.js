@@ -446,6 +446,7 @@
             ...FLOAT,
             { c: eye('vec'), say: '👁 벡터 레이어는 숨겨요 · 둥실 완성!' }] },
     ];
+    TOUR.forEach(x => { for (let i = (x.s || []).length - 1; i >= 0; i--) { const st = x.s[i], m = st && typeof st.c === 'string' && /data-m="(css|svg)"/.exec(st.c); if (m) x.s.splice(i + 1, 0, { c: `#tbWsR [data-l="${m[1]}"]`, say: m[1] === 'css' ? '＋ CSS 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ SVG 레이어를 만들어요 (오른쪽 레이어 칸)' }); } });   // 🧵 레이어는 미리 안 만들어요 (도련 12-15 · 1831) → 예시도 ＋ 로 만들어요
     const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기' };
 
     /* ---------- 화면 ---------- */
@@ -487,12 +488,12 @@
         if (s.c && s.opt && !find(s.c)) return true;                       // ➕ 이미 꺼낸 칸 · 없어도 되는 걸음 (1445)
         if (s.c) { const el = await get(s.c); if (!el) throw new Error('없음 ' + s.c); await moveTo(el);
             if (T.follow) { ring(el); bub((s.say || '') + ' 👉 반짝이는 곳을 눌러요'); const me = await userDid(el, 'click'); ring(null); if (!me) { await tap(); el.click(); } }
-            else { await tap(); (el.isConnected ? el : (find(s.c) || el)).click(); } }   // 그 사이 칸을 다시 그렸으면 새 칸을 눌러요 (1445)
+            else { await tap(); if (!T.on || run !== T.run) return false; (el.isConnected ? el : (find(s.c) || el)).click(); } }   // ✕ 끝낸 뒤엔 안 눌러요 (원래 그림에 눌리던 것 · 1831)   // 그 사이 칸을 다시 그렸으면 새 칸을 눌러요 (1445)
         else if (s.v || s.pick) { const el = await get(s.v || s.pick); if (!el) throw new Error('없음 ' + (s.v || s.pick)); await moveTo(el);
             let val = typeof s.val === 'function' ? s.val() : s.val;
             if (s.pick) { const o = [...el.options]; const op = typeof s.opt === 'number' ? o[s.opt] : o.find(x => x.value === s.opt) || o.find(x => x.textContent.includes(s.opt)); if (!op) throw new Error('고를 것 없음 ' + s.opt); val = op.value; }
             if (T.follow) { ring(el); bub((s.say || '') + ' 👉 여기를 바꿔 봐요 (⏭ = 대신 해 줘요)'); const me = await userDid(el, 'input'); ring(null); if (me) return true; }
-            await tap();
+            await tap(); if (!T.on || run !== T.run) return false;
             if (el.type === 'checkbox') { el.checked = !!val; el.dispatchEvent(new Event('input', { bubbles: true })); return wait(s.say ? 900 : 350).then(() => true); }
             let E2 = el; if (el.type === 'range' && (+val < +el.min || +val > +el.max)) { const nb = el.nextElementSibling; if (nb && nb.classList.contains('nb')) E2 = nb; }   // 범위 밖 = 숫자 칸에
             if (E2 !== el) { setVal(E2, val); }

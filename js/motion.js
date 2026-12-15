@@ -544,12 +544,19 @@ function drawThumbs() {
   const c = $('#stripCv'); if (!c) return; const r = c.getBoundingClientRect(); if (!r.width) return; const dp = devicePixelRatio || 1;
   c.width = Math.round(r.width * dp); c.height = Math.round(r.height * dp); const x = c.getContext('2d'), N = 8, cw = c.width / N, TS = 128, T = poolCv('thumb', TS), tx = T.getContext('2d');
   x.fillStyle = APPB() ? '#fff' : S.P.bg === 'dark' ? '#221b27' : '#fffaf2'; x.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < N; i++) { const t = (i + .5) / N * S.P.dur; renderScene(tx, t, TS, false); const s = Math.min(cw, c.height); x.drawImage(T, i * cw + (cw - s) / 2, (c.height - s) / 2, s, s);
-    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); }
+  for (let i = 0; i < (APPB() ? 0 : N); i++) { const t = (i + .5) / N * S.P.dur; renderScene(tx, t, TS, false);   // 그림판 안 = 눈금자만 (작은 장면은 안 보여서) const s = Math.min(cw, c.height); x.drawImage(T, i * cw + (cw - s) / 2, (c.height - s) / 2, s, s);
+    if (!APPB()) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); } }
+  if (APPB()) {                                                                // 📏 칸 눈금 + 번호 (네모 조절자와 같은 칸 · 1831)
+    const NF = Math.max(1, Math.round(S.P.dur * S.P.fps)), fw = c.width / NF, step = [1, 2, 3, 6, 12, 24, 48].find(k => fw * k >= 34 * dp) || 48;
+    x.font = `${10 * dp}px sans-serif`; x.textAlign = 'center';
+    for (let f = 0; f < NF; f++) { const xx = Math.round(f * fw); const big = f % step === 0; x.fillStyle = big ? 'rgba(201,120,160,.55)' : 'rgba(201,120,160,.22)'; x.fillRect(xx, big ? c.height * .45 : c.height * .72, dp, c.height); if (big) { x.fillStyle = '#b7869c'; x.fillText(String(f + 1), xx + fw / 2, c.height * .38); } }
+    x.textAlign = 'start';
+  }
 }
 let liveN = 0;
 function onTime() {
-  const D = S.P.dur, hd = $('#head'); if (hd) hd.style.left = S.t / D * 100 + '%';
+  const D = S.P.dur, hd = $('#head'); if (hd) { const N = Math.max(1, Math.round(D * S.P.fps)), i = Math.min(N - 1, Math.floor(S.t * S.P.fps + 1e-6));   // 🟪 지금 칸 = 네모 조절자 (도련 12-15 '일자 선 말고 넓은 네모') · 칸 하나 너비 · 칸 번호
+    hd.style.left = (i + .5) / N * 100 + '%'; hd.style.width = `max(20px, ${100 / N}%)`; hd.textContent = i + 1; }
   const tn = $('#tnum'); if (tn) tn.textContent = S.t.toFixed(2) + ' / ' + D.toFixed(2) + '초';
   ROOT.querySelectorAll('.dia').forEach(d => d.classList.toggle('now', Math.abs(+d.dataset.t - S.t) < fr() / 2));
   if (!S.play || ++liveN % 4 === 0) LIVE.forEach(f => f());
