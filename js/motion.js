@@ -1171,15 +1171,14 @@ function appLayout() {
   PaperView.watch(mid, { V: () => APPV, apply: appView0, first: appInit });
   addEventListener('resize', () => fit());
 }
-const appBarH = () => { const b = $('#mview'); return b && b.offsetHeight ? b.offsetHeight + 16 : 0; };
 const appExt = () => { const f = APPV.fr || [0, 0, 1, 1]; return [APPV.W * f[2], APPV.H * f[3], f]; };   // 보이는 종이 한 장 크기 (상자 px)
 function appPlace(k) {                                                         // 종이 한 장을 판 가운데에 (배율 k · 없으면 맞춤) = 그림판 fit · realSize 와 같은 자리
-  const M = $('#mid'), w = M.clientWidth, h = M.clientHeight, hh = h - appBarH(), [VW, VH, f] = appExt(); APPV.base = Math.min((w - 30) / VW, (hh - 30) / VH); if (!k) k = APPV.base;   // 아래 보기 막대에 안 가리게
+  const M = $('#mid'), w = M.clientWidth, h = M.clientHeight, hh = h, [VW, VH, f] = appExt(); APPV.base = Math.min((w - 30) / VW, (hh - 30) / VH); if (!k) k = APPV.base;
   APPV.bw = w; APPV.bh = h; APPV.rot = 0; APPV.z = k / APPV.base; APPV.px = (w - VW * k) / 2 + f[0] * APPV.W * k; APPV.py = (hh - VH * k) / 2 + f[1] * APPV.H * k;
 }
 function appInit() {                                                           // 처음 · 규격이 바뀌면 = 맞춤 → 실제 크기 (화면에 들어가면 · 그림판 fit + realSize(true) 와 같게)
   const M = $('#mid'), w = M.clientWidth, h = M.clientHeight; if (!w || !h) return; APPV.ready = true;
-  const [VW, VH] = appExt(), k = APPV.sw > 0 ? APPV.sw / APPV.W : 0; appPlace(k && VW * k <= w - 20 && VH * k <= h - appBarH() - 20 ? k : 0); appView0();
+  const [VW, VH] = appExt(), k = APPV.sw > 0 ? APPV.sw / APPV.W : 0; appPlace(k && VW * k <= w - 20 && VH * k <= h - 20 ? k : 0); appView0();
 }
 function appView(v) {                                                          // 보기 막대 (그림판 onView 와 같은 일)
   const M = $('#mid'), w = M.clientWidth, h = M.clientHeight;
@@ -1209,10 +1208,11 @@ function appFit() {                                                            /
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
+  // ws = 상자가 모션 세상 몇 칸 (그림판 모션 레이어 · 크기는 종이 기준 그대로 · 1829)
   sync(o) { const r = ROOT.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
     if (o.endh != null) r.setProperty('--endh', o.endh + 'px');
     if (o.lw) r.setProperty('--lw', o.lw + 'px'); if (o.rw) r.setProperty('--rw', o.rw + 'px');
-    let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = Math.round(W * o.W / m), nh = Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
+    let re = false; if (o.W > 0 && o.H > 0) { const m = Math.max(o.W, o.H), nw = o.ws ? Math.round(o.ws) : Math.round(W * o.W / m), nh = o.ws ? Math.round(o.ws * o.H / o.W) : Math.round(W * o.H / m); re = nw !== APPV.W || nh !== APPV.H; APPV.W = nw; APPV.H = nh; }
     if ((o.sw || 0) !== APPV.sw) { APPV.sw = o.sw || 0; re = true; }
     if (o.fr && String(o.fr) !== String(APPV.fr)) { APPV.fr = o.fr.slice(); re = true; }   // 종이 한 장 = 상자 (모션 레이어) 기준 자리 · 크기 [x, y, w, h] (1827)
     if (re) APPV.ready = false;
@@ -1223,8 +1223,10 @@ window.moApp = {                                                               /
   load(p) { let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
     S.P = P; lastSnap = snap(); S.hist = []; S.fut = []; S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; S.recArm = false; renderAll(); },
   get() { return snap(); },
-  render(p, t, size) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;
-    const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), t == null ? P.dur * .5 : t, size, false); } finally { S.P = keep; } return c; },
+  render(p, t, size, ws) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
+    const full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;
+    const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
+    if (c0 !== c) { const q = full * ws / W; c.getContext('2d').drawImage(c0, (full - q) / 2, (full - q) / 2, q, q, 0, 0, size, size); } return c; },
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';

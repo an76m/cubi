@@ -343,8 +343,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
        - L.cv = 종이 위에 보일 한 장면 (moStill · 가운데 시각) · 🎬 모션 칸 = 고른 모션 레이어를 고쳐요 (아래 시간 막대 = 그 안 층)
        - 저장 : 임시보관 = o.mo · o.mb · 도안완료 = moBake (장면 띠 · 2단계) */
     const moSide = L => Math.max(8, Math.round(L.mb.s * P.W));
+    const moWs = L => Math.min(512, moSide(L) * 512 / Math.max(P.W, P.H));   // 🎬 상자 = 모션 세상 (512) 의 몇 칸? : 모션 크기 = 종이 크기 기준 그대로 (종이 긴 쪽 = 512 · 1821 까지와 같게 · 도련 12-15 '모션 글씨 72 가 너무 작아') · 상자를 키우면 = 더 넓게 보여요 (늘어나지 않아요)
     const moXY = L => [Math.round(L.mb.x * P.W), Math.round(L.mb.y * P.H)];
-    function moBoxDef() { const s = Math.min(P.W, P.H) * .6 / P.W; return { x: (1 - s) / 2, y: (P.H - s * P.W) / 2 / P.H, s }; }   // 처음 = 가운데 · 종이 짧은 쪽의 60%
+    function moBoxDef() { const s = Math.min(P.W, P.H) * .8 / P.W; return { x: (1 - s) / 2, y: (P.H - s * P.W) / 2 / P.H, s }; }   // 처음 = 가운데 · 종이 짧은 쪽의 80% (예전 모션 칸 너비만큼 보여요)
     function moFirst() { try { if (!localStorage.getItem('malang_fxlab_lay')) { localStorage.setItem('malang_fxlab_lay', '1'); return localStorage.getItem('malang_fxlab') || ''; } } catch (e) { } return ''; }   // 처음 한 번 = 예전 모션 칸에서 하던 것 이어서 (1821 까지는 레이어 없이 이 기기에 하나)
     function moEngine() {                                                       // 모션 그리기 엔진 (js/motion.js) · 안 보여도 장면 그림은 만들어요 (폰 · 임시보관 열 때)
         if (window.moApp && window.moApp.render) return Promise.resolve(window.moApp);
@@ -354,7 +355,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function moQuick(L) { const g = L.cv.getContext('2d'), s2 = moSide(L), [x, y] = moXY(L); g.clearRect(0, 0, P.W, P.H); if (L._mf) g.drawImage(L._mf, x, y, s2, s2); renderAll(); }   // 끄는 동안 = 마지막 장면을 늘려서
     function moStill(L) {
         if (!L || L.type !== 'mo' || !L.mb) return; const v = L._sv = (L._sv || 0) + 1;
-        moEngine().then(A => { if (!A || v !== L._sv || !P.on) return; const s2 = moSide(L), c = A.render(L.mo, null, Math.min(1024, s2)); L._mf = c; moQuick(L); thumbsSoon(); if (P.cur === L) drawOv(); }).catch(() => { });
+        moEngine().then(A => { if (!A || v !== L._sv || !P.on) return; const s2 = moSide(L), c = A.render(L.mo, null, Math.min(1024, s2), moWs(L)); L._mf = c; moQuick(L); thumbsSoon(); if (P.cur === L) drawOv(); }).catch(() => { });
     }
     function moShow(on) {                                                       // 🎬 모션 칸 = 고른 모션 레이어 고치기 (없으면 하나 만들어요) · js/motion.js 가 세 칸 자리에 #moRoot 를 덮어요 (같은 페이지)
         on = !!on; if (!P.o || (!on && !P.mo)) return; const body = P.o.L.parentElement, ws = body.closest('#tbWs');
@@ -391,7 +392,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const pk = [L.id, s2, bx, by, i, P.hist.length, P.W, P.H].join();
         if (pk !== P.moPk) { P.moPk = pk; const c = mkCv(P.W, P.H), g = c.getContext('2d'); for (const l of P.layers.slice(0, i)) { if (!l.vis) continue; g.globalAlpha = l.op; g.globalCompositeOperation = l.blend || 'source-over'; g.drawImage(layerImg(l), 0, 0); } P.moPaper = c.toDataURL('image/png'); P.moPop = 1; }   // 종이 = 다른 칸과 같은 종이 한 장 통째 (도련 12-15 '같은 종이인데 모션만 달라' · 1827) · 상자 = 그 위 점선
         const E = P.o.R.querySelector('.pp-end'), endh = E ? Math.max(0, P.o.R.getBoundingClientRect().bottom - E.getBoundingClientRect().top) : 0;   // 끝 단추 자리 = 모션 오른쪽 칸이 비워 둬요
-        A.sync({ W: s2, H: s2, sw: mmW() ? MM_PX * mmW() * s2 / P.W : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh, fr: [bx / s2, by / s2, P.W / s2, P.H / s2] }); }
+        A.sync({ W: s2, H: s2, ws: moWs(L), sw: mmW() ? MM_PX * mmW() * s2 / P.W : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh, fr: [bx / s2, by / s2, P.W / s2, P.H / s2] }); }
     function setMode(m) {
         if (P.mode === m) return; commitFloat(); penEnd(); P.mode = m; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; paintFloats();
         const want = m;
@@ -2126,7 +2127,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(36, Math.round(dur * 12))), fs = Math.max(48, Math.min(Math.round(moSide(L)), 320, Math.floor(16000 / n))), key = L.mo + '|' + fs + '|' + n;
         if (L._bk && L._bk.key === key) return L._bk;
         const st = mkCv(fs * n, fs), sx = st.getContext('2d'); let box = null;
-        for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs); sx.drawImage(c, i * fs, 0); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
+        for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, moWs(L)); sx.drawImage(c, i * fs, 0); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
         if (!box) return null;
         let u = ''; try { u = st.toDataURL('image/webp', .82); } catch (e) { } if (!/^data:image\/webp/.test(u)) u = st.toDataURL('image/png');
         return (L._bk = { key, u, n, fs, dur, box });
@@ -2186,7 +2187,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.saving || !P.on) return;
         const b = $('ppGo'); P.saving = true; b.disabled = true; b.textContent = '💾 저장 중…';
         if (window.CB && P.layers.some(l => l.type === 'css' || l.type === 'svg')) { P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') { layerImg(l); } }); await CB.settle(); if (window.SB) await SB.settle(); P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') l.dirtyV = true; }); }   // 🧩 브라우저가 블록을 다 그릴 때까지
-        for (const l of P.layers) if (l.type === 'mo' && l.mb) { try { const A = await moEngine(), s2 = moSide(l), [x, y] = moXY(l), c = A.render(l.mo, null, Math.min(1024, s2)), gx = l.cv.getContext('2d'); l._mf = c; gx.clearRect(0, 0, P.W, P.H); gx.drawImage(c, x, y, s2, s2); } catch (e) { } }   // 🎬 모션 레이어 한 장면 = 지금 상자 그대로 (1823)
+        for (const l of P.layers) if (l.type === 'mo' && l.mb) { try { const A = await moEngine(), s2 = moSide(l), [x, y] = moXY(l), c = A.render(l.mo, null, Math.min(1024, s2), moWs(l)), gx = l.cv.getContext('2d'); l._mf = c; gx.clearRect(0, 0, P.W, P.H); gx.drawImage(c, x, y, s2, s2); } catch (e) { } }   // 🎬 모션 레이어 한 장면 = 지금 상자 그대로 (1823)
         P.lastPick = []; P.savedAnim = false;
         const g = gauge(); g(12); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));   // 📊 저장 중 게이지 (도련 11-15 · 다 되면 저절로 닫혀요)
         let ok = false;
