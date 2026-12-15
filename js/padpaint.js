@@ -389,9 +389,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function moSync() {                                                         // 모션 칸에 = 그 레이어 상자 (정사각) · 실제 크기 · 칸 너비 · 바탕 = 그 레이어 아래 그림 (상자만큼)
         const A = P.mo && moApi(), L = P.moL; if (!A || !P.o || !L) return; const s2 = moSide(L), [bx, by] = moXY(L), i = P.layers.indexOf(L);
         const pk = [L.id, s2, bx, by, i, P.hist.length, P.W, P.H].join();
-        if (pk !== P.moPk) { P.moPk = pk; const c = mkCv(s2, s2), g = c.getContext('2d'); for (const l of P.layers.slice(0, i)) { if (!l.vis) continue; g.globalAlpha = l.op; g.globalCompositeOperation = l.blend || 'source-over'; g.drawImage(layerImg(l), -bx, -by); } P.moPaper = c.toDataURL('image/png'); P.moPop = 1; }
+        if (pk !== P.moPk) { P.moPk = pk; const c = mkCv(P.W, P.H), g = c.getContext('2d'); for (const l of P.layers.slice(0, i)) { if (!l.vis) continue; g.globalAlpha = l.op; g.globalCompositeOperation = l.blend || 'source-over'; g.drawImage(layerImg(l), 0, 0); } P.moPaper = c.toDataURL('image/png'); P.moPop = 1; }   // 종이 = 다른 칸과 같은 종이 한 장 통째 (도련 12-15 '같은 종이인데 모션만 달라' · 1827) · 상자 = 그 위 점선
         const E = P.o.R.querySelector('.pp-end'), endh = E ? Math.max(0, P.o.R.getBoundingClientRect().bottom - E.getBoundingClientRect().top) : 0;   // 끝 단추 자리 = 모션 오른쪽 칸이 비워 둬요
-        A.sync({ W: s2, H: s2, sw: mmW() ? MM_PX * mmW() * s2 / P.W : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh }); }
+        A.sync({ W: s2, H: s2, sw: mmW() ? MM_PX * mmW() * s2 / P.W : 0, lw: P.o.L.offsetWidth, rw: P.o.R.offsetWidth, paper: P.moPaper, pop: P.moPop, endh, fr: [bx / s2, by / s2, P.W / s2, P.H / s2] }); }
     function setMode(m) {
         if (P.mode === m) return; commitFloat(); penEnd(); P.mode = m; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; paintFloats();
         const want = m;

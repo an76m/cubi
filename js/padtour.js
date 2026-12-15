@@ -457,7 +457,7 @@
         const d = document.createElement('div'); d.id = 'ptWrap';
         d.innerHTML = `<div id="ptCur" class="pt-cur" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
             <div id="ptBub" class="pt-bub"></div><div id="ptRing" class="pt-ring"></div>
-            <div id="ptBar" class="pt-bar"><b id="ptT"></b><span id="ptN"></span><button type="button" data-pt="play">⏸</button><button type="button" data-pt="next" title="다음 한 걸음">⏭</button><button type="button" data-pt="again" title="처음부터">↺</button><button type="button" data-pt="slow" title="느리게">🐢</button><button type="button" data-pt="fast" title="빠르게">🐇</button><button type="button" data-pt="follow" title="반짝이는 곳을 내가 눌러요">✋ 따라 하기</button><button type="button" data-pt="stop">✕ 끝내기</button></div>`;
+            ${PaperView.tourBar('pt')}`;
         document.body.appendChild(d);
         $('#ptBar').onclick = e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt;
             if (k === 'play') { T.pause = !T.pause; b.textContent = T.pause ? '▶' : '⏸'; }

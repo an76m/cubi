@@ -34,6 +34,9 @@
     function setK(V, k, w, h) {                   // 배율 k (화면 px / 종이 px) · 판 가운데에 · 돌림 0 (📏 실제 크기)
         V.bw = w; V.bh = h; V.rot = 0; V.z = k / V.base; V.px = (w - V.W * k) / 2; V.py = (h - V.H * k) / 2;
     }
+    function tourBar(p) {                         // 🎓 예시 보기 조절 막대 한 벌 (도련 12-15 '모션 메뉴는 지우고 하나를 같이') : 그림판 js/padtour.js (p='pt') · 모션 js/motion.js (p='tr') · 모양 = css/padpaint.css .pt-bar
+        return `<div id="${p}Bar" class="pt-bar"><b id="${p}T"></b><span id="${p}N"></span><button type="button" data-${p}="play">⏸</button><button type="button" data-${p}="next" title="다음 한 걸음">⏭</button><button type="button" data-${p}="again" title="처음부터">↺</button><button type="button" data-${p}="slow" title="느리게">🐢</button><button type="button" data-${p}="fast" title="빠르게">🐇</button><button type="button" data-${p}="follow" title="반짝이는 곳을 내가 눌러요">✋ 따라 하기</button><button type="button" data-${p}="stop">✕ 끝내기</button></div>`;
+    }
     function snapRot(r) { const q = Math.PI / 2, n = Math.round(r / q); return Math.abs(r - n * q) < SNAP ? n * q : r; }
 
     /* 판 el 에 손 달기 · o = { V: () => 보기, skip = 손 안 쓰는 곳 (css 선택자) · apply () · hand () = ✋ 켜짐 · space () · cancel () = 그리던 것 버리기 (손가락 둘째가 닿으면) } */
@@ -85,5 +88,5 @@
         });
         ro.observe(el); return ro;
     }
-    window.PaperView = { fwd, inv, css, zoomAt, fit, setK, attach, watch, K, ZMIN, ZMAX };
+    window.PaperView = { tourBar, fwd, inv, css, zoomAt, fit, setK, attach, watch, K, ZMIN, ZMAX };
 })();
