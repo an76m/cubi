@@ -493,3 +493,5 @@ html #moRoot.app.mo-lytab #right { display: none !important; }
 html #moRoot.app #moLyHost { flex: 1; min-height: 0; overflow: auto; padding-top: 10px; }
 html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); border-radius: 20px; }
 .pt-tags .pt-tg.mo { background: #fff0d6; color: #b07a1f; }   /* 🎬 모션 예시 = 쓴 층 (1830 · 고르는 창 한 벌) */
+/* 👀 도안완료 미리보기 = 알림창을 넓게 (padpaint.js donePreview · 1836) */
+#customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max-width: none; max-height: 94vh; overflow: auto; }
