@@ -1512,7 +1512,7 @@
                         console.warn('드라이브에 올리지 못했어요:', key, e);
                     }
                 }
-                drive.inflight = null; drive.uploading = false; drive.error = !allOk;
+                drive.inflight = null; drive.uploading = false; drive.error = !allOk; if (allOk && window.openPendClear) setTimeout(openPendClear, 0);
                 if (full && !drive.full) {                                  // 💾 공간이 꽉 참 : 이 기기에 보관하고 알려요
                     drive.full = true; savePending();
                     showMsg('☁ 구글 드라이브 저장공간이 <b>가득 찼어요.</b><br>고친 내용은 이 기기에 보관해 둘게요.<br><span style="font-size:12px;color:#777;">지메일 · 구글 포토 등에서 필요 없는 파일을 지우면 자동으로 다시 저장해요.</span>');
@@ -2134,7 +2134,7 @@
         window.driveGiftClaim = driveGiftClaim;
         async function openMark() {
             if (drive.local || !drive.ready || drive.guest) return;
-            const lk = openKey(), body = JSON.stringify({ at: Date.now() }), ON = { appProperties: { on: '1', hb: '0', dev: diagDev, beat: String(Date.now()) } };   // 🔌 켜짐 = on '1' (끌 때 '0' · openOff) · hb '0' = 새로 켰어요 · dev = 이 기기
+            const lk = openKey(), body = JSON.stringify({ at: Date.now() }), ON = { appProperties: { on: '1', hb: '0', pend: '0', dev: diagDev, beat: String(Date.now()) } };   // 🔌 켜짐 = on '1' (끌 때 '0' · openOff) · hb '0' = 새로 켰어요 · dev = 이 기기
             const part = meta => { const b = 'diary_boundary_' + Math.random().toString(36).slice(2); return { b, body: `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${b}--` }; };
             const id = openMine(); openOffSent = false; openSlept = false;
             try {
@@ -2160,7 +2160,7 @@
             const seen = drive.openSeen || []; drive.openSeen = null;
             const old = seen.filter(f => f.id !== mine && (f.appProperties || {}).on === '1' && (f.appProperties || {}).dev === diagDev);   // 🧹 이 기기가 예전에 만든 표시 (캐시를 지워 번호를 잊었어요) = 꺼짐으로
             old.forEach(f => gfetch(`${DRIVE_API}/${f.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).catch(() => {}));
-            const on = seen.filter(f => f.id !== mine && !old.includes(f) && (f.appProperties || {}).on === '1' && Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE);   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
+            const on = seen.filter(f => f.id !== mine && !old.includes(f) && (f.appProperties || {}).on === '1' && ((f.appProperties || {}).pend === '1' || Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE));   // 💾 pend '1' = 그 기기에 못 올린 게 있어요 = 오래돼도 알려요   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
             if (!on.length) return;
             let told = []; try { told = JSON.parse(localStorage.getItem(OPEN_TOLD) || '[]'); } catch (e) {} if (!Array.isArray(told)) told = [];
             const keys = on.map(f => f.id + '@' + (f.modifiedTime || '')), fresh = keys.filter(k => !told.includes(k));
@@ -2181,10 +2181,32 @@
                 return fetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', keepalive: !!keep, headers: { Authorization: 'Bearer ' + drive.token, 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).then(() => {}, () => {});
             } catch (e) { return Promise.resolve(); }
         }
-        window.addEventListener('pagehide', () => openOff(true));
-        document.addEventListener('visibilitychange', () => {                // 📱 화면을 내리면 = 꺼짐 · 올리면 = 켜짐 (도련 12-13 · 내렸다 올릴 때마다 요청 2번)
+        /* 💾 다 올린 뒤에만 꺼짐 (도련 12-16 '관건은 저장이 되느냐 · 알아서 보완') : 화면을 내리면 (절전 · 잠금 · 앱 전환) 저장부터 (saveOnScreenOff)
+             → 다 올라가면 = 꺼짐 (다른 기기 경고 없음) · 못 올렸으면 = 켜짐 그대로 + pend '1' (못 올린 게 있어요 · 1시간이 지나도 다른 기기가 경고해요)
+             · 기다리는 동안 화면을 다시 올리면 그만 · 폰이 앱을 얼려 기다림이 멈추면 = 켜짐 그대로 (안전한 쪽) */
+        const unsaved = () => !!(drive.dirty || drive.uploading || drive.error);
+        let offWait = 0, pendMarked = false;
+        function openPendClear() {                                           // 💾 나중에 다 올렸어요 = 못 올린 표시 지우기
+            if (!pendMarked || drive.dirty || drive.uploading || drive.error) return; const id = openMine(); if (!id) return; pendMarked = false;
+            gfetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { hb: '1', pend: '0' } }) }).catch(() => { pendMarked = true; });
+        }
+        window.openPendClear = openPendClear;
+        function openOffWhenSaved() {
+            const my = ++offWait, t0 = Date.now();
+            const tick = () => {
+                if (my !== offWait || !document.hidden || openOffSent || drive.stopped) return;
+                if (!(drive.dirty || drive.uploading)) { if (!drive.error) { openOff(true); return; } }
+                else if (Date.now() - t0 < 20000) { setTimeout(tick, 300); return; }
+                const id = openMine(); if (!id || !drive.token) return;   // 못 올렸어요 = 켜짐 그대로 · 못 올린 게 있다고 적어요 (인터넷이 되면)
+                try { fetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', keepalive: true, headers: { Authorization: 'Bearer ' + drive.token, 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '1', hb: '1', pend: '1', beat: String(Date.now()) } }) }).then(r => { if (r.ok) pendMarked = true; }).catch(() => {}); } catch (e) { }   // hb '1' = 새로 켠 게 아니에요 (다른 기기가 멈추지 않게)
+            };
+            setTimeout(tick, 300);
+        }
+        window.addEventListener('pagehide', () => { if (!unsaved()) openOff(true); });   // 창을 닫을 때도 = 다 올렸을 때만 꺼짐
+        document.addEventListener('visibilitychange', () => {                // 📱 화면을 내리면 = (다 올린 뒤) 꺼짐 · 올리면 = 켜짐 (12-13 · 12-16)
             if (drive.local || !drive.ready || drive.guest || drive.stopped || drive.reopening) return;
-            if (document.hidden) { openOff(true); return; }
+            if (document.hidden) { openOffWhenSaved(); return; }
+            offWait++;
             if (openOffSent && !openSlept) Promise.resolve(checkRemote(true)).finally(() => { if (!document.hidden && openOffSent && !openSlept && !drive.stopped && !drive.reopening && !drive.otherOpen) openMark(); });   // 다른 기기가 그새 켰는지 먼저 (그러면 이 기기가 멈추고 새로 열어요) → 아니면 켜짐
         });
         function openBeat() {                                                 // 💓 쓰는 동안 30분마다 = 살아 있어요 (표시 글자만 · hb '1' = 다른 기기가 멈추지 않아요)
