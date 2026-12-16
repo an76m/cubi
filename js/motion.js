@@ -1240,7 +1240,6 @@ window.moApp = {                                                               /
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
     APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
   ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
-  soon() { toast('🎬 모션은 아직 다이어리에 붙여 보기 준비 중이에요'); }
 };
 function init() {
   if (ROOT.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
