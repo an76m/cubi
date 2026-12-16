@@ -1230,10 +1230,10 @@ window.moApp = {                                                               /
   load(p) { let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
     S.P = P; lastSnap = snap(); S.hist = []; S.fut = []; S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; S.recArm = false; renderAll(); },
   get() { return snap(); },
-  render(p, t, size, ws) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
-    const full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;
+  render(p, t, size, ws, cx, cy) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
+    const off = cx != null, full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size && !off ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;   // cx · cy = 그 자리를 가운데로 (🔍 도안완료 = 닿는 곳만 잘라 굽기 · 12-16)
     const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
-    if (c0 !== c) { const q = full * ws / W; c.getContext('2d').drawImage(c0, (full - q) / 2, (full - q) / 2, q, q, 0, 0, size, size); } return c; },
+    if (c0 !== c) { const q = full * (ws || W) / W, f = full / W; c.getContext('2d').drawImage(c0, (off ? cx * f : full / 2) - q / 2, (off ? cy * f : full / 2) - q / 2, q, q, 0, 0, size, size); } return c; },
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로

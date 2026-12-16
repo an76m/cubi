@@ -234,7 +234,7 @@ html #moRoot.app .ib button.on{border-color:#ee86ac;background:#ffe3ec}
 #moRoot.app .railc .molist .mol{width:100%;height:auto;min-height:34px;display:flex;align-items:center;place-items:initial;padding:6px 12px;border:2px solid #f6dce5;background:#fff;color:#5a3d4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #moRoot.app .railc .molist .mol.on{border-color:#ee86ac;background:#ffe3ec;color:#b4537a}
 html #moRoot.app .mopaper{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff var(--paper,none) center/100% 100% no-repeat;pointer-events:none;box-shadow:0 0 0 1px #f6c9d8,3px 4px 0 rgba(214,196,240,.55)}
-html #moRoot.app.mo-sheet .stage,html #moRoot.app.mo-sheet .stage.dark,html #moRoot.app.mo-sheet .stage.check,html #moRoot.app.mo-sheet .stage.light,html #moRoot.app.mo-sheet .stage.paper,html #moRoot.app.mo-sheet .stage.grid{background:transparent;box-shadow:none;outline:2px dashed rgba(238,134,172,.8);outline-offset:0}
+html #moRoot.app.mo-sheet .stage,html #moRoot.app.mo-sheet .stage.dark,html #moRoot.app.mo-sheet .stage.check,html #moRoot.app.mo-sheet .stage.light,html #moRoot.app.mo-sheet .stage.paper,html #moRoot.app.mo-sheet .stage.grid{background:transparent;box-shadow:none;outline:none}   /* 12-16 상자 = 종이 전체라 점선 테두리 없앴어요 */
 html #moRoot.app.mo-sheet .stage::before{display:none}
 html #moRoot.app .lane{background:none}
 html #moRoot.app .strip .head{top:3px;bottom:3px;margin-left:0;transform:translateX(-50%);background:#ffe3ec;border:2px solid #ee86ac;border-radius:7px;display:grid;place-items:center;font:12px Jua,sans-serif;color:#b4537a;box-sizing:border-box;box-shadow:0 2px 6px rgba(238,134,172,.35)}
