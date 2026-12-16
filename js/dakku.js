@@ -94,8 +94,7 @@
       music: `<path d="M19 33V13l18-4.5v20" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 13l18-4.5v5L19 18z" fill="#ff9fb8" ${K}/><ellipse cx="14.5" cy="33.5" rx="5.5" ry="4.5" fill="#a9c8f5" ${K}/><ellipse cx="32.5" cy="29" rx="5.5" ry="4.5" fill="#a9c8f5" ${K}/>`,
       install: `<rect x="13" y="5" width="22" height="38" rx="5" fill="#fff" ${K}/><rect x="16" y="10" width="16" height="25" rx="2" fill="#d4ecff"/><circle cx="24" cy="39" r="1.5" fill="${INK}"/><circle cx="35" cy="31" r="7" fill="#ff9fb8" ${T}/><path d="M35 27.5v6M32.3 31l2.7 3 2.7-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
       /* 공통 */
-      cloud: `<path d="M13 36h23a7 7 0 0 0 1-14 10 10 0 0 0-19-3 8.5 8.5 0 0 0-5 17z" fill="#d4ecff" ${K}/>${face(24, 29, 7)}<ellipse cx="18" cy="32" rx="2" ry="1.3" fill="#ff9fb5" opacity=".8"/><ellipse cx="30" cy="32" rx="2" ry="1.3" fill="#ff9fb5" opacity=".8"/>`,
-      heartS: `<path d="${heart(24, 30, 1.6)}" fill="#ff8fab" ${K}/><path d="M13 16q1.5-3.5 5-3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      cloud: `<path d="M13 36h23a7 7 0 0 0 1-14 10 10 0 0 0-19-3 8.5 8.5 0 0 0-5 17z" fill="#d4ecff" ${K}/>${face(24, 29, 7)}<ellipse cx="18" cy="32" rx="2" ry="1.3" fill="#ff9fb5" opacity=".8"/><ellipse cx="30" cy="32" rx="2" ry="1.3" fill="#ff9fb5" opacity=".8"/>`
     };
     /* ✨ 만들기 아이콘 (10-24 도련 : 배경지 만들기 · 바인더 조립 · 도련 11-28 노트 · 바인더 만들기는 없앴어요)
        본 아이콘을 조금 줄이고 오른쪽 아래에 분홍 ＋ 단추 (스티커 만들기 칸들과 같은 느낌) */
@@ -160,8 +159,7 @@
     function dkDecorate(m) {
         if (!m || m.dataset.dk) return; m.dataset.dk = '1';
         const box = m.querySelector('.modal-content, .alert-card'); if (!box) return;
-        if (box.classList.contains('alert-card')) box.insertAdjacentHTML('afterbegin', `<span class="dk-heart">${svg('heartS')}</span>`);
-        else dkOrigin(m, box);
+        if (!box.classList.contains('alert-card')) dkOrigin(m, box);   // 알림 창 위 💗 하트 핀은 지웠어요 (도련 12-16 영구삭제)
         /* 메뉴 칸 : 아이콘은 다이컷 스티커 · 이름은 점선 라벨 */
         box.querySelectorAll('.service-btn').forEach((b, i) => {
             const ic = b.querySelector('.service-icon'); if (!ic) return;

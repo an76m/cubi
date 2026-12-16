@@ -319,7 +319,6 @@
             box-shadow: 0 0 0 5px #fff, 0 0 0 7px color-mix(in srgb, var(--primary-accent) 22%, #fff), 0 16px 34px rgba(150, 70, 100, .2); }
         .gate-card::before { content: ''; position: absolute; top: -13px; left: 50%; width: 96px; height: 24px; transform: translateX(-50%) rotate(-2deg); border-radius: 2px;
             background: repeating-linear-gradient(90deg, rgba(255,190,208,.92) 0 9px, rgba(255,222,232,.92) 9px 15px); box-shadow: 0 2px 4px rgba(150,70,100,.12); }
-        .gate-card > .dk-heart { display: none; }
         .gate-book { position: relative; width: 46px; height: 58px; border-radius: 5px 10px 10px 5px; animation: gateBob 2.4s ease-in-out infinite;
             background: linear-gradient(90deg, color-mix(in srgb, var(--primary-accent) 30%, transparent) 50%, transparent 0) 0 0 / 10px 10px,
                 linear-gradient(color-mix(in srgb, var(--primary-accent) 30%, transparent) 50%, transparent 0) 0 0 / 10px 10px, color-mix(in srgb, var(--primary-accent) 7%, #fff);
