@@ -1650,6 +1650,16 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'vec') { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const D = [], r = vecSvg(L, D); return svgData(`<svg xmlns="http://www.w3.org/2000/svg" ${wh} viewBox="${vb}">${D.length ? `<defs>${D.join('')}</defs>` : ''}${r.s}</svg>`); }
         return cr.c.toDataURL('image/png');
     }
+    /* 🎬 모션 '🗂️ 그림판 그림 가져오기' (도련 12-16) : 고른 레이어의 지금 모습 (그린 곳만 · layerPic 그대로) → 모션 세상 자리 · 크기 (종이 그대로 겹쳐요) · 원래 레이어는 👁 숨겨요 */
+    const KN_LY = { px: '픽셀', vec: '벡터', css: 'CSS', svg: 'SVG', photo: '사진' };
+    window.ppMoPics = () => P.layers.filter(l => KN_LY[l.type]).reverse().map(l => ({ id: String(l.id), name: l.name, kind: KN_LY[l.type] }));
+    window.ppMoShot = async id => {
+        const src = P.layers.find(l => String(l.id) === String(id)), M = P.cur && P.cur.type === 'mo' && P.cur.mb ? P.cur : { mb: moBoxDef() }; if (!src) return null;   // 모션 레이어가 아직이면 = 처음 생길 자리 (moBoxDef)
+        const u = await layerPic(src); if (!u) return null; const cr = cropCv(layerImg(src)); if (!cr) return null;
+        const k = 512 / Math.max(P.W, P.H), sd = moSide(M), bx = M.mb.x * P.W + sd / 2, by = M.mb.y * P.H + sd / 2, w = cr.c.width + (/^data:image\/svg/.test(u) ? 4 : 0), hh = cr.c.height + (/^data:image\/svg/.test(u) ? 4 : 0);
+        histSt(); src.vis = false; renderAll(); paintLayers(); P.dirty = true;
+        return { src: u, w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(hh * k)), x: Math.round(256 + (cr.x + cr.c.width / 2 - bx) * k), y: Math.round(256 + (cr.y + cr.c.height / 2 - by) * k), name: '🗂️ ' + src.name };
+    };
     async function lyPick(t, L, all) {                                         // <select data-cbly> 고르면
         const [id, path] = t.dataset.cbly.split('|'), c = all.find(x => x.id === id), src = P.layers.find(l => String(l.id) === t.value); if (!c || !src) return;
         histSt(); CB.set(c, path, await layerPic(src)); L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon(); say('🗂️ 그 레이어의 지금 모습을 그림으로 넣었어요', 1800);

@@ -1149,7 +1149,11 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🎬 모션 파일'), h('div', { class: 'row' }, h('button', { onclick: () => $('#bOpen').click() }, '📂 열기')));   // 모션 파일 불러오기 (예전 그대로)
+  const sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 그림으로' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 그림으로…</option>` + A.map(l => `<option value="${l.id}">${l.name.replace(/[<&"]/g, '')} (${l.kind})</option>`).join(''); sel.title = A.length ? '그 레이어의 지금 모습을 가져와 움직여요' : '먼저 픽셀 · 벡터로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
+  sel.onfocus = sel.onpointerdown = fill; fill();
+  sel.onchange = async () => { const id = sel.value; sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
+    const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.name = r.name; add2(L); toast('🗂️ 그 레이어의 지금 모습을 가져왔어요 · 원래 레이어는 👁 숨겼어요 (두 번 보이지 않게)'); };
+  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel));   // 🎨 픽셀 · ✒️ 벡터로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)

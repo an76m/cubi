@@ -238,3 +238,4 @@ html #moRoot.app.mo-sheet .stage,html #moRoot.app.mo-sheet .stage.dark,html #moR
 html #moRoot.app.mo-sheet .stage::before{display:none}
 html #moRoot.app .lane{background:none}
 html #moRoot.app .strip .head{top:3px;bottom:3px;margin-left:0;transform:translateX(-50%);background:#ffe3ec;border:2px solid #ee86ac;border-radius:7px;display:grid;place-items:center;font:12px Jua,sans-serif;color:#b4537a;box-sizing:border-box;box-shadow:0 2px 6px rgba(238,134,172,.35)}
+html #moRoot.app .mcard .mlysel{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:12px;border:2px solid #a8dcc0;background:#e6f6ee;color:#3d6b55;cursor:pointer}
