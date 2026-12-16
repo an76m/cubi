@@ -73,10 +73,6 @@
 .pp-ly .eye.off { opacity: .5; } .pp-ly .lk:not(.on) { opacity: .35; }
 .pp-ly .tag { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; margin-left: 4px; }
 .tag.px { background: #ffe0ea; color: #c2457a; } .tag.vc { background: #dff0ff; color: #3a7bc0; } .tag.ph { background: #fff1c9; color: #a07a12; } .tag.pp { background: #eee; color: #777; }
-.pp-lyb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.pp-lyb.three { grid-template-columns: repeat(3, 1fr); }
-.pp-lyb button { font: inherit; font-size: 10.5px; font-weight: 800; padding: 6px 0; border-radius: 9px; background: #fff; border: 1.5px solid #f1d3dd; cursor: pointer; white-space: nowrap; }
-.pp-lyb button.add { background: #ffd6e5; border-color: #e88fb0; color: #c2457a; }
 .pp-prop { display: flex; flex-direction: column; gap: 6px; }
 .pp-prop .r { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: center; font-size: 11.5px; font-weight: 800; }
 .pp-prop .r div { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -431,11 +427,6 @@
 #tbWs.tb-paint .pp-ly.on { border-color: var(--pa-pk); background: #fff0f5; }
 #tbWs.tb-paint .pp-ly canvas { border: 2px solid var(--pa-ln); border-radius: 10px; }
 #tbWs.tb-paint .pp-layers { max-height: none; }
-#tbWs.tb-paint .pp-lyb { gap: 6px; }
-#tbWs.tb-paint .pp-lyb button { border: 2px solid var(--pa-ln); border-radius: 16px; padding: 7px 0; font-size: 11.5px; font-weight: 700; color: var(--pa-ink); }
-#tbWs.tb-paint .pp-lyb button.add { background: #fff; border-style: dashed; }
-#tbWs.tb-paint .pp-lyb [data-l="px"] { border-color: #ee86ac; color: #b4537a; } #tbWs.tb-paint .pp-lyb [data-l="vec"] { border-color: #8fb7e8; color: #2f5f94; }
-#tbWs.tb-paint .pp-lyb [data-l="css"] { border-color: #8fcbae; color: #2e6a50; } #tbWs.tb-paint .pp-lyb [data-l="svg"] { border-color: #b79be6; color: #5a3f8e; }
 #tbWs.tb-paint .pp-rbox h4 { flex-wrap: wrap; row-gap: 2px; } #tbWs.tb-paint .pp-rbox h4 em { margin-left: auto; }
 #tbWs.tb-paint .pp-barx { min-width: 0; }
 @media (max-width: 1760px) { #tbWs.tb-paint .pp-specb small { display: none; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 11px; } #tbWs.tb-paint .pp-mode button { padding: 7px 12px; } #tbWs.tb-paint .pp-barx { gap: 7px; } }
@@ -443,7 +434,6 @@
 /* 🎀 12-14 다듬기 (도련 스샷) : 도구 이름 붙음 · 설정 이름 꺾임 · 레이어 단추 글자 · 안내 글 끝 한 글자 · 색 카드가 전원 단추 · 지갑에 가려짐 · − 단추 */
 #tbWs.tb-paint .pp-tools > button small { font-size: 9.5px; letter-spacing: -.3px; white-space: nowrap; }
 #tbWs.tb-paint .pp-sl { grid-template-columns: 76px 1fr 38px; } #tbWs.tb-paint .pp-sl { white-space: nowrap; }
-#tbWs.tb-paint .pp-lyb button { padding: 7px 6px; white-space: nowrap; font-size: 11px; }
 #tbWs.tb-paint #tbWsR, #tbWs.tb-paint #tbWsL { word-break: keep-all; }
 #tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* ⏻ 전원 · 💗 지갑 (늘 떠 있어요) 위에서 끝나요 · 넘치면 칸 안에서 내려 봐요 */
 /* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · moSync · js/motion.js moApp) : 세 칸 위에 덮어요 · 위 막대는 그대로 (예시 보기 · ↶ ↷ = 모션으로 · 규격 = 모션 종이도 같이) · 칸 끌기 손잡이 (.pp-rsz z 6) 가 모션 위에 떠요 */
@@ -477,7 +467,6 @@
 #tbWs.pp-mo-on #tbWsR .pp-end, #tbWs.pp-mo-on #tbWsR .pp-tmpt, #tbWs.pp-mo-on #tbWsR .pp-endt { position: relative; z-index: 7; }
 /* 🎬 모션 레이어 (도련 12-15 · 1822 · js/padpaint.js moStill · moShow) */
 .tag.mo { background: #fff0d6; color: #a8741a; }
-#tbWs.tb-paint .pp-lyb [data-l="mo"] { border-color: #e7b85e; color: #8a5a12; }
 .phw .pp-lyb [data-l="mo"] { display: none; }   /* 📱 폰 그림판 = 모션 칸 없음 */
 /* 🗂️ 모션 칸 왼쪽 위 = 그림판 레이어 카드 그대로 (도련 12-15 · 1824 · 오른쪽 칸 밖이라 그 칸 글자 모양을 같이 줘요) */
 html #moRoot.app #moLyHost h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 2px; margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); text-align: left; }
@@ -495,3 +484,15 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pt-tags .pt-tg.mo { background: #fff0d6; color: #b07a1f; }   /* 🎬 모션 예시 = 쓴 층 (1830 · 고르는 창 한 벌) */
 /* 👀 도안완료 미리보기 = 알림창을 넓게 (padpaint.js donePreview · 1836) */
 #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max-width: none; max-height: 94vh; overflow: auto; }
+
+/* 🗂️ 레이어 단추 = 아이콘 한 줄 (도련 12-16 · 모션 타임라인 층 줄처럼 · js/padpaint.js LYBAR) */
+.pp-lyb.pp-lyic { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 5px 4px; border: 2px solid var(--pa-ln, #f1d3dd); border-radius: 14px; background: #fff; }
+.pp-lyic > span { display: flex; align-items: center; gap: 1px; min-width: 0; }
+.pp-lyic .pp-lyadd { gap: 4px; padding-top: 2px; }
+.pp-lyic button { position: relative; width: 27px; height: 27px; padding: 0; border: 0; border-radius: 9px; background: none; color: #a07f8b; display: grid; place-items: center; cursor: pointer; flex: 0 1 auto; min-width: 20px; }
+.pp-lyic button:hover { background: #fff0f5; color: #c2457a; }
+.pp-lyic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp-lyic .add { width: 25px; height: 25px; color: var(--c); border: 1.5px dashed var(--c); background: #fff; }
+.pp-lyic .add:hover { background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
+.pp-lyic .add i { position: absolute; right: -4px; top: -5px; font-style: normal; font-size: 9px; font-weight: 900; line-height: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); color: #fff; }
+.pp-lyic [data-l="del"]:hover { background: #ffe9ec; color: #d2475d; }
