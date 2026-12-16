@@ -56,7 +56,7 @@
             const S = pelS;
             stkScreen(S, true);
             /* 배경(화면) 가운데 하얀 종이 한 장 (크기는 페이지에 맞춰요) : 한 장이면 그 크기, 여러 장이면 칸을 나눠 나란히 */
-            const pg = pelPageOn() ? pelPage() : null, r = pg ? pg.getBoundingClientRect() : { left: 0, top: 0, width: Math.min(S.W, 1100), height: S.H };
+            const pg = !S.try && pelPageOn() ? pelPage() : null, r = pg ? pg.getBoundingClientRect() : { left: 0, top: 0, width: Math.min(S.W, 1100), height: S.H };
             if (S.rel) return pelRelLayout();
             if (S.spot) return pelSpotLayout();
             let cx = S.W / 2, cy = S.H / 2;
@@ -213,7 +213,7 @@
 
         /* src : 그림 하나 또는 여러 개 [src, …] */
         async function openStickerPeel(src, opt) {                       // opt.ts : 🔤 글씨스티커 (붙인 뒤 📷 사진 꾸미기 창이 안 떠요)
-            if (!(opt && (opt.rel || opt.stay)) && !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return false; }   // stay = 다이어리가 책상에 있어도 스티커창만 (js/basket.js dsOpen · 도련 11-05)
+            if (!(opt && (opt.rel || opt.stay || opt.try)) && !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return false; }   // stay = 다이어리가 책상에 있어도 스티커창만 (js/basket.js dsOpen · 도련 11-05)
             const list = Array.isArray(src) ? src : [src], own = (opt && opt.own) || null;
             let imgs;
             try { imgs = await Promise.all(list.map(u => u ? pelLoad(u) : null)); } catch (e) { showMsg('스티커를 열지 못했어요.'); return false; }
@@ -231,6 +231,7 @@
             if (S.spot) S.spot.el.style.visibility = '';                       // 앞서 집던 스티커는 제자리에 보이게
             S.spot = (opt && opt.spot) || null; if (S.spot) S.spot.el.style.visibility = 'hidden';   // 🤍 책상 이형지북 = 그 자리에서 (그림은 떼는 동안 숨어요)
             S.rel = (opt && opt.rel) || null; S.relA = null; pelq('pelRoom').classList.toggle('pel-rel', !!S.rel);
+            S.try = !!(opt && opt.try); S.onTryEnd = (opt && opt.onClose) || null;   // 👀 연습 (도안완료 미리보기 · 도련 12-16) : 떼어 보기만 · 놓으면 종이로 돌아가요 · 페이지에 안 붙어요
             S.own = own; S.ts = !!(opt && opt.ts); S.drag = null; S.gone = 0; S.back = 0; S.mv = { x: 0, y: 0 }; S.on = true;
             pelLayout();
             if (opt && opt.at && S.board && !S.rel) pelShift(opt.at.x - S.board.cx, opt.at.y - S.board.cy);   // 🗂️ 꺼내 둔 종이를 열면 그 자리에서 (basket.js dsOpen)
@@ -241,6 +242,7 @@
         function closeStickerPeel() {
             const S = pelS, rel = S.rel; if (S.spot) { S.spot.el.style.visibility = ''; S.spot = null; S.lastAt = null; } else if (!rel && S.board && S.own) S.lastAt = { id: S.own.id, x: S.board.cx, y: S.board.cy };   // 🗂️ 꺼내 둔 종이로 돌아갈 자리 (basket.js dsMoveFromPeel)
             stkHide(S, 'pelRoom', 'pel-rel'); S.rel = null; pelNoise(0); pelLiveClear();
+            if (S.try) { S.try = false; const f = S.onTryEnd; S.onTryEnd = null; if (f) f(); return; }   // 👀 연습 = 미리보기로 돌아가요
             if (rel) { if (rel.close) rel.close(); return; }                     // 🤍 정리 책상은 그대로
             if (window.stkReturn) stkReturn();                                // ✨ 스티커 창에서 왔으면 다시 떠요
         }
@@ -382,7 +384,7 @@
             }
             /* 스티커 안쪽 가장자리는 넉넉히(PEL_GRAB) · 바깥(종이 빈 곳)은 조금만(PEL_GRAB_OUT) → 나머지 빈 곳은 종이 옮기기 */
             if (bp && best < (hit === bo ? PEL_GRAB : PEL_GRAB_OUT)) {
-                if (!S.rel && !stkTwz(P[0], P[1])) return;   // 🤍 이형지북 정리는 핀셋이 늘 들려 있어요 (도련 10-29)   // 🪡 하얀 창에서 떼기는 핀셋으로 (도련 10-21)
+                if (!S.rel && !S.try && !stkTwz(P[0], P[1])) return;   // 🤍 이형지북 정리는 핀셋이 늘 들려 있어요 (도련 10-29)   // 🪡 하얀 창에서 떼기는 핀셋으로 (도련 10-21)
                 pelPick(bo); const st = S.st, C = pelToStage(st, bp[0], bp[1]); st.snap = null;
                 S.drag = { mode: 'peel', C, F: C.slice(), start: P, last: P, lt: performance.now() };
                 stkCap(pelq('pelHit'), e);
@@ -449,7 +451,7 @@
             S.drag = { mode: 'free', off: [gx - st.cx, gy - st.cy], baseRot: st.rot, last: P, lt: performance.now() };
             st.cx = P[0] - S.drag.off[0]; st.cy = P[1] - S.drag.off[1];
             const goal = stkPageScale();                                          // 📏 하얀 종이에서 완전히 떨어지는 순간 진짜 크기로 (페이지 배율 · 도련 · 10-18)
-            if (goal && !S.rel) st.grow = { goal, s0: st.s, t0: performance.now(), off: S.drag.off.slice() };
+            if (goal && !S.rel && !S.try) st.grow = { goal, s0: st.s, t0: performance.now(), off: S.drag.off.slice() };
             pelNoise(0); buzz(15);
             
         }
@@ -473,7 +475,7 @@
             }
             buzz(8);
             if (S.rel) pelRelDrop();
-            else if (!pelPageOn()) { st.state = 'on'; st.snap = null; pelLayout(); }   // 붙일 페이지가 없으면 종이로 돌아가요
+            else if (S.try || !pelPageOn()) { st.state = 'on'; st.snap = null; pelLayout(); }   // 붙일 페이지가 없으면 종이로 돌아가요
             else pelStick();
         }
         /* 🤍 이형지북 위에 놓으면 그 자리에 · 밖이면 종이로 돌아가요 */
@@ -511,4 +513,4 @@
         /* ---------- 소리 : 🏷️ 씰을 떼어 낼 때 '찌익'만 ---------- */
         const pelNoise = stkNoise;                                           // 🔊 떼는 소리 = 스티커 엔진 (js/sticker.js)
 
-        window.openStickerPeel = openStickerPeel; window.pelBake = pelBake; window.closeStickerPeel = closeStickerPeel; window.pelRelayout = pelRelayout; window.pelLastAt = () => pelS.lastAt || null;
+        window.openStickerPeel = openStickerPeel; window.pelBake = pelBake; window.closeStickerPeel = closeStickerPeel; window.pelRelayout = pelRelayout; window.pelLastAt = () => pelS.lastAt || null; window.pelTry = () => pelS.on && !!pelS.try;

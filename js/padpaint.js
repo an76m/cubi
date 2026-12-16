@@ -2286,38 +2286,26 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
          씰 = 시트 위 자리 그대로 + 몇 장 · 조각 = 조각들 · 그 밖 = 한 장 · ✨ 움직여요 / 🖼 멈춘 그림 · 📏 실제 크기 → [✏️ 더 고치기] [✅ 이대로 완료] */
     function donePreview(t) {
         return new Promise(done => {
-            const mm = paperMm(), KN = { seal: '🏷️ 씰 시트', piece: '🧩 조각 스티커', leaf: '📃 속지', paper: '📄 모조지', tk: '🧻 떡메', tape: '🎀 테이프' }, imgs = t.pv || t.imgs || [];
+            const mm = P.kind === 'tape' || P.kind === 'tk' ? P.tkmm.slice() : paperMm(), KN = { seal: '🏷️ 씰 시트', piece: '🧩 조각 스티커', leaf: '📃 속지', paper: '📄 모조지', tk: '🧻 떡메', tape: '🎀 테이프' }, imgs = t.pv || t.imgs || [];
             const chk = 'background:#fff;background-image:linear-gradient(45deg,#f6eef2 25%,transparent 25%,transparent 75%,#f6eef2 75%),linear-gradient(45deg,#f6eef2 25%,transparent 25%,transparent 75%,#f6eef2 75%);background-size:16px 16px;background-position:0 0,8px 8px';
             let view = '', what = '';
-            if (t.k === 'seal' && t.L) { const r = t.L.r; view = `<div class="pp-dpv-stage" id="ppDpvStage"><div class="pp-dpv-sheet" style="width:min(52vh,${Math.round(520 * r)}px,70%);aspect-ratio:${r};${chk}">${imgs.map((u, i) => { const b = t.L.b[i]; return `<img class="pp-dpv-gh" src="${u}" alt="" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%"><img class="pp-dpv-st" data-i="${i}" src="${u}" alt="" draggable="false" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%">`; }).join('')}</div><div class="twz in pp-dpv-twz" id="ppDpvTwz" aria-hidden="true"></div></div><div class="pp-dpv-bar"><span>🪡 핀셋으로 스티커를 집어 떼어 봐요 · <b id="ppDpvN">0</b> / ${imgs.length}장 뗐어요</span><button type="button" id="ppDpvBack">↩ 다시 붙이기</button></div>`; what = `스티커 <b>${imgs.length}장</b>이 붙은 시트 한 장 · 떨어져 있는 그림마다 한 장이에요`; }   // 🪡 핀셋으로 떼어 보기 (도련 12-16 '스티커 구분을 확실히 인지')
+            if (t.k === 'seal' && t.L) { const r = t.L.r; view = `<div class="pp-dpv-sheet" id="ppDpvSheet" title="🪡 핀셋으로 떼어 보기" style="width:min(52vh,${Math.round(520 * r)}px,100%);aspect-ratio:${r};${chk}">${imgs.map((u, i) => { const b = t.L.b[i]; return `<img src="${u}" alt="" draggable="false" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%">`; }).join('')}</div><div class="pp-dpv-bar">${window.openStickerPeel ? '<button type="button" id="ppDpvPeel">🪡 핀셋으로 떼어 보기</button>' : ''}</div>`; what = `스티커 <b>${imgs.length}장</b>이 붙은 시트 한 장 · 떨어져 있는 그림마다 한 장이에요`; }   // 🪡 떼어 보기 = 다이어리 스티커 떼기 그대로 (js/stickerpeel.js · 도련 12-16 '스티커 구분을 확실히 인지')
             else if (t.k === 'piece') { view = `<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">${imgs.map(u => `<img src="${u}" alt="" style="max-width:${imgs.length > 2 ? 22 : 40}%;max-height:46vh;${chk};border:2px solid #f3c6d6;border-radius:10px">`).join('')}</div>`; what = `조각 <b>${imgs.length}개</b> (뽑으면 늘 4조각)`; }
             else if (t.k === 'tape') { view = `<div class="pp-dpv-tape" style="background-image:${(imgs[0] && typeof tapeUrl === 'function' ? tapeBg(imgs[0]) : 'none').replace(/"/g, '&quot;')}"></div>`; what = '한 칸 그림이 쭉 이어져서 한 롤이 돼요'; }   // 🎀 테이프 모양 그대로 (오른쪽 테이프 미리보기와 같은 모습 · 도련 12-16)
             else { view = `<img src="${imgs[0] || ''}" alt="" style="display:block;max-width:100%;max-height:56vh;margin:0 auto;${chk};border:2px solid #f3c6d6;border-radius:10px">`; what = '한 장'; }
             const anim = !!P.savedAnim, mv = P.still ? '🖼 가만히 있는 그림이에요' : anim ? '✨ 움직이는 스티커예요 (미리보기도 움직여요)' : '🖼 움직이지 않는 그림이에요';
             const html = `<div id="ppDonePv" style="text-align:left"><b style="font-size:17px">👀 이렇게 만들어져요</b><div style="font-size:13px;color:#8a6f7e;margin:2px 0 10px">${KN[t.k] || ''} · ${what}</div>${view}
-                <div style="font-size:13px;color:#7a6a74;margin:10px 0 2px">${mv} · 📏 실제 크기 ${mm[0]} × ${mm[1]}mm${t.k === 'seal' ? ' (시트)' : ''}</div><div style="font-size:12.5px;color:#b4537a">완료한 도안은 수정할 수 없어요 · 생각한 모습이 아니면 더 고쳐요</div></div>`;
+                <div style="font-size:13px;color:#7a6a74;margin:10px 0 2px">${mv} · 📏 실제 크기 ${t.k === 'tape' ? `한 칸 ${mm[0]}mm · 폭 ${mm[1]}mm` : `${mm[0]} × ${mm[1]}mm`}${t.k === 'seal' ? ' (시트)' : ''}</div><div style="font-size:12.5px;color:#b4537a">완료한 도안은 수정할 수 없어요 · 생각한 모습이 아니면 더 고쳐요</div></div>`;
             const M = document.getElementById('customAlertModal'); if (M) M.classList.add('pp-donepv');   // 넓은 창
-            if (t.k === 'seal') setTimeout(dpvPeel, 0);
+            if (t.k === 'seal') setTimeout(() => dpvPeel(t), 0);
             Promise.resolve(window.showAsk ? showAsk(html, '✅ 이대로 완료', '✏️ 더 고치기') : true).then(v => { if (M) M.classList.remove('pp-donepv'); done(!!v); });
         });
     }
-    function dpvPeel() {                                                       // 🪡 미리보기 씰 시트 = 핀셋으로 한 장씩 떼어 보기 (도련 12-16) : 누르면 집혀 올라오고 · 놓은 자리에 둬요 · 뗀 자리는 하얀 자국
-        const S = $('ppDpvStage'), T = $('ppDpvTwz'); if (!S) return;
-        const id = window.gdTwzId && gdTwzId(), pc = id && window.gdPic && gdPic(id), tip = pc && window.gdPicTip && gdPicTip(pc);   // 🪡 든 핀셋 모양 그대로 (없으면 기본 핀셋 그림)
-        let TIP = [6, 6];
-        if (tip && window.gdPicSvg) { T.innerHTML = gdPicSvg(id, { parts: [['왼팔', 'twz-l'], ['오른팔', 'twz-r']], over: '몸' }); TIP = tip; Object.assign(T.style, { width: pc.size[0] + 'px', height: pc.size[1] + 'px', transformOrigin: `${tip[0]}px ${tip[1]}px` }); }
-        else { T.innerHTML = '<svg viewBox="0 0 24 60"><path d="M3 58L10 2h4l7 56" fill="none" stroke="#c9a3b4" stroke-width="3.5" stroke-linecap="round"/></svg>'; TIP = [12, 58]; Object.assign(T.style, { width: '24px', height: '60px', transformOrigin: '12px 58px' }); }
-        const put = (x, y, on) => { T.style.opacity = on ? 1 : 0; T.style.transform = `translate(${x - TIP[0]}px, ${y - TIP[1]}px) rotate(${tip ? 215 : 20}deg)`; };
-        const at = e => { const r = S.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-        const cnt = () => { const n = S.querySelectorAll('.pp-dpv-st.off').length, N = $('ppDpvN'); if (N) N.textContent = n; };
-        let g = null;
-        S.onpointermove = e => { const [x, y] = at(e); put(x, y, true); if (g) { g.el.style.left = (x - g.dx) + 'px'; g.el.style.top = (y - g.dy) + 'px'; } };
-        S.onpointerleave = () => { if (!g) put(0, 0, false); };
-        S.onpointerdown = e => { const [x, y] = at(e); put(x, y, true); T.classList.add('shut'); const el = e.target.closest('.pp-dpv-st'); if (!el) return; e.preventDefault(); S.setPointerCapture(e.pointerId);
-            if (!el.classList.contains('off')) { const r = el.getBoundingClientRect(), R = S.getBoundingClientRect(); S.appendChild(el); Object.assign(el.style, { left: r.left - R.left + 'px', top: r.top - R.top + 'px', width: r.width + 'px', height: r.height + 'px' }); el.classList.add('off'); el.style.setProperty('--rt', ((Math.random() - .5) * 14).toFixed(1) + 'deg'); cnt(); }
-            el.classList.add('up'); S.appendChild(el); g = { el, dx: x - parseFloat(el.style.left), dy: y - parseFloat(el.style.top) }; };
-        S.onpointerup = S.onpointercancel = () => { T.classList.remove('shut'); if (g) g.el.classList.remove('up'); g = null; };
-        const back = $('ppDpvBack'); if (back) back.onclick = () => { const sh = S.querySelector('.pp-dpv-sheet'); S.querySelectorAll('.pp-dpv-st.off').forEach(el => { const gh = sh.querySelectorAll('.pp-dpv-gh')[+el.dataset.i]; el.classList.remove('off', 'up'); Object.assign(el.style, { left: gh.style.left, top: gh.style.top, width: gh.style.width, height: gh.style.height }); gh.after(el); }); cnt(); };
+    function dpvPeel(t) {                                                      // 🪡 씰 시트 떼어 보기 (도련 12-16 '다이어리에 쓰이는 핀셋과 스티커떼기 코드를 그대로') : 미리보기 창은 잠깐 숨고 · 다이어리 떼는 화면 (openStickerPeel) 이 연습으로 떠요 · 놓으면 시트로 돌아가요 · ✕ = 미리보기로
+        const go = async () => { const M = document.getElementById('customAlertModal'); if (!M || !window.openStickerPeel) return; M.style.visibility = 'hidden';
+            const ok = await openStickerPeel(t.imgs, { try: true, L: t.L, sb: (t.x && typeof t.x.sb === 'string' && t.x.sb) || '', onClose: () => { M.style.visibility = ''; } });
+            if (!ok) M.style.visibility = ''; };
+        const b = $('ppDpvPeel'), sh = $('ppDpvSheet'); if (b) b.onclick = go; if (sh) sh.onclick = go;
     }
     window.ppDonePv = () => $('ppDonePv');
     /* 📊 저장 중 게이지 : 그림판 위에 덮개 + 막대 (g(0~100) = 채우기 · g(-1) = 닫기) */
