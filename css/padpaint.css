@@ -530,9 +530,8 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-ly .nm .tag { font-size: 8.5px; padding: 1px 4px; }
 .pp-lyi button { width: 22px; height: 24px; }
 .pp-lyi svg { width: 16px; height: 16px; }
-/* 👀 도안완료 미리보기 (도련 12-16) : 🏷️ 씰 = 🪡 핀셋으로 떼어 보기 (다이어리 떼는 화면 그대로) · 🎀 테이프 = 오른쪽 미리보기와 같은 높이로 그려서 크게 (높이를 키우면 무늬가 여러 줄 돼요) = 테이프 모양 */
-.pp-dpv-sheet { position: relative; margin: 0 auto; border: 2px solid #f3c6d6; border-radius: 10px; cursor: pointer; }
+/* 👀 도안완료 미리보기 (도련 12-16) : 🏷️ 씰 = 스티커마다 번호 · 🎀 테이프 = 오른쪽 미리보기와 같은 높이로 그려서 크게 (높이를 키우면 무늬가 여러 줄 돼요) = 테이프 모양 */
+.pp-dpv-sheet { position: relative; margin: 0 auto; border: 2px solid #f3c6d6; border-radius: 10px; }
+.pp-dpv-no { position: absolute; z-index: 1; transform: translate(-60%, -40%); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #e0578b; color: #fff; font: 800 11.5px/20px sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(120, 40, 70, .3), 0 0 0 2px #fff; pointer-events: none; }   /* 🔢 스티커 한 장 = 번호 하나 */
 .pp-dpv-sheet img { position: absolute; object-fit: contain; -webkit-user-drag: none; }
-.pp-dpv-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 13px; color: #8a6f7e; }
 .pp-dpv-tape { height: 34px; width: 38%; margin: 48px auto; background-repeat: no-repeat; background-size: 100% 100%; transform: rotate(-3deg) scale(2.5); filter: drop-shadow(0 3px 4px rgba(90, 60, 50, .22)); }
-.pp-dpv-bar button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 16px; border-radius: 999px; border: 2px solid #f1c3d4; background: #fff; color: #b4537a; cursor: pointer; }
