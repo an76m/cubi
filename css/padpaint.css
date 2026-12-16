@@ -496,3 +496,9 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-lyic .add:hover { background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
 .pp-lyic .add i { position: absolute; right: -4px; top: -5px; font-style: normal; font-size: 9px; font-weight: 900; line-height: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); color: #fff; }
 .pp-lyic [data-l="del"]:hover { background: #ffe9ec; color: #d2475d; }
+/* 🖼 내 그림 스탬프 (도련 12-16) */
+.pp-myst button[data-stk^="my"] { position: relative; width: 44px; height: 44px; padding: 3px; display: grid; place-items: center; background: repeating-conic-gradient(#f3eef0 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.pp-myst button[data-stk^="my"] img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pp-myst button[data-stk^="my"] i { position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 1.5px solid #e8b6c8; color: #c2457a; font: 900 8px/12px sans-serif; font-style: normal; display: none; }
+.pp-myst button[data-stk^="my"]:hover i, .pp-myst button[data-stk^="my"].on i { display: block; }
+.pp-myst .pp-mystmk { border-style: dashed; }
