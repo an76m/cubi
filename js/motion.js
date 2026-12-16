@@ -49,7 +49,7 @@ const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: true, g
   pen: { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 },
   pix: { c: '#ff7aa6', tool: 'pen', mirror: false }, pathArm: false, rib: 0, tip: '', fi: 0, ftool: 'look', fsz: 2,
   bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, speed: 1, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
-function newProject() { return { v: 1, dur: 2, fps: 24, loop: true, bg: 'dark', layers: [] }; }
+function newProject() { return { v: 1, dur: 2, fps: 12, loop: true, bg: 'dark', layers: [] }; }
 function baseLayer(type, name) {
   return { id: uid(), name, type, vis: true, t0: 0, t1: S.P.dur, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {},
     look: { blend: 'source-over', outline: { on: false, w: 6, c: '#ffffff' }, shadow: { on: false, x: 4, y: 6, b: 8, c: '#6b3a4a', a: 35 }, glow: { on: false, b: 16, c: '#ffd0e4', a: 90 }, fx: [] },
@@ -88,7 +88,8 @@ const selL = () => S.P.layers.find(l => l.id === S.sel) || null;
 // ════════ 2. 열쇠(키프레임) · 길 · 자동 움직임 → 한 순간의 모습(pose) ════════
 const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진하기 %', draw: '그려짐 %' };
 const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 열쇠 (모션레이어 '필터 & 글로우')
-const fr = () => 1 / S.P.fps;
+const FPS = 12;   // 🎞 1초 = 12칸 고정 (도련 12-16 · 저장도 12장/초 · 빠르기 메뉴 없음)
+const fr = () => 1 / FPS;
 const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
 function keyVal(L, p, t) {
   const K = L.keys[p]; if (!K || !K.length) return baseOf(L, p);
@@ -474,8 +475,7 @@ function updCtl() {
     h('button', { class: 'round' + (S.P.loop ? ' on' : ''), title: S.P.loop ? '계속 반복 (이음매 없이) · 누르면 한 번만' : '한 번만 · 누르면 계속 반복', onclick: () => { S.P.loop = !S.P.loop; commit(); updCtl(); dirty(); } }, ic(S.P.loop ? 'loop' : 'once')),
     h('span', { class: 'tnum', id: 'tnum' }, ''), h('span', { class: 'sp' }));
   const dur = h('input', { type: 'number', min: .25, max: 20, step: .25, value: S.P.dur }); dur.onchange = () => setDur(dur.value);
-  const fps = sel([['12', '12'], ['15', '15'], ['24', '24'], ['30', '30'], ['60', '60']], () => String(S.P.fps), v => { S.P.fps = +v; renderTimeline(); });
-  C.append(h('label', {}, '길이', dur, '초'), h('label', {}, '빠르기', fps, '칸/초'),
+  C.append(h('label', {}, '길이', dur, '초'), 
     h('label', {}, '재생', seg([[.25, '¼'], [.5, '½'], [1, '1×']], () => S.speed, v => { S.speed = v; }, false)));
   updBg(); onTime();
 }
@@ -497,7 +497,7 @@ function renderTimeline() {
   else rows.append(h('div', { class: 'hint', style: 'padding:6px 8px 0' }, '막대를 끌면 나오는 때 · 양 끝 = 길이 · ◆ = 열쇠 · 위에 있는 층이 앞에 보여요'));
   thumbsLater(); onTime();
 }
-const snapT = t => Math.round(t * S.P.fps) / S.P.fps;
+const snapT = t => Math.round(t * FPS) / FPS;
 function layerRow(L) {
   const D = S.P.dur, on = L.id === S.sel;
   const nm = h('b', { title: '두 번 누르면 이름 바꾸기' }, L.name);
@@ -539,7 +539,7 @@ function drawThumbs() {
   for (let i = 0; i < (APPB() ? 0 : N); i++) { const t = (i + .5) / N * S.P.dur; renderScene(tx, t, TS, false);   // 그림판 안 = 눈금자만 (작은 장면은 안 보여서) const s = Math.min(cw, c.height); x.drawImage(T, i * cw + (cw - s) / 2, (c.height - s) / 2, s, s);
     if (!APPB()) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); } }
   if (APPB()) {                                                                // 📏 칸 눈금 + 번호 (네모 조절자와 같은 칸 · 1831)
-    const NF = Math.max(1, Math.round(S.P.dur * S.P.fps)), fw = c.width / NF, step = [1, 2, 3, 6, 12, 24, 48].find(k => fw * k >= 34 * dp) || 48;
+    const NF = Math.max(1, Math.round(S.P.dur * FPS)), fw = c.width / NF, step = [1, 2, 3, 6, 12, 24, 48].find(k => fw * k >= 34 * dp) || 48;
     x.font = `${10 * dp}px sans-serif`; x.textAlign = 'center';
     for (let f = 0; f < NF; f++) { const xx = Math.round(f * fw); const big = f % step === 0; x.fillStyle = big ? 'rgba(201,120,160,.55)' : 'rgba(201,120,160,.22)'; x.fillRect(xx, big ? c.height * .45 : c.height * .72, dp, c.height); if (big) { x.fillStyle = '#b7869c'; x.fillText(String(f + 1), xx + fw / 2, c.height * .38); } }
     x.textAlign = 'start';
@@ -547,7 +547,7 @@ function drawThumbs() {
 }
 let liveN = 0;
 function onTime() {
-  const D = S.P.dur, hd = $('#head'); if (hd) { const N = Math.max(1, Math.round(D * S.P.fps)), i = Math.min(N - 1, Math.floor(S.t * S.P.fps + 1e-6));   // 🟪 지금 칸 = 네모 조절자 (도련 12-15 '일자 선 말고 넓은 네모') · 칸 하나 너비 · 칸 번호
+  const D = S.P.dur, hd = $('#head'); if (hd) { const N = Math.max(1, Math.round(D * FPS)), i = Math.min(N - 1, Math.floor(S.t * FPS + 1e-6));   // 🟪 지금 칸 = 네모 조절자 (도련 12-15 '일자 선 말고 넓은 네모') · 칸 하나 너비 · 칸 번호
     hd.style.left = (i + .5) / N * 100 + '%'; hd.style.width = `max(20px, ${100 / N}%)`; hd.textContent = i + 1; }
   const tn = $('#tnum'); if (tn) tn.textContent = S.t.toFixed(2) + ' / ' + D.toFixed(2) + '초';
   ROOT.querySelectorAll('.dia').forEach(d => d.classList.toggle('now', Math.abs(+d.dataset.t - S.t) < fr() / 2));

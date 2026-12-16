@@ -2129,9 +2129,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* ---- 레이어 하나 → svg ---- */
     const moN = L => { try { const o = L.mo ? JSON.parse(L.mo) : null; return o && o.layers ? o.layers.length : 0; } catch (e) { return 0; } };   // 🎬 모션 레이어 안 층 수
-    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 12장 (36장까지) · 한 칸 320px 까지 · webp 한 줄 + 움직이는 동안 닿는 곳 (box = 칸 좌표)
+    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 12장 (모션 칸과 같게 · 10초 = 120장까지) · 한 칸 320px 까지 · webp 한 줄 + 움직이는 동안 닿는 곳 (box = 칸 좌표)
         if (!moN(L) || !L.mb) return null; const A = await moEngine(); if (!A || !A.render) return null;
-        const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(36, Math.round(dur * 12))), fs = Math.max(48, Math.min(Math.round(moSide(L)), 320, Math.floor(16000 / n))), key = L.mo + '|' + fs + '|' + n;
+        const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(120, Math.round(dur * 12))), fs = Math.max(48, Math.min(Math.round(moSide(L)), 320, Math.floor(16000 / n))), key = L.mo + '|' + fs + '|' + n;
         if (L._bk && L._bk.key === key) return L._bk;
         const st = mkCv(fs * n, fs), sx = st.getContext('2d'); let box = null;
         for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, moWs(L)); sx.drawImage(c, i * fs, 0); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
