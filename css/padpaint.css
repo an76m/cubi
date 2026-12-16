@@ -511,3 +511,22 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-lyi button[data-a="del"]:hover { background: #ffe9ec; color: #d2475d; }
 .pp-lyi svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .pp-ly { grid-template-columns: 22px 42px 1fr; }
+/* 🗂️ 레이어 줄 = 한 줄 (도련 12-16 '공간 낭비 · 타임라인처럼') : 눈 · 작은 그림 · 이름 · 종류 · 아이콘 */
+.pp-ly { grid-template-columns: 20px 34px minmax(0, 1fr) auto; gap: 5px; }
+#tbWs.tb-paint .pp-ly { padding: 3px 4px 3px 6px; border-radius: 12px; }
+.pp-ly canvas, #tbWs.tb-paint .pp-ly canvas { width: 34px; height: 26px; border-radius: 6px; border-width: 1.5px; }
+.pp-ly .nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pp-ly .nm .tag { margin-left: 0; flex: none; }
+.pp-ly .nm i { font-style: normal; font-size: 11px; flex: none; }
+.pp-ly .nm em { font-style: normal; font-size: 10px; color: #a07f8b; font-weight: 700; flex: none; }
+.pp-lyi { margin-top: 0; gap: 0; }
+.pp-lyi button { width: 25px; height: 25px; color: #7f6470; }
+.pp-lyi button.on { color: #d0407a; background: #ffe6ef; }
+.pp-lyi svg { width: 17px; height: 17px; stroke-width: 2; }
+.pp-ly { grid-template-columns: 16px 30px minmax(0, 1fr) auto; gap: 4px; }
+.pp-ly canvas, #tbWs.tb-paint .pp-ly canvas { width: 30px; height: 24px; }
+.pp-ly .eye { font-size: 12px; }
+.pp-ly .nm .tag { font-size: 8.5px; padding: 1px 4px; }
+.pp-lyi button { width: 22px; height: 24px; }
+.pp-lyi svg { width: 16px; height: 16px; }
