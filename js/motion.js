@@ -85,9 +85,9 @@ const TYPE_IC = { pixel: '🎨', vector: '✏️', brush: '🖌', text: '🔤', 
 const TYPE_N = { pixel: '도트 그림', vector: '선 그림', brush: '붓 그림', text: '글자', image: '가져온 그림', grad: '그라데이션', fx: '알갱이 무리' };
 const selL = () => S.P.layers.find(l => l.id === S.sel) || null;
 
-// ════════ 2. 열쇠(키프레임) · 길 · 자동 움직임 → 한 순간의 모습(pose) ════════
+// ════════ 2. 키프레임(키프레임) · 길 · 자동 움직임 → 한 순간의 모습(pose) ════════
 const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진하기 %', draw: '그려짐 %' };
-const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 열쇠 (모션레이어 '필터 & 글로우')
+const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 키프레임 (모션레이어 '필터 & 글로우')
 const FPS = 12;   // 🎞 1초 = 12칸 고정 (도련 12-16 · 저장도 12장/초 · 빠르기 메뉴 없음)
 const fr = () => 1 / FPS;
 const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
@@ -100,7 +100,7 @@ function keyVal(L, p, t) {
 const keyAt = (L, p, t) => (L.keys[p] || []).find(k => Math.abs(k.t - t) < fr() / 2);
 function setKey(L, p, t, v, e) { const K = L.keys[p] || (L.keys[p] = []); const k = keyAt(L, p, t); if (k) { k.v = v; if (e) k.e = e; } else { K.push({ t: +t.toFixed(4), v, e: e || 'inOut' }); K.sort((a, b) => a.t - b.t); } }
 function delKey(L, p, t) { const K = L.keys[p]; if (!K) return; const i = K.findIndex(k => Math.abs(k.t - t) < fr() / 2); if (i >= 0) K.splice(i, 1); if (!K.length) delete L.keys[p]; }
-function setProp(L, p, v) { if ((L.keys[p] && L.keys[p].length) || p === 'draw') setKey(L, p, S.t, v); else if (FKP[p]) (L.flt || (L.flt = {}))[p] = v; else L[p] = v; }   // 열쇠가 있으면 지금 때의 열쇠를 고쳐요 (자동 기록)
+function setProp(L, p, v) { if ((L.keys[p] && L.keys[p].length) || p === 'draw') setKey(L, p, S.t, v); else if (FKP[p]) (L.flt || (L.flt = {}))[p] = v; else L[p] = v; }   // 키프레임이 있으면 지금 때의 키프레임을 고쳐요 (자동 기록)
 function keyTimes(L) { const s = new Set(); for (const p in L.keys) for (const k of L.keys[p]) s.add(+k.t.toFixed(4)); return [...s].sort((a, b) => a - b); }
 
 function pathPrep(pa) { if (pa._c && pa._n === pa.pts.length && pa._x === pa.pts[0]) return; const p = pa.pts, c = [0]; for (let i = 2; i < p.length; i += 2) c.push(c[c.length - 1] + Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1])); pa._c = c; pa._len = c[c.length - 1] || 1; pa._n = p.length; pa._x = p[0]; }
@@ -417,10 +417,10 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e;
 }
 let LIVE = [];
-function sl(label, get, set, min, max, step = 1, suf = '', key) {   // key = [층, 이름] 이면 ◆ 열쇠 단추
-  const inp = h('input', { type: 'range', min, max, step }), v = h('span', { class: 'v' }), kb = h('button', { class: 'kb', title: '◆ 지금 때에 열쇠 (키프레임) 넣기 · 빼기' }, key ? '◆' : '');
+function sl(label, get, set, min, max, step = 1, suf = '', key) {   // key = [층, 이름] 이면 ◆ 키프레임 단추
+  const inp = h('input', { type: 'range', min, max, step }), v = h('span', { class: 'v' }), kb = h('button', { class: 'kb', title: '◆ 지금 때에 키프레임 넣기 · 빼기' }, key ? '◆' : '');
   const show = () => { const x = +get(); inp.value = x; v.textContent = (step < 1 ? x.toFixed(step < .1 ? 2 : 1) : Math.round(x)) + suf; if (key) { const [L, p] = key; kb.className = 'kb' + (L.keys[p] ? ' has' : '') + (keyAt(L, p, S.t) ? ' on' : ''); } };
-  inp.oninput = () => { set(+inp.value); show(); dirty(); }; inp.onchange = () => { commit(); if (key) renderPanel(); };   // 열쇠 칸 = 손을 떼면 '오는 길' 고르기가 보이게
+  inp.oninput = () => { set(+inp.value); show(); dirty(); }; inp.onchange = () => { commit(); if (key) renderPanel(); };   // 키프레임 칸 = 손을 떼면 '오는 길' 고르기가 보이게
   if (key) kb.onclick = () => { const [L, p] = key; if (keyAt(L, p, S.t)) delKey(L, p, S.t); else setKey(L, p, S.t, keyVal(L, p, S.t)); commit(); renderPanel(); renderTimeline(); };
   show(); LIVE.push(show); return h('div', { class: 'row' }, h('label', { title: label }, label), inp, v, kb);
 }
@@ -432,7 +432,7 @@ const card = (title, em, ...kids) => h('div', { class: 'card' }, h('h2', {}, tit
 const note = s => h('div', { class: 'note', html: s });
 
 // ════════ 9. 왼쪽 단계 탭 · 재생 칸 ════════
-const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 열쇠 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
+const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 키프레임 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
 const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#mo-${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
 function updRail() {
   const T = $('#steps'); T.innerHTML = '';
@@ -490,11 +490,11 @@ function renderTimeline() {
   F.append(h('div', { class: 'trow' }, h('div', { style: 'width:250px;flex:none;padding-left:8px', class: 'hint' }, '시간 · 끌어서 옮겨요'), strip));
   const scrub = e => { const r = strip.getBoundingClientRect(); S.t = snapT(clamp((e.clientX - r.left) / r.width, 0, 1) * D); S.play = false; updCtl(); };
   strip.onpointerdown = e => { cap(strip, e); scrub(e); strip.onpointermove = scrub; };
-  strip.onpointerup = () => { strip.onpointermove = null; renderPanel(); };   // 그때 열쇠 칸 (오는 길 고르기) 이 보이게
+  strip.onpointerup = () => { strip.onpointermove = null; renderPanel(); };   // 그때 키프레임 칸 (오는 길 고르기) 이 보이게
   const rows = h('div', { class: 'rows', id: 'rows' }); F.append(rows);
   [...S.P.layers].reverse().forEach(L => rows.append(layerRow(L)));
   if (!S.P.layers.length) rows.append(h('div', { class: 'hint', style: 'padding:12px 8px' }, '아직 층이 없어요 · 왼쪽 「층 만들기」에서 골라요'));
-  else rows.append(h('div', { class: 'hint', style: 'padding:6px 8px 0' }, '막대를 끌면 나오는 때 · 양 끝 = 길이 · ◆ = 열쇠 · 위에 있는 층이 앞에 보여요'));
+  else rows.append(h('div', { class: 'hint', style: 'padding:6px 8px 0' }, '막대를 끌면 나오는 때 · 양 끝 = 길이 · ◆ = 키프레임 · 위에 있는 층이 앞에 보여요'));
   thumbsLater(); onTime();
 }
 const snapT = t => Math.round(t * FPS) / FPS;
@@ -525,7 +525,7 @@ function layerRow(L) {
     cap(lane, e); S.sel = L.id;   // 고르기만 (손 떼면 다시 그려요)
     lane.onpointermove = ev => { const dt = snapT(tAt(ev) - s0), m = fr();
       if (mode === 'l') L.t0 = clamp(t00 + dt, 0, L.t1 - m); else if (mode === 'r') L.t1 = clamp(t10 + dt, L.t0 + m, D);
-      else { const d2 = clamp(dt, -t00, D - t10); L.t0 = t00 + d2; L.t1 = t10 + d2; L.keys = JSON.parse(k0); for (const p in L.keys) for (const k of L.keys[p]) k.t = +(k.t + d2).toFixed(4); }   // 통째로 옮기면 열쇠도 같이
+      else { const d2 = clamp(dt, -t00, D - t10); L.t0 = t00 + d2; L.t1 = t10 + d2; L.keys = JSON.parse(k0); for (const p in L.keys) for (const k of L.keys[p]) k.t = +(k.t + d2).toFixed(4); }   // 통째로 옮기면 키프레임도 같이
       place(); dirty(); };
     lane.onpointerup = () => { lane.onpointermove = null; commit(); renderTimeline(); renderPanel(); };
   };
@@ -650,7 +650,7 @@ function makePanel(R, L) {
       f0.z ? h('div', { class: 'flex' }, chk('안쪽 칠하기', () => !!f0.f, v => each(q => { q.f = v ? S.pen.fill : ''; })), colr(() => f0.f || S.pen.fill, v => { S.pen.fill = v; each(q => { if (q.f) q.f = v; }); })) : null,
       h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 벡터에서 (🗂️ 다시 가져와요)`),
       h('h3', {}, '✍️ 그려지는 순서'), seg([[true, '한 줄씩 차례로'], [false, '한꺼번에']], () => L.vec.seq, v => { L.vec.seq = v; }),
-      note('🎬 움직이기의 <b>그려짐 %</b> 열쇠나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
+      note('🎬 움직이기의 <b>그려짐 %</b> 키프레임이나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
   if (L.type === 'text') {   // 🔤 글자 = 모션에서 바로 써요 (도련 12-18 복원)
     const T = L.txt, ta = h('textarea', {}, T.s); ta.oninput = () => { T.s = ta.value || ' '; bump(); }; ta.onchange = () => commit(); ta.onkeydown = e => e.stopPropagation();
     R.append(card('🔤 글자', '', ta, seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
@@ -735,7 +735,7 @@ function lookPanel(R, L) {
     ...(lk.shadow.on ? [sl('↔', () => lk.shadow.x, v => { lk.shadow.x = v; }, -40, 40, 1, 'px'), sl('↕', () => lk.shadow.y, v => { lk.shadow.y = v; }, -40, 40, 1, 'px'), sl('흐림', () => lk.shadow.b, v => { lk.shadow.b = v; }, 0, 40, 1, 'px'), sl('진하기', () => lk.shadow.a, v => { lk.shadow.a = v; }, 0, 100, 1, '%')] : []),
     h('div', { class: 'flex' }, chk('🌟 빛남', () => lk.glow.on, v => { lk.glow.on = v; }, true), colr(() => lk.glow.c, v => { lk.glow.c = v; })),
     ...(lk.glow.on ? [sl('번짐', () => lk.glow.b, v => { lk.glow.b = v; }, 1, 60, 1, 'px'), sl('진하기', () => lk.glow.a, v => { lk.glow.a = v; }, 0, 100, 1, '%'), chk('✨ 빛 더하기 (그림까지 환하게 = 네온)', () => lk.glow.add, v => { lk.glow.add = v; })] : [])));
-  R.append(card('🎛 필터', '◆ 열쇠로 시간 따라 바꿔요', ...Object.entries(FKP).map(([p, [n, , a, b]]) => sl(n, () => keyVal(L, p, S.t), v => setProp(L, p, v), a, b, 1, '', [L, p])), note('🌟 빛남 세기는 위의 🌟 빛남을 켰을 때 그 세기예요.')));
+  R.append(card('🎛 필터', '◆ 키프레임으로 시간 따라 바꿔요', ...Object.entries(FKP).map(([p, [n, , a, b]]) => sl(n, () => keyVal(L, p, S.t), v => setProp(L, p, v), a, b, 1, '', [L, p])), note('🌟 빛남 세기는 위의 🌟 빛남을 켰을 때 그 세기예요.')));
   const mine = lk.fx.filter(e => e.k === 'my');
   R.append(card('🎨 내 표면 만들기', '재료로 직접 · 위에서부터 차례로',
     note('완성된 효과 대신 <b>재료</b>로 만들어요 : ① 무늬 한 조각을 그리면 반복 · 뿌리기 → ② 색 리본 → ③ 방향 · 흐르기 · 한 바퀴 진하기 → 🔦 빛 → ④ 섞기. 여러 개를 겹치면 홀로 · 반짝이 · 젤리 광택도 내가 만들어요.'),
@@ -769,12 +769,12 @@ function movePanel(R, L) {
   const kt = keyTimes(L), here = kt.find(t => Math.abs(t - S.t) < fr() / 2), prev = [...kt].reverse().find(t => t < S.t - fr() / 2), next = kt.find(t => t > S.t + fr() / 2);
   const rng = { x: [-100, 612], y: [-100, 612], s: [0, 400], r: [-720, 720], o: [0, 100], draw: [0, 100] };
   const anyKey = kr.map(p => keyAt(L, p, S.t)).filter(Boolean);
-  R.append(card('🔑 열쇠 (키프레임)', '◆ = 지금 때 열쇠',
+  R.append(card('🔑 키프레임', '◆ = 지금 때 키프레임',
     h('div', { class: 'flex' }, h('button', { class: 'pill', disabled: prev == null, onclick: () => { S.t = prev; S.play = false; updCtl(); renderPanel(); } }, '◀◆'), h('span', { class: 'tnum' }, S.t.toFixed(2) + '초'), h('button', { class: 'pill', disabled: next == null, onclick: () => { S.t = next; S.play = false; updCtl(); renderPanel(); } }, '◆▶'),
-      h('button', { class: 'pill', title: '지금 모습 그대로 모든 칸에 열쇠', onclick: () => { kr.forEach(p => setKey(L, p, S.t, keyVal(L, p, S.t))); commit(); renderPanel(); renderTimeline(); } }, '◆ 전부')),
+      h('button', { class: 'pill', title: '지금 모습 그대로 모든 칸에 키프레임', onclick: () => { kr.forEach(p => setKey(L, p, S.t, keyVal(L, p, S.t))); commit(); renderPanel(); renderTimeline(); } }, '◆ 전부')),
     ...kr.map(p => sl(KP[p], () => keyVal(L, p, S.t), v => setProp(L, p, v), rng[p][0], rng[p][1], 1, '', [L, p])),
     anyKey.length ? easeEd(anyKey) : null,
-    note('멈춘 채로 시간을 옮기고 ◆ 를 누르거나, 열쇠가 있는 칸을 바꾸면 그때 열쇠가 저절로 생겨요. 무대에서 끌어도 돼요.')));
+    note('멈춘 채로 시간을 옮기고 ◆ 를 누르거나, 키프레임이 있는 칸을 바꾸면 그때 키프레임이 저절로 생겨요. 무대에서 끌어도 돼요.')));
   R.append(ioCard(L));
 }
 
@@ -947,10 +947,10 @@ function laneEd(arr, lo, hi, z, col, lab = ['처음', '끝'], onEnd) {
   c.onpointerdown = e => { cap(c, e); last = null; put(e); }; c.onpointermove = e => { if (e.buttons) put(e); }; c.onpointerup = () => { last = null; if (onEnd) onEnd(); commit(); thumbsLater(); };
   draw(); c._draw = draw; return c;
 }
-function easeEd(keys) {   // 🏃 이 열쇠로 오는 길 = 가로 시간 · 세로 얼마나 왔나 (위로 넘치면 톡 튀어요 · 출렁이면 통통 · 계단이면 뚝)
+function easeEd(keys) {   // 🏃 이 키프레임으로 오는 길 = 가로 시간 · 세로 얼마나 왔나 (위로 넘치면 톡 튀어요 · 출렁이면 통통 · 계단이면 뚝)
   const k0 = keys[0]; if (!k0.ec) { const f = EASE[k0.e] || EASE.inOut; k0.ec = Array.from({ length: 32 }, (_, i) => +f(i / 31).toFixed(3)); }   // 32칸 = 통통도 담겨요
   keys.forEach(k => { k.ec = k0.ec; });
-  return h('div', {}, h('h3', {}, '🏃 이 열쇠로 오는 길 (아래 = 앞 열쇠 · 위 = 이 열쇠)'), laneEd(k0.ec, -.4, 1.4, 0, '#ffb36b', ['앞 열쇠에서', '이 열쇠까지']),
+  return h('div', {}, h('h3', {}, '🏃 이 키프레임으로 오는 길 (아래 = 앞 키프레임 · 위 = 이 키프레임)'), laneEd(k0.ec, -.4, 1.4, 0, '#ffb36b', ['앞 키프레임에서', '이 키프레임까지']),
     note('곧게 그으면 똑같은 빠르기 · 처음을 눕히면 천천히 출발 · 끝에서 위로 넘쳤다 내려오면 톡 튀어요 · 출렁이면 통통 · 계단이면 뚝 바뀌어요'));
 }
 function ioCard(L) {   // 🎬 나타날 때 · 사라질 때 줄
@@ -1424,10 +1424,10 @@ const TOURS = [
     CEX('#right', 0, u => .55 + u * .45, '📈 크기 = 점점 커지게'), CEX('#right', 1, fade, '📈 진하기 = 나타났다 사라지게'),
     ...HOLO_ST(1, 26, 'screen'), { c: CHK('🌟 빛남'), say: '🌟 방울이 반짝 빛나게' },
     PLAY, { say: '🫧 비눗방울 곰돌이 완성!' }] },
-  { k: 'hand', d: '펜으로 하트 · 그려짐 % 열쇠 두 개 = 손글씨 · 🌊 내 휘기 (뾰족 줄 · 뚝뚝 · 뒤섞기) = 꼬물꼬물 · ✏️ 길 그리기로 펜 끝 반짝이', s: [
+  { k: 'hand', d: '펜으로 하트 · 그려짐 % 키프레임 두 개 = 손글씨 · 🌊 내 휘기 (뾰족 줄 · 뚝뚝 · 뒤섞기) = 꼬물꼬물 · ✏️ 길 그리기로 펜 끝 반짝이', s: [
     { c: BG('공책'), say: '공책 바탕' }, DUR(2.2),
     ...PLINE(() => HEART_ST(1.7), '하트를 한 번에 그어요', 18), IMP('line', '벡터', '🗂️ ✍️ 선 그대로 가져와요'), { c: PALC('#e2457b'), say: '' }, { v: ROW('굵기'), val: 6, say: '' },
-    { c: TAB('움직이기'), say: '🎬 움직이기 · 🔑 열쇠' }, { strip: 0, say: '필름 띠에서 0초로' }, { v: ROW('그려짐 %'), val: 0, say: '0초 = 그려짐 0% (◆ 열쇠가 생겨요)' },
+    { c: TAB('움직이기'), say: '🎬 움직이기 · 🔑 키프레임' }, { strip: 0, say: '필름 띠에서 0초로' }, { v: ROW('그려짐 %'), val: 0, say: '0초 = 그려짐 0% (◆ 키프레임이 생겨요)' },
     { strip: 1.4, say: '1.4초로 옮겨서' }, { v: ROW('그려짐 %'), val: 100, say: '1.4초 = 100% → 그 사이가 그려져요' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '은은한 빛' }, { col: COL('🌟 빛남'), val: '#ffc2d6', say: '' }, { v: ROW('번짐'), val: 10, say: '' },
     { c: BT('＋ 새 휘기'), say: '🌊 내 휘기 = 손그림처럼 꼬물꼬물' }, ...WARPD(fnd('canvas.wlane', null, '#right'), i => (hash(5, i) * 2 - 1) * .8, '모양 줄을 뾰족뾰족 그어요'),
@@ -1465,17 +1465,17 @@ const TOURS = [
     { v: ROW('느려짐'), val: .2, say: '' }, { v: ROW('사는 시간'), val: 5.5, say: '' }, { v: ROW('살랑 세기'), val: 12, say: '살랑살랑' }, { v: ROW('살랑 빠르기'), val: .6, say: '' }, { v: ROW('나오는 양'), val: 9, say: '' }, { v: ROW('제각각'), val: 60, say: '' },
     { c: TAB('입히기'), say: '' }, { v: ROW('크기'), val: 1.2, say: '' }, CEX('#right', 0, () => 1, '📈 크기 = 그대로'), CEX('#right', 1, u => u < .08 ? u / .08 : u > .85 ? (1 - u) / .15 : 1, '📈 진하기 = 스르르 나타났다 사라지게'),
     PLAY, { say: '❄️ 눈 오는 밤 완성!' }] },
-  { k: 'magic', d: '펜으로 동그라미 두 개 + 별 (매끈하게 0 = 뾰족) · 돌리기 ◆ 열쇠 0 → 360° + 곧은 오는 길 · 그려지며 나타나기 · 빛 더하기 + 빛남 세기 열쇠 = 숨쉬는 네온 · 고리에서 떠오르는 빛', s: [
+  { k: 'magic', d: '펜으로 동그라미 두 개 + 별 (매끈하게 0 = 뾰족) · 돌리기 ◆ 키프레임 0 → 360° + 곧은 오는 길 · 그려지며 나타나기 · 빛 더하기 + 빛남 세기 키프레임 = 숨쉬는 네온 · 고리에서 떠오르는 빛', s: [
     DUR(3), { c: BG('밤'), say: '' },
     ...PLINE(() => ring16(256, 256, 60, 40), '큰 동그라미를 그어요'), IMP('line', '벡터', '🗂️ ✍️ 선 그대로'), { c: PALC('#c9a8ff'), say: '보라' }, { v: ROW('굵기'), val: 3, say: '' },
     ...PLINE(() => ring16(256, 256, 50, 40), '안쪽 동그라미'), IMP('add', '벡터', '🗂️ ✍️ 고른 선 층에 더하기'), { c: PALC('#c9a8ff'), say: '' }, { v: ROW('굵기'), val: 1.5, say: '' },
     ...PLINE(() => STAR_ST(256, 256, 49), '⭐ 별을 그어요', 40), SMO(0), IMP('add', '벡터', '매끈하게 0 = 뾰족한 모서리 · 고른 선 층에 더하기'), PAL1('#e6d6ff'), { v: ROW('굵기'), val: 2, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 190, say: '크게' },
-    { strip: 0, say: '0초에서' }, { c: KB('돌리기 °'), say: '◆ 돌리기 열쇠 (0°)' }, { strip: 2.96, say: '맨 끝으로' }, { v: ROW('돌리기 °'), val: 360, say: '360° = 한 바퀴' },
+    { strip: 0, say: '0초에서' }, { c: KB('돌리기 °'), say: '◆ 돌리기 키프레임 (0°)' }, { strip: 2.96, say: '맨 끝으로' }, { v: ROW('돌리기 °'), val: 360, say: '360° = 한 바퀴' },
     { cv: EASEL, pts: () => crv(u => 1 - (.4 + u) / 1.8, 8), say: '🏃 오는 길을 곧게 = 똑같은 빠르기로' },
     { c: CHK('나타날 때 줄 만들기'), say: '' }, { v: ROW('나타날 때 걸리는 시간'), val: .9, say: '' }, { cv: LANE('#right', '✍️ 그려짐 %'), pts: () => lanePts(u => 100 * u, 0, 100), say: '그려짐 줄 0 → 100 = 그려지며 나타나요' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '🌟 빛남' }, { col: COL('🌟 빛남'), val: '#b48cff', say: '' }, { v: ROW('번짐'), val: 14, say: '' }, { c: CHK('빛 더하기'), say: '✨ 빛 더하기 = 네온' },
-    { strip: 0, say: '🎛 빛남 세기에 열쇠 3개 = 숨쉬는 네온' }, { c: KB('빛남 세기'), say: '◆' }, { v: ROW('빛남 세기'), val: 70, say: '' }, { strip: 1.5, say: '' }, { v: ROW('빛남 세기'), val: 180, say: '밝게' }, { strip: 2.96, say: '' }, { v: ROW('빛남 세기'), val: 70, say: '다시 은은하게' },
+    { strip: 0, say: '🎛 빛남 세기에 키프레임 3개 = 숨쉬는 네온' }, { c: KB('빛남 세기'), say: '◆' }, { v: ROW('빛남 세기'), val: 70, say: '' }, { strip: 1.5, say: '' }, { v: ROW('빛남 세기'), val: 180, say: '밝게' }, { strip: 2.96, say: '' }, { v: ROW('빛남 세기'), val: 70, say: '다시 은은하게' },
     { c: ADD('fx'), say: '✨ 떠오르는 빛 (작은 점 그대로)' }, { c: BT('◎ 고리'), say: '' }, { v: ROW('나오는 곳 크기'), val: 112, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('나오는 양'), val: 26, say: '' }, { v: ROW('사는 시간'), val: 1.4, say: '' }, { v: ROW('빠르기'), val: 40, say: '' }, { v: ROW('퍼짐'), val: 20, say: '' }, { v: ROW('중력 ↕'), val: -30, say: '위로' }, { v: ROW('느려짐'), val: .5, say: '' }, { v: ROW('🌀 소용돌이'), val: 50, say: '🌀 빙글 돌며' },
     { c: TAB('입히기'), say: '' }, ...RIBSET('#right', ['#ffffff', '#c9a8ff'], '🎨 흰색 → 보라'), { v: ROW('크기'), val: .6, say: '' }, CEX('#right', 1, fade, '📈 진하기 = 나타났다 사라지게'),
