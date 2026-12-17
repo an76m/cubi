@@ -241,3 +241,24 @@ html #moRoot.app .strip .head{top:3px;bottom:3px;margin-left:0;transform:transla
 html #moRoot.app .mcard .mlysel{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:12px;border:2px solid #a8dcc0;background:#e6f6ee;color:#3d6b55;cursor:pointer}
 #moRoot .mlysm { display: flex; align-items: center; gap: 6px; font-size: 11.5px; white-space: nowrap; margin-top: 6px; }
 #moRoot .mlysm input { flex: 1; min-width: 60px; }
+/* 〰 줄 크게 다듬기 (도련 12-18) */
+#moRoot .mylane{cursor:pointer}
+#moRoot .mylane:hover{outline:2px solid #ff8fb1}
+#moRoot .myed-w{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(60,35,45,.22)}
+#moRoot .myed{width:min(760px,96vw);max-height:94vh;overflow:auto;background:#fffdf8;border:3px solid #6b4438;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 34px rgba(90,50,60,.3)}
+#moRoot .myed-hd{display:flex;align-items:center;gap:8px}
+#moRoot .myed-hd b{font-family:Jua,sans-serif;font-size:17px;font-weight:normal}
+#moRoot .myed-hd small{color:#a58a95;font-weight:700}
+#moRoot .myed-x{margin-left:auto;border:0;background:none;font-size:18px;color:#c06080;cursor:pointer}
+#moRoot .myed h3{margin:2px 0 0}
+#moRoot .myed-sh{flex-wrap:wrap}
+#moRoot .myed-row{display:grid;grid-template-columns:60px minmax(0,1fr) 76px;gap:8px;align-items:center;font-size:12.5px}
+#moRoot .myed-row input[type=range]{width:100%}
+#moRoot .myed input.nb{width:76px}
+#moRoot .myed-cv{width:100%;height:auto;aspect-ratio:1200/460;background:#2a2230;border-radius:12px;touch-action:none;cursor:crosshair;display:block}
+#moRoot .myed-tools{flex-wrap:wrap;gap:6px;align-items:center}
+#moRoot .myed-tools .pill.on,#moRoot .myed .seg button.on{background:#ff8fb1;color:#fff}
+#moRoot .myed-ft{display:flex;gap:8px;align-items:center;border-top:2px dashed #f0d5df;padding-top:8px}
+#moRoot .myed-out{flex:1;min-width:0;display:flex;flex-direction:column}
+#moRoot .myed-out span{font-size:10px;color:#b09aa3;font-weight:800}
+#moRoot .myed-out code{font-size:10.5px;color:#7b6070;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
