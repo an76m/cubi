@@ -124,7 +124,7 @@
             const body = JSON.stringify(d);
             /* 📱 한 기기 기준 (도련 11-17) : 묻지 않고 덮어써요 (같은 이름 인형이 있으면 그 파일에) */
             let writeId = targetId;                              // 🗑 그 사이 지워졌으면 = 쓰기가 'gone' → 아래에서 새로 만들어요 · 휴지통이면 driveUpsert 가 새로 (도련 11-17 · 예전 = 쓰기 전에 살아 있나 묻기)
-            let cur = null; if (!writeId) { cur = await findFile(folderId, fname); if (cur) writeId = cur.id; }
+            let cur = null; if (!writeId && !opts.fresh) { cur = await findFile(folderId, fname); if (cur) writeId = cur.id; }   // ✅ 완료 (fresh) = 새 이름 (doll-시각-번호) 이라 찾지 않고 바로 만들어요 (요청 1번 · 도련 12-18)
             let saved;
             try { saved = await driveUpsert(folderId, fname, writeId, body); }
             catch (e) {

@@ -17,7 +17,7 @@
            🧸 인형방 상태
            ===================================================================== */
         const DR = {
-            doll: null, editId: null, step: 0, mode: {}, dirty: false, saving: false,
+            doll: null, draftId: null, step: 0, mode: {}, dirty: false, saving: false,
             tool: 'pen', part: null, drawing: null, pressed: null, hover: null, sel: -1, drag: null,
             color: '#ff9fb6', scolor: '#9a4a5e', scAuto: true, nf: false, ns: false, w: 2, op: 1, pat: 'none', patColor: '#ffffff', mirror: true,   // 🎨 벡터 스타일 (채우기 · 선 · 없음 · 두께 · 불투명도 · 도련 12-12)
             node: -1, vdrag: null,                                                           // ✒ 고른 노드 · 끄는 중 (dollcraft dragState)
@@ -73,7 +73,6 @@
                   <button class="btn btn-primary" type="button" onclick="openDollRoom(null)">✏️ 새 인형돌 만들기</button>
                 </div>
                 <p class="doll-where" id="dollWhere"></p>
-                <div class="doll-draft" id="dollDraftNote" style="display:none"></div>
                 <div class="doll-grid" id="dollGrid"></div>
                 <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:12px;" onclick="closeModal('dollPicker')">닫기</button>
                 <button class="btn" type="button" onclick="dollBack('dollPicker', () => closeModal('dollPicker'))">← ${TXT.dollShop}</button>   <!-- ‹ 인형방 = 제목 줄 왼쪽 (settings.js mtDecorate · 도련 11-24) -->
@@ -84,7 +83,6 @@
                 <b class="dr-title">👧 ${TXT.dollShop}</b>
                 <span class="dr-stats" id="drStats"></span>
                 <div class="dr-head-btns">
-                  <button class="btn" type="button" onclick="dollSaveToList(true)">💾 저장</button>
                   <button class="x-only" type="button" onclick="closeDollRoom()" aria-label="닫기">✕</button>
                 </div>
               </div>
@@ -124,106 +122,154 @@
             openModal('dollPicker');
         }
 
-        function readDraft() { return lsGet(DOLL_DRAFT_KEY, null); }
-        function clearDraft() { try { localStorage.removeItem(DOLL_DRAFT_KEY); } catch (e) {} }
+        /* 💾 임시보관 · ✅ 완료 · 복제 (도련 12-18 '임시보관은 기기에만 · 수정 가능 / 완료는 드라이브 · 수정 불가 / 복제는 새 인형 취급') :
+           - 임시보관 = 이 기기에만 (IndexedDB 'malang-dolldraft' · 인형돌마다 하나 · 만지면 자동으로도) → 드라이브 요청 0 · 카드 = 수정 · 삭제
+           - 완료 = 드라이브에 파일 1개 (요청 1번 · 새 이름이라 찾기 없이) → 그 뒤로 고칠 수 없어요 · 카드 = 붙이기 · 복제 · 삭제
+           - 복제 = 완료본을 본떠 새 임시보관 (요청 0 · 원본은 그대로 · 완료하면 새 인형돌) · 로그인 없이 쓰는 중이면 임시보관도 메모리 (dvNoSave) */
+        const dollSay = t => { let e = document.getElementById('drSay'); if (!e) { e = document.createElement('div'); e.id = 'drSay'; e.className = 'dr-say'; document.body.appendChild(e); } e.textContent = t; popFor(e, 2400); };   // 💬 잠깐 알림 (js/util.js popFor)
+        const DRF = { list: null, mem: new Map(), kv: null };
+        const drfDb = () => (window.dvNoSave && dvNoSave()) ? { get: async k => DRF.mem.get(k), put: async (k, v) => { DRF.mem.set(k, v); } } : (DRF.kv || (DRF.kv = idbKV('malang-dolldraft')));
+        const drfNewId = () => 'dd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        async function draftList() {
+            if (DRF.list) return DRF.list;
+            let a = await drfDb().get('list'); a = Array.isArray(a) ? a : [];
+            const old = lsGet(DOLL_DRAFT_KEY, null);                                 // 예전 임시 (하나 · localStorage) → 새 임시보관으로 옮기고 지워요
+            if (old && old.doll && sanitizeDoll(old.doll)) a.unshift({ id: drfNewId(), doll: old.doll, step: old.step || 0, time: Date.now() });
+            try { localStorage.removeItem(DOLL_DRAFT_KEY); } catch (e) {}
+            DRF.list = a.filter(x => x && x.id && sanitizeDoll(x.doll));
+            if (old) await drfDb().put('list', DRF.list);
+            return DRF.list;
+        }
+        async function draftPut(id, doll, step) {
+            const a = await draftList(), i = a.findIndex(x => x.id === id), e = { id, doll: JSON.parse(JSON.stringify(doll)), step, time: Date.now() };
+            if (i >= 0) a.splice(i, 1); a.unshift(e);
+            await drfDb().put('list', a);
+        }
+        async function draftDel(id) { const a = await draftList(), i = a.findIndex(x => x.id === id); if (i < 0) return; a.splice(i, 1); await drfDb().put('list', a); }
 
         async function renderDollPicker(force) {
             const grid = document.getElementById('dollGrid');
-            const dr = readDraft(), note = document.getElementById('dollDraftNote');
-            if (dr && dr.doll && sanitizeDoll(dr.doll)) {
-                note.style.display = 'flex';
-                note.innerHTML = '';
-                const t = document.createElement('span');
-                t.textContent = '✏️ 만들다 만 인형돌이 있어요. 이어서 만들까요?';
-                const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = '이어서 만들기';
-                b.onclick = () => openDollRoom(dr.editId || null, sanitizeDoll(dr.doll), dr.step);
-                const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = '지우기';   // 만들다 만 인형 지우기 (휴지통에 안 가요)
-                x.onclick = () => { clearDraft(); renderDollPicker(); };
-                note.append(t, b, x);
-            } else note.style.display = 'none';
             const where = document.getElementById('dollWhere');
-            if (where) where.textContent = dollUseDrive() ? `☁ 내 드라이브 / ${dollFolderText()} 폴더에 인형돌마다 파일 1개로 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
-            if (!dollCache.list || force) grid.innerHTML = '<div class="doll-empty">☁ 인형돌을 불러오는 중…</div>';
-            let list;
-            try { list = await keepTrying(() => listDolls(force), { alive: () => ktShown(grid), onTry: n => { grid.innerHTML = `<div class="doll-empty">${KT_MSG(n)}</div>`; } }); }
-            catch (e) {
-                if (!ktShown(grid)) return;
-                grid.innerHTML = '';
-                const box = document.createElement('div'); box.className = 'doll-empty';
-                box.innerHTML = '⚠ 인형돌을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br>';
-                const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = '🔄 다시 불러오기'; r.style.margin = '8px auto 0';
-                r.onclick = () => renderDollPicker(true);
-                box.appendChild(r); grid.appendChild(box);
-                return;
-            }
-            grid.innerHTML = '';
-            if (!list.length) { grid.innerHTML = '<div class="doll-empty">아직 만든 인형돌이 없어요.<br>✏️ 새 인형돌 만들기를 눌러 맨몸 인형돌부터 시작해 보세요!</div>'; return; }
-            list.forEach((ent, i) => {
-                const d = ent.doll;
+            if (where) where.textContent = dollUseDrive() ? `☁ 완료한 인형돌은 내 드라이브 / ${dollFolderText()} 폴더에 · 임시보관은 이 기기에만 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
+            const drafts = await draftList();
+            const mkCard = (d, i, line, tag) => {
                 const card = document.createElement('div');
-                card.className = 'doll-card';
+                card.className = 'doll-card' + (tag ? ' is-draft' : '');
                 const img = document.createElement('img');
                 img.alt = '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'pk' + i, live: true });
-                const nm = document.createElement('div'); nm.className = 'doll-card-name';
-                nm.textContent = dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : '');   // 🧸 이름 대신 만든 날
-                nm.title = ent.name;
+                const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = line;
+                card.append(img, nm);
+                if (tag) { const t = document.createElement('div'); t.className = 'doll-card-tag'; t.textContent = tag; card.appendChild(t); }
                 const acts = document.createElement('div'); acts.className = 'doll-card-acts';
                 const mk = (label, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label; b.title = title; b.onclick = fn; acts.appendChild(b); };
-                mk('📔 붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
-                mk('✏️', (TXT.dollShop + '에서 고치기'), () => openDollRoom(ent.id));
-                mk('🗑', '지우기', async () => {
-                    if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
-                    try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
-                    renderDollPicker();
+                card.appendChild(acts);
+                return { card, mk };
+            };
+            const show = (list, msg) => {
+                grid.innerHTML = '';
+                drafts.forEach((e, i) => {
+                    const d = sanitizeDoll(e.doll); if (!d) return;
+                    const { card, mk } = mkCard(d, 'd' + i, dollWhen(d, e.time), '이 기기 · 임시보관');
+                    mk('수정', '이어서 만들기 (이 기기 임시보관)', () => openDollRoom(e.id, d, e.step));
+                    mk('삭제', '임시보관 지우기', async () => {
+                        if (!(await binAsk(dollWhen(d, e.time) + ' 임시보관 인형돌', '이 기기에만 있던 거라 지우면 되살릴 수 없어요'))) return;
+                        await draftDel(e.id); renderDollPicker();
+                    });
+                    grid.appendChild(card);
                 });
-                card.append(img, nm, acts);
-                grid.appendChild(card);
-            });
+                (list || []).forEach((ent, i) => {
+                    const d = ent.doll;
+                    const { card, mk } = mkCard(d, i, dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : ''));   // 🧸 이름 대신 만든 날
+                    card.querySelector('.doll-card-name').title = ent.name;
+                    mk('붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
+                    mk('복제', '이 인형돌을 본떠 새 인형돌 만들기 (원본은 그대로)', () => dollCopy(d));
+                    mk('삭제', '지우기', async () => {
+                        if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
+                        try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+                        renderDollPicker();
+                    });
+                    grid.appendChild(card);
+                });
+                if (msg) { const box = document.createElement('div'); box.className = 'doll-empty'; box.innerHTML = msg; grid.appendChild(box); return box; }
+                if (!drafts.length && !(list || []).length) grid.innerHTML = '<div class="doll-empty">아직 만든 인형돌이 없어요.<br>✏️ 새 인형돌 만들기를 눌러 맨몸 인형돌부터 시작해 보세요!</div>';
+            };
+            if (!dollCache.list || force) show(null, '☁ 인형돌을 불러오는 중…');
+            let list;
+            try { list = await keepTrying(() => listDolls(force), { alive: () => ktShown(grid), onTry: n => { show(null, KT_MSG(n)); } }); }
+            catch (e) {
+                if (!ktShown(grid)) return;
+                const box = show(null, '⚠ 인형돌을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br>');
+                const r = document.createElement('button'); r.className = 'btn'; r.type = 'button'; r.textContent = '🔄 다시 불러오기'; r.style.margin = '8px auto 0';
+                r.onclick = () => renderDollPicker(true);
+                box.appendChild(r);
+                return;
+            }
+            show(list);
+        }
+        /* 복제 = 완료본을 본떠 새 임시보관 (드라이브 요청 0 · 새 인형돌 취급 : 새 번호 · 만든 시간 처음부터 · 만든 사람 = 지금 나) */
+        async function dollCopy(src) {
+            const d = dollClone(src); d.name = ''; d.by = ''; d.stats = { ms: 0, hard: (d.layers || []).length > 0, created: Date.now() };
+            const id = drfNewId(); await draftPut(id, d, 0);
+            openDollRoom(id, d, 0);
+            dollSay('복제했어요 · 새 인형돌로 이 기기에 임시보관돼요 (원본은 그대로)');
         }
 
         /* =====================================================================
            🧸 인형방 열기 / 닫기
            ===================================================================== */
-        function openDollRoom(id, doll, step) {
+        function openDollRoom(draftId, doll, step) {                            // 새 인형돌 = (null) · 임시보관 이어서 = (그 번호, 인형, 단계) · 완료본은 열지 않아요 (복제로)
             ensureDollUI();
-            const ent = id ? (dollCache.list || []).find(e => e.id === id) : null;
-            DR.editId = ent ? ent.id : (doll && id ? id : null);
-            DR.doll = doll ? dollClone(doll) : (ent ? dollClone(ent.doll) : dollNewMannequin());
+            DR.draftId = draftId || drfNewId();
+            DR.doll = doll ? dollClone(doll) : dollNewMannequin();
             DR.doll.shape = Object.assign({}, DOLL_MANNEQUIN.shape, DR.doll.shape);   // 📐 비율 칸 (없으면 처음 모습)
             DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
-            DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : (ent ? DOLL_LAST : 0);
-            DR.mode = {}; DR.history = []; DR.future = []; DR.dirty = !!doll;
-            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.pick = !!(ent || doll);   // 🧸 새 인형돌 = 기본몸부터 (백지)
+            DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : 0;
+            DR.mode = {}; DR.history = []; DR.future = []; DR.dirty = false;
+            DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.pick = !!doll;   // 🧸 새 인형돌 = 기본몸부터 (백지)
             closeModal('dollPicker');
             document.getElementById('dollRoom').style.display = 'flex';
             renderDollRoom();
             applyDollZoom();
         }
 
-        async function closeDollRoom() {
-            if (DR.dirty) {
-                const yes = await showMsg('저장하지 않은 변경이 있어요.<br>내 인형돌 모음에 저장할까요?<br><span style="font-size:12px;color:#777;">취소를 누르면 이 기기에 임시로 남겨 두고 닫아요.</span>', true);
-                if (yes) { if (!(await dollSaveToList(false))) return; }
-            } else clearDraft();
+        async function closeDollRoom() {                                          // 닫으면 만진 것은 이 기기에 임시보관 (묻지 않아요 · 드라이브 요청 없음)
+            if (DR.dirty) await dollKeep(false);
             document.getElementById('dollRoom').style.display = 'none';
+            openDollPicker();                                                    // 닫으면 내 인형돌 모음으로 (방금 임시보관한 카드가 보여요)
         }
 
-        /* 내 인형들에 저장 → 드라이브 '말랑달콤 / 인형돌 / 인형돌이름.json' */
-        async function dollSaveToList(showToast) {
+        /* 💾 임시보관 = 이 기기에만 (요청 0) */
+        async function dollKeep(say) {
+            clearTimeout(draftTimer);
+            const d = sanitizeDoll(DR.doll);
+            if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return false; }
+            try { await draftPut(DR.draftId, DR.doll, DR.step); } catch (e) { showMsg('⚠ 이 기기에 임시보관하지 못했어요.'); return false; }
+            DR.dirty = false;
+            if (say) dollSay('💾 이 기기에 임시보관했어요');
+            return true;
+        }
+        /* ✅ 완료 = 드라이브에 새 파일 1개 (요청 1번) → 그 뒤로 고칠 수 없어요 · 임시보관은 지워요 */
+        async function dollFinish() {
             if (DR.saving) return false;
             const d = sanitizeDoll(DR.doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return false; }
+            const ok = await showMsg(`<img src="${dollDataUrl(d, { bg: true, pfx: 'fin', crop: false })}" alt="완료할 인형돌" style="display:block;width:140px;margin:0 auto 10px;border-radius:12px;border:2px solid var(--border-color)">이 모습으로 완료할까요?<br><span style="font-size:12px;color:#777;">완료하면 고칠 수 없어요. 바꾸고 싶으면 복제해서 새 인형돌로 만들어요.</span>`, true);
+            if (!ok) return false;
             DR.saving = true;
             try {
-                const r = await saveDoll(d, DR.editId);
+                d.name = '';                                                           // 🧸 완료 = 늘 새 인형돌 (doll-시각-번호)
+                const r = await saveDoll(d, null, { fresh: true, ask: false });
                 if (!r) return false;
-                DR.editId = r.id;
-                DR.doll.name = r.doll.name;                                  // 🧸 저장 이름 (doll-시각-번호 · 화면엔 안 보여요)
-                DR.dirty = false; clearDraft();
+                clearTimeout(draftTimer); await draftDel(DR.draftId);
+                DR.dirty = false;
+                document.getElementById('dollRoom').style.display = 'none';
+                openDollPicker();
+                dollSay('✅ 완료했어요 · 내 인형돌 모음에 들어갔어요');
                 return true;
             } catch (e) {
-                console.error('인형돌 저장 오류:', e);
-                showMsg('⚠ 구글 드라이브에 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 저장해 주세요.<br><span style="font-size:12px;color:#777;">만들던 인형돌은 이 기기에 임시로 남아 있어요.</span>');
+                console.error('인형돌 완료 오류:', e);
+                showMsg('⚠ 구글 드라이브에 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 완료해 주세요.<br><span style="font-size:12px;color:#777;">만들던 인형돌은 이 기기에 임시보관돼 있어요.</span>');
+                await dollKeep(false);
                 return false;
             } finally { DR.saving = false; }
         }
@@ -239,9 +285,8 @@
             DR.dirty = true;
             DR.doll.stats.hard = DR.doll.layers.length > 0;
             clearTimeout(draftTimer);
-            draftTimer = setTimeout(() => {
-                lsSet(DOLL_DRAFT_KEY, { doll: DR.doll, editId: DR.editId, step: DR.step });
-            }, 700);
+            const id = DR.draftId;
+            draftTimer = setTimeout(() => { if (DR.draftId === id && DR.doll) draftPut(id, DR.doll, DR.step).catch(() => {}); }, 700);   // 💾 만지면 자동으로 이 기기에 임시보관
         }
         /* 되돌리기 : 인형 전체(제작 기록 빼고)를 찍어 둬요 */
         const dollSnap = () => JSON.stringify(Object.assign({}, DR.doll, { stats: undefined }));
@@ -721,8 +766,10 @@
         function donePanel() {
             const d = DR.doll;
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
-            return `<p class="dr-intro">🎉 인형돌이 완성됐어요! 위쪽 💾 저장으로 내 인형돌에 넣어요.</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
-                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>`;
+            return `<p class="dr-intro">🎉 인형돌이 완성됐어요!</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
+                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
+                <div class="dr-end"><button type="button" class="dr-tmp" data-dend="keep">💾 임시보관</button><button type="button" class="dr-go" data-dend="done">✅ 완료</button></div>
+                <p class="dr-endt">💾 임시보관은 이 기기에만 저장돼요 (수정 가능)<br>✅ 완료하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요)
         }
         function afterDonePanel() {
             DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)
@@ -745,6 +792,7 @@
             if (!b) return;
             const ds = b.dataset;
             dollActive();
+            if (ds.dend) { if (ds.dend === 'keep') dollKeep(true); else dollFinish(); return; }
             if (ds.be) {                                                          // 🧸 기본몸
                 if (ds.be === 'open') { beOpen(!!ds.bedirect); return; }
                 if (ds.be === 'appbase' || ds.be === 'pickapp') { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
@@ -818,7 +866,7 @@
            - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양) · 💾 저장 = 인형돌 되돌리기에도 들어가요
            ===================================================================== */
         function beOpen(direct) {                                                // direct = ② 벡터 경로로 변환 : 내 기본몸이 없으면 앱 기본몸 그대로 바로 (시작 고르기 없이)
-            const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base && e.id !== DR.editId).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
+            const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
             dollBaseEditOpen({ base: DR.doll.base || (direct ? dollClone(DOLL_BASE) : null), mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
                 save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
                 close: () => renderDollRoom() });
