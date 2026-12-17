@@ -535,3 +535,49 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-dpv-no { position: absolute; z-index: 1; transform: translate(-60%, -40%); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #e0578b; color: #fff; font: 800 11.5px/20px sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(120, 40, 70, .3), 0 0 0 2px #fff; pointer-events: none; }   /* 🔢 스티커 한 장 = 번호 하나 */
 .pp-dpv-sheet img { position: absolute; object-fit: contain; -webkit-user-drag: none; }
 .pp-dpv-tape { height: 34px; width: 38%; margin: 48px auto; background-repeat: no-repeat; background-size: 100% 100%; transform: rotate(-3deg) scale(2.5); filter: drop-shadow(0 3px 4px rgba(90, 60, 50, .22)); }
+/* 👣 징검다리 창 (js/ppbridge.js · 도련 12-17 '컴퓨터 - 사용자 - 컴퓨터') : 칸 옆 작은 단추 → 이 창에서 그리기 · 고르기 → 원래 칸에 */
+.pp-brg { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 9px; border: 1.5px solid #f0cf7a; background: #fff6d8; color: #8a6420; cursor: pointer; white-space: nowrap; }
+.pp-brg:hover { background: #ffecb0; }
+.pp-cfv .pp-brg { margin-left: 2px; }
+.ppb-wrap { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(60, 35, 45, .28); }
+.ppb { width: min(760px, 96vw); max-height: 94vh; display: flex; flex-direction: column; background: #fffdf8; border: 3px solid #6b4438; border-radius: 18px; box-shadow: 0 14px 34px rgba(90, 50, 60, .3); overflow: hidden; }
+.ppb-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 2px dashed #f0d5df; }
+.ppb-h b { font-family: Jua, sans-serif; font-weight: normal; font-size: 16px; color: #5b3f4a; }
+.ppb-h small { font-size: 11.5px; color: #a58a95; font-weight: 700; }
+.ppb-x { margin-left: auto; border: 0; background: none; font-size: 18px; color: #c06080; cursor: pointer; }
+.ppb-b { padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #5b3f4a; }
+.ppb-f { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 2px dashed #f0d5df; background: #fff8fb; }
+.ppb-f > button { font-family: Jua, sans-serif; font-size: 14px; padding: 6px 14px; border-radius: 12px; border: 2px solid #e8b9c9; background: #fff; color: #7a4a5c; cursor: pointer; }
+.ppb-f > button.ok { background: #ff8fb1; border-color: #ff6f9c; color: #fff; }
+.ppb-out { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ppb-out span { font-size: 10px; font-weight: 800; color: #b09aa3; }
+.ppb-out code { font-size: 10.5px; color: #7b6070; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ppb-draw { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.ppb-cvw { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ppb-cvw canvas { background: #fff; border: 1.5px dashed #e2c7d2; border-radius: 10px; touch-action: none; cursor: crosshair; }
+.ppb-u { font-size: 10.5px; color: #b09aa3; font-weight: 700; }
+.ppb-side { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 5px; }
+.ppb-side > b, .ppb-t { font-size: 12px; color: #8a5a6c; margin-top: 2px; }
+.ppb-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.ppb-chips button, .ppb-row button, .ppb-plus { font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 10px; border: 1.5px solid #eeb3c8; background: #fff5f9; color: #7a4a5c; cursor: pointer; }
+.ppb-chips button:hover, .ppb-plus:hover { background: #ffe4ee; }
+.ppb-chips button:disabled, .ppb-row button:disabled { opacity: .4; cursor: default; }
+.ppb-chips.big button { font-size: 14px; padding: 8px 14px; }
+.ppb-chips button.on { background: #ff8fb1; border-color: #ff6f9c; color: #fff; }
+.ppb-hint { margin: 0; font-size: 11px; color: #9a7f8a; line-height: 1.5; }
+.ppb-hint.warn { color: #c0504f; }
+.ppb-col { display: flex; gap: 10px; align-items: center; }
+.ppb-col input[type=color] { width: 64px; height: 64px; border: 0; padding: 0; background: none; cursor: pointer; }
+.ppb-sw { flex: 1; height: 48px; border-radius: 12px; border: 2px solid #f0d5df; }
+.ppb-pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.ppb-pal button { height: 28px; border-radius: 8px; border: 2px solid rgba(107, 68, 56, .25); cursor: pointer; }
+.ppb-strip { height: 26px; border-radius: 10px; border: 2px solid #f0d5df; }
+.ppb-row { display: flex; align-items: center; gap: 6px; }
+.ppb-row > b { min-width: 52px; font-size: 11.5px; color: #8a6a76; }
+.ppb-row input[type=range] { flex: 1; min-width: 80px; }
+.ppb-row input.nb { width: 72px; }
+.ppb-row s { text-decoration: none; font-size: 11px; color: #a58a95; }
+.ppb-plus { align-self: flex-start; }
+.ppb-ker { display: grid; grid-template-columns: repeat(3, 70px); gap: 6px; }
+.ppb-ker input { width: 70px; height: 36px; text-align: center; font-size: 14px; border: 1.5px solid #e2c7d2; border-radius: 8px; }
+.ppb-ker input.mid { border-color: #ff8fb1; background: #fff3f7; }

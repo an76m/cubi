@@ -1524,6 +1524,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     let propH = 0;
     function onProp(e) {
         const L = P.cur, s = P.sel;
+        if (e.type === 'click' && e.target.closest) { const bb = e.target.closest('[data-brg]'); if (bb) { brgOpen(bb); return; } }   // 👣 징검다리 창
         if (L && L.type === 'css' && cbProp(e, L)) return;
         if (L && L.type === 'svg' && sbProp(e, L)) return;
         const r = e.target.closest('input[type=range]');
@@ -1666,9 +1667,80 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const [id, path] = t.dataset.cbly.split('|'), c = all.find(x => x.id === id), src = P.layers.find(l => String(l.id) === t.value); if (!c || !src) return;
         histSt(); CB.set(c, path, await layerPic(src)); L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon(); say('🗂️ 그 레이어의 지금 모습을 그림으로 넣었어요', 1800);
     }
+    /* 👣 징검다리 (도련 12-17 '컴퓨터 - 사용자 - 컴퓨터') : 숫자 · 글자로 넣던 칸 옆 작은 단추 → js/ppbridge.js 창에서 그리기 · 고르기 → 원래 칸에 그 값 그대로 (칸 · 저장은 그대로) */
+    const BRG_NUM = { opacity: [0, 1, .01], 'fill-opacity': [0, 1, .01], 'stroke-opacity': [0, 1, .01], 'stroke-width': [0, 80, .5], r: [0, 'M', 1], rx: [0, 'M', 1], ry: [0, 'M', 1], x: [0, 'W', 1], y: [0, 'H', 1], cx: [0, 'W', 1], cy: [0, 'H', 1], width: [0, 'W', 1], height: [0, 'H', 1], 'font-size': [4, 300, 1], 'letter-spacing': [-20, 100, .5], 'stroke-dashoffset': [-2000, 2000, 1] };
+    const BRG_FV = { baseFrequency: [0, .2, .001], seed: [0, 200, 1], scale: [0, 100, 1], stdDeviation: [0, 30, .1], radius: [0, 20, .5], dx: [-50, 50, 1], dy: [-50, 50, 1], surfaceScale: [0, 20, .1], specularConstant: [0, 5, .05], diffuseConstant: [0, 5, .05] };
+    const BRG_LB = { path: '✒️ 모양 그리기', pts: '📍 점 찍기', colors: '🌈 색 고르기', fvals: '🎚 값 정하기', tab: '🎚 값 정하기', kernel: '🔍 고르기', at: '👣 쉽게 정하기', tf: '👣 쉽게 정하기' };
+    function brgWhat(key, lb, t, v) {
+        if (t === 'pts') return 'pts'; if (t !== 'txt' && t !== 'txta') return '';
+        if (key === 'd') return 'path'; if (key === 'vals') return /색/.test(lb) ? 'colors' : 'fvals'; if (key === 'tab') return 'tab'; if (key === 'k' && /커널|kernel/i.test(lb)) return 'kernel';
+        if (key === 'from' || key === 'to') return v && v.ty ? 'tf' : v && v.at ? 'at' : ''; return '';
+    }
+    function brgBtn(key, lb, t, v, k) { const w = brgWhat(key, lb, t, v); return w ? `<button type="button" class="pp-brg" data-brg="${w}" data-brk="${esc(k)}" data-brl="${esc(lb)}" title="쉽게 정하면 이 칸에 들어가요">${BRG_LB[w]}</button>` : ''; }
+    function vecSubs(s) {                                                      // ✏️ 벡터 모양 하나 → 길 조각들 (종이 좌표 · 칠 · 선은 빼고 모양만)
+        if (!s) return []; if (s.k === 'group') return [].concat(...(s.items || []).map(vecSubs)); if (s.k === 'text') return [];
+        if (s.k === 'path') return (s.pts || []).length ? [{ closed: !!s.closed && s.pts.length > 2, pts: s.pts.map(q => ({ x: q.x, y: q.y, ix: (q.hi || q).x, iy: (q.hi || q).y, ox: (q.ho || q).x, oy: (q.ho || q).y })) }] : [];
+        const w = s.w, h = s.h, aw = Math.abs(w), ah = Math.abs(h), cx = s.x + w / 2, cy = s.y + h / 2, an = (s.rot || 0) * Math.PI / 180, co = Math.cos(an), si = Math.sin(an), Kp = .5523;
+        let d = '';
+        if (s.k === 'rect') { const r = Math.min(s.r || 0, aw / 2, ah / 2), x0 = -aw / 2, y0 = -ah / 2, x1 = aw / 2, y1 = ah / 2, k = r * (1 - Kp);
+            d = r ? `M${x0 + r} ${y0}L${x1 - r} ${y0}C${x1 - k} ${y0} ${x1} ${y0 + k} ${x1} ${y0 + r}L${x1} ${y1 - r}C${x1} ${y1 - k} ${x1 - k} ${y1} ${x1 - r} ${y1}L${x0 + r} ${y1}C${x0 + k} ${y1} ${x0} ${y1 - k} ${x0} ${y1 - r}L${x0} ${y0 + r}C${x0} ${y0 + k} ${x0 + k} ${y0} ${x0 + r} ${y0}Z` : `M${x0} ${y0}L${x1} ${y0}L${x1} ${y1}L${x0} ${y1}Z`; }
+        else if (s.k === 'ellipse') { const a = aw / 2, b = ah / 2; d = `M0 ${-b}C${a * Kp} ${-b} ${a} ${-b * Kp} ${a} 0C${a} ${b * Kp} ${a * Kp} ${b} 0 ${b}C${-a * Kp} ${b} ${-a} ${b * Kp} ${-a} 0C${-a} ${-b * Kp} ${-a * Kp} ${-b} 0 ${-b}Z`; }
+        else if (s.k === 'heart') { const W2 = w / 2, H2 = h / 2; d = `M0 ${H2}C${-W2 * 1.3} ${-H2 * .05} ${-W2 * .9} ${-H2 * 1.15} 0 ${-H2 * .45}C${W2 * .9} ${-H2 * 1.15} ${W2 * 1.3} ${-H2 * .05} 0 ${H2}Z`; }   // 그리기와 같은 식 (vecSvg)
+        else if (s.k === 'star' || s.k === 'poly') { const n = s.k === 'star' ? 10 : Math.max(3, s.n || 6), A = []; for (let i = 0; i < n; i++) { const rr = s.k === 'star' && i % 2 ? .45 : 1, a = -Math.PI / 2 + i * (s.k === 'star' ? Math.PI / 5 : 2 * Math.PI / n); A.push(`${Math.cos(a) * w / 2 * rr} ${Math.sin(a) * h / 2 * rr}`); } d = 'M' + A.join('L') + 'Z'; }
+        const sub = d && ppBridge.parseD(d); if (!sub) return [];
+        const T = (x, y) => [cx + x * co - y * si, cy + x * si + y * co];
+        return sub.map(q => ({ closed: q.closed, pts: q.pts.map(a => { const [x, y] = T(a.x, a.y), [ix, iy] = T(a.ix, a.iy), [ox, oy] = T(a.ox, a.oy); return { x, y, ix, iy, ox, oy }; }) }));
+    }
+    function brgShapes() {                                                     // 🗂️ 그림판 벡터 레이어 모양들 (위 레이어부터)
+        const KN = { path: '✒️ 펜', rect: '⬛ 네모', ellipse: '⚪ 원', heart: '💗 하트', star: '⭐ 별', poly: '⬢ 다각형', group: '📦 묶음' }, V = P.layers.filter(l => l.type === 'vec').reverse(), o = [];
+        V.forEach(L => (L.shapes || []).slice().reverse().forEach((s, i) => { const subs = vecSubs(s); if (subs.length) o.push({ name: `${KN[s.k] || s.k} ${(L.shapes.length - i)}${V.length > 1 ? ' · ' + L.name : ''}`, subs }); }));
+        return o;
+    }
+    function brgOpt(what, key, lb, V, cur, L, c) {
+        const W = P.W, H = P.H, nm = (L.type === 'css' ? (CB.DEF(c.t) || {}).n : (SB.BL[c.t] || SB.EL[c.t] || {}).n) || '', rs = x => x === 'W' ? W : x === 'H' ? H : x === 'M' ? Math.max(W, H) : x;
+        const RG = A => [rs(A[0]), rs(A[1]), A[2]], css = L.type === 'css', bx = L.box || { x: 0, y: 0, w: 1, h: 1 };
+        const box = { ox: bx.x * W, oy: bx.y * H, w: Math.max(1, bx.w * W), h: Math.max(1, bx.h * H) };
+        const pathO = (extra) => Object.assign({ kind: 'path', title: `${nm} · 모양 그리기`, sub: '그리거나 고르면 길 d 가 저절로 만들어져요', value: cur, shapes: brgShapes() }, extra);
+        if (what === 'path') {
+            if (css) return pathO({ tw: Math.round(box.w), th: Math.round(box.h), unit: `상자 ${Math.round(box.w)} × ${Math.round(box.h)} px`, map: { ox: box.ox, oy: box.oy }, note: key === 'd' && /움직일/.test(nm) ? '그린 길을 따라 상자가 움직여요 (시작 = 첫 점)' : '' });
+            if (/0~100/.test(lb)) return pathO({ tw: 100, th: 100, unit: /칸/.test(lb) ? '무늬 한 칸 = 0 ~ 100' : '도형 크기 = 0 ~ 100', map: 'fit', also: { sh: 'path' }, note: '가져온 모양은 칸에 꽉 맞춰요' });
+            if (/도형 자리/.test(lb)) return pathO({ tw: W, th: H, unit: '종이 크기', rel: true, note: '도형이 지금 자리에서 그린 길 모양대로 움직여요 (첫 점 = 지금 자리)' });
+            return pathO({ tw: W, th: H, unit: `종이 ${W} × ${H}` });
+        }
+        if (what === 'pts') {
+            if (css) return { kind: 'pts', title: `${nm} · 점 찍기`, value: cur, tw: 100, th: 100, unit: '상자 % (0 ~ 100)', closed: true, shapes: brgShapes(), map: { ox: box.ox, oy: box.oy, kx: 100 / box.w, ky: 100 / box.h } };
+            return { kind: 'pts', title: `${nm} · 점 찍기`, value: cur, tw: W, th: H, unit: `종이 ${W} × ${H}`, closed: c.t !== 'polyline', shapes: brgShapes() };
+        }
+        if (what === 'colors') return { kind: 'colors', title: `${nm} · 색 차례`, sub: '위에서부터 차례로 색이 바뀌어요', value: cur };
+        if (what === 'fvals') return { kind: 'nums', title: `${nm} · 값 차례`, sub: '위에서부터 차례로 값이 바뀌어요', value: cur, range: BRG_FV[V.at] || [0, 100, .1], min: 2, note: `${(SB.KO && SB.KO[V.at]) || V.at || ''} 값을 정해요` };
+        if (what === 'tab') return { kind: 'nums', title: `${nm} · 표 값`, sub: '어두운 곳 → 밝은 곳 차례 (0 = 없음 · 1 = 가득)', value: cur, range: [0, 1, .01], sep: ' ', min: 2, presets: [['😐 그대로', '0 1'], ['🔄 뒤집기', '1 0'], ['🎚 3단 포스터', '0 0.5 1'], ['🌗 대비 크게', '0 0 1 1'], ['☁️ 흐리게', '0.3 0.7']] };
+        if (what === 'kernel') return { kind: 'kernel', title: `${nm} · 3 × 3`, value: cur, note: '☁️ 부드럽게는 나누기(divisor)를 9 로 맞춰요' };
+        if (what === 'at') { const at = V.at;
+            if (at === 'fill' || at === 'stroke') return { kind: 'color', title: `${nm} · ${key === 'from' ? '처음' : key === 'to' && V.from == null ? '바꿀' : '끝'} 색`, value: cur };
+            if (at === 'visibility') return { kind: 'choice', title: `${nm} · 보이기`, value: cur, choices: [['visible', '👀 보이기'], ['hidden', '🙈 숨기기']] };
+            if (at === 'd') return pathO({ title: `${nm} · ${key === 'from' ? '처음' : '끝'} 모양`, tw: W, th: H, unit: `종이 ${W} × ${H}`, note: '처음 · 끝 모양은 점 수와 곡선 · 직선 차례가 같아야 부드럽게 바뀌어요' });
+            if (at === 'points') return { kind: 'pts', title: `${nm} · ${key === 'from' ? '처음' : '끝'} 점`, value: String(cur || '').trim().split(/\s+/).map(p => p.split(',').map(Number)).filter(p => p.length === 2 && p.every(isFinite)), tw: W, th: H, unit: `종이 ${W} × ${H}`, closed: true, shapes: brgShapes(), str: true, note: '처음 · 끝 점 수가 같아야 바뀌어요' };
+            if (at === 'stroke-dasharray') return { kind: 'nums', title: `${nm} · 점선`, value: cur, sep: ' ', items: [{ lb: '선 길이', min: 0, max: 2000, step: 1 }, { lb: '빈칸', min: 0, max: 2000, step: 1 }] };
+            const R = RG(BRG_NUM[at] || [0, 100, 1]); return { kind: 'nums', title: `${nm} · ${key === 'from' ? '처음' : '끝'} 값`, value: cur, items: [{ lb: (SB.KO && SB.KO[at]) || at, min: R[0], max: R[1], step: R[2] }] }; }
+        if (what === 'tf') { const ty = V.ty, wh = key === 'from' ? '처음' : '끝';
+            if (ty === 'rotate') return { kind: 'nums', title: `${nm} · ${wh} 각도`, value: String(cur || '').split(/[\s,]+/)[0], items: [{ lb: '돌기', min: -720, max: 720, step: 1, u: '°' }], note: '360 = 한 바퀴' };
+            if (ty === 'scale') return { kind: 'nums', title: `${nm} · ${wh} 크기`, value: cur, items: [{ lb: '크기', min: 0, max: 5, step: .05, def: 1, u: '배' }], note: '1 = 원래 크기' };
+            if (ty === 'translate') return { kind: 'nums', title: `${nm} · ${wh} 자리`, value: cur, sep: ' ', items: [{ lb: '옆으로', min: -W, max: W, step: 1 }, { lb: '아래로', min: -H, max: H, step: 1 }], note: '0 0 = 지금 자리' };
+            return { kind: 'nums', title: `${nm} · ${wh} 기울기`, value: cur, items: [{ lb: '기울기', min: -80, max: 80, step: 1, u: '°' }] }; }
+        return null;
+    }
+    async function brgOpen(b) {
+        const L = P.cur; if (!L || !window.ppBridge || (L.type !== 'css' && L.type !== 'svg')) return; if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
+        const [id, path] = b.dataset.brk.split('|'), c = (L.type === 'css' ? cbAll(L) : sbAll(L)).find(x => x.id === id); if (!c) return;
+        const key = path.split('.').pop(), V = CB.get(c, path.replace(/\.[^.]+$/, '')) || {}, o = brgOpt(b.dataset.brg, key, b.dataset.brl || '', V, CB.get(c, path), L, c); if (!o) return;
+        let r = await ppBridge.open(o); if (r == null || P.cur !== L) return;
+        if (o.str && Array.isArray(r)) r = r.map(p => p.join(',')).join(' ');      // svg points 글자 (x,y x,y …)
+        histSt(); CB.set(c, path, r); if (o.also) Object.entries(o.also).forEach(([k2, v2]) => CB.set(c, path.replace(/[^.]+$/, k2), v2));
+        L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon(); say('👣 칸에 넣었어요', 1400);
+    }
     function cbFields(id, spec, obj, base) {
         return spec.map(([key, lb, t, o]) => {
-            const k = `${id}|${base}.${key}`, v = obj[key];
+            const k = `${id}|${base}.${key}`, v = obj[key], bt = brgBtn(key, lb, t, obj, k);   // 👣 징검다리 단추 (js/ppbridge.js)
             if (t === 'stops') { const mx = v.u === '%' ? 100 : v.u === 'deg' ? 360 : 200;
                 return `<div class="pp-cf"><label>${lb} <small>차례대로 · 자리 단위</small> <select data-cf="${k}.u" class="un">${o.map(u => `<option value="${u}"${u === v.u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
                     ${v.s.map((s, i) => `<div class="pp-stp"><b>${i + 1}</b><input type="color" data-cf="${k}.s.${i}.c.c" value="${s.c.c}" aria-label="색 ${i + 1}"><span class="al">진하기</span><input type="range" class="sm" data-cf="${k}.s.${i}.c.a" min="0" max="100" value="${s.c.a}" aria-label="진하기 ${i + 1}"><button type="button" class="x" data-cbrm="${k}.s.${i}" aria-label="색 ${i + 1} 빼기"${v.s.length > 1 ? '' : ' disabled'}>✕</button></div>
@@ -1678,8 +1750,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                     const vin = K[0] === 'col' ? `<input type="color" data-cf="${kk}.v.c" value="${f.v.c}"><input type="range" class="sm" data-cf="${kk}.v.a" min="0" max="100" value="${f.v.a}" aria-label="진하기">` : K[0] === 'ang' ? cbRng(`${kk}.v`, f.v, -360, 360, 1, '°') : K[0] === 'px' ? cbRng(`${kk}.v`, f.v, -200, 200, 1, 'px') : K[0] === 'pct' ? cbRng(`${kk}.v`, f.v, 0, 100, 1, '%') : cbRng(`${kk}.v`, f.v, 0, 3, .01);
                     return `<div class="pp-stp"><b>${i + 1}</b><select data-cf="${kk}.p" data-kfp="1" aria-label="무엇을">${Object.keys(CB.KP).map(x => `<option value="${x}"${x === f.p ? ' selected' : ''}>${esc(CB.KO[x] || x)}</option>`).join('')}</select><select data-cf="${kk}.e" aria-label="이 장면부터 빠르기">${['', 'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'cubic-bezier(.68,-0.6,.32,1.6)', 'steps(2)'].map(x => `<option value="${x}"${x === (f.e || '') ? ' selected' : ''}>${x ? esc(CB.KO[x] || x) : '빠르기 그대로'}</option>`).join('')}</select><button type="button" class="x" data-cbrm="${kk}" aria-label="장면 빼기"${v.length > 1 ? '' : ' disabled'}>✕</button></div>
                         <div class="pp-stp in"><span class="al">때</span>${cbRng(`${kk}.at`, f.at, 0, 100, 1, '%')}</div><div class="pp-stp in"><span class="al">값</span>${vin}</div>`; }).join('')}<button type="button" class="pp-plus" data-cbst="${k}">＋ 장면 더하기</button></div>`;
-            if (t === 'pts') return `<div class="pp-cf"><label>${lb} <small>${o ? '가로 · 세로' : '가로 % · 세로 %'}</small></label>${v.map((p, i) => `<div class="pp-stp"><b>${i + 1}</b>${cbRng(`${k}.${i}.0`, p[0], 0, o ? o[0] : 100, 1)}${cbRng(`${k}.${i}.1`, p[1], 0, o ? o[1] : 100, 1)}<button type="button" class="x" data-cbrm="${k}.${i}" aria-label="점 빼기"${v.length > 3 ? '' : ' disabled'}>✕</button></div>`).join('')}<button type="button" class="pp-plus" data-cbpt="${k}">＋ 점 더하기</button></div>`;
-            return cbIn(k, t, v, o, lb);
+            if (t === 'pts') return `<div class="pp-cf"><label>${lb} <small>${o ? '가로 · 세로' : '가로 % · 세로 %'}</small>${bt}</label>${v.map((p, i) => `<div class="pp-stp"><b>${i + 1}</b>${cbRng(`${k}.${i}.0`, p[0], 0, o ? o[0] : 100, 1)}${cbRng(`${k}.${i}.1`, p[1], 0, o ? o[1] : 100, 1)}<button type="button" class="x" data-cbrm="${k}.${i}" aria-label="점 빼기"${v.length > 3 ? '' : ' disabled'}>✕</button></div>`).join('')}<button type="button" class="pp-plus" data-cbpt="${k}">＋ 점 더하기</button></div>`;
+            return bt ? cbIn(k, t, v, o, lb).replace(/<\/div><\/div>$/, bt + '</div></div>') : cbIn(k, t, v, o, lb);
         }).join('');
     }
     function cbCard(c, i, n) {
