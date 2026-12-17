@@ -96,6 +96,7 @@
 .pp-ask { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; background: #fffdf8; border: 3px solid #6b4438; border-radius: 20px; padding: 26px 30px; box-shadow: 0 10px 26px rgba(90, 50, 60, .18); max-width: 420px; text-align: center; }
 .pp-ask h3 { margin: 0; font-size: 18px; }
 .pp-ask p { margin: 0; font-size: 13px; color: #8a6a76; line-height: 1.5; }
+.pp-ask p.pp-ask-o { margin-top: 6px; font-size: 12px; color: #a0707f; }   /* 📍 다른 기기에도 임시보관한 것 (도련 12-18) */
 .pp-ask .bt { display: flex; gap: 12px; align-items: flex-start; }
 .pp-ask .bt > div { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 170px; }
 .pp-ask button { width: 100%; font: inherit; font-size: 15px; font-weight: 900; border-radius: 14px; padding: 12px 8px; cursor: pointer; border: 2px solid #e88fb0; }

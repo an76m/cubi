@@ -83,9 +83,11 @@
         let draft = null, has = null;
         try { has = window.draftHas ? await draftHas(DK) : null; } catch (e) { console.warn('💾 그리던 것', e); }
         if (tok !== PH.tok) return;
+        const oth = window.dwOthers ? dwOthers('pp:' + DK)[0] : null;   // 📍 다른 기기에 임시보관한 것 (js/tempsave.js)
+        if (!has && window.dwTell) dwTell('pp:' + DK, KIND[k][1] + ' 작업');
         if (has) {
             const d = new Date(has.at), when = isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-            const cont = await showAsk(`💾 그리던 <b>${KIND[k][1]}</b>가 있어요<br><span style="font-size:12px;color:#777;">📱 이 기기 · ${when}</span>`, '✏️ 이어서', '🆕 새로 시작');
+            const cont = await showAsk(`💾 그리던 <b>${KIND[k][1]}</b>가 있어요<br><span style="font-size:12px;color:#777;">📱 이 기기 · ${when}</span>${oth ? `<br><span style="font-size:12px;color:#777;">${dwLine(oth, KIND[k][1] + ' 작업')} (그 기기에서만)</span>` : ''}`, '✏️ 이어서', '🆕 새로 시작');
             if (tok !== PH.tok) return;
             let fresh = !cont;
             if (fresh) fresh = await showAsk('🆕 새로 시작할까요?<br><span style="font-size:12px;color:#777;">⚠ 그리던 것은 지워져요</span>', '지우고 새로', '그만 (이어서)');   // 지우기는 한 번 더 물어요

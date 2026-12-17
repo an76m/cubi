@@ -37,4 +37,95 @@ const tsAt = t => `📱 이 기기에 임시보관${t ? ' · ' + tsHm(t) : ''}`;
 function tsSaved(t, note) {                                                 // 💾 버튼을 눌렀어요 = 언제 · 어디에 저장했는지 알려 줘요 (다이어리)
     if (window.showMsg) showMsg(`💾 이 기기에 임시보관했어요 (${tsHm(t || Date.now())})<br><span style="font-size:12px;color:#777;">다른 기기에서는 보이지 않아요${note ? '<br>' + note : ''}</span>`);
 }
+
+/* 📍 다른 기기 임시보관 알림 (도련 12-18 '피씨에서 임시보관하고 패드를 켰을 때 작업하던 게 안 보이면 당황해요 · 날짜 시각 · 어느 기기에 있고 그 기기에서만 된다고 알려 줘요')
+   - 임시보관은 이 기기에만 (그림판 'pp:종류' · 다꾸 'dy:페이지' · 인형돌 'dl') → 드라이브 설정 칸 'diary_draft_where' 에 "어느 기기 · 무엇 · 언제" 글만 적어요 (그림 · 내용은 안 올려요)
+   - 적는 때 = 임시보관이 생기거나 없어질 때 바로 (앱이 켜져 있을 때라 잘 올라가요 · 평소 설정 올리기에 같이 = 요청이 따로 늘지 않아요)
+       · 시각만 바뀌면 (자동 저장) = 적지 않고 기억만 → 화면을 끄거나 닫을 때 (drive.js saveOnScreenOff → dwBeforeOff) 한 번에 · 못 가면 다음에 (설정 보관 · 다시 올리기 그대로)
+       · 앱을 켤 때 · 다시 돌아올 때 = 이 기기에 실제로 있는 것과 맞춰요 (dwSync · 다를 때만 적어요 · 브라우저 기록을 지웠으면 여기서 없어져요)
+   - 30일이 지난 것은 저절로 지워요 · 로그인 없이 · 게스트 = 안 해요 (드라이브가 없어요)
+   - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서 · 지웠다면 없을 수 있어요" · 다른 기기 것 가져오기는 없어요 */
+const DW = { K: 'diary_draft_where', DAY: 86400000, KEEP: 30, pend: {}, prov: {}, told: new Set() };
+const dwOn = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local && typeof store !== 'undefined';
+const dwDev = () => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } };   // drive.js 문제 기록과 같은 기기 번호
+function dwName() {                                                           // 🏷️ 기기 이름 = 앱이 알아서 (임시보관은 브라우저마다 따로라 브라우저까지)
+    const u = navigator.userAgent || '', touch = (navigator.maxTouchPoints || 0) > 1;
+    const dev = /iPad/.test(u) || (/Macintosh/.test(u) && touch) ? '아이패드' : /iPhone|iPod/.test(u) ? '아이폰' : /Android/.test(u) ? (/Mobile/.test(u) ? '안드로이드 폰' : '안드로이드 태블릿')
+        : /Windows/.test(u) ? '윈도우 PC' : /CrOS/.test(u) ? '크롬북' : /Mac/.test(u) ? '맥' : '다른 컴퓨터';
+    const br = /Edg\//.test(u) ? '엣지' : /Whale/.test(u) ? '웨일' : /SamsungBrowser/.test(u) ? '삼성 인터넷' : /Firefox|FxiOS/.test(u) ? '파이어폭스' : /Chrome|CriOS/.test(u) ? '크롬' : /Safari/.test(u) ? '사파리' : '';
+    return br && !/^(아이패드|아이폰)$/.test(dev) ? dev + ' · ' + br : dev;   // 📱 아이패드 · 아이폰 = 기기 이름만 (사파리 · 홈 화면 앱이 대부분)
+}
+function dwAll() { try { const o = JSON.parse(store.getItem(DW.K) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+const dwAt = v => Array.isArray(v) ? +v[0] || 0 : +v || 0;                      // 값 = 시각 · 또는 [시각, 개수]
+function dwWrite(mut) {                                                         // 내 칸 고치기 → 30일 지난 것 정리 → 바뀌었으면 설정에 (드라이브는 평소처럼 1분 안에 · 화면 끌 때 바로)
+    if (!dwOn()) return;
+    const all = dwAll(), id = dwDev(), was = JSON.stringify(all), old = Date.now() - DW.KEEP * DW.DAY;
+    const me = all[id] && typeof all[id] === 'object' ? all[id] : { p: {} }; me.p = me.p && typeof me.p === 'object' ? me.p : {};
+    mut(me.p); me.n = dwName();
+    all[id] = me;
+    Object.keys(all).forEach(d => { const e = all[d]; if (!e || typeof e !== 'object' || !e.p) { delete all[d]; return; } Object.keys(e.p).forEach(k => { if (dwAt(e.p[k]) < old) delete e.p[k]; }); if (!Object.keys(e.p).length) delete all[d]; });
+    const now = JSON.stringify(all); if (now === was) return;
+    if (all[id]) all[id].t = Date.now();
+    if (Object.keys(all).length) store.setItem(DW.K, JSON.stringify(all)); else store.removeItem(DW.K);
+}
+function dwSet(k, at, n) {                                                     // 📍 k 임시보관이 생겼어요 (at = 시각 · 0 = 없어졌어요) · n = 개수 (인형돌)
+    if (!dwOn()) return;
+    const cur = (dwAll()[dwDev()] || { p: {} }).p || {}, v = cur[k];
+    const same = at ? v != null && (n == null || (Array.isArray(v) && v[1] === n)) : v == null;
+    if (same) { if (at && Math.abs(dwAt(v) - at) > 60000) DW.pend[k] = n == null ? at : [at, n]; return; }   // 시각만 = 기억만 (화면 끌 때 적어요)
+    delete DW.pend[k];
+    dwWrite(p => { if (at) p[k] = n == null ? at : [at, n]; else delete p[k]; });
+}
+function dwBeforeOff() {                                                       // 📴 화면을 끄거나 닫기 직전 (drive.js) = 기억해 둔 시각을 적어요
+    if (!dwOn() || !Object.keys(DW.pend).length) return;
+    const P = DW.pend; DW.pend = {};
+    dwWrite(p => Object.keys(P).forEach(k => { if (p[k] != null) p[k] = P[k]; }));
+}
+function dwProv(part, fn) { DW.prov[part] = fn; if (dwOn()) dwSync(part); }       // 이 기기에 실제로 있는 것 알려 주는 곳 (그림판 · 다꾸 · 인형돌이 각자)
+async function dwSync(only) {                                                  // 🔁 이 기기 칸 = 실제로 있는 것과 같게 (다를 때만 적어요)
+    if (!dwOn()) return;
+    for (const part of Object.keys(DW.prov)) {
+        if (only && part !== only) continue;
+        let L = null; try { L = await DW.prov[part](); } catch (e) { continue; }
+        if (!Array.isArray(L) || !dwOn()) continue;
+        const want = {}; L.forEach(([k, at, n]) => { if (k && at) want[k] = n == null ? at : [at, n]; });
+        const cur = (dwAll()[dwDev()] || { p: {} }).p || {}, mine = Object.keys(cur).filter(k => k === part || k.startsWith(part + ':'));
+        const same = mine.length === Object.keys(want).length && mine.every(k => k in want && JSON.stringify(cur[k]) === JSON.stringify(want[k]));
+        if (same) continue;
+        dwWrite(p => { mine.forEach(k => delete p[k]); Object.assign(p, want); });
+    }
+}
+function dwOthers(pre) {                                                        // 📍 다른 기기의 임시보관 (pre = 'pp:씰' · 'dy:' · 'dl') → [{ n, at, k, c }] 최근 것부터
+    if (!dwOn()) return [];
+    const all = dwAll(), me = dwDev(), my = dwName(), old = Date.now() - DW.KEEP * DW.DAY, out = [];
+    Object.keys(all).forEach(d => { if (d === me) return; const e = all[d]; if (!e || !e.p) return;
+        Object.keys(e.p).forEach(k => { if (k !== pre && !k.startsWith(pre)) return; const at = dwAt(e.p[k]); if (at < old) return;
+            out.push({ d, n: (e.n === my ? '다른 ' : '') + (e.n || '다른 기기'), at, k, c: Array.isArray(e.p[k]) ? e.p[k][1] : 0 }); }); });
+    return out.sort((a, b) => b.at - a.at);
+}
+const dwWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${tsHm(t)}`; };
+const DW_TAIL = '<br><span style="font-size:12px;color:#777;">그 기기에서만 이어서 할 수 있어요<br>(그 기기에서 지웠다면 없을 수 있어요)</span>';
+function dwLine(o, what) { return `📍 <b>${o.n}</b>에 ${dwWhen(o.at)} ${what}${/[가-힣]$/.test(what) && (what.charCodeAt(what.length - 1) - 0xAC00) % 28 ? '이' : '가'} 있었어요`; }
+function dwTell(pre, what) {                                                    // 💬 그 화면을 열 때 한 번만 (같은 기기 · 같은 것 · 같은 시각 = 다시 안 알려요)
+    const o = dwOthers(pre)[0]; if (!o) return false;
+    const id = o.n + '|' + o.k + '|' + o.at; if (DW.told.has(id)) return false; DW.told.add(id);
+    if (window.showMsg) showMsg(dwLine(o, typeof what === 'function' ? what(o) : what) + DW_TAIL);
+    return true;
+}
+/* 📔 다이어리 페이지 가져오기 (도련 12-18 '다이어리는 페이지 · 날짜가 창이라 다른 기기에서도 쓸 수 있어 · 다른 기기 임시보관본을 지울지 말지 결정') :
+   다른 기기가 꾸미던 페이지에 손대면 → [그 기기 것 지우고 여기서 새로] = 'diary_draft_take' 에 "이 페이지는 ○○가 가져갔어요" + 그 기기 칸에서 그 페이지를 빼요
+   그 기기는 다음에 켜거나 돌아올 때 (pagedone.js takeCheck) 꾸미던 것을 지우고 알려 줘요 → 표시를 지워요 · 30일 지난 표시는 저절로 */
+const DW_TK = 'diary_draft_take';
+function dwTakeAll() { try { const o = JSON.parse(store.getItem(DW_TK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function dwTakePut(T) { const old = Date.now() - DW.KEEP * DW.DAY; Object.keys(T).forEach(k => { if (!T[k] || +T[k].at < old) delete T[k]; }); if (Object.keys(T).length) store.setItem(DW_TK, JSON.stringify(T)); else store.removeItem(DW_TK); }
+function dwTake(key, victim) {                                                  // 📍 이 페이지 = 내가 가져가요 (victim = 그 기기 번호)
+    if (!dwOn() || !victim) return;
+    const T = dwTakeAll(); T[key] = { d: victim, n: dwName(), at: Date.now() }; dwTakePut(T);
+    const all = dwAll(), e = all[victim]; if (e && e.p && e.p['dy:' + key] != null) { delete e.p['dy:' + key]; if (!Object.keys(e.p).length) delete all[victim]; store.setItem(DW.K, JSON.stringify(all)); }
+}
+function dwTaken() { if (!dwOn()) return []; const me = dwDev(), T = dwTakeAll(); return Object.keys(T).filter(k => T[k] && T[k].d === me).map(k => ({ k, n: T[k].n || '다른 기기', at: +T[k].at || 0 })); }   // 내 페이지를 가져간 것
+function dwTakeDone(key) { if (!dwOn()) return; const T = dwTakeAll(); if (!(key in T)) return; delete T[key]; dwTakePut(T); }
+window.dwTake = dwTake; window.dwTaken = dwTaken; window.dwTakeDone = dwTakeDone;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => dwSync(), 6000); });   // 돌아오면 = 다른 기기 것과 엇갈렸으면 내 칸 다시 (바뀐 게 없으면 요청 0)
+window.dwSet = dwSet; window.dwSync = dwSync; window.dwProv = dwProv; window.dwOthers = dwOthers; window.dwTell = dwTell; window.dwLine = dwLine; window.dwWhen = dwWhen; window.dwBeforeOff = dwBeforeOff; window.dwName = dwName; window.DW_TAIL = DW_TAIL;
 window.TS = TS; window.tsSaved = tsSaved; window.tsAuto = tsAuto; window.tsCloseAsk = tsCloseAsk; window.tsClose = tsClose; window.tsAt = tsAt; window.tsHm = tsHm;

@@ -238,9 +238,10 @@
         const DK = (window.PP_DRAFT_K || {})[k] || k;
         let has = null; try { has = window.draftHas ? await draftHas(DK) : null; } catch (e) { console.warn('📐 작업 중 파일', e); }
         if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
-        if (!has) { go(null); return; }
+        if (!has) { if (window.dwTell) dwTell('pp:' + DK, NM + ' 작업'); go(null); return; }   // 📍 다른 기기에 임시보관한 것 = 알려 주기 (js/tempsave.js · 그 기기에서만)
+        const oth = window.dwOthers ? dwOthers('pp:' + DK)[0] : null;
         const when = (() => { const d = new Date(has.at); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
-        q('tbWsC').innerHTML = `<div class="pp-ask"><h3>💾 그리던 ${NM}가 있어요</h3><p>📱 이 기기에 ${when ? when + '에 ' : ''}임시보관한 작업이에요.</p>
+        q('tbWsC').innerHTML = `<div class="pp-ask"><h3>💾 그리던 ${NM}가 있어요</h3><p>📱 이 기기에 ${when ? when + '에 ' : ''}임시보관한 작업이에요.</p>${oth ? `<p class="pp-ask-o">${dwLine(oth, NM + ' 작업')} · 그 기기에서만 이어서 할 수 있어요</p>` : ''}
             <div class="bt"><div><button type="button" class="go" data-a="cont">✏️ 이어서 작업</button></div>
             <div><button type="button" class="new" data-a="new">🆕 새 작업</button><small>⚠ 새 작업을 하면 임시보관해 둔<br>작업은 사라져요</small></div></div></div>`;
         q('tbWsC').querySelector('.pp-ask').addEventListener('click', async e => {

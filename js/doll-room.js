@@ -143,15 +143,18 @@
         async function draftPut(id, doll, step) {
             const a = await draftList(), i = a.findIndex(x => x.id === id), e = { id, doll: JSON.parse(JSON.stringify(doll)), step, time: Date.now() };
             if (i >= 0) a.splice(i, 1); a.unshift(e);
-            await drfDb().put('list', a);
+            await drfDb().put('list', a); drfMark(a);
         }
-        async function draftDel(id) { const a = await draftList(), i = a.findIndex(x => x.id === id); if (i < 0) return; a.splice(i, 1); await drfDb().put('list', a); }
+        async function draftDel(id) { const a = await draftList(), i = a.findIndex(x => x.id === id); if (i < 0) return; a.splice(i, 1); await drfDb().put('list', a); drfMark(a); }
+        const drfMark = a => { if (window.dwSet) dwSet('dl', a.length ? a[0].time : 0, a.length || undefined); };   // 📍 다른 기기 알림 칸 = 가장 최근 시각 · 개수 (js/tempsave.js)
+        if (window.dwProv) dwProv('dl', async () => { const a = await draftList(); return a.length ? [['dl', a[0].time, a.length]] : []; });
 
         async function renderDollPicker(force) {
             const grid = document.getElementById('dollGrid');
             const where = document.getElementById('dollWhere');
             if (where) where.textContent = dollUseDrive() ? `☁ 완료한 인형돌은 내 드라이브 / ${dollFolderText()} 폴더에 · 임시보관은 이 기기에만 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
             const drafts = await draftList();
+            if (window.dwTell) dwTell('dl', o => '임시보관한 인형돌' + (o.c > 1 ? ` ${o.c}개` : ''));   // 📍 다른 기기 임시보관 (그 기기에서만 · 열 때 한 번)
             const mkCard = (d, i, line, tag) => {
                 const card = document.createElement('div');
                 card.className = 'doll-card' + (tag ? ' is-draft' : '');

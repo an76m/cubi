@@ -13,7 +13,7 @@
    - 다른 페이지 · 다른 다이어리에 처음 뭔가를 하면 : "꾸미던 중이에요 [그 페이지로 가기] [완료하고 여기서 시작]" (넘기기 · 구경만은 그냥 돼요)
    - 지우기는 한 번 더 물어요 (붙인 스티커는 서랍으로 돌아가요 · 되돌릴 수 없어요) */
 (function () {
-    const PG = { base: new Map(), key: '', done: false, orig: new Map(), drafts: new Map(), uns: new Set(), meta: new Map(), saved: null, asked: false, busy: false, warned: '', at: 0, gating: false, mute: '' };
+    const PG = { mine: new Set(), claiming: false, taking: false, base: new Map(), key: '', done: false, orig: new Map(), drafts: new Map(), uns: new Set(), meta: new Map(), saved: null, asked: false, busy: false, warned: '', at: 0, gating: false, mute: '' };
     const q = id => document.getElementById(id);
     const on = () => typeof drive !== 'undefined' && !!drive.ready && !drive.guest;
     const who = () => (window.pendWho ? pendWho() : 'g:');
@@ -44,10 +44,12 @@
        → 다시 켜서 이어서 할 때 드라이브 지문이 다르면 (다른 기기에서 꾸미거나 완료) = 이 기기 임시보관은 묻지 않고 지워요 (휴지통 없이 · 꺼내 둔 스티커는 시트로) */
     const fp = strFp;                                                        // 🧰 js/util.js
     const baseOf = key => { if (!PG.base.has(key)) PG.base.set(key, fp(PG.orig.has(key) ? PG.orig.get(key) : store.getItem(key))); return PG.base.get(key); };
-    const draftPut = (key, txt, held) => { PG.at = Date.now(); return tx('readwrite', st => st.put(Object.assign({ who: who(), key, txt, base: baseOf(key), at: PG.at, vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 }, held ? { held } : {}), idKey(key))); };   // ds = 그 날 · 그 쪽 (js/book.js spotSave)   // vol · ds = 그 권 · 그 페이지로 가려고 · held = 그때 쓴 스티커 · 모조지 종이 (그냥 닫기 = 이때로)
+    const draftPut0 = (key, txt, held) => { PG.at = Date.now(); return tx('readwrite', st => st.put(Object.assign({ who: who(), key, txt, base: baseOf(key), at: PG.at, vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 }, held ? { held } : {}), idKey(key))); };   // ds = 그 날 · 그 쪽 (js/book.js spotSave)   // vol · ds = 그 권 · 그 페이지로 가려고 · held = 그때 쓴 스티커 · 모조지 종이 (그냥 닫기 = 이때로)
+    const draftPut = (key, txt, held) => draftPut0(key, txt, held).then(r => { if (r && window.dwSet) dwSet('dy:' + key, PG.at); return r; });   // 📍 꾸미던 페이지 = 다른 기기 알림 칸
     const draftGet = key => tx('readonly', st => st.get(idKey(key)));
-    const draftDel = key => tx('readwrite', st => st.delete(idKey(key)));
+    const draftDel = key => tx('readwrite', st => st.delete(idKey(key))).then(r => { if (window.dwSet) dwSet('dy:' + key, 0); return r; });   // 📍 다른 기기 알림 칸 (js/tempsave.js)
     async function draftsMine() { const all = await tx('readonly', st => st.getAll()); return (all || []).filter(r => r && r.who === who() && r.key); }
+    if (window.dwProv) dwProv('dy', async () => (await draftsMine()).map(r => ['dy:' + r.key, r.at || 0]));   // 📍 이 기기 꾸미던 페이지
     /* 💾 저장 = 이 기기에 (수동 · 자동 같아요 · js/tempsave.js) : 페이지 모습 + 그때 쓴 스티커 · 모조지 종이 */
     function flush(key) {                                                    // 바로 시작해요 (앱을 내릴 때도 · 기다리지 않게)
         PG.uns.delete(key);
@@ -95,6 +97,7 @@
         if (PG.mute === key) return true;                                     // '그 페이지로 가기'를 고른 페이지 = 떠나는 중 (다시 담지 않아요)
         const cur = store.getItem(key);
         if (txt === cur) return true;
+        const fresh = !PG.drafts.has(key);                                    // 📍 이 기기에서 이 페이지에 처음 손댔어요
         if (!PG.orig.has(key)) PG.orig.set(key, cur);                         // 드라이브에 있는 원래 모습
         store.putLoaded(key, txt);                                            // '바뀜' 표시 없이 (자동 업로드 안 해요)
         if (txt === PG.orig.get(key) && !held(key)) PG.drafts.delete(key);
@@ -102,6 +105,7 @@
         PG.uns.add(key); PG.meta.set(key, { vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 });   // 그 권 · 그 페이지 (아직 저장 전이어도 '그 페이지로 가기')
         //                                                                    💾 이 기기 저장은 자동 임시보관 · 💾 버튼 · ✕ 물음 때 (js/tempsave.js · 도련 11-15 · 예전 = 바꿀 때마다 바로)
         if (others(key).length) setTimeout(gate, 0);                          // 💾 임시보관은 한 페이지만 : 다른 페이지에 처음 손댔어요
+        else if (fresh && PG.drafts.has(key) && !PG.mine.has(key) && window.dwOthers && dwOthers('dy:' + key).length) setTimeout(() => claim(key), 0);   // 📍 다른 기기가 꾸미던 페이지예요
         ui();
         return true;
     };
@@ -176,15 +180,50 @@
         } finally { PG.gating = false; ui(); }
     }
 
+    /* ---------- 📍 다른 기기가 꾸미던 페이지 (도련 12-18 '지우면 다른 기기에서 새로 작업 · 안 지우면 새 작업을 못 하게') ----------
+       처음 손대는 순간 묻기 : [그 기기 것 지우고 여기서 새로] (한 번 더 확인) = 가져가기 (그 기기는 다음에 켤 때 지우고 알려요) · [그만두기] = 여기서 한 것은 없던 일 (다시 손대면 또 물어요) · 보기는 늘 돼요 */
+    async function claim(key) {
+        if (PG.claiming || !on() || PG.busy || curKey() !== key || !PG.drafts.has(key)) return;
+        const o = window.dwOthers ? dwOthers('dy:' + key)[0] : null; if (!o) { PG.mine.add(key); return; }
+        PG.claiming = true;
+        try {
+            const nm = label(key), sub = s => `<br><span style="font-size:12px;color:#777;">${s}</span>`;
+            let a = await showAsk(`📍 <b>${nm}</b>${josaOf(nm, '은', '는')}<br><b>${o.n}</b>에서 ${dwWhen(o.at)}에 꾸미던 중이에요${sub('다꾸완료 전이라 여기서는 안 보여요<br>그 기기 것을 지우면 여기서 새로 꾸밀 수 있어요')}`, '그 기기 것 지우고 여기서 새로', '그만두기');
+            if (a === true) a = await showAsk(`🗑 <b>${o.n}</b>에서 꾸미던<br><b>${nm}</b>${josaOf(nm, '을', '를')} 지울까요?${sub('지우면 되살릴 수 없어요<br>그 기기는 다음에 켤 때 지워지고 알려 줘요')}`, '지우고 여기서 새로', '그만두기');
+            if (a === true && curKey() === key) { PG.mine.add(key); if (window.dwTake) dwTake(key, o.d); return; }
+            PG.mute = key; drop(key);                                         // 그만두기 = 여기서 한 것은 없던 일 (쓴 스티커도 서랍으로)
+            if (curKey() === key && typeof loadData === 'function') { try { await loadData(); } catch (e) {} }
+            PG.mute = '';
+        } finally { PG.claiming = false; ui(); }
+    }
+    /* 📍 내가 꾸미던 페이지를 다른 기기가 가져갔어요 = 이 기기 것을 지우고 알려 줘요 (켤 때 · 돌아올 때) */
+    async function takeCheck() {
+        if (!on() || PG.busy || PG.taking || !window.dwTaken) return;
+        const L = dwTaken(); if (!L.length) return;
+        PG.taking = true;
+        try {
+            for (const t of L) {
+                const had = PG.drafts.has(t.k) || !!(await draftGet(t.k));
+                if (had) { drop(t.k); PG.mine.delete(t.k); if (curKey() === t.k && typeof loadData === 'function') { try { await loadData(); } catch (e) {} } }
+                dwTakeDone(t.k);
+                if (had && window.showMsg) { const nm = label(t.k); await showMsg(`📍 <b>${t.n}</b>에서 ${dwWhen(t.at)}에<br><b>${nm}</b>${josaOf(nm, '을', '를')} 새로 꾸미기로 해서<br>이 기기에서 꾸미던 것은 지웠어요`); }
+            }
+        } finally { PG.taking = false; ui(); }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(takeCheck, 4000); });   // 돌아오면 (설정을 다시 읽은 뒤)
+    addEventListener('focus', () => setTimeout(takeCheck, 4000));
+    window.pgTakeCheck = takeCheck;
+
     /* ---------- 🔁 로그인 뒤 다이어리가 떠오르면 : 꾸미던 페이지가 있어요 (임시보관 = 한 페이지) ---------- */
     async function ask() {
         if (!on() || PG.asked || !(coverOpen() || floating())) return;
         PG.asked = true;
+        await takeCheck();                                                    // 📍 다른 기기가 가져간 페이지 = 먼저 지우고 알려요
         const all = await draftsMine(), have = new Set(all.map(r => r.key));
         const orphan = heldKeys().filter(k => !have.has(k) && !PG.drafts.has(k));   // 💾 저장하기 전에 앱이 꺼졌어요 = 그 뒤에 쓴 스티커는 시트로 (그냥 닫기와 같게 · js/tempsave.js · 도련 11-15)
         if (orphan.length && window.ownDropHeld) ownDropHeld(orphan);
         let L = all.filter(r => !PG.drafts.has(r.key)).sort((a, b) => (b.at || 0) - (a.at || 0));
-        if (!L.length) return;
+        if (!L.length) { if (!all.length && !PG.drafts.size && window.dwTell) dwTell('dy:', o => '꾸미던 ' + label(o.k.slice(3))); return; }   // 📍 이 기기엔 없고 다른 기기에 꾸미던 페이지 (다꾸완료 전 · 그 기기에서만 · js/tempsave.js)
         if (L.length > 1) { const old = L.slice(1); old.forEach(r => draftDel(r.key)); if (window.ownDropHeld) ownDropHeld(old.map(r => r.key)); L = [L[0]]; }   // 예전에 여러 개 남은 것 = 가장 최근 것만
         const r = L[0], nm = label(r.key, r);
         if (typeof ensureKeyLoaded === 'function') { try { await ensureKeyLoaded(r.key); } catch (e) {} }

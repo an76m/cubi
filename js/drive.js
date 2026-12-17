@@ -1551,6 +1551,7 @@
 
         async function postLoginTasks() {
             await recoverPendingBackup();
+            if (window.dwSync) setTimeout(() => dwSync(), 3000);              // 📍 이 기기 임시보관 = 설정 칸과 맞추기 (다를 때만 · js/tempsave.js)
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
@@ -1567,8 +1568,9 @@
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
         window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, size: 0 } : null; };
         window.draftRead = async k => { const r = await draftRec(k); return r ? r.obj : null; };
-        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.put({ k, at: Date.now(), obj }, ppdKey(k))); };
-        window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); };
+        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const at = Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, at); };   // 📍 다른 기기 알림 칸 (js/tempsave.js)
+        window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); };
+        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r) o.push(['pp:' + k, r.at]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
 
         /* 드라이브에서 불러온 데이터를 화면에 반영 */
         function applyLoadedData() {
@@ -1955,6 +1957,7 @@
             try { if (!turn) saveData(false); } catch (err) {}      // 편집 중인 글/스티커를 메모리(store)에 반영
             if (!drive.ready || drive.guest || drive.wiped) return;  // 로그인 전 · 게스트면 저장할 곳이 없음 · 🗑 폴더가 지워졌으면 올리지 않음
             holdRun();                                               // ⏸ 미뤄 둔 것도 지금
+            if (window.dwBeforeOff) { try { dwBeforeOff(); } catch (e) {} }   // 📍 임시보관 시각 (다른 기기 알림 칸 · 바뀌었으면 아래 올리기에 같이)
             if (drive.dirty || drive.uploading) {
                 savePending();                                       // 업로드 전에 먼저 이 기기에 안전하게 보관
                 if (drive.dirty) flushUpload();                      // 디바운스(3초) 기다리지 않고 즉시 업로드
