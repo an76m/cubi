@@ -50,7 +50,7 @@
         const tkmm = (o.draft && Array.isArray(o.draft.tkmm) && o.draft.tkmm) || o.tkmm || (TPD ? TAPE_MM0 : TK_MM0);
         const SZ = o.kind === 'seal' ? SEAL_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || SEAL_SZ.tall : o.kind === 'paper' ? PAPER_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || PAPER_SZ.tall : o.kind === 'piece' ? ['조각', PIECE_PX, PIECE_PX] : null;   // 🏷️ 씰 시트 규격
         const W = (o.draft && +o.draft.W) || (SZ ? SZ[1] : TKD ? Math.round(tkmm[0] * PX) : o.W || 900), H = (o.draft && +o.draft.H) || (SZ ? SZ[2] : TKD ? Math.round(tkmm[1] * PX) : o.H || 1395);   // 💾 이어서 = 저장할 때 종이 크기 그대로 (📐 규격)
-        Object.assign(P, { on: true, savedAt: 0, o, kind: o.kind || 'leaf', still: false,   /* 🎬 모든 종류가 움직일 수 있어요 (도련 12-17 '6개 상품 모두 움직임') · 예전 = 속지 · 떡메 · 모조지 · 테이프는 가만히 */ pcs: ((o.draft && o.draft.pcs) || []).slice(0, 4), sz: (o.draft && o.draft.sz) || o.sz || 'tall', W, H, spec: (o.draft && o.draft.spec) || specNow(), tkmm: tkmm.slice(), glue: (o.draft && o.draft.glue) || '', wrap: TPD, layers: [], cur: null, mode: 'px', tool: 'brush', brush: 'round', size: 8, op: .9, soft: .45, stab: .6,
+        Object.assign(P, { on: true, savedAt: 0, o, kind: o.kind || 'leaf', /* 🎬 6개 종류 모두 움직일 수 있어요 (도련 12-17 · 예전 P.still 로 막던 것 모두 없앰) */ pcs: ((o.draft && o.draft.pcs) || []).slice(0, 4), sz: (o.draft && o.draft.sz) || o.sz || 'tall', W, H, spec: (o.draft && o.draft.spec) || specNow(), tkmm: tkmm.slice(), glue: (o.draft && o.draft.glue) || '', wrap: TPD, layers: [], cur: null, mode: 'px', tool: 'brush', brush: 'round', size: 8, op: .9, soft: .45, stab: .6,
             vsw: 6, vround: 12, color: '#ff5d8f', recent: ['#4aa8ff', '#ffd23f', '#5cc98a'], hsv: [340, .64, 1], z: 1, px: 0, py: 0, base: 1, grid: false, sym: false,
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
@@ -302,7 +302,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             <div class="pp-end"><button type="button" class="pp-tmp" id="ppTmp">💾 임시보관</button><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완료</button></div>
             <p class="pp-tmpt" id="ppTmpT">📱 이 기기에 임시보관 (자동으로도 저장돼요)</p>
             <p class="pp-hint pp-endt">💾 임시보관은 작업 중인 이 기기에만 임시로 저장돼요<br>📐 완료된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 도련 11-15 : 버튼 밑 두 줄
-        if (P.still) [x, o.R].forEach(r => r && r.querySelectorAll('[data-m="mo"], [data-l="mo"]').forEach(e => e.remove()));   // 🎬 모션 = 씰 · 조각만 (도련 12-16 · 속지 · 떡메 · 모조지 · 테이프는 가만히 있는 그림)
         o.L.onclick = e => { const a = e.target.closest('[data-a]'); if (a) { if (a.dataset.a === 'photo') $('ppFile').click(); if (a.dataset.a === 'trf') $('ppTrFile').click(); if (a.dataset.a === 'trpx') trFromPx(); } };
         const trUi = () => { const k = $('ppTrK'); $('ppTrM').value = TR_M[P.trM] ? P.trM : 'line'; k.hidden = P.trM === 'plain'; k.querySelector('input').value = P.trK || 0; k.querySelector('b').textContent = P.trK ? P.trK + 'px' : '자동'; const dd = $('ppTrD'), dv = P.trD == null ? 5 : P.trD; dd.querySelector('input').value = dv; dd.querySelector('b').textContent = TR_D(dv); };   // 🎚 단순 ↔ 디테일 (세 가지 모두)   // 🎨 면 = 선을 안 찾아서 굵기 한계 없음
         $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); trRedo(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); clearTimeout(trRT); trRT = setTimeout(trRedo, 400); };
@@ -326,7 +325,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         st.addEventListener('pointerleave', () => { $('ppBr').hidden = true; });
         PaperView.attach(st, { V: () => P, apply: view, skip: '.pp-fl, .pp-tin', hand: () => P.hand, space: () => P.space, cancel: dragCancel });   // 🖱 휠 · 가운데 단추 · ✋ · 👆👆 = js/paperview.js (모션과 한 벌 · 도련 12-14)
         if (P.ro) P.ro.disconnect(); P.ro = PaperView.watch(st, { V: () => P, apply: view, first: () => { fit(); requestAnimationFrame(() => realSize(true)); } });   // 칸 · 창 크기가 바뀌어도 종이 크기 그대로 · 가운데 기준
-        st.addEventListener('dblclick', e => { if (P.cur && P.cur.type === 'mo' && !P.mo && !P.still) { moShow(true); return; } if (P.tool === 'pen' && P.pen) penEnd(); });
+        st.addEventListener('dblclick', e => { if (P.cur && P.cur.type === 'mo' && !P.mo) { moShow(true); return; } if (P.tool === 'pen' && P.pen) penEnd(); });
         if (!window._ppPopDrag) { window._ppPopDrag = 1; document.addEventListener('pointerdown', e => {   // ✋ 그림판 창 (📐 크기 · 📔 끼워 보기 …) = 머리줄을 끌면 옮겨요 (도련 11-20)
             const h = e.target.closest && e.target.closest('.pp-pop .pp-pop-h'); if (!h || e.target.closest('button, input, select')) return;
             const w = h.closest('.pp-pop'), r = w.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY; e.preventDefault();
@@ -1494,7 +1493,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 <label class="pp-sl">투명도<input type="range" data-pk="lop" min="0" max="1" step=".05" value="${L.op}"><b>${Math.round(L.op * 100)}%</b></label>
                 <div class="r"><span>잠금</span><div>${chip('lk', 1, '🔒 레이어', L.lock)}${L.type === 'px' ? chip('al', 1, '🫧 그린 곳만 칠', L.aLock) : ''}</div></div>
                 <div class="r"><span>클리핑</span><div>${chip('clip', 1, '📎 아래 레이어 그림 안에만', !!L.clip)}</div></div>`;
-            if (L.type === 'mo') h = `<div class="r"><span>모션</span><div>${P.still ? '' : '<button type="button" data-moedit="1">🎬 모션 고치기</button>'}</div></div><p class="pp-hint">🎬 종이 전체에 그려요 · 두 번 눌러 고쳐요</p>` + h;   // 🎬 모션 레이어 (1822)
+            if (L.type === 'mo') h = `<div class="r"><span>모션</span><div><button type="button" data-moedit="1">🎬 모션 고치기</button></div></div><p class="pp-hint">🎬 종이 전체에 그려요 · 두 번 눌러 고쳐요</p>` + h;   // 🎬 모션 레이어 (1822)
             if (L.type === 'px') { const A = P.adj && P.adj.L === L ? P.adj : { h: 0, s: 100, b: 100, bl: 0 };
                 h += `<h4>🎨 색 조정<em>움직이면 바로 · 적용하면 끝</em></h4><label class="pp-sl">색 돌리기<input type="range" data-pk="ah" min="-180" max="180" value="${A.h}"><b>${A.h}°</b></label><label class="pp-sl">채도<input type="range" data-pk="as" min="0" max="200" value="${A.s}"><b>${A.s}%</b></label><label class="pp-sl">밝기<input type="range" data-pk="ab" min="0" max="200" value="${A.b}"><b>${A.b}%</b></label><label class="pp-sl">흐리게<input type="range" data-pk="abl" min="0" max="20" value="${A.bl}"><b>${A.bl}</b></label>
                     <div class="r"><span></span><div><button type="button" data-adj="ok"${P.adj && P.adj.L === L ? '' : ' disabled'}>✔ 적용</button><button type="button" data-adj="reset"${P.adj && P.adj.L === L ? '' : ' disabled'}>↺ 처음대로</button></div></div>`; }
@@ -1574,11 +1573,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         P.rszPlace = place;
     }
     /* ================= 🧩 블록 레이어 (도련 11-18 · 시안 13 · js/cssblocks.js) : 왼쪽 = 블록 상자 (css 공식 기능) · 오른쪽 🧩 블록 탭 = 상자 자리 · 글자 (접기) · 쌓은 블록 · 👩‍💻 코드 ================= */
-    const KIND_TIP = () => (P.still ? '<p class="pp-kindtip">🎬 이 종류는 가만히 있는 그림이라 움직임 기능은 없어요</p>' : '') + (P.kind === 'tk' ? '<p class="pp-kindtip">🧻 맨 위 풀칠 띠 자리는 묶음에 가려져요</p>' : P.kind === 'tape' ? '<p class="pp-kindtip">🎀 한 칸 밖으로 나간 그림자 · 장식 · 기울이기는 이어지는 곳에서 끊겨요</p>' : '');   // 종류마다 (도련 11-19)
+    const KIND_TIP = () => (P.kind === 'tk' ? '<p class="pp-kindtip">🧻 맨 위 풀칠 띠 자리는 묶음에 가려져요</p>' : P.kind === 'tape' ? '<p class="pp-kindtip">🎀 한 칸 밖으로 나간 그림자 · 장식 · 기울이기는 이어지는 곳에서 끊겨요</p>' : '');   // 종류마다 (도련 11-19)
     function cbTools() {
         $('ppToolT').innerHTML = '🧩 CSS 기능 상자<em>눌러서 쌓아요 · 위가 앞</em>';
         const tile = (a, e, n, tt) => `<button type="button" ${a} title="${esc(tt)}">${e}<small>${esc(n)}</small></button>`;
-        $('ppTools').innerHTML = KIND_TIP() + CB.GROUPS.filter(([g, ks]) => !(P.still && ks.includes('animation'))).map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-cb="${k}" data-q="${esc((CB.DEF(k).n + ' ' + CB.OFF(k)).toLowerCase())}"`, CB.DEF(k).e, CB.DEF(k).n, 'CSS 공식 기능 : ' + CB.OFF(k))).join('')}</div></div>`).join('');
+        $('ppTools').innerHTML = KIND_TIP() + CB.GROUPS.map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-cb="${k}" data-q="${esc((CB.DEF(k).n + ' ' + CB.OFF(k)).toLowerCase())}"`, CB.DEF(k).e, CB.DEF(k).n, 'CSS 공식 기능 : ' + CB.OFF(k))).join('')}</div></div>`).join('');
         $('ppOpt').innerHTML = '<p class="pp-hint">✋ 종이 위를 끌면 CSS 상자를 옮겨요<br>🧩 CSS 공식 기능을 하나씩 · 오른쪽에서 ▣ 본체 · ✨ 장식 1 · ✨ 장식 2 를 골라 쌓아요<br>🎬 움직임은 그림판에서 움직여요 (구운 그림은 첫 장면)</p>';
     }
     function cbLayer() {                                                        // 지금 블록 레이어 (아니면 새로)
@@ -1775,7 +1774,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppToolT').innerHTML = '🌀 SVG 기능 상자<em>도형을 넣고 · 고른 도형에 붙여요</em>';
         const tile = (a, e, n, tt, q) => `<button type="button" ${a} data-q="${esc(q.toLowerCase())}" title="${esc(tt)}">${e}<small>${esc(n)}</small></button>`;
         $('ppTools').innerHTML = KIND_TIP() + `<div class="pp-cbg"><b>⬛ 도형 넣기<em>SVG 요소</em></b><div class="pp-cbs">${Object.keys(SB.EL).map(k => tile(`data-sbel="${k}"`, SB.EL[k].e, SB.EL[k].n, 'SVG 공식 요소 : <' + k + '>', SB.EL[k].n + ' ' + k)).join('')}</div></div>`
-            + SB.GROUPS.map(([g, ks]) => [g, ks.filter(k => !(P.still && SB.BL[k].an))]).filter(([g, ks]) => ks.length).map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-sbb="${k}"`, SB.BL[k].e, SB.BL[k].n, 'SVG 공식 기능 : ' + SB.BL[k].o, SB.BL[k].n + ' ' + SB.BL[k].o)).join('')}</div></div>`).join('');
+            + SB.GROUPS.filter(([g, ks]) => ks.length).map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-sbb="${k}"`, SB.BL[k].e, SB.BL[k].n, 'SVG 공식 기능 : ' + SB.BL[k].o, SB.BL[k].n + ' ' + SB.BL[k].o)).join('')}</div></div>`).join('');
         $('ppOpt').innerHTML = '<p class="pp-hint">⬛ 도형을 넣고 → 오른쪽에서 도형을 골라 → 기능을 붙여요<br>✋ 종이 위를 끌면 고른 도형이 옮겨져요<br>🪄 필터는 위에서부터 차례로 · 1번 결과 · 2번 결과 … 를 이어 써요</p>';
     }
     function sbLayer() { if (P.cur && P.cur.type === 'svg') return P.cur; const L = addLayer('svg', lyName('svg')); P.cur = L; return L; }
@@ -2212,7 +2211,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'vec') { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text && window.CB) K.push(await CB.faceCss('Jua', r.text)); return r.s; }
         if (L.type === 'svg') { const s = SB.build(L, P.W, P.H, await SB.fontsOf(L)); if (SB.hasAnim(L)) D.anim = true; if (/<fe(Turbulence|DisplacementMap|DiffuseLighting|SpecularLighting|ConvolveMatrix)/.test(s)) D.heavy = true; return s.replace(/^<svg /, '<svg x="0" y="0" '); }
         if (L.type === 'css') return await cssSvg(L, D, K);
-        if (L.type === 'mo' && P.still) return await cvImg(layerImg(L));     // 🎬 가만히 있는 종류 = 멈춘 한 장면 (12-16)
         if (L.type === 'mo') {                                                  // 🎬 모션 레이어 = 장면들을 한 줄 그림으로 · 상자 안에서 한 칸씩 넘겨요 (1823)
             const B = await moBake(L); if (!B) return ''; const [x, y, s2] = B.rect, id = 'mo' + L.id;
             if (B.n > 1) { D.anim = true; K.push(`@keyframes ${id}{to{transform:translateX(${-B.n * B.fs}px)}}`); }
@@ -2310,7 +2308,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             else if (t.k === 'piece') { view = `<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">${imgs.map(u => `<img src="${u}" alt="" style="max-width:${imgs.length > 2 ? 22 : 40}%;max-height:46vh;${chk};border:2px solid #f3c6d6;border-radius:10px">`).join('')}</div>`; what = `조각 <b>${imgs.length}개</b> (뽑으면 늘 4조각)`; }
             else if (t.k === 'tape') { view = `<div class="pp-dpv-tape" style="background-image:${(imgs[0] && typeof tapeUrl === 'function' ? tapeBg(imgs[0]) : 'none').replace(/"/g, '&quot;')}"></div>`; what = '한 칸 그림이 쭉 이어져서 한 롤이 돼요'; }   // 🎀 테이프 모양 그대로 (오른쪽 테이프 미리보기와 같은 모습 · 도련 12-16)
             else { view = `<img src="${imgs[0] || ''}" alt="" style="display:block;max-width:100%;max-height:56vh;margin:0 auto;${chk};border:2px solid #f3c6d6;border-radius:10px">`; what = '한 장'; }
-            const anim = !!P.savedAnim, mv = P.still ? '🖼 가만히 있는 그림이에요' : anim ? '✨ 움직이는 스티커예요 (미리보기도 움직여요)' : '🖼 움직이지 않는 그림이에요';
+            const anim = !!P.savedAnim, mv = anim ? '✨ 움직이는 스티커예요 (미리보기도 움직여요)' : '🖼 움직이지 않는 그림이에요';
             const html = `<div id="ppDonePv" style="text-align:left"><b style="font-size:17px">👀 이렇게 만들어져요</b><div style="font-size:13px;color:#8a6f7e;margin:2px 0 10px">${KN[t.k] || ''} · ${what}</div>${view}
                 <div style="font-size:13px;color:#7a6a74;margin:10px 0 2px">${mv} · 📏 실제 크기 ${t.k === 'tape' ? `한 칸 ${mm[0]}mm · 폭 ${mm[1]}mm` : `${mm[0]} × ${mm[1]}mm`}${t.k === 'seal' ? ' (시트)' : ''}</div><div style="font-size:12.5px;color:#b4537a">완료한 도안은 수정할 수 없어요 · 생각한 모습이 아니면 더 고쳐요</div></div>`;
             const M = document.getElementById('customAlertModal'); if (M) M.classList.add('pp-donepv');   // 넓은 창
@@ -2584,7 +2582,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
     window.ppTourHook = {                                                     // 🎓 예시 보기 (js/padtour.js) : 지금 그림은 보관 · 빈 연습 종이 · 끝나면 가져가기 / 그냥 닫기
-        get still() { return !!P.still; }, get kind() { return P.kind; },                                     // 🎬 움직임 숨기는 종류 (속지 · 떡메 · 모조지 · 테이프)
+        get kind() { return P.kind; },                                                                        // 🎓 지금 종류 (js/padtour.js 전용 예시)
         get on() { return !!P.on; }, get busy() { return !!P.tour; },
         begin() { if (!P.on || P.tour) return false; commitFloat(); penEnd(); P.tour = { s0: snapshot(), dirty: P.dirty };
             const pp = P.layers.filter(l => l.type === 'paper'); P.layers = pp; P.cur = pp[0] || null; P.hist = []; P.redo = []; P.sel = null; P.many = []; P.pt = null; P.cbOpen = null; P.sbSel = null; P.sbOpen = null; P.cbPart = 'blocks'; P.cbNode = 'root'; P.cbBox = false; P.cbCode = false; P.sbCode = false;

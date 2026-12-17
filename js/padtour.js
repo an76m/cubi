@@ -532,16 +532,16 @@
     function finish() { T.run++; const d = $('#ptDone'); if (d) d.remove(); T.on = false; gone(); document.body.classList.remove('pt-on'); if (window.ppTourHook && ppTourHook.busy) ppTourHook.end(false); }   // 예시 보기 결과는 가져가지 않아요 (도련 11-19 · 늘 원래 그림으로)
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
-    const KALL = Object.keys(KN), KANIM = ['seal', 'piece'];                    // 🎬 움직이는 예시 = 씰 · 조각만 (속지 · 떡메 · 마테 · 모조지는 움직임 기능이 없어요 · 1311)
+    const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
     const UN = { px: '✏️ 픽셀', vec: '✒️ 벡터', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
-    const kindsOf = ex => ex.ks || (ex.m === 'a' ? KANIM : KALL);   // 📃 🎀 전용 예시 = ks
+    const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';
-    const canRun = ex => ex.ks ? ex.ks.includes(nowKind()) : !(ex.m === 'a' && window.ppTourHook && ppTourHook.still);
+    const canRun = ex => !ex.ks || ex.ks.includes(nowKind());
     function noRun(ex) {                                                        // 이 스티커에서 볼 수 없는 예시 (도련 11-19)
         const o = $('#ptNo'); if (o) o.remove();
         const m = document.createElement('div'); m.id = 'ptNo'; m.className = 'pt-no';
-        m.innerHTML = `<div><b>🙅 ${KN[nowKind()] || '이 스티커'}에서는 볼 수 없는 예시예요</b><small>${ex.e} ${ex.n} = ${ex.ks ? '' : '움직이는 예시라 '}${kindsOf(ex).map(k => KN[k]).join(' · ')} 스티커에서 볼 수 있어요</small><button type="button">알겠어요</button></div>`;
+        m.innerHTML = `<div><b>🙅 ${KN[nowKind()] || '이 스티커'}에서는 볼 수 없는 예시예요</b><small>${ex.e} ${ex.n} = ${kindsOf(ex).map(k => KN[k]).join(' · ')} 스티커에서 볼 수 있어요</small><button type="button">알겠어요</button></div>`;
         document.body.appendChild(m); m.onclick = e => { if (e.target === m || e.target.closest('button')) m.remove(); };
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
