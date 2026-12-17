@@ -470,7 +470,7 @@
             if (f.size > 8e6) { showMsg('인형극 파일이 너무 커요.'); return; }
             f.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (x) {}
-                if (o && o.malang_doll) { showMsg(('👧 인형돌 파일이에요.<br>👧 ' + TXT.dollShop + '의 📂 인형돌 불러오기로 넣어 주세요.')); return; }
+                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>인형돌 파일은 열 수 없어요.'); return; }
                 const show = o && o.malang_show ? psClean(o) : null;
                 if (!show) { showMsg('⚠ 말랑달콤 인형극 파일이 아니에요.'); return; }
                 if (!show.title) show.title = '받은 인형극';

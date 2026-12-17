@@ -21,7 +21,7 @@
             tool: 'pen', part: null, drawing: null, pressed: null, hover: null, sel: -1, drag: null,
             color: '#ff9fb6', scolor: '#9a4a5e', scAuto: true, nf: false, ns: false, w: 2, op: 1, pat: 'none', patColor: '#ffffff', mirror: true,   // 🎨 벡터 스타일 (채우기 · 선 · 없음 · 두께 · 불투명도 · 도련 12-12)
             node: -1, vdrag: null,                                                           // ✒ 고른 노드 · 끄는 중 (dollcraft dragState)
-            zoom: 1, history: [], future: [], lastAct: 0, attachEl: null, replay: null, clothTarget: 'top',
+            zoom: 1, history: [], future: [], lastAct: 0, clothTarget: 'top',
             salon: null, hcolor: '#f5a3c0', hw: 10,                                          // 💇 미용실 도구
             react: false,                                                                    // 💕 콕 누른 반응 중
             deco: 'brush', pcolor: '#ff6b8f', pw: 5, stamp: 'heart', ps: 1.2, patchKind: 'button', psel: -1,   // 🖌️ 옷 꾸미기 도구
@@ -71,8 +71,6 @@
                 <div class="modal-title">👧 내 인형돌 모음</div>
                 <div class="doll-picker-top">
                   <button class="btn btn-primary" type="button" onclick="openDollRoom(null)">✏️ 새 인형돌 만들기</button>
-                  <button class="btn" type="button" onclick="document.getElementById('dollFile').click()">📂 인형돌 불러오기</button>
-                  <input type="file" id="dollFile" accept=".json,application/json" style="display:none" onchange="importDollFile(event)">
                 </div>
                 <p class="doll-where" id="dollWhere"></p>
                 <div class="doll-draft" id="dollDraftNote" style="display:none"></div>
@@ -108,16 +106,6 @@
                   </div>
                 </div>
                 <div class="dr-panel" id="drPanel"></div>
-              </div>
-            </div>
-            <div class="modal" id="dollQuick">
-              <div class="modal-content">
-                <div class="modal-title">👧 인형돌 표정 바꾸기</div>
-                <div id="dollQuickBody"></div>
-                <div class="sub-modal-btns">
-                  <button class="btn" type="button" onclick="dollQuickToRoom()">✏️ ${TXT.dollShop}에서 자세히</button>
-                  <button class="btn" type="button" onclick="closeModal('dollQuick')">닫기</button>
-                </div>
               </div>
             </div>`;
             document.body.appendChild(wrap);
@@ -213,13 +201,11 @@
         }
 
         async function closeDollRoom() {
-            stopDollReplay();
             if (DR.dirty) {
                 const yes = await showMsg('저장하지 않은 변경이 있어요.<br>내 인형돌 모음에 저장할까요?<br><span style="font-size:12px;color:#777;">취소를 누르면 이 기기에 임시로 남겨 두고 닫아요.</span>', true);
                 if (yes) { if (!(await dollSaveToList(false))) return; }
             } else clearDraft();
             document.getElementById('dollRoom').style.display = 'none';
-            DR.attachEl = null;
         }
 
         /* 내 인형들에 저장 → 드라이브 '말랑달콤 / 인형돌 / 인형돌이름.json' */
@@ -300,7 +286,6 @@
         }
 
         function dollGoStep(delta) {
-            stopDollReplay();
             if (DOLL_STEPS[DR.step].id === 'base' && delta > 0) DR.pick = true;      // 안 고르고 넘어가면 = 앱 기본몸
             DR.step = Math.max(0, Math.min(DOLL_LAST, DR.step + delta));
             DR.psel = -1; DR.salon = null;
@@ -309,7 +294,7 @@
         }
         const isHardStep = () => { const s = DOLL_STEPS[DR.step]; return !!(s.hard && DR.mode[s.id] === 'hard'); };
         /* 쉬움에서 인형을 직접 만지는 단계 (💇 미용실 도구를 골랐을 때 · 🖌️ 옷 꾸미기) */
-        const easyTouch = () => !isHardStep() && !DR.replay && ((DOLL_STEPS[DR.step].id === 'hair' && !!DR.salon) || DOLL_STEPS[DR.step].id === 'deco');
+        const easyTouch = () => !isHardStep() && ((DOLL_STEPS[DR.step].id === 'hair' && !!DR.salon) || DOLL_STEPS[DR.step].id === 'deco');
         function easyHint() {
             const id = DOLL_STEPS[DR.step].id;
             if (id === 'cloth') return '✂️ 인형돌 위 동그라미를 끌면 기장 · 퍼짐 · 소매가 바뀌어요';
@@ -428,7 +413,7 @@
         }
         /* 💕 인형을 콕 누르면 방긋 웃으며 콩 뛰어요 (만지는 도구를 안 쓸 때) */
         function dollPoke() {
-            if (DR.react || DR.replay) return;
+            if (DR.react) return;
             DR.react = true; renderDollStage();
             setTimeout(() => { DR.react = false; if (document.getElementById('dollRoom').style.display === 'flex') renderDollStage(); }, 1200);
         }
@@ -734,61 +719,13 @@
 
         /* ---------- ⑧ 완성 ---------- */
         function donePanel() {
-            const d = DR.doll, c = dollCounts(d);
+            const d = DR.doll;
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
-            return `<p class="dr-intro">🎉 인형돌이 완성됐어요! 저장하거나 일기에 붙여 보세요.</p>
-                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
-                <div class="dr-group"><h4>제작 기록</h4><p class="dr-record">${c.pieces ? '🔥 어려움' : '😊 쉬움'} · ⏱ ${dollTimeText(d.stats.ms)} · 🧩 조각 ${c.pieces}개 · 📍 점 ${c.pts.toLocaleString()}개</p></div>
-                <div class="dr-done-btns">
-                    <button type="button" class="btn btn-primary" data-ddone="attach">${DR.attachEl ? '📔 일기의 이 인형돌 바꾸기' : '📔 일기에 붙이기'}</button>
-                    <button type="button" class="btn" data-ddone="save">💾 내 인형돌에 저장</button>
-                    <button type="button" class="btn" data-ddone="photo">📷 사진으로 저장</button>
-                    <button type="button" class="btn" data-ddone="file">💾 인형돌 파일로 저장</button>
-                    <button type="button" class="btn" data-ddone="replay">▶ 만드는 과정 다시보기</button>
-                </div>
-                <label class="dr-check"><input type="checkbox" id="drClear"> 사진을 인형돌만 투명 배경으로 저장</label>
-                <div class="dr-group"><h4>자랑 카드 미리보기 (카페에 올리기 좋아요)</h4><img id="drCard" class="dr-card" alt="자랑 카드 미리보기"></div>`;
+            return `<p class="dr-intro">🎉 인형돌이 완성됐어요! 위쪽 💾 저장으로 내 인형돌에 넣어요.</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
+                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>`;
         }
         function afterDonePanel() {
             DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)
-            refreshCard();
-        }
-        async function refreshCard() {
-            const img = document.getElementById('drCard');
-            if (!img) return;
-            try { const blob = await dollCardBlob(DR.doll, false); img.src = URL.createObjectURL(blob); } catch (e) { img.alt = '미리보기를 만들지 못했어요'; }
-        }
-
-        /* =====================================================================
-           📷 자랑 카드 · 💾 파일 · 📂 불러오기
-           ===================================================================== */
-        const loadImg = loadImgP;   // 🧰 js/util.js
-        async function dollCardBlob(D, clear) {
-            if (clear) {
-                const img = await loadImg(dollDataUrl(D, { bg: false, crop: true }));
-                const k = 3, c = document.createElement('canvas');
-                c.width = img.naturalWidth ? img.naturalWidth * k : 720; c.height = img.naturalHeight ? img.naturalHeight * k : 1100;
-                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                return await new Promise(r => c.toBlob(r, 'image/png'));
-            }
-            const img = await loadImg(dollDataUrl(D, { bg: true, pfx: 'cd' }));
-            const W = 600, H = 1110, c = document.createElement('canvas');
-            c.width = W; c.height = H;
-            const x = c.getContext('2d');
-            x.fillStyle = '#fff7f9'; x.fillRect(0, 0, W, H);
-            x.save(); x.beginPath(); x.roundRect ? x.roundRect(20, 20, 560, 877, 28) : x.rect(20, 20, 560, 877); x.clip();
-            x.drawImage(img, 20, 20, 560, 877); x.restore();
-            x.strokeStyle = '#f4cdd6'; x.lineWidth = 6; x.beginPath(); x.roundRect ? x.roundRect(20, 20, 560, 877, 28) : x.rect(20, 20, 560, 877); x.stroke();
-            const font = '"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-            const c2 = dollCounts(D);
-            x.textAlign = 'center';
-            x.fillStyle = '#f0688a'; x.font = `40px ${font}`;
-            x.fillText('🎀 ' + (D.by ? D.by + '의 인형돌' : '나의 인형돌'), W / 2, 960);
-            x.fillStyle = '#7a5a62'; x.font = `24px ${font}`;
-            x.fillText(`${c2.pieces ? '🔥 어려움' : '😊 쉬움'} · 제작 ${dollTimeText(D.stats.ms)}` + (c2.pieces ? ` · 조각 ${c2.pieces}개 · 점 ${c2.pts.toLocaleString()}개` : ''), W / 2, 1006);
-            x.fillStyle = '#c9a4ad'; x.font = `22px ${font}`;
-            x.fillText(('말랑달콤 다이어리 · 👧 ' + TXT.dollShop), W / 2, 1070);
-            return await new Promise(r => c.toBlob(r, 'image/png'));
         }
         function dollStamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; }
         function downloadBlob(blob, name) {
@@ -797,75 +734,6 @@
             document.body.appendChild(a); a.click();
             setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
         }
-        async function dollSavePhoto() {
-            try {
-                const clear = document.getElementById('drClear') && document.getElementById('drClear').checked;
-                downloadBlob(await gaugeDo('📷 사진을 만들고 있어요', '', () => dollCardBlob(DR.doll, clear)), `malang_doll_${dollStamp()}.png`);   // ⏳ 가운데 게이지 (js/util.js)
-            } catch (e) { showMsg('사진을 만들지 못했어요.<br>잠시 후 다시 시도해 주세요.'); }
-        }
-        /* 💾 인형 파일로 저장 : 씰스티커 저장처럼 파일 이름 · 만든 사람을 먼저 물어봐요 (js/sharebox.js shxAsk) */
-        async function dollSaveFile() {
-            const d = sanitizeDoll(DR.doll);
-            if (!d) { showMsg('⚠ 인형돌이 너무 커서 파일로 저장할 수 없어요.'); return; }
-            const a = await shxAsk('💾 인형돌 파일로 저장', '내 인형돌', d.by, false, '인형돌을 불러온 사람에게 <b>만든 사람</b>으로 보여요');
-            if (!a) return;
-            d.by = a.by;
-            if (DR.doll) { DR.doll.by = a.by; dollChanged(); }
-            downloadBlob(new Blob([JSON.stringify({ malang_doll: 1, name: d.name, by: d.by, doll: d })], { type: 'application/json' }), `${a.name}.json`);
-        }
-        function importDollFile(e) {
-            const f = e.target.files && e.target.files[0];
-            e.target.value = '';
-            if (!f) return;
-            if (f.size > DOLL_MAX_JSON + 2000) { showMsg('인형돌 파일이 너무 커요.'); return; }
-            f.text().then(async txt => {
-                const m = String(txt).match(/\{[\s\S]*\}/);
-                let d = null;
-                try { const o = JSON.parse(m ? m[0] : txt); d = sanitizeDoll(o && o.doll ? o.doll : o); } catch (err) { d = null; }
-                if (!d) { showMsg('⚠ 인형돌 파일이 아니거나 깨진 파일이에요.'); return; }
-                d.name = '';                                                 // 🧸 불러온 인형돌도 이름 없이 (저장하면 doll-시각-번호)
-                try {
-                    const r = await saveDoll(d, null);
-                    if (r) { renderDollPicker(); }
-                } catch (err) { showMsg('⚠ 인형돌을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
-            });
-        }
-
-        /* ---------- ▶ 만드는 과정 다시보기 ---------- */
-        function dollReplayFrames(D) {
-            const base = dollNewMannequin();
-            base.bg = D.bg;
-            const frames = [dollClone(base)];
-            const step = keys => { const f = dollClone(frames[frames.length - 1]); keys.forEach(k => { f[k] = dollClone(D[k]); }); frames.push(f); };
-            step(['skin']);
-            step(['eyes', 'eyeColor', 'brows', 'mouth']);
-            step(['hairBack', 'hairFront', 'hairColor']);
-            step(['blush', 'blushA', 'lip', 'lipA', 'shadow', 'shadowA', 'lashes', 'freckles']);
-            step(['top', 'bottom', 'dress', 'shoes', 'cloth']);
-            step(['acc', 'accColor']);
-            const last = frames[frames.length - 1];
-            last.layers = D.layers; last.flip = D.flip;
-            return { frames, layerCount: D.layers.length };
-        }
-        function startDollReplay() {
-            stopDollReplay();
-            const { frames, layerCount } = dollReplayFrames(DR.doll);
-            const host = document.getElementById('drDoll');
-            const total = frames.length - 1 + layerCount;
-            let i = 0;
-            const per = layerCount ? Math.max(40, Math.min(160, 6000 / layerCount)) : 0;
-            const tick = () => {
-                if (!DR.replay) return;
-                const fi = Math.min(i, frames.length - 1), up = Math.max(0, i - (frames.length - 1));
-                host.innerHTML = dollSVG(frames[fi], { bg: true, pfx: 'rp', upto: fi === frames.length - 1 ? up : 0 });
-                document.getElementById('drHint').textContent = `▶ 다시보기 ${Math.round((i / Math.max(1, total)) * 100)}%`;
-                if (i >= total) { DR.replay = setTimeout(() => { stopDollReplay(); renderDollRoom(); }, 1200); return; }
-                i++;
-                DR.replay = setTimeout(tick, i < frames.length ? 550 : per);
-            };
-            DR.replay = 1; tick();
-        }
-        function stopDollReplay() { if (DR.replay) { clearTimeout(DR.replay); DR.replay = null; } }
 
         /* =====================================================================
            🖱 패널 이벤트 (한 곳에서)
@@ -913,20 +781,7 @@
             if (ds.deasy) { easyToVec(); return; }                                    // 🔥 ✏️ 벡터 편집기
             if (ds.daction === 'undo') { dollUndo(); return; }
             if (ds.daction === 'redo') { dollRedo(); return; }
-            if (ds.ddone === 'save') { dollSaveToList(true); return; }
-            if (ds.ddone === 'photo') { dollSavePhoto(); return; }
-            if (ds.ddone === 'file') { dollSaveFile(); return; }
-            if (ds.ddone === 'replay') { startDollReplay(); return; }
-            if (ds.ddone === 'attach') { dollAttachFromRoom(); return; }
         });
-        async function dollAttachFromRoom() {
-            if (!(await dollSaveToList(false))) return;
-            const d = sanitizeDoll(DR.doll);
-            if (DR.attachEl && document.body.contains(DR.attachEl)) { setPlacedDoll(DR.attachEl, d); }
-            else if (!attachDollToPage(d)) return;
-            document.getElementById('dollRoom').style.display = 'none';
-            DR.attachEl = null;
-        }
         document.addEventListener('input', e => {
             const t = e.target, room = document.getElementById('dollRoom');
             if (!room || !room.contains(t)) return;
@@ -989,13 +844,6 @@
             return true;
         }
 
-        function setPlacedDoll(el, d) {
-            el.dataset.doll = JSON.stringify(d);
-            const img = el.querySelector('img');
-            if (img) img.src = dollDataUrl(d, { bg: false, crop: true, live: true });
-            saveData(false);
-        }
-
         /* 일기 페이지에 붙은 인형 만들기 (elements.js 의 createElementFromData 에서 사용) */
         function buildPlacedDoll(el, content, interactive) {
             const d = sanitizeDoll(content);
@@ -1011,61 +859,9 @@
             img.alt = '인형돌';
             img.src = dollDataUrl(d, { bg: false, crop: true, live: true });
             el.appendChild(img);
-            if (!el.style.width) el.style.width = '130px';
-            if (interactive) {
-                el.addEventListener('dblclick', () => openDollQuick(el));
-                let lastTap = 0;
-                el.addEventListener('touchend', () => { const now = Date.now(); if (now - lastTap < 320) openDollQuick(el); lastTap = now; });
-            }
+            if (!el.style.width) el.style.width = '130px';   // 🔒 일기에 붙인 인형돌은 고칠 수 없어요 (두 번 눌러 고치기 영구 삭제 · 도련 12-18 '다꾸한 건 수정이 되면 안 돼')
         }
 
-        /* ---------- 두 번 눌러 바로 고치기 ---------- */
-        let quickEl = null;
-        function openDollQuick(el) {
-            ensureDollUI();
-            if (document.getElementById('dollQuick').style.display === 'flex') return;
-            quickEl = el;
-            renderDollQuick();
-            openModal('dollQuick');
-        }
-        function quickDoll() { try { return sanitizeDoll(JSON.parse(quickEl.dataset.doll)); } catch (e) { return null; } }
-        function renderDollQuick() {
-            const d = quickDoll();
-            if (!d) return;
-            const ch = (key, opts) => `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip${d[key] === v ? ' on' : ''}" data-qk="${key}" data-qv="${v}">${l}</button>`).join('')}</div>`;
-            document.getElementById('dollQuickBody').innerHTML =
-                `<img class="dq-preview" alt="인형돌 미리보기" src="${dollDataUrl(d, { bg: true, pfx: 'qk', live: true })}">` +
-                grp('눈', ch('eyes', [['basic', '기본'], ['sparkle', '반짝'], ['smile', '웃음'], ['wink', '윙크'], ['sleepy', '졸림'], ['heart', '하트']])) +
-                grp('입', ch('mouth', [['cat', '고양이'], ['smile', '스마일'], ['open', '활짝'], ['o', '오!'], ['pout', '뽀뽀']])) +
-                grp('눈썹', ch('brows', [['basic', '기본'], ['worried', '시무룩'], ['strong', '씩씩'], ['none', '없음']])) +
-                grp('움직임', `<div class="chips">${DMV_STYLES.map(([v, l]) => `<button type="button" class="chip${d.motion.s === v ? ' on' : ''}" data-qmove="${v}">${l}</button>`).join('')}${d.motion.k.length >= 2 ? `<button type="button" class="chip${d.motion.s === 'custom' ? ' on' : ''}" data-qmove="custom">✏️ 내가 만든 움직임</button>` : ''}</div>`) +
-                grp('그 밖에', `<div class="chips"><button type="button" class="chip${d.blushA > 0 ? ' on' : ''}" data-qblush="1">볼터치</button><button type="button" class="chip${d.flip ? ' on' : ''}" data-qflip="1">↔ 좌우 반전</button></div>`) +
-                (d.layers.some(L => L.slot === 'face') ? '<p class="dr-note">직접 그린 얼굴 조각은 그대로 있고, 고른 표정이 함께 보여요.</p>' : '');
-        }
-        document.addEventListener('click', e => {
-            const q = document.getElementById('dollQuick');
-            if (!q || q.style.display !== 'flex' || !q.contains(e.target) || !quickEl) return;
-            const b = e.target.closest('button');
-            if (!b) return;
-            const d = quickDoll();
-            if (!d) return;
-            if (b.dataset.qk) d[b.dataset.qk] = b.dataset.qv;
-            else if (b.dataset.qmove) d.motion.s = b.dataset.qmove;
-            else if (b.dataset.qblush) d.blushA = d.blushA > 0 ? 0 : 0.55;
-            else if (b.dataset.qflip) d.flip = !d.flip;
-            else return;
-            setPlacedDoll(quickEl, d);
-            renderDollQuick();
-        });
-        function dollQuickToRoom() {
-            const d = quickDoll();
-            closeModal('dollQuick');
-            if (!d) return;
-            openDollRoom(null, d, DOLL_LAST);
-            DR.attachEl = quickEl;
-            DR.dirty = false;
-            renderDollPanel();
-        }
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['doll-room'] = true;
