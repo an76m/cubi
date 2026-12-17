@@ -483,8 +483,8 @@ function updCtl() {
 // ════════ 10. 아래 : 🎞 필름 띠 + 층 막대 ════════
 const TCOL = { pixel: '#f6c3d3', vector: '#dccff6', brush: '#f4c9dc', text: '#f8d6b8', image: '#c8e3f5', grad: '#f6e3ad', fx: '#c3e9dc' };
 const TSVG = { pixel: ['grid', '#f27aa0'], vector: ['pen', '#c9a8ff'], brush: ['brush', '#f4a7c0'], text: ['text', '#9fd8e6'], image: ['img', '#9fd0a0'], grad: ['grad', '#e0b0f0'], fx: ['spark', '#ffd27a'] };
-const MO_DRAW = false;   // ✏️ 모션 안 그리기 (픽셀 · 선 · 붓 · 글자) 없앴어요 (도련 12-17 '그림은 픽셀 · 벡터 · 모션은 움직임만') = 그림판에서 그리고 🗂️ 가져오기 (예전 작업의 그 층은 움직임 · 입히기 그대로)
-const ADDS = [['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
+const MO_DRAW = false;   // ✏️ 모션 안 그리기 (픽셀 · 선 · 붓 · 🔤 글자는 12-18 다시 살렸어요) 없앴어요 (도련 12-17 '그림은 픽셀 · 벡터 · 모션은 움직임만') = 그림판에서 그리고 🗂️ 가져오기 (예전 작업의 그 층은 움직임 · 입히기 그대로)
+const ADDS = [['text', '글자', '', '#eaf4f6', '#5fa3b3'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
 function renderTimeline() {
   const F = $('#film'); F.innerHTML = ''; const D = S.P.dur;
   const strip = h('div', { class: 'strip', id: 'strip', title: '끌어서 시간 옮기기' }, h('canvas', { id: 'stripCv' }), h('div', { class: 'head', id: 'head' }));
@@ -647,9 +647,11 @@ function makePanel(R, L) {
       h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 벡터에서 (🗂️ 다시 가져와요)`),
       h('h3', {}, '✍️ 그려지는 순서'), seg([[true, '한 줄씩 차례로'], [false, '한꺼번에']], () => L.vec.seq, v => { L.vec.seq = v; }),
       note('🎬 움직이기의 <b>그려짐 %</b> 열쇠나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
-  if (L.type === 'text') { const T = L.txt;   // 🔤 글자 꾸미기 = 글꼴 · 크기 · 색 · 굵게 (글자는 그림판 벡터 🔤 글씨에서 · 도련 12-17)
-    R.append(card('🔤 글자 꾸미기', '그림판 벡터 글씨에서 가져온 글자', h('div', { class: 'hint' }, `“${T.s}” · 글자는 그림판 벡터 🔤 글씨에서 고쳐서 🗂️ 다시 가져와요`), seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
-      sl('크기', () => T.size, v => { T.size = v; }, 12, 200, 1, 'px'), h('div', { class: 'flex' }, '색', colr(() => T.c, v => { T.c = v; }), chk('굵게', () => T.b, v => { T.b = v; })))); }
+  if (L.type === 'text') {   // 🔤 글자 = 모션에서 바로 써요 (도련 12-18 복원)
+    const T = L.txt, ta = h('textarea', {}, T.s); ta.oninput = () => { T.s = ta.value || ' '; bump(); }; ta.onchange = () => commit(); ta.onkeydown = e => e.stopPropagation();
+    R.append(card('🔤 글자', '', ta, seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
+      sl('크기', () => T.size, v => { T.size = v; }, 12, 200, 1, 'px'), h('div', { class: 'flex' }, '색', colr(() => T.c, v => { T.c = v; }), chk('굵게', () => T.b, v => { T.b = v; }))));
+  }
   if (L.type === 'image') {
     R.append(card('🖼 가져온 그림', '그림판 그림 · PNG · SVG', h('div', { style: 'text-align:center' }, h('img', { src: L.img.src, style: 'max-width:100%;max-height:160px;border-radius:12px;background:#f6eef2' })),
       h('button', { class: 'big soft', onclick: () => pickImage(N => { L.img = N.img; commit(); renderAll(); }) }, '🔁 다른 그림으로 바꾸기'),
