@@ -212,6 +212,7 @@
         const u = { tape: ['테이프', '롤'], tk: ['떡메', '묶음'], memo: ['메모지', '묶음'], leaf: ['속지', '장'] }[B.kind] || ['스티커', '장'];
         return `${u[0]} ${n}${u[1]}`;
     }
+    const bkQty = L => B.kind === 'leaf' ? L.reduce((a, e) => a + (e.q0 ? Math.max(0, +e.q || 0) : 1), 0) : L.length;   // 📃 속지 = 남은 장 수 (한 묶음 30장 · 쓰면 줄어요 · 도련 12-18 '한 번 썼는데 1장') · 다른 종류 = 시트 · 묶음 · 롤 개수
     /* 🗄️ 스티커 서랍 (도련 11-05 : 창 안의 바구니 → 서랍 하나만 · 문구함 서랍과 같은 셀 그림 = 단색 + 굵은 선)
        위 = 이름 · 📒 정리 · 📤 공유 · 🗑 버리기 (윗판을 잡고 옮겨요 · ‹ 스티커 · ✕ 없음 · 도련 11-05) · 안 = 쓰는 법 한 줄 + 종이 (끌어 치우기 · 💻 밖으로 끌어내기 · 📱 톡) · 앞판 = 🏪 받기 · 손잡이 · 몇 장 */
     const BK_DRW_RGB = [245, 166, 190];                                       // 🎨 스티커 서랍 몸 색 (문구함보다 진하게 · 도련 11-05 채도 올리기)
@@ -230,7 +231,7 @@
             <div class="bkd-in">${how}${has
                 ? `<div class="bk-bin"><div class="bk-pile" id="bkPile">${show.map(bkCard).join('')}</div></div>`
                 : `<div class="bk-bin empty"><button type="button" class="bk-say" onclick="bkGlowGet()"><b>🗄️ 서랍이 텅 비었어요</b><span>앞의 <em>🏪 기본${esc(nm)} 받기</em>로<br>받아서 채워요</span></button></div>`}</div>
-            <div class="bkd-front"><button type="button" class="bkd-chip bkd-get" id="bkGet" onclick="bkGetKind()">🏪 기본${esc(nm)} 받기</button><i class="bkd-knob"></i><span class="bkd-cnt">${has ? bkCount(B.list.length) : '비었어요'}</span></div>
+            <div class="bkd-front"><button type="button" class="bkd-chip bkd-get" id="bkGet" onclick="bkGetKind()">🏪 기본${esc(nm)} 받기</button><i class="bkd-knob"></i><span class="bkd-cnt">${has ? bkCount(bkQty(B.list)) : '비었어요'}</span></div>
             ${bagNt}</div>`;
         if (window.dkSlotPaint) dkSlotPaint(wrap.querySelector('.bkd'), 'h:' + B.kind, null, null, BK_DRW_RGB);   // 🎨 서랍 색 = 책상 서랍장 그 칸 색 (도련 11-13 · 문구함과 같은 함수 하나 · 책상에 없으면 처음 색)
         if (!has) return;
