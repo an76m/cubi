@@ -475,8 +475,7 @@ function updCtl() {
     h('button', { class: 'round' + (S.P.loop ? ' on' : ''), title: S.P.loop ? '계속 반복 (이음매 없이) · 누르면 한 번만' : '한 번만 · 누르면 계속 반복', onclick: () => { S.P.loop = !S.P.loop; commit(); updCtl(); dirty(); } }, ic(S.P.loop ? 'loop' : 'once')),
     h('span', { class: 'tnum', id: 'tnum' }, ''), h('span', { class: 'sp' }));
   const dur = h('input', { type: 'number', min: .25, max: 20, step: .25, value: S.P.dur }); dur.onchange = () => setDur(dur.value);
-  C.append(h('label', {}, '길이', dur, '초'), 
-    h('label', {}, '재생', seg([[.25, '¼'], [.5, '½'], [1, '1×']], () => S.speed, v => { S.speed = v; }, false)));
+  C.append(h('label', {}, '길이', dur, '초'));   // 재생 ¼ · ½ · 1× 단추 뺐어요 (도련 12-18 · 늘 1×)
   updBg(); onTime();
 }
 
@@ -1160,7 +1159,7 @@ const EXAMPLES = {   // 이름 + 그 예시 (예시 = EX_DATA · 구경하기가
 let lastT = performance.now();
 function tick(now) {
   if (ROOT.hidden) { lastT = now; requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
-  const dt = Math.min(.1, (now - lastT) / 1000) * S.speed; lastT = now;
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (S.play && S.P.layers.length && (!drag || drag.k === 'rec' || drag.k === 'lrec')) { const pt = S.t, D = S.P.dur; let t = S.t + dt;
     if (t >= D) { if (S.P.loop) t %= D; else { t = D; S.play = false; updCtl(); } }
     S.t = t; if (drag && drag.k === 'rec') recNow(drag); if (drag && drag.k === 'lrec') ltNow(drag); onTime(); }
