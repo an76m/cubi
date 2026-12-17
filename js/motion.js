@@ -676,13 +676,12 @@ function makePanel(R, L) {
 }
 function fxMake(R, L) {
   const F = L.fx; S.fi = Math.min(S.fi, F.frames.length - 1); const G = F.frames[S.fi];
-  R.append(card('🖐 무대에 직접', '무대 위 도구 막대', note('무대 위 도구 막대로 바로 그려요 : 보기 · 나오는 곳 칠하기 · 지우기 · 날아갈 길 · 중력 · 부채 · 소용돌이 · 끌림 · 빛 (초록 점 = 쓰고 있어요)'),
-    S.ftool === 'brush' || S.ftool === 'erase' ? sl('붓 크기', () => S.fsz, v => { S.fsz = v; }, 0, 6, 1, '칸') : null,
-    h('div', { class: 'flex' }, h('span', { class: 'hint' }, `칠한 칸 ${F.paint.length / 2}개${F.fly ? ' · 〰 길 있음' : ''}`), h('span', { class: 'sp' }),
+  const dk = [S.ftool === 'brush' || S.ftool === 'erase' ? sl('붓 크기', () => S.fsz, v => { S.fsz = v; }, 0, 6, 1, '칸') : null,   // 🖐 무대에 직접 = 설명 글 뺐어요 (도련 12-18) · 쓸 것이 있을 때만 보여요
+    F.paint.length || F.fly ? h('div', { class: 'flex' }, h('span', { class: 'sp' }),
       F.paint.length ? h('button', { class: 'pill', onclick: () => { F.paint = []; if (F.emit === 'paint') F.emit = 'point'; commit(); bump(); renderPanel(); } }, '🗑 칠한 곳 지우기') : null,
-      F.fly ? h('button', { class: 'pill', onclick: () => { F.fly = null; commit(); bump(); renderPanel(); } }, '🗑 길 지우기') : null),
-    F.fly ? sl('길 폭 (흩어짐)', () => F.flyW, v => { F.flyW = v; }, 0, 160, 1, 'px') : null,
-    note('무대의 손잡이 : 🟡 나오는 곳 · 🟢 방향(길이 = 빠르기) · 🔵 중력 · 🪭 부채 = 퍼짐 · 🌀 동그라미 = 소용돌이 · 💡 빛 번짐 · 🍎 끌림<br>〰 길을 그리면 알갱이가 그 길로 날아가요 (빠르기 · 중력 대신).')));
+      F.fly ? h('button', { class: 'pill', onclick: () => { F.fly = null; commit(); bump(); renderPanel(); } }, '🗑 길 지우기') : null) : null,
+    F.fly ? sl('길 폭 (흩어짐)', () => F.flyW, v => { F.flyW = v; }, 0, 160, 1, 'px') : null].filter(Boolean);
+  if (dk.length) R.append(card('🖐 무대에 직접', '무대 위 도구 막대', ...dk));
   const shp = card('✨ 알갱이 모양', '직접 그려요',
     seg([['spr', '🎨 내 그림'], ['layer', '🧸 다른 층']], () => F.shape === 'layer' ? 'layer' : 'spr', v => { F.shape = v; }));
   if (F.shape !== 'layer') {
