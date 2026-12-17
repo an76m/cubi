@@ -738,7 +738,7 @@ function lookPanel(R, L) {
     ...mine.map(e => myItem(L, e, mine.indexOf(e) + 1)), surfBag(L)));
   const warps = lk.fx.filter(e => e.k === 'warp');
   R.append(card('🌊 내 휘기 만들기', '그림을 직접 휘게',
-    note('휘는 <b>📈 모양</b>을 위아래로 칠해요 (그래프 왼쪽 → 오른쪽 = 그림 위 → 아래 · 막대가 가운데에서 멀수록 그 줄이 더 많이 밀려요 · 위 · 아래 = 서로 반대쪽). 물결을 그리면 일렁일렁, 뾰족뾰족 그리고 <b>뚝뚝</b>을 올리면 손그림처럼 꼬물꼬물.'),
+    note('휘는 <b>〰 모양 줄</b>을 눌러 다듬어요 (줄 왼쪽 → 오른쪽 = 그림 위 → 아래 · 가운데에서 멀수록 그 줄이 더 많이 밀려요 · 위 · 아래 = 서로 반대쪽). 물결을 그리면 일렁일렁, 뾰족뾰족 그리고 <b>뚝뚝</b>을 올리면 손그림처럼 꼬물꼬물.'),
     h('div', { class: 'flex' }, h('button', { class: 'pill', onclick: () => { lk.fx.push(newWarp()); commit(); renderPanel(); dirty(); } }, '＋ 새 휘기')),
     ...warps.map(e => warpItem(L, e, warps.indexOf(e) + 1))));
 }
@@ -807,13 +807,17 @@ function myCard(R, L) {
 }
 
 // ── 〰 줄 크게 다듬기 (도련 12-18 '사람이 세밀하게 컨트롤하기 쉽게' → '모양 고르기 빼고 · 손으로 긋기 · 부드럽게 · 점 추가 · 점 빼기 · 점 개수 · 위아래만 / 자유롭게') : 작은 줄 누르기 → 큰 창 → ✅ 넣기 = 같은 줄 값 (MYN 칸 · 소수 한 자리) ──
-const MYV = (A, lo, hi, z) => { const m = Math.max((hi - lo) / 40, ...A.map(v => Math.abs(v - z))) * 1.35; return [Math.max(lo, z - m), Math.min(hi, z + m)]; };   // 줄에 맞춰 크게 보기 (작은 움직임도 보이게 · 작은 줄 · 큰 창 같이)
+const MYV = (A, lo, hi, z, mh = 0) => { const m = Math.min((hi - lo) / 2, Math.max(mh, Math.max((hi - lo) / 40, ...A.map(v => Math.abs(v - z))) * 1.35)); let a = z - m, b = z + m; if (b > hi) { a -= b - hi; b = hi; } if (a < lo) { b += lo - a; a = lo; } return [Math.max(lo, a), Math.min(hi, b)]; };   // 끝에 붙은 줄도 넓이는 그대로   // 줄에 맞춰 크게 보기 (작은 움직임도 보이게 · 작은 줄 · 큰 창 같이)
 let MYE = { n: 8, xy: false };   // 점 개수 · 점 움직이기 (자유롭게) = 다음에 열어도 그대로
-function myEdit(L, k, after) {
+function myEdit(L, k, after) {   // 〰 움직임 줄 (L.my) = 커브 창
   const [, nm, lo, hi, z, col] = MYL.find(r => r[0] === k), old = L.my ? L.my[k].slice() : null;
-  let vals = (L.my ? L.my[k] : new Array(MYN).fill(z)).slice(), pts = [], hand = false, sel = -1, drag = false, last = null, vlo = lo, vhi = hi;
-  const fit = () => { [vlo, vhi] = MYV(vals, lo, hi, z); };
-  const live = () => { if (!L.my) L.my = newMy(); L.my[k] = vals.map(v => +(+v).toFixed(1)); dirty(); if (after) after(); };
+  curveEdit({ nm, lo, hi, z, col, dec: 1, vals: (L.my ? L.my[k] : new Array(MYN).fill(z)).slice(), set: v => { if (!L.my) L.my = newMy(); L.my[k] = v; }, undo: () => { if (old) L.my[k] = old; else if (L.my) { L.my[k].fill(z); if (myEmpty(L.my)) L.my = null; } }, after });
+}
+function curveEdit(o) {   // 〰 커브 창 (음수 · 0 · 양수 줄 = 점 끌기 · 손으로 긋기 · 부드럽게 · 점 추가 · 빼기 · 점 개수 · 위아래만 / 자유롭게 · 도련 12-18) : o = { nm, lo, hi, z, col, dec, vals, set, undo, after, lab, sub }
+  const { nm, lo, hi, z, col, after } = o, MYN = o.vals.length, lab = o.lab || ['처음', '¼', '½', '¾', '끝'];
+  let vals = o.vals.slice(), pts = [], hand = false, sel = -1, drag = false, last = null, vlo = lo, vhi = hi;
+  const fit = () => { [vlo, vhi] = MYV(vals, lo, hi, z, o.mh || 0); };   // mh = 늘 이만큼은 보여요
+  const live = () => { o.set(vals.map(v => +(+v).toFixed(o.dec))); dirty(); if (after) after(); };
   const toPts = () => { const n = MYE.n; pts = Array.from({ length: n }, (_, i) => { const u = i / n, j = Math.round(u * MYN) % MYN; return { u, v: vals[j] }; }); sel = -1; };   // 지금 줄에서 점을 고르게 (줄은 그대로)
   const fromPts = () => { const P = pts.slice().sort((a, b) => a.u - b.u), K = P.length, at = j => { const q = P[((j % K) + K) % K]; return { u: q.u + Math.floor(j / K), v: q.v }; };   // 점을 지나는 부드러운 줄 (한 바퀴 이어져요 · 점 사이가 달라도)
     const tan = j => { const a = at(j - 1), b = at(j + 1); return (b.v - a.v) / ((b.u - a.u) || 1e-6); };
@@ -823,15 +827,15 @@ function myEdit(L, k, after) {
   const PADY = 30, LX = 90, X = u => LX + u * (big.width - LX - 16), Y = v => PADY + (1 - (v - vlo) / (vhi - vlo)) * (big.height - PADY * 2);
   big._map = (u, v) => [X(u) / big.width, Y(v) / big.height];   // 🎓 예시 구경하기 = 줄 자리 → 캔버스 비율
   function paint() { const g = big.getContext('2d'), Wd = big.width, Hd = big.height; g.clearRect(0, 0, Wd, Hd); g.font = '22px Jua, sans-serif'; g.textBaseline = 'middle';
-    for (let i = 0; i <= 4; i++) { const v = vlo + (vhi - vlo) * i / 4; g.strokeStyle = Math.abs(v - z) < 1e-9 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(LX, Y(v)); g.lineTo(Wd - 16, Y(v)); g.stroke(); g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(String(+v.toFixed(1)), LX - 10, Y(v)); }
-    g.textAlign = 'center'; ['처음', '¼', '½', '¾', '끝'].forEach((t, i) => { g.strokeStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(X(i / 4), PADY); g.lineTo(X(i / 4), Hd - PADY); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText(t, X(i / 4), Hd - 11); });
+    for (let i = 0; i <= 4; i++) { const v = vlo + (vhi - vlo) * i / 4; g.strokeStyle = Math.abs(v - z) < 1e-9 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(LX, Y(v)); g.lineTo(Wd - 16, Y(v)); g.stroke(); g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(String(+v.toFixed(o.dec > 1 ? 2 : 1)), LX - 10, Y(v)); }
+    g.textAlign = 'center'; lab.forEach((t, i) => { g.strokeStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(X(i / 4), PADY); g.lineTo(X(i / 4), Hd - PADY); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText(t, X(i / 4), Hd - 11); });
     g.save(); g.beginPath(); g.rect(LX, PADY - 14, Wd, Hd - PADY * 2 + 28); g.clip();
     g.strokeStyle = col; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(X((i + .5) / MYN), Y(v)) : g.moveTo(X((i + .5) / MYN), Y(v))); g.stroke();
     if (!hand) pts.forEach((p, i) => { g.fillStyle = i === sel ? '#ff6f9c' : '#fff'; g.strokeStyle = '#ff6f9c'; g.lineWidth = 3; g.beginPath(); g.arc(X(p.u + .5 / MYN), Y(p.v), i === sel ? 13 : 10, 0, TAU); g.fill(); g.stroke(); });
     g.restore(); const t = S.P.dur ? S.t / S.P.dur : 0; g.strokeStyle = '#ff5a7a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(t), PADY); g.lineTo(X(t), Hd - PADY); g.stroke(); }
   const cnt = h('input', { type: 'number', class: 'nb', min: 3, max: 24, step: 1, value: MYE.n, 'data-p': 'n' });
   function sync() { box.querySelectorAll('[data-t="hand"]').forEach(b => b.classList.toggle('on', hand)); box.querySelectorAll('[data-xy]').forEach(b => b.classList.toggle('on', (b.dataset.xy === '1') === MYE.xy));
-    if (document.activeElement !== cnt) cnt.value = MYE.n; out.textContent = vals.map(v => +(+v).toFixed(1)).join(', '); paint(); }
+    if (document.activeElement !== cnt) cnt.value = MYE.n; out.textContent = vals.map(v => +(+v).toFixed(o.dec)).join(', '); paint(); }
   const evp = e => { const r = big.getBoundingClientRect(); return { u: ((e.clientX - r.left) / r.width * big.width - LX) / (big.width - LX - 16), v: clamp(vlo + (1 - ((e.clientY - r.top) / r.height * big.height - PADY) / (big.height - PADY * 2)) * (vhi - vlo), lo, hi) }; };
   const near = p => { let b = -1, bd = 1e9; pts.forEach((q, i) => { const dx = (X(q.u + .5 / MYN) - X(p.u)) / big.width * big.getBoundingClientRect().width, dy = (Y(q.v) - Y(p.v)) / big.height * big.getBoundingClientRect().height, dd = MYE.xy ? Math.hypot(dx, dy) : Math.abs(dx); if (dd < bd) { bd = dd; b = i; } }); return bd < (MYE.xy ? 26 : 9999) ? b : -1; };
   const move = p => { const q = pts[sel]; q.v = p.v; if (MYE.xy) { const S2 = pts.map((o, i) => [o.u, i]).sort((a, b) => a[0] - b[0]), at = S2.findIndex(o => o[1] === sel), K = S2.length, pu = at > 0 ? S2[at - 1][0] : S2[K - 1][0] - 1, nu = at < K - 1 ? S2[at + 1][0] : S2[0][0] + 1;
@@ -842,8 +846,8 @@ function myEdit(L, k, after) {
   big.onpointerup = () => { if (drag && hand) toPts(); drag = false; last = null; fit(); sync(); };
   cnt.oninput = () => { const n = clamp(Math.round(+cnt.value || 0), 3, 24); if (n !== MYE.n && +cnt.value >= 3) { MYE.n = n; toPts(); sync(); } }; cnt.onkeydown = e => e.stopPropagation();
   const tool = (t, lb, fn) => h('button', { class: 'pill', 'data-t': t, onclick: () => { fn(); sync(); } }, lb);
-  const close = ok => { W.remove(); const li = LIVE.indexOf(paint); if (li >= 0) LIVE.splice(li, 1); if (ok) { live(); commit(); thumbsLater(); toast('〰 줄에 넣었어요'); } else { if (old) L.my[k] = old; else if (L.my) { L.my[k].fill(z); if (myEmpty(L.my)) L.my = null; } dirty(); if (after) after(); } };
-  box.append(h('div', { class: 'myed-hd' }, h('b', {}, `〰 ${nm}`), h('small', {}, `한 바퀴 동안 · ${lo} ~ ${hi}`), h('button', { class: 'myed-x', onclick: () => close(false) }, '✕')), big,
+  const close = ok => { W.remove(); const li = LIVE.indexOf(paint); if (li >= 0) LIVE.splice(li, 1); if (ok) { live(); commit(); thumbsLater(); toast('〰 줄에 넣었어요'); } else { o.undo(); dirty(); if (after) after(); } };
+  box.append(h('div', { class: 'myed-hd' }, h('b', {}, `〰 ${nm}`), h('small', {}, o.sub || `한 바퀴 동안 · ${lo} ~ ${hi}`), h('button', { class: 'myed-x', onclick: () => close(false) }, '✕')), big,
     h('div', { class: 'flex myed-tools' }, tool('hand', '✏️ 손으로 긋기', () => { hand = !hand; if (!hand) toPts(); }),
       tool('soft', '🪄 부드럽게', () => { const v = vals; vals = v.map((_, i) => (v[(i - 2 + MYN) % MYN] + 2 * v[(i - 1 + MYN) % MYN] + 3 * v[i] + 2 * v[(i + 1) % MYN] + v[(i + 2) % MYN]) / 9); live(); toPts(); }),
       tool('add', '＋ 점 추가', () => { MYE.n = Math.min(24, MYE.n + 1); toPts(); }), tool('del', '－ 점 빼기', () => { MYE.n = Math.max(3, MYE.n - 1); toPts(); })),
@@ -903,18 +907,17 @@ const S2l = (lb, o, k, a, b, st = 1, suf = '') => sl(lb, () => o[k], v => { o[k]
 
 // ── 🌊 내 휘기 한 개 ──
 function warpCtl(e, pre = '') {   // 🌊 휘기 재료 칸 (층 휘기 · 표면 안 휘기가 같이 써요)
-  const c = h('canvas', { class: 'curve wlane', width: 560, height: 112 }), x = c.getContext('2d');   // 막대 그래프 (도련 12-18 '입히기의 선으로 조절하는 것 = 📈 진하기 같은 그래프로') · 가운데 = 0 · 위 · 아래로 칠해요
-  const draw = () => { const w = c.width, hh = c.height, m = hh / 2, bw = w / MYN; x.clearRect(0, 0, w, hh);
-    e.prof.forEach((v, j) => { const top = m - v * m * .92; x.fillStyle = `hsl(${200 - j * 2},85%,${62 + Math.abs(v) * 12}%)`; x.fillRect(j * bw + 1, Math.min(top, m) - 1, bw - 2, Math.abs(top - m) + 2); });
-    x.strokeStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(0, m); x.lineTo(w, m); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '18px sans-serif'; x.fillText(e.dir === 'y' ? '왼쪽' : '위', 6, 20); x.textAlign = 'right'; x.fillText(e.dir === 'y' ? '오른쪽' : '아래', w - 6, 20); x.textAlign = 'left'; };
-  let last = null; const put = ev => { const r = c.getBoundingClientRect(), j = clamp(Math.floor((ev.clientX - r.left) / r.width * MYN), 0, MYN - 1), v = +clamp(1 - (ev.clientY - r.top) / r.height * 2, -1, 1).toFixed(3);
-    if (last) { const a = Math.min(last[0], j), b = Math.max(last[0], j); for (let q = a; q <= b; q++) e.prof[q] = a === b ? v : +(last[1] + (v - last[1]) * (q - last[0]) / (j - last[0])).toFixed(3); } else e.prof[j] = v; last = [j, v]; draw(); dirty(); };
-  c.onpointerdown = ev => { cap(c, ev); last = null; put(ev); }; c.onpointermove = ev => { if (ev.buttons) put(ev); }; c.onpointerup = () => { last = null; commit(); thumbsLater(); };
+  const c = h('canvas', { class: 'mylane wlane', width: 560, height: 80, style: 'height:56px', title: '눌러서 크게 다듬어요' }), x = c.getContext('2d');   // 〰 음수 · 0 · 양수 = 커브 (도련 12-18 '음수, 0, 양수로 해야 하는 건 커브로') · 누르면 커브 창
+  const draw = () => { const w = c.width, hh = c.height, [vl, vh] = [-1, 1], Y = v => hh - (v - vl) / (vh - vl) * hh; x.clearRect(0, 0, w, hh); x.strokeStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(w, Y(0)); x.stroke();
+    x.fillStyle = 'rgba(143,208,255,.25)'; x.strokeStyle = '#8fd0ff'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, Y(0)); e.prof.forEach((v, j) => x.lineTo((j + .5) / MYN * w, Y(v))); x.lineTo(w, Y(e.prof[0])); x.lineTo(w, Y(0)); x.closePath(); x.fill();
+    x.beginPath(); e.prof.forEach((v, j) => j ? x.lineTo((j + .5) / MYN * w, Y(v)) : x.moveTo((j + .5) / MYN * w, Y(v))); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.4)'; x.font = '18px sans-serif'; x.fillText(e.dir === 'y' ? '왼쪽' : '위', 6, 20); x.textAlign = 'right'; x.fillText(e.dir === 'y' ? '오른쪽' : '아래', w - 6, 20); x.textAlign = 'left'; };
+  c.onclick = () => { const old = e.prof.slice(); curveEdit({ nm: '🌊 ' + pre + '모양', sub: '음수 · 0 · 양수 (-1 ~ 1) · 가운데 = 그대로', lo: -1, hi: 1, z: 0, mh: 1, col: '#8fd0ff', dec: 3, vals: e.prof.slice(), lab: e.dir === 'y' ? ['왼쪽', '', '', '', '오른쪽'] : ['위', '', '', '', '아래'],
+    set: v => { e.prof.splice(0, e.prof.length, ...v); }, undo: () => { e.prof.splice(0, e.prof.length, ...old); }, after: draw }); };
   draw();
   const S2 = (lb, k, a, b, st = 1, suf = '') => sl(lb, () => e[k], v => { e[k] = v; }, a, b, st, suf);
   return [seg([['x', '↔ 옆으로 휘기'], ['y', '↕ 위아래로 휘기']], () => e.dir, v => { e.dir = v; }),
-    h('h3', {}, '📈 ' + pre + '모양 (위아래로 칠해요 · 가운데 = 0)'), c,
+    h('h3', {}, '〰 ' + pre + '모양 줄 (누르면 크게 다듬어요 · 가운데 = 0)'), c,
     h('div', { class: 'flex' }, h('button', { class: 'pill', onclick: () => { for (let s = 0; s < 2; s++) { const b = e.prof.slice(); for (let q = 0; q < MYN; q++) e.prof[q] = +((b[(q + MYN - 1) % MYN] + b[q] * 2 + b[(q + 1) % MYN]) / 4).toFixed(3); } commit(); bump(); draw(); } }, '🧽 매끈하게'),
       h('button', { class: 'pill', onclick: () => { e.prof.fill(0); commit(); bump(); draw(); } }, '🗑 비우기')),
     S2(pre + '세기', 'amp', 0, 60, .5, 'px'), sl(pre + '반복', () => e.rep, v => { e.rep = Math.round(v); }, 1, 8, 1, '번'), sl(pre + '흐르기 (루프마다)', () => e.n, v => { e.n = Math.round(v); }, -6, 6, 1, '번'),
@@ -1377,6 +1380,8 @@ const PDOTS = (d, n, say) => {   // ▦ 그림판 픽셀 칸 그림 (색마다 �
 };
 const SMO = v => ({ v: PPQ('.mlysmo'), val: v, say: `✍️ 가져올 때 매끈하게 ${v}` });
 const MYR = n => MYL.find(r => r[1] === n);
+const WARPD = (lane, f, say = '') => { const q = p => () => ROOT && ROOT.querySelector(p);   // 🌊 휘기 모양 줄 누르기 → 커브 창 ✏️ 손으로 긋기 → ✅ 넣기 (도련 12-18)
+  return [{ c: lane, say }, { c: q('.myed [data-t="hand"]'), say: '✏️ 손으로 긋기' }, { cv: q('.myed-cv'), pts: () => { const c = q('.myed-cv')(); return Array.from({ length: MYN }, (_, i) => c._map((i + .5) / MYN, f(i))); }, dt: 12, say: '' }, { c: q('.myed [data-q="ok"]'), say: '✅ 넣기' }]; };
 const TIDY = (n, f, say = '') => { const q = p => () => ROOT && ROOT.querySelector(p);   // 〰 줄 누르기 → 큰 창 ✏️ 손으로 긋기 → 줄 위를 그어요 → ✅ 넣기 (도련 12-18)
   return [{ c: LANE('#right', n), say: say || '' }, { c: q('.myed [data-t="hand"]'), say: '✏️ 손으로 긋기' }, { cv: q('.myed-cv'), pts: () => { const c = q('.myed-cv')(); return Array.from({ length: MYN }, (_, i) => c._map((i + .5) / MYN, f(i / MYN))); }, dt: 12, say: '' }, { c: q('.myed [data-q="ok"]'), say: '✅ 넣기' }]; };
 const CEX = (sc, idx, f, say = '') => ({ cv: CURVE(sc, idx), pts: () => Array.from({ length: 16 }, (_, i) => [(i + .5) / 16, clamp(1 - f(i / 15), .0005, .9995)]), dt: 20, say });
@@ -1428,7 +1433,7 @@ const TOURS = [
     { c: TAB('움직이기'), say: '🎬 움직이기 · 🔑 열쇠' }, { strip: 0, say: '필름 띠에서 0초로' }, { v: ROW('그려짐 %'), val: 0, say: '0초 = 그려짐 0% (◆ 열쇠가 생겨요)' },
     { strip: 1.4, say: '1.4초로 옮겨서' }, { v: ROW('그려짐 %'), val: 100, say: '1.4초 = 100% → 그 사이가 그려져요' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '은은한 빛' }, { col: COL('🌟 빛남'), val: '#ffc2d6', say: '' }, { v: ROW('번짐'), val: 10, say: '' },
-    { c: BT('＋ 새 휘기'), say: '🌊 내 휘기 = 손그림처럼 꼬물꼬물' }, { cv: fnd('canvas.wlane', null, '#right'), pts: () => Array.from({ length: MYN }, (_, i) => [(i + .5) / MYN, (1 - (hash(5, i) * 2 - 1) * .8) / 2]), dt: 12, say: '모양 줄을 뾰족뾰족 그어요' },
+    { c: BT('＋ 새 휘기'), say: '🌊 내 휘기 = 손그림처럼 꼬물꼬물' }, ...WARPD(fnd('canvas.wlane', null, '#right'), i => (hash(5, i) * 2 - 1) * .8, '모양 줄을 뾰족뾰족 그어요'),
     { v: ROW('세기', ITEM('내 휘기 1')), val: 1.5, say: '' }, { v: ROW('반복', ITEM('내 휘기 1')), val: 3, say: '' }, { v: ROW('뚝뚝', ITEM('내 휘기 1')), val: 10, say: '뚝뚝 10번' }, { c: CHK('뒤섞기', ITEM('내 휘기 1')), say: '🎲 뒤섞기 = 손그림처럼 꼬물꼬물' },
     { c: ADD('fx'), say: '✨ 펜 끝 반짝이' }, { c: BT('🗑 비우기'), say: '' }, ...PIXD('#right', SPR.star(), 8, '✦ 별을 그려요'),
     { c: TAB('움직이기'), say: '' }, { v: ROW('들어가요'), val: 1.4, say: '1.4초까지만 나와요' },
@@ -1504,7 +1509,7 @@ const TOURS = [
     { v: ROW('너비'), val: 230, say: '' }, { v: ROW('높이'), val: 230, say: '' }, { v: ROW('둥근 모서리'), val: 120, say: '모서리를 둥글게 = 구슬' },
     { c: TAB('입히기'), say: '🪄 내 표면 4겹' }, { c: CHK('🌑 그림자'), say: '' },
     NEWS('🎨 표면 1 = 찰랑 물결'), ...RIBSET(IT(1), ['#ff7aa6', '#c9a8ff'], '물 색'), { c: CHK('한 줄만', IT(1)), say: '한 줄 띠 = 물' }, { v: ROW('방향', IT(1)), val: 90, say: '위 → 아래' }, { v: ROW('띠 너비', IT(1)), val: 120, say: '' }, { v: ROW('띠 자리', IT(1)), val: .8, say: '아래쪽에 물을 채워요' }, { v: ROW('진하기', IT(1)), val: 70, say: '' },
-    { c: CHK('휘기 켜기', IT(1)), say: '🌊 이 표면만 휘기' }, { cv: () => { const it = IT(1)(); return it && it.querySelector('canvas.wlane'); }, pts: () => Array.from({ length: MYN }, (_, i) => [(i + .5) / MYN, (1 - Math.sin(i / MYN * TAU)) / 2]), dt: 12, say: '물결 모양 줄을 그어요' }, { v: ROW('휘기 세기', IT(1)), val: 6, say: '찰랑찰랑' }, { v: ROW('휘기 반복', IT(1)), val: 1, say: '' },
+    { c: CHK('휘기 켜기', IT(1)), say: '🌊 이 표면만 휘기' }, ...WARPD(() => { const it = IT(1)(); return it && it.querySelector('canvas.wlane'); }, i => Math.sin(i / MYN * TAU), '물결 모양 줄을 그어요'), { v: ROW('휘기 세기', IT(1)), val: 6, say: '찰랑찰랑' }, { v: ROW('휘기 반복', IT(1)), val: 1, say: '' },
     NEWS('🎨 표면 2 = 안에 뜨는 방울'), { c: BT('✏️ 무늬 그리기', IT(2)), say: '' }, ...PIXD(IT(2), RINGD(), 8, '동그라미 한 조각'),
     { c: BT('✳ 뿌리기', IT(2)), say: '' }, { v: ROW('개수', IT(2)), val: 10, say: '' }, { v: ROW('무늬 크기', IT(2)), val: 14, say: '' }, { v: ROW('방향', IT(2)), val: -90, say: '위로' }, { v: ROW('흐르기', IT(2)), val: 1, say: '보글보글 떠올라요' },
     NEWS('🎨 표면 3 = 숨쉬는 테두리 빛'), ...RIBSET(IT(3), ['#ffffff', '#ffffff'], '흰 빛'), { v: ROW('가장자리만', IT(3)), val: 10, say: '가장자리만' }, CEX(IT(3), 0, u => .35 + .65 * Math.sin(u * Math.PI), '진하기 줄을 볼록 = 숨쉬듯'),
