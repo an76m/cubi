@@ -483,7 +483,8 @@ function updCtl() {
 // ════════ 10. 아래 : 🎞 필름 띠 + 층 막대 ════════
 const TCOL = { pixel: '#f6c3d3', vector: '#dccff6', brush: '#f4c9dc', text: '#f8d6b8', image: '#c8e3f5', grad: '#f6e3ad', fx: '#c3e9dc' };
 const TSVG = { pixel: ['grid', '#f27aa0'], vector: ['pen', '#c9a8ff'], brush: ['brush', '#f4a7c0'], text: ['text', '#9fd8e6'], image: ['img', '#9fd0a0'], grad: ['grad', '#e0b0f0'], fx: ['spark', '#ffd27a'] };
-const ADDS = [['pixel', '픽셀', '칸 그림', '#fdeef3', '#e0789a'], ['vector', '선', '매끈한 선', '#f2ecfb', '#9d86cf'], ['brush', '붓', '손그림', '#fdf1e6', '#d99a5f'], ['text', '글자', '', '#eaf4f6', '#5fa3b3'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
+const MO_DRAW = false;   // ✏️ 모션 안 그리기 (픽셀 · 선 · 붓 · 글자) 없앴어요 (도련 12-17 '그림은 픽셀 · 벡터 · 모션은 움직임만') = 그림판에서 그리고 🗂️ 가져오기 (예전 작업의 그 층은 움직임 · 입히기 그대로)
+const ADDS = [['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
 function renderTimeline() {
   const F = $('#film'); F.innerHTML = ''; const D = S.P.dur;
   const strip = h('div', { class: 'strip', id: 'strip', title: '끌어서 시간 옮기기' }, h('canvas', { id: 'stripCv' }), h('div', { class: 'head', id: 'head' }));
@@ -564,6 +565,15 @@ function addLayer(k) {
   if (k === 'vector') toast('✏️ 무대 위에 바로 그려요');
   if (k === 'brush') toast('🖌 무대 위에 바로 칠해요');
 }
+function importLines(r, add) {   // ✍️ 그림판 벡터 → 선 그림 층 (펜으로 그린 것과 같은 길 : 그림판에서 그은 점 그대로 + 점 고르기 + 매끈하게 · 그려짐 % 가 돼요) + 🔤 글씨 = 글자 층 (도련 12-17)
+  let last = null; const cur = selL();
+  if (r.strokes.length) { const L = add && cur && cur.type === 'vector' ? cur : NEW.vector(), P0 = pose(L, S.t), g = 1 + Math.max(0, ...L.vec.strokes.map(q => q.g || 0));   // add = 고른 선 층에 더하기 · g = 가져온 차례 (꾸미기는 마지막에 가져온 선부터)
+    r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); let pts = resampleLine(lp, 2.5 / P0.s); pts = chaikin(pts, S.pen.smooth);
+      L.vec.strokes.push({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > 4, g }); });
+    if (L !== cur || !add) S.P.layers.push(L); last = L; }
+  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c }); L.x = t.x; L.y = t.y; S.P.layers.push(L); last = L; });
+  if (last) { S.sel = last.id; S.tab = 'make'; commit(); renderAll(); toast('✍️ 선 그대로 가져왔어요 · 🎬 그려짐 % 로 손글씨처럼 · 원래 레이어는 👁 숨겼어요'); }
+}
 function add2(L) { S.P.layers.push(L); S.sel = L.id; S.tab = 'make'; commit(); renderAll(); }
 function dupLayer(L) { const c = JSON.parse(JSON.stringify(L, (k, v) => k[0] === '_' ? undefined : v)); c.id = uid(); c.name = L.name + ' 2'; c.x += 16; c.y += 16; S.P.layers.splice(S.P.layers.indexOf(L) + 1, 0, c); S.sel = c.id; commit(); renderAll(); }
 function delLayer(L) { const i = S.P.layers.indexOf(L); S.P.layers.splice(i, 1); OWN.delete(L.id); if (S.sel === L.id) S.sel = S.P.layers.length ? S.P.layers[Math.max(0, i - 1)].id : null; commit(); renderAll(); toast('🗑 층을 지웠어요 (↶ 뒤로로 되살려요)'); }
@@ -627,36 +637,22 @@ function pixEditor(G, onAny, px = 300) {
 
 // ── 🧸 ① 그리기 ──
 function makePanel(R, L) {
-  if (L.type === 'pixel') {
-    const G = L.px; R.append(card('🎨 픽셀 그리기', '오른쪽 단추 = 지우개', ...pixTools(G, bump), pixEditor(G, bump),
-      h('h3', {}, '칸 수'), seg([[8, '8×8'], [16, '16×16'], [32, '32×32'], [64, '64×64']], () => G.w, v => { resample(G, v); }),
-      note('칸 수를 바꿔도 그린 그림은 그대로 늘리거나 줄여요.'),
-      h('button', { class: 'big soft', onclick: () => pickImage(N => { const s0 = L.s; L.img = N.img; L.type = 'image'; toPixel(L, G.w, s0); }) }, '🖼 그림을 가져와 이 칸에 픽셀로')));
-  }
-  if (L.type === 'vector') {
-    const P = S.pen;
-    R.append(card('✏️ 선 그리기', '무대 위에 바로 그려요',
-      seg([['pen', '✏️ 펜'], ['erase', '🧽 선 지우개'], ['move', '✋ 옮기기']], () => P.tool, v => { P.tool = v; }),
-      h('div', { class: 'pal' }, ...PAL.map(c => { const i = h('i', { class: P.c === c ? 'on' : '', title: c, style: `background:${c}` }); i.onclick = () => { P.c = c; renderPanel(); }; return i; }), colr(() => P.c, v => { P.c = v; })),
-      sl('굵기', () => P.w, v => { P.w = v; }, 0, 40, .5, 'px'),
-      sl('매끈하게', () => P.smooth, v => { P.smooth = v; }, 0, 4),
-      chk('끝을 이어 닫기 (모양 만들기)', () => P.close, v => { P.close = v; }, true),
-      P.close ? h('div', { class: 'flex' }, chk('안쪽 칠하기', () => P.fillOn, v => { P.fillOn = v; }), colr(() => P.fill, v => { P.fill = v; })) : null,
-      h('div', { class: 'flex' }, h('span', { class: 'hint' }, `선 ${L.vec.strokes.length}개`), h('span', { class: 'sp' }),
-        h('button', { class: 'pill', disabled: !L.vec.strokes.length, onclick: () => { L.vec.strokes.pop(); commit(); bump(); renderPanel(); } }, '↩ 마지막 선'),
-        h('button', { class: 'pill', disabled: !L.vec.strokes.length, onclick: () => { L.vec.strokes.forEach(s => { s.c = P.c; s.w = P.w; if (s.z) s.f = P.fillOn ? P.fill : s.f; }); commit(); bump(); } }, '🎨 모든 선에 지금 색')),
+  if (L.type === 'pixel') R.append(card('▦ 칸 그림', '그림판에서 가져온 칸', note('칸을 고치려면 그림판 <b>픽셀 ▦ 칸 그림</b>에서 고쳐서 🗂️ 다시 가져와요.')));
+  if (L.type === 'vector') { const ST = L.vec.strokes, g = Math.max(0, ...ST.map(q => q.g || 0)), tgt = () => S.lineAll ? ST : ST.filter(q => (q.g || 0) === g), f0 = tgt()[0] || {}, each = fn => tgt().forEach(fn);   // 🎨 선 꾸미기 = 색 · 굵기 · 닫기 · 칠 (그리기는 그림판 · 도련 12-17)
+    R.append(card('✍️ 선 꾸미기', '그림판 벡터에서 가져온 선', seg([[false, '마지막에 가져온 선'], [true, '모든 선']], () => !!S.lineAll, v => { S.lineAll = v; }),
+      h('div', { class: 'pal' }, ...PAL.map(c => { const i = h('i', { class: f0.c === c ? 'on' : '', title: c, style: `background:${c}` }); i.onclick = () => { each(q => { q.c = c; }); commit(); dirty(); renderPanel(); }; return i; }), colr(() => f0.c || '#e2457b', v => each(q => { q.c = v; }))),
+      sl('굵기', () => f0.w || 0, v => each(q => { q.w = v; }), 0, 40, .5, 'px'),
+      chk('끝을 이어 닫기 (모양 만들기)', () => !!f0.z, v => each(q => { q.z = v && q.p.length > 4; if (!q.z) q.f = ''; }), true),
+      f0.z ? h('div', { class: 'flex' }, chk('안쪽 칠하기', () => !!f0.f, v => each(q => { q.f = v ? S.pen.fill : ''; })), colr(() => f0.f || S.pen.fill, v => { S.pen.fill = v; each(q => { if (q.f) q.f = v; }); })) : null,
+      h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 벡터에서 (🗂️ 다시 가져와요)`),
       h('h3', {}, '✍️ 그려지는 순서'), seg([[true, '한 줄씩 차례로'], [false, '한꺼번에']], () => L.vec.seq, v => { L.vec.seq = v; }),
-      note('🎬 움직이기의 <b>그려짐 %</b> 열쇠나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.')));
-  }
-  if (L.type === 'text') {
-    const T = L.txt, ta = h('textarea', {}, T.s); ta.oninput = () => { T.s = ta.value || ' '; bump(); }; ta.onchange = () => commit(); ta.onkeydown = e => e.stopPropagation();
-    R.append(card('🔤 글자', '', ta, seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
-      sl('크기', () => T.size, v => { T.size = v; }, 12, 200, 1, 'px'), h('div', { class: 'flex' }, '색', colr(() => T.c, v => { T.c = v; }), chk('굵게', () => T.b, v => { T.b = v; }))));
-  }
+      note('🎬 움직이기의 <b>그려짐 %</b> 열쇠나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
+  if (L.type === 'text') { const T = L.txt;   // 🔤 글자 꾸미기 = 글꼴 · 크기 · 색 · 굵게 (글자는 그림판 벡터 🔤 글씨에서 · 도련 12-17)
+    R.append(card('🔤 글자 꾸미기', '그림판 벡터 글씨에서 가져온 글자', h('div', { class: 'hint' }, `“${T.s}” · 글자는 그림판 벡터 🔤 글씨에서 고쳐서 🗂️ 다시 가져와요`), seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
+      sl('크기', () => T.size, v => { T.size = v; }, 12, 200, 1, 'px'), h('div', { class: 'flex' }, '색', colr(() => T.c, v => { T.c = v; }), chk('굵게', () => T.b, v => { T.b = v; })))); }
   if (L.type === 'image') {
     R.append(card('🖼 가져온 그림', '그림판 그림 · PNG · SVG', h('div', { style: 'text-align:center' }, h('img', { src: L.img.src, style: 'max-width:100%;max-height:160px;border-radius:12px;background:#f6eef2' })),
       h('button', { class: 'big soft', onclick: () => pickImage(N => { L.img = N.img; commit(); renderAll(); }) }, '🔁 다른 그림으로 바꾸기'),
-      h('h3', {}, '👾 픽셀로 바꾸기 (칸마다 고치기)'), h('div', { class: 'seg' }, ...[16, 32, 64].map(n => h('button', { onclick: () => toPixel(L, n) }, n + '칸'))),
       note('붙여넣기 (Ctrl+V) · 무대에 끌어다 놓기로도 가져와요.')));
   }
   if (L.type === 'grad') { const G = L.gr;
@@ -664,11 +660,7 @@ function makePanel(R, L) {
       G.kind === 'linear' ? sl('방향', () => G.ang, v => { G.ang = v; }, 0, 360, 1, '°') : null, sl('흐르기 (루프마다)', () => G.n, v => { G.n = Math.round(v); }, -6, 6, 1, '번'),
       sl('너비', () => G.w, v => { G.w = v; }, 10, 700, 1, 'px'), sl('높이', () => G.h, v => { G.h = v; }, 10, 700, 1, 'px'), sl('둥근 모서리', () => G.r, v => { G.r = v; }, 0, 350, 1, 'px'),
       note('그라데이션 위 층에서 ✂️ 를 켜면 그 층만 이 그라데이션 모양 안에 보여요. 반대로 이 층에 ✂️ 를 켜면 아래 그림에 색이 입혀져요.'))); }
-  if (L.type === 'brush') { const B = S.bru;
-    R.append(card('🖌 붓 그림', '무대 위에 바로 그려요', seg([['brush', '🖌 붓'], ['erase', '🧽 지우개'], ['move', '✋ 옮기기']], () => B.tool, v => { B.tool = v; }),
-      h('div', { class: 'pal' }, ...PAL.map(c => { const i = h('i', { class: B.c === c ? 'on' : '', title: c, style: `background:${c}` }); i.onclick = () => { B.c = c; renderPanel(); }; return i; }), colr(() => B.c, v => { B.c = v; })),
-      sl('붓 크기', () => B.size, v => { B.size = v; }, 1, 80, 1, 'px'), sl('부드럽게', () => B.soft, v => { B.soft = v; }, 0, 100, 1, '%'),
-      h('button', { class: 'pill', onclick: () => { L.br.src = ''; BRC.delete(L.id); commit(); bump(); } }, '🗑 다 지우기'))); }
+  if (L.type === 'brush') R.append(card('🖌 붓 그림', '예전에 그린 붓 그림', note('붓 그림은 이제 그림판 <b>픽셀</b>에서 그려서 🗂️ 가져와요.')));
   if (L.type === 'fx') fxMake(R, L);
   if (L.type !== 'fx') { const sc = L.scat;
     R.append(card('✨ 복제 · 산란', '같은 그림을 여러 자리에', sl('개수', () => sc.n, v => { sc.n = Math.round(v); }, 1, 60, 1, '개'),
@@ -969,7 +961,7 @@ function drawOver() {
   if (drag && drag.k === 'fly') { x.save(); x.lineCap = 'round'; x.strokeStyle = '#c9a8ff'; x.lineWidth = 3 * k; x.setLineDash([7 * k, 5 * k]); x.beginPath(); tracePath(x, drag.sp, false); x.stroke(); x.restore(); }
   if (drag && (drag.k === 'pen' || drag.k === 'path')) { x.save(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = drag.k === 'pen' ? S.pen.c : '#7fdcc0'; x.lineWidth = drag.k === 'pen' ? Math.max(1, S.pen.w) : 3 * k; if (drag.k === 'path') x.setLineDash([6 * k, 5 * k]); x.beginPath(); tracePath(x, drag.sp, false); x.stroke(); x.restore(); }
 }
-function tipNow() { const L = selL(); if (drag && drag.k === 'lrec') return '🔦 빛 길 녹화 중 · 손을 떼면 끝'; if (S.ltRec && S.tab === 'look') return '🔦 무대를 잡고 움직이면 빛 길이 녹화돼요'; if (drag && drag.k === 'rec') return '🔴 녹화 중 · 손을 떼면 끝'; if (S.recArm && S.tab === 'move' && L) return '⏺ 무대를 잡고 움직이면 녹화돼요'; if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look') return { brush: '🖌 나오는 곳을 칠해요', erase: '🧽 칠한 곳을 지워요', fly: '〰 알갱이가 날아갈 길을 그려요' }[S.ftool]; if (L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move') return S.bru.tool === 'brush' ? '🖌 무대 위에 칠해요' : '🧽 지울 곳을 문질러요'; return S.pathArm ? '✏️ 무대에 길을 그려요 (손을 떼면 줄에 적혀요)' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') ? '✏️ 무대 위에 그려요 · 옮기려면 ✋' : (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') ? '🧽 지울 선을 눌러요' : ''; }
+function tipNow() { const L = selL(); if (drag && drag.k === 'lrec') return '🔦 빛 길 녹화 중 · 손을 떼면 끝'; if (S.ltRec && S.tab === 'look') return '🔦 무대를 잡고 움직이면 빛 길이 녹화돼요'; if (drag && drag.k === 'rec') return '🔴 녹화 중 · 손을 떼면 끝'; if (S.recArm && S.tab === 'move' && L) return '⏺ 무대를 잡고 움직이면 녹화돼요'; if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look') return { brush: '🖌 나오는 곳을 칠해요', erase: '🧽 칠한 곳을 지워요', fly: '〰 알갱이가 날아갈 길을 그려요' }[S.ftool]; if (MO_DRAW && L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move') return S.bru.tool === 'brush' ? '🖌 무대 위에 칠해요' : '🧽 지울 곳을 문질러요'; return S.pathArm ? '✏️ 무대에 길을 그려요 (손을 떼면 줄에 적혀요)' : (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') ? '✏️ 무대 위에 그려요 · 옮기려면 ✋' : (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') ? '🧽 지울 선을 눌러요' : ''; }
 function toLocal(L, p) { const P = pose(L, S.t), c = Math.cos(-P.r * RAD), s = Math.sin(-P.r * RAD), dx = p.x - P.x, dy = p.y - P.y; return [(dx * c - dy * s) / (P.s * P.sx || 1), (dx * s + dy * c) / (P.s * P.sy || 1)]; }
 function resampleLine(p, step) { if (p.length < 4) return p.slice(); const o = [p[0], p[1]]; let lx = p[0], ly = p[1]; for (let i = 2; i < p.length; i += 2) { const d = Math.hypot(p[i] - lx, p[i + 1] - ly); if (d >= step) { o.push(p[i], p[i + 1]); lx = p[i]; ly = p[i + 1]; } } if (o[o.length - 2] !== p[p.length - 2]) o.push(p[p.length - 2], p[p.length - 1]); return o; }
 function chaikin(p, n) { for (let r = 0; r < n; r++) { if (p.length < 6) break; const o = [p[0], p[1]]; for (let i = 0; i < p.length - 2; i += 2) o.push(.75 * p[i] + .25 * p[i + 2], .75 * p[i + 1] + .25 * p[i + 3], .25 * p[i] + .75 * p[i + 2], .25 * p[i + 1] + .75 * p[i + 3]); o.push(p[p.length - 2], p[p.length - 1]); p = o; } return p; }
@@ -992,12 +984,12 @@ OVC.onpointerdown = e => {
     drag = { k: 'rec', L, px: p.x, py: p.y, sx: p.x, sy: p.y, cx: P.x, cy: P.y, a0: Math.atan2(p.y - P.y, p.x - P.x), o: Object.fromEntries(MYL.map(([k]) => [k, myAt(m[k], S.t)])), done: new Set(), tr: [p.x, p.y], keys: REC.find(r => r[0] === S.recK)[2] };
     $('#stage').classList.add('rec'); return; }
   if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look' && L.vis) { S.play = false; updCtl(); if (S.ftool === 'fly') { drag = { k: 'fly', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; } drag = { k: 'cell', L }; paintCells(L, p); return; }
-  if (L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move' && !L.lock) { drag = { k: 'brush', L, last: toLocal(L, p) }; brushTo(L, drag.last, drag.last); return; }
+  if (MO_DRAW && L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move' && !L.lock) { drag = { k: 'brush', L, last: toLocal(L, p) }; brushTo(L, drag.last, drag.last); return; }
   if (S.pathArm && L) { S.play = false; updCtl(); drag = { k: 'path', sp: [p.x, p.y] }; return; }
   if (L && L.vis && S.showPath) { const { P, list } = handles(L); const hd = list.find(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k);
     if (hd) { drag = { k: 'h', h: hd.id, e: hd.e, L, P, last: p, s0: keyVal(L, 's', S.t), r0: keyVal(L, 'r', S.t), d0: Math.hypot(p.x - P.x, p.y - P.y) || 1, a0: Math.atan2(p.y - P.y, p.x - P.x) }; return; } }
-  if (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') { drag = { k: 'pen', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; }
-  if (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') { const q = toLocal(L, p), P = pose(L, S.t), ST = L.vec.strokes;
+  if (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') { drag = { k: 'pen', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; }
+  if (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') { const q = toLocal(L, p), P = pose(L, S.t), ST = L.vec.strokes;
     for (let i = ST.length - 1; i >= 0; i--) { const s = ST[i], r = s.w / 2 + 6 / P.s; for (let j = 0; j < s.p.length; j += 2) if (Math.hypot(s.p[j] - q[0], s.p[j + 1] - q[1]) < r) { ST.splice(i, 1); commit(); bump(); renderPanel(); return; } } return; }
   const hit = pickLayer(p); let T = hit;
   if (!T && L && L.type !== 'fx' && inPoly(corners(L, pose(L, S.t)), p)) T = L;
@@ -1011,7 +1003,7 @@ OVC.onpointermove = e => {
   if (drag && drag.k === 'cell') { paintCells(drag.L, p); return; }
   if (drag && drag.k === 'fly') { drag.sp.push(p.x, p.y); drag.lp.push(...toLocal(drag.L, p)); dirty(); return; }
   if (drag && drag.k === 'brush') { const q = toLocal(drag.L, p); brushTo(drag.L, drag.last, q); drag.last = q; return; }
-  if (!drag) { const L = selL(), k = cssK(); let cur = S.pathArm || (L && L.type === 'vector' && S.tab === 'make' && S.pen.tool !== 'move') ? 'crosshair' : 'default';
+  if (!drag) { const L = selL(), k = cssK(); let cur = S.pathArm || (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool !== 'move') ? 'crosshair' : 'default';
     if (L && S.showPath && !S.pathArm && handles(L).list.some(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k)) cur = 'grab'; else if (cur === 'default' && pickLayer(p)) cur = 'move'; OVC.style.cursor = cur; return; }
   if (drag.k === 'pen') { drag.sp.push(p.x, p.y); drag.lp.push(...toLocal(drag.L, p)); dirty(); return; }
   if (drag.k === 'path') { drag.sp.push(p.x, p.y); dirty(); return; }
@@ -1149,11 +1141,14 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 그림으로' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 그림으로…</option>` + A.map(l => `<option value="${l.id}">${l.name.replace(/[<&"]/g, '')} (${l.kind})</option>`).join(''); sel.title = A.length ? '그 레이어의 지금 모습을 가져와 움직여요' : '먼저 픽셀 · 벡터로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
-  sel.onfocus = sel.onpointerdown = fill; fill();
-  sel.onchange = async () => { const id = sel.value; sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
+  const sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 그림으로' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 가져오기…</option>` + A.map(l => (l.how || [['pic', '그림으로']]).concat(l.how && l.how[0][0] === 'line' && selL() && selL().type === 'vector' ? [['add', '✍️ 고른 선 층에 더하기']] : []).map(([w, n]) => `<option value="${l.id}|${w}">${l.name.replace(/[<&"]/g, '')} (${l.kind}) · ${n}</option>`).join('')).join(''); sel.title = A.length ? '그림판에서 그린 것을 가져와 움직여요' : '먼저 픽셀 · 벡터로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
+  sel.onfocus = sel.onpointerdown = fill; sel._fill = fill; fill();
+  const smo = h('input', { type: 'range', class: 'mlysmo', min: 0, max: 4, step: 1, value: S.pen.smooth, 'aria-label': '선 매끈하게', oninput: e => { S.pen.smooth = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; } });
+  sel.onchange = async () => { const [id, how] = sel.value.split('|'); sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id, how === 'add' ? 'line' : how); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
+    if (r.kind === 'line') { importLines(r, how === 'add'); return; }
+    if (r.kind === 'dot') { const L = NEW.pixel(r.n); L.px.d = r.d.slice(); L.x = r.x; L.y = r.y; L.s = r.s; add2(L); toast('▦ 칸 그림 그대로 가져왔어요 · 원래 레이어는 👁 숨겼어요'); return; }
     const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.name = r.name; add2(L); toast('🗂️ 그 레이어의 지금 모습을 가져왔어요 · 원래 레이어는 👁 숨겼어요 (두 번 보이지 않게)'); };
-  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel));   // 🎨 픽셀 · ✒️ 벡터로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
+  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel), h('label', { class: 'row mlysm' }, '✍️ 선 매끈하게', smo, h('b', {}, String(S.pen.smooth))));   // 🎨 픽셀 · ✒️ 벡터로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '픽셀 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
@@ -1227,7 +1222,8 @@ window.moApp = {                                                               /
     fit(); },
   undo() { undo(); }, redo() { redo(); },
   // 🎬 그림판 모션 레이어 (1822) : load = 그 레이어 모션 열기 · get = 지금 모션 · render = 한 장면 그림 (저장 · 종이 위 모습) · still = 종이에 보일 장면 시각 · list = 왼쪽 모션 스티커 목록
-  load(p) { let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
+  load(p) { if (typeof TR !== 'undefined' && TR.on) { renderAll(); return; }   // 🎓 구경하는 중 = 연습 작업 그대로 (그림판 다녀와도 · 12-17)
+    let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
     S.P = P; lastSnap = snap(); S.hist = []; S.fut = []; S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; S.recArm = false; renderAll(); },
   get() { return snap(); },
   render(p, t, size, ws, cx, cy) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
@@ -1317,6 +1313,23 @@ const PIXD = (sc, d, n, say = '') => { const st = [{ c: BT('✏️ 펜', sc), sa
   cols.forEach(c => { st.push({ col: IN(sc, '.pal input[type=color]'), val: c, say: '' });
     for (let j = 0; j < n; j++) for (let i = 0; i < n;) { if (d[j * n + i] === c) { let e = i; while (e + 1 < n && d[j * n + e + 1] === c) e++; st.push({ cv: PGI(sc), pts: cellPts(e > i ? [[i, j], [e, j]] : [[i, j]], n), dt: 25, say: '' }); i = e + 1; } else i++; } });
   return st; };
+/* 🎨 그림판에서 그리고 🗂️ 가져오기 (도련 12-17 '그림은 픽셀 · 벡터 · 모션은 말 그대로 모션만' · 예시 결과는 예전과 같아요 · tests/t_motourcmp.py) */
+const PPQ = q => () => document.querySelector(q);
+const PMODE = (m, say) => ({ c: PPQ(`#ppBarX [data-m="${m}"]`), say: say || '' }), PLAYER = (t, say) => ({ c: PPQ(`#tbWsR [data-l="${t}"]`), say: say || '' }), PTOOL = (t, say) => ({ c: PPQ(`#ppTools [data-t="${t}"]`), say: say || '' });
+const PCOLOR = (c, say) => ({ col: PPQ('#ppColIn'), val: c, say: say || '' });
+const PDRAW = (pts, say, dt) => ({ cv: PPQ('#ppCv'), pts: () => (typeof pts === 'function' ? pts() : pts).map(([x, y]) => ppMoMap().px(x, y)), dt: dt || 14, say: say || '' });   // 모션 자리 → 그림판 종이 (가져오면 같은 자리)
+const IMP = (how, kind, say) => ({ pick: PPQ('.mlysel'), opt: () => { const l = (window.ppMoPics ? ppMoPics() : []).find(x => x.kind === kind); return l ? l.id + '|' + how : ''; }, say: say || '' });
+const MOBACK = { c: PPQ('#ppBarX [data-m="mo"]'), say: '🎬 다시 모션으로' };
+const PLINE = (pts, say, dt, c) => [PMODE('vec', '✒️ 그림판 벡터에서 그려요'), PLAYER('vec', '＋ 벡터 레이어'), PCOLOR(c || '#e2457b', '선 색'), PTOOL('curve', '〰️ 곡선'), PDRAW(pts, say, dt), MOBACK];   // 〰️ 그은 점 그대로 → ✍️ 선 그대로 가져오기
+const PTEXT = (t, say) => [PMODE('vec', '✒️ 그림판 벡터에서 글씨를 써요'), PLAYER('vec', '＋ 벡터 레이어'), PTOOL('vtext', say || '🔤 글씨'), { cv: PPQ('#ppCv'), pts: () => { const q = ppMoMap().px(200, 230); return [q, q]; }, say: '' }, { txt: PPQ('.pp-tin'), val: t, say: '' }, { key: PPQ('.pp-tin'), k: 'Enter', say: '' }, MOBACK, IMP('line', '벡터', '🗂️ 글씨를 글자로 가져와요')];
+const PDOTS = (d, n, say) => {   // ▦ 그림판 픽셀 칸 그림 (색마다 · 줄마다 이어서 칠해요) → ▦ 칸 그대로 가져오기
+  const st = [PMODE('px', '🎨 그림판 픽셀에서 그려요'), PLAYER('px', '＋ 픽셀 레이어'), PTOOL('dot', say), { c: PPQ(`#ppOpt [data-dotn="${n}"]`), say: `${n}칸` }];
+  [...new Set(d.filter(Boolean))].forEach(c => { st.push(PCOLOR(c));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (d[j * n + i] !== c || (i && d[j * n + i - 1] === c)) continue; let e = i; while (e + 1 < n && d[j * n + e + 1] === c) e++; const a = i, b = e, jj = j;
+      st.push({ cv: PPQ('#ppCv'), pts: () => { const G = ppDotBox(), M = ppMoMap(), o = []; for (let q = a; q <= b; q++) o.push([(G.x0 + (q + .5) * G.cs) / M.W, (G.y0 + (jj + .5) * G.cs) / M.H]); if (o.length < 2) o.push(o[0]); return o; }, dt: 30, say: '' }); } });
+  return st.concat([MOBACK, IMP('dot', '픽셀', '🗂️ ▦ 칸 그대로 가져와요')]);
+};
+const SMO = v => ({ v: PPQ('.mlysmo'), val: v, say: `✍️ 가져올 때 매끈하게 ${v}` });
 const MYR = n => MYL.find(r => r[1] === n);
 const TIDY = (n, f, say = '') => ({ cv: LANE('#right', n), pts: () => { const r = MYR(n), lo = r[2], hi = r[3]; return Array.from({ length: MYN }, (_, i) => [(i + .5) / MYN, clamp((hi - f(i / MYN)) / (hi - lo), .0005, .9995)]); }, dt: 12, say });
 const CEX = (sc, idx, f, say = '') => ({ cv: CURVE(sc, idx), pts: () => Array.from({ length: 16 }, (_, i) => [(i + .5) / 16, clamp(1 - f(i / 15), .0005, .9995)]), dt: 20, say });
@@ -1330,10 +1343,9 @@ const RINGD = () => fromRows(['..www...', '.w...w..', 'w.....w.', 'w.....w.', 'w
 const TOURS = [
   { k: 'heart', d: '펜으로 그린 하트 + 그림자 + 내 표면 (지나가는 띠 · 직접 그린 반짝이) · 나타날 때 크기 줄 = 톡 · 🍮 말랑 녹화 · 고리에서 펑 터지는 하트 알갱이', s: [
     DUR(1.6), { c: BG('크림'), say: '밝은 바탕' },
-    { c: ADD('vector'), say: '✏️ 선 그림 층을 만들어요' },
+    ...PLINE(() => HEART_ST(1), '하트를 한 번에 그어요'), IMP('line', '벡터', '🗂️ ✍️ 선 그대로 가져와요'),
     { c: PALC('#ffffff'), say: '선 색 = 흰색' }, { v: ROW('굵기'), val: 7, say: '굵기 7' },
     { c: CHK('끝을 이어 닫기'), say: '닫힌 모양으로' }, { c: CHK('안쪽 칠하기'), say: '안쪽도 칠해요' }, { col: COL('안쪽 칠하기'), val: '#ff7aa6', say: '안쪽 = 분홍' },
-    { st: () => HEART_ST(1), dt: 14, say: '무대에 하트를 한 번에 그려요' },
     { c: TAB('움직이기'), say: '🎬 움직이기' }, { v: ROW('크기 %'), val: 130, say: '크기 130%' }, { v: ROW('세로'), val: 262, say: '' },
     { c: TAB('입히기'), say: '🎨 입히기' }, { c: CHK('🌑 그림자'), say: '그림자' },
     ...SHINE_ST(1), ...GLIT_ST(2, 14),
@@ -1349,9 +1361,9 @@ const TOURS = [
     PLAY, { say: '💗 하트 톡 완성!' }] },
   { k: 'bear', d: '16칸 픽셀로 곰돌이를 한 칸씩 · 테두리 · 그림자 · 둥실 · 살랑 녹화 · 아래에서 떠오르는 비눗방울 (그린 방울 · 색 리본 · 홀로)', s: [
     DUR(3), { c: BG('크림'), say: '밝은 바탕' },
-    { c: ADD('pixel'), say: '🎨 픽셀 그림 층 (16칸)' }, ...PIXD('#right', fromRows(BEAR, { k: '#6b3a4a', b: '#e0a878', p: '#ff9bb9', l: '#fbe3c6' }), 16, '곰돌이를 한 칸씩 칠해요'),
+    ...PDOTS(fromRows(BEAR, { k: '#6b3a4a', b: '#e0a878', p: '#ff9bb9', l: '#fbe3c6' }), 16, '▦ 16칸 곰돌이를 한 칸씩 칠해요'),
     { c: TAB('입히기'), say: '' }, { c: CHK('🖊 테두리'), say: '흰 테두리 = 스티커처럼' }, { c: CHK('🌑 그림자'), say: '살짝 그림자' },
-    { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 105, say: '' }, { v: ROW('세로'), val: 236, say: '' },
+    { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 105, say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 236, say: '' },
     ...RECS('🖐 옮기기', u => [256, 300 - 16 * Math.sin(u * TAU * 2)], 3, '🎬 둥실 움직임을 녹화해요'), TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => -8 * Math.sin(TAU * 2 * u), ''),
     ...RECS('↻ 돌리기', u => { const a = (-90 + 4 * Math.sin((u + .25) * TAU)) * RAD; return [256 + 110 * Math.cos(a), 236 + 110 * Math.sin(a)]; }, 3, '🎬 살랑 = 돌리기 녹화'), TIDY('↻ 돌기', u => 4 * Math.sin(TAU * (u + .25)), ''),
     { c: ADD('fx'), say: '✨ 비눗방울 알갱이' }, { c: BT('🗑 비우기'), say: '' }, ...PIXD('#right', RINGD(), 8, '○ 방울을 그려요'),
@@ -1365,8 +1377,7 @@ const TOURS = [
     PLAY, { say: '🫧 비눗방울 곰돌이 완성!' }] },
   { k: 'hand', d: '펜으로 하트 · 그려짐 % 열쇠 두 개 = 손글씨 · 🌊 내 휘기 (뾰족 줄 · 뚝뚝 · 뒤섞기) = 꼬물꼬물 · ✏️ 길 그리기로 펜 끝 반짝이', s: [
     { c: BG('공책'), say: '공책 바탕' }, DUR(2.2),
-    { c: ADD('vector'), say: '✏️ 선 그림 층' }, { c: PALC('#e2457b'), say: '' }, { v: ROW('굵기'), val: 6, say: '' },
-    { st: () => HEART_ST(1.7), dt: 18, say: '무대에 하트를 한 번에 그려요' },
+    ...PLINE(() => HEART_ST(1.7), '하트를 한 번에 그어요', 18), IMP('line', '벡터', '🗂️ ✍️ 선 그대로 가져와요'), { c: PALC('#e2457b'), say: '' }, { v: ROW('굵기'), val: 6, say: '' },
     { c: TAB('움직이기'), say: '🎬 움직이기 · 🔑 열쇠' }, { strip: 0, say: '필름 띠에서 0초로' }, { v: ROW('그려짐 %'), val: 0, say: '0초 = 그려짐 0% (◆ 열쇠가 생겨요)' },
     { strip: 1.4, say: '1.4초로 옮겨서' }, { v: ROW('그려짐 %'), val: 100, say: '1.4초 = 100% → 그 사이가 그려져요' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '은은한 빛' }, { col: COL('🌟 빛남'), val: '#ffc2d6', say: '' }, { v: ROW('번짐'), val: 10, say: '' },
@@ -1379,11 +1390,11 @@ const TOURS = [
     { c: TAB('입히기'), say: '' }, ...RIBSET('#right', ['#ffd84a', '#ff7aa6'], '🎨 노랑 → 분홍'), { v: ROW('크기'), val: .9, say: '' }, CEX('#right', 1, u => 1 - u * u, '📈 진하기 = 점점 사라지게'),
     PLAY, { say: '✍️ 손글씨 하트 완성!' }] },
   { k: 'holo', d: '글자 + 테두리 + 그림자 + 내 표면 세 겹 (무지개 띠 흐르기 · 지나가는 띠 · 직접 그린 반짝이) · 쑥 나타나기 · 둥실 녹화 · 둘레에 반짝 별', s: [
-    DUR(2.4), { c: BG('밤'), say: '밤 바탕' }, { c: ADD('text'), say: '🔤 글자 층' },
-    { txt: fnd('textarea', null, '#right'), val: '말랑', say: '' }, { v: ROW('크기'), val: 120, say: '크게' }, { col: COL('색'), val: '#ffd1e1', say: '연분홍' },
+    DUR(2.4), { c: BG('밤'), say: '밤 바탕' }, ...PTEXT('말랑', '🔤 글씨 = 말랑'),
+    { v: ROW('크기'), val: 120, say: '크게' }, { col: COL('색'), val: '#ffd1e1', say: '연분홍' },
     { c: TAB('입히기'), say: '🎨 입히기' }, { c: CHK('🖊 테두리'), say: '흰 테두리' }, { v: ROW('테두리 굵기'), val: 9, say: '' }, { c: CHK('🌑 그림자'), say: '' },
     ...HOLO_ST(1, 50, 'overlay'), ...SHINE_ST(2), ...GLIT_ST(3, 30),
-    { c: TAB('움직이기'), say: '' }, { v: ROW('세로'), val: 250, say: '' }, { c: CHK('나타날 때 줄 만들기'), say: '' }, { cv: LANE('#right', '🔍 크기 %'), pts: () => lanePts(u => 100 * EASE.out(u), 0, 160), say: '크기 줄 = 0 → 100 = 쑥' },
+    { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 250, say: '' }, { c: CHK('나타날 때 줄 만들기'), say: '' }, { cv: LANE('#right', '🔍 크기 %'), pts: () => lanePts(u => 100 * EASE.out(u), 0, 160), say: '크기 줄 = 0 → 100 = 쑥' },
     ...RECS('🖐 옮기기', u => [256, 280 - 12 * Math.sin(u * TAU)], 2.4, '🎬 둥실 녹화'), TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => -8 * Math.sin(TAU * u), ''),
     { c: ADD('fx'), say: '✨ 둘레에 반짝 별' }, { c: BT('🗑 비우기'), say: '' }, ...PIXD('#right', SPR.star(), 8, '✦ 별을 그려요'),
     { c: BT('▭ 네모'), say: '나오는 곳 = 네모' }, { v: ROW('나오는 곳 크기'), val: 150, say: '' },
@@ -1392,13 +1403,13 @@ const TOURS = [
     PLAY, { say: '🌈 홀로 글자 스티커 완성!' }] },
   { k: 'snow', d: '펜으로 그린 달 + 빛남 · 손글씨 글자 + 빛 더하기 (네온) · 둥실 녹화 · ❄ 눈송이를 그려 위 선에서 살랑살랑 떨어뜨리기', s: [
     DUR(4), { c: BG('밤'), say: '밤 바탕' },
-    { c: ADD('vector'), say: '🌙 달 = 선 그림' }, { c: CHK('끝을 이어 닫기'), say: '' }, { c: CHK('안쪽 칠하기'), say: '' }, { col: COL('안쪽 칠하기'), val: '#ffe27a', say: '노랑' }, { v: ROW('굵기'), val: 0, say: '선은 없이' },
-    { st: () => ring16(256, 256, 60, 40), dt: 14, say: '무대에 동그라미를 그려요' },
+    ...PLINE(() => ring16(256, 256, 60, 40), '🌙 동그라미를 그어요'), IMP('line', '벡터', '🗂️ ✍️ 선 그대로 = 달'),
+    { c: CHK('끝을 이어 닫기'), say: '' }, { c: CHK('안쪽 칠하기'), say: '' }, { col: COL('안쪽 칠하기'), val: '#ffe27a', say: '노랑' }, { v: ROW('굵기'), val: 0, say: '선은 없이' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 400, say: '오른쪽 위로' }, { v: ROW('세로'), val: 104, say: '' }, { v: ROW('크기 %'), val: 45, say: '' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '달빛' }, { col: COL('🌟 빛남'), val: '#fff3b0', say: '' }, { v: ROW('번짐'), val: 22, say: '' },
-    { c: ADD('text'), say: '🔤 글자' }, { txt: fnd('textarea', null, '#right'), val: '포근포근', say: '' }, { c: BT('손글씨'), say: '손글씨 글꼴' }, { v: ROW('크기'), val: 64, say: '' }, { col: COL('색'), val: '#ffffff', say: '' },
+    ...PTEXT('포근포근', '🔤 글씨 = 포근포근'), { c: BT('손글씨'), say: '손글씨 글꼴' }, { v: ROW('크기'), val: 64, say: '' }, { col: COL('색'), val: '#ffffff', say: '' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '🌟 빛남' }, { col: COL('🌟 빛남'), val: '#c9a8ff', say: '보라빛' }, { v: ROW('번짐'), val: 12, say: '' }, { c: CHK('빛 더하기'), say: '✨ 빛 더하기 = 네온처럼 환하게' },
-    { c: TAB('움직이기'), say: '' }, { v: ROW('세로'), val: 300, say: '' }, ...RECS('🖐 옮기기', u => [256, 330 - 10 * Math.sin(u * TAU)], 4, '글자가 둥실 = 녹화'), TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => -6 * Math.sin(TAU * u), ''),
+    { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 300, say: '' }, ...RECS('🖐 옮기기', u => [256, 330 - 10 * Math.sin(u * TAU)], 4, '글자가 둥실 = 녹화'), TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => -6 * Math.sin(TAU * u), ''),
     { c: ADD('fx'), say: '❄ 눈송이 알갱이' }, { c: BT('🗑 비우기'), say: '' }, ...PIXD('#right', SPR.snow(), 8, '❄ 눈송이를 그려요'), { c: CHK('사는 동안 색 입히기'), say: '그린 색 그대로' },
     { c: BT('― 선'), say: '나오는 곳 = 선' }, { v: ROW('나오는 곳 크기'), val: 290, say: '무대 끝까지' }, { st: [[256, 256], [256, 120], [256, 8]], say: '🟡 나오는 곳을 맨 위로' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('방향'), val: 90, say: '아래로' }, { v: ROW('빠르기'), val: 35, say: '천천히' }, { v: ROW('퍼짐'), val: 15, say: '' }, { v: ROW('중력 ↕'), val: 12, say: '' },
@@ -1407,9 +1418,9 @@ const TOURS = [
     PLAY, { say: '❄️ 눈 오는 밤 완성!' }] },
   { k: 'magic', d: '펜으로 동그라미 두 개 + 별 (매끈하게 0 = 뾰족) · 돌리기 ◆ 열쇠 0 → 360° + 곧은 오는 길 · 그려지며 나타나기 · 빛 더하기 + 빛남 세기 열쇠 = 숨쉬는 네온 · 고리에서 떠오르는 빛', s: [
     DUR(3), { c: BG('밤'), say: '' },
-    { c: ADD('vector'), say: '✏️ 선 그림' }, { c: PALC('#c9a8ff'), say: '보라' }, { v: ROW('굵기'), val: 3, say: '' },
-    { st: () => ring16(256, 256, 60, 40), dt: 14, say: '무대에 큰 동그라미' }, { v: ROW('굵기'), val: 1.5, say: '' }, { st: () => ring16(256, 256, 50, 40), dt: 14, say: '안쪽 동그라미' },
-    PAL1('#e6d6ff'), { v: ROW('굵기'), val: 2, say: '' }, { v: ROW('매끈하게'), val: 0, say: '매끈하게 0 = 뾰족한 모서리' }, { st: () => STAR_ST(256, 256, 49), dt: 40, say: '⭐ 별을 그어요' },
+    ...PLINE(() => ring16(256, 256, 60, 40), '큰 동그라미를 그어요'), IMP('line', '벡터', '🗂️ ✍️ 선 그대로'), { c: PALC('#c9a8ff'), say: '보라' }, { v: ROW('굵기'), val: 3, say: '' },
+    ...PLINE(() => ring16(256, 256, 50, 40), '안쪽 동그라미'), IMP('add', '벡터', '🗂️ ✍️ 고른 선 층에 더하기'), { c: PALC('#c9a8ff'), say: '' }, { v: ROW('굵기'), val: 1.5, say: '' },
+    ...PLINE(() => STAR_ST(256, 256, 49), '⭐ 별을 그어요', 40), SMO(0), IMP('add', '벡터', '매끈하게 0 = 뾰족한 모서리 · 고른 선 층에 더하기'), PAL1('#e6d6ff'), { v: ROW('굵기'), val: 2, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 190, say: '크게' },
     { strip: 0, say: '0초에서' }, { c: KB('돌리기 °'), say: '◆ 돌리기 열쇠 (0°)' }, { strip: 2.96, say: '맨 끝으로' }, { v: ROW('돌리기 °'), val: 360, say: '360° = 한 바퀴' },
     { cv: EASEL, pts: () => crv(u => 1 - (.4 + u) / 1.8, 8), say: '🏃 오는 길을 곧게 = 똑같은 빠르기로' },
@@ -1434,9 +1445,9 @@ const TOURS = [
     { c: TAB('움직이기'), say: '' }, { v: ROW('나오는 양'), val: 10, say: '' }, { v: ROW('사는 시간'), val: 2.4, say: '' }, { v: ROW('빙글빙글'), val: 140, say: '빙글빙글' }, { v: ROW('제각각'), val: 50, say: '' },
     CEX('#right', 0, u => EASE.inOut(u), '🏃 얼마나 갔나 = 천천히 출발 · 천천히 도착'),
     { c: TAB('입히기'), say: '' }, { v: ROW('크기'), val: 1.2, say: '' }, CEX('#right', 0, () => 1, '📈 크기 = 그대로'), CEX('#right', 1, fade, '📈 진하기 = 나타났다 사라지게'), { v: ROW('꼬리 길이'), val: .3, say: '✴️ 점선 꼬리' },
-    { c: ADD('text'), say: '' }, { txt: fnd('textarea', null, '#right'), val: '봄바람', say: '' }, { c: BT('손글씨'), say: '' }, { v: ROW('크기'), val: 60, say: '' }, { col: COL('색'), val: '#e2457b', say: '' },
+    ...PTEXT('봄바람'), { c: BT('손글씨'), say: '' }, { v: ROW('크기'), val: 60, say: '' }, { col: COL('색'), val: '#e2457b', say: '' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🖊 테두리'), say: '흰 테두리' },
-    { c: TAB('움직이기'), say: '' }, { v: ROW('세로'), val: 380, say: '' },
+    { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 380, say: '' },
     ...RECS('↻ 돌리기', u => { const a = (-90 + 5 * Math.sin(u * TAU)) * RAD; return [256 + 110 * Math.cos(a), 380 + 110 * Math.sin(a)]; }, 3, '살랑살랑 = 돌리기 녹화'), TIDY('↻ 돌기', u => 4 * Math.sin(TAU * u), '줄을 그어 다듬어요'),
     { c: LBT('글자', '뒤로'), say: '▼ 글자를 꽃잎 뒤로' },
     PLAY, { say: '🌸 꽃잎 바람길 완성!' }] },
@@ -1452,13 +1463,13 @@ const TOURS = [
     NEWS('🎨 표면 3 = 숨쉬는 테두리 빛'), ...RIBSET(IT(3), ['#ffffff', '#ffffff'], '흰 빛'), { v: ROW('가장자리만', IT(3)), val: 10, say: '가장자리만' }, CEX(IT(3), 0, u => .35 + .65 * Math.sin(u * Math.PI), '진하기 줄을 볼록 = 숨쉬듯'),
     NEWS('🎨 표면 4 = 젤리 광택'), { c: BT('색 없이', IT(4)), say: '색 없이' }, { c: CHK('빛 켜기', IT(4)), say: '🔦 빛을 켜요 (무대의 🔦 를 끌어 자리를 바꿔요)' }, { v: ROW('빛 가로 늘이기', IT(4)), val: 1.8, say: '길쭉하게' }, { v: ROW('빛 기울기', IT(4)), val: -30, say: '비스듬히 = 젤리 광택' },
     { c: TAB('움직이기'), say: '' }, ...RECS('🍮 말랑', u => [256 + 26 * Math.sin(u * TAU * 2), 300], 2.4, '젤리가 말랑말랑 = 녹화'), TIDY('🍮 말랑', u => 6 * Math.sin(TAU * 2 * u), '줄을 그어 다듬어요'),
-    { c: ADD('text'), say: '🔤 글자' }, { col: COL('색'), val: '#ffffff', say: '흰 글자' }, { v: ROW('크기'), val: 70, say: '' },
+    ...PTEXT('말랑', '🔤 글씨 = 말랑'), { col: COL('색'), val: '#ffffff', say: '흰 글자' }, { v: ROW('크기'), val: 70, say: '' },
     { c: LBT('글자', '✂️'), say: '✂️ 클리핑 = 아래 젤리 안에만 보여요' },
-    { c: TAB('움직이기'), say: '' }, { v: ROW('진하기 %'), val: 75, say: '' }, ...RECS('🖐 옮기기', u => [256 + 30 * Math.cos(u * TAU), 256 + 14 * Math.sin(u * TAU)], 2.4, '글자가 젤리 안에서 동글동글'),
+    { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 256, say: '' }, { v: ROW('진하기 %'), val: 75, say: '' }, ...RECS('🖐 옮기기', u => [256 + 30 * Math.cos(u * TAU), 256 + 14 * Math.sin(u * TAU)], 2.4, '글자가 젤리 안에서 동글동글'),
     TIDY('↔ 좌우', u => 30 * Math.cos(TAU * u), '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => 13 * Math.sin(TAU * u), ''), TIDY('🍮 말랑', u => 6 * Math.sin(TAU * 2 * u), ''),
-    { c: ADD('pixel'), say: '🎨 작은 하트' }, { c: BT('8×8'), say: '8칸' }, ...PIXD('#right', SPR.heart(), 8, '하트를 칠해요'),
+    ...PDOTS(SPR.heart(), 8, '▦ 8칸 작은 하트를 칠해요'),
     { v: ROW('개수'), val: 18, say: '✨ 복제 · 산란 18개' }, { v: ROW('퍼진 너비'), val: 460, say: '' }, { v: ROW('퍼진 높이'), val: 460, say: '' }, { v: ROW('크기 크게'), val: 140, say: '' }, { v: ROW('기울기'), val: 25, say: '' },
-    { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 22, say: '작게' }, { v: ROW('진하기 %'), val: 70, say: '' },
+    { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 22, say: '작게' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 256, say: '' }, { v: ROW('진하기 %'), val: 70, say: '' },
     ...RECS('🖐 옮기기', u => [256, 300 - 12 * Math.sin(u * TAU)], 2.4, '하트들이 둥실'), TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), TIDY('↕ 위아래', u => -10 * Math.sin(TAU * u), ''),
     ...RECS('🃏 뒤집기', u => [256 + 75 * Math.abs(Math.sin(u * Math.PI * 2)), 300], 2.4, '🃏 뒤집기도 녹화 = 팔랑팔랑'), TIDY('🃏 뒤집기', u => 100 * Math.cos(TAU * u), ''),
     { c: LBT('픽셀', '뒤로'), say: '▼ 맨 뒤로' }, { c: LBT('픽셀', '뒤로'), say: '' },
@@ -1500,7 +1511,7 @@ async function trStep(s, run) {
   if (s.c) { const el = await trGet(s.c); if (!el) { if (s.opt) return true; throw new Error('없음 ' + s.c); } await trTo(el);
     if (TR.follow) { trRing(el); trBub((s.say || '') + ' 👉 반짝이는 곳을 눌러요'); const me = await trUser(el, 'click'); trRing(null); if (!me) { await trTap(); el.click(); } } else { await trTap(); el.click(); } }
   else if (s.v || s.pick || s.col || s.txt) { const el = await trGet(s.v || s.pick || s.col || s.txt); if (!el) throw new Error('칸 없음 ' + (s.say || '')); await trTo(el);
-    let val = typeof s.val === 'function' ? s.val() : s.val; if (s.pick) val = s.opt;
+    let val = typeof s.val === 'function' ? s.val() : s.val; if (s.pick) { val = typeof s.opt === 'function' ? s.opt() : s.opt; if (el._fill) el._fill(); }
     if (TR.follow && !s.txt) { trRing(el); trBub((s.say || '') + ' 👉 여기를 바꿔 봐요 (⏭ = 대신 해 줘요)'); const me = await trUser(el, 'input'); trRing(null); if (me) return true; }
     await trTap();
     if (el.type === 'range' && !TR.fast) { const a = +el.value, b = +val, n = 12; for (let k = 1; k <= n; k++) { el.value = a + (b - a) * k / n; el.dispatchEvent(new Event('input', { bubbles: true })); await twait(30); } el.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -1508,6 +1519,7 @@ async function trStep(s, run) {
     else trSet(el, val); }
   else if (s.st) { const r = OVC.getBoundingClientRect(), P = (typeof s.st === 'function' ? s.st() : s.st).map(([x, y]) => APPB() ? appScr(x, y) : [r.left + x / W * r.width, r.top + y / W * r.height]); await trDrag(OVC, P, s.dt || 30); }
   else if (s.cv) { const el = await trGet(s.cv); if (!el) throw new Error('그림 칸 없음 ' + (s.say || '')); el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const P = (typeof s.pts === 'function' ? s.pts() : s.pts).map(([x, y]) => [r.left + x * r.width, r.top + y * r.height]); await trDrag(el, P, s.dt || 40); }
+  else if (s.key) { const el = await trGet(s.key); if (el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: s.k, bubbles: true })); } }   // ⌨️ 누르기 (그림판 글씨 Enter)
   else if (s.strip != null) { const el = $('#strip'), r = el.getBoundingClientRect(), x = r.left + clamp(s.strip / S.P.dur, 0, .999) * r.width, y = r.top + r.height / 2; await trMove(x, y); await trTap(); pev(el, 'pointerdown', x, y); pev(el, 'pointerup', x, y); }
   await twait(s.say ? 900 : 350); return true;
 }
@@ -1525,10 +1537,10 @@ function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음�
   Object.assign(S, { pathArm: false, recArm: false, ftool: 'look', fi: 0, speed: 1, recK: 'move' }); S.pen = { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 }; S.pix = { c: '#ff7aa6', tool: 'pen', mirror: false }; S.popt = { e: 'inOut', turn: false, back: false };
   renderAll();
 }
-function trStart(ex) { if (!TR.on) TR.keep = { snap: lastSnap, hist: S.hist, fut: S.fut, sel: S.sel, tab: S.tab }; TR.on = true; TR.pause = false; TR.err = ''; trUi(); trFresh(); trPlay(ex); }
+function trStart(ex) { if (!TR.on) { TR.keep = { snap: lastSnap, hist: S.hist, fut: S.fut, sel: S.sel, tab: S.tab }; if (window.ppMoTour) ppMoTour.begin(); } TR.on = true; TR.pause = false; TR.err = ''; trUi(); trFresh(); trPlay(ex); }   // 🎨 그림판도 기억 (예시가 그림판에서 그려요)
 function trRestart() { const ex = TR.ex; if (!ex) return; const d = TB('#trDone'); if (d) d.remove(); TR.pause = false; const b = TB('#trBar [data-tr="play"]'); if (b) b.textContent = '⏸'; trFresh(); trPlay(ex); }
 function trFinish() { TR.run++; const d = TB('#trDone'); if (d) d.remove(); const w = TB('#trWrap'); if (w) w.remove(); const tb = TB('#trBar'); if (tb) tb.remove(); if (!TR.on) return; TR.on = false; drag = null; S.recLive = null;
-  const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
+  if (window.ppMoTour) ppMoTour.end(); const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
 function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
   const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);   // 🎞 미리보기 = 움직여요 (도련 12-14) · 창이 닫히면 멈춰요
     return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });

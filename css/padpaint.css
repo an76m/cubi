@@ -583,3 +583,5 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .ppb-ker input.mid { border-color: #ff8fb1; background: #fff3f7; }
 .ppb-fx { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1.5px dashed #f0cf7a; border-radius: 10px; background: #fffbea; }
 .ppb-fx > b { font-size: 12px; color: #8a6420; }
+.pp-colin { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 800; color: #8a6a76; cursor: pointer; }
+.pp-colin input { width: 26px; height: 22px; padding: 0; border: 1.5px solid #e2c7d2; border-radius: 6px; background: none; cursor: pointer; }
