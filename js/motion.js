@@ -738,7 +738,7 @@ function lookPanel(R, L) {
     ...mine.map(e => myItem(L, e, mine.indexOf(e) + 1)), surfBag(L)));
   const warps = lk.fx.filter(e => e.k === 'warp');
   R.append(card('🌊 내 휘기 만들기', '그림을 직접 휘게',
-    note('휘는 <b>모양 줄</b>을 그어요 (그림 위 → 아래 · 줄이 오른쪽이면 그 줄이 오른쪽으로 밀려요). 물결을 그리면 일렁일렁, 뾰족뾰족 그리고 <b>뚝뚝</b>을 올리면 손그림처럼 꼬물꼬물.'),
+    note('휘는 <b>📈 모양</b>을 위아래로 칠해요 (그래프 왼쪽 → 오른쪽 = 그림 위 → 아래 · 막대가 가운데에서 멀수록 그 줄이 더 많이 밀려요 · 위 · 아래 = 서로 반대쪽). 물결을 그리면 일렁일렁, 뾰족뾰족 그리고 <b>뚝뚝</b>을 올리면 손그림처럼 꼬물꼬물.'),
     h('div', { class: 'flex' }, h('button', { class: 'pill', onclick: () => { lk.fx.push(newWarp()); commit(); renderPanel(); dirty(); } }, '＋ 새 휘기')),
     ...warps.map(e => warpItem(L, e, warps.indexOf(e) + 1))));
 }
@@ -903,18 +903,18 @@ const S2l = (lb, o, k, a, b, st = 1, suf = '') => sl(lb, () => o[k], v => { o[k]
 
 // ── 🌊 내 휘기 한 개 ──
 function warpCtl(e, pre = '') {   // 🌊 휘기 재료 칸 (층 휘기 · 표면 안 휘기가 같이 써요)
-  const c = h('canvas', { class: 'mylane wlane', width: 560, height: 80, style: 'height:56px' }), x = c.getContext('2d');
-  const draw = () => { const w = c.width, hh = c.height, Y = v => hh / 2 - v * hh / 2 * .9; x.clearRect(0, 0, w, hh); x.strokeStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.moveTo(0, hh / 2); x.lineTo(w, hh / 2); x.stroke();
-    x.fillStyle = 'rgba(143,208,255,.25)'; x.strokeStyle = '#8fd0ff'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, hh / 2); e.prof.forEach((v, j) => x.lineTo((j + .5) / MYN * w, Y(v))); x.lineTo(w, Y(e.prof[0])); x.lineTo(w, hh / 2); x.closePath(); x.fill();
-    x.beginPath(); e.prof.forEach((v, j) => j ? x.lineTo((j + .5) / MYN * w, Y(v)) : x.moveTo((j + .5) / MYN * w, Y(v))); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,.4)'; x.font = '18px sans-serif'; x.fillText(e.dir === 'y' ? '왼쪽' : '위', 6, 20); x.textAlign = 'right'; x.fillText(e.dir === 'y' ? '오른쪽' : '아래', w - 6, 20); x.textAlign = 'left'; };
+  const c = h('canvas', { class: 'curve wlane', width: 560, height: 112 }), x = c.getContext('2d');   // 막대 그래프 (도련 12-18 '입히기의 선으로 조절하는 것 = 📈 진하기 같은 그래프로') · 가운데 = 0 · 위 · 아래로 칠해요
+  const draw = () => { const w = c.width, hh = c.height, m = hh / 2, bw = w / MYN; x.clearRect(0, 0, w, hh);
+    e.prof.forEach((v, j) => { const top = m - v * m * .92; x.fillStyle = `hsl(${200 - j * 2},85%,${62 + Math.abs(v) * 12}%)`; x.fillRect(j * bw + 1, Math.min(top, m) - 1, bw - 2, Math.abs(top - m) + 2); });
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(0, m); x.lineTo(w, m); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '18px sans-serif'; x.fillText(e.dir === 'y' ? '왼쪽' : '위', 6, 20); x.textAlign = 'right'; x.fillText(e.dir === 'y' ? '오른쪽' : '아래', w - 6, 20); x.textAlign = 'left'; };
   let last = null; const put = ev => { const r = c.getBoundingClientRect(), j = clamp(Math.floor((ev.clientX - r.left) / r.width * MYN), 0, MYN - 1), v = +clamp(1 - (ev.clientY - r.top) / r.height * 2, -1, 1).toFixed(3);
     if (last) { const a = Math.min(last[0], j), b = Math.max(last[0], j); for (let q = a; q <= b; q++) e.prof[q] = a === b ? v : +(last[1] + (v - last[1]) * (q - last[0]) / (j - last[0])).toFixed(3); } else e.prof[j] = v; last = [j, v]; draw(); dirty(); };
   c.onpointerdown = ev => { cap(c, ev); last = null; put(ev); }; c.onpointermove = ev => { if (ev.buttons) put(ev); }; c.onpointerup = () => { last = null; commit(); thumbsLater(); };
   draw();
   const S2 = (lb, k, a, b, st = 1, suf = '') => sl(lb, () => e[k], v => { e[k] = v; }, a, b, st, suf);
   return [seg([['x', '↔ 옆으로 휘기'], ['y', '↕ 위아래로 휘기']], () => e.dir, v => { e.dir = v; }),
-    h('h3', {}, '〰 ' + pre + '모양 줄 (위아래로 그어요)'), c,
+    h('h3', {}, '📈 ' + pre + '모양 (위아래로 칠해요 · 가운데 = 0)'), c,
     h('div', { class: 'flex' }, h('button', { class: 'pill', onclick: () => { for (let s = 0; s < 2; s++) { const b = e.prof.slice(); for (let q = 0; q < MYN; q++) e.prof[q] = +((b[(q + MYN - 1) % MYN] + b[q] * 2 + b[(q + 1) % MYN]) / 4).toFixed(3); } commit(); bump(); draw(); } }, '🧽 매끈하게'),
       h('button', { class: 'pill', onclick: () => { e.prof.fill(0); commit(); bump(); draw(); } }, '🗑 비우기')),
     S2(pre + '세기', 'amp', 0, 60, .5, 'px'), sl(pre + '반복', () => e.rep, v => { e.rep = Math.round(v); }, 1, 8, 1, '번'), sl(pre + '흐르기 (루프마다)', () => e.n, v => { e.n = Math.round(v); }, -6, 6, 1, '번'),
