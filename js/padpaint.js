@@ -50,7 +50,7 @@
         const tkmm = (o.draft && Array.isArray(o.draft.tkmm) && o.draft.tkmm) || o.tkmm || (TPD ? TAPE_MM0 : TK_MM0);
         const SZ = o.kind === 'seal' ? SEAL_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || SEAL_SZ.tall : o.kind === 'paper' ? PAPER_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || PAPER_SZ.tall : o.kind === 'piece' ? ['조각', PIECE_PX, PIECE_PX] : null;   // 🏷️ 씰 시트 규격
         const W = (o.draft && +o.draft.W) || (SZ ? SZ[1] : TKD ? Math.round(tkmm[0] * PX) : o.W || 900), H = (o.draft && +o.draft.H) || (SZ ? SZ[2] : TKD ? Math.round(tkmm[1] * PX) : o.H || 1395);   // 💾 이어서 = 저장할 때 종이 크기 그대로 (📐 규격)
-        Object.assign(P, { on: true, savedAt: 0, o, kind: o.kind || 'leaf', still: ['leaf', 'tk', 'paper', 'tape'].includes(o.kind || 'leaf'), pcs: ((o.draft && o.draft.pcs) || []).slice(0, 4), sz: (o.draft && o.draft.sz) || o.sz || 'tall', W, H, spec: (o.draft && o.draft.spec) || specNow(), tkmm: tkmm.slice(), glue: (o.draft && o.draft.glue) || '', wrap: TPD, layers: [], cur: null, mode: 'px', tool: 'brush', brush: 'round', size: 8, op: .9, soft: .45, stab: .6,
+        Object.assign(P, { on: true, savedAt: 0, o, kind: o.kind || 'leaf', still: false,   /* 🎬 모든 종류가 움직일 수 있어요 (도련 12-17 '6개 상품 모두 움직임') · 예전 = 속지 · 떡메 · 모조지 · 테이프는 가만히 */ pcs: ((o.draft && o.draft.pcs) || []).slice(0, 4), sz: (o.draft && o.draft.sz) || o.sz || 'tall', W, H, spec: (o.draft && o.draft.spec) || specNow(), tkmm: tkmm.slice(), glue: (o.draft && o.draft.glue) || '', wrap: TPD, layers: [], cur: null, mode: 'px', tool: 'brush', brush: 'round', size: 8, op: .9, soft: .45, stab: .6,
             vsw: 6, vround: 12, color: '#ff5d8f', recent: ['#4aa8ff', '#ffd23f', '#5cc98a'], hsv: [340, .64, 1], z: 1, px: 0, py: 0, base: 1, grid: false, sym: false,
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
@@ -634,7 +634,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const c = mkCv(Math.max(1, Math.round(64 * P.W / P.H)), 64); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
         el.style.backgroundImage = tapeBg(c.toDataURL('image/png'));
     }
-    function tapeBg(u) { const h = 34, w = h * P.W / P.H; return `url("${tapeUrl({ id: 'pv', name: '', bg: 'none', w, h, p: `<image href="${u}" width="${w}" height="${h}" preserveAspectRatio="none"/>` })}")`; }   // 🎀 진짜 테이프 모양 (지그재그 끝 · 반투명 · 한 칸이 쭉 이어져요)
+    function tapeBg(u) { const h = 34, w = h * P.W / P.H; return `url("${tapeUrl({ id: 'pv', name: '', bg: 'none', w, h, p: (window.svgNest && svgNest(u, w, h, 'tv')) || `<image href="${u}" width="${w}" height="${h}" preserveAspectRatio="none"/>` })}")`; }   // 🎬 움직이는 한 칸이면 움직이는 그대로   // 🎀 진짜 테이프 모양 (지그재그 끝 · 반투명 · 한 칸이 쭉 이어져요)
     let tmpCv = null; const tmp = () => (tmpCv && tmpCv.width === P.W && tmpCv.height === P.H) ? tmpCv : (tmpCv = mkCv(P.W, P.H));
     let tmp2 = null; const tmpB = () => (tmp2 && tmp2.width === P.W && tmp2.height === P.H) ? tmp2 : (tmp2 = mkCv(P.W, P.H));
     let tmpGc = null; const tmpG = () => (tmpGc && tmpGc.width === P.W && tmpGc.height === P.H) ? tmpGc : (tmpGc = mkCv(P.W, P.H));
@@ -2282,7 +2282,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 { const t = { k: 'piece', from: 'mine', baked: true, nm: '내가 만든 조각', imgs: L.map(o => o.u), wh: L.map(o => o.wh) }; if (!(await P.gate(t))) return; await ownTake(t); }
                 nSeal = L.length; P.pcs = [];
             }   // 🏷️ 떨어진 그림마다 한 장 · 놓은 자리 그대로 한 시트
-            else if (P.kind === 'tape') { const t = tapeOut(); if (!(await P.gate(Object.assign({ pv: [big2url(c)] }, t)))) return; await ownTake(t); }   // 🎀 한 롤 (붙인 길이만큼 줄어요) · 📏 폭 · 한 칸 mm 가 그림 안에 (js/tape.js tapeFit)
+            else if (P.kind === 'tape') { const t = await tapeOut(); if (!(await P.gate(Object.assign({ pv: [t.anim || big2url(c)] }, t)))) return; delete t.anim; await ownTake(t); }   // 🎀 한 롤 (붙인 길이만큼 줄어요) · 📏 폭 · 한 칸 mm 가 그림 안에 (js/tape.js tapeFit)
             else if (P.kind === 'tk') { const t = { k: 'tk', from: 'mine', imgs: [await pageBest(c)], x: { pad: 'my', glue: P.glue || '', mm: P.tkmm.slice() } }; if (!(await P.gate(t))) return; await ownTake(t); }   // 🧻 한 묶음(50장) · 📏 실제 크기 mm (js/leafpad.js tkDim)
             else { const t = { k: 'leaf', from: 'mine', imgs: [await pageBest(c)], x: Object.assign({ lf: 'my', two: !!P.two }, P.spec ? { sz: { n: P.spec.n, mm: P.spec.mm, r: P.spec.r } } : {}) }; if (!(await P.gate(t))) return; await ownTake(t); }   // 📐 어느 규격으로 그렸는지 (나중에 쓰려고 적어 둬요)
             P.dirty = false; g(85); if (P.savedAnim) say('✨ 움직이는 스티커로 저장했어요', 2200);
@@ -2497,13 +2497,15 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* ================= 🧻 떡메 (도련 11-14) : 📏 실제 크기(mm) 정하기 · 💗 풀칠 띠 · 📔 다이어리에 붙여 보기 (실제 크기 비율) ================= */
     const PXMM = 8, TK_MM0 = [50, 50], PXMM_T = 16, TAPE_MM0 = [30, 15];   // 🎀 테이프 = 1mm 16px (가늘어서 더 촘촘히) · 처음 한 칸 30mm · 폭 15mm
     const TAPE_W = [10, 15, 20, 30, 50];                                      // 🎀 흔한 테이프 폭 (mm)
-    function tapeOut() {                                                      // 🎀 서랍에 넣을 한 롤 : 한 칸 그림(작게) → 늘어나는 테이프 그림 (js/tape.js tapeSvg) · 실제 mm 를 적어 둬요
+    async function tapeOut() {                                                      // 🎀 서랍에 넣을 한 롤 : 한 칸 그림(작게) → 늘어나는 테이프 그림 (js/tape.js tapeSvg) · 실제 mm 를 적어 둬요
         const big = mkCv(P.W, P.H); compose(big.getContext('2d'), false);
         const th = 96, tw = Math.max(8, Math.round(th * P.W / P.H)), c = mkCv(tw, th); c.getContext('2d').drawImage(big, 0, 0, tw, th);
         const d = window.imgBake ? imgBake(c) : c.toDataURL('image/png');   // 🗜 js/imgsmall.js
         const h = 30, w = Math.round(h * P.W / P.H * 100) / 100;              // 예전 테이프처럼 높이 30 기준 (붙일 때 실제 폭으로 맞춰요)
-        const u = tapeUrl({ id: 'm-' + Date.now().toString(36), name: '', bg: 'none', w, h, mm: [P.tkmm[0], P.tkmm[1]], p: `<image href="${d}" width="${w}" height="${h}" preserveAspectRatio="none"/>` });
-        return { k: 'tape', from: 'mine', imgs: [u], th: u, x: { mm: P.tkmm.slice() } };
+        let b = null; try { b = await artSvg({ paper: true, vb: [0, 0, P.W, P.H], out: [P.W, P.H] }); } catch (e) { }   // 🎬 움직이는 한 칸 (도련 12-17) = 한 칸 그림 글을 그대로 테이프 무늬 안에 (사진으로 굳히면 멈춰요)
+        const au = b && b.anim ? svgData(b.svg) : '', nest = au && window.svgNest ? svgNest(au, w, h, 'tp') : '';
+        const u = tapeUrl({ id: 'm-' + Date.now().toString(36), name: '', bg: 'none', w, h, mm: [P.tkmm[0], P.tkmm[1]], p: nest || `<image href="${d}" width="${w}" height="${h}" preserveAspectRatio="none"/>` });
+        return { k: 'tape', from: 'mine', imgs: [u], th: u, x: { mm: P.tkmm.slice() }, anim: nest ? au : '' };
     }                                        // 종이 1mm = 8px (50mm = 400px) · 처음 크기
     const TK_SIZES = [[[50, 50], '작은 정사각'], [[75, 75], '정사각'], [[100, 100], '큰 정사각'], [[76, 51], '가로 긴'], [[51, 76], '세로 긴'], [[76, 127], '긴 메모']];
     const GLUES = [['', '다이어리 색'], ['#ffb3c6', '분홍'], ['#ffcf9e', '살구'], ['#ffe98a', '노랑'], ['#b9ebcf', '민트'], ['#b7dcff', '하늘'], ['#d6c6ff', '보라'], ['#d9bf94', '크라프트']];   // js/leafmaker.js 와 같아요

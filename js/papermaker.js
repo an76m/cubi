@@ -64,7 +64,7 @@
         /* ---------- 쓰기 : 화면 ---------- */
         function pmBuild() {
             stkRoom({ id: 'pmRoom', cls: 'pel-room pm-room', hit: 'pmHit', down: pmDown, move: pmMove, up: pmUp, resize: () => { if (pmS.on) pmLayout(); },   // 🪟 종이 화면 = 스티커 엔진
-                html: `<canvas id="pmCv"></canvas><div id="pmHit"></div><p class="pel-hint" id="pmHint"></p><button type="button" class="pm-x win-x" id="pmX" onclick="closePaperSheet()" aria-label="닫기">✕</button>
+                html: `<canvas id="pmCv"></canvas><div id="pmLive" class="pm-live" aria-hidden="true" hidden></div><canvas id="pmTop" class="pm-top" hidden></canvas><div id="pmHit"></div><p class="pel-hint" id="pmHint"></p><button type="button" class="pm-x win-x" id="pmX" onclick="closePaperSheet()" aria-label="닫기">✕</button>
               <div class="pm-pens" id="pmPens" hidden>${PM_PENS.map(c => `<button type="button" data-c="${c}" style="--c:${c}" onclick="pmSetPen('${c}')" aria-label="펜 색"></button>`).join('')}
                 <button type="button" class="pm-undo" onclick="pmUndo()">↩️ 지우기</button><button type="button" class="pm-undo" onclick="pmExitEdit()">✅ 다 썼어요</button></div>` });
         }
@@ -83,6 +83,7 @@
             if (!o.grained) pmGrain(s, PM_W, S.SH);                                 // 🎒 내 종이는 이미 결이 있어요 (두 번 입히지 않게)
             S.own = o.own || null; if (S.own && !S.own.a0) S.own.a0 = pmInk0();
             S.pieces = []; S.fades = []; S.drag = null; S.edit = null; S.mv = { x: 0, y: 0 }; S.gone = 0; S.back = 0; S.on = true;
+            S.live = /<(animate|animateTransform|animateMotion|set)\b|animation\s*:/i.test((window.svgText && svgText(src)) || '') ? { u: src } : null; S.holes = []; pmLiveInit();   // 🎬 움직이는 모조지 (도련 12-17)
             S.bg = true;                                                             // 📄 모든 모조지 (도련 10-29 · 모양 · 배경 구분 없음) : ✂️ 가위로 오리기 · 🪡 핀셋으로 통째로 떼기 (통째로 뗀 종이만 맨 뒤) — 고르는 건 다꾸러
             pmLayout();
             pmq('pmPens').hidden = true;
@@ -92,7 +93,7 @@
         }
         function closePaperSheet() {
             const S = pmS; if (S.drag && S.drag.seal) S.drag.seal.kill();
-            stkHide(S, 'pmRoom'); S.edit = null;
+            stkHide(S, 'pmRoom'); S.edit = null; const lv = pmq('pmLive'); if (lv) { lv.innerHTML = ''; lv.hidden = true; } const tp = pmq('pmTop'); if (tp) tp.hidden = true; S.live = null;
             if (spKeep() && window.stkReturn) stkReturn();                    // ✨ 스티커 창에서 왔으면 다시 떠요 (🏪 연습장은 아니에요)
         }
         /* 종이는 배경(화면) 한가운데 · 화면이 바뀌어도 (아이패드 돌리기 등) 가운데에 화면 안 크기로 */
@@ -178,7 +179,8 @@
             A = g.getImageData(0, 0, c.width, c.height).data;
             const s = S.sheet.getContext('2d'); s.save(); s.setTransform(PM_HR, 0, 0, PM_HR, 0, 0);                          // 종이의 스티커 자리는 비우고 스티커는 그 자리에 따로 그려요
             pmPoly(s, pts); s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000'; s.fill(); s.restore();   // 비운 자리 밑에는 뒷종이(이형지)가 보여요 (pmFrame)
-            const st = { img: c, w, h, A, AW: c.width, AH: c.height, home: [x0 + w / 2, y0 + h / 2], pts, rot: 0, s: S.SC, z: ++S.z, lift: 0, squish: 0, born: pmNow(), peel: false };
+            const st = { img: c, fx: pmMk(c.width, c.height), w, h, A, AW: c.width, AH: c.height, home: [x0 + w / 2, y0 + h / 2], pts, rot: 0, s: S.SC, z: ++S.z, lift: 0, squish: 0, born: pmNow(), peel: false };   // fx = ✍️ 글씨 · 구김 (그림과 따로 · 움직이는 모조지도 그 위에 얹어요)
+            if (S.live) pmLivePiece(st, x0, y0);
             pmSeat(st); return st;
         }
         const pmToLocal = (st, x, y) => { const dx = (x - st.cx) / st.s, dy = (y - st.cy) / st.s, c = Math.cos(-st.rot), s = Math.sin(-st.rot); return [dx * c - dy * s, dx * s + dy * c]; };
@@ -198,17 +200,22 @@
         }
         function pmHexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
         function pmInk(st, a, b, v) {
-            const g = st.img.getContext('2d'), pen = pmS.pen; g.save(); g.setTransform(PM_HR, 0, 0, PM_HR, st.w / 2 * PM_HR, st.h / 2 * PM_HR);
-            g.globalCompositeOperation = 'source-atop'; g.lineCap = 'round'; g.lineJoin = 'round';
+            const g = pmFxG(st), pen = pmS.pen; g.lineCap = 'round'; g.lineJoin = 'round';
             const slow = 1 - Math.min(1, v * 1.6), lw = 1.05 + slow * .45;                 // 천천히 쓸수록 잉크가 더 배어 나와요
             g.shadowColor = pmHexA(pen, .42); g.shadowBlur = (.6 + slow * 1.4) * PM_HR;
             g.strokeStyle = pen; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
             g.shadowBlur = 0;
             if (Math.random() < .3) { g.fillStyle = pmHexA(pen, .28); const an = Math.random() * 7, d = lw * pmR(.7, 1.5); g.beginPath(); g.arc(b[0] + Math.cos(an) * d, b[1] + Math.sin(an) * d, pmR(.2, .45), 0, 7); g.fill(); }
-            g.restore();
+            g.restore(); st.fxD = 1;
         }
+        function pmFxG(st) {                                                        // ✍️ · 구김 = 스티커 모양 안에만 (fx 판 · 가운데 = 0,0)
+            if (!st.fx) st.fx = pmMk(st.img.width, st.img.height);
+            const g = st.fx.getContext('2d'); g.save(); g.setTransform(PM_HR, 0, 0, PM_HR, st.w / 2 * PM_HR, st.h / 2 * PM_HR);
+            pmPoly(g, st.pts.map(([x, y]) => [x - st.home[0], y - st.home[1]])); g.clip(); return g;
+        }
+        function pmPieceCv(st) { if (!st.fx) return st.img; const c = pmMk(st.img.width, st.img.height), g = c.getContext('2d'); g.drawImage(st.img, 0, 0); g.drawImage(st.fx, 0, 0); return c; }   // 그림 + 글씨 · 구김 한 장
         function pmCrumple(st) {
-            const g = st.img.getContext('2d'); g.save(); g.setTransform(PM_HR, 0, 0, PM_HR, st.w / 2 * PM_HR, st.h / 2 * PM_HR); g.globalCompositeOperation = 'source-atop';
+            const g = pmFxG(st);
             const Rr = Math.max(st.w, st.h) * .6;
             for (let k = 0; k < 3; k++) {
                 const a = Math.random() * Math.PI, ox = pmR(-.25, .25) * st.w, oy = pmR(-.25, .25) * st.h, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]], pts = [];
@@ -219,10 +226,11 @@
                 const line = (dx, dy, col, lw) => { g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1] + dy); for (const p of pts) g.lineTo(p[0] + dx, p[1] + dy); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
                 line(n[0] * .6, n[1] * .6, 'rgba(255,255,255,.6)', .8); line(0, 0, 'rgba(110,90,80,.25)', .6);
             }
-            g.restore(); st.lift = Math.min(3, st.lift + 1); st.squish = pmNow();
+            g.restore(); st.fxD = 1; st.lift = Math.min(3, st.lift + 1); st.squish = pmNow();
         }
         function pmEnterEdit(st) {
-            const S = pmS, snap = pmMk(st.img.width, st.img.height); snap.getContext('2d').drawImage(st.img, 0, 0);
+            if (!st.fx) st.fx = pmMk(st.img.width, st.img.height);
+            const S = pmS, snap = pmMk(st.fx.width, st.fx.height); snap.getContext('2d').drawImage(st.fx, 0, 0);
             S.edit = { st, t0: pmNow(), closing: false, snap }; st.z = ++S.z;
             pmq('pmPens').hidden = false; pmSetPen(S.pen); pmBuzz(6);
             pmSay('스티커 <b>위에만</b> 써져요 ✍️ 다 쓰면 바깥을 톡');
@@ -235,7 +243,7 @@
             pmSay('다 썼어요 📝 페이지로 끌어서 붙여요');
         }
         function pmSetPen(c) { pmS.pen = c; document.querySelectorAll('#pmPens button[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
-        function pmUndo() { const e = pmS.edit; if (!e) return; const g = e.st.img.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.st.img.width, e.st.img.height); g.drawImage(e.snap, 0, 0); g.restore(); pmSay('지웠어요. 다시 써 보세요'); }
+        function pmUndo() { const e = pmS.edit; if (!e) return; const g = e.st.fx.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.st.fx.width, e.st.fx.height); g.drawImage(e.snap, 0, 0); g.restore(); e.st.fxD = 1; pmSay('지웠어요. 다시 써 보세요'); }
 
         /* ---------- 손가락 ---------- */
         function pmDown(e) {
@@ -318,7 +326,7 @@
             pmSeat(st); st.peel = true;
             const back = msg => { st.peel = false; st.squish = pmNow(); if (S.gone) { S.gone = 0; S.back = pmNow(); } if (msg) pmSay(msg); };
             pmSay('찌익… 끝까지 <b>떼어</b> 내요');
-            const seal = pfxSeal({ src: st.img, cx: st.cx, cy: st.cy, w: st.w * st.s, h: st.h * st.s, rot: 0, x: at[0], y: at[1], soft: !!st.bg, real: () => pmReal(st),   // 📏 떨어지는 순간 페이지에 붙을 실제 크기로   // 📄 배경 모조지 = 큰 종이라 귀퉁이부터 천천히 말려요 (10-24)
+            const seal = pfxSeal({ src: pmPieceCv(st), cx: st.cx, cy: st.cy, w: st.w * st.s, h: st.h * st.s, rot: 0, x: at[0], y: at[1], soft: !!st.bg, real: () => pmReal(st),   // 📏 떨어지는 순간 페이지에 붙을 실제 크기로   // 📄 배경 모조지 = 큰 종이라 귀퉁이부터 천천히 말려요 (10-24)
                 onDetach: () => { if (pmPhone()) { S.gone = pmNow(); S.back = 0; } pmBuzz(15); pmSay('톡! 떼어졌어요 ✨ <b>페이지</b>에 놓으면 붙어요'); },   // 📱 종이는 스르르 비켜요 (놓으면 다시)
                 onCancel: () => { back('조금만 더! 끝까지 떼어야 해요'); },
                 onDrop: (cx, cy, rot) => {
@@ -376,10 +384,12 @@
         function pmStick(st) {
             const S = pmS;
             const q = Math.min(1, PM_OUT / Math.max(st.img.width, st.img.height)), o = pmMk(st.img.width * q, st.img.height * q);
-            o.getContext('2d').drawImage(st.img, 0, 0, o.width, o.height);
-            S.pieces = S.pieces.filter(p => p !== st);
+            o.getContext('2d').drawImage(pmPieceCv(st), 0, 0, o.width, o.height);
+            S.pieces = S.pieces.filter(p => p !== st); if (st.lv) { st.lv.remove(); st.lv = null; }
+            const lsrc = S.live ? pmLiveOut(st) : '';                              // 🎬 움직이는 모조지 = 오린 모양 그대로 움직이는 그림 (사진으로 굳히지 않아요)
+            if (S.live) S.holes.push(st.pts);
             const R = pmReal(st) || { w: st.w * st.s, h: st.h * st.s };
-            const el = stkStick({ src: cvSmall(o), cx: st.cx, cy: st.cy, w: R.w, h: R.h, deg: stkDeg(st.rot, .5),   // 📄 붙이기 = 스티커 엔진 (js/sticker.js) · 🗜 크롬 WebP 0.9 · 사파리 PNG
+            const el = stkStick({ src: lsrc || cvSmall(o), cx: st.cx, cy: st.cy, w: R.w, h: R.h, deg: stkDeg(st.rot, .5),   // 📄 붙이기 = 스티커 엔진 (js/sticker.js) · 🗜 크롬 WebP 0.9 · 사파리 PNG
                 mark: el => { el.dataset.float = 1; },                         // 📄 모조지스티커 표시 (다듬기 종류 · 옮길 때 살짝 떠요)
                 after: (el, pg) => { if (st.bg) {                                                               // 통째로 뗀 종이만 (가위로 오린 건 보통 스티커처럼 위에)                                                       // 📄 배경 모조지 : 다른 스티커 · 글 뒤 맨 아래에 깔려요 (↕️ 순서 메뉴와 같은 방법 · js/elements.js layerMove)
                     const L = [...pg.querySelectorAll(':scope > .element-box')].filter(x => x !== el).map((x, i) => [x, parseInt(x.style.zIndex) || 1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
@@ -403,15 +413,61 @@
             const S = pmS, c = pmMk(S.sheet.width, S.sheet.height), g = c.getContext('2d');
             g.drawImage(S.sheet, 0, 0);
             g.setTransform(PM_HR, 0, 0, PM_HR, 0, 0);
-            for (const st of S.pieces) g.drawImage(st.img, st.home[0] - st.w / 2, st.home[1] - st.h / 2, st.w, st.h);   // 칼집만 낸 조각은 종이에 그대로 붙어 있어요
+            for (const st of S.pieces) g.drawImage(pmPieceCv(st), st.home[0] - st.w / 2, st.home[1] - st.h / 2, st.w, st.h);   // 칼집만 낸 조각은 종이에 그대로 붙어 있어요
             const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
             for (let i = 3; i < d.length; i += 32) if (d[i] > 100) n++;
-            const left = n / (S.own.a0 || 1), img = cvSmall(c);   // 🗜 남은 종이도 (도련 11-04)
+            const left = n / (S.own.a0 || 1), img = S.live ? pmLiveRest() : cvSmall(c);   // 🗜 남은 종이도 (도련 11-04) · 🎬 움직이는 모조지 = 움직이는 그림 + 오려 간 자리만 비워요
             const t = pmMk(120, Math.round(120 * c.height / c.width)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
             let th = ''; try { th = t.toDataURL('image/webp', .8); } catch (e) {} if (!/^data:image\/webp/.test(th)) th = t.toDataURL('image/png');
             if (el) el.dataset.own = S.own.id;
             ownPaper(S.own.id, img, th, left, el, S.own.a0).catch(er => console.warn('모조지를 아직 못 고쳤어요 (다시 해요) :', er));
             if (left <= .04) { pmSay('종이를 다 썼어요 ✨'); setTimeout(closePaperSheet, 700); }
+        }
+
+        /* ---------- 🎬 움직이는 모조지 (도련 12-17 '6개 상품 모두 움직임' · 시안 = 모조지_움직임_가위_시안.html) ----------
+           캔버스는 지금처럼 다 그려요 (첫 장면 · 칼집 선 · 그림자 · 떼기) + 그 위에 움직이는 그림 층 (#pmLive)
+           - 종이 = 움직이는 그림에서 오린 자리만 비워요 (mask) · 오린 조각 = 움직이는 그림에 오린 모양 창문 (clipPath) → 오려도 계속 움직여요
+           - 종이 · 조각마다 그림 한 벌 (같은 순간으로 맞춰요 · setCurrentTime) · ✍️ 글씨 · 구김 (fx) 은 그 위에 한 장
+           - 떼는 동안 (핀셋 · 말려 떼기) · 글씨 쓰는 동안 다른 조각 = 캔버스 그림 (멈춘 모습) · 붙이면 다시 움직여요 */
+        function pmLiveInit() {
+            const S = pmS, L = pmq('pmLive'); if (!L) return; L.innerHTML = ''; L.hidden = !S.live; const tp = pmq('pmTop'); if (tp) tp.hidden = !S.live; if (!S.live) return;
+            const W = PM_W, H = S.SH, art = (window.svgNest && svgNest(S.live.u, W, H, 'pm')) || '';
+            if (!art) { S.live = null; L.hidden = true; return; }
+            L.innerHTML = `<svg class="pm-lsheet" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><clipPath id="pmRnd"><rect width="${W}" height="${H}" rx="6"/></clipPath><mask id="pmHoles" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${W + 40}" height="${H + 40}"><rect x="-20" y="-20" width="${W + 40}" height="${H + 40}" fill="#fff"/></mask></defs><g clip-path="url(#pmRnd)" mask="url(#pmHoles)">${art}</g></svg>`;
+        }
+        const pmPts = pts => pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ');
+        function pmLivePiece(st, x0, y0) {
+            const S = pmS, L = pmq('pmLive'), M = L && L.querySelector('#pmHoles'); if (!M) return;
+            M.insertAdjacentHTML('beforeend', `<polygon points="${pmPts(st.pts)}" fill="#000"/>`);   // 종이에서 그 자리는 비워요 (캔버스와 같이)
+            const id = 'pmc' + st.z, sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sv.setAttribute('class', 'pm-lpc'); sv.setAttribute('viewBox', `${x0} ${y0} ${st.w} ${st.h}`); sv.setAttribute('preserveAspectRatio', 'none');
+            sv.innerHTML = `<defs><clipPath id="${id}"><polygon points="${pmPts(st.pts)}"/></clipPath></defs><g clip-path="url(#${id})">${svgNest(S.live.u, PM_W, S.SH, 'pp')}</g><image class="fx" x="${x0}" y="${y0}" width="${st.w}" height="${st.h}" preserveAspectRatio="none"/>`;   // (use 로 같이 쓰면 크롬에서 움직임이 멈춰요 → 그림을 한 벌씩)
+            L.appendChild(sv); st.lv = sv; st.x0 = x0; st.y0 = y0;
+            const sh = L.querySelector('.pm-lsheet'); try { if (sh && sv.setCurrentTime) sv.setCurrentTime(sh.getCurrentTime()); } catch (e) { }   // 종이와 같은 순간부터 (따로 시작하면 오린 자리에서 어긋나 보여요)
+        }
+        function pmTopCtx() {                                                     // 움직이는 그림 위 판 (테이프 · 오리는 선) = 캔버스와 같은 크기
+            const S = pmS, c = pmq('pmTop'); c.hidden = false; if (c.width !== S.cv.width || c.height !== S.cv.height) { c.width = S.cv.width; c.height = S.cv.height; }
+            const x = c.getContext('2d'); x.setTransform(S.DPR, 0, 0, S.DPR, 0, 0); x.clearRect(0, 0, S.W, S.H); return x;
+        }
+        function pmLiveFrame(t, bo) {
+            const S = pmS, L = pmq('pmLive'); if (!L) return;
+            L.style.opacity = bo; const sh = L.querySelector('.pm-lsheet');
+            if (sh) { const st = sh.style; st.left = S.X + 'px'; st.top = S.Y + 'px'; st.width = PM_W * S.SC + 'px'; st.height = S.SH * S.SC + 'px'; st.visibility = S.edit || S.gone ? 'hidden' : 'visible'; }
+            for (const st of S.pieces) {
+                if (!st.lv) continue; const ed = S.edit && S.edit.st === st, p = ed ? pmPoseAt(t) : st, v = !st.peel && (!S.edit || ed);
+                const y = st.lv.style; y.visibility = v ? 'visible' : 'hidden'; if (!v) continue;
+                y.left = (p.cx - st.w / 2) + 'px'; y.top = (p.cy - st.h / 2) + 'px'; y.width = st.w + 'px'; y.height = st.h + 'px'; y.transform = `rotate(${p.rot}rad) scale(${p.s})`; y.zIndex = ed ? 9 : st.z;
+                if (st.fxD && (!S.drag || S.drag.mode !== 'ink' || t - (st.fxT || 0) > 160)) { st.fxD = 0; st.fxT = t; const im = st.lv.querySelector('.fx'); if (im) im.setAttribute('href', st.fx.toDataURL('image/png')); }   // ✍️ 글씨 · 구김 (쓰는 동안은 0.16초마다)
+            }
+        }
+        function pmFxUrl(st) { const g = st.fx.getContext('2d').getImageData(0, 0, st.fx.width, st.fx.height).data; for (let i = 3; i < g.length; i += 16) if (g[i]) return st.fx.toDataURL('image/png'); return ''; }
+        function pmLiveOut(st) {                                                  // 📄 페이지에 붙일 한 장 = 움직이는 그림 + 오린 모양 + 하얀 단면 + 글씨 · 구김
+            const S = pmS, x0 = st.x0, y0 = st.y0, fx = pmFxUrl(st), art = svgNest(S.live.u, PM_W, S.SH, 'ps');
+            return svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${st.w} ${st.h}" width="${st.w * PM_HR}" height="${st.h * PM_HR}"><defs><clipPath id="c"><polygon points="${pmPts(st.pts)}"/></clipPath></defs><g clip-path="url(#c)">${art}</g><polygon points="${pmPts(st.pts)}" fill="none" stroke="rgba(255,251,243,.9)" stroke-width="1.4" stroke-linejoin="round"/>${fx ? `<image href="${fx}" x="${x0}" y="${y0}" width="${st.w}" height="${st.h}" preserveAspectRatio="none"/>` : ''}</svg>`);
+        }
+        function pmLiveRest() {                                                   // 🎒 남은 종이 = 움직이는 그림 + 붙여 간 자리만 비워요 (칼집만 낸 조각은 종이에 그대로) · ✍️ 아직 안 뗀 조각의 글씨는 빠져요
+            const S = pmS, art = svgNest(S.live.u, PM_W, S.SH, 'po');
+            return svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PM_W} ${S.SH}" width="${PM_W * PM_HR}" height="${S.SH * PM_HR}"><defs><mask id="h" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${PM_W + 40}" height="${S.SH + 40}"><rect x="-20" y="-20" width="${PM_W + 40}" height="${S.SH + 40}" fill="#fff"/>${S.holes.map(p => `<polygon points="${pmPts(p)}" fill="#000"/>`).join('')}</mask></defs><g mask="url(#h)">${art}</g></svg>`);
         }
 
         /* ---------- 그리기 ---------- */
@@ -424,7 +480,7 @@
             c.save();
             if (pose) { c.shadowColor = 'rgba(60,40,50,.28)'; c.shadowBlur = 18; c.shadowOffsetY = 8; }
             else if (st.lift) { c.shadowColor = `rgba(80,50,60,${.12 + st.lift * .04})`; c.shadowBlur = 1 + st.lift * 1.5; c.shadowOffsetY = st.lift * .5; }   // 구겨지면 가장자리가 살짝 들떠요
-            c.translate(p.cx, p.cy); c.rotate(p.rot); c.scale(sc, sc); c.drawImage(st.img, -st.w / 2, -st.h / 2, st.w, st.h); c.restore();
+            c.translate(p.cx, p.cy); c.rotate(p.rot); c.scale(sc, sc); c.drawImage(st.img, -st.w / 2, -st.h / 2, st.w, st.h); if (st.fx) { c.shadowColor = 'transparent'; c.drawImage(st.fx, -st.w / 2, -st.h / 2, st.w, st.h); } c.restore();
             if (pose) return;
             const born = Math.min(1, (t - st.born) / 320);                                       // ✂️ 칼집 선 (종이 좌표 → 화면)
             c.save(); c.translate(S.X, S.Y); c.scale(S.SC, S.SC); pmPoly(c, st.pts); c.lineJoin = 'round';
@@ -454,17 +510,21 @@
                 c.save(); c.globalAlpha = bo; c.shadowColor = 'rgba(90,60,70,.2)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
                 pmRR(c, S.X, S.Y, PM_W * S.SC, S.SH * S.SC, 6 * S.SC); c.fillStyle = '#ebe2d0'; c.fill(); c.restore();   // 뒷종이(이형지) : 스티커를 떼면 보여요
                 c.save(); c.globalAlpha = bo; c.drawImage(S.sheet, S.X, S.Y, PM_W * S.SC, S.SH * S.SC); c.restore();
-                c.save(); c.globalAlpha = bo; pmDrawTape(c); c.restore();
+                if (!S.live) { c.save(); c.globalAlpha = bo; pmDrawTape(c); c.restore(); }
             }
             const bx = pmq('pmX'); if (bx) { bx.style.opacity = bo; bx.style.visibility = bo > 0 ? 'visible' : 'hidden'; }
             S.pieces.forEach(pmSeat);
             if (bo > 0) { c.save(); c.globalAlpha = bo; for (const st of [...S.pieces].sort((a, b) => a.z - b.z)) if (!st.peel && (!S.edit || S.edit.st !== st)) pmDrawPiece(c, st, t); c.restore(); }
-            S.fades = S.fades.filter(f => { const q = (t - f.t0) / 600; if (q >= 1) return false; pmDrawCut(c, f, 1 - q, t); return true; });
-            if (S.drag && S.drag.mode === 'cut') pmDrawCut(c, S.drag, 1, t);
+            const ct = S.live ? pmTopCtx() : c;                                   // 🎬 움직이는 모조지 = 테이프 · 오리는 선은 움직이는 그림 위 판에
+            if (S.live && bo > 0) { ct.save(); ct.globalAlpha = bo; pmDrawTape(ct); ct.restore(); }
+            S.fades = S.fades.filter(f => { const q = (t - f.t0) / 600; if (q >= 1) return false; pmDrawCut(ct, f, 1 - q, t); return true; });
+            if (S.drag && S.drag.mode === 'cut') pmDrawCut(ct, S.drag, 1, t);
             pmZones();
             if (S.edit) { const p = pmPoseAt(t); c.fillStyle = `rgba(80,50,62,${.32 * p.q})`; c.fillRect(0, 0, S.W, S.H); pmDrawPiece(c, S.edit.st, t, p); }
+            if (S.live) pmLiveFrame(t, bo);
             S.raf = requestAnimationFrame(pmFrame);
         }
 
+        window.pmTest = { get S() { return pmS; }, cut(path) { const st = pmCutOut(path); if (st) { pmS.pieces.push(st); st.squish = pmNow(); } return !!st; } };   // 🧪 시험용 (tests/t_paperanim.py · 가위 없이 칼집)
         window.pmMakeSheet = pmMakeSheet; window.openPaperSheet = openPaperSheet; window.closePaperSheet = closePaperSheet;
         window.pmSetPen = pmSetPen; window.pmUndo = pmUndo; window.pmExitEdit = pmExitEdit;

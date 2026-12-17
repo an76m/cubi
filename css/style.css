@@ -1740,6 +1740,10 @@
         #pmPens[hidden] { display: none; }
         .pel-room.pm-room { z-index: 95; }   /* 📄 모조지 종이 (js/papermaker.js) */   /* 페이지 위 · 붙인 스티커의 꾸미기 도구(.toolbar) · 팝업메뉴 · 창은 그 위에 */
         .pm-room, .pm-room canvas { pointer-events: none; }   /* 📄 모조지스티커 (js/papermaker.js) : 모조지스티커 · 오린 스티커 자리(.pm-z)만 손가락을 받고 나머지는 페이지로 */
+        .pm-room .pm-live, .pm-room .pm-top { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }   /* 🎬 움직이는 모조지 (js/papermaker.js pmLive · 도련 12-17) : 캔버스 위 움직이는 그림 층 · 그 위 테이프 · 오리는 선 */
+        .pm-room .pm-live { overflow: hidden; }
+        .pm-room .pm-live > svg { position: absolute; overflow: visible; }
+        .pm-room .pm-live > .pm-lpc { transform-origin: 50% 50%; }
         #pmHit { position: absolute; inset: 0; pointer-events: none; }
         .pm-z { position: absolute; pointer-events: auto; touch-action: none; }
         .pm-z[hidden] { display: none; }

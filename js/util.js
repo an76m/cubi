@@ -21,6 +21,19 @@ function idStamp(pre) {
 }
 /* 🖼 SVG → data 주소 하나 (도련 11-30 : 꼭 바꿔야 하는 글자만 · % # & " ' 줄바꿈 탭 → %XX · < > 띄어쓰기 · 한글은 그대로 = encodeURIComponent 보다 짧아요 · 앱 전체가 이것 하나) */
 const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%#&"'\r\n\t]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+/* 🎬 그림 안에 그림 (도련 12-17 · 떡메 · 마테 움직임) : svg 그림을 <image> 로 넣으면 움직임이 멈춰요 (브라우저 규칙) → svg 글을 그대로 안에 넣어요 (id 는 겹치지 않게 앞에 표시) · svg 가 아니면 '' */
+function svgText(u) {
+    u = String(u || ''); if (!/^data:image\/svg\+xml/i.test(u)) return ''; const i = u.indexOf(','), h = u.slice(0, i), d = u.slice(i + 1);
+    try { return /;base64/i.test(h) ? decodeURIComponent(escape(atob(d))) : decodeURIComponent(d); } catch (e) { return ''; }
+}
+function svgNest(u, w, h, pre) {
+    const t = svgText(u), m = t && t.match(/<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/i); if (!m) return '';
+    const k = (pre || 'n') + Math.random().toString(36).slice(2, 7) + '_', ids = new Set(); m[2].replace(/\bid="([^"]+)"/g, (_, x) => ids.add(x));
+    let body = m[2]; ids.forEach(x => { const e = x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); body = body.replace(new RegExp(`\\bid="${e}"`, 'g'), `id="${k}${x}"`).replace(new RegExp(`url\\(\\s*['"]?#${e}['"]?\\s*\\)`, 'g'), `url(#${k}${x})`).replace(new RegExp(`(href)="#${e}"`, 'g'), `$1="#${k}${x}"`); });
+    let a = m[1].replace(/\s(width|height|x|y|preserveAspectRatio)="[^"]*"/g, '');
+    if (!/viewBox=/.test(a)) { const W = (m[1].match(/\bwidth="([\d.]+)/) || [])[1], H = (m[1].match(/\bheight="([\d.]+)/) || [])[1]; if (W && H) a += ` viewBox="0 0 ${W} ${H}"`; }
+    return `<svg${a} x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none">${body}</svg>`;
+}
 /* 🌐 주소 한 곳 (도련 12-11 '흩어진 것들 한 곳에') : 말랑달콤 서버 (편지 · 회원 · 건의 · 스티커 공유 · 모임터) · 상품 서버는 js/prod.js PROD_BASE 한 곳 */
 const MALANG_SERVER = 'https://malang-server.podcast20260131.workers.dev';
 /* ☁ 서버 부르기 한 곳 (도련 12-11 '서버가 꺼졌을 때 앱이 알아서 다시 · 안 되면 서버 상황을 말해 주기') : 말랑달콤 서버를 부르는 곳은 모두 srvFetch

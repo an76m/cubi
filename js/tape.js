@@ -32,7 +32,8 @@
             let s; try { s = decodeURIComponent(String(url).replace(/^data:image\/svg\+xml;charset=utf-8,/, '')); } catch (e) { return { url, h: Math.round(PAPER_MM.tape * MM_PX) }; }
             const k = MM_PX, m = s.match(/<!--tmm:([\d.]+)x([\d.]+)-->/); if (!m) return { url, h: Math.round(PAPER_MM.tape * k) };   // 📏 1mm = MM_PX
             const w = Math.round(+m[1] * k * 100) / 100, h = Math.max(6, Math.round(+m[2] * k));
-            s = s.replace(/<pattern id="p" width="[\d.]+" height="[\d.]+"/, `<pattern id="p" width="${w}" height="${h}"`).replace(/(<pattern id="p"[^>]*>\s*<image [^>]*?)width="[\d.]+" height="[\d.]+"/, `$1width="${w}" height="${h}"`);
+            s = s.replace(/<pattern id="p" width="[\d.]+" height="[\d.]+"/, `<pattern id="p" width="${w}" height="${h}"`).replace(/(<pattern id="p"[^>]*>\s*<image [^>]*?)width="[\d.]+" height="[\d.]+"/, `$1width="${w}" height="${h}"`)
+                .replace(/(<pattern id="p"[^>]*>\s*<svg [^>]*?)width="[\d.]+" height="[\d.]+"/, `$1width="${w}" height="${h}"`);   // 🎬 움직이는 한 칸 = 그림 글이 그대로 들어 있어요 (js/util.js svgNest · 12-17)
             return { url: svgData(s), h };
         }
 

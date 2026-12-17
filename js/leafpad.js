@@ -161,7 +161,7 @@
         /* 페이지에 붙는 한 장 (SVG 그림 · 위쪽 12px 은 묶음에 붙어 있던 자리라 잘려 나가요) */
         function tkPieceSvg(id, sh, tape = true) {
             const acc = tkAcc(), W = TW, H = TH;
-            const face = `<rect width="${W}" height="${H}" fill="#fff"/><image href="${tk.my && tk.my.src || ''}" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+            const src = tk.my && tk.my.src || '', face = `<rect width="${W}" height="${H}" fill="#fff"/>` + ((window.svgNest && svgNest(src, W, H, 'tk')) || `<image href="${src}" width="${W}" height="${H}" preserveAspectRatio="none"/>`);   // 🎬 움직이는 떡메 = 그림 글을 그대로 안에 (image 로 넣으면 멈춰요 · 12-17)
             const tr = tkR(-7, 7).toFixed(1), ta = tkMix(acc, .4), tb = tkMix(acc, .22);
             const tp = `<g transform="translate(${W / 2} 0) rotate(${tr})" opacity=".82"><defs><pattern id="tkt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${tb}"/><rect width="6" height="12" fill="${ta}"/></pattern></defs>`
                 + `<polygon points="-29,-7.6 -26.7,-9 -24.4,-7.2 -22,-9 29,-9 26.7,-6.8 29,-4.5 26.7,-1.8 29,.9 26.7,3.6 29,6.3 27.3,9 -29,9 -26.7,6.3 -29,3.6 -26.7,.9 -29,-1.8 -26.7,-4.5" fill="url(#tkt)"/></g>`;
