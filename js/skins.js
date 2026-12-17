@@ -557,8 +557,7 @@
            - 장마다 상태 : 설정 'diary_binder' { 권 id : { 장(날짜형 = 'YYYY-MM-DD') : 1 꺼냄 | 2 구멍 뚫음 } } · 뚫은 구멍은 늘 남아요 (다시 꺼내도) */
         const BD_KEY = 'diary_binder', BD_LOCAL = 'malang_diary_binder';
         const PUNCHES = [['basic', '기본펀치', '#9aa0aa']];                      // 🕳️ 펀치 (나중에 문구점 · 예쁜 펀치)
-        const PUNCH_KEY = 'diary_punch', PUNCH_LOCAL = 'malang_diary_punch';
-        const punchNow = () => PUNCHES.find(p => p[0] === prefGet(PUNCH_KEY, PUNCH_LOCAL)) || PUNCHES[0];
+        const punchNow = () => PUNCHES[0];                                    // 🕳️ 고른 펀치 칸 (diary_punch) 은 지웠어요 (도련 12-18 · 펀치는 기본펀치 하나 · 고르는 곳 없음)
         /* 📔 📕 날짜형 · 페이지형 바인더 모두 같은 기능 (도련 11-05 · 통합) : 권 = 페이지형 dyNow().id · 날짜형 펼친 권 id (2026b-분홍-1) · 장 = 페이지형 장 번호 · 날짜형 '2026-10-28'
            diary_binder · diary_free · diary_holes 모두 { 권 : { 장 : … } } 한 모양 · 📎 diary_clips { 권 : { 색 : 자리 } }
            💾 저장 = 그 권 폴더 / 상태.json 하나에 그 권 몫만 (도련 11-07 · 982 · 키 'dys_<권 폴더 id>' · js/drive.js STATE_KEY_RE) · 펼칠 때 그 권 것만 읽어요 · 버리면 폴더째 같이
