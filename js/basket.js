@@ -70,7 +70,7 @@
     };
     window.abCancel = async close => {
         if (abDirty() || AB.loads.length) {
-            if (!await showAsk('이 책 정리완료를 누르지 않은 정리가 있어요.<br>정리하지 않고 나갈까요?', '정리 안 하고 나가기', '계속 정리하기')) return;
+            if (!await showAsk('이 책 정리완성을 누르지 않은 정리가 있어요.<br>정리하지 않고 나갈까요?', '정리 안 하고 나가기', '계속 정리하기')) return;
             abDiscard();
         }
         const m = bq('basketKindModal'); if (m && m.classList.contains('abs-dkmode')) { window.abSpaceOff(); return; } bkView('bin'); if (close) closeModal('basketKindModal');
@@ -621,7 +621,7 @@
         }
         const empty = o => t === 'bd' ? !Object.keys(o.p || {}).length : !(o.it || []).length;
         if (!empty(x)) { showMsg('스티커가 들어 있는 책은 뺄 수 없어요.<br><small style="color:#777;">다 꺼내서 빈 책이 되면 뺄 수 있어요</small>'); return; }
-        if (abDirty()) { showMsg('정리한 것을 먼저 ✔ 완료로 저장해 주세요.<br><small style="color:#777;">그다음 빈 책을 뺄 수 있어요</small>'); return; }   // 드라이브 책과 화면 책이 같을 때만 (도련 11-15)
+        if (abDirty()) { showMsg('정리한 것을 먼저 ✔ 완성으로 저장해 주세요.<br><small style="color:#777;">그다음 빈 책을 뺄 수 있어요</small>'); return; }   // 드라이브 책과 화면 책이 같을 때만 (도련 11-15)
         abToast('빼는 중', 'on');
         try {
             await frReady();
@@ -703,7 +703,7 @@
                 if (ids.some(x => !x)) { showMsg('이미 썼거나 자리가 없는 스티커는 붙이지 못했어요.'); B.sig = ''; bkRender(true); }
             } catch (e) { AB.relFly = null; AB.rel = ops.concat(AB.rel); abToast('', 'off'); abErr(e); B.sig = ''; bkRender(true); return; }
         }
-        if (!AB.pend.length && !AB.rel.length && !AB.back.length && !AB.loads.length) { abToast('이 책 정리완료', 'ok'); if (window.dkDeskBooks) dkDeskBooks(true); }   // 🪑 책상 위 권 표지도 바로 (라벨 · 색 · 도련 11-22)
+        if (!AB.pend.length && !AB.rel.length && !AB.back.length && !AB.loads.length) { abToast('이 책 정리완성', 'ok'); if (window.dkDeskBooks) dkDeskBooks(true); }   // 🪑 책상 위 권 표지도 바로 (라벨 · 색 · 도련 11-22)
         else AB.flushT = setTimeout(abFlush, 300);
     }
     const abDirty = () => !!(AB.pend.length || AB.rel.length || AB.back.length || AB.fly || AB.relFly || AB.backFly);
@@ -1002,7 +1002,7 @@
     const ABS_GUIDE = dragGuide('붙일 스티커 종이를<br>초록 매트로 끌어다 놓아요', 'abx-guide');   // 👉 끌어다 놓기 안내 = js/util.js 하나
     function abSpaceHtml(D, strip, tabsH) {
         const kn = ((bq('bkTitle') || {}).textContent || '').replace(/^\S+\s*/, '');
-        const bar = `<div class="abs-bar"><button type="button" class="ab-kind" onclick="abKindMenu(this)" aria-haspopup="menu" title="정리할 스티커 바꾸기"><i>${abKic(B.kind)}</i>${esc(BK_KINDS[B.kind] || kn)}<b aria-hidden="true">▾</b></button>${tabsH}<span class="abs-fill"></span><button type="button" class="btn ab-done" onclick="abDone()"${abDirty() || AB.loads.length ? '' : ' disabled'}>이 책 정리완료</button><button type="button" class="abs-x win-x" aria-label="닫기" onclick="abCancel(true)">✕</button></div>`;
+        const bar = `<div class="abs-bar"><button type="button" class="ab-kind" onclick="abKindMenu(this)" aria-haspopup="menu" title="정리할 스티커 바꾸기"><i>${abKic(B.kind)}</i>${esc(BK_KINDS[B.kind] || kn)}<b aria-hidden="true">▾</b></button>${tabsH}<span class="abs-fill"></span><button type="button" class="btn ab-done" onclick="abDone()"${abDirty() || AB.loads.length ? '' : ' disabled'}>이 책 정리완성</button><button type="button" class="abs-x win-x" aria-label="닫기" onclick="abCancel(true)">✕</button></div>`;
         const nIn = B.list.filter(e => !(D.mode === 'rl' && e.id === D.pick)).length;   // 매트에 펼친 종이는 빼고 세요
         const grip = (t, n) => `<div class="abs-grip" title="끌어서 옮기기"><i aria-hidden="true">⠿</i><b>${t}</b>${n != null ? `<small>${n}</small>` : ''}</div>`;
         /* 🧺 바구니 */

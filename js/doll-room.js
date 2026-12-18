@@ -122,7 +122,7 @@
             openModal('dollPicker');
         }
 
-        /* 💾 임시보관 · ✅ 완료 · 복제 (도련 12-18 '임시보관은 기기에만 · 수정 가능 / 완료는 드라이브 · 수정 불가 / 복제는 새 인형 취급') :
+        /* 💾 임시보관 · ✅ 완료 · 복제 (도련 12-18 '임시보관은 기기에만 · 수정 가능 / 완성은 드라이브 · 수정 불가 / 복제는 새 인형 취급') :
            - 임시보관 = 이 기기에만 (IndexedDB 'malang-dolldraft' · 인형돌마다 하나 · 만지면 자동으로도) → 드라이브 요청 0 · 카드 = 수정 · 삭제
            - 완료 = 드라이브에 파일 1개 (요청 1번 · 새 이름이라 찾기 없이) → 그 뒤로 고칠 수 없어요 · 카드 = 붙이기 · 복제 · 삭제
            - 복제 = 완료본을 본떠 새 임시보관 (요청 0 · 원본은 그대로 · 완료하면 새 인형돌) · 로그인 없이 쓰는 중이면 임시보관도 메모리 (dvNoSave) */
@@ -152,7 +152,7 @@
         async function renderDollPicker(force) {
             const grid = document.getElementById('dollGrid');
             const where = document.getElementById('dollWhere');
-            if (where) where.textContent = dollUseDrive() ? `☁ 완료한 인형돌은 내 드라이브 / ${dollFolderText()} 폴더에 · 임시보관은 이 기기에만 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
+            if (where) where.textContent = dollUseDrive() ? `☁ 완성한 인형돌은 내 드라이브 / ${dollFolderText()} 폴더에 · 임시보관은 이 기기에만 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
             const drafts = await draftList();
             if (window.dwTell) dwTell('dl', o => '임시보관한 인형돌' + (o.c > 1 ? ` ${o.c}개` : ''));   // 📍 다른 기기 임시보관 (그 기기에서만 · 열 때 한 번)
             const mkCard = (d, i, line, tag) => {
@@ -256,7 +256,7 @@
             if (DR.saving) return false;
             const d = sanitizeDoll(DR.doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return false; }
-            const ok = await showMsg(`<img src="${dollDataUrl(d, { bg: true, pfx: 'fin', crop: false })}" alt="완료할 인형돌" style="display:block;width:140px;margin:0 auto 10px;border-radius:12px;border:2px solid var(--border-color)">이 모습으로 완료할까요?<br><span style="font-size:12px;color:#777;">완료하면 고칠 수 없어요. 바꾸고 싶으면 복제해서 새 인형돌로 만들어요.</span>`, true);
+            const ok = await showMsg(`<img src="${dollDataUrl(d, { bg: true, pfx: 'fin', crop: false })}" alt="완성할 인형돌" style="display:block;width:140px;margin:0 auto 10px;border-radius:12px;border:2px solid var(--border-color)">이 모습으로 완성할까요?<br><span style="font-size:12px;color:#777;">완성하면 고칠 수 없어요. 바꾸고 싶으면 복제해서 새 인형돌로 만들어요.</span>`, true);
             if (!ok) return false;
             DR.saving = true;
             try {
@@ -267,11 +267,11 @@
                 DR.dirty = false;
                 document.getElementById('dollRoom').style.display = 'none';
                 openDollPicker();
-                dollSay('✅ 완료했어요 · 내 인형돌 모음에 들어갔어요');
+                dollSay('✅ 완성했어요 · 내 인형돌 모음에 들어갔어요');
                 return true;
             } catch (e) {
-                console.error('인형돌 완료 오류:', e);
-                showMsg('⚠ 구글 드라이브에 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 완료해 주세요.<br><span style="font-size:12px;color:#777;">만들던 인형돌은 이 기기에 임시보관돼 있어요.</span>');
+                console.error('인형돌 완성 오류:', e);
+                showMsg('⚠ 구글 드라이브에 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 완성해 주세요.<br><span style="font-size:12px;color:#777;">만들던 인형돌은 이 기기에 임시보관돼 있어요.</span>');
                 await dollKeep(false);
                 return false;
             } finally { DR.saving = false; }
@@ -771,8 +771,8 @@
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
             return `<p class="dr-intro">🎉 인형돌이 완성됐어요!</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
                 <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
-                <div class="dr-end"><button type="button" class="dr-tmp" data-dend="keep">💾 임시보관</button><button type="button" class="dr-go" data-dend="done">✅ 완료</button></div>
-                <p class="dr-endt">💾 임시보관은 이 기기에만 저장돼요 (수정 가능)<br>✅ 완료하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요)
+                <div class="dr-end"><button type="button" class="dr-tmp" data-dend="keep">💾 임시보관</button><button type="button" class="dr-go" data-dend="done">✅ 완성</button></div>
+                <p class="dr-endt">💾 임시보관은 이 기기에만 저장돼요 (수정 가능)<br>✅ 완성하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요)
         }
         function afterDonePanel() {
             DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)

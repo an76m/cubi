@@ -137,7 +137,7 @@
             } catch (e) { console.warn('🔒 바인더 잠그기', e); }
         }
         function dmkRmInit(id) {                                               // 조립 시작 ('' = 새 바인더 · 권 id = 고치기) · 🧩 책상 바인더 조립(js/binderroom.js)도 같이 써요
-            if (id && dmkLocked(id)) { if (window.showMsg) showMsg('🔒 다꾸를 완료한 바인더예요.<br><span style="font-size:12px;color:#777;">표지 · 내지를 바꾸거나 더하거나 뺄 수 없어요</span>'); id = ''; }
+            if (id && dmkLocked(id)) { if (window.showMsg) showMsg('🔒 다꾸를 완성한 바인더예요.<br><span style="font-size:12px;color:#777;">표지 · 내지를 바꾸거나 더하거나 뺄 수 없어요</span>'); id = ''; }
             const old = id ? dmkGet(id) : null;
             dmkRm = old && old.t === 'binder' ? { id: old.id, g: old.g, from: old.from, cv: dmkBkCover(old), rf: old.rf.map(x => dmkBkRefill(old, x)) } : { id: '', g: '', from: 'mine', cv: null, rf: [] };
             dmkRm.o0 = { cv: dmkRm.cv, rf: dmkRm.rf.slice() };

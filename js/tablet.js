@@ -107,7 +107,7 @@
         s.innerHTML = `<div class="ip-stat"><b id="ipTime">${hm()}</b></div>
             <div class="ip-studio"><b><svg viewBox="0 0 64 64" aria-hidden="true">${PENCIL.replace('translate(40 40)', 'translate(14 4) scale(1.9)')}</svg>스티커 디자인 스튜디오</b><small>직접 그려서 나만의 스티커를 만들어요</small></div>
             <div class="ip-apps">${APPS.map(([k, ic, n]) => `<button type="button" class="ip-app" data-k="${k}" title="${n} 디자인하기"><i class="a-${k}">${icon(k, true)}</i><span>${n}<em>디자인</em></span></button>`).join('')}</div>
-            <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완료한 도안 보기 · 버리기">📐 내 도안</button>`;
+            <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완성한 도안 보기 · 버리기">📐 내 도안</button>`;
         s.querySelectorAll('.ip-app').forEach(b => b.addEventListener('click', () => launch(b.dataset.k)));
         q('ipDz').addEventListener('click', () => { if (!IP.busy) dzOpen(); });
     }
@@ -120,7 +120,7 @@
     const dzName = e => (e.x && e.x.nm) || ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[2] || '도안');
     const dzWhen = e => { const t = +e.id; if (!(t > 1e12)) return ''; const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
     function dzOpen() {
-        wsOpen('📐 내 도안', '완료한 도안을 보고 버릴 수 있어요 · 뽑기는 책상 위 🖨 프린터에서', 'tb-dz');
+        wsOpen('📐 내 도안', '완성한 도안을 보고 버릴 수 있어요 · 뽑기는 책상 위 🖨 프린터에서', 'tb-dz');
         DZ.k = ''; DZ.sel = ''; dzLoad();
     }
     async function dzLoad() {
@@ -139,7 +139,7 @@
     }
     function dzGrid() {
         const L = DZ.L.filter(e => !DZ.k || (e.x && e.x.k) === DZ.k), C = q('tbWsC');
-        if (!L.length) { C.innerHTML = `<p class="dz-empty">아직 완료한 ${DZ.k ? dzEsc((APPS.find(a => a[0] === DZ.k) || [])[2]) + ' ' : ''}도안이 없어요.<br><small>태블릿 앱에서 그리고 ✅ 도안완료를 누르면 여기에 모여요</small></p>`; return; }
+        if (!L.length) { C.innerHTML = `<p class="dz-empty">아직 완성한 ${DZ.k ? dzEsc((APPS.find(a => a[0] === DZ.k) || [])[2]) + ' ' : ''}도안이 없어요.<br><small>태블릿 앱에서 그리고 ✅ 도안완성을 누르면 여기에 모여요</small></p>`; return; }
         C.innerHTML = '<div class="dz-grid">' + L.map(e => `<button type="button" class="dz-it${String(e.id) === DZ.sel ? ' on' : ''}" data-id="${dzEsc(e.id)}"><span class="dz-th">${e.th ? `<img src="${dzEsc(e.th)}" alt="" loading="lazy" draggable="false">` : ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[1] || '📐')}</span><b>${dzEsc(dzName(e))}</b><small>${dzWhen(e)}</small></button>`).join('') + '</div>';
         C.querySelectorAll('.dz-it').forEach(b => b.onclick = () => { DZ.sel = b.dataset.id; C.querySelectorAll('.dz-it').forEach(x => x.classList.toggle('on', x === b)); dzRight(); });
     }
@@ -285,8 +285,8 @@
         q('tbWsC').innerHTML = `<div class="ipd-cv${paper ? ' paper' : ''}" id="ipdCv" style="aspect-ratio:${W}/${H}"><canvas id="ipdPh" width="${W}" height="${H}"></canvas><canvas id="ipdInk" width="${W}" height="${H}"></canvas></div><input type="file" accept="image/*" id="ipdFile" hidden>`;
         q('tbWsR').innerHTML = `<h4>고치기</h4><div class="shm-two"><button type="button" class="shm-b" data-a="undo">↩ 되돌리기</button><button type="button" class="shm-b" data-a="clear">🗑 다 지우기</button></div>
             ${paper ? '' : `<h4>🧩 담은 조각 <em id="ipdPcN">0 / 4</em></h4><div class="ipd-pcs" id="ipdPcs"></div><button type="button" class="shm-b" data-a="pc">➕ 이 조각 담기</button>`}
-            <p class="shm-hint">${paper ? '📄 ✅ 완료 = 📐 내 도안 · 🖨 프린터에서 뽑으면 🗄️ 서랍에 한 장' : '🧩 조각을 1~4개 담아요 · 🖨 프린터에서 뽑으면 늘 4조각 한 봉투 (1개 = 같은 조각 4개)'}</p>
-            <button type="button" class="shm-go ipd-go" data-a="make">✅ 완료</button>`;
+            <p class="shm-hint">${paper ? '📄 ✅ 완성 = 📐 내 도안 · 🖨 프린터에서 뽑으면 🗄️ 서랍에 한 장' : '🧩 조각을 1~4개 담아요 · 🖨 프린터에서 뽑으면 늘 4조각 한 봉투 (1개 = 같은 조각 4개)'}</p>
+            <button type="button" class="shm-go ipd-go" data-a="make">✅ 완성</button>`;
         const L = q('tbWsL'), R = q('tbWsR');
         L.addEventListener('click', e => {
             const p = e.target.closest('.ipd-pen'), z = e.target.closest('.ipd-sz'), a = e.target.closest('[data-a]');
@@ -368,7 +368,7 @@
     /* 🧩 조각 담기 : 지금 그린 조각을 칼선째 담고 종이를 비워요 (한 도안에 4개까지 · 도련 11-14) */
     function pcAdd() {
         const D = IP.D; if (!D || D.k !== 'piece') return;
-        if (D.pcs.length >= 4) { if (window.showMsg) showMsg('🧩 조각은 4개까지 담을 수 있어요.<br><span style="font-size:12px;color:#777;">✅ 완료를 눌러 도안으로 저장해요.</span>'); return; }
+        if (D.pcs.length >= 4) { if (window.showMsg) showMsg('🧩 조각은 4개까지 담을 수 있어요.<br><span style="font-size:12px;color:#777;">✅ 완성을 눌러 도안으로 저장해요.</span>'); return; }
         if (!D.dirty) { if (window.showMsg) showMsg('먼저 조각을 그려 주세요.'); return; }
         const c = dieCut(flat()); if (!c) { if (window.showMsg) showMsg('그린 그림이 없어요.'); return; }
         D.pcs.push(window.cvSmall ? cvSmall(c) : c.toDataURL('image/png'));
@@ -403,7 +403,7 @@
             }
             if (window.smAddMsg) smAddMsg(r, D.k, false);
             if (r === 'ok') { D.dirty = false; D.pcs = []; act('clear'); pcPaint(); }
-        } finally { D.saving = false; if (b && b.isConnected) { b.disabled = false; b.textContent = '✅ 완료'; } }
+        } finally { D.saving = false; if (b && b.isConnected) { b.disabled = false; b.textContent = '✅ 완성'; } }
     }
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || !IP.on || document.querySelector('#customAlertModal[style*="flex"]')) return;

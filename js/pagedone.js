@@ -1,4 +1,4 @@
-/* ✅ 다이어리 페이지 완료 (도련 11-14 : 드라이브 요청 줄이기 + "다 하면 완료를 누른다" 습관)
+/* ✅ 다이어리 페이지 완료 (도련 11-14 : 드라이브 요청 줄이기 + "다 하면 완성을 누른다" 습관)
    - 꾸미는 동안(완료 전)은 드라이브에 올리지 않아요 : 페이지는 메모리 + 이 기기(IndexedDB)에만 · 쓴 스티커 칸도 이 기기에만 (js/own.js h = 페이지 키)
    - ✅ 완료 = 쓴 스티커(종이마다 한 번) → 페이지(done 표시) 를 차례로 올려요 · 게이지 · 다 올라가면 이 기기 보관본을 지워요
      인터넷이 끊겨 못 올리면 : 페이지는 기존 '못 올린 것 보관(savePending)' · 스티커 칸은 '이어서 지우기(ownReplay)' 로 넘겨서 다음에 마저 올려요
@@ -10,7 +10,7 @@
    💾 임시보관 = 이 기기 전체에서 한 페이지만 (도련 11-14 · 스티커 만들기 임시보관처럼)
    - 아래 가운데 [💾 임시보관] [✅ 완료] · '📱 이 기기에 임시보관 · 오후 3:12' (자동으로도 계속 저장 · 버튼은 '이 기기에만 · 한 페이지만'을 알려 주는 몫)
    - 로그인 뒤 다이어리가 떠오르면 (표지 덮인 채) : "꾸미던 중이었어요 [이어서 하기] [닫기]" (도련 12-18 · 닫기 = 완료하지 않고 이 기기에 그대로 · 예전 11-25 완료 후 새로하기) · 이어서 = 그 권 · 그 페이지로
-   - 다른 페이지 · 다른 다이어리에 처음 뭔가를 하면 : "꾸미던 중이에요 [그 페이지로 가기] [완료하고 여기서 시작]" (넘기기 · 구경만은 그냥 돼요)
+   - 다른 페이지 · 다른 다이어리에 처음 뭔가를 하면 : "꾸미던 중이에요 [그 페이지로 가기] [완성하고 여기서 시작]" (넘기기 · 구경만은 그냥 돼요)
    - 지우기는 한 번 더 물어요 (붙인 스티커는 서랍으로 돌아가요 · 되돌릴 수 없어요) */
 (function () {
     const PG = { mine: new Set(), claiming: false, taking: false, base: new Map(), key: '', done: false, orig: new Map(), drafts: new Map(), uns: new Set(), meta: new Map(), saved: null, asked: false, busy: false, warned: '', at: 0, gating: false, mute: '' };
@@ -40,7 +40,7 @@
         return new Promise(ok => { try { const t = d.transaction('d', mode), r = fn(t.objectStore('d')); t.oncomplete = () => ok(r ? r.result : true); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
     }
     const idKey = key => who() + '|' + key;
-    /* ☁ 드라이브가 1순위 (도련 11-22 '임시보관은 임시 · 진짜는 완료') : 임시보관에 = 꾸미기 시작할 때 드라이브 그 페이지 지문(base)
+    /* ☁ 드라이브가 1순위 (도련 11-22 '임시보관은 임시 · 진짜는 완성') : 임시보관에 = 꾸미기 시작할 때 드라이브 그 페이지 지문(base)
        → 다시 켜서 이어서 할 때 드라이브 지문이 다르면 (다른 기기에서 꾸미거나 완료) = 이 기기 임시보관은 묻지 않고 지워요 (휴지통 없이 · 꺼내 둔 스티커는 시트로) */
     const fp = strFp;                                                        // 🧰 js/util.js
     const baseOf = key => { if (!PG.base.has(key)) PG.base.set(key, fp(PG.orig.has(key) ? PG.orig.get(key) : store.getItem(key))); return PG.base.get(key); };
@@ -95,7 +95,7 @@
     window.pgBlock = (x, y) => {
         if (window.pgOtherSay()) return true;
         if (!window.pgDoneNow()) return false;
-        if (window.elLockSay) elLockSay(x, y); else if (window.showMsg) showMsg('✅ 완료한 페이지예요 · 고칠 수 없어요');
+        if (window.elLockSay) elLockSay(x, y); else if (window.showMsg) showMsg('✅ 완성한 페이지예요 · 고칠 수 없어요');
         return true;
     };
 
@@ -134,7 +134,7 @@
         mo && mo.takeRecords();                                               // 불러온 것은 '새로 붙인 것'이 아니에요
         if (prev && prev !== key && dirty(prev) && PG.warned !== prev && window.showMsg) {
             PG.warned = prev;
-            showMsg('✏️ 꾸미던 페이지는 <b>아직 완료 전</b>이에요.<br><span style="font-size:12px;color:#777;">다시 펼친 뒤 ✕ 닫기에서 <b>다꾸완료</b>를 눌러야 다이어리에 저장돼요</span>');
+            showMsg('✏️ 꾸미던 페이지는 <b>아직 완성 전</b>이에요.<br><span style="font-size:12px;color:#777;">다시 펼친 뒤 ✕ 닫기에서 <b>다꾸완성</b>를 눌러야 다이어리에 저장돼요</span>');
         }
         ui();
         if (!PG.asked) ask();
@@ -180,7 +180,7 @@
         try {
             const o = L[0], r = await recOf(o), nm = label(o, r);
             const go = typeof showAsk === 'function'
-                ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이에요.${pv(r, false)}<span style="font-size:12px;color:#777;">그 페이지를 완료해야 여기서 꾸밀 수 있으며,<br>완료된 페이지는 고칠 수 없어요</span>`, '그 페이지로 가기', '완료하고 여기서 시작')
+                ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이에요.${pv(r, false)}<span style="font-size:12px;color:#777;">그 페이지를 완성해야 여기서 꾸밀 수 있으며,<br>완성된 페이지는 고칠 수 없어요</span>`, '그 페이지로 가기', '완성하고 여기서 시작')
                 : true;
             if (go !== true && go !== false && pre) return;          // 버튼을 누르지 않고 창이 닫혔어요 = 아무것도 안 해요 (완료하지 않아요 · 도련 12-18)
             if (go !== false) {                                       // 여기 방금 한 것은 없던 일로 (쓴 스티커도 서랍으로) · 버튼 없이 창이 닫혀도 = 완료하지 않고 없던 일로만
@@ -198,7 +198,7 @@
         PG.claiming = true;
         try {
             const nm = label(key), sub = s => `<br><span style="font-size:12px;color:#777;">${s}</span>`;
-            let a = await showAsk(`📍 <b>${nm}</b>${josaOf(nm, '은', '는')}<br><b>${o.n}</b>에서 ${dwWhen(o.at)}에 꾸미던 중이에요${sub('다꾸완료 전이라 여기서는 안 보여요<br>그 기기 것을 지우면 여기서 새로 꾸밀 수 있어요')}`, '그 기기 것 지우고 여기서 새로', '그만두기');
+            let a = await showAsk(`📍 <b>${nm}</b>${josaOf(nm, '은', '는')}<br><b>${o.n}</b>에서 ${dwWhen(o.at)}에 꾸미던 중이에요${sub('다꾸완성 전이라 여기서는 안 보여요<br>그 기기 것을 지우면 여기서 새로 꾸밀 수 있어요')}`, '그 기기 것 지우고 여기서 새로', '그만두기');
             if (a === true) a = await showAsk(`🗑 <b>${o.n}</b>에서 꾸미던<br><b>${nm}</b>${josaOf(nm, '을', '를')} 지울까요?${sub('지우면 되살릴 수 없어요<br>그 기기는 다음에 켤 때 지워지고 알려 줘요')}`, '지우고 여기서 새로', '그만두기');
             if (a === true && curKey() === key) { PG.mine.add(key); if (window.dwTake) dwTake(key, o.d); return; }
             PG.mute = key; drop(key);                                         // 그만두기 = 여기서 한 것은 없던 일 (쓴 스티커도 서랍으로)
@@ -240,7 +240,7 @@
         if (drive.loadedDays.has(r.key) && r.base !== fp(PG.orig.has(r.key) ? PG.orig.get(r.key) : store.getItem(r.key))) { drop(r.key); ui(); return; }   // ☁ 그 사이 드라이브가 바뀌었어요 = 드라이브 것 (묻지 않아요) · 못 읽었으면 그대로 두고 다음에
         PG.base.set(r.key, r.base);                                           // 이어서 하면 = 처음 지문 그대로
         const go = typeof showAsk === 'function'
-            ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이었어요.${pv(r, false)}<span style="font-size:12px;color:#777;">${hm(r.at || Date.now())}에 꾸미던 모습이에요</span>`   /* 그림 아래 '임시보관한 모습 · 붙인 것' · '완료해야 다이어리에 저장돼요' 줄은 뺐어요 (도련 11-22) */, '이어서 하기', '닫기')
+            ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이었어요.${pv(r, false)}<span style="font-size:12px;color:#777;">${hm(r.at || Date.now())}에 꾸미던 모습이에요</span>`   /* 그림 아래 '임시보관한 모습 · 붙인 것' · '완성해야 다이어리에 저장돼요' 줄은 뺐어요 (도련 11-22) */, '이어서 하기', '닫기')
             : true;
         if (go) { PG.drafts.set(r.key, r.txt); PG.at = r.at || Date.now(); if (r.held && window.ownHeldTrim) await ownHeldTrim(r.key, r.held); ui(); await goDraft(r.key, r); return; }   // 쓴 스티커도 저장한 때로 (앱이 갑자기 꺼졌으면 그 뒤에 쓴 것은 시트로)
         PG.drafts.set(r.key, r.txt); PG.at = r.at || Date.now(); if (r.held && window.ownHeldTrim) await ownHeldTrim(r.key, r.held); ui();   // 닫기 (도련 12-18 · 예전 '완료 후 새로하기') = 완료하지 않고 이 기기에 그대로 · 그 페이지를 펼치면 이어서 꾸며요 (미완성 다꾸 닫기와 같아요)
@@ -251,7 +251,7 @@
         const key = curKey();
         if (PG.busy || !on() || PG.done || !dirty(key)) return;
         const ok = typeof showAsk === 'function'
-            ? await showAsk('✅ 이 페이지를 <b>완료</b>할까요?<br><span style="font-size:12px;color:#777;">완료하면 이 페이지는 <b>고칠 수 없어요</b><br>스티커를 더 붙이거나 글을 고칠 수도 없어요</span>', '완료', '조금 더 꾸미기')
+            ? await showAsk('✅ 이 페이지를 <b>완성</b>할까요?<br><span style="font-size:12px;color:#777;">완성하면 이 페이지는 <b>고칠 수 없어요</b><br>스티커를 더 붙이거나 글을 고칠 수도 없어요</span>', '완성', '조금 더 꾸미기')
             : true;
         if (!ok || curKey() !== key) return;
         try { await saveData(false); } catch (e) {}                           // 마지막 손길까지 (이 기기에)
@@ -260,7 +260,7 @@
     async function finish(key) {                                              // ✅ 완료 = 하나 (이 페이지 ✅ 버튼 · 다른 페이지 '완료하고 여기서 시작' · 도련 11-25)
         const here = key === curKey();
         PG.busy = true; PG.busyKey = key; ui();
-        gauge(4, '✏️ 완료 준비 중…');
+        gauge(4, '✏️ 완성 준비 중…');
         let stickersOk = false;
         try {
             gauge(10, '🗄️ 쓴 스티커 정리 중…');
@@ -271,19 +271,19 @@
             if (window.dmkLockPage) dmkLockPage(key);                         // 🔒 이 페이지의 바인더는 이제 못 바꿔요 (같은 올리기에 같이 · 도련 11-17)
             const up = typeof flushUpload === 'function' ? await flushUpload({ force: true }) : true;
             if (!up) throw new Error('upload');
-            gauge(100, '✅ 완료!');
+            gauge(100, '✅ 완성!');
             await draftDel(key); PG.drafts.delete(key); PG.uns.delete(key);
             await wait(650); gaugeOff();
-            if (window.showMsg) showMsg(here ? '✅ 완료했어요!<br><span style="font-size:12px;color:#777;">이 페이지는 이제 고칠 수 없어요</span>' : '✅ 완료했어요!<br><span style="font-size:12px;color:#777;">이제 여기서 이어서 꾸밀 수 있어요</span>');
+            if (window.showMsg) showMsg(here ? '✅ 완성했어요!<br><span style="font-size:12px;color:#777;">이 페이지는 이제 고칠 수 없어요</span>' : '✅ 완성했어요!<br><span style="font-size:12px;color:#777;">이제 여기서 이어서 꾸밀 수 있어요</span>');
         } catch (e) {
-            console.warn('✅ 완료 저장', e);
+            console.warn('✅ 완성 저장', e);
             if (!stickersOk && window.ownUnhold) ownUnhold(key);                 // 스티커 칸은 '이어서 지우기'로 (인터넷이 되면)
             if (PG.drafts.has(key) || PG.orig.has(key)) mark(key);              // 페이지는 '못 올린 것 보관'으로 (savePending · 다음에 열면 마저)
             if (window.dmkLockPage) dmkLockPage(key);
             try { if (typeof savePending === 'function') savePending(); } catch (er) {}
             await draftDel(key); PG.drafts.delete(key); PG.uns.delete(key);
             gaugeOff();
-            if (window.showMsg) showMsg('📶 지금은 드라이브에 다 올리지 못했어요.<br><span style="font-size:12px;color:#777;">완료한 페이지는 이 기기에 안전하게 보관했어요 · 인터넷이 되면 마저 올려요</span>');
+            if (window.showMsg) showMsg('📶 지금은 드라이브에 다 올리지 못했어요.<br><span style="font-size:12px;color:#777;">완성한 페이지는 이 기기에 안전하게 보관했어요 · 인터넷이 되면 마저 올려요</span>');
         } finally {
             PG.busy = false; PG.busyKey = ''; if (here) { PG.done = true; PG.key = key; } ui();
         }
@@ -306,7 +306,7 @@
         try { if (typeof saveData === 'function') await saveData(false); } catch (e) {}
         if (!PG.drafts.has(key) && !held(key)) { if (window.showMsg) showMsg('💾 아직 꾸민 것이 없어요.'); return; }
         await flush(key); ui();
-        tsSaved(PG.at, '임시보관은 한 페이지만 돼요 · ✅ 완료해야 다이어리에 저장돼요');
+        tsSaved(PG.at, '임시보관은 한 페이지만 돼요 · ✅ 완성해야 다이어리에 저장돼요');
     }
 
     /* ---------- 게이지 ---------- */
@@ -325,7 +325,7 @@
         const key = curKey(), show = on() && coverOpen() && !(typeof turn !== 'undefined' && turn) && PG.key === key;
         const mode = !show ? '' : PG.done ? 'done' : '';                       // 위 띠 = 완료한 페이지 표시만
         b.className = 'pg-bar' + (mode ? ' on ' + mode : '') + (PG.busy ? ' busy' : '');
-        q('pgT').innerHTML = mode === 'done' ? '✅ 완료한 페이지 · 고칠 수 없어요' : '';
+        q('pgT').innerHTML = mode === 'done' ? '✅ 완성한 페이지 · 고칠 수 없어요' : '';
         if (show && !PG.gating && !PG.busy && !PG.done && dirty(key) && others(key).length) gate();   // 스티커만 쓰고 아직 저장 전이어도
     }
     setInterval(() => { ui(); if (!PG.asked && on() && (coverOpen() || floating())) ask(); }, 700);   // 다이어리를 덮거나 넘기는 중엔 숨겨요 · 로그인 뒤 떠오르면 물어봐요                                                     // 다이어리를 덮거나 넘기는 중엔 숨겨요

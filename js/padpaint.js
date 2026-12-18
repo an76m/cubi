@@ -1513,7 +1513,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'paper') { box.innerHTML = h; return; }                 // 🧵 종이 = 자동 칼선 · 완성 모양 없이 (도련 11-20)
         const C = P.cut || { on: false, w: 12, c: '#ffffff' }; box.innerHTML = h; h = '';
         h += `<h4>✂️ 자동 칼선<em>그림 둘레 하얀 테두리 · 스티커처럼</em></h4><div class="r"><span>칼선</span><div>${chip('cut', 1, C.on ? '켜짐' : '꺼짐', C.on)}${chip('cutc', '#ffffff', '하양', C.c === '#ffffff')}${chip('cutc', 'cur', `<i style="background:${C.c !== '#ffffff' ? C.c : P.color}"></i>지금 색`, C.c !== '#ffffff')}${chip('cutsh', 1, '그림자', !!C.sh)}</div></div><label class="pp-sl">두께<input type="range" data-pk="cw" min="2" max="40" value="${C.w}"><b>${C.w}px</b></label>`;
-        h += `<div class="r"><span>완성 모양</span><div><span class="pp-done-k" title="✅ 완료하면 이 모양으로 서랍에 들어가요">${P.kind === 'tk' ? '🧻 떡메 한 묶음' : P.kind === 'tape' ? '🎀 테이프 한 롤' : P.kind === 'seal' ? '🏷️ 씰 시트 한 장' : P.kind === 'piece' ? '🧩 조각 봉투 (4조각)' : P.kind === 'paper' ? '📄 모조지 한 장' : '📃 속지 한 장'}</span></div></div>`;
+        h += `<div class="r"><span>완성 모양</span><div><span class="pp-done-k" title="✅ 완성하면 이 모양으로 서랍에 들어가요">${P.kind === 'tk' ? '🧻 떡메 한 묶음' : P.kind === 'tape' ? '🎀 테이프 한 롤' : P.kind === 'seal' ? '🏷️ 씰 시트 한 장' : P.kind === 'piece' ? '🧩 조각 봉투 (4조각)' : P.kind === 'paper' ? '📄 모조지 한 장' : '📃 속지 한 장'}</span></div></div>`;
         if (cutBox) cutBox.innerHTML = h; else box.innerHTML += h;
     }
     function adjSet(L, k, v) {                                                 // 🎨 색 조정 (픽셀 · 사파리도 같게 = 점마다 계산)
@@ -2119,7 +2119,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     async function pcAdd() {
         commitFloat(); penEnd();
-        if (P.pcs.length >= 4) { if (window.showMsg) showMsg('🧩 조각은 4개까지 담을 수 있어요.<br><span style="font-size:12px;color:#777;">✅ 완료를 눌러 도안으로 저장해요.</span>'); return; }
+        if (P.pcs.length >= 4) { if (window.showMsg) showMsg('🧩 조각은 4개까지 담을 수 있어요.<br><span style="font-size:12px;color:#777;">✅ 완성을 눌러 도안으로 저장해요.</span>'); return; }
         const one = pieceOne(); if (!one) { say('🧩 먼저 조각을 그려 주세요'); return; }
         P.pcs.push(Object.assign({}, one, { u: await pieceBest(one), cv: undefined, vb: undefined }));   // 🗜 담을 때 가장 작게 (그림 · svg 중 · 그림 판은 임시보관(IndexedDB)에 못 넣어서 글로만)
         delete P.pcs[P.pcs.length - 1].cv;
@@ -2382,7 +2382,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             else if (P.kind === 'paper') { const t = { k: 'paper', from: 'mine', imgs: [await pageBest(c)] }; if (!(await P.gate(t))) return; await ownTake(t); }   // 📄 보이는 그대로 인쇄된 한 장 (js/papermaker.js openPaperSheet · 가로 = PM_W)
             else if (P.kind === 'piece') {                                     // 🧩 담은 조각 + 그리던 것 (4개까지) → 봉투 하나 (🖨 뽑으면 늘 4조각 · own.js ownDesignPrint)
                 const cur = pieceOne(), L = P.pcs.slice();
-                if (cur) { if (L.length < 4) L.push(cur); else if (window.showAsk && !(await showAsk('🧩 조각 4개가 가득 찼어요.<br><span style="font-size:12px;color:#777;">지금 그리던 조각은 빠져요 · 그래도 완료할까요?</span>', '완료', '그만'))) return; }
+                if (cur) { if (L.length < 4) L.push(cur); else if (window.showAsk && !(await showAsk('🧩 조각 4개가 가득 찼어요.<br><span style="font-size:12px;color:#777;">지금 그리던 조각은 빠져요 · 그래도 완성할까요?</span>', '완성', '그만'))) return; }
                 if (!L.length) { if (window.showMsg) showMsg('먼저 조각을 그려 주세요.'); return; }
                 for (const o of L) if (o.cv) { o.u = await pieceBest(o); delete o.cv; delete o.vb; }
                 { const t = { k: 'piece', from: 'mine', baked: true, nm: '내가 만든 조각', imgs: L.map(o => o.u), wh: L.map(o => o.wh) }; if (!(await P.gate(t))) return; await ownTake(t); }
@@ -2405,7 +2405,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         finally { if (!ok) g(-1); P.gate = null; P.saving = false; if (b.isConnected) { b.disabled = false; b.textContent = '✅ 도안완성'; } }
     }
     const big2url = c => { try { return c.toDataURL('image/png'); } catch (e) { return ''; } };
-    /* 👀 도안완료 미리보기 (도련 12-16 '완료하면 수정이 안 돼 · 스티커 결과를 보여 주고 확인을 받고 완료') : 실제로 서랍에 들어갈 그림 그대로 (다시 굽지 않아요)
+    /* 👀 도안완료 미리보기 (도련 12-16 '완성하면 수정이 안 돼 · 스티커 결과를 보여 주고 확인을 받고 완성') : 실제로 서랍에 들어갈 그림 그대로 (다시 굽지 않아요)
          씰 = 시트 위 자리 그대로 + 몇 장 · 조각 = 조각들 · 그 밖 = 한 장 · ✨ 움직여요 / 🖼 멈춘 그림 · 📏 실제 크기 → [✏️ 더 고치기] [✅ 이대로 완료] */
     function donePreview(t) {
         return new Promise(done => {

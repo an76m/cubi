@@ -269,7 +269,7 @@
            - el.dataset.lt = 마지막으로 손댄 시각 (저장 lt) : 예전 페이지가 완료한 것인지 알아볼 때만 써요 (js/pagedone.js pgDoneOf) */
         const elLocked = el => !!el && !!(window.pgDoneNow && pgDoneNow());
         const elTouch = el => { if (el && el.dataset) el.dataset.lt = Date.now(); };
-        function elLockSay(x, y) { const t = '✅ 완료한 페이지예요 · 고칠 수 없어요'; if (window.twzSay && x != null) twzSay(x, y, t, 2000); else showMsg(t); }
+        function elLockSay(x, y) { const t = '✅ 완성한 페이지예요 · 고칠 수 없어요'; if (window.twzSay && x != null) twzSay(x, y, t, 2000); else showMsg(t); }
         window.elLocked = elLocked; window.elLockSay = elLockSay; window.elTouch = elTouch;
         document.addEventListener('input', e => { const b = e.target && e.target.closest && e.target.closest('#canvasArea > .element-box'); if (b && !elLocked(b)) elTouch(b); }, true);   // ✏️ 글을 고치면 다시 24시간
         document.addEventListener('focusin', e => {                           // 🔒 완료한 페이지의 글

@@ -292,7 +292,7 @@
                 }
                 const K = kindOf(D.kind);
                 if (D.st === 'edit') bar(x, w, h, u, T, `${K[1]} ${K[2]} · ${shapeName(D.shape)}`, D.shape === 'free' ? '✂️ 화면에 빙 둘러 그려요 · 셔터 = 출력' : '◀▶ 모양 · ▲▼ 크기 · 셔터 = 출력');
-                else bar(x, w, h, u, T, `${K[1]} ${K[2]}`, D.st === 'print' ? '🖨 출력 중 ···' : '📸 출력 완료!');
+                else bar(x, w, h, u, T, `${K[1]} ${K[2]}`, D.st === 'print' ? '🖨 출력 중 ···' : '📸 출력 완성!');
             }
             if (D.menu >= 0) {                                                         // MENU (파란 옛 메뉴)
                 const R = menuRows(), mw = w * .82, rh = h * .14, mx = (w - mw) / 2, my = (h - rh * (R.length + 1)) / 2;

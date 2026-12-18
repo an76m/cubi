@@ -53,7 +53,7 @@
         if (window.driveHold) driveHold(false);                                 // ☁ 나갈 때 = 조립한 것 모두 한 번에 드라이브로
     }
     const C = v => window.dmkClean ? dmkClean(v) : v;
-    const drIn = (h, id) => window.dbkMatIn && dbkMatIn(id) ? h.replace('>', '><i class="bnd-dr" title="서랍에 있어요 · ✔ 완료하면 서랍에서 빠져요">🗄️</i>') : h;   // 🗄️ 서랍 속 재료 표시 (도련 11-21 · 바구니에도 보여요)
+    const drIn = (h, id) => window.dbkMatIn && dbkMatIn(id) ? h.replace('>', '><i class="bnd-dr" title="서랍에 있어요 · ✔ 완성하면 서랍에서 빠져요">🗄️</i>') : h;   // 🗄️ 서랍 속 재료 표시 (도련 11-21 · 바구니에도 보여요)
     function cvCard(c) {
         const yr = new Date().getFullYear(), old = c.t === 'dcover' && c.y < yr;
         return drIn(`<div class="bnd-card bnd-cv${old ? ' old' : ''}" data-cv="${esc(c.id)}" title="${old ? '해가 지난 표지예요' : ''}">${dmkCvThumb(c.c, c.r, 64, c.pid || c.d)}<span>${esc(c.g)}</span><small>${c.t === 'dcover' ? '📅 ' + c.y + ' · ' + c.n : c.n}</small></div>`, c.id);
@@ -176,7 +176,7 @@
         if (window.dkDeskBooks) dkDeskBooks();
         await showMsg(`🧩 ${was ? '다시 조립했어요' : '조립했어요'}!<br><span style="font-size:12px;color:#777;">${date ? '📅 날짜형바인더' : '🗂️ 바인더'}는 책상 위에 있어요<br>책상 꾸미기에서 위치를 옮길 수 있어요</span>`);
     }
-    /* 🧩 조립 = 🧩 조립하기 버튼 하나 (도련 11-21 · 저장 · ✔ 완료 버튼 없음 : 조립한 뒤에도 쓰기 전엔 고칠 수 있어서 '임시보관 · 완료' 규칙이 안 맞아요)
+    /* 🧩 조립 = 🧩 조립하기 버튼 하나 (도련 11-21 · 저장 · ✔ 완료 버튼 없음 : 조립한 뒤에도 쓰기 전엔 고칠 수 있어서 '임시보관 · 완성' 규칙이 안 맞아요)
        ☁ 드라이브 = 조립 공간을 나갈 때(✕ · 닫기) 한 번에 (도련 11-22 '여러 개 조립하고 나갈 때 저장하는 게 효율적' · drive.js driveHold) · 이 기기엔 바로 보관
        ✕ = 조립하지 않고 나가기 (놓은 게 있으면 한 번 물어요) */
     const bndDirty = () => { const s = st(); if (!s || !s.o0) return false; const a = s.rf || [], b = s.o0.rf || []; return s.cv !== s.o0.cv || a.length !== b.length || a.some((x, i) => x !== b[i]); };

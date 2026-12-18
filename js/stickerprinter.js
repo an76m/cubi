@@ -180,7 +180,7 @@
             const n = P.ds.length, d = cur(), pv = h * .72, px = 5 * u, py = 25 * u, tx = px + pv + 8 * u;
             let big = '', small = '';
             x.fillStyle = '#c4e3d3'; rr(px, py, pv, pv, 6 * u); x.fill();
-            if (!n) { T(P.loading ? '…' : '📐', 34, '#7d9a8a', px + pv / 2, py + pv / 2, 'center'); big = P.loading ? '불러오는 중…' : '도안이 없어요'; small = P.loading ? '' : '📱 태블릿에서 디자인해요 · ✅ 완료 = 내 도안'; }
+            if (!n) { T(P.loading ? '…' : '📐', 34, '#7d9a8a', px + pv / 2, py + pv / 2, 'center'); big = P.loading ? '불러오는 중…' : '도안이 없어요'; small = P.loading ? '' : '📱 태블릿에서 디자인해요 · ✅ 완성 = 내 도안'; }
             else {
                 const im = P.img.get(d.id);
                 if (im && im.complete && im.naturalWidth) { const k = Math.min((pv - 8 * u) / im.naturalWidth, (pv - 8 * u) / im.naturalHeight); x.drawImage(im, px + (pv - im.naturalWidth * k) / 2, py + (pv - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); }

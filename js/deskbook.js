@@ -180,7 +180,7 @@
     }
     /* 🧩 표지 · 내지 톡 · 책상에 끌어 놓기 = 바인더 조립할까요? (도련 11-21) → 조립 = 서랍을 닫고 🧩 바인더 조립 (재료는 ✔ 완료할 때까지 서랍에 그대로 · 바구니에도 🗄️ 로 보여요) */
     async function askBuild() {
-        const r = await showAsk('🧩 <b>바인더를 조립</b>할까요?<br><span style="font-size:12px;color:#777;">✔ 완료하기 전까지 표지 · 내지는 서랍에 그대로 있어요</span>', '🧩 조립하기', '취소');
+        const r = await showAsk('🧩 <b>바인더를 조립</b>할까요?<br><span style="font-size:12px;color:#777;">✔ 완성하기 전까지 표지 · 내지는 서랍에 그대로 있어요</span>', '🧩 조립하기', '취소');
         if (r !== true) return;
         shut(); setTimeout(() => { if (window.bndOpen) bndOpen(); }, 360);
     }

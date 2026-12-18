@@ -253,12 +253,12 @@
             g.set(80, '🏷️ 시트를 넣고 있어요');
             const dzr = await ownAdd({ k: 'seal', from: 'mine', nm: (title || '내가 꾸민 시트').slice(0, 20), baked: true, imgs, wh, L: { r: W / H, b }, x: { sb } }, { th });
             g.close(); S.items = []; S.sel = null; S.title = ''; q('shmTitle').value = '';
-            S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완료' : '🏷️ 시트 완성';
+            S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완성' : '🏷️ 시트 완성';
             closeSheetMaker(true);
             if (String(dzr || '').startsWith('design:') && window.ownDzMsg) ownDzMsg(dzr, '🏷️ 시트'); else showMsg('🏷️ 시트 한 장이 나왔어요!<br><span style="font-size:12px;color:#777;">🗄️ 서랍 · 🏷️ 씰에 들어갔어요. 기본 씰스티커처럼 떼어 쓸 수 있어요.</span>');
         } catch (e) {
             console.warn('🗂️ 시트 완성', e); g.close();
-            S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완료' : '🏷️ 시트 완성'; paintPaper();
+            S.busy = false; q('shmDone').textContent = S.pad ? '✅ 완성' : '🏷️ 시트 완성'; paintPaper();
             showMsg('⚠ 시트를 저장하지 못했어요.<br><span style="font-size:12px;color:#777;">로그인 · 인터넷 연결을 확인하고 다시 해 주세요.</span>');
         }
     }
@@ -271,7 +271,7 @@
         el.querySelector('.shm-sign').innerHTML = S.pad ? '🏷️ 씰스티커 디자인<small>그림 · 사진 · 내가 만든 스티커를 한 시트에 · 끌어서 자리를 잡아요</small>' : '🗂️ 시트 꾸미기<small>그림 여러 개를 한 장에 · 끌어서 자리를 잡아요</small>';
         q('shmH1').textContent = S.pad ? '1 · 씰 규격' : '1 · 시트 모양';
         const pl = el.querySelectorAll('.shm-pl'); if (pl[0]) pl[0].textContent = S.pad ? '사진 불러오기' : '앨범에서 고르기'; if (pl[1]) pl[1].textContent = S.pad ? '내가 만든 스티커' : '내가 만든 씰';
-        q('shmDone').textContent = S.pad ? '✅ 완료' : '🏷️ 시트 완성';
+        q('shmDone').textContent = S.pad ? '✅ 완성' : '🏷️ 시트 완성';
         if (q('shmPick')) q('shmPick').hidden = true;
         paintChips(); fit(); paintPaper();
     }

@@ -75,7 +75,7 @@
             box.innerHTML = `<div class="dcs-row"><b>시각</b><input type="time" class="dcs-time" value="${a.t}" onchange="dcAlarm(this.value, null)"></div>`
                 + `<div class="dcs-row"><b>알람</b><button type="button" class="btn${a.on ? ' primary' : ''}" onclick="dcAlarm(null, ${!a.on})">${a.on ? '⏰ 켜짐' : '💤 꺼짐'}</button><button type="button" class="btn" onclick="dcRingTest()">🔔 들어 보기</button></div>`
                 + `<p class="dcs-p">다이어리가 열려 있을 때 그 시각이 되면 시계가 울려요 · 울리는 시계를 톡 하면 꺼져요</p>`; }
-        else if (T === 'photo') box.innerHTML = `<p class="dcs-p">사진 칸에 내 사진을 넣어요.</p><div class="dcs-snd"><button type="button" class="btn primary" onclick="dcPhoto()">🖼 내 사진 넣기</button></div><p class="dcs-p">책상 꾸미기 아래 ✔ 완료를 누르면 저장돼요</p>`;
+        else if (T === 'photo') box.innerHTML = `<p class="dcs-p">사진 칸에 내 사진을 넣어요.</p><div class="dcs-snd"><button type="button" class="btn primary" onclick="dcPhoto()">🖼 내 사진 넣기</button></div><p class="dcs-p">책상 꾸미기 아래 ✔ 완성을 누르면 저장돼요</p>`;
         else if (T === 'area') dcAreaBody(box, o);
         else if (T === 'memo') dcMemoBody(box, o);
     }

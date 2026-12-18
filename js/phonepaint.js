@@ -38,7 +38,7 @@
                 <button type="button" class="phw-ic" data-open="R" id="phwOpR"><i>🗂</i><span>레이어</span></button>
                 ${k === 'piece' ? '<button type="button" class="phw-ic phw-add" id="phwAdd"><i>➕</i><span>담기</span></button>' : ''}
                 <button type="button" class="phw-ic" id="phwTry"><i>📔</i><span>${k === 'leaf' ? '끼워 보기' : k === 'paper' ? '놓아 보기' : '붙여 보기'}</span></button>
-                <button type="button" class="phw-go" id="phwGo">✅ 완료</button>
+                <button type="button" class="phw-go" id="phwGo">✅ 완성</button>
             </div></div>`;
         document.body.appendChild(el);
         el.querySelector('.phw-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t); };
@@ -70,7 +70,7 @@
         const put = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };   // 같으면 그대로 (지켜보기가 다시 불리지 않게)
         if (s) put(sub, s.textContent);
         put(q('phwPc'), n ? ' · 🧩 ' + n.textContent : '');
-        const go = q('ppGo'), g2 = q('phwGo'); if (go && g2) { if (g2.disabled !== go.disabled) g2.disabled = go.disabled; put(g2, go.disabled ? go.textContent : '✅ 완료'); }
+        const go = q('ppGo'), g2 = q('phwGo'); if (go && g2) { if (g2.disabled !== go.disabled) g2.disabled = go.disabled; put(g2, go.disabled ? go.textContent : '✅ 완성'); }
         const tb = document.querySelector('#ppTools button.on'); if (tb) put(q('phwTool'), (tb.dataset.e || tb.firstChild && tb.firstChild.textContent || '').trim() || '🎨');   // data-e = 도구 그림 글자 (태블릿은 색 칸 아이콘 · 12-14)
         const now = q('ppNow'), dot = q('phwDot'); if (now && dot) { const c = now.style.background || ''; if (dot.style.background !== c) dot.style.background = c; }
     }
