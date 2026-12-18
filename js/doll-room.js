@@ -797,6 +797,7 @@
             if (ds.dend) { if (ds.dend === 'keep') dollKeep(true); else dollFinish(); return; }
             if (ds.be) {                                                          // 🧸 기본몸
                 if (ds.be === 'open') { beOpen(!!ds.bedirect); return; }
+                if (ds.be === 'new') { beOpen(false, true); return; }
                 if (ds.be === 'appbase' || ds.be === 'pickapp') { if (DR.doll.base) { dollPush(); DR.doll.base = null; dollChanged(); } DR.pick = true; renderDollRoom(); return; }
                 return;
             }
@@ -867,9 +868,9 @@
            - ✏️ 내 기본몸 = 🧁 상품공방 기본몸 편집기와 같은 편집기 (도련 12-13 'A' · js/doll-base-edit.js · 쓸 때 읽어요 · 고치기는 도구/AI도구/인형바탕편집/기본몸편집_틀.html → 만들기.py)
            - 기본몸 = DR.doll.base (doll-render.js dollSanBase 모양 · 인형돌과 같이 저장 · 모임터에서도 같은 모양) · 💾 저장 = 인형돌 되돌리기에도 들어가요
            ===================================================================== */
-        function beOpen(direct) {                                                // direct = ② 벡터 경로로 변환 : 내 기본몸이 없으면 앱 기본몸 그대로 바로 (시작 고르기 없이)
+        function beOpen(direct, fresh) {                                         // fresh = ✏️ 내 기본몸 만들기 (내 기본몸이 있어도 시작 고르기부터 · 적용하면 새 몸으로 바뀌어요 · 도련 12-18)                                                // direct = ② 벡터 경로로 변환 : 내 기본몸이 없으면 앱 기본몸 그대로 바로 (시작 고르기 없이)
             const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
-            dollBaseEditOpen({ base: DR.doll.base || (direct ? dollClone(DOLL_BASE) : null), mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
+            dollBaseEditOpen({ base: fresh ? null : DR.doll.base || (direct ? dollClone(DOLL_BASE) : null), mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
                 save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
                 close: () => renderDollRoom() });
         }
@@ -878,7 +879,7 @@
             const has = !!DR.doll.base, next = `<div class="chips" style="margin-top:8px"><button type="button" class="chip on" onclick="dollGoStep(1)">다음 : ${DOLL_STEPS[1].label} →</button></div>`;
             if (!DR.pick) return `<p class="dr-intro">어떤 기본몸으로 인형돌을 만들까요?</p>` + grp('🧸 기본몸 고르기', `<div class="dr-start"><button type="button" class="chip" data-be="pickapp">🧸 앱 기본몸<small>말랑달콤이 준비한 몸으로 시작해요</small></button>
                 <button type="button" class="chip" data-be="open">✏️ 내 기본몸 만들기<small>앱 기본몸을 고치거나 · 처음부터 · 밑그림을 깔고 그려요</small></button></div>`);
-            return grp('🧸 기본몸', `<div class="chips"><button type="button" class="chip${has ? '' : ' on'}" data-be="appbase">🧸 앱 기본몸</button>${has ? '<button type="button" class="chip on" data-be="open">✏️ 내 기본몸</button>' : ''}</div>
+            return grp('🧸 기본몸', `<div class="chips"><button type="button" class="chip${has ? '' : ' on'}" data-be="appbase">🧸 앱 기본몸</button>${has ? '<button type="button" class="chip" data-be="new" title="마음에 안 들면 새로 만들어요 (적용하면 지금 내 기본몸 대신 · ↩ 로 되돌릴 수 있어요)">✏️ 내 기본몸 만들기</button>' : ''}</div>
                 <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-be="open">${has ? '✏️ 내 기본몸 고치기' : '✏️ 내 기본몸 만들기'}</button></div>`, '기본몸 = 맨몸 모양 (속옷 · 명암 · 피부색은 다음 단계에서)') + next;
         }
 
