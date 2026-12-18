@@ -546,6 +546,8 @@
         .dr-head-btns { display: flex; gap: 6px; }
         .dr-head-btns .btn { font-size: 13px; padding: 4px 10px; }
         .dr-steps { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: #fff; border-bottom: 1px dashed var(--border-color); scrollbar-width: thin; }
+        .dr-undo { display: flex; gap: 6px; margin-left: auto; padding-left: 10px; flex-shrink: 0; position: sticky; right: 0; background: #fff; }   /* ↩ ↪ = 공방 전체 (단계 줄 오른쪽 끝 · 도련 12-19) */
+        .dr-undo .dr-step:disabled { opacity: .4; cursor: default; }
         .dr-step { flex-shrink: 0; font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--border-color); background: #fff; color: #777; cursor: pointer; }
         .dr-step.passed { color: var(--primary-accent); }
         .dr-step.on { background: var(--pick); border-color: var(--pick-line); color: var(--pick-ink); font-weight: bold; font-weight: bold; }

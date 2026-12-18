@@ -295,7 +295,8 @@
         /* 되돌리기 : 인형 전체(제작 기록 빼고)를 찍어 둬요 */
         const dollSnap = () => JSON.stringify(Object.assign({}, DR.doll, { stats: undefined }));
         function dollRestore(t) { const o = JSON.parse(t); Object.keys(o).forEach(k => { DR.doll[k] = o[k]; }); DR.psel = -1; dollChanged(); renderDollRoom(); }
-        function dollPush() { DR.history.push(dollSnap()); if (DR.history.length > 80) DR.history.shift(); DR.future = []; }
+        function dollPush() { DR.history.push(dollSnap()); if (DR.history.length > 80) DR.history.shift(); DR.future = []; undoUi(); }
+        function undoUi() { const u = document.getElementById('drUndo'), r = document.getElementById('drRedo'); if (u) u.disabled = !DR.history.length; if (r) r.disabled = !DR.future.length; }   // 할 게 없으면 흐리게
         function dollUndo() {
             if (!DR.history.length) return;
             DR.future.push(dollSnap());
@@ -325,7 +326,9 @@
 
         function renderDollRoom() {
             const st = DOLL_STEPS[DR.step];
-            document.getElementById('drSteps').innerHTML = DOLL_STEPS.map((s, i) => `<button type="button" class="dr-step${i === DR.step ? ' on' : ''}${i < DR.step ? ' passed' : ''}" onclick="dollGoStep(${i - DR.step})">${s.label}</button>`).join('');
+            document.getElementById('drSteps').innerHTML = DOLL_STEPS.map((s, i) => `<button type="button" class="dr-step${i === DR.step ? ' on' : ''}${i < DR.step ? ' passed' : ''}" onclick="dollGoStep(${i - DR.step})">${s.label}</button>`).join('')
+                + '<span class="dr-undo"><button type="button" class="dr-step" id="drUndo" onclick="dollUndo()" title="공방 전체 · 마지막에 바꾼 것 하나 (Ctrl+Z)">↩ 되돌리기</button><button type="button" class="dr-step" id="drRedo" onclick="dollRedo()" title="되돌린 것 다시">↪ 다시</button></span>';   // ↩ ↪ = 공방 전체라 위쪽 단계 줄 오른쪽 끝에 하나만 (도련 12-19 · 예전 = 칸마다 '도우미' · 재단 · 미용실 · 옷 꾸미기 아래)
+            undoUi();
             const c = dollCounts(DR.doll);
             document.getElementById('drStats').textContent = `⏱ ${dollTimeText(DR.doll.stats.ms)} · 🧩 조각 ${c.pieces} · 📍 점 ${c.pts}${c.pieces ? ' · 🔥 어려움' : ''}`;
             document.getElementById('drHint').textContent = isHardStep() ? '🔥 직접 그리기 = 오른쪽 ✏️ 벡터 편집기 열기' : easyHint();
@@ -662,7 +665,7 @@
                     }
                     if (t === 'top' || (t === 'dress' && DR.doll.dress !== 'hanbok')) h += grp('소매 모양', chipsD(`cloth.${t}.sleeve`, [['none', '민소매'], ['short', '반팔'], ['puff', '퍼프'], ['long', '긴팔']]));
                     h += grp('✂️ 재단', `<p class="dr-note" style="margin:0">인형돌 위 <b style="color:#ff6b8f">●</b> 손잡이를 끌어 보세요.<br>↕ 기장 · ↔ 치마 퍼짐 · 바지 통 · ✂ 소매 길이</p>
-                        <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dtailor="reset">↺ ${{ top: '상의', bottom: '하의', dress: '원피스', shoes: '신발' }[t]} 처음 모양</button>${undoChips()}</div>`);
+                        <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-dtailor="reset">↺ ${{ top: '상의', bottom: '하의', dress: '원피스', shoes: '신발' }[t]} 처음 모양</button></div>`);
                     break;
                 }
                 case 'deco': h += decoPanel(); break;
@@ -678,7 +681,6 @@
             if (st.id === 'done') afterDonePanel();
         }
 
-        const undoChips = () => '<button type="button" class="chip" data-daction="undo">↩ 되돌리기</button><button type="button" class="chip" data-daction="redo">↪ 다시</button>';
         const toolChips = (attr, cur, list) => `<div class="chips">${list.map(([k, l]) => `<button type="button" class="chip${cur === k ? ' on' : ''}" data-${attr}="${k}">${l}</button>`).join('')}</div>`;
         const swD = (attr, cur, list) => `<div class="swatches">${list.map(c => `<button type="button" class="sw${cur === c ? ' on' : ''}" style="background:${c}" data-${attr}="${c}" aria-label="${c}"></button>`).join('')}<input type="color" value="${cur}" data-${attr}in="1" title="직접 고르기"></div>`;
         const rangeX = (key, min, max, step, v, txt) => `<div class="range"><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-dx="${key}"><span>${txt}</span></div>`;
@@ -689,7 +691,7 @@
         function salonPanel() {
             const D = DR.doll;
             let h = grp('💇 미용실 <small class="dr-note">고르고 인형돌 머리를 직접 만져요</small>', toolChips('dsalon', DR.salon, [['cut', '✂️ 자르기'], ['grow', '🌱 기르기'], ['comb', '🪮 빗질'], ['dye', '🎨 염색']])
-                + `<div class="chips" style="margin-top:6px">${DR.salon ? '<button type="button" class="chip" data-dsalon="off">✋ 손 떼기</button>' : ''}<button type="button" class="chip" data-dsalonreset="1">↺ 처음 머리로</button>${undoChips()}</div>`,
+                + `<div class="chips" style="margin-top:6px">${DR.salon ? '<button type="button" class="chip" data-dsalon="off">✋ 손 떼기</button>' : ''}<button type="button" class="chip" data-dsalonreset="1">↺ 처음 머리로</button></div>`,
                 D.hairBack === 'none' && D.hairFront === 'none' ? '먼저 위에서 앞머리나 뒷머리를 골라 주세요.' : '');
             if (DR.salon === 'dye') {
                 h += grp('염색 색', swD('dhc', DR.hcolor, DYE_SW));
@@ -704,7 +706,7 @@
         function decoPanel() {
             const D = DR.doll;
             let h = `<p class="dr-intro">입힌 옷 위에 직접 칠하고, 도장을 찍고, 단추나 와펜을 붙여 나만의 옷을 만들어요.</p>`;
-            h += grp('도구', toolChips('ddeco', DR.deco, [['brush', '🖌️ 붓'], ['stamp', '🔖 도장'], ['patch', '🧷 붙이기'], ['erase', '🧽 지우개']]) + `<div class="chips" style="margin-top:6px">${undoChips()}</div>`);
+            h += grp('도구', toolChips('ddeco', DR.deco, [['brush', '🖌️ 붓'], ['stamp', '🔖 도장'], ['patch', '🧷 붙이기'], ['erase', '🧽 지우개']]));
             if (DR.deco !== 'erase') h += grp('색', swD('dpc', DR.pcolor, PAINT_SW));
             if (DR.deco === 'brush') h += grp('붓 굵기', rangeX('pw', 1, 24, 1, DR.pw, DR.pw));
             if (DR.deco === 'stamp') {
@@ -730,8 +732,7 @@
             return grp('🔥 직접 그리기', `<p class="dr-note">벡터 편집기에서 그려요 (선택 · 점 수정 · 점 찍기 · 곡선 · 타원 · 사각 · 대칭 · 밑그림 → 벡터). 지금 인형돌이 밑에 깔려요.</p>
                 <div class="chips"><button type="button" class="chip on" data-dhard="open">✏️ 벡터 편집기 열기</button></div>`)
                 + grp(`이 단계 조각 (${mine.length})`, mine.length ? `<div class="dr-layers">${mine.slice().reverse().map(L => `<div class="dr-layer${L.hidden ? ' off' : ''}"><span class="dr-lname"><i style="background:${L.nf ? L.stroke : L.fill}"></i>${htmlEsc(L.name || '조각')}</span></div>`).join('')}</div>`
-                    + (old ? `<p class="dr-note">예전 방식 조각 ${old}개는 그대로 보이지만 편집기에서는 고칠 수 없어요.</p>` : '') : '<p class="dr-note">아직 그린 조각이 없어요.</p>')
-                + grp('도우미', '<div class="chips"><button type="button" class="chip" data-daction="undo">↩ 되돌리기</button><button type="button" class="chip" data-daction="redo">↪ 다시</button></div>');
+                    + (old ? `<p class="dr-note">예전 방식 조각 ${old}개는 그대로 보이지만 편집기에서는 고칠 수 없어요.</p>` : '') : '<p class="dr-note">아직 그린 조각이 없어요.</p>');
         }
         function hardStyle(p, c) {                                                // 부품 추천 스타일 (바탕 칸 굵기) · 칠한 조각 = 진한 테두리 · 선 = 그 색 · 붓 = 선 없는 연한 조각
             const K = DOLL_ART_K, r = v => Math.round(v / K * 10) / 10;
