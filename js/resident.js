@@ -104,7 +104,7 @@
         if (!rq('isPick')) return;
         let cur = -1, shot = '';
         /* 🔍 확대 · 축소 (도련 12-11 '확대할수록 얼굴 중심으로') : 얼굴 = 그림 위에서 ZF 쯤 · 찍을 때도 같은 모양 (photoOf) */
-        const zoom = z => { Z = Math.max(1, Math.min(3, +z || 1)); rq('isZ').value = Z; const im = rq('isStudio').querySelector('img'); if (im) im.style.transform = `translateX(-50%) scale(${Z})`; if (shot) { shot = ''; rq('isUse').disabled = true; rq('isSnap').textContent = '📷 찰칵'; } };
+        const zoom = z => { Z = Math.max(1, Math.min(3, +z || 1)); rq('isZ').value = Z; const im = rq('isStudio').querySelector('img'); if (im) im.style.transform = `translateX(-50%) translateY(${zDy(Z).toFixed(1)}px) scale(${Z})`; if (shot) { shot = ''; rq('isUse').disabled = true; rq('isSnap').textContent = '📷 찰칵'; } };
         rq('isZ').oninput = e => zoom(e.target.value); rq('isZo').onclick = () => zoom(Z - .25); rq('isZi').onclick = () => zoom(Z + .25);
         rq('isStudio').onwheel = e => { e.preventDefault(); zoom(Z + (e.deltaY < 0 ? .1 : -.1)); };
         const pick = i => { cur = i; shot = ''; rq('isUse').disabled = true; rq('isSnap').disabled = false; rq('isSnap').textContent = '📷 찰칵';
@@ -124,6 +124,7 @@
         rq('isUse').onclick = () => { ISS.photo = L.length ? shot : ''; issueFee(re); };
     }
     let Z = 1; const ZF = .2;   // 🔍 확대 (1~3) · 얼굴 자리 (그림 위에서 20%)
+    const zDy = z => (125 - (250 + 8 - 270 + 270 * ZF)) * (z - 1) / 2;   // 🔍 확대할수록 얼굴이 사진 가운데로 내려와요 (도련 12-18 · 1배 = 온몸 그대로 · 3배 = 얼굴이 한가운데 · 사진관 200 × 250)
     function photoOf(img) {                                                     // 하늘색 배경 + 인형돌 → 작은 그림 한 장 (120 × 150)
         return new Promise(res => {
             const go = () => { try {
@@ -131,7 +132,7 @@
                 const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#cfe8fb'); gr.addColorStop(1, '#b6dbf6'); g.fillStyle = gr; g.fillRect(0, 0, 120, 150);
                 // 사진관 (200 × 250 · 그림 높이 270 · 아래 -8) 과 같은 자리 · 같은 확대 (얼굴 ZF 기준) → 120 × 150 으로 줄여요
                 const ar = (img.naturalWidth || 1) / (img.naturalHeight || 1), H0 = 270, W0 = H0 * ar, x0 = (200 - W0) / 2, y0 = 250 + 8 - H0, ox = 100, oy = y0 + H0 * ZF, k = 120 / 200;
-                g.drawImage(img, (ox + (x0 - ox) * Z) * k, (oy + (y0 - oy) * Z) * k, W0 * Z * k, H0 * Z * k);
+                g.drawImage(img, (ox + (x0 - ox) * Z) * k, (oy + (y0 - oy) * Z + zDy(Z)) * k, W0 * Z * k, H0 * Z * k);   // 화면과 같게 얼굴을 가운데로
                 res(c.toDataURL('image/webp', .85));
             } catch (e) { res(''); } };
             if (img && img.complete && img.naturalWidth) go(); else if (img) { img.onload = go; img.onerror = () => res(''); } else res('');
