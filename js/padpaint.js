@@ -309,9 +309,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         o.R.innerHTML = (P.kind === 'piece' ? `<h4>🧩 담은 조각<em id="ppPcN">0 / 4</em></h4><div class="ipd-pcs" id="ppPcs"></div><button type="button" class="pp-pcadd" id="ppPcAdd">➕ 이 조각 담기<small>담고 나면 새 조각을 그려요</small></button>` : '') + (P.kind === 'tape' ? `<h4>🎀 테이프 미리보기<em>한 칸이 쭉 이어져요</em></h4><div class="pp-tapepv" id="ppTapePv"></div>` : '') + (P.kind === 'tk' ? `<h4>💗 풀칠 띠 색<em>떡메 윗부분 · 묶음에 붙은 자리</em></h4><div class="pp-glue" id="ppGlue">${GLUES.map(([v, n]) => `<button type="button" data-g="${v}"><i style="background:${v || 'var(--dy-accent, #ff8fb1)'}"></i>${n}</button>`).join('')}</div>` : '') + `<div class="pp-rtab" id="ppRTab" role="tablist"><button type="button" data-rt="ly" role="tab">레이어</button><button type="button" data-rt="pr" role="tab">고른 레이어</button><button type="button" data-rt="cut" role="tab">칼선 · 완성</button><button type="button" data-rt="bk" role="tab">🧩 기능</button></div><div class="pp-rbox"><div class="pp-lysec pp-rcard"><h4>🗂️ 레이어<em>위가 앞이에요 · 끌어서 순서</em></h4><div class="pp-layers" id="ppLy"></div>
             <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 픽셀</button><button type="button" class="add" data-l="vec">＋ 벡터</button><button type="button" class="add" data-l="css">＋ CSS</button><button type="button" class="add" data-l="svg">＋ SVG</button><button type="button" class="add" data-l="mo">＋ 모션</button></div></div>
             <div class="pp-rcard" id="ppPropC"><h4 id="ppPropT"></h4><div id="ppProp" class="pp-prop"></div></div><div class="pp-rcard" id="ppProp2C" hidden><h4 id="ppPropT2"></h4><div id="ppProp2" class="pp-prop"></div></div><div class="pp-rcard" id="ppCutC"><div id="ppCut" class="pp-prop pp-cutsec"></div></div></div>
-            <div class="pp-end pp-end1"><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완료</button></div>
+            <div class="pp-end pp-end1"><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완성</button></div>
             <p class="pp-tmpt" id="ppTmpT">📱 이 기기에 임시보관 (자동으로도 저장돼요)</p>
-            <p class="pp-hint pp-endt">📐 완료된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 💾 임시보관 버튼 · 설명 줄 없앴어요 (도련 12-18 · 닫을 때 이 기기에 저장해요)   // 도련 11-15 : 버튼 밑 두 줄
+            <p class="pp-hint pp-endt">📐 완성된 도안은 🖨 프린터에서 스티커로 뽑아요</p>`;   // 💾 임시보관 버튼 · 설명 줄 없앴어요 (도련 12-18 · 닫을 때 이 기기에 저장해요)   // 도련 11-15 : 버튼 밑 두 줄
         o.L.onclick = e => { const a = e.target.closest('[data-a]'); if (a) { if (a.dataset.a === 'photo') $('ppFile').click(); if (a.dataset.a === 'trf') $('ppTrFile').click(); if (a.dataset.a === 'trpx') trFromPx(); } };
         const trUi = () => { const k = $('ppTrK'); $('ppTrM').value = TR_M[P.trM] ? P.trM : 'line'; k.hidden = P.trM === 'plain'; k.querySelector('input').value = P.trK || 0; k.querySelector('b').textContent = P.trK ? P.trK + 'px' : '자동'; const dd = $('ppTrD'), dv = P.trD == null ? 5 : P.trD; dd.querySelector('input').value = dv; dd.querySelector('b').textContent = TR_D(dv); };   // 🎚 단순 ↔ 디테일 (세 가지 모두)   // 🎨 면 = 선을 안 찾아서 굵기 한계 없음
         $('ppTrM').onchange = e => { P.trM = e.target.value; trUi(); trRedo(); }; $('ppTrK').querySelector('input').oninput = e => { P.trK = +e.target.value; trUi(); clearTimeout(trRT); trRT = setTimeout(trRedo, 400); };
@@ -2402,7 +2402,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             g(-1);
             if (P.o.done) P.o.done();
         } catch (e) { g(-1); if (window.showMsg) showMsg('⚠ 서랍에 넣지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); }
-        finally { if (!ok) g(-1); P.gate = null; P.saving = false; if (b.isConnected) { b.disabled = false; b.textContent = '✅ 도안완료'; } }
+        finally { if (!ok) g(-1); P.gate = null; P.saving = false; if (b.isConnected) { b.disabled = false; b.textContent = '✅ 도안완성'; } }
     }
     const big2url = c => { try { return c.toDataURL('image/png'); } catch (e) { return ''; } };
     /* 👀 도안완료 미리보기 (도련 12-16 '완료하면 수정이 안 돼 · 스티커 결과를 보여 주고 확인을 받고 완료') : 실제로 서랍에 들어갈 그림 그대로 (다시 굽지 않아요)
@@ -2421,10 +2421,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 return mk.g === 'line' ? bg + `background-image:repeating-linear-gradient(to bottom,transparent 0 23px,${c} 23px 24px)` : mk.g === 'grid' ? bg + `background-image:linear-gradient(${c} 1px,transparent 1px),linear-gradient(90deg,${c} 1px,transparent 1px);background-size:18px 18px`
                     : mk.g === 'dot' ? bg + `background-image:radial-gradient(${c} 1.6px,transparent 2px);background-size:16px 16px` : bg + 'background-image:none'; };
             const tiles = t.k === 'tape' ? '' : `<div class="pp-dpv-bgs">${[['', '투명', null]].concat(PAPERS).map(([k, n, mk], i) => `<button type="button" data-pvk="${k}" class="${i ? '' : 'on'}"><i style="${pvBg(mk)}"></i><span>${n}</span></button>`).join('')}</div>`;
-            const html = `<div id="ppDonePv" style="text-align:left">${view}${tiles}<div class="pp-dpv-warn">완료한 도안은 수정할 수 없어요 · 생각한 모습이 아니면 더 고쳐요</div></div>`;   // 검은 글 (제목 · 무엇 · 움직임 · 실제 크기) 없앴어요 · 빨간 글 = 가운데 크게 (도련 12-18)
+            const html = `<div id="ppDonePv" style="text-align:left">${view}${tiles}<div class="pp-dpv-warn">완성한 도안은 수정할 수 없어요 · 생각한 모습이 아니면 더 고쳐요</div></div>`;   // 검은 글 (제목 · 무엇 · 움직임 · 실제 크기) 없앴어요 · 빨간 글 = 가운데 크게 (도련 12-18)
             setTimeout(() => { const box = document.getElementById('ppDonePv'); if (!box) return; box.addEventListener('click', e => { const b = e.target.closest('[data-pvk]'); if (!b) return; box.querySelectorAll('[data-pvk]').forEach(x => x.classList.toggle('on', x === b)); const mk = b.dataset.pvk ? paperMk(b.dataset.pvk) : null, st = pvBg(mk); box.querySelectorAll('[data-pvbg]').forEach(el => { el.style.backgroundImage = ''; el.style.backgroundSize = ''; el.style.backgroundPosition = ''; el.style.cssText += ';' + st; }); }); }, 0);
             const M = document.getElementById('customAlertModal'); if (M) M.classList.add('pp-donepv');   // 넓은 창
-            Promise.resolve(window.showAsk ? showAsk(html, '✅ 이대로 완료', '✏️ 더 고치기') : true).then(v => { if (M) M.classList.remove('pp-donepv'); done(!!v); });
+            Promise.resolve(window.showAsk ? showAsk(html, '✅ 이대로 완성', '✏️ 더 고치기') : true).then(v => { if (M) M.classList.remove('pp-donepv'); done(!!v); });
         });
     }
     window.ppDonePv = () => $('ppDonePv');
