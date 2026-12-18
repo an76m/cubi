@@ -780,7 +780,7 @@ html.desk-show .dk-vol.cur { visibility: hidden; }
 .desk-hint b { color: #c2457a; } .desk-hint[hidden] { display: none; }
 html.desk-show .desk-hint, html.desk-edit .desk-hint { display: none; }
 @keyframes deskHintIn { from { opacity: 0; } }
-@keyframes deskHintBob { to { margin-top: -4px; } }
+@keyframes deskHintBob { to { transform: translateY(calc(-4px / var(--dk-inv, 1))); } }   /* 🌡 transform = 화면 배치를 다시 계산하지 않아요 (예전 margin-top = 1초 60번 · 도련 12-18 발열) */
 @media (prefers-reduced-motion: reduce) { .desk-hint { animation: none; } }
 /* 🔽 오른쪽 위 메뉴 셋 (도련 11-01 · js/desk.js DTM) : ▾ + 지금 메뉴 · ▾ = 나머지 둘이 아래로 */
 .dtm { position: relative; display: inline-flex; align-items: center; gap: 6px; }

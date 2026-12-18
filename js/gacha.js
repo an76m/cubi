@@ -109,7 +109,7 @@
         const gcSceneUse = () => !UI.tall();
         function gcSceneBuild(el) {
             gc.box = true; gc.W = 480; gc.H = 500;                                 // 네모 유리 (그림의 창 272 × 284 와 같은 비율)
-            const cv = gq('gcCanvas'); cv.width = gc.W; cv.height = gc.H;
+            const cv = gq('gcCanvas'); cv.width = gc.W; cv.height = gc.H; gc.drawnAt = 0;   // 새 판 = 바로 그려요
             el.classList.add('gc-scene');
             const st = document.createElement('div'); st.className = 'gcs-stage'; st.id = 'gcsStage';
             st.innerHTML = `<img class="gcs-bg" src="img/gacha-room.webp?v=150822641f" alt="" draggable="false">
@@ -234,7 +234,7 @@
             else gcsApproach();                                              // 📱 문방구 앞 길 → 캡슐기계 쪽으로 다가가며 → 지금 폰 캡슐기계 (도련 11-09)   // 🚶 문방구 앞으로 다가가요   // cal-on = 장소에 있어요 (책상 버튼 숨김)
             gc.open = true;
             gcReset();
-            gc.lastT = 0; gc.acc = 0;
+            gc.lastT = 0; gc.acc = 0; gc.drawnAt = 0;
             gcLoop();
             gcRenderOdds(GC_RATE);
             if (!window.ownMode || !ownMode()) gcSetCoin('error', 'login');
@@ -254,7 +254,7 @@
 
         function gcReset() {
             gc.timers.forEach(clearTimeout); gc.timers = [];
-            Object.assign(gc, { stage: 'idle', outcome: null, turned: 0, ticks: 0, taps: 0, mixing: false, frozen: false, led: 'idle' });
+            Object.assign(gc, { stage: 'idle', outcome: null, turned: 0, ticks: 0, taps: 0, mixing: false, frozen: false, led: 'idle', still: 0, anc: null });
             gq('gcBar').style.transform = '';
             const c = gq('gcCrank'); c.disabled = true; c.classList.remove('ready');
             gq('gcCrankHint').textContent = '';
@@ -490,10 +490,19 @@
             t = t || performance.now();
             const dt = gc.lastT ? Math.min(100, t - gc.lastT) : GC_STEP_MS;
             gc.lastT = t; gc.acc += dt;
-            if (!gc.frozen) while (gc.acc >= GC_STEP_MS && (gc.acc -= GC_STEP_MS, ++gc.steps) <= 4) gcStep();
+            const calm = !gc.mixing && gc.stage === 'idle';                  // 🌡 가만히 있는 기계 = 공이 다 내려앉으면 계산을 쉬어요 (흔들거나 돌리면 바로 다시 · 도련 12-18 발열)
+            if (!calm) gc.still = 0;
+            const asleep = calm && gc.still > 90;
+            if (!gc.frozen && !asleep) while (gc.acc >= GC_STEP_MS && (gc.acc -= GC_STEP_MS, ++gc.steps) <= 4) gcStep();
+            if (calm && !asleep) {                                               // 1.5초 동안 공마다 제자리 1.5px 안에서만 = 내려앉았어요 (벽 · 공 사이에 낀 공은 제자리에서 떨기만 해요)
+                const far = !gc.anc || gc.anc.length !== gc.balls.length || gc.balls.some((b, i) => Math.abs(b.x - gc.anc[i][0]) > 1.5 || Math.abs(b.y - gc.anc[i][1]) > 1.5);
+                if (far) { gc.anc = gc.balls.map(b => [b.x, b.y]); gc.still = 0; } else gc.still = (gc.still || 0) + 1;
+            }
             gc.steps = 0;
             if (gc.acc > GC_STEP_MS * 4) gc.acc = 0;                     // 오래 멈췄다 돌아와도 한꺼번에 몰아서 계산하지 않아요
-            gcDraw();
+            let sig = gc.balls.length;                                          // 🌡 공이 멈춰 있으면 다시 그리지 않아요 (예전 = 1초 60번 늘 · 도련 12-18 발열)
+            for (const b of gc.balls) sig = (sig * 31 + Math.round(b.x) * 7 + Math.round(b.y) * 13 + Math.round(b.a * 20)) | 0;   // 1px · 0.05 = 눈에 안 보이는 떨림은 빼요
+            if (sig !== gc.sig || !gc.drawnAt || t - gc.drawnAt > 1000) { gc.sig = sig; gc.drawnAt = t; gcDraw(); }
             let gap = 420;
             if (gc.led === 'spin') { const k = Math.min(1, (t - gc.mixStart) / (gc.mixMs || GACHA_MIX_MS)); gap = 110 - 85 * k; }   // 점점 빨라짐
             if (gc.led !== 'all' && t - gc.ledLast > gap) {

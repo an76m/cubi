@@ -89,15 +89,29 @@
             const L = B.led || (B.led = ledPrep(cv)), P = L.pitch, n = L.bits.length;
             if (now - L.last > 55) { L.last = now; L.step++; if (L.mode === 'run' && L.step % (n + L.cols) === 0) { L.mode = 'flash'; L.mt = now; } }   // 툭툭 한 칸씩 · 한 바퀴 뒤 '♥ 찰칵! ♥' 깜빡
             if (L.mode === 'flash' && now - L.mt > 1900) { L.mode = 'run'; L.step = 0; }
-            g.fillStyle = '#140a0d'; g.fillRect(0, 0, cv.width, cv.height);
-            const flashOn = L.mode === 'flash' && Math.floor((now - L.mt) / 260) % 2 === 0, fx0 = Math.floor((L.cols - L.fl.length) / 2);
-            for (let c = 0; c < L.cols; c++) for (let r = 0; r < LED_ROWS; r++) {
-                let v = 0;
-                if (r >= 1 && r <= 16) { if (L.mode === 'flash') { const i = c - fx0; v = flashOn && i >= 0 && i < L.fl.length ? L.fl[i][r - 1] : 0; } else { const i = c + L.step - L.cols; v = i >= 0 && i < n ? L.bits[i][r - 1] : 0; } }
-                const x = L.ox + (c + .5) * P, y = (r + .5) * P;
-                if (v) { g.globalAlpha = L.noise[c * LED_ROWS + r] * (Math.random() < .002 ? .4 : 1); g.drawImage(L.sp[v - 1], x - L.sp[0].width / 2, y - L.sp[0].width / 2); g.globalAlpha = 1; }
-                else { g.fillStyle = '#3a1c22'; g.beginPath(); g.arc(x, y, P * .3, 0, 7); g.fill(); }
+            const flash0 = L.mode === 'flash' && Math.floor((now - L.mt) / 260) % 2 === 0, key = L.mode + L.step + flash0 + cv.width + 'x' + cv.height;
+            if (key === L.key) return;                                           // 🌡 글자가 한 칸 움직일 때만 다시 그려요 (예전 = 1초 30번 늘 · 도련 12-18 발열)
+            L.key = key;
+            if (!L.off || L.off.width !== cv.width || L.off.height !== cv.height) {   // 🌡 꺼진 전구 판 = 한 번만 그려 두고 붙여요 (예전 = 매번 전구 수백 개를 새로 · 도련 12-18 발열)
+                const o = L.off = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const q = o.getContext('2d');
+                q.fillStyle = '#140a0d'; q.fillRect(0, 0, o.width, o.height); q.fillStyle = '#3a1c22';
+                for (let c = 0; c < L.cols; c++) for (let r = 0; r < LED_ROWS; r++) { q.beginPath(); q.arc(L.ox + (c + .5) * P, (r + .5) * P, P * .3, 0, 7); q.fill(); }
             }
+            g.drawImage(L.off, 0, 0);
+            const flashOn = L.mode === 'flash' && Math.floor((now - L.mt) / 260) % 2 === 0, fx0 = Math.floor((L.cols - L.fl.length) / 2), lit = [];
+            for (let c = 0; c < L.cols; c++) for (let r = 1; r <= 16; r++) {
+                let v = 0;
+                if (L.mode === 'flash') { const i = c - fx0; v = flashOn && i >= 0 && i < L.fl.length ? L.fl[i][r - 1] : 0; } else { const i = c + L.step - L.cols; v = i >= 0 && i < n ? L.bits[i][r - 1] : 0; }
+                if (v) lit.push(c, r, v);
+            }
+            g.fillStyle = '#140a0d';                                             // 켜진 자리 = 꺼진 전구를 지우고 (예전처럼 켜진 자리엔 꺼진 전구가 없어요)
+            for (let k = 0; k < lit.length; k += 3) { g.beginPath(); g.arc(L.ox + (lit[k] + .5) * P, (lit[k + 1] + .5) * P, P * .3 + 1, 0, 7); g.fill(); }
+            const hw = L.sp[0].width / 2;
+            for (let k = 0; k < lit.length; k += 3) {
+                const c = lit[k], r = lit[k + 1];
+                g.globalAlpha = L.noise[c * LED_ROWS + r] * (Math.random() < .002 ? .4 : 1); g.drawImage(L.sp[lit[k + 2] - 1], L.ox + (c + .5) * P - hw, (r + .5) * P - hw);
+            }
+            g.globalAlpha = 1;
         }
 
         /* ---------- 📺 옛 브라운관 : 작게 그려 크게 늘리고 → 주사선 · 노이즈 · 흐르는 줄 · 색 번짐 · 가끔 덜컥 ---------- */
@@ -116,9 +130,12 @@
             g.fillStyle = '#0c0a10'; g.fillRect(0, 0, W, H);
             for (let y = 0; y < H; y += band) { const wob = soft ? 0 : Math.sin(now / 260 + y * .05) * (glitchOn ? W * .06 : W * .006), sy = ((y + jump) % H + H) % H; g.drawImage(src, 0, sy / H * sh, sw, band / H * sh, wob, y, W, band + 1); }   // 줄마다 조금씩 옆으로
             g.globalCompositeOperation = 'screen'; g.globalAlpha = soft ? .12 : .3; g.drawImage(g.canvas, W * (soft ? .004 : .01), 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';   // 🌈 색 번짐
-            const ng = T.nz.getContext('2d'), id = ng.createImageData(T.nz.width, T.nz.height), d = id.data;   // ▒ 노이즈
-            for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() < .5 ? 34 : 0; }
-            ng.putImageData(id, 0, 0); g.globalAlpha = glitchOn ? .55 : soft ? .1 : .26; g.drawImage(T.nz, 0, 0, W, H); g.globalAlpha = 1;
+            if (!T.nzs) T.nzs = Array.from({ length: 8 }, () => {                   // ▒ 노이즈 = 처음에 8장만 만들어 두고 골라 써요 (예전 = 매번 점 하나하나 새로 · 도련 12-18 발열)
+                const c = document.createElement('canvas'); c.width = T.nz.width; c.height = T.nz.height; const ng = c.getContext('2d'), id = ng.createImageData(c.width, c.height), d = id.data;
+                for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() < .5 ? 34 : 0; }
+                ng.putImageData(id, 0, 0); return c; });
+            T.nzi = (T.nzi + 1 + Math.floor(Math.random() * 7)) % 8 || 0;        // 바로 앞과 다른 장
+            g.globalAlpha = glitchOn ? .55 : soft ? .1 : .26; g.drawImage(T.nzs[T.nzi], 0, 0, W, H); g.globalAlpha = 1;
             const ry = (now / 28) % (H * 1.6) - H * .3, gr = g.createLinearGradient(0, ry, 0, ry + H * .3);   // ⬇ 위에서 아래로 흐르는 약한 줄
             gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.12)'); gr.addColorStop(.56, 'rgba(0,0,0,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, ry, W, H * .3);
             g.fillStyle = soft ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.26)'; const sl = Math.max(2, Math.round(H / (soft ? 220 : 140))); for (let y = 0; y < H; y += sl * 2) g.fillRect(0, y, W, sl);   // ═ 주사선
@@ -127,7 +144,7 @@
         function tvDraw(now) {
             const cv = bq('bthTv'); if (!cv || !cv.width) return; const T = B.tv || (B.tv = tvPrep());
             if (now - T.st > 3200) { T.st = now; T.slide = (T.slide + 1) % TV_SLIDES.length; T.glitch = now; }   // 장면이 바뀔 때 = 덜컥 (채널 돌리듯)
-            TV_SLIDES[T.slide](T.src.getContext('2d'));
+            if (T.drawn !== T.slide || now - T.sd > 1000) { T.drawn = T.slide; T.sd = now; TV_SLIDES[T.slide](T.src.getContext('2d')); }   // 장면 그림 = 바뀔 때만 (글꼴이 늦게 와도 1초마다 다시)
             crt(cv.getContext('2d'), cv.width, cv.height, now, T.src, T, now - T.glitch < 380);
         }
         function loop(now) {

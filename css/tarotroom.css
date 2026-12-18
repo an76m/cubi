@@ -44,7 +44,7 @@ body.tarot-on .desk-top-r { display: none; }
 @keyframes troFl { 0%, 100% { transform: scale(1, 1) rotate(0); } 20% { transform: scale(.92, 1.06) rotate(-3deg); } 45% { transform: scale(1.05, .95) rotate(2deg); } 70% { transform: scale(.96, 1.04) rotate(-1deg); } }
 @keyframes troCg { 0%, 100% { opacity: .75; } 30% { opacity: 1; } 55% { opacity: .6; } 80% { opacity: .95; } }
 @keyframes troSpin { to { transform: rotate(360deg); } }
-@keyframes troSh { 0%, 55% { left: -300px; } 100% { left: 1200px; } }
+@keyframes troSh { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(1500px) skewX(-20deg); } }   /* 🌡 left -300 → 1200 와 같은 길 · transform = 배치 계산 없이 (도련 12-18) */
 @keyframes troDust { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 85% { opacity: .7; } 100% { opacity: 0; transform: translate(var(--x), -260px); } }
 @media (prefers-reduced-motion: reduce) { .tro-fx, .tro-fx * { animation: none !important; } .tro-tw, .tro-dust, .tro-sheen { display: none; } }
 
