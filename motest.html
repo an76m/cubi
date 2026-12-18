@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🧪 모션 아이패드 시험</title>
+<!-- 🧪 아이패드 모션 시험 (도련 12-19 '모션도 아이패드 시험') : 임시 · 다 보면 지워요 (motest.html 하나 + js/motion.js moApp.exList · exGet 두 줄)
+     그림판 도안완료와 같은 방법 (js/padpaint.js moBake · layerSvg · 씰 테두리 mseal) 으로 모션 예시 8개를 이 기기에서 굽고 → 다이어리처럼 <img> 로 보여 줘요 -->
+<style>
+body{margin:0;padding:14px;font:15px/1.5 -apple-system,system-ui,sans-serif;background:#fff6fa;color:#4a3540}
+h1{font-size:20px;margin:0 0 6px;color:#d2457a}h2{font-size:17px;margin:18px 0 6px;color:#b14a75}
+.box{background:#fff;border:2px solid #f3d6e1;border-radius:14px;padding:10px 12px;margin:8px 0}
+button{font:inherit;font-weight:700;border:2px solid #e2457b;background:#ff9bb9;color:#fff;border-radius:12px;padding:8px 16px}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(470px,1fr));gap:10px}
+.card{background:#fff;border:2px solid #f3d6e1;border-radius:14px;padding:8px}
+.card h3{margin:0 0 4px;font-size:15px}.card .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.card figure{margin:0;text-align:center;font-size:11px;color:#9a7a84}
+.card img,.card canvas{display:block;background:repeating-conic-gradient(#f4eef1 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px dashed #e6c3d1}
+.info{font-size:12px;color:#7a5a66;margin-top:4px;word-break:break-all}
+.ok{color:#2f9e62;font-weight:700}.bad{color:#d23b4a;font-weight:700}.warn{color:#c98a12;font-weight:700}
+#many{display:flex;flex-wrap:wrap;gap:4px;background:#fffaf3;border:2px solid #f3d6e1;border-radius:14px;padding:8px;min-height:60px}
+#many img{width:110px;height:110px}
+ol{margin:4px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<h1>🧪 모션 아이패드 시험</h1>
+<div class="box" id="dev">기기 확인 중…</div>
+<button id="go">① 8개 굽기 시작</button> <span id="st" class="info"></span>
+<div class="grid" id="list"></div>
+<h2>② 한 쪽에 여러 개 (버벅임 · 발열)</h2>
+<button id="many16" disabled>16개 붙이기</button> <button id="many32" disabled>32개 붙이기</button> <span id="fps" class="info"></span>
+<div id="many"></div>
+<h2>③ 손으로 확인 (그림판 → 모션)</h2>
+<div class="box"><ol>
+<li>펜슬로 〰 줄 다듬기 : 손으로 긋기 · 점 끌기 · 점 추가 · 점 빼기</li>
+<li>아래 시간 막대 : 끌어서 시간 옮기기 · ◆ 키프레임 끌기</li>
+<li>층 만들기 🔤 글자 · 🎨 도트 · 🖼 가져오기</li>
+<li>씰 하나를 모션으로 만들어 ✅ 도안완료 → 다이어리에 붙여서 움직이는지</li>
+</ol>잘 안 되는 번호만 스샷으로 알려 주세요.</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;overflow:hidden'; document.body.appendChild(host);
+const ua = navigator.userAgent, sv = (/Version\/([\d.]+)/.exec(ua) || [])[1] || '?';
+const webpOk = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 2; return c.toDataURL('image/webp', .8).startsWith('data:image/webp'); } catch (e) { return false; } })();
+$('dev').innerHTML = `사파리 ${sv} · 화면 배율 ${devicePixelRatio} · 화면 ${screen.width}×${screen.height}<br>WebP 로 굽기 : ${webpOk ? '<span class="ok">✅ 돼요</span>' : '<span class="warn">⚠ 안 돼요 → PNG 로 구워요 (무거워요)</span>'}<br><span class="info">${ua}</span>`;
+const kb = u => Math.round(u.length * .75 / 1024);
+const n1 = v => Math.round(v * 10) / 10;
+const alphaBox = c => { const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1]; };
+const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const PW = 600, PH = 600, SEAL_R = 5;   // 시험 종이 (씰 시트 한 장처럼)
+/* 🎬 굽기 = js/padpaint.js moBake 와 같은 셈 (초당 12장 · 10초 = 120장까지 · 닿는 곳만 · 한 칸 320px · 한 줄 16000px 까지) */
+function bake(A, mo) {
+  const I = A.info(mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(120, Math.round(dur * 12))), M = Math.max(PW, PH), k = 512 / M;
+  const lo = 192; let wb = null;
+  for (let i = 0; i < n; i++) { const b = alphaBox(A.render(mo, dur * i / n, lo, 512)); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }
+  if (!wb) return null;
+  const q = 512 / lo, cx = (wb[0] + wb[2]) / 2 * q, cy = (wb[1] + wb[3]) / 2 * q, ws = Math.min(1024, Math.max(wb[2] - wb[0], wb[3] - wb[1]) * q + 8), cs = ws / k;
+  const fs = Math.max(48, Math.min(Math.round(cs), 320, Math.floor(16000 / n))), st = mkCv(fs * n, fs), sx = st.getContext('2d');
+  for (let i = 0; i < n; i++) sx.drawImage(A.render(mo, dur * i / n, fs, ws, cx, cy), i * fs, 0);
+  let u = '', fmt = 'webp'; try { u = st.toDataURL('image/webp', .82); } catch (e) { } if (!/^data:image\/webp/.test(u)) { u = st.toDataURL('image/png'); fmt = 'png'; }
+  return { u, fmt, n, fs, dur, W: fs * n, rect: [PW / 2 + (cx - 256) / k - cs / 2, PH / 2 + (cy - 256) / k - cs / 2, cs], first: A.render(mo, dur * .5, 140, ws, cx, cy) };
+}
+/* ✨ 저장 모양 = js/padpaint.js layerSvg (모션 레이어) + 씰 테두리 (mseal) 그대로 */
+function svgOf(B, id, seal) {
+  const [x, y, s2] = B.rect, pad = seal ? SEAL_R + 2 : 0, vb = [x - pad, y - pad, s2 + pad * 2, s2 + pad * 2].map(n1);
+  const K = B.n > 1 ? `@keyframes ${id}{to{transform:translateX(${-B.n * B.fs}px)}}` : '';
+  let art = `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${B.n * B.fs}" height="${B.fs}" href="${B.u}"${B.n > 1 ? ` style="animation:${id} ${n1(B.dur * 1000) / 1000}s steps(${B.n}) infinite"` : ''}/></svg>`;
+  const reg = `filterUnits="userSpaceOnUse" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"`;
+  const defs = seal ? `<defs><filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` : '';
+  if (seal) art = `<g filter="url(#mseal)">${art}</g>`;
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${K ? `<style>${K}</style>` : ''}${defs}${art}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+}
+const BAKED = [], MO_JS = ['js/paperview.js', 'js/motion.js'];   // 모션이 쓰는 것 (앱 그림판과 같은 순서)
+const jsOne = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f + '?t=' + Date.now(); s.onload = ok; s.onerror = () => no(new Error(f)); document.head.appendChild(s); });
+async function loadMotion() { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/motion.css?t=' + Date.now(); document.head.appendChild(l); for (const f of MO_JS) await jsOne(f); }
+$('go').onclick = async () => {
+  $('go').disabled = true; $('st').textContent = '모션 불러오는 중…';
+  try { await loadMotion(); window.moBoot(host).hidden = true; } catch (e) { $('st').innerHTML = '<span class="bad">❌ 모션을 못 불러왔어요 : ' + e + '</span>'; return; }
+  const A = window.moApp; if (!A || !A.exList) { $('st').innerHTML = '<span class="bad">❌ 모션 예시가 없어요 (js/motion.js 예전 것)</span>'; return; }
+  const L = A.exList(); let tot = 0, all0 = performance.now();
+  for (let i = 0; i < L.length; i++) {
+    const [k, nm] = L[i]; $('st').textContent = `굽는 중… ${i + 1} / ${L.length} (${nm})`; await new Promise(r => setTimeout(r, 30));
+    const card = document.createElement('div'); card.className = 'card'; card.innerHTML = `<h3>${i + 1}. ${nm}</h3>`; $('list').appendChild(card);
+    let B = null, t0 = performance.now(), err = '';
+    try { B = bake(A, JSON.stringify(A.exGet(k))); } catch (e) { err = String(e && e.message || e); }
+    const ms = Math.round(performance.now() - t0);
+    if (!B) { card.innerHTML += `<div class="bad">❌ 굽지 못했어요 ${err}</div>`; continue; }
+    BAKED.push(B); tot += B.u.length;
+    const u1 = svgOf(B, 'a' + i, false), u2 = svgOf(B, 'b' + i, true);
+    card.innerHTML += `<div class="row"><figure><canvas width="140" height="140"></canvas>멈춘 그림 (기준)</figure><figure><img src="${u1}" width="140" height="140">A. 움직이는 스티커</figure><figure><img src="${u2}" width="140" height="140">B. 씰 테두리</figure></div>
+      <div class="row"><figure><img src="${u2}" width="280" height="280">C. 크게 (280)</figure><figure><img src="${u2}" width="64" height="64">D. 작게 (64)</figure></div>
+      <div class="info">${B.fmt === 'webp' ? '<span class="ok">WebP</span>' : '<span class="warn">PNG</span>'} · ${kb(B.u)}KB · ${B.n}장 × ${B.fs}px (한 줄 ${B.W}px) · ${B.dur}초 · 굽기 ${ms}ms</div>`;
+    card.querySelector('canvas').getContext('2d').drawImage(B.first, 0, 0);
+  }
+  $('st').innerHTML = `끝 · ${BAKED.length} / ${L.length}개 · 모두 ${Math.round(tot * .75 / 1024)}KB · ${Math.round(performance.now() - all0)}ms → 1~8 의 A · B · C · D 가 멈춘 그림과 같은 크기 · 자리에서 움직이는지 봐 주세요`;
+  $('many16').disabled = $('many32').disabled = !BAKED.length;
+};
+/* ② 여러 개 = 다이어리 한 쪽처럼 · 1초에 몇 번 그리는지 (60 이면 부드러워요) */
+let fpsOn = false;
+function many(N) {
+  const box = $('many'); box.innerHTML = '';
+  for (let i = 0; i < N; i++) { const B = BAKED[i % BAKED.length], im = new Image(); im.src = svgOf(B, 'm' + i, true); box.appendChild(im); }
+  if (fpsOn) return; fpsOn = true; let f = 0, t0 = performance.now(), low = 999;
+  const tick = now => { f++; if (now - t0 >= 1000) { const v = Math.round(f * 1000 / (now - t0)); if (performance.now() > 3000) low = Math.min(low, v); $('fps').innerHTML = `화면 그리기 1초에 <b class="${v >= 50 ? 'ok' : v >= 30 ? 'warn' : 'bad'}">${v}번</b> · 가장 낮을 때 ${low === 999 ? '-' : low}번 (60 = 부드러워요 · 30 아래 = 버벅여요)`; f = 0; t0 = now; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+$('many16').onclick = () => many(16); $('many32').onclick = () => many(32);
+</script>
+</body>
+</html>

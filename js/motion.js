@@ -1288,7 +1288,9 @@ window.moApp = {                                                               /
   take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
     APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
-  ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
+  ex() { $('#exPop').hidden = true; trOpen(); },
+  exList() { return Object.entries(EXAMPLES).map(([k, [n]]) => [k, n]); },   // 🧪 아이패드 모션 시험 (motest.html · 도련 12-19) = 예시 이름들
+  exGet(k) { const E = EXAMPLES[k]; if (!E) return null; const P = newProject(); E[1](P); return JSON.parse(JSON.stringify(P)); },   // 🧪 예시 작업 그대로 (render 에 넣어요)   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
 };
 function init() {
   if (ROOT.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
