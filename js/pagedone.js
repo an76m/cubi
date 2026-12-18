@@ -342,9 +342,9 @@
     async function closeAsk() {                                              // 📔 다이어리모드 ✕ (도련 12-18) : [그냥 닫기] = 이 기기에 몰래 저장하고 닫기 (다시 펼치면 이어서) · [다꾸완료 · 완료하면 수정불가] = 완료 (드라이브) · 창만 닫히면 그대로
         const key = curKey();
         if (!on() || PG.busy || PG.done || !key || !dirty(key)) return !PG.busy;
-        const a = q('customAlertConfirmBtn'), b = q('customAlertCancelBtn'), oa = a.innerHTML, ob = b.textContent;
-        a.innerHTML = '다꾸완료<small class="pg-ok-sub">완료하면 수정불가</small>'; b.textContent = '그냥 닫기';
-        let r; try { r = await showMsg('✏️ 꾸미던 페이지를 어떻게 할까요?', true); } finally { a.innerHTML = oa; b.textContent = ob; }
+        const a = q('customAlertConfirmBtn'), b = q('customAlertCancelBtn'), oa = a.innerHTML, ob = b.innerHTML;
+        a.innerHTML = '다꾸완료<small class="pg-ok-sub">안전하게 저장 - 수정불가</small>'; b.innerHTML = '닫기<small class="pg-ok-sub">이 기기에만 보관 - 수정가능</small>';   // 단추 글 (도련 12-18)
+        let r; try { r = await showMsg('✏️ 꾸미던 페이지를 어떻게 할까요?', true); } finally { a.innerHTML = oa; b.innerHTML = ob; }
         if (r !== true && r !== false) return false;                          // 물음 창만 닫혔어요 = 계속 꾸미기
         if (curKey() !== key) return false;
         try { if (typeof saveData === 'function') await saveData(false); } catch (e) {}   // 마지막 손길까지 (이 기기에)

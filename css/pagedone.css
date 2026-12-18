@@ -29,5 +29,5 @@ html.desk-on.dk-bgon .pg-bar.done { padding: 4px 12px; }
 .pg-bar.done { padding: 7px 14px; background: #eefaf2; border-color: #4f8a64; box-shadow: 0 3px 0 rgba(79, 138, 100, .25); }
 .pg-bar.done .pg-t { color: #3f7a55; padding: 0; font-size: 13px; }
 .pg-bar.busy { pointer-events: none; opacity: .6; }
-#customAlertConfirmBtn .pg-ok-sub { display: block; font-size: 11px; font-weight: normal; opacity: .85; margin-top: 1px; }   /* 다꾸완료 단추 안 둘째 줄 '완료하면 수정불가' (도련 12-18) */
-#customAlertConfirmBtn:has(.pg-ok-sub) { flex-direction: column; line-height: 1.25; }
+#customAlertConfirmBtn .pg-ok-sub, #customAlertCancelBtn .pg-ok-sub { display: block; font-size: 11px; font-weight: normal; opacity: .85; margin-top: 1px; }   /* 다꾸완료 단추 안 둘째 줄 '완료하면 수정불가' (도련 12-18) */
+#customAlertConfirmBtn:has(.pg-ok-sub), #customAlertCancelBtn:has(.pg-ok-sub) { flex-direction: column; line-height: 1.25; }
