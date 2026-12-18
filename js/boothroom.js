@@ -12,7 +12,7 @@
    - 그림 자리는 포토부스 그림(829 × 1348) px · 닫기 없이 '이동' (data-place="booth" · body.bth-on · js/desk.js deskHere · deskLeave) */
     (function () {
         const BS_W = 829, BS_H = 1348;                                          // 포토부스 그림
-        const ST_W = 1536, ST_H = 1024, ST_BOOTH = [782, 522];                  // 길 그림 · 그 속 포토부스 가운데
+        const ST_W = 1920, ST_H = 1080, ST_BOOTH = [977.5, 552.5];              // 길 그림 · 그 속 포토부스 가운데 (도련 12-19 1920×1080 = 예전 1536×1024 를 1.25배 · 위아래 100px 씩 잘라 · 좌표 = x×1.25 · y×1.25−100)
         const STM_W = 941, STM_H = 1672, STM_BOOTH = [468, 960];                // 📱 세로 길 그림 (img/booth-street-m.webp · 도련 11-09) · 그 속 포토부스 가운데
         const BS_SIGN = [142, 17, 689, 159], BS_TV = [57, 353, 217, 733], BS_CURTAIN = [240, 245, 694, 912], BS_LAMP = [243, 997], BS_SLOT = [88, 999, 200, 1051];   // 간판 안쪽 · 화면 안쪽 · 커튼 · 출력구 옆 동그라미 · 출력구 구멍
         /* 🎨 배경 테마 = css/boothroom.css 의 [data-th="이름"] (벽 · 바닥 · 불빛 · 장식) · 새 테마 = css 한 덩어리 + 여기 이름만 바꾸면 돼요 (예 크리스마스 'xmas') */
@@ -156,7 +156,7 @@
 
         /* ---------- 🚶 길 → 포토부스 앞 (캡슐기계 · 벽 달력과 같은 연출 : 포토부스 쪽으로 빨려 들어가며 빛 · 뒤에서 미리 열어 둬요) ---------- */
         const walkGo = () => ({ id: 'bthWalk', cls: 'bth-walk', wait: 700,
-                land: { img: 'img/booth-street.webp?v=19d6873502', W: ST_W, H: ST_H, focus: [560, 1000, 260, 800], at: ST_BOOTH },
+                land: { img: 'img/booth-street.webp?v=6aee5a7794', W: ST_W, H: ST_H, focus: [700, 1250, 225, 900], at: ST_BOOTH },
                 port: { img: 'img/booth-street-m.webp?v=27fa28f41e', W: STM_W, H: STM_H, focus: [280, 660, 660, 1260], at: STM_BOOTH } });
         const BTH_STREET_INTRO = false;   // 🛣️ 길 그림 연출 끔 (도련 12-19 '처음 이미지 나오는 부분을 빼줘 · 이미지는 지우지 마 · 나중에 쓸 수도') · 다시 켜려면 true
         function approach() { if (BTH_STREET_INTRO) placeGo(walkGo()); }                              // 🛣️ 길 → 포토부스 (js/util.js placeGo)

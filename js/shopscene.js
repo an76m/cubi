@@ -43,8 +43,8 @@
             el = document.createElement('div'); el.id = 'shopScene'; el.className = 'shop-scene';
             el.innerHTML = `<div class="shop-in"><img class="shop-room" src="${shopC('').img}" alt="" draggable="false"><div class="shop-cs"><b></b></div><div class="shop-spots"></div></div>
                 <button type="button" class="shop-back" onclick="shopCorner('')">‹ ${htmlEsc(shopC('').n)}</button>
-                <div class="shop-door"><img src="img/shop-door.webp?v=53bdb831d2" alt="" draggable="false"><div class="shop-sign"><b>기본상품점</b><small>말랑달콤</small></div></div>
-                <div class="shop-home"><img src="img/room-door.webp?v=6d7683e228" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>
+                <div class="shop-door"><img src="img/shop-door.webp?v=e2d32f950b" alt="" draggable="false"><div class="shop-sign"><b>기본상품점</b><small>말랑달콤</small></div></div>
+                <div class="shop-home"><img src="img/room-door.webp?v=b6253572f5" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>
                 ${outMenuHtml('shop-go')}`;
             document.body.appendChild(el);
             addEventListener('resize', () => { if (!SC.on) return; if (SC.ph !== UI.tall()) { shopSceneClose(true); return; } shopFit(); });   // 폰 ↔ 넓은 화면이 바뀌면 가게를 닫아요
@@ -109,7 +109,7 @@
         }
         /* 📱 폰 = 다이어리 문 (도련 11-10 · img/room-door-m.webp 941 × 1672 · 타원 판에 '다이어리' · 폰은 내 방이 없어요 → 하단 메뉴 넷이 있는 다이어리로) */
         const HOME_PH = { W: 941, H: 1672, img: 'img/room-door-m.webp?v=48e3462ca0', sign: { cx: 465, cy: 622, w: 420, h: 220 }, go: 880 };
-        const homeSrc = () => UI.tall() ? HOME_PH.img : 'img/room-door.webp?v=6d7683e228';   // 🚪 내 방 문 그림 (📱 = 다이어리 문)
+        const homeSrc = () => UI.tall() ? HOME_PH.img : 'img/room-door.webp?v=b6253572f5';   // 🚪 내 방 문 그림 (📱 = 다이어리 문)
         function homeFit(el) {                                                  // 🚪 내 방 문 (가게 · 다른 장소에서 돌아올 때 같은 문 · roomGo)
             const ph = UI.tall(), W = ph ? HOME_PH.W : DOOR_W, H = ph ? HOME_PH.H : DOOR_H, S = ph ? HOME_PH.sign : HOME_SIGN;
             const D = shopCover(W, H), hm = el.querySelector('.shop-home img'), hs = el.querySelector('.shop-sign.home');
@@ -126,7 +126,7 @@
             if (roomBusy) return;
             if (calmMotion()) { leave(); return; }
             let el = document.getElementById('roomGo');
-            if (!el) { el = document.createElement('div'); el.id = 'roomGo'; el.className = 'shop-scene room-go'; el.innerHTML = `<div class="shop-home"><img src="img/room-door.webp?v=6d7683e228" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>`; document.body.appendChild(el); }
+            if (!el) { el = document.createElement('div'); el.id = 'roomGo'; el.className = 'shop-scene room-go'; el.innerHTML = `<div class="shop-home"><img src="img/room-door.webp?v=b6253572f5" alt="" draggable="false"><div class="shop-sign home"><b>내 방</b></div></div>`; document.body.appendChild(el); }
             roomBusy = true;
             picReady(homeSrc()).then(() => {                                    // ⏳ 문 그림이 준비되면 = 문째로 한꺼번에 (단색 바탕 먼저 X · 도련 11-23)
             homeFit(el); el.classList.add('on', 'home');
@@ -137,7 +137,7 @@
         }
         window.roomGo = roomGo;
         /* 🚪 → 🩷 → 🏪 */
-        const shopDoorSrc = () => UI.tall() ? SHOP_PH.door.img : 'img/shop-door.webp?v=53bdb831d2';   // 🚪 가게 문 그림 (📱 = 세로 문)
+        const shopDoorSrc = () => UI.tall() ? SHOP_PH.door.img : 'img/shop-door.webp?v=e2d32f950b';   // 🚪 가게 문 그림 (📱 = 세로 문)
         function shopSceneOpen() {
             if (window.PROD_OFF) { if (window.showMsg) showMsg('🏪 상품 서버에 연결하지 못해서<br>기본상품점이 잠시 쉬어요<br><span style="font-size:12px;color:#777;">가진 것은 그대로 쓸 수 있어요</span>'); return; }   // 🛟 도련 12-07
             if (!shopData() || (UI.tall() && !shopData()[' ph'])) { if (window.showMsg) showMsg('🏪 기본상품점을 준비하는 중이에요<br>잠시 뒤에 다시 와 주세요'); return; }   // 🏪 샵 코너가 없으면 (예전 기본상품점 창은 영구 삭제 · 도련 11-10)
