@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261219001820">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261219003720">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261219001820', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261219003720', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         var num = function (s) { var p = String(s).split('-'); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
         var newer = function (a, b) { a = num(a); b = num(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; };
@@ -36,7 +36,7 @@
     <script src="js/dash.js?v=beb452d124"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
     <script src="js/util.js?v=0824826523"></script>
     <script src="js/imgsmall.js?v=d09281d9ef"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
-    <script src="js/tempsave.js?v=95d2f3d962"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
+    <script src="js/tempsave.js?v=b343448194"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
     <script src="js/book.js?v=4c8e7becc1"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
     <script src="js/uimode.js?v=a2068cc92c"></script>   <!-- 🧭 화면 모드 한 곳 (🪑 책상 · ▤ 하단 메뉴 · 📱 세로 장소 · UI.* · 도련 11-10) -->
     <script src="js/maker.js?v=4d1c81a2f8"></script>
@@ -44,7 +44,7 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=3889dd54c4" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=50e24687c6">
+    <link rel="stylesheet" href="css/style.css?v=c78b2de464">
     <link rel="stylesheet" href="css/dakku.css?v=a6472b8c71">
     <link rel="stylesheet" href="css/anime.css?v=4d5515f874">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
@@ -810,7 +810,7 @@
     <script src="js/clawroom.js?v=b1928de822"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=695b561398"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=8ef5393a37"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=b60ae20fbc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=21bebb8502"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=01bd443abb"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>
     <script src="js/mine.js?v=ca94cae378"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
@@ -836,7 +836,7 @@
     <script src="js/doll-art.js?v=edc71ffda2"></script>
     <script src="js/doll-render.js?v=a0d85f8186"></script>
     <script src="js/doll-store.js?v=57ecbca019"></script>
-    <script src="js/doll-room.js?v=295cb42456"></script>
+    <script src="js/doll-room.js?v=d3af90571b"></script>
     <script src="js/doll-move.js?v=50dd9aef79"></script>
     <script src="js/service.js?v=d081b57fe9"></script>
     <!-- 🎁 랜덤박스 (없어도 다이어리는 정상 동작) -->

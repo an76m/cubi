@@ -109,7 +109,7 @@
             if (window.phonePaintOn && phonePaintOn()) { await closePhonePaint(); if (phonePaintOn()) return; }   // 🎨 그림판 = 홈 · ✕ 와 같은 [닫기] 창 먼저 (이 기기에 저장 · 도련 12-18)
             if (window.tabletOn && tabletOn()) { await closeTablet(); if (tabletOn()) return; }
             if (window.dollBaseEditOn && dollBaseEditOn() && !(await dollBaseEditClose())) return;   // 🧸 기본몸 편집기 = ✕ 닫기와 같은 물음 [적용하고 닫기] [적용 안 하고 닫기] · 창 밖 = 전원 멈춤 (도련 12-18)
-            if (window.dollRoomOn && dollRoomOn()) await closeDollRoom(true);   // 🧸 인형돌 공방 = ✕ 와 같이 이 기기에 임시보관하고 닫기 (묻지 않아요 · 도련 12-18)
+            if (window.dollRoomOn && dollRoomOn() && !(await closeDollRoom(true))) return;   // 🧸 인형돌 공방 = ✕ 와 같이 이 기기에 임시보관하고 닫기 (묻지 않아요 · 도련 12-18)
             if (window.deskReset) { try { deskReset(); } catch (e) {} }         // 🧹 떠 있던 창 · 꺼낸 것 제자리 (다른 곳에 갈 때와 같아요)
             const el = build();
             await wait(30); el.classList.add('on');                             // 🚪 문 화면이 스르르

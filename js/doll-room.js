@@ -238,10 +238,13 @@
         }
 
         async function closeDollRoom(off) {                                       // 닫으면 만진 것은 이 기기에 임시보관 (묻지 않아요 · 드라이브 요청 없음) · off = ⏻ 전원 (js/roomexit.js · 모음 창 없이 닫기만 · 도련 12-18)
-            if (DR.dirty) await dollKeep(false);
+            const has = DR.dirty || (await draftList()).some(x => x.id === DR.draftId);   // 🧸 미완성 인형돌이 있어요 (만진 것 · 이미 임시보관한 것) · 손대지 않은 새 인형돌 = 묻지 않고 그냥 닫아요
+            if (has && window.tsClose && !(await tsClose({ title: DOLL_ONE, dirty: () => true, save: () => DR.dirty ? dollKeep(false) : true }))) return false;   // 💬 [확인] 하나 = 이 기기에 임시보관하고 닫아요 · 버튼 없이 창이 닫히면 = 닫지 않아요 (⏻ 전원도 멈춰요 · 그림판과 같아요 · 도련 12-19)
             document.getElementById('dollRoom').style.display = 'none';
             if (!off) openDollPicker();                                          // 닫으면 내 인형돌 모음으로 (방금 임시보관한 카드가 보여요)
+            return true;
         }
+        const DOLL_ONE = '🧸 미완성 인형돌은 이 기기에서만 이어서 작업가능';   // ✕ · ⏻ 닫기 물음 (도련 12-19)
         const dollRoomOn = () => { const e = document.getElementById('dollRoom'); return !!e && e.style.display === 'flex'; };
         window.closeDollRoom = closeDollRoom; window.dollRoomOn = dollRoomOn;
 
@@ -777,7 +780,7 @@
             return `<p class="dr-intro">🎉 인형돌이 완성됐어요!</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
                 <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
                 <div class="dr-end dr-end1"><button type="button" class="dr-go" data-dend="done">✅ 완성</button></div>
-                <p class="dr-endt">💾 만들던 인형돌은 이 기기에 자동으로 임시보관돼요 (수정 가능)<br>✅ 완성하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요 · 💾 임시보관 단추도 뺐어요 = 자동 · 단계 옮길 때 · ✕ · ⏻ 로 저장돼요)
+                <p class="dr-endt dr-endw">완성 된 인형돌은 고정으로 저장되어 수정불가</p>`;   // ⚠ 눈에 띄게 (도련 12-19 · 예전 두 줄 설명은 뺐어요)   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요 · 💾 임시보관 단추도 뺐어요 = 자동 · 단계 옮길 때 · ✕ · ⏻ 로 저장돼요)
         }
         function afterDonePanel() {
             DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)
