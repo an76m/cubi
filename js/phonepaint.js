@@ -100,6 +100,7 @@
     }
     async function closePhonePaint(done) {
         if (!PH.on) return;
+        if (!done && window.ppEmpty && ppEmpty()) { await ppDiscard(); if (window.draftDrop) { try { await draftDrop((window.PP_DRAFT_K || {})[PH.k] || PH.k); } catch (e) {} } }   // 🫙 그린 게 없어요 = 묻지 않고 나가요 · 임시보관도 지워요 (도련 12-18)
         if (!done && window.ppDirty && ppDirty() && !(await tsClose({ dirty: () => true,   // ‹ 나가기 = 💾 임시보관 공통 물음 (태블릿과 같아요 · js/tempsave.js · 도련 11-15)
             save: async () => { if (window.ppTourHook && ppTourHook.busy) ppTourHook.end(); return !ppDirty() || (window.ppSaveDraft ? !!(await ppSaveDraft(true)) : true); } }))) return;   // [닫기] 하나 = 이 기기에 저장하고 닫아요 (도련 12-18)
         PH.on = false; PH.tok++;

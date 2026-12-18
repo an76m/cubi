@@ -80,6 +80,16 @@
         P.dirty = false;
     }
 
+    /* 🫙 빈 도안 = 사용자가 그린 게 없어요 (도련 12-18 '사용자의 노력이 없으면 빈 것으로 · 빈 레이어만 있거나 그렸다 지워서 겉으로 비었으면 임시보관 창 · 파일 없이')
+       종이 (색 · 줄 · 격자) = 노력 아님 · 픽셀 = 칠한 점 하나도 없음 · 벡터 = 모양 없음 · SVG = 도형 없음 · CSS = 블록 없음 · 모션 = 내용 없음 · 사진 · 떠 있는 조각 · 담은 조각 = 노력 있음 */
+    const cvBlank = cv => { try { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; } catch (e) { return false; } };
+    function ppEmpty() {
+        if (!P.on || P.fl) return false;
+        if (P.pcs && P.pcs.length) return false;
+        return P.layers.every(L => L.type === 'paper' ? true : L.type === 'px' ? cvBlank(L.cv) : L.type === 'vec' ? !(L.shapes && L.shapes.length) : L.type === 'svg' ? !(L.els && L.els.length)
+            : L.type === 'css' ? !((L.blocks || []).length || (L.kids || []).length) : L.type === 'mo' ? !L.mo : false);
+    }
+
     /* ================= 레이어 ================= */
     function addLayer(type, name, extra, at) {
         const L = Object.assign({ id: uid++, type, name, vis: true, lock: false, op: 1, blend: 'source-over', aLock: false, cv: mkCv(P.W, P.H), shapes: [], dirtyV: true }, extra || {});
@@ -2451,6 +2461,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!auto) { commitFloat(); penEnd(); }
         if (window.dkTrialNoSave && dkTrialNoSave()) return false;
         if (!window.draftWrite) { if (window.comingSoon) comingSoon('💾 임시보관'); return false; }
+        if (ppEmpty()) { P.dirty = false; if (window.draftDrop) { try { await draftDrop(DRAFT_K[P.kind] || P.kind); } catch (e) { console.warn('🫙 빈 도안 임시보관 지우기', e); } } return true; }   // 🫙 빈 도안 = 저장하지 않고 예전 임시보관도 지워요 (도련 12-18)
         const b = auto ? null : $('ppTmp'); P.saving = true; if (b) { b.disabled = true; b.textContent = '💾 저장 중…'; }
         const g = auto ? null : gaugeWait('💾 이 기기에 임시보관하고 있어요');   // ⏳ 누른 저장만 (자동 저장은 조용히 · js/util.js)
         try {
@@ -2678,7 +2689,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         show();
     }
 
-    window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
+    window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppEmpty = ppEmpty; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
     window.ppTourHook = {                                                     // 🎓 예시 보기 (js/padtour.js) : 지금 그림은 보관 · 빈 연습 종이 · 끝나면 가져가기 / 그냥 닫기
         get kind() { return P.kind; },                                                                        // 🎓 지금 종류 (js/padtour.js 전용 예시)
         get on() { return !!P.on; }, get busy() { return !!P.tour; },
