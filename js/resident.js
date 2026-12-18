@@ -41,7 +41,7 @@
         const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn" hidden>💌 건의하기</button></div>
             ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 전화기에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
                 <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
-                <input id="rsMinNick" maxlength="10" placeholder="누구인지 알면 닉네임 (안 써도 돼요)" autocomplete="off">
+                <input id="rsMinNick" maxlength="10" placeholder="상대 닉네임 (꼭 써 주세요)" autocomplete="off">
                 <textarea id="rsMinText" maxlength="300" rows="3" placeholder="어떤 일이 있었는지 적어 주세요"></textarea>
                 <div class="rs-in"><small class="rs-err" id="rsMinErr"></small><button type="button" class="btn btn-primary" id="rsMinGo">보내기</button></div></div>` : ''}` : '';
         return `<div class="rs-card"><div class="rs-top">🪪 말랑달콤 주민증</div><div class="rs-body">${face}<div class="rs-info">${body}</div></div></div>${desk}`;
@@ -51,6 +51,7 @@
         el.querySelector('.rs-wrap').innerHTML = card();
         if (rq('rsMinBtn')) { rq('rsMinBtn').onclick = () => { RS.min = !RS.min; draw(); if (RS.min) rq('rsMinText').focus(); }; rq('rsFbBtn').onclick = () => { closeResident(); openFeedback(); }; }
         if (rq('rsMinGo')) rq('rsMinGo').onclick = sendMin;
+        document.querySelectorAll('input[name="rsWhy"]').forEach(r => r.onchange = minWhy); if (rq('rsMinNick')) minWhy();
         if (rq('rsApply')) rq('rsApply').onclick = () => issueForm('');
         if (rq('rsRe')) rq('rsRe').onclick = () => issuePhoto(true);
     }
@@ -193,9 +194,18 @@
         try { const r = await fbApi('report', Object.assign({ rq: srvRq() }, o)); return r && r.ok ? '' : RP_ERR[r && r.error] || '접수하지 못했어요'; }   // 🚨 rq = 다시 시도해도 한 번만
         catch (e) { return srvErrText(e); }
     }
+    /* 🧑‍⚖️ 상대가 있는 민원 = 닉네임 꼭 (도련 12-18 '닉네임을 모르면 해결해 줄 수 없어 · 말만 믿고 처리하면 상대가 억울해요') · 그 밖에 = 안 써도 돼요
+       닉네임을 모르면 = 그 자리 🚨 신고 (편지 · 광장 · 전화기 · 스티커 공유는 상대가 저절로 붙어요) */
+    const minNeedNick = w => w !== '그 밖에';
+    function minWhy() {
+        const w = (document.querySelector('input[name="rsWhy"]:checked') || {}).value || '그 밖에', n = rq('rsMinNick'); if (!n) return;
+        n.placeholder = minNeedNick(w) ? '상대 닉네임 (꼭 써 주세요)' : '누구인지 알면 닉네임 (안 써도 돼요)';
+        if (rq('rsMinErr')) rq('rsMinErr').textContent = '';
+    }
     async function sendMin() {
         const why = (document.querySelector('input[name="rsWhy"]:checked') || {}).value || '그 밖에', nick = rq('rsMinNick').value.normalize('NFC').trim(), text = rq('rsMinText').value.trim();
-        if (!nick && !text) { rq('rsMinErr').textContent = RP_ERR.empty; return; }
+        if (minNeedNick(why) && !nick) { rq('rsMinErr').innerHTML = '상대 닉네임을 적어 주세요.<br>닉네임을 모르면 편지 · 광장 · 전화기에서 그 자리 🚨 신고를 눌러 주세요.'; rq('rsMinNick').focus(); return; }
+        if (!text && why !== '이상한 닉네임') { rq('rsMinErr').textContent = RP_ERR.empty; return; }   // 어떤 일이 있었는지 = 확인할 때 필요해요 (이상한 닉네임은 닉네임이 곧 근거)
         rq('rsMinGo').disabled = true;
         const e = await reportSend({ kind: 'min', why, nick, text });
         if (!rq('rsMinGo')) return;
