@@ -338,8 +338,8 @@
             if (DOLL_STEPS[DR.step].id === 'base' && delta > 0) DR.pick = true;      // 안 고르고 넘어가면 = 앱 기본몸
             DR.step = Math.max(0, Math.min(DOLL_LAST, DR.step + delta));
             DR.psel = -1; DR.salon = null;
-            dollChanged();
             renderDollRoom();
+            if (DR.dirty) dollKeep(false);                                       // 💾 단계를 옮길 때 = 만진 게 있으면 바로 이 기기에 임시보관 (한 과정을 마치고 넘어가는 때 · 구경만 = 저장 안 해요 · 도련 12-18 · 예전 = 단계만 옮겨도 '바뀜')
         }
         const isHardStep = () => { const s = DOLL_STEPS[DR.step]; return !!(s.hard && DR.mode[s.id] === 'hard'); };
         /* 쉬움에서 인형을 직접 만지는 단계 (💇 미용실 도구를 골랐을 때 · 🖌️ 옷 꾸미기) */
@@ -774,8 +774,8 @@
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
             return `<p class="dr-intro">🎉 인형돌이 완성됐어요!</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
                 <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 주민센터에서 닉네임을 정하면 들어가요'}</p></div>
-                <div class="dr-end"><button type="button" class="dr-tmp" data-dend="keep">💾 임시보관</button><button type="button" class="dr-go" data-dend="done">✅ 완성</button></div>
-                <p class="dr-endt">💾 임시보관은 이 기기에만 저장돼요 (수정 가능)<br>✅ 완성하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요)
+                <div class="dr-end dr-end1"><button type="button" class="dr-go" data-dend="done">✅ 완성</button></div>
+                <p class="dr-endt">💾 만들던 인형돌은 이 기기에 자동으로 임시보관돼요 (수정 가능)<br>✅ 완성하면 드라이브에 저장되고 수정할 수 없어요</p>`;   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요 · 💾 임시보관 단추도 뺐어요 = 자동 · 단계 옮길 때 · ✕ · ⏻ 로 저장돼요)
         }
         function afterDonePanel() {
             DR.doll.by = document.getElementById('drBy').dataset.by;        // 🧸 이름 칸 없음 (도련 12-11 · 저장하면 doll-시각-번호)
