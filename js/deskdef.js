@@ -11,6 +11,7 @@
             rope 🎐 전구줄 (js/desklights.js) · peg 📷 집게 사진 · label 🏷️ 라벨 기계 (js/labeler.js) · camera 📷 말랑 디카 · print 🖨️ 스티커 프린터 · pad 📱 태블릿 · phone 📞 전화기 (js/fphone.js) · cal 📅 탁상 달력
             → 기능마다 꾸미기 · 톡 = js/deskcustom.js DC_CAN
      furn = 🗄 가구 (도련 12-04) : 늘 다른 소품 · 다이어리 뒤 층 (js/desk.js dkLayers)
+     elec = 🔌 전자기기 (도련 12-19) : 🏪 가게 🔌 전자기기 코너에 놓여요 (🪑 책상소품 코너에선 빠져요 · 전자기기 코너 그림이 없으면 책상소품 그대로)
      sk   = 🏪 샵 · 📦 소품함에만 보이는 꾸밈 칸 (🧱 벽지 · 🪵 책상판 = 소품이 아니에요 · js/deskskin.js) */
 const DESK_KINDS = {
     drawer: { n: '서랍장', ic: '🗄️', furn: 1 },
@@ -26,11 +27,11 @@ const DESK_KINDS = {
     board: { n: '게시판', ic: '📌', can: ['memo'] },
     lights: { n: '전구줄', ic: '✨', can: ['rope'] },
     peg: { n: '집게사진', ic: '📷', can: ['peg'] },
-    labeler: { n: '라벨기', ic: '🏷️', can: ['label'] },
-    digicam: { n: '디카', ic: '📷', can: ['camera'] },
-    printer: { n: '프린터', ic: '🖨️', can: ['print'] },
-    tablet: { n: '태블릿', ic: '📱', can: ['pad'] },
-    phone: { n: '전화기', ic: '📞', can: ['phone'] },   // 📞 피처폰 (js/fphone.js · 가지고 있어야 떠요 · 톡 = 펼치기 · 도련 12-10)
+    labeler: { n: '라벨기', ic: '🏷️', can: ['label'], elec: 1 },
+    digicam: { n: '디카', ic: '📷', can: ['camera'], elec: 1 },
+    printer: { n: '프린터', ic: '🖨️', can: ['print'], elec: 1 },
+    tablet: { n: '태블릿', ic: '📱', can: ['pad'], elec: 1 },
+    phone: { n: '전화기', ic: '📞', can: ['phone'], elec: 1 },   // 📞 피처폰 (js/fphone.js · 가지고 있어야 떠요 · 톡 = 펼치기 · 도련 12-10)
     deskcal: { n: '달력', ic: '📅', can: ['cal'] },
     doll: { n: '인형', ic: '🧸' },
     vase: { n: '꽃병', ic: '💐' },

@@ -2293,6 +2293,7 @@
                 <rect x="7.4" y="31" width="4.4" height="10" fill="#eef1f6" ${O2}/><path d="M58.6 34.8L62 36L58.6 37.2Z" fill="#7b5a63"/><path d="M12 34h35" stroke="#fff" stroke-width="1.6" opacity=".6"/><path d="M12 38h35" stroke="#e7b84a" stroke-width="1"/></g>
                 <defs>${lg('pnc', '#c4e2fb', '#8ec3ee')}${lg('pcl', '#ffeaa6', '#f7c34a')}</defs>`,
             gd: () => `<g transform="translate(17 -3) scale(.8)">${A['gd:pen']()}</g><g transform="translate(-6 6) scale(.92)">${A['gd:scissors']()}</g>`,   // ✂️ 문구 = 가위 + 연필 (첫 창 · 팻말)
+            elec: () => `<g transform="translate(-2 4) scale(.9)">${A['desk:digicam']()}</g>`,   // 🔌 전자기기 팻말 = 디카 (도련 12-19)
             /* 🪑 책상소품 코너 */
             'desk:drawer': () => `<g ${S}><rect x="12" y="11" width="48" height="45" rx="4" fill="${F('drw')}" ${O}/><rect x="15" y="55" width="6" height="5" rx="1.5" fill="#e7b84a" ${O2}/><rect x="51" y="55" width="6" height="5" rx="1.5" fill="#e7b84a" ${O2}/><rect x="9" y="6" width="54" height="7" rx="3" fill="#ffc4d6" ${O}/></g>
                 ${[16, 29, 42].map((y, i) => `<rect x="16" y="${y}" width="40" height="11" rx="2.5" fill="${['#fff8de', '#ffeaf1', '#eaf4ff'][i]}" ${O2}/><circle cx="36" cy="${y + 5.5}" r="2.3" fill="#ff9fbd" stroke="#7b5a63" stroke-width="1.1"/>`).join('')}
