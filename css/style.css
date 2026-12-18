@@ -533,7 +533,7 @@
         .dr-say { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #fff; border: 2px solid #e88fb0; color: #c2457a; border-radius: 14px; padding: 8px 14px; font-weight: 800; font-size: 13px; z-index: 100000; opacity: 0; pointer-events: none; transition: opacity .2s; }
         .dr-say.on { opacity: 1; }
         .dr-endt { font-size: 12px; font-weight: 800; color: #6b4c57; text-align: center; margin: 6px 0 0; line-height: 1.6; }
-        .dr-endt.dr-endw { margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: #fff0f3; border: 2px solid #ff8fab; color: #d6336c; font-size: 14px; font-weight: 900; word-break: keep-all; }   /* ⚠ 완성 = 고정 · 수정불가 (도련 12-19) */
+        .dr-endt.dr-endw { margin-top: 10px; color: #d6336c; font-size: 14px; font-weight: 900; word-break: keep-all; }   /* ⚠ 완성 = 고정 · 수정불가 (도련 12-19 · 글씨만 진하게 · 단추처럼 보이는 상자는 없어요) */
         .doll-empty { grid-column: 1 / -1; text-align: center; color: #888; padding: 26px 10px; line-height: 1.7; }
 
         /* 🧸 인형방 (화면 전체) */
