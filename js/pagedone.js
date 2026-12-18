@@ -343,7 +343,7 @@
         const key = curKey();
         if (!on() || PG.busy || PG.done || !key || !dirty(key)) return !PG.busy;
         const a = q('customAlertConfirmBtn'), b = q('customAlertCancelBtn'), oa = a.innerHTML, ob = b.innerHTML;
-        a.innerHTML = '다꾸완성<small class="pg-ok-sub">완성 된 다꾸는 고정으로 저장되어 수정불가</small>'; b.innerHTML = '미완성다꾸 닫기<small class="pg-ok-sub">미완성다꾸는 이 기기에서만 이어서 작업가능</small>';   // 단추 글 (도련 12-18)
+        a.innerHTML = '다꾸 완성<small class="pg-ok-sub">완성 된 다꾸는 고정으로 저장되어 수정불가</small>'; b.innerHTML = '미완성 다꾸 닫기<small class="pg-ok-sub">미완성 다꾸는 이 기기에서만 이어서 작업가능</small>';   // 단추 글 (도련 12-18)
         let r; try { r = await showMsg('✏️ 꾸미던 페이지를 어떻게 할까요?', true); } finally { a.innerHTML = oa; b.innerHTML = ob; }
         if (r !== true && r !== false) return false;                          // 물음 창만 닫혔어요 = 계속 꾸미기
         if (curKey() !== key) return false;
