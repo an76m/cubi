@@ -11,6 +11,7 @@
     const html = () => DOLL_BASE_EDIT_HTML.replace('<!--ENGINES-->', ['paint_render', 'trace1', 'trace_line'].map(n => `<script src="${jsSrc(n)}"><\/script>`).join(''));
     function end() { if (!box) return; box.remove(); box = null; const o = opt; opt = null; if (o && o.close) o.close(); if (waitClose) { const w = waitClose; waitClose = null; w(true); } }
     window.dollBaseEditOn = () => !!box;
+    window.dollBaseEditWip = () => { const f = box && box.querySelector('iframe'), w = f && f.contentWindow; try { return w && w.__wip ? w.__wip() : null; } catch (e) { return null; } };   // 💾 고치던 것 (자동 임시보관 · js/doll-room.js)
     window.dollBaseEditClose = () => new Promise(ok => {                        // ⏻ 전원 (js/roomexit.js · 도련 12-18) = ✕ 닫기와 같은 물음 → true = 닫혔어요 · false = 계속 고치기
         const f = box && box.querySelector('iframe'); if (!f || !f.contentWindow) { end(); ok(true); return; }
         waitClose = ok; f.contentWindow.postMessage({ malangDollBase: 'askClose' }, '*');
@@ -18,7 +19,7 @@
     window.addEventListener('message', e => {
         const f = box && box.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
         const m = e.data || {}, w = e.source; if (!m.malangDollBase) return;
-        if (m.malangDollBase === 'ready') w.postMessage({ malangDollBase: 'load', base: opt.base, mine: opt.mine || [] }, '*');
+        if (m.malangDollBase === 'ready') w.postMessage({ malangDollBase: 'load', base: opt.base, mine: opt.mine || [], wip: opt.wip || '' }, '*');   // wip = 💾 고치던 것 이어서 (js/doll-room.js)
         else if (m.malangDollBase === 'save') {
             let ok = false, err = '';
             try { ok = !!opt.save('items' in m ? m.items : m.base); if (ok && !('items' in m)) opt.base = m.base; else if (!ok) err = '모양이 이상해요'; } catch (x) { err = String((x && x.message) || x); }

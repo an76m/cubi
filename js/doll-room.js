@@ -142,6 +142,7 @@
         }
         async function draftPut(id, doll, step) {
             const a = await draftList(), i = a.findIndex(x => x.id === id), e = { id, doll: JSON.parse(JSON.stringify(doll)), step, time: Date.now() };
+            if (id === DR.draftId && DR.wip) e.wip = JSON.parse(JSON.stringify(DR.wip));   // 💾 기본몸 · 직접 그리기 편집기에서 고치던 것 (적용 전 · 도련 12-18)
             if (i >= 0) a.splice(i, 1); a.unshift(e);
             await drfDb().put('list', a); drfMark(a);
         }
@@ -173,7 +174,7 @@
                 drafts.forEach((e, i) => {
                     const d = sanitizeDoll(e.doll); if (!d) return;
                     const { card, mk } = mkCard(d, 'd' + i, dollWhen(d, e.time), '임시보관 · 사용불가');
-                    mk('수정', '이어서 만들기 (이 기기 임시보관)', () => openDollRoom(e.id, d, e.step));
+                    mk('수정', '이어서 만들기 (이 기기 임시보관)', () => openDollRoom(e.id, d, e.step, e.wip));
                     mk('삭제', '임시보관 지우기', async () => {
                         if (!(await binAsk(dollWhen(d, e.time) + ' 임시보관 인형돌', '이 기기에만 있던 거라 지우면 되살릴 수 없어요'))) return;
                         await draftDel(e.id); renderDollPicker();
@@ -220,19 +221,20 @@
         /* =====================================================================
            🧸 인형방 열기 / 닫기
            ===================================================================== */
-        function openDollRoom(draftId, doll, step) {                            // 새 인형돌 = (null) · 임시보관 이어서 = (그 번호, 인형, 단계) · 완료본은 열지 않아요 (본뜨기로)
+        function openDollRoom(draftId, doll, step, wip) {                       // wip = 편집기에서 고치던 것 (적용 전 · 앱이 꺼졌어도 = 편집기를 다시 열어 이어서 · 도련 12-18)                            // 새 인형돌 = (null) · 임시보관 이어서 = (그 번호, 인형, 단계) · 완료본은 열지 않아요 (본뜨기로)
             ensureDollUI();
             DR.draftId = draftId || drfNewId();
             DR.doll = doll ? dollClone(doll) : dollNewMannequin();
             DR.doll.shape = Object.assign({}, DOLL_MANNEQUIN.shape, DR.doll.shape);   // 📐 비율 칸 (없으면 처음 모습)
             DR.doll.face = Object.assign({}, DOLL_MANNEQUIN.face, DR.doll.face);      // 👀 눈 · 눈썹 · 입 세부 칸
             DR.step = step != null ? Math.max(0, Math.min(DOLL_LAST, step)) : 0;
-            DR.mode = {}; DR.history = []; DR.future = []; DR.dirty = false;
+            DR.mode = {}; DR.history = []; DR.future = []; DR.dirty = false; DR.wip = null; DR.wipK = '';
             DR.lastAct = Date.now(); DR.zoom = 1; DR.panX = DR.panY = 0; DR.pick = !!doll;   // 🧸 새 인형돌 = 기본몸부터 (백지)
             closeModal('dollPicker');
             document.getElementById('dollRoom').style.display = 'flex';
             renderDollRoom();
             applyDollZoom();
+            if (wip && wip.k && wip.data) wipResume(wip);
         }
 
         async function closeDollRoom(off) {                                       // 닫으면 만진 것은 이 기기에 임시보관 (묻지 않아요 · 드라이브 요청 없음) · off = ⏻ 전원 (js/roomexit.js · 모음 창 없이 닫기만 · 도련 12-18)
@@ -751,6 +753,8 @@
             const st = DOLL_STEPS[DR.step], slots = hardSlots(st), D = DR.doll, K = DOLL_ART_K, X0 = DOLL_ART_X, XF = dollShapeXf(D);
             const M = slot => (XF && XF.slot[slot]) || [1, 1, 0, 0], inv = m => [1 / m[0], 1 / m[1], -m[2] / m[0], -m[3] / m[1]], R = v => Math.round(v * 10) / 10;
             let edit = D.layers.filter(L => L.kind === 'vec' && slots.includes(L.slot));
+            const w = wipTake('L:' + st.id), wi = w && Array.isArray(w.data) ? w.data.filter(it => it && Array.isArray(it.nodes)) : null;
+            DR.wipK = 'L:' + st.id;
             const toB = L => { const m = M(L.slot), tx = L.tx || 0, ty = L.ty || 0, f = (x, y) => [R(m[0] * ((x + tx - X0) / K) + m[2]), R(m[1] * ((y + ty) / K) + m[3])];
                 return { slot: L.slot, name: L.name, closed: L.closed, fill: L.fill, stroke: L.stroke, nf: L.nf, ns: L.ns, w: R(L.w / K), op: L.op ?? 1, hidden: L.hidden, lock: L.lock,
                     nodes: L.nodes.map(n => { const a = f(n.x, n.y), i = f(n.inX, n.inY), o = f(n.outX, n.outY); return { x: a[0], y: a[1], inX: i[0], inY: i[1], outX: o[0], outY: o[1] }; }) }; };
@@ -759,9 +763,9 @@
                 return { slot: slots.includes(it.slot) ? it.slot : st.slot, kind: 'vec', nodes, closed: !!it.closed, fill: it.fill, stroke: it.stroke, nf: !!it.nf, ns: !!it.ns, w: Math.round(it.w * K * 100) / 100, op: it.op ?? 1, tx: 0, ty: 0, name: it.name || '', hidden: !!it.hidden, lock: !!it.lock }; };
             const parts = (DOLL_PARTS[st.id] || []).map(p => { const c = typeof p[3] === 'function' ? p[3](D) : p[3]; return [p[0], p[1], p[2], c, hardStyle(p, c)]; });
             const note = st.id === 'hair' ? '뒷머리는 몸 뒤쪽, 나머지는 얼굴 위쪽에 그려져요.' : st.id === 'face' ? '흰자 → 눈동자 → 동공 → 반짝이 순서로 겹쳐 그리면 예쁜 눈이 돼요.' : '';
-            dollBaseEditOpen({ layers: { step: st.id, title: st.label, slot: st.slot, parts, note, items: edit.map(toB), under: dollUnderUrl(Object.assign({}, D, { layers: D.layers.filter(L => !edit.includes(L)) })), style: parts[0] ? parts[0][4] : null },
-                save: items => { const v = (items || []).map(fromB).filter(L => L.nodes.length >= 2); dollPush(); D.layers = D.layers.filter(L => !edit.includes(L)).concat(v); edit = v; dollChanged(); renderDollStage(); return true; },
-                close: () => renderDollRoom() });
+            dollBaseEditOpen({ wip: wi ? '1' : '', layers: { step: st.id, title: st.label, slot: st.slot, parts, note, items: wi || edit.map(toB), under: dollUnderUrl(Object.assign({}, D, { layers: D.layers.filter(L => !edit.includes(L)) })), style: parts[0] ? parts[0][4] : null },
+                save: items => { const v = (items || []).map(fromB).filter(L => L.nodes.length >= 2); dollPush(); D.layers = D.layers.filter(L => !edit.includes(L)).concat(v); edit = v; dollChanged(); renderDollStage(); wipApplied(); return true; },
+                close: wipClosed });
         }
 
         /* ---------- ⑧ 완성 ---------- */
@@ -870,10 +874,28 @@
            ===================================================================== */
         function beOpen(direct, fresh) {                                         // fresh = ✏️ 내 기본몸 만들기 (내 기본몸이 있어도 시작 고르기부터 · 적용하면 새 몸으로 바뀌어요 · 도련 12-18)                                                // direct = ② 벡터 경로로 변환 : 내 기본몸이 없으면 앱 기본몸 그대로 바로 (시작 고르기 없이)
             const mine = (dollCache.list || []).filter(e => e.doll && e.doll.base).slice(0, 12).map(e => ({ name: dollWhen(e.doll, e.time), base: e.doll.base }));
-            dollBaseEditOpen({ base: fresh ? null : DR.doll.base || (direct ? dollClone(DOLL_BASE) : null), mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
-                save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); return true; },
-                close: () => renderDollRoom() });
+            const w = wipTake('base'), wb = w && dollSanBase(w.data);
+            DR.wipK = 'base';
+            dollBaseEditOpen({ base: wb || (fresh ? null : DR.doll.base || (direct ? dollClone(DOLL_BASE) : null)), wip: wb ? (w.all ? 'all' : '1') : '', mine, xf: dollShapeXf(DR.doll),   // 📐 지금 비율로 보이는 모양 그대로 (저장하면 되돌려서 · 비율 슬라이더는 그대로)
+                save: b => { const v = dollSanBase(b); if (!v) return false; dollPush(); DR.doll.base = v; DR.pick = true; dollChanged(); renderDollRoom(); wipApplied(); return true; },
+                close: wipClosed });
         }
+        /* 💾 편집기에서 고치던 것 = 임시보관 (도련 12-18 '이 창에서의 모든 적용은 임시보관 · 자동 임시보관도 · 기본몸을 만들 때도 시간이 오래 걸려 사용자의 노력이에요')
+           - ✅ 적용 = 인형돌에 넣고 바로 이 기기에 임시보관 (dollKeep)
+           - 적용 전 고치던 것 = 자동 임시보관 (공통 TS.ms · 앱을 내릴 때도 · 고친 게 있을 때만) → 임시보관 카드에 같이 (wip { k, data, all })
+           - 앱이 갑자기 꺼졌어도 = 그 인형돌 [수정] → 편집기가 고치던 모습으로 다시 열려요 (적용 전이라 ✕ 닫기 = 적용할지 물어봐요)
+           - 편집기를 닫으면 (적용 · 적용 안 하고 닫기 · 그대로) = 고치던 것은 지워요 */
+        function wipTake(k) { const w = DR.wip && DR.wip.k === k ? DR.wip : null; return w; }
+        function wipApplied() { DR.wip = null; dollKeep(false); }
+        function wipClosed() { DR.wipK = ''; const had = !!DR.wip; DR.wip = null; renderDollRoom(); if (had) draftPut(DR.draftId, DR.doll, DR.step).catch(() => {}); }
+        function wipResume(w) {
+            const i = w.k === 'base' ? 0 : DOLL_STEPS.findIndex(s => 'L:' + s.id === w.k); if (i < 0) { DR.wip = null; return; }
+            DR.wip = w; DR.step = i; if (i > 0) DR.mode[DOLL_STEPS[i].id] = 'hard'; else DR.pick = true;
+            renderDollRoom(); if (i === 0) beOpen(false); else hardOpen();
+        }
+        if (window.tsAuto) tsAuto({ dirty: () => !!DR.wipK && !!DR.doll && dollRoomOn() && window.dollBaseEditOn && dollBaseEditOn() && !!(window.dollBaseEditWip && (dollBaseEditWip() || {}).changed),
+            save: () => { const r = dollBaseEditWip(); if (!r || !r.changed) return; const s = JSON.stringify(r.data); if (DR.wip && DR.wip.k === DR.wipK && JSON.stringify(DR.wip.data) === s) return;
+                DR.wip = { k: DR.wipK, data: r.data, all: !!r.all, at: Date.now() }; return draftPut(DR.draftId, DR.doll, DR.step).catch(() => {}); } });
         /* ---------- ① 기본몸 칸 : 고르기 (처음 = 백지) ---------- */
         function bePickPanel() {
             const has = !!DR.doll.base, next = `<div class="chips" style="margin-top:8px"><button type="button" class="chip on" onclick="dollGoStep(1)">다음 : ${DOLL_STEPS[1].label} →</button></div>`;
