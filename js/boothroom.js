@@ -158,9 +158,10 @@
         const walkGo = () => ({ id: 'bthWalk', cls: 'bth-walk', wait: 700,
                 land: { img: 'img/booth-street.webp?v=19d6873502', W: ST_W, H: ST_H, focus: [560, 1000, 260, 800], at: ST_BOOTH },
                 port: { img: 'img/booth-street-m.webp?v=27fa28f41e', W: STM_W, H: STM_H, focus: [280, 660, 660, 1260], at: STM_BOOTH } });
-        function approach() { placeGo(walkGo()); }                              // 🛣️ 길 → 포토부스 (js/util.js placeGo)
+        const BTH_STREET_INTRO = false;   // 🛣️ 길 그림 연출 끔 (도련 12-19 '처음 이미지 나오는 부분을 빼줘 · 이미지는 지우지 마 · 나중에 쓸 수도') · 다시 켜려면 true
+        function approach() { if (BTH_STREET_INTRO) placeGo(walkGo()); }                              // 🛣️ 길 → 포토부스 (js/util.js placeGo)
         async function openBoothPlace() {
-            if (B.on || !(await placeReady(walkGo())) || B.on) return;           // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            if (B.on || (BTH_STREET_INTRO && !(await placeReady(walkGo()))) || B.on) return;           // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
             approach();
             const el = build(); el.dataset.th = BTH_THEME();
             B.on = true; el.classList.add('show'); placeIn('bth-on'); fit(); run();

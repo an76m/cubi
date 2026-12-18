@@ -125,7 +125,8 @@
         const gcsGo = () => ({ id: 'gcsGo', cls: 'gcs-walk', wait: 700,
                 land: { img: 'img/gacha-street.webp?v=8a2d7c6ac2', W: GCS_W, H: GCS_H, focus: [380, 1560, 60, 800], at: [GCS_GO.cx, GCS_GO.cy] },
                 port: { img: 'img/gacha-street-m.webp?v=f986150364', W: GCS_PH.W, H: GCS_PH.H, focus: [560, 941, 880, 1180], at: [GCS_PH.cx, GCS_PH.cy] } });   // 📱 기계 셋이 늘 보이게
-        function gcsApproach() { placeGo(gcsGo()); }                            // 🛣️ 문방구 앞 길 → 캡슐기계 (js/util.js placeGo)
+        const GC_STREET_INTRO = false;   // 🛣️ 길 그림 연출 끔 (도련 12-19 '처음 이미지 나오는 부분을 빼줘 · 이미지는 지우지 마 · 나중에 쓸 수도') · 다시 켜려면 true
+        function gcsApproach() { if (GC_STREET_INTRO) placeGo(gcsGo()); }                            // 🛣️ 문방구 앞 길 → 캡슐기계 (js/util.js placeGo)
         function gcSceneFit() {
             const st = gq('gcsStage'); if (!st) return;
             const { s, x, y } = coverFit(GCS_W, GCS_H, [790, 1615, 60, 700]);   // 그림 = 화면 꽉 (기본상품점처럼 · 흐린 배경 없이) · 우리 기계 + 메뉴판은 늘 보이게
@@ -224,7 +225,7 @@
 
         /* ---------- 열기 · 닫기 ---------- */
         async function openGacha() {
-            if (!(await placeReady(gcsGo()))) return;                            // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            if (GC_STREET_INTRO && !(await placeReady(gcsGo()))) return;                            // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
             if (typeof closeModal === 'function') closeModal('serviceModal');
             if (gcSceneUse() && window.deskLeave) deskLeave();                     // 🏪 장소 : 달력 · 우체통 · 타로카페에 있었으면 떠나요
             gcBuild();

@@ -104,9 +104,10 @@
         const prWalk = () => ({ id: 'prGo', cls: 'pr-walk',
                 land: { img: 'img/post-street.webp?v=ed3775c10e', W: PR_W, H: PR_H, focus: [700, 1420, 100, 700], at: [1062, 450] },
                 port: { img: 'img/post-street-m.webp?v=9f416023ae', W: PR_PH.W, H: PR_PH.H, focus: [380, 760, 850, 1150], at: [PR_PH.street.cx, PR_PH.street.cy] } });
-        function prApproach() { placeGo(prWalk()); }                              // 🌙 강변 길 → 우체통 (js/util.js placeGo)
+        const PR_STREET_INTRO = false;   // 🛣️ 길 그림 연출 끔 (도련 12-19 '처음 이미지 나오는 부분을 빼줘 · 이미지는 지우지 마 · 나중에 쓸 수도') · 다시 켜려면 true
+        function prApproach() { if (PR_STREET_INTRO) placeGo(prWalk()); }                              // 🌙 강변 길 → 우체통 (js/util.js placeGo)
         async function openPostRoom() {
-            if (!(await placeReady(prWalk()))) return;                             // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            if (PR_STREET_INTRO && !(await placeReady(prWalk()))) return;                             // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
             if (window.closeCalRoom) closeCalRoom();
             prApproach();                                                        // 🌙 강변 길 → 우체통 (우체통은 뒤에서 미리 열어 둬요)
             const el = prBuild();
