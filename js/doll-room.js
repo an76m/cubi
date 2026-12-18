@@ -124,8 +124,8 @@
 
         /* 💾 임시보관 · ✅ 완료 · 복제 (도련 12-18 '임시보관은 기기에만 · 수정 가능 / 완성은 드라이브 · 수정 불가 / 복제는 새 인형 취급') :
            - 임시보관 = 이 기기에만 (IndexedDB 'malang-dolldraft' · 인형돌마다 하나 · 만지면 자동으로도) → 드라이브 요청 0 · 카드 = 수정 · 삭제
-           - 완료 = 드라이브에 파일 1개 (요청 1번 · 새 이름이라 찾기 없이) → 그 뒤로 고칠 수 없어요 · 카드 = 붙이기 · 복제 · 삭제
-           - 복제 = 완료본을 본떠 새 임시보관 (요청 0 · 원본은 그대로 · 완료하면 새 인형돌) · 로그인 없이 쓰는 중이면 임시보관도 메모리 (dvNoSave) */
+           - 완료 = 드라이브에 파일 1개 (요청 1번 · 새 이름이라 찾기 없이) → 그 뒤로 고칠 수 없어요 · 카드 = 붙이기 · 본뜨기 · 삭제
+           - 본뜨기 (예전 복제 · 12-18) = 완료본을 본떠 새 임시보관 (요청 0 · 원본은 그대로 · 완료하면 새 인형돌) · 로그인 없이 쓰는 중이면 임시보관도 메모리 (dvNoSave) */
         const dollSay = t => { let e = document.getElementById('drSay'); if (!e) { e = document.createElement('div'); e.id = 'drSay'; e.className = 'dr-say'; document.body.appendChild(e); } e.textContent = t; popFor(e, 2400); };   // 💬 잠깐 알림 (js/util.js popFor)
         const DRF = { list: null, mem: new Map(), kv: null };
         const drfDb = () => (window.dvNoSave && dvNoSave()) ? { get: async k => DRF.mem.get(k), put: async (k, v) => { DRF.mem.set(k, v); } } : (DRF.kv || (DRF.kv = idbKV('malang-dolldraft')));
@@ -185,7 +185,7 @@
                     const { card, mk } = mkCard(d, i, dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : ''), '완성 · 사용가능', true);   // 도련 12-18 : 임시보관 · 사용불가 자리에 = 완성 · 사용가능   // 🧸 이름 대신 만든 날
                     card.querySelector('.doll-card-name').title = ent.name;
                     mk('붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
-                    mk('복제', '이 인형돌을 본떠 새 인형돌 만들기 (원본은 그대로)', () => dollCopy(d));
+                    mk('본뜨기', '이 인형돌을 본떠 새 인형돌 만들기 (원본은 그대로)', () => dollCopy(d));
                     mk('삭제', '지우기', async () => {
                         if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
                         try { await deleteDoll(ent.id); } catch (e) { showMsg('⚠ 지우지 못했어요. 인터넷 연결을 확인해 주세요.'); }
@@ -209,18 +209,18 @@
             }
             show(list);
         }
-        /* 복제 = 완료본을 본떠 새 임시보관 (드라이브 요청 0 · 새 인형돌 취급 : 새 번호 · 만든 시간 처음부터 · 만든 사람 = 지금 나) */
+        /* 본뜨기 (예전 복제) = 완료본을 본떠 새 임시보관 (드라이브 요청 0 · 새 인형돌 취급 : 새 번호 · 만든 시간 처음부터 · 만든 사람 = 지금 나) */
         async function dollCopy(src) {
             const d = dollClone(src); d.name = ''; d.by = ''; d.stats = { ms: 0, hard: (d.layers || []).length > 0, created: Date.now() };
             const id = drfNewId(); await draftPut(id, d, 0);
             openDollRoom(id, d, 0);
-            dollSay('복제했어요 · 새 인형돌로 이 기기에 임시보관돼요 (원본은 그대로)');
+            dollSay('이 인형돌을 본떠 새 인형돌을 만들어요 · 마음대로 고쳐 보세요 (원본은 그대로예요)');   // 🪞 본뜨기 (도련 12-18 · 예전 '복제' = 고쳐서 새로 만든다는 게 안 보여서)
         }
 
         /* =====================================================================
            🧸 인형방 열기 / 닫기
            ===================================================================== */
-        function openDollRoom(draftId, doll, step) {                            // 새 인형돌 = (null) · 임시보관 이어서 = (그 번호, 인형, 단계) · 완료본은 열지 않아요 (복제로)
+        function openDollRoom(draftId, doll, step) {                            // 새 인형돌 = (null) · 임시보관 이어서 = (그 번호, 인형, 단계) · 완료본은 열지 않아요 (본뜨기로)
             ensureDollUI();
             DR.draftId = draftId || drfNewId();
             DR.doll = doll ? dollClone(doll) : dollNewMannequin();
