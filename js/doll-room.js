@@ -185,7 +185,7 @@
                     const d = ent.doll;
                     const { card, mk } = mkCard(d, i, dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : ''), '완성 · 사용가능', true);   // 도련 12-18 : 임시보관 · 사용불가 자리에 = 완성 · 사용가능   // 🧸 이름 대신 만든 날
                     card.querySelector('.doll-card-name').title = ent.name;
-                    mk('붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
+                    mk('스티커', '이 인형돌로 씰스티커를 만들어 서랍에 넣어요', () => dollSeal(d));   // 🏷️ 씰스티커 만들기 (도련 12-19 · 예전 [붙이기] = 다이어리를 펼치면 이 창을 열 수 없었어요 · 포토부스 씰과 같은 길 js/stickermaker.js smAdd)
                     mk('본뜨기', '이 인형돌을 본떠 새 인형돌 만들기 (원본은 그대로)', () => dollCopy(d));
                     mk('삭제', '지우기', async () => {
                         if (!(await binAsk(dollWhen(d, ent.time) + ' 인형돌', '일기에 이미 붙인 인형돌은 그대로 남아요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
@@ -924,6 +924,20 @@
             selectElement(el);
             saveData(false);
             return true;
+        }
+
+        /* 🏷️ 완성한 인형돌 → 씰스티커 (도련 12-19 '붙이기보다 씰스티커로 만들어 씰 보관함에 · 다꾸할 때 서랍에서 꺼내 붙여요 · 만드는 팝업창')
+             물음 창 (인형돌 그림 · [🏷️ 씰스티커 만들기] [취소]) → 하얀 칼선 (pelBake) → 🗄️ 서랍 🏷️ 씰 보관함 종이 한 장 (smAdd · 포토부스와 같아요) · 누를 때마다 한 장 · 인형돌은 모음에 그대로 */
+        async function dollSeal(d) {
+            const ok = await showAsk(`<img src="${dollDataUrl(d, { bg: false, pfx: 'seal', crop: true })}" alt="씰스티커로 만들 인형돌" style="display:block;height:190px;margin:0 auto 10px;">🏷️ 이 인형돌로 <b>씰스티커</b>를 만들까요?<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 들어가요 · 다꾸할 때 서랍에서 꺼내 붙여요</span>`, '🏷️ 씰스티커 만들기', '취소');
+            if (!ok) return;
+            const g = window.gaugeWait ? gaugeWait('🏷️ 씰스티커 만드는 중') : null;
+            let r = 'fail';
+            try { let src = dollDataUrl(d, { bg: false, pfx: 'seal', crop: true }); if (window.pelBake) { try { src = await pelBake(src); } catch (e) {} } r = window.smAdd ? await smAdd(src, 'seal') : 'fail'; }
+            catch (e) { r = 'fail'; }
+            finally { if (g) g.close(); }
+            showMsg(r === 'ok' ? '🏷️ <b>씰스티커</b>로 만들었어요!<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 담았어요 · 떼어서 다이어리에 붙여요</span>'
+                : '⚠ 씰스티커로 만들지 못했어요.<br><span style="font-size:12px;color:#777;">' + (window.ownErrText && window.smAdd && smAdd.err ? ownErrText(smAdd.err) : '잠시 뒤 다시 해 주세요.') + '</span>');
         }
 
         /* 일기 페이지에 붙은 인형 만들기 (elements.js 의 createElementFromData 에서 사용) */
