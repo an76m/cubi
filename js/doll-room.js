@@ -778,7 +778,7 @@
             const d = DR.doll;
             const nick = d.by || nickGet();                                    // 🪪 만든 사람 = 주민증 닉네임 (고칠 수 없어요 · 불러온 남의 인형은 그 사람 이름 · js/resident.js)
             return `<p class="dr-intro">🎉 인형돌이 완성됐어요!</p>   <!-- 🗑 제작 기록 · 일기에 붙이기 · 사진 · 파일 · 다시보기 · 자랑 카드 영구 삭제 (도련 12-18) -->
-                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '🏛 완성하면 주민센터에서 말랑달콤 주민증 사진으로 사용 할 수 있어요'}</p></div>
+                <div class="dr-group"><h4>만든 사람 (닉네임)</h4><p class="dr-record" id="drBy" data-by="${dollText(nick, 12)}">${nick ? dollText(nick, 12) : '닉네임 없음'}</p><p class="dr-note" id="drIdNote">🏛 완성하면 주민센터에서 말랑달콤 주민증 사진으로 사용 할 수 있어요</p></div>
                 <div class="dr-end dr-end1"><button type="button" class="dr-go" data-dend="done">✅ 완성</button></div>
                 <p class="dr-endt dr-endw">완성 된 인형돌은 고정으로 저장되어 수정불가</p>`;   // ⚠ 눈에 띄게 (도련 12-19 · 예전 두 줄 설명은 뺐어요)   // 그림판처럼 닉네임 아래 (도련 12-18 · 위쪽 저장 단추는 뺐어요 · 💾 임시보관 단추도 뺐어요 = 자동 · 단계 옮길 때 · ✕ · ⏻ 로 저장돼요)
         }
