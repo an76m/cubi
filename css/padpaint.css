@@ -88,6 +88,7 @@
 /* 💾 임시보관 · ✅ 완료 (도련 11-14) */
 .pp-end { margin-top: auto; display: grid; grid-template-columns: 1fr 1.3fr; gap: 7px; }
 .pp-end .pp-go { margin-top: 0; }
+.pp-end.pp-end1 { grid-template-columns: 1fr; }   /* ✅ 도안완료 하나 (💾 임시보관 버튼 없앴어요 · 도련 12-18) */
 .pp-tmp { font: inherit; font-size: 14px; font-weight: 900; border-radius: 14px; border: 2px solid #e88fb0; background: #fff; color: #c2457a; cursor: pointer; padding: 10px 4px; box-shadow: 0 3px 0 #f2c6d4; }
 .pp-tmp:disabled, .pp-go:disabled { opacity: .7; }
 .pp-endt { font-size: 12px; font-weight: 800; color: #6b4c57; text-align: center; margin: 4px 0 0; }

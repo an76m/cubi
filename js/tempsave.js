@@ -9,7 +9,8 @@
    - 화면마다 : tsAuto({ dirty, save }) 로 자동 저장을 맡기고 · 닫을 때 tsClose({ title, dirty, save, drop }) 하나로 물어보고 처리해요
    ※ util.js 다음 · 다이어리 · 그림판 코드보다 먼저 읽어요 */
 const TS = { ms: 60000, hide: true };                                        // ⏱ 자동 임시보관 간격 (여기 한 곳만 고치면 세 곳 모두) · hide = 앱을 내릴 때도
-const TS_ASK = '💾 임시보관 = 이 기기에만 저장하고 닫아요';   // 나머지 설명은 뺐어요 (도련 11-22)
+const TS_ASK = '💾 임시보관 = 이 기기에만 저장하고 닫아요';
+const TS_ONE = '🎨 미완성 된 도안은 이 기기에서만 이어서 작업가능';   // 그림판 닫기 물음 (도련 12-18)   // 나머지 설명은 뺐어요 (도련 11-22)
 function tsAuto(o) {                                                         // o = { dirty: () => 바뀐 게 있나, save: () => 이 기기에 저장 }
     const run = () => { try { if (o.dirty()) o.save(); } catch (e) { console.warn('💾 자동 임시보관', e); } };
     setInterval(run, TS.ms);
@@ -21,16 +22,19 @@ async function tsCloseAsk(title) {                                           // 
     const a = await showAsk(`${title}<br><span style="font-size:12px;color:#777;">${TS_ASK}</span>`, '💾 임시보관', '그냥 닫기');
     return a === true ? 'save' : a === false ? 'drop' : '';
 }
-async function tsClose(o) {                                                  // o = { title, dirty, save (→ false = 못 했어요), drop } → true = 닫아도 돼요
+async function tsClose(o) {                                                  // o = { title, dirty, save (→ false = 못 했어요) } → true = 닫아도 돼요
     if (!(await o.dirty())) return true;
-    const a = await tsCloseAsk(o.title);
-    if (a === 'save') {
-        let ok = true; try { ok = (await o.save()) !== false; } catch (e) { ok = false; }
-        if (ok) return true;
-        return typeof showAsk === 'function' ? !!(await showAsk('⚠ 임시보관하지 못했어요.<br><span style="font-size:12px;color:#777;">나가면 마지막으로 저장한 뒤에 한 것은 사라져요</span>', '나가기', '계속하기')) : true;
+    /* 🎨 그림판 닫기 (도련 12-18 '팝업창을 새롭게 · 메세지 = 미완성 된 도안은 이 기기에서만 이어서 작업가능 · 버튼 = 닫기 · 홈 · ✕ · 전원 어디를 눌러도')
+       버튼 하나 [닫기] = 이 기기에 저장하고 닫아요 (예전 [💾 임시보관] [그냥 닫기 = 버리기] 물음 · 버리는 길은 없어요) · 버튼 없이 창이 닫히면 = 닫지 않아요 */
+    if (typeof showMsg === 'function') {
+        const b = document.getElementById('customAlertConfirmBtn'), ob = b ? b.innerHTML : '';
+        if (b) b.innerHTML = '닫기';
+        let r; try { r = await showMsg(o.title || TS_ONE); } finally { if (b) b.innerHTML = ob; }
+        if (r !== true) return false;
     }
-    if (a === 'drop') { await o.drop(); return true; }
-    return false;
+    let ok = true; try { ok = (await o.save()) !== false; } catch (e) { ok = false; }
+    if (ok) return true;
+    return typeof showAsk === 'function' ? !!(await showAsk('⚠ 이 기기에 저장하지 못했어요.<br><span style="font-size:12px;color:#777;">나가면 마지막으로 저장한 뒤에 한 것은 사라져요</span>', '나가기', '계속하기')) : true;
 }
 const tsHm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 const tsAt = t => `📱 이 기기에 임시보관${t ? ' · ' + tsHm(t) : ''}`;        // 상태 한 줄 (다이어리 막대)

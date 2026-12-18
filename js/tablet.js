@@ -208,8 +208,8 @@
         if (WS.k && window.ppDirty && q('tbWs') && q('tbWs').classList.contains('show') && q('tbWsC').querySelector('.pp-stage, canvas')) {
             const DK = (window.PP_DRAFT_K || {})[WS.k] || WS.k;
             let has = ppDirty(); if (!has) { try { has = !!(window.draftHas && await draftHas(DK)); } catch (e) {} }
-            if (has) return tsClose({ title: '🎨 작업 중인 그림을 어떻게 할까요?', dirty: () => true,   // 💾 임시보관 공통 (js/tempsave.js · 도련 11-15) : 그냥 닫기 = 마지막 저장(자동 포함) 뒤에 그린 것만 버려요 (그 전 임시보관은 그대로)
-                save: async () => !ppDirty() || (window.ppSaveDraft ? !!(await ppSaveDraft(true)) : true), drop: async () => { if (window.ppDiscard) await ppDiscard(); } });
+            if (has) return tsClose({ dirty: () => true,   // 💾 임시보관 공통 (js/tempsave.js · 도련 11-15) : 그냥 닫기 = 마지막 저장(자동 포함) 뒤에 그린 것만 버려요 (그 전 임시보관은 그대로)
+                save: async () => { if (window.ppTourHook && ppTourHook.busy) ppTourHook.end(); return !ppDirty() || (window.ppSaveDraft ? !!(await ppSaveDraft(true)) : true); } });   // 🎓 예시 보기 중이면 = 원래 그림으로 돌려놓고 저장   // [닫기] 하나 = 이 기기에 저장하고 닫아요 (도련 12-18)
         }
         if (IP.D && IP.D.dirty && typeof showAsk === 'function') return !!(await showAsk('그리던 그림이 사라져요.<br>나갈까요?', '나가기', '계속 그리기'));
         return true;

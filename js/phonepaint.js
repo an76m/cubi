@@ -38,7 +38,6 @@
                 <button type="button" class="phw-ic" data-open="R" id="phwOpR"><i>🗂</i><span>레이어</span></button>
                 ${k === 'piece' ? '<button type="button" class="phw-ic phw-add" id="phwAdd"><i>➕</i><span>담기</span></button>' : ''}
                 <button type="button" class="phw-ic" id="phwTry"><i>📔</i><span>${k === 'leaf' ? '끼워 보기' : k === 'paper' ? '놓아 보기' : '붙여 보기'}</span></button>
-                <button type="button" class="phw-ic phw-sv" id="phwSave" aria-label="임시보관"><i>💾</i><span>저장</span></button>
                 <button type="button" class="phw-go" id="phwGo">✅ 완료</button>
             </div></div>`;
         document.body.appendChild(el);
@@ -48,7 +47,6 @@
         q('phwShX').onclick = () => sheet(false);
         q('phwBack').onclick = () => { if (sheetOn()) { sheet(false); return; } closePhonePaint(); };
         q('phwGo').onclick = () => { sheet(false); const b = q('ppGo'); if (b) b.click(); };
-        q('phwSave').onclick = () => { const b = q('ppTmp'); if (b) b.click(); };
         q('phwTry').onclick = () => { sheet(false); const b = document.querySelector('#ppBarX [data-q="spec"]'); if (b) b.click(); };
         if (q('phwAdd')) q('phwAdd').onclick = () => { const b = q('ppPcAdd'); if (b) b.click(); };   // 🧩 ➕ 담기
         return el;
@@ -110,8 +108,8 @@
     }
     async function closePhonePaint(done) {
         if (!PH.on) return;
-        if (!done && window.ppDirty && ppDirty() && !(await tsClose({ title: '🎨 작업 중인 그림을 어떻게 할까요?', dirty: () => true,   // ‹ 나가기 = 💾 임시보관 공통 물음 (태블릿과 같아요 · js/tempsave.js · 도련 11-15)
-            save: async () => window.ppSaveDraft ? !!(await ppSaveDraft(true)) : true, drop: async () => { if (window.ppDiscard) await ppDiscard(); } }))) return;
+        if (!done && window.ppDirty && ppDirty() && !(await tsClose({ dirty: () => true,   // ‹ 나가기 = 💾 임시보관 공통 물음 (태블릿과 같아요 · js/tempsave.js · 도련 11-15)
+            save: async () => { if (window.ppTourHook && ppTourHook.busy) ppTourHook.end(); return !ppDirty() || (window.ppSaveDraft ? !!(await ppSaveDraft(true)) : true); } }))) return;   // [닫기] 하나 = 이 기기에 저장하고 닫아요 (도련 12-18)
         PH.on = false; PH.tok++;
         if (PH.obs) { PH.obs.disconnect(); PH.obs = null; }
         if (window.ppClose) ppClose();
