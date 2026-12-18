@@ -83,7 +83,17 @@
     window.pgHeld = key => PG.orig.has(key) || PG.drafts.has(key);
     window.pgDoneNow = () => on() && coverOpen() && PG.done && PG.key === curKey();
     window.pgHoldKey = () => (on() && coverOpen() && !PG.done ? curKey() : '');
+    /* ✋ 붙이기 전에 묻기 (도련 12-18 '하나가 붙고 나서 메세지가 아니라 붙지 않고 바로 메세지') : 다른 페이지를 꾸미던 중 + 이 페이지엔 아직 손대지 않았어요
+       → 붙이지 않고 [완료하고 여기서 시작] [그 페이지로 가기] 물음 · 붙이는 길 = addText · addImage (js/elements.js) · pgBlock (속지 · 도장 · 떡메 · 빈 곳 메뉴) · 인형돌 · 캐릭터 · 인형극 붙이기
+       · 빠진 길이 있어도 = 예전처럼 붙은 뒤에 물어요 (pgSave → gate · 마지막 안전망) */
+    window.pgOtherSay = () => {
+        if (!on() || !coverOpen() || PG.busy || PG.done) return false;
+        const key = curKey(); if (!key || dirty(key) || PG.mute === key || !others(key).length) return false;
+        if (!PG.gating) setTimeout(() => gate(true), 0);
+        return true;
+    };
     window.pgBlock = (x, y) => {
+        if (window.pgOtherSay()) return true;
         if (!window.pgDoneNow()) return false;
         if (window.elLockSay) elLockSay(x, y); else if (window.showMsg) showMsg('✅ 완료한 페이지예요 · 고칠 수 없어요');
         return true;
@@ -162,9 +172,9 @@
         else if (ds && typeof goToDate === 'function') goToDate(spotLoad(ds));
         else if (window.showMsg) { const nm = label(key, r); showMsg(`📖 <b>${nm}</b>${josaOf(nm, '을', '를')} 펼치면 이어서 꾸밀 수 있어요.`); }
     }
-    async function gate() {                                                   // 다른 페이지에 처음 손댔어요 → 그 페이지로 가기 / 완료하고 여기서 시작 (도련 11-25)
+    async function gate(pre) {                                                // 다른 페이지에 처음 손댔어요 → 그 페이지로 가기 / 완료하고 여기서 시작 (도련 11-25) · pre = 붙이기 전에 물어요 (아무것도 안 붙었어요 · 도련 12-18)
         const key = curKey();
-        if (PG.gating || PG.busy || !on() || !dirty(key)) return;
+        if (PG.gating || PG.busy || !on() || (!pre && !dirty(key))) return;
         const L = others(key); if (!L.length) return;
         PG.gating = true;
         try {
@@ -172,10 +182,10 @@
             const go = typeof showAsk === 'function'
                 ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이에요.${pv(r, false)}<span style="font-size:12px;color:#777;">그 페이지를 완료해야 여기서 꾸밀 수 있으며,<br>완료된 페이지는 고칠 수 없어요</span>`, '그 페이지로 가기', '완료하고 여기서 시작')
                 : true;
-            if (go) {                                                 // 여기 방금 한 것은 없던 일로 (쓴 스티커도 서랍으로)
-                PG.mute = key; drop(key);
-                if (typeof loadData === 'function') { try { await loadData(); } catch (e) {} }
-                await goDraft(o, r);
+            if (go !== true && go !== false && pre) return;          // 버튼을 누르지 않고 창이 닫혔어요 = 아무것도 안 해요 (완료하지 않아요 · 도련 12-18)
+            if (go !== false) {                                       // 여기 방금 한 것은 없던 일로 (쓴 스티커도 서랍으로) · 버튼 없이 창이 닫혀도 = 완료하지 않고 없던 일로만
+                if (dirty(key)) { PG.mute = key; drop(key); if (typeof loadData === 'function') { try { await loadData(); } catch (e) {} } }
+                if (go === true) await goDraft(o, r);
             } else await finishOther(o, r);                              // 완료하고 여기서 시작 = 한 번 더 묻지 않고 그 페이지를 드라이브에 올리고 여기서 이어서 꾸며요 (도련 11-25 · 예전 '지우고 여기서 시작')
         } finally { PG.gating = false; ui(); }
     }

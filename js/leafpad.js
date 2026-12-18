@@ -305,8 +305,7 @@
             tkS.fly = null; f.remove();
             const src = svgData(tkPieceSvg(tk.pad, tkS.sh));
             if (!isCoverOpen) { closeTteokRoom(); return; }
-            addText();                                                           // 떡메는 메모도 돼요 : 글상자 + 뒤에 떡메 그림 (짧게 톡 → 글쓰기)
-            const el = pg.querySelector('.element-box:last-child'); if (!el) return;
+            const el = addText(); if (!el) return;                                  // 떡메는 메모도 돼요 : 글상자 + 뒤에 떡메 그림 (짧게 톡 → 글쓰기) · ✋ 막혔으면 다른 글상자를 잡지 않아요
             tkNoteDress(el, tk.pad, src);
             elPlace(el, P, cx, cy, TW + 12, TH + 20, Math.round((rot - (window.dyRot ? dyRot() : 0)) * 10) / 10);   // 🔄 돌린 다이어리 = 보이던 기울기 그대로
             el.classList.remove('selected'); if (selectedElement === el) { selectedElement = null; if (typeof updateTextPanel === 'function') updateTextPanel(); }   // 그냥 놓이기만 · 톡 누르면 그때 골라져서 글쓰기

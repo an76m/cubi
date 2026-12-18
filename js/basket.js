@@ -379,8 +379,7 @@
     /* 📝 메모지 한 장 : 페이지에 바로 놓여요 → 톡 해서 글쓰기 */
     function bkMemo(id, s, x) {
         if (typeof addText !== 'function') return false;
-        addText();
-        const el = typeof selectedElement !== 'undefined' ? selectedElement : null; if (!el) return false;
+        const el = addText(); if (!el) return false;                      // ✋ 막혔으면 (지난 해 · 다른 페이지를 꾸미던 중) = 다른 글상자를 잡지 않아요
         if (x.pp === 'img' && window.tkNoteDress) { tkNoteDress(el, 'my', s.imgs[0]); const mw = Math.round((+x.mm > 0 ? +x.mm : PAPER_MM.memo) * MM_PX); el.style.width = mw + 'px'; el.style.height = Math.round(mw * (x.h || 1) / (x.w || 1)) + 'px';   // 📏 가로 mm × MM_PX (상품공방 가로 · 없으면 PAPER_MM.memo)
            
             const ta = el.querySelector('textarea'); if (ta && /^#[0-9a-f]{6}$/i.test(x.tc || '') && typeof styleTextarea === 'function') styleTextarea(ta, ta.dataset.font, x.tc, ta.dataset.size); }   // 🧁 상품 글자색 (어두운 메모지 = 밝은 글자)
@@ -393,6 +392,7 @@
     /* 📃 속지 : 끼울 쪽을 골라요 (도련 11-16 · 한 쪽 디자인 = 왼쪽 · 오른쪽 · 양쪽 / 양쪽 디자인 = 양쪽 · 왼쪽만 · 오른쪽만) · 끼운 쪽마다 한 장씩 줄어요 · 같은 규격 다이어리에만 */
     async function bkLeaf(id, s, x) {
         if (!window.pickLeaf) return false;
+        if (window.pgOtherSay && pgOtherSay()) return false;               // ✋ 다른 페이지를 꾸미던 중 = 끼우기 전에 물어요 (js/pagedone.js · 도련 12-18)
         if (!lfFits(x.sz)) { showMsg(lfNo(x.sz)); return false; }           // 📏 늘이지 않아요
         const img = s.imgs[0], two = !!x.two, left = s.q != null ? +s.q : 2;
         const opts = two ? [['양쪽 (왼쪽 · 오른쪽 디자인)', 'lr'], ['왼쪽만', 'l'], ['오른쪽만', 'r']] : [['왼쪽', 'l'], ['오른쪽', 'r'], ['양쪽 (두 장)', 'lr']];

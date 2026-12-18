@@ -3,6 +3,7 @@
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         function addText() {
             if (window.dyyPastSay && dyyPastSay()) return null;              // 🔒 지난 해 다이어리 = 보기만 (도련 11-07 · js/dyyear.js)
+            if (window.pgOtherSay && pgOtherSay()) return null;              // ✋ 다른 페이지를 꾸미던 중 = 붙이기 전에 물어요 (js/pagedone.js · 도련 12-18)
             const el = document.createElement('div');
             el.className = 'element-box';
             el.style.width = '160px';
@@ -15,6 +16,7 @@
             if (window.tmPlace) tmPlace(el);
             document.getElementById('canvasArea').appendChild(el);
             selectElement(el);
+            return el;                                                       // 붙인 글상자 (막혔으면 null · 메모지 · 떡메가 써요)
         }
 
         function resolveSrc(p) {
@@ -78,6 +80,7 @@
         function addImage(src, fallback) {
             if (!spOpen()) { showMsg('먼저 다이어리를 열어주세요!'); return false; }   // 🏠 지금 공간 (진짜 다이어리 · 🏪 연습장 · js/space.js)
             if (spKeep() && window.dyyPastSay && dyyPastSay()) return false;   // 🔒 지난 해 다이어리 = 보기만
+            if (spKeep() && window.pgOtherSay && pgOtherSay()) return false;   // ✋ 다른 페이지를 꾸미던 중 = 붙이기 전에 물어요 (js/pagedone.js)
             const el = document.createElement('div');
             el.className = 'element-box';
             el.style.width = '150px';
