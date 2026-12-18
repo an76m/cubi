@@ -10,7 +10,7 @@
    ※ util.js 다음 · 다이어리 · 그림판 코드보다 먼저 읽어요 */
 const TS = { ms: 60000, hide: true };                                        // ⏱ 자동 임시보관 간격 (여기 한 곳만 고치면 세 곳 모두) · hide = 앱을 내릴 때도
 const TS_ASK = '💾 임시보관 = 이 기기에만 저장하고 닫아요';
-const TS_ONE = '🎨 미완성 된 도안은 이 기기에서만 이어서 작업가능';   // 그림판 닫기 물음 (도련 12-18)   // 나머지 설명은 뺐어요 (도련 11-22)
+const TS_ONE = '🎨 미완성 된 도안은 이 기기에만 임시보관되며 다시 돌아오시면 이어서 작업가능';   // 그림판 닫기 물음 (도련 12-18)   // 나머지 설명은 뺐어요 (도련 11-22)
 function tsAuto(o) {                                                         // o = { dirty: () => 바뀐 게 있나, save: () => 이 기기에 저장 }
     const run = () => { try { if (o.dirty()) o.save(); } catch (e) { console.warn('💾 자동 임시보관', e); } };
     setInterval(run, TS.ms);
@@ -25,10 +25,10 @@ async function tsCloseAsk(title) {                                           // 
 async function tsClose(o) {                                                  // o = { title, dirty, save (→ false = 못 했어요) } → true = 닫아도 돼요
     if (!(await o.dirty())) return true;
     /* 🎨 그림판 닫기 (도련 12-18 '팝업창을 새롭게 · 메세지 = 미완성 된 도안은 이 기기에서만 이어서 작업가능 · 버튼 = 닫기 · 홈 · ✕ · 전원 어디를 눌러도')
-       버튼 하나 [닫기] = 이 기기에 저장하고 닫아요 (예전 [💾 임시보관] [그냥 닫기 = 버리기] 물음 · 버리는 길은 없어요) · 버튼 없이 창이 닫히면 = 닫지 않아요 */
+       버튼 하나 [확인] (12-18 다시 · 예전 [닫기]) = 이 기기에 저장하고 닫아요 (예전 [💾 임시보관] [그냥 닫기 = 버리기] 물음 · 버리는 길은 없어요) · 버튼 없이 창이 닫히면 = 닫지 않아요 */
     if (typeof showMsg === 'function') {
         const b = document.getElementById('customAlertConfirmBtn'), ob = b ? b.innerHTML : '';
-        if (b) b.innerHTML = '닫기';
+        if (b) b.innerHTML = '확인';
         let r; try { r = await showMsg(o.title || TS_ONE); } finally { if (b) b.innerHTML = ob; }
         if (r !== true) return false;
     }

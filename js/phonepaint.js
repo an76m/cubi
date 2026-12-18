@@ -81,17 +81,9 @@
         let draft = null, has = null;
         try { has = window.draftHas ? await draftHas(DK) : null; } catch (e) { console.warn('💾 그리던 것', e); }
         if (tok !== PH.tok) return;
-        const oth = window.dwOthers ? dwOthers('pp:' + DK)[0] : null;   // 📍 다른 기기에 임시보관한 것 (js/tempsave.js)
-        if (!has && window.dwTell) dwTell('pp:' + DK, KIND[k][1] + ' 작업');
-        if (has) {
-            const d = new Date(has.at), when = isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-            const cont = await showAsk(`💾 그리던 <b>${KIND[k][1]}</b>가 있어요<br><span style="font-size:12px;color:#777;">📱 이 기기 · ${when}</span>${oth ? `<br><span style="font-size:12px;color:#777;">${dwLine(oth, KIND[k][1] + ' 작업')} (그 기기에서만)</span>` : ''}`, '✏️ 이어서', '🆕 새로 시작');
-            if (tok !== PH.tok) return;
-            let fresh = !cont;
-            if (fresh) fresh = await showAsk('🆕 새로 시작할까요?<br><span style="font-size:12px;color:#777;">⚠ 그리던 것은 지워져요</span>', '지우고 새로', '그만 (이어서)');   // 지우기는 한 번 더 물어요
-            if (tok !== PH.tok) return;
-            if (fresh) { try { await draftDrop(DK); } catch (e) { console.warn('💾 지우기', e); } }
-            else { try { draft = await draftRead(DK); } catch (e) { console.warn('💾 읽기', e); } if (!draft) showMsg('⚠ 그리던 것을 열지 못했어요.<br>새로 시작해요.'); }
+        if (window.dwTell) dwTell('pp:' + DK, KIND[k][1] + ' 작업');   // 📍 다른 기기에 임시보관한 것 = 알려 주기 (js/tempsave.js)
+        if (has) {                                                            // 💾 그리던 것 = 묻지 않고 바로 불러와요 (도련 12-18 · 태블릿과 같아요 · 예전 [이어서] [새로])
+            try { draft = await draftRead(DK); } catch (e) { console.warn('💾 읽기', e); } if (!draft) showMsg('⚠ 그리던 것을 열지 못했어요.<br>새로 시작해요.');
         }
         if (tok !== PH.tok) return;
         const el = build(k); PH.on = true; PH.k = k;
