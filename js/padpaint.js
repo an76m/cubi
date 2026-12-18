@@ -55,7 +55,7 @@
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
-        if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }
+        if (o.draft) { buildUI(); fit(); try { restoreDraft(o.draft); } catch (e) { ppErrSay(e, '임시보관 도안 불러오기', o.draft); } try { moPre(); } catch (e) { ppErrSay(e, '모션 준비', o.draft); } P.savedAt = +o.draft.at || 0; tmpShow(); }
         else {
             const paper = addLayer('paper', '종이', { lock: true, mk: P.kind !== 'tape' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 🧵 새 종이 기본 = 📒 다이어리 페이지 (도련 12-14 '새 종이 = 기본 종이를 다이어리로' · 속지 · 씰 · 떡메 · 모조지 모두) · 🎀 테이프만 예전 그대로 (띠 색)
             P.cur = paper;   // 처음 = 종이만 (도련 12-15 '쓸지 안 쓸지 모르는 레이어가 미리 채워져 있는 건 별로') · 그리기 시작하면 그 레이어가 생겨요
@@ -79,6 +79,33 @@
         for (let i = 0; i < 60 && P.saving; i++) await waitMs(50);
         P.dirty = false;
     }
+
+    /* 🧾 그림판 오류 기록창 (도련 12-18 '상황판 말고 오류 나는 그림판에 바로 기록창이 뜨게') : 그림판이 열려 있는 동안 오류가 나면 = 그 자리에서 무엇이 · 어디서 · 그때 도안 모습 + [복사] (AI 에게)
+       · 임시보관 도안 불러오기 (restoreDraft) 는 직접 잡아요 · 그 밖 = window error · unhandledrejection · 같은 오류는 한 번만 · 문제 기록 (diag ppErr) 에도 */
+    const ER = { seen: new Set(), busy: false };
+    const errDraft = d => { try { if (!d) return ''; const set = d.set || {}; return `종류 ${d.kind || P.kind} · ${d.W}×${d.H} · 레이어 [${(d.layers || []).map(o => o.type + (o.png ? '·그림' : '') + (o.blocks ? '·블록' + o.blocks.length : '') + (o.els ? '·도형' + o.els.length : '') + (o.shapes ? '·모양' + o.shapes.length : '') + (o.mo ? '·모션' + String(o.mo).length : '')).join(', ')}] · 고른 레이어 ${d.cur} · 모드 ${set.mode || '-'} · 도구 ${set.tool || '-'} · set 키 ${Object.keys(set).join(',').slice(0, 300)} · 크기 ${Math.round(JSON.stringify(d).length / 1024)}KB`; } catch (e) { return '(도안 요약 실패 ' + e.message + ')'; } };
+    const errNow = () => { try { return `지금 레이어 [${(P.layers || []).map(l => l.type).join(', ')}] · 고른 ${P.cur ? P.cur.type : '-'} · 모드 ${P.mode || '-'} · 도구 ${P.tool || '-'}`; } catch (e) { return ''; } };
+    async function ppErrSay(e, where, d) {
+        try {
+            const msg = String((e && (e.message || e.reason && e.reason.message)) || e || '?'), stack = String((e && (e.stack || e.reason && e.reason.stack)) || '').split('\n').slice(0, 8).join('\n');
+            const k = where + '|' + msg; if (ER.seen.has(k)) return; ER.seen.add(k);
+            console.warn('🧾 그림판 오류', where, e);
+            if (window.diag) diag('ppErr', { where, msg: msg.slice(0, 200), at: stack.split('\n')[1] ? stack.split('\n')[1].trim().slice(0, 160) : '' });
+            const ver = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+            const text = ['[그림판 오류] 말랑달콤 다이어리', `앱 ${ver} · ${new Date().toISOString()} · 화면 ${innerWidth}×${innerHeight}`, `어디서 : ${where}`, `오류 : ${msg}`, stack ? '자리 :\n' + stack : '', d ? '도안 : ' + errDraft(d) : '', errNow()].filter(Boolean).join('\n');
+            if (ER.busy || typeof showAsk !== 'function') return; ER.busy = true;
+            const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            try {
+                if (await showAsk(`🧾 그림판에서 오류가 났어요<br><div style="text-align:left;font-size:12px;color:#777;margin-top:8px;line-height:1.5;max-height:160px;overflow:auto;"><b>${esc(where)}</b><br>${esc(msg)}</div><small>복사를 누르면 AI 에게 줄 내용이 복사돼요</small>`, '복사', '닫기')) {
+                    let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (x) { try { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;left:-9999px;'; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (y) { } }
+                    if (window.showMsg) showMsg(ok ? '✅ 복사했어요<br><small>AI 에게 붙여 넣어 주세요</small>' : '복사하지 못했어요');
+                }
+            } finally { ER.busy = false; }
+        } catch (x) { console.warn('🧾 그림판 오류 기록창', x); }
+    }
+    window.addEventListener('error', ev => { if (P.on) ppErrSay(ev.error || ev.message, '그림판 쓰는 중'); });
+    window.addEventListener('unhandledrejection', ev => { if (P.on) ppErrSay(ev.reason, '그림판 쓰는 중 (기다리던 일)'); });
+    window.ppErrSay = ppErrSay;
 
     /* 🫙 빈 도안 = 사용자가 그린 게 없어요 (도련 12-18 '사용자의 노력이 없으면 빈 것으로 · 빈 레이어만 있거나 그렸다 지워서 겉으로 비었으면 임시보관 창 · 파일 없이')
        종이 (색 · 줄 · 격자) = 노력 아님 · 픽셀 = 칠한 점 하나도 없음 · 벡터 = 모양 없음 · SVG = 도형 없음 · CSS = 블록 없음 · 모션 = 내용 없음 · 사진 · 떠 있는 조각 · 담은 조각 = 노력 있음 */
