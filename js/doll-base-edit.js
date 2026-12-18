@@ -6,10 +6,15 @@
    - 🔥 단계 '직접 그리기' = 같은 편집기 (layers { step, title, slot, parts, items, under, style } · save(items) · js/doll-room.js hardOpen)
    - dollBaseEditOpen({ base, mine: [{ name, base }], xf (doll-render.js dollShapeXf · 📐 비율 그대로 보이게), save(base) → true/false, close() }) */
 (function () {
-    let box = null, opt = null;
+    let box = null, opt = null, waitClose = null;
     window.dollBaseEditApp = () => JSON.parse(JSON.stringify({ base: DOLL_BASE, col: DOLL_BASE_COL, xf: (opt && opt.xf) || null, layers: (opt && opt.layers) || null }));   // 편집기가 처음에 불러요 = 지금 앱 기본몸 (상품 서버에서 새로 왔으면 그것 · 사본 = 편집기가 앱 것을 못 건드려요)
     const html = () => DOLL_BASE_EDIT_HTML.replace('<!--ENGINES-->', ['paint_render', 'trace1', 'trace_line'].map(n => `<script src="${jsSrc(n)}"><\/script>`).join(''));
-    function end() { if (!box) return; box.remove(); box = null; const o = opt; opt = null; if (o && o.close) o.close(); }
+    function end() { if (!box) return; box.remove(); box = null; const o = opt; opt = null; if (o && o.close) o.close(); if (waitClose) { const w = waitClose; waitClose = null; w(true); } }
+    window.dollBaseEditOn = () => !!box;
+    window.dollBaseEditClose = () => new Promise(ok => {                        // ⏻ 전원 (js/roomexit.js · 도련 12-18) = ✕ 닫기와 같은 물음 → true = 닫혔어요 · false = 계속 고치기
+        const f = box && box.querySelector('iframe'); if (!f || !f.contentWindow) { end(); ok(true); return; }
+        waitClose = ok; f.contentWindow.postMessage({ malangDollBase: 'askClose' }, '*');
+    });
     window.addEventListener('message', e => {
         const f = box && box.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
         const m = e.data || {}, w = e.source; if (!m.malangDollBase) return;
@@ -19,6 +24,7 @@
             try { ok = !!opt.save('items' in m ? m.items : m.base); if (ok && !('items' in m)) opt.base = m.base; else if (!ok) err = '모양이 이상해요'; } catch (x) { err = String((x && x.message) || x); }
             w.postMessage({ malangDollBase: 'saved', ok, err }, '*');
         } else if (m.malangDollBase === 'close') end();
+        else if (m.malangDollBase === 'stay' && waitClose) { const w = waitClose; waitClose = null; w(false); }
     });
     window.dollBaseEditOpen = o => {
         if (box) end();
