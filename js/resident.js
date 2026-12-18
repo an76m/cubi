@@ -256,14 +256,20 @@
             GATE.after = go; if (window.closeModal) try { closeModal('moveModal'); } catch (e) {} openResident(); return;
         }
         if (GATE.ok[what] > Date.now()) { go(); return; }
-        /* 👭 모임터 = 사람 없는 모임터 맵을 먼저 (연결 전) → 👛 지갑이 저절로 열려요 → 주민증을 누르면 '삑' PASS → 연결 (도련 12-19 '주민증 확인이 필요해요 창은 지우고') */
+        /* 👭 모임터 = 사람 없는 모임터 맵을 아주 흐리게 + 옅은 분홍 → 안내원 (img/world/gate-guide.webp) 말풍선 '말랑달콤 주민증을 보여주세요' → 👛 지갑이 반짝반짝 (glow) → 지갑 · 주민증 톡 = '삑' PASS → 연결
+             (도련 12-19 '주민증 확인이 필요해요 창은 지우고' · 같은 날 '배경을 아주 흐리게 · 핑크톤 · 첨부한 캐릭터가 작게 말풍선으로 · 지갑에 glow 효과가 강했다 약했다') */
         if (what === 'meet' && window.openWorld) {
             gateHintClose(); try { closeModal('moveModal'); } catch (e) {}
             GATE.pend = { what, nm, go: () => { if (!(window.worldHoldGo && worldHoldGo())) go(); } };
-            document.body.classList.add('rg-wait');                              // 지갑을 닫아도 👛 가 통통 (다시 누르면 주민증)
+            document.body.classList.add('rg-wait', 'rg-glow');                   // 👛 지갑 반짝반짝 (css/world.css rgGlow)
+            const wr = document.getElementById('worldRoom'); if (wr) wr.classList.add('rg-blur');
+            const el = document.createElement('div'); el.id = 'rgMeet'; el.className = 'rg-meet';
+            el.innerHTML = `<div class="rg-guide"><div class="rg-say">말랑달콤 주민증을 보여주세요</div><img src="img/world/gate-guide.webp?v=61aece8012" alt="안내원" draggable="false"></div><button type="button" class="rg-later" id="rgMeetNo">다음에</button>`;
+            document.body.appendChild(el);
+            el.querySelector('#rgMeetNo').onclick = () => { gateHintClose(true); if (window.deskGoRoom) deskGoRoom(); else if (window.closeWorld) closeWorld(); };
             await openWorld({ hold: true });
+            const w2 = document.getElementById('worldRoom'); if (w2) w2.classList.add('rg-blur');   // 처음 여는 모임터 = 이제 생겼어요
             if (!window.WORLD || !WORLD.on) { gateHintClose(true); return; }     // 🔒 로그인 안내 등으로 못 열었어요
-            if (GATE.pend && GATE.pend.what === what && window.walletOpen) walletOpen();
             return;
         }
         /* 👛 지갑에서 주민증을 꺼내 보여 주기 (도련 12-11 '증 확인이 필요하다고 하고 왼쪽 아래 지갑을 터치하라고 · 지갑을 쓸 수 있다는 걸 알려 줘요') */
@@ -274,7 +280,12 @@
         document.body.appendChild(el); document.body.classList.add('rg-wait');
         el.onclick = e => { if (e.target === el || e.target.id === 'rgNo') gateHintClose(true); };
     }
-    function gateHintClose(cancel) { const h = document.getElementById('rgHint'); if (h) h.remove(); document.body.classList.remove('rg-wait'); if (cancel) GATE.pend = null; }
+    function gateHintClose(cancel) {
+        const h = document.getElementById('rgHint'); if (h) h.remove();
+        const m = document.getElementById('rgMeet'); if (m) m.remove();        // 👭 모임터 안내원 · 흐림 · 분홍
+        const w = document.getElementById('worldRoom'); if (w) w.classList.remove('rg-blur');
+        document.body.classList.remove('rg-wait', 'rg-glow'); if (cancel) GATE.pend = null;
+    }
     const gatePending = () => !!GATE.pend;
     function gateCancel(what) { if (GATE.pend && (!what || GATE.pend.what === what)) gateHintClose(true); }   // 👭 모임터를 주민증 없이 나가요 (js/world.js closeWorld)
     /* 👛 지갑에서 주민증을 톡 = 확인 연출 (진짜 주민증이 단말기에 '삑' → PASS) → 들어가요 */

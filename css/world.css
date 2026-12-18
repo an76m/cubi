@@ -56,6 +56,17 @@ body.rg-wait .ht-pill { z-index: 2147483150; animation: rgBob 1s ease-in-out inf
 .rg-bub .btn { align-self: flex-end; font-size: 12px; padding: 4px 12px; }
 .rg-arrow { position: absolute; left: 126px; bottom: 82px; font-size: 34px; font-style: normal; animation: rgPoint .8s ease-in-out infinite; }
 @keyframes rgBob { 50% { transform: translateY(-6px); } }
+/* 👭 모임터 주민증 확인 (도련 12-19) : 모임터 맵 아주 흐리게 + 옅은 분홍 · 안내원 말풍선 · 👛 지갑 반짝반짝 (js/resident.js residentGate 'meet') */
+#worldRoom.rg-blur canvas, #worldRoom.rg-blur > *:not(.rg-keep) { filter: blur(10px) saturate(.9); }
+.rg-meet { position: fixed; inset: 0; z-index: 2147483090; background: rgba(255, 196, 214, .38); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: auto; animation: rgMeetIn .35s ease-out; }
+.rg-guide { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rg-guide img { width: 120px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(160, 60, 100, .25)); }
+.rg-say { position: relative; background: #fff; color: #c2457b; font-weight: 900; font-size: 16px; padding: 10px 16px; border-radius: 16px; border: 2px solid #ffb3cb; box-shadow: 0 4px 14px rgba(194, 69, 123, .18); white-space: nowrap; }
+.rg-say::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid #ffb3cb; border-bottom: 2px solid #ffb3cb; transform: translateX(-50%) rotate(45deg); }
+.rg-later { border: 1.5px solid #f2a7c0; background: rgba(255, 255, 255, .85); color: #b4557c; border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
+body.rg-glow .ht-pill { animation: rgGlow 1.2s ease-in-out infinite; }
+@keyframes rgGlow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 105, 160, .35)); } 50% { filter: drop-shadow(0 0 14px rgba(255, 80, 150, .95)) drop-shadow(0 0 26px rgba(255, 170, 210, .8)); } }
+@keyframes rgMeetIn { from { opacity: 0; } }
 @keyframes rgPoint { 50% { transform: translateY(8px); } }
 .wl-slot.wl-show { box-shadow: 0 0 0 3px #ff8fb1, 0 0 18px #ff8fb1; animation: rgGlow 1s ease-in-out infinite; }
 @keyframes rgGlow { 50% { box-shadow: 0 0 0 5px #ffc3d6, 0 0 26px #ff8fb1; } }
