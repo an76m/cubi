@@ -587,3 +587,10 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .ppb-fx > b { font-size: 12px; color: #8a6420; }
 .pp-colin { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 800; color: #8a6a76; cursor: pointer; }
 .pp-colin input { width: 26px; height: 22px; padding: 0; border: 1.5px solid #e2c7d2; border-radius: 6px; background: none; cursor: pointer; }
+
+/* 👀 도안완료 미리보기 (도련 12-18) : 🧵 종이 깔고 구경하기 · 빨간 안내 = 가운데 크게 */
+.pp-dpv-bgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 2px; }
+.pp-dpv-bgs button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; padding: 5px 4px 4px; border-radius: 10px; border: 2px solid #f3d6e2; background: #fff; cursor: pointer; color: #8a6f7e; font-size: 11px; font-weight: 800; }
+.pp-dpv-bgs button i { display: block; width: 44px; height: 30px; border-radius: 6px; border: 1px solid #eedde5; }
+.pp-dpv-bgs button.on { border-color: #e88fb0; background: #ffe9f1; color: #c2457a; }
+.pp-dpv-warn { margin: 12px auto 0; text-align: center; font-size: 15px; font-weight: 900; color: #c2457a; background: #ffeef4; border-radius: 12px; padding: 8px 12px; }
