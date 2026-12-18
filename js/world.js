@@ -298,7 +298,7 @@
         function status() {
             const el = q('wdSt'); if (!el) return;
             const n = S.ppl.size + 1;
-            el.textContent = !online() ? '임시 · 혼자 걷기'
+            el.textContent = S.hold ? '🪪 주민증 확인 중' : !online() ? '임시 · 혼자 걷기'
                 : N.st === 'on' ? `${n}명 · 최대 ${N.max}명` : N.st === 'again' ? '다른 창에서 들어갔어요' : N.st === 'login' ? '로그인이 필요해요' : N.st === 'full' ? (S.ev ? '방이 꽉 찼어요' : `광장이 꽉 찼어요 (최대 ${N.max}명) · 잠시 뒤에 다시 와 주세요`) : N.st === 'soon' ? '아직 안 열렸어요' : N.st === 'ended' ? '끝났어요' : N.st === 'blocked' ? '광장을 이용할 수 없어요' : '연결하는 중…';
             const inp = q('wdSayIn'), mute = online() && wdHidden();         // 🙈 닉네임을 숨기면 말하기 없음 (도련 12-11 '닉네임이 있으면 나쁜 말을 할 가능성이 낮아요' · 서버 plaza.js 도 막아요)
             if (inp) { inp.placeholder = mute ? '🙈 닉네임을 숨기면 말할 수 없어요' : !online() ? '말풍선 (지금은 나만 보여요)' : N.st === 'on' ? '말하기 (방 사람들에게 보여요)' : '연결되면 말할 수 있어요'; inp.disabled = mute; const sb = inp.nextElementSibling; if (sb) sb.disabled = mute; if (mute) inp.value = ''; }
@@ -557,7 +557,7 @@
             if (window.deskLeave) deskLeave();
             const el = build(); useMap('park');                                  // 👭 모임터 = 공원 맵
             el.classList.add('show'); document.body.classList.add('cal-on', 'world-on');
-            S.on = true; S.key = {}; S.goal = null;
+            S.on = true; S.key = {}; S.goal = null; S.hold = !!(opt && opt.hold);   // 🪪 hold = 맵만 먼저 (사람 없이 · 연결 전) → 주민증을 보여 주면 worldHoldGo 로 연결 (js/resident.js · 도련 12-19)
             S.me.name = wdName(); wdHidePaint();
             S.ev = opt && typeof opt.url === 'string' && /^(https?|wss?):\/\//.test(opt.url) ? { url: opt.url, name: String(opt.name || '🎉 이벤트 광장').slice(0, 30) } : null;   // 🎉 이벤트 광장 (js/service.js openEventWorld)
             const tt = el.querySelector('.wd-title'); if (tt && tt.firstChild) tt.firstChild.textContent = (S.ev ? S.ev.name : '🌳 말랑 광장') + ' ';
@@ -569,7 +569,7 @@
             spawn(); S.me.rise = 0;                                              // 👭 모임터 = 앞 잔디 동그라미 안에서 바로 시작 (도련 12-11 '분수로 걸어가지 말고')
             S.ras = {}; fit(); S.cam.x = S.me.x; S.cam.y = S.me.y; camClamp();
             cancelAnimationFrame(S.raf); S.last = 0; S.raf = requestAnimationFrame(loop);
-            netOpen();
+            if (!S.hold) netOpen(); else status();
         }
         /* 🚶 걸어서 가기 : 혼자 (서버 없이) · 도착하면 광장을 닫고 done (그 가게 열기) */
         /* 🌙 가게 → 가게 = 곡선으로 (도련 12-18 '가게에서 가게로 갈 때 곡선으로 이동') : 출발 · 도착 사이 가운데를 광장 한가운데 쪽으로 당긴 2차 곡선
@@ -623,6 +623,7 @@
         function closeWorld() {
             const el = q('worldRoom'); if (!el || !S.on) return;
             el.classList.remove('wd-walk'); if (S.walk) { S.walk = null; S.path = null; }
+            if (S.hold) { S.hold = false; if (window.residentGateCancel) residentGateCancel('meet'); }   // 🪪 주민증을 안 보여 주고 나가요
             S.on = false; cancelAnimationFrame(S.raf); S.joy = null; S.key = {};
             netClose();
             S.ev = null; S.looks = null; lookOff();                              // 🎉 이벤트에서 나오면 평소 광장 · 내 인형
@@ -672,6 +673,7 @@
         window.WORLD_BASE = () => (local() && window.WORLD_URL_TEST) || WORLD_URL;   // 🎉 이벤트 알림판 = 평소 광장 서버 /event (js/service.js evLiveCheck)
         window.openWorld = openWorld; window.closeWorld = closeWorld; window.WORLD = S;
         window.worldReconnect = () => { N.retry = 0; netOpen(); };
+        window.worldHoldGo = () => { if (!S.on || !S.hold) return false; S.hold = false; status(); netOpen(); return true; };   // 🪪 주민증 PASS → 이제 연결 (사람들이 보여요)
         window.worldTapSt = () => { if (online() && S.on && N.st !== 'on' && N.st !== 'login') worldReconnect(); };   // '다른 창에서 들어갔어요' · '꽉 찼어요' 를 누르면 다시 들어가기
     })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['world'] = true;
