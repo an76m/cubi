@@ -151,7 +151,7 @@
             return { own, pos };
         }
         const dkItemsGet = () => typeof prefGet === 'function' ? dkJoin(prefGet(DK_OWN_KEY, DK_OWN_LOCAL), prefGet(DK_POS_KEY, DK_POS_LOCAL)) : null;
-        function dkItemsPut(L, mem) { if (typeof prefSet !== 'function') return; const { own, pos } = dkSplit(L); if (!DK.partial) { if (mem && drive.ready && !drive.guest) store.putLoaded(DK_OWN_KEY, JSON.stringify(own)); else prefSet(DK_OWN_KEY, DK_OWN_LOCAL, own); } prefSet(DK_POS_KEY, DK_POS_LOCAL, pos); }   // 💤 mem = 처음 선물 그대로 (목록 파일은 바뀔 때 처음 · 도련 11-07)   // 💤 목록을 아직 안 읽었으면 자리만 (가진 것은 그대로 · 도련 11-07)   // 바뀐 쪽 파일만 올라가요 (store 가 같은 값이면 안 올려요)
+        function dkItemsPut(L, mem) { if (typeof prefSet !== 'function') return; if (window.dkjNote) dkjNote(L); const { own, pos } = dkSplit(L); if (!DK.partial) { if (mem && drive.ready && !drive.guest) store.putLoaded(DK_OWN_KEY, JSON.stringify(own)); else prefSet(DK_OWN_KEY, DK_OWN_LOCAL, own); } prefSet(DK_POS_KEY, DK_POS_LOCAL, pos); }   // 💤 mem = 처음 선물 그대로 (목록 파일은 바뀔 때 처음 · 도련 11-07)   // 💤 목록을 아직 안 읽었으면 자리만 (가진 것은 그대로 · 도련 11-07)   // 바뀐 쪽 파일만 올라가요 (store 가 같은 값이면 안 올려요)
         dkBuild();
         if (window.prodHook) prodHook(() => { dkBuild(); if (document.getElementById('deskStage') && !DK.edit && !DK.drag) { deskItemsRender(); deskBoxRender(); } });   // 📦 내 실물이 바뀌면 소품 다시 (js/mine.js)
         window.deskOwnIds = () => DK.items.map(o => o.id);                     // 📦 가진 소품 (실물이 없는 것 만들기 · js/mine.js)
@@ -221,11 +221,22 @@
                 const bags = prefGet('diary_desk_bags', '');
                 if (!pos || (Array.isArray(bags) && bags.some(g => g && Array.isArray(g.it) && g.it.some(x => x && x.k === 'desk')))) setTimeout(() => dkOwnReady().catch(() => {}), 0);   // 자리가 없거나 · 🛍️ 책상 위 봉투가 있으면 (꺼낼 소품) = 바로 목록을 읽어요
             }
+            dkjDrop(v, DK.partial);                                               // 👀 상품 정보를 못 찾아 책상에서 빠지는 소품 = 기억 (js/deskwatch.js · 도련 12-18)
             const seenU = new Set();
             const L = Array.isArray(v) ? v.filter(o => o && typeof o.u === 'string' && dkCat(o.id) && !seenU.has(o.u) && seenU.add(o.u)).map(o => Object.assign({ u: o.u, id: o.id, at: o.at === 'box' ? 'box' : 'desk', x: +o.x || 0, y: +o.y || 0 }, typeof o.c === 'string' ? { c: o.c } : {}, isGift(o) ? { g: 1 } : {}, o.from && o.from !== 'basic' ? { from: o.from } : {}, o.p ? { p: 1 } : {}, o.cs && typeof o.cs === 'object' ? { cs: o.cs } : {}, o.lz ? { lz: +o.lz || 0 } : {}, o.fl ? { fl: 1 } : {}, o.tag && typeof o.tag === 'object' ? { tag: o.tag } : {}, Array.isArray(o.lp) ? { lp: o.lp } : {}, Array.isArray(o.lb) ? { lb: o.lb } : {}, o.on && typeof o.on === 'object' && typeof o.on.r === 'string' ? { on: { r: o.on.r, t: +o.on.t || 0 } } : {})) : dkStarter();   // + 🗂 레이어(lz) · 🏷 이름표(tag) (10-30 : 빠져서 다시 읽으면 사라졌어요) · 💡 전구줄 핀(lp) · 네모(lb) · 📷 집힌 줄(on)
             DK.posLost = !DK.partial && Array.isArray(v) && typeof prefGet === 'function' && prefGet(DK_POS_KEY, DK_POS_LOCAL) == null;   // 📍 목록은 있는데 배치.json(자리)이 없어요 → 백업 자리로 (giftEnsure)
             DK.fresh = !DK.partial && !Array.isArray(v);                          // 아직 목록이 없어요 → 🎁 기본세트 (드라이브를 읽은 뒤 giftEnsure)
             DK.items = L; DK.seen = JSON.stringify(L);
+        }
+        /* 👀 책상에서 빠지는 소품 기억 (도련 12-18 '있던 달력이 없어졌어요 · 이유를 앱이 알려 주게') : 상품 목록에 없거나 자리에 무엇인지(id)가 없으면 dkLoad 가 빼요 → 그 소품과 그때 상태를 이 창에 적어 둬요 (js/deskwatch.js 가 알림에 써요) */
+        function dkjDrop(v, part) {
+            try {
+                const M = DK.dropLog = DK.dropLog || new Map(), pv = window.MALANG_PROD ? window.MALANG_PROD.v : '';
+                const pos = part ? prefGet(DK_POS_KEY, DK_POS_LOCAL) : null;
+                const L = (Array.isArray(v) ? v : []).filter(o => o && typeof o.u === 'string' && o.at !== 'box' && !dkCat(o.id)).map(o => ({ u: o.u, id: typeof o.id === 'string' ? o.id : '', w: '상품정보없음' }));
+                if (pos && typeof pos === 'object' && !Array.isArray(pos)) Object.keys(pos).forEach(u => { const p = pos[u]; if (!(p && typeof p.id === 'string')) L.push({ u, id: '', w: '자리에무엇인지없음' }); });
+                L.forEach(d => { if (M.has(d.u)) return; M.set(d.u, Object.assign(d, { t: Date.now(), part: part ? 1 : 0, pv, off: window.PROD_OFF ? String(window.PROD_OFF) : '' })); if (window.diag) diag('deskDrop', d); });
+            } catch (e) { }
         }
         /* 🗂 종류 폴더 파일 (js/coll.js) */
         const dkDirs = () => [...new Set(Object.values(DESK_KINDS).map(d => d.n).concat(DESK_ITEMS.map(d => dkKindName(d.kind)).filter(Boolean)))];   // 🗂 종류 이름들 (js/deskdef.js · 새 종류 = 종류 이름 그대로 · 도련 11-06)
@@ -439,7 +450,7 @@
             finally { DK.filing = false; }
             if (!DK.edit) dkSave();
         }
-        function dkSave(mem) { if (DK.edit) return; DK.seen = JSON.stringify(DK.items); dkItemsPut(DK.items, mem); }
+        function dkSave(mem) { if (DK.edit) { DK.why = ''; return; } DK.seen = JSON.stringify(DK.items); dkItemsPut(DK.items, mem); }
         const dkOnDesk = () => DK.items.filter(o => o.at === 'desk');
         const dkName = o => { const c = dkCat(o.id), same = DK.items.filter(x => x.id === o.id); return (c ? c.name : '') + (same.length > 1 ? ' ' + (same.indexOf(o) + 1) : ''); };
         /* josa = 🧰 js/util.js */
@@ -834,14 +845,14 @@
             const o = DK.items.find(x => x.u === u); if (!o || o.at === where) return;
             if (where === 'box' && dkFnBlock(u, '보관함에 넣을')) return;
             if (where === 'desk') { const c = dkCat(o.id); o.x = c.x; o.y = c.y; }           // 꺼내면 그 소품 처음 자리에
-            o.at = where; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
+            o.at = where; DK.why = where === 'box' ? '보관함에 넣음' : ''; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
             if (DK.edit && where === 'desk') { const el = document.querySelector(`#deskStage .desk-item[data-u="${u}"]`); if (el) deskSelect(el); }   // 놓은 소품을 바로 골라 줘요
         }
         async function deskDiscard(u) {                                          // 🚛 버리기 → 바로 영구 삭제 (js/bin.js · 도련 11-11 상품 = 쓰레기차)
             if (DK.partial && !(await dkOwnReady().catch(() => false))) return;   // 💤 먼저 가진 것 목록
             const o = DK.items.find(x => x.u === u); if (!o || dkFnBlock(u, '버릴')) return;
             if (!window.binAsk || !await binAsk(dkName(o))) return;
-            DK.items = DK.items.filter(x => x.u !== u); dkSave();
+            DK.items = DK.items.filter(x => x.u !== u); DK.why = '버림'; dkSave();
             deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
             if (DK.edit) { if (window.showMsg) showMsg('🚛 버릴게요.<br><small>하단 ✔ 완료를 누르면 영구 삭제돼요 (✕ 취소 = 그대로)</small>'); return; }   // 🛠 꾸미는 중이면 확정할 때
             await dkBin([o]); binTold('');
@@ -957,7 +968,7 @@
         function deskBoxAllIn() {                                                // ⊘ 이 종류를 책상에서 모두 보관함으로 (기능 소품은 그대로)
             const L = DK.items.filter(o => dkKindOf(o) === DK.boxKind && o.at === 'desk' && !dkFnOf(o.u));
             if (!L.length) { if (window.showMsg) showMsg('책상 위에 넣을 수 있는 소품이 없어요.<br><small>기능이 연결된 소품은 🛠 책상 꾸미기에서 바꿔요</small>'); return; }
-            L.forEach(o => { o.at = 'box'; }); dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
+            L.forEach(o => { o.at = 'box'; }); DK.why = '보관함에 모두 넣음'; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
         }
         function deskBoxOpen() {                                                  // 📦 소품함 (💻 책상 · ▤ 하단 메뉴 모두 같은 창)
             if (DK.partial && window.openModal) openModal('deskBoxModal');       // 💤 창부터 열고 (여는 중…) 목록을 읽어요
@@ -1008,7 +1019,7 @@
             if (ok) {
                 /* 기능을 하나도 연결하지 않아도 ✔ 확인 돼요 (도련 10-31 · 🛠 책상 꾸미기는 책상 오른쪽 위 버튼으로 늘 열려요) */
                 const fn = DK.editFn, gone = JSON.parse(DK.back.items).filter(b => !DK.items.some(x => x.u === b.u));
-                DK.edit = false; dkSave();
+                DK.edit = false; DK.why = '책상 꾸미기 완료'; dkSave();
                 if (gone.length) dkBin(gone).then(() => binTold(''));   // 🚛 버린 소품 = 바로 영구 삭제 (js/bin.js)
                 if (typeof prefSet === 'function') prefSet(DK_FN_KEY, DK_FN_LOCAL, fn);
                 dkArtCommit();                                                    // 🖼 사진 미리 보기 → 진짜 저장 (💾 저장 중)

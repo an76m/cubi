@@ -130,7 +130,7 @@
             } catch (x) {}
         }
         async function diagRead() { return DIAG.q.map(r => Object.assign({}, r)).sort((a, b) => (a.t < b.t ? -1 : 1)); }   // 보기 = 이 기기 기록
-        window.diag = diag; window.diagRead = diagRead;
+        window.diag = diag; window.diagRead = diagRead; window.diagWho = diagWho; window.diagDev = diagDev; window.diagVer = diagVer;
         const DESK_PATH = SETTINGS_PATH, DESK_FILE_NAME = '배치';   // 🪑 책상 · 가진 것 목록도 설정 폴더에 (도련 11-06)
         const CAFE_PATH = SETTINGS_PATH, CAFE_FILE_NAME = '기록';   // 📒 놀이 기록 = 설정 폴더 / 기록.json (도련 11-13 · 카페가 없어져서 예전 카페기록 / 카페.json 을 옮겼어요)
         const USE_APP_DATA_FOLDER = false; // false: 내 드라이브에 '말랑달콤' 폴더가 보임 / true: 사용자에게 안 보이는 앱 전용 공간
@@ -419,7 +419,7 @@
         const VAULT_KEYS = ['zq7k2m', 'xr4p9w', 'hk5t2v'];   // hk5t2v = 💗 하트 지갑 (js/heart.js · 도련 12-08)
         /* 🪑 책상배치 폴더 = 역할마다 파일 하나 (도련 11-06 · 예전엔 배치.json 하나에 목록 · 자리 · 설정이 다 있었어요) · 모두 🔐 계정 열쇠 · 바뀐 파일만 올라가요 (소품을 옮기면 배치.json 만) */
         const DESK_FILE_KEYS = {
-            desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home', 'diary_desk_rv'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
+            desk: ['diary_desk_pos', 'diary_desk_gone', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home', 'diary_desk_rv'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / _목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
@@ -1560,6 +1560,7 @@
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
+            if (window.dkjCheck) setTimeout(() => dkjCheck(), 2500);          // 👀 지난번 책상에 있던 소품이 없어졌으면 이유와 함께 알려요 (js/deskwatch.js · 도련 12-18)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
             setTimeout(sealOld, 20000);                                      // 🔐 예전 파일 잠그기 (뒤에서 조금씩 · 도련 11-11)
         }
