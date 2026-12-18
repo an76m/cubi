@@ -162,7 +162,8 @@
             if (S.joy && S.joy.on) { dx = S.joy.dx; dy = S.joy.dy; }
             if (S.walk) {                                                       // 🚶 걸어서 가는 중엔 길대로만
                 dx = dy = 0;
-                if (S.walk.sink) { m.rise = Math.min(1, (m.rise || 0) + dt / .4); if (m.rise >= 1) walkEnd(true); return; }   // 🏠 화면 아래로 내려가요
+                if (S.walk.sink) { m.rise = Math.min(1, (m.rise || 0) + dt / .4); if (m.rise >= 1) walkEnd(true); return; }
+                if (S.walk.stop) { S.walk.stop -= dt; m.walk = Math.max(0, m.walk - dt * 8); m.t += dt * .35; if (S.walk.stop <= 0) walkEnd(true); return; }   // 🏪 멈춰 서 있어요   // 🏠 화면 아래로 내려가요
             }
             if (m.rise > 0) m.rise = Math.max(0, m.rise - dt / .5);                    // 🏠 화면 아래에서 올라와요
             if (dx || dy) { S.goal = null; S.path = null; }
@@ -571,8 +572,26 @@
             netOpen();
         }
         /* 🚶 걸어서 가기 : 혼자 (서버 없이) · 도착하면 광장을 닫고 done (그 가게 열기) */
+        /* 🌙 가게 → 가게 = 곡선으로 (도련 12-18 '가게에서 가게로 갈 때 곡선으로 이동') : 출발 · 도착 사이 가운데를 광장 한가운데 쪽으로 당긴 2차 곡선
+           · 곡선 위가 모두 걸을 수 있는 곳이면 그 길 · 아니면 덜 휘게 다시 · 다 안 되면 예전 길 찾기 (findPath) */
+        function curvePath(a, b) {
+            const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            if (d < .8) return null;
+            let pu = -(b[1] - a[1]) / d, pv = (b[0] - a[0]) / d; if (pu + pv < 0) { pu = -pu; pv = -pv; }   // 가게 반대쪽 (도로 쪽) 으로 휘어요
+            const mu = (a[0] + b[0]) / 2, mv = (a[1] + b[1]) / 2, near = (u, v) => Math.hypot(u - a[0], v - a[1]) < .45 || Math.hypot(u - b[0], v - b[1]) < .45;
+            for (const f of [.3, .24, .18, .12, .06]) {
+                const cu = mu + pu * d * f, cv = mv + pv * d * f, n = Math.max(16, Math.ceil(d / .12)), pts = []; let ok = true;
+                for (let i = 1; i <= n && ok; i++) {
+                    const t = i / n, r = 1 - t, u = r * r * a[0] + 2 * r * t * cu + t * t * b[0], v = r * r * a[1] + 2 * r * t * cv + t * t * b[1];
+                    if (!near(u, v) && !walkUV(u, v)) ok = false;
+                    if (i % 3 === 0 || i === n) pts.push([u, v]);
+                }
+                if (ok) return pts.map(p => xyOf(p[0], p[1]));
+            }
+            return null;
+        }
         function walkPath(to) {
-            S.path = findPath(uvOf(S.me.x, S.me.y), to) || [xyOf(to[0], to[1])]; S.goal = null;
+            S.path = curvePath(uvOf(S.me.x, S.me.y), to) || findPath(uvOf(S.me.x, S.me.y), to) || [xyOf(to[0], to[1])]; S.goal = null;
             let L = 0, px = S.me.x, py = S.me.y; S.path.forEach(([x, y]) => { L += Math.hypot(x - px, y - py); px = x; py = y; });
             S.pathK = Math.max(1, L / (SPEED * 2.2));                            // 2초쯤 (도련 12-10 "1~2초" → "약간 더 느리게")
         }
@@ -594,7 +613,8 @@
         function walkEnd(force) {
             const wk = S.walk;
             if (!wk) return;                                                     // 👭 모임터 = 그냥 멈춰요
-            if (wk.home && !force && !wk.sink) { wk.sink = true; S.path = null; S.goal = null; return; }   // 🏠 내 방 = 내려가는 모습 뒤에
+            if (wk.home && !force && !wk.sink) { wk.sink = true; S.path = null; S.goal = null; return; }
+            if (!wk.home && !force && !wk.stop) { wk.stop = .3; S.path = null; S.goal = null; if (wk.to) [S.me.x, S.me.y] = xyOf(wk.to[0], wk.to[1]); return; }   // 🏪 가게 앞에서 0.3초 멈췄다가 들어가요 (도련 12-18 '정확한 가게에 들어간다는 느낌')   // 🏠 내 방 = 내려가는 모습 뒤에
             S.walk = null; S.path = null; S.goal = null; S.me.rise = 0;
             if (wk.to) [S.me.x, S.me.y] = xyOf(wk.to[0], wk.to[1]);
             closeWorld();
