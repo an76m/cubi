@@ -928,17 +928,7 @@
 
         /* 🏷️ 완성한 인형돌 → 씰스티커 (도련 12-19 '붙이기보다 씰스티커로 만들어 씰 보관함에 · 다꾸할 때 서랍에서 꺼내 붙여요 · 만드는 팝업창')
              물음 창 (인형돌 그림 · [🏷️ 씰스티커 만들기] [취소]) → 하얀 칼선 (pelBake) → 🗄️ 서랍 🏷️ 씰 보관함 종이 한 장 (smAdd · 포토부스와 같아요) · 누를 때마다 한 장 · 인형돌은 모음에 그대로 */
-        async function dollSeal(d) {
-            const ok = await showAsk(`<img src="${dollDataUrl(d, { bg: false, pfx: 'seal', crop: true })}" alt="씰스티커로 만들 인형돌" style="display:block;height:190px;margin:0 auto 10px;">🏷️ 이 인형돌로 <b>씰스티커</b>를 만들까요?<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 들어가요 · 다꾸할 때 서랍에서 꺼내 붙여요</span>`, '🏷️ 씰스티커 만들기', '취소');
-            if (!ok) return;
-            const g = window.gaugeWait ? gaugeWait('🏷️ 씰스티커 만드는 중') : null;
-            let r = 'fail';
-            try { let src = dollDataUrl(d, { bg: false, pfx: 'seal', crop: true }); if (window.pelBake) { try { src = await pelBake(src); } catch (e) {} } r = window.smAdd ? await smAdd(src, 'seal') : 'fail'; }
-            catch (e) { r = 'fail'; }
-            finally { if (g) g.close(); }
-            showMsg(r === 'ok' ? '🏷️ <b>씰스티커</b>로 만들었어요!<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 담았어요 · 떼어서 다이어리에 붙여요</span>'
-                : '⚠ 씰스티커로 만들지 못했어요.<br><span style="font-size:12px;color:#777;">' + (window.ownErrText && window.smAdd && smAdd.err ? ownErrText(smAdd.err) : '잠시 뒤 다시 해 주세요.') + '</span>');
-        }
+        function dollSeal(d) { return window.sealMake ? sealMake(dollDataUrl(d, { bg: false, pfx: 'seal', crop: true }), '인형돌') : false; }   // 🏷️ 공통 창 (js/stickermaker.js sealMake)
 
         /* 일기 페이지에 붙은 인형 만들기 (elements.js 의 createElementFromData 에서 사용) */
         function buildPlacedDoll(el, content, interactive) {

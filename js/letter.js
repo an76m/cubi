@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/letter.js
    💌 익명 편지함 (카페 → 우체통 → 💌 익명 편지함)
    - ✉️ 편지 쓰기 : 이름 없이 '어딘가의 다꾸러'에게 편지를 보내요 (하루 3통 · 300자 · 편지지 5가지 · 스티커)
-   - 📬 받은 편지 : 마음의 준비가 되면 '📬 편지 받기'를 눌러요 → 누군가의 편지가 하루 2통까지 도착해요 → 💌 답장 한 번 · 📌 다이어리에 붙이기 · 🚨 신고
+   - 📬 받은 편지 : 마음의 준비가 되면 '📬 편지 받기'를 눌러요 → 누군가의 편지가 하루 2통까지 도착해요 → 💌 답장 한 번 · 🏷️ 스티커 (씰스티커 · 12-19) · 🚨 신고
                    (편지함을 열기만 하면 받은 편지 · 보낸 편지만 보여요 · 새 편지는 버튼을 눌러야 와요)
    - 📤 보낸 편지 : 날아가는 중 / 도착했어요 / 답장이 왔어요
    - 편지는 말랑달콤 서버 (Cloudflare · 도구/말랑달콤서버 · /lb · 도련 12-09 '익명도 옮겨줘')가 배달해요. 관리 = 🎛 관리센터 ✉ 익명편지 탭.
@@ -178,7 +178,7 @@
               </div>
               <div class="lb-acts">
                 ${!x.reply && !x.replied ? `<button type="button" class="lb-main" onclick="lbReply('${x.id}')">💌 답장하기</button>` : ''}
-                <button type="button" onclick="lbStick()">📌 다이어리에 붙이기</button>
+                <button type="button" onclick="lbStick()">🏷️ 스티커</button>
               </div>
               <button type="button" class="lb-report" onclick="lbReport('${x.id}')">🚨 이 편지 신고하기</button>`;
             lbSecs('lbRead');
@@ -241,7 +241,7 @@
             });
         }
 
-        /* ---------- 📌 다이어리에 붙이기 : 편지지 그림 ---------- */
+        /* ---------- 🏷️ 스티커 = 편지지 그림 → 씰스티커 (12-19) ---------- */
         function lbWrap(text, n, max) {
             const out = [];
             text.split('\n').forEach(par => { let line = ''; [...par].forEach(ch => { line += ch; if (line.length >= n) { out.push(line); line = ''; } }); out.push(line); });
@@ -264,11 +264,7 @@ ${lines.map((l, i) => `<text x="26" y="${top + i * gap}" font-size="15" fill="#5
         }
         function lbStick() {
             const x = lb.open; if (!x) return;
-            if (!isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }
-            if (!addImage(svgData(lbCardSvg(x)))) return;
-            const el = document.querySelector('#canvasArea .element-box:last-child'); if (el) el.style.width = '170px';
-            closeLetterBox();
-            if (window.closePostRoom) closePostRoom();                         // 📮 우체통에서 붙였으면 책상으로
+            if (window.sealMake) sealMake(svgData(lbCardSvg(x)), '편지 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         function closeLetterBox() {

@@ -93,7 +93,7 @@
                     <div class="dd-big">${c.big}</div>
                     <div class="dd-acts">
                       <button type="button" class="${x.pin ? 'on' : ''}" onclick="ddPinToggle(${i})" title="페이지에 보이기">📌</button>
-                      <button type="button" onclick="ddStick(${i})" title="오늘 일기에 붙이기">📔</button>
+                      <button type="button" onclick="ddStick(${i})" title="씰스티커로 만들어 서랍 씰 보관함에 넣어요">스티커</button>
                       <button type="button" onclick="ddForm(${i})" title="고치기">✏️</button>
                       <button type="button" onclick="ddDel(${i})" title="지우기">🗑️</button>
                     </div>
@@ -144,10 +144,7 @@
                 + `<rect x="12" y="12" width="196" height="86" rx="14" fill="#fff4f7"/><text x="30" y="52" font-size="30">${x.e || '⭐'}</text>`
                 + `<text x="72" y="44" font-size="15" fill="#8a5a6a" font-family="${F}">${ddEsc(x.n)}</text>`
                 + `<text x="72" y="78" font-size="28" font-weight="bold" fill="#ff6b81" font-family="${F}">${c.big}</text></svg>`;
-            if (typeof addImage !== 'function' || !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }
-            if (!addImage(svgData(svg))) return;
-            const el = document.querySelector('#canvasArea .element-box:last-child'); if (el) el.style.width = '170px';
-            closeDday(); if (window.closeCalRoom) closeCalRoom();               // 📅 달력 화면에서 붙였으면 그 화면도 닫고 일기로
+            if (window.sealMake) sealMake(svgData(svg), 'D-day 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         function openDday() {

@@ -2,7 +2,7 @@
    🌙 꿈해몽 : 꿈을 적으면 꿈속 상징을 찾아 풀어 줘요 (카페 → 🌙 꿈해몽)
    - 상징 사전은 js/dream-data.js (꿈해몽을 처음 열 때만 불러와요 · 서버 없음 · 트래픽 거의 없음)
    - 꿈 글은 이 기기 안에서만 읽고, 어디에도 보내거나 저장하지 않아요.
-   - 📌 다이어리에 붙이기 : 해몽 결과를 글상자로 오늘 페이지에 붙여요
+   - 🏷️ 스티커 : 해몽 카드를 씰스티커로 만들어 서랍 씰 보관함에 (12-19 · 예전 다이어리에 붙이기)
    - 사용자는 '내 꿈 이야기를 읽고 풀어 주는' 느낌만 받도록 : 꿈에 쓴 내용만 풀이하고, 쓰지 않은 경우(크기·다른 상황 등)는 말하지 않아요.
    - 📖 상징 사전 화면은 지금은 숨겨 두었어요. 다시 보이게 하려면 아래 DM_SHOW_DICT 를 true 로 바꾸면 돼요.
    ※ 이 파일이 없어도 다이어리는 정상 동작 (꿈해몽만 '준비 중') */
@@ -232,7 +232,7 @@ ${emo.slice(1).map((e, i) => `<text x="${side[i][0]}" y="${side[i][1]}" font-siz
                 <p class="dm-luck">오늘의 행운 숫자 <b>${lucky.n}</b> · 행운의 색 <b>${lucky.c}</b></p>
               </article>
               <div class="dm-actions">
-                <button class="fc-btn" type="button" onclick="dmStick()">📌 다이어리에 붙이기</button>
+                <button class="fc-btn" type="button" onclick="dmStick()">🏷️ 스티커</button>
                 <button class="fc-btn ghost" type="button" onclick="dmNew()">✏️ 다른 꿈 풀기</button>
               </div>
               <p class="dm-note">재미로 보는 꿈해몽이에요.</p>`;
@@ -240,14 +240,10 @@ ${emo.slice(1).map((e, i) => `<text x="${side[i][0]}" y="${side[i][1]}" font-siz
         }
         function dmNew() { dq('drText').value = ''; dq('drCount').textContent = '0'; dmShow('drWrite'); }
 
-        /* 📌 다이어리에 붙이기 : 결과를 글상자로 */
+        /* 🏷️ 스티커 = 씰스티커로 만들기 (12-19) */
         function dmStick() {
             if (!dm.last || !dm.last.hits.length || !dm.cardUrl) return;
-            if (!isCoverOpen) { closeDream(); showMsg('먼저 다이어리를 열어주세요!'); return; }
-            closeDream(); if (window.closeTarotRoom) closeTarotRoom();   // 🔮 타로카페에서 붙였으면 그 화면도 닫고 책상으로
-            if (typeof addImage === 'function' && addImage(dm.cardUrl)) {
-                const box = document.querySelector('#canvasArea .element-box:last-child'); if (box) box.style.width = '170px';
-            }
+            if (window.sealMake) sealMake(dm.cardUrl, '꿈해몽 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         /* ---------- 📖 상징 사전 ---------- */

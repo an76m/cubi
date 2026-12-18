@@ -427,7 +427,24 @@
         }
         window.smPickKind = smPickKind; window.smKindGo = smKindGo; window.smKindAct = smKindAct; window.smKindBtn = smKindBtn;
         window.smGo = smGo; window.smAllSame = smAllSame; window.smOpenCam = () => { smSheetTo = null; smOpenCamIn(); }; window.smOpenFile = () => { smSheetTo = null; smOpenFileIn(); }; window.smOpenText = () => { smSheetTo = null; smOpenTextIn(); }; window.smSheetGo = smSheetGo;   // 보통으로 열면 🗂️ 시트로 넘기기는 꺼요 (고르기 창을 그냥 닫았을 때 남지 않게)
-        window.smAdd = smAdd; window.smAddMsg = smAddMsg;
+        /* 🏷️ 씰스티커로 만들기 창 = 하나 (도련 12-19 '인형돌 · 포춘카드 · 꿈해몽 · 토정비결 · 이름궁합 · 심리테스트 · D-day · 편지 카드 = 다이어리에 붙이기 대신 씰스티커로 → 씰 보관함')
+             sealMake(그림 src, 무엇 '인형돌') = 그림 · '🏷️ 이 ○○로 씰스티커를 만들까요?' [취소] [🏷️ 씰스티커 만들기] → 게이지 → 하얀 칼선 (pelBake) → 🗄️ 서랍 🏷️ 씰 보관함 종이 한 장 (smAdd · 포토부스와 같아요) → 알려 줘요
+             · 다이어리를 펼치지 않아도 돼요 (나중에 다꾸할 때 서랍에서 꺼내 붙여요) · 누를 때마다 한 장 · → true = 만들었어요 */
+        async function sealMake(src, what) {
+            if (!src) return false;
+            const w = what || '그림', ro = /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 && (w.charCodeAt(w.length - 1) - 0xAC00) % 28 !== 8 ? '으로' : '로';   // 받침 (ㄹ 받침 = 로)
+            const ok = await showAsk(`<img src="${src}" alt="씰스티커로 만들 ${w}" style="display:block;max-height:200px;max-width:100%;margin:0 auto 10px;">🏷️ 이 ${w}${ro} <b>씰스티커</b>를 만들까요?<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 들어가요 · 다꾸할 때 서랍에서 꺼내 붙여요</span>`, '🏷️ 씰스티커 만들기', '취소');
+            if (!ok) return false;
+            const g = window.gaugeWait ? gaugeWait('🏷️ 씰스티커 만드는 중') : null;
+            let r = 'fail';
+            try { let s = src; if (window.pelBake) { try { s = await pelBake(s); } catch (e) {} } r = await smAdd(s, 'seal'); }
+            catch (e) { r = 'fail'; }
+            finally { if (g) g.close(); }
+            showMsg(r === 'ok' ? '🏷️ <b>씰스티커</b>로 만들었어요!<br><span style="font-size:12px;color:#777;">🗄️ 서랍의 🏷️ 씰 보관함에 담았어요 · 떼어서 다이어리에 붙여요</span>'
+                : '⚠ 씰스티커로 만들지 못했어요.<br><span style="font-size:12px;color:#777;">' + (window.ownErrText && smAdd.err ? ownErrText(smAdd.err) : '잠시 뒤 다시 해 주세요.') + '</span>');
+            return r === 'ok';
+        }
+        window.smAdd = smAdd; window.smAddMsg = smAddMsg; window.sealMake = sealMake;
         /* 🏷️ 라벨 스티커 기계 (js/labeler.js · 도련 11-08) 가 글씨 스티커를 만들 때 쓰는 길 : 글꼴 목록 · 색 · 값 넣기 · 그림 · 다 만들기 (📌 붙이기 'text' · 💾 저장만 'keep') = 예전 글씨 스티커와 같은 그림 · 같은 저장 */
         /* 📷 디카 (js/digicam.js · 도련 11-08) : 사진 스티커를 그리고 · 만들고 · 저장해요 (예전 📷 사진 찍어 만들기와 같은 그림 · 같은 저장) */
         window.smPhotoApi = {

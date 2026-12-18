@@ -280,19 +280,15 @@
                 <p class="tj-key">올해의 낱말 <b>${r.key}</b></p>
               </article>
               <div class="tj-actions">
-                <button class="tj-go" type="button" onclick="tjStick()">📌 다이어리에 붙이기</button>
+                <button class="tj-go" type="button" onclick="tjStick()">🏷️ 스티커</button>
               </div>
               <p class="tj-note">재미로 보는 신년운세예요.</p>`;
         }
 
-        /* 📌 다이어리에 붙이기 */
+        /* 🏷️ 스티커 = 씰스티커로 만들기 (12-19) */
         function tjStick() {
             if (!tj.last) return;
-            if (!isCoverOpen) { closeTojeong(); showMsg('먼저 다이어리를 열어주세요!'); return; }
-            closeTojeong(); if (window.closeTarotRoom) closeTarotRoom();   // 🔮 타로카페에서 붙였으면 그 화면도 닫고 책상으로
-            if (typeof addImage === 'function' && addImage(tjSvgUrl(tjStickSvg(tj.last.g, tj.last.r)))) {
-                const box = document.querySelector('#canvasArea .element-box:last-child'); if (box) box.style.width = '230px';
-            }
+            if (window.sealMake) sealMake(tjSvgUrl(tjStickSvg(tj.last.g, tj.last.r)), '토정비결 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && tj.open) closeTojeong(); });

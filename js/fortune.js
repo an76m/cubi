@@ -62,7 +62,7 @@
                   </div>
                   <p class="fc-msg" id="fcMsg"></p>
                   <div class="fc-actions" id="fcActions">
-                    <button class="fc-btn" type="button" onclick="fcStick()">📌 다이어리에 붙이기</button>
+                    <button class="fc-btn" type="button" onclick="fcStick()">🏷️ 스티커</button>
                     <button class="fc-btn ghost" type="button" onclick="fcAgain()">🔮 다른 질문하기</button>
                   </div>
                 </section>
@@ -210,9 +210,7 @@
         /* 4. 뽑은 카드를 다이어리에 붙이기 */
         function fcStick() {
             if (!fc.card || fc.card.bad) { return; }
-            if (typeof addImage !== 'function') return;
-            closeFortuneCard(); if (window.closeTarotRoom) closeTarotRoom();   // 🔮 타로카페에서 붙였으면 그 화면도 닫고 책상으로
-            addImage(fc.card.src);
+            if (window.sealMake) sealMake(fc.card.src, '포춘카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         /* ---------- 소리 : 맑은 종소리 (파일 없이 만들어요 · 아이폰 무음 모드에서도 들리게) ---------- */

@@ -5,7 +5,7 @@
    - 사이 : 💕 썸·연인 · 👭 친구 · 🏡 가족 → 풀이 말이 달라져요
    - 효과음 : 파일 없이 만든 소리 (글자 톡 · 숫자 또르륵 · 심장 두근 · 드럼 · 팡파레) · ✨ 연출 소리 (첫 화면 🔊 · 설정)
    - 이름은 어디에도 저장하지 않아요
-   - 📌 다이어리에 붙이기 : 궁합 카드 그림 (SVG)
+   - 🏷️ 스티커 : 궁합 카드 그림 (SVG) → 씰스티커 (서랍 씰 보관함 · 12-19)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (이름 궁합만 '준비 중') */
 
         const NM_MAX = 5;
@@ -232,7 +232,7 @@
                 <p class="nm-rev">🔁 ${nmEsc(b)}${nmJosa(b)} 먼저 쓰면 <b>${r2.pct}%</b> ${r2.pct > r1.pct ? '— 그 사람 쪽 마음이 조금 더 커요!' : r2.pct < r1.pct ? '— 내 쪽 마음이 조금 더 커요!' : '— 양쪽 마음이 똑같아요!'}</p>
               </article>
               <div class="nm-acts">
-                <button type="button" class="nm-main" onclick="nmStick()">📌 다이어리에 붙이기</button>
+                <button type="button" class="nm-main" onclick="nmStick()">🏷️ 스티커</button>
                 <button type="button" onclick="nmShow(1)">💌 다른 이름</button>
               </div>`;
             res.hidden = false;
@@ -270,10 +270,7 @@ ${hearts}
         }
         function nmStick() {
             if (!nm.res) return;
-            if (!isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }
-            if (!addImage(svgData(nmCardSvg()))) return;
-            const el = document.querySelector('#canvasArea .element-box:last-child'); if (el) el.style.width = '160px';
-            closeNameMatch(); if (window.closeTarotRoom) closeTarotRoom();   // 🔮 타로카페에서 붙였으면 그 화면도 닫고 책상으로
+            if (window.sealMake) sealMake(svgData(nmCardSvg()), '이름궁합 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         function openNameMatch() {

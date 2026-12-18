@@ -3,7 +3,7 @@
    - 테스트 고르기 → 한 문제씩 → 결과 (풀이 · 키워드 · 잘 맞는 유형 · 한마디)
    - 보기 순서는 할 때마다 섞여요 · ← 로 이전 문제
    - 마지막 결과는 설정에 기억 (드라이브 설정/기록.json 'diary_psy' · 게스트는 이 기기에만) → 목록에 '내 결과' 표시
-   - 📌 다이어리에 붙이기 : 결과 카드 그림 (SVG)
+   - 🏷️ 스티커 : 결과 카드 그림 (SVG) → 씰스티커 (서랍 씰 보관함 · 12-19)
    ※ 문제는 js/psytest-data.js · 이 파일이 없어도 다이어리는 정상 동작 (심리테스트만 '준비 중') */
 
         const PSY_KEY = 'diary_psy', PSY_LOCAL = 'malang_psy';
@@ -113,7 +113,7 @@
                 <p class="psy-tip">💌 ${psyEsc(r.tip)}</p>
               </article>
               <div class="psy-acts">
-                <button type="button" class="psy-main" onclick="psyStick()">📌 다이어리에 붙이기</button>
+                <button type="button" class="psy-main" onclick="psyStick()">🏷️ 스티커</button>
                 <button type="button" onclick="psyStart(${PSY_TESTS.indexOf(t)})">🔁 다시 하기</button>
               </div>
               <button type="button" class="psy-other" onclick="psyList()">🧠 다른 테스트 하기</button>`;
@@ -141,10 +141,7 @@ ${dots}
         }
         function psyStick() {
             if (psy.res == null) return;
-            if (!isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return; }
-            if (!addImage(svgData(psyCardSvg()))) return;
-            const el = document.querySelector('#canvasArea .element-box:last-child'); if (el) el.style.width = '160px';
-            closePsyTest(); if (window.closeTarotRoom) closeTarotRoom();   // 🔮 타로카페에서 붙였으면 그 화면도 닫고 책상으로
+            if (window.sealMake) sealMake(svgData(psyCardSvg()), '심리테스트 카드');   // 🏷️ 다이어리에 붙이기 → 씰스티커로 만들기 (씰 보관함 · 도련 12-19)
         }
 
         function openPsyTest() {
