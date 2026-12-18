@@ -155,9 +155,9 @@
             if (where) where.textContent = dollUseDrive() ? `☁ 완성한 인형돌은 내 드라이브 / ${dollFolderText()} 폴더에 · 임시보관은 이 기기에만 저장돼요` : '🙈 로그인하지 않아서 이 기기에만 저장돼요';
             const drafts = await draftList();
             if (window.dwTell) dwTell('dl', o => '임시보관한 인형돌' + (o.c > 1 ? ` ${o.c}개` : ''));   // 📍 다른 기기 임시보관 (그 기기에서만 · 열 때 한 번)
-            const mkCard = (d, i, line, tag) => {
+            const mkCard = (d, i, line, tag, done) => {                       // done = 완성 카드 (글 = 완성 · 사용가능 · 도련 12-18)
                 const card = document.createElement('div');
-                card.className = 'doll-card' + (tag ? ' is-draft' : '');
+                card.className = 'doll-card' + (tag && !done ? ' is-draft' : '');
                 const img = document.createElement('img');
                 img.alt = '인형돌'; img.src = dollDataUrl(d, { bg: true, pfx: 'pk' + i, live: true });
                 const nm = document.createElement('div'); nm.className = 'doll-card-name'; nm.textContent = line;
@@ -182,7 +182,7 @@
                 });
                 (list || []).forEach((ent, i) => {
                     const d = ent.doll;
-                    const { card, mk } = mkCard(d, i, dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : ''));   // 🧸 이름 대신 만든 날
+                    const { card, mk } = mkCard(d, i, dollWhen(d, ent.time) + (d.stats.hard ? ' 🔥' : ''), '완성 · 사용가능', true);   // 도련 12-18 : 임시보관 · 사용불가 자리에 = 완성 · 사용가능   // 🧸 이름 대신 만든 날
                     card.querySelector('.doll-card-name').title = ent.name;
                     mk('붙이기', '지금 일기 페이지에 붙이기', () => { if (attachDollToPage(d)) closeModal('dollPicker'); });
                     mk('복제', '이 인형돌을 본떠 새 인형돌 만들기 (원본은 그대로)', () => dollCopy(d));

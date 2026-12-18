@@ -524,6 +524,7 @@
         .doll-card-acts .btn { font-size: 12px; padding: 2px 8px; }
         .doll-card.is-draft { border-style: dashed; }
         .doll-card-tag { font-size: 11.5px; text-align: center; color: #b0607e; font-weight: bold; }
+        .doll-card:not(.is-draft) .doll-card-tag { color: #3f9a6b; }   /* ✅ 완성 · 사용가능 = 초록 (도련 12-18) */
         .dr-end { display: grid; grid-template-columns: 1fr 1.3fr; gap: 7px; margin-top: 14px; }   /* 💾 임시보관 · ✅ 완료 (그림판 .pp-end 와 같은 모양 · 도련 12-18) */
         .dr-tmp, .dr-go { font: inherit; font-size: 14px; font-weight: 900; border-radius: 14px; cursor: pointer; padding: 10px 4px; }
         .dr-tmp { border: 2px solid #e88fb0; background: #fff; color: #c2457a; box-shadow: 0 3px 0 #f2c6d4; }
