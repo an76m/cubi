@@ -235,15 +235,16 @@
             applyDollZoom();
         }
 
-        async function closeDollRoom() {                                          // 닫으면 만진 것은 이 기기에 임시보관 (묻지 않아요 · 드라이브 요청 없음)
+        async function closeDollRoom(off) {                                       // 닫으면 만진 것은 이 기기에 임시보관 (묻지 않아요 · 드라이브 요청 없음) · off = ⏻ 전원 (js/roomexit.js · 모음 창 없이 닫기만 · 도련 12-18)
             if (DR.dirty) await dollKeep(false);
             document.getElementById('dollRoom').style.display = 'none';
-            openDollPicker();                                                    // 닫으면 내 인형돌 모음으로 (방금 임시보관한 카드가 보여요)
+            if (!off) openDollPicker();                                          // 닫으면 내 인형돌 모음으로 (방금 임시보관한 카드가 보여요)
         }
+        const dollRoomOn = () => { const e = document.getElementById('dollRoom'); return !!e && e.style.display === 'flex'; };
+        window.closeDollRoom = closeDollRoom; window.dollRoomOn = dollRoomOn;
 
         /* 💾 임시보관 = 이 기기에만 (요청 0) */
         async function dollKeep(say) {
-            clearTimeout(draftTimer);
             const d = sanitizeDoll(DR.doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return false; }
             try { await draftPut(DR.draftId, DR.doll, DR.step); } catch (e) { showMsg('⚠ 이 기기에 임시보관하지 못했어요.'); return false; }
@@ -263,7 +264,7 @@
                 d.name = '';                                                           // 🧸 완료 = 늘 새 인형돌 (doll-시각-번호)
                 const r = await saveDoll(d, null, { fresh: true, ask: false });
                 if (!r) return false;
-                clearTimeout(draftTimer); await draftDel(DR.draftId);
+                await draftDel(DR.draftId);
                 DR.dirty = false;
                 document.getElementById('dollRoom').style.display = 'none';
                 openDollPicker();
@@ -283,14 +284,12 @@
             if (DR.doll && now - DR.lastAct < 60000) DR.doll.stats.ms += now - DR.lastAct;
             DR.lastAct = now;
         }
-        let draftTimer = null;
         function dollChanged() {
-            DR.dirty = true;
+            DR.dirty = true; DR.tick = (DR.tick || 0) + 1;
             DR.doll.stats.hard = DR.doll.layers.length > 0;
-            clearTimeout(draftTimer);
-            const id = DR.draftId;
-            draftTimer = setTimeout(() => { if (DR.draftId === id && DR.doll) draftPut(id, DR.doll, DR.step).catch(() => {}); }, 700);   // 💾 만지면 자동으로 이 기기에 임시보관
         }
+        /* ⏱ 자동 임시보관 = 공통 (js/tempsave.js TS.ms · 앱을 내릴 때도 · 바뀐 게 있을 때만 · 이 기기에만 · 다이어리 · 그림판과 같아요 · 도련 12-18 · 예전 = 만질 때마다 0.7초 뒤) */
+        if (window.tsAuto) tsAuto({ dirty: () => DR.dirty && !DR.saving && !!DR.doll && dollRoomOn(), save: () => { const id = DR.draftId, t = DR.tick; return draftPut(id, DR.doll, DR.step).then(() => { if (DR.draftId === id && DR.tick === t) DR.dirty = false; }).catch(() => {}); } });
         /* 되돌리기 : 인형 전체(제작 기록 빼고)를 찍어 둬요 */
         const dollSnap = () => JSON.stringify(Object.assign({}, DR.doll, { stats: undefined }));
         function dollRestore(t) { const o = JSON.parse(t); Object.keys(o).forEach(k => { DR.doll[k] = o[k]; }); DR.psel = -1; dollChanged(); renderDollRoom(); }
