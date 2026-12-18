@@ -317,6 +317,20 @@ function placeGo(o) {
     if (im.complete) start(); else im.addEventListener('load', start, { once: true });
 }
 window.placeGo = placeGo;
+/* 🌫 부드러운 화면 전환만 (도련 12-19 · 1918 : 길 그림 연출을 끈 장소 = 길 그림 없이 화면 전환 → 장소) : 장소 여는 함수 맨 앞에서 const done = await placeVeil(id, 색)
+     화면이 그 색 빛으로 스르르 덮이면 (.32초) 돌아와요 → 장소를 열고 done() = 빛이 걷히며 장소가 보여요 · 기다리는 중에 또 누르면 false · ✨ 움직임 줄이기 = 바로 (빈 함수) */
+const placeVeilBusy = {};
+async function placeVeil(id, col) {
+    if (calmMotion()) return () => {};
+    if (placeVeilBusy[id]) return false;
+    placeVeilBusy[id] = true;
+    let d = document.getElementById('placeVeil');
+    if (!d) { d = document.createElement('div'); d.id = 'placeVeil'; d.className = 'place-veil'; document.body.appendChild(d); }
+    d.style.setProperty('--pv', col || '#fbe3ee'); d.classList.remove('out'); d.classList.add('on');
+    await waitMs(320);
+    return () => { d.classList.add('out'); setTimeout(() => { d.classList.remove('on', 'out'); placeVeilBusy[id] = false; }, 560); };
+}
+window.placeVeil = placeVeil;
 /* 🏘️ 장소 틀 공용 (도련 11-10 · 📅 달력 · 🔮 타로 · 💌 우체통 · 🕹️ 오락실 · 📸 포토부스 · 🎁 캡슐기계) : 장소 파일은 placeAdd 로 자기 값만 알려 줘요
    - 들어갈 때 placeIn('cal-on', 'tarot-on') = 이동 · 카페 창을 닫고 body 표시 (cal-on = 장소에 있어요 · 이동 창 · 책상 버튼 숨김) · 나올 때 placeOut(같은 것)
    - 화면 크기가 바뀌면 지금 장소의 fit · Esc = 장소가 먼저 쓰지 않으면 🚪 내 방(다이어리)으로 (예전엔 장소마다 따로 가졌어요)

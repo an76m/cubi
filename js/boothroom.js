@@ -162,9 +162,11 @@
         function approach() { if (BTH_STREET_INTRO) placeGo(walkGo()); }                              // 🛣️ 길 → 포토부스 (js/util.js placeGo)
         async function openBoothPlace() {
             if (B.on || (BTH_STREET_INTRO && !(await placeReady(walkGo()))) || B.on) return;           // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            const veil = BTH_STREET_INTRO ? null : await placeVeil('booth', '#f3d9e8'); if (veil === false || B.on) { if (veil) veil(); return; }   // 🌫 길 그림 없이 부드러운 화면 전환만 (도련 12-19 · js/util.js)
             approach();
             const el = build(); el.dataset.th = BTH_THEME();
             B.on = true; el.classList.add('show'); placeIn('bth-on'); fit(); run();
+            if (veil) requestAnimationFrame(veil);                               // 🌫 빛이 걷히며 포토부스
         }
         function closeBoothPlace() {
             const el = bq('bthRoom'); if (!el || !el.classList.contains('show')) return;

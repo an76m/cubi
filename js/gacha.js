@@ -226,6 +226,7 @@
         /* ---------- 열기 · 닫기 ---------- */
         async function openGacha() {
             if (GC_STREET_INTRO && !(await placeReady(gcsGo()))) return;                            // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            const veil = GC_STREET_INTRO ? null : await placeVeil('gacha', '#f6d79a'); if (veil === false) return;   // 🌫 길 그림 없이 부드러운 화면 전환만 (도련 12-19 · js/util.js)
             if (typeof closeModal === 'function') closeModal('serviceModal');
             if (gcSceneUse() && window.deskLeave) deskLeave();                     // 🏪 장소 : 달력 · 우체통 · 타로카페에 있었으면 떠나요
             gcBuild();
@@ -234,6 +235,7 @@
             if (gc.box) { gcsApproach(); gcSceneFit(); placeIn('cal-on', 'gacha-on'); }
             else gcsApproach();                                              // 📱 문방구 앞 길 → 캡슐기계 쪽으로 다가가며 → 지금 폰 캡슐기계 (도련 11-09)   // 🚶 문방구 앞으로 다가가요   // cal-on = 장소에 있어요 (책상 버튼 숨김)
             gc.open = true;
+            if (veil) requestAnimationFrame(veil);                               // 🌫 빛이 걷히며 캡슐기계
             gcReset();
             gc.lastT = 0; gc.acc = 0; gc.drawnAt = 0;
             gcLoop();

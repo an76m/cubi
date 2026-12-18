@@ -3910,6 +3910,11 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 /* 🏪 기본상품점 가게 (js/shopscene.js) : 문 → 다가가며 연핑크 빛 → 가게 안 · 고르는 창(.modal z 1000)은 위에 */
 .shop-scene { display: none; position: fixed; inset: 0; z-index: 990; overflow: hidden; background: #fadfe8; }
 .shop-scene.on { display: block; animation: shopIn .35s ease; }
+.place-veil { display: none; position: fixed; inset: 0; z-index: 1700; background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .92) 0, var(--pv) 75%); }   /* 🌫 장소 화면 전환 (js/util.js placeVeil · 도련 12-19) */
+.place-veil.on { display: block; animation: pvIn .32s ease both; }
+.place-veil.out { pointer-events: none; animation: pvOut .55s ease forwards; }
+@keyframes pvIn { from { opacity: 0; } }
+@keyframes pvOut { from { opacity: 1; } to { opacity: 0; } }
 .shop-scene.leave { animation: shopOut .38s ease forwards; }
 #roomGo { z-index: 1700; background: transparent; pointer-events: auto; }   /* 🚪 다른 장소 → 내 방 문 (js/shopscene.js roomGo · 📅 달력 1500 보다 위) */
 #roomGo.on { animation: none; }

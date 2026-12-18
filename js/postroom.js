@@ -108,11 +108,13 @@
         function prApproach() { if (PR_STREET_INTRO) placeGo(prWalk()); }                              // 🌙 강변 길 → 우체통 (js/util.js placeGo)
         async function openPostRoom() {
             if (PR_STREET_INTRO && !(await placeReady(prWalk()))) return;                             // ⏳ 길 그림이 준비되면 (단색 없이 · js/util.js)
+            const veil = PR_STREET_INTRO ? null : await placeVeil('post', '#3b3566'); if (veil === false) return;   // 🌫 길 그림 없이 부드러운 화면 전환만 (도련 12-19 · js/util.js)
             if (window.closeCalRoom) closeCalRoom();
             prApproach();                                                        // 🌙 강변 길 → 우체통 (우체통은 뒤에서 미리 열어 둬요)
             const el = prBuild();
             prGiveBack(); prShow('cats');
-            prFit(); el.classList.add('show'); placeIn('cal-on', 'post-on');   // cal-on = 장소에 있어요 (이동 창 · 책상 버튼 숨김)
+            prFit(); el.classList.add('show'); placeIn('cal-on', 'post-on');
+            if (veil) requestAnimationFrame(veil);                               // 🌫 빛이 걷히며 우체통   // cal-on = 장소에 있어요 (이동 창 · 책상 버튼 숨김)
         }
         function closePostRoom() {
             const el = prq('postRoom'); if (!el || !el.classList.contains('show')) return;
