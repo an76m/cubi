@@ -66,7 +66,8 @@
         const t = today();
         if (w.last === t) return { ok: true, hit: w.hit, add: w.hit ? HIDDEN : DAY, coins: w.n, again: true };
         const hit = hiddenDays(w.s, t.slice(0, 7)).includes(+t.slice(8)), add = hit ? HIDDEN : DAY;
-        w.last = t; w.hit = hit; w.n += add; wLog(w, add, '📅 출석 도장'); wSave(w); heartSet(w.n, add);
+        w.last = t; w.hit = hit; w.n += add; wLog(w, add, '📅 출석 도장'); wSave(w); HT.n = w.n; HT.hold = w.n;   // 👛 지갑 숫자는 아직 그대로 = 💗 결과창이 뜰 때 바뀌어요 (heartGain · 도련 12-19 '도장 찍자마자 지갑에 반영돼요') · 8초 안에 결과창이 안 뜨면 그냥 바꿔요
+        setTimeout(() => { if (HT.hold != null) { const v = HT.hold; HT.hold = null; heartSet(v); } }, 8000);
         return { ok: true, hit, add, coins: w.n };
     }
     function heartUnstamp() {                                                    // 🧪 오늘 도장 되돌리기 (js/attend.js attendUndoToday · 📊 상황판) → { ok, sub }
@@ -138,7 +139,7 @@
         return b;
     }
     function heartSet(n, add) {
-        HT.n = n; const b = pill(); if (!b) return;
+        HT.n = n; HT.hold = null; const b = pill(); if (!b) return;
         b.hidden = n == null; if (n == null) return;
         b.querySelector('.ht-n').textContent = n;
         if (add > 0) {
@@ -152,6 +153,7 @@
         n = Math.floor(+n || 0); if (n < 1 || !document.body) return;
         const old = document.getElementById('heartGain'); if (old) old.remove();
         const to = Number.isFinite(+after) ? +after : (HT.n || 0), from = Math.max(0, to - n);
+        if (HT.hold != null) heartSet(HT.hold);                                  // 👛 📅 출석 도장 = 결과창이 뜰 때 지갑에도 (heartStamp · 도련 12-19)
         const el = document.createElement('div'); el.id = 'heartGain'; el.className = 'hg-dim';
         el.innerHTML = `<div class="hg-box" role="status" aria-live="polite"><div class="hg-rays"></div><i class="ht-h hg-big"></i>`
             + `<b class="hg-plus">+${n}</b><div class="hg-what">${htmlEsc(String(what || '💗 하트를 받았어요'))}</div>`
