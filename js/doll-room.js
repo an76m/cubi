@@ -174,7 +174,7 @@
                 drafts.forEach((e, i) => {
                     const d = sanitizeDoll(e.doll); if (!d) return;
                     const { card, mk } = mkCard(d, 'd' + i, dollWhen(d, e.time), '작업중 · 사용불가');   // 🧸 꼬리표 = 작업중 (도련 12-19 · 예전 임시보관)
-                    mk('수정', '이어서 만들기 (이 기기 임시보관)', () => openDollRoom(e.id, d, e.step, e.wip));
+                    mk('이어서 만들기', '이 기기에 임시보관한 인형돌을 이어서 만들어요', () => openDollRoom(e.id, d, e.step, e.wip));   // 단추 = 이어서 만들기 (도련 12-19 · 예전 수정)
                     mk('삭제', '임시보관 지우기', async () => {
                         if (!(await binAsk(dollWhen(d, e.time) + ' 임시보관 인형돌', '이 기기에만 있던 거라 지우면 되살릴 수 없어요'))) return;
                         await draftDel(e.id); renderDollPicker();
