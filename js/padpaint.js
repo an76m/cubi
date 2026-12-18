@@ -2367,11 +2367,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!window.ownTake) { if (window.comingSoon) comingSoon('🗄️ 서랍에 넣기'); return; }
         // ✅ 완료 · 취소는 만든 결과를 보여 준 뒤에 (donePreview · 도련 12-16)
         if (P.saving || !P.on) return;
-        const b = $('ppGo'); P.saving = true; b.disabled = true; b.textContent = '💾 저장 중…';
+        const b = $('ppGo'); P.saving = true; b.disabled = true; b.textContent = '👀 미리보기 만드는 중…';   // 도련 12-18 : 미리보기 전 = 저장 중 아니에요
         if (window.CB && P.layers.some(l => l.type === 'css' || l.type === 'svg')) { P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') { layerImg(l); } }); await CB.settle(); if (window.SB) await SB.settle(); P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') l.dirtyV = true; }); }   // 🧩 브라우저가 블록을 다 그릴 때까지
         for (const l of P.layers) if (l.type === 'mo' && l.mb) { try { const A = await moEngine(), s2 = moSide(l), [x, y] = moXY(l), c = A.render(l.mo, null, Math.min(1024, s2), moWs(l)), gx = l.cv.getContext('2d'); l._mf = c; gx.clearRect(0, 0, P.W, P.H); gx.drawImage(c, x, y, s2, s2); } catch (e) { } }   // 🎬 모션 레이어 한 장면 = 지금 상자 그대로 (1823)
         P.lastPick = []; P.savedAnim = false;
-        let g = gauge(); g(12);
+        let g = gauge(`${PV_NM[P.kind] || '🎨 도안'} 미리보기 제작 중`); g(12);   // 👀 미리보기를 만드는 동안 = 상품 종류 이름 + 미리보기 제작 중 (도련 12-18 · 이대로 완성 뒤에 = 도안을 저장하고 있어요)
         P.gate = async o => { g(-1); b.textContent = '👀 확인 중…'; const yes = await donePreview(o); if (yes) { b.textContent = '💾 저장 중…'; g = gauge(); g(80); } return yes; };   // 👀 이렇게 만들어져요 → 이대로 완료 / 더 고치기 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));   // 📊 저장 중 게이지 (도련 11-15 · 다 되면 저절로 닫혀요)
         let ok = false;
         try {
@@ -2429,8 +2429,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     window.ppDonePv = () => $('ppDonePv');
     /* 📊 저장 중 게이지 : 그림판 위에 덮개 + 막대 (g(0~100) = 채우기 · g(-1) = 닫기) */
-    function gauge() {                                                        // 📊 게이지 = 하나 (js/util.js gaugeOpen · 도련 11-23 · 1421)
-        const G = gaugeOpen('💾 도안을 저장하고 있어요', '잠시만 기다려 주세요', 'ppSaving');
+    const PV_NM = { seal: '🏷️ 씰스티커', piece: '🧩 조각스티커', leaf: '📃 속지', paper: '📄 모조지스티커', tk: '🧻 떡메모지', tape: '🎀 마스킹테이프' };
+    function gauge(title) {                                                   // 📊 게이지 = 하나 (js/util.js gaugeOpen · 도련 11-23 · 1421)
+        const G = gaugeOpen(title || '💾 도안을 저장하고 있어요', '잠시만 기다려 주세요', 'ppSaving');
         return v => { if (v < 0) G.close(); else G.set(v); };
     }
 
