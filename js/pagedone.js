@@ -110,8 +110,8 @@
         const fresh = !PG.drafts.has(key);                                    // 📍 이 기기에서 이 페이지에 처음 손댔어요
         if (!PG.orig.has(key)) PG.orig.set(key, cur);                         // 드라이브에 있는 원래 모습
         store.putLoaded(key, txt);                                            // '바뀜' 표시 없이 (자동 업로드 안 해요)
-        if (txt === PG.orig.get(key) && !held(key)) PG.drafts.delete(key);
-        else PG.drafts.set(key, txt);
+        if (txt === PG.orig.get(key)) { drop(key); ui(); return true; }      // 🫙 붙였다 다 지워서 원래 모습과 같아요 = 손대지 않은 것 (임시보관 지우고 · 잡아 둔 스티커 · 속지는 서랍으로 · 물음 없음 · 도련 12-18 '사용자의 노력이 다 없어지면 새것')
+        PG.drafts.set(key, txt);
         PG.uns.add(key); PG.meta.set(key, { vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 });   // 그 권 · 그 페이지 (아직 저장 전이어도 '그 페이지로 가기')
         //                                                                    💾 이 기기 저장은 자동 임시보관 · 💾 버튼 · ✕ 물음 때 (js/tempsave.js · 도련 11-15 · 예전 = 바꿀 때마다 바로)
         if (others(key).length) setTimeout(gate, 0);                          // 💾 임시보관은 한 페이지만 : 다른 페이지에 처음 손댔어요
