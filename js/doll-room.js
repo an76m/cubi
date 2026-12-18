@@ -526,16 +526,16 @@
                 if (T.kind === 'paint' || T.kind === 'dye') { dollPush(); (T.kind === 'dye' ? D.hairPaint : D.paint).push({ t: 'b', c: T.c, w: T.w, op: T.kind === 'dye' ? 0.75 : 1, pts: T.pts }); dollChanged(); renderDollRoom(); return; }
                 if (T.kind === 'cut') {
                     const xs = T.pts.map(q => q[0]), y = toArt([0, T.pts.reduce((s2, q) => s2 + q[1], 0) / T.pts.length])[1];
-                    if (Math.max(...xs) - Math.min(...xs) < 12) { DR.history.pop(); showMsg('✂️ 가위는 머리 위를 <b>가로로 쓱</b> 그어 주세요'); drawOverlay(); return; }
+                    if (Math.max(...xs) - Math.min(...xs) < 12) { DR.history.pop(); undoUi(); showMsg('✂️ 가위는 머리 위를 <b>가로로 쓱</b> 그어 주세요'); drawOverlay(); return; }
                     if (y < 480 && D.hairFront !== 'none') D.bangCut = Math.round(dClamp(y, 260, 1844));
                     else if (D.hairBack !== 'none' && y < dollHairEnd(D)) D.hairCut = Math.round(dClamp(y, 480, 1844));
-                    else { DR.history.pop(); drawOverlay(); return; }
+                    else { DR.history.pop(); undoUi(); drawOverlay(); return; }
                     dollChanged(); renderDollRoom(); return;
                 }
                 if (['tailor', 'patch', 'grow', 'comb'].includes(T.kind) && !T.moved) DR.history.pop();
                 else if (T.kind === 'erase' && !T.hit) DR.history.pop();
                 else if (T.kind !== 'tap') dollChanged();
-                renderDollRoom();
+                renderDollRoom(); undoUi();
             };
             ov.addEventListener('pointerup', up);
             ov.addEventListener('pointercancel', up);
@@ -565,8 +565,9 @@
            ===================================================================== */
         function dGet(path) { return path.split('.').reduce((o, k) => o[k], DR.doll); }
         function dSet(path, v) {
-            const ks = path.split('.'), last = ks.pop();
-            ks.reduce((o, k) => o[k], DR.doll)[last] = v;
+            const ks = path.split('.'), last = ks.pop(), o = ks.reduce((q, k) => q[k], DR.doll);
+            if (o[last] !== v) dollPush();                                       // ↩ 쉬움 고르기도 되돌리기 한 칸 (도련 12-19 · 예전 = 기록이 없어서 되돌리기가 안 됐어요)
+            o[last] = v;
             if (last === 'bgColor') DR.doll.bg = 'color';                            // 🎨 배경 색을 고르면 = 색 배경
             if (last === 'sleeve' && SLEEVE_LEN[v]) ks.reduce((o, k) => o[k], DR.doll).slen = SLEEVE_LEN[v];   // 소매 모양을 고르면 길이도 그 모양 기본으로
             dollActive(); dollChanged(); renderDollStage(); renderDollPanel();
@@ -842,7 +843,9 @@
             const t = e.target, room = document.getElementById('dollRoom');
             if (!room || !room.contains(t)) return;
             dollActive();
+            const once = () => { if (DR.gest !== t) { dollPush(); DR.gest = t; } };   // ↩ 슬라이더 · 색 = 끌거나 고르는 한 번이 되돌리기 한 칸 (놓으면 = change 에서 끝)
             if (t.dataset.drange) {
+                once();
                 const ks = t.dataset.drange.split('.'), last = ks.pop();
                 ks.reduce((o, k) => o[k], DR.doll)[last] = parseFloat(t.value);
                 t.parentElement.querySelector('span').textContent = fmtVal(t.dataset.fmt, t.value);
@@ -852,17 +855,18 @@
                 const k = t.dataset.dx, v = parseFloat(t.value), span = t.parentElement.querySelector('span');
                 if (k.startsWith('patch-')) {
                     const q = DR.doll.patch[DR.psel]; if (!q) return;
-                    q[k.slice(6)] = v; span.textContent = k === 'patch-s' ? Math.round(v * 100) + '%' : v + '°';
+                    once(); q[k.slice(6)] = v; span.textContent = k === 'patch-s' ? Math.round(v * 100) + '%' : v + '°';
                     dollChanged(); renderDollStage();
                 } else { DR[k] = v; span.textContent = k === 'ps' ? Math.round(v * 100) + '%' : v; }
             }
             if (t.dataset.dhcin) DR.hcolor = t.value;
-            if (t.dataset.dpcin) { DR.pcolor = t.value; if (DR.psel >= 0 && DR.deco === 'patch') { DR.doll.patch[DR.psel].c = t.value; dollChanged(); renderDollStage(); } }
-            if (t.dataset.dcolor) { const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; if (last === 'bgColor') DR.doll.bg = 'color'; dollChanged(); renderDollStage(); }
+            if (t.dataset.dpcin) { DR.pcolor = t.value; if (DR.psel >= 0 && DR.deco === 'patch') { once(); DR.doll.patch[DR.psel].c = t.value; dollChanged(); renderDollStage(); } }
+            if (t.dataset.dcolor) { once(); const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; if (last === 'bgColor') DR.doll.bg = 'color'; dollChanged(); renderDollStage(); }
         });
         document.addEventListener('change', e => {
             const t = e.target, room = document.getElementById('dollRoom');
             if (!room || !room.contains(t)) return;
+            DR.gest = null;
             if (t.dataset.dcolor) renderDollPanel();
             if (t.dataset.dcolorpick) renderDollPanel();
         });
