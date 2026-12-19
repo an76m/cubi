@@ -90,7 +90,7 @@ const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진
 const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 키프레임 (모션레이어 '필터 & 글로우')
 const FPS = typeof ANIM_FPS === 'number' ? ANIM_FPS : 15;   // 🎞 1초 = 15칸 고정 (도련 12-19 '모션 15장' · 예전 12 · 저장도 같은 장 수 · js/util.js ANIM_FPS · 빠르기 메뉴 없음)
 const fr = () => 1 / FPS;
-const MAXD = typeof ANIM_MAX === 'number' ? ANIM_MAX : 2;   // ⏱ 모션 길이 = 2초까지 (도련 12-19 '움직이는 도안은 0초부터 2초까지만' · js/util.js ANIM_MAX)
+const MAXD = typeof ANIM_MAX === 'number' ? ANIM_MAX : 2, MIND = .2;   // ⏱ 모션 길이 = 2초까지 (도련 12-19 '움직이는 도안은 0초부터 2초까지만' · js/util.js ANIM_MAX)
 const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
 function keyVal(L, p, t) {
   const K = L.keys[p]; if (!K || !K.length) return baseOf(L, p);
@@ -466,7 +466,7 @@ function updBg() {   // 무대 오른쪽 위 : 바탕 고르기
   $('#bgDot').className = 'bgd bgi-' + S.P.bg; const L = $('#bgList'); L.innerHTML = '';
   BGS.forEach(([k, n]) => L.append(h('button', { class: S.P.bg === k ? 'on' : '', onclick: () => { S.P.bg = k; $('#stage').className = 'stage ' + k; $('#bgPop').hidden = true; updBg(); thumbsLater(); dirty(); } }, h('i', { class: 'bgi-' + k }), n)));
 }
-function setDur(v) { const P = S.P, o = P.dur; v = clamp(+v || 2, .25, MAXD); P.dur = v; for (const L of P.layers) { if (L.t1 >= o - 1e-6) L.t1 = v; L.t1 = Math.min(L.t1, v); L.t0 = Math.min(L.t0, L.t1 - fr()); if (L.t0 < 0) L.t0 = 0; } S.t = Math.min(S.t, v); commit(); renderTimeline(); dirty(); }
+function setDur(v) { const P = S.P, o = P.dur; v = Math.round(clamp(+v || 2, MIND, MAXD) * 10) / 10; P.dur = v; for (const L of P.layers) { if (L.t1 >= o - 1e-6) L.t1 = v; L.t1 = Math.min(L.t1, v); L.t0 = Math.min(L.t0, L.t1 - fr()); if (L.t0 < 0) L.t0 = 0; } S.t = Math.min(S.t, v); commit(); renderTimeline(); dirty(); }
 function updCtl() {
   const C = $('#ctl'); C.innerHTML = '';
   C.append(
@@ -475,8 +475,10 @@ function updCtl() {
       h('span', { style: 'display:contents', html: S.play ? '<svg class="i" style="fill:#fff;stroke:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg class="i" style="fill:#fff;stroke:none"><path d="M8 5v14l11-7z"/></svg>' })),
     h('button', { class: 'round' + (S.P.loop ? ' on' : ''), title: S.P.loop ? '계속 반복 (이음매 없이) · 누르면 한 번만' : '한 번만 · 누르면 계속 반복', onclick: () => { S.P.loop = !S.P.loop; commit(); updCtl(); dirty(); } }, ic(S.P.loop ? 'loop' : 'once')),
     h('span', { class: 'tnum', id: 'tnum' }, ''), h('span', { class: 'sp' }));
-  const dur = h('input', { type: 'number', min: .25, max: MAXD, step: .25, value: S.P.dur }); dur.onchange = () => setDur(dur.value);
-  C.append(h('label', {}, '길이', dur, '초'));   // 재생 ¼ · ½ · 1× 단추 뺐어요 (도련 12-18 · 늘 1×)
+  // ⏱ 길이 = 막대 0.2 ~ 2초 · 0.1초씩 (도련 12-19 '슬라이드로 0.2부터 2초까지') · 끄는 동안 숫자만 · 놓으면 길이 바뀜
+  const dur = h('input', { type: 'range', class: 'durr', min: MIND, max: MAXD, step: .1, value: S.P.dur, 'aria-label': '길이 (초)' }), dv = h('b', { class: 'durv' }, (+S.P.dur).toFixed(1));
+  dur.oninput = () => { dv.textContent = (+dur.value).toFixed(1); }; dur.onchange = () => setDur(dur.value);
+  C.append(h('label', {}, '길이', dur, dv, '초'));   // 재생 ¼ · ½ · 1× 단추 뺐어요 (도련 12-18 · 늘 1×)
   updBg(); onTime();
 }
 
@@ -1360,7 +1362,7 @@ const recPts = (dur, f) => wave(Math.ceil(dur * 1000 / 30) + 8, f);   // 녹화 
 const cellPts = (pts, n) => pts.map(([i, j]) => [(i + .5) / n, (j + .5) / n]);
 const ring16 = (cx, cy, r, n = 24) => wave(n + 1, u => [cx + Math.cos(u * TAU) * r, cy + Math.sin(u * TAU) * r]);
 const HEART_ST = s => { const p = SHAPES.heart[2](), o = []; for (let i = 0; i < p.length; i += 2) o.push([256 + p[i] * s, 256 + p[i + 1] * s]); o.push(o[0]); return o; };
-const DUR = v => ({ txt: fnd('input[type=number]', null, '#ctl'), val: v, say: `⏱ 길이 = ${v}초` });
+const DUR = v => ({ v: fnd('input.durr', null, '#ctl'), val: v, say: `⏱ 길이 = ${v}초` });
 
 // 🧩 걸음 도우미 : 픽셀 그림을 칸 그대로 · 녹화 뒤 줄을 정확히 그어 다듬기 · 줄(곡선) 정확히 · 색 칸
 const PIXD = (sc, d, n, say = '') => { const st = [{ c: BT('✏️ 펜', sc), say }], cols = [...new Set(d.filter(Boolean))];

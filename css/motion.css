@@ -86,6 +86,7 @@ html #moRoot.ui-b .round.big,html #moRoot.ui-d .round.big{background:var(--dk)}h
 #moRoot .ctl label{height:30px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;gap:5px;color:var(--tx2);font-size:12px}
 #moRoot .ctl label input,#moRoot .ctl label select{border:0;background:transparent;font-weight:600;color:var(--ink);padding:0;width:auto}
 #moRoot .ctl input[type=number]{width:44px}
+#moRoot .ctl label input.durr{width:96px;padding:0}#moRoot .ctl .durv{min-width:24px;text-align:right;font-weight:600;color:var(--ink)}
 #moRoot .ctl .seg{margin:0;gap:2px;background:var(--soft);border-radius:9px;padding:2px}#moRoot .ctl .seg button{padding:4px 9px;border-radius:7px;background:none}#moRoot .ctl .seg button.on{background:var(--pn2);color:var(--ac);box-shadow:0 1px 3px rgba(var(--sh),.12)}
 #moRoot .vsep{width:1px;height:20px;background:var(--ln);flex:none}
 #moRoot .film{flex:1;padding:6px 14px 10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
