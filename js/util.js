@@ -427,3 +427,84 @@ function artAr(box) {
     if (s) { const v = s.viewBox && s.viewBox.baseVal; if (v && v.width) return v.height / v.width; const w = parseFloat(s.getAttribute('width')), h = parseFloat(s.getAttribute('height')); return w && h ? h / w : 0; }
     return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0;
 }
+/* 🎞 움직임 1초 15장 (도련 12-19 '모션 15장으로 하자 · css svg 도 15로 일단 맞춰 보자') : CSS · SVG 움직임을 장면으로 끊어서 모션과 같은 느낌으로
+     SVG (SMIL) = 숫자 · 색 값을 1초 15번 뽑아서 calcMode="discrete" 로 · 길 따라 (animateMotion) = keyPoints 로 · 이미 끊어진 것 · set · 글자 값은 그대로
+     CSS = 돌기 · 크기 · 옮기기 · 진하기만 쓰는 @keyframes 를 브라우저가 계산한 값으로 15번 뽑아서 step-end 로 · 다른 성질이 섞이면 그대로 (부드럽게)
+     ANIM_FPS 하나만 바꾸면 모두 같이 바뀌어요 (모션 칸 FPS 도 같은 값) */
+const ANIM_FPS = 15;
+function animFps(t, raw) {
+    t = String(t || ''); if (!/animation|<animate/.test(t)) return t;
+    try { t = smilFps(t); } catch (e) { console.warn('🎞 smil', e); }
+    try { t = cssFps(t, raw); } catch (e) { console.warn('🎞 css', e); }
+    return t;
+}
+const fpsN = d => Math.max(1, Math.round(d * ANIM_FPS));
+const fpsDur = s => { const m = /^\s*([\d.]+)\s*(ms|s)?\s*$/.exec(String(s || '')); if (!m) return 0; return +m[1] / (m[2] === 'ms' ? 1000 : 1); };
+const fpsR = x => +(+x).toFixed(4);
+function fpsBez(s, x) {                                                        // keySplines 한 칸 (x1 y1 x2 y2) → 진행 x 의 값
+    const [a, b, c, d] = s; if (a === b && c === d) return x;
+    const f = (t, p, q) => 3 * (1 - t) * (1 - t) * t * p + 3 * (1 - t) * t * t * q + t * t * t; let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; if (f(t, a, c) < x) lo = t; else hi = t; }
+    return f(t, b, d);
+}
+let fpsCx = null;
+function fpsCol(v) {                                                           // 색 → [r, g, b, a] · 못 읽으면 null
+    v = String(v).trim(); if (!/^(#|rgb|hsl|[a-z]+$)/i.test(v) || /^(none|inherit|currentColor|transparent)$/i.test(v)) return null;
+    if (!fpsCx) fpsCx = document.createElement('canvas').getContext('2d');
+    fpsCx.fillStyle = '#010203'; fpsCx.fillStyle = v; const o = fpsCx.fillStyle; if (o === '#010203' && !/^#010203$/i.test(v)) return null;
+    let m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(o); if (m) return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16), 1];
+    m = /^rgba?\(([^)]+)\)$/.exec(o); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]];
+}
+function smilFps(t) {
+    return t.replace(/<(animate|animateTransform|animateMotion)\b([^>]*?)(\/?)>/g, (all, tag, at, sl) => {
+        const A = {}; at.replace(/([\w:-]+)="([^"]*)"/g, (_, k, v) => { A[k] = v; return _; });
+        const mo = tag === 'animateMotion', cm = A.calcMode || (mo ? 'paced' : 'linear'), d = fpsDur(A.dur);
+        if (cm === 'discrete' || !d || A.by != null) return all;
+        let V; if (mo) V = (A.keyPoints || '0;1').split(';').map(s => s.trim()).filter(Boolean); else if (A.values != null) V = A.values.split(';').map(s => s.trim()).filter(s => s !== ''); else if (A.from != null && A.to != null) V = [A.from, A.to]; else return all;
+        if (V.length < 2) return all;
+        const KT = A.keyTimes ? A.keyTimes.split(';').map(Number) : V.map((_, i) => i / (V.length - 1)); if (KT.length !== V.length || KT.some(x => !isFinite(x))) return all;
+        const SP = cm === 'spline' && A.keySplines ? A.keySplines.split(';').map(s => s.trim().split(/[\s,]+/).map(Number)) : null; if (SP && (SP.length !== V.length - 1 || SP.some(s => s.length !== 4 || s.some(x => !isFinite(x))))) return all;
+        if (!mo && cm === 'paced') return all;
+        const col = !mo && /^(fill|stroke|stop-color|flood-color|lighting-color|color)$/.test(A.attributeName || '');
+        const P = V.map(v => col ? fpsCol(v) : String(v).trim().split(/[\s,]+/).map(Number)); if (P.some(p => !p || !p.length || p.some(x => !isFinite(x))) || P.some(p => p.length !== P[0].length)) return all;
+        const N = fpsN(d), out = [], kt = [];
+        for (let k = 0; k <= N; k++) {
+            const u = k / N; let i = 0; while (i < KT.length - 2 && u > KT[i + 1]) i++;
+            let f = KT[i + 1] > KT[i] ? Math.min(1, Math.max(0, (u - KT[i]) / (KT[i + 1] - KT[i]))) : 1; if (SP) f = fpsBez(SP[i], f);
+            const v = P[i].map((a, j) => a + (P[i + 1][j] - a) * f);
+            out.push(col ? (v[3] < 1 ? `rgba(${v.slice(0, 3).map(Math.round).join(',')},${fpsR(v[3])})` : `rgb(${v.slice(0, 3).map(Math.round).join(',')})`) : v.map(fpsR).join(' ')); kt.push(fpsR(u));
+        }
+        const rest = at.replace(/\s(values|from|to|keyTimes|keySplines|calcMode|keyPoints)="[^"]*"/g, '');
+        return `<${tag}${rest} ${mo ? 'keyPoints' : 'values'}="${out.join(';')}" keyTimes="${kt.join(';')}" calcMode="discrete"${sl}>`;
+    });
+}
+function cssFps(t, raw) {
+    const KF = {}; t.replace(/@keyframes\s+([\w-]+)\s*\{((?:\s*[^{}]+\{[^{}]*\})*)\s*\}/g, (all, nm, body) => {
+        const fr = []; let ok = true; body.replace(/([^{}]+)\{([^{}]*)\}/g, (_, sel, decl) => {
+            const pr = {}; decl.split(';').forEach(x => { const i = x.indexOf(':'); if (i < 0) return; const k = x.slice(0, i).trim(), v = x.slice(i + 1).trim(); if (!k) return; if (k === 'transform' || k === 'opacity') pr[k] = v; else if (k === 'animation-timing-function') pr.easing = v; else ok = false; });
+            sel.split(',').forEach(s => { s = s.trim(); const o = s === 'from' ? 0 : s === 'to' ? 1 : /^[\d.]+%$/.test(s) ? parseFloat(s) / 100 : NaN; if (!isFinite(o)) ok = false; else fr.push(Object.assign({ offset: o }, pr)); }); return _; });
+        if (ok && fr.length && !KF[nm]) KF[nm] = fr.sort((a, b) => a.offset - b.offset); return all; });
+    if (!Object.keys(KF).length) return t;
+    const made = {}, add = []; let el = null, seq = 0;
+    const EZ = /^(linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\([^)]*\)|steps\([^)]*\))$/;
+    const conv = item => {
+        const tk = item.trim().match(/[\w.-]+\([^)]*\)|[^\s]+/g) || []; const nm = tk.find(x => KF[x]); if (!nm) return item;
+        const ez = tk.find(x => EZ.test(x)) || 'ease'; if (/^step/.test(ez)) return item;
+        const d = fpsDur(tk.find(x => /^[\d.]+m?s$/.test(x))); if (!d) return item;
+        const key = nm + '|' + d + '|' + ez; let nn = made[key];
+        if (!nn) {
+            if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;left:-99px;top:0;width:10px;height:10px;pointer-events:none;visibility:hidden'; document.body.appendChild(el); }
+            const fr = KF[nm], props = ['transform', 'opacity'].filter(p => fr.some(f => f[p] != null)), N = fpsN(d);
+            const an = el.animate(fr.map(f => Object.assign({ easing: ez }, f)), { duration: 1000, fill: 'both' }); an.pause();
+            let s = ''; for (let k = 0; k <= N; k++) { an.currentTime = Math.min(1000, 1000 * k / N); const cs = getComputedStyle(el); s += `${fpsR(100 * k / N)}%{${props.map(p => `${p}:${cs[p]}`).join(';')}}`; }
+            an.cancel(); nn = made[key] = nm + 'q' + (seq++); add.push(`@keyframes ${nn}{${s}}`);
+        }
+        return tk.map(x => x === nm ? nn : x === ez ? 'step-end' : x).join(' ') + (tk.includes(ez) ? '' : ' step-end');
+    };
+    try {
+        t = t.replace(/(animation\s*:\s*)([^;"}]+)/g, (all, h, v) => { if (/^\s*none/.test(v)) return all; let dp = 0, cur = '', L = []; for (const ch of v) { if (ch === '(') dp++; if (ch === ')') dp--; if (ch === ',' && !dp) { L.push(cur); cur = ''; } else cur += ch; } L.push(cur); return h + L.map(conv).join(','); });
+    } finally { if (el) el.remove(); }
+    if (!add.length) return t;
+    if (raw) return t + add.join('');
+    const i = t.indexOf('</style>'); return i < 0 ? t : t.slice(0, i) + add.join('') + t.slice(i);
+}

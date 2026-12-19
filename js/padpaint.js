@@ -616,12 +616,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const doc = $('ppDoc'); if (!doc) return; if (!el) { el = document.createElement('div'); el.id = 'ppLive'; el.className = 'pp-live'; doc.insertBefore(el, $('ppOv')); }
         if (sv) {                                                              // 🎬 SVG 움직임도 그림판에서 진짜로 (11-19 · 구운 그림은 첫 장면)
             P.liveL = L; const key = 'sv|' + P.W + 'x' + P.H + JSON.stringify(L.els);
-            if (el._k !== key) { el._k = key; el.innerHTML = `<img alt="" style="position:absolute;left:0;top:0;width:${P.W}px;height:${P.H}px" src="${svgData(SB.build(L, P.W, P.H, ''))}">`; }
+            if (el._k !== key) { el._k = key; el.innerHTML = `<img alt="" style="position:absolute;left:0;top:0;width:${P.W}px;height:${P.H}px" src="${svgData(animFps(SB.build(L, P.W, P.H, '')))}">`; }
             Object.assign(el.style, { left: '0px', top: '0px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend }); return;
         }
         if (el._k && el._k.startsWith('sv|')) { el._k = ''; el.innerHTML = ''; }
         P.liveL = L; const bx = L.box, w = Math.max(2, Math.round(bx.w * P.W)), h = Math.max(2, Math.round(bx.h * P.H)), key = w + 'x' + h + '|' + (L.text || '') + JSON.stringify([L.blocks, L.pb, L.pa, L.pfl, L.pfn, L.kids, L.cls]);
-        if (el._k !== key) { el._k = key; el.innerHTML = `<style>${CB.styleText(L, '#ppLive .lv', w, h, 'position:absolute;left:0;top:0;')}</style><div class="lv">${CB.htmlOf(L)}</div>`; }
+        if (el._k !== key) { el._k = key; el.innerHTML = `<style>${animFps(CB.styleText(L, '#ppLive .lv', w, h, 'position:absolute;left:0;top:0;'), true)}</style><div class="lv">${CB.htmlOf(L)}</div>`; }
         Object.assign(el.style, { left: bx.x * P.W + 'px', top: bx.y * P.H + 'px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend });
     }
     function renderHi() {                                                     // 🔍 선명하게 보기 : 벡터 레이어가 보이고 화면이 종이보다 촘촘할 때만 (그 밖 = ppCv 그대로)
@@ -2300,19 +2300,30 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* ---- 레이어 하나 → svg ---- */
     const moN = L => { try { const o = L.mo ? JSON.parse(L.mo) : null; return o && o.layers ? o.layers.length : 0; } catch (e) { return 0; } };   // 🎬 모션 레이어 안 층 수
-    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 12장 (모션 칸과 같게 · 10초 = 120장까지) · webp 한 줄 · 🔍 움직이는 동안 닿는 곳만 잘라서 굽기 (상자가 종이 전체라 · 12-16) · 한 칸 320px 까지
+    /* 🎞 그림 띠 (도련 12-19 '모션 15장') : 한 줄 16000px 까지 · 조금 (25% 까지) 줄여서 한 줄에 들어가면 한 줄 (아이패드에서 확인한 방식) · 아니면 여러 줄 · 전체 STRIP_PX 까지 (아이패드 사파리 캔버스 한도 안쪽)
+         한 줄 = translateX + steps · 여러 줄 = 장면마다 자리 (step-end) */
+    const STRIP_PX = 6400000;
+    function stripGrid(n, w, h) { const cols = Math.max(1, Math.min(n, Math.floor(16000 / Math.max(1, w)))); return { cols, rows: Math.ceil(n / cols) }; }
+    function stripAnim(K, id, n, cols, w, h, dur) {
+        const t = n1(dur * 1000) / 1000;
+        if (cols >= n) { K.push(`@keyframes ${id}{to{transform:translateX(${-n * w}px)}}`); return `animation:${id} ${t}s steps(${n}) infinite`; }
+        const at = i => `transform:translate(${-(i % cols) * w}px,${-Math.floor(i / cols) * h}px)`; let s = '';
+        for (let i = 0; i < n; i++) s += `${+(100 * i / n).toFixed(4)}%{${at(i)}}`;
+        K.push(`@keyframes ${id}{${s}100%{${at(n - 1)}}}`); return `animation:${id} ${t}s step-end infinite`;
+    }
+    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 15장 (ANIM_FPS · 모션 칸과 같게 · 10초 = 150장까지 · 도련 12-19) · webp 띠 (길면 여러 줄 · stripGrid) · 🔍 움직이는 동안 닿는 곳만 잘라서 굽기 (상자가 종이 전체라 · 12-16) · 한 칸 320px 까지
         if (!moN(L) || !L.mb) return null; moFit(L); const A = await moEngine(); if (!A || !A.render) return null;
-        const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(120, Math.round(dur * 12))), M = Math.max(P.W, P.H), k = 512 / M, key = L.mo + '|' + n + '|' + P.W + 'x' + P.H;
+        const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(150, Math.round(dur * ANIM_FPS))), M = Math.max(P.W, P.H), k = 512 / M, key = L.mo + '|' + n + '|' + P.W + 'x' + P.H;
         if (L._bk && L._bk.key === key) return L._bk;
         const lo = 192; let wb = null;                                          // 1) 작게 그려서 닿는 곳 찾기 (모션 세상 512 = 종이 긴 쪽)
         for (let i = 0; i < n; i++) { const b = alphaBox(A.render(L.mo, dur * i / n, lo, 512)); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }
         if (!wb) return null;
         const q = 512 / lo, cx = (wb[0] + wb[2]) / 2 * q, cy = (wb[1] + wb[3]) / 2 * q, ws = Math.min(1024, Math.max(wb[2] - wb[0], wb[3] - wb[1]) * q + 8), cs = ws / k;   // 칸 = 닿는 곳을 감싼 정사각 (모션 세상 ws 칸 · 종이 cs px)
-        const fs = Math.max(48, Math.min(Math.round(cs), 320, Math.floor(16000 / n))), st = mkCv(fs * n, fs), sx = st.getContext('2d'); let box = null;
-        for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, ws, cx, cy); sx.drawImage(c, i * fs, 0); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
+        const fs0 = Math.max(48, Math.min(Math.round(cs), 320, Math.floor(Math.sqrt(STRIP_PX / n)))), fs1 = Math.floor(16000 / n), fs = fs1 >= fs0 * .75 ? Math.max(Math.min(48, fs0), Math.min(fs0, fs1)) : fs0, G = stripGrid(n, fs, fs), st = mkCv(fs * G.cols, fs * G.rows), sx = st.getContext('2d'); let box = null;
+        for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, ws, cx, cy); sx.drawImage(c, (i % G.cols) * fs, Math.floor(i / G.cols) * fs); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
         if (!box) return null;
         let u = ''; try { u = st.toDataURL('image/webp', .82); } catch (e) { } if (!/^data:image\/webp/.test(u)) u = st.toDataURL('image/png');
-        return (L._bk = { key, u, n, fs, dur, box, rect: [P.W / 2 + (cx - 256) / k - cs / 2, P.H / 2 + (cy - 256) / k - cs / 2, cs] });   // rect = 칸이 놓일 종이 자리 [x, y, 한 변]
+        return (L._bk = { key, u, n, fs, cols: G.cols, rows: G.rows, dur, box, rect: [P.W / 2 + (cx - 256) / k - cs / 2, P.H / 2 + (cy - 256) / k - cs / 2, cs] });   // rect = 칸이 놓일 종이 자리 [x, y, 한 변]
     }
     async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs; return [x + B.box[0] * k, y + B.box[1] * k, x + B.box[2] * k, y + B.box[3] * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
     async function layerSvg(L, D, K) {
@@ -2321,8 +2332,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'css') return await cssSvg(L, D, K);
         if (L.type === 'mo') {                                                  // 🎬 모션 레이어 = 장면들을 한 줄 그림으로 · 상자 안에서 한 칸씩 넘겨요 (1823)
             const B = await moBake(L); if (!B) return ''; const [x, y, s2] = B.rect, id = 'mo' + L.id;
-            if (B.n > 1) { D.anim = true; K.push(`@keyframes ${id}{to{transform:translateX(${-B.n * B.fs}px)}}`); }
-            return `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${B.n * B.fs}" height="${B.fs}" href="${B.u}"${B.n > 1 ? ` style="animation:${id} ${n1(B.dur * 1000) / 1000}s steps(${B.n}) infinite"` : ''}/></svg>`;
+            const cl = B.cols || B.n, rw = B.rows || 1; if (B.n > 1) D.anim = true;
+            return `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${cl * B.fs}" height="${rw * B.fs}" href="${B.u}"${B.n > 1 ? ` style="${stripAnim(K, id, B.n, cl, B.fs, B.fs, B.dur)}"` : ''}/></svg>`;
         }
         return await cvImg(layerImg(L));                                        // 픽셀 · 사진 = 96색 그림
     }
@@ -2391,24 +2402,24 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             return base + liveB + parts.join('');
         }
         /* 🎬 모션이 있으면 = 스티커 전체를 장면마다 한 장으로 (안 움직이는 층 · 모션 층을 층 순서대로 + 테두리 아래) → 그림 띠 하나만 넘겨요 (도련 12-19 'A 처럼' · 두 장이 따로 넘어가면 사파리에서 잘리고 끊겨 보였어요)
-             장면 = 초당 12장 · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리 = 그 층의 일부로 맨 아래 · borderCopy) */
-        const N = Math.max(...MOV.map(m => m.B.n)), dur = Math.max(...MOV.map(m => m.B.dur));   // 모션 장 수 = 길이 × 12 라서 가장 긴 것 기준
-        const s = Math.min(360 / Math.max(vw, vh, 1), 16000 / (N * Math.max(vw, 1)), 4), W = Math.max(8, Math.round(vw * s)), H = Math.max(8, Math.round(vh * s));
+             장면 = 초당 15장 (ANIM_FPS) · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 (넘으면 여러 줄 · 전체 STRIP_PX 까지) · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리 = 그 층의 일부로 맨 아래 · borderCopy) */
+        const N = Math.max(...MOV.map(m => m.B.n)), dur = Math.max(...MOV.map(m => m.B.dur));   // 모션 장 수 = 길이 × 15 라서 가장 긴 것 기준
+        const s0 = Math.min(360 / Math.max(vw, vh, 1), Math.sqrt(STRIP_PX / (N * Math.max(vw, 1) * Math.max(vh, 1))), 4), s1 = 16000 / (N * Math.max(vw, 1)), s = s1 >= s0 * .75 ? Math.min(s0, s1) : s0, W = Math.max(8, Math.floor(vw * s + 1e-6)), H = Math.max(8, Math.round(vh * s)), G = stripGrid(N, W, H);
         const order = []; let seg = [];                                         // 층 순서 : 안 움직이는 층 묶음 · 모션 · (CSS · SVG 움직임 = 그림에선 빼요)
         parts.forEach((p, i) => { if (mv.has(i)) { if (seg.length) order.push({ c: seg }); seg = []; order.push({ m: mv.get(i) }); } else if (!lv.has(i)) seg.push(p); }); if (seg.length) order.push({ c: seg });
         for (const o of order) if (o.c) o.cv = await svgCv(o.c.join(''), D, K, vb, W, H);
         for (const o of order) if (o.m) o.im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge strip')); i.src = o.m.B.u; }), 8000);
-        const strip = mkCv(W * N, H), sg = strip.getContext('2d'), fr = mkCv(W, H), fg = fr.getContext('2d');
+        const strip = mkCv(W * G.cols, H * G.rows), sg = strip.getContext('2d'), fr = mkCv(W, H), fg = fr.getContext('2d');
         for (let f = 0; f < N; f++) {
             fg.clearRect(0, 0, W, H);
             for (const o of order) {
                 if (o.cv) { fg.drawImage(o.cv, 0, 0); continue; }
-                const B = o.m.B, [x, y, s2] = B.rect, k = Math.floor(f * B.n / N * (dur / B.dur)) % B.n; fg.globalAlpha = o.m.op; fg.drawImage(o.im, k * B.fs, 0, B.fs, B.fs, (x - vx) * s, (y - vy) * s, s2 * s, s2 * s); fg.globalAlpha = 1;
+                const B = o.m.B, [x, y, s2] = B.rect, k = Math.floor(f * B.n / N * (dur / B.dur)) % B.n; fg.globalAlpha = o.m.op; const cl = B.cols || B.n; fg.drawImage(o.im, (k % cl) * B.fs, Math.floor(k / cl) * B.fs, B.fs, B.fs, (x - vx) * s, (y - vy) * s, s2 * s, s2 * s); fg.globalAlpha = 1;
             }
-            sg.drawImage(edgeOf(fr, 0, 0, W, H, E.r, E.c, E.sh, s), f * W, 0); sg.drawImage(fr, f * W, 0);
+            const gx = (f % G.cols) * W, gy = Math.floor(f / G.cols) * H; sg.drawImage(edgeOf(fr, 0, 0, W, H, E.r, E.c, E.sh, s), gx, gy); sg.drawImage(fr, gx, gy);
         }
-        const id = 'edg' + Math.random().toString(36).slice(2, 7); K.push(`@keyframes ${id}{to{transform:translateX(${-N * W}px)}}`);
-        return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${N * W}" height="${H}" href="${await cvBest(strip)}" style="animation:${id} ${n1(dur * 1000) / 1000}s steps(${N}) infinite"/></svg>` + LIVE.map(i => parts[i]).join('');
+        const id = 'edg' + Math.random().toString(36).slice(2, 7);
+        return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${G.cols * W}" height="${G.rows * H}" href="${await cvBest(strip)}" style="${stripAnim(K, id, N, G.cols, W, H, dur)}"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
     async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;
@@ -2435,7 +2446,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (o.seal) { D.defs.push(`<filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`); art = `<g filter="url(#mseal)">${art}</g>`; }
         const css = K.join('');
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(o.out[0])}" height="${Math.round(o.out[1])}" viewBox="${vx} ${vy} ${vw} ${vh}">${css ? `<style>${css}</style>` : ''}${D.defs.length ? `<defs>${D.defs.join('')}</defs>` : ''}${o.paper ? `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fff"/>${paper}` : ''}${art}</svg>`;
-        return { svg, anim: D.anim, heavy: D.heavy, part: D.part };
+        return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part };
     }
     const tmoP = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
     async function pickBest(img, built) {                                      // 그림 url · svg 후보 → 저장할 url (가장 가볍게)

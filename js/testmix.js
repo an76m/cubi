@@ -9,7 +9,7 @@ const n1 = v => Math.round(v * 10) / 10;
 const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const alphaBox = c => { const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1]; };
 function bake(A, mo) {
-  const I = A.info(mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(120, Math.round(dur * 12))), M = Math.max(PW, PH), k = 512 / M;
+  const I = A.info(mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(150, Math.round(dur * ANIM_FPS))), M = Math.max(PW, PH), k = 512 / M;
   const lo = 192; let wb = null;
   for (let i = 0; i < n; i++) { const b = alphaBox(A.render(mo, dur * i / n, lo, 512)); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }
   if (!wb) return null;
@@ -99,7 +99,7 @@ async function cssNew(u) {                                                      
     base = `<image x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" href="${cvUrlT(edgeOf(c, 0, 0, W, H, r, '#fff', false, sc))}"/>`;
   }
   const live = (await Promise.all(kids.filter(mov).map(k => borderCopy(k, E).catch(() => '')))).join('');
-  return urlOfSvg(fitSide(head + base + live + art + tail));
+  return urlOfSvg(fitSide(animFps(head + base + live + art + tail)));
 }
 let CACHE = null, BUSY = false;
 const b = document.createElement('button'); b.type = 'button'; b.id = 'testMixBtn'; b.textContent = '🧪 섞어 붙이기'; b.title = '시험용 · 모션 + CSS · SVG 예시 씰 스티커 시트';

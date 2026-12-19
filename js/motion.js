@@ -49,7 +49,7 @@ const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: true, g
   pen: { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 },
   pix: { c: '#ff7aa6', tool: 'pen', mirror: false }, pathArm: false, rib: 0, tip: '', fi: 0, ftool: 'look', fsz: 2,
   bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, speed: 1, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
-function newProject() { return { v: 1, dur: 2, fps: 12, loop: true, bg: 'dark', layers: [] }; }
+function newProject() { return { v: 1, dur: 2, fps: FPS, loop: true, bg: 'dark', layers: [] }; }
 function baseLayer(type, name) {
   return { id: uid(), name, type, vis: true, t0: 0, t1: S.P.dur, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {},
     look: { blend: 'source-over', outline: { on: false, w: 6, c: '#ffffff' }, shadow: { on: false, x: 4, y: 6, b: 8, c: '#6b3a4a', a: 35 }, glow: { on: false, b: 16, c: '#ffd0e4', a: 90 }, fx: [] },
@@ -88,7 +88,7 @@ const selL = () => S.P.layers.find(l => l.id === S.sel) || null;
 // ════════ 2. 키프레임(키프레임) · 길 · 자동 움직임 → 한 순간의 모습(pose) ════════
 const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진하기 %', draw: '그려짐 %' };
 const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 키프레임 (모션레이어 '필터 & 글로우')
-const FPS = 12;   // 🎞 1초 = 12칸 고정 (도련 12-16 · 저장도 12장/초 · 빠르기 메뉴 없음)
+const FPS = typeof ANIM_FPS === 'number' ? ANIM_FPS : 15;   // 🎞 1초 = 15칸 고정 (도련 12-19 '모션 15장' · 예전 12 · 저장도 같은 장 수 · js/util.js ANIM_FPS · 빠르기 메뉴 없음)
 const fr = () => 1 / FPS;
 const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
 function keyVal(L, p, t) {
@@ -539,7 +539,7 @@ function drawThumbs() {
   for (let i = 0; i < (APPB() ? 0 : N); i++) { const t = (i + .5) / N * S.P.dur; renderScene(tx, t, TS, false);   // 그림판 안 = 눈금자만 (작은 장면은 안 보여서) const s = Math.min(cw, c.height); x.drawImage(T, i * cw + (cw - s) / 2, (c.height - s) / 2, s, s);
     if (!APPB()) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); } }
   if (APPB()) {                                                                // 📏 칸 눈금 + 번호 (네모 조절자와 같은 칸 · 1831)
-    const NF = Math.max(1, Math.round(S.P.dur * FPS)), fw = c.width / NF, step = [1, 2, 3, 6, 12, 24, 48].find(k => fw * k >= 34 * dp) || 48;
+    const NF = Math.max(1, Math.round(S.P.dur * FPS)), fw = c.width / NF, step = [1, 3, 5, 15, 30, 75].find(k => fw * k >= 34 * dp) || 75;
     x.font = `${10 * dp}px sans-serif`; x.textAlign = 'center';
     for (let f = 0; f < NF; f++) { const xx = Math.round(f * fw); const big = f % step === 0; x.fillStyle = big ? 'rgba(201,120,160,.55)' : 'rgba(201,120,160,.22)'; x.fillRect(xx, big ? c.height * .45 : c.height * .72, dp, c.height); if (big) { x.fillStyle = '#b7869c'; x.fillText(String(f + 1), xx + fw / 2, c.height * .38); } }
     x.textAlign = 'start';
@@ -1165,7 +1165,7 @@ function tick(now) {
   if (S.dirty) { S.dirty = false; try { draw(); } catch (e) { if (!tick.err) { tick.err = 1; toast('⚠ 그리다 오류 : ' + e.message); console.warn(e); } } }   // 오류가 나도 재생은 멈추지 않아요
   requestAnimationFrame(tick);
 }
-function draw() { renderScene(CX, S.t, W, true); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
+function draw() { renderScene(CX, S.play ? Math.floor(S.t * FPS + 1e-6) / FPS : S.t, W, true);   /* ▶ 재생 = 저장과 같게 1초 FPS 장으로 끊어서 */ drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
 function fit() {   // 아래 시간 막대 = 층 수만큼 (최대 320) · 무대 = 남은 자리에 꽉
   if (ROOT.classList.contains('app')) return appFit();
   const rows = S.P.layers.length; $('#bottom').style.height = Math.min(330, 52 + 64 + Math.max(1, rows) * 36 + 40) + 'px';
