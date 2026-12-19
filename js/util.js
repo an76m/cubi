@@ -432,6 +432,7 @@ function artAr(box) {
      CSS = 돌기 · 크기 · 옮기기 · 진하기만 쓰는 @keyframes 를 브라우저가 계산한 값으로 15번 뽑아서 step-end 로 · 다른 성질이 섞이면 그대로 (부드럽게)
      ANIM_FPS 하나만 바꾸면 모두 같이 바뀌어요 (모션 칸 FPS 도 같은 값) */
 const ANIM_FPS = 15;
+const ANIM_MAX = 2;   /* ⏱ 움직이는 도안 길이 = 0 ~ 2초까지만 (도련 12-19 '모션 css svg 모두 시간 2초까지가 최대') : 모션 전체 길이 · CSS · SVG 움직임 한 번 시간 · 예전 것도 2초로 잘라요 */
 function animFps(t, raw) {
     t = String(t || ''); if (!/animation|<animate/.test(t)) return t;
     try { t = smilFps(t); } catch (e) { console.warn('🎞 smil', e); }

@@ -2311,9 +2311,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         for (let i = 0; i < n; i++) s += `${+(100 * i / n).toFixed(4)}%{${at(i)}}`;
         K.push(`@keyframes ${id}{${s}100%{${at(n - 1)}}}`); return `animation:${id} ${t}s step-end infinite`;
     }
-    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 15장 (ANIM_FPS · 모션 칸과 같게 · 10초 = 150장까지 · 도련 12-19) · webp 띠 (길면 여러 줄 · stripGrid) · 🔍 움직이는 동안 닿는 곳만 잘라서 굽기 (상자가 종이 전체라 · 12-16) · 한 칸 320px 까지
+    async function moBake(L) {                                                 // 🎬 도안완료 = 움직임 굽기 : 초당 15장 (ANIM_FPS · 모션 칸과 같게 · 길이 2초까지 = 30장까지 · ANIM_MAX · 도련 12-19) · webp 띠 (길면 여러 줄 · stripGrid) · 🔍 움직이는 동안 닿는 곳만 잘라서 굽기 (상자가 종이 전체라 · 12-16) · 한 칸 320px 까지
         if (!moN(L) || !L.mb) return null; moFit(L); const A = await moEngine(); if (!A || !A.render) return null;
-        const I = A.info(L.mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(150, Math.round(dur * ANIM_FPS))), M = Math.max(P.W, P.H), k = 512 / M, key = L.mo + '|' + n + '|' + P.W + 'x' + P.H;
+        const I = A.info(L.mo), dur = Math.min(ANIM_MAX, Math.max(.1, +I.dur || 1)), n = Math.max(1, Math.round(dur * ANIM_FPS)), M = Math.max(P.W, P.H), k = 512 / M, key = L.mo + '|' + n + '|' + P.W + 'x' + P.H;
         if (L._bk && L._bk.key === key) return L._bk;
         const lo = 192; let wb = null;                                          // 1) 작게 그려서 닿는 곳 찾기 (모션 세상 512 = 종이 긴 쪽)
         for (let i = 0; i < n; i++) { const b = alphaBox(A.render(L.mo, dur * i / n, lo, 512)); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }

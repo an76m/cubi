@@ -90,6 +90,8 @@ const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진
 const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 키프레임 (모션레이어 '필터 & 글로우')
 const FPS = typeof ANIM_FPS === 'number' ? ANIM_FPS : 15;   // 🎞 1초 = 15칸 고정 (도련 12-19 '모션 15장' · 예전 12 · 저장도 같은 장 수 · js/util.js ANIM_FPS · 빠르기 메뉴 없음)
 const fr = () => 1 / FPS;
+const MAXD = typeof ANIM_MAX === 'number' ? ANIM_MAX : 2;   // ⏱ 모션 길이 = 2초까지 (도련 12-19 '움직이는 도안은 0초부터 2초까지만' · js/util.js ANIM_MAX)
+function capDur(P) { if (!P || !P.layers || !(+P.dur > MAXD)) return P; P.dur = MAXD; for (const L of P.layers) { L.t1 = Math.min(+L.t1 || MAXD, MAXD); L.t0 = Math.max(0, Math.min(+L.t0 || 0, L.t1 - fr())); } return P; }   // 예전 · 예시 작업이 2초보다 길면 2초에서 잘라요
 const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
 function keyVal(L, p, t) {
   const K = L.keys[p]; if (!K || !K.length) return baseOf(L, p);
@@ -403,7 +405,7 @@ function store() { if (typeof TR !== 'undefined' && TR.on) return; if (window.mo
 function restore(s) { S.P = JSON.parse(s); lastSnap = s; if (!selL()) S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null; S.t = Math.min(S.t, S.P.dur); renderAll(); store(); }
 function undo() { if (!S.hist.length) return; S.fut.push(lastSnap); restore(S.hist.pop()); }
 function redo() { if (!S.fut.length) return; S.hist.push(lastSnap); restore(S.fut.pop()); }
-function loadProject(P, msg) { S.hist.push(lastSnap); S.fut = []; S.P = P; lastSnap = snap(); S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; renderAll(); store(); if (msg) toast(msg); }
+function loadProject(P, msg) { capDur(P); S.hist.push(lastSnap); S.fut = []; S.P = P; lastSnap = snap(); S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; renderAll(); store(); if (msg) toast(msg); }
 const dirty = () => { S.dirty = true; };
 let toastT = 0; function toast(s) { const e = $('#toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
 
@@ -465,7 +467,7 @@ function updBg() {   // 무대 오른쪽 위 : 바탕 고르기
   $('#bgDot').className = 'bgd bgi-' + S.P.bg; const L = $('#bgList'); L.innerHTML = '';
   BGS.forEach(([k, n]) => L.append(h('button', { class: S.P.bg === k ? 'on' : '', onclick: () => { S.P.bg = k; $('#stage').className = 'stage ' + k; $('#bgPop').hidden = true; updBg(); thumbsLater(); dirty(); } }, h('i', { class: 'bgi-' + k }), n)));
 }
-function setDur(v) { const P = S.P, o = P.dur; v = clamp(+v || 2, .25, 20); P.dur = v; for (const L of P.layers) { if (L.t1 >= o - 1e-6) L.t1 = v; L.t1 = Math.min(L.t1, v); L.t0 = Math.min(L.t0, L.t1 - fr()); if (L.t0 < 0) L.t0 = 0; } S.t = Math.min(S.t, v); commit(); renderTimeline(); dirty(); }
+function setDur(v) { const P = S.P, o = P.dur; v = clamp(+v || 2, .25, MAXD); P.dur = v; for (const L of P.layers) { if (L.t1 >= o - 1e-6) L.t1 = v; L.t1 = Math.min(L.t1, v); L.t0 = Math.min(L.t0, L.t1 - fr()); if (L.t0 < 0) L.t0 = 0; } S.t = Math.min(S.t, v); commit(); renderTimeline(); dirty(); }
 function updCtl() {
   const C = $('#ctl'); C.innerHTML = '';
   C.append(
@@ -474,7 +476,7 @@ function updCtl() {
       h('span', { style: 'display:contents', html: S.play ? '<svg class="i" style="fill:#fff;stroke:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg class="i" style="fill:#fff;stroke:none"><path d="M8 5v14l11-7z"/></svg>' })),
     h('button', { class: 'round' + (S.P.loop ? ' on' : ''), title: S.P.loop ? '계속 반복 (이음매 없이) · 누르면 한 번만' : '한 번만 · 누르면 계속 반복', onclick: () => { S.P.loop = !S.P.loop; commit(); updCtl(); dirty(); } }, ic(S.P.loop ? 'loop' : 'once')),
     h('span', { class: 'tnum', id: 'tnum' }, ''), h('span', { class: 'sp' }));
-  const dur = h('input', { type: 'number', min: .25, max: 20, step: .25, value: S.P.dur }); dur.onchange = () => setDur(dur.value);
+  const dur = h('input', { type: 'number', min: .25, max: MAXD, step: .25, value: S.P.dur }); dur.onchange = () => setDur(dur.value);
   C.append(h('label', {}, '길이', dur, '초'));   // 재생 ¼ · ½ · 1× 단추 뺐어요 (도련 12-18 · 늘 1×)
   updBg(); onTime();
 }
@@ -1142,7 +1144,7 @@ const HO_ = o => mys(Object.assign({ cols: ribOf(RIBQ['🌈']), bw: 50, n: 1, an
 const c16 = f => Array.from({ length: 16 }, (_, i) => +f(i / 15).toFixed(3));
 const fadeIO = u => u < .12 ? u / .12 : u > .7 ? (1 - u) / .3 : 1;
 const BEAR = ['................', '.kkk........kkk.', 'kbbbk......kbbbk', 'kbpbbkkkkkkbbpbk', '.kbbbbbbbbbbbbk.', '.kbbbbbbbbbbbbk.', 'kbbbbbbbbbbbbbbk', 'kbbbkbbbbbbkbbbk', 'kbbbkbbbbbbkbbbk', 'kbbbbbllllbbbbbk', 'kbppbllkkllbppbk', 'kbbbbbllllbbbbbk', '.kbbbbbbbbbbbbk.', '..kbbbbbbbbbbk..', '...kkkkkkkkkk...', '................'];
-function mkEx(fn) { const keep = S.P; S.P = newProject(); try { fn(S.P); return S.P; } finally { S.P = keep; } }
+function mkEx(fn) { const keep = S.P; S.P = newProject(); try { fn(S.P); return capDur(S.P); } finally { S.P = keep; } }
 const EXAMPLES = {   // 이름 + 그 예시 (예시 = EX_DATA · 구경하기가 만든 결과 그대로)
   heart: ['💗 하트 톡', P => Object.assign(P, JSON.parse(JSON.stringify(EX_DATA.heart)))],
   bear: ['🫧 비눗방울 곰돌이', P => Object.assign(P, JSON.parse(JSON.stringify(EX_DATA.bear)))],
@@ -1276,14 +1278,14 @@ window.moApp = {                                                               /
   undo() { undo(); }, redo() { redo(); },
   // 🎬 그림판 모션 레이어 (1822) : load = 그 레이어 모션 열기 · get = 지금 모션 · render = 한 장면 그림 (저장 · 종이 위 모습) · still = 종이에 보일 장면 시각 · list = 왼쪽 모션 스티커 목록
   load(p) { if (typeof TR !== 'undefined' && TR.on) { renderAll(); return; }   // 🎓 구경하는 중 = 연습 작업 그대로 (그림판 다녀와도 · 12-17)
-    let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject();
+    let P = null; try { P = p ? (typeof p === 'string' ? JSON.parse(p) : p) : null; } catch (e) { } if (!P || !fits(P)) P = newProject(); capDur(P);
     S.P = P; lastSnap = snap(); S.hist = []; S.fut = []; S.sel = P.layers.length ? P.layers[P.layers.length - 1].id : null; S.t = 0; S.play = true; S.pathArm = false; S.recArm = false; renderAll(); },
   get() { return snap(); },
-  render(p, t, size, ws, cx, cy) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
+  render(p, t, size, ws, cx, cy) { const c = document.createElement('canvas'); c.width = c.height = size; let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } if (P && typeof p !== 'string') P = JSON.parse(JSON.stringify(P)); capDur(P); if (!P || !P.layers || !P.layers.length) return c;   // ws = 가운데 몇 칸만 (상자) · 없으면 세상 통째
     const off = cx != null, full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size && !off ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;   // cx · cy = 그 자리를 가운데로 (🔍 도안완료 = 닿는 곳만 잘라 굽기 · 12-16)
     const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
     if (c0 !== c) { const q = full * (ws || W) / W, f = full / W; c.getContext('2d').drawImage(c0, (off ? cx * f : full / 2) - q / 2, (off ? cy * f : full / 2) - q / 2, q, q, 0, 0, size, size); } return c; },
-  info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
+  info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: Math.min(+P.dur || 0, MAXD), fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
@@ -1294,7 +1296,7 @@ function init() {
   if (ROOT.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
   let P = null; try { const s = localStorage.getItem('malang_fxlab'); if (s) { const j = JSON.parse(s); if (j && Array.isArray(j.layers)) P = j; } } catch (e) { }
   if (P && !fits(P)) { P = null; setTimeout(() => toast('예전 모양 저장본이라 새로 시작해요 (💾 파일은 그대로예요)'), 400); }
-  S.P = P || newProject(); lastSnap = snap(); S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null;
+  S.P = capDur(P || newProject()); lastSnap = snap(); S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null;
   const EL = $('#exList'); Object.entries(EXAMPLES).forEach(([k, [n]]) => EL.append(h('button', { 'data-ex': k, onclick: () => { $('#exPop').hidden = true; openEx(k); } }, n)));
   $('#bEx').onclick = e => { e.stopPropagation(); $('#exPop').hidden = !$('#exPop').hidden; };
   $('#bBg').onclick = e => { e.stopPropagation(); $('#bgPop').hidden = !$('#bgPop').hidden; };
