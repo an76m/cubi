@@ -2345,21 +2345,58 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge svg')); i.src = svgData(sv); }), 8000);
         const c = mkCv(W, H); c.getContext('2d').drawImage(im, 0, 0, W, H); return c;
     };
+    /* ✏️ 움직이는 층 테두리 = 그 층의 일부로 (도련 12-19 '앱이 그리는 흰 테두리를 구울 때 그림의 일부로 처리하면 되지 않아?') : 층 글을 한 벌 더 써서 흰색으로
+         도형 · 글자 = 흰 칠 + 흰 선 (두께 = 테두리 × 2 + 원래 선 · 둥근 모서리) · 그림 (<image>) = 그 그림 모양 테두리 그림으로 (테두리만큼 넓혀서) · 움직임 (CSS · SVG) 은 그대로 = 테두리가 같이 움직여요 · 진하기도 같이
+         색 · 선 · 필터를 바꾸는 움직임만 빼요 · 정의 (defs · style) 는 빼요 (원래 층 것을 같이 써요) */
+    const BC_SHAPE = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'textPath', 'use']), BC_SKIP = new Set(['defs', 'style', 'filter', 'clipPath', 'mask', 'pattern', 'marker', 'symbol', 'linearGradient', 'radialGradient', 'title', 'desc', 'metadata']);
+    async function borderCopy(part, E) {
+        const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${part}</svg>`, 'image/svg+xml'), root = doc.documentElement;
+        if (!root || root.querySelector('parsererror')) return '';
+        const col = E.c || '#fff', jobs = [];
+        const walk = (el, inNone) => {                                          // inNone = 위 묶음이 칠 없음 (선만 · 그대로 물려받아요)
+            for (const c of [...el.children]) {
+                const t = c.localName;
+                if (BC_SKIP.has(t)) { c.remove(); continue; }
+                if (/^(animate|set|animateColor)$/.test(t) && /^(fill|stroke|stroke-width|stroke-opacity|fill-opacity|filter|color)$/.test(c.getAttribute('attributeName') || '')) { c.remove(); continue; }   // 선 그리기 (stroke-dasharray · dashoffset) 움직임은 그대로 = 테두리도 같이 그려져요
+                c.removeAttribute('filter'); c.removeAttribute('mask');
+                const st0 = c.getAttribute('style') || '', f0 = (c.getAttribute('fill') || (/(?:^|;)\s*fill\s*:\s*([^;!]+)/.exec(st0) || [])[1] || '').trim(), none = f0 ? /^(none|transparent)$/i.test(f0) || /^#([0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(f0) || /rgba\([^)]*,\s*0(\.0*)?\s*\)/i.test(f0) || c.getAttribute('fill-opacity') === '0' : inNone;   // 칠 없음 = none · 투명 색 (#rrggbb00 …)
+                if (BC_SHAPE.has(t)) {
+                    const st = c.getAttribute('style') || '', fa = (c.getAttribute('fill') || (/fill\s*:\s*([^;]+)/.exec(st) || [])[1] || '').trim(), sa = (c.getAttribute('stroke') || (/stroke\s*:\s*([^;]+)/.exec(st) || [])[1] || '').trim();
+                    const sw = sa && sa !== 'none' ? (parseFloat(c.getAttribute('stroke-width') || (/stroke-width\s*:\s*([\d.]+)/.exec(st) || [])[1] || '1') || 1) : (none ? 1 : 0), noFill = none;
+                    c.setAttribute('style', `${st}${st && !/;\s*$/.test(st) ? ';' : ''}fill:${noFill ? 'none' : col}!important;stroke:${col}!important;stroke-width:${n1(sw + E.r * 2)}px!important;stroke-linejoin:round!important;stroke-linecap:round!important;${noFill ? '' : 'stroke-dasharray:none!important;'}fill-opacity:1!important;stroke-opacity:1!important;filter:none!important`);
+                    ['fill', 'stroke', 'stroke-width', 'fill-opacity', 'stroke-opacity'].concat(noFill ? [] : ['stroke-dasharray']).forEach(a => c.removeAttribute(a));
+                } else if (t === 'image') jobs.push(c);
+                walk(c, none);
+            }
+        };
+        walk(root, false);
+        for (const im of jobs) {                                               // 🖼 그림 = 그 모양 테두리 그림 (테두리만큼 넓혀서 · 같은 자리)
+            const href = im.getAttribute('href') || im.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || ''; if (!href) { im.remove(); continue; }
+            try {
+                const g = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bc img')); i.src = href; }), 8000);
+                const w = parseFloat(im.getAttribute('width')) || g.naturalWidth, h = parseFloat(im.getAttribute('height')) || g.naturalHeight, x = parseFloat(im.getAttribute('x')) || 0, y = parseFloat(im.getAttribute('y')) || 0;
+                const su = g.naturalWidth / Math.max(1e-6, w), pp = Math.ceil(E.r * su) + 1, W = g.naturalWidth + pp * 2, H = g.naturalHeight + pp * 2, cv = mkCv(W, H); cv.getContext('2d').drawImage(g, pp, pp);
+                const pu = pp / su; im.setAttribute('href', await cvBest(edgeOf(cv, 0, 0, W, H, E.r, col, false, su))); im.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+                im.setAttribute('x', n1(x - pu)); im.setAttribute('y', n1(y - pu)); im.setAttribute('width', n1(w + pu * 2)); im.setAttribute('height', n1(h + pu * 2));
+            } catch (e) { im.remove(); }
+        }
+        const xs = new XMLSerializer(); return [...root.childNodes].map(n => xs.serializeToString(n)).join('').replace(/ xmlns(:xlink)?="[^"]*"/g, '');
+    }
     async function edgeArt(parts, MOV, LIVE, D, K, vb, E) {                     // → 그림 svg 글 전체 (테두리 포함 · 필터 없음) · 못 하면 null (그대로 필터)
         const [vx, vy, vw, vh] = vb, mv = new Map(MOV.map(m => [m.i, m])), lv = new Set(LIVE);
-        if (!MOV.length) {                                                      // 🌀 CSS · SVG 움직임만 = 첫 장면 테두리 한 장 (아래) + 그림 그대로
-            const sc = Math.min(2, 2048 / Math.max(vw, vh, 1)), W = Math.max(1, Math.round(vw * sc)), H = Math.max(1, Math.round(vh * sc));
-            const c = await svgCv(parts.join(''), D, K, vb, W, H);
-            return `<image x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" href="${await cvBest(edgeOf(c, 0, 0, W, H, E.r, E.c, E.sh, sc))}"/>` + parts.join('');
+        const liveB = (await Promise.all(LIVE.map(i => borderCopy(parts[i], E).catch(() => '')))).join('');   // ✏️ 움직이는 CSS · SVG 층 테두리 = 그 층의 일부로 (같이 움직여요 · 맨 아래에 모아서)
+        if (!MOV.length) {                                                      // 🌀 CSS · SVG 움직임만 = 안 움직이는 층 테두리 한 장 + 움직이는 층 테두리 (같이 움직여요) → 그 위에 그림 그대로
+            const still = parts.filter((p, i) => !lv.has(i)); let base = '';
+            if (still.length) { const sc = Math.min(2, 2048 / Math.max(vw, vh, 1)), W = Math.max(1, Math.round(vw * sc)), H = Math.max(1, Math.round(vh * sc)), c = await svgCv(still.join(''), D, K, vb, W, H); base = `<image x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" href="${await cvBest(edgeOf(c, 0, 0, W, H, E.r, E.c, E.sh, sc))}"/>`; }
+            return base + liveB + parts.join('');
         }
         /* 🎬 모션이 있으면 = 스티커 전체를 장면마다 한 장으로 (안 움직이는 층 · 모션 층을 층 순서대로 + 테두리 아래) → 그림 띠 하나만 넘겨요 (도련 12-19 'A 처럼' · 두 장이 따로 넘어가면 사파리에서 잘리고 끊겨 보였어요)
-             장면 = 초당 12장 · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리만 첫 장면 모양으로 같이) */
+             장면 = 초당 12장 · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리 = 그 층의 일부로 맨 아래 · borderCopy) */
         const N = Math.max(...MOV.map(m => m.B.n)), dur = Math.max(...MOV.map(m => m.B.dur));   // 모션 장 수 = 길이 × 12 라서 가장 긴 것 기준
         const s = Math.min(360 / Math.max(vw, vh, 1), 16000 / (N * Math.max(vw, 1)), 4), W = Math.max(8, Math.round(vw * s)), H = Math.max(8, Math.round(vh * s));
         const order = []; let seg = [];                                         // 층 순서 : 안 움직이는 층 묶음 · 모션 · (CSS · SVG 움직임 = 그림에선 빼요)
         parts.forEach((p, i) => { if (mv.has(i)) { if (seg.length) order.push({ c: seg }); seg = []; order.push({ m: mv.get(i) }); } else if (!lv.has(i)) seg.push(p); }); if (seg.length) order.push({ c: seg });
         for (const o of order) if (o.c) o.cv = await svgCv(o.c.join(''), D, K, vb, W, H);
-        const live = LIVE.length ? await svgCv(LIVE.map(i => parts[i]).join(''), D, K, vb, W, H) : null;
         for (const o of order) if (o.m) o.im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge strip')); i.src = o.m.B.u; }), 8000);
         const strip = mkCv(W * N, H), sg = strip.getContext('2d'), fr = mkCv(W, H), fg = fr.getContext('2d');
         for (let f = 0; f < N; f++) {
@@ -2368,11 +2405,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 if (o.cv) { fg.drawImage(o.cv, 0, 0); continue; }
                 const B = o.m.B, [x, y, s2] = B.rect, k = Math.floor(f * B.n / N * (dur / B.dur)) % B.n; fg.globalAlpha = o.m.op; fg.drawImage(o.im, k * B.fs, 0, B.fs, B.fs, (x - vx) * s, (y - vy) * s, s2 * s, s2 * s); fg.globalAlpha = 1;
             }
-            let mask = fr; if (live) { mask = mkCv(W, H); const mg = mask.getContext('2d'); mg.drawImage(fr, 0, 0); mg.drawImage(live, 0, 0); }
-            sg.drawImage(edgeOf(mask, 0, 0, W, H, E.r, E.c, E.sh, s), f * W, 0); sg.drawImage(fr, f * W, 0);
+            sg.drawImage(edgeOf(fr, 0, 0, W, H, E.r, E.c, E.sh, s), f * W, 0); sg.drawImage(fr, f * W, 0);
         }
         const id = 'edg' + Math.random().toString(36).slice(2, 7); K.push(`@keyframes ${id}{to{transform:translateX(${-N * W}px)}}`);
-        return `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${N * W}" height="${H}" href="${await cvBest(strip)}" style="animation:${id} ${n1(dur * 1000) / 1000}s steps(${N}) infinite"/></svg>` + LIVE.map(i => parts[i]).join('');
+        return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${N * W}" height="${H}" href="${await cvBest(strip)}" style="animation:${id} ${n1(dur * 1000) / 1000}s steps(${N}) infinite"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
     async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;
