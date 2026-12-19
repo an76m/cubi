@@ -472,7 +472,27 @@
             { c: eye('vec'), say: '👁 벡터 레이어는 숨겨요 · 둥실 완성!' }] },
     ];
     TOUR.forEach(x => { for (let i = (x.s || []).length - 1; i >= 0; i--) { const st = x.s[i], m = st && typeof st.c === 'string' && /data-m="(css|svg)"/.exec(st.c); if (m) x.s.splice(i + 1, 0, { c: `#tbWsR [data-l="${m[1]}"]`, say: m[1] === 'css' ? '＋ CSS 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ SVG 레이어를 만들어요 (오른쪽 레이어 칸)' }); } });   // 🧵 레이어는 미리 안 만들어요 (도련 12-15 · 1831) → 예시도 ＋ 로 만들어요
-    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기' };
+    /* 💠 도형 예시 (도련 12-20 '따라 보기는 위 예시에서 · 마우스가 부드럽게 움직이며') : 자료 = ShapeKit.REC 하나 (미리보기 js/padtourview.js 도 같은 자료)
+       부품 서랍 → 부품 → 합치기 · 고르기 · 막대 → 종이 위 색 점 손잡이 끌기 (window.ppShpTour.h = 손잡이 자리) */
+    const SHC = c => `#ppTools [data-shc="${c}"]`, SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
+    function shpSteps(R) {
+        const K = window.ShapeKit, out = [{ c: M('shp'), say: '💠 도형 = 원리 부품을 쌓아요' }, { c: '#tbWsR [data-l="shp"]', say: '＋ 도형 레이어를 만들어요 (오른쪽 레이어 칸)' }], cp = o => JSON.parse(JSON.stringify(o));
+        let col = null, first = true, last = null, cur = null;
+        R.s.forEach(([t, v, say, hand]) => {
+            if (t === 'new') { if (!first) out.push({ c: '#ppOpt [data-shnew]', say: '＋ 새 도형' }); first = false; col = v; return; }
+            let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { const p = K.P[t]; out.push({ c: SHC(p.cat), say: '' }, { c: SHT(t), say }); base = cp(p.d); if (col) { out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
+            const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;
+            (hand || []).forEach(id => { const h = (p.hd ? p.hd(tgt) : []).find(q => q.id === id); if (!h) return; const tmp = cp(base); h.set(tmp, h.p); Object.keys(tmp).forEach(k => { if (tmp[k] !== base[k]) cov.add(k); }); });
+            if (v.mode) out.push({ c: `#ppProp .pp-shcard.on [data-shm="${v.mode}"]`, say: v.mode === '－ 빼기' ? '－ 빼기 = 앞 모양에서 덜어내요' : v.mode === '∩ 겹친 곳' ? '∩ 겹친 곳만 남겨요' : '' });
+            (p.sel || []).forEach(([k]) => { if (v[k] != null) out.push({ c: `#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`, say: '' }); });
+            Object.keys(v).forEach(k => { if (k === 'mode' || cov.has(k) || (p.sel || []).some(q => q[0] === k)) return; if (k !== 'sk' && !p.f.some(f => f[0] === k)) return; out.push({ v: SHK(k), val: v[k], say: k === 'sk' ? '🫧 말랑을 올리면 말랑하게 붙어요' : '' }); });
+            (hand || []).forEach(id => out.push({ drag: () => { const T = window.ppShpTour; return T ? [T.h(id), T.h(id, tgt)] : [[.5, .5], [.5, .5]]; }, say: '👆 종이 위 색 점을 끌어요' }));
+        });
+        out.push({ c: '#ppProp .pp-shcard.on .pp-shhd', opt: 1, say: '완성! 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
+        return out;
+    }
+    if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: 'shp', lv: R.lv, e: R.e, k: 'shp-' + R.k, n: R.n, d: R.d, s: shpSteps(R) }));
+    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 도형' };
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
@@ -531,7 +551,7 @@
             const o = Object.assign({ bubbles: true, pointerId: 78, pointerType: 'mouse', button: 0, isPrimary: true }, q); el.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ buttons: 1 }, o))); el.dispatchEvent(new PointerEvent('pointerup', Object.assign({ buttons: 0 }, o))); window.dispatchEvent(new PointerEvent('pointerup', Object.assign({ buttons: 0 }, o))); }
         else if (s.drag) { const st = $('#ppStage'), cv = $('#ppCv'); if (!st || !cv) return true; const r = cv.getBoundingClientRect(), pt = ([fx, fy]) => ({ clientX: r.left + r.width * fx, clientY: r.top + r.height * fy }), DR = typeof s.drag === 'function' ? s.drag() : s.drag;
             const ev = (k, q) => st.dispatchEvent(new PointerEvent(k, Object.assign({ bubbles: true, pointerId: 77, pointerType: 'mouse', button: 0, buttons: k === 'pointerup' ? 0 : 1, isPrimary: true }, q)));
-            const c = $('#ptCur'), A = pt(DR[0]), B = pt(DR[DR.length - 1]); c.style.transitionDuration = (T.fast ? 0 : 500 / T.speed) + 'ms'; c.style.left = A.clientX + 'px'; c.style.top = A.clientY + 'px'; await wait(550);
+            const c = $('#ptCur'), A = pt(DR[0]), B = pt(DR[DR.length - 1]); c.style.transitionDuration = (T.fast ? 0 : 500 / T.speed) + 'ms'; c.style.left = A.clientX + 'px'; c.style.top = A.clientY + 'px'; const bb = $('#ptBub'); if (bb) { bb.style.left = Math.min(innerWidth - 300, A.clientX + 24) + 'px'; bb.style.top = Math.max(8, A.clientY + 26) + 'px'; } await wait(550);   // 💬 말풍선도 끄는 곳 옆으로 (12-20)
             ev('pointerdown', A); const n = T.fast ? 2 : 16; c.style.transitionDuration = '0ms';
             if (DR.length > 2) { for (const f of DR.slice(1)) { const q = pt(f); ev('pointermove', q); c.style.left = q.clientX + 'px'; c.style.top = q.clientY + 'px'; if (T.fast) await new Promise(r => requestAnimationFrame(r)); else await wait(25); } }   /* 그림판은 한 화면에 한 번만 받아요 (빠르게도 한 점씩) */   // 〰️ 길 따라 (점 여러 개)
             else for (let k = 1; k <= n; k++) { const q = { clientX: A.clientX + (B.clientX - A.clientX) * k / n, clientY: A.clientY + (B.clientY - A.clientY) * k / n }; ev('pointermove', q); c.style.left = q.clientX + 'px'; c.style.top = q.clientY + 'px'; await wait(30); }
@@ -565,7 +585,7 @@
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
     const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
-    const UN = { px: '✏️ 픽셀', vec: '✒️ 벡터', css: '🧩 CSS', svg: '🌀 SVG' };
+    const UN = { px: '✏️ 픽셀', vec: '✒️ 벡터', shp: '💠 도형', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
     const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';

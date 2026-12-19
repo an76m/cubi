@@ -595,30 +595,61 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-dpv-bgs button.on { border-color: #e88fb0; background: #ffe9f1; color: #c2457a; }
 .pp-dpv-warn { margin: 12px auto 0; text-align: center; font-size: 15px; font-weight: 900; color: #c2457a; background: #ffeef4; border-radius: 12px; padding: 8px 12px; }
 
-/* 💠 도형 (도련 12-20 · js/padpaint.js shp* · 계산 = js/shapekit.js) : 왼쪽 = 부품 서랍 · 오른쪽 = 쌓은 차례 */
-.pp-shcats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
-.pp-shcats button { height: auto !important; flex-direction: row !important; font-size: 11px !important; font-weight: 800; padding: 3px 8px !important; border-radius: 999px !important; }
-.pp-shi { font-style: normal; font-size: 17px; line-height: 1; }
-.pp-shlist { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 6px; }
-.pp-shlist button { display: flex; align-items: center; gap: 6px; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4438; background: #fff; border: 2px solid #f1d3dd; border-radius: 10px; padding: 4px 8px; cursor: pointer; text-align: left; }
-.pp-shlist button.on { border-color: #ee86ac; background: #fff0f6; }
-.pp-shlist i { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #0002; flex: none; }
-.pp-shtour { margin-top: 4px; }
-.pp-shst { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-.pp-shcard { border: 2px solid #f1d3dd; border-radius: 12px; background: #fff; }
-.pp-shcard.on { border-color: #ee86ac; background: #fff8fb; }
-.pp-shcard.off { opacity: .5; }
-.pp-shhd { display: flex; align-items: center; gap: 5px; padding: 5px 7px; cursor: pointer; font-size: 12px; font-weight: 800; color: #6b4438; }
-.pp-shhd .no { width: 18px; height: 18px; border-radius: 50%; background: #fbe4ec; color: #b4537a; font-size: 10.5px; display: flex; align-items: center; justify-content: center; flex: none; }
-.pp-shhd .nm { flex: 1; line-height: 1.25; }
-.pp-shhd .nm small { display: block; font-size: 10px; font-weight: 600; color: #a07f8b; }
-.pp-shhd [data-sta] { color: #a07f8b; padding: 0 2px; }
-.pp-shbd { padding: 2px 9px 8px; display: flex; flex-direction: column; gap: 5px; }
+/* 💠 도형 (도련 12-20 · js/padpaint.js shp* · 계산 = js/shapekit.js) : 왼쪽 = 부품 서랍 (서랍 탭 + 아이콘 칸 · 벡터 도구와 같은 모양) + 이 레이어 도형 · 오른쪽 = 쌓은 차례 카드 · 종이 = 색 점 손잡이 */
+.tag.sh { background: #e6f7f1; color: #2e8a6a; }
+#tbWs.tb-paint .pp-lyb [data-l="shp"] { border-color: #7fd3b6; color: #2e7a5f; }
+.pp-shcats { grid-column: 1 / -1; display: flex; gap: 3px; padding: 3px; margin-bottom: 4px; background: #fff5f8; border: 2px solid #f6dce5; border-radius: 14px; }
+.pp-tools .pp-shcats button { flex: 1 1 0; min-width: 0; height: 28px !important; border: 0 !important; border-radius: 10px !important; background: transparent !important; font: inherit; font-size: 11.5px !important; font-weight: 800; color: #a07f8b; display: flex; flex-direction: row !important; align-items: center; justify-content: center; gap: 3px; padding: 0 !important; white-space: nowrap; }
+.pp-tools .pp-shcats button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex: none; background: currentColor; opacity: .55; }
+.pp-tools .pp-shcats button.pk { --c: #d9708f; } .pp-tools .pp-shcats button.sk { --c: #4f97c4; } .pp-tools .pp-shcats button.lv { --c: #8f7ad6; } .pp-tools .pp-shcats button.yl { --c: #c9962b; } .pp-tools .pp-shcats button.pc { --c: #d98a5f; }
+.pp-tools .pp-shcats button.on { background: #fff !important; color: var(--c); box-shadow: 0 1px 4px rgba(180, 83, 122, .18); }
+.pp-tools .pp-shcats button.on::before { opacity: 1; }
+#tbWs.tb-paint .pp-tools > button[data-shp] { height: 58px; gap: 2px; }
+#tbWs.tb-paint .pp-tools > button[data-shp]:hover { border-color: #f3b8cc; transform: translateY(-1px); }
+#tbWs.tb-paint .pp-tools > button[data-shp]:active { transform: scale(.94); }
+.pp-tools > button[data-shp] .pp-ti { width: 30px; height: 30px; }
+.pp-shnote { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 11px; line-height: 1.45; color: #a07f8b; }
+.pp-shlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 4px; }
+.pp-shlist > button { display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 5px 2px 4px; cursor: pointer; color: #6b4438; }
+.pp-shlist > button.on { border-color: #ee86ac; background: #fff0f5; }
+.pp-shlist .th { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
+.pp-shlist .th svg { width: 40px; height: 40px; }
+.pp-shlist b { font-size: 11px; } .pp-shlist small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
+.pp-shlist .pp-hint { grid-column: 1 / -1; }
+.pp-shnew { display: flex; gap: 6px; }
+.pp-shnew button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 8px 0; border-radius: 14px; border: 2px dashed #ee86ac; background: #fff; color: #b4537a; cursor: pointer; }
+.pp-shnew [data-shdice] { border-color: #b79be6; color: #6a4fa8; border-style: solid; background: #f6f1ff; }
+.pp-shkey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.pp-shkey span { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; } .pp-shkey em { font-style: normal; width: 100%; }
+.pp-shkey i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0001; }
+.pp-shkey i.y { background: #ffd23f; } .pp-shkey i.g { background: #5fcfa8; } .pp-shkey i.b { background: #6fb8f2; } .pp-shkey i.p { background: #ff8fb8; }
+.pp-shhow { background: #fff8fb; border: 2px dashed #f3c4d4; border-radius: 16px; padding: 12px 14px; font-size: 12.5px; color: #6b4438; line-height: 1.6; }
+.pp-shhow ol { margin: 6px 0; padding-left: 18px; } .pp-shhow p { margin: 0; color: #a07f8b; font-size: 11.5px; }
+.pp-shst { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.pp-shcard { border: 2px solid #f6dce5; border-radius: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.pp-shcard.on { border-color: #ee86ac; box-shadow: 0 3px 10px rgba(238, 134, 172, .18); }
+.pp-shcard.off .pp-shhd > .pp-ti, .pp-shcard.off .pp-shhd .nm { opacity: .4; }
+.pp-shhd { display: flex; align-items: center; gap: 7px; padding: 6px 6px 6px 7px; cursor: pointer; }
+.pp-shhd .pp-ti { width: 28px; height: 28px; }
+.pp-shhd .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.pp-shhd .nm b { font-size: 12.5px; color: #6b4438; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-shhd .nm small { font-size: 10px; color: #a07f8b; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-shhd .lv { font-style: normal; font-size: 9px; font-weight: 800; padding: 0 5px; border-radius: 6px; margin-right: 4px; }
+.lv.초 { background: #fff3cf; color: #a07a12; } .lv.중 { background: #e1f1fb; color: #2f6f9a; } .lv.고 { background: #ece5fb; color: #6a4fa8; } .lv.대 { background: #fde3ec; color: #b4537a; }
+.pp-shhd .bt { display: flex; gap: 1px; }
+.pp-shhd .bt button { width: 22px; height: 22px; border: 0; border-radius: 7px; background: transparent; font-size: 11px; color: #b89aa6; cursor: pointer; padding: 0; }
+.pp-shhd .bt button:hover { background: #fff0f5; color: #b4537a; }
+.pp-shbd { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.pp-shm { margin: 0; font-size: 11px; line-height: 1.5; color: #6a4fa8; background: #f6f1ff; border-radius: 10px; padding: 5px 8px; }
+.pp-shseg { display: flex; padding: 3px; gap: 3px; background: #fff5f8; border-radius: 12px; border: 2px solid #f6dce5; }
+.pp-shseg button { flex: 1; font: inherit; font-size: 11.5px; font-weight: 800; border: 0; border-radius: 9px; padding: 5px 0; background: transparent; color: #a07f8b; cursor: pointer; }
+.pp-shseg button.on { background: #fff; color: #b4537a; box-shadow: 0 1px 4px rgba(180, 83, 122, .18); }
 .pp-shsub { font-size: 11px; font-weight: 800; color: #a07f8b; }
-.pp-shsl { display: flex; flex-direction: column; gap: 1px; font-size: 11px; font-weight: 800; color: #8a6a76; }
-.pp-shsl span { display: flex; justify-content: space-between; }
-.pp-shsl b { color: #6b4438; }
-.pp-shsl input { width: 100%; accent-color: #e88fb0; margin: 0; }
-.pp-shcol { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 6px; }
-.pp-shcol i { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
+.pp-shsel button.on { background: #fff0f5 !important; border-color: #ee86ac !important; color: #b4537a; }
+#tbWs.tb-paint .pp-shsl, .pp-shsl { grid-template-columns: 84px 1fr 40px; white-space: nowrap; }
+.pp-shfoot { display: flex; gap: 6px; margin-top: 2px; }
+.pp-shfoot button { flex: 1; font: inherit; font-size: 11px; font-weight: 800; padding: 5px 0; border-radius: 10px; border: 1.5px solid #e6dbf7; background: #f8f4ff; color: #6a4fa8; cursor: pointer; }
+.pp-shfoot [data-shrs] { border-color: #f1d3dd; background: #fff; color: #a07f8b; }
+.pp-shcol { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.pp-shcol i { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
 .pp-shcol i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }

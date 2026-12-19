@@ -58,5 +58,15 @@
         bubblebear: `<svg width="104" height="104" viewBox="0 0 300 300"><defs><radialGradient id="ptv-bb-g" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#dff1ff" stop-opacity=".2"/><stop offset="1" stop-color="#ffc4dc" stop-opacity=".65"/></radialGradient><linearGradient id="ptv-bb-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c8"/><stop offset=".35" stop-color="#fff2a8"/><stop offset=".65" stop-color="#a8e6cf"/><stop offset="1" stop-color="#a9c9ff"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="2s" repeatCount="indefinite"/></linearGradient></defs>
 <g><animateTransform attributeName="transform" type="translate" values="0 8;0 -8;0 8" dur="2s" repeatCount="indefinite"/><g transform="translate(60 56) scale(.6)"><circle cx='104' cy='104' r='26' fill='#d9a77c' stroke='#6b4438' stroke-width='5'/><circle cx='196' cy='104' r='26' fill='#d9a77c' stroke='#6b4438' stroke-width='5'/><ellipse cx='150' cy='158' rx='74' ry='66' fill='#d9a77c' stroke='#6b4438' stroke-width='5'/><ellipse cx='150' cy='178' rx='30' ry='22' fill='#f3e0cc'/><ellipse cx='150' cy='168' rx='10' ry='7' fill='#6b4438'/><circle cx='122' cy='146' r='7' fill='#6b4438'/><circle cx='178' cy='146' r='7' fill='#6b4438'/></g><circle cx="150" cy="150" r="112" fill="url(#ptv-bb-g)" stroke="url(#ptv-bb-r)" stroke-width="8"/><ellipse cx="108" cy="92" rx="20" ry="11" fill="#fff" opacity=".9" transform="rotate(-35 108 92)"/></g></svg>`,
     };
-    window.PT_VIEW = { get: k => V[k] || '', keys: () => Object.keys(V) };
+    /* 💠 도형 예시 = ShapeKit.REC 를 그대로 계산해서 그려요 (도련 12-20 · 예시 걸음과 같은 자료 · 한 번 그리면 기억) */
+    const SHV = {};
+    function shpView(k) {
+        if (SHV[k] != null) return SHV[k]; const K = window.ShapeKit, R = K && K.REC.find(r => 'shp-' + r.k === k); if (!R) return '';
+        const G = []; let g = null, last = null;
+        R.s.forEach(([t, v]) => { if (t === 'new') { g = { c: v, steps: [] }; G.push(g); return; } if (t === 'set') { Object.assign(last.v, v); return; } const st = K.newStep(t, g.steps.some(q => K.P[q.t].prim)); Object.assign(st.v, v); g.steps.push(st); last = st; });
+        const d = G.map(g => { K.fixModes(g.steps); const F = K.compile(g.steps); if (!F) return ''; const L = K.loops(F, -150, -150, 150, 150, 3.2);
+            return `<path fill="${g.c}" fill-rule="evenodd" stroke="${g.c === '#ffffff' ? '#d8c3cc' : 'none'}" stroke-width="2" d="${L.map(l => 'M' + l.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('')}"/>`; }).join('');
+        return SHV[k] = `<svg width="104" height="104" viewBox="-150 -150 300 300">${d}</svg>`;
+    }
+    window.PT_VIEW = { get: k => String(k).startsWith('shp-') ? shpView(k) : V[k] || '', keys: () => Object.keys(V) };
 })();
