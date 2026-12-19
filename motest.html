@@ -106,7 +106,7 @@ function borderStrip(B) {                                                       
     let u = ''; try { u = c.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/png'); ok(u);
   }; st.onerror = () => ok(B.u); });
 }
-/* ⑤ 새 도안완료 방식 (js/padpaint.js edgeArt 와 같아요 · 도련 12-19) = 테두리를 장면마다 따로 구운 띠 (칸을 테두리만큼 넓혀서) + 그림 띠 · 필터 없음 */
+/* ⑤ 새 도안완료 방식 (js/padpaint.js edgeArt 와 같아요 · 도련 12-19 'A 처럼') = 장면마다 테두리 + 그림을 한 장으로 · 그림 띠 하나 · 필터 없음 */
     function edgeOf(src, sx, sy, w, h, r, col, sh, k) {                        // src 의 (sx, sy, w, h) 칸 모양 → 테두리 (+그림자) 만 그린 캔버스 (k = 그림 px / 종이 px)
     const c = mkCv(w, h), g = c.getContext('2d'); g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
     const im = g.getImageData(0, 0, w, h), a = im.data, N = w * h, d = new Float32Array(N), BIG = 1e9;
@@ -118,22 +118,19 @@ function borderStrip(B) {                                                       
     g.putImageData(im, 0, 0); if (!sh) return c;
     const o2 = mkCv(w, h), g2 = o2.getContext('2d'); g2.shadowColor = 'rgba(61,53,82,.35)'; g2.shadowOffsetY = 5 * k; g2.shadowBlur = 10 * k; g2.drawImage(c, 0, 0); return o2;   // 🔲 다이컷 그림자 (필터 feDropShadow dy 5 · 흐림 5 와 같게)
 }
-function newWay(B) {
+function newWay(B) {                                                             // = js/padpaint.js edgeArt (모션만 있는 씰) : 스티커 칸 (테두리 자리까지) 을 장면마다 한 장 = 테두리 아래 + 그림 → 그림 띠 하나
   if (B.nw) return B.nw;
   return B.nw = new Promise(ok => { const st = new Image(); st.onload = () => {
-    const [x, y, s2] = B.rect, k = B.fs / s2, pad = Math.ceil(SEAL_R * k) + 1, f2 = B.fs + pad * 2, pp = pad / k;
-    const big = mkCv(f2 * B.n, f2), bg = big.getContext('2d'); for (let i = 0; i < B.n; i++) bg.drawImage(st, i * B.fs, 0, B.fs, B.fs, i * f2 + pad, pad, B.fs, B.fs);
-    const strip = mkCv(f2 * B.n, f2), sg = strip.getContext('2d'); for (let i = 0; i < B.n; i++) sg.drawImage(edgeOf(big, i * f2, 0, f2, f2, SEAL_R, '#fff', false, k), i * f2, 0);
-    let eu = ''; try { eu = strip.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(eu)) eu = strip.toDataURL('image/png');
-    ok({ eu, f2, pp });
+    const [x, y, s2] = B.rect, pad = SEAL_R + 2, vw = s2 + pad * 2, sc = Math.min(360 / vw, 16000 / (B.n * vw), 4), W = Math.max(8, Math.round(vw * sc));
+    const strip = mkCv(W * B.n, W), sg = strip.getContext('2d'), fr = mkCv(W, W), fg = fr.getContext('2d');
+    for (let i = 0; i < B.n; i++) { fg.clearRect(0, 0, W, W); fg.drawImage(st, i * B.fs, 0, B.fs, B.fs, pad * sc, pad * sc, s2 * sc, s2 * sc); sg.drawImage(edgeOf(fr, 0, 0, W, W, SEAL_R, '#fff', false, sc), i * W, 0); sg.drawImage(fr, i * W, 0); }
+    let u = ''; try { u = strip.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(u)) u = strip.toDataURL('image/png');
+    ok({ u, W, vb: [x - pad, y - pad, vw, vw] });
   }; st.src = B.u; });
 }
 async function newSvg(B, id) {
-  const E = await newWay(B), [x, y, s2] = B.rect, pad = SEAL_R + 2, vb = [x - pad, y - pad, s2 + pad * 2, s2 + pad * 2].map(n1), d = n1(B.dur * 1000) / 1000;
-  const K = `@keyframes ${id}{to{transform:translateX(${-B.n * B.fs}px)}}@keyframes ${id}e{to{transform:translateX(${-B.n * E.f2}px)}}`;
-  const ed = `<svg x="${n1(x - E.pp)}" y="${n1(y - E.pp)}" width="${n1(s2 + E.pp * 2)}" height="${n1(s2 + E.pp * 2)}" viewBox="0 0 ${E.f2} ${E.f2}" overflow="hidden"><image x="0" y="0" width="${B.n * E.f2}" height="${E.f2}" href="${E.eu}" style="animation:${id}e ${d}s steps(${B.n}) infinite"/></svg>`;
-  const art = `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${B.n * B.fs}" height="${B.fs}" href="${B.u}" style="animation:${id} ${d}s steps(${B.n}) infinite"/></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}"><style>${K}</style>${ed}${art}</svg>`);
+  const E = await newWay(B), vb = E.vb.map(n1), d = n1(B.dur * 1000) / 1000;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}"><style>@keyframes ${id}{to{transform:translateX(${-B.n * E.W}px)}}</style><svg x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" viewBox="0 0 ${E.W} ${E.W}" overflow="hidden"><image x="0" y="0" width="${B.n * E.W}" height="${E.W}" href="${E.u}" style="animation:${id} ${d}s steps(${B.n}) infinite"/></svg></svg>`);
 }
 const WAYS = [
   ['① 지금 방식 (SVG · 씰 테두리 필터)', async (B, id) => { const im = new Image(); im.src = svgOf(B, id, true); return im; }],
@@ -143,7 +140,7 @@ const WAYS = [
     const d = document.createElement('div'), im = new Image(); d.style.cssText = `overflow:hidden;width:${STK}px;height:${STK}px`;
     im.src = await borderStrip(B); im.style.cssText = `display:block;height:${STK}px;width:${STK * B.n}px;max-width:none;animation:${id} ${B.dur}s steps(${B.n}) infinite`;
     const k = document.createElement('style'); k.textContent = `@keyframes ${id}{to{transform:translateX(${-STK * B.n}px)}}`; d.appendChild(k); d.appendChild(im); return d; }],
-  ['⑤ 새 도안완료 방식 (테두리 띠 따로 · 필터 없음)', async (B, id) => { const im = new Image(); im.src = await newSvg(B, id); return im; }]
+  ['⑤ 새 도안완료 방식 (테두리 · 그림 한 장 · 필터 없음)', async (B, id) => { const im = new Image(); im.src = await newSvg(B, id); return im; }]
 ];
 async function fpsRun(say) {
   const box = $('many'), list = $('list'), R = [];
@@ -177,7 +174,7 @@ $('go').onclick = async () => {
       const ms = Math.round(performance.now() - t0);
       if (!B) { card.innerHTML += `<div class="bad">❌ 굽지 못했어요 ${err}</div>`; cards.push(`${i + 1}. ${nm} : ❌ 굽지 못함 ${err}`); continue; }
       BAKED.push(B);
-      const u1 = svgOf(B, 'a' + i, false), u2 = await newSvg(B, 'n' + i);   // 👀 보이는 것 = 지금 그림판 도안완료 결과 (테두리 띠 따로 · 1926)
+      const u1 = svgOf(B, 'a' + i, false), u2 = await newSvg(B, 'n' + i);   // 👀 보이는 것 = 지금 그림판 도안완료 결과 (테두리 · 그림 한 장 · 1928)
       card.dataset.i = i + 1; card.dataset.nm = nm;
       card.innerHTML += `<div class="row"><figure><canvas width="140" height="140"></canvas>멈춘 그림 (기준)</figure><figure><img src="${u1}" width="140" height="140">A. 움직이는 스티커</figure><figure><img src="${u2}" width="140" height="140">B. 씰 테두리</figure></div>
         <div class="row"><figure><img src="${u2}" width="280" height="280">C. 크게 (280)</figure><figure><img src="${u2}" width="64" height="64">D. 작게 (64)</figure></div>
@@ -207,7 +204,7 @@ $('list').addEventListener('click', e => { const b = e.target.closest('[data-eye
 async function eyeSend(allOk) {
   const C = [...document.querySelectorAll('#list .card[data-i]')], bad = C.map(c => [c, [...c.querySelectorAll('[data-eye].on')].map(b => b.textContent)]).filter(([, L]) => L.length);
   if (!allOk && !bad.length) { $('eyeSt').innerHTML = '<span class="warn">이상한 것을 눌러 주세요 · 다 괜찮으면 ✅ 다 잘 움직여요</span>'; return; }
-  const text = ['👀 모션 눈으로 확인 (motest.html)', `때 : ${new Date().toLocaleString('ko-KR')}`, `기기 : 사파리 ${sv} · 배율 ${devicePixelRatio} · 창 ${innerWidth}×${innerHeight}`, '보인 것 = A 필터 없음 · B · C · D = 지금 그림판 도안완료 방식 (테두리 띠 따로)', '',
+  const text = ['👀 모션 눈으로 확인 (motest.html)', `때 : ${new Date().toLocaleString('ko-KR')}`, `기기 : 사파리 ${sv} · 배율 ${devicePixelRatio} · 창 ${innerWidth}×${innerHeight}`, '보인 것 = A 필터 없음 · B · C · D = 지금 그림판 도안완료 방식 (테두리 · 그림 한 장 · 1928)', '',
     allOk && !bad.length ? `✅ ${C.length}개 모두 잘 움직여요` : `⚠ 이상한 것 ${bad.length} / ${C.length}개`, ...bad.map(([c, L]) => `  ${c.dataset.i}. ${c.dataset.nm} : ${L.join(' · ')}`), ...(ERRS.length ? ['', '오류 :', ...ERRS.map(e => '  ' + e)] : [])].join('\n');
   $('eyeAll').disabled = $('eyeSend').disabled = true; $('eyeSt').textContent = '보내는 중…';
   const r = await send(text); $('eyeAll').disabled = $('eyeSend').disabled = false; $('rep').textContent += '\n\n' + text;

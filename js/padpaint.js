@@ -2340,46 +2340,60 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         g.putImageData(im, 0, 0); if (!sh) return c;
         const o2 = mkCv(w, h), g2 = o2.getContext('2d'); g2.shadowColor = 'rgba(61,53,82,.35)'; g2.shadowOffsetY = 5 * k; g2.shadowBlur = 10 * k; g2.drawImage(c, 0, 0); return o2;   // 🔲 다이컷 그림자 (필터 feDropShadow dy 5 · 흐림 5 와 같게)
     }
-    async function edgeArt(parts, MOV, D, K, vb, E) {                           // → 테두리 svg 글 (① + ②) · 못 하면 null (그대로 필터)
-        const [vx, vy, vw, vh] = vb, sc = Math.min(2, 2048 / Math.max(vw, vh, 1)), W = Math.max(1, Math.round(vw * sc)), H = Math.max(1, Math.round(vh * sc)), mv = new Set(MOV.map(m => m.i));
-        let out = '';
-        const still = parts.filter((p, i) => !mv.has(i));
-        if (still.length) {                                                     // ① 안 움직이는 층 (움직임 멈춘 첫 장면) → 그림 한 장 → 테두리
-            const sv = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${vx} ${vy} ${vw} ${vh}"><style>${K.join('')}*{animation:none!important}</style>${D.defs.length ? `<defs>${D.defs.join('')}</defs>` : ''}${still.join('')}</svg>`;
-            const im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge svg')); i.src = svgData(sv); }), 8000);
-            const c = mkCv(W, H); c.getContext('2d').drawImage(im, 0, 0, W, H);
-            out += `<image x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" href="${await cvBest(edgeOf(c, 0, 0, W, H, E.r, E.c, E.sh, sc))}"/>`;
+    const svgCv = async (inner, D, K, vb, W, H) => {                           // svg 글 조각 → 캔버스 (움직임 멈춘 첫 장면)
+        const [vx, vy, vw, vh] = vb, sv = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${vx} ${vy} ${vw} ${vh}"><style>${K.join('')}*{animation:none!important}</style>${D.defs.length ? `<defs>${D.defs.join('')}</defs>` : ''}${inner}</svg>`;
+        const im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge svg')); i.src = svgData(sv); }), 8000);
+        const c = mkCv(W, H); c.getContext('2d').drawImage(im, 0, 0, W, H); return c;
+    };
+    async function edgeArt(parts, MOV, LIVE, D, K, vb, E) {                     // → 그림 svg 글 전체 (테두리 포함 · 필터 없음) · 못 하면 null (그대로 필터)
+        const [vx, vy, vw, vh] = vb, mv = new Map(MOV.map(m => [m.i, m])), lv = new Set(LIVE);
+        if (!MOV.length) {                                                      // 🌀 CSS · SVG 움직임만 = 첫 장면 테두리 한 장 (아래) + 그림 그대로
+            const sc = Math.min(2, 2048 / Math.max(vw, vh, 1)), W = Math.max(1, Math.round(vw * sc)), H = Math.max(1, Math.round(vh * sc));
+            const c = await svgCv(parts.join(''), D, K, vb, W, H);
+            return `<image x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" href="${await cvBest(edgeOf(c, 0, 0, W, H, E.r, E.c, E.sh, sc))}"/>` + parts.join('');
         }
-        for (const m of MOV) {                                                  // ② 움직이는 모션 = 장면마다 테두리 (칸을 테두리만큼 넓혀서 · 잘리지 않게)
-            const B = m.B, [x, y, s2] = B.rect, k = B.fs / s2, pad = Math.ceil((E.r + (E.sh ? 15 : 0)) * k) + 1, f2 = B.fs + pad * 2, pp = pad / k;
-            const st = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge strip')); i.src = B.u; }), 8000);
-            const big = mkCv(f2 * B.n, f2), bg = big.getContext('2d'); for (let i = 0; i < B.n; i++) bg.drawImage(st, i * B.fs, 0, B.fs, B.fs, i * f2 + pad, pad, B.fs, B.fs);
-            const strip = mkCv(f2 * B.n, f2), sg = strip.getContext('2d'); for (let i = 0; i < B.n; i++) sg.drawImage(edgeOf(big, i * f2, 0, f2, f2, E.r, E.c, E.sh, k), i * f2, 0);
-            const id = m.id + 'e'; K.push(`@keyframes ${id}{to{transform:translateX(${-B.n * f2}px)}}`);
-            const s = `<svg x="${n1(x - pp)}" y="${n1(y - pp)}" width="${n1(s2 + pp * 2)}" height="${n1(s2 + pp * 2)}" viewBox="0 0 ${f2} ${f2}" overflow="hidden"><image x="0" y="0" width="${B.n * f2}" height="${f2}" href="${await cvBest(strip)}" style="animation:${id} ${n1(B.dur * 1000) / 1000}s steps(${B.n}) infinite"/></svg>`;
-            out += m.op < 1 ? `<g opacity="${n1(m.op * 100) / 100}">${s}</g>` : s;
+        /* 🎬 모션이 있으면 = 스티커 전체를 장면마다 한 장으로 (안 움직이는 층 · 모션 층을 층 순서대로 + 테두리 아래) → 그림 띠 하나만 넘겨요 (도련 12-19 'A 처럼' · 두 장이 따로 넘어가면 사파리에서 잘리고 끊겨 보였어요)
+             장면 = 초당 12장 · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리만 첫 장면 모양으로 같이) */
+        const N = Math.max(...MOV.map(m => m.B.n)), dur = Math.max(...MOV.map(m => m.B.dur));   // 모션 장 수 = 길이 × 12 라서 가장 긴 것 기준
+        const s = Math.min(360 / Math.max(vw, vh, 1), 16000 / (N * Math.max(vw, 1)), 4), W = Math.max(8, Math.round(vw * s)), H = Math.max(8, Math.round(vh * s));
+        const order = []; let seg = [];                                         // 층 순서 : 안 움직이는 층 묶음 · 모션 · (CSS · SVG 움직임 = 그림에선 빼요)
+        parts.forEach((p, i) => { if (mv.has(i)) { if (seg.length) order.push({ c: seg }); seg = []; order.push({ m: mv.get(i) }); } else if (!lv.has(i)) seg.push(p); }); if (seg.length) order.push({ c: seg });
+        for (const o of order) if (o.c) o.cv = await svgCv(o.c.join(''), D, K, vb, W, H);
+        const live = LIVE.length ? await svgCv(LIVE.map(i => parts[i]).join(''), D, K, vb, W, H) : null;
+        for (const o of order) if (o.m) o.im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge strip')); i.src = o.m.B.u; }), 8000);
+        const strip = mkCv(W * N, H), sg = strip.getContext('2d'), fr = mkCv(W, H), fg = fr.getContext('2d');
+        for (let f = 0; f < N; f++) {
+            fg.clearRect(0, 0, W, H);
+            for (const o of order) {
+                if (o.cv) { fg.drawImage(o.cv, 0, 0); continue; }
+                const B = o.m.B, [x, y, s2] = B.rect, k = Math.floor(f * B.n / N * (dur / B.dur)) % B.n; fg.globalAlpha = o.m.op; fg.drawImage(o.im, k * B.fs, 0, B.fs, B.fs, (x - vx) * s, (y - vy) * s, s2 * s, s2 * s); fg.globalAlpha = 1;
+            }
+            let mask = fr; if (live) { mask = mkCv(W, H); const mg = mask.getContext('2d'); mg.drawImage(fr, 0, 0); mg.drawImage(live, 0, 0); }
+            sg.drawImage(edgeOf(mask, 0, 0, W, H, E.r, E.c, E.sh, s), f * W, 0); sg.drawImage(fr, f * W, 0);
         }
-        return out;
+        const id = 'edg' + Math.random().toString(36).slice(2, 7); K.push(`@keyframes ${id}{to{transform:translateX(${-N * W}px)}}`);
+        return `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${N * W}" height="${H}" href="${await cvBest(strip)}" style="animation:${id} ${n1(dur * 1000) / 1000}s steps(${N}) infinite"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
     async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;
-        const D = { defs: [], anim: false, heavy: false, part: false }, K = [], parts = [], MOV = []; let paper = '';
+        const D = { defs: [], anim: false, heavy: false, part: false }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
         for (const L of P.layers) {
             if (!L.vis) continue;
             if (L.type === 'paper') { if (o.paper) { let im = layerImg(L); if (L.op < 1) { const t = mkCv(P.W, P.H), tx = t.getContext('2d'); tx.globalAlpha = L.op; tx.drawImage(im, 0, 0); im = t; } paper += await cvImg(im); } continue; }   // 🧵 종이 투명도 그대로 (도련 11-20)
             if (L.clip) return null;                                            // 📎 클리핑 = 그림으로
             if (L.type === 'mo' && L.mb) { const s2 = moSide(L), [x, y] = moXY(L), v = o.vb; if (x >= v[0] + v[2] || y >= v[1] + v[3] || x + s2 <= v[0] || y + s2 <= v[1]) continue; }   // 🎬 이 조각에 안 닿는 모션은 빼요 (씰 조각이 가볍게)
-            const s = await layerSvg(L, D, K); if (!s) continue;
+            const an0 = D.anim; D.anim = false; const s = await layerSvg(L, D, K); const anL = D.anim; D.anim = an0 || anL; if (!s) continue;
             const op = L.op < 1 ? ` opacity="${n1(L.op * 100) / 100}"` : '', bl = L.blend && L.blend !== 'source-over' ? ` style="mix-blend-mode:${L.blend}"` : '';
             parts.push(op || bl ? `<g${op}${bl}>${s}</g>` : s);
-            if (L.type === 'mo' && L._bk && L._bk.n > 1) MOV.push({ i: parts.length - 1, B: L._bk, id: 'mo' + L.id, op: L.op < 1 ? L.op : 1 });   // 🎬 움직이는 모션 (테두리를 장면마다 구워요)
+            if (L.type === 'mo' && L._bk && L._bk.n > 1) MOV.push({ i: parts.length - 1, B: L._bk, id: 'mo' + L.id, op: L.op < 1 ? L.op : 1 });   // 🎬 움직이는 모션 (테두리와 같이 한 장으로 구워요)
+            else if (anL) LIVE.push(parts.length - 1);                              // 🌀 CSS · SVG 로 움직이는 층 (그대로 위에 · 테두리는 첫 장면 모양)
         }
         const [vx, vy, vw, vh] = o.vb.map(n1), reg = `filterUnits="userSpaceOnUse" x="${vx}" y="${vy}" width="${vw}" height="${vh}"`;
         let art = parts.join('');
         const EDGE = o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null;
         if (EDGE && EDGE.r > 0 && D.anim) {                                     // 🏷️ 움직이는 스티커 = 테두리 필터 대신 그림에 구워요 (도련 12-19 · 아이패드 사파리 = 필터가 있으면 장면마다 다시 계산 → 3개 = 1초에 10번 · 구우면 60)
-            const e = await edgeArt(parts, MOV, D, K, o.vb, EDGE).catch(er => { console.warn('🏷️ 테두리 굽기', er); return null; });
-            if (e != null) { art = e + parts.join(''); o = Object.assign({}, o, { seal: false, edgeBaked: true }); }   // 아래 필터는 안 붙어요
+            const e = await edgeArt(parts, MOV, LIVE, D, K, o.vb, EDGE).catch(er => { console.warn('🏷️ 테두리 굽기', er); return null; });
+            if (e != null) { art = e; o = Object.assign({}, o, { seal: false, edgeBaked: true }); }   // 아래 필터는 안 붙어요
         }
         if (P.cut && P.cut.on && !o.edgeBaked) { D.defs.push(`<filter id="mcut" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${P.cut.w}"/><feFlood flood-color="${P.cut.c || '#ffffff'}"/><feComposite in2="${'r0'}" operator="in" result="o"/>${P.cut.sh ? '<feDropShadow in="o" dx="0" dy="5" stdDeviation="5" flood-color="#3d3552" flood-opacity=".35" result="o"/>' : ''}<feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`.replace('radius="' + P.cut.w + '"/>', 'radius="' + P.cut.w + '" result="r0"/>')); art = `<g filter="url(#mcut)">${art}</g>`; }
         if (o.seal) { D.defs.push(`<filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`); art = `<g filter="url(#mseal)">${art}</g>`; }
