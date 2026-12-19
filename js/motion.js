@@ -120,7 +120,7 @@ function myAt(a, t) { const D = S.P.dur, f = (((t % D) + D) % D) / D * MYN, i = 
 const IOL = [['s', '🔍 크기 %', 0, 160, 100, '#ff9bb9'], ['o', '👻 진하기 %', 0, 100, 100, '#c9a8ff'], ['x', '↔ 좌우', -200, 200, 0, '#8fd0ff'], ['y', '↕ 위아래', -200, 200, 0, '#7fdcc0'], ['r', '↻ 돌기', -360, 360, 0, '#ffe27a'], ['dr', '✍️ 그려짐 %', 0, 100, 100, '#ffb36b']];
 const newIO = d => Object.assign({ d }, Object.fromEntries(IOL.map(([k, , , , z]) => [k, Array(16).fill(z)])));
 function pose(L, t) {
-  const D = S.P.dur, P = { t, x: keyVal(L, 'x', t), y: keyVal(L, 'y', t), s: keyVal(L, 's', t) / 100, r: keyVal(L, 'r', t), o: keyVal(L, 'o', t) / 100, dr: keyVal(L, 'draw', t) / 100, sx: 1, sy: 1 };
+  const D = S.P.dur, P = { t, x: keyVal(L, 'x', t), y: keyVal(L, 'y', t), s: keyVal(L, 's', t) / 100, r: keyVal(L, 'r', t), o: keyVal(L, 'o', t) / 100, dr: keyVal(L, 'draw', t) / 100, sx: L.ax || 1, sy: L.ay || 1 };   // 🕹 ax · ay = 쇠사슬 끈 크기 (가로 · 세로 따로 · 조절 틀 · 12-20)
   for (const p in FKP) P[p] = keyVal(L, p, t);
   const my = L.my; if (my) { const lv = S.recLive && S.recLive.L === L && Math.abs(t - S.t) < 1e-9 ? S.recLive.v : null, g = k => lv && k in lv ? lv[k] : myAt(my[k], t);   // 녹화 중 = 손 위치 그대로 (흔들림 없이)
     P.x += g('dx'); P.y += g('dy'); P.r += g('rot'); P.s *= g('sc') / 100; const q = g('sq') / 100; P.sx *= (1 + q) * g('fp') / 100; P.sy *= 1 - q; }   // 🎬 내 움직임
@@ -984,7 +984,7 @@ function handles(L) {
     if (F.emit !== 'point') out.push({ id: 'esz', p: rot(F.esz, 0) });
     if (F.att > 0) out.push({ id: 'att', p: rot(F.ax, F.ay) }); }
   else { const q = corners(L, P), tm = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], up = [Math.sin(P.r * RAD), -Math.cos(P.r * RAD)];
-    out.push({ id: 'scale', p: q[2] }, { id: 'rot', p: [tm[0] + up[0] * 26 * k, tm[1] + up[1] * 26 * k], from: tm }); }
+    if (!window.XForm) out.push({ id: 'scale', p: q[2] }, { id: 'rot', p: [tm[0] + up[0] * 26 * k, tm[1] + up[1] * 26 * k], from: tm }); }   // 🕹 조절 틀이 있으면 = 틀로 (모서리 · 변)
   if (S.tab === 'look') { const b = lbb(L, P); for (const e of L.look.fx) if (e.k === 'my' && e.lt && e.lt.on && !e.off) { const i = Math.floor(frac(S.t / S.P.dur) * MYN), fx = e.lt.pth ? e.lt.pth.x[i] : e.lt.x, fy = e.lt.pth ? e.lt.pth.y[i] : e.lt.y; out.push({ id: 'lt', p: [b.x0 + fx * (b.x1 - b.x0), b.y0 + fy * (b.y1 - b.y0)], e }); } }   // 🔦 빛 자리
   return { P, list: out };
 }
@@ -1009,6 +1009,7 @@ function drawOver() {
       if (H.att) { x.font = `${18 * k}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🍎', H.att[0], H.att[1]); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
       if (H.esz) { x.fillStyle = '#ffe27a'; x.beginPath(); x.arc(H.esz[0], H.esz[1], 5 * k, 0, TAU); x.fill(); }
       x.fillStyle = '#ffe27a'; x.strokeStyle = '#fff'; x.lineWidth = 2 * k; x.beginPath(); x.arc(H.emit[0], H.emit[1], 8 * k, 0, TAU); x.fill(); x.stroke(); }
+    else if (window.XForm && !S.recArm && !S.pathArm) { if (!L.lock) XForm.draw(x, moFrame(L), k); }   // 🕹 조절 틀 (도련 12-20)
     else { const q = corners(L, P); x.save(); x.strokeStyle = 'rgba(255,155,185,.95)'; x.lineWidth = 1.5 * k; x.setLineDash([5 * k, 4 * k]); x.beginPath(); q.forEach((v, i) => i ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1])); x.closePath(); x.stroke(); x.setLineDash([]);
       const sc = list[0].p, ro = list[1]; x.beginPath(); x.moveTo(ro.from[0], ro.from[1]); x.lineTo(ro.p[0], ro.p[1]); x.stroke();
       x.fillStyle = '#fff'; x.strokeStyle = '#e2457b'; x.lineWidth = 2 * k; x.beginPath(); x.rect(sc[0] - 6 * k, sc[1] - 6 * k, 12 * k, 12 * k); x.fill(); x.stroke(); x.beginPath(); x.arc(ro.p[0], ro.p[1], 7 * k, 0, TAU); x.fill(); x.stroke(); x.restore(); } }
@@ -1022,6 +1023,10 @@ function tipNow() { const L = selL(); if (drag && drag.k === 'lrec') return '�
 function toLocal(L, p) { const P = pose(L, S.t), c = Math.cos(-P.r * RAD), s = Math.sin(-P.r * RAD), dx = p.x - P.x, dy = p.y - P.y; return [(dx * c - dy * s) / (P.s * P.sx || 1), (dx * s + dy * c) / (P.s * P.sy || 1)]; }
 function resampleLine(p, step) { if (p.length < 4) return p.slice(); const o = [p[0], p[1]]; let lx = p[0], ly = p[1]; for (let i = 2; i < p.length; i += 2) { const d = Math.hypot(p[i] - lx, p[i + 1] - ly); if (d >= step) { o.push(p[i], p[i + 1]); lx = p[i]; ly = p[i + 1]; } } if (o[o.length - 2] !== p[p.length - 2]) o.push(p[p.length - 2], p[p.length - 1]); return o; }
 function chaikin(p, n) { for (let r = 0; r < n; r++) { if (p.length < 6) break; const o = [p[0], p[1]]; for (let i = 0; i < p.length - 2; i += 2) o.push(.75 * p[i] + .25 * p[i + 2], .75 * p[i + 1] + .25 * p[i + 3], .25 * p[i] + .75 * p[i + 2], .25 * p[i + 1] + .75 * p[i + 3]); o.push(p[p.length - 2], p[p.length - 1]); p = o; } return p; }
+/* 🕹 조절 틀 (js/xform.js · 도련 12-20 '6개 툴 다 똑같이') : 🔴 모서리 = 돌기 · 🔵 변 = 크기 (가운데 기준 양쪽) · 🔗 켜짐 = s (같은 비율 · 키프레임) / 꺼짐 = ax · ay (가로 · 세로 따로) */
+function moFrame(L) { const P = pose(L, S.t), b = cbox(L), sx = P.s * P.sx, sy = P.s * P.sy, lx = (b.x0 + b.x1) / 2 * sx, ly = (b.y0 + b.y1) / 2 * sy, c = Math.cos(P.r * RAD), n = Math.sin(P.r * RAD);
+  return { cx: P.x + lx * c - ly * n, cy: P.y + lx * n + ly * c, w: Math.abs((b.x1 - b.x0) * sx), h: Math.abs((b.y1 - b.y0) * sy), r: P.r }; }
+const XF = () => window.XForm && S.showPath && !S.recArm && !S.pathArm;
 function moveBy(L, dx, dy) { setProp(L, 'x', +(keyVal(L, 'x', S.t) + dx).toFixed(1)); setProp(L, 'y', +(keyVal(L, 'y', S.t) + dy).toFixed(1)); }
 function pickLayer(p) {
   const k = cssK();
@@ -1043,6 +1048,9 @@ OVC.onpointerdown = e => {
   if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look' && L.vis) { S.play = false; updCtl(); if (S.ftool === 'fly') { drag = { k: 'fly', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; } drag = { k: 'cell', L }; paintCells(L, p); return; }
   if (MO_DRAW && L && L.type === 'brush' && S.tab === 'make' && S.bru.tool !== 'move' && !L.lock) { drag = { k: 'brush', L, last: toLocal(L, p) }; brushTo(L, drag.last, drag.last); return; }
   if (S.pathArm && L) { S.play = false; updCtl(); drag = { k: 'path', sp: [p.x, p.y] }; return; }
+  if (XF() && L && L.vis && L.type !== 'fx' && !L.lock) { const F = moFrame(L), H = XForm.hit(F, [p.x, p.y], cssK());   // 🕹 조절 틀
+    if (H && H.k === 'chain') { XForm.toggle(); toast(XForm.lock ? '🔗 쇠사슬 켜짐 = 가로 · 세로 같은 비율로' : '🔗 쇠사슬 꺼짐 = 잡은 방향만 (가운데 기준 양쪽 똑같이)'); dirty(); return; }
+    if (H && H.k !== 'move') { drag = { k: 'xf', L, D: XForm.start(F, [p.x, p.y], H), s0: keyVal(L, 's', S.t), r0: keyVal(L, 'r', S.t), ax0: L.ax || 1, ay0: L.ay || 1 }; S.play = false; updCtl(); return; } }
   if (L && L.vis && S.showPath) { const { P, list } = handles(L); const hd = list.find(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k);
     if (hd) { drag = { k: 'h', h: hd.id, e: hd.e, L, P, last: p, s0: keyVal(L, 's', S.t), r0: keyVal(L, 'r', S.t), d0: Math.hypot(p.x - P.x, p.y - P.y) || 1, a0: Math.atan2(p.y - P.y, p.x - P.x) }; return; } }
   if (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') { drag = { k: 'pen', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; }
@@ -1061,10 +1069,16 @@ OVC.onpointermove = e => {
   if (drag && drag.k === 'fly') { drag.sp.push(p.x, p.y); drag.lp.push(...toLocal(drag.L, p)); dirty(); return; }
   if (drag && drag.k === 'brush') { const q = toLocal(drag.L, p); brushTo(drag.L, drag.last, q); drag.last = q; return; }
   if (!drag) { const L = selL(), k = cssK(); let cur = S.pathArm || (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool !== 'move') ? 'crosshair' : 'default';
-    if (L && S.showPath && !S.pathArm && handles(L).list.some(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k)) cur = 'grab'; else if (cur === 'default' && pickLayer(p)) cur = 'move'; OVC.style.cursor = cur; return; }
+    const XH = XF() && L && L.vis && L.type !== 'fx' && !L.lock ? XForm.hit(moFrame(L), [p.x, p.y], k) : null;   // 🕹 조절 틀 위 = ⟳ · ↔ · ↕
+    if (XH && XH.k !== 'move') cur = XForm.cursor(moFrame(L), XH); else if (L && S.showPath && !S.pathArm && handles(L).list.some(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k)) cur = 'grab'; else if (cur === 'default' && pickLayer(p)) cur = 'move'; OVC.style.cursor = cur; return; }
   if (drag.k === 'pen') { drag.sp.push(p.x, p.y); drag.lp.push(...toLocal(drag.L, p)); dirty(); return; }
   if (drag.k === 'path') { drag.sp.push(p.x, p.y); dirty(); return; }
   if (drag.k === 'move') { moveBy(drag.L, p.x - drag.last.x, p.y - drag.last.y); drag.last = p; LIVE.forEach(f => f()); dirty(); return; }
+  if (drag.k === 'xf') { const d = drag, L = d.L, F0 = d.D.F0, F = XForm.move(d.D, [p.x, p.y], { shift: e.shiftKey, min: 2 });
+    if (d.D.H.k === 'rot') setProp(L, 'r', Math.round(d.r0 + F.r - F0.r));
+    else { const kx = F0.w ? F.w / F0.w : 1, ky = F0.h ? F.h / F0.h : 1; if (XForm.lock !== e.shiftKey) { setProp(L, 's', Math.round(clamp(d.s0 * (d.D.H.ax === 'x' ? kx : ky), 1, 800))); L.ax = d.ax0; L.ay = d.ay0; } else { L.ax = +clamp(d.ax0 * kx, .05, 20).toFixed(3); L.ay = +clamp(d.ay0 * ky, .05, 20).toFixed(3); }
+      const G = moFrame(L); moveBy(L, F0.cx - G.cx, F0.cy - G.cy); }   // 가운데는 그대로 (양쪽 똑같이)
+    LIVE.forEach(f => f()); dirty(); return; }
   if (drag.k === 'h') { const L = drag.L, P = drag.P, c = Math.cos(-P.r * RAD), s = Math.sin(-P.r * RAD), dx = p.x - P.x, dy = p.y - P.y, v = [(dx * c - dy * s) / P.s, (dx * s + dy * c) / P.s], F = L.fx;
     switch (drag.h) {
       case 'emit': moveBy(L, p.x - drag.last.x, p.y - drag.last.y); drag.last = p; drag.P = pose(L, S.t); break;
@@ -1616,6 +1630,6 @@ const EX_DATA = {
 };
 init();
 
-window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
+window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, moFrame, selL: () => selL(), appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
 }
 })();

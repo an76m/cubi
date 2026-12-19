@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/svgblocks.js
    🌀 svg 블록 레이어 엔진 (도련 11-18 · 1296) : css 블록 옆에 svg 블록 · 블록 하나 = svg 공식 기능 하나 · 써 보면서 css 와 svg 를 파악하기
    - 레이어 = svg 도화지 (종이 크기 그대로 · viewBox 0 0 W H) · 도형(요소) 목록 L.els (위 = 앞) · 도형마다 블록 b (속성 · 칠 재료 · 오리기 · 가리기 · 끝 장식 · 바꿔 놓기 · 필터 17종 + 빛)
-   - 도형 = { id, t, on, v, mv: {x, y} (✋ 끌어서 옮긴 만큼 = translate), b: [{ id, t, on, v }] }
+   - 도형 = { id, t, on, v, mv: {x, y} (✋ 끌어서 옮긴 만큼 = translate), xf: { cx, cy, r, sx, sy } (🕹 조절 틀 = 가운데 기준 돌기 · 가로 세로 배 · js/xform.js · 12-20), b: [{ id, t, on, v }] }
    - 필터 블록은 위에서부터 차례로 (1번 결과 · 2번 결과 … 를 다음 단계가 골라 써요) · 나머지 블록은 같은 속성이면 위 블록이 이겨요
    - 그리기 = 브라우저가 진짜 svg 로 (svg 그림 → 캔버스 · 글꼴은 css 블록 엔진 CB.faceCss 로 그 글자만 담아요) */
 (function () {
@@ -196,7 +196,7 @@
                 const re = g.sh === 'element' && has(g.ref) ? els.find(x => x.id === g.ref) : null, rc = re ? cen(re) : null;
                 defs.push(re ? `<marker id="${id}k" refX="${rc[0]}" refY="${rc[1]}" markerWidth="${W}" markerHeight="${H}" markerUnits="userSpaceOnUse" orient="auto-start-reverse" overflow="visible"><use href="#${g.ref}"/></marker>` : `<marker id="${id}k" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${z}" markerHeight="${z}" markerUnits="userSpaceOnUse" orient="auto-start-reverse" fill="${col(g.c)}">${sh}</marker>`);
                 if (g.s) at.push(`marker-start="url(#${id}k)"`); if (g.m) at.push(`marker-mid="url(#${id}k)"`); if (g.e) at.push(`marker-end="url(#${id}k)"`); }
-            const tf = [`translate(${r1(e.mv.x)} ${r1(e.mv.y)})`].concat(on.filter(B => ['translate', 'rotate', 'scale', 'skewX', 'skewY'].includes(B.t)).map(B => B.t === 'translate' ? `translate(${B.v.x} ${B.v.y})` : B.t === 'rotate' ? `rotate(${B.v.a} ${r1(B.v.cx)} ${r1(B.v.cy)})` : B.t === 'scale' ? `scale(${B.v.x} ${B.v.y})` : `${B.t}(${B.v.a})`));
+            const xf = e.xf, tf = [`translate(${r1(e.mv.x)} ${r1(e.mv.y)})`].concat(xf && (xf.r || xf.sx !== 1 || xf.sy !== 1) ? [`translate(${r1(xf.cx)} ${r1(xf.cy)}) rotate(${xf.r}) scale(${xf.sx} ${xf.sy}) translate(${r1(-xf.cx)} ${r1(-xf.cy)})`] : []).concat(on.filter(B => ['translate', 'rotate', 'scale', 'skewX', 'skewY'].includes(B.t)).map(B => B.t === 'translate' ? `translate(${B.v.x} ${B.v.y})` : B.t === 'rotate' ? `rotate(${B.v.a} ${r1(B.v.cx)} ${r1(B.v.cy)})` : B.t === 'scale' ? `scale(${B.v.x} ${B.v.y})` : `${B.t}(${B.v.a})`));
             at.push(`transform="${tf.join(' ')}"`);
             const F = on.filter(B => BL[B.t].fx); if (F.length) { let n = 0; const ref = x => x === 'prev' ? (n ? 'r' + n : 'SourceGraphic') : x;
                 const pr = F.map(B => { const V = B.v, I = V.in ? ` in="${ref(V.in)}"` : '', I2 = V.in2 ? ` in2="${ref(V.in2)}"` : '', R = ` result="r${n + 1}"`, light = () => V.lt === 'distant' ? `<feDistantLight azimuth="${V.az}" elevation="${V.el}"/>` : V.lt === 'point' ? `<fePointLight x="${r1(V.lx)}" y="${r1(V.ly)}" z="${V.lz}"/>` : `<feSpotLight x="${r1(V.lx)}" y="${r1(V.ly)}" z="${V.lz}" pointsAtX="${W / 2}" pointsAtY="${H / 2}" pointsAtZ="0" limitingConeAngle="${V.ca}"/>`;

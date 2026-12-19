@@ -349,7 +349,8 @@
         const ox = out.getContext('2d'); ox.clearRect(0, 0, W, H);
         const bx = L.box || { x: .15, y: .15, w: .7, h: .7 }, a = bx.x * W, b = bx.y * H, w = Math.max(2, Math.round(bx.w * W)), h = Math.max(2, Math.round(bx.h * H));
         const sf = expand(L.blocks).find(q => q.t === 'svg-filter' && q.v.ref), key = w + 'x' + h + '|' + (L.text || '') + '|' + JSON.stringify([L.blocks || [], L.pb || [], L.pa || [], L.pfl || [], L.pfn || [], L.kids || [], L.cls || {}]) + (sf && CB.filterOf ? '|' + ((CB.filterOf(sf.v.ref) || {}).svg || '') : ''), r = L._cbr;
-        if (r) { if (r.key === key) ox.drawImage(r.c, a - r.M, b - r.M); else { const kx = w / r.w, ky = h / r.h; ox.drawImage(r.c, a - r.M * kx, b - r.M * ky, r.c.width * kx, r.c.height * ky); } }
+        if (r) { ox.save(); if (bx.r) { ox.translate(a + w / 2, b + h / 2); ox.rotate(bx.r * Math.PI / 180); ox.translate(-(a + w / 2), -(b + h / 2)); }   // 🕹 돌린 상자 (box.r · 조절 틀 · 12-20)
+            if (r.key === key) ox.drawImage(r.c, a - r.M, b - r.M); else { const kx = w / r.w, ky = h / r.h; ox.drawImage(r.c, a - r.M * kx, b - r.M * ky, r.c.width * kx, r.c.height * ky); } ox.restore(); }
         if (!r || r.key !== key) { L._cbWw = w; L._cbWh = h; queue(L, key, w, h); }
     }
     async function settle(ms = 8000) { const t0 = Date.now(); while (pend > 0 && Date.now() - t0 < ms) await waitMs(40); }
