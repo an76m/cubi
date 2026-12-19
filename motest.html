@@ -20,6 +20,8 @@ button:disabled{opacity:.5}
 .card figure{margin:0;text-align:center;font-size:11px;color:#9a7a84}
 .card img,.card canvas{display:block;background:repeating-conic-gradient(#f4eef1 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px dashed #e6c3d1}
 .info{font-size:12px;color:#7a5a66;margin-top:4px;word-break:break-all}
+.eye{font-size:12px;color:#9a7a84;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.eye button{font-size:12px;padding:3px 8px;border-width:1.5px;background:#fff;color:#b14a75;border-color:#f0b9cc}.eye button.on{background:#d23b4a;color:#fff;border-color:#d23b4a}
+#eyeAll{background:#3fb37a;border-color:#2f9e62}
 .ok{color:#2f9e62;font-weight:700}.bad{color:#d23b4a;font-weight:700}.warn{color:#c98a12;font-weight:700}
 ol{margin:4px 0;padding-left:22px}
 </style>
@@ -29,6 +31,8 @@ ol{margin:4px 0;padding-left:22px}
 <div class="box" id="dev">기기 확인 중…</div>
 <button id="go">▶ 한 번에 시험하고 결과 보내기</button> <span id="st" class="info"></span>
 <div class="box" id="sum" hidden></div>
+<div class="box" id="eyeBox" hidden><b>👀 눈으로 확인</b> · 아래 카드의 A · B · C · D 가 멈춘 그림처럼 보이면서 움직이는지 봐 주세요<br>
+<button id="eyeAll" type="button">✅ 다 잘 움직여요 (보내기)</button> <button id="eyeSend" type="button">📤 이상한 것 표시하고 보내기</button> <span id="eyeSt" class="info"></span></div>
 <div class="grid" id="list"></div>
 <div id="many" hidden></div>
 <details class="box"><summary>보낸 결과 글 (못 보냈을 때 📋 복사)</summary><button id="copy" type="button">📋 결과 복사</button><pre id="rep" style="white-space:pre-wrap;font-size:12px"></pre></details>
@@ -67,6 +71,8 @@ function svgOf(B, id, seal, still) {   // still = 그 장면에 멈춘 같은 �
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${K ? `<style>${K}</style>` : ''}${defs}${art}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 }
+/* 👀 눈으로 확인 (도련 12-19 '1번 작업해줘') : 기계가 못 재는 '움직이는지' = 카드마다 이상한 것만 톡 · 다 괜찮으면 [✅ 다 잘 움직여요] 하나 → 결과 보내기 (같은 길 · 관리센터 → 시험기록) */
+const EYE = [['stop', '안 움직여요'], ['size', '크기 · 자리가 달라요'], ['cut', '잘려요'], ['blink', '깜박여요'], ['edge', '테두리가 이상해요'], ['slow', '느려요 · 끊겨요']];
 const BAKED = [], MO_JS = ['js/paperview.js', 'js/motion.js'];   // 모션이 쓰는 것 (앱 그림판과 같은 순서)
 const ERRS = []; addEventListener('error', e => ERRS.push('오류 : ' + (e.message || e.type) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : ''))); addEventListener('unhandledrejection', e => ERRS.push('오류 (약속) : ' + String(e.reason && e.reason.message || e.reason)));
 const jsOne = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f + '?t=' + Date.now(); s.onload = ok; s.onerror = () => no(new Error(f)); document.head.appendChild(s); });
@@ -171,9 +177,11 @@ $('go').onclick = async () => {
       const ms = Math.round(performance.now() - t0);
       if (!B) { card.innerHTML += `<div class="bad">❌ 굽지 못했어요 ${err}</div>`; cards.push(`${i + 1}. ${nm} : ❌ 굽지 못함 ${err}`); continue; }
       BAKED.push(B);
-      const u1 = svgOf(B, 'a' + i, false), u2 = svgOf(B, 'b' + i, true);
+      const u1 = svgOf(B, 'a' + i, false), u2 = await newSvg(B, 'n' + i);   // 👀 보이는 것 = 지금 그림판 도안완료 결과 (테두리 띠 따로 · 1926)
+      card.dataset.i = i + 1; card.dataset.nm = nm;
       card.innerHTML += `<div class="row"><figure><canvas width="140" height="140"></canvas>멈춘 그림 (기준)</figure><figure><img src="${u1}" width="140" height="140">A. 움직이는 스티커</figure><figure><img src="${u2}" width="140" height="140">B. 씰 테두리</figure></div>
-        <div class="row"><figure><img src="${u2}" width="280" height="280">C. 크게 (280)</figure><figure><img src="${u2}" width="64" height="64">D. 작게 (64)</figure></div><div class="info"></div>`;
+        <div class="row"><figure><img src="${u2}" width="280" height="280">C. 크게 (280)</figure><figure><img src="${u2}" width="64" height="64">D. 작게 (64)</figure></div>
+        <div class="eye">이상하면 눌러요 : ${EYE.map(([k, t]) => `<button type="button" data-eye="${k}">${t}</button>`).join('')}</div><div class="info"></div>`;
       card.querySelector('canvas').getContext('2d').drawImage(B.first, 0, 0);
       const Ms = []; for (const z of [64, 140, 280]) { const m = await measure(B, z); Ms.push(`${z}px ${m.why ? '⚠ ' + m.why : (m.ok ? '✅' : '❌ 어긋남') + ' (차이 ' + m.pct + '% · 크기 ' + m.scale + '% · 자리 ' + m.box + ')'}`); }
       const info = `${B.fmt === 'webp' ? 'WebP' : 'PNG'} · ${kb(B.u)}KB · ${B.n}장 × ${B.fs}px (한 줄 ${B.W}px) · ${B.dur}초 · 굽기 ${ms}ms`;
@@ -192,8 +200,20 @@ $('go').onclick = async () => {
   $('sum').hidden = false;
   $('sum').innerHTML = (r.ok ? `<span class="ok">✅ 결과를 보냈어요 (${r.id}번)</span> · PC 관리센터가 받으면 말랑이가 알려요 → AI 에게 "시험 결과 봐줘"` : `<span class="bad">⚠ 결과를 못 보냈어요 (${r.why})</span> · 아래 '보낸 결과 글' 에서 📋 복사해서 AI 에게 붙여 주세요`)
     + F.map(x => `<br>${x.way} · ${x.n}개 : 1초에 <b class="${x.avg >= 50 ? 'ok' : x.avg >= 30 ? 'warn' : 'bad'}">${x.avg}</b>번`).join('');
-  say(''); $('go').disabled = false; $('go').textContent = '▶ 다시 시험하고 보내기';
+  say(''); $('go').disabled = false; $('go').textContent = '▶ 다시 시험하고 보내기'; $('eyeBox').hidden = !BAKED.length; $('eyeSt').textContent = '';
+  $('eyeBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (b) b.classList.toggle('on'); });
+async function eyeSend(allOk) {
+  const C = [...document.querySelectorAll('#list .card[data-i]')], bad = C.map(c => [c, [...c.querySelectorAll('[data-eye].on')].map(b => b.textContent)]).filter(([, L]) => L.length);
+  if (!allOk && !bad.length) { $('eyeSt').innerHTML = '<span class="warn">이상한 것을 눌러 주세요 · 다 괜찮으면 ✅ 다 잘 움직여요</span>'; return; }
+  const text = ['👀 모션 눈으로 확인 (motest.html)', `때 : ${new Date().toLocaleString('ko-KR')}`, `기기 : 사파리 ${sv} · 배율 ${devicePixelRatio} · 창 ${innerWidth}×${innerHeight}`, '보인 것 = A 필터 없음 · B · C · D = 지금 그림판 도안완료 방식 (테두리 띠 따로)', '',
+    allOk && !bad.length ? `✅ ${C.length}개 모두 잘 움직여요` : `⚠ 이상한 것 ${bad.length} / ${C.length}개`, ...bad.map(([c, L]) => `  ${c.dataset.i}. ${c.dataset.nm} : ${L.join(' · ')}`), ...(ERRS.length ? ['', '오류 :', ...ERRS.map(e => '  ' + e)] : [])].join('\n');
+  $('eyeAll').disabled = $('eyeSend').disabled = true; $('eyeSt').textContent = '보내는 중…';
+  const r = await send(text); $('eyeAll').disabled = $('eyeSend').disabled = false; $('rep').textContent += '\n\n' + text;
+  $('eyeSt').innerHTML = r.ok ? `<span class="ok">✅ 보냈어요 (${r.id}번)</span> · AI 에게 "시험 결과 봐줘"` : `<span class="bad">⚠ 못 보냈어요 (${r.why})</span>`;
+}
+$('eyeAll').onclick = () => eyeSend(true); $('eyeSend').onclick = () => eyeSend(false);
 $('copy').onclick = async () => { const t = $('rep').textContent; try { await navigator.clipboard.writeText(t); $('copy').textContent = '📋 복사했어요'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('rep')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = '글을 골라 뒀어요 · 복사를 눌러 주세요'; } };
 </script>
 </body>
