@@ -594,3 +594,31 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-dpv-bgs button i { display: block; width: 44px; height: 30px; border-radius: 6px; border: 1px solid #eedde5; }
 .pp-dpv-bgs button.on { border-color: #e88fb0; background: #ffe9f1; color: #c2457a; }
 .pp-dpv-warn { margin: 12px auto 0; text-align: center; font-size: 15px; font-weight: 900; color: #c2457a; background: #ffeef4; border-radius: 12px; padding: 8px 12px; }
+
+/* 💠 도형 (도련 12-20 · js/padpaint.js shp* · 계산 = js/shapekit.js) : 왼쪽 = 부품 서랍 · 오른쪽 = 쌓은 차례 */
+.pp-shcats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
+.pp-shcats button { height: auto !important; flex-direction: row !important; font-size: 11px !important; font-weight: 800; padding: 3px 8px !important; border-radius: 999px !important; }
+.pp-shi { font-style: normal; font-size: 17px; line-height: 1; }
+.pp-shlist { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 6px; }
+.pp-shlist button { display: flex; align-items: center; gap: 6px; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4438; background: #fff; border: 2px solid #f1d3dd; border-radius: 10px; padding: 4px 8px; cursor: pointer; text-align: left; }
+.pp-shlist button.on { border-color: #ee86ac; background: #fff0f6; }
+.pp-shlist i { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px #0002; flex: none; }
+.pp-shtour { margin-top: 4px; }
+.pp-shst { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.pp-shcard { border: 2px solid #f1d3dd; border-radius: 12px; background: #fff; }
+.pp-shcard.on { border-color: #ee86ac; background: #fff8fb; }
+.pp-shcard.off { opacity: .5; }
+.pp-shhd { display: flex; align-items: center; gap: 5px; padding: 5px 7px; cursor: pointer; font-size: 12px; font-weight: 800; color: #6b4438; }
+.pp-shhd .no { width: 18px; height: 18px; border-radius: 50%; background: #fbe4ec; color: #b4537a; font-size: 10.5px; display: flex; align-items: center; justify-content: center; flex: none; }
+.pp-shhd .nm { flex: 1; line-height: 1.25; }
+.pp-shhd .nm small { display: block; font-size: 10px; font-weight: 600; color: #a07f8b; }
+.pp-shhd [data-sta] { color: #a07f8b; padding: 0 2px; }
+.pp-shbd { padding: 2px 9px 8px; display: flex; flex-direction: column; gap: 5px; }
+.pp-shsub { font-size: 11px; font-weight: 800; color: #a07f8b; }
+.pp-shsl { display: flex; flex-direction: column; gap: 1px; font-size: 11px; font-weight: 800; color: #8a6a76; }
+.pp-shsl span { display: flex; justify-content: space-between; }
+.pp-shsl b { color: #6b4438; }
+.pp-shsl input { width: 100%; accent-color: #e88fb0; margin: 0; }
+.pp-shcol { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 6px; }
+.pp-shcol i { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
+.pp-shcol i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
