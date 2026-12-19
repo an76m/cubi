@@ -1289,6 +1289,8 @@ window.moApp = {                                                               /
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
     APPL.items.forEach(it => L.append(h('button', { class: 'mol' + (it.on ? ' on' : ''), 'data-id': it.id, onclick: () => APPL.pick && APPL.pick(it.id) }, it.name))); },
   ex() { $('#exPop').hidden = true; trOpen(); },   // 🎓 예시 보기 = 그림판처럼 미리보기 카드 → 누르면 마우스가 움직이며 만들어요 (도련 12-14)
+  exList() { return Object.entries(EXAMPLES).map(([k, [n]]) => [k, n]); },   // 🧪 임시 시험 (js/testmix.js · 도련 12-19 · 롤백 때 같이 빼요) = 예시 이름들
+  exGet(k) { const E = EXAMPLES[k]; if (!E) return null; const P = newProject(); E[1](P); return JSON.parse(JSON.stringify(P)); },   // 🧪 예시 작업 그대로
 };
 function init() {
   if (ROOT.classList.contains('app')) appLayout();   // 🎀 앱 안 = 그림판 틀 (아래 14-1)
