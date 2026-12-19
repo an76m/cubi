@@ -43,7 +43,7 @@ const kb = u => Math.round(u.length * .75 / 1024);
 const n1 = v => Math.round(v * 10) / 10;
 const alphaBox = c => { const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1]; };
 const mkCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const PW = 600, PH = 600, SEAL_R = 5;   // 시험 종이 (씰 시트 한 장처럼)
+const PW = 600, PH = 600, SEAL_R = 14;   // 시험 종이 (씰 시트 한 장처럼) · 씰 테두리 두께 = 그림판과 같게 (js/padpaint.js SEAL_R)
 /* 🎬 굽기 = js/padpaint.js moBake 와 같은 셈 (초당 12장 · 10초 = 120장까지 · 닿는 곳만 · 한 칸 320px · 한 줄 16000px 까지) */
 function bake(A, mo) {
   const I = A.info(mo), dur = Math.max(.1, +I.dur || 1), n = Math.max(1, Math.min(120, Math.round(dur * 12))), M = Math.max(PW, PH), k = 512 / M;
@@ -100,6 +100,35 @@ function borderStrip(B) {                                                       
     let u = ''; try { u = c.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/png'); ok(u);
   }; st.onerror = () => ok(B.u); });
 }
+/* ⑤ 새 도안완료 방식 (js/padpaint.js edgeArt 와 같아요 · 도련 12-19) = 테두리를 장면마다 따로 구운 띠 (칸을 테두리만큼 넓혀서) + 그림 띠 · 필터 없음 */
+    function edgeOf(src, sx, sy, w, h, r, col, sh, k) {                        // src 의 (sx, sy, w, h) 칸 모양 → 테두리 (+그림자) 만 그린 캔버스 (k = 그림 px / 종이 px)
+    const c = mkCv(w, h), g = c.getContext('2d'); g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
+    const im = g.getImageData(0, 0, w, h), a = im.data, N = w * h, d = new Float32Array(N), BIG = 1e9;
+    for (let i = 0; i < N; i++) d[i] = a[i * 4 + 3] > 8 ? 0 : BIG;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let v = d[i]; if (!v) continue; if (x) v = Math.min(v, d[i - 1] + 1); if (y) { v = Math.min(v, d[i - w] + 1); if (x) v = Math.min(v, d[i - w - 1] + 1.4142); if (x < w - 1) v = Math.min(v, d[i - w + 1] + 1.4142); } d[i] = v; }
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; let v = d[i]; if (!v) continue; if (x < w - 1) v = Math.min(v, d[i + 1] + 1); if (y < h - 1) { v = Math.min(v, d[i + w] + 1); if (x < w - 1) v = Math.min(v, d[i + w + 1] + 1.4142); if (x) v = Math.min(v, d[i + w - 1] + 1.4142); } d[i] = v; }
+    const rr = r * k, m = /^#?([0-9a-f]{6})$/i.exec(String(col || '#fff').replace(/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3')), cr = m ? parseInt(m[1].slice(0, 2), 16) : 255, cg = m ? parseInt(m[1].slice(2, 4), 16) : 255, cb = m ? parseInt(m[1].slice(4, 6), 16) : 255;
+    for (let i = 0; i < N; i++) { const al = Math.max(0, Math.min(1, rr + .5 - d[i])); a[i * 4] = cr; a[i * 4 + 1] = cg; a[i * 4 + 2] = cb; a[i * 4 + 3] = Math.round(al * 255); }
+    g.putImageData(im, 0, 0); if (!sh) return c;
+    const o2 = mkCv(w, h), g2 = o2.getContext('2d'); g2.shadowColor = 'rgba(61,53,82,.35)'; g2.shadowOffsetY = 5 * k; g2.shadowBlur = 10 * k; g2.drawImage(c, 0, 0); return o2;   // 🔲 다이컷 그림자 (필터 feDropShadow dy 5 · 흐림 5 와 같게)
+}
+function newWay(B) {
+  if (B.nw) return B.nw;
+  return B.nw = new Promise(ok => { const st = new Image(); st.onload = () => {
+    const [x, y, s2] = B.rect, k = B.fs / s2, pad = Math.ceil(SEAL_R * k) + 1, f2 = B.fs + pad * 2, pp = pad / k;
+    const big = mkCv(f2 * B.n, f2), bg = big.getContext('2d'); for (let i = 0; i < B.n; i++) bg.drawImage(st, i * B.fs, 0, B.fs, B.fs, i * f2 + pad, pad, B.fs, B.fs);
+    const strip = mkCv(f2 * B.n, f2), sg = strip.getContext('2d'); for (let i = 0; i < B.n; i++) sg.drawImage(edgeOf(big, i * f2, 0, f2, f2, SEAL_R, '#fff', false, k), i * f2, 0);
+    let eu = ''; try { eu = strip.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(eu)) eu = strip.toDataURL('image/png');
+    ok({ eu, f2, pp });
+  }; st.src = B.u; });
+}
+async function newSvg(B, id) {
+  const E = await newWay(B), [x, y, s2] = B.rect, pad = SEAL_R + 2, vb = [x - pad, y - pad, s2 + pad * 2, s2 + pad * 2].map(n1), d = n1(B.dur * 1000) / 1000;
+  const K = `@keyframes ${id}{to{transform:translateX(${-B.n * B.fs}px)}}@keyframes ${id}e{to{transform:translateX(${-B.n * E.f2}px)}}`;
+  const ed = `<svg x="${n1(x - E.pp)}" y="${n1(y - E.pp)}" width="${n1(s2 + E.pp * 2)}" height="${n1(s2 + E.pp * 2)}" viewBox="0 0 ${E.f2} ${E.f2}" overflow="hidden"><image x="0" y="0" width="${B.n * E.f2}" height="${E.f2}" href="${E.eu}" style="animation:${id}e ${d}s steps(${B.n}) infinite"/></svg>`;
+  const art = `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${B.n * B.fs}" height="${B.fs}" href="${B.u}" style="animation:${id} ${d}s steps(${B.n}) infinite"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}"><style>${K}</style>${ed}${art}</svg>`);
+}
 const WAYS = [
   ['① 지금 방식 (SVG · 씰 테두리 필터)', async (B, id) => { const im = new Image(); im.src = svgOf(B, id, true); return im; }],
   ['② SVG · 필터 없음', async (B, id) => { const im = new Image(); im.src = svgOf(B, id, false); return im; }],
@@ -108,6 +137,7 @@ const WAYS = [
     const d = document.createElement('div'), im = new Image(); d.style.cssText = `overflow:hidden;width:${STK}px;height:${STK}px`;
     im.src = await borderStrip(B); im.style.cssText = `display:block;height:${STK}px;width:${STK * B.n}px;max-width:none;animation:${id} ${B.dur}s steps(${B.n}) infinite`;
     const k = document.createElement('style'); k.textContent = `@keyframes ${id}{to{transform:translateX(${-STK * B.n}px)}}`; d.appendChild(k); d.appendChild(im); return d; }],
+  ['⑤ 새 도안완료 방식 (테두리 띠 따로 · 필터 없음)', async (B, id) => { const im = new Image(); im.src = await newSvg(B, id); return im; }]
 ];
 async function fpsRun(say) {
   const box = $('many'), list = $('list'), R = [];
