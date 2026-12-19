@@ -87,14 +87,36 @@ async function measure(B, size) {
 }
 /* ⏱ 버벅임 재기 = 화면을 1초에 몇 번 그리는지 (ms 동안 · 평균 · 가장 낮은 1초) */
 function fpsFor(ms) { return new Promise(ok => { let f = 0, t0 = performance.now(), s0 = t0, low = 999, all = 0, secs = 0; const tick = now => { f++; all++; if (now - t0 >= 1000) { const v = f * 1000 / (now - t0); if (now - s0 > 1200) low = Math.min(low, v); secs++; f = 0; t0 = now; } if (now - s0 < ms) requestAnimationFrame(tick); else ok({ avg: Math.round(all * 1000 / (now - s0)), low: low === 999 ? null : Math.round(low) }); }; requestAnimationFrame(tick); }); }
-const MANY = [0, 3, 6], STK = 120;   // 🧷 한 쪽에 붙일 만한 개수 · 다이어리 스티커 크기 (도련 12-19 '다꾸에서 한꺼번에 그렇게 많이 안 돌려')
+const MANY = [3, 6], STK = 120;   // 🧷 한 쪽에 붙일 만한 개수 · 다이어리 스티커 크기 (도련 12-19 '다꾸에서 한꺼번에 그렇게 많이 안 돌려')
+/* 🔍 버벅임 원인 가려내기 (도련 12-19 · 사파리 3개 = 1초에 10번) : 같은 스티커를 네 가지로 그려서 비교
+     ① 지금 방식 = SVG 안에서 움직이기 + 씰 테두리 필터 (그림판 도안완료 그대로)   ② 필터 없이   ③ 흰 테두리를 굽기 때 그림에 미리 그려 넣기 (필터 없음)   ④ SVG 대신 CSS 로 그림 띠 넘기기 (테두리 구운 띠) */
+function borderStrip(B) {                                                       // ③ ④ 용 = 장면마다 흰 테두리를 그림에 (씰 필터와 같은 두께)
+  if (B.bu) return B.bu;
+  const st = new Image(); st.src = B.u;
+  return B.bu = new Promise(ok => { st.onload = () => {
+    const r = Math.max(1, Math.round(SEAL_R * B.fs / B.rect[2])), sil = mkCv(B.W, B.fs), sg = sil.getContext('2d'), c = mkCv(B.W, B.fs), g = c.getContext('2d');
+    sg.drawImage(st, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff'; sg.fillRect(0, 0, B.W, B.fs);
+    for (let i = 0; i < B.n; i++) { g.save(); g.beginPath(); g.rect(i * B.fs, 0, B.fs, B.fs); g.clip(); for (let a = 0; a < 16; a++) { const dx = Math.cos(a / 16 * 6.2832) * r, dy = Math.sin(a / 16 * 6.2832) * r; g.drawImage(sil, i * B.fs, 0, B.fs, B.fs, i * B.fs + dx, dy, B.fs, B.fs); } g.drawImage(st, i * B.fs, 0, B.fs, B.fs, i * B.fs, 0, B.fs, B.fs); g.restore(); }
+    let u = ''; try { u = c.toDataURL('image/webp', .82); } catch (e) {} if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/png'); ok(u);
+  }; st.onerror = () => ok(B.u); });
+}
+const WAYS = [
+  ['① 지금 방식 (SVG · 씰 테두리 필터)', async (B, id) => { const im = new Image(); im.src = svgOf(B, id, true); return im; }],
+  ['② SVG · 필터 없음', async (B, id) => { const im = new Image(); im.src = svgOf(B, id, false); return im; }],
+  ['③ SVG · 테두리를 그림에 구움', async (B, id) => { const im = new Image(); im.src = svgOf(Object.assign({}, B, { u: await borderStrip(B) }), id, false); return im; }],
+  ['④ CSS 그림 띠 (테두리 구움)', async (B, id) => {
+    const d = document.createElement('div'), im = new Image(); d.style.cssText = `overflow:hidden;width:${STK}px;height:${STK}px`;
+    im.src = await borderStrip(B); im.style.cssText = `display:block;height:${STK}px;width:${STK * B.n}px;max-width:none;animation:${id} ${B.dur}s steps(${B.n}) infinite`;
+    const k = document.createElement('style'); k.textContent = `@keyframes ${id}{to{transform:translateX(${-STK * B.n}px)}}`; d.appendChild(k); d.appendChild(im); return d; }],
+];
 async function fpsRun(say) {
   const box = $('many'), list = $('list'), R = [];
-  list.style.display = 'none'; box.hidden = false; box.style.cssText = 'position:relative;height:640px;background:#fffaf3;border:2px solid #f3d6e1;border-radius:14px';   // 결과 카드는 숨겨서 (움직임 멈춤) · 다이어리 한 쪽처럼
-  for (const N of MANY) {
-    say(`버벅임 재는 중… 스티커 ${N}개`); box.innerHTML = `<div class="info" style="padding:8px">다이어리 한 쪽에 움직이는 스티커 ${N}개</div>`;
-    for (let i = 0; i < N; i++) { const B = BAKED[i % BAKED.length], im = new Image(); im.src = svgOf(B, 'f' + N + '_' + i, true); im.style.cssText = `position:absolute;width:${STK}px;height:${STK}px;left:${20 + (i % 3) * 170}px;top:${60 + Math.floor(i / 3) * 190}px`; box.appendChild(im); }
-    await wait(800); R.push(Object.assign({ n: N }, await fpsFor(4000)));
+  list.style.display = 'none'; box.hidden = false; box.style.cssText = 'position:relative;height:460px;background:#fffaf3;border:2px solid #f3d6e1;border-radius:14px';   // 결과 카드는 숨겨서 (움직임 멈춤) · 다이어리 한 쪽처럼
+  say('버벅임 재는 중… 스티커 0개'); box.innerHTML = ''; await wait(600); R.push({ way: '기준 (스티커 없음)', n: 0, ...(await fpsFor(3000)) });
+  for (let w = 0; w < WAYS.length; w++) for (const N of MANY) {
+    const [nm, mk] = WAYS[w]; say(`버벅임 재는 중… ${nm} · ${N}개`); box.innerHTML = `<div class="info" style="padding:8px">${nm} · 움직이는 스티커 ${N}개</div>`;
+    for (let i = 0; i < N; i++) { const el = await mk(BAKED[i % BAKED.length], `w${w}n${N}i${i}`); el.style.position = 'absolute'; el.style.width = el.style.width || STK + 'px'; el.style.height = STK + 'px'; el.style.left = `${20 + (i % 3) * 170}px`; el.style.top = `${50 + Math.floor(i / 3) * 190}px`; box.appendChild(el); }
+    await wait(900); R.push({ way: nm, n: N, ...(await fpsFor(3500)) });
   }
   box.innerHTML = ''; box.hidden = true; list.style.display = '';
   return R;
@@ -133,13 +155,13 @@ $('go').onclick = async () => {
   const tot = BAKED.reduce((a, B) => a + B.u.length, 0) * .75 / 1024;
   lines.push('🧪 모션 아이패드 시험 결과 (motest.html)', `때 : ${new Date().toLocaleString('ko-KR')}`, `기기 : 사파리 ${sv} · 배율 ${devicePixelRatio} · 화면 ${screen.width}×${screen.height} · 창 ${innerWidth}×${innerHeight}`, `WebP 굽기 : ${webpOk ? '됨' : '안 됨 (PNG)'}`, `UA : ${ua}`, '',
     `굽기 ${BAKED.length} / 8 · 모두 ${Math.round(tot)}KB`, ...cards, '',
-    `버벅임 (다이어리 한 쪽 · 스티커 ${STK}px · 결과 카드는 숨김) : ` + F.map(r => `${r.n}개 = 평균 ${r.avg} · 가장 낮을 때 ${r.low == null ? '-' : r.low}`).join(' / ') + ' (1초에 그리는 횟수 · 60 = 부드러움 · 30 아래 = 버벅임)', '',
+    `버벅임 (다이어리 한 쪽 · 스티커 ${STK}px · 결과 카드는 숨김 · 1초에 그리는 횟수 = 평균 / 가장 낮을 때 · 60 = 부드러움 · 30 아래 = 버벅임)`, ...F.map(r => `  ${r.way} · ${r.n}개 = ${r.avg} / ${r.low == null ? '-' : r.low}`), '',
     ERRS.length ? '오류 :\n' + ERRS.map(e => '  ' + e).join('\n') : '오류 : 없음', `걸린 시간 : ${Math.round((performance.now() - t00) / 1000)}초`, '', '(사람 확인 = 아직 안 함 : 움직이는지 · 그림판 모션 손 조작)');
   const text = lines.join('\n'); $('rep').textContent = text;
   say('결과 보내는 중…'); const r = await send(text);
   $('sum').hidden = false;
   $('sum').innerHTML = (r.ok ? `<span class="ok">✅ 결과를 보냈어요 (${r.id}번)</span> · PC 관리센터가 받으면 말랑이가 알려요 → AI 에게 "시험 결과 봐줘"` : `<span class="bad">⚠ 결과를 못 보냈어요 (${r.why})</span> · 아래 '보낸 결과 글' 에서 📋 복사해서 AI 에게 붙여 주세요`)
-    + `<br>${F.map(x => `스티커 ${x.n}개 : 1초에 <b class="${x.avg >= 50 ? 'ok' : x.avg >= 30 ? 'warn' : 'bad'}">${x.avg}</b>번`).join(' · ')}`;
+    + F.map(x => `<br>${x.way} · ${x.n}개 : 1초에 <b class="${x.avg >= 50 ? 'ok' : x.avg >= 30 ? 'warn' : 'bad'}">${x.avg}</b>번`).join('');
   say(''); $('go').disabled = false; $('go').textContent = '▶ 다시 시험하고 보내기';
 };
 $('copy').onclick = async () => { const t = $('rep').textContent; try { await navigator.clipboard.writeText(t); $('copy').textContent = '📋 복사했어요'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('rep')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = '글을 골라 뒀어요 · 복사를 눌러 주세요'; } };
