@@ -249,11 +249,9 @@
     }
     function shpTools() {                                                       // ⬅ 왼쪽 = 부품 서랍 (서랍 다섯 · 누르면 쌓여요) + 이 레이어 도형
         const K = window.ShapeKit; if (!K) { $('ppToolT').innerHTML = '💠 도형'; $('ppTools').innerHTML = ''; $('ppOpt').innerHTML = '<p class="pp-hint">💠 도형 엔진을 불러오지 못했어요</p>'; return; }
-        const cat = P.shpCat || '놓기', C = K.CATS.find(c => c[0] === cat) || K.CATS[0], tone = K.CTONE[cat];
-        $('ppToolT').innerHTML = '💠 도형 부품<em>누르면 차례 맨 끝에 쌓여요</em>';
-        $('ppTools').innerHTML = `<div class="pp-shcats">${K.CATS.map(([k, n]) => `<button type="button" data-shc="${k}" class="${K.CTONE[k]}${k === cat ? ' on' : ''}">${n}</button>`).join('')}</div>`
-            + Object.entries(K.P).filter(([, p]) => p.cat === cat).map(([k, p]) => `<button type="button" data-shp="${k}" title="${esc(p.n + ' · ' + SHP_LV[p.lv] + ' · ' + p.m)}">${shpIc(p.ic, tone)}<small>${esc(p.n)}</small></button>`).join('')
-            + `<p class="pp-shnote">${esc(C[3])}</p>`;
+        $('ppToolT').innerHTML = '💠 도형 부품<em>누르면 차례 맨 끝에 쌓여요</em>';   // 🗂 서랍 다섯 = 다 펼쳐서 테두리로 묶기 (도련 12-20 '다 보였으면 · 픽셀 도구처럼')
+        $('ppTools').innerHTML = K.CATS.map(([c, n, , tip]) => { const ps = Object.entries(K.P).filter(([, p]) => p.cat === c), tone = K.CTONE[c];
+            return `<div class="pp-shgrp ${tone}" title="${esc(tip)}"><b class="pp-shgt">${n}<em>${ps.length}</em></b><div class="pp-tools pp-shgi">${ps.map(([k, p]) => `<button type="button" data-shp="${k}" title="${esc(p.n + ' · ' + SHP_LV[p.lv] + ' · ' + p.m)}">${shpIc(p.ic, tone)}<small>${esc(p.n)}</small></button>`).join('')}</div></div>`; }).join('');
         const L = shpLy(P.cur) ? P.cur : null, list = L ? L.shapes.filter(shpOf) : [], sel = shpCur();
         $('ppOpt').innerHTML = `<h4>🗂 이 레이어의 도형<em>${L ? esc(L.name) : '＋ 도형 레이어에 생겨요'}</em></h4><div class="pp-shlist">${list.map((s, i) => `<button type="button" data-shsel="${L.shapes.indexOf(s)}" class="${s === sel ? 'on' : ''}"><span class="th">${shpThumb(s)}</span><b>도형 ${i + 1}</b><small>${s.sh.steps.length}단계</small></button>`).join('') || '<p class="pp-hint">아직 없어요 · 위 놓기 · 곡선 부품부터</p>'}</div>
             <div class="pp-shnew"><button type="button" data-shnew>＋ 새 도형</button><button type="button" data-shdice title="부품을 아무렇게나 골라 쌓아요">🎲 깜짝 도형</button></div>
@@ -483,7 +481,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppTrFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) trFromFile(f); };
         if (P.kind === 'piece') { $('ppPcAdd').onclick = pcAdd; $('ppPcs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; P.pcs.splice(+b.dataset.i, 1); P.dirty = true; pcPaint(); }; pcPaint(); }
         $('ppFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
-        $('ppTools').onclick = e => { const sp = e.target.closest('[data-shp]'); if (sp) { shpAdd(sp.dataset.shp); return; } const sc = e.target.closest('[data-shc]'); if (sc) { P.shpCat = sc.dataset.shc; paintTools(); return; } const se = e.target.closest('[data-sbel]'); if (se) { sbAddEl(se.dataset.sbel); return; } const sb = e.target.closest('[data-sbb]'); if (sb) { sbAddB(sb.dataset.sbb); return; } const c = e.target.closest('[data-cb]'); if (c) { cbAdd(c.dataset.cb); return; } const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
+        $('ppTools').onclick = e => { const sp = e.target.closest('[data-shp]'); if (sp) { shpAdd(sp.dataset.shp); return; } const se = e.target.closest('[data-sbel]'); if (se) { sbAddEl(se.dataset.sbel); return; } const sb = e.target.closest('[data-sbb]'); if (sb) { sbAddB(sb.dataset.sbb); return; } const c = e.target.closest('[data-cb]'); if (c) { cbAdd(c.dataset.cb); return; } const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
         $('ppOpt').oninput = $('ppOpt').onclick = e => P.mode === 'shp' ? shpOpt(e) : onOpt(e);
         o.C.querySelector('.pp-view').onclick = e => { const b = e.target.closest('[data-v]'); if (b) onView(b.dataset.v); };
         o.R.querySelector('.pp-lyb').parentElement.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) layerAct(b.dataset.l); });
@@ -2972,6 +2970,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppEmpty = ppEmpty; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
     window.ppTourHook = {                                                     // 🎓 예시 보기 (js/padtour.js) : 지금 그림은 보관 · 빈 연습 종이 · 끝나면 가져가기 / 그냥 닫기
         get kind() { return P.kind; },                                                                        // 🎓 지금 종류 (js/padtour.js 전용 예시)
+        get mode() { return P.mode; },                                                                        // 💠 도형 모드 = 도형 예시만 (js/padtour.js · 모션처럼 따로 · 12-20)
         get on() { return !!P.on; }, get busy() { return !!P.tour; },
         begin() { if (!P.on || P.tour) return false; commitFloat(); penEnd(); P.tour = { s0: snapshot(), dirty: P.dirty };
             const pp = P.layers.filter(l => l.type === 'paper'); P.layers = pp; P.cur = pp[0] || null; P.hist = []; P.redo = []; P.sel = null; P.many = []; P.pt = null; P.cbOpen = null; P.sbSel = null; P.sbOpen = null; P.cbPart = 'blocks'; P.cbNode = 'root'; P.cbBox = false; P.cbCode = false; P.sbCode = false;

@@ -474,13 +474,13 @@
     TOUR.forEach(x => { for (let i = (x.s || []).length - 1; i >= 0; i--) { const st = x.s[i], m = st && typeof st.c === 'string' && /data-m="(css|svg)"/.exec(st.c); if (m) x.s.splice(i + 1, 0, { c: `#tbWsR [data-l="${m[1]}"]`, say: m[1] === 'css' ? '＋ CSS 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ SVG 레이어를 만들어요 (오른쪽 레이어 칸)' }); } });   // 🧵 레이어는 미리 안 만들어요 (도련 12-15 · 1831) → 예시도 ＋ 로 만들어요
     /* 💠 도형 예시 (도련 12-20 '따라 보기는 위 예시에서 · 마우스가 부드럽게 움직이며') : 자료 = ShapeKit.REC 하나 (미리보기 js/padtourview.js 도 같은 자료)
        부품 서랍 → 부품 → 합치기 · 고르기 · 막대 → 종이 위 색 점 손잡이 끌기 (window.ppShpTour.h = 손잡이 자리) */
-    const SHC = c => `#ppTools [data-shc="${c}"]`, SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
+    const SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
     function shpSteps(R) {
         const K = window.ShapeKit, out = [{ c: M('shp'), say: '💠 도형 = 원리 부품을 쌓아요' }, { c: '#tbWsR [data-l="shp"]', say: '＋ 도형 레이어를 만들어요 (오른쪽 레이어 칸)' }], cp = o => JSON.parse(JSON.stringify(o));
         let col = null, first = true, last = null, cur = null;
         R.s.forEach(([t, v, say, hand]) => {
             if (t === 'new') { if (!first) out.push({ c: '#ppOpt [data-shnew]', say: '＋ 새 도형' }); first = false; col = v; return; }
-            let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { const p = K.P[t]; out.push({ c: SHC(p.cat), say: '' }, { c: SHT(t), say }); base = cp(p.d); if (col) { out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
+            let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (col) { out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
             const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;
             (hand || []).forEach(id => { const h = (p.hd ? p.hd(tgt) : []).find(q => q.id === id); if (!h) return; const tmp = cp(base); h.set(tmp, h.p); Object.keys(tmp).forEach(k => { if (tmp[k] !== base[k]) cov.add(k); }); });
             if (v.mode) out.push({ c: `#ppProp .pp-shcard.on [data-shm="${v.mode}"]`, say: v.mode === '－ 빼기' ? '－ 빼기 = 앞 모양에서 덜어내요' : v.mode === '∩ 겹친 곳' ? '∩ 겹친 곳만 남겨요' : '' });
@@ -598,10 +598,10 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     function open() {
-        const cur = nowKind();   // 🎓 고르는 창 = 모션과 한 벌 (PaperView.tourPick)
-        PaperView.tourPick({ id: 'ptPick', sub: `예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
-            cards: TOUR.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m => [m, UN[m]]), tip: x.d, no: !canRun(x) })),   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444)
-            pick: i => { const ex = TOUR[i]; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } });
+        const cur = nowKind(), shp = window.ppTourHook && ppTourHook.mode === 'shp', L = TOUR.filter(x => (x.g === 'shp') === shp);   // 💠 도형 모드 = 도형 예시만 · 다른 모드 = 도형 빼고 (도련 12-20 '모션처럼 따로')
+        PaperView.tourPick({ id: 'ptPick', sub: `${shp ? '💠 도형 예시 · ' : ''}예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,   // 🎓 고르는 창 = 모션과 한 벌 (PaperView.tourPick)
+            cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m => [m, UN[m]]), tip: x.d, no: !canRun(x) })),   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444)
+            pick: i => { const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } });
     }
     window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
 })();
