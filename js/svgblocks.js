@@ -144,7 +144,6 @@
         W0 = W; H0 = H; const defs = [], body = [], css = [], els = (L.els || []).filter(e => e.on && EL[e.t]);
         [...els].reverse().forEach(e => {
             const v = e.v, id = e.id, on = (e.b || []).filter(B => B.on && BL[B.t]), one = t => on.find(B => B.t === t), at = [`id="${id}"`];
-            on.forEach(B => { if (BL[B.t].an && B.v && +B.v.dur > ANIM_MAX) B.v.dur = ANIM_MAX; });   // ⏱ 움직임 한 번 = 2초까지 (도련 12-19 · 예전 것도 · js/util.js ANIM_MAX)
             if (e.t === 'rect' || e.t === 'image') ['x', 'y', 'width', 'height'].forEach(k => at.push(`${k}="${r1(v[k])}"`));
             if (e.t === 'rect') at.push(`rx="${r1(v.rx)}" ry="${r1(v.ry)}"`);
             if (e.t === 'circle') at.push(`cx="${r1(v.cx)}" cy="${r1(v.cy)}" r="${r1(v.r)}"`);

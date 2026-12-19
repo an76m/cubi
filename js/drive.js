@@ -1560,7 +1560,6 @@
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
-            try { store.removeItem('diary_desk_gone'); Object.keys(localStorage).filter(k => k === 'malang_desk_gone' || k.startsWith('malang_desk_last|')).forEach(k => localStorage.removeItem(k)); } catch (e) { }   // 🗑 👀 책상 소품 지킴이 영구 삭제 (도련 12-19 '아무 일도 안 일어나고 정상 · 영구 삭제') = 남은 기록도 지워요 (배치.json 은 다음 저장 때 빠져요)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
             setTimeout(sealOld, 20000);                                      // 🔐 예전 파일 잠그기 (뒤에서 조금씩 · 도련 11-11)
         }
