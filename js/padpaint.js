@@ -289,7 +289,7 @@
         if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 먼저 조각 (원 · 별 …) 이나 종이 가득 · 무늬 원리를 하나 놓아요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 도형이 있어야 해요)', 2200); return; }
         histVec(L);
         if (!s) { s = shpNew(); if (!s) return; }
-        const st = K.newStep(t, s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); if (v) Object.assign(st.v, v); s.sh.steps.push(st); K.fixModes(s.sh.steps); P.shpSt = s.sh.steps.length - 1; P.shpHd = -1; P.xsel = false;
+        const st = K.newStep(t, s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); if (v) Object.assign(st.v, v); s.sh.steps.push(st); K.fixModes(s.sh.steps); P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; P.shpHg = null; P.xsel = false;   // 왼쪽 부품을 고르면 = 그 GUI 바로 (도련 12-20)
         shpRegen(false); paintProps(); paintTools(); say(p.n, 1600);   // 수식 글 뺐어요 (도련 12-20 '메뉴에 수식 다 지워줘' · 부품 m 은 코드 설명으로만)
     }
     function shpThumb(s) {                                                      // 🗂 도형 목록 작은 그림 (모양 점 그대로)
