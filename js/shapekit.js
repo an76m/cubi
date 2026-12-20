@@ -150,6 +150,10 @@ const P = {
   wave: { cat: '바꾸기', lv: '고', n: '물결둘레', ic: 'M12 4l2 2.5 3-1v3l3 2-2 2.5 1 3h-3l-2 3-2-2.5-3 1v-3l-3-2 2-2.5-1-3h3z', m: '둘레에 삼각함수 더하기 거리 + A·sin(…) · 동그랗게 = 각도로 k 번 · 가로세로 = 변을 따라 같은 폭으로 (네모 틀 · 우표)', sel: [['how', '물결 방향', ['동그랗게', '가로세로']]], f: [['A', '물결 높이', 0, 30, .5], ['k', '물결 수 (동그랗게)', 1, 60, 1], ['w', '물결 폭 (가로세로)', 4, 80, 1], ['ph', '밀기', 0, 360, 1, '°']], d: { how: '동그랗게', A: 6, k: 12, w: 24, ph: 0 },
     op: (F, v) => v.how === '가로세로' ? (x, y) => { const f = F(x, y), gx = F(x + .5, y) - F(x - .5, y), gy = F(x, y + .5) - F(x, y - .5), u = Math.abs(gy) > Math.abs(gx) ? x : y; return f + v.A * Math.sin(u / v.w * TAU + v.ph * D2R); }   // 🔲 둘레가 가로 변이면 x · 세로 변이면 y 를 따라 (기울기 ∇F 로 어느 변인지)
       : (x, y) => F(x, y) + v.A * Math.sin(v.k * Math.atan2(x, -y) + v.ph * D2R) },
+  swave: { cat: '바꾸기', lv: '중', n: '물결 휘기', ic: 'M8 3c-4 3 4 6 0 9s4 6 0 9 M16 3c-4 3 4 6 0 9s4 6 0 9', m: '사인 곡선만큼 옆으로 밀기 x → x + A·sin(2πy ÷ 길이) · 곧은 줄이 꼬불꼬불 (줄기 · 물결 격자)', sel: [['k', '어느 쪽', ['세로 줄을', '가로 줄을', '둘 다']]], f: [['A', '물결 높이', 0, 40, .5], ['w', '물결 길이', 10, 300, 1], ['ph', '밀기', 0, 360, 1, '°']], d: { k: '세로 줄을', A: 6, w: 80, ph: 0 },
+    op: (F, v) => { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.k === '둘 다' ? 1.4 : 1), ph = v.ph * D2R; return (x, y) => { const X = v.k !== '가로 줄을' ? x - v.A * Math.sin(y * k + ph) : x, Y = v.k !== '세로 줄을' ? y - v.A * Math.sin(x * k + ph) : y; return F(X, Y) / n; }; },   // 🌊 줄기 · 격자를 꼬불꼬불 (12-20)
+    fw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '세로 줄을') y = y + v.A * Math.sin(x * k + ph); if (v.k !== '가로 줄을') x = x + v.A * Math.sin(y * k + ph); return [x, y]; },
+    bw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '가로 줄을') x = x - v.A * Math.sin(y * k + ph); if (v.k !== '세로 줄을') y = y - v.A * Math.sin(x * k + ph); return [x, y]; } },
   /* 🔁 되풀이 */
   polarRep: { cat: '되풀이', lv: '초', n: '돌려찍기', ic: 'M12 12V4 M12 12l7 4 M12 12l-7 4 M12 4h.1 M19 16h.1 M5 16h.1', m: '회전 대칭 · 360° ÷ N 마다 같은 모양 · 꽃 · 바람개비', f: [['n', '몇 개', 2, 36, 1], ['a0', '시작 각도', -180, 180, 1, '°']], d: { n: 5, a0: 0 },
     op: (F, v) => { const s = TAU / v.n; return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + s / 2) % s + s) % s - s / 2; const r = len(x, y); return F(r * Math.sin(a), -r * Math.cos(a)); }; },
@@ -403,7 +407,7 @@ function mazeSegs(W, H, s, seed) {                                 // 깊이 우
   return S;
 }
 /* 서랍 · 도형 / 패턴 어디에 (kit = 'shp' 도형만 · 'pat' 패턴만 · 'both' 둘 다 · pcat = 패턴 서랍 이름) */
-[['circle', '조각'], ['box', '조각'], ['poly', '조각'], ['star', '조각'], ['arc', '조각'], ['bar', '조각'], ['move', '조각'], ['rotate', '조각'], ['scale', '조각'], ['polarRep', '조각'], ['mirror', '조각'], ['jitter', '마무리'], ['offset', '마무리'], ['outline', '마무리']].forEach(([k, c]) => { P[k].kit = 'both'; P[k].pcat = c; });
+[['circle', '조각'], ['box', '조각'], ['poly', '조각'], ['star', '조각'], ['arc', '조각'], ['bar', '조각'], ['move', '조각'], ['rotate', '조각'], ['scale', '조각'], ['polarRep', '조각'], ['mirror', '조각'], ['jitter', '마무리'], ['swave', '마무리'], ['offset', '마무리'], ['outline', '마무리']].forEach(([k, c]) => { P[k].kit = 'both'; P[k].pcat = c; });
 ['voronoi', 'delaunay', 'stripes', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; });
 P.wallpaper.kit = 'pat'; P.wallpaper.cat = '칸'; P.wallpaper.tile = 1; P.gridRep.kit = 'pat'; P.gridRep.cat = '칸'; P.gridRep.n = '몇 개만'; P.jitter.cat = '바꾸기';
 P.voronoi.op0 = P.voronoi.op; P.voronoi.op = (F, v) => { const g = P.voronoi.op0(F, v), rr = rand(v.seed * 7919), Q = []; for (let i = 0; i < v.n; i++) Q.push([(rr() * 2 - 1) * v.R, (rr() * 2 - 1) * v.R]); return (x, y) => { const d = g(x, y); let b = 0, bd = 1e9; Q.forEach((q, n) => { const e = len(x - q[0], y - q[1]); if (e < bd) { bd = e; b = n; } }); WIN = [hh(b, 9), b, 0]; return d; }; };   // 🎨 보로노이 칸마다 색
@@ -425,17 +429,20 @@ const CATS = KITS.shp;
 const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk' };
 
 /* 쌓은 차례 → 거리장 하나 (안 = 음수) · 꺼 둔 단계는 건너뛰어요 · 놓기가 하나도 없으면 null */
-function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰기) · 돌려주는 F.col = 🎨 색 번호 (x, y, n) (F 를 부른 뒤에)
-  let F = null, col = null; o = o || {};
+function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰기) · 돌려주는 F.col = 🎨 색 번호 (x, y, n) (F 를 부른 뒤에) · o.pc = 🎨 조각 색 그 번호 부품만 (12-20)
+  let F = null, col = null; o = o || {}; const PC = o.pc;
   for (const st of steps || []) { if (!st.on) continue; const p = P[st.t]; if (!p) continue;
     if (p.tile) { if (st.v.dx != null && st.t === 'tsq') { PITCH.x = st.v.dx; PITCH.y = st.v.dy; } else if (st.v.a) { PITCH.x = PITCH.y = st.v.a; } else if (st.v.w) { PITCH.x = st.v.w; PITCH.y = st.v.h / 2; } }
     if (o.one && p.tile) continue;
-    if (p.col) { if (!o.one) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색
+    if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
+    if (p.prim && PC != null && (st.v.pc || 0) !== PC) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
     if (p.prim) { const g = p.fn(st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
     else if (F) F = p.op(F, st.v); }
   if (F && col) { const G = F, c = col; F = (x, y) => { WIN = null; return G(x, y); }; F.col = (x, y, n) => c(WIN, x, y, n); }
   return F;
 }
+/* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
+function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) S.add(st.v.pc || 0); }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 도형 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
 function back(steps, i, q) { for (let j = steps.length - 1; j > i; j--) { const s = steps[j], p = P[s.t]; if (s.on && p && p.bw) q = p.bw(s.v)(q); } return q; }
@@ -491,6 +498,16 @@ const REC = [
     ['new', '#3dbb7a'], ['circle', { r: 8 }, '● 잎'], ['scale', { sx: 1, sy: 2.6 }, '⤢ 길쭉하게'], ['rotate', { a: 40 }, '⟳ 비스듬히'], ['move', { dx: 16, dy: 34 }, '↔ 오른쪽에'], ['bezier', { x0: 0, y0: 74, x1: 2, y1: 30, x2: 14, y2: -10, x3: 31, y3: -44, t0: 4, t1: 3 }, '〰 베지어 = 휜 줄기 · 점을 끌어요', ['p0', 'p3', 'p1', 'p2']], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 · 줄기가 둘'],
     ['new', '#ffffff'], ['circle', { r: 6 }, '● 꽃잎 하나'], ['scale', { sx: 1, sy: 2.2 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -14 }, '↔ 위로'], ['polarRep', { n: 10 }, '✿ 돌려 찍기 10 장 = 데이지'], ['move', { dx: 31, dy: -50 }, '↔ 줄기 끝으로'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 데이지 두 송이'],
     ['new', '#ffd23f'], ['circle', { x: 31, y: -50, r: 7 }, '● 꽃 가운데'], ['mirror', { ax: '좌우' }, '⇋ 거울']] },
+  { k: 'berry', kit: 'pat', e: '🍓', n: '딸기 + 민트 줄무늬', lv: 2, d: '바탕 줄무늬 한 장 · 딸기 = 몸통 · 잎 · 씨를 🎨 조각 색으로 한 조각에 (색마다 따로 그려 겹쳐요) → 돌기 다르게 → 고르게 뿌리기', s: [
+    ['new', '#d4f0e2'], ['fill', {}, '▦ 종이 가득 한 장'], ['stripes', { p: 46, w: 18, a: 0 }, '║ 세로 줄무늬 = 민트 띠'],
+    ['new', '#f7a8cc'], ['circle', { y: 5, r: 15 }, '● 딸기 아래 = 동그랗게'], ['box', { y: -5, w: 36, h: 20, rr: 10, sk: 8 }, '■ 위는 넓게 · 🫧 말랑하게 붙여요'], ['cols', ['#f7a8cc', '#7fdcc0', '#ffffff']],
+    ['star', { y: -16, r: 10, ri: .45, pc: 1 }, '★ 꼭지 = 🎨 조각 색 2번 (잎 색)'],
+    ['circle', { x: -7, y: -3, r: 1.8, pc: 2 }, '● 씨 = 🎨 조각 색 3번 (흰색)'], ['circle', { x: 5, y: -5, r: 1.8, pc: 2 }, ''], ['circle', { x: -2, y: 5, r: 1.8, pc: 2 }, ''], ['circle', { x: 8, y: 4, r: 1.8, pc: 2 }, ''], ['circle', { x: -9, y: 8, r: 1.8, pc: 2 }, ''], ['circle', { x: 2, y: 13, r: 1.8, pc: 2 }, '씨 여섯 개'],
+    ['jrot', { a: 25 }, '🎲 칸마다 살짝 기울게 (칸보다 앞에!)'], ['poisson', { r: 82, seed: 4 }, '🔲 고르게 뿌리기 = 서로 너무 가깝지 않게']] },
+  { k: 'wavyflower', kit: 'pat', e: '🌼', n: '꼬불 줄기 꽃', lv: 2, d: '막대 → 네모 칸 → 세로 줄마다 색 → 🌊 물결 휘기 · 꽃 · 가운데도 같은 칸 + 같은 물결이라 줄기 위에 딱 맞아요', s: [
+    ['new', '#f7a8cc'], ['bar', { l: 170, t: 4, a: 90 }, '━ 세로 막대 = 줄기 한 칸'], ['tsq', { dx: 62, dy: 130 }, '🔲 네모 칸 = 이어진 줄기'], ['calt', { k: '세로 줄' }, '🎨 세로 줄마다 색'], ['cols', ['#f7a8cc', '#e8b850', '#bcc29a', '#8fb4d4', '#f39a7a']], ['swave', { A: 7, w: 110 }, '🌊 물결 휘기 = 꼬불꼬불 줄기'],
+    ['new', '#f39a7a'], ['circle', { r: 8 }, '● 꽃잎 하나'], ['scale', { sx: 1, sy: 1.4 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -11 }, '↔ 위로'], ['polarRep', { n: 5 }, '✿ 돌려 찍기 5 장'], ['circle', { r: 9 }, '● 가운데 채우기'], ['tsq', { dx: 62, dy: 130 }, '🔲 줄기와 같은 칸'], ['crnd', { seed: 5 }, '🎨 무작위 색'], ['cols', ['#f39a7a', '#e8b850', '#8fb4d4', '#f7a8cc', '#bcc29a']], ['swave', { A: 7, w: 110 }, '🌊 같은 물결 = 줄기 위에'],
+    ['new', '#ffffff'], ['circle', { r: 5 }, '● 꽃 가운데'], ['tsq', { dx: 62, dy: 130 }, ''], ['swave', { A: 7, w: 110 }, '같은 칸 · 같은 물결']] },
   { k: 'giraffe', kit: 'pat', e: '🦒', n: '기린 무늬 (보로노이)', lv: 2, d: '네모 한 장을 보로노이로 조각 → 살짝 얇게 → 노이즈로 흔들흔들', s: [['new', '#ff8a3d'], ['box', { w: 220, h: 220, rr: 30 }, '■ 네모 한 장', ['wh']], ['voronoi', { n: 22, gap: 6, R: 120, seed: 4 }, '🦒 보로노이 = 가까운 씨앗끼리 한 칸'], ['offset', { d: -2 }, '◎ 살짝 얇게 = 동글동글'], ['jitter', { A: 3, fr: 5 }, '✎ 펄린 노이즈 = 손그림처럼']] },
   { k: 'wrap', kit: 'pat', e: '🎁', n: '벽지 대칭 포장지', lv: 3, d: '반달 하나를 칸 구석에 두고 → 벽지 대칭군 (17가지) p4m → p6m 으로 바꿔 보기', s: [['new', '#ff8fc2'], ['arc', { x: 20, y: 9, r: 10, span: 180, rot: 30 }, '◔ 반달 부채꼴 하나', ['c']], ['wallpaper', { g: 'p4m', a: 70 }, '▦ 벽지 대칭군 p4m = 돌리기 4 + 거울'], ['set', { g: 'p6m', a: 90 }, '▦ p6m 으로 바꾸면 육각 무늬']] },
   { k: 'lowpoly', kit: 'pat', e: '💎', n: '로우폴리 보석 (들로네)', lv: 3, d: '다각형 한 장을 들로네 삼각형으로 나누면 보석처럼', s: [['new', '#a8d8ff'], ['poly', { n: 6, r: 110 }, '⬡ 육각형', ['r']], ['delaunay', { n: 26, gap: 3, R: 120, seed: 6 }, '💎 들로네 삼각분할']] },
@@ -506,5 +523,5 @@ const REC = [
   { k: 'lace', kit: 'pat', e: '🪡', n: '레이스 테두리', lv: 1, d: '꽃 조각 → 육각 칸 → 종이 가장자리 띠에만', s: [['new', '#ff8fc2'], ['circle', { r: 5 }, '● 작은 원'], ['move', { dx: 0, dy: -7 }, '↔ 살짝 위로'], ['polarRep', { n: 5 }, '✿ 돌려 찍기 = 작은 꽃'], ['thex', { a: 26 }, '⬡ 육각 칸 (벌집)'], ['border', { w: 34, m: 6 }, '🧵 테두리 띠에만']] }
 ];
 
-window.ShapeKit = { P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

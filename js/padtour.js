@@ -484,6 +484,7 @@
             let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (col) { if (PT) out.push({ c: '#ppProp [data-pslot="0"]', say: '' }); out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
             const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;
             (hand || []).forEach(id => { const h = (p.hd ? p.hd(tgt) : []).find(q => q.id === id); if (!h) return; const tmp = cp(base); h.set(tmp, h.p); Object.keys(tmp).forEach(k => { if (tmp[k] !== base[k]) cov.add(k); }); });
+            if (v.pc) out.push({ c: `#ppProp .pp-shcard.on [data-shpc="${v.pc}"]`, say: '' });   // 🎨 조각 색 (12-20)
             if (v.mode) out.push({ c: `#ppProp .pp-shcard.on [data-shm="${v.mode}"]`, say: v.mode === '－ 빼기' ? '－ 빼기 = 앞 모양에서 덜어내요' : v.mode === '∩ 겹친 곳' ? '∩ 겹친 곳만 남겨요' : '' });
             (p.sel || []).forEach(([k]) => { if (v[k] != null) out.push({ c: `#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`, say: '' }); });
             Object.keys(v).forEach(k => { if (k === 'mode' || cov.has(k) || (p.sel || []).some(q => q[0] === k)) return; if (k !== 'sk' && !p.f.some(f => f[0] === k)) return; out.push({ v: SHK(k), val: v[k], say: k === 'sk' ? '🫧 말랑을 올리면 말랑하게 붙어요' : '' }); });
