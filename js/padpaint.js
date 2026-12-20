@@ -105,7 +105,7 @@
         [modeBtns, paintTools, () => setColor(P.color), renderAll, paintLayers, paintProps].forEach(f => { try { f(); } catch (e) { console.error('🛟 그림판 화면', tag, e); } });
     }
     function uiHeal() {                                                         // 🛟 열고 잠시 뒤 = 도구 · 레이어 칸이 비었으면 다시 (한 번 더 맞추기도)
-        if (!P.on) return; dbgSnap('🛟 살펴보기'); if (P.mo) return; const T = $('ppTools'), Ly = $('ppLy'); if (!T || !Ly) { dbg('🛟 도구 · 레이어 칸이 아예 없어요'); return; }
+        if (!P.on) return; dbgSnap('🛟 살펴보기'); if (P.mo) return; { const R = document.getElementById('moRoot'); if (R && !R.hidden) { R.hidden = true; dbg('🛟 모션 칸이 아닌데 모션이 보여서 숨겼어요'); } } const T = $('ppTools'), Ly = $('ppLy'); if (!T || !Ly) { dbg('🛟 도구 · 레이어 칸이 아예 없어요'); return; }
         if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); dbg('🛟 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
     }
     function ppClose() {
@@ -581,7 +581,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function moFirst() { try { if (!localStorage.getItem('malang_fxlab_lay')) { localStorage.setItem('malang_fxlab_lay', '1'); return localStorage.getItem('malang_fxlab') || ''; } } catch (e) { } return ''; }   // 처음 한 번 = 예전 모션 칸에서 하던 것 이어서 (1821 까지는 레이어 없이 이 기기에 하나)
     function moEngine() {                                                       // 모션 그리기 엔진 (js/motion.js) · 안 보여도 장면 그림은 만들어요 (폰 · 임시보관 열 때)
         if (window.moApp && window.moApp.render) return Promise.resolve(window.moApp);
-        return jsNeed('motion').then(() => { const host = (P.o && P.o.L.closest('#tbWs') && P.o.L.parentElement) || document.body, had = document.getElementById('moRoot'), r = window.moBoot(host); if (!had && !P.mo) r.hidden = true; moHook(); return window.moApp; });
+        return jsNeed('motion').then(() => { const host = (P.o && P.o.L.closest('#tbWs') && P.o.L.parentElement) || document.body, had = document.getElementById('moRoot'); let r; try { r = window.moBoot(host); } finally { const R = document.getElementById('moRoot'); if (R && !had && !P.mo) R.hidden = true; } moHook(); return window.moApp; });
     }
     function moHook() { const A = window.moApp; if (A && !A._pp) { A._pp = 1; A.onSave = s => { let L = P.moL; if (L && P.mo && L.pending) { if (!moN({ mo: s })) return; histSt(); const N = addLayer('mo', L.name, { mb: L.mb, mo: s }); P.moL = P.cur = L = N; paintLayers(); paintProps(); }   // 🎬 처음 층을 만들면 = 모션 레이어가 생겨요
             if (L && P.mo) { L.mo = s; P.dirty = true; clearTimeout(P.moT); P.moT = setTimeout(() => moStill(L), 600); } }; } }   // 모션에서 바뀔 때마다 = 그 레이어에 (임시보관 · 도안완료에 같이)
@@ -614,10 +614,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function moList() { const A = window.moApp; if (!A || !A.list) return; A.list([...P.layers].reverse().filter(l => l.type === 'mo').map(l => ({ id: l.id, name: l.name, on: l === P.moL })),
         id => moPick(P.layers.find(l => l.id === id)), () => { histSt(); const N = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: '' }); P.dirty = true; moStill(N); moPick(N); }); }
     // 🎬 모션 미리 불러 두기 (도련 12-14 '모션 누르면 새로 불러오듯 깜박') : 그림판을 열고 잠시 뒤 js/motion.js 를 읽고 숨긴 채 만들어 둬요 → 모션을 누르면 칸만 바뀌어요
-    function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs')) moMake().catch(() => {}); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
+    function moPre() { setTimeout(() => { if (P.on && P.o && P.o.L.closest('#tbWs')) moMake().catch(e => console.error('🎬 모션 미리 불러오기 실패', e)); }, 900); }   // 📱 폰 그림판은 모션 칸이 없어요
     function moMake() {
         const body = P.o && P.o.L.parentElement; if (!body) return Promise.resolve(null);
-        return (window.moBoot ? Promise.resolve() : jsNeed('motion')).then(() => { const had = $('moRoot'); const r = window.moBoot(body); if (!had && !P.mo) r.hidden = true; moHook(); return r; });
+        return (window.moBoot ? Promise.resolve() : jsNeed('motion')).then(() => { const had = $('moRoot'); let r; try { r = window.moBoot(body); } finally { const R = document.getElementById('moRoot'); if (R && !had && !P.mo) R.hidden = true; } moHook(); return r; });   // 🛟 모션이 켜지다 멈춰도 늘 숨겨요 (안 그러면 세 칸을 덮어요 · 12-20)
     }
     function moApi() { return $('moRoot') && window.moApp || null; }          // 🎬 모션 칸 안 (js/motion.js window.moApp)
     function moSync() {                                                         // 모션 칸에 = 그 레이어 상자 (정사각) · 실제 크기 · 칸 너비 · 바탕 = 그 레이어 아래 그림 (상자만큼)

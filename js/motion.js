@@ -83,7 +83,7 @@ const NEW = {
 };
 const TYPE_IC = { pixel: '🎨', vector: '✏️', brush: '🖌', text: '🔤', image: '🖼', grad: '🌈', fx: '✨' };
 const TYPE_N = { pixel: '도트 그림', vector: '선 그림', brush: '붓 그림', text: '글자', image: '가져온 그림', grad: '그라데이션', fx: '알갱이 무리' };
-const selL = () => S.P.layers.find(l => l.id === S.sel) || null;
+const selL = () => (S.P && S.P.layers.find(l => l.id === S.sel)) || null;   // 🐞 처음 켤 때 (S.P 없음) 그림판 벡터 · 도형 레이어 목록을 채우다 멈췄어요 → 모션 칸이 덮여 종이 · 메뉴가 안 보였어요 (도련 12-20 기록창)
 
 // ════════ 2. 키프레임(키프레임) · 길 · 자동 움직임 → 한 순간의 모습(pose) ════════
 const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진하기 %', draw: '그려짐 %' };
