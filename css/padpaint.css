@@ -677,16 +677,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shlink .sw { display: inline-block; width: 20px; height: 7px; border-radius: 4px; margin-left: 4px; }
 .pp-shlink .sl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #7457c9; }
 .pp-shlink .sl span { white-space: nowrap; } .pp-shlink .sl input { flex: 1; min-width: 0; accent-color: #9b7cf2; } .pp-shlink .sl b { min-width: 44px; text-align: right; }
-/* 🧰 도구 줄 (모든 칸 · 세로 · 끌어 옮기기 · 12-20) */
-.pp-tray { position: absolute; left: 10px; top: 64px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 4px 6px; border-radius: 14px; background: #fff; border: 1.5px solid #f1d3dd; box-shadow: 0 4px 12px rgba(194,93,136,.12); }
-.pp-tray[hidden] { display: none; }
-.pp-tray .hd { font-style: normal; font-size: 10px; letter-spacing: -1px; color: #d3a9bb; cursor: grab; padding: 1px 6px 2px; touch-action: none; user-select: none; }
-.pp-tray .tk { width: 34px; height: 34px; border-radius: 10px; border: 0; padding: 0; display: grid; place-items: center; font: 700 17px/1 inherit; color: #8a4b66; background: transparent; cursor: grab; touch-action: none; }
-.pp-tray .tk:hover { background: #fff1f6; }
-.pp-tray .tk.on { background: #fde6ef; color: #c25d88; }
-.pp-tray .tk.off { opacity: .32; cursor: default; }
-.pp-tray .tk[data-tl="drop"]::after { content: ''; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-.pp-tlghost { position: fixed; z-index: 9999; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 sans-serif; color: #8a4b66; pointer-events: none; background: #fff; border: 1.5px solid #f1d3dd; box-shadow: 0 10px 18px rgba(194,93,136,.25); transition: width .15s, height .15s, margin .15s, font-size .15s, opacity .2s; }
-.pp-tlghost.snap { width: 30px; height: 30px; margin: -15px 0 0 -15px; font-size: 14px; box-shadow: 0 0 0 6px rgba(155,124,242,.25), 0 5px 10px rgba(0,0,0,.15); }
-.pp-tlghost.dp { font-size: 0; } .pp-tlghost.dp::after { content: ''; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.pp-tlghost.back { transition: left .35s cubic-bezier(.3,1.4,.6,1), top .35s cubic-bezier(.3,1.4,.6,1), opacity .35s; }
+/* ✋ 선택 = 도구 칸 맨 위 (도형 · 패턴 · CSS · SVG · 고른 것만 테두리 · 12-20) · 💠 고른 단계 카드 = 손잡이 보임 */
+.pp-xsel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.pp-xsel button.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
+.pp-shcard.gui { border-color: var(--pa-pk, #ee86ac); box-shadow: 0 0 0 2px var(--pa-pk, #ee86ac); }

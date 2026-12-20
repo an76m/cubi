@@ -45,7 +45,7 @@ function clr(c) { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0)
 function copyTo(dst, src) { const x = clr(dst); x.drawImage(src, 0, 0); }
 
 // ════════ 1. 상태 · 프로젝트 · 층 ════════
-const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: true, grid: false, hist: [], fut: [], dirty: true,
+const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: false, grid: false, hist: [], fut: [], dirty: true,
   pen: { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 },
   pix: { c: '#ff7aa6', tool: 'pen', mirror: false }, pathArm: false, rib: 0, tip: '', fi: 0, ftool: 'look', fsz: 2,
   bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, speed: 1, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
@@ -1034,7 +1034,7 @@ function drawOver() {
   const x = OV, k = cssK(), L = selL(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, W);
   if (S.grid) { const lt = S.P.bg === 'dark' && !APPB(); x.save(); x.lineWidth = k; for (let i = 1; i < 16; i++) { const p = i * W / 16, mid = i === 8; x.strokeStyle = mid ? (lt ? 'rgba(255,160,190,.55)' : 'rgba(217,112,143,.55)') : (lt ? 'rgba(255,255,255,.09)' : 'rgba(80,60,90,.1)'); if (i % 4 === 0 && !mid) x.strokeStyle = lt ? 'rgba(255,255,255,.17)' : 'rgba(80,60,90,.18)'; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, W); x.moveTo(0, p); x.lineTo(W, p); x.stroke(); } x.restore(); }   // ▦ 격자 (32칸마다 · 가운데 십자 = 분홍 · 바탕과 상관없이 · 저장 안 해요)
   if (L && L.vis && L.my && S.showPath && !(drag && drag.k === 'rec')) { x.save(); x.strokeStyle = 'rgba(255,90,122,.45)'; x.lineWidth = 1.6 * k; x.setLineDash([4 * k, 5 * k]); x.beginPath(); for (let i = 0; i <= MYN; i++) { const q = pose(L, i / MYN * S.P.dur); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }   // 🎬 내 움직임 길
-  if (L && L.vis && !S.pathArm && !S.recArm && S.showPath) { const { P, list } = handles(L);
+  if (L && L.vis && !S.pathArm && !S.recArm && (S.showPath || fxLook(L))) { const { P, list } = handles(L);
     if (L.type === 'fx') { const F = L.fx, H = Object.fromEntries(list.map(o => [o.id, o.p])); x.save(); x.translate(P.x, P.y); x.rotate(P.r * RAD); x.scale(P.s, P.s); x.setLineDash([5 * k, 4 * k]); x.strokeStyle = 'rgba(255,226,122,.9)'; x.lineWidth = 1.5 * k / P.s; const e = F.esz;
       x.beginPath(); if (F.emit === 'line') { x.moveTo(-e, 0); x.lineTo(e, 0); } else if (F.emit === 'circle' || F.emit === 'ring') x.arc(0, 0, e, 0, TAU); else if (F.emit === 'box') x.rect(-e, -e, 2 * e, 2 * e); x.stroke(); x.restore();
       const hl = Object.fromEntries(list.map(o => [o.id, o])), wpt = (lx, ly) => [P.x + (lx * Math.cos(P.r * RAD) - ly * Math.sin(P.r * RAD)) * P.s, P.y + (lx * Math.sin(P.r * RAD) + ly * Math.cos(P.r * RAD)) * P.s];
@@ -1066,7 +1066,8 @@ function chaikin(p, n) { for (let r = 0; r < n; r++) { if (p.length < 6) break; 
 /* 🕹 조절 틀 (js/xform.js · 도련 12-20 '6개 툴 다 똑같이') : 🔴 모서리 = 돌기 · 🔵 변 = 크기 (가운데 기준 양쪽) · 🔗 켜짐 = s (같은 비율 · 키프레임) / 꺼짐 = ax · ay (가로 · 세로 따로) */
 function moFrame(L) { const P = pose(L, S.t), b = cbox(L), sx = P.s * P.sx, sy = P.s * P.sy, lx = (b.x0 + b.x1) / 2 * sx, ly = (b.y0 + b.y1) / 2 * sy, c = Math.cos(P.r * RAD), n = Math.sin(P.r * RAD);
   return { cx: P.x + lx * c - ly * n, cy: P.y + lx * n + ly * c, w: Math.abs((b.x1 - b.x0) * sx), h: Math.abs((b.y1 - b.y0) * sy), r: P.r }; }
-const XF = () => window.XForm && S.showPath && !S.recArm && !S.pathArm;
+const XF = () => window.XForm && S.showPath && !S.recArm && !S.pathArm;   // ✋ 선택을 고른 때만 (처음엔 안 보여요 · 도련 12-20)
+const fxLook = L => !!L && L.type === 'fx' && S.tab === 'make' && S.ftool === 'look';   // ✨ 알갱이 👁 보기 메뉴 = 무대 손잡이
 function moveBy(L, dx, dy) { setProp(L, 'x', +(keyVal(L, 'x', S.t) + dx).toFixed(1)); setProp(L, 'y', +(keyVal(L, 'y', S.t) + dy).toFixed(1)); }
 function pickLayer(p) {
   const k = cssK();
@@ -1091,7 +1092,7 @@ OVC.onpointerdown = e => {
   if (XF() && L && L.vis && L.type !== 'fx' && !L.lock) { const F = moFrame(L), H = XForm.hit(F, [p.x, p.y], cssK());   // 🕹 조절 틀
     if (H && H.k === 'chain') { XForm.toggle(); toast(XForm.lock ? '🔗 쇠사슬 켜짐 = 가로 · 세로 같은 비율로' : '🔗 쇠사슬 꺼짐 = 잡은 방향만 (가운데 기준 양쪽 똑같이)'); dirty(); return; }
     if (H && H.k !== 'move') { drag = { k: 'xf', L, D: XForm.start(F, [p.x, p.y], H), s0: keyVal(L, 's', S.t), r0: keyVal(L, 'r', S.t), ax0: L.ax || 1, ay0: L.ay || 1 }; S.play = false; updCtl(); return; } }
-  if (L && L.vis && S.showPath) { const { P, list } = handles(L); const hd = list.find(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k);
+  if (L && L.vis && (S.showPath || fxLook(L))) { const { P, list } = handles(L); const hd = list.find(o => Math.hypot(o.p[0] - p.x, o.p[1] - p.y) < 11 * k);
     if (hd) { drag = { k: 'h', h: hd.id, e: hd.e, L, P, last: p, s0: keyVal(L, 's', S.t), r0: keyVal(L, 'r', S.t), d0: Math.hypot(p.x - P.x, p.y - P.y) || 1, a0: Math.atan2(p.y - P.y, p.x - P.x) }; return; } }
   if (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'pen') { drag = { k: 'pen', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; }
   if (MO_DRAW && L && L.type === 'vector' && S.tab === 'make' && S.pen.tool === 'erase') { const q = toLocal(L, p), P = pose(L, S.t), ST = L.vec.strokes;
@@ -1267,7 +1268,7 @@ function appLayout() {
   rail.prepend(card); rail.append($('#ftools'));
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '도트 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
-  mv.insertAdjacentHTML('beforeend', '<button type="button" data-v="path" title="길 · 손잡이 보기">〰 길 · 손잡이</button>');   // 🎬 모션만 있는 단추 하나 (무대 오른쪽 도구 칸에서 옮겨 왔어요 · 12-15)
+  mv.insertAdjacentHTML('beforeend', '<button type="button" data-v="path" title="✋ 선택 = 조절 틀 (모서리 돌리기 · 변 늘이기) · 길 · 손잡이">✋ 선택</button>');   // 🎬 모션만 있는 단추 하나 (무대 오른쪽 도구 칸에서 옮겨 왔어요 · 12-15)
   mv.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'path') { S.showPath = !S.showPath; updRail(); dirty(); return; } appView(b.dataset.v); }; mid.append(mv);
   const fb = h('button', { class: 'tlfold', title: '시간 막대 접기 · 펴기', onclick: () => { APPV.fold = !APPV.fold; appFit(); } }, '▾ 접기'); $('#bottom').append(fb);
   const rc = h('div', { class: 'rcol' }), tw = h('div', { class: 'rtabw' }); rt.before(rc); tw.append($('#steps'), rt);
