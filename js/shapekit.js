@@ -33,6 +33,12 @@ const lineD = Q => segGrid(toSegs(Q), 40);
 const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); let y0 = 1e9, y1 = -1e9; S.forEach(s => { y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); });   // 안 · 밖 = 가로줄 칸마다 걸친 변만 세요
   const NB = 64, H = (y1 - y0) / NB || 1, B = Array.from({ length: NB }, () => []); S.forEach(s => { const a = Math.max(0, Math.floor((Math.min(s[1], s[3]) - y0) / H)), b = Math.min(NB - 1, Math.floor((Math.max(s[1], s[3]) - y0) / H)); for (let j = a; j <= b; j++) B[j].push(s); });
   return (x, y) => { const d = G(x, y), j = Math.floor((y - y0) / H); if (j < 0 || j >= NB) return d; let ins = false; for (const s of B[j]) if ((s[3] > y) !== (s[1] > y) && x < (s[0] - s[2]) * (y - s[3]) / (s[1] - s[3]) + s[2]) ins = !ins; return ins ? -d : d; }; };
+/* ◉ 네모 모서리마다 둥글게 = 꼭짓점 넷 → 둘레 점 (모서리 = 두 변을 c% 만큼 이은 2차 곡선 · 100% = 변 가운데까지 → 마름모가 꽃잎) */
+function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], R = [v.c1, v.c2, v.c3, v.c4].map(c => (c || 0) / 100), out = [];
+  for (let i = 0; i < 4; i++) { const P0 = V[(i + 3) % 4], P1 = V[i], P2 = V[(i + 1) % 4], l0 = len(P0[0] - P1[0], P0[1] - P1[1]), l1 = len(P2[0] - P1[0], P2[1] - P1[1]), d = R[i] * Math.min(l0, l1) / 2;
+    if (d < .01) { out.push(P1); continue; } const A = [P1[0] + (P0[0] - P1[0]) / l0 * d, P1[1] + (P0[1] - P1[1]) / l0 * d], B = [P1[0] + (P2[0] - P1[0]) / l1 * d, P1[1] + (P2[1] - P1[1]) / l1 * d];
+    for (let k = 0; k <= 20; k++) { const t = k / 20, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * P1[0] + t * t * B[0], u * u * A[1] + 2 * u * t * P1[1] + t * t * B[1]]); } }
+  return out; }
 /* 🧮 선분이 많을 때 (L-시스템 · 들로네) = 칸마다 가까운 선분만 (멀면 칸 크기만큼 = 바깥) */
 function segGrid(S, pad) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; S.forEach(s => { x0 = Math.min(x0, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); x1 = Math.max(x1, s[0], s[2]); y1 = Math.max(y1, s[1], s[3]); });
@@ -58,9 +64,12 @@ const P = {
   /* ● 놓기 */
   circle: { cat: '놓기', lv: '초', n: '원', ic: 'M12 4a8 8 0 110 16 8 8 0 010-16z', m: '가운데에서 같은 거리 = 원 · √(x² + y²) − r (피타고라스)', prim: 1, f: [...POS, ['r', '반지름', 1, 150, 1]], d: { x: 0, y: 0, r: 40 },
     fn: v => (x, y) => len(x - v.x, y - v.y) - v.r, hd: v => [hC(v), hR(v, 'r', '반지름')] },
-  box: { cat: '놓기', lv: '초', n: '네모', ic: 'M5 6h14v12H5z', m: '직사각형 · 가로 × 세로 · 모서리를 둥글게', prim: 1, f: [...POS, ['w', '가로', 2, 300, 1], ['h', '세로', 2, 300, 1], ['rr', '모서리 둥글게', 0, 80, 1], ['rot', '기울기', -180, 180, 1, '°']], d: { x: 0, y: 0, w: 80, h: 80, rr: 0, rot: 0 },
-    fn: v => (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R), r = Math.min(v.rr, v.w / 2, v.h / 2), qx = Math.abs(lx) - v.w / 2 + r, qy = Math.abs(ly) - v.h / 2 + r; return len(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; },
-    hd: v => { const [cx, cy] = rotP(v.w / 2, v.h / 2, v.rot * D2R); return [hC(v), { id: 'wh', p: [v.x + cx, v.y + cy], o: [v.x, v.y], c: 'g', lab: '크기', set: (v, q) => { const [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, v.rot * D2R); v.w = Math.abs(lx) * 2; v.h = Math.abs(ly) * 2; } }, hA(v, 'rot', len(v.w, v.h) / 2 + 22, '돌리기', -90)]; } },
+  box: { cat: '놓기', lv: '초', n: '네모', ic: 'M5 6h14v12H5z', m: '직사각형 · 가로 × 세로 · 모서리를 둥글게 · ◉ 모서리마다 따로 둥글게 (마름모 → 꽃잎)', prim: 1, f: [...POS, ['w', '가로', 2, 300, 1], ['h', '세로', 2, 300, 1], ['rr', '모서리 둥글게', 0, 80, 1], ['rot', '기울기', -180, 180, 1, '°'], ['c1', '◤ 왼위 둥글게', 0, 100, 1, '%'], ['c2', '◥ 오른위 둥글게', 0, 100, 1, '%'], ['c3', '◢ 오른아래 둥글게', 0, 100, 1, '%'], ['c4', '◣ 왼아래 둥글게', 0, 100, 1, '%']], d: { x: 0, y: 0, w: 80, h: 80, rr: 0, rot: 0, c1: 0, c2: 0, c3: 0, c4: 0 },
+    fn: v => { if (v.c1 || v.c2 || v.c3 || v.c4) { const Q = boxCorners(v), a = v.rot * D2R; return polyS(Q.map(([x, y]) => { const [X, Y] = rotP(x, y, a); return [v.x + X, v.y + Y]; })); }   // ◉ 모서리마다 따로 = 둘레를 점으로 (도련 12-20 '마름모 모서리를 끌어 꽃잎')
+      return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R), r = Math.min(v.rr, v.w / 2, v.h / 2), qx = Math.abs(lx) - v.w / 2 + r, qy = Math.abs(ly) - v.h / 2 + r; return len(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; }; },
+    hd: v => { const [cx, cy] = rotP(v.w / 2, v.h / 2, v.rot * D2R), a = v.rot * D2R; return [hC(v), { id: 'wh', p: [v.x + cx, v.y + cy], o: [v.x, v.y], c: 'g', lab: '크기', set: (v, q) => { const [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, v.rot * D2R); v.w = Math.abs(lx) * 2; v.h = Math.abs(ly) * 2; } }, hA(v, 'rot', len(v.w, v.h) / 2 + 22, '돌리기', -90),
+      ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy], i) => { const k = 'c' + (i + 1), m = Math.min(v.w, v.h) / 2, d = (v[k] || 0) / 100 * m, o = 6 + d * .5, P0 = rotP(sx * (v.w / 2 - o * .7071), sy * (v.h / 2 - o * .7071), a);   // ◉ 모서리 안쪽 점 = 안쪽으로 끌수록 둥글게
+        return { id: k, p: [v.x + P0[0], v.y + P0[1]], c: 'p', lab: v[k] ? v[k] + '%' : '', set: (v, q) => { const [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, a), t = ((sx * v.w / 2 - lx) * sx + (sy * v.h / 2 - ly) * sy) * .7071, mm = Math.min(v.w, v.h) / 2; v[k] = clamp(Math.round((t - 6) / .5 / mm * 100), 0, 100); } }; })]; } },
   poly: { cat: '놓기', lv: '초', n: '다각형', ic: 'M12 4l8 15H4z', m: '꼭짓점 n 개 · 한 바퀴 360° ÷ n 씩', prim: 1, f: [...POS, ['n', '꼭짓점 수', 3, 12, 1], ['r', '크기', 2, 150, 1], ['rr', '모서리 둥글게', 0, 40, 1], ['rot', '기울기', -180, 180, 1, '°']], d: { x: 0, y: 0, n: 3, r: 50, rr: 0, rot: 0 },
     fn: v => { const an = Math.PI / v.n, R = Math.max(1, v.r - v.rr / Math.cos(an)), V = []; for (let i = 0; i < v.n; i++) { const t = i * 2 * an; V.push([R * Math.sin(t), -R * Math.cos(t)]); } const S = polyS(V);
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R); return S(lx, ly) - v.rr; }; },
@@ -502,14 +511,19 @@ const REC = [
     ['new', '#ffd23f'], ['circle', { x: 31, y: -50, r: 7 }, '● 꽃 가운데'], ['mirror', { ax: '좌우' }, '⇋ 거울']] },
   { k: 'fanflower', e: '🪭', n: '부채꽃', lv: 2, d: '부채꼴 반원 + 🌈 그라데이션 · 흰 줄 = 막대를 🪭 펼치는 각도로 돌려찍기 · 잎 = 원 둘 ∩ 겹친 곳 → 거울', s: [
     ['new', '#3dbb7a'], ['circle', { x: -15, r: 26 }, '● 잎 = 원 둘'], ['circle', { x: 15, r: 26, mode: '∩ 겹친 곳' }, '∩ 겹친 곳 = 뾰족한 잎'], ['rotate', { a: 60 }, '⟳ 비스듬히'], ['move', { dx: 30, dy: 60 }, '↔ 오른쪽 아래'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 두 장'], ['bar', { y: 45, l: 110, t: 4, a: 90 }, '━ 줄기'], ['circle', { y: -8, r: 17 }, '● 꽃받침'],
-    ['new', '#8fb4d4', '＋ 새 도형 = 부채'], ['arc', { y: -20, r: 62, span: 180, rot: 0 }, '◔ 부채꼴 180° = 반원'], ['grad', { c2: '#9b7cf2', ga: 90 }],
+    ['new', '#8fb4d4', '＋ 새 도형 = 부채'], ['arc', { y: -20, r: 62, span: 180, rot: 0 }, '◔ 부채꼴 180° = 반원'], ['grad', { k: 'lin', c2: '#9b7cf2' }],
     ['new', '#ffffff', '＋ 새 도형 = 흰 줄'], ['bar', { l: 54, t: 1.6, a: 90 }, '━ 가는 막대'], ['move', { dx: 0, dy: -30 }, '↔ 위로'], ['polarRep', { n: 9, span: 150 }, '🪭 돌려찍기 · 펼치는 각도 150° = 부채처럼'], ['move', { dx: 0, dy: -20 }, '↔ 부채 가운데로']] },
   { k: 'stripebud', e: '🧅', n: '줄무늬 봉오리', lv: 2, d: '원 + 세모 말랑 = 봉오리 (🌈 그라데이션) · 같은 봉오리에 ║ 줄무늬 = 띠만 남아요 · 위에 부채꼴 왕관 + 펼친 술', s: [
     ['new', '#3dbb7a'], ['circle', { x: -18, r: 32 }, '● 잎 = 원 둘'], ['circle', { x: 18, r: 32, mode: '∩ 겹친 곳' }, '∩ 겹친 곳 = 뾰족한 잎'], ['rotate', { a: 70 }, '⟳ 비스듬히'], ['move', { dx: 34, dy: 62 }, '↔ 오른쪽 아래'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 두 장'], ['bar', { y: 45, l: 110, t: 4, a: 90 }, '━ 줄기'],
-    ['new', '#9b7cf2', '＋ 새 도형 = 봉오리'], ['circle', { y: -12, r: 32 }, '● 원'], ['poly', { y: 16, n: 3, r: 30, rot: 180, sk: 10 }, '▼ 세모 · 🫧 말랑 = 물방울'], ['grad', { c2: '#4a7cf0', ga: 90 }],
+    ['new', '#9b7cf2', '＋ 새 도형 = 봉오리'], ['circle', { y: -12, r: 32 }, '● 원'], ['poly', { y: 16, n: 3, r: 30, rot: 180, sk: 10 }, '▼ 세모 · 🫧 말랑 = 물방울'], ['grad', { k: 'lin', c2: '#4a7cf0' }],
     ['new', '#a8d8ff', '＋ 새 도형 = 봉오리 줄'], ['circle', { y: -12, r: 32 }, '● 같은 봉오리'], ['poly', { y: 16, n: 3, r: 30, rot: 180, sk: 10 }, ''], ['stripes', { p: 9, w: 4, a: 90 }, '║ 줄무늬 = 모양 안쪽만 가로 띠'],
-    ['new', '#ffd23f', '＋ 새 도형 = 왕관'], ['arc', { y: -44, r: 46, span: 180, rot: 0 }, '◔ 반원'], ['grad', { c2: '#f39a7a', ga: 90 }],
+    ['new', '#ffd23f', '＋ 새 도형 = 왕관'], ['arc', { y: -44, r: 46, span: 180, rot: 0 }, '◔ 반원'], ['grad', { k: 'lin', c2: '#f39a7a' }],
     ['new', '#ffffff', '＋ 새 도형 = 술'], ['bar', { l: 40, t: 1.4, a: 90 }, '━ 가는 막대'], ['move', { dx: 0, dy: -22 }, ''], ['polarRep', { n: 11, span: 160 }, '🪭 펼치는 각도 160°'], ['move', { dx: 0, dy: -44 }, '']] },
+  { k: 'blendpetal', e: '🌷', n: '블렌드 꽃잎', lv: 2, d: '네모 45° = 마름모 → ◉ 양옆 모서리를 끌어 둥글게 = 꽃잎 · 작게 · 진하게 세 장 (아래 끝 같은 자리) → 🔀 블렌드 부드럽게', s: [
+    ['new', '#f9cdd4', '💠 모양 1 = 바깥 꽃잎'], ['box', { y: 0, w: 120, h: 120, rot: 45, c2: 100, c4: 100 }, '■ 네모 45° = 마름모 · ◉ 오른위 · 왼아래 모서리 100% = 양옆이 둥근 꽃잎', ['c2']],
+    ['new', '#f29aab', '＋ 새 도형 = 가운데 꽃잎'], ['box', { y: 21, w: 90, h: 90, rot: 45, c2: 100, c4: 100 }, '■ 더 작은 꽃잎 (아래 끝은 같은 자리)', ['c2']],
+    ['new', '#ff6f7d', '＋ 새 도형 = 안쪽 꽃잎'], ['box', { y: 40, w: 64, h: 64, rot: 45, c2: 100, c4: 100 }, '■ 가장 작고 진하게', ['c2']],
+    ['blend', 's']] },
   { k: 'berry', kit: 'pat', e: '🍓', n: '딸기 + 민트 줄무늬', lv: 2, d: '바탕 줄무늬 한 장 · 딸기 = 몸통 · 잎 · 씨를 🎨 조각 색으로 한 조각에 (색마다 따로 그려 겹쳐요) → 돌기 다르게 → 고르게 뿌리기', s: [
     ['new', '#d4f0e2'], ['fill', {}, '▦ 종이 가득 한 장'], ['stripes', { p: 46, w: 18, a: 0 }, '║ 세로 줄무늬 = 민트 띠'],
     ['new', '#f7a8cc'], ['circle', { y: 5, r: 15 }, '● 딸기 아래 = 동그랗게'], ['box', { y: -5, w: 36, h: 20, rr: 10, sk: 8 }, '■ 위는 넓게 · 🫧 말랑하게 붙여요'], ['cols', ['#f7a8cc', '#7fdcc0', '#ffffff']],

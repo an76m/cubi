@@ -480,7 +480,8 @@
         let col = null, first = true, last = null, cur = null;
         R.s.forEach(([t, v, say, hand]) => {
             if (t === 'new') { if (!first) out.push({ c: '#ppOpt [data-shnew]', say: PT ? '＋ 새 패턴 = 빈칸' : '＋ 새 도형 = 빈칸' }); first = false; col = v; return; }
-            if (t === 'grad') { out.push({ c: '#ppProp [data-shg="1"]', say: '🌈 그라데이션 = 시작 색 → 끝 색' }, { c: `#ppProp [data-shg2="${v.c2}"]`, say: '' }); if (v.ga != null) out.push({ v: '#ppProp input[data-shk="ga"]', val: v.ga, say: '' }); return; }   // 🌈 (12-20)
+            if (t === 'grad') { out.push({ c: `#ppProp [data-shgk="${v.k || 'lin'}"]`, say: v.k === 'rad' ? '◎ 원형 그라데이션' : '🌈 선형 그라데이션 = 시작 색 → 끝 색' }); if (v.c2) out.push({ c: `#ppProp [data-shg2="${v.c2}"]`, say: '' }); return; }   // 🌈 (12-20)
+            if (t === 'blend') { out.push({ c: `#ppOpt [data-shbl="${v}"]`, say: '🔀 블렌드 = 모양 사이를 섞은 장으로 촘촘히' }); return; }
             if (t === 'cols') { v.forEach((c, i) => { if (!i) return; if (i >= 2) out.push({ c: '#ppProp [data-pcadd]', say: i === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: `#ppProp [data-pslot="${i}"]`, say: i === 1 ? `🎨 패턴 색 ${v.length} 가지` : '' }, { c: `#ppProp [data-shcol="${c}"]`, say: '' }); }); return; }
             let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (col) { if (PT) out.push({ c: '#ppProp [data-pslot="0"]', say: '' }); out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
             const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;
