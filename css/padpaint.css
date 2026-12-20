@@ -677,16 +677,16 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shlink .sw { display: inline-block; width: 20px; height: 7px; border-radius: 4px; margin-left: 4px; }
 .pp-shlink .sl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #7457c9; }
 .pp-shlink .sl span { white-space: nowrap; } .pp-shlink .sl input { flex: 1; min-width: 0; accent-color: #9b7cf2; } .pp-shlink .sl b { min-width: 44px; text-align: right; }
-/* 🧲 꺼내 쓰는 도구 서랍 (💠 도형 · 12-20) */
-.pp-tray { position: absolute; left: 50%; bottom: 68px; transform: translateX(-50%); z-index: 6; display: flex; gap: 8px; align-items: center; padding: 7px 12px 16px; border-radius: 22px; background: rgba(255,255,255,.86); box-shadow: 0 6px 18px rgba(194,93,136,.16); backdrop-filter: blur(6px); }
+/* 🧰 도구 줄 (모든 칸 · 세로 · 끌어 옮기기 · 12-20) */
+.pp-tray { position: absolute; left: 10px; top: 64px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 4px 6px; border-radius: 14px; background: #fff; border: 1.5px solid #f1d3dd; box-shadow: 0 4px 12px rgba(194,93,136,.12); }
 .pp-tray[hidden] { display: none; }
-.pp-tray .tk { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; font: 700 19px/1 inherit; color: #8a4b66; cursor: grab; touch-action: none; background: radial-gradient(circle at 35% 30%, #fff, #ffe7f0 60%, #f8cddd); box-shadow: 0 3px 0 #e7b3c7, 0 6px 10px rgba(194,93,136,.16); }
-.pp-tray .tk:active { transform: scale(.93); }
-.pp-tray .tk b { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); font-size: 9.5px; white-space: nowrap; color: #a0607c; }
-.pp-tray .tk.dp { width: 32px; height: 32px; font-size: 0; box-shadow: 0 2px 0 rgba(0,0,0,.1), 0 4px 8px rgba(0,0,0,.1); }
-.pp-tray .tk.dp::after { content: ''; width: 15px; height: 15px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.pp-tray .sep { width: 2px; height: 28px; border-radius: 2px; background: #f1d3dd; }
-.pp-tlghost { position: fixed; z-index: 9999; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 sans-serif; color: #8a4b66; pointer-events: none; background: radial-gradient(circle at 35% 30%, #fff, #ffe7f0 60%, #f8cddd); box-shadow: 0 12px 22px rgba(194,93,136,.3); transition: width .15s, height .15s, margin .15s, font-size .15s, opacity .2s; }
+.pp-tray .hd { font-style: normal; font-size: 10px; letter-spacing: -1px; color: #d3a9bb; cursor: grab; padding: 1px 6px 2px; touch-action: none; user-select: none; }
+.pp-tray .tk { width: 34px; height: 34px; border-radius: 10px; border: 0; padding: 0; display: grid; place-items: center; font: 700 17px/1 inherit; color: #8a4b66; background: transparent; cursor: grab; touch-action: none; }
+.pp-tray .tk:hover { background: #fff1f6; }
+.pp-tray .tk.on { background: #fde6ef; color: #c25d88; }
+.pp-tray .tk.off { opacity: .32; cursor: default; }
+.pp-tray .tk[data-tl="drop"]::after { content: ''; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.pp-tlghost { position: fixed; z-index: 9999; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 sans-serif; color: #8a4b66; pointer-events: none; background: #fff; border: 1.5px solid #f1d3dd; box-shadow: 0 10px 18px rgba(194,93,136,.25); transition: width .15s, height .15s, margin .15s, font-size .15s, opacity .2s; }
 .pp-tlghost.snap { width: 30px; height: 30px; margin: -15px 0 0 -15px; font-size: 14px; box-shadow: 0 0 0 6px rgba(155,124,242,.25), 0 5px 10px rgba(0,0,0,.15); }
 .pp-tlghost.dp { font-size: 0; } .pp-tlghost.dp::after { content: ''; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .pp-tlghost.back { transition: left .35s cubic-bezier(.3,1.4,.6,1), top .35s cubic-bezier(.3,1.4,.6,1), opacity .35s; }
