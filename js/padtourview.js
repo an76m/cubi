@@ -63,8 +63,10 @@
     function shpView(k) {
         if (SHV[k] != null) return SHV[k]; const K = window.ShapeKit, R = K && K.REC.find(r => 'shp-' + r.k === k); if (!R) return '';
         const G = []; let g = null, last = null; Object.assign(K.CTX, { x0: -150, y0: -150, x1: 150, y1: 150 });   // 🔲 패턴 = 미리보기 칸이 종이
-        R.s.forEach(([t, v]) => { if (t === 'new') { g = { c: v, steps: [], cols: null }; G.push(g); return; } if (t === 'cols') { g.cols = v; return; } if (t === 'grad' || t === 'blend') return; if (t === 'set') { Object.assign(last.v, v); return; } const st = K.newStep(t, g.steps.some(q => K.P[q.t].prim)); Object.assign(st.v, v); g.steps.push(st); last = st; });
+        const SRC = [];   // 💠 패턴 예시의 도형 (src) = 그리지 않고 🔲 패턴이 가져다 써요 (12-21)
+        R.s.forEach(([t, v]) => { if (t === 'src') { g = { c: v, steps: [], src: 1, id: SRC.length }; SRC.push(g); return; } if (t === 'new') { g = { c: v, steps: [], cols: null }; G.push(g); return; } if (t === 'cols') { g.cols = v; return; } if (t === 'grad' || t === 'blend') return; if (t === 'set') { Object.assign(last.v, v); return; } const st = K.newStep(t, g.steps.some(q => K.P[q.t].prim)); Object.assign(st.v, v); g.steps.push(st); last = st; });
         const pd = Ls => 'M' + Ls.map(l => l.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('M'), ph = (c, Ls) => Ls.length ? `<path fill="${c}" fill-rule="evenodd" stroke="${c === '#ffffff' ? '#d8c3cc' : 'none'}" stroke-width="2" d="${pd(Ls)}"/>` : '';
+        K.CTX.src = ref => SRC[ref] || null;
         const d = G.map(g => { K.fixModes(g.steps); const F = K.compile(g.steps); if (!F) return ''; { const PC = K.pcs(g.steps); if (PC) return PC.map(pc => { const G = K.compile(g.steps, { pc }); return G ? ph((g.cols || [g.c])[Math.min(pc, (g.cols || [g.c]).length - 1)], K.loops(G, -150, -150, 150, 150, 3.2)) : ''; }).join(''); }   // 🎨 조각 색 (12-20)
             if (g.cols && g.cols.length > 1 && F.col) return K.loopsMulti(F, g.cols.length, -150, -150, 150, 150, 3.2).map((Ls, i) => ph(g.cols[i], Ls)).join('');
             return ph(g.c, K.loops(F, -150, -150, 150, 150, 3.2)); }).join('');

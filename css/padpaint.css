@@ -685,3 +685,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shra { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
 .pp-shra button { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #f1d3dd; background: #fff; font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
 .pp-shra button:hover { background: #fff0f5; }
+.pp-shref { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }   /* 💠 패턴에 깔 도형 고르기 (12-21) */
+.pp-shref button { width: 46px; height: 46px; padding: 4px; border: 2px solid #f0dfe6; border-radius: 10px; background: #fff; cursor: pointer; }
+.pp-shref button.on { border-color: #ff6fa5; box-shadow: 0 0 0 2px rgba(255,111,165,.2); }
+.pp-shref button svg { width: 100%; height: 100%; display: block; }
