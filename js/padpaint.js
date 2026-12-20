@@ -214,7 +214,7 @@
        - 좌표 = 종이 짧은 쪽 = 300 칸 (shpU) · 가운데 = 종이 가운데 + ox · oy
        - ✒️ 벡터 모드에서 점을 고쳐도 되지만 💠 에서 차례를 다시 바꾸면 차례대로 새로 그려요 (점 고친 것은 사라져요)
        - 🎓 예시 = 위 막대 예시 보기 (js/padtour.js · ShapeKit.REC) · 시험 tests/t_shape.py */
-    const shpU = () => Math.min(P.W, P.H) / 300, SHP_COLS = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#7fdcc0', '#ff6f7d', '#a8d8ff', '#f7e7c6', '#ffffff', '#6b4438', '#8f9a5a', '#f6d6dc', '#d4f0e2', '#f7a8cc', '#e8b850', '#8fb4d4', '#f39a7a', '#bcc29a'];   // 🌿 올리브 · 🌸 연분홍 (빈티지 꽃 틀 예시) · 연민트 · 딸기 · 겨자 · 바랜 파랑 · 살구 · 세이지 (딸기 · 꼬불 줄기 패턴 예시 · 12-20)
+    const shpU = () => Math.min(P.W, P.H) / 300, SHP_COLS = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#7fdcc0', '#ff6f7d', '#a8d8ff', '#f7e7c6', '#ffffff', '#6b4438', '#8f9a5a', '#f6d6dc', '#d4f0e2', '#f7a8cc', '#e8b850', '#8fb4d4', '#f39a7a', '#bcc29a', '#b7c9e2', '#b8323f', '#f9cdd4', '#f29aab', '#e8443a'];   // + 연파랑회색 · 진한 빨강 · 깅엄 연분홍 · 깅엄 분홍 · 토마토 (패턴 예시 · 12-20)   // 🌿 올리브 · 🌸 연분홍 (빈티지 꽃 틀 예시) · 연민트 · 딸기 · 겨자 · 바랜 파랑 · 살구 · 세이지 (딸기 · 꼬불 줄기 패턴 예시 · 12-20)
     const isShp = () => P.mode === 'shp' || P.mode === 'pat', kitNow = () => P.mode === 'pat' ? 'pat' : 'shp';   // 🔲 패턴 = 도형과 같은 틀 (부품 · 레이어만 달라요 · 12-20)
     const shpOf = s => s && s.sh ? s : null, shpLy = L => !!(L && L.type === 'vec' && (kitNow() === 'pat' ? L.pat : L.shp)), shpCur = () => isShp() && P.cur && P.cur.type === 'vec' && P.cur.shapes.includes(P.sel) ? shpOf(P.sel) : null;
     const shpFL = sh => sh.fl || (sh.line ? 'both' : 'fill');   // ✒️ 면 · 선 · 면 + 선 (예전 '진한 테두리' 체크 = 면 + 선)
