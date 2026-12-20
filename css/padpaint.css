@@ -658,3 +658,11 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-mode.fold [data-m="css"]:not(.on), .pp-mode.fold [data-m="svg"]:not(.on) { display: none !important; }
 .pp-mode .pp-mfold { font: inherit; font-size: 13px; font-weight: 800; color: #b4537a; border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
 .pp-mode .pp-mfold:hover { background: #fff; }
+
+/* 🐞 기록창 (도련 12-20 · js/padpaint.js dbg* · 종이가 안 보이는 버그를 잡을 때까지) */
+.pp-dbg { position: fixed; right: 14px; bottom: 110px; z-index: 9000; width: min(460px, 92vw); background: #fff; border: 2px solid #b79be6; border-radius: 16px; box-shadow: 0 8px 24px rgba(90, 60, 120, .22); display: flex; flex-direction: column; font-family: inherit; }
+.pp-dbg .hd { display: flex; align-items: center; gap: 6px; padding: 7px 8px 6px 12px; flex-wrap: wrap; }
+.pp-dbg .hd b { font-size: 13px; color: #5a3f8e; } .pp-dbg .hd em { font-style: normal; font-size: 10.5px; color: #8a7aa8; flex: 1; min-width: 120px; }
+.pp-dbg .hd button { font: inherit; font-size: 11.5px; font-weight: 800; border: 1.5px solid #dcd2f5; background: #f6f1ff; color: #5a3f8e; border-radius: 10px; padding: 4px 9px; cursor: pointer; }
+.pp-dbg textarea { height: 220px; margin: 0 8px 8px; border: 1.5px solid #ece5fb; border-radius: 10px; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #4a3a5e; padding: 6px 8px; resize: vertical; white-space: pre; }
+.pp-dbg.mini textarea, .pp-dbg.mini .hd em { display: none; }
