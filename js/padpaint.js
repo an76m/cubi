@@ -419,12 +419,17 @@
         if (P.grEd && sh.gr) return shpGrHandles(sh);   // 🌈 손잡이 보기 = 그라데이션 손잡이만
         if (!stHd()) return [];   // 💠 단계 손잡이 = 단계 카드를 눌러 고를 때만 (처음엔 안 보여요 · 도련 12-20)
         const map = q => shpToPx(sh, K.fwd(sh.steps, i, q));
-        if (p && st.on && p.hd) { const A = p.hd(st.v), G = shpHgs(A), g = G.includes(P.shpHg) ? P.shpHg : G[0];   // 묶음이 여럿이면 카드 안 단추로 고른 묶음만 (따라 보기 중엔 다)
+        if (p && st.on && p.hd) { const A = p.hd(st.v, shpB(s, i)), G = shpHgs(A), g = G.includes(P.shpHg) ? P.shpHg : G[0];   // 묶음이 여럿이면 카드 안 단추로 고른 묶음만 (따라 보기 중엔 다)
             A.forEach(h => { if (g && h.g && h.g !== g && !tourOn()) return; out.push({ k: 'st', i, h, p: map(h.p), o: h.o && map(h.o), c: SHP_HC[h.c] || SHP_HC.p, lab: h.lab, val: h.val, tr: h.tr && h.tr.map(L => L.map(map)) }); }); }
         return out;
     }
+    function shpB(s, i) {                                                        // 🕹 이 단계 좌표로 잰 모양 상자 (손잡이를 모양 위에 · B.pre = 이 단계 앞)
+        const K = window.ShapeKit, sh = s && s.sh; if (!K || !sh) return null; let b = null; try { b = bbox(s); } catch (e) { b = null; } if (!b || !isFinite(b.x) || !isFinite(b.w)) return null;
+        const C = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h], [b.x + b.w / 2, b.y], [b.x + b.w, b.y + b.h / 2], [b.x + b.w / 2, b.y + b.h], [b.x, b.y + b.h / 2]].map(q => K.back(sh.steps, i, shpFromPx(sh, q)));
+        const box = Q => { const xs = Q.map(q => q[0]), ys = Q.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
+        const B = box(C), st = sh.steps[i], p = st && K.P[st.t]; if (p && p.bw && st.on) { try { B.pre = box(C.map(p.bw(st.v))); } catch (e) { /* 그대로 */ } } return B; }
     const shpHgs = A => [...new Set(A.map(h => h.g).filter(Boolean))];
-    function shpHgChips(p, st) { if (!stHd() || !p.hd) return ''; const G = shpHgs(p.hd(st.v)); if (G.length < 2) return ''; const g = G.includes(P.shpHg) ? P.shpHg : G[0];   // 🕹 손잡이가 많으면 묶음 단추 (고른 묶음만 종이에 · 도련 12-20)
+    function shpHgChips(p, st) { if (!stHd() || !p.hd) return ''; const s = shpCur(), G = shpHgs(p.hd(st.v, s ? shpB(s, P.shpSt) : null)); if (G.length < 2) return ''; const g = G.includes(P.shpHg) ? P.shpHg : G[0];   // 🕹 손잡이가 많으면 묶음 단추 (고른 묶음만 종이에 · 도련 12-20)
         return `<div class="pp-chips pick pp-shhg">${G.map(n => `<button type="button" data-shhg="${esc(n)}" class="${n === g ? 'on' : ''}">🕹 ${esc(n)}</button>`).join('')}</div>`; }
     const ovK = () => 1 / Math.max(.05, scale());
     function shpHit(p) { const k = ovK(); let best = null, bd = 16 * k; shpHandles().forEach(h => { const d = Math.hypot(h.p[0] - p.x, h.p[1] - p.y); if (d < bd) { bd = d; best = h; } }); return best; }
@@ -477,9 +482,11 @@
         Hs.forEach(h => { if (!h.tr) return; x.save(); x.globalAlpha = .55; x.strokeStyle = h.c; x.lineWidth = 2 * k; x.setLineDash([3 * k, 5 * k]); h.tr.forEach((L, n) => { if (n) x.setLineDash([]); x.beginPath(); L.forEach((q, j) => j ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); }); x.restore(); });   // 🕹 점이 다니는 길 (고리 · 눈금 · 점선 길)
         Hs.forEach(h => { if (!h.o) return; x.strokeStyle = h.c; x.beginPath(); x.moveTo(h.o[0], h.o[1]); x.lineTo(h.p[0], h.p[1]); x.stroke(); });
         x.setLineDash([]); x.font = `800 ${11 * k}px Jua, sans-serif`; x.textBaseline = 'middle';
+        const LB = [];
         Hs.forEach(h => { const dr = P.drag && P.drag.h && P.drag.h.lab === h.lab && P.drag.h.k === h.k, r = (h.k === 'st' ? 7 : 6) * k * (dr ? 1.3 : 1);
             x.fillStyle = h.c; x.strokeStyle = '#fff'; x.lineWidth = 2.4 * k; x.beginPath(); if (h.k === 'gs' || h.sq) x.rect(h.p[0] - r, h.p[1] - r, r * 2, r * 2); else x.arc(h.p[0], h.p[1], r, 0, Math.PI * 2); x.fill(); x.stroke();
-            if (h.lab) { const t = h.lab + (h.val ? ' ' + h.val : ''), tx = h.p[0] + r + 4 * k, w = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,.88)'; x.fillRect(tx - 2 * k, h.p[1] - 8 * k, w + 4 * k, 16 * k); x.fillStyle = '#8a4b66'; x.fillText(t, tx, h.p[1]); } });
+            if (h.lab) { const t = h.lab + (h.val ? ' ' + h.val : ''), tx = h.p[0] + r + 4 * k, w = x.measureText(t).width; let ty = h.p[1]; for (let n = 0; n < 8 && LB.some(b => tx < b[0] + b[2] && b[0] < tx + w && Math.abs(ty - b[1]) < 15 * k); n++) ty += 15 * k; LB.push([tx, ty, w]);   // 이름표끼리 겹치면 아래로
+                x.fillStyle = 'rgba(255,255,255,.88)'; x.fillRect(tx - 2 * k, ty - 8 * k, w + 4 * k, 16 * k); x.fillStyle = '#8a4b66'; x.fillText(t, tx, ty); } });
         x.restore();
     }
     /* 🎓 예시 보기가 쓰는 손잡이 자리 (js/padtour.js · 종이 비율 0 ~ 1) : id = 펼친 단계 손잡이 · vals = 이 값이면 어디 (끌 곳) */
@@ -489,7 +496,7 @@
         if (x0 > x1) return null; const lc = [(x0 + x1) / 2, (y0 + y1) / 2], r = (sh.r || 0) * Math.PI / 180, wc = [O[0] + lc[0] * Math.cos(r) - lc[1] * Math.sin(r), O[1] + lc[0] * Math.sin(r) + lc[1] * Math.cos(r)];
         return { cx: wc[0], cy: wc[1], w: x1 - x0, h: y1 - y0, r: sh.r || 0, _o: O, _c: lc };
     }
-    window.ppShpTour = { h(id, vals) { const K = window.ShapeKit, s = shpCur(); if (!s || !K) return [.5, .5]; const sh = s.sh, i = P.shpSt, st = sh.steps[i]; if (!st) return [.5, .5]; const v = Object.assign(JSON.parse(JSON.stringify(st.v)), vals || {}), h = (K.P[st.t].hd ? K.P[st.t].hd(v) : []).find(q => q.id === id); if (!h) return [.5, .5]; const w = shpToPx(sh, K.fwd(sh.steps, i, h.p)); return [w[0] / P.W, w[1] / P.H]; },
+    window.ppShpTour = { h(id, vals) { const K = window.ShapeKit, s = shpCur(); if (!s || !K) return [.5, .5]; const sh = s.sh, i = P.shpSt, st = sh.steps[i]; if (!st) return [.5, .5]; const v = Object.assign(JSON.parse(JSON.stringify(st.v)), vals || {}), h = (K.P[st.t].hd ? K.P[st.t].hd(v, shpB(s, i)) : []).find(q => q.id === id); if (!h) return [.5, .5]; const w = shpToPx(sh, K.fwd(sh.steps, i, h.p)); return [w[0] / P.W, w[1] / P.H]; },
         get st() { const s = shpCur(); return s ? { i: P.shpSt, steps: s.sh.steps } : null; } };
     const ptsOf = L => L.shapes.reduce((n, q) => n + (q.pts ? q.pts.length : q.items ? q.items.reduce((m, it) => m + (it.pts ? it.pts.length : 0), 0) : 0), 0);   // 점 수 (안내)
     const TR_D = d => (d <= 1 ? '단순' : d <= 3 ? '조금 단순' : d <= 6 ? '보통' : d <= 8 ? '조금 디테일' : '디테일');

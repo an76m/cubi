@@ -35,8 +35,8 @@ const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); let y0 = 1e9
   return (x, y) => { const d = G(x, y), j = Math.floor((y - y0) / H); if (j < 0 || j >= NB) return d; let ins = false; for (const s of B[j]) if ((s[3] > y) !== (s[1] > y) && x < (s[0] - s[2]) * (y - s[3]) / (s[1] - s[3]) + s[2]) ins = !ins; return ins ? -d : d; }; };
 /* ◉ 네모 모서리마다 둥글게 = 꼭짓점 넷 → 둘레 점 (모서리 = 두 변을 c% 만큼 이은 2차 곡선 · 100% = 변 가운데까지 → 마름모가 꽃잎) */
 function boxPin(v, c) { const geo = v => { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], A = V[c], B = V[(c + 1) % 4], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return { A, u: [(B[0] - A[0]) / l, (B[1] - A[1]) / l], m: Math.min(v.w, v.h) / 2 }; };   // ◉ 네모 모서리 핀 (c1 ~ c4 %)
-  const { A, u, m } = geo(v), d = Math.max((v['c' + (c + 1)] || 0) / 100 * m, m * .16), [X, Y] = rotP(A[0] + u[0] * d, A[1] + u[1] * d, (v.rot || 0) * D2R);
-  return { id: 'c' + (c + 1), k: ['c' + (c + 1)], g: '둥글게', p: [v.x + X, v.y + Y], c: 'p', lab: ['왼위', '오른위', '오른아래', '왼아래'][c] + ' 둥글게', set: (v, q) => { const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), r = ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]) / G.m * 100; v['c' + (c + 1)] = r < 12 ? 0 : Math.min(100, Math.round(r)); } }; }
+  const { A, u, m } = geo(v), d = Math.max((v['c' + (c + 1)] || 0) / 100 * m, m * .1), [X, Y] = rotP(A[0] + u[0] * d, A[1] + u[1] * d, (v.rot || 0) * D2R);
+  return { id: 'c' + (c + 1), k: ['c' + (c + 1)], g: '둥글게', p: [v.x + X, v.y + Y], c: 'p', lab: ['왼위', '오른위', '오른아래', '왼아래'][c], set: (v, q) => { const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), r = ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]) / G.m * 100; v['c' + (c + 1)] = r < 12 ? 0 : Math.min(100, Math.round(r)); } }; }
 function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], R = [v.c1, v.c2, v.c3, v.c4].map(c => (c || 0) / 100), out = [];
   for (let i = 0; i < 4; i++) { const P0 = V[(i + 3) % 4], P1 = V[i], P2 = V[(i + 1) % 4], l0 = len(P0[0] - P1[0], P0[1] - P1[1]), l1 = len(P2[0] - P1[0], P2[1] - P1[1]), d = R[i] * Math.min(l0, l1) / 2;
     if (d < .01) { out.push(P1); continue; } const A = [P1[0] + (P0[0] - P1[0]) / l0 * d, P1[1] + (P0[1] - P1[1]) / l0 * d], B = [P1[0] + (P2[0] - P1[0]) / l1 * d, P1[1] + (P2[1] - P1[1]) / l1 * d];
@@ -86,10 +86,10 @@ const P = {
       for (let i = 0; i <= n; i++) { const a = mix(a0, a1, i / n); V.push([v.r * Math.cos(a), v.r * Math.sin(a)]); }
       if (ri > 0) for (let i = n; i >= 0; i--) { const a = mix(a0, a1, i / n); V.push([ri * Math.cos(a), ri * Math.sin(a)]); } else V.push([0, 0]);
       const S = polyS(V); return (x, y) => S(x - v.x, y - v.y); },
-    hd: v => { const a1 = (v.rot - 90 + v.span / 2) * D2R; return [hC(v), hR(v, 'r', '반지름', (v.rot - 90) * D2R), { id: 'span', p: [v.x + v.r * Math.cos(a1), v.y + v.r * Math.sin(a1)], o: [v.x, v.y], c: 'b', lab: '벌린 각', set: (v, q) => { let d = Math.atan2(q[1] - v.y, q[0] - v.x) / D2R - (v.rot - 90); d = ((d % 360) + 360) % 360; v.span = Math.max(5, Math.round(d * 2 > 360 ? 360 : d * 2)); } }]; } },
+    hd: v => { const a1 = (v.rot - 90 + v.span / 2) * D2R; return [hC(v), hR(v, 'r', '반지름', (v.rot - 90) * D2R), { id: 'span', p: [v.x + v.r * Math.cos(a1), v.y + v.r * Math.sin(a1)], o: [v.x, v.y], c: 'b', lab: '벌리기', set: (v, q) => { let d = Math.atan2(q[1] - v.y, q[0] - v.x) / D2R - (v.rot - 90); d = ((d % 360) + 360) % 360; v.span = Math.max(5, Math.round(d * 2 > 360 ? 360 : d * 2)); } }]; } },
   bar: { cat: '놓기', lv: '초', n: '막대', ic: 'M5 18L19 6', m: '선분 + 두께 = 선분까지 거리 ≤ 두께 ÷ 2', prim: 1, f: [...POS, ['l', '길이', 0, 300, 1], ['t', '두께', 1, 60, 1], ['a', '각도', -180, 180, 1, '°']], d: { x: 0, y: 0, l: 120, t: 10, a: 0 },
     fn: v => { const c = Math.cos(v.a * D2R) * v.l / 2, s = Math.sin(v.a * D2R) * v.l / 2; return (x, y) => segD(x, y, v.x - c, v.y - s, v.x + c, v.y + s) - v.t / 2; },
-    hd: v => { const a = v.a * D2R; return [hC(v), { id: 'end', p: [v.x + Math.cos(a) * v.l / 2, v.y + Math.sin(a) * v.l / 2], o: [v.x, v.y], c: 'g', lab: '길이 · 각도', set: (v, q) => { v.l = len(q[0] - v.x, q[1] - v.y) * 2; v.a = Math.round(Math.atan2(q[1] - v.y, q[0] - v.x) / D2R); } }]; } },
+    hd: v => { const a = v.a * D2R; return [hC(v), { id: 'end', p: [v.x + Math.cos(a) * v.l / 2, v.y + Math.sin(a) * v.l / 2], o: [v.x, v.y], c: 'g', lab: '길이', set: (v, q) => { v.l = len(q[0] - v.x, q[1] - v.y) * 2; v.a = Math.round(Math.atan2(q[1] - v.y, q[0] - v.x) / D2R); } }]; } },
   /* 〰 곡선 = 식으로 그리기 */
   graph: { cat: '곡선', lv: '중', n: '그래프', ic: 'M3 12c3-7 6-7 9 0s6 7 9 0', m: 'y = A·sin(fx + φ) + B·x² (함수 그래프 · 삼각함수 · 이차함수)', prim: 1, f: [...POS, ['w', '폭', 10, 300, 1], ['A', '물결 높이 A', 0, 80, 1], ['f', '물결 수 f', 0, 8, .1], ['ph', '밀기 φ', 0, 360, 1, '°'], ['B', '휘기 B', -60, 60, 1], ['t', '두께', 1, 50, 1], ['rot', '기울기', -180, 180, 1, '°']], d: { x: 0, y: 0, w: 220, A: 20, f: 2, ph: 0, B: 0, t: 10, rot: 0 },
     fn: v => { const N = 160, Q = []; for (let i = 0; i <= N; i++) { const u = i / N - .5, X = u * v.w; Q.push([X, -(v.A * Math.sin(u * v.f * TAU + v.ph * D2R) + v.B * u * u * 4)]); } const S = lineD(Q); return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R); return S(lx, ly) - v.t / 2; }; },
@@ -97,7 +97,7 @@ const P = {
   spiral: { cat: '곡선', lv: '고', n: '나선', ic: 'M12 12a1.5 1.5 0 102-1.5 3.5 3.5 0 10-3.5 4.5 6 6 0 107-8', m: '로그 나선 r = a·e^(bθ) (지수 · 로그) · 앵무조개 · 소용돌이', prim: 1, f: [...POS, ['a', '시작 반지름 a', 1, 40, 1], ['b', '벌어짐 b', .02, .4, .01], ['turns', '바퀴 수', .5, 6, .1], ['t', '두께', 1, 30, 1], ['tt', '끝으로 갈수록 두껍게', 0, 3, .1], ['rot', '돌리기', -180, 180, 1, '°']], d: { x: 0, y: 0, a: 4, b: .18, turns: 3, t: 6, tt: 1, rot: 0 },
     fn: v => { const N = 260, Q = []; for (let i = 0; i <= N; i++) { const th = i / N * v.turns * TAU, r = v.a * Math.exp(v.b * th); Q.push([r * Math.cos(th), r * Math.sin(th), v.t / 2 * (1 + v.tt * i / N)]); } const S = lineD(Q);
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R); return S(lx, ly); }; },
-    hd: v => { const th = v.turns * TAU, r = v.a * Math.exp(v.b * th), [ex, ey] = rotP(r * Math.cos(th), r * Math.sin(th), v.rot * D2R); return [hC(v), { id: 'turns', p: [v.x + ex, v.y + ey], o: [v.x, v.y], c: 'g', lab: '끝 = 바퀴', set: (v, q) => { const [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, v.rot * D2R), rr = len(lx, ly), base = Math.atan2(ly, lx); let best = v.turns, bd = 1e9; for (let k = 0; k < 7; k++) { const t = (base + k * TAU) / TAU; if (t < .5 || t > 6) continue; const e = Math.abs(v.a * Math.exp(v.b * t * TAU) - rr); if (e < bd) { bd = e; best = t; } } v.turns = best; } }]; } },
+    hd: v => { const th = v.turns * TAU, r = v.a * Math.exp(v.b * th), [ex, ey] = rotP(r * Math.cos(th), r * Math.sin(th), v.rot * D2R); return [hC(v), { id: 'turns', p: [v.x + ex, v.y + ey], o: [v.x, v.y], c: 'g', lab: '바퀴', set: (v, q) => { const [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, v.rot * D2R), rr = len(lx, ly), base = Math.atan2(ly, lx); let best = v.turns, bd = 1e9; for (let k = 0; k < 7; k++) { const t = (base + k * TAU) / TAU; if (t < .5 || t > 6) continue; const e = Math.abs(v.a * Math.exp(v.b * t * TAU) - rr); if (e < bd) { bd = e; best = t; } } v.turns = best; } }]; } },
   polar: { cat: '곡선', lv: '고', n: '장미', ic: 'M12 12c-4-8 4-8 0 0 8-4 8 4 0 0 4 8-4 8 0 0-8 4-8-4 0 0', m: '극좌표 r(θ) = R·(1 + A·cos kθ) + B·sin mθ · 장미꽃 곡선 · 레이스', prim: 1, f: [...POS, ['R', '기본 반지름 R', 5, 140, 1], ['A', 'cos 세기 A', 0, 1, .01], ['k', '꽃잎 k', 0, 16, 1], ['B', 'sin 세기 B', 0, 40, 1], ['m', '잔물결 m', 0, 24, 1], ['rot', '돌리기', -180, 180, 1, '°']], d: { x: 0, y: 0, R: 60, A: .3, k: 5, B: 0, m: 0, rot: 0 },
     fn: v => (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R), th = Math.atan2(lx, -ly), r = v.R * (1 + v.A * Math.cos(v.k * th)) + v.B * Math.sin(v.m * th); return (len(lx, ly) - Math.max(0, r)) * .7; },
     hd: v => [hC(v), hR(v, 'R', '반지름', (v.rot - 90) * D2R + Math.PI / Math.max(1, v.k)), hA(v, 'rot', v.R * (1 + v.A) + 18, '돌리기', -90)] },
@@ -566,7 +566,7 @@ const REC = [
 /* ───────── 🕹 모든 막대 = 종이 위 GUI (도련 12-20 '슬라이드가 있으면 GUI 도 · 한글 이름표 · 알갱이처럼 재미있게') ─────────
    부품 hd 가 잡지 않은 막대 값은 저절로 : 각도 = 둘레 고리 (점을 돌려요) · 개수 = 눈금 고리 (톡톡 걸려요) · 나머지 = 모양 아래 점선 길 · 끄는 동안 이름표에 값
    손잡이가 넷보다 많으면 묶음 (g) → 카드 안 단추로 하나씩 · 색 = 노랑 자리 · 파랑 방향 · 돌리기 · 초록 크기 · 분홍 모양 */
-const GUI_SKIP = new Set(['x', 'y']), GUI_SZ = /크기|반지름|두께|굵기|길이|폭|넓이|간격|거리/, GUI_CNT = /수|개|횟수|겹|씨앗|빠르기|배수|깊이|꽃잎|잔물결/;
+const GUI_SKIP = new Set(['x', 'y']), GUI_SZ = /크기|반지름|두께|굵기|길이|폭|넓이|간격|거리|작게|크게|가운데|바깥|처음|끝|시작/, GUI_CNT = /수|개|횟수|겹|씨앗|속도|배수|깊이|되풀이|가지|꼭짓점|뿔/;
 const guiFmt = (f, v) => { const st = f[4] || 1, d = st < 1 ? Math.min(2, String(st).split('.')[1].length) : 0; return (+v).toFixed(d).replace(/\.0+$/, '') + (f[5] || ''); };
 function guiExt(v) { return Math.min(170, Math.max(40, v.r || 0, v.R || 0, (v.h || 0) / 2, (v.w || 0) / 2 > 150 ? 0 : 0, v.B || 0, v.b || 0, v.A > 4 ? v.A : 0, (v.l || 0) / 2, v.S ? v.S / 2 : 0)); }
 function guiAuto(key, p, v, base) {
@@ -574,19 +574,107 @@ function guiAuto(key, p, v, base) {
   out.forEach(h => { if (h.k) { h.k.forEach(k => cov.add(k)); return; } if (!h.set) return; const ks = new Set(); [[7, 5], [-13, 9], [25, -17]].forEach(([a, b]) => { const t = JSON.parse(JSON.stringify(v)); try { h.set(t, [h.p[0] + a, h.p[1] + b]); } catch (e) { return; } Object.keys(t).forEach(k => { if (t[k] !== v[k]) ks.add(k); }); });   // 손잡이가 바꾸는 값 = 살짝 끌어 보고 알아요
     ks.forEach(k => cov.add(k)); h.k = [...ks].filter(k => !GUI_SKIP.has(k)); });
   const prim = !!p.prim, C = prim ? [v.x || 0, v.y || 0] : [0, 0], ext = prim ? guiExt(v) : 100; let nr = 0, nl = 0;
-  F.forEach(f => { const [k, n, mn, mx, stp] = f; if (cov.has(k) || GUI_SKIP.has(k) || typeof v[k] !== 'number') return; const ang = f[5] === '°' || !!(p.ring && p.ring.includes(k)), cnt = !ang && stp >= 1 && mx - mn <= 60 && GUI_CNT.test(n);
+  const no = p.noGui ? p.noGui(v) : []; F.forEach(f => { const [k, n, mn, mx, stp] = f; if (cov.has(k) || no.includes(k) || GUI_SKIP.has(k) || typeof v[k] !== 'number') return; const ang = f[5] === '°' || !!(p.ring && p.ring.includes(k)), cnt = !ang && stp >= 1 && mx - mn <= 60 && GUI_CNT.test(n);
     const g = (p.gg && p.gg[k]) || '세부', cl = ang ? 'b' : GUI_SZ.test(n) ? 'g' : 'p';
     if (ang || cnt) { const R = ext + 34 + 22 * nr++, full = ang && mx - mn >= 359, sp = full ? 360 : 300, a0 = full ? (mn + mx) / 2 - 180 : 0, val2a = x => full ? x : (x - mn) / (mx - mn) * sp, a2val = a => full ? a : mn + a / sp * (mx - mn);
       const A = val2a(v[k]) * D2R, P0 = [C[0] + R * Math.sin(A), C[1] - R * Math.cos(A)], tr = [ringPts(0, 0, R, 72).slice(0, Math.round(72 * sp / 360) + 1).map(([x, y]) => { const a = Math.atan2(y, x) + Math.PI / 2; return [C[0] + R * Math.sin(a), C[1] - R * Math.cos(a)]; })];
       if (cnt) for (let i = 0; i <= (mx - mn) / stp; i++) { const a = val2a(mn + i * stp) * D2R, L = i % 5 ? 4 : 7; tr.push([[C[0] + (R - L) * Math.sin(a), C[1] - (R - L) * Math.cos(a)], [C[0] + (R + L) * Math.sin(a), C[1] - (R + L) * Math.cos(a)]]); }
-      out.push({ id: 'g_' + k, k: [k], g, p: P0, c: cl, lab: n.replace(/ \(.*\)| [a-zA-Zφδθ]$/g, ''), tr, set: (v, q) => { let a = Math.atan2(q[0] - C[0], -(q[1] - C[1])) / D2R; a = ((a % 360) + 360) % 360; if (full) { if (a > 180) a -= 360; } else if (a > sp) a = a - sp > (360 - sp) / 2 ? 0 : sp; const x = a2val(a); v[k] = Math.min(mx, Math.max(mn, Math.round(x / stp) * stp)); } });
+      out.push({ id: 'g_' + k, k: [k], g, p: P0, c: cl, lab: n, tr, set: (v, q) => { let a = Math.atan2(q[0] - C[0], -(q[1] - C[1])) / D2R; a = ((a % 360) + 360) % 360; if (full) { if (mn < 0 && a > 180) a -= 360; } else if (a > sp) a = a - sp > (360 - sp) / 2 ? 0 : sp; const x = a2val(a); v[k] = Math.min(mx, Math.max(mn, Math.round(x / stp) * stp)); } });
     } else { const y = C[1] + ext + 30 + 26 * nl++, xa = C[0] - 70, xb = C[0] + 70, t = (v[k] - mn) / (mx - mn);
-      out.push({ id: 'g_' + k, k: [k], g, p: [xa + (xb - xa) * t, y], c: cl, lab: n.replace(/ \(.*\)| [a-zA-Zφδθ]$/g, ''), tr: [[[xa, y], [xb, y]], [[xa, y - 4], [xa, y + 4]], [[xb, y - 4], [xb, y + 4]]], set: (v, q) => { const t = Math.min(1, Math.max(0, (q[0] - xa) / (xb - xa))); v[k] = Math.min(mx, Math.max(mn, Math.round((mn + t * (mx - mn)) / stp) * stp)); } }); } });
+      out.push({ id: 'g_' + k, k: [k], g, p: [xa + (xb - xa) * t, y], c: cl, lab: n, tr: [[[xa, y], [xb, y]], [[xa, y - 4], [xa, y + 4]], [[xb, y - 4], [xb, y + 4]]], set: (v, q) => { const t = Math.min(1, Math.max(0, (q[0] - xa) / (xb - xa))); v[k] = Math.min(mx, Math.max(mn, Math.round((mn + t * (mx - mn)) / stp) * stp)); } }); } });
   out.forEach(h => { if (h.k && h.k.length) h.val = h.k.map(k => { const f = F.find(q => q[0] === k); return f ? guiFmt(f, v[k]) : ''; }).filter(Boolean).join(' × '); });
   if (out.length > 4) out.forEach(h => { if (!h.g) h.g = '기본'; }); else out.forEach(h => { delete h.g; });
   return out; }
+/* 🕹 그 자리에서 · 그 방향으로 (도련 12-20 '방향과 변화가 맞아떨어질 때 재미있어') : 점은 바뀌는 그 부분 위에 · 끄는 방향 = 모양이 바뀌는 방향
+   B = 이 단계 뒤 모양 상자 (이 단계 좌표 · padpaint shpB) · B.pre = 이 단계 앞 상자 (bw 가 있으면) · 없으면 B_D */
+const B_D = { x0: -60, y0: -60, x1: 60, y1: 60, cx: 0, cy: 0, w: 120, h: 120 };
+const LW = (v, lx, ly) => { const [X, Y] = rotP(lx, ly, (v.rot || 0) * D2R); return [v.x + X, v.y + Y]; }, LI = (v, q) => rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R);
+const mk = (id, k, p, c, lab, set, g, o) => ({ id, k, p, c, lab, set, g, o }), r2 = (x, s = 1) => Math.round(x / s) * s;
+const angN = (a, ref) => { while (a - ref > Math.PI) a -= TAU; while (a - ref < -Math.PI) a += TAU; return a; }, deg360 = a => ((a / D2R) % 360 + 360) % 360;
+const ellR = (B, th) => { const a = Math.max(4, B.w / 2), b = Math.max(4, B.h / 2), s = Math.sin(th), c = Math.cos(th); return 1 / Math.sqrt(s * s / (a * a) + c * c / (b * b)); };   // 상자 안 타원 둘레까지 (θ = 위에서 시계 방향)
+const nearK = (base, per, ref) => base + Math.round((ref - base) / per) * per;
+const GHD = {
+  box: (v, B, h0) => h0.concat(mk('rr', ['rr'], LW(v, v.w / 2 - Math.min(v.rr, v.w / 2), -v.h / 2), 'p', '둥글게', (v, q) => { const [lx] = LI(v, q); v.rr = clamp(r2(v.w / 2 - lx), 0, 80); }, '둥글게')),
+  poly: (v, B, h0) => { const a1 = (v.rot - 90 + 360 / v.n) * D2R, d = Math.max(4, v.r - v.rr * 1.5); return h0.concat(mk('rr', ['rr'], [v.x + d * Math.cos(a1), v.y + d * Math.sin(a1)], 'p', '둥글게', (v, q) => { v.rr = clamp(r2((v.r - len(q[0] - v.x, q[1] - v.y)) / 1.5), 0, 40); }, '모양')); },
+  star: (v, B, h0) => { const a1 = (v.rot - 90 + 360 / v.n) * D2R, d = Math.max(4, v.r - v.rr * 3); h0.forEach(h => { if (h.id === 'ri') h.g = '모양'; }); return h0.concat(hA(v, 'rot', v.r + 22, '돌리기', -90), mk('rr', ['rr'], [v.x + d * Math.cos(a1), v.y + d * Math.sin(a1)], 'p', '둥글게', (v, q) => { v.rr = clamp(r2((v.r - len(q[0] - v.x, q[1] - v.y)) / 3, .5), 0, 20); }, '모양')); },
+  arc: (v, B, h0) => { const a = (v.rot - 90) * D2R; return h0.concat(mk('ri', ['ri'], [v.x + v.ri * Math.cos(a), v.y + v.ri * Math.sin(a)], 'p', '구멍', (v, q) => { v.ri = clamp(r2(len(q[0] - v.x, q[1] - v.y)), 0, Math.min(140, v.r - 2)); }), hA(v, 'rot', v.r + 22, '돌리기', -90)); },
+  bar: (v, B, h0) => { const a = v.a * D2R, n = [-Math.sin(a), Math.cos(a)]; return h0.concat(mk('t', ['t'], [v.x + n[0] * v.t / 2, v.y + n[1] * v.t / 2], 'g', '두께', (v, q) => { v.t = clamp(r2(2 * Math.abs((q[0] - v.x) * n[0] + (q[1] - v.y) * n[1])), 1, 60); })); },
+  graph: v => { const Y = u => -(v.A * Math.sin(u * v.f * TAU + v.ph * D2R) + v.B * u * u * 4), f = Math.max(.01, v.f), uc = v.f > 0 ? nearK((Math.PI / 2 - v.ph * D2R) / (TAU * f), 1 / f, 0) : 0, u2 = uc + 1 / f <= .5 ? uc + 1 / f : uc - 1 / f, ut = -.32;
+    return [hC(v), mk('w', ['w'], LW(v, v.w / 2, Y(.5)), 'g', '폭', (v, q) => { v.w = clamp(r2(Math.abs(LI(v, q)[0]) * 2), 10, 300); }, '기본'), hA(v, 'rot', v.A + v.t + 40, '돌리기', -90),
+      mk('t', ['t'], LW(v, ut * v.w, Y(ut) + v.t / 2), 'g', '두께', (v, q) => { const [, ly] = LI(v, q); v.t = clamp(r2(2 * (ly - Y(ut))), 1, 50); }, '기본'),
+      mk('A', ['A', 'ph'], LW(v, uc * v.w, Y(uc)), 'p', '물결', (v, q) => { const [lx, ly] = LI(v, q), u = clamp(lx / v.w, -.5, .5); v.A = clamp(r2(-ly - v.B * u * u * 4), 0, 80); if (v.f > 0) v.ph = Math.round(deg360(Math.PI / 2 - u * v.f * TAU)); }, '물결'),
+      ...(v.f > 0 && Math.abs(u2) <= .5 ? [mk('f', ['f'], LW(v, u2 * v.w, Y(u2)), 'p', '개수', (v, q) => { const du = Math.abs(LI(v, q)[0] / v.w - uc); v.f = clamp(r2(1 / Math.max(du, .1), .1), .1, 8); }, '물결')] : []),
+      mk('B', ['B'], LW(v, -v.w / 2, Y(-.5)), 'b', '휘기', (v, q) => { const [, ly] = LI(v, q); v.B = clamp(r2(-ly - v.A * Math.sin(-.5 * v.f * TAU + v.ph * D2R)), -60, 60); }, '물결')]; },
+  spiral: (v, B, h0) => { const R = th => v.a * Math.exp(v.b * th), the = v.turns * TAU, thb = v.turns >= 1.5 ? (Math.floor(v.turns - .25) - .75) * TAU : the * .5, rb = R(thb), thm = the / 2, rm = R(thm), re = R(the), at = th => [Math.cos(th), Math.sin(th)], m = at(thm), e = at(the);
+    return [h0.find(h => h.id === 'c'), h0.find(h => h.id === 'turns'), hA(v, 'rot', re + 26, '돌리기', 180),
+      mk('a', ['a'], LW(v, v.a, 0), 'g', '시작', (v, q) => { v.a = clamp(r2(len(...LI(v, q))), 1, 40); }, '모양'),
+      mk('b', ['b'], LW(v, rb * Math.cos(thb), rb * Math.sin(thb)), 'g', '벌어짐', (v, q) => { v.b = clamp(r2(Math.log(Math.max(len(...LI(v, q)), v.a * 1.02) / v.a) / thb, .01), .02, .4); }, '모양'),
+      mk('t', ['t'], LW(v, m[0] * (rm + v.t * (1 + v.tt / 2) / 2), m[1] * (rm + v.t * (1 + v.tt / 2) / 2)), 'g', '두께', (v, q) => { v.t = clamp(r2(2 * (len(...LI(v, q)) - rm) / (1 + v.tt / 2)), 1, 30); }, '모양'),
+      mk('tt', ['tt'], LW(v, e[0] * (re + v.t * (1 + v.tt) / 2 + 4), e[1] * (re + v.t * (1 + v.tt) / 2 + 4)), 'g', '끝 두께', (v, q) => { v.tt = clamp(r2(2 * (len(...LI(v, q)) - re - 4) / v.t - 1, .1), 0, 3); }, '모양')]; },
+  polar: (v, B, h0) => { const tb = v.m > 0 ? Math.PI / (2 * v.m) : .35, rb = v.R * (1 + v.A * Math.cos(v.k * tb)) + v.B * Math.sin(v.m * tb), rt = v.R * (1 + v.A);
+    return h0.concat(mk('A', ['A'], LW(v, 0, -rt), 'p', '꽃잎', (v, q) => { v.A = clamp(r2(len(...LI(v, q)) / v.R - 1, .01), 0, 1); }),
+      mk('B', ['B'], LW(v, rb * Math.sin(tb), -rb * Math.cos(tb)), 'p', '잔물결', (v, q) => { v.B = clamp(r2(len(...LI(v, q)) - v.R * (1 + v.A * Math.cos(v.k * tb))), 0, 40); }, '모양')); },
+  lissa: (v, B, h0) => h0.concat(mk('t', ['t'], [v.x + v.A * Math.sin(v.dl * D2R), v.y - v.t / 2], 'g', '두께', (v, q) => { v.t = clamp(r2(2 * Math.abs(q[1] - v.y), .5), 1, 30); })),
+  bezier: (v, B, h0) => { const nrm = (a, b) => { const d = len(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; }, P0 = [v.x0, v.y0], P3 = [v.x3, v.y3], n0 = nrm(P0, [v.x1, v.y1]), n3 = nrm([v.x2, v.y2], P3);
+    return h0.map(h => Object.assign(h, { g: '점' })).concat(mk('t0', ['t0'], [P0[0] + n0[0] * (v.t0 / 2 + 3), P0[1] + n0[1] * (v.t0 / 2 + 3)], 'g', '굵기', (v, q) => { v.t0 = clamp(r2(2 * Math.max(0, (q[0] - v.x0) * n0[0] + (q[1] - v.y0) * n0[1] - 3), .5), 0, 60); }, '굵기'),
+      mk('t1', ['t1'], [P3[0] + n3[0] * (v.t1 / 2 + 3), P3[1] + n3[1] * (v.t1 / 2 + 3)], 'g', '굵기', (v, q) => { v.t1 = clamp(r2(2 * Math.max(0, (q[0] - v.x3) * n3[0] + (q[1] - v.y3) * n3[1] - 3), .5), 0, 60); }, '굵기')); },
+  fourier: (v, B, h0) => { let sr = 0; for (let k = 0; k < v.N; k++) sr += v.R * Math.pow(v.q, k);
+    return h0.concat(hA(v, 'rot', sr + 24, '돌리기', -90), mk('q', ['q'], LW(v, v.R * v.q, 0), 'g', '줄어듦', (v, q) => { v.q = clamp(r2(len(...LI(v, q)) / v.R, .01), .1, 1); }, '모양'),
+      ...(v.k === '선' ? [mk('t', ['t'], LW(v, 0, -sr - v.t / 2), 'g', '두께', (v, q) => { v.t = clamp(r2(2 * (-LI(v, q)[1] - sr), .5), 1, 30); }, '모양')] : [])); },
+  lame: (v, B, h0) => { const fr = Math.pow(Math.SQRT1_2, 2 / v.n); return h0.concat(hA(v, 'rot', Math.max(v.a, v.b) + 24, '돌리기', -90), mk('n', ['n'], LW(v, v.a * fr, -v.b * fr), 'p', '각지게', (v, q) => { const f = clamp(Math.abs(LI(v, q)[0]) / v.a, .05, .99); v.n = clamp(r2(-Math.LN2 / Math.log(f), .05), .3, 8); })); },
+  lsys: (v, B, h0) => { const R = v.S / 2 + 24; return h0.concat(hA(v, 'rot', R + 24, '돌리기', -90), mk('ang', ['ang'], LW(v, R * Math.sin(v.ang * D2R), -R * Math.cos(v.ang * D2R)), 'b', '꺾기', (v, q) => { const [lx, ly] = LI(v, q); v.ang = clamp(r2(Math.atan2(lx, -ly) / D2R, .5), -30, 30); }, '모양')); },
+  skew: (v, B, h0) => h0.concat(mk('ky', ['ky'], [60, v.ky * 60], 'b', '위아래', (v, q) => { v.ky = clamp(r2(q[1] / 60, .02), -2, 2); })).map(h => h.id === 'k' ? Object.assign(h, { lab: '옆' }) : h),
+  persp: (v, B) => { const b0 = B.pre || B, F = P.persp.fw(v), X = Math.max(20, b0.x1), Y = Math.max(20, b0.y1);
+    return [mk('a', ['a'], F([X, b0.cy]), 'b', '원근 ↔', (v, q) => { if (Math.abs(q[0]) < 4) return; v.a = clamp(r2((150 * (X / q[0] - 1) - v.b * b0.cy) / X, .02), -1.5, 1.5); }),
+      mk('b', ['b'], F([b0.cx, Y]), 'b', '원근 ↕', (v, q) => { if (Math.abs(q[1]) < 4) return; v.b = clamp(r2((150 * (Y / q[1] - 1) - v.a * b0.cx) / Y, .02), -1.5, 1.5); })]; },
+  twist: (v, B) => { const b0 = B.pre || B, R = Math.max(30, .9 * Math.max(len(b0.x0, b0.y0), len(b0.x1, b0.y0), len(b0.x0, b0.y1), len(b0.x1, b0.y1))), t = v.k * R / 100;
+    return [mk('k', ['k'], rotP(0, -R, t), 'b', '비틀기', (v, q) => { const th = angN(Math.atan2(q[1], q[0]) + Math.PI / 2, v.k * R / 100); v.k = clamp(r2(th * 100 / R, .1), -6, 6); }, null, [0, 0])]; },
+  cplx: v => { const a = v.n * 20 * D2R - Math.PI / 2; return [mk('n', ['n', 'S'], [v.S * Math.cos(a), v.S * Math.sin(a)], 'b', '거듭제곱', (v, q) => { v.S = clamp(r2(len(q[0], q[1])), 20, 200); v.n = clamp(r2(deg360(Math.atan2(q[1], q[0]) + Math.PI / 2) / 20, .5), .5, 6); }, null, [0, 0])]; },
+  offset: (v, B) => { const base = B.x1 - v.d; return [mk('d', ['d'], [B.x1, B.cy], 'g', '두께', (v, q) => { v.d = clamp(r2(q[0] - base), -40, 40); }, null, [base, B.cy])]; },
+  outline: (v, B) => { const base = B.x1 - v.t; return [mk('t', ['t'], [B.x1, B.cy], 'g', '두께', (v, q) => { v.t = clamp(r2(q[0] - base, .5), .5, 30); })]; },
+  onion: (v, B) => { const E = B.x1 - v.t / 2, T = B.y0 + v.t / 2, Bt = B.y1 - v.t / 2;
+    return [mk('w', ['w'], [E - v.w, B.cy], 'g', '간격', (v, q) => { v.w = clamp(r2(E - q[0], .5), 3, 60); }, null, [E, B.cy]),
+      mk('n', ['n'], [B.cx, T + (v.n - 1) * v.w], 'p', '겹', (v, q) => { v.n = clamp(Math.round((q[1] - T) / v.w) + 1, 1, 12); }, null, [B.cx, T]),
+      mk('t', ['t'], [B.cx, B.y1], 'g', '굵기', (v, q) => { v.t = clamp(r2(2 * (q[1] - Bt), .5), .5, 30); })]; },
+  wave: (v, B) => { const A0 = v.A;
+    if (v.how === '가로세로') { const xc = nearK((-Math.PI / 2 - v.ph * D2R) / TAU * v.w, v.w, B.cx), y0 = B.y0, x2 = xc + v.w <= B.x1 ? xc + v.w : xc - v.w;
+      return [mk('A', ['A', 'ph'], [xc, y0], 'p', '물결', (v, q) => { v.A = clamp(r2(A0 + y0 - q[1], .5), 0, 30); v.ph = Math.round(deg360(-Math.PI / 2 - TAU * q[0] / v.w)); }),
+        mk('w', ['w'], [x2, y0], 'g', '폭', (v, q) => { v.w = clamp(r2(Math.abs(q[0] - xc)), 4, 80); }, null, [xc, y0])]; }
+    const C = [B.cx, B.cy], tc = nearK((-Math.PI / 2 - v.ph * D2R) / v.k, TAU / v.k, 0), mm = Math.max(1, Math.round(v.k / 4)), t2 = tc + mm * TAU / v.k, at = (th, r) => [C[0] + r * Math.sin(th), C[1] - r * Math.cos(th)], R0 = ellR(B, tc);
+    return [mk('A', ['A', 'ph'], at(tc, R0), 'p', '물결', (v, q) => { const th = Math.atan2(q[0] - C[0], -(q[1] - C[1])); v.A = clamp(r2(A0 + len(q[0] - C[0], q[1] - C[1]) - R0, .5), 0, 30); v.ph = Math.round(deg360(-Math.PI / 2 - v.k * th)); }, null, C),
+      mk('k', ['k'], at(t2, ellR(B, t2)), 'p', '개수', (v, q) => { const th = angN(Math.atan2(q[0] - C[0], -(q[1] - C[1])), tc); v.k = clamp(Math.round(mm * TAU / Math.max(Math.abs(th - tc), .08)), 1, 60); })]; },   // 물결 몇 개 건너 꼭대기를 당겨 오므리면 = 촘촘하게
+  swave: (v, B) => { const H = v.k === '가로 줄을', kk = TAU / v.w, cA = H ? B.cy : B.cx, cB = H ? B.cx : B.cy, sc = nearK((Math.PI / 2 - v.ph * D2R) / kk, v.w, cB), s2 = sc + v.w, P2 = (a, b) => H ? [b, a] : [a, b];
+    return [mk('A', ['A', 'ph'], P2(cA + v.A, sc), 'p', '물결', (v, q) => { const [a, b] = H ? [q[1], q[0]] : q; v.A = clamp(r2(a - cA, .5), 0, 40); v.ph = Math.round(deg360(Math.PI / 2 - b * kk)); }),
+      mk('w', ['w'], P2(cA + v.A, s2), 'g', '길이', (v, q) => { const b = H ? q[0] : q[1]; v.w = clamp(r2(Math.abs(b - sc)), 10, 300); })]; },
+  stripes: (v, B, h0) => { const a = v.a * D2R, c0 = nearK(v.p / 2 - v.ph, v.p, 0), W = (x, y) => rotP(x, y, a);
+    return h0.map(h => Object.assign(h, { lab: '간격' })).concat(mk('w', ['w'], W(c0 + v.w / 2, -34), 'g', '굵기', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.w = clamp(r2(2 * Math.abs(lx - c0)), 1, 100); }),
+      mk('ph', ['ph'], W(c0, 34), 'p', '밀기', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.ph = clamp(Math.round(((v.p / 2 - lx) % v.p + v.p) % v.p), 0, 100); })); },
+  polarRep: (v, B, h0) => { const a0 = (v.a0 - 90) * D2R, as = (v.a0 - 90 + Math.min(v.span, 359) / 2) * D2R;
+    return h0.map(h => Object.assign(h, { lab: '개수' })).concat(mk('a0', ['a0'], [60 * Math.cos(a0), 60 * Math.sin(a0)], 'b', '돌리기', (v, q) => { let a = Math.round(Math.atan2(q[1], q[0]) / D2R + 90); if (a > 180) a -= 360; v.a0 = a; }, null, [0, 0]),
+      mk('span', ['span'], [112 * Math.cos(as), 112 * Math.sin(as)], 'b', '펼치기', (v, q) => { const d = angN(Math.atan2(q[1], q[0]), (v.a0 - 90) * D2R + Math.PI / 2) - (v.a0 - 90) * D2R; v.span = clamp(Math.round(2 * Math.abs(d) / D2R), 20, 360); }, null, [0, 0])); },
+  golden: (v, B, h0) => { const rl = v.c * Math.sqrt(Math.max(.5, v.n - .5)), al = (v.n - 1) * v.ga * D2R, ga = v.ga * D2R;
+    return h0.map(h => Object.assign(h, { g: '퍼짐' })).concat(mk('n', ['n'], [rl * Math.sin(al), -rl * Math.cos(al)], 'p', '개수', (v, q) => { v.n = clamp(Math.round(Math.pow(len(q[0], q[1]) / v.c, 2) + .5), 1, 300); }, '퍼짐'),
+      mk('ga', ['ga'], [50 * Math.sin(ga), -50 * Math.cos(ga)], 'b', '각', (v, q) => { v.ga = clamp(r2(deg360(Math.atan2(q[0], -q[1])), .1), 100, 180); }, '퍼짐', [0, 0]),
+      mk('s0', ['s0'], [0, 8 + 20 * v.s0], 'g', '가운데', (v, q) => { v.s0 = clamp(r2((len(q[0], q[1]) - 8) / 20, .05), .1, 2); }, '크기', [0, 0]),
+      mk('s1', ['s1'], [0, -(rl + 8 + 20 * v.s1)], 'g', '바깥', (v, q) => { v.s1 = clamp(r2((len(q[0], q[1]) - rl - 8) / 20, .05), .1, 2); }, '크기', [0, -rl])); },
+  fractal: (v, B, h0) => { const a = v.a * D2R, d = [Math.sin(a), -Math.cos(a)], R = v.D + 8 + 30 * v.s;
+    return h0.map(h => Object.assign(h, { lab: '가지' })).concat(mk('s', ['s'], [d[0] * R, d[1] * R], 'g', '작아짐', (v, q) => { v.s = clamp(r2((len(q[0], q[1]) - v.D - 8) / 30, .01), .1, .9); }, null, [d[0] * v.D, d[1] * v.D])); },
+  scatter: (v, B, h0) => h0.map(h => Object.assign(h, { g: '퍼짐' })),
+  along: (v, B, h0) => h0.map(h => Object.assign(h, { g: '길' }))
+};
+P.wave.noGui = v => v.how === '가로세로' ? ['k'] : ['w']; P.fourier.noGui = v => v.k === '선' ? [] : ['t'];   // 지금 방식에 안 쓰는 값은 숨겨요
+Object.assign(P.poly, { gg: { n: '모양' } }); Object.assign(P.star, { gg: { n: '모양' } }); Object.assign(P.graph, { gg: {} }); Object.assign(P.polar, { gg: { k: '모양', m: '모양' } }); Object.assign(P.lissa, { gg: { a: '모양', b: '모양', dl: '모양' } });
+Object.assign(P.fourier, { gg: { N: '모양', s: '모양' } }); Object.assign(P.lsys, { gg: { it: '모양', t: '모양' } }); Object.assign(P.jitter, { ring: ['A'] }); Object.assign(P.golden, {}); Object.assign(P.scatter, { gg: { n: '퍼짐', s0: '크기', s1: '크기', ra: '크기', seed: '퍼짐' } }); Object.assign(P.along, { gg: { n: '길', ph: '길', s0: '크기', s1: '크기' } }); Object.assign(P.fractal, { gg: { n: '모양', depth: '모양' } });
+Object.entries(GHD).forEach(([k, fn]) => { const h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });
+/* 🏷 막대 이름 = 짧은 한 단어 (도련 12-20 '메뉴는 간단한 단어로') */
+const SHORT = { '가로 자리': '가로', '세로 자리': '세로', '모서리 둥글게': '둥글게', '왼위 둥글게': '왼위', '오른위 둥글게': '오른위', '오른아래 둥글게': '오른아래', '왼아래 둥글게': '왼아래', '꼭짓점 수': '꼭짓점', '뿔 수': '뿔', '안쪽 비율': '안쪽', '안쪽 구멍': '구멍', '벌린 각': '벌리기', '물결 높이': '높이', '물결 수': '개수', '물결 폭': '폭', '물결 길이': '길이',
+  '시작 반지름': '시작', '벌어짐': '벌어짐', '바퀴 수': '바퀴', '끝으로 갈수록 두껍게': '끝 두께', '기본 반지름': '반지름', 'cos 세기': '꽃잎', '꽃잎': '꽃잎 수', 'sin 세기': '잔물결', '잔물결': '잔물결 수', '가로 크기': '가로', '세로 크기': '세로', '가로 빠르기': '가로 속도', '세로 빠르기': '세로 속도',
+  '시작 굵기': '시작', '끝 굵기': '끝', '원 개수': '원 수', '첫 원 반지름': '첫 원', '줄어드는 비율': '줄어듦', '도는 배수': '배수', '선 두께': '두께', '지수': '각지게', '가로 a': '가로', '세로 b': '세로', '되풀이 횟수': '되풀이', '꺾는 각': '꺾기', '옆으로 기울기': '옆', '위아래 기울기': '위아래', '아래위 원근': '원근 ↕', '옆 원근': '원근 ↔',
+  '비트는 정도': '비틀기', '휘는 정도': '휘기', '거듭제곱': '거듭제곱', '기준 크기': '크기', '얼마나': '얼마나', '테두리 두께': '두께', '겹 수': '겹', '띠 굵기': '굵기', '몇 개': '개수', '시작 각도': '돌리기', '펼치는 각도': '펼치기', '거울 자리': '자리', '가운데 크기': '가운데', '바깥 크기': '바깥', '돌리는 각': '각',
+  '퍼지는 넓이': '넓이', '작은 크기': '작게', '큰 크기': '크게', '돌리기': '돌리기', '씨앗 번호': '씨앗', '처음 크기': '처음', '끝 크기': '끝', '가지 수': '가지', '가지 거리': '거리', '작아지는 비율': '작아짐', '가지 돌리기': '돌리기', '깊이': '깊이', '흔들림': '흔들림', '촘촘함': '촘촘함', '겹': '겹', '첫 원': '첫 원', '가장자리 띄우기': '띄우기', '두 번째 비끼기': '비끼기', '두 번째 돌리기': '돌리기 2', '둘레에서 거리': '거리' };
+Object.values(P).forEach(p => (p.f || []).forEach(f => { const s = f[1].replace(/ \(.*\)$/, '').replace(/ [a-zA-Zφδθ]$/, ''); f[1] = SHORT[s] || s; }));
 P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], o: [120, v.o], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[1]), -100, 100); } } : { id: 'o', k: ['o'], p: [v.o, -120], o: [v.o, 120], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[0]), -100, 100); } }];   // 🪞 거울 선을 잡아 옮겨요
-Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = v => guiAuto(key, p, v, hd0 ? hd0(v) : []); });
+Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
 REC.forEach(r => { const o = []; let run = null;   // ✋ 예시의 늘이기 → 돌리기 → 옮기기 = 선택 하나로 (같은 모양 · 도련 12-20 '관련 있는 것끼리 묶기')
   r.s.forEach(q => { const k = q[0], j = { scale: 0, rotate: 1, move: 2 }[k]; if (j == null || (k === 'rotate' && (q[1].cx || q[1].cy)) || (run && j <= run.j)) { run = null; if (j == null || k === 'rotate' && (q[1].cx || q[1].cy)) { o.push(q); return; } }
