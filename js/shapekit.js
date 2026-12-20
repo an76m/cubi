@@ -665,6 +665,51 @@ P.polar.noGui = v => v.m > 0 ? [] : ['B']; P.wave.noGui = v => v.how === '가로
 Object.assign(P.poly, { gg: { n: '모양' } }); Object.assign(P.star, { gg: { n: '모양' } }); Object.assign(P.graph, { gg: {} }); Object.assign(P.polar, { gg: { k: '모양', m: '모양' } }); Object.assign(P.lissa, { gg: { a: '모양', b: '모양', dl: '모양' } });
 Object.assign(P.fourier, { gg: { N: '모양', s: '모양' } }); Object.assign(P.lsys, { gg: { it: '모양', t: '모양' } }); Object.assign(P.jitter, { ring: ['A'] }); Object.assign(P.along, { gg: { n: '길', ph: '길', s0: '크기', s1: '크기' } }); Object.assign(P.fractal, { gg: { n: '모양', depth: '모양' } });
 Object.entries(GHD).forEach(([k, fn]) => { if (!P[k]) return; const h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });
+/* 🔲 패턴 GUI = 그 자리에서 · 그 방향으로 (도련 12-21 '이제 패턴') : 칸 · 무늬 한 개 (가운데 칸) 위에서 바로 끌어요 */
+const ang2 = (v, k) => (v[k] || 0) * D2R, along = (a, d) => [Math.cos(a) * d, Math.sin(a) * d];
+const GHP = {
+  gridRep: (v, B, h0) => h0.concat(mk('nx', ['nx'], [Math.max(1, v.nx) * v.dx + v.dx * .5, -v.dy * .5], 'p', '가로 개수', (v, q) => { v.nx = clamp(Math.round((q[0] - v.dx * .5) / v.dx), 0, 10); }),
+    mk('ny', ['ny'], [-v.dx * .5, Math.max(1, v.ny) * v.dy + v.dy * .5], 'p', '세로 개수', (v, q) => { v.ny = clamp(Math.round((q[1] - v.dy * .5) / v.dy), 0, 10); }),
+    mk('sk', ['sk'], [v.sk * v.dx, -v.dy], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.dx, .05), 0, 1); }, null, [0, -v.dy])),
+  tsq: (v, B, h0) => h0.concat(mk('sk', ['sk'], [v.sk * v.dx, -v.dy], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.dx, .05), 0, 1); }, null, [0, -v.dy])),
+  dots: (v, B, h0) => h0.concat(mk('sk', ['sk'], [v.sk * v.p, -v.p], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.p, .05), 0, 1); }, null, [0, -v.p])),
+  checker: (v, B, h0) => { const a = ang2(v, 'a'), W = (x, y) => rotP(x, y, a);
+    return [mk('p', ['p'], W(v.p * 2, v.p * 2), 'g', '칸', (v, q) => { const [lx, ly] = rotIn(q[0], q[1], a); v.p = clamp(Math.round(Math.max(Math.abs(lx), Math.abs(ly)) / 2), 4, 100); }, null, [0, 0])].concat(mk('gap', ['gap'], W(v.p - v.gap / 2, v.p / 2), 'p', '틈', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.gap = clamp(r2(2 * (v.p - lx), .5), 0, 20); }),
+      mk('a', ['a'], W(0, -v.p * 1.6), 'b', '각도', (v, q) => { v.a = clamp(Math.round(Math.atan2(q[1], q[0]) / D2R + 90), -90, 90); }, null, [0, 0])); },
+  jmove: () => [], jscale: () => [], drop: () => [],
+  gscale: (v, B) => { const a = ang2(v, 'ang'), L = 110, n = [-Math.sin(a), Math.cos(a)], S = along(a, -L), E = along(a, L);
+    return [mk('s0', ['s0'], [S[0] + n[0] * 14 * v.s0, S[1] + n[1] * 14 * v.s0], 'g', '처음', (v, q) => { v.s0 = clamp(r2(((q[0] - S[0]) * n[0] + (q[1] - S[1]) * n[1]) / 14, .05), .05, 2); }, null, S),
+      mk('s1', ['s1'], [E[0] + n[0] * 14 * v.s1, E[1] + n[1] * 14 * v.s1], 'g', '끝', (v, q) => { v.s1 = clamp(r2(((q[0] - E[0]) * n[0] + (q[1] - E[1]) * n[1]) / 14, .05), .05, 2); }, null, E),
+      mk('ang', ['ang'], along(a, L + 26), 'b', '방향', (v, q) => { let d = Math.round(Math.atan2(q[1], q[0]) / D2R); v.ang = d; }, null, [0, 0])]; },
+  cgrad: v => { const a = ang2(v, 'ang'); return [mk('span', ['span'], along(a, v.span / 2), 'g', '한 바퀴', (v, q) => { v.span = clamp(Math.round(2 * Math.max(10, (q[0] * Math.cos(a) + q[1] * Math.sin(a)))), 20, 600); }, null, [0, 0]),
+      mk('ang', ['ang'], along(a, -60), 'b', '방향', (v, q) => { v.ang = Math.round(Math.atan2(-q[1], -q[0]) / D2R); }, null, [0, 0])]; },
+  cring: v => [mk('w', ['w'], [v.w, 0], 'g', '띠 너비', (v, q) => { v.w = clamp(Math.round(len(q[0], q[1])), 5, 200); }, null, [0, 0])],
+  halftone: v => { const g = ang2(v, 'ga'), a = ang2(v, 'ang'), L = 120, n = [-Math.sin(a), Math.cos(a)], S = along(a, -L), E = along(a, L);
+    return [mk('p', ['p'], rotP(v.p, 0, g), 'g', '점 간격', (v, q) => { v.p = clamp(Math.round(len(q[0], q[1])), 4, 80); }, null, [0, 0]),
+      mk('ga', ['ga'], rotP(0, -v.p * 2.2, g), 'b', '망 각도', (v, q) => { v.ga = clamp(Math.round(Math.atan2(q[1], q[0]) / D2R + 90), 0, 90); }, null, [0, 0]),
+      mk('r0', ['r0'], [S[0] + n[0] * v.r0, S[1] + n[1] * v.r0], 'g', '처음 점', (v, q) => { v.r0 = clamp(r2((q[0] - S[0]) * n[0] + (q[1] - S[1]) * n[1], .5), 0, 40); }, null, S),
+      mk('r1', ['r1'], [E[0] + n[0] * v.r1, E[1] + n[1] * v.r1], 'g', '끝 점', (v, q) => { v.r1 = clamp(r2((q[0] - E[0]) * n[0] + (q[1] - E[1]) * n[1], .5), 0, 40); }, null, E),
+      mk('ang', ['ang'], along(a, L + 26), 'b', '방향', (v, q) => { v.ang = Math.round(Math.atan2(q[1], q[0]) / D2R); }, null, [0, 0])]; },
+  moire: v => { const A = ang2(v, 'a');
+    return [mk('w', ['w'], [0, -v.w * 2], 'g', '간격', (v, q) => { v.w = clamp(r2(Math.abs(q[1]) / 2, .5), 3, 60); }, null, [0, 0]),
+      mk('t', ['t'], [-v.w * 1.5, v.t / 2 + v.w * 2], 'g', '줄 굵기', (v, q) => { v.t = clamp(r2(2 * (q[1] - v.w * 2), .5), .5, 30); }, null, [-v.w * 1.5, v.w * 2]),
+      mk('d', ['d'], [v.d, v.w * 3.4], 'p', '비끼기', (v, q) => { v.d = clamp(Math.round(q[0]), 0, 120); }, null, [0, v.w * 3.4]),
+      mk('a', ['a'], [v.d + 80 * Math.cos(A), 80 * Math.sin(A)], 'b', '돌리기', (v, q) => { v.a = clamp(Math.round(Math.atan2(q[1], q[0] - v.d) / D2R), -45, 45); }, null, [v.d, 0])]; },
+  herring: v => [mk('L', ['L'], [v.L, -14], 'g', '벽돌 길이', (v, q) => { v.L = clamp(Math.round(Math.abs(q[0])), 10, 160); }, null, [0, -14]),
+    mk('W', ['W'], [-14, v.W], 'g', '벽돌 폭', (v, q) => { v.W = clamp(Math.round(Math.abs(q[1])), 4, 80); }, null, [-14, 0])],
+  basket: v => [mk('s', ['s'], [v.s, v.s], 'g', '칸', (v, q) => { v.s = clamp(Math.round(Math.max(Math.abs(q[0]), Math.abs(q[1]))), 10, 160); }, null, [0, 0])],
+  penrose: v => [mk('a', ['a'], [v.a * 2, 0], 'g', '마름모', (v, q) => { v.a = clamp(Math.round(len(q[0], q[1]) / 2), 8, 80); }, null, [0, 0])],
+  girih: v => { const t = ang2(v, 'th'); return [mk('s', ['s'], [v.s, 0], 'g', '칸', (v, q) => { v.s = clamp(Math.round(len(q[0], q[1])), 20, 200); }, null, [0, 0]),
+      mk('th', ['th'], along(-t, v.s * .55), 'b', '줄 각도', (v, q) => { v.th = clamp(Math.round(-Math.atan2(q[1], q[0]) / D2R), 10, 80); }, null, [0, 0])]; },
+  spiro: (v, B, h0) => { const rc = v.R - v.r; return h0.concat(mk('r', ['r'], [v.x + rc, v.y], 'p', '작은 원', (v, q) => { v.r = clamp(Math.round(v.R - (q[0] - v.x)), 3, 140); }, null, [v.x, v.y]),
+      mk('dd', ['dd'], [v.x + rc + v.dd, v.y - 14], 'p', '펜', (v, q) => { v.dd = clamp(Math.round(q[0] - v.x - (v.R - v.r)), 0, 140); }, null, [v.x + rc, v.y - 14])); },
+  turing: v => [mk('S', ['S'], [v.S / 2, v.S / 2], 'g', '한 칸', (v, q) => { v.S = clamp(Math.round(2 * Math.max(Math.abs(q[0]), Math.abs(q[1]))), 60, 400); }, null, [0, 0])],
+  maze: v => [mk('s', ['s'], [v.s * 2, v.s * 2], 'g', '칸', (v, q) => { v.s = clamp(Math.round(Math.max(Math.abs(q[0]), Math.abs(q[1])) / 2), 6, 60); }, null, [0, 0])],
+  walk: (v, B, h0) => h0.concat(mk('L', ['L'], [v.x + v.L * 3, v.y], 'g', '한 걸음', (v, q) => { v.L = clamp(Math.round((q[0] - v.x) / 3), 2, 40); }, null, [v.x, v.y])),
+  voronoi: (v, B, h0) => h0, delaunay: (v, B, h0) => h0
+};
+['gridRep', 'tsq', 'dots', 'checker', 'jmove', 'jscale', 'drop', 'gscale', 'cgrad', 'cring', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'spiro', 'turing', 'maze', 'walk'].forEach(k => { const fn = GHP[k], h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });
+P.jmove.ring = ['a']; P.drop.ring = ['p']; P.jscale.ring = ['a'];
 /* 🏷 막대 이름 = 짧은 한 단어 (도련 12-20 '메뉴는 간단한 단어로') */
 const SHORT = { '가로 자리': '가로', '세로 자리': '세로', '모서리 둥글게': '둥글게', '왼위 둥글게': '왼위', '오른위 둥글게': '오른위', '오른아래 둥글게': '오른아래', '왼아래 둥글게': '왼아래', '꼭짓점 수': '꼭짓점', '뿔 수': '뿔', '안쪽 비율': '안쪽', '안쪽 구멍': '구멍', '벌린 각': '벌리기', '물결 높이': '높이', '물결 수': '개수', '물결 폭': '폭', '물결 길이': '길이',
   '시작 반지름': '시작', '벌어짐': '벌어짐', '바퀴 수': '바퀴', '끝으로 갈수록 두껍게': '끝 두께', '기본 반지름': '반지름', 'cos 세기': '꽃잎', '꽃잎': '꽃잎 수', 'sin 세기': '잔물결', '잔물결': '잔물결 수', '가로 크기': '가로', '세로 크기': '세로', '가로 빠르기': '가로 속도', '세로 빠르기': '세로 속도',
