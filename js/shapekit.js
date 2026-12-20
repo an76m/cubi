@@ -36,7 +36,7 @@ const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); let y0 = 1e9
 /* ◉ 네모 모서리마다 둥글게 = 꼭짓점 넷 → 둘레 점 (모서리 = 두 변을 c% 만큼 이은 2차 곡선 · 100% = 변 가운데까지 → 마름모가 꽃잎) */
 function boxPin(v, c) { const geo = v => { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], A = V[c], B = V[(c + 1) % 4], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return { A, u: [(B[0] - A[0]) / l, (B[1] - A[1]) / l], m: Math.min(v.w, v.h) / 2 }; };   // ◉ 네모 모서리 핀 (c1 ~ c4 %)
   const { A, u, m } = geo(v), d = Math.max((v['c' + (c + 1)] || 0) / 100 * m, m * .16), [X, Y] = rotP(A[0] + u[0] * d, A[1] + u[1] * d, (v.rot || 0) * D2R);
-  return { id: 'c' + (c + 1), p: [v.x + X, v.y + Y], c: 'p', lab: '둥글게', set: (v, q) => { const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), r = ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]) / G.m * 100; v['c' + (c + 1)] = r < 12 ? 0 : Math.min(100, Math.round(r)); } }; }
+  return { id: 'c' + (c + 1), k: ['c' + (c + 1)], g: '둥글게', p: [v.x + X, v.y + Y], c: 'p', lab: ['왼위', '오른위', '오른아래', '왼아래'][c] + ' 둥글게', set: (v, q) => { const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), r = ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]) / G.m * 100; v['c' + (c + 1)] = r < 12 ? 0 : Math.min(100, Math.round(r)); } }; }
 function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], R = [v.c1, v.c2, v.c3, v.c4].map(c => (c || 0) / 100), out = [];
   for (let i = 0; i < 4; i++) { const P0 = V[(i + 3) % 4], P1 = V[i], P2 = V[(i + 1) % 4], l0 = len(P0[0] - P1[0], P0[1] - P1[1]), l1 = len(P2[0] - P1[0], P2[1] - P1[1]), d = R[i] * Math.min(l0, l1) / 2;
     if (d < .01) { out.push(P1); continue; } const A = [P1[0] + (P0[0] - P1[0]) / l0 * d, P1[1] + (P0[1] - P1[1]) / l0 * d], B = [P1[0] + (P2[0] - P1[0]) / l1 * d, P1[1] + (P2[1] - P1[1]) / l1 * d];
@@ -177,7 +177,7 @@ const P = {
     op: (F, v) => { const s = TAU / v.n; if (v.span != null && v.span < 359.5 && v.n > 1) { const st = v.span * D2R / (v.n - 1), h = (v.n - 1) / 2, at = (r, b) => F(r * Math.sin(b), -r * Math.cos(b));   // 🪭 펼치는 각도 = 부채처럼 그 범위에만 고르게 (술 · 부채꽃 · 12-20)
         return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const r = len(x, y), i = clamp(Math.round(a / st + h), 0, v.n - 1); let m = 1e9; for (const j of [i - 1, i, i + 1]) if (j >= 0 && j < v.n) m = Math.min(m, at(r, a - (j - h) * st)); return m; }; }
       return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + s / 2) % s + s) % s - s / 2; const r = len(x, y); return F(r * Math.sin(a), -r * Math.cos(a)); }; },
-    hd: v => { const a = (v.a0 - 90 + 360 / v.n) * D2R; return [{ id: 'n', p: [80 * Math.cos(a), 80 * Math.sin(a)], o: [0, 0], c: 'g', lab: '360° ÷ ' + v.n, set: (v, q) => { let d = Math.atan2(q[1], q[0]) / D2R + 90 - v.a0; d = ((d % 360) + 360) % 360; v.n = clamp(Math.round(360 / Math.max(d, 10)), 2, 36); } }]; },
+    hd: v => { const a = (v.a0 - 90 + 360 / v.n) * D2R; return [{ id: 'n', k: ['n'], p: [80 * Math.cos(a), 80 * Math.sin(a)], o: [0, 0], c: 'g', lab: '360° ÷ ' + v.n, set: (v, q) => { let d = Math.atan2(q[1], q[0]) / D2R + 90 - v.a0; d = ((d % 360) + 360) % 360; v.n = clamp(Math.round(360 / Math.max(d, 10)), 2, 36); } }]; },
     gd: v => { const o = [], fan = v.span != null && v.span < 359.5 && v.n > 1; for (let i = 0; i < v.n; i++) { const a = (v.a0 - 90 + (fan ? (i - (v.n - 1) / 2) * v.span / (v.n - 1) : i * 360 / v.n)) * D2R; o.push([[0, 0], [100 * Math.cos(a), 100 * Math.sin(a)]]); } return o; } },
   mirror: { cat: '되풀이', lv: '초', n: '거울', ic: 'M12 3v18 M9 7L4 17h5z M15 7l5 10h-5z', m: '선대칭 · x → |x| · 반쪽만 만들면 반대쪽이 따라와요', sel: [['ax', '거울 방향', ['좌우', '위아래', '둘 다']]], f: [['o', '거울 자리', -100, 100, 1]], d: { ax: '좌우', o: 0 },
     op: (F, v) => (x, y) => F(v.ax !== '위아래' ? v.o + Math.abs(x - v.o) : x, v.ax !== '좌우' ? v.o + Math.abs(y - v.o) : y),
@@ -563,6 +563,31 @@ const REC = [
     ['circle', { x: 20, y: 15, r: 5 }, '● 대각선 칸에 하나 더'], ['bar', { x: 20, y: 23, l: 14, t: 1.6, a: 90, pc: 1 }, ''], ['circle', { x: 15, y: 26, r: 3, pc: 1 }, ''], ['circle', { x: 25, y: 26, r: 3, pc: 1 }, ''], ['tsq', { dx: 80, dy: 80 }, '🔲 같은 칸']] },
 ];
 
+/* ───────── 🕹 모든 막대 = 종이 위 GUI (도련 12-20 '슬라이드가 있으면 GUI 도 · 한글 이름표 · 알갱이처럼 재미있게') ─────────
+   부품 hd 가 잡지 않은 막대 값은 저절로 : 각도 = 둘레 고리 (점을 돌려요) · 개수 = 눈금 고리 (톡톡 걸려요) · 나머지 = 모양 아래 점선 길 · 끄는 동안 이름표에 값
+   손잡이가 넷보다 많으면 묶음 (g) → 카드 안 단추로 하나씩 · 색 = 노랑 자리 · 파랑 방향 · 돌리기 · 초록 크기 · 분홍 모양 */
+const GUI_SKIP = new Set(['x', 'y']), GUI_SZ = /크기|반지름|두께|굵기|길이|폭|넓이|간격|거리/, GUI_CNT = /수|개|횟수|겹|씨앗|빠르기|배수|깊이|꽃잎|잔물결/;
+const guiFmt = (f, v) => { const st = f[4] || 1, d = st < 1 ? Math.min(2, String(st).split('.')[1].length) : 0; return (+v).toFixed(d).replace(/\.0+$/, '') + (f[5] || ''); };
+function guiExt(v) { return Math.min(170, Math.max(40, v.r || 0, v.R || 0, (v.h || 0) / 2, (v.w || 0) / 2 > 150 ? 0 : 0, v.B || 0, v.b || 0, v.A > 4 ? v.A : 0, (v.l || 0) / 2, v.S ? v.S / 2 : 0)); }
+function guiAuto(key, p, v, base) {
+  const out = base.map(h => Object.assign({}, h)), F = p.f || [], cov = new Set();
+  out.forEach(h => { if (h.k) { h.k.forEach(k => cov.add(k)); return; } if (!h.set) return; const ks = new Set(); [[7, 5], [-13, 9], [25, -17]].forEach(([a, b]) => { const t = JSON.parse(JSON.stringify(v)); try { h.set(t, [h.p[0] + a, h.p[1] + b]); } catch (e) { return; } Object.keys(t).forEach(k => { if (t[k] !== v[k]) ks.add(k); }); });   // 손잡이가 바꾸는 값 = 살짝 끌어 보고 알아요
+    ks.forEach(k => cov.add(k)); h.k = [...ks].filter(k => !GUI_SKIP.has(k)); });
+  const prim = !!p.prim, C = prim ? [v.x || 0, v.y || 0] : [0, 0], ext = prim ? guiExt(v) : 100; let nr = 0, nl = 0;
+  F.forEach(f => { const [k, n, mn, mx, stp] = f; if (cov.has(k) || GUI_SKIP.has(k) || typeof v[k] !== 'number') return; const ang = f[5] === '°' || !!(p.ring && p.ring.includes(k)), cnt = !ang && stp >= 1 && mx - mn <= 60 && GUI_CNT.test(n);
+    const g = (p.gg && p.gg[k]) || '세부', cl = ang ? 'b' : GUI_SZ.test(n) ? 'g' : 'p';
+    if (ang || cnt) { const R = ext + 34 + 22 * nr++, full = ang && mx - mn >= 359, sp = full ? 360 : 300, a0 = full ? (mn + mx) / 2 - 180 : 0, val2a = x => full ? x : (x - mn) / (mx - mn) * sp, a2val = a => full ? a : mn + a / sp * (mx - mn);
+      const A = val2a(v[k]) * D2R, P0 = [C[0] + R * Math.sin(A), C[1] - R * Math.cos(A)], tr = [ringPts(0, 0, R, 72).slice(0, Math.round(72 * sp / 360) + 1).map(([x, y]) => { const a = Math.atan2(y, x) + Math.PI / 2; return [C[0] + R * Math.sin(a), C[1] - R * Math.cos(a)]; })];
+      if (cnt) for (let i = 0; i <= (mx - mn) / stp; i++) { const a = val2a(mn + i * stp) * D2R, L = i % 5 ? 4 : 7; tr.push([[C[0] + (R - L) * Math.sin(a), C[1] - (R - L) * Math.cos(a)], [C[0] + (R + L) * Math.sin(a), C[1] - (R + L) * Math.cos(a)]]); }
+      out.push({ id: 'g_' + k, k: [k], g, p: P0, c: cl, lab: n.replace(/ \(.*\)| [a-zA-Zφδθ]$/g, ''), tr, set: (v, q) => { let a = Math.atan2(q[0] - C[0], -(q[1] - C[1])) / D2R; a = ((a % 360) + 360) % 360; if (full) { if (a > 180) a -= 360; } else if (a > sp) a = a - sp > (360 - sp) / 2 ? 0 : sp; const x = a2val(a); v[k] = Math.min(mx, Math.max(mn, Math.round(x / stp) * stp)); } });
+    } else { const y = C[1] + ext + 30 + 26 * nl++, xa = C[0] - 70, xb = C[0] + 70, t = (v[k] - mn) / (mx - mn);
+      out.push({ id: 'g_' + k, k: [k], g, p: [xa + (xb - xa) * t, y], c: cl, lab: n.replace(/ \(.*\)| [a-zA-Zφδθ]$/g, ''), tr: [[[xa, y], [xb, y]], [[xa, y - 4], [xa, y + 4]], [[xb, y - 4], [xb, y + 4]]], set: (v, q) => { const t = Math.min(1, Math.max(0, (q[0] - xa) / (xb - xa))); v[k] = Math.min(mx, Math.max(mn, Math.round((mn + t * (mx - mn)) / stp) * stp)); } }); } });
+  out.forEach(h => { if (h.k && h.k.length) h.val = h.k.map(k => { const f = F.find(q => q[0] === k); return f ? guiFmt(f, v[k]) : ''; }).filter(Boolean).join(' × '); });
+  if (out.length > 4) out.forEach(h => { if (!h.g) h.g = '기본'; }); else out.forEach(h => { delete h.g; });
+  return out; }
+P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], o: [120, v.o], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[1]), -100, 100); } } : { id: 'o', k: ['o'], p: [v.o, -120], o: [v.o, 120], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[0]), -100, 100); } }];   // 🪞 거울 선을 잡아 옮겨요
+Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = v => guiAuto(key, p, v, hd0 ? hd0(v) : []); });
+P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
 REC.forEach(r => { const o = []; let run = null;   // ✋ 예시의 늘이기 → 돌리기 → 옮기기 = 선택 하나로 (같은 모양 · 도련 12-20 '관련 있는 것끼리 묶기')
   r.s.forEach(q => { const k = q[0], j = { scale: 0, rotate: 1, move: 2 }[k]; if (j == null || (k === 'rotate' && (q[1].cx || q[1].cy)) || (run && j <= run.j)) { run = null; if (j == null || k === 'rotate' && (q[1].cx || q[1].cy)) { o.push(q); return; } }
     if (!run) { run = { j: -1, st: ['xf', {}, ''] }; o.push(run.st); } run.j = j; const v = q[1];

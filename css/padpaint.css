@@ -680,4 +680,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 /* ✋ 선택 = 도구 칸 맨 위 (도형 · 패턴 · CSS · SVG · 고른 것만 테두리 · 12-20) · 💠 고른 단계 카드 = 손잡이 보임 */
 .pp-xsel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .pp-xsel button.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
+.pp-xselh { margin-left: auto; border: 1.5px solid #f1d3dd; background: #fff; border-radius: 999px; padding: 2px 10px; font: 700 12px/1.4 inherit; color: #8a4b66; cursor: pointer; }
+.pp-xselh.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
+.pp-shhg { margin: 2px 0 8px; }
 .pp-shcard.gui { border-color: var(--pa-pk, #ee86ac); box-shadow: 0 0 0 2px var(--pa-pk, #ee86ac); }
