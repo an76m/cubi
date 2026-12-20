@@ -217,7 +217,7 @@
 .pp-cbcode { margin: 6px 0 0; padding: 9px 10px; border-radius: 10px; background: #3f2b35; color: #ffe3ec; font-size: 10.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow: auto; user-select: text; }
 /* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
 .pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm .pp-trm, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
-.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"], .pp-pxm .pp-trm { display: none !important; }   /* 🖌️ 픽셀 모드 = 📎 사진만 (도련 11-29) */
+.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"], .pp-pxm .pp-trm { display: none !important; }   /* 🖌️ 그림 모드 = 📎 사진만 (도련 11-29) */
 .pp-cbg > b em { font-style: normal; font-weight: 700; font-size: 10px; color: #a88a95; margin-left: 5px; }
 .pp-cbh button.nm { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; overflow: hidden; }
 .pp-cbh button.nm span { max-width: 100%; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -293,7 +293,7 @@
 .pp-cbk.sb.fx { border-color: #d7c9f5; background: #fbf9ff; }
 .pp-no { font-style: normal; font-size: 10px; font-weight: 900; color: #fff; background: #8a5cf0; border-radius: 999px; min-width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; margin-left: 3px; flex: none; }
 .pp-mode button { padding: 6px 11px; }
-/* 11-18 픽셀 · 벡터 더하기 : 떠 있는 막대 두 줄 · 스탬프 칩 */
+/* 11-18 그림 · 곡선 더하기 : 떠 있는 막대 두 줄 · 스탬프 칩 */
 .pp-fl { flex-wrap: wrap; max-width: 460px; justify-content: center; }
 .pp-fl br { flex-basis: 100%; height: 0; }
 .pp-fl button.on { background: #ff6f91; color: #fff; border-color: #ff6f91; }
@@ -502,7 +502,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 #tbWs.tb-paint .pp-lyb button { border: 2px solid var(--pa-ln); border-radius: 16px; padding: 7px 0; font-size: 11.5px; font-weight: 700; color: var(--pa-ink); }
 #tbWs.tb-paint .pp-lyb button.add { background: #fff; border-style: dashed; }
 #tbWs.tb-paint .pp-lyb [data-l="px"] { border-color: #ee86ac; color: #b4537a; } #tbWs.tb-paint .pp-lyb [data-l="vec"] { border-color: #8fb7e8; color: #2f5f94; }
-#tbWs.tb-paint .pp-lyb [data-l="css"] { border-color: #8fcbae; color: #2e6a50; } #tbWs.tb-paint .pp-lyb [data-l="svg"] { border-color: #b79be6; color: #5a3f8e; }
+#tbWs.tb-paint .pp-lyb [data-l="css"] { border-color: #cbb79f; color: #6e5a45; } #tbWs.tb-paint .pp-lyb [data-l="svg"] { border-color: #b79be6; color: #5a3f8e; }
 #tbWs.tb-paint .pp-lyb button { padding: 7px 6px; white-space: nowrap; font-size: 11px; }
 #tbWs.tb-paint .pp-lyb [data-l="mo"] { border-color: #e7b85e; color: #8a5a12; }
 .pp-ly > div { min-width: 0; }
@@ -595,7 +595,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-dpv-bgs button.on { border-color: #e88fb0; background: #ffe9f1; color: #c2457a; }
 .pp-dpv-warn { margin: 12px auto 0; text-align: center; font-size: 15px; font-weight: 900; color: #c2457a; background: #ffeef4; border-radius: 12px; padding: 8px 12px; }
 
-/* 💠 도형 (도련 12-20 · js/padpaint.js shp* · 계산 = js/shapekit.js) : 왼쪽 = 부품 서랍 (서랍 탭 + 아이콘 칸 · 벡터 도구와 같은 모양) + 이 레이어 도형 · 오른쪽 = 쌓은 차례 카드 · 종이 = 색 점 손잡이 */
+/* 💠 모양 (도련 12-20 · js/padpaint.js shp* · 계산 = js/shapekit.js) : 왼쪽 = 부품 서랍 (서랍 탭 + 아이콘 칸 · 곡선 도구와 같은 모양) + 이 레이어 모양 · 오른쪽 = 쌓은 차례 카드 · 종이 = 색 점 손잡이 */
 .tag.sh { background: #e6f7f1; color: #2e8a6a; }
 #tbWs.tb-paint .pp-lyb [data-l="shp"] { border-color: #7fd3b6; color: #2e7a5f; }
 .pp-shgrp { grid-column: 1 / -1; border: 2px solid var(--gc, #f6dce5); border-radius: 16px; padding: 6px 6px 7px; background: var(--gb, #fff); }
@@ -654,7 +654,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-mode .pp-mfold:hover { background: #fff; }
 
 
-/* 🔲 패턴 (도련 12-20 · 도형과 같은 틀) : 레이어 이름표 · ＋ 패턴 · 패턴 색 칸 */
+/* 🔲 패턴 (도련 12-20 · 모양과 같은 틀) : 레이어 이름표 · ＋ 패턴 · 패턴 색 칸 */
 .tag.pt { background: #fff1dc; color: #b06a1f; }
 #tbWs.tb-paint .pp-lyb [data-l="pat"] { border-color: #f2bf86; color: #a65f1a; }
 .pp-pcols { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
@@ -673,7 +673,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shlink .sw { display: inline-block; width: 20px; height: 7px; border-radius: 4px; margin-left: 4px; }
 .pp-shlink .sl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #7457c9; }
 .pp-shlink .sl span { white-space: nowrap; } .pp-shlink .sl input { flex: 1; min-width: 0; accent-color: #9b7cf2; } .pp-shlink .sl b { min-width: 44px; text-align: right; }
-/* ✋ 선택 = 도구 칸 맨 위 (도형 · 패턴 · CSS · SVG · 고른 것만 테두리 · 12-20) · 💠 고른 단계 카드 = 손잡이 보임 */
+/* ✋ 선택 = 도구 칸 맨 위 (모양 · 패턴 · CSS · SVG · 고른 것만 테두리 · 12-20) · 💠 고른 단계 카드 = 손잡이 보임 */
 .pp-xselh { margin-left: auto; border: 1.5px solid #f1d3dd; background: #fff; border-radius: 999px; padding: 2px 10px; font: 700 12px/1.4 inherit; color: #8a4b66; cursor: pointer; }
 .pp-xselh.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
 .pp-shcard.gui { border-color: var(--pa-pk, #ee86ac); box-shadow: 0 0 0 2px var(--pa-pk, #ee86ac); }
@@ -685,7 +685,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shra { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
 .pp-shra button { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #f1d3dd; background: #fff; font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
 .pp-shra button:hover { background: #fff0f5; }
-.pp-shref { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }   /* 💠 패턴에 깔 도형 고르기 (12-21) */
+.pp-shref { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }   /* 💠 패턴에 깔 모양 고르기 (12-21) */
 .pp-shref button { width: 46px; height: 46px; padding: 4px; border: 2px solid #f0dfe6; border-radius: 10px; background: #fff; cursor: pointer; }
 .pp-shref button.on { border-color: #ff6fa5; box-shadow: 0 0 0 2px rgba(255,111,165,.2); }
 .pp-shref button svg { width: 100%; height: 100%; display: block; }

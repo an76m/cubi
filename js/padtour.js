@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/padtour.js
-   🎓 그림판 예시 보기 (도련 11-19 · 1305 · 1306 예시 바꿈 : ✨ 가만히 9 (픽셀 · 벡터로는 어려운 것) + 🎬 움직이는 9 (실험)) : 글 대신 · 예시를 고르면 진짜 그림판에서 마우스가 움직이며 메뉴를 눌러 만드는 과정을 보여 줘요
+   🎓 그림판 예시 보기 (도련 11-19 · 1305 · 1306 예시 바꿈 : ✨ 가만히 9 (그림 · 곡선로는 어려운 것) + 🎬 움직이는 9 (실험)) : 글 대신 · 예시를 고르면 진짜 그림판에서 마우스가 움직이며 메뉴를 눌러 만드는 과정을 보여 줘요
    - 🧩 CSS · 🌀 SVG · 🔗 섞기 × 초급 · 중급 · 고급 (예시 = 공식 기능을 이렇게 쓴다는 순서 · 기능 목록에는 안 섞여요)
    - 연습 종이 (js/padpaint.js ppTourHook) : 지금 그림은 보관 → 빈 종이에서 만들고 → 끝나면 늘 원래 그림으로 (결과는 가져가지 않아요 · 도련 11-19)
    - 조절 : ⏸ 멈춤 · ▶ 이어서 · ⏭ 다음 한 걸음 · ↺ 처음부터 · 🐢 🐇 빠르기 · ✋ 따라 하기 (반짝이는 곳을 내가 눌러요)
@@ -11,7 +11,7 @@
     const $ = s => document.querySelector(s);
     const M = m => `#ppBarX [data-m="${m}"]`, CBT = t => `#ppTools [data-cb="${t}"]`, SBE = t => `#ppTools [data-sbel="${t}"]`, SBB = t => `#ppTools [data-sbb="${t}"]`, PT = t => `#ppTools [data-t="${t}"]`;
     const CF = (p, k) => `#ppProp .pp-cbk.open ${k || 'input'}[data-cf$="|${p}"]${k ? '' : ':not(.nb)'}`;                       // 🧩 열린 기능 칸
-    const SF = (p, k) => `#ppProp .pp-cbk.sbe.picked > .pp-cbf > .pp-cf ${k || 'input'}[data-cf$="|${p}"]${k ? '' : ':not(.nb)'}`;   // 🌀 고른 도형 칸
+    const SF = (p, k) => `#ppProp .pp-cbk.sbe.picked > .pp-cbf > .pp-cf ${k || 'input'}[data-cf$="|${p}"]${k ? '' : ':not(.nb)'}`;   // 🌀 고른 모양 칸
     const SK = (p, k) => `#ppProp .pp-cbk.sb.open ${k || 'input'}[data-cf$="|${p}"]${k ? '' : ':not(.nb)'}`;                        // 🌀 열린 기능 칸
     const eye = t => () => { const id = window.ppTourHook && ppTourHook.layerOf(t); return id == null ? null : $(`#ppLy .pp-ly[data-id="${id}"] .eye`); };
     const W = () => (window.ppTest ? ppTest().W : 900), H = () => (window.ppTest ? ppTest().H : 1200);
@@ -30,7 +30,7 @@
     const ST = (cx, cy, Ro) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? Ro * .45 : Ro; p.push(`${R(cx + Math.cos(a) * q)} ${R(cy + Math.sin(a) * q)}`); } return 'M ' + p.join(' L ') + ' Z'; };
     const CIR = (cx, cy, r) => `M ${R(cx - r)} ${R(cy)} A ${R(r)} ${R(r)} 0 1 1 ${R(cx + r)} ${R(cy)} A ${R(r)} ${R(r)} 0 1 1 ${R(cx - r)} ${R(cy)}`;
     /* 👣 징검다리 창으로 (도련 12-17 '예시보기는 사용자에게 방법을 보여주려고 · 새로 만든 기능으로 예시와 똑같이') : 숫자를 바로 넣지 않고 칸 옆 단추 → 창에서 고르기 · 그리기 → ✅ 넣기 (js/ppbridge.js · 결과 값은 예전과 같아요 · tests/t_tourcmp.py) */
-    const BGE = (p, say) => ({ c: `#ppProp .pp-cbk.sbe.picked > .pp-cbf > .pp-cf [data-brg][data-brk$="|${p}"]`, say: say || '' });   // 🌀 고른 도형 칸 옆 단추
+    const BGE = (p, say) => ({ c: `#ppProp .pp-cbk.sbe.picked > .pp-cbf > .pp-cf [data-brg][data-brk$="|${p}"]`, say: say || '' });   // 🌀 고른 모양 칸 옆 단추
     const BGK = (p, say) => ({ c: `#ppProp .pp-cbk.sb.open [data-brg][data-brk$="|${p}"]`, say: say || '' });                        // 🌀 열린 기능 칸 옆 단추
     const BOK = { c: '#ppBrg [data-q="ok"]', say: '✅ 넣기' }, BCLR = { c: '#ppBrg [data-t="clear"]', say: '🗑 처음부터 그려요' };
     const BPRE = (k, say) => ({ c: `#ppBrg [data-pre="${k}"]`, say: say || '' }), BFX = (k, v, say) => ({ v: `#ppBrg input.nb[data-fx="${k}"]`, val: v, say: say || '' });
@@ -60,7 +60,7 @@
     const NODE = i => () => [...document.querySelectorAll('#ppProp .pp-cbtree [data-cbnode]')][i];   // 🌳 나무 i 번째 줄 (0 = 맨 위 상자)
     const TIN = { c: '#ppProp [data-cbt="in"]', say: '🌳 ＋ 안에 상자' }, TSIB = { c: '#ppProp [data-cbt="sib"]', say: '🌳 ＋ 옆에 상자 (같은 이름)' }, ROOT = { c: '#ppProp [data-cbnode="root"]', opt: 1, say: '맨 위 상자를 골라요' };   // 🌳 나무가 아직 없으면 = 이미 맨 위 (1445)
     const NM = (n, say) => ({ v: '#ppProp input[data-cbnm]', val: n, say: say || `🏷️ 이름 (class) = ${n}`, pause: 750 }), NTX = t => ({ v: '#ppProp textarea[data-cbntext]', val: t, say: '이 상자 안 글자' });
-    const SDUP = { c: '#ppProp .pp-cbk.sbe.picked [data-sba="dup"][data-k="e"]', say: '⧉ 도형 복제' };
+    const SDUP = { c: '#ppProp .pp-cbk.sbe.picked [data-sba="dup"][data-k="e"]', say: '⧉ 모양 복제' };
     const CDUP = { c: '#ppProp .pp-cbk.open [data-cba="dup"]', say: '⧉ 같은 기능 한 장 더 (복제)' };
     const ADDST = (sb) => ({ c: `#ppProp .pp-cbk${sb ? '.sb' : ''}.open [data-cbst]`, say: '색을 하나 더 넣어요' });
     const STOP = (F, i, c, p, a) => [{ v: F(`v.stops.s.${i}.c.c`), val: c, say: '' }].concat(p == null ? [] : [{ v: F(`v.stops.s.${i}.p`), val: p, say: '' }]).concat(a == null ? [] : [{ v: F(`v.stops.s.${i}.c.a`), val: a, say: '' }]);
@@ -95,12 +95,12 @@
     const TW = (nm, x) => [TSIB, NM(nm), { c: CNM('왼쪽에서'), say: '같은 것 하나 더 · 옆으로' }, { v: CF('v.v.n'), val: PCT(x), say: '' }];
     const KF = (i, p, at, v) => [{ pick: CF(`v.kf.${i}.p`, 'select'), opt: p, say: '' }, { v: CF(`v.kf.${i}.at`), val: at, say: '' }, { v: CF(`v.kf.${i}.v`), val: v, say: '' }];
     const ADDKF = { c: '#ppProp .pp-cbk.open [data-cbst]', say: '＋ 장면 더하기' };
-    const BR = {   // 🐻 시안 길 (벡터)
+    const BR = {   // 🐻 시안 길 (곡선)
         earL: 'M96 84 C 72 84, 66 116, 88 126 C 108 134, 120 96, 96 84 Z', earR: 'M204 84 C 228 84, 234 116, 212 126 C 192 134, 180 96, 204 84 Z',
         body: 'M98 220 C 90 266, 108 284, 150 284 C 192 284, 210 266, 202 220 Z', head: 'M150 90 C 210 90, 236 128, 232 168 C 228 210, 192 226, 150 226 C 108 226, 72 210, 68 168 C 64 128, 90 90, 150 90 Z',
         inL: 'M92 96 C 82 98, 82 114, 92 116 C 100 112, 102 100, 92 96 Z', inR: 'M208 96 C 218 98, 218 114, 208 116 C 200 112, 198 100, 208 96 Z',
         muz: 'M150 158 C 176 158, 188 172, 186 186 C 184 200, 168 206, 150 206 C 132 206, 116 200, 114 186 C 112 172, 124 158, 150 158 Z', bel: 'M150 238 C 172 238, 180 252, 178 264 C 176 274, 164 278, 150 278 C 136 278, 124 274, 122 264 C 120 252, 128 238, 150 238 Z' };
-    const PG = {   // 🐧 시안 길 (벡터 · SVG)
+    const PG = {   // 🐧 시안 길 (곡선 · SVG)
         flL: 'M80 160 C 54 180, 50 216, 64 224 C 76 216, 84 196, 86 178 Z', flR: 'M220 160 C 246 180, 250 216, 236 224 C 224 216, 216 196, 214 178 Z',
         body: 'M150 70 C 205 70, 228 140, 226 200 C 224 250, 196 270, 150 270 C 104 270, 76 250, 74 200 C 72 140, 95 70, 150 70 Z',
         bel: 'M150 112 C 192 112, 204 168, 200 210 C 196 248, 176 258, 150 258 C 124 258, 104 248, 100 210 C 96 168, 108 112, 150 112 Z',
@@ -111,14 +111,14 @@
         scarf: [{ p: [88, 160], o: [120, 174] }, { p: [212, 160], i: [180, 174] }, { p: [214, 178], o: [180, 192] }, { p: [86, 178], i: [120, 192] }] };
     const SCARF = [{ c: SBB('linearGradient'), say: '🌈 분홍 → 주황 → 분홍' }, ADDST(1), ...STOP(SK, 0, '#ff6f91', 0), ...STOP(SK, 1, '#ff9a6b', 50), ...STOP(SK, 2, '#ff6f91', 100),
         { c: SBB('stroke'), say: '' }, { v: SK('v.c.c'), val: '#6b4438', say: '' }, { c: SBB('stroke-width'), say: '' }, { v: SK('v.v'), val: () => R(4 * U() * 10) / 10, say: '' }];
-    /* 🌐 웹디자이너 방법 (도련 11-23 · 1444 · 시안 작업_1123_예시보기웹기법시안) : ✏️ 픽셀 · ✒️ 벡터로 그린 것을 🧩 CSS · 🌀 SVG 가 '🗂️ 그림판 레이어 그림으로' 가져가요 */
+    /* 🌐 웹디자이너 방법 (도련 11-23 · 1444 · 시안 작업_1123_예시보기웹기법시안) : ✏️ 그림 · ✒️ 곡선으로 그린 것을 🧩 CSS · 🌀 SVG 가 '🗂️ 그림판 레이어 그림으로' 가져가요 */
     const BXC = (x0, y0, x1, y1) => [BOX('w', (x1 - x0) * .2), BOX('h', () => (y1 - y0) * .2 * LW / LH), BOX('x', 50 + (x0 - 150) * .2), BOX('y', () => 40 + (y0 - 150) * .2 * LW / LH)];   // 시안 칸 → CSS 상자
     const PXL = (d, say) => ({ drag: () => SAMP(d, 50), say });                                    // ✏️ 그 길을 따라 그어요
     const DOT = (x, y, say) => ({ drag: () => [MF(x, y), MF(x + 1, y + 1)], say });                 // ✏️ 톡 (점)
     const LYP = (opt, say, sel) => ({ pick: (sel || '#ppProp .pp-cbk.open') + ' select[data-cbly]', opt, say: say || '' });   // 🗂️ 그림판 레이어 그림으로
     const LAY = { c: '#ppProp .pp-cbk.open summary[data-cblay]', say: '🧭 놓는 방법' };
     const SZPX = { v: '#ppOpt input[data-k="size"]', val: () => Math.max(2, R(5 * U())), say: '굵기' };
-    const BUNP = {   // 🐰 시안 길 (벡터)
+    const BUNP = {   // 🐰 시안 길 (곡선)
         earL: 'M118 140 C 104 96, 108 74, 121 74 C 134 74, 140 98, 136 138 Z', earR: 'M182 140 C 196 96, 192 74, 179 74 C 166 74, 160 98, 164 138 Z',
         body: 'M89 202 C 83 150, 110 132, 150 132 C 190 132, 217 150, 211 202 C 207 232, 185 236, 150 236 C 115 236, 93 232, 89 202 Z',
         inL: 'M121 88 C 114 104, 118 124, 126 134 C 130 118, 128 100, 121 88 Z', inR: 'M179 88 C 186 104, 182 124, 174 134 C 170 118, 172 100, 179 88 Z', mouth: 'M144 194 Q 150 200 156 194' };
@@ -261,13 +261,13 @@
             { c: SBE('use'), say: '🪞 한 번 더' }, { v: SF('v.x'), val: () => D(.1), say: '' }, { v: SF('v.y'), val: () => -DH(.04), say: '완성!' }] },
         /* ---------- 📃 🎀 그 스티커 전용 (도련 11-19 · 1313 "속지 · 마테에서 써먹을 예시") : ks = 볼 수 있는 스티커 ---------- */
         { m: 's', g: 'mix', lv: 1, e: '🎁', k: 'doodlewrap', n: '내 낙서 포장지', d: '작은 낙서를 그림 깔기로 반복 · 한 장 더 깔아 반 칸 비끼면 엇갈린 포장지', s: [
-            { c: M('px'), say: '✏️ 픽셀로 작은 낙서부터' }, { c: PT('pencil'), say: '✏️ 연필' }, SZPX,
+            { c: M('px'), say: '✏️ 그림으로 작은 낙서부터' }, { c: PT('pencil'), say: '✏️ 연필' }, SZPX,
             ...COL(345, .55, 1, '🎨 분홍'), PXL(HT(124, 132, 16), '하트 하나'),
             ...COL(205, .6, .92, '🎨 하늘색'), PXL(ST(174, 170, 17), '별 하나'),
             ...COL(46, .75, 1, '🎨 노랑'), DOT(102, 104, '콕 (낙서 칸 왼쪽 위)'), DOT(198, 198, '콕 (오른쪽 아래)'),
             { c: M('css'), say: '🧩 CSS 로 포장지 한 장' }, TAB, FOLD, BOXR('w', 100), BOXR('h', 100), BOXR('x', 0), BOXR('y', 0),
             { c: CBT('background-color'), say: '🎨 바탕색' }, { v: CF('v.c.c'), val: '#fff3c9', say: '크림 노랑' },
-            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('픽셀', '🗂️ 그림판 레이어 그림으로 → 아까 그린 낙서'),
+            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('(그림)', '🗂️ 그림판 레이어 그림으로 → 아까 그린 낙서'),
             LAY, { pick: CF('L.sz', 'select'), opt: 'w h', say: '' }, { pick: CF('L.w.u', 'select'), opt: 'px', say: '' }, { v: CF('L.w.n'), val: () => R(D(.16)), say: '' }, { pick: CF('L.h.u', 'select'), opt: 'px', say: '' }, { v: CF('L.h.n'), val: () => R(D(.16)), say: '작게' },
             { pick: CF('L.rep', 'select'), opt: 'repeat', say: '🔁 반복 = 포장지!' },
             CDUP, LAY, { v: CF('L.x'), val: () => R(D(.08) / (W() - D(.16)) * 100), say: '' }, { v: CF('L.y'), val: () => R(D(.08) / (H() - D(.16)) * 100), say: '한 장 더 · 반 칸 비껴 놓아 엇갈리게' },
@@ -355,9 +355,9 @@
             ...[1, 2, 3, 4, 5].flatMap(i => [{ c: SBE('use'), say: i === 1 ? '🪞 복사해 찍기' : '' }, { v: SF('v.x'), val: 0, say: '' }, { c: SBB('rotate'), say: i === 1 ? '🔄 60° 돌려 놓기' : '' }, { v: SK('v.a'), val: 60, say: '' }, { v: SK('v.cy'), val: () => Y(.4), say: '' }]),
             { c: SBE('circle'), say: '⚪ 꽃 가운데' }, { v: SF('v.cy'), val: () => Y(.4), say: '' }, { v: SF('v.r'), val: () => D(.06), say: '' }, { c: SBB('fill'), say: '' }, { v: SK('v.c.c'), val: '#ffd23f', say: '완성!' }] },
         /* ---------- 🐾 동물 캐릭터 (도련 11-19 · 시안 = outputs 예시보기_동물스티커_시안.html 과 같게) : 시안 300 × 300 칸 → 지금 종이 (MX · MY · U)
-           ✒️ 벡터 = 〰️ 곡선을 시안 길 그대로 따라 그어요 (CRV) · 부리 = ✒️ 점 찍기 · 눈 = ◯ · 🪣 칠하기 / 🧩 CSS = 상자 나무 (시안 칸 → 상자 안 %) / 🌀 SVG = 시안 길 그대로 (TP) ---------- */
-        { m: 'a', g: 'mix', lv: 3, e: '🐻', k: 'bear', n: '코코아 곰돌이', d: '벡터로 몸을 그리고 칠하기 · 얼굴 · 머그 · 김은 CSS 상자로 얹어 깜빡 · 피어오르기', s: [
-            { c: M('vec'), say: '✒️ 벡터로 몸부터 그려요' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
+           ✒️ 곡선 = 〰️ 곡선을 시안 길 그대로 따라 그어요 (CRV) · 부리 = ✒️ 점 찍기 · 눈 = ◯ · 🪣 칠하기 / 🧩 CSS = 상자 나무 (시안 칸 → 상자 안 %) / 🌀 SVG = 시안 길 그대로 (TP) ---------- */
+        { m: 'a', g: 'mix', lv: 3, e: '🐻', k: 'bear', n: '코코아 곰돌이', d: '곡선으로 몸을 그리고 칠하기 · 얼굴 · 머그 · 김은 CSS 상자로 얹어 깜빡 · 피어오르기', s: [
+            { c: M('vec'), say: '✒️ 곡선으로 몸부터 그려요' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
             ...CRV(BR.earL, '〰️ 곡선으로 귀를 따라 그려요'), ...CRV(BR.earR, ''), ...CRV(BR.body, '몸'), ...CRV(BR.head, '머리 (귀 위로)'),
             ...COL(27, .465, .85, '🎨 곰 갈색'), { c: PT('paint'), say: '🪣 칠하기' }, TAPV(84, 104, '귀'), TAPV(216, 104, ''), TAPV(110, 252, '몸'), TAPV(150, 122, '머리'),
             ...DESEL, VSW(0, '선 없이 (굵기 0)'), ...CRV(BR.inL, '귀 안'), ...CRV(BR.inR, ''), ...CRV(BR.muz, '주둥이'), ...CRV(BR.bel, '배'),
@@ -389,8 +389,8 @@
             { c: CBT('display'), say: '' }, { c: CBT('justify-content'), say: '' }, { pick: CF('v.m', 'select'), opt: 'center', say: '가운데로' }, { c: CBT('align-items'), say: '' },
             TIN, NM('손잡이'), { c: CNM('바탕색'), say: '손잡이 (머그 안 상자 · 오른쪽 밖으로)' }, { v: CF('v.c.a'), val: 0, say: '' }, ...SZ(29, 41),
             ...BSIDE('top', 4, '#6b4438'), ...BSIDE('right', 4, '#6b4438'), ...BSIDE('bottom', 4, '#6b4438'), { c: CBT('border-radius'), say: '' }, { v: CF('v.r.n'), val: () => R(14 * U()), say: '' }, ...AT(100, 21, '완성!')] },
-        { m: 'a', g: 'mix', lv: 3, e: '🐧', k: 'penguin', n: '눈 오는 날 펭귄', d: '벡터로 몸을 그리고 칠하기 · 볼 · 목도리 · 눈송이는 SVG 로 얹어 펄럭 · 내려오기', s: [
-            { c: M('vec'), say: '✒️ 벡터로 몸부터 그려요' }, OP1, ...COL(253, .34, .31, '🎨 진한 보라 남색 = 선'), VSW(5),
+        { m: 'a', g: 'mix', lv: 3, e: '🐧', k: 'penguin', n: '눈 오는 날 펭귄', d: '곡선으로 몸을 그리고 칠하기 · 볼 · 목도리 · 눈송이는 SVG 로 얹어 펄럭 · 내려오기', s: [
+            { c: M('vec'), say: '✒️ 곡선으로 몸부터 그려요' }, OP1, ...COL(253, .34, .31, '🎨 진한 보라 남색 = 선'), VSW(5),
             ...CRV(PG.flL, '〰️ 곡선으로 날개를 따라 그려요'), ...CRV(PG.flR, ''), ...CRV(PG.body, '몸'),
             ...COL(220, .39, .48, '🎨 남색'), { c: PT('paint'), say: '🪣 칠하기' }, TAPV(66, 196, '날개'), TAPV(234, 196, ''), TAPV(150, 90, '몸'),
             ...DESEL, VSW(0, '선 없이 (굵기 0)'), ...CRV(PG.bel, '하얀 배'), SWC('#ffffff', '하양'), { c: PT('paint'), say: '' }, TAPV(150, 200, ''),
@@ -411,22 +411,22 @@
                     { c: SBB('fill'), say: '' }, { v: SK('v.c.c'), val: '#ffffff', say: '' }, { c: SBB('stroke'), say: '' }, { v: SK('v.c.c'), val: '#a9c8ff', say: '' }, { c: SBB('stroke-width'), say: '' }, { v: SK('v.v'), val: () => R(2 * U() * 10) / 10, say: '' },
                     { c: SBB('animateTransform'), say: '🎬 아래로 내려와요' }, { pick: SK('v.ty', 'select'), opt: 'translate', say: '' }, ...TFV('v.from', 0, () => R(-10 * U())), ...TFV('v.to', () => R(f[2] * U()), () => R(90 * U())), { v: SK('v.dur'), val: f[3], say: '' },
                     { c: SBB('animate'), say: '🎬 나타났다 사라져요' }, { pick: SK('v.at', 'select'), opt: 'opacity', say: '' }, ...NUM1('v.from', 0, '👣 처음 = 안 보여요'), ...NUM1('v.to', 1, '👣 가운데 = 보여요 (왔다 갔다)'), { v: SK('v.dur'), val: f[3], say: '' }])] },
-        { m: 'a', g: 'mix', lv: 2, e: '🎈', k: 'catballoon', n: '둥실 풍선 고양이', d: '벡터 그림을 CSS 그림 깔기로 가져와 흔들기 움직임 + 색 돌리기 움직임', s: [
-            { c: M('vec'), say: '✒️ 벡터로 고양이 풍선' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
+        { m: 'a', g: 'mix', lv: 2, e: '🎈', k: 'catballoon', n: '둥실 풍선 고양이', d: '곡선 그림을 CSS 그림 깔기로 가져와 흔들기 움직임 + 색 돌리기 움직임', s: [
+            { c: M('vec'), say: '✒️ 곡선으로 고양이 풍선' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
             ...CRV(CATP.head, '〰️ 곡선으로 귀 달린 얼굴'), ...CRV(CATP.string, '풍선 줄'), ...CRV(CATP.mouth, '입'),
             ...ELLS(124, 99, 138, 113, '◯ 눈'), ...ELLS(162, 99, 176, 113, ''),
             ...COL(345, .3, 1, '🎨 연분홍'), { c: PT('paint'), say: '🪣 칠하기' }, TAPV(150, 150, '얼굴'),
             ...COL(14, .48, .42, '🎨 눈은 진한 갈색'), TAPV(131, 106, ''), TAPV(169, 106, ''),
             { c: M('css'), say: '🧩 CSS 로 가져와요' }, TAB, FOLD, ...BXC(85, 26, 215, 258),
-            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('벡터', '🗂️ 그림판 레이어 그림으로 → 벡터 (선명한 그대로)'),
+            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('(곡선)', '🗂️ 그림판 레이어 그림으로 → 곡선 (선명한 그대로)'),
             LAY, { pick: CF('L.sz', 'select'), opt: 'contain', say: '상자에 쏙' },
             { c: CBT('animation'), say: '🎬 움직임 = 좌우로 흔들 (처음 장면이 돌리기예요)' }, { v: CF('v.dur'), val: 2, say: '' },
             ADDKF, ...KF(2, 'translateY', 0, () => R(8 * U())), ADDKF, ...KF(3, 'translateY', 100, () => R(-8 * U())),
             { c: CBT('animation'), say: '🎬 움직임 하나 더 = 🎡 색 돌리기' }, { pick: CF('v.ease', 'select'), opt: 'linear', say: '' }, { pick: CF('v.dir', 'select'), opt: 'alternate', say: '왔다 갔다' }, { v: CF('v.dur'), val: 2, say: '' },
             ...KF(0, 'hue-rotate', 0, 0), ...KF(1, 'hue-rotate', 100, 120),
-            { c: eye('vec'), say: '👁 벡터 레이어는 숨겨요 · 완성!' }] },
-        { m: 'a', g: 'mix', lv: 2, e: '🐰', k: 'bunnyhop', n: '통통 튀는 토끼', d: '벡터 토끼를 꽉 늘여 깔고 폭 · 높이 · 세로 옮기기를 움직이면 찌그러졌다 콩', s: [
-            { c: M('vec'), say: '✒️ 벡터로 토끼' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
+            { c: eye('vec'), say: '👁 곡선 레이어는 숨겨요 · 완성!' }] },
+        { m: 'a', g: 'mix', lv: 2, e: '🐰', k: 'bunnyhop', n: '통통 튀는 토끼', d: '곡선 토끼를 꽉 늘여 깔고 폭 · 높이 · 세로 옮기기를 움직이면 찌그러졌다 콩', s: [
+            { c: M('vec'), say: '✒️ 곡선으로 토끼' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
             ...CRV(BUNP.earL, '〰️ 귀'), ...CRV(BUNP.earR, ''), ...CRV(BUNP.body, '몸 (귀 위로)'),
             ...COL(30, .02, 1, '🎨 하양'), { c: PT('paint'), say: '🪣 칠하기' }, TAPV(124, 100, ''), TAPV(176, 100, ''), TAPV(150, 160, ''),
             ...DESEL, VSW(0, '선 없이'), ...CRV(BUNP.inL, '귀 안'), ...CRV(BUNP.inR, ''),
@@ -440,14 +440,14 @@
             { c: CBT('radial-gradient'), say: '🔆 바닥 그림자' }, ...STOP(CF, 0, '#6b4438', 0, 22), ...STOP(CF, 1, '#6b4438', 70, 0),
             LAY, { pick: CF('L.sz', 'select'), opt: 'w h', say: '' }, { pick: CF('L.w.u', 'select'), opt: '%', say: '' }, { v: CF('L.w.n'), val: 70, say: '' }, { pick: CF('L.h.u', 'select'), opt: '%', say: '' }, { v: CF('L.h.n'), val: 10, say: '' }, { v: CF('L.y'), val: 100, say: '' }, { pick: CF('L.rep', 'select'), opt: 'no-repeat', say: '' },
             TIN, NM('토끼'), { c: CNM('바탕색'), say: '' }, { v: CF('v.c.a'), val: 0, say: '' }, ...SZ(80, 70),
-            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('벡터', '🗂️ 그림판 레이어 그림으로 → 토끼'), LAY, { pick: CF('L.sz', 'select'), opt: 'w h', say: '꽉 늘이기 (100% · 100%) = 상자 따라 찌그러져요' },
+            { c: CBT('url'), say: '🖼️ 그림 깔기' }, LYP('(곡선)', '🗂️ 그림판 레이어 그림으로 → 토끼'), LAY, { pick: CF('L.sz', 'select'), opt: 'w h', say: '꽉 늘이기 (100% · 100%) = 상자 따라 찌그러져요' },
             { c: CBT('animation'), say: '🎬 통통' }, { v: CF('v.dur'), val: 1, say: '' }, { pick: CF('v.dir', 'select'), opt: 'normal', say: '' }, { pick: CF('v.ease', 'select'), opt: 'cubic-bezier(.34,1.56,.64,1)', say: '' },
             ...KF(0, 'width', 0, () => R(160 * .9 * U())), ...KF(1, 'width', 100, () => R(160 * .9 * U())), ADDKF, ...KF(2, 'width', 45, () => R(160 * .72 * U())),
             ADDKF, ...KF(3, 'height', 0, () => R(220 * .62 * U())), ADDKF, ...KF(4, 'height', 45, () => R(220 * .8 * U())), ADDKF, ...KF(5, 'height', 100, () => R(220 * .62 * U())),
             ADDKF, ...KF(6, 'translateY', 45, () => R(-55 * U())),
-            { c: eye('vec'), say: '👁 벡터 레이어는 숨겨요 · 완성!' }] },
-        { m: 'a', g: 'mix', lv: 3, e: '🫧', k: 'bubblebear', n: '비눗방울 속 곰돌이', d: '벡터 곰을 SVG 그림으로 넣고 노이즈 → 일렁이기 · 원형 그라데이션 방울 · 둥실', s: [
-            { c: M('vec'), say: '✒️ 벡터로 곰 얼굴' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
+            { c: eye('vec'), say: '👁 곡선 레이어는 숨겨요 · 완성!' }] },
+        { m: 'a', g: 'mix', lv: 3, e: '🫧', k: 'bubblebear', n: '비눗방울 속 곰돌이', d: '곡선 곰을 SVG 그림으로 넣고 노이즈 → 일렁이기 · 원형 그라데이션 방울 · 둥실', s: [
+            { c: M('vec'), say: '✒️ 곡선으로 곰 얼굴' }, OP1, ...COL(14, .48, .42, '🎨 진한 갈색 = 선'), VSW(5),
             ...CRV(BR.earL, '〰️ 귀'), ...CRV(BR.earR, ''), ...CRV(BR.head, '얼굴 (귀 위로)'),
             ...COL(27, .465, .85, '🎨 곰 갈색'), { c: PT('paint'), say: '🪣 칠하기' }, TAPV(84, 104, ''), TAPV(216, 104, ''), TAPV(150, 122, ''),
             ...DESEL, VSW(0, '선 없이'), ...CRV(BR.inL, '귀 안'), ...CRV(BR.inR, ''), ...CRV(BR.muz, '주둥이'),
@@ -455,7 +455,7 @@
             ...ELLS(120, 140, 134, 154, '◯ 눈'), ...ELLS(166, 140, 180, 154, ''), ...ELLS(140, 164, 160, 176, '코'),
             ...COL(14, .48, .42, '🎨 진한 갈색'), { c: PT('paint'), say: '' }, TAPV(127, 147, ''), TAPV(173, 147, ''), TAPV(150, 170, ''),
             { c: M('svg'), say: '🌀 SVG 로 가져와요' },
-            { c: SBE('image'), say: '🖼️ 그림' }, LYP('벡터', '🗂️ 그림판 레이어 그림으로 → 곰', '#ppProp .pp-cbk.sbe.picked'),
+            { c: SBE('image'), say: '🖼️ 그림' }, LYP('(곡선)', '🗂️ 그림판 레이어 그림으로 → 곰', '#ppProp .pp-cbk.sbe.picked'),
             { v: SF('v.x'), val: () => MX(80), say: '' }, { v: SF('v.y'), val: () => MY(80), say: '' }, { v: SF('v.width'), val: () => 140 * U(), say: '' }, { v: SF('v.height'), val: () => 150 * U(), say: '방울 안 자리' },
             { c: SBB('feTurbulence'), say: '🌀 노이즈 만들기' }, { pick: SK('v.ty', 'select'), opt: 'fractalNoise', say: '' }, { v: SK('v.bf'), val: .02, say: '' },
             { c: SBB('feDisplacementMap'), say: '🌊 일렁이기 = 노이즈대로 살짝 밀어요' }, { v: SK('v.sc'), val: Z(8), say: '' },
@@ -469,21 +469,21 @@
             { c: SBE('ellipse'), say: '✨ 반짝' }, { v: SF('v.cx'), val: () => MX(108), say: '' }, { v: SF('v.cy'), val: () => MY(92), say: '' }, { v: SF('v.rx'), val: () => 20 * U(), say: '' }, { v: SF('v.ry'), val: () => 11 * U(), say: '' },
             { c: SBB('fill'), say: '' }, { v: SK('v.c.c'), val: '#ffffff', say: '' }, { v: SK('v.c.a'), val: 90, say: '' },
             ...FLOAT,
-            { c: eye('vec'), say: '👁 벡터 레이어는 숨겨요 · 둥실 완성!' }] },
+            { c: eye('vec'), say: '👁 곡선 레이어는 숨겨요 · 둥실 완성!' }] },
     ];
     TOUR.forEach(x => { for (let i = (x.s || []).length - 1; i >= 0; i--) { const st = x.s[i], m = st && typeof st.c === 'string' && /data-m="(css|svg)"/.exec(st.c); if (m) x.s.splice(i + 1, 0, { c: `#tbWsR [data-l="${m[1]}"]`, say: m[1] === 'css' ? '＋ CSS 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ SVG 레이어를 만들어요 (오른쪽 레이어 칸)' }); } });   // 🧵 레이어는 미리 안 만들어요 (도련 12-15 · 1831) → 예시도 ＋ 로 만들어요
-    /* 💠 도형 예시 (도련 12-20 '따라 보기는 위 예시에서 · 마우스가 부드럽게 움직이며') : 자료 = ShapeKit.REC 하나 (미리보기 js/padtourview.js 도 같은 자료)
+    /* 💠 모양 예시 (도련 12-20 '따라 보기는 위 예시에서 · 마우스가 부드럽게 움직이며') : 자료 = ShapeKit.REC 하나 (미리보기 js/padtourview.js 도 같은 자료)
        부품 서랍 → 부품 → 합치기 · 고르기 · 막대 → 종이 위 색 점 손잡이 끌기 (window.ppShpTour.h = 손잡이 자리) */
     const SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
     function shpSteps(R) {
-        const K = window.ShapeKit, kit = R.kit || 'shp', nSrc = R.s.filter(q => q[0] === 'src').length, cp = o => JSON.parse(JSON.stringify(o));   // 🔲 패턴 예시 = 💠 도형 (src) 먼저 → 🔲 패턴에서 가져와 깔기 (도련 12-21)
-        const start = k => [{ c: M(k), say: k === 'pat' ? '🔲 패턴 = 💠 도형을 칸에 깔고 색을 입혀요' : '💠 도형 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: k === 'pat' ? '＋ 패턴 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ 도형 레이어를 만들어요 (오른쪽 레이어 칸)' }];
+        const K = window.ShapeKit, kit = R.kit || 'shp', nSrc = R.s.filter(q => q[0] === 'src').length, cp = o => JSON.parse(JSON.stringify(o));   // 🔲 패턴 예시 = 💠 모양 (src) 먼저 → 🔲 패턴에서 가져와 깔기 (도련 12-21)
+        const start = k => [{ c: M(k), say: k === 'pat' ? '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요' : '💠 모양 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: k === 'pat' ? '＋ 패턴 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ 모양 레이어를 만들어요 (오른쪽 레이어 칸)' }];
         let PT = kit === 'pat' && !nSrc, inSrc = nSrc > 0; const out = start(nSrc ? 'shp' : kit);
         const COLC = (at, c, say) => (window.ppColBase || []).includes(String(c).toLowerCase()) ? { c: `#ppProp [data-${at}="${String(c).toLowerCase()}"]`, say } : { v: `#ppProp input[data-colx="${at}"]`, val: c, say: say || '' };   // 🎨 기본 색이면 톡 · 아니면 🎨 마음대로 칸에 (12-21)
         let col = null, first = true, last = null, cur = null;
         R.s.forEach(([t, v, say, hand]) => {
             if (t === 'src' || t === 'new') { if (t === 'new' && inSrc) { inSrc = false; PT = true; first = true; out.push(...start('pat')); }
-                if (!first) out.push({ c: '#ppOpt [data-shnew]', say: say || (PT ? '＋ 새 패턴 = 빈칸' : '＋ 새 도형 = 빈칸') }); else if (say && nSrc) out.push({ say }); first = false; col = v; return; }
+                if (!first) out.push({ c: '#ppOpt [data-shnew]', say: say || (PT ? '＋ 새 패턴 = 빈칸' : '＋ 새 모양 = 빈칸') }); else if (say && nSrc) out.push({ say }); first = false; col = v; return; }
             if (t === 'grad') { out.push({ c: `#ppProp [data-shgk="${v.k || 'lin'}"]`, say: v.k === 'rad' ? '◎ 원형 그라데이션' : '🌈 선형 그라데이션 = 시작 색 → 끝 색' }); if (v.c2) out.push(COLC('shg2', v.c2, '')); return; }   // 🌈 (12-20)
             if (t === 'blend') { (v.at || []).forEach((j, n) => out.push({ c: `#ppOpt [data-shlk="${j}"]`, say: n ? '' : '🔀 모양 사이 섞기 = 목록의 두 모양 사이 단추' }, { v: `#ppOpt input[data-shbn="${j}"]`, val: v.n, say: n ? '' : `막대 = 몇 장 (끝 = 부드럽게)` })); return; }   // 🔀 사이마다 (12-20)
             if (t === 'cols') { v.forEach((c, i) => { if (!i) return; if (i >= 2) out.push({ c: '#ppProp [data-pcadd]', say: i === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: `#ppProp [data-pslot="${i}"]`, say: i === 1 ? `🎨 패턴 색 ${v.length} 가지` : '' }, COLC('shcol', c, '')); }); return; }
@@ -497,12 +497,12 @@
             Object.keys(v).forEach(k => { if (k === 'mode' || cov.has(k) || (p.sel || []).some(q => q[0] === k)) return; if (k !== 'sk' && !p.f.some(f => f[0] === k)) return; out.push({ v: SHK(k), val: v[k], say: k === 'sk' ? '🫧 말랑을 올리면 말랑하게 붙어요' : '' }); });
             (hand || []).forEach(id => out.push({ drag: () => { const T = window.ppShpTour; return T ? [T.h(id), T.h(id, tgt)] : [[.5, .5], [.5, .5]]; }, say: '👆 종이 위 색 점을 끌어요' }));
         });
-        if (nSrc) out.push({ c: eye('shp'), say: '👁 💠 도형 레이어는 숨겨요 · 패턴만 보여요' });
+        if (nSrc) out.push({ c: eye('shp'), say: '👁 💠 모양 레이어는 숨겨요 · 패턴만 보여요' });
         out.push({ c: '#ppProp .pp-shcard.on .pp-shhd', opt: 1, say: '완성! 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
         return out;
     }
-    if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: R.kit || 'shp', lv: R.lv, e: R.e, k: 'shp-' + R.k, n: R.n, d: R.d, s: shpSteps(R) }));   // 💠 도형 · 🔲 패턴 예시
-    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 도형', pat: '🔲 패턴' };
+    if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: R.kit || 'shp', lv: R.lv, e: R.e, k: 'shp-' + R.k, n: R.n, d: R.d, s: shpSteps(R) }));   // 💠 모양 · 🔲 패턴 예시
+    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', pat: '🔲 패턴' };
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
@@ -596,7 +596,7 @@
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
     const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
-    const UN = { px: '✏️ 픽셀', vec: '✒️ 벡터', shp: '💠 도형', pat: '🔲 패턴', css: '🧩 CSS', svg: '🌀 SVG' };
+    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', pat: '🔲 패턴', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
     const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';
@@ -609,7 +609,7 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     function open() {
-        const cur = nowKind(), md = window.ppTourHook && ppTourHook.mode, grp = md === 'shp' || md === 'pat' ? md : null, shp = !!grp, L = TOUR.filter(x => grp ? x.g === grp : x.g !== 'shp' && x.g !== 'pat');   // 💠 도형 · 🔲 패턴 모드 = 그 예시만   // 💠 도형 모드 = 도형 예시만 · 다른 모드 = 도형 빼고 (도련 12-20 '모션처럼 따로')
+        const cur = nowKind(), md = window.ppTourHook && ppTourHook.mode, grp = md === 'shp' || md === 'pat' ? md : null, shp = !!grp, L = TOUR.filter(x => grp ? x.g === grp : x.g !== 'shp' && x.g !== 'pat');   // 💠 모양 · 🔲 패턴 모드 = 그 예시만   // 💠 모양 모드 = 모양 예시만 · 다른 모드 = 모양 빼고 (도련 12-20 '모션처럼 따로')
         PaperView.tourPick({ id: 'ptPick', sub: `${grp ? GN[grp] + ' 예시 · ' : ''}예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,   // 🎓 고르는 창 = 모션과 한 벌 (PaperView.tourPick)
             cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m => [m, UN[m]]), tip: x.d, no: !canRun(x) })),   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444)
             pick: i => { const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } });
