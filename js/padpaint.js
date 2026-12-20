@@ -351,8 +351,8 @@
         if (a.dataset.shrs != null) { histVec(L); const st = sh.steps[i], m = st.v.mode, sk = st.v.sk; st.v = JSON.parse(JSON.stringify(K.P[st.t].d)); if (m) { st.v.mode = m; st.v.sk = sk; } shpRegen(false); paintProps(); return; }
         if (a.dataset.shcol) { histVec(L); if (P.mode === 'pat') { if (!sh.cols) sh.cols = [sh.c]; const k = Math.min(P.patSlot || 0, sh.cols.length - 1); sh.cols[k] = a.dataset.shcol; if (!k) sh.c = a.dataset.shcol; } else { sh.c = a.dataset.shcol; P.shpCol = sh.c; } shpRegen(false); paintProps(); paintTools(); return; }
         if (a.dataset.shact === 'dup') { histVec(L); const c = shpBuild(Object.assign(JSON.parse(JSON.stringify(sh)), { ox: sh.ox + 12, oy: sh.oy + 12 })); L.shapes.push(c); P.sel = c; L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); return; }
-        if (a.dataset.shact === 'morph') { const L2 = P.cur, all = L2.shapes.filter(shpOf), i = all.indexOf(s), nx = all[(i + 1) % all.length], cp = q => ({ n: `${L2.name} · ${all.indexOf(q) + 1}`, sh: JSON.parse(JSON.stringify(q.sh)) });   // 🔀 이 도형 → 다음 도형 (하나뿐이면 = 기본 모양으로) · 모션 칸에서 모양 · 빠르기를 골라요
-            const nodes = all.length > 1 ? [cp(s), cp(nx)] : [cp(s)]; moShow(true); let n = 0; const go = () => { const A = moApi(); if (A && A.morph && P.mo) { A.morph(nodes.length > 1 ? nodes : null); if (nodes.length < 2) say('🔀 도형이 하나라 기본 모양으로 시작해요 · 오른쪽에서 💠 도형을 골라요', 2600); } else if (n++ < 40) setTimeout(go, 150); }; setTimeout(go, 200); return; }
+        if (a.dataset.shact === 'morph') { const L2 = P.cur, all = L2.shapes.filter(shpOf), i = all.indexOf(s), cp = q => ({ n: `${L2.name} · 도형 ${all.indexOf(q) + 1}`, sh: JSON.parse(JSON.stringify(q.sh)), id: L2.id + '_' + L2.shapes.indexOf(q) });   // 🔀 이 도형부터 레이어 도형 모두 차례로 (이름 · id = ppShapeList 와 같아 🔄 다시 가져오기 돼요 · 12-20)
+            const nodes = all.slice(i).concat(all.slice(0, i)).slice(0, 6).map(cp); moShow(true); let n = 0; const go = () => { const A = moApi(); if (A && A.morph && P.mo) { A.morph(nodes); if (nodes.length < 2) say('🔀 도형이 하나예요 · 💠 도형에서 ＋ 새 도형으로 하나 더 만들어요', 2600); } else if (n++ < 40) setTimeout(go, 150); }; setTimeout(go, 200); return; }
         if (a.dataset.shact === 'del') { shpDel(); }
     }
     function shpDel() { const s = shpCur(); if (!s) return; histVec(P.cur); P.cur.shapes.splice(P.cur.shapes.indexOf(s), 1); P.sel = null; P.cur.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); drawOv(); }
@@ -1942,8 +1942,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* 🎬 모션 '🗂️ 그림판 그림 가져오기' (도련 12-16) : 고른 레이어의 지금 모습 (그린 곳만 · layerPic 그대로) → 모션 세상 자리 · 크기 (종이 그대로 겹쳐요) · 원래 레이어는 👁 숨겨요 */
     const KN_LY = { px: '픽셀', vec: '벡터', css: 'CSS', svg: 'SVG', photo: '사진' };
     window.ppShapeList = () => { const o = []; P.layers.filter(l => l.type === 'vec' && (l.shp || l.pat)).forEach(l => l.shapes.forEach((s, i) => { if (s.sh) o.push({ id: l.id + '_' + i, name: `${l.name} · ${l.pat ? '패턴' : '도형'} ${l.shapes.filter(q => q.sh).indexOf(s) + 1}`, sh: s.sh }); })); return o; };   // 🔀 모션 모핑 층이 고르는 💠 도형 (차례 그대로)
-    window.ppMoPics = () => P.layers.filter(l => KN_LY[l.type]).reverse().map(l => ({ id: String(l.id), name: l.name, kind: KN_LY[l.type],   // how = 가져오는 방법 (도련 12-17 '모션은 움직임만 · 그리기는 그림판') : pic 그림 한 장 · line ✍️ 선 그대로 (그려짐 %) · dot ▦ 칸 그대로
-        how: l.type === 'vec' ? [['line', '✍️ 선 그대로'], ['pic', '그림으로']] : [['pic', '그림으로']] }));
+    window.ppMoPics = () => P.layers.filter(l => KN_LY[l.type]).reverse().map(l => ({ id: String(l.id), name: l.name, kind: l.type === 'vec' && l.shp ? '도형' : l.type === 'vec' && l.pat ? '패턴' : KN_LY[l.type],   // how = 가져오는 방법 (도련 12-17 '모션은 움직임만 · 그리기는 그림판') : pic 그림 한 장 · line ✍️ 선 그대로 (그려짐 %) · dot ▦ 칸 그대로
+        how: l.type === 'vec' && l.shp ? [['morph', '🔀 모핑으로 (도형 하나 = 모양 하나)'], ['pic', '그림으로']] : l.type === 'vec' && !l.pat ? [['line', '✍️ 선 그대로'], ['pic', '그림으로']] : [['pic', '그림으로']] }));   // 💠 도형 레이어 = 🔀 모핑으로 가져오기 (12-20)
     function moMap() { const M = (P.cur && P.cur.type === 'mo' && P.cur.mb ? P.cur : [...P.layers].reverse().find(l => l.type === 'mo' && l.mb)) || { mb: moBoxDef() }, k = 512 / Math.max(P.W, P.H), sd = moSide(M), bx = M.mb.x * P.W + sd / 2, by = M.mb.y * P.H + sd / 2; return { k, bx, by, X: x => 256 + (x - bx) * k, Y: y => 256 + (y - by) * k }; }   // 종이 → 모션 세상
     /* 🎓 모션 예시 구경하기가 그림판에서 그릴 때 (도련 12-17) : 시작 = 레이어 목록 · 보이기 · 고른 레이어 기억 → 끝 = 그대로 (구경하며 만든 레이어는 없어지고 숨긴 것은 다시 보여요) */
     window.ppMoTour = { begin() { P.moTourKeep = { L: P.layers.slice(), vis: P.layers.map(l => l.vis), cur: P.cur, mode: P.mode, dirty: P.dirty, hist: P.hist.slice(), redo: P.redo.slice(), color: P.color, tool: P.tool }; },
@@ -1965,6 +1965,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const rawSig = s => (s.pts || []).map(q => q.x + ',' + q.y).join(';');
     function measureW(s) { const c = mkCv(1, 1).getContext('2d'); c.font = `${s.fs}px Jua, 'Gowun Dodum', sans-serif`; return Math.max(...String(s.text || '').split('\n').map(t => c.measureText(t).width)); }
     window.ppMoShot = async (id, how) => {
+        if (how === 'morph') { const src = P.layers.find(l => String(l.id) === String(id) && l.type === 'vec' && l.shp); if (!src) return null; const A = src.shapes.filter(s => s.sh); if (!A.length) return null;   // 🔀 💠 도형 레이어 → 모핑 (도형 하나 = 모양 하나 · 차례 그대로 · 도련 12-20 '도형을 모션 · 모핑으로')
+            histSt(); src.vis = false; renderAll(); paintLayers(); P.dirty = true; return { kind: 'morph', name: src.name, nodes: A.map((s, i) => ({ n: `${src.name} · 도형 ${i + 1}`, sh: JSON.parse(JSON.stringify(s.sh)), id: src.id + '_' + src.shapes.indexOf(s) })) }; }
         if (how === 'line') { const src = P.layers.find(l => String(l.id) === String(id)); if (!src) return null; let r = null;   // ✍️ = 모션 층 그대로 (그림 한 장이 아니라)
             if (how === 'line' && src.type === 'vec') { const q = moLines(src); if (q.st.length || q.tx.length) r = { kind: 'line', strokes: q.st, texts: q.tx }; }
             if (!r) return null; histSt(); src.vis = false; renderAll(); paintLayers(); P.dirty = true; r.name = src.name; return r; }
