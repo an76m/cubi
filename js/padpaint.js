@@ -286,7 +286,7 @@
     }
     function shpAdd(t, v) {                                                     // 🧰 부품 = 고른 도형 차례 맨 끝에 (놓기인데 고른 도형이 없으면 = 새 도형)
         const K = window.ShapeKit, p = K && K.P[t]; if (!p) return; const L = shpLayer(); if (!L) return; let s = shpCur();
-        if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 먼저 조각 (원 · 별 …) 이나 종이 가득 · 무늬 원리를 하나 놓아요' : '💠 먼저 놓기 · 곡선 부품을 하나 놓아요 (바꿀 도형이 있어야 해요)', 2200); return; }
+        if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 먼저 조각 (원 · 별 …) 이나 종이 가득 · 무늬 원리를 하나 놓아요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 도형이 있어야 해요)', 2200); return; }
         histVec(L);
         if (!s) { s = shpNew(); if (!s) return; }
         const st = K.newStep(t, s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); if (v) Object.assign(st.v, v); s.sh.steps.push(st); K.fixModes(s.sh.steps); P.shpSt = s.sh.steps.length - 1;
@@ -306,14 +306,14 @@
         const L = shpLy(P.cur) ? P.cur : null, list = L ? L.shapes.filter(shpOf) : [], sel = shpCur(), nm = PT ? '무늬' : '모양';   // 🗂 이 레이어의 도형 = 왼쪽 아래 그대로 (도련 12-20 '원래 위치에 복원')
         const pl = list.filter(shpHasPrim), link = s => { if (PT || !L) return ''; const k = pl.indexOf(s); if (k < 0 || k >= pl.length - 1) return ''; const B = pl[k + 1], n = B.sh.bln || 0, j = L.shapes.indexOf(B), op = P.blOpen === B.sh;   // 🔀 모양 사이 = 섞기 단추 + 막대 (도련 12-20)
             return `<div class="pp-shlink${n ? ' on' : ''}"><button type="button" class="ch" data-shlk="${j}">🔀 ${n ? '섞기 ' + blLab(n) : '섞기'}${n ? `<span class="sw" style="background:linear-gradient(90deg,${s.sh.c},${B.sh.c})"></span>` : ''}</button>${op ? `<label class="sl"><span>끄기</span><input type="range" min="0" max="${BL_MAX}" step="1" value="${n}" data-shbn="${j}"><b>${n ? blLab(n) : '끄기'}</b></label>` : ''}</div>`; };
-        $('ppOpt').innerHTML = `<h4>🗂 이 레이어의 ${PT ? '패턴' : '도형'}<em>${L ? esc(L.name) : PT ? '＋ 패턴 레이어에 생겨요' : '＋ 도형 레이어에 생겨요'}</em></h4><div class="pp-shlist">${list.map((s, i) => { const em = !shpHasPrim(s); return `<button type="button" data-shsel="${L.shapes.indexOf(s)}" class="${s === sel ? 'on' : ''}${em ? ' em' : ''}"><span class="th">${em ? '<i class="pp-shempty"></i>' : shpThumb(s)}</span><b>${nm} ${i + 1}</b><small>${em ? '빈칸' : s.sh.steps.length + '단계'}</small></button>${link(s)}`; }).join('') || (PT ? '<p class="pp-hint">아직 없어요 · ＋ 새 패턴을 누르거나 조각부터</p>' : '<p class="pp-hint">아직 없어요 · ＋ 새 도형을 누르거나 놓기 · 곡선 부품부터</p>')}</div>
+        $('ppOpt').innerHTML = `<h4>🗂 이 레이어의 ${PT ? '패턴' : '도형'}<em>${L ? esc(L.name) : PT ? '＋ 패턴 레이어에 생겨요' : '＋ 도형 레이어에 생겨요'}</em></h4><div class="pp-shlist">${list.map((s, i) => { const em = !shpHasPrim(s); return `<button type="button" data-shsel="${L.shapes.indexOf(s)}" class="${s === sel ? 'on' : ''}${em ? ' em' : ''}"><span class="th">${em ? '<i class="pp-shempty"></i>' : shpThumb(s)}</span><b>${nm} ${i + 1}</b><small>${em ? '빈칸' : s.sh.steps.length + '단계'}</small></button>${link(s)}`; }).join('') || (PT ? '<p class="pp-hint">아직 없어요 · ＋ 새 패턴을 누르거나 조각부터</p>' : '<p class="pp-hint">아직 없어요 · ＋ 새 도형을 누르거나 놓기 부품부터</p>')}</div>
             <div class="pp-shnew one"><button type="button" data-shnew>＋ 새 ${PT ? '패턴' : '도형'}</button></div>
             <p class="pp-hint pp-shkey"><span><i class="y"></i>자리</span><span><i class="g"></i>크기</span><span><i class="b"></i>각도</span><span><i class="p"></i>그 밖</span><em>종이에서 색 점을 끌어요</em></p>`;   // 🎲 깜짝은 뺐어요 (도련 12-20 '툴에 우연은 안 돼')
     }
     const kidN = L => L.pat ? '무늬' : '모양';
     const shpHasPrim = s => { const K = window.ShapeKit; return !!(K && s && s.sh && s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); };
     function shpNew() {   // ＋ 새 도형 · 새 패턴 = 누르면 바로 빈칸 (도련 12-20 '누르면 바로 빈칸이 생기게')
-        const L = shpLayer(); if (!L) return null; const cur = shpCur(); if (cur && !shpHasPrim(cur)) { say(kitNow() === 'pat' ? '🔲 빈칸이 이미 있어요 · 조각부터 놓아요' : '💠 빈칸이 이미 있어요 · 놓기 · 곡선 부품부터', 1800); return cur; }
+        const L = shpLayer(); if (!L) return null; const cur = shpCur(); if (cur && !shpHasPrim(cur)) { say(kitNow() === 'pat' ? '🔲 빈칸이 이미 있어요 · 조각부터 놓아요' : '💠 빈칸이 이미 있어요 · 놓기 부품부터', 1800); return cur; }
         histVec(L); const c = SHP_COLS.includes(P.shpCol) ? P.shpCol : SHP_COLS[L.shapes.filter(shpOf).length % SHP_COLS.length];
         const s = shpBuild(Object.assign({ steps: [], ox: 0, oy: 0, sx: 1, sy: 1, r: 0, c, line: false }, kitNow() === 'pat' ? { cols: [c, c === '#ffd23f' ? '#a8d8ff' : '#ffd23f'] } : {})); L.shapes.push(s); P.sel = s; P.shpSt = -1; L.dirtyV = true; P.dirty = true; return s; }
     let blT = 0;
@@ -325,7 +325,7 @@
         if (e.type !== 'click') return; const b = e.target.closest('[data-shsel], [data-shnew], [data-shlk]'); if (!b) return;
         if (b.dataset.shlk != null) { const B = P.cur.shapes[+b.dataset.shlk]; if (!B) return; const op = P.blOpen === B.sh; P.blOpen = op ? null : B.sh; if (!op && !B.sh.bln) { histVec(P.cur); B.sh.bln = 10; shpBlendSync(P.cur); renderAll(); drawOv(); } paintTools(); return; }   // 🔀 사이 단추 = 막대 펼치기 (처음 = 10장)
         if (b.dataset.shsel != null) { P.sel = P.cur.shapes[+b.dataset.shsel]; P.shpSt = -1; }
-        else { if (!shpNew()) return; say(kitNow() === 'pat' ? '🔲 빈칸이 생겼어요 · 조각 (원 · 별 …) 이나 종이 가득부터' : '💠 빈칸이 생겼어요 · 놓기 · 곡선 부품부터', 1800); }
+        else { if (!shpNew()) return; say(kitNow() === 'pat' ? '🔲 빈칸이 생겼어요 · 조각 (원 · 별 …) 이나 종이 가득부터' : '💠 빈칸이 생겼어요 · 놓기 부품부터', 1800); }
         renderAll(); paintTools(); paintProps(); drawOv();
     }
     /* 🌈 그라데이션 칸 (도형 색 위) · 한 색 · ↕ 선형 · ◎ 원형 · ✦ 자유 점 · 종이 위 손잡이 (P.grEd) */
@@ -352,7 +352,7 @@
         else { const n = +id.slice(1); if (g.pts[n]) g.pts[n].p = Q; P.grPt = n; } }
     function shpProps() {                                                       // ➡ 오른쪽 = 쌓은 차례 (위에서 아래로 계산 · 누르면 펼쳐져 막대 · 손잡이)
         const K = window.ShapeKit, s = shpCur(), box = $('ppProp'), T = $('ppPropT');
-        if (!s || !K) { T.innerHTML = '💠 도형<em>원리 부품을 쌓아요</em>'; box.innerHTML = `<div class="pp-shhow"><b>💠 점을 찍지 않고 원리로 만들어요</b><ol><li>왼쪽 <b>놓기 · 곡선</b> 부품을 눌러요 (원 · 별 · 그래프 · 나선 …)</li><li><b>바꾸기 · 되풀이 · 무늬</b>를 쌓아요 (돌려 찍기 · 거울 · 벽지 · 보로노이 …)</li><li>종이 위 <b>색 점</b>을 끌거나 막대를 움직여요</li></ol><p>🎓 위 <b>예시 보기</b>에서 만드는 모습을 볼 수 있어요</p></div>`; return; }
+        if (!s || !K) { T.innerHTML = '💠 도형<em>원리 부품을 쌓아요</em>'; box.innerHTML = `<div class="pp-shhow"><b>💠 점을 찍지 않고 원리로 만들어요</b><ol><li>왼쪽 <b>놓기</b> 부품을 눌러요 (원 · 별 · 그래프 · 나선 …)</li><li>종이 아래 <b>🧲 도구 서랍</b>에서 모서리 · 돌리기 · 색 방울 · 블렌드 실을 꺼내 도형에 붙여요</li><li><b>바꾸기 · 되풀이 · 무늬</b>를 쌓아요 (돌려 찍기 · 거울 · 벽지 · 보로노이 …)</li><li>종이 위 <b>색 점</b>을 끌거나 막대를 움직여요</li></ol><p>🎓 위 <b>예시 보기</b>에서 만드는 모습을 볼 수 있어요</p></div>`; return; }
         const sh = s.sh, num = v => Math.round(v * 100) / 100;
         T.innerHTML = '📚 쌓은 차례<em>위에서부터 차례대로 계산해요</em>';
         box.innerHTML = `<div class="pp-shst">${sh.steps.map((st, i) => { const p = K.P[st.t]; if (!p) return ''; const open = i === P.shpSt, tone = K.CTONE[p.cat];
@@ -421,7 +421,110 @@
     }
     const ovK = () => 1 / Math.max(.05, scale());
     function shpHit(p) { const k = ovK(); let best = null, bd = 16 * k; shpHandles().forEach(h => { const d = Math.hypot(h.p[0] - p.x, h.p[1] - p.y); if (d < bd) { bd = d; best = h; } }); return best; }
+    /* 🧲 꺼내 쓰는 도구 (💠 도형 · 도련 12-20 '평소엔 안 보이다가 꺼내 쓰기 · 신기한 느낌 · 아이패드도') : 종이 아래 서랍의 도구 알을 끌어 도형 가까이 = 자석처럼 착 · 톡 = 고른 도형에 바로 · 밖으로 멀리 끌어 놓으면 서랍으로
+       ◉ 모서리 핀 (네모 단계 c1 ~ c4 · 변 위 · 변 따라 끌면 둥글게 · 두 번 톡 = ⛓ 같이) · ⟳ 다이얼 (sh.r · 15° 마다 톡) · ⤡ 크기 (sx · sy 함께) · 💧 색 방울 (자유 점 그라데이션 sh.gr) · 🧵 블렌드 실 (뒤 모양 sh.bln · 구슬 = 장 수)
+       붙은 도구 = 화면 상태 (WeakMap · 저장 안 함) · 고른 도형 것만 보여요 */
+    const TLM = new WeakMap(), tlOf = sh => { let o = TLM.get(sh); if (!o) { o = { pins: [], link: false, dial: false, grip: false }; TLM.set(sh, o); } return o; };
+    const TL_DROPS = ['#ffffff', '#ff6f7d', '#ffd23f', '#4a7cf0'], tlRot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+    function tlTray() { let T = $('ppTray'); const on = P.on && isShp() && kitNow() === 'shp' && !P.mo; if (!T) { const st = $('ppStage'); if (!st || !on) return;
+            T = document.createElement('div'); T.id = 'ppTray'; T.className = 'pp-tray';
+            T.innerHTML = `<button type="button" class="tk" data-tl="corner" title="◉ 모서리 핀 · 네모 모서리에">◉<b>모서리</b></button><button type="button" class="tk" data-tl="dial" title="⟳ 돌리기 다이얼">⟳<b>돌리기</b></button><button type="button" class="tk" data-tl="grip" title="⤡ 크기 손잡이">⤡<b>크기</b></button><i class="sep"></i>${TL_DROPS.map(c => `<button type="button" class="tk dp" data-tl="drop" data-c="${c}" style="--c:${c}" title="💧 색 방울"></button>`).join('')}<i class="sep"></i><button type="button" class="tk" data-tl="thread" title="🧵 블렌드 실 · 두 모양 잇기">🧵<b>블렌드 실</b></button>`;
+            st.appendChild(T); T.addEventListener('pointerdown', tlTokDown); }
+        T.hidden = !on; }
+    const tlScr = (x, y) => { const E = $('ppStage'), r = E.getBoundingClientRect(), q = PaperView.fwd(P, x, y); return [r.left + E.clientLeft + q.x, r.top + E.clientTop + q.y]; };
+    const tlDoc = (cx, cy) => { const E = $('ppStage'), r = E.getBoundingClientRect(); return PaperView.inv(P, cx - r.left - E.clientLeft, cy - r.top - E.clientTop); };
+    const tlLy = () => shpLy(P.cur) ? P.cur : null, tlShapes = () => { const L = tlLy(); return L ? L.shapes.filter(q => q.sh && shpHasPrim(q)) : []; };
+    function tlBoxes(sh) { const K = window.ShapeKit, o = []; sh.steps.forEach((st, i) => { if (st.on && st.t === 'box') o.push(i); }); return K ? o : []; }
+    function tlPin(sh, i, c) { const K = window.ShapeKit, v = sh.steps[i].v, a = (v.rot || 0) * Math.PI / 180, V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], A = V[c], B = V[(c + 1) % 4], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], m = Math.min(v.w, v.h) / 2, d = Math.max((v['c' + (c + 1)] || 0) / 100 * m, m * .16);
+        const toW = L => { const r = tlRot(L, a); return shpToPx(sh, K.fwd(sh.steps, i, [v.x + r[0], v.y + r[1]])); }; return { w: toW([A[0] + u[0] * d, A[1] + u[1] * d]), vw: toW(A), A, u, m, a, v }; }
+    function tlFrame(s) { const F = shpFrame(s); return F || { cx: P.W / 2, cy: P.H / 2, w: 50, h: 50, r: 0 }; }
+    const tlDialP = s => { const F = tlFrame(s), R = Math.max(F.w, F.h) / 2 + 30 * ovK(), q = tlRot([0, -R], F.r * Math.PI / 180); return [F.cx + q[0], F.cy + q[1]]; };
+    const tlGripP = s => { const F = tlFrame(s), k = ovK(), q = tlRot([F.w / 2 + 9 * k, F.h / 2 + 9 * k], F.r * Math.PI / 180); return [F.cx + q[0], F.cy + q[1]]; };
+    /* 🧲 붙을 자리 */
+    function tlSnap(t, p) { const k = ovK(); let best = null; const near = (q, lim) => Math.hypot(q[0] - p.x, q[1] - p.y) < lim * k;
+        tlShapes().forEach(s => { const sh = s.sh, T = tlOf(sh);
+            if (t === 'corner') tlBoxes(sh).forEach(i => [0, 1, 2, 3].forEach(c => { if (T.pins.includes(i + ':' + c)) return; const P0 = tlPin(sh, i, c), d = Math.hypot(P0.vw[0] - p.x, P0.vw[1] - p.y); if (d < 70 * k && (!best || d < best.d)) best = { d, s, i, c, p: P0.w }; }));
+            if (t === 'dial' && !T.dial) { const q = tlDialP(s), F = tlFrame(s); if ((near(q, 110) || near([F.cx, F.cy], 110)) && !best) best = { d: 0, s, p: q }; }
+            if (t === 'grip' && !T.grip) { const q = tlGripP(s), F = tlFrame(s); if ((near(q, 110) || near([F.cx, F.cy], 110)) && !best) best = { d: 0, s, p: q }; }
+            if ((t === 'drop' || t === 'thread') && hitShape(s, p)) best = { d: 0, s, p: [p.x, p.y] }; });
+        return best; }
+    function tlAttach(t, sn, c) { const s = sn.s, sh = s.sh, T = tlOf(sh); P.sel = s; P.shpSt = -1;
+        if (t === 'corner') { T.pins.push(sn.i + ':' + sn.c); say('◉ 모서리 핀 · 변을 따라 끌면 둥글게 · 두 번 톡 = ⛓ 같이', 1800); }
+        if (t === 'dial') { T.dial = true; say('⟳ 다이얼 · 돌리면 15° 마다 톡톡', 1500); }
+        if (t === 'grip') { T.grip = true; say('⤡ 크기 손잡이', 1300); }
+        if (t === 'drop') { histVec(P.cur); const q = shpFromPx(sh, sn.p), R1 = v => Math.round(v * 10) / 10; if (!sh.gr || sh.gr.k !== 'free') { const b = shpBoxD(s); sh.gr = { k: 'free', pts: [{ p: [R1(b.cx), R1(b.cy)], c: sh.c }] }; } sh.gr.pts.push({ p: [R1(q[0]), R1(q[1])], c }); P.grPt = sh.gr.pts.length - 1; shpRegen(false); say('💧 색이 번져요 · 방울을 끌어 옮기고 밖으로 빼면 사라져요', 1800); }
+        if (t === 'thread') { P.tlThr = { from: sh, end: [sn.p[0] + 60 * ovK(), sn.p[1] + 40 * ovK()] }; say('🧵 실 끝 🪡 을 다른 모양에 가져다 대요', 1800); }
+        tlPuff(sn.p, t === 'drop' ? c : '#9b7cf2'); paintTools(); paintProps(); drawOv(); }
+    function tlQuick(t, c) { const s = shpCur() || tlShapes()[0]; if (!s) { say('💠 먼저 모양을 만들어요', 1500); return; } P.sel = s; const sh = s.sh, T = tlOf(sh);
+        if (t === 'corner') { const i = tlBoxes(sh)[0]; if (i == null) { say('◉ 모서리 핀은 ■ 네모 부품에 붙어요', 1800); return; } [0, 1, 2, 3].forEach(c2 => { if (!T.pins.includes(i + ':' + c2)) T.pins.push(i + ':' + c2); }); T.link = true; say('◉ 네 모서리 핀 · ⛓ 같이 (핀 두 번 톡 = 따로)', 1800); tlPuff(tlPin(sh, i, 0).w); drawOv(); return; }
+        if (t === 'drop') { const F = tlFrame(s); tlAttach(t, { s, p: [F.cx + (Math.random() - .5) * F.w * .5, F.cy + (Math.random() - .5) * F.h * .5] }, c); return; }
+        if (t === 'thread') { const A = tlShapes(), j = A.indexOf(s), B = A[j + 1] || A[j - 1]; if (!B) { say('🧵 모양이 둘 있어야 이어요', 1500); return; } tlLink(j < A.indexOf(B) ? s : B, j < A.indexOf(B) ? B : s); return; }
+        if (!T[t]) tlAttach(t, { s, p: t === 'dial' ? tlDialP(s) : tlGripP(s) }); }
+    function tlLink(A, B) { const L = tlLy(); histVec(L); const ai = L.shapes.indexOf(A); L.shapes.splice(L.shapes.indexOf(B), 1); L.shapes.splice(L.shapes.indexOf(A) + 1, 0, B); B.sh.bln = B.sh.bln || 10; shpBlendSync(L); P.sel = L.shapes.find(q => q.sh === B.sh); renderAll(); paintTools(); drawOv(); tlPuff(tlFrameC(P.sel)); say('🧵 두 모양이 섞여요 · 실 가운데 구슬 = 장 수', 1800); void ai; }
+    const tlFrameC = s => { const F = tlFrame(s); return [F.cx, F.cy]; };
+    let tlParts = [], tlRaf = 0; function tlPuff(p, c, n = 12) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = (1.5 + Math.random() * 2.5) * ovK(); tlParts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c || '#9b7cf2' }); } if (!tlRaf) { const st = () => { drawOv(); tlRaf = tlParts.length ? requestAnimationFrame(st) : 0; }; tlRaf = requestAnimationFrame(st); } }
+    /* 🧲 서랍에서 끌기 */
+    let TK = null;
+    function tlTokDown(e) { const b = e.target.closest('[data-tl]'); if (!b) return; e.preventDefault(); const t = b.dataset.tl, c = b.dataset.c || null, g = document.createElement('div'); g.className = 'pp-tlghost' + (t === 'drop' ? ' dp' : ''); if (c) g.style.setProperty('--c', c); g.textContent = t === 'drop' ? '' : b.firstChild.textContent;
+        document.body.appendChild(g); TK = { t, c, g, b, x0: e.clientX, y0: e.clientY, pos: [e.clientX, e.clientY], want: [e.clientX, e.clientY], moved: false }; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.style.opacity = 0;
+        window.addEventListener('pointermove', tlTokMove); window.addEventListener('pointerup', tlTokUp, { once: true }); window.addEventListener('pointercancel', tlTokUp, { once: true }); requestAnimationFrame(tlFollow); }
+    function tlTokMove(e) { if (!TK) return; if (Math.hypot(e.clientX - TK.x0, e.clientY - TK.y0) > 8) { TK.moved = true; TK.g.style.opacity = 1; } const p = tlDoc(e.clientX, e.clientY); TK.snap = TK.moved ? tlSnap(TK.t, p) : null; TK.want = TK.snap ? tlScr(...TK.snap.p) : [e.clientX, e.clientY]; TK.g.classList.toggle('snap', !!TK.snap); drawOv(); }
+    function tlFollow() { if (!TK) return; const f = TK.snap ? .35 : .6; TK.pos = [TK.pos[0] + (TK.want[0] - TK.pos[0]) * f, TK.pos[1] + (TK.want[1] - TK.pos[1]) * f]; TK.g.style.left = TK.pos[0] + 'px'; TK.g.style.top = TK.pos[1] + 'px'; requestAnimationFrame(tlFollow); }
+    function tlTokUp() { window.removeEventListener('pointermove', tlTokMove); const T = TK; TK = null; if (!T) return; drawOv();
+        if (!T.moved) { T.g.remove(); tlQuick(T.t, T.c); return; }
+        if (T.snap) { T.g.remove(); tlAttach(T.t, T.snap, T.c); return; }
+        const r = T.b.getBoundingClientRect(); T.g.classList.add('back'); T.g.style.left = r.left + r.width / 2 + 'px'; T.g.style.top = r.top + r.height / 2 + 'px'; T.g.style.opacity = 0; setTimeout(() => T.g.remove(), 380);
+        if (T.t === 'corner' && !tlShapes().some(s => tlBoxes(s.sh).length)) say('◉ 모서리 핀은 ■ 네모 부품에 붙어요', 1800); }
+    /* ✋ 종이 위 도구 끌기 (shpDown 이 먼저 물어요) */
+    function tlThreads(s) { const A = tlShapes(), j = A.indexOf(s), o = []; if (j < 0) return o; if (s.sh.bln && A[j - 1]) o.push([A[j - 1], s]); if (A[j + 1] && A[j + 1].sh.bln) o.push([s, A[j + 1]]); return o; }
+    const tlBead = (a, b) => { const p = tlFrameC(a), q = tlFrameC(b), t = Math.min(1, (b.sh.bln || 0) / BL_MAX); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    function tlDown(p) { const k = ovK(), s = shpCur(), near = (q, r) => Math.hypot(q[0] - p.x, q[1] - p.y) < r * k; let H = null;
+        if (P.tlThr && near(P.tlThr.end, 22)) H = { k: 'needle' };
+        if (!H && s) { const T = tlOf(s.sh);
+            for (const id of T.pins) { const [i, c] = id.split(':').map(Number); if (s.sh.steps[i] && near(tlPin(s.sh, i, c).w, 22)) { const now = Date.now(); if (P.tlTap && P.tlTap.id === id && now - P.tlTap.t < 330) { T.link = !T.link; if (T.link) { const v = Math.max(...T.pins.map(q => { const [a, b] = q.split(':').map(Number); return s.sh.steps[a] ? s.sh.steps[a].v['c' + (b + 1)] || 0 : 0; })); T.pins.forEach(q => { const [a, b] = q.split(':').map(Number); if (s.sh.steps[a]) s.sh.steps[a].v['c' + (b + 1)] = v; }); shpRegen(false); } P.tlTap = null; say(T.link ? '⛓ 핀끼리 같이 둥글게' : '핀 따로', 1200); tlPuff(tlPin(s.sh, i, c).w); return true; } P.tlTap = { id, t: now }; H = { k: 'pin', i, c, id }; break; } }
+            if (!H && T.dial && near(tlDialP(s), 24)) H = { k: 'dial' };
+            if (!H && T.grip && near(tlGripP(s), 22)) { const O = shpToPx(s.sh, [0, 0]); H = { k: 'grip', d0: Math.hypot(tlGripP(s)[0] - O[0], tlGripP(s)[1] - O[1]) || 1, sx0: shpSX(s.sh), sy0: shpSY(s.sh) }; }
+            if (!H && s.sh.gr && s.sh.gr.k === 'free' && !P.grEd) s.sh.gr.pts.forEach((o, n) => { if (!H && n && near(shpToPx(s.sh, o.p), 18)) H = { k: 'drop', n }; });
+            if (!H) for (const [a, b] of tlThreads(s)) if (near(tlBead(a, b), 20)) { H = { k: 'bead', a, b }; break; } }
+        if (!H) return false; if (P.cur && P.cur.lock) return true; histVec(P.cur); P.drag = { shp: 1, tl: H, p0: p, last: p, moved: false }; drawOv(); return true; }
+    function tlMove(p) { const d = P.drag, H = d.tl, s = shpCur(), k = ovK(); d.last = p; d.moved = true;
+        if (H.k === 'needle') { P.tlThr.end = [p.x, p.y]; drawOv(); return; }
+        if (!s) return; const sh = s.sh, F = tlFrame(s), lc = tlRot([p.x - F.cx, p.y - F.cy], -F.r * Math.PI / 180); d.tear = H.k !== 'bead' && H.k !== 'drop' && Math.max(Math.abs(lc[0]) - F.w / 2, Math.abs(lc[1]) - F.h / 2) > 95 * k;
+        if (d.tear) { drawOv(); return; }
+        if (H.k === 'pin') { const K = window.ShapeKit, Q = tlPin(sh, H.i, H.c), q = K.back(sh.steps, H.i, shpFromPx(sh, [p.x, p.y])), L = tlRot([q[0] - Q.v.x, q[1] - Q.v.y], -Q.a), t = (L[0] - Q.A[0]) * Q.u[0] + (L[1] - Q.A[1]) * Q.u[1], v = Math.max(0, Math.min(100, Math.round(t / Q.m * 100))), T = tlOf(sh);
+            if (T.link) T.pins.forEach(id => { const [a, b] = id.split(':').map(Number); if (sh.steps[a]) sh.steps[a].v['c' + (b + 1)] = v; }); else sh.steps[H.i].v['c' + (H.c + 1)] = v; H.val = v; shpRegen(true); return; }
+        if (H.k === 'dial') { const O = [F.cx, F.cy]; let a = Math.atan2(p.y - O[1], p.x - O[0]) * 180 / Math.PI + 90; const sn = Math.round(a / 15) * 15; if (Math.abs(a - sn) < 4) { if (sn !== H.sn) { H.sn = sn; tlPuff(tlDialP(s), '#5b8def', 3); } a = sn; } a = ((Math.round(a) % 360) + 540) % 360 - 180;
+            const O0 = shpToPx(sh, [0, 0]), c0 = [F.cx - O0[0], F.cy - O0[1]], da = (a - (sh.r || 0)) * Math.PI / 180, c1 = tlRot(c0, da), u = shpU(); sh.r = a; sh.ox += (c0[0] - c1[0]) / u; sh.oy += (c0[1] - c1[1]) / u; shpRegen(true); return; }   // 틀 가운데를 축으로
+        if (H.k === 'grip') { const O = shpToPx(sh, [0, 0]), f = Math.max(.05, Math.hypot(p.x - O[0], p.y - O[1]) / H.d0); sh.sx = Math.round(H.sx0 * f * 100) / 100; sh.sy = Math.round(H.sy0 * f * 100) / 100; delete sh.s; shpRegen(true); return; }
+        if (H.k === 'drop') { const q = shpFromPx(sh, [p.x, p.y]); sh.gr.pts[H.n].p = [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]; d.tear = !hitShape(s, p); shpRegen(true); return; }
+        if (H.k === 'bead') { const a = tlFrameC(H.a), b = tlFrameC(H.b), v = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p.x - a[0]) * v[0] + (p.y - a[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1))), n = Math.round(t * BL_MAX); if (n) H.b.sh.bln = n; else delete H.b.sh.bln; H.val = n; clearTimeout(blT); blT = setTimeout(() => { shpBlendSync(P.cur); renderAll(); drawOv(); }, 120); drawOv(); } }
+    function tlUp() { const d = P.drag, H = d.tl, s = shpCur(), p = d.last; P.drag = null;
+        if (H.k === 'needle') { const T = P.tlThr; P.tlThr = null; const A = tlShapes().find(q => q.sh === T.from), B = tlShapes().find(q => q.sh !== T.from && hitShape(q, p)); if (A && B) { const L = tlLy(); tlLink(L.shapes.indexOf(A) < L.shapes.indexOf(B) ? A : B, L.shapes.indexOf(A) < L.shapes.indexOf(B) ? B : A); } else { say('🧵 실이 돌아갔어요', 1200); drawOv(); } return; }
+        if (!s) return; const T = tlOf(s.sh);
+        if (d.tear) { tlPuff([p.x, p.y], '#ff6f7d', 16);   // 🫧 튕겨 내기 = 서랍으로 (만든 모양은 그대로)
+            if (H.k === 'pin') { T.pins = T.pins.filter(q => q !== H.id); say('◉ 핀이 서랍으로 (둥글기는 남아요)', 1400); }
+            if (H.k === 'dial') { T.dial = false; say('⟳ 다이얼이 서랍으로', 1200); } if (H.k === 'grip') { T.grip = false; say('⤡ 크기 손잡이가 서랍으로', 1200); }
+            if (H.k === 'drop') { s.sh.gr.pts.splice(H.n, 1); if (s.sh.gr.pts.length < 2) delete s.sh.gr; say('💧 방울이 사라졌어요', 1200); } }
+        shpRegen(false); paintTools(); paintProps(); drawOv(); }
+    window.ppTl = { of: sh => tlOf(sh), pin: (sh, i, c) => tlPin(sh, i, c).w, dial: s => tlDialP(s), scr: (x, y) => tlScr(x, y), bead: s => { const t = tlThreads(s)[0]; return t ? tlBead(...t) : null; } };   // 🧪 시험용
+    function tlDraw(x, k) { const s = shpCur(), now = performance.now();
+        if (TK && TK.snap) { const q = TK.snap.p; x.beginPath(); x.arc(q[0], q[1], (18 + Math.sin(now / 120) * 3) * k, 0, 7); x.fillStyle = 'rgba(155,124,242,.18)'; x.fill(); x.strokeStyle = 'rgba(155,124,242,.6)'; x.lineWidth = 2 * k; x.stroke(); }
+        const thr = (a, b, bead) => { x.strokeStyle = '#9b7cf2'; x.lineWidth = 2 * k; x.setLineDash([2 * k, 4 * k]); x.beginPath(); x.moveTo(a[0], a[1]); x.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (bead ? 0 : 24 * k), b[0], b[1]); x.stroke(); x.setLineDash([]); };
+        if (P.tlThr) { const A = tlShapes().find(q => q.sh === P.tlThr.from); if (A) { const a = tlFrameC(A), e = P.tlThr.end; thr(a, e); x.beginPath(); x.arc(e[0], e[1], 9 * k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#9b7cf2'; x.lineWidth = 2.5 * k; x.stroke(); x.font = `${12 * k}px sans-serif`; x.fillText('🪡', e[0] - 7 * k, e[1] + 4 * k); } }
+        if (s) { const sh = s.sh, T = tlOf(sh), d = P.drag && P.drag.tl ? P.drag : null, tear = d && d.tear, lab = (q, t, c) => { x.font = `800 ${12 * k}px sans-serif`; const w = x.measureText(t).width + 12 * k; x.fillStyle = c || 'rgba(90,58,72,.85)'; x.fillRect(q[0] + 10 * k, q[1] - 28 * k, w, 20 * k); x.fillStyle = '#fff'; x.fillText(t, q[0] + 16 * k, q[1] - 14 * k); };
+            tlThreads(s).forEach(([a, b]) => { const A = tlFrameC(a), B = tlFrameC(b), q = tlBead(a, b), n = b.sh.bln || 0; thr(A, B, 1); x.fillStyle = '#9b7cf2'; x.beginPath(); x.arc(q[0], q[1], 9 * k, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(q[0] - 3 * k, q[1] - 3 * k, 2.5 * k, 0, 7); x.fill(); lab([q[0] - 30 * k, q[1]], n ? blLab(n) : '끄기', 'rgba(116,87,201,.92)'); });
+            const pins = T.pins.filter(id => sh.steps[+id.split(':')[0]] && sh.steps[+id.split(':')[0]].t === 'box'); T.pins = pins;
+            if (T.link && pins.length > 1) { x.strokeStyle = 'rgba(155,124,242,.5)'; x.lineWidth = 1.5 * k; x.setLineDash([3 * k, 3 * k]); x.beginPath(); pins.forEach((id, n) => { const [i, c] = id.split(':').map(Number), q = tlPin(sh, i, c).w; n ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.stroke(); x.setLineDash([]); }
+            pins.forEach(id => { const [i, c] = id.split(':').map(Number), q = tlPin(sh, i, c).w, on = d && d.tl.k === 'pin' && (d.tl.id === id || T.link), bad = on && tear; x.beginPath(); x.arc(q[0], q[1], (on ? 8 : 6) * k, 0, 7); x.fillStyle = bad ? '#ffdde6' : '#fff'; x.fill(); x.lineWidth = 2.4 * k; x.strokeStyle = bad ? '#ff6f7d' : '#9b7cf2'; x.stroke(); if (T.link) { x.fillStyle = '#9b7cf2'; x.beginPath(); x.arc(q[0], q[1], 2.5 * k, 0, 7); x.fill(); } if (on && !bad && d.tl.id === id) lab(q, (sh.steps[i].v['c' + (c + 1)] || 0) + '%'); });
+            if (T.dial) { const F = tlFrame(s), q = tlDialP(s), on = d && d.tl.k === 'dial', top = tlRot([0, -F.h / 2], F.r * Math.PI / 180);
+              if (on && !tear) { const R = Math.hypot(q[0] - F.cx, q[1] - F.cy); x.strokeStyle = 'rgba(91,141,239,.35)'; x.lineWidth = 1 * k; x.beginPath(); x.arc(F.cx, F.cy, R, 0, 7); x.stroke(); for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, L = (a % 45 ? 4 : 8) * k; x.beginPath(); x.moveTo(F.cx + Math.cos(r) * (R - L), F.cy + Math.sin(r) * (R - L)); x.lineTo(F.cx + Math.cos(r) * R, F.cy + Math.sin(r) * R); x.stroke(); } lab(q, Math.round(sh.r || 0) + '°', 'rgba(91,141,239,.92)'); }
+              x.strokeStyle = 'rgba(91,141,239,.6)'; x.lineWidth = 1.5 * k; x.beginPath(); x.moveTo(F.cx + top[0], F.cy + top[1]); x.lineTo(q[0], q[1]); x.stroke(); x.beginPath(); x.arc(q[0], q[1], (on ? 13 : 11) * k, 0, 7); x.fillStyle = on && tear ? '#ffdde6' : '#fff'; x.fill(); x.strokeStyle = on && tear ? '#ff6f7d' : '#5b8def'; x.lineWidth = 2.5 * k; x.stroke(); x.fillStyle = '#5b8def'; x.font = `800 ${13 * k}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('⟳', q[0], q[1] + 1 * k); x.textAlign = 'start'; x.textBaseline = 'alphabetic'; }
+            if (T.grip) { const q = tlGripP(s), on = d && d.tl.k === 'grip'; x.fillStyle = on && tear ? '#ffdde6' : '#5fd3a6'; x.strokeStyle = '#fff'; x.lineWidth = 2.4 * k; x.beginPath(); x.arc(q[0], q[1], (on ? 9 : 7.5) * k, 0, 7); x.fill(); x.stroke(); }
+            if (sh.gr && sh.gr.k === 'free' && !P.grEd) sh.gr.pts.forEach((o, n) => { if (!n) return; const q = shpToPx(sh, o.p), on = d && d.tl.k === 'drop' && d.tl.n === n, r = (on ? 10 : 8) * k; x.save(); x.translate(q[0], q[1]); x.rotate(-Math.PI / 4); x.fillStyle = o.c; x.strokeStyle = on && tear ? '#ff6f7d' : o.c === '#ffffff' ? '#d9b3c5' : '#fff'; x.lineWidth = 2.4 * k; x.beginPath(); x.moveTo(0, 0); x.arc(r, -r, r, Math.PI * .5, Math.PI * 2); x.closePath(); x.fill(); x.stroke(); x.restore(); }); }
+        tlParts = tlParts.filter(q => (q.life -= .04) > 0); tlParts.forEach(q => { q.x += q.vx; q.y += q.vy; q.vx *= .92; q.vy *= .92; x.globalAlpha = q.life; x.fillStyle = q.c; x.beginPath(); x.arc(q.x, q.y, (2.5 * q.life + 1) * k, 0, 7); x.fill(); x.globalAlpha = 1; });
+    }
     function shpDown(p) {                                                       // ✋ 종이 = 손잡이 끌기 · 도형 고르기 · 끌어 옮기기
+        if (kitNow() === 'shp' && tlDown(p)) return;   // 🧲 붙은 도구 먼저
         const H = shpCur() && !P.cur.lock ? shpHit(p) : null;
         if (H) { histVec(P.cur); P.drag = { shp: 1, h: H, p0: p, last: p, moved: false }; if (H.k === 'gr' && H.id[0] === 'p') { P.grPt = +H.id.slice(1); paintProps(); } drawOv(); return; }
         if (shpCur() && !P.cur.lock && xfDown(p)) return;   // 🕹 도형 전체 틀 (모서리 = 돌리기 · 변 = 크기 · 🔗)
@@ -430,15 +533,15 @@
         if (s && !L.lock) { histVec(L); P.drag = { shp: 1, p0: p, last: p, moved: false }; }
         drawOv();
     }
-    function shpMove(p) { const d = P.drag, s = shpCur(); if (!s) return; d.moved = true;
+    function shpMove(p) { const d = P.drag, s = shpCur(); if (d.tl) { tlMove(p); return; } if (!s) return; d.moved = true;
         if (d.h) { const K = window.ShapeKit, sh = s.sh, H = d.h;
             if (H.k === 'st') { const st = sh.steps[H.i], q = K.back(sh.steps, H.i, shpFromPx(sh, [p.x, p.y])); H.h.set(st.v, q); shpFix(st); shpSyncSl(H.i); }
             if (H.k === 'gr' && sh.gr) { shpGrSet(sh, H.id, shpFromPx(sh, [p.x, p.y])); }
             d.last = p; shpRegen(true); return; }
         moveShape(s, p.x - d.last.x, p.y - d.last.y); d.last = p; P.cur.dirtyV = true; renderAll(); drawOv(); }
-    function shpUp() { const d = P.drag, s = shpCur(); P.drag = null; if (!s || !d.moved) return; if (d.h) { shpRegen(false); paintProps(); return; } const u = shpU(); s.sh.ox = Math.round((s.sh.ox + (d.last.x - d.p0.x) / u) * 10) / 10; s.sh.oy = Math.round((s.sh.oy + (d.last.y - d.p0.y) / u) * 10) / 10; shpRegen(false); paintProps(); }
+    function shpUp() { const d = P.drag, s = shpCur(); if (d.tl) { tlUp(); return; } P.drag = null; if (!s || !d.moved) return; if (d.h) { shpRegen(false); paintProps(); return; } const u = shpU(); s.sh.ox = Math.round((s.sh.ox + (d.last.x - d.p0.x) / u) * 10) / 10; s.sh.oy = Math.round((s.sh.oy + (d.last.y - d.p0.y) / u) * 10) / 10; shpRegen(false); paintProps(); }
     function shpOv(x, k) {                                                      // 🕹 손잡이 · 안내선 그리기
-        const K = window.ShapeKit, s = shpCur(); if (!s || !K) return; if (s.items && !s.items.length && !s.pts) return; const sh = s.sh;
+        const K = window.ShapeKit, s = shpCur(); if (kitNow() === 'shp') tlDraw(x, k); if (!s || !K) return; if (s.items && !s.items.length && !s.pts) return; const sh = s.sh;
         if (window.XForm && !P.cur.lock) { const F = shpFrame(s); if (F) XForm.draw(x, F, k); }   // 🕹 도형 전체 틀
         x.save();
         const st = sh.steps[P.shpSt], p = st && K.P[st.t];
@@ -703,6 +806,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function paintTools() {
         P.o.L.classList.toggle('pp-cssm', P.mode === 'css' || P.mode === 'svg' || isShp());
         P.o.L.classList.toggle('pp-pxm', P.mode === 'px'); P.o.L.classList.toggle('pp-shpm', isShp());                                         // 🖌️ 픽셀 모드 = 📎 사진만 (🌀 그림 → 벡터 · 🖌️ 픽셀 → 벡터 = 벡터 모드에 · 도련 11-29)                  // 🧩 블록 모드 = 📥 사진 · 🎨 색 칸 없이 (픽셀 · 벡터에 있어요 · 도련 11-18)
+        tlTray();   // 🧲 도구 서랍 (💠 도형만)
         if (P.mode === 'css') { cbTools(); return; }
         if (P.mode === 'svg') { sbTools(); return; }
         if (isShp()) { shpTools(); return; }
