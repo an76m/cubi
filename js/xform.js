@@ -8,7 +8,7 @@
 (function () {
     'use strict';
     if (window.XForm) return;
-    const D2R = Math.PI / 180, VIS = 56, ZONE = 20, CHAIN_UP = 30;   // 보이는 틀 최소 (화면 px) · 잡는 폭 · 쇠사슬 단추 높이
+    const D2R = Math.PI / 180, VIS = 56, ZONE = 20, CHAIN_UP = 18, CHAIN_R = 8;   // 보이는 틀 최소 (화면 px) · 잡는 폭 · 쇠사슬 단추 높이 · 크기 (작게 · 12-20)
     let lock = true; try { lock = localStorage.getItem('mallang-xf-lock') !== '0'; } catch (e) { /* 저장 못 해도 켜짐 */ }
     const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
     const toL = (F, p) => rot(p[0] - F.cx, p[1] - F.cy, -(F.r || 0) * D2R);
@@ -18,7 +18,7 @@
     function hit(F, p, k) {
         if (!F) return null; p = Array.isArray(p) ? p : [p.x, p.y]; k = k || 1;
         const [x, y] = toL(F, p), { hw, hh } = half(F, k), ax = Math.abs(x), ay = Math.abs(y), z = ZONE * k / 2;
-        const [bx, by] = toW(F, [0, -hh - CHAIN_UP * k]); if (Math.hypot(p[0] - bx, p[1] - by) < 14 * k) return { k: 'chain' };
+        const [bx, by] = toW(F, [0, -hh - CHAIN_UP * k]); if (Math.hypot(p[0] - bx, p[1] - by) < (CHAIN_R + 3) * k) return { k: 'chain' };
         if (Math.abs(ax - hw) < z * 1.4 && Math.abs(ay - hh) < z * 1.4) return { k: 'rot' };
         if (ax > hw - z && ax < hw + z && ay < hh - z * .4) return { k: 'edge', ax: 'x' };
         if (ay > hh - z && ay < hh + z && ax < hw - z * .4) return { k: 'edge', ax: 'y' };
@@ -43,16 +43,11 @@
     const P_ON = new Path2D(CH_ON), P_OFF = new Path2D(CH_OFF);
     /* 그리기 (x = 2d 붓 · 종이 px 좌표 그대로) · o.c = 선 색 · o.live = 지금 끄는 중 (Shift 반대 보이기) */
     function draw(x, F, k, o) {
-        if (!F) return; o = o || {}; k = k || 1; const { hw, hh } = half(F, k), c = o.c || '#e0679a', lk = o.shift ? !lock : lock, small = Math.abs(F.w) < VIS * k || Math.abs(F.h) < VIS * k;
+        if (!F) return; o = o || {}; k = k || 1; const { hw, hh } = half(F, k), c = o.c || '#e0679a', lk = o.shift ? !lock : lock;
         x.save(); x.translate(F.cx, F.cy); x.rotate((F.r || 0) * D2R);
-        x.strokeStyle = c; x.lineWidth = 1.6 * k; x.setLineDash(small ? [4 * k, 4 * k] : []); x.strokeRect(-hw, -hh, hw * 2, hh * 2); x.setLineDash([]);
-        x.fillStyle = '#fff'; x.lineWidth = 2 * k;
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { x.beginPath(); x.arc(sx * hw, sy * hh, 5 * k, 0, 7); x.fill(); x.stroke(); });
-        const pill = (cx, cy, w, h) => { x.beginPath(); const r = Math.min(w, h) / 2; if (x.roundRect) x.roundRect(cx - w / 2, cy - h / 2, w, h, r); else x.rect(cx - w / 2, cy - h / 2, w, h); x.fill(); x.stroke(); };
-        pill(-hw, 0, 6 * k, 18 * k); pill(hw, 0, 6 * k, 18 * k); pill(0, -hh, 18 * k, 6 * k); pill(0, hh, 18 * k, 6 * k);
-        x.lineWidth = 1.6 * k; x.beginPath(); x.moveTo(0, -hh - 6 * k); x.lineTo(0, -hh - (CHAIN_UP - 13) * k); x.stroke();
-        x.translate(0, -hh - CHAIN_UP * k); x.rotate(-(F.r || 0) * D2R); x.fillStyle = lk ? '#fff0f5' : '#fff'; x.strokeStyle = lk ? c : '#c9b2bb'; x.lineWidth = 2 * k; x.beginPath(); x.arc(0, 0, 13 * k, 0, 7); x.fill(); x.stroke();
-        x.scale(.75 * k, .75 * k); x.translate(-12, -12); x.strokeStyle = lk ? c : '#b9a3ad'; x.lineWidth = 2.6; x.lineCap = 'round'; x.stroke(lk ? P_ON : P_OFF);
+        x.strokeStyle = c; x.lineWidth = 1 * k; x.setLineDash([5 * k, 4 * k]); x.strokeRect(-hw, -hh, hw * 2, hh * 2); x.setLineDash([]);   // ┆ 얇은 점선 틀만 (모서리 · 변 손잡이 그림은 뺐어요 · 잡는 자리는 그대로 · 마우스 모양으로 알려요 · 도련 12-20)
+        x.translate(0, -hh - CHAIN_UP * k); x.rotate(-(F.r || 0) * D2R); x.fillStyle = lk ? '#fff0f5' : '#fff'; x.strokeStyle = lk ? c : '#c9b2bb'; x.lineWidth = 1.2 * k; x.beginPath(); x.arc(0, 0, CHAIN_R * k, 0, 7); x.fill(); x.stroke();   // 🔗 작은 쇠사슬
+        x.scale(.42 * k, .42 * k); x.translate(-12, -12); x.strokeStyle = lk ? c : '#b9a3ad'; x.lineWidth = 2.6; x.lineCap = 'round'; x.stroke(lk ? P_ON : P_OFF);
         x.restore();
     }
     const ROTC = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><path d="M20 9a8 8 0 1 0 1 7" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="M20 9a8 8 0 1 0 1 7" fill="none" stroke="#c2457a" stroke-width="2.4" stroke-linecap="round"/><path d="M15 9h6V3" fill="none" stroke="#c2457a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')}") 13 13, crosshair`;

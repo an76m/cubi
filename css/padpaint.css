@@ -667,3 +667,4 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
 .pp-pcols button.add { background: #fff; border: 2px dashed #e5c9d3; box-shadow: none; color: #b4537a; text-shadow: none; }
 .pp-shpc button i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }   /* 🎨 조각 색 (12-20) */
+.pp-shlc i.auto { font: 700 10px/22px inherit; color: #fff; text-align: center; font-style: normal; }   /* ✒️ 선 색 · 진 = 면 색 진하게 (12-20) */

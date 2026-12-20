@@ -213,7 +213,10 @@ function mpAt(L, t) {   // 그 순간 = 어느 마디 사이 몇 칸
   let u = w < hd ? 0 : (w - hd) / (1 - hd); u = M.ease === 'lin' ? u : M.ease === 'pop' ? (u < 1 ? 1 - Math.pow(1 - u, 3) * Math.cos(u * 6) : 1) : (1 - Math.cos(Math.PI * u)) / 2;
   const k = clamp(Math.round(clamp(u, 0, 1.2) * MPN), 0, MPN); return [Q[i], Q[(i + 1) % segs], k];
 }
-function drawMorph(x, L, t) { if (!window.ShapeKit || !L.mp || L.mp.nodes.length < 1) return; const [A, B, k] = L.mp.nodes.length < 2 ? [L.mp.nodes[0], L.mp.nodes[0], 0] : mpAt(L, t), o = mpFrame(A, B, k); x.fillStyle = o.c; x.fill(o.p); }
+function drawMorph(x, L, t) { if (!window.ShapeKit || !L.mp || L.mp.nodes.length < 1) return; const [A, B, k] = L.mp.nodes.length < 2 ? [L.mp.nodes[0], L.mp.nodes[0], 0] : mpAt(L, t), o = mpFrame(A, B, k), u = k / MPN, fl = n => n.sh.fl || (n.sh.line ? 'both' : 'fill'), fa = (1 - u) * (fl(A) !== 'line') + u * (fl(B) !== 'line'), la = (1 - u) * (fl(A) !== 'fill') + u * (fl(B) !== 'fill'), lc = n => n.sh.lc || mpDark(n.sh.c);   // ✒️ 면 · 선 · 면 + 선도 녹아요 (12-20)
+  const g = x.globalAlpha; if (fa > .01) { x.globalAlpha = g * fa; x.fillStyle = o.c; x.fill(o.p); }
+  if (la > .01) { x.globalAlpha = g * la; x.strokeStyle = mpMix(lc(A), lc(B), u); x.lineWidth = (A.sh.lw || 2) * (1 - u) + (B.sh.lw || 2) * u; x.lineJoin = 'round'; x.stroke(o.p); } x.globalAlpha = g; }
+const mpDark = h => { const n = parseInt(String(h || '#888888').slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * .65).toString(16).padStart(2, '0')).join(''); };   // 💠 도형 '진하게' 와 같은 셈
 function mpBox(L) { if (!window.ShapeKit || !L.mp) return { x0: -60, y0: -60, x1: 60, y1: 60 }; let b = null; L.mp.nodes.forEach(n => { const o = mpFrame(n, n, 0).b; b = b ? { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) } : Object.assign({}, o); }); return b || { x0: -60, y0: -60, x1: 60, y1: 60 }; }
 function mpWarm(L) { const N = L.mp.nodes; let i = 0; const go = () => { if (!S.P.layers.includes(L)) return; const a = N[Math.floor(i / (MPN + 1)) % N.length], b = N[(Math.floor(i / (MPN + 1)) + 1) % N.length]; if (!a || !b || i > N.length * (MPN + 1)) return; mpFrame(a, b, i % (MPN + 1)); mpFrame(b, a, i % (MPN + 1)); i++; setTimeout(go, 0); }; setTimeout(go, 30); }   // 🔥 장면을 미리 조금씩 구워요 (처음 재생이 끊기지 않게)
 // 🌈 그라데이션 층 (선형 · 원형 · 흐르기 = 루프마다 n 번)

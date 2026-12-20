@@ -217,6 +217,7 @@
     const shpU = () => Math.min(P.W, P.H) / 300, SHP_COLS = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#7fdcc0', '#ff6f7d', '#a8d8ff', '#f7e7c6', '#ffffff', '#6b4438', '#8f9a5a', '#f6d6dc', '#d4f0e2', '#f7a8cc', '#e8b850', '#8fb4d4', '#f39a7a', '#bcc29a'];   // 🌿 올리브 · 🌸 연분홍 (빈티지 꽃 틀 예시) · 연민트 · 딸기 · 겨자 · 바랜 파랑 · 살구 · 세이지 (딸기 · 꼬불 줄기 패턴 예시 · 12-20)
     const isShp = () => P.mode === 'shp' || P.mode === 'pat', kitNow = () => P.mode === 'pat' ? 'pat' : 'shp';   // 🔲 패턴 = 도형과 같은 틀 (부품 · 레이어만 달라요 · 12-20)
     const shpOf = s => s && s.sh ? s : null, shpLy = L => !!(L && L.type === 'vec' && (kitNow() === 'pat' ? L.pat : L.shp)), shpCur = () => isShp() && P.cur && P.cur.type === 'vec' && P.cur.shapes.includes(P.sel) ? shpOf(P.sel) : null;
+    const shpFL = sh => sh.fl || (sh.line ? 'both' : 'fill');   // ✒️ 면 · 선 · 면 + 선 (예전 '진한 테두리' 체크 = 면 + 선)
     const shpDark = h => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * .65).toString(16).padStart(2, '0')).join(''); };
     const shpIc = (d, tone) => `<i class="pp-ti ${tone}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"></path></svg></i>`;
     const SHP_LV = { 초: '초등', 중: '중학', 고: '고등', 대: '대학' };
@@ -238,7 +239,7 @@
             K.loopsMulti(Fc, cols.length, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6).forEach((Ls, k) => { if (Ls.length) items = items.concat(trFaces(`<svg><path fill="${cols[k]}" d="${pd(Ls)}"/></svg>`, 1, 0, 0)); }); }
         else if (F) { const Ls = K.loops(F, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6);
             if (Ls.length) items = trFaces(`<svg><path fill="${sh.c}" d="${pd(Ls)}"/></svg>`, 1, 0, 0); }
-        const ln = sh.line ? { stroke: shpDark(sh.c), sw: Math.max(1.5, 2.2 * u) } : { stroke: null, sw: 0 }, deco = s => { if (s.k === 'path') Object.assign(s, ln, { cap: 'round' }); else if (s.items && s.bop === 'none') s.items.forEach(deco); };
+        const fl = shpFL(sh), ln = fl === 'fill' ? { stroke: null, sw: 0 } : { stroke: sh.lc || shpDark(sh.c), sw: Math.max(.5, (sh.lw || 2) * u) }, deco = s => { if (s.k === 'path') { Object.assign(s, ln, { cap: 'round' }); if (fl === 'line') s.fill = null; } else if (s.items && s.bop === 'none') s.items.forEach(deco); };   // ✒️ 면 · 선 · 면 + 선 (선 = 모양 둘레 · 색 · 두께 · 도련 12-20)
         items.forEach(deco);
         const h = items.length === 1 ? items[0] : Object.assign(V0(), { k: 'group', bop: 'none', items, fill: sh.c, grad: null, stroke: null, op: 1 });
         h.sh = sh; return h;
@@ -319,8 +320,9 @@
             <h4>🌐 ${P.mode === 'pat' ? '패턴' : '도형'} 전체<em>종이 위 틀 : 모서리 = 돌리기 · 변 = 크기</em></h4>${shpSl('g', ['sx', '가로 크기', .1, 4, .01], { sx: shpSX(sh) })}${shpSl('g', ['sy', '세로 크기', .1, 4, .01], { sy: shpSY(sh) })}${shpSl('g', ['r', '돌리기', -180, 180, 1, '°'], { r: sh.r || 0 })}
             ${P.mode === 'pat' ? `<h4>🎨 패턴 색<em>색 부품이 칸마다 차례대로 · 칸을 고르고 아래 색을 눌러요</em></h4><div class="pp-pcols">${(sh.cols || [sh.c]).map((c, i) => `<button type="button" data-pslot="${i}" class="${i === Math.min(P.patSlot || 0, (sh.cols || [sh.c]).length - 1) ? 'on' : ''}" style="background:${c}" title="색 ${i + 1}">${i + 1}</button>`).join('')}${(sh.cols || [sh.c]).length < 6 ? '<button type="button" class="add" data-pcadd="1" title="색 하나 더">＋</button>' : ''}${(sh.cols || [sh.c]).length > 1 ? '<button type="button" class="add" data-pcdel="1" title="마지막 색 빼기">－</button>' : ''}</div>${(sh.cols || []).length > 1 && !sh.steps.some(q => K.P[q.t] && K.P[q.t].col && q.on) ? '<p class="pp-hint">🎨 색 서랍 부품 (번갈아 색 · 무작위 색 …) 을 쌓아야 여러 색이 돼요</p>' : ''}
             <label class="pp-allpt"><input type="checkbox" data-shone${sh.one ? ' checked' : ''}> 🔍 한 칸만 보기 (조각 고치기 · 칸 부품을 잠깐 꺼요)</label>` : ''}
-            <h4>🎨 ${P.mode === 'pat' ? '고른 칸 색' : '도형 색'}</h4><div class="pp-shcol">${SHP_COLS.map(c => `<i data-shcol="${c}" class="${c === (P.mode === 'pat' && sh.cols ? sh.cols[Math.min(P.patSlot || 0, sh.cols.length - 1)] : sh.c) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>
-            <label class="pp-allpt"><input type="checkbox" data-shline${sh.line ? ' checked' : ''}> 제 색 진한 테두리 (셀 애니)</label>
+            <h4>✒️ 면 · 선<em>선 = 모양 둘레를 따라 그려요</em></h4><div class="pp-chips pick pp-shsel pp-shfl">${[['fill', '🎨 면'], ['line', '✒️ 선'], ['both', '✒️🎨 면 + 선']].map(([k, n]) => `<button type="button" data-shfl="${k}" class="${shpFL(sh) === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+            ${shpFL(sh) !== 'fill' ? `${shpSl('g', ['lw', '선 두께', .5, 20, .5], { lw: sh.lw || 2 })}<div class="pp-shsub">선 색</div><div class="pp-shcol pp-shlc"><i data-shlc="" class="auto${sh.lc ? '' : ' on'}" title="면 색을 진하게" style="background:${shpDark(sh.c)}">진</i>${SHP_COLS.map(c => `<i data-shlc="${c}" class="${c === sh.lc ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>` : ''}
+            <h4>🎨 ${P.mode === 'pat' ? '고른 칸 색' : '도형 색'}${shpFL(sh) === 'line' ? '<em>선만일 땐 선 색 진하게의 바탕</em>' : ''}</h4><div class="pp-shcol">${SHP_COLS.map(c => `<i data-shcol="${c}" class="${c === (P.mode === 'pat' && sh.cols ? sh.cols[Math.min(P.patSlot || 0, sh.cols.length - 1)] : sh.c) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>
             <div class="pp-chips"><button type="button" data-shact="morph" title="이 도형이 다음 도형으로 녹듯이 바뀌는 🎬 모션 층을 만들어요">🔀 모핑으로 보내기</button><button type="button" data-shact="dup">⧉ 복제</button><button type="button" data-shact="del">🗑 ${P.mode === 'pat' ? '패턴' : '도형'} 빼기</button></div>
             <p class="pp-hint">결과는 ✒️ 벡터 모양이라 저장 · 도안완료 · 모션이 그대로 돼요 · ✒️ 에서 점을 고친 뒤 여기서 차례를 바꾸면 차례대로 다시 그려요</p>`;
     }
@@ -331,15 +333,14 @@
     function shpProp(e) {
         const K = window.ShapeKit, s = shpCur(); if (!s || !K) return; const sh = s.sh, L = P.cur, t = e.target;
         if (e.type === 'input') { const r = t.closest('[data-shk]'); if (!r) return; if (!shpHist) { histVec(L); shpHist = true; } const b = r.parentElement.querySelector('b');
-            if (r.dataset.i === 'g') { sh[r.dataset.shk] = +r.value; if (r.dataset.shk !== 'r') delete sh.s; if (b) b.textContent = (+r.value) + (r.dataset.shk === 'r' ? '°' : ''); }
+            if (r.dataset.i === 'g') { sh[r.dataset.shk] = +r.value; if (r.dataset.shk !== 'r' && r.dataset.shk !== 'lw') delete sh.s; if (b) b.textContent = (+r.value) + (r.dataset.shk === 'r' ? '°' : ''); }
             else { const st = sh.steps[+r.dataset.i]; st.v[r.dataset.shk] = +r.value; if (b) { const f = K.P[st.t].f.find(q => q[0] === r.dataset.shk); b.textContent = (Math.round(+r.value * 100) / 100) + (f && f[5] || ''); } }
             clearTimeout(shpProp.t); shpProp.t = setTimeout(() => { shpHist = false; }, 600); shpRegen(true); return; }
-        if (t.closest('[data-shline]')) { histVec(L); sh.line = t.checked; shpRegen(false); return; }
         if (t.closest('[data-shone]')) { histVec(L); sh.one = t.checked; shpRegen(false); return; }   // 🔍 한 칸만
         { const b = t.closest('[data-pslot], [data-pcadd], [data-pcdel]'); if (b) { if (!sh.cols) sh.cols = [sh.c];   // 🎨 패턴 색 칸
             if (b.dataset.pslot != null) P.patSlot = +b.dataset.pslot; else { histVec(L); if (b.dataset.pcadd) { sh.cols.push(SHP_COLS.find(c => !sh.cols.includes(c)) || '#ffffff'); P.patSlot = sh.cols.length - 1; } else { sh.cols.pop(); P.patSlot = Math.min(P.patSlot || 0, sh.cols.length - 1); } shpRegen(false); }
             paintProps(); return; } }
-        const a = t.closest('[data-sta], [data-sti], [data-shm], [data-shs], [data-shpc], [data-shcol], [data-shact], [data-shdc], [data-shrs]'); if (!a) return; const i = +(a.dataset.i != null ? a.dataset.i : a.dataset.sti != null ? a.dataset.sti : a.dataset.shdc != null ? a.dataset.shdc : a.dataset.shrs);
+        const a = t.closest('[data-sta], [data-sti], [data-shm], [data-shs], [data-shpc], [data-shfl], [data-shlc], [data-shcol], [data-shact], [data-shdc], [data-shrs]'); if (!a) return; const i = +(a.dataset.i != null ? a.dataset.i : a.dataset.sti != null ? a.dataset.sti : a.dataset.shdc != null ? a.dataset.shdc : a.dataset.shrs);
         if (a.dataset.sta) { e.stopPropagation(); histVec(L); const S = sh.steps, k = a.dataset.sta;
             if (k === 'on') S[i].on = !S[i].on; else if (k === 'del') { S.splice(i, 1); P.shpSt = Math.min(P.shpSt, S.length - 1); if (!S.length) { shpDel(); return; } } else if (k === 'up' && i > 0) { [S[i], S[i - 1]] = [S[i - 1], S[i]]; P.shpSt = i - 1; } else if (k === 'dn' && i < S.length - 1) { [S[i], S[i + 1]] = [S[i + 1], S[i]]; P.shpSt = i + 1; }
             K.fixModes(S); shpRegen(false); paintProps(); paintTools(); return; }
@@ -349,6 +350,8 @@
         if (a.dataset.shs) { histVec(L); sh.steps[i].v[a.dataset.shs] = a.dataset.v; shpRegen(false); paintProps(); return; }
         if (a.dataset.shdc != null) { histVec(L); K.dice(sh.steps[i]); shpRegen(false); paintProps(); return; }
         if (a.dataset.shrs != null) { histVec(L); const st = sh.steps[i], m = st.v.mode, sk = st.v.sk; st.v = JSON.parse(JSON.stringify(K.P[st.t].d)); if (m) { st.v.mode = m; st.v.sk = sk; } shpRegen(false); paintProps(); return; }
+        if (a.dataset.shfl) { histVec(L); sh.fl = a.dataset.shfl; delete sh.line; shpRegen(false); paintProps(); return; }   // ✒️ 면 · 선 · 면 + 선
+        if (a.dataset.shlc != null) { histVec(L); if (a.dataset.shlc) sh.lc = a.dataset.shlc; else delete sh.lc; shpRegen(false); paintProps(); return; }   // 선 색 (빈 값 = 면 색 진하게)
         if (a.dataset.shcol) { histVec(L); if (P.mode === 'pat') { if (!sh.cols) sh.cols = [sh.c]; const k = Math.min(P.patSlot || 0, sh.cols.length - 1); sh.cols[k] = a.dataset.shcol; if (!k) sh.c = a.dataset.shcol; } else { sh.c = a.dataset.shcol; P.shpCol = sh.c; } shpRegen(false); paintProps(); paintTools(); return; }
         if (a.dataset.shact === 'dup') { histVec(L); const c = shpBuild(Object.assign(JSON.parse(JSON.stringify(sh)), { ox: sh.ox + 12, oy: sh.oy + 12 })); L.shapes.push(c); P.sel = c; L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); return; }
         if (a.dataset.shact === 'morph') { const L2 = P.cur, all = L2.shapes.filter(shpOf), i = all.indexOf(s), cp = q => ({ n: `${L2.name} · 도형 ${all.indexOf(q) + 1}`, sh: JSON.parse(JSON.stringify(q.sh)), id: L2.id + '_' + L2.shapes.indexOf(q) });   // 🔀 이 도형부터 레이어 도형 모두 차례로 (이름 · id = ppShapeList 와 같아 🔄 다시 가져오기 돼요 · 12-20)
