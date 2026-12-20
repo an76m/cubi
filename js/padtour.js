@@ -529,6 +529,7 @@
     function setVal(el, v) { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
     async function doStep(s, run) {
         await hold(); if (!T.on || run !== T.run) return false;
+        if (typeof s.c === 'string' && /data-m="(css|svg)"/.test(s.c) && window.ppModeFold) ppModeFold(false);   // 🗂 접힌 CSS · SVG 단추 = 예시가 쓰면 펼쳐요 (12-20)
         bub(s.say || '');
         if (s.c && s.opt && !find(s.c)) return true;                       // ➕ 이미 꺼낸 칸 · 없어도 되는 걸음 (1445)
         if (s.c) { const el = await get(s.c); if (!el) throw new Error('없음 ' + s.c); await moveTo(el);

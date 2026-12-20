@@ -653,3 +653,8 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shcol { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .pp-shcol i { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
 .pp-shcol i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
+
+/* 🗂 위 막대 접기 (도련 12-20 · js/padpaint.js modeFold) : 접힘 = CSS · SVG 숨김 (그 모드일 때는 보여요) · 끝 단추 = 펼치기 · 접기 */
+.pp-mode.fold [data-m="css"]:not(.on), .pp-mode.fold [data-m="svg"]:not(.on) { display: none !important; }
+.pp-mode .pp-mfold { font: inherit; font-size: 13px; font-weight: 800; color: #b4537a; border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
+.pp-mode .pp-mfold:hover { background: #fff; }

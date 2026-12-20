@@ -59,12 +59,21 @@
         else {
             const paper = addLayer('paper', '종이', { lock: true, mk: P.kind !== 'tape' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 🧵 새 종이 기본 = 📒 다이어리 페이지 (도련 12-14 '새 종이 = 기본 종이를 다이어리로' · 속지 · 씰 · 떡메 · 모조지 모두) · 🎀 테이프만 예전 그대로 (띠 색)
             P.cur = paper;   // 처음 = 종이만 (도련 12-15 '쓸지 안 쓸지 모르는 레이어가 미리 채워져 있는 건 별로') · 그리기 시작하면 그 레이어가 생겨요
-            buildUI(); paperPaint(paper); fit(); renderAll(); paintLayers(); moPre(); paintProps();
+            buildUI(); paperPaint(paper); fit(); uiPaintAll('새로'); moPre();
         }
-        requestAnimationFrame(() => realSize(true));                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
+        requestAnimationFrame(() => realSize(true)); setTimeout(uiHeal, 450); setTimeout(uiHeal, 1500);   // 🛟 칸이 비어 있으면 다시 그려요                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
         window.addEventListener('resize', rszOn);   // 창 크기 = P.ro (js/paperview.js watch) 가 종이 크기 그대로 document.addEventListener('keydown', onKey);
     }
     const rszOn = () => { if (P.rszPlace) P.rszPlace(); };
+    /* 🛟 화면 칸 한꺼번에 (도련 12-20 '도안앱에 들어갔을 때 메뉴 · 종이가 안 보여요 · 나갔다 들어오면 보여요') : 하나씩 따로 (하나가 실패해도 나머지는 그려요) · 💠 도형 엔진이 없으면 ✒️ 벡터로 */
+    function uiPaintAll(tag) {
+        if (P.mode === 'shp' && !window.ShapeKit) { P.mode = 'vec'; P.tool = 'select'; }
+        [modeBtns, paintTools, () => setColor(P.color), renderAll, paintLayers, paintProps].forEach(f => { try { f(); } catch (e) { console.error('🛟 그림판 화면', tag, e); } });
+    }
+    function uiHeal() {                                                         // 🛟 열고 잠시 뒤 = 도구 · 레이어 칸이 비었으면 다시 (한 번 더 맞추기도)
+        if (!P.on || P.mo) return; const T = $('ppTools'), Ly = $('ppLy'); if (!T || !Ly) return;
+        if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
+    }
     function ppClose() {
         if (!P.on) return; P.on = false; if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
         window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
@@ -461,10 +470,10 @@
         const o = P.o;
         document.querySelectorAll('#ppBarX, #ppSpecPop, #ppSizePop').forEach(e => e.remove());   // 예전 막대 · 창은 지우고
         const bar = o.bar, x = document.createElement('div'); x.id = 'ppBarX'; x.className = 'pp-barx';
-        x.innerHTML = `<div class="pp-mode"><button type="button" data-m="px">🖌️ 픽셀<small>손으로 쓱쓱 · 펜 있으면 좋아요</small></button><button type="button" data-m="vec">✒️ 벡터<small>점을 찍어 그려요 · 마우스로도</small></button><button type="button" data-m="shp">💠 도형<small>원리 부품을 쌓아 도형을 만들어요</small></button><button type="button" data-m="mo">🎬 모션<small>움직이는 효과를 부품으로 만들어요</small></button><button type="button" data-m="css">🧩 CSS<small>상자를 CSS 기능으로 꾸며요</small></button><button type="button" data-m="svg">🌀 SVG<small>도형에 SVG 기능을 붙여요</small></button></div><button type="button" class="pp-tourb" data-tour="1" title="예시를 고르면 마우스가 움직이며 만드는 과정을 보여 줘요">🎓 예시 보기<small>CSS · SVG 예시</small></button>
+        x.innerHTML = `<div class="pp-mode"><button type="button" data-m="px">🖌️ 픽셀<small>손으로 쓱쓱 · 펜 있으면 좋아요</small></button><button type="button" data-m="vec">✒️ 벡터<small>점을 찍어 그려요 · 마우스로도</small></button><button type="button" data-m="shp">💠 도형<small>원리 부품을 쌓아 도형을 만들어요</small></button><button type="button" data-m="mo">🎬 모션<small>움직이는 효과를 부품으로 만들어요</small></button><button type="button" data-m="css">🧩 CSS<small>상자를 CSS 기능으로 꾸며요</small></button><button type="button" data-m="svg">🌀 SVG<small>도형에 SVG 기능을 붙여요</small></button><button type="button" class="pp-mfold" data-mfold="1" title="CSS · SVG 접기 · 펼치기"></button></div><button type="button" class="pp-tourb" data-tour="1" title="예시를 고르면 마우스가 움직이며 만드는 과정을 보여 줘요">🎓 예시 보기<small>CSS · SVG 예시</small></button>
 ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" title="속지 규격 (다이어리 규격 중에서)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 속지를 다이어리에 끼워 보고 · 그 다이어리 크기로 맞춰요"></button><button type="button" class="pp-specb pp-two" data-q="two" title="📄 한 페이지 디자인 (양쪽에 같이도) · 📖 양쪽 디자인 (왼쪽 · 오른쪽 따로)"></button>' : ''}${P.kind === 'paper' ? '<button type="button" class="pp-specb" data-q="seal" title="모조지 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 모조지를 다이어리 옆에 실제 크기 비율로 놓아 봐요"></button>' : ''}${P.kind === 'seal' ? '<button type="button" class="pp-specb" data-q="seal" title="씰 시트 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 씰 스티커를 다이어리에 실제 크기 비율로 붙여 봐요"></button>' : ''}${P.kind === 'piece' ? '<button type="button" class="pp-specb" data-q="seal" title="조각 판 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 조각을 다이어리에 실제 크기 비율로 붙여 봐요"></button>' : ''}${P.kind === 'tk' || P.kind === 'tape' ? `<button type="button" class="pp-specb" data-q="size" title="${P.kind === 'tape' ? '테이프' : '떡메모지'} 실제 크기 (mm)"></button><button type="button" class="pp-specb" data-q="spec" title="만든 ${P.kind === 'tape' ? '테이프' : '떡메'}를 다이어리에 실제 크기로 붙여 봐요"></button>` : ''}<div class="pp-qa"><button type="button" data-q="undo" title="되돌리기 (Ctrl+Z)">↶</button><button type="button" data-q="redo" title="다시 (Ctrl+Y)">↷</button></div>`;
         bar.appendChild(x);
-        x.addEventListener('click', e => { const MA = P.mo && moApi(); if (e.target.closest('[data-tour]')) { if (MA) { MA.ex(); return; } if (window.padTour) padTour.open(); return; } const m = e.target.closest('[data-m]'), qq = e.target.closest('[data-q]'); if (m) { if (m.dataset.m === 'mo') { moShow(true); return; } moShow(false); setMode(m.dataset.m); } if (qq && qq.dataset.q === 'seal') { paperPop(); return; } if (qq && qq.dataset.q === 'two') { twoFlip(); return; } if (qq && MA && (qq.dataset.q === 'undo' || qq.dataset.q === 'redo')) { MA[qq.dataset.q](); return; } if (qq) qq.dataset.q === 'spec' ? (P.kind === 'tk' || P.kind === 'tape' ? tkPastePop() : P.kind === 'seal' || P.kind === 'piece' || P.kind === 'paper' ? sealPastePop() : specPop()) : qq.dataset.q === 'size' ? sizePop() : (qq.dataset.q === 'undo' ? undo : redo)(); });   // 📔 모션 칸에서도 다이어리에 붙여 보기 = CSS · SVG 와 같은 창 (멈춘 한 장면 · 도련 12-16 · 예전 = 준비 중 안내)
+        modeFold(); x.addEventListener('click', e => { if (e.target.closest('[data-mfold]')) { ppModeFold(!P.mfold); return; } const MA = P.mo && moApi(); if (e.target.closest('[data-tour]')) { if (MA) { MA.ex(); return; } if (window.padTour) padTour.open(); return; } const m = e.target.closest('[data-m]'), qq = e.target.closest('[data-q]'); if (m) { if (m.dataset.m === 'mo') { moShow(true); return; } moShow(false); setMode(m.dataset.m); } if (qq && qq.dataset.q === 'seal') { paperPop(); return; } if (qq && qq.dataset.q === 'two') { twoFlip(); return; } if (qq && MA && (qq.dataset.q === 'undo' || qq.dataset.q === 'redo')) { MA[qq.dataset.q](); return; } if (qq) qq.dataset.q === 'spec' ? (P.kind === 'tk' || P.kind === 'tape' ? tkPastePop() : P.kind === 'seal' || P.kind === 'piece' || P.kind === 'paper' ? sealPastePop() : specPop()) : qq.dataset.q === 'size' ? sizePop() : (qq.dataset.q === 'undo' ? undo : redo)(); });   // 📔 모션 칸에서도 다이어리에 붙여 보기 = CSS · SVG 와 같은 창 (멈춘 한 장면 · 도련 12-16 · 예전 = 준비 중 안내)
         o.L.innerHTML = `<section class="pp-card pp-c-src"><h4 id="ppSrcT">📥 가져오기</h4><div class="pp-src"><button type="button" data-a="photo">📎 사진</button><button type="button" data-a="trf" title="하드의 그림을 선 + 페인트 칸 벡터로 (점을 움직여 고쳐요)">🌀 그림 → 벡터</button><button type="button" data-a="trpx" title="픽셀 레이어에 그린 그림을 같은 자리에 벡터로">🖌️ 픽셀 → 벡터</button></div><select class="pp-trm" id="ppTrM" title="그림 → 벡터 · 픽셀 → 벡터 방법 (도련 12-01 세 가지) · 어느 방법이든 그림은 그대로 (점 두는 곳만 달라요) · ✒️ 선 = 점은 선에만 · 선 안 색은 선 점에 붙어요 (선이 안 둘러싼 색 조각만 작은 면) · ✒️🎨 선 + 면 = 선 그리고 색칠한 그림 · 🎨 면 = 선 없이 색으로만 그린 그림">${Object.entries(TR_M).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><div class="pp-trk" id="ppTrK" title="이보다 굵은 칠은 선이 아니라 면 (✒️ 선 · ✒️🎨 선 + 면 · 0 = 자동 · 그림 px)"><span>선 굵기 한계</span><input type="range" min="0" max="80" step="1"><b></b></div><div class="pp-trk pp-trd" id="ppTrD" title="원본의 작은 울퉁불퉁함을 어디까지 따라갈지 (도련 12-01) · 단순 = 점 적고 매끈 · 디테일 = 점 많고 원본 그대로 · 방금 바꾼 레이어는 끄는 대로 다시 맞춰요"><span>단순</span><input type="range" min="0" max="10" step="1"><span>디테일</span><b></b></div>
 </section>
             <section class="pp-card pp-c-tool"><h4 id="ppToolT"></h4><div class="pp-tools" id="ppTools"></div></section><section class="pp-card pp-c-opt"><div id="ppOpt"></div></section>
@@ -514,6 +523,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         }, true); }
         $('ppFlS').onclick = e => { const f = e.target.closest('[data-fx]'); if (f) { flAct(f.dataset.fx); return; } const b = e.target.closest('[data-s]'); if (b) shapeAct(b.dataset.s); };
     }
+    /* 🗂 위 막대 접기 (도련 12-20 '카테고리가 많아져 길어졌어 · 기본 = CSS · SVG 접힘') : 접힘 = CSS · SVG 숨김 (지금 그 모드면 그것만 보여요) · 이 기기에 기억 · 예시 보기가 쓰면 펼쳐요 */
+    function modeFold() { if (P.mfold == null) { let v = '1'; try { v = localStorage.getItem('mallang-pp-mfold') || '1'; } catch (e) { /* 기본 = 접힘 */ } P.mfold = v !== '0'; }
+        const m = document.querySelector('#ppBarX .pp-mode'), b = m && m.querySelector('[data-mfold]'); if (!m) return; m.classList.toggle('fold', P.mfold);
+        if (b) { b.textContent = P.mfold ? '🧩🌀 ›' : '‹'; b.title = P.mfold ? 'CSS · SVG 펼치기' : 'CSS · SVG 접기'; } if (P.rszPlace) P.rszPlace(); }
+    window.ppModeFold = v => { P.mfold = !!v; try { localStorage.setItem('mallang-pp-mfold', P.mfold ? '1' : '0'); } catch (e) { /* 그대로 */ } modeFold(); };
     function modeBtns() { document.querySelectorAll('#ppBarX [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === (P.mo ? 'mo' : P.mode))); }
     /* 🎬 모션 레이어 (도련 12-15 '모션도 임시보관 · 도안저장 · 씰 시트처럼 여러 개') : 레이어 하나 = 움직이는 스티커 한 장
        - L.mo = 모션 전부 (js/motion.js 모션 · 그 안 층 · 시간 · 글자 줄) · L.mb = 종이 위 정사각 상자 { x, y = 종이 비율 · s = 한 변 / 종이 폭 }
@@ -2829,7 +2843,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         });
         if (!P.layers.some(l => l.type === 'paper')) { const pp = addLayer('paper', '종이', { lock: true, mk: paperMk('diary') }, 0); paperPaint(pp); }
         P.cur = P.layers[d.cur] || P.layers[P.layers.length - 1];
-        modeBtns(); paintTools(); setColor(P.color); renderAll(); paintLayers(); paintProps();
+        uiPaintAll('이어서');   // 🛟 하나가 실패해도 나머지 칸은 그려요 (도련 12-20 '도안앱에 들어갔을 때 메뉴가 안 보여요')
         document.querySelectorAll('.pp-view [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'grid' && P.grid) || (b.dataset.v === 'sym' && (P.sym || P.symN)) || (b.dataset.v === 'wrap' && P.wrap)));
         { const sb = document.querySelector('.pp-view [data-v="sym"]'); if (sb) sb.textContent = P.symN ? `🌸 만화경 ${P.symN}` : '⇋ 대칭'; } cutSoon();
         if (!keep) { P.dirty = false; say('✏️ 이어서 그려요', 1500); }
