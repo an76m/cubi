@@ -264,3 +264,8 @@ html #moRoot.app .mcard .mlysel{flex:1;min-width:0;font:inherit;font-weight:700;
 #moRoot .myed-out span{font-size:10px;color:#b09aa3;font-weight:800}
 #moRoot .myed-out code{font-size:10.5px;color:#7b6070;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #moRoot .curve.wlane{height:84px}
+
+/* 🔀 모핑 층 (도련 12-20 · js/motion.js drawMorph) : 마디 줄 = A B C … */
+#moRoot .mprow { display: flex; align-items: center; gap: 8px; }
+#moRoot .mprow .mpno { width: 24px; height: 24px; border-radius: 8px; color: #fff; font-size: 12px; display: grid; place-items: center; flex: none; text-shadow: 0 0 2px #0005; }
+#moRoot .mprow select { flex: 1; min-width: 0; }

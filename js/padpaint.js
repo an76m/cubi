@@ -351,7 +351,7 @@
             <label class="pp-allpt"><input type="checkbox" data-shone${sh.one ? ' checked' : ''}> 🔍 한 칸만 보기 (조각 고치기 · 칸 부품을 잠깐 꺼요)</label>` : ''}
             <h4>🎨 ${P.mode === 'pat' ? '고른 칸 색' : '도형 색'}</h4><div class="pp-shcol">${SHP_COLS.map(c => `<i data-shcol="${c}" class="${c === (P.mode === 'pat' && sh.cols ? sh.cols[Math.min(P.patSlot || 0, sh.cols.length - 1)] : sh.c) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>
             <label class="pp-allpt"><input type="checkbox" data-shline${sh.line ? ' checked' : ''}> 제 색 진한 테두리 (셀 애니)</label>
-            <div class="pp-chips"><button type="button" data-shact="dup">⧉ 복제</button><button type="button" data-shact="del">🗑 ${P.mode === 'pat' ? '패턴' : '도형'} 빼기</button></div>
+            <div class="pp-chips"><button type="button" data-shact="morph" title="이 도형이 다음 도형으로 녹듯이 바뀌는 🎬 모션 층을 만들어요">🔀 모핑으로 보내기</button><button type="button" data-shact="dup">⧉ 복제</button><button type="button" data-shact="del">🗑 ${P.mode === 'pat' ? '패턴' : '도형'} 빼기</button></div>
             <p class="pp-hint">결과는 ✒️ 벡터 모양이라 저장 · 도안완료 · 모션이 그대로 돼요 · ✒️ 에서 점을 고친 뒤 여기서 차례를 바꾸면 차례대로 다시 그려요</p>`;
     }
     const shpSl = (i, [k, n, mn, mx, sp, suf = ''], v) => `<label class="pp-sl pp-shsl">${esc(n)}<input type="range" data-shk="${k}" data-i="${i}" min="${mn}" max="${mx}" step="${sp}" value="${v[k]}"><b>${Math.round(v[k] * 100) / 100}${suf}</b></label>`;
@@ -380,6 +380,8 @@
         if (a.dataset.shrs != null) { histVec(L); const st = sh.steps[i], m = st.v.mode, sk = st.v.sk; st.v = JSON.parse(JSON.stringify(K.P[st.t].d)); if (m) { st.v.mode = m; st.v.sk = sk; } shpRegen(false); paintProps(); return; }
         if (a.dataset.shcol) { histVec(L); if (P.mode === 'pat') { if (!sh.cols) sh.cols = [sh.c]; const k = Math.min(P.patSlot || 0, sh.cols.length - 1); sh.cols[k] = a.dataset.shcol; if (!k) sh.c = a.dataset.shcol; } else { sh.c = a.dataset.shcol; P.shpCol = sh.c; } shpRegen(false); paintProps(); paintTools(); return; }
         if (a.dataset.shact === 'dup') { histVec(L); const c = shpBuild(Object.assign(JSON.parse(JSON.stringify(sh)), { ox: sh.ox + 12, oy: sh.oy + 12 })); L.shapes.push(c); P.sel = c; L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); return; }
+        if (a.dataset.shact === 'morph') { const L2 = P.cur, all = L2.shapes.filter(shpOf), i = all.indexOf(s), nx = all[(i + 1) % all.length], cp = q => ({ n: `${L2.name} · ${all.indexOf(q) + 1}`, sh: JSON.parse(JSON.stringify(q.sh)) });   // 🔀 이 도형 → 다음 도형 (하나뿐이면 = 기본 모양으로) · 모션 칸에서 모양 · 빠르기를 골라요
+            const nodes = all.length > 1 ? [cp(s), cp(nx)] : [cp(s)]; moShow(true); let n = 0; const go = () => { const A = moApi(); if (A && A.morph && P.mo) { A.morph(nodes.length > 1 ? nodes : null); if (nodes.length < 2) say('🔀 도형이 하나라 기본 모양으로 시작해요 · 오른쪽에서 💠 도형을 골라요', 2600); } else if (n++ < 40) setTimeout(go, 150); }; setTimeout(go, 200); return; }
         if (a.dataset.shact === 'del') { shpDel(); }
     }
     function shpDel() { const s = shpCur(); if (!s) return; histVec(P.cur); P.cur.shapes.splice(P.cur.shapes.indexOf(s), 1); P.sel = null; P.cur.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); drawOv(); }
@@ -1968,6 +1970,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* 🎬 모션 '🗂️ 그림판 그림 가져오기' (도련 12-16) : 고른 레이어의 지금 모습 (그린 곳만 · layerPic 그대로) → 모션 세상 자리 · 크기 (종이 그대로 겹쳐요) · 원래 레이어는 👁 숨겨요 */
     const KN_LY = { px: '픽셀', vec: '벡터', css: 'CSS', svg: 'SVG', photo: '사진' };
+    window.ppShapeList = () => { const o = []; P.layers.filter(l => l.type === 'vec' && (l.shp || l.pat)).forEach(l => l.shapes.forEach((s, i) => { if (s.sh) o.push({ id: l.id + '_' + i, name: `${l.name} · ${l.pat ? '패턴' : '도형'} ${l.shapes.filter(q => q.sh).indexOf(s) + 1}`, sh: s.sh }); })); return o; };   // 🔀 모션 모핑 층이 고르는 💠 도형 (차례 그대로)
     window.ppMoPics = () => P.layers.filter(l => KN_LY[l.type]).reverse().map(l => ({ id: String(l.id), name: l.name, kind: KN_LY[l.type],   // how = 가져오는 방법 (도련 12-17 '모션은 움직임만 · 그리기는 그림판') : pic 그림 한 장 · line ✍️ 선 그대로 (그려짐 %) · dot ▦ 칸 그대로
         how: l.type === 'vec' ? [['line', '✍️ 선 그대로'], ['pic', '그림으로']] : [['pic', '그림으로']] }));
     function moMap() { const M = (P.cur && P.cur.type === 'mo' && P.cur.mb ? P.cur : [...P.layers].reverse().find(l => l.type === 'mo' && l.mb)) || { mb: moBoxDef() }, k = 512 / Math.max(P.W, P.H), sd = moSide(M), bx = M.mb.x * P.W + sd / 2, by = M.mb.y * P.H + sd / 2; return { k, bx, by, X: x => 256 + (x - bx) * k, Y: y => 256 + (y - by) * k }; }   // 종이 → 모션 세상
