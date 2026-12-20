@@ -249,9 +249,10 @@
 
     /* 🌈 그라데이션 (도형 단위 sh.gr → 종이 px s.grad) · lin = 시작 a · 끝 b · 반반 mid / rad = 가운데 c · 크기 r · 빛 f · 빛 크기 fr / free = 색 점 여럿 (도련 12-20 '그라데이션 손잡이') */
     const grHex = h => { const n = parseInt(String(h || '#ffffff').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, grMix = (a, b, t) => { const A = grHex(a), B = grHex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    function grFoc(g) { const fr = Math.min(g.fr || 0, g.r * .9), d = [g.f[0] - g.c[0], g.f[1] - g.c[1]], l = Math.hypot(...d), mx = Math.max(0, g.r * .98 - fr); return { fr, f: l > mx && l > 0 ? [g.c[0] + d[0] * mx / l, g.c[1] + d[1] * mx / l] : g.f }; }   // 🌈 반반 (초점) 은 늘 원 안에 (원 밖이면 원뿔이 되어 도형 일부가 비어 보여요 · 도련 12-21)
     function grAbs(sh, items) { const g = sh.gr, X = q => shpToPx(sh, q), k = shpU() * (shpSX(sh) + shpSY(sh)) / 2;
         if (g.k === 'lin') { const A = X(g.a), B = X(g.b); return { k: 'lin', x0: A[0], y0: A[1], x1: B[0], y1: B[1], mid: g.mid, c2: g.c2 }; }
-        if (g.k === 'rad') { const C = X(g.c), F = X(g.f); return { k: 'rad', cx: C[0], cy: C[1], r: g.r * k, fx: F[0], fy: F[1], fr: g.fr * k, mid: g.mid, c2: g.c2 }; }
+        if (g.k === 'rad') { const f = grFoc(g), C = X(g.c), F = X(f.f); return { k: 'rad', cx: C[0], cy: C[1], r: g.r * k, fx: F[0], fy: F[1], fr: f.fr * k, mid: g.mid, c2: g.c2 }; }
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; (function walk(q) { (q.pts || []).forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); (q.items || []).forEach(walk); })({ items });
         return { k: 'free', pts: g.pts.map(o => { const P0 = X(o.p); return [P0[0], P0[1], o.c]; }), box: x0 < x1 ? [x0 - 2, y0 - 2, x1 + 2, y1 + 2] : [0, 0, P.W, P.H] }; }
     const GRF = new Map();
@@ -348,7 +349,7 @@
         return g.pts.map((o, n) => ({ k: 'gr', id: 'p' + n, p: X(o.p), c: o.c, lab: n === (P.grPt || 0) ? '점 ' + (n + 1) : '' })); }
     function shpGrSet(sh, id, q) { const g = sh.gr, R1 = v => Math.round(v * 10) / 10, Q = [R1(q[0]), R1(q[1])];
         if (g.k === 'lin') { if (id === 'mid') { const v = [g.b[0] - g.a[0], g.b[1] - g.a[1]], t = ((q[0] - g.a[0]) * v[0] + (q[1] - g.a[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1); g.mid = Math.round(Math.min(.95, Math.max(.05, t)) * 100) / 100; } else g[id] = Q; }
-        else if (g.k === 'rad') { if (id === 'c') { const d = [Q[0] - g.c[0], Q[1] - g.c[1]]; g.c = Q; g.f = [R1(g.f[0] + d[0]), R1(g.f[1] + d[1])]; } else if (id === 'r') g.r = R1(Math.max(4, Math.hypot(q[0] - g.c[0], q[1] - g.c[1]))); else if (id === 'f') { let d = [q[0] - g.c[0], q[1] - g.c[1]]; const l = Math.hypot(...d), mx = Math.max(0, g.r - g.fr); if (l > mx) d = [d[0] * mx / l, d[1] * mx / l]; g.f = [R1(g.c[0] + d[0]), R1(g.c[1] + d[1])]; } else if (id === 'fr') g.fr = R1(Math.min(g.r * .9, Math.max(0, Math.hypot(q[0] - g.f[0], q[1] - g.f[1]))));
+        else if (g.k === 'rad') { if (id === 'c') { const d = [Q[0] - g.c[0], Q[1] - g.c[1]]; g.c = Q; g.f = [R1(g.f[0] + d[0]), R1(g.f[1] + d[1])]; } else if (id === 'r') { g.r = R1(Math.max(4, Math.hypot(q[0] - g.c[0], q[1] - g.c[1]))); const z = grFoc(g); g.f = [R1(z.f[0]), R1(z.f[1])]; g.fr = R1(z.fr); } else if (id === 'f') { let d = [q[0] - g.c[0], q[1] - g.c[1]]; const l = Math.hypot(...d), mx = Math.max(0, g.r - g.fr); if (l > mx) d = [d[0] * mx / l, d[1] * mx / l]; g.f = [R1(g.c[0] + d[0]), R1(g.c[1] + d[1])]; } else if (id === 'fr') g.fr = R1(Math.min(g.r * .9, Math.max(0, Math.hypot(q[0] - g.f[0], q[1] - g.f[1]))));
             else { const d = [g.f[0] - g.c[0], g.f[1] - g.c[1]], l = Math.hypot(...d) || 1, u = l > .5 ? [d[0] / l, d[1] / l] : [0, -1], e = [g.c[0] + u[0] * g.r, g.c[1] + u[1] * g.r], v = [e[0] - g.f[0], e[1] - g.f[1]], t = ((q[0] - g.f[0]) * v[0] + (q[1] - g.f[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1); g.mid = Math.round(Math.min(.95, Math.max(.05, t)) * 100) / 100; } }
         else { const n = +id.slice(1); if (g.pts[n]) g.pts[n].p = Q; P.grPt = n; } }
     function shpProps() {                                                       // ➡ 오른쪽 = 쌓은 차례 (위에서 아래로 계산 · 누르면 펼쳐져 막대 · 손잡이)
@@ -3206,7 +3207,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             restoreDraft(T.s0, true); P.hist = []; P.redo = []; P.dirty = T.dirty; },
         layerOf: t => { const l = [...P.layers].reverse().find(q => q.type === t); return l ? l.id : null; }
     };
-    window.ppTest = () => P; window.ppTest.pic = L => layerPic(L); window.ppTest.xf = () => xfNow(); window.ppTest.hd = () => shpHandles().map(h => h.h ? h.h.id : h.id); window.ppTest.blThr = () => blThr(); window.ppTest.hdTr = () => shpHandles().map(h => [h.h ? h.h.id : h.id, !!(h.tr && h.tr.length) || !!h.o]);   // 🕹 지금 조절 틀 (tests/t_xform.py)               // 🧪 시험용 (tests/t_padpaint.py · .pic = 레이어 → 저장 그림 주소 · t_padtrace)
+    window.ppTest = () => P; window.ppTest.pic = L => layerPic(L); window.ppTest.xf = () => xfNow(); window.ppTest.hd = () => shpHandles().map(h => h.h ? h.h.id : h.id); window.ppTest.blThr = () => blThr(); window.ppTest.grH = () => { const C = document.getElementById('ppCv').getBoundingClientRect(); return shpHandles().map(h => [h.id || (h.h && h.h.id), [C.left + h.p[0] / P.W * C.width, C.top + h.p[1] / P.H * C.height]]); }; window.ppTest.hdTr = () => shpHandles().map(h => [h.h ? h.h.id : h.id, !!(h.tr && h.tr.length) || !!h.o]);   // 🕹 지금 조절 틀 (tests/t_xform.py)               // 🧪 시험용 (tests/t_padpaint.py · .pic = 레이어 → 저장 그림 주소 · t_padtrace)
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
