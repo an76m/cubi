@@ -467,7 +467,7 @@ function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
 function back(steps, i, q) { for (let j = steps.length - 1; j > i; j--) { const s = steps[j], p = P[s.t]; if (s.on && p && p.bw) q = p.bw(s.v)(q); } return q; }
 /* 거리장 → 고리들 (0 인 경계 · 마칭 스퀘어 → 고리 잇기 → 점 줄이기 (RDP) → 매끈하게) · 좌표 = 도형 좌표 · 칸 밖 = 밖이라 늘 닫혀요 */
-function loops(F, x0, y0, x1, y1, S0) {
+function loops(F, x0, y0, x1, y1, S0, FR) {
   const NX = Math.ceil((x1 - x0) / S0), NY = Math.ceil((y1 - y0) / S0), W = NX + 1, G = new Float32Array(W * (NY + 1));
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const v = F(x0 + i * S0, y0 + j * S0); G[j * W + i] = (i && j && i < NX && j < NY) ? v : Math.max(v, .01); }
   const g = (i, j) => G[j * W + i], segs = [], lp = (A, B, a, b) => { const t = a / (a - b); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; };
@@ -484,14 +484,33 @@ function loops(F, x0, y0, x1, y1, S0) {
   const used = new Uint8Array(segs.length), out = [];
   for (let n = 0; n < segs.length; n++) { if (used[n]) continue; const L = [segs[n][0]]; let c = n;
     while (c != null && !used[c]) { used[c] = 1; const e2 = segs[c][1]; L.push(e2); c = (M.get(key(e2)) || []).find(m => !used[m]); }
-    if (L.length < 4) continue; out.push(simplify(chaikin(simplify(L.slice(0, -1), S0 * .12), 2), S0 * .06)); }
-  return out;
+    if (L.length < 4) continue; out.push(L.slice(0, -1)); }
+  const Fr = FR === undefined ? F : FR, nPt = out.reduce((a, L) => a + L.length, 0) * S0 / 1.6;   // 🔺 모서리 살리기 = 둘레 위로 끌어 붙이고 꺾인 곳은 두 접선이 만나는 점 (성기게 · 곱게 똑같이 각지게 · 도련 12-20 '모서리가 둥글었다 괜찮았다')
+  return out.map(L => Fr && nPt < 24000 ? simplify(sharpen(Fr, L, S0), S0 * .04) : simplify(chaikin(simplify(L, S0 * .12), 2), S0 * .06));
 }
+function sharpen(F, L, S0) {
+  const h = S0 * .2, P = [], N = [], cs = Math.cos(28 * D2R), tx = (a, na, b, nb) => { const det = na[0] * nb[1] - na[1] * nb[0]; if (Math.abs(det) < .15) return null; const ca = na[0] * a[0] + na[1] * a[1], cb = nb[0] * b[0] + nb[1] * b[1]; return [(ca * nb[1] - cb * na[1]) / det, (na[0] * cb - nb[0] * ca) / det]; };
+  for (const q of L) { let x = q[0], y = q[1], gx = 0, gy = 0;
+    for (let it = 0; it < 2; it++) { const f = F(x, y); gx = (F(x + h, y) - F(x - h, y)) / (2 * h); gy = (F(x, y + h) - F(x, y - h)) / (2 * h); const g2 = gx * gx + gy * gy; if (!(g2 > 1e-6) || !isFinite(f)) break; const dx = f * gx / g2, dy = f * gy / g2; if (Math.hypot(dx, dy) > S0) break; x -= dx; y -= dy; }
+    const g = Math.hypot(gx, gy) || 1; P.push([x, y]); N.push([gx / g, gy / g]); }
+  const o = [], fx = [], n = P.length;
+  for (let i = 0; i < n; i++) { const a = P[i], j = (i + 1) % n, b = P[j], na = N[i], nb = N[j], pa = P[(i - 1 + n) % n], npa = N[(i - 1 + n) % n];
+    const Xc = npa[0] * nb[0] + npa[1] * nb[1] < Math.cos(50 * D2R) ? tx(pa, npa, b, nb) : null; o.push(a); fx.push(!!(Xc && Math.hypot(Xc[0] - a[0], Xc[1] - a[1]) < S0 * .15));   // 이미 꼭짓점에 붙은 점 = 그대로
+    if (na[0] * nb[0] + na[1] * nb[1] > cs) continue; const X = tx(a, na, b, nb); if (!X) continue;
+    if (Math.hypot(X[0] - a[0], X[1] - a[1]) < 1.8 * S0 && Math.hypot(X[0] - b[0], X[1] - b[1]) < 1.8 * S0 && Math.abs(F(X[0], X[1])) < S0 * .06) { o.push(X); fx.push(true); } }
+  const q = [o[0]], qf = [fx[0]]; for (let i = 1; i < o.length; i++) { const p = q[q.length - 1]; if (Math.hypot(o[i][0] - p[0], o[i][1] - p[1]) > S0 * .12) { q.push(o[i]); qf.push(fx[i]); } else if (fx[i]) { q[q.length - 1] = o[i]; qf[qf.length - 1] = true; } }
+  while (q.length > 3 && Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) <= S0 * .12) { qf[0] = qf[0] || qf[qf.length - 1]; if (qf[qf.length - 1]) q[0] = q[q.length - 1]; q.pop(); qf.pop(); }   // 끝 점 = 첫 점이면 하나로
+  if (q.length < 3) return L; let A = q, Fx = qf;
+  for (let r = 0; r < 2; r++) { const B = [], Bf = []; for (let i = 0; i < A.length; i++) { const a = A[i], b = A[(i + 1) % A.length], fa = Fx[i], fb = Fx[(i + 1) % A.length];   // 🫧 꺾인 점은 그대로 · 나머지만 부드럽게 (모서리 지키는 차이킨)
+      if (fa) { B.push(a); Bf.push(true); } else { B.push([.75 * a[0] + .25 * b[0], .75 * a[1] + .25 * b[1]]); Bf.push(false); }
+      if (!fb) { B.push([.25 * a[0] + .75 * b[0], .25 * a[1] + .75 * b[1]]); Bf.push(false); } }
+    A = B; Fx = Bf; }
+  return A; }
 /* 여러 색 = 색 번호마다 따로 고리 (다른 색 칸 = 살짝 밖) · 돌려주는 것 = [색 0 고리들, 색 1 고리들, …] */
 function loopsMulti(F, n, x0, y0, x1, y1, S0) {
   const NX = Math.ceil((x1 - x0) / S0), NY = Math.ceil((y1 - y0) / S0), W = NX + 1, V = new Float32Array(W * (NY + 1)), C = new Uint8Array(W * (NY + 1));
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const x = x0 + i * S0, y = y0 + j * S0, v = F(x, y), k = j * W + i; V[k] = v; C[k] = v < S0 * 2 ? Math.min(n - 1, Math.max(0, F.col(x, y, n) | 0)) : 0; }
-  const out = []; for (let c = 0; c < n; c++) { const cache = (x, y) => { const i = Math.round((x - x0) / S0), j = Math.round((y - y0) / S0), k = j * W + i; return C[k] === c ? V[k] : Math.max(V[k], S0 * .5); }; out.push(loops(cache, x0, y0, x1, y1, S0)); }
+  const out = []; for (let c = 0; c < n; c++) { const cache = (x, y) => { const i = Math.round((x - x0) / S0), j = Math.round((y - y0) / S0), k = j * W + i; return C[k] === c ? V[k] : Math.max(V[k], S0 * .5); }, real = (x, y) => { const v = F(x, y); return v < S0 * 2 && Math.min(n - 1, Math.max(0, F.col(x, y, n) | 0)) !== c ? Math.max(v, S0 * .5) : v; }; out.push(loops(cache, x0, y0, x1, y1, S0, real)); }
   return out;
 }
 function simplify(L, tol) { if (L.length < 6) return L; const keep = new Uint8Array(L.length); keep[0] = keep[L.length - 1] = 1; const st = [[0, L.length - 1]];   // RDP (더글러스 · 퍼커)

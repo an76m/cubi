@@ -245,7 +245,7 @@
         const h = items.length === 1 ? items[0] : Object.assign(V0(), { k: 'group', bop: 'none', items, fill: sh.c, grad: null, stroke: null, op: 1 });
         h.sh = sh; return h;
     }
-    let shpFT = 0; const SHP_RF = [];   // 성기게 그린 것 (잠깐 뒤 곱게)
+    let shpFT = 0; const SHP_RF = [], SHP_MS = new WeakMap();   // 곱게 그린 시간 (도형 차례마다)   // 성기게 그린 것 (잠깐 뒤 곱게)
 
     /* 🌈 그라데이션 (도형 단위 sh.gr → 종이 px s.grad) · lin = 시작 a · 끝 b · 반반 mid / rad = 가운데 c · 크기 r · 빛 f · 빛 크기 fr / free = 색 점 여럿 (도련 12-20 '그라데이션 손잡이') */
     const grHex = h => { const n = parseInt(String(h || '#ffffff').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, grMix = (a, b, t) => { const A = grHex(a), B = grHex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -276,9 +276,10 @@
         return out; }
     function shpBlendSync(L) { if (!L || !L.shp) return; L.shapes.forEach((s2, j) => { if (s2.sh && shpHasPrim(s2)) { const m = shpBuild(s2.sh, false); L.shapes[j] = m; if (P.sel === s2) P.sel = m; } }); L.dirtyV = true; P.dirty = true; }
     function shpRegen(rough) {                                                  // 고른 도형을 차례대로 다시 그려요 (끄는 동안 성기게 → 잠깐 뒤 곱게)
-        const s = shpCur(), L = P.cur; if (!s) return; const i = L.shapes.indexOf(s), n = shpBuild(s.sh, rough);
+        const s = shpCur(), L = P.cur; if (!s) return; if (rough && (SHP_MS.get(s.sh) || 999) < 45) rough = false;   // 곱게 그려도 빠른 도형은 끄는 동안에도 곱게 (성김 ↔ 고움이 번갈아 보이지 않게 · 12-20)
+        const i = L.shapes.indexOf(s), t0 = performance.now(), n = shpBuild(s.sh, rough); if (!rough) SHP_MS.set(n.sh, performance.now() - t0);
         L.shapes[i] = n; P.sel = n; L.dirtyV = true; P.dirty = true; if (!rough && shpHasBlend(L)) shpBlendSync(L); renderAll(); drawOv();
-        clearTimeout(shpFT); if (rough) { SHP_RF.push([L, n]); shpFT = setTimeout(() => { const A = SHP_RF.splice(0); A.forEach(([L2, n2]) => { const j = L2.shapes.indexOf(n2); if (j < 0) return; const m = shpBuild(n2.sh, false); L2.shapes[j] = m; if (P.sel === n2) P.sel = m; L2.dirtyV = true; }); [...new Set(A.map(q => q[0]))].forEach(L2 => { if (shpHasBlend(L2)) shpBlendSync(L2); }); P.dirty = true; renderAll(); drawOv(); }, 220); }   // 🐞 다른 도형으로 옮겨 가도 성긴 모양이 남지 않게 모두 곱게 (가는 꼬불 줄이 끊겨 보였어요 · 12-20)
+        if (rough) { clearTimeout(shpFT); SHP_RF.push([L, n]); shpFT = setTimeout(() => { const A = SHP_RF.splice(0); A.forEach(([L2, n2]) => { const j = L2.shapes.indexOf(n2); if (j < 0) return; const t1 = performance.now(), m = shpBuild(n2.sh, false); SHP_MS.set(m.sh, performance.now() - t1); L2.shapes[j] = m; if (P.sel === n2) P.sel = m; L2.dirtyV = true; }); [...new Set(A.map(q => q[0]))].forEach(L2 => { if (shpHasBlend(L2)) shpBlendSync(L2); }); P.dirty = true; renderAll(); drawOv(); }, 220); }   // 🐞 다른 도형으로 옮겨 가도 성긴 모양이 남지 않게 모두 곱게 (가는 꼬불 줄이 끊겨 보였어요 · 12-20)
     }
     function shpLayer() {                                                       // 💠 = 💠 도형 레이어에 (없으면 그때 생겨요)
         if (!shpLy(P.cur)) { const L = [...P.layers].reverse().find(shpLy); if (L) P.cur = L; else { histSt(); P.cur = addLayer('vec', lyName(kitNow()), { [kitNow()]: 1 }); paintLayers(); } }
