@@ -698,7 +698,7 @@ function makePanel(R, L) {
     const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="shp"]'); if (b) b.click(); };
     const fresh = () => { let n = 0; M.nodes.forEach((nd, i) => { const o = list.find(q => q.id === nd.id); if (o) { M.nodes[i] = cp(o); n++; } }); mpWarm(L); commit(); renderPanel(); dirty(); toast(n ? `🔄 도형 ${n}개를 지금 모습으로 다시 가져왔어요` : '🔄 이어진 도형이 없어요 (지웠거나 옮겼어요)'); };
     R.append(card('🔀 모핑', '💠 도형이 다른 도형으로 녹아들어요', ...rows,
-      !list.length ? note('💠 <b>도형</b>에서 모양을 2개 이상 만들어요 (레이어 칸 ＋ 모양 하나 더) · 그다음 왼쪽 <b>🗂️ 그림판 그림 가져오기</b>에서 도형 레이어 · 🔀 모핑으로 가져오거나 여기서 골라요') : null,
+      !list.length ? note('💠 <b>도형</b>에서 모양을 2개 이상 만들어요 (＋ 새 도형) · 그다음 왼쪽 <b>🗂️ 그림판 그림 가져오기</b>에서 도형 레이어 · 🔀 모핑으로 가져오거나 여기서 골라요') : null,
       h('div', { class: 'flex' }, M.nodes.length < 6 && nx ? h('button', { class: 'pill', onclick: () => { M.nodes.push(cp(nx)); mpWarm(L); commit(); renderPanel(); dirty(); } }, '＋ 도형 하나 더') : null, M.nodes.some(n => n.id) ? h('button', { class: 'pill', title: '💠 도형을 고친 뒤 눌러요', onclick: fresh }, '🔄 도형 다시 가져오기') : null, h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: goShp }, '💠 도형 만들러 가기')),
       seg([['pp', '↔ 갔다 오기'], ['loop', '🔁 한 바퀴']], () => M.back, v => { M.back = v; }), seg([['inOut', '부드럽게'], ['lin', '같은 빠르기'], ['pop', '통통']], () => M.ease, v => { M.ease = v; }),
       sl('모양에 머무르기', () => M.hold, v => { M.hold = v; }, 0, .8, .05),
@@ -1449,7 +1449,7 @@ const RECS = (kind, f, dur, say) => [{ c: BT('⏺ 녹화 켜기'), say: say || '
 const MPS = i => IN('#right', '.mprow select', i);   // 🔀 모핑 모양 고르기 (A · B · C …)
 const SHSEL = { ax: 1, k: 1, how: 1 };
 const SHPS = R => { const out = [PMODE('shp', '💠 도형에서 모양을 만들어요'), { c: PPQ('#tbWsR [data-l="shp"]'), say: '＋ 도형 레이어' }]; let col = null, first = true;   // 💠 그림판 도형 차례 그대로 쌓기 (ShapeKit.REC 와 같은 모양 · 12-20)
-  R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: PPQ('#ppLy .pp-lykids.cur [data-shnew]'), say: say || '＋ 모양 하나 더' }); else if (say) out.push({ say }); first = false; col = v; return; }
+  R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: PPQ('#ppOpt [data-shnew]'), say: say || '＋ 새 도형' }); else if (say) out.push({ say }); first = false; col = v; return; }
     out.push({ c: PPQ(`#ppTools [data-shp="${t}"]`), say: say || '' }); if (col) { out.push({ c: PPQ(`#ppProp [data-shcol="${col}"]`), say: '' }); col = null; }
     if (v.mode) out.push({ c: PPQ(`#ppProp .pp-shcard.on [data-shm="${v.mode}"]`), say: '' });
     Object.keys(v).forEach(k => { if (k === 'mode') return; out.push(SHSEL[k] ? { c: PPQ(`#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`), say: '' } : { v: PPQ(`#ppProp .pp-shcard.on input[data-shk="${k}"]`), val: v[k], say: '' }); }); });
@@ -1598,7 +1598,7 @@ const TOURS = [
   { k: 'mbow', d: '💠 도형 둘 (반원 거울 = 나비 · 꽃잎 돌려 찍기 = X) → 🗂️ 🔀 모핑으로 가져오기 · ↔ 갔다 오기 · 부드럽게', s: [
     DUR(2), { c: BG('크림'), say: '' },
     ...SHPS([['new', '#4a7cf0', '💠 모양 1 = 나비'], ['arc', { x: 50, r: 56, span: 180, rot: -90 }, '◔ 반원 (부채꼴 180°)'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 나비'],
-      ['new', '#3dbb7a', '＋ 모양 하나 더 = 도형 2 · 꽃잎'], ['circle', { r: 24 }, '● 꽃잎 하나'], ['scale', { sx: 1, sy: 1.9 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -40 }, '↔ 위로'], ['polarRep', { n: 4, a0: 45 }, '✿ 돌려 찍기 4 장 · 45° = X']]),
+      ['new', '#3dbb7a', '＋ 새 도형 = 도형 2 · 꽃잎'], ['circle', { r: 24 }, '● 꽃잎 하나'], ['scale', { sx: 1, sy: 1.9 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -40 }, '↔ 위로'], ['polarRep', { n: 4, a0: 45 }, '✿ 돌려 찍기 4 장 · 45° = X']]),
     ...MORPHIN('파랑 나비가 초록 꽃잎으로 녹아요'),
     { c: BT('↔ 갔다 오기'), say: '↔ 갔다 오기' }, { c: BT('부드럽게'), say: '' }, { v: ROW('모양에 머무르기'), val: .3, say: '모양마다 잠깐 멈춰요' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 140, say: '크게' },
@@ -1606,8 +1606,8 @@ const TOURS = [
   { k: 'mstar', d: '💠 도형 셋 (원 · 돌린 네모 · 별) → 🔀 모핑 · 🔁 한 바퀴 · 통통', s: [
     DUR(2), { c: BG('크림'), say: '' },
     ...SHPS([['new', '#ffd23f', '💠 모양 1 = 동그라미'], ['circle', { r: 70 }, '● 원'],
-      ['new', '#ff6f7d', '＋ 모양 하나 더 = 마름모'], ['box', { w: 100, h: 100, rr: 8, rot: 45 }, '■ 네모를 45° 돌리면 마름모'],
-      ['new', '#4a7cf0', '＋ 모양 하나 더 = 별'], ['star', { r: 78, ri: .45 }, '★ 별']]),
+      ['new', '#ff6f7d', '＋ 새 도형 = 마름모'], ['box', { w: 100, h: 100, rr: 8, rot: 45 }, '■ 네모를 45° 돌리면 마름모'],
+      ['new', '#4a7cf0', '＋ 새 도형 = 별'], ['star', { r: 78, ri: .45 }, '★ 별']]),
     ...MORPHIN('노랑 → 빨강 → 파랑'),
     { c: BT('🔁 한 바퀴'), say: '🔁 한 바퀴 = 별에서 다시 동그라미로' }, { c: BT('통통'), say: '통통 = 살짝 지나쳤다 돌아와요' }, { v: ROW('모양에 머무르기'), val: .2, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 120, say: '' },
@@ -1615,7 +1615,7 @@ const TOURS = [
   { k: 'mdot', d: '💠 도형 둘 (원 넷 · 세모 넷 = 돌려 찍기 4) → 🔀 모핑 · 하나가 넷으로 녹아도 자리가 같아 또렷해요', s: [
     DUR(2), { c: BG('크림'), say: '' },
     ...SHPS([['new', '#ffd23f', '💠 모양 1 = 땡땡이 넷'], ['circle', { r: 24 }, '● 작은 원'], ['move', { dx: 0, dy: -50 }, '↔ 위로'], ['polarRep', { n: 4, a0: 45 }, '✿ 돌려 찍기 4 · 45° = 네모 자리'],
-      ['new', '#4a7cf0', '＋ 모양 하나 더 = 세모 넷'], ['poly', { n: 3, r: 32, rr: 3 }, '▲ 세모'], ['move', { dx: 0, dy: -50 }, '↔ 같은 자리'], ['polarRep', { n: 4, a0: 45 }, '✿ 같은 돌려 찍기']]),
+      ['new', '#4a7cf0', '＋ 새 도형 = 세모 넷'], ['poly', { n: 3, r: 32, rr: 3 }, '▲ 세모'], ['move', { dx: 0, dy: -50 }, '↔ 같은 자리'], ['polarRep', { n: 4, a0: 45 }, '✿ 같은 돌려 찍기']]),
     ...MORPHIN('땡땡이가 세모로'),
     { c: BT('↔ 갔다 오기'), say: '' }, { c: BT('같은 빠르기'), say: '같은 빠르기' }, { v: ROW('모양에 머무르기'), val: .35, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 150, say: '' },
@@ -1623,8 +1623,8 @@ const TOURS = [
   { k: 'mpin', d: '💠 도형 셋 (부채꼴 돌려 찍기 = 바람개비 · 꽃 5장 · 원) → 🔀 모핑 · 🔁 한 바퀴 · 돌기 녹화 없이 모양만 바뀌어요', s: [
     DUR(2), { c: BG('크림'), say: '' },
     ...SHPS([['new', '#ff6f7d', '💠 모양 1 = 바람개비'], ['arc', { r: 75, span: 90, rot: 45 }, '◔ 부채꼴 90°'], ['polarRep', { n: 4 }, '✿ 돌려 찍기 4 = 바람개비'],
-      ['new', '#ff8a3d', '＋ 모양 하나 더 = 꽃'], ['circle', { r: 22 }, '● 꽃잎'], ['scale', { sx: 1, sy: 1.6 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -40 }, '↔ 위로'], ['polarRep', { n: 5 }, '✿ 5 장'], ['circle', { r: 26 }, '● 가운데 채우기'],
-      ['new', '#ffd23f', '＋ 모양 하나 더 = 동그라미'], ['circle', { r: 60 }, '● 원']]),
+      ['new', '#ff8a3d', '＋ 새 도형 = 꽃'], ['circle', { r: 22 }, '● 꽃잎'], ['scale', { sx: 1, sy: 1.6 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -40 }, '↔ 위로'], ['polarRep', { n: 5 }, '✿ 5 장'], ['circle', { r: 26 }, '● 가운데 채우기'],
+      ['new', '#ffd23f', '＋ 새 도형 = 동그라미'], ['circle', { r: 60 }, '● 원']]),
     ...MORPHIN('빨강 바람개비 → 주황 꽃 → 노랑 동그라미'),
     { c: BT('🔁 한 바퀴'), say: '' }, { c: BT('부드럽게'), say: '' }, { v: ROW('모양에 머무르기'), val: .15, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 130, say: '' },
