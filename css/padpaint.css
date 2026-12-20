@@ -609,12 +609,12 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 #tbWs.tb-paint .pp-shgi > button:hover { border-color: var(--gc); transform: translateY(-1px); }
 #tbWs.tb-paint .pp-shgi > button:active { transform: scale(.94); }
 .pp-shgi > button .pp-ti { width: 28px; height: 28px; }
-.pp-shlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 4px; }
-.pp-shlist > button { display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 5px 2px 4px; cursor: pointer; color: #6b4438; }
+.pp-shlist { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 4px; }   /* 한 줄에 하나 (모양 사이 🔀 섞기 · 12-20) */
+.pp-shlist > button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 4px 8px; cursor: pointer; color: #6b4438; }
 .pp-shlist > button.on { border-color: #ee86ac; background: #fff0f5; }
-.pp-shlist .th { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
-.pp-shlist .th svg { width: 40px; height: 40px; }
-.pp-shlist b { font-size: 11px; } .pp-shlist small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
+.pp-shlist .th { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
+.pp-shlist .th svg { width: 30px; height: 30px; }
+.pp-shlist b { font-size: 12px; } .pp-shlist small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
 .pp-shlist .pp-hint { grid-column: 1 / -1; }
 .pp-shnew { display: flex; gap: 6px; }
 .pp-shnew button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 8px 0; border-radius: 14px; border: 2px dashed #ee86ac; background: #fff; color: #b4537a; cursor: pointer; }
@@ -669,3 +669,11 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shlc i.auto { font: 700 10px/22px inherit; color: #fff; text-align: center; font-style: normal; }   /* ✒️ 선 색 · 진 = 면 색 진하게 (12-20) */
 .pp-shempty { display: block; width: 20px; height: 20px; border: 2px dashed #e7a6c0; border-radius: 6px; }   /* 빈칸 */
 .pp-shlist button.em { border-style: dashed; }
+/* 🔀 모양 사이 섞기 (블렌드 · 12-20) */
+.pp-shlink { margin: 1px 0 1px 16px; padding: 2px 0 2px 12px; border-left: 2px dashed #e5c6d4; display: flex; flex-direction: column; gap: 4px; }
+.pp-shlink.on { border-left: 3px solid #9b7cf2; }
+.pp-shlink .ch { align-self: flex-start; font: inherit; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1.5px dashed #d9b3c5; background: #fff; color: #b48a9b; cursor: pointer; }
+.pp-shlink.on .ch { border: 1.5px solid #9b7cf2; background: #f4efff; color: #7457c9; }
+.pp-shlink .sw { display: inline-block; width: 20px; height: 7px; border-radius: 4px; margin-left: 4px; }
+.pp-shlink .sl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #7457c9; }
+.pp-shlink .sl span { white-space: nowrap; } .pp-shlink .sl input { flex: 1; min-width: 0; accent-color: #9b7cf2; } .pp-shlink .sl b { min-width: 44px; text-align: right; }
