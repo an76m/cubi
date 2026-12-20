@@ -44,42 +44,8 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
     /* ================= 열기 · 닫기 ================= */
-    /* 🐞 기록창 (도련 12-20 '계속 종이가 안 보여 · 기록창을 띄워 복사해서 AI 에게') : 열 때 무슨 일이 있었는지 시간순으로 (판 · 종이 크기 · 배율 · 칸 · 오류)
-       - 들어올 때마다 오른쪽 아래에 떠요 · 📋 복사 = 통째로 · ▾ = 작게 · ✕ = 이번만 닫기 · 버그를 잡으면 뺄 거예요 (시험 = tests/t9.py 가 꺼요 · localStorage mallang-pp-dbg = 0) */
-    const DBG = { t0: 0, L: [], on: false, keep: null };
-    const dbgOn = () => { try { return localStorage.getItem('mallang-pp-dbg') !== '0'; } catch (e) { return true; } };
-    function dbg(msg) { const t = DBG.t0 ? Math.round(performance.now() - DBG.t0) : 0; DBG.L.push(`[${String(t).padStart(5)}ms] ${msg}`); if (DBG.L.length > 400) DBG.L.splice(0, 50); dbgShow(); }
-    const rc = el => { if (!el) return '없음'; const r = el.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}${el.offsetParent === null && getComputedStyle(el).position !== 'fixed' ? ' (숨김)' : ''}`; };
-    function dbgSnap(tag) {
-        try { const st = $('ppStage'), d = $('ppDoc'), cv = $('ppCv'), o = P.o || {}, pa = P.layers.find(l => l.type === 'paper');
-            let pp = '?'; try { if (pa && pa.cv) { const x = pa.cv.getContext('2d').getImageData(Math.floor(P.W / 2), Math.floor(P.H / 2), 1, 1).data; pp = `가운데 색 ${x[0]},${x[1]},${x[2]},${x[3]}`; } } catch (e) { pp = '못 읽음'; }
-            dbg(`📸 ${tag} · 창 ${innerWidth}×${innerHeight} dpr ${devicePixelRatio} ${document.hidden ? '(숨은 탭)' : ''}
-      종류 ${P.kind} · 모드 ${P.mode}${P.mo ? ' (모션 칸)' : ''} · 도구 ${P.tool} · 종이 ${P.W}×${P.H} · base ${+(P.base || 0).toFixed(4)} z ${+(P.z || 0).toFixed(3)} 옮김 ${Math.round(P.px || 0)},${Math.round(P.py || 0)} 돌기 ${P.rot || 0} · 배율 ${+scale().toFixed(4)}
-      판 ppStage ${rc(st)} (client ${st ? st.clientWidth + '×' + st.clientHeight : '-'}) · 종이 ppDoc ${rc(d)} ${d ? `css ${d.style.width}×${d.style.height} ${d.style.transform}` : ''} · ppCv ${cv ? cv.width + '×' + cv.height + ' ' + rc(cv) : '없음'}
-      레이어 ${P.layers.map(l => l.type + (l.shp ? '+도형' : '') + (l.vis ? '' : '(숨김)') + (l === P.cur ? '*' : '')).join(' ')} · 종이 레이어 ${pp}
-      왼쪽 ${rc(o.L)} 도구 ${($('ppTools') || {}).children ? $('ppTools').children.length : '없음'}개 '${(($('ppToolT') || {}).textContent || '').slice(0, 12)}' · 가운데 ${rc(o.C)} · 오른쪽 ${rc(o.R)} 레이어 칸 ${($('ppLy') || {}).children ? $('ppLy').children.length : '없음'}개 · 설정 칸 ${($('ppProp') || {}).children ? $('ppProp').children.length : '없음'}개 · 막대 ${rc($('ppBarX'))} · 모션 ${(document.getElementById('moRoot') || {}).hidden === false ? '보임' : '숨김'}`); }
-        catch (e) { dbg('📸 ' + tag + ' 못 찍음 ' + (e && e.stack || e)); }
-    }
-    function dbgShow() {
-        if (!DBG.on) return; let w = document.getElementById('ppDbg');
-        if (!w) { w = document.createElement('div'); w.id = 'ppDbg'; w.className = 'pp-dbg'; w.innerHTML = `<div class="hd"><b>🐞 도안앱 기록</b><em>종이가 안 보이면 📋 복사해서 AI 에게 보내 주세요</em><button type="button" data-dbg="copy">📋 복사</button><button type="button" data-dbg="mini">▾</button><button type="button" data-dbg="x">✕</button></div><textarea readonly spellcheck="false"></textarea>`; document.body.appendChild(w);
-            w.onclick = e => { const b = e.target.closest('[data-dbg]'); if (!b) return; const k = b.dataset.dbg;
-                if (k === 'x') { DBG.on = false; w.remove(); return; } if (k === 'mini') { w.classList.toggle('mini'); b.textContent = w.classList.contains('mini') ? '▴' : '▾'; return; }
-                const txt = dbgText(), ok = () => { b.textContent = '✅ 복사했어요'; setTimeout(() => { b.textContent = '📋 복사'; }, 1600); }, fb = () => { const ta = w.querySelector('textarea'); ta.value = txt; ta.select(); try { document.execCommand('copy'); ok(); } catch (er) { b.textContent = '글을 골라 복사해요'; } };
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb(); }; }
-        const ta = w.querySelector('textarea'); ta.value = DBG.L.join('\n'); ta.scrollTop = ta.scrollHeight;
-    }
-    const dbgText = () => `🐞 말랑달콤 도안앱 기록 · ${new Date().toLocaleString('ko-KR')} · ${navigator.userAgent}\n` + DBG.L.join('\n');
-    function dbgStart(o) {
-        DBG.t0 = performance.now(); DBG.L = []; DBG.on = dbgOn(); DBG.cap = true; const old = document.getElementById('ppDbg'); if (old) old.remove();
-        if (!DBG.keep) { const ce = console.error, cw = console.warn, txt = a => a.map(v => v && v.stack ? v.stack.split('\n').slice(0, 3).join(' ⟵ ') : typeof v === 'object' ? (() => { try { return JSON.stringify(v).slice(0, 200); } catch (e) { return String(v); } })() : String(v)).join(' ');
-            DBG.keep = { ce, cw, er: e => { if (DBG.cap) dbg(`❌ 오류 ${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}${e.error && e.error.stack ? ' ⟵ ' + e.error.stack.split('\n').slice(1, 3).join(' ⟵ ') : ''}`); }, rj: e => { if (DBG.cap) dbg('❌ 약속 실패 ' + txt([e.reason])); } };
-            console.error = (...a) => { if (DBG.cap) dbg('⚠ console.error ' + txt(a)); ce.apply(console, a); }; console.warn = (...a) => { if (DBG.cap) dbg('⚠ console.warn ' + txt(a)); cw.apply(console, a); };
-            window.addEventListener('error', DBG.keep.er); window.addEventListener('unhandledrejection', DBG.keep.rj); }
-        dbg(`🚪 열기 · 종류 ${o.kind || 'leaf'} · ${o.draft ? `이어서 (모드 ${(o.draft.set || {}).mode} · 레이어 ${(o.draft.layers || []).length} · 종이 ${o.draft.W}×${o.draft.H} · 옮김 ${Math.round((o.draft.set || {}).px || 0)},${Math.round((o.draft.set || {}).py || 0)} z ${(o.draft.set || {}).z})` : '새 종이'} · 💠 ${window.ShapeKit ? '있음' : '없음'} · 🕹 ${window.XForm ? '있음' : '없음'} · 🧻 ${window.PaperView ? '있음' : '없음'}`);
-    }
     function ppOpen(o) {
-        if (P.on) ppClose(); dbgStart(o);                                                  // 🐞 두 번 열려도 막대 · 단축키가 겹치지 않게 (도련 11-14 : 위 막대가 두 벌 → 끼워 보기가 열리자마자 닫혔어요)
+        if (P.on) ppClose();                                                  // 🐞 두 번 열려도 막대 · 단축키가 겹치지 않게 (도련 11-14 : 위 막대가 두 벌 → 끼워 보기가 열리자마자 닫혔어요)
         const TPD = o.kind === 'tape', TKD = o.kind === 'tk' || TPD, PX = TPD ? PXMM_T : PXMM;   // 🧻 떡메 · 🎀 테이프 = 실제 크기(mm)로 (도련 11-14 · 테이프 tkmm = [한 칸 길이, 폭])
         const tkmm = (o.draft && Array.isArray(o.draft.tkmm) && o.draft.tkmm) || o.tkmm || (TPD ? TAPE_MM0 : TK_MM0);
         const SZ = o.kind === 'seal' ? SEAL_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || SEAL_SZ.tall : o.kind === 'paper' ? PAPER_SZ[(o.draft && o.draft.sz) || o.sz || 'tall'] || PAPER_SZ.tall : o.kind === 'piece' ? ['조각', PIECE_PX, PIECE_PX] : null;   // 🏷️ 씰 시트 규격
@@ -89,13 +55,13 @@
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
-        if (o.draft) { buildUI(); dbgSnap('buildUI 뒤'); fit(); restoreDraft(o.draft); dbgSnap('이어서 그린 뒤'); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }
+        if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }
         else {
             const paper = addLayer('paper', '종이', { lock: true, mk: P.kind !== 'tape' || !(o.bg || o.mk) ? paperMk('diary') : Object.assign({ bg: o.bg || '#ffffff' }, o.mk || {}) });   // 🧵 새 종이 기본 = 📒 다이어리 페이지 (도련 12-14 '새 종이 = 기본 종이를 다이어리로' · 속지 · 씰 · 떡메 · 모조지 모두) · 🎀 테이프만 예전 그대로 (띠 색)
             P.cur = paper;   // 처음 = 종이만 (도련 12-15 '쓸지 안 쓸지 모르는 레이어가 미리 채워져 있는 건 별로') · 그리기 시작하면 그 레이어가 생겨요
-            buildUI(); paperPaint(paper); fit(); uiPaintAll('새로'); dbgSnap('새 종이 그린 뒤'); moPre();
+            buildUI(); paperPaint(paper); fit(); uiPaintAll('새로'); moPre();
         }
-        requestAnimationFrame(() => { realSize(true); dbgSnap('첫 화면 (realSize 뒤)'); }); setTimeout(uiHeal, 450); setTimeout(uiHeal, 1500); setTimeout(() => { if (P.on) dbgSnap('3초 뒤'); }, 3000);   // 🛟 칸이 비어 있으면 다시 그려요                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
+        requestAnimationFrame(() => realSize(true)); setTimeout(uiHeal, 450); setTimeout(uiHeal, 1500);   // 🛟 칸이 비어 있으면 다시 그려요                         // 🧻 떡메 · 📃 속지 = 처음엔 실제 크기(100%)로 보여요 (화면에 다 들어가면 · 아니면 맞춤)
         window.addEventListener('resize', rszOn);   // 창 크기 = P.ro (js/paperview.js watch) 가 종이 크기 그대로 document.addEventListener('keydown', onKey);
     }
     const rszOn = () => { if (P.rszPlace) P.rszPlace(); };
@@ -105,11 +71,11 @@
         [modeBtns, paintTools, () => setColor(P.color), renderAll, paintLayers, paintProps].forEach(f => { try { f(); } catch (e) { console.error('🛟 그림판 화면', tag, e); } });
     }
     function uiHeal() {                                                         // 🛟 열고 잠시 뒤 = 도구 · 레이어 칸이 비었으면 다시 (한 번 더 맞추기도)
-        if (!P.on) return; dbgSnap('🛟 살펴보기'); if (P.mo) return; { const R = document.getElementById('moRoot'); if (R && !R.hidden) { R.hidden = true; dbg('🛟 모션 칸이 아닌데 모션이 보여서 숨겼어요'); } } const T = $('ppTools'), Ly = $('ppLy'); if (!T || !Ly) { dbg('🛟 도구 · 레이어 칸이 아예 없어요'); return; }
-        if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); dbg('🛟 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
+        if (!P.on || P.mo) return; { const R = document.getElementById('moRoot'); if (R && !R.hidden) { R.hidden = true; console.warn('🛟 모션 칸이 아닌데 모션이 보여서 숨겼어요'); } } const T = $('ppTools'), Ly = $('ppLy'); if (!T || !Ly) return;
+        if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
     }
     function ppClose() {
-        if (!P.on) return; dbg('🚪 닫기'); DBG.cap = false; P.on = false; { const w = document.getElementById('ppDbg'); if (w) w.remove(); } if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
+        if (!P.on) return; P.on = false; if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
         window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
@@ -248,7 +214,7 @@
        - 좌표 = 종이 짧은 쪽 = 300 칸 (shpU) · 가운데 = 종이 가운데 + ox · oy
        - ✒️ 벡터 모드에서 점을 고쳐도 되지만 💠 에서 차례를 다시 바꾸면 차례대로 새로 그려요 (점 고친 것은 사라져요)
        - 🎓 예시 = 위 막대 예시 보기 (js/padtour.js · ShapeKit.REC) · 시험 tests/t_shape.py */
-    const shpU = () => Math.min(P.W, P.H) / 300, SHP_COLS = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#7fdcc0', '#ff6f7d', '#a8d8ff', '#f7e7c6', '#ffffff', '#6b4438'];
+    const shpU = () => Math.min(P.W, P.H) / 300, SHP_COLS = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#7fdcc0', '#ff6f7d', '#a8d8ff', '#f7e7c6', '#ffffff', '#6b4438', '#8f9a5a', '#f6d6dc'];   // 🌿 올리브 · 🌸 연분홍 (빈티지 꽃 틀 예시 · 12-20)
     const isShp = () => P.mode === 'shp' || P.mode === 'pat', kitNow = () => P.mode === 'pat' ? 'pat' : 'shp';   // 🔲 패턴 = 도형과 같은 틀 (부품 · 레이어만 달라요 · 12-20)
     const shpOf = s => s && s.sh ? s : null, shpLy = L => !!(L && L.type === 'vec' && (kitNow() === 'pat' ? L.pat : L.shp)), shpCur = () => isShp() && P.cur && P.cur.type === 'vec' && P.cur.shapes.includes(P.sel) ? shpOf(P.sel) : null;
     const shpDark = h => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * .65).toString(16).padStart(2, '0')).join(''); };
@@ -760,7 +726,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ================= 보기 (확대 · 손바닥 · 맞춤) ================= */
     function fit() {
-        const st = $('ppStage'); if (!st || !st.clientWidth) { if (DBG.on) dbg(`📐 맞추기 건너뜀 · 판 ${st ? st.clientWidth + '×' + st.clientHeight : '없음'}`); return; }
+        const st = $('ppStage'); if (!st || !st.clientWidth) return;
         PaperView.fit(P, st.clientWidth, st.clientHeight); view(); moSync();   // 🧻 js/paperview.js (모션과 한 벌)
     }
     function view() {
