@@ -610,8 +610,9 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 #tbWs.tb-paint .pp-shgi > button:active { transform: scale(.94); }
 .pp-shgi > button .pp-ti { width: 28px; height: 28px; }
 .pp-shlist { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 4px; }   /* 한 줄에 하나 (모양 사이 🔀 섞기 · 12-20) */
-.pp-shlist > button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 4px 8px; cursor: pointer; color: #6b4438; }
-.pp-shlist > button.on { border-color: #ee86ac; background: #fff0f5; }
+.pp-shrow { position: relative; }
+.pp-shrow > [data-shsel] { width: 100%; padding-right: 64px !important; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 4px 8px; cursor: pointer; color: #6b4438; }
+.pp-shrow > [data-shsel].on { border-color: #ee86ac; background: #fff0f5; }
 .pp-shlist .th { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
 .pp-shlist .th svg { width: 30px; height: 30px; }
 .pp-shlist b { font-size: 12px; } .pp-shlist small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
@@ -680,3 +681,11 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-xselh { margin-left: auto; border: 1.5px solid #f1d3dd; background: #fff; border-radius: 999px; padding: 2px 10px; font: 700 12px/1.4 inherit; color: #8a4b66; cursor: pointer; }
 .pp-xselh.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
 .pp-shcard.gui { border-color: var(--pa-pk, #ee86ac); box-shadow: 0 0 0 2px var(--pa-pk, #ee86ac); }
+
+/* 🎨 기본 색 + 마음대로 (12-21) */
+.pp-colx { position: relative; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; background: conic-gradient(#ff6f7d, #ffd23f, #3dbb7a, #4a7cf0, #9b7cf2, #ff6f7d); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #f1d3dd; }
+.pp-colx input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+.pp-colx span { font-size: 12px; pointer-events: none; filter: drop-shadow(0 0 2px #fff); }
+.pp-shra { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
+.pp-shra button { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #f1d3dd; background: #fff; font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
+.pp-shra button:hover { background: #fff0f5; }
