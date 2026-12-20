@@ -480,6 +480,7 @@
         let col = null, first = true, last = null, cur = null;
         R.s.forEach(([t, v, say, hand]) => {
             if (t === 'new') { if (!first) out.push({ c: '#ppLy .pp-lykids.cur [data-shnew]', say: PT ? '＋ 무늬 하나 더 (레이어 칸 안쪽 줄)' : '＋ 모양 하나 더 (레이어 칸 안쪽 줄)' }); first = false; col = v; return; }
+            if (t === 'grad') { out.push({ c: '#ppProp [data-shg="1"]', say: '🌈 그라데이션 = 시작 색 → 끝 색' }, { c: `#ppProp [data-shg2="${v.c2}"]`, say: '' }); if (v.ga != null) out.push({ v: '#ppProp input[data-shk="ga"]', val: v.ga, say: '' }); return; }   // 🌈 (12-20)
             if (t === 'cols') { v.forEach((c, i) => { if (!i) return; if (i >= 2) out.push({ c: '#ppProp [data-pcadd]', say: i === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: `#ppProp [data-pslot="${i}"]`, say: i === 1 ? `🎨 패턴 색 ${v.length} 가지` : '' }, { c: `#ppProp [data-shcol="${c}"]`, say: '' }); }); return; }
             let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (col) { if (PT) out.push({ c: '#ppProp [data-pslot="0"]', say: '' }); out.push({ c: `#ppProp [data-shcol="${col}"]`, say: '🎨 색을 골라요' }); col = null; } }
             const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;

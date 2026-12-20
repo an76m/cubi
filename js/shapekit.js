@@ -155,10 +155,12 @@ const P = {
     fw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '세로 줄을') y = y + v.A * Math.sin(x * k + ph); if (v.k !== '가로 줄을') x = x + v.A * Math.sin(y * k + ph); return [x, y]; },
     bw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '가로 줄을') x = x - v.A * Math.sin(y * k + ph); if (v.k !== '세로 줄을') y = y - v.A * Math.sin(x * k + ph); return [x, y]; } },
   /* 🔁 되풀이 */
-  polarRep: { cat: '되풀이', lv: '초', n: '돌려찍기', ic: 'M12 12V4 M12 12l7 4 M12 12l-7 4 M12 4h.1 M19 16h.1 M5 16h.1', m: '회전 대칭 · 360° ÷ N 마다 같은 모양 · 꽃 · 바람개비', f: [['n', '몇 개', 2, 36, 1], ['a0', '시작 각도', -180, 180, 1, '°']], d: { n: 5, a0: 0 },
-    op: (F, v) => { const s = TAU / v.n; return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + s / 2) % s + s) % s - s / 2; const r = len(x, y); return F(r * Math.sin(a), -r * Math.cos(a)); }; },
+  polarRep: { cat: '되풀이', lv: '초', n: '돌려찍기', ic: 'M12 12V4 M12 12l7 4 M12 12l-7 4 M12 4h.1 M19 16h.1 M5 16h.1', m: '회전 대칭 · 360° ÷ N 마다 같은 모양 · 꽃 · 바람개비', f: [['n', '몇 개', 2, 36, 1], ['a0', '시작 각도', -180, 180, 1, '°'], ['span', '펼치는 각도', 20, 360, 1, '°']], d: { n: 5, a0: 0, span: 360 },
+    op: (F, v) => { const s = TAU / v.n; if (v.span != null && v.span < 359.5 && v.n > 1) { const st = v.span * D2R / (v.n - 1), h = (v.n - 1) / 2, at = (r, b) => F(r * Math.sin(b), -r * Math.cos(b));   // 🪭 펼치는 각도 = 부채처럼 그 범위에만 고르게 (술 · 부채꽃 · 12-20)
+        return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; const r = len(x, y), i = clamp(Math.round(a / st + h), 0, v.n - 1); let m = 1e9; for (const j of [i - 1, i, i + 1]) if (j >= 0 && j < v.n) m = Math.min(m, at(r, a - (j - h) * st)); return m; }; }
+      return (x, y) => { let a = Math.atan2(x, -y) - v.a0 * D2R; a = ((a + s / 2) % s + s) % s - s / 2; const r = len(x, y); return F(r * Math.sin(a), -r * Math.cos(a)); }; },
     hd: v => { const a = (v.a0 - 90 + 360 / v.n) * D2R; return [{ id: 'n', p: [80 * Math.cos(a), 80 * Math.sin(a)], o: [0, 0], c: 'g', lab: '360° ÷ ' + v.n, set: (v, q) => { let d = Math.atan2(q[1], q[0]) / D2R + 90 - v.a0; d = ((d % 360) + 360) % 360; v.n = clamp(Math.round(360 / Math.max(d, 10)), 2, 36); } }]; },
-    gd: v => { const o = []; for (let i = 0; i < v.n; i++) { const a = (v.a0 - 90 + i * 360 / v.n) * D2R; o.push([[0, 0], [100 * Math.cos(a), 100 * Math.sin(a)]]); } return o; } },
+    gd: v => { const o = [], fan = v.span != null && v.span < 359.5 && v.n > 1; for (let i = 0; i < v.n; i++) { const a = (v.a0 - 90 + (fan ? (i - (v.n - 1) / 2) * v.span / (v.n - 1) : i * 360 / v.n)) * D2R; o.push([[0, 0], [100 * Math.cos(a), 100 * Math.sin(a)]]); } return o; } },
   mirror: { cat: '되풀이', lv: '초', n: '거울', ic: 'M12 3v18 M9 7L4 17h5z M15 7l5 10h-5z', m: '선대칭 · x → |x| · 반쪽만 만들면 반대쪽이 따라와요', sel: [['ax', '거울 방향', ['좌우', '위아래', '둘 다']]], f: [['o', '거울 자리', -100, 100, 1]], d: { ax: '좌우', o: 0 },
     op: (F, v) => (x, y) => F(v.ax !== '위아래' ? v.o + Math.abs(x - v.o) : x, v.ax !== '좌우' ? v.o + Math.abs(y - v.o) : y),
     gd: v => [v.ax !== '위아래' ? [[v.o, -140], [v.o, 140]] : [], v.ax !== '좌우' ? [[-140, v.o], [140, v.o]] : []] },
@@ -408,7 +410,7 @@ function mazeSegs(W, H, s, seed) {                                 // 깊이 우
 }
 /* 서랍 · 도형 / 패턴 어디에 (kit = 'shp' 도형만 · 'pat' 패턴만 · 'both' 둘 다 · pcat = 패턴 서랍 이름) */
 [['circle', '조각'], ['box', '조각'], ['poly', '조각'], ['star', '조각'], ['arc', '조각'], ['bar', '조각'], ['move', '조각'], ['rotate', '조각'], ['scale', '조각'], ['polarRep', '조각'], ['mirror', '조각'], ['jitter', '마무리'], ['swave', '마무리'], ['offset', '마무리'], ['outline', '마무리']].forEach(([k, c]) => { P[k].kit = 'both'; P[k].pcat = c; });
-['voronoi', 'delaunay', 'stripes', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; });
+['voronoi', 'delaunay', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; }); P.stripes.kit = 'both'; P.stripes.pcat = '무늬'; P.stripes.cat = '바꾸기';   // ║ 줄무늬 = 도형에도 (모양 안쪽만 띠 · 봉오리 가로줄 · 12-20)
 P.wallpaper.kit = 'pat'; P.wallpaper.cat = '칸'; P.wallpaper.tile = 1; P.gridRep.kit = 'pat'; P.gridRep.cat = '칸'; P.gridRep.n = '몇 개만'; P.jitter.cat = '바꾸기';
 P.voronoi.op0 = P.voronoi.op; P.voronoi.op = (F, v) => { const g = P.voronoi.op0(F, v), rr = rand(v.seed * 7919), Q = []; for (let i = 0; i < v.n; i++) Q.push([(rr() * 2 - 1) * v.R, (rr() * 2 - 1) * v.R]); return (x, y) => { const d = g(x, y); let b = 0, bd = 1e9; Q.forEach((q, n) => { const e = len(x - q[0], y - q[1]); if (e < bd) { bd = e; b = n; } }); WIN = [hh(b, 9), b, 0]; return d; }; };   // 🎨 보로노이 칸마다 색
 const kitOf = (p, kit) => (p.kit || 'shp') === kit || p.kit === 'both';
@@ -498,6 +500,16 @@ const REC = [
     ['new', '#3dbb7a'], ['circle', { r: 8 }, '● 잎'], ['scale', { sx: 1, sy: 2.6 }, '⤢ 길쭉하게'], ['rotate', { a: 40 }, '⟳ 비스듬히'], ['move', { dx: 16, dy: 34 }, '↔ 오른쪽에'], ['bezier', { x0: 0, y0: 74, x1: 2, y1: 30, x2: 14, y2: -10, x3: 31, y3: -44, t0: 4, t1: 3 }, '〰 베지어 = 휜 줄기 · 점을 끌어요', ['p0', 'p3', 'p1', 'p2']], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 · 줄기가 둘'],
     ['new', '#ffffff'], ['circle', { r: 6 }, '● 꽃잎 하나'], ['scale', { sx: 1, sy: 2.2 }, '⤢ 길쭉하게'], ['move', { dx: 0, dy: -14 }, '↔ 위로'], ['polarRep', { n: 10 }, '✿ 돌려 찍기 10 장 = 데이지'], ['move', { dx: 31, dy: -50 }, '↔ 줄기 끝으로'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 데이지 두 송이'],
     ['new', '#ffd23f'], ['circle', { x: 31, y: -50, r: 7 }, '● 꽃 가운데'], ['mirror', { ax: '좌우' }, '⇋ 거울']] },
+  { k: 'fanflower', e: '🪭', n: '부채꽃', lv: 2, d: '부채꼴 반원 + 🌈 그라데이션 · 흰 줄 = 막대를 🪭 펼치는 각도로 돌려찍기 · 잎 = 원 둘 ∩ 겹친 곳 → 거울', s: [
+    ['new', '#3dbb7a'], ['circle', { x: -15, r: 26 }, '● 잎 = 원 둘'], ['circle', { x: 15, r: 26, mode: '∩ 겹친 곳' }, '∩ 겹친 곳 = 뾰족한 잎'], ['rotate', { a: 60 }, '⟳ 비스듬히'], ['move', { dx: 30, dy: 60 }, '↔ 오른쪽 아래'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 두 장'], ['bar', { y: 45, l: 110, t: 4, a: 90 }, '━ 줄기'], ['circle', { y: -8, r: 17 }, '● 꽃받침'],
+    ['new', '#8fb4d4', '＋ 모양 하나 더 = 부채'], ['arc', { y: -20, r: 62, span: 180, rot: 0 }, '◔ 부채꼴 180° = 반원'], ['grad', { c2: '#9b7cf2', ga: 90 }],
+    ['new', '#ffffff', '＋ 모양 하나 더 = 흰 줄'], ['bar', { l: 54, t: 1.6, a: 90 }, '━ 가는 막대'], ['move', { dx: 0, dy: -30 }, '↔ 위로'], ['polarRep', { n: 9, span: 150 }, '🪭 돌려찍기 · 펼치는 각도 150° = 부채처럼'], ['move', { dx: 0, dy: -20 }, '↔ 부채 가운데로']] },
+  { k: 'stripebud', e: '🧅', n: '줄무늬 봉오리', lv: 2, d: '원 + 세모 말랑 = 봉오리 (🌈 그라데이션) · 같은 봉오리에 ║ 줄무늬 = 띠만 남아요 · 위에 부채꼴 왕관 + 펼친 술', s: [
+    ['new', '#3dbb7a'], ['circle', { x: -18, r: 32 }, '● 잎 = 원 둘'], ['circle', { x: 18, r: 32, mode: '∩ 겹친 곳' }, '∩ 겹친 곳 = 뾰족한 잎'], ['rotate', { a: 70 }, '⟳ 비스듬히'], ['move', { dx: 34, dy: 62 }, '↔ 오른쪽 아래'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 잎 두 장'], ['bar', { y: 45, l: 110, t: 4, a: 90 }, '━ 줄기'],
+    ['new', '#9b7cf2', '＋ 모양 하나 더 = 봉오리'], ['circle', { y: -12, r: 32 }, '● 원'], ['poly', { y: 16, n: 3, r: 30, rot: 180, sk: 10 }, '▼ 세모 · 🫧 말랑 = 물방울'], ['grad', { c2: '#4a7cf0', ga: 90 }],
+    ['new', '#a8d8ff', '＋ 모양 하나 더 = 봉오리 줄'], ['circle', { y: -12, r: 32 }, '● 같은 봉오리'], ['poly', { y: 16, n: 3, r: 30, rot: 180, sk: 10 }, ''], ['stripes', { p: 9, w: 4, a: 90 }, '║ 줄무늬 = 모양 안쪽만 가로 띠'],
+    ['new', '#ffd23f', '＋ 모양 하나 더 = 왕관'], ['arc', { y: -44, r: 46, span: 180, rot: 0 }, '◔ 반원'], ['grad', { c2: '#f39a7a', ga: 90 }],
+    ['new', '#ffffff', '＋ 모양 하나 더 = 술'], ['bar', { l: 40, t: 1.4, a: 90 }, '━ 가는 막대'], ['move', { dx: 0, dy: -22 }, ''], ['polarRep', { n: 11, span: 160 }, '🪭 펼치는 각도 160°'], ['move', { dx: 0, dy: -44 }, '']] },
   { k: 'berry', kit: 'pat', e: '🍓', n: '딸기 + 민트 줄무늬', lv: 2, d: '바탕 줄무늬 한 장 · 딸기 = 몸통 · 잎 · 씨를 🎨 조각 색으로 한 조각에 (색마다 따로 그려 겹쳐요) → 돌기 다르게 → 고르게 뿌리기', s: [
     ['new', '#d4f0e2'], ['fill', {}, '▦ 종이 가득 한 장'], ['stripes', { p: 46, w: 18, a: 0 }, '║ 세로 줄무늬 = 민트 띠'],
     ['new', '#f7a8cc'], ['circle', { y: 5, r: 15 }, '● 딸기 아래 = 동그랗게'], ['box', { y: -5, w: 36, h: 20, rr: 10, sk: 8 }, '■ 위는 넓게 · 🫧 말랑하게 붙여요'], ['cols', ['#f7a8cc', '#7fdcc0', '#ffffff']],
