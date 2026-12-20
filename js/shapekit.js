@@ -36,11 +36,13 @@ const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); let y0 = 1e9
 /* ◉ 네모 모서리마다 둥글게 = 꼭짓점 넷 → 둘레 점 (모서리 = 두 변을 c% 만큼 이은 2차 곡선 · 100% = 변 가운데까지 → 마름모가 꽃잎) */
 function boxPin(v, c) { const geo = v => { const sx = c === 1 || c === 2 ? 1 : -1, sy = c >= 2 ? 1 : -1, m = Math.min(v.w, v.h) / 2; return { A: [sx * v.w / 2, sy * v.h / 2], u: [sx * Math.SQRT1_2, sy * Math.SQRT1_2], m }; };   // ◉ 네모 모서리 핀 = 모서리 바깥 대각선 위 · 안쪽으로 당기면 그 모서리만 둥글게 (c1 ~ c4 % · 서로 안 겹쳐요 · 도련 12-21)
   const { A, u, m } = geo(v), d = 30 - (v['c' + (c + 1)] || 0) / 100 * 22, [X, Y] = rotP(A[0] + u[0] * d, A[1] + u[1] * d, (v.rot || 0) * D2R);
-  return { id: 'c' + (c + 1), k: ['c' + (c + 1)], p: [v.x + X, v.y + Y], c: 'p', lab: ['왼위', '오른위', '오른아래', '왼아래'][c], set: (v, q) => { const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), t = 30 - ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]); v['c' + (c + 1)] = clamp(Math.round(t / 22 * 100), 0, 100); } }; }
-function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], R = [v.c1, v.c2, v.c3, v.c4].map(c => (c || 0) / 100), out = [];
-  for (let i = 0; i < 4; i++) { const P0 = V[(i + 3) % 4], P1 = V[i], P2 = V[(i + 1) % 4], l0 = len(P0[0] - P1[0], P0[1] - P1[1]), l1 = len(P2[0] - P1[0], P2[1] - P1[1]), d = R[i] * Math.min(l0, l1) / 2;
+  return { id: 'c' + (c + 1), k: ['c' + (c + 1)], p: [v.x + X, v.y + Y], c: 'p', lab: ['왼위', '오른위', '오른아래', '왼아래'][c], set: (v, q) => { if (v.rr > 0) { const m0 = Math.min(v.w, v.h) / 2 || 1, pc = Math.min(100, Math.round(v.rr / m0 * 100)); ['c1', 'c2', 'c3', 'c4'].forEach(k => { v[k] = Math.max(v[k] || 0, pc); }); v.rr = 0; }   // 핀을 잡으면 모두 둥글게 → 모서리마다 값으로 옮기고 0 (모양은 그대로 · 도련 12-21)
+    const G = geo(v), [lx, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R), t = 30 - ((lx - G.A[0]) * G.u[0] + (ly - G.A[1]) * G.u[1]); v['c' + (c + 1)] = clamp(Math.round(t / 22 * 100), 0, 100); } }; }
+function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [v.w / 2, v.h / 2], [-v.w / 2, v.h / 2]], R = [v.c1, v.c2, v.c3, v.c4].map(c => (c || 0) / 100), rr = v.rr || 0, out = [];
+  for (let i = 0; i < 4; i++) { const P0 = V[(i + 3) % 4], P1 = V[i], P2 = V[(i + 1) % 4], l0 = len(P0[0] - P1[0], P0[1] - P1[1]), l1 = len(P2[0] - P1[0], P2[1] - P1[1]), d = Math.max(R[i] * Math.min(l0, l1) / 2, Math.min(rr, Math.min(l0, l1) / 2));   // 모서리 = 모두 둥글게 (rr) 와 그 모서리 핀 중 큰 쪽 (핀을 밖으로 빼도 갑자기 다 둥글어지지 않게 · 도련 12-21)
     if (d < .01) { out.push(P1); continue; } const A = [P1[0] + (P0[0] - P1[0]) / l0 * d, P1[1] + (P0[1] - P1[1]) / l0 * d], B = [P1[0] + (P2[0] - P1[0]) / l1 * d, P1[1] + (P2[1] - P1[1]) / l1 * d];
-    for (let k = 0; k <= 20; k++) { const t = k / 20, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * P1[0] + t * t * B[0], u * u * A[1] + 2 * u * t * P1[1] + t * t * B[1]]); } }
+    const C = [A[0] + B[0] - P1[0], A[1] + B[1] - P1[1]], a0 = Math.atan2(A[1] - C[1], A[0] - C[0]); let a1 = Math.atan2(B[1] - C[1], B[0] - C[0]); while (a1 - a0 > Math.PI) a1 -= 2 * Math.PI; while (a1 - a0 < -Math.PI) a1 += 2 * Math.PI;   // 네모 모서리 = 참 원호 (모두 둥글게 막대와 똑같은 모양)
+    for (let k = 0; k <= 20; k++) { const t = a0 + (a1 - a0) * k / 20; out.push([C[0] + d * Math.cos(t), C[1] + d * Math.sin(t)]); } }
   return out; }
 /* 🧮 선분이 많을 때 (L-시스템 · 들로네) = 칸마다 가까운 선분만 (멀면 칸 크기만큼 = 바깥) */
 function segGrid(S, pad) {
@@ -614,7 +616,7 @@ const ellR = (B, th) => { const a = Math.max(4, B.w / 2), b = Math.max(4, B.h / 
 const nearK = (base, per, ref) => base + Math.round((ref - base) / per) * per;
 const GHD_polar = (v, B, h0) => GHD.polar0(v, B, h0);
 const GHD = {
-  box: (v, B, h0) => h0.concat(mk('rr', ['rr'], LW(v, 0, -v.h / 2 + Math.min(v.rr, v.h / 2) * .8), 'p', '모두 둥글게', (v, q) => { const [, ly] = LI(v, q); v.rr = clamp(r2((ly + v.h / 2) / .8), 0, 80); })),   // 위 변 가운데를 아래로 당기면 네 모서리 다
+  box: (v, B, h0) => h0.concat(mk('rr', ['rr'], LW(v, 0, -v.h / 2 + Math.min(v.rr, v.h / 2) * .8), 'p', '모두 둥글게', (v, q) => { const [, ly] = LI(v, q); v.rr = clamp(r2((ly + v.h / 2) / .8), 0, 80); v.c1 = v.c2 = v.c3 = v.c4 = 0; })),   // 모두 둥글게를 잡으면 = 모서리마다 값은 0 으로   // 위 변 가운데를 아래로 당기면 네 모서리 다
   poly: (v, B, h0) => { const a1 = (v.rot - 90 + 360 / v.n) * D2R, d = Math.max(4, v.r - v.rr * 1.5); return h0.concat(mk('rr', ['rr'], [v.x + d * Math.cos(a1), v.y + d * Math.sin(a1)], 'p', '둥글게', (v, q) => { v.rr = clamp(r2((v.r - len(q[0] - v.x, q[1] - v.y)) / 1.5), 0, 40); }, '모양')); },
   star: (v, B, h0) => { const a1 = (v.rot - 90 + 360 / v.n) * D2R, d = v.r - v.rr * v.r * .03; h0.forEach(h => { if (h.id === 'ri') h.g = '모양'; }); return h0.concat(hA(v, 'rot', v.r + 22, '돌리기', -90), mk('rr', ['rr'], [v.x + d * Math.cos(a1), v.y + d * Math.sin(a1)], 'p', '둥글게', (v, q) => { v.rr = clamp(r2((v.r - len(q[0] - v.x, q[1] - v.y)) / (v.r * .03), .5), 0, 20); }, '모양')); },
   arc: (v, B, h0) => { const a = (v.rot - 90) * D2R; const dr = Math.max(v.ri, 16); return h0.concat(mk('ri', ['ri'], [v.x + dr * Math.cos(a), v.y + dr * Math.sin(a)], 'p', '구멍', (v, q) => { const d = len(q[0] - v.x, q[1] - v.y); v.ri = d < 18 ? 0 : clamp(r2(d), 0, Math.min(140, v.r - 2)); }), hA(v, 'rot', v.r + 22, '돌리기', -90)); },

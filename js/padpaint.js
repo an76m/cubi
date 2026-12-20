@@ -454,7 +454,9 @@
         x.font = `800 ${10 * k}px Jua, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c25d88'; [[0, '끄기'], [10, '10'], [20, '20'], [BL_MAX, '부드럽게']].forEach(([m, t]) => { const P2 = at(m), d = [P2[0] - c[0], P2[1] - c[1]], l = Math.hypot(...d) || 1; x.fillText(t, P2[0] + d[0] / l * 20 * k, P2[1] + d[1] / l * 20 * k); }); x.textAlign = 'start';
         x.strokeStyle = 'rgba(238,134,172,.5)'; x.lineWidth = 1.5 * k; x.setLineDash([2 * k, 4 * k]); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); x.setLineDash([]);
         const dr = P.drag && P.drag.bl, r = (dr ? 11 : 9) * k; x.fillStyle = '#ff8fb8'; x.strokeStyle = '#fff'; x.lineWidth = 2.6 * k; x.beginPath(); x.arc(bead[0], bead[1], r, 0, 7); x.fill(); x.stroke();
-        x.font = `800 ${11 * k}px Jua, sans-serif`; const t = '섞기 ' + (n ? blLab(n) : '끄기'), tx = bead[0] + r + 4 * k, w = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(tx - 2 * k, bead[1] - 8 * k, w + 4 * k, 16 * k); x.fillStyle = '#8a4b66'; x.fillText(t, tx, bead[1]); x.restore(); }
+        x.font = `700 ${12 * k}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif`; const t = '섞기 ' + (n ? blLab(n) : '끄기'), tx = bead[0] + r + 4 * k, w = x.measureText(t).width; lbDraw(x, t, tx, bead[1], w, k); x.restore(); }
+    function lbDraw(x, t, tx, ty, w, k) { x.save(); x.shadowColor = 'rgba(120,60,90,.22)'; x.shadowBlur = 4 * k; x.shadowOffsetY = 1 * k; x.fillStyle = '#fff'; const h = 18 * k, r = 6 * k, X = tx - 5 * k, Y = ty - h / 2, W = w + 10 * k;   // 🏷 이름표 = 흰 알약 + 진한 글씨 (또렷하게 · 12-21)
+        x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + h, r); x.arcTo(X + W, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.fill(); x.restore(); x.fillStyle = '#3d1f30'; x.textBaseline = 'middle'; x.fillText(t, tx, ty); }
     function blSet(p) { const T = blThr(); if (!T) return; let a = Math.atan2(p.x - T.c[0], -(p.y - T.c[1])) * 180 / Math.PI; a = (a % 360 + 360) % 360; if (a > 300) a = a > 330 ? 0 : 300; const n = Math.round(a / 300 * BL_MAX);   // 고리를 돌리면 = 장 수 (한 칸 = 10°)
         if (n === (P.blOpen.bln || 0)) return; if (n) P.blOpen.bln = n; else delete P.blOpen.bln; clearTimeout(blT); blT = setTimeout(() => { shpBlendSync(T.L); renderAll(); drawOv(); }, 90); drawOv(); }
     function shpDown(p) {                                                       // ✋ 종이 = 손잡이 끌기 · 도형 고르기 · 끌어 옮기기
@@ -487,12 +489,12 @@
         const Hs = shpHandles(); x.setLineDash([4 * k, 4 * k]); x.lineWidth = 1.5 * k;
         Hs.forEach(h => { if (!h.tr) return; x.save(); x.globalAlpha = .55; x.strokeStyle = h.c; x.lineWidth = 2 * k; x.setLineDash([3 * k, 5 * k]); h.tr.forEach((L, n) => { if (n) x.setLineDash([]); x.beginPath(); L.forEach((q, j) => j ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); }); x.restore(); });   // 🕹 점이 다니는 길 (고리 · 눈금 · 점선 길)
         Hs.forEach(h => { if (!h.o) return; x.strokeStyle = h.c; x.beginPath(); x.moveTo(h.o[0], h.o[1]); x.lineTo(h.p[0], h.p[1]); x.stroke(); });
-        x.setLineDash([]); x.font = `800 ${11 * k}px Jua, sans-serif`; x.textBaseline = 'middle';
+        x.setLineDash([]); x.font = `700 ${12 * k}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif`; x.textBaseline = 'middle';   // 또렷한 글꼴 (도련 12-21 '글씨가 잘 안 보여')
         const LB = [];
         Hs.forEach(h => { const dr = P.drag && P.drag.h && P.drag.h.lab === h.lab && P.drag.h.k === h.k, r = (h.k === 'st' ? 7 : 6) * k * (dr ? 1.3 : 1);
             x.fillStyle = h.c; x.strokeStyle = '#fff'; x.lineWidth = 2.4 * k; x.beginPath(); if (h.k === 'gs' || h.sq) x.rect(h.p[0] - r, h.p[1] - r, r * 2, r * 2); else x.arc(h.p[0], h.p[1], r, 0, Math.PI * 2); x.fill(); x.stroke();
             if (h.lab) { const t = h.lab + (dr && h.val ? ' ' + h.val : ''),   /* 값은 끄는 동안만 (글자끼리 덜 겹치게 · 12-21) */ tx = h.p[0] + r + 4 * k, w = x.measureText(t).width; let ty = h.p[1]; for (let n = 0; n < 8 && LB.some(b => tx < b[0] + b[2] && b[0] < tx + w && Math.abs(ty - b[1]) < 15 * k); n++) ty += 15 * k; LB.push([tx, ty, w]);   // 이름표끼리 겹치면 아래로
-                x.fillStyle = 'rgba(255,255,255,.88)'; x.fillRect(tx - 2 * k, ty - 8 * k, w + 4 * k, 16 * k); x.fillStyle = '#8a4b66'; x.fillText(t, tx, ty); } });
+                lbDraw(x, t, tx, ty, w, k); } });
         x.restore();
     }
     /* 🎓 예시 보기가 쓰는 손잡이 자리 (js/padtour.js · 종이 비율 0 ~ 1) : id = 펼친 단계 손잡이 · vals = 이 값이면 어디 (끌 곳) */
