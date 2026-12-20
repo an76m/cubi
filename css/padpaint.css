@@ -645,9 +645,6 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shsub { font-size: 11px; font-weight: 800; color: #a07f8b; }
 .pp-shsel button.on { background: #fff0f5 !important; border-color: #ee86ac !important; color: #b4537a; }
 #tbWs.tb-paint .pp-shsl, .pp-shsl { grid-template-columns: 84px 1fr 40px; white-space: nowrap; }
-.pp-shfoot { display: flex; gap: 6px; margin-top: 2px; }
-.pp-shfoot button { flex: 1; font: inherit; font-size: 11px; font-weight: 800; padding: 5px 0; border-radius: 10px; border: 1.5px solid #e6dbf7; background: #f8f4ff; color: #6a4fa8; cursor: pointer; }
-.pp-shfoot [data-shrs] { border-color: #f1d3dd; background: #fff; color: #a07f8b; }
 .pp-shcol { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .pp-shcol i { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
 .pp-shcol i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
@@ -682,5 +679,4 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-xsel button.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
 .pp-xselh { margin-left: auto; border: 1.5px solid #f1d3dd; background: #fff; border-radius: 999px; padding: 2px 10px; font: 700 12px/1.4 inherit; color: #8a4b66; cursor: pointer; }
 .pp-xselh.on { background: var(--pa-pick, #fff0a8); border-color: var(--pa-pk, #e7c24f); }
-.pp-shhg { margin: 2px 0 8px; }
 .pp-shcard.gui { border-color: var(--pa-pk, #ee86ac); box-shadow: 0 0 0 2px var(--pa-pk, #ee86ac); }
