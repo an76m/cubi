@@ -62,10 +62,11 @@
     const SHV = {};
     function shpView(k) {
         if (SHV[k] != null) return SHV[k]; const K = window.ShapeKit, R = K && K.REC.find(r => 'shp-' + r.k === k); if (!R) return '';
-        const G = []; let g = null, last = null;
-        R.s.forEach(([t, v]) => { if (t === 'new') { g = { c: v, steps: [] }; G.push(g); return; } if (t === 'set') { Object.assign(last.v, v); return; } const st = K.newStep(t, g.steps.some(q => K.P[q.t].prim)); Object.assign(st.v, v); g.steps.push(st); last = st; });
-        const d = G.map(g => { K.fixModes(g.steps); const F = K.compile(g.steps); if (!F) return ''; const L = K.loops(F, -150, -150, 150, 150, 3.2);
-            return `<path fill="${g.c}" fill-rule="evenodd" stroke="${g.c === '#ffffff' ? '#d8c3cc' : 'none'}" stroke-width="2" d="${L.map(l => 'M' + l.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('')}"/>`; }).join('');
+        const G = []; let g = null, last = null; Object.assign(K.CTX, { x0: -150, y0: -150, x1: 150, y1: 150 });   // 🔲 패턴 = 미리보기 칸이 종이
+        R.s.forEach(([t, v]) => { if (t === 'new') { g = { c: v, steps: [], cols: null }; G.push(g); return; } if (t === 'cols') { g.cols = v; return; } if (t === 'set') { Object.assign(last.v, v); return; } const st = K.newStep(t, g.steps.some(q => K.P[q.t].prim)); Object.assign(st.v, v); g.steps.push(st); last = st; });
+        const pd = Ls => 'M' + Ls.map(l => l.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('M'), ph = (c, Ls) => Ls.length ? `<path fill="${c}" fill-rule="evenodd" stroke="${c === '#ffffff' ? '#d8c3cc' : 'none'}" stroke-width="2" d="${pd(Ls)}"/>` : '';
+        const d = G.map(g => { K.fixModes(g.steps); const F = K.compile(g.steps); if (!F) return ''; if (g.cols && g.cols.length > 1 && F.col) return K.loopsMulti(F, g.cols.length, -150, -150, 150, 150, 3.2).map((Ls, i) => ph(g.cols[i], Ls)).join('');
+            return ph(g.c, K.loops(F, -150, -150, 150, 150, 3.2)); }).join('');
         return SHV[k] = `<svg width="104" height="104" viewBox="-150 -150 300 300">${d}</svg>`;
     }
     window.PT_VIEW = { get: k => String(k).startsWith('shp-') ? shpView(k) : V[k] || '', keys: () => Object.keys(V) };
