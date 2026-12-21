@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모션 만들기 화면 재기 (임시)</title>
+<link rel="stylesheet" href="../css/ppui.css"><link rel="stylesheet" href="../css/motion.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff3f6}#host{position:absolute;inset:0}#bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;background:#fff;border:2px solid #f1a7c2;border-radius:999px;padding:8px 14px;font:800 14px sans-serif;color:#a63d68;white-space:nowrap}#bar button{margin-left:8px;font:700 13px sans-serif;border:1.5px solid #f1a7c2;border-radius:10px;background:#fff;color:#a63d68;padding:5px 9px}</style></head><body><div id="host"></div><div id="bar"><span id="m">준비 중…</span><button id="q">그만</button></div>
+<script>const ANIM_FPS = 15, ANIM_MAX = 2;</script><script src="../js/shapekit.js"></script><script src="../js/paperview.js"></script><script src="../js/xform.js"></script><script src="engine.js"></script>
+<script>
+const $ = i => document.getElementById(i), wait = ms => new Promise(r => setTimeout(r, ms)), done = t => parent.postMessage({ tmo: 1, text: t }, location.origin), N = { A: 'A 지금', B: 'B 중복 없앰', M: 'M 기억하기', C: 'C SVG' };
+let stop = false; $('q').onclick = () => { stop = true; done(''); };
+const fps = s => new Promise(r => { let n = 0, a = performance.now(), l = a, w = 0; (function f() { const q = performance.now(); w = Math.max(w, q - l); l = q; n++; if (q - a >= s * 1000) r([n / ((q - a) / 1000), w]); else requestAnimationFrame(f); })(); });
+(async () => { const o = ['[만들기 화면] 1초에 바꾼 화면 / 가장 늦은 한 장'];
+  try {
+    const st = await (await fetch('st.json?t=' + Date.now(), { cache: 'no-store' })).json(), L = ['bear', 'magic', 'jelly', 'l1', 'l5'].map(k => st.find(x => x.k === k)); moBoot($('host')); const M = __mo;
+    const fx = document.createElement('canvas').getContext('2d'); o.push('  캔버스 흐림 (ctx.filter) : ' + ('filter' in fx ? '있음' : '없음 = 지금 방식의 빛 · 그림자가 번지지 않아요'));
+    for (const x of L) moApp.render(x.P, 0, 64, 512); await wait(500); let i = 0;
+    for (const x of L) { const r = []; const ms = L.indexOf(x) % 2 ? ['C', 'M', 'B', 'A'] : ['A', 'B', 'M', 'C'];
+      for (const m of ms) { if (stop) return; $('m').textContent = `🎬 ${++i} / ${L.length * 4} · ${x.n} · ${N[m]}`; window.__MODE = m; document.querySelectorAll('.zz').forEach(e => e.remove()); M.loadProject(JSON.parse(JSON.stringify(x.P))); const cv = document.querySelector('#cv'); cv.style.visibility = m === 'C' ? 'hidden' : '';
+        if (m === 'C') { const d = document.createElement('div'); d.className = 'zz'; d.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; d.innerHTML = x.svg; d.firstChild.style.cssText = 'width:100%;height:100%;display:block;overflow:hidden'; cv.after(d); }
+        await wait(m === 'M' ? 5000 : 1200); const [f, w] = await fps(3); r[ 'ABMC'.indexOf(m) ] = `${m} ${Math.round(f)} / ${Math.round(w)}ms`; }
+      // 끌 때 = 한 번 옮길 때마다 다시 그리는 시간
+      const t = {}; for (const m of ['A', 'M']) { window.__MODE = m; M.S.play = false; const P = JSON.parse(JSON.stringify(x.P)), c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true }), a = []; for (let q = 0; q < 9; q++) { P.layers[0].x += 1; await wait(20); const s = performance.now(); g.drawImage(moApp.render(P, .5, 512), 0, 0); g.getImageData(0, 0, 1, 1); a.push(performance.now() - s); } a.sort((p, q) => p - q); t[m] = Math.round(a[4]); } M.S.play = true;
+      o.push(`  ${x.n} : ${r.join(' · ')} · 고칠 때 한 번 A ${t.A}ms → M ${t.M}ms`); }
+  } catch (e) { o.push('  ❌ ' + (e && e.message || e)); }
+  if (!stop) done(o.join('\n'));
+})();
+</script></body></html>
