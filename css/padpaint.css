@@ -358,6 +358,23 @@
     .pp-qa button { width: 36px; height: 36px; font-size: 16px; }
 }
 
+/* 🪞 필터 창 (도련 12-22 · js/padpaint.js fltPop · js/envfx.js) */
+.pp-flt { width: 330px; max-height: 84vh; left: 12px; right: auto; top: 84px; z-index: 995; }
+.pp-flt-b { padding: 10px; overflow-y: auto; display: grid; gap: 10px; -webkit-overflow-scrolling: touch; }
+.pp-flt-to { font-size: 13px; color: #8a6a76; }
+.pp-flt-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pp-flt-g button { border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; padding: 3px 3px 5px; font: inherit; font-size: 12px; line-height: 1.2; color: #6b4438; cursor: pointer; }
+.pp-flt-g button.on { border-color: #e86a97; background: #ffe3ec; color: #b4326a; }
+.pp-flt-g canvas { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; background: #fff8ee; margin-bottom: 3px; }
+.pp-flt-g .no { display: grid; place-items: center; }
+.pp-flt label.sl { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-size: 13px; color: #6b4438; }
+.pp-flt label.sl input { width: 100%; accent-color: #e86a97; height: 26px; }
+.pp-flt-r { display: flex; gap: 6px; }
+.pp-flt-r button { flex: 1; min-height: 38px; border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; font: inherit; font-size: 13px; color: #6b4438; cursor: pointer; }
+.pp-flt-r button.on { background: #e86a97; border-color: #e86a97; color: #fff; }
+.pp-fk { position: absolute; z-index: 6; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .94); border: 2px solid #e86a97; color: #b4326a; font: 700 13px/1 Jua, sans-serif; box-shadow: 0 2px 8px rgba(90, 50, 60, .35); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pp-fk.ln::before { content: ''; position: absolute; right: 100%; width: 90px; border-top: 2px dashed #e86a97; }
+@media (max-width: 700px) { .pp-flt { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 60vh; } }
 /* ✋ 떠 있는 막대 · 창 옮기기 (도련 11-20 · js/padpaint.js flWire · .pp-pop-h) */
 .pp-grip { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; font-size: 15px; line-height: 1; color: #b08a96; cursor: grab; user-select: none; touch-action: none; border-right: 1.5px dashed #f1d3dd; margin-right: 2px; }
 .pp-grip small { font-size: 8.5px; font-weight: 800; color: #b08a96; margin-top: 2px; white-space: nowrap; }

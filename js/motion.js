@@ -1248,13 +1248,13 @@ function tick(now) {
    - 새 기능이 그림을 바꾸는데 S.P 에 안 적히면 꼭 dirty() 를 불러요 (붓 칠하기처럼) */
 const MEM = { cv: [], has: [], sig: '', old: false };
 const playT = () => S.play ? Math.floor(S.t * FPS + 1e-6) / FPS : S.t;   // ▶ 재생 = 저장과 같게 1초 FPS 장으로 끊어서
-const memSig = () => JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(-40) : v);   // 긴 그림 글은 길이 + 끝만
+const memSig = () => (window.moApp && moApp.postKey ? moApp.postKey() : '') + JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(-40) : v);   // 긴 그림 글은 길이 + 끝만
 function memFree() { cvFree(...MEM.cv); MEM.cv = []; MEM.has = []; MEM.sig = ''; LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); S.dirty = true; }
 function scene(same) {
   const rec = S.recLive || (drag && /rec$/.test(drag.k)), sig = S.play && !rec ? memSig() : ''; if (!same || !sig || sig !== MEM.sig) { MEM.has = []; MEM.sig = sig; if (LKC.size > S.P.layers.length + 4) { LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); } }
   const f = Math.floor(S.t * FPS + 1e-6); MEM.old = !!(sig && MEM.has[f]);
   if (MEM.old) { CX.setTransform(1, 0, 0, 1, 0, 0); CX.globalAlpha = 1; CX.globalCompositeOperation = 'source-over'; CX.clearRect(0, 0, W, W); CX.drawImage(MEM.cv[f], 0, 0); return; }
-  renderScene(CX, playT(), W, true); if (!sig || !same) return;
+  renderScene(CX, playT(), W, true); if (window.moApp && moApp.post) moApp.post(CX, CV, playT() / S.P.dur); if (!sig || !same) return;   // 🪞 post = 그림판 필터 (js/padpaint.js)
   let c = MEM.cv[f]; if (!c) { c = MEM.cv[f] = document.createElement('canvas'); c.width = c.height = W; } const x = c.getContext('2d'); x.clearRect(0, 0, W, W); x.drawImage(CV, 0, 0); MEM.has[f] = true;
 }
 function draw(same) { scene(same); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
@@ -1461,6 +1461,7 @@ window.moApp = {                                                               /
     const off = cx != null, full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size && !off ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;   // cx · cy = 그 자리를 가운데로 (🔍 도안완료 = 닿는 곳만 잘라 굽기 · 12-16)
     const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
     if (c0 !== c) { const q = full * (ws || W) / W, f = full / W; c.getContext('2d').drawImage(c0, (off ? cx * f : full / 2) - q / 2, (off ? cy * f : full / 2) - q / 2, q, q, 0, 0, size, size); } return c; },
+  dirty() { dirty(); },   // 🪞 필터가 바뀌었어요 = 다시 그리기
   svg(p, o) { return vecOut(p, o || {}); },   // 🪶 단순한 모션 = 길 + 움직임 글 (js/padpaint.js 도안완료) · 안 되면 null
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
