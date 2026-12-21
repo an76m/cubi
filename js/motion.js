@@ -1354,6 +1354,45 @@ function appFit() {                                                            /
   B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
   if (!APPV.ready) appInit(); else appView0();
 }
+/* 🪶 단순한 모션 = 가벼운 SVG (도련 12-21 '모든 데이터는 사용자 구글드라이브에 저장 · 용량을 작게') : 🔀 모핑 · ✏️ 선 그림 · 🌈 멈춘 그라데이션만 있을 때 → 길 (path) + 움직임 글
+   - 하나라도 있으면 null (= 장면 띠로) : 도트 · 붓 · 가져온 그림 · 알갱이 · 글자 (기기마다 글꼴이 달라요) · 그림자 · 빛 · 표면 효과 · 흐림 · 밝기 · 채도 · 색 · 칸 · 섞는 법 · 클리핑 · 복제 · 모양 그라데이션
+     (아이패드 사파리 = SVG 도트가 흐리고 · 알갱이가 깜박이고 · 필터가 느려요 · 도련이 눈으로 확인)
+   - 움직임 = 1초 15장 끊어서 (CSS @keyframes step-end · 모핑 길 = SMIL discrete) · 장면 띠와 같은 장면
+   - o.r = 하얀 테두리 두께 (모션 세상 px) · o.c 색 → edge (맨 아래에 까는 테두리) · o.still = 그 장면 하나만 (맞는지 견줄 때) → { css, defs, art, edge, n } */
+function vecOut(p, o) {
+  let P = null; try { P = typeof p === 'string' ? JSON.parse(p) : p; } catch (e) { } if (!P || !P.layers) return null; const vis = P.layers.filter(L => L.vis); if (!vis.length) return null;
+  const no = L => { const k = L.look, F = L.flt || {}; return !['vector', 'morph', 'grad'].includes(L.type) || L.clip || (k.blend && k.blend !== 'source-over') || k.shadow.on || k.glow.on || k.fx.some(e => !e.off) || (L.scat && L.scat.n > 1) || Object.keys(FKP).some(q => (L.keys[q] || []).length || (F[q] != null && F[q] !== FKP[q][1])) || (L.type === 'grad' && L.gr.n) || (L.type === 'morph' && (!window.ShapeKit || !L.mp || !L.mp.nodes.length || L.mp.nodes.some(n => n.sh.gr))) || (L.type === 'vector' && !L.vec.strokes.length); };
+  if (vis.some(no)) return null;
+  const keep = S.P; S.P = P; try {
+    const D = P.dur, N = Math.max(1, Math.round(D * FPS)), T = i => i / FPS, st = o.still, mid = Math.floor(N * .55), at = st == null ? mid : st, css = [], defs = [], pre = o.id || 'v'; let uid = 0, edge = '', art = '';
+    const id = () => pre + (uid++).toString(36), n1 = v => +(+v).toFixed(1), n2 = v => +(+v).toFixed(2), n3 = v => +(+v).toFixed(3), all = f => Array.from({ length: N }, (_, i) => f(i)), one = v => v.every(q => q === v[0]);
+    const kf = (prop, v) => { if (st != null || one(v)) return { st: `${prop}:${v[at]}` }; let s = '', l = null; v.forEach((q, i) => { if (q !== l) s += `${n2(100 * i / N)}%{${prop}:${q}}`; l = q; }); const k = id(); css.push(`@keyframes ${k}{${s}to{${prop}:${l}}}`); return { an: `${k} ${n3(D)}s step-end infinite`, st: `${prop}:${v[at]}` }; };   // 기본 모습 = 가운데 장면 (첫 장면이 비어도 떼는 창 · 미리보기에 보여요)
+    const sty = (...a) => { a = a.filter(Boolean); const s = a.map(k => k.st), n = a.filter(k => k.an).map(k => k.an); if (n.length) s.push('animation:' + n.join(',')); return s.length ? ` style="${s.join(';')}"` : ''; };
+    const smil = (attr, v) => { if (st != null || one(v)) return ''; const V = [], K = []; let l = null; v.forEach((q, i) => { if (q !== l) { V.push(q); K.push(+(i / N).toFixed(4)); } l = q; }); return `<animate attributeName="${attr}" dur="${n3(D)}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${K.join(';')}" values="${V.join(';')}"/>`; };
+    const pen = () => { let s = '', X = 0, Y = 0; const q = v => Math.round(v * 10), w = v => (v / 10) + ''; return { m(x, y) { X = q(x); Y = q(y); s += `M${w(X)} ${w(Y)}`; }, l(x, y) { const a = q(x), b = q(y); if (a !== X || b !== Y) s += `l${w(a - X)} ${w(b - Y)}`; X = a; Y = b; }, c(x1, y1, x, y) { const a = q(x), b = q(y); s += `q${w(q(x1) - X)} ${w(q(y1) - Y)} ${w(a - X)} ${w(b - Y)}`; X = a; Y = b; }, z(x, y) { s += 'z'; X = q(x); Y = q(y); }, get d() { return s.replace(/ -/g, '-').replace(/(^|[^\d])0\./g, '$1.'); } }; };   // 앞 점에서 얼마나 (글이 짧아요)
+    const strokeD = s => { const g = pen(), p = s.p, m = p.length / 2; g.m(p[0], p[1]); if (m < 2) { g.l(p[0] + .1, p[1]); return g.d; } if (m === 2) g.l(p[2], p[3]); else { for (let i = 1; i < m - 1; i++) g.c(p[i * 2], p[i * 2 + 1], (p[i * 2] + p[i * 2 + 2]) / 2, (p[i * 2 + 1] + p[i * 2 + 3]) / 2); g.l(p[m * 2 - 2], p[m * 2 - 1]); if (s.z) g.z(p[0], p[1]); } return g.d; };
+    const MD = new Map(), morphD = (A, B, k) => { const key = JSON.stringify([A.sh, B.sh]) + k; if (MD.has(key)) return MD.get(key); const K = window.ShapeKit, u = k / MPN, FA = mpField(A.sh), FB = mpField(B.sh), F = u <= 0 ? FA : u >= 1 ? FB : (x, y) => FA(x, y) * (1 - u) + FB(x, y) * u, g = pen(); K.loops(F, -230, -230, 230, 230, 2.6).forEach(l => { l.forEach((q, i) => i ? g.l(q[0], q[1]) : g.m(q[0], q[1])); if (l.length) g.z(l[0][0], l[0][1]); }); MD.set(key, g.d); return g.d; };   // = mpFrame 과 같은 길
+    const RJ = ' stroke-linecap="round" stroke-linejoin="round"';
+    for (const L of vis) {
+      const PS = all(i => pose(L, T(i))), on = all(i => T(i) >= L.t0 - 1e-6 && T(i) <= L.t1 + 1e-6 && PS[i].o > 0 && PS[i].s > 0), ow = L.look.outline.on ? L.look.outline.w : 0, oc = L.look.outline.c, r = o.r || 0;
+      if ((ow || r) && PS.some((p, i) => on[i] && (p.s < .05 || Math.abs(p.sx / (p.sy || 1e-6)) > 1.15 || Math.abs(p.sx / (p.sy || 1e-6)) < .87))) return null;   // 찌그러지면 테두리도 찌그러져요 → 장면 띠로
+      const wide = q => all(i => n1(2 * q / Math.max(.05, PS[i].s * Math.sqrt(Math.abs(PS[i].sx * PS[i].sy)))));   // 크기가 바뀌어도 테두리 두께는 그대로
+      const body = (q, col) => { const W2 = q ? wide(q) : null, sw = w => W2 ? kf('stroke-width', W2.map(v => n1(v + w))) : { st: `stroke-width:${n1(w)}` };   // q = 두껍게 (테두리) · 색 하나로
+        if (L.type === 'grad') { const G = L.gr, w = G.w, h = G.h; let f = col; if (!q) { const k = id(), sp = Array.from({ length: 13 }, (_, i) => `<stop offset="${n3(i / 12)}" stop-color="${rampAt(G.cols, i / 12)}"/>`).join(''), a = G.ang * RAD, R = (Math.abs(Math.cos(a)) * w + Math.abs(Math.sin(a)) * h) / 2; defs.push(G.kind === 'radial' ? `<radialGradient id="${k}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${Math.max(w, h) / 2}">${sp}</radialGradient>` : `<linearGradient id="${k}" gradientUnits="userSpaceOnUse" x1="${n1(-Math.cos(a) * R)}" y1="${n1(-Math.sin(a) * R)}" x2="${n1(Math.cos(a) * R)}" y2="${n1(Math.sin(a) * R)}">${sp}</linearGradient>`); f = `url(#${k})`; } return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(G.r, w / 2, h / 2)}" fill="${f}"${q ? ` stroke="${col}"${RJ}` + sty(sw(0)) : ''}/>`; }
+        if (L.type === 'morph') { const M = all(i => { const [A, B, k] = L.mp.nodes.length < 2 ? [L.mp.nodes[0], L.mp.nodes[0], 0] : mpAt(L, T(i)), u = k / MPN, fl = n => n.sh.fl || 'fill', lc = n => n.sh.lc || mpDark(n.sh.c); return { d: morphD(A, B, k), c: mpMix(A.sh.c, B.sh.c, u), fa: n2((1 - u) * (fl(A) !== 'line') + u * (fl(B) !== 'line')), la: n2((1 - u) * (fl(A) !== 'fill') + u * (fl(B) !== 'fill')), lc: mpMix(lc(A), lc(B), u), lw: n2((A.sh.lw || 2) * (1 - u) + (B.sh.lw || 2) * u) }; }), F = M.some(m => m.fa > .01), Ln = M.some(m => m.la > .01), d = M.map(m => m.d), an = smil('d', d);
+          if (q) return `<path d="${d[at]}" fill="${F ? col : 'none'}" stroke="${col}"${RJ}${sty(kf('stroke-width', M.map((m, i) => n1(W2[i] + (m.la > .01 ? m.lw : 0)))))}>${an}</path>`;
+          return (F ? `<path d="${d[at]}" fill="${M[at].c}"${sty(one(M.map(m => m.fa)) && M[0].fa === 1 ? null : kf('fill-opacity', M.map(m => m.fa)))}>${an}${smil('fill', M.map(m => m.c))}</path>` : '') + (Ln ? `<path d="${d[at]}" fill="none" stroke="${M[at].lc}"${RJ}${sty(kf('stroke-width', M.map(m => m.lw)), kf('stroke-opacity', M.map(m => m.la)))}>${an}${smil('stroke', M.map(m => m.lc))}</path>` : ''); }
+        const ST = L.vec.strokes, len = ST.map(s => { const c = strokeLen(s); return c[c.length - 1] || .01; }), tot = len.reduce((a, b) => a + b, 0) || 1; let run = 0;
+        return ST.map((s, i) => { const from = run; run += len[i]; const f = PS.map(p => clamp(L.vec.seq ? (p.dr * tot - from) / len[i] : p.dr, 0, 1)), d = strokeD(s), full = f.every(v => v >= 1), hid = f.some(v => v <= 0) ? kf('visibility', f.map(v => v > 0 ? 'visible' : 'hidden')) : null, fo = f.map(v => n2(clamp((v - .8) / .2, 0, 1))); let R = '';
+          if (s.f && s.z && s.p.length > 4) R += `<path d="${d}" fill="${q ? col : s.f}"${full ? '' : sty(q ? kf('visibility', fo.map(v => v > .03 ? 'visible' : 'hidden')) : kf('fill-opacity', fo))}/>`;
+          if (s.w > 0 || q) R += `<path d="${d}" fill="none" stroke="${q ? col : s.c}"${RJ}${full ? '' : ' pathLength="1" stroke-dasharray="1 1"'}${sty(sw(s.w), full ? null : kf('stroke-dashoffset', f.map(v => n3(1 - v))), hid)}/>`; return R; }).join(''); };
+      const tf = kf('transform', PS.map(p => `translate(${n1(p.x)}px,${n1(p.y)}px) rotate(${n1(p.r)}deg) scale(${n3(p.s * p.sx)},${n3(p.s * p.sy)})`)), sh = f => { const v = PS.map((p, i) => on[i] && f(p) ? 'visible' : 'hidden'); return v.every(q => q === 'visible') ? null : kf('visibility', v); };
+      if (r) edge += `<g${sty(tf, sh(p => p.o > .03))}>${body(r + ow, o.c || '#fff')}</g>`;
+      const op = PS.map(p => n2(clamp(p.o, 0, 1))); art += `<g${sty(one(op) && op[0] === 1 ? null : kf('opacity', op), sh(() => true))}><g${sty(tf)}>${ow ? body(ow, oc) : ''}${body(0)}</g></g>`;
+    }
+    return { css: css.join(''), defs: defs.join(''), art, edge, n: N, dur: D };
+  } finally { S.P = keep; }
+}
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   morph(nodes) { const L = NEW.morph(nodes); add2(L); mpWarm(L); },   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
@@ -1377,6 +1416,7 @@ window.moApp = {                                                               /
     const off = cx != null, full = ws && ws < W ? Math.min(4096, Math.round(size * W / ws)) : size, c0 = full === size && !off ? c : document.createElement('canvas'); if (c0 !== c) c0.width = c0.height = full;   // cx · cy = 그 자리를 가운데로 (🔍 도안완료 = 닿는 곳만 잘라 굽기 · 12-16)
     const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
     if (c0 !== c) { const q = full * (ws || W) / W, f = full / W; c.getContext('2d').drawImage(c0, (off ? cx * f : full / 2) - q / 2, (off ? cy * f : full / 2) - q / 2, q, q, 0, 0, size, size); } return c; },
+  svg(p, o) { return vecOut(p, o || {}); },   // 🪶 단순한 모션 = 길 + 움직임 글 (js/padpaint.js 도안완료) · 안 되면 null
   info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로

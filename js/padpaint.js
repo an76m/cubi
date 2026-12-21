@@ -2585,7 +2585,15 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const c = mkCv(x1 - x0 + 1, y1 - y0 + 1); c.getContext('2d').drawImage(art, -x0, -y0);
         const pad = SEAL_R + 2; return Object.assign(cvUrl(sealCut(c).c, PIECE_K), { vb: [x0 - pad, y0 - pad, x1 - x0 + 1 + pad * 2, y1 - y0 + 1 + pad * 2] });
     }
+    /* 🎬 조각도 움직이는 동안 닿는 곳까지 (도련 12-21 · 씰은 재고 있었는데 조각만 가운데 장면으로 칸을 정해서 밖으로 나가면 잘렸어요) : 칸 (vb) · 크기 (wh) · 그림 (cv) 을 같이 넓혀요 */
+    async function pieceGrow(one) {
+        const pad = SEAL_R + 2, v = one.vb; let a = [v[0] + pad, v[1] + pad, v[0] + v[2] - pad, v[1] + v[3] - pad], up = false;
+        for (const l of P.layers) { if (!l.vis) continue; const m = l.type === 'mo' ? await moRect(l) : l.type === 'css' || l.type === 'svg' ? await animBox(l) : null; if (!m) continue; const b = [Math.min(a[0], m[0]), Math.min(a[1], m[1]), Math.max(a[2], m[2]), Math.max(a[3], m[3])].map((q, i) => i < 2 ? Math.floor(q) : Math.ceil(q)); if (b.some((q, i) => Math.abs(q - a[i]) > .5)) { a = b; up = true; } }
+        if (!up) return; const n = [a[0] - pad, a[1] - pad, a[2] - a[0] + pad * 2, a[3] - a[1] + pad * 2], k = one.cv.width / v[2], c = mkCv(Math.max(1, Math.round(n[2] * k)), Math.max(1, Math.round(n[3] * k)));
+        c.getContext('2d').drawImage(one.cv, (v[0] - n[0]) * k, (v[1] - n[1]) * k); one.vb = n; one.cv = c; one.wh = [c.width, c.height];
+    }
     async function pieceBest(one) {                                            // 🧩 조각 하나 = 그림 · svg 중 가볍게 (그리던 판이 있을 때만)
+        await pieceGrow(one).catch(e => console.warn('🎬 조각 칸', e));
         const img = await cvBest(one.cv); let b = null; try { b = await artSvg({ vb: one.vb, out: one.wh, seal: true }); } catch (e) { console.warn('✨ 조각 svg', e); }
         return pickBest(img, b);
     }
@@ -2598,7 +2606,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         commitFloat(); penEnd();
         if (P.pcs.length >= 4) { if (window.showMsg) showMsg('🧩 조각은 4개까지 담을 수 있어요.<br><span style="font-size:12px;color:#777;">✅ 완성을 눌러 도안으로 저장해요.</span>'); return; }
         const one = pieceOne(); if (!one) { say('🧩 먼저 조각을 그려 주세요'); return; }
-        P.pcs.push(Object.assign({}, one, { u: await pieceBest(one), cv: undefined, vb: undefined }));   // 🗜 담을 때 가장 작게 (그림 · svg 중 · 그림 판은 임시보관(IndexedDB)에 못 넣어서 글로만)
+        const u = await pieceBest(one); P.pcs.push(Object.assign({}, one, { u, cv: undefined, vb: undefined }));   // 🗜 담을 때 가장 작게 (그림 · svg 중 · 그림 판은 임시보관(IndexedDB)에 못 넣어서 글로만)
         delete P.pcs[P.pcs.length - 1].cv;
         P.layers = P.layers.filter(l => l.type === 'paper'); P.cur = P.layers[0]; P.hist = []; P.redo = [];   // 담은 조각은 판에서 비워요 (↶ 로 되살리면 두 번 담겨요)
         P.dirty = true; renderAll(); paintLayers(); paintProps(); pcPaint();
@@ -2801,7 +2809,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const lo = 192; let wb = null;                                          // 1) 작게 그려서 닿는 곳 찾기 (모션 세상 512 = 종이 긴 쪽)
         for (let i = 0; i < n; i++) { const b = alphaBox(A.render(L.mo, dur * i / n, lo, 512)); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }
         if (!wb) return null;
-        const q = 512 / lo, cx = (wb[0] + wb[2]) / 2 * q, cy = (wb[1] + wb[3]) / 2 * q, ws = Math.min(1024, Math.max(wb[2] - wb[0], wb[3] - wb[1]) * q + 8), cs = ws / k;   // 칸 = 닿는 곳을 감싼 정사각 (모션 세상 ws 칸 · 종이 cs px)
+        const q = 512 / lo, cx = (wb[0] + wb[2]) / 2 * q, cy = (wb[1] + wb[3]) / 2 * q, ws = Math.min(1024, Math.max(wb[2] - wb[0], wb[3] - wb[1]) * q + 20), cs = ws / k;   // + 20 = 작게 잰 만큼 (한 칸 2.7 × 두 칸씩) 넉넉히 (예전 8 = 끝이 잘리고 옆 칸이 비쳤어요 · 12-21)   // 칸 = 닿는 곳을 감싼 정사각 (모션 세상 ws 칸 · 종이 cs px)
         const fs0 = Math.max(48, Math.min(Math.round(cs), 320, Math.floor(Math.sqrt(STRIP_PX / n)))), fs1 = Math.floor(16000 / n), fs = fs1 >= fs0 * .75 ? Math.max(Math.min(48, fs0), Math.min(fs0, fs1)) : fs0, G = stripGrid(n, fs, fs), st = mkCv(fs * G.cols, fs * G.rows), sx = st.getContext('2d'); let box = null;
         for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, ws, cx, cy); sx.drawImage(c, (i % G.cols) * fs, Math.floor(i / G.cols) * fs); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
         if (!box) return null;
@@ -2819,7 +2827,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const a = imgBakeInfo(c), k = [IMGS.LOSSY, IMGS.QUANT_MAX]; let b = a; try { IMGS.LOSSY = MO_Q; IMGS.QUANT_MAX = -1; b = imgBakeInfo(c); } finally { [IMGS.LOSSY, IMGS.QUANT_MAX] = k; }
         return b.url.length < a.url.length ? b.url : a.url;
     }
-    async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs; return [x + B.box[0] * k, y + B.box[1] * k, x + B.box[2] * k, y + B.box[3] * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
+    async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs, m = 2; return [x + (B.box[0] - m) * k, y + (B.box[1] - m) * k, x + (B.box[2] + m) * k, y + (B.box[3] + m) * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
     async function layerSvg(L, D, K) {
         if (L.type === 'vec') { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text && window.CB) K.push(await CB.faceCss('Jua', r.text)); return r.s; }
         if (L.type === 'svg') { const s = SB.build(L, P.W, P.H, await SB.fontsOf(L)); if (SB.hasAnim(L)) D.anim = true; if (/<fe(Turbulence|DisplacementMap|DiffuseLighting|SpecularLighting|ConvolveMatrix)/.test(s)) D.heavy = true; return s.replace(/^<svg /, '<svg x="0" y="0" '); }
@@ -2888,9 +2896,21 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         }
         const xs = new XMLSerializer(); return [...root.childNodes].map(n => xs.serializeToString(n)).join('').replace(/ xmlns(:xlink)?="[^"]*"/g, '');
     }
+    /* 🪶 단순한 모션 = SVG 글로 (도련 12-21 용량) : js/motion.js moApp.svg 가 되는 것만 · 세 장면을 장면 띠 모습과 견줘서 다르면 안 써요 → { art, edge } (종이 자리로 옮긴 글) · 안 되면 null */
+    async function moVec(L, E, D, K) {
+        moFit(L); const A = await moEngine(); if (!A || !A.svg) return null; const k = 512 / Math.max(P.W, P.H), r = E ? E.r * k : 0, id = 'w' + L.id + Math.random().toString(36).slice(2, 5) + '_', V = A.svg(L.mo, { r, c: E && E.c, id }); if (!V || V.n < 2) return null;
+        const Q = 200, pic = async (n, s) => { const c = mkCv(Q, Q), x = c.getContext('2d'); x.fillStyle = '#7f9fbf'; x.fillRect(0, 0, Q, Q); for (const q of s) if (q) x.drawImage(q, 0, 0, Q, Q); return x.getImageData(0, 0, Q, Q).data; };
+        for (const n of [0, Math.floor(V.n * .4), Math.floor(V.n * .75)]) {
+            const s = A.svg(L.mo, { r, c: E && E.c, id, still: n }), im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('mo svg')); i.src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><style>${s.css}</style><defs>${s.defs}</defs>${s.edge}${s.art}</svg>`); }), 6000);
+            const f = A.render(L.mo, n / ANIM_FPS, 512), a = await pic(n, [im]), b = await pic(n, [r ? edgeOf(f, 0, 0, 512, 512, r, E.c, false, 1) : null, f]); let bad = 0, ink = 1;
+            for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); if (Math.abs(b[i] - 127) + Math.abs(b[i + 1] - 159) + Math.abs(b[i + 2] - 191) > 12) ink++; if (d > 150) bad++; }
+            if (bad / ink > .02 && bad > 12) { console.warn('🪶 모션 svg = 모습이 달라서 장면 띠로', n, bad, ink); return null; }
+        }
+        const g = s => s && `<g transform="translate(${P.W / 2} ${P.H / 2}) scale(${+(1 / k).toFixed(5)}) translate(-256 -256)">${s}</g>`; K.push(V.css); if (V.defs) D.defs.push(V.defs); return { art: g(V.art), edge: g(V.edge) };
+    }
     async function edgeArt(parts, MOV, LIVE, D, K, vb, E) {                     // → 그림 svg 글 전체 (테두리 포함 · 필터 없음) · 못 하면 null (그대로 필터)
         const [vx, vy, vw, vh] = vb, mv = new Map(MOV.map(m => [m.i, m])), lv = new Set(LIVE);
-        const liveB = (await Promise.all(LIVE.map(i => borderCopy(parts[i], E).catch(() => '')))).join('');   // ✏️ 움직이는 CSS · SVG 층 테두리 = 그 층의 일부로 (같이 움직여요 · 맨 아래에 모아서)
+        const liveB = (await Promise.all(LIVE.map(i => D.moE && D.moE[i] != null ? D.moE[i] : borderCopy(parts[i], E).catch(() => '')))).join('');   // ✏️ 움직이는 CSS · SVG 층 테두리 = 그 층의 일부로 (같이 움직여요 · 맨 아래에 모아서)
         if (!MOV.length) {                                                      // 🌀 CSS · SVG 움직임만 = 안 움직이는 층 테두리 한 장 + 움직이는 층 테두리 (같이 움직여요) → 그 위에 그림 그대로
             const still = parts.filter((p, i) => !lv.has(i)); let base = '';
             if (still.length) { const sc = Math.min(2, 2048 / Math.max(vw, vh, 1)), W = Math.max(1, Math.round(vw * sc)), H = Math.max(1, Math.round(vh * sc)), c = await svgCv(still.join(''), D, K, vb, W, H); base = `<image x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" href="${await cvBest(edgeOf(c, 0, 0, W, H, E.r, E.c, E.sh, sc))}"/>`; }
@@ -2916,13 +2936,24 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const id = 'edg' + Math.random().toString(36).slice(2, 7);
         return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${G.cols * W}" height="${G.rows * H}" href="${await cvMo(strip)}" style="${stripAnim(K, id, N, G.cols, W, H, dur)}"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
-    async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
+    /* 🪶 모션이 단순하면 SVG 로 만든 것과 장면 띠로 만든 것 가운데 작은 것 (아주 작으면 띠는 안 구워요 = 완료가 빨라요) */
+    async function artSvg(o) {
+        const v = await artSvg1(o, true); if (!v || !v.vec || v.svg.length < 25000) return v;
+        const b = await artSvg1(o, false).catch(() => null); return b && b.svg.length < v.svg.length ? b : v;
+    }
+    async function artSvg1(o, vec) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;
         const D = { defs: [], anim: false, heavy: false, part: false, moT: [] }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
+        const EDGE = o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null, MOL = P.layers.filter(l => l.vis && l.type === 'mo' && l.mb && moN(l)); let VEC = null;
+        if (vec && MOL.length && !(EDGE && EDGE.sh)) {                          // 🪶 모션 레이어가 모두 단순할 때만 (하나라도 띠면 = 모두 띠 · 층 순서 그대로)
+            VEC = new Map(); for (const l of MOL) { const q = await moRect(l), v = o.vb; if (!q || q[0] >= v[0] + v[2] || q[1] >= v[1] + v[3] || q[2] <= v[0] || q[3] <= v[1]) { VEC.set(l, null); continue; } const m = await moVec(l, EDGE, D, K).catch(e => { console.warn('🪶', e); return null; }); if (!m) { VEC = null; D.defs.length = 0; K.length = 0; break; } VEC.set(l, m); }
+            if (VEC && ![...VEC.values()].some(Boolean)) VEC = null;
+        }
         for (const L of P.layers) {
             if (!L.vis) continue;
             if (L.type === 'paper') { if (o.paper) { let im = layerImg(L); if (L.op < 1) { const t = mkCv(P.W, P.H), tx = t.getContext('2d'); tx.globalAlpha = L.op; tx.drawImage(im, 0, 0); im = t; } paper += await cvImg(im); } continue; }   // 🧵 종이 투명도 그대로 (도련 11-20)
             if (L.clip) return null;                                            // 📎 클리핑 = 그림으로
+            if (VEC && L.type === 'mo') { const V = VEC.get(L); if (!V) continue; const op = L.op < 1 ? ` opacity="${n1(L.op * 100) / 100}"` : '', bl = L.blend && L.blend !== 'source-over' ? ` style="mix-blend-mode:${L.blend}"` : ''; parts.push(op || bl ? `<g${op}${bl}>${V.art}</g>` : V.art); D.anim = true; (D.moE = D.moE || {})[parts.length - 1] = V.edge; LIVE.push(parts.length - 1); continue; }
             if (L.type === 'mo' && L.mb) { const s2 = moSide(L), [x, y] = moXY(L), v = o.vb; if (x >= v[0] + v[2] || y >= v[1] + v[3] || x + s2 <= v[0] || y + s2 <= v[1]) continue; }   // 🎬 이 조각에 안 닿는 모션은 빼요 (씰 조각이 가볍게)
             const an0 = D.anim; D.anim = false; const s = await layerSvg(L, D, K); const anL = D.anim; D.anim = an0 || anL; if (!s) continue;
             const op = L.op < 1 ? ` opacity="${n1(L.op * 100) / 100}"` : '', bl = L.blend && L.blend !== 'source-over' ? ` style="mix-blend-mode:${L.blend}"` : '';
@@ -2932,7 +2963,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         }
         const [vx, vy, vw, vh] = o.vb.map(n1), reg = `filterUnits="userSpaceOnUse" x="${vx}" y="${vy}" width="${vw}" height="${vh}"`;
         let art = parts.join('');
-        const EDGE = o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null;
         if (EDGE && EDGE.r > 0 && D.anim) {                                     // 🏷️ 움직이는 스티커 = 테두리 필터 대신 그림에 구워요 (도련 12-19 · 아이패드 사파리 = 필터가 있으면 장면마다 다시 계산 → 3개 = 1초에 10번 · 구우면 60)
             const e = await edgeArt(parts, MOV, LIVE, D, K, o.vb, EDGE).catch(er => { console.warn('🏷️ 테두리 굽기', er); return null; });
             if (e != null) { art = e; o = Object.assign({}, o, { seal: false, edgeBaked: true }); }   // 아래 필터는 안 붙어요
@@ -2942,7 +2972,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (o.seal) { D.defs.push(`<filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`); art = `<g filter="url(#mseal)">${art}</g>`; }
         const css = K.join('');
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(o.out[0])}" height="${Math.round(o.out[1])}" viewBox="${vx} ${vy} ${vw} ${vh}">${css ? `<style>${css}</style>` : ''}${D.defs.length ? `<defs>${D.defs.join('')}</defs>` : ''}${o.paper ? `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fff"/>${paper}` : ''}${art}</svg>`;
-        return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part };
+        return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part, vec: !!VEC };
     }
     const tmoP = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
     async function pickBest(img, built) {                                      // 그림 url · svg 후보 → 저장할 url (가장 가볍게)
