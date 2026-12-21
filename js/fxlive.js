@@ -1,8 +1,8 @@
 /* 말랑달콤 다이어리 - js/fxlive.js
-   🪞 움직이는 필터 스티커 = 원래 그림 1장 + 속성 (도련 12-22 '용량이 제일 중요 · 둘 중에 작은 용량으로 저장 · 2초 반복 그대로')
+   🪞 움직이는 필터 스티커 = 원래 그림 1장 + 속성 (도련 12-22 '용량이 제일 중요 · 둘 중에 작은 용량으로 저장' · '1초 촘촘이로 다 적용해줘')
    - 저장 모양 = svg 하나 <svg data-fx="속성"><image 원래 그림/></svg> (약 30KB) · 만드는 곳 = js/padpaint.js fxSvg (장면 띠보다 작을 때만) · 멈춘 필터 = 그냥 그림 한 장이라 여기 안 와요
    - 그림을 불러오는 길목 (img.src) 하나에서 알아봐요 → 엔진 (js/envfx.js) 이 한 번 그린 멈춘 그림으로 보여요 (스티커첩 · 서랍 · 떼는 화면 · 사진 저장 모두) · 데이터는 원래 글 그대로 (img.src 로 읽어도 원래 글)
-   - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 2초 반복 (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
+   - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 1초 반복 (촘촘이) (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
    - 셰이더가 안 되는 기기 = 원래 그림만 보여요 */
 (function () {
     'use strict';
@@ -80,14 +80,14 @@
         for (const q of [...LIVE]) {
             if (!q.el.isConnected || q.im.parentElement !== q.el || srcOf(q.im) !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
             if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; back(q); } continue; }
-            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (2 * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
+            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % ANIM_FPS; if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
         }
         if (due.length) try { lv ? each(due) : pack(due); } catch (e) { console.warn('🪞 필터', e); LIVE.forEach(drop); return; }
         cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } } else loop.bad = 0; }
         if (LIVE.size) raf = requestAnimationFrame(loop);
     }
     loop.bad = 0;
-    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / (2 * ANIM_FPS), at0 }), G);
+    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / ANIM_FPS, at0 }), G);
     function pack(L) {                                                         // 큰 판 하나에 모두 그리고 → 한 번에 옮겨요 (아이패드 10장 = 1초에 0.02초 · 도련 시험 12-22)
         if (!G || G.gl.isContextLost()) if (!board(ATL)) return LIVE.forEach(drop); let x = 0, y = 0, row = 0, P = [];
         const flush = () => { P.forEach(([q, X, Y]) => { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, X, ATL - Y - q.H, q.W, q.H, 0, 0, q.W, q.H); show(q); }); P = []; x = y = row = 0; };

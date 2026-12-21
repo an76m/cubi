@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/envfx.js
    🪞 필터 = 평면 그림에 환경 (물 · 얼음 · 젖은 바닥 반사 · 햇빛 그림자 · 창문 빛 · 프리즘) 을 입혀요 (도련 12-22 '평면적인 그림에 입체적인 느낌을 · 현실에 맞게')
    - EnvFx.run(그림 캔버스, o) → 캔버스 (한 벌을 돌려 써요 · 바로 옮겨 그려요) · 그래픽 칩 (WebGL2 셰이더) · 안 되는 기기 = null (그림 그대로)
-       o = { k 종류, tr: 그림이 놓인 자리 [x, y, 가로, 세로], vr: 볼 자리 [x, y, 가로, 세로], W, H 결과 크기, box: 서 있는 자리 { x 가운데, y 바닥, h 키 }, at: 지금 { x, y } (움직일 때), t 0 ~ 1 (한 바퀴), same 같은 그림, page 종이 [x, y, 가로, 세로] (있으면 = 끝에서 부드럽게 흐려져요 · 스티커), q 물결 촘촘하기 (2 = 간격 · 흔들림 절반 = 같은 빠르기로 1초에 이어져요 · 도련 12-22 '꽃잎 1번에서 2번까지만') } + 레이어 값 { a 진하기, b 흐림, ln 높이, lx · ly 빛 자리 (키의 배), sc 배경도 같이 } · 자리는 모두 종이 px
+       o = { k 종류, tr: 그림이 놓인 자리 [x, y, 가로, 세로], vr: 볼 자리 [x, y, 가로, 세로], W, H 결과 크기, box: 서 있는 자리 { x 가운데, y 바닥, h 키 }, at: 지금 { x, y } (움직일 때), t 0 ~ 1 (한 바퀴), same 같은 그림, page 종이 [x, y, 가로, 세로] (있으면 = 끝에서 부드럽게 흐려져요 · 스티커), q 물결 촘촘하기 (안 주면 2 = 1초에 이어져요 · 클수록 간격이 좁고 한 바퀴가 짧아요 = 2 ÷ 초 · 빠르기는 같아요 · 도련 12-22 '꽃잎 1번에서 2번까지만') } + 레이어 값 { a 진하기, b 흐림, ln 높이, lx · ly 빛 자리 (키의 배), sc 배경도 같이 } · 자리는 모두 종이 px
    - 안에서는 키 = 400 인 세상으로 셈해요 (그림이 크든 작든 같은 모습) · 한 바퀴 뒤 = 처음과 이어져요
    - 배경을 안 깔면 = 투명 (스티커 · 종이 위에 얹혀요) · 쓰는 곳 = js/padpaint.js (레이어 값 L.env) */
 (function () {
@@ -101,7 +101,7 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         const at0 = o.at0; if (!at0 && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; }
         const e = Object.assign({}, DEF, o), q = Math.max(1, o.box.h) / 400, X = x => (x - o.box.x) / q + 400, Y = y => (y - o.box.y) / q + 560, at = o.at || o.box, tx = o.tr[2] / q / src.width;   // 그림 한 점 = 안쪽 세상 tx
         gl.viewport(at0 ? at0[0] : 0, at0 ? at0[1] : 0, W, H); gl.uniform4f(u.V, X(o.vr[0]), Y(o.vr[1]), o.vr[2] / q, o.vr[3] / q); gl.uniform2f(u.TP, X(o.tr[0]), Y(o.tr[1])); gl.uniform2f(u.TZ, o.tr[2] / q, o.tr[3] / q); gl.uniform1f(u.LB, Math.log2(.5 / tx));
-        gl.uniform2f(u.O, 400, 560); gl.uniform2f(u.D, X(at.x), Y(at.y)); gl.uniform1f(u.L, 560 + (K.ln ? e.ln : 0) * 400); gl.uniform1f(u.TM, K.mv && e.mv ? o.t || 0 : .2); gl.uniform1f(u.A, e.a / 75 * .8); gl.uniform1f(u.B, e.b / 100); gl.uniform1f(u.Q, o.q || 1);
+        gl.uniform2f(u.O, 400, 560); gl.uniform2f(u.D, X(at.x), Y(at.y)); gl.uniform1f(u.L, 560 + (K.ln ? e.ln : 0) * 400); gl.uniform1f(u.TM, K.mv && e.mv ? o.t || 0 : .2); gl.uniform1f(u.A, e.a / 75 * .8); gl.uniform1f(u.B, e.b / 100); gl.uniform1f(u.Q, o.q || 2);
         gl.uniform2f(u.SUN, 400 + e.lx * 400, 560 + e.ly * 400); { const g2 = o.page; if (g2) gl.uniform4f(u.PG, X(g2[0]), Y(g2[1]), X(g2[0] + g2[2]), Y(g2[1] + g2[3])); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5); } gl.drawArrays(gl.TRIANGLES, 0, 3);
         return gl.isContextLost() ? null : cv;
     }
