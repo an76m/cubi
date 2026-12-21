@@ -1920,17 +1920,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const fltL = () => P.mo ? (P.moL && !P.moL.pending && moN(P.moL) ? P.moL : null) : P.cur && P.cur.type !== 'paper' ? P.cur : [...P.layers].reverse().find(l => l.type !== 'paper' && l.vis) || null;   // 필터를 입힐 레이어 = 고른 것 (종이를 골랐으면 맨 위 그림)
     function fltChg() { P.dirty = true; if (P.mo) { const A = moApi(); if (A && A.dirty) A.dirty(); } renderAll(); }
     const fltGrOf = k => (EnvFx.KINDS[k] && EnvFx.KINDS[k].gr) || '반사 · 햇빛', fltGrs = () => [...new Set(Object.keys(EnvFx.KINDS).map(fltGrOf))];   // 🗂 필터 묶음 (도련 12-22 · 모두 60가지라 탭으로)
-    function fltTiles() {                                                      // 고른 묶음의 작은 그림들
+    /* 작은 그림 = 곰돌이로 미리 만들어 둔 것 (도련 12-22 '샘플로 계산도 다 끝난 상태에서 보여주기만') : 묶음마다 한 장 (세로 = 필터 · 가로 = 장면 15) · 고른 묶음만 불러와요 · 셈 없음 · 다시 만들기 = tests/bake_flt.py (필터를 더하거나 모습 · 차례를 바꾸면) */
+    const FLT_PIC = ['img/flt/1.webp?v=db39f93a1b', 'img/flt/2.webp?v=4a1c2d59d6', 'img/flt/3.webp?v=35322108fe', 'img/flt/4.webp?v=d4c5b8e11b', 'img/flt/5.webp?v=0e6dc2d0a2', 'img/flt/6.webp?v=7663a07034'];
+    function fltTiles() {                                                      // 고른 묶음의 필터들
         const g = $('ppFltG'); if (!g) return; const G = fltGrs(); if (!G.includes(P.fltGr)) P.fltGr = G[0]; document.querySelectorAll('#ppFltPop [data-gr]').forEach(b => b.classList.toggle('on', b.dataset.gr === P.fltGr));
-        g.innerHTML = '<button type="button" class="no" data-k="">필터<br>빼기</button>' + Object.entries(EnvFx.KINDS).filter(([k]) => fltGrOf(k) === P.fltGr).map(([k, K]) => `<button type="button" data-k="${k}" title="${K.tip}"><canvas width="160" height="180"></canvas>${K.n}</button>`).join('');
-    }
-    /* 작은 그림 = 살아 움직여요 : 필터 창이 열린 동안 · 한 번에 네 칸씩 돌아가며 (작게 줄인 그림 한 장 · 판 하나) */
-    const FT = { g: null, src: null, o: null, i: 0, raf: 0 };
-    function fltPlay() {
-        FT.raf = 0; const p = $('ppFltPop'); if (!p || !P.on) { if (FT.g) { const x = FT.g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } FT.g = FT.src = null; return; } FT.raf = requestAnimationFrame(fltPlay); if (document.hidden || P.saving || P.drag || !FT.src || performance.now() < (FT.wait || 0)) return;
-        const t0 = performance.now(), C = [...p.querySelectorAll('[data-k] canvas')], W = 160, H = 180, f = Math.floor(performance.now() / 1000 * ANIM_FPS), D = []; if (!C.length) return; if (!FT.g || FT.g.gl.isContextLost()) { const c = document.createElement('canvas'); c.width = W * 4; c.height = H; FT.g = EnvFx.make(c); if (!FT.g) return; }
-        for (let n = 0; n < C.length && D.length < 4; n++) { const c = C[FT.i++ % C.length], k = c.parentElement.dataset.k, s = EnvFx.sec(k) * ANIM_FPS, key = FT.v + (EnvFx.KINDS[k].mv ? f % s : ''); if (c._k === key) continue; const z = c.parentElement.offsetTop - p.querySelector('.pp-flt-b').scrollTop; if (z > p.clientHeight + 60 || z < -H) continue; c._k = key; if (EnvFx.run(FT.src, Object.assign({}, FT.o, EnvFx.KINDS[k].gl ? null : { vr: FT.o.vr1 }, { k, keep: true, W, H, t: f % s / s, at0: [D.length * W, 0] }), FT.g)) D.push(c); if (performance.now() - t0 > 12) break; }
-        D.forEach((c, n) => { const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(FT.g.cv, n * W, 0, W, H, 0, 0, W, H); }); const ms = performance.now() - t0; FT.wait = performance.now() + (ms > 24 ? ms * 3 : 0);   // 느린 기기 = 쉬엄쉬엄
+        const L = Object.entries(EnvFx.KINDS).filter(([k]) => fltGrOf(k) === P.fltGr), u = FLT_PIC[G.indexOf(P.fltGr)];
+        g.innerHTML = '<button type="button" class="no" data-k="">필터<br>빼기</button>' + L.map(([k, K], i) => `<button type="button" data-k="${k}" title="${K.tip}"><i class="pp-fpic"><img src="${u}" alt="" draggable="false" style="top:${-i * 100}%${K.mv ? `;animation-duration:${K.sec || 1}s` : ';animation:none'}"></i>${K.n}</button>`).join('');
     }
     function fltPop() {
         const old = $('ppFltPop'); if (old) { old.remove(); fltKnobs(); return; } commitFloat(); penEnd();
@@ -1951,12 +1946,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         p.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', !!e && b.dataset.k === e.k)); const show = { a: !!K, b: !!K && !K.gl, ln: !!(K && K.ln), lx: !!(K && K.sun), ly: !!(K && K.sun) };
         p.querySelectorAll('[data-w]').forEach(w => { const k = w.dataset.w, i = w.firstElementChild; w.style.display = show[k] ? '' : 'none'; if (e && document.activeElement !== i) i.value = k === 'a' || k === 'b' ? e[k] : Math.round(e[k] * 100); });
         p.querySelectorAll('[data-t]').forEach(b => { const k = b.dataset.t; b.style.display = K && (k === 'sc' ? !K.gl : K.mv) ? '' : 'none'; b.classList.toggle('on', !!e && !!e[k]); });
-        const im = L && layerImg(L), box = im && envPlace(alphaBox(im)), sig = box ? cvSig(im) + !!(e && e.sc) + (e ? e.a + '_' + e.b : '') : ''; fltKnobs(); if (p._sig === sig) return; p._sig = sig;
-        if (FT.g && FT.src) EnvFx.forget(FT.g, FT.src); FT.src = null; FT.v = (FT.v || 0) + 1;
-        if (box) { const m = 6, x0 = box.x - box.w / 2 - m, y0 = box.y - box.h - m, w = box.w + m * 2, h = box.h + m * 2, z = Math.min(1.6, 420 / Math.max(w, h)), c = mkCv(Math.max(1, Math.round(w * z)), Math.max(1, Math.round(h * z))), M = Math.max(box.w, box.h), cy = box.y - box.h / 2; c.getContext('2d').drawImage(im, x0, y0, w, h, 0, 0, c.width, c.height); FT.src = c;
-            FT.o = { a: e ? e.a : 75, b: e ? e.b : 45, sc: !!(e && e.sc), tr: [x0, y0, w, h], vr: [box.x - M * .68, cy - M * .765, M * 1.36, M * 1.53], vr1: [box.x - M * .93, cy - M * .72, M * 1.86, M * 2.09], box }; }
-        else p.querySelectorAll('[data-k] canvas').forEach(c => { c._k = ''; c.getContext('2d').clearRect(0, 0, c.width, c.height); });
-        if (!FT.raf) FT.raf = requestAnimationFrame(fltPlay);
+        fltKnobs();
     }
     function fltKnobs() {                                                      // 🕹 종이 위 손잡이 : ↕ = 물 · 바닥 높이 · 빛 = 해 자리 (필터 창이 열려 있을 때 · 모션 칸은 막대로)
         const st = $('ppStage'), on = !!$('ppFltPop') && !P.mo && P.on, L = on ? fltL() : null, K = L && envOn(L) && EnvFx.KINDS[L.env.k], box = K && (L._ebx || envBox(L));

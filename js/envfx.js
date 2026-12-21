@@ -115,7 +115,6 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         gl.uniform2f(u.SUN, 400 + e.lx * 400, 560 + e.ly * 400); { const g2 = o.page; if (g2) gl.uniform4f(u.PG, X(g2[0]), Y(g2[1]), X(g2[0] + g2[2]), Y(g2[1] + g2[3])); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5); } gl.drawArrays(gl.TRIANGLES, 0, 3);
         return gl.isContextLost() ? null : cv;
     }
-    function forget(g, src) { const h = g.tx.get(src); if (!h) return; g.gl.deleteTexture(h.x); if (h.f) g.gl.deleteTexture(h.f); g.tx.delete(src); }
     const ok = () => { if (!G && !bad) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) bad = true; } return !bad; };
-    window.EnvFx = { KINDS, DEF, run, make, more, forget, sec: k => (KINDS[k] && KINDS[k].sec) || 1, ok, anim: e => !!(e && e.mv !== false && KINDS[e.k] && KINDS[e.k].mv) };
+    window.EnvFx = { KINDS, DEF, run, make, more, sec: k => (KINDS[k] && KINDS[k].sec) || 1, ok, anim: e => !!(e && e.mv !== false && KINDS[e.k] && KINDS[e.k].mv) };
 })();

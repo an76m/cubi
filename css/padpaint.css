@@ -368,7 +368,11 @@
 .pp-flt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pp-flt-tabs button { min-height: 40px; border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; font: inherit; font-size: 13px; color: #6b4438; cursor: pointer; padding: 0 2px; }
 .pp-flt-tabs button.on { background: #6b4438; border-color: #6b4438; color: #fff; }
-.pp-flt-g canvas { display: block; width: 100%; aspect-ratio: 8 / 9; border-radius: 8px; background: #fff8ee; margin-bottom: 3px; }
+/* 곰돌이로 미리 만든 그림 : 가로 15장면을 한 칸씩 (칸 112 x 126) */
+.pp-fpic { position: relative; display: block; width: 100%; aspect-ratio: 112 / 126; overflow: hidden; border-radius: 8px; background: #fff8ee; margin-bottom: 3px; }
+.pp-fpic img { position: absolute; left: 0; width: 1500%; max-width: none; height: auto; animation: ppfpic 1s steps(15) infinite; }
+@keyframes ppfpic { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .pp-fpic img { animation: none !important; } }
 .pp-flt-g .no { display: grid; place-items: center; }
 .pp-flt label.sl { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-size: 13px; color: #6b4438; }
 .pp-flt label.sl input { width: 100%; accent-color: #e86a97; height: 26px; }
