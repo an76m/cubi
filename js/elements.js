@@ -296,16 +296,8 @@
             if (tapeImg && typeof isTapeSrc === 'function' && isTapeSrc(tapeImg.dataset.src)) el.classList.add('is-tape');
 
             /* 🪶 끌어 옮기기 (맨 위 레이어로 · 놓은 뒤에도 맨 위)
-               - 그림 스티커 · 이모지 : 🏷️ 씰스티커처럼 손가락을 따라 가장자리부터 떼어져요 (js/peelfx.js pfxSeal) → 다 떼면 떠서 따라오고, 놓으면 작아지며 붙어요 · 덜 떼고 놓으면 제자리에 다시 붙어요
-               - 액자 사진 · 마스킹테이프 등 : 6% 커지고 그림자를 단 채 떠서 따라와요 */
-            let lift = 1, liftRaf = 0, lifted = false, seal = null, peelStop = null;
-            /* 스티커인지 : 그림 스티커 · 이모지 (액자 사진 · 테이프 · 글 쓰는 메모 · 움직이는 것은 아니에요) */
-            function isStickerEl() {
-                if (el.className.indexOf('fr-') >= 0 || el.dataset.float || el.querySelector('textarea')) return false;
-                const img = el.querySelector(':scope > img');
-                if (img) return img.complete && !!img.naturalWidth && !(typeof isTapeSrc === 'function' && isTapeSrc(img.dataset.src));
-                return !!el.querySelector(':scope > span');
-            }
+               - 모두 6% 커지고 그림자를 단 채 떠서 따라와요 */
+            let lift = 1, liftRaf = 0, lifted = false;
             function liftTo(to) {
                 cancelAnimationFrame(liftRaf);
                 const from = lift, t0 = performance.now();
@@ -391,19 +383,10 @@
 
                 if (actionType === 'move') {
                     const [ddx, ddy] = window.dyVec ? dyVec(pos.x - startX, pos.y - startY) : [pos.x - startX, pos.y - startY];   // 🔄 돌린 다이어리 = 손 움직임도 돌려서
-                    if (seal) { seal.move(pos.x, pos.y); return; }
                     if (!lifted && Math.hypot(ddx, ddy) > 6) {
                         lifted = true;
                         if (!el.dataset.bgp) { zRoom(); el.style.zIndex = zIndexCounter++; }   // 📄 배경 모조지는 옮겨도 뒤에 그대로
-                        /* 🏷️ 씰스티커처럼 떼었다 붙이기 : 지금은 꺼 뒀어요 (모든 것이 모조지스티커처럼 살짝 떠서 옮겨져요)
-                           다시 켜려면 아래 두 줄의 // 를 지우고, 그 밑의 '살짝 떠서' 한 줄을 지우면 돼요 (sealStart 함수는 그대로 있어요)
-                        if (!(seal = sealStart())) { el.classList.add('lifting'); liftTo(1.06); }   // 📝 메모지 · 🧻 떡메 · 📄 모조지스티커 · 테이프 : 살짝 떠서 옮겨요
-                        else { seal.move(pos.x, pos.y); return; } */
                         el.classList.add('lifting'); liftTo(1.06);                      // 모두 살짝 떠서 옮겨요 (그림자 : css .lifting)
-                        /* 🏷️ 스티커만 살짝 들렸다가 평평해지며 뜨기 (v373) : 지금은 꺼 뒀어요 (도련 · 2026-10-13 · 그냥 떠서 옮겨요)
-                           다시 켜려면 아래 한 줄의 // 만 지우면 돼요 (js/peelfx.js pfxPeel · isStickerEl 는 그대로 있어요)
-                           처음에 잡은 쪽 가장자리가 살짝(30%) 들렸다가 평평해지며 떠요 (0.3초 · 저절로) · 위치는 처음부터 손가락과 1:1 */
-                        // if (window.pfxPeel && isStickerEl()) { if (peelStop) peelStop(); peelStop = pfxPeel(el, startX, startY, ddx, ddy, rotation, () => { peelStop = null; }, { upto: .3, ms: 160, flat: true, flatMs: 150 }); }
                     }
                     posX = initialX + ddx;
                     posY = initialY + ddy;
@@ -432,8 +415,6 @@
                     if (w > used + .5) { el.dataset.ownUsed = w; if (typeof saveData === 'function') saveData(false); ownQty(el.dataset.own, w - used, el).catch(() => {}); }
                 }
                 actionType = null; pinch = null;
-                if (seal) { lifted = false; seal.up(); return; }
-                if (peelStop) { peelStop(); peelStop = null; }                  // 아주 빨리 놓으면 들린 쪽도 바로 평평하게
                 if (lifted) { lifted = false; el.classList.remove('lifting'); land(); }
             };
             /* 내려앉기 : 살짝 눌렸다가(0.98) 제자리 크기로 */
@@ -447,37 +428,6 @@
                     if (k < 1) liftRaf = requestAnimationFrame(step);
                 };
                 liftRaf = requestAnimationFrame(step);
-            }
-
-            /* 🏷️ 씰스티커처럼 떼기 시작 : 지금 보이는 모습 그대로 맨 위 캔버스에 옮겨 그리고, 페이지의 스티커는 잠깐 숨겨요 */
-            function sealStart() {
-                if (!window.pfxSeal || el.className.indexOf('fr-') >= 0 || el.dataset.float || el.querySelector('textarea')) return null;
-                const img = el.querySelector(':scope > img'), span = !img && el.querySelector(':scope > span');
-                if (img && (!img.complete || !img.naturalWidth || (typeof isTapeSrc === 'function' && isTapeSrc(img.dataset.src)))) return null;
-                if (!img && !span) return null;
-                const ca = spPage(), k = ((window.dyRect ? dyRect(ca) : ca.getBoundingClientRect()).width / (ca.offsetWidth || 1)) || 1, S = scale * k;
-                const node = img || span, w = node.offsetWidth * S, h = node.offsetHeight * S;
-                if (w < 4 || h < 4) return null;
-                let src = img;
-                if (!img) {                                                     // 이모지는 글자를 그림으로
-                    const R = 3, c = document.createElement('canvas'), fs = parseFloat(getComputedStyle(span).fontSize) || 45;
-                    c.width = Math.ceil(span.offsetWidth * R); c.height = Math.ceil(span.offsetHeight * R);
-                    const g = c.getContext('2d'); g.font = `${fs * R}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                    g.fillText(span.textContent, c.width / 2, c.height / 2 + fs * R * .06); src = c;
-                }
-                const r = el.getBoundingClientRect(), cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
-                const x0 = initialX, y0 = initialY;
-                el.style.visibility = 'hidden';
-                return pfxSeal({ src, cx: cx0, cy: cy0, w, h, rot: rotation * Math.PI / 180, x: startX, y: startY,
-                    onCancel: () => { seal = null; el.style.visibility = ''; },
-                    onDrop: (cx, cy) => {                                       // 놓은 자리에 작아지며 붙어요
-                        seal = null;
-                        posX = x0 + (cx - cx0) / k; posY = y0 + (cy - cy0) / k;
-                        [posX, posY] = elKeepCenter(el, posX, posY);
-                        el.dataset.posX = posX; el.dataset.posY = posY;
-                        lift = 1.07; updateTransform(); el.style.visibility = ''; liftTo(1);
-                        if (el === selectedElement) positionTextPanel();
-                    } });
             }
 
             el.addEventListener('wheel', (e) => {

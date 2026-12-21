@@ -22,7 +22,6 @@ const prodKeep = p => { try { const t = JSON.stringify(p); if (localStorage.getI
 if (window.PROD_FROM !== 'dev' && prodGood(window.MALANG_PROD)) prodKeep(window.MALANG_PROD);
 const PROD_OFF0 = { v: 0, prod: {}, off: 1 };                                  // 🛟 서버 없이 = 빈 서버 목록 (가진 것 = 내 실물)
 if (window.PROD_FROM !== 'dev' && !prodGood(window.MALANG_PROD)) { window.MALANG_PROD = PROD_OFF0; window.PROD_OFF = '서버 목록 없음'; console.warn('🛟 상품 서버 목록을 못 받았어요 → 가진 것만 (내 실물)'); }   // 처음 기기 · 서버 prod.js 를 못 받았어요
-window.prodOff = () => !!window.PROD_OFF;
 const PROD_OKF = f => typeof f === 'string' && /^[0-9a-f]{16}\.(png|jpg|gif|webp|svg)$/.test(f);
 const PROD_OKC = f => typeof f === 'string' && /^[0-9a-f]{16}\.(html|js)$/.test(f);   // 🧊 코드 파일 (🐠 수족관 3D 보기 · 엔진 · 도련 12-03) = 늘 서버에서 (내 실물 · 드라이브로 안 옮겨요 · js/mine.js 는 그림만)
 let PROD_RAW = (window.MALANG_PROD && window.MALANG_PROD.prod && typeof window.MALANG_PROD.prod === 'object') ? window.MALANG_PROD.prod : {};

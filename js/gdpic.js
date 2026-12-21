@@ -33,7 +33,7 @@
     }
     window.gdPic = id => PIC[id] || null;
     window.gdPicOf = g => Object.values(PIC).filter(p => p.g === g);
-    window.gdPicSvg = svg; window.gdPicFit = fit; window.gdPicAt = at;
+    window.gdPicSvg = svg;
     window.gdPicTip = p => p && p.size && p.tip ? at(p, p.tip, p.size[0], p.size[1]) : null;   // 🎯 쓰는끝 → 크기 상자 안 자리 (크기 · 쓰는끝이 없으면 null = 그 문구는 못 써요)
 })();
 

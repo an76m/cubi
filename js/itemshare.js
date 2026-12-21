@@ -69,7 +69,7 @@
         /* 📥 공용 포장 받기 (📥 공유 파일 · 🌈 스티커 공유 js/stickershare.js 같이) → 받은 수 (못 받으면 0 · 알림은 여기서) */
         async function ishReceive(o, board) {                                // board = 🌈 스티커 공유에서 받음 (말만 달라요)
             let body = null;
-            if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.' + (o && (o.malang_sticker || o.malang_skin || o.malang_pattern) ? '<br><span style="font-size:12px;color:#777;">예전 방식 파일이라 받을 수 없어요.</span>' : '')); return 0; return 0; }
+            if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.'); return 0; }
             try { body = await ownUnlock(o.d, ISH_WHO); } catch (e) { body = null; }
             if (!body || !body.t || !Array.isArray(body.items) || !ISH_NAME[body.kind]) { showMsg('⚠ 공유 파일이 깨졌어요.'); return 0; }
             const got = ishGot();

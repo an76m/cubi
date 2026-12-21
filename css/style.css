@@ -2290,10 +2290,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .stk-tab { padding: 6px 1px; border: 1.5px solid var(--border-color); border-radius: 12px; background: #fff; font: inherit; font-size: 12px; font-weight: bold; line-height: 1.2; color: #7a5a66; cursor: pointer; word-break: keep-all; letter-spacing: -.02em; }
 .stk-tab.on { background: var(--pick); border-color: var(--pick-line); color: var(--pick-ink); font-weight: bold; }
 
-/* 🏷️ 씰스티커처럼 떼어지는 연출 (js/peelfx.js) : 접혀 넘어간 크림색 뒷면 + 그림자 */
-.pfx-flap { pointer-events: none; transform-origin: center center; filter: drop-shadow(0 4px 5px rgba(90, 60, 70, .28)); }
-.pfx-back { filter: brightness(0) invert(1) sepia(.22) !important; transition: none !important; pointer-events: none !important; border-color: transparent !important; box-shadow: none !important; }
-.pfx-back * { transition: none !important; }
 
 /* ═══════ 📔 겉표지 · 속지 최종안 (스티커창_UI시안/FINAL_표지_속지_최종안.html) ═══════
    겉표지 D 깅엄 · 속지 링 노트 + 가+ 핑크 종이띠 날짜바 · 모든 색은 스킨 변수(--primary-accent · --border-color · --page-bg)를 따라가요

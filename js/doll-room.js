@@ -11,7 +11,6 @@
    - 일기에 붙인 인형은 페이지 요소 {"t":"d","c":{인형 데이터}} 로 저장되고, 두 번 누르면 표정·옷을 바로 고칠 수 있어요
    ※ 파일 불러오는 순서: … → pattern-maker → doll-render → doll-store → doll-room → doll-move → service */
 
-        const DOLL_DRAFT_KEY = 'malang_doll_draft';
 
         /* =====================================================================
            🧸 인형방 상태
@@ -133,11 +132,7 @@
         async function draftList() {
             if (DRF.list) return DRF.list;
             let a = await drfDb().get('list'); a = Array.isArray(a) ? a : [];
-            const old = lsGet(DOLL_DRAFT_KEY, null);                                 // 예전 임시 (하나 · localStorage) → 새 임시보관으로 옮기고 지워요
-            if (old && old.doll && sanitizeDoll(old.doll)) a.unshift({ id: drfNewId(), doll: old.doll, step: old.step || 0, time: Date.now() });
-            try { localStorage.removeItem(DOLL_DRAFT_KEY); } catch (e) {}
             DRF.list = a.filter(x => x && x.id && sanitizeDoll(x.doll));
-            if (old) await drfDb().put('list', DRF.list);
             return DRF.list;
         }
         async function draftPut(id, doll, step) {

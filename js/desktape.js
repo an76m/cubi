@@ -24,7 +24,6 @@
         T.loading = true; const w = who();
         ownList(!!force, 'tape').then(L => {
             if (w !== who()) return; T.list = Array.isArray(L) ? L : []; T.who = w; T.fresh = !!force; paint();
-            if (window.ownTapeFix && T.list.some(e => !/^data:image\/svg/.test(e.th || ''))) ownTapeFix();   // 🎀 하얀 롤 = 무늬를 되돌려요 (js/own.js · 고치면 ownOnChange 로 다시 그려요 · 11-11)
         }).catch(e => { if (window.diag) diag('tapeErr', { m: String((e && e.message) || e).slice(0, 80) }); }).finally(() => { T.loading = false; });   // 🧾 읽은 뒤 그리다 멈추면 기록 (예전엔 조용히 넘어가서 하얀 롤 까닭을 몰랐어요)
     }
     if (window.ownOnChange) ownOnChange(() => { T.fresh = false; load(true); });

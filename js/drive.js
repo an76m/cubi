@@ -21,7 +21,6 @@
                       / 인형돌 · 인형극 / <이름>.json                   👧 꾸미기용 아바타 인형 · 🎭 인형극 (js/doll-store.js · js/puppet.js · 도련 11-04 : 책상 '인형' 과 다른 폴더)
                       / 설정 /                                          ⚙ 내 정보는 한 폴더에 (도련 11-06 · 예전 책상배치 · 기본세트 폴더를 합쳤어요 · 역할마다 파일 하나 · 바뀐 파일만 올라가요)
                               기록N.json       📒 출석 · 화분 · 달력 · D-day · 심리 · 오락실 (도련 11-13 · 예전 카페기록 / 카페.json)
-                              (_문제기록.json   예전 · 1317 부터 안 만들어요 · 🧾 기록은 이 기기에만)
                               설정N.json       ⚙ 설정 탭 값 · 펼친 권 · 본 것 표시 (🗺 인수인계 03_저장지도.md) · 상품 모습은 늘 서버 그대로 (사본 없음 · js/prod.js)
                               책상설정N.json   ⚙ 🔐 기능 연결 · 벽지 · 책상판 · 이름표 · 받은 공유 번호
                               배치N.json       📍 🔐 소품 자리 · 펜꽂이 · 서랍 칸에 든 문구 · 책 · 책상 위 다이어리 · 스티커첩 (+ 그림 사본) · 봉투 (도련 11-21 · 서랍장 파일을 합쳤어요 · 올리는 크기 55KB씩)
@@ -419,7 +418,7 @@
         const VAULT_KEYS = ['zq7k2m', 'xr4p9w', 'hk5t2v'];   // hk5t2v = 💗 하트 지갑 (js/heart.js · 도련 12-08)
         /* 🪑 책상배치 폴더 = 역할마다 파일 하나 (도련 11-06 · 예전엔 배치.json 하나에 목록 · 자리 · 설정이 다 있었어요) · 모두 🔐 계정 열쇠 · 바뀐 파일만 올라가요 (소품을 옮기면 배치.json 만) */
         const DESK_FILE_KEYS = {
-            desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home', 'diary_desk_rv'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
+            desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / _목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
@@ -674,8 +673,7 @@
         }
         /* 🔐 드라이브에 저장되는 모든 json 은 잠가요 (도련 11-11 · 사용자가 열어 보거나 고칠 수 없게) : 계정 열쇠 (🏠 로그인 없이 = 'device' · js/own.js ownSealText)
              - 올릴 때 (driveUpsert) 잠그고 · 읽을 때 (readFileText) 열어요 → 일기 · 인형 · 인형극 · 도안 · 설정 · 검색 … 부르는 쪽은 그대로
-             - 이미 잠긴 것 (ownLock {"v":1,"d"} · 스티커 · 목록 …) 은 그대로 · 못 열면 'corrupt' (덮어쓰지 않아요)
-             - 예전에 글 그대로 저장한 파일은 sealOld 가 조금씩 잠가요 (잠근 뒤 다시 읽어 같은지 확인 · 다르면 원래대로) */
+             - 이미 잠긴 것 (ownLock {"v":1,"d"} · 스티커 · 목록 …) 은 그대로 · 못 열면 'corrupt' (덮어쓰지 않아요) */
         const SEAL_RE = /^\{"mlk":1,"d":"/, LOCK_RE = /^\{"v":1,"d":"[A-Za-z0-9+/=]*"\}$/;
         async function sealWho() { if (typeof COLL !== 'undefined' && COLL.who && COLL.who !== 'guest') return COLL.who; return typeof collWhoami === 'function' ? collWhoami() : 'me'; }
         async function sealOpen(t) {
@@ -685,43 +683,6 @@
                 const w = await collWhoami().catch(() => ''); if (!w) throw e;
                 try { return await ownOpenText(t, w); } catch (x) { diag('sealBad', {}); throw x; }
             }
-        }
-        /* 🔐 예전 파일 잠그기 (도련 11-11) : 로그인한 뒤 뒤에서 조금씩 (한 번에 40개) · 앞 몇 글자만 보고 글 그대로인 json 만
-             잠근 글이 열리는지 먼저 확인 → 올리기 → 다시 읽어 원래 글과 같은지 확인 (다르면 원래 글로 되돌려요 · 일기를 잃지 않게)
-             그새 고친 파일 (수정 시각이 바뀜) · 이 기기에 아직 안 올린 것이 있으면 건너뛰어요 (다음에) · 다 잠근 뒤엔 30일에 한 번만 다시 봐요 */
-        let sealOldBusy = false;
-        async function sealOld() {
-            if (sealOldBusy || !drive.ready || drive.guest || !window.ownSealText) return;
-            const who = await sealWho(), LS = 'malang_sealold';
-            let m = lsGet(LS, {}) || {};   /* 🧰 js/util.js */
-            if (m[who] && Date.now() - m[who] < 30 * 864e5) return;
-            sealOldBusy = true;
-            let left = false, done = 0;
-            try {
-                const fs = (await driveList(`mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,parents,modifiedTime')).filter(f => /\.json$/i.test(f.name || ''));
-                let i = 0;
-                const peek = async f => { const r = await gfetch(`${DRIVE_API}/${f.id}?alt=media`, { headers: { Range: 'bytes=0-15' } }); if (!r.ok && r.status !== 206) return null; return (await r.text()).trim(); };
-                const plain = [];
-                await Promise.all(Array.from({ length: 4 }, async () => {
-                    while (i < fs.length) { const f = fs[i++]; const h = await peek(f).catch(() => null); if (h && !/^\{"mlk":1/.test(h) && !/^\{"v":1,"d":"/.test(h)) plain.push(f); }
-                }));
-                for (const f of plain) {
-                    if (done >= 40 || drive.dirtyKeys.size || !drive.ready || drive.guest) { left = true; break; }
-                    const r = await gfetch(`${DRIVE_API}/${f.id}?alt=media`); if (!r.ok) continue;
-                    const t = await r.text(); if (!t.trim() || SEAL_RE.test(t) || LOCK_RE.test(t)) continue;
-                    const sealed = await ownSealText(t, who);
-                    if (await ownOpenText(sealed, who) !== t) { diag('sealOld', { bad: 'open', name: f.name }); continue; }
-                    const meta = await driveMeta(f.id); if (!meta || meta.modifiedTime !== f.modifiedTime) { left = true; continue; }   // 그새 고쳤어요 → 다음에
-                    await driveUpsert((f.parents || [])[0], f.name, f.id, sealed, true);
-                    let back = null; try { back = await readFileText(f.id); } catch (e) {}
-                    if (back !== t) { await driveUpsert((f.parents || [])[0], f.name, f.id, t, true); diag('sealOld', { bad: 'back', name: f.name }); continue; }   // 🛟 원래 글로
-                    done++;
-                }
-                if (!left) { m[who] = Date.now(); lsSet(LS, m); }
-                if (done) diag('sealOld', { n: done, left: left ? 1 : 0 });
-            } catch (e) { console.warn('🔐 예전 파일 잠그기 (다음에 다시)', e); }
-            finally { sealOldBusy = false; }
-            if (left) setTimeout(sealOld, 60000);
         }
         async function bodySeal(name, body) {
             if (typeof body !== 'string' || !/\.json$/i.test(String(name || '')) || !window.ownSealText) return body;
@@ -993,7 +954,6 @@
             if (!fs.length) { (drive.keyNone = drive.keyNone || new Set()).add(which); return null; }
             const out = {}; let mt = '';
             const parts = await Promise.all(fs.map(async f => [f, parseJsonObject(await keyFileText(which, f.id), which) || {}]));
-            if (which === 'settings') { drive.movedOld = {}; parts.forEach(([f, o]) => CAFE_MOVED.forEach(k => { if (o && o[k] != null && !(k in drive.movedOld)) drive.movedOld[k] = o[k]; })); }   // 📒 예전 설정에 있던 칸 (이제 기록 칸) = 옮기려고 따로 기억
             parts.forEach(([f, o]) => {
                 const body = chunkBody(which, o); C.files.set(f.n, { id: f.id, modifiedTime: f.modifiedTime, body, r: chunkRatio(chunkBytes(body), +f.size || 0) }); if ((f.modifiedTime || '') > mt) mt = f.modifiedTime || '';
                 chunkKeys(which, o).forEach(k => {
@@ -1248,9 +1208,6 @@
             if (settings) Object.keys(settings).forEach(k => { if (isSettingKey(k) && keyFile(k) === 'settings') store.putLoaded(k, JSON.stringify(settings[k])); });
             drive.cafeBase = new Map();
             if (cafe) Object.keys(cafe).forEach(k => { if (keyFile(k) === 'cafe') { store.putLoaded(k, JSON.stringify(cafe[k])); drive.cafeBase.set(k, JSON.stringify(cafe[k])); } });
-            const MV = drive.movedOld || {}; drive.movedOld = null;
-            CAFE_MOVED.forEach(k => { if (k in MV && !(cafe && k in cafe)) store.setItem(k, JSON.stringify(MV[k])); });
-            if (settings && 'diary_punch' in settings) store.removeItem('diary_punch');   // 🗑 안 쓰는 '고른 펀치' 칸 (도련 12-18)   // 📒 예전 설정에 있던 칸 = 기록으로 한 번 옮겨요 (설정에서는 다음에 올릴 때 저절로 빠져요)
             DESK_START.forEach((w, i) => { const o = desks[i]; if (o) Object.keys(o).forEach(k => { if (keyFile(k) === w) store.putLoaded(k, JSON.stringify(o[k])); }); });
             DESK_START2.forEach((w, i) => { const o = backs[i]; if (o) Object.keys(o).forEach(k => { if (keyFile(k) === w) store.putLoaded(k, JSON.stringify(o[k])); }); });
             if (drive.newbie) DESK_START2.forEach(w => { (drive.keyNone = drive.keyNone || new Set()).add(w); drive.chunks[w] = null; });
@@ -1561,9 +1518,7 @@
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
-            setTimeout(sealOld, 20000);                                      // 🔐 예전 파일 잠그기 (뒤에서 조금씩 · 도련 11-11)
         }
-        window.sealOld = sealOld;
         /* 📱 태블릿 그림판 💾 임시보관 = 이 기기에만 (도련 11-14 · 다이어리 임시보관과 같게) : IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 저장 (js/padpaint.js)
            드라이브에는 임시보관 파일이 없어요 → 앱을 열 때 드라이브를 묻지 않아요 (예전 '도안/작업중-' 찾기는 없앴어요 · 도련 11-17 · 쓸데없는 요청 1번) */
         let ppdbP = null;
@@ -2275,7 +2230,7 @@
                 for (const c of ch) {
                     const f = c.file, gone = c.removed || !f || f.trashed;
                     if (f && f.mimeType === FOLDER_MIME) continue;
-                    if (f && (/^_실물/.test(f.name) || f.name === '_문제기록.json')) continue;   // 📦 js/mine.js mineHint · 🧾 예전 문제기록 파일 (읽지 않아요 · 이제 안 만들어요)
+                    if (f && /^_실물/.test(f.name)) continue;   // 📦 js/mine.js mineHint
                     const w = keyWhich(c.fileId, f); if (w) { reKeys.set(w, gone ? null : f); continue; }
                     const par = f && (f.parents || [])[0];
                     const idx = [...drive.monthIndex.values(), ...drive.books.values()].find(e => e && ((par && e.folderId === par) || [...e.files.values()].some(x => x.id === c.fileId)));

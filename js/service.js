@@ -211,7 +211,6 @@
             } else if (!n && hit) hit.remove();
             if (hit) hit.setAttribute('aria-label', ring ? '새 공지 보기' : '공지 다시 보기');
         }
-        window.noticeRefresh = noticePaint;
 
         /* 📢 공지 창 : 닫으면 (닫기 · ✕ · 어떤 방법이든) 본 걸로 */
         function noticeBuild() {

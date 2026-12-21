@@ -260,27 +260,6 @@
         function dMix(a, b, t) { const A = dRgb(a), B = dRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
         const dDark = (c, t = 0.35) => dMix(c, '#4a2f35', t);
         const dLight = (c, t = 0.4) => dMix(c, '#ffffff', t);
-        function dHsl(hex) {
-            const [r, g, b] = dRgb(hex).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            let h = 0, s = 0; const l = (mx + mn) / 2;
-            if (mx !== mn) {
-                const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-                h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6;
-            }
-            return [h, s, l];
-        }
-        function dHex([h, s, l]) {
-            const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
-            return '#' + f(0) + f(8) + f(4);
-        }
-        /* 바탕 그림 색 바꾸기 : base 색이 to 색이 되도록 색상·채도·밝기를 같이 옮김 */
-        function dRecolor(c, base, to) {
-            if (base === to) return c;
-            const [h, s, l] = dHsl(c), [hb, sb, lb] = dHsl(base), [ht, st, lt] = dHsl(to);
-            const nl = lt >= lb ? l + (1 - l) * (lt - lb) / Math.max(0.01, 1 - lb) : l * lt / Math.max(0.01, lb);
-            if (s < 0.08) return dHex([h, s, Math.max(0, Math.min(1, nl))]);
-            return dHex([(h + ht - hb + 1) % 1, Math.max(0, Math.min(1, s * st / Math.max(0.05, sb))), Math.max(0, Math.min(1, nl))]);
-        }
         /* 피부색 : 채널마다 같은 비율로 (선·그림자까지 자연스럽게 따라옴) */
         function dToneFrom(c, from, to) {                                        // ✏️ from 을 to 로 바꾼 만큼 c 도 (밝기 차이는 그대로)
             const A = dRgb(c), B = dRgb(from), T = dRgb(to);

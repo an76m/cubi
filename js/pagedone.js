@@ -3,7 +3,6 @@
    - ✅ 완료 = 쓴 스티커(종이마다 한 번) → 페이지(done 표시) 를 차례로 올려요 · 게이지 · 다 올라가면 이 기기 보관본을 지워요
      인터넷이 끊겨 못 올리면 : 페이지는 기존 '못 올린 것 보관(savePending)' · 스티커 칸은 '이어서 지우기(ownReplay)' 로 넘겨서 다음에 마저 올려요
    - 완료한 페이지 = 고칠 수 없어요 : 옮기기 · 글 고치기 · 지우기 · 덧붙이기 · 도장 · 속지 모두 안 돼요 (js/elements.js elLocked · saveData)
-     예전 페이지(done 이 없는 것) : 붙인 것 중 하루 넘게 손대지 않은 게 있으면 완료한 것으로 봐요 (예전 24시간 고정 규칙 · 그 규칙은 없앴어요)
    - 앱이 갑자기 꺼졌다 다시 열면 : 다이어리를 펼칠 때 "꾸미던 페이지가 있어요 [이어서 하기] [처음부터]"
      처음부터 = 이 기기 보관본을 지우고 쓴 스티커는 시트로 돌아가요 (드라이브는 원래 그대로라 저절로)
    - 완료하지 않고 다른 날로 넘기면 : 그 페이지는 이 기기에 그대로 (돌아오면 이어서) · 짧게 알려요
@@ -58,25 +57,13 @@
         return draftPut(key, PG.drafts.has(key) ? PG.drafts.get(key) : store.getItem(key), held2).then(r => !!r);
     }
     function flushAll() { return Promise.all([...PG.uns].map(flush)); }
-    /* 그냥 닫기 = 마지막 저장 때로 (페이지 · 쓴 스티커 · 모조지 종이 모두) · 저장한 적 없으면 = 펼쳤을 때 모습 (드라이브) */
-    async function revert(key) {
-        PG.uns.delete(key);
-        const r = await draftGet(key);
-        if (r && r.txt != null) { if (!PG.orig.has(key)) PG.orig.set(key, store.getItem(key)); PG.drafts.set(key, r.txt); store.putLoaded(key, r.txt); }
-        else { PG.drafts.delete(key); PG.base.delete(key); if (PG.orig.has(key)) { store.putLoaded(key, PG.orig.get(key)); PG.orig.delete(key); } }
-        if (window.ownHeldTrim) await ownHeldTrim(key, r && r.held ? r.held : null);
-        if (curKey() === key && typeof loadData === 'function') { try { loadData(); } catch (e) {} }   // 화면도 그때 모습으로 (안 그러면 다음 저장 때 다시 담겨요)
-        ui();
-    }
     tsAuto({ dirty: () => PG.uns.size > 0 && !PG.busy, save: flushAll });    // ⏱ 자동 임시보관 (TS.ms · 앱을 내릴 때도)
 
     /* ---------- 완료한 페이지인가 ---------- */
     function pgDoneOf(txt) {
         if (!txt) return false;
         let d; try { d = JSON.parse(txt); } catch (e) { return false; }
-        if (!d || typeof d !== 'object') return false;
-        if ('done' in d) return !!d.done;
-        return Array.isArray(d.i) && d.i.some(it => it && typeof it === 'object' && (!it.lt || Date.now() - it.lt > 864e5));   // 🔒 예전 페이지
+        return !!(d && typeof d === 'object' && d.done);
     }
     const held = key => !!(window.ownHeld && ownHeld(key).length);
     const dirty = key => PG.drafts.has(key) || held(key);
@@ -222,7 +209,6 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(takeCheck, 4000); });   // 돌아오면 (설정을 다시 읽은 뒤)
     addEventListener('focus', () => setTimeout(takeCheck, 4000));
-    window.pgTakeCheck = takeCheck;
 
     /* ---------- 🔁 로그인 뒤 다이어리가 떠오르면 : 꾸미던 페이지가 있어요 (임시보관 = 한 페이지) ---------- */
     async function ask() {

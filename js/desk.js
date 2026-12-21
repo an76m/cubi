@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desk.js
    🪑 책상 꾸미기 (도련 10-26 · 💻 PC · 아이패드만 = html.desk-on · 📱 폰은 없어요)
-   - 책상 그림(img/desk-wide.webp · 1920×1080 · 도련 11-14 새 기준 · 옆벽 없이 가로선만 · 예전 1672×941 자리는 한 번 지우고 처음부터 dkRoomV2)과 소품을 한 무대(#deskStage)에 · 무대는 책상 그림 크기 그대로 화면을 꽉 채우게(cover · 아래 맞춤) 늘었다 줄었다
+   - 책상 그림(img/desk-wide.webp · 1920×1080 · 도련 11-14 새 기준 · 옆벽 없이 가로선만)과 소품을 한 무대(#deskStage)에 · 무대는 책상 그림 크기 그대로 화면을 꽉 채우게(cover · 아래 맞춤) 늘었다 줄었다
      → 소품 자리는 늘 책상 그림 기준 좌표(px)로 저장해요 · 화면 크기가 바뀌어도 같은 자리
    - 소품은 마우스 · 손가락으로 끌어서 옮겨요 · 톡 = 고르기 (점선 테두리 + 위에 작은 버튼)
    - 🧲 딱 맞추기 (켬 / 끔 · 고른 소품 위 버튼 · 이 기기에 기억) :
@@ -193,24 +193,7 @@
             return dkOwnP;
         }
         window.deskOwnReady = dkOwnReady;
-        /* 🪑 새 방 기준 1920×1080 (도련 11-14 : 기존 것은 다 잊고 처음부터) : 예전(1672×941) 자리는 한 번 지워요
-           - 소품 자리(배치.json diary_desk_pos) = 비워요 → 가진 소품은 모두 🧺 보관함으로 (목록 · 꾸민 것 · 테이프 · 문구 집은 그대로)
-           - 📔 권 자리 · 🛍️ 봉투 자리 = x · y 만 지워요 (처음 자리로) · 다 하면 diary_desk_rv = 2 (배치.json · 한 번만) */
-        const DK_RV = 2;
-        function dkRoomV2() {
-            if (typeof prefGet !== 'function' || typeof prefSet !== 'function') return;
-            if (typeof drive !== 'undefined' && drive.ready && !drive.guest && drive.deskLocked) return;   // 못 연 배치 파일
-            if (+prefGet('diary_desk_rv', 'malang_desk_rv') >= DK_RV) return;
-            const pos = prefGet(DK_POS_KEY, DK_POS_LOCAL);
-            if (pos && typeof pos === 'object' && Object.keys(pos).length) prefSet(DK_POS_KEY, DK_POS_LOCAL, {});
-            const M = prefGet(DKY_KEY, DKY_LOCAL);
-            if (M && typeof M === 'object' && !Array.isArray(M)) { const N = {}; Object.keys(M).forEach(k => { const v = M[k]; if (k === '_bag' || !v || typeof v !== 'object' || Array.isArray(v)) { N[k] = v; return; } const o = Object.assign({}, v); delete o.x; delete o.y; N[k] = o; }); prefSet(DKY_KEY, DKY_LOCAL, N); }
-            const B = prefGet(DKB_KEY, DKB_LOCAL);
-            if (Array.isArray(B)) prefSet(DKB_KEY, DKB_LOCAL, B.map(g => { if (!g || typeof g !== 'object') return g; const o = Object.assign({}, g); delete o.x; delete o.y; return o; }));
-            prefSet('diary_desk_rv', 'malang_desk_rv', DK_RV);
-        }
         function dkLoad() {
-            dkRoomV2();
             if (typeof drive !== 'undefined' && drive.ready && !drive.guest && drive.newbie && drive.lazyOn && !drive.lazyOn.has('dkown')) { drive.lazyOn.add('dkown'); (drive.keyNone = drive.keyNone || new Set()).add('dkown'); }   // 🆕 처음 온 다꾸러 = 목록 파일이 없는 걸 알아요
             let v = dkItemsGet();
             DK.partial = !Array.isArray(v) && dkLazy();
