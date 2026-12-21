@@ -417,6 +417,53 @@ function mazeSegs(W, H, s, seed) {                                 // 깊이 우
   S.push([X(0), Y(0), X(W), Y(0)], [X(W), Y(0), X(W), Y(H)], [X(W), Y(H), X(0), Y(H)], [X(0), Y(H), X(0), Y(0)]);
   return S;
 }
+/* ───────── 🆕 12-21 (도련 '시안 → 작업해줘') : 💠 놓기 다섯 + 글자 · 🔲 물결 줄무늬 · 동그랗게 깔기 · 타탄 · 비늘 ───────── */
+const dot2 = (x, y) => x * x + y * y;
+function sdHeart(x, y) { x = Math.abs(x); if (y + x > 1) return Math.sqrt(dot2(x - .25, y - .75)) - Math.SQRT2 / 4; const m = .5 * Math.max(x + y, 0); return Math.sqrt(Math.min(dot2(x, y - 1), dot2(x - m, y - m))) * Math.sign(x - y); }
+function sdUCap(x, y, r1, r2, h) { x = Math.abs(x); const b = (r1 - r2) / h, a = Math.sqrt(Math.max(0, 1 - b * b)), k = -b * x + a * y; if (k < 0) return len(x, y) - r1; if (k > a * h) return len(x, y - h) - r2; return x * a + y * b - r1; }
+function sdTri(px, py, A, B, C) { const e = [[B[0] - A[0], B[1] - A[1]], [C[0] - B[0], C[1] - B[1]], [A[0] - C[0], A[1] - C[1]]], V = [A, B, C]; let d = 1e9, s = 0;
+  for (let i = 0; i < 3; i++) { const w = [px - V[i][0], py - V[i][1]], E = e[i], t = clamp((w[0] * E[0] + w[1] * E[1]) / dot2(E[0], E[1]), 0, 1); d = Math.min(d, dot2(w[0] - E[0] * t, w[1] - E[1] * t)); }
+  const c = (P0, P1) => (P1[0] - P0[0]) * (py - P0[1]) - (P1[1] - P0[1]) * (px - P0[0]); const s1 = c(A, B), s2 = c(B, C), s3 = c(C, A); s = (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0) ? -1 : 1; return s * Math.sqrt(d); }
+function sdRBox(x, y, w, h, r) { const qx = Math.abs(x) - w + r, qy = Math.abs(y) - h + r; return len(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; }
+const TXT = new Map();   // 🔤 글자 = 캔버스에 그려 진하기로 (같은 글자는 기억)
+function txtField(t, bold) { const key = t + '|' + bold; if (TXT.has(key)) return TXT.get(key); if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), F = `${bold ? '800' : '500'} 100px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`; x.font = F; const W = Math.ceil(x.measureText(t || ' ').width) + 40, H = 150; c.width = W; c.height = H;
+  x.font = F; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(t, W / 2, H / 2 + 4); const A = x.getImageData(0, 0, W, H).data, o = { W, H, a: new Float32Array(W * H) }; for (let i = 0; i < W * H; i++) o.a[i] = A[i * 4 + 3] / 255;
+  TXT.set(key, o); if (TXT.size > 40) TXT.delete(TXT.keys().next().value); return o; }
+let SCW = [0, 0];
+Object.assign(P, {
+  heart: { cat: '놓기', lv: '초', n: '하트', ic: 'M12 20C5 14 3 10 5 7c2-3 5-2 7 1 2-3 5-4 7-1 2 3 0 7-7 13z', m: '두 원 + 아래로 모이는 선 = 하트 (거리장 · 이니고 퀼레즈 하트)', prim: 1, f: [...POS, ['r', '크기', 4, 150, 1]], d: { x: 0, y: 0, r: 50 },
+    fn: v => { const k = .55 / v.r; return (x, y) => sdHeart((x - v.x) * k, .52 - (y - v.y) * k) / k; }, hd: v => [hC(v), hR(v, 'r', '크기')] },
+  tear: { cat: '놓기', lv: '초', n: '물방울', ic: 'M12 3c4 6 6 9 6 12a6 6 0 01-12 0c0-3 2-6 6-12z', m: '아래 큰 원 + 위 아주 작은 원을 잇는 접선 = 물방울 (원뿔 + 원)', prim: 1, f: [...POS, ['r', '크기', 4, 150, 1], ['t', '뾰족', .8, 3, .05]], d: { x: 0, y: 0, r: 40, t: 1.7 },
+    fn: v => (x, y) => sdUCap(x - v.x, -(y - v.y), v.r, v.r * .04, v.r * v.t), hd: v => [hC(v), hR(v, 'r', '크기'), { id: 't', p: [v.x + 16, v.y - v.r * v.t], o: [v.x + 16, v.y], c: 'p', lab: '뾰족', set: (v, q) => { v.t = clamp(Math.round((v.y - q[1]) / Math.max(1, v.r) * 20) / 20, .8, 3); } }] },
+  moon: { cat: '놓기', lv: '초', n: '초승달', ic: 'M15 3a9 9 0 100 18 7 7 0 110-18z', m: '큰 원에서 옆으로 비낀 원을 빼요 = 초승달 (원 − 원)', prim: 1, f: [...POS, ['r', '크기', 4, 150, 1], ['th', '두께', .1, 1, .01]], d: { x: 0, y: 0, r: 45, th: .45 },
+    fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y; return Math.max(len(lx, ly) - v.r, -(len(lx - v.r * v.th, ly) - v.r * .9)); },
+    hd: v => [hC(v), hR(v, 'r', '크기', Math.PI), { id: 'th', p: [v.x + v.r * v.th, v.y], o: [v.x, v.y], c: 'p', lab: '두께', set: (v, q) => { v.th = clamp(Math.round((q[0] - v.x) / Math.max(1, v.r) * 100) / 100, .1, 1); } }] },
+  cloud: { cat: '놓기', lv: '초', n: '구름', ic: 'M7 18a4 4 0 01-1-8 5 5 0 019-2 4 4 0 013 8z', m: '위에 몽글 원 여럿 + 아래 둥근 막대 = 말랑하게 이어 붙여요 (부드러운 합)', prim: 1, f: [...POS, ['r', '크기', 6, 150, 1], ['n', '몽글 수', 2, 7, 1]], d: { x: 0, y: 0, r: 55, n: 3 },
+    fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y, R = v.r, n = Math.round(v.n), rb = R * (n > 3 ? .36 : .44); let d = (() => { const a = [-R * .62, R * .18], b = [R * .62, R * .18], e = [b[0] - a[0], 0], t = clamp((lx - a[0]) / e[0], 0, 1); return len(lx - a[0] - e[0] * t, ly - a[1]) - R * .3; })();
+      for (let i = 0; i < n; i++) { const t = n === 1 ? .5 : i / (n - 1), cx = (t - .5) * R * 1.25, cy = -R * .08 - Math.sin(t * Math.PI) * R * .3; d = smin(d, len(lx - cx, ly - cy) - rb, R * .1); } return d; }, hd: v => [hC(v), hR(v, 'r', '크기')] },
+  bubble: { cat: '놓기', lv: '초', n: '말풍선', ic: 'M4 5h16v10H10l-4 4v-4H4z', m: '둥근 네모 + 세모 꼬리 = 말풍선 (부드러운 합)', prim: 1, f: [...POS, ['r', '크기', 6, 150, 1], ['tx', '꼬리', -.8, .8, .05]], d: { x: 0, y: 0, r: 60, tx: -.35 },
+    fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y, R = v.r, h = R * .62, b = sdRBox(lx, ly, R, h, R * .3), X = v.tx * R; return smin(b, sdTri(lx, ly, [X - R * .14, h - R * .05], [X + R * .14, h - R * .05], [X - R * .22, h + R * .45]), R * .06); },
+    hd: v => [hC(v), hR(v, 'r', '크기'), { id: 'tx', p: [v.x + v.tx * v.r - v.r * .22, v.y + v.r * 1.07], o: [v.x, v.y + v.r * 1.07], c: 'p', lab: '꼬리', set: (v, q) => { v.tx = clamp(Math.round(((q[0] - v.x) / Math.max(1, v.r) + .22) * 20) / 20, -.8, .8); } }] },
+  text: { cat: '놓기', lv: '초', n: '글자', ic: 'M5 5h14 M12 5v14 M9 19h6', m: '글자를 그림으로 그려 진하기의 반 = 둘레 (거리장 대신 진하기) · 휘기 · 거울 · 돌려찍기도 그대로', prim: 1, txt: 1, sel: [['k', '굵기', ['굵게', '보통']]], f: [...POS, ['r', '크기', 6, 150, 1], ['rot', '기울기', -180, 180, 1, '°']], d: { x: 0, y: 0, r: 30, rot: 0, k: '굵게', txt: '말랑' },
+    fn: v => { const T = txtField(String(v.txt || ''), v.k !== '보통'); if (!T) return () => 1e3; const k = 50 / v.r, a = (v.rot || 0) * D2R;
+      return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a), u = lx * k + T.W / 2, w = ly * k + T.H / 2; if (u < 1 || w < 1 || u > T.W - 2 || w > T.H - 2) return 4 / k + 1; const i = u | 0, j = w | 0, fu = u - i, fw = w - j, A = T.a, W = T.W;
+        const al = (A[j * W + i] * (1 - fu) + A[j * W + i + 1] * fu) * (1 - fw) + (A[(j + 1) * W + i] * (1 - fu) + A[(j + 1) * W + i + 1] * fu) * fw; return (.5 - al) * 3 / k; }; }, hd: v => [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
+  /* 🔲 패턴 */
+  wstripe: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '물결 줄무늬', ic: 'M3 8c3-3 6 3 9 0s6 3 9 0 M3 15c3-3 6 3 9 0s6 3 9 0', m: '줄무늬 + 사인 (물결) · 삼각파 (지그재그 = 쉐브론)', sel: [['k', '모양', ['물결', '지그재그']]], f: [['p', '간격', 6, 150, 1], ['w', '굵기', 1, 100, 1], ['A', '높이', 0, 50, .5], ['L', '물결 길이', 10, 300, 1], ['a', '각도', -90, 90, 1, '°']], d: { k: '물결', p: 30, w: 12, A: 6, L: 60, a: 0 },
+    fn: v => (x, y) => { const [lx, ly] = rotIn(x, y, v.a * D2R), f = lx / v.L, off = v.k === '지그재그' ? v.A * (4 * Math.abs(f - Math.floor(f) - .5) - 1) : v.A * Math.sin(TAU * f), u = ly - off, m = ((u % v.p) + v.p) % v.p; return Math.abs(m - v.p / 2) - v.w / 2; } },
+  tring: { cat: '칸', kit: 'pat', tile: 1, lv: '중', n: '동그랗게 깔기', ic: 'M12 12h.1 M12 7a5 5 0 110 10 5 5 0 010-10 M12 3a9 9 0 110 18 9 9 0 010-18', m: '가운데에서 링으로 · 링마다 칸 수 = 둘레 ÷ 칸 간격 (2πR ÷ s) · 만다라 · 과녁', sel: [['k', '방향', ['바깥 보기', '그대로']]], f: [['dr', '링 간격', 10, 200, 1], ['ds', '칸 간격', 10, 200, 1]], d: { k: '바깥 보기', dr: 50, ds: 50 },
+    op: (F, v) => tileEval(F, (x, y) => { const o = [], k0 = Math.round(len(x, y) / v.dr), A = Math.atan2(y, x); for (let k = Math.max(0, k0 - 1); k <= k0 + 1; k++) { const R = k * v.dr, n = k ? Math.max(1, Math.round(TAU * R / v.ds)) : 1, st = TAU / n, sh = k % 2 ? st / 2 : 0, j0 = Math.round((A - sh) / st);
+      for (let j = j0 - 1; j <= j0 + 1; j++) { const a = j * st + sh; o.push([((j % n) + n) % n, k, R * Math.cos(a), R * Math.sin(a), v.k === '그대로' || !k ? 0 : a + Math.PI / 2]); } } return o; }, v) },
+  tartan: { cat: '무늬', kit: 'pat', prim: 1, lv: '중', n: '타탄', ic: 'M4 4h16v16H4z M9 4v16 M4 9h16 M15 4v16 M4 15h16', m: '굵기 · 색이 다른 줄을 가로 세로로 · 겹친 곳 = 능직 (사선 칸마다 가로 실 · 세로 실 번갈아) · 🎨 패턴 색 차례', f: [['s', '한 벌', 20, 300, 1], ['t', '실 굵기', 1, 12, .5]], d: { s: 110, t: 2 },
+    fn: v => (x, y) => Math.max(CTX.x0 - x, x - CTX.x1, CTX.y0 - y, y - CTX.y1),
+    cf: v => { const B = [[6, 0], [2, 1], [3, 0], [1, 2], [5, 0], [1, 3], [2, 1]], T = B.reduce((a, b) => a + b[0], 0), at = u => { let f = ((u / v.s) % 1 + 1) % 1 * T; for (const [w, c] of B) { if (f < w) return c; f -= w; } return 0; };
+      return (w, x, y, n) => { const tw = Math.floor((x + y) / v.t) % 2 === 0; return (tw ? at(x) : at(y)) % n; }; } },
+  scale: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '비늘', ic: 'M4 12a4 4 0 008 0 4 4 0 008 0 M8 18a4 4 0 008 0', m: '원을 줄마다 반 칸 비껴 겹겹이 (위 줄이 앞) = 물고기 비늘 · 구름 무늬 · 🎨 패턴 색 차례', f: [['r', '크기', 6, 100, 1], ['g', '틈', 0, 10, .5]], d: { r: 20, g: 2 },
+    fn: v => (x, y) => { const r = v.r, j0 = Math.floor(y / r); for (let j = j0 - 1; j <= j0 + 2; j++) { const cy = j * r, sh = ((j % 2) + 2) % 2 ? r : 0, i0 = Math.round((x - sh) / (2 * r)); let best = null;
+        for (let i = i0 - 1; i <= i0 + 1; i++) { const d = len(x - (i * 2 * r + sh), y - cy); if (d <= r && (!best || d < best[0])) best = [d, i]; } if (best) { SCW = [best[1], j]; return v.g / 2 - (r - best[0]); } } return 1; },
+    cf: v => (w, x, y, n) => { const i = SCW[0], j = SCW[1]; return (((i + j * 2) % n) + n) % n; } },
+});
 /* 서랍 · 모양 / 패턴 어디에 (kit = 'shp' 모양 · 'pat' 패턴 · 겹치는 부품 없음 · 도련 12-21) */
 ['voronoi', 'delaunay', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; }); P.stripes.kit = 'pat';   // ║ 줄무늬 = 패턴만 (도련 12-21 '모양은 모양만 · 패턴은 패턴만')
 P.spiro.kit = P.walk.kit = 'shp'; P.spiro.cat = P.walk.cat = '놓기';   // 🌀 스파이로 · 랜덤 워크 = 모양 하나라 💠 모양으로 (12-21)
@@ -447,12 +494,15 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
     if (p.prim && PC != null && (st.v.pc || 0) !== PC) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
+    if (p.prim && o.pcol !== undefined && (st.v.col || null) !== o.pcol) continue;   // 🎨 부품 색 = 그 색 부품만 (12-21)
+    if (p.prim && p.cf && !o.one && PC == null) col = p.cf(st.v);   // 🧶 타탄 · 비늘 = 스스로 색 번호
     if (p.prim) { const g = p.fn(st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
     else if (F) F = p.op(F, st.v); }
   if (F && col) { const G = F, c = col; F = (x, y) => { WIN = null; return G(x, y); }; F.col = (x, y, n) => c(WIN, x, y, n); }
   return F;
 }
 /* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
+function pcols(steps) { const S = []; (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim && !S.includes(st.v.col || null)) S.push(st.v.col || null); }); return S.length > 1 ? S : null; }   // 🎨 부품 색 (💠 모양 · 12-21)
 function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) S.add(st.v.pc || 0); }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 모양 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
@@ -769,7 +819,7 @@ const SHORT = { '가로 자리': '가로', '세로 자리': '세로', '모서리
 Object.values(P).forEach(p => (p.f || []).forEach(f => { const s = f[1].replace(/ \(.*\)$/, '').replace(/ [a-zA-Zφδθ]$/, ''); f[1] = SHORT[s] || s; }));
 P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], o: [120, v.o], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[1]), -100, 100); } } : { id: 'o', k: ['o'], p: [v.o, -120], o: [v.o, 120], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[0]), -100, 100); } }];   // 🪞 거울 선을 잡아 옮겨요
 /* ↔ ↕ 너비 · 높이 = 원 · 다각형 · 별 · 부채꼴을 따로 늘여요 (그 부품 기울기 쪽으로 · 원은 기울기도 새로 · 도련 12-21 '꽃잎 = 긴 동그라미') */
-['circle', 'poly', 'star', 'arc'].forEach(k => { const p = P[k], fn0 = p.fn, hd0 = p.hd;
+['circle', 'poly', 'star', 'arc', 'heart', 'tear', 'moon', 'cloud', 'bubble'].forEach(k => { const p = P[k], fn0 = p.fn, hd0 = p.hd;
   if (!p.f.some(f => f[0] === 'rot')) { p.f.push(['rot', '기울기', -180, 180, 1, '°']); p.d.rot = 0; }
   p.f.push(['kx', '너비', 10, 400, 1, '%'], ['ky', '높이', 10, 400, 1, '%']); p.d.kx = 100; p.d.ky = 100;
   p.fn = v => { const g = fn0(v), kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; if (kx === 1 && ky === 1) return g; const a = (v.rot || 0) * D2R, m = Math.min(kx, ky);
@@ -779,5 +829,5 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
       mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
-window.ShapeKit = { pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

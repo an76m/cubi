@@ -689,3 +689,5 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shref button { width: 46px; height: 46px; padding: 4px; border: 2px solid #f0dfe6; border-radius: 10px; background: #fff; cursor: pointer; }
 .pp-shref button.on { border-color: #ff6fa5; box-shadow: 0 0 0 2px rgba(255,111,165,.2); }
 .pp-shref button svg { width: 100%; height: 100%; display: block; }
+.pp-shtxt { width: 100%; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border: 2px solid #f1d3dd; border-radius: 10px; margin: 2px 0 6px; color: #3d1f30; }   /* 🔤 글자 부품 (12-21) */
+.pp-shtxt:focus { outline: none; border-color: #ff8fb8; }
