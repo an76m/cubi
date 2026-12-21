@@ -75,19 +75,23 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         sun: { k: 5, n: '햇빛 그림자', ln: 1, sun: 1, tip: '빛 반대쪽 바닥에 그림자가 누워요' }, win: { k: 6, n: '창문 빛', mv: 1, sun: 1, tip: '창살과 나뭇잎 사이로 빛이 들어요' }, prism: { k: 7, n: '프리즘', mv: 1, ln: 1, sun: 1, tip: '빛이 지나며 무지개로 갈라져요' } };
     const DEF = { a: 75, b: 45, ln: 0, lx: -.525, ly: -1.075, mv: true, sc: false };
     let G = null, bad = false;
+    const tex = gl => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1])); return x; };
+    const up = (gl, src) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); };
     function make() {
         const cv = document.createElement('canvas'); cv.width = cv.height = 16; const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false }); if (!gl) return null;
         const sh = (t, x) => { const q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); return q; }, p = gl.createProgram();
         gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]));
-        const u = {}; ['V', 'O', 'D', 'TP', 'TZ', 'L', 'LB', 'TM', 'A', 'B', 'SUN', 'PG', 'M', 'SC'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); const o = { cv, gl, u, src: null, max: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
+        const tx0 = tex(gl);
+        const u = {}; ['V', 'O', 'D', 'TP', 'TZ', 'L', 'LB', 'TM', 'A', 'B', 'SUN', 'PG', 'M', 'SC'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); const o = { cv, gl, u, tx0, tx: new Map(), src: null, max: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
         cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G === o) G = null; }); return o;
     }
     function run(src, o) {
         const K = KINDS[o.k]; if (!K || bad || !src.width) return null; if (!G) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) { bad = true; return null; } }
         const { gl, u, cv } = G, W = Math.max(1, Math.round(o.W)), H = Math.max(1, Math.round(o.H)); if (Math.max(W, H, src.width, src.height) > G.max) return null;
-        if (!(o.same && G.src === src)) { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); G.src = src; }
+        if (o.keep) {                                                          // 그림마다 한 번만 올려요 (여러 장이 돌아가며 움직일 때)
+            let x = G.tx.get(src); gl.bindTexture(gl.TEXTURE_2D, x || (x = tex(gl))); if (!G.tx.has(src)) { up(gl, src); G.tx.set(src, x); }
+        } else { gl.bindTexture(gl.TEXTURE_2D, G.tx0); if (!(o.same && G.src === src)) { up(gl, src); G.src = src; } }
         if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
         const e = Object.assign({}, DEF, o), q = Math.max(1, o.box.h) / 400, X = x => (x - o.box.x) / q + 400, Y = y => (y - o.box.y) / q + 560, at = o.at || o.box, tx = o.tr[2] / q / src.width;   // 그림 한 점 = 안쪽 세상 tx
         gl.viewport(0, 0, W, H); gl.uniform4f(u.V, X(o.vr[0]), Y(o.vr[1]), o.vr[2] / q, o.vr[3] / q); gl.uniform2f(u.TP, X(o.tr[0]), Y(o.tr[1])); gl.uniform2f(u.TZ, o.tr[2] / q, o.tr[3] / q); gl.uniform1f(u.LB, Math.log2(.5 / tx));
