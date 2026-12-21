@@ -1,4 +1,4 @@
-/* 🧪 임시 시험용 모션 사본 (도련 12-21) : 만들기 화면 속도 비교 (A 지금 · B 같은 장면 다시 안 그리기 · M 기억하기 · C SVG) · 앱 모션 (js/motion.js) 은 그대로 · 시험 끝나면 testmo 폴더째 지워요 */
+/* 🧪 임시 시험용 모션 사본 (도련 12-21 두 번째 시험) : A = 지금 (1995) · M = 기억하기 (같은 장면 다시 안 그리기 + 한 바퀴 장면 · 층 겉모습 기억) · 앱 모션 (js/motion.js) 은 그대로 · 끝나면 testmo 폴더째 지워요 */
 /* 말랑달콤 다이어리 - js/motion.js
    🎬 그림판 모션 칸 (도련 12-15 '모션도 다른 칸처럼 칸만 바뀌게 · 잘 되던 기능이 안 되거나 안 보이면 안 돼') : 예전 motion.html (iframe) 을 그림판과 같은 페이지 안으로
    - window.moBoot(host) = 처음 한 번 : #moRoot 를 host (그림판 세 칸 자리) 에 붙이고 모션을 시작해요 · 모양 = css/motion.css (#moRoot 안에만)
@@ -292,7 +292,7 @@ function fxParticles(L, t, cap = 1800) {
     const P = Pnow || pose(L, loop ? ((bk % D) + D) % D : bk), cs = Math.cos(P.r * RAD), sn = Math.sin(P.r * RAD), W2 = (x, y) => [P.x + (x * cs - y * sn) * P.s, P.y + (x * sn + y * cs) * P.s];
     const [X, Y] = W2(px, py), o = { x: X, y: Y, z: F.sz * curveAt(F.cs, u) * (1 + (r(7) - .5) * rnd * .8) * P.s, r: rot + P.r, a: al, u, c: rampAt(F.cols, u) };
     if (F.trail > 0) { o.tr = []; for (let j = 1; j <= 6; j++) { const ag = age - F.trail * j / 6; if (ag < 0) break; o.tr.push(W2(...pos(ag))); } }   // ✴️ 지나온 꼬리
-    o.id = k + '_' + Math.round(bk * 1000); out.push(o);
+    out.push(o);
   };
   for (let c = 0; c < cyc; c++) { const off = c * D; for (let k = 0; k < n; k++) add(k, a + k / F.rate - off); for (let j = 0; j < F.burst; j++) add(100000 + j, a - off); }
   return out;
@@ -372,9 +372,9 @@ const SURFX = {
       const L2 = e.lt, i = Math.floor(frac(ph) * MYN), fx = L2.pth ? L2.pth.x[i] : L2.x, fy = L2.pth ? L2.pth.y[i] : L2.y, lx = bb.x0 + (fx + tl * .1) * w, ly = bb.y0 + fy * h, r = Math.max(4, L2.r * Math.max(w, h)), g = x.createRadialGradient(lx, ly, 0, lx, ly, r);
       g.addColorStop(0, rgba(L2.c, 1)); g.addColorStop(clamp(1 - L2.soft / 100, 0, .98), rgba(L2.c, .9)); g.addColorStop(1, rgba(L2.c, 0)); x.save(); x.globalAlpha = 1 / Math.max(glob, .002); x.translate(lx, ly); x.rotate((L2.rot || 0) * RAD); x.scale(L2.sx || 1, 1); x.translate(-lx, -ly); x.fillStyle = g; x.beginPath(); x.arc(lx, ly, r, 0, TAU); x.fill(); x.restore(); }   // 🔦 빛 모양 = 늘이기 · 기울기
     x.setTransform(1, 0, 0, 1, 0, 0);
-    if (e.bl > 0) { const B2 = poolCv('s3', c.width), b2 = clr(B2); b2.filter = `blur(${e.bl * k}px)`; b2.drawImage(T, 0, 0); b2.filter = 'none'; copyTo(T, B2); }   // 🌫 번지기
+    if (e.bl > 0) { const B2 = poolCv('s3', c.width), b2 = clr(B2); cvFx(b2, T, { bl: e.bl * k }); copyTo(T, B2); }   // 🌫 번지기
     if (e.wv && e.wv.on) warpCv(T, e.wv, t, k, bb);   // 🌊 이 표면만 휘기
-    if (e.edge > 0) { const E = poolCv('s2', c.width), ex = clr(E); ex.fillStyle = '#fff'; ex.fillRect(0, 0, E.width, E.height); ex.globalCompositeOperation = 'destination-out'; ex.filter = `blur(${e.edge * k}px)`; ex.drawImage(c, 0, 0); ex.filter = 'none';   // 가장자리만
+    if (e.edge > 0) { const E = poolCv('s2', c.width), ex = clr(E); ex.fillStyle = '#fff'; ex.fillRect(0, 0, E.width, E.height); ex.globalCompositeOperation = 'destination-out'; cvFx(ex, c, { bl: e.edge * k });   // 가장자리만
       x.globalCompositeOperation = 'destination-in'; x.drawImage(E, 0, 0); }
     x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over';
     const cx2 = c.getContext('2d'); cx2.save(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalCompositeOperation = e.mode || 'source-atop'; cx2.globalAlpha = clamp(e.a / 100 * glob, 0, 1); cx2.drawImage(T, 0, 0); cx2.restore();
@@ -385,10 +385,10 @@ function finishLook(c, L, k, P) {
   if (o.on && o.w > 0) { const T = tintCv(c, o.c), B = poolCv('m3', c.width), bx = clr(B), r = o.w * k, n = Math.max(12, Math.round(r * 2.4)); for (let i = 0; i < n; i++) { const a = i / n * TAU; bx.drawImage(T, Math.cos(a) * r, Math.sin(a) * r); } bx.drawImage(c, 0, 0); copyTo(c, B); }
   const TA = g.on && g.add ? tintCv(c, g.c, 1, 'm4') : null;   // 🌟 빛 더하기 = 그림도 환하게 (네온)
   if (sh.on || g.on) { const B = poolCv('m3', c.width), bx = clr(B);
-    if (sh.on) { const T = tintCv(c, sh.c, sh.a / 100); bx.filter = `blur(${sh.b * k}px)`; bx.drawImage(T, sh.x * k, sh.y * k); bx.filter = 'none'; }
-    if (g.on) { const ga = g.a / 100 * (P ? P.gl : 100) / 100, T = tintCv(c, g.c, Math.min(1, ga)); bx.filter = `blur(${g.b * k}px)`; bx.drawImage(T, 0, 0); if (ga > 1) { bx.globalAlpha = Math.min(1, ga - 1); bx.drawImage(T, 0, 0); bx.globalAlpha = 1; } bx.filter = `blur(${g.b * k * .45}px)`; bx.drawImage(T, 0, 0); bx.filter = 'none'; }
+    if (sh.on) { const T = tintCv(c, sh.c, sh.a / 100); cvFx(bx, T, { bl: sh.b * k }, sh.x * k, sh.y * k); }
+    if (g.on) { const ga = g.a / 100 * (P ? P.gl : 100) / 100, T = tintCv(c, g.c, Math.min(1, ga)); cvFx(bx, T, { bl: g.b * k }); if (ga > 1) { bx.globalAlpha = Math.min(1, ga - 1); cvFx(bx, T, { bl: g.b * k }); bx.globalAlpha = 1; } cvFx(bx, T, { bl: g.b * k * .45 }); }
     bx.drawImage(c, 0, 0); copyTo(c, B); }
-  if (TA) { const cx = c.getContext('2d'); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(g.a / 100 * (P ? P.gl : 100) / 100, 0, 1.6) * .35; cx.filter = `blur(${g.b * k * .6}px)`; cx.drawImage(TA, 0, 0); cx.restore(); }
+  if (TA) { const cx = c.getContext('2d'); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(g.a / 100 * (P ? P.gl : 100) / 100, 0, 1.6) * .35; cvFx(cx, TA, { bl: g.b * k * .6 }); cx.restore(); }
 }
 
 // ════════ 6. 한 장면 그리기 (무대 · 필름 띠 · 내보내기가 모두 이것 하나) ════════
@@ -398,7 +398,7 @@ const LKC = new Map();
 function lookSpr(L, P, k) { const g = L.look.glow, sh = L.look.shadow, sx = P.s * P.sx, sy = P.s * P.sy, key = [JSON.stringify([L.look.outline, sh, g]), JSON.stringify(L.vec || L.txt || L.px || L.gr || L.br), sx.toFixed(3), sy.toFixed(3), P.dr, P.gl, k].join('|'); let o = LKC.get(L.id); if (o && o.key === key) return o;
   const b = cbox(L), R = Math.max(Math.abs(b.x0), b.x1, Math.abs(b.y0), b.y1) * Math.max(Math.abs(sx), Math.abs(sy)), pad = (L.look.outline.on ? L.look.outline.w : 0) + Math.max(g.on ? g.b * 3 : 0, sh.on ? sh.b * 3 : 0) + 4, n = Math.ceil((R + pad) * 2 * k), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.setTransform(k * sx, 0, 0, k * sy, n / 2, n / 2); drawContent(x, L, P); x.setTransform(1, 0, 0, 1, 0, 0);
   const lk = L.look, off = q => Object.assign({}, q, { on: false }); finishLook(c, { look: { outline: lk.outline, shadow: off(sh), glow: off(g), fx: [] } }, k, P); let s2 = null;
-  if (sh.on) { s2 = document.createElement('canvas'); s2.width = s2.height = n; const y = s2.getContext('2d'); y.filter = `blur(${sh.b * k}px)`; y.drawImage(tintCv(c, sh.c, sh.a / 100), 0, 0); }
+  if (sh.on) { s2 = document.createElement('canvas'); s2.width = s2.height = n; cvFx(s2.getContext('2d'), tintCv(c, sh.c, sh.a / 100), { bl: sh.b * k }); }
   finishLook(c, { look: { outline: off(lk.outline), shadow: off(sh), glow: g, fx: [] } }, k, P); o = { key, c, s2, n }; LKC.set(L.id, o); return o; }
 function renderLayer(c, L, t, k) {   // 층 하나 → c (돌려주는 값 = 그 순간 모습 · 안 보이면 null)
   const x = clr(c), P = pose(L, t), sc = L.scat, many = L.type !== 'fx' && sc && sc.n > 1;
@@ -419,7 +419,7 @@ function renderLayer(c, L, t, k) {   // 층 하나 → c (돌려주는 값 = 그
   if (P.px >= 2) { const n = Math.max(1, Math.round(c.width / (P.px * k))), T = poolCv('px' + n, n), tx = clr(T); tx.drawImage(c, 0, 0, n, n); const x2 = clr(c); x2.imageSmoothingEnabled = false; x2.drawImage(T, 0, 0, c.width, c.height); }   // 👾 칸 크기 (필터)
   return P;
 }
-const fltStr = (P, k) => { const f = []; if (P.bl > 0) f.push(`blur(${P.bl * k}px)`); if (P.br !== 100) f.push(`brightness(${P.br}%)`); if (P.sa !== 100) f.push(`saturate(${P.sa}%)`); if (P.hu) f.push(`hue-rotate(${P.hu}deg)`); return f.length ? f.join(' ') : 'none'; };
+const fltOf = (P, k) => ({ bl: P.bl * k, br: P.br, sa: P.sa, hu: P.hu });   // 🌫 흐림 · 밝기 · 채도 · 색 돌리기 → js/cvfilter.js cvFx (아이패드는 ctx.filter 가 없어요 · 12-21)
 function renderScene(ctx, t, size, keep) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); const k = size / W; let base = null;
   for (const L of S.P.layers) {
@@ -428,7 +428,7 @@ function renderScene(ctx, t, size, keep) {
     const P = renderLayer(c, L, t, k); if (keep) c._on = !!P;
     if (L.clip) { if (!P) continue; if (!base) { if (keep) c._on = false; continue; } const cx = c.getContext('2d'); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(base, 0, 0); cx.globalCompositeOperation = 'source-over'; }   // ✂️ 아래 층 모양 안에만
     else if (!P) { base = null; continue; } else if (keep) base = c; else { const B = poolCv('base', size); copyTo(B, c); base = B; }
-    ctx.save(); ctx.globalCompositeOperation = L.look.blend || 'source-over'; ctx.globalAlpha = clamp(P.o, 0, 1); ctx.filter = fltStr(P, k); ctx.drawImage(c, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = L.look.blend || 'source-over'; ctx.globalAlpha = clamp(P.o, 0, 1); cvFx(ctx, c, fltOf(P, k)); ctx.restore();
   }
 }
 
@@ -1231,7 +1231,7 @@ function tick(now) {
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (S.play && S.P.layers.length && (!drag || drag.k === 'rec' || drag.k === 'lrec')) { const pt = S.t, D = S.P.dur; let t = S.t + dt;
     if (t >= D) { if (S.P.loop) t %= D; else { t = D; S.play = false; updCtl(); } }
-    S.t = t; if (drag && drag.k === 'rec') recNow(drag); if (drag && drag.k === 'lrec') ltNow(drag); if (window.__MODE && window.__MODE !== 'A') { const q = Math.floor(S.t * FPS + 1e-6); if (q !== tick.q) { tick.q = q; onTime(); } } else onTime(); }
+    S.t = t; if (drag && drag.k === 'rec') recNow(drag); if (drag && drag.k === 'lrec') ltNow(drag); if (window.__MODE === 'M') { const q = Math.floor(S.t * FPS + 1e-6); if (q !== tick.q) { tick.q = q; onTime(); } } else onTime(); }
   if (S.dirty) { S.dirty = false; try { draw(); } catch (e) { if (!tick.err) { tick.err = 1; toast('⚠ 그리다 오류 : ' + e.message); console.warn(e); } } }   // 오류가 나도 재생은 멈추지 않아요
   requestAnimationFrame(tick);
 }
@@ -1333,7 +1333,7 @@ function appFit() {                                                            /
   B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
   if (!APPV.ready) appInit(); else appView0();
 }
-window.__mo = { S, W, pose, fxParticles, sprCache, pixCv, imgOf, brCv, cbox, bbOf, drawContent, contentCv, renderScene, curveAt, rampAt, frac, hash, clamp, lerp, tfont, strokeLen, mpAt, mpFrame, mpFrameRaw: (A, B, k) => { const m = new Map(MPC); MPC.clear(); const o = mpFrame(A, B, k); MPC.clear(); m.forEach((v, q) => MPC.set(q, v)); return o; }, drawMorphSrc: String(drawMorph), MPN, MYN, myAt2, EXAMPLES, mkEx, baseLayer, NEW, FPS, loadProject, renderAll, newSurf, newWarp, SHAPES, defFx, dirty: () => { S.dirty = true; } };
+window.__mo = { S, W, FPS, loadProject };
 window.moApp = {                                                               // 그림판 위 막대 → 모션
   morph(nodes) { const L = NEW.morph(nodes); add2(L); mpWarm(L); },   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
@@ -1735,6 +1735,6 @@ const EX_DATA = {
 };
 init();
 
-window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, moFrame, mpAt, mpFrame, mpFrameRaw: (A, B, k) => { const m = new Map(MPC); MPC.clear(); const o = mpFrame(A, B, k); MPC.clear(); m.forEach((v, q) => MPC.set(q, v)); return o; }, drawMorphSrc: String(drawMorph), selL: () => selL(), appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
+window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, moFrame, mpAt, mpFrame, selL: () => selL(), appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
 }
 })();
