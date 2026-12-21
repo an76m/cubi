@@ -94,18 +94,20 @@
         }
         function dkbTake(n, j) {                                                  // 카드 하나 꺼냈어요 → 봉투에서 빼요 (다 비면 봉투도)
             const B = dkBags(); if (!B[n]) return; const out = B[n].it[j]; B[n].it.splice(j, 1);
-            if (out && out.k === 'gd' && out.gid && window.pkAdd && window.pkIsId && pkIsId(out.gid)) setTimeout(() => pkAdd(out.gid), 0);   // ✏️ 꺼낸 필기구 = 펜꽂이에도 (봉투에 있는 동안 빠졌을 수 있어요) if (!B[n].it.length) B.splice(n, 1);
+            if (out && out.k === 'gd' && out.gid && window.pkAdd && window.pkIsId && pkIsId(out.gid)) setTimeout(() => pkAdd(out.gid), 0);   // ✏️ 꺼낸 필기구 = 펜꽂이에도 (봉투에 있는 동안 빠졌을 수 있어요)
+            if (!B[n].it.length) B.splice(n, 1);
             dkBagsSet(B); deskBagsPaint(); deskBagOpen(B[n] ? n : -1);
         }
         function dkbGrab(ev, n, j, card) {
             if (ev.button > 0) return; ev.preventDefault();
             const it = (dkBags()[n] || { it: [] }).it[j]; if (!it) return;
             const at = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest ? t.closest('#deskStage .desk-item') : null; };
+            const onBag = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return !!(q && q.closest && q.closest('#dkBagPanel')); };   // 👆 놓은 자리가 봉투 창 위인가 = 그 자리로 봐요 (손가락은 e.target 이 늘 처음 누른 카드라 책상에 안 놓였어요 · 도련 12-21)
             const up = e => {                                                    // 끌기 하나로 (js/deskmove.js dkDrag · 바로 끌어요 · 그림 = 카드)
                 const t = at(e.clientX, e.clientY), stg = document.getElementById('deskStage');
                 if (it.k === 'desk' && it.id && dkCat(it.id)) {                    // 🪑 산 소품 = 놓은 자리에 바로
                     const o = (it.u && DK.items.find(x => x.u === it.u)) || [...DK.items].reverse().find(x => x.id === it.id && x.at === 'box'), R = stg && stg.getBoundingClientRect();
-                    const onStage = R && e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom && !e.target.closest('#dkBagPanel');
+                    const onStage = R && e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom && !onBag(e);
                     if (!onStage) return;
                     if (o) { const c = dkCat(o.id), s = DK.s || 1, dx = (e.clientX - R.left) / s, dy = (e.clientY - R.top) / s; o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, dx - c.w / 2))); o.y = Math.round(Math.max(0, Math.min(DESK_H - c.h, dy - c.h))); o.at = 'desk'; o.lz = 99; deskItemsRender();   // 🛍️ 꺼낸 소품 = 겹친 소품들보다 앞에 (도련 10-31 · 뒤로 가면 소품 안에 들어간 줄 알아요)
                         const nel = stg.querySelector(`.desk-item[data-u="${o.u}"]`), got = (DK.lzDone && nel && DK.lzDone.get(nel)) || 0; if (got > 0) o.lz = got; else delete o.lz;
@@ -113,7 +115,7 @@
                     dkbTake(n, j); return;
                 }
                 if (it.ds) {                                                      // 🧱 벽지 = 벽에 · 🪵 책상 = 책상에 끌어다 놓으면 바로 바뀌어요 (도련 11-11 · 서랍 · 소품에는 못 넣어요)
-                    const R = stg && stg.getBoundingClientRect(); if (!R || e.clientX < R.left || e.clientX > R.right || e.clientY < R.top || e.clientY > R.bottom || e.target.closest('#dkBagPanel')) return;   // 책상 화면 밖 = 다시 봉투로
+                    const R = stg && stg.getBoundingClientRect(); if (!R || e.clientX < R.left || e.clientX > R.right || e.clientY < R.top || e.clientY > R.bottom || onBag(e)) return;   // 책상 화면 밖 = 다시 봉투로
                     const say = it.ds === 'wall' ? '🧱 벽지는 <b>벽</b>에 끌어다 놓아요.' : '🪵 책상은 <b>책상</b>에 끌어다 놓아요.';
                     if (t) { showMsg(say); return; }                              // 서랍 · 소품 위
                     const s = DK.s || 1, x = (e.clientX - R.left) / s, y = (e.clientY - R.top) / s;
