@@ -459,7 +459,8 @@
     function shpHandles() {
         const K = window.ShapeKit, s = shpCur(); if (!s || !K) return []; const sh = s.sh, out = [], i = P.shpSt, st = sh.steps[i], p = st && K.P[st.t];
         if (P.grEd && sh.gr) return shpGrHandles(sh);   // 🌈 손잡이 보기 = 그라데이션 손잡이만
-        if (!stHd()) return [];   // 💠 단계 손잡이 = 단계 카드를 눌러 고를 때만 (처음엔 안 보여요 · 도련 12-20)
+        if (sh.sd > 0 && !P.xsel && !sh.cols && kitNow() !== 'pat') { const d = shpSdGeo(s); out.push({ k: 'sd', id: 'sd', p: [d.C[0] + Math.cos(d.a) * (d.R0 + d.L), d.C[1] + Math.sin(d.a) * (d.R0 + d.L)], o: d.C, c: shpDark(sh.c), lab: '그림자' }); }   // 🌑 그림자 점 = 끌면 방향 · 거리 (그림자를 켜면 · 틀을 켜면 숨겨요 · 도련 12-21 시안)
+        if (!stHd()) return out;   // 💠 단계 손잡이 = 단계 카드를 눌러 고를 때만 (처음엔 안 보여요 · 도련 12-20)
         const map = q => shpToPx(sh, K.fwd(sh.steps, i, q));
         if (p && st.on && p.hd) { const Bz = shpBz(s, i), A = p.hd(st.v, Bz);   // 묶음 단추 없이 점은 다 (도련 12-21 · 겹치지 않게 배치)
             A.forEach(h => { const tr = h.tr || hPaths(p, st.v, Bz, h); out.push({ k: 'st', i, h, p: map(h.p), o: h.o && map(h.o), c: SHP_HC[h.c] || SHP_HC.p, lab: h.lab, val: h.val, tr: tr && tr.length ? tr.map(L => L.map(map)) : null }); }); }
@@ -479,6 +480,7 @@
             seg.forEach(S => { const T = S.reduce((a, q, j) => j ? a + Math.hypot(q[0] - S[j - 1][0], q[1] - S[j - 1][1]) : 0, 0); if (T > 6) o.push(S); }); });
         return o.length || full ? o : hPaths(p, v, B, h, true); }
     const ovK = () => 1 / Math.max(.05, scale());
+    function shpSdGeo(s) { const sh = s.sh, u = shpU(), b = grBox((s.items || [s]).filter(q => !q.fx)), C = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return { C, R0: Math.max(b[2] - b[0], b[3] - b[1]) / 2 + 18, L: (sh.sd || 0) * u * 2.5, a: (sh.sa == null ? 45 : sh.sa) * Math.PI / 180, u }; }
     function shpHit(p) { const k = ovK(); let best = null, bd = 16 * k; shpHandles().forEach(h => { const d = Math.hypot(h.p[0] - p.x, h.p[1] - p.y); if (d < bd) { bd = d; best = h; } }); return best; }
     /* ✋ 선택 = 도안앱 공용 (도련 12-20 '고른 메뉴만 테두리 · GUI 메뉴를 고르면 그 GUI 만 · 관련 있는 것끼리 묶기 · 카테고리로 생각하지 말기')
        그림 ✋ 선택 (레이어 그림 전체를 떼어 틀) · ➰ 올가미 · 곡선 ↖ 선택 · 모양 · 패턴 · CSS · SVG = 도구 칸 맨 위 ✋ 선택 · 고르기 전엔 조절 틀이 안 보여요
@@ -507,13 +509,14 @@
         if (H) { histVec(P.cur); P.drag = { shp: 1, h: H, p0: p, last: p, moved: false, bz: H.k === 'st' ? { sh: shpCur().sh, i: H.i, B: shpB(shpCur(), H.i) } : null }; if (H.k === 'gr' && H.id[0] === 'p') { P.grPt = +H.id.slice(1); paintProps(); } drawOv(); return; }
         if (shpCur() && !P.cur.lock && xfDown(p)) return;   // 🕹 모양 전체 틀 (모서리 = 돌리기 · 변 = 크기 · 🔗)
         const L = P.cur && P.cur.type === 'vec' ? P.cur : null, s = L && L.vis ? [...L.shapes].reverse().find(q => q.sh && hitShape(q, p)) : null;
+        if (s && s === P.sel && P.xsel && !L.lock) { histVec(L); P.drag = { shp: 1, whole: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy, ex: 0, ey: 0 }; drawOv(); return; }   // 🕹 틀을 켠 채 모양 안 = 모양 전체 옮기기
         const pi = s ? shpPartAt(s, p) : -1;   // 🧩 누른 자리의 놓기 부품 = 그 단계 GUI · 끌면 그 부품만 (도련 12-21 '같은 모양 안에서 메뉴처럼 각자')
         if (s && pi >= 0) { if (s !== P.sel) { P.sel = s; paintTools(); } P.xsel = false; P.shpSt = pi; P.shpHd = pi; paintProps();
             if (!L.lock) { const K = window.ShapeKit; histVec(L); P.drag = { shp: 1, part: pi, q0: K.back(s.sh.steps, pi, shpFromPx(s.sh, [p.x, p.y])), v0: JSON.parse(JSON.stringify(s.sh.steps[pi].v)), p0: p, last: p, moved: false }; }
             drawOv(); return; }
         if (s !== P.sel) { P.sel = s || null; P.shpSt = s ? s.sh.steps.length - 1 : -1; P.shpHd = P.shpSt; P.xsel = false; paintProps(); paintTools(); }   // 👆 모양을 누르면 = 그 모양 GUI 바로 (도련 12-21 '모양을 터치하면 그 UI')
         else if (s && P.shpHd !== P.shpSt) { if (P.shpSt < 0) P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; paintProps(); }
-        if (s && !L.lock) { histVec(L); P.drag = { shp: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy }; }
+        if (s && !L.lock) { histVec(L); P.drag = { shp: 1, whole: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy, ex: 0, ey: 0 }; }
         drawOv();
     }
     function shpPartAt(s, p) {                                                 // 🧩 이 자리에 있는 놓기 부품 번호 (그 부품만 켜고 계산 · 위에 쌓인 것부터 · 없으면 -1)
@@ -523,16 +526,20 @@
             if (d <= tol) return i; if (d < nd) { nd = d; near = i; } }
         return near; }
     const PART_K = /^[xy][0-3]?$/;
-    function patTileSave(s) {                                                  // 🧩 패턴 한 칸 = 이음새 없이 반복되는 그림 (네모 칸 · 칸마다 같은 것만 · 도련 12-21 시안)
-        const K = window.ShapeKit, sh = s.sh, L = P.cur, T = sh.steps.find(t => t.on && t.t === 'tsq');
-        if (!T) { say('🧩 네모 칸 패턴만 한 칸으로 저장해요', 2200); return; }
-        if (sh.steps.some(t => t.on && K.P[t.t] && (K.P[t.t].cat === '다르게' || ['crnd', 'cgrad', 'cring', 'poisson'].includes(t.t) || (K.P[t.t].kit === 'pat' && K.P[t.t].prim && t.t !== 'use' && t.t !== 'fill')))) { say('🧩 칸마다 달라지는 부품 (다르게 · 무작위 색 · 무늬 원리) 이 있으면 이음새가 생겨요', 2600); return; }
+    function patTileSave(s) {                                                  // 🧩 패턴 한 칸 = 이음새 없이 반복되는 그림 (네모 · 육각 · 삼각 · 마름모 · 벽지 · 칸마다 같은 것만 · 도련 12-21 시안)
+        const K = window.ShapeKit, sh = s.sh, L = P.cur, T = sh.steps.find(t => t.on && K.P[t.t] && (K.P[t.t].tile || t.t === 'wallpaper') && t.t !== 'tring');
+        if (!T) { say(sh.steps.some(t => t.on && ['tring', 'poisson', 'gridRep'].includes(t.t)) ? '🧩 동그랗게 · 고르게 뿌리기 · 몇 개만 은 되풀이 칸이 없어 한 칸이 없어요' : '🧩 칸 부품 (네모 · 육각 · 삼각 · 마름모 · 벽지) 이 있어야 한 칸이 생겨요', 2400); return; }
+        if (sh.steps.some(t => t.on && K.P[t.t] && (K.P[t.t].cat === '다르게' || ['crnd', 'cgrad', 'cring'].includes(t.t) || (K.P[t.t].kit === 'pat' && K.P[t.t].prim && t.t !== 'use' && t.t !== 'fill')))) { say('🧩 칸마다 달라지는 부품 (다르게 · 무작위 색 · 무늬 원리) 이 있으면 이음새가 생겨요', 2600); return; }
         if (sh.r) { say('🧩 돌린 패턴은 한 칸으로 못 잘라요 (돌리기 0°)', 2200); return; }
-        const u = shpU(), sk = T.v.sk || 0, nY = !sk ? 1 : Math.abs(1 / sk - Math.round(1 / sk)) < .01 ? Math.round(1 / sk) : 0; if (!nY) { say('🧩 줄마다 밀기는 0 · 0.5 · 0.25 … 일 때만 한 칸이 돼요', 2400); return; }
-        const rep = (T.v.alt && T.v.alt !== '그대로' ? 2 : 1) * (sh.steps.some(t => t.on && t.t === 'calt') ? (sh.cols || [1]).length : 1);
-        const w = T.v.dx * u * shpSX(sh) * rep, h = T.v.dy * u * shpSY(sh) * nY * rep; if (w > P.W || h > P.H || w < 2 || h < 2) { say('🧩 한 칸이 종이보다 커요', 2000); return; }
-        const cx = P.W / 2 + sh.ox * u, cy = P.H / 2 + sh.oy * u, x0 = cx + Math.round((P.W / 2 - cx) / w) * w - w / 2, y0 = cy + Math.round((P.H / 2 - cy) / h) * h - h / 2;
-        const img = layerImg(L), c = mkCv(Math.round(w), Math.round(h)); c.getContext('2d').drawImage(img, x0, y0, w, h, 0, 0, c.width, c.height);
+        const u = shpU(), v = T.v, R3 = Math.sqrt(3); let pw, ph;
+        if (T.t === 'tsq') { const sk = v.sk || 0, nY = !sk ? 1 : Math.abs(1 / sk - Math.round(1 / sk)) < .01 ? Math.round(1 / sk) : 0; if (!nY) { say('🧩 줄마다 밀기는 0 · 0.5 · 0.25 … 일 때만 한 칸이 돼요', 2400); return; }
+            const fit = (g, span) => v.fit === '종이에 딱 맞게' ? span / Math.max(1, Math.round(span / g)) : g; pw = fit(v.dx, P.W / u / shpSX(sh)); ph = fit(v.dy, P.H / u / shpSY(sh)) * nY; }
+        else if (T.t === 'thex' || T.t === 'ttri') { pw = v.a; ph = v.a * R3; }
+        else if (T.t === 'tdia') { pw = v.w; ph = v.h; }
+        else { if (/^p(3|6)/.test(v.g)) { pw = v.a; ph = v.a * R3; } else { pw = ph = v.a; } pw *= 2; ph *= 2; }
+        const rep = (v.alt && v.alt !== '그대로' ? 2 : 1) * (sh.steps.some(t => t.on && t.t === 'calt') ? (sh.cols || [1]).length : 1), w = pw * u * shpSX(sh) * rep, h = ph * u * shpSY(sh) * rep;
+        if (w > P.W || h > P.H || w < 2 || h < 2) { say('🧩 한 칸이 종이보다 커요 · 칸을 줄여 보세요', 2000); return; }
+        const x0 = (P.W - w) / 2, y0 = (P.H - h) / 2, img = layerImg(L), c = mkCv(Math.round(w), Math.round(h)); c.getContext('2d').drawImage(img, x0, y0, w, h, 0, 0, c.width, c.height);   // 되풀이 한 벌 크기면 어디를 잘라도 이음새 없이 이어져요
         c.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (L.name || '패턴') + ' 한 칸.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say(`🧩 한 칸 저장 (${c.width} × ${c.height})`, 1800); }, 'image/png'); }
     function shpSnap(s, i) {                                                   // 🧲 자석 = 부품 가운데가 종이 가운데 · 다른 부품 가운데에 가까우면 톡 (도련 12-21 시안)
         P.snapG = null; const K = window.ShapeKit, sh = s.sh, st = sh.steps[i]; if (typeof st.v.x !== 'number' || typeof st.v.y !== 'number') return;
@@ -549,13 +556,17 @@
         if (d.h) { const K = window.ShapeKit, sh = s.sh, H = d.h;
             if (H.k === 'st') { const st = sh.steps[H.i], q = K.back(sh.steps, H.i, shpFromPx(sh, [p.x, p.y])); H.h.set(st.v, q); shpFix(st); shpSyncSl(H.i); }
             if (H.k === 'gr' && sh.gr) { shpGrSet(sh, H.id, shpFromPx(sh, [p.x, p.y])); }
+            if (H.k === 'sd') { const g = d.sdg || (d.sdg = shpSdGeo(s)), vx = p.x - g.C[0], vy = p.y - g.C[1]; sh.sa = (Math.round(Math.atan2(vy, vx) * 180 / Math.PI / 5) * 5 + 360) % 360; sh.sd = Math.max(0, Math.min(30, Math.round((Math.hypot(vx, vy) - g.R0) / (g.u * 2.5)))); }
             d.last = p; shpRegen(true); return; }
-        moveShape(s, p.x - d.last.x, p.y - d.last.y); d.last = p; const u = shpU(); s.sh.ox = d.ox0 + (p.x - d.p0.x) / u; s.sh.oy = d.oy0 + (p.y - d.p0.y) / u; P.cur.dirtyV = true; renderAll(); drawOv(); }   // 🔗 모양 · GUI = 같은 자리 (끄는 동안에도 손잡이가 같이 · 도련 12-21)
+        let ex = p.x - d.p0.x, ey = p.y - d.p0.y; { P.snapG = null; const box = q => { const b = grBox((q.items || [q]).filter(z => !z.fx)); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; }; if (!d.c0) d.c0 = box(s); const c = [d.c0[0] + ex, d.c0[1] + ey], tol = 7 / Math.max(.05, scale()), TX = [P.W / 2], TY = [P.H / 2];   // 🧲 모양 전체 = 종이 가운데 · 다른 모양 가운데에 톡
+            P.cur.shapes.forEach(q => { if (q !== s && q.sh) { const m = box(q); TX.push(m[0]); TY.push(m[1]); } }); const bx = TX.reduce((b, t) => Math.abs(t - c[0]) < Math.abs(b - c[0]) ? t : b, 1e9), by = TY.reduce((b, t) => Math.abs(t - c[1]) < Math.abs(b - c[1]) ? t : b, 1e9), G = {};
+            if (Math.abs(bx - c[0]) < tol) { ex += bx - c[0]; G.x = bx; } if (Math.abs(by - c[1]) < tol) { ey += by - c[1]; G.y = by; } if (G.x != null || G.y != null) P.snapG = G; }
+        moveShape(s, ex - (d.ex || 0), ey - (d.ey || 0)); d.ex = ex; d.ey = ey; d.last = p; const u = shpU(); s.sh.ox = d.ox0 + ex / u; s.sh.oy = d.oy0 + ey / u; P.cur.dirtyV = true; renderAll(); drawOv(); }   // 🔗 모양 · GUI = 같은 자리 (끄는 동안에도 손잡이가 같이 · 도련 12-21)
     function shpUp() { const d = P.drag, s = shpCur(); P.drag = null; if (d.bl) { clearTimeout(blT); const T = blThr(); if (T) shpBlendSync(T.L); renderAll(); paintTools(); drawOv(); return; } P.snapG = null; if (!s || !d.moved) return; if (d.h || d.part != null) { shpRegen(false); paintProps(); return; } s.sh.ox = Math.round(s.sh.ox * 10) / 10; s.sh.oy = Math.round(s.sh.oy * 10) / 10; shpRegen(false); paintProps(); }
     function shpOv(x, k) {                                                      // 🕹 손잡이 · 안내선 그리기
         blDraw(x, k);   // 🔀 섞기 실
         const K = window.ShapeKit, s = shpCur(); if (!s || !K) return; if (s.items && !s.items.length && !s.pts) return; const sh = s.sh;
-        if (P.snapG && P.drag && P.drag.part != null) { x.save(); x.strokeStyle = '#ff6fa5'; x.lineWidth = 1.5 * k; x.setLineDash([5 * k, 4 * k]); if (P.snapG.x != null) { x.beginPath(); x.moveTo(P.snapG.x, 0); x.lineTo(P.snapG.x, P.H); x.stroke(); } if (P.snapG.y != null) { x.beginPath(); x.moveTo(0, P.snapG.y); x.lineTo(P.W, P.snapG.y); x.stroke(); } x.restore(); }   // 🧲 자석 선
+        if (P.snapG && P.drag && (P.drag.part != null || P.drag.whole)) { x.save(); x.strokeStyle = '#ff6fa5'; x.lineWidth = 1.5 * k; x.setLineDash([5 * k, 4 * k]); if (P.snapG.x != null) { x.beginPath(); x.moveTo(P.snapG.x, 0); x.lineTo(P.snapG.x, P.H); x.stroke(); } if (P.snapG.y != null) { x.beginPath(); x.moveTo(0, P.snapG.y); x.lineTo(P.W, P.snapG.y); x.stroke(); } x.restore(); }   // 🧲 자석 선
         if (window.XForm && !P.cur.lock && selOn()) { const F = shpFrame(s); if (F) XForm.draw(x, F, k); }   // 🕹 모양 전체 틀
         x.save();
         const st = sh.steps[P.shpSt], p = st && K.P[st.t];
