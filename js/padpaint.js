@@ -2805,9 +2805,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const fs0 = Math.max(48, Math.min(Math.round(cs), 320, Math.floor(Math.sqrt(STRIP_PX / n)))), fs1 = Math.floor(16000 / n), fs = fs1 >= fs0 * .75 ? Math.max(Math.min(48, fs0), Math.min(fs0, fs1)) : fs0, G = stripGrid(n, fs, fs), st = mkCv(fs * G.cols, fs * G.rows), sx = st.getContext('2d'); let box = null;
         for (let i = 0; i < n; i++) { const c = A.render(L.mo, dur * i / n, fs, ws, cx, cy); sx.drawImage(c, (i % G.cols) * fs, Math.floor(i / G.cols) * fs); const b = alphaBox(c); if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b; }
         if (!box) return null;
-        let u = ''; try { u = st.toDataURL('image/webp', .82); } catch (e) { } if (!/^data:image\/webp/.test(u)) u = st.toDataURL('image/png');
-        return (L._bk = { key, u, n, fs, cols: G.cols, rows: G.rows, dur, box, rect: [P.W / 2 + (cx - 256) / k - cs / 2, P.H / 2 + (cy - 256) / k - cs / 2, cs] });   // rect = 칸이 놓일 종이 자리 [x, y, 한 변]
+        return (L._bk = { key, cv: st, u: '', n, fs, cols: G.cols, rows: G.rows, dur, box, rect: [P.W / 2 + (cx - 256) / k - cs / 2, P.H / 2 + (cy - 256) / k - cs / 2, cs] });   // rect = 칸이 놓일 종이 자리 [x, y, 한 변]
     }
+    /* 🗜 장면 띠 굽기 = 완료의 다른 그림과 같은 잣대 (cvBest · 도련 12-21 '여러 방법으로 구워 보고 작은 걸로 · 모션 든 모조지 · 속지 · 떡메 · 마테만 빠졌어') : 예전 = 브라우저 WebP · 아이패드는 PNG 가 됐어요
+         쓸 때 한 번만 구워요 (B.u) · 🏷️ 테두리 있는 스티커 = 띠를 그대로 (B.cv) 테두리와 합친 뒤 한 번만 구워요 (edgeArt) */
+    const moUrl = async B => B.u || (B.u = await cvBest(B.cv));
     async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs; return [x + B.box[0] * k, y + B.box[1] * k, x + B.box[2] * k, y + B.box[3] * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
     async function layerSvg(L, D, K) {
         if (L.type === 'vec') { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text && window.CB) K.push(await CB.faceCss('Jua', r.text)); return r.s; }
@@ -2816,7 +2818,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (L.type === 'mo') {                                                  // 🎬 모션 레이어 = 장면들을 한 줄 그림으로 · 상자 안에서 한 칸씩 넘겨요 (1823)
             const B = await moBake(L); if (!B) return ''; const [x, y, s2] = B.rect, id = 'mo' + L.id;
             const cl = B.cols || B.n, rw = B.rows || 1; if (B.n > 1) D.anim = true;
-            return `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${cl * B.fs}" height="${rw * B.fs}" href="${B.u}"${B.n > 1 ? ` style="${stripAnim(K, id, B.n, cl, B.fs, B.fs, B.dur)}"` : ''}/></svg>`;
+            let u; if (D.moT) { u = `mo-strip:${D.moT.length}:`; D.moT.push(B); } else u = await moUrl(B);   // artSvg = 자리만 적고 정말 쓰일 때 구워요
+            return `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(s2)}" height="${n1(s2)}" viewBox="0 0 ${B.fs} ${B.fs}" overflow="hidden"><image x="0" y="0" width="${cl * B.fs}" height="${rw * B.fs}" href="${u}"${B.n > 1 ? ` style="${stripAnim(K, id, B.n, cl, B.fs, B.fs, B.dur)}"` : ''}/></svg>`;
         }
         return await cvImg(layerImg(L));                                        // 그림 · 사진 = 96색 그림
     }
@@ -2891,7 +2894,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const order = []; let seg = [];                                         // 층 순서 : 안 움직이는 층 묶음 · 모션 · (CSS · SVG 움직임 = 그림에선 빼요)
         parts.forEach((p, i) => { if (mv.has(i)) { if (seg.length) order.push({ c: seg }); seg = []; order.push({ m: mv.get(i) }); } else if (!lv.has(i)) seg.push(p); }); if (seg.length) order.push({ c: seg });
         for (const o of order) if (o.c) o.cv = await svgCv(o.c.join(''), D, K, vb, W, H);
-        for (const o of order) if (o.m) o.im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('edge strip')); i.src = o.m.B.u; }), 8000);
+        for (const o of order) if (o.m) o.im = o.m.B.cv;
         const strip = mkCv(W * G.cols, H * G.rows), sg = strip.getContext('2d'), fr = mkCv(W, H), fg = fr.getContext('2d');
         for (let f = 0; f < N; f++) {
             fg.clearRect(0, 0, W, H);
@@ -2906,7 +2909,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;
-        const D = { defs: [], anim: false, heavy: false, part: false }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
+        const D = { defs: [], anim: false, heavy: false, part: false, moT: [] }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
         for (const L of P.layers) {
             if (!L.vis) continue;
             if (L.type === 'paper') { if (o.paper) { let im = layerImg(L); if (L.op < 1) { const t = mkCv(P.W, P.H), tx = t.getContext('2d'); tx.globalAlpha = L.op; tx.drawImage(im, 0, 0); im = t; } paper += await cvImg(im); } continue; }   // 🧵 종이 투명도 그대로 (도련 11-20)
@@ -2925,6 +2928,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const e = await edgeArt(parts, MOV, LIVE, D, K, o.vb, EDGE).catch(er => { console.warn('🏷️ 테두리 굽기', er); return null; });
             if (e != null) { art = e; o = Object.assign({}, o, { seal: false, edgeBaked: true }); }   // 아래 필터는 안 붙어요
         }
+        for (let i = 0; i < D.moT.length; i++) if (art.includes(`mo-strip:${i}:`)) art = art.split(`mo-strip:${i}:`).join(await moUrl(D.moT[i]));   // 🗜 정말 쓰인 장면 띠만 구워요
         if (P.cut && P.cut.on && !o.edgeBaked) { D.defs.push(`<filter id="mcut" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${P.cut.w}"/><feFlood flood-color="${P.cut.c || '#ffffff'}"/><feComposite in2="${'r0'}" operator="in" result="o"/>${P.cut.sh ? '<feDropShadow in="o" dx="0" dy="5" stdDeviation="5" flood-color="#3d3552" flood-opacity=".35" result="o"/>' : ''}<feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`.replace('radius="' + P.cut.w + '"/>', 'radius="' + P.cut.w + '" result="r0"/>')); art = `<g filter="url(#mcut)">${art}</g>`; }
         if (o.seal) { D.defs.push(`<filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`); art = `<g filter="url(#mseal)">${art}</g>`; }
         const css = K.join('');
