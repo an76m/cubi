@@ -497,7 +497,7 @@
         const L = P.cur && P.cur.type === 'vec' ? P.cur : null, s = L && L.vis ? [...L.shapes].reverse().find(q => q.sh && hitShape(q, p)) : null;
         if (s !== P.sel) { P.sel = s || null; P.shpSt = s ? s.sh.steps.length - 1 : -1; P.shpHd = P.shpSt; P.xsel = false; paintProps(); paintTools(); }   // 👆 모양을 누르면 = 그 모양 GUI 바로 (도련 12-21 '모양을 터치하면 그 UI')
         else if (s && P.shpHd !== P.shpSt) { if (P.shpSt < 0) P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; paintProps(); }
-        if (s && !L.lock) { histVec(L); P.drag = { shp: 1, p0: p, last: p, moved: false }; }
+        if (s && !L.lock) { histVec(L); P.drag = { shp: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy }; }
         drawOv();
     }
     function shpMove(p) { const d = P.drag, s = shpCur(); if (d.bl) { d.moved = true; blSet(p); return; } if (!s) return; d.moved = true;
@@ -505,8 +505,8 @@
             if (H.k === 'st') { const st = sh.steps[H.i], q = K.back(sh.steps, H.i, shpFromPx(sh, [p.x, p.y])); H.h.set(st.v, q); shpFix(st); shpSyncSl(H.i); }
             if (H.k === 'gr' && sh.gr) { shpGrSet(sh, H.id, shpFromPx(sh, [p.x, p.y])); }
             d.last = p; shpRegen(true); return; }
-        moveShape(s, p.x - d.last.x, p.y - d.last.y); d.last = p; P.cur.dirtyV = true; renderAll(); drawOv(); }
-    function shpUp() { const d = P.drag, s = shpCur(); P.drag = null; if (d.bl) { clearTimeout(blT); const T = blThr(); if (T) shpBlendSync(T.L); renderAll(); paintTools(); drawOv(); return; } if (!s || !d.moved) return; if (d.h) { shpRegen(false); paintProps(); return; } const u = shpU(); s.sh.ox = Math.round((s.sh.ox + (d.last.x - d.p0.x) / u) * 10) / 10; s.sh.oy = Math.round((s.sh.oy + (d.last.y - d.p0.y) / u) * 10) / 10; shpRegen(false); paintProps(); }
+        moveShape(s, p.x - d.last.x, p.y - d.last.y); d.last = p; const u = shpU(); s.sh.ox = d.ox0 + (p.x - d.p0.x) / u; s.sh.oy = d.oy0 + (p.y - d.p0.y) / u; P.cur.dirtyV = true; renderAll(); drawOv(); }   // 🔗 모양 · GUI = 같은 자리 (끄는 동안에도 손잡이가 같이 · 도련 12-21)
+    function shpUp() { const d = P.drag, s = shpCur(); P.drag = null; if (d.bl) { clearTimeout(blT); const T = blThr(); if (T) shpBlendSync(T.L); renderAll(); paintTools(); drawOv(); return; } if (!s || !d.moved) return; if (d.h) { shpRegen(false); paintProps(); return; } s.sh.ox = Math.round(s.sh.ox * 10) / 10; s.sh.oy = Math.round(s.sh.oy * 10) / 10; shpRegen(false); paintProps(); }
     function shpOv(x, k) {                                                      // 🕹 손잡이 · 안내선 그리기
         blDraw(x, k);   // 🔀 섞기 실
         const K = window.ShapeKit, s = shpCur(); if (!s || !K) return; if (s.items && !s.items.length && !s.pts) return; const sh = s.sh;
