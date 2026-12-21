@@ -17,7 +17,7 @@
         const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), at = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(s) || [])[1] || '', nums = t => t.trim().split(/\s+/).map(Number), im = s.slice(s.indexOf('<image')), ia = k => +(new RegExp(`\\s${k}="([^"]*)"`).exec(im) || [])[1];
         const f = at('data-fx').split(' '), q = f.slice(1).map(Number), vb = nums(at('viewBox')), tr = ['x', 'y', 'width', 'height'].map(ia), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(im) || [])[1];
         if (!href || q.length !== 13 || [...q, ...vb, ...tr].some(v => !isFinite(v)) || vb.length !== 4) return null;
-        const o = { k: f[0], sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
+        const o = { k: f[0], sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
     }
     /* ---- 멈춘 그림 (글마다 한 번) ---- */
     const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), DEC = HTMLImageElement.prototype.decode, DONE = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'), CH = new Map();
@@ -80,14 +80,14 @@
         for (const q of [...LIVE]) {
             if (!q.el.isConnected || q.im.parentElement !== q.el || srcOf(q.im) !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
             if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; back(q); } continue; }
-            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % ANIM_FPS; if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
+            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (EnvFx.sec(q.c.o.k) * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
         }
         if (due.length) try { lv ? each(due) : pack(due); } catch (e) { console.warn('🪞 필터', e); LIVE.forEach(drop); return; }
         cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } } else loop.bad = 0; }
         if (LIVE.size) raf = requestAnimationFrame(loop);
     }
     loop.bad = 0;
-    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / ANIM_FPS, at0 }), G);
+    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / ANIM_FPS / EnvFx.sec(q.c.o.k), at0 }), G);
     function pack(L) {                                                         // 큰 판 하나에 모두 그리고 → 한 번에 옮겨요 (아이패드 10장 = 1초에 0.02초 · 도련 시험 12-22)
         if (!G || G.gl.isContextLost()) if (!board(ATL)) return LIVE.forEach(drop); let x = 0, y = 0, row = 0, P = [];
         const flush = () => { P.forEach(([q, X, Y]) => { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, X, ATL - Y - q.H, q.W, q.H, 0, 0, q.W, q.H); show(q); }); P = []; x = y = row = 0; };

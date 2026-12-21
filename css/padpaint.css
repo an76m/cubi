@@ -359,13 +359,16 @@
 }
 
 /* 🪞 필터 창 (도련 12-22 · js/padpaint.js fltPop · js/envfx.js) */
-.pp-flt { width: 330px; max-height: 84vh; left: 12px; right: auto; top: 84px; z-index: 995; }
+.pp-flt { width: 350px; max-height: 84vh; left: 12px; right: auto; top: 84px; z-index: 995; }
 .pp-flt-b { padding: 10px; overflow-y: auto; display: grid; gap: 10px; -webkit-overflow-scrolling: touch; }
 .pp-flt-to { font-size: 13px; color: #8a6a76; }
 .pp-flt-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pp-flt-g button { border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; padding: 3px 3px 5px; font: inherit; font-size: 12px; line-height: 1.2; color: #6b4438; cursor: pointer; }
 .pp-flt-g button.on { border-color: #e86a97; background: #ffe3ec; color: #b4326a; }
-.pp-flt-g canvas { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; background: #fff8ee; margin-bottom: 3px; }
+.pp-flt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pp-flt-tabs button { min-height: 40px; border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; font: inherit; font-size: 13px; color: #6b4438; cursor: pointer; padding: 0 2px; }
+.pp-flt-tabs button.on { background: #6b4438; border-color: #6b4438; color: #fff; }
+.pp-flt-g canvas { display: block; width: 100%; aspect-ratio: 8 / 9; border-radius: 8px; background: #fff8ee; margin-bottom: 3px; }
 .pp-flt-g .no { display: grid; place-items: center; }
 .pp-flt label.sl { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-size: 13px; color: #6b4438; }
 .pp-flt label.sl input { width: 100%; accent-color: #e86a97; height: 26px; }

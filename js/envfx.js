@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/envfx.js
    🪞 필터 = 평면 그림에 환경 (물 · 얼음 · 젖은 바닥 반사 · 햇빛 그림자 · 창문 빛 · 프리즘) 을 입혀요 (도련 12-22 '평면적인 그림에 입체적인 느낌을 · 현실에 맞게')
    - EnvFx.run(그림 캔버스, o) → 캔버스 (한 벌을 돌려 써요 · 바로 옮겨 그려요) · 그래픽 칩 (WebGL2 셰이더) · 안 되는 기기 = null (그림 그대로)
-       o = { k 종류, tr: 그림이 놓인 자리 [x, y, 가로, 세로], vr: 볼 자리 [x, y, 가로, 세로], W, H 결과 크기, box: 서 있는 자리 { x 가운데, y 바닥, h 키 }, at: 지금 { x, y } (움직일 때), t 0 ~ 1 (한 바퀴), same 같은 그림, page 종이 [x, y, 가로, 세로] (있으면 = 끝에서 부드럽게 흐려져요 · 스티커), q 물결 촘촘하기 (안 주면 2 = 1초에 이어져요 · 클수록 간격이 좁고 한 바퀴가 짧아요 = 2 ÷ 초 · 빠르기는 같아요 · 도련 12-22 '꽃잎 1번에서 2번까지만') } + 레이어 값 { a 진하기, b 흐림, ln 높이, lx · ly 빛 자리 (키의 배), sc 배경도 같이 } · 자리는 모두 종이 px
+       o = { k 종류, tr: 그림이 놓인 자리 [x, y, 가로, 세로], vr: 볼 자리 [x, y, 가로, 세로], W, H 결과 크기, box: 서 있는 자리 { x 가운데, y 바닥, h 키, w 폭 }, at: 지금 { x, y } (움직일 때), t 0 ~ 1 (한 바퀴), same 같은 그림, page 종이 [x, y, 가로, 세로] (있으면 = 끝에서 부드럽게 흐려져요 · 스티커), q 물결 촘촘하기 (안 주면 2 = 1초에 이어져요 · 클수록 간격이 좁고 한 바퀴가 짧아요 = 2 ÷ 초 · 빠르기는 같아요 · 도련 12-22 '꽃잎 1번에서 2번까지만') } + 레이어 값 { a 진하기, b 흐림, ln 높이, lx · ly 빛 자리 (키의 배), sc 배경도 같이 } · 자리는 모두 종이 px
    - 안에서는 키 = 400 인 세상으로 셈해요 (그림이 크든 작든 같은 모습) · 한 바퀴 뒤 = 처음과 이어져요
    - 배경을 안 깔면 = 투명 (스티커 · 종이 위에 얹혀요) · 쓰는 곳 = js/padpaint.js (레이어 값 L.env) */
 (function () {
@@ -73,7 +73,7 @@ else{vec3 bg=mix(vec3(.02,.03,.08),vec3(.05,.08,.17),clamp(p.y/1000.,0.,1.));vec
 E=clamp(E,0.,1.);if(SC==0){vec2 g=min(p-PG.xy,PG.zw-p);E*=smoothstep(0.,60.,min(g.x,g.y));}obj.rgb=clamp(obj.rgb,vec3(0),vec3(obj.a));o=obj+E*(1.-obj.a);}`;
     const VS = `#version 300 es
 in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)*V.zw;gl_Position=vec4(a,0.,1.);}`;
-    /* k = 셰이더 번호 · mv = 움직여요 · ln = 수면선을 옮겨요 · sun = 빛을 옮겨요 */
+    /* 🪞 처음 7가지 (배경 · 반사) · 새 필터는 js/envfxmore.js · k = 셰이더 번호 · mv = 움직여요 · ln = 수면선을 옮겨요 · sun = 빛을 옮겨요 */
     const KINDS = { still: { k: 1, n: '잔잔한 반사', mv: 1, ln: 1, tip: '거울 같은 물에 비쳐요' }, wave: { k: 2, n: '물결 반사', mv: 1, ln: 1, tip: '닿은 곳에서 물결이 퍼져요' }, ice: { k: 3, n: '얼음판 반사', ln: 1, tip: '금이 간 얼음에 뿌옇게 비쳐요' }, wet: { k: 4, n: '젖은 바닥', ln: 1, tip: '비 온 밤길처럼 번져요' },
         sun: { k: 5, n: '햇빛 그림자', ln: 1, sun: 1, tip: '빛 반대쪽 바닥에 그림자가 누워요' }, win: { k: 6, n: '창문 빛', mv: 1, sun: 1, tip: '창살과 나뭇잎 사이로 빛이 들어요' }, prism: { k: 7, n: '프리즘', mv: 1, ln: 1, sun: 1, tip: '빛이 지나며 무지개로 갈라져요' } };
     const DEF = { a: 75, b: 45, ln: 0, lx: -.525, ly: -1.075, mv: true, sc: false };
@@ -86,25 +86,36 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND);
         const o = { cv, gl, pr: {}, tx0: tex(gl), tx: new Map(), src: null, max: gl.getParameter(gl.MAX_TEXTURE_SIZE) }; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G === o) G = null; }); return o;
     }
-    function prog(g, k, sc) {
+    function prog(g, k, sc, K) {
         const key = k * 2 + sc; if (g.pr[key]) return g.pr[key]; const gl = g.gl, p = gl.createProgram(), sh = (t, x) => { const q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); return q; };
-        gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS.replace('@M', k).replace('@S', sc))); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-        const u = {}; ['V', 'O', 'D', 'TP', 'TZ', 'L', 'LB', 'TM', 'A', 'B', 'SUN', 'PG', 'Q'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); return (g.pr[key] = { p, u });
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, K.gl ? MORE.HD + K.gl + MORE.TL : FS.replace('@M', k).replace('@S', sc))); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        const u = {}; ['V', 'O', 'D', 'TP', 'TZ', 'L', 'LB', 'TM', 'A', 'B', 'SUN', 'PG', 'Q'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); if (K.gl) { gl.useProgram(p); ['I', 'F', 'T', 'B', 'LB', 'K'].forEach(n => { u[n] = gl.getUniformLocation(p, n); }); gl.uniform1i(u.I, 0); gl.uniform1i(u.F, 1); } return (g.pr[key] = { p, u });
+    }
+    /* 🪞 새 필터 모음 (js/envfxmore.js) : 그림 가운데 = 0 · 긴 쪽 = 400 인 세상 · 그림마다 '가장자리까지 거리 · 볼록한 높이' 그림 한 장을 같이 써요 (field) */
+    let MORE = null;
+    function more(HD, TL, L, field) { MORE = { HD, TL, field }; L.forEach((f, i) => { KINDS[f[0]] = { k: 100 + i, n: f[1], gr: f[2], mv: f[3] ? 1 : 0, sec: f[3] || 1, gl: f[4], tip: f[3] ? '움직여요' : '멈춘 그림이에요' }; }); }
+    function runMore(g, K, u, src, o, e, hold) {
+        const gl = g.gl, bw = o.box.w || o.tr[2], q = Math.max(o.box.h, bw, 1) / 400, cx = o.box.x, cy = o.box.y - o.box.h / 2, B = [(o.tr[0] - cx) / q, (o.tr[1] - cy) / q, o.tr[2] / q, o.tr[3] / q], key = B.map(v => v.toFixed(1)).join();
+        if (!hold.f || hold.fk !== key) { const F = MORE.field(src, B); gl.activeTexture(gl.TEXTURE1); if (!hold.f) hold.f = tex(gl); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 300, 300, 0, gl.RG, gl.FLOAT, F); hold.fk = key; }
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.activeTexture(gl.TEXTURE0); gl.uniform4f(u.B, B[0], B[1], B[2], B[3]); gl.uniform1f(u.LB, Math.log2(src.width / B[2] / 1.6)); gl.uniform1f(u.K, Math.min(1, e.a / 75)); gl.uniform1f(u.T, K.mv && e.mv ? o.t || 0 : .2);
+        gl.uniform4f(u.V, (o.vr[0] - cx) / q, (o.vr[1] - cy) / q, o.vr[2] / q, o.vr[3] / q); const p = o.page; if (p) gl.uniform4f(u.PG, (p[0] - cx) / q, (p[1] - cy) / q, (p[0] + p[2] - cx) / q, (p[1] + p[3] - cy) / q); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5);
     }
     /* g = 다른 판 (없으면 공용) · o.at0 = [x, y] 그 판 안 자리 (왼쪽 아래부터 · 크기는 안 바꿔요) */
     function run(src, o, g) {
         const K = KINDS[o.k]; if (!K || bad || !src.width) return null; if (!g) { if (!G) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) { bad = true; return null; } } g = G; }
-        const { gl, cv } = g, W = Math.max(1, Math.round(o.W)), H = Math.max(1, Math.round(o.H)); if (Math.max(W, H, src.width, src.height) > g.max) return null; let R; try { R = prog(g, K.k, o.sc ? 1 : 0); } catch (e) { console.warn('🪞 필터 셰이더', e); return null; } const u = R.u; gl.useProgram(R.p);
-        if (o.keep) {                                                          // 그림마다 한 번만 올려요 (여러 장이 돌아가며 움직일 때)
-            let x = g.tx.get(src); if (x) gl.bindTexture(gl.TEXTURE_2D, x); else { x = tex(gl); up(gl, src); g.tx.set(src, x); }
-        } else { gl.bindTexture(gl.TEXTURE_2D, g.tx0); if (!(o.same && g.src === src)) { up(gl, src); g.src = src; } }
+        const { gl, cv } = g, W = Math.max(1, Math.round(o.W)), H = Math.max(1, Math.round(o.H)); if (Math.max(W, H, src.width, src.height) > g.max) return null; let R; try { R = prog(g, K.k, o.sc && !K.gl ? 1 : 0, K); } catch (e) { console.warn('🪞 필터 셰이더', e); return null; } const u = R.u; gl.useProgram(R.p);
+        let hold = g; if (o.keep) {                                                          // 그림마다 한 번만 올려요 (여러 장이 돌아가며 움직일 때)
+            hold = g.tx.get(src); if (hold) gl.bindTexture(gl.TEXTURE_2D, hold.x); else { hold = { x: tex(gl) }; up(gl, src); g.tx.set(src, hold); }
+        } else { gl.bindTexture(gl.TEXTURE_2D, g.tx0); if (!(o.same && g.src === src)) { up(gl, src); g.src = src; g.fk = ''; } }
         const at0 = o.at0; if (!at0 && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; }
-        const e = Object.assign({}, DEF, o), q = Math.max(1, o.box.h) / 400, X = x => (x - o.box.x) / q + 400, Y = y => (y - o.box.y) / q + 560, at = o.at || o.box, tx = o.tr[2] / q / src.width;   // 그림 한 점 = 안쪽 세상 tx
+        const e = Object.assign({}, DEF, o); if (K.gl) { gl.viewport(at0 ? at0[0] : 0, at0 ? at0[1] : 0, W, H); runMore(g, K, u, src, o, e, hold); gl.drawArrays(gl.TRIANGLES, 0, 3); return gl.isContextLost() ? null : cv; }
+        const q = Math.max(1, o.box.h) / 400, X = x => (x - o.box.x) / q + 400, Y = y => (y - o.box.y) / q + 560, at = o.at || o.box, tx = o.tr[2] / q / src.width;   // 그림 한 점 = 안쪽 세상 tx
         gl.viewport(at0 ? at0[0] : 0, at0 ? at0[1] : 0, W, H); gl.uniform4f(u.V, X(o.vr[0]), Y(o.vr[1]), o.vr[2] / q, o.vr[3] / q); gl.uniform2f(u.TP, X(o.tr[0]), Y(o.tr[1])); gl.uniform2f(u.TZ, o.tr[2] / q, o.tr[3] / q); gl.uniform1f(u.LB, Math.log2(.5 / tx));
         gl.uniform2f(u.O, 400, 560); gl.uniform2f(u.D, X(at.x), Y(at.y)); gl.uniform1f(u.L, 560 + (K.ln ? e.ln : 0) * 400); gl.uniform1f(u.TM, K.mv && e.mv ? o.t || 0 : .2); gl.uniform1f(u.A, e.a / 75 * .8); gl.uniform1f(u.B, e.b / 100); gl.uniform1f(u.Q, o.q || 2);
         gl.uniform2f(u.SUN, 400 + e.lx * 400, 560 + e.ly * 400); { const g2 = o.page; if (g2) gl.uniform4f(u.PG, X(g2[0]), Y(g2[1]), X(g2[0] + g2[2]), Y(g2[1] + g2[3])); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5); } gl.drawArrays(gl.TRIANGLES, 0, 3);
         return gl.isContextLost() ? null : cv;
     }
+    function forget(g, src) { const h = g.tx.get(src); if (!h) return; g.gl.deleteTexture(h.x); if (h.f) g.gl.deleteTexture(h.f); g.tx.delete(src); }
     const ok = () => { if (!G && !bad) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) bad = true; } return !bad; };
-    window.EnvFx = { KINDS, DEF, run, make, ok, anim: e => !!(e && e.mv !== false && KINDS[e.k] && KINDS[e.k].mv) };
+    window.EnvFx = { KINDS, DEF, run, make, more, forget, sec: k => (KINDS[k] && KINDS[k].sec) || 1, ok, anim: e => !!(e && e.mv !== false && KINDS[e.k] && KINDS[e.k].mv) };
 })();
