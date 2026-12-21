@@ -495,7 +495,8 @@
         if (H) { histVec(P.cur); P.drag = { shp: 1, h: H, p0: p, last: p, moved: false, bz: H.k === 'st' ? { sh: shpCur().sh, i: H.i, B: shpB(shpCur(), H.i) } : null }; if (H.k === 'gr' && H.id[0] === 'p') { P.grPt = +H.id.slice(1); paintProps(); } drawOv(); return; }
         if (shpCur() && !P.cur.lock && xfDown(p)) return;   // 🕹 모양 전체 틀 (모서리 = 돌리기 · 변 = 크기 · 🔗)
         const L = P.cur && P.cur.type === 'vec' ? P.cur : null, s = L && L.vis ? [...L.shapes].reverse().find(q => q.sh && hitShape(q, p)) : null;
-        if (s !== P.sel) { P.sel = s || null; P.shpSt = s ? s.sh.steps.length - 1 : -1; P.shpHd = -1; paintProps(); paintTools(); }
+        if (s !== P.sel) { P.sel = s || null; P.shpSt = s ? s.sh.steps.length - 1 : -1; P.shpHd = P.shpSt; P.xsel = false; paintProps(); paintTools(); }   // 👆 모양을 누르면 = 그 모양 GUI 바로 (도련 12-21 '모양을 터치하면 그 UI')
+        else if (s && P.shpHd !== P.shpSt) { if (P.shpSt < 0) P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; paintProps(); }
         if (s && !L.lock) { histVec(L); P.drag = { shp: 1, p0: p, last: p, moved: false }; }
         drawOv();
     }
@@ -900,11 +901,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (R && !img._hi) { cx.save(); cx.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); cx.drawImage(img, dx || 0, dy || 0); cx.restore(); }
         else cx.drawImage(img, (dx || 0) * (R ? R.s : 1), (dy || 0) * (R ? R.s : 1));
     }
-    function hiBox() {                                                         // 🔍 보이는 종이 칸 (기기 픽셀에 맞춰) · 못 재면 null
+    function hiBox(all) {                                                      // 🔍 보이는 종이 칸 (기기 픽셀에 맞춰) · 못 재면 null · all = 종이 밖까지 보이는 칸 다 (손잡이 · 틀 = 종이와 상관없이 · 도련 12-21)
         const st = $('ppStage'), cv = $('ppCv'); if (!st || !cv || !P.W || P.rot) return null;   // 돌린 종이 = 큰 칸 그림 안 써요
         const rs = st.getBoundingClientRect(), rd = cv.getBoundingClientRect(); if (rd.width < 1 || rs.width < 1) return null;
         const dpr = window.devicePixelRatio || 1, k = rd.width / P.W; let s = k * dpr;
-        const x0 = Math.max(0, (rs.left - rd.left) / k), y0 = Math.max(0, (rs.top - rd.top) / k), x1 = Math.min(P.W, (rs.right - rd.left) / k), y1 = Math.min(P.H, (rs.bottom - rd.top) / k); if (x1 <= x0 || y1 <= y0) return null;
+        const x0 = Math.max(all ? -1e9 : 0, (rs.left - rd.left) / k), y0 = Math.max(all ? -1e9 : 0, (rs.top - rd.top) / k), x1 = Math.min(all ? 1e9 : P.W, (rs.right - rd.left) / k), y1 = Math.min(all ? 1e9 : P.H, (rs.bottom - rd.top) / k); if (x1 <= x0 || y1 <= y0) return null;
         const big = (x1 - x0) * (y1 - y0) * s * s; if (big > 12e6) s *= Math.sqrt(12e6 / big);   // 아주 큰 화면 = 가볍게
         const ox = rd.left * dpr, oy = rd.top * dpr, dl = Math.floor(ox + x0 * s), dt = Math.floor(oy + y0 * s), w = Math.max(1, Math.ceil(ox + x1 * s) - dl), h = Math.max(1, Math.ceil(oy + y1 * s) - dt);
         return { x: (dl - ox) / s, y: (dt - oy) / s, w, h, s };
@@ -1010,8 +1011,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* 겹 그림 (격자 · 대칭선 · 올가미 · 점 · 손잡이) */
     function drawOv() {
-        const c = $('ppOv'); if (!c) return; const x = c.getContext('2d'), k = 1 / Math.max(.05, scale()), R = hiBox();   // 🔍 점 · 손잡이도 화면 배율로 (보이는 칸)
-        if (R) { hiPlace(c, R); x.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); } else { if (c.width !== P.W) c.width = P.W; if (c.height !== P.H) c.height = P.H; Object.assign(c.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); x.setTransform(1, 0, 0, 1, 0, 0); } x.clearRect(0, 0, P.W, P.H);
+        const c = $('ppOv'); if (!c) return; const x = c.getContext('2d'), k = 1 / Math.max(.05, scale()), R = hiBox(true);   // 🔍 점 · 손잡이도 화면 배율로 (보이는 칸 · 종이 밖까지)
+        if (R) { hiPlace(c, R); x.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); } else { if (c.width !== P.W) c.width = P.W; if (c.height !== P.H) c.height = P.H; Object.assign(c.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); x.setTransform(1, 0, 0, 1, 0, 0); } if (R) x.clearRect(R.x, R.y, R.w / R.s, R.h / R.s); else x.clearRect(0, 0, P.W, P.H);
         if (P.grid) { x.strokeStyle = 'rgba(107,68,56,.14)'; x.lineWidth = k; for (let i = 50; i < P.W; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, P.H); x.stroke(); } for (let j = 50; j < P.H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(P.W, j); x.stroke(); } }
         if (P.symN) { x.save(); x.strokeStyle = 'rgba(255,111,145,.55)'; x.setLineDash([8 * k, 6 * k]); x.lineWidth = 1.5 * k; const R = Math.hypot(P.W, P.H); for (let i = 0; i < P.symN * 2; i++) { const a = i * Math.PI / P.symN; x.beginPath(); x.moveTo(P.W / 2, P.H / 2); x.lineTo(P.W / 2 + Math.cos(a) * R, P.H / 2 + Math.sin(a) * R); x.stroke(); } x.restore(); }
         if (P.drag && P.drag.gradPv) { x.save(); x.strokeStyle = '#4aa8ff'; x.lineWidth = 2 * k; x.setLineDash([6 * k, 4 * k]); x.beginPath(); x.moveTo(P.drag.a.x, P.drag.a.y); x.lineTo(P.drag.b.x, P.drag.b.y); x.stroke(); x.setLineDash([]); x.fillStyle = P.color; x.beginPath(); x.arc(P.drag.a.x, P.drag.a.y, 7 * k, 0, 7); x.fill(); x.stroke(); x.restore(); }
