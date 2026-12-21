@@ -1,6 +1,6 @@
 /* 🧪 임시 시험 4 (도련 12-22 '프레임과 셰이더 속성 + 엔진 두 방식을 비교 · 만들어줘') — 지우기 = testmo 폴더 + index.html 의 testmo.js 한 줄 + tests/t_testmo.py
    - A 프레임 = 앱의 도안완료가 만든 파일 그대로 (장면 30개) · B 엔진 = 그림 1장 + 속성 → 페이지에서 셰이더 (js/envfx.js) 가 그려요 · 캔버스는 공용 실행기 (js/glrun.js glrAdd) 가 돌려요
-   - ① 저절로 재기 (1 · 5 · 10장 × A · B · 가만히 / 끌 때) ② 눈으로 보기 ③ 결과 복사 (서버 안 써요) */
+   - ① 저절로 재기 (1 · 5 · 10장 × A · B · 가만히 / 끌 때) ② 눈으로 보기 ③ 📤 보내기 = 서버 /tl → 관리센터 tlPull → 시험기록 (AI 가 봐요 · 다 재면 저절로 한 번 보내요) */
 (function () {
 'use strict';
 const W = { A: '프레임', B: '엔진' }, EYE = ['버벅여요', '흐려요', '모습이 이상해요', '기기가 뜨거워요'], n1 = v => Math.round(v * 10) / 10;
@@ -47,7 +47,7 @@ function meter(ms, mv) {
 async function auto() {
   await ready(); S.log = []; S.big = false; const base = await (clear(), wait(1200).then(() => meter(3000))); S.log.push({ m: '-', n: 0, a: base, b: null });
   for (const n of [1, 5, 10]) for (const m of ['A', 'B']) { say(`⏳ ${W[m]} ${n}장 재는 중 · 손대지 말고 기다려 주세요 (${S.log.length}/6)`); const t = performance.now(); await put(m, n); await wait(2000); const a = await meter(4000), b = await meter(3000, true); S.log.push({ m, n, a, b, up: t }); paint(); }
-  say('✅ 다 쟀어요 · 이제 ②에서 눈으로 봐 주세요'); if (document.hidden) S.err.push('재는 동안 화면이 꺼졌어요');
+  if (document.hidden) S.err.push('재는 동안 화면이 꺼졌어요'); if (await send()) say('✅ 다 재고 보냈어요 · ②에서 눈으로 본 뒤 📤 를 한 번 더 눌러 주세요');
 }
 function report() {
   const ua = navigator.userAgent, sv = (/Version\/([\d.]+)/.exec(ua) || /Chrome\/([\d.]+)/.exec(ua) || [])[1] || '?', o = ['🧪 필터 시험 4 (A 프레임 ↔ B 엔진)', '때 : ' + new Date().toLocaleString('ko-KR'), `기기 : ${/Chrome\//.test(ua) ? '크롬' : '사파리'} ${sv} · 배율 ${devicePixelRatio} · 창 ${innerWidth}×${innerHeight} · 터치 ${navigator.maxTouchPoints} · 코어 ${navigator.hardwareConcurrency || '?'}`, ''];
@@ -55,7 +55,11 @@ function report() {
   o.push('[속도] 1초에 바뀐 화면 · 가장 긴 멈춤 · 1초에 끊긴 횟수 · 엔진 셈'); const g = (t, r) => r ? ` ${t} ${n1(r.f)}번 ${Math.round(r.worst)}ms 끊김 ${n1(r.jank)} 셈 ${Math.round(r.cost)}ms` : ''; S.log.forEach(r => o.push(`  ${r.m === '-' ? '스티커 없음' : `${r.m} ${W[r.m]} ${r.n}장`} :${g('가만히', r.a)} |${g('끌 때', r.b)}`)); if (!S.log.length) o.push('  아직 안 쟀어요');
   o.push('', '[눈으로 본 것]'); ['A', 'B'].forEach(m => o.push(`  ${m} ${W[m]} : ${S.eye[m].join(' · ') || '표시 없음'}`)); o.push('', '한마디 : ' + ((P && P.querySelector('#tmoMemo') || {}).value || '없음'), '오류 : ' + (S.err.slice(0, 8).join(' | ') || '없음')); return o.join('\n');
 }
-async function copy() { const text = report(), t = P.querySelector('#tmoTxt'); t.hidden = false; t.value = text; try { await navigator.clipboard.writeText(text); say('✅ 복사했어요 · 대화창에 붙여 주세요'); } catch (e) { t.focus(); t.select(); say('아래 글을 길게 눌러 복사해 주세요'); } }
+async function send() {
+  const text = report(); let why = ''; say('📤 보내는 중이에요');
+  try { const r = await fetch(MALANG_SERVER + '/tl', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ kind: 'testmo4', text }) }), j = await r.json(); if (!j.ok) why = j.error === 'wait' ? '방금 보냈어요 · 30초 뒤에 다시 눌러 주세요' : '못 보냈어요 (' + (j.error || r.status) + ')'; } catch (e) { why = '인터넷이 안 돼요'; }
+  say(why ? '❌ ' + why : '✅ 보냈어요 · PC 관리센터가 켜져 있으면 1분 안에 도착해요'); return !why;
+}
 async function job(f) { if (S.busy) return; S.busy = 1; paint(); try { await f(); } catch (e) { S.err.push(String(e && e.message || e)); say('❌ ' + (e && e.message || e)); } S.busy = 0; paint(); }
 /* 기록창 */
 let P = null; const css = document.createElement('style');
@@ -71,7 +75,7 @@ function paint() {
   <b>① 속도</b><button class="w" data-a="auto"${dis}>저절로 재기 (1분쯤)</button><b>② 눈으로 보기</b><div class="r"><button data-m="A"${on(S.m === 'A' && S.n)}${dis}>A 프레임</button><button data-m="B"${on(S.m === 'B' && S.n)}${dis}>B 엔진</button></div>
   <div class="r">${[1, 5, 10].map(n => `<button data-n="${n}"${on(S.n === n)}${dis}>${n}장</button>`).join('')}<button data-a="big"${on(S.big)}${dis}>크게</button></div>
   ${S.n ? `<div>${S.m} ${W[S.m]} · 이상하면 눌러요</div>${EYE.map(t => `<button class="chip${S.eye[S.m].includes(t) ? ' on' : ''}" data-e="${t}">${t}</button>`).join('')}` : ''}
-  <textarea id="tmoMemo" rows="2" placeholder="하고 싶은 말 (안 적어도 돼요)"></textarea><b>③ 끝나면</b><button class="w on" data-a="copy"${dis}>📋 결과 복사</button><button class="w" data-a="clr"${dis}>🧹 시험 스티커 모두 떼기</button><textarea id="tmoTxt" rows="5" hidden readonly></textarea>`;
+  <textarea id="tmoMemo" rows="2" placeholder="하고 싶은 말 (안 적어도 돼요)"></textarea><b>③ 끝나면</b><button class="w on" data-a="send"${dis}>📤 결과 보내기</button><button class="w" data-a="clr"${dis}>🧹 시험 스티커 모두 떼기</button>`;
   P.querySelector('#tmoMemo').value = memo; say(msg); P.classList.toggle('fold', !!S.fold);
 }
 function show() {
@@ -79,7 +83,7 @@ function show() {
   P.addEventListener('pointerdown', e => { const h = e.target.closest('.h'); if (!h || e.target.closest('button')) return; const r = P.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, mv = v => { P.style.left = Math.max(0, Math.min(innerWidth - 80, v.clientX - dx)) + 'px'; P.style.top = Math.max(0, Math.min(innerHeight - 60, v.clientY - dy)) + 'px'; }, up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); }; addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); });
   P.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, say2 = () => say(`${S.m} ${W[S.m]} ${S.n}장 · 끌고 · 키우고 · A/B 를 바꿔 보세요`);
     if (d.e) { const a = S.eye[S.m], i = a.indexOf(d.e); i < 0 ? a.push(d.e) : a.splice(i, 1); paint(); } else if (d.m) job(async () => { await put(d.m, S.n || 5); say2(); }); else if (d.n) job(async () => { await put(S.m, +d.n); say2(); });
-    else if (d.a === 'big') job(async () => { S.big = !S.big; await put(S.m, S.n || 5); say2(); }); else if (d.a === 'auto') job(auto); else if (d.a === 'copy') copy(); else if (d.a === 'clr') { say(`🧹 ${clear()}개를 떼었어요`); S.n = 0; save(); paint(); }
+    else if (d.a === 'big') job(async () => { S.big = !S.big; await put(S.m, S.n || 5); say2(); }); else if (d.a === 'auto') job(auto); else if (d.a === 'send') job(send); else if (d.a === 'clr') { say(`🧹 ${clear()}개를 떼었어요`); S.n = 0; save(); paint(); }
     else if (d.a === 'fold') { S.fold = !S.fold; paint(); } else if (d.a === 'x') { if (S.busy) return; clear(); save(); S.n = 0; P.remove(); P = null; } });
 }
 const b = document.createElement('button'); b.id = 'tmoBtn'; b.type = 'button'; b.textContent = '🧪 필터 비교'; b.hidden = true; document.body.appendChild(b); b.onclick = show;
