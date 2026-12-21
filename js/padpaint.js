@@ -2820,7 +2820,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const moUrl = async B => B.u || (B.u = await cvMo(B.cv));
     /* 🗜 장면 띠 = 용량 줄이기 (도련 12-21 아이패드에서 네 가지를 섞어 보고 '모두 괜찮아요' → 가장 작은 것) : 품질 55 WebP 와 96색 무손실 가운데 작은 것 · 🏷️ 씰 · 🧩 조각 = 한 칸도 360 → 270px (edgeArt)
          엔진 (js/imgsmall.js · 상품공방과 한 벌) 은 그대로 · 품질 값은 이 한 번 (기다림 없이) 만 바꿨다가 바로 되돌려요 = 다른 그림 굽기에 안 섞여요 */
-    const MO_Q = .55, MO_EDGE = 270;
+    const MO_Q = .55, MO_EDGE = 270, MO_ONE = 400;
     async function cvMo(c) {
         if (!window.imgBakeInfo || !window.IMGS) return cvBest(c);
         await imgBakeBest(mkCv(2, 2));                                          // WebP 프로그램이 올 때까지
@@ -2897,16 +2897,19 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const xs = new XMLSerializer(); return [...root.childNodes].map(n => xs.serializeToString(n)).join('').replace(/ xmlns(:xlink)?="[^"]*"/g, '');
     }
     /* 🪶 단순한 모션 = SVG 글로 (도련 12-21 용량) : js/motion.js moApp.svg 가 되는 것만 · 세 장면을 장면 띠 모습과 견줘서 다르면 안 써요 → { art, edge } (종이 자리로 옮긴 글) · 안 되면 null */
-    async function moVec(L, E, D, K) {
-        moFit(L); const A = await moEngine(); if (!A || !A.svg) return null; const k = 512 / Math.max(P.W, P.H), r = E ? E.r * k : 0, id = 'w' + L.id + Math.random().toString(36).slice(2, 5) + '_', V = A.svg(L.mo, { r, c: E && E.c, id }); if (!V || V.n < 2) return null;
-        const Q = 200, pic = async (n, s) => { const c = mkCv(Q, Q), x = c.getContext('2d'); x.fillStyle = '#7f9fbf'; x.fillRect(0, 0, Q, Q); for (const q of s) if (q) x.drawImage(q, 0, 0, Q, Q); return x.getImageData(0, 0, Q, Q).data; };
+    async function moVec(L, E, D, K, merge) {
+        moFit(L); const A = await moEngine(); if (!A || !A.svg) return null; const k = 512 / Math.max(P.W, P.H), r = E ? E.r * k : 0, id = 'w' + L.id + Math.random().toString(36).slice(2, 5) + '_', B = L._bk, pics = [], SO = { r, merge, c: E && E.c, id, cache: new Map(), max: E ? MO_ONE : 1000, q: E || !B ? 3 : B.fs / (B.rect[2] * k), pic: c => `mo-pic:${pics.push(c) - 1}:`, edge: (c, n, rr, kk) => edgeOf(c, 0, 0, n, n, rr, E.c, false, kk) }, V = A.svg(L.mo, SO); if (!V || V.n < 2) return null;
+        const T = merge && r ? Object.assign({}, SO, { r: 0, merge: false, cache: new Map() }) : SO;   // 한 장으로 합친 것 = 커질 때 테두리 두께가 달라요 → 테두리 없이 그림만 견줘요
+        const nr = pics.length; if (T !== SO) A.svg(L.mo, T); const pu = await Promise.all(pics.map((c, i) => i < nr ? cvMo(c) : c.toDataURL())), fill = t => t.replace(/mo-pic:(\d+):/g, (m, i) => pu[i]);   // 🖼 그림 한 장
+        const Q = 300, pic = async (n, s) => { const c = mkCv(Q, Q), x = c.getContext('2d'); x.fillStyle = '#7f9fbf'; x.fillRect(0, 0, Q, Q); for (const q of s) if (q) x.drawImage(q, 0, 0, Q, Q); return x.getImageData(0, 0, Q, Q).data; };
         for (const n of [0, Math.floor(V.n * .4), Math.floor(V.n * .75)]) {
-            const s = A.svg(L.mo, { r, c: E && E.c, id, still: n }), im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('mo svg')); i.src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><style>${s.css}</style><defs>${s.defs}</defs>${s.edge}${s.art}</svg>`); }), 6000);
-            const f = A.render(L.mo, n / ANIM_FPS, 512), a = await pic(n, [im]), b = await pic(n, [r ? edgeOf(f, 0, 0, 512, 512, r, E.c, false, 1) : null, f]); let bad = 0, ink = 1;
-            for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); if (Math.abs(b[i] - 127) + Math.abs(b[i + 1] - 159) + Math.abs(b[i + 2] - 191) > 12) ink++; if (d > 150) bad++; }
-            if (bad / ink > .02 && bad > 12) { console.warn('🪶 모션 svg = 모습이 달라서 장면 띠로', n, bad, ink); return null; }
+            const s = A.svg(L.mo, Object.assign({}, T, { still: n })), im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('mo svg')); i.src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><style>${s.css}</style><defs>${s.defs}</defs>${fill(s.edge)}${fill(s.art)}</svg>`); }), 6000);
+            const f = A.render(L.mo, n / ANIM_FPS, 512), a = await pic(n, [im]), b = await pic(n, [T.r ? edgeOf(f, 0, 0, 512, 512, r, E.c, false, 1) : null, f]); let bad = 0, ink = 1; const m = new Uint8Array(Q * Q);
+            for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); if (Math.abs(b[i] - 127) + Math.abs(b[i + 1] - 159) + Math.abs(b[i + 2] - 191) > 12) ink++; if (d > 150) m[i >> 2] = 1; }
+            for (let y = 1; y < Q - 1; y++) for (let x = 1; x < Q - 1; x++) { const j = y * Q + x; if (m[j] && m[j - 1] && m[j + 1] && m[j - Q] && m[j + Q] && m[j - Q - 1] && m[j - Q + 1] && m[j + Q - 1] && m[j + Q + 1]) bad += 9; }   // 가장자리 1 ~ 2점 선 (다듬기 차이) 은 빼고 덩어리로 다른 곳만
+            if (bad / ink > .02 && bad > 40) { console.warn('🪶 모션 svg = 모습이 달라서 장면 띠로', n, bad, ink); return null; }
         }
-        const g = s => s && `<g transform="translate(${P.W / 2} ${P.H / 2}) scale(${+(1 / k).toFixed(5)}) translate(-256 -256)">${s}</g>`; K.push(V.css); if (V.defs) D.defs.push(V.defs); return { art: g(V.art), edge: g(V.edge) };
+        const g = s => s && `<g transform="translate(${P.W / 2} ${P.H / 2}) scale(${+(1 / k).toFixed(5)}) translate(-256 -256)">${s}</g>`; K.push(V.css); if (V.defs) D.defs.push(V.defs); return { art: g(fill(V.art)), edge: g(fill(V.edge)) };
     }
     async function edgeArt(parts, MOV, LIVE, D, K, vb, E) {                     // → 그림 svg 글 전체 (테두리 포함 · 필터 없음) · 못 하면 null (그대로 필터)
         const [vx, vy, vw, vh] = vb, mv = new Map(MOV.map(m => [m.i, m])), lv = new Set(LIVE);
@@ -2946,7 +2949,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const D = { defs: [], anim: false, heavy: false, part: false, moT: [] }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
         const EDGE = o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null, MOL = P.layers.filter(l => l.vis && l.type === 'mo' && l.mb && moN(l)); let VEC = null;
         if (vec && MOL.length && !(EDGE && EDGE.sh)) {                          // 🪶 모션 레이어가 모두 단순할 때만 (하나라도 띠면 = 모두 띠 · 층 순서 그대로)
-            VEC = new Map(); for (const l of MOL) { const q = await moRect(l), v = o.vb; if (!q || q[0] >= v[0] + v[2] || q[1] >= v[1] + v[3] || q[2] <= v[0] || q[3] <= v[1]) { VEC.set(l, null); continue; } const m = await moVec(l, EDGE, D, K).catch(e => { console.warn('🪶', e); return null; }); if (!m) { VEC = null; D.defs.length = 0; K.length = 0; break; } VEC.set(l, m); }
+            const vb = o.vb, near = []; for (const l of MOL) { const q = await moRect(l); if (q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1]) near.push(l); }
+            const has = l => { if (l.type === 'css' || l.type === 'svg') return true; const c = layerImg(l); if (!c) return false; const t = mkCv(96, 96), x = t.getContext('2d'); x.drawImage(c, vb[0] * c.width / P.W, vb[1] * c.height / P.H, vb[2] * c.width / P.W, vb[3] * c.height / P.H, 0, 0, 96, 96); return !!alphaBox(t); };
+            const one = near.length === 1 && !P.layers.some(l => l.vis && l.type !== 'paper' && l.type !== 'mo' && has(l));   // 🏷️ 이 스티커에 그림이 이것 하나뿐 = 테두리까지 한 장
+            VEC = new Map(); for (const l of MOL) { const q = await moRect(l), v = o.vb; if (!q || q[0] >= v[0] + v[2] || q[1] >= v[1] + v[3] || q[2] <= v[0] || q[3] <= v[1]) { VEC.set(l, null); continue; } const m = await moVec(l, EDGE, D, K, one).catch(e => { console.warn('🪶', e); return null; }); if (!m) { VEC = null; D.defs.length = 0; K.length = 0; break; } VEC.set(l, m); }
             if (VEC && ![...VEC.values()].some(Boolean)) VEC = null;
         }
         for (const L of P.layers) {
