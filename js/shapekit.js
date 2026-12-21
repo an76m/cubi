@@ -768,6 +768,15 @@ const SHORT = { '가로 자리': '가로', '세로 자리': '세로', '모서리
   '퍼지는 넓이': '넓이', '작은 크기': '작게', '큰 크기': '크게', '돌리기': '돌리기', '씨앗 번호': '씨앗', '처음 크기': '처음', '끝 크기': '끝', '가지 수': '가지', '가지 거리': '거리', '작아지는 비율': '작아짐', '가지 돌리기': '돌리기', '깊이': '깊이', '흔들림': '흔들림', '촘촘함': '촘촘함', '겹': '겹', '첫 원': '첫 원', '가장자리 띄우기': '띄우기', '두 번째 비끼기': '비끼기', '두 번째 돌리기': '돌리기 2', '둘레에서 거리': '거리' };
 Object.values(P).forEach(p => (p.f || []).forEach(f => { const s = f[1].replace(/ \(.*\)$/, '').replace(/ [a-zA-Zφδθ]$/, ''); f[1] = SHORT[s] || s; }));
 P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], o: [120, v.o], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[1]), -100, 100); } } : { id: 'o', k: ['o'], p: [v.o, -120], o: [v.o, 120], c: 'y', lab: '거울 선', set: (v, q) => { v.o = clamp(Math.round(q[0]), -100, 100); } }];   // 🪞 거울 선을 잡아 옮겨요
+/* ↔ ↕ 너비 · 높이 = 원 · 다각형 · 별 · 부채꼴을 따로 늘여요 (그 부품 기울기 쪽으로 · 원은 기울기도 새로 · 도련 12-21 '꽃잎 = 긴 동그라미') */
+['circle', 'poly', 'star', 'arc'].forEach(k => { const p = P[k], fn0 = p.fn, hd0 = p.hd;
+  if (!p.f.some(f => f[0] === 'rot')) { p.f.push(['rot', '기울기', -180, 180, 1, '°']); p.d.rot = 0; }
+  p.f.push(['kx', '너비', 10, 400, 1, '%'], ['ky', '높이', 10, 400, 1, '%']); p.d.kx = 100; p.d.ky = 100;
+  p.fn = v => { const g = fn0(v), kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; if (kx === 1 && ky === 1) return g; const a = (v.rot || 0) * D2R, m = Math.min(kx, ky);
+    return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a), [wx, wy] = rotP(lx / kx, ly / ky, a); return g(v.x + wx, v.y + wy) * m; }; };
+  p.hd = (v, B) => { const a = (v.rot || 0) * D2R, kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100, W = (lx, ly) => { const [wx, wy] = rotP(lx, ly, a); return [v.x + wx, v.y + wy]; };
+    return (hd0 ? hd0(v, B) : []).concat(mk('kx', ['kx'], W(-(v.r * kx + 16), 0), 'g', '너비', (v, q) => { const [lx] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.kx = clamp(Math.round((-lx - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y]),
+      mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
 window.ShapeKit = { pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
