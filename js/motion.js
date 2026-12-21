@@ -371,9 +371,9 @@ const SURFX = {
       const L2 = e.lt, i = Math.floor(frac(ph) * MYN), fx = L2.pth ? L2.pth.x[i] : L2.x, fy = L2.pth ? L2.pth.y[i] : L2.y, lx = bb.x0 + (fx + tl * .1) * w, ly = bb.y0 + fy * h, r = Math.max(4, L2.r * Math.max(w, h)), g = x.createRadialGradient(lx, ly, 0, lx, ly, r);
       g.addColorStop(0, rgba(L2.c, 1)); g.addColorStop(clamp(1 - L2.soft / 100, 0, .98), rgba(L2.c, .9)); g.addColorStop(1, rgba(L2.c, 0)); x.save(); x.globalAlpha = 1 / Math.max(glob, .002); x.translate(lx, ly); x.rotate((L2.rot || 0) * RAD); x.scale(L2.sx || 1, 1); x.translate(-lx, -ly); x.fillStyle = g; x.beginPath(); x.arc(lx, ly, r, 0, TAU); x.fill(); x.restore(); }   // 🔦 빛 모양 = 늘이기 · 기울기
     x.setTransform(1, 0, 0, 1, 0, 0);
-    if (e.bl > 0) { const B2 = poolCv('s3', c.width), b2 = clr(B2); b2.filter = `blur(${e.bl * k}px)`; b2.drawImage(T, 0, 0); b2.filter = 'none'; copyTo(T, B2); }   // 🌫 번지기
+    if (e.bl > 0) { const B2 = poolCv('s3', c.width), b2 = clr(B2); cvFx(b2, T, { bl: e.bl * k }); copyTo(T, B2); }   // 🌫 번지기
     if (e.wv && e.wv.on) warpCv(T, e.wv, t, k, bb);   // 🌊 이 표면만 휘기
-    if (e.edge > 0) { const E = poolCv('s2', c.width), ex = clr(E); ex.fillStyle = '#fff'; ex.fillRect(0, 0, E.width, E.height); ex.globalCompositeOperation = 'destination-out'; ex.filter = `blur(${e.edge * k}px)`; ex.drawImage(c, 0, 0); ex.filter = 'none';   // 가장자리만
+    if (e.edge > 0) { const E = poolCv('s2', c.width), ex = clr(E); ex.fillStyle = '#fff'; ex.fillRect(0, 0, E.width, E.height); ex.globalCompositeOperation = 'destination-out'; cvFx(ex, c, { bl: e.edge * k });   // 가장자리만
       x.globalCompositeOperation = 'destination-in'; x.drawImage(E, 0, 0); }
     x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over';
     const cx2 = c.getContext('2d'); cx2.save(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalCompositeOperation = e.mode || 'source-atop'; cx2.globalAlpha = clamp(e.a / 100 * glob, 0, 1); cx2.drawImage(T, 0, 0); cx2.restore();
@@ -384,10 +384,10 @@ function finishLook(c, L, k, P) {
   if (o.on && o.w > 0) { const T = tintCv(c, o.c), B = poolCv('m3', c.width), bx = clr(B), r = o.w * k, n = Math.max(12, Math.round(r * 2.4)); for (let i = 0; i < n; i++) { const a = i / n * TAU; bx.drawImage(T, Math.cos(a) * r, Math.sin(a) * r); } bx.drawImage(c, 0, 0); copyTo(c, B); }
   const TA = g.on && g.add ? tintCv(c, g.c, 1, 'm4') : null;   // 🌟 빛 더하기 = 그림도 환하게 (네온)
   if (sh.on || g.on) { const B = poolCv('m3', c.width), bx = clr(B);
-    if (sh.on) { const T = tintCv(c, sh.c, sh.a / 100); bx.filter = `blur(${sh.b * k}px)`; bx.drawImage(T, sh.x * k, sh.y * k); bx.filter = 'none'; }
-    if (g.on) { const ga = g.a / 100 * (P ? P.gl : 100) / 100, T = tintCv(c, g.c, Math.min(1, ga)); bx.filter = `blur(${g.b * k}px)`; bx.drawImage(T, 0, 0); if (ga > 1) { bx.globalAlpha = Math.min(1, ga - 1); bx.drawImage(T, 0, 0); bx.globalAlpha = 1; } bx.filter = `blur(${g.b * k * .45}px)`; bx.drawImage(T, 0, 0); bx.filter = 'none'; }
+    if (sh.on) { const T = tintCv(c, sh.c, sh.a / 100); cvFx(bx, T, { bl: sh.b * k }, sh.x * k, sh.y * k); }
+    if (g.on) { const ga = g.a / 100 * (P ? P.gl : 100) / 100, T = tintCv(c, g.c, Math.min(1, ga)); cvFx(bx, T, { bl: g.b * k }); if (ga > 1) { bx.globalAlpha = Math.min(1, ga - 1); cvFx(bx, T, { bl: g.b * k }); bx.globalAlpha = 1; } cvFx(bx, T, { bl: g.b * k * .45 }); }
     bx.drawImage(c, 0, 0); copyTo(c, B); }
-  if (TA) { const cx = c.getContext('2d'); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(g.a / 100 * (P ? P.gl : 100) / 100, 0, 1.6) * .35; cx.filter = `blur(${g.b * k * .6}px)`; cx.drawImage(TA, 0, 0); cx.restore(); }
+  if (TA) { const cx = c.getContext('2d'); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(g.a / 100 * (P ? P.gl : 100) / 100, 0, 1.6) * .35; cvFx(cx, TA, { bl: g.b * k * .6 }); cx.restore(); }
 }
 
 // ════════ 6. 한 장면 그리기 (무대 · 필름 띠 · 내보내기가 모두 이것 하나) ════════
@@ -410,7 +410,7 @@ function renderLayer(c, L, t, k) {   // 층 하나 → c (돌려주는 값 = 그
   if (P.px >= 2) { const n = Math.max(1, Math.round(c.width / (P.px * k))), T = poolCv('px' + n, n), tx = clr(T); tx.drawImage(c, 0, 0, n, n); const x2 = clr(c); x2.imageSmoothingEnabled = false; x2.drawImage(T, 0, 0, c.width, c.height); }   // 👾 칸 크기 (필터)
   return P;
 }
-const fltStr = (P, k) => { const f = []; if (P.bl > 0) f.push(`blur(${P.bl * k}px)`); if (P.br !== 100) f.push(`brightness(${P.br}%)`); if (P.sa !== 100) f.push(`saturate(${P.sa}%)`); if (P.hu) f.push(`hue-rotate(${P.hu}deg)`); return f.length ? f.join(' ') : 'none'; };
+const fltOf = (P, k) => ({ bl: P.bl * k, br: P.br, sa: P.sa, hu: P.hu });   // 🌫 흐림 · 밝기 · 채도 · 색 돌리기 → js/cvfilter.js cvFx (아이패드는 ctx.filter 가 없어요 · 12-21)
 function renderScene(ctx, t, size, keep) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); const k = size / W; let base = null;
   for (const L of S.P.layers) {
@@ -419,7 +419,7 @@ function renderScene(ctx, t, size, keep) {
     const P = renderLayer(c, L, t, k); if (keep) c._on = !!P;
     if (L.clip) { if (!P) continue; if (!base) { if (keep) c._on = false; continue; } const cx = c.getContext('2d'); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(base, 0, 0); cx.globalCompositeOperation = 'source-over'; }   // ✂️ 아래 층 모양 안에만
     else if (!P) { base = null; continue; } else if (keep) base = c; else { const B = poolCv('base', size); copyTo(B, c); base = B; }
-    ctx.save(); ctx.globalCompositeOperation = L.look.blend || 'source-over'; ctx.globalAlpha = clamp(P.o, 0, 1); ctx.filter = fltStr(P, k); ctx.drawImage(c, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = L.look.blend || 'source-over'; ctx.globalAlpha = clamp(P.o, 0, 1); cvFx(ctx, c, fltOf(P, k)); ctx.restore();
   }
 }
 
