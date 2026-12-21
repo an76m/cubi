@@ -1908,6 +1908,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return (t, z, ws, cx, cy) => { const c = mkCv(z, z); if (!box) return c; const F = mo ? Math.max(256, Math.min(1024, Math.round(z * 512 / ws))) : 0, src = mo ? A.render(L.mo, dur * t, F, 512) : layerImg(L), tr = mo ? sq : [0, 0, P.W, P.H], sd = ws / k;
             const o = envGo(L, src, tr, [P.W / 2 + (cx - 256) / k - sd / 2, P.H / 2 + (cy - 256) / k - sd / 2, sd, sd], z, z, EnvFx.anim(L.env) ? t : .2, box, mo ? envAt(src, sq) : null, !mo && !first); first = false; c.getContext('2d').drawImage(o || src, 0, 0, z, z); return c; };
     }
+    async function fxSvg(vb, wh) {                                             // 🪞 움직이는 필터 하나만 있는 스티커 = 원래 그림 1장 + 속성 (js/fxlive.js) → 주소 · 다른 레이어와 겹치면 '' (장면으로)
+        const L = P.layers.filter(l => l.vis && envOn(l) && l.type !== 'mo' && EnvFx.anim(l.env)), hit = q => q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1]; if (!L.length || !window.FxPic) return ''; let one = null;
+        for (const l of P.layers) { if (!l.vis || l.type === 'paper' || l.op === 0) continue; const q = l.type === 'mo' || envOn(l) ? await moRect(l) : alphaBox(layerImg(l)); if (!hit(q)) continue; if (one || !L.includes(l)) return ''; one = l; }
+        if (!one || one.clip || one.op < 1 || (one.blend && one.blend !== 'source-over')) return ''; const box = envBox(one), r = cropCv(layerImg(one)); if (!box || !r) return '';
+        return svgData(FxPic.make({ env: Object.assign({}, EnvFx.DEF, one.env), tr: [r.x, r.y, r.c.width, r.c.height], box, page: [0, 0, P.W, P.H], vb, wh, href: await cvBest(r.c) }));
+    }
     /* ---- 필터 창 ---- */
     const fltL = () => P.mo ? (P.moL && !P.moL.pending && moN(P.moL) ? P.moL : null) : P.cur && P.cur.type !== 'paper' ? P.cur : [...P.layers].reverse().find(l => l.type !== 'paper' && l.vis) || null;   // 필터를 입힐 레이어 = 고른 것 (종이를 골랐으면 맨 위 그림)
     function fltChg() { P.dirty = true; if (P.mo) { const A = moApi(); if (A && A.dirty) A.dirty(); } renderAll(); }
@@ -2671,7 +2677,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     async function pieceBest(one) {                                            // 🧩 조각 하나 = 그림 · svg 중 가볍게 (그리던 판이 있을 때만)
         await pieceGrow(one).catch(e => console.warn('🎬 조각 칸', e));
         const img = await cvBest(one.cv); let b = null; try { b = await artSvg({ vb: one.vb, out: one.wh, seal: true }); } catch (e) { console.warn('✨ 조각 svg', e); }
-        return pickBest(img, b);
+        return pickBest(img, b, await fxSvg(one.vb, one.wh));
     }
     function pcPaint() {
         const box = $('ppPcs'), n = $('ppPcN'); if (!box) return;
@@ -2750,7 +2756,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const L = await cvBestAll(so); if (!L.length) { if (window.showMsg) showMsg('시트에 그린 그림이 없어요.'); return false; }
         const W0 = P.W, H0 = P.H, bx = L.map(o => [o.b[0] * W0, o.b[1] * H0, o.b[2] * W0, o.b[3] * H0]);   // ✨ 다른 스티커와 안 겹치는 것만 svg 후보 (겹치면 그림 그대로)
         for (let i = 0; i < L.length; i++) { const a = bx[i]; if (bx.some((q, j) => j !== i && q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3])) { (P.lastPick = P.lastPick || []).push({ fmt: 'img', why: 'overlap' }); continue; }
-            let b = null; try { b = await artSvg({ vb: a, out: L[i].wh, seal: true }); } catch (e) { console.warn('✨ 씰 svg', e); } L[i].u = await pickBest(L[i].u, b); }
+            let b = null; try { b = await artSvg({ vb: a, out: L[i].wh, seal: true }); } catch (e) { console.warn('✨ 씰 svg', e); } L[i].u = await pickBest(L[i].u, b, await fxSvg(a, L[i].wh)); }
         const W = P.W, H = P.H, sbc = mkCv(Math.round(644 * W / H), 644), sx = sbc.getContext('2d'); sx.fillStyle = '#ffffff'; sx.fillRect(0, 0, sbc.width, sbc.height);
         let sb = ''; try { sb = sbc.toDataURL('image/webp', .85); } catch (e) {} if (!/^data:image\/webp/.test(sb)) sb = sbc.toDataURL('image/png');
         const tc = mkCv(Math.round(240 * W / H), 240), t = tc.getContext('2d'); t.fillStyle = '#ffffff'; t.fillRect(0, 0, tc.width, tc.height);
@@ -3062,14 +3068,14 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part, vec: !!VEC };
     }
     const tmoP = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
-    async function pickBest(img, built) {                                      // 그림 url · svg 후보 → 저장할 url (가장 가볍게)
+    async function pickBest(img, built, fx) {                                      // 그림 url · svg 후보 → 저장할 url (가장 가볍게)
         const rec = { fmt: 'img', img: img.length, svg: 0, anim: false, heavy: false };
         P.lastPick = P.lastPick || []; P.lastPick.push(rec);
         if (!built) { rec.why = 'clip'; return img; }
         const url = svgData(built.svg); Object.assign(rec, { svg: url.length, anim: built.anim, heavy: built.heavy, part: built.part });
         try { await tmoP(new Promise((ok, no) => { const im = new Image(); im.onload = () => im.naturalWidth ? ok() : no(new Error('svg')); im.onerror = () => no(new Error('svg')); im.src = url; }), 6000); } catch (e) { rec.why = 'load'; console.warn('✨ svg 저장 확인', e); return img; }
         const useSvg = built.anim || (!built.heavy && url.length < img.length * (/<image /.test(built.svg) ? .9 : 1));   // 그림이 든 svg 는 10% 넘게 작을 때만 (다듬기 · 사진틀은 그림만 돼요)
-        if (useSvg) { rec.fmt = 'svg'; if (built.anim) P.savedAnim = true; return url; }
+        if (useSvg) { rec.fmt = 'svg'; if (built.anim) P.savedAnim = true; if (built.anim && fx && fx.length < url.length) { rec.fmt = 'fx'; rec.fx = fx.length; return fx; } return url; }   // 🪞 장면 띠 ↔ 그림 1장 + 속성 중 작은 쪽 (도련 12-22)
         return img;
     }
     /* ================= 🗄️ 서랍에 넣기 ================= */

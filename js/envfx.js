@@ -25,7 +25,7 @@ vec4 over(vec4 t,vec4 b){return t+b*(1.-t.a);}
 float hill(float x,float k){return 26.*vn(vec2(x*.006+k,k))+14.*vn(vec2(x*.017+k*3.,k))+4.*vn(vec2(x*.06,k));}
 vec3 sky(vec2 p,float hz,vec3 a,vec3 b){float t=clamp(1.-(hz-p.y)/620.,0.,1.);return mix(a,b,t*t);}
 vec3 land(vec2 p,float hz,vec3 a,vec3 b,vec3 c){vec3 k=sky(p,hz,a,b);float y=hz-p.y;k=mix(k,mix(b,c,.35),smoothstep(1.5,-1.5,y-hill(p.x,2.)*1.9));k=mix(k,mix(b,c,.7),smoothstep(1.5,-1.5,y-hill(p.x,7.)));return k;}
-void main(){vec2 p=v;float H=800.*S,hz=L-120.,d=p.y-L,ph=P2*TM;vec4 me=ob(p,0.);vec4 E=vec4(0);vec3 c=vec3(0);vec4 obj=me;float dn=clamp(d/H,0.,1.5);if(SC==0&&M<5&&d<-34.){o=vec4(min(me.rgb,vec3(me.a)),me.a);return;}
+void main(){vec2 p=v;float H=800.*S,hz=L-120.,d=p.y-L,ph=P2*TM;vec4 me=ob(p,0.);vec4 E=vec4(0);vec3 c=vec3(0);vec4 obj=me;if(SC==1&&(p.x<PG.x||p.y<PG.y||p.x>PG.z||p.y>PG.w)){o=vec4(0);return;}float dn=clamp(d/H,0.,1.5);if(SC==0&&M<5&&d<-34.){o=vec4(min(me.rgb,vec3(me.a)),me.a);return;}
 if(M==1||M==2){bool rp=M==2;vec3 a=rp?vec3(.55,.66,.72):vec3(.45,.55,.72),b=rp?vec3(.80,.86,.86):vec3(.98,.82,.74),q=rp?vec3(.20,.31,.37):vec3(.42,.40,.55);
  vec2 w=(p-vec2(D.x,L))/vec2(1.,.24);float r=length(w),ring=0.,dep=max(d+120.,0.),s=log(1.+dep/60.)*9.;vec2 off=vec2(0);float gl=0.;
  if(rp){float k=exp(-r/190.)*smoothstep(4.,40.,r);ring=sin(r*.11-ph)*k;off.x=ring*20.*w.x/(r+1.);off.y=ring*10.;float am=4.+20.*clamp(d/300.,0.,1.);

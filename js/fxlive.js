@@ -1,0 +1,97 @@
+/* 말랑달콤 다이어리 - js/fxlive.js
+   🪞 움직이는 필터 스티커 = 원래 그림 1장 + 속성 (도련 12-22 '용량이 제일 중요 · 둘 중에 작은 용량으로 저장 · 2초 반복 그대로')
+   - 저장 모양 = svg 하나 <svg data-fx="속성"><image 원래 그림/></svg> (약 30KB) · 만드는 곳 = js/padpaint.js fxSvg (장면 띠보다 작을 때만) · 멈춘 필터 = 그냥 그림 한 장이라 여기 안 와요
+   - 그림을 불러오는 길목 (img.src) 하나에서 알아봐요 → 엔진 (js/envfx.js) 이 한 번 그린 멈춘 그림으로 보여요 (스티커첩 · 서랍 · 떼는 화면 · 사진 저장 모두) · 데이터는 원래 글 그대로 (img.src 로 읽어도 원래 글)
+   - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 2초 반복 (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
+   - 셰이더가 안 되는 기기 = 원래 그림만 보여요 */
+(function () {
+    'use strict';
+    const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && v.slice(0, 260).includes('data-fx=');
+    const KEYS = ['a', 'b', 'ln', 'lx', 'ly'], N = v => Math.round(v * 1000) / 1000;
+    /* ---- 글 ↔ 속성 ---- */
+    function make(o) {                                                         // o = { env, tr 그림 자리, box, page, vb, wh, href } → svg 글
+        const e = o.env, f = [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[o.box.x, o.box.y, o.box.h, ...o.page].map(N)].join(' '), [x, y, w, h] = o.tr.map(N);
+        return `<svg data-fx="${f}" xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
+    }
+    function parse(u) {
+        const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), at = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(s) || [])[1] || '', nums = t => t.trim().split(/\s+/).map(Number), im = s.slice(s.indexOf('<image')), ia = k => +(new RegExp(`\\s${k}="([^"]*)"`).exec(im) || [])[1];
+        const f = at('data-fx').split(' '), q = f.slice(1).map(Number), vb = nums(at('viewBox')), tr = ['x', 'y', 'width', 'height'].map(ia), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(im) || [])[1];
+        if (!href || q.length !== 13 || [...q, ...vb, ...tr].some(v => !isFinite(v)) || vb.length !== 4) return null;
+        const o = { k: f[0], sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
+    }
+    /* ---- 멈춘 그림 (글마다 한 번) ---- */
+    const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), DEC = HTMLImageElement.prototype.decode, DONE = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'), CH = new Map();
+    function pic(u) {                                                          // → { u 멈춘 그림 주소, src 원래 그림 캔버스, o 속성 } · 못 하면 u = 원래 글
+        let c = CH.get(u); if (c) { CH.delete(u); CH.set(u, c); return c; }
+        c = { u: '', o: null }; CH.set(u, c); if (CH.size > 80) { const k = CH.keys().next().value; if (![...LIVE].some(q => q.u === k)) CH.delete(k); }
+        c.p = (async () => {
+            try {
+                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.KINDS[x.o.k] || !EnvFx.ok()) throw new Error('기기');
+                const i = new Image(); D.set.call(i, x.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0);
+                const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), r = EnvFx.run(s, Object.assign({}, x.o, { keep: false, W, H, t: .2 })); if (!r) throw new Error('셰이더');
+                const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(r, 0, 0); c.src = s; c.o = x.o; c.wh = [W, H]; const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL();
+            } catch (e) { console.warn('🪞 필터 스티커', e); c.u = u; }
+            return c;
+        })(); return c;
+    }
+    /* ---- 길목 ---- */
+    function setSrc(im, v) {
+        if (!isFx(v)) { if (im._fx) { im._fx = ''; im._fxw = null; } D.set.call(im, v); return; }
+        im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; D.set.call(im, c.u); live(im); return; }
+        im._fxw = c.p.then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); live(im); });
+    }
+    Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: D.enumerable, get() { return this._fx || D.get.call(this); }, set(v) { setSrc(this, v); } });
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', { configurable: true, enumerable: DONE.enumerable, get() { return !this._fxw && DONE.get.call(this); } });
+    HTMLImageElement.prototype.decode = function () { return this._fxw ? this._fxw.then(() => DEC.call(this)) : DEC.call(this); };
+    const see = n => {                                                         // 글로 넣은 그림 (innerHTML) · svg 안 그림 · 페이지에 막 붙은 것 · 베낀 캔버스 (비어 있어요)
+        const one = e => {
+            if (e.tagName === 'IMG') { const v = e.getAttribute('src'); if (isFx(v)) setSrc(e, v); else if (isFx(e.dataset.src)) live(e); }
+            else if (e.tagName === 'CANVAS') { if (e.classList.contains('fx-live') && !e._fx) { const im = e.parentElement && e.parentElement.querySelector(':scope > img'); if (im) im.style.opacity = ''; e.remove(); } }
+            else { const v = e.getAttribute('href'); if (isFx(v)) { const c = pic(v); c.p.then(() => { if (e.getAttribute('href') === v) e.setAttribute('href', c.u); }); } } };
+        if (n.matches('img, image, canvas.fx-live')) one(n); if (n.firstElementChild) n.querySelectorAll('img, image, canvas.fx-live').forEach(one);
+    };
+    new MutationObserver(L => { for (const m of L) { if (m.type === 'attributes') { const v = m.target.getAttribute('src'); if (isFx(v)) setSrc(m.target, v); } else m.addedNodes.forEach(n => { if (n.nodeType === 1) see(n); }); } }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+
+    /* ---- 📔 페이지 위 = 움직여요 ---- */
+    const LIVE = new Set(), BIG = 720, ATL = 2048, REST = 60000; let raf = 0, lv = 0, G = null, act = performance.now(), cost = 0, cT = 0, seq = 0;   // lv 0 = 한 판에 모아서 · 1 = 한 장씩 넘기기 · 2 = 다섯 장만
+    const calm = () => typeof calmMotion === 'function' && calmMotion();
+    ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(k => addEventListener(k, () => { const r = performance.now() - act > REST; act = performance.now(); if (r) kick(); }, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { act = performance.now(); kick(); } });
+    const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); };
+    function live(im) {
+        const el = im.parentElement, u = im.dataset.src; if (!el || !isFx(u) || !el.classList.contains('element-box') || !el.closest('.canvas-area') || el.classList.contains('el-peel-back') || calm()) return;
+        const old = [...LIVE].find(q => q.im === im); if (old) { if (old.u === u) return; drop(old); }
+        const c = pic(u), q = { im, el, u, c, cv: null, n: seq++, last: -1, chk: 0, W: 0, H: 0 }; LIVE.add(q); kick();
+    }
+    function drop(q) { LIVE.delete(q); if (q.cv) q.cv.remove(); q.cv = null; q.im.style.opacity = ''; if (!LIVE.size) board(); }
+    function board(n) { if (G) { const x = G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); G = null; } if (!n) return null; const c = lv && typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(16, 16) : document.createElement('canvas'); c.width = c.height = n; return (G = EnvFx.make(c)); }
+    function canvas(q) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.flip = lv > 0 && typeof OffscreenCanvas !== 'undefined'; q.cx = c.getContext(q.flip ? 'bitmaprenderer' : '2d'); q.W = 0; q.on = false; q.el.appendChild(c); }
+    function size(q, now) {                                                    // 보이는 크기에 맞게 · 안 보이면 false
+        q.chk = now + 500 + Math.random() * 200; q.see = false; const im = q.im; if (im.offsetParent === null) return; const r = q.el.getBoundingClientRect(); if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight || !r.width) return; q.see = true;
+        const pg = q.el.closest('.canvas-area'), k = Math.min(devicePixelRatio || 1, 2) * (window.pageK ? pageK(pg).k : 1) * (+q.el.dataset.scale || 1), w = im.offsetWidth * k, h = im.offsetHeight * k, z = Math.min(1, BIG / Math.max(w, h, 1)), W = Math.max(2, Math.round(w * z)), H = Math.max(2, Math.round(h * z));
+        if (!q.W || Math.abs(q.W - W) > 3 || Math.abs(q.H - H) > 3) { q.W = W; q.H = H; q.last = -1; if (!q.flip) { q.cv.width = W; q.cv.height = H; } }
+    }
+    const show = q => { if (!q.on) { q.on = true; q.im.style.opacity = 0; } };
+    function loop() {
+        raf = 0; const now = performance.now(); if (now - act > REST || document.hidden) return; const due = []; let n = 0;
+        for (const q of [...LIVE]) {
+            if (!q.el.isConnected || q.im.parentElement !== q.el || q.im.dataset.src !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
+            if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; q.im.style.opacity = ''; } continue; }
+            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (2 * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
+        }
+        if (due.length) try { lv ? each(due) : pack(due); } catch (e) { console.warn('🪞 필터', e); LIVE.forEach(drop); return; }
+        cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; q.im.style.opacity = ''; }); } } else loop.bad = 0; }
+        if (LIVE.size) raf = requestAnimationFrame(loop);
+    }
+    loop.bad = 0;
+    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / (2 * ANIM_FPS), at0 }), G);
+    function pack(L) {                                                         // 큰 판 하나에 모두 그리고 → 한 번에 옮겨요 (아이패드 10장 = 1초에 0.02초 · 도련 시험 12-22)
+        if (!G || G.gl.isContextLost()) if (!board(ATL)) return LIVE.forEach(drop); let x = 0, y = 0, row = 0, P = [];
+        const flush = () => { P.forEach(([q, X, Y]) => { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, X, ATL - Y - q.H, q.W, q.H, 0, 0, q.W, q.H); show(q); }); P = []; x = y = row = 0; };
+        L.forEach(q => { if (x + q.W > ATL) { x = 0; y += row + 2; row = 0; } if (y + q.H > ATL) flush(); if (draw(q, [x, y])) P.push([q, x, y]); x += q.W + 2; row = Math.max(row, q.H); }); flush();
+    }
+    function each(L) {                                                         // 그래픽 칩이 느린 기기 = 한 장씩 · 번갈아
+        if (!G || G.gl.isContextLost()) if (!board(16)) return LIVE.forEach(drop); L.forEach(q => { if (!draw(q, null)) return; if (q.flip) q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); else { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, 0, 0); } show(q); });
+    }
+    window.FxPic = { is: isFx, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; }); } return lv; } };
+})();

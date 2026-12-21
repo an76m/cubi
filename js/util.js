@@ -95,6 +95,7 @@ const JS_LAZY = {
     paint: ['xform', 'paperview', 'ppbridge', 'shapekit', 'envfx', 'padpaint', 'padtourview', 'padtour'],      // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌) · 🪜 징검다리 창 (12-17) · 🕹 xform = 조절 틀 하나 (모션도 같이 · 12-20) · 💠 shapekit = 도형 엔진 (12-20) · 🎓 따라 보기
     motion: ['cvfilter', 'motion'],                                                          // 🎬 그림판 모션 칸 (같은 페이지 · 1821 · 그림판 열면 잠시 뒤 미리)
     trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
+    envfx: ['envfx'],                                                            // 🪞 필터 엔진만 (js/fxlive.js · 필터 스티커가 보일 때)
     puppet: ['puppet'],                                                          // 🎭 인형극
     charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기 · ✨ 셰이더 스티커
     fortune: ['fortune'],                                                        // 🔮 포춘카드
