@@ -2119,11 +2119,26 @@
              · 배터리가 나가 '꺼짐'을 못 남긴 기기도 = 한 번만 뜨고 끝 · 그 기기가 다시 켜지면(시각이 바뀌면) 그때 또
              · 사용자가 안 꺼도 괜찮아요 = 지금 안전장치 그대로 (나중에 켠 이 기기가 이기고 · 먼저 켠 기기는 저장을 멈춰요) */
         const OPEN_TOLD = 'malang_open_told';
-        function openTell(mine) {
+        /* 🔌 정말 켜져 있나 (도련 12-22 '확실히 껐는데도 나와 · 피씨 · 아이패드 반대도') : 드라이브 표시는 앱이 갑자기 꺼지면 '켜짐'으로 남아요 → 화면에 떠 있는 동안 서버와 이어 두고 (도구/말랑달콤서버 plaza.js /on · 끊기면 서버가 바로 알아요)
+             경고하기 전에 물어봐요 : 이어진 다른 기기가 없으면 = 안 떠요 · 서버에 못 닿으면 (6초) = 예전처럼 드라이브 표시로 · 못 올린 게 있는 기기 (pend) 는 꺼져 있어도 알려요 */
+        const LV = { ws: null, n: null, ping: 0, wait: [] };
+        function liveOff() { clearInterval(LV.ping); const w = LV.ws; LV.ws = null; LV.n = null; if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} } LV.wait.splice(0).forEach(f => f(null)); }
+        function liveOn() {
+            if (LV.ws || document.hidden || openSlept || drive.local || !drive.ready || drive.guest || drive.stopped || !drive.token || typeof MALANG_SERVER === 'undefined') return;
+            try {
+                const w = LV.ws = new WebSocket(MALANG_SERVER.replace(/^http/, 'ws') + '/plaza/on?dev=' + encodeURIComponent(diagDev) + '&tok=' + encodeURIComponent(drive.token));
+                w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === 'on') { LV.n = +m.n || 0; LV.wait.splice(0).forEach(f => f(LV.n)); clearInterval(LV.ping); LV.ping = setInterval(() => { try { w.send('ping'); } catch (er) {} }, 25000); } };
+                w.onclose = w.onerror = () => { if (LV.ws === w) liveOff(); };
+            } catch (e) { LV.ws = null; }
+        }
+        const liveAsk = () => new Promise(ok => { liveOn(); if (LV.n != null) return ok(LV.n); if (!LV.ws) return ok(null); LV.wait.push(ok); setTimeout(() => ok(null), 6000); });   // → 다른 켜진 기기 수 · null = 못 물어봤어요
+        setInterval(() => { if (openAt) liveOn(); }, 60000);                   // 끊겼으면 1분마다 다시
+        async function openTell(mine) {
             const seen = drive.openSeen || []; drive.openSeen = null;
             const old = seen.filter(f => f.id !== mine && (f.appProperties || {}).on === '1' && (f.appProperties || {}).dev === diagDev);   // 🧹 이 기기가 예전에 만든 표시 (캐시를 지워 번호를 잊었어요) = 꺼짐으로
             old.forEach(f => gfetch(`${DRIVE_API}/${f.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).catch(() => {}));
-            const on = seen.filter(f => f.id !== mine && !old.includes(f) && (f.appProperties || {}).on === '1' && ((f.appProperties || {}).pend === '1' || Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE));   // 💾 pend '1' = 그 기기에 못 올린 게 있어요 = 오래돼도 알려요   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
+            const live = await liveAsk(), pend1 = f => (f.appProperties || {}).pend === '1';
+            const on = seen.filter(f => f.id !== mine && (live !== 0 || pend1(f)) && !old.includes(f) && (f.appProperties || {}).on === '1' && ((f.appProperties || {}).pend === '1' || Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE));   // 💾 pend '1' = 그 기기에 못 올린 게 있어요 = 오래돼도 알려요   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
             if (!on.length) return;
             let told = []; try { told = JSON.parse(localStorage.getItem(OPEN_TOLD) || '[]'); } catch (e) {} if (!Array.isArray(told)) told = [];
             const keys = on.map(f => f.id + '@' + (f.modifiedTime || '')), fresh = keys.filter(k => !told.includes(k));
@@ -2137,6 +2152,7 @@
         let openOffSent = false, openSlept = false;   // openSlept = 💗 잠들기로 껐어요 (화면을 다시 올려도 켜짐으로 안 바꿔요)
         function openOff(keep) {
             if (!keep) openSlept = true;
+            liveOff();
             if (openOffSent || drive.local || !drive.ready || drive.guest || !drive.token) return Promise.resolve();
             const id = openMine(); if (!id) return Promise.resolve();
             openOffSent = true;
@@ -2163,13 +2179,13 @@
                 const id = openMine(); if (!id || !drive.token) return;   // 못 올렸어요 = 켜짐 그대로 · 못 올린 게 있다고 적어요 (인터넷이 되면)
                 try { fetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', keepalive: true, headers: { Authorization: 'Bearer ' + drive.token, 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '1', hb: '1', pend: '1', beat: String(Date.now()) } }) }).then(r => { if (r.ok) pendMarked = true; }).catch(() => {}); } catch (e) { }   // hb '1' = 새로 켠 게 아니에요 (다른 기기가 멈추지 않게)
             };
-            setTimeout(tick, 300);
+            try { saveOnScreenOff(); } catch (e) {} tick();   // ⚡ 바로 (아이패드는 화면을 내리면 곧 멈춰서 0.3초도 못 기다려요 · 12-22)
         }
-        window.addEventListener('pagehide', () => { if (!unsaved()) openOff(true); });   // 창을 닫을 때도 = 다 올렸을 때만 꺼짐
+        window.addEventListener('pagehide', () => { if (!unsaved()) openOff(true); liveOff(); });   // 창을 닫을 때도 = 다 올렸을 때만 꺼짐
         document.addEventListener('visibilitychange', () => {                // 📱 화면을 내리면 = (다 올린 뒤) 꺼짐 · 올리면 = 켜짐 (12-13 · 12-16)
             if (drive.local || !drive.ready || drive.guest || drive.stopped || drive.reopening) return;
-            if (document.hidden) { openOffWhenSaved(); return; }
-            offWait++;
+            if (document.hidden) { liveOff(); openOffWhenSaved(); return; }
+            offWait++; liveOn();
             if (openOffSent && !openSlept) Promise.resolve(checkRemote(true)).finally(() => { if (!document.hidden && openOffSent && !openSlept && !drive.stopped && !drive.reopening && !drive.otherOpen) openMark(); });   // 다른 기기가 그새 켰는지 먼저 (그러면 이 기기가 멈추고 새로 열어요) → 아니면 켜짐
         });
         function openBeat() {                                                 // 💓 쓰는 동안 30분마다 = 살아 있어요 (표시 글자만 · hb '1' = 다른 기기가 멈추지 않아요)

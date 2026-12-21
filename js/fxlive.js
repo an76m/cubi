@@ -54,33 +54,36 @@
 
     /* ---- 📔 페이지 위 = 움직여요 ---- */
     const LIVE = new Set(), BIG = 720, ATL = 2048, REST = 60000; let raf = 0, lv = 0, G = null, act = performance.now(), cost = 0, cT = 0, seq = 0;   // lv 0 = 한 판에 모아서 · 1 = 한 장씩 넘기기 · 2 = 다섯 장만
+    const NONE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', PV = '#ppDonePv', srcOf = im => im.dataset.src || im._fx || '';
     const calm = () => typeof calmMotion === 'function' && calmMotion();
     ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(k => addEventListener(k, () => { const r = performance.now() - act > REST; act = performance.now(); if (r) kick(); }, { capture: true, passive: true }));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { act = performance.now(); kick(); } });
     const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); };
     function live(im) {
-        const el = im.parentElement, u = im.dataset.src; if (!el || !isFx(u) || !el.classList.contains('element-box') || !el.closest('.canvas-area') || el.classList.contains('el-peel-back') || calm()) return;
+        const el = im.parentElement, u = srcOf(im); if (!el || !isFx(u) || calm() || !(el.classList.contains('element-box') ? el.closest('.canvas-area') && !el.classList.contains('el-peel-back') : im.closest(PV))) return;   // 📔 페이지 · 👀 도안완성 미리보기 (도련 12-22)
         const old = [...LIVE].find(q => q.im === im); if (old) { if (old.u === u) return; drop(old); }
-        const c = pic(u), q = { im, el, u, c, cv: null, n: seq++, last: -1, chk: 0, W: 0, H: 0 }; LIVE.add(q); kick();
+        const c = pic(u), q = { im, el, u, c, cv: null, n: seq++, last: -1, chk: 0, W: 0, H: 0 }; LIVE.add(q); act = performance.now(); kick();
     }
-    function drop(q) { LIVE.delete(q); if (q.cv) q.cv.remove(); q.cv = null; q.im.style.opacity = ''; if (!LIVE.size) board(); }
+    function back(q) { if (q.pv) { if (q.on && q.c.u) D.set.call(q.im, q.c.u); } else q.im.style.opacity = ''; q.on = false; }
+    function drop(q) { LIVE.delete(q); if (q.cv) q.cv.remove(); q.cv = null; back(q); if (!LIVE.size) board(); }
     function board(n) { if (G) { const x = G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); G = null; } if (!n) return null; const c = lv && typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(16, 16) : document.createElement('canvas'); c.width = c.height = n; return (G = EnvFx.make(c)); }
-    function canvas(q) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.flip = lv > 0 && typeof OffscreenCanvas !== 'undefined'; q.cx = c.getContext(q.flip ? 'bitmaprenderer' : '2d'); q.W = 0; q.on = false; q.el.appendChild(c); }
+    function canvas(q) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.flip = lv > 0 && typeof OffscreenCanvas !== 'undefined'; q.cx = c.getContext(q.flip ? 'bitmaprenderer' : '2d'); q.W = 0; q.on = false; q.pv = !q.el.classList.contains('element-box'); if (q.pv) q.im.after(c); else q.el.appendChild(c); }
     function size(q, now) {                                                    // 보이는 크기에 맞게 · 안 보이면 false
-        q.chk = now + 500 + Math.random() * 200; q.see = false; const im = q.im; if (im.offsetParent === null) return; const r = q.el.getBoundingClientRect(); if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight || !r.width) return; q.see = true;
-        const pg = q.el.closest('.canvas-area'), k = Math.min(devicePixelRatio || 1, 2) * (window.pageK ? pageK(pg).k : 1) * (+q.el.dataset.scale || 1), w = im.offsetWidth * k, h = im.offsetHeight * k, z = Math.min(1, BIG / Math.max(w, h, 1)), W = Math.max(2, Math.round(w * z)), H = Math.max(2, Math.round(h * z));
+        q.chk = now + 500 + Math.random() * 200; q.see = false; const im = q.im; if (im.offsetParent === null || (!q.on && !(DONE.get.call(im) && im.naturalWidth))) return; const r = q.el.getBoundingClientRect(); if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight || !r.width) return; q.see = true;
+        if (q.pv) q.cv.style.cssText = `position:absolute;pointer-events:none;left:${im.offsetLeft + im.clientLeft}px;top:${im.offsetTop + im.clientTop}px;width:${im.clientWidth}px;height:${im.clientHeight}px`;
+        const pg = q.el.closest('.canvas-area'), k = Math.min(devicePixelRatio || 1, 2) * (pg && window.pageK ? pageK(pg).k : 1) * (+q.el.dataset.scale || 1), w = im.offsetWidth * k, h = im.offsetHeight * k, z = Math.min(1, BIG / Math.max(w, h, 1)), W = Math.max(2, Math.round(w * z)), H = Math.max(2, Math.round(h * z));
         if (!q.W || Math.abs(q.W - W) > 3 || Math.abs(q.H - H) > 3) { q.W = W; q.H = H; q.last = -1; if (!q.flip) { q.cv.width = W; q.cv.height = H; } }
     }
-    const show = q => { if (!q.on) { q.on = true; q.im.style.opacity = 0; } };
+    const show = q => { if (!q.on) { q.on = true; if (q.pv) { const g = getComputedStyle(q.im), w = g.width, h = g.height; if (g.position !== 'absolute') { q.im.style.width = w; q.im.style.height = h; } D.set.call(q.im, NONE); } else q.im.style.opacity = 0; } };   // 미리보기 = 그림 칸의 바탕 (체크 · 종이) 은 그대로 두고 그림만 비워요
     function loop() {
         raf = 0; const now = performance.now(); if (now - act > REST || document.hidden) return; const due = []; let n = 0;
         for (const q of [...LIVE]) {
-            if (!q.el.isConnected || q.im.parentElement !== q.el || q.im.dataset.src !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
-            if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; q.im.style.opacity = ''; } continue; }
+            if (!q.el.isConnected || q.im.parentElement !== q.el || srcOf(q.im) !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
+            if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; back(q); } continue; }
             const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (2 * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
         }
         if (due.length) try { lv ? each(due) : pack(due); } catch (e) { console.warn('🪞 필터', e); LIVE.forEach(drop); return; }
-        cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; q.im.style.opacity = ''; }); } } else loop.bad = 0; }
+        cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } } else loop.bad = 0; }
         if (LIVE.size) raf = requestAnimationFrame(loop);
     }
     loop.bad = 0;
@@ -93,5 +96,5 @@
     function each(L) {                                                         // 그래픽 칩이 느린 기기 = 한 장씩 · 번갈아
         if (!G || G.gl.isContextLost()) if (!board(16)) return LIVE.forEach(drop); L.forEach(q => { if (!draw(q, null)) return; if (q.flip) q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); else { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, 0, 0); } show(q); });
     }
-    window.FxPic = { is: isFx, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; }); } return lv; } };
+    window.FxPic = { is: isFx, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } return lv; } };
 })();
