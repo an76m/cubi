@@ -2809,7 +2809,16 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     /* 🗜 장면 띠 굽기 = 완료의 다른 그림과 같은 잣대 (cvBest · 도련 12-21 '여러 방법으로 구워 보고 작은 걸로 · 모션 든 모조지 · 속지 · 떡메 · 마테만 빠졌어') : 예전 = 브라우저 WebP · 아이패드는 PNG 가 됐어요
          쓸 때 한 번만 구워요 (B.u) · 🏷️ 테두리 있는 스티커 = 띠를 그대로 (B.cv) 테두리와 합친 뒤 한 번만 구워요 (edgeArt) */
-    const moUrl = async B => B.u || (B.u = await cvBest(B.cv));
+    const moUrl = async B => B.u || (B.u = await cvMo(B.cv));
+    /* 🗜 장면 띠 = 용량 줄이기 (도련 12-21 아이패드에서 네 가지를 섞어 보고 '모두 괜찮아요' → 가장 작은 것) : 품질 55 WebP 와 96색 무손실 가운데 작은 것 · 🏷️ 씰 · 🧩 조각 = 한 칸도 360 → 270px (edgeArt)
+         엔진 (js/imgsmall.js · 상품공방과 한 벌) 은 그대로 · 품질 값은 이 한 번 (기다림 없이) 만 바꿨다가 바로 되돌려요 = 다른 그림 굽기에 안 섞여요 */
+    const MO_Q = .55, MO_EDGE = 270;
+    async function cvMo(c) {
+        if (!window.imgBakeInfo || !window.IMGS) return cvBest(c);
+        await imgBakeBest(mkCv(2, 2));                                          // WebP 프로그램이 올 때까지
+        const a = imgBakeInfo(c), k = [IMGS.LOSSY, IMGS.QUANT_MAX]; let b = a; try { IMGS.LOSSY = MO_Q; IMGS.QUANT_MAX = -1; b = imgBakeInfo(c); } finally { [IMGS.LOSSY, IMGS.QUANT_MAX] = k; }
+        return b.url.length < a.url.length ? b.url : a.url;
+    }
     async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs; return [x + B.box[0] * k, y + B.box[1] * k, x + B.box[2] * k, y + B.box[3] * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
     async function layerSvg(L, D, K) {
         if (L.type === 'vec') { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text && window.CB) K.push(await CB.faceCss('Jua', r.text)); return r.s; }
@@ -2888,9 +2897,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             return base + liveB + parts.join('');
         }
         /* 🎬 모션이 있으면 = 스티커 전체를 장면마다 한 장으로 (안 움직이는 층 · 모션 층을 층 순서대로 + 테두리 아래) → 그림 띠 하나만 넘겨요 (도련 12-19 'A 처럼' · 두 장이 따로 넘어가면 사파리에서 잘리고 끊겨 보였어요)
-             장면 = 초당 15장 (ANIM_FPS) · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 360px 까지 · 한 줄 16000px 까지 (넘으면 여러 줄 · 전체 STRIP_PX 까지) · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리 = 그 층의 일부로 맨 아래 · borderCopy) */
+             장면 = 초당 15장 (ANIM_FPS) · 가장 긴 모션 길이 (짧은 모션은 그 안에서 되풀이) · 한 칸 긴 쪽 270px 까지 (MO_EDGE) · 한 줄 16000px 까지 (넘으면 여러 줄 · 전체 STRIP_PX 까지) · CSS · SVG 로 움직이는 층은 그대로 위에 (테두리 = 그 층의 일부로 맨 아래 · borderCopy) */
         const N = Math.max(...MOV.map(m => m.B.n)), dur = Math.max(...MOV.map(m => m.B.dur));   // 모션 장 수 = 길이 × 15 라서 가장 긴 것 기준
-        const s0 = Math.min(360 / Math.max(vw, vh, 1), Math.sqrt(STRIP_PX / (N * Math.max(vw, 1) * Math.max(vh, 1))), 4), s1 = 16000 / (N * Math.max(vw, 1)), s = s1 >= s0 * .75 ? Math.min(s0, s1) : s0, W = Math.max(8, Math.floor(vw * s + 1e-6)), H = Math.max(8, Math.round(vh * s)), G = stripGrid(N, W, H);
+        const s0 = Math.min(MO_EDGE / Math.max(vw, vh, 1), Math.sqrt(STRIP_PX / (N * Math.max(vw, 1) * Math.max(vh, 1))), 4), s1 = 16000 / (N * Math.max(vw, 1)), s = s1 >= s0 * .75 ? Math.min(s0, s1) : s0, W = Math.max(8, Math.floor(vw * s + 1e-6)), H = Math.max(8, Math.round(vh * s)), G = stripGrid(N, W, H);
         const order = []; let seg = [];                                         // 층 순서 : 안 움직이는 층 묶음 · 모션 · (CSS · SVG 움직임 = 그림에선 빼요)
         parts.forEach((p, i) => { if (mv.has(i)) { if (seg.length) order.push({ c: seg }); seg = []; order.push({ m: mv.get(i) }); } else if (!lv.has(i)) seg.push(p); }); if (seg.length) order.push({ c: seg });
         for (const o of order) if (o.c) o.cv = await svgCv(o.c.join(''), D, K, vb, W, H);
@@ -2905,7 +2914,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const gx = (f % G.cols) * W, gy = Math.floor(f / G.cols) * H; sg.drawImage(edgeOf(fr, 0, 0, W, H, E.r, E.c, E.sh, s), gx, gy); sg.drawImage(fr, gx, gy);
         }
         const id = 'edg' + Math.random().toString(36).slice(2, 7);
-        return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${G.cols * W}" height="${G.rows * H}" href="${await cvBest(strip)}" style="${stripAnim(K, id, N, G.cols, W, H, dur)}"/></svg>` + LIVE.map(i => parts[i]).join('');
+        return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${G.cols * W}" height="${G.rows * H}" href="${await cvMo(strip)}" style="${stripAnim(K, id, N, G.cols, W, H, dur)}"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
     async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         if (!window.SB || !window.CB) return null;

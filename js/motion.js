@@ -393,8 +393,24 @@ function finishLook(c, L, k, P) {
 // ════════ 6. 한 장면 그리기 (무대 · 필름 띠 · 내보내기가 모두 이것 하나) ════════
 const OWN = new Map();
 function ownCv(id, size) { let c = OWN.get(id); if (!c || c.width !== size) { c = document.createElement('canvas'); c.width = c.height = size; OWN.set(id, c); } return c; }
+/* 🧠 층 겉모습 기억 (도련 12-21 '기억하기') : 모양 · 크기가 그대로인 층 = 테두리 · 빛 (한 장) + 그림자 (한 장) 를 한 번만 굽고 옮기기 · 돌리기만 해요 → 끌 때도 가벼워요
+   - 만들기 화면 (k = 1) 만 · 늘 바뀌는 것 (알갱이 · 모핑 · 붓 · 가져온 그림 · 흐르는 그라데이션 · 크기 · 그려짐 · 빛 키프레임 · 표면 효과 · 복제) 은 예전처럼 그때그때 */
+const LKC = new Map(), LKT = { pixel: 'px', vector: 'vec', text: 'txt', grad: 'gr' }, flat = a => !a || a.every(v => v === a[0]);
+const lkOk = L => LKT[L.type] && !(L.type === 'grad' && L.gr.n) && !L.look.fx.some(e => !e.off) && (L.look.outline.on || L.look.shadow.on || L.look.glow.on) && !(L.scat && L.scat.n > 1) && !['s', 'draw', 'gl', 'px'].some(p => (L.keys[p] || []).length) && !L.move.ein && !L.move.eout && (!L.my || (flat(L.my.sc) && flat(L.my.sq) && flat(L.my.fp)));
+function lookSpr(L, P) {
+  const lk = L.look, g = lk.glow, sh = lk.shadow, sx = P.s * P.sx, sy = P.s * P.sy, key = JSON.stringify([L[LKT[L.type]], lk.outline, sh, g, +sx.toFixed(3), +sy.toFixed(3), P.dr, P.gl]); let o = LKC.get(L.id); if (o && o.key === key) return o;
+  const b = cbox(L), R = Math.hypot(Math.max(Math.abs(b.x0), b.x1) * sx, Math.max(Math.abs(b.y0), b.y1) * sy), pad = (lk.outline.on ? lk.outline.w : 0) + Math.max(g.on ? g.b * 3 : 0, sh.on ? sh.b * 3 : 0) + 4, n = Math.ceil((R + pad) * 2 / 64) * 64; if (n > 1024) return null;   // 64 칸씩 = 그림판을 여러 크기로 늘리지 않게
+  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), off = q => Object.assign({}, q, { on: false }); x.setTransform(sx, 0, 0, sy, n / 2, n / 2); drawContent(x, L, P); x.setTransform(1, 0, 0, 1, 0, 0);
+  finishLook(c, { look: { outline: lk.outline, shadow: off(sh), glow: off(g) } }, 1, P); let s2 = null;
+  if (sh.on) { s2 = document.createElement('canvas'); s2.width = s2.height = n; cvFx(s2.getContext('2d'), tintCv(c, sh.c, sh.a / 100), { bl: sh.b }); }
+  finishLook(c, { look: { outline: off(lk.outline), shadow: off(sh), glow: g } }, 1, P); if (o) cvFree(o.c, o.s2); o = { key, c, s2, n }; LKC.set(L.id, o); return o;
+}
+const cvFree = (...a) => a.forEach(c => { if (c) c.width = c.height = 0; });   // 사파리 = 캔버스 메모리를 바로 돌려줘요
 function renderLayer(c, L, t, k) {   // 층 하나 → c (돌려주는 값 = 그 순간 모습 · 안 보이면 null)
   const x = clr(c), P = pose(L, t), sc = L.scat, many = L.type !== 'fx' && sc && sc.n > 1;
+  if (k === 1 && c.width === W && !(P.px >= 2) && lkOk(L)) {   // 🧠 기억한 겉모습 (모습은 아래 길과 같아요)
+    if (t < L.t0 - 1e-6 || t > L.t1 + 1e-6 || P.o <= 0 || P.s <= 0) return null; const q = lookSpr(L, P), sh = L.look.shadow;
+    if (q) { const co = Math.cos(P.r * RAD), si = Math.sin(P.r * RAD), put = (im, X, Y) => { x.setTransform(co, si, -si, co, X, Y); x.drawImage(im, -q.n / 2, -q.n / 2); }; if (q.s2) put(q.s2, P.x + sh.x, P.y + sh.y); put(q.c, P.x, P.y); x.setTransform(1, 0, 0, 1, 0, 0); return P; } }
   if (L.type === 'fx') { if (P.o <= 0) return null; x.setTransform(k, 0, 0, k, 0, 0); drawFx(x, L, t); }
   else { if (t < L.t0 - 1e-6 || t > L.t1 + 1e-6) return null;
     if (many) { const D = S.P.dur;   // ✨ 복제 · 산란 = 같은 그림을 여러 자리에 (제각각 움직임)
@@ -582,8 +598,8 @@ function onTime() {
     hd.style.left = (i + .5) / N * 100 + '%'; hd.style.width = `max(20px, ${100 / N}%)`; hd.textContent = i + 1; }
   const tn = $('#tnum'); if (tn) tn.textContent = S.t.toFixed(2) + ' / ' + D.toFixed(2) + '초';
   ROOT.querySelectorAll('.dia').forEach(d => d.classList.toggle('now', Math.abs(+d.dataset.t - S.t) < fr() / 2));
-  if (!S.play || ++liveN % 4 === 0) LIVE.forEach(f => f());
-  dirty();
+  if (!S.play || !S.recLive || ++liveN % 4 === 0) LIVE.forEach(f => f());   // 재생 = 이제 1초 15번만 불려요 (tick) · 녹화 중은 자주라 네 번에 한 번
+  S.moved = true;   // 시간만 흘렀어요 (내용은 그대로) → 🧠 기억한 장면을 써도 돼요
 }
 
 // ════════ 11. 층 만들기 · 고르기 ════════
@@ -1072,6 +1088,7 @@ function pickLayer(p) {
   const k = cssK();
   for (let i = S.P.layers.length - 1; i >= 0; i--) { const L = S.P.layers[i]; if (!L.vis || L.lock) continue;
     if (L.type === 'fx') { const P = pose(L, S.t); if (Math.hypot(p.x - P.x, p.y - P.y) < 16 * k) return L; continue; }
+    if (MEM.old) { renderScene(CX, playT(), W, true); MEM.old = false; }   // 🧠 기억한 장면을 보던 중 = 층마다 그림을 지금 것으로
     const c = OWN.get(L.id); if (!c || !c._on) continue; const px = Math.round(p.x), py = Math.round(p.y); if (px < 0 || py < 0 || px >= W || py >= W) continue;
     const d = c.getContext('2d').getImageData(Math.max(0, px - 4), Math.max(0, py - 4), 9, 9).data; for (let j = 3; j < d.length; j += 4) if (d[j] > 12) return L; }
   return null;
@@ -1218,15 +1235,29 @@ const EXAMPLES = {   // 이름 + 그 예시 (예시 = EX_DATA · 구경하기가
 // ════════ 16. 소리 · 재생 · 화면 맞추기 · 시작 ════════
 let lastT = performance.now();
 function tick(now) {
-  if (ROOT.hidden) { lastT = now; requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
+  if (ROOT.hidden) { lastT = now; if (MEM.cv.length || LKC.size) memFree(); requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (S.play && S.P.layers.length && (!drag || drag.k === 'rec' || drag.k === 'lrec')) { const pt = S.t, D = S.P.dur; let t = S.t + dt;
     if (t >= D) { if (S.P.loop) t %= D; else { t = D; S.play = false; updCtl(); } }
-    S.t = t; if (drag && drag.k === 'rec') recNow(drag); if (drag && drag.k === 'lrec') ltNow(drag); onTime(); }
-  if (S.dirty) { S.dirty = false; try { draw(); } catch (e) { if (!tick.err) { tick.err = 1; toast('⚠ 그리다 오류 : ' + e.message); console.warn(e); } } }   // 오류가 나도 재생은 멈추지 않아요
+    S.t = t; if (drag && drag.k === 'rec') recNow(drag); if (drag && drag.k === 'lrec') ltNow(drag); const f = Math.floor(S.t * FPS + 1e-6); if (drag || f !== tick.f) { tick.f = f; onTime(); } }   // 🎞 1초 15장 = 장면이 바뀔 때만 그려요 (예전 = 같은 장면을 1초에 60번)
+  if (S.dirty || S.moved) { const same = !S.dirty; S.dirty = S.moved = false; try { draw(same); } catch (e) { if (!tick.err) { tick.err = 1; toast('⚠ 그리다 오류 : ' + e.message); console.warn(e); } } }   // 오류가 나도 재생은 멈추지 않아요
   requestAnimationFrame(tick);
 }
-function draw() { renderScene(CX, S.play ? Math.floor(S.t * FPS + 1e-6) / FPS : S.t, W, true);   /* ▶ 재생 = 저장과 같게 1초 FPS 장으로 끊어서 */ drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
+/* 🧠 한 바퀴 기억 (도련 12-21 '기억하기' · 아이패드 5~23 → 60) : 재생 중 한 번 그린 장면을 두었다가 다음 바퀴엔 그대로 보여 줘요 (2초 = 30장 · 약 30MB · 모션 칸을 닫으면 버려요)
+   - 고친 것이 있으면 버리고 새로 : ① dirty() 로 불렸을 때 (same = false) ② 작업 내용 글 (memSig) 이 달라졌을 때 · 녹화 중 = 쓰지 않아요
+   - 새 기능이 그림을 바꾸는데 S.P 에 안 적히면 꼭 dirty() 를 불러요 (붓 칠하기처럼) */
+const MEM = { cv: [], has: [], sig: '', old: false };
+const playT = () => S.play ? Math.floor(S.t * FPS + 1e-6) / FPS : S.t;   // ▶ 재생 = 저장과 같게 1초 FPS 장으로 끊어서
+const memSig = () => JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(-40) : v);   // 긴 그림 글은 길이 + 끝만
+function memFree() { cvFree(...MEM.cv); MEM.cv = []; MEM.has = []; MEM.sig = ''; LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); S.dirty = true; }
+function scene(same) {
+  const rec = S.recLive || (drag && /rec$/.test(drag.k)), sig = S.play && !rec ? memSig() : ''; if (!same || !sig || sig !== MEM.sig) { MEM.has = []; MEM.sig = sig; if (LKC.size > S.P.layers.length + 4) { LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); } }
+  const f = Math.floor(S.t * FPS + 1e-6); MEM.old = !!(sig && MEM.has[f]);
+  if (MEM.old) { CX.setTransform(1, 0, 0, 1, 0, 0); CX.globalAlpha = 1; CX.globalCompositeOperation = 'source-over'; CX.clearRect(0, 0, W, W); CX.drawImage(MEM.cv[f], 0, 0); return; }
+  renderScene(CX, playT(), W, true); if (!sig || !same) return;
+  let c = MEM.cv[f]; if (!c) { c = MEM.cv[f] = document.createElement('canvas'); c.width = c.height = W; } const x = c.getContext('2d'); x.clearRect(0, 0, W, W); x.drawImage(CV, 0, 0); MEM.has[f] = true;
+}
+function draw(same) { scene(same); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
 function fit() {   // 아래 시간 막대 = 층 수만큼 (최대 320) · 무대 = 남은 자리에 꽉
   if (ROOT.classList.contains('app')) return appFit();
   const rows = S.P.layers.length; $('#bottom').style.height = Math.min(330, 52 + 64 + Math.max(1, rows) * 36 + 40) + 'px';
