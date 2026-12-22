@@ -130,19 +130,34 @@
     function envOf() { const N = NF(), g = N.clean(T.g); g.nm = T.nm || ''; const k = N.reg(g); if (!k) return null; return Object.assign({}, EnvFx.DEF, { k, g, a: T.a, mv: true, nm: T.nm || '', fid: T.id || '' }); }
     /* ---- 그리기 고리 (결과 · 작은 그림 · ? 창) ---- */
     const FPS = 15;
-    function frame(src, key, g, W, Hh, t, a) {
-        const h = H(), box = h.box(T.L); if (!box) return null; const S = Math.max(box.h, box.w || box.h) * 1.18, vr = [box.x - S / 2, box.y - box.h / 2 - S / 2, S, S], wh = h.wh();
-        return EnvFx.run(src, { k: key, g, a: a == null ? 75 : a, b: 0, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr, W, H: Hh, box, same: true, page: null, q: 2 });
+    /* ⚡ 그리기 아끼기 (도련 12-22 'CPU 가 올라가는 느낌') : ① 움직이는 게 있을 때만 다시 (멈춘 카드 = 바뀔 때 한 번) ② 보이는 카드만 ③ 작은 그림은 큰 판 하나 (따로 WebGL) 에 모아 그리고 옮겨 담기 ④ 1분 안 만지면 쉬어요 */
+    const AT = { g: null, S: 1024, C: 128 };
+    function atlas() { if (AT.g === false) return null; if (!AT.g) { try { const c = document.createElement('canvas'); c.width = c.height = AT.S; AT.g = EnvFx.make(c) || false; } catch (e) { AT.g = false; } } return AT.g || null; }
+    let ACT = performance.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input'].forEach(k => addEventListener(k, () => { ACT = performance.now(); }, { capture: true, passive: true }));
+    const idle = () => performance.now() - ACT > 60000;
+    const viewOf = (box) => { const S = Math.max(box.h, box.w || box.h) * 1.18; return [box.x - S / 2, box.y - box.h / 2 - S / 2, S, S]; };
+    function frame(src, key, g, W, Hh, t, a, at0, gg) {
+        const h = H(), box = h.box(T ? T.L : h.layer()); if (!box) return null; const wh = h.wh();
+        return EnvFx.run(src, { k: key, g, a: a == null ? 75 : a, b: 0, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr: viewOf(box), W, H: Hh, box, same: true, page: null, q: 2, at0 }, gg);
+    }
+    const seen = (c, box) => { const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; };
+    /* jobs = [{ c 캔버스, key, g 그래프, st 지문 }] → 다시 그릴 것만 큰 판에 모아 한 번에 */
+    function batch(jobs, src, t, area) {
+        const A = atlas(), n = Math.floor(AT.S / AT.C), todo = [];
+        jobs.forEach(j => { if (!j.key) return; const K = EnvFx.kind(j.key), mv = !!(K && K.mv); if (!mv && j.c._st === j.st) return; if (area && !seen(j.c, area)) return; todo.push(j); });
+        todo.slice(0, n * n).forEach((j, i) => { const W = Math.min(AT.C, j.c.width), Hh = Math.min(AT.C, j.c.height), at0 = [(i % n) * AT.C, Math.floor(i / n) * AT.C]; let r = null;
+            if (A) r = frame(src, j.key, j.g, W, Hh, t, null, at0, A); else r = frame(src, j.key, j.g, j.c.width, j.c.height, t);
+            const x = j.c.getContext('2d'); x.clearRect(0, 0, j.c.width, j.c.height); if (r) { if (A) x.drawImage(A.cv, at0[0], AT.S - at0[1] - Hh, W, Hh, 0, 0, j.c.width, j.c.height); else x.drawImage(r, 0, 0, j.c.width, j.c.height); j.c._st = j.st; } });
     }
     function loop() {
         if (!T) return; T.raf = requestAnimationFrame(loop); const now = performance.now(); if (now - (T.last || 0) < 1000 / FPS) return; T.last = now;
-        const h = H(); if (!h || !h.on()) { close(); return; } const N = NF(), t = (now / 1000) % 1, src = h.img(T.L);
-        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (k && oc) { const r = frame(src, k, T.g, 290, 280, t, T.a); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) x.drawImage(r, 0, 0, oc.width, oc.height); }
-        const cs = [...T.w.querySelectorAll('canvas[data-v]')], hp = document.getElementById('nfHelp'), ps = hp ? [...hp.querySelectorAll('canvas[data-pv]')] : [];
-        const one = (c, g, id, vk) => { const key = N.reg(g, { id, k: vk }); if (!key) return; const r = frame(src, key, g, c.width, c.height, t); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (r) x.drawImage(r, 0, 0, c.width, c.height); };
+        const h = H(); if (!h || !h.on()) { close(); return; } if (idle() || document.hidden) return; const N = NF(), t = (now / 1000) % 1, src = h.img(T.L), ver = JSON.stringify(T.g.n.map(n => [n.i, n.p]));
+        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (k && oc) { const K = EnvFx.kind(k), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, k, T.g, 290, 280, t, T.a); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
         const vk = (g, id, big) => { const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } return k2; };
-        for (let i = 0; i < Math.min(4, cs.length); i++) { T.rr = ((T.rr || 0) + 1) % cs.length; const c = cs[T.rr], id = c.dataset.v; one(c, T.g, id, id === 'out' ? 'c' : vk(T.g, id)); }
-        const top = T.help[T.help.length - 1]; if (top && top.g) for (let i = 0; i < Math.min(6, ps.length); i++) { T.pr = ((T.pr || 0) + 1) % ps.length; const c = ps[T.pr]; one(c, top.g, c.dataset.pv, c.dataset.k); }
+        const bd = T.w.querySelector('.nf-board').getBoundingClientRect();
+        batch([...T.w.querySelectorAll('canvas[data-v]')].map(c => { const id = c.dataset.v, kk = id === 'out' ? 'c' : vk(T.g, id); return { c, g: T.g, key: N.reg(T.g, { id, k: kk }), st: ver + kk }; }), src, t, bd);
+        const hp = document.getElementById('nfHelp'), top = T.help[T.help.length - 1];
+        if (hp && top && top.g) batch([...hp.querySelectorAll('canvas[data-pv]')].map(c => ({ c, g: top.g, key: N.reg(top.g, { id: c.dataset.pv, k: c.dataset.k }), st: top.k + c.dataset.k })), src, t, hp.getBoundingClientRect());
     }
     /* ---- ? 그림 창 (보기만 · 부품 = 안쪽 노드 · 안쪽 부품을 누르면 더 안으로) ---- */
     function demoG(k) {
@@ -269,12 +284,12 @@
         /* 그림 고리 (단계마다 그 줄까지 자른 셰이더 · 처음 볼 때 한 번 엮어요) */
         const L = h.layer(); if (!L) return; FV = { k, keys: {}, rr: 0 };
         const MV = { p: 'UV', v: 'UV', D: 'UV', O: 'UV', SUN: 'UV', me: 'GOM', C: 'GOM', A: 'ms', d: 'SD', dn: 'SD', T: 'TIME', ph: 'clock', TM: 'TIME' };
-        const run = (c, key, t) => { const box = h.box(L); if (!box) return; const S2 = Math.max(box.h, box.w || box.h) * 1.18, vr = [box.x - S2 / 2, box.y - box.h / 2 - S2 / 2, S2, S2], wh = h.wh(); const r = EnvFx.run(h.img(L), { k: key, a: 75, b: st.K.gl ? 0 : EnvFx.DEF.b, ln: EnvFx.DEF.ln, lx: EnvFx.DEF.lx, ly: EnvFx.DEF.ly, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr, W: c.width, H: c.height, box, same: true, page: null, q: 2 }); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (r) x.drawImage(r, 0, 0, c.width, c.height); };
-        const tick = () => { if (!document.getElementById('nfFlt') || !FV) return; FV.raf = requestAnimationFrame(tick); const now = performance.now(); if (now - (FV.last || 0) < 1000 / FPS) return; FV.last = now; const t = (now / 1000) % 1;
-            const cs = [...w.querySelectorAll('canvas[data-fs],canvas[data-fm]')]; for (let i = 0; i < Math.min(4, cs.length); i++) { FV.rr = (FV.rr + 1) % cs.length; const c = cs[FV.rr];
-                if (c.dataset.fm) { const m = c.dataset.fm, g = { n: [{ id: 'g', t: 'GOM', i: [], p: [] }, { id: 'x', t: MV[m] || 'UNI', i: [], p: [] }, { id: 'out', t: 'OUT', i: ['x'], p: [] }], lit: true }, kk = N.kindOf(g, 'x'), key = N.reg(g, { id: 'x', k: m === 'ph' ? 'a' : kk === '*' ? 'n' : kk }); if (key) run(c, key, t); continue; }
+        const tick = () => { if (!document.getElementById('nfFlt') || !FV) return; FV.raf = requestAnimationFrame(tick); const now = performance.now(); if (now - (FV.last || 0) < 1000 / FPS) return; FV.last = now; if (idle() || document.hidden) return; const t = (now / 1000) % 1;
+            const jobs = [...w.querySelectorAll('canvas[data-fs],canvas[data-fm]')].map(c => {
+                if (c.dataset.fm) { const m = c.dataset.fm, g = { n: [{ id: 'g', t: 'GOM', i: [], p: [] }, { id: 'x', t: MV[m] || 'UNI', i: [], p: [] }, { id: 'out', t: 'OUT', i: ['x'], p: [] }], lit: true }, kk = N.kindOf(g, 'x'); return { c, g, key: N.reg(g, { id: 'x', k: m === 'ph' ? 'k' : kk === '*' ? 'nc' : kk === 'n' ? (N.uni(g, 'x') ? 'u' : 'nc') : kk }), st: 'm' + m }; }
                 const sc = byC[c.dataset.fs]; let key = FV.keys[sc.id]; if (sc.fin) key = k; else if (!key && sc.mk) { key = 'f' + k + '~' + sc.id; if (!EnvFx.kind(key)) EnvFx.addKind(key, Object.assign({ k: 3000 + (FVN++), n: st.K.n, mv: st.K.mv, sec: st.K.sec || 1 }, sc.mk)); FV.keys[sc.id] = key; }
-                if (key) run(c, key, t); } };
+                return { c, g: null, key, st: 's' + sc.id }; });
+            batch(jobs, h.img(L), t, w.querySelector('.nf-hbd').getBoundingClientRect()); };
         tick();
     };
 })();
