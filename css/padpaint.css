@@ -839,3 +839,10 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-mk.k-c { color: #b02c62; } .nf-mk.k-n, .nf-mk.k-a { color: #5a43a8; } .nf-mk.k-m { color: #a8650c; } .nf-mk.k-v { color: #167a72; }
 .nf-menu summary em { font-style: normal; font-size: 10.5px; font-weight: 400; color: #b02c62; }
 .nf-menu summary .nf-mk { margin-right: 1px; }
+.nf-row.nf-slot { cursor: pointer; border-radius: 6px; }
+.nf-row.nf-slot span.em { color: #8f1f4c; text-decoration: underline dotted; }
+.nf-row.nf-slot.on { background: #ffe3ec; outline: 2px solid #b02c62; }
+.nf-slotbar { margin: 6px 0; padding: 8px; border: 2px solid #b02c62; border-radius: 12px; background: #fff3f7; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6f4f5c; }
+.nf-sbh { display: flex; align-items: center; gap: 4px; } .nf-sbh b { flex: 1; color: #8f1f4c; font-size: 12.5px; }
+.nf-sbh button { width: 26px; height: 26px; border: 1px solid #e3cfd8; border-radius: 8px; background: #fff; cursor: pointer; padding: 0; }
+.nf-sbr { color: #8f1f4c; font-size: 12px; margin-top: 2px; }

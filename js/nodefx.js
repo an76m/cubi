@@ -60,9 +60,9 @@
     b('LEN', '길이', G5, 'length', '자리가 0 에서 얼마나 먼지', [['자리', '*', 'UV']], 'n', [], I => `return vec4(length(${I[0]}(p).xy));`, ['uv()-vec2(.5,.5)']);
     b('DIST', '두 점 거리', G5, 'distance', '가 와 나 사이 거리', [['가', '*', 'UV'], ['나', '*', 'Z']], 'n', [], I => `return vec4(distance(${I[0]}(p).xy,${I[1]}(p).xy));`, ['', 'vec2(.5,.5)']);
     b('DOT', '방향 맞춤 (내적)', G5, 'dot', '같은 쪽이면 크고 반대면 −', I2(), 'n', [], I => `return vec4(dot(${I[0]}(p),${I[1]}(p)));`, ['img()', 'rgba(.3,.59,.11,0.)']);
-    b('NORM', '길이 1 로', G5, 'normalize', '화살표 길이를 모두 1로 · 어느 쪽을 보는지만 남아요', [['자리', '*', 'UV']], 'v', [], I => `return vec4(normalize(${I[0]}(p).xy+1e-6),0.,0.);`, ['uv()-vec2(.5,.5)']);
-    b('REFL', '반사', G5, 'reflect', '화살표가 벽 (나) 에 공처럼 튕긴 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [], I => `return vec4(reflect(${I[0]}(p).xy,normalize(${I[1]}(p).xy+vec2(0.,1e-6))),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
-    b('REFR', '굴절', G5, 'refract', '화살표가 물 (나) 에 들어가며 꺾인 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [SL('꺾임', .75, .1, 1.5)], (I, K) => `return vec4(refract(normalize(${I[0]}(p).xy+1e-6),normalize(${I[1]}(p).xy+vec2(0.,1e-6)),${K[0]}),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
+    b('NORM', '길이 1 로', G5, 'normalize', '화살표 길이를 모두 1로 · 어느 쪽을 보는지만 남아요', [['자리', 'v', 'UV']], 'v', [], I => `return vec4(normalize(${I[0]}(p).xy+1e-6),0.,0.);`, ['uv()-vec2(.5,.5)']);
+    b('REFL', '반사', G5, 'reflect', '화살표가 벽 (나) 에 공처럼 튕긴 방향', [['방향', 'v', 'UV'], ['벽', 'v', 'Z']], 'v', [], I => `return vec4(reflect(${I[0]}(p).xy,normalize(${I[1]}(p).xy+vec2(0.,1e-6))),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
+    b('REFR', '굴절', G5, 'refract', '화살표가 물 (나) 에 들어가며 꺾인 방향', [['방향', 'v', 'UV'], ['벽', 'v', 'Z']], 'v', [SL('꺾임', .75, .1, 1.5)], (I, K) => `return vec4(refract(normalize(${I[0]}(p).xy+1e-6),normalize(${I[1]}(p).xy+vec2(0.,1e-6)),${K[0]}),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
     b('TEX', '그림 가져오기', G6, 'texture', '그 자리의 그림 색을 읽어요', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}(W2(${I[1]}(p).xy));`, ['img()', 'uv()+vec2(sin(' + UY + '*12.+' + CK + ')*.03,0.)']);
     b('TEXL', '흐린 그림 가져오기', G6, 'textureLod', '둘레를 같이 읽어서 흐리게', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV'], ['흐림', 'n', 'P0']], 'c', [SL('흐림 대신', .3, 0, 1)], I => `vec2 q=W2(${I[1]}(p).xy);float r=max(${I[2]}(p).x,0.)*24.;vec4 s=${I[0]}(q)*2.;for(int i=0;i<8;i++){float a=float(i)*.785398;s+=${I[0]}(q+vec2(cos(a),sin(a))*r);}return s/10.;`, ['img()', '', '(sin(' + CK + ')+1.)*.4']);
     b('TEXF', '칸 그림 가져오기', G6, 'texelFetch', '칸 한 개를 그대로 (부드럽게 섞지 않아요)', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}((floor(W2(${I[1]}(p).xy)/6.)+.5)*6.);`, ['img()']);
@@ -103,6 +103,11 @@
     pt('ease', '부드럽게', PT1, '천천히 시작 · 천천히 끝', [], 'n', [SP()], 'smoothstep(0.,1.,abs(fract(time()*$0)*2.-1.))');
     pt('hash', '제멋대로 숫자', PT1, '자리마다 다른 아무 숫자 (해시)', [['자리', 'v', 'uv()', 'floor(uv()*12.)']], 'n', [], 'fract(sin(dot(in0,vec2(12.9898,78.233)))*43758.5453)');
     pt('rtime', '제멋대로 시간', PT1, '톡톡 아무렇게나', [], 'n', [SP(1, 0, 4)], 'hash(vec2(floor(time()*8.*$0),3.))');
+    const PTD = '방향 재료';
+    pt('raydir', '빛 방향 (가운데에서 밖으로)', PTD, '가운데에서 바깥으로 퍼지는 빛 · 굴절 · 반사의 방향 칸에', [], 'v', [], 'normalize(uv()-vec2(.5,.5))');
+    pt('nup', '면 방향 (위)', PTD, '위를 보는 면 (물 표면 · 바닥) · 굴절 · 반사의 벽 칸에', [], 'v', [], 'vec2(0.,1.)');
+    pt('nside', '면 방향 (옆)', PTD, '옆을 보는 면 (벽 · 거울)', [], 'v', [], 'vec2(1.,0.)');
+    pt('nbulge', '면 방향 (그림 볼록한 면)', PTD, '그림이 볼록하다고 보고 그 면이 보는 쪽 (볼록 지도의 기울기)', [], 'v', [], 'normalize(vec2(0.-dfdx(hh()),dfdy(hh()))+vec2(0.,.0001))');
     pt('gv', '세로 그라데이션', PT2, '아래 0 → 위 1', [], 'n', [], UY);
     pt('gh', '가로 그라데이션', PT2, '왼쪽 0 → 오른쪽 1', [], 'n', [], UX);
     pt('gr', '원형 그라데이션', PT2, '가운데 0 → 바깥 1', [], 'n', [], 'length(uv()-vec2(.5,.5))*2.');
@@ -179,7 +184,7 @@
     pt('solid', '단색', PT10, '한 가지 색', [], 'c', [CL('색')], 'colc(;$0)');
     pt('band', '색 띠', PT10, '여러 색을 이어서', [], 'c', [CL('왼쪽 색'), CL('오른쪽 색', 2)], 'mix(colc(;$0),colc(;$1),' + UX + ')');
     /* 글 속 이름 → 밑바닥 */
-    const AL = { sin: 'SIN', cos: 'COS', tan: 'TAN', asin: 'ASIN', acos: 'ACOS', atan: 'ATAN', radians: 'RAD', fract: 'FRACT', mod: 'MOD', floor: 'FLOOR', ceil: 'CEIL', step: 'STEP', smoothstep: 'SSTEP', abs: 'ABS', min: 'MIN', max: 'MAX', clamp: 'CLAMP', mix: 'MIX', pow: 'POW', sqrt: 'SQRT', exp: 'EXP', log: 'LOG', length: 'LEN', distance: 'DIST', dot: 'DOT', normalize: 'NORM', tex: 'TEX', vec2: 'VEC2', rgba: 'VEC4', time: 'TIME', uv: 'UV', img: 'GOM', edge: 'SD', mat: 'MAT', repeat: 'REP', colc: 'COLC' };
+    const AL = { sin: 'SIN', cos: 'COS', tan: 'TAN', asin: 'ASIN', acos: 'ACOS', atan: 'ATAN', radians: 'RAD', fract: 'FRACT', mod: 'MOD', floor: 'FLOOR', ceil: 'CEIL', step: 'STEP', smoothstep: 'SSTEP', abs: 'ABS', min: 'MIN', max: 'MAX', clamp: 'CLAMP', mix: 'MIX', pow: 'POW', sqrt: 'SQRT', exp: 'EXP', log: 'LOG', length: 'LEN', distance: 'DIST', dot: 'DOT', normalize: 'NORM', tex: 'TEX', vec2: 'VEC2', rgba: 'VEC4', time: 'TIME', uv: 'UV', img: 'GOM', edge: 'SD', mat: 'MAT', repeat: 'REP', colc: 'COLC', dfdx: 'DFDX', dfdy: 'DFDY', hh: 'HH', refract: 'REFR', reflect: 'REFL' };
     const PK = { x: 0, y: 1, r: 0, g: 1, b: 2, a: 3 };
     /* ---- 글 → 노드 (안쪽 모습 · 엮기) ---- */
     const PC = new Map();
@@ -283,6 +288,13 @@
        3) 출구 → 빈 입구가 있는 가장 최근 카드 (위쪽 줄은 빼고) */
     function deps(g, id, S) { S = S || new Set(); const n = g.n.find(x => x.id === id); if (!n) return S; n.i.forEach(s => { if (s && !S.has(s)) { S.add(s); deps(g, s, S); } }); return S; }
     const used = (g, id) => g.n.some(n => n.i.includes(id));
+    function autoTo(g, X, to) {                                                 // 빈 칸을 골라서 놓았어요 → 그 칸에 바로 (자기 입구만 자동)
+        const D = defOf(X.t), L = [], H = g.n.find(n => n.id === to.id); if (!H) return auto(g, X); const HD = defOf(H.t), ci = D.ins.findIndex(q => q[1] === 'c');
+        if (ci >= 0 && (D.out === 'c')) { const mj = HD ? HD.ins.findIndex(q => q[1] === 'c') : -1, src = (mj >= 0 && mj !== to.j && H.i[mj]) || 'g'; X.i[ci] = src; L.push({ src, dst: X.id, j: ci }); }
+        const rec = g.n.filter(n => n.id !== X.id && n.t !== 'OUT').sort((a, b) => (b.s || 0) - (a.s || 0));
+        D.ins.forEach((q, j) => { if (X.i[j] || q[1] === 'c') return; const c = rec.find(n => n.id !== 'g' && n.id !== H.id && !used(g, n.id) && !deps(g, n.id).has(X.id) && exact(kindOf(g, n.id), q[1]) && kindOf(g, n.id) !== 'c'); if (c) { X.i[j] = c.id; L.push({ src: c.id, dst: X.id, j }); } });
+        H.i[to.j] = X.id; L.push({ src: X.id, dst: H.id, j: to.j }); return L;
+    }
     function auto(g, X) {
         const D = defOf(X.t), L = [], rec = g.n.filter(n => n.id !== X.id && n.t !== 'OUT').sort((a, b) => (b.s || 0) - (a.s || 0)), byId = id => g.n.find(n => n.id === id);
         /* 그림을 받는 게 기본인 '아무거나' 카드 (반복 · 변화) = 그림 카드처럼 줄에 끼워요 (도련 12-22 '부품에선 결과에 들어가는데 기본에선 안 돼') */
@@ -338,5 +350,9 @@
         const K = { k: 1000 + (NK++), n: (g.nm || '내 필터'), gr: '내 필터', mv: C.mv ? 1 : 0, sec: 1, gl: body, pre: PRE + C.pre, np: npOf, node: 1, tip: C.mv ? '움직여요' : '멈춘 그림이에요' };
         EnvFx.addKind(key, K); KC.set(key, K); return key;
     }
-    window.NodeFx = { offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
+    /* 칸 힌트 + 추천 카드 (도련 12-22 '방향 · 벽이 메뉴에서 뭔지 모르겠어') */
+    const HINTK = { c: ['그림', ['GOM', 'solid', 'band']], n: ['숫자 값', ['NUM', 'clock', 'gv', 'UNI']], m: ['어디에 (노란 곳)', ['mc', 'mg', 'me', 'ms']], v: ['자리 · 방향', ['UV', 'VEC2', 'raydir']], '*': ['아무거나', ['NUM', 'clock', 'UV', 'GOM']] };
+    const HINT = { REFL: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], REFR: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], NORM: [['방향으로 만들 자리', ['UV', 'VEC2']]], TEX: [['그림', ['GOM']], ['어디서 가져올지 (자리)', ['UV', 'VEC2', 'ADD']]], MAT: [['돌릴 자리', ['UV']], ['각도', ['clock', 'NUM', 'wave']]] };
+    const hint = (t, j) => { const D = defOf(t); if (!D || !D.ins[j]) return null; const h = HINT[t] && HINT[t][j]; const q = D.ins[j]; return h ? { t: h[0], r: h[1], k: q[1] } : { t: (HINTK[q[1]] || HINTK['*'])[0], r: (HINTK[q[1]] || HINTK['*'])[1], k: q[1] }; };
+    window.NodeFx = { autoTo, hint, offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
 })();
