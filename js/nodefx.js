@@ -248,6 +248,9 @@
         n: f => `vec2 cs=vec2(100.),cc=(floor(p/cs)+.5)*cs,q=p-cc;float x=${f}(p).x,a=${f}(cc).x;float L=clamp(a*42.,-46.,46.);vec3 o3=x>=0.?mix(vec3(1.,.98,.99),vec3(1.,.78,.88),clamp(x,0.,1.)):mix(vec3(1.,.98,.99),vec3(.78,.85,1.),clamp(-x,0.,1.));float sh=(abs(q.y)<5.&&q.x*sign(L)>=0.&&abs(q.x)<=abs(L))?1.:0.;o3=mix(o3,vec3(.4),max(sh,smoothstep(8.,6.,length(q))*.7));o3=mix(o3,vec3(.35,.26,.66),smoothstep(14.,11.,length(q-vec2(L,0.))));return vec4(o3,1.);`,
         v: f => `vec2 u=${f}(p).xy;vec2 g=abs(fract(u*6.)-.5);float l=smoothstep(.40,.47,max(g.x,g.y));vec3 c=vec3(.55+.4*clamp(u.x,0.,1.),.6,.55+.4*clamp(u.y,0.,1.));return vec4(mix(c,vec3(.33,.22,.55),l),1.);`,
         m: f => `float m=clamp(${f}(p).x,0.,1.);vec4 g=ob(p,0.)*.3;return over(vec4(1.,.78,.2,1.)*m*.9,g);`,
+        nc: f => `float x=${f}(p).x;vec3 b=vec3(1.,.98,.99);vec3 c=x>=0.?mix(b,vec3(.86,.3,.56),clamp(x,0.,1.)):mix(b,vec3(.33,.47,.9),clamp(-x,0.,1.));return vec4(c,1.);`,
+        u: f => `float x=${f}(vec2(0.)).x;vec2 q=p;float L=clamp(x,-1.2,1.2)*150.;float sh=(abs(q.y)<9.&&q.x*sign(L)>=0.&&abs(q.x)<=abs(L))?1.:0.;vec3 o3=mix(vec3(1.,.98,.99),vec3(.94,.9,.98),smoothstep(3.,0.,abs(q.y))*.0+step(abs(q.x),180.)*step(abs(q.y),1.5)*.8);o3=mix(o3,vec3(.42,.32,.7),max(sh,smoothstep(16.,12.,length(q))));o3=mix(o3,vec3(.35,.26,.66),smoothstep(24.,19.,length(q-vec2(L,0.))));return vec4(o3,1.);`,
+        k: f => `float a=${f}(vec2(0.)).x;vec2 q=p;float R=150.;vec2 h=vec2(sin(a),-cos(a))*R*.82;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(12.,8.,length(q-h*t)),ring=smoothstep(7.,3.,abs(length(q)-R));vec3 o3=vec3(1.,.98,.99);o3=mix(o3,vec3(.45),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.36),smoothstep(14.,10.,length(q)));return vec4(o3,1.);`,
         a: f => `vec2 cs=vec2(100.),cc=(floor(p/cs)+.5)*cs,q=p-cc;float a=${f}(cc).x,R=36.;vec2 h=vec2(sin(a),-cos(a))*R;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(5.,2.5,length(q-h*t)),ring=smoothstep(3.,0.,abs(length(q)-R*1.15))*.6;vec3 o3=mix(vec3(1.,.98,.99),vec3(.7,.65,.85),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.35,.26,.66),smoothstep(9.,6.,length(q-h)));return vec4(o3,1.);`
     };
     /* ---- 모양 (점 모양) : 그림 c · 값 n · 자리 v · 어디에 m · 아무거나 * (첫 '*' 입구를 따라가요) ---- */
@@ -258,6 +261,16 @@
         const j = D.fo ? 1 : D.ins.findIndex(q => q[1] === '*'), s = j >= 0 ? n.i[j] : null; return s ? kindOf(g, s, seen) : '*';
     }
     const angOf = (g, id, seen) => { const n = g.n.find(x => x.id === id); if (!n) return false; const D = defOf(n.t); if (D && D.ang) return true; if (!['ADD', 'SUB', 'MUL', 'NAME', 'GET'].includes(n.t)) return false; seen = seen || new Set(); if (seen.has(id)) return false; seen.add(id); return n.i.some(s => s && angOf(g, s, seen)); };
+    /* 자리마다 같은 값인가 (시계 · 시간 · 숫자처럼) → 작은 그림을 하나로 (도련 12-22 '시안은 심플했는데 만든 건 정신없어') */
+    const SPACE = { UV: 1, GOM: 1, SD: 1, HH: 1, DUV: 1 }, DUNI = { Z: 1, O: 1, N: 1 };
+    function uniIn(N, map, id, IN, seen) {
+        const n = map[id]; if (!n) return true; if (n.t === 'IN') return IN(n.p[0]); if (SPACE[n.t]) return false; if (n.t === 'NUM' || n.t === 'PAR' || n.t === 'TIME' || n.t === 'UNI' || n.t === 'COLC') return true;
+        seen = seen || new Set(); if (seen.has(id)) return true; seen.add(id); const D = defOf(n.t); if (!D) return true;
+        const inn = j => { const s = n.i[j]; if (s != null && s !== '') return uniIn(N, map, s, IN, seen); const q = D.ins[j]; if (D.base) return !!DUNI[q[2]] || /^P\d$/.test(q[2]); const dp = parse(q[2]); return uniIn(dp.n, mapOf(dp.n), dp.out, () => true); };
+        if (D.base) { if (n.t === 'GET' || n.t === 'NAME') return true; return D.ins.every((q, j) => inn(j)); }
+        const P2 = parse(D.src); return uniIn(P2.n, mapOf(P2.n), P2.out, N2 => inn(N2));
+    }
+    function uni(g, id) { const map = mapOf(g.n), n = map[id]; if (n && n.t === 'GET') { const m = g.n.find(x => x.t === 'NAME' && Math.round(+x.p[0] || 0) === Math.round(+n.p[0] || 0)); return m && m.i[0] ? uniIn(g.n, map, m.i[0], () => true) : true; } return uniIn(g.n, map, id, () => true); }
     const fit = (a, b) => a === '*' || b === '*' || a === b || (a !== 'c' && b !== 'c' && a !== 'v' && b !== 'v');
     const exact = (a, b) => a === b || a === '*' || b === '*';
     /* ---- 🔗 자동 연결 (도련 12-22) : X 를 막 놓았어요 → 이어진 것들 [{ src, dst, j }] ----
@@ -320,5 +333,5 @@
         const K = { k: 1000 + (NK++), n: (g.nm || '내 필터'), gr: '내 필터', mv: C.mv ? 1 : 0, sec: 1, gl: body, pre: PRE + C.pre, np: npOf, node: 1, tip: C.mv ? '움직여요' : '멈춘 그림이에요' };
         EnvFx.addKind(key, K); KC.set(key, K); return key;
     }
-    window.NodeFx = { B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
+    window.NodeFx = { uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
 })();

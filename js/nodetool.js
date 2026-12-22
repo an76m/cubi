@@ -141,7 +141,7 @@
         const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (k && oc) { const r = frame(src, k, T.g, 290, 280, t, T.a); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) x.drawImage(r, 0, 0, oc.width, oc.height); }
         const cs = [...T.w.querySelectorAll('canvas[data-v]')], hp = document.getElementById('nfHelp'), ps = hp ? [...hp.querySelectorAll('canvas[data-pv]')] : [];
         const one = (c, g, id, vk) => { const key = N.reg(g, { id, k: vk }); if (!key) return; const r = frame(src, key, g, c.width, c.height, t); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (r) x.drawImage(r, 0, 0, c.width, c.height); };
-        const vk = (g, id) => { const kk = N.kindOf(g, id); return N.angOf(g, id) ? 'a' : kk === '*' ? 'n' : kk; };
+        const vk = (g, id, big) => { const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } return k2; };
         for (let i = 0; i < Math.min(4, cs.length); i++) { T.rr = ((T.rr || 0) + 1) % cs.length; const c = cs[T.rr], id = c.dataset.v; one(c, T.g, id, id === 'out' ? 'c' : vk(T.g, id)); }
         const top = T.help[T.help.length - 1]; if (top && top.g) for (let i = 0; i < Math.min(6, ps.length); i++) { T.pr = ((T.pr || 0) + 1) % ps.length; const c = ps[T.pr]; one(c, top.g, c.dataset.pv, c.dataset.k); }
     }
@@ -168,7 +168,7 @@
         if (top.k[0] === '#') { const L = top.k[1] === 'a' ? N.INFO : N.INFO3, x = L[+top.k.slice(2)]; w.innerHTML = `<div class="nf-hw"><div class="nf-hh">${back}<b>${esc(x[0])}</b><code>${esc(x[1])}</code><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><p class="nf-h1">${esc(x[2])}</p><p class="nf-h2">노드로 놓지는 않아요 · 셰이더를 쓰는 약속이에요</p></div>`; return; }
         const D = defOf(top.k); if (!D) return; if (!top.g) top.g = demoG(top.k);
         const pv = (id, kk, cls) => `<canvas data-pv="${id}" data-k="${kk}" class="${cls || ''}" width="120" height="120" aria-hidden="true"></canvas>`;
-        const vkTop = id => { const kk = N.kindOf(top.g, id); return N.angOf(top.g, id) ? 'a' : kk === '*' ? 'n' : kk; };
+        const vkTop = id => { const kk = N.kindOf(top.g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' && N.uni(top.g, id)) return N.angOf(top.g, id) ? 'k' : 'u'; return k2; };
         let body = '';
         if (D.base) {
             const ins = D.ins.map((q, j) => { const s = top.g.n.find(n => n.id === 'x').i[j]; return s ? `<div class="nf-hn">${pv(s, vkTop(s))}<span>${esc(q[0])}</span></div>` : ''; }).join('');
@@ -181,7 +181,7 @@
             let W = ''; P.n.forEach(n => n.i.forEach((s, j) => { if (!s || !pos[s]) return; const a = [pos[s][0] + 124, pos[s][1] + 60], b = [pos[n.id][0], pos[n.id][1] + 40 + j * 18]; W += `<path d="M${a[0]} ${a[1]}C${a[0] + 30} ${a[1]} ${b[0] - 30} ${b[1]} ${b[0]} ${b[1]}" style="stroke:${KC[inKind(D, P, s)][0]}"/>`; }));
             W += `<path d="M${pos[P.out][0] + 124} ${OY + 60}L${OX} ${OY + 60}" style="stroke:${KC[D.out === '*' ? 'n' : D.out][0]};stroke-width:3"/>`;
             const lab = n => { if (n.t === 'IN') return '들어오는 것 · ' + (D.ins[n.p[0]] || ['?'])[0]; if (n.t === 'PAR') return '막대 · ' + ((D.ps[+String(n.p[0]).slice(1)] || ['?'])[0]); if (n.t === 'NUM') return '숫자 ' + n.p[0]; const d = defOf(n.t); return d ? d.n + (n.t === 'PICK' ? ' (' + ['가로·빨강', '세로·초록', '파랑', '투명'][n.p[0]] + ')' : '') : n.t; };
-            const cards = P.n.map(n => { const d = defOf(n.t), kk = inKind(D, P, n.id), c = KC[kk] || KC['*'], deep = d && !d.base; const vid = 'x_' + n.id, vk = (d && d.ang) ? 'a' : kk;
+            const cards = P.n.map(n => { const d = defOf(n.t), kk = inKind(D, P, n.id), c = KC[kk] || KC['*'], deep = d && !d.base; const vid = 'x_' + n.id, vk = (d && d.ang) ? 'k' : n.t === 'NUM' || n.t === 'PAR' ? 'u' : kk === 'n' ? 'nc' : kk;
                 return `<div class="nf-hc${deep ? ' deep' : ''}" style="left:${pos[n.id][0]}px;top:${pos[n.id][1]}px;border-color:${c[0]}"${d && n.t !== 'IN' && n.t !== 'PAR' ? ` data-go="${n.t}" role="button"` : ''}><b style="background:${c[1]};color:${c[2]}">${esc(lab(n))}</b>${pv(vid, vk)}${deep ? '<i>▶ 속 보기</i>' : d && d.base && n.t !== 'IN' && n.t !== 'PAR' ? '<i>🧱 밑바닥</i>' : ''}</div>`; }).join('');
             body = `<div class="nf-hg" style="width:${Wd}px;height:${Hd}px"><svg width="${Wd}" height="${Hd}">${W}</svg>${cards}<div class="nf-hc out" style="left:${OX}px;top:${OY}px"><b>결과 · ${esc(D.n)}</b>${pv('x', D.ang ? 'a' : D.out === '*' ? 'n' : D.out)}</div></div><p class="nf-h1">${esc(D.d)}</p><p class="nf-h2">🧩 만든 부품 · 안쪽 카드를 누르면 더 안으로 · 보기만 해요 (고칠 수 없어요)</p>`;
         }
