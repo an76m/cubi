@@ -126,7 +126,7 @@
         if (!DC.area) DC.area = dcArea(o).slice();
         const k = Math.min(240 / it.w, 220 / it.h), W = Math.round(it.w * k), H = Math.round(it.h * k), [l, t, r, b] = DC.area;
         box.innerHTML = `<p class="dcs-p">민트 네모 안을 톡 = 💡 켜고 끄기 · 나머지 그림 = ${f ? f[3] + ' ' + f[1] : '기능'}</p>`
-            + `<div class="dcs-area" id="dcsArea" style="width:${W}px;height:${H}px"><img src="${dkSrc(o)}" alt="" draggable="false"><i class="dcs-fn"></i>`
+            + `<div class="dcs-area" id="dcsArea" style="width:${W}px;height:${H}px"><img src="${htmlEsc(dkSrc(o))}" alt="" draggable="false"><i class="dcs-fn"></i>`
             + `<div class="dcs-box" id="dcsBox" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><span>💡</span><b class="dcs-h" id="dcsH"></b></div></div>`
             + `<p class="dcs-warn" id="dcsWarn" hidden></p><div class="dcs-row dcs-end"><button type="button" class="btn" onclick="dcAreaReset()">↺ 처음대로</button></div>`;
         const A = document.getElementById('dcsArea'), Bx = document.getElementById('dcsBox'), Hd = document.getElementById('dcsH');
@@ -159,7 +159,7 @@
         if (DC.mi >= L.length) DC.mi = -1;
         const m = L[DC.mi], p = m ? m.p : DC.mp;
         box.innerHTML = `<p class="dcs-p">${L.length ? '메모를 톡 = 고치기 · 끌어서 옮겨요' : '메모지를 고르고 글을 써서 붙여 보세요'}</p>`
-            + `<div class="dcs-board" id="dcsBoard" style="width:${W}px;height:${H}px"><div class="dcs-bin" style="width:${it.w}px;height:${it.h}px;transform:scale(${k})"><img src="${dkSrc(o)}" alt="" draggable="false"><div class="dk-memos">${L.map((x, i) => dcMemoHtml(x, i, i === DC.mi)).join('')}</div></div></div>`
+            + `<div class="dcs-board" id="dcsBoard" style="width:${W}px;height:${H}px"><div class="dcs-bin" style="width:${it.w}px;height:${it.h}px;transform:scale(${k})"><img src="${htmlEsc(dkSrc(o))}" alt="" draggable="false"><div class="dk-memos">${L.map((x, i) => dcMemoHtml(x, i, i === DC.mi)).join('')}</div></div></div>`
             + `<div class="dcs-paper">${DC_PAPER.map(([c, n]) => `<button type="button" class="${c === p ? 'on' : ''}" onclick="dcMemoPaper('${c}')"><i class="dk-memo m-${c}"></i><span>${n}</span></button>`).join('')}</div>`
             + `<textarea class="dcs-memo-t" id="dcsMemoT" maxlength="40" rows="2" placeholder="메모에 쓸 말 (40자까지)">${dcEsc(m ? m.t : DC.draft || '')}</textarea>`
             + `<div class="dcs-row dcs-end">${m ? `<button type="button" class="btn" onclick="dcMemoNew()">➕ 새 메모</button><button type="button" class="btn" onclick="dcMemoDel()">🗑 떼기</button>`

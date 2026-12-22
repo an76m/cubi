@@ -67,6 +67,16 @@
             return ishReceive(o);
         }
         /* 📥 공용 포장 받기 (📥 공유 파일 · 🌈 스티커 공유 js/stickershare.js 같이) → 받은 수 (못 받으면 0 · 알림은 여기서) */
+        /* 🛡 받은 것 검사 (도련 12-23 점검 · 공용 포장 열쇠는 앱 안에 있어서 누구나 만들 수 있어요 → 받을 때 값을 모두 봐요) : 그림 = imgOk 모양만 · 종류 = 정해진 이름만 · 나머지 = 숫자 · 짧은 글 · 숫자 줄만 (하나라도 이상한 그림이면 그 스티커는 빼요) */
+        const ISH_BAD = /["'<>\\`]/, ishStr = (v, n) => typeof v === 'string' && v.length <= n && !ISH_BAD.test(v) ? v : '';
+        const ishVal = (v, d) => typeof v === 'number' ? (isFinite(v) ? v : undefined) : typeof v === 'boolean' ? v : typeof v === 'string' ? (ishStr(v, 80) || (v === '' ? '' : undefined))
+            : Array.isArray(v) ? (v.length <= 16 && v.every(n => typeof n === 'number' && isFinite(n)) ? v.slice() : undefined) : v && typeof v === 'object' && d < 1 ? ishObj(v, d + 1) : undefined;
+        function ishObj(o, d) { const r = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return r; Object.keys(o).slice(0, 30).forEach(k => { if (!/^[A-Za-z0-9_가-힣]{1,20}$/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') return; const v = ishVal(o[k], d || 0); if (v !== undefined) r[k] = v; }); return r; }
+        function ishCleanSticker(it) {
+            if (!it || typeof it.k !== 'string' || !(window.OWN_KIND && Object.prototype.hasOwnProperty.call(OWN_KIND, it.k)) || !Array.isArray(it.imgs) || !it.imgs.length || it.imgs.length > 150 || !it.imgs.every(imgOk)) return null;
+            const wh = Array.isArray(it.wh) ? it.wh.slice(0, 150).map(p => Array.isArray(p) && p.length === 2 && p.every(n => typeof n === 'number' && isFinite(n) && n >= 0 && n < 1e5) ? p.slice() : [0, 0]) : undefined;
+            return { k: it.k, nm: String(it.nm == null ? '' : it.nm).replace(/[<>"'`\\]/g, '').slice(0, 40), ts: !!it.ts, baked: !!it.baked, imgs: it.imgs.slice(), wh, x: ishObj(it.x), q0: typeof it.q0 === 'number' && isFinite(it.q0) && it.q0 >= 0 && it.q0 < 1e4 ? it.q0 : undefined, b: ishStr(it.b, 16) || undefined, th: imgOk(it.th) ? it.th : '' };
+        }
         async function ishReceive(o, board) {                                // board = 🌈 스티커 공유에서 받음 (말만 달라요)
             let body = null;
             if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.'); return 0; }
@@ -79,13 +89,13 @@
                 if (body.kind === 'sticker') {
                     if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return 0; }
                     for (const it of body.items) {
-                        if (!it || typeof it.k !== 'string' || !Array.isArray(it.imgs)) { skip++; continue; }
-                        await ownTake({ k: it.k, from: 'share', by: body.by, nm: it.nm, ts: it.ts, baked: it.baked, imgs: it.imgs, wh: it.wh, x: it.x, q0: it.q0, b: it.b, th: it.th, noTh: !it.th });
+                        const c = ishCleanSticker(it); if (!c) { skip++; continue; }
+                        await ownTake({ k: c.k, from: 'share', by: String(body.by || '').replace(/[<>"'`\\]/g, '').slice(0, 40), nm: c.nm, ts: c.ts, baked: c.baked, imgs: c.imgs, wh: c.wh, x: c.x, q0: c.q0, b: c.b, th: c.th, noTh: !c.th });
                         n++; g.set((n + skip) / body.items.length * 100);
                     }
                 } else if (body.kind === 'desk') {
                     if (window.deskOwnReady) await deskOwnReady();                  // 💤 먼저 가진 소품 목록 (도련 11-07)
-                    for (const it of body.items) { if (it && window.deskReceive && deskReceive(it.id, 'share', typeof it.img === 'string' && /^data:image\//.test(it.img) ? it.img : '')) n++; else skip++; }
+                    for (const it of body.items) { if (it && window.deskReceive && deskReceive(it.id, 'share', imgOk(it.img) ? it.img : '')) n++; else skip++; }
                 } else {
                     for (const it of body.items) { const r = it && window.gdGive ? gdGive(it.id, true, 'share') : 'no'; /* 같은 것이 있어도 하나 더 (도련 11-07) */ if (r === 'ok') n++; else skip++; }
                 }

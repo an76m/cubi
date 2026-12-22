@@ -123,7 +123,7 @@
 
         /* 묶음 위에 보이는 맨 윗장 (HTML) */
         function tkSheetHtml(id, my = tk.my) {
-            return `<div class="tk-sheet tk-my" style="background-image:url('${my && my.src || ''}')"></div>`;
+            return `<div class="tk-sheet tk-my" style="background-image:url('${cssUrl(my && my.src || '')}')"></div>`;
         }
         /* 작은 떡메 묶음 그림 (목록 칸) · glue : 풀칠 띠 색 */
         function tkMiniHtml(id, my) {

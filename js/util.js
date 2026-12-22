@@ -61,6 +61,9 @@ function txtFill(root) {
     (root || document).querySelectorAll('[data-txt-aria]').forEach(e => { const v = TXT[e.dataset.txtAria]; if (v != null) e.setAttribute('aria-label', v); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => txtFill()); else txtFill();
+/* 🛡 남이 만든 그림 주소 (도련 12-23 점검 · 공유 · 받기) : imgOk = 그림 글 모양만 (base64 그림 · 따옴표 없는 svg) · cssUrl = 스타일 url('…') 안에 넣을 때 (따옴표 · 역슬래시 막고 HTML 글자도) */
+const imgOk = u => typeof u === 'string' && u.length < 16e6 && (/^data:image\/(png|webp|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(u) || (/^data:image\/svg\+xml[;,]/.test(u) && !/["'\\`\r\n]/.test(u)));
+const cssUrl = u => String(u == null ? '' : u).replace(/['"\\()\s]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const htmlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const josaOf = (w, a, b) => { w = String(w == null ? '' : w); const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
 const josa = (w, a, b) => String(w == null ? '' : w) + josaOf(w, a, b);

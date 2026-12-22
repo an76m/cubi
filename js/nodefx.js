@@ -260,7 +260,8 @@
     const nf = v => { const s = String(+v); return s.includes('.') || s.includes('e') ? s : s + '.'; };
     /* ---- 엮기 : 그래프 → GLSL 함수들 ---- */
     function compile(g, o) {
-        o = o || {}; const L = [], E = new Map(), lit = !!o.lit; let uT = false, ud = 0;
+        o = o || {}; const L = [], E = new Map(), lit = !!o.lit, RN = new Map(); let uT = false, ud = 0;
+        if (!g || !Array.isArray(g.n) || g.n.length > NODE_MAX) throw new Error('카드가 너무 많아요');
         const DF = { Z: 'D0', O: 'D1', H: 'DH', T2: 'D2', Q3: 'DQ3', IMG: 'DIMG', UV: 'DUV', N: 'D0' };
         const dflt = (c, K, full, j) => { if (DF[c]) return DF[c]; if (/^P\d$/.test(c)) { const nm = 'Fd' + full + '_' + j; L.push(`vec4 ${nm}(vec2 p){return vec4(${K(+c[1])});}`); return nm; } return 'D0'; };
         const top = g.n, map = {}; top.forEach(n => { map[n.id] = n; });
@@ -276,6 +277,7 @@
             if (D.base) {
                 const I = D.ins.map((q, j) => { const s = nd.i[j]; return s != null && s !== '' ? fn(S, s) : dflt(q[2], K, full.replace(/[^A-Za-z0-9]/g, '_'), j); });
                 if (nd.t === 'TIME') uT = true; if (nd.t === 'PAR') { }
+                if (nd.t === 'REP') { const v = +K(0); RN.set(name, isFinite(v) ? Math.max(1, Math.min(32, Math.round(v))) : 32); }
                 L.push(`vec4 ${name}(vec2 p){${D.f(I, D.ps.map((q, j) => K(j)))}}`); return name;
             }
             const inner = parse(D.src), IN = D.ins.map((q, j) => { const s = nd.i[j]; if (s != null && s !== '') return fn(S, s); const dp = parse(q[2]); const S3 = { map: mapOf(dp.n), pre: full + 'd' + j + '_', K, IN: () => 'D0', top: false }; return fn(S3, dp.out); });
@@ -283,7 +285,15 @@
         };
         const S0 = { map, pre: '', K: () => '0.', IN: () => 'D0', top: true };
         const out = map.out; const of = out && out.i[0] ? fn(S0, out.i[0]) : 'DIMG'; (o.also || []).forEach(id => fn(S0, id));
+        heavy(L, RN, [of, ...(o.also || []).map(id => E.get(id)).filter(Boolean)]);
         return { pre: L.join('\n'), out: of, E, mv: uT, fn: id => E.get(id) || null, n: ud };
+    }
+    /* 🛡 너무 무거운 판 막기 (도련 12-23 점검 · 필터 스티커 · 공유로 남의 판이 와요) : 카드 NODE_MAX 장까지 · 한 칸 셈 (함수 부르는 횟수 · 반복 = 횟수만큼 곱하기) HEAVY_MAX 까지 → 넘으면 엮지 않아요 (원래 그림만 보여요) */
+    const NODE_MAX = 400, HEAVY_MAX = 20000;
+    function heavy(L, RN, roots) {
+        const body = new Map(); L.forEach(t => { const m = /^vec4 (\w+)\(vec2 p\)\{/.exec(t); if (m) body.set(m[1], t.slice(m[0].length)); });
+        const memo = new Map(), cost = (f, d) => { if (memo.has(f)) return memo.get(f); if (d > 200) return Infinity; const b = body.get(f); if (b == null) return 1; memo.set(f, Infinity); let c = 1; const seen = new Set(); (b.match(/\b(F\w+|Fd\w+)\(/g) || []).forEach(x => { const n = x.slice(0, -1); if (n !== f && !seen.has(n)) { seen.add(n); c += cost(n, d + 1); } }); if (RN.has(f)) c *= RN.get(f); memo.set(f, c); return c; };
+        const t = roots.reduce((a, f) => a + cost(f, 0), 0); if (!(t <= HEAVY_MAX)) throw new Error('판이 너무 무거워요 (' + (isFinite(t) ? Math.round(t) : '∞') + ')');
     }
     const mapOf = N => { const m = {}; N.forEach(n => { m[n.id] = n; }); return m; };
     B.PAR = { k: 'PAR', n: '막대 값', gr: '', ins: [], out: 'n', ps: [['값', 0, 0, 1]], f: (I, K) => `return vec4(${K[0]});`, base: 1, hide: 1 };
@@ -396,7 +406,7 @@
     function reg(g, view) {
         if (!g || !Array.isArray(g.n) || !window.EnvFx) return null; const key = 'u' + sig(g) + (g.lit ? 'L' + JSON.stringify(g.n.map(n => n.p)).length : '') + (view ? '~' + view.id + view.k : '');
         if (KC.has(key)) return key;
-        let C; try { C = compile(g, { also: view && g.n.some(n => n.id === view.id) ? [view.id] : [], lit: !!g.lit }); } catch (e) { console.warn('🧩 노드 엮기', e); return null; }
+        let C; try { C = compile(g, { also: view && g.n.some(n => n.id === view.id) ? [view.id] : [], lit: !!g.lit }); } catch (e) { console.warn('🧩 노드 엮기', e); window.NodeFx.err = String(e && e.message || e); return null; } if (!view) window.NodeFx.err = '';
         const f = view ? C.fn(view.id) || (view.id === 'out' ? C.out : null) : C.out;
         const body = view ? (f ? VIEW[view.k](f) : 'return vec4(0.);') : `return ${C.out}(p);`;
         const K = { k: 1000 + (NK++), n: (g.nm || '내 필터'), gr: '내 필터', mv: C.mv ? 1 : 0, sec: 1, gl: body, pre: PRE + C.pre, np: npOf, node: 1, tip: C.mv ? '움직여요' : '멈춘 그림이에요' };
