@@ -27,10 +27,10 @@
     window.nodeToolOpen = function (o) {
         o = o || {}; const h = H(); if (!h || !NF()) return; const L = h.layer(); if (!L) { h.say('🖌️ 먼저 종이에 그림을 그려 주세요'); return; }
         const g0 = o.g || (L.env && L.env.g) || NF().blank(); const g = JSON.parse(JSON.stringify(g0)); g.n.forEach(n => { n.p = n.p || []; n.i = n.i || []; });
-        T = { g, L, id: o.id || (L.env && L.env.fid) || '', nm: o.nm || (L.env && L.env.nm) || '', a: L.env && L.env.g ? L.env.a : 75, hist: [], sel: null, fl: [], msg: '카드를 판에 놓으면 알아서 이어져요. 메뉴의 ? = 그림으로 보기', seq: Math.max(0, ...g.n.map(n => n.s || 0)) + 1, nid: 1, help: [] };
+        T = { g, L, id: o.id || (L.env && L.env.fid) || '', nm: o.nm || (L.env && L.env.nm) || '', a: L.env && L.env.g ? L.env.a : 100, hist: [], sel: null, fl: [], msg: '카드를 판에 놓으면 알아서 이어져요. 메뉴의 ? = 그림으로 보기', seq: Math.max(0, ...g.n.map(n => n.s || 0)) + 1, nid: 1, help: [] };
         const w = document.createElement('div'); w.id = 'nfTool'; w.className = 'nf-tool'; document.body.appendChild(w); T.w = w;
-        w.innerHTML = `<div class="nf-top"><b class="nf-tt">🧩 필터 만들기</b><input class="nf-nm" maxlength="20" placeholder="필터 이름" value="${esc(T.nm)}"><label class="nf-a">진하기 <input type="range" min="0" max="100" step="1" data-ra="a" value="${T.a}"></label><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">빈 판</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
-            <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board"><div class="nf-in" data-board="1"><svg class="nf-wire" width="2400" height="1600"></svg><div class="nf-cards"></div></div></div><div class="nf-foot"><div class="nf-msg" role="status"></div><div class="nf-tip"><i class="s c"></i>그림 <i class="s n"></i>값 <i class="s v"></i>자리 <i class="s m"></i>어디에 · 점선 카드 = 아직 결과에 안 이어졌어요</div></div></div></div>`;
+        w.innerHTML = `<div class="nf-top"><b class="nf-tt">🧩 필터 만들기</b><input class="nf-nm" maxlength="20" placeholder="필터 이름" value="${esc(T.nm)}"><span class="nf-tip nf-leg"><i class="s c"></i>그림 <i class="s n"></i>값 <i class="s m"></i>어디에 <i class="s v"></i>자리 · 방향 <i class="s a"></i>아무거나</span><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">빈 판</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
+            <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board"><div class="nf-in" data-board="1"><svg class="nf-wire" width="2400" height="1600"></svg><div class="nf-cards"></div></div></div><div class="nf-foot"><div class="nf-msg" role="status"></div></div></div></div>`;
         if (!o.g && !(L.env && L.env.g)) home(); wire(w); draw(); loop();
     };
     const bw = () => Math.max(500, (T.w.querySelector('.nf-board') || {}).clientWidth || 800);
@@ -165,7 +165,7 @@
     const viewOf = (box) => { const S = Math.max(box.h, box.w || box.h) * 1.18; return [box.x - S / 2, box.y - box.h / 2 - S / 2, S, S]; };
     function frame(src, key, g, W, Hh, t, a, at0, gg) {
         const h = H(), box = h.box(T ? T.L : h.layer()); if (!box) return null; const wh = h.wh();
-        return EnvFx.run(src, { k: key, g, a: a == null ? 75 : a, b: 0, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr: viewOf(box), W, H: Hh, box, same: true, page: null, q: 2, at0 }, gg);
+        return EnvFx.run(src, { k: key, g, a: a == null ? 100 : a, b: 0, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr: viewOf(box), W, H: Hh, box, same: true, page: null, q: 2, at0 }, gg);
     }
     const seen = (c, box) => { const r = c.getBoundingClientRect(); return (r.width > 0 || r.height > 0) && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; };
     /* jobs = [{ c 캔버스, key, g 그래프, st 지문 }] → 다시 그릴 것만 큰 판에 모아 한 번에 */
@@ -189,7 +189,7 @@
     function loop() {
         if (!T) return; T.raf = requestAnimationFrame(loop); const now = performance.now(); if (now - (T.last || 0) < 1000 / FPS) return; T.last = now;
         const h = H(); if (!h || !h.on()) { close(); return; } if (idle() || document.hidden) return; const N = NF(), t = (now / 1000) % 1, src = h.img(T.L), ver = JSON.stringify(T.g.n.map(n => [n.i, n.p]));
-        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (k && oc) { const K = EnvFx.kind(k), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, k, T.g, 290, 280, t, T.a); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
+        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (k && oc) { const K = EnvFx.kind(k), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, k, T.g, 290, 280, t, 100); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
         const vk = (g, id, big) => { const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } if (k2 === 'v' && N.dirOf(g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(g.n, id)) return 'o'; return k2; };
         const bd = T.w.querySelector('.nf-board').getBoundingClientRect();
         batch([...T.w.querySelectorAll('canvas[data-v]')].map(c => { const id = c.dataset.v, kk = id === 'out' ? 'c' : vk(T.g, id); return { c, g: T.g, key: N.reg(T.g, { id, k: kk }), st: ver + kk }; }), src, t, bd);

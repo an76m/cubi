@@ -1953,7 +1953,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     async function fltMy(id, edit) {
         const L = fltL(); if (!L) { say(P.mo ? '🎬 먼저 층을 만들어 주세요' : '🖌️ 먼저 종이에 그림을 그려 주세요', 2200); return; } let it = null; try { it = await NodeStore.get(id); } catch (er) { console.warn('⭐ 내 필터', er); }
         if (!it || !it.g) { say('필터를 불러오지 못했어요', 2200); return; } if (edit) { nodeToolOpen({ g: it.g, id, nm: it.nm }); return; }
-        const k = NodeFx.reg(it.g); if (!k) return; histSt(); L.env = Object.assign({}, EnvFx.DEF, { k, g: it.g, a: L.env && L.env.g ? L.env.a : EnvFx.DEF.a, mv: true, nm: it.nm || '', fid: id }); paintLayers(); fltChg(); fltSync(); fltMine();
+        const k = NodeFx.reg(it.g); if (!k) return; histSt(); L.env = Object.assign({}, EnvFx.DEF, { k, g: it.g, a: L.env && L.env.g ? L.env.a : 100, mv: true, nm: it.nm || '', fid: id }); paintLayers(); fltChg(); fltSync(); fltMine();
     }
     window.ppNodeHook = { on: () => P.on, layer: () => fltL(), img: L => layerImg(L), box: L => envBox(L), wh: () => [P.W, P.H], say: m => say(m, 2400),
         apply: env => { const L = fltL(); if (!L) return; histSt(); L.env = env; paintLayers(); fltChg(); fltSync(); if (P.fltGr === '__my') fltMine(); }, saved: () => { if (P.fltGr === '__my') fltMine(); } };

@@ -887,3 +887,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; line-height: 1.35; }
 /* 🖱 곡선 · 모양 · 패턴 = 보통 화살표 (도련 12-22 '모션처럼 마우스 포인터') */
 .pp-stage:is([data-mode="vec"], [data-mode="shp"], [data-mode="pat"]):not([data-tool="hand"]):not([data-tool="vmove"]):not([data-tool="move"]):not([data-tool="zoom"]) { cursor: default; }
+/* 🧩 모양 표시 = 위 막대 필터 이름 옆 (도련 12-22 '잘 안 보이는 곳') · 진하기 막대 없음 (만드는 화면 = 늘 결과 그대로) */
+.nf-top .nf-leg { font-size: 13px; font-weight: 700; margin-left: 10px; }
+.nf-top .nf-leg .s { width: 12px; height: 12px; margin-left: 10px; }
+.nf-tip .s.a { border: 2px solid #5a43a8; transform: rotate(45deg); width: 9px; height: 9px; box-sizing: border-box; }
