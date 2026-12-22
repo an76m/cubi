@@ -873,3 +873,17 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-mode [data-m="css"], .pp-mode [data-m="svg"], .pp-mode [data-mfold], .pp-lyb [data-l="css"], .pp-lyb [data-l="svg"] { display: none !important; }
 /* 🏷️ 위 제목 표지판 지움 (도련 12-22 '기능도 없는데') : 6 앱 모두 · 그 자리 = 위 막대 단추들 */
 #tbWsT { display: none !important; }
+/* 🔗 묶기 (도련 12-22) */
+.pp-lyb .add.gp { border-color: #b9a2e6; color: #5b3f8a; }
+.pp-gbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; margin-bottom: 6px; border-radius: 12px; background: #f4eeff; border: 2px solid #cdb8f0; font-size: 12px; color: #4e3a78; }
+.pp-gbar small { color: #7a6a95; flex: 1 1 100%; }
+.pp-gbar span { display: flex; gap: 6px; margin-left: auto; }
+.pp-gbar button { font: inherit; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #cdb8f0; background: #fff; color: #5b3f8a; cursor: pointer; }
+.pp-gbar button.go { background: #8a63d2; border-color: #8a63d2; color: #fff; }
+.pp-ly.gpick { cursor: pointer; } .pp-ly.gon { border-color: #8a63d2 !important; box-shadow: 0 0 0 3px #e4d8fb; } .pp-ly.gno { opacity: .45; }
+.pp-ly.gsel { border-color: #b9a2e6 !important; background: #faf7ff; }
+.pp-gtag { font: inherit; font-size: 10.5px; font-weight: 800; padding: 0 5px; margin-right: 3px; border-radius: 8px; border: 1.5px solid #cdb8f0; background: #f4eeff; color: #5b3f8a; cursor: pointer; }
+/* 🔤 글자 여러 줄 */
+textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; line-height: 1.35; }
+/* 🖱 곡선 · 모양 · 패턴 = 보통 화살표 (도련 12-22 '모션처럼 마우스 포인터') */
+.pp-stage:is([data-mode="vec"], [data-mode="shp"], [data-mode="pat"]):not([data-tool="hand"]):not([data-tool="vmove"]):not([data-tool="move"]):not([data-tool="zoom"]) { cursor: default; }
