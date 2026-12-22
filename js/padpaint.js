@@ -1938,7 +1938,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function fltChg() { P.dirty = true; if (P.mo) { const A = moApi(); if (A && A.dirty) A.dirty(); } renderAll(); }
     const fltGrOf = k => (EnvFx.KINDS[k] && EnvFx.KINDS[k].gr) || '반사 · 햇빛', fltGrs = () => [...new Set(Object.keys(EnvFx.KINDS).map(fltGrOf))];   // 🗂 필터 묶음 (도련 12-22 · 모두 60가지라 탭으로)
     /* 작은 그림 = 곰돌이로 미리 만들어 둔 것 (도련 12-22 '샘플로 계산도 다 끝난 상태에서 보여주기만') : 묶음마다 한 장 (세로 = 필터 · 가로 = 장면 15) · 고른 묶음만 불러와요 · 셈 없음 · 다시 만들기 = tests/bake_flt.py (필터를 더하거나 모습 · 차례를 바꾸면) */
-    const FLT_PIC = ['img/flt/1.webp?v=db39f93a1b', 'img/flt/2.webp?v=4a1c2d59d6', 'img/flt/3.webp?v=35322108fe', 'img/flt/4.webp?v=d4c5b8e11b', 'img/flt/5.webp?v=0e6dc2d0a2', 'img/flt/6.webp?v=7663a07034'];
+    const FLT_PIC = ['img/flt/1.webp?v=db39f93a1b', 'img/flt/2.webp?v=4a1c2d59d6', 'img/flt/3.webp?v=35322108fe', 'img/flt/4.webp?v=d4c5b8e11b', 'img/flt/5.webp?v=70a21117c6', 'img/flt/6.webp?v=12e12d629c'];
     function fltTiles() {                                                      // 고른 묶음의 필터들
         const g = $('ppFltG'); if (!g) return; if (P.fltGr === '__my') { document.querySelectorAll('#ppFltPop [data-gr]').forEach(b => b.classList.toggle('on', b.dataset.gr === '__my')); fltMine(); return; } const G = fltGrs(); if (!G.includes(P.fltGr)) P.fltGr = G[0]; document.querySelectorAll('#ppFltPop [data-gr]').forEach(b => b.classList.toggle('on', b.dataset.gr === P.fltGr));
         const L = Object.entries(EnvFx.KINDS).filter(([k]) => fltGrOf(k) === P.fltGr), u = FLT_PIC[G.indexOf(P.fltGr)];
