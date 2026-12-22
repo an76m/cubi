@@ -20,7 +20,7 @@
     b('GOM', '내 그림', MT, 'sampler2D', '그림을 셰이더에 올려요 (텍스처)', [], 'c', [], () => 'return ob(p,0.);');
     b('TIME', '시간', MT, 'uniform float time', '0 → 1 로 흘러요 (1초에 한 바퀴)', [], 'n', [], () => 'return vec4(T);');
     b('UNI', '막대 값', MT, 'uniform float', '밖에서 넣어 주는 숫자 (막대로 바꿔요)', [], 'n', [SL('값', .5, 0, 1, 0, '0', '1')], (I, K) => `return vec4(${K[0]});`);
-    b('UV', '자리', MT, 'uv', '칸마다 자기 자리 (왼쪽 0 → 오른쪽 1 · 아래 0 → 위 1)', [], 'v', [], () => 'return vec4(U2(p),0.,0.);');
+    b('UV', '자리', MT, 'uv', '칸마다 자기 자리 (왼쪽 0 → 오른쪽 1 · 아래 0 → 위 1) · 그대로면 곰도 그대로', [], 'v', [], () => 'return vec4(U2(p),0.,0.);');
     b('SD', '거리 지도', MT, 'sampler2D 거리', '그림 테두리까지 거리 (밖 + · 안 −) · 미리 계산해서 넣어요', [], 'n', [], () => 'return vec4(sd(p)/100.);');
     b('HH', '볼록 지도', MT, 'sampler2D 높이', '그림 가운데일수록 볼록 (0 ~ 1) · 미리 계산해서 넣어요', [], 'n', [], () => 'return vec4(hh(p));');
     /* ① 기본 함수 */
@@ -60,9 +60,9 @@
     b('LEN', '길이', G5, 'length', '자리가 0 에서 얼마나 먼지', [['자리', '*', 'UV']], 'n', [], I => `return vec4(length(${I[0]}(p).xy));`, ['uv()-vec2(.5,.5)']);
     b('DIST', '두 점 거리', G5, 'distance', '가 와 나 사이 거리', [['가', '*', 'UV'], ['나', '*', 'Z']], 'n', [], I => `return vec4(distance(${I[0]}(p).xy,${I[1]}(p).xy));`, ['', 'vec2(.5,.5)']);
     b('DOT', '방향 맞춤 (내적)', G5, 'dot', '같은 쪽이면 크고 반대면 −', I2(), 'n', [], I => `return vec4(dot(${I[0]}(p),${I[1]}(p)));`, ['img()', 'rgba(.3,.59,.11,0.)']);
-    b('NORM', '길이 1 로', G5, 'normalize', '방향만 남겨요', [['자리', '*', 'UV']], 'v', [], I => `return vec4(normalize(${I[0]}(p).xy+1e-6),0.,0.);`, ['uv()-vec2(.5,.5)']);
-    b('REFL', '반사', G5, 'reflect', '벽에 튕긴 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [], I => `return vec4(reflect(${I[0]}(p).xy,normalize(${I[1]}(p).xy+vec2(0.,1e-6))),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
-    b('REFR', '굴절', G5, 'refract', '물에 들어갈 때 꺾인 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [SL('꺾임', .75, .1, 1.5)], (I, K) => `return vec4(refract(normalize(${I[0]}(p).xy+1e-6),normalize(${I[1]}(p).xy+vec2(0.,1e-6)),${K[0]}),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
+    b('NORM', '길이 1 로', G5, 'normalize', '화살표 길이를 모두 1로 · 어느 쪽을 보는지만 남아요', [['자리', '*', 'UV']], 'v', [], I => `return vec4(normalize(${I[0]}(p).xy+1e-6),0.,0.);`, ['uv()-vec2(.5,.5)']);
+    b('REFL', '반사', G5, 'reflect', '화살표가 벽 (나) 에 공처럼 튕긴 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [], I => `return vec4(reflect(${I[0]}(p).xy,normalize(${I[1]}(p).xy+vec2(0.,1e-6))),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
+    b('REFR', '굴절', G5, 'refract', '화살표가 물 (나) 에 들어가며 꺾인 방향', [['방향', '*', 'UV'], ['벽', '*', 'Z']], 'v', [SL('꺾임', .75, .1, 1.5)], (I, K) => `return vec4(refract(normalize(${I[0]}(p).xy+1e-6),normalize(${I[1]}(p).xy+vec2(0.,1e-6)),${K[0]}),0.,0.);`, ['uv()-vec2(.5,.5)', 'vec2(0.,1.)']);
     b('TEX', '그림 가져오기', G6, 'texture', '그 자리의 그림 색을 읽어요', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}(W2(${I[1]}(p).xy));`, ['img()', 'uv()+vec2(sin(' + UY + '*12.+' + CK + ')*.03,0.)']);
     b('TEXL', '흐린 그림 가져오기', G6, 'textureLod', '둘레를 같이 읽어서 흐리게', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV'], ['흐림', 'n', 'P0']], 'c', [SL('흐림 대신', .3, 0, 1)], I => `vec2 q=W2(${I[1]}(p).xy);float r=max(${I[2]}(p).x,0.)*24.;vec4 s=${I[0]}(q)*2.;for(int i=0;i<8;i++){float a=float(i)*.785398;s+=${I[0]}(q+vec2(cos(a),sin(a))*r);}return s/10.;`, ['img()', '', '(sin(' + CK + ')+1.)*.4']);
     b('TEXF', '칸 그림 가져오기', G6, 'texelFetch', '칸 한 개를 그대로 (부드럽게 섞지 않아요)', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}((floor(W2(${I[1]}(p).xy)/6.)+.5)*6.);`, ['img()']);
@@ -75,7 +75,7 @@
     b('DIV', '나누기', G8, '÷', '가 ÷ 나', I2('Z', 'P0'), '*', [SL('나 대신', 2, .05, 6)], I => `vec4 q=${I[1]}(p);return ${I[0]}(p)/(abs(q)+1e-4)*sign(q+1e-9);`, [UX, '']);
     b('NUM', '숫자', G8, '1.0', '정해 둔 숫자 하나', [], 'n', [SL('값', 1, -10, 10, .01)], (I, K) => `return vec4(${K[0]});`);
     /* ② 언어 틀 */
-    b('VEC2', '자리 묶기', LF, 'vec2(가로, 세로)', '숫자 두 개 → 자리 하나', [['가로', 'n', 'Z'], ['세로', 'n', 'Z']], 'v', [], I => `return vec4(${I[0]}(p).x,${I[1]}(p).x,0.,0.);`, [UX, 'sin(' + UX + '*12.+' + CK + ')*.1+' + UY]);
+    b('VEC2', '자리 묶기', LF, 'vec2(가로, 세로)', '숫자 두 개 → 자리 하나 · 그림 = 곰을 그 자리에서 가져온 모습', [['가로', 'n', 'Z'], ['세로', 'n', 'Z']], 'v', [], I => `return vec4(${I[0]}(p).x,${I[1]}(p).x,0.,0.);`, [UX, 'sin(' + UX + '*12.+' + CK + ')*.1+' + UY]);
     b('VEC4', '색 묶기', LF, 'vec4(빨, 초, 파, 투명)', '숫자 네 개 → 색 하나', [['빨강', 'n', 'P0'], ['초록', 'n', 'P1'], ['파랑', 'n', 'P2'], ['투명', 'n', 'P3']], 'c', [SL('빨강', 1, 0, 1), SL('초록', .6, 0, 1), SL('파랑', .75, 0, 1), SL('투명', 1, 0, 1)], I => `return vec4(${I[0]}(p).x,${I[1]}(p).x,${I[2]}(p).x,${I[3]}(p).x);`, [UX, '', UY]);
     b('PICK', '꺼내기', LF, '.x .y .z .w', '묶음에서 한 칸만 꺼내요 (자리 = 가로 · 세로 / 색 = 빨 · 초 · 파 · 투명)', [['묶음', '*', 'Z']], 'n', [MD('칸', ['가로 · 빨강', '세로 · 초록', '파랑', '투명'])], (I, K) => `int m=int(${K[0]}+.5);vec4 c=${I[0]}(p);return vec4(m==0?c.x:m==1?c.y:m==2?c.z:c.w);`, ['img()']);
     b('INT', '정수로', LF, 'int()', '숫자 종류를 정수로 (소수를 떼요)', I1(), '*', [], f1('trunc(A)'), [UX + '*5.']);
@@ -246,9 +246,11 @@
     const VIEW = {
         c: f => `return ${f}(p);`,
         n: f => `vec2 cs=vec2(100.),cc=(floor(p/cs)+.5)*cs,q=p-cc;float x=${f}(p).x,a=${f}(cc).x;float L=clamp(a*42.,-46.,46.);vec3 o3=x>=0.?mix(vec3(1.,.98,.99),vec3(1.,.78,.88),clamp(x,0.,1.)):mix(vec3(1.,.98,.99),vec3(.78,.85,1.),clamp(-x,0.,1.));float sh=(abs(q.y)<5.&&q.x*sign(L)>=0.&&abs(q.x)<=abs(L))?1.:0.;o3=mix(o3,vec3(.4),max(sh,smoothstep(8.,6.,length(q))*.7));o3=mix(o3,vec3(.35,.26,.66),smoothstep(14.,11.,length(q-vec2(L,0.))));return vec4(o3,1.);`,
-        v: f => `vec2 u=${f}(p).xy;vec2 g=abs(fract(u*6.)-.5);float l=smoothstep(.40,.47,max(g.x,g.y));vec3 c=vec3(.55+.4*clamp(u.x,0.,1.),.6,.55+.4*clamp(u.y,0.,1.));return vec4(mix(c,vec3(.33,.22,.55),l),1.);`,
+        v: f => `vec2 u=${f}(p).xy;vec4 c=ob(W2(u),0.);vec2 g=abs(fract(u*6.)-.5);float l=smoothstep(.44,.49,max(g.x,g.y))*.22;vec4 o=over(c,vec4(1.,.98,.99,1.));o.rgb=mix(o.rgb,vec3(.4,.3,.62),l);return o;`,
         m: f => `float m=clamp(${f}(p).x,0.,1.);vec4 g=ob(p,0.)*.3;return over(vec4(1.,.78,.2,1.)*m*.9,g);`,
-        nc: f => `float x=${f}(p).x;vec3 b=vec3(1.,.98,.99);vec3 c=x>=0.?mix(b,vec3(.86,.3,.56),clamp(x,0.,1.)):mix(b,vec3(.33,.47,.9),clamp(-x,0.,1.));return vec4(c,1.);`,
+        nc: f => `float x=${f}(p).x;vec4 b=ob(p,0.);vec3 base=mix(vec3(1.,.98,.99),b.rgb/max(b.a,.001),b.a*.4);vec3 c=x>=0.?mix(base,vec3(.86,.3,.56),clamp(x,0.,1.)*.85):mix(base,vec3(.33,.47,.9),clamp(-x,0.,1.)*.85);return vec4(c,1.);`,
+        o: f => `vec2 cs=vec2(118.),cc=(floor(p/cs)+.5)*cs,q=p-cc;vec2 dv=${f}(cc).xy*vec2(1.,-1.);float L=length(dv),len=clamp(L*700.,0.,40.);vec3 o3=mix(vec3(1.,.98,.99),ob(p,0.).rgb,ob(p,0.).a*.25);if(len>2.){vec2 d=dv/L,n=vec2(-d.y,d.x);float a=dot(q,d),c=abs(dot(q,n));float sh=step(-len,a)*step(a,len*.45)*smoothstep(5.,3.,c);float hd=step(len*.45,a)*step(a,len+8.)*step(c,(len+8.-a)*.62);o3=mix(o3,vec3(.35,.26,.66),max(sh,hd));}else o3=mix(o3,vec3(.35,.26,.66),smoothstep(7.,4.,length(q)));return vec4(o3,1.);`,
+        d: f => `vec2 cs=vec2(118.),cc=(floor(p/cs)+.5)*cs,q=p-cc;vec2 dv=${f}(cc).xy*vec2(1.,-1.);float L=length(dv);vec3 o3=vec3(1.,.98,.99);if(L>1e-4){vec2 d=dv/L,n=vec2(-d.y,d.x);float a=dot(q,d),c=abs(dot(q,n));float sh=step(-34.,a)*step(a,16.)*smoothstep(5.,3.,c);float hd=step(16.,a)*step(a,38.)*step(c,(38.-a)*.62);o3=mix(o3,vec3(.35,.26,.66),max(sh,hd));}else o3=mix(o3,vec3(.35,.26,.66),smoothstep(8.,5.,length(q)));return vec4(o3,1.);`,
         u: f => `float x=${f}(vec2(0.)).x;vec2 q=p;float L=clamp(x,-1.2,1.2)*150.;float sh=(abs(q.y)<9.&&q.x*sign(L)>=0.&&abs(q.x)<=abs(L))?1.:0.;vec3 o3=mix(vec3(1.,.98,.99),vec3(.94,.9,.98),smoothstep(3.,0.,abs(q.y))*.0+step(abs(q.x),180.)*step(abs(q.y),1.5)*.8);o3=mix(o3,vec3(.42,.32,.7),max(sh,smoothstep(16.,12.,length(q))));o3=mix(o3,vec3(.35,.26,.66),smoothstep(24.,19.,length(q-vec2(L,0.))));return vec4(o3,1.);`,
         k: f => `float a=${f}(vec2(0.)).x;vec2 q=p;float R=150.;vec2 h=vec2(sin(a),-cos(a))*R*.82;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(12.,8.,length(q-h*t)),ring=smoothstep(7.,3.,abs(length(q)-R));vec3 o3=vec3(1.,.98,.99);o3=mix(o3,vec3(.45),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.36),smoothstep(14.,10.,length(q)));return vec4(o3,1.);`,
         a: f => `vec2 cs=vec2(100.),cc=(floor(p/cs)+.5)*cs,q=p-cc;float a=${f}(cc).x,R=36.;vec2 h=vec2(sin(a),-cos(a))*R;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(5.,2.5,length(q-h*t)),ring=smoothstep(3.,0.,abs(length(q)-R*1.15))*.6;vec3 o3=mix(vec3(1.,.98,.99),vec3(.7,.65,.85),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.35,.26,.66),smoothstep(9.,6.,length(q-h)));return vec4(o3,1.);`
@@ -271,6 +273,8 @@
         const P2 = parse(D.src); return uniIn(P2.n, mapOf(P2.n), P2.out, N2 => inn(N2));
     }
     function uni(g, id) { const map = mapOf(g.n), n = map[id]; if (n && n.t === 'GET') { const m = g.n.find(x => x.t === 'NAME' && Math.round(+x.p[0] || 0) === Math.round(+n.p[0] || 0)); return m && m.i[0] ? uniIn(g.n, map, m.i[0], () => true) : true; } return uniIn(g.n, map, id, () => true); }
+    const DIRT = { NORM: 1, REFL: 1, REFR: 1 }, dirOf = (N, id) => { const n = N.find(x => x.id === id); return !!n && (DIRT[n.t] || N.some(m => DIRT[m.t] && m.i.includes(id))); };
+    const offOf = (N, id) => N.some(m => (m.t === 'ADD' || m.t === 'SUB') && m.i.includes(id) && m.i.some(z => { const k = N.find(x => x.id === z); return z !== id && k && k.t === 'UV'; }));
     const fit = (a, b) => a === '*' || b === '*' || a === b || (a !== 'c' && b !== 'c' && a !== 'v' && b !== 'v');
     const exact = (a, b) => a === b || a === '*' || b === '*';
     /* ---- 🔗 자동 연결 (도련 12-22) : X 를 막 놓았어요 → 이어진 것들 [{ src, dst, j }] ----
@@ -334,5 +338,5 @@
         const K = { k: 1000 + (NK++), n: (g.nm || '내 필터'), gr: '내 필터', mv: C.mv ? 1 : 0, sec: 1, gl: body, pre: PRE + C.pre, np: npOf, node: 1, tip: C.mv ? '움직여요' : '멈춘 그림이에요' };
         EnvFx.addKind(key, K); KC.set(key, K); return key;
     }
-    window.NodeFx = { uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
+    window.NodeFx = { offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
 })();
