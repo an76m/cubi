@@ -206,7 +206,7 @@
             while (peek() !== ')') { if (peek() === ';') { i++; pp = true; continue; } if (peek() === ',') { i++; continue; } if (pp) { const v = T[i++]; Q.push(v[0] === '$' ? v : v === '-' ? -T[i++] : +v); } else A.push(expr()); }
             eat(')');
             if (t in PK && A.length === 1) return add('PICK', A, [PK[t]]);
-            const k = AL[t] || (P[t] ? t : null); if (!k) throw new Error('글 이름 ' + t);
+            const k = AL[t] || (P[t] || B[t] ? t : null); if (!k) throw new Error('글 이름 ' + t);
             return add(k, A, Q);
         };
         while (T[i] === 'let') { i++; const nm = T[i++]; eat('='); V[nm] = expr(); eat(';'); }

@@ -60,6 +60,8 @@
         const b = T.w.querySelector('.nf-slotbar'); if (!b) return; const s = T.slot, N = NF();
         if (!s && T.from) { const f = byId(T.from); if (!f) { T.from = null; return slotBar(); } const fk = kindOf(T.from), L = NEXT[fk === '*' ? 'n' : fk] || NEXT.n;
             b.style.display = ''; b.innerHTML = `<div class="nf-sbh"><b>‘${esc(nm(f))}’ 다음에 올 카드</b><button type="button" data-slotx="1" aria-label="고르기 그만">✕</button></div><span>판에서 반짝이는 카드를 누르면 거기에 이어요 · 새 카드는 아래에서</span><b class="nf-sbr">추천</b><div class="nf-its">${L.filter(x => defOf(x[0])).map(x => `<div class="nf-it"><button type="button" class="nf-add k-${defOf(x[0]).out === '*' ? 'a' : defOf(x[0]).out}" data-add="${x[0]}">${esc(defOf(x[0]).n)}<small>${esc(x[1])}</small></button><button type="button" class="nf-q" data-help="${x[0]}" aria-label="${esc(defOf(x[0]).n)} 그림으로 보기">?</button></div>`).join('')}</div>`; return; }
+        if (!s && T.guide) { const G = T.guide, done = G.i >= G.s.length;
+            b.style.display = ''; b.innerHTML = `<div class="nf-sbh"><b>👣 따라 하기 · ${esc(G.nm)} · ${esc(G.t)}</b><button type="button" data-guidex="1" aria-label="따라 하기 그만">✕</button></div><ol class="nf-gd">${G.s.map((k, i) => `<li class="${i < G.i ? 'ok' : i === G.i ? 'now' : ''}">${i < G.i ? '✓ ' : ''}${esc(defOf(k).n)}</li>`).join('')}</ol>${done ? '<span>다 놓았어요! 종이를 보세요 · 안 이어진 칸은 눌러서 골라요</span>' : `<span>다음은 <b>${esc(defOf(G.s[G.i]).n)}</b> 예요 · 메뉴에서 찾거나 여기서 눌러요</span><div class="nf-its"><div class="nf-it"><button type="button" class="nf-add k-${defOf(G.s[G.i]).out === '*' ? 'a' : defOf(G.s[G.i]).out}" data-add="${G.s[G.i]}">${esc(defOf(G.s[G.i]).n)}</button><button type="button" class="nf-q" data-help="${G.s[G.i]}" aria-label="${esc(defOf(G.s[G.i]).n)} 그림으로 보기">?</button></div></div>`}`; return; }
         if (!s) { b.style.display = 'none'; b.innerHTML = ''; T.kf = T.kf0 || ''; T.kf0 = null; if (T.mf) T.mf(); return; }
         const n = byId(s.id), h = n && N.hint(n.t, s.j); if (!h) { T.slot = null; return slotBar(); } const D = defOf(n.t), MK = { c: '●', n: '◆', m: '■', v: '▲', '*': '◆' };
         b.style.display = ''; b.innerHTML = `<div class="nf-sbh"><b>‘${esc(nm(n))} · ${esc(D.ins[s.j][0])}’ 칸</b><button type="button" data-slotx="1" aria-label="고르기 그만">✕</button></div><span>${esc(h.t)} ${MK[h.k] || ''} · 누르면 이 칸에 바로 · 판에서 반짝이는 카드를 눌러도 돼요</span><b class="nf-sbr">추천</b><div class="nf-its">${h.r.filter(k => defOf(k)).map(k => `<div class="nf-it"><button type="button" class="nf-add k-${defOf(k).out === '*' ? 'a' : defOf(k).out}" data-add="${k}">${esc(defOf(k).n)}</button><button type="button" class="nf-q" data-help="${k}" aria-label="${esc(defOf(k).n)} 그림으로 보기">?</button></div>`).join('')}</div>`;
@@ -76,7 +78,8 @@
         const X = { id: 'n' + Date.now().toString(36) + (T.nid++), t, x: Math.max(0, Math.min(2400 - CW, x)), y: Math.max(0, Math.min(1560, y)), i: D.ins.map(() => null), p: D.ps.map(q => q[1]), s: T.seq++ };
         if (t === 'NAME') { const used = T.g.n.filter(n => n.t === 'NAME').map(n => Math.round(n.p[0])); X.p[0] = [0, 1, 2, 3, 4, 5].find(v => !used.includes(v)) || 0; }
         if (t === 'GET') { const nm0 = [...T.g.n].reverse().find(n => n.t === 'NAME'); if (nm0) X.p[0] = nm0.p[0]; }
-        T.g.n.push(X); const to = T.slot, fr = T.from; T.slot = null; T.from = null; const L = to ? N.autoTo(T.g, X, to) : fr ? N.autoFrom(T.g, X, fr) : N.auto(T.g, X); if (to || fr) slotBar(); T.sel = X.id; flash(L.map(l => l.dst + ':' + l.j));
+        if (T.guide && T.guide.s[T.guide.i] === t) T.guide.i++;
+        T.g.n.push(X); const to = T.slot, fr = T.from; T.slot = null; T.from = null; const L = to ? N.autoTo(T.g, X, to) : fr ? N.autoFrom(T.g, X, fr) : N.auto(T.g, X); if (to || fr || T.guide) slotBar(); T.sel = X.id; flash(L.map(l => l.dst + ':' + l.j));
         say(L.length ? L.map(l => `${nm(byId(l.src))} → ${nm(byId(l.dst))}${l.dst === 'out' ? '' : ' · ' + defOf(byId(l.dst).t).ins[l.j][0]}`).join(',  ') + ' 에 이어졌어요' : `${D.n} : 아직 아무 데도 안 이어졌어요 (다음 카드를 놓으면 이어질 수 있어요)`); draw();
     }
     const byId = id => T.g.n.find(n => n.id === id);
@@ -133,6 +136,7 @@
                 const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); draw(); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
             const sl = t.closest('[data-slot]'); if (sl) { e.preventDefault(); const [id, j] = sl.dataset.slot.split(':'); T.slot = T.slot && T.slot.id === id && T.slot.j === +j ? null : { id, j: +j }; slotBar(); draw(); return; }
+            const gx = t.closest('[data-guidex]'); if (gx) { e.preventDefault(); T.guide = null; slotBar(); return; }
             const sx = t.closest('[data-slotx]'); if (sx) { e.preventDefault(); T.slot = null; T.from = null; slotBar(); draw(); return; }
             const nd = t.closest('[data-node]'); if (nd) { T.sel = nd.dataset.node; return; }
             const a = t.closest('[data-a]'); if (a) { e.preventDefault(); act(a.dataset.a); }
@@ -201,6 +205,27 @@
         if (k === 'GET') { n.push({ id: 'nm', t: 'NAME', i: ['nmc'], p: [0] }, { id: 'nmc', t: 'clock', i: [], p: [1] }); }
         n.push(x, { id: 'out', t: 'OUT', i: ['x'], p: [] }); return { n, lit: true };
     }
+    /* 🍬 이렇게 써요 (도련 12-22 '부품 1개만 봐서는 뭐에 써야하는지 감이 안와') : 그 카드 + 한두 장 → 종이 결과 · 판에는 직접 하나씩 (따라 하기 = 차례 안내만) */
+    const EXT = {
+        n: [['옆 밀기에 넣으면', '값이 클수록 곰이 옆으로 더 밀려요', 'psx(img(),XX();1.2)'], ['색 입히기에 넣으면', '값이 큰 곳일수록 진하게 물들어요', 'tint(img(),XX())']],
+        a: [['왕복으로 바꿔 옆 밀기에', '바늘이 돌면 곰이 왔다 갔다 해요', 'psx(img(),sin(XX());1)'], ['왕복으로 바꿔 키우기에', '바늘이 돌면 곰이 커졌다 작아져요', 'grw(img(),sin(XX()))']],
+        m: [['색 입히기 · 어디에', '노란 곳만 물들어요', 'tint(img(),1,XX())'], ['지우기 · 어디에', '노란 곳이 비어요', 'erase(img(),XX())']],
+        v: [['그림 가져오기 · 자리에', '이 자리에서 곰을 가져와요', 'TEX(img(),XX())']],
+        d: [['자리에 더해서 그림 가져오기', '이 방향으로 곰이 휘어요', 'TEX(img(),uv()+XX()*.05)']],
+        c: [['원형 마스크로 합치기', '동그라미 안만 바뀌어요', 'bmask(img(),XX(),mc())'], ['그라데이션 마스크로 합치기', '위는 원래 곰 · 아래로 갈수록 바뀐 곰', 'bmask(img(),XX(),mg())']]
+    };
+    const DIRK = ['NORM', 'REFL', 'REFR', 'raydir', 'nup', 'nside', 'nbulge'];
+    function exAdd(k, g) {
+        const N = NF(), D = defOf(k); if (!D || ['GOM', 'GET', 'NAME', 'IN', 'OUT', 'PAR'].includes(k)) return [];
+        let kd; try { kd = N.kindOf(demoG(k), 'x'); } catch (e) { return []; } if (kd === '*') kd = 'n';
+        const L = kd === 'n' && (D.ang || k === 'TIME') ? EXT.a : kd === 'v' && DIRK.includes(k) ? EXT.d : EXT[kd] || []; const R = [];
+        L.forEach((q, i) => { let r; try { r = N.parse(q[2].replace('XX', k)); } catch (e) { return; } const pre = 'e' + i + '_', ids = [], steps = [];
+            r.n.forEach(m => { const d = defOf(m.t), x = { id: pre + m.id, t: m.t, i: m.i.map(z => z && pre + z), p: m.p.length ? m.p.slice() : d ? d.ps.map(z => z[1]) : [] };
+                if (m.t === k && !m.i.length) { x.i = []; const dm = []; D.ins.forEach((z, j) => { const s = (D.demo && D.demo[j]) || z[3] || ''; if (!s) { x.i.push(null); return; } const r2 = N.parse(s); r2.n.forEach(m2 => { const d2 = defOf(m2.t); if (!['GOM', 'NUM', 'UV'].includes(m2.t) && dm.length < 9) dm.push([pre + 'd' + j + m2.id, m2.t]); g.n.push({ id: pre + 'd' + j + m2.id, t: m2.t, i: m2.i.map(z2 => z2 && pre + 'd' + j + z2), p: m2.p.length ? m2.p.slice() : d2 ? d2.ps.map(z2 => z2[1]) : [] }); }); x.i.push(pre + 'd' + j + r2.out); }); if (dm.length <= 3) dm.forEach(z => { ids.push(z[0]); steps.push(z[1]); }); }
+                g.n.push(x); if (m.t !== 'GOM' && m.t !== 'NUM') { ids.push(x.id); steps.push(m.t); } });
+            R.push({ t: q[0], d: q[1], ids, last: pre + r.out, steps }); });
+        return R;
+    }
     function inKind(D, P, id, seen) {                                          // 부품 안쪽 노드의 점 모양
         const n = P.n.find(z => z.id === id); if (!n) return 'n'; if (n.t === 'IN') return (D.ins[n.p[0]] || [0, 'n'])[1]; if (n.t === 'PAR' || n.t === 'NUM') return 'n';
         const d = defOf(n.t); if (!d) return 'n'; if (d.out !== '*') return d.out; seen = seen || new Set(); if (seen.has(id)) return 'n'; seen.add(id);
@@ -216,10 +241,11 @@
                 const mm = v => { if (!mv && Math.hypot(v.clientX - x0, v.clientY - y0) > 6) mv = true; if (!mv) return; P0[id] = [Math.max(0, o[0] + v.clientX - x0), Math.max(0, o[1] + v.clientY - y0)]; hc.style.left = P0[id][0] + 'px'; hc.style.top = P0[id][1] + 'px'; const sv = w.querySelector('.nf-hg svg'); if (sv) sv.innerHTML = tp.wires(); };
                 const uu = () => { removeEventListener('pointermove', mm); removeEventListener('pointerup', uu); removeEventListener('pointercancel', uu); if (!mv && hc.dataset.go) { T.help.push({ k: hc.dataset.go }); helpDraw(); } };
                 addEventListener('pointermove', mm); addEventListener('pointerup', uu); addEventListener('pointercancel', uu); return; }
+                const eg = t.closest('[data-exgo]'); if (eg) { e.preventDefault(); const tp = T.help[T.help.length - 1], ex = tp.ex[+eg.dataset.exgo]; T.guide = { nm: defOf(tp.k).n, t: ex.t, s: ex.steps, i: 0 }; T.help = []; helpDraw(); T.slot = null; T.from = null; slotBar(); return; }
                 const g = t.closest('[data-go]'); if (g) { e.preventDefault(); T.help.push({ k: g.dataset.go }); helpDraw(); } if (t === w) { T.help = []; helpDraw(); } }); }
         const N = NF(), back = T.help.length > 1 ? '<button type="button" data-hb="1" class="nf-hb">‹ 뒤로</button>' : '', path = T.help.map(h => esc(h.k[0] === '#' ? '설명' : (defOf(h.k) || {}).n)).join(' › ');
         if (top.k[0] === '#') { const L = top.k[1] === 'a' ? N.INFO : N.INFO3, x = L[+top.k.slice(2)]; w.innerHTML = `<div class="nf-hw"><div class="nf-hh">${back}<b>${esc(x[0])}</b><code>${esc(x[1])}</code><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><p class="nf-h1">${esc(x[2])}</p><p class="nf-h2">노드로 놓지는 않아요 · 셰이더를 쓰는 약속이에요</p></div>`; return; }
-        const D = defOf(top.k); if (!D) return; if (!top.g) top.g = demoG(top.k);
+        const D = defOf(top.k); if (!D) return; if (!top.g) { top.g = demoG(top.k); top.ex = exAdd(top.k, top.g); }
         const pv = (id, kk, cls) => `<canvas data-pv="${id}" data-k="${kk}" class="${cls || ''}" width="120" height="120" aria-hidden="true"></canvas>${kk !== 'c' ? `<em class="nf-val" data-pval="${id}" data-k="${kk}"></em>` : ''}`;
         const vkTop = id => { const kk = N.kindOf(top.g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' && N.uni(top.g, id)) return N.angOf(top.g, id) ? 'k' : 'u'; if (k2 === 'n') return 'nc'; if (k2 === 'v' && N.dirOf(top.g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(top.g.n, id)) return 'o'; return k2; };
         let body = '';
@@ -237,6 +263,8 @@
                 return `<div class="nf-hc${deep ? ' deep' : ''}" data-hid="${n.id}" style="left:${pos[n.id][0]}px;top:${pos[n.id][1]}px;border-color:${c[0]}"${d && n.t !== 'IN' && n.t !== 'PAR' ? ` data-go="${n.t}" role="button"` : ''}><b style="background:${c[1]};color:${c[2]}">${esc(lab(n))}</b>${pv(vid, vk)}${deep ? '<i>▶ 속 보기</i>' : d && d.base && n.t !== 'IN' && n.t !== 'PAR' ? '<i>🧱 밑바닥</i>' : ''}</div>`; }).join('');
             body = `<div class="nf-hg" style="width:${Wd}px;height:${Hd}px"><svg width="${Wd}" height="${Hd}">${W}</svg>${cards}<div class="nf-hc out" data-hid="OUT" style="left:${pos.OUT[0]}px;top:${pos.OUT[1]}px"><b>결과 · ${esc(D.n)}</b>${pv('x', D.ang ? 'a' : D.out === '*' ? 'n' : D.out)}</div></div><p class="nf-h1">${esc(D.d)}</p><p class="nf-h2">🧩 만든 부품 · 안쪽 카드를 누르면 더 안으로 · 끌면 자리만 옮겨요 (지우거나 고칠 수는 없어요)</p>`;
         }
+        const exh = (top.ex || []).map((e, i) => `<div class="nf-ex"><div class="nf-exh"><b>${i + 1}. ${esc(e.t)}</b><span>${esc(e.d)}</span><button type="button" class="nf-exgo" data-exgo="${i}">👣 따라 하기</button></div><div class="nf-flow">${e.ids.slice(0, -1).map(id => { const n = top.g.n.find(z => z.id === id), d = defOf(n.t); return `<div class="nf-hn${n.t === top.k ? ' me' : ''}">${pv(id, vkTop(id))}<span>${esc(d ? d.n : n.t)}</span></div><span class="nf-ar">→</span>`; }).join('')}<div class="nf-hn mid">${pv(e.last, 'c', 'mid')}<span>${esc((defOf(top.g.n.find(z => z.id === e.last).t) || {}).n || '')} → 종이</span></div></div></div>`).join('');
+        if (exh) body += `<div class="nf-exs"><p class="nf-exs-h">🍬 이렇게 써요</p>${exh}</div>`;
         w.innerHTML = `<div class="nf-hw"><div class="nf-hh">${back}<b>${esc(D.n)}</b><span class="nf-path">${path}</span><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><div class="nf-hbd">${body}</div></div>`;
     }
     window.nodeHelpOpen = k => { if (T) help(k); };
