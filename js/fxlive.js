@@ -11,13 +11,14 @@
     /* ---- 글 ↔ 속성 ---- */
     function make(o) {                                                         // o = { env, tr 그림 자리, box, page, vb, wh, href } → svg 글
         const e = o.env, f = [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[o.box.x, o.box.y, o.box.h, ...o.page].map(N)].join(' '), [x, y, w, h] = o.tr.map(N);
-        return `<svg data-fx="${f}" xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
+        return `<svg data-fx="${f}"${e.g ? ` data-fg="${encodeURIComponent(JSON.stringify({ n: e.g.n.map(n => ({ id: n.id, t: n.t, i: n.i, p: n.p })) }))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
     }
     function parse(u) {
         const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), at = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(s) || [])[1] || '', nums = t => t.trim().split(/\s+/).map(Number), im = s.slice(s.indexOf('<image')), ia = k => +(new RegExp(`\\s${k}="([^"]*)"`).exec(im) || [])[1];
         const f = at('data-fx').split(' '), q = f.slice(1).map(Number), vb = nums(at('viewBox')), tr = ['x', 'y', 'width', 'height'].map(ia), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(im) || [])[1];
         if (!href || q.length !== 13 || [...q, ...vb, ...tr].some(v => !isFinite(v)) || vb.length !== 4) return null;
-        const o = { k: f[0], sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
+        const fg = at('data-fg'); let g = null; if (fg) { try { g = JSON.parse(decodeURIComponent(fg)); } catch (er) { } }
+        const o = { k: f[0], g, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
     }
     /* ---- 멈춘 그림 (글마다 한 번) ---- */
     const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), DEC = HTMLImageElement.prototype.decode, DONE = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'), CH = new Map();
@@ -26,7 +27,7 @@
         c = { u: '', o: null }; CH.set(u, c); if (CH.size > 80) { const k = CH.keys().next().value; if (![...LIVE].some(q => q.u === k)) CH.delete(k); }
         c.p = (async () => {
             try {
-                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.KINDS[x.o.k] || !EnvFx.ok()) throw new Error('기기');
+                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.kind(x.o) || !EnvFx.ok()) throw new Error('기기');
                 const i = new Image(); D.set.call(i, x.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0);
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), r = EnvFx.run(s, Object.assign({}, x.o, { keep: false, W, H, t: .2 })); if (!r) throw new Error('셰이더');
                 const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(r, 0, 0); c.src = s; c.o = x.o; c.wh = [W, H]; const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL();
