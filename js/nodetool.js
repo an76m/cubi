@@ -32,8 +32,8 @@
         const g0 = o.g || (L.env && L.env.g) || NF().blank(); const g = JSON.parse(JSON.stringify(g0)); g.n.forEach(n => { n.p = n.p || []; n.i = n.i || []; });
         T = { g, L, ko: { c: 1, n: 1, v: 1, a: 1 }, id: o.id || (L.env && L.env.fid) || '', nm: o.nm || (L.env && L.env.nm) || '', a: L.env && L.env.g ? L.env.a : 100, hist: [], sel: null, fl: [], msg: '카드를 놓고 · 오른쪽 동그라미를 끌어 같은 색 동그라미에 놓아요. 메뉴의 ? = 그림으로 보기', seq: Math.max(0, ...g.n.map(n => n.s || 0)) + 1, nid: 1, help: [] };
         const w = document.createElement('div'); w.id = 'nfTool'; w.className = 'nf-tool'; document.body.appendChild(w); T.w = w;
-        w.innerHTML = `<div class="nf-top"><b class="nf-tt">🧩 필터 만들기</b><span class="nf-leg"><i class="nf-dot k-c"></i><b>vec4</b> 그림<i class="nf-dot k-n"></i><b>float</b> 숫자<i class="nf-dot k-v"></i><b>vec2</b> 위치 · 방향</span><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">빈 판</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
-            <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board"><div class="nf-in" data-board="1"><svg class="nf-wire" width="2400" height="1600"></svg><div class="nf-cards"></div></div></div><div class="nf-foot"><div class="nf-msg" role="status"></div></div></div></div>`;
+        w.innerHTML = `<div class="nf-top"><b class="nf-tt">🧩 필터 만들기</b><span class="nf-leg"><i class="nf-dot k-c"></i><b>vec4</b> 그림<i class="nf-dot k-n"></i><b>float</b> 숫자<i class="nf-dot k-v"></i><b>vec2</b> 위치 · 방향<i class="nf-dot k-a"></i><b>genType</b> 넣은 것과 같은 형</span><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">빈 판</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
+            <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board"><div class="nf-zs"><div class="nf-in" data-board="1"><svg class="nf-wire" width="2400" height="1600"></svg><div class="nf-cards"></div></div></div></div><div class="nf-toast" aria-live="polite"></div><div class="nf-foot"><div class="nf-msg" role="status"></div></div></div></div>`;
         if (!o.g && !(L.env && L.env.g)) home(); wire(w); draw(); loop();
     };
     const bw = () => Math.max(500, (T.w.querySelector('.nf-board') || {}).clientWidth || 800);
@@ -67,7 +67,7 @@
     window.nodeToolClose = close;
     window.nodeToolState = () => T;   /* 🧪 시험 */
     const snap = () => { T.hist.push(JSON.stringify(T.g)); if (T.hist.length > 40) T.hist.shift(); };
-    const say = (m) => { T.msg = m; const e = T.w.querySelector('.nf-msg'); if (e) e.textContent = m; };
+    const say = (m) => { T.msg = m; const e = T.w.querySelector('.nf-msg'); if (e) e.textContent = m; const tt = T.w.querySelector('.nf-toast'); if (tt && /^🙅/.test(m)) { tt.textContent = m; tt.classList.add('on'); clearTimeout(T.tt); T.tt = setTimeout(() => tt.classList.remove('on'), 2600); } };   /* 아래 알림 줄은 없앴어요 · 못 이을 때만 판 위에 잠깐 (도련 12-22) */
     const flash = f => { T.fl = f; clearTimeout(T.ft); T.ft = setTimeout(() => { if (T) { T.fl = []; draw(1); } }, 1600); };
     function put(t, x, y) {
         const N = NF(), D = defOf(t); if (!D) return; if (T.g.n.length >= 62) { say('카드가 너무 많아요 (60장까지)'); return; }
@@ -121,6 +121,13 @@
     /* ---- 손 ---- */
     function wire(w) {
         const bd = w.querySelector('.nf-board'), inner = w.querySelector('.nf-in');
+        /* 🔍 휠 = 판 크기 (마우스 자리 기준) · 가운데 단추 끌기 = 판 옮기기 (도련 12-22) */
+        const zs = w.querySelector('.nf-zs'); T.z = T.z || 1; zs.style.setProperty('--z', T.z);
+        const setZ = (z, mx, my) => { const r = bd.getBoundingClientRect(), ox = mx - r.left, oy = my - r.top, cx = (bd.scrollLeft + ox) / T.z, cy = (bd.scrollTop + oy) / T.z; T.z = Math.max(.35, Math.min(2, z)); zs.style.setProperty('--z', T.z); bd.scrollLeft = cx * T.z - ox; bd.scrollTop = cy * T.z - oy; };
+        bd.addEventListener('wheel', e => { e.preventDefault(); setZ(T.z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+        bd.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+        bd.addEventListener('pointerdown', e => { if (e.button !== 1) return; e.preventDefault(); e.stopPropagation(); const x0 = e.clientX, y0 = e.clientY, sl = bd.scrollLeft, st = bd.scrollTop; bd.classList.add('pan');
+            const mv = v => { bd.scrollLeft = sl - (v.clientX - x0); bd.scrollTop = st - (v.clientY - y0); }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); bd.classList.remove('pan'); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }, true);
         const bxy = e => { const r = inner.getBoundingClientRect(), s = r.width / 2400 || 1; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s, e.clientX >= bd.getBoundingClientRect().left && e.clientX <= bd.getBoundingClientRect().right && e.clientY >= bd.getBoundingClientRect().top && e.clientY <= bd.getBoundingClientRect().bottom]; };
         T.mf = () => mf(); const mf = () => { const kf = T.kf || '', q = '', KO = T.ko, all = KO.c && KO.n && KO.v && KO.a, on = !!kf || !all, sec = T.sec || 'b'; w.querySelectorAll('.nf-sec').forEach(x => { x.style.display = x.dataset.s === sec ? '' : 'none'; }); w.querySelectorAll('[data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === sec)); w.querySelectorAll('.nf-menu details').forEach(dt => { if (dt._o == null) dt._o = dt.open; let any = false; dt.querySelectorAll('.nf-it').forEach(r => { const rk = r.dataset.k, ok = (!on || (kf ? rk === kf || (kf === 'n' && rk === 'a') : !!KO[rk])) && (!q || (r.dataset.n || '').includes(q)) && !(on && r.classList.contains('off')); r.style.display = ok ? '' : 'none'; if (ok) any = true; }); dt.style.display = any ? '' : 'none'; dt.open = on ? any : dt._o; if (!on) dt._o = null; }); w.querySelectorAll('[data-kf]').forEach(b => b.classList.toggle('on', kf ? b.dataset.kf === kf : !!KO[b.dataset.kf])); };
         w.addEventListener('click', e => { const b = e.target.closest('[data-kf]'), sc = e.target.closest('[data-sec]'); if (b && !T.kf) { const k = b.dataset.kf; if (T.ko[k] && Object.values(T.ko).filter(Boolean).length < 2) { say('하나는 켜 둬요'); return; } T.ko[k] = !T.ko[k]; mf(); } if (sc) { T.sec = sc.dataset.sec; mf(); } });
