@@ -901,3 +901,13 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-tx small { font-size: 10.5px; line-height: 1.3; font-weight: 500; color: #8a6a76; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nf-kfb { flex-wrap: wrap; }
 .nf-kfb { gap: 2px; } .nf-kfb button { padding: 0 4px; font-size: 11px; } .nf-kfb button .nf-mk { font-size: 8px; margin-right: 1px; }
+/* 💾 저장 이름 묻기 */
+.nf-ask { position: absolute; inset: 0; z-index: 30; background: rgba(60, 30, 45, .28); display: grid; place-items: center; }
+.nf-askb { display: flex; flex-direction: column; gap: 10px; width: 300px; padding: 18px; border-radius: 18px; background: #fff; border: 2px solid #f0d6df; box-shadow: 0 10px 30px rgba(0, 0, 0, .15); }
+.nf-askb input { font: inherit; font-size: 15px; padding: 8px 12px; border: 2px solid #f1d3dd; border-radius: 10px; }
+.nf-askb input:focus { outline: none; border-color: #ff8fb8; }
+.nf-askb span { display: flex; justify-content: flex-end; gap: 8px; }
+.nf-askb button { font: inherit; font-weight: 800; padding: 6px 16px; border-radius: 999px; border: 2px solid #f0d6df; background: #fff; color: #8a3f63; cursor: pointer; }
+.nf-askb button.on { background: #c93d73; border-color: #c93d73; color: #fff; }
+/* 🔘 종류 단추 = 켜기 · 끄기 (처음 = 다 켜짐 · 도련 12-22) */
+.nf-kfb button:not(.on) { opacity: .45; background: #f6f2f4; border-style: dashed; }
