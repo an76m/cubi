@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/envfxmore.js
-   🪞 새 필터 53가지 (도련 12-22 '많으면 많을수록 · 신기할수록 좋아' · 시안 64가지에서 고른 것) · 그리는 엔진 = js/envfx.js (이 파일은 필터 모음)
+   🪞 새 필터 61가지 (53 + 12-22 더 넣은 8) (도련 12-22 '많으면 많을수록 · 신기할수록 좋아' · 시안 64가지에서 고른 것) · 그리는 엔진 = js/envfx.js (이 파일은 필터 모음)
    - 한 줄 = [글쇠, 이름, 묶음, 한 바퀴 초 (0 = 멈춘 그림 · 1 · 2), GLSL 몸통] · 필터를 늘리려면 한 줄
    - 몸통에서 쓰는 것 : p = 자리 (그림 가운데 0 · 긴 쪽 400) · me = 그 자리 그림 색 (알파 곱함) · A 알파 · C 색 · d = 가장자리까지 (밖 + · 안 −) · T 0~1 · ph = 2πT · 처음과 끝이 이어지게 (정수 번만 돌아요)
    - 도우미 : ob · obb (흐리게) 그림 읽기 · sd 거리 · hh 볼록한 높이 · gd 가장자리 방향 · nn 볼록한 면 · vor 조각 · fb · vn 구름 무늬 · pal 무지개 · over 겹치기 · star 별 · edge 둘레 흐림 */
@@ -89,7 +89,16 @@ o=over(o,vec4(.62,.76,.93,1.)*.38*(1.-smoothstep(.5,1.,length(p/vec2(262.,285.))
 ['quak', '작은 지진', '신기한 세계', 1, `float s=floor(T*15.);vec2 j=(h2(vec2(s,4.))-.5)*13.;vec4 o=vec4(0);for(int i=0;i<3;i++){float k=float(i);vec2 z=(h2(vec2(s+k*3.,9.))-.5)*20.;o=over(ob(p+z,1.)*.28,o);}o=over(ob(rot(p+j,(h1(vec2(s,2.))-.5)*.06),0.),o);float a=atan(p.y,p.x);float l=smoothstep(.72,.9,vn(vec2(a*14.,s*3.)))*smoothstep(210.,265.,length(p))*edge(p);return over(o,vec4(.25,.15,.25,1.)*l);`],
 ['burn', '타는 종이', '신기한 세계', 2, `float w=.5-.5*cos(ph);float n=fb(p*.016)*.7+.3*fb(p*.05);float D=(p.y+p.x*.25)/480.+.5;float t=mix(-.25,.62,w);float v=(1.-D)*.9+n*.55-.15-t+0.;float a=smoothstep(0.,.012,v);vec3 c=C;c=mix(vec3(.12,.06,.04),c,smoothstep(.02,.16,v));c+=vec3(1.,.42,.08)*smoothstep(.06,.0,v)*1.2;vec4 o=vec4(min(c,vec3(1.)),1.)*A*a;float s=0.;for(int i=0;i<16;i++){float k=float(i);vec2 q=vec2(-150.+300.*h1(vec2(k,1.))+12.*sin(ph*2.+k),240.-520.*fract(T+h1(vec2(k,2.))));s+=smoothstep(3.2,.5,length(p-q));}return over(vec4(1.,.6,.15,1.)*min(1.,s)*.9*w,o);`],
 ['heart', '두근두근 하트', '신기한 세계', 1, `float b=1.+.05*pow(max(0.,sin(ph)),4.)+.03*pow(max(0.,sin(ph+1.2)),6.);vec4 o=ob(p/b,0.);for(int i=0;i<11;i++){float k=float(i),r=h1(vec2(k,1.)),u=fract(T+r);vec2 q=vec2(-190.+380.*h1(vec2(k,2.))+12.*sin(ph+k),200.-430.*u);float R=(11.+13.*h1(vec2(k,3.)))*smoothstep(0.,.2,u);vec2 z=(p-q)/R;z.y=-z.y;float h=length(vec2(z.x,z.y-.62*sqrt(abs(z.x))));float a=smoothstep(.95,.85,h)*(1.-smoothstep(.7,1.,u));vec3 c=mix(vec3(1.,.35,.55),vec3(1.,.66,.78),h1(vec2(k,5.)));c+=.35*smoothstep(.35,.1,length(z-vec2(-.4,.45)));vec4 y=vec4(min(c,vec3(1.)),1.)*a;o=k<6.?over(o,y):over(y,o);}return o;`],
-['glow', '비밀 야광', '신기한 세계', 2, `float w=.5+.5*sin(ph);float L=lum(vec4(C,1.));vec3 g=mix(vec3(.10,.35,.22),vec3(.60,1.,.62),L*L);vec3 n=C*vec3(.30,.32,.52);vec3 c=mix(C,mix(n,g,.85),w);vec4 o=vec4(c,1.)*A;return over(o,vec4(.45,1.,.55,1.)*exp(-max(0.,d)/17.)*.7*w);`]
+['glow', '비밀 야광', '신기한 세계', 2, `float w=.5+.5*sin(ph);float L=lum(vec4(C,1.));vec3 g=mix(vec3(.10,.35,.22),vec3(.60,1.,.62),L*L);vec3 n=C*vec3(.30,.32,.52);vec3 c=mix(C,mix(n,g,.85),w);vec4 o=vec4(c,1.)*A;return over(o,vec4(.45,1.,.55,1.)*exp(-max(0.,d)/17.)*.7*w);`],
+/* ➕ 더 넣은 필터 (도련 12-22 '필터도 더 좋은 거 있으면') */
+['lens', '볼록 렌즈', '신기한 세계', 0, `float r=length(p),R=210.;vec2 q=p*mix(.55,1.,smoothstep(0.,R,r));vec4 o=ob(q,0.);float rim=smoothstep(R-8.,R,r)*smoothstep(R+10.,R,r);o.rgb*=1.+.12*smoothstep(R,0.,r);return over(vec4(1.)*rim*.55,o);`],
+['mirr', '거울 대칭', '신기한 세계', 0, `return ob(vec2(-abs(p.x),p.y),0.);`],
+['kale', '만화경', '신기한 세계', 2, `float r=length(p),s=P2/6.,a=abs(mod(atan(p.y,p.x)+ph/6.,s)-s*.5);return ob(vec2(cos(a),sin(a))*r*.9,0.);`],
+['brth', '숨쉬기', '신기한 세계', 2, `float k=1.+.07*sin(ph);return ob(p/k,0.);`],
+['bob', '둥실둥실', '신기한 세계', 2, `return ob(p-vec2(0.,12.*sin(ph)),0.);`],
+['wcol', '수채화 번짐', '그림체', 0, `vec2 w=(vec2(vn(p*.05),vn(p*.05+9.))-.5)*16.;vec4 b=obb(p+w,1.6);float e=smoothstep(.05,.35,b.a)*smoothstep(1.,.55,b.a);b.rgb*=1.-e*.28;b*=.9+.1*vn(p*.35);return b;`],
+['oldp', '빛바랜 사진', '그림체', 0, `vec3 s=lum(me)*vec3(1.08,.93,.74);float v=mix(.6,1.,smoothstep(340.,140.,length(p)));return vec4(s*v+(h1(floor(p*.7))-.5)*.07*me.a,me.a);`],
+['pop4', '팝아트 네 컷', '그림체', 0, `vec2 c=vec2(p.x<0.?-1.:1.,p.y<0.?-1.:1.);vec4 o=ob((p-c*vec2(130.,140.))*2.,0.);float t=(c.x+1.)*.25+(c.y+1.)*.125;vec3 col=pal(t);return vec4(mix(o.rgb,col*o.a,.45),o.a);`]
 ];
 /* 그림 → 가장자리까지 거리 (R) + 볼록한 높이 (G) */
 function field(im,B){const n=300,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,(B[0]+300)/600*n,(B[1]+300)/600*n,B[2]/600*n,B[3]/600*n);const D=x.getImageData(0,0,n,n).data,A=new Float32Array(n*n);for(let i=0;i<n*n;i++)A[i]=D[i*4+3]/255;

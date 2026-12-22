@@ -231,6 +231,7 @@
     /* 🍬 이렇게 써요 (도련 12-22 '부품 1개만 봐서는 뭐에 써야하는지 감이 안와') : 그 카드 + 한두 장 → 종이 결과 · 판에는 직접 하나씩 (따라 하기 = 차례 안내만) */
     const EXT = {
         n: [['옆 밀기에 넣으면', '값이 클수록 곰이 옆으로 더 밀려요', 'psx(img(),XX();1.2)'], ['색 입히기에 넣으면', '값이 큰 곳일수록 진하게 물들어요', 'tint(img(),XX())']],
+        b: [['범위를 자르고 옆 밀기에', '너무 커지는 값은 0 ~ 1 로 잘라서 밀어요 (범위 자르기)', 'psx(img(),clamp(XX());1.2)'], ['범위를 자르고 색 입히기에', '0 ~ 1 로 잘라서 그만큼 물들여요', 'tint(img(),clamp(XX()))']],
         a: [['왕복으로 바꿔 옆 밀기에', '바늘이 돌면 곰이 왔다 갔다 해요', 'psx(img(),sin(XX());1)'], ['왕복으로 바꿔 키우기에', '바늘이 돌면 곰이 커졌다 작아져요', 'grw(img(),sin(XX()))']],
         m: [['색 입히기 · 어디에', '노란 곳만 물들어요', 'tint(img(),1,XX())'], ['지우기 · 어디에', '노란 곳이 비어요', 'erase(img(),XX())']],
         v: [['그림 가져오기 · 위치에', '이 위치에서 곰을 가져와요', 'TEX(img(),XX())']],
@@ -241,7 +242,7 @@
     function exAdd(k, g) {
         const N = NF(), D = defOf(k); if (!D || ['GOM', 'GET', 'NAME', 'IN', 'OUT', 'PAR'].includes(k)) return [];
         let kd; try { kd = N.kindOf(demoG(k), 'x'); } catch (e) { return []; } if (kd === '*') kd = 'n';
-        const L = kd === 'n' && (D.ang || k === 'TIME') ? EXT.a : kd === 'v' && DIRK.includes(k) ? EXT.d : EXT[kd] || []; const R = [];
+        const L = kd === 'n' && (D.ang || k === 'TIME') ? EXT.a : kd === 'n' && ['RAD', 'DEG', 'EXP', 'EXP2', 'SINH', 'COSH', 'TAN'].includes(k) ? EXT.b : kd === 'v' && DIRK.includes(k) ? EXT.d : EXT[kd] || []; const R = [];
         L.forEach((q, i) => { let r; try { r = N.parse(q[2].replace('XX', k)); } catch (e) { return; } const pre = 'e' + i + '_', ids = [], steps = [], sid = [], vals = [];
             r.n.forEach(m => { const d = defOf(m.t), x = { id: pre + m.id, t: m.t, i: m.i.map(z => z && pre + z), p: m.p.length ? m.p.slice() : d ? d.ps.map(z => z[1]) : [] };
                 if (m.t === k && !m.i.length) { x.i = []; const dm = []; D.ins.forEach((z, j) => { const s = (D.demo && D.demo[j]) || z[3] || ''; if (!s) { x.i.push(null); return; } const r2 = N.parse(s); r2.n.forEach(m2 => { const d2 = defOf(m2.t); if (!['GOM', 'NUM', 'UV'].includes(m2.t) && dm.length < 9) dm.push([pre + 'd' + j + m2.id, m2.t]); g.n.push({ id: pre + 'd' + j + m2.id, t: m2.t, i: m2.i.map(z2 => z2 && pre + 'd' + j + z2), p: m2.p.length ? m2.p.slice() : d2 ? d2.ps.map(z2 => z2[1]) : [] }); }); x.i.push(pre + 'd' + j + r2.out); }); if (dm.length <= 3) dm.forEach(z => { ids.push(z[0]); sid.push(z[0]); steps.push(z[1]); vals.push(null); }); }
