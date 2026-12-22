@@ -56,10 +56,11 @@
         m.onclick = e => { const b = e.target.closest('[data-pd]'); if (!b) return; m.remove(); if (bar) bar.style.display = ''; act(b.dataset.pd); };
         return m;
     }
+    /* 고르는 창 : 위 긴 글 · 카드 설명은 지웠어요 (도련 12-22 '설명이 많아 · 다 지워') */
     function tourPick(o) {                        // 고르는 창 · o = { id, sub, cards: [{ view (글 · 그림 요소), name, tags: [[칸, 이름]], tip, no }], pick(i) }
         const old = document.getElementById(o.id); if (old) old.remove();
         const m = document.createElement('div'); m.id = o.id; m.className = 'pt-pick';
-        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>🎓 예시 보기<em>${o.sub}</em></h3><div class="pt-cards">${o.cards.map((c, i) => `<button type="button" class="pt-card${c.no ? ' no' : ''}" data-ex="${i}"><span class="pt-view">${typeof c.view === 'string' ? c.view : ''}</span><b>${c.name}</b><span class="pt-tags">${c.tags.map(([k, n]) => `<em class="pt-tg ${k}">${n}</em>`).join('')}</span><small class="pt-tip">${c.tip}</small></button>`).join('')}</div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
+        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>🎓 예시 보기</h3><div class="pt-cards">${o.cards.map((c, i) => `<button type="button" class="pt-card${c.no ? ' no' : ''}" data-ex="${i}"><span class="pt-view">${typeof c.view === 'string' ? c.view : ''}</span><b>${c.name}</b><span class="pt-tags">${c.tags.map(([k, n]) => `<em class="pt-tg ${k}">${n}</em>`).join('')}</span></button>`).join('')}</div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
         o.cards.forEach((c, i) => { if (c.view && typeof c.view !== 'string') m.querySelector(`[data-ex="${i}"] .pt-view`).append(c.view); });
         document.body.appendChild(m);
         m.onclick = e => { if (e.target === m || e.target.closest('[data-pp="x"]')) { m.remove(); return; } const c = e.target.closest('[data-ex]'); if (!c) return; if (o.pick(+c.dataset.ex) !== false) m.remove(); };
