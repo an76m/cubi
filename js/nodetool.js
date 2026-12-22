@@ -22,7 +22,7 @@
     };
     let T = null;
     const kindOf = id => NF().kindOf(T.g, id), defOf = k => NF().defOf(k), nm = n => n.t === 'OUT' ? '종이 (결과)' : n.t === 'GOM' && n.id === 'g' ? '내 그림' : (defOf(n.t) || {}).n || n.t;
-    const H0 = n => 26 + th(n) + 6 + (defOf(n.t) ? defOf(n.t).ins.length : 1) * ROW + ((defOf(n.t) || {}).ps || []).length * 30 + 6;
+    const H0 = n => 26 + th(n) + 6 + (n.t === 'OUT' ? 0 : 15) + (defOf(n.t) ? defOf(n.t).ins.length : 1) * ROW + ((defOf(n.t) || {}).ps || []).length * 30 + 6;
     /* ---- 열기 ---- */
     window.nodeToolOpen = function (o) {
         o = o || {}; const h = H(); if (!h || !NF()) return; const L = h.layer(); if (!L) { h.say('🖌️ 먼저 종이에 그림을 그려 주세요'); return; }
@@ -92,7 +92,7 @@
     /* ---- 그리기 (판) ---- */
     function draw(only) {
         if (!T) return; const N = NF(), g = T.g, live = N.deps(g, 'out'); live.add('out');
-        const pin = (n, j) => [n.x, n.y + 26 + th(n) + 6 + j * ROW + ROW / 2], pout = n => [n.x + cw(n) + (n.t === 'OUT' ? 0 : 10), n.y + 13];
+        const pin = (n, j) => [n.x, n.y + 26 + th(n) + 6 + (n.t === 'OUT' ? 0 : 15) + j * ROW + ROW / 2], pout = n => [n.x + cw(n) + (n.t === 'OUT' ? 0 : 10), n.y + 13];
         const cv = (a, c) => { const k = Math.max(40, Math.abs(c[0] - a[0]) * .45); return `M${a[0]} ${a[1]}C${a[0] + k} ${a[1]} ${c[0] - k} ${c[1]} ${c[0]} ${c[1]}`; };
         let W = ''; g.n.forEach(n => n.i.forEach((s, j) => { const m = byId(s); if (!m) return; const f = T.fl.includes(n.id + ':' + j), col = KC[kindOf(m.id)] ? KC[kindOf(m.id)][0] : '#888', d = cv(pout(m), pin(n, j)); if (f) W += `<path d="${d}" class="fl"/>`; W += `<path d="${d}" style="stroke:${col};stroke-width:${f ? 4 : 2.5};opacity:${live.has(n.id) ? 1 : .45}"/>`; }));
         T.w.querySelector('.nf-wire').innerHTML = W; if (only) return;
@@ -106,7 +106,7 @@
         let fitc = ''; const N2 = NF();
         if (T.slot && n.id !== T.slot.id && n.t !== 'OUT') { const H = byId(T.slot.id), q = H && defOf(H.t).ins[T.slot.j]; if (q && N2.fits(k === '*' ? 'n' : k, q[1]) && !(q[1] !== 'c' && k === 'c') && !N2.deps(T.g, n.id).has(T.slot.id)) fitc = ' fit'; }
         if (T.from && n.id !== T.from && n.t !== 'OUT' && n.id !== 'g') { const fk = kindOf(T.from), f2 = fk === '*' ? 'n' : fk; if (D.ins.some((q, j) => !n.i[j] && N2.fits(f2, q[1]) && !(f2 === 'c' && q[1] !== 'c' && q[1] !== '*')) && !N2.deps(T.g, T.from).has(n.id)) fitc = ' fit'; }
-        return `<div class="nf-card${on ? '' : ' off'}${T.sel === n.id ? ' sel' : ''}${fitc}${T.from === n.id ? ' from' : ''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${cw(n)}px;border-color:${c[0]}"><div class="nf-h" data-mv="${n.id}" style="background:${c[1]};color:${c[2]}">${n.s ? `<i>${n.s}</i>` : ''}<b>${esc(nm(n))}</b>${D.base && !fx || D.src ? `<button type="button" class="nf-q" data-help="${n.t}" aria-label="그림으로 보기">?</button>` : ''}${fx ? '' : `<button type="button" class="nf-x" data-del="${n.id}" aria-label="${esc(nm(n))} 빼기">×</button>`}</div>${n.t === 'OUT' ? `<canvas class="nf-out" width="560" height="540" role="img" aria-label="필터를 입힌 결과"></canvas>` : `<canvas data-v="${n.id}" width="104" height="${Math.round(TH * 1.5)}" aria-hidden="true"></canvas>`}${on ? '' : '<em class="nf-off">아직 결과에 안 이어졌어요</em>'}${n.t === 'OUT' ? '' : `<span class="nf-po" data-out="${n.id}" role="button" aria-label="${esc(nm(n))} 다음에 올 카드 고르기" style="background:${c[0]}"></span>`}${ins}${ps}</div>`;
+        return `<div class="nf-card${on ? '' : ' off'}${T.sel === n.id ? ' sel' : ''}${fitc}${T.from === n.id ? ' from' : ''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${cw(n)}px;border-color:${c[0]}"><div class="nf-h" data-mv="${n.id}" style="background:${c[1]};color:${c[2]}">${n.s ? `<i>${n.s}</i>` : ''}<b>${esc(nm(n))}</b>${D.base && !fx || D.src ? `<button type="button" class="nf-q" data-help="${n.t}" aria-label="그림으로 보기">?</button>` : ''}${fx ? '' : `<button type="button" class="nf-x" data-del="${n.id}" aria-label="${esc(nm(n))} 빼기">×</button>`}</div>${n.t === 'OUT' ? `<canvas class="nf-out" width="560" height="540" role="img" aria-label="필터를 입힌 결과"></canvas>` : `<canvas data-v="${n.id}" width="104" height="${Math.round(TH * 1.5)}" aria-hidden="true"></canvas>`}${n.t === 'OUT' ? '' : k !== 'c' && n.id !== 'g' ? `<em class="nf-val" data-val="${n.id}"></em>` : '<em class="nf-val"></em>'}${on ? '' : '<em class="nf-off">아직 결과에 안 이어졌어요</em>'}${n.t === 'OUT' ? '' : `<span class="nf-po" data-out="${n.id}" role="button" aria-label="${esc(nm(n))} 다음에 올 카드 고르기" style="background:${c[0]}"></span>`}${ins}${ps}</div>`;
     }
     /* ---- 손 ---- */
     function wire(w) {
@@ -163,7 +163,7 @@
         const h = H(), box = h.box(T ? T.L : h.layer()); if (!box) return null; const wh = h.wh();
         return EnvFx.run(src, { k: key, g, a: a == null ? 75 : a, b: 0, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr: viewOf(box), W, H: Hh, box, same: true, page: null, q: 2, at0 }, gg);
     }
-    const seen = (c, box) => { const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; };
+    const seen = (c, box) => { const r = c.getBoundingClientRect(); return (r.width > 0 || r.height > 0) && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; };
     /* jobs = [{ c 캔버스, key, g 그래프, st 지문 }] → 다시 그릴 것만 큰 판에 모아 한 번에 */
     function batch(jobs, src, t, area) {
         const A = atlas(), n = Math.floor(AT.S / AT.C), todo = [];
@@ -172,6 +172,16 @@
             if (A) r = frame(src, j.key, j.g, W, Hh, t, null, at0, A); else r = frame(src, j.key, j.g, j.c.width, j.c.height, t);
             const x = j.c.getContext('2d'); x.clearRect(0, 0, j.c.width, j.c.height); if (r) { if (A) x.drawImage(A.cv, at0[0], AT.S - at0[1] - Hh, W, Hh, 0, 0, j.c.width, j.c.height); else x.drawImage(r, 0, 0, j.c.width, j.c.height); j.c._st = j.st; } });
     }
+    /* 🔢 숫자도 같이 (도련 12-22 '그림만 있으니 헷갈려 · 그림 밑에 숫자 변화도') : 그 카드 값을 그림 가운데 한 점에서 GPU 로 셈 → 한 줄 띠로 한 번에 읽어요 */
+    const fmt = (x, kk) => { if (!isFinite(x)) return ''; const r = Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2); return kk === 'k' || kk === 'a' ? `${r} (${Math.round(((x * 180 / Math.PI) % 360 + 360) % 360)}°)` : r.replace(/^-0\.00$/, '0.00'); };
+    function probe(list, src, t) {
+        const A = atlas(); if (!A || !list.length) return; const N = NF(), todo = [];
+        list.forEach(p => { const K = EnvFx.kind(p.key0), mv = !!(K && K.mv); if (!mv && p.el._st === p.st) return; todo.push(p); });
+        const R = []; let x = 0; todo.slice(0, 40).forEach(p => { const cs = p.v ? [0, 1] : [0]; const ks = cs.map(c => N.reg(p.g, { id: p.id, k: 'p' + c })); if (ks.some(k => !k)) return; ks.forEach((k, ci) => { frame(src, k, p.g, 1, 1, t, null, [x + ci, AT.S - 1], A); }); R.push([p, x, cs.length]); x += cs.length; });
+        if (!x) return; const gl = A.gl, buf = new Uint8Array(x * 4); gl.readPixels(0, AT.S - 1, x, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        const dec = i => (buf[i * 4] * 65536 + buf[i * 4 + 1] * 256 + buf[i * 4 + 2]) / 16777215 * 512 - 256;
+        R.forEach(([p, x0, n]) => { const a = dec(x0); p.el.textContent = n === 2 ? `(${fmt(a)}, ${fmt(dec(x0 + 1))})` : (p.lab || '') + fmt(a, p.kk); p.el._st = p.st; });
+    }
     function loop() {
         if (!T) return; T.raf = requestAnimationFrame(loop); const now = performance.now(); if (now - (T.last || 0) < 1000 / FPS) return; T.last = now;
         const h = H(); if (!h || !h.on()) { close(); return; } if (idle() || document.hidden) return; const N = NF(), t = (now / 1000) % 1, src = h.img(T.L), ver = JSON.stringify(T.g.n.map(n => [n.i, n.p]));
@@ -179,7 +189,9 @@
         const vk = (g, id, big) => { const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } if (k2 === 'v' && N.dirOf(g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(g.n, id)) return 'o'; return k2; };
         const bd = T.w.querySelector('.nf-board').getBoundingClientRect();
         batch([...T.w.querySelectorAll('canvas[data-v]')].map(c => { const id = c.dataset.v, kk = id === 'out' ? 'c' : vk(T.g, id); return { c, g: T.g, key: N.reg(T.g, { id, k: kk }), st: ver + kk }; }), src, t, bd);
+        probe([...T.w.querySelectorAll('[data-val]')].filter(e => seen(e, bd)).map(e => { const id = e.dataset.val, kk = vk(T.g, id), kd = N.kindOf(T.g, id); return { el: e, g: T.g, id, kk, v: kd === 'v', lab: N.uni(T.g, id) ? '' : '가운데 ', key0: N.reg(T.g, { id, k: kk }), st: ver }; }), src, t);
         const hp = document.getElementById('nfHelp'), top = T.help[T.help.length - 1];
+        if (hp && top && top.g) probe([...hp.querySelectorAll('[data-pval]')].filter(e => seen(e, hp.getBoundingClientRect())).map(e => { const id = e.dataset.pval, kk = e.dataset.k; return { el: e, g: top.g, id, kk, v: kk === 'v' || kk === 'd' || kk === 'o', lab: kk === 'u' || kk === 'k' ? '' : '가운데 ', key0: N.reg(top.g, { id, k: kk }), st: top.k + kk }; }), src, t);
         if (hp && top && top.g) batch([...hp.querySelectorAll('canvas[data-pv]')].map(c => ({ c, g: top.g, key: N.reg(top.g, { id: c.dataset.pv, k: c.dataset.k }), st: top.k + c.dataset.k })), src, t, hp.getBoundingClientRect());
     }
     /* ---- ? 그림 창 (보기만 · 부품 = 안쪽 노드 · 안쪽 부품을 누르면 더 안으로) ---- */
@@ -208,7 +220,7 @@
         const N = NF(), back = T.help.length > 1 ? '<button type="button" data-hb="1" class="nf-hb">‹ 뒤로</button>' : '', path = T.help.map(h => esc(h.k[0] === '#' ? '설명' : (defOf(h.k) || {}).n)).join(' › ');
         if (top.k[0] === '#') { const L = top.k[1] === 'a' ? N.INFO : N.INFO3, x = L[+top.k.slice(2)]; w.innerHTML = `<div class="nf-hw"><div class="nf-hh">${back}<b>${esc(x[0])}</b><code>${esc(x[1])}</code><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><p class="nf-h1">${esc(x[2])}</p><p class="nf-h2">노드로 놓지는 않아요 · 셰이더를 쓰는 약속이에요</p></div>`; return; }
         const D = defOf(top.k); if (!D) return; if (!top.g) top.g = demoG(top.k);
-        const pv = (id, kk, cls) => `<canvas data-pv="${id}" data-k="${kk}" class="${cls || ''}" width="120" height="120" aria-hidden="true"></canvas>`;
+        const pv = (id, kk, cls) => `<canvas data-pv="${id}" data-k="${kk}" class="${cls || ''}" width="120" height="120" aria-hidden="true"></canvas>${kk !== 'c' ? `<em class="nf-val" data-pval="${id}" data-k="${kk}"></em>` : ''}`;
         const vkTop = id => { const kk = N.kindOf(top.g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' && N.uni(top.g, id)) return N.angOf(top.g, id) ? 'k' : 'u'; if (k2 === 'n') return 'nc'; if (k2 === 'v' && N.dirOf(top.g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(top.g.n, id)) return 'o'; return k2; };
         let body = '';
         if (D.base) {
