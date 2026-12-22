@@ -1814,7 +1814,16 @@ function trStart(ex) { if (!TR.on) { TR.keep = { snap: lastSnap, hist: S.hist, f
 function trRestart() { const ex = TR.ex; if (!ex) return; const d = TB('#trDone'); if (d) d.remove(); TR.pause = false; const b = TB('#trBar [data-tr="play"]'); if (b) b.textContent = '⏸'; trFresh(); trPlay(ex); }
 function trFinish() { TR.run++; const d = TB('#trDone'); if (d) d.remove(); const w = TB('#trWrap'); if (w) w.remove(); const tb = TB('#trBar'); if (tb) tb.remove(); if (!TR.on) return; TR.on = false; drag = null; S.recLive = null;
   if (window.ppMoTour) ppMoTour.end(); const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
-function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
+/* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게') : 고르는 창은 그림판 js/padtour.js 하나 · 여기는 카드만 (trCards) */
+function trOpen() { if (window.padTour) { padTour.open(); return; } trOpen0(); }
+function trCards() {
+  const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);
+    return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });
+  const run = m => { const t0 = performance.now(), tick = now => { if (!m.isConnected) return; const keep = S.P;
+    try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  return { cards, run };
+}
+function trOpen0() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리보기 · 쓴 것 · 어떻게)
   const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);   // 🎞 미리보기 = 움직여요 (도련 12-14) · 창이 닫히면 멈춰요
     return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });
   const m = PaperView.tourPick({ id: 'trPick', sub: '예시를 누르면 마우스가 움직이며 만들어요 · 지금 작업은 그대로 두고 연습 종이에서', cards, pick: i => { trStart(TOURS[i]); } });   // 🎓 고르는 창 = 그림판과 한 벌
@@ -1822,7 +1831,7 @@ function trOpen() {   // 고르는 창 (카드 = 그 예시의 한 장면 미리
     try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
-window.fxTour = { open: trOpen, start: i => trStart(TOURS[i]), finish: trFinish, TOURS, get state() { return { on: TR.on, i: TR.i, n: TR.ex ? TR.ex.s.length : 0, done: TR.done, err: TR.err }; }, set fast(v) { TR.fast = !!v; } };
+window.fxTour = { open: trOpen, cards: trCards, start: i => trStart(TOURS[i]), finish: trFinish, TOURS, get state() { return { on: TR.on, i: TR.i, n: TR.ex ? TR.ex.s.length : 0, done: TR.done, err: TR.err }; }, set fast(v) { TR.fast = !!v; } };
 
 // ════════ 18. 예시 뜯어보기 = 🎓 예시 구경하기가 만든 결과 그대로 (도련 12-14 '구경하기가 뜯어보기를 똑같이') · 만드는 법 = tour.js TOURS · 고치면 tests 의 gen_ex.py 로 다시 뽑아요
 const EX_DATA = {

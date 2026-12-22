@@ -615,11 +615,15 @@
         document.body.appendChild(m); m.onclick = e => { if (e.target === m || e.target.closest('button')) m.remove(); };
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
+    /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
     function open() {
-        const cur = nowKind(), md = window.ppTourHook && ppTourHook.mode, grp = md === 'shp' || md === 'pat' ? md : null, shp = !!grp, L = TOUR.filter(x => grp ? x.g === grp : x.g !== 'shp' && x.g !== 'pat');   // 💠 모양 · 🔲 패턴 모드 = 그 예시만   // 💠 모양 모드 = 모양 예시만 · 다른 모드 = 모양 빼고 (도련 12-20 '모션처럼 따로')
-        PaperView.tourPick({ id: 'ptPick', sub: `${grp ? GN[grp] + ' 예시 · ' : ''}예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,   // 🎓 고르는 창 = 모션과 한 벌 (PaperView.tourPick)
-            cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m => [m, UN[m]]), tip: x.d, no: !canRun(x) })),   // 🏷️ 쓴 것 + 💡 어떻게 (도련 11-23 · 1444)
-            pick: i => { const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } });
+        const H = window.ppTourHook; const go = () => {
+            const cur = nowKind(), L = TOUR.filter(x => x.g === 'shp' || x.g === 'pat'), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards : [];
+            const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
+                cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
+                pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
+            if (MC) MC.run(m); };
+        if (H && H.moReady) H.moReady().then(go, go); else go();
     }
     window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
 })();

@@ -869,3 +869,5 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-gd li { padding: 3px 10px; border-radius: 999px; background: #f5eef2; color: #8d7380; }
 .nf-gd li.ok { background: #e6f5ea; color: #3c7a4e; }
 .nf-gd li.now { background: #fde7f0; color: #b03a6e; font-weight: 800; box-shadow: 0 0 0 2px #f4a6c6; }
+/* 🧩 CSS · 🌀 SVG = 레거시 · 사용자에게 안 보여요 (도련 12-22) */
+.pp-mode [data-m="css"], .pp-mode [data-m="svg"], .pp-mode [data-mfold], .pp-lyb [data-l="css"], .pp-lyb [data-l="svg"] { display: none !important; }
