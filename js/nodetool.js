@@ -246,7 +246,7 @@
         const N = NF(), h = H(), st = steps(k); if (!N || !st || !h) return; const old = document.getElementById('nfFlt'); if (old) old.remove(); if (FV) cancelAnimationFrame(FV.raf);
         const C = st.cards, lv = {}, byC = {}; C.forEach(c => { byC[c.id] = c; lv[c.id] = Math.max(0, ...c.i.map(x => (lv[x] || 0) + 1)); if (c.m.length && !c.i.length) lv[c.id] = Math.max(lv[c.id], 1); });
         const mats = [...new Set(C.flatMap(c => c.m))].filter(m => MAT[m]); const cols = {}; C.forEach(c => { (cols[lv[c.id]] = cols[lv[c.id]] || []).push(c); });
-        const CWv = 150, RH = 214, pos = {}; mats.forEach((m, r) => { pos['m_' + m] = [16, 16 + r * 150]; }); const X0 = mats.length ? 16 + CWv + 40 : 16;
+        const CWv = 150, RH = 240, pos = {}; mats.forEach((m, r) => { pos['m_' + m] = [16, 16 + r * 150]; }); const X0 = mats.length ? 16 + CWv + 40 : 16;
         Object.keys(cols).forEach(c => cols[c].forEach((x, r) => { pos[x.id] = [X0 + (+c) * (CWv + 46), 16 + r * RH]; }));
         const Wd = Math.max(...Object.values(pos).map(p => p[0])) + CWv + 20, Hd = Math.max(...Object.values(pos).map(p => p[1])) + RH + 10;
         let W = ''; const lk = (a, b, col) => { const A = [pos[a][0] + CWv - 2, pos[a][1] + 50], B2 = [pos[b][0] + 2, pos[b][1] + 50]; W += `<path d="M${A[0]} ${A[1]}C${A[0] + 30} ${A[1]} ${B2[0] - 30} ${B2[1]} ${B2[0]} ${B2[1]}" style="stroke:${col}"/>`; };
