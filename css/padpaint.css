@@ -911,3 +911,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-askb button.on { background: #c93d73; border-color: #c93d73; color: #fff; }
 /* 🔘 종류 단추 = 켜기 · 끄기 (처음 = 다 켜짐 · 도련 12-22) */
 .nf-kfb button:not(.on) { opacity: .45; background: #f6f2f4; border-style: dashed; }
+/* 🔘 종류 단추 = 모양만 5 개 (뜻은 위 막대 · 도련 12-22) */
+.nf-kfb { flex-wrap: nowrap; gap: 4px; } .nf-kfb button { flex: 1; justify-content: center; padding: 0; height: 30px; } .nf-kfb button .nf-mk { font-size: 14px; margin: 0; }
