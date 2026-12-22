@@ -80,7 +80,7 @@
     b('PICK', '꺼내기', LF, '.x .y .z .w', '묶음에서 한 칸만 꺼내요 (자리 = 가로 · 세로 / 색 = 빨 · 초 · 파 · 투명)', [['묶음', '*', 'Z']], 'n', [MD('칸', ['가로 · 빨강', '세로 · 초록', '파랑', '투명'])], (I, K) => `int m=int(${K[0]}+.5);vec4 c=${I[0]}(p);return vec4(m==0?c.x:m==1?c.y:m==2?c.z:c.w);`, ['img()']);
     b('INT', '정수로', LF, 'int()', '숫자 종류를 정수로 (소수를 떼요)', I1(), '*', [], f1('trunc(A)'), [UX + '*5.']);
     b('CMP', '비교', LF, 'a > b (bool)', '참이면 1 · 거짓이면 0', I2('Z', 'P0'), 'n', [MD('어떻게', ['가 > 나', '가 < 나', '가 = 나']), SL('나 대신', .5, -2, 2)], (I, K) => `float a=${I[0]}(p).x,q=${I[1]}(p).x;int m=int(${K[0]}+.5);return vec4(m==0?step(q+1e-5,a):m==1?step(a+1e-5,q):step(abs(a-q),.02));`, [UX, 'sin(' + CK + ')*.5+.5'], { pd: 1 });
-    b('IF', '만약', LF, 'if · 조건 ? 가 : 나', '조건이 0.5 보다 크면 맞으면 · 아니면 아니면', [['조건', 'n', 'Z'], ['맞으면', '*', 'O'], ['아니면', '*', 'Z']], '*', [], I => `return ${I[0]}(p).x>.5?${I[1]}(p):${I[2]}(p);`, ['step(.5,' + UY + ')', 'img()', 'rgba(.45,.7,1.,1.)*a(img())'], { fo: 1 });
+    b('IF', '만약', LF, 'if · 조건 ? 가 : 나', '조건이 0.5 보다 큰 곳은 맞으면 · 나머지는 아니면 (줄에서 온 그림)', [['조건', 'n', 'Z'], ['맞으면', '*', 'O'], ['아니면', '*', 'IMG']], '*', [], I => `return ${I[0]}(p).x>.5?${I[1]}(p):${I[2]}(p);`, ['step(.5,' + UY + ')', 'rgba(.45,.7,1.,1.)*a(img())', 'img()'], { pic: 2 });
     b('REP', '반복', LF, 'for (int i … )', '같은 걸 여러 번 읽어서 합쳐요 (흐림 · 빛 · 꼬리)', [['값', '*', 'IMG']], '*', [SL('횟수', 8, 1, 16, 1), SL('퍼짐', .3, 0, 1), MD('방식', ['둥글게', '옆으로', '가운데로'])], (I, K) => `int n=int(${K[0]}+.5),m=int(${K[2]}+.5);float r=${K[1]}*40.;vec4 s=vec4(0.);for(int i=0;i<16;i++){if(i>=n)break;float t=float(i)/float(max(n,1));vec2 o=m==0?vec2(cos(t*6.283185),sin(t*6.283185))*r:m==1?vec2((t-.5)*2.*r,0.):-p*t*${K[1]}*.5;s+=${I[0]}(p+o);}return s/float(max(n,1));`, ['img()']);
     b('MAT', '행렬 돌리기', LF, 'mat2', '자리를 가운데 기준으로 돌려요 (숫자를 네모로 묶어 한 번에)', [['자리', 'v', 'UV'], ['각도', 'n', 'P0']], 'v', [SL('각도 대신', 0, -6.3, 6.3)], I => `vec2 c=${I[0]}(p).xy-.5;float a=${I[1]}(p).x;return vec4(mat2(cos(a),-sin(a),sin(a),cos(a))*c+.5,0.,0.);`, ['', 'sin(' + CK + ')']);
     b('NAME', '이름표 붙이기', LF, 'float 이름 = …;', '값에 이름을 붙여 둬요 (변수)', [['값', '*', 'Z']], '*', [MD('이름', ['가', '나', '다', '라', '마', '바'])], I => `return ${I[0]}(p);`, [CK]);
@@ -265,7 +265,7 @@
         const n = g.n.find(x => x.id === id); if (!n) return 'n'; const D = defOf(n.t); if (!D) return 'n';
         if (n.t === 'GET') { const m = g.n.find(x => x.t === 'NAME' && Math.round(+x.p[0] || 0) === Math.round(+n.p[0] || 0)); return m && m !== n && !(seen && seen.has(m.id)) ? kindOf(g, m.id, new Set([...(seen || []), id])) : '*'; }
         if (D.out !== '*') return D.out; seen = seen || new Set(); if (seen.has(id)) return 'n'; seen.add(id);
-        const j = D.fo ? 1 : D.ins.findIndex(q => q[1] === '*'), s = j >= 0 ? n.i[j] : null; return s ? kindOf(g, s, seen) : '*';
+        const j = D.pic != null ? D.pic : D.fo ? 1 : D.ins.findIndex(q => q[1] === '*'), s = j >= 0 ? n.i[j] : null; return s ? kindOf(g, s, seen) : (D.pic != null ? 'c' : '*');
     }
     const angOf = (g, id, seen) => { const n = g.n.find(x => x.id === id); if (!n) return false; const D = defOf(n.t); if (D && D.ang) return true; if (!['ADD', 'SUB', 'MUL', 'NAME', 'GET'].includes(n.t)) return false; seen = seen || new Set(); if (seen.has(id)) return false; seen.add(id); return n.i.some(s => s && angOf(g, s, seen)); };
     /* 자리마다 같은 값인가 (시계 · 시간 · 숫자처럼) → 작은 그림을 하나로 (도련 12-22 '시안은 심플했는데 만든 건 정신없어') */
@@ -295,10 +295,14 @@
         D.ins.forEach((q, j) => { if (X.i[j] || q[1] === 'c') return; const c = rec.find(n => n.id !== 'g' && n.id !== H.id && !used(g, n.id) && !deps(g, n.id).has(X.id) && exact(kindOf(g, n.id), q[1]) && kindOf(g, n.id) !== 'c'); if (c) { X.i[j] = c.id; L.push({ src: c.id, dst: X.id, j }); } });
         H.i[to.j] = X.id; L.push({ src: X.id, dst: H.id, j: to.j }); return L;
     }
+    function autoFrom(g, X, from) {                                             // 카드 출구를 고르고 놓았어요 → 그 출구를 새 카드의 맞는 칸에 · 나머지는 자동
+        const D = defOf(X.t), fk = kindOf(g, from), f2 = fk === '*' ? 'n' : fk; let j = D.ins.findIndex(q => q[1] !== 'c' && q[1] === f2); if (j < 0) j = D.ins.findIndex(q => q[1] !== 'c' && (q[1] === '*' || fit(f2, q[1]))); if (j < 0 && f2 === 'c') j = D.ins.findIndex(q => q[1] === 'c' || q[1] === '*');
+        const L = []; if (j >= 0) { X.i[j] = from; L.push({ src: from, dst: X.id, j }); } return L.concat(auto(g, X).filter(l => !(l.dst === X.id && l.j === j)));
+    }
     function auto(g, X) {
         const D = defOf(X.t), L = [], rec = g.n.filter(n => n.id !== X.id && n.t !== 'OUT').sort((a, b) => (b.s || 0) - (a.s || 0)), byId = id => g.n.find(n => n.id === id);
         /* 그림을 받는 게 기본인 '아무거나' 카드 (반복 · 변화) = 그림 카드처럼 줄에 끼워요 (도련 12-22 '부품에선 결과에 들어가는데 기본에선 안 돼') */
-        const pk = D.out === '*' && D.ins[0] && D.ins[0][1] === '*' && D.ins[0][2] === 'IMG', ci = pk ? 0 : D.ins.findIndex(q => q[1] === 'c'), pic = (D.out === 'c' || pk) && ci >= 0;
+        const pk = D.pic != null || (D.out === '*' && D.ins[0] && D.ins[0][1] === '*' && D.ins[0][2] === 'IMG'), ci = D.pic != null ? D.pic : pk ? 0 : D.ins.findIndex(q => q[1] === 'c'), pic = (D.out === 'c' || pk) && ci >= 0;
         if (pic) {
             let host = null, hj = -1;
             for (const h of rec) { const H = defOf(h.t); const j = H ? H.ins.findIndex((q, k) => q[1] === 'c' && !h.i[k] && !(H.ins.findIndex(z => z[1] === 'c') === k && H.out === 'c')) : -1; if (j >= 0) { host = h; hj = j; break; } }
@@ -354,5 +358,5 @@
     const HINTK = { c: ['그림', ['GOM', 'solid', 'band']], n: ['숫자 값', ['NUM', 'clock', 'gv', 'UNI']], m: ['어디에 (노란 곳)', ['mc', 'mg', 'me', 'ms']], v: ['자리 · 방향', ['UV', 'VEC2', 'raydir']], '*': ['아무거나', ['NUM', 'clock', 'UV', 'GOM']] };
     const HINT = { REFL: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], REFR: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], NORM: [['방향으로 만들 자리', ['UV', 'VEC2']]], TEX: [['그림', ['GOM']], ['어디서 가져올지 (자리)', ['UV', 'VEC2', 'ADD']]], MAT: [['돌릴 자리', ['UV']], ['각도', ['clock', 'NUM', 'wave']]] };
     const hint = (t, j) => { const D = defOf(t); if (!D || !D.ins[j]) return null; const h = HINT[t] && HINT[t][j]; const q = D.ins[j]; return h ? { t: h[0], r: h[1], k: q[1] } : { t: (HINTK[q[1]] || HINTK['*'])[0], r: (HINTK[q[1]] || HINTK['*'])[1], k: q[1] }; };
-    window.NodeFx = { autoTo, hint, offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
+    window.NodeFx = { autoFrom, fits: (a, b) => exact(a, b) || fit(a, b), exact, autoTo, hint, offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };
 })();

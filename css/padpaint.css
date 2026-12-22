@@ -846,3 +846,10 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-sbh { display: flex; align-items: center; gap: 4px; } .nf-sbh b { flex: 1; color: #8f1f4c; font-size: 12.5px; }
 .nf-sbh button { width: 26px; height: 26px; border: 1px solid #e3cfd8; border-radius: 8px; background: #fff; cursor: pointer; padding: 0; }
 .nf-sbr { color: #8f1f4c; font-size: 12px; margin-top: 2px; }
+.nf-po[data-out] { cursor: pointer; width: 18px; height: 18px; right: -19px; top: 4px; }
+.nf-po[data-out]::after { content: ""; position: absolute; inset: -7px -7px -7px -2px; }
+.nf-card.fit { box-shadow: 0 0 0 4px #ffd84d, 0 0 14px 4px rgba(255, 200, 60, .55); cursor: pointer; animation: nfFit 1s ease-in-out infinite alternate; }
+@keyframes nfFit { to { box-shadow: 0 0 0 4px #ffb020, 0 0 18px 6px rgba(255, 170, 40, .6); } }
+@media (prefers-reduced-motion: reduce) { .nf-card.fit { animation: none; } }
+.nf-card.from { box-shadow: 0 0 0 4px #b02c62; }
+.nf-slotbar .nf-add small { display: block; font-weight: 400; font-size: 10.5px; opacity: .85; }
