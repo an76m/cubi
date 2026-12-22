@@ -99,9 +99,9 @@
             const del0 = t.closest('[data-del]'); if (del0) { e.preventDefault(); del(del0.dataset.del); return; }
             const hp = t.closest('[data-help],[data-info]'); if (hp) { e.preventDefault(); help(hp.dataset.help || ('#' + hp.dataset.info)); return; }
             const pm = t.closest('[data-pm]'); if (pm) { e.preventDefault(); const [id, j, v] = pm.dataset.pm.split(':'), n = byId(id); if (n) { snap(); n.p[+j] = +v; draw(); } return; }
-            const ad = t.closest('[data-add]'); if (ad) { e.preventDefault(); const d0 = { t: ad.dataset.add, x0: e.clientX, y0: e.clientY, mv: false, gh: null };
+            const ad = t.closest('[data-add]'); if (ad) { const d0 = { t: ad.dataset.add, x0: e.clientX, y0: e.clientY, mv: false, gh: null };
                 const mv = v => { if (!d0.mv && Math.hypot(v.clientX - d0.x0, v.clientY - d0.y0) > 6) { d0.mv = true; d0.gh = document.createElement('div'); d0.gh.className = 'nf-ghost'; d0.gh.textContent = ad.textContent; document.body.appendChild(d0.gh); } if (d0.gh) { d0.gh.style.left = v.clientX + 'px'; d0.gh.style.top = v.clientY + 'px'; } };
-                const up = v => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d0.gh) d0.gh.remove(); if (!T) return; if (!d0.mv) { put(d0.t); return; } const b = bxy(v); if (b[2]) put(d0.t, b[0] - CW / 2, b[1] - 14); else say('작업 판 위에 놓아 주세요'); };
+                const up = v => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d0.gh) d0.gh.remove(); if (!T || v.type === 'pointercancel') return; if (!d0.mv) { put(d0.t); return; } const b = bxy(v); if (b[2]) put(d0.t, b[0] - CW / 2, b[1] - 14); else say('작업 판 위에 놓아 주세요'); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
             const mvh = t.closest('[data-mv]'); if (mvh) { e.preventDefault(); const n = byId(mvh.dataset.mv); if (!n) return; T.sel = n.id; const s = bxy(e), o = [n.x, n.y]; let moved = false; const el = mvh.parentElement;
                 const mv = v => { const c = bxy(v); if (!moved) { snap(); moved = true; } n.x = Math.max(0, Math.min(2400 - cw(n), o[0] + c[0] - s[0])); n.y = Math.max(0, Math.min(1560, o[1] + c[1] - s[1])); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; };
@@ -185,13 +185,89 @@
     window.nodeHelpOpen = k => { if (T) help(k); };
     /* 🪞 이미 있는 필터의 원리 = 그 셰이더 글에 들어 있는 밑바닥 · 부품을 그림 카드로 (도련 12-22 '기본 필터도 원리를 알면 좋겠지') · 카드를 누르면 🧩 툴의 ? 그림 창 */
     const ING = [[/\bsin\(/, 'SIN'], [/\bcos\(/, 'COS'], [/\batan\(/, 'ATAN'], [/\bfract\(/, 'FRACT'], [/\bmod\(/, 'MOD'], [/\bfloor\(/, 'FLOOR'], [/\bstep\(/, 'STEP'], [/\bsmoothstep\(/, 'SSTEP'], [/\babs\(/, 'ABS'], [/\bmin\(/, 'MIN'], [/\bmax\(/, 'MAX'], [/\bclamp\(/, 'CLAMP'], [/\bmix\(/, 'MIX'], [/\bpow\(/, 'POW'], [/\bsqrt\(/, 'SQRT'], [/\bexp2?\(/, 'EXP'], [/\blog\(/, 'LOG'], [/\blength\(/, 'LEN'], [/\bdistance\(/, 'DIST'], [/\bdot\(/, 'DOT'], [/\bnormalize\(/, 'NORM'], [/\breflect\(/, 'REFL'], [/\bob\(|\btexture/, 'TEX'], [/\bobb\(|textureLod/, 'TEXL'], [/\bT\b|\bph\b|\bTM\b/, 'TIME'], [/\bsd\(|\bd\b/, 'SD'], [/\bhh\(|\bnn\(/, 'HH'], [/\bfor\s*\(/, 'REP'], [/\?|\bif\s*\(/, 'IF'], [/\bvec2\(/, 'VEC2'], [/\bvec4\(/, 'VEC4'], [/\brot\(/, 'MAT'], [/\bfb\(/, 'cloud'], [/\bvn\(|\bpn\(/, 'vnoise'], [/\bvor\(/, 'cell'], [/\bh1\(|\bh2\(/, 'hash'], [/\bover\(/, 'bnormal'], [/\blum\(/, 'luma'], [/\bstar\(/, 'stars']];
+    /* 🪞 이미 있는 필터 60가지의 원리 (도련 12-22 '기본 필터도 원리를 알면 좋겠지') = 셰이더 글을 한 줄씩 나눠 '단계 노드' 로
+       - 단계 하나 = 이름 붙인 값 하나 (변수) · 그 단계까지만 계산한 모습을 그림으로 (그 줄까지 자른 셰이더 + 보기) · 앞 단계에서 온 선
+       - 단계 안 재료 = 칩 (누르면 🧩 툴의 ? 그림 창 = 밑바닥까지) · 맨 끝 = 결과 (진짜 필터) · 보기만 */
+    const GT = /^(float|vec2|vec3|vec4|int|bool)\s+([\s\S]*)$/;
+    function gsplit(b) {                                                       // 셰이더 글 → 맨 위 줄들 (괄호 안 ; 는 안 나눠요 · for · if 는 덩어리째)
+        const R = []; let i = 0, cur = '';
+        const blk = j => { let d = 0; for (let k = j; k < b.length; k++) { const c = b[k]; if (c === '{' || c === '(') d++; else if (c === '}' || c === ')') { d--; if (d === 0) return k; } } return b.length - 1; };
+        const stmtEnd = j => { let d = 0; for (let k = j; k < b.length; k++) { const c = b[k]; if (c === '(' || c === '{' || c === '[') d++; else if (c === ')' || c === '}' || c === ']') d--; else if (c === ';' && d === 0) return k; } return b.length; };
+        while (i < b.length) {
+            while (i < b.length && /\s/.test(b[i])) i++; if (i >= b.length) break;
+            const kw = /^(for|if)\s*\(/.exec(b.slice(i, i + 5)); if (kw) {
+                let e = blk(i + b.slice(i).indexOf('(')); let k = e + 1; while (/\s/.test(b[k] || '')) k++;
+                k = b[k] === '{' ? blk(k) + 1 : stmtEnd(k) + 1;
+                while (true) { let m = k; while (/\s/.test(b[m] || '')) m++; if (!b.startsWith('else', m)) break; m += 4; while (/\s/.test(b[m] || '')) m++; if (b.startsWith('if', m)) { const e2 = blk(m + b.slice(m).indexOf('(')); m = e2 + 1; while (/\s/.test(b[m] || '')) m++; } k = b[m] === '{' ? blk(m) + 1 : stmtEnd(m) + 1; }
+                R.push(b.slice(i, k).trim()); i = k; continue; }
+            const e = stmtEnd(i); cur = b.slice(i, e).trim(); if (cur) R.push(cur); i = e + 1;
+        }
+        return R;
+    }
+    const topSplit = (x, ch) => { const R = []; let d = 0, s0 = 0; for (let k = 0; k < x.length; k++) { const c = x[k]; if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === ch && d === 0) { R.push(x.slice(s0, k)); s0 = k + 1; } } R.push(x.slice(s0)); return R.map(v => v.trim()); };
+    const idsOf = x => { const r = new Set(); x.replace(/(\.)?\b([A-Za-z_]\w*)\b(\s*\()?/g, (m, dot, id, call) => { if (!dot && !call) r.add(id); return m; }); return r; };
+    const fnsOf = x => { const r = []; x.replace(/\b([A-Za-z_]\w*)\s*\(/g, (m, id) => { if (!r.includes(id)) r.push(id); return m; }); return r; };
+    const HELPN = { ob: ['그림 가져오기', 'TEX'], obb: ['흐린 그림 가져오기', 'TEXL'], textureLod: ['흐린 그림 가져오기', 'TEXL'], texture: ['그림 가져오기', 'TEX'], sd: ['거리 지도', 'SD'], hh: ['볼록 지도', 'HH'], gd: ['가장자리 방향', 'SD'], nn: ['볼록한 면', 'HH'], vor: ['셀 (깨진 유리)', 'cell'], fb: ['구름 노이즈', 'cloud'], vn: ['값 노이즈', 'vnoise'], pn: ['줄 노이즈', 'vnoise'], h1: ['제멋대로 숫자', 'hash'], h2: ['제멋대로 숫자', 'hash'], pal: ['무지개 색', 'COLC'], spec: ['무지개 색', 'COLC'], over: ['겹치기', 'bnormal'], rot: ['돌리기 (행렬)', 'MAT'], lum: ['밝기', 'luma'], star: ['별', 'stars'], edge: ['둘레 흐림', 'SSTEP'], caus: ['물빛 무늬', 'SIN'], env: ['반사 무늬', 'SIN'], cell: ['칸 나누기', 'FLOOR'], ink: ['잉크 (어두운 곳)', 'SSTEP'], hill: ['언덕 모양', 'vnoise'], sky: ['하늘 색', 'MIX'], land: ['땅 색', 'MIX'], sin: ['왕복 (사인)', 'SIN'], cos: ['늦은 왕복 (코사인)', 'COS'], tan: ['치솟기', 'TAN'], atan: ['방향 (아크탄젠트)', 'ATAN'], fract: ['톱니', 'FRACT'], mod: ['되풀이', 'MOD'], floor: ['계단 내림', 'FLOOR'], ceil: ['계단 올림', 'CEIL'], step: ['스위치', 'STEP'], smoothstep: ['부드러운 스위치', 'SSTEP'], abs: ['접기', 'ABS'], sign: ['부호', 'SIGN'], min: ['작은 쪽', 'MIN'], max: ['큰 쪽', 'MAX'], clamp: ['범위 자르기', 'CLAMP'], mix: ['섞기', 'MIX'], pow: ['휘기', 'POW'], sqrt: ['제곱근', 'SQRT'], exp: ['확 커지기', 'EXP'], exp2: ['2의 거듭제곱', 'EXP2'], log: ['천천히 (로그)', 'LOG'], length: ['길이', 'LEN'], distance: ['두 점 거리', 'DIST'], dot: ['방향 맞춤 (내적)', 'DOT'], normalize: ['길이 1로', 'NORM'], reflect: ['반사', 'REFL'], refract: ['굴절', 'REFR'], vec2: ['자리 묶기', 'VEC2'], vec3: ['색 묶기', 'VEC4'], vec4: ['색 묶기', 'VEC4'], float: ['숫자로', 'INT'], int: ['정수로', 'INT'] };
+    const MAT = { p: ['자리', 'UV', 'v'], v: ['자리', 'UV', 'v'], me: ['내 그림', 'GOM', 'c'], C: ['내 그림 색', 'GOM', 'c'], A: ['내 그림 투명', 'GOM', 'n'], d: ['거리 지도', 'SD', 'n'], T: ['시간', 'TIME', 'n'], ph: ['시간 (한 바퀴 각도)', 'TIME', 'n'], TM: ['시간', 'TIME', 'n'], Q: ['물결 촘촘', 'UNI', 'n'], A0: 0 };
+    const opName = x => { x = x.trim(); const m = /^([A-Za-z_]\w*)\s*\(/.exec(x); if (m && HELPN[m[1]]) { let d = 0, k = x.indexOf('('); for (; k < x.length; k++) { if (x[k] === '(') d++; else if (x[k] === ')') { d--; if (!d) break; } } if (k >= x.length - 1) return HELPN[m[1]][0]; }
+        const tops = topSplit(x, '?'); if (tops.length > 1) return '만약 (조건 ? 가 : 나)'; for (const [o, n] of [['+', '더하기'], ['-', '빼기'], ['*', '곱하기'], ['/', '나누기']]) { let d = 0; for (let k = 1; k < x.length; k++) { const c = x[k]; if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === o && d === 0 && !/[eE(,]/.test(x[k - 1])) return n; } } return m && HELPN[m[1]] ? HELPN[m[1]][0] : /^[\d.]/.test(x) ? '숫자' : '값 넣기'; };
+    /* 필터 하나 → 단계들 { cards: [{ id, nm, sub, ty, v 볼 변수, i 앞 단계, f 재료 }], pre 자른 셰이더 만들기 } */
+    function steps(k) {
+        const K = EnvFx.KINDS[k]; if (!K) return null; let body, mk;
+        const TY = { p: 'vec2', me: 'vec4', A: 'float', C: 'vec3', d: 'float' };
+        if (K.gl) { body = K.gl; mk = (pre, v) => ({ gl: pre + `return VV(${v});`, pre: VVS }); }
+        else {
+            const F = EnvFx.fs().replace(/@M/g, K.k).replace(/@S/g, 0), m0 = F.indexOf('void main(){'), mainB = F.slice(m0 + 12), br = new RegExp('if\\(M==' + K.k + '(\\|\\|M==\\d)?\\)\\{|if\\(M==\\d\\|\\|M==' + K.k + '\\)\\{').exec(mainB);
+            let bi, be; if (br) { bi = br.index + br[0].length; } else { let q = mainB.lastIndexOf('if(M=='); q = mainB.indexOf('{', q); let d2 = 1; for (q = q + 1; q < mainB.length && d2; q++) { if (mainB[q] === '{') d2++; else if (mainB[q] === '}') d2--; } bi = mainB.indexOf('else{', q) + 5; }
+            let dd = 1; for (be = bi; be < mainB.length && dd; be++) { if (mainB[be] === '{') dd++; else if (mainB[be] === '}') dd--; } body = mainB.slice(bi, be - 1);
+            const pre0 = mainB.slice(0, mainB.indexOf('if(M==1'));
+            gsplit(pre0).forEach(s => { const g = GT.exec(s); if (g) topSplit(g[2], ',').forEach(x => { TY[x.split('=')[0].trim()] = g[1]; }); });
+            mk = (pre, v) => ({ fs: F.slice(0, m0) + VVS + '\nvoid main(){' + pre0 + pre + `o=VV(${v});}`, ln: K.ln, sun: K.sun, mv: K.mv });
+            Object.assign(MAT, { L: ['물 높이', 'UNI', 'n'], D: ['서 있는 자리', 'UV', 'v'], O: ['가운데', 'UV', 'v'], H: ['키', 'UNI', 'n'], hz: ['지평선', 'UNI', 'n'], dn: ['물 깊이', 'SD', 'n'], B: ['흐림', 'UNI', 'n'], SUN: ['해 자리', 'UV', 'v'] });
+        }
+        const S = gsplit(body), cards = [], last = {}; let n = 0;
+        const dep = x => [...idsOf(x)].filter(id => last[id] != null).map(id => last[id]).filter((v, i, a) => a.indexOf(v) === i);
+        const mats = x => [...idsOf(x)].filter(id => last[id] == null && MAT[id]).filter((v, i, a) => a.indexOf(v) === i);
+        S.forEach((s, si) => {
+            const pre = S.slice(0, si + 1).join(';') + ';', g = GT.exec(s), ret = /^return\s+([\s\S]*)$/.exec(s), fo = /^(for|if)\b/.exec(s);
+            if (ret) { cards.push({ id: 'c' + (n++), nm: '결과', sub: '종이에 보이는 색', ty: 'vec4', fin: 1, i: dep(ret[1]), m: mats(ret[1]), f: fnsOf(ret[1]) }); return; }
+            if (g) { topSplit(g[2], ',').forEach(dcl => { const e = dcl.indexOf('='), nm = dcl.slice(0, e < 0 ? dcl.length : e).trim(), ex = e < 0 ? '' : dcl.slice(e + 1); TY[nm] = g[1]; const c = { id: 'c' + (n++), nm: opName(ex), sub: nm, ty: g[1], v: nm, i: dep(ex), m: mats(ex), f: fnsOf(ex), mk: mk(pre, nm) }; cards.push(c); last[nm] = c.id; }); return; }
+            const as = /^([A-Za-z_]\w*)(\.[xyzwrgba]+)?\s*([+\-*/]?=)(?!=)\s*([\s\S]*)$/.exec(s);
+            if (as && TY[as[1]]) { const c = { id: 'c' + (n++), nm: (as[3] === '=' ? '' : { '+=': '더하기 · ', '-=': '빼기 · ', '*=': '곱하기 · ', '/=': '나누기 · ' }[as[3]]) + opName(as[4]), sub: as[1] + (as[2] || '') + ' 바꾸기', ty: TY[as[1]], v: as[1], i: dep(as[4] + (as[3] !== '=' || as[2] ? ' ' + as[1] : '')), m: mats(as[4]), f: fnsOf(as[4]), mk: mk(pre, as[1]) }; cards.push(c); last[as[1]] = c.id; return; }
+            if (fo) { const out = []; s.replace(/\b([A-Za-z_]\w*)(\.[xyzwrgba]+)?\s*([+\-*/]?=)(?!=)/g, (m0, id) => { if (TY[id] && !out.includes(id) && last[id] != null) out.push(id); return m0; }); const isF = fo[1] === 'for', nl = isF ? (/<\s*(\d+)/.exec(s) || [])[1] : '';
+                const c = { id: 'c' + (n++), nm: isF ? `반복 (for)${nl ? ' · ' + nl + '번' : ''}` : '만약 (if)', sub: out.length ? out.join(' · ') + ' 바꾸기' : '', ty: out.length ? TY[out[0]] : '', v: out[0] || '', i: dep(s), m: mats(s), f: fnsOf(s).filter(x => x !== 'for' && x !== 'if'), mk: out.length ? mk(pre, out[0]) : null, base: isF ? 'REP' : 'IF' }; cards.push(c); out.forEach(id => { last[id] = c.id; }); }
+        });
+        if (!cards.some(c => c.fin)) cards.push({ id: 'c' + (n++), nm: '결과', sub: '종이에 보이는 색', ty: 'vec4', fin: 1, i: Object.values(last).filter((v, i, a) => a.indexOf(v) === i).slice(-2), m: [], f: [] });
+        return { K, cards };
+    }
+    const VVS = 'vec4 VV(float x){vec3 b=vec3(1.,.98,.99);vec3 c=x>=0.?mix(b,vec3(.92,.38,.62),clamp(x,0.,1.)):mix(b,vec3(.38,.52,.92),clamp(-x,0.,1.));float w=max(fwidth(x)*24.,1e-4),s=exp2(ceil(log2(w))),f=abs(fract(x/s+.5)-.5)*s/max(fwidth(x),1e-5);c=mix(vec3(.3,.2,.4),c,smoothstep(.0,1.2,f)*.6+.4);return vec4(c,1.);}vec4 VV(int i){return VV(float(i));}vec4 VV(bool b){return VV(b?1.:0.);}vec4 VV(vec2 u){vec2 g=abs(fract(u/40.)-.5);float l=smoothstep(.42,.48,max(g.x,g.y));vec3 c=vec3(.6+.35*sin(u.x*.01),.62,.6+.35*sin(u.y*.01));return vec4(mix(c,vec3(.3,.2,.5),l),1.);}vec4 VV(vec3 c){return vec4(clamp(c,0.,1.),1.);}vec4 VV(vec4 c){c=clamp(c,0.,1.);return vec4(min(c.rgb,c.aaa)+vec3(.98,.95,.96)*(1.-c.a),1.);}\n';
+    let FV = null, FVN = 0;
     window.nodeFltHelp = function (k) {
-        const N = NF(), K = EnvFx.KINDS[k], s = EnvFx.src ? EnvFx.src(k) : ''; if (!N || !K || !s) return; const old = document.getElementById('nfFlt'); if (old) old.remove();
-        const L = ING.filter(x => x[0].test(s) && !(x[1] === 'SD' && !K.gl && !/\bsd\(/.test(s))).map(x => x[1]).filter((v, i, a) => a.indexOf(v) === i && N.defOf(v)), base = L.filter(v => N.B[v]), part = L.filter(v => N.P[v]);
-        const chip = v => { const d = N.defOf(v), kk = d.out === '*' ? 'a' : d.out; return `<button type="button" class="nf-fc k-${kk}" data-fq="${v}"><b>${esc(d.n)}</b><small>${esc(d.base ? d.gn : '만든 부품')}</small><span>${esc(d.d)}</span></button>`; };
+        const N = NF(), h = H(), st = steps(k); if (!N || !st || !h) return; const old = document.getElementById('nfFlt'); if (old) old.remove(); if (FV) cancelAnimationFrame(FV.raf);
+        const C = st.cards, lv = {}, byC = {}; C.forEach(c => { byC[c.id] = c; lv[c.id] = Math.max(0, ...c.i.map(x => (lv[x] || 0) + 1)); if (c.m.length && !c.i.length) lv[c.id] = Math.max(lv[c.id], 1); });
+        const mats = [...new Set(C.flatMap(c => c.m))].filter(m => MAT[m]); const cols = {}; C.forEach(c => { (cols[lv[c.id]] = cols[lv[c.id]] || []).push(c); });
+        const CWv = 150, RH = 214, pos = {}; mats.forEach((m, r) => { pos['m_' + m] = [16, 16 + r * 150]; }); const X0 = mats.length ? 16 + CWv + 40 : 16;
+        Object.keys(cols).forEach(c => cols[c].forEach((x, r) => { pos[x.id] = [X0 + (+c) * (CWv + 46), 16 + r * RH]; }));
+        const Wd = Math.max(...Object.values(pos).map(p => p[0])) + CWv + 20, Hd = Math.max(...Object.values(pos).map(p => p[1])) + RH + 10;
+        let W = ''; const lk = (a, b, col) => { const A = [pos[a][0] + CWv - 2, pos[a][1] + 50], B2 = [pos[b][0] + 2, pos[b][1] + 50]; W += `<path d="M${A[0]} ${A[1]}C${A[0] + 30} ${A[1]} ${B2[0] - 30} ${B2[1]} ${B2[0]} ${B2[1]}" style="stroke:${col}"/>`; };
+        const kOfTy = ty => ty === 'vec4' || ty === 'vec3' ? 'c' : ty === 'vec2' ? 'v' : 'n';
+        C.forEach(c => { c.i.forEach(x => byC[x] && lk(x, c.id, KC[kOfTy(byC[x].ty)][0])); c.m.forEach(m => pos['m_' + m] && lk('m_' + m, c.id, KC[MAT[m][2]][0])); });
+        const chips = c => c.f.map(f => HELPN[f] ? `<button type="button" class="nf-chip" data-fq="${HELPN[f][1]}">${esc(HELPN[f][0])}</button>` : '').join('') + (c.base ? `<button type="button" class="nf-chip" data-fq="${c.base}">${c.base === 'REP' ? '반복' : '만약'}</button>` : '');
+        const cardH = (c, i) => { const kk = kOfTy(c.ty), col = KC[kk] || KC['*']; return `<div class="nf-hc nf-st${c.fin ? ' out' : ''}" style="left:${pos[c.id][0]}px;top:${pos[c.id][1]}px;width:${CWv}px;border-color:${c.fin ? '#6f4f5c' : col[0]}"><b style="background:${c.fin ? '#fff1f5' : col[1]};color:${c.fin ? '#4d2f3b' : col[2]}">${c.fin ? '' : (i + 1) + '. '}${esc(c.nm)}</b>${c.mk || c.fin ? `<canvas data-fs="${c.id}" width="120" height="120" aria-hidden="true"></canvas>` : '<span class="nf-noimg">(안에서만 쓰는 값)</span>'}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}<div class="nf-chips">${chips(c)}</div></div>`; };
+        const matH = m => { const x = MAT[m], col = KC[x[2]]; return `<div class="nf-hc" style="left:${pos['m_' + m][0]}px;top:${pos['m_' + m][1]}px;width:${CWv}px;border-color:${col[0]}" data-fq="${x[1]}" role="button"><b style="background:${col[1]};color:${col[2]}">${esc(x[0])}</b><canvas data-fm="${m}" width="120" height="120" aria-hidden="true"></canvas><small>바깥 재료 · ${esc(m)}</small></div>`; };
         const w = document.createElement('div'); w.id = 'nfFlt'; w.className = 'nf-help nf-fixed';
-        w.innerHTML = `<div class="nf-hw"><div class="nf-hh"><b>${esc(K.n)}</b><span class="nf-path">이 필터 안에 든 재료</span><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><div class="nf-hbd"><p class="nf-h2">이 필터는 아래 재료를 조립해서 만들었어요 · 카드를 누르면 그림으로 보여요</p>${part.length ? `<p class="nf-h1">🧩 만든 부품</p><div class="nf-fcs">${part.map(chip).join('')}</div>` : ''}<p class="nf-h1">🧱 밑바닥 (WebGL)</p><div class="nf-fcs">${base.map(chip).join('')}</div><p class="nf-h2">🛠 필터 만들기에서 같은 재료로 직접 만들어 볼 수 있어요</p></div></div>`;
+        w.innerHTML = `<div class="nf-hw"><div class="nf-hh"><b>${esc(st.K.n)}</b><span class="nf-path">원리 · 단계 ${C.length - 1}개</span><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><div class="nf-hbd"><p class="nf-h2">셰이더를 한 줄씩 나눈 단계예요 · 그림 = 그 단계까지 계산한 모습 · 칩을 누르면 그 재료를 그림으로 (밑바닥까지)</p><div class="nf-hg" style="width:${Wd}px;height:${Hd}px"><svg width="${Wd}" height="${Hd}">${W}</svg>${mats.map(matH).join('')}${C.map(cardH).join('')}</div><p class="nf-h2">🛠 필터 만들기에서 같은 재료로 직접 만들어 볼 수 있어요</p></div></div>`;
         document.body.appendChild(w);
-        w.addEventListener('pointerdown', e => { const t = e.target; if (t === w || t.closest('[data-hx]')) { e.preventDefault(); w.remove(); return; } const q = t.closest('[data-fq]'); if (q) { e.preventDefault(); if (!T) window.nodeToolOpen(); if (T) { w.remove(); help(q.dataset.fq); } } });
+        w.addEventListener('pointerdown', e => { const t = e.target; if (t === w || t.closest('[data-hx]')) { e.preventDefault(); w.remove(); if (FV) cancelAnimationFrame(FV.raf); FV = null; return; } const q = t.closest('[data-fq]'); if (q) { e.preventDefault(); if (!T) window.nodeToolOpen(); if (T) { w.remove(); if (FV) cancelAnimationFrame(FV.raf); FV = null; help(q.dataset.fq); } } });
+        /* 그림 고리 (단계마다 그 줄까지 자른 셰이더 · 처음 볼 때 한 번 엮어요) */
+        const L = h.layer(); if (!L) return; FV = { k, keys: {}, rr: 0 };
+        const MV = { p: 'UV', v: 'UV', D: 'UV', O: 'UV', SUN: 'UV', me: 'GOM', C: 'GOM', A: 'ms', d: 'SD', dn: 'SD', T: 'TIME', ph: 'clock', TM: 'TIME' };
+        const run = (c, key, t) => { const box = h.box(L); if (!box) return; const S2 = Math.max(box.h, box.w || box.h) * 1.18, vr = [box.x - S2 / 2, box.y - box.h / 2 - S2 / 2, S2, S2], wh = h.wh(); const r = EnvFx.run(h.img(L), { k: key, a: 75, b: st.K.gl ? 0 : EnvFx.DEF.b, ln: EnvFx.DEF.ln, lx: EnvFx.DEF.lx, ly: EnvFx.DEF.ly, mv: true, t, tr: [0, 0, wh[0], wh[1]], vr, W: c.width, H: c.height, box, same: true, page: null, q: 2 }); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (r) x.drawImage(r, 0, 0, c.width, c.height); };
+        const tick = () => { if (!document.getElementById('nfFlt') || !FV) return; FV.raf = requestAnimationFrame(tick); const now = performance.now(); if (now - (FV.last || 0) < 1000 / FPS) return; FV.last = now; const t = (now / 1000) % 1;
+            const cs = [...w.querySelectorAll('canvas[data-fs],canvas[data-fm]')]; for (let i = 0; i < Math.min(4, cs.length); i++) { FV.rr = (FV.rr + 1) % cs.length; const c = cs[FV.rr];
+                if (c.dataset.fm) { const m = c.dataset.fm, g = { n: [{ id: 'g', t: 'GOM', i: [], p: [] }, { id: 'x', t: MV[m] || 'UNI', i: [], p: [] }, { id: 'out', t: 'OUT', i: ['x'], p: [] }], lit: true }, kk = N.kindOf(g, 'x'), key = N.reg(g, { id: 'x', k: m === 'ph' ? 'a' : kk === '*' ? 'n' : kk }); if (key) run(c, key, t); continue; }
+                const sc = byC[c.dataset.fs]; let key = FV.keys[sc.id]; if (sc.fin) key = k; else if (!key && sc.mk) { key = 'f' + k + '~' + sc.id; if (!EnvFx.kind(key)) EnvFx.addKind(key, Object.assign({ k: 3000 + (FVN++), n: st.K.n, mv: st.K.mv, sec: st.K.sec || 1 }, sc.mk)); FV.keys[sc.id] = key; }
+                if (key) run(c, key, t); } };
+        tick();
     };
 })();

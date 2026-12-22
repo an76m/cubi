@@ -739,7 +739,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-menu summary { padding: 7px 2px; cursor: pointer; font-weight: 700; color: #5b3a47; }
 .nf-its { display: flex; flex-direction: column; gap: 3px; padding: 2px 0 8px; }
 .nf-it { display: flex; gap: 3px; }
-.nf-it .nf-add { flex: 1; min-height: 32px; border: 2px solid #e8dcef; border-radius: 9px; background: #f8f5fc; color: #45308a; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; padding: 3px 8px; cursor: pointer; touch-action: none; }
+.nf-it .nf-add { flex: 1; min-height: 32px; border: 2px solid #e8dcef; border-radius: 9px; background: #f8f5fc; color: #45308a; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; padding: 3px 8px; cursor: pointer; touch-action: pan-y; }
 .nf-it .nf-add.k-c { border-color: #f3c9d8; background: #fff5f8; color: #8f1f4c; }
 .nf-it .nf-add.k-m { border-color: #f1dcb5; background: #fffaf0; color: #7a4706; }
 .nf-it .nf-add.k-v { border-color: #bfe6e1; background: #f1faf9; color: #0e5a54; }
@@ -822,3 +822,8 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-fc { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 2px solid #e8dcef; border-radius: 12px; background: #f8f5fc; color: #45308a; padding: 8px 10px; font: inherit; cursor: pointer; }
 .nf-fc.k-c { border-color: #f3c9d8; background: #fff5f8; color: #8f1f4c; } .nf-fc.k-m { border-color: #f1dcb5; background: #fffaf0; color: #7a4706; } .nf-fc.k-v { border-color: #bfe6e1; background: #f1faf9; color: #0e5a54; } .nf-fc.k-a { border-color: #e0dde8; background: #f8f7fb; color: #4a4658; }
 .nf-fc small { font-size: 11px; opacity: .8; } .nf-fc span { font-size: 12px; color: #6f4f5c; }
+.nf-st small { font-size: 11px; color: #8a6a76; margin-top: 2px; text-align: center; padding: 0 4px; word-break: break-all; }
+.nf-noimg { font-size: 11px; color: #a99aa2; padding: 30px 6px; }
+.nf-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 4px 4px 2px; }
+.nf-chip { border: 1px solid #e3cfd8; background: #fff; border-radius: 8px; padding: 2px 6px; font: inherit; font-size: 11px; color: #8f1f4c; cursor: pointer; }
+.nf-hc[data-fq] { cursor: pointer; }
