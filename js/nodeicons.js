@@ -51,11 +51,11 @@
         mall: () => '<rect x="8" y="8" width="40" height="40" rx="8" fill="#ffd84d"/>', mout: () => `<g opacity=".95"><circle cx="28" cy="28" r="19" fill="none" stroke="#ffd84d" stroke-width="7"/></g>` + `<g transform="translate(9 9) scale(.68)">${BEAR}</g>`,
         mtop: () => `${BEAR}<path d="M12 24Q14 8 28 10T44 24" fill="none" stroke="#ffd84d" stroke-width="5"/>`, mbot: () => `${BEAR}<path d="M16 42Q28 56 40 42" fill="none" stroke="#ffd84d" stroke-width="5"/>`,
         mdark: () => '<circle cx="28" cy="28" r="20" fill="#3d3552"/><circle cx="28" cy="28" r="20" fill="#ffd84d" opacity=".55"/>', mstripe: () => [0, 1, 2, 3].map(i => `<rect x="${8 + i * 11}" y="8" width="6" height="40" fill="#ffd84d"/>`).join(''),
-        pdisp: () => BEAR + ln('M6 48Q14 42 22 48T38 48T54 48', C.c, 2.5), flagw: () => ln('M10 8V50', '#8a6a76', 3) + '<path d="M10 10Q22 4 32 12T50 12V32Q40 26 32 32T10 30Z" fill="#f6c4d4"/>',
+        pdisp: () => BEAR + ln('M6 48Q14 42 22 48T38 48T54 48', C.c, 2.5), 
         tshift: () => '<rect x="8" y="10" width="18" height="16" fill="#f6c4d4"/><rect x="30" y="6" width="18" height="16" fill="#f4b8cc"/><rect x="6" y="30" width="18" height="16" fill="#f4b8cc"/><rect x="31" y="33" width="18" height="16" fill="#f6c4d4"/>',
         rowsh: () => '<rect x="6" y="8" width="38" height="8" fill="#f6c4d4"/><rect x="12" y="18" width="38" height="8" fill="#f4b8cc"/><rect x="4" y="28" width="38" height="8" fill="#f6c4d4"/><rect x="14" y="38" width="38" height="8" fill="#f4b8cc"/>',
-        shake: () => `<g transform="translate(-3 0)" opacity=".35">${BEAR}</g><g transform="translate(3 0)">${BEAR}</g>` + ln('M4 20L8 24L4 28M52 20L48 24L52 28', C.c, 2), bob: () => `<g transform="translate(0 -4)">${BEAR}</g>` + ln('M28 50V44M24 47L28 51L32 47', C.c, 2),
-        breath: () => `<g transform="translate(28 28) scale(.8) translate(-28 -28)" opacity=".4">${BEAR}</g><g transform="translate(28 28) scale(1.05) translate(-28 -28)">${BEAR}</g>`, vign: () => `${BEAR}<rect x="2" y="2" width="52" height="52" rx="10" fill="none" stroke="#3d3552" stroke-width="10" opacity=".35"/>`,
+        
+        vign: () => `${BEAR}<rect x="2" y="2" width="52" height="52" rx="10" fill="none" stroke="#3d3552" stroke-width="10" opacity=".35"/>`,
         smear: () => `<g opacity=".25" transform="translate(-10 0)">${BEAR}</g><g opacity=".45" transform="translate(-5 0)">${BEAR}</g>${BEAR}`, lines: () => `<g opacity=".9" style="filter:grayscale(1) contrast(3)">${BEAR}</g>`,
         paper: () => [...Array(40)].map((_, i) => `<rect x="${(i * 37) % 50 + 3}" y="${(i * 23) % 50 + 3}" width="${3 + i % 4}" height="1.5" fill="#8a7a6a" opacity=".45"/>`).join(''), hilite: () => BEAR + '<circle cx="21" cy="18" r="5" fill="#fff" opacity=".95"/>',
         iglow: () => BEAR + '<rect x="9" y="9" width="38" height="38" rx="12" fill="none" stroke="#ffe08a" stroke-width="4" opacity=".7"/>', ishade: () => BEAR + ln('M14 40Q14 14 40 14', '#3d3552', 4).replace('/>', ' opacity=".3"/>'),
@@ -64,7 +64,7 @@
         spread: () => [6, 13, 20, 26].map((r, i) => `<circle cx="28" cy="28" r="${r}" fill="none" stroke="#5a43a8" stroke-width="2.5" opacity="${1 - i * .22}"/>`).join(''), steps: () => ln('M6 48H16V36H26V24H36V12H48', '#5a43a8', 3),
         delay: () => [0, 1, 2, 3].map(i => `<circle cx="${10 + i * 12}" cy="${40 - i * 8}" r="5" fill="#5a43a8" opacity="${.3 + i * .23}"/>`).join(''),
         scan: () => BEAR + ln('M4 12H52M4 20H52M4 28H52M4 36H52M4 44H52', '#3d3552', 1.5).replace('/>', ' opacity=".35"/>'), rainbow: () => '<defs></defs>' + ['#ff7aa2', '#ffb44d', '#ffe14d', '#7ad66b', '#5ab0ff', '#a77bf0'].map((c, i) => `<rect x="${6 + i * 7.4}" y="8" width="7.6" height="40" fill="${c}" opacity=".8"/>`).join(''),
-        SD: () => S.ge, psy: () => S.GOM + ln('M46 20V6M42 10L46 6L50 10', C.c, 2.5), bmul: () => '<circle cx="22" cy="28" r="13" fill="#ff8fb8" opacity=".6"/><circle cx="34" cy="28" r="13" fill="#9a7bdc" opacity=".6"/>'
+        SD: () => S.ge, bmul: () => '<circle cx="22" cy="28" r="13" fill="#ff8fb8" opacity=".6"/><circle cx="34" cy="28" r="13" fill="#9a7bdc" opacity=".6"/>'
     };
     const MEM = {};
     window.NodeIcons = { get(k) { if (MEM[k] != null) return MEM[k]; const b = S[k] || (G[k] ? G[k]() : ''); return (MEM[k] = b ? `<svg class="nf-ic" viewBox="0 0 56 56" aria-hidden="true">${b}</svg>` : ''); }, has: k => !!(S[k] || G[k]) };
