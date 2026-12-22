@@ -918,3 +918,22 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-fltb small { display: none; }
 #tbWs.tb-paint .pp-fltb { display: flex; flex-direction: row; align-items: center; min-height: 44px; border-radius: 22px; padding: 0 14px; }
 #tbWs.tb-paint .pp-fltb:hover { background: #d7e9ff; }
+/* 🖐 직접 만져 보기 (기본함수 ? 창 · 시안 1222_2130_기본함수직접) */
+.nf-try { margin-top: 16px; border-top: 2px dashed #f0d6df; padding-top: 12px; }
+.nf-try-h { margin: 0; font-weight: 900; font-size: 16px; color: #5a43a8; }
+.nf-try-like { margin: 4px 0 12px; font-size: 15px; color: #6b4a58; }
+.nf-try-g { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; max-width: 1200px; }
+.nf-try-c { display: flex; flex-direction: column; gap: 14px; }
+.nf-try-b { border: 2px solid #f3e3ea; border-radius: 16px; padding: 10px 12px; background: #fffafc; }
+.nf-try-b > b { display: block; font-size: 14px; margin-bottom: 6px; }
+.nf-try-b > b em { font-style: normal; font-weight: 500; color: #8a6a76; font-size: 12px; margin-left: 6px; }
+.nf-try canvas { display: block; width: 100%; height: auto; border-radius: 10px; touch-action: none; background: #fff; }
+.nf-try canvas[data-try="g"], .nf-try canvas[data-try="w"] { cursor: grab; }
+.nf-try-n { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 6px; }
+.nf-try-n span { display: flex; flex-direction: column; align-items: center; } .nf-try-n small { font-size: 12px; color: #8a6a76; }
+.nf-try-n strong { font-size: 24px; font-variant-numeric: tabular-nums; } .nf-try-n .in strong { color: #167a72; } .nf-try-n .out strong { color: #5a43a8; } .nf-try-n i { font-style: normal; font-size: 24px; color: #c9b3d6; }
+.nf-try-p { margin-top: 8px; font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 2px solid #cdb8f0; background: #f4eeff; color: #5a43a8; cursor: pointer; }
+.nf-try-l { display: flex; justify-content: space-between; font-size: 11.5px; color: #8a6a76; margin-top: 4px; }
+.nf-try-goal { margin-top: 12px; max-width: 1200px; padding: 10px 14px; border-radius: 14px; background: #fff8e6; border: 2px dashed #f2d36b; font-size: 14.5px; display: flex; gap: 10px; align-items: center; }
+.nf-try-goal.ok { background: #e9f8ee; border: 2px solid #7fd39b; }
+.nf-try-goal b { white-space: nowrap; }

@@ -240,6 +240,60 @@
     function help(k) {
         if (!T) return; T.help = [{ k }]; helpDraw();
     }
+    /* 🖐 직접 만져 보기 (도련 12-22 시안 작업_1222_필터제작툴시안/1222_2130_기본함수직접 · '기본함수만 제대로 이해가 가도') : 손잡이 하나 → ① 그래프 ② 내 그림 (옆 밀기) ③ 종이 전체 (칸마다 가로 위치) · 🎯 도전
+       - TRY[k] = [f, 넣는 값 범위 x0 x1, 그래프 높이 y0 y1, 비유 (없으면 설명 그대로), 도전 (ok · 글 · 다 했을 때)] · 두 칸 함수 = 두 번째 값을 정해 두고 (글에 적어요) */
+    const PI = Math.PI, SMS = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+    const TRY = {
+        SIN: [Math.sin, -6.3, 6.3, -1.3, 1.3, '그네처럼 −1 ↔ 1 을 왔다 갔다 해요. 넣는 값이 커질수록 계속 되풀이돼요.', [(x, y) => y > .98, '손잡이를 끌어서 그림을 <b>맨 오른쪽</b>(나온 값 1)에 보내 보세요. 그다음 ▶ 시간에 맡기기 — 그림이 왔다 갔다 해요!', '🎉 맞아요! 사인은 1 보다 커지지 않아요. 그래서 그림이 끝없이 가지 않고 돌아와요.']],
+        COS: [Math.cos, -6.3, 6.3, -1.3, 1.3, '사인과 똑같이 왔다 갔다 하는데, 한 박자 먼저 (0 에서 1 로 시작해요).'],
+        TAN: [Math.tan, -1.45, 1.45, -4, 4, '가운데는 천천히, 끝으로 갈수록 확 치솟아요.'],
+        ASIN: [Math.asin, -1, 1, -1.7, 1.7, '사인을 거꾸로 — 나온 값 (−1 ~ 1) 을 넣으면 원래 각도를 찾아 줘요.'], ACOS: [Math.acos, -1, 1, -.2, 3.3, '코사인을 거꾸로 — 1 이면 0, −1 이면 3.14 (반 바퀴).'],
+        ATAN: [Math.atan, -6, 6, -1.7, 1.7, '아무리 커져도 1.57 (¼ 바퀴) 를 못 넘어요. 방향 (각도) 을 셀 때 써요.'],
+        SINH: [Math.sinh, -2.2, 2.2, -4.5, 4.5, ''], COSH: [Math.cosh, -2.2, 2.2, -.3, 4.5, '가운데가 낮은 그릇 모양 (늘어진 줄 모양).'], TANH: [Math.tanh, -3, 3, -1.3, 1.3, '−1 과 1 사이로 부드럽게 눌러 담아요.'],
+        RAD: [x => x * PI / 180, -360, 360, -7, 7, '도 (360° = 한 바퀴) → 라디안 (6.28 = 한 바퀴).'], DEG: [x => x * 180 / PI, -6.3, 6.3, -400, 400, '라디안 → 도.'],
+        FRACT: [x => x - Math.floor(x), -.2, 3.2, -.3, 1.3, '소수점 뒤만 남겨요. 2.3 → 0.3 · 0 에서 1 까지 오르다 뚝 떨어지고 다시 올라가요 (톱니).', [(x, y) => x > 1.95 && y < .08, '넣은 값이 <b>2 보다 큰데</b> 나온 값은 <b>0 에 가까운</b> 곳을 찾아보세요.', '🎉 맞아요! 2.0 은 소수 부분이 0 이에요. 그래서 줄무늬 · 반복 무늬가 다 톱니로 만들어져요.']],
+        MOD: [x => ((x % 1.2) + 1.2) % 1.2, -.3, 3.7, -.3, 1.5, '나머지 — 여기선 1.2 로 나눈 나머지. 톱니처럼 0 ~ 1.2 를 되풀이해요.'],
+        FLOOR: [Math.floor, -.3, 3.7, -.6, 3.6, '아래 계단으로 내려요. 2.7 → 2.'], CEIL: [Math.ceil, -.7, 3.3, -.6, 3.6, '위 계단으로 올려요. 2.1 → 3.'], ROUND: [Math.round, -.4, 3.4, -.6, 3.6, '가까운 정수로. 2.5 부터 3.'], TRUNC: [Math.trunc, -2.9, 2.9, -2.6, 2.6, '소수점을 그냥 잘라요 (0 쪽으로).'],
+        STEP: [x => x < 0 ? 0 : 1, -1, 1, -.3, 1.3, '스위치 — 기준 (여기선 0) 보다 작으면 0, 넘으면 1. 딱 끊겨요.'], SSTEP: [x => SMS((x + .6) / 1.2), -1, 1, -.3, 1.3, '부드러운 스위치 — −0.6 ~ 0.6 사이에서 0 → 1 로 스르륵.'],
+        ABS: [Math.abs, -1.2, 1.2, -.4, 1.3, '종이를 가운데서 접듯이, − 쪽이 + 쪽으로 접혀 올라와요. −0.7 도 0.7 이 돼요.', [(x, y) => x < -.9 && y > .9, '<b>− 쪽</b>(왼쪽)으로 손잡이를 끌었는데도 그림을 <b>오른쪽 끝</b>으로 보내 보세요.', '🎉 맞아요! − 를 넣어도 + 가 나와요. 그래서 그림은 늘 오른쪽으로만 가요. 종이 전체가 V 자가 된 것도 봐요.']],
+        SIGN: [Math.sign, -1, 1, -1.3, 1.3, '− 면 −1, + 면 1, 0 이면 0. 방향만 남겨요.'],
+        MIN: [x => Math.min(x, .3), -1, 1, -1.1, 1.1, '작은 쪽 — 여기선 0.3 과 비교. 0.3 위로는 못 올라가요 (천장).'], MAX: [x => Math.max(x, -.3), -1, 1, -1.1, 1.1, '큰 쪽 — 여기선 −0.3 과 비교. −0.3 아래로는 못 내려가요 (바닥).'],
+        CLAMP: [x => Math.max(-.5, Math.min(.5, x)), -1, 1, -1, 1, '범위 자르기 — 여기선 −0.5 ~ 0.5 밖은 잘라요.'],
+        POW: [x => Math.pow(Math.max(0, x), 2.5), 0, 1.2, -.1, 1.7, '거듭제곱 — 여기선 2.5 제곱. 처음엔 천천히, 나중에 빨리 (부드럽게 휘어요).'], SQRT: [x => Math.sqrt(Math.max(0, x)), 0, 2, -.1, 1.6, '제곱근 — 처음엔 빨리, 나중엔 천천히.'],
+        ISQRT: [x => 1 / Math.sqrt(Math.max(.01, x)), .05, 2, -.2, 4.5, '1 ÷ 제곱근 — 0 에 가까울수록 확 커져요.'],
+        EXP: [Math.exp, -2, 1.6, -.4, 5, '확 커지기 — 1 늘 때마다 2.7 배.'], EXP2: [x => Math.pow(2, x), -2, 2.2, -.4, 5, '1 늘 때마다 2 배.'], LOG: [x => Math.log(Math.max(.01, x)), .05, 5, -3, 1.9, '천천히 — 확 커지기의 거꾸로. 커질수록 느리게 올라요.'], LOG2: [x => Math.log2(Math.max(.01, x)), .05, 5, -4.3, 2.6, '2 를 몇 번 곱하면 되는지.']
+    };
+    function tryHtml(k, D) { const q = TRY[k]; if (!q) return ''; return `<div class="nf-try"><p class="nf-try-h">🖐 직접 만져 보기</p><p class="nf-try-like">${esc(q[5] || D.d)}</p><div class="nf-try-g"><div class="nf-try-b"><b>① 손잡이를 끌어 보세요 <em>초록 = 넣는 값 · 보라 = 나오는 값</em></b><canvas data-try="g" width="620" height="340"></canvas><div class="nf-try-n"><span class="in"><small>넣은 값</small><strong data-try="vi">0</strong></span><i>→</i><span class="out"><small>나온 값</small><strong data-try="vo">0</strong></span></div><button type="button" class="nf-try-p" data-try="p">▶ 시간에 맡기기</button></div><div class="nf-try-c"><div class="nf-try-b"><b>② 내 그림으로 보기 <em>나온 값만큼 옆으로 밀어요 (옆 밀기)</em></b><canvas data-try="b" width="520" height="210"></canvas></div><div class="nf-try-b"><b>③ 종이 전체로 보기 <em>셰이더는 모든 칸에서 동시에 같은 계산을 해요 · 칸마다 가로 위치를 넣으면</em></b><canvas data-try="w" width="520" height="120"></canvas><div class="nf-try-l"><span>왼쪽 = ${q[1]}</span><span>오른쪽 = ${q[2]}</span></div></div></div></div>${q[6] ? '<div class="nf-try-goal" data-try="goal"><b>🎯 도전</b><span></span></div>' : ''}</div>`; }
+    function tryMount(w, k) {
+        const q = TRY[k], el = n => w.querySelector(`[data-try="${n}"]`); if (!q || !el('g')) return; const [f, x0, x1, y0, y1] = q; let X = x0 + (x1 - x0) * .62, play = false, last = performance.now(), done = false;
+        const cG = el('g'), gG = cG.getContext('2d'), cB = el('b'), gB = cB.getContext('2d'), cW = el('w'), gW = cW.getContext('2d'), fx = v => !isFinite(v) ? '∞' : (Math.abs(v) < .005 ? 0 : v).toFixed(Math.abs(v) >= 100 ? 0 : 2);
+        const h = H(), src = h && T && T.L ? h.img(T.L) : null, box = h && T && T.L ? h.box(T.L) : null;
+        function graph() { const W = cG.width, Hh = cG.height, P0 = 34, X2 = x => P0 + (x - x0) / (x1 - x0) * (W - 2 * P0), Y2 = y => Hh - P0 - (Math.max(y0 - 1, Math.min(y1 + 1, y)) - y0) / (y1 - y0) * (Hh - 2 * P0), y = f(X);
+            gG.clearRect(0, 0, W, Hh); gG.strokeStyle = '#d9c6d0'; gG.lineWidth = 2; if (y0 < 0 && y1 > 0) { gG.beginPath(); gG.moveTo(P0 / 2, Y2(0)); gG.lineTo(W - P0 / 2, Y2(0)); gG.stroke(); } if (x0 < 0 && x1 > 0) { gG.beginPath(); gG.moveTo(X2(0), P0 / 2); gG.lineTo(X2(0), Hh - P0 / 2); gG.stroke(); }
+            gG.fillStyle = '#b9a4ae'; gG.font = '12px sans-serif'; gG.fillText(x0, P0 - 6, Hh - 8); gG.textAlign = 'right'; gG.fillText(x1, W - P0 + 6, Hh - 8); gG.textAlign = 'start';
+            gG.save(); gG.beginPath(); gG.rect(0, 8, W, Hh - 16); gG.clip(); gG.strokeStyle = '#5a43a8'; gG.lineWidth = 4; gG.lineCap = 'round'; gG.beginPath(); let on = false, py = null;
+            for (let i = 0; i <= 400; i++) { const x = x0 + (x1 - x0) * i / 400, v = f(x); if (!isFinite(v) || (py != null && Math.abs(v - py) > (y1 - y0) * .35)) on = false; if (isFinite(v)) { if (on) gG.lineTo(X2(x), Y2(v)); else gG.moveTo(X2(x), Y2(v)); on = true; } py = v; } gG.stroke(); gG.restore();
+            const by = y0 < 0 && y1 > 0 ? Y2(0) : Hh - P0; gG.setLineDash([6, 6]); gG.lineWidth = 2; gG.strokeStyle = '#7fbfb6'; gG.beginPath(); gG.moveTo(X2(X), by); gG.lineTo(X2(X), Y2(y)); gG.stroke(); gG.strokeStyle = '#a996d8'; gG.beginPath(); gG.moveTo(X2(X), Y2(y)); gG.lineTo(P0, Y2(y)); gG.stroke(); gG.setLineDash([]);
+            gG.fillStyle = '#5a43a8'; gG.beginPath(); gG.arc(X2(X), Y2(y), 9, 0, 7); gG.fill(); gG.fillStyle = '#167a72'; gG.beginPath(); gG.arc(X2(X), by, 13, 0, 7); gG.fill(); gG.fillStyle = '#fff'; gG.font = 'bold 13px sans-serif'; gG.textAlign = 'center'; gG.fillText('↔', X2(X), by + 5); gG.textAlign = 'start';
+            cG._inv = px => x0 + (px - P0) / (W - 2 * P0) * (x1 - x0); el('vi').textContent = fx(X); el('vo').textContent = fx(y); }
+        function pic() { const W = cB.width, Hh = cB.height, y = Math.max(-1.4, Math.min(1.4, f(X))), st = W * .3; gB.clearRect(0, 0, W, Hh); gB.fillStyle = '#fff8f2'; gB.fillRect(0, 0, W, Hh);
+            gB.strokeStyle = '#efdfe6'; gB.setLineDash([5, 6]); gB.beginPath(); gB.moveTo(W / 2, 8); gB.lineTo(W / 2, Hh - 8); gB.stroke(); gB.setLineDash([]); gB.fillStyle = '#b9a4ae'; gB.font = '12px sans-serif'; gB.textAlign = 'center'; [[-1, '−1'], [0, '0'], [1, '1']].forEach(([v, t]) => gB.fillText(t, W / 2 + v * st, Hh - 5));
+            const draw = (cx, a) => { gB.globalAlpha = a; if (src && box) { const s = Math.min(150 / box.h, 150 / Math.max(1, box.w)), sw = box.w * s, sh = box.h * s; gB.drawImage(src, box.x - box.w / 2, box.y - box.h, box.w, box.h, cx - sw / 2, Hh / 2 - sh / 2 + 14, sw, sh); } else { gB.fillStyle = '#f6c4d4'; gB.beginPath(); gB.arc(cx, Hh / 2, 40, 0, 7); gB.fill(); } gB.globalAlpha = 1; };
+            draw(W / 2, .2); draw(W / 2 + y * st, 1); if (Math.abs(y) > .03) { const x2 = W / 2 + y * st; gB.strokeStyle = '#b02c62'; gB.lineWidth = 3; gB.lineCap = 'round'; gB.beginPath(); gB.moveTo(W / 2, 26); gB.lineTo(x2, 26); gB.lineTo(x2 - Math.sign(y) * 7, 21); gB.moveTo(x2, 26); gB.lineTo(x2 - Math.sign(y) * 7, 31); gB.stroke(); }
+            gB.fillStyle = '#b02c62'; gB.font = 'bold 13px sans-serif'; gB.fillText('나온 값 ' + fx(f(X)) + ' 만큼', W / 2 + y * st, 15); gB.textAlign = 'start'; }
+        function paper() { const W = cW.width, Hh = cW.height, im = gW.createImageData(W, Hh), r = Math.max(Math.abs(y0), Math.abs(y1), 1);
+            for (let i = 0; i < W; i++) { const v = f(x0 + (x1 - x0) * i / (W - 1)), t = Math.max(-1, Math.min(1, (isFinite(v) ? v : 0) / (r > 1.6 ? r : 1))), c = t >= 0 ? [255 - 165 * t, 255 - 188 * t, 255 - 87 * t] : [255 + 120 * t, 255 + 60 * t, 255 + 10 * t];
+                for (let j = 0; j < Hh; j++) { const o = (j * W + i) * 4; im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255; } }
+            gW.putImageData(im, 0, 0); const px = (X - x0) / (x1 - x0) * (W - 1); gW.strokeStyle = '#167a72'; gW.lineWidth = 3; gW.beginPath(); gW.moveTo(px, 0); gW.lineTo(px, Hh); gW.stroke(); }
+        function goal() { const g = el('goal'); if (!g) return; if (q[6][0](X, f(X))) done = true; g.classList.toggle('ok', done); g.querySelector('span').innerHTML = done ? q[6][2] : q[6][1]; }
+        const draw = () => { graph(); pic(); paper(); goal(); };
+        [cG, cW].forEach(c => c.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* 그대로 */ } play = false; el('p').textContent = '▶ 시간에 맡기기';
+            const mv = ev => { const r = c.getBoundingClientRect(), px = (ev.clientX - r.left) * c.width / r.width; X = c === cG ? cG._inv(px) : x0 + px / c.width * (x1 - x0); X = Math.max(x0, Math.min(x1, X)); draw(); }; mv(e);
+            const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); }));
+        el('p').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); play = !play; last = performance.now(); el('p').textContent = play ? '⏸ 멈추기' : '▶ 시간에 맡기기'; });
+        const tick = now => { if (!cG.isConnected) return; if (play) { X += (now - last) / 1000 * (x1 - x0) / 6; if (X > x1) X = x0; draw(); } last = now; requestAnimationFrame(tick); };
+        draw(); requestAnimationFrame(tick);
+    }
     function helpDraw() {
         let w = document.getElementById('nfHelp'); const top = T.help[T.help.length - 1]; if (!top) { if (w) w.remove(); return; }
         if (!w) { w = document.createElement('div'); w.id = 'nfHelp'; w.className = 'nf-help'; T.w.appendChild(w);
@@ -257,7 +311,7 @@
         let body = '';
         if (D.base) {
             const ins = D.ins.map((q, j) => { const s = top.g.n.find(n => n.id === 'x').i[j]; return s ? `<div class="nf-hn">${pv(s, vkTop(s))}<span>${esc(q[0])}</span></div>` : ''; }).join('');
-            body = `<div class="nf-flow">${ins ? `<div class="nf-hcol">${ins}</div><span class="nf-ar">→</span>` : ''}<div class="nf-hn big">${pv('x', vkTop('x'), 'big')}<span>${esc(D.n)}</span></div></div><p class="nf-h1">${esc(D.d)}</p><p class="nf-h2">🧱 맨 밑바닥이에요 · 셰이더 이름 <code>${esc(D.gn)}</code></p>`;
+            body = `<div class="nf-flow">${ins ? `<div class="nf-hcol">${ins}</div><span class="nf-ar">→</span>` : ''}<div class="nf-hn big">${pv('x', vkTop('x'), 'big')}<span>${esc(D.n)}</span></div></div><p class="nf-h1">${esc(D.d)}</p><p class="nf-h2">🧱 맨 밑바닥이에요 · 셰이더 이름 <code>${esc(D.gn)}</code></p>${tryHtml(top.k, D)}`;
         } else {
             const P = N.parse(D.src), lv = {}, lev = id => { if (lv[id] != null) return lv[id]; const n = P.n.find(z => z.id === id); lv[id] = 0; if (!n) return 0; const m = Math.max(-1, ...n.i.filter(Boolean).map(lev)) + 1; lv[id] = m; return m; };
             P.n.forEach(n => lev(n.id)); const cols = {}; P.n.forEach(n => { (cols[lv[n.id]] = cols[lv[n.id]] || []).push(n); }); const ncol = Math.max(...Object.keys(cols).map(Number)) + 1;
@@ -272,6 +326,7 @@
         const exh = (top.ex || []).map((e, i) => `<div class="nf-ex"><div class="nf-exh"><b>${i + 1}. ${esc(e.t)}</b><span>${esc(e.d)}</span><button type="button" class="nf-exgo" data-exgo="${i}">👣 따라 하기</button></div><div class="nf-flow">${e.ids.slice(0, -1).map(id => { const n = top.g.n.find(z => z.id === id), d = defOf(n.t); return `<div class="nf-hn${n.t === top.k ? ' me' : ''}">${pv(id, vkTop(id))}<span>${esc(d ? d.n : n.t)}</span></div><span class="nf-ar">→</span>`; }).join('')}<div class="nf-hn mid">${pv(e.last, 'c', 'mid')}<span>${esc((defOf(top.g.n.find(z => z.id === e.last).t) || {}).n || '')} → 종이</span></div></div></div>`).join('');
         if (exh) body += `<div class="nf-exs"><p class="nf-exs-h">🍬 이렇게 써요</p>${exh}</div>`;
         w.innerHTML = `<div class="nf-hw"><div class="nf-hh">${back}<b>${esc(D.n)}</b><span class="nf-path">${path}</span><span class="nf-sp"></span><button type="button" data-hx="1" aria-label="닫기">✕</button></div><div class="nf-hbd">${body}</div></div>`;
+        if (D.base) tryMount(w, top.k);
     }
     window.nodeHelpOpen = k => { if (T) help(k); };
     /* 🪞 이미 있는 필터의 원리 = 그 셰이더 글에 들어 있는 밑바닥 · 부품을 그림 카드로 (도련 12-22 '기본 필터도 원리를 알면 좋겠지') · 카드를 누르면 🧩 툴의 ? 그림 창 */
