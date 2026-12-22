@@ -37,3 +37,8 @@
 .sgb-pc:hover { border-color: #ff9fbd; }
 @media (max-width: 480px) { .sgb-grid { grid-template-columns: repeat(2, 1fr); } }
 .shx-pop .sgb-warn { display: inline-block; margin-top: 3px; font-size: 11px; color: #b06a86; }   /* 🚩 올리기 창 안내 마지막 줄 = 작게 (도련 11-29) */
+/* 💗 스티커 공유 하트 칸 (도련 12-23 · js/sharebox.js shxAsk hp) */
+.shx-hp { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+.shx-hp .btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 32px; min-width: 0; padding: 0; margin: 0; font-size: 18px; font-weight: 800; line-height: 1; }
+.shx-hp b { min-width: 22px; text-align: center; font-size: 16px; color: #c2457a; }
+.shx-hp small { color: #8a7a82; }
