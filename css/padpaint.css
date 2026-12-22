@@ -982,3 +982,15 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-dot { border: none !important; box-shadow: none !important; width: 11px; height: 11px; }
 .nf-dot.k-a { background: #b8afc2; }
 .nf-top .nf-leg b { font-weight: 800; margin-left: 2px; }
+/* 🃏 보기만 하는 카드 (부품 속 · 단계 보기) = 판 카드와 같은 모양 (도련 12-22 '하나로 통일') */
+.nf-card.ro { padding-bottom: 8px; cursor: grab; touch-action: none; }
+.nf-card.ro .nf-h { cursor: inherit; }
+.nf-card.ro .nf-h b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nf-card.ro canvas { display: block; width: 104px; height: 104px; margin: 6px auto 0; border-radius: 10px; background: #fff8f2; }
+.nf-card.ro .nf-val { margin-top: 2px; }
+.nf-card.ro small, .nf-card.ro .nf-noimg { display: block; text-align: center; font-size: 11px; color: #8a6a76; padding: 2px 6px; }
+.nf-card.ro .nf-chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; padding: 4px 6px 0; }
+.nf-card.ro .nf-pi, .nf-card.ro .nf-po { cursor: default; }
+.nf-card.ro[data-go] { cursor: pointer; }
+.nf-deep { display: block; text-align: center; font-style: normal; font-size: 11px; font-weight: 800; color: #b02c62; margin-top: 2px; }
+.nf-card.ro.out { box-shadow: 0 0 0 3px #ffe0ea, 0 4px 14px rgba(140, 70, 100, .10); }
