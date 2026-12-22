@@ -972,3 +972,13 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-tx b .nf-dot { width: 10px; height: 10px; margin-right: 4px; }
 .nf-kfb button .nf-dot { width: 14px; height: 14px; }
 .nf-sbr small { font-weight: 500; color: #8a6a76; margin-left: 4px; }
+/* 🔵 동그라미 = 색만 (흰 테두리 없음 · 도련 12-22 '깔끔하게 색깔 동그라미로') · 빈 칸 = 옅게 · 회색 = 넣은 것과 같은 형 */
+.nf-pi, .nf-po, .nf-po[data-out] { border: none; box-shadow: none; background: var(--c); width: 16px; height: 16px; }
+.nf-pi { left: -8px; } .nf-po, .nf-po[data-out] { right: -8px; }
+.nf-pi:not(.on) { background: var(--c); opacity: .45; }
+.nf-pi.any:not(.on), .nf-po.any { background: #b8afc2; box-shadow: none; }
+.nf-pi.ok { opacity: 1; animation: nfPok2 .7s ease-in-out infinite alternate; } @keyframes nfPok2 { to { box-shadow: 0 0 0 7px rgba(255, 190, 215, .85); } }
+.nf-pi.no { opacity: .15; }
+.nf-dot { border: none !important; box-shadow: none !important; width: 11px; height: 11px; }
+.nf-dot.k-a { background: #b8afc2; }
+.nf-top .nf-leg b { font-weight: 800; margin-left: 2px; }
