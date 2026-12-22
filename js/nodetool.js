@@ -53,7 +53,7 @@
     window.nodeToolClose = close;
     const snap = () => { T.hist.push(JSON.stringify(T.g)); if (T.hist.length > 40) T.hist.shift(); };
     const say = (m) => { T.msg = m; const e = T.w.querySelector('.nf-msg'); if (e) e.textContent = m; };
-    const flash = f => { T.fl = f; clearTimeout(T.ft); T.ft = setTimeout(() => { if (T) { T.fl = []; draw(); } }, 1600); };
+    const flash = f => { T.fl = f; clearTimeout(T.ft); T.ft = setTimeout(() => { if (T) { T.fl = []; draw(1); } }, 1600); };
     function put(t, x, y) {
         const N = NF(), D = defOf(t); if (!D) return; if (T.g.n.length >= 62) { say('카드가 너무 많아요 (60장까지)'); return; }
         snap(); if (x == null) { const sp = spot(t); x = sp[0]; y = sp[1]; }
@@ -107,8 +107,8 @@
                 const mv = v => { if (!d0.mv && Math.hypot(v.clientX - d0.x0, v.clientY - d0.y0) > 6) { d0.mv = true; d0.gh = document.createElement('div'); d0.gh.className = 'nf-ghost'; d0.gh.textContent = ad.textContent; document.body.appendChild(d0.gh); } if (d0.gh) { d0.gh.style.left = v.clientX + 'px'; d0.gh.style.top = v.clientY + 'px'; } };
                 const up = v => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d0.gh) d0.gh.remove(); if (!T || v.type === 'pointercancel') return; if (!d0.mv) { put(d0.t); return; } const b = bxy(v); if (b[2]) put(d0.t, b[0] - CW / 2, b[1] - 14); else say('작업 판 위에 놓아 주세요'); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
-            const mvh = t.closest('[data-mv]'); if (mvh) { e.preventDefault(); const n = byId(mvh.dataset.mv); if (!n) return; T.sel = n.id; const s = bxy(e), o = [n.x, n.y]; let moved = false; const el = mvh.parentElement;
-                const mv = v => { const c = bxy(v); if (!moved) { snap(); moved = true; } n.x = Math.max(0, Math.min(2400 - cw(n), o[0] + c[0] - s[0])); n.y = Math.max(0, Math.min(1560, o[1] + c[1] - s[1])); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; if (!T.wq) { T.wq = 1; requestAnimationFrame(() => { if (T) { T.wq = 0; draw(1); } }); } };
+            const mvh = t.closest('[data-mv]'); if (mvh) { e.preventDefault(); const n = byId(mvh.dataset.mv); if (!n) return; T.sel = n.id; const s = bxy(e), o = [n.x, n.y]; let moved = false; const el0 = () => T.w.querySelector(`.nf-card[data-node="${n.id}"]`);
+                const mv = v => { const c = bxy(v); if (!moved) { snap(); moved = true; } n.x = Math.max(0, Math.min(2400 - cw(n), o[0] + c[0] - s[0])); n.y = Math.max(0, Math.min(1560, o[1] + c[1] - s[1])); const el = el0(); if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; } if (!T.wq) { T.wq = 1; requestAnimationFrame(() => { if (T) { T.wq = 0; draw(1); } }); } };
                 const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); draw(); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
             const nd = t.closest('[data-node]'); if (nd) { T.sel = nd.dataset.node; return; }
