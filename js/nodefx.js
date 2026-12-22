@@ -66,9 +66,9 @@
     b('TEX', '그림 가져오기', G6, 'texture', '그 자리의 그림 색을 읽어요', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}(W2(${I[1]}(p).xy));`, ['img()', 'uv()+vec2(sin(' + UY + '*12.+' + CK + ')*.03,0.)']);
     b('TEXL', '흐린 그림 가져오기', G6, 'textureLod', '둘레를 같이 읽어서 흐리게', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV'], ['흐림', 'n', 'P0']], 'c', [SL('흐림 대신', .3, 0, 1)], I => `vec2 q=W2(${I[1]}(p).xy);float r=max(${I[2]}(p).x,0.)*24.;vec4 s=${I[0]}(q)*2.;for(int i=0;i<8;i++){float a=float(i)*.785398;s+=${I[0]}(q+vec2(cos(a),sin(a))*r);}return s/10.;`, ['img()', '', '(sin(' + CK + ')+1.)*.4']);
     b('TEXF', '칸 그림 가져오기', G6, 'texelFetch', '칸 한 개를 그대로 (부드럽게 섞지 않아요)', [['그림', 'c', 'IMG'], ['자리', 'v', 'UV']], 'c', [], I => `return ${I[0]}((floor(W2(${I[1]}(p).xy)/6.)+.5)*6.);`, ['img()']);
-    b('DFDX', '가로 변화', G7, 'dFdx', '오른쪽 칸과 얼마나 다른지', I1(), '*', [], I => `return (${I[0]}(p+vec2(2.,0.))-${I[0]}(p))*20.;`, ['img()']);
-    b('DFDY', '세로 변화', G7, 'dFdy', '아래 칸과 얼마나 다른지', I1(), '*', [], I => `return (${I[0]}(p+vec2(0.,2.))-${I[0]}(p))*20.;`, ['img()']);
-    b('FWID', '변화 크기', G7, 'fwidth', '가로 · 세로 변화를 합쳐요 (테두리가 밝아요)', I1(), '*', [], I => `return (abs(${I[0]}(p+vec2(2.,0.))-${I[0]}(p))+abs(${I[0]}(p+vec2(0.,2.))-${I[0]}(p)))*20.;`, ['img()']);
+    b('DFDX', '가로 변화', G7, 'dFdx', '오른쪽 칸과 얼마나 다른지', [['값', '*', 'IMG']], '*', [], I => `return (${I[0]}(p+vec2(2.,0.))-${I[0]}(p))*20.;`, ['img()']);
+    b('DFDY', '세로 변화', G7, 'dFdy', '아래 칸과 얼마나 다른지', [['값', '*', 'IMG']], '*', [], I => `return (${I[0]}(p+vec2(0.,2.))-${I[0]}(p))*20.;`, ['img()']);
+    b('FWID', '변화 크기', G7, 'fwidth', '가로 · 세로 변화를 합쳐요 (테두리가 밝아요)', [['값', '*', 'IMG']], '*', [], I => `return (abs(${I[0]}(p+vec2(2.,0.))-${I[0]}(p))+abs(${I[0]}(p+vec2(0.,2.))-${I[0]}(p)))*20.;`, ['img()']);
     b('ADD', '더하기', G8, '+', '가 + 나 (나가 비면 막대 값)', I2('Z', 'P0'), '*', [SL('나 대신', 1, -6, 6)], f2('A+Q'), [CK, UY + '*6.']);
     b('SUB', '빼기', G8, '−', '가 − 나', I2('Z', 'P0'), '*', [SL('나 대신', 1, -6, 6)], f2('A-Q'), [UX, '']);
     b('MUL', '곱하기', G8, '×', '가 × 나 (나가 비면 막대 값)', I2('Z', 'P0'), '*', [SL('나 대신', 2, -6, 6)], f2('A*Q'), ['sin(' + CK + ')', UY]);
@@ -281,27 +281,28 @@
     const used = (g, id) => g.n.some(n => n.i.includes(id));
     function auto(g, X) {
         const D = defOf(X.t), L = [], rec = g.n.filter(n => n.id !== X.id && n.t !== 'OUT').sort((a, b) => (b.s || 0) - (a.s || 0)), byId = id => g.n.find(n => n.id === id);
-        const ci = D.ins.findIndex(q => q[1] === 'c');
-        if (D.out === 'c' && ci >= 0) {
+        /* 그림을 받는 게 기본인 '아무거나' 카드 (반복 · 변화) = 그림 카드처럼 줄에 끼워요 (도련 12-22 '부품에선 결과에 들어가는데 기본에선 안 돼') */
+        const pk = D.out === '*' && D.ins[0] && D.ins[0][1] === '*' && D.ins[0][2] === 'IMG', ci = pk ? 0 : D.ins.findIndex(q => q[1] === 'c'), pic = (D.out === 'c' || pk) && ci >= 0;
+        if (pic) {
             let host = null, hj = -1;
             for (const h of rec) { const H = defOf(h.t); const j = H ? H.ins.findIndex((q, k) => q[1] === 'c' && !h.i[k] && !(H.ins.findIndex(z => z[1] === 'c') === k && H.out === 'c')) : -1; if (j >= 0) { host = h; hj = j; break; } }
             if (host) { const H = defOf(host.t), mj = H.ins.findIndex(q => q[1] === 'c'), src = (mj !== hj && host.i[mj]) || 'g'; X.i[ci] = src; L.push({ src, dst: X.id, j: ci }); host.i[hj] = X.id; L.push({ src: X.id, dst: host.id, j: hj }); }
             else { const o = byId('out'); X.i[ci] = o.i[0] || 'g'; L.push({ src: X.i[ci], dst: X.id, j: ci }); o.i[0] = X.id; L.push({ src: X.id, dst: 'out', j: 0 }); }
         }
         D.ins.forEach((q, j) => {
-            if (X.i[j] || q[1] === 'c') return; const ok = n => !used(g, n.id) && !deps(g, n.id).has(X.id) && n.id !== 'g';
+            if (X.i[j] || q[1] === 'c' || (pic && j === ci)) return; const ok = n => !used(g, n.id) && !deps(g, n.id).has(X.id) && n.id !== 'g';
             const c = rec.find(n => ok(n) && exact(kindOf(g, n.id), q[1]) && (q[1] !== '*' || kindOf(g, n.id) !== 'c')) || rec.find(n => ok(n) && fit(kindOf(g, n.id), q[1]) && kindOf(g, n.id) !== 'c');
             if (c) { X.i[j] = c.id; L.push({ src: c.id, dst: X.id, j }); }
         });
         /* 2-1) 받을 게 없으면 = 가장 최근 카드와 그 다음 카드 사이에 끼워요 (시계 → 옆 밀기 에 왕복을 놓으면 시계 → 왕복 → 옆 밀기) */
-        if (!(D.out === 'c' && ci >= 0) && D.ins.length && !D.ins.some((q, j) => X.i[j])) {
+        if (!pic && D.ins.length && !D.ins.some((q, j) => X.i[j])) {
             const R = rec.find(n => n.id !== 'g' && used(g, n.id) && !deps(g, n.id).has(X.id));
             if (R) { const kr = kindOf(g, R.id), jj = D.ins.findIndex(q => q[1] !== 'c' && exact(kr, q[1])), cons = g.n.find(h => h.id !== X.id && h.i.includes(R.id));
                 if (jj >= 0 && cons) { const j = cons.i.indexOf(R.id), C = defOf(cons.t), hk = cons.t === 'OUT' ? 'c' : C ? C.ins[j][1] : '*'; X.i[jj] = R.id; const k2 = kindOf(g, X.id);
                     if (exact(k2, hk) && (k2 === 'c') === (hk === 'c' || (hk === '*' && k2 === 'c'))) { cons.i[j] = X.id; L.push({ src: R.id, dst: X.id, j: jj }, { src: X.id, dst: cons.id, j }); } else X.i[jj] = null; } }
         }
         const ko = kindOf(g, X.id);
-        if (!(D.out === 'c' && ci >= 0) && !used(g, X.id)) {
+        if (!pic && !used(g, X.id)) {
             const up = deps(g, X.id);
             const pick = test => { for (const h of rec) { if (up.has(h.id)) continue; const H = defOf(h.t); if (!H) continue; const j = H.ins.findIndex((q, k) => !h.i[k] && test(q[1]) && !(q[1] === 'c' && H.ins.findIndex(z => z[1] === 'c') === k && H.out === 'c')); if (j >= 0) return [h, j]; } return null; };
             const r = ko === 'c' ? pick(k => k === 'c' || k === '*') : pick(k => exact(ko, k) && k !== 'c') || pick(k => fit(ko, k) && k !== 'c');
