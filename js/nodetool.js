@@ -44,7 +44,17 @@
         const top = ['③ 바깥 재료', '① 삼각 (왕복 · 방향)', '① 되풀이 · 계단', '① 자르기 · 접기 · 섞기', '① 곡선 · 휘기', '① 거리 · 방향', '① 그림 읽기', '① 옆 칸과 차이', '① 계산 기호 · 숫자', '② 언어 틀'];
         const MK = { c: '●', n: '◆', m: '■', v: '▲', a: '◇' }, ko = d => d.out === '*' ? 'a' : d.out;
         const sum = gr => esc(String(gr).replace(/^[①②③④]\s*/, ''));   // 무리 이름만 (도련 12-22 '기호 · 종이로 가요 · 숫자 ① 빼')
-        const IC = window.NodeIcons, it = (k, d) => `<div class="nf-it" data-k="${ko(d)}" data-n="${esc(d.n)}"><button type="button" class="nf-add k-${ko(d)}${IC ? ' ic' : ''}" data-add="${k}">${IC ? IC.get(k) : ''}<span class="nf-tx"><b><i class="nf-dot k-${ko(d)}"></i>${esc(d.n)}</b>${IC && d.d ? `<small>${esc(d.d)}</small>` : ''}</span></button><button type="button" class="nf-q" data-help="${k}" aria-label="${esc(d.n)} 그림으로 보기">?</button></div>`;
+        /* 📖 기본 카드 메뉴 = 함수 이름을 한글로 옮긴 것 + 밑에 진짜 이름 (도련 12-23 · 판 위 카드 이름은 그대로) */
+        const MN = { GOM: ['2D 샘플러', 'sampler2D'], TIME: ['시간', 'time'], UNI: ['유니폼 값', 'uniform float'], UV: ['UV 좌표', 'uv'], SD: ['거리 지도', 'sampler2D (SDF)'], HH: ['높이 지도', 'sampler2D (height)'],
+            SIN: ['사인', 'sin'], COS: ['코사인', 'cos'], TAN: ['탄젠트', 'tan'], ASIN: ['아크사인', 'asin'], ACOS: ['아크코사인', 'acos'], ATAN: ['아크탄젠트', 'atan'], SINH: ['쌍곡 사인', 'sinh'], COSH: ['쌍곡 코사인', 'cosh'], TANH: ['쌍곡 탄젠트', 'tanh'], RAD: ['라디안으로', 'radians'], DEG: ['도로', 'degrees'],
+            FRACT: ['소수 부분', 'fract'], MOD: ['나머지', 'mod'], FLOOR: ['내림', 'floor'], CEIL: ['올림', 'ceil'], ROUND: ['반올림', 'round'], TRUNC: ['버림', 'trunc'], STEP: ['계단', 'step'], SSTEP: ['부드러운 계단', 'smoothstep'],
+            ABS: ['절댓값', 'abs'], SIGN: ['부호', 'sign'], MIN: ['최솟값', 'min'], MAX: ['최댓값', 'max'], CLAMP: ['범위 제한', 'clamp'], MIX: ['섞기', 'mix'],
+            POW: ['거듭제곱', 'pow'], SQRT: ['제곱근', 'sqrt'], ISQRT: ['역제곱근', 'inversesqrt'], EXP: ['지수', 'exp'], EXP2: ['2의 거듭제곱', 'exp2'], LOG: ['로그', 'log'], LOG2: ['밑이 2인 로그', 'log2'],
+            LEN: ['길이', 'length'], DIST: ['거리', 'distance'], DOT: ['내적', 'dot'], NORM: ['정규화', 'normalize'], REFL: ['반사', 'reflect'], REFR: ['굴절', 'refract'],
+            TEX: ['텍스처 읽기', 'texture'], TEXL: ['단계 텍스처 읽기', 'textureLod'], TEXF: ['텍셀 읽기', 'texelFetch'], DFDX: ['가로 미분', 'dFdx'], DFDY: ['세로 미분', 'dFdy'], FWID: ['미분 크기', 'fwidth'],
+            ADD: ['더하기', '+'], SUB: ['빼기', '-'], MUL: ['곱하기', '*'], DIV: ['나누기', '/'], NUM: ['숫자', 'float'],
+            VEC2: ['2칸 벡터', 'vec2'], VEC4: ['4칸 벡터', 'vec4'], PICK: ['성분 꺼내기', '.x .y .z .w'], INT: ['정수', 'int'], CMP: ['비교', '>  <  =='], IF: ['조건', 'if'], REP: ['반복', 'for'], IDX: ['반복 번호', 'i'], MAT: ['2×2 행렬', 'mat2'], NAME: ['변수', 'float 이름 ='], GET: ['변수 읽기', '이름'], COLC: ['색 상수', 'const vec4'] };
+        const IC = window.NodeIcons, it = (k, d) => `<div class="nf-it" data-k="${ko(d)}" data-n="${esc(d.n)}"><button type="button" class="nf-add k-${ko(d)}${IC ? ' ic' : ''}" data-add="${k}">${IC ? IC.get(k) : ''}<span class="nf-tx"><b><i class="nf-dot k-${ko(d)}"></i>${esc(MN[k] ? MN[k][0] : d.n)}</b>${MN[k] ? `<small class="nf-en">${esc(MN[k][1])}</small>` : IC && d.d ? `<small>${esc(d.d)}</small>` : ''}</span></button><button type="button" class="nf-q" data-help="${k}" aria-label="${esc(d.n)} 그림으로 보기">?</button></div>`;
         const inf = (L, w) => L.map((x, i) => `<div class="nf-it off"><span class="nf-add">${esc(x[0])}</span><button type="button" class="nf-q" data-info="${w}${i}" aria-label="${esc(x[0])} 설명">?</button></div>`).join('');
         let h = '<div class="nf-kf"><div class="nf-sec2"><button type="button" data-sec="b" class="on">기본</button><button type="button" data-sec="p">부품</button></div><div class="nf-kfb"><button type="button" data-kf="c" class="on" aria-label="그림 켜기 · 끄기" title="vec4 그림 켜기 · 끄기"><i class="nf-dot k-c"></i></button><button type="button" data-kf="n" class="on" aria-label="숫자 켜기 · 끄기" title="float 숫자 켜기 · 끄기"><i class="nf-dot k-n"></i></button><button type="button" data-kf="v" class="on" aria-label="위치 켜기 · 끄기" title="vec2 위치 · 방향 켜기 · 끄기"><i class="nf-dot k-v"></i></button><button type="button" data-kf="a" class="on" aria-label="회색 (넣은 것과 같은 형) 켜기 · 끄기" title="회색 = 넣은 것과 같은 형이 나와요 · 켜기 · 끄기"><i class="nf-dot k-a"></i></button></div></div><div class="nf-slotbar" style="display:none"></div><div class="nf-sec" data-s="b">';
         top.forEach(gr => { h += `<details open><summary>${sum(gr, G[gr] || [])}</summary><div class="nf-its">${(G[gr] || []).map(x => it(...x)).join('')}${gr === '② 언어 틀' ? inf(N.INFO, 'a') : gr === '③ 바깥 재료' ? inf(N.INFO3, 'b') : ''}</div></details>`; });
@@ -143,12 +153,12 @@
                 const up = v => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (d0.gh) d0.gh.remove(); if (!T || v.type === 'pointercancel') return; if (!d0.mv) { put(d0.t); return; } const b = bxy(v); if (b[2]) put(d0.t, b[0] - CW / 2, b[1] - 14); else say('작업 판 위에 놓아 주세요'); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
             const po = t.closest('[data-out]'), pi = t.closest('[data-in]'); if (po || pi) { e.preventDefault(); wireDrag(e, po, pi, bxy); return; }
-            const mvh = t.closest('[data-mv]'); if (mvh) { e.preventDefault(); const n = byId(mvh.dataset.mv); if (!n) return; T.sel = n.id; const s = bxy(e), o = [n.x, n.y]; let moved = false; const el0 = () => T.w.querySelector(`.nf-card[data-node="${n.id}"]`);
+            const mvh = t.closest('[data-mv]'); if (mvh) { e.preventDefault(); const n = byId(mvh.dataset.mv); if (!n) return; selOn(n.id); const s = bxy(e), o = [n.x, n.y]; let moved = false; const el0 = () => T.w.querySelector(`.nf-card[data-node="${n.id}"]`);
                 const mv = v => { const c = bxy(v); if (!moved) { snap(); moved = true; } n.x = Math.max(0, Math.min(2400 - cw(n), o[0] + c[0] - s[0])); n.y = Math.max(0, Math.min(1560, o[1] + c[1] - s[1])); const el = el0(); if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; } if (!T.wq) { T.wq = 1; requestAnimationFrame(() => { if (T) { T.wq = 0; draw(1); } }); } };
                 const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); draw(); };
                 addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return; }
             const gx = t.closest('[data-guidex]'); if (gx) { e.preventDefault(); T.guide = null; slotBar(); return; }
-            const nd = t.closest('[data-node]'); if (nd) { T.sel = nd.dataset.node; return; }
+            const nd = t.closest('[data-node]'); if (nd) { selOn(nd.dataset.node); return; }
             const a = t.closest('[data-a]'); if (a) { e.preventDefault(); act(a.dataset.a); }
         });
         w.addEventListener('keydown', e => { const a = e.target.closest && e.target.closest('[data-a],[data-add],[data-help],[data-info],[data-del],[data-pm]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } });
@@ -201,6 +211,9 @@
     /* ⚡ 그리기 아끼기 (도련 12-22 'CPU 가 올라가는 느낌') : ① 움직이는 게 있을 때만 다시 (멈춘 카드 = 바뀔 때 한 번) ② 보이는 카드만 ③ 작은 그림은 큰 판 하나 (따로 WebGL) 에 모아 그리고 옮겨 담기 ④ 1분 안 만지면 쉬어요 */
     const AT = { g: null, S: 1024, C: 128 };
     function atlas() { if (AT.g === false) return null; if (!AT.g) { try { const c = document.createElement('canvas'); c.width = c.height = AT.S; AT.g = EnvFx.make(c) || false; } catch (e) { AT.g = false; } } return AT.g || null; }
+    /* ⌫ 고른 카드 = Delete · Backspace 로 빼기 (도련 12-23) · 글 칸에 쓰는 중이면 안 해요 */
+    const selOn = id => { T.sel = id; if (T.w) T.w.querySelectorAll('.nf-board .nf-card[data-node]').forEach(c => c.classList.toggle('sel', c.dataset.node === id)); };
+    addEventListener('keydown', e => { if (!T.w || !T.w.isConnected || !T.sel || (e.key !== 'Delete' && e.key !== 'Backspace')) return; const el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return; if (document.querySelector('#nfHelp, .nf-ask')) return; e.preventDefault(); e.stopPropagation(); del(T.sel); }, true);
     let ACT = performance.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input'].forEach(k => addEventListener(k, () => { ACT = performance.now(); }, { capture: true, passive: true }));
     const idle = () => performance.now() - ACT > 60000;
     const viewOf = (box) => { const S = Math.max(box.h, box.w || box.h) * 1.18; return [box.x - S / 2, box.y - box.h / 2 - S / 2, S, S]; };

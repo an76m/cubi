@@ -1002,3 +1002,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-wrap { position: relative; }
 .nf-toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 20; max-width: 80%; padding: 9px 16px; border-radius: 999px; background: #4d2f3b; color: #fff; font-weight: 700; font-size: 13.5px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .nf-toast.on { opacity: .95; }
+/* 📖 기본 카드 메뉴 밑 = 진짜 함수 이름 (도련 12-23) */
+.nf-add small.nf-en { font-family: ui-monospace, Menlo, Consolas, monospace; color: #9a8aa6; font-size: 12px; letter-spacing: 0; }
