@@ -183,6 +183,8 @@
     pt('erase', '지우기', PT9, '노란 곳을 비우기', [PIC, ['어디에', 'm', '0.', 'mc()']], 'c', [], 'in0*(1.-in1)');
     pt('solid', '단색', PT10, '한 가지 색', [], 'c', [CL('색')], 'colc(;$0)');
     pt('band', '색 띠', PT10, '여러 색을 이어서', [], 'c', [CL('왼쪽 색'), CL('오른쪽 색', 2)], 'mix(colc(;$0),colc(;$1),' + UX + ')');
+    /* ■ 어디에 (마스크) = 값 (float) 하나로 (도련 12-22 '확실한 정보만 · 같은 색끼리 이어요') : 셰이더에서 같은 float · 그림 보기만 노란 마스크 (mask) */
+    [...Object.values(B), ...Object.values(P)].forEach(d => { if (d.out === 'm') { d.out = 'n'; d.mask = 1; } (d.ins || []).forEach(q => { if (q[1] === 'm') { q[1] = 'n'; q.mask = 1; } }); });
     /* 글 속 이름 → 밑바닥 */
     const AL = { sin: 'SIN', cos: 'COS', tan: 'TAN', asin: 'ASIN', acos: 'ACOS', atan: 'ATAN', radians: 'RAD', fract: 'FRACT', mod: 'MOD', floor: 'FLOOR', ceil: 'CEIL', step: 'STEP', smoothstep: 'SSTEP', abs: 'ABS', min: 'MIN', max: 'MAX', clamp: 'CLAMP', mix: 'MIX', pow: 'POW', sqrt: 'SQRT', exp: 'EXP', log: 'LOG', length: 'LEN', distance: 'DIST', dot: 'DOT', normalize: 'NORM', tex: 'TEX', vec2: 'VEC2', rgba: 'VEC4', time: 'TIME', uv: 'UV', img: 'GOM', edge: 'SD', mat: 'MAT', repeat: 'REP', colc: 'COLC', dfdx: 'DFDX', dfdy: 'DFDY', hh: 'HH', refract: 'REFR', reflect: 'REFL' };
     const PK = { x: 0, y: 1, r: 0, g: 1, b: 2, a: 3 };
@@ -262,12 +264,15 @@
         k: f => `float a=${f}(vec2(0.)).x;vec2 q=p;float R=150.;vec2 h=vec2(sin(a),-cos(a))*R*.82;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(12.,8.,length(q-h*t)),ring=smoothstep(7.,3.,abs(length(q)-R));vec3 o3=vec3(1.,.98,.99);o3=mix(o3,vec3(.45),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.36),smoothstep(14.,10.,length(q)));return vec4(o3,1.);`,
         a: f => `vec2 cs=vec2(100.),cc=(floor(p/cs)+.5)*cs,q=p-cc;float a=${f}(cc).x,R=36.;vec2 h=vec2(sin(a),-cos(a))*R;float t=clamp(dot(q,h)/dot(h,h),0.,1.);float l=smoothstep(5.,2.5,length(q-h*t)),ring=smoothstep(3.,0.,abs(length(q)-R*1.15))*.6;vec3 o3=mix(vec3(1.,.98,.99),vec3(.7,.65,.85),ring);o3=mix(o3,vec3(.36),l);o3=mix(o3,vec3(.35,.26,.66),smoothstep(9.,6.,length(q-h)));return vec4(o3,1.);`
     };
-    /* ---- 모양 (점 모양) : 그림 c · 값 n · 위치 v · 어디에 m · 아무거나 * (첫 '*' 입구를 따라가요) ---- */
+    /* ---- 모양 (점 모양) : 그림 c · 값 n · 위치 v · 어디에 m · 넣은 대로 * (첫 '*' 입구를 따라가요) ---- */
     function kindOf(g, id, seen) {
         const n = g.n.find(x => x.id === id); if (!n) return 'n'; const D = defOf(n.t); if (!D) return 'n';
         if (n.t === 'GET') { const m = g.n.find(x => x.t === 'NAME' && Math.round(+x.p[0] || 0) === Math.round(+n.p[0] || 0)); return m && m !== n && !(seen && seen.has(m.id)) ? kindOf(g, m.id, new Set([...(seen || []), id])) : '*'; }
         if (D.out !== '*') return D.out; seen = seen || new Set(); if (seen.has(id)) return 'n'; seen.add(id);
-        const j = D.pic != null ? D.pic : D.fo ? 1 : D.ins.findIndex(q => q[1] === '*'), s = j >= 0 ? n.i[j] : null; return s ? kindOf(g, s, seen) : (D.pic != null ? 'c' : '*');
+        /* 넣은 대로 = 들어온 것 중 큰 쪽 (그림 > 위치 > 값 · 셰이더 규칙) */
+        if (D.pic == null && !D.fo) { const K = D.ins.map((q, j) => q[1] === '*' && n.i[j] ? kindOf(g, n.i[j], new Set(seen)) : null);
+            return K.includes('c') ? 'c' : K.includes('v') ? 'v' : K.includes('n') ? 'n' : D.ins.some((q, j) => q[1] === '*' && q[2] === 'IMG' && !n.i[j]) ? 'c' : '*'; }
+        const j = D.pic != null ? D.pic : 1, s = j >= 0 ? n.i[j] : null; return s ? kindOf(g, s, seen) : (D.pic != null ? 'c' : '*');
     }
     const angOf = (g, id, seen) => { const n = g.n.find(x => x.id === id); if (!n) return false; const D = defOf(n.t); if (D && D.ang) return true; if (!['ADD', 'SUB', 'MUL', 'NAME', 'GET'].includes(n.t)) return false; seen = seen || new Set(); if (seen.has(id)) return false; seen.add(id); return n.i.some(s => s && angOf(g, s, seen)); };
     /* 위치마다 같은 값인가 (시계 · 시간 · 숫자처럼) → 작은 그림을 하나로 (도련 12-22 '시안은 심플했는데 만든 건 정신없어') */
@@ -303,7 +308,7 @@
     }
     function auto(g, X) {
         const D = defOf(X.t), L = [], rec = g.n.filter(n => n.id !== X.id && n.t !== 'OUT').sort((a, b) => (b.s || 0) - (a.s || 0)), byId = id => g.n.find(n => n.id === id);
-        /* 그림을 받는 게 기본인 '아무거나' 카드 (반복 · 변화) = 그림 카드처럼 줄에 끼워요 (도련 12-22 '부품에선 결과에 들어가는데 기본에선 안 돼') */
+        /* 그림을 받는 게 기본인 '넣은 대로' 카드 (반복 · 변화) = 그림 카드처럼 줄에 끼워요 (도련 12-22 '부품에선 결과에 들어가는데 기본에선 안 돼') */
         const pk = D.pic != null || (D.out === '*' && D.ins[0] && D.ins[0][1] === '*' && D.ins[0][2] === 'IMG'), ci = D.pic != null ? D.pic : pk ? 0 : D.ins.findIndex(q => q[1] === 'c'), pic = (D.out === 'c' || pk) && ci >= 0;
         if (pic) {
             let host = null, hj = -1;
@@ -357,7 +362,7 @@
         EnvFx.addKind(key, K); KC.set(key, K); return key;
     }
     /* 칸 힌트 + 추천 카드 (도련 12-22 '방향 · 벽이 메뉴에서 뭔지 모르겠어') */
-    const HINTK = { c: ['그림', ['GOM', 'solid', 'band']], n: ['숫자 값', ['NUM', 'clock', 'gv', 'UNI']], m: ['어디에 (노란 곳)', ['mc', 'mg', 'me', 'ms']], v: ['위치 · 방향', ['UV', 'VEC2', 'raydir']], '*': ['아무거나', ['NUM', 'clock', 'UV', 'GOM']] };
+    const HINTK = { c: ['그림', ['GOM', 'solid', 'band']], n: ['숫자 값', ['NUM', 'clock', 'gv', 'UNI']], m: ['어디에 (노란 곳)', ['mc', 'mg', 'me', 'ms']], v: ['위치 · 방향', ['UV', 'VEC2', 'raydir']], '*': ['넣은 대로', ['NUM', 'clock', 'UV', 'GOM']] };
     const HINT = { REFL: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], REFR: [['빛이 가는 쪽', ['raydir', 'VEC2', 'UV']], ['면이 보는 쪽', ['nup', 'nside', 'nbulge']]], NORM: [['방향으로 만들 위치', ['UV', 'VEC2']]], TEX: [['그림', ['GOM']], ['어디서 가져올지 (위치)', ['UV', 'VEC2', 'ADD']]], MAT: [['돌릴 위치', ['UV']], ['각도', ['clock', 'NUM', 'wave']]] };
     const hint = (t, j) => { const D = defOf(t); if (!D || !D.ins[j]) return null; const h = HINT[t] && HINT[t][j]; const q = D.ins[j]; return h ? { t: h[0], r: h[1], k: q[1] } : { t: (HINTK[q[1]] || HINTK['*'])[0], r: (HINTK[q[1]] || HINTK['*'])[1], k: q[1] }; };
     window.NodeFx = { autoFrom, fits: (a, b) => exact(a, b) || fit(a, b), exact, autoTo, hint, offOf, dirOf, uni, B, BL, P, PL, INFO, INFO3, PAL, parse, compile, reg, kindOf, angOf, auto, drop, deps, blank, clean, sig, npOf, defOf, VIEW, PRE };

@@ -951,3 +951,24 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-t2ch { display: flex; gap: 6px; margin-top: 8px; } .nf-t2ch button { font: inherit; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 2px solid #cdb8f0; background: #fff; color: #5a43a8; cursor: pointer; } .nf-t2ch button.on { background: #5a43a8; color: #fff; }
 .nf-t2box { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 16px 0; flex-wrap: wrap; } .nf-t2box div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 16px; border-radius: 14px; border: 2px dashed #cdb8f0; background: #fff; }
 .nf-t2box span { font-size: 26px; font-weight: 900; color: #5a43a8; } .nf-t2box small { color: #8a6a76; font-size: 12px; } .nf-t2box i { font-style: normal; color: #b9a4ae; }
+/* 🔵 카드 · 점 새 모습 (도련 12-22 '노드를 이쁘게 · 가 나 글 빼고 · 동그라미 색으로 · 손으로 잇기') */
+.nf-card { border-radius: 16px; border-width: 2px; box-shadow: 0 4px 14px rgba(140, 70, 100, .10); padding-bottom: 8px; }
+.nf-card .nf-h { border-radius: 14px 14px 0 0; }
+.nf-card canvas[data-v] { display: block; margin: 6px auto 0; border-radius: 10px; }
+.nf-pi, .nf-po { position: absolute; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; border: 3px solid #fff; background: var(--c); box-shadow: 0 0 0 2px var(--c); cursor: grab; touch-action: none; z-index: 3; }
+.nf-pi { left: -11px; } .nf-po, .nf-po[data-out] { right: -11px; width: 20px; height: 20px; }
+.nf-pi:not(.on) { background: #fff; }
+.nf-pi.any:not(.on), .nf-po.any { background: #fff; box-shadow: 0 0 0 2px #b8afc2; }
+.nf-pi::after, .nf-po[data-out]::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+.nf-pi.ok { animation: nfPok .7s ease-in-out infinite alternate; } @keyframes nfPok { to { box-shadow: 0 0 0 2px var(--c), 0 0 0 8px rgba(255, 190, 215, .8); } }
+.nf-pi.no { opacity: .25; }
+@media (prefers-reduced-motion: reduce) { .nf-pi.ok { animation: none; box-shadow: 0 0 0 2px var(--c), 0 0 0 6px rgba(255, 190, 215, .8); } }
+/* 동그라미 색 표시 (위 막대 · 메뉴 · 종류 단추) */
+.nf-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #fff; vertical-align: -1px; }
+.nf-dot.k-c { background: #b02c62; box-shadow: 0 0 0 1.5px #b02c62; } .nf-dot.k-n { background: #5a43a8; box-shadow: 0 0 0 1.5px #5a43a8; } .nf-dot.k-v { background: #167a72; box-shadow: 0 0 0 1.5px #167a72; } .nf-dot.k-a { background: #fff; box-shadow: 0 0 0 1.5px #9a90a8; }
+.nf-top .nf-leg { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; margin-left: 12px; flex-wrap: wrap; }
+.nf-top .nf-leg .nf-dot { margin-left: 8px; } .nf-top .nf-leg small { font-size: 10.5px; color: #8a6a76; font-weight: 500; }
+.nf-top .nf-leg em { font-style: normal; margin-left: 12px; padding: 3px 10px; border-radius: 999px; background: #fff3f7; color: #8f1f4c; font-size: 12px; }
+.nf-tx b .nf-dot { width: 10px; height: 10px; margin-right: 4px; }
+.nf-kfb button .nf-dot { width: 14px; height: 14px; }
+.nf-sbr small { font-weight: 500; color: #8a6a76; margin-left: 4px; }
