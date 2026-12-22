@@ -829,8 +829,11 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .nf-hc[data-fq] { cursor: pointer; }
 .nf-kf { position: sticky; top: -6px; z-index: 2; background: #fff; padding: 6px 0 6px; display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid #f6e6ec; }
 .nf-find { height: 32px; border: 2px solid #f0d6df; border-radius: 9px; padding: 0 8px; font: inherit; font-size: 12.5px; }
-.nf-kfb { display: flex; flex-wrap: wrap; gap: 3px; }
-.nf-kfb button { height: 28px; padding: 0 7px; border: 2px solid #eadbe2; border-radius: 8px; background: #fff; color: #5b3a47; font: inherit; font-size: 11.5px; cursor: pointer; display: flex; align-items: center; gap: 2px; }
+.nf-kfb { display: flex; gap: 3px; }
+.nf-sec2 { display: flex; gap: 3px; }
+.nf-sec2 button { flex: 1; height: 32px; border: 2px solid #eadbe2; border-radius: 9px; background: #fff; color: #5b3a47; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.nf-sec2 button.on { border-color: #b02c62; background: #b02c62; color: #fff; }
+.nf-kfb button { height: 28px; padding: 0 6px; flex-shrink: 0; border: 2px solid #eadbe2; border-radius: 8px; background: #fff; color: #5b3a47; font: inherit; font-size: 11.5px; cursor: pointer; display: flex; align-items: center; gap: 2px; }
 .nf-kfb button.on { border-color: #b02c62; background: #ffe3ec; color: #8f1f4c; font-weight: 700; }
 .nf-mk { font-style: normal; font-size: 10px; margin-right: 4px; }
 .nf-mk.k-c { color: #b02c62; } .nf-mk.k-n, .nf-mk.k-a { color: #5a43a8; } .nf-mk.k-m { color: #a8650c; } .nf-mk.k-v { color: #167a72; }
