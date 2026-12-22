@@ -891,3 +891,13 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-top .nf-leg { font-size: 13px; font-weight: 700; margin-left: 10px; }
 .nf-top .nf-leg .s { width: 12px; height: 12px; margin-left: 10px; }
 .nf-tip .s.a { border: 2px solid #5a43a8; transform: rotate(45deg); width: 9px; height: 9px; box-sizing: border-box; }
+/* 🧩 메뉴 = 그림 + 이름 + 한 줄 설명 (도련 12-22 '버튼도 작고 글씨만 있으니까 삭막해' · 시안 1222_1410_부품목록) */
+.nf-it .nf-add.ic { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; min-height: 50px; background: #fff; }
+.nf-ic { width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px; background: #fff; border: 1px solid #f0dbe3; display: block; }
+.nf-ic path { stroke-linecap: round; stroke-linejoin: round; }
+.nf-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.nf-tx b { font-size: 12.5px; line-height: 1.25; }
+.nf-tx b .nf-mk { font-size: 9px; margin-right: 3px; vertical-align: 1px; }
+.nf-tx small { font-size: 10.5px; line-height: 1.3; font-weight: 500; color: #8a6a76; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nf-kfb { flex-wrap: wrap; }
+.nf-kfb { gap: 2px; } .nf-kfb button { padding: 0 4px; font-size: 11px; } .nf-kfb button .nf-mk { font-size: 8px; margin-right: 1px; }
