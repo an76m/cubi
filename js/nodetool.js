@@ -39,12 +39,14 @@
         const N = NF(), G = {}, add = (gr, k, d) => { (G[gr] = G[gr] || []).push([k, d]); };
         N.BL.forEach(k => { const d = N.B[k]; if (!d.hide) add(d.gr, k, d); });
         const top = ['③ 바깥 재료', '① 삼각 (왕복 · 방향)', '① 되풀이 · 계단', '① 자르기 · 접기 · 섞기', '① 곡선 · 휘기', '① 거리 · 방향', '① 그림 읽기', '① 옆 칸과 차이', '① 계산 기호 · 숫자', '② 언어 틀'];
-        const it = (k, d) => `<div class="nf-it"><button type="button" class="nf-add k-${d.out === '*' ? 'a' : d.out}" data-add="${k}">${esc(d.n)}</button><button type="button" class="nf-q" data-help="${k}" aria-label="${esc(d.n)} 그림으로 보기">?</button></div>`;
+        const MK = { c: '●', n: '◆', m: '■', v: '▲', a: '◆' }, ko = d => d.out === '*' ? 'a' : d.out;
+        const sum = (gr, L) => { const ks = [...new Set(L.map(x => ko(x[1] || x)).map(k => k === 'a' ? 'n' : k))]; return `${ks.map(k => `<i class="nf-mk k-${k}">${MK[k]}</i>`).join('')} ${esc(gr)}${ks.includes('c') ? ' <em>종이로 가요</em>' : ''}`; };
+        const it = (k, d) => `<div class="nf-it" data-k="${ko(d)}" data-n="${esc(d.n)}"><button type="button" class="nf-add k-${ko(d)}" data-add="${k}"><i class="nf-mk k-${ko(d)}">${MK[ko(d)]}</i>${esc(d.n)}</button><button type="button" class="nf-q" data-help="${k}" aria-label="${esc(d.n)} 그림으로 보기">?</button></div>`;
         const inf = (L, w) => L.map((x, i) => `<div class="nf-it off"><span class="nf-add">${esc(x[0])}</span><button type="button" class="nf-q" data-info="${w}${i}" aria-label="${esc(x[0])} 설명">?</button></div>`).join('');
-        let h = '<div class="nf-cat">기본 (WebGL 밑바닥)</div>';
-        top.forEach(gr => { h += `<details${gr === '③ 바깥 재료' ? ' open' : ''}><summary>${esc(gr)}</summary><div class="nf-its">${(G[gr] || []).map(x => it(...x)).join('')}${gr === '② 언어 틀' ? inf(N.INFO, 'a') : gr === '③ 바깥 재료' ? inf(N.INFO3, 'b') : ''}</div></details>`; });
+        let h = '<div class="nf-kf"><input type="search" class="nf-find" placeholder="찾기 (예: 노이즈)" aria-label="카드 찾기"><div class="nf-kfb"><button type="button" data-kf="" class="on">전체</button><button type="button" data-kf="c"><i class="nf-mk k-c">●</i>그림</button><button type="button" data-kf="n"><i class="nf-mk k-n">◆</i>값</button><button type="button" data-kf="m"><i class="nf-mk k-m">■</i>어디에</button><button type="button" data-kf="v"><i class="nf-mk k-v">▲</i>자리</button></div></div><div class="nf-cat">기본 (WebGL 밑바닥)</div>';
+        top.forEach(gr => { h += `<details${gr === '③ 바깥 재료' ? ' open' : ''}><summary>${sum(gr, G[gr] || [])}</summary><div class="nf-its">${(G[gr] || []).map(x => it(...x)).join('')}${gr === '② 언어 틀' ? inf(N.INFO, 'a') : gr === '③ 바깥 재료' ? inf(N.INFO3, 'b') : ''}</div></details>`; });
         h += '<div class="nf-cat">만든 부품 (기본으로 조립 · ? = 속 보기)</div>'; const PG = {}; N.PL.forEach(k => { const d = N.P[k]; (PG[d.gr] = PG[d.gr] || []).push(k); });
-        Object.keys(PG).forEach(gr => { h += `<details><summary>${esc(gr)}</summary><div class="nf-its">${PG[gr].map(k => it(k, N.P[k])).join('')}</div></details>`; });
+        Object.keys(PG).forEach(gr => { h += `<details><summary>${sum(gr, PG[gr].map(k => N.P[k]))}</summary><div class="nf-its">${PG[gr].map(k => it(k, N.P[k])).join('')}</div></details>`; });
         return h;
     }
     function close() { if (!T) return; cancelAnimationFrame(T.raf); T.w.remove(); const hp = document.getElementById('nfHelp'); if (hp) hp.remove(); T = null; }
@@ -92,6 +94,9 @@
         const bd = w.querySelector('.nf-board'), inner = w.querySelector('.nf-in');
         const bxy = e => { const r = inner.getBoundingClientRect(), s = r.width / 2400 || 1; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s, e.clientX >= bd.getBoundingClientRect().left && e.clientX <= bd.getBoundingClientRect().right && e.clientY >= bd.getBoundingClientRect().top && e.clientY <= bd.getBoundingClientRect().bottom]; };
         w.querySelector('.nf-nm').addEventListener('input', e => { T.nm = e.target.value; });
+        const mf = () => { const kf = T.kf || '', q = (T.q || '').trim(), on = !!(kf || q); w.querySelectorAll('.nf-menu details').forEach(dt => { if (dt._o == null) dt._o = dt.open; let any = false; dt.querySelectorAll('.nf-it').forEach(r => { const ok = (!kf || r.dataset.k === kf || (kf === 'n' && r.dataset.k === 'a')) && (!q || (r.dataset.n || '').includes(q)) && !(on && r.classList.contains('off')); r.style.display = ok ? '' : 'none'; if (ok) any = true; }); dt.style.display = any ? '' : 'none'; dt.open = on ? any : dt._o; if (!on) dt._o = null; }); w.querySelectorAll('[data-kf]').forEach(b => b.classList.toggle('on', b.dataset.kf === kf)); };
+        w.querySelector('.nf-find').addEventListener('input', e => { T.q = e.target.value; mf(); });
+        w.addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (b) { T.kf = b.dataset.kf; mf(); } });
         w.addEventListener('input', e => { const pc = e.target.dataset.pc; if (pc) { const [id, j] = pc.split(':'), n = byId(id); if (n) { if (!T.held) { snap(); T.held = 1; } n.p[+j] = parseInt(e.target.value.slice(1), 16); } return; } const r = e.target.dataset.pr, a = e.target.dataset.ra; if (a) { T.a = +e.target.value; return; } if (!r) return; const [id, j] = r.split(':'), n = byId(id); if (!n) return; if (!T.held) { snap(); T.held = 1; } n.p[+j] = +e.target.value; });
         w.addEventListener('change', () => { T.held = 0; });
         w.addEventListener('pointerdown', e => {
