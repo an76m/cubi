@@ -913,3 +913,8 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-kfb button:not(.on) { opacity: .45; background: #f6f2f4; border-style: dashed; }
 /* 🔘 종류 단추 = 모양만 5 개 (뜻은 위 막대 · 도련 12-22) */
 .nf-kfb { flex-wrap: nowrap; gap: 4px; } .nf-kfb button { flex: 1; justify-content: center; padding: 0; height: 30px; } .nf-kfb button .nf-mk { font-size: 14px; margin: 0; }
+/* 🪞 필터 = 모드 묶음 밖 따로 (도련 12-22 '모든 곳에 쓰이는 특수한 것') */
+.pp-fltb { flex-shrink: 0; white-space: nowrap; font: inherit; font-weight: 900; font-size: 13px; padding: 6px 12px; border-radius: 14px; border: 2px solid #9cc6f2; background: #e7f2ff; color: #2b5c8f; cursor: pointer; }
+.pp-fltb small { display: none; }
+#tbWs.tb-paint .pp-fltb { display: flex; flex-direction: row; align-items: center; min-height: 44px; border-radius: 22px; padding: 0 14px; }
+#tbWs.tb-paint .pp-fltb:hover { background: #d7e9ff; }
