@@ -48,7 +48,7 @@ function tsSaved(t, note) {                                                 // �
        · 시각만 바뀌면 (자동 저장) = 적지 않고 기억만 → 화면을 끄거나 닫을 때 (drive.js saveOnScreenOff → dwBeforeOff) 한 번에 · 못 가면 다음에 (설정 보관 · 다시 올리기 그대로)
        · 앱을 켤 때 · 다시 돌아올 때 = 이 기기에 실제로 있는 것과 맞춰요 (dwSync · 다를 때만 적어요 · 브라우저 기록을 지웠으면 여기서 없어져요)
    - 30일이 지난 것은 저절로 지워요 · 로그인 없이 · 게스트 = 안 해요 (드라이브가 없어요)
-   - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서 · 지웠다면 없을 수 있어요" · 다른 기기 것 가져오기는 없어요 */
+   - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서" (도련 12-23 '지웠다면 없을 수 있어요' 글 뺌) · 다른 기기 것 가져오기는 없어요 */
 const DW = { K: 'diary_draft_where', DAY: 86400000, KEEP: 30, pend: {}, prov: {}, told: new Set() };
 const dwOn = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local && typeof store !== 'undefined';
 const dwDev = () => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } };   // drive.js 문제 기록과 같은 기기 번호
@@ -108,7 +108,7 @@ function dwOthers(pre) {                                                        
     return out.sort((a, b) => b.at - a.at);
 }
 const dwWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${tsHm(t)}`; };
-const DW_TAIL = '<br><span style="font-size:12px;color:#777;">그 기기에서만 이어서 할 수 있어요<br>(그 기기에서 지웠다면 없을 수 있어요)</span>';
+const DW_TAIL = '<br><span style="font-size:12px;color:#777;">그 기기에서만 이어서 할 수 있어요</span>';
 function dwLine(o, what) { return `📍 <b>${o.n}</b>에 ${dwWhen(o.at)} ${what}${/[가-힣]$/.test(what) && (what.charCodeAt(what.length - 1) - 0xAC00) % 28 ? '이' : '가'} 있었어요`; }
 function dwTell(pre, what) {                                                    // 💬 그 화면을 열 때 한 번만 (같은 기기 · 같은 것 · 같은 시각 = 다시 안 알려요)
     const o = dwOthers(pre)[0]; if (!o) return false;
