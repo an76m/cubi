@@ -18,8 +18,10 @@ box.innerHTML = '<b style="font-size:18px">🧪 ⚡ 모양 시험 ' + RUN + '</b
 const say = t => { box.querySelector('#gsTs').textContent = t; }, out = [], log = t => { out.push(t); box.querySelector('#gsTo').textContent = out.join('\n'); };
 async function run() {
   for (let i = 0; i < 60 && !(window.jsNeed && document.body); i++) await wait(500);
-  for (let i = 0; i < 240 && !(window.drive && (drive.ready || drive.guest || drive.local)); i++) await wait(500);   // 🔐 로그인 · 불러오기가 끝날 때까지 (도련 12-23 '테스트 때문에 로그인이 오래')
-  await wait(10000); document.body.appendChild(box); say('엔진 불러오는 중…');
+  document.body.appendChild(box); say('⏳ 로그인 · 불러오기가 끝나면 시작해요');   // 떴다는 것만 먼저 보여요 (도련 12-23 '테스트 창이 안 떠')
+  const dv = () => { try { return drive; } catch (e) { return null; } };   // drive = js/drive.js 의 const (window 에 없어요)
+  for (let i = 0; i < 240; i++) { const d = dv(); if (d && (d.ready || d.guest || d.local)) break; await wait(500); }   // 🔐 로그인 · 불러오기가 끝날 때까지 (도련 12-23 '테스트 때문에 로그인이 오래')
+  for (let k = 10; k > 0; k--) { say(`⏳ ${k}초 뒤 시작해요`); await wait(1000); } say('엔진 불러오는 중…');
   await jsNeed('glshape'); const K = window.ShapeKit, G = window.GlShape; if (!K || !G) { say('엔진을 못 불러왔어요'); return; }
   const gl = document.createElement('canvas').getContext('webgl2'), di = gl && gl.getExtension('WEBGL_debug_renderer_info');
   log('시험 ' + RUN + ' · ' + NOTE); log('기기 = ' + navigator.userAgent); log('그래픽 = ' + (gl ? (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'WebGL2 없음') + ' · 셰이더 = ' + (G.ok() ? '돼요' : '안 돼요') + ' · 한꺼번에 준비 = ' + (gl && gl.getExtension('KHR_parallel_shader_compile') ? '돼요' : '안 돼요'));
