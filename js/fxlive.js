@@ -40,7 +40,7 @@
         c.p = (async () => {
             try {
                 if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picA(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
-                    const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL(); return c; }
+                    c.cv = k; c.pu = new Promise(ok => { GSQ.push(() => k.toBlob(b => { c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); })); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
                 for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;
@@ -50,9 +50,18 @@
             return c;
         })(); return c;
     }
+    /* ⚡ 모양 = 페이지 위에서는 그린 캔버스를 바로 겹쳐 보여 주고 · png 파일은 줄 세워 하나씩 (다 되면 그림으로 바꾸고 캔버스는 치워요) */
+    const GSQ = []; let gsT = 0;
+    const gsKick = () => { if (gsT) return; gsT = setTimeout(function run() { gsT = 0; const f = GSQ.shift(); if (f) f(); if (GSQ.length) gsT = setTimeout(run, 16); }, 30); };
+    function gsOver(im, k) { const el = im.parentElement; if (!el || !el.classList.contains('element-box') || !el.closest('.canvas-area') || el.querySelector(':scope > canvas.gs-live')) return;
+        const c = document.createElement('canvas'); c.className = 'gl-live fx-live gs-live'; c._fx = 1; c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); el.appendChild(c); im.style.opacity = 0; im._gsv = 1; }
+    function gsOff(im) { const el = im.parentElement, c = el && el.querySelector(':scope > canvas.gs-live'); if (c) { c.remove(); im.style.opacity = ''; } }
     /* ---- 길목 ---- */
     function setSrc(im, v) {
-        if (!isFx(v)) { if (im._fx) { im._fx = ''; im._fxw = null; } D.set.call(im, v); return; }
+        if (!isFx(v)) { if (im._fx) { im._fx = ''; im._fxw = null; gsOff(im); } D.set.call(im, v); return; }
+        if (isGs(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; gsOff(im); D.set.call(im, c.u); im._gsv = 1; return; }   // ⚡ 모양 스티커
+            D.set.call(im, v);   // 그동안 = 원래 svg (투명 · 크기만)
+            im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.cv && !c.u) gsOver(im, c.cv); return (c.pu || Promise.resolve()).then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); gsOff(im); im._gsv = 1; }); }); return; }
         im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; D.set.call(im, c.u); live(im); return; }
         im._fxw = c.p.then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); live(im); });
     }

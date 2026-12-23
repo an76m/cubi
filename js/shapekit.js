@@ -30,7 +30,7 @@ const rotP = (x, y, a) => rotIn(x, y, -a);
 /* 점 목록 → 거리 (선 = 열린 길 · 면 = 닫힌 다각형 · 안 = 음수 · 홀짝 규칙) */
 const toSegs = (Q, closed) => { const S = []; for (let i = 1; i < Q.length; i++) S.push([Q[i - 1][0], Q[i - 1][1], Q[i][0], Q[i][1], Q[i - 1][2] || 0]); if (closed && Q.length > 2) { const a = Q[Q.length - 1], b = Q[0]; S.push([a[0], a[1], b[0], b[1], 0]); } return S; };
 const lineD = Q => segGrid(toSegs(Q), 40);
-const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); let y0 = 1e9, y1 = -1e9; S.forEach(s => { y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); });   // 안 · 밖 = 가로줄 칸마다 걸친 변만 세요
+const polyS = V => { const S = toSegs(V, true), G = segGrid(S, 40); if (CAP) CAP[CAP.length - 1].closed = true; let y0 = 1e9, y1 = -1e9; S.forEach(s => { y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); });   // 안 · 밖 = 가로줄 칸마다 걸친 변만 세요
   const NB = 64, H = (y1 - y0) / NB || 1, B = Array.from({ length: NB }, () => []); S.forEach(s => { const a = Math.max(0, Math.floor((Math.min(s[1], s[3]) - y0) / H)), b = Math.min(NB - 1, Math.floor((Math.max(s[1], s[3]) - y0) / H)); for (let j = a; j <= b; j++) B[j].push(s); });
   return (x, y) => { const d = G(x, y), j = Math.floor((y - y0) / H); if (j < 0 || j >= NB) return d; let ins = false; for (const s of B[j]) if ((s[3] > y) !== (s[1] > y) && x < (s[0] - s[2]) * (y - s[3]) / (s[1] - s[3]) + s[2]) ins = !ins; return ins ? -d : d; }; };
 /* ◉ 네모 모서리마다 둥글게 = 꼭짓점 넷 → 둘레 점 (모서리 = 두 변을 c% 만큼 이은 2차 곡선 · 100% = 변 가운데까지 → 마름모가 꽃잎) */
@@ -45,7 +45,9 @@ function boxCorners(v) { const V = [[-v.w / 2, -v.h / 2], [v.w / 2, -v.h / 2], [
     for (let k = 0; k <= 20; k++) { const t = a0 + (a1 - a0) * k / 20; out.push([C[0] + d * Math.cos(t), C[1] + d * Math.sin(t)]); } }
   return out; }
 /* 🧮 선분이 많을 때 (L-시스템 · 들로네) = 칸마다 가까운 선분만 (멀면 칸 크기만큼 = 바깥) */
+let CAP = null;   // ⚡ 모양 (js/glshape.js) = 점 부품의 선분을 그대로 받아 가요 (segsOf · 거리 셈은 셰이더가)
 function segGrid(S, pad) {
+  if (CAP) CAP.push({ S, closed: false });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; S.forEach(s => { x0 = Math.min(x0, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); x1 = Math.max(x1, s[0], s[2]); y1 = Math.max(y1, s[1], s[3]); });
   if (!S.length) return () => 1e3;
   const C = Math.max(4, Math.max(x1 - x0, y1 - y0) / 40); x0 -= C + pad; y0 -= C + pad; x1 += C + pad; y1 += C + pad;
@@ -847,5 +849,5 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
       mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
-window.ShapeKit = { pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { P[t].fn(v); return CAP; } finally { CAP = null; } }, pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();
