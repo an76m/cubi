@@ -40,7 +40,7 @@
         c.p = (async () => {
             try {
                 if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picB(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
-                    c.cv = k; c.pu = new Promise(ok => { GSQ.push(() => k.toBlob(b => { c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); })); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
+                    c.cv = k; c.pu = new Promise(ok => { c.ok = ok; GSQ.push(() => { if (c.u) return ok(c); k.toBlob(b => { if (!c.u) c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); }); }); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
                 for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;
@@ -127,5 +127,8 @@
         L.forEach(q => { if (q.flip) { if (!draw(q, q.c.L[0], null)) return; q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); show(q); return; }
             q.cx.clearRect(0, 0, q.W, q.H); q.c.L.forEach(m => { if (!m.o) q.cx.drawImage(m.s, ...rect(m, q.c.vb, q.W, q.H)); else if (draw(q, m, null)) q.cx.drawImage(G.cv, 0, 0, q.W, q.H, 0, 0, q.W, q.H); }); show(q); });
     }
-    window.FxPic = { is: isFx, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } return lv; } };
+    /* ⚡ 모양 = 지금 바로 그림 파일 (떼는 창 · 스티커 엔진 stkLoad 가 그림을 읽어 칼선 · 잡는 곳을 만들어요 · 줄 서지 않아요 · 도련 12-24 '스티커가 안 떼어져') */
+    async function gsPng(u) { if (!isFx(u) || !isGs(u)) return u; const c = pic(u); await c.p; if (c.u || !c.cv) return c.u || u;
+        c.u = await new Promise(ok => c.cv.toBlob(b => ok(b ? URL.createObjectURL(b) : c.cv.toDataURL()))); if (c.ok) c.ok(c); return c.u; }
+    window.FxPic = { is: isFx, png: gsPng, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } return lv; } };
 })();

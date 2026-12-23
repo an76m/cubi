@@ -48,7 +48,7 @@ function stkUse(id, slot, el) {
 /* ---------- 🪟 종이 화면 (S-2) ---------- */
 const stkMk = mkCanvas;                                                       // 🧰 js/util.js
 function stkGrow(src, r, step) { const c = stkMk(src.width, src.height), d = c.getContext('2d'); for (const k of [1, .66, .33]) for (let a = 0; a < 360; a += step) d.drawImage(src, Math.cos(a * Math.PI / 180) * r * k, Math.sin(a * Math.PI / 180) * r * k); d.drawImage(src, 0, 0); return c; }
-const stkLoad = (src, soft) => new Promise((ok, no) => { const im = new Image(); if (/^https?:/i.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => soft ? ok(null) : no(); im.src = src; });   // 주소 그림은 하얀 테두리를 그리려고 CORS 로
+const stkLoad = (src, soft) => (window.FxPic && FxPic.png ? FxPic.png(src) : Promise.resolve(src)).then(src => new Promise((ok, no) => { const im = new Image(); if (/^https?:/i.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => soft ? ok(null) : no(); im.src = src; }));   // ⚡ 모양 스티커 = 먼저 그림 파일로 (js/fxlive.js FxPic.png · 투명 svg 를 읽지 않게) · 주소 그림은 하얀 테두리를 그리려고 CORS 로
 function stkRoom(o) {
     let el = document.getElementById(o.id); if (el) return el;
     el = document.createElement('div'); el.id = o.id; el.className = o.cls; el.innerHTML = o.html;
