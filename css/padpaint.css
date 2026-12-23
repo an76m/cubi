@@ -330,9 +330,13 @@
 .pt-view > * { max-width: 100%; max-height: 110px; }
 .pt-cards .pt-card > b { font-size: 13px; } .pt-cards .pt-card > small { font-size: 10.5px; line-height: 1.35; }
 .pt-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 4px; }
-.pt-tags em { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 8px; background: #f3eef1; color: #9a8790; }
+.pt-tags em { font-style: normal; font-family: var(--font-family); font-size: 12.5px; font-weight: 400; padding: 2px 8px; border-radius: 9px; background: #efe6ea; color: #5e4852; }   /* 🏷️ 또렷하게 = 굵게 안 함 (Jua 굵게 = 흐려요 · 12-23) */
+.pt-tags .pt-tg.shp { background: #dcefff; color: #2563a6; } .pt-tags .pt-tg.pat { background: #e9e0ff; color: #5a3fb0; } .pt-tags .pt-tg.flt { background: #ffe2d6; color: #b4461d; }
+.pt-cards .pt-sec { grid-column: 1 / -1; margin: 12px 0 0; padding: 6px 12px; border-radius: 10px; font: 18px/1.3 var(--font-family); font-weight: 400; color: #5e4852; background: #fbeef3; border-left: 6px solid #ff8fb1; }
+.pt-cards .pt-sec:first-child { margin-top: 0; } .pt-cards .pt-sec small { font-size: 13px; color: #8a6a76; margin-left: 6px; }
+.pt-cards .pt-sec.shp { background: #eef6ff; border-color: #6aa8ea; } .pt-cards .pt-sec.pat { background: #f3efff; border-color: #9b82e6; } .pt-cards .pt-sec.flt { background: #fff1ea; border-color: #f08a5d; } .pt-cards .pt-sec.mo { background: #fff6e6; border-color: #e3a73a; }
 .pt-tags .pt-tg.css { background: #d8ecff; color: #3a6ea5; } .pt-tags .pt-tg.svg { background: #e6dcff; color: #6a4fb0; }
-.pt-tags .pt-tg.px { background: #ffe0ea; color: #c2456f; } .pt-tags .pt-tg.vec { background: #dff5e8; color: #2f8a5b; }   /* 🏷️ 쓴 것 4가지 (1444) */
+.pt-tags .pt-tg.px { background: #ffe0ea; color: #b23a63; } .pt-tags .pt-tg.vec { background: #dcf3e5; color: #237a4c; }   /* 🏷️ 쓴 것 4가지 (1444) */
 .pt-card .pt-tip { display: block; margin-top: 5px; font-size: 11px; line-height: 1.45; color: #7a5a66; word-break: keep-all; }   /* 💡 어떻게 만들었나 (1444) */
 .pt-card.no { opacity: .55; } .pt-card.no .pt-view { filter: grayscale(.5); }
 .pt-no { position: fixed; inset: 0; z-index: 99998; background: rgba(61, 53, 82, .25); display: grid; place-items: center; }
@@ -485,7 +489,7 @@ html #moRoot.app:not(.mo-lytab) #moLyHost { display: none; }
 html #moRoot.app.mo-lytab #right { display: none !important; }
 html #moRoot.app #moLyHost { flex: 1; min-height: 0; overflow: auto; padding-top: 10px; }
 html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); border-radius: 20px; }
-.pt-tags .pt-tg.mo { background: #fff0d6; color: #b07a1f; }   /* 👀 도안완료 미리보기 = 알림창을 넓게 (padpaint.js donePreview · 1836) */
+.pt-tags .pt-tg.mo { background: #ffecc8; color: #94620f; }   /* 👀 도안완료 미리보기 = 알림창을 넓게 (padpaint.js donePreview · 1836) */
 #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max-width: none; max-height: 94vh; overflow: auto; }
 
 /* 🖼 내 그림 스탬프 (도련 12-16) */

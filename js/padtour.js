@@ -658,11 +658,12 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
+    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
     function open() {
         const H = window.ppTourHook; const go = () => {
-            const cur = nowKind(), L = TOUR.filter(x => x.g === 'shp' || x.g === 'pat' || x.g === 'flt'), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards : [];
+            const cur = nowKind(), GO = ['shp', 'pat', 'flt'], L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards.map(c => Object.assign(c, { sec: SEC.mo, sk: 'mo' })) : [];
             const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🧱 필터 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
-                cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
+                cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
                 pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
             if (MC) MC.run(m); };
         if (H && H.moReady) H.moReady().then(go, go); else go();
