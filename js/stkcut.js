@@ -34,7 +34,7 @@
 
     /* 자를 수 있는 것 : 그림이 있는 스티커 · 테이프 · 떡메 */
     function cutKind(el) {
-        if (!el || !el.isConnected || el.dataset.doll || el.dataset.frame || el.dataset.cm || el.dataset.sh) return null;
+        if (!el || !el.isConnected || el.dataset.doll || el.dataset.frame || el.dataset.cm) return null;
         if (el.dataset.tk) { const b = el.querySelector(':scope > img.tk-bg'); return b && b.naturalWidth ? 'note' : null; }
         if (el.querySelector('textarea')) return null;
         const img = el.querySelector(':scope > img'); if (!img || !img.naturalWidth || img.classList.contains('broken')) return null;

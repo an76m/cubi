@@ -109,7 +109,7 @@ const JS_LAZY = {
 };
 const JS_GO = {
     paint: { ppOpen: null, ppClose: () => {}, ppDirty: () => false, ppDiscard: () => {}, ppSaveDraft: () => true },
-    puppet: { openPuppetShow: null }, charmove: { openCharMove: null, cmvDress: null, glrDress: null },
+    puppet: { openPuppetShow: null }, charmove: { openCharMove: null, cmvDress: null },
     fortune: { openFortuneCard: null }, tojeong: { openTojeong: null }, dream: { openDream: null }, namematch: { openNameMatch: null }, dollbase: { dollBaseEditOpen: null }
 };
 const JS_ONCE = {};

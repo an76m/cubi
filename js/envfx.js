@@ -80,7 +80,7 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
     let G = null, bad = false;
     const tex = gl => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q[0], q[1])); return x; };
     const up = (gl, src) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); };
-    /* 그리는 판 하나 = { cv, gl, 셰이더 (종류 · 배경마다 따로 = 안 쓰는 셈은 빠져요), 그림들 } · cv 를 주면 그 판에 (다이어리 = js/glrun.js) */
+    /* 그리는 판 하나 = { cv, gl, 셰이더 (종류 · 배경마다 따로 = 안 쓰는 셈은 빠져요), 그림들 } · cv 를 주면 그 판에 (다이어리 = js/fxlive.js) */
     function make(cv) {
         const own = !cv; if (own) { cv = document.createElement('canvas'); cv.width = cv.height = 16; } const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false, antialias: false, depth: false }); if (!gl) return null;
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND);
