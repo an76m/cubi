@@ -391,7 +391,7 @@ function penroseTiles(a, R, seed) {                                // 드 브루
     for (let i = 0; i < 4; i++) { const A = V[i], B = V[(i + 1) % 4], k = [Math.round(A[0] * 10 + B[0] * 10), Math.round(A[1] * 10 + B[1] * 10)].join(','); if (!E.has(k)) E.set(k, [A[0], A[1], B[0], B[1]]); } }
   const cs = a, M = new Map(); C.forEach((c, n) => { const k = Math.floor(c[0] / cs) + ',' + Math.floor(c[1] / cs); if (!M.has(k)) M.set(k, []); M.get(k).push(n); });
   const CG = (x, y) => { const gx = Math.floor(x / cs), gy = Math.floor(y / cs); let b = null, bd = 1e9; for (let j = gy - 1; j <= gy + 1; j++) for (let i = gx - 1; i <= gx + 1; i++) (M.get(i + ',' + j) || []).forEach(n => { const d = len(C[n][0] - x, C[n][1] - y); if (d < bd) { bd = d; b = n; } }); return b == null ? null : [hh(b, 3), C[b][2], b]; };
-  return { E: [...E.values()], CG };
+  return { E: [...E.values()], CG, C };
 }
 function girihCell(v) {                                            // 한킨 : 칸 하나 안의 선분들 (칸 가운데 = 0,0) · 변 가운데에서 변과 θ 로 두 줄 → 꼭짓점 쪽 가운데 줄에서 만나요
   const hex = v.k === '육각 칸', n = hex ? 6 : 4, R = hex ? v.s / Math.sqrt(3) : v.s / Math.SQRT2, off = hex ? Math.PI / 6 : Math.PI / 4, V = [], S = [], th = v.th * D2R;
@@ -854,7 +854,8 @@ const patData = {
   poisson: v => poissonPts(v.r, v.seed),
   vpts: v => { const rr = rand(v.seed * 7919), Q = []; for (let i = 0; i < v.n; i++) Q.push([(rr() * 2 - 1) * v.R, (rr() * 2 - 1) * v.R]); return Q; },
   girih: v => girihCell(v),
-  turing: v => grayScott(96, v.k, v.seed)
+  turing: v => grayScott(96, v.k, v.seed),
+  penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
 window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

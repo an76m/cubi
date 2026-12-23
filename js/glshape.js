@@ -105,10 +105,10 @@ const ALTS = ['그대로', '번갈아 뒤집기', '번갈아 돌리기', '무늬
 const DATC = new Map();
 function dat(key, mk) { if (DATC.has(key)) return DATC.get(key); let o = null; try { o = mk(); } catch (e) { o = null; } DATC.set(key, o); if (DATC.size > 40) DATC.delete(DATC.keys().next().value); return o; }
 function ptsDat(Q) { const n = Q.length, W = Math.max(1, Math.min(4096, n)), H = Math.max(1, Math.ceil(n / W)), D = new Float32Array(W * H * 4); Q.forEach((q, i) => D.set([q[0], q[1], i, 1], i * 4)); return { D, W, H, f: 'rgba', tb: [n, W, 0, 0] }; }
-function gridDat(Q, r) { const X0 = Math.min(...Q.map(q => q[0])) - r, Y0 = Math.min(...Q.map(q => q[1])) - r, gw = Math.ceil((Math.max(...Q.map(q => q[0])) - X0) / r) + 2, gh = Math.ceil((Math.max(...Q.map(q => q[1])) - Y0) / r) + 2, G = new Map();
+function gridDat(Q, r, zf, cap) { const X0 = Math.min(...Q.map(q => q[0])) - r, Y0 = Math.min(...Q.map(q => q[1])) - r, gw = Math.ceil((Math.max(...Q.map(q => q[0])) - X0) / r) + 2, gh = Math.ceil((Math.max(...Q.map(q => q[1])) - Y0) / r) + 2, G = new Map();
   Q.forEach((q, n) => { const k = Math.floor((q[1] - Y0) / r) * gw + Math.floor((q[0] - X0) / r); if (!G.has(k)) G.set(k, []); G.get(k).push(n); });
-  const S = Math.min(4, Math.max(1, ...[...G.values()].map(a => a.length))), W = gw * S, D = new Float32Array(W * gh * 4);
-  G.forEach((a, k) => { const gy = Math.floor(k / gw), gx = k % gw; a.slice(0, S).forEach((n, s) => D.set([Q[n][0], Q[n][1], n, 1], (gy * W + gx * S + s) * 4)); });
+  const S = Math.min(cap || 4, Math.max(1, ...[...G.values()].map(a => a.length))), W = gw * S, D = new Float32Array(W * gh * 4);
+  G.forEach((a, k) => { const gy = Math.floor(k / gw), gx = k % gw; a.slice(0, S).forEach((n, s) => D.set([Q[n][0], Q[n][1], zf ? zf(n) : n, 1], (gy * W + gx * S + s) * 4)); });
   return { D, W, H: gh, f: 'rgba', tb: [X0, Y0, r, gw], S }; }
 function datTex(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) return c.tex; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   if (c.f === 'r') { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, c.W, c.H, 0, gl.RED, gl.FLOAT, c.D); }
@@ -161,7 +161,10 @@ function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `v
       : 'float i0=floor(p.x/A+.5),j0=floor(p.y/A+.5);for(int bb=-1;bb<=1;bb++)for(int aa=-1;aa<=1;aa++){float i=i0+float(aa),j=j0+float(bb);vec2 l=p-vec2(i,j)*A;{';
     S.forEach(s => { b += `{float q=segD(l,vec2(${u(s[0])},${u(s[1])}),vec2(${u(s[2])},${u(s[3])}));if(q<d){d=q;WIN=vec3(hu(i,j,0.),i,j);WS=1.;}}`; });
     return g.fn(b + `}}return d-${u(v.t)}/2.;`); }
-  return null; }   // 펜로즈 · 미로 = 선분 · 재료 그림 (prim 아래)
+  if (t === 'penrose') { const q = prim(g, { t, v, on: true, c }), key = 'pr' + JSON.stringify(v) + JSON.stringify(c), D = dat(key, () => { setCtx(c); const C = window.ShapeKit.patData.penrose(v); return C.length ? gridDat(C, v.a, n => n * 2 + C[n][2], 10) : null; });   // 🔷 펜로즈 = 선은 재료 그림 · 칸마다 색 = 가장 가까운 마름모 가운데 (shapekit CG 와 같게)
+    if (!D || g.tex.length >= MAXT) return q; const k = g.tex.length; g.tex.push({ dat: D });
+    return g.fn(`float d=${q}(p);vec4 tb=TB[${k}];vec2 gq=floor((p-tb.xy)/tb.z);float bd=1e9,bz=-1.;for(int b=-1;b<=1;b++)for(int a=-1;a<=1;a++){int gx=int(gq.x)+a,gy=int(gq.y)+b;if(gx<0||gy<0||gx>=int(tb.w))continue;for(int s=0;s<${D.S};s++){vec4 e=texelFetch(T${k},ivec2(gx*${D.S}+s,gy),0);if(e.w<.5)continue;float l=length(p-e.xy);if(l<bd){bd=l;bz=e.z;}}}if(bz>=0.){float bi=floor(bz/2.);WIN=vec3(hu(bi,3.,0.),mod(bz,2.),bi);WS=1.;}return d;`); }
+  return null; }   // 미로 = 선분 (prim 아래)
 function patOp(g, st, F, steps, idx) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
   if (t === 'stripes') return g.fn(`float lx=rotIn(p,${u(v.a * D2R)}).x,P=${u(v.p)},uu=mod(lx+${u(v.ph || 0)},P);return max(${F}(p),abs(uu-P/2.)-${u(v.w)}/2.);`);
   if (t === 'dots') return g.fn(`float P=${u(v.p)},iy=floor(p.y/P+.5),xs=p.x-iy*${u(v.sk)}*P,ix=floor(xs/P+.5);return max(${F}(p),length(vec2(xs-ix*P,p.y-iy*P))-${u(v.r)});`);
