@@ -1528,9 +1528,10 @@
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
         window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, size: 0 } : null; };
         window.draftRead = async k => { const r = await draftRec(k); return r ? r.obj : null; };
-        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const at = Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, at); };   // 📍 다른 기기 알림 칸 (js/tempsave.js)
+        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const at = Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, draftBlank(obj) ? 0 : at); };   // 📍 다른 기기 알림 칸 (js/tempsave.js)
         window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); };
-        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r) o.push(['pp:' + k, r.at]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
+        const draftBlank = o => !!o && Array.isArray(o.layers) && !(o.pcs && o.pcs.length) && o.layers.every(L => !L || L.type === 'paper' || L.type === 'fx' || (L.type === 'px' && !L.png) || (L.type === 'vec' && !(L.shapes && L.shapes.length)) || (L.type === 'mo' && !L.mo) || (L.type === 'svg' && !(L.els && L.els.length)) || (L.type === 'css' && !((L.blocks || []).length || (L.kids || []).length)));   // 🫙 종이만 있는 임시보관 = 다른 기기 알림에 안 적어요 (도련 12-23 '아이패드엔 종이만 있는데 피씨에 알림')
+        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
 
         /* 드라이브에서 불러온 데이터를 화면에 반영 */
         function applyLoadedData() {
