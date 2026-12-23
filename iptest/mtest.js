@@ -1,9 +1,9 @@
 /* 말랑달콤 다이어리 - iptest/mtest.js · 🧪 아이패드 시험 7 (도련 12-24 '모션 테스트하자' · 끝나면 이 폴더 · index.html 마지막 줄 지워요)
    - 🎬 모션 예시 12개 (iptest/mo.json = 예시 구경하기가 만든 모션 그대로) : 모션 칸이 한 장면 그리는 시간 (512 · 1024) · 30장면 평균 · 가장 느린 장면
    - ⚡ 패턴 예시 6개 (ShapeKit.REC 그대로 · 속지 900 × 1269) : 셰이더 처음 · 다시 · 값 바꿔 다시 ↔ 🔲 패턴 (자바스크립트 계산 + 테두리 따기)
-   - 결과 = 화면에 · 📋 복사 → 채팅에 붙여 넣기 (서버 안 써요) */
+   - 결과 = 서버 /tl 로 보내요 (관리센터 → 다운로드\말랑달콤\시험기록) · 못 보내면 📋 복사 */
 (function () {
-const RUN = 7, KEY = 'mt_' + RUN, wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
+const RUN = 7, KEY = 'mt_7b', wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
 const out = [], log = s => { out.push(s); const p = document.getElementById('mtOut'); if (p) p.textContent = out.join('\n'); };
 async function go() {
   for (let i = 0; i < 60 && !(window.jsNeed && document.body); i++) await wait(500);
@@ -47,8 +47,13 @@ async function go() {
       t0 = now(); js(); const j1 = now() - t0;
       let j2 = 0; for (let k2 = 0; k2 < 2; k2++) { if (tile) { if (tile.v.dx) tile.v.dx += k2 % 2 ? -1 : 1; else if (tile.v.a) tile.v.a += k2 % 2 ? -1 : 1; else if (tile.v.r) tile.v.r += k2 % 2 ? -1 : 1; } t0 = now(); js(); j2 += (now() - t0) / 2; }
       log(`${R.e} ${R.n} | ${SH.length} | ${R1(g1)} | ${R1(g2)} | ${R1(g3)} | ${R1(j1)} | ${R1(j2)}`); }
-    say('✅ 끝 · 📋 결과 복사를 눌러 채팅에 붙여 넣어 주세요'); try { localStorage.setItem(KEY, '1'); } catch (e) { }
+    say('결과 보내는 중…'); const r = await send(); say(r ? '✅ 끝 · 결과를 보냈어요 (Claude 에게 "테스트 봐줘")' : '⚠ 보내지 못했어요 · 📋 결과 복사로 보내 주세요'); try { localStorage.setItem(KEY, '1'); } catch (e) { }
   } catch (e) { log('❌ ' + (e && e.stack || e)); say('❌ 중간에 멈췄어요 · 📋 복사해서 보내 주세요'); }
 }
+/* 📮 결과 = 말랑달콤 서버 /tl → 관리센터가 가져가 다운로드\말랑달콤\시험기록 (아이패드 → PC · 같은 곳 30초에 한 번이라 'wait' 면 30초 뒤 한 번 더) */
+async function send(again) {
+  try { const r = await fetch(MALANG_SERVER + '/tl', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'mtest' + RUN, text: out.join('\n') }) }).then(r => r.json());
+    if (r && r.ok) return true; if (r && r.error === 'wait' && !again) { await wait(31000); return send(true); } } catch (e) { }
+  return false; }
 go();
 })();
