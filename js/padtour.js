@@ -658,34 +658,15 @@
         m.innerHTML = `<div><b>🙅 ${KN[nowKind()] || '이 스티커'}에서는 볼 수 없는 예시예요</b><small>${ex.e} ${ex.n} = ${kindsOf(ex).map(k => KN[k]).join(' · ')} 스티커에서 볼 수 있어요</small><button type="button">알겠어요</button></div>`;
         document.body.appendChild(m); m.onclick = e => { if (e.target === m || e.target.closest('button')) m.remove(); };
     }
-    /* ⚡ 모양 예시 = 누르면 스티커 창 (도련 12-24 '예제보기로 만든 걸 터치하면 스티커 창으로 · 다이어리에 붙여 볼게' · 비교 시험 동안만 · 레시피 = iptest/rec.json 예시 8개 그대로)
-       태블릿 닫기 (나가기 확인 그대로) → 다이어리 열기 → 떼는 창 (서랍 종이가 아니라 쓰는 칸 없음) */
-    async function gsTry(ex) {
-        let E = null; try { await jsNeed('glshape'); E = (await fetch('iptest/rec.json').then(r => r.json())).find(r => r.n === `${ex.e} ${ex.n}`); } catch (e) {}
-        const K = window.ShapeKit, G = window.GlShape; if (!E || !K || !G || !G.ok()) { showMsg('⚡ 스티커를 만들지 못했어요.'); return; }
-        const W = 900, H = 1269, u = 3, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
-        G.paint(cx, W, H, E.L.map(sh => Object.assign(JSON.parse(JSON.stringify(sh)), { gpu: 1 })), u);
-        const d = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
-        for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        if (x1 <= x0) return; x0 = Math.max(0, x0 - 18); y0 = Math.max(0, y0 - 18); x1 = Math.min(W, x1 + 18); y1 = Math.min(H, y1 + 18);
-        const DEF = { ox: 0, oy: 0, sx: 1, sy: 1, r: 0 }, sm = sh => { const o = {}; Object.keys(sh).forEach(k => { if (k !== 'steps' && k !== 'id' && k !== 'gpu' && DEF[k] !== sh[k]) o[k] = sh[k]; });
-            o.s = sh.steps.map(st => { const df = K.P[st.t] ? K.P[st.t].d : {}, v = {}; Object.keys(st.v).forEach(k => { if (JSON.stringify(st.v[k]) !== JSON.stringify(df[k])) v[k] = st.v[k]; }); const q = { t: st.t }; if (Object.keys(v).length) q.v = v; if (!st.on) q.o = 0; return q; }); return o; };
-        const t = JSON.stringify({ v: 1, u, W, H, E: { r: 14, c: '#ffffff' }, L: [E.L.map(sm)] }).replace(/`/g, '\\u0060').replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/"/g, '`');
-        const src = svgData(`<svg data-gs="${t}" xmlns="http://www.w3.org/2000/svg" width="${x1 - x0}" height="${y1 - y0}" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}"></svg>`);
-        if (window.tabletOn && tabletOn()) { await closeTablet(); if (tabletOn()) return; }
-        if (window.deskOpenDiary) deskOpenDiary();
-        for (let i = 0; i < 40 && !isCoverOpen; i++) { await new Promise(r => setTimeout(r, 150)); if (i === 12 && !isCoverOpen && window.openCoverAnimated) openCoverAnimated(); }
-        await new Promise(r => setTimeout(r, 400)); if (window.openStickerPeel) openStickerPeel([src]);
-    }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
-    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', gshp: '⚡ 모양 예시 <small>누르면 스티커 창 · 다이어리에 붙여 보기 (비교 시험)</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
+    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', gshp: '⚡ 모양 예시 <small>같은 모양을 셰이더로</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
     function open() {
         const H = window.ppTourHook; const go = () => {
             const cur = nowKind(), GO = ['shp', 'gshp', 'pat', 'flt'], L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards.map(c => Object.assign(c, { sec: SEC.mo, sk: 'mo' })) : [];
             const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🧱 필터 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
                 cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
-                pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (ex.g === 'gshp') { gsTry(ex); return; } if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
+                pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
             if (MC) MC.run(m); };
         if (H && H.moReady) H.moReady().then(go, go); else go();
     }

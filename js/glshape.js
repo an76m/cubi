@@ -82,7 +82,7 @@ function prim(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeKi
   if (t === 'bubble') { const R = v.r, h = R * .62, X = v.tx * R; return g.fn(`vec2 l=p-${C()};return smin(sdRBox(l,vec2(${u(R)},${u(h)}),${u(R * .3)}),sdTri(l,vec2(${u(X - R * .14)},${u(h - R * .05)}),vec2(${u(X + R * .14)},${u(h - R * .05)}),vec2(${u(X - R * .22)},${u(h + R * .45)})),${u(R * .06)});`); }
   /* 🧵 점을 따라가는 부품 · 모서리 둥근 네모 · 부채꼴 = shapekit 이 만든 선분을 그대로 셰이더에 (거리 셈은 셰이더 · 미리 재는 재료 그림 없이 · 시험 3 '재료 그림이 가장 커요') · 글자 · 너무 긴 선 = 재료 그림 */
   if (!K || !K.P[t] || g.tex.length >= MAXT) return g.fn('return 1e3;');
-  const sp = OPT.seg && SEGT[t], sg = sp && segData(st); if (sg) { const k = g.tex.length; g.tex.push({ st, seg: 1 });
+  const sp = SEGT[t], sg = sp && segData(st); if (sg) { const k = g.tex.length; g.tex.push({ st, seg: 1 });
     g.src += `float SG${k}(vec2 p){int n=int(TB[${k}].x),W=int(TB[${k}].z);bool cl=TB[${k}].y>.5,ins=false;vec4 bb=texelFetch(T${k},ivec2(0,0),0);float rm=texelFetch(T${k},ivec2(1,0),0).x;vec2 bq=max(max(bb.xy-p,p-bb.zw),0.);float db=length(bq)-rm;if(db>40.)return db;float d=1e9;for(int j=1;j<=${SEGMAX};j++){if(j>n)break;int i=j;vec4 a=texelFetch(T${k},ivec2((2*i)%W,(2*i)/W),0);float r=texelFetch(T${k},ivec2((2*i+1)%W,(2*i+1)/W),0).x;vec2 A=a.xy,B=a.zw;d=min(d,segD(p,A,B)-r);if(cl&&((B.y>p.y)!=(A.y>p.y))&&p.x<(A.x-B.x)*(p.y-B.y)/(A.y-B.y)+B.x)ins=!ins;}return ins?-d:d;}\n`;
     const tr = sp[0] === 'rot' ? `rotIn(p-${C()},${u((v.rot || 0) * D2R)})` : sp[0] === 'pos' ? `p-${C()}` : 'p', sub = typeof sp[1] === 'function' ? sp[1](v) : 0;
     return g.fn(`return SG${k}(${tr})-${u(sub)};`); }
@@ -177,7 +177,8 @@ function gl0() { if (G && !G.gl.isContextLost()) return G; if (bad) return null;
   try { const cv = document.createElement('canvas'); cv.width = cv.height = 16; const gl = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true });
     if (!gl) { bad = true; return null; } const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     G = { cv, gl }; PROG.clear(); TEXC.clear(); return G; } catch (e) { bad = true; return null; } }
-function prog(src) { const g0 = gl0(); if (!g0) return null; if (PROG.has(src)) return PROG.get(src); const gl = g0.gl;
+function prog(src) { if (PROG.has(src)) return PROG.get(src); const t0 = performance.now(), r = prog0(src); ST.comp++; ST.compMs += performance.now() - t0; return r; }   // 🌡 셰이더 준비 = 횟수 · 시간 (버벅 기록)
+function prog0(src) { const g0 = gl0(); if (!g0) return null; const gl = g0.gl;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn('⚡ 모양 셰이더', gl.getShaderInfoLog(x)); return null; } return x; };
   const v = sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'), f = sh(gl.FRAGMENT_SHADER, src); if (!v || !f) { PROG.set(src, null); return null; }
   const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { PROG.set(src, null); return null; }
@@ -189,8 +190,8 @@ function bake(st, fine) { const key = JSON.stringify([st.t, st.v]); if (TEXC.has
   if (!TEXC.has(key + '|0')) { TEXC.set(key + '|0', bake1(st, true)); if (TEXC.size > 60) TEXC.delete(TEXC.keys().next().value); }
   fineQ.set(key, st); clearTimeout(fineT); fineT = setTimeout(() => { fineQ.forEach((s2, k) => { TEXC.set(k + '|1', bake1(s2, false)); }); fineQ.clear(); if (window.GlShape.onFine) GlShape.onFine(); }, 220);   // 끄는 동안 = 성기게 · 멈추면 곱게
   return TEXC.get(key + '|0'); }
-const TM = { on: false, gen: 0, comp: 0, bake: 0, draw: 0, n: 0 }, OPT = { fine: true, seg: true };   // 🧪 시험용 시간 재기 · 고르기 (시험이 아니면 꺼져 있어요)
-function bake1(st, rough) { const t0 = TM.on ? performance.now() : 0; const r = bake2(st, rough); if (TM.on) TM.bake += performance.now() - t0; return r; }
+const ST = { comp: 0, compMs: 0, bake: 0, bakeMs: 0 };   // 🌡 버벅 기록이 읽는 셈 (셰이더 준비 · 재료 그림 횟수와 시간 · js/padpaint.js gsLag)
+function bake1(st, rough) { const t0 = performance.now(), r = bake2(st, rough); ST.bake++; ST.bakeMs += performance.now() - t0; return r; }
 function bake2(st, rough) { const K = window.ShapeKit, F = K.P[st.t].fn(st.v); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 4;
   for (let y = -320; y <= 320; y += S) for (let x = -320; x <= 320; x += S) if (F(x, y) < S * 1.5) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   if (x0 > x1) { x0 = y0 = -1; x1 = y1 = 1; } x0 -= 8; y0 -= 8; x1 += 8; y1 += 8;
@@ -266,28 +267,24 @@ function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).index
   const L = J.L.slice(0, 12).map(A2 => (Array.isArray(A2) ? A2 : []).slice(0, 80).map(grow));
   const E = J.E && +J.E.r > 0 ? { r: Math.min(60, +J.E.r), c: /^#[0-9a-f]{6}$/i.test(J.E.c) ? J.E.c : '#ffffff' } : null;
   return { vb, w: Math.min(4096, Math.round(w)), h: Math.min(4096, Math.round(h)), u: +J.u || 3, W: +J.W || 900, H: +J.H || 1269, E, L }; }
-async function picA(u) { let t = performance.now(); const x = parse(u); if (!x) return null; const S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
-  const one = sticker(x); if (TM.on) { TM.gen += performance.now() - t; t = performance.now(); } if (one) await progA(one.src);   // 준비는 맡겨 두고 (다른 스티커도 같이) · 다 되면 그려요
-  if (TM.on) { TM.comp += performance.now() - t; t = performance.now(); TM.n++; } const b0 = TM.bake;
+async function picA(u) { const x = parse(u); if (!x) return null; const S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
+  const one = sticker(x); if (one) await progA(one.src);   // 준비는 맡겨 두고 (다른 스티커도 같이) · 다 되면 그려요
   const g0 = ready(x.w, x.h); if (!g0) return null;
-  if (one) draw(one, Z, OPT.fine);
+  if (one) draw(one, Z, true);
   else { if (x.E) x.L.forEach(A => A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, null, x.E); if (o) draw(o, Z, true); }));   // 큰 스티커 = 예전처럼 모양마다
     x.L.forEach(A => { let prev = null; A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, prev); if (o) draw(o, Z, true); prev = sh; }); }); }
-  const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); if (TM.on) TM.draw += performance.now() - t - (TM.bake - b0); return c; }
+  const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); return c; }
 /* 📚 여러 장 한 번에 (도련 12-24 '속도 더 줄일 방법이 있으면 해야지') : 같은 때 들어온 스티커를 큰 판 하나에 자리 나눠 그리고 → 한 번에 나눠 담아요 (스티커마다 판을 비우고 옮기던 것) */
 const BQ = []; let BT = 0; const AW = 2048, AH = 2048;
 function picB(u) { return new Promise(ok => { BQ.push({ u, ok }); if (!BT) BT = setTimeout(flushB, 0); }); }
-async function flushB() { BT = 0; const L = BQ.splice(0); if (!L.length) return; let t = performance.now();
+async function flushB() { BT = 0; const L = BQ.splice(0); if (!L.length) return;
   const W = L.map(q => { const x = parse(q.u), o = x && x.w <= AW && x.h <= AH ? sticker(x) : null; return { q, x, o }; });
-  if (TM.on) { TM.gen += performance.now() - t; t = performance.now(); }
   await Promise.all(W.filter(w => w.o).map(w => progA(w.o.src)));   // 준비는 한꺼번에 맡겨 두고
-  if (TM.on) { TM.comp += performance.now() - t; t = performance.now(); TM.n += L.length; }
   const one = W.filter(w => w.o), rest = W.filter(w => !w.o);
   for (let i = 0; i < one.length;) { const g0 = ready(AW, AH); if (!g0) { one.slice(i).forEach(w => w.q.ok(null)); break; } const gl = g0.gl, page = []; let x = 0, y = 0, row = 0;
     for (; i < one.length; i++) { const w = one[i], X = w.x; if (x + X.w > AW) { x = 0; y += row + 2; row = 0; } if (y + X.h > AH) break;
       const S = X.w / X.vb[2]; gl.viewport(x, AH - y - X.h, X.w, X.h); draw(w.o, [X.vb[0] - X.W / 2 - x / S, X.vb[1] - X.H / 2 - y / S, S, X.u], true); page.push([w, x, y]); x += X.w + 2; row = Math.max(row, X.h); }
     page.forEach(([w, ax, ay]) => { const c = document.createElement('canvas'); c.width = w.x.w; c.height = w.x.h; c.getContext('2d').drawImage(g0.cv, ax, ay, w.x.w, w.x.h, 0, 0, w.x.w, w.x.h); w.q.ok(c); }); }
-  if (TM.on) TM.draw += performance.now() - t;
   for (const w of rest) w.q.ok(w.x ? await picA(w.q.u) : null); }   // 아주 큰 스티커 = 예전처럼 한 장씩
-window.GlShape = { paint, thumb, picA, picB, parse, sticker, TM, OPT, prep: async u => { const x = parse(u), o = x && sticker(x); if (o) await progA(o.src); }, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
+window.GlShape = { paint, thumb, picB, parse, sticker, ST, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
 })();

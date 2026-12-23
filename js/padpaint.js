@@ -53,6 +53,7 @@
         Object.assign(P, { on: true, savedAt: 0, o, kind: o.kind || 'leaf', /* 🎬 6개 종류 모두 움직일 수 있어요 (도련 12-17 · 예전 P.still 로 막던 것 모두 없앰) */ pcs: ((o.draft && o.draft.pcs) || []).slice(0, 4), sz: (o.draft && o.draft.sz) || o.sz || 'tall', W, H, spec: (o.draft && o.draft.spec) || specNow(), tkmm: tkmm.slice(), glue: (o.draft && o.draft.glue) || '', wrap: TPD, layers: [], cur: null, mode: 'px', tool: 'brush', brush: 'round', size: 8, op: .9, soft: .45, stab: .6,
             vsw: 6, vround: 12, color: '#ff5d8f', recent: ['#4aa8ff', '#ffd23f', '#5cc98a'], hsv: [340, .64, 1], z: 1, px: 0, py: 0, base: 1, grid: false, sym: false,
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
+        lagWatch(true);   // 🌡 ⚡ 모양 버벅 기록 (gsPaint 위 · ⚡ 모양을 쓸 때만 적어요)
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
         if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }
@@ -75,7 +76,7 @@
         if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
     }
     function ppClose() {
-        if (!P.on) return; P.on = false; if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
+        if (!P.on) return; P.on = false; lagWatch(false); if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
         window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
@@ -348,8 +349,27 @@
     function gsBox(sh) { const c = gsF(sh); if (c.box) return c.box; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 3;
         if (c.F) for (let y = -320; y <= 320; y += S) for (let x = -320; x <= 320; x += S) if (c.F(x, y) < 0) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
         return (c.box = x0 < x1 ? { x0: x0 - S, y0: y0 - S, x1: x1 + S, y1: y1 + S, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0 + 2 * S, h: y1 - y0 + 2 * S } : { x0: -50, y0: -50, x1: 50, y1: 50, cx: 0, cy: 0, w: 100, h: 100 }); }
+    /* 🌡 ⚡ 모양 버벅 기록 (도련 12-24 '특정 작업 때 온도가 오르고 팬이 빨리 돌고 렉 · 잠깐 멈추는 구간 · 알 수 있는 기록') : 그림판이 열려 있고 ⚡ 모양 모드이거나 ⚡ 레이어가 있을 때만 적어요
+       - 멈춤 (gs-lag) = 화면이 0.25초 넘게 멈추면 · 무거움 (gs-hot) = 2초 넘게 계속 버벅이면 (한 초에 느린 화면 30% 넘게 · 10초에 한 번까지)
+       - 적는 것 = 얼마나 · 마지막에 만진 것 (몇 ms 전) · 고른 레이어 모양들의 부품 · 종이 크기 · 지난 기록 뒤로 셰이더 준비 · 재료 그림 · 다시 그리기 횟수와 시간 (그림 · 계정은 안 적어요)
+       - 보기 = 💻 📊 백엔드 상황판 → 🧾 기록 탭 (📋 복사 → Claude 에게) · 저장 = 이 기기 브라우저 문제 기록 (js/drive.js diag · 400줄까지) */
+    const LAG = { on: false, last: 0, s0: 0, f: 0, slow: 0, hot: 0, hotAt: 0, act: '', at: 0, st0: null, pn: 0, pt: 0 };
+    function lagAct(e) { const b = e.target && e.target.closest && e.target.closest('[data-shp],[data-k],[data-sba],[data-m],button,input,select'); if (!b || !b.closest('#ppBarX,#ppTools,#ppProp,#ppOpt,#ppToolT,.pp-wrap,#tbWs')) return;
+        LAG.act = (b.dataset.shp ? '부품 ' + b.dataset.shp : b.dataset.k ? '값 ' + b.dataset.k : b.dataset.sba ? '모양 ' + b.dataset.sba : b.dataset.m ? '모드 ' + b.dataset.m : (b.title || b.textContent || b.tagName).trim().slice(0, 16)) + (e.type === 'input' ? ' 끌기' : ''); LAG.at = performance.now(); }
+    function lagInfo() { const G = (window.GlShape && GlShape.ST) || {}, s0 = LAG.st0 || {}, L = P.cur, D = k => Math.round((G[k] || 0) - (s0[k] || 0));
+        const o = { act: LAG.act, ago: LAG.at ? Math.round(performance.now() - LAG.at) : -1, parts: L && L.gsh ? L.shapes.filter(q => q.sh).map(q => q.sh.steps.filter(st => st.on !== false).map(st => st.t).join('+')).join(' | ').slice(0, 240) : '', wh: P.W + 'x' + P.H, dpr: devicePixelRatio,
+            comp: D('comp'), compMs: D('compMs'), bake: D('bake'), bakeMs: D('bakeMs'), paint: LAG.pn, paintMs: Math.round(LAG.pt) };
+        LAG.st0 = Object.assign({}, G); LAG.pn = 0; LAG.pt = 0; return o; }
+    function lagTick(t) { if (!LAG.on) return; requestAnimationFrame(lagTick); const dt = t - LAG.last; LAG.last = t; if (!(isG() || P.layers.some(l => l.gsh))) return;
+        if (dt > 250 && dt < 60000) diag('gs-lag', Object.assign({ ms: Math.round(dt) }, lagInfo()));
+        LAG.f++; if (dt > 50) LAG.slow++;
+        if (t - LAG.s0 >= 1000) { const r = LAG.slow / Math.max(1, LAG.f); LAG.hot = r > .3 ? LAG.hot + 1 : 0; LAG.f = LAG.slow = 0; LAG.s0 = t;
+            if (LAG.hot >= 2 && t - LAG.hotAt > 10000) { LAG.hotAt = t; diag('gs-hot', Object.assign({ sec: LAG.hot, slow: Math.round(r * 100) }, lagInfo())); } } }
+    const lagReset = () => { LAG.last = LAG.s0 = performance.now(); LAG.f = LAG.slow = LAG.hot = 0; };
+    function lagWatch(on) { if (LAG.on === !!on || !window.diag) return; LAG.on = !!on; const f = on ? 'addEventListener' : 'removeEventListener';
+        ['pointerdown', 'input'].forEach(k => document[f](k, lagAct, true)); document[f]('visibilitychange', lagReset); if (on) { lagReset(); LAG.st0 = null; requestAnimationFrame(lagTick); } }
     function gsPaint(x, L, R) { if (!window.GlShape) return; if (!GlShape.onFine) GlShape.onFine = () => { if (!P.on) return; P.layers.forEach(l => { if (l.gsh) { l.dirtyV = true; l._hk = null; } }); renderAll(); };
-        const list = L.shapes.filter(q => q.sh).map(q => q.sh); if (R) GlShape.paint(x, R.w, R.h, list, shpU(), { x: R.x, y: R.y, s: R.s }, P.W, P.H); else GlShape.paint(x, P.W, P.H, list, shpU()); }
+        const list = L.shapes.filter(q => q.sh).map(q => q.sh), t0 = performance.now(); if (R) GlShape.paint(x, R.w, R.h, list, shpU(), { x: R.x, y: R.y, s: R.s }, P.W, P.H); else GlShape.paint(x, P.W, P.H, list, shpU()); LAG.pn++; LAG.pt += performance.now() - t0; }
     const shpHasPrim = s => { const K = window.ShapeKit; return !!(K && s && s.sh && s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); };
     /* 💠 → 🔲 모양 가져오기 = 💠 모양 레이어의 모양 (sh.id) 을 패턴 조각으로 · 모양을 고치면 그 모양을 쓰는 패턴도 다시 그려요 (도련 12-21 '패턴은 패턴만') */
     let shpIdN = 0; const shpId = () => 'm' + Date.now().toString(36) + (shpIdN++).toString(36);
