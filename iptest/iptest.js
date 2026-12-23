@@ -10,7 +10,7 @@
 (function () {
 'use strict';
 if (window.__gsT) return; window.__gsT = 1;
-const RUN = 2, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '1단계 = 스티커 한 장 = 셰이더 하나 · 준비를 한꺼번에 맡기기 (KHR_parallel_shader_compile)';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
+const RUN = 3, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '어디서 시간이 드나 (준비 · 재료 그림 · 그리기 · 그림 파일) + 방법 나란히 (png · 파일 없이 · 재료 성기게) · 앱이 한가해진 뒤 시작';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
 const wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
 const box = document.createElement('div');
 box.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:80vh;overflow:auto;background:#fff;border:3px solid #9b82e6;border-radius:18px;box-shadow:0 10px 40px #0004;padding:16px 18px;font:15px/1.5 sans-serif;color:#4e3a78';
@@ -18,12 +18,13 @@ box.innerHTML = '<b style="font-size:18px">🧪 ⚡ 모양 시험 ' + RUN + '</b
 const say = t => { box.querySelector('#gsTs').textContent = t; }, out = [], log = t => { out.push(t); box.querySelector('#gsTo').textContent = out.join('\n'); };
 async function run() {
   for (let i = 0; i < 60 && !(window.jsNeed && document.body); i++) await wait(500);
-  await wait(3000); document.body.appendChild(box); say('엔진 불러오는 중…');
+  for (let i = 0; i < 240 && !(window.drive && (drive.ready || drive.guest || drive.local)); i++) await wait(500);   // 🔐 로그인 · 불러오기가 끝날 때까지 (도련 12-23 '테스트 때문에 로그인이 오래')
+  await wait(10000); document.body.appendChild(box); say('엔진 불러오는 중…');
   await jsNeed('glshape'); const K = window.ShapeKit, G = window.GlShape; if (!K || !G) { say('엔진을 못 불러왔어요'); return; }
   const gl = document.createElement('canvas').getContext('webgl2'), di = gl && gl.getExtension('WEBGL_debug_renderer_info');
   log('시험 ' + RUN + ' · ' + NOTE); log('기기 = ' + navigator.userAgent); log('그래픽 = ' + (gl ? (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'WebGL2 없음') + ' · 셰이더 = ' + (G.ok() ? '돼요' : '안 돼요') + ' · 한꺼번에 준비 = ' + (gl && gl.getExtension('KHR_parallel_shader_compile') ? '돼요' : '안 돼요'));
   if (!G.ok()) { await send(); return; }
-  const REC = await fetch('iptest/rec.json?v=2').then(r => r.json()), W = 900, H = 1269, u = 3;
+  const REC = await fetch('iptest/rec.json?v=3').then(r => r.json()), W = 900, H = 1269, u = 3;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
   const bake = async c => { try { if (window.imgBakeBest) return (await imgBakeBest(c)).url; } catch (e) { } return c.toDataURL('image/webp', .9); };
   /* 자바스크립트 만들기 = 그림판 shpBuild 의 무거운 셈 (거리장 + 테두리 따기 · 칸 1.6) */
@@ -46,15 +47,28 @@ async function run() {
     SUM.jb += jb; SUM.g1 += g1; SUM.g2 += g2; SUM.js2 += js2; SUM.im += im.length; SUM.gs += gs.length;
     log(`${E.n} | ${R1(jb)} | ${R1(g1)} | ${R1(g2)} | ${R1(js2)} | ${R1(im.length / 1024)} | ${R1(gs.length / 1024)}`); }
   log(`합계 | ${R1(SUM.jb)} | ${R1(SUM.g1)} | ${R1(SUM.g2 * 1)} | ${R1(SUM.js2)} | ${R1(SUM.im / 1024)} | ${R1(SUM.gs / 1024)}`);
-  /* 📔 다이어리 = 스티커 N 장을 페이지에 (⚡ = 레시피 → 셰이더 한 번 · 그림 = 그대로) · 다 보일 때까지 */
-  const sk = box.querySelector('#gsTsk');
-  let tw = 0; const put = async (N, kind, warm) => { sk.innerHTML = ''; const t0 = now(), A = [];
-    for (let k = 0; k < N; k++) { const S = ST[k % ST.length], im = new Image(); im.style.cssText = `position:absolute;left:${(k % 10) * 9}%;top:${Math.floor(k / 10) * 36}px;height:40px`; sk.appendChild(im);
-      im.src = kind === 'gs' ? S.gs.replace('%23ffffff', '%23ff' + String(1000 + (tw++ % 9000)).slice(-4)) : S.im; A.push(im); }   // 같은 글은 한 번만 그려서 · 테두리 색만 바꿔 따로 그리게 (짜임은 같아요 = 준비는 다시 안 해요)
-    for (let i = 0; i < 400; i++) { if (A.every(im => im.complete && im.naturalWidth > 0 && /^blob:|^data:image\/(webp|png)/.test(im.getAttribute('src') || ''))) break; await wait(25); }
-    const ok = A.filter(im => im.naturalWidth > 0).length; return [R1(now() - t0), ok]; };
-  log('\n다이어리 붙이기 (다 보일 때까지 ms · 보인 장수) · 처음 = 처음 보는 모양 짜임 (준비 포함) · 다시 = 같은 짜임 (준비 없이)');
-  for (const N of [1, 10, 30]) { say(`다이어리 스티커 ${N}장`); const a = await put(N, 'im'); await wait(300); const b = await put(N, 'gs'); await wait(300); const c = await put(N, 'gs'); log(`${N}장 · 그림 ${a[0]}ms (${a[1]}) · ⚡ 처음 ${b[0]}ms (${b[1]}) · ⚡ 다시 ${c[0]}ms (${c[1]})`); await wait(300); }
+  /* 📔 다이어리 = 스티커 N 장 · 가 = 지금 길 (img → js/fxlive.js → 셰이더 → png 파일) · 나눠 재기 = 같은 셈을 바로 불러 단계마다 */
+  const sk = box.querySelector('#gsTsk'); let tw = 0;
+  const uniq = S => S.gs.replace('%23ffffff', '%23ff' + String(1000 + (tw++ % 9000)).slice(-4));   // 테두리 색만 바꿔 = 다른 글 · 같은 짜임
+  const put = async (N, kind) => { sk.innerHTML = ''; const t0 = now(), A = [];
+    for (let k = 0; k < N; k++) { const S = ST[k % ST.length], im = new Image(); im.style.cssText = `position:absolute;left:${(k % 10) * 9}%;top:${Math.floor(k / 10) * 36}px;height:40px`; sk.appendChild(im); im.src = kind === 'gs' ? uniq(S) : S.im; A.push(im); }
+    for (let i = 0; i < 600; i++) { if (A.every(im => im.complete && im.naturalWidth > 0 && /^blob:|^data:image\/(webp|png)/.test(im.getAttribute('src') || ''))) break; await wait(20); }
+    return [R1(now() - t0), A.filter(im => im.naturalWidth > 0).length]; };
+  const TMr = () => Object.assign(G.TM, { gen: 0, comp: 0, bake: 0, draw: 0, n: 0 });
+  const split = async (N, how) => { const U = Array.from({ length: N }, (_, k) => uniq(ST[k % ST.length])), t0 = now(); await Promise.all(U.map(G.prep)); const comp = now() - t0;   // 준비 = 맡긴 때부터 다 될 때까지 (겹친 시간은 한 번만)
+    TMr(); G.TM.on = true; G.OPT.fine = how !== 'rough'; let blob = 0;
+    const C = await Promise.all(U.map(G.picA));
+    if (how !== 'nofile') { const t1 = now(); for (const c of C) { if (!c) continue; await new Promise(ok => c.toBlob(ok)); } blob = now() - t1; }
+    G.TM.on = false; G.OPT.fine = true; const T = G.TM; return `${R1(now() - t0)}ms = 준비 ${R1(comp)} · 재료 ${R1(T.bake)} · 그리기 ${R1(T.draw)} · 셰이더 글 ${R1(T.gen)} · 파일 ${R1(blob)}`; };
+  log('\n다이어리 붙이기 · 그림 = 그림 스티커 · ⚡ = 지금 길 (처음 = 처음 보는 짜임 · 다시 = 같은 짜임)');
+  for (const N of [1, 10, 30]) { say(`다이어리 스티커 ${N}장`); const a = await put(N, 'im'); await wait(300); G.reset(); const b = await put(N, 'gs'); await wait(300); const c = await put(N, 'gs'); log(`${N}장 · 그림 ${a[0]}ms · ⚡ 처음 ${b[0]}ms · ⚡ 다시 ${c[0]}ms (${b[1]} · ${c[1]}장)`); await wait(300); }
+  sk.innerHTML = ''; log('\n나눠 재기 (스티커 10장 · 30장) · 합계 = 준비 (컴파일) · 재료 그림 (점 부품) · 그리기 · 셰이더 글 만들기 · png 파일');
+  for (const N of [10, 30]) { say(`나눠 재기 ${N}장`);
+    G.reset(); log(`${N}장 처음 · png : ` + await split(N, 'png')); await wait(300);
+    log(`${N}장 다시 · png : ` + await split(N, 'png')); await wait(300);
+    G.reset(); log(`${N}장 처음 · 파일 없이 : ` + await split(N, 'nofile')); await wait(300);
+    log(`${N}장 다시 · 파일 없이 : ` + await split(N, 'nofile')); await wait(300);
+    G.reset(); log(`${N}장 처음 · 재료 성기게 : ` + await split(N, 'rough')); await wait(300); }
   sk.innerHTML = ''; say('결과 보내는 중…'); await send();
 }
 async function send(again) {

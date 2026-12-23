@@ -169,7 +169,9 @@ function bake(st, fine) { const key = JSON.stringify([st.t, st.v]); if (TEXC.has
   if (!TEXC.has(key + '|0')) { TEXC.set(key + '|0', bake1(st, true)); if (TEXC.size > 60) TEXC.delete(TEXC.keys().next().value); }
   fineQ.set(key, st); clearTimeout(fineT); fineT = setTimeout(() => { fineQ.forEach((s2, k) => { TEXC.set(k + '|1', bake1(s2, false)); }); fineQ.clear(); if (window.GlShape.onFine) GlShape.onFine(); }, 220);   // 끄는 동안 = 성기게 · 멈추면 곱게
   return TEXC.get(key + '|0'); }
-function bake1(st, rough) { const K = window.ShapeKit, F = K.P[st.t].fn(st.v); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 4;
+const TM = { on: false, gen: 0, comp: 0, bake: 0, draw: 0, n: 0 }, OPT = { fine: true };   // 🧪 시험용 시간 재기 · 고르기 (시험이 아니면 꺼져 있어요)
+function bake1(st, rough) { const t0 = TM.on ? performance.now() : 0; const r = bake2(st, rough); if (TM.on) TM.bake += performance.now() - t0; return r; }
+function bake2(st, rough) { const K = window.ShapeKit, F = K.P[st.t].fn(st.v); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 4;
   for (let y = -320; y <= 320; y += S) for (let x = -320; x <= 320; x += S) if (F(x, y) < S * 1.5) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   if (x0 > x1) { x0 = y0 = -1; x1 = y1 = 1; } x0 -= 8; y0 -= 8; x1 += 8; y1 += 8;
   let h = rough ? 1.6 : .6; const MX = 600; h = Math.max(h, (x1 - x0) / MX, (y1 - y0) / MX);
@@ -242,12 +244,13 @@ function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).index
   const L = J.L.slice(0, 12).map(A2 => (Array.isArray(A2) ? A2 : []).slice(0, 80).map(grow));
   const E = J.E && +J.E.r > 0 ? { r: Math.min(60, +J.E.r), c: /^#[0-9a-f]{6}$/i.test(J.E.c) ? J.E.c : '#ffffff' } : null;
   return { vb, w: Math.min(4096, Math.round(w)), h: Math.min(4096, Math.round(h)), u: +J.u || 3, W: +J.W || 900, H: +J.H || 1269, E, L }; }
-async function picA(u) { const x = parse(u); if (!x) return null; const S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
-  const one = sticker(x); if (one) await progA(one.src);   // 준비는 맡겨 두고 (다른 스티커도 같이) · 다 되면 그려요
+async function picA(u) { let t = performance.now(); const x = parse(u); if (!x) return null; const S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
+  const one = sticker(x); if (TM.on) { TM.gen += performance.now() - t; t = performance.now(); } if (one) await progA(one.src);   // 준비는 맡겨 두고 (다른 스티커도 같이) · 다 되면 그려요
+  if (TM.on) { TM.comp += performance.now() - t; t = performance.now(); TM.n++; } const b0 = TM.bake;
   const g0 = ready(x.w, x.h); if (!g0) return null;
-  if (one) draw(one, Z, true);
+  if (one) draw(one, Z, OPT.fine);
   else { if (x.E) x.L.forEach(A => A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, null, x.E); if (o) draw(o, Z, true); }));   // 큰 스티커 = 예전처럼 모양마다
     x.L.forEach(A => { let prev = null; A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, prev); if (o) draw(o, Z, true); prev = sh; }); }); }
-  const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); return c; }
-window.GlShape = { paint, thumb, picA, parse, sticker, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
+  const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); if (TM.on) TM.draw += performance.now() - t - (TM.bake - b0); return c; }
+window.GlShape = { paint, thumb, picA, parse, sticker, TM, OPT, prep: async u => { const x = parse(u), o = x && sticker(x); if (o) await progA(o.src); }, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
 })();
