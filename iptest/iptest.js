@@ -10,19 +10,20 @@
 (function () {
 'use strict';
 if (window.__gsT) return; window.__gsT = 1;
+const RUN = 2, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '1단계 = 스티커 한 장 = 셰이더 하나 · 준비를 한꺼번에 맡기기 (KHR_parallel_shader_compile)';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
 const wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
 const box = document.createElement('div');
 box.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:80vh;overflow:auto;background:#fff;border:3px solid #9b82e6;border-radius:18px;box-shadow:0 10px 40px #0004;padding:16px 18px;font:15px/1.5 sans-serif;color:#4e3a78';
-box.innerHTML = '<b style="font-size:18px">🧪 ⚡ 모양 시험</b><div id="gsTs" style="margin:8px 0">준비 중…</div><pre id="gsTo" style="white-space:pre-wrap;font-size:12px;background:#f6f2ff;border-radius:10px;padding:8px;max-height:40vh;overflow:auto"></pre><div id="gsTsk" style="position:relative;height:120px;overflow:hidden;background:#fbf7ff;border-radius:10px"></div><button id="gsTx" style="margin-top:10px;font:inherit;padding:6px 14px;border-radius:12px;border:2px solid #9b82e6;background:#f1ebff" hidden>닫기</button>';
+box.innerHTML = '<b style="font-size:18px">🧪 ⚡ 모양 시험 ' + RUN + '</b><div id="gsTs" style="margin:8px 0">준비 중…</div><pre id="gsTo" style="white-space:pre-wrap;font-size:12px;background:#f6f2ff;border-radius:10px;padding:8px;max-height:40vh;overflow:auto"></pre><div id="gsTsk" style="position:relative;height:120px;overflow:hidden;background:#fbf7ff;border-radius:10px"></div><button id="gsTx" style="margin-top:10px;font:inherit;padding:6px 14px;border-radius:12px;border:2px solid #9b82e6;background:#f1ebff" hidden>닫기</button>';
 const say = t => { box.querySelector('#gsTs').textContent = t; }, out = [], log = t => { out.push(t); box.querySelector('#gsTo').textContent = out.join('\n'); };
 async function run() {
   for (let i = 0; i < 60 && !(window.jsNeed && document.body); i++) await wait(500);
   await wait(3000); document.body.appendChild(box); say('엔진 불러오는 중…');
   await jsNeed('glshape'); const K = window.ShapeKit, G = window.GlShape; if (!K || !G) { say('엔진을 못 불러왔어요'); return; }
   const gl = document.createElement('canvas').getContext('webgl2'), di = gl && gl.getExtension('WEBGL_debug_renderer_info');
-  log('기기 = ' + navigator.userAgent); log('그래픽 = ' + (gl ? (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'WebGL2 없음') + ' · 셰이더 = ' + (G.ok() ? '돼요' : '안 돼요'));
+  log('시험 ' + RUN + ' · ' + NOTE); log('기기 = ' + navigator.userAgent); log('그래픽 = ' + (gl ? (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'WebGL2 없음') + ' · 셰이더 = ' + (G.ok() ? '돼요' : '안 돼요') + ' · 한꺼번에 준비 = ' + (gl && gl.getExtension('KHR_parallel_shader_compile') ? '돼요' : '안 돼요'));
   if (!G.ok()) { await send(); return; }
-  const REC = await fetch('iptest/rec.json?v=1').then(r => r.json()), W = 900, H = 1269, u = 3;
+  const REC = await fetch('iptest/rec.json?v=2').then(r => r.json()), W = 900, H = 1269, u = 3;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
   const bake = async c => { try { if (window.imgBakeBest) return (await imgBakeBest(c)).url; } catch (e) { } return c.toDataURL('image/webp', .9); };
   /* 자바스크립트 만들기 = 그림판 shpBuild 의 무거운 셈 (거리장 + 테두리 따기 · 칸 1.6) */
@@ -47,18 +48,18 @@ async function run() {
   log(`합계 | ${R1(SUM.jb)} | ${R1(SUM.g1)} | ${R1(SUM.g2 * 1)} | ${R1(SUM.js2)} | ${R1(SUM.im / 1024)} | ${R1(SUM.gs / 1024)}`);
   /* 📔 다이어리 = 스티커 N 장을 페이지에 (⚡ = 레시피 → 셰이더 한 번 · 그림 = 그대로) · 다 보일 때까지 */
   const sk = box.querySelector('#gsTsk');
-  const put = async (N, kind) => { sk.innerHTML = ''; const t0 = now(), A = [];
+  let tw = 0; const put = async (N, kind, warm) => { sk.innerHTML = ''; const t0 = now(), A = [];
     for (let k = 0; k < N; k++) { const S = ST[k % ST.length], im = new Image(); im.style.cssText = `position:absolute;left:${(k % 10) * 9}%;top:${Math.floor(k / 10) * 36}px;height:40px`; sk.appendChild(im);
-      im.src = kind === 'gs' ? S.gs.replace('%23ffffff', '%23fffff' + (k % 10)) : S.im; A.push(im); }   // 같은 글은 한 번만 그려서 · 테두리 색 끝자리만 바꿔 따로 그리게
+      im.src = kind === 'gs' ? S.gs.replace('%23ffffff', '%23ff' + String(1000 + (tw++ % 9000)).slice(-4)) : S.im; A.push(im); }   // 같은 글은 한 번만 그려서 · 테두리 색만 바꿔 따로 그리게 (짜임은 같아요 = 준비는 다시 안 해요)
     for (let i = 0; i < 400; i++) { if (A.every(im => im.complete && im.naturalWidth > 0 && /^blob:|^data:image\/(webp|png)/.test(im.getAttribute('src') || ''))) break; await wait(25); }
     const ok = A.filter(im => im.naturalWidth > 0).length; return [R1(now() - t0), ok]; };
-  log('\n다이어리 붙이기 (다 보일 때까지 ms · 보인 장수)');
-  for (const N of [1, 10, 30]) { say(`다이어리 스티커 ${N}장`); const a = await put(N, 'im'); await wait(300); const b = await put(N, 'gs'); log(`${N}장 · 그림 ${a[0]}ms (${a[1]}) · ⚡ 레시피 ${b[0]}ms (${b[1]})`); await wait(300); }
+  log('\n다이어리 붙이기 (다 보일 때까지 ms · 보인 장수) · 처음 = 처음 보는 모양 짜임 (준비 포함) · 다시 = 같은 짜임 (준비 없이)');
+  for (const N of [1, 10, 30]) { say(`다이어리 스티커 ${N}장`); const a = await put(N, 'im'); await wait(300); const b = await put(N, 'gs'); await wait(300); const c = await put(N, 'gs'); log(`${N}장 · 그림 ${a[0]}ms (${a[1]}) · ⚡ 처음 ${b[0]}ms (${b[1]}) · ⚡ 다시 ${c[0]}ms (${c[1]})`); await wait(300); }
   sk.innerHTML = ''; say('결과 보내는 중…'); await send();
 }
 async function send(again) {
-  try { const r = await fetch(MALANG_SERVER + '/tl', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'gshp', text: out.join('\n') }) }).then(r => r.json());
-    if (!r || !r.ok) throw new Error(r && r.error || '서버'); try { localStorage.setItem('gs_t1', '1'); } catch (e) { } say('✅ 결과를 보냈어요 · 닫아도 돼요'); }
+  try { const r = await fetch(MALANG_SERVER + '/tl', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: KIND, text: out.join('\n') }) }).then(r => r.json());
+    if (!r || !r.ok) throw new Error(r && r.error || '서버'); try { localStorage.setItem(KEY, '1'); } catch (e) { } say('✅ 결과를 보냈어요 · 닫아도 돼요'); }
   catch (e) { if (!again) { say('보내기 실패 · 30초 뒤 한 번 더 (' + e.message + ')'); await wait(30000); return send(true); } say('❌ 보내지 못했어요 (' + e.message + ')'); }
   const x = box.querySelector('#gsTx'); x.hidden = false; x.onclick = () => box.remove(); }
 run().catch(e => { log('오류 ' + (e && e.message)); send(); });
