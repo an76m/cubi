@@ -452,6 +452,7 @@ const GlMotion = {
     try { if (!renderLayer('L', L, t)) return 0; } finally { M.cur = keep; }
     const gl = g.gl, px = clamp(Math.round(x * k) - 4, 0, size - 9), py = clamp(Math.round(y * k) - 4, 0, size - 9), d = new Uint8Array(9 * 9 * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, G.F.L.f); gl.readPixels(px, py, 9, 9, gl.RGBA, gl.UNSIGNED_BYTE, d); let m = 0; for (let i = 3; i < d.length; i += 4) m = Math.max(m, d[i]); return m;
   },
+  box: L => cbox(L),   // 층 내용 상자 (모션 칸 손잡이 · 모핑 = 마디 거리로 잰 것)
   clean, parse, need, paint,
   dur: x => Math.max(...x.L.filter(o => o.P).map(o => o.P.dur)),
   onReady: null,

@@ -16,14 +16,12 @@ window.moBoot = host => {
 function boot() {
 
 // ════════ 0. 작은 도구 ════════
-const { clamp, lerp, TAU, RAD, W, hash, hex2rgb, rgb2hex, mixHex, rgba, rampAt, curveAt, EASE, KP, FKP, FPS, fr, MAXD, MIND, baseOf, keyVal, pathPrep, pathAt, MYN, MYL, myAt2, myAt, IOL, pose, flyPa, heartPt, fxParticles, frac, mpAt, MPN, mpField, mpMix, mpDark } = window.MoCore;   // 🎬 모션 계산 = js/mocore.js 한 곳 (⚡ 모션 재생기와 같이)
+const { clamp, lerp, TAU, RAD, W, hash, rgb2hex, rgba, rampAt, EASE, KP, FKP, FPS, fr, MAXD, MIND, keyVal, pathAt, MYN, MYL, myAt, IOL, pose, frac, mpAt } = window.MoCore;   // 🎬 모션 계산 = js/mocore.js 한 곳 (⚡ 모션 재생기와 같이)
 const $ = s => ROOT.querySelector(s);   // 🎬 모션 칸 안에서만 찾아요 (#moRoot)
 const cap = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) { } };   // 🎓 예시 구경하기의 가짜 마우스도 받게
 let UID = (Date.now() % 100000) * 10; const uid = () => 'L' + (UID++).toString(36);
 const pool = {};
 function poolCv(name, size) { const k = name + '_' + size; let c = pool[k]; if (!c) { c = pool[k] = document.createElement('canvas'); c.width = c.height = size; } return c; }
-function clr(c) { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = 'none'; x.imageSmoothingEnabled = true; x.clearRect(0, 0, c.width, c.height); return x; }
-function copyTo(dst, src) { const x = clr(dst); x.drawImage(src, 0, 0); }
 
 // ════════ 1. 상태 · 프로젝트 · 층 ════════
 const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: false, grid: false, hist: [], fut: [], dirty: true,
@@ -94,81 +92,23 @@ function cbox(L) {
     case 'fx': { const e = L.fx.emit === 'point' ? 0 : L.fx.esz; return { x0: -e - 14, y0: -e - 14, x1: e + 14, y1: e + 14 }; }
     case 'grad': return { x0: -L.gr.w / 2, y0: -L.gr.h / 2, x1: L.gr.w / 2, y1: L.gr.h / 2 };
     case 'brush': return brBox(L);
-    case 'morph': return mpBox(L);
+    case 'morph': return window.GlMotion ? GlMotion.box(L) : { x0: -60, y0: -60, x1: 60, y1: 60 };
   }
 }
 function corners(L, P) { const b = cbox(L), c = Math.cos(P.r * RAD), s = Math.sin(P.r * RAD), sx = P.s * P.sx, sy = P.s * P.sy; return [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]].map(([x, y]) => [P.x + x * sx * c - y * sy * s, P.y + x * sx * s + y * sy * c]); }
 function bbOf(L, P) { const q = corners(L, P); const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
-const PIXC = new WeakMap(), IMGC = new Map(), VLEN = new WeakMap();
+const PIXC = new WeakMap(), IMGC = new Map();
 function pixCv(G) {   // 그림 칸 → 작은 그림 (칸이 바뀌면 다시)
   const sig = G.w + 'x' + G.h + G.d.join(','); let c = PIXC.get(G);
   if (c && c._sig === sig) return c; c = document.createElement('canvas'); c.width = G.w; c.height = G.h; c._sig = sig;
   const x = c.getContext('2d'); G.d.forEach((v, i) => { if (v) { x.fillStyle = v; x.fillRect(i % G.w, Math.floor(i / G.w), 1, 1); } }); PIXC.set(G, c); return c;
 }
 function imgOf(L) { let im = IMGC.get(L.img.src); if (!im) { im = new Image(); im.onload = () => { S.dirty = true; thumbsLater(); }; im.src = L.img.src; IMGC.set(L.img.src, im); } return im; }
-function strokeLen(s) {
-  let c = VLEN.get(s); if (c) return c; const p = s.p, n = p.length / 2; c = [0];
-  for (let i = 1; i < n; i++) c.push(c[c.length - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]));
-  if (s.z && n > 2) c.push(c[c.length - 1] + Math.hypot(p[0] - p[n * 2 - 2], p[1] - p[n * 2 - 1])); VLEN.set(s, c); return c;
-}
 function tracePath(x, p, z) {
   const n = p.length / 2; if (n < 2) { x.moveTo(p[0], p[1]); x.lineTo(p[0] + .01, p[1]); return; }
   x.moveTo(p[0], p[1]); if (n === 2) { x.lineTo(p[2], p[3]); return; }
   for (let i = 1; i < n - 1; i++) x.quadraticCurveTo(p[i * 2], p[i * 2 + 1], (p[i * 2] + p[i * 2 + 2]) / 2, (p[i * 2 + 1] + p[i * 2 + 3]) / 2);
   x.lineTo(p[n * 2 - 2], p[n * 2 - 1]); if (z) x.closePath();
-}
-function drawVec(x, L, dr) {   // ✍️ 선 그리기 = 그려짐(dr) 만큼만 (차례로 · 한꺼번에)
-  const ST = L.vec.strokes; if (!ST.length) return; x.lineCap = 'round'; x.lineJoin = 'round';
-  const lens = ST.map(s => { const c = strokeLen(s); return c[c.length - 1] || .01; }), tot = lens.reduce((a, b) => a + b, 0) || 1; let budget = dr * tot;
-  ST.forEach((s, i) => {
-    let f; if (L.vec.seq) { f = clamp(budget / lens[i], 0, 1); budget -= lens[i]; } else f = dr; if (f <= 0) return;
-    const p = s.p, n = p.length / 2;
-    if (s.f && s.z && n > 2) { const a = clamp((f - .8) / .2, 0, 1); if (a > 0) { x.globalAlpha = a; x.beginPath(); tracePath(x, p, true); x.fillStyle = s.f; x.fill(); x.globalAlpha = 1; } }
-    if (s.w > 0) {
-      x.strokeStyle = s.c; x.lineWidth = s.w; x.beginPath();
-      if (f >= 1) tracePath(x, p, s.z);
-      else { const c = strokeLen(s), d = f * c[c.length - 1]; x.moveTo(p[0], p[1]);
-        for (let j = 1; j < c.length; j++) { const jj = j % n, px = p[jj * 2], py = p[jj * 2 + 1];
-          if (c[j] <= d) x.lineTo(px, py); else { const pj = j - 1, u = (d - c[j - 1]) / Math.max(1e-6, c[j] - c[j - 1]); x.lineTo(lerp(p[pj * 2], px, u), lerp(p[pj * 2 + 1], py, u)); break; } } }
-      x.stroke();
-    }
-  });
-}
-function drawContent(x, L, P) {
-  switch (L.type) {
-    case 'pixel': { const h = 160 * L.px.h / L.px.w; x.imageSmoothingEnabled = false; x.drawImage(pixCv(L.px), -80, -h / 2, 160, h); x.imageSmoothingEnabled = true; break; }
-    case 'image': { const im = imgOf(L); if (im.complete && im.naturalWidth) x.drawImage(im, -L.img.w / 2, -L.img.h / 2, L.img.w, L.img.h); break; }
-    case 'text': { const T = L.txt; x.font = tfont(L); x.fillStyle = T.c; x.textAlign = 'center'; x.textBaseline = 'middle'; const ls = T.s.split('\n'), lh = T.size * 1.15; ls.forEach((s, i) => x.fillText(s, 0, (i - (ls.length - 1) / 2) * lh)); break; }
-    case 'vector': drawVec(x, L, P ? P.dr : 1); break;
-    case 'grad': drawGrad(x, L, P ? P.t : 0); break;
-    case 'morph': drawMorph(x, L, P ? P.t : 0); break;
-    case 'brush': { const c = brCv(L); x.drawImage(c, -BRS / 2, -BRS / 2); break; }
-  }
-}
-// 🔀 모핑 층 (도련 12-20 '모핑 기능 · 모션에') : 💠 모양 차례 (sh) 둘 이상 → 거리장 섞기 (1 − u)·A + u·B → 경계 = 그 순간 모양 · 색도 섞어요
-//   마디 nodes = [{ n 이름, sh 모양 차례 (복사본 · 💠 모양과 이어지지 않아요) }] · back = 'pp' 갔다 오기 / 'loop' 한 바퀴 · hold = 마디에 머무르는 몫 · ease
-//   한 장면 = 미리 구워 기억 (MPC · 저장 안 해요) · 마디 사이 MPN 칸 · 엔진 = js/shapekit.js (그림판과 같이 불러와요)
-const MPC = new Map();
-function mpFrame(A, B, k) {   // A → B 의 k 번째 칸 (0 ~ MPN) = Path2D + 색 · 바운드
-  const key = JSON.stringify([A.sh, B.sh]) + '|' + k; if (MPC.has(key)) return MPC.get(key);
-  const K = window.ShapeKit, u = k / MPN, FA = mpField(A.sh), FB = mpField(B.sh), F = u <= 0 ? FA : u >= 1 ? FB : (x, y) => FA(x, y) * (1 - u) + FB(x, y) * u, Ls = K ? K.loops(F, -230, -230, 230, 230, 2.6) : [], p = new Path2D(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  Ls.forEach(l => { l.forEach((q, i) => { i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); p.closePath(); });
-  const o = { p, c: mpMix(A.sh.c, B.sh.c, u), b: x0 < x1 ? { x0, y0, x1, y1 } : { x0: -40, y0: -40, x1: 40, y1: 40 } }; MPC.set(key, o); if (MPC.size > 400) MPC.delete(MPC.keys().next().value); return o;
-}
-function drawMorph(x, L, t) { if (!window.ShapeKit || !L.mp || L.mp.nodes.length < 1) return; const [A, B, k] = L.mp.nodes.length < 2 ? [L.mp.nodes[0], L.mp.nodes[0], 0] : mpAt(L, t), o = mpFrame(A, B, k), u = k / MPN, fl = n => n.sh.fl || 'fill', fa = (1 - u) * (fl(A) !== 'line') + u * (fl(B) !== 'line'), la = (1 - u) * (fl(A) !== 'fill') + u * (fl(B) !== 'fill'), lc = n => n.sh.lc || mpDark(n.sh.c);   // ✒️ 면 · 선 · 면 + 선도 녹아요 (12-20)
-  const g = x.globalAlpha; if (fa > .01) { x.globalAlpha = g * fa; let fs = o.c; const gA = A.sh.gr, gB = B.sh.gr; if (gA || gB) { const G = (u < .5 ? gA : gB) || gA || gB, c2 = n => n.sh.gr ? (n.sh.gr.c2 || (n.sh.gr.pts ? n.sh.gr.pts[n.sh.gr.pts.length - 1].c : n.sh.c)) : n.sh.c, c1 = n => n.sh.gr && n.sh.gr.pts ? n.sh.gr.pts[0].c : n.sh.c, s0 = mpMix(c1(A), c1(B), u), s1 = mpMix(c2(A), c2(B), u);   // 🌈 그라데이션도 섞여요 (선형 · 원형 · 자유 점 = 첫 점 → 끝 점 · 12-20)
-    if (G.k === 'rad') { const fr = Math.min(G.fr || 0, G.r * .9), d = [G.f[0] - G.c[0], G.f[1] - G.c[1]], l = Math.hypot(d[0], d[1]), mx = Math.max(0, G.r * .98 - fr), F = l > mx && l > 0 ? [G.c[0] + d[0] * mx / l, G.c[1] + d[1] * mx / l] : G.f; fs = x.createRadialGradient(F[0], F[1], fr, G.c[0], G.c[1], Math.max(G.r, fr + 1)); } else { const a = G.k === 'lin' ? G.a : G.pts[0].p, b = G.k === 'lin' ? G.b : G.pts[G.pts.length - 1].p; fs = x.createLinearGradient(a[0], a[1], b[0], b[1]); }   // 초점은 늘 원 안에 (12-21)
-    fs.addColorStop(0, s0); fs.addColorStop(Math.min(.98, Math.max(.02, G.mid == null ? .5 : G.mid)), mpMix(s0, s1, .5)); fs.addColorStop(1, s1); } x.fillStyle = fs; x.fill(o.p); }
-  if (la > .01) { x.globalAlpha = g * la; x.strokeStyle = mpMix(lc(A), lc(B), u); x.lineWidth = (A.sh.lw || 2) * (1 - u) + (B.sh.lw || 2) * u; x.lineJoin = 'round'; x.stroke(o.p); } x.globalAlpha = g; }
-function mpBox(L) { if (!window.ShapeKit || !L.mp) return { x0: -60, y0: -60, x1: 60, y1: 60 }; let b = null; L.mp.nodes.forEach(n => { const o = mpFrame(n, n, 0).b; b = b ? { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) } : Object.assign({}, o); }); return b || { x0: -60, y0: -60, x1: 60, y1: 60 }; }
-function mpWarm(L) { const N = L.mp.nodes; let i = 0; const go = () => { if (!S.P.layers.includes(L)) return; const a = N[Math.floor(i / (MPN + 1)) % N.length], b = N[(Math.floor(i / (MPN + 1)) + 1) % N.length]; if (!a || !b || i > N.length * (MPN + 1)) return; mpFrame(a, b, i % (MPN + 1)); mpFrame(b, a, i % (MPN + 1)); i++; setTimeout(go, 0); }; setTimeout(go, 30); }   // 🔥 장면을 미리 조금씩 구워요 (처음 재생이 끊기지 않게)
-// 🌈 그라데이션 층 (선형 · 원형 · 흐르기 = 루프마다 n 번)
-function drawGrad(x, L, t) {
-  const G = L.gr, w = G.w, h = G.h, off = frac(G.n * t / S.P.dur), N = 40, cs = G.cols, col = u => rampAt(cs, G.n ? frac(u + off) : u);
-  let g; if (G.kind === 'radial') g = x.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
-  else { const a = G.ang * RAD, R = (Math.abs(Math.cos(a)) * w + Math.abs(Math.sin(a)) * h) / 2; g = x.createLinearGradient(-Math.cos(a) * R, -Math.sin(a) * R, Math.cos(a) * R, Math.sin(a) * R); }
-  for (let i = 0; i <= N; i++) g.addColorStop(i / N, col(i / N));
-  x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(-w / 2, -h / 2, w, h, Math.min(G.r, w / 2, h / 2)) : x.rect(-w / 2, -h / 2, w, h); x.fill();
 }
 // 🖌 붓 그림 = 400 × 400 그림판 (붓 · 지우개 · 부드러움)
 const BRS = 400, BRC = new Map();
@@ -197,38 +137,6 @@ const SHAPES = {
   wave: ['〰️', '물결 선', () => { const p = []; for (let i = 0; i <= 40; i++) p.push(-80 + i * 4, Math.sin(i / 40 * TAU * 2) * 18); return p; }],
 };
 
-// ════════ 4. ✨ 알갱이 무리 (시간만 알면 늘 같은 모습 = 되감기 · 이음매 없는 반복) ════════
-const SPRC = new WeakMap();
-function sprCache(F) { let c = SPRC.get(F); const sig = F.tint + JSON.stringify(F.cols) + F.frames.map(g => g.w + g.d.join(',')).join('|'); if (c && c.sig === sig) return c.list; const list = F.frames.map(G => sprTint(F, G)); SPRC.set(F, { sig, list }); return list; }
-function sprTint(F, G) {   // 그린 알갱이 한 장 → 사는 동안 색 16칸 (밝은 칸은 더 밝게 · 어두운 칸은 더 짙게)
-  const base = pixCv(G), list = [];
-  if (!F.tint) list.push(base);
-  else for (let j = 0; j < 16; j++) {
-    const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h; const x = cv.getContext('2d'), col = hex2rgb(rampAt(F.cols, j / 15));
-    G.d.forEach((v, i) => { if (!v) return; const q = hex2rgb(v), lum = (q[0] * .299 + q[1] * .587 + q[2] * .114) / 255;
-      const o = lum < .5 ? col.map(ch => ch * (.35 + 1.3 * lum)) : col.map(ch => lerp(ch, 255, (lum - .5) * 1.2)); x.fillStyle = rgb2hex(...o); x.fillRect(i % G.w, Math.floor(i / G.w), 1, 1); });
-    list.push(cv);
-  }
-  return list;
-}
-function contentCv(L) {   // 다른 층 그림을 알갱이로 쓸 때 (한 장면에 한 번만 그려요)
-  const b = cbox(L), w = Math.ceil(b.x1 - b.x0) + 4, h = Math.ceil(b.y1 - b.y0) + 4, c = poolCv('src', 256), sc = Math.min(1, 254 / Math.max(w, h)), x = clr(c);
-  x.translate(128, 128); x.scale(sc, sc); x.translate(-(b.x0 + b.x1) / 2, -(b.y0 + b.y1) / 2); drawContent(x, L, null); c._w = w * sc; c._h = h * sc; return c;
-}
-function drawFx(x, L, t) {
-  const F = L.fx, ps = fxParticles(L, t); if (!ps.length) return;
-  const src = F.shape === 'layer' ? S.P.layers.find(l => l.id === F.src && l.type !== 'fx') : null, sc = F.shape !== 'layer' ? sprCache(F) : null, cc = src ? contentCv(src) : null;
-  if (F.trail > 0) for (const q of ps) if (q.tr && q.tr.length) {   // ✴️ 점선 · 선 꼬리
-    x.save(); x.globalAlpha = clamp(q.a, 0, 1) * .8; x.fillStyle = x.strokeStyle = q.c; x.lineWidth = Math.max(.8, 1.6 * q.z); x.lineCap = 'round';
-    if (F.trailK === 'line') { x.beginPath(); x.moveTo(q.x, q.y); q.tr.forEach(p => x.lineTo(p[0], p[1])); x.stroke(); } else q.tr.forEach((p, i) => { x.globalAlpha = clamp(q.a, 0, 1) * (1 - i / 7); x.beginPath(); x.arc(p[0], p[1], Math.max(.8, 1.5 * q.z), 0, TAU); x.fill(); });
-    x.restore(); }
-  for (const q of ps) {
-    if (q.a <= .005 || q.z <= .01) continue; x.save(); x.globalAlpha = clamp(q.a, 0, 1); x.translate(q.x, q.y); x.rotate(q.r * RAD); const z = q.z;
-    if (F.shape === 'layer') { if (cc) { const s = z * .35; x.drawImage(cc, 0, 0, 256, 256, -128 * s, -128 * s, 256 * s, 256 * s); } }
-    else { const nf = F.frames.length, fi = Math.min(nf - 1, Math.floor(frac(Math.min(q.u, .9999) * Math.max(1, F.fcyc)) * nf)), G = F.frames[fi], c = sc[fi][F.tint ? Math.min(15, Math.floor(q.u * 16)) : 0], w = G.w * 3 * z, h = G.h * 3 * z; x.imageSmoothingEnabled = false; x.drawImage(c, -w / 2, -h / 2, w, h); }   // 🍡 내 그림 (여러 장 = 사는 동안 차례로)
-    x.restore();
-  }
-}
 
 // ════════ 5. 🎨 겉모습 : 표면 효과(셰이더) · 테두리 · 그림자 · 빛남 ════════
 const MODES = [['source-atop', '그대로'], ['overlay', '겹치기'], ['screen', '밝게'], ['soft-light', '은은하게'], ['multiply', '어둡게'], ['color', '색만']];
@@ -241,105 +149,10 @@ const newSurf = () => ({ k: 'my', a: 100, mode: 'source-atop', tile: null, lay: 
 const RIBQ = { '🌈': ['#ff7aa6', '#ffb36b', '#ffe27a', '#7fdcc0', '#8fd0ff', '#c9a8ff', '#ff7aa6'], '⬜': ['#ffffff', '#ffffff'], '🩷': ['#ffc2d6', '#c9a8ff'], '🌙': ['#c9a8ff', '#8fd0ff'], '🍑': ['#ffe27a', '#ff9bb9'] };   // 색 리본 빨리 칠하기 (물감 · 고쳐 써요)
 const ribOf = a => a.map((c, i) => ({ p: +(i / Math.max(1, a.length - 1)).toFixed(3), c }));
 
-function tintCv(src, col, a = 1, name = 'm2') { const T = poolCv(name, src.width), x = clr(T); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rgba(col, a); x.fillRect(0, 0, T.width, T.height); x.globalCompositeOperation = 'source-over'; return T; }
-function warpCv(c, e, t, k, bb) {   // 🌊 그린 모양 줄대로 줄마다 밀어요 (↔ 옆으로 · ↕ 위아래로) · 흐르기 = 루프마다 n 번 · 뚝뚝 = 한 바퀴를 n 번 끊어서 · 🎲 뒤섞기 = 끊길 때마다 아무렇게나 (손그림 꼬물꼬물)
-  if (!e.amp || !e.prof || e.prof.every(v => !v)) return; const T = poolCv('m2', c.width); copyTo(T, c); const x = clr(c), st = Math.max(1, Math.round(2 * k)), N = c.width;
-  let ph = t / S.P.dur; if (e.steps > 0) { const q = Math.floor(ph * e.steps); ph = e.jit ? hash(q, 91) : q / e.steps; }
-  const y0 = (e.dir === 'y' ? bb.x0 : bb.y0) * k, len = Math.max(8, (e.dir === 'y' ? bb.x1 - bb.x0 : bb.y1 - bb.y0) * k);
-  for (let v = 0; v < N; v += st) { const d = e.amp * k * myAt2(e.prof, frac((v - y0) / len * e.rep + e.n * ph)); if (e.dir === 'y') x.drawImage(T, v, 0, st, N, v, d, st, N); else x.drawImage(T, 0, v, N, st, d, v, N, st); }
-}
-const SURFX = {
-  warp(c, e, t, k, bb) { warpCv(c, e, t, k, bb); },
-  my(c, e, t, k, bb) {   // 🎨 내 표면
-    const D = S.P.dur, ph = t / D, sc = e.tile && e.lay === 'scatter', glob = sc ? 1 : curveAt(e.op, frac(ph)), lit = e.lt && e.lt.on;
-    if (glob <= .002 && !lit) return;
-    const T = poolCv('s1', c.width), x = clr(T); x.setTransform(k, 0, 0, k, 0, 0);
-    const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0, cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2, R = Math.hypot(w, h) / 2 + 4, a = e.ang * RAD, ca = Math.cos(a), sa = Math.sin(a), tl = 0;
-    const ribbon = X => {   // ② 색 리본을 방향 따라 (반복 띠 · 한 줄 · 딱딱하게 = 프리즘)
-      const bw = Math.max(4, e.bw), st = e.cols.slice().sort((p, q) => p.p - q.p), col = u => e.hard ? st[Math.min(st.length - 1, Math.floor(clamp(u, 0, .9999) * st.length))].c : rampAt(st, u);
-      X.save(); X.translate(cx, cy); X.rotate(a);
-      if (e.one) { const ext = Math.abs(ca) * w + Math.abs(sa) * h, p = e.n ? -R - bw / 2 + (2 * R + bw) * frac(e.n * ph + tl * .5) : ((e.pos != null ? e.pos : .5) - .5 + tl * .3) * ext, g = X.createLinearGradient(p - bw / 2, 0, p + bw / 2, 0); for (let i = 0; i <= 24; i++) g.addColorStop(i / 24, col(i / 24)); X.fillStyle = g; X.fillRect(p - bw / 2, -R, bw, 2 * R); }
-      else { const off = (e.n * ph + tl * .6) * bw, g = X.createLinearGradient(-R, 0, R, 0), N = Math.min(400, Math.ceil(2 * R / bw * 24)); for (let i = 0; i <= N; i++) { const px = -R + 2 * R * i / N; g.addColorStop(i / N, col(frac((px + off) / bw))); } X.fillStyle = g; X.fillRect(-R, -R, 2 * R, 2 * R); }
-      X.restore(); };
-    if (!e.tile) { if (e.cm !== 'off') ribbon(x); }
-    else {   // ① 무늬 한 조각 → 바둑판 반복 · 여기저기 뿌리기 (흐르기 = 루프마다 n 칸 · 이음매 없이)
-      const tc = pixCv(e.tile), s = Math.max(4, e.ts), th = s * e.tile.h / e.tile.w, nx = Math.round(e.n * ca), ny = Math.round(e.n * sa); x.imageSmoothingEnabled = false;
-      if (sc) for (let i = 0; i < e.cnt; i++) { const al = curveAt(e.op, frac(ph + hash(e.seed, i + 77))); if (al <= .01) continue; const z = .6 + .8 * hash(e.seed + 2, i);
-          x.globalAlpha = al; x.drawImage(tc, bb.x0 + frac(hash(e.seed, i) + nx * ph) * w - s * z / 2, bb.y0 + frac(hash(e.seed + 1, i) + ny * ph) * h - th * z / 2, s * z, th * z); }
-      else { const ox = frac(nx * ph) * s, oy = frac(ny * ph) * th; for (let yy = bb.y0 - th * 2 + oy; yy < bb.y1 + th; yy += th) for (let xx = bb.x0 - s * 2 + ox; xx < bb.x1 + s; xx += s) x.drawImage(tc, xx, yy, s, th); }
-      x.globalAlpha = 1; if (e.cm === 'rib') { x.globalCompositeOperation = 'source-in'; ribbon(x); x.globalCompositeOperation = 'source-over'; } }
-    if (lit) {   // 🔦 빛 칠하기 (빛 길을 녹화했으면 그 길로)
-      const L2 = e.lt, i = Math.floor(frac(ph) * MYN), fx = L2.pth ? L2.pth.x[i] : L2.x, fy = L2.pth ? L2.pth.y[i] : L2.y, lx = bb.x0 + (fx + tl * .1) * w, ly = bb.y0 + fy * h, r = Math.max(4, L2.r * Math.max(w, h)), g = x.createRadialGradient(lx, ly, 0, lx, ly, r);
-      g.addColorStop(0, rgba(L2.c, 1)); g.addColorStop(clamp(1 - L2.soft / 100, 0, .98), rgba(L2.c, .9)); g.addColorStop(1, rgba(L2.c, 0)); x.save(); x.globalAlpha = 1 / Math.max(glob, .002); x.translate(lx, ly); x.rotate((L2.rot || 0) * RAD); x.scale(L2.sx || 1, 1); x.translate(-lx, -ly); x.fillStyle = g; x.beginPath(); x.arc(lx, ly, r, 0, TAU); x.fill(); x.restore(); }   // 🔦 빛 모양 = 늘이기 · 기울기
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    if (e.bl > 0) { const B2 = poolCv('s3', c.width), b2 = clr(B2); cvFx(b2, T, { bl: e.bl * k }); copyTo(T, B2); }   // 🌫 번지기
-    if (e.wv && e.wv.on) warpCv(T, e.wv, t, k, bb);   // 🌊 이 표면만 휘기
-    if (e.edge > 0) { const E = poolCv('s2', c.width), ex = clr(E); ex.fillStyle = '#fff'; ex.fillRect(0, 0, E.width, E.height); ex.globalCompositeOperation = 'destination-out'; cvFx(ex, c, { bl: e.edge * k });   // 가장자리만
-      x.globalCompositeOperation = 'destination-in'; x.drawImage(E, 0, 0); }
-    x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over';
-    const cx2 = c.getContext('2d'); cx2.save(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalCompositeOperation = e.mode || 'source-atop'; cx2.globalAlpha = clamp(e.a / 100 * glob, 0, 1); cx2.drawImage(T, 0, 0); cx2.restore();
-  },
-};
-function finishLook(c, L, k, P) {
-  const o = L.look.outline, sh = L.look.shadow, g = L.look.glow;
-  if (o.on && o.w > 0) { const T = tintCv(c, o.c), B = poolCv('m3', c.width), bx = clr(B), r = o.w * k, n = Math.max(12, Math.round(r * 2.4)); for (let i = 0; i < n; i++) { const a = i / n * TAU; bx.drawImage(T, Math.cos(a) * r, Math.sin(a) * r); } bx.drawImage(c, 0, 0); copyTo(c, B); }
-  const TA = g.on && g.add ? tintCv(c, g.c, 1, 'm4') : null;   // 🌟 빛 더하기 = 그림도 환하게 (네온)
-  if (sh.on || g.on) { const B = poolCv('m3', c.width), bx = clr(B);
-    if (sh.on) { const T = tintCv(c, sh.c, sh.a / 100); cvFx(bx, T, { bl: sh.b * k }, sh.x * k, sh.y * k); }
-    if (g.on) { const ga = g.a / 100 * (P ? P.gl : 100) / 100, T = tintCv(c, g.c, Math.min(1, ga)); cvFx(bx, T, { bl: g.b * k }); if (ga > 1) { bx.globalAlpha = Math.min(1, ga - 1); cvFx(bx, T, { bl: g.b * k }); bx.globalAlpha = 1; } cvFx(bx, T, { bl: g.b * k * .45 }); }
-    bx.drawImage(c, 0, 0); copyTo(c, B); }
-  if (TA) { const cx = c.getContext('2d'); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(g.a / 100 * (P ? P.gl : 100) / 100, 0, 1.6) * .35; cvFx(cx, TA, { bl: g.b * k * .6 }); cx.restore(); }
-}
 
-// ════════ 6. 한 장면 그리기 (무대 · 필름 띠 · 내보내기가 모두 이것 하나) ════════
-const OWN = new Map();
-function ownCv(id, size) { let c = OWN.get(id); if (!c || c.width !== size) { c = document.createElement('canvas'); c.width = c.height = size; OWN.set(id, c); } return c; }
-/* 🧠 층 겉모습 기억 (도련 12-21 '기억하기') : 모양 · 크기가 그대로인 층 = 테두리 · 빛 (한 장) + 그림자 (한 장) 를 한 번만 굽고 옮기기 · 돌리기만 해요 → 끌 때도 가벼워요
-   - 만들기 화면 (k = 1) 만 · 늘 바뀌는 것 (알갱이 · 모핑 · 붓 · 가져온 그림 · 흐르는 그라데이션 · 크기 · 그려짐 · 빛 키프레임 · 표면 효과 · 복제) 은 예전처럼 그때그때 */
-const LKC = new Map(), LKT = { pixel: 'px', vector: 'vec', text: 'txt', grad: 'gr' }, flat = a => !a || a.every(v => v === a[0]);
-const lkOk = L => LKT[L.type] && !(L.type === 'grad' && L.gr.n) && !L.look.fx.some(e => !e.off) && (L.look.outline.on || L.look.shadow.on || L.look.glow.on) && !(L.scat && L.scat.n > 1) && !['s', 'draw', 'gl', 'px'].some(p => (L.keys[p] || []).length) && !L.move.ein && !L.move.eout && (!L.my || (flat(L.my.sc) && flat(L.my.sq) && flat(L.my.fp)));
-function lookSpr(L, P) {
-  const lk = L.look, g = lk.glow, sh = lk.shadow, sx = P.s * P.sx, sy = P.s * P.sy, key = JSON.stringify([L[LKT[L.type]], lk.outline, sh, g, +sx.toFixed(3), +sy.toFixed(3), P.dr, P.gl]); let o = LKC.get(L.id); if (o && o.key === key) return o;
-  const b = cbox(L), R = Math.hypot(Math.max(Math.abs(b.x0), b.x1) * sx, Math.max(Math.abs(b.y0), b.y1) * sy), pad = (lk.outline.on ? lk.outline.w : 0) + Math.max(g.on ? g.b * 3 : 0, sh.on ? sh.b * 3 : 0) + 4, n = Math.ceil((R + pad) * 2 / 64) * 64; if (n > 1024) return null;   // 64 칸씩 = 그림판을 여러 크기로 늘리지 않게
-  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), off = q => Object.assign({}, q, { on: false }); x.setTransform(sx, 0, 0, sy, n / 2, n / 2); drawContent(x, L, P); x.setTransform(1, 0, 0, 1, 0, 0);
-  finishLook(c, { look: { outline: lk.outline, shadow: off(sh), glow: off(g) } }, 1, P); let s2 = null;
-  if (sh.on) { s2 = document.createElement('canvas'); s2.width = s2.height = n; cvFx(s2.getContext('2d'), tintCv(c, sh.c, sh.a / 100), { bl: sh.b }); }
-  finishLook(c, { look: { outline: off(lk.outline), shadow: off(sh), glow: g } }, 1, P); if (o) cvFree(o.c, o.s2); o = { key, c, s2, n }; LKC.set(L.id, o); return o;
-}
-const cvFree = (...a) => a.forEach(c => { if (c) c.width = c.height = 0; });   // 사파리 = 캔버스 메모리를 바로 돌려줘요
-function renderLayer(c, L, t, k) {   // 층 하나 → c (돌려주는 값 = 그 순간 모습 · 안 보이면 null)
-  const x = clr(c), P = pose(L, t), sc = L.scat, many = L.type !== 'fx' && sc && sc.n > 1;
-  if (k === 1 && c.width === W && !(P.px >= 2) && lkOk(L)) {   // 🧠 기억한 겉모습 (모습은 아래 길과 같아요)
-    if (t < L.t0 - 1e-6 || t > L.t1 + 1e-6 || P.o <= 0 || P.s <= 0) return null; const q = lookSpr(L, P), sh = L.look.shadow;
-    if (q) { const co = Math.cos(P.r * RAD), si = Math.sin(P.r * RAD), put = (im, X, Y) => { x.setTransform(co, si, -si, co, X, Y); x.drawImage(im, -q.n / 2, -q.n / 2); }; if (q.s2) put(q.s2, P.x + sh.x, P.y + sh.y); put(q.c, P.x, P.y); x.setTransform(1, 0, 0, 1, 0, 0); return P; } }
-  if (L.type === 'fx') { if (P.o <= 0) return null; x.setTransform(k, 0, 0, k, 0, 0); drawFx(x, L, t); }
-  else { if (t < L.t0 - 1e-6 || t > L.t1 + 1e-6) return null;
-    if (many) { const D = S.P.dur;   // ✨ 복제 · 산란 = 같은 그림을 여러 자리에 (제각각 움직임)
-      for (let i = 0; i < sc.n; i++) { const Pi = sc.desync ? pose(L, (t + hash(sc.seed, i + 50) * D) % D) : P; if (Pi.o <= 0 || Pi.s <= 0) continue;
-        const dx = (hash(sc.seed, i) - .5) * sc.w, dy = (hash(sc.seed + 1, i) - .5) * sc.h, f = lerp(sc.s0, sc.s1, hash(sc.seed + 2, i)) / 100, rr = (hash(sc.seed + 3, i) - .5) * 2 * sc.rot;
-        x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = clamp(Pi.o, 0, 1); x.translate(Pi.x + dx, Pi.y + dy); x.rotate((Pi.r + rr) * RAD); x.scale(Pi.s * Pi.sx * f, Pi.s * Pi.sy * f); drawContent(x, L, Pi); }
-      x.globalAlpha = 1; P.o = 1; }
-    else { if (P.o <= 0 || P.s <= 0) return null; x.setTransform(k, 0, 0, k, 0, 0); x.translate(P.x, P.y); x.rotate(P.r * RAD); x.scale(P.s * P.sx, P.s * P.sy); drawContent(x, L, P); } }
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  const bb = L.type === 'fx' || many ? { x0: 0, y0: 0, x1: W, y1: W } : bbOf(L, P);
-  for (const e of L.look.fx) if (!e.off && SURFX[e.k]) SURFX[e.k](c, e, t, k, bb);
-  finishLook(c, L, k, P);
-  if (P.px >= 2) { const n = Math.max(1, Math.round(c.width / (P.px * k))), T = poolCv('px' + n, n), tx = clr(T); tx.drawImage(c, 0, 0, n, n); const x2 = clr(c); x2.imageSmoothingEnabled = false; x2.drawImage(T, 0, 0, c.width, c.height); }   // 👾 칸 크기 (필터)
-  return P;
-}
-const fltOf = (P, k) => ({ bl: P.bl * k, br: P.br, sa: P.sa, hu: P.hu });   // 🌫 흐림 · 밝기 · 채도 · 색 돌리기 → js/cvfilter.js cvFx (아이패드는 ctx.filter 가 없어요 · 12-21)
-function renderScene(ctx, t, size, keep) {
-  if (window.GlMotion && GlMotion.ok()) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, size, size); const g = GlMotion.render(S.P, t, size); if (g) { ctx.drawImage(g, 0, 0); return; } }   // ⚡ 그리기 = 셰이더 (js/glmotion.js · 도련 12-24 '모션의 모든 것을 셰이더로')
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); const k = size / W; let base = null;
-  for (const L of S.P.layers) {
-    const c = keep ? ownCv(L.id, size) : poolCv('lay', size);
-    if (!L.vis) { if (keep) c._on = false; if (!L.clip) base = null; continue; }
-    const P = renderLayer(c, L, t, k); if (keep) c._on = !!P;
-    if (L.clip) { if (!P) continue; if (!base) { if (keep) c._on = false; continue; } const cx = c.getContext('2d'); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(base, 0, 0); cx.globalCompositeOperation = 'source-over'; }   // ✂️ 아래 층 모양 안에만
-    else if (!P) { base = null; continue; } else if (keep) base = c; else { const B = poolCv('base', size); copyTo(B, c); base = B; }
-    ctx.save(); ctx.globalCompositeOperation = L.look.blend || 'source-over'; ctx.globalAlpha = clamp(P.o, 0, 1); cvFx(ctx, c, fltOf(P, k)); ctx.restore();
-  }
-}
+// ════════ 6. 한 장면 그리기 = ⚡ 셰이더 하나 (js/glmotion.js · 무대 · 필름 띠 · 내보내기 모두 · 옛 캔버스 그리기 = ../격리/모션_캔버스) ════════
+const flat = a => !a || a.every(v => v === a[0]);
+function renderScene(ctx, t, size) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, size, size); const g = window.GlMotion && GlMotion.render(S.P, t, size); if (g) ctx.drawImage(g, 0, 0); }
 
 // ════════ 7. 되돌리기 · 저장 ════════
 const snap = () => JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : v);
@@ -508,7 +321,7 @@ function onTime() {
 function select(id, quiet) { if (S.sel === id) return; S.sel = id; S.pathArm = false; if (!quiet) { } renderTimeline(); renderPanel(); dirty(); }
 function addLayer(k) {
   if (k === 'image') { pickImage(add2); return; }
-  if (k === 'morph') { const A = window.ppShapeList ? ppShapeList() : [], L = NEW.morph(A.slice(0, 2).map(o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id }))); add2(L); mpWarm(L); return; }   // 🔀 모양이 둘 이상이면 그 둘로 · 아니면 기본 원 → 꽃잎
+  if (k === 'morph') { const A = window.ppShapeList ? ppShapeList() : [], L = NEW.morph(A.slice(0, 2).map(o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id }))); add2(L); return; }   // 🔀 모양이 둘 이상이면 그 둘로 · 아니면 기본 원 → 꽃잎
   const L = NEW[k](); add2(L);
   if (k === 'fx') toast('✨ 노란 점 = 나오는 곳 · 초록 화살표 = 방향 · 파란 화살표 = 중력 (무대에서 끌어요)');
   if (k === 'vector') toast('✏️ 무대 위에 바로 그려요');
@@ -525,7 +338,7 @@ function importLines(r, add) {   // ✍️ 그림판 곡선 → 선 그림 층 (
 }
 function add2(L) { S.P.layers.push(L); S.sel = L.id; S.tab = 'make'; commit(); renderAll(); }
 function dupLayer(L) { const c = JSON.parse(JSON.stringify(L, (k, v) => k[0] === '_' ? undefined : v)); c.id = uid(); c.name = L.name + ' 2'; c.x += 16; c.y += 16; S.P.layers.splice(S.P.layers.indexOf(L) + 1, 0, c); S.sel = c.id; commit(); renderAll(); }
-function delLayer(L) { const i = S.P.layers.indexOf(L); S.P.layers.splice(i, 1); OWN.delete(L.id); if (S.sel === L.id) S.sel = S.P.layers.length ? S.P.layers[Math.max(0, i - 1)].id : null; commit(); renderAll(); toast('🗑 층을 지웠어요 (↶ 뒤로로 되살려요)'); }
+function delLayer(L) { const i = S.P.layers.indexOf(L); S.P.layers.splice(i, 1); if (S.sel === L.id) S.sel = S.P.layers.length ? S.P.layers[Math.max(0, i - 1)].id : null; commit(); renderAll(); toast('🗑 층을 지웠어요 (↶ 뒤로로 되살려요)'); }
 let imgCb = null;
 function pickImage(cb) { imgCb = cb; $('#fImg').value = ''; $('#fImg').click(); }
 function readImage(file, cb) {
@@ -612,13 +425,13 @@ function makePanel(R, L) {
       note('붙여넣기 (Ctrl+V) · 무대에 끌어다 놓기로도 가져와요.')));
   }
   if (L.type === 'morph') { const M = L.mp, list = (window.ppShapeList ? ppShapeList() : []), opts = list.map(o => ['d:' + o.id, '💠 ' + o.name]), cp = o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id });   // 🔀 모양 = 💠 모양에서만 (12-20)
-    const pick = (i, v) => { const o = list.find(q => 'd:' + q.id === v); if (o) { M.nodes[i] = cp(o); mpWarm(L); } };
+    const pick = (i, v) => { const o = list.find(q => 'd:' + q.id === v); if (o) { M.nodes[i] = cp(o); } };
     const rows = M.nodes.map((nd, i) => h('div', { class: 'row mprow' }, h('b', { class: 'mpno', style: 'background:' + (nd.sh.c || '#ff8fc2') }, String.fromCharCode(65 + i)), sel([['', nd.n], ...opts.filter(o => o[0] !== 'd:' + nd.id)], () => '', v => { if (v) pick(i, v); }, true), h('button', { class: 'mini', title: '이 모양 빼기', onclick: () => { M.nodes.splice(i, 1); commit(); renderPanel(); dirty(); } }, '✕')));
     const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="shp"]') || document.querySelector('#ppBarX [data-m="gshp"]'); if (b) b.click(); };
-    const fresh = () => { let n = 0; M.nodes.forEach((nd, i) => { const o = list.find(q => q.id === nd.id); if (o) { M.nodes[i] = cp(o); n++; } }); mpWarm(L); commit(); renderPanel(); dirty(); toast(n ? `🔄 모양 ${n}개를 지금 모습으로 다시 가져왔어요` : '🔄 이어진 모양이 없어요 (지웠거나 옮겼어요)'); };
+    const fresh = () => { let n = 0; M.nodes.forEach((nd, i) => { const o = list.find(q => q.id === nd.id); if (o) { M.nodes[i] = cp(o); n++; } }); commit(); renderPanel(); dirty(); toast(n ? `🔄 모양 ${n}개를 지금 모습으로 다시 가져왔어요` : '🔄 이어진 모양이 없어요 (지웠거나 옮겼어요)'); };
     R.append(card('🔀 모핑', '💠 모양이 다른 모양으로 녹아들어요', ...rows,
       !list.length ? note('💠 <b>모양</b>에서 모양을 2개 이상 만들어요 (＋ 새 모양) · 그다음 왼쪽 <b>🗂️ 그림판 그림 가져오기</b>에서 모양 레이어 · 🔀 모핑으로 가져오거나 여기서 골라요') : null,
-      h('div', { class: 'flex' }, M.nodes.length < 6 && nx ? h('button', { class: 'pill', onclick: () => { M.nodes.push(cp(nx)); mpWarm(L); commit(); renderPanel(); dirty(); } }, '＋ 모양 하나 더') : null, M.nodes.some(n => n.id) ? h('button', { class: 'pill', title: '💠 모양을 고친 뒤 눌러요', onclick: fresh }, '🔄 모양 다시 가져오기') : null, h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: goShp }, '💠 모양 만들러 가기')),
+      h('div', { class: 'flex' }, M.nodes.length < 6 && nx ? h('button', { class: 'pill', onclick: () => { M.nodes.push(cp(nx)); commit(); renderPanel(); dirty(); } }, '＋ 모양 하나 더') : null, M.nodes.some(n => n.id) ? h('button', { class: 'pill', title: '💠 모양을 고친 뒤 눌러요', onclick: fresh }, '🔄 모양 다시 가져오기') : null, h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: goShp }, '💠 모양 만들러 가기')),
       seg([['pp', '↔ 갔다 오기'], ['loop', '🔁 한 바퀴']], () => M.back, v => { M.back = v; }), seg([['inOut', '부드럽게'], ['lin', '같은 빠르기'], ['pop', '통통']], () => M.ease, v => { M.ease = v; }),
       sl('모양에 머무르기', () => M.hold, v => { M.hold = v; }, 0, .8, .05),
       note('꽃잎 수가 달라도 녹듯이 바뀌어요 · 색도 섞여요 · 길이 = 위 길이 막대'))); }
@@ -826,9 +639,10 @@ function curveEdit(o) {   // 〰 커브 창 (음수 · 0 · 양수 줄 = 점 끌
 // ── 🎨 내 표면 한 개 (재료 칸) ──
 const sbagGet = () => { try { return JSON.parse(localStorage.getItem('malang_fxlab_surf') || '[]'); } catch (e) { return []; } };
 const sbagSet = a => { try { localStorage.setItem('malang_fxlab_surf', JSON.stringify(a.slice(0, 40))); } catch (e) { toast('보관함이 꽉 찼어요'); } };
-function surfPrev(e, size = 52) {   // 보관함 칩 = 동그라미에 입혀 본 모습
-  const c = h('canvas', { width: size, height: size, style: `width:${size / 2}px;height:${size / 2}px;border-radius:50%` }), B = document.createElement('canvas'); B.width = B.height = size; const bx = B.getContext('2d'); bx.fillStyle = '#ffc2d6'; bx.beginPath(); bx.arc(size / 2, size / 2, size / 2 - 1, 0, TAU); bx.fill();
-  try { SURFX.my(B, e, S.P.dur * .3, size / 140, { x0: 0, y0: 0, x1: 140, y1: 140 }); } catch (er) { } c.getContext('2d').drawImage(B, 0, 0); return c;
+function surfPrev(e, size = 52) {   // 보관함 칩 = 동그라미에 입혀 본 모습 (⚡ 셰이더)
+  const c = h('canvas', { width: size, height: size, style: `width:${size / 2}px;height:${size / 2}px;border-radius:50%` }), L = baseLayer('grad', '');
+  L.x = L.y = 70; L.gr = { kind: 'linear', w: 138, h: 138, r: 69, ang: 0, n: 0, cols: [{ p: 0, c: '#ffc2d6' }, { p: 1, c: '#ffc2d6' }] }; L.look.fx = [e];
+  try { if (window.GlMotion) GlMotion.draw(c.getContext('2d'), { dur: S.P.dur, loop: true, layers: [L] }, S.P.dur * .3, size, 140, 70, 70); } catch (er) { } return c;
 }
 function surfBag(L) {
   const B = sbagGet(), row = h('div', { class: 'pal', style: 'gap:6px' }, h('span', { class: 'hint' }, '🎒 내 표면 보관함 :'));
@@ -990,10 +804,7 @@ function pickLayer(p) {
   const k = cssK();
   for (let i = S.P.layers.length - 1; i >= 0; i--) { const L = S.P.layers[i]; if (!L.vis || L.lock) continue;
     if (L.type === 'fx') { const P = pose(L, S.t); if (Math.hypot(p.x - P.x, p.y - P.y) < 16 * k) return L; continue; }
-    if (window.GlMotion && GlMotion.ok()) { if (GlMotion.alphaAt(S.P, L, playT(), W, p.x, p.y) > 12) return L; continue; }   // ⚡ 그 층만 셰이더로 그려 보고
-    if (MEM.old) { renderScene(CX, playT(), W, true); MEM.old = false; }   // 🧠 기억한 장면을 보던 중 = 층마다 그림을 지금 것으로
-    const c = OWN.get(L.id); if (!c || !c._on) continue; const px = Math.round(p.x), py = Math.round(p.y); if (px < 0 || py < 0 || px >= W || py >= W) continue;
-    const d = c.getContext('2d').getImageData(Math.max(0, px - 4), Math.max(0, py - 4), 9, 9).data; for (let j = 3; j < d.length; j += 4) if (d[j] > 12) return L; }
+    if (window.GlMotion && GlMotion.alphaAt(S.P, L, playT(), W, p.x, p.y) > 12) return L; }   // ⚡ 그 층만 셰이더로 그려 보고 (둘레 9칸)
   return null;
 }
 function inPoly(q, p) { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > p.y) !== (q[j][1] > p.y) && p.x < (q[j][0] - q[i][0]) * (p.y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; }
@@ -1138,7 +949,7 @@ const EXAMPLES = {   // 이름 + 그 예시 (예시 = EX_DATA · 구경하기가
 // ════════ 16. 소리 · 재생 · 화면 맞추기 · 시작 ════════
 let lastT = performance.now();
 function tick(now) {
-  if (ROOT.hidden) { lastT = now; if (MEM.cv.length || LKC.size) memFree(); requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
+  if (ROOT.hidden) { lastT = now; requestAnimationFrame(tick); return; }   // 🎬 모션 칸이 숨어 있을 땐 쉬어요 (그림판이 느려지지 않게)
   const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
   if (S.play && S.P.layers.length && (!drag || drag.k === 'rec' || drag.k === 'lrec')) { const pt = S.t, D = S.P.dur; let t = S.t + dt;
     if (t >= D) { if (S.P.loop) t %= D; else { t = D; S.play = false; updCtl(); } }
@@ -1149,17 +960,8 @@ function tick(now) {
 /* 🧠 한 바퀴 기억 (도련 12-21 '기억하기' · 아이패드 5~23 → 60) : 재생 중 한 번 그린 장면을 두었다가 다음 바퀴엔 그대로 보여 줘요 (2초 = 30장 · 약 30MB · 모션 칸을 닫으면 버려요)
    - 고친 것이 있으면 버리고 새로 : ① dirty() 로 불렸을 때 (same = false) ② 작업 내용 글 (memSig) 이 달라졌을 때 · 녹화 중 = 쓰지 않아요
    - 새 기능이 그림을 바꾸는데 S.P 에 안 적히면 꼭 dirty() 를 불러요 (붓 칠하기처럼) */
-const MEM = { cv: [], has: [], sig: '', old: false };
 const playT = () => S.play ? Math.floor(S.t * FPS + 1e-6) / FPS : S.t;   // ▶ 재생 = 저장과 같게 1초 FPS 장으로 끊어서
-const memSig = () => JSON.stringify(S.P, (k, v) => k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(-40) : v);   // 긴 그림 글은 길이 + 끝만
-function memFree() { cvFree(...MEM.cv); MEM.cv = []; MEM.has = []; MEM.sig = ''; LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); S.dirty = true; }
-function scene(same) {
-  const rec = S.recLive || (drag && /rec$/.test(drag.k)), sig = S.play && !rec ? memSig() : ''; if (!same || !sig || sig !== MEM.sig) { MEM.has = []; MEM.sig = sig; if (LKC.size > S.P.layers.length + 4) { LKC.forEach(o => cvFree(o.c, o.s2)); LKC.clear(); } }
-  const f = Math.floor(S.t * FPS + 1e-6); MEM.old = !!(sig && MEM.has[f]);
-  if (MEM.old) { CX.setTransform(1, 0, 0, 1, 0, 0); CX.globalAlpha = 1; CX.globalCompositeOperation = 'source-over'; CX.clearRect(0, 0, W, W); CX.drawImage(MEM.cv[f], 0, 0); return; }
-  renderScene(CX, playT(), W, true); if (!sig || !same) return;
-  let c = MEM.cv[f]; if (!c) { c = MEM.cv[f] = document.createElement('canvas'); c.width = c.height = W; } const x = c.getContext('2d'); x.clearRect(0, 0, W, W); x.drawImage(CV, 0, 0); MEM.has[f] = true;
-}
+function scene() { renderScene(CX, playT(), W); }   // ⚡ 셰이더 = 한 장면 몇 ms (장면을 두었다 쓰는 기억하기는 필요 없어요 · 12-24)
 function draw(same) { scene(same); drawOver(); $('#empty').hidden = S.P.layers.length > 0; const tp = tipNow(), te = $('#tip'); te.hidden = !tp; te.textContent = tp; }
 function fit() {   // 아래 시간 막대 = 층 수만큼 (최대 320) · 무대 = 남은 자리에 꽉
   if (ROOT.classList.contains('app')) return appFit();
@@ -1195,7 +997,7 @@ function appLayout() {
   const smo = h('input', { type: 'range', class: 'mlysmo', min: 0, max: 4, step: 1, value: S.pen.smooth, 'aria-label': '선 매끈하게', oninput: e => { S.pen.smooth = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; } });
   sel.onchange = async () => { const [id, how] = sel.value.split('|'); sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id, how === 'add' ? 'line' : how); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
     if (r.kind === 'line') { importLines(r, how === 'add'); return; }
-    if (r.kind === 'morph') { const L = NEW.morph(r.nodes); L.name = '🔀 ' + r.name; add2(L); mpWarm(L); toast(r.nodes.length > 1 ? `🔀 모양 ${r.nodes.length}개를 모핑으로 가져왔어요 · 원래 레이어는 👁 숨겼어요` : '🔀 모양이 하나뿐이에요 · 💠 모양에서 ＋ 새 모양으로 하나 더 만들어요'); return; }   // 💠 모양 레이어 → 🔀 모핑 (12-20)
+    if (r.kind === 'morph') { const L = NEW.morph(r.nodes); L.name = '🔀 ' + r.name; add2(L); toast(r.nodes.length > 1 ? `🔀 모양 ${r.nodes.length}개를 모핑으로 가져왔어요 · 원래 레이어는 👁 숨겼어요` : '🔀 모양이 하나뿐이에요 · 💠 모양에서 ＋ 새 모양으로 하나 더 만들어요'); return; }   // 💠 모양 레이어 → 🔀 모핑 (12-20)
     const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.name = r.name; add2(L); toast('🗂️ 그 레이어의 지금 모습을 가져왔어요 · 원래 레이어는 👁 숨겼어요 (두 번 보이지 않게)'); };
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel), h('label', { class: 'row mlysm' }, '✍️ 선 매끈하게', smo, h('b', {}, String(S.pen.smooth))));   // 🎨 그림 · ✒️ 곡선으로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
   rail.prepend(card); rail.append($('#ftools'));
@@ -1257,92 +1059,8 @@ function appFit() {                                                            /
   B.style.height = APPV.fold ? '60px' : Math.min(300, 52 + 64 + Math.max(1, rows) * 36 + 30) + 'px';
   if (!APPV.ready) appInit(); else appView0();
 }
-/* 🪶 모션 → 가벼운 SVG (도련 12-21 '모든 데이터는 사용자 구글드라이브에 저장 · 용량을 작게') : 🔀 모핑 · ✏️ 선 그림 · 🌈 멈춘 그라데이션 = 길 (path) + 움직임 글 · 나머지 = 🖼 그림 한 장 + 움직임 글 (spBake)
-   - 한 층이라도 안 되는 것이 있으면 null (= 모두 장면 띠로) : 표면 효과 · 클리핑 · 섞는 법 · 필터 키프레임 · 꼬리 있는 알갱이 · 효과가 있는 그려짐 · 모핑의 효과 · 모양 그라데이션
-   - 움직임 = 1초 15장 끊어서 (CSS @keyframes step-end · 모핑 길 = SMIL discrete) · 장면 띠와 같은 장면
-   - o.r = 하얀 테두리 두께 (모션 세상 px) · o.c 색 → edge (맨 아래에 까는 테두리) · o.still = 그 장면 하나만 (맞는지 견줄 때) → { css, defs, art, edge, n } */
-/* 🖼 그림 한 장 + 움직임 글 (도련 12-21) : 옮기기 · 돌리기 · 크기 · 진하기만 바뀌는 것 = 겉모습을 한 장만 굽고 자리는 장면마다 글로 (모션과 같은 계산 · 브라우저가 중간을 만들지 않아요)
-   - 층 하나 = 조각 하나 · ✨ 알갱이 · 복제 = 조각 여럿 (장면마다 보이는 것을 차례로 자리에 앉혀요 = 요소 수가 적어요)
-   - 테두리 · 그림자 · 빛은 크기가 바뀌어도 두께가 그대로 → 크기를 몇 단계로 나눠서 단계마다 한 장 (SPL 배씩)
-   - 안 되는 것 : 모핑 (따로) · 표면 효과 · 클리핑 · 섞는 법 · 그려짐 · 필터 키프레임 · 도트로 바꾸기 (칸 크기) · 꼬리 있는 알갱이 */
-const SPL = 1.22, spOk = L => { const k = L.look, F = L.flt || {}, dr = q => q && q.dr && q.dr.some(v => v !== 100); return ['pixel', 'image', 'brush', 'text', 'vector', 'grad', 'fx'].includes(L.type) && !(L.type === 'grad' && L.gr.n) && !(L.type === 'fx' && L.fx.trail > 0) && !L.clip && (!k.blend || k.blend === 'source-over') && !k.fx.some(e => !e.off) && !['draw', ...Object.keys(FKP)].some(q => (L.keys[q] || []).length) && !(F.px >= 2) && !dr(L.move.ein) && !dr(L.move.eout); };
-function spInst(L, t, P) {   // 한 장면에 보이는 조각들 [{ c 그림 이름, x, y, r, sx, sy, o }]
-  if (L.type === 'fx') { const F = L.fx, nf = F.frames.length; return fxParticles(L, t).filter(q => q.a > .005 && q.z > .01).map(q => { const lay = F.shape === 'layer', fi = lay ? 0 : Math.min(nf - 1, Math.floor(frac(Math.min(q.u, .9999) * Math.max(1, F.fcyc)) * nf)); return { c: lay ? 'l' : fi + '_' + (F.tint ? Math.min(15, Math.floor(q.u * 16)) : 0), x: q.x, y: q.y, r: q.r, sx: q.z, sy: q.z, o: q.a * P.o }; }); }
-  const sc = L.scat, one = (Q, dx, dy, f, rr) => ({ c: 'L', x: Q.x + dx, y: Q.y + dy, r: Q.r + rr, sx: Q.s * Q.sx * f, sy: Q.s * Q.sy * f, o: Q.o }); if (!(sc && sc.n > 1)) return P.o > 0 && P.s > 0 ? [one(P, 0, 0, 1, 0)] : [];
-  return Array.from({ length: sc.n }, (_, i) => { const Q = sc.desync ? pose(L, (t + hash(sc.seed, i + 50) * S.P.dur) % S.P.dur) : P; return one(Q, (hash(sc.seed, i) - .5) * sc.w, (hash(sc.seed + 1, i) - .5) * sc.h, lerp(sc.s0, sc.s1, hash(sc.seed + 2, i)) / 100, (hash(sc.seed + 3, i) - .5) * 2 * sc.rot); }).filter(q => q.o > 0 && Math.abs(q.sx) > 0);
-}
-function spSrc(L, c) {   // 조각 그림 → { w, h (가운데에서 먼 쪽), draw }
-  if (L.type !== 'fx') { const b = cbox(L); return { w: Math.max(Math.abs(b.x0), b.x1), h: Math.max(Math.abs(b.y0), b.y1), draw: x => drawContent(x, L, { dr: 1, t: 0 }) }; }
-  if (c === 'l') { const q = S.P.layers.find(l => l.id === L.fx.src && l.type !== 'fx'); return q && { w: 45, h: 45, draw: x => { x.drawImage(contentCv(q), 0, 0, 256, 256, -44.8, -44.8, 89.6, 89.6); } }; }
-  const [fi, ti] = c.split('_').map(Number), G = L.fx.frames[fi], w = G.w * 1.5, h = G.h * 1.5; return { w, h, draw: x => { x.imageSmoothingEnabled = false; x.drawImage(sprCache(L.fx)[fi][ti], -w, -h, w * 2, h * 2); } };
-}
-function spBake(L, c, bx, by, o, plain) {   // 겉모습 한 장 : m 그림 · s 그림자 · e · se 하얀 테두리
-  const q = spSrc(L, c), lk = L.look, F = L.flt || {}, r = plain ? 0 : o.r || 0; if (!q) return null;
-  const hw = q.w * bx, hh = q.h * by, pad = (lk.outline.on ? lk.outline.w : 0) + Math.max(lk.glow.on ? lk.glow.b * 3 : 0, lk.shadow.on ? lk.shadow.b * 3 + Math.max(Math.abs(lk.shadow.x), Math.abs(lk.shadow.y)) : 0) + (F.bl || 0) * 3 + r + 3, k = Math.min(o.q || 3, (o.max || 400) / (2 * Math.max(hw, hh, 1))), n = Math.ceil((Math.max(hw, hh) + pad) * 2 * k); if (n > 2048) return null;
-  const off = v => Object.assign({}, v, { on: false }), cv = () => { const d = document.createElement('canvas'); d.width = d.height = n; return d; }, P1 = { gl: baseOf(L, 'gl'), bl: baseOf(L, 'bl'), br: baseOf(L, 'br'), sa: baseOf(L, 'sa'), hu: baseOf(L, 'hu') };
-  const mk = look => { const d = cv(), x = d.getContext('2d'); x.setTransform(bx * k, 0, 0, by * k, n / 2, n / 2); q.draw(x); x.setTransform(1, 0, 0, 1, 0, 0); finishLook(d, { look: Object.assign({}, lk, look) }, k, P1); return d; }, flt = d => { const g = cv(); cvFx(g.getContext('2d'), d, fltOf(P1, k)); return g; };
-  const put = d => { const a = d.getContext('2d').getImageData(0, 0, n, n).data; let X0 = n, Y0 = n, X1 = -1, Y1 = -1; for (let i = 3, j = 0; i < a.length; i += 4, j++) if (a[i] > 2) { const X = j % n, Y = (j / n) | 0; if (X < X0) X0 = X; if (X > X1) X1 = X; if (Y < Y0) Y0 = Y; if (Y > Y1) Y1 = Y; } if (X1 < 0) return null; X0 = Math.max(0, X0 - 1); Y0 = Math.max(0, Y0 - 1); X1 = Math.min(n - 1, X1 + 1); Y1 = Math.min(n - 1, Y1 + 1); const w = X1 - X0 + 1, h = Y1 - Y0 + 1, e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d').drawImage(d, -X0, -Y0); return { x: (X0 - n / 2) / k, y: (Y0 - n / 2) / k, w: w / k, h: h / k, u: o.pic(e) }; };
-  const sha = () => { const g = mk({ shadow: off(lk.shadow), glow: off(lk.glow) }), d = cv(); cvFx(d.getContext('2d'), tintCv(g, lk.shadow.c, lk.shadow.a / 100), { bl: lk.shadow.b * k }); return flt(d); };
-  const out = { bx, by }, m = flt(mk({ shadow: off(lk.shadow) }));
-  if (o.only === 'one') { const a = cv(), x = a.getContext('2d'); if (lk.shadow.on) x.drawImage(sha(), lk.shadow.x * k, lk.shadow.y * k); x.drawImage(m, 0, 0); const z = cv(), y = z.getContext('2d'); y.drawImage(o.edge(a, n, r, k), 0, 0); y.drawImage(a, 0, 0); out.m = put(z); return out; }   // 보이는 그대로 한 장
-  if (o.only !== 'e') out.m = put(m); if (r) { out.e = put(o.edge(m, n, r, k)); const a = m.getContext('2d').getImageData(0, 0, n, n).data; let v = 1; for (let i = 3; i < a.length; i += 4) if (a[i] > v) v = a[i]; out.lo = 8.5 / v; }   // lo = 이보다 옅으면 테두리가 없어요 (edgeOf 와 같은 잣대)
-  if (lk.shadow.on) { const s3 = sha(); out.s = put(s3); if (r) out.se = put(o.edge(s3, n, r, k)); }
-  return out;
-}
-/* 조각들 → 자리 (slot) : 같은 그림 · 같은 크기 단계끼리 장면마다 0 · 1 · 2 … 번 자리에 앉혀요 → [{ c, bx, by, at: 장면마다 조각 또는 null }] */
-function spSlots(I, step) {
-  const G = new Map(), lv = v => step ? Math.round(Math.log(Math.max(.01, Math.abs(v))) / Math.log(SPL)) : 0;
-  I.forEach((list, f) => { const cnt = new Map(); list.forEach(q => { const key = q.c + '|' + lv(q.sx) + '|' + lv(q.sy); let g = G.get(key); if (!g) G.set(key, g = { key, c: q.c, bx: .01, by: .01, at: [] }); g.bx = Math.max(g.bx, Math.abs(q.sx)); g.by = Math.max(g.by, Math.abs(q.sy)); const j = cnt.get(key) || 0; cnt.set(key, j + 1); (g.at[j] || (g.at[j] = Array(I.length).fill(null)))[f] = q; }); });
-  return [...G.values()];
-}
-function vecOut(p, o) {
-  let P = null; try { P = typeof p === 'string' ? JSON.parse(p) : p; } catch (e) { } if (!P || !P.layers) return null; const vis = P.layers.filter(L => L.vis); if (!vis.length) return null;
-  const no = L => { if (L.scat && L.scat.n > 1) return true; const k = L.look, F = L.flt || {}; return !['vector', 'morph', 'grad'].includes(L.type) || L.clip || (k.blend && k.blend !== 'source-over') || k.shadow.on || k.glow.on || k.fx.some(e => !e.off) || (L.scat && L.scat.n > 1) || Object.keys(FKP).some(q => (L.keys[q] || []).length || (F[q] != null && F[q] !== FKP[q][1])) || (L.type === 'grad' && L.gr.n) || (L.type === 'morph' && (!window.ShapeKit || !L.mp || !L.mp.nodes.length || L.mp.nodes.some(n => n.sh.gr))) || (L.type === 'vector' && !L.vec.strokes.length); };
-  const SP = new Set(vis.filter(no));   // 🖼 길로 못 쓰는 층
-  if (SP.size && !(o.pic && [...SP].every(spOk))) return null;
-  const keep = S.P; S.P = P; try {
-    const D = P.dur, N = Math.max(1, Math.round(D * FPS)), T = i => i / FPS, st = o.still, mid = Math.floor(N * .55), at = st == null ? mid : st, css = [], defs = [], pre = o.id || 'v'; let uid = 0, edge = '', art = '';
-    const id = () => pre + (uid++).toString(36), n1 = v => +(+v).toFixed(1), n2 = v => +(+v).toFixed(2), n3 = v => +(+v).toFixed(3), all = f => Array.from({ length: N }, (_, i) => f(i)), one = v => v.every(q => q === v[0]);
-    const KF = new Map(), kf = (prop, v) => { if (st != null || one(v)) return { st: `${prop}:${v[at]}` }; let s = '', l = null; v.forEach((q, i) => { if (q !== l) s += `${n2(100 * i / N)}%{${prop}:${q}}`; l = q; }); const body = `${s}to{${prop}:${l}}`; let k = KF.get(body); if (!k) { k = id(); KF.set(body, k); css.push(`@keyframes ${k}{${body}}`); } return { an: `${k} ${n3(D)}s step-end infinite`, st: `${prop}:${v[at]}` }; };   // 기본 모습 = 가운데 장면 (첫 장면이 비어도 떼는 창 · 미리보기에 보여요)
-    const sty = (...a) => { a = a.filter(Boolean); const s = a.map(k => k.st), n = a.filter(k => k.an).map(k => k.an); if (n.length) s.push('animation:' + n.join(',')); return s.length ? ` style="${s.join(';')}"` : ''; };
-    const smil = (attr, v) => { if (st != null || one(v)) return ''; const V = [], K = []; let l = null; v.forEach((q, i) => { if (q !== l) { V.push(q); K.push(+(i / N).toFixed(4)); } l = q; }); return `<animate attributeName="${attr}" dur="${n3(D)}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${K.join(';')}" values="${V.join(';')}"/>`; };
-    const pen = () => { let s = '', X = 0, Y = 0; const q = v => Math.round(v * 10), w = v => (v / 10) + ''; return { m(x, y) { X = q(x); Y = q(y); s += `M${w(X)} ${w(Y)}`; }, l(x, y) { const a = q(x), b = q(y); if (a !== X || b !== Y) s += `l${w(a - X)} ${w(b - Y)}`; X = a; Y = b; }, c(x1, y1, x, y) { const a = q(x), b = q(y); s += `q${w(q(x1) - X)} ${w(q(y1) - Y)} ${w(a - X)} ${w(b - Y)}`; X = a; Y = b; }, z(x, y) { s += 'z'; X = q(x); Y = q(y); }, get d() { return s.replace(/ -/g, '-').replace(/(^|[^\d])0\./g, '$1.'); } }; };   // 앞 점에서 얼마나 (글이 짧아요)
-    const strokeD = s => { const g = pen(), p = s.p, m = p.length / 2; g.m(p[0], p[1]); if (m < 2) { g.l(p[0] + .1, p[1]); return g.d; } if (m === 2) g.l(p[2], p[3]); else { for (let i = 1; i < m - 1; i++) g.c(p[i * 2], p[i * 2 + 1], (p[i * 2] + p[i * 2 + 2]) / 2, (p[i * 2 + 1] + p[i * 2 + 3]) / 2); g.l(p[m * 2 - 2], p[m * 2 - 1]); if (s.z) g.z(p[0], p[1]); } return g.d; };
-    const MD = new Map(), morphD = (A, B, k) => { const key = JSON.stringify([A.sh, B.sh]) + k; if (MD.has(key)) return MD.get(key); const K = window.ShapeKit, u = k / MPN, FA = mpField(A.sh), FB = mpField(B.sh), F = u <= 0 ? FA : u >= 1 ? FB : (x, y) => FA(x, y) * (1 - u) + FB(x, y) * u, g = pen(); K.loops(F, -230, -230, 230, 230, 2.6).forEach(l => { l.forEach((q, i) => i ? g.l(q[0], q[1]) : g.m(q[0], q[1])); if (l.length) g.z(l[0][0], l[0][1]); }); MD.set(key, g.d); return g.d; };   // = mpFrame 과 같은 길
-    const RJ = ' stroke-linecap="round" stroke-linejoin="round"';
-    for (const L of vis) {
-      const PS = all(i => pose(L, T(i))), on = all(i => T(i) >= L.t0 - 1e-6 && T(i) <= L.t1 + 1e-6 && PS[i].o > 0 && PS[i].s > 0), ow = L.look.outline.on ? L.look.outline.w : 0, oc = L.look.outline.c, r = o.r || 0;
-      if (!SP.has(L) && (ow || r) && PS.some((p, i) => on[i] && (p.s < .05 || Math.abs(p.sx / (p.sy || 1e-6)) > 1.15 || Math.abs(p.sx / (p.sy || 1e-6)) < .87))) { if (o.pic && spOk(L)) SP.add(L); else return null; }   // 찌그러지면 길로 그린 테두리도 찌그러져요 → 그림 한 장 (단계마다) · 모핑 = 장면 띠로
-      if (SP.has(L)) {   // 🖼 그림 한 장 + 움직임 글
-        const I = PS.map((p, i) => T(i) < L.t0 - 1e-6 || T(i) > L.t1 + 1e-6 ? [] : spInst(L, T(i), p)); if (!I.some(q => q.length)) continue; const F = L.flt || {}, lk = L.look, deco = lk.outline.on || lk.shadow.on || lk.glow.on || F.bl > 0, C = o.cache || (o.cache = new Map());
-        const mg = !!(r && o.merge && vis.length === 1 && L.type !== 'fx' && I.every(q => q.length < 2) && (!lk.shadow.on || I.every(q => q.every(v => Math.abs(v.r) < .05))));   // 🏷️ 그림 하나 = 하얀 테두리까지 입힌 모습 그대로 한 장 (도련 12-21 '흰테두리도 결국은 그림') · 커지면 테두리도 같이 커져요 · 여럿이 따로 움직이면 = 테두리를 맨 아래에 따로 (위 그림의 테두리가 아래 그림을 가려서)
-        const A = spSlots(I, deco), E = mg ? [] : r ? deco ? A : spSlots(I, true) : [], n = q => q.reduce((v, g) => v + g.at.length, 0); if ((deco && A.length > 8) || n(A) + n(E) > 160 || I.reduce((v, q) => v + q.length, 0) > 2400) return null;   // 너무 많으면 느려요 → 장면 띠로
-        const bk = (g, e) => { if (mg) e = 3; const key = L.id + (e ? 'e' : 'a') + g.key; if (!C.has(key)) C.set(key, spBake(L, g.c, g.bx, g.by, e > 1 ? Object.assign({}, o, { only: e === 2 ? 'e' : 'one' }) : o, !e)); return C.get(key); };
-        const im = b => `<image x="${n1(b.x)}" y="${n1(b.y)}" width="${n1(b.w)}" height="${n1(b.h)}" href="${b.u}"/>`, SH = lk.shadow;
-        const tf2 = (g, at, dx, dy) => { let l = at.find(Boolean); return kf('transform', at.map(q => { l = q || l; const a = n3(l.sx / g.bx), c = n3(l.sy / g.by), w = n1(l.r % 360); return `translate(${n1(l.x + dx)}px,${n1(l.y + dy)}px)${w ? `rotate(${w}deg)` : ''}${a === 1 && c === 1 ? '' : a === c ? `scale(${a})` : `scale(${a},${c})`}`.replace(/([(,-])0\./g, '$1.'); })); }, vis2 = (at, f) => { const v = at.map(q => q && f(q) ? 'visible' : 'hidden'); return v.every(q => q === 'visible') ? null : kf('visibility', v); };
-        for (const g of E) { const b = bk(g, deco ? 1 : 2); if (!b) return null; for (const at of g.at) edge += (b.se ? `<g${sty(tf2(g, at, SH.x, SH.y), vis2(at, q => q.o > .03))}>${im(b.se)}</g>` : '') + (b.e ? `<g${sty(tf2(g, at, 0, 0), vis2(at, q => q.o > b.lo))}>${im(b.e)}</g>` : ''); }
-        for (const g of A) { const b = bk(g, r && deco ? 1 : 0); if (!b) return null; if (!b.m) continue; for (const at of g.at) { const op = at.map(q => q ? n2(clamp(q.o, 0, 1)) : 0), oo = one(op) && op[0] === 1 ? null : kf('opacity', op); art += b.s ? `<g${sty(oo)}><g${sty(tf2(g, at, SH.x, SH.y))}>${im(b.s)}</g><g${sty(tf2(g, at, 0, 0))}>${im(b.m)}</g></g>` : `<g${sty(tf2(g, at, 0, 0), oo)}>${im(b.m)}</g>`; } }
-        continue;
-      }
-      const wide = q => all(i => n1(2 * q / Math.max(.05, PS[i].s * Math.sqrt(Math.abs(PS[i].sx * PS[i].sy)))));   // 크기가 바뀌어도 테두리 두께는 그대로
-      const body = (q, col) => { const W2 = q ? wide(q) : null, sw = w => W2 ? kf('stroke-width', W2.map(v => n1(v + w))) : { st: `stroke-width:${n1(w)}` };   // q = 두껍게 (테두리) · 색 하나로
-        if (L.type === 'grad') { const G = L.gr, w = G.w, h = G.h; let f = col; if (!q) { const k = id(), sp = Array.from({ length: 13 }, (_, i) => `<stop offset="${n3(i / 12)}" stop-color="${rampAt(G.cols, i / 12)}"/>`).join(''), a = G.ang * RAD, R = (Math.abs(Math.cos(a)) * w + Math.abs(Math.sin(a)) * h) / 2; defs.push(G.kind === 'radial' ? `<radialGradient id="${k}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${Math.max(w, h) / 2}">${sp}</radialGradient>` : `<linearGradient id="${k}" gradientUnits="userSpaceOnUse" x1="${n1(-Math.cos(a) * R)}" y1="${n1(-Math.sin(a) * R)}" x2="${n1(Math.cos(a) * R)}" y2="${n1(Math.sin(a) * R)}">${sp}</linearGradient>`); f = `url(#${k})`; } return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(G.r, w / 2, h / 2)}" fill="${f}"${q ? ` stroke="${col}"${RJ}` + sty(sw(0)) : ''}/>`; }
-        if (L.type === 'morph') { const M = all(i => { const [A, B, k] = L.mp.nodes.length < 2 ? [L.mp.nodes[0], L.mp.nodes[0], 0] : mpAt(L, T(i)), u = k / MPN, fl = n => n.sh.fl || 'fill', lc = n => n.sh.lc || mpDark(n.sh.c); return { d: morphD(A, B, k), c: mpMix(A.sh.c, B.sh.c, u), fa: n2((1 - u) * (fl(A) !== 'line') + u * (fl(B) !== 'line')), la: n2((1 - u) * (fl(A) !== 'fill') + u * (fl(B) !== 'fill')), lc: mpMix(lc(A), lc(B), u), lw: n2((A.sh.lw || 2) * (1 - u) + (B.sh.lw || 2) * u) }; }), F = M.some(m => m.fa > .01), Ln = M.some(m => m.la > .01), d = M.map(m => m.d), an = smil('d', d);
-          if (q) return `<path d="${d[at]}" fill="${F ? col : 'none'}" stroke="${col}"${RJ}${sty(kf('stroke-width', M.map((m, i) => n1(W2[i] + (m.la > .01 ? m.lw : 0)))))}>${an}</path>`;
-          return (F ? `<path d="${d[at]}" fill="${M[at].c}"${sty(one(M.map(m => m.fa)) && M[0].fa === 1 ? null : kf('fill-opacity', M.map(m => m.fa)))}>${an}${smil('fill', M.map(m => m.c))}</path>` : '') + (Ln ? `<path d="${d[at]}" fill="none" stroke="${M[at].lc}"${RJ}${sty(kf('stroke-width', M.map(m => m.lw)), kf('stroke-opacity', M.map(m => m.la)))}>${an}${smil('stroke', M.map(m => m.lc))}</path>` : ''); }
-        const ST = L.vec.strokes, len = ST.map(s => { const c = strokeLen(s); return c[c.length - 1] || .01; }), tot = len.reduce((a, b) => a + b, 0) || 1; let run = 0;
-        return ST.map((s, i) => { const from = run; run += len[i]; const f = PS.map(p => clamp(L.vec.seq ? (p.dr * tot - from) / len[i] : p.dr, 0, 1)), d = strokeD(s), full = f.every(v => v >= 1), hid = f.some(v => v <= 0) ? kf('visibility', f.map(v => v > 0 ? 'visible' : 'hidden')) : null, fo = f.map(v => n2(clamp((v - .8) / .2, 0, 1))); let R = '';
-          if (s.f && s.z && s.p.length > 4) R += `<path d="${d}" fill="${q ? col : s.f}"${q ? ` stroke="${col}"${RJ}` : ''}${sty(q ? sw(0) : null, full ? null : q ? kf('visibility', fo.map(v => v > .03 ? 'visible' : 'hidden')) : kf('fill-opacity', fo))}/>`;
-          if (s.w > 0 || q) R += `<path d="${d}" fill="none" stroke="${q ? col : s.c}"${RJ}${full ? '' : ' pathLength="1" stroke-dasharray="1 1"'}${sty(sw(s.w), full ? null : kf('stroke-dashoffset', f.map(v => n3(1 - v))), hid)}/>`; return R; }).join(''); };
-      const tf = kf('transform', PS.map(p => `translate(${n1(p.x)}px,${n1(p.y)}px) rotate(${n1(p.r)}deg) scale(${n3(p.s * p.sx)},${n3(p.s * p.sy)})`)), sh = f => { const v = PS.map((p, i) => on[i] && f(p) ? 'visible' : 'hidden'); return v.every(q => q === 'visible') ? null : kf('visibility', v); };
-      if (r) edge += `<g${sty(tf, sh(p => p.o > .03))}>${body(r + ow, o.c || '#fff')}</g>`;
-      const op = PS.map(p => n2(clamp(p.o, 0, 1))); art += `<g${sty(one(op) && op[0] === 1 ? null : kf('opacity', op), sh(() => true))}><g${sty(tf)}>${ow ? body(ow, oc) : ''}${body(0)}</g></g>`;
-    }
-    return { css: css.join(''), defs: defs.join(''), art, edge, n: N, dur: D };
-  } finally { S.P = keep; }
-}
 window.moApp = {                                                               // 그림판 위 막대 → 모션
-  morph(nodes) { const L = NEW.morph(nodes); add2(L); mpWarm(L); },   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
+  morph(nodes) { const L = NEW.morph(nodes); add2(L); },   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
   // ws = 상자가 모션 세상 몇 칸 (그림판 모션 레이어 · 크기는 종이 기준 그대로 · 1829)
   sync(o) { const r = ROOT.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
@@ -1365,8 +1083,7 @@ window.moApp = {                                                               /
     const keep = S.P; S.P = P; try { renderScene(c0.getContext('2d'), t == null ? P.dur * .5 : t, full, false); } finally { S.P = keep; }
     if (c0 !== c) { const q = full * (ws || W) / W, f = full / W; c.getContext('2d').drawImage(c0, (off ? cx * f : full / 2) - q / 2, (off ? cy * f : full / 2) - q / 2, q, q, 0, 0, size, size); } return c; },
   dirty() { dirty(); },   // 🪞 필터가 바뀌었어요 = 다시 그리기
-  svg(p, o) { return vecOut(p, o || {}); },   // 🪶 단순한 모션 = 길 + 움직임 글 (js/padpaint.js 도안완료) · 안 되면 null
-  info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
+    info(p) { let P = null; try { P = typeof p === 'string' ? (p ? JSON.parse(p) : null) : p; } catch (e) { } return P && P.layers ? { dur: P.dur, fps: P.fps, n: P.layers.length, loop: P.loop !== false } : { dur: 0, fps: 24, n: 0, loop: true }; },
   lyTab,   // 🗂️ 레이어 카테고리 열기 (그림판 ppTabOf)
   take() { APPV.wait = true; requestAnimationFrame(() => requestAnimationFrame(() => { APPV.wait = false; if (!appTake()) appInit(); })); },   // 그 사이엔 모션 보기를 적지 않아요   // 🤝 보일 때 = 그림판에서 보던 그대로
   list(items, pick, add) { APPL.items = items || []; APPL.pick = pick; APPL.add = add; const L = $('#moList'); if (!L) return; L.innerHTML = '';
@@ -1753,6 +1470,6 @@ const EX_DATA = {
 };
 init();
 
-window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, moFrame, mpAt, mpFrame, selL: () => selL(), appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
+window.moTest = { get APPV() { return APPV; }, get S() { return S; }, appScr, appPt, moFrame, mpAt, selL: () => selL(), appView, openEx, trOpen, undo, redo, renderAll };   // 🧪 시험 (tests/t_moinv · t_motab · t_paperview)
 }
 })();

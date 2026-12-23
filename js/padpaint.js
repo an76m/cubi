@@ -76,7 +76,7 @@
         if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
     }
     function ppClose() {
-        if (!P.on) return; P.on = false; lagWatch(false); if (window.ppBridge) ppBridge.close();   // 👣 징검다리 창도 같이 닫아요
+        if (!P.on) return; P.on = false; lagWatch(false);
         window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
         const x = $('ppBarX'); if (x) x.remove();
@@ -103,9 +103,7 @@
     /* ================= 레이어 ================= */
     function addLayer(type, name, extra, at) {
         const L = Object.assign({ id: uid++, type, name, vis: true, lock: false, op: 1, blend: 'source-over', aLock: false, cv: mkCv(P.W, P.H), shapes: [], dirtyV: true }, extra || {});
-        if (type === 'vec' || type === 'css' || type === 'svg') L.cache = mkCv(P.W, P.H);
-        if (type === 'svg' && !L.els) L.els = [];                             // 🌀 svg 블록 레이어 = 모양 목록 (js/svgblocks.js)
-        if (type === 'css') { if (!L.kids) L.kids = []; if (!L.cls) L.cls = {}; if (!L.pfl) L.pfl = []; if (!L.pfn) L.pfn = []; if (!L.blocks) L.blocks = [];   /* 🧩 빈 상자부터 (미리 넣는 바탕색 없음 · 도련 11-24 · 1445) */ if (!L.pb) L.pb = []; if (!L.pa) L.pa = []; if (!L.box) L.box = { x: .15, y: .15, w: .7, h: .7 }; if (L.text == null) L.text = ''; }   // 🧩 블록 레이어 = 상자 하나 + 블록 + 상자 안 글자 (js/cssblocks.js)
+        if (type === 'vec') L.cache = mkCv(P.W, P.H);
         if (at == null) { const i = P.cur ? P.layers.indexOf(P.cur) + 1 : P.layers.length; P.layers.splice(i, 0, L); } else P.layers.splice(at, 0, L);
         return L;
     }
@@ -231,43 +229,14 @@
     const shpSX = sh => sh.sx != null ? sh.sx : 1, shpSY = sh => sh.sy != null ? sh.sy : 1;   // 🕹 모양 전체 가로 · 세로 배
     function shpToPx(sh, q) { const u = shpU(), r = (sh.r || 0) * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), X = q[0] * shpSX(sh), Y = q[1] * shpSY(sh); return [P.W / 2 + (sh.ox + X * c - Y * n) * u, P.H / 2 + (sh.oy + X * n + Y * c) * u]; }
     function shpFromPx(sh, p) { const u = shpU(), r = (sh.r || 0) * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), x = (p[0] - P.W / 2) / u - sh.ox, y = (p[1] - P.H / 2) / u - sh.oy; return [(x * c + y * n) / shpSX(sh), (-x * n + y * c) / shpSY(sh)]; }
-    function shpBuild(sh, rough) {                                              // 차례 → 곡선 모양 하나 (조각 여러 개 = 묶음 그룹 · 구멍 = 빼기 그룹)
-        if (sh.gpu) return Object.assign(V0(), { k: 'gsh', sh, fill: sh.c, stroke: null });   // ⚡ 모양 = 곡선 없이 레시피 그대로 (그림은 vecPaint 가 셰이더로)
-        const K = window.ShapeKit, u = shpU(), sx = shpSX(sh), sy = shpSY(sh); if (K) Object.assign(K.CTX, { x0: (-P.W / 2 / u - sh.ox) / sx, y0: (-P.H / 2 / u - sh.oy) / sy, x1: (P.W / 2 / u - sh.ox) / sx, y1: (P.H / 2 / u - sh.oy) / sy });   // 🔲 종이 칸 (종이 가득 · 테두리 · 이음새 없이)
-        if (K) K.CTX.src = shpSrcJ;   // 💠 모양 가져오기 (패턴 조각)
-        const F0 = K && K.compile(sh.steps, { one: sh.one }), r = (sh.r || 0) * Math.PI / 180, c = Math.cos(r), n = Math.sin(r);
-        const F = F0 && (sx !== 1 || sy !== 1 || r) ? (x, y) => F0((x * c + y * n) / sx, (-x * n + y * c) / sy) * Math.min(sx, sy) : F0, cx = P.W / 2 + sh.ox * u, cy = P.H / 2 + sh.oy * u;
-        let items = [];
-        const cols = sh.cols && sh.cols.length > 1 && F0 && F0.col ? sh.cols : null, pd = Ls => 'M' + Ls.map(l => l.map(q => (cx + q[0] * u).toFixed(1) + ' ' + (cy + q[1] * u).toFixed(1)).join('L') + 'Z').join('M');
-        const PCS = K && F0 && K.pcs(sh.steps), PCOL = !PCS && !sh.cols && K && F0 && K.pcols(sh.steps);
-        if (PCS) { const CL = sh.cols || [sh.c];   // 🎨 조각 색 = 색마다 따로 그려 차례로 겹쳐요 (딸기 몸통 → 잎 → 씨 · 12-20)
-            PCS.forEach(pc => { const G0 = K.compile(sh.steps, { one: sh.one, pc }); if (!G0) return; const G = sx !== 1 || sy !== 1 || r ? (x, y) => G0((x * c + y * n) / sx, (-x * n + y * c) / sy) * Math.min(sx, sy) : G0;
-                const Ls = K.loops(G, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6); if (Ls.length) items = items.concat(trFaces(`<svg><path fill="${CL[Math.min(pc, CL.length - 1)]}" d="${pd(Ls)}"/></svg>`, 1, 0, 0)); }); }
-        else if (PCOL) PCOL.forEach(cl => { const G0 = K.compile(sh.steps, { one: sh.one, pcol: cl }); if (!G0) return; const G = sx !== 1 || sy !== 1 || r ? (x, y) => G0((x * c + y * n) / sx, (-x * n + y * c) / sy) * Math.min(sx, sy) : G0;   // 🎨 부품 색 = 색마다 따로 그려 차례로 (💠 모양 · 12-21)
-            const Ls = K.loops(G, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6); if (Ls.length) items = items.concat(trFaces(`<svg><path fill="${cl || sh.c}" d="${pd(Ls)}"/></svg>`, 1, 0, 0)); });
-        else if (F && cols) { const Fc = F === F0 ? F0 : Object.assign(F, { col: (x, y, n) => F0.col((x * c + y * n0) / sx, (-x * n0 + y * c) / sy, n) }), n0 = n;   // 🎨 여러 색 = 색 번호마다 따로 (도련 12-20 패턴)
-            K.loopsMulti(Fc, cols.length, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6).forEach((Ls, k) => { if (Ls.length) items = items.concat(trFaces(`<svg><path fill="${cols[k]}" d="${pd(Ls)}"/></svg>`, 1, 0, 0)); }); }
-        else if (F) { const Ls = K.loops(F, -cx / u - 2, -cy / u - 2, (P.W - cx) / u + 2, (P.H - cy) / u + 2, rough ? 3.2 : 1.6);
-            if (Ls.length) items = trFaces(`<svg><path fill="${sh.c}" d="${pd(Ls)}"/></svg>`, 1, 0, 0); }
-        const fl = shpFL(sh), ln = fl === 'fill' ? { stroke: null, sw: 0 } : { stroke: sh.lc || shpDark(sh.c), sw: Math.max(.5, (sh.lw || 2) * u) }, gr0 = sh.gr && !cols && !PCS && !PCOL ? grAbs(sh, items) : null, gr = (sh.pg || sh.ps) && !cols && !PCS && !PCOL ? { k: 'pearl', base: gr0, g: sh.pg || 0, s: sh.ps || 0, c2: gr0 && gr0.c2, mid: gr0 && gr0.mid, box: grBox(items) } : gr0, deco = s => { if (s.fx) return; if (s.k === 'path') { Object.assign(s, ln, { cap: 'round' }); if (sh.op != null && sh.op < 1) s.op = sh.op; if (fl === 'line') s.fill = null; else if (gr) s.grad = gr; } else if (s.items && s.bop === 'none') s.items.forEach(deco); };   // ✒️ 면 · 선 · 면 + 선 (선 = 모양 둘레 · 색 · 두께 · 도련 12-20)
-        items.forEach(deco);
-        if (F && (sh.sd || sh.gl)) { const X0 = -cx / u - 2, Y0 = -cy / u - 2, X1 = (P.W - cx) / u + 2, Y1 = (P.H - cy) / u + 2, S0 = rough ? 3.2 : 1.6, fx = it => { it.fx = 1; it.stroke = null; it.sw = 0; return it; };   // 🌑 그림자 · ✨ 광택 (도련 12-21 '스티커 느낌 한 번에')
-            if (sh.gl) { const g = sh.gl, Ls = K.loops((x, y) => Math.max(F(x, y), -F(x, y - g)) + g * .12, X0, Y0, X1, Y1, S0); if (Ls.length) trFaces(`<svg><path fill="#ffffff" d="${pd(Ls)}"/></svg>`, 1, 0, 0).forEach(it => { fx(it).op = .55; items.push(it); }); }
-            if (sh.sd) { const a = (sh.sa == null ? 45 : sh.sa) * Math.PI / 180, ddx = Math.cos(a) * sh.sd, ddy = Math.sin(a) * sh.sd, Ls = K.loops((x, y) => F(x - ddx, y - ddy), X0, Y0, X1, Y1, S0); if (Ls.length) items = trFaces(`<svg><path fill="${shpDark(sh.c)}" d="${pd(Ls)}"/></svg>`, 1, 0, 0).map(it => { fx(it).op = .45; return it; }).concat(items); } }
-        if (!rough && kitNow() !== 'pat') { const bl = shpBlendFrom(sh); if (bl.length) items = bl.concat(items); }   // 🔀 블렌드 = 앞 모양 → 이 모양 사이 장들 (맨 아래)
-        const h = items.length === 1 ? items[0] : Object.assign(V0(), { k: 'group', bop: 'none', items, fill: sh.c, grad: null, stroke: null, op: 1 });
-        h.sh = sh; return h;
+    function shpBuild(sh) {                                                     // 차례 → 모양 하나 = ⚡ 셰이더 (곡선 없이 레시피 그대로 · 그림은 vecPaint 가 셰이더로 · 💠 자바스크립트 계산 = ../격리/모양_패턴_JS)
+        sh.gpu = 1; return Object.assign(V0(), { k: 'gsh', sh, fill: sh.c, stroke: null });
     }
     let shpFT = 0; const SHP_RF = [], SHP_MS = new WeakMap();   // 곱게 그린 시간 (모양 차례마다)   // 성기게 그린 것 (잠깐 뒤 곱게)
 
     /* 🌈 그라데이션 (모양 단위 sh.gr → 종이 px s.grad) · lin = 시작 a · 끝 b · 반반 mid / rad = 가운데 c · 크기 r · 빛 f · 빛 크기 fr / free = 색 점 여럿 (도련 12-20 '그라데이션 손잡이') */
     const grHex = h => { const n = parseInt(String(h || '#ffffff').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, grMix = (a, b, t) => { const A = grHex(a), B = grHex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
     function grFoc(g) { const fr = Math.min(g.fr || 0, g.r * .9), d = [g.f[0] - g.c[0], g.f[1] - g.c[1]], l = Math.hypot(...d), mx = Math.max(0, g.r * .98 - fr); return { fr, f: l > mx && l > 0 ? [g.c[0] + d[0] * mx / l, g.c[1] + d[1] * mx / l] : g.f }; }   // 🌈 반반 (초점) 은 늘 원 안에 (원 밖이면 원뿔이 되어 모양 일부가 비어 보여요 · 도련 12-21)
-    function grAbs(sh, items) { const g = sh.gr, X = q => shpToPx(sh, q), k = shpU() * (shpSX(sh) + shpSY(sh)) / 2;
-        if (g.k === 'lin') { const A = X(g.a), B = X(g.b); return { k: 'lin', x0: A[0], y0: A[1], x1: B[0], y1: B[1], mid: g.mid, c2: g.c2 }; }
-        if (g.k === 'rad') { const f = grFoc(g), C = X(g.c), F = X(f.f); return { k: 'rad', cx: C[0], cy: C[1], r: g.r * k, fx: F[0], fy: F[1], fr: f.fr * k, mid: g.mid, c2: g.c2 }; }
-        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; (function walk(q) { (q.pts || []).forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); (q.items || []).forEach(walk); })({ items });
-        return { k: 'free', pts: g.pts.map(o => { const P0 = X(o.p); return [P0[0], P0[1], o.c]; }), box: x0 < x1 ? [x0 - 2, y0 - 2, x1 + 2, y1 + 2] : [0, 0, P.W, P.H] }; }
     const GRF = new Map();
     function grBox(items) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; (function walk(q) { (q.pts || []).forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); (q.items || []).forEach(walk); })({ items }); return x0 < x1 ? [x0 - 4, y0 - 4, x1 + 4, y1 + 4] : [0, 0, P.W, P.H]; }
     /* ✨ 펄 = 칠을 알갱이로 (가까운 색을 조금씩 비껴 집어 두 색이 모래처럼 섞여요) + 흰 반짝이 점 · 같은 값이면 늘 같은 무늬 (도련 12-21 '펄 · 무지개 하트 · 리본 예시') */
@@ -294,15 +263,6 @@
         const cv = grTex(G, c1), pat = x.createPattern(cv, 'no-repeat'), [bx0, by0, bx1, by1] = G.box; if (pat.setTransform) pat.setTransform(new DOMMatrix([(bx1 - bx0) / cv.width, 0, 0, (by1 - by0) / cv.height, bx0, by0])); return pat; }
     /* 🔀 블렌드 = 모양마다 sh.bln (앞 모양 → 이 모양 사이 장 수 · 0 끄기 · 30 = 부드럽게) · 모양 · 색 섞은 장으로 (거리장 섞기 · 도련 12-20 '목록의 모양 사이 · 막대로') */
     const BL_MAX = 30, blLab = n => !n ? '' : n >= BL_MAX ? '부드럽게' : n + '장', shpHasBlend = L => !!(L && L.shp && L.shapes.some(q => q.sh && q.sh.bln));
-    function shpBlendFrom(sh) { const K = window.ShapeKit, N = sh.bln || 0, L = N && P.layers.find(l => l.type === 'vec' && l.shp && l.shapes.some(q => q.sh === sh)); if (!K || !L) return [];
-        const A0 = L.shapes.filter(q => q.sh && shpHasPrim(q)), i = A0.findIndex(q => q.sh === sh); if (i < 1) return []; const A = A0[i - 1], B = A0[i];
-        const fld = s2 => { const F0 = K.compile(s2.sh.steps, { one: s2.sh.one }), m = Math.min(shpSX(s2.sh), shpSY(s2.sh)) * shpU(); return F0 ? (X, Y) => { const q = shpFromPx(s2.sh, [X, Y]); return F0(q[0], q[1]) * m; } : null; }, FA = fld(A), FB = fld(B); if (!FA || !FB) return [];
-        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; [A, B].forEach(s2 => (function walk(q) { if (q.bl) return; (q.pts || []).forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); (q.items || []).forEach(walk); })(s2)); if (x0 > x1) return [];
-        const S0 = Math.max(1.5, Math.max(x1 - x0, y1 - y0) / 160); x0 -= S0 * 3; y0 -= S0 * 3; x1 += S0 * 3; y1 += S0 * 3; const NX = Math.ceil((x1 - x0) / S0) + 1, NY = Math.ceil((y1 - y0) / S0) + 1, GA = new Float32Array(NX * NY), GB = new Float32Array(NX * NY);
-        for (let j = 0; j < NY; j++) for (let k = 0; k < NX; k++) { const X = x0 + k * S0, Y = y0 + j * S0; GA[j * NX + k] = FA(X, Y); GB[j * NX + k] = FB(X, Y); }
-        const out = [], ca = A.sh.c, cb = B.sh.c; for (let n = 1; n <= N; n++) { const t = n / (N + 1), F = (X, Y) => { const k = Math.min(NX - 1, Math.max(0, Math.round((X - x0) / S0))), j = Math.min(NY - 1, Math.max(0, Math.round((Y - y0) / S0))), o = j * NX + k; return GA[o] * (1 - t) + GB[o] * t; };
-            const Ls = K.loops(F, x0, y0, x0 + (NX - 1) * S0, y0 + (NY - 1) * S0, S0); if (!Ls.length) continue; trFaces(`<svg><path fill="${grMix(ca, cb, t)}" d="${'M' + Ls.map(l => l.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('M')}"/></svg>`, 1, 0, 0).forEach(it => { it.bl = 1; it.stroke = null; it.sw = 0; out.push(it); }); }
-        return out; }
     function shpBlendSync(L) { if (!L || !L.shp) return; L.shapes.forEach((s2, j) => { if (s2.sh && shpHasPrim(s2)) { const m = shpBuild(s2.sh, false); L.shapes[j] = m; if (P.sel === s2) P.sel = m; } }); L.dirtyV = true; P.dirty = true; }
     function shpRegen(rough) {                                                  // 고른 모양을 차례대로 다시 그려요 (끄는 동안 성기게 → 잠깐 뒤 곱게)
         const s = shpCur(), L = P.cur; if (!s) return; if (rough && (SHP_MS.get(s.sh) || 999) < 45) rough = false;   // 곱게 그려도 빠른 모양은 끄는 동안에도 곱게 (성김 ↔ 고움이 번갈아 보이지 않게 · 12-20)
@@ -723,13 +683,7 @@
     function gmImg(L, src) { if (!gmOn(L) || !src) return src; const c = L._gc && L._gc.width === P.W && L._gc.height === P.H ? L._gc : (L._gc = mkCv(P.W, P.H)), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, P.W, P.H); x.setTransform(...L.gm); x.drawImage(src, 0, 0, P.W, P.H); x.setTransform(1, 0, 0, 1, 0, 0); return c; }
     const layerImg = L => gmImg(L, layerImg0(L));
     const fxSrcOk = L => !!L && (L.type === 'px' || (L.type === 'vec' && !L.pat)), fxSrc = L => P.layers.find(l => l.id === L.src && fxSrcOk(l)) || null;   // 🧱 필터 레이어의 소스 = 그림 · 곡선 · 모양 레이어 하나 (고치면 따라 바뀌어요 · 패턴 · 모션 · 필터는 소스가 못 돼요)
-    const layerImg0 = L => { if (L.type === 'fx') { const S = fxSrc(L); return S ? layerImg(S) : (L._fe || (L._fe = mkCv(P.W, P.H))); } if (L.type === 'vec') { if (L.dirtyV) vecPaint(L); return L.cache; } if (L.type === 'css') { if (L.dirtyV) { CB.paint(L.cache, P.W, P.H, L); L.dirtyV = false; } return L.cache; } if (L.type === 'svg') { if (L.dirtyV) { SB.paint(L.cache, P.W, P.H, L); L.dirtyV = false; } return L.cache; } return L.cv; };
-    if (window.CB) { CB.onImg = () => { if (!P.on) return; P.layers.forEach(l => { if (l.type === 'css') l.dirtyV = true; }); renderAll(); };   // 🧩 브라우저가 css 를 다 그리면 (js/cssblocks.js)
-        CB.onErr = () => { if (P.on) say('⚠ 이 기기에서는 CSS 그림을 만들 수 없어요', 3000); };
-        CB.filterOf = ref => {                                                 // 🌀 css → svg : 'svg 레이어 id:모양 id' → 그 모양의 <filter> (js/cssblocks.js 'svg-filter')
-            const eid = String(ref).split(':').pop(), l = P.layers.find(q => q.type === 'svg' && (q.els || []).some(e => e.id === eid)); if (!l || !window.SB) return null;   // 모양 id 로 (레이어 id 는 불러올 때 바뀌어요)
-            const m = SB.build(l, P.W, P.H, '').match(new RegExp(`<filter id="${eid}f"[\\s\\S]*?</filter>`)); return m ? { id: eid + 'f', svg: m[0] } : null; }; }
-    if (window.SB) SB.onImg = () => { if (!P.on) return; P.layers.forEach(l => { if (l.type === 'svg' || l.type === 'css') l.dirtyV = true; }); renderAll(); };   // css 상자가 svg 필터를 쓰면 같이 (11-19)   // 🌀 브라우저가 svg 를 다 그리면
+    const layerImg0 = L => { if (L.type === 'fx') { const S = fxSrc(L); return S ? layerImg(S) : (L._fe || (L._fe = mkCv(P.W, P.H))); } if (L.type === 'vec') { if (L.dirtyV) vecPaint(L); return L.cache; } return L.cv; };
 
     /* ================= 화면 (작업대 세 칸) ================= */
     function buildUI() {
@@ -750,7 +704,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 <i class="pp-brush" id="ppBr"></i><div class="pp-fl" id="ppFlS" hidden></div><div class="pp-say" id="ppSay"></div></div>
             <div class="pp-view">${PaperView.viewBar('ppZ')}${P.kind === 'tape' ? '<button type="button" data-v="wrap" class="on" title="왼쪽 끝 · 오른쪽 끝이 이어져요">🔁 이어그리기</button>' : ''}</div>`;
         o.R.innerHTML = (P.kind === 'piece' ? `<h4>🧩 담은 조각<em id="ppPcN">0 / 4</em></h4><div class="ipd-pcs" id="ppPcs"></div><button type="button" class="pp-pcadd" id="ppPcAdd">➕ 이 조각 담기<small>담고 나면 새 조각을 그려요</small></button>` : '') + (P.kind === 'tape' ? `<h4>🎀 테이프 미리보기<em>한 칸이 쭉 이어져요</em></h4><div class="pp-tapepv" id="ppTapePv"></div>` : '') + (P.kind === 'tk' ? `<h4>💗 풀칠 띠 색<em>떡메 윗부분 · 묶음에 붙은 자리</em></h4><div class="pp-glue" id="ppGlue">${GLUES.map(([v, n]) => `<button type="button" data-g="${v}"><i style="background:${v || 'var(--dy-accent, #ff8fb1)'}"></i>${n}</button>`).join('')}</div>` : '') + `<div class="pp-rtab" id="ppRTab" role="tablist"><button type="button" data-rt="ly" role="tab">레이어</button><button type="button" data-rt="pr" role="tab">고른 레이어</button><button type="button" data-rt="cut" role="tab">칼선 · 완성</button><button type="button" data-rt="bk" role="tab">🧩 기능</button></div><div class="pp-rbox"><div class="pp-lysec pp-rcard"><h4>🗂️ 레이어<em>위가 앞이에요 · 끌어서 순서</em></h4><div class="pp-layers" id="ppLy"></div>
-            <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 그림</button><button type="button" class="add" data-l="vec">＋ 곡선</button><button type="button" class="add sh" data-l="shp">＋ 모양</button><button type="button" class="add pt" data-l="pat">＋ 패턴</button><button type="button" class="add fx" data-l="fx">＋ 필터</button><button type="button" class="add" data-l="mo">＋ 모션</button><button type="button" class="add" data-l="css">＋ CSS</button><button type="button" class="add" data-l="svg">＋ SVG</button><button type="button" class="add gp" data-l="grp" title="여러 레이어를 한 덩어리로 같이 옮기고 돌려요">🔗 묶기</button></div></div>
+            <div class="pp-lyb"><button type="button" class="add" data-l="px">＋ 그림</button><button type="button" class="add" data-l="vec">＋ 곡선</button><button type="button" class="add sh" data-l="shp">＋ 모양</button><button type="button" class="add pt" data-l="pat">＋ 패턴</button><button type="button" class="add fx" data-l="fx">＋ 필터</button><button type="button" class="add" data-l="mo">＋ 모션</button><button type="button" class="add gp" data-l="grp" title="여러 레이어를 한 덩어리로 같이 옮기고 돌려요">🔗 묶기</button></div></div>
             <div class="pp-rcard" id="ppPropC"><h4 id="ppPropT"></h4><div id="ppProp" class="pp-prop"></div></div><div class="pp-rcard" id="ppProp2C" hidden><h4 id="ppPropT2"></h4><div id="ppProp2" class="pp-prop"></div></div><div class="pp-rcard" id="ppCutC"><div id="ppCut" class="pp-prop pp-cutsec"></div></div></div>
             <div class="pp-end pp-end1"><button type="button" class="shm-go pp-go" id="ppGo">✅ 도안완성</button></div>
             <p class="pp-tmpt" id="ppTmpT">📱 이 기기에 임시보관 (자동으로도 저장돼요)</p>
@@ -762,7 +716,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppTrFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) trFromFile(f); };
         if (P.kind === 'piece') { $('ppPcAdd').onclick = pcAdd; $('ppPcs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; P.pcs.splice(+b.dataset.i, 1); P.dirty = true; pcPaint(); }; pcPaint(); }
         $('ppFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
-        $('ppTools').onclick = e => { if (P.mode === 'flt' && stkTool(e)) return; const sp = e.target.closest('[data-shp]'); if (sp) { shpAdd(sp.dataset.shp); return; } const se = e.target.closest('[data-sbel]'); if (se) { sbAddEl(se.dataset.sbel); return; } const sb = e.target.closest('[data-sbb]'); if (sb) { sbAddB(sb.dataset.sbb); return; } const c = e.target.closest('[data-cb]'); if (c) { cbAdd(c.dataset.cb); return; } const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
+        $('ppTools').onclick = e => { if (P.mode === 'flt' && stkTool(e)) return; const sp = e.target.closest('[data-shp]'); if (sp) { shpAdd(sp.dataset.shp); return; } const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
         $('ppToolT').onclick = e => { if (P.mode === 'flt') stkTool(e); };   // 🧱 필터 모드 탭 (부품 · 내 필터)
         $('ppOpt').oninput = $('ppOpt').onclick = e => P.mode === 'flt' ? stkTool(e) : isShp() ? shpOpt(e) : onOpt(e);
         o.C.querySelector('.pp-view').onclick = e => { const b = e.target.closest('[data-v]'); if (b) onView(b.dataset.v); };
@@ -873,7 +827,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const L = [...P.layers].reverse().find(l => l.type === want);
             if (L) P.cur = L; else say(m === 'shp' ? '💠 왼쪽 ● 놓기 부품을 누르면 곡선 레이어에 모양이 생겨요' : want === 'vec' ? '✒️ 그리면 곡선 레이어가 생겨요' : want === 'css' ? '🧩 왼쪽 기능을 누르면 CSS 레이어가 생겨요' : want === 'svg' ? '🌀 왼쪽에서 모양을 넣으면 SVG 레이어가 생겨요' : '🖌️ 그리면 그림 레이어가 생겨요');   // 미리 만들지 않아요 (도련 12-15)
         }
-        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : m === 'css' ? 'cbmove' : m === 'svg' ? 'sbmove' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (m === 'css' || m === 'svg') P.rTab = 'bk';
+        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (m === 'css' || m === 'svg') P.rTab = 'bk';
         modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); fltKnobs();
     }
     const lyName = t => t === 'gshp' ? '⚡모양 ' + (P.layers.filter(l => l.gsh && l.shp).length + 1) : t === 'gpat' ? '⚡패턴 ' + (P.layers.filter(l => l.gsh && l.pat).length + 1) : t === 'fx' ? '필터 ' + (P.layers.filter(l => l.type === 'fx').length + 1) : t === 'pat' ? '패턴 ' + (P.layers.filter(l => l.pat && !l.gsh).length + 1) : t === 'shp' ? '모양 ' + (P.layers.filter(l => l.shp && !l.gsh).length + 1) : t === 'mo' ? '모션 ' + (P.layers.filter(l => l.type === 'mo').length + 1) : t === 'svg' ? 'SVG ' + (P.layers.filter(l => l.type === 'svg').length + 1) : t === 'px' ? '그림 ' + (P.layers.filter(l => l.type === 'px').length + 1) : t === 'css' ? 'CSS ' + (P.layers.filter(l => l.type === 'css').length + 1) : '곡선 ' + (P.layers.filter(l => l.type === 'vec' && !l.shp && !l.pat).length + 1);
@@ -888,8 +842,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         P.o.L.classList.toggle('pp-cssm', P.mode === 'css' || P.mode === 'svg' || P.mode === 'flt' || isShp()); P.o.L.classList.toggle('pp-sfm', P.mode === 'flt');
         P.o.L.classList.toggle('pp-pxm', P.mode === 'px'); P.o.L.classList.toggle('pp-shpm', isShp());                                         // 🖌️ 그림 모드 = 📎 사진만 (🌀 그림 → 곡선 · 🖌️ 그림 → 곡선 = 곡선 모드에 · 도련 11-29)                  // 🧩 블록 모드 = 📥 사진 · 🎨 색 칸 없이 (그림 · 곡선에 있어요 · 도련 11-18)
         if (P.mode === 'flt') { stkTools(); return; }
-        if (P.mode === 'css') { cbTools(); return; }
-        if (P.mode === 'svg') { sbTools(); return; }
         if (isShp()) { shpTools(); return; }
         const V = P.mode === 'vec', T = V ? T_VC : T_PX;
         $('ppToolT').innerHTML = V ? '✒️ 곡선 도구<em>클릭 = 꺾인 점 · 끌면 곡선</em>' : '🖌️ 그림 도구<em>펜 압력 · 떨림 보정</em>';
@@ -942,6 +894,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ---------- 🎨 색 ---------- */
     function rgbHsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
+    const hsvRgb = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))) * 255; }; return [f(5), f(3), f(1)]; };   // 🎨 색 고르기 판 (rgbHsv 반대 · 12-24 빠져 있던 것)
     function colorWire() {
         const sv = $('ppSv'), hue = $('ppHue');
         const hx = hue.getContext('2d'), g = hx.createLinearGradient(0, 0, 300, 0); [0, 60, 120, 180, 240, 300, 360].forEach((d, i) => g.addColorStop(i / 6, `hsl(${d},100%,50%)`)); hx.fillStyle = g; hx.fillRect(0, 0, 300, 24);
@@ -1068,20 +1021,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         x.restore();
     }
     let tmpH = null;
-    function cbLive() {                                                        // 🎬 움직이는 블록 = 그림판에선 진짜 css 로 움직여요 (고른 블록 레이어 · 구운 그림은 첫 장면)
-        const L = P.cur, sv = P.on && P.mode === 'svg' && L && L.type === 'svg' && L.vis && window.SB && SB.hasAnim(L), on = !envOn(L) && (sv || (P.on && P.mode === 'css' && L && L.type === 'css' && L.vis && window.CB && CB.hasAnimAll(L))); let el = $('ppLive');
-        if (!on) { if (el) el.remove(); P.liveL = null; return; }
-        const doc = $('ppDoc'); if (!doc) return; if (!el) { el = document.createElement('div'); el.id = 'ppLive'; el.className = 'pp-live'; doc.insertBefore(el, $('ppOv')); }
-        if (sv) {                                                              // 🎬 SVG 움직임도 그림판에서 진짜로 (11-19 · 구운 그림은 첫 장면)
-            P.liveL = L; const key = 'sv|' + P.W + 'x' + P.H + JSON.stringify(L.els);
-            if (el._k !== key) { el._k = key; el.innerHTML = `<img alt="" style="position:absolute;left:0;top:0;width:${P.W}px;height:${P.H}px" src="${svgData(animFps(SB.build(L, P.W, P.H, '')))}">`; }
-            Object.assign(el.style, { left: '0px', top: '0px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend }); return;
-        }
-        if (el._k && el._k.startsWith('sv|')) { el._k = ''; el.innerHTML = ''; }
-        P.liveL = L; const bx = L.box, w = Math.max(2, Math.round(bx.w * P.W)), h = Math.max(2, Math.round(bx.h * P.H)), key = w + 'x' + h + '|' + (L.text || '') + JSON.stringify([L.blocks, L.pb, L.pa, L.pfl, L.pfn, L.kids, L.cls]);
-        if (el._k !== key) { el._k = key; el.innerHTML = `<style>${animFps(CB.styleText(L, '#ppLive .lv', w, h, 'position:absolute;left:0;top:0;'), true)}</style><div class="lv">${CB.htmlOf(L)}</div>`; }
-        Object.assign(el.style, { left: bx.x * P.W + 'px', top: bx.y * P.H + 'px', opacity: L.op, mixBlendMode: L.blend === 'source-over' ? 'normal' : L.blend, transform: bx.r ? `rotate(${bx.r}deg)` : '', transformOrigin: `${w / 2}px ${h / 2}px` });   // 🕹 돌린 상자
-    }
     function renderHi() {                                                     // 🔍 선명하게 보기 : 곡선 레이어가 보이고 화면이 종이보다 촘촘할 때만 (그 밖 = ppCv 그대로)
         const h = $('ppHi'), c = $('ppCv'); if (!h || !c) return; clearTimeout(hiT);
         const R = hiBox(), on = !!R && R.s > 1.02 && P.layers.some(l => l.vis && l.type === 'vec' && ((l.shapes && l.shapes.length) || (l.paints && l.paints.length)));
@@ -1091,7 +1030,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     let hiT = 0;
     function hiSoon() { const h = $('ppHi'), c = $('ppCv'); if (h && c && !h.hidden) c.style.visibility = ''; clearTimeout(hiT); hiT = setTimeout(renderAll, 90); }   // 옮기거나 키우는 동안 = 밑 그림도 보여요 · 멈추면 다시 선명하게
     function render() {
-        const c = $('ppCv'); if (!c) return; if (!P.envTk) { P.envV = (P.envV || 0) + 1; envLoop(); } cbLive(); compose(c.getContext('2d'), true); renderHi();
+        const c = $('ppCv'); if (!c) return; if (!P.envTk) { P.envV = (P.envV || 0) + 1; envLoop(); } compose(c.getContext('2d'), true); renderHi();
         const dc = $('ppDoc'), pp = P.layers.find(l => l.type === 'paper'); if (dc) dc.classList.toggle('pp-clear', !!pp && (!pp.vis || pp.op < 1));   /* 투명도를 낮춰도 바둑판이 비쳐요 (도련 11-20 : 하얀 바탕이라 안 바뀐 것 같았어요) */   // 👁 종이를 끄면 = 투명 바탕 (바둑판 · 도련 11-20)
         if (P.kind === 'tape') { ['ppGhL', 'ppGhR'].forEach(id => { const g = $(id); if (g) { const x = g.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.drawImage(c, 0, 0); } }); tapePvSoon(); }   // 🎀 양옆 = 이어지는 칸 (흐리게)
     }
@@ -1138,22 +1077,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.drag && P.drag.shapePv) shapePx(x, P.drag.a, P.drag.b, true);
         if (P.mode === 'vec') vecOv(x, k);
         if (isShp()) shpOv(x, k);
-        if (P.mode === 'css' && P.cur && P.cur.type === 'css' && window.CB) { cbOv(x, k); if (window.XForm && !P.cur.lock && selOn()) XForm.draw(x, cbFrame(P.cur), k); }   // 🕹 상자 조절 틀
-        if (P.mode === 'svg' && window.XForm) { const F = xfNow(); if (F) XForm.draw(x, F, k); }   // 🕹 고른 SVG 모양 틀
     }
-    function cbOv(x, k) {                                                      // 🧩 본체 = 얇은 점선 · 고른 장식 = 분홍 점선 (종이 위에서 어디를 꾸미는지)
-        const L = P.cur, bx = L.box, a = bx.x * P.W, b = bx.y * P.H, w = bx.w * P.W, h = bx.h * P.H, part = P.cbPart || 'blocks';
-        x.save(); if (bx.r) { x.translate(a + w / 2, b + h / 2); x.rotate(bx.r * Math.PI / 180); x.translate(-(a + w / 2), -(b + h / 2)); }   // 🕹 돌린 상자 = 장식 칸도 같이
-        x.setLineDash([6 * k, 5 * k]); x.lineWidth = 1.4 * k; x.strokeStyle = part === 'blocks' ? '#e0457b' : 'rgba(107,68,56,.35)'; if (!window.XForm || part !== 'blocks') x.strokeRect(a, b, w, h);
-        if (part !== 'blocks') {
-            const D = Object.fromEntries(CB.decls(L[part] || [])), len = (v, base, d) => { if (v == null) return d; const n = parseFloat(v); return /%$/.test(v) ? base * n / 100 : n; };
-            const pw = len(D.width, w, w), ph = len(D.height, h, h), pl = len(D.left, w, 0), pt = len(D.top, h, 0);
-            x.strokeStyle = '#e0457b'; x.lineWidth = 2 * k; x.strokeRect(a + pl, b + pt, pw, ph);
-            x.setLineDash([]); x.fillStyle = '#e0457b'; x.font = `${Math.round(13 * k)}px sans-serif`; x.fillText(part === 'pb' ? '✨ 장식 1' : '✨ 장식 2', a + pl + 4 * k, b + pt - 5 * k);
-        }
-        x.restore();
-    }
-
     /* ================= 🖌️ 그림 붓 ================= */
     function brushOf() {                                                       // 지금 도구 → 붓 설정
         const t = P.tool, b = t === 'brush' ? P.brush : t === 'pencil' ? 'pencil' : t === 'marker' ? 'hi' : t === 'air' ? 'air' : t === 'erase' ? 'erase' : t === 'stamp' ? 'stamp' : 'round';
@@ -1483,7 +1407,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             x.save(); x.beginPath(); x.arc(a.x, a.y, 3.2 * k, 0, 7); x.fillStyle = on ? '#e0457b' : '#fff'; x.fill(); x.strokeStyle = '#e0457b'; x.lineWidth = 1.6 * k; x.stroke(); x.restore();   // ⚪ 점 = 작은 흰 동그라미 + 분홍 테 · 고른 점 = 분홍으로 채움 (도련 11-29 · 예전 파란 네모)
         });
     }
-    const handles = (b, k) => [{ x: b.x - 4 * k, y: b.y - 4 * k, c: 'nw' }, { x: b.x + b.w + 4 * k, y: b.y - 4 * k, c: 'ne' }, { x: b.x - 4 * k, y: b.y + b.h + 4 * k, c: 'sw' }, { x: b.x + b.w + 4 * k, y: b.y + b.h + 4 * k, c: 'se' }];
     function localP(s, p) { if (s.k === 'path' || !s.rot) return p; const b = bbox(s), cx = b.x + b.w / 2, cy = b.y + b.h / 2, a = -s.rot * Math.PI / 180, dx = p.x - cx, dy = p.y - cy; return { x: cx + dx * Math.cos(a) - dy * Math.sin(a), y: cy + dx * Math.sin(a) + dy * Math.cos(a) }; }
     /* 🕹 지금 모드의 조절 틀 (js/xform.js · 도련 12-20 '6개 툴 다 똑같이') : 그림 ➰ 떼어 낸 그림 · ✒️ 고른 모양 · 💠 고른 모양 · 🧩 CSS 상자 · 🌀 고른 SVG 모양 */
     function xfNow() {
@@ -1491,24 +1414,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.mode === 'px' && P.fl && (P.tool === 'lasso' || P.tool === 'move')) return flFrame();
         if (P.mode === 'vec' && P.sel && P.tool === 'select' && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel) && P.many.length < 2) return vecFrame(P.sel);
         if (isShp() && shpCur()) return shpFrame(shpCur());
-        if (P.mode === 'css' && P.cur && P.cur.type === 'css' && P.cur.box) return cbFrame(P.cur);
-        if (P.mode === 'svg' && P.cur && P.cur.type === 'svg') { const el = (P.cur.els || []).find(q => q.id === P.sbSel); return el ? sbFrame(P.cur, el) : null; }
         return null;
     }
     const xfK = () => 1 / Math.max(.05, scale());
-    const cbFrame = L => { const b = L.box; return { cx: (b.x + b.w / 2) * P.W, cy: (b.y + b.h / 2) * P.H, w: b.w * P.W, h: b.h * P.H, r: b.r || 0 }; };   // 🧩 CSS 상자 틀 (돌기 = box.r · 12-20)
-    const SB_BB = new WeakMap();   // 🌀 잰 크기 기억 (저장에는 안 들어가요)
-    function sbBox(L, el) {                                                     // 🌀 SVG 모양 크기 = 숨은 svg 에 그려 재요 (옮기기 · 틀 바꾸기 빼고 · 같으면 기억)
-        const key = JSON.stringify([el.t, el.v, el.b, P.W, P.H]), mem = SB_BB.get(el); if (mem && mem.k === key) return mem.bb;
-        let bb = null; try { const e2 = Object.assign({}, el, { mv: { x: 0, y: 0 }, xf: null }), d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden';
-            d.innerHTML = SB.build(Object.assign({}, L, { els: (L.els || []).map(q => q.id === el.id ? e2 : q) }), P.W, P.H, ''); document.body.appendChild(d);
-            const n = d.querySelector(`[id="${el.id}"]`); if (n) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); n.parentNode.insertBefore(g, n); g.appendChild(n); const b = g.getBBox(); if (b.width || b.height) bb = { x: b.x, y: b.y, w: b.width, h: b.height }; } d.remove(); } catch (e) { bb = null; }
-        SB_BB.set(el, { k: key, bb }); return bb;
-    }
-    function sbFrame(L, el) {                                                   // 🌀 SVG 모양 틀 = 크기 · 옮기기 (mv) · 틀 (xf = 가운데 cx cy · 돌기 r · 가로 세로 배)
-        const bb = sbBox(L, el); if (!bb) return null; const f = el.xf || { r: 0, sx: 1, sy: 1, cx: bb.x + bb.w / 2, cy: bb.y + bb.h / 2 }, c = [bb.x + bb.w / 2 - f.cx, bb.y + bb.h / 2 - f.cy], a = f.r * Math.PI / 180;
-        const X = c[0] * f.sx, Y = c[1] * f.sy; return { cx: el.mv.x + f.cx + X * Math.cos(a) - Y * Math.sin(a), cy: el.mv.y + f.cy + X * Math.sin(a) + Y * Math.cos(a), w: bb.w * f.sx, h: bb.h * f.sy, r: f.r };
-    }
     function xfDown(p) {                                                        // 🕹 틀을 잡았으면 = 끌기 시작 (모서리 · 변 · 🔗) · 안쪽은 원래대로 옮기기
         const F = xfNow(); if (!F) return false; const H = XForm.hit(F, p, xfK()); if (!H || H.k === 'move') return false;
         if (H.k === 'chain') { xfChain(); return true; }
@@ -1517,9 +1425,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function xfBegin(F, p, H) {
         const d = { xf: 1, m: P.mode, D: XForm.start(F, p, H) };
         if (P.mode === 'px') d.T0 = Object.assign({}, P.fl.T);
-        else if (P.mode === 'css') { histSt(); d.b0 = Object.assign({}, P.cur.box); }
-        else if (P.mode === 'svg') { histSt(); const L = P.cur, el = L.els.find(q => q.id === P.sbSel), bb = sbBox(L, el), f = el.xf || { r: 0, sx: 1, sy: 1, cx: bb.x + bb.w / 2, cy: bb.y + bb.h / 2 }, c = [bb.x + bb.w / 2, bb.y + bb.h / 2], a = f.r * Math.PI / 180, X = (c[0] - f.cx) * f.sx, Y = (c[1] - f.cy) * f.sy;
-            el.mv = { x: el.mv.x + f.cx - c[0] + X * Math.cos(a) - Y * Math.sin(a), y: el.mv.y + f.cy - c[1] + X * Math.sin(a) + Y * Math.cos(a) }; el.xf = { r: f.r, sx: f.sx, sy: f.sy, cx: c[0], cy: c[1] }; d.el = el; d.f0 = Object.assign({}, el.xf); }   // 가운데를 지금 크기 가운데로 (보이는 자리는 그대로)
         else if (isShp()) { const sh = shpCur().sh; histVec(P.cur); d.sh0 = { sx: shpSX(sh), sy: shpSY(sh), r: sh.r || 0, ox: sh.ox, oy: sh.oy }; d.o = F._o; d.c = F._c; }
         P.drag = d; say(XForm.say(H), 1200); drawOv(); return true;
     }
@@ -1528,14 +1433,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const F = XForm.move(d.D, p, { shift: e && e.shiftKey });
         const kx = F0.w ? F.w / F0.w : 1, ky = F0.h ? F.h / F0.h : 1;
         if (d.m === 'px' && P.fl) { const T = P.fl.T; T.r = F.r; T.sx = d.T0.sx * kx; T.sy = d.T0.sy * ky; flApply(); drawOv(); return; }
-        if (d.m === 'css') { const b = P.cur.box; b.w = F.w / P.W; b.h = F.h / P.H; b.x = (F.cx - F.w / 2) / P.W; b.y = (F.cy - F.h / 2) / P.H; b.r = Math.round(F.r * 10) / 10; P.cur.dirtyV = true; renderAll(); drawOv(); return; }
-        if (d.m === 'svg') { const f = d.el.xf; f.r = Math.round(F.r * 10) / 10; f.sx = Math.round(d.f0.sx * kx * 1000) / 1000; f.sy = Math.round(d.f0.sy * ky * 1000) / 1000; P.cur.dirtyV = true; renderAll(); drawOv(); return; }
         if (shpM(d.m)) { const s = shpCur(); if (!s) return; const sh = s.sh, u = shpU(), s0 = d.sh0, a0 = s0.r * Math.PI / 180;
             if (d.D.H.k === 'rot') { const dl = (F.r - F0.r) * Math.PI / 180, ox = d.o[0] - F0.cx, oy = d.o[1] - F0.cy; sh.r = Math.round((s0.r + F.r - F0.r) * 10) / 10; const nx = F0.cx + ox * Math.cos(dl) - oy * Math.sin(dl), ny = F0.cy + ox * Math.sin(dl) + oy * Math.cos(dl); sh.ox = (nx - P.W / 2) / u; sh.oy = (ny - P.H / 2) / u; }
             else { sh.sx = Math.round(s0.sx * kx * 1000) / 1000; sh.sy = Math.round(s0.sy * ky * 1000) / 1000; const lx = d.c[0] * (1 - kx), ly = d.c[1] * (1 - ky), nx = d.o[0] + lx * Math.cos(a0) - ly * Math.sin(a0), ny = d.o[1] + lx * Math.sin(a0) + ly * Math.cos(a0); sh.ox = (nx - P.W / 2) / u; sh.oy = (ny - P.H / 2) / u; }
             shpRegen(true); }
     }
-    function xfUp(d) { if (shpM(d.m)) { shpRegen(false); paintProps(); return; } if (d.m === 'css' || d.m === 'svg') { P.dirty = true; renderAll(); paintProps(); } drawOv(); }
+    function xfUp(d) { if (shpM(d.m)) { shpRegen(false); paintProps(); return; } drawOv(); }
     function xfHover(p) { const st = $('ppStage'); if (!st || P.drag) return; const F = xfNow(), H = F && XForm.hit(F, p, xfK()); const c = H && H.k !== 'move' ? XForm.cursor(F, H) : ''; if (st.style.cursor !== c) st.style.cursor = c; }
     function xfChain() { XForm.toggle(); say(XForm.lock ? '🔗 쇠사슬 켜짐 = 가로 · 세로 같은 비율로' : '🔗 쇠사슬 꺼짐 = 잡은 방향만 (가운데 기준 양쪽 똑같이)', 1700); drawOv(); }
     const vecFrame = s => { const b = bbox(s); return { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h, r: s.k !== 'path' && s.k !== 'group' ? (s.rot || 0) : 0 }; };   // 🕹 곡선 조절 틀 (모양 그대로 · 모양 · 글씨는 제 돌기)
@@ -1787,15 +1690,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (t === 'shape') { pxAuto(); if (!canPaint(P.cur)) return; P.drag = { shapePv: 1, a: p, b: p }; return; }
             strokeStart(e, p); renderAll(); return;
         }
-        if (P.mode === 'svg') {                                                 // 🌀 svg = 고른 모양을 끌어 옮겨요 (mv = translate)
-            const L = P.cur; if (!L || L.type !== 'svg') { say('🌀 SVG 레이어를 골라요'); return; } if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
-            const el = L.els.find(x => x.id === P.sbSel); if (!el) { say('⬛ 오른쪽에서 모양을 골라요'); return; }
-            if (xfDown(p)) return; histSt(); P.drag = { sbMove: 1, p0: p, x0: el.mv.x, y0: el.mv.y, el }; return;
-        }
-        if (P.mode === 'css') {                                                 // 🧩 블록 = 상자를 끌어 옮겨요 (크기는 오른쪽 칸)
-            const L = P.cur; if (!L || L.type !== 'css') { say('🧩 CSS 레이어를 골라요'); return; } if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
-            if (xfDown(p)) return; histSt(); P.drag = { cbMove: 1, p0: p, x0: L.box.x, y0: L.box.y }; return;
-        }
         /* ✒️ 곡선 */
         if (t === 'pen') { penDown(p); return; }
         if (t === 'curve') { if (!needVec()) return; P.drag = { curve: [p] }; return; }
@@ -1860,8 +1754,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (d.gradPv) { d.b = p; drawOv(); return; }
         if (d.flMove) { P.fl.dx = d.dx + p.x - d.p0.x; P.fl.dy = d.dy + p.y - d.p0.y; renderAll(); return; }
         if (d.photo) { const L = P.cur; L.ox = d.ox + p.x - d.p0.x; L.oy = d.oy + p.y - d.p0.y; photoPaint(L); renderAll(); return; }
-        if (d.sbMove) { d.el.mv.x = Math.round(d.x0 + p.x - d.p0.x); d.el.mv.y = Math.round(d.y0 + p.y - d.p0.y); P.cur.dirtyV = true; renderAll(); return; }
-        if (d.cbMove) { const L = P.cur; L.box.x = d.x0 + (p.x - d.p0.x) / P.W; L.box.y = d.y0 + (p.y - d.p0.y) / P.H; L.dirtyV = true; renderAll(); return; }
         if (d.moveL) { d.dx = p.x - d.p0.x; d.dy = p.y - d.p0.y; renderAll(); return; }
         if (d.vmoveAll) { const dx = p.x - d.p0.x, dy = p.y - d.p0.y; d.p0 = p; P.cur.shapes.forEach(s => moveShape(s, dx, dy)); P.cur.dirtyV = true; renderAll(); paintFloats(); return; }
         if (d.shapePv) { d.b = e.shiftKey ? sq(d.a, p) : p; drawOv(); return; }
@@ -1914,7 +1806,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         }
         if (d.newS && d.line && dist(d.newS.pts[0], d.newS.pts[1]) < 4) d.newS.pts[1].x += 120;
         if (d.newS) { const s = d.newS; if (!d.line && s.w < 4 && s.h < 4) { Object.assign(s, { x: d.a.x - 60, y: d.a.y - 60, w: 120, h: 120 }); } const L = P.cur; histVec(L); L.shapes.push(s); L.dirtyV = true; P.sel = s; P.dirty = true; setTool('select'); renderAll(); paintFloats(); paintProps(); return; }
-        if (d.cbMove || d.sbMove) { P.dirty = true; renderAll(); paintProps(); return; }
         if (d.penPt || d.smove || d.anchor || d.mgroup || d.handle || d.vmoveAll || d.photo || d.flMove || d.manyMove) { if (P.cur && P.cur.paints && P.cur.paints.length) P.cur.dirtyV = true; P.dirty = true; renderAll(); paintFloats(); paintProps(); }   // 🎨 페인트 칸 = 끄는 동안 반 크기 → 놓으면 선명하게
     }
     function onKey(e) {
@@ -2163,7 +2054,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (b) { histSt(); if (b.dataset.e === 'vis') L.vis = !L.vis; else L.lock = !L.lock; renderAll(); paintLayers(); paintProps(); return; }
             const ac = e.target.closest('[data-a]'); if (ac) { const a = ac.dataset.a; if (a === 'lock') { histSt(); L.lock = !L.lock; renderAll(); paintLayers(); paintProps(); return; } if (a !== 'cutl' && P.cur !== L) { if (P.mo && L.type !== 'mo') moShow(false); commitFloat(); penEnd(); P.cur = L; P.sel = null; } layerAct(a); return; }   // 줄 안 아이콘 = 그 레이어에
             if (P.mo) { if (L.type === 'mo') { if (L !== P.moL) moPick(L); paintProps(); return; } moShow(false); }   // 🎬 모션 칸 : 모션 레이어 = 그 모션 고치기 · 다른 레이어 = 그 칸으로
-            commitFloat(); penEnd(); if (P.cur !== L) P.cbNode = 'root'; P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
+            commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
             if (L.type === 'px' && P.mode !== 'px') { P.mode = 'px'; P.tool = 'brush'; modeBtns(); paintTools(); } const km = L.type === 'vec' && (L.pat ? (L.gsh ? 'gpat' : 'pat') : L.gsh ? 'gshp' : L.shp ? 'shp' : null); if (km && P.mode !== km) { P.mode = km; P.tool = 'shp'; P.shpSt = -1; modeBtns(); paintTools(); } else if (L.type === 'vec' && !km && P.mode !== 'vec') { P.mode = 'vec'; P.tool = 'select'; modeBtns(); paintTools(); } if (L.type === 'css' && P.mode !== 'css') { P.mode = 'css'; P.tool = 'cbmove'; modeBtns(); paintTools(); } if (L.type === 'svg' && P.mode !== 'svg') { P.mode = 'svg'; P.tool = 'sbmove'; modeBtns(); paintTools(); }
             if (L.type === 'photo' && P.mode === 'px') setTool('move');
             renderAll(); paintLayers(); paintProps(); paintFloats(); };
@@ -2182,7 +2073,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (a === 'mo') { histSt(); const N = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: '' }); P.cur = N; moStill(N); P.dirty = true; if (P.mo) { moPick(N); paintProps(); return; } renderAll(); paintLayers(); paintProps(); moShow(true); return; }   // 🎬 모션 레이어 = 움직이는 스티커 한 장 (1822)
         if (a === 'fx') { if (P.mo) moShow(false); if (fxMake()) { if (P.mode !== 'flt') setMode('flt'); else { paintTools(); paintProps(); } } return; }   // 🧱 필터 레이어 = 고른 그림 · 곡선 · 모양 레이어를 소스로
         if (a === 'shp' || a === 'pat') { if (P.mo) moShow(false); histSt(); const g = isG() || !SLOT.some(q => q[0] === a), m = g ? (a === 'pat' ? 'gpat' : 'gshp') : a; P.cur = addLayer('vec', lyName(m), g ? { [a]: 1, gsh: 1 } : { [a]: 1 }); P.sel = null; P.shpSt = -1; if (P.mode !== m) { P.mode = m; P.tool = 'shp'; modeBtns(); } paintTools(); }   // ⚡ 모드면 = ⚡ 레이어   // 💠 모양 · 🔲 패턴 레이어 = 곡선 레이어 + shp · pat (도련 12-20)
-        if (a === 'px' || a === 'vec' || a === 'css' || a === 'svg') { if (P.mo) moShow(false); histSt(); P.cur = addLayer(a, lyName(a)); if (P.mode !== a) { P.mode = a; P.tool = a === 'px' ? 'brush' : a === 'css' ? 'cbmove' : a === 'svg' ? 'sbmove' : 'pen'; modeBtns(); paintTools(); } P.sel = null; }
+        if (a === 'px' || a === 'vec') { if (P.mo) moShow(false); histSt(); P.cur = addLayer(a, lyName(a)); if (P.mode !== a) { P.mode = a; P.tool = a === 'px' ? 'brush' : 'pen'; modeBtns(); paintTools(); } P.sel = null; }
         if (a === 'dup' && L) { if (L.type === 'paper') { say('🧵 종이는 하나예요'); return; } histSt(); const N = addLayer(L.type, L.name + ' 복사', { shp: L.shp, pat: L.pat, op: L.op, blend: L.blend, aLock: L.aLock, img: L.img, s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, blocks: L.blocks && JSON.parse(JSON.stringify(L.blocks)), pb: L.pb && JSON.parse(JSON.stringify(L.pb)), pa: L.pa && JSON.parse(JSON.stringify(L.pa)), els: L.els && JSON.parse(JSON.stringify(L.els)), box: L.box && Object.assign({}, L.box), text: L.text, mo: L.mo, mb: L.mb && Object.assign({}, L.mb, { x: L.mb.x + .03, y: L.mb.y + .03 }), src: L.src, env: L.env && Object.assign({}, L.env), gm: L.gm ? L.gm.slice() : null, grp: L.grp || 0 }); if (L.type === 'mo') moStill(N); if (L.type === 'vec') { N.shapes = JSON.parse(JSON.stringify(L.shapes)); if (L.paints) { N.paints = JSON.parse(JSON.stringify(L.paints)); N.loose = (L.loose || []).slice(); } } else if (L.type !== 'css') N.cv.getContext('2d').drawImage(L.cv, 0, 0); P.cur = N; }
         if (a === 'del' && L) { if (L.type === 'paper') { say('🧵 종이는 지울 수 없어요 · 꾸미려면 위에 레이어를 더해요'); return; } histSt(); const i = P.layers.indexOf(L); P.layers.splice(i, 1); if (L.shp) patSync(); if (L.type === 'fx') fxShowSrc(L.src); P.cur = P.layers[Math.max(1, i - 1)] || P.layers[P.layers.length - 1]; P.sel = null; }
         if (a === 'merge' && L && (L.type === 'fx' || (P.layers[P.layers.indexOf(L) - 1] || {}).type === 'fx')) { say('🧱 필터 레이어는 합칠 수 없어요 (소스를 고르면 따라 바뀌는 레이어예요)'); return; }
@@ -2199,7 +2090,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* ---------- 오른쪽 아래 : 고른 것 설정 ---------- */
     const chip = (k, v, n, on) => `<button type="button" data-${k}="${v}" class="${on ? 'on' : ''}">${n}</button>`;
     function rTab() {                                                          // 🗂️ 오른쪽 카테고리 (도련 12-15) : 그림 · 곡선 = 🗂️ 레이어 한 칸 (탭 없음) · CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG (모션 = 모션 칸 위 막대에 🗂️ 레이어 · 그리기 · 입히기 · 움직이기) · 돌려주는 값 = 지금 🧩 · 🌀 칸을 보여요?
-        const R = P.o && P.o.R, blk = !!P.cur && ((P.mode === 'css' && P.cur.type === 'css') || (P.mode === 'svg' && P.cur.type === 'svg')); if (!R) return false;
+        const R = P.o && P.o.R, blk = false; if (!R) return false;
         if (!blk) P.rTab = 'all'; else if (P.rTab !== 'ly') P.rTab = 'bk';
         const bk = blk && P.rTab === 'bk', shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp && !bk;
         R.dataset.rt = P.rTab; R.classList.remove('pp-tabon', 'pp-tab-bk'); R.classList.toggle('pp-rt-tabs', blk); R.classList.toggle('pp-rt-bk', bk);
@@ -2218,9 +2109,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         P.shpPanel = isShp() && !P.mo && shpLy(P.cur) && !!shpCur();   // 💠 모양을 고른 때만 쌓은 차례 · 종이 · 다른 레이어를 고르면 그 레이어 칸 (도련 12-21)
         if (P.shpPanel) { rTab(); shpProps(); propsBody(document.createElement('div'), document.createElement('h4')); return; }   // ✂️ 칼선 칸도 같이 (레이어 칸 글은 버려요)
         if (P.mode === 'flt' && !P.mo) { stkProps(); $('ppCut').innerHTML = ''; return; }
-        if (bk) { const L = P.cur, box = $('ppProp'), T = $('ppPropT');   // 🧩 · 🌀 카테고리 = 기능 칸만 (레이어 설정 · 칼선 = 🗂️ 레이어 카테고리)
-            if (L.type === 'svg') { T.innerHTML = '🌀 ' + esc(L.name) + '<em>SVG 공식 기능을 하나씩 붙여요</em>'; box.innerHTML = sbPanel(L); } else { T.innerHTML = '🧩 ' + esc(L.name) + '<em>CSS 공식 기능을 하나씩 쌓아요</em>'; box.innerHTML = cbPanel(L); }
-            return; }
         propsBody($('ppProp'), $('ppPropT'));
     }
     function propsBody(box, T) {                                               // 🎚 고른 레이어 · 고른 모양 설정 + ✂️ 칼선 · 완성
@@ -2277,9 +2165,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     let propH = 0;
     function onProp(e) {
         const L = P.cur, s = P.sel;
-        if (e.type === 'click' && e.target.closest) { const bb = e.target.closest('[data-brg]'); if (bb) { brgOpen(bb); return; } }   // 👣 징검다리 창
-        if (L && L.type === 'css' && cbProp(e, L)) return;
-        if (L && L.type === 'svg' && sbProp(e, L)) return;
         const r = e.target.closest('input[type=range]');
         if (r && e.type === 'input') {
             const k = r.dataset.pk, v = +r.value, now = Date.now(); if (now - propH > 800) { if (['r', 'sw', 'op', 'ga'].includes(k)) histVec(L); else if (!['ah', 'as', 'ab', 'abl'].includes(k)) histSt(); } propH = now;
@@ -2326,83 +2211,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         host.classList.add('pp-rszhost'); const hl = mk('l'), hr = mk('r'); apply(); requestAnimationFrame(place); setTimeout(place, 300);
         P.rszPlace = place;
     }
-    /* ================= 🧩 블록 레이어 (도련 11-18 · 시안 13 · js/cssblocks.js) : 왼쪽 = 블록 상자 (css 공식 기능) · 오른쪽 🧩 블록 탭 = 상자 자리 · 글자 (접기) · 쌓은 블록 · 👩‍💻 코드 ================= */
-    const KIND_TIP = () => (P.kind === 'tk' ? '<p class="pp-kindtip">🧻 맨 위 풀칠 띠 자리는 묶음에 가려져요</p>' : P.kind === 'tape' ? '<p class="pp-kindtip">🎀 한 칸 밖으로 나간 그림자 · 장식 · 기울이기는 이어지는 곳에서 끊겨요</p>' : '');   // 종류마다 (도련 11-19)
-    function cbTools() {
-        $('ppToolT').innerHTML = '🧩 CSS 기능 상자<em>눌러서 쌓아요 · 위가 앞</em>';
-        const tile = (a, e, n, tt) => `<button type="button" ${a} title="${esc(tt)}">${e}<small>${esc(n)}</small></button>`;
-        $('ppTools').innerHTML = KIND_TIP() + CB.GROUPS.map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-cb="${k}" data-q="${esc((CB.DEF(k).n + ' ' + CB.OFF(k)).toLowerCase())}"`, CB.DEF(k).e, CB.DEF(k).n, 'CSS 공식 기능 : ' + CB.OFF(k))).join('')}</div></div>`).join('');
-        $('ppOpt').innerHTML = '<p class="pp-hint">✋ 종이 위를 끌면 CSS 상자를 옮겨요<br>🧩 CSS 공식 기능을 하나씩 · 오른쪽에서 ▣ 본체 · ✨ 장식 1 · ✨ 장식 2 를 골라 쌓아요<br>🎬 움직임은 그림판에서 움직여요 (구운 그림은 첫 장면)</p>';
-    }
-    function cbLayer() {                                                        // 지금 블록 레이어 (아니면 새로)
-        if (P.cur && P.cur.type === 'css') return P.cur;
-        const L = addLayer('css', lyName('css')); L.blocks = []; P.cur = L; return L;
-    }
-    const CB_PART = [['pa', '✨ 장식 2', '::after · 맨 위'], ['pb', '✨ 장식 1', '::before · 본체 위'], ['blocks', '▣ 상자', '이 상자 · 맨 아래'], ['pfl', '🔠 첫 글자', '::first-letter'], ['pfn', '📏 첫 줄', '::first-line']];   // 위가 앞 (레이어처럼)
-    const cbFind = (L, id) => { let f = null; const go = (A, par) => (A || []).forEach((n, i) => { if (f) return; if (n.id === id) f = { n, A, i, par }; else go(n.kids, n); }); go(L.kids, null); return f; };   // 🌳 상자 나무에서 찾기
-    const cbNode = L => (P.cbNode && P.cbNode !== 'root' && cbFind(L, P.cbNode)) ? cbFind(L, P.cbNode).n : null;
-    const cbParts = L => CB.partsOf(L, cbNode(L));
-    const cbShow = L => { const S = P.cbShowL = P.cbShowL || new Map(); if (!S.has(L.id)) S.set(L.id, new Set()); return S.get(L.id); };   // ➕ 꺼낸 칸 (그림판을 쓰는 동안만 · 안에 든 게 있으면 저절로 보여요)
-    const cbPart = L => { const k = P.cbPart || 'blocks', o = cbParts(L); if (!o[k]) o[k] = []; return o[k]; };
-    const cbAll = L => { const A = []; [L].concat(Object.values(L.cls || {})).forEach(o => CB.PART.forEach(([k]) => { if (o[k]) A.push(...o[k]); })); return A; };
-    let cbUid = Date.now() % 100000;
-    function cbGc(L) { const u = new Set(CB.usedCls(L)); Object.keys(L.cls || {}).forEach(k => { if (!u.has(k)) delete L.cls[k]; }); }   // 아무도 안 쓰는 이름은 지워요
-    function cbTreeAct(L, a) {                                                 // 🌳 ＋ 안에 · ＋ 옆에 · ▲ ▼ · 🗑
-        const f = P.cbNode && P.cbNode !== 'root' ? cbFind(L, P.cbNode) : null;
-        if (a === 'in' || a === 'sib') { if (a === 'sib' && !f) { say('▣ 맨 위 상자 옆에는 못 넣어요 · ＋ 안에 상자를 눌러요'); return; }
-            const nm = a === 'sib' ? f.n.name : (() => { let i = 1; while ((L.cls || {})['상자' + i] || CB.usedCls(L).includes('상자' + i)) i++; return '상자' + i; })();
-            const n = { id: 'b' + (++cbUid), name: nm, text: a === 'sib' ? f.n.text || '' : '', kids: [] };
-            if (a !== 'sib') { const o = CB.partsOf(L, n); if (!o.blocks.length) { const w = CB.fresh('width'), h = CB.fresh('height'); w.v.v.n = 30; h.v.v.n = 30; o.blocks.push(Object.assign(CB.fresh('background-color'), { v: { c: { c: ['#ffb3c9', '#b3e5ff', '#c9f2c7', '#fff1a8', '#e0c8ff'][(Object.keys(L.cls || {}).length - 1) % 5], a: 100 } } }), w, h); } }
-            if (a === 'in') (f ? f.n.kids : L.kids).push(n); else f.A.splice(f.i + 1, 0, n);
-            P.cbNode = n.id; P.cbPart = 'blocks'; P.cbOpen = null; say(a === 'in' ? '🌳 안에 상자를 넣었어요 · 이름이 같으면 기능도 같아요' : '🌳 옆에 같은 이름 상자 = 같은 기능', 2000); }
-        if (!f) return;
-        if (a === 'up' && f.i > 0) [f.A[f.i - 1], f.A[f.i]] = [f.A[f.i], f.A[f.i - 1]];
-        if (a === 'down' && f.i < f.A.length - 1) [f.A[f.i + 1], f.A[f.i]] = [f.A[f.i], f.A[f.i + 1]];
-        if (a === 'del') { f.A.splice(f.i, 1); P.cbNode = f.par ? f.par.id : 'root'; cbGc(L); }
-    }
-    function cbRename(L, v) {                                                  // 🏷️ 이름 (class) 바꾸기 = 그 이름이 있으면 같이 쓰고 · 없으면 지금 기능을 복사해서 새 이름
-        const n = cbNode(L); v = CB.cname(v); if (!n || !v || v === n.name) return;
-        L.cls = L.cls || {}; let others = 0; CB.walk(L, q => { if (q !== n && q.name === n.name) others++; });
-        if (!L.cls[v]) { if (!others) { L.cls[v] = CB.partsOf(L, n); delete L.cls[n.name]; }   // 나만 쓰던 이름 = 그대로 이름만 바꿔요
-            else { L.cls[v] = CB.clone(CB.partsOf(L, n)); Object.values(L.cls[v]).forEach(A => (A || []).forEach(c => { c.id = CB.fresh('opacity').id; })); } }   // 같이 쓰던 이름 = 복사해서 따로
-        n.name = v; cbGc(L);
-    }
-    function cbAdd(t) {
-        const B = CB.fresh(t); if (!B) return; commitFloat(); penEnd();
-        if (P.cur && P.cur.type === 'css' && P.cur.lock) { say('🔒 잠긴 레이어예요'); return; }
-        histSt(); const L = cbLayer(); cbPart(L).unshift(B); P.cbOpen = B.id; P.rTab = 'bk'; L.dirtyV = true; P.dirty = true;
-        if ((t === 'url' || t === 'm-url') && !P.tour) setTimeout(() => { P.cbImgFor = B.id; const f = $('ppCbFile'); if (f) f.click(); }, 60);   // 🖼️ 그림 깔기 = 바로 그림 고르기
-        renderAll(); paintLayers(); paintProps();
-    }
-    /* 칸 하나 (k = 블록id|길) */
-    const cbRng = (k, v, mn, mx, st, u) => `<input type="range" data-cf="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" class="nb" data-cf="${k}" step="${st}" value="${v}" aria-label="숫자">${u ? `<s>${u}</s>` : ''}`;
-    function cbIn(k, t, val, o, lb) {
-        let h = '';
-        if (t === 'col') h = `<input type="color" data-cf="${k}.c" value="${/^#[0-9a-f]{6}$/i.test(val.c) ? val.c : '#000000'}"><span class="al">진하기</span><input type="range" class="sm" data-cf="${k}.a" min="0" max="100" value="${val.a == null ? 100 : val.a}" aria-label="진하기">`;
-        else if (t === 'len') { const [us, mn, mx] = o || ['px', 0, 200], U = Array.isArray(us) ? us : [us]; h = cbRng(`${k}.n`, val.n, val.u === '%' ? 0 : mn, val.u === '%' ? 100 : mx, 1) + (U.length > 1 ? `<select data-cf="${k}.u" class="un">${U.map(u => `<option value="${u}"${u === val.u ? ' selected' : ''}>${u}</option>`).join('')}</select>` : `<s>${val.u}</s>`); }
-        else if (t === 'ang') { const [mn, mx] = o || [0, 360]; h = cbRng(k, val, mn, mx, 1, '°'); }
-        else if (t === 'pct') { const [mn, mx] = o || [0, 100]; h = cbRng(k, val, mn, mx, 1, '%'); }
-        else if (t === 'num') { const [mn, mx, st] = o || [0, 100, 1]; h = cbRng(k, val, mn, mx, st); }
-        else if (t === 'sel') h = `<select data-cf="${k}">${o.map(x => `<option value="${esc(x)}"${x === val ? ' selected' : ''}>${esc((P.kox || CB.KO)[x] || x)}</option>`).join('')}</select>`;
-        else if (t === 'bool') h = `<input type="checkbox" data-cf="${k}"${val ? ' checked' : ''}>`;
-        else if (t === 'img') h = `<button type="button" data-cbimg="${k.split('|')[0]}">${val ? '🖼️ 다른 그림' : '📎 그림 고르기'}</button>${lyOpts()}`.replace('<select data-cbly>', `<select data-cbly="${esc(k)}">`);   // 🗂️ 그림판 레이어를 그림으로 (섞기 · 11-19)
-        else if (t === 'sfx') { const O = sfxList(); h = O.length ? `<select data-cf="${k}"><option value="">고르기</option>${O.map(([v, n]) => `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '<small class="pp-hint">먼저 🌀 SVG 레이어에서 모양에 🪄 필터를 붙여요</small>'; }
-        else if (t === 'txt') h = `<input type="text" class="tx" data-cf="${k}" value="${esc(val)}" aria-label="${esc(lb)}">`;
-        else if (t === 'txta') h = `<textarea class="tx" data-cf="${k}" rows="2" aria-label="${esc(lb)}">${esc(val)}</textarea>`;
-        return `<div class="pp-cf"><label>${esc(lb)}</label><div class="pp-cfv">${h}</div></div>`;
-    }
-    function lyOpts() {                                                        // 🗂️ 이 그림판의 다른 레이어 = 그 순간 모습을 그림으로
-        const A = P.layers.filter(l => l !== P.cur && l.type !== 'paper'); if (!A.length) return '';
-        return `<select data-cbly><option value="">🗂️ 그림판 레이어 그림으로…</option>${A.map(l => `<option value="${l.id}">${esc(l.name)} (${{ px: '그림', vec: '곡선', css: 'CSS', svg: 'SVG', photo: '사진' }[l.type] || l.type})</option>`).join('')}</select>`;
-    }
-    function sfxList() {                                                       // 🌀 svg 블록 레이어에서 필터를 붙인 모양들
-        const o = []; P.layers.forEach(l => { if (l.type !== 'svg') return; (l.els || []).forEach((e, i) => { if ((e.b || []).some(B => B.on && SB.BL[B.t] && SB.BL[B.t].fx)) o.push([e.id, `${l.name} · ${SB.EL[e.t].n} (${i + 1}번째)`]); }); }); return o;
-    }
     async function layerPic(L) {                                               // 레이어 → 그림 주소 (그린 곳만 잘라서 · svg · 곡선 = 선명한 svg 그대로)
-        if (L.type === 'css') await CB.settle(); if (L.type === 'svg') { L.dirtyV = true; layerImg(L); await SB.settle(); L.dirtyV = true; }
         const cr = cropCv(layerImg(L)); if (!cr) return '';
         const vb = `${cr.x - 2} ${cr.y - 2} ${cr.c.width + 4} ${cr.c.height + 4}`, wh = `width="${cr.c.width + 4}" height="${cr.c.height + 4}"`;
-        if (L.type === 'svg') return svgData(SB.build(L, P.W, P.H, await SB.fontsOf(L)).replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `<svg $1${wh} viewBox="${vb}"`));
         if (L.type === 'vec' && !L.gsh) { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const D = [], r = vecSvg(L, D), gs = gmOn(L) ? `<g transform="matrix(${L.gm.map(v => +v.toFixed(5)).join(' ')})">${r.s}</g>` : r.s; return svgData(`<svg xmlns="http://www.w3.org/2000/svg" ${wh} viewBox="${vb}">${D.length ? `<defs>${D.join('')}</defs>` : ''}${gs}</svg>`); }
         return cr.c.toDataURL('image/png');
     }
@@ -2443,20 +2254,57 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         histSt(); src.vis = false; renderAll(); paintLayers(); P.dirty = true;
         return { src: u, w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(hh * k)), x: Math.round(256 + (cr.x + cr.c.width / 2 - bx) * k), y: Math.round(256 + (cr.y + cr.c.height / 2 - by) * k), name: '🗂️ ' + src.name };
     };
-    async function lyPick(t, L, all) {                                         // <select data-cbly> 고르면
-        const [id, path] = t.dataset.cbly.split('|'), c = all.find(x => x.id === id), src = P.layers.find(l => String(l.id) === t.value); if (!c || !src) return;
-        histSt(); CB.set(c, path, await layerPic(src)); L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon(); say('🗂️ 그 레이어의 지금 모습을 그림으로 넣었어요', 1800);
+    /* 🔤 글꼴 조각 (곡선 글자 = 그 글자만 담아요 · 예전 js/cssblocks.js 에서 옮김 · 12-24) */
+    /* ---------- 글꼴 (그 글자만 · 구글 글꼴 조각을 그림 안에 담아요) ---------- */
+    const GCSS = new Map(), GBIN = new Map();
+    const tmo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
+    const inRange = (cp, ur) => ur.split(',').some(r => { r = r.trim().replace(/^U\+/i, ''); if (r.includes('?')) { const a = parseInt(r.replace(/\?/g, '0'), 16), b = parseInt(r.replace(/\?/g, 'F'), 16); return cp >= a && cp <= b; } const [a, b] = r.split('-'); return b ? cp >= parseInt(a, 16) && cp <= parseInt(b, 16) : cp === parseInt(a, 16); });
+    async function faceCss(fam, text) {
+        if (!fam || !text || fam !== 'Jua') return '';
+        try {
+            if (!GCSS.has(fam)) GCSS.set(fam, tmo(fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;700&display=swap`).then(r => r.ok ? r.text() : fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}&display=swap`).then(q => q.text())), 5000).catch(() => ''));
+            const css = await GCSS.get(fam); if (!css) return '';
+            const cps = [...new Set([...text].map(ch => ch.codePointAt(0)))], out = [];
+            for (const m of css.matchAll(/@font-face\s*{([^}]*)}/g)) {
+                const body = m[1], u = (body.match(/url\((['"]?)([^)'"]+)\1\)/) || [])[2], ur = (body.match(/unicode-range:\s*([^;]+);/) || [])[1];
+                if (!u) continue; if (ur && !cps.some(cp => inRange(cp, ur))) continue;
+                if (!GBIN.has(u)) GBIN.set(u, tmo(fetch(u).then(r => r.blob()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(''); fr.readAsDataURL(b); })), 6000).catch(() => ''));
+                const data = await GBIN.get(u); if (!data) continue;
+                out.push('@font-face{' + body.replace(/src:[^;]+;/, `src:url(${data}) format('woff2');`) + '}');
+            }
+            return out.join('');
+        } catch (e) { return ''; }
     }
-    /* 👣 징검다리 (도련 12-17 '컴퓨터 - 사용자 - 컴퓨터') : 숫자 · 글자로 넣던 칸 옆 작은 단추 → js/ppbridge.js 창에서 그리기 · 고르기 → 원래 칸에 그 값 그대로 (칸 · 저장은 그대로) */
-    const BRG_NUM = { opacity: [0, 1, .01], 'fill-opacity': [0, 1, .01], 'stroke-opacity': [0, 1, .01], 'stroke-width': [0, 80, .5], r: [0, 'M', 1], rx: [0, 'M', 1], ry: [0, 'M', 1], x: [0, 'W', 1], y: [0, 'H', 1], cx: [0, 'W', 1], cy: [0, 'H', 1], width: [0, 'W', 1], height: [0, 'H', 1], 'font-size': [4, 300, 1], 'letter-spacing': [-20, 100, .5], 'stroke-dashoffset': [-5000, 5000, 1] };
-    const BRG_FV = { baseFrequency: [0, .2, .001], seed: [0, 200, 1], scale: [0, 100, 1], stdDeviation: [0, 30, .1], radius: [0, 20, .5], dx: [-50, 50, 1], dy: [-50, 50, 1], surfaceScale: [0, 20, .1], specularConstant: [0, 5, .05], diffuseConstant: [0, 5, .05] };
-    const BRG_LB = { path: '✒️ 모양 그리기', pts: '📍 점 찍기', colors: '🌈 색 고르기', fvals: '🎚 값 정하기', tab: '🎚 값 정하기', kernel: '🔍 고르기', at: '👣 쉽게 정하기', tf: '👣 쉽게 정하기' };
-    function brgWhat(key, lb, t, v) {
-        if (t === 'pts') return 'pts'; if (t !== 'txt' && t !== 'txta') return '';
-        if (key === 'd') return 'path'; if (key === 'vals') return /색/.test(lb) ? 'colors' : 'fvals'; if (key === 'tab') return 'tab'; if (key === 'k' && /커널|kernel/i.test(lb)) return 'kernel';
-        if (key === 'from' || key === 'to') return v && v.ty ? 'tf' : v && v.at ? 'at' : ''; return '';
+    /* 🧭 길 d → 점 (예전 js/ppbridge.js 에서 옮김 · 곡선 → 모션 선이 써요 · 12-24) */
+    const A0 = (x, y) => ({ x, y, ix: x, iy: y, ox: x, oy: y });
+    function parseD(d) {                                                       // M L H V C S Q T Z (큰 · 작은 글자) → 조각들 · A 호 = 못 읽어요 (null)
+        const tk = String(d || '').match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g); if (!tk || !tk.length) return null;
+        const subs = []; let i = 0, cmd = '', cx = 0, cy = 0, sub = null, lc = null, lq = null;
+        const num = () => { const v = +tk[i++]; if (!isFinite(v)) throw 0; return v; };
+        const add = (x, y) => { const a = A0(x, y); sub.pts.push(a); return a; };
+        try {
+            while (i < tk.length) {
+                if (/^[a-zA-Z]$/.test(tk[i])) cmd = tk[i++]; else if (!cmd) return null;
+                const C = cmd.toUpperCase(), rel = cmd !== C, bx = rel ? cx : 0, by = rel ? cy : 0;
+                if (C === 'Z') { if (sub) { sub.closed = true; const f = sub.pts[0], l = sub.pts[sub.pts.length - 1]; if (sub.pts.length > 1 && Math.hypot(f.x - l.x, f.y - l.y) < .01) { f.ix = l.ix; f.iy = l.iy; sub.pts.pop(); } cx = f.x; cy = f.y; } lc = lq = null; continue; }
+                if (C === 'A') return null;
+                if (C === 'M') { cx = bx + num(); cy = by + num(); sub = { closed: false, pts: [] }; subs.push(sub); add(cx, cy); cmd = rel ? 'l' : 'L'; lc = lq = null; continue; }
+                if (!sub) return null;
+                const last = () => sub.pts[sub.pts.length - 1];
+                if (C === 'L') { cx = bx + num(); cy = by + num(); add(cx, cy); lc = lq = null; }
+                else if (C === 'H') { cx = bx + num(); add(cx, cy); lc = lq = null; }
+                else if (C === 'V') { cy = by + num(); add(cx, cy); lc = lq = null; }
+                else if (C === 'C' || C === 'S') {
+                    const p = last(); let x1, y1; if (C === 'C') { x1 = bx + num(); y1 = by + num(); } else { x1 = lc ? 2 * cx - lc[0] : cx; y1 = lc ? 2 * cy - lc[1] : cy; }
+                    const x2 = bx + num(), y2 = by + num(); cx = bx + num(); cy = by + num(); p.ox = x1; p.oy = y1; const a = add(cx, cy); a.ix = x2; a.iy = y2; lc = [x2, y2]; lq = null;
+                } else if (C === 'Q' || C === 'T') {
+                    const p = last(); let qx, qy; if (C === 'Q') { qx = bx + num(); qy = by + num(); } else { qx = lq ? 2 * cx - lq[0] : cx; qy = lq ? 2 * cy - lq[1] : cy; }
+                    const ex = bx + num(), ey = by + num(); p.ox = cx + 2 / 3 * (qx - cx); p.oy = cy + 2 / 3 * (qy - cy); const a = add(ex, ey); a.ix = ex + 2 / 3 * (qx - ex); a.iy = ey + 2 / 3 * (qy - ey); cx = ex; cy = ey; lq = [qx, qy]; lc = null;
+                } else return null;
+            }
+        } catch (e) { return null; }
+        const ok = subs.filter(s => s.pts.length); return ok.length ? ok : null;
     }
-    function brgBtn(key, lb, t, v, k) { const w = brgWhat(key, lb, t, v); return w ? `<button type="button" class="pp-brg" data-brg="${w}" data-brk="${esc(k)}" data-brl="${esc(lb)}" title="쉽게 정하면 이 칸에 들어가요">${BRG_LB[w]}</button>` : ''; }
     function vecSubs(s) {                                                      // ✏️ 곡선 모양 하나 → 길 조각들 (종이 좌표 · 칠 · 선은 빼고 모양만)
         if (!s) return []; if (s.k === 'group') return [].concat(...(s.items || []).map(vecSubs)); if (s.k === 'text') return [];
         if (s.k === 'path') return (s.pts || []).length ? [{ closed: !!s.closed && s.pts.length > 2, pts: s.pts.map(q => ({ x: q.x, y: q.y, ix: (q.hi || q).x, iy: (q.hi || q).y, ox: (q.ho || q).x, oy: (q.ho || q).y })) }] : [];
@@ -2467,245 +2315,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         else if (s.k === 'ellipse') { const a = aw / 2, b = ah / 2; d = `M0 ${-b}C${a * Kp} ${-b} ${a} ${-b * Kp} ${a} 0C${a} ${b * Kp} ${a * Kp} ${b} 0 ${b}C${-a * Kp} ${b} ${-a} ${b * Kp} ${-a} 0C${-a} ${-b * Kp} ${-a * Kp} ${-b} 0 ${-b}Z`; }
         else if (s.k === 'heart') { const W2 = w / 2, H2 = h / 2; d = `M0 ${H2}C${-W2 * 1.3} ${-H2 * .05} ${-W2 * .9} ${-H2 * 1.15} 0 ${-H2 * .45}C${W2 * .9} ${-H2 * 1.15} ${W2 * 1.3} ${-H2 * .05} 0 ${H2}Z`; }   // 그리기와 같은 식 (vecSvg)
         else if (s.k === 'star' || s.k === 'poly') { const n = s.k === 'star' ? 10 : Math.max(3, s.n || 6), A = []; for (let i = 0; i < n; i++) { const rr = s.k === 'star' && i % 2 ? .45 : 1, a = -Math.PI / 2 + i * (s.k === 'star' ? Math.PI / 5 : 2 * Math.PI / n); A.push(`${Math.cos(a) * w / 2 * rr} ${Math.sin(a) * h / 2 * rr}`); } d = 'M' + A.join('L') + 'Z'; }
-        const sub = d && ppBridge.parseD(d); if (!sub) return [];
+        const sub = d && parseD(d); if (!sub) return [];
         const T = (x, y) => [cx + x * co - y * si, cy + x * si + y * co];
         return sub.map(q => ({ closed: q.closed, pts: q.pts.map(a => { const [x, y] = T(a.x, a.y), [ix, iy] = T(a.ix, a.iy), [ox, oy] = T(a.ox, a.oy); return { x, y, ix, iy, ox, oy }; }) }));
-    }
-    function brgShapes() {                                                     // 🗂️ 그림판 곡선 레이어 모양들 (위 레이어부터)
-        const KN = { path: '✒️ 펜', rect: '⬛ 네모', ellipse: '⚪ 원', heart: '💗 하트', star: '⭐ 별', poly: '⬢ 다각형', group: '📦 묶음' }, V = P.layers.filter(l => l.type === 'vec').reverse(), o = [];
-        V.forEach(L => (L.shapes || []).slice().reverse().forEach((s, i) => { const subs = vecSubs(s); if (subs.length) o.push({ name: `${KN[s.k] || s.k} ${(L.shapes.length - i)}${V.length > 1 ? ' · ' + L.name : ''}`, subs }); }));
-        return o;
-    }
-    function brgOpt(what, key, lb, V, cur, L, c) {
-        const W = P.W, H = P.H, nm = (L.type === 'css' ? (CB.DEF(c.t) || {}).n : (SB.BL[c.t] || SB.EL[c.t] || {}).n) || '', rs = x => x === 'W' ? W : x === 'H' ? H : x === 'M' ? Math.max(W, H) : x;
-        const RG = A => [rs(A[0]), rs(A[1]), A[2]], css = L.type === 'css', bx = L.box || { x: 0, y: 0, w: 1, h: 1 };
-        const box = { ox: bx.x * W, oy: bx.y * H, w: Math.max(1, bx.w * W), h: Math.max(1, bx.h * H) };
-        const cvb = $('ppCv'), BG = (ox, oy) => cvb ? { el: cvb, x: -ox, y: -oy, w: W, h: H } : null;   // 🖼 지금 그림을 흐리게 깔아요 (어디에 그릴지 보이게)
-        const pathO = (extra) => Object.assign({ kind: 'path', title: `${nm} · 모양 그리기`, sub: '그리거나 고르면 길 d 가 저절로 만들어져요', value: cur, shapes: brgShapes() }, extra);
-        if (what === 'path') {
-            if (css) return pathO({ tw: Math.round(box.w), th: Math.round(box.h), unit: `상자 ${Math.round(box.w)} × ${Math.round(box.h)} px`, map: { ox: box.ox, oy: box.oy }, bg: BG(box.ox, box.oy), note: key === 'd' && /움직일/.test(nm) ? '그린 길을 따라 상자가 움직여요 (시작 = 첫 점)' : '' });
-            if (/0~100/.test(lb)) return pathO({ tw: 100, th: 100, unit: /칸/.test(lb) ? '무늬 한 칸 = 0 ~ 100' : '모양 크기 = 0 ~ 100', map: 'fit', also: { sh: 'path' }, note: '가져온 모양은 칸에 꽉 맞춰요' });
-            if (/모양 자리/.test(lb)) return pathO({ tw: W, th: H, unit: '종이 크기', rel: true, note: '모양이 지금 자리에서 그린 길 모양대로 움직여요 (첫 점 = 지금 자리)' });
-            return pathO({ tw: W, th: H, unit: `종이 ${W} × ${H}`, bg: BG(0, 0) });
-        }
-        if (what === 'pts') {
-            if (css) return { kind: 'pts', title: `${nm} · 점 찍기`, value: cur, tw: 100, th: 100, unit: '상자 % (0 ~ 100)', closed: true, shapes: brgShapes(), map: { ox: box.ox, oy: box.oy, kx: 100 / box.w, ky: 100 / box.h } };
-            return { kind: 'pts', title: `${nm} · 점 찍기`, value: cur, tw: W, th: H, unit: `종이 ${W} × ${H}`, closed: c.t !== 'polyline', shapes: brgShapes(), bg: BG(0, 0) };
-        }
-        if (what === 'colors') return { kind: 'colors', title: `${nm} · 색 차례`, sub: '위에서부터 차례로 색이 바뀌어요', value: cur };
-        if (what === 'fvals') return { kind: 'nums', title: `${nm} · 값 차례`, sub: '위에서부터 차례로 값이 바뀌어요', value: cur, range: BRG_FV[V.at] || [0, 100, .1], min: 2, note: `${(SB.KO && SB.KO[V.at]) || V.at || ''} 값을 정해요` };
-        if (what === 'tab') return { kind: 'nums', title: `${nm} · 표 값`, sub: '어두운 곳 → 밝은 곳 차례 (0 = 없음 · 1 = 가득)', value: cur, range: [0, 1, .01], sep: ' ', min: 2, presets: [['😐 그대로', '0 1'], ['🔄 뒤집기', '1 0'], ['🎚 3단 포스터', '0 0.5 1'], ['🌗 대비 크게', '0 0 1 1'], ['☁️ 흐리게', '0.3 0.7']] };
-        if (what === 'kernel') return { kind: 'kernel', title: `${nm} · 3 × 3`, value: cur, note: '☁️ 부드럽게는 나누기(divisor)를 9 로 맞춰요' };
-        if (what === 'at') { const at = V.at;
-            if (at === 'fill' || at === 'stroke') return { kind: 'color', title: `${nm} · ${key === 'from' ? '처음' : key === 'to' && V.from == null ? '바꿀' : '끝'} 색`, value: cur };
-            if (at === 'visibility') return { kind: 'choice', title: `${nm} · 보이기`, value: cur, choices: [['visible', '👀 보이기'], ['hidden', '🙈 숨기기']] };
-            if (at === 'd') return pathO({ title: `${nm} · ${key === 'from' ? '처음' : '끝'} 모양`, tw: W, th: H, unit: `종이 ${W} × ${H}`, bg: BG(0, 0), note: '처음 · 끝 모양은 점 수와 곡선 · 직선 차례가 같아야 부드럽게 바뀌어요' });
-            if (at === 'points') return { kind: 'pts', title: `${nm} · ${key === 'from' ? '처음' : '끝'} 점`, value: String(cur || '').trim().split(/\s+/).map(p => p.split(',').map(Number)).filter(p => p.length === 2 && p.every(isFinite)), tw: W, th: H, unit: `종이 ${W} × ${H}`, closed: true, shapes: brgShapes(), str: true, note: '처음 · 끝 점 수가 같아야 바뀌어요' };
-            if (at === 'stroke-dasharray') return { kind: 'nums', title: `${nm} · 점선`, value: cur, sep: ' ', items: [{ lb: '선 길이', min: 0, max: 2000, step: 1 }, { lb: '빈칸', min: 0, max: 2000, step: 1 }] };
-            const R = RG(BRG_NUM[at] || [0, 100, 1]); return { kind: 'nums', title: `${nm} · ${key === 'from' ? '처음' : '끝'} 값`, value: cur, items: [{ lb: (SB.KO && SB.KO[at]) || at, min: R[0], max: R[1], step: R[2] }] }; }
-        if (what === 'tf') { const ty = V.ty, wh = key === 'from' ? '처음' : '끝';
-            if (ty === 'rotate') return { kind: 'rot', title: `${nm} · ${wh} 돌기`, value: cur, W, H };
-            if (ty === 'scale') return { kind: 'nums', title: `${nm} · ${wh} 크기`, value: cur, items: [{ lb: '크기', min: 0, max: 5, step: .05, def: 1, u: '배' }], note: '1 = 원래 크기' };
-            if (ty === 'translate') return { kind: 'nums', title: `${nm} · ${wh} 자리`, value: cur, sep: ' ', items: [{ lb: '옆으로', min: -W, max: W, step: 1 }, { lb: '아래로', min: -H, max: H, step: 1 }], note: '0 0 = 지금 자리' };
-            return { kind: 'nums', title: `${nm} · ${wh} 기울기`, value: cur, items: [{ lb: '기울기', min: -80, max: 80, step: 1, u: '°' }] }; }
-        return null;
-    }
-    async function brgOpen(b) {
-        const L = P.cur; if (!L || !window.ppBridge || (L.type !== 'css' && L.type !== 'svg')) return; if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
-        const [id, path] = b.dataset.brk.split('|'), c = (L.type === 'css' ? cbAll(L) : sbAll(L)).find(x => x.id === id); if (!c) return;
-        const key = path.split('.').pop(), V = CB.get(c, path.replace(/\.[^.]+$/, '')) || {}, o = brgOpt(b.dataset.brg, key, b.dataset.brl || '', V, CB.get(c, path), L, c); if (!o) return;
-        let r = await ppBridge.open(o); if (r == null || P.cur !== L) return;
-        if (o.str && Array.isArray(r)) r = r.map(p => p.join(',')).join(' ');      // svg points 글자 (x,y x,y …)
-        histSt(); CB.set(c, path, r); if (o.also) Object.entries(o.also).forEach(([k2, v2]) => CB.set(c, path.replace(/[^.]+$/, k2), v2));
-        L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon(); say('👣 칸에 넣었어요', 1400);
-    }
-    function cbFields(id, spec, obj, base) {
-        return spec.map(([key, lb, t, o]) => {
-            const k = `${id}|${base}.${key}`, v = obj[key], bt = brgBtn(key, lb, t, obj, k);   // 👣 징검다리 단추 (js/ppbridge.js)
-            if (t === 'stops') { const mx = v.u === '%' ? 100 : v.u === 'deg' ? 360 : 200;
-                return `<div class="pp-cf"><label>${lb} <small>차례대로 · 자리 단위</small> <select data-cf="${k}.u" class="un">${o.map(u => `<option value="${u}"${u === v.u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
-                    ${v.s.map((s, i) => `<div class="pp-stp"><b>${i + 1}</b><input type="color" data-cf="${k}.s.${i}.c.c" value="${s.c.c}" aria-label="색 ${i + 1}"><span class="al">진하기</span><input type="range" class="sm" data-cf="${k}.s.${i}.c.a" min="0" max="100" value="${s.c.a}" aria-label="진하기 ${i + 1}"><button type="button" class="x" data-cbrm="${k}.s.${i}" aria-label="색 ${i + 1} 빼기"${v.s.length > 1 ? '' : ' disabled'}>✕</button></div>
-                    <div class="pp-stp in"><span class="al">자리</span>${cbRng(`${k}.s.${i}.p`, s.p, 0, mx, 1, v.u)}</div>`).join('')}
-                    <button type="button" class="pp-plus" data-cbst="${k}.s">＋ 색 더하기</button></div>`; }
-            if (t === 'kf') return `<div class="pp-cf"><label>${lb} <small>% 자리마다 무엇을 얼마나</small></label>${v.map((f, i) => { const K = CB.KP[f.p] || CB.KP.rotate, kk = `${k}.${i}`;
-                    const vin = K[0] === 'col' ? `<input type="color" data-cf="${kk}.v.c" value="${f.v.c}"><input type="range" class="sm" data-cf="${kk}.v.a" min="0" max="100" value="${f.v.a}" aria-label="진하기">` : K[0] === 'ang' ? cbRng(`${kk}.v`, f.v, -360, 360, 1, '°') : K[0] === 'px' ? cbRng(`${kk}.v`, f.v, -200, 200, 1, 'px') : K[0] === 'pct' ? cbRng(`${kk}.v`, f.v, 0, 100, 1, '%') : cbRng(`${kk}.v`, f.v, 0, 3, .01);
-                    return `<div class="pp-stp"><b>${i + 1}</b><select data-cf="${kk}.p" data-kfp="1" aria-label="무엇을">${Object.keys(CB.KP).map(x => `<option value="${x}"${x === f.p ? ' selected' : ''}>${esc(CB.KO[x] || x)}</option>`).join('')}</select><select data-cf="${kk}.e" aria-label="이 장면부터 빠르기">${['', 'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'cubic-bezier(.68,-0.6,.32,1.6)', 'steps(2)'].map(x => `<option value="${x}"${x === (f.e || '') ? ' selected' : ''}>${x ? esc(CB.KO[x] || x) : '빠르기 그대로'}</option>`).join('')}</select><button type="button" class="x" data-cbrm="${kk}" aria-label="장면 빼기"${v.length > 1 ? '' : ' disabled'}>✕</button></div>
-                        <div class="pp-stp in"><span class="al">때</span>${cbRng(`${kk}.at`, f.at, 0, 100, 1, '%')}</div><div class="pp-stp in"><span class="al">값</span>${vin}</div>`; }).join('')}<button type="button" class="pp-plus" data-cbst="${k}">＋ 장면 더하기</button></div>`;
-            if (t === 'pts') return `<div class="pp-cf"><label>${lb} <small>${o ? '가로 · 세로' : '가로 % · 세로 %'}</small>${bt}</label>${v.map((p, i) => `<div class="pp-stp"><b>${i + 1}</b>${cbRng(`${k}.${i}.0`, p[0], 0, o ? o[0] : 100, 1)}${cbRng(`${k}.${i}.1`, p[1], 0, o ? o[1] : 100, 1)}<button type="button" class="x" data-cbrm="${k}.${i}" aria-label="점 빼기"${v.length > 3 ? '' : ' disabled'}>✕</button></div>`).join('')}<button type="button" class="pp-plus" data-cbpt="${k}">＋ 점 더하기</button></div>`;
-            return bt ? cbIn(k, t, v, o, lb).replace(/<\/div><\/div>$/, bt + '</div></div>') : cbIn(k, t, v, o, lb);
-        }).join('');
-    }
-    function cbCard(c, i, n) {
-        const D = CB.DEF(c.t), open = P.cbOpen === c.id, lay = (P.cbLay || []).includes(c.id) || c.t === 'url';
-        const body = open ? `<div class="pp-cbf">${cbFields(c.id, D.f, c.v, 'v')}${c.L ? `<details class="pp-in"${lay ? ' open' : ''}><summary data-cblay="${c.id}">🧭 놓는 방법 · 크기 · 자리 · 반복</summary>${cbFields(c.id, CB.LAYER, c.L, 'L')}</details>` : ''}</div>` : '';
-        return `<div class="pp-cbk${c.on ? '' : ' off'}${open ? ' open' : ''}"><div class="pp-cbh"><button type="button" class="nm" data-cbo="${c.id}"><span>${D.e} ${esc(D.n)}</span><small>${esc(CB.OFF(c.t))}</small></button><button type="button" data-cba="on" data-i="${c.id}" title="켜기 · 끄기">${c.on ? '👁' : '◌'}</button><button type="button" data-cba="up" data-i="${c.id}" title="앞으로"${i ? '' : ' disabled'}>▲</button><button type="button" data-cba="down" data-i="${c.id}" title="뒤로"${i < n - 1 ? '' : ' disabled'}>▼</button><button type="button" data-cba="dup" data-i="${c.id}" title="복제">⧉</button><button type="button" data-cba="del" data-i="${c.id}" title="빼기">✕</button></div>${body}</div>`;
-    }
-    function cbPanel(L) {
-        const bx = L.box, pc = v => Math.round(v * 100), sl2 = (k, n, v, min, max) => `<label class="pp-sl">${n}<input type="range" data-cbx="${k}" min="${min}" max="${max}" value="${pc(v)}"><b>${pc(v)}%</b></label>`;
-        /* ➕ 빈 종이부터 쌓기 (도련 11-24 · 1445 '필요한 것만 추가') : 처음 = 📐 상자 하나 · 🔤 글자 · 🌳 상자 나무 · ✨ 부분은 ＋ 로 꺼내요 (안에 든 게 있으면 늘 보여요) · ✕ = 다시 숨기기 (든 게 있으면 묻고 비워요) */
-        const sh = cbShow(L), showText = !!L.text || sh.has('text'), showTree = !!(L.kids || []).length || sh.has('tree');
-        if (!showTree) P.cbNode = 'root';
-        let h = `<details class="pp-cbfold"${P.cbBox ? ' open' : ''}><summary data-cbfold="1">📐 상자<em>${pc(bx.w)} × ${pc(bx.h)}%</em></summary><div class="pp-cbbox">${sl2('x', '가로 자리', bx.x, -50, 100)}${sl2('y', '세로 자리', bx.y, -50, 100)}${sl2('w', '폭', bx.w, 2, 150)}${sl2('h', '높이', bx.h, 2, 150)}
-            <div class="r"><span>상자</span><div><button type="button" data-cbq="full">⬛ 종이 가득</button><button type="button" data-cbq="center">⊙ 가운데로</button></div></div></div></details>`;
-        if (showText) h += `<div class="pp-cbsec"><b>🔤 글자<span class="x" data-cbhide="text" title="숨기기">✕</span></b><textarea data-cbtext="1" rows="2">${esc(L.text || '')}</textarea></div>`;
-        const nd = cbNode(L), sel = nd ? nd.id : 'root', sameN = nd ? nd.name : null;
-        const row = (n, d) => `<button type="button" data-cbnode="${n.id}" class="${n.id === sel ? 'on' : ''}${sameN && n.id !== sel && n.name === sameN ? ' same' : ''}" style="padding-left:${8 + d * 16}px"><span>${n.kids.length ? '📦' : '▫️'} ${esc(String(n.text || '').slice(0, 8))}</span><code>.${esc(n.name)}</code></button>` + n.kids.map(k => row(k, d + 1)).join('');
-        if (showTree) h += `<div class="pp-cbtree"><b>🌳 상자 나무<span class="x" data-cbhide="tree" title="숨기기">✕</span></b><button type="button" data-cbnode="root" class="${sel === 'root' ? 'on' : ''}"><span>▣ 맨 위 상자</span><code>.내-디자인</code></button>${(L.kids || []).map(n => row(n, 1)).join('')}
-            <div class="pp-cbtb"><button type="button" data-cbt="in">＋ 안에 상자</button><button type="button" data-cbt="sib">＋ 옆에 상자</button><button type="button" data-cbt="up" title="앞 차례로">▲</button><button type="button" data-cbt="down" title="뒤 차례로">▼</button><button type="button" data-cbt="del" title="이 상자 빼기">🗑</button></div>
-            ${nd ? `<label class="pp-cbt">이름 (class) · 같은 이름이면 기능을 같이 써요<input type="text" class="tx" data-cbnm="1" value="${esc(nd.name)}"></label><label class="pp-cbt">이 상자 안 글자<textarea data-cbntext="1" rows="1" placeholder="글자 · 이모지">${esc(nd.text || '')}</textarea></label>` : ''}</div>`;
-        const PO = cbParts(L), PN = Object.fromEntries(CB_PART.map(x => [x[0], x[1]]));
-        const partOn = k => k === 'blocks' || !!(PO[k] || []).length || sh.has(k) || P.cbPart === k;
-        if (!partOn(P.cbPart || 'blocks')) P.cbPart = 'blocks';
-        const A = cbPart(L), cur = P.cbPart || 'blocks', PS = CB_PART.filter(([k]) => partOn(k));
-        if (PS.length > 1) h += `<div class="pp-cbparts"><b>고른 상자의 부분</b>${PS.map(([k, n, o]) => `<button type="button" data-cbpart="${k}" class="${cur === k ? 'on' : ''}${(PO[k] || []).length ? '' : ' empty'}"><span>${n}</span><small>${o}</small><i>${(PO[k] || []).length ? '기능 ' + PO[k].length : ''}</i>${k === 'blocks' ? '' : `<span class="x" data-cbhide="${k}" title="숨기기">✕</span>`}</button>`).join('')}</div>`;
-        if (PS.length > 1 && A.length) h += `<h4>🧩 ${PN[cur]} 기능 (${A.length})</h4>`;
-        h += A.map((c, i) => cbCard(c, i, A.length)).join('');
-        const add = (showText ? [] : ['<button type="button" data-cbshow="text">＋ 글자</button>']).concat(showTree ? [] : ['<button type="button" data-cbt="in">＋ 안에 상자</button>'])
-            .concat([['pb', '장식 1'], ['pa', '장식 2'], ['pfl', '첫 글자'], ['pfn', '첫 줄']].filter(([k]) => !partOn(k)).map(([k, n]) => `<button type="button" data-cbpart="${k}">＋ ${n}</button>`));
-        if (add.length) h += `<div class="pp-cbadd">${add.join('')}</div>`;
-        h += `<div class="r"><span>코드</span><div><button type="button" data-cbq="code" class="${P.cbCode ? 'on' : ''}">👩‍💻 ${P.cbCode ? '코드 숨기기' : '진짜 CSS 코드 보기'}</button></div></div>${P.cbCode ? `<pre class="pp-cbcode">${esc(CB.cssText(L))}</pre>` : ''}<input type="file" accept="image/*" id="ppCbFile" hidden>`;
-        return h;
-    }
-    async function cbHide(L, k) {                                             // ✕ 꺼낸 칸 숨기기 (든 게 있으면 묻고 비워요 · 되돌리기 됨)
-        if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
-        const PO = cbParts(L), n = k === 'text' ? (L.text ? 1 : 0) : k === 'tree' ? (L.kids || []).length : (PO[k] || []).length;
-        if (n && !(await showAsk(k === 'text' ? '🔤 쓴 글자를 지울까요?' : k === 'tree' ? `🌳 안에 넣은 상자 ${n}개를 뺄까요?` : `✨ 이 부분의 기능 ${n}개를 뺄까요?`, '🗑 빼기', '그대로'))) return;   // 버튼 글자 (1446 · 빈 버튼이었어요)
-        if (n) { histSt(); if (k === 'text') L.text = ''; else if (k === 'tree') { L.kids = []; cbGc(L); P.cbNode = 'root'; } else PO[k].length = 0; L.dirtyV = true; P.dirty = true; renderAll(); paintLayers(); }
-        cbShow(L).delete(k); if (P.cbPart === k) P.cbPart = 'blocks'; P.cbOpen = null; paintProps(); drawOv();
-    }
-    function cbProp(e, L) {                                                     // true = 블록 칸에서 처리했어요
-        const t = e.target, Cof = id => cbAll(L).find(c => c.id === id), code = () => { if (P.cbCode) { const c = $('ppProp').querySelector('.pp-cbcode'); if (c) c.textContent = CB.cssText(L); } };
-        if (t.id === 'ppCbFile') { if (e.type !== 'input') return true; const f = t.files && t.files[0]; t.value = ''; if (f) cbImg(L, f); return true; }
-        if (e.type === 'input') {
-            if (L.lock) { say('🔒 잠긴 레이어예요'); paintProps(); return true; }
-            if (t.dataset.cbly) { if (t.value) lyPick(t, L, cbAll(L)); return true; }
-            const now = Date.now(), hist = () => { if (now - propH > 800) histSt(); propH = now; };
-            if (t.dataset.cbx) { hist(); L.box[t.dataset.cbx] = +t.value / 100; t.nextElementSibling.textContent = t.value + '%'; L.dirtyV = true; P.dirty = true; renderAll(); return true; }
-            if (t.dataset.cbtext) { hist(); L.text = t.value; L.dirtyV = true; P.dirty = true; renderAll(); code(); return true; }
-            if (t.dataset.cbntext) { hist(); const n = cbNode(L); if (n) n.text = t.value; L.dirtyV = true; P.dirty = true; renderAll(); code(); return true; }
-            if (t.dataset.cbnm) { hist(); cbRename(L, t.value); L.dirtyV = true; P.dirty = true; renderAll(); code(); const tr = $('ppProp').querySelector('.pp-cbtree'); if (tr) { clearTimeout(P.cbNmT); P.cbNmT = setTimeout(() => { const a = document.activeElement, keep = a && a.dataset && a.dataset.cbnm; paintProps(); if (keep) { const i = $('ppProp').querySelector('[data-cbnm]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }, 500); } return true; }
-            if (t.dataset.cf) { const [id, path] = t.dataset.cf.split('|'), c = Cof(id); if (!c) return true; hist();
-                const v = t.type === 'checkbox' ? t.checked : (t.type === 'range' || t.type === 'number') ? (isFinite(+t.value) ? +t.value : 0) : t.value;
-                CB.set(c, path, v); $('ppProp').querySelectorAll(`[data-cf="${t.dataset.cf}"]`).forEach(o => { if (o !== t) o.value = t.value; });
-                if (t.dataset.kfp) { const K = CB.KP[v]; CB.set(c, path.replace(/\.p$/, '.v'), CB.clone(K[3])); paintProps(); }
-                L.dirtyV = true; P.dirty = true; renderAll(); thumbsSoon(); code();
-                if (t.tagName === 'SELECT' && /\.u$/.test(path)) paintProps();
-                return true; }
-            return false;
-        }
-        if (e.type !== 'click') return false;
-        const sm = t.closest('summary');                                       // 접기 · 펴기 = 기억 (다시 그려도 그대로)
-        if (sm && sm.dataset.cbfold) { P.cbBox = !sm.parentElement.open; return true; }
-        if (sm && sm.dataset.cblay) { const id = sm.dataset.cblay, A = P.cbLay = P.cbLay || []; if (sm.parentElement.open) { const i = A.indexOf(id); if (i >= 0) A.splice(i, 1); } else A.push(id); return true; }
-        const hd = t.closest('[data-cbhide]');
-        if (hd) { cbHide(L, hd.dataset.cbhide); return true; }
-        const b = t.closest('button'); if (!b) return false; const ds = b.dataset;
-        if (ds.cbshow) { cbShow(L).add(ds.cbshow); paintProps(); const ta = $('ppProp').querySelector('[data-cbtext]'); if (ta && ds.cbshow === 'text') ta.focus(); return true; }
-        if (ds.cbo) { P.cbOpen = P.cbOpen === ds.cbo ? null : ds.cbo; paintProps(); return true; }
-        if (ds.cbpart) { P.cbPart = ds.cbpart; if (ds.cbpart !== 'blocks') cbShow(L).add(ds.cbpart); paintProps(); drawOv(); return true; }
-        if (ds.cbnode) { P.cbNode = ds.cbnode; P.cbPart = 'blocks'; P.cbOpen = null; paintProps(); drawOv(); return true; }
-        if (ds.cbt) { if (L.lock) { say('🔒 잠긴 레이어예요'); return true; } histSt(); cbTreeAct(L, ds.cbt); L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); drawOv(); return true; }
-        if (ds.cbq === 'code') { P.cbCode = !P.cbCode; paintProps(); return true; }
-        if (L.lock && (ds.cbq || ds.cba || ds.cbimg || ds.cbst || ds.cbrm || ds.cbpt)) { say('🔒 잠긴 레이어예요'); return true; }
-        if (ds.cbq === 'full' || ds.cbq === 'center') { histSt(); if (ds.cbq === 'full') L.box = { x: 0, y: 0, w: 1, h: 1 }; else { L.box.x = (1 - L.box.w) / 2; L.box.y = (1 - L.box.h) / 2; } }
-        else if (ds.cba) { const A = cbPart(L), i = A.findIndex(c => c.id === ds.i); if (i < 0) return true; histSt();
-            if (ds.cba === 'on') A[i].on = !A[i].on; if (ds.cba === 'up' && i > 0) [A[i - 1], A[i]] = [A[i], A[i - 1]]; if (ds.cba === 'down' && i < A.length - 1) [A[i + 1], A[i]] = [A[i], A[i + 1]];
-            if (ds.cba === 'dup') { const N = CB.clone(A[i]); N.id = CB.fresh('opacity').id; A.splice(i, 0, N); P.cbOpen = N.id; }
-            if (ds.cba === 'del') A.splice(i, 1); }
-        else if (ds.cbst || ds.cbrm || ds.cbpt) { const [id, path] = (ds.cbst || ds.cbrm || ds.cbpt).split('|'), c = Cof(id); if (!c) return true; histSt();
-            if (ds.cbst) { const s = CB.get(c, path); s.push(CB.clone(s[s.length - 1])); }
-            if (ds.cbpt) CB.get(c, path).push([50, 50]);
-            if (ds.cbrm) { const ps = path.split('.'), j = +ps.pop(); CB.get(c, ps.join('.')).splice(j, 1); } }
-        else if (ds.cbimg) { P.cbImgFor = ds.cbimg; const f = $('ppCbFile'); if (f) f.click(); return true; }
-        else return false;
-        L.dirtyV = true; P.dirty = true; renderAll(); paintLayers(); paintProps(); return true;
-    }
-    /* ================= 🌀 svg 블록 레이어 (도련 11-18 · 1296 · js/svgblocks.js) : 왼쪽 = ⬛ 모양 넣기 + 블록 상자 (svg 공식 기능) · 오른쪽 = 모양 목록 · 고른 모양의 블록 · 👩‍💻 svg 코드 ================= */
-    const sbAll = L => [].concat(L.els || [], ...(L.els || []).map(e => e.b || []));
-    const sbEl = L => (L.els || []).find(e => e.id === P.sbSel);
-    function sbTools() {
-        $('ppToolT').innerHTML = '🌀 SVG 기능 상자<em>모양을 넣고 · 고른 모양에 붙여요</em>';
-        const tile = (a, e, n, tt, q) => `<button type="button" ${a} data-q="${esc(q.toLowerCase())}" title="${esc(tt)}">${e}<small>${esc(n)}</small></button>`;
-        $('ppTools').innerHTML = KIND_TIP() + `<div class="pp-cbg"><b>⬛ 모양 넣기<em>SVG 요소</em></b><div class="pp-cbs">${Object.keys(SB.EL).map(k => tile(`data-sbel="${k}"`, SB.EL[k].e, SB.EL[k].n, 'SVG 공식 요소 : <' + k + '>', SB.EL[k].n + ' ' + k)).join('')}</div></div>`
-            + SB.GROUPS.filter(([g, ks]) => ks.length).map(([g, ks]) => `<div class="pp-cbg"><b>${g}</b><div class="pp-cbs">${ks.map(k => tile(`data-sbb="${k}"`, SB.BL[k].e, SB.BL[k].n, 'SVG 공식 기능 : ' + SB.BL[k].o, SB.BL[k].n + ' ' + SB.BL[k].o)).join('')}</div></div>`).join('');
-        $('ppOpt').innerHTML = '<p class="pp-hint">⬛ 모양을 넣고 → 오른쪽에서 모양을 골라 → 기능을 붙여요<br>✋ 종이 위를 끌면 고른 모양이 옮겨져요<br>🪄 필터는 위에서부터 차례로 · 1번 결과 · 2번 결과 … 를 이어 써요</p>';
-    }
-    function sbLayer() { if (P.cur && P.cur.type === 'svg') return P.cur; const L = addLayer('svg', lyName('svg')); P.cur = L; return L; }
-    function sbAddEl(t) {
-        const el = SB.freshEl(t, P.W, P.H); if (!el) return; commitFloat(); penEnd();
-        if (P.cur && P.cur.type === 'svg' && P.cur.lock) { say('🔒 잠긴 레이어예요'); return; }
-        histSt(); const L = sbLayer(); if (t === 'use') { const o = L.els[0]; if (o) el.v.ref = o.id; else { say('🪞 먼저 찍을 모양을 넣어요'); return; } }
-        L.els.unshift(el); P.sbSel = el.id; P.sbOpen = null; P.rTab = 'bk'; L.dirtyV = true; P.dirty = true;
-        if (t === 'image' && !P.tour) setTimeout(() => { P.cbImgFor = el.id; const f = $('ppCbFile'); if (f) f.click(); }, 60);
-        renderAll(); paintLayers(); paintProps(); sbTools();
-    }
-    function sbAddB(t) {
-        const L = P.cur && P.cur.type === 'svg' ? P.cur : null, el = L && sbEl(L); if (!el) { say('⬛ 먼저 모양을 넣거나 오른쪽에서 골라요'); return; } if (L.lock) { say('🔒 잠긴 레이어예요'); return; }
-        const B = SB.freshB(t, P.W, P.H); if (!B) return; histSt();
-        if (SB.BL[t].fx) { let at = 0; el.b.forEach((x, i) => { if (SB.BL[x.t].fx) at = i + 1; }); if (!at) at = el.b.length; el.b.splice(at, 0, B); } else el.b.unshift(B);
-        P.sbOpen = B.id; L.dirtyV = true; P.dirty = true;
-        if (t === 'feImage' && !P.tour) setTimeout(() => { P.cbImgFor = B.id; const f = $('ppCbFile'); if (f) f.click(); }, 60);
-        renderAll(); paintProps();
-    }
-    function sbSpec(spec, ins, els, ans) {                                     // 범위 W · H · 필터 입력 · use 대상 · 앞 움직임
-        const R = x => x === 'W' ? P.W : x === 'H' ? P.H : x === '-W' ? -P.W : x === '-H' ? -P.H : x;
-        return spec.map(([k, lb, t, o]) => [k, lb, t, o === 'IN' ? ins : o === 'ELS' ? (els || ['']) : o === 'ANS' ? (ans || ['']) : Array.isArray(o) ? o.map(R) : o]);
-    }
-    function sbPanel(L) {
-        const E = L.els, sel = sbEl(L) || E[0]; if (sel) P.sbSel = sel.id;
-        P.kox = Object.assign({}, SB.KO, { '': '없음' }); E.forEach((e, i) => { P.kox[e.id] = `${SB.EL[e.t].e} ${SB.EL[e.t].n} (${i + 1}번째)`; });
-        const ANS = [''].concat(...E.map((e, i) => (e.b || []).filter(B => SB.BL[B.t] && ['animate', 'animateTransform', 'animateMotion', 'set'].includes(B.t)).map(B => { P.kox[B.id] = `${i + 1}번째 ${SB.EL[e.t].n} · ${SB.BL[B.t].n}`; return B.id; })));
-        const ctl = (k, id, i, n, on, eid) => `<button type="button" data-sba="on" data-k="${k}" data-i="${id}" data-e="${eid || ''}" title="켜기 · 끄기">${on ? '👁' : '◌'}</button><button type="button" data-sba="up" data-k="${k}" data-i="${id}" data-e="${eid || ''}" title="앞으로"${i ? '' : ' disabled'}>▲</button><button type="button" data-sba="down" data-k="${k}" data-i="${id}" data-e="${eid || ''}" title="뒤로"${i < n - 1 ? '' : ' disabled'}>▼</button><button type="button" data-sba="dup" data-k="${k}" data-i="${id}" data-e="${eid || ''}" title="복제">⧉</button><button type="button" data-sba="del" data-k="${k}" data-i="${id}" data-e="${eid || ''}" title="빼기">✕</button>`;
-        let h = `<h4>⬛ 모양 (${E.length})<em>위가 앞 · 눌러서 고르기</em></h4>`;
-        if (!E.length) h += '<p class="pp-hint">왼쪽 ⬛ 모양 넣기에서 모양을 눌러 보세요</p>';
-        h += E.map((e, i) => { const D = SB.EL[e.t], on = e.id === P.sbSel; let fx = 0;
-            const blocks = on ? e.b.map((B, j) => { const BD = SB.BL[B.t], ins = ['prev', 'SourceGraphic', 'SourceAlpha'].concat(e.b.slice(0, j).filter(x => SB.BL[x.t].fx).map((x, q) => 'r' + (q + 1))), num = BD.fx ? ++fx : 0, op = P.sbOpen === B.id;
-                return `<div class="pp-cbk sb${B.on ? '' : ' off'}${op ? ' open' : ''}${BD.fx ? ' fx' : ''}"><div class="pp-cbh">${num ? `<em class="pp-no">${num}</em>` : ''}<button type="button" class="nm" data-sbo="${B.id}"><span>${BD.e} ${esc(BD.n)}</span><small>${esc(BD.o)}</small></button>${ctl('b', B.id, j, e.b.length, B.on, e.id)}</div>${op ? `<div class="pp-cbf">${BD.f.length ? cbFields(B.id, sbSpec(BD.f, ins, [''].concat(E.filter(x => x.id !== e.id).map(x => x.id)), ANS.filter(x => x !== B.id)), B.v, 'v') : '<p class="pp-hint">칸 없음 · 켜 두면 돼요</p>'}</div>` : ''}</div>`; }).join('') : '';
-            return `<div class="pp-cbk sbe${e.on ? '' : ' off'}${on ? ' open picked' : ''}"><div class="pp-cbh"><button type="button" class="nm" data-sbsel="${e.id}"><span>${D.e} ${esc(D.n)}</span><small>&lt;${e.t}&gt;${on ? '' : ' · 기능 ' + e.b.length}</small></button>${ctl('e', e.id, i, E.length, e.on)}</div>
-                ${on ? `<div class="pp-cbf">${cbFields(e.id, sbSpec(D.f, [], [''].concat(E.filter(x => x.id !== e.id).map(x => x.id)), ), e.v, 'v')}<details class="pp-in"><summary>✋ 끌어 옮긴 만큼 (translate)</summary>${cbFields(e.id, sbSpec([['x', '가로', 'num', ['-W', 'W', 1]], ['y', '세로', 'num', ['-H', 'H', 1]]]), e.mv, 'mv')}</details>
-                    <div class="pp-sbbl">${blocks || '<p class="pp-hint">왼쪽 기능 상자에서 기능을 눌러 이 모양에 붙여요</p>'}</div></div>` : ''}</div>`; }).join('');
-        h += `<div class="r"><span>코드</span><div><button type="button" data-sbq="code" class="${P.sbCode ? 'on' : ''}">👩‍💻 ${P.sbCode ? '코드 숨기기' : '진짜 SVG 코드 보기'}</button></div></div>${P.sbCode ? `<pre class="pp-cbcode">${esc(SB.svgText(L, P.W, P.H))}</pre>` : ''}<input type="file" accept="image/*" id="ppCbFile" hidden>`;
-        P.kox = null; return h;
-    }
-    function sbProp(e, L) {
-        const t = e.target, find = id => sbAll(L).find(c => c.id === id), code = () => { if (P.sbCode) { const c = $('ppProp').querySelector('.pp-cbcode'); if (c) c.textContent = SB.svgText(L, P.W, P.H); } };
-        if (t.id === 'ppCbFile') { if (e.type !== 'input') return true; const f = t.files && t.files[0]; t.value = ''; if (f) cbImg(L, f); return true; }
-        if (e.type === 'input') {
-            if (t.dataset.cbly) { if (!L.lock && t.value) lyPick(t, L, sbAll(L)); return true; }
-            if (!t.dataset.cf) return false; if (L.lock) { say('🔒 잠긴 레이어예요'); paintProps(); return true; }
-            const now = Date.now(); if (now - propH > 800) histSt(); propH = now;
-            const [id, path] = t.dataset.cf.split('|'), c = find(id); if (!c) return true;
-            const v = t.type === 'checkbox' ? t.checked : (t.type === 'range' || t.type === 'number') ? (isFinite(+t.value) ? +t.value : 0) : t.value;
-            CB.set(c, path, v); $('ppProp').querySelectorAll(`[data-cf="${t.dataset.cf}"]`).forEach(o => { if (o !== t) o.value = t.value; });
-            L.dirtyV = true; P.dirty = true; renderAll(); thumbsSoon(); code(); return true;
-        }
-        if (e.type !== 'click') return false;
-        const b = t.closest('button'); if (!b) return false; const ds = b.dataset;
-        if (ds.sbsel) { P.sbSel = ds.sbsel; P.sbOpen = null; paintProps(); return true; }
-        if (ds.sbo) { P.sbOpen = P.sbOpen === ds.sbo ? null : ds.sbo; paintProps(); return true; }
-        if (ds.sbq === 'code') { P.sbCode = !P.sbCode; paintProps(); return true; }
-        if (L.lock && (ds.sba || ds.cbst || ds.cbrm || ds.cbpt || ds.cbimg)) { say('🔒 잠긴 레이어예요'); return true; }
-        if (ds.sba) { histSt(); const A = ds.k === 'e' ? L.els : (L.els.find(x => x.id === ds.e) || { b: [] }).b, i = A.findIndex(x => x.id === ds.i); if (i < 0) return true;
-            if (ds.sba === 'on') A[i].on = !A[i].on; if (ds.sba === 'up' && i > 0) [A[i - 1], A[i]] = [A[i], A[i - 1]]; if (ds.sba === 'down' && i < A.length - 1) [A[i + 1], A[i]] = [A[i], A[i + 1]];
-            if (ds.sba === 'dup') { const N = SB.clone(A[i]); N.id = SB.freshB('fill').id; if (N.b) N.b.forEach(x => { x.id = SB.freshB('fill').id; }); A.splice(i, 0, N); if (ds.k === 'e') P.sbSel = N.id; else P.sbOpen = N.id; }
-            if (ds.sba === 'del') { A.splice(i, 1); if (ds.k === 'e') L.els.forEach(x => { if (x.t === 'use' && x.v.ref === ds.i) x.v.ref = ''; }); } }
-        else if (ds.cbst || ds.cbrm || ds.cbpt) { const [id, path] = (ds.cbst || ds.cbrm || ds.cbpt).split('|'), c = find(id); if (!c) return true; histSt();
-            if (ds.cbst) { const s = CB.get(c, path); s.push(CB.clone(s[s.length - 1])); }
-            if (ds.cbpt) CB.get(c, path).push([Math.round(P.W / 2), Math.round(P.H / 2)]);
-            if (ds.cbrm) { const ps = path.split('.'), j = +ps.pop(); CB.get(c, ps.join('.')).splice(j, 1); } }
-        else if (ds.cbimg) { P.cbImgFor = ds.cbimg; const f = $('ppCbFile'); if (f) f.click(); return true; }
-        else return false;
-        L.dirtyV = true; P.dirty = true; renderAll(); paintLayers(); paintProps(); return true;
-    }
-    function cbImg(L, f) {                                                      // 🖼️ 그림 깔기 url() : 긴 쪽 1600px 까지 줄여 블록 안에 (임시보관에도 같이)
-        const u = URL.createObjectURL(f), im = new Image();
-        im.onload = () => {
-            URL.revokeObjectURL(u); const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = mkCv(Math.round(im.width * k), Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            const src = /png|gif|webp|svg/.test(f.type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .9);
-            const all = L.type === 'svg' ? sbAll(L) : cbAll(L), B = all.find(x => x.id === P.cbImgFor) || all.find(x => /url$/.test(x.t) && !x.v.src); P.cbImgFor = null;
-            if (!B) return; histSt(); B.v.src = src; L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); thumbsSoon();
-        };
-        im.onerror = () => { URL.revokeObjectURL(u); say('그림을 열 수 없어요'); }; im.src = u;
     }
     /* ---------- 📎 사진 ---------- */
     function addPhoto(f) {
@@ -2856,7 +2468,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* 🎬 조각도 움직이는 동안 닿는 곳까지 (도련 12-21 · 씰은 재고 있었는데 조각만 가운데 장면으로 칸을 정해서 밖으로 나가면 잘렸어요) : 칸 (vb) · 크기 (wh) · 그림 (cv) 을 같이 넓혀요 */
     async function pieceGrow(one) {
         const pad = SEAL_R + 2, v = one.vb; let a = [v[0] + pad, v[1] + pad, v[0] + v[2] - pad, v[1] + v[3] - pad], up = false;
-        for (const l of P.layers) { if (!l.vis) continue; const m = l.type === 'mo' || envOn(l) ? await moRect(l) : l.type === 'css' || l.type === 'svg' ? await animBox(l) : null; if (!m) continue; const b = [Math.min(a[0], m[0]), Math.min(a[1], m[1]), Math.max(a[2], m[2]), Math.max(a[3], m[3])].map((q, i) => i < 2 ? Math.floor(q) : Math.ceil(q)); if (b.some((q, i) => Math.abs(q - a[i]) > .5)) { a = b; up = true; } }
+        for (const l of P.layers) { if (!l.vis) continue; const m = l.type === 'mo' || envOn(l) ? await moRect(l) : null; if (!m) continue; const b = [Math.min(a[0], m[0]), Math.min(a[1], m[1]), Math.max(a[2], m[2]), Math.max(a[3], m[3])].map((q, i) => i < 2 ? Math.floor(q) : Math.ceil(q)); if (b.some((q, i) => Math.abs(q - a[i]) > .5)) { a = b; up = true; } }
         if (!up) return; const n = [a[0] - pad, a[1] - pad, a[2] - a[0] + pad * 2, a[3] - a[1] + pad * 2], k = one.cv.width / v[2], c = mkCv(Math.max(1, Math.round(n[2] * k)), Math.max(1, Math.round(n[3] * k)));
         c.getContext('2d').drawImage(one.cv, (v[0] - n[0]) * k, (v[1] - n[1]) * k); one.vb = n; one.cv = c; one.wh = [c.width, c.height];
     }
@@ -2886,24 +2498,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > th) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         return x1 < 0 ? null : [x0, y0, Math.min(W, x1 + 2), Math.min(H, y1 + 2)];
     }
-    async function animBox(L) {                                                // 🎬 움직이는 동안 닿는 곳 (svg 로 한 번 그려 10초를 0.25초마다 재요 · 1324 · 비눗방울이 칸 밖으로 나가지 않게)
-        if (!window.SB || !window.CB) return null;
-        const D = { defs: [], anim: false, heavy: false, part: false }, K = []; let s = ''; try { s = await layerSvg(L, D, K); } catch (e) { return null; } if (!D.anim || !s) return null;
-        const W = P.W, H = P.H, host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
-        host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0">${K.length ? `<style>${K.join('')}</style>` : ''}<defs>${D.defs.join('')}</defs><g>${s}</g></svg>`;
-        document.body.appendChild(host); let box = null;
-        try {
-            const sv = host.firstChild, SV = [...host.querySelectorAll('svg')]; SV.forEach(x => { try { x.pauseAnimations(); } catch (e) { } });   // 안에 든 svg 도 따로 시간을 가져요
-            const A = sv.getAnimations ? sv.getAnimations({ subtree: true }) : []; A.forEach(a => { try { a.pause(); } catch (e) { } });
-            const G = sv.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,text,image'), o = sv.getBoundingClientRect(), kx = W / (o.width || W), ky = H / (o.height || H);
-            for (let t = 0; t <= 10; t += .25) {
-                SV.forEach(x => { try { x.setCurrentTime(t); } catch (e) { } }); A.forEach(a => { try { a.currentTime = t * 1000; } catch (e) { } });
-                G.forEach(g => { if (g.closest('defs,clipPath,mask,pattern,marker,symbol')) return; const r = g.getBoundingClientRect(); if (!r.width && !r.height) return; const q = [(r.left - o.left) * kx, (r.top - o.top) * ky, (r.right - o.left) * kx, (r.bottom - o.top) * ky]; box = box ? [Math.min(box[0], q[0]), Math.min(box[1], q[1]), Math.max(box[2], q[2]), Math.max(box[3], q[3])] : q; });
-            }
-        } catch (e) { box = null; } finally { host.remove(); }
-        if (!box) return null; const m = Math.max(4, (box[2] - box[0] + box[3] - box[1]) * (D.heavy ? .08 : .03));   // 흐림 · 일렁임 필터는 조금 더
-        return [Math.max(0, box[0] - m), Math.max(0, box[1] - m), Math.min(W, box[2] + m), Math.min(H, box[3] + m)];
-    }
     function sealOut(rects, bare) {                                                 // rects = CSS · SVG 레이어 자리 (한 레이어 = 한 장 · 움직이는 범위까지 · 1324)
         const art = artCv(), ax = art.getContext('2d');
         const W = P.W, H = P.H, A = ax.getImageData(0, 0, W, H), d = A.data, S = 2, gw = Math.ceil(W / S), gh = Math.ceil(H / S);
@@ -2932,10 +2526,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return pickBest(img, b);
     }
     async function sealSave() {
-        const anim = window.SB && SB.bakeStill ? P.layers.filter(l => l.type === 'svg' && l.vis && SB.hasAnim(l)) : [], keep = anim.map(l => l.cache);   // 🎬 첫 장면이 비어도 자리는 찾게 (움직임을 뺀 모습으로 · 1324)
-        for (const l of anim) { try { l.cache = await SB.bakeStill(l, P.W, P.H); l.dirtyV = false; } catch (e) { } }
+        const anim = [], keep = [];   // 🎬 첫 장면이 비어도 자리는 찾게 (움직임을 뺀 모습으로 · 1324)
         const rects = [];                                                     // 🧩 CSS · SVG 레이어 = 그 레이어 그림 전체가 한 장 (글자 · 도장 조각이 나뉘지 않게) + 🎬 움직이는 동안 닿는 곳까지
-        for (const l of P.layers) { if (!l.vis || envOn(l) || (l.type !== 'css' && l.type !== 'svg')) continue; let r = alphaBox(layerImg(l)); const m = await animBox(l); if (m) r = r ? [Math.min(r[0], m[0]), Math.min(r[1], m[1]), Math.max(r[2], m[2]), Math.max(r[3], m[3])] : m; if (r) rects.push(r); }
         const bare = []; for (const l of P.layers) if (l.vis && envOn(l)) { const m = await moRect(l); if (m) { rects.push(m); bare.push(m); } }   // 🪞 필터 = 반사 · 그림자까지 한 장 · 테두리 없이
         for (const l of P.layers) { if (!l.vis || l.type !== 'mo' || envOn(l)) continue; let r = alphaBox(l.cv); const m = await moRect(l); if (m) r = r ? [Math.min(r[0], m[0]), Math.min(r[1], m[1]), Math.max(r[2], m[2]), Math.max(r[3], m[3])] : m; if (r) rects.push(r); }   // 🎬 모션 레이어 = 한 장 (1823)
         let so; try { so = sealOut(rects, bare); } finally { anim.forEach((l, i) => { l.cache = keep[i]; }); }
@@ -3014,50 +2606,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return { s: bg + L.shapes.filter(q => !(q.k === 'path' && q.h)).map(one).join(''), text: txt.join('') };   // 안 보이는 경계선 (트레이싱 h: 1) 만 빼요 · 네모 · 동그라미 · 하트 · 별의 h = 높이 (도련 12-01 : 저장하면 빠졌어요)
     }
     /* ---- 🧩 css 블록 상자 → svg ---- */
-    const CSS_SIMPLE = ['background-color', 'linear-gradient', 'border-radius', 'border', 'opacity', 'shadow', 'animation', 'transform-origin'];
-    function cssAnim(L, D, K) {                                                // 🎬 움직임 (돌기 · 크기 · 옮기기 · 진하기만 · 나머지는 첫 장면 그대로)
-        const A = CB.expand(L.blocks).filter(c => c.t === 'animation'); let part = false; if (!A.length) return '';
-        A.forEach(c => { const at = {}; (c.v.kf || []).forEach(k => { const Dk = CB.KP[k.p]; if (!Dk) return; if (Dk[2] !== 'transform' && Dk[2] !== 'opacity') { part = true; return; } const o = at[k.at] = at[k.at] || {}; o[Dk[2]] = Dk[2] === 'transform' ? ((o.transform ? o.transform + ' ' : '') + Dk[1](k.v)) : Dk[1](k.v); });
-            K.push(`@keyframes cbk${c.id}{` + Object.keys(at).sort((a, b) => a - b).map(p => `${p}%{${Object.entries(at[p]).map(([k, v]) => `${k}:${v}`).join(';')}}`).join('') + '}'); });
-        if (part) D.part = true;
-        return A.map(c => CB.FN.animation.css(c.v, c)).join(',');
-    }
-    async function cssSvg(L, D, K) {
-        const W = P.W, H = P.H, bx = L.box || { x: .15, y: .15, w: .7, h: .7 }, a = bx.x * W, b = bx.y * H, w = Math.max(2, Math.round(bx.w * W)), h = Math.max(2, Math.round(bx.h * H));
-        const cards = CB.expand(L.blocks), first = t => cards.find(c => c.t === t), to = first('transform-origin'), ox = to ? to.v.x / 100 : .5, oy = to ? to.v.y / 100 : .5;
-        const KA = (L.kids || []).length && CB.bakeWith ? CB.usedCls(L).filter(nm => CB.hasAnim(CB.partsOf(L, { name: nm }))) : [];   // 🌳 안에 든 상자의 움직임 (도련 11-19 · 1324 : 막대사탕 사탕만 돌기) = 그 상자만 따로 굽고 svg 로 움직여요
-        const simple = !String(L.text || '').trim() && !(L.kids || []).length && !CB.expand(L.pfl).length && !CB.expand(L.pfn).length && !CB.expand(L.pb).length && !CB.expand(L.pa).length && cards.every(c => CSS_SIMPLE.includes(c.t))
-            && cards.filter(c => c.t === 'linear-gradient').every(c => !c.L || (c.L.sz === 'auto' && c.L.rep === 'repeat' && !+c.L.x && !+c.L.y)) && cards.filter(c => c.t === 'shadow').length <= 1 && !(first('shadow') && (first('shadow').v.inset || first('shadow').v.s.n))
-            && (!first('border') || ['solid', 'dashed', 'dotted'].includes(first('border').v.s)) && (!first('border-radius') || first('border-radius').v.r.u === 'px' || first('border-radius').v.r.u === '%');
-        const anim = cssAnim(L, D, K);   // ⚠ CSS 그대로 svg 안에 (foreignObject) 는 아이패드 사파리에서 그림이 안 보이고 씰 테두리도 안 붙어서 안 써요 (도련 11-30 시험)
-        let inner, gx, gy;
-        if (simple) {                                                           // ▣ svg 네모로 그대로
-            const R = first('border-radius'), rx = R ? (R.v.r.u === '%' ? w * R.v.r.n / 100 : R.v.r.n) : 0, ry = R ? (R.v.r.u === '%' ? h * R.v.r.n / 100 : R.v.r.n) : 0, rr = `${rx ? ` rx="${n1(Math.min(rx, w / 2))}"` : ''}${ry ? ` ry="${n1(Math.min(ry, h / 2))}"` : ''}`;
-            const box = f => `<rect x="${n1(a)}" y="${n1(b)}" width="${w}" height="${h}"${rr} fill="${f}"/>`; let s = '';
-            const bg = first('background-color'); if (bg) s += box(CB.SIMPLE['background-color'].css(bg.v));
-            cards.filter(c => c.t === 'linear-gradient').reverse().forEach(c => { const an = c.v.ang * Math.PI / 180, Ln = Math.abs(w * Math.sin(an)) + Math.abs(h * Math.cos(an)), cx = a + w / 2, cy = b + h / 2, dx = Math.sin(an) * Ln / 2, dy = -Math.cos(an) * Ln / 2, id = 'cg' + c.id;
-                const st = c.v.stops, pos = p => st.u === 'px' ? p / Ln : p / 100; D.defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n1(cx - dx)}" y1="${n1(cy - dy)}" x2="${n1(cx + dx)}" y2="${n1(cy + dy)}">${st.s.map(x => `<stop offset="${Math.max(0, Math.min(1, pos(x.p))).toFixed(3)}" stop-color="${x.c.c}"${x.c.a != null && x.c.a < 100 ? ` stop-opacity="${x.c.a / 100}"` : ''}/>`).join('')}</linearGradient>`); s += box(`url(#${id})`); });
-            const bd = first('border'); if (bd && bd.v.w.n > 0) { const bw = bd.v.w.n, ds = bd.v.s === 'dashed' ? ` stroke-dasharray="${n1(bw * 3)} ${n1(bw * 2)}"` : bd.v.s === 'dotted' ? ` stroke-dasharray="0 ${n1(bw * 2)}" stroke-linecap="round"` : '', c = bd.v.c;
-                s += `<rect x="${n1(a + bw / 2)}" y="${n1(b + bw / 2)}" width="${n1(w - bw)}" height="${n1(h - bw)}"${rx ? ` rx="${n1(Math.max(0, Math.min(rx, w / 2) - bw / 2))}"` : ''}${ry ? ` ry="${n1(Math.max(0, Math.min(ry, h / 2) - bw / 2))}"` : ''} fill="none" stroke="${c.c}"${c.a != null && c.a < 100 ? ` stroke-opacity="${c.a / 100}"` : ''} stroke-width="${bw}"${ds}/>`; }
-            const sh = first('shadow'); if (sh) { const id = 'cs' + sh.id, v = sh.v; D.defs.push(`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${v.x.n}" dy="${v.y.n}" stdDeviation="${n1(v.b.n / 2)}" flood-color="${v.c.c}" flood-opacity="${(v.c.a == null ? 100 : v.c.a) / 100}"/></filter>`); s = `<g filter="url(#${id})">${s}</g>`; }
-            const op = first('opacity'); if (op && op.v.v < 1) s = `<g opacity="${op.v.v}">${s}</g>`;
-            inner = s; gx = w * ox; gy = h * oy;
-        } else {                                                                // 🔥 그림으로 굽고 (2배 · 사파리 = zoom) → 움직임만 svg 쪽
-            const sel = nm => `.cbx .c-${CB.cname(nm)}`;
-            const r = KA.length ? await CB.bakeWith(L, w, h, KA.map(nm => `${sel(nm)}{visibility:hidden}`).join('')) : L._cbr; if (!r) return '';   // 움직이는 안쪽 상자는 빼고 구워요
-            const cr = cropCv(r.c); if (!cr) return ''; const ix = a - r.M + cr.x, iy = b - r.M + cr.y;
-            inner = `<image x="${n1(ix)}" y="${n1(iy)}" width="${cr.c.width}" height="${cr.c.height}" href="${await cvBest(cr.c)}"/>`; gx = a + w * ox - ix; gy = b + h * oy - iy;
-            for (const nm of KA) {                                              // 🌳 그 상자만 (나머지는 안 보이게) 굽고 · 그 상자의 움직임을 svg 로
-                const q = await CB.bakeWith(L, w, h, `.cbx,.cbx::before,.cbx::after{visibility:hidden}${sel(nm)}{visibility:visible}`); if (!q) continue;
-                const qc = cropCv(q.c); if (!qc) continue; const qx = a - q.M + qc.x, qy = b - q.M + qc.y, Pn = CB.partsOf(L, { name: nm }), an = cssAnim(Pn, D, K), qt = CB.expand(Pn.blocks).find(c => c.t === 'transform-origin');
-                const img = `<image x="${n1(qx)}" y="${n1(qy)}" width="${qc.c.width}" height="${qc.c.height}" href="${await cvBest(qc.c)}"/>`;
-                inner += an ? `<g style="transform-box:fill-box;transform-origin:${n1(qc.c.width * (qt ? qt.v.x / 100 : .5))}px ${n1(qc.c.height * (qt ? qt.v.y / 100 : .5))}px;animation:${an}">${img}</g>` : img;
-                if (an) D.anim = true;
-            }
-        }
-        if (anim) { D.anim = true; return `<g style="transform-box:fill-box;transform-origin:${n1(gx)}px ${n1(gy)}px;animation:${anim}">${inner}</g>`; }
-        return inner;
-    }
     /* ---- 레이어 하나 → svg ---- */
     const moN = L => { try { const o = L.mo ? JSON.parse(L.mo) : null; return o && o.layers ? o.layers.length : 0; } catch (e) { return 0; } };   // 🎬 모션 레이어 안 층 수
     /* 🎞 그림 띠 (도련 12-19 '모션 15장') : 한 줄 16000px 까지 · 조금 (25% 까지) 줄여서 한 줄에 들어가면 한 줄 (아이패드에서 확인한 방식) · 아니면 여러 줄 · 전체 STRIP_PX 까지 (아이패드 사파리 캔버스 한도 안쪽)
@@ -3100,9 +2648,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     async function moRect(L) { const B = await moBake(L); if (!B) return null; const [x, y, s2] = B.rect, k = s2 / B.fs, m = 2; return [x + (B.box[0] - m) * k, y + (B.box[1] - m) * k, x + (B.box[2] + m) * k, y + (B.box[3] + m) * k]; }   // 🏷️ 씰 = 움직이는 동안 닿는 곳까지 한 장
     async function layerSvg(L, D, K) {
-        if (!envOn(L) && L.type === 'vec' && !L.gsh) { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text && window.CB) K.push(await CB.faceCss('Jua', r.text)); return r.s; }
-        if (!envOn(L) && L.type === 'svg') { const s = SB.build(L, P.W, P.H, await SB.fontsOf(L)); if (SB.hasAnim(L)) D.anim = true; if (/<fe(Turbulence|DisplacementMap|DiffuseLighting|SpecularLighting|ConvolveMatrix)/.test(s)) D.heavy = true; return s.replace(/^<svg /, '<svg x="0" y="0" '); }
-        if (!envOn(L) && L.type === 'css') { const o = await cssSvg(L, D, K), bx = L.box || {}; return o && bx.r ? `<g transform="rotate(${bx.r} ${n1((bx.x + bx.w / 2) * P.W)} ${n1((bx.y + bx.h / 2) * P.H)})">${o}</g>` : o; }   // 🕹 돌린 상자 (도련 12-20)
+        if (!envOn(L) && L.type === 'vec' && !L.gsh) { if (L.paints && L.paints.length) await trNeed().catch(() => {}); const r = vecSvg(L, D.defs); if (r.text) K.push(await faceCss('Jua', r.text)); return r.s; }
         if (L.type === 'mo' || envOn(L)) {                                       // 🎬 모션 레이어 = 장면들을 한 줄 그림으로 · 상자 안에서 한 칸씩 넘겨요 (1823)
             const B = await moBake(L); if (!B) return ''; const [x, y, s2] = B.rect, id = 'mo' + L.id;
             const cl = B.cols || B.n, rw = B.rows || 1; if (B.n > 1) D.anim = true;
@@ -3167,21 +2713,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         }
         const xs = new XMLSerializer(); return [...root.childNodes].map(n => xs.serializeToString(n)).join('').replace(/ xmlns(:xlink)?="[^"]*"/g, '');
     }
-    /* 🪶 단순한 모션 = SVG 글로 (도련 12-21 용량) : js/motion.js moApp.svg 가 되는 것만 · 세 장면을 장면 띠 모습과 견줘서 다르면 안 써요 → { art, edge } (종이 자리로 옮긴 글) · 안 되면 null */
-    async function moVec(L, E, D, K, merge) {
-        moFit(L); const A = await moEngine(); if (!A || !A.svg) return null; const k = 512 / Math.max(P.W, P.H), r = E ? E.r * k : 0, id = 'w' + L.id + Math.random().toString(36).slice(2, 5) + '_', B = L._bk, pics = [], SO = { r, merge, c: E && E.c, id, cache: new Map(), max: E ? MO_ONE : 1000, q: E || !B ? 3 : B.fs / (B.rect[2] * k), pic: c => `mo-pic:${pics.push(c) - 1}:`, edge: (c, n, rr, kk) => edgeOf(c, 0, 0, n, n, rr, E.c, false, kk) }, V = A.svg(L.mo, SO); if (!V || V.n < 2) return null;
-        const T = merge && r ? Object.assign({}, SO, { r: 0, merge: false, cache: new Map() }) : SO;   // 한 장으로 합친 것 = 커질 때 테두리 두께가 달라요 → 테두리 없이 그림만 견줘요
-        const nr = pics.length; if (T !== SO) A.svg(L.mo, T); const pu = await Promise.all(pics.map((c, i) => i < nr ? cvMo(c) : c.toDataURL())), fill = t => t.replace(/mo-pic:(\d+):/g, (m, i) => pu[i]);   // 🖼 그림 한 장
-        const Q = 300, pic = async (n, s) => { const c = mkCv(Q, Q), x = c.getContext('2d'); x.fillStyle = '#7f9fbf'; x.fillRect(0, 0, Q, Q); for (const q of s) if (q) x.drawImage(q, 0, 0, Q, Q); return x.getImageData(0, 0, Q, Q).data; };
-        for (const n of [0, Math.floor(V.n * .4), Math.floor(V.n * .75)]) {
-            const s = A.svg(L.mo, Object.assign({}, T, { still: n })), im = await tmoP(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('mo svg')); i.src = svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><style>${s.css}</style><defs>${s.defs}</defs>${fill(s.edge)}${fill(s.art)}</svg>`); }), 6000);
-            const f = A.render(L.mo, n / ANIM_FPS, 512), a = await pic(n, [im]), b = await pic(n, [T.r ? edgeOf(f, 0, 0, 512, 512, r, E.c, false, 1) : null, f]); let bad = 0, ink = 1; const m = new Uint8Array(Q * Q);
-            for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); if (Math.abs(b[i] - 127) + Math.abs(b[i + 1] - 159) + Math.abs(b[i + 2] - 191) > 12) ink++; if (d > 150) m[i >> 2] = 1; }
-            for (let y = 1; y < Q - 1; y++) for (let x = 1; x < Q - 1; x++) { const j = y * Q + x; if (m[j] && m[j - 1] && m[j + 1] && m[j - Q] && m[j + Q] && m[j - Q - 1] && m[j - Q + 1] && m[j + Q - 1] && m[j + Q + 1]) bad += 9; }   // 가장자리 1 ~ 2점 선 (다듬기 차이) 은 빼고 덩어리로 다른 곳만
-            if (bad / ink > .02 && bad > 40) { console.warn('🪶 모션 svg = 모습이 달라서 장면 띠로', n, bad, ink); return null; }
-        }
-        const g = s => s && `<g transform="translate(${P.W / 2} ${P.H / 2}) scale(${+(1 / k).toFixed(5)}) translate(-256 -256)">${s}</g>`; K.push(V.css); if (V.defs) D.defs.push(V.defs); return { art: g(fill(V.art)), edge: g(fill(V.edge)) };
-    }
     async function edgeArt(parts, MOV, LIVE, D, K, vb, E) {                     // → 그림 svg 글 전체 (테두리 포함 · 필터 없음) · 못 하면 null (그대로 필터)
         const [vx, vy, vw, vh] = vb, mv = new Map(MOV.map(m => [m.i, m])), lv = new Set(LIVE);
         const liveB = (await Promise.all(LIVE.map(i => D.moE && D.moE[i] != null ? D.moE[i] : borderCopy(parts[i], E).catch(() => '')))).join('');   // ✏️ 움직이는 CSS · SVG 층 테두리 = 그 층의 일부로 (같이 움직여요 · 맨 아래에 모아서)
@@ -3210,28 +2741,14 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const id = 'edg' + Math.random().toString(36).slice(2, 7);
         return liveB + `<svg x="${n1(vx)}" y="${n1(vy)}" width="${n1(vw)}" height="${n1(vh)}" viewBox="0 0 ${W} ${H}" overflow="hidden"><image x="0" y="0" width="${G.cols * W}" height="${G.rows * H}" href="${await cvMo(strip)}" style="${stripAnim(K, id, N, G.cols, W, H, dur)}"/></svg>` + LIVE.map(i => parts[i]).join('');
     }
-    /* 🪶 모션이 단순하면 SVG 로 만든 것과 장면 띠로 만든 것 가운데 작은 것 (아주 작으면 띠는 안 구워요 = 완료가 빨라요) */
-    async function artSvg(o) {
-        const v = await artSvg1(o, true); if (!v || !v.vec || v.svg.length < 25000) return v;
-        const b = await artSvg1(o, false).catch(() => null); return b && b.svg.length < v.svg.length ? b : v;
-    }
-    async function artSvg1(o, vec) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
-        if (!window.SB || !window.CB) return null;
+    async function artSvg(o) {                                                 // o = { paper, vb: [x, y, w, h], out: [w, h], seal } → { svg, anim, heavy, part } · 못 하면 null
         const D = { defs: [], anim: false, heavy: false, part: false, moT: [] }, K = [], parts = [], MOV = [], LIVE = []; let paper = '';
         let bare = false; for (const l of P.layers) if (l.vis && envOn(l)) { const q = await moRect(l), v = o.vb; if (q && q[0] < v[0] + v[2] && q[1] < v[1] + v[3] && q[2] > v[0] && q[3] > v[1]) bare = true; } if (bare) o = Object.assign({}, o, { seal: false });   // 🪞 필터를 입힌 스티커 = 하얀 테두리 없이 (도련 12-22)
-        const ENVP = new Set(), EDGE = bare ? null : o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null, MOL = P.layers.filter(l => l.vis && l.type === 'mo' && l.mb && moN(l)); let VEC = null;
-        if (vec && !bare && MOL.length && !(EDGE && EDGE.sh)) {                          // 🪶 모션 레이어가 모두 단순할 때만 (하나라도 띠면 = 모두 띠 · 층 순서 그대로)
-            const vb = o.vb, near = []; for (const l of MOL) { const q = await moRect(l); if (q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1]) near.push(l); }
-            const has = l => { if (l.type === 'css' || l.type === 'svg') return true; const c = layerImg(l); if (!c) return false; const t = mkCv(96, 96), x = t.getContext('2d'); x.drawImage(c, vb[0] * c.width / P.W, vb[1] * c.height / P.H, vb[2] * c.width / P.W, vb[3] * c.height / P.H, 0, 0, 96, 96); return !!alphaBox(t); };
-            const one = near.length === 1 && !P.layers.some(l => l.vis && l.type !== 'paper' && l.type !== 'mo' && has(l));   // 🏷️ 이 스티커에 그림이 이것 하나뿐 = 테두리까지 한 장
-            VEC = new Map(); for (const l of MOL) { const q = await moRect(l), v = o.vb; if (!q || q[0] >= v[0] + v[2] || q[1] >= v[1] + v[3] || q[2] <= v[0] || q[3] <= v[1]) { VEC.set(l, null); continue; } const m = await moVec(l, EDGE, D, K, one).catch(e => { console.warn('🪶', e); return null; }); if (!m) { VEC = null; D.defs.length = 0; K.length = 0; break; } VEC.set(l, m); }
-            if (VEC && ![...VEC.values()].some(Boolean)) VEC = null;
-        }
+        const ENVP = new Set(), EDGE = bare ? null : o.seal ? { r: SEAL_R, c: '#fff', sh: false } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff', sh: !!P.cut.sh } : null;
         for (const L of P.layers) {
             if (!L.vis) continue;
             if (L.type === 'paper') { if (o.paper) { let im = layerImg(L); if (L.op < 1) { const t = mkCv(P.W, P.H), tx = t.getContext('2d'); tx.globalAlpha = L.op; tx.drawImage(im, 0, 0); im = t; } paper += await cvImg(im); } continue; }   // 🧵 종이 투명도 그대로 (도련 11-20)
             if (L.clip) return null;                                            // 📎 클리핑 = 그림으로
-            if (VEC && L.type === 'mo') { const V = VEC.get(L); if (!V) continue; const op = L.op < 1 ? ` opacity="${n1(L.op * 100) / 100}"` : '', bl = L.blend && L.blend !== 'source-over' ? ` style="mix-blend-mode:${L.blend}"` : ''; parts.push(op || bl ? `<g${op}${bl}>${V.art}</g>` : V.art); D.anim = true; (D.moE = D.moE || {})[parts.length - 1] = V.edge; LIVE.push(parts.length - 1); continue; }
             if (L.type === 'mo' && L.mb) { const s2 = moSide(L), [x, y] = moXY(L), v = o.vb; if (x >= v[0] + v[2] || y >= v[1] + v[3] || x + s2 <= v[0] || y + s2 <= v[1]) continue; }   // 🎬 이 조각에 안 닿는 모션은 빼요 (씰 조각이 가볍게)
             if (envOn(L)) { const q = await moRect(L), v = o.vb; if (!q || q[0] >= v[0] + v[2] || q[1] >= v[1] + v[3] || q[2] <= v[0] || q[3] <= v[1]) continue; ENVP.add(parts.length); }
             const an0 = D.anim; D.anim = false; const s = await layerSvg(L, D, K); const anL = D.anim; D.anim = an0 || anL; if (!s) continue;
@@ -3251,7 +2768,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (o.seal) { D.defs.push(`<filter id="mseal" ${reg}><feMorphology in="SourceAlpha" operator="dilate" radius="${SEAL_R}" result="r0"/><feFlood flood-color="#fff"/><feComposite in2="r0" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`); art = `<g filter="url(#mseal)">${art}</g>`; }
         const css = K.join('');
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(o.out[0])}" height="${Math.round(o.out[1])}" viewBox="${vx} ${vy} ${vw} ${vh}">${css ? `<style>${css}</style>` : ''}${D.defs.length ? `<defs>${D.defs.join('')}</defs>` : ''}${o.paper ? `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fff"/>${paper}` : ''}${art}</svg>`;
-        return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part, vec: !!VEC };
+        return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part };
     }
     const tmoP = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
     async function pickBest(img, built, fx, gs, gm) {                              // ⚡ 모양 레시피 (gs) · ⚡ 모션 레시피 (gm) 후보까지 → 가장 가볍게
@@ -3273,13 +2790,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.saving) return;
         if (P.tour) { say('🎓 예시 보기를 먼저 끝내요'); return; }
         commitFloat(); penEnd();
-        if (!P.dirty && !(P.pcs && P.pcs.length) && !P.layers.some(l => l.type === 'photo' || (l.type === 'vec' && l.shapes.length) || (l.type === 'css' && cbAll(l).length) || (l.type === 'svg' && l.els.length) || (l.type === 'px' && !isBlank(l.cv)) || (l.type === 'mo' && moN(l) > 0))) { /* 💾 임시보관한 뒤(dirty 아님)에도 그린 게 있으면 넣어요 */ if (window.showMsg) showMsg('먼저 그림을 그리거나 📎 사진을 넣어 주세요.'); return; }
+        if (!P.dirty && !(P.pcs && P.pcs.length) && !P.layers.some(l => l.type === 'photo' || (l.type === 'vec' && l.shapes.length) || (l.type === 'px' && !isBlank(l.cv)) || (l.type === 'mo' && moN(l) > 0))) { /* 💾 임시보관한 뒤(dirty 아님)에도 그린 게 있으면 넣어요 */ if (window.showMsg) showMsg('먼저 그림을 그리거나 📎 사진을 넣어 주세요.'); return; }
         if (window.dkTrialNoSave && dkTrialNoSave()) return;
         if (!window.ownTake) { if (window.comingSoon) comingSoon('🗄️ 서랍에 넣기'); return; }
         // ✅ 완료 · 취소는 만든 결과를 보여 준 뒤에 (donePreview · 도련 12-16)
         if (P.saving || !P.on) return;
         const b = $('ppGo'); P.saving = true; b.disabled = true; b.textContent = '👀 미리보기 만드는 중…';   // 도련 12-18 : 미리보기 전 = 저장 중 아니에요
-        if (window.CB && P.layers.some(l => l.type === 'css' || l.type === 'svg')) { P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') { layerImg(l); } }); await CB.settle(); if (window.SB) await SB.settle(); P.layers.forEach(l => { if (l.type === 'css' || l.type === 'svg') l.dirtyV = true; }); }   // 🧩 브라우저가 블록을 다 그릴 때까지
         for (const l of P.layers) if (l.type === 'mo' && l.mb) { try { const A = await moEngine(), s2 = moSide(l), [x, y] = moXY(l), c = A.render(l.mo, null, Math.min(1024, s2), moWs(l)), gx = l.cv.getContext('2d'); l._mf = c; gx.clearRect(0, 0, P.W, P.H); gx.drawImage(c, x, y, s2, s2); } catch (e) { } }   // 🎬 모션 레이어 한 장면 = 지금 상자 그대로 (1823)
         P.lastPick = []; P.savedAnim = false;
         let g = gauge(`${PV_NM[P.kind] || '🎨 도안'} 미리보기 제작 중`); g(12);   // 👀 미리보기를 만드는 동안 = 상품 종류 이름 + 미리보기 제작 중 (도련 12-18 · 이대로 완성 뒤에 = 도안을 저장하고 있어요)
@@ -3364,8 +2880,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 if (L.type === 'fx') o.src = P.layers.findIndex(l => l.id === L.src);   // 🧱 필터 레이어 소스 = 레이어 차례 번호
                 if (L.type === 'px') { o.png = isBlank(L.cv) ? '' : L.cv.toDataURL('image/png'); }
                 if (L.type === 'vec') { o.shapes = L.shapes; if (L.shp) o.shp = 1; if (L.gsh) o.gsh = 1; if (L.pat) o.pat = 1; if (L.paints && L.paints.length) { o.paints = L.paints; o.loose = L.loose || []; } }   // 🎨 트레이싱 페인트 칸 · 뗀 점
-                if (L.type === 'css') { o.blocks = L.blocks; o.pb = L.pb || []; o.pa = L.pa || []; o.pfl = L.pfl || []; o.pfn = L.pfn || []; o.kids = L.kids || []; o.cls = L.cls || {}; o.box = L.box; o.text = L.text || ''; }
-                if (L.type === 'svg') o.els = L.els;                           // 🌀 svg 모양 · 블록 (그림도 블록 안에)   // 🧩 블록 (그림 깔기 그림 · 내 블록 속도 블록 안에)
                 if (L.type === 'mo') { o.mo = L.mo || ''; o.mb = L.mb; }       // 🎬 모션 레이어 = 모션 전부 (그 안 층 · 시간) + 종이 위 상자 (1822)
                 if (L.type === 'photo') Object.assign(o, { img: L.imgData || (L.imgData = photoData(L.img)), s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, fit: L.fit || '' });
                 return o;
@@ -3403,9 +2917,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (o.env && window.EnvFx && EnvFx.kind(o.env)) L.env = o.env;
             if (o.type === 'fx') L.srcI = o.src;
             if (o.type === 'vec') { L.shapes = o.shapes || []; if (o.shp) L.shp = 1; if (o.gsh) L.gsh = 1; if (o.pat) L.pat = 1; if (o.paints) { L.paints = o.paints; L.loose = o.loose || []; } L.dirtyV = true; }
-            if (o.type === 'css') { L.blocks = (o.blocks || []).filter(CB.ok); L.pb = (o.pb || []).filter(CB.ok); L.pa = (o.pa || []).filter(CB.ok); L.box = o.box || { x: .15, y: .15, w: .7, h: .7 }; L.text = o.text || ''; L.pfl = (o.pfl || []).filter(CB.ok); L.pfn = (o.pfn || []).filter(CB.ok); L.kids = Array.isArray(o.kids) ? o.kids : [];
-                L.cls = {}; Object.entries(o.cls || {}).forEach(([k, v]) => { L.cls[k] = {}; CB.PART.forEach(([q]) => { L.cls[k][q] = ((v || {})[q] || []).filter(CB.ok); }); }); L.dirtyV = true; }
-            if (o.type === 'svg') { L.els = (o.els || []).filter(SB.okEl); L.dirtyV = true; }
             if (o.type === 'mo') { L.mo = o.mo || ''; L.mb = o.mb || moBoxDef(); moStill(L); }
             if (o.type === 'px' && o.png) loadImg(o.png).then(im => { if (im) { L.cv.getContext('2d').drawImage(im, 0, 0); renderAll(); thumbsSoon(); } });
             if (o.type === 'photo') { Object.assign(L, { fit: o.fit || '', s: o.s || 1, ox: o.ox || 0, oy: o.oy || 0, wash: o.wash || 0, imgData: o.img }); loadImg(o.img).then(im => { if (im) { L.img = im; photoPaint(L); renderAll(); thumbsSoon(); } }); }
