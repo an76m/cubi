@@ -97,7 +97,7 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
     function runMore(g, K, u, src, o, e, hold) {
         const gl = g.gl, bw = o.box.w || o.tr[2], q = Math.max(o.box.h, bw, 1) / 400, cx = o.box.x, cy = o.box.y - o.box.h / 2, B = [(o.tr[0] - cx) / q, (o.tr[1] - cy) / q, o.tr[2] / q, o.tr[3] / q], key = B.map(v => v.toFixed(1)).join();
         if (!hold.f || hold.fk !== key) { const F = MORE.field(src, B); gl.activeTexture(gl.TEXTURE1); if (!hold.f) hold.f = tex(gl); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 300, 300, 0, gl.RG, gl.FLOAT, F); hold.fk = key; }
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.activeTexture(gl.TEXTURE0); gl.uniform4f(u.B, B[0], B[1], B[2], B[3]); gl.uniform1f(u.LB, Math.log2(src.width / B[2] / 1.6)); gl.uniform1f(u.K, Math.min(1, e.a / 75)); gl.uniform1f(u.T, K.mv && e.mv ? o.t || 0 : .2); if (K.np && u.NP) gl.uniform4fv(u.NP, K.np(o.g));
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.activeTexture(gl.TEXTURE0); gl.uniform4f(u.B, B[0], B[1], B[2], B[3]); gl.uniform1f(u.LB, Math.log2(src.width / B[2] / 1.6)); gl.uniform1f(u.K, Math.min(1, e.a / 75)); gl.uniform1f(u.T, K.mv && e.mv ? o.t || 0 : .2); if (K.np && u.NP) gl.uniform4fv(u.NP, K.np(o.st || o.g));
         gl.uniform4f(u.V, (o.vr[0] - cx) / q, (o.vr[1] - cy) / q, o.vr[2] / q, o.vr[3] / q); const p = o.page; if (p) gl.uniform4f(u.PG, (p[0] - cx) / q, (p[1] - cy) / q, (p[0] + p[2] - cx) / q, (p[1] + p[3] - cy) / q); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5);
     }
     /* g = 다른 판 (없으면 공용) · o.at0 = [x, y] 그 판 안 자리 (왼쪽 아래부터 · 크기는 안 바꿔요) */
@@ -115,10 +115,10 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         gl.uniform2f(u.SUN, 400 + e.lx * 400, 560 + e.ly * 400); { const g2 = o.page; if (g2) gl.uniform4f(u.PG, X(g2[0]), Y(g2[1]), X(g2[0] + g2[2]), Y(g2[1] + g2[3])); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5); } gl.drawArrays(gl.TRIANGLES, 0, 3);
         return gl.isContextLost() ? null : cv;
     }
-    /* 🧩 내가 만든 필터 (js/nodefx.js) = 목록 (KINDS) 에는 안 넣고 따로 · 레이어 값에 그래프 g 가 같이 있어서 처음 볼 때 엮어요 */
+    /* 🧩 내가 만든 필터 (js/nodefx.js · 🧱 쌓기 = js/stackfx.js · 레이어 값 st) = 목록 (KINDS) 에는 안 넣고 따로 · 레이어 값에 그래프 g 가 같이 있어서 처음 볼 때 엮어요 */
     const NODE = {};
     function addKind(k, K) { NODE[k] = K; }
-    function kind(e, g) { if (!e) return null; const k = typeof e === 'string' ? e : e.k; if (KINDS[k]) return KINDS[k]; if (NODE[k]) return NODE[k]; g = g || (typeof e === 'object' && e.g); if (g && window.NodeFx) { const r = NodeFx.reg(g); if (r && NODE[r]) { NODE[k] = NODE[r]; return NODE[r]; } } return null; }
+    function kind(e, g) { if (!e) return null; const k = typeof e === 'string' ? e : e.k; if (KINDS[k]) return KINDS[k]; if (NODE[k]) return NODE[k]; if (typeof e === 'object' && e.st && window.StackFx) { const r = StackFx.reg(e.st); return r && NODE[r] ? NODE[r] : null; } g = g || (typeof e === 'object' && e.g); if (g && window.NodeFx) { const r = NodeFx.reg(g); if (r && NODE[r]) { NODE[k] = NODE[r]; return NODE[r]; } } return null; }
     const ok = () => { if (!G && !bad) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) bad = true; } return !bad; };
     window.EnvFx = { KINDS, DEF, run, fs: () => FS, src: k => { const K = KINDS[k]; if (!K) return ''; if (K.gl) return K.gl; const i = FS.search(new RegExp('M==' + K.k + '\\b')); if (i < 0) return ''; const j = FS.indexOf('else if(M==', i + 4); return FS.slice(i, j < 0 ? FS.length : j); }, make, more, addKind, kind, sec: k => { const K = kind(k); return (K && K.sec) || 1; }, ok, anim: e => { const K = e && e.mv !== false && kind(e); return !!(K && K.mv); } };
 })();

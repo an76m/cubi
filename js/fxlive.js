@@ -3,6 +3,7 @@
    - 저장 모양 = svg 하나 <svg data-fx="속성"><image 원래 그림/></svg> (약 30KB) · 만드는 곳 = js/padpaint.js fxSvg (장면 띠보다 작을 때만) · 멈춘 필터 = 그냥 그림 한 장이라 여기 안 와요
    - 그림을 불러오는 길목 (img.src) 하나에서 알아봐요 → 엔진 (js/envfx.js) 이 한 번 그린 멈춘 그림으로 보여요 (스티커첩 · 서랍 · 떼는 화면 · 사진 저장 모두) · 데이터는 원래 글 그대로 (img.src 로 읽어도 원래 글)
    - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 1초 반복 (촘촘이) (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
+   - 내가 만든 필터 = 노드 그래프 data-fg · 🧱 쌓은 차례 data-fs 가 같이 (처음 볼 때 엮어요)
    - 셰이더가 안 되는 기기 = 원래 그림만 보여요 */
 (function () {
     'use strict';
@@ -11,14 +12,15 @@
     /* ---- 글 ↔ 속성 ---- */
     function make(o) {                                                         // o = { env, tr 그림 자리, box, page, vb, wh, href } → svg 글
         const e = o.env, f = [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[o.box.x, o.box.y, o.box.h, ...o.page].map(N)].join(' '), [x, y, w, h] = o.tr.map(N);
-        return `<svg data-fx="${f}"${e.g ? ` data-fg="${encodeURIComponent(JSON.stringify({ n: e.g.n.map(n => ({ id: n.id, t: n.t, i: n.i, p: n.p })) }))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
+        return `<svg data-fx="${f}"${e.g ? ` data-fg="${encodeURIComponent(JSON.stringify({ n: e.g.n.map(n => ({ id: n.id, t: n.t, i: n.i, p: n.p })) }))}"` : ''}${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
     }
     function parse(u) {
         const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), at = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(s) || [])[1] || '', nums = t => t.trim().split(/\s+/).map(Number), im = s.slice(s.indexOf('<image')), ia = k => +(new RegExp(`\\s${k}="([^"]*)"`).exec(im) || [])[1];
         const f = at('data-fx').split(' '), q = f.slice(1).map(Number), vb = nums(at('viewBox')), tr = ['x', 'y', 'width', 'height'].map(ia), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(im) || [])[1];
         if (!href || q.length !== 13 || [...q, ...vb, ...tr].some(v => !isFinite(v)) || vb.length !== 4) return null;
         const fg = at('data-fg'); let g = null; if (fg) { try { g = JSON.parse(decodeURIComponent(fg)); } catch (er) { } }
-        const o = { k: f[0], g, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
+        const fs = at('data-fs'); let st = null; if (fs) { try { st = JSON.parse(decodeURIComponent(fs)); } catch (er) { } }   // 🧱 쌓은 차례 (js/stackfx.js clean 으로 걸러요)
+        const o = { k: f[0], g, st, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
     }
     /* ---- 멈춘 그림 (글마다 한 번) ---- */
     const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), DEC = HTMLImageElement.prototype.decode, DONE = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'), CH = new Map();
