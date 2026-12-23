@@ -4,10 +4,11 @@
    - 그림을 불러오는 길목 (img.src) 하나에서 알아봐요 → 엔진 (js/envfx.js) 이 한 번 그린 멈춘 그림으로 보여요 (스티커첩 · 서랍 · 떼는 화면 · 사진 저장 모두) · 데이터는 원래 글 그대로 (img.src 로 읽어도 원래 글)
    - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 1초 반복 (촘촘이) (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
    - 내가 만든 필터 = 🧱 쌓은 차례 data-fs 가 같이 (처음 볼 때 엮어요)
-   - 셰이더가 안 되는 기기 = 원래 그림만 보여요 */
+   - 셰이더가 안 되는 기기 = 원래 그림만 보여요
+   - ⚡ 모양 스티커 <svg data-gs="레시피"> (js/glshape.js · 12-23 비교 시험) 도 이 길목에서 한 번 그려요 (안 움직여요 · 셰이더가 안 되면 빈 그림) */
 (function () {
     'use strict';
-    const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && v.slice(0, 260).includes('data-fx=');
+    const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && (v.slice(0, 260).includes('data-fx=') || isGs(v)), isGs = v => v.slice(0, 80).includes('data-gs=');   // ⚡ 모양 스티커 (data-gs = 레시피 · js/glshape.js) 도 같은 길목
     const KEYS = ['a', 'b', 'ln', 'lx', 'ly'], N = v => Math.round(v * 1000) / 1000;
     /* ---- 글 ↔ 속성 ---- */
     const ATT = (t, k) => (new RegExp(`\\s${k}="([^"]*)"`).exec(t) || [])[1];
@@ -38,6 +39,8 @@
         c = { u: '', o: null }; CH.set(u, c); if (CH.size > 80) { const k = CH.keys().next().value; if (![...LIVE].some(q => q.u === k)) CH.delete(k); }
         c.p = (async () => {
             try {
+                if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = GlShape.pic(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
+                    const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL(); return c; }
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
                 for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;

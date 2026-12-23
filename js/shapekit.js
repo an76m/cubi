@@ -847,5 +847,5 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
       mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
-window.ShapeKit = { pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

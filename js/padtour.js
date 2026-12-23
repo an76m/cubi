@@ -509,6 +509,8 @@
         return out;
     }
     if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: R.kit || 'shp', lv: R.lv, e: R.e, k: 'shp-' + R.k, n: R.n, d: R.d, s: shpSteps(R) }));   // 💠 모양 · 🔲 패턴 예시
+    /* ⚡ 모양 예시 (도련 12-23 '셰이더로 만든 모양으로 예시보기 · 두 예시보기의 모양으로 비교') = 💠 모양 예시와 같은 자료 · 같은 차례 · ⚡ 모양 모드에서 (레이어는 부품을 누르면 생겨요) */
+    if (window.ShapeKit) ShapeKit.REC.filter(R => !R.kit || R.kit === 'shp').forEach(R => { const s = shpSteps(R); s.splice(0, 2, { c: M('gshp'), say: '⚡ 모양 = 같은 부품을 셰이더가 그려요' }); TOUR.push({ m: 's', g: 'gshp', lv: R.lv, e: R.e, k: 'gshp-' + R.k, n: R.n, d: R.d, s }); });
     /* 🧱 필터 예시 (도련 12-23 '필터 부품이 쓸만한지 검증하는 데 좋은 건 예제 보기 · 부품만으로 얼음판 반사 · 눈 내리는 날 · 불꽃 · 금박 · 지지직 글리치 · 타는 종이')
        = 💠 모양으로 그림 하나 → 🧱 필터 모드에서 부품을 하나씩 쌓고 값을 바꿔요 (부품 · 값 이름 = js/stackfx.js D) · 미리보기 = img/ptv/fx-*.webp
        걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선] · 값이 처음 값과 같으면 안 바꿔요 */
@@ -551,7 +553,7 @@
         return out;
     }
     FXR.forEach(R => TOUR.push({ m: 's', g: 'flt', lv: 2, e: R.e, k: 'fx-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = fxSteps(R)); } }));   // 걸음 = 처음 볼 때 (StackFx 가 읽힌 뒤)
-    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', pat: '🔲 패턴', flt: '🧱 필터' };
+    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', gshp: '⚡ 모양', pat: '🔲 패턴', flt: '🧱 필터' };
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
@@ -645,7 +647,7 @@
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
     const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
-    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', pat: '🔲 패턴', flt: '🧱 필터', css: '🧩 CSS', svg: '🌀 SVG' };
+    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', gshp: '⚡ 모양', pat: '🔲 패턴', flt: '🧱 필터', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
     const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';
@@ -658,10 +660,10 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
-    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
+    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', gshp: '⚡ 모양 예시 <small>같은 모양을 셰이더로 (비교 시험)</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
     function open() {
         const H = window.ppTourHook; const go = () => {
-            const cur = nowKind(), GO = ['shp', 'pat', 'flt'], L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards.map(c => Object.assign(c, { sec: SEC.mo, sk: 'mo' })) : [];
+            const cur = nowKind(), GO = ['shp', 'gshp', 'pat', 'flt'], L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards.map(c => Object.assign(c, { sec: SEC.mo, sk: 'mo' })) : [];
             const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🧱 필터 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
                 cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
                 pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
