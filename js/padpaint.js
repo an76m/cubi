@@ -1928,11 +1928,15 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return (t, z, ws, cx, cy) => { const c = mkCv(z, z); if (!box) return c; const F = mo ? Math.max(256, Math.min(1024, Math.round(z * 512 / ws))) : 0, src = mo ? A.render(L.mo, dur * t, F, 512) : layerImg(L), tr = mo ? sq : [0, 0, P.W, P.H], sd = ws / k;
             const o = envGo(L, src, tr, [P.W / 2 + (cx - 256) / k - sd / 2, P.H / 2 + (cy - 256) / k - sd / 2, sd, sd], z, z, EnvFx.anim(L.env) ? t * wv.n % 1 : .2, box, mo ? envAt(src, sq) : null, !mo && !first, wv.q); first = false; c.getContext('2d').drawImage(o || src, 0, 0, z, z); return c; };
     }
-    async function fxSvg(vb, wh) {                                             // 🪞 움직이는 필터 하나만 있는 스티커 = 원래 그림 1장 + 속성 (js/fxlive.js) → 주소 · 다른 레이어와 겹치면 '' (장면으로)
-        const L = P.layers.filter(l => l.vis && envOn(l) && l.type !== 'mo' && EnvFx.anim(l.env)), hit = q => q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1]; if (!L.length || !window.FxPic) return ''; let one = null;
-        for (const l of P.layers) { if (!l.vis || l.type === 'paper' || l.op === 0) continue; const q = l.type === 'mo' || envOn(l) ? await moRect(l) : alphaBox(layerImg(l)); if (!hit(q)) continue; if (one || !L.includes(l)) return ''; one = l; }
-        if (!one || one.clip || one.op < 1 || (one.blend && one.blend !== 'source-over')) return ''; const box = envBox(one), r = cropCv(layerImg(one)); if (!box || !r) return '';
-        return svgData(FxPic.make({ env: Object.assign({}, EnvFx.DEF, one.env), tr: [r.x, r.y, r.c.width, r.c.height], box, page: [0, 0, P.W, P.H], vb, wh, href: await cvBest(r.c) }));
+    async function fxSvg(vb, wh) {                                             // 🪞 움직이는 필터가 있는 스티커 = 겹마다 원래 그림 + 속성 (js/fxlive.js · 필터 겹 4 까지 · 도련 12-23 '여러 개도 가볍게') → 주소 · 안 되는 겹 (모션 · CSS · SVG · 클리핑 · 투명도 · 혼합) 이 닿으면 '' (장면으로)
+        if (!window.FxPic) return ''; const hit = q => q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1], out = []; let nf = 0, st = null;
+        const flush = async () => { if (!st) return; const r = cropCv(st); st = null; if (r) out.push({ tr: [r.x, r.y, r.c.width, r.c.height], href: await cvBest(r.c) }); };   // 필터 없는 겹들 = 한 장으로 묶어요
+        for (const l of P.layers) { if (!l.vis || l.type === 'paper' || l.op === 0) continue; const E = envOn(l), q = l.type === 'mo' || E ? await moRect(l) : alphaBox(layerImg(l)); if (!hit(q)) continue;
+            if (l.type === 'mo' || l.type === 'css' || l.type === 'svg' || l.clip || l.op < 1 || (l.blend && l.blend !== 'source-over')) return '';
+            if (E && EnvFx.anim(l.env)) { if (++nf > 4) return ''; await flush(); const box = envBox(l), r = cropCv(layerImg(l)); if (!box || !r) return ''; out.push({ env: Object.assign({}, EnvFx.DEF, l.env), box, tr: [r.x, r.y, r.c.width, r.c.height], href: await cvBest(r.c) }); continue; }
+            if (!st) st = mkCv(P.W, P.H); st.getContext('2d').drawImage(envFull(l), 0, 0); }
+        await flush(); if (!nf) return ''; const page = [0, 0, P.W, P.H];
+        return svgData(out.length === 1 ? FxPic.make(Object.assign({ page, vb, wh }, out[0])) : FxPic.make({ L: out, page, vb, wh }));
     }
     /* ---- 필터 창 ---- */
     const fltL = () => P.mo ? null : P.cur && P.cur.type !== 'paper' ? (fltOk(P.cur) ? P.cur : null) : [...P.layers].reverse().find(l => fltOk(l) && l.vis) || null;   // 필터를 입힐 레이어 = 고른 것 (종이를 골랐으면 맨 위 그림 · 곡선 · 모양) · 패턴 · 모션 레이어 = 없음   // 필터를 입힐 레이어 = 고른 것 (종이를 골랐으면 맨 위 그림)

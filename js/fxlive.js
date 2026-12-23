@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/fxlive.js
    🪞 움직이는 필터 스티커 = 원래 그림 1장 + 속성 (도련 12-22 '용량이 제일 중요 · 둘 중에 작은 용량으로 저장' · '1초 촘촘이로 다 적용해줘')
-   - 저장 모양 = svg 하나 <svg data-fx="속성"><image 원래 그림/></svg> (약 30KB) · 만드는 곳 = js/padpaint.js fxSvg (장면 띠보다 작을 때만) · 멈춘 필터 = 그냥 그림 한 장이라 여기 안 와요
+   - 저장 모양 = svg 하나 <svg data-fx="속성"><image 원래 그림/></svg> (약 30KB) · 여러 겹 = <svg data-fx="multi"><image data-fx="속성" 필터 겹/><image 그림만인 겹/>…</svg> (레이어 차례 · 필터 겹 4 까지 · 12-23) · 만드는 곳 = js/padpaint.js fxSvg (장면 띠보다 작을 때만) · 멈춘 필터 = 그냥 그림 한 장이라 여기 안 와요
    - 그림을 불러오는 길목 (img.src) 하나에서 알아봐요 → 엔진 (js/envfx.js) 이 한 번 그린 멈춘 그림으로 보여요 (스티커첩 · 서랍 · 떼는 화면 · 사진 저장 모두) · 데이터는 원래 글 그대로 (img.src 로 읽어도 원래 글)
    - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 1초 반복 (촘촘이) (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
    - 내가 만든 필터 = 🧱 쌓은 차례 data-fs 가 같이 (처음 볼 때 엮어요)
@@ -10,28 +10,39 @@
     const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && v.slice(0, 260).includes('data-fx=');
     const KEYS = ['a', 'b', 'ln', 'lx', 'ly'], N = v => Math.round(v * 1000) / 1000;
     /* ---- 글 ↔ 속성 ---- */
-    function make(o) {                                                         // o = { env, tr 그림 자리, box, page, vb, wh, href } → svg 글
-        const e = o.env, f = [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[o.box.x, o.box.y, o.box.h, ...o.page].map(N)].join(' '), [x, y, w, h] = o.tr.map(N);
-        return `<svg data-fx="${f}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${x}" y="${y}" width="${w}" height="${h}" href="${o.href}"/></svg>`;
+    const ATT = (t, k) => (new RegExp(`\\s${k}="([^"]*)"`).exec(t) || [])[1];
+    const fxAt = (e, box, page) => [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[box.x, box.y, box.h, ...page].map(N)].join(' ');
+    const imgTag = (m, page) => { const [x, y, w, h] = m.tr.map(N), e = m.env; return `<image${e ? ` data-fx="${fxAt(e, m.box, page)}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''}` : ''} x="${x}" y="${y}" width="${w}" height="${h}" href="${m.href}"/>`; };
+    function make(o) {                                                         // o = { env, tr 그림 자리, box, href } 하나 · 또는 { L: [{ env?, tr, box?, href }] 레이어 차례 (필터 없는 것 = 그림만) } + { page, vb, wh } → svg 글
+        const head = f => `<svg data-fx="${f}" xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}">`;
+        if (o.L) return head('multi') + o.L.map(m => imgTag(m, o.page)).join('') + '</svg>';   // 🧱 여러 겹 (도련 12-23 '움직이는 필터 여러 개도 가볍게')
+        const e = o.env; return `<svg data-fx="${fxAt(e, o.box, o.page)}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${N(o.tr[0])}" y="${N(o.tr[1])}" width="${N(o.tr[2])}" height="${N(o.tr[3])}" href="${o.href}"/></svg>`;
     }
-    function parse(u) {
-        const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), at = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(s) || [])[1] || '', nums = t => t.trim().split(/\s+/).map(Number), im = s.slice(s.indexOf('<image')), ia = k => +(new RegExp(`\\s${k}="([^"]*)"`).exec(im) || [])[1];
-        const f = at('data-fx').split(' '), q = f.slice(1).map(Number), vb = nums(at('viewBox')), tr = ['x', 'y', 'width', 'height'].map(ia), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(im) || [])[1];
-        if (!href || q.length !== 13 || [...q, ...vb, ...tr].some(v => !isFinite(v)) || vb.length !== 4) return null;
-        const fs = at('data-fs'); let st = null; if (fs) { try { st = JSON.parse(decodeURIComponent(fs)); } catch (er) { } }   // 🧱 쌓은 차례 (js/stackfx.js clean 으로 걸러요)
-        const o = { k: f[0], st, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); return { o, href, w: +at('width') || vb[2], h: +at('height') || vb[3] };
+    function parse(u) {                                                        // → { L: [{ o 속성 (없으면 그림만), href, tr }], vb, w, h } · 틀리면 null
+        const s = decodeURIComponent(u.slice(u.indexOf(',') + 1)), root = s.slice(0, s.indexOf('>') + 1), nums = t => String(t || '').trim().split(/\s+/).map(Number), vb = nums(ATT(root, 'viewBox')), multi = ATT(root, 'data-fx') === 'multi';
+        if (vb.length !== 4 || vb.some(v => !isFinite(v))) return null; const L = []; let nf = 0;
+        for (const c of s.split('<image').slice(1)) {
+            const t = c.slice(0, c.indexOf('/>')), tr = ['x', 'y', 'width', 'height'].map(k => +ATT(t, k)), href = (/\shref="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/.exec(t) || [])[1], src = multi ? t : root;
+            if (!href || tr.some(v => !isFinite(v))) return null; const fx = ATT(src, 'data-fx'); let o = null;
+            if (fx) { const f = fx.split(' '), q = f.slice(1).map(Number); if (q.length !== 13 || q.some(v => !isFinite(v))) return null;
+                const fs = ATT(src, 'data-fs'); let st = null; if (fs) { try { st = JSON.parse(decodeURIComponent(fs)); } catch (er) { } }   // 🧱 쌓은 차례 (js/stackfx.js clean 으로 걸러요)
+                o = { k: f[0], st, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); nf++; }
+            L.push({ o, href, tr }); if (!multi || L.length > 9) break; }
+        if (!nf || nf > 4) return null; return { L, vb, w: +ATT(root, 'width') || vb[2], h: +ATT(root, 'height') || vb[3] };
     }
     /* ---- 멈춘 그림 (글마다 한 번) ---- */
     const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), DEC = HTMLImageElement.prototype.decode, DONE = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'), CH = new Map();
-    function pic(u) {                                                          // → { u 멈춘 그림 주소, src 원래 그림 캔버스, o 속성 } · 못 하면 u = 원래 글
+    const rect = (m, vb, W, H) => [(m.tr[0] - vb[0]) / vb[2] * W, (m.tr[1] - vb[1]) / vb[3] * H, m.tr[2] / vb[2] * W, m.tr[3] / vb[3] * H];   // 필터 없는 겹 = 그 자리에 그대로
+    function pic(u) {                                                          // → { u 멈춘 그림 주소, L 겹들 (s 원래 그림 캔버스 · o 속성), o 첫 필터 속성, sec 한 바퀴 } · 못 하면 u = 원래 글
         let c = CH.get(u); if (c) { CH.delete(u); CH.set(u, c); return c; }
         c = { u: '', o: null }; CH.set(u, c); if (CH.size > 80) { const k = CH.keys().next().value; if (![...LIVE].some(q => q.u === k)) CH.delete(k); }
         c.p = (async () => {
             try {
-                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.kind(x.o) || !EnvFx.ok()) throw new Error('기기');
-                const i = new Image(); D.set.call(i, x.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0);
-                const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), r = EnvFx.run(s, Object.assign({}, x.o, { keep: false, W, H, t: .2 })); if (!r) throw new Error('셰이더');
-                const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(r, 0, 0); c.src = s; c.o = x.o; c.wh = [W, H]; const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL();
+                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
+                const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
+                for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;
+                    if (m.o) { const r = EnvFx.run(s, Object.assign({}, m.o, { keep: false, W, H, t: .2 })); if (!r) throw new Error('셰이더'); kx.drawImage(r, 0, 0); } else kx.drawImage(s, ...rect(m, x.vb, W, H)); }   // 레이어 차례대로 겹쳐요
+                c.L = x.L; c.vb = x.vb; c.o = x.L.find(m => m.o).o; c.sec = Math.max(...x.L.filter(m => m.o).map(m => EnvFx.sec(m.o.k))); c.wh = [W, H]; const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL();
             } catch (e) { console.warn('🪞 필터 스티커', e); c.u = u; }
             return c;
         })(); return c;
@@ -69,7 +80,7 @@
     function back(q) { if (q.pv) { if (q.on && q.c.u) D.set.call(q.im, q.c.u); } else q.im.style.opacity = ''; q.on = false; }
     function drop(q) { LIVE.delete(q); if (q.cv) q.cv.remove(); q.cv = null; back(q); if (!LIVE.size) board(); }
     function board(n) { if (G) { const x = G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); G = null; } if (!n) return null; const c = lv && typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(16, 16) : document.createElement('canvas'); c.width = c.height = n; return (G = EnvFx.make(c)); }
-    function canvas(q) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.flip = lv > 0 && typeof OffscreenCanvas !== 'undefined'; q.cx = c.getContext(q.flip ? 'bitmaprenderer' : '2d'); q.W = 0; q.on = false; q.pv = !q.el.classList.contains('element-box'); if (q.pv) q.im.after(c); else q.el.appendChild(c); }
+    function canvas(q) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.flip = lv > 0 && typeof OffscreenCanvas !== 'undefined' && q.c.L.length === 1; q.cx = c.getContext(q.flip ? 'bitmaprenderer' : '2d'); q.W = 0; q.on = false; q.pv = !q.el.classList.contains('element-box'); if (q.pv) q.im.after(c); else q.el.appendChild(c); }
     function size(q, now) {                                                    // 보이는 크기에 맞게 · 안 보이면 false
         q.chk = now + 500 + Math.random() * 200; q.see = false; const im = q.im; if (im.offsetParent === null || (!q.on && !(DONE.get.call(im) && im.naturalWidth))) return; const r = q.el.getBoundingClientRect(); if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight || !r.width) return; q.see = true;
         if (q.pv) q.cv.style.cssText = `position:absolute;pointer-events:none;left:${im.offsetLeft + im.clientLeft}px;top:${im.offsetTop + im.clientTop}px;width:${im.clientWidth}px;height:${im.clientHeight}px`;
@@ -82,21 +93,27 @@
         for (const q of [...LIVE]) {
             if (!q.el.isConnected || q.im.parentElement !== q.el || srcOf(q.im) !== q.u) { drop(q); continue; } if (!q.c.o) { if (q.c.u) drop(q); continue; }
             if (lv === 2 && ++n > 5) { if (q.cv) { q.cv.remove(); q.cv = null; back(q); } continue; }
-            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (EnvFx.sec(q.c.o.k) * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
+            const f = Math.floor((now / 1000 + (lv ? q.n % 4 / 60 : 0)) * ANIM_FPS) % (q.c.sec * ANIM_FPS); if (f === q.last && q.cv) continue; if (!q.cv) canvas(q); if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f; q.f = f; due.push(q);
         }
         if (due.length) try { lv ? each(due) : pack(due); } catch (e) { console.warn('🪞 필터', e); LIVE.forEach(drop); return; }
         cost += performance.now() - now; if (!cT) cT = now; if (now - cT > 2000) { const c = cost / (now - cT); cost = 0; cT = now; if (due.length && lv < 2 && c > (lv ? .9 : .35)) { if (++loop.bad > 1) { loop.bad = 0; lv++; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } } else loop.bad = 0; }
         if (LIVE.size) raf = requestAnimationFrame(loop);
     }
     loop.bad = 0;
-    const draw = (q, at0) => EnvFx.run(q.c.src, Object.assign({}, q.c.o, { W: q.W, H: q.H, t: q.f / ANIM_FPS / EnvFx.sec(q.c.o.k), at0 }), G);
-    function pack(L) {                                                         // 큰 판 하나에 모두 그리고 → 한 번에 옮겨요 (아이패드 10장 = 1초에 0.02초 · 도련 시험 12-22)
+    const draw = (q, m, at0) => EnvFx.run(m.s, Object.assign({}, m.o, { W: q.W, H: q.H, t: q.f / ANIM_FPS / EnvFx.sec(m.o.k) % 1, at0 }), G);
+    function put(q, S, from) {                                                 // 겹 차례대로 : 필터 겹 = 그린 판에서 (from) · 그림만인 겹 = 그대로
+        q.cx.clearRect(0, 0, q.W, q.H); let j = 0; q.c.L.forEach(m => { if (!m.o) { q.cx.drawImage(m.s, ...rect(m, q.c.vb, q.W, q.H)); return; } const a = S[j++]; if (a) from(a); }); show(q);
+    }
+    function pack(L) {                                                         // 큰 판 하나에 모두 그리고 → 한 번에 옮겨요 (아이패드 10장 = 1초에 0.02초 · 도련 시험 12-22) · 필터 겹마다 한 칸
         if (!G || G.gl.isContextLost()) if (!board(ATL)) return LIVE.forEach(drop); let x = 0, y = 0, row = 0, P = [];
-        const flush = () => { P.forEach(([q, X, Y]) => { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, X, ATL - Y - q.H, q.W, q.H, 0, 0, q.W, q.H); show(q); }); P = []; x = y = row = 0; };
-        L.forEach(q => { if (x + q.W > ATL) { x = 0; y += row + 2; row = 0; } if (y + q.H > ATL) flush(); if (draw(q, [x, y])) P.push([q, x, y]); x += q.W + 2; row = Math.max(row, q.H); }); flush();
+        const flush = () => { P.forEach(([q, S]) => put(q, S, ([X, Y]) => q.cx.drawImage(G.cv, X, ATL - Y - q.H, q.W, q.H, 0, 0, q.W, q.H))); P = []; x = y = row = 0; };
+        const fits = n => { let a = x, b = y, r = row; for (let i = 0; i < n; i++) { if (a + q0.W > ATL) { a = 0; b += r + 2; r = 0; } if (b + q0.H > ATL) return false; a += q0.W + 2; r = Math.max(r, q0.H); } return true; }; let q0 = null;
+        L.forEach(q => { const M = q.c.L.filter(m => m.o); q0 = q; if (!fits(M.length)) flush(); const S = M.map(m => { if (x + q.W > ATL) { x = 0; y += row + 2; row = 0; } const at = [x, y], ok = draw(q, m, at); x += q.W + 2; row = Math.max(row, q.H); return ok ? at : null; }); P.push([q, S]); }); flush();
     }
     function each(L) {                                                         // 그래픽 칩이 느린 기기 = 한 장씩 · 번갈아
-        if (!G || G.gl.isContextLost()) if (!board(16)) return LIVE.forEach(drop); L.forEach(q => { if (!draw(q, null)) return; if (q.flip) q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); else { q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(G.cv, 0, 0); } show(q); });
+        if (!G || G.gl.isContextLost()) if (!board(16)) return LIVE.forEach(drop);
+        L.forEach(q => { if (q.flip) { if (!draw(q, q.c.L[0], null)) return; q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); show(q); return; }
+            q.cx.clearRect(0, 0, q.W, q.H); q.c.L.forEach(m => { if (!m.o) q.cx.drawImage(m.s, ...rect(m, q.c.vb, q.W, q.H)); else if (draw(q, m, null)) q.cx.drawImage(G.cv, 0, 0, q.W, q.H, 0, 0, q.W, q.H); }); show(q); });
     }
     window.FxPic = { is: isFx, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } return lv; } };
 })();
