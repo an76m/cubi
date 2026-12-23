@@ -78,5 +78,8 @@
             return ph(g.c, K.loops(F, -150, -150, 150, 150, 3.2)); }).join('');
         return SHV[k] = `<svg width="104" height="104" viewBox="-150 -150 300 300">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${d}</svg>`;
     }
-    window.PT_VIEW = { get: k => String(k).startsWith('shp-') ? shpView(k) : V[k] || '', keys: () => Object.keys(V) };
+    /* 🧱 필터 예시 = 부품만으로 만든 결과 그림 (img/ptv/fx-이름.webp · 12-23) */
+    const fxSrc = k => { const t = document.getElementById('keepFiles'), i = t && t.content.querySelector(`img[src^="img/ptv/${k}.webp"]`); return i ? i.getAttribute('src') : `img/ptv/${k}.webp`; };   // ?v= 지문 = index.html keepFiles 한 곳
+    const fxView = k => `<img src="${fxSrc(k)}" width="76" height="106" alt="" style="border-radius:10px;object-fit:cover">`;
+    window.PT_VIEW = { get: k => (k = String(k)).startsWith('shp-') ? shpView(k) : k.startsWith('fx-') ? fxView(k) : V[k] || '', keys: () => Object.keys(V) };
 })();

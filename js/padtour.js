@@ -509,7 +509,49 @@
         return out;
     }
     if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: R.kit || 'shp', lv: R.lv, e: R.e, k: 'shp-' + R.k, n: R.n, d: R.d, s: shpSteps(R) }));   // 💠 모양 · 🔲 패턴 예시
-    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', pat: '🔲 패턴' };
+    /* 🧱 필터 예시 (도련 12-23 '필터 부품이 쓸만한지 검증하는 데 좋은 건 예제 보기 · 부품만으로 얼음판 반사 · 눈 내리는 날 · 불꽃 · 금박 · 지지직 글리치 · 타는 종이')
+       = 💠 모양으로 그림 하나 → 🧱 필터 모드에서 부품을 하나씩 쌓고 값을 바꿔요 (부품 · 값 이름 = js/stackfx.js D) · 미리보기 = img/ptv/fx-*.webp
+       걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선] · 값이 처음 값과 같으면 안 바꿔요 */
+    const MV = (lo, hi, w = 1, n = 1) => ({ k: 'mv', w, n, lo, hi });
+    const GLOW = (r, c, k = 1) => [['put', { k: 2 }, null, '📦 지금 층을 칸 다에 담아요'], ['bigblur', { r: r * .9 }, null, '🌫️ 크게 흐리기 = 빛이 번져요'], ['tint', { c, k: 1 }, null, '🖍 빛 색'], ['opac', { k: Math.min(1, k * .8) }], ['pjoin', { k: 2, w: 5 }, null, '➕ 담아 둔 칸을 위에 = 빛 번짐 완성']];
+    const FXR = [
+        { k: 'ice', e: '🧊', n: '얼음판 반사', d: '모양 → 뒤집어 비추기 · 물빛 · 얼음 금 (부품 15개)', src: ['#ff8fb8', 'heart', { r: 80 }],
+          st: [['img', {}, null, '🧸 내 그림을 작업 층으로'], ['flip', { h: .7 }, null, '🔃 아래로 뒤집어 비춰요'], ['nwarp', { z: 8, k: .006 }, null, '🫠 살짝 일렁'], ['tint', { c: '#cfe8ff', k: .4 }, null, '🖍 얼음빛'], ['oval', { x: .5, y: .86, rx: .38, ry: .2, s: .55 }, null, '⬭ 얼음판 안만'], ['opac', { k: .75 }], ['mix', { m: 1 }, null, '🧷 그림 뒤에 깔아요'],
+               ['solid', { c: '#cfe6fa' }, null, '🟪 얼음판 색'], ['oval', { x: .5, y: .86, rx: .46, ry: .2, s: .6 }], ['opac', { k: .8 }], ['mix', { m: 1 }], ['crack', { z: 8, w: .003 }, null, '🕸 얼음 금'], ['oval', { x: .5, y: .86, rx: .44, ry: .19, s: .6 }], ['opac', { k: .8 }], ['mix', { m: 0 }]] },
+        { k: 'snow', e: '❄️', n: '눈 내리는 날', d: '윗면에 눈 쌓기 · 떨어지는 눈 · 푸른 저녁 (부품 14개)', src: ['#ff8fb8', 'heart', { r: 80 }],
+          st: [['img', {}, null, '🧸 내 그림'], ['face', { w: 0, s: .25 }, null, '🌗 윗면만 = 눈 쌓일 곳'], ['ring', { a: -.03, b: .01, s: .01 }, null, '◌ 테두리 가까이만'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .6 }, null, '☀️ 하얗게'], ['mix', { m: 0 }, null, '🧷 위에 덮어요 = 쌓인 눈'],
+               ['fall', { w: 0, z: 12, r: .22, n: .45, a: 90, v: 1, j: .5 }, null, '❄️ 떨어지는 알갱이 = 눈송이'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .8 }], ['mix', { m: 0 }],
+               ['solid', { c: '#9fb8e0' }, null, '🟪 푸른 저녁 하늘'], ['oval', { x: .5, y: .45, rx: .42, ry: .5, s: .5 }], ['opac', { k: .4 }], ['mix', { m: 1 }]] },
+        { k: 'fire', e: '🔥', n: '불꽃', d: '구름 무늬 → 테두리 · 위쪽 · 위로 번지기 · 문턱 · 색 띠 · 빛 번짐 (부품 16개)', src: ['#ff8fb8', 'heart', { r: 80 }],
+          st: [['cloud', { s: 2.8 }, { y: MV(0, 8) }, '☁️ 구름 무늬 · 세로 자리에 〰 흐르기 = 위로 올라가요'], ['ring', { a: 0, b: .05, s: .035 }, null, '◌ 테두리 바깥만'], ['side', { w: 0, c: .7, s: .2 }, null, '◐ 위쪽만'], ['smear', { a: 270, l: .22 }, null, '💨 위로 번지기 = 불길'], ['thr', { t: .4, s: .09 }, null, '⊿ 문턱 = 또렷한 불꽃 모양'],
+               ['grad', { a: '#d81c00', b: '#ff8200', c: '#ffe680', o: .05 }, null, '🌈 색 띠 = 빨강 → 주황 → 노랑'], ...GLOW(.035, '#ff6a00', 1.2), ['mix', { m: 1 }, null, '🧷 그림 뒤에 깔아요'],
+               ['img', {}, null, '🧸 내 그림 다시'], ['ring', { a: -.03, b: 0, s: .02 }, null, '◌ 안쪽 테두리'], ['tint', { c: '#ff7a1a', k: 1 }, null, '🖍 불빛이 비쳐요'], ['mix', { m: 0, a: .45 }]] },
+        { k: 'gold', e: '🥇', n: '금박', d: '색 띠로 금빛 · 대비 · 볼록 새김 · 금속 결 (부품 5개)', src: ['#ffb3c8', 'star', { r: 90 }],
+          st: [['img', {}, null, '🧸 내 그림'], ['grad', { a: '#2a1500', b: '#a06a12', c: '#ffe08a', o: -.28 }, null, '🌈 색 띠 = 어두운 금 → 밝은 금'], ['bright', { c: .45 }, null, '☀️ 대비를 올려요'], ['emboss', { k: 1 }, null, '🪨 볼록 새김'], ['shine', { k: 1.5, m: .25 }, { o: MV(0, 6.283) }, '🥄 금속 반사결 · 흐르기에 〰 = 반짝 흘러요']] },
+        { k: 'glitch', e: '📺', n: '지지직 글리치', d: '줄 밀림 · 색 어긋남 · 주사선 (부품 7개)', src: ['#7fb8ff', 'heart', { r: 80 }],
+          st: [['img', {}, null, '🧸 내 그림'], ['slice', { n: 24, k: .06, p: .4 }, { o: MV(0, 20, 2, 4) }, '📺 줄 밀림 · 번호에 〰 깜박 = 지지직'], ['split', { a: 0 }, { l: MV(.008, .03, 2, 4) }, '🎞 색 어긋남 · 거리에 〰 깜박'], ['mix', { m: 5 }, null, '🧷 바꾸기 = 원래 그림 대신'],
+               ['stripe', { f: 90, a: 90 }, null, '🦓 가는 줄무늬 = 주사선'], ['inside'], ['opac', { k: .18 }], ['mix', { m: 3 }, null, '🧷 곱하기']] },
+        { k: 'burn', e: '📜', n: '타는 종이', d: '구름 무늬로 타는 자리 · 📦 칸으로 가리기 · 타는 테두리 (부품 17개)', src: ['#ffe2a8', 'circle', { r: 95 }],
+          st: [['cloud', { s: 3 }, null, '☁️ 구름 무늬 = 타 들어갈 자리'], ['bright', {}, { b: MV(-.9, .5) }, '☀️ 밝기에 〰 흐르기 = 점점 타 들어가요'], ['thr', { t: .6, s: .03 }, null, '⊿ 문턱'], ['inside'], ['put', { k: 0 }, null, '📦 칸 가에 담아요'],
+               ['img', {}, null, '🧸 내 그림'], ['pmask', { k: 0, w: 1 }, null, '🎭 칸으로 가리기 = 타지 않은 곳만'], ['mix', { m: 5 }, null, '🧷 바꾸기'],
+               ['getp', { k: 0 }, null, '📤 담아 둔 칸 꺼내기'], ['edge', { w: .004, c: '#ff7a00' }, null, '✏️ 윤곽선 = 타는 테두리'], ['inside'], ...GLOW(.015, '#ff3a00', 1.5), ['mix', { m: 0 }]] }
+    ];
+    function fxSteps(R) {
+        const F = window.StackFx; if (!F) return [];
+        const out = shpSteps({ s: [['new', R.src[0], '💠 먼저 💠 모양으로 그림을 하나 그려요'], [R.src[1], R.src[2], '']] }).slice(0, -1);
+        out.push({ c: M('flt'), say: '🧱 필터 = 부품을 위에서부터 쌓아요' }, { c: '#ppToolT [data-sftab="pt"]', say: '' });
+        R.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
+            (d.ps || []).forEach(q => { const k = q[0], val = v[k], a = at && at[k];
+                if (val != null && val !== q[2]) out.push(F.isSel(q) ? { c: `#ppProp [data-sfs="${i}:${k}:${val}"]`, say: '' } : { v: `#ppProp [data-sfv="${i}:${k}"]`, val, say: '' });
+                if (a) { out.push({ c: `#ppProp [data-sfat="${i}:${k}:${a.k}"]`, say: a.k === 'mv' ? '〰 움직임 달기' : '🧩 무늬 달기' });
+                    if (a.w) out.push({ c: `#ppProp [data-sfw="${i}:${k}:${a.w}"]`, say: '' });
+                    out.push({ v: `#ppProp [data-sfv="${i}:${k}:lo"]`, val: a.lo, say: '' }, { v: `#ppProp [data-sfv="${i}:${k}:hi"]`, val: a.hi, say: '' });
+                    if (a.k === 'mv' && a.n > 1) out.push({ v: `#ppProp [data-sfv="${i}:${k}:n"]`, val: a.n, say: '' }); } }); });
+        out.push({ say: '완성! 오른쪽 👁 로 부품을 하나씩 꺼 보면 원리가 보여요' });
+        return out;
+    }
+    FXR.forEach(R => TOUR.push({ m: 's', g: 'flt', lv: 2, e: R.e, k: 'fx-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = fxSteps(R)); } }));   // 걸음 = 처음 볼 때 (StackFx 가 읽힌 뒤)
+    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', pat: '🔲 패턴', flt: '🧱 필터' };
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
@@ -603,7 +645,7 @@
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
     const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
-    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', pat: '🔲 패턴', css: '🧩 CSS', svg: '🌀 SVG' };
+    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', pat: '🔲 패턴', flt: '🧱 필터', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
     const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';
@@ -618,8 +660,8 @@
     /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
     function open() {
         const H = window.ppTourHook; const go = () => {
-            const cur = nowKind(), L = TOUR.filter(x => x.g === 'shp' || x.g === 'pat'), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards : [];
-            const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
+            const cur = nowKind(), L = TOUR.filter(x => x.g === 'shp' || x.g === 'pat' || x.g === 'flt'), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards : [];
+            const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🧱 필터 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
                 cards: L.map(x => ({ view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
                 pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
             if (MC) MC.run(m); };
