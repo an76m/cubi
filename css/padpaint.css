@@ -764,7 +764,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfsrc { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: #6b4438; margin-bottom: 8px; }
 .pp-sfsrc select { flex: 1; font: inherit; font-size: 13px; padding: 5px 8px; border: 2px solid #f1d3dd; border-radius: 10px; background: #fff; }
 #tbWs.tb-paint .pp-lyb .add.fx { border-color: #ffb08f; color: #c2541f; }
-/* ⚡ 모양 · 패턴 · 모션 = 셰이더 비교 시험 (js/glshape.js · 12-23) */
+/* ⚡ 모양 · 패턴 · 모션 = 셰이더 (js/glshape.js · 12-23) */
 .pp-mode .pp-gm, #tbWs.tb-paint .pp-mode .pp-gm { color: #6a4fb0; }
 .pp-mode .pp-gm.on, #tbWs.tb-paint .pp-mode .pp-gm.on { background: #f1ebff; border-color: #9b82e6; color: #5a3fb0; }
 .pp-mode .pp-gm.soon, #tbWs.tb-paint .pp-mode .pp-gm.soon { opacity: .45; cursor: default; }

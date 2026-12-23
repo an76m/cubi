@@ -5,7 +5,7 @@
    - 📔 다이어리 페이지 위 = 캔버스를 겹쳐 1초 15장 · 1초 반복 (촘촘이) (한 판에 모아서 한 번에 · 느린 기기 = 한 장씩 넘기기 → 몇 장만) · 안 보이는 쪽 · 1분 동안 안 만지면 쉬어요
    - 내가 만든 필터 = 🧱 쌓은 차례 data-fs 가 같이 (처음 볼 때 엮어요)
    - 셰이더가 안 되는 기기 = 원래 그림만 보여요
-   - ⚡ 모양 스티커 <svg data-gs="레시피"> (js/glshape.js · 12-23 비교 시험) 도 이 길목에서 한 번 그려요 (안 움직여요 · 셰이더가 안 되면 빈 그림) */
+   - ⚡ 모양 스티커 <svg data-gs="레시피"> (js/glshape.js · 12-23 · 12-24 모양 자리) 도 이 길목에서 한 번 그려요 (안 움직여요 · 셰이더가 안 되면 빈 그림) */
 (function () {
     'use strict';
     const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && (v.slice(0, 260).includes('data-fx=') || isGs(v)), isGs = v => v.slice(0, 80).includes('data-gs=');   // ⚡ 모양 스티커 (data-gs = 레시피 · js/glshape.js) 도 같은 길목
