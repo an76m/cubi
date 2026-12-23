@@ -10,7 +10,7 @@
 (function () {
 'use strict';
 if (window.__gsT) return; window.__gsT = 1;
-const RUN = 5, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '여러 장 한 번에 (큰 판 하나에 그리고 나눠 담기) · png = 다 보이고 1.5초 조용하면 하나씩 · 나눠 재기 = 한 장씩 ↔ 한 번에';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
+const RUN = 6, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '시험 5 그대로 + png ↔ webp (앱 엔진 imgsmall) 만드는 시간 · 크기';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
 const wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
 const box = document.createElement('div');
 box.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:80vh;overflow:auto;background:#fff;border:3px solid #9b82e6;border-radius:18px;box-shadow:0 10px 40px #0004;padding:16px 18px;font:15px/1.5 sans-serif;color:#4e3a78';
@@ -76,6 +76,14 @@ async function run() {
     G.reset(); log(`${N}장 처음 · 점 부품 = 예전 재료 그림 : ` + await split(N, 'bake')); await wait(300);
     log(`${N}장 다시 · 점 부품 = 예전 재료 그림 : ` + await split(N, 'bake')); await wait(300);
   }
+  log('\npng ↔ webp (화면용 그림 파일 · 스티커 10장 · 30장) · 시간 = 다 만드는 데 · 크기 = 모두 더한 것');
+  { const t0 = now(), w = await IMGS.webpLoad(); log(`webp 프로그램 받기 (처음 한 번) : ${R1(now() - t0)}ms · ${w ? '받음' : '못 받음 = 브라우저 굽기'}`); }
+  for (const N of [10, 30]) { say(`png ↔ webp ${N}장`);
+    const C = (await Promise.all(Array.from({ length: N }, (_, k) => G.picB(uniq(ST[k % ST.length]))))).filter(Boolean);
+    let t0 = now(), sz = 0, ty = ''; for (const c of C) { const b = await new Promise(ok => c.toBlob(ok)); sz += b.size; } log(`${N}장 · png (사파리 기본) : ${R1(now() - t0)}ms · ${R1(sz / 1024)}KB`);
+    t0 = now(); sz = 0; for (const c of C) { const b = await new Promise(ok => c.toBlob(ok, 'image/webp', .9)); sz += b.size; ty = b.type; } log(`${N}장 · 브라우저 webp : ${R1(now() - t0)}ms · ${R1(sz / 1024)}KB · 나온 것 = ${ty}`);
+    t0 = now(); sz = 0; const H = {}; for (const c of C) { const r = imgBakeInfo(c); sz += Math.round((r.url.length - r.url.indexOf(',') - 1) * 3 / 4); H[r.how] = (H[r.how] || 0) + 1; await wait(0); } log(`${N}장 · webp (앱 엔진 imgsmall) : ${R1(now() - t0)}ms · ${R1(sz / 1024)}KB · ${Object.entries(H).map(e => e.join(' ')).join(' · ')}`);
+    await wait(300); }
   sk.innerHTML = ''; say('결과 보내는 중…'); await send();
 }
 async function send(again) {
