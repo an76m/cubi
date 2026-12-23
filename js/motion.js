@@ -614,7 +614,7 @@ function makePanel(R, L) {
   if (L.type === 'morph') { const M = L.mp, list = (window.ppShapeList ? ppShapeList() : []), opts = list.map(o => ['d:' + o.id, '💠 ' + o.name]), cp = o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id });   // 🔀 모양 = 💠 모양에서만 (12-20)
     const pick = (i, v) => { const o = list.find(q => 'd:' + q.id === v); if (o) { M.nodes[i] = cp(o); mpWarm(L); } };
     const rows = M.nodes.map((nd, i) => h('div', { class: 'row mprow' }, h('b', { class: 'mpno', style: 'background:' + (nd.sh.c || '#ff8fc2') }, String.fromCharCode(65 + i)), sel([['', nd.n], ...opts.filter(o => o[0] !== 'd:' + nd.id)], () => '', v => { if (v) pick(i, v); }, true), h('button', { class: 'mini', title: '이 모양 빼기', onclick: () => { M.nodes.splice(i, 1); commit(); renderPanel(); dirty(); } }, '✕')));
-    const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="shp"]'); if (b) b.click(); };
+    const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="shp"]') || document.querySelector('#ppBarX [data-m="gshp"]'); if (b) b.click(); };
     const fresh = () => { let n = 0; M.nodes.forEach((nd, i) => { const o = list.find(q => q.id === nd.id); if (o) { M.nodes[i] = cp(o); n++; } }); mpWarm(L); commit(); renderPanel(); dirty(); toast(n ? `🔄 모양 ${n}개를 지금 모습으로 다시 가져왔어요` : '🔄 이어진 모양이 없어요 (지웠거나 옮겼어요)'); };
     R.append(card('🔀 모핑', '💠 모양이 다른 모양으로 녹아들어요', ...rows,
       !list.length ? note('💠 <b>모양</b>에서 모양을 2개 이상 만들어요 (＋ 새 모양) · 그다음 왼쪽 <b>🗂️ 그림판 그림 가져오기</b>에서 모양 레이어 · 🔀 모핑으로 가져오거나 여기서 골라요') : null,

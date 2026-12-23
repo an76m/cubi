@@ -653,10 +653,6 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shcol i { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #0002; }
 .pp-shcol i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
 
-/* 🗂 위 막대 접기 (도련 12-20 · js/padpaint.js modeFold) : 접힘 = CSS · SVG 숨김 (그 모드일 때는 보여요) · 끝 단추 = 펼치기 · 접기 */
-.pp-mode.fold [data-m="css"]:not(.on), .pp-mode.fold [data-m="svg"]:not(.on) { display: none !important; }
-.pp-mode .pp-mfold { font: inherit; font-size: 13px; font-weight: 800; color: #b4537a; border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
-.pp-mode .pp-mfold:hover { background: #fff; }
 
 /* 🔲 패턴 (도련 12-20 · 모양과 같은 틀) : 레이어 이름표 · ＋ 패턴 · 패턴 색 칸 */
 .tag.pt { background: #fff1dc; color: #b06a1f; }
@@ -697,7 +693,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shtxt:focus { outline: none; border-color: #ff8fb8; }
 
 /* 🧩 CSS · 🌀 SVG = 레거시 · 사용자에게 안 보여요 (도련 12-22) */
-.pp-mode [data-m="css"], .pp-mode [data-m="svg"], .pp-mode [data-mfold], .pp-lyb [data-l="css"], .pp-lyb [data-l="svg"] { display: none !important; }
+.pp-lyb [data-l="css"], .pp-lyb [data-l="svg"] { display: none !important; }
 /* 🏷️ 위 제목 표지판 지움 (도련 12-22 '기능도 없는데') : 6 앱 모두 · 그 자리 = 위 막대 단추들 */
 #tbWsT { display: none !important; }
 /* 🔗 묶기 (도련 12-22) */
@@ -765,8 +761,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfsrc select { flex: 1; font: inherit; font-size: 13px; padding: 5px 8px; border: 2px solid #f1d3dd; border-radius: 10px; background: #fff; }
 #tbWs.tb-paint .pp-lyb .add.fx { border-color: #ffb08f; color: #c2541f; }
 /* ⚡ 모양 · 패턴 · 모션 = 셰이더 (js/glshape.js · 12-23) */
-.pp-mode .pp-gm, #tbWs.tb-paint .pp-mode .pp-gm { color: #6a4fb0; }
-.pp-mode .pp-gm.on, #tbWs.tb-paint .pp-mode .pp-gm.on { background: #f1ebff; border-color: #9b82e6; color: #5a3fb0; }
-.pp-mode .pp-gm.soon, #tbWs.tb-paint .pp-mode .pp-gm.soon { opacity: .45; cursor: default; }
 .pt-tags .pt-tg.gshp,.pt-tags .pt-tg.gpat { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp,.pt-cards .pt-sec.gpat { background: #f4f0ff; border-color: #8f6fe0; }
 .pp-shref img, .pp-shrow img { width: 100%; height: 100%; object-fit: contain; display: block; }
