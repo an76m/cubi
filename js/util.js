@@ -96,12 +96,13 @@ const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).pa
    - 새 방 = JS_LAZY 한 줄 + JS_GO 한 줄 + index.html 은 <script> 대신 keepFiles 에 */
 const JS_LAZY = {
     paint: ['xform', 'paperview', 'ppbridge', 'shapekit', 'glshape', 'cssblocks', 'svgblocks', 'envfx', 'envfxmore', 'stackfx', 'padpaint', 'padtourview', 'padtour'],      // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌 · 🧩🌀 cssblocks · svgblocks = 숨긴 CSS · SVG 레이어 · 앱 열 때 안 불러요 12-23) · 🪜 징검다리 창 (12-17) · 🕹 xform = 조절 틀 하나 (모션도 같이 · 12-20) · 💠 shapekit = 도형 엔진 (12-20) · 🎓 따라 보기
-    motion: ['cvfilter', 'motion'],                                                          // 🎬 그림판 모션 칸 (같은 페이지 · 1821 · 그림판 열면 잠시 뒤 미리)
+    motion: ['cvfilter', 'mocore', 'glmotion', 'motion'],                                                          // 🎬 그림판 모션 칸 (같은 페이지 · 1821 · 그림판 열면 잠시 뒤 미리)
     trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
     envfx: ['envfx', 'envfxmore', 'stackfx'],                                                            // 🪞 필터 엔진만 (js/fxlive.js · 필터 스티커가 보일 때)
     puppet: ['puppet'],                                                          // 🎭 인형극
     charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기
     glshape: ['shapekit', 'glshape'],                                            // ⚡ 모양 스티커 (js/fxlive.js · 레시피 스티커가 보일 때)
+    glmotion: ['mocore', 'shapekit', 'glmotion'],                                  // ⚡ 모션 스티커 (js/fxlive.js · 레시피 스티커가 보일 때)
     fortune: ['fortune'],                                                        // 🔮 포춘카드
     tojeong: ['lib/korean-lunar-calendar.min', 'tojeong'],                       // ☀️ 토정비결 (음력)
     dream: ['dream-data', 'dream'],                                              // 🌙 꿈해몽 (상징 사전)

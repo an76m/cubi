@@ -1969,6 +1969,18 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         await flush(); if (!nf) return ''; const page = [0, 0, P.W, P.H];
         return svgData(out.length === 1 ? FxPic.make(Object.assign({ page, vb, wh }, out[0])) : FxPic.make({ L: out, page, vb, wh }));
     }
+    /* ⚡ 모션 스티커 = 모션 자료 그대로 (도련 12-24 '모션의 모든 것을 셰이더로') : <svg data-gm="레시피"> · 다이어리 위에서 셰이더가 그때그때 그려요 (js/fxlive.js → js/glmotion.js) · 장면 띠를 굽지 않아요
+       vb 안 레이어 = 모션 + 안 움직이는 그림 (한 장으로 묶어요) 일 때만 · CSS · SVG · 움직이는 필터 · 클리핑 · 투명도 · 혼합 · 배치를 바꾼 모션이 닿으면 '' (예전 길) · seal = 흰 테두리도 셰이더가 */
+    async function gmSvg(vb, wh, seal) {
+        const hit = q => q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1], out = []; let st = null, nm = 0;
+        const flush = async () => { if (!st) return; const r = cropCv(st); st = null; if (r) out.push({ i: await cvBest(r.c), tr: [r.x, r.y, r.c.width, r.c.height] }); };
+        for (const l of P.layers) { if (!l.vis || l.type === 'paper' || l.op === 0) continue; const mo = l.type === 'mo', q = mo || envOn(l) ? await moRect(l) : alphaBox(layerImg(l)); if (!hit(q)) continue;
+            if (l.type === 'css' || l.type === 'svg' || l.clip || l.op < 1 || (l.blend && l.blend !== 'source-over') || (envOn(l) && EnvFx.anim(l.env)) || (mo && (gmOn(l) || !l.mb))) return '';
+            if (mo) { await flush(); let m = null; try { m = JSON.parse(l.mo, (k, v) => k[0] === '_' ? undefined : v); } catch (e) { } if (!m || !m.layers || !m.layers.length) return ''; out.push({ m }); nm++; continue; }
+            if (!st) st = mkCv(P.W, P.H); st.getContext('2d').drawImage(envFull(l), 0, 0); }
+        await flush(); if (!nm) return ''; const N = v => Math.round(v * 100) / 100, E = seal ? { r: SEAL_R, c: '#ffffff' } : P.cut && P.cut.on ? { r: +P.cut.w || 0, c: P.cut.c || '#ffffff' } : null;
+        const txt = JSON.stringify({ v: 1, W: P.W, H: P.H, E, L: out }).replace(/`/g, '\\u0060').replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/"/g, '`');
+        return svgData(`<svg data-gm="${txt}" xmlns="http://www.w3.org/2000/svg" width="${wh[0]}" height="${wh[1]}" viewBox="${vb.map(N).join(' ')}"></svg>`); }
     /* ⚡ 모양 스티커 = 레시피 그대로 (도련 12-23 '용량이 작으면 더 많이 저장 · 계산은 GPU 라 순간') : <svg data-gs="레시피"> · 그림은 다이어리에서 셰이더가 한 번 (js/fxlive.js → js/glshape.js pic)
        vb 안에 보이는 레이어가 모두 ⚡ 모양일 때만 (다른 레이어가 섞이면 '' = 그림 · svg 그대로) · seal = 흰 테두리 (칼선 SEAL_R) 도 셰이더가 */
     function gsSvg(vb, wh, seal) {
@@ -2845,7 +2857,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     async function pieceBest(one) {                                            // 🧩 조각 하나 = 그림 · svg 중 가볍게 (그리던 판이 있을 때만)
         await pieceGrow(one).catch(e => console.warn('🎬 조각 칸', e));
         const img = await cvBest(one.cv); let b = null; try { b = await artSvg({ vb: one.vb, out: one.wh, seal: true }); } catch (e) { console.warn('✨ 조각 svg', e); }
-        return pickBest(img, b, await fxSvg(one.vb, one.wh), gsSvg(one.vb, one.wh, true));
+        return pickBest(img, b, await fxSvg(one.vb, one.wh), gsSvg(one.vb, one.wh, true), await gmSvg(one.vb, one.wh, true));
     }
     function pcPaint() {
         const box = $('ppPcs'), n = $('ppPcN'); if (!box) return;
@@ -2924,7 +2936,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const L = await cvBestAll(so); if (!L.length) { if (window.showMsg) showMsg('시트에 그린 그림이 없어요.'); return false; }
         const W0 = P.W, H0 = P.H, bx = L.map(o => [o.b[0] * W0, o.b[1] * H0, o.b[2] * W0, o.b[3] * H0]);   // ✨ 다른 스티커와 안 겹치는 것만 svg 후보 (겹치면 그림 그대로)
         for (let i = 0; i < L.length; i++) { const a = bx[i]; if (bx.some((q, j) => j !== i && q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3])) { (P.lastPick = P.lastPick || []).push({ fmt: 'img', why: 'overlap' }); continue; }
-            let b = null; try { b = await artSvg({ vb: a, out: L[i].wh, seal: true }); } catch (e) { console.warn('✨ 씰 svg', e); } L[i].u = await pickBest(L[i].u, b, await fxSvg(a, L[i].wh), gsSvg(a, L[i].wh, true)); }
+            let b = null; try { b = await artSvg({ vb: a, out: L[i].wh, seal: true }); } catch (e) { console.warn('✨ 씰 svg', e); } L[i].u = await pickBest(L[i].u, b, await fxSvg(a, L[i].wh), gsSvg(a, L[i].wh, true), await gmSvg(a, L[i].wh, true)); }
         const W = P.W, H = P.H, sbc = mkCv(Math.round(644 * W / H), 644), sx = sbc.getContext('2d'); sx.fillStyle = '#ffffff'; sx.fillRect(0, 0, sbc.width, sbc.height);
         let sb = ''; try { sb = sbc.toDataURL('image/webp', .85); } catch (e) {} if (!/^data:image\/webp/.test(sb)) sb = sbc.toDataURL('image/png');
         const tc = mkCv(Math.round(240 * W / H), 240), t = tc.getContext('2d'); t.fillStyle = '#ffffff'; t.fillRect(0, 0, tc.width, tc.height);
@@ -3236,9 +3248,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return { svg: D.anim ? animFps(svg) : svg, anim: D.anim, heavy: D.heavy, part: D.part, vec: !!VEC };
     }
     const tmoP = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('time')), ms))]);
-    async function pickBest(img, built, fx, gs) {                                  // ⚡ 모양 레시피 후보 (gs) 까지 → 가장 가볍게
-        const r = await pickBest0(img, built, fx); if (!gs || gs.length >= r.length) return r;
-        const rec = P.lastPick[P.lastPick.length - 1]; rec.fmt = 'gs'; rec.gs = gs.length; return gs; }
+    async function pickBest(img, built, fx, gs, gm) {                              // ⚡ 모양 레시피 (gs) · ⚡ 모션 레시피 (gm) 후보까지 → 가장 가볍게
+        const r = await pickBest0(img, built, fx), rec = P.lastPick[P.lastPick.length - 1];
+        if (gm && gm.length < r.length) { rec.fmt = 'gm'; rec.gm = gm.length; return gm; }
+        if (!gs || gs.length >= r.length) return r; rec.fmt = 'gs'; rec.gs = gs.length; return gs; }
     async function pickBest0(img, built, fx) {                                      // 그림 url · svg 후보 → 저장할 url (가장 가볍게)
         const rec = { fmt: 'img', img: img.length, svg: 0, anim: false, heavy: false };
         P.lastPick = P.lastPick || []; P.lastPick.push(rec);
