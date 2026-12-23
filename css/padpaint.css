@@ -743,11 +743,10 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfc input { width: 44px; height: 24px; border: 0; padding: 0; background: none; }
 
 .pp-sft { display: flex; gap: 4px; width: 100%; }
-.pp-sft button { flex: 1; border: 2px solid #f1d3dd; background: #fff; border-radius: 11px; padding: 6px 4px; font: inherit; font-size: 13px; font-weight: 800; color: #6b4438; cursor: pointer; }
-.pp-sft button.on { background: #6b4438; border-color: #6b4438; color: #fff; }
+.pp-sft button { flex: 1; padding: 6px 4px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .pp-sfg2 h5 { margin: 4px 0 5px; font-size: 12px; color: #6b4438; }
 .pp-sfg2 .pp-flt-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pp-sfno { border: 2px dashed #f1d3dd; background: #fff; border-radius: 11px; padding: 6px; font: inherit; font-size: 12px; font-weight: 800; color: #8a6a76; cursor: pointer; }
+.pp-sfno { padding: 6px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .pp-sfmy button.on { border-color: #e86a97; background: #ffe3ec; }
 .pp-sfs.buy { background: #f4f9ff; }
 .pp-sfm .pp-tools button { height: auto; font-size: 12px; line-height: 1.2; }
