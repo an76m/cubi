@@ -81,5 +81,5 @@
     /* 🧱 필터 예시 = 부품만으로 만든 결과 그림 (img/ptv/fx-이름.webp · 12-23) */
     const fxSrc = k => { const t = document.getElementById('keepFiles'), i = t && t.content.querySelector(`img[src^="img/ptv/${k}.webp"]`); return i ? i.getAttribute('src') : `img/ptv/${k}.webp`; };   // ?v= 지문 = index.html keepFiles 한 곳
     const fxView = k => `<img src="${fxSrc(k)}" width="76" height="106" alt="" style="border-radius:10px;object-fit:cover">`;
-    window.PT_VIEW = { get: k => (k = String(k)).startsWith('gshp-') ? shpView(k.slice(1)) : k.startsWith('shp-') ? shpView(k) : k.startsWith('fx-') ? fxView(k) : V[k] || '', keys: () => Object.keys(V) };
+    window.PT_VIEW = { get: k => (k = String(k)).startsWith('gshp-') || k.startsWith('gpat-') ? shpView('shp-' + k.slice(5)) : k.startsWith('shp-') ? shpView(k) : k.startsWith('fx-') ? fxView(k) : V[k] || '', keys: () => Object.keys(V) };
 })();

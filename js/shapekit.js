@@ -849,5 +849,12 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
       mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
-window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { P[t].fn(v); return CAP; } finally { CAP = null; } }, pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+/* ⚡ 패턴 (js/glshape.js) 이 미리 받아 가는 자료 (거리 셈은 셰이더 · 같은 식 · 같은 씨앗) */
+const patData = {
+  poisson: v => poissonPts(v.r, v.seed),
+  vpts: v => { const rr = rand(v.seed * 7919), Q = []; for (let i = 0; i < v.n; i++) Q.push([(rr() * 2 - 1) * v.R, (rr() * 2 - 1) * v.R]); return Q; },
+  girih: v => girihCell(v),
+  turing: v => grayScott(96, v.k, v.seed)
+};
+window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

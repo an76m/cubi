@@ -768,5 +768,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-mode .pp-gm, #tbWs.tb-paint .pp-mode .pp-gm { color: #6a4fb0; }
 .pp-mode .pp-gm.on, #tbWs.tb-paint .pp-mode .pp-gm.on { background: #f1ebff; border-color: #9b82e6; color: #5a3fb0; }
 .pp-mode .pp-gm.soon, #tbWs.tb-paint .pp-mode .pp-gm.soon { opacity: .45; cursor: default; }
-.pt-tags .pt-tg.gshp { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp { background: #f4f0ff; border-color: #8f6fe0; }
+.pt-tags .pt-tg.gshp,.pt-tags .pt-tg.gpat { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp,.pt-cards .pt-sec.gpat { background: #f4f0ff; border-color: #8f6fe0; }
 .pp-shref img, .pp-shrow img { width: 100%; height: 100%; object-fit: contain; display: block; }

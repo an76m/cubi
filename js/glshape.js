@@ -41,13 +41,15 @@ float prl(vec2 p,float s){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
  float a=hsh(i,s)*6.2831853,b=hsh(i+vec2(1,0),s)*6.2831853,c=hsh(i+vec2(0,1),s)*6.2831853,d=hsh(i+1.,s)*6.2831853;
  return mix(mix(dot(vec2(cos(a),sin(a)),f),dot(vec2(cos(b),sin(b)),f-vec2(1,0)),u.x),mix(dot(vec2(cos(c),sin(c)),f-vec2(0,1)),dot(vec2(cos(d),sin(d)),f-1.),u.x),u.y)*1.4;}
 float fbm(vec2 p,float s,float oc){float a=0.,w=1.,f=1.,t=0.;for(int i=0;i<5;i++){if(float(i)>=oc)break;a+=w*prl(p*f,s+float(i)*13.);t+=w;w*=.5;f*=2.;}return a/t;}
+float CI,CJ,WS;vec3 WIN;vec2 SW;
+float hu(float a,float b,float s){uvec3 v=uvec3(ivec3(int(floor(a)),int(floor(b)),int(floor(s*16.))));v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return float(v.x&0xffffffu)/16777216.;}
 float TX(sampler2D t,vec4 b,vec2 p){vec2 q=clamp(p,b.xy,b.zw);return texture(t,(q-b.xy)/(b.zw-b.xy)).r+length(p-q);}
 `;
 /* 🧵 선분 부품 = 어떻게 놓는지 (shapekit fn 과 같게) : [옮기기 rot 돌려서 · pos 옮기기만 · none 그대로, 빼는 두께] */
-const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0] };
+const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
 const SEGC = new Map();
-function segData(st) { const K = window.ShapeKit, key = JSON.stringify([st.t, st.v]); if (SEGC.has(key)) return SEGC.get(key); let o = null;
-  try { const L = K.segsOf ? K.segsOf(st.t, st.v) : []; if (L.length === 1) { const S = simp(L[0].S, L[0].closed), n = S.length;
+function segData(st) { const K = window.ShapeKit, key = JSON.stringify([st.t, st.v, st.c || 0]); if (SEGC.has(key)) return SEGC.get(key); let o = null;
+  try { if (st.c) setCtx(st.c); const L = K.segsOf ? K.segsOf(st.t, st.v) : []; if (L.length === 1) { const S = simp(L[0].S, L[0].closed), n = S.length;
       if (n && n <= SEGMAX) { const W = Math.min(4096, (n + 1) * 2), H = Math.ceil((n + 1) * 2 / W), D = new Float32Array(W * H * 4); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, rm = 0;
         S.forEach((q, i) => { D.set([q[0], q[1], q[2], q[3]], (i + 1) * 8); D[(i + 1) * 8 + 4] = q[4] || 0; x0 = Math.min(x0, q[0], q[2]); y0 = Math.min(y0, q[1], q[3]); x1 = Math.max(x1, q[0], q[2]); y1 = Math.max(y1, q[1], q[3]); rm = Math.max(rm, q[4] || 0); });
         D.set([x0, y0, x1, y1, rm], 0); o = { D, W, H, n, cl: L[0].closed ? 1 : 0, tex: null, gen: null }; } } } catch (e) { o = null; }   // 칸 0 = 상자 · 가장 큰 두께 (멀리 있는 픽셀은 상자까지 거리만)
@@ -83,17 +85,128 @@ function prim(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeKi
   /* 🧵 점을 따라가는 부품 · 모서리 둥근 네모 · 부채꼴 = shapekit 이 만든 선분을 그대로 셰이더에 (거리 셈은 셰이더 · 미리 재는 재료 그림 없이 · 시험 3 '재료 그림이 가장 커요') · 글자 · 너무 긴 선 = 재료 그림 */
   if (!K || !K.P[t] || g.tex.length >= MAXT) return g.fn('return 1e3;');
   const sp = SEGT[t], sg = sp && segData(st); if (sg) { const k = g.tex.length; g.tex.push({ st, seg: 1 });
-    g.src += `float SG${k}(vec2 p){int n=int(TB[${k}].x),W=int(TB[${k}].z);bool cl=TB[${k}].y>.5,ins=false;vec4 bb=texelFetch(T${k},ivec2(0,0),0);float rm=texelFetch(T${k},ivec2(1,0),0).x;vec2 bq=max(max(bb.xy-p,p-bb.zw),0.);float db=length(bq)-rm;if(db>40.)return db;float d=1e9;for(int j=1;j<=${SEGMAX};j++){if(j>n)break;int i=j;vec4 a=texelFetch(T${k},ivec2((2*i)%W,(2*i)/W),0);float r=texelFetch(T${k},ivec2((2*i+1)%W,(2*i+1)/W),0).x;vec2 A=a.xy,B=a.zw;d=min(d,segD(p,A,B)-r);if(cl&&((B.y>p.y)!=(A.y>p.y))&&p.x<(A.x-B.x)*(p.y-B.y)/(A.y-B.y)+B.x)ins=!ins;}return ins?-d:d;}\n`;
+    segFn(g, k);
+
     const tr = sp[0] === 'rot' ? `rotIn(p-${C()},${u((v.rot || 0) * D2R)})` : sp[0] === 'pos' ? `p-${C()}` : 'p', sub = typeof sp[1] === 'function' ? sp[1](v) : 0;
     return g.fn(`return SG${k}(${tr})-${u(sub)};`); }
   const k = g.tex.length; g.tex.push({ st, sh }); return g.fn(`return TX(T${k},TB[${k}],p);`); }
-function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색 하나만)
-  let F = null;
-  for (const st of steps || []) { if (!st.on) continue; const t = st.t, v = st.v, u = g.u;
-    if (PRIM.has(t)) { if (o.col !== undefined && (v.col || null) !== o.col) continue;
-      const q = prim(g, st); if (!F) { F = q; continue; }
-      const k = u(v.sk || 0), m = v.mode; F = g.fn(m === '－ 빼기' ? `return smax(${F}(p),-${q}(p),${k});` : m === '∩ 겹친 곳' ? `return smax(${F}(p),${q}(p),${k});` : `return smin(${F}(p),${q}(p),${k});`); continue; }
-    if (!F || !OPS.has(t)) continue;
+/* ═════════ ⚡ 패턴 (도련 12-24 '셰이더 패턴 · 모션까지 끝까지') : js/shapekit.js 🔲 패턴 부품과 같은 식 · 같은 차례 ═════════
+   - 칸 = 후보 칸들 중 가장 가까운 조각 (지금 칸 = CI CJ · 칸 번호 고르게 = hu) → 🎲 다르게 · 🎨 색이 칸마다
+   - 색 = 색 부품이 칸 (WIN) · 자리로 번호 → sh.cols 에서 하나 · 조각 색 (v.pc) = 색마다 따로 그려 차례로
+   - 미리 재는 자료 (고르게 뿌리기 점 · 보로노이 씨앗 · 반응확산 · 이슬람 별 선) = js/shapekit.js patData 가 같은 씨앗으로 → 자료 그림 (값만 · 코드 아님)
+   - 종이 칸 CX = 모양 좌표 (종이 가득 · 테두리 · 틀 · 이음새 없이) */
+const PATP = new Set(['use', 'fill', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale']);
+const PATT = new Set(['tsq', 'thex', 'ttri', 'tdia', 'tring', 'poisson', 'wallpaper', 'gridRep']);
+const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'dots', 'checker', 'truchet', 'jscale', 'jrot', 'jmove', 'drop', 'gscale', 'border', 'clip', 'stitch']);
+const PATC = new Set(['calt', 'crnd', 'cgrad', 'cring']);
+const PCTX = { W: 900, H: 1269, u: 3, src: null };   // 종이 px · 모양 칸 · 💠 조각 모양 찾기 (그림판 · 스티커가 넣어요)
+const ALTS = ['그대로', '번갈아 뒤집기', '번갈아 돌리기', '무늬 돌리기 4'];
+/* 자료 그림 = 숫자만 (RGBA32F 줄 · R32F 반응확산) */
+const DATC = new Map();
+function dat(key, mk) { if (DATC.has(key)) return DATC.get(key); let o = null; try { o = mk(); } catch (e) { o = null; } DATC.set(key, o); if (DATC.size > 40) DATC.delete(DATC.keys().next().value); return o; }
+function ptsDat(Q) { const n = Q.length, W = Math.max(1, Math.min(4096, n)), H = Math.max(1, Math.ceil(n / W)), D = new Float32Array(W * H * 4); Q.forEach((q, i) => D.set([q[0], q[1], i, 1], i * 4)); return { D, W, H, f: 'rgba', tb: [n, W, 0, 0] }; }
+function gridDat(Q, r) { const X0 = Math.min(...Q.map(q => q[0])) - r, Y0 = Math.min(...Q.map(q => q[1])) - r, gw = Math.ceil((Math.max(...Q.map(q => q[0])) - X0) / r) + 2, gh = Math.ceil((Math.max(...Q.map(q => q[1])) - Y0) / r) + 2, G = new Map();
+  Q.forEach((q, n) => { const k = Math.floor((q[1] - Y0) / r) * gw + Math.floor((q[0] - X0) / r); if (!G.has(k)) G.set(k, []); G.get(k).push(n); });
+  const S = Math.min(4, Math.max(1, ...[...G.values()].map(a => a.length))), W = gw * S, D = new Float32Array(W * gh * 4);
+  G.forEach((a, k) => { const gy = Math.floor(k / gw), gx = k % gw; a.slice(0, S).forEach((n, s) => D.set([Q[n][0], Q[n][1], n, 1], (gy * W + gx * S + s) * 4)); });
+  return { D, W, H: gh, f: 'rgba', tb: [X0, Y0, r, gw], S }; }
+function datTex(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) return c.tex; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  if (c.f === 'r') { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, c.W, c.H, 0, gl.RED, gl.FLOAT, c.D); }
+  else { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, c.W, c.H, 0, gl.RGBA, gl.FLOAT, c.D); }
+  c.tex = t; c.gen = g0; return t; }
+const ctxKey = () => [PCTX.W, PCTX.H, PCTX.u].join('|');
+function ctxOf(sh) { const u = PCTX.u, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1; return { x0: (-PCTX.W / 2 / u - (sh.ox || 0)) / sx, y0: (-PCTX.H / 2 / u - (sh.oy || 0)) / sy, x1: (PCTX.W / 2 / u - (sh.ox || 0)) / sx, y1: (PCTX.H / 2 / u - (sh.oy || 0)) / sy }; }
+const setCtx = c => { const K = window.ShapeKit; if (K && c) Object.assign(K.CTX, { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 }); };
+/* 칸 후보 → 가장 가까운 조각 (tileEval 과 같게) */
+function tileFn(g, F, cand, v, alt) { const u = g.u, A = alt ? (v.alt || '그대로') : '그대로';
+  const one = `CI=ci;CJ=cj;vec2 l=p-c;float rr=ro${A === '번갈아 돌리기' ? `+(mod(ci+cj,2.)>.5?${u((v.altA == null ? 90 : v.altA) * D2R)}:0.)` : ''}${A === '무늬 돌리기 4' ? '+(mod(ci,2.)+2.*mod(cj,2.))*1.5707963' : ''};if(rr!=0.)l=rotIn(l,rr);${A === '번갈아 뒤집기' ? 'if(mod(ci+cj,2.)>.5)l.x=-l.x;' : ''}float q=${F}(l);if(q<d){d=q;w=vec3(hu(ci,cj,7.),ci,cj);}`;
+  return g.fn(`float d=1e9,pci=CI,pcj=CJ;vec3 w=vec3(0);${cand(one)}CI=pci;CJ=pcj;WIN=w;WS=1.;return d;`); }
+function patTile(g, st, F, sh) { const t = st.t, v = st.v, u = g.u, c = PCTX.c;
+  if (t === 'tsq') { const fit = (gp, span) => v.fit === '종이에 딱 맞게' ? span / Math.max(1, Math.round(span / gp)) : gp, dx = fit(v.dx, c.x1 - c.x0), dy = fit(v.dy, c.y1 - c.y0);
+    return tileFn(g, F, one => `float DX=${u(dx)},DY=${u(dy)},SK=${u(v.sk || 0)},j0=floor(p.y/DY+.5);for(int b=-1;b<=1;b++){float cj=j0+float(b),sh=cj*SK*DX,i0=floor((p.x-sh)/DX+.5);for(int a=-1;a<=1;a++){float ci=i0+float(a),ro=0.;vec2 c=vec2(ci*DX+sh,cj*DY);${one}}}`, v, 1); }
+  if (t === 'thex') return tileFn(g, F, one => `float A=${u(v.a)},Hh=A*.8660254,j0=floor(p.y/Hh+.5);for(int b=-1;b<=1;b++){float cj=j0+float(b),i0=floor((p.x-cj*A/2.)/A+.5);for(int a=-1;a<=1;a++){float ci=i0+float(a),ro=0.;vec2 c=vec2(ci*A+cj*A/2.,cj*Hh);${one}}}`, v, 1);
+  if (t === 'ttri') return tileFn(g, F, one => `float A=${u(v.a)},Hh=A*.8660254,j0=floor(p.y/Hh+.5),i0=floor(p.x/(A/2.)+.5);for(int b=-1;b<=1;b++){float cj=j0+float(b);for(int a=-2;a<=2;a++){float ci=i0+float(a);bool up=mod(ci+cj,2.)<.5;float ro=up?0.:3.14159265;vec2 c=vec2(ci*A/2.,cj*Hh+(up?Hh/6.:-Hh/6.));${one}}}`, v, 0);
+  if (t === 'tdia') return tileFn(g, F, one => `float Wd=${u(v.w)},Hd=${u(v.h)},j0=floor(p.y/(Hd/2.)+.5);for(int b=-1;b<=1;b++){float cj=j0+float(b),pr=mod(cj,2.),sh=pr*Wd/2.,i0=floor((p.x-sh)/Wd+.5);for(int a=-1;a<=1;a++){float ii=i0+float(a),ci=ii*2.+pr,ro=0.;vec2 c=vec2(ii*Wd+sh,cj*Hd/2.);${one}}}`, v, 1);
+  if (t === 'tring') return tileFn(g, F, one => `float DR=${u(v.dr)},DS=${u(v.ds)},k0=floor(length(p)/DR+.5),An=atan(p.y,p.x);for(int b=-1;b<=1;b++){float kk=k0+float(b);if(kk<0.)continue;float Rr=kk*DR,n=kk>0.?max(1.,floor(6.2831853*Rr/DS+.5)):1.,stp=6.2831853/n,sh=mod(kk,2.)>.5?stp/2.:0.,j0=floor((An-sh)/stp+.5);for(int a=-1;a<=1;a++){float jj=j0+float(a),an=jj*stp+sh,ci=mod(jj,n),cj=kk,ro=${v.k === '그대로' ? '0.' : '(kk>0.?an+1.5707963:0.)'};vec2 c=Rr*vec2(cos(an),sin(an));${one}}}`, v, 0);
+  if (t === 'poisson') { const key = 'po' + JSON.stringify(v) + ctxKey() + JSON.stringify(c), D = dat(key, () => { setCtx(c); const Q = window.ShapeKit.patData.poisson(v); return Q.length ? gridDat(Q, v.r) : null; }); if (!D || g.tex.length >= MAXT) return F;
+    const k = g.tex.length; g.tex.push({ dat: D });
+    return tileFn(g, F, one => `vec4 tb=TB[${k}];vec2 gq=floor((p-tb.xy)/tb.z);for(int b=-1;b<=1;b++)for(int a=-1;a<=1;a++){int gx=int(gq.x)+a,gy=int(gq.y)+b;if(gx<0||gy<0||gx>=int(tb.w))continue;for(int s=0;s<${D.S};s++){vec4 e=texelFetch(T${k},ivec2(gx*${D.S}+s,gy),0);if(e.w<.5)continue;float ci=e.z,cj=0.,ro=0.;vec2 c=e.xy;${one}}}`, v, 0); }
+  if (t === 'gridRep') return g.fn(`float DX=${u(v.dx)},DY=${u(v.dy)},iy=clamp(floor(p.y/DY+.5),-${u(v.ny)},${u(v.ny)}),xs=p.x-iy*${u(v.sk || 0)}*DX,ix=clamp(floor(xs/DX+.5),-${u(v.nx)},${u(v.nx)});return ${F}(vec2(xs-ix*DX,p.y-iy*DY));`);
+  if (t === 'wallpaper') { const HX = { p3: [0, 120, 240], p6: [0, 60, 120, 180, 240, 300] }, RF = { p3m1: [30, 90, 150], p31m: [0, 60, 120], p6m: [0, 30, 60, 90, 120, 150] }, gg = v.g;
+    const rot = a => [Math.cos(a * D2R), -Math.sin(a * D2R), Math.sin(a * D2R), Math.cos(a * D2R)], ref = f => [Math.cos(2 * f * D2R), Math.sin(2 * f * D2R), Math.sin(2 * f * D2R), -Math.cos(2 * f * D2R)];
+    const hx = HX[gg] ? HX[gg].map(rot) : gg === 'p3m1' || gg === 'p31m' ? HX.p3.map(rot).concat(RF[gg].map(ref)) : gg === 'p6m' ? HX.p6.map(rot).concat(RF.p6m.map(ref)) : null;
+    if (hx) { let b = `float A=${u(v.a)},Hh=A*.8660254,j0=floor(p.y/Hh),i0=floor((p.x-j0*A/2.)/A),d=1e9;for(int dj=-1;dj<=1;dj++)for(int di=-1;di<=1;di++){float j=j0+float(dj),i=i0+float(di);vec2 r=p-vec2(i*A+j*A/2.,j*Hh);`;
+      hx.forEach(m => { b += `d=min(d,${F}(vec2(${u(m[0])}*r.x+${u(m[2])}*r.y,${u(m[1])}*r.x+${u(m[3])}*r.y)));`; }); return g.fn(b + '}return d;'); }
+    const I4 = [1, 0, 0, 1, 0, 0], R2 = [-1, 0, 0, -1, 0, 0], MX = [-1, 0, 0, 1, 0, 0], MY = [1, 0, 0, -1, 0, 0], R4 = [0, -1, 1, 0, 0, 0], R4b = [0, 1, -1, 0, 0, 0], sh2 = (m, x, y) => [m[0], m[1], m[2], m[3], m[4] + x, m[5] + y], P4 = [I4, R4, R2, R4b], DIA = [[0, 1, 1, 0, 0, 0], [0, -1, -1, 0, 0, 0]];
+    const WSQ = { p1: [I4], p2: [I4, R2], pm: [I4, MX], pg: [I4, sh2(MX, 0, .5)], cm: [I4, MX, sh2(I4, .5, .5), sh2(MX, .5, .5)], pmm: [I4, MX, MY, R2], pmg: [I4, R2, sh2(MX, .5, 0), sh2(MY, .5, 0)], pgg: [I4, R2, sh2(MX, .5, .5), sh2(MY, .5, .5)], cmm: [I4, MX, MY, R2].flatMap(m => [m, sh2(m, .5, .5)]), p4: P4, p4m: P4.concat([MX, MY, ...DIA]), p4g: P4.concat([MX, MY, ...DIA].map(m => sh2(m, .5, .5))) };
+    let b = `float A=${u(v.a)};vec2 f=p/A,ii=floor(f);float d=1e9;for(int ny=-1;ny<=1;ny++)for(int nx=-1;nx<=1;nx++){vec2 r=f-ii-vec2(float(nx),float(ny)),w;`;
+    const fl = x => Number.isInteger(x) ? x + '.' : String(x); (WSQ[gg] || WSQ.p1).forEach(m => { b += `w=r-vec2(${fl(m[4])},${fl(m[5])});d=min(d,${F}(vec2(${fl(m[0])}*w.x+${fl(m[2])}*w.y,${fl(m[1])}*w.x+${fl(m[3])}*w.y)*A));`; }); return g.fn(b + '}return d;'); }
+  return F; }
+function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
+  if (t === 'fill') return g.fn(`vec4 X=${CX};float m=${u(v.m || 0)};return max(max(X.x+m-p.x,p.x-X.z+m),max(X.y+m-p.y,p.y-X.w+m));`);
+  if (t === 'use') { const S = PCTX.src && PCTX.src(v.ref), G = S && S.steps ? chain(g, S.steps, { src: 1 }) : null, k = v.s / 100, a = v.a * D2R, sx = (S && S.sx) || 1, sy = (S && S.sy) || 1, r = ((S && S.r) || 0) * D2R;
+    const inner = G || g.fn('return length(p)-15.;');
+    return g.fn(`vec2 X0=(p-vec2(${u(v.x || 0)},${u(v.y || 0)}))/${u(k)},X1=vec2(X0.x*${u(Math.cos(a))}+X0.y*${u(Math.sin(a))},-X0.x*${u(Math.sin(a))}+X0.y*${u(Math.cos(a))});return ${inner}(vec2((X1.x*${u(Math.cos(r))}+X1.y*${u(Math.sin(r))})/${u(sx)},(-X1.x*${u(Math.sin(r))}+X1.y*${u(Math.cos(r))})/${u(sy)}))*${u(Math.min(sx, sy) * k)};`); }
+  if (t === 'halftone') return g.fn(`float P=${u(v.p)},ga=${u(v.ga * D2R)};vec2 l=rotIn(p,ga);float i=floor(l.x/P+.5),j=floor(l.y/P+.5);vec2 cc=rotIn(vec2(i,j)*P,-ga);vec4 X=${CX};float span=max(X.z-X.x,X.w-X.y),tt=clamp((cc.x*${u(Math.cos(v.ang * D2R))}+cc.y*${u(Math.sin(v.ang * D2R))})/span+.5,0.,1.);WIN=vec3(hu(i,j,0.),i,j);WS=1.;return length(l-vec2(i,j)*P)-mix(${u(v.r0)},${u(v.r1)},tt);`);
+  if (t === 'moire') { const two = v.k === '곧은 줄 둘'; return g.fn(`float w=${u(v.w)},th=${u(v.t)};vec2 l=rotIn(p-vec2(${u(v.d)},0.),${u(v.a * D2R)});float a0=${two ? 'p.y' : 'length(p)'},b0=${two ? 'l.y' : 'length(l)'},a=abs(mod(a0,w)-w/2.)-th/2.,b=abs(mod(b0,w)-w/2.)-th/2.;return max(min(a,b),-max(a,b));`); }
+  if (t === 'herring') return g.fn(`float L=${u(v.L)},Wb=${u(v.W)},gp=${u(v.gap)},cw=L*.70710678,cc=floor(p.x/cw),s=mod(cc,2.)>.5?1.:-1.,ux=p.x-cc*cw;vec2 l=rotIn(vec2(ux,p.y),s*.78539816);float row=floor(l.y/Wb+.5),off=mod(row,2.)*L/2.,col=floor((l.x-off)/L+.5),bx=abs(l.x-off-col*L)-(L-gp)/2.,by=abs(l.y-row*Wb)-(Wb-gp)/2.;WIN=vec3(hu(cc,row*31.+col,0.),cc,row);WS=1.;return max(max(bx,by),max(-ux,ux-cw));`);
+  if (t === 'basket') return g.fn(`float S=${u(v.s)},gp=${u(v.gap)},n=${u(v.n)},i=floor(p.x/S),j=floor(p.y/S),uu=p.x-i*S,ww=p.y-j*S;bool hz=mod(i+j,2.)<.5;float k=S/n,a=hz?ww:uu,b=hz?uu:ww,t=abs(mod(a,k)-k/2.)-(k-gp)/2.;WIN=vec3(hu(i,j,0.),i,j);WS=1.;return max(t,max(gp/2.-b,b-S+gp/2.));`);
+  if (t === 'wstripe') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},f=l.x/${u(v.L)},A=${u(v.A)},off=${v.k === '지그재그' ? 'A*(4.*abs(f-floor(f)-.5)-1.)' : 'A*sin(6.2831853*f)'},m=mod(l.y-off,P);return abs(m-P/2.)-${u(v.w)}/2.;`);
+  if (t === 'tartan') return g.fn(`vec4 X=${CX};return max(max(X.x-p.x,p.x-X.z),max(X.y-p.y,p.y-X.w));`);
+  if (t === 'scale') return g.fn(`float r=${u(v.r)},j0=floor(p.y/r);for(int b=-1;b<=2;b++){float j=j0+float(b),cy=j*r,sh=mod(j,2.)>.5?r:0.,i0=floor((p.x-sh)/(2.*r)+.5),bd=1e9,bi=0.;for(int a=-1;a<=1;a++){float i=i0+float(a),d=length(p-vec2(i*2.*r+sh,cy));if(d<=r&&d<bd){bd=d;bi=i;}}if(bd<1e8){SW=vec2(bi,j);return ${u(v.g)}/2.-(r-bd);}}return 1.;`);
+  if (t === 'turing') { const key = 'tu' + v.k + '|' + v.seed, D = dat(key, () => { const A = window.ShapeKit.patData.turing(v); return { D: A, W: 96, H: 96, f: 'r', tb: [96, 0, 0, 0] }; }); if (!D || g.tex.length >= MAXT) return g.fn('return 1e3;');
+    const k = g.tex.length; g.tex.push({ dat: D }); return g.fn(`float S=${u(v.S)},val=texture(T${k},(p*96./S+.5)/96.).r;return (${u(v.th)}-val)*S/96.*6.;`); }
+  if (t === 'girih') { const S = window.ShapeKit.patData.girih(v).slice(0, 24), hex = v.k === '육각 칸'; let b = `float A=${u(v.s)},d=1e9;`;
+    b += hex ? 'float Hh=A*.8660254,j0=floor(p.y/Hh+.5);for(int bb=-1;bb<=1;bb++){float j=j0+float(bb),i0=floor((p.x-j*A/2.)/A+.5);for(int aa=-1;aa<=1;aa++){float i=i0+float(aa);vec2 l=p-vec2(i*A+j*A/2.,j*Hh);'
+      : 'float i0=floor(p.x/A+.5),j0=floor(p.y/A+.5);for(int bb=-1;bb<=1;bb++)for(int aa=-1;aa<=1;aa++){float i=i0+float(aa),j=j0+float(bb);vec2 l=p-vec2(i,j)*A;{';
+    S.forEach(s => { b += `{float q=segD(l,vec2(${u(s[0])},${u(s[1])}),vec2(${u(s[2])},${u(s[3])}));if(q<d){d=q;WIN=vec3(hu(i,j,0.),i,j);WS=1.;}}`; });
+    return g.fn(b + `}}return d-${u(v.t)}/2.;`); }
+  return null; }   // 펜로즈 · 미로 = 선분 · 재료 그림 (prim 아래)
+function patOp(g, st, F, steps, idx) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
+  if (t === 'stripes') return g.fn(`float lx=rotIn(p,${u(v.a * D2R)}).x,P=${u(v.p)},uu=mod(lx+${u(v.ph || 0)},P);return max(${F}(p),abs(uu-P/2.)-${u(v.w)}/2.);`);
+  if (t === 'dots') return g.fn(`float P=${u(v.p)},iy=floor(p.y/P+.5),xs=p.x-iy*${u(v.sk)}*P,ix=floor(xs/P+.5);return max(${F}(p),length(vec2(xs-ix*P,p.y-iy*P))-${u(v.r)});`);
+  if (t === 'checker') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},gp=${u(v.gap)},uu=l.x/P,ww=l.y/P,iu=floor(uu),iw=floor(ww),fu=uu-iu,fw=ww-iw,b=min(min(fu,1.-fu),min(fw,1.-fw))*P;bool ev=mod(iu+iw,2.)<.5;return max(${F}(p),ev?gp/2.-b:b+gp/2.);`);
+  if (t === 'truchet') return g.fn(`float Wt=${u(v.w)},i=floor(p.x/Wt),j=floor(p.y/Wt),fx=p.x/Wt-i,fy=p.y/Wt-j,h=Wt/2.;bool f=hu(i,j,${u(v.seed)})<.5;float d=f?min(abs(length(vec2(fx,fy))*Wt-h),abs(length(vec2(fx-1.,fy-1.))*Wt-h)):min(abs(length(vec2(fx-1.,fy))*Wt-h),abs(length(vec2(fx,fy-1.))*Wt-h));return max(${F}(p),d-${u(v.t)}/2.);`);
+  if (t === 'voronoi') { const Q = window.ShapeKit.patData.vpts(Object.assign({}, v, { n: Math.max(2, Math.min(80, Math.round(v.n))) })), D = dat('vo' + JSON.stringify(v), () => ptsDat(Q)); if (!D || g.tex.length >= MAXT) return F;
+    const k = g.tex.length; g.tex.push({ dat: D });
+    return g.fn(`int n=int(TB[${k}].x);float d1=1e9,d2=1e9,bi=0.;vec2 a=vec2(0),b=vec2(0);bool hb=false;for(int i=0;i<80;i++){if(i>=n)break;vec4 e=texelFetch(T${k},ivec2(i,0),0);float d=length(p-e.xy);if(d<d1){d2=d1;b=a;hb=d1<1e8;d1=d;a=e.xy;bi=e.z;}else if(d<d2){d2=d;b=e.xy;hb=true;}}
+float e=1e9;if(hb){vec2 m=(a+b)/2.,nn=b-a;e=dot(m-p,nn)/max(length(nn),1e-6);}WIN=vec3(hu(bi,9.,0.),bi,0.);WS=1.;float f=${F}(p);return ${v.k === '선만' ? `max(f,e-${u(v.gap)}/2.-.5)` : `max(f,${u(v.gap)}/2.-e)`};`); }
+  if (t === 'delaunay') { const s0 = { t, v }; if (g.tex.length >= MAXT || !segData(s0)) return F; const k = g.tex.length; g.tex.push({ st: s0, seg: 1 }); segFn(g, k);
+    return g.fn(`float e=SG${k}(p),f=${F}(p);return ${v.k === '선만' ? `max(f,e-${u(v.gap)}/2.-.5)` : `max(f,${u(v.gap)}/2.-e)`};`); }
+  if (t === 'jscale') return g.fn(`float s=max(.05,1.+(hu(CI,CJ,${u(v.seed * 16 + 1)})*2.-1.)*${u(v.a)});return ${F}(p/s)*s;`);
+  if (t === 'jrot') return g.fn(`float a=(hu(CI,CJ,${u(v.seed * 16 + 2)})*2.-1.)*${u(v.a)};${v.step ? `a=floor(a/${u(v.step)}+.5)*${u(v.step)};` : ''}return ${F}(rotIn(p,a*.017453293));`);
+  if (t === 'jmove') return g.fn(`float A=${u(v.a)};return ${F}(p-(vec2(hu(CI,CJ,${u(v.seed * 16 + 3)}),hu(CI,CJ,${u(v.seed * 16 + 4)}))*2.-1.)*A);`);
+  if (t === 'drop') return g.fn(`return hu(CI,CJ,${u(v.seed * 16 + 5)})<${u(v.p)}?60.:${F}(p);`);
+  if (t === 'gscale') { const T = steps.slice(idx + 1).find(q => q.on && PATT.has(q.t)), px = T ? (T.t === 'tsq' ? T.v.dx : T.v.a || T.v.w || T.v.dr || T.v.r || 50) : 50, py = T ? (T.t === 'tsq' ? T.v.dy : T.v.a || (T.v.h ? T.v.h / 2 : 0) || T.v.dr || T.v.r || 50) : 50;
+    return g.fn(`vec4 X=${CX};float span=max(X.z-X.x,X.w-X.y),t=clamp((CI*${u(px)}*${u(Math.cos(v.ang * D2R))}+CJ*${u(py)}*${u(Math.sin(v.ang * D2R))})/span+.5,0.,1.),s=max(.03,mix(${u(v.s0)},${u(v.s1)},t));return ${F}(p/s)*s;`); }
+  if (t === 'border') return g.fn(`vec4 X=${CX};float m=${u(v.m)},w=${u(v.w)},o=max(max(X.x+m-p.x,p.x-X.z+m),max(X.y+m-p.y,p.y-X.w+m)),ix=${v.k === '위아래' ? '-1e3' : 'max(X.x+m+w-p.x,p.x-X.z+m+w)'},iy=${v.k === '양옆' ? '-1e3' : 'max(X.y+m+w-p.y,p.y-X.w+m+w)'},inn=${v.k === '네 변' ? 'max(ix,iy)' : v.k === '위아래' ? 'iy' : 'ix'};return max(max(${F}(p),o),-inn);`);
+  if (t === 'clip') { const m = v.m, hw = (c.x1 - c.x0) / 2 - m, hh = (c.y1 - c.y0) / 2 - m, cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2;
+    const G = v.k === '원' ? `length(p-vec2(${u(cx)},${u(cy)}))-${u(Math.min(hw, hh))}` : v.k === '마름모' ? `(abs(p.x-${u(cx)})/${u(hw)}+abs(p.y-${u(cy)})/${u(hh)}-1.)*${u(Math.min(hw, hh) * .7)}` : `sdRBox(p-vec2(${u(cx)},${u(cy)}),vec2(${u(hw)},${u(hh)}),${u(v.k === '네모' ? 0 : Math.min(v.rr, hw, hh))})`;
+    return g.fn(`return max(${F}(p),${G});`); }
+  if (t === 'stitch') return g.fn(`float f=${F}(p),G=${u(v.g)},Tt=${u(v.t)},s=abs(f-G)-Tt/2.,a=(atan(p.y,p.x)/6.2831853+.5)*${u(v.k)},dash=abs(fract(a)-.5)-.25;return min(f<G-Tt?f:max(f,-(G-Tt)),max(s,dash*10.));`);
+  return F; }
+function patCol(g, st) { const t = st.t, v = st.v, u = g.u, N = 'cf' + (g.nf++), I = 'float i=WS>.5?WIN.y:floor(p.x/30.),j=WS>.5?WIN.z:floor(p.y/30.);';
+  if (t === 'calt') { const m = v.k === '가로 줄' ? 'j' : v.k === '세로 줄' ? 'i' : v.k === '대각선' ? 'i-j' : v.k === '차례대로' ? 'i+j*3.' : 'i+j'; return [N, `float ${N}(vec2 p,float n){${I}return mod(${m},n);}`]; }
+  if (t === 'crnd') return [N, `float ${N}(vec2 p,float n){float i=WS>.5?WIN.y:floor(p.x/20.),j=WS>.5?WIN.z:floor(p.y/20.);return min(n-1.,floor(hu(i*131.+j,7.,${u(v.seed)})*n));}`];
+  if (t === 'cgrad') return [N, `float ${N}(vec2 p,float n){float t=(p.x*${u(Math.cos(v.ang * D2R))}+p.y*${u(Math.sin(v.ang * D2R))})/${u(v.span)}+.5;return mod(floor(t*n),n);}`];
+  if (t === 'cring') return [N, `float ${N}(vec2 p,float n){return mod(floor(length(p)/${u(v.w)}),n);}`];
+  if (t === 'tartan') { const B = [[6, 0], [2, 1], [3, 0], [1, 2], [5, 0], [1, 3], [2, 1]], T = B.reduce((a, b) => a + b[0], 0); let at = ''; let acc = 0; B.forEach(([w, c2]) => { acc += w; at += `if(f<${acc}.)return ${c2}.;`; });
+    return [N, `float ${N}t(float x){float f=fract(x/${u(v.s)})*${T}.;${at}return 0.;}float ${N}(vec2 p,float n){bool tw=mod(floor((p.x+p.y)/${u(v.t)}),2.)<.5;return mod(tw?${N}t(p.x):${N}t(p.y),n);}`]; }
+  if (t === 'scale') return [N, `float ${N}(vec2 p,float n){return mod(SW.x+SW.y*2.,n);}`];
+  return null; }
+function segFn(g, k) { g.src += `float SG${k}(vec2 p){int n=int(TB[${k}].x),W=int(TB[${k}].z);bool cl=TB[${k}].y>.5,ins=false;vec4 bb=texelFetch(T${k},ivec2(0,0),0);float rm=texelFetch(T${k},ivec2(1,0),0).x;vec2 bq=max(max(bb.xy-p,p-bb.zw),0.);float db=length(bq)-rm;if(db>40.)return db;float d=1e9;for(int j=1;j<=${SEGMAX};j++){if(j>n)break;int i=j;vec4 a=texelFetch(T${k},ivec2((2*i)%W,(2*i)/W),0);float r=texelFetch(T${k},ivec2((2*i+1)%W,(2*i+1)/W),0).x;vec2 A=a.xy,B=a.zw;d=min(d,segD(p,A,B)-r);if(cl&&((B.y>p.y)!=(A.y>p.y))&&p.x<(A.x-B.x)*(p.y-B.y)/(A.y-B.y)+B.x)ins=!ins;}return ins?-d:d;}\n`; }
+function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색 하나만 · o.pc = 조각 색 그 번호만 · o.one = 🔍 한 칸만 · o.src = 💠 조각 모양 안)
+  let F = null, col = null; o = o || {}; steps = steps || [];
+  for (let idx = 0; idx < steps.length; idx++) { const st = steps[idx]; if (!st.on) continue; const t = st.t, v = st.v, u = g.u;
+    if (PATC.has(t)) { if (!o.one && o.pc == null && !o.src) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } } continue; }
+    if (PRIM.has(t) || PATP.has(t)) { if (o.src && t === 'use') continue; if (o.col !== undefined && (v.col || null) !== o.col) continue; if (o.pc != null && (v.pc || 0) !== o.pc) continue;
+      if ((t === 'tartan' || t === 'scale') && !o.one && o.pc == null && !o.src) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } }
+      let q = PATP.has(t) ? patPrim(g, st) : null; if (!q) q = prim(g, PATP.has(t) ? { t, v, on: true, c: PCTX.c } : st); if (!F) { F = q; continue; }
+      const k = u(v.sk || 0), m = v.mode; F = g.fn(`float a=${F}(p),b=${q}(p);` + (m === '－ 빼기' ? `return smax(a,-b,${k});` : m === '∩ 겹친 곳' ? `return smax(a,b,${k});` : `return smin(a,b,${k});`)); continue; }
+    if (!F) continue;
+    if (PATT.has(t)) { if (!o.one) F = patTile(g, st, F); continue; }
+    if (PATO.has(t)) { F = patOp(g, st, F, steps, idx); continue; }
+    if (!OPS.has(t)) continue;
     if (t === 'xf') F = g.fn(`vec2 l=rotIn(p-vec2(${u(v.dx)},${u(v.dy)}),${u(v.a * D2R)});return ${F}(l/vec2(${u(v.sx)},${u(v.sy)}))*${u(Math.min(v.sx, v.sy))};`);
     else if (t === 'skew') F = g.fn(`float y1=p.y-${u(v.ky)}*p.x,x1=p.x-${u(v.kx)}*y1;return ${F}(vec2(x1,y1))/${u(1 + Math.abs(v.kx) + Math.abs(v.ky))};`);
     else if (t === 'persp') F = g.fn(`float den=1.-(${u(v.a)}*p.x+${u(v.b)}*p.y)/150.;if(den<=.05)return 40.;return ${F}(p/den)*den;`);
@@ -125,24 +238,29 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색
       const T = []; for (let j = 0; j < n; j++) { const tt = v.a * D2R + j * TAU / n; T.push([v.D * Math.sin(tt), -v.D * Math.cos(tt), tt]); }
       for (let d2 = 0; d2 < depth; d2++) { let b = `float d=${F}(p);vec2 l;`; T.forEach(([cx, cy, tt]) => { b += `l=rotIn(p-vec2(${u(cx)},${u(cy)}),${u(tt)});d=min(d,${sub}(l/${u(v.s)})*${u(v.s)});`; }); sub = g.fn(b + 'return d;'); }
       F = sub; } }
+  if (!o.src) g.colf = col;
   return F; }
 /* 🎨 꾸밈 = 모양 단위 (sh) : 칠 / 선 / 그라데이션 (선형 · 원형 · 자유 점) / 펄 / 그림자 / 광택 / 진하기 */
 function shapeProg(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
-  const u = g.u, K = window.ShapeKit, pcol = K && K.pcols ? K.pcols(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
+  PCTX.c = ctxOf(sh); const u = g.u, K = window.ShapeKit, pcs = K && K.pcs ? K.pcs(sh.steps) : null, pcol = !pcs && !sh.cols && K && K.pcols ? K.pcols(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
   const Q = `vec2 x${pre}=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 q${pre}=vec2(x${pre}.x*${u(Math.cos(r))}+x${pre}.y*${u(Math.sin(r))},-x${pre}.x*${u(Math.sin(r))}+x${pre}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float m${pre}=${u(Math.min(sx, sy))}*K;`;
   const hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
   const toPx = q => [q[0] * sx, q[1] * sy];   // 모양 좌표 → (돌리기 전) 화면 단위 · 그라데이션 손잡이 = 모양 좌표
   let b = Q; const op = sh.op != null && sh.op < 1 ? u(sh.op) : '1.';
+  if (pcs) { let dr = ''; const ds = [], CL = sh.cols && sh.cols.length ? sh.cols : [sh.c]; pcs.forEach((pc, i) => { const F = chain(g, sh.steps, { pc, one: sh.one }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(CL[Math.min(pc, CL.length - 1)])},${op});`; });   // 🎨 조각 색 = 색마다 따로 차례로 (⚡ 패턴 · shapekit pcs)
+    if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
   if (pcol) { let dr = ''; const ds = []; pcol.forEach((cl, i) => { const F = chain(g, sh.steps, { col: cl }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(cl || sh.c)},${op});`; });
     if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
-  const F = chain(g, sh.steps, {}); if (!F) return '';
+  const F = chain(g, sh.steps, { one: sh.one }); if (!F) return ''; const cf = sh.cols && sh.cols.length > 1 ? g.colf : null;
   let dr = '';
   if (sh.sd) { const a = (sh.sa == null ? 45 : sh.sa) * D2R; dr += `put(${F}(q${pre}-vec2(${u(Math.cos(a) * sh.sd)},${u(Math.sin(a) * sh.sd)}))*m${pre},${hex(dark(sh.c))},.45);`; }
-  const fl = sh.fl || 'fill', gr = sh.gr; let col = hex(sh.c);
+  const fl = sh.fl || 'fill', gr = cf ? null : sh.gr; let col = hex(sh.c);
   if (gr && gr.k === 'lin') { const A = gr.a, B = gr.b; col = `gl(q${pre},vec2(${u(A[0])},${u(A[1])}),vec2(${u(B[0])},${u(B[1])}),${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'rad') { const Rr = Math.max(gr.r, (gr.fr || 0) + 1); col = `gr(q${pre},vec2(${u(gr.c[0])},${u(gr.c[1])}),${u(Rr)},vec2(${u(gr.f[0])},${u(gr.f[1])}),${u(Math.min(gr.fr || 0, gr.r * .9))},${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'free') { const pts = gr.pts.slice(0, 8); const W = pts.map(o => `iw((q${pre}-vec2(${u(o.p[0])},${u(o.p[1])}))*m${pre})`); col = `(${pts.map((o, i) => `${hex(o.c)}*${W[i]}`).join('+')})/(${W.join('+')})`; }
-  if (sh.pg || sh.ps) {   // ✨ 펄 = 칠을 알갱이로 (그림판 grPearlCv 와 같은 셈 · 픽셀마다 조금 비껴 집고 두 색 중 하나를 확률로 · 흰 반짝이)
+  if (cf) { b += `WS=0.;float d${pre}=${F}(q${pre})*m${pre};float ci${pre}=${cf}(q${pre},${sh.cols.length}.);`;   // 🎨 칸마다 색 (패턴 색 차례)
+    col = sh.cols.map((c2, i) => [c2, i]).reduceRight((e, [c2, i]) => e ? `(ci${pre}<${i}.5?${hex(c2)}:${e})` : hex(c2), ''); }
+  else if (sh.pg || sh.ps) {   // ✨ 펄 = 칠을 알갱이로 (그림판 grPearlCv 와 같은 셈 · 픽셀마다 조금 비껴 집고 두 색 중 하나를 확률로 · 흰 반짝이)
     const bx = boxOf(sh), J = u((sh.pg || 0) * .22 * Math.min(bx.w, bx.h)), pg = u(sh.pg || 0), hp = `floor(px)`;
     b += `vec2 pj${pre}=q${pre}+(vec2(hsh(${hp},1.),hsh(${hp},2.))-.5)*${J};vec3 pc${pre};`;
     if (!gr) b += `pc${pre}=${hex(sh.c)};{float v=(hsh(${hp},1.)-.5)*${pg}*.5;pc${pre}=v>0.?pc${pre}+(1.-pc${pre})*v:pc${pre}*(1.+v);}`;
@@ -153,7 +271,7 @@ function shapeProg(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠
       b += `{float M=${M},t=t${pre};vec3 A=${c1},B=${c2},sm=g3(t,M,A,B);float w=clamp(((t<M?t/M*.5:.5+(t-M)/(1.-M)*.5)-.2)/.65,0.,1.);w=w*w*(3.-2.*w);vec3 d=hsh(${hp}*vec2(3.1,1.7),4.)<w?B:A;pc${pre}=sm+(d-sm)*${pg};}`; }
     if (sh.ps) b += `if(hsh(${hp},3.)>1.-${u(sh.ps)}*.1)pc${pre}=vec3(1);`;
     col = `pc${pre}`; }
-  const d = `d${pre}`; b += `float ${d}=${F}(q${pre})*m${pre};`;
+  const d = `d${pre}`; if (!cf) b += `float ${d}=${F}(q${pre})*m${pre};`;
   if (fl !== 'line') dr += `put(${d},${col},${op});`;
   if (fl !== 'fill') dr += `put(abs(${d})-max(.5,${u(sh.lw || 2)}*K)/2.,${hex(sh.lc || dark(sh.c))},${op});`;
   if (sh.gl) dr += `put((max(${F}(q${pre}),-${F}(q${pre}-vec2(0.,${u(sh.gl)})))+${u(sh.gl * .12)})*m${pre},vec3(1),.55);`;
@@ -185,14 +303,14 @@ function prog0(src) { const g0 = gl0(); if (!g0) return null; const gl = g0.gl;
   const o = { p, U: gl.getUniformLocation(p, 'U'), R: gl.getUniformLocation(p, 'R'), Z: gl.getUniformLocation(p, 'Z'), TB: gl.getUniformLocation(p, 'TB'), T: [0, 1, 2, 3, 4, 5].map(i => gl.getUniformLocation(p, 'T' + i)) }; PROG.set(src, o); if (PROG.size > 60) PROG.delete(PROG.keys().next().value); return o; }
 /* 재료 그림 (점 부품) = js/shapekit.js 의 같은 거리 식 · 모양 좌표 · 칸 h (성기게 = 끄는 동안) */
 let fineQ = new Map(), fineT = 0;
-function bake(st, fine) { const key = JSON.stringify([st.t, st.v]); if (TEXC.has(key + '|1')) return TEXC.get(key + '|1');
+function bake(st, fine) { const key = JSON.stringify([st.t, st.v, st.c || 0]); if (TEXC.has(key + '|1')) return TEXC.get(key + '|1');
   if (fine) { const c = bake1(st, false); TEXC.set(key + '|1', c); return c; }   // 📔 다이어리 = 처음부터 곱게
   if (!TEXC.has(key + '|0')) { TEXC.set(key + '|0', bake1(st, true)); if (TEXC.size > 60) TEXC.delete(TEXC.keys().next().value); }
   fineQ.set(key, st); clearTimeout(fineT); fineT = setTimeout(() => { fineQ.forEach((s2, k) => { TEXC.set(k + '|1', bake1(s2, false)); }); fineQ.clear(); if (window.GlShape.onFine) GlShape.onFine(); }, 220);   // 끄는 동안 = 성기게 · 멈추면 곱게
   return TEXC.get(key + '|0'); }
 const ST = { comp: 0, compMs: 0, bake: 0, bakeMs: 0 };   // 🌡 버벅 기록이 읽는 셈 (셰이더 준비 · 재료 그림 횟수와 시간 · js/padpaint.js gsLag)
 function bake1(st, rough) { const t0 = performance.now(), r = bake2(st, rough); ST.bake++; ST.bakeMs += performance.now() - t0; return r; }
-function bake2(st, rough) { const K = window.ShapeKit, F = K.P[st.t].fn(st.v); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 4;
+function bake2(st, rough) { const K = window.ShapeKit; if (st.c) setCtx(st.c); const F = K.P[st.t].fn(st.v); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const S = 4;
   for (let y = -320; y <= 320; y += S) for (let x = -320; x <= 320; x += S) if (F(x, y) < S * 1.5) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   if (x0 > x1) { x0 = y0 = -1; x1 = y1 = 1; } x0 -= 8; y0 -= 8; x1 += 8; y1 += 8;
   let h = rough ? 1.6 : .6; const MX = 600; h = Math.max(h, (x1 - x0) / MX, (y1 - y0) / MX);
@@ -205,11 +323,11 @@ function texOf(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) ret
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, c.nx, c.ny, 0, gl.RED, gl.FLOAT, c.D); c.tex = t; c.gen = g0; return t; }
 /* 한 번 그리기 = 모양 하나 (+ 🔀 섞기 = 앞 모양 → 이 모양 사이 장들 먼저) */
-function build(sh, prev, edge) { const g = Gen(); let body = '';
+function build(sh, prev, edge) { const g = Gen(); let body = ''; PCTX.c = ctxOf(sh);
   if (edge) { const F = chain(g, sh.steps, {}); if (!F) return null; const sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R, u = g.u, n = parseInt(String(edge.c || '#ffffff').slice(1), 16) || 0;   // ✂ 흰 테두리 (칼선) = 모양 둘레를 r 만큼 넓혀 한 색
     body = `vec2 xe=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 qe=vec2(xe.x*${u(Math.cos(r))}+xe.y*${u(Math.sin(r))},-xe.x*${u(Math.sin(r))}+xe.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});put(${F}(qe)*${u(Math.min(sx, sy))}*K-${u(edge.r)}*Z.z,vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)}),1.);`;
     return { src: HEAD + g.src + STYLE + `void main(){vec2 pp=Z.xy+vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Z.z;float K=Z.w*Z.z;vec2 px=pp*Z.z;C=vec4(0);${body}o=C;}`, vals: g.vals, tex: g.tex }; }
-  if (prev && sh.bln) { const A = chain(g, prev.steps, {}), B = chain(g, sh.steps, {});
+  if (prev && sh.bln) { PCTX.c = ctxOf(prev); const A = chain(g, prev.steps, {}); PCTX.c = ctxOf(sh); const B = chain(g, sh.steps, {});
     if (A && B) { const tr = (s, n) => { const sx = s.sx != null ? s.sx : 1, sy = s.sy != null ? s.sy : 1, r = (s.r || 0) * D2R, u = g.u; return `vec2 xa${n}=px/K-vec2(${u(s.ox || 0)},${u(s.oy || 0)});vec2 qa${n}=vec2(xa${n}.x*${u(Math.cos(r))}+xa${n}.y*${u(Math.sin(r))},-xa${n}.x*${u(Math.sin(r))}+xa${n}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float ma${n}=${u(Math.min(sx, sy))}*K;`; };
       const hx = c => { const n = parseInt(String(c).slice(1), 16) || 0; return `vec3(${g.u((n >> 16 & 255) / 255)},${g.u((n >> 8 & 255) / 255)},${g.u((n & 255) / 255)})`; };
       body += tr(prev, 0) + tr(sh, 1) + `float dA=${A}(qa0)*ma0,dB=${B}(qa1)*ma1;vec3 cA=${hx(prev.c)},cB=${hx(sh.c)};float N=${g.u(Math.min(30, sh.bln))};for(int i=1;i<=30;i++){if(float(i)>N)break;float t=float(i)/(N+1.);put(mix(dA,dB,t),mix(cA,cB,t),1.);}`; } }
@@ -219,16 +337,16 @@ function build(sh, prev, edge) { const g = Gen(); let body = '';
   return { src, vals: g.vals, tex: g.tex }; }
 function draw(o, Z, fine) { const g0 = gl0(), gl = g0.gl, P = prog(o.src); if (!P) return false; gl.useProgram(P.p); if (o.vals.length > MAXU * 4) console.warn('⚡ 모양 값이 너무 많아요', o.vals.length);
   const U = new Float32Array(MAXU * 4); U.set(o.vals.slice(0, MAXU * 4)); gl.uniform4fv(P.U, U); gl.uniform2f(P.R, g0.cv.width, g0.cv.height); gl.uniform4f(P.Z, Z[0], Z[1], Z[2], Z[3]);
-  const TB = new Float32Array(MAXT * 4); o.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); if (t.seg) { const c = segData(t.st); gl.bindTexture(gl.TEXTURE_2D, segTex(c)); TB.set([c.n, c.cl, c.W, 0], i * 4); } else { const c = bake(t.st, fine); gl.bindTexture(gl.TEXTURE_2D, texOf(c)); TB.set(c.b, i * 4); } gl.uniform1i(P.T[i], i); });
+  const TB = new Float32Array(MAXT * 4); o.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); if (t.dat) { gl.bindTexture(gl.TEXTURE_2D, datTex(t.dat)); TB.set(t.dat.tb, i * 4); } else if (t.seg) { const c = segData(t.st); gl.bindTexture(gl.TEXTURE_2D, segTex(c)); TB.set([c.n, c.cl, c.W, 0], i * 4); } else { const c = bake(t.st, fine); gl.bindTexture(gl.TEXTURE_2D, texOf(c)); TB.set(c.b, i * 4); } gl.uniform1i(P.T[i], i); });
   for (let i = o.tex.length; i < MAXT; i++) gl.uniform1i(P.T[i], i); gl.uniform4fv(P.TB, TB);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return true; }
 function ready(W, H) { const g0 = gl0(); if (!g0) return null; const gl = g0.gl; if (g0.cv.width !== W || g0.cv.height !== H) { g0.cv.width = W; g0.cv.height = H; }
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   if (!g0.vb) { g0.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g0.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, g0.vb);
   return g0; }
-const hasPrim = sh => sh && (sh.steps || []).some(s => s.on && PRIM.has(s.t));
+const hasPrim = sh => sh && (sh.steps || []).some(s => s.on && (PRIM.has(s.t) || PATP.has(s.t)));
 /* 🖼 레이어 그림 : list = [sh, …] (차례대로 겹쳐요) · u = 종이 px / 모양 칸 · R = { x, y, s } 화면 칸 (종이 px 자리 · 배율 · 없으면 종이 그대로) · PW · PH = 종이 */
-function paint(ctx, W, H, list, u, R, PW, PH) { const g0 = ready(W, H); if (!g0) return false; R = R || { x: 0, y: 0, s: 1 }; PW = PW || W; PH = PH || H;
+function paint(ctx, W, H, list, u, R, PW, PH) { const g0 = ready(W, H); if (!g0) return false; R = R || { x: 0, y: 0, s: 1 }; PW = PW || W; PH = PH || H; Object.assign(PCTX, { W: PW, H: PH, u, src: window.GlShape.src || null });
   const Z = [R.x - PW / 2, R.y - PH / 2, R.s, u]; let prev = null, ok = true;
   for (const sh of list) { if (!hasPrim(sh)) continue; const o = build(sh, prev); if (o && !draw(o, Z)) ok = false; prev = sh; }
   ctx.drawImage(g0.cv, 0, 0); return ok; }
@@ -238,7 +356,8 @@ function thumb(sh, n, b) { if (!hasPrim(sh)) return ''; b = b || { cx: 0, cy: 0,
   return g0.cv.toDataURL('image/png'); }
 /* 🗂 스티커 한 장 = 셰이더 하나 (도련 12-23 '준비시간 줄이기' 1단계) : 모양마다 · 테두리마다 따로 준비하던 것을 한 번에 · 거리는 한 번만 재고 테두리 = 모든 거리의 min */
 const COLV = (g, c) => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${g.u((n >> 16 & 255) / 255)},${g.u((n >> 8 & 255) / 255)},${g.u((n & 255) / 255)})`; };
-function sticker(x) { const g = Gen(); let pre = '', dr = ''; const ds = [];
+const xCtx = x => Object.assign(PCTX, { W: x.W, H: x.H, u: x.u, src: id => (x.S && x.S[id]) || null });   // 📔 스티커 = 그 종이 · 그 안 조각 모양
+function sticker(x) { xCtx(x); const g = Gen(); let pre = '', dr = ''; const ds = [];
   x.L.forEach((A, li) => { let pv = null; A.forEach((sh, si) => { if (!hasPrim(sh)) return; const o = {}; shapeProg(g, sh, `s${li}_${si}`, o); if (!o.pre) return; pre += o.pre; ds.push(...o.ds);
     if (pv && sh.bln && pv.ds.length === 1 && o.ds.length === 1) dr += `{vec3 cA=${COLV(g, pv.c)},cB=${COLV(g, sh.c)};float N=${g.u(Math.min(30, sh.bln))};for(int i=1;i<=30;i++){if(float(i)>N)break;float t=float(i)/(N+1.);put(mix(${pv.ds[0]},${o.ds[0]},t),mix(cA,cB,t),1.);}}`;
     dr += o.draw; pv = { ds: o.ds, c: sh.c }; }); });
@@ -259,14 +378,15 @@ function progA(src) { if (PROG.has(src)) return Promise.resolve(PROG.get(src)); 
 /* 📔 다이어리 · 서랍 · 미리보기 = <svg data-gs="레시피"> 를 한 번 그림으로 (js/fxlive.js 길목에서 불러요) · 🛡 아는 부품만 · 개수 한도 · 값은 숫자로만 셰이더에 */
 const DEFS = { ox: 0, oy: 0, sx: 1, sy: 1, r: 0 };
 function grow(o) { const K = window.ShapeKit, sh = Object.assign({}, DEFS, o, { gpu: 1 }); delete sh.s;
-  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t))).map(q => ({ t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }));
-  if (typeof sh.c !== 'string' || !/^#[0-9a-f]{6}$/i.test(sh.c)) sh.c = '#ff8fc2'; return sh; }
+  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => ({ t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }));
+  if (typeof sh.c !== 'string' || !/^#[0-9a-f]{6}$/i.test(sh.c)) sh.c = '#ff8fc2'; if (sh.cols != null) sh.cols = Array.isArray(sh.cols) ? sh.cols.filter(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null; if (sh.cols && !sh.cols.length) sh.cols = null; delete sh.one; return sh; }
 function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).indexOf(',') + 1)), root = t.slice(0, t.indexOf('>') + 1), A = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(root) || [])[1];
   const vb = String(A('viewBox') || '').trim().split(/\s+/).map(Number), w = +A('width'), h = +A('height'); if (vb.length !== 4 || vb.some(v => !isFinite(v)) || !(w > 0 && h > 0)) return null;
   let J; try { J = JSON.parse(String(A('data-gs') || '').replace(/`/g, '"')); } catch (e) { return null; } if (!J || !Array.isArray(J.L)) return null;
   const L = J.L.slice(0, 12).map(A2 => (Array.isArray(A2) ? A2 : []).slice(0, 80).map(grow));
   const E = J.E && +J.E.r > 0 ? { r: Math.min(60, +J.E.r), c: /^#[0-9a-f]{6}$/i.test(J.E.c) ? J.E.c : '#ffffff' } : null;
-  return { vb, w: Math.min(4096, Math.round(w)), h: Math.min(4096, Math.round(h)), u: +J.u || 3, W: +J.W || 900, H: +J.H || 1269, E, L }; }
+  const S = {}; if (J.S && typeof J.S === 'object') Object.keys(J.S).slice(0, 24).forEach(k => { const o = J.S[k]; if (o && typeof o === 'object' && /^[\w-]{1,24}$/.test(k)) { const q = grow(o); q.steps = q.steps.filter(st => PRIM.has(st.t) || OPS.has(st.t)); S[k] = q; } });   // 💠 조각 모양 (⚡ 패턴이 가져다 써요 · 모양 부품만)
+  return { vb, w: Math.min(4096, Math.round(w)), h: Math.min(4096, Math.round(h)), u: +J.u || 3, W: +J.W || 900, H: +J.H || 1269, E, L, S }; }
 async function picA(u) { const x = parse(u); if (!x) return null; const S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
   const one = sticker(x); if (one) await progA(one.src);   // 준비는 맡겨 두고 (다른 스티커도 같이) · 다 되면 그려요
   const g0 = ready(x.w, x.h); if (!g0) return null;
@@ -286,5 +406,5 @@ async function flushB() { BT = 0; const L = BQ.splice(0); if (!L.length) return;
       const S = X.w / X.vb[2]; gl.viewport(x, AH - y - X.h, X.w, X.h); draw(w.o, [X.vb[0] - X.W / 2 - x / S, X.vb[1] - X.H / 2 - y / S, S, X.u], true); page.push([w, x, y]); x += X.w + 2; row = Math.max(row, X.h); }
     page.forEach(([w, ax, ay]) => { const c = document.createElement('canvas'); c.width = w.x.w; c.height = w.x.h; c.getContext('2d').drawImage(g0.cv, ax, ay, w.x.w, w.x.h, 0, 0, w.x.w, w.x.h); w.q.ok(c); }); }
   for (const w of rest) w.q.ok(w.x ? await picA(w.q.u) : null); }   // 아주 큰 스티커 = 예전처럼 한 장씩
-window.GlShape = { paint, thumb, picB, parse, sticker, ST, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
+window.GlShape = { paint, thumb, picB, parse, sticker, ST, src: null, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); DATC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, PATP, PATT, PATO, PATC, build, HEAD };
 })();
