@@ -29,7 +29,7 @@
     const SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
     function shpSteps(R, G) {   // G = ⚡ (셰이더 모양 · 패턴)
         const K = window.ShapeKit, kit = R.kit || 'shp', nSrc = R.s.filter(q => q[0] === 'src').length, cp = o => JSON.parse(JSON.stringify(o));   // 🔲 패턴 예시 = 💠 모양 (src) 먼저 → 🔲 패턴에서 가져와 깔기 (도련 12-21)
-        const start = k => [{ c: M(G ? { shp: 'gshp', pat: 'gpat' }[k] : k), say: k === 'pat' ? (G ? '⚡ 패턴 = ⚡ 모양을 칸에 깔고 색을 입혀요 (셰이더)' : '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요') : G ? '⚡ 모양 = 원리 부품을 쌓아요 (셰이더)' : '💠 모양 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: k === 'pat' ? '＋ 패턴 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ 모양 레이어를 만들어요 (오른쪽 레이어 칸)' }];
+        const start = k => [{ c: M(G ? { shp: 'gshp', pat: 'gpat' }[k] : k), say: k === 'pat' ? (G ? '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요 (셰이더)' : '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요') : G ? '💠 모양 = 원리 부품을 쌓아요 (셰이더)' : '💠 모양 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: k === 'pat' ? '＋ 패턴 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ 모양 레이어를 만들어요 (오른쪽 레이어 칸)' }];
         let PT = kit === 'pat' && !nSrc, inSrc = nSrc > 0; const out = start(nSrc ? 'shp' : kit);
         const COLC = (at, c, say) => (window.ppColBase || []).includes(String(c).toLowerCase()) ? { c: `#ppProp [data-${at}="${String(c).toLowerCase()}"]`, say } : { v: `#ppProp input[data-colx="${at}"]`, val: c, say: say || '' };   // 🎨 기본 색이면 톡 · 아니면 🎨 마음대로 칸에 (12-21)
         let col = null, first = true, last = null, cur = null;
@@ -91,7 +91,7 @@
     ];
     function fxSteps(R) {
         const F = window.StackFx; if (!F) return [];
-        const G = !(window.ppSlots || []).includes('shp'), out = shpSteps({ s: [['new', R.src[0], G ? '⚡ 먼저 ⚡ 모양으로 그림을 하나 그려요' : '💠 먼저 💠 모양으로 그림을 하나 그려요'], [R.src[1], R.src[2], '']] }, G).slice(0, -1);   // 🗂 자리표에 💠 모양이 없으면 ⚡ 모양으로
+        const G = !(window.ppSlots || []).includes('shp'), out = shpSteps({ s: [['new', R.src[0], G ? '💠 먼저 💠 모양으로 그림을 하나 그려요' : '💠 먼저 💠 모양으로 그림을 하나 그려요'], [R.src[1], R.src[2], '']] }, G).slice(0, -1);   // 🗂 자리표에 💠 모양이 없으면 ⚡ 모양으로
         out.push({ c: M('flt'), say: '🧱 필터 = 부품을 위에서부터 쌓아요' }, { c: '#ppToolT [data-sftab="pt"]', say: '' });
         R.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
             (d.ps || []).forEach(q => { const k = q[0], val = v[k], a = at && at[k];
@@ -104,7 +104,7 @@
         return out;
     }
     FXR.forEach(R => TOUR.push({ m: 's', g: 'flt', lv: 2, e: R.e, k: 'fx-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = fxSteps(R)); } }));   // 걸음 = 처음 볼 때 (StackFx 가 읽힌 뒤)
-    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', gshp: '⚡ 모양', gpat: '⚡ 패턴', pat: '🔲 패턴', flt: '🧱 필터' };
+    const GN = { css: '🧩 CSS', svg: '🌀 SVG', mix: '🔗 섞기', shp: '💠 모양', gshp: '💠 모양', gpat: '🔲 패턴', pat: '🔲 패턴', flt: '🧱 필터' };
 
     /* ---------- 화면 ---------- */
     const T = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false };
@@ -190,7 +190,7 @@
     /* ---------- 고르는 창 ---------- */
     const KN = { leaf: '속지', tk: '떡메모지', tape: '마스킹테이프', paper: '모조지', seal: '씰', piece: '조각' };   // 🏷️ 스티커 종류 (js/tablet.js APPS 차례)
     const KALL = Object.keys(KN);                                                 // 🎬 움직이는 예시도 6개 종류 모두 (도련 12-17 · 예전 = 씰 · 조각만)
-    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', gshp: '⚡ 모양', gpat: '⚡ 패턴', pat: '🔲 패턴', flt: '🧱 필터', css: '🧩 CSS', svg: '🌀 SVG' };
+    const UN = { px: '✏️ 그림', vec: '✒️ 곡선', shp: '💠 모양', gshp: '💠 모양', gpat: '🔲 패턴', pat: '🔲 패턴', flt: '🧱 필터', css: '🧩 CSS', svg: '🌀 SVG' };
     const usedOf = ex => Object.keys(UN).filter(m => ex.s.some(st => st.c === M(m)));   // 🏷️ 예시가 쓴 것 = 걸음 속 모드 버튼 (따로 적지 않아요)
     const kindsOf = ex => ex.ks || KALL;   // 📃 🎀 전용 예시 = ks
     const nowKind = () => (window.ppTourHook && ppTourHook.kind) || 'leaf';
@@ -203,11 +203,11 @@
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
-    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', gshp: '⚡ 모양 예시 <small>같은 모양을 셰이더로</small>', gpat: '⚡ 패턴 예시 <small>같은 패턴을 셰이더로</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '⚡ 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
+    const SEC = { shp: '💠 모양 예시 <small>모양으로 완성하는 스티커</small>', gshp: '💠 모양 예시 <small>같은 모양을 셰이더로</small>', gpat: '🔲 패턴 예시 <small>같은 패턴을 셰이더로</small>', pat: '🔲 패턴 예시 <small>그림 · 모양을 패턴으로 완성</small>', flt: '🧱 필터 예시 <small>그림 · 모양에 필터 부품을 쌓아 완성</small>', mo: '🎬 모션 예시 <small>움직이는 스티커로 완성</small>' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
     function open() {
         const H = window.ppTourHook; const go = () => {
             const cur = nowKind(), GO = ['shp', 'gshp', 'pat', 'gpat', 'flt'].filter(g => (window.ppSlots || []).includes(g)), L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), MC = window.fxTour && fxTour.cards ? fxTour.cards() : null, mo = MC ? MC.cards.map(c => Object.assign(c, { sec: SEC.mo, sk: 'mo' })) : [];
-            const m = PaperView.tourPick({ id: 'ptPick', sub: `⚡ 모양 · ⚡ 패턴 · 🧱 필터 · ⚡ 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
+            const m = PaperView.tourPick({ id: 'ptPick', sub: `💠 모양 · 🔲 패턴 · 🧱 필터 · 🎬 모션 예시 · 예시를 누르면 마우스가 움직이며 만들어요 · 지금 그림은 그대로 두고 연습 종이에서 · 지금 스티커 = <b>${KN[cur] || ''}</b>`,
                 cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })).concat(mo),
                 pick: i => { if (i >= L.length) { if (H && H.moGo) H.moGo(i - L.length); return; } const ex = L[i]; if (!canRun(ex)) { noRun(ex); return false; } if (H && H.moOff) H.moOff(); start(ex); } });
             if (MC) MC.run(m); };
