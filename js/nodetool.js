@@ -124,10 +124,17 @@
         L.forEach((c, ci) => { const D = defOf(c.t); if (!D) return; const m = cdMain(D, pk, prev === 'g'); c.m = m; const X = { id: c.id, t: c.t, i: D.ins.map(() => null), p: c.p, x: 190 + ci * 170, y: 300, s: ci + 1 };
             D.ins.forEach((q, j) => { if (j === m) { X.i[j] = prev; return; } const e = c.ex && c.ex[j], tt = e && XO[e.w]; if (!tt) return; const hid = 'x' + c.id + '_' + j; X.i[j] = hid; n.push({ id: hid, t: tt, i: [], p: e.p, x: 190 + ci * 170, y: 560 + j * 180, s: 0 }); });
             n.push(X); prev = c.id; const g0 = { n: n.concat([{ id: 'out', t: 'OUT', i: [prev], p: [] }]) }; pk = N.kindOf(g0, prev); if (pk === '*') pk = 'n'; });
-        n.push({ id: 'out', t: 'OUT', i: [prev], p: [], x: 190 + L.length * 170 + 30, y: 16, s: 0 }); const g = { v: 1, n }; T.cd.rv = prev !== 'g' && pk !== 'c' ? { id: prev, k: pk === 'v' ? 'v' : pk === 'm' ? 'm' : 'n' } : null; return g;
+        /* 🔚 끝 = 앱이 알아서 (도련 12-23 '사용자는 카드를 끼울 뿐') : 숫자 (· 마스크) 로 끝나면 = 그 숫자로 내 그림을 칠해요 (0 연하게 → 1 그림 색) + 그림 모양 밖은 투명 · 위치로 끝나면 = 그 위치로 내 그림을 가져와요 · 그림이면 그대로 */
+        const X0 = 190 + L.length * 170;
+        if (prev !== 'g' && pk === 'v') { n.push({ id: 'zt1', t: 'TEX', i: [null, prev], p: [], x: X0, y: 300, s: 0 }); prev = 'zt1'; }
+        else if (prev !== 'g' && pk !== 'c') { n.push({ id: 'zt1', t: 'CLAMP', i: [prev, null, null], p: [], x: X0, y: 300, s: 0 }, { id: 'zt2', t: 'NUM', i: [], p: [1], x: X0, y: 560, s: 0 }, { id: 'zt3', t: 'GOM', i: [], p: [], x: X0 + 170, y: 560, s: 0 },
+            { id: 'zt4', t: 'MIX', i: ['zt2', 'zt3', 'zt1'], p: [], x: X0 + 170, y: 300, s: 0 }, { id: 'zt5', t: 'ms', i: [], p: [], x: X0 + 340, y: 560, s: 0 }, { id: 'zt6', t: 'MUL', i: ['zt4', 'zt5'], p: [], x: X0 + 340, y: 300, s: 0 }); prev = 'zt6'; }
+        n.push({ id: 'out', t: 'OUT', i: [prev], p: [], x: X0 + (prev === 'zt6' ? 540 : prev === 'zt1' ? 200 : 30), y: 16, s: 0 }); return { v: 1, n };
     }
     function cdFrom(g) {
-        try { const map = {}; g.n.forEach(x => { map[x.id] = x; }); const out = map.out; if (!out) return null; const L = []; let cur = out.i[0], guard = 0;
+        try { const map = {}; g.n.forEach(x => { map[x.id] = x; }); const out = map.out; if (!out) return null; const L = []; let guard = 0;
+            const tail = id => { if (!id || !/^z/.test(id)) return id; const x = map[id]; if (!x) return null; for (const s0 of x.i) if (s0 && /^k/.test(s0)) return s0; for (const s0 of x.i) { const r = s0 && /^z/.test(s0) ? tail(s0) : null; if (r) return r; } return null; };   /* 🔚 끝 = 앱이 붙인 것 ('z…') 은 건너뛰어요 */
+            let cur = tail(out.i[0]);
             while (cur && cur !== 'g' && guard++ < 80) { const x = map[cur]; if (!x || !/^k/.test(x.id)) return null; const D = defOf(x.t); if (!D) return null; let m = -1, ex = {};
                 x.i.forEach((s0, j) => { if (!s0) return; if (/^k/.test(s0) || s0 === 'g') { if (m < 0) m = j; else return; return; } const h = map[s0], w = h && Object.keys(XO).find(k2 => XO[k2] === h.t); if (!w) throw 0; ex[j] = { w, p: (h.p || []).slice() }; });
                 L.unshift({ id: x.id, t: x.t, p: (x.p || []).slice(), ex }); cur = m >= 0 ? x.i[m] : null; }
@@ -325,7 +332,7 @@
     function loop() {
         if (!T) return; T.raf = requestAnimationFrame(loop); const now = performance.now(); if (now - (T.last || 0) < 1000 / FPS) return; T.last = now;
         const h = H(); if (!h || !h.on()) { close(); return; } if (idle() || document.hidden) return; const N = NF(), t = (now / 1000) % 1, src = h.img(T.L), ver = JSON.stringify(T.g.n.map(n => [n.i, n.p]));
-        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (!k && N.err && T.errSaid !== N.err) { T.errSaid = N.err; say('🙅 ' + N.err + ' · 반복이나 카드를 줄여 주세요'); } if (k) T.errSaid = ''; const rk = k && T.cd && T.cd.rv ? N.reg(T.g, T.cd.rv) || k : k; if (k && oc) { const K = EnvFx.kind(rk), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, rk, T.g, 290, 280, t, 100); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
+        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (!k && N.err && T.errSaid !== N.err) { T.errSaid = N.err; say('🙅 ' + N.err + ' · 반복이나 카드를 줄여 주세요'); } if (k) T.errSaid = ''; const rk = k; if (k && oc) { const K = EnvFx.kind(rk), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, rk, T.g, 290, 280, t, 100); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
         const vk = (g, id, big) => { const nd0 = g.n.find(x => x.id === id), dd0 = nd0 && defOf(nd0.t); if (dd0 && dd0.mask) return 'm'; const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } if (k2 === 'v' && N.dirOf(g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(g.n, id)) return 'o'; return k2; };
         const bd = T.w.querySelector('.nf-board').getBoundingClientRect();
         batch([...T.w.querySelectorAll('canvas[data-v]')].map(c => { const id = c.dataset.v, kk = id === 'out' ? 'c' : vk(T.g, id); return { c, g: T.g, key: N.reg(T.g, { id, k: kk }), st: ver + kk }; }), src, t, bd);
