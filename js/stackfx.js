@@ -20,7 +20,7 @@ const D = {
   cloud: { g: 0, n: '구름 무늬', ic: '☁️', t: 'src', d: '뭉게뭉게 (진한 곳 = 1)', ps: [['s', '크기', 2, .5, 8, .1], ['x', '가로 자리', 0, -4, 4, .01], ['y', '세로 자리', 0, -8, 8, .01]], c: V => `float v=fb(s*${V('s')}*3.+vec2(${V('x')},${V('y')}));return vec4(clamp(v,0.,1.));` },
   crack: { g: 0, n: '금 간 무늬', ic: '🕸', t: 'src', d: '조각 사이 금 (선 = 1)', ps: [['z', '조각 수', 4, 1, 30, .1], ['w', '금 굵기', .006, .001, .05, .0005]], c: V => `float v=1.-smoothstep(0.,${V('w')}*${V('z')},vor(s*${V('z')}).x);return vec4(v);` },
   stripe: { g: 0, n: '줄무늬', ic: '🦓', t: 'src', d: '물결치는 줄', ps: [['f', '줄 수', 10, 1, 40, .5], ['a', '각도', 45, 0, 180, 1], ['o', '밀기', 0, 0, 1, .01]], c: V => `float a=radians(${V('a')});float v=.5+.5*sin((dot(s,vec2(cos(a),sin(a)))*${V('f')}+${V('o')})*P2);return vec4(v);` },
-  spark: { g: 0, n: '반짝이 점', ic: '✦', t: 'src', d: '여기저기 반짝 (시간에 따라 깜박)', ps: [['z', '촘촘', 24, 5, 60, 1], ['n', '많이', .2, 0, 1, .01]], c: V => `vec2 g=floor(s*${V('z')}),f=fract(s*${V('z')})-.5;float h=h1(g);float on=step(1.-${V('n')},h)*(.5+.5*sin(ph*2.+h*40.));float st=max(smoothstep(.07,0.,abs(f.x))*smoothstep(.45,0.,abs(f.y)),smoothstep(.07,0.,abs(f.y))*smoothstep(.45,0.,abs(f.x)));return vec4(on*max(st,smoothstep(.18,0.,length(f))));` },
+  spark: { g: 0, n: '반짝이 점', ic: '✦', t: 'src', tm: 1, d: '여기저기 반짝 (시간에 따라 깜박)', ps: [['z', '촘촘', 24, 5, 60, 1], ['n', '많이', .2, 0, 1, .01]], c: V => `vec2 g=floor(s*${V('z')}),f=fract(s*${V('z')})-.5;float h=h1(g);float on=step(1.-${V('n')},h)*(.5+.5*sin(ph*2.+h*40.));float st=max(smoothstep(.07,0.,abs(f.x))*smoothstep(.45,0.,abs(f.y)),smoothstep(.07,0.,abs(f.y))*smoothstep(.45,0.,abs(f.x)));return vec4(on*max(st,smoothstep(.18,0.,length(f))));` },
   ring: { g: 1, n: '둘레 거리로', ic: '◌', t: 'mod', d: '그림 테두리에서 이만큼 떨어진 곳만 (− 안쪽 · + 바깥)', ps: [['a', '시작', 0, -.2, .3, .005], ['b', '끝', .08, -.2, .4, .005], ['s', '부드럽게', .03, .002, .15, .002]], c: V => `float d=Sd(s);return W(s)*smoothstep(${V('a')}-${V('s')},${V('a')},d)*(1.-smoothstep(${V('b')},${V('b')}+${V('s')},d));` },
   inside: { g: 1, n: '그림 안만', ic: '◉', t: 'mod', d: '그림이 있는 곳만 남겨요', c: () => 'return W(s)*Sim(s).a;' },
   outside: { g: 1, n: '그림 밖만', ic: '◎', t: 'mod', d: '그림 바깥만 남겨요', c: () => 'return W(s)*(1.-Sim(s).a);' },
@@ -156,7 +156,7 @@ function build(st) {
       return `(${lo}+(${hi}-${lo})*${['clamp(fb(s*' + z + '*3.),0.,1.)', 's.y', 's.x', 'clamp(length(s-SC)*2.,0.,1.)'][a.w]})`; };
     if (d.t === 'put') { box[s.v.k] = prev; return; }
     if (d.t === 'mix') { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[s.v.m]}(${rv}(s),${prev}(s),${V('a')});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; return; }
-    if (d.tm || s.t === 'spark') mv = true; const sl = d.ps && d.ps.find(q => q[0] === 'k' && isSel(q) && q[3][0] === '가') ? box[s.v.k] : 'SZ';
+    if (d.tm) mv = true; const sl = d.ps && d.ps.find(q => q[0] === 'k' && isSel(q) && q[3][0] === '가') ? box[s.v.k] : 'SZ';
     const body = d.c(V), reads = d.t === 'src' ? 0 : d.r || 1; w++; const nm = 'W' + w;
     pre += `vec4 ${nm}(vec2 s){${body.replace(/\bW\(/g, prev + '(').replace(/\bS\(/g, sl + '(').replace(/\bR\(/g, rv + '(')}}\n`;
     C[nm] = 1 + reads * C[prev] + (d.rs || 0) * C[sl] + (s.t === 'getr' ? C[rv] : 0); prev = nm; dirty = true; });

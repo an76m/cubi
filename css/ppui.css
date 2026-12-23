@@ -18,11 +18,11 @@
 #tbWs.tb-paint .pp-rtab, html #moRoot.app .rcol .steps { gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-bottom: 0; border-radius: 20px 20px 0 0; flex: none; }
 #tbWs.tb-paint .pp-rtab button, html #moRoot.app .rcol .steps button { min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; }
 #tbWs.tb-paint .pp-rtab button.on, html #moRoot.app .rcol .steps button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
-#tbWs.tb-paint .pp-end, html #moRoot.app .mend { gap: 10px; flex: none; margin-top: 0; }
-#tbWs.tb-paint .pp-end button, html #moRoot.app .mend button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
-#tbWs.tb-paint .pp-tmp, html #moRoot.app .mend .tmp { border: 2px solid var(--pa-ln); color: var(--pa-ink); background: #fff; }
-#tbWs.tb-paint .pp-go, html #moRoot.app .mend .go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
-#tbWs.tb-paint .pp-endt, html #moRoot.app .mendt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
+#tbWs.tb-paint .pp-end { gap: 10px; flex: none; margin-top: 0; }
+#tbWs.tb-paint .pp-end button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
+
+#tbWs.tb-paint .pp-go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
+#tbWs.tb-paint .pp-endt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
 /* 1819 하나로 3단계 : 도구 칸 (그림판 도구 · 모션 층 만들기) · 고르는 작은 단추 (그림판 칩 · 모션 pill · seg) */
 #tbWs.tb-paint .pp-tools > button, html #moRoot.app .railc .addk { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
 #tbWs.tb-paint .pp-sfm .pp-tools > .pp-sfno { height: 38px; border-color: #9fd4be; flex-direction: row; }   /* 🧱 🚫 필터 빼기 = 가져오기 단추 모양 (도구 칸 단추 높이 · 투명 테두리 대신) */

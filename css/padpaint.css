@@ -89,20 +89,20 @@
 .pp-end { margin-top: auto; display: grid; grid-template-columns: 1fr 1.3fr; gap: 7px; }
 .pp-end .pp-go { margin-top: 0; }
 .pp-end.pp-end1 { grid-template-columns: 1fr; }   /* ✅ 도안완료 하나 (💾 임시보관 버튼 없앴어요 · 도련 12-18) */
-.pp-tmp { font: inherit; font-size: 14px; font-weight: 900; border-radius: 14px; border: 2px solid #e88fb0; background: #fff; color: #c2457a; cursor: pointer; padding: 10px 4px; box-shadow: 0 3px 0 #f2c6d4; }
-.pp-tmp:disabled, .pp-go:disabled { opacity: .7; }
+
+.pp-go:disabled { opacity: .7; }
 .pp-endt { font-size: 12px; font-weight: 800; color: #6b4c57; text-align: center; margin: 4px 0 0; }
 .pp-tmpt { display: none; }   /* 열 때 : 이어서 작업 · 새 작업 (js/tablet.js) */
-.pp-ask { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; background: #fffdf8; border: 3px solid #6b4438; border-radius: 20px; padding: 26px 30px; box-shadow: 0 10px 26px rgba(90, 50, 60, .18); max-width: 420px; text-align: center; }
-.pp-ask h3 { margin: 0; font-size: 18px; }
-.pp-ask p { margin: 0; font-size: 13px; color: #8a6a76; line-height: 1.5; }
-.pp-ask p.pp-ask-o { margin-top: 6px; font-size: 12px; color: #a0707f; }   /* 📍 다른 기기에도 임시보관한 것 (도련 12-18) */
-.pp-ask .bt { display: flex; gap: 12px; align-items: flex-start; }
-.pp-ask .bt > div { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 170px; }
-.pp-ask button { width: 100%; font: inherit; font-size: 15px; font-weight: 900; border-radius: 14px; padding: 12px 8px; cursor: pointer; border: 2px solid #e88fb0; }
-.pp-ask .go { background: #e88fb0; color: #fff; box-shadow: 0 4px 0 #c2457a; }
-.pp-ask .new { background: #fff; color: #c2457a; }
-.pp-ask small { font-size: 11px; color: #c2457a; font-weight: 800; line-height: 1.4; }
+
+
+
+   /* 📍 다른 기기에도 임시보관한 것 (도련 12-18) */
+
+
+
+
+
+
 
 /* 📐 다이어리 규격 · 끼워 보기 (도련 11-14) */
 .pp-specb { display: flex; flex-direction: column; align-items: flex-start; border: 2px solid #ecc9d6; background: #fff; border-radius: 12px; padding: 4px 12px; font: inherit; font-size: 14px; color: #6b4438; cursor: pointer; line-height: 1.15; }
@@ -124,15 +124,15 @@
 .pp-sp-r { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 300px; }
 .pp-bkw { min-height: 280px; display: flex; align-items: center; justify-content: center; padding: 6px; }
 .pp-bk { position: relative; display: flex; padding: 9px; border-radius: 10px; background: var(--bd); box-shadow: 0 8px 18px rgba(90, 50, 60, .22); }
-.pp-bk.b-hard { padding: 12px; border-radius: 6px; }
-.pp-bk.b-thin, .pp-bk.b-spread { padding: 4px; border-radius: 4px; }
+
+
 .pp-sprd { width: var(--w); height: var(--h); border-radius: 4px; background: var(--pg) center / 100% 100% no-repeat; }
 .pp-bind { position: absolute; top: 9px; bottom: 9px; left: 50%; width: 22px; margin-left: -11px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .18) 45%, rgba(0, 0, 0, .18) 55%, transparent); }
-.pp-bk.b-hard .pp-bind { top: 12px; bottom: 12px; }
-.pp-bk.b-thin .pp-bind, .pp-bk.b-spread .pp-bind { top: 4px; bottom: 4px; }
-.pp-bk.b-ring .pp-bind { width: 30px; margin-left: -15px; background: radial-gradient(ellipse 13px 6px at 50% 50%, transparent 3.5px, #d2d2d8 4px 6px, transparent 6.5px) 0 8px / 30px 26px repeat-y, linear-gradient(90deg, transparent 6px, var(--bd) 6px 24px, transparent 24px); }
-.pp-bk.b-tn .pp-bind { width: 8px; margin-left: -4px; background: linear-gradient(90deg, transparent 3px, #6b4438 3px 5px, transparent 5px); }
-.pp-bk.b-spread .pp-bind { width: 2px; margin-left: -1px; background: rgba(0, 0, 0, .1); }
+
+
+
+
+
 .pp-sp-h { margin: 0; font-size: 12px; color: #8a6a76; }
 .pp-sp-t { margin: 0; text-align: center; font-size: 13px; color: #6b4438; line-height: 1.5; }
 .pp-sp-go { min-width: 240px; border: 0; border-radius: 14px; padding: 11px 18px; font: inherit; font-size: 15px; font-weight: 900; color: #fff; background: #ff7aa2; box-shadow: 0 3px 0 #d9577f; cursor: pointer; }
@@ -535,7 +535,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-lyi svg { width: 16px; height: 16px; }
 /* 👀 도안완료 미리보기 (도련 12-16) : 🏷️ 씰 = 스티커마다 번호 · 🎀 테이프 = 오른쪽 미리보기와 같은 높이로 그려서 크게 (높이를 키우면 무늬가 여러 줄 돼요) = 테이프 모양 */
 .pp-dpv-sheet { position: relative; margin: 0 auto; border: 2px solid #f3c6d6; border-radius: 10px; }
-.pp-dpv-no { position: absolute; z-index: 1; transform: translate(-60%, -40%); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #e0578b; color: #fff; font: 800 11.5px/20px sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(120, 40, 70, .3), 0 0 0 2px #fff; pointer-events: none; }   /* 🔢 스티커 한 장 = 번호 하나 */
+   /* 🔢 스티커 한 장 = 번호 하나 */
 .pp-dpv-sheet img { position: absolute; object-fit: contain; -webkit-user-drag: none; }
 .pp-dpv-tape { height: 34px; width: 38%; margin: 48px auto; background-repeat: no-repeat; background-size: 100% 100%; transform: rotate(-3deg) scale(2.5); filter: drop-shadow(0 3px 4px rgba(90, 60, 50, .22)); }
 /* 👣 징검다리 창 (js/ppbridge.js · 도련 12-17 '컴퓨터 - 사용자 - 컴퓨터') : 칸 옆 작은 단추 → 이 창에서 그리기 · 고르기 → 원래 칸에 */
@@ -662,7 +662,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
 .pp-pcols button.add { background: #fff; border: 2px dashed #e5c9d3; box-shadow: none; color: #b4537a; text-shadow: none; }
 .pp-shpc button i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }   /* 🎨 조각 색 (12-20) */
-.pp-shlc i.auto { font: 700 10px/22px inherit; color: #fff; text-align: center; font-style: normal; }   /* ✒️ 선 색 · 진 = 면 색 진하게 (12-20) */
+   /* ✒️ 선 색 · 진 = 면 색 진하게 (12-20) */
 .pp-shempty { display: block; width: 20px; height: 20px; border: 2px dashed #e7a6c0; border-radius: 6px; }   /* 빈칸 */
 .pp-shlist button.em { border-style: dashed; }
 /* 🔀 모양 사이 섞기 (블렌드 · 12-20) */

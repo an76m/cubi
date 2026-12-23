@@ -900,7 +900,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
 
     /* ---------- 🎨 색 ---------- */
-    function hsvRgb(h, s, v) { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5) * 255, f(3) * 255, f(1) * 255]; }
     function rgbHsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
     function colorWire() {
         const sv = $('ppSv'), hue = $('ppHue');
@@ -1890,21 +1889,16 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         e.stopImmediatePropagation(); if (P.pen) penEnd(); else if (P.fl) commitFloat(); else { P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; renderAll(); paintFloats(); paintProps(); }
     }, true);
 
-    /* ================= 🪞 필터 (도련 12-22 '필터를 누르면 팝업창 · 그림 · 모양 · 곡선 등에서 누르면 종이에 보이는 그 이미지에 · 평면 그림에 입체적인 느낌') =================
-       - 레이어 값 L.env = { k 종류, a 진하기, b 흐림, ln 높이, lx · ly 빛 자리, mv 움직임, sc 배경도 같이 } (js/envfx.js) · 원래 그림은 그대로 (빼면 돌아와요)
+    /* ================= 🧱 필터 레이어 (도련 12-22 '평면 그림에 입체적인 느낌' → 12-23 필터 레이어) =================
+       - 필터 레이어 (type 'fx') 값 L.env = 산 필터 { k 종류, a 진하기, b 흐림, ln 높이, lx · ly 빛 자리, mv 움직임, sc 배경도 같이 } · 쌓은 필터 { k, st, a, mv, nm, fid } (js/envfx.js · js/stackfx.js) · 소스 그림은 그대로
        - 화면 = compose 가 envImg 로 (움직이는 필터 = 1초 15장) · 완료 = moBake 가 장면으로 (멈춘 필터 = 한 장) · 하얀 테두리 없이 */
     const fltOk = L => !!L && L.type === 'fx';   // 🧱 필터 = 필터 레이어에만 (도련 12-23 '그림 · 곡선 · 모양에서 필터로 가지고 오면 필터 레이어가 생겨야 · 모션 · 패턴처럼')
     const envOn = L => !!(L && L.env && fltOk(L) && window.EnvFx && EnvFx.kind(L.env));
     function cvSig(c) { const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619); return (h >>> 0).toString(36) + c.width; }   // 그림 지문 (같은 그림인지)
     const envPlace = b => b && { x: (b[0] + b[2]) / 2, y: b[3], h: Math.max(20, b[3] - b[1]), w: b[2] - b[0] };
-    function envBox(L) {                                                       // 서 있는 자리 : 바닥 · 키 (종이 px) · 모션 = 움직이는 동안 가장 낮은 바닥 (튀어 오르면 그림자 · 반사와 떨어져요)
-        const A = window.moApp; if (L.type !== 'mo' || !A || !A.render || !moN(L)) return envPlace(alphaBox(layerImg(L)));
-        const key = L.mo + JSON.stringify(L.mb); if (L._mbk === key) return L._mbx; const dur = Math.max(.1, +A.info(L.mo).dur || 1), B = []; for (let i = 0; i < 10; i++) { const b = alphaBox(A.render(L.mo, dur * i / 10, 128, 512)); if (b) B.push(b); }
-        const s2 = moSide(L), [x0, y0] = moXY(L), q = s2 / 128, X = B.map(b => (b[0] + b[2]) / 2).sort((a, b) => a - b); L._mbk = key;
-        return (L._mbx = B.length ? { x: x0 + X[X.length >> 1] * q, y: y0 + Math.max(...B.map(b => b[3])) * q, h: Math.max(20, Math.max(...B.map(b => b[3] - b[1])) * q), w: Math.max(...B.map(b => b[2] - b[0])) * q } : null);
-    }
+    const envBox = L => envPlace(alphaBox(layerImg(L)));                        // 서 있는 자리 : 바닥 · 키 (종이 px) · 필터 레이어 = 소스 그림의 자리
     /* ⏱ 물결 한 바퀴 = 모두 1초 촘촘이 (도련 12-22 '1초 촘촘이로 다 적용해줘' · 2초는 답답 · 그냥 빠르게는 흐물) · 🎬 모션 = 모션 시간 안에 딱 떨어지게 여러 번 (2초 = 2번 · 1.5초 = 0.75초씩 2번) · 간격을 같이 줄여서 빠르기는 늘 같아요 (js/envfx.js q) */
-    const envSec = L => envOn(L) ? EnvFx.sec(L.env) : 1, envWave = (dur, sec = 1) => { const n = Math.max(1, Math.round(dur / sec)); return { n, q: 2 * n / dur }; }, moDur = L => Math.max(.1, +(window.moApp && moApp.info ? moApp.info(L.mo).dur : 1) || 1);
+    const envSec = L => envOn(L) ? EnvFx.sec(L.env) : 1;
     function envGo(L, src, tr, vr, w, h, t, box, at, same, q) { return EnvFx.run(src, Object.assign({}, L.env, { q: q || 2, tr, vr, W: w, H: h, box, at, t, same, page: P.kind === 'seal' || P.kind === 'piece' ? [0, 0, P.W, P.H] : null })); }
     function envFull(L) {                                                      // 필터까지 입힌 레이어 그림 (종이 크기 · 멈춘 장면) · 필터가 없으면 그대로
         const im = layerImg(L); if (!envOn(L)) return im; const box = envBox(L), W = [0, 0, P.W, P.H], o = box && envGo(L, im, W, W, P.W, P.H, .2, box); if (!o) return im; const c = mkCv(P.W, P.H); c.getContext('2d').drawImage(o, 0, 0); return c;
@@ -1922,12 +1916,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         envIv = setInterval(() => { if (!need()) { clearInterval(envIv); envIv = 0; return; } if (document.hidden || P.saving || P.mo || P.drag || P.envBusy || skip-- > 0) return;
             const t0 = performance.now(); P.envF = Math.floor(performance.now() / 1000 * ANIM_FPS); P.envTk = 1; try { render(); } finally { P.envTk = 0; } envCost = envCost * .8 + (performance.now() - t0) * .2; skip = envCost > 40 ? Math.min(6, Math.round(envCost / 40)) : 0; }, 1000 / ANIM_FPS);
     }
-    const envSm = mkCv(96, 96);
-    function envAt(c, R) { const x = envSm.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 96, 96); x.drawImage(c, 0, 0, 96, 96); const b = alphaBox(envSm); return b && { x: R[0] + (b[0] + b[2]) / 192 * R[2], y: R[1] + b[3] / 96 * R[3] }; }   // 지금 그 그림이 있는 곳
-    function envFrames(L, A, k) {                                              // 완료 때 장면 그리기 (t 0 ~ 1 · 크기 z · 모션 세상 ws 칸 · 가운데 cx, cy) → 캔버스
-        const box = envBox(L), mo = L.type === 'mo', s2 = 512 / k, sq = [(P.W - s2) / 2, (P.H - s2) / 2, s2, s2], dur = mo ? Math.max(.1, +A.info(L.mo).dur || 1) : 1, wv = mo ? envWave(dur, envSec(L)) : { n: 1, q: 2 }; let first = true;
-        return (t, z, ws, cx, cy) => { const c = mkCv(z, z); if (!box) return c; const F = mo ? Math.max(256, Math.min(1024, Math.round(z * 512 / ws))) : 0, src = mo ? A.render(L.mo, dur * t, F, 512) : layerImg(L), tr = mo ? sq : [0, 0, P.W, P.H], sd = ws / k;
-            const o = envGo(L, src, tr, [P.W / 2 + (cx - 256) / k - sd / 2, P.H / 2 + (cy - 256) / k - sd / 2, sd, sd], z, z, EnvFx.anim(L.env) ? t * wv.n % 1 : .2, box, mo ? envAt(src, sq) : null, !mo && !first, wv.q); first = false; c.getContext('2d').drawImage(o || src, 0, 0, z, z); return c; };
+    function envFrames(L, k) {                                                 // 완료 때 장면 그리기 (t 0 ~ 1 · 크기 z · 모션 세상 ws 칸 · 가운데 cx, cy) → 캔버스 · 필터 레이어만 (모션 레이어엔 필터가 없어요 · 2064)
+        const box = envBox(L); let first = true;
+        return (t, z, ws, cx, cy) => { const c = mkCv(z, z); if (!box) return c; const src = layerImg(L), W = [0, 0, P.W, P.H], sd = ws / k;
+            const o = envGo(L, src, W, [P.W / 2 + (cx - 256) / k - sd / 2, P.H / 2 + (cy - 256) / k - sd / 2, sd, sd], z, z, EnvFx.anim(L.env) ? t % 1 : .2, box, null, !first, 2); first = false; c.getContext('2d').drawImage(o || src, 0, 0, z, z); return c; };
     }
     async function fxSvg(vb, wh) {                                             // 🪞 움직이는 필터가 있는 스티커 = 겹마다 원래 그림 + 속성 (js/fxlive.js · 필터 겹 4 까지 · 도련 12-23 '여러 개도 가볍게') → 주소 · 안 되는 겹 (모션 · CSS · SVG · 클리핑 · 투명도 · 혼합) 이 닿으면 '' (장면으로)
         if (!window.FxPic) return ''; const hit = q => q && q[0] < vb[0] + vb[2] && q[1] < vb[1] + vb[3] && q[2] > vb[0] && q[3] > vb[1], out = []; let nf = 0, st = null;
@@ -1939,7 +1931,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         await flush(); if (!nf) return ''; const page = [0, 0, P.W, P.H];
         return svgData(out.length === 1 ? FxPic.make(Object.assign({ page, vb, wh }, out[0])) : FxPic.make({ L: out, page, vb, wh }));
     }
-    /* ---- 필터 창 ---- */
+    /* ---- 필터를 쌓을 레이어 ---- */
     const fltL = () => P.mo ? null : P.cur && P.cur.type === 'fx' ? P.cur : P.cur && P.cur.type === 'paper' ? [...P.layers].reverse().find(l => l.type === 'fx' && l.vis) || null : null;   // 필터를 쌓을 레이어 = 고른 필터 레이어 (종이를 골랐으면 맨 위 필터 레이어)
     function fxMake() {                                                        // 🧱 새 필터 레이어 = 고른 그림 · 곡선 · 모양 레이어 (아니면 맨 위 것) 를 소스로 · 소스는 숨겨요 (같은 그림이 두 번 안 보이게 · 도련 12-23)
         if (P.cur && (P.cur.pat || P.cur.type === 'mo')) { say(stkNo(), 2600); return null; }
@@ -1947,7 +1939,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         histSt(); const N = addLayer('fx', lyName('fx'), { src: S.id }, P.layers.indexOf(S) + 1); S.vis = false; P.cur = N; P.sel = null; P.dirty = true; renderAll(); paintLayers(); say(`🧱 '${S.name}' 으로 필터 레이어를 만들었어요 · '${S.name}' 은 숨겼어요`, 2400); return N;
     }
     const fxShowSrc = id => { const S = P.layers.find(l => l.id === id); if (S && !S.vis && !P.layers.some(l => l.type === 'fx' && l.src === id)) S.vis = true; };   // 필터 레이어를 빼거나 소스를 바꾸면 = 숨긴 소스를 다시 보여요 (다른 필터 레이어가 안 쓰면)
-    function fltChg() { P.dirty = true; if (P.mo) { const A = moApi(); if (A && A.dirty) A.dirty(); } renderAll(); }
+    function fltChg() { P.dirty = true; renderAll(); }
     const fltGrOf = k => (EnvFx.KINDS[k] && EnvFx.KINDS[k].gr) || '반사 · 햇빛', fltGrs = () => [...new Set(Object.keys(EnvFx.KINDS).map(fltGrOf))];   // 🗂 필터 묶음 (도련 12-22 · 모두 60가지라 탭으로)
     /* 작은 그림 = 곰돌이로 미리 만들어 둔 것 (도련 12-22 '샘플로 계산도 다 끝난 상태에서 보여주기만') : 묶음마다 한 장 (세로 = 필터 · 가로 = 장면 15) · 고른 묶음만 불러와요 · 셈 없음 · 다시 만들기 = tests/bake_flt.py (필터를 더하거나 모습 · 차례를 바꾸면) */
     const FLT_PIC = ['img/flt/1.webp?v=db39f93a1b', 'img/flt/2.webp?v=4a1c2d59d6', 'img/flt/3.webp?v=35322108fe', 'img/flt/4.webp?v=d4c5b8e11b', 'img/flt/5.webp?v=fab9ea213b', 'img/flt/6.webp?v=6b9fdc04b9'];
@@ -3015,7 +3007,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const E = envOn(L), mo = L.type === 'mo'; if (mo ? !moN(L) || !L.mb : !E) return null; let A = null; if (mo) { moFit(L); A = await moEngine(); if (!A || !A.render) return null; }
         const dur = mo ? Math.max(.1, +A.info(L.mo).dur || 1) : envSec(L), mv = E && EnvFx.anim(L.env), M = Math.max(P.W, P.H), k = 512 / M, key = (mo ? L.mo : 'img' + cvSig(layerImg(L))) + '|' + P.W + 'x' + P.H + (E ? JSON.stringify(L.env) : ''); let n = mo ? Math.max(1, Math.round(dur * ANIM_FPS)) : mv ? envSec(L) * ANIM_FPS : 1;
         if (L._bk && L._bk.key === key) return L._bk;
-        const draw = E ? envFrames(L, A, k) : (t, z, ws, cx, cy) => A.render(L.mo, dur * t, z, ws, cx, cy);   // t = 0 ~ 1
+        const draw = E ? envFrames(L, k) : (t, z, ws, cx, cy) => A.render(L.mo, dur * t, z, ws, cx, cy);   // t = 0 ~ 1
         if (mo && !mv && n > 1) { const s0 = cvSig(A.render(L.mo, 0, 96, 512)); let same = true; for (let i = 1; i < n && same; i++) same = cvSig(A.render(L.mo, dur * i / n, 96, 512)) === s0; if (same) n = 1; }   // 안 움직이는 모션 = 한 장만
         const lo = 192; let wb = null;                                          // 1) 작게 그려서 닿는 곳 찾기 (모션 세상 512 = 종이 긴 쪽)
         for (let i = 0; i < n; i++) { const b = alphaBox(draw(i / n, lo, 512, 256, 256), E ? 2 : 16); if (b) wb = wb ? [Math.min(wb[0], b[0]), Math.min(wb[1], b[1]), Math.max(wb[2], b[2]), Math.max(wb[3], b[3])] : b; }

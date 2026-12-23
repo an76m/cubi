@@ -116,9 +116,9 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         return gl.isContextLost() ? null : cv;
     }
     /* 🧱 내가 쌓은 필터 (js/stackfx.js) = 목록 (KINDS) 에는 안 넣고 따로 · 레이어 값에 쌓은 차례 st 가 같이 있어서 처음 볼 때 엮어요 */
-    const NODE = {};
-    function addKind(k, K) { NODE[k] = K; }
-    function kind(e) { if (!e) return null; const k = typeof e === 'string' ? e : e.k; if (KINDS[k]) return KINDS[k]; if (NODE[k]) return NODE[k]; if (typeof e === 'object' && e.st && window.StackFx) { const r = StackFx.reg(e.st); return r && NODE[r] ? NODE[r] : null; } return null; }
+    const MINE = {};
+    function addKind(k, K) { MINE[k] = K; }
+    function kind(e) { if (!e) return null; const k = typeof e === 'string' ? e : e.k; if (KINDS[k]) return KINDS[k]; if (MINE[k]) return MINE[k]; if (typeof e === 'object' && e.st && window.StackFx) { const r = StackFx.reg(e.st); return r && MINE[r] ? MINE[r] : null; } return null; }
     const ok = () => { if (!G && !bad) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) bad = true; } return !bad; };
     window.EnvFx = { KINDS, DEF, run, fs: () => FS, src: k => { const K = KINDS[k]; if (!K) return ''; if (K.gl) return K.gl; const i = FS.search(new RegExp('M==' + K.k + '\\b')); if (i < 0) return ''; const j = FS.indexOf('else if(M==', i + 4); return FS.slice(i, j < 0 ? FS.length : j); }, make, more, addKind, kind, sec: k => { const K = kind(k); return (K && K.sec) || 1; }, ok, anim: e => { const K = e && e.mv !== false && kind(e); return !!(K && K.mv); } };
 })();
