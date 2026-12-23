@@ -189,6 +189,30 @@
 .pp-pcadd:hover { background: #ffe8f0; }
 .pp-slon .pp-paon { transform: rotate(-2deg); box-shadow: 0 3px 8px rgba(90, 60, 50, .28); filter: none; border-radius: 3px; }
 
+/* 🧩 블록 레이어 (도련 11-18 · js/cssblocks.js · js/padpaint.js cbTools · cbPanel) */
+.tag.cb { background: #e9fbe4; color: #3f8a3a; }
+
+/* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
+.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm .pp-trm, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
+.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"], .pp-pxm .pp-trm { display: none !important; }   /* 🖌️ 그림 모드 = 📎 사진만 (도련 11-29) */
+/* 🧩 오른쪽 탭 (도련 11-18 · 블록 레이어를 골랐을 때만 · 레이어 | 블록) · 상자 자리 접기 · ↔ 칸 폭 손잡이 */
+.pp-rtab { display: none; gap: 4px; }
+.pp-tabon .pp-rtab { display: flex; }
+.pp-rtab button { flex: 1; min-height: 36px; border: 2px solid #f1d3dd; border-radius: 11px; background: #fff; font: inherit; font-size: 13px; font-weight: 900; color: #8a6a76; cursor: pointer; }
+.pp-rtab button.on { background: #ffd6e5; border-color: #f0a9c2; color: #c2457a; }
+.pp-lysec { display: flex; flex-direction: column; gap: 7px; }
+.pp-tab-bk .pp-lysec { display: none; }
+.pp-rszhost { position: relative; }
+.pp-rsz { position: absolute; width: 14px; z-index: 6; cursor: col-resize; touch-action: none; display: flex; justify-content: center; }
+.pp-rsz::before { content: ''; width: 4px; height: 100%; border-radius: 4px; background: transparent; transition: background .15s; }
+.pp-rsz::after { content: ''; position: absolute; top: 50%; width: 6px; height: 44px; margin-top: -22px; border-radius: 6px; background: #e8bccb; }
+.pp-rsz:hover::before, .pp-rsz.on::before { background: #f0a9c2; }
+.pp-rsz:hover::after, .pp-rsz.on::after { background: #c2457a; }
+/* 🧩 1296 : 블록 찾기 · ▣ 상자 · ✨ ::before · ::after · 🎬 움직이는 블록 미리보기 */
+/* ➕ 빈 종이부터 쌓기 (도련 11-24 · 1445 · js/padpaint.js cbPanel) : 🔤 글자 칸 · ＋ 꺼내기 · ✕ 숨기기 */
+/* 🌀 svg 블록 (1296) */
+.tag.sv { background: #ece5ff; color: #6a4fb8; }
+.pp-mode button { padding: 6px 11px; }
 /* 11-18 그림 · 곡선 더하기 : 떠 있는 막대 두 줄 · 스탬프 칩 */
 .pp-fl { flex-wrap: wrap; max-width: 460px; justify-content: center; }
 .pp-fl br { flex-basis: 100%; height: 0; }
@@ -216,6 +240,26 @@
 .pt-done { position: fixed; z-index: 99997; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border: 2px solid #6b4438; border-radius: 14px; padding: 8px 10px; box-shadow: 0 8px 20px rgba(61, 53, 82, .28); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pt-done b { font-size: 13px; } .pt-done small { color: #8a6a76; font-size: 11.5px; margin-right: 2px; }
 .pt-done button { font: inherit; font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff6f9; cursor: pointer; }
+/* 🌳 상자 나무 (11-19) */
+.pt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+.pt-cards .pt-card { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 8px; text-align: center; }
+.pt-view { height: 110px; border-radius: 10px; background: #fff3f8; display: grid; place-items: center; overflow: hidden; margin-bottom: 4px; position: relative; z-index: 0; }
+.pt-view > * { max-width: 100%; max-height: 110px; }
+.pt-cards .pt-card > b { font-size: 13px; } .pt-cards .pt-card > small { font-size: 10.5px; line-height: 1.35; }
+.pt-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 4px; }
+.pt-tags em { font-style: normal; font-family: var(--font-family); font-size: 12.5px; font-weight: 400; padding: 2px 8px; border-radius: 9px; background: #efe6ea; color: #5e4852; }   /* 🏷️ 또렷하게 = 굵게 안 함 (Jua 굵게 = 흐려요 · 12-23) */
+.pt-tags .pt-tg.shp { background: #dcefff; color: #2563a6; } .pt-tags .pt-tg.pat { background: #e9e0ff; color: #5a3fb0; } .pt-tags .pt-tg.flt { background: #ffe2d6; color: #b4461d; }
+.pt-cards .pt-sec { grid-column: 1 / -1; margin: 12px 0 0; padding: 6px 12px; border-radius: 10px; font: 18px/1.3 var(--font-family); font-weight: 400; color: #5e4852; background: #fbeef3; border-left: 6px solid #ff8fb1; }
+.pt-cards .pt-sec:first-child { margin-top: 0; } .pt-cards .pt-sec small { font-size: 13px; color: #8a6a76; margin-left: 6px; }
+.pt-cards .pt-sec.shp { background: #eef6ff; border-color: #6aa8ea; } .pt-cards .pt-sec.pat { background: #f3efff; border-color: #9b82e6; } .pt-cards .pt-sec.flt { background: #fff1ea; border-color: #f08a5d; } .pt-cards .pt-sec.mo { background: #fff6e6; border-color: #e3a73a; }
+.pt-tags .pt-tg.css { background: #d8ecff; color: #3a6ea5; } .pt-tags .pt-tg.svg { background: #e6dcff; color: #6a4fb0; }
+.pt-tags .pt-tg.px { background: #ffe0ea; color: #b23a63; } .pt-tags .pt-tg.vec { background: #dcf3e5; color: #237a4c; }   /* 🏷️ 쓴 것 4가지 (1444) */
+.pt-card .pt-tip { display: block; margin-top: 5px; font-size: 11px; line-height: 1.45; color: #7a5a66; word-break: keep-all; }   /* 💡 어떻게 만들었나 (1444) */
+.pt-card.no { opacity: .55; } .pt-card.no .pt-view { filter: grayscale(.5); }
+.pt-no { position: fixed; inset: 0; z-index: 99998; background: rgba(61, 53, 82, .25); display: grid; place-items: center; }
+.pt-no > div { background: #fff; border: 2px solid #6b4438; border-radius: 16px; padding: 14px 16px; max-width: 320px; display: flex; flex-direction: column; gap: 6px; text-align: center; box-shadow: 0 10px 26px rgba(61, 53, 82, .3); }
+.pt-no b { font-size: 14px; } .pt-no small { font-size: 12px; color: #8a6a76; }
+.pt-no button { font: inherit; font-weight: 800; padding: 6px 10px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff6f9; cursor: pointer; align-self: center; }
 /* 📐 위 막대가 넘치지 않게 (도련 11-19 : 속지 규격 버튼이 늘어 1400px 화면에서 ↶ ↷ 가 밖으로) */
 .pp-barx { gap: 8px; margin-left: 10px; min-width: 0; }
 .pp-specb { padding: 4px 9px; }
@@ -415,6 +459,10 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
    /* 🔢 스티커 한 장 = 번호 하나 */
 .pp-dpv-sheet img { position: absolute; object-fit: contain; -webkit-user-drag: none; }
 .pp-dpv-tape { height: 34px; width: 38%; margin: 48px auto; background-repeat: no-repeat; background-size: 100% 100%; transform: rotate(-3deg) scale(2.5); filter: drop-shadow(0 3px 4px rgba(90, 60, 50, .22)); }
+/* 👣 징검다리 창 (js/ppbridge.js · 도련 12-17 '컴퓨터 - 사용자 - 컴퓨터') : 칸 옆 작은 단추 → 이 창에서 그리기 · 고르기 → 원래 칸에 */
+.pp-colin { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 800; color: #8a6a76; cursor: pointer; }
+.pp-colin input { width: 26px; height: 22px; padding: 0; border: 1.5px solid #e2c7d2; border-radius: 6px; background: none; cursor: pointer; }
+
 /* 👀 도안완료 미리보기 (도련 12-18) : 🧵 종이 깔고 구경하기 · 빨간 안내 = 가운데 크게 */
 .pp-dpv-bgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 2px; }
 .pp-dpv-bgs button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; padding: 5px 4px 4px; border-radius: 10px; border: 2px solid #f3d6e2; background: #fff; cursor: pointer; color: #8a6f7e; font-size: 11px; font-weight: 800; }
