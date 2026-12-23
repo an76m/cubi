@@ -10,7 +10,7 @@
 (function () {
 'use strict';
 if (window.__gsT) return; window.__gsT = 1;
-const RUN = 4, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '점 부품 = 재료 그림 없이 선분을 셰이더로 · 페이지 위 = 캔버스로 먼저 보이고 png 는 줄 세워 천천히 · 버튼을 눌러 시작';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
+const RUN = 5, KIND = 'gshp' + RUN, KEY = 'gs_t' + RUN, NOTE = '여러 장 한 번에 (큰 판 하나에 그리고 나눠 담기) · png = 다 보이고 1.5초 조용하면 하나씩 · 나눠 재기 = 한 장씩 ↔ 한 번에';   // 🔢 시험 회차 (index.html 한 줄의 gs_t 와 같게)
 const wait = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now(), R1 = v => Math.round(v * 10) / 10;
 const box = document.createElement('div');
 box.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:80vh;overflow:auto;background:#fff;border:3px solid #9b82e6;border-radius:18px;box-shadow:0 10px 40px #0004;padding:16px 18px;font:15px/1.5 sans-serif;color:#4e3a78';
@@ -25,7 +25,7 @@ async function run() {
   const gl = document.createElement('canvas').getContext('webgl2'), di = gl && gl.getExtension('WEBGL_debug_renderer_info');
   log('시험 ' + RUN + ' · ' + NOTE); log('기기 = ' + navigator.userAgent); log('그래픽 = ' + (gl ? (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'WebGL2 없음') + ' · 셰이더 = ' + (G.ok() ? '돼요' : '안 돼요') + ' · 한꺼번에 준비 = ' + (gl && gl.getExtension('KHR_parallel_shader_compile') ? '돼요' : '안 돼요'));
   if (!G.ok()) { await send(); return; }
-  const REC = await fetch('iptest/rec.json?v=4').then(r => r.json()), W = 900, H = 1269, u = 3;
+  const REC = await fetch('iptest/rec.json?v=5').then(r => r.json()), W = 900, H = 1269, u = 3;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
   const bake = async c => { try { if (window.imgBakeBest) return (await imgBakeBest(c)).url; } catch (e) { } return c.toDataURL('image/webp', .9); };
   /* 자바스크립트 만들기 = 그림판 shpBuild 의 무거운 셈 (거리장 + 테두리 따기 · 칸 1.6) */
@@ -61,10 +61,10 @@ async function run() {
   const TMr = () => Object.assign(G.TM, { gen: 0, comp: 0, bake: 0, draw: 0, n: 0 });
   const split = async (N, how) => { G.OPT.seg = how !== 'bake'; const U = Array.from({ length: N }, (_, k) => uniq(ST[k % ST.length])), t0 = now(); await Promise.all(U.map(G.prep)); const comp = now() - t0;   // 준비 = 맡긴 때부터 다 될 때까지 (겹친 시간은 한 번만)
     TMr(); G.TM.on = true; G.OPT.fine = how !== 'rough'; let blob = 0;
-    const C = await Promise.all(U.map(G.picA));
+    const C = await Promise.all(U.map(how === 'one' ? G.picA : G.picB));
     if (how !== 'nofile') { const t1 = now(); for (const c of C) { if (!c) continue; await new Promise(ok => c.toBlob(ok)); } blob = now() - t1; }
     G.TM.on = false; G.OPT.fine = true; G.OPT.seg = true; const T = G.TM; return `${R1(now() - t0)}ms = 준비 ${R1(comp)} · 재료 ${R1(T.bake)} · 그리기 ${R1(T.draw)} · 셰이더 글 ${R1(T.gen)} · 파일 ${R1(blob)}`; };
-  log('\n다이어리 붙이기 (페이지 위 · 보일 때까지) · 그림 = 그림 스티커 · ⚡ = 지금 길 (처음 = 처음 보는 짜임 · 다시 = 같은 짜임 · png 까지 = 그림 파일로 바뀌는 데까지)');
+  log('\n다이어리 붙이기 (페이지 위 · 보일 때까지) · 그림 = 그림 스티커 · ⚡ = 지금 길 (처음 = 처음 보는 짜임 · 다시 = 같은 짜임 · png 까지 = 그림 파일로 바뀌는 데까지 · 이번부터 1.5초 쉬고 시작)');
   for (const N of [1, 10, 30]) { say(`다이어리 스티커 ${N}장`); const a = await put(N, 'im'); await wait(300); G.reset(); const b = await put(N, 'gs'); await wait(300); const c = await put(N, 'gs'); log(`${N}장 · 그림 ${a[0]}ms · ⚡ 처음 ${b[0]}ms (png 까지 ${b[2]}) · ⚡ 다시 ${c[0]}ms (png 까지 ${c[2]}) · ${b[1]} · ${c[1]}장`); await wait(300); }
   sk.innerHTML = ''; log('\n나눠 재기 (스티커 10장 · 30장) · 합계 = 준비 (컴파일) · 재료 그림 (점 부품) · 그리기 · 셰이더 글 만들기 · png 파일');
   for (const N of [10, 30]) { say(`나눠 재기 ${N}장`);
@@ -72,6 +72,7 @@ async function run() {
     log(`${N}장 다시 · png : ` + await split(N, 'png')); await wait(300);
     G.reset(); log(`${N}장 처음 · 파일 없이 : ` + await split(N, 'nofile')); await wait(300);
     log(`${N}장 다시 · 파일 없이 : ` + await split(N, 'nofile')); await wait(300);
+    log(`${N}장 다시 · 한 장씩 (시험 4 길) : ` + await split(N, 'one')); await wait(300);
     G.reset(); log(`${N}장 처음 · 점 부품 = 예전 재료 그림 : ` + await split(N, 'bake')); await wait(300);
     log(`${N}장 다시 · 점 부품 = 예전 재료 그림 : ` + await split(N, 'bake')); await wait(300);
   }

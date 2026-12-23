@@ -39,7 +39,7 @@
         c = { u: '', o: null }; CH.set(u, c); if (CH.size > 80) { const k = CH.keys().next().value; if (![...LIVE].some(q => q.u === k)) CH.delete(k); }
         c.p = (async () => {
             try {
-                if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picA(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
+                if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picB(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
                     c.cv = k; c.pu = new Promise(ok => { GSQ.push(() => k.toBlob(b => { c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); })); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
@@ -52,7 +52,7 @@
     }
     /* ⚡ 모양 = 페이지 위에서는 그린 캔버스를 바로 겹쳐 보여 주고 · png 파일은 줄 세워 하나씩 (다 되면 그림으로 바꾸고 캔버스는 치워요) */
     const GSQ = []; let gsT = 0;
-    const gsKick = () => { if (gsT) return; gsT = setTimeout(function run() { gsT = 0; const f = GSQ.shift(); if (f) f(); if (GSQ.length) gsT = setTimeout(run, 16); }, 30); };
+    const gsKick = () => { clearTimeout(gsT); gsT = setTimeout(function run() { gsT = 0; const f = GSQ.shift(); if (f) f(); if (GSQ.length) gsT = setTimeout(run, 40); }, 1500); };   // png = 페이지가 다 보이고 1.5초 조용하면 하나씩 (보이는 데는 안 끼어들어요)
     function gsOver(im, k) { const el = im.parentElement; if (!el || !el.classList.contains('element-box') || !el.closest('.canvas-area') || el.querySelector(':scope > canvas.gs-live')) return;
         const c = document.createElement('canvas'); c.className = 'gl-live fx-live gs-live'; c._fx = 1; c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); el.appendChild(c); im.style.opacity = 0; im._gsv = 1; }
     function gsOff(im) { const el = im.parentElement, c = el && el.querySelector(':scope > canvas.gs-live'); if (c) { c.remove(); im.style.opacity = ''; } }

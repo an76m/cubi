@@ -274,5 +274,20 @@ async function picA(u) { let t = performance.now(); const x = parse(u); if (!x) 
   else { if (x.E) x.L.forEach(A => A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, null, x.E); if (o) draw(o, Z, true); }));   // 큰 스티커 = 예전처럼 모양마다
     x.L.forEach(A => { let prev = null; A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, prev); if (o) draw(o, Z, true); prev = sh; }); }); }
   const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); if (TM.on) TM.draw += performance.now() - t - (TM.bake - b0); return c; }
-window.GlShape = { paint, thumb, picA, parse, sticker, TM, OPT, prep: async u => { const x = parse(u), o = x && sticker(x); if (o) await progA(o.src); }, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
+/* 📚 여러 장 한 번에 (도련 12-24 '속도 더 줄일 방법이 있으면 해야지') : 같은 때 들어온 스티커를 큰 판 하나에 자리 나눠 그리고 → 한 번에 나눠 담아요 (스티커마다 판을 비우고 옮기던 것) */
+const BQ = []; let BT = 0; const AW = 2048, AH = 2048;
+function picB(u) { return new Promise(ok => { BQ.push({ u, ok }); if (!BT) BT = setTimeout(flushB, 0); }); }
+async function flushB() { BT = 0; const L = BQ.splice(0); if (!L.length) return; let t = performance.now();
+  const W = L.map(q => { const x = parse(q.u), o = x && x.w <= AW && x.h <= AH ? sticker(x) : null; return { q, x, o }; });
+  if (TM.on) { TM.gen += performance.now() - t; t = performance.now(); }
+  await Promise.all(W.filter(w => w.o).map(w => progA(w.o.src)));   // 준비는 한꺼번에 맡겨 두고
+  if (TM.on) { TM.comp += performance.now() - t; t = performance.now(); TM.n += L.length; }
+  const one = W.filter(w => w.o), rest = W.filter(w => !w.o);
+  for (let i = 0; i < one.length;) { const g0 = ready(AW, AH); if (!g0) { one.slice(i).forEach(w => w.q.ok(null)); break; } const gl = g0.gl, page = []; let x = 0, y = 0, row = 0;
+    for (; i < one.length; i++) { const w = one[i], X = w.x; if (x + X.w > AW) { x = 0; y += row + 2; row = 0; } if (y + X.h > AH) break;
+      const S = X.w / X.vb[2]; gl.viewport(x, AH - y - X.h, X.w, X.h); draw(w.o, [X.vb[0] - X.W / 2 - x / S, X.vb[1] - X.H / 2 - y / S, S, X.u], true); page.push([w, x, y]); x += X.w + 2; row = Math.max(row, X.h); }
+    page.forEach(([w, ax, ay]) => { const c = document.createElement('canvas'); c.width = w.x.w; c.height = w.x.h; c.getContext('2d').drawImage(g0.cv, ax, ay, w.x.w, w.x.h, 0, 0, w.x.w, w.x.h); w.q.ok(c); }); }
+  if (TM.on) TM.draw += performance.now() - t;
+  for (const w of rest) w.q.ok(w.x ? await picA(w.q.u) : null); }   // 아주 큰 스티커 = 예전처럼 한 장씩
+window.GlShape = { paint, thumb, picA, picB, parse, sticker, TM, OPT, prep: async u => { const x = parse(u), o = x && sticker(x); if (o) await progA(o.src); }, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, build, HEAD };
 })();
