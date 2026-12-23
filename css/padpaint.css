@@ -1004,3 +1004,28 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .nf-toast.on { opacity: .95; }
 /* 📖 기본 카드 메뉴 밑 = 진짜 함수 이름 (도련 12-23) */
 .nf-add small.nf-en { font-family: ui-monospace, Menlo, Consolas, monospace; color: #9a8aa6; font-size: 12px; letter-spacing: 0; }
+/* 🃏 필터 만들기 (카드) (도련 12-23 '메뉴는 그대로 · 작업 창 방식만') · js/nodetool.js 카드판 */
+.pp-flt-mk.cd { margin-top: 6px; background: #fff7e8; border-color: #e8b04a; color: #8a5a06; }
+.nf-tool.cd .cd-leg { font-size: 12px; color: #8a6a7a; font-weight: 600; }
+.cd-board .nf-in { width: 1200px; height: 800px; }
+.cd-cell { position: absolute; width: 200px; height: 372px; box-sizing: border-box; border-radius: 16px; }
+.cd-slot { border: 2.5px dashed #e7a2bf; background: #fff; display: grid; place-items: center; align-content: center; gap: 6px; text-align: center; color: #b06a88; }
+.cd-slot b { font-size: 40px; line-height: 1; color: #e88fb2; } .cd-slot span { font-size: 14px; font-weight: 800; } .cd-slot small { font-size: 11px; color: #b89aa8; line-height: 1.5; }
+.cd-res { border: 3px solid #ff5a1f; background: #fff4ee; padding: 10px; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(255, 90, 31, .18); }
+.cd-rh { font-weight: 900; color: #e0480f; font-size: 15px; margin-bottom: 8px; }
+.cd-res .nf-out { display: block; width: 174px; height: 168px; border-radius: 10px; background: #fff8ee; }
+.cd-card { background: #fff; border: 2.5px solid #ddd; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 3px 10px rgba(200, 90, 130, .1); }
+.cd-card.sel { box-shadow: 0 0 0 4px #ffd1e2, 0 3px 10px rgba(200, 90, 130, .15); }
+.cd-h { display: flex; align-items: center; gap: 5px; padding: 6px 8px; cursor: grab; touch-action: none; } .cd-h b { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-h .nf-q, .cd-h .nf-x { position: static; flex: none; }
+.cd-no { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.8); font-size: 10px; font-weight: 800; display: grid; place-items: center; flex: none; }
+.cd-grip { opacity: .5; font-size: 13px; }
+.cd-card canvas { display: block; width: 176px; height: 118px; margin: 4px auto 0; border-radius: 10px; background: #fff8ee; border: 1px solid #f1e4ea; }
+.cd-say { margin: 4px 10px 0; font-size: 11px; color: #7a6070; line-height: 1.4; max-height: 31px; overflow: hidden; }
+.cd-res .cd-say { margin: 8px 0 0; max-height: none; }
+.cd-ps { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 6px; }
+.cd-x b { color: #6f4f5c; } .cd-x button { padding: 0 6px; } .cd-x button.on { outline: 2px solid #c93d73; background: #fff0f6; }
+.cd-ar { position: absolute; transform: translate(-50%, -50%); font-size: 18px; font-weight: 900; color: #e08aae; pointer-events: none; } .cd-ar.thru { color: #f0b8cc; }
+.cd-lift { opacity: .6; z-index: 5; box-shadow: 0 12px 26px rgba(120, 40, 80, .3); transition: none !important; }
+.cd-tgt { box-shadow: 0 0 0 4px #ffb3cf, 0 6px 18px rgba(194, 24, 91, .25); }
+.cd-new { animation: cdNew .45s cubic-bezier(.3,1.4,.4,1); } @keyframes cdNew { from { transform: scale(.7); opacity: 0; } }

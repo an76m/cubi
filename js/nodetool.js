@@ -2,6 +2,7 @@
    🧩 필터 만들기 툴 (도련 12-22 '왼쪽 메뉴 · 가운데 작업 판 · 오른쪽 결과' · 12-22 '자동 빼고 손으로 · 같은 색 동그라미끼리' · '? 를 누르면 그림으로 원리' · '부품 속을 밑바닥까지')
    - 열기 = 그림판 🪞 필터 창 '🛠 필터 만들기' (js/padpaint.js ppNodeHook) · 노드 · 엮기 = js/nodefx.js · 그리기 = js/envfx.js
    - 메뉴 글씨 누르기 = 판에 놓기 (끌어서 놓아도 돼요) · ? = 그림 창 (부품이면 안쪽 노드 · 안쪽 부품을 또 누르면 더 안으로 · 보기만)
+   - 🃏 카드 방식 (도련 12-23 '필터 만들기 (카드) · 메뉴는 그대로 · 작업 창 방식만 · 써 보고 쉬우면 노드를 뺄 수도') = nodeToolOpen({ card: 1 }) · 아래 '카드판' 묶음
    - 💾 내 필터 = 드라이브 말랑달콤/도안/필터-<id>.json (js/coll.js 모음 '필터-' · 도안 앱에서만 써요 · 뽑는 도안 아님) */
 (function () {
     'use strict';
@@ -31,7 +32,8 @@
         o = o || {}; const h = H(); if (!h || !NF()) return; const L = h.layer(); if (!L) { h.say('🖌️ 먼저 종이에 그림을 그려 주세요'); return; }
         const g0 = o.g || (L.env && L.env.g) || NF().blank(); const g = JSON.parse(JSON.stringify(g0)); g.n.forEach(n => { n.p = n.p || []; n.i = n.i || []; });
         T = { g, L, ko: { c: 1, n: 1, v: 1, a: 1 }, id: o.id || (L.env && L.env.fid) || '', nm: o.nm || (L.env && L.env.nm) || '', a: L.env && L.env.g ? L.env.a : 100, hist: [], sel: null, fl: [], msg: '카드를 놓고 · 오른쪽 동그라미를 끌어 같은 색 동그라미에 놓아요. 메뉴의 ? = 그림으로 보기', seq: Math.max(0, ...g.n.map(n => n.s || 0)) + 1, nid: 1, help: [] };
-        const w = document.createElement('div'); w.id = 'nfTool'; w.className = 'nf-tool'; document.body.appendChild(w); T.w = w;
+        const w = document.createElement('div'); w.id = 'nfTool'; w.className = 'nf-tool' + (o.card ? ' cd' : ''); document.body.appendChild(w); T.w = w;
+        if (o.card) { cdOpen(w, g0, !!(o.g || (L.env && L.env.g))); return; }
         w.innerHTML = `<div class="nf-top"><b class="nf-tt">🧩 필터 만들기</b><span class="nf-leg"><i class="nf-dot k-c"></i><b>vec4</b> 그림<i class="nf-dot k-n"></i><b>float</b> 숫자<i class="nf-dot k-v"></i><b>vec2</b> 위치 · 방향<i class="nf-dot k-a"></i><b>genType</b> 넣은 것과 같은 형</span><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">빈 판</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
             <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board"><div class="nf-zs"><div class="nf-in" data-board="1"><svg class="nf-wire" width="2400" height="1600"></svg><div class="nf-cards"></div></div></div></div><div class="nf-toast" aria-live="polite"></div><div class="nf-foot"><div class="nf-msg" role="status"></div></div></div></div>`;
         if (!o.g && !(L.env && L.env.g)) home(); wire(w); draw(); loop();
@@ -76,10 +78,11 @@
     function close() { if (!T) return; cancelAnimationFrame(T.raf); T.w.remove(); const hp = document.getElementById('nfHelp'); if (hp) hp.remove(); T = null; }
     window.nodeToolClose = close;
     window.nodeToolState = () => T;   /* 🧪 시험 */
-    const snap = () => { T.hist.push(JSON.stringify(T.g)); if (T.hist.length > 40) T.hist.shift(); };
+    const snap = () => { T.hist.push(JSON.stringify(T.cd ? T.cd.L : T.g)); if (T.hist.length > 40) T.hist.shift(); };
     const say = (m) => { T.msg = m; const e = T.w.querySelector('.nf-msg'); if (e) e.textContent = m; const tt = T.w.querySelector('.nf-toast'); if (tt && /^🙅/.test(m)) { tt.textContent = m; tt.classList.add('on'); clearTimeout(T.tt); T.tt = setTimeout(() => tt.classList.remove('on'), 2600); } };   /* 아래 알림 줄은 없앴어요 · 못 이을 때만 판 위에 잠깐 (도련 12-22) */
     const flash = f => { T.fl = f; clearTimeout(T.ft); T.ft = setTimeout(() => { if (T) { T.fl = []; draw(1); } }, 1600); };
     function put(t, x, y) {
+        if (T.cd) { cdAdd(t); return; }
         const N = NF(), D = defOf(t); if (!D) return; if (T.g.n.length >= 62) { say('카드가 너무 많아요 (60장까지)'); return; }
         snap(); if (x == null) { const sp = spot(t); x = sp[0]; y = sp[1]; }
         const X = { id: 'n' + Date.now().toString(36) + (T.nid++), t, x: Math.max(0, Math.min(2400 - CW, x)), y: Math.max(0, Math.min(1560, y)), i: D.ins.map(() => null), p: D.ps.map(q => q[1]), s: T.seq++ };
@@ -97,11 +100,88 @@
         return [200, 200];
     }
     function del(id) {
+        if (T.cd) { cdDel(id); return; }
         if (id === 'g' || id === 'out') { say('내 그림과 종이는 빼지 않아요'); return; } snap(); const n = byId(id); T.g.n = T.g.n.filter(m => m.id !== id); T.g.n.forEach(m => { m.i = m.i.map(q => q === id ? null : q); }); if (T.sel === id) T.sel = null; say(`${nm(n)} 카드를 뺐어요 · 이어진 선도 같이 없어졌어요`); if (T.guide) slotBar(); draw();
+    }
+    /* ==== 🃏 카드판 (도련 12-23 '카드를 끼워 가며 결과를 보며 원하는 효과 · 사용자는 끼워서 결과를 볼 뿐') ====
+       - 칸 = [결과][흰 칸][방금 넣은 카드][그 전 카드] … 뱀 길 (→ 끝에서 ↓ ← …) · 결과 · 흰 칸은 늘 그 자리 · 넣으면 있던 카드가 한 칸씩 밀려요
+       - 계산 = 넣은 차례 (처음 넣은 카드 → … → 방금 넣은 카드 → 결과) · 내 그림 (처음) · 종이 (결과) 는 늘 끼워져 있어요 (메뉴에 없어요)
+       - 카드 줄 → 노드 판 (T.g) 으로 바꿔 같은 엔진 · 같은 저장 · 같은 입히기 : 앞 카드 → 이 카드의 큰 칸 (그림 칸 · 같은 모양 칸 · 넣은 대로 칸 차례로)
+         나머지 칸 = 카드 안에서 고르기 (기본 · 시간 · 시계 · 숫자 · 위치 · 내 그림 · 마스크) → 도우미 노드 'x<카드>_<칸>' · 기본 = 그 칸이 비었을 때 값 (엔진 그대로)
+       - 모양이 달라도 그대로 이어요 (엔진 안은 모두 vec4) · 숫자로 끝나면 결과 창은 숫자 그림으로 보여 줘요
+       - 노드 판을 카드로 다시 열기 = 카드로 만든 줄 (카드 'k…' · 도우미 'x…') 만 · 아니면 빈 카드판 */
+    const CDW = 200, CDH = 372, CDG = 24;
+    const XO = { 기본: null, 시간: 'TIME', 시계: 'clock', 숫자: 'NUM', 위치: 'UV', '내 그림': 'GOM', 원형: 'mc', 한쪽: 'mg', 테두리: 'me', '그림 모양': 'ms' };
+    const xopts = k => k === 'c' ? ['기본', '내 그림'] : k === 'v' ? ['기본', '위치'] : k === 'm' ? ['기본', '원형', '한쪽', '테두리', '그림 모양'] : k === 'n' ? ['기본', '시간', '시계', '숫자'] : ['기본', '시간', '시계', '숫자', '위치', '내 그림'];
+    /* 앞 카드가 들어갈 칸 : 그림 칸 (pic) → 같은 모양 → 넣은 대로 → 맞는 것 · 처음 카드는 그림을 받는 칸일 때만 내 그림을 넣어요 */
+    function cdMain(D, pk, first) {
+        if (!D.ins.length) return -1; if (D.pic != null) return D.pic;
+        let j = D.ins.findIndex(q => q[1] === pk); if (j < 0) j = D.ins.findIndex(q => q[1] === '*'); if (j < 0) j = D.ins.findIndex(q => NF().fits(pk, q[1])); if (j < 0) j = 0;
+        if (first && D.ins[j][1] !== 'c' && D.ins[j][2] !== 'IMG') return -1; return j;
+    }
+    function cdGraph() {
+        const N = NF(), L = T.cd.L, n = [{ id: 'g', t: 'GOM', i: [], p: [], x: 20, y: 330, s: 0 }]; let prev = 'g', pk = 'c';   /* 자리 = 🛠 노드로 열었을 때 한 줄로 (차례대로 오른쪽 · 도우미는 아래) */
+        L.forEach((c, ci) => { const D = defOf(c.t); if (!D) return; const m = cdMain(D, pk, prev === 'g'); c.m = m; const X = { id: c.id, t: c.t, i: D.ins.map(() => null), p: c.p, x: 190 + ci * 170, y: 300, s: ci + 1 };
+            D.ins.forEach((q, j) => { if (j === m) { X.i[j] = prev; return; } const e = c.ex && c.ex[j], tt = e && XO[e.w]; if (!tt) return; const hid = 'x' + c.id + '_' + j; X.i[j] = hid; n.push({ id: hid, t: tt, i: [], p: e.p, x: 190 + ci * 170, y: 560 + j * 180, s: 0 }); });
+            n.push(X); prev = c.id; const g0 = { n: n.concat([{ id: 'out', t: 'OUT', i: [prev], p: [] }]) }; pk = N.kindOf(g0, prev); if (pk === '*') pk = 'n'; });
+        n.push({ id: 'out', t: 'OUT', i: [prev], p: [], x: 190 + L.length * 170 + 30, y: 16, s: 0 }); const g = { v: 1, n }; T.cd.rv = prev !== 'g' && pk !== 'c' ? { id: prev, k: pk === 'v' ? 'v' : pk === 'm' ? 'm' : 'n' } : null; return g;
+    }
+    function cdFrom(g) {
+        try { const map = {}; g.n.forEach(x => { map[x.id] = x; }); const out = map.out; if (!out) return null; const L = []; let cur = out.i[0], guard = 0;
+            while (cur && cur !== 'g' && guard++ < 80) { const x = map[cur]; if (!x || !/^k/.test(x.id)) return null; const D = defOf(x.t); if (!D) return null; let m = -1, ex = {};
+                x.i.forEach((s0, j) => { if (!s0) return; if (/^k/.test(s0) || s0 === 'g') { if (m < 0) m = j; else return; return; } const h = map[s0], w = h && Object.keys(XO).find(k2 => XO[k2] === h.t); if (!w) throw 0; ex[j] = { w, p: (h.p || []).slice() }; });
+                L.unshift({ id: x.id, t: x.t, p: (x.p || []).slice(), ex }); cur = m >= 0 ? x.i[m] : null; }
+            return L; } catch (e) { return null; }
+    }
+    function cdOpen(w, g0, had) {
+        const L = had ? cdFrom(g0) : []; T.cd = { L: L || [], seq: 1 + Math.max(0, ...(L || []).map(c => parseInt(c.id.slice(1), 36) || 0)) };
+        T.msg = '왼쪽 카드를 흰 칸으로 끌어요 (눌러도 돼요) · 끼울 때마다 결과가 바뀌어요';
+        w.innerHTML = `<div class="nf-top"><b class="nf-tt">🃏 필터 만들기 (카드)</b><span class="nf-leg cd-leg">카드를 흰 칸에 끼우면 있던 카드가 한 칸씩 밀려요 · 카드 머리 ⠿ 를 끌어 다른 카드에 놓으면 차례가 바뀌어요</span><span class="nf-sp"></span><button type="button" data-a="undo">↶ 되돌리기</button><button type="button" data-a="clear">처음부터</button><button type="button" data-a="save">💾 내 필터로 저장</button><button type="button" data-a="apply" class="on">✔ 그림에 입히기</button><button type="button" data-a="x" class="x" aria-label="닫기">✕</button></div>
+            <div class="nf-body"><div class="nf-menu">${menuHtml()}</div><div class="nf-wrap"><div class="nf-board cd-board"><div class="nf-zs"><div class="nf-in" data-board="1"><div class="nf-cards"></div></div></div></div><div class="nf-toast" aria-live="polite"></div><div class="nf-foot"><div class="nf-msg" role="status"></div></div></div></div>`;
+        if (had && !L) say('🙅 노드로 만든 필터라 카드로는 열 수 없어요 · 빈 카드판이에요');
+        wire(w); draw(); loop(); addEventListener('resize', cdResize);
+    }
+    function cdResize() { if (!T || !T.cd || !T.w.isConnected) { removeEventListener('resize', cdResize); return; } draw(); }
+    function cdAdd(t) {
+        const D = defOf(t); if (!D) return; if (T.cd.L.length >= 30) { say('🙅 카드는 30장까지예요'); return; } snap();
+        const c = { id: 'k' + (T.cd.seq++).toString(36), t, p: D.ps.map(q => q[1]), ex: {} }; T.cd.L.push(c); T.sel = c.id; say(`'${D.n}' 카드를 끼웠어요`); draw();
+    }
+    function cdDel(id) { const i = T.cd.L.findIndex(c => c.id === id); if (i < 0) return; snap(); const c = T.cd.L.splice(i, 1)[0]; if (T.sel === id) T.sel = null; say(`'${(defOf(c.t) || {}).n || ''}' 카드를 뺐어요`); draw(); }
+    function cdXY(k, cols) { const r = Math.floor(k / cols), c0 = k % cols, c = r % 2 ? cols - 1 - c0 : c0; return [CDG + c * (CDW + CDG), CDG + r * (CDH + CDG)]; }
+    function cdDraw(only) {
+        const N = NF(); T.g = cdGraph(); if (only) return; const L = T.cd.L, bd = T.w.querySelector('.nf-board'), box = T.w.querySelector('.nf-cards');
+        const OLD = {}; box.querySelectorAll('[data-cid]').forEach(e => { OLD[e.dataset.cid] = [e.offsetLeft, e.offsetTop]; });
+        const cols = Math.max(2, Math.floor(((bd.clientWidth || 900) / (T.z || 1) - CDG) / (CDW + CDG))), pos = i => 2 + L.length - 1 - i, hx = v => '#' + (Math.round(+v) >>> 0).toString(16).padStart(6, '0').slice(-6);
+        let h = ''; const [rx, ry] = cdXY(0, cols), [sx, sy] = cdXY(1, cols);
+        h += `<div class="cd-cell cd-res" data-cid="out" style="left:${rx}px;top:${ry}px"><div class="cd-rh">🖼 결과</div><canvas class="nf-out" width="560" height="540" role="img" aria-label="필터를 입힌 결과"></canvas><p class="cd-say">${L.length ? '카드를 끼울 때마다 바뀌어요' : '카드를 끼워 보세요 · 지금은 내 그림 그대로예요'}</p></div>`;
+        h += `<div class="cd-cell cd-slot" data-cid="slot" style="left:${sx}px;top:${sy}px"><b>＋</b><span>여기에 카드를<br>끼워요</span><small>왼쪽 카드를 끌어 오거나 눌러요<br>내 그림 · 종이는 늘 끼워져 있어요</small></div>`;
+        L.forEach((c, i) => { const D = defOf(c.t), [x, y] = cdXY(pos(i), cols), k = N.kindOf(T.g, c.id), col = KC[k] || KC['*'];
+            const ps = D.ps.map((q, j) => q[5] === 'color' ? `<label class="nf-pm nf-col"><b>${esc(q[0])}</b><input type="color" data-pc="${c.id}:${j}" value="${hx(c.p[j])}" aria-label="${esc(q[0])} 고르기"></label>` : q[5] ? `<div class="nf-pm"><b>${esc(q[0])}</b>${q[5].map((o, oi) => `<button type="button" data-pm="${c.id}:${j}:${oi}" class="${Math.round(c.p[j]) === oi ? 'on' : ''}" ${CN[o] ? `style="background:${CN[o]}" aria-label="${o}"` : ''}>${CN[o] ? '' : esc(o)}</button>`).join('')}</div>` : `<label class="nf-pm"><b>${esc(q[0])}</b><input type="range" data-pr="${c.id}:${j}" min="${q[2]}" max="${q[3]}" step="${q[4]}" value="${c.p[j]}"></label>`).join('');
+            const xs = D.ins.map((q, j) => { if (j === c.m) return ''; const os = xopts(q[1]); if (os.length < 2) return ''; const e = c.ex[j], w0 = e ? e.w : '기본', hid = 'x' + c.id + '_' + j, hn = e && XO[e.w] ? defOf(XO[e.w]) : null;
+                return `<div class="nf-pm cd-x"><b>${esc(q[0])}</b>${os.map(o => `<button type="button" data-cx="${c.id}:${j}:${o}" class="${o === w0 ? 'on' : ''}">${esc(o)}</button>`).join('')}${hn && hn.ps.length && !hn.ps[0][5] ? `<input type="range" data-pr="${hid}:0" min="${hn.ps[0][2]}" max="${hn.ps[0][3]}" step="${hn.ps[0][4]}" value="${e.p[0]}" aria-label="${esc(q[0])} 값">` : ''}</div>`; }).join('');
+            h += `<div class="cd-cell cd-card nf-card-x" data-cid="${c.id}" data-node="${c.id}" style="left:${x}px;top:${y}px;border-color:${col[0]}"><div class="cd-h" data-cmv="${c.id}" style="background:${col[1]};color:${col[2]}" title="끌어서 차례 바꾸기"><span class="cd-no">${i + 1}</span><b>${esc(D.n)}</b><span class="cd-grip">⠿</span>${D.base || D.src ? `<button type="button" class="nf-q" data-help="${c.t}" aria-label="그림으로 보기">?</button>` : ''}<button type="button" class="nf-x" data-del="${c.id}" aria-label="빼기">×</button></div>`
+                + `<canvas data-v="${c.id}" width="176" height="118" aria-hidden="true"></canvas>${k !== 'c' ? `<em class="nf-val" data-val="${c.id}"></em>` : ''}<p class="cd-say">${esc(D.d || '')}</p><div class="cd-ps">${ps}${xs}</div></div>`; });
+        const AR = (a, b2) => { const [x0, y0] = cdXY(a, cols), [x1, y1] = cdXY(b2, cols); return y0 === y1 ? `<span class="cd-ar" style="left:${Math.max(x0, x1) - CDG / 2}px;top:${y0 + CDH / 2}px">${x1 > x0 ? '→' : '←'}</span>` : `<span class="cd-ar" style="left:${x0 + CDW / 2}px;top:${Math.max(y0, y1) - CDG / 2}px">${y1 > y0 ? '↓' : '↑'}</span>`; };
+        L.forEach((c, i) => { if (i < L.length - 1) h += AR(pos(i), pos(i + 1)); }); if (L.length) h += AR(2, 1).replace('cd-ar', 'cd-ar thru'); h += AR(1, 0);
+        box.innerHTML = h; const rows = Math.ceil((L.length + 2) / cols), inn = T.w.querySelector('.nf-in'), zs = T.w.querySelector('.nf-zs'), Hh = CDG + rows * (CDH + CDG) + 40, Ww = CDG + cols * (CDW + CDG);
+        inn.style.height = Hh + 'px'; inn.style.width = Ww + 'px'; zs.style.height = `calc(${Hh}px * var(--z, 1))`; zs.style.width = `calc(${Ww}px * var(--z, 1))`;
+        box.querySelectorAll('[data-cid]').forEach(e => { const o = OLD[e.dataset.cid]; if (!o) { if (Object.keys(OLD).length && e.classList.contains('cd-card')) e.classList.add('cd-new'); return; } const dx = o[0] - e.offsetLeft, dy = o[1] - e.offsetTop; if (!dx && !dy) return;
+            e.style.transition = 'none'; e.style.transform = `translate(${dx}px,${dy}px)`; void e.offsetWidth; e.style.transition = 'transform .45s cubic-bezier(.3,.8,.3,1)'; e.style.transform = ''; });
+        if (T.sel) selOn(T.sel); T.w.querySelector('.nf-msg').textContent = T.msg;
+    }
+    /* 카드판 손 : 고르기 단추 · 머리 끌어 차례 바꾸기 */
+    function cdPointer(e, t) {
+        const cx = t.closest('[data-cx]'); if (cx) { e.preventDefault(); const [id, j, w0] = cx.dataset.cx.split(':'), c = T.cd.L.find(x => x.id === id); if (!c) return true; snap(); const tt = XO[w0]; if (!tt) delete c.ex[j]; else { const D = defOf(tt); c.ex[j] = { w: w0, p: D.ps.map(q => q[1]) }; } draw(); return true; }
+        const mv = t.closest('[data-cmv]'); if (!mv || t.closest('button')) return false; e.preventDefault(); const id = mv.dataset.cmv, el = mv.closest('.cd-card'); selOn(id); const x0 = e.clientX, y0 = e.clientY; let moved = false, tg = null;
+        const over = v => { const h = document.elementFromPoint(v.clientX, v.clientY), c = h && h.closest('.cd-card'); return c && c.dataset.cid !== id ? c : null; };
+        const m = v => { if (!moved && Math.hypot(v.clientX - x0, v.clientY - y0) > 6) { moved = true; el.classList.add('cd-lift'); } if (!moved) return; el.style.transform = `translate(${(v.clientX - x0) / (T.z || 1)}px,${(v.clientY - y0) / (T.z || 1)}px)`; el.style.pointerEvents = 'none'; const c = over(v); if (c !== tg) { if (tg) tg.classList.remove('cd-tgt'); tg = c; if (tg) tg.classList.add('cd-tgt'); } };
+        const up = () => { removeEventListener('pointermove', m); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.style.pointerEvents = ''; el.classList.remove('cd-lift'); if (!moved) return;
+            if (tg) { const L = T.cd.L, a = L.findIndex(c => c.id === id), b2 = L.findIndex(c => c.id === tg.dataset.cid); snap(); const [c] = L.splice(a, 1); L.splice(b2, 0, c); say('차례를 바꿨어요'); } el.style.transform = ''; draw(); };
+        addEventListener('pointermove', m); addEventListener('pointerup', up); addEventListener('pointercancel', up); return true;
     }
     /* ---- 그리기 (판) ---- */
     function draw(only) {
-        if (!T) return; const N = NF(), g = T.g, live = N.deps(g, 'out'); live.add('out');
+        if (!T) return; if (T.cd) { cdDraw(only); return; } const N = NF(), g = T.g, live = N.deps(g, 'out'); live.add('out');
         const pin = (n, j) => [n.x - 2, n.y + PY(n, j)], pout = n => [n.x + cw(n) + 2, n.y + POY(n)];
         const cv = (a, c) => { const k = Math.max(40, Math.abs(c[0] - a[0]) * .45); return `M${a[0]} ${a[1]}C${a[0] + k} ${a[1]} ${c[0] - k} ${c[1]} ${c[0]} ${c[1]}`; };
         let W = ''; g.n.forEach(n => n.i.forEach((s, j) => { const m = byId(s); if (!m) return; const f = T.fl.includes(n.id + ':' + j), col = KC[kindOf(m.id)] ? KC[kindOf(m.id)][0] : '#9a90a8', d = cv(pout(m), pin(n, j)); if (f) W += `<path d="${d}" class="fl"/>`; W += `<path d="${d}" style="stroke:${col};stroke-width:${f ? 4 : 2.5};opacity:${live.has(n.id) ? 1 : .45}"/>`; }));
@@ -145,6 +225,7 @@
         w.addEventListener('change', () => { T.held = 0; });
         w.addEventListener('pointerdown', e => {
             const t = e.target; if (t.closest('input,summary')) return;
+            if (T.cd && cdPointer(e, t)) return;
             const del0 = t.closest('[data-del]'); if (del0) { e.preventDefault(); del(del0.dataset.del); return; }
             const hp = t.closest('[data-help],[data-info]'); if (hp) { e.preventDefault(); help(hp.dataset.help || ('#' + hp.dataset.info)); return; }
             const pm = t.closest('[data-pm]'); if (pm) { e.preventDefault(); const [id, j, v] = pm.dataset.pm.split(':'), n = byId(id); if (n) { snap(); n.p[+j] = +v; draw(); } return; }
@@ -190,7 +271,8 @@
     async function act(a) {
         const h = H();
         if (a === 'x') { close(); return; }
-        if (a === 'undo') { const s = T.hist.pop(); if (s) { T.g = JSON.parse(s); say('되돌렸어요'); draw(); } return; }
+        if (a === 'undo') { const s = T.hist.pop(); if (s) { if (T.cd) T.cd.L = JSON.parse(s); else T.g = JSON.parse(s); say('되돌렸어요'); draw(); } return; }
+        if (a === 'clear' && T.cd) { snap(); T.cd.L = []; say('처음부터예요'); draw(); return; }
         if (a === 'clear') { snap(); T.g = NF().blank(); T.seq = 1; home(); say('빈 판이에요'); draw(); return; }
         if (a === 'apply') { const env = envOf(); if (!env) { say('이 연결은 아직 그릴 수 없어요'); return; } h.apply(env); close(); return; }
         if (a === 'save') {
@@ -212,7 +294,7 @@
     const AT = { g: null, S: 1024, C: 128 };
     function atlas() { if (AT.g === false) return null; if (!AT.g) { try { const c = document.createElement('canvas'); c.width = c.height = AT.S; AT.g = EnvFx.make(c) || false; } catch (e) { AT.g = false; } } return AT.g || null; }
     /* ⌫ 고른 카드 = Delete · Backspace 로 빼기 (도련 12-23) · 글 칸에 쓰는 중이면 안 해요 */
-    const selOn = id => { T.sel = id; if (T.w) T.w.querySelectorAll('.nf-board .nf-card[data-node]').forEach(c => c.classList.toggle('sel', c.dataset.node === id)); };
+    const selOn = id => { T.sel = id; if (T.w) T.w.querySelectorAll('.nf-board [data-node]').forEach(c => c.classList.toggle('sel', c.dataset.node === id)); };
     addEventListener('keydown', e => { if (!T.w || !T.w.isConnected || !T.sel || (e.key !== 'Delete' && e.key !== 'Backspace')) return; const el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return; if (document.querySelector('#nfHelp, .nf-ask')) return; e.preventDefault(); e.stopPropagation(); del(T.sel); }, true);
     let ACT = performance.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input'].forEach(k => addEventListener(k, () => { ACT = performance.now(); }, { capture: true, passive: true }));
     const idle = () => performance.now() - ACT > 60000;
@@ -243,7 +325,7 @@
     function loop() {
         if (!T) return; T.raf = requestAnimationFrame(loop); const now = performance.now(); if (now - (T.last || 0) < 1000 / FPS) return; T.last = now;
         const h = H(); if (!h || !h.on()) { close(); return; } if (idle() || document.hidden) return; const N = NF(), t = (now / 1000) % 1, src = h.img(T.L), ver = JSON.stringify(T.g.n.map(n => [n.i, n.p]));
-        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (!k && N.err && T.errSaid !== N.err) { T.errSaid = N.err; say('🙅 ' + N.err + ' · 반복이나 카드를 줄여 주세요'); } if (k) T.errSaid = ''; if (k && oc) { const K = EnvFx.kind(k), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, k, T.g, 290, 280, t, 100); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
+        const k = N.reg(T.g), oc = T.w.querySelector('.nf-out'); if (!k && N.err && T.errSaid !== N.err) { T.errSaid = N.err; say('🙅 ' + N.err + ' · 반복이나 카드를 줄여 주세요'); } if (k) T.errSaid = ''; const rk = k && T.cd && T.cd.rv ? N.reg(T.g, T.cd.rv) || k : k; if (k && oc) { const K = EnvFx.kind(rk), st = ver + T.a; if ((K && K.mv) || oc._st !== st) { const r = frame(src, rk, T.g, 290, 280, t, 100); const x = oc.getContext('2d'); x.clearRect(0, 0, oc.width, oc.height); if (r) { x.drawImage(r, 0, 0, oc.width, oc.height); oc._st = st; } } }
         const vk = (g, id, big) => { const nd0 = g.n.find(x => x.id === id), dd0 = nd0 && defOf(nd0.t); if (dd0 && dd0.mask) return 'm'; const kk = N.kindOf(g, id), k2 = kk === '*' ? 'n' : kk; if (k2 === 'n' || k2 === 'm') { if (N.uni(g, id)) return N.angOf(g, id) ? 'k' : k2 === 'm' ? 'm' : 'u'; if (k2 === 'n') return big ? 'n' : 'nc'; } if (k2 === 'v' && N.dirOf(g.n, id)) return 'd'; if (k2 === 'v' && N.offOf(g.n, id)) return 'o'; return k2; };
         const bd = T.w.querySelector('.nf-board').getBoundingClientRect();
         batch([...T.w.querySelectorAll('canvas[data-v]')].map(c => { const id = c.dataset.v, kk = id === 'out' ? 'c' : vk(T.g, id); return { c, g: T.g, key: N.reg(T.g, { id, k: kk }), st: ver + kk }; }), src, t, bd);
