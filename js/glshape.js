@@ -273,8 +273,15 @@ function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색�
   let b = Q; const op = sh.op != null && sh.op < 1 ? u(sh.op) : '1.';
   if (pcs) { let dr = ''; const ds = [], CL = sh.cols && sh.cols.length ? sh.cols : [sh.c]; pcs.forEach((pc, i) => { const F = chain(g, sh.steps, { pc, one: sh.one }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(CL[Math.min(pc, CL.length - 1)])},${op});`; });   // 🎨 조각 색 = 색마다 따로 차례로 (⚡ 패턴 · shapekit pcs)
     if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
-  if (pcol) { let dr = ''; const ds = []; pcol.forEach((cl, i) => { const F = chain(g, sh.steps, { col: cl }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(cl || sh.c)},${op});`; });
-    if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
+  if (pcol) {   // 🎨 부품 색이 여럿 = 모양은 한 덩어리 (합 · 말랑 · 빼기 · 겹친 곳 그대로) · 색 = 가까운 부품 색 (sh.mc : 또렷 · soft 부드럽게 · 도련 12-25 시안)
+    const Fa = chain(g, sh.steps, { one: sh.one }); if (!Fa) return ''; const isP = st => st.on && (PRIM.has(st.t) || PATP.has(st.t)), d = `d${pre}`, gs = [];
+    pcol.forEach(cl => { if (!sh.steps.some(st => isP(st) && (st.v.col || null) === cl && st.v.mode !== '－ 빼기')) return; const F = chain(g, sh.steps, { col: cl }); if (F) gs.push([cl, F]); });   // 빼기만 하는 색 = 칠하지 않아요
+    b += `float ${d}=${Fa}(q${pre})*m${pre};`; if (!gs.length) return '';
+    gs.forEach(([, F], i) => { b += `float e${pre}_${i}=${F}(q${pre});`; });
+    const C = `c${pre}`, W = u(Math.max(4, ...sh.steps.filter(isP).map(st => st.v.sk || 0)));
+    if (sh.mc === 'soft') { b += `float em${pre}=e${pre}_0;` + gs.slice(1).map((q, i) => `em${pre}=min(em${pre},e${pre}_${i + 1});`).join('') + `vec3 ${C}=vec3(0);float ew${pre}=0.;` + gs.map(([cl], i) => `{float w=exp(-(e${pre}_${i}-em${pre})/${W});${C}+=${hex(cl || sh.c)}*w;ew${pre}+=w;}`).join('') + `${C}/=ew${pre};`; }
+    else { b += `vec3 ${C}=${hex(gs[0][0] || sh.c)};float em${pre}=e${pre}_0;` + gs.slice(1).map(([cl], i) => `if(e${pre}_${i + 1}<em${pre}){em${pre}=e${pre}_${i + 1};${C}=${hex(cl || sh.c)};}`).join(''); }
+    const dr = `put(${d},${C},${op});`; if (out) { out.pre = b; out.ds = [d]; out.draw = dr; } return b + dr; }
   const F = sh._F || chain(g, sh.steps, { one: sh.one }); if (!F) return ''; const cf = sh.cols && sh.cols.length > 1 ? g.colf : null;
   let dr = '';
   if (sh.sd) { const a = (sh.sa == null ? 45 : sh.sa) * D2R; dr += `put(${F}(q${pre}-vec2(${u(Math.cos(a) * sh.sd)},${u(Math.sin(a) * sh.sd)}))*m${pre},${hex(dark(sh.c))},.45);`; }
