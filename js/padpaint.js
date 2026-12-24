@@ -44,6 +44,12 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
     /* ================= 열기 · 닫기 ================= */
+    function tourWarm() {                                                      // 🎓 💠 모양 · 🔲 패턴 예시 미리보기 = 하나씩 · 쉬는 틈에만 (보이지 않아요 · 다 하면 예시 창이 처음부터 바로)
+        const K = window.ShapeKit, V = window.PT_VIEW; if (!K || !V || !P.on) return; const ks = K.REC.map(r => 'shp-' + r.k); let i = 0;
+        const ric = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 10 }), 120));
+        let m = 0; const step = d => { if (!P.on) return; while (d.timeRemaining() > 8) { if (i < ks.length) V.get(ks[i++]); else if (window.fxTour && fxTour.warm && fxTour.warm(m++)) continue; else return; } ric(step, { timeout: 5000 }); };   // 🎬 모션 예시 카드 장면도
+        ric(step, { timeout: 5000 });
+    }
     function ppOpen(o) {
         if (P.on) ppClose();                                                  // 🐞 두 번 열려도 막대 · 단축키가 겹치지 않게 (도련 11-14 : 위 막대가 두 벌 → 끼워 보기가 열리자마자 닫혔어요)
         const TPD = o.kind === 'tape', TKD = o.kind === 'tk' || TPD, PX = TPD ? PXMM_T : PXMM;   // 🧻 떡메 · 🎀 테이프 = 실제 크기(mm)로 (도련 11-14 · 테이프 tkmm = [한 칸 길이, 폭])
@@ -54,6 +60,7 @@
             vsw: 6, vround: 12, color: '#ff5d8f', recent: ['#4aa8ff', '#ffd23f', '#5cc98a'], hsv: [340, .64, 1], z: 1, px: 0, py: 0, base: 1, grid: false, sym: false,
             hist: [], redo: [], sel: null, many: [], addSel: false, cut: null, cutImg: null, symN: 0, adj: null, pt: null, pen: null, lasso: null, fl: null, drag: null, shapeK: 'rect', shapeFill: false, dirty: false, keyOn: true });
         lagWatch(true);   // 🌡 ⚡ 모양 버벅 기록 (gsPaint 위 · ⚡ 모양을 쓸 때만 적어요)
+        setTimeout(tourWarm, 1500);   /* 🎓 예시 미리보기 = 화면을 다 보여 준 뒤 쉬는 틈에 미리 계산 (도련 12-25 '창이 처음에 늦게 떠요') */
         P.two = !!(o.draft && o.draft.two); P.shm = (o.draft && +o.draft.shm) || 148;
         if (!o.draft && P.kind === 'leaf' && P.spec && P.spec.r > 0) P.H = Math.round(P.W * leafR(P.spec.r));   // 📐 새 종이 = 지금 펼친 다이어리 한 쪽 규격 (📖 양쪽 = 펼친 두 쪽)
         if (o.draft) { buildUI(); fit(); restoreDraft(o.draft); moPre(); P.savedAt = +o.draft.at || 0; tmpShow(); }

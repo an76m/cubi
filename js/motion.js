@@ -1419,8 +1419,9 @@ function trFinish() { TR.run++; const d = TB('#trDone'); if (d) d.remove(); cons
   if (window.ppMoTour) ppMoTour.end(); const K = TR.keep; S.hist = K.hist; S.fut = K.fut; S.tab = K.tab; Object.assign(S, { pathArm: false, recArm: false, speed: 1 }); restore(K.snap); S.sel = K.sel; renderAll(); toast('원래 작업으로 돌아왔어요'); }
 /* 🎓 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게') : 고르는 창은 그림판 js/padtour.js 하나 · 여기는 카드만 (trCards) */
 function trOpen() { if (window.padTour) { padTour.open(); return; } trOpen0(); }
+const TRP = {}, trProj = k => TRP[k] || (TRP[k] = mkEx(EXAMPLES[k][1]));   // 🎓 예시 카드 장면 = 한 번 만들면 기억 (도련 12-25 '처음에 늦게 떠요')
 function trCards() {
-  const live = [], cards = TOURS.map(ex => { const P = mkEx(EXAMPLES[ex.k][1]), c = document.createElement('canvas'); c.width = c.height = 220; const keep = S.P; S.P = P; try { renderScene(c.getContext('2d'), P.dur * .55, 220, false); } finally { S.P = keep; } live.push([P, c.getContext('2d')]);
+  const live = [], cards = TOURS.map(ex => { const P = trProj(ex.k), c = document.createElement('canvas'); c.width = c.height = 220; live.push([P, c.getContext('2d')]);   // 첫 장면 = 창이 뜬 다음 run 이 그려요 (창부터 빨리)
     return { view: c, name: EXAMPLES[ex.k][0], tags: [...new Set(P.layers.map(l => TYPE_N[l.type]))].map(u => ['mo', u]), tip: ex.d }; });
   const run = m => { const t0 = performance.now(), tick = now => { if (!m.isConnected) return; const keep = S.P;
     try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
@@ -1434,7 +1435,7 @@ function trOpen0() {   // 고르는 창 (카드 = 그 예시의 한 장면 미�
     try { for (const [P, g] of live) { S.P = P; g.clearRect(0, 0, 220, 220); renderScene(g, ((now - t0) / 1000) % P.dur, 220, false); } } finally { S.P = keep; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
-window.fxTour = { open: trOpen, cards: trCards, start: i => trStart(TOURS[i]), finish: trFinish, TOURS, get state() { return { on: TR.on, i: TR.i, n: TR.ex ? TR.ex.s.length : 0, done: TR.done, err: TR.err }; }, set fast(v) { TR.fast = !!v; } };
+window.fxTour = { open: trOpen, cards: trCards, warm: i => { const ex = TOURS[i]; if (ex) trProj(ex.k); return i + 1 < TOURS.length; }, start: i => trStart(TOURS[i]), finish: trFinish, TOURS, get state() { return { on: TR.on, i: TR.i, n: TR.ex ? TR.ex.s.length : 0, done: TR.done, err: TR.err }; }, set fast(v) { TR.fast = !!v; } };
 
 // ════════ 18. 예시 뜯어보기 = 🎓 예시 구경하기가 만든 결과 그대로 (도련 12-14 '구경하기가 뜯어보기를 똑같이') · 만드는 법 = tour.js TOURS · 고치면 tests 의 gen_ex.py 로 다시 뽑아요
 const EX_DATA = {

@@ -518,7 +518,7 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
     if (p.prim && PC != null && !(st.t === 'use' && st.v.parts ? st.v.parts.some(q => q[1] === PC) : (st.v.pc || 0) === PC)) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
     if (p.prim && o.pcol !== undefined && (st.v.col || null) !== o.pcol) continue;   // 🎨 부품 색 = 그 색 부품만 (12-21)
     if (p.prim && p.cf && !o.one && PC == null) col = p.cf(st.v);   // 🧶 타탄 · 비늘 = 스스로 색 번호
-    if (p.prim) { const g = p.fn(st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
+    if (p.prim) { const g = p.fn(st.t === 'use' && st.v.parts && PC != null ? Object.assign({}, st.v, { parts: st.v.parts.filter(q => q[1] === PC) }) : st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
     else if (F) F = p.op(F, st.v); }
   if (F && col) { const G = F, c = col; F = (x, y) => { WIN = null; return G(x, y); }; F.col = (x, y, n) => c(WIN, x, y, n); }
   return F;
