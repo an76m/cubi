@@ -320,6 +320,10 @@ function onTime() {
 // ════════ 11. 층 만들기 · 고르기 ════════
 function select(id, quiet) { if (S.sel === id) return; S.sel = id; S.pathArm = false; if (!quiet) { } renderTimeline(); renderPanel(); dirty(); }
 function addLayer(k) {
+  if (APPL.solo && APPL.solo(k)) return;   // 🎬 붙인 모션이면 = 따로 모션 레이어를 만들고 거기에 (도련 12-24 '알갱이는 알아서 모션 레이어가')
+  addLayer0(k);
+}
+function addLayer0(k) {
   if (k === 'image') { pickImage(add2); return; }
   if (k === 'morph') { const A = window.ppShapeList ? ppShapeList() : [], L = NEW.morph(A.slice(0, 2).map(o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id }))); add2(L); return; }   // 🔀 모양이 둘 이상이면 그 둘로 · 아니면 기본 원 → 꽃잎
   const L = NEW[k](); add2(L);
@@ -327,16 +331,29 @@ function addLayer(k) {
   if (k === 'vector') toast('✏️ 무대 위에 바로 그려요');
   if (k === 'brush') toast('🖌 무대 위에 바로 칠해요');
 }
-function importLines(r, add) {   // ✍️ 그림판 곡선 → 선 그림 층 (펜으로 그린 것과 같은 길 : 그림판에서 그은 점 그대로 + 점 고르기 + 매끈하게 · 그려짐 % 가 돼요) + 🔤 글씨 = 글자 층 (도련 12-17)
-  let last = null; const cur = selL();
-  if (r.strokes.length) { const L = add && cur && cur.type === 'vector' ? cur : NEW.vector(), P0 = pose(L, S.t), g = 1 + Math.max(0, ...L.vec.strokes.map(q => q.g || 0));   // add = 고른 선 층에 더하기 · g = 가져온 차례 (꾸미기는 마지막에 가져온 선부터)
-    r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); let pts = q.ln ? lp : chaikin(resampleLine(lp, 2.5 / P0.s), S.pen.smooth);   // ln = 그림판 모양 길 (점 그대로 · 모서리 뾰족) · 손으로 그은 선 = 고르게 + 매끈하게
+function linesLayers(r) {   // ✍️ 그림판 곡선 → 선 그림 층 + 🔤 글자 층 (그림판에서 그은 점 그대로 · 그려짐 % 가 돼요 · 도련 12-17) · 붙인 모션 (hostPut) 이 써요
+  const out = [];
+  if (r.strokes.length) { const L = NEW.vector(), P0 = pose(L, S.t);
+    r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); const pts = q.ln ? lp : chaikin(resampleLine(lp, 2.5 / P0.s), S.pen.smooth);   // ln = 그림판 모양 길 (점 그대로 · 모서리 뾰족)
       const T = v => toLocal(L, { x: v[0], y: v[1] }).map(n => +n.toFixed(1)), G = q.gr ? Object.assign({ k: q.gr.k, c2: q.gr.c2, mid: q.gr.mid }, q.gr.k === 'rad' ? { f: T(q.gr.f), c: T(q.gr.c), fr: +(q.gr.fr / P0.s).toFixed(1), r: +(q.gr.r / P0.s).toFixed(1) } : { a: T(q.gr.a), b: T(q.gr.b) }) : null;
-      L.vec.strokes.push(Object.assign({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > (q.ln ? 2 : 4), g }, q.ln ? { ln: 1 } : {}, q.o != null ? { o: q.o } : {}, q.d ? { d: 1 } : {}, q.bt ? { bt: 1 } : {}, G ? { gr: G } : {}, q.rb && q.ln ? { rb: q.rb, bo: q.bo } : {})); });   // rb = 고리 [점 수, 모양 번호] · bo = 합치기 · 빼기 · 겹친 곳   // 🎨 투명도 o · 점선 d · 각진 끝 bt · 그라데이션 gr (js/glmotion.js 가 그려요)
-    if (L !== cur || !add) S.P.layers.push(L); last = L; }
-  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c, font: 'jua', b: false }); L.x = t.x; L.y = t.y; L.r = t.r || 0; if (t.o != null && t.o < 1) L.o = Math.round(t.o * 100); if (t.sc) Object.assign(L.look.outline, { on: true, c: t.sc, w: Math.min(30, t.sw) }); S.P.layers.push(L); last = L; });   // 🔤 그림판 곡선 글씨와 같은 글꼴 (주아) · 돌림 · 투명도
-  if (last) { S.sel = last.id; S.tab = 'make'; commit(); renderAll(); toast('✍️ 선 그대로 가져왔어요 · 🎬 그려짐 % 로 손글씨처럼 · 원래 레이어는 👁 숨겼어요'); }
+      L.vec.strokes.push(Object.assign({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > (q.ln ? 2 : 4), g: 1 }, q.ln ? { ln: 1 } : {}, q.o != null ? { o: q.o } : {}, q.d ? { d: 1 } : {}, q.bt ? { bt: 1 } : {}, G ? { gr: G } : {}, q.rb && q.ln ? { rb: q.rb, bo: q.bo } : {})); });   // 🎨 투명도 o · 점선 d · 각진 끝 bt · 그라데이션 gr · 고리 rb (합치기 · 빼기 · 겹친 곳)
+    out.push(L); }
+  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c, font: 'jua', b: false }); L.x = t.x; L.y = t.y; L.r = t.r || 0; if (t.o != null && t.o < 1) L.o = Math.round(t.o * 100); if (t.sc) Object.assign(L.look.outline, { on: true, c: t.sc, w: Math.min(30, t.sw) }); out.push(L); });   // 🔤 그림판 곡선 글씨와 같은 글꼴 (주아)
+  return out;
 }
+/* 🎬 붙인 모션 (도련 12-24 '패턴 · 필터처럼 원본 레이어에 붙어서') : 그림판 원본 레이어 → 이 장면의 층 (hk = 원본 레이어 번호)
+   다시 넣으면 = 그림만 바꾸고 움직임 (자리 · 키 · 꾸미기) 은 그대로 · 그림판에서 원본을 고치면 따라와요 */
+const KEEPX = new Set(['id', 'type', 'name', 'img', 'vec', 'txt', 'hk', 'hx', 'hy']);
+function hostPut(hk, r) {
+  const old = S.P.layers.filter(l => l.hk === hk), at0 = S.P.layers.findIndex(l => l.hk === hk), at = at0 < 0 ? S.P.layers.length : at0;
+  const A = r.kind === 'line' ? linesLayers(r) : (() => { const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.hx = r.x; L.hy = r.y; return [L]; })();
+  A.forEach((L, i) => { L.hk = hk; if (L.type !== 'text') L.name = r.name; const k = old.find(o => o.type === L.type && !o._u); if (!k) return; k._u = 1;
+    Object.keys(k).forEach(q => { if (!KEEPX.has(q) && q[0] !== '_') L[q] = k[q]; });
+    if (L.type === 'image' && k.hx != null) { L.x = k.x + (r.x - k.hx); L.y = k.y + (r.y - k.hy); } });   // 원본 그림이 옮겨졌으면 그만큼 같이
+  S.P.layers = S.P.layers.filter(l => l.hk !== hk); S.P.layers.splice(Math.min(at, S.P.layers.length), 0, ...A);
+  if (A.length) { S.sel = A[0].id; S.tab = 'make'; } commit(); renderAll();
+}
+function hostDrop(hk) { const n = S.P.layers.length; S.P.layers = S.P.layers.filter(l => hk == null ? l.hk == null : l.hk !== hk); if (S.P.layers.length !== n) { if (!selL()) S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null; commit(); renderAll(); } }
 function add2(L) { S.P.layers.push(L); S.sel = L.id; S.tab = 'make'; commit(); renderAll(); }
 function dupLayer(L) { const c = JSON.parse(JSON.stringify(L, (k, v) => k[0] === '_' ? undefined : v)); c.id = uid(); c.name = L.name + ' 2'; c.x += 16; c.y += 16; S.P.layers.splice(S.P.layers.indexOf(L) + 1, 0, c); S.sel = c.id; commit(); renderAll(); }
 function delLayer(L) { const i = S.P.layers.indexOf(L); S.P.layers.splice(i, 1); if (S.sel === L.id) S.sel = S.P.layers.length ? S.P.layers[Math.max(0, i - 1)].id : null; commit(); renderAll(); toast('🗑 층을 지웠어요 (↶ 뒤로로 되살려요)'); }
@@ -407,12 +424,12 @@ function makePanel(R, L) {
       h('button', { class: 'big soft', onclick: () => pickImage(N => { const s0 = L.s; L.img = N.img; L.type = 'image'; toPixel(L, G.w, s0); }) }, '🖼 그림을 가져와 이 칸에 도트로')));
   }
   if (L.type === 'vector') { const ST = L.vec.strokes, g = Math.max(0, ...ST.map(q => q.g || 0)), tgt = () => S.lineAll ? ST : ST.filter(q => (q.g || 0) === g), f0 = tgt()[0] || {}, each = fn => tgt().forEach(fn);   // 🎨 선 꾸미기 = 색 · 굵기 · 닫기 · 칠 (그리기는 그림판 · 도련 12-17)
-    R.append(card('✍️ 선 꾸미기', '그림판 곡선에서 가져온 선', seg([[false, '마지막에 가져온 선'], [true, '모든 선']], () => !!S.lineAll, v => { S.lineAll = v; }),
+    R.append(card('✍️ 선 꾸미기', '그림판 곡선 그대로', seg([[false, '마지막 선'], [true, '모든 선']], () => !!S.lineAll, v => { S.lineAll = v; }),
       h('div', { class: 'pal' }, ...PAL.map(c => { const i = h('i', { class: f0.c === c ? 'on' : '', title: c, style: `background:${c}` }); i.onclick = () => { each(q => { q.c = c; }); commit(); dirty(); renderPanel(); }; return i; }), colr(() => f0.c || '#e2457b', v => each(q => { q.c = v; }))),
       sl('굵기', () => f0.w || 0, v => each(q => { q.w = v; }), 0, 40, .5, 'px'),
       chk('끝을 이어 닫기 (모양 만들기)', () => !!f0.z, v => each(q => { q.z = v && q.p.length > 4; if (!q.z) q.f = ''; }), true),
       f0.z ? h('div', { class: 'flex' }, chk('안쪽 칠하기', () => !!f0.f, v => each(q => { q.f = v ? S.pen.fill : ''; })), colr(() => f0.f || S.pen.fill, v => { S.pen.fill = v; each(q => { if (q.f) q.f = v; }); })) : null,
-      h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 곡선에서 (🗂️ 다시 가져와요)`),
+      h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 곡선에서 (원본을 고치면 따라와요 · 그때 색 · 굵기도 그림판 그대로)`),
       h('h3', {}, '✍️ 그려지는 순서'), seg([[true, '한 줄씩 차례로'], [false, '한꺼번에']], () => L.vec.seq, v => { L.vec.seq = v; }),
       note('🎬 움직이기의 <b>그려짐 %</b> 키프레임이나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
   if (L.type === 'text') {   // 🔤 글자 = 모션에서 바로 써요 (도련 12-18 복원)
@@ -996,14 +1013,7 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const KICO = { 그림: '🖌️', 곡선: '✒️', 모양: '💠', 사진: '🖼️', 모션: '🎬' }, ICN = l => /^\p{Extended_Pictographic}/u.test(l.name) ? '' : (KICO[l.kind] || '') + ' ', sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 가져오기' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 가져오기…</option>` + A.map(l => (l.how || [['pic', '']]).concat(l.how && l.how[0][0] === 'line' && selL() && selL().type === 'vector' ? [['add', '✍️ 고른 선 층에 더하기']] : []).map(([w, n]) => `<option value="${l.id}|${w}">${ICN(l)}${l.name.replace(/[<&"]/g, '')}${n ? ' · ' + n : ''}</option>`).join('')).join(''); sel.title = A.length ? '그림판에서 그린 것을 가져와 움직여요' : '먼저 그림 · 곡선으로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
-  sel.onfocus = sel.onpointerdown = fill; sel._fill = fill; fill();
-  const smo = h('input', { type: 'range', class: 'mlysmo', min: 0, max: 4, step: 1, value: S.pen.smooth, 'aria-label': '선 매끈하게', oninput: e => { S.pen.smooth = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; } });
-  sel.onchange = async () => { const [id, how] = sel.value.split('|'); sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id, how === 'add' ? 'line' : how); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
-    if (r.kind === 'line') { importLines(r, how === 'add'); return; }
-    const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.name = r.name; add2(L); toast('🗂️ 그 레이어의 지금 모습을 가져왔어요 · 원래 레이어는 👁 숨겼어요 (두 번 보이지 않게)'); };
-  const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel), h('label', { class: 'row mlysm' }, '✍️ 선 매끈하게', smo, h('b', {}, String(S.pen.smooth))));   // 🎨 그림 · ✒️ 곡선으로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
-  rail.prepend(card); rail.append($('#ftools'));
+  rail.append($('#ftools'));   // 🗂️ 그림판 그림 가져오기 상자 · ✍️ 선 매끈하게 = 없앴어요 (도련 12-24 · 레이어를 고르고 🎬 모션 = 그 레이어에 붙어요)
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '도트 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
   mv.insertAdjacentHTML('beforeend', '<button type="button" data-v="path" title="✋ 선택 = 조절 틀 (모서리 돌리기 · 변 늘이기) · 길 · 손잡이">✋ 선택</button>');   // 🎬 모션만 있는 단추 하나 (무대 오른쪽 도구 칸에서 옮겨 왔어요 · 12-15)
@@ -1063,7 +1073,8 @@ function appFit() {                                                            /
   if (!APPV.ready) appInit(); else appView0();
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
-  morph(nodes) { const L = NEW.morph(nodes); add2(L); },   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
+  morph(nodes) { const L = NEW.morph(nodes); add2(L); },
+  hostPut, hostDrop, addK(k) { addLayer0(k); }, solo(fn) { APPL.solo = fn; },   // 🎬 붙인 모션 (그림판 원본 → 층) · 따로 층 만들기   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
   // ws = 상자가 모션 세상 몇 칸 (그림판 모션 레이어 · 크기는 종이 기준 그대로 · 1829)
   sync(o) { const r = ROOT.style; if ('paper' in o && o.paper !== APPV.paper) { APPV.paper = o.paper; r.setProperty('--paper', o.paper ? `url("${o.paper}")` : 'none'); r.setProperty('--paper-op', o.pop == null ? 1 : o.pop); }
@@ -1174,11 +1185,11 @@ const PPQ = q => () => document.querySelector(q);
 const PMODE = (m, say) => ({ c: PPQ(`#ppBarX [data-m="${m}"]`), say: say || '' }), PLAYER = (t, say) => ({ c: PPQ(`#tbWsR [data-l="${t}"]`), say: say || '' }), PTOOL = (t, say) => ({ c: PPQ(`#ppTools [data-t="${t}"]`), say: say || '' });
 const PCOLOR = (c, say) => ({ col: PPQ('#ppColIn'), val: c, say: say || '' });
 const PDRAW = (pts, say, dt) => ({ cv: PPQ('#ppCv'), pts: () => (typeof pts === 'function' ? pts() : pts).map(([x, y]) => ppMoMap().px(x, y)), dt: dt || 14, say: say || '' });   // 모션 자리 → 그림판 종이 (가져오면 같은 자리)
-const IMP = (how, kind, say) => ({ pick: PPQ('.mlysel'), opt: () => { const l = (window.ppMoPics ? ppMoPics() : []).find(x => x.kind === kind); return l ? l.id + '|' + how : ''; }, say: say || '' });
+const IMP = (how, kind, say) => ({ say: say || '' });   // 🗂️ 가져오기 = 🎬 모션을 누르면 고른 레이어가 저절로 붙어요 (도련 12-24 · 걸음만 남겨요)
 const MOBACK = { c: PPQ('#ppBarX [data-m="mo"]'), say: '🎬 다시 모션으로' };
 const PLINE = (pts, say, dt, c) => [PMODE('vec', '✒️ 그림판 곡선에서 그려요'), PLAYER('vec', '＋ 곡선 레이어'), PCOLOR(c || '#e2457b', '선 색'), PTOOL('curve', '〰️ 곡선'), PDRAW(pts, say, dt), MOBACK];   // 〰️ 그은 점 그대로 → ✍️ 선 그대로 가져오기
 const PTEXT = (t, say) => [PMODE('vec', '✒️ 그림판 곡선에서 글씨를 써요'), PLAYER('vec', '＋ 곡선 레이어'), PTOOL('vtext', say || '🔤 글씨'), { cv: PPQ('#ppCv'), pts: () => { const q = ppMoMap().px(200, 230); return [q, q]; }, say: '' }, { txt: PPQ('.pp-tin'), val: t, say: '' }, { key: PPQ('.pp-tin'), k: 'Enter', say: '' }, MOBACK, IMP('line', '곡선', '🗂️ 글씨를 글자로 가져와요')];
-const SMO = v => ({ v: PPQ('.mlysmo'), val: v, say: `✍️ 가져올 때 매끈하게 ${v}` });
+const SMO = () => ({ say: '' });   // ✍️ 매끈하게 = 없앴어요 (곡선 그대로 · 12-24)
 const MYR = n => MYL.find(r => r[1] === n);
 const WARPD = (lane, f, say = '') => { const q = p => () => ROOT && ROOT.querySelector(p);   // 🌊 휘기 모양 줄 누르기 → 커브 창 ✏️ 손으로 긋기 → ✅ 넣기 (도련 12-18)
   return [{ c: lane, say }, { c: q('.myed [data-t="hand"]'), say: '✏️ 손으로 긋기' }, { cv: q('.myed-cv'), pts: () => { const c = q('.myed-cv')(); return Array.from({ length: MYN }, (_, i) => c._map((i + .5) / MYN, f(i))); }, dt: 12, say: '' }, { c: q('.myed [data-q="ok"]'), say: '✅ 넣기' }]; };

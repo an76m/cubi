@@ -70,6 +70,8 @@
 .pp-ly.pp-fxr.pt { border-color: #f3d9a8; background: #fffaf0; }
 .pp-ly.pp-fxr.on { border-style: solid; border-color: #e88fb0; background: #fff1f6; }
 .pp-ly.pp-fxr.pt.on { border-color: #e9b95f; }
+.pp-ly.pp-fxr.mo { border-color: #b9d4f5; background: #f4f9ff; }
+.pp-ly.pp-fxr.mo.on { border-style: solid; border-color: #7fb3ea; }
 .pp-ly.pp-fxr small { display: inline; font-size: 11px; }
 .pp-ly canvas { width: 42px; height: 32px; border-radius: 6px; border: 1.5px solid #ecc9d6; background: #fff; }
 .pp-ly b { font-weight: 800; }
