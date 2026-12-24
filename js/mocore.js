@@ -52,7 +52,7 @@ const IOL = [['s', '🔍 크기 %', 0, 160, 100, '#ff9bb9'], ['o', '👻 진하�
 function pose(L, t) {
   const D = C().P.dur, P = { t, x: keyVal(L, 'x', t), y: keyVal(L, 'y', t), s: keyVal(L, 's', t) / 100, r: keyVal(L, 'r', t), o: keyVal(L, 'o', t) / 100, dr: keyVal(L, 'draw', t) / 100, sx: L.ax || 1, sy: L.ay || 1 };   // 🕹 ax · ay = 쇠사슬 끈 크기 (가로 · 세로 따로 · 조절 틀 · 12-20)
   for (const p in FKP) P[p] = keyVal(L, p, t);
-  const my = L.my; if (my) { const lv = C().recLive && C().recLive.L === L && Math.abs(t - C().t) < 1e-9 ? C().recLive.v : null, g = k => lv && k in lv ? lv[k] : myAt(my[k], t);   // 녹화 중 = 손 위치 그대로 (흔들림 없이)
+  const my = L.my; if (my) { const lv = C().recLive && C().recLive.L === L && Math.abs(t - C().t) < 1.5 / FPS ? C().recLive.v : null, g = k => lv && k in lv ? lv[k] : myAt(my[k], t);   // 녹화 중 = 손 위치 그대로 (흔들림 없이 · 무대는 1초 FPS 장으로 끊은 t 로 그려서 지금 t 와 한 장 안이면 같은 순간으로 · 12-24)
     P.x += g('dx'); P.y += g('dy'); P.r += g('rot'); P.s *= g('sc') / 100; const q = g('sq') / 100; P.sx *= (1 + q) * g('fp') / 100; P.sy *= 1 - q; }   // 🎬 내 움직임
   const io = (q, u) => { const a = k => q[k] ? curveAt(q[k], u) : 0; P.s *= a('s') / 100; P.o *= a('o') / 100; P.x += a('x'); P.y += a('y'); P.r += a('r'); P.dr *= a('dr') / 100; };
   const ei = L.move.ein, eo = L.move.eout;
