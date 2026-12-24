@@ -69,9 +69,7 @@
 .pp-ly.pp-fxr { position: relative; grid-template-columns: 22px 1fr auto; margin: 0 0 6px 30px; padding: 3px 6px; border-style: dashed; background: #fff6f9; }
 .pp-ly.pp-fxr .pp-fxs { display: inline; font-size: 10.5px; color: #b4537a; background: #fde3ee; border-radius: 8px; padding: 1px 6px; margin-left: 6px; }
 .pp-ly.pp-fxr .pp-fxb { position: absolute; left: -22px; top: 50%; transform: translateY(-60%); color: #d4537e; font-size: 16px; pointer-events: none; }
-.pp-ly.pp-fxr.pt { border-color: #f3d9a8; background: #fffaf0; }
 .pp-ly.pp-fxr.on { border-style: solid; border-color: #e88fb0; background: #fff1f6; }
-.pp-ly.pp-fxr.pt.on { border-color: #e9b95f; }
 .pp-ly.pp-fxr.mo { border-color: #b9d4f5; background: #f4f9ff; }
 .pp-ly.pp-fxr.mo.on { border-style: solid; border-color: #7fb3ea; }
 .pp-ly.pp-fxr small { display: inline; font-size: 11px; }
@@ -535,7 +533,6 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 
 
 /* 🔲 패턴 (도련 12-20 · 모양과 같은 틀) : 레이어 이름표 · ＋ 패턴 · 패턴 색 칸 */
-.tag.pt { background: #fff1dc; color: #b06a1f; }
 #tbWs.tb-paint .pp-lyb [data-l="pat"] { border-color: #f2bf86; color: #a65f1a; }
 .pp-pcols { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
 .pp-pcols button { width: 34px; height: 34px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #0002; font: inherit; font-size: 12px; font-weight: 900; color: #6b4438; text-shadow: 0 0 3px #fff, 0 0 3px #fff; cursor: pointer; }
@@ -666,3 +663,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfbmp button { font: inherit; font-size: 11.5px; border: 1.5px solid #eadbe1; border-radius: 10px; background: #fff; padding: 2px 8px; cursor: pointer; color: #6b4438; }
 .pp-sfbmp button.on { border-color: #ee86ac; background: #fff0f5; color: #b4326a; }
 .pp-shref .pp-shall { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1; } .pp-shref .pp-shall small { font-size: 10px; margin-top: 2px; }   /* 🗂 전체 = 모양 레이어 통째로 (12-25) */
+.pp-shsep { grid-column: 1 / -1; font-size: 12px; color: #b4537a; margin: 8px 2px 4px; display: flex; align-items: center; gap: 6px; }
+.pp-shsep small { color: #a07f8b; }
+.pp-shsep::after { content: ''; flex: 1; border-top: 1.5px dashed #f3b5cb; }

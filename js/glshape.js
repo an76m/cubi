@@ -251,7 +251,15 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색
   if (!o.src) g.colf = col;
   return F; }
 /* 🎨 꾸밈 = 모양 단위 (sh) : 칠 / 선 / 그라데이션 (선형 · 원형 · 자유 점) / 펄 / 그림자 / 광택 / 진하기 */
-function shapeProg(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
+/* 🎨 무늬 색 (도련 12-25 '모양 + 패턴 = 하나') : 무늬 블록에 색 (v.c) 이 있으면 = 모양은 제 색 그대로 + 그 위에 무늬만 무늬 색으로 (무늬 블록마다 한 번 더 그려요) */
+const isMu = st => { const K = window.ShapeKit, p = K && K.P[st.t]; return !!(st.on && p && p.cat === '무늬' && st.v.c); };
+const muOff = steps => steps.map(st => isMu(st) ? Object.assign({}, st, { on: false }) : st);
+function shapeProg(g, sh, pre, out) { const MU = sh.steps.filter(isMu); if (!MU.length) return shapeProg0(g, sh, pre, out);
+  const o0 = out ? {} : null; let b = shapeProg0(g, Object.assign({}, sh, { steps: muOff(sh.steps) }), pre, o0); const O = out ? { pre: o0.pre || '', ds: (o0.ds || []).slice(), draw: o0.draw || '' } : null;
+  MU.forEach((M, n) => { const steps = sh.steps.map(st => st === M ? st : isMu(st) ? Object.assign({}, st, { on: false }) : st.v.col ? Object.assign({}, st, { v: Object.assign({}, st.v, { col: undefined }) }) : st), o = out ? {} : null;
+    const b2 = shapeProg0(g, Object.assign({}, sh, { steps, c: M.v.c, cols: null, gr: null, sd: 0, gl: 0, pg: 0, ps: 0, fl: 'fill' }), pre + 'm' + n, o); if (out) { O.pre += o.pre || ''; O.ds.push(...(o.ds || [])); O.draw += o.draw || ''; } else b += b2; });
+  if (out) { Object.assign(out, O); return O.pre + O.draw; } return b; }
+function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
   PCTX.c = ctxOf(sh); const u = g.u, K = window.ShapeKit, pcs = K && K.pcs ? K.pcs(sh.steps) : null, pcol = !pcs && !sh.cols && K && K.pcols ? K.pcols(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
   const Q = `vec2 x${pre}=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 q${pre}=vec2(x${pre}.x*${u(Math.cos(r))}+x${pre}.y*${u(Math.sin(r))},-x${pre}.x*${u(Math.sin(r))}+x${pre}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float m${pre}=${u(Math.min(sx, sy))}*K;`;
   const hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
@@ -334,7 +342,7 @@ function texOf(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) ret
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, c.nx, c.ny, 0, gl.RED, gl.FLOAT, c.D); c.tex = t; c.gen = g0; return t; }
 /* 한 번 그리기 = 모양 하나 (+ 🔀 섞기 = 앞 모양 → 이 모양 사이 장들 먼저) */
 function build(sh, prev, edge) { const g = Gen(); let body = ''; PCTX.c = ctxOf(sh);
-  if (edge) { const F = chain(g, sh.steps, {}); if (!F) return null; const sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R, u = g.u, n = parseInt(String(edge.c || '#ffffff').slice(1), 16) || 0;   // ✂ 흰 테두리 (칼선) = 모양 둘레를 r 만큼 넓혀 한 색
+  if (edge) { const F = chain(g, muOff(sh.steps), {}); if (!F) return null; const sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R, u = g.u, n = parseInt(String(edge.c || '#ffffff').slice(1), 16) || 0;   // ✂ 흰 테두리 (칼선) = 모양 둘레를 r 만큼 넓혀 한 색
     body = `vec2 xe=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 qe=vec2(xe.x*${u(Math.cos(r))}+xe.y*${u(Math.sin(r))},-xe.x*${u(Math.sin(r))}+xe.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});put(${F}(qe)*${u(Math.min(sx, sy))}*K-${u(edge.r)}*Z.z,vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)}),1.);`;
     return { src: HEAD + g.src + STYLE + `void main(){vec2 pp=Z.xy+vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Z.z;float K=Z.w*Z.z;vec2 px=pp*Z.z;C=vec4(0);${body}o=C;}`, vals: g.vals, tex: g.tex }; }
   if (prev && sh.bln) { PCTX.c = ctxOf(prev); const A = chain(g, prev.steps, {}); PCTX.c = ctxOf(sh); const B = chain(g, sh.steps, {});

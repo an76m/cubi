@@ -322,7 +322,6 @@ Object.assign(P, {
   gscale: { cat: '다르게', kit: 'pat', lv: '중', n: '점점 크게', ic: 'M4 16a1 1 0 102 0 1 1 0 10-2 0 M9 15a2 2 0 104 0 2 2 0 10-4 0 M15 13a4 4 0 108 0 4 4 0 10-8 0', m: '칸 자리에 따라 크기가 서서히 (일차함수 · 하프톤 원리)', f: [['s0', '처음 크기', .05, 2, .05], ['s1', '끝 크기', .05, 2, .05], ['ang', '방향', -180, 180, 5, '°']], d: { s0: .3, s1: 1.2, ang: 90 },
     op: (F, v) => (x, y) => { const span = Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0), c = Math.cos(v.ang * D2R), n = Math.sin(v.ang * D2R), t = clamp(((CI * PITCH.x) * c + (CJ * PITCH.y) * n) / span + .5, 0, 1), s = Math.max(.03, mix(v.s0, v.s1, t)); return F(x / s, y / s) * s; } },
   /* 🎨 색 (여러 색 = 오른쪽 '패턴 색') */
-  pcol: { cat: '색', kit: 'pat', meta: 1, lv: '초', n: '한 색', ic: 'M12 4a8 8 0 1 0 0 16 3 3 0 0 0 0-6 3 3 0 0 1 0-6z M8 11h.01 M10 7.5h.01', m: '🎨 패턴을 한 색으로 (조각도 이 색으로 칠해요 · 없으면 모양 색 그대로)', f: [], d: { c: '#ff8fc2' } },   // 🧩 블록 안 = 그 블록 일 (도련 12-25)
   calt: { cat: '색', kit: 'pat', col: 1, lv: '초', n: '번갈아 색', ic: 'M4 4h8v8H4z M12 12h8v8h-8z', m: '칸 번호로 색 차례 (i + j) mod n · 체크 · 줄 · 대각선', sel: [['k', '어떻게', ['체크', '가로 줄', '세로 줄', '대각선', '차례대로']]], f: [], d: { k: '체크' },
     cf: v => (w, x, y, n) => { const i = w ? w[1] : Math.floor(x / 30), j = w ? w[2] : Math.floor(y / 30), m = v.k === '가로 줄' ? j : v.k === '세로 줄' ? i : v.k === '대각선' ? i - j : v.k === '차례대로' ? i + j * 3 : i + j; return ((m % n) + n) % n; } },
   crnd: { cat: '색', kit: 'pat', col: 1, lv: '고', n: '무작위 색', ic: 'M4 4h7v7H4z M13 13h7v7h-7z M13 4h7v7h-7z', m: '칸마다 확률로 색 하나 (씨앗 번호가 같으면 늘 같은 무작위)', f: [['seed', '씨앗 번호', 1, 99, 1]], d: { seed: 5 },
@@ -367,8 +366,6 @@ Object.assign(P, {
   clip: { cat: '마무리', kit: 'pat', lv: '초', n: '틀 안에만', ic: 'M12 4a8 8 0 110 16 8 8 0 010-16z M8 12h8', m: '무늬를 틀 모양 안에만 (겹친 곳 = 교집합)', sel: [['k', '틀', ['네모', '둥근 네모', '원', '마름모']]], f: [['m', '가장자리 띄우기', 0, 120, 1], ['rr', '모서리 둥글게', 0, 80, 1]], d: { k: '원', m: 30, rr: 24 },
     op: (F, v) => { const cx = (CTX.x0 + CTX.x1) / 2, cy = (CTX.y0 + CTX.y1) / 2, hw = (CTX.x1 - CTX.x0) / 2 - v.m, hh2 = (CTX.y1 - CTX.y0) / 2 - v.m;
       const G = v.k === '원' ? (x, y) => len(x - cx, y - cy) - Math.min(hw, hh2) : v.k === '마름모' ? (x, y) => (Math.abs(x - cx) / hw + Math.abs(y - cy) / hh2 - 1) * Math.min(hw, hh2) * .7 : P.box.fn({ x: cx, y: cy, w: hw * 2, h: hh2 * 2, rr: v.k === '네모' ? 0 : v.rr, rot: 0 }); return (x, y) => Math.max(F(x, y), G(x, y)); } },
-  pfl: { cat: '마무리', kit: 'pat', meta: 1, lv: '초', n: '면 · 선', ic: 'M4 20l4-1 11-11-3-3L5 16z M14 6l3 3', m: '✒️ 면 · 선 · 면 + 선 (선 = 조각 둘레를 따라)', f: [['lw', '선 두께', .5, 20, .5]], d: { fl: 'both', lw: 2, lc: '' } },
-  pclip: { cat: '마무리', kit: 'pat', meta: 1, lv: '초', n: '클리핑', ic: 'M7 3v14h14 M3 7h14v14', m: '📎 원본 모양과의 관계 = 원본 안에만 · 원본 밖에만 · 원본 앞 · 원본 뒤', f: [], d: { k: 'in' } },
   stitch: { cat: '마무리', kit: 'pat', lv: '초', n: '바느질 선', ic: 'M4 12h3 M9 12h3 M14 12h3 M19 12h1 M12 4a8 8 0 010 16', m: '둘레를 따라 점선 (칸보다 앞에 = 조각마다) · 점선 = 각도 나머지 (θ mod)', f: [['g', '둘레에서 거리', -20, 20, .5], ['t', '실 굵기', .5, 8, .5], ['k', '땀 수', 4, 80, 1]], d: { g: 3, t: 2.5, k: 16 },
     op: (F, v) => (x, y) => { const f = F(x, y), s = Math.abs(f - v.g) - v.t / 2, a = (Math.atan2(y, x) / TAU + .5) * v.k, dash = Math.abs((a % 1) - .5) - .25; return Math.min(f < v.g - v.t ? f : Math.max(f, -(v.g - v.t)), Math.max(s, dash * 10)); } }
 });
@@ -499,22 +496,22 @@ const catOf = p => p.cat;
 const KITS = {
   shp: [['놓기', '놓기', 'M12 4a8 8 0 110 16 8 8 0 010-16z', '모양 하나 · 식으로 그리는 선 (그래프 · 나선 · 장미 · 베지어 …) · 두 번째부터 앞에 쌓인 것과 ＋ 합 · － 빼기 · ∩ 겹친 곳 · 🫧 말랑'],
     ['바꾸기', '바꾸기', 'M19 12a7 7 0 11-3-5.7 M16 3v4h4', '지금까지 쌓인 것 전체를 옮기고 · 돌리고 · 늘이고 · 휘고 · 기울이고 · 원근 · 복소수 · 흔들흔들'],
-    ['되풀이', '되풀이', 'M12 12V4 M12 12l7 4 M12 12l-7 4', '지금까지 쌓인 것을 여러 개로 · 돌려 · 거울 · 길 따라 · 프랙탈 (깔기 = 🔲 패턴)']],
+    ['되풀이', '되풀이', 'M12 12V4 M12 12l7 4 M12 12l-7 4', '지금까지 쌓인 것을 여러 개로 · 돌려 · 거울 · 길 따라 · 프랙탈']],
   pat: [['조각', '조각', 'M12 4a8 8 0 110 16 8 8 0 010-16z', '💠 모양에서 만든 모양을 가져와요 · 종이 가득 = 바탕 한 장'],
-    ['칸', '칸', 'M4 4h16v16H4z M12 4v16 M4 12h16', '조각을 끝없이 깔아요 · 네모 · 육각 · 삼각 · 마름모 · 벽지 17 · 고르게 뿌리기'],
+    ['칸', '칸', 'M4 4h16v16H4z M12 4v16 M4 12h16', '위에 쌓인 모양을 그린 크기 그대로 끝없이 깔아요 · 네모 · 육각 · 삼각 · 마름모 · 벽지 17 · 고르게 뿌리기'],
     ['다르게', '조각마다 다르게', 'M5 15a3 3 0 106 0 3 3 0 10-6 0 M13 9a5 5 0 1010 0 5 5 0 10-10 0', '칸보다 앞에 쌓으면 칸마다 크기 · 돌기 · 자리를 다르게 · 듬성듬성'],
-    ['색', '색', 'M4 4h8v8H4z M12 12h8v8h-8z', '칸마다 다른 색 · 오른쪽 🎨 패턴 색 (2 ~ 6 가지) 을 차례대로 · 무작위 · 띠 · 동심원'],
-    ['무늬', '무늬 원리', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '수학으로 만드는 무늬 · 줄무늬 · 하프톤 · 모아레 · 헤링본 · 펜로즈 · 이슬람 별 · 반응확산 · 미로 · 보로노이 …'],
+    ['색', '색', 'M4 4h8v8H4z M12 12h8v8h-8z', '칸마다 다른 색 · 블록 안 🎨 색 차례 (2 ~ 6 가지) 대로 · 무작위 · 띠 · 동심원'],
+    ['무늬', '무늬 원리', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '모양 안을 무늬로 채워요 · 줄무늬 · 하프톤 · 모아레 · 헤링본 · 펜로즈 · 이슬람 별 · 반응확산 · 미로 · 보로노이 …'],
     ['마무리', '마무리', 'M3 3h18v18H3z M7 7h10v10H7z', '테두리 띠 · 틀 안에만 · 바느질 선']]
 };
 Object.values(P).forEach(p => { if (p.cat === '곡선') p.cat = '놓기'; });   // 놓기 + 곡선 = 한 서랍 (도련 12-20)
-const CATS = KITS.shp;
+const CATS = KITS.shp.concat(KITS.pat.filter(c => c[0] !== '조각'));   // 💠 모양 + 🔲 패턴 = 한 메뉴 (도련 12-25 '처음부터 하나') · 조각 = 예시가 쓰는 속 부품만
 const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk' };
 
 /* 쌓은 차례 → 거리장 하나 (안 = 음수) · 꺼 둔 단계는 건너뛰어요 · 놓기가 하나도 없으면 null */
 function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰기) · 돌려주는 F.col = 🎨 색 번호 (x, y, n) (F 를 부른 뒤에) · o.pc = 🎨 조각 색 그 번호 부품만 (12-20)
   let F = null, col = null; o = o || {}; const PC = o.pc;
-  for (const st of steps || []) { if (!st.on) continue; const p = P[st.t]; if (!p || p.meta) continue;   // 🧩 meta = 그리지 않는 설정 블록 (한 색 · 면 · 선 · 클리핑)
+  for (const st of steps || []) { if (!st.on) continue; const p = P[st.t]; if (!p) continue;
     if (p.tile) { if (st.v.dx != null && st.t === 'tsq') { PITCH.x = st.v.dx; PITCH.y = st.v.dy; } else if (st.v.a) { PITCH.x = PITCH.y = st.v.a; } else if (st.v.w) { PITCH.x = st.v.w; PITCH.y = st.v.h / 2; } }
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
