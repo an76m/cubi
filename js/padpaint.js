@@ -520,16 +520,17 @@
     function shpDown(p) {                                                       // ✋ 종이 = 손잡이 끌기 · 모양 고르기 · 끌어 옮기기
         { const T = blThr(); if (T && !T.L.lock && Math.hypot(T.bead[0] - p.x, T.bead[1] - p.y) < 16 * ovK()) { histVec(T.L); P.drag = { shp: 1, bl: 1, moved: false }; drawOv(); return; } }   // 🔀 섞기 구슬
         const H = shpCur() && !P.cur.lock ? shpHit(p) : null;
-        if (H) { histVec(P.cur); P.drag = { shp: 1, h: H, p0: p, last: p, moved: false, bz: H.k === 'st' ? { sh: shpCur().sh, i: H.i, B: shpB(shpCur(), H.i) } : null }; if (H.k === 'gr' && H.id[0] === 'p') { P.grPt = +H.id.slice(1); paintProps(); } drawOv(); return; }
+        if (H) { if (P.rTab === 'ly') { P.rTab = 'bk'; paintProps(); } histVec(P.cur); P.drag = { shp: 1, h: H, p0: p, last: p, moved: false, bz: H.k === 'st' ? { sh: shpCur().sh, i: H.i, B: shpB(shpCur(), H.i) } : null }; if (H.k === 'gr' && H.id[0] === 'p') { P.grPt = +H.id.slice(1); paintProps(); } drawOv(); return; }
         if (shpCur() && !P.cur.lock && xfDown(p)) return;   // 🕹 모양 전체 틀 (모서리 = 돌리기 · 변 = 크기 · 🔗)
         const L = P.cur && P.cur.type === 'vec' ? P.cur : null, s = L && L.vis ? [...L.shapes].reverse().find(q => q.sh && hitShape(q, p)) : null;
         if (s && s === P.sel && P.xsel && !L.lock) { histVec(L); P.drag = { shp: 1, whole: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy, ex: 0, ey: 0 }; drawOv(); return; }   // 🕹 틀을 켠 채 모양 안 = 모양 전체 옮기기
         const pi = s ? shpPartAt(s, p) : -1;   // 🧩 누른 자리의 놓기 부품 = 그 단계 GUI · 끌면 그 부품만 (도련 12-21 '같은 모양 안에서 메뉴처럼 각자')
-        if (s && pi >= 0) { if (s !== P.sel) { P.sel = s; paintTools(); } P.xsel = false; P.shpSt = pi; P.shpHd = pi; paintProps();
+        if (s && pi >= 0) { if (s !== P.sel) { P.sel = s; paintTools(); } P.xsel = false; P.shpSt = pi; P.shpHd = pi; P.rTab = 'bk'; paintProps();   // 종이에서 고르면 = 만들기 탭 (💠 모양 · 🔲 패턴 옵션 · 도련 12-24)
             if (!L.lock) { const K = window.ShapeKit; histVec(L); P.drag = { shp: 1, part: pi, q0: K.back(s.sh.steps, pi, shpFromPx(s.sh, [p.x, p.y])), v0: JSON.parse(JSON.stringify(s.sh.steps[pi].v)), p0: p, last: p, moved: false }; }
             drawOv(); return; }
+        if (s) P.rTab = 'bk';   // 종이에서 고르면 = 만들기 탭
         if (s !== P.sel) { P.sel = s || null; P.shpSt = s ? s.sh.steps.length - 1 : -1; P.shpHd = P.shpSt; P.xsel = false; paintProps(); paintTools(); }   // 👆 모양을 누르면 = 그 모양 GUI 바로 (도련 12-21 '모양을 터치하면 그 UI')
-        else if (s && P.shpHd !== P.shpSt) { if (P.shpSt < 0) P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; paintProps(); }
+        else if (s) { if (P.shpSt < 0) P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; paintProps(); }
         if (s && !L.lock) { histVec(L); P.drag = { shp: 1, whole: 1, p0: p, last: p, moved: false, ox0: s.sh.ox, oy0: s.sh.oy, ex: 0, ey: 0 }; }
         drawOv();
     }
