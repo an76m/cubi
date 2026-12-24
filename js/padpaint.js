@@ -283,7 +283,8 @@
     const HSEL = new WeakMap();   // 💠 모양 레이어마다 마지막에 고른 모양 (🔲 패턴 조각으로 · 칸을 옮겨도 기억)
     function shpAdd(t, v) {                                                     // 🧰 부품 = 고른 모양 차례 맨 끝에 (놓기인데 고른 모양이 없으면 = 새 모양)
         const K = window.ShapeKit, p = K && K.P[t]; if (!p) return; const hs = P.cur && P.cur.shp && !P.cur.pat ? [P.sel, HSEL.get(P.cur)].find(q => q && P.cur.shapes.includes(q)) || null : null; const L = shpLayer(); if (!L) return; let s = shpCur();
-        if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 먼저 조각 (💠 모양 · 종이 가득) 이나 무늬 원리를 놓아요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 모양이 있어야 해요)', 2200); return; }
+        if (L.pat && t !== 'use' && !p.prim && (!s || !shpHasPrim(s))) { shpAdd('use', hs && hs.sh && hs.sh.id ? { ref: hs.sh.id } : null); s = shpCur(); }   // 🔲 패턴 = 원본 모양이 조각으로 저절로 (고른 모양 · 누른 메뉴도 바로 · 도련 12-24 · 2107 그대로)
+        if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 💠 모양 레이어를 골라 메뉴를 누르면 패턴이 붙어요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 모양이 있어야 해요)', 2200); return; }
         histVec(L);
         if (!s) { s = shpNew(); if (!s) return; }
         const st = K.newStep(t, s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); if (t === 'use') { const A = shpSrcs(); if (A.length) st.v.ref = (hs && A.includes(hs) ? hs : A[A.length - 1]).sh.id; }   /* 💠 모양 = 막 만든 모양부터 */ if (v) Object.assign(st.v, v); s.sh.steps.push(st); K.fixModes(s.sh.steps); P.shpSt = s.sh.steps.length - 1; P.shpHd = P.shpSt; P.xsel = false;   // 왼쪽 부품을 고르면 = 그 GUI 바로 (도련 12-20)
@@ -299,7 +300,7 @@
         const K = window.ShapeKit; if (!K) { $('ppToolT').innerHTML = '💠 모양'; $('ppTools').innerHTML = ''; $('ppOpt').innerHTML = '<p class="pp-hint">💠 모양 엔진을 불러오지 못했어요</p>'; return; }
         const kit = kitNow(), PT = kit === 'pat';
         $('ppToolT').innerHTML = PT && isG() ? '🔲 패턴 부품<em>조각 → (다르게) → 칸 → 색 차례로 · 셰이더가 그려요</em>' : PT ? '🔲 패턴 부품<em>조각 → (다르게) → 칸 → 색 차례로 쌓아요</em>' : isG() ? '💠 모양 부품<em>셰이더가 그려요 · 누르면 차례 맨 끝에</em>' : '💠 모양 부품<em>누르면 차례 맨 끝에 쌓여요</em>';   // 🗂 서랍 = 다 펼쳐서 테두리로 묶기 (도련 12-20 '다 보였으면 · 그림 도구처럼') · 🔲 패턴 = 서랍 여섯
-        $('ppTools').innerHTML = K.KITS[kit].map(([c, n, , tip]) => { const ps = Object.entries(K.P).filter(([k, p]) => K.kitOf(p, kit) && K.catOf(p, kit) === c), tone = K.CTONE[c];
+        $('ppTools').innerHTML = K.KITS[kit].map(([c, n, , tip]) => { const ps = Object.entries(K.P).filter(([k, p]) => K.kitOf(p, kit) && K.catOf(p, kit) === c && !(PT && k === 'use' && !document.body.classList.contains('pt-on'))), tone = K.CTONE[c];
             return `<div class="pp-shgrp ${tone}" title="${esc(tip)}"><b class="pp-shgt">${n}<em>${ps.length}</em></b><div class="pp-tools pp-shgi">${ps.map(([k, p]) => `<button type="button" data-shp="${k}" title="${esc(p.n + ' · ' + SHP_LV[p.lv])}">${shpIc(p.ic, tone)}<small>${esc(p.n)}</small></button>`).join('')}</div></div>`; }).join('');
         const L = shpLy(P.cur) ? P.cur : null, list = L ? L.shapes.filter(shpOf) : [], sel = shpCur(), nm = PT ? '무늬' : '모양';   // 🗂 이 레이어의 모양 = 왼쪽 아래 그대로 (도련 12-20 '원래 위치에 복원')
         const pl = list.filter(shpHasPrim), link = s => { if (PT || !L) return ''; const k = pl.indexOf(s); if (k < 0 || k >= pl.length - 1) return ''; const B = pl[k + 1], n = B.sh.bln || 0, j = L.shapes.indexOf(B), op = P.blOpen === B.sh;   // 🔀 모양 사이 = 섞기 단추 + 막대 (도련 12-20)
