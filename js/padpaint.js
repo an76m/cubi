@@ -293,7 +293,7 @@
     function impBox() {
         const pat = P.mode !== 'flt', it = pat ? shpSrcs(true).map(s => { const L = P.layers.find(l => l.shapes && l.shapes.includes(s)), A = L ? L.shapes.filter(q => q.sh && shpHasPrim(q)) : [s]; return [s.sh.id, (L ? L.name : '모양') + (A.length > 1 ? ' · 모양 ' + (A.indexOf(s) + 1) : '')]; })
             : P.layers.filter(fxSrcOk).reverse().map(l => [l.id, l.name]);
-        return `<div class="pp-imp"><select data-ppimp aria-label="그림판 레이어 가져오기"><option value="">🗂️ 그림판 레이어 가져오기…</option>${it.map(([v, n]) => `<option value="${esc(String(v))}">${esc(n)}</option>`).join('')}</select>${it.length ? '' : `<small>${pat ? '💠 모양에서 모양을 먼저 만들어요' : '🖌️ 그림 · 곡선 · 모양 레이어에 먼저 그려요'}</small>`}</div>`;
+        return `<div class="pp-imp"><select data-ppimp aria-label="그림판 레이어 가져오기"><option value="">🗂️ 그림판 레이어 가져오기…</option>${it.map(([v, n]) => `<option value="${esc(String(v))}">${esc(n)}</option>`).join('')}</select>${it.length ? '' : `<small>${pat ? '💠 모양에서 모양을 먼저 만들어요' : '🖌️ 그림 · 곡선 · 모양 · 사진 레이어에 먼저 그려요'}</small>`}</div>`;
     }
     function impPick(v) {
         if (!v) return;
@@ -696,7 +696,7 @@
     const gmInv = (m, p) => { const d = m[0] * m[3] - m[1] * m[2] || 1, x = p.x - m[4], y = p.y - m[5]; return Object.assign({}, p, { x: (m[3] * x - m[2] * y) / d, y: (-m[1] * x + m[0] * y) / d }); };
     function gmImg(L, src) { if (!gmOn(L) || !src) return src; const c = L._gc && L._gc.width === P.W && L._gc.height === P.H ? L._gc : (L._gc = mkCv(P.W, P.H)), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, P.W, P.H); x.setTransform(...L.gm); x.drawImage(src, 0, 0, P.W, P.H); x.setTransform(1, 0, 0, 1, 0, 0); return c; }
     const layerImg = L => gmImg(L, layerImg0(L));
-    const fxSrcOk = L => !!L && (L.type === 'px' || (L.type === 'vec' && !L.pat)), fxSrc = L => P.layers.find(l => l.id === L.src && fxSrcOk(l)) || null;   // 🧱 필터 레이어의 소스 = 그림 · 곡선 · 모양 레이어 하나 (고치면 따라 바뀌어요 · 패턴 · 모션 · 필터는 소스가 못 돼요)
+    const fxSrcOk = L => !!L && (L.type === 'px' || L.type === 'photo' || (L.type === 'vec' && !L.pat)), fxSrc = L => P.layers.find(l => l.id === L.src && fxSrcOk(l)) || null;   // 🧱 필터 레이어의 소스 = 그림 · 곡선 · 모양 · 사진 레이어 하나 (고치면 따라 바뀌어요 · 패턴 · 모션 · 필터는 소스가 못 돼요)
     const layerImg0 = L => { if (L.type === 'fx') { const S = fxSrc(L); return S ? layerImg(S) : (L._fe || (L._fe = mkCv(P.W, P.H))); } if (L.type === 'vec') { if (L.dirtyV) vecPaint(L); return L.cache; } return L.cv; };
 
     /* ================= 화면 (작업대 세 칸) ================= */
@@ -1907,9 +1907,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return svgData(`<svg data-gs="${txt}" xmlns="http://www.w3.org/2000/svg" width="${wh[0]}" height="${wh[1]}" viewBox="${vb.map(N).join(' ')}"></svg>`); }
     /* ---- 필터를 쌓을 레이어 ---- */
     const fltL = () => P.mo ? null : P.cur && P.cur.type === 'fx' ? P.cur : P.cur && P.cur.type === 'paper' ? [...P.layers].reverse().find(l => l.type === 'fx' && l.vis) || null : null;   // 필터를 쌓을 레이어 = 고른 필터 레이어 (종이를 골랐으면 맨 위 필터 레이어)
-    function fxMake() {                                                        // 🧱 새 필터 레이어 = 고른 그림 · 곡선 · 모양 레이어 (아니면 맨 위 것) 를 소스로 · 소스는 숨겨요 (같은 그림이 두 번 안 보이게 · 도련 12-23)
+    function fxMake() {                                                        // 🧱 새 필터 레이어 = 고른 그림 · 곡선 · 모양 · 사진 레이어 (아니면 맨 위 것) 를 소스로 · 소스는 숨겨요 (같은 그림이 두 번 안 보이게 · 도련 12-23)
         if (P.cur && (P.cur.pat || P.cur.type === 'mo')) { say(stkNo(), 2600); return null; }
-        const S = fxSrcOk(P.cur) ? P.cur : [...P.layers].reverse().find(l => fxSrcOk(l) && l.vis); if (!S) { say('🖌️ 먼저 그림 · 곡선 · 모양 레이어에 그려 주세요 · 그 그림으로 필터 레이어를 만들어요', 2600); return null; }
+        const S = fxSrcOk(P.cur) ? P.cur : [...P.layers].reverse().find(l => fxSrcOk(l) && l.vis); if (!S) { say('🖌️ 먼저 그림 · 곡선 · 모양 · 사진 레이어에 그려 주세요 · 그 그림으로 필터 레이어를 만들어요', 2600); return null; }
         histSt(); const N = addLayer('fx', lyName('fx'), { src: S.id }, P.layers.indexOf(S) + 1); S.vis = false; P.cur = N; P.sel = null; P.dirty = true; renderAll(); paintLayers(); say(`🧱 '${S.name}' 으로 필터 레이어를 만들었어요 · '${S.name}' 은 숨겼어요`, 2400); return N;
     }
     const fxShowSrc = id => { const S = P.layers.find(l => l.id === id); if (S && !S.vis && !P.layers.some(l => l.type === 'fx' && l.src === id)) S.vis = true; };   // 필터 레이어를 빼거나 소스를 바꾸면 = 숨긴 소스를 다시 보여요 (다른 필터 레이어가 안 쓰면)
@@ -1919,7 +1919,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const FLT_PIC = ['img/flt/1.webp?v=db39f93a1b', 'img/flt/2.webp?v=4a1c2d59d6', 'img/flt/3.webp?v=35322108fe', 'img/flt/4.webp?v=d4c5b8e11b', 'img/flt/5.webp?v=fab9ea213b', 'img/flt/6.webp?v=6b9fdc04b9'];
     /* 🧱 필터 모드 (도련 12-23 '패턴과 모션 사이에 필터 카테고리') = 왼쪽 부품 · 오른쪽 쌓은 차례 · 종이 = 고른 레이어에 바로 입혀진 모습 · 엔진 · 저장 = js/stackfx.js
        - 레이어 값 env = { k, st 쌓은 차례, a, mv, nm, fid } · 바꿀 때마다 새 env (↶ 되돌리기가 그대로 먹어요) · 다 빼면 env 없음 */
-    const stkNo = () => P.cur && (P.cur.pat || P.cur.type === 'mo') ? '🧱 필터는 그림 · 곡선 · 모양 레이어로만 만들어요 (패턴 · 모션은 따로 완성하는 것이라 같이 못 써요)' : fxSrcOk(P.cur) ? `부품을 누르면 '${P.cur.name}' 으로 필터 레이어가 생겨요 (오른쪽 ＋ 필터 로 먼저 만들어도 돼요)` : '🖌️ 먼저 그림 · 곡선 · 모양 레이어에 그려 주세요';
+    const stkNo = () => P.cur && (P.cur.pat || P.cur.type === 'mo') ? '🧱 필터는 그림 · 곡선 · 모양 · 사진 레이어로만 만들어요 (패턴 · 모션은 따로 완성하는 것이라 같이 못 써요)' : fxSrcOk(P.cur) ? `부품을 누르면 '${P.cur.name}' 으로 필터 레이어가 생겨요 (오른쪽 ＋ 필터 로 먼저 만들어도 돼요)` : '🖌️ 먼저 그림 · 곡선 · 모양 · 사진 레이어에 그려 주세요';
     const SF = () => window.StackFx, stkOf = L => L && L.env && L.env.st ? L.env.st : null, sfN = v => Math.round(v * 1000) / 1000;
     function stkPut(L, st) { st = SF().clean(st); if (!st.L.length) delete L.env; else { const o = L.env || {}; L.env = Object.assign({}, EnvFx.DEF, { k: SF().reg(st) || 'stk', st, a: 100, mv: true, nm: o.st ? o.nm || '' : '', fid: o.st ? o.fid : undefined }); } paintLayers(); fltChg(); }
     function stkEdit(fn, keep) { const L = fltL() || (keep ? null : fxMake()); if (!L) return; if (!keep || !P.stkH) histSt(); if (keep) P.stkH = 1; const st = JSON.parse(JSON.stringify(stkOf(L) || { v: 1, L: [] })); fn(st); stkPut(L, st); if (!keep) { paintProps(); stkW(); } else stkW(); }
@@ -2088,7 +2088,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (a === 'grp') { if (P.mo) moShow(false); commitFloat(); penEnd(); P.gsel = null; P.gF = null; P.gpick = P.gpick ? null : (GM_OK(P.cur) ? [P.cur.id] : []); paintLayers(); drawOv(); return; }   // 🔗 묶기 = 레이어 고르기 칸
         commitFloat(); penEnd(); const L = P.cur;
         if (a === 'mo') { histSt(); const N = addLayer('mo', lyName('mo'), { mb: moBoxDef(), mo: '' }); P.cur = N; moStill(N); P.dirty = true; if (P.mo) { moPick(N); paintProps(); return; } renderAll(); paintLayers(); paintProps(); moShow(true); return; }   // 🎬 모션 레이어 = 움직이는 스티커 한 장 (1822)
-        if (a === 'fx') { if (P.mo) moShow(false); if (fxMake()) { if (P.mode !== 'flt') setMode('flt'); else { paintTools(); paintProps(); } } return; }   // 🧱 필터 레이어 = 고른 그림 · 곡선 · 모양 레이어를 소스로
+        if (a === 'fx') { if (P.mo) moShow(false); if (fxMake()) { if (P.mode !== 'flt') setMode('flt'); else { paintTools(); paintProps(); } } return; }   // 🧱 필터 레이어 = 고른 그림 · 곡선 · 모양 · 사진 레이어를 소스로
         if (a === 'shp' || a === 'pat') { if (P.mo) moShow(false); histSt(); const g = isG() || !SLOT.some(q => q[0] === a), m = g ? (a === 'pat' ? 'gpat' : 'gshp') : a; P.cur = addLayer('vec', lyName(m), g ? { [a]: 1, gsh: 1 } : { [a]: 1 }); P.sel = null; P.shpSt = -1; if (P.mode !== m) { P.mode = m; P.tool = 'shp'; modeBtns(); } paintTools(); }   // ⚡ 모드면 = ⚡ 레이어   // 💠 모양 · 🔲 패턴 레이어 = 곡선 레이어 + shp · pat (도련 12-20)
         if (a === 'px' || a === 'vec') { if (P.mo) moShow(false); histSt(); P.cur = addLayer(a, lyName(a)); if (P.mode !== a) { P.mode = a; P.tool = a === 'px' ? 'brush' : 'pen'; modeBtns(); paintTools(); } P.sel = null; }
         if (a === 'dup' && L) { if (L.type === 'paper') { say('🧵 종이는 하나예요'); return; } histSt(); const N = addLayer(L.type, L.name + ' 복사', { shp: L.shp, pat: L.pat, op: L.op, blend: L.blend, aLock: L.aLock, img: L.img, s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, blocks: L.blocks && JSON.parse(JSON.stringify(L.blocks)), pb: L.pb && JSON.parse(JSON.stringify(L.pb)), pa: L.pa && JSON.parse(JSON.stringify(L.pa)), els: L.els && JSON.parse(JSON.stringify(L.els)), box: L.box && Object.assign({}, L.box), text: L.text, mo: L.mo, mb: L.mb && Object.assign({}, L.mb, { x: L.mb.x + .03, y: L.mb.y + .03 }), src: L.src, env: L.env && Object.assign({}, L.env), gm: L.gm ? L.gm.slice() : null, grp: L.grp || 0 }); if (L.type === 'mo') moStill(N); if (L.type === 'vec') { N.shapes = JSON.parse(JSON.stringify(L.shapes)); if (L.paints) { N.paints = JSON.parse(JSON.stringify(L.paints)); N.loose = (L.loose || []).slice(); } } else if (L.type !== 'css') N.cv.getContext('2d').drawImage(L.cv, 0, 0); P.cur = N; }
