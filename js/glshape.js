@@ -259,9 +259,10 @@ function items(g, sh) { const K = window.ShapeKit, L = []; PCTX.c = ctxOf(sh);
   const FF = it => { if (!it.F) { it.F = chain(g, it.steps, { one: sh.one }); it.colf = g.colf; } return it.F; }, U = A => A.map(FF).filter(Boolean).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null);
   sh.steps.forEach((st, i) => { if (!st.on) return; const p = K && K.P[st.t]; if (!p) return;
     if (st.t === 'mix') { const v = st.v, A = L.find(it => it.id === v.a); if (!A) return; const Bs = v.b === 'all' ? L.filter(it => it !== A && !it.mu) : L.filter(it => it.id === v.b && it !== A); if (!Bs.length) return;
-      const fa = FF(A), fb = U(Bs); if (!fa || !fb) return; const k = g.u(Math.max(0, v.k || 0)), keep = v.keep || 'all', vis = v.vis !== 0, blob = keep === 'all' && vis && v.k > 0 && !A.mu && !Bs.some(b => b.mu);
+      const nx = sh.steps.slice(i + 1).find(q => q.on), so = nx && nx.t === 'soft' ? nx.v : { k: 0 };   // 🫧 바로 밑 말랑 블록 = 이 섞기 경계
+      const fa = FF(A), fb = U(Bs); if (!fa || !fb) return; const k = g.u(Math.max(0, so.k || 0)), keep = v.keep || 'all', vis = v.vis !== 0, blob = keep === 'all' && vis && so.k > 0 && !A.mu && !Bs.some(b => b.mu);
       const sm = `float h=max(${k}-abs(a-b),0.)/max(${k},1e-4);`, F = blob ? g.fn(`float a=${fa}(p),b=${fb}(p);${sm}return min(a,b)-h*h*${k}*.25;`) : keep === 'all' ? fa : g.fn(`float a=${fa}(p),b=${keep === 'in' ? '' : '-'}${fb}(p);${sm}return max(a,b)+h*h*${k}*.25;`);
-      const N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu }; if (blob) N.parts = [A, ...Bs].map(it => ({ F: it.F, col: it.col })), N.mc = v.mc;
+      const N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu }; if (blob) N.parts = [A, ...Bs].map(it => ({ F: it.F, col: it.col })), N.mc = so.mc;
       [A, ...(blob || !vis ? Bs : [])].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (p.meta) return;
     if (PRIM.has(st.t) || PATP.has(st.t)) { if (p.cat === '무늬' && st.v.c) L.push({ id: st.id || 'i' + i, steps: [{ t: 'fill', on: true, v: { m: 0 } }, Object.assign({}, st, { v: Object.assign({}, st.v, { mode: '∩ 겹친 곳' }) })], col: st.v.c, mu: 1 }); else L.push({ id: st.id || 'i' + i, steps: [st], col: st.v.col || sh.c }); return; }
