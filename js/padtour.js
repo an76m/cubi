@@ -67,7 +67,7 @@
        걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선] · 값이 처음 값과 같으면 안 바꿔요 */
     const MV = (lo, hi, w = 1, n = 1) => ({ k: 'mv', w, n, lo, hi });
     const GLOW = (r, c, k = 1) => [['put', { k: 2 }, null, '📦 지금 층을 칸 다에 담아요'], ['bigblur', { r: r * .9 }, null, '🌫️ 크게 흐리기 = 빛이 번져요'], ['tint', { c, k: 1 }, null, '🖍 빛 색'], ['opac', { k: Math.min(1, k * .8) }], ['pjoin', { k: 2, w: 5 }, null, '➕ 담아 둔 칸을 위에 = 빛 번짐 완성']];
-    const FXR = [   /* 🧱 필터 예시 = 레이어 줄 여러 개 (도련 12-24 '그림 앞 · 뒤는 레이어 칸에서') : rows 차례대로 만들어요 · back = 원본 뒤 · op 투명도 · bl 섞는 법 · hide 원본 숨기기 */
+    const FXR = [   /* 🧱 필터 예시 = 레이어 줄 여러 개 (도련 12-24 '그림 앞 · 뒤는 레이어 칸에서') : rows 차례대로 만들어요 · back = 그리는 곳 뒤 · op 투명도 · bl 섞는 법 · hide 원본 숨기기 */
         { k: 'ice', e: '🧊', n: '얼음판 반사', d: '얼음판 · 비친 그림 (원본 뒤) · 얼음 금 (원본 앞) · 줄 3개', src: ['#ff8fb8', 'heart', { r: 80 }], rows: [
             { back: 1, say: '🧱 줄 하나 = 얼음판 (원본 뒤)', st: [['solid', { c: '#cfe6fa' }, null, '🟪 얼음판 색'], ['oval', { x: .5, y: .86, rx: .46, ry: .2, s: .6 }], ['opac', { k: .8 }]] },
             { back: 1, say: '🧱 줄 둘 = 비친 그림 (원본 뒤)', st: [['flip', { h: .7 }, null, '🔃 아래로 뒤집어 비춰요'], ['nwarp', { z: 8, k: .006 }, null, '🫠 살짝 일렁'], ['tint', { c: '#cfe8ff', k: .4 }, null, '🖍 얼음빛'], ['oval', { x: .5, y: .86, rx: .38, ry: .2, s: .55 }, null, '⬭ 얼음판 안만'], ['opac', { k: .75 }]] },
@@ -102,7 +102,7 @@
                     if (a.w) out.push({ c: `#ppProp [data-sfw="${i}:${k}:${a.w}"]`, say: '' });
                     out.push({ v: `#ppProp [data-sfv="${i}:${k}:lo"]`, val: a.lo, say: '' }, { v: `#ppProp [data-sfv="${i}:${k}:hi"]`, val: a.hi, say: '' });
                     if (a.k === 'mv' && a.n > 1) out.push({ v: `#ppProp [data-sfv="${i}:${k}:n"]`, val: a.n, say: '' }); } }); });
-            if (W.back) out.push({ c: '#ppLy .pp-fxr.on [data-a="side"]', say: '⇅ 원본 뒤로 = 그림 뒤에' }); if (W.op) out.push({ v: '#ppProp2 input[data-pk="lop"]', val: W.op, say: '' }); if (W.bl) out.push({ c: `#ppProp2 [data-bl="${W.bl}"]`, say: '' }); if (W.hide) out.push({ c: HOST + ' .eye', say: '👁 원본은 숨겨요 (지지직만 보여요)' }); });
+            if (W.back) out.push({ c: '#ppProp2 [data-pos="back"]', say: '그리는 곳 = 뒤 (원본 뒤에 깔려요)' }); if (W.op) out.push({ v: '#ppProp2 input[data-pk="lop"]', val: W.op, say: '' }); if (W.bl) out.push({ c: `#ppProp2 [data-bl="${W.bl}"]`, say: '' }); if (W.hide) out.push({ c: HOST + ' .eye', say: '👁 원본은 숨겨요 (지지직만 보여요)' }); });
         out.push({ say: '완성! 오른쪽 👁 로 부품을 하나씩 꺼 보면 원리가 보여요' });
         return out;
     }

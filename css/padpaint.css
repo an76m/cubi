@@ -66,8 +66,9 @@
 .pp-layers { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 300px; flex: none; }
 .pp-ly { display: grid; grid-template-columns: 22px 42px 1fr 22px; align-items: center; gap: 6px; padding: 4px 6px; border: 2px solid #f1d3dd; border-radius: 12px; background: #fff; font-size: 12px; cursor: pointer; }
 .pp-ly.on { border-color: #e88fb0; background: #fff1f6; }
-.pp-ly.pp-fxr { grid-template-columns: 22px 1fr auto; margin: 0 0 6px 26px; padding: 3px 6px; border-style: dashed; background: #fff6f9; }
-.pp-ly.pp-fxr .pp-fxs { display: inline; font-size: 10.5px; color: #b07a90; margin-left: 6px; }
+.pp-ly.pp-fxr { position: relative; grid-template-columns: 22px 1fr auto; margin: 0 0 6px 30px; padding: 3px 6px; border-style: dashed; background: #fff6f9; }
+.pp-ly.pp-fxr .pp-fxs { display: inline; font-size: 10.5px; color: #b4537a; background: #fde3ee; border-radius: 8px; padding: 1px 6px; margin-left: 6px; }
+.pp-ly.pp-fxr .pp-fxb { position: absolute; left: -22px; top: 50%; transform: translateY(-60%); color: #d4537e; font-size: 16px; pointer-events: none; }
 .pp-ly.pp-fxr.pt { border-color: #f3d9a8; background: #fffaf0; }
 .pp-ly.pp-fxr.on { border-style: solid; border-color: #e88fb0; background: #fff1f6; }
 .pp-ly.pp-fxr.pt.on { border-color: #e9b95f; }
