@@ -285,11 +285,11 @@ const fitGap = (g, span, on) => on === '종이에 딱 맞게' ? span / Math.max(
 const TSEL = [['alt', '번갈아', ALT], ['fit', '간격', ['자유', '종이에 딱 맞게']]];
 Object.assign(P, {
   /* 💠 모양 = 모양에서 만든 모양을 조각으로 (CTX.src = 그림판이 넣어요 · ref = 모양 id · 없으면 동그라미 · 도련 12-21 '패턴은 패턴만') */
-  use: { cat: '조각', kit: 'pat', lv: '초', n: '모양', ic: 'M12 3l8 9-8 9-8-9z', m: '💠 모양에서 만든 모양을 가져와 조각으로 · 모양을 고치면 패턴도 같이 바뀌어요', prim: 1, f: [...POS, ['s', '크기', 10, 300, 1, '%'], ['a', '돌리기', -180, 180, 1, '°']], d: { ref: '', x: 0, y: 0, s: 100, a: 0 },
+  use: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '모양', ic: 'M12 3l8 9-8 9-8-9z', m: '💠 모양에서 만든 모양을 가져와 조각으로 · 모양을 고치면 패턴도 같이 바뀌어요', prim: 1, f: [...POS, ['s', '크기', 10, 300, 1, '%'], ['a', '돌리기', -180, 180, 1, '°']], d: { ref: '', x: 0, y: 0, s: 100, a: 0 },
     fn: v => { const sh = CTX.src && CTX.src(v.ref), G = (sh && compile(sh.steps)) || ((x, y) => len(x, y) - 15), k = v.s / 100, a = v.a * D2R, c = Math.cos(a), n = Math.sin(a), sx = (sh && sh.sx) || 1, sy = (sh && sh.sy) || 1, r = ((sh && sh.r) || 0) * D2R, c2 = Math.cos(r), n2 = Math.sin(r), m = Math.min(sx, sy) * k;
       return (x, y) => { const X0 = (x - v.x) / k, Y0 = (y - v.y) / k, X1 = X0 * c + Y0 * n, Y1 = -X0 * n + Y0 * c; return G((X1 * c2 + Y1 * n2) / sx, (-X1 * n2 + Y1 * c2) / sy) * m; }; },
     hd: v => [hC(v)] },
-  fill: { cat: '조각', kit: 'pat', lv: '초', n: '종이 가득', ic: 'M4 4h16v16H4z M4 9h16 M4 14h16 M9 4v16 M14 4v16', m: '종이 전체 = 바탕 한 장 · 그 위에 무늬로 자르기 (줄무늬 · 체크 · 보로노이 …)', prim: 1, f: [['m', '가장자리 띄우기', 0, 60, 1]], d: { m: 0 },
+  fill: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '종이 가득', ic: 'M4 4h16v16H4z M4 9h16 M4 14h16 M9 4v16 M14 4v16', m: '종이 전체 = 바탕 한 장 · 그 위에 무늬로 자르기 (줄무늬 · 체크 · 보로노이 …)', prim: 1, f: [['m', '가장자리 띄우기', 0, 60, 1]], d: { m: 0 },
     fn: v => (x, y) => Math.max(CTX.x0 + v.m - x, x - CTX.x1 + v.m, CTX.y0 + v.m - y, y - CTX.y1 + v.m) },
   /* 🔲 칸 */
   tsq: { cat: '칸', kit: 'pat', tile: 1, lv: '초', n: '네모 칸', ic: 'M4 4h16v16H4z M12 4v16 M4 12h16', m: '바둑판 칸 (x mod 가로, y mod 세로) · 줄마다 밀면 벽돌', sel: TSEL, f: [['dx', '가로 간격', 6, 200, 1], ['dy', '세로 간격', 6, 200, 1], ['sk', '줄마다 밀기', 0, 1, .05], ['altA', '돌리는 각', -180, 180, 15, '°']], d: { alt: '그대로', fit: '자유', dx: 50, dy: 50, sk: 0, altA: 90 },

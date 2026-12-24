@@ -606,7 +606,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfmy span { display: flex; gap: 4px; } .pp-sfmy span > button:first-child { flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; }
 .pp-sfmy img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
 .pp-sfs { border: 2px solid #f1e3e8; border-left: 5px solid var(--c); border-radius: 11px; padding: 6px 8px; margin-bottom: 6px; background: #fff; display: flex; flex-direction: column; gap: 5px; }
-.pp-sfs.src { margin-top: 10px; } .pp-sfs.mx { background: #effaf4; } .pp-sfs.off { opacity: .45; }
+.pp-sfs.src { margin-top: 10px; } .pp-sfs.off { opacity: .45; }
 .pp-sfs .h { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #6b4438; }
 .pp-sfs .h i { font-style: normal; margin-right: 5px; }
 .pp-sfs .h button { border: 0; background: none; cursor: pointer; font-size: 13px; padding: 1px 4px; color: #8a6a74; }
