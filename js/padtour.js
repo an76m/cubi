@@ -102,7 +102,8 @@
                     if (a.w) out.push({ c: `#ppProp [data-sfw="${i}:${k}:${a.w}"]`, say: '' });
                     out.push({ v: `#ppProp [data-sfv="${i}:${k}:lo"]`, val: a.lo, say: '' }, { v: `#ppProp [data-sfv="${i}:${k}:hi"]`, val: a.hi, say: '' });
                     if (a.k === 'mv' && a.n > 1) out.push({ v: `#ppProp [data-sfv="${i}:${k}:n"]`, val: a.n, say: '' }); } }); });
-            if (W.back) out.push({ c: '#ppProp2 [data-pos="back"]', say: '그리는 곳 = 뒤 (원본 뒤에 깔려요)' }); if (W.op) out.push({ v: '#ppProp2 input[data-pk="lop"]', val: W.op, say: '' }); if (W.bl) out.push({ c: `#ppProp2 [data-bl="${W.bl}"]`, say: '' }); if (W.hide) out.push({ c: HOST + ' .eye', say: '👁 원본은 숨겨요 (지지직만 보여요)' }); });
+            if (W.back || W.op || W.bl) out.push({ c: () => document.querySelector('#ppLy .pp-lyset') ? null : document.querySelector('#ppLy .pp-ly.on [data-a="set"]'), opt: 1, say: '⚙ 레이어 설정을 펼쳐요' });   // ⚙ 레이어 설정 = 그 줄 밑 (12-24)
+            if (W.back) out.push({ c: '#ppLy .pp-lyset [data-pos="back"]', say: '그리는 곳 = 뒤 (원본 뒤에 깔려요)' }); if (W.op) out.push({ v: '#ppLy .pp-lyset input[data-pk="lop"]', val: W.op, say: '' }); if (W.bl) out.push({ c: `#ppLy .pp-lyset [data-bl="${W.bl}"]`, say: '' }); if (W.hide) out.push({ c: HOST + ' .eye', say: '👁 원본은 숨겨요 (지지직만 보여요)' }); });
         out.push({ say: '완성! 오른쪽 👁 로 부품을 하나씩 꺼 보면 원리가 보여요' });
         return out;
     }
