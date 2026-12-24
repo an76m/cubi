@@ -721,7 +721,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppOpt').oninput = $('ppOpt').onclick = e => P.mode === 'flt' ? stkTool(e) : isShp() ? shpOpt(e) : onOpt(e);
         o.C.querySelector('.pp-view').onclick = e => { const b = e.target.closest('[data-v]'); if (b) onView(b.dataset.v); };
         o.R.querySelector('.pp-lyb').parentElement.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) layerAct(b.dataset.l); });
-        $('ppRTab').onclick = e => { const b = e.target.closest('[data-rt]'); if (!b) return; P.rTab = b.dataset.rt; paintProps(); };   // 🧩 블록 모드 = 오른쪽 탭 (도련 11-18 · 레이어 | 블록)
+        $('ppRTab').onclick = e => { const b = e.target.closest('[data-rt]'); if (!b) return; P.rTab = b.dataset.rt; paintProps(); };   // 오른쪽 탭 (🗂️ 레이어 | 💠 모양 · 🔲 패턴 · 🧱 필터)
         rszWire();
         const moFlush = () => { if (P.mo && P.moL && window.moApp && moApp.get) { const v = moApp.get(); if (P.moL.pending) { if (moApp.onSave) moApp.onSave(v); } else if (v !== P.moL.mo) { P.moL.mo = v; P.dirty = true; } } };   // 🎬 모션 칸에서도 이 단추 그대로 · 고치던 모션을 레이어에 담고 (1823)
         $('ppGo').onclick = () => { moFlush(); save(); }; 
@@ -827,7 +827,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const L = [...P.layers].reverse().find(l => l.type === want);
             if (L) P.cur = L; else say(m === 'shp' ? '💠 왼쪽 ● 놓기 부품을 누르면 곡선 레이어에 모양이 생겨요' : want === 'vec' ? '✒️ 그리면 곡선 레이어가 생겨요' : want === 'css' ? '🧩 왼쪽 기능을 누르면 CSS 레이어가 생겨요' : want === 'svg' ? '🌀 왼쪽에서 모양을 넣으면 SVG 레이어가 생겨요' : '🖌️ 그리면 그림 레이어가 생겨요');   // 미리 만들지 않아요 (도련 12-15)
         }
-        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (m === 'css' || m === 'svg') P.rTab = 'bk';
+        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (shpM(m) || m === 'flt') P.rTab = 'bk';
         modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); fltKnobs();
     }
     const lyName = t => t === 'gshp' ? '💠모양 ' + (P.layers.filter(l => l.gsh && l.shp).length + 1) : t === 'gpat' ? '🔲패턴 ' + (P.layers.filter(l => l.gsh && l.pat).length + 1) : t === 'fx' ? '필터 ' + (P.layers.filter(l => l.type === 'fx').length + 1) : t === 'pat' ? '패턴 ' + (P.layers.filter(l => l.pat && !l.gsh).length + 1) : t === 'shp' ? '모양 ' + (P.layers.filter(l => l.shp && !l.gsh).length + 1) : t === 'mo' ? '모션 ' + (P.layers.filter(l => l.type === 'mo').length + 1) : t === 'svg' ? 'SVG ' + (P.layers.filter(l => l.type === 'svg').length + 1) : t === 'px' ? '그림 ' + (P.layers.filter(l => l.type === 'px').length + 1) : t === 'css' ? 'CSS ' + (P.layers.filter(l => l.type === 'css').length + 1) : '곡선 ' + (P.layers.filter(l => l.type === 'vec' && !l.shp && !l.pat).length + 1);
@@ -2089,26 +2089,27 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ---------- 오른쪽 아래 : 고른 것 설정 ---------- */
     const chip = (k, v, n, on) => `<button type="button" data-${k}="${v}" class="${on ? 'on' : ''}">${n}</button>`;
-    function rTab() {                                                          // 🗂️ 오른쪽 카테고리 (도련 12-15) : 그림 · 곡선 = 🗂️ 레이어 한 칸 (탭 없음) · CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG (모션 = 모션 칸 위 막대에 🗂️ 레이어 · 그리기 · 입히기 · 움직이기) · 돌려주는 값 = 지금 🧩 · 🌀 칸을 보여요?
-        const R = P.o && P.o.R, blk = false; if (!R) return false;
-        if (!blk) P.rTab = 'all'; else if (P.rTab !== 'ly') P.rTab = 'bk';
-        const bk = blk && P.rTab === 'bk', shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp && !bk;
-        R.dataset.rt = P.rTab; R.classList.remove('pp-tabon', 'pp-tab-bk'); R.classList.toggle('pp-rt-tabs', blk); R.classList.toggle('pp-rt-bk', bk);
+    function rTab() {                                                          // 🗂️ 오른쪽 카테고리 : 그림 · 곡선 = 탭 없음 · 💠 모양 · 🔲 패턴 · 🧱 필터 = 🗂️ 레이어 | 만들기 (도련 12-24 '모션처럼 카테고리') · 🎬 모션 = 모션 칸 위 막대 · 돌려주는 값 = 만들기 탭이 열렸나
+        const R = P.o && P.o.R; if (!R) return false;
+        const mk = !!P.shpPanel || (P.mode === 'flt' && !P.mo); if (!mk) P.rTab = 'all'; else if (P.rTab !== 'ly') P.rTab = 'bk';
+        const bk = mk && P.rTab === 'bk', ly = mk && P.rTab === 'ly', shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp;
+        R.dataset.rt = P.rTab; R.classList.remove('pp-tabon', 'pp-tab-bk'); R.classList.toggle('pp-rt-tabs', mk); R.classList.toggle('pp-rt-bk', bk); R.classList.toggle('pp-rt-ly', ly);
         const c = R.querySelector('#ppCutC'); if (c) c.style.display = cut ? '' : 'none';
-        const T = $('ppRTab'); if (T) T.innerHTML = blk ? [['ly', '🗂️ 레이어'], ['bk', P.cur.type === 'svg' ? '🌀 SVG' : '🧩 CSS']].map(([k, n]) => `<button type="button" data-rt="${k}" role="tab" class="${P.rTab === k ? 'on' : ''}">${n}</button>`).join('') : '';
+        const nm = P.mode === 'flt' ? '🧱 필터' : kitNow() === 'pat' ? '🔲 패턴' : '💠 모양';
+        const T = $('ppRTab'); if (T) T.innerHTML = mk ? [['ly', '🗂️ 레이어'], ['bk', nm]].map(([k, n]) => `<button type="button" data-rt="${k}" role="tab" class="${P.rTab === k ? 'on' : ''}">${n}</button>`).join('') : '';
         return bk;
     }
     window.ppTabOf = el => {                                                   // 🎓 예시 · 시험 : 숨은 카테고리 칸이면 그 카테고리를 열어요
         if (!el || !P.o) return false;
         if (P.rTab === 'bk' && el.closest && el.closest('.pp-lysec, #ppProp2C, #ppCutC') && P.o.R.contains(el)) { P.rTab = 'ly'; paintProps(); return true; }
+        if (P.rTab === 'ly' && el.closest && el.closest('#ppPropC') && P.o.R.contains(el)) { P.rTab = 'bk'; paintProps(); return true; }
         if (el.closest && el.closest('#moRoot #moLyHost') && window.moApp && moApp.lyTab && !moApp.lyTab()) { moApp.lyTab(true); return true; }
         return false;
     };
     function paintProps() {
-        const bk = rTab(), B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; $('ppProp2C').hidden = true; }
-        P.shpPanel = isShp() && !P.mo && shpLy(P.cur) && !!shpCur();   // 💠 모양을 고른 때만 쌓은 차례 · 종이 · 다른 레이어를 고르면 그 레이어 칸 (도련 12-21)
-        if (P.shpPanel) { rTab(); shpProps(); propsBody(document.createElement('div'), document.createElement('h4')); return; }   // ✂️ 칼선 칸도 같이 (레이어 칸 글은 버려요)
-        if (P.mode === 'flt' && !P.mo) { stkProps(); $('ppCut').innerHTML = ''; return; }
+        const B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; $('ppProp2C').hidden = true; }
+        P.shpPanel = isShp() && !P.mo && shpLy(P.cur) && !!shpCur(); rTab();   // 💠 모양을 고른 때 = 오른쪽 탭 (🗂️ 레이어 | 💠 모양) · 다른 레이어를 고르면 탭 없이 그 레이어 칸
+        if (P.shpPanel || (P.mode === 'flt' && !P.mo)) { if (P.shpPanel) shpProps(); else stkProps(); if (B2) { $('ppProp2C').hidden = false; propsBody(B2, T2); } return; }   // 만들기 탭 = 쌓은 차례 · 🗂️ 레이어 탭 = 레이어 · 고른 레이어 · 칼선
         propsBody($('ppProp'), $('ppPropT'));
     }
     function propsBody(box, T) {                                               // 🎚 고른 레이어 · 고른 모양 설정 + ✂️ 칼선 · 완성

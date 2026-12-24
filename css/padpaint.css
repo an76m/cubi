@@ -401,6 +401,7 @@ html #moRoot.app #moLyHost h4 em { margin-left: auto; font-family: inherit; font
 #tbWs.tb-paint .pp-rt-tabs .pp-rtab button { flex: 1; min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; cursor: pointer; }
 #tbWs.tb-paint .pp-rt-tabs .pp-rtab button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
 #tbWs.tb-paint .pp-rt-bk .pp-rbox > :is(.pp-lysec, #ppProp2C, #ppCutC) { display: none !important; }
+#tbWs.tb-paint .pp-rt-ly .pp-rbox > #ppPropC { display: none !important; }   /* 🗂️ 레이어 탭 = 쌓은 차례 숨김 (도련 12-24) */
 /* 🎬 모션 = 🗂️ 레이어 · 그리기 · 입히기 · 움직이기 (그림판 레이어 칸이 #moLyHost 로 와요) */
 html #moRoot.app:not(.mo-lytab) #moLyHost { display: none; }
 html #moRoot.app.mo-lytab #right { display: none !important; }
