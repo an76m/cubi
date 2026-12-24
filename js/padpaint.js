@@ -901,7 +901,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         else if (shpM(m)) { const H = P.cur && P.cur.pat ? fxHost(P.cur) : null; if (H && shpLy(H)) P.cur = H; }   // 안 맞으면 부품을 누를 때 새로 (lyAuto)
         else if (m === 'flt') { if (!fltL()) say(stkNo(), 2600); }
         else if (!P.cur || P.cur.type !== want) { const H = fxHost(P.cur); if (H && H.type === want) P.cur = H; }   // 안 맞으면 그릴 때 새로 (lyAuto)
-        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (shpM(m) || m === 'flt') P.rTab = 'bk';
+        P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false;
         modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); fltKnobs();
     }
     const lyName = t => t === 'gshp' ? '💠모양 ' + (P.layers.filter(l => l.gsh && l.shp).length + 1) : t === 'gpat' ? '🔲패턴 ' + (P.layers.filter(l => l.gsh && l.pat).length + 1) : t === 'fx' ? '필터 ' + (P.layers.filter(l => l.type === 'fx').length + 1) : t === 'pat' ? '패턴 ' + (P.layers.filter(l => l.pat && !l.gsh).length + 1) : t === 'shp' ? '모양 ' + (P.layers.filter(l => l.shp && !l.gsh).length + 1) : t === 'mo' ? '모션 ' + (P.layers.filter(l => l.type === 'mo').length + 1) : t === 'svg' ? 'SVG ' + (P.layers.filter(l => l.type === 'svg').length + 1) : t === 'px' ? '그림 ' + (P.layers.filter(l => l.type === 'px').length + 1) : t === 'css' ? 'CSS ' + (P.layers.filter(l => l.type === 'css').length + 1) : '곡선 ' + (P.layers.filter(l => l.type === 'vec' && !l.shp && !l.pat).length + 1);
@@ -2194,7 +2194,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const chip = (k, v, n, on) => `<button type="button" data-${k}="${v}" class="${on ? 'on' : ''}">${n}</button>`;
     function rTab() {                                                          // 🗂️ 오른쪽 카테고리 : 그림 · 곡선 = 탭 없음 · 💠 모양 · 🔲 패턴 · 🧱 필터 = 🗂️ 레이어 | 만들기 (도련 12-24 '모션처럼 카테고리') · 🎬 모션 = 모션 칸 위 막대 · 돌려주는 값 = 만들기 탭이 열렸나
         const R = P.o && P.o.R; if (!R) return false;
-        const mk = !!P.shpPanel || (P.mode === 'flt' && !P.mo); if (!mk) P.rTab = 'all'; else if (P.rTab !== 'ly') P.rTab = 'bk';
+        const mk = !!P.shpPanel || (P.mode === 'flt' && !P.mo); if (!mk) P.rTab = 'all'; else if (P.rTab === 'all') P.rTab = 'ly'; else if (P.rTab !== 'ly') P.rTab = 'bk';   // 만들기 · 모드 바꾸기 = 레이어 탭 그대로 (메뉴 탭은 종이 · GUI 를 누를 때만 · 도련 12-24)
         const bk = mk && P.rTab === 'bk', ly = mk && P.rTab === 'ly', shp = P.mode === 'vec' && P.sel && P.cur && P.cur.shapes && P.cur.shapes.includes(P.sel), cut = !!P.cur && P.cur.type !== 'paper' && !shp;
         R.dataset.rt = P.rTab; R.classList.remove('pp-tabon', 'pp-tab-bk'); R.classList.toggle('pp-rt-tabs', mk); R.classList.toggle('pp-rt-bk', bk); R.classList.toggle('pp-rt-ly', ly);
         const c = R.querySelector('#ppCutC'); if (c) c.style.display = cut ? '' : 'none';
@@ -2202,6 +2202,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const T = $('ppRTab'); if (T) T.innerHTML = mk ? [['ly', '🗂️ 레이어'], ['bk', nm]].map(([k, n]) => `<button type="button" data-rt="${k}" role="tab" class="${P.rTab === k ? 'on' : ''}">${n}</button>`).join('') : '';
         return bk;
     }
+    window.ppTabBtn = el => {                                                  // 🎓 예시 : 숨은 탭 칸이면 = 그 탭 단추 (예시가 탭을 눌러서 열어요 · 도련 12-24)
+        if (!el || !P.o || !el.closest || !P.o.R.contains(el)) return null; const T = $('ppRTab'); if (!T) return null;
+        if (P.rTab === 'bk' && el.closest('.pp-lysec, #ppProp2C, #ppCutC')) return T.querySelector('[data-rt="ly"]');
+        if (P.rTab === 'ly' && el.closest('#ppPropC')) return T.querySelector('[data-rt="bk"]');
+        return null;
+    };
     window.ppTabOf = el => {                                                   // 🎓 예시 · 시험 : 숨은 카테고리 칸이면 그 카테고리를 열어요
         if (!el || !P.o) return false;
         if (P.rTab === 'bk' && el.closest && el.closest('.pp-lysec, #ppProp2C, #ppCutC') && P.o.R.contains(el)) { P.rTab = 'ly'; paintProps(); return true; }
