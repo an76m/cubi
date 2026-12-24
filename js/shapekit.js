@@ -486,6 +486,16 @@ Object.assign(P, {
         for (let i = i0 - 1; i <= i0 + 1; i++) { const d = len(x - (i * 2 * r + sh), y - cy); if (d <= r && (!best || d < best[0])) best = [d, i]; } if (best) { SCW = [best[1], j]; return v.g / 2 - (r - best[0]); } } return 1; },
     cf: v => (w, x, y, n) => { const i = SCW[0], j = SCW[1]; return (((i + j * 2) % n) + n) % n; } },
 });
+/* ✨ 꾸미기 (도련 12-25 '기능을 하나씩 · 짝끼리 붙여서') = 그리지 않는 블록 (meta) · 값은 블록에 · 그림판 lookSync 가 모양 칠 (sh.fl · gr · pg …) 로 옮겨요 · 늘 쌓은 차례 맨 밑 */
+Object.assign(P, {
+  kline: { cat: '꾸미기', meta: 1, lv: '초', n: '면 · 선', ic: 'M4 20l4-1 11-11-3-3L5 16z M14 6l3 3', m: '모양 둘레를 따라 선 (선만 · 면 + 선) · 두께 · 색', sel: [['fl', '어떻게', ['선', '면 + 선']]], f: [['lw', '선 두께', .5, 20, .5]], d: { fl: '면 + 선', lw: 2, lc: '' } },
+  kgrad: { cat: '꾸미기', meta: 1, lv: '초', n: '그라데이션', ic: 'M4 4h16v16H4z M4 20L20 4', m: '모양 색 → 끝 색 (선형 · 원형 · 자유 점) · 종이 위 손잡이', f: [], d: { g: null } },
+  kgrain: { cat: '꾸미기', meta: 1, lv: '초', n: '알갱이', ic: 'M6 6h.1 M12 8h.1 M17 6h.1 M8 13h.1 M15 12h.1 M6 18h.1 M12 17h.1 M18 18h.1', m: '칠을 모래처럼', f: [['a', '알갱이', 0, 1, .05]], d: { a: .5 } },
+  kspark: { cat: '꾸미기', meta: 1, lv: '초', n: '반짝이', ic: 'M12 3v6 M12 15v6 M3 12h6 M15 12h6', m: '흰 반짝이 점', f: [['a', '반짝이', 0, 1, .05]], d: { a: .5 } },
+  kop: { cat: '꾸미기', meta: 1, lv: '초', n: '투명도', ic: 'M12 4a8 8 0 110 16 8 8 0 010-16z M12 4v16', m: '비치게', f: [['a', '투명도', .1, 1, .05]], d: { a: .7 } },
+  kgloss: { cat: '꾸미기', meta: 1, lv: '초', n: '광택', ic: 'M8 7a6 6 0 016-2', m: '위쪽 흰 빛', f: [['a', '광택', 0, 30, 1]], d: { a: 10 } },
+  kshadow: { cat: '꾸미기', meta: 1, lv: '초', n: '그림자', ic: 'M10 4a6 6 0 110 12 6 6 0 010-12z M14 20a6 6 0 006-6', m: '모양 그림자 · 거리 · 방향 (종이 위 점을 끌어도 돼요)', f: [['d', '거리', 0, 30, 1], ['a', '방향', 0, 360, 5, '°']], d: { d: 10, a: 45 } },
+});
 /* 서랍 · 모양 / 패턴 어디에 (kit = 'shp' 모양 · 'pat' 패턴 · 겹치는 부품 없음 · 도련 12-21) */
 ['voronoi', 'delaunay', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; }); P.stripes.kit = 'pat';   // ║ 줄무늬 = 패턴만 (도련 12-21 '모양은 모양만 · 패턴은 패턴만')
 P.spiro.kit = P.walk.kit = 'shp'; P.spiro.cat = P.walk.cat = '놓기';   // 🌀 스파이로 · 랜덤 워크 = 모양 하나라 💠 모양으로 (12-21)
@@ -502,16 +512,17 @@ const KITS = {
     ['다르게', '조각마다 다르게', 'M5 15a3 3 0 106 0 3 3 0 10-6 0 M13 9a5 5 0 1010 0 5 5 0 10-10 0', '칸보다 앞에 쌓으면 칸마다 크기 · 돌기 · 자리를 다르게 · 듬성듬성'],
     ['색', '색', 'M4 4h8v8H4z M12 12h8v8h-8z', '칸마다 다른 색 · 블록 안 🎨 색 차례 (2 ~ 6 가지) 대로 · 무작위 · 띠 · 동심원'],
     ['무늬', '무늬 원리', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '모양 안을 무늬로 채워요 · 줄무늬 · 하프톤 · 모아레 · 헤링본 · 펜로즈 · 이슬람 별 · 반응확산 · 미로 · 보로노이 …'],
-    ['마무리', '마무리', 'M3 3h18v18H3z M7 7h10v10H7z', '테두리 띠 · 틀 안에만 · 바느질 선']]
+    ['마무리', '마무리', 'M3 3h18v18H3z M7 7h10v10H7z', '테두리 띠 · 틀 안에만 · 바느질 선'],
+    ['꾸미기', '꾸미기', 'M12 3l2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1z', '다 만든 모양에 칠해요 · 늘 맨 밑에 쌓여요']]
 };
 Object.values(P).forEach(p => { if (p.cat === '곡선') p.cat = '놓기'; });   // 놓기 + 곡선 = 한 서랍 (도련 12-20)
 const CATS = KITS.shp.concat(KITS.pat.filter(c => c[0] !== '조각'));   // 💠 모양 + 🔲 패턴 = 한 메뉴 (도련 12-25 '처음부터 하나') · 조각 = 예시가 쓰는 속 부품만
-const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk' };
+const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk', 꾸미기: 'pk' };
 
 /* 쌓은 차례 → 거리장 하나 (안 = 음수) · 꺼 둔 단계는 건너뛰어요 · 놓기가 하나도 없으면 null */
 function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰기) · 돌려주는 F.col = 🎨 색 번호 (x, y, n) (F 를 부른 뒤에) · o.pc = 🎨 조각 색 그 번호 부품만 (12-20)
   let F = null, col = null; o = o || {}; const PC = o.pc;
-  for (const st of steps || []) { if (!st.on) continue; const p = P[st.t]; if (!p) continue;
+  for (const st of steps || []) { if (!st.on) continue; const p = P[st.t]; if (!p || p.meta) continue;   // ✨ 꾸미기 = 그리지 않는 블록
     if (p.tile) { if (st.v.dx != null && st.t === 'tsq') { PITCH.x = st.v.dx; PITCH.y = st.v.dy; } else if (st.v.a) { PITCH.x = PITCH.y = st.v.a; } else if (st.v.w) { PITCH.x = st.v.w; PITCH.y = st.v.h / 2; } }
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
