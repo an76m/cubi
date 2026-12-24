@@ -272,10 +272,12 @@
     }
     function shpLayer() {                                                       // 💠 = 💠 모양 레이어에 (없으면 그때 생겨요)
         if (!shpLy(P.cur)) {                                                    // 💠 = 고른 💠 모양 레이어에만 · 🔲 = 고른 💠 모양 레이어에 붙여요 (없으면 그때 · 도련 12-24)
-            if (kitNow() !== 'pat') { say('💠 모양 레이어를 골라요 (아래 ＋ 모양)'); return null; }
+            if (kitNow() !== 'pat') lyAuto('vec', isG() ? { shp: 1, gsh: 1, lyk: 'gshp' } : { shp: 1, lyk: 'shp' }, '💠 모양 레이어를 만들었어요');
+            else {
             const H = P.cur && P.cur.type === 'vec' && P.cur.shp && !P.cur.gsh === !isG() ? P.cur : null; if (!H) { say('🔲 패턴을 붙일 💠 모양 레이어를 골라요'); return null; }
             const E = fxOf(H); if (E && !E.pat) { say('🧱 필터가 붙은 레이어예요 · 효과는 레이어 하나에 하나예요'); return null; }
             if (E) P.cur = E; else { histSt(); P.cur = addLayer('vec', lyName(isG() ? 'gpat' : 'pat'), Object.assign(isG() ? { pat: 1, gsh: 1 } : { pat: 1 }, { on: H.id, vis: seen(H) }), P.layers.indexOf(H) + 1); H.vis = false; paintLayers(); }
+            }
         }
         const L = P.cur; if (L.lock) { say('🔒 잠긴 레이어예요'); return null; } if (!seen(L)) { say('👁 숨긴 레이어예요'); return null; } return L;
     }
@@ -859,9 +861,9 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.mode === m) return; commitFloat(); penEnd(); P.mode = m; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false; paintFloats();
         const want = shpM(m) ? 'vec' : m;   // 💠 모양 · 🔲 패턴 = 그 레이어 (곡선 + shp · pat)
         if (m === 'pat' || m === 'gpat') { const E = fxOf(P.cur); if (E && E.pat) P.cur = E; else if (!shpLy(P.cur)) say(P.cur && P.cur.shp ? `🔲 부품을 누르면 '${P.cur.name}' 에 패턴이 붙어요` : '🔲 패턴을 붙일 💠 모양 레이어를 골라요'); }   // 다른 레이어로 건너가지 않아요 (도련 12-24)
-        else if (shpM(m)) { const H = P.cur && P.cur.pat ? fxHost(P.cur) : null; if (H && shpLy(H)) P.cur = H; else if (!shpLy(P.cur)) say('💠 모양 레이어를 골라요 (아래 ＋ 모양)'); }
+        else if (shpM(m)) { const H = P.cur && P.cur.pat ? fxHost(P.cur) : null; if (H && shpLy(H)) P.cur = H; }   // 안 맞으면 부품을 누를 때 새로 (lyAuto)
         else if (m === 'flt') { const E = fxOf(P.cur); if (E && E.type === 'fx') P.cur = E; else if (!fltL()) say(stkNo(), 2600); }
-        else if (!P.cur || P.cur.type !== want) { const H = fxHost(P.cur); if (H && H.type === want) P.cur = H; else say(want === 'vec' ? '✒️ 곡선 레이어를 골라요 (아래 ＋ 곡선)' : '🖌️ 그림 레이어를 골라요 (아래 ＋ 그림)'); }
+        else if (!P.cur || P.cur.type !== want) { const H = fxHost(P.cur); if (H && H.type === want) P.cur = H; }   // 안 맞으면 그릴 때 새로 (lyAuto)
         P.tool = m === 'flt' ? 'flt' : m === 'px' ? 'brush' : shpM(m) ? 'shp' : 'pen'; P.shpSt = -1; P.shpHd = -1; P.xsel = false; if (shpM(m) || m === 'flt') P.rTab = 'bk';
         modeBtns(); paintTools(); renderAll(); paintLayers(); paintProps(); fltKnobs();
     }
@@ -1256,7 +1258,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     function pxAuto() {                                                        // 🖌️ 그림 칸에서 처음 그릴 때 = 그림 레이어가 그때 생겨요 (종이 · 그림 레이어 없음)
         if (P.mode !== 'px' || !P.cur || P.cur.type === 'px') return;
-    }   // 레이어는 사용자가 아래 ＋ 로 정해요 (도련 12-24 · 안 맞으면 canPaint 가 알려요)
+        lyAuto('px', {}, '🖌️ 그림 레이어를 만들었어요');
+    }
+    function lyAuto(t, o, msg) {                                                // 🧭 카테고리에 맞는 레이어가 아니면 = 고른 레이어 바로 위에 새로 (도련 12-24 '카테고리로 어디 있는지 앱이 알아요') · 붙은 효과 위로
+        histSt(); P.cur = addLayer(t, lyName(o.lyk || t), Object.assign({}, o, { lyk: undefined })); delete P.cur.lyk; fxTidy(); P.dirty = true; paintLayers(); paintProps(); say(msg, 1600); return P.cur;
+    }
     function canPaint(L) {
         if (!L) return false;
         if (L.type === 'paper') { say('🧵 종이예요 · 붓은 그림 레이어에 그려요 (그림 레이어를 고르거나 아래 ＋ 그림)', 2600); return false; }
@@ -1507,6 +1513,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     const clone = s => JSON.parse(JSON.stringify(s));
     function needVec() {
+        if (P.mode === 'vec' && (!P.cur || P.cur.type !== 'vec')) lyAuto('vec', {}, '✒️ 곡선 레이어를 만들었어요');
         const L = P.cur;
         if (!L || L.type !== 'vec') { say('✒️ 곡선은 곡선 레이어에 그려요 (곡선 레이어를 고르거나 아래 ＋ 곡선)', 2600); return null; }
         if (L.lock) { say('🔒 잠긴 레이어예요'); return null; } if (!seen(L)) { say('👁 숨긴 레이어예요'); return null; }
