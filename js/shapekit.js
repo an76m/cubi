@@ -486,6 +486,8 @@ Object.assign(P, {
         for (let i = i0 - 1; i <= i0 + 1; i++) { const d = len(x - (i * 2 * r + sh), y - cy); if (d <= r && (!best || d < best[0])) best = [d, i]; } if (best) { SCW = [best[1], j]; return v.g / 2 - (r - best[0]); } } return 1; },
     cf: v => (w, x, y, n) => { const i = SCW[0], j = SCW[1]; return (((i + j * 2) % n) + n) % n; } },
 });
+/* 🔗 섞기 (도련 12-25 시안) = 그리지 않는 블록 · 그림 = js/glshape.js items · a · b = 블록 id (b 'all' = 모양 전체) · keep 전부 · 안에만 · 밖에만 · vis 상대도 보이기 · k 말랑 · mc 색이 만나는 곳 */
+P.mix = { cat: '섞기', meta: 1, lv: '초', n: '섞기', ic: 'M8 12a4 4 0 108 0 4 4 0 10-8 0 M3 12a5 5 0 1010 0 5 5 0 10-10 0 M11 12a5 5 0 1010 0 5 5 0 10-10 0', m: 'A ↔ B · 어디를 남길까 · 상대도 보이기 · 말랑', f: [['k', '🫧 말랑', 0, 40, .5]], d: { a: '', b: '', keep: 'all', vis: 1, k: 0, mc: '' } };
 /* ✨ 꾸미기 (도련 12-25 '기능을 하나씩 · 짝끼리 붙여서') = 그리지 않는 블록 (meta) · 값은 블록에 · 그림판 lookSync 가 모양 칠 (sh.fl · gr · pg …) 로 옮겨요 · 늘 쌓은 차례 맨 밑 */
 Object.assign(P, {
   kline: { cat: '꾸미기', meta: 1, lv: '초', n: '면 · 선', ic: 'M4 20l4-1 11-11-3-3L5 16z M14 6l3 3', m: '모양 둘레를 따라 선 (선만 · 면 + 선) · 두께 · 색', sel: [['fl', '어떻게', ['선', '면 + 선']]], f: [['lw', '선 두께', .5, 20, .5]], d: { fl: '면 + 선', lw: 2, lc: '' } },
@@ -504,7 +506,8 @@ P.voronoi.op0 = P.voronoi.op; P.voronoi.op = (F, v) => { const g = P.voronoi.op0
 const kitOf = (p, kit) => (p.kit || 'shp') === kit;
 const catOf = p => p.cat;
 const KITS = {
-  shp: [['놓기', '놓기', 'M12 4a8 8 0 110 16 8 8 0 010-16z', '모양 하나 · 식으로 그리는 선 (그래프 · 나선 · 장미 · 베지어 …) · 두 번째부터 앞에 쌓인 것과 ＋ 합 · － 빼기 · ∩ 겹친 곳 · 🫧 말랑'],
+  shp: [['놓기', '놓기', 'M12 4a8 8 0 110 16 8 8 0 010-16z', '모양 하나 · 식으로 그리는 선 (그래프 · 나선 · 장미 · 베지어 …)'],
+    ['섞기', '섞기', 'M8 12a4 4 0 108 0 4 4 0 10-8 0', '두 재료를 어떻게 섞을지 · 어디를 남길까 · 상대도 보이기 · 말랑'],
     ['바꾸기', '바꾸기', 'M19 12a7 7 0 11-3-5.7 M16 3v4h4', '지금까지 쌓인 것 전체를 옮기고 · 돌리고 · 늘이고 · 휘고 · 기울이고 · 원근 · 복소수 · 흔들흔들'],
     ['되풀이', '되풀이', 'M12 12V4 M12 12l7 4 M12 12l-7 4', '지금까지 쌓인 것을 여러 개로 · 돌려 · 거울 · 길 따라 · 프랙탈']],
   pat: [['조각', '조각', 'M12 4a8 8 0 110 16 8 8 0 010-16z', '💠 모양에서 만든 모양을 가져와요 · 종이 가득 = 바탕 한 장'],
@@ -517,7 +520,7 @@ const KITS = {
 };
 Object.values(P).forEach(p => { if (p.cat === '곡선') p.cat = '놓기'; });   // 놓기 + 곡선 = 한 서랍 (도련 12-20)
 const CATS = KITS.shp.concat(KITS.pat.filter(c => c[0] !== '조각'));   // 💠 모양 + 🔲 패턴 = 한 메뉴 (도련 12-25 '처음부터 하나') · 조각 = 예시가 쓰는 속 부품만
-const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk', 꾸미기: 'pk' };
+const CTONE = { 놓기: 'pk', 곡선: 'sk', 바꾸기: 'lv', 되풀이: 'yl', 무늬: 'pc', 조각: 'pk', 칸: 'yl', 다르게: 'lv', 색: 'pc', 마무리: 'sk', 꾸미기: 'pk', 섞기: 'lv' };
 
 /* 쌓은 차례 → 거리장 하나 (안 = 음수) · 꺼 둔 단계는 건너뛰어요 · 놓기가 하나도 없으면 null */
 function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰기) · 돌려주는 F.col = 🎨 색 번호 (x, y, n) (F 를 부른 뒤에) · o.pc = 🎨 조각 색 그 번호 부품만 (12-20)
@@ -527,7 +530,6 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
     if (p.prim && PC != null && !(st.t === 'use' && st.v.parts ? st.v.parts.some(q => q[1] === PC) : (st.v.pc || 0) === PC)) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
-    if (p.prim && o.pcol !== undefined && (st.v.col || null) !== o.pcol) continue;   // 🎨 부품 색 = 그 색 부품만 (12-21)
     if (p.prim && p.cf && !o.one && PC == null) col = p.cf(st.v);   // 🧶 타탄 · 비늘 = 스스로 색 번호
     if (p.prim) { const g = p.fn(st.t === 'use' && st.v.parts && PC != null ? Object.assign({}, st.v, { parts: st.v.parts.filter(q => q[1] === PC) }) : st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
     else if (F) F = p.op(F, st.v); }
@@ -535,7 +537,6 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
   return F;
 }
 /* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
-function pcols(steps) { const S = []; (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim && !S.includes(st.v.col || null)) S.push(st.v.col || null); }); return S.length > 1 || (S.length === 1 && S[0]) ? S : null; }   // 🐞 부품 색 하나뿐이어도 그 색으로 (12-25)   // 🎨 부품 색 (💠 모양 · 12-21)
 function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) { if (st.t === 'use' && st.v.parts) st.v.parts.forEach(q => S.add(q[1])); else S.add(st.v.pc || 0); } }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 모양 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
@@ -871,5 +872,5 @@ const patData = {
   turing: v => grayScott(96, v.k, v.seed),
   penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
-window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pcols, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();
