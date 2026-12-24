@@ -10,7 +10,6 @@
     'use strict';
     const $ = s => document.querySelector(s);
     const M = m => `#ppBarX [data-m="${m}"]`, PT = t => `#ppTools [data-t="${t}"]`;
-    const eye = t => () => { const id = window.ppTourHook && ppTourHook.layerOf(t); return id == null ? null : $(`#ppLy .pp-ly[data-id="${id}"] .eye`); };
     const W = () => (window.ppTest ? ppTest().W : 900), H = () => (window.ppTest ? ppTest().H : 1200);
     /* 📐 스티커 종류마다 종이 크기가 달라요 (도련 11-19 · 1313) : 예시는 속지(900 × 1269) 기준으로 만들고 · 지금 종이에 맞게 줄여 가운데에 놓아요
        S = 줄이는 비율 · D / DH = 크기 (속지 폭 · 높이의 몇 배) · X / Y = 자리 (속지에서 몇 %) · Z = CSS px 값 · 상자 자리 (BOX) 도 같이 */
@@ -29,7 +28,8 @@
     const SHT = t => `#ppTools [data-shp="${t}"]`, SHK = k => `#ppProp .pp-shcard.on input[data-shk="${k}"]`;
     function shpSteps(R, G) {   // G = ⚡ (셰이더 모양 · 패턴)
         const K = window.ShapeKit, kit = R.kit || 'shp', nSrc = R.s.filter(q => q[0] === 'src').length, cp = o => JSON.parse(JSON.stringify(o));   // 🔲 패턴 예시 = 💠 모양 (src) 먼저 → 🔲 패턴에서 가져와 깔기 (도련 12-21)
-        const start = k => [{ c: M(G ? { shp: 'gshp', pat: 'gpat' }[k] : k), say: k === 'pat' ? (G ? '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요 (셰이더)' : '🔲 패턴 = 💠 모양을 칸에 깔고 색을 입혀요') : G ? '💠 모양 = 원리 부품을 쌓아요 (셰이더)' : '💠 모양 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: k === 'pat' ? '＋ 패턴 레이어를 만들어요 (오른쪽 레이어 칸)' : '＋ 모양 레이어를 만들어요 (오른쪽 레이어 칸)' }];
+        const start = k => k === 'pat' ? [{ c: M(G ? 'gpat' : 'pat'), say: '🔲 패턴 = 고른 💠 모양 레이어에 붙여요 · 부품을 누르면 붙어요' }]   // 🔲 패턴 = 모양 레이어에 붙는 효과 (도련 12-24 · ＋ 패턴 단추 없음)
+            : [{ c: M(G ? { shp: 'gshp', pat: 'gpat' }[k] : k), say: G ? '💠 모양 = 원리 부품을 쌓아요 (셰이더)' : '💠 모양 = 원리 부품을 쌓아요' }, { c: `#tbWsR [data-l="${k}"]`, say: '＋ 모양 레이어를 만들어요 (오른쪽 레이어 칸)' }];
         let PT = kit === 'pat' && !nSrc, inSrc = nSrc > 0; const out = start(nSrc ? 'shp' : kit);
         const COLC = (at, c, say) => (window.ppColBase || []).includes(String(c).toLowerCase()) ? { c: `#ppProp [data-${at}="${String(c).toLowerCase()}"]`, say } : { v: `#ppProp input[data-colx="${at}"]`, val: c, say: say || '' };   // 🎨 기본 색이면 톡 · 아니면 🎨 마음대로 칸에 (12-21)
         let col = null, first = true, last = null, cur = null;
@@ -56,7 +56,6 @@
             Object.keys(v).forEach(k => { if (k === 'mode' || cov.has(k) || (p.sel || []).some(q => q[0] === k)) return; if (k !== 'sk' && !p.f.some(f => f[0] === k)) return; out.push({ v: SHK(k), val: v[k], say: k === 'sk' ? '🫧 말랑을 올리면 말랑하게 붙어요' : '' }); });
             (hand || []).forEach(id => out.push({ drag: () => { const T = window.ppShpTour; return T ? [T.h(id), T.h(id, tgt)] : [[.5, .5], [.5, .5]]; }, say: '👆 종이 위 색 점을 끌어요' }));
         });
-        if (nSrc) out.push({ c: eye('shp'), say: '👁 💠 모양 레이어는 숨겨요 · 패턴만 보여요' });
         out.push({ c: '#ppProp .pp-shcard.on .pp-shhd', opt: 1, say: '완성! 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
         return out;
     }
