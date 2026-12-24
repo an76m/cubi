@@ -66,7 +66,11 @@ function Gen() { const g = { src: '', vals: [], nf: 0, tex: [] };
   g.u = v => { const k = g.vals.length; g.vals.push(+v || 0); return `U[${k >> 2}].${'xyzw'[k & 3]}`; };
   g.fn = body => { const n = 'f' + (g.nf++); g.src += `float ${n}(vec2 p){${body}}\n`; return n; };
   return g; }
-function prim(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeKit;
+const KXY = new Set(['circle', 'poly', 'star', 'arc', 'heart', 'tear', 'moon', 'cloud', 'bubble']);   // ↔ ↕ 너비 · 높이 = shapekit 과 같은 식 (그 부품 기울기 쪽으로 늘여요 · 도련 12-24 '높이 넓이가 조절이 안돼')
+function prim(g, st, sh) { const v = st.v, kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; if (!KXY.has(st.t) || (kx === 1 && ky === 1)) return prim0(g, st, sh);
+  const f = prim0(g, { t: st.t, v: Object.assign({}, v, { kx: 100, ky: 100 }) }, sh), u = g.u, a = (v.rot || 0) * D2R, C = `vec2(${u(v.x || 0)},${u(v.y || 0)})`;
+  return g.fn(`vec2 l=rotIn(p-${C},${u(a)})/vec2(${u(kx)},${u(ky)});return ${f}(${C}+rotIn(l,-${u(a)}))*${u(Math.min(kx, ky))};`); }
+function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeKit;
   const C = () => `vec2(${u(v.x || 0)},${u(v.y || 0)})`;
   if (t === 'circle') return g.fn(`return length(p-${C()})-${u(v.r)};`);
   if (t === 'box' && !(v.c1 || v.c2 || v.c3 || v.c4)) return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});return sdRBox(l,vec2(${u(v.w / 2)},${u(v.h / 2)}),${u(Math.min(v.rr || 0, v.w / 2, v.h / 2))});`);
