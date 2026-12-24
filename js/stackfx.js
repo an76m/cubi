@@ -115,6 +115,8 @@ const D = {
   mix: { g: 5, n: '섞기', ic: '🧷', t: 'mix', d: '지금 작업 층을 그림에 섞어요', ps: [['m', '섞는 법', 0, ['위에 덮기', '뒤에 깔기', '빛 더하기', '곱하기', '그림 안에만', '바꾸기', '밝게', '겹치기', '지우기']], ['a', '섞는 양', 1, 0, 1, .01]] }
 };
 const MODE = ['Sov', 'Sun', 'Sad', 'Smu', 'Sat', 'Srp', 'Sli', 'Sol', 'Ser'], MVN = ['출렁이기', '흐르기', '깜박이기'], PTN = ['구름', '세로', '가로', '동그라미'], MAXL = 40, HEAVY = 6000;
+const BM = [[0, '보통'], [3, '곱하기'], [6, '밝게'], [7, '겹치기'], [8, '빼기']];   /* 🧷 무늬 카드 섞는 법 (MODE 번호 · 처음 = 보통 = 위에 덮기 · 도련 12-24 '레이어처럼 그냥 겹쳐요') */
+const isNew = (d, t) => d.g === 0 && d.t === 'src' && !['img', 'imgb', 'getr'].includes(t);   /* 🖼 새 층 무늬 카드 = 앞 작업 층을 덮어쓰지 않고 그 위에 겹쳐요 */
 const isCol = q => typeof q[2] === 'string', isSel = q => Array.isArray(q[3]);
 /* 그림 가운데 = (0.5, 0.42) · 긴 쪽 = 0.6 인 칸 (s) ↔ envfx 세상 (p · 긴 쪽 400) */
 const PRE = `const vec2 SC=vec2(.5,.42);const float SK=.0015;
@@ -135,6 +137,7 @@ function clean(st) {
       s.v[k] = num(v[k], q[3], q[4], q[2]); const a = at[k]; if (!a || typeof a !== 'object') return;
       if (a.k === 'mv') s.at[k] = { k: 'mv', w: Math.round(num(a.w, 0, 2, 0)), n: Math.round(num(a.n, 1, 4, 1)), lo: num(a.lo, q[3], q[4], q[3]), hi: num(a.hi, q[3], q[4], q[4]) };
       else if (a.k === 'pt') s.at[k] = { k: 'pt', w: Math.round(num(a.w, 0, 3, 0)), z: num(a.z, .5, 8, 2), lo: num(a.lo, q[3], q[4], q[3]), hi: num(a.hi, q[3], q[4], q[4]) }; });
+    if (isNew(d, x.t) && BM.some(b => b[0] === +x.bm) && +x.bm) s.bm = +x.bm;
     out.L.push(s); });
   if (st && st.upto != null) { const u = Math.round(+st.upto); if (u >= 0 && u < out.L.length) out.upto = u; }
   return out;
@@ -148,23 +151,24 @@ function build(st) {
   const ref = new Map(); const n = slots(st, (i, s, q, k) => { if (!ref.has(s)) ref.set(s, {}); ref.get(s)[q[0]] = [i, k]; });
   if (n > 256) throw new Error('값이 너무 많아요 (부품을 줄여 주세요)');
   /* 함수 줄 : W 작업 층 (W0 = 내 그림) · R 결과 (R0 = 빈 칸 · 필터 줄은 만든 것만 그려요 · 원본은 레이어 줄이 그려요 · 도련 12-24 · 섞을 때마다 새 R) · 칸 = 담아 둔 W 이름 · 무게 C = 그 함수 한 번에 그림을 읽는 횟수 */
-  let pre = PRE + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = false; const C = { W0: 1, R0: 1, SZ: 0 }, box = ['SZ', 'SZ', 'SZ'];
+  let pre = PRE + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = false, cb = 0; const C = { W0: 1, R0: 1, SZ: 0 }, box = ['SZ', 'SZ', 'SZ'];
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = D[s.t], R = ref.get(s) || {};
     const V = k => { const q = d.ps.find(x => x[0] === k); if (isSel(q)) return String(s.v[k]); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'v') return NP(i);
       const lo = NP(i), hi = NP(i + 1), z = NP(i + 2), a = s.at[k];
       if (kk === 'mv') { mv = true; const t = `(${z}*T)`; return `(${lo}+(${hi}-${lo})*${a.w === 0 ? `(.5+.5*sin(P2*${t}))` : a.w === 1 ? `fract(${t})` : `step(.5,fract(${t}))`})`; }
       return `(${lo}+(${hi}-${lo})*${['clamp(fb(s*' + z + '*3.),0.,1.)', 's.y', 's.x', 'clamp(length(s-SC)*2.,0.,1.)'][a.w]})`; };
     if (d.t === 'put') { box[s.v.k] = prev; return; }
-    if (d.t === 'mix') { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[s.v.m]}(${rv}(s),${prev}(s),${V('a')});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; return; }
+    if (d.t === 'mix') { cb = 0; r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[s.v.m]}(${rv}(s),${prev}(s),${V('a')});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; return; }
+    if (isNew(d, s.t)) { if (dirty) { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),1.);}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; } cb = s.bm || 0; }   // 🧷 무늬 위에 무늬 = 앞 층을 결과에 겹쳐 두고 새로 (그 카드 섞는 법)
     if (d.tm) mv = true; const sl = d.ps && d.ps.find(q => q[0] === 'k' && isSel(q) && q[3][0] === '가') ? box[s.v.k] : 'SZ';
     const body = d.c(V), reads = d.t === 'src' ? 0 : d.r || 1; w++; const nm = 'W' + w;
     pre += `vec4 ${nm}(vec2 s){${body.replace(/\bW\(/g, prev + '(').replace(/\bS\(/g, sl + '(').replace(/\bR\(/g, rv + '(')}}\n`;
     C[nm] = 1 + reads * C[prev] + (d.rs || 0) * C[sl] + (s.t === 'getr' ? C[rv] : 0); prev = nm; dirty = true; });
-  let out = rv; if (dirty) { pre += `vec4 RZ(vec2 s){return Sov(${rv}(s),${prev}(s),1.);}\n`; C.RZ = 1 + C[rv] + C[prev]; out = 'RZ'; }
+  let out = rv; if (dirty) { pre += `vec4 RZ(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),1.);}\n`; C.RZ = 1 + C[rv] + C[prev]; out = 'RZ'; }
   const total = C[out]; if (total > HEAVY) throw new Error('너무 무거워요 (번지기 · 빛 번짐 · 흐림 · 빛줄기 · 칸 쓰기를 줄여 주세요)');
   return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total };
 }
-const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), Object.keys(s.at).sort().map(k => [k, s.at[k].k, s.at[k].w])]));
+const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), Object.keys(s.at).sort().map(k => [k, s.at[k].k, s.at[k].w])]));
 const npv = st => { const a = new Float32Array(256), c = clean(st); slots(c, (i, s, q, k) => { const v = s.v[q[0]];
   if (k === 'c') { const n = parseInt(v.slice(1), 16); a[i] = (n >> 16 & 255) / 255; a[i + 1] = (n >> 8 & 255) / 255; a[i + 2] = (n & 255) / 255; return; }
   if (k === 'v') { a[i] = v; return; } const at = s.at[q[0]]; a[i] = at.lo; a[i + 1] = at.hi; a[i + 2] = k === 'mv' ? at.n : at.z; }); return a; };
@@ -187,5 +191,5 @@ const store = {
   async save(id, item, th) { tryOn(); const C = coll(); if (!C) throw new Error('ready'); const v = { st: clean(item.st), nm: String(item.nm || '').slice(0, 30) }, x = { f: 1, s: 1, nm: v.nm }; if (id) { await collSet(C, id, v, th, x); return id; } return collAdd(C, v, th, x); },
   async drop(id) { tryOn(); const C = coll(); if (C) await collRemove(C, id); }
 };
-window.StackFx = { G, GO, D, MODE, MVN, PTN, mk, clean, reg, weight, isCol, isSel, store, err: '' };
+window.StackFx = { G, GO, D, MODE, BM, isNew, MVN, PTN, mk, clean, reg, weight, isCol, isSel, store, err: '' };
 })();
