@@ -302,8 +302,8 @@ function drawThumbs() {
     if (!APPB()) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect((i + 1) * cw - dp, 0, dp, c.height); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `${9 * dp}px sans-serif`; x.fillText(t.toFixed(1) + '초', i * cw + 3 * dp, c.height - 3 * dp); } }
   if (APPB()) {                                                                // 📏 칸 눈금 + 번호 (네모 조절자와 같은 칸 · 1831)
     const NF = Math.max(1, Math.round(S.P.dur * FPS)), fw = c.width / NF, step = [1, 3, 5, 15, 30, 75].find(k => fw * k >= 34 * dp) || 75;
-    x.font = `${10 * dp}px sans-serif`; x.textAlign = 'center';
-    for (let f = 0; f < NF; f++) { const xx = Math.round(f * fw); const big = f % step === 0; x.fillStyle = big ? 'rgba(201,120,160,.55)' : 'rgba(201,120,160,.22)'; x.fillRect(xx, big ? c.height * .45 : c.height * .72, dp, c.height); if (big) { x.fillStyle = '#b7869c'; x.fillText(String(f + 1), xx + fw / 2, c.height * .38); } }
+    x.font = `${10 * dp}px sans-serif`; x.textAlign = 'left';
+    for (let f = 0; f < NF; f++) { const xx = Math.round(f * fw); const big = f % step === 0; x.fillStyle = big ? 'rgba(201,120,160,.55)' : 'rgba(201,120,160,.22)'; x.fillRect(xx, big ? c.height * .5 : c.height * .75, dp, c.height); if (big) { x.fillStyle = '#b7869c'; x.fillText(String(f + 1), xx + fw / 2 + 6 * dp, c.height * .62); } }   // 낮은 막대 = 번호는 큰 눈금 오른쪽 옆
     x.textAlign = 'start';
   }
 }
