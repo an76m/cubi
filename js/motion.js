@@ -1203,7 +1203,7 @@ const RECS = (kind, f, dur, say) => [{ c: BT('⏺ 녹화 켜기'), say: say || '
 const MPS = i => IN('#right', '.mprow select', i);   // 🔀 모핑 모양 고르기 (A · B · C …)
 const SHSEL = { ax: 1, k: 1, how: 1 };
 const SHPS = R => { const out = [PMODE((window.ppSlots || []).includes('shp') ? 'shp' : 'gshp', '💠 모양에서 모양을 만들어요'), { c: PPQ('#tbWsR [data-l="shp"]'), say: '＋ 모양 레이어' }]; let col = null, first = true;   // 💠 그림판 모양 차례 그대로 쌓기 (ShapeKit.REC 와 같은 모양 · 12-20)
-  R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: PPQ('#ppOpt [data-shnew]'), say: say || '＋ 새 모양' }); else if (say) out.push({ say }); first = false; col = v; return; }
+  R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: () => document.querySelector('#ppRTab [data-rt="ly"]:not(.on)'), opt: 1, say: '' }, { c: PPQ('#ppLy .pp-ly.on + .pp-shkids [data-shnew]'), say: say || '＋ 새 모양' }); else if (say) out.push({ say }); first = false; col = v; return; }
     out.push({ c: PPQ(`#ppTools [data-shp="${t}"]`), say: say || '' }); if (col) { out.push({ c: PPQ(`#ppProp [data-shcol="${col}"]`), say: '' }); col = null; }
     if (v.mode) out.push({ c: PPQ(`#ppProp .pp-shcard.on [data-shm="${v.mode}"]`), say: '' });
     Object.keys(v).forEach(k => { if (k === 'mode') return; out.push(SHSEL[k] ? { c: PPQ(`#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`), say: '' } : { v: PPQ(`#ppProp .pp-shcard.on input[data-shk="${k}"]`), val: v[k], say: '' }); }); });

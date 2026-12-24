@@ -498,9 +498,9 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shrow { position: relative; }
 .pp-shrow > [data-shsel] { width: 100%; padding-right: 64px !important; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 4px 8px; cursor: pointer; color: #6b4438; }
 .pp-shrow > [data-shsel].on { border-color: #ee86ac; background: #fff0f5; }
-.pp-shlist .th { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
-.pp-shlist .th svg { width: 30px; height: 30px; }
-.pp-shlist b { font-size: 12px; } .pp-shlist small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
+.pp-shlist .th, .pp-shkids .th { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
+.pp-shlist .th svg, .pp-shkids .th svg { width: 30px; height: 30px; }
+.pp-shlist b, .pp-shkids b { font-size: 12px; } .pp-shlist small, .pp-shkids small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
 .pp-shlist .pp-hint { grid-column: 1 / -1; }
 .pp-shnew { display: flex; gap: 6px; }
 .pp-shnew button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 8px 0; border-radius: 14px; border: 2px dashed #ee86ac; background: #fff; color: #b4537a; cursor: pointer; }
@@ -641,3 +641,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 /* ⚡ 모양 · 패턴 · 모션 = 셰이더 (js/glshape.js · 12-23) */
 .pt-tags .pt-tg.gshp,.pt-tags .pt-tg.gpat { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp,.pt-cards .pt-sec.gpat { background: #f4f0ff; border-color: #8f6fe0; }
 .pp-shref img, .pp-shrow img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pp-shkids { margin: -2px 0 8px 30px; display: flex; flex-direction: column; gap: 4px; }   /* 🗂 모양 레이어 안 모양들 = 레이어 칸 그 줄 밑 (12-24) */
+.pp-shkids .pp-shrow > [data-shsel] { padding: 2px 8px; border-style: dashed; }
+.pp-shkids .pp-shadd { align-self: flex-start; font: inherit; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 2px dashed #7fc9a8; background: #f3fbf7; color: #3d7a5c; cursor: pointer; }
