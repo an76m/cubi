@@ -2155,9 +2155,16 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (L.type === 'fx' && P.mode !== 'flt') { P.mode = 'flt'; P.tool = 'flt'; modeBtns(); paintTools(); fltKnobs(); }   // 🧱 필터 줄 = 필터 칸 (보던 탭 그대로 · 모양 · 패턴과 같게 · 2116)
             renderAll(); paintLayers(); paintProps(); paintFloats(); };
         let dragId = null;
-        box.ondragstart = e => { const r = e.target.closest('.pp-ly'); if (r) { dragId = +r.dataset.id; e.dataTransfer.effectAllowed = 'move'; } };
-        box.ondragover = e => { e.preventDefault(); };
-        box.ondrop = e => { e.preventDefault(); const r = e.target.closest('.pp-ly'); if (!r || dragId == null) return; const A = P.layers.find(l => l.id === dragId), B0 = P.layers.find(l => l.id === +r.dataset.id); if (!A || !B0 || A === B0) return;
+        const dClr = () => box.querySelectorAll('.pp-dt, .pp-db, .pp-dno, .pp-dsrc').forEach(x => x.classList.remove('pp-dt', 'pp-db', 'pp-dno', 'pp-dsrc'));
+        box.ondragstart = e => { const r = e.target.closest('.pp-ly'); if (r) { dragId = +r.dataset.id; e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => { const A = P.layers.find(l => l.id === dragId); box.querySelectorAll('.pp-ly').forEach(x => { const X = P.layers.find(l => l.id === +x.dataset.id); if (X === A || (A && !isFx(A) && X && isFx(X) && fxHost(X) === A)) x.classList.add('pp-dsrc'); }); }); } };
+        box.ondragend = () => { dClr(); };
+        box.ondragover = e => { e.preventDefault(); const r = e.target.closest('.pp-ly'); box.querySelectorAll('.pp-dt, .pp-db, .pp-dno').forEach(x => x.classList.remove('pp-dt', 'pp-db', 'pp-dno')); if (!r || dragId == null) return;   // ↕ 놓을 자리 = 분홍 줄 · 못 놓는 곳 = 흐리게 (도련 12-24 '끌 때 지금 위치를 보이게')
+            const A = P.layers.find(l => l.id === dragId), B0 = P.layers.find(l => l.id === +r.dataset.id); if (!A || !B0 || A === B0) return; const rb = r.getBoundingClientRect(), top = e.clientY < rb.top + rb.height / 2;
+            if (A.type === 'paper' || B0.type === 'paper' || (isFx(A) && (!isFx(B0) || fxHost(B0) !== fxHost(A))) || (!isFx(A) && isFx(B0) && fxHost(B0) === A)) { r.classList.add('pp-dno'); return; }
+            if (isFx(A)) { r.classList.add(top ? 'pp-dt' : 'pp-db'); return; }
+            const B = isFx(B0) ? fxHost(B0) : B0, rows = [...box.querySelectorAll('.pp-ly')].filter(x => { const X = P.layers.find(l => l.id === +x.dataset.id); return X === B || (X && isFx(X) && fxHost(X) === B); });
+            if (top) rows[0].classList.add('pp-dt'); else rows[rows.length - 1].classList.add('pp-db'); };
+        box.ondrop = e => { e.preventDefault(); dClr(); const r = e.target.closest('.pp-ly'); if (!r || dragId == null) return; const A = P.layers.find(l => l.id === dragId), B0 = P.layers.find(l => l.id === +r.dataset.id); if (!A || !B0 || A === B0) return;
             if (A.type === 'paper' || B0.type === 'paper') { say('🧵 종이는 늘 맨 아래예요'); return; }
             if (isFx(A)) { if (!isFx(B0) || fxHost(B0) !== fxHost(A)) { say('👪 자식은 같은 부모 밑에서만 옮겨요 · 그리는 곳은 레이어 설정에서', 2400); return; }   // 자식끼리 = 끈 자리로 (그 자식의 그리는 곳을 따라요)
                 const rb = r.getBoundingClientRect(), top = e.clientY < rb.top + rb.height / 2; histSt(); P.layers.splice(P.layers.indexOf(A), 1); A.pos = posOf(B0); const j = P.layers.indexOf(B0) + (top ? 1 : 0); P.layers.splice(j, 0, A); fxTidy(); renderAll(); paintLayers(); return; }
@@ -2217,7 +2224,33 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (el.closest && el.closest('#moRoot #moLyHost') && window.moApp && moApp.lyTab && !moApp.lyTab()) { moApp.lyTab(true); return true; }
         return false;
     };
-    function paintProps() {
+    function dragSort(box, hdSel, itSel, onMove) {                            // ↕ 끌어서 순서 (하나로 · 🧱 필터 · 💠 모양 · 🔲 패턴 단계 · 🎬 모션 표면 · 휘기) : 머리를 잡고 끌면 블록이 손을 따라오고 놓을 자리에 분홍 줄 (도련 12-24)
+        if (!box || box._sd) return; box._sd = 1;
+        box.addEventListener('pointerdown', e => {
+            if (e.button || e.target.closest('button, input, select, textarea, label')) return;
+            const hd = e.target.closest(hdSel); if (!hd || !box.contains(hd)) return;
+            const it = hd.closest(itSel); if (!it || it.classList.contains('buy')) return; const all = [...it.parentElement.children].filter(x => x.matches(itSel)), from = all.indexOf(it); if (all.length < 2) return;
+            const x0 = e.clientX, y0 = e.clientY; let on = false, gh = null, ln = null, gap = from;
+            const mv = ev => { if (!on) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; on = true; const r = it.getBoundingClientRect();
+                    gh = it.cloneNode(true); gh.className += ' pp-dgh'; Object.assign(gh.style, { width: r.width + 'px', left: r.left + 'px' }); document.body.appendChild(gh);
+                    it.classList.add('pp-dsrc'); ln = document.createElement('div'); ln.className = 'pp-dline'; document.body.appendChild(ln); }
+                ev.preventDefault(); gh.style.top = ev.clientY + 'px';
+                gap = all.length; for (let k = 0; k < all.length; k++) { const r = all[k].getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { gap = k; break; } }
+                const R0 = all[Math.min(gap, all.length - 1)].getBoundingClientRect(), y = gap < all.length ? R0.top - 4 : R0.bottom + 2;
+                Object.assign(ln.style, { left: R0.left + 'px', width: R0.width + 'px', top: y + 'px' }); ln.hidden = gap === from || gap === from + 1; };
+            const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!on) return;
+                gh.remove(); ln.remove(); it.classList.remove('pp-dsrc'); const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, { capture: true }), 0);
+                const to = gap > from ? gap - 1 : gap; if (to !== from) onMove(from, to, it, all); };
+            addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
+    }
+    window.ppDragSort = dragSort;
+    function stackDrag() { const box = $('ppProp'); if (!box || box._sd) return; dragSort(box, '.pp-shhd, .pp-sfs > .h', '.pp-shcard, .pp-sfs', (a, b, it) => stackMove(it.classList.contains('pp-sfs') ? '.pp-sfs' : '.pp-shcard', a, b)); }
+    function stackMove(sel, from, to) {                                         // ↕ 끈 블록 = 그 자리로
+        if (sel === '.pp-sfs') { stkEdit(st => { const x = st.L.splice(from, 1)[0]; st.L.splice(to, 0, x); }); return; }
+        const L = P.cur, s = shpCur(), K = window.ShapeKit; if (!L || !s || !K) return; histVec(L); const S = s.sh.steps, x = S.splice(from, 1)[0]; S.splice(to, 0, x);
+        if (P.shpSt === from) P.shpSt = to; P.shpHd = P.shpSt; K.fixModes(S); shpRegen(false); paintProps(); paintTools();
+    }
+    function paintProps() { stackDrag();
         if ($('ppPropC')) $('ppPropC').hidden = false; const B2 = $('ppProp2'), T2 = $('ppPropT2'); if (B2) { B2.innerHTML = ''; T2.innerHTML = ''; $('ppProp2C').hidden = true; }
         P.shpPanel = isShp() && !P.mo && shpLy(P.cur) && !!shpCur(); rTab();   // 💠 모양을 고른 때 = 오른쪽 탭 (🗂️ 레이어 | 💠 모양) · 다른 레이어를 고르면 탭 없이 그 레이어 칸
         if (P.shpPanel || (P.mode === 'flt' && !P.mo)) { if (P.shpPanel) shpProps(); else stkProps(); if (B2) { propsBody(B2, T2); $('ppProp2C').hidden = !B2.innerHTML; } return; }   // 만들기 탭 = 쌓은 차례 · 🗂️ 레이어 탭 = 레이어 · 고른 레이어 · 칼선

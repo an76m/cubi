@@ -372,6 +372,7 @@ function toPixel(L, n, keepS) {   // 🖼 → 👾 가져온 그림을 그림 �
 
 // ════════ 12. 오른쪽 칸 (고른 층 + 지금 단계) ════════
 function renderPanel() {
+  if (window.ppDragSort) ppDragSort($('#right'), '.item > .it', '.item', (a, b, it, all) => { const L = selL(), A = L && L.look && L.look.fx, x = it._fx, y = all[b]._fx; if (!A || !x || !y) return; A.splice(A.indexOf(x), 1); A.splice(A.indexOf(y) + (b > a ? 1 : 0), 0, x); commit(); renderPanel(); dirty(); });   // ↕ 표면 · 휘기 = 끌어서 순서 (그림판과 같은 길 · 12-24)
   updRail(); LIVE = []; const R = $('#right'), st = R.scrollTop; R.innerHTML = ''; const L = selL();
   if (!L) { R.append(h('div', { class: 'card', style: 'border:0;padding:28px 22px' }, h('b', { style: 'font-size:14px;display:block;line-height:1.5' }, '층을 고르면', h('br'), '여기에 옵션이 나와요'),
     note('처음이면 위 <b>예시</b> → 예시 구경하기로 만드는 모습을 봐요.'))); return; }
@@ -702,7 +703,7 @@ function myItem(L, e, no) {
   box.append(h('h3', {}, '④ 섞기'), h('div', { class: 'flex' }, '섞는 법', sel(MODES, () => e.mode, v => { e.mode = v; })), S2('진하기', 'a', 0, 100, 1, '%'), S2('가장자리만', 'edge', 0, 40, 1, 'px'));
   const nm = h('input', { type: 'text', placeholder: '이름 (예: 내 홀로)', maxlength: 12, style: 'flex:1;min-width:0' }); nm.onkeydown = ev => ev.stopPropagation();
   box.append(h('div', { class: 'flex', style: 'margin-top:6px' }, nm, h('button', { class: 'pill', onclick: () => { const n = nm.value.trim() || `내 표면 ${sbagGet().length + 1}`; sbagSet([{ n, e: JSON.parse(JSON.stringify(e)) }, ...sbagGet()]); toast(`🎉 '${n}' — 내가 만든 표면이에요!`); renderPanel(); } }, '🎒 보관함에 넣기')));
-  return box;
+  box._fx = e; return box;
 }
 const S2l = (lb, o, k, a, b, st = 1, suf = '') => sl(lb, () => o[k], v => { o[k] = v; }, a, b, st, suf);
 
@@ -727,9 +728,10 @@ function warpCtl(e, pre = '') {   // 🌊 휘기 재료 칸 (층 휘기 · 표�
 }
 function warpItem(L, e, no) {
   const A = L.look.fx, i = A.indexOf(e), mv = d => { const j = i + d; if (j < 0 || j >= A.length) return; [A[i], A[j]] = [A[j], A[i]]; commit(); renderPanel(); dirty(); };
-  return h('div', { class: 'item' + (e.off ? ' off' : '') }, h('div', { class: 'it' }, `🌊 내 휘기 ${no}`, h('span', { style: 'flex:1' }),
+  const box = h('div', { class: 'item' + (e.off ? ' off' : '') }, h('div', { class: 'it' }, `🌊 내 휘기 ${no}`, h('span', { style: 'flex:1' }),
       h('button', { title: '켜기 · 끄기', onclick: () => { e.off = !e.off; commit(); renderPanel(); dirty(); } }, e.off ? '◻️' : '✅'), h('button', { onclick: () => mv(-1) }, '▲'), h('button', { onclick: () => mv(1) }, '▼'),
       h('button', { title: '빼기', onclick: () => { A.splice(i, 1); commit(); renderPanel(); dirty(); } }, '✕')), ...warpCtl(e));
+  box._fx = e; return box;
 }
 
 // ── 줄 그리기 칸 하나 (16칸 · 값 범위 · 가운데 줄) : 나타나기 · 사라지기 · 오는 길이 같이 써요 ──
