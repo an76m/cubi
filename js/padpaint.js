@@ -283,7 +283,10 @@
     const HSEL = new WeakMap();   // 💠 모양 레이어마다 마지막에 고른 모양 (🔲 패턴 조각으로 · 칸을 옮겨도 기억)
     function shpAdd(t, v) {                                                     // 🧰 부품 = 고른 모양 차례 맨 끝에 (놓기인데 고른 모양이 없으면 = 새 모양)
         const K = window.ShapeKit, p = K && K.P[t]; if (!p) return; const hs = P.cur && P.cur.shp && !P.cur.pat ? [P.sel, HSEL.get(P.cur)].find(q => q && P.cur.shapes.includes(q)) || null : null; const L = shpLayer(); if (!L) return; let s = shpCur();
-        if (L.pat && t !== 'use' && !p.prim && (!s || !shpHasPrim(s))) { shpAdd('use', hs && hs.sh && hs.sh.id ? { ref: hs.sh.id } : null); s = shpCur(); }   // 🔲 패턴 = 원본 모양이 조각으로 저절로 (고른 모양 · 누른 메뉴도 바로 · 도련 12-24 · 2107 그대로)
+        if (L.pat && t !== 'use' && t !== 'fill' && (!s || !shpHasPrim(s))) {   // 🔲 첫 메뉴가 정해요 (도련 12-24 '메뉴를 누르면 메뉴에 맞는 결과') : 무늬 원리 = 원본 안을 무늬로 (원본 그대로) · 칸 · 다르게 · 색 · 마무리 = 원본 모양을 조각으로 종이에 (원본 숨김)
+            const H = fxHost(L); if (K.catOf(p, 'pat') === '무늬') { if (!p.prim) { shpAdd('fill'); s = shpCur(); } L.pos = 'in'; if (H) H.vis = true; }
+            else { shpAdd('use', hs && hs.sh && hs.sh.id ? { ref: hs.sh.id } : null); s = shpCur(); L.pos = 'front'; if (H) H.vis = false; }
+            fxTidy(); renderAll(); paintLayers(); }
         if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 💠 모양 레이어를 골라 메뉴를 누르면 패턴이 붙어요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 모양이 있어야 해요)', 2200); return; }
         histVec(L);
         if (!s) { s = shpNew(); if (!s) return; }
