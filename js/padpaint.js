@@ -285,8 +285,9 @@
         const K = window.ShapeKit, p = K && K.P[t]; if (!p) return; const hs = P.cur && P.cur.shp && !P.cur.pat ? [P.sel, HSEL.get(P.cur)].find(q => q && P.cur.shapes.includes(q)) || null : null; const L = shpLayer(); if (!L) return; let s = shpCur();
         if (L.pat && t !== 'use' && t !== 'fill' && (!s || !shpHasPrim(s))) {   // 🔲 첫 메뉴가 정해요 (도련 12-24 '메뉴를 누르면 메뉴에 맞는 결과') : 무늬 원리 = 원본 안을 무늬로 (원본 그대로) · 칸 · 다르게 · 색 · 마무리 = 원본 모양을 조각으로 종이에 (원본 숨김)
             const H = fxHost(L); if (K.catOf(p, 'pat') === '무늬') { if (!p.prim) { shpAdd('fill'); s = shpCur(); } L.pos = 'in'; if (H) H.vis = true; }
-            else { shpAdd('use', hs && hs.sh && hs.sh.id ? { ref: hs.sh.id } : null); s = shpCur(); L.pos = 'front'; if (H) H.vis = false; }
+            else { shpAdd('use', Object.assign({ s: 22 }, hs && hs.sh && hs.sh.id ? { ref: hs.sh.id } : {})); s = shpCur(); L.pos = 'front'; if (H) H.vis = false; }   // 조각 = 원본을 22% 로 (칸에 알맞게 · 처음부터 멋지게 · 도련 12-24)
             fxTidy(); renderAll(); paintLayers(); }
+        if (L.pat && s && ['다르게', '색', '마무리'].includes(K.catOf(p, 'pat')) && !s.sh.steps.some(q => K.P[q.t] && K.catOf(K.P[q.t], 'pat') === '칸')) { shpAdd('tsq'); s = shpCur(); }   // 조각마다 다르게 · 색 · 마무리 = 칸이 없으면 네모 칸부터 (별이 여럿이어야 보여요)
         if ((!s || !shpHasPrim(s)) && !p.prim) { say(kitNow() === 'pat' ? '🔲 💠 모양 레이어를 골라 메뉴를 누르면 패턴이 붙어요' : '💠 먼저 놓기 부품을 하나 놓아요 (바꿀 모양이 있어야 해요)', 2200); return; }
         histVec(L);
         if (!s) { s = shpNew(); if (!s) return; }
