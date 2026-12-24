@@ -833,6 +833,7 @@ function inPoly(q, p) { let c = false; for (let i = 0, j = q.length - 1; i < q.l
 let drag = null;
 OVC.onpointerdown = e => {
   const p = stagePt(e), L = selL(), k = cssK(); cap(OVC, e);
+  if (APPL.ly && (pickLayer(p) || (L && L.type !== 'fx' && inPoly(corners(L, pose(L, S.t)), p)))) lyTab(false);   // 무대에서 그림을 누르면 = 🗂️ 레이어 탭 → 옵션 탭 (그림판 모양 · 패턴 · 필터와 같게 · 도련 12-24)
   if (L && S.ltRec && S.tab === 'look' && L.look.fx.includes(S.ltRec)) { const e = S.ltRec; if (!e.lt.pth) e.lt.pth = { x: Array(MYN).fill(e.lt.x), y: Array(MYN).fill(e.lt.y) }; S.play = true; updCtl(); drag = { k: 'lrec', L, e, px: p.x, py: p.y, tr: [p.x, p.y], lastI: null }; return; }   // 🔦 빛 길 녹화
   if (L && S.recArm && S.tab === 'move') {   // 🔴 내 움직임 녹화 : 잡고 있는 동안 지금 칸에 손 위치를 적어요
     if (!L.my) L.my = newMy(); const P = pose(L, S.t), m = L.my; S.play = true; updCtl();

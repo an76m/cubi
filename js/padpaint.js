@@ -867,7 +867,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         P.mo = on; body.classList.toggle('pp-mo-on', on); if (ws) ws.classList.toggle('pp-mo-on', on); modeBtns(); paintLayers(); paintProps(); drawOv();
         if (!on) { moLyCard(false); const r = $('moRoot'); if (r) r.hidden = true; P.moL = null; const st = $('ppStage'); if (st && PaperView.take(P, P.W, P.W / 2, P.H / 2, st.clientWidth, st.clientHeight)) view(); viewFlags(false); drawOv(); return; }   // 🤝 모션에서 옮기고 키운 그대로
         commitFloat(); penEnd();
-        moMake().then(async r => { if (!r || !P.mo || !P.moL) return; moHook(); await moRefreshAll(P.moL); if (!P.mo || !P.moL) return; await moLoad(P.moL); moList(); moLyCard(true); if (window.moApp.take) window.moApp.take();
+        moMake().then(async r => { if (!r || !P.mo || !P.moL) return; moHook(); await moRefreshAll(P.moL); if (!P.mo || !P.moL) return; await moLoad(P.moL); moList(); moLyCard(true); if (P.moLyOpen && window.moApp.lyTab) { window.moApp.lyTab(true); P.moLyOpen = 0; } if (window.moApp.take) window.moApp.take();
             if (r.hidden) { r.style.opacity = '0'; r.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { r.style.opacity = ''; })); } moSync(); })   // 보일 때 자리 잡는 한 틀은 가려요
             .catch(() => { P.mo = false; P.moL = null; body.classList.remove('pp-mo-on'); if (ws) ws.classList.remove('pp-mo-on'); modeBtns(); say('🎬 모션을 불러오지 못했어요 · 다시 눌러 보세요'); });
     }
@@ -1741,7 +1741,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function down(e) {
         if (e.target.closest('.pp-fl, .pp-tin')) return;
         if (e.pointerType === 'mouse' && e.button > 0 && e.button !== 1) return;
-        if (P.mode === 'flt' && !P.mo) { say('🧱 왼쪽 부품을 쌓아 필터를 만들어요 · 다른 레이어는 오른쪽 레이어 목록에서 골라요', 1800); return; }
+        if (P.mode === 'flt' && !P.mo) { if (fltL() && P.rTab === 'ly') { P.rTab = 'bk'; paintProps(); return; } say('🧱 왼쪽 부품을 쌓아 필터를 만들어요 · 다른 레이어는 오른쪽 레이어 목록에서 골라요', 1800); return; }   // 종이를 누르면 = 필터 탭 (모양 · 패턴과 같게 · 2117)
         const st = $('ppStage'); try { st.setPointerCapture(e.pointerId); } catch (er) {}
         const p = toDoc(e); P.down = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
         if (P.gsel) { grpDown(p); return; }   // 🔗 묶음 틀
@@ -2140,10 +2140,10 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const was = P.cur; commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
             if (L.type === 'vec' && L.shp && !L.pat && L.shapes.length) { const q = HSEL.get(L); P.sel = q && L.shapes.includes(q) ? q : L.shapes[L.shapes.length - 1]; }   // 💠 모양 레이어를 고르면 = 마지막에 고른 모양 (오른쪽 탭 🗂️ 레이어 | 💠 모양 그대로 · 도련 12-24)
             if (was !== L) { const E0 = moOf(was); if (E0 && E0._hv !== P.hist.length) moHostSync(E0); }   // 🎬 모션이 붙은 원본에서 나오면 = 고친 그림이 모션에 따라와요
-            if (L.type === 'mo' && isFx(L)) { moShow(true); return; }   // 🎬 붙은 모션 줄 = 모션 칸
+            if (L.type === 'mo' && isFx(L)) { P.moLyOpen = 1; moShow(true); return; }   // 🎬 붙은 모션 줄 = 모션 칸 · 🗂️ 레이어 탭 그대로 (레이어 목록에서 눌렀으니 · 2116)
             if (L.type === 'px' && P.mode !== 'px') { P.mode = 'px'; P.tool = 'brush'; modeBtns(); paintTools(); } const km = L.type === 'vec' && (L.pat ? (L.gsh ? 'gpat' : 'pat') : L.gsh ? 'gshp' : L.shp ? 'shp' : null); if (km && P.mode !== km) { P.mode = km; P.tool = 'shp'; P.shpSt = -1; modeBtns(); paintTools(); } else if (L.type === 'vec' && !km && P.mode !== 'vec') { P.mode = 'vec'; P.tool = 'select'; modeBtns(); paintTools(); } if (L.type === 'css' && P.mode !== 'css') { P.mode = 'css'; P.tool = 'cbmove'; modeBtns(); paintTools(); } if (L.type === 'svg' && P.mode !== 'svg') { P.mode = 'svg'; P.tool = 'sbmove'; modeBtns(); paintTools(); }
             if (L.type === 'photo' && P.mode === 'px') setTool('move');
-            if (L.type === 'fx' && P.mode !== 'flt') { P.mode = 'flt'; P.tool = 'flt'; P.rTab = 'bk'; modeBtns(); paintTools(); fltKnobs(); }   // 🧱 붙은 필터 줄 = 필터 칸
+            if (L.type === 'fx' && P.mode !== 'flt') { P.mode = 'flt'; P.tool = 'flt'; modeBtns(); paintTools(); fltKnobs(); }   // 🧱 필터 줄 = 필터 칸 (보던 탭 그대로 · 모양 · 패턴과 같게 · 2116)
             renderAll(); paintLayers(); paintProps(); paintFloats(); };
         let dragId = null;
         box.ondragstart = e => { const r = e.target.closest('.pp-ly'); if (r) { dragId = +r.dataset.id; e.dataTransfer.effectAllowed = 'move'; } };
