@@ -8,7 +8,7 @@
 'use strict';
 const M = window.MoCore;
 const { clamp, lerp, TAU, RAD, W, hash, hex2rgb, rampAt, curveAt, pose, fxParticles, mpAt, frac, myAt2, MYN, MPN, mpField, mpMix, mpDark } = M;
-const FONTS = { round: '"Malgun Gothic","Apple SD Gothic Neo",sans-serif', hand: '"Nanum Pen Script","Gaegu","Segoe Print",cursive', serif: '"Batang","Nanum Myeongjo",serif', mono: '"D2Coding",Consolas,monospace' };
+const FONTS = { round: '"Malgun Gothic","Apple SD Gothic Neo",sans-serif', jua: 'Jua,"Gowun Dodum",sans-serif', hand: '"Nanum Pen Script","Gaegu","Segoe Print",cursive', serif: '"Batang","Nanum Myeongjo",serif', mono: '"D2Coding",Consolas,monospace' };
 const tfont = L => `${L.txt.b ? '800 ' : ''}${L.txt.size}px ${FONTS[L.txt.font] || FONTS.round}`;
 const BRS = 400, FR = 230, FN = 192;   // 붓 그림판 · 🔀 모핑 거리 = ±230 을 192 칸
 
@@ -30,12 +30,18 @@ const FS = {
   spr: [VI, `in vec2 vU,vL;in vec4 vA,vB;uniform sampler2D uT;uniform int uMode;
 void main(){vec4 c=texture(uT,vU);if(uMode==1&&c.a>0.){vec3 q=c.rgb/c.a;float l=dot(q,vec3(.299,.587,.114));vec3 r=l<.5?vB.rgb*(.35+1.3*l):mix(vB.rgb,vec3(1),(l-.5)*1.2);c=vec4(clamp(r,0.,1.)*c.a,c.a);}o=c*vA.y;}`],
   cap: [VC, `in vec2 vL;in vec4 vS,vA,vB;
-void main(){vec2 pa=vL-vS.xy,ba=vS.zw-vS.xy;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-9),0.,1.),d=length(pa-ba*h),w=max(length(fwidth(vL))*.7,1e-4);o=vec4(vB.rgb,1)*clamp(.5+(vA.x-d)/w,0.,1.)*vA.y;}`],
-  fill: [VI, `in vec2 vU,vL;uniform highp sampler2D uP;uniform int uN;uniform vec4 uC;
+void main(){vec2 pa=vL-vS.xy,ba=vS.zw-vS.xy;float l2=max(dot(ba,ba),1e-9),w=max(length(fwidth(vL))*.7,1e-4),d;
+if(vA.z<.5){float h=clamp(dot(pa,ba)/l2,0.,1.);d=length(pa-ba*h)-vA.x;}
+else{float L=sqrt(l2),t=dot(pa,ba)/L,e0=mod(vA.w,2.)>.5?vA.x:0.,e1=vA.w>1.5?vA.x:0.;d=max(abs(ba.x*pa.y-ba.y*pa.x)/L-vA.x,max(-e0-t,t-L-e1));}
+o=vec4(vB.rgb,1)*clamp(.5-d/w,0.,1.)*vA.y;}`],
+  fill: [VI, `in vec2 vU,vL;uniform highp sampler2D uP;uniform int uN,uGk;uniform vec4 uC,uC2,uG0,uG1;
 vec2 pt(int i){return texelFetch(uP,ivec2(i%1024,i/1024),0).xy;}
+vec4 gc(float t){t=clamp(t,0.,1.);vec4 m=mix(uC,uC2,.5);return t<uG1.z?mix(uC,m,t/uG1.z):mix(m,uC2,(t-uG1.z)/(1.-uG1.z));}
 void main(){vec2 p=vL;float d=1e9;int w=0;for(int i=0;i<uN;i++){vec2 a=pt(i),b=pt(i==uN-1?0:i+1),e=b-a,q=p-a;float h=clamp(dot(q,e)/max(dot(e,e),1e-9),0.,1.);vec2 r=q-e*h;d=min(d,dot(r,r));float c=e.x*q.y-e.y*q.x;
 if(a.y<=p.y){if(b.y>p.y&&c>0.)w++;}else if(b.y<=p.y&&c<0.)w--;}
-float s=(w!=0?-1.:1.)*sqrt(d),aa=max(length(fwidth(p))*.7,1e-4);o=uC*clamp(.5-s/aa,0.,1.);}`],
+vec4 C=uC;if(uGk==1){vec2 e=uG0.zw-uG0.xy;C=gc(dot(p-uG0.xy,e)/max(dot(e,e),1e-9));}
+else if(uGk==2){vec2 F=uG0.xy,cd=uG0.zw-F,pd=p-F;float r0=uG1.x,dr=uG1.y-r0,A=dot(cd,cd)-dr*dr,B=dot(pd,cd)+r0*dr,Cc=dot(pd,pd)-r0*r0,t;if(abs(A)<1e-6)t=Cc/(2.*B);else{float qq=B*B-A*Cc;t=qq<0.?0.:(B+sqrt(qq))/A;}C=gc(t);}
+float s=(w!=0?-1.:1.)*sqrt(d),aa=max(length(fwidth(p))*.7,1e-4);o=vec4(C.rgb,1)*C.a*clamp(.5-s/aa,0.,1.);}`],
   rbox: [VI, `in vec2 vU,vL;in vec4 vA,vB;uniform sampler2D uT;uniform int uK;uniform vec2 uDir,uH;uniform float uRR,uRad,uN,uOff,uR0;
 vec4 col(float v){return texture(uT,vec2(uN>0.?fract(v+uOff):v,.5));}
 void main(){vec2 p=vL;float u=uK==1?length(p)/uRad:(dot(p,uDir)+uRR)/(2.*uRR);u=clamp(u,0.,1.)*40.;float i=floor(u);vec4 c=mix(col(i/40.),col(min(i+1.,40.)/40.),u-i);
@@ -190,6 +196,7 @@ function fieldTex(sh) {   // 🔀 모핑 마디 = 거리 한 번 재기 (셰이�
 const VT = new WeakMap();
 function strokePts(s) {   // ✍️ 선 = 부드러운 길 (그림판과 같은 곡선) 을 점으로
   let o = VT.get(s); if (o) return o; const p = s.p, n = p.length / 2; o = [];
+  if (s.ln) { o = n < 2 ? [p[0], p[1], p[0] + .01, p[1]] : p.slice(); VT.set(s, o); return o; }   // 그림판 모양 길 = 점 그대로 (모서리 뾰족 · 곡선은 이미 촘촘)
   if (n < 2) o.push(p[0], p[1], p[0] + .01, p[1]); else if (n === 2) o.push(p[0], p[1], p[2], p[3]);
   else { o.push(p[0], p[1]); let ax = p[0], ay = p[1];
     for (let i = 1; i < n - 1; i++) { const cx = p[i * 2], cy = p[i * 2 + 1], bx = (cx + p[i * 2 + 2]) / 2, by = (cy + p[i * 2 + 3]) / 2, m = clamp(Math.ceil((Math.hypot(cx - ax, cy - ay) + Math.hypot(bx - cx, by - cy)) / 4), 1, 12);
@@ -217,29 +224,43 @@ function bbOf(L, P) { const b = cbox(L), c = Math.cos(P.r * RAD), s = Math.sin(P
 let V = null, SC = null;   // 지금 그리는 판 크기 · 세상 → 판 (k · 밀기) · 지금 모션
 const R2 = f => [f.w, f.h];
 function quad(f, Mx, t, b, a, near) { if (!t) return; inst('spr', f, { uM: Mx, uR: R2(f), uT: { tex: t }, uMode: 0 }, [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.x1 - b.x0, b.y1 - b.y0, 0, a, 0, 0, 0, 0, 0, 0]); }
-function caps(f, Mx, pts, closed, w, c, a) {   // 선 = 둥근 조각들 (끝 · 꺾임 둥글게)
-  const n = pts.length / 2, rows = [], cc = col4(c), m = closed && n > 2 ? n : n - 1;
-  for (let i = 0; i < Math.max(1, m); i++) { const j = n < 2 ? 0 : (i + 1) % n; rows.push(pts[i * 2], pts[i * 2 + 1], pts[j * 2], pts[j * 2 + 1], w / 2, a, 0, 0, cc[0], cc[1], cc[2], 0); }
+function caps(f, Mx, pts, closed, w, c, a, o = {}) {   // 선 = 조각들 · 둥근 끝 · 이음 (bt = 곧은 끝 · 이음은 뾰족 · d = 점선 2w 칸 1.6w = 그림판과 같아요)
+  let n = pts.length / 2; const cc = col4(c), rows = [], r = w / 2, P = [];
+  for (let i = 0; i < n; i++) P.push([pts[i * 2], pts[i * 2 + 1]]); if (closed && n > 2) P.push(P[0]); if (P.length < 2) P.push([P[0][0] + .01, P[0][1]]);
+  const runs = [];
+  if (o.d) { const D = 2 * w, Pd = 3.6 * w; let pos = 0, cur = null;   // 점선 = 길이로 잘라요 (칸 경계마다 한 번씩 · 늘 앞으로)
+    for (let i = 1; i < P.length; i++) { const A = P[i - 1], B = P[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 1e-9) continue; const X = t => [A[0] + (B[0] - A[0]) * t / L, A[1] + (B[1] - A[1]) * t / L]; let u = 0;
+      for (let g = 0; g < 100000 && u < L; g++) { const k = Math.floor(pos / Pd + 1e-9), ph = pos - k * Pd, on = ph < D - 1e-9, nb = on ? k * Pd + D : (k + 1) * Pd, du = Math.max(1e-6, Math.min(nb - pos, L - u));
+        if (on) { if (!cur) { cur = [X(u)]; runs.push(cur); } cur.push(X(u + du)); } else cur = null;
+        u += du; pos += du; if (on && pos >= nb - 1e-9) cur = null; } } }
+  else runs.push(P);
+  for (const R of runs) { const loop = !o.d && closed && n > 2;
+    for (let i = 1; i < R.length; i++) { const e0 = o.bt ? (i > 1 || loop ? 1 : 0) : 0, e1 = o.bt ? (i < R.length - 1 || loop ? 2 : 0) : 0;
+      rows.push(R[i - 1][0], R[i - 1][1], R[i][0], R[i][1], r, a, o.bt ? 1 : 0, e0 + e1, cc[0], cc[1], cc[2], 0); } }
   const s = Math.hypot(Mx[0], Mx[1]) || 1; inst('cap', f, { uM: Mx, uR: R2(f), uPx: 1 / s }, rows);
 }
 let PT = null;
-function fillPoly(f, Mx, pts, c, a) {
+function fillPoly(f, Mx, pts, c, a, gr) {
   const n = pts.length / 2; if (n < 3) return; const gl = G.gl, w = Math.min(n, 1024), h = Math.ceil(n / 1024), d = new Float32Array(w * h * 2); d.set(pts);
   if (!PT) PT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, PT); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, w, h, 0, gl.RG, gl.FLOAT, d);
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
-  inst('fill', f, { uM: Mx, uR: R2(f), uP: { tex: PT }, uN: n, uC: pre(c, a) }, [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 4, y1 - y0 + 4, 0, 1, 0, 0, 0, 0, 0, 0]);
+  const o = { uM: Mx, uR: R2(f), uP: { tex: PT }, uN: n, uC: col4(c, a), uC2: col4(gr ? gr.c2 : c, a), uGk: 0, uG0: [0, 0, 1, 0], uG1: [0, 1, .5, 0] };
+  if (gr && gr.k === 'rad') { o.uGk = 2; o.uG0 = [gr.f[0], gr.f[1], gr.c[0], gr.c[1]]; o.uG1 = [gr.fr, gr.r, gr.mid, 0]; } else if (gr) { o.uGk = 1; o.uG0 = [gr.a[0], gr.a[1], gr.b[0], gr.b[1]]; o.uG1 = [0, 1, gr.mid, 0]; }
+  inst('fill', f, o, [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 4, y1 - y0 + 4, 0, 1, 0, 0, 0, 0, 0, 0]);
 }
 function drawVec(f, Mx, L, dr, a) {
   const ST = L.vec.strokes; if (!ST.length) return; const lens = ST.map(s => { const c = strokeLen(s); return c[c.length - 1] || .01; }), tot = lens.reduce((x, y) => x + y, 0) || 1; let budget = dr * tot;
   ST.forEach((s, i) => {
-    let fr; if (L.vec.seq) { fr = clamp(budget / lens[i], 0, 1); budget -= lens[i]; } else fr = dr; if (fr <= 0) return; const p = s.p, n = p.length / 2;
-    if (s.f && s.z && n > 2) { const fa = clamp((fr - .8) / .2, 0, 1); if (fa > 0) fillPoly(f, Mx, strokePts(s), s.f, fa * a); }
+    let fr; if (L.vec.seq) { fr = clamp(budget / lens[i], 0, 1); budget -= lens[i]; } else fr = dr; if (fr <= 0) return; const p = s.p, n = p.length / 2, op = s.o != null && s.o < 1 ? Math.max(0, s.o) : 1;
+    const T = op < 1 ? fb('V', f.w, f.h) : f, aa = op < 1 ? 1 : a, lk = { d: s.d, bt: s.bt }; if (op < 1) target(T, true);   // 투명도 = 칠 · 선을 한 장에 그린 뒤 그 장째 (겹친 곳이 진해지지 않게)
+    if (s.f && s.z && n > 2) { const fa = clamp((fr - .8) / .2, 0, 1); if (fa > 0) fillPoly(T, Mx, strokePts(s), s.f, fa * aa, s.gr); }
     if (s.w > 0) {
-      if (fr >= 1) caps(f, Mx, strokePts(s), s.z, s.w, s.c, a);
+      if (fr >= 1) caps(T, Mx, strokePts(s), s.z, s.w, s.c, aa, lk);
       else { const c = strokeLen(s), d = fr * c[c.length - 1], o = [p[0], p[1]];
         for (let j = 1; j < c.length; j++) { const jj = j % n, px = p[jj * 2], py = p[jj * 2 + 1]; if (c[j] <= d) o.push(px, py); else { const pj = j - 1, u = (d - c[j - 1]) / Math.max(1e-6, c[j] - c[j - 1]); o.push(lerp(p[pj * 2], px, u), lerp(p[pj * 2 + 1], py, u)); break; } }
-        caps(f, Mx, o, false, s.w, s.c, a); }
+        caps(T, Mx, o, false, s.w, s.c, aa, lk); }
     }
+    if (op < 1) copy(T, f, { a: op * a }, 'over');
   });
 }
 function drawGrad(f, Mx, L, t, a) {
@@ -406,7 +427,7 @@ function clean(P0) {   // 모션 자료 → 걸러진 것 (안 되면 null)
       case 'image': if (!L.img || !okSrc(L.img.src)) L.img = { src: '', w: 1, h: 1 }; break;
       case 'brush': if (!L.br || !okSrc(L.br.src)) L.br = { src: '' }; break;
       case 'text': if (!L.txt) return null; L.txt.s = String(L.txt.s || '').slice(0, 300); L.txt.size = num(L.txt.size, 4, 400, 40); if (!hex(L.txt.c)) L.txt.c = '#ffffff'; break;
-      case 'vector': { if (!L.vec || !Array.isArray(L.vec.strokes)) return null; let n = 0; L.vec.strokes = L.vec.strokes.slice(0, 80).filter(s => s && Array.isArray(s.p) && (n += s.p.length) < 40000); L.vec.strokes.forEach(s => { s.p = s.p.map(v => num(v, -1e4, 1e4, 0)); s.w = num(s.w, 0, 200, 4); }); break; }
+      case 'vector': { if (!L.vec || !Array.isArray(L.vec.strokes)) return null; let n = 0; L.vec.strokes = L.vec.strokes.slice(0, 80).filter(s => s && Array.isArray(s.p) && (n += s.p.length) < 40000); L.vec.strokes.forEach(s => { s.p = s.p.map(v => num(v, -1e4, 1e4, 0)); s.w = num(s.w, 0, 200, 4); if (s.o != null) s.o = num(s.o, 0, 1, 1); if (s.gr) { const g = s.gr, P2 = v => Array.isArray(v) && v.length === 2 ? v.map(q => num(q, -1e4, 1e4, 0)) : [0, 0]; s.gr = hex(g.c2) ? (g.k === 'rad' ? { k: 'rad', c2: g.c2, mid: num(g.mid, .02, .98, .5), f: P2(g.f), c: P2(g.c), fr: num(g.fr, 0, 1e4, 0), r: num(g.r, .1, 1e4, 10) } : { k: 'lin', c2: g.c2, mid: num(g.mid, .02, .98, .5), a: P2(g.a), b: P2(g.b) }) : null; } }); break; }
       case 'grad': if (!L.gr || !Array.isArray(L.gr.cols) || !L.gr.cols.length) return null; L.gr.w = num(L.gr.w, 1, 4000, 100); L.gr.h = num(L.gr.h, 1, 4000, 100); break;
       case 'morph': if (!L.mp || !Array.isArray(L.mp.nodes)) return null; L.mp.nodes = L.mp.nodes.slice(0, 12).map(n => ({ n: '', sh: cleanSh(n && n.sh) })).filter(n => n.sh); break;
       case 'fx': { const F = L.fx; if (!F || !Array.isArray(F.frames)) return null; F.frames = F.frames.slice(0, 8); if (!F.frames.every(grid) && F.shape !== 'layer') return null; F.rate = num(F.rate, 0, 200, 10); F.burst = num(F.burst, 0, 400, 0); F.life = num(F.life, .05, 10, 1); F.trail = num(F.trail, 0, 3, 0); if (F.paint && !Array.isArray(F.paint)) F.paint = []; break; }

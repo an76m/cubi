@@ -2245,18 +2245,25 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     window.ppMoTour = { begin() { P.moTourKeep = { L: P.layers.slice(), vis: P.layers.map(l => l.vis), cur: P.cur, mode: P.mode, dirty: P.dirty, hist: P.hist.slice(), redo: P.redo.slice(), color: P.color, tool: P.tool }; },
         end() { const K = P.moTourKeep; if (!K) return; P.moTourKeep = null; P.layers = K.L; P.layers.forEach((l, i) => { l.vis = K.vis[i]; }); if (P.layers.includes(K.cur)) P.cur = K.cur; P.dirty = K.dirty; P.hist = K.hist; P.redo = K.redo; P.tool = K.tool; setColor(K.color); P.sel = null; renderAll(); paintLayers(); paintProps(); thumbsSoon(); } };
     window.ppMoMap = () => { const m = moMap(); return { W: P.W, H: P.H, px: (wx, wy) => [(m.bx + (wx - 256) / m.k) / P.W, (m.by + (wy - 256) / m.k) / P.H] }; };   // 🎓 모션 예시보기 = 모션 자리 → 종이 비율
-    function moLines(src) {                                                     // ✍️ 곡선 → 모션 선 (세상 자리 · 곧은 마디 = 점 그대로 · 곡선 = 촘촘히) + 글씨
+    function moLines(src) {                                                     // ✍️ 곡선 → 모션 선 (세상 자리 · 곧은 마디 = 점 그대로 · 곡선 = 촘촘히) + 글씨 · 그림판 모습 그대로 (도련 12-24 '선 그대로가 그림판 모습을 지키게')
         const m = moMap(), st = [], tx = [], bz = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-        const walk = s => { if (!s) return; if (s.k === 'group') { (s.items || []).forEach(walk); return; }
-            if (s.k === 'text') { const ls = String(s.text || '').split('\n'); tx.push({ s: s.text || '', size: Math.round(s.fs * m.k), c: s.fill || P.color, x: Math.round(m.X(s.x + measureW(s) / 2)), y: Math.round(m.Y(s.y + s.fs * 1.15 * ls.length / 2)) }); return; }
-            const col = s.fill ? (typeof s.fill === 'string' ? s.fill : P.color) : '';
-            if (s.k === 'path' && s.raw && s.rawSig === rawSig(s)) { const o = []; for (let i = 0; i < s.raw.length; i += 2) o.push(m.X(s.raw[i]), m.Y(s.raw[i + 1])); st.push({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: s.closed ? col : '', z: !!s.closed && !!col }); return; }   // 〰️ 곡선으로 그은 그대로 (고치지 않았으면 = 그은 점 그대로 · 모션 펜과 같아요)
+        const grOf = s => { const G = s.grad; if (!G || !s.fill || typeof s.fill !== 'string') return null; const mid = Math.min(.98, Math.max(.02, G.mid == null ? .5 : G.mid)), c2 = G.c2 || '#ffffff';   // 🌈 그라데이션 = 세상 자리로 (lin · rad · 자유 점 = 상자 가로로)
+            if (G.k === 'rad') return { k: 'rad', c2, mid, f: [m.X(G.fx), m.Y(G.fy)], fr: G.fr * m.k, c: [m.X(G.cx), m.Y(G.cy)], r: Math.max(G.r, G.fr + 1) * m.k };
+            if (G.k === 'lin') return { k: 'lin', c2, mid, a: [m.X(G.x0), m.Y(G.y0)], b: [m.X(G.x1), m.Y(G.y1)] };
+            if (!G.k) { const b = bbox(s), cx = b.x + b.w / 2, cy = b.y + b.h / 2, an = (G.ang == null ? 90 : G.ang) * Math.PI / 180, L = (Math.abs(b.w * Math.cos(an)) + Math.abs(b.h * Math.sin(an))) / 2; return { k: 'lin', c2, mid: .5, a: [m.X(cx - Math.cos(an) * L), m.Y(cy - Math.sin(an) * L)], b: [m.X(cx + Math.cos(an) * L), m.Y(cy + Math.sin(an) * L)] }; }   // ✒️ 고른 모양 그라데이션 (방향만 · fillOf 와 같게)
+            const B = G.box || [0, 0, 1, 0]; return { k: 'lin', c2, mid, a: [m.X(B[0]), m.Y((B[1] + B[3]) / 2)], b: [m.X(B[2]), m.Y((B[1] + B[3]) / 2)] }; };
+        const walk = (s, op0) => { if (!s) return; const op = op0 * (s.op == null ? 1 : s.op); if (s.k === 'group') { (s.items || []).forEach(q => walk(q, op)); return; }
+            if (s.k === 'text') { const ls = String(s.text || '').split('\n'), w = measureW(s), h = s.fs * 1.15 * ls.length, a = (s.rot || 0) * Math.PI / 180, cx = s.x + Math.cos(a) * w / 2 - Math.sin(a) * h / 2, cy = s.y + Math.sin(a) * w / 2 + Math.cos(a) * h / 2;
+                tx.push({ s: s.text || '', size: Math.round(s.fs * m.k), c: s.fill || P.color, x: Math.round(m.X(cx)), y: Math.round(m.Y(cy)), r: s.rot || 0, o: op }); return; }
+            const col = s.fill ? (typeof s.fill === 'string' ? s.fill : P.color) : '', look = { o: op < 1 ? Math.round(op * 100) / 100 : undefined, d: s.dash && s.stroke && s.sw > 0 ? 1 : undefined, bt: s.cap === 'butt' ? 1 : undefined, gr: grOf(s) || undefined };
+            if (s.k === 'path' && s.raw && s.rawSig === rawSig(s)) { const o = []; for (let i = 0; i < s.raw.length; i += 2) o.push(m.X(s.raw[i]), m.Y(s.raw[i + 1])); st.push(Object.assign({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: s.closed ? col : '', z: !!s.closed && !!col }, look)); return; }   // 〰️ 곡선으로 그은 그대로 (고치지 않았으면 = 그은 점 그대로 · 모션 펜과 같아요)
             vecSubs(s).forEach(q => { const A = q.pts; if (!A.length) return; const o = [m.X(A[0].x), m.Y(A[0].y)];
                 const seg = (a, b) => { if (a.ox === a.x && a.oy === a.y && b.ix === b.x && b.iy === b.y) { o.push(m.X(b.x), m.Y(b.y)); return; }
                     const n = Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * m.k)); for (let i = 1; i <= n; i++) { const t = i / n; o.push(m.X(bz(a.x, a.ox, b.ix, b.x, t)), m.Y(bz(a.y, a.oy, b.iy, b.y, t))); } };
                 for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.closed && A.length > 1) seg(A[A.length - 1], A[0]);
-                st.push({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: q.closed ? col : '', z: !!q.closed && !!col }); }); };   // 닫기 = 칠이 있을 때 (칠 없는 닫힌 선은 처음 점으로 돌아와요 · 모션 펜과 같게)
-        (src.shapes || []).forEach(walk); return { st, tx };
+                if (q.closed && o.length > 3 && Math.hypot(o[0] - o[o.length - 2], o[1] - o[o.length - 1]) < .01) o.length -= 2;   // 닫힌 길 = 끝 점이 처음 점과 같으면 빼요 (닫는 선이 따로 이어요)
+                st.push(Object.assign({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: q.closed ? col : '', z: !!q.closed, ln: 1 }, look)); }); };   // ln = 점 그대로 이어요 (모서리 뾰족 · 곡선은 이미 촘촘) · 닫힌 길 = 늘 닫아요
+        (src.shapes || []).forEach(s => walk(s, 1)); return { st, tx };
     }
     const rawSig = s => (s.pts || []).map(q => q.x + ',' + q.y).join(';');
     function measureW(s) { const c = mkCv(1, 1).getContext('2d'); c.font = `${s.fs}px Jua, 'Gowun Dodum', sans-serif`; return Math.max(...String(s.text || '').split('\n').map(t => c.measureText(t).width)); }

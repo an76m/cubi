@@ -80,7 +80,7 @@ const myEmpty = m => !m || MYL.every(([k, , , , z]) => (m[k] || []).every(v => v
 const newIO = d => Object.assign({ d }, Object.fromEntries(IOL.map(([k, , , , z]) => [k, Array(16).fill(z)])));
 
 // ════════ 3. 그림 내용 (층 하나의 안쪽 · 가운데 = 0,0) ════════
-const FONTS = { round: ['둥근', '"Malgun Gothic","Apple SD Gothic Neo",sans-serif'], hand: ['손글씨', '"Nanum Pen Script","Gaegu","Segoe Print",cursive'], serif: ['명조', '"Batang","Nanum Myeongjo",serif'], mono: ['또박', '"D2Coding",Consolas,monospace'] };
+const FONTS = { round: ['둥근', '"Malgun Gothic","Apple SD Gothic Neo",sans-serif'], jua: ['주아', 'Jua,"Gowun Dodum",sans-serif'], hand: ['손글씨', '"Nanum Pen Script","Gaegu","Segoe Print",cursive'], serif: ['명조', '"Batang","Nanum Myeongjo",serif'], mono: ['또박', '"D2Coding",Consolas,monospace'] };
 const tfont = L => `${L.txt.b ? '800 ' : ''}${L.txt.size}px ${(FONTS[L.txt.font] || FONTS.round)[1]}`;
 const MC = document.createElement('canvas').getContext('2d');
 function cbox(L) {
@@ -330,10 +330,11 @@ function addLayer(k) {
 function importLines(r, add) {   // ✍️ 그림판 곡선 → 선 그림 층 (펜으로 그린 것과 같은 길 : 그림판에서 그은 점 그대로 + 점 고르기 + 매끈하게 · 그려짐 % 가 돼요) + 🔤 글씨 = 글자 층 (도련 12-17)
   let last = null; const cur = selL();
   if (r.strokes.length) { const L = add && cur && cur.type === 'vector' ? cur : NEW.vector(), P0 = pose(L, S.t), g = 1 + Math.max(0, ...L.vec.strokes.map(q => q.g || 0));   // add = 고른 선 층에 더하기 · g = 가져온 차례 (꾸미기는 마지막에 가져온 선부터)
-    r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); let pts = resampleLine(lp, 2.5 / P0.s); pts = chaikin(pts, S.pen.smooth);
-      L.vec.strokes.push({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > 4, g }); });
+    r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); let pts = q.ln ? lp : chaikin(resampleLine(lp, 2.5 / P0.s), S.pen.smooth);   // ln = 그림판 모양 길 (점 그대로 · 모서리 뾰족) · 손으로 그은 선 = 고르게 + 매끈하게
+      const T = v => toLocal(L, { x: v[0], y: v[1] }).map(n => +n.toFixed(1)), G = q.gr ? Object.assign({ k: q.gr.k, c2: q.gr.c2, mid: q.gr.mid }, q.gr.k === 'rad' ? { f: T(q.gr.f), c: T(q.gr.c), fr: +(q.gr.fr / P0.s).toFixed(1), r: +(q.gr.r / P0.s).toFixed(1) } : { a: T(q.gr.a), b: T(q.gr.b) }) : null;
+      L.vec.strokes.push(Object.assign({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > (q.ln ? 2 : 4), g }, q.ln ? { ln: 1 } : {}, q.o != null ? { o: q.o } : {}, q.d ? { d: 1 } : {}, q.bt ? { bt: 1 } : {}, G ? { gr: G } : {})); });   // 🎨 투명도 o · 점선 d · 각진 끝 bt · 그라데이션 gr (js/glmotion.js 가 그려요)
     if (L !== cur || !add) S.P.layers.push(L); last = L; }
-  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c }); L.x = t.x; L.y = t.y; S.P.layers.push(L); last = L; });
+  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c, font: 'jua', b: false }); L.x = t.x; L.y = t.y; L.r = t.r || 0; if (t.o != null && t.o < 1) L.o = Math.round(t.o * 100); S.P.layers.push(L); last = L; });   // 🔤 그림판 곡선 글씨와 같은 글꼴 (주아) · 돌림 · 투명도
   if (last) { S.sel = last.id; S.tab = 'make'; commit(); renderAll(); toast('✍️ 선 그대로 가져왔어요 · 🎬 그려짐 % 로 손글씨처럼 · 원래 레이어는 👁 숨겼어요'); }
 }
 function add2(L) { S.P.layers.push(L); S.sel = L.id; S.tab = 'make'; commit(); renderAll(); }
