@@ -674,3 +674,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-srcpick button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer; font: inherit; }
 .pp-srcpick button small { font-size: 10px; color: #7a5566; line-height: 1.1; text-align: center; }
 .pp-srcpick button.on { border-color: #ee86ac; background: #fff0f5; }
+.pp-shmix { background: #fff7e8; border: 2px dashed #f0c27a; border-radius: 12px; padding: 4px 8px 6px; margin: 4px 0 8px; }
+.pp-shmix button[disabled] { opacity: .4; cursor: default; }

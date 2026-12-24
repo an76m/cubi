@@ -251,14 +251,20 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색
   if (!o.src) g.colf = col;
   return F; }
 /* 🎨 꾸밈 = 모양 단위 (sh) : 칠 / 선 / 그라데이션 (선형 · 원형 · 자유 점) / 펄 / 그림자 / 광택 / 진하기 */
-/* 🎨 무늬 색 (도련 12-25 '모양 + 패턴 = 하나') : 무늬 블록에 색 (v.c) 이 있으면 = 모양은 제 색 그대로 + 그 위에 무늬만 무늬 색으로 (무늬 블록마다 한 번 더 그려요) */
+/* 🔲 무늬 (도련 12-25 '처음엔 무늬가 종이 가득 · 그다음 모양과 어떻게 섞을지') : 무늬 블록 (v.c = 무늬 색) = 모양과 따로 한 번 더 그려요
+   섞기 v.mx : full 종이 가득 (처음 값 · 모양 위에) · in 모양 안에만 · out 모양 밖에만 · hole 모양 빼고 구멍 (모양은 안 그려요) · 모양 = 무늬 블록을 뺀 차례 */
 const isMu = st => { const K = window.ShapeKit, p = K && K.P[st.t]; return !!(st.on && p && p.cat === '무늬' && st.v.c); };
 const muOff = steps => steps.map(st => isMu(st) ? Object.assign({}, st, { on: false }) : st);
+const noCol = st => st.v.col ? Object.assign({}, st, { v: Object.assign({}, st.v, { col: undefined }) }) : st;
 function shapeProg(g, sh, pre, out) { const MU = sh.steps.filter(isMu); if (!MU.length) return shapeProg0(g, sh, pre, out);
-  const o0 = out ? {} : null; let b = shapeProg0(g, Object.assign({}, sh, { steps: muOff(sh.steps) }), pre, o0); const O = out ? { pre: o0.pre || '', ds: (o0.ds || []).slice(), draw: o0.draw || '' } : null;
-  MU.forEach((M, n) => { const steps = sh.steps.map(st => st === M ? st : isMu(st) ? Object.assign({}, st, { on: false }) : st.v.col ? Object.assign({}, st, { v: Object.assign({}, st.v, { col: undefined }) }) : st), o = out ? {} : null;
-    const b2 = shapeProg0(g, Object.assign({}, sh, { steps, c: M.v.c, cols: null, gr: null, sd: 0, gl: 0, pg: 0, ps: 0, fl: 'fill' }), pre + 'm' + n, o); if (out) { O.pre += o.pre || ''; O.ds.push(...(o.ds || [])); O.draw += o.draw || ''; } else b += b2; });
-  if (out) { Object.assign(out, O); return O.pre + O.draw; } return b; }
+  const base = muOff(sh.steps), hasB = base.some(st => st.on && (PRIM.has(st.t) || PATP.has(st.t))), O = { pre: '', ds: [], draw: '' }, add = (b, o) => { if (out) { O.pre += o.pre || ''; O.ds.push(...(o.ds || [])); O.draw += o.draw || ''; } else O.b = (O.b || '') + b; };
+  if (hasB && !MU.some(M => M.v.mx === 'hole')) { const o = out ? {} : null; add(shapeProg0(g, Object.assign({}, sh, { steps: base }), pre, o), o); }   // 모양 = 제 색 그대로 (구멍이면 안 그려요)
+  const look = { cols: null, gr: null, sd: 0, gl: 0, pg: 0, ps: 0, fl: 'fill' };
+  MU.forEach((M, n) => { const mx = M.v.mx || 'full', M2 = Object.assign({}, M, { v: Object.assign({}, M.v, PATP.has(M.t) || PRIM.has(M.t) ? { mode: '∩ 겹친 곳' } : {}) }), o = out ? {} : null; let s2;
+    if (mx === 'in' && !hasB) return; const paper = [{ t: 'fill', on: true, v: { m: 0 } }, M2]; s2 = Object.assign({}, sh, look, { c: M.v.c, steps: paper });
+    if (hasB && mx !== 'full') { PCTX.c = ctxOf(sh); const Fm = chain(g, paper, {}), Fb = chain(g, base.map(noCol), { one: sh.one }); if (Fm && Fb) s2._F = g.fn(mx === 'in' ? `return max(${Fm}(p),${Fb}(p));` : `return max(${Fm}(p),-${Fb}(p));`); }   // 모양 안 = 무늬 ∩ 모양 · 밖 · 구멍 = 무늬 − 모양 (블록 차례와 상관없이)
+    add(shapeProg0(g, s2, pre + 'm' + n, o), o); });
+  if (out) { Object.assign(out, O); return O.pre + O.draw; } return O.b || ''; }
 function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
   PCTX.c = ctxOf(sh); const u = g.u, K = window.ShapeKit, pcs = K && K.pcs ? K.pcs(sh.steps) : null, pcol = !pcs && !sh.cols && K && K.pcols ? K.pcols(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
   const Q = `vec2 x${pre}=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 q${pre}=vec2(x${pre}.x*${u(Math.cos(r))}+x${pre}.y*${u(Math.sin(r))},-x${pre}.x*${u(Math.sin(r))}+x${pre}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float m${pre}=${u(Math.min(sx, sy))}*K;`;
@@ -269,7 +275,7 @@ function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색�
     if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
   if (pcol) { let dr = ''; const ds = []; pcol.forEach((cl, i) => { const F = chain(g, sh.steps, { col: cl }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(cl || sh.c)},${op});`; });
     if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; }
-  const F = chain(g, sh.steps, { one: sh.one }); if (!F) return ''; const cf = sh.cols && sh.cols.length > 1 ? g.colf : null;
+  const F = sh._F || chain(g, sh.steps, { one: sh.one }); if (!F) return ''; const cf = sh.cols && sh.cols.length > 1 ? g.colf : null;
   let dr = '';
   if (sh.sd) { const a = (sh.sa == null ? 45 : sh.sa) * D2R; dr += `put(${F}(q${pre}-vec2(${u(Math.cos(a) * sh.sd)},${u(Math.sin(a) * sh.sd)}))*m${pre},${hex(dark(sh.c))},.45);`; }
   const fl = sh.fl || 'fill', gr = cf ? null : sh.gr; let col = hex(sh.c);
@@ -362,7 +368,7 @@ function ready(W, H) { const g0 = gl0(); if (!g0) return null; const gl = g0.gl;
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   if (!g0.vb) { g0.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g0.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, g0.vb);
   return g0; }
-const hasPrim = sh => sh && (sh.steps || []).some(s => s.on && (PRIM.has(s.t) || PATP.has(s.t)));
+const hasPrim = sh => sh && (sh.steps || []).some(s => s.on && (PRIM.has(s.t) || PATP.has(s.t) || isMu(s)));   // 🔲 무늬만 있어도 (종이 가득)
 /* 🖼 레이어 그림 : list = [sh, …] (차례대로 겹쳐요) · u = 종이 px / 모양 칸 · R = { x, y, s } 화면 칸 (종이 px 자리 · 배율 · 없으면 종이 그대로) · PW · PH = 종이 */
 function paint(ctx, W, H, list, u, R, PW, PH) { const g0 = ready(W, H); if (!g0) return false; R = R || { x: 0, y: 0, s: 1 }; PW = PW || W; PH = PH || H; Object.assign(PCTX, { W: PW, H: PH, u, src: window.GlShape.src || null });
   const Z = [R.x - PW / 2, R.y - PH / 2, R.s, u]; let prev = null, ok = true;
