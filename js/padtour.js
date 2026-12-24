@@ -44,9 +44,9 @@
                 if (mi >= 0 && ['다르게', '색', '마무리'].includes(CAT(rest[mi][0]))) { const ki = rest.findIndex((q, k) => k > mi && MENU(q[0]) && CAT(q[0]) === '칸'); if (ki > 0) { const kq = rest.splice(ki, 1)[0]; rest.splice(mi, 0, kq); } }
                 if (mi >= 0) { const M = rest[mi].slice(); while (M.length < 4) M.push(undefined); M[4] = U; M[5] = rest.slice(0, mi).filter(q => q[0] === 'cols'); b = [M, ...rest.slice(0, mi).filter(q => q[0] !== 'cols'), ...rest.slice(mi + 1)]; } }
             S2.push(head, ...b); });
-        const useAdj = U => { const o = []; U.forEach(([, v], k) => { v = v || {}; o.push(k ? { c: '#ppProp [data-shmore]', say: '＋ 💠 모양 하나 더 = 조각에 모양을 더해요' } : { c: '#ppProp .pp-shhd[data-sti="0"]', say: '💠 저절로 생긴 조각 (모양) 을 열어요' });
-                const r = v.ref != null ? v.ref : nSrc - 1; o.push({ c: `#ppProp .pp-shcard.on [data-shrefr="${nSrc - 1 - r}"]`, opt: 1, say: '' }); if (v.pc) o.push({ c: `#ppProp .pp-shcard.on [data-shpc="${v.pc}"]`, say: '' });
-                o.push({ v: SHK('s'), val: v.s != null ? v.s : K.P.use.d.s, say: k ? '' : '크기 = 칸에 맞게' }); ['x', 'y', 'a'].forEach(q => { if (v[q] != null) o.push({ v: SHK(q), val: v[q], say: '' }); }); });
+        const useAdj = U => { const o = []; U.slice(0, 1).forEach(([, v]) => { v = v || {}; o.push({ c: '#ppProp .pp-shhd[data-sti="0"]', say: '💠 저절로 생긴 조각 (모양 레이어 통째로) 을 열어요' });   // 🗂 조각 = 모양 레이어 통째로 (색 그대로 · 12-25)
+                if (v.ref !== '*' && v.ref != null) o.push({ c: `#ppProp .pp-shcard.on [data-shrefr="${nSrc - 1 - v.ref}"]`, say: '💠 이 모양 하나만' });
+                o.push({ v: SHK('s'), val: v.s != null ? v.s : K.P.use.d.s, say: '크기 = 칸에 맞게' }); ['x', 'y', 'a'].forEach(q => { if (v[q] != null) o.push({ v: SHK(q), val: v[q], say: '' }); }); });
             o.push({ c: () => { const h = [...document.querySelectorAll('#ppProp .pp-shhd')]; return h[h.length - 1]; }, say: '' }); return o; };
         const colsSt = v => { const o = []; v.forEach((c, i) => { if (!i) return; if (i >= 2) o.push({ c: '#ppProp [data-pcadd]', say: i === 2 ? '＋ 색 하나 더' : '' }); o.push({ c: `#ppProp [data-pslot="${i}"]`, say: i === 1 ? `🎨 패턴 색 ${v.length} 가지` : '' }, COLC('shcol', c, '')); }); return o; };
         S2.forEach(([t, v, say, hand, U, C0]) => {
@@ -63,8 +63,8 @@
                 if (v.pg != null) out.push({ v: '#ppProp input[data-shk="pg"][data-i="g"]', val: v.pg, say: '✨ 알갱이 = 색이 모래처럼 섞여요' }); if (v.ps != null) out.push({ v: '#ppProp input[data-shk="ps"][data-i="g"]', val: v.ps, say: '✨ 반짝이 = 흰 점' }); if (v.op != null) out.push({ v: '#ppProp input[data-shk="op"][data-i="g"]', val: v.op, say: '투명도를 낮춰 비치게' }); return; }   // 🌈 (12-20)
             if (t === 'blend') { (v.at || []).forEach((j, n) => out.push({ c: `#ppLy [data-shlk="${j}"]`, say: n ? '' : '🔀 모양 사이 섞기 = 목록의 두 모양 사이 단추' }, { v: `#ppLy input[data-shbn="${j}"]`, val: v.n, say: n ? '' : `막대 = 몇 장 (끝 = 부드럽게)` })); return; }   // 🔀 사이마다 (12-20)
             if (t === 'cols') { out.push(...colsSt(v)); return; }
-            let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (col) { if (PT) out.push({ c: '#ppProp [data-pslot="0"]', say: '' }); out.push(COLC('shcol', col, '🎨 색을 골라요')); col = null; } if (C0) C0.forEach(q => out.push(...colsSt(q[1]))); if (U) out.push(...useAdj(U)); }
-            if (t === 'use' && v.ref != null && v.ref !== nSrc - 1) out.push({ c: `#ppProp .pp-shcard.on [data-shrefr="${nSrc - 1 - v.ref}"]`, say: '' });   // 💠 몇 번째 모양 (막 만든 모양이 처음 값)
+            let base; if (t === 'set') { t = last; base = cur; out.push({ say }); } else { out.push({ c: SHT(t), say }); base = cp(K.P[t].d); if (U) col = null;   /* 💠 조각 줄 = 색은 모양에서 그대로 */ if (col) { if (PT) out.push({ c: '#ppProp [data-pslot="0"]', say: '' }); out.push(COLC('shcol', col, '🎨 색을 골라요')); col = null; } if (C0) C0.forEach(q => out.push(...colsSt(q[1]))); if (U) out.push(...useAdj(U)); }
+            if (t === 'use' && v.ref != null && v.ref !== '*' && v.ref !== nSrc - 1) out.push({ c: `#ppProp .pp-shcard.on [data-shrefr="${nSrc - 1 - v.ref}"]`, say: '' });   // 💠 몇 번째 모양 (막 만든 모양이 처음 값)
             const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set(); last = t; cur = tgt;
             (hand || []).forEach(id => { const h = (p.hd ? p.hd(tgt) : []).find(q => q.id === id); if (!h) return; const tmp = cp(base); h.set(tmp, h.p); Object.keys(tmp).forEach(k => { if (tmp[k] !== base[k]) cov.add(k); }); });
             if (v.pc) out.push({ c: `#ppProp .pp-shcard.on [data-shpc="${v.pc}"]`, say: '' });   // 🎨 조각 색 (12-20)

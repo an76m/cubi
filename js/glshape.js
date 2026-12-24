@@ -148,9 +148,12 @@ function patTile(g, st, F, sh) { const t = st.t, v = st.v, u = g.u, c = PCTX.c;
   return F; }
 function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
   if (t === 'fill') return g.fn(`vec4 X=${CX};float m=${u(v.m || 0)};return max(max(X.x+m-p.x,p.x-X.z+m),max(X.y+m-p.y,p.y-X.w+m));`);
-  if (t === 'use') { const S = PCTX.src && PCTX.src(v.ref), G = S && S.steps ? chain(g, S.steps, { src: 1 }) : null, k = v.s / 100, a = v.a * D2R, sx = (S && S.sx) || 1, sy = (S && S.sy) || 1, r = ((S && S.r) || 0) * D2R;
-    const inner = G || g.fn('return length(p)-15.;');
-    return g.fn(`vec2 X0=(p-vec2(${u(v.x || 0)},${u(v.y || 0)}))/${u(k)},X1=vec2(X0.x*${u(Math.cos(a))}+X0.y*${u(Math.sin(a))},-X0.x*${u(Math.sin(a))}+X0.y*${u(Math.cos(a))});return ${inner}(vec2((X1.x*${u(Math.cos(r))}+X1.y*${u(Math.sin(r))})/${u(sx)},(-X1.x*${u(Math.sin(r))}+X1.y*${u(Math.cos(r))})/${u(sy)}))*${u(Math.min(sx, sy) * k)};`); }
+  if (t === 'use') { const k = v.s / 100, a = v.a * D2R;   // 💠 조각 = 모양 (하나 · 🗂 레이어 통째로 = refs 여럿을 합쳐요 · 12-25)
+    const one = S => { const G = S && S.steps ? chain(g, S.steps, { src: 1 }) : null; if (!G) return null; const sx = S.sx || 1, sy = S.sy || 1, r = (S.r || 0) * D2R;
+      return g.fn(`return ${G}(vec2((p.x*${u(Math.cos(r))}+p.y*${u(Math.sin(r))})/${u(sx)},(-p.x*${u(Math.sin(r))}+p.y*${u(Math.cos(r))})/${u(sy)}))*${u(Math.min(sx, sy))};`); };
+    const fs = (v.refs || [v.ref]).map(id => one(PCTX.src && PCTX.src(id))).filter(Boolean);
+    const inner = !fs.length ? g.fn('return length(p)-15.;') : fs.length === 1 ? fs[0] : g.fn('return ' + fs.reduce((e, f) => e ? `min(${e},${f}(p))` : `${f}(p)`, '') + ';');
+    return g.fn(`vec2 X0=(p-vec2(${u(v.x || 0)},${u(v.y || 0)}))/${u(k)},X1=vec2(X0.x*${u(Math.cos(a))}+X0.y*${u(Math.sin(a))},-X0.x*${u(Math.sin(a))}+X0.y*${u(Math.cos(a))});return ${inner}(X1)*${u(k)};`); }
   if (t === 'halftone') return g.fn(`float P=${u(v.p)},ga=${u(v.ga * D2R)};vec2 l=rotIn(p,ga);float i=floor(l.x/P+.5),j=floor(l.y/P+.5);vec2 cc=rotIn(vec2(i,j)*P,-ga);vec4 X=${CX};float span=max(X.z-X.x,X.w-X.y),tt=clamp((cc.x*${u(Math.cos(v.ang * D2R))}+cc.y*${u(Math.sin(v.ang * D2R))})/span+.5,0.,1.);WIN=vec3(hu(i,j,0.),i,j);WS=1.;return length(l-vec2(i,j)*P)-mix(${u(v.r0)},${u(v.r1)},tt);`);
   if (t === 'moire') { const two = v.k === '곧은 줄 둘'; return g.fn(`float w=${u(v.w)},th=${u(v.t)};vec2 l=rotIn(p-vec2(${u(v.d)},0.),${u(v.a * D2R)});float a0=${two ? 'p.y' : 'length(p)'},b0=${two ? 'l.y' : 'length(l)'},a=abs(mod(a0,w)-w/2.)-th/2.,b=abs(mod(b0,w)-w/2.)-th/2.;return max(min(a,b),-max(a,b));`); }
   if (t === 'herring') return g.fn(`float L=${u(v.L)},Wb=${u(v.W)},gp=${u(v.gap)},cw=L*.70710678,cc=floor(p.x/cw),s=mod(cc,2.)>.5?1.:-1.,ux=p.x-cc*cw;vec2 l=rotIn(vec2(ux,p.y),s*.78539816);float row=floor(l.y/Wb+.5),off=mod(row,2.)*L/2.,col=floor((l.x-off)/L+.5),bx=abs(l.x-off-col*L)-(L-gp)/2.,by=abs(l.y-row*Wb)-(Wb-gp)/2.;WIN=vec3(hu(cc,row*31.+col,0.),cc,row);WS=1.;return max(max(bx,by),max(-ux,ux-cw));`);
@@ -204,9 +207,9 @@ function patCol(g, st) { const t = st.t, v = st.v, u = g.u, N = 'cf' + (g.nf++),
 function segFn(g, k) { g.src += `float SG${k}(vec2 p){int n=int(TB[${k}].x),W=int(TB[${k}].z);bool cl=TB[${k}].y>.5,ins=false;vec4 bb=texelFetch(T${k},ivec2(0,0),0);float rm=texelFetch(T${k},ivec2(1,0),0).x;vec2 bq=max(max(bb.xy-p,p-bb.zw),0.);float db=length(bq)-rm;if(db>40.)return db;float d=1e9;for(int j=1;j<=${SEGMAX};j++){if(j>n)break;int i=j;vec4 a=texelFetch(T${k},ivec2((2*i)%W,(2*i)/W),0);float r=texelFetch(T${k},ivec2((2*i+1)%W,(2*i+1)/W),0).x;vec2 A=a.xy,B=a.zw;d=min(d,segD(p,A,B)-r);if(cl&&((B.y>p.y)!=(A.y>p.y))&&p.x<(A.x-B.x)*(p.y-B.y)/(A.y-B.y)+B.x)ins=!ins;}return ins?-d:d;}\n`; }
 function chain(g, steps, o) {   // compile 과 같은 차례 (o.col = 부품 색 하나만 · o.pc = 조각 색 그 번호만 · o.one = 🔍 한 칸만 · o.src = 💠 조각 모양 안)
   let F = null, col = null; o = o || {}; steps = steps || [];
-  for (let idx = 0; idx < steps.length; idx++) { const st = steps[idx]; if (!st.on) continue; const t = st.t, v = st.v, u = g.u;
+  for (let idx = 0; idx < steps.length; idx++) { let st = steps[idx]; if (!st.on) continue; const t = st.t, v = st.v, u = g.u;
     if (PATC.has(t)) { if (!o.one && o.pc == null && !o.src) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } } continue; }
-    if (PRIM.has(t) || PATP.has(t)) { if (o.src && t === 'use') continue; if (o.col !== undefined && (v.col || null) !== o.col) continue; if (o.pc != null && (v.pc || 0) !== o.pc) continue;
+    if (PRIM.has(t) || PATP.has(t)) { if (o.src && t === 'use') continue; if (o.col !== undefined && (v.col || null) !== o.col) continue; if (t === 'use' && v.parts) { const refs = v.parts.filter(q => o.pc == null || q[1] === o.pc).map(q => q[0]); if (!refs.length) continue; st = { t, v: Object.assign({}, v, { refs }), on: true }; } else if (o.pc != null && (v.pc || 0) !== o.pc) continue;
       if ((t === 'tartan' || t === 'scale') && !o.one && o.pc == null && !o.src) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } }
       let q = PATP.has(t) ? patPrim(g, st) : null; if (!q) q = prim(g, PATP.has(t) ? { t, v, on: true, c: PCTX.c } : st); if (!F) { F = q; continue; }
       const k = u(v.sk || 0), m = v.mode; F = g.fn(`float a=${F}(p),b=${q}(p);` + (m === '－ 빼기' ? `return smax(a,-b,${k});` : m === '∩ 겹친 곳' ? `return smax(a,b,${k});` : `return smin(a,b,${k});`)); continue; }

@@ -286,8 +286,10 @@ const TSEL = [['alt', '번갈아', ALT], ['fit', '간격', ['자유', '종이에
 Object.assign(P, {
   /* 💠 모양 = 모양에서 만든 모양을 조각으로 (CTX.src = 그림판이 넣어요 · ref = 모양 id · 없으면 동그라미 · 도련 12-21 '패턴은 패턴만') */
   use: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '모양', ic: 'M12 3l8 9-8 9-8-9z', m: '💠 모양에서 만든 모양을 가져와 조각으로 · 모양을 고치면 패턴도 같이 바뀌어요', prim: 1, f: [...POS, ['s', '크기', 10, 300, 1, '%'], ['a', '돌리기', -180, 180, 1, '°']], d: { ref: '', x: 0, y: 0, s: 100, a: 0 },
-    fn: v => { const sh = CTX.src && CTX.src(v.ref), G = (sh && compile(sh.steps)) || ((x, y) => len(x, y) - 15), k = v.s / 100, a = v.a * D2R, c = Math.cos(a), n = Math.sin(a), sx = (sh && sh.sx) || 1, sy = (sh && sh.sy) || 1, r = ((sh && sh.r) || 0) * D2R, c2 = Math.cos(r), n2 = Math.sin(r), m = Math.min(sx, sy) * k;
-      return (x, y) => { const X0 = (x - v.x) / k, Y0 = (y - v.y) / k, X1 = X0 * c + Y0 * n, Y1 = -X0 * n + Y0 * c; return G((X1 * c2 + Y1 * n2) / sx, (-X1 * n2 + Y1 * c2) / sy) * m; }; },
+    fn: v => { const k = v.s / 100, a = v.a * D2R, c = Math.cos(a), n = Math.sin(a);   // 🗂 레이어 통째로 = parts 를 합쳐요 (12-25)
+      const one = sh => { const G = sh && compile(sh.steps); if (!G) return null; const sx = sh.sx || 1, sy = sh.sy || 1, r = (sh.r || 0) * D2R, c2 = Math.cos(r), n2 = Math.sin(r), m = Math.min(sx, sy); return (x, y) => G((x * c2 + y * n2) / sx, (-x * n2 + y * c2) / sy) * m; };
+      const fs = (v.parts ? v.parts.map(q => q[0]) : [v.ref]).map(id => one(CTX.src && CTX.src(id))).filter(Boolean), G = fs.length ? (x, y) => Math.min(...fs.map(f => f(x, y))) : (x, y) => len(x, y) - 15;
+      return (x, y) => { const X0 = (x - v.x) / k, Y0 = (y - v.y) / k; return G(X0 * c + Y0 * n, -X0 * n + Y0 * c) * k; }; },
     hd: v => [hC(v)] },
   fill: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '종이 가득', ic: 'M4 4h16v16H4z M4 9h16 M4 14h16 M9 4v16 M14 4v16', m: '종이 전체 = 바탕 한 장 · 그 위에 무늬로 자르기 (줄무늬 · 체크 · 보로노이 …)', prim: 1, f: [['m', '가장자리 띄우기', 0, 60, 1]], d: { m: 0 },
     fn: v => (x, y) => Math.max(CTX.x0 + v.m - x, x - CTX.x1 + v.m, CTX.y0 + v.m - y, y - CTX.y1 + v.m) },
@@ -513,7 +515,7 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
     if (p.tile) { if (st.v.dx != null && st.t === 'tsq') { PITCH.x = st.v.dx; PITCH.y = st.v.dy; } else if (st.v.a) { PITCH.x = PITCH.y = st.v.a; } else if (st.v.w) { PITCH.x = st.v.w; PITCH.y = st.v.h / 2; } }
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
-    if (p.prim && PC != null && (st.v.pc || 0) !== PC) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
+    if (p.prim && PC != null && !(st.t === 'use' && st.v.parts ? st.v.parts.some(q => q[1] === PC) : (st.v.pc || 0) === PC)) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
     if (p.prim && o.pcol !== undefined && (st.v.col || null) !== o.pcol) continue;   // 🎨 부품 색 = 그 색 부품만 (12-21)
     if (p.prim && p.cf && !o.one && PC == null) col = p.cf(st.v);   // 🧶 타탄 · 비늘 = 스스로 색 번호
     if (p.prim) { const g = p.fn(st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
@@ -523,7 +525,7 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
 }
 /* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
 function pcols(steps) { const S = []; (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim && !S.includes(st.v.col || null)) S.push(st.v.col || null); }); return S.length > 1 ? S : null; }   // 🎨 부품 색 (💠 모양 · 12-21)
-function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) S.add(st.v.pc || 0); }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
+function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) { if (st.t === 'use' && st.v.parts) st.v.parts.forEach(q => S.add(q[1])); else S.add(st.v.pc || 0); } }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 모양 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
 function back(steps, i, q) { for (let j = steps.length - 1; j > i; j--) { const s = steps[j], p = P[s.t]; if (s.on && p && p.bw) q = p.bw(s.v)(q); } return q; }
@@ -632,8 +634,7 @@ const REC = [
     ['src', '#7fdcc0', '＋ 새 모양 = 꼭지'], ['star', { y: -16, r: 10, ri: .45 }, '★ 별 = 꼭지'],
     ['src', '#ffffff', '＋ 새 모양 = 씨'], ['circle', { x: -7, y: -3, r: 1.8 }, '● 씨 여섯 개'], ['circle', { x: 5, y: -5, r: 1.8 }, ''], ['circle', { x: -2, y: 5, r: 1.8 }, ''], ['circle', { x: 8, y: 4, r: 1.8 }, ''], ['circle', { x: -9, y: 8, r: 1.8 }, ''], ['circle', { x: 2, y: 13, r: 1.8 }, ''],
     ['new', '#d4f0e2', '🔲 이제 패턴 = 바탕'], ['fill', {}, '▦ 종이 가득 한 장'], ['stripes', { p: 46, w: 18, a: 0 }, '║ 세로 줄무늬 = 민트 띠'],
-    ['new', '#f7a8cc', '＋ 새 패턴 = 딸기'], ['use', { ref: 0 }, '💠 모양 = 딸기 몸통 가져오기'], ['cols', ['#f7a8cc', '#7fdcc0', '#ffffff']],
-    ['use', { ref: 1, pc: 1 }, '💠 꼭지 = 🎨 조각 색 2번'], ['use', { ref: 2, pc: 2 }, '💠 씨 = 🎨 조각 색 3번'],
+    ['new', '#f7a8cc', '＋ 새 패턴 = 딸기'], ['use', { ref: '*' }, '💠 딸기 통째로 (몸통 · 꼭지 · 씨 · 색 그대로)'],
     ['jrot', { a: 25 }, '🎲 칸마다 살짝 기울게 (칸보다 앞에!)'], ['poisson', { r: 82, seed: 4 }, '🔲 고르게 뿌리기 = 서로 너무 가깝지 않게']] },
   { k: 'wavyflower', kit: 'pat', e: '🌼', n: '꼬불 줄기 꽃', lv: 2, d: '💠 줄기 = 막대 + 🌊 물결 휘기 (물결 길이 = 칸 높이의 반) · 꽃 · 가운데 → 🔲 같은 칸에 깔면 꽃이 줄기 위에 딱', s: [
     ['src', '#f7a8cc', '💠 모양부터 = 줄기'], ['bar', { l: 170, t: 4, a: 90 }, '━ 세로 막대'], ['swave', { A: 7, w: 65 }, '🌊 물결 휘기 = 꼬불꼬불 (길이 65 = 칸 130 의 반)'],
@@ -646,7 +647,8 @@ const REC = [
     ['src', '#f39a7a', '💠 모양부터 = 꽃'], ['circle', { r: 5 }, '● 꽃잎'], ['xf', { sx: 1, sy: 1.5, dx: 0, dy: -7 }], ['polarRep', { n: 5 }, '✿ 5 장'], ['circle', { r: 6 }, ''],
     ['src', '#f39a7a', '＋ 새 모양 = 십자'], ['bar', { l: 64, t: 1.6, a: 90 }, '│ 세로 막대'], ['bar', { l: 64, t: 1.6, a: 0 }, '─ 가로 막대 = 십자'], ['swave', { k: '둘 다', A: 2, w: 60 }, '🌊 둘 다 살짝 = 손으로 그은 줄 (길이 = 칸)'],
     ['src', '#ffffff', '＋ 새 모양 = 꽃 가운데'], ['circle', { r: 3 }, '● 가운데'],
-    ['new', '#f6d6dc', '🔲 이제 패턴 = 꽃 그림자 (맨 아래)'], ['use', { ref: 0, x: 2, y: 2 }, '💠 꽃 · ↘ 살짝 옆으로 = 그림자'], ['jscale', { a: .7, seed: 3 }, '🎲 크기 다르게 (씨앗 3)'], ['tsq', { dx: 60, dy: 60 }, '🔲 네모 칸 60'],
+    ['src', '#f6d6dc', '＋ 새 모양 = 꽃 그림자 (연한 색)'], ['circle', { r: 5 }, ''], ['xf', { sx: 1, sy: 1.5, dx: 0, dy: -7 }], ['polarRep', { n: 5 }, ''], ['circle', { r: 6 }, ''],
+    ['new', '#f6d6dc', '🔲 이제 패턴 = 꽃 그림자 (맨 아래)'], ['use', { ref: 3, x: 2, y: 2 }, '💠 그림자 꽃 · ↘ 살짝 옆으로'], ['jscale', { a: .7, seed: 3 }, '🎲 크기 다르게 (씨앗 3)'], ['tsq', { dx: 60, dy: 60 }, '🔲 네모 칸 60'],
     ['new', '#f39a7a', '＋ 새 패턴 = 격자'], ['use', { ref: 1 }, '💠 십자 가져오기'], ['tsq', { dx: 60, dy: 60 }, '🔲 같은 칸 = 격자'], ['crnd', { seed: 2 }, '🎨 칸마다 무작위 색 = 알록달록 선'], ['cols', ['#f39a7a', '#e8b850', '#8fb4d4', '#f7a8cc', '#bcc29a']],
     ['new', '#f39a7a', '＋ 새 패턴 = 꽃'], ['use', { ref: 0 }, '💠 꽃 가져오기'], ['jscale', { a: .7, seed: 3 }, '🎲 같은 씨앗 = 그림자와 같은 크기'], ['tsq', { dx: 60, dy: 60 }, '🔲 격자와 같은 칸 = 만나는 곳에'], ['crnd', { seed: 7 }, '🎨 무작위 색'], ['cols', ['#f39a7a', '#e8b850', '#8fb4d4', '#f7a8cc', '#bcc29a']],
     ['new', '#ffffff', '＋ 새 패턴 = 꽃 가운데'], ['use', { ref: 2 }, '💠 가운데 가져오기'], ['jscale', { a: .7, seed: 3 }, '🎲 같은 씨앗'], ['tsq', { dx: 60, dy: 60 }, '']] },
@@ -667,7 +669,8 @@ const REC = [
     ['new', '#f9cdd4'], ['fill', {}, ''], ['stripes', { p: 40, w: 20, a: 90, ph: 20 }, '═ 가로 줄무늬'],
     ['new', '#f29aab'], ['fill', {}, ''], ['stripes', { p: 40, w: 20, a: 0, ph: 20 }, ''], ['stripes', { p: 40, w: 20, a: 90, ph: 20 }, '줄무늬 둘을 쌓으면 = 겹친 칸만 진하게'],
     ['new', '#e8443a', '＋ 새 패턴 = 하트'], ['use', { ref: 0 }, '💠 하트 가져오기'], ['tsq', { dx: 80, dy: 80 }, '🔲 네모 칸 80 = 빈 칸 둘마다'],
-    ['new', '#e8443a', '＋ 새 패턴 = 튤립'], ['use', { ref: 1 }, '💠 꽃'], ['cols', ['#e8443a', '#3dbb7a']], ['use', { ref: 2, pc: 1 }, '💠 줄기 · 잎 = 🎨 조각 색 2번'], ['tsq', { dx: 80, dy: 80 }, '🔲 같은 칸']] },
+    ['new', '#e8443a', '＋ 새 패턴 = 튤립'], ['use', { ref: 1 }, '💠 꽃'], ['tsq', { dx: 80, dy: 80 }, '🔲 같은 칸'],
+    ['new', '#3dbb7a', '＋ 새 패턴 = 줄기 · 잎'], ['use', { ref: 2 }, '💠 줄기 · 잎 (초록 그대로)'], ['tsq', { dx: 80, dy: 80 }, '🔲 같은 칸 = 꽃 밑에 딱']] },
   { k: 'lavender', kit: 'pat', e: '💜', n: '라벤더 깅엄 + 데이지', lv: 2, d: '💠 데이지 (꽃잎 돌려찍기) · 테두리용 두껍게 · 가운데 → 🔲 연보라 깅엄 · 줄무늬 둘을 쌓으면 점선 = 바느질 · 데이지는 줄마다 반 칸 밀어 엇갈리게', s: [
     ['src', '#b79bd0', '💠 모양부터 = 데이지 테두리'], ['circle', { r: 4.2 }, '● 꽃잎 하나'], ['xf', { sx: 1, sy: 2.4, dx: 0, dy: -11 }, '✋ 선택 = 길쭉하게 · 위로'], ['polarRep', { n: 10 }, '✿ 돌려찍기 10 장 = 데이지'], ['offset', { d: 1.2 }, '⭕ 두껍게 = 테두리 몫'],
     ['src', '#ffffff', '＋ 새 모양 = 데이지'], ['circle', { r: 4.2 }, '● 같은 꽃잎'], ['xf', { sx: 1, sy: 2.4, dx: 0, dy: -11 }], ['polarRep', { n: 10 }, '✿ 10 장'],
