@@ -147,8 +147,8 @@ const NP = i => `NP[${i >> 2}].${'xyzw'[i & 3]}`;
 function build(st) {
   const ref = new Map(); const n = slots(st, (i, s, q, k) => { if (!ref.has(s)) ref.set(s, {}); ref.get(s)[q[0]] = [i, k]; });
   if (n > 256) throw new Error('값이 너무 많아요 (부품을 줄여 주세요)');
-  /* 함수 줄 : W 작업 층 (W0 = 내 그림) · R 결과 (R0 = 내 그림 · 섞을 때마다 새 R) · 칸 = 담아 둔 W 이름 · 무게 C = 그 함수 한 번에 그림을 읽는 횟수 */
-  let pre = PRE + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return Sim(s);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = false; const C = { W0: 1, R0: 1, SZ: 0 }, box = ['SZ', 'SZ', 'SZ'];
+  /* 함수 줄 : W 작업 층 (W0 = 내 그림) · R 결과 (R0 = 빈 칸 · 필터 줄은 만든 것만 그려요 · 원본은 레이어 줄이 그려요 · 도련 12-24 · 섞을 때마다 새 R) · 칸 = 담아 둔 W 이름 · 무게 C = 그 함수 한 번에 그림을 읽는 횟수 */
+  let pre = PRE + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = false; const C = { W0: 1, R0: 1, SZ: 0 }, box = ['SZ', 'SZ', 'SZ'];
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = D[s.t], R = ref.get(s) || {};
     const V = k => { const q = d.ps.find(x => x[0] === k); if (isSel(q)) return String(s.v[k]); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'v') return NP(i);
       const lo = NP(i), hi = NP(i + 1), z = NP(i + 2), a = s.at[k];

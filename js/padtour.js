@@ -35,7 +35,7 @@
         let col = null, first = true, last = null, cur = null;
         R.s.forEach(([t, v, say, hand]) => {
             if (t === 'src' || t === 'new') { if (t === 'new' && inSrc) { inSrc = false; PT = true; first = true; out.push(...start('pat')); }
-                if (!first) out.push({ c: '#ppOpt [data-shnew]', say: say || (PT ? '＋ 새 패턴 = 빈칸' : '＋ 새 모양 = 빈칸') }); else if (say && nSrc) out.push({ say }); first = false; col = v; return; }
+                if (!first) { if (PT) out.push({ c: '#ppLy .pp-ly.hasfx:not(.pp-fxr)', say: say || '🗂️ 원본 💠 모양 레이어를 골라요 = 새 패턴 줄' }, { c: M(G ? 'gpat' : 'pat'), say: '' }); else out.push({ c: '#ppOpt [data-shnew]', say: say || '＋ 새 모양 = 빈칸' }); } else if (say && nSrc) out.push({ say }); first = false; col = v; return; }
             if (t === 'grad') { const T = () => window.ppShpTour, GD = (id, q, say) => ({ drag: () => T() ? [T().gh(id), T().at(q)] : [[.5, .5], [.5, .5]], say: say || '' });   // 🌈 종류 · 끝 색 · 종이 위 손잡이 자리 (12-21)
                 out.push({ c: `#ppProp [data-shgk="${v.k || 'lin'}"]`, say: v.k === 'rad' ? '◎ 원형 그라데이션' : v.k === 'free' ? '✦ 자유 점 = 색 점마다 그 색' : '🌈 선형 그라데이션 = 시작 색 → 끝 색' }); if (v.c2) out.push(COLC('shg2', v.c2, ''));
                 if (v.a) out.push(GD('a', v.a, '👆 시작 점')); if (v.b) out.push(GD('b', v.b, '👆 끝 점')); if (v.c) out.push(GD('c', v.c, '👆 가운데')); if (v.f) out.push(GD('f', v.f, '👆 빛'));
@@ -66,39 +66,42 @@
        걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선] · 값이 처음 값과 같으면 안 바꿔요 */
     const MV = (lo, hi, w = 1, n = 1) => ({ k: 'mv', w, n, lo, hi });
     const GLOW = (r, c, k = 1) => [['put', { k: 2 }, null, '📦 지금 층을 칸 다에 담아요'], ['bigblur', { r: r * .9 }, null, '🌫️ 크게 흐리기 = 빛이 번져요'], ['tint', { c, k: 1 }, null, '🖍 빛 색'], ['opac', { k: Math.min(1, k * .8) }], ['pjoin', { k: 2, w: 5 }, null, '➕ 담아 둔 칸을 위에 = 빛 번짐 완성']];
-    const FXR = [
-        { k: 'ice', e: '🧊', n: '얼음판 반사', d: '모양 → 뒤집어 비추기 · 물빛 · 얼음 금 (부품 15개)', src: ['#ff8fb8', 'heart', { r: 80 }],
-          st: [['img', {}, null, '🧸 내 그림을 작업 층으로'], ['flip', { h: .7 }, null, '🔃 아래로 뒤집어 비춰요'], ['nwarp', { z: 8, k: .006 }, null, '🫠 살짝 일렁'], ['tint', { c: '#cfe8ff', k: .4 }, null, '🖍 얼음빛'], ['oval', { x: .5, y: .86, rx: .38, ry: .2, s: .55 }, null, '⬭ 얼음판 안만'], ['opac', { k: .75 }], ['mix', { m: 1 }, null, '🧷 그림 뒤에 깔아요'],
-               ['solid', { c: '#cfe6fa' }, null, '🟪 얼음판 색'], ['oval', { x: .5, y: .86, rx: .46, ry: .2, s: .6 }], ['opac', { k: .8 }], ['mix', { m: 1 }], ['crack', { z: 8, w: .003 }, null, '🕸 얼음 금'], ['oval', { x: .5, y: .86, rx: .44, ry: .19, s: .6 }], ['opac', { k: .8 }], ['mix', { m: 0 }]] },
-        { k: 'snow', e: '❄️', n: '눈 내리는 날', d: '윗면에 눈 쌓기 · 떨어지는 눈 · 푸른 저녁 (부품 14개)', src: ['#ff8fb8', 'heart', { r: 80 }],
-          st: [['img', {}, null, '🧸 내 그림'], ['face', { w: 0, s: .25 }, null, '🌗 윗면만 = 눈 쌓일 곳'], ['ring', { a: -.03, b: .01, s: .01 }, null, '◌ 테두리 가까이만'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .6 }, null, '☀️ 하얗게'], ['mix', { m: 0 }, null, '🧷 위에 덮어요 = 쌓인 눈'],
-               ['fall', { w: 0, z: 12, r: .22, n: .45, a: 90, v: 1, j: .5 }, null, '❄️ 떨어지는 알갱이 = 눈송이'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .8 }], ['mix', { m: 0 }],
-               ['solid', { c: '#9fb8e0' }, null, '🟪 푸른 저녁 하늘'], ['oval', { x: .5, y: .45, rx: .42, ry: .5, s: .5 }], ['opac', { k: .4 }], ['mix', { m: 1 }]] },
-        { k: 'fire', e: '🔥', n: '불꽃', d: '구름 무늬 → 테두리 · 위쪽 · 위로 번지기 · 문턱 · 색 띠 · 빛 번짐 (부품 16개)', src: ['#ff8fb8', 'heart', { r: 80 }],
-          st: [['cloud', { s: 2.8 }, { y: MV(0, 8) }, '☁️ 구름 무늬 · 세로 자리에 〰 흐르기 = 위로 올라가요'], ['ring', { a: 0, b: .05, s: .035 }, null, '◌ 테두리 바깥만'], ['side', { w: 0, c: .7, s: .2 }, null, '◐ 위쪽만'], ['smear', { a: 270, l: .22 }, null, '💨 위로 번지기 = 불길'], ['thr', { t: .4, s: .09 }, null, '⊿ 문턱 = 또렷한 불꽃 모양'],
-               ['grad', { a: '#d81c00', b: '#ff8200', c: '#ffe680', o: .05 }, null, '🌈 색 띠 = 빨강 → 주황 → 노랑'], ...GLOW(.035, '#ff6a00', 1.2), ['mix', { m: 1 }, null, '🧷 그림 뒤에 깔아요'],
-               ['img', {}, null, '🧸 내 그림 다시'], ['ring', { a: -.03, b: 0, s: .02 }, null, '◌ 안쪽 테두리'], ['tint', { c: '#ff7a1a', k: 1 }, null, '🖍 불빛이 비쳐요'], ['mix', { m: 0, a: .45 }]] },
-        { k: 'gold', e: '🥇', n: '금박', d: '색 띠로 금빛 · 대비 · 볼록 새김 · 금속 결 (부품 5개)', src: ['#ffb3c8', 'star', { r: 90 }],
-          st: [['img', {}, null, '🧸 내 그림'], ['grad', { a: '#2a1500', b: '#a06a12', c: '#ffe08a', o: -.28 }, null, '🌈 색 띠 = 어두운 금 → 밝은 금'], ['bright', { c: .45 }, null, '☀️ 대비를 올려요'], ['emboss', { k: 1 }, null, '🪨 볼록 새김'], ['shine', { k: 1.5, m: .25 }, { o: MV(0, 6.283) }, '🥄 금속 반사결 · 흐르기에 〰 = 반짝 흘러요']] },
-        { k: 'glitch', e: '📺', n: '지지직 글리치', d: '줄 밀림 · 색 어긋남 · 주사선 (부품 7개)', src: ['#7fb8ff', 'heart', { r: 80 }],
-          st: [['img', {}, null, '🧸 내 그림'], ['slice', { n: 24, k: .06, p: .4 }, { o: MV(0, 20, 2, 4) }, '📺 줄 밀림 · 번호에 〰 깜박 = 지지직'], ['split', { a: 0 }, { l: MV(.008, .03, 2, 4) }, '🎞 색 어긋남 · 거리에 〰 깜박'], ['mix', { m: 5 }, null, '🧷 바꾸기 = 원래 그림 대신'],
-               ['stripe', { f: 90, a: 90 }, null, '🦓 가는 줄무늬 = 주사선'], ['inside'], ['opac', { k: .18 }], ['mix', { m: 3 }, null, '🧷 곱하기']] },
-        { k: 'burn', e: '📜', n: '타는 종이', d: '구름 무늬로 타는 자리 · 📦 칸으로 가리기 · 타는 테두리 (부품 17개)', src: ['#ffe2a8', 'circle', { r: 95 }],
-          st: [['cloud', { s: 3 }, null, '☁️ 구름 무늬 = 타 들어갈 자리'], ['bright', {}, { b: MV(-.9, .5) }, '☀️ 밝기에 〰 흐르기 = 점점 타 들어가요'], ['thr', { t: .6, s: .03 }, null, '⊿ 문턱'], ['inside'], ['put', { k: 0 }, null, '📦 칸 가에 담아요'],
-               ['img', {}, null, '🧸 내 그림'], ['pmask', { k: 0, w: 1 }, null, '🎭 칸으로 가리기 = 타지 않은 곳만'], ['mix', { m: 5 }, null, '🧷 바꾸기'],
-               ['getp', { k: 0 }, null, '📤 담아 둔 칸 꺼내기'], ['edge', { w: .004, c: '#ff7a00' }, null, '✏️ 윤곽선 = 타는 테두리'], ['inside'], ...GLOW(.015, '#ff3a00', 1.5), ['mix', { m: 0 }]] }
+    const FXR = [   /* 🧱 필터 예시 = 레이어 줄 여러 개 (도련 12-24 '그림 앞 · 뒤는 레이어 칸에서') : rows 차례대로 만들어요 · back = 원본 뒤 · op 투명도 · bl 섞는 법 · hide 원본 숨기기 */
+        { k: 'ice', e: '🧊', n: '얼음판 반사', d: '얼음판 · 비친 그림 (원본 뒤) · 얼음 금 (원본 앞) · 줄 3개', src: ['#ff8fb8', 'heart', { r: 80 }], rows: [
+            { back: 1, say: '🧱 줄 하나 = 얼음판 (원본 뒤)', st: [['solid', { c: '#cfe6fa' }, null, '🟪 얼음판 색'], ['oval', { x: .5, y: .86, rx: .46, ry: .2, s: .6 }], ['opac', { k: .8 }]] },
+            { back: 1, say: '🧱 줄 둘 = 비친 그림 (원본 뒤)', st: [['flip', { h: .7 }, null, '🔃 아래로 뒤집어 비춰요'], ['nwarp', { z: 8, k: .006 }, null, '🫠 살짝 일렁'], ['tint', { c: '#cfe8ff', k: .4 }, null, '🖍 얼음빛'], ['oval', { x: .5, y: .86, rx: .38, ry: .2, s: .55 }, null, '⬭ 얼음판 안만'], ['opac', { k: .75 }]] },
+            { say: '🧱 줄 셋 = 얼음 금 (원본 앞)', st: [['crack', { z: 8, w: .003 }, null, '🕸 얼음 금'], ['oval', { x: .5, y: .86, rx: .44, ry: .19, s: .6 }], ['opac', { k: .8 }]] }] },
+        { k: 'snow', e: '❄️', n: '눈 내리는 날', d: '푸른 저녁 (원본 뒤) · 쌓인 눈 · 떨어지는 눈 (원본 앞) · 줄 3개', src: ['#ff8fb8', 'heart', { r: 80 }], rows: [
+            { back: 1, say: '🧱 푸른 저녁 하늘 (원본 뒤)', st: [['solid', { c: '#9fb8e0' }], ['oval', { x: .5, y: .45, rx: .42, ry: .5, s: .5 }], ['opac', { k: .4 }]] },
+            { say: '🧱 떨어지는 눈 (원본 앞)', st: [['fall', { w: 0, z: 12, r: .22, n: .45, a: 90, v: 1, j: .5 }, null, '❄️ 떨어지는 알갱이 = 눈송이'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .8 }]] },
+            { say: '🧱 쌓인 눈 (원본 앞)', st: [['face', { w: 0, s: .25 }, null, '🌗 윗면만 = 눈 쌓일 곳'], ['ring', { a: -.03, b: .01, s: .01 }, null, '◌ 테두리 가까이만'], ['tint', { c: '#ffffff', k: 1 }], ['bright', { b: .6 }, null, '☀️ 하얗게']] }] },
+        { k: 'fire', e: '🔥', n: '불꽃', d: '불꽃 (원본 뒤) · 불빛 (원본 앞) · 줄 2개', src: ['#ff8fb8', 'heart', { r: 80 }], rows: [
+            { back: 1, say: '🧱 불꽃 = 원본 뒤', st: [['cloud', { s: 2.8 }, { y: MV(0, 8) }, '☁️ 구름 무늬 · 세로 자리에 〰 흐르기 = 위로 올라가요'], ['ring', { a: 0, b: .05, s: .035 }, null, '◌ 테두리 바깥만'], ['side', { w: 0, c: .7, s: .2 }, null, '◐ 위쪽만'], ['smear', { a: 270, l: .22 }, null, '💨 위로 번지기 = 불길'], ['thr', { t: .4, s: .09 }, null, '⊿ 문턱 = 또렷한 불꽃 모양'],
+               ['grad', { a: '#d81c00', b: '#ff8200', c: '#ffe680', o: .05 }, null, '🌈 색 띠 = 빨강 → 주황 → 노랑'], ...GLOW(.035, '#ff6a00', 1.2)] },
+            { op: .45, say: '🧱 불빛 = 원본 앞 (투명도 45%)', st: [['ring', { a: -.03, b: 0, s: .02 }, null, '◌ 안쪽 테두리'], ['tint', { c: '#ff7a1a', k: 1 }, null, '🖍 불빛이 비쳐요']] }] },
+        { k: 'gold', e: '🥇', n: '금박', d: '색 띠로 금빛 · 대비 · 볼록 새김 · 금속 결 (줄 1개)', src: ['#ffb3c8', 'star', { r: 90 }], rows: [
+            { say: '🧱 금박 = 원본 앞', st: [['grad', { a: '#2a1500', b: '#a06a12', c: '#ffe08a', o: -.28 }, null, '🌈 색 띠 = 어두운 금 → 밝은 금'], ['bright', { c: .45 }, null, '☀️ 대비를 올려요'], ['emboss', { k: 1 }, null, '🪨 볼록 새김'], ['shine', { k: 1.5, m: .25 }, { o: MV(0, 6.283) }, '🥄 금속 반사결 · 흐르기에 〰 = 반짝 흘러요']] }] },
+        { k: 'glitch', e: '📺', n: '지지직 글리치', d: '주사선 (곱하기) · 줄 밀림 · 색 어긋남 · 원본 숨기기 (줄 2개)', src: ['#7fb8ff', 'heart', { r: 80 }], rows: [
+            { hide: 1, say: '🧱 지지직 = 원본 대신', st: [['slice', { n: 24, k: .06, p: .4 }, { o: MV(0, 20, 2, 4) }, '📺 줄 밀림 · 번호에 〰 깜박 = 지지직'], ['split', { a: 0 }, { l: MV(.008, .03, 2, 4) }, '🎞 색 어긋남 · 거리에 〰 깜박']] },
+            { bl: 'multiply', say: '🧱 주사선 = 곱하기', st: [['stripe', { f: 90, a: 90 }, null, '🦓 가는 줄무늬 = 주사선'], ['inside'], ['opac', { k: .18 }]] }] },
+        { k: 'burn', e: '📜', n: '타는 종이', d: '타는 테두리 빛 · 탄 자국 (줄 2개)', src: ['#ffe2a8', 'circle', { r: 95 }], rows: [
+            { say: '🧱 탄 자국', st: [['cloud', { s: 3 }, null, '☁️ 같은 구름 무늬'], ['bright', {}, { b: MV(-.9, .5) }, '같은 흐르기'], ['thr', { t: .6, s: .03 }], ['inside'], ['tint', { c: '#3a1a08', k: 1 }, null, '🖍 까맣게 탄 자국']] },
+            { say: '🧱 타는 테두리', st: [['cloud', { s: 3 }, null, '☁️ 구름 무늬 = 타 들어갈 자리'], ['bright', {}, { b: MV(-.9, .5) }, '☀️ 밝기에 〰 흐르기 = 점점 타 들어가요'], ['thr', { t: .6, s: .03 }, null, '⊿ 문턱'], ['inside'], ['edge', { w: .004, c: '#ff7a00' }, null, '✏️ 윤곽선 = 타는 테두리'], ['inside'], ...GLOW(.015, '#ff3a00', 1.5)] }] }
     ];
     function fxSteps(R) {
         const F = window.StackFx; if (!F) return [];
         const G = !(window.ppSlots || []).includes('shp'), out = shpSteps({ s: [['new', R.src[0], G ? '💠 먼저 💠 모양으로 그림을 하나 그려요' : '💠 먼저 💠 모양으로 그림을 하나 그려요'], [R.src[1], R.src[2], '']] }, G).slice(0, -1);   // 🗂 자리표에 💠 모양이 없으면 ⚡ 모양으로
         out.push({ c: M('flt'), say: '🧱 필터 = 부품을 위에서부터 쌓아요' }, { c: '#ppToolT [data-sftab="pt"]', say: '' });
-        R.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
+        const HOST = '#ppLy .pp-ly.hasfx:not(.pp-fxr)';
+        R.rows.forEach((W, ri) => { if (ri) out.push({ c: HOST, say: '🗂️ 원본을 골라요 = 새 필터 줄' }, { c: M('flt'), say: '' }); if (W.say) out.push({ say: W.say });
+        W.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
             (d.ps || []).forEach(q => { const k = q[0], val = v[k], a = at && at[k];
                 if (val != null && val !== q[2]) out.push(F.isSel(q) ? { c: `#ppProp [data-sfs="${i}:${k}:${val}"]`, say: '' } : { v: `#ppProp [data-sfv="${i}:${k}"]`, val, say: '' });
                 if (a) { out.push({ c: `#ppProp [data-sfat="${i}:${k}:${a.k}"]`, say: a.k === 'mv' ? '〰 움직임 달기' : '🧩 무늬 달기' });
                     if (a.w) out.push({ c: `#ppProp [data-sfw="${i}:${k}:${a.w}"]`, say: '' });
                     out.push({ v: `#ppProp [data-sfv="${i}:${k}:lo"]`, val: a.lo, say: '' }, { v: `#ppProp [data-sfv="${i}:${k}:hi"]`, val: a.hi, say: '' });
                     if (a.k === 'mv' && a.n > 1) out.push({ v: `#ppProp [data-sfv="${i}:${k}:n"]`, val: a.n, say: '' }); } }); });
+            if (W.back) out.push({ c: '#ppLy .pp-fxr.on [data-a="side"]', say: '⇅ 원본 뒤로 = 그림 뒤에' }); if (W.op) out.push({ v: '#ppProp2 input[data-pk="lop"]', val: W.op, say: '' }); if (W.bl) out.push({ c: `#ppProp2 [data-bl="${W.bl}"]`, say: '' }); if (W.hide) out.push({ c: HOST + ' .eye', say: '👁 원본은 숨겨요 (지지직만 보여요)' }); });
         out.push({ say: '완성! 오른쪽 👁 로 부품을 하나씩 꺼 보면 원리가 보여요' });
         return out;
     }

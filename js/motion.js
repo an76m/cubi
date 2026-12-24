@@ -343,12 +343,13 @@ function linesLayers(r) {   // ✍️ 그림판 곡선 → 선 그림 층 + 🔤
 }
 /* 🎬 붙인 모션 (도련 12-24 '패턴 · 필터처럼 원본 레이어에 붙어서') : 그림판 원본 레이어 → 이 장면의 층 (hk = 원본 레이어 번호)
    다시 넣으면 = 그림만 바꾸고 움직임 (자리 · 키 · 꾸미기) 은 그대로 · 그림판에서 원본을 고치면 따라와요 */
-const KEEPX = new Set(['id', 'type', 'name', 'img', 'vec', 'txt', 'hk', 'hx', 'hy']);
+const KEEPX = new Set(['id', 'type', 'name', 'img', 'vec', 'txt', 'mp', 'hk', 'hx', 'hy']);
 function hostPut(hk, r) {
   const old = S.P.layers.filter(l => l.hk === hk), at0 = S.P.layers.findIndex(l => l.hk === hk), at = at0 < 0 ? S.P.layers.length : at0;
-  const A = r.kind === 'line' ? linesLayers(r) : (() => { const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.hx = r.x; L.hy = r.y; return [L]; })();
+  const A = r.kind === 'morph' ? [NEW.morph(r.nodes)] : r.kind === 'line' ? linesLayers(r) : (() => { const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.hx = r.x; L.hy = r.y; return [L]; })();
   A.forEach((L, i) => { L.hk = hk; if (L.type !== 'text') L.name = r.name; const k = old.find(o => o.type === L.type && !o._u); if (!k) return; k._u = 1;
     Object.keys(k).forEach(q => { if (!KEEPX.has(q) && q[0] !== '_') L[q] = k[q]; });
+    if (L.type === 'morph' && k.mp) L.mp = Object.assign({}, k.mp, { nodes: r.nodes });   // 🔀 모핑 = 모양만 새로 (빠르기 · 머묾 그대로)
     if (L.type === 'image' && k.hx != null) { L.x = k.x + (r.x - k.hx); L.y = k.y + (r.y - k.hy); } });   // 원본 그림이 옮겨졌으면 그만큼 같이
   S.P.layers = S.P.layers.filter(l => l.hk !== hk); S.P.layers.splice(Math.min(at, S.P.layers.length), 0, ...A);
   if (A.length) { S.sel = A[0].id; S.tab = 'make'; } commit(); renderAll();
@@ -1073,7 +1074,7 @@ function appFit() {                                                            /
   if (!APPV.ready) appInit(); else appView0();
 }
 window.moApp = {                                                               // 그림판 위 막대 → 모션
-  morph(nodes) { const L = NEW.morph(nodes); add2(L); },
+  morph(nodes, hk, name) { const L = NEW.morph(nodes); if (hk != null) { L.hk = hk; L.name = name || L.name; } add2(L); },   // hk = 💠 모양 레이어에 붙인 모핑 (원본 모양을 고치면 따라와요)
   hostPut, hostDrop, addK(k) { addLayer0(k); }, solo(fn) { APPL.solo = fn; },   // 🎬 붙인 모션 (그림판 원본 → 층) · 따로 층 만들기   // 🔀 💠 모양 → 모핑 층 (js/padpaint.js 모핑으로 보내기)
   // 🧵 종이 = 그림판 종이 레이어 그림 그대로 (paper · pop) · 칸 너비 = 그림판 칸 (lw · rw)
   // ws = 상자가 모션 세상 몇 칸 (그림판 모션 레이어 · 크기는 종이 기준 그대로 · 1829)
