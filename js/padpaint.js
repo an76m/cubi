@@ -354,7 +354,7 @@
     function lagWatch(on) { if (LAG.on === !!on || !window.diag) return; LAG.on = !!on; const f = on ? 'addEventListener' : 'removeEventListener';
         ['pointerdown', 'input'].forEach(k => document[f](k, lagAct, true)); document[f]('visibilitychange', lagReset); if (on) { lagReset(); LAG.st0 = null; requestAnimationFrame(lagTick); } }
     function gsPaint(x, L, R) { if (!window.GlShape) return; if (!GlShape.onFine) GlShape.onFine = () => { if (!P.on) return; P.layers.forEach(l => { if (l.gsh) { l.dirtyV = true; l._hk = null; } }); renderAll(); };
-        if (L.pat) patCols(L); GlShape.src = shpSrcG; const list = L.shapes.filter(q => q.sh).map(q => q.sh), t0 = performance.now(); if (R) GlShape.paint(x, R.w, R.h, list, shpU(), { x: R.x, y: R.y, s: R.s }, P.W, P.H); else GlShape.paint(x, P.W, P.H, list, shpU()); LAG.pn++; LAG.pt += performance.now() - t0; }
+        GlShape.src = shpSrcG; const list = L.shapes.filter(q => q.sh).map(q => q.sh), t0 = performance.now(); if (R) GlShape.paint(x, R.w, R.h, list, shpU(), { x: R.x, y: R.y, s: R.s }, P.W, P.H); else GlShape.paint(x, P.W, P.H, list, shpU()); LAG.pn++; LAG.pt += performance.now() - t0; }
     const shpHasPrim = s => { const K = window.ShapeKit; return !!(K && s && s.sh && s.sh.steps.some(q => K.P[q.t] && K.P[q.t].prim)); };
     /* 💠 → 🔲 모양 가져오기 = 💠 모양 레이어의 모양 (sh.id) 을 패턴 조각으로 · 모양을 고치면 그 모양을 쓰는 패턴도 다시 그려요 (도련 12-21 '패턴은 패턴만') */
     let shpIdN = 0; const shpId = () => 'm' + Date.now().toString(36) + (shpIdN++).toString(36);
@@ -379,7 +379,7 @@
         if (shpFL(sh) !== fl || (sh.lw || 2) !== lw || (sh.lc || '') !== lc) { sh.fl = fl === 'fill' ? undefined : fl; sh.lw = lw; sh.lc = lc || undefined; ch = true; }
         if (PC && !U.length && (sh.c !== PC.v.c || (sh.cols && sh.cols[0] !== PC.v.c))) { sh.c = PC.v.c; if (sh.cols) sh.cols[0] = PC.v.c; ch = true; }   // 🎨 한 색 블록 = 무늬 색
         if (!U.length) { if (ch) { const m = shpBuild(sh, false); L.shapes[0] = m; if (P.sel === q0) P.sel = m; } return; }
-        const hs = H.shapes.filter(q => q.sh && shpHasPrim(q)).map(q => { if (!q.sh.id) q.sh.id = shpId(); return q.sh; }), cm = sh.steps.some(t => t.on && K.P[t.t] && K.catOf(K.P[t.t], 'pat') === '색'), cols = [];
+        const hs = H.shapes.filter(q => q.sh && shpHasPrim(q)).map(q => { if (!q.sh.id) q.sh.id = shpId(); return q.sh; }), cm = sh.steps.some(t => t.on && K.P[t.t] && !K.P[t.t].meta && K.catOf(K.P[t.t], 'pat') === '색'), cols = [];
         const pcOf = c => { if (PC) c = PC.v.c; let k = cols.indexOf(c); if (k < 0) { k = cols.length; cols.push(c); } return cm ? 0 : k; };   // 🎨 한 색 블록이 있으면 조각도 그 색
         U.forEach(t => { const ids = t.v.ref === '*' || !hs.some(x => x.id === t.v.ref) ? hs.map(x => x.id) : [t.v.ref], parts = ids.map(id => [id, pcOf((hs.find(x => x.id === id) || sh).c)]);
             if (JSON.stringify(parts) !== JSON.stringify(t.v.parts)) { t.v.parts = parts; ch = true; } if (t.v.pc) { delete t.v.pc; ch = true; } });
@@ -1057,7 +1057,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 
     /* ================= 그리기 (합치기) ================= */
     let raf = 0;
-    function renderAll() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); drawOv(); thumbsSoon(); if (P.cut && P.cut.on && !P.drag) cutSoon(); }); }
+    function renderAll() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; P.layers.forEach(l => { if (l.pat && l.vis) patCols(l); }); render(); drawOv(); thumbsSoon(); if (P.cut && P.cut.on && !P.drag) cutSoon(); }); }
     let clipC = null, clipH = null;
     function clipTo(img, base, R, out) {                                            // 📎 클리핑 = 아래 레이어 그림 모양 안에만 (base 와 같은 공간 · R = 🔍 선명하게 보기)
         let c = R ? clipH : clipC; if (!c || c.width !== base.width || c.height !== base.height) { c = mkCv(base.width, base.height); if (R) { c._hi = 1; clipH = c; } else clipC = c; } const x = c.getContext('2d');
