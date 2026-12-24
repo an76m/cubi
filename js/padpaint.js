@@ -331,9 +331,8 @@
         return `<div class="pp-shsub">무엇과 무엇</div><div class="pp-mxab">${ddBox(i + ':a', A ? nm(A) : '고르기', it('mxa', S.map(q => [q.id, nm(q)]), v.a))}<span class="pp-mxto">↔</span>${ddBox(i + ':b', v.b === 'all' ? '💠 모양 전체' : B ? nm(B) : '고르기', it('mxb', LB, v.b))}</div>
             <div class="pp-shsub">어디를 남길까</div>${ch('mxk', [['all', '전부'], ['in', '안에만'], ['out', '밖에만']], v.keep || 'all')}
             <div class="pp-shsub">👁 상대도 보이기</div>${ch('mxv', [[1, '켬'], [0, '끔']], v.vis !== 0 ? 1 : 0)}`; }
-    function softUI(st, sh, i) { const up = sh.steps.slice(0, i).filter(q => q.on).pop();   // 🫧 말랑 = 바로 위 🔗 섞기의 경계 (도련 12-25 '항상 위 결과를 가지고 와서')
-        if (!up || up.t !== 'mix') return '<div class="pp-shsub">🫧 바로 위에 🔗 섞기를 놓아요 (그 섞기 경계가 말랑해져요)</div>';
-        return `<div class="pp-shsub">↑ ${sh.steps.indexOf(up) + 1}. 섞기 경계를 말랑하게</div><div class="pp-shsub">🎨 색이 만나는 곳</div><div class="pp-chips pick pp-shsel">${[['', '또렷하게'], ['soft', '부드럽게']].map(([k, n]) => `<button type="button" data-mxc="${k}" class="${(st.v.mc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
+    function softUI(st, sh, i) { const K = window.ShapeKit, cs = new Set(sh.steps.slice(0, i).filter(q => q.on && isSrc(q)).map(q => K.P[q.t].cat === '무늬' ? q.v.c : q.v.col || sh.c));   // 🫧 말랑 = 섞기가 있든 없든 (도련 12-25 '사용자는 그냥 쓸 뿐') · 색이 둘 이상이면 색이 만나는 곳
+        return cs.size > 1 ? `<div class="pp-shsub">🎨 색이 만나는 곳</div><div class="pp-chips pick pp-shsel">${[['', '또렷하게'], ['soft', '부드럽게']].map(([k, n]) => `<button type="button" data-mxc="${k}" class="${(st.v.mc || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''; }
     function tileFit(sh) {                                                      // ▦ 칸 간격 = 그 앞까지 쌓인 모양 크기 그대로 (안 겹치게 · 모양을 줄이지 않아요 · 도련 12-25 '사용자가 별 크기를 보고 조절')
         const K = window.ShapeKit; sh.steps.forEach((st, i) => { if (!st.on || !st.v.af || !K.P[st.t] || !K.P[st.t].tile) return; gsCtx(sh); const F = K.compile(sh.steps.slice(0, i).map(q => q.on && q.v.c && K.P[q.t] && K.P[q.t].cat === '무늬' ? Object.assign({}, q, { on: false }) : q)); if (!F) return;
             let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let y = -320; y <= 320; y += 5) for (let x = -320; x <= 320; x += 5) if (F(x, y) < 0) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } if (x0 > x1) return;
