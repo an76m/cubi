@@ -34,14 +34,16 @@ void main(){vec2 pa=vL-vS.xy,ba=vS.zw-vS.xy;float l2=max(dot(ba,ba),1e-9),w=max(
 if(vA.z<.5){float h=clamp(dot(pa,ba)/l2,0.,1.);d=length(pa-ba*h)-vA.x;}
 else{float L=sqrt(l2),t=dot(pa,ba)/L,e0=mod(vA.w,2.)>.5?vA.x:0.,e1=vA.w>1.5?vA.x:0.;d=max(abs(ba.x*pa.y-ba.y*pa.x)/L-vA.x,max(-e0-t,t-L-e1));}
 o=vec4(vB.rgb,1)*clamp(.5-d/w,0.,1.)*vA.y;}`],
-  fill: [VI, `in vec2 vU,vL;uniform highp sampler2D uP;uniform int uN,uGk;uniform vec4 uC,uC2,uG0,uG1;
-vec2 pt(int i){return texelFetch(uP,ivec2(i%1024,i/1024),0).xy;}
+  fill: [VI, `in vec2 vU,vL;uniform highp sampler2D uP;uniform int uN,uGk,uB,uK;uniform vec4 uC,uC2,uG0,uG1;
+vec4 pt(int i){return texelFetch(uP,ivec2(i%1024,i/1024),0);}
 vec4 gc(float t){t=clamp(t,0.,1.);vec4 m=mix(uC,uC2,.5);return t<uG1.z?mix(uC,m,t/uG1.z):mix(m,uC2,(t-uG1.z)/(1.-uG1.z));}
-void main(){vec2 p=vL;float d=1e9;int w=0;for(int i=0;i<uN;i++){vec2 a=pt(i),b=pt(i==uN-1?0:i+1),e=b-a,q=p-a;float h=clamp(dot(q,e)/max(dot(e,e),1e-9),0.,1.);vec2 r=q-e*h;d=min(d,dot(r,r));float c=e.x*q.y-e.y*q.x;
-if(a.y<=p.y){if(b.y>p.y&&c>0.)w++;}else if(b.y<=p.y&&c<0.)w--;}
+void main(){vec2 p=vL;float D[16];int W[16];for(int k=0;k<16;k++){D[k]=1e9;W[k]=0;}
+for(int i=0;i<uN;i++){vec4 A=pt(i);vec2 a=A.xy,b=pt(int(A.w)).xy,e=b-a,q=p-a;int k=int(A.z);float h=clamp(dot(q,e)/max(dot(e,e),1e-9),0.,1.);vec2 r=q-e*h;D[k]=min(D[k],dot(r,r));float c=e.x*q.y-e.y*q.x;
+if(a.y<=p.y){if(b.y>p.y&&c>0.)W[k]++;}else if(b.y<=p.y&&c<0.)W[k]--;}
+float s=(W[0]!=0?-1.:1.)*sqrt(D[0]);for(int k=1;k<16;k++){if(k>=uK)break;float t=(W[k]!=0?-1.:1.)*sqrt(D[k]);s=uB==1?min(s,t):uB==2?max(s,-t):max(s,t);}
 vec4 C=uC;if(uGk==1){vec2 e=uG0.zw-uG0.xy;C=gc(dot(p-uG0.xy,e)/max(dot(e,e),1e-9));}
 else if(uGk==2){vec2 F=uG0.xy,cd=uG0.zw-F,pd=p-F;float r0=uG1.x,dr=uG1.y-r0,A=dot(cd,cd)-dr*dr,B=dot(pd,cd)+r0*dr,Cc=dot(pd,pd)-r0*r0,t;if(abs(A)<1e-6)t=Cc/(2.*B);else{float qq=B*B-A*Cc;t=qq<0.?0.:(B+sqrt(qq))/A;}C=gc(t);}
-float s=(w!=0?-1.:1.)*sqrt(d),aa=max(length(fwidth(p))*.7,1e-4);o=vec4(C.rgb,1)*C.a*clamp(.5-s/aa,0.,1.);}`],
+float aa=max(length(fwidth(p))*.7,1e-4);o=vec4(C.rgb,1)*C.a*clamp(.5-s/aa,0.,1.);}`],
   rbox: [VI, `in vec2 vU,vL;in vec4 vA,vB;uniform sampler2D uT;uniform int uK;uniform vec2 uDir,uH;uniform float uRR,uRad,uN,uOff,uR0;
 vec4 col(float v){return texture(uT,vec2(uN>0.?fract(v+uOff):v,.5));}
 void main(){vec2 p=vL;float u=uK==1?length(p)/uRad:(dot(p,uDir)+uRR)/(2.*uRR);u=clamp(u,0.,1.)*40.;float i=floor(u);vec4 c=mix(col(i/40.),col(min(i+1.,40.)/40.),u-i);
@@ -240,11 +242,14 @@ function caps(f, Mx, pts, closed, w, c, a, o = {}) {   // 선 = 조각들 · 둥
   const s = Math.hypot(Mx[0], Mx[1]) || 1; inst('cap', f, { uM: Mx, uR: R2(f), uPx: 1 / s }, rows);
 }
 let PT = null;
-function fillPoly(f, Mx, pts, c, a, gr) {
-  const n = pts.length / 2; if (n < 3) return; const gl = G.gl, w = Math.min(n, 1024), h = Math.ceil(n / 1024), d = new Float32Array(w * h * 2); d.set(pts);
-  if (!PT) PT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, PT); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, w, h, 0, gl.RG, gl.FLOAT, d);
+const BOP = { union: 1, sub: 2, int: 3 };
+function fillPoly(f, Mx, pts, c, a, gr, rb, bo) {   // rb = 고리 [점 수, 모양 번호] (없으면 고리 하나) · bo = ⊕ 합치기 · ⊖ 빼기 · ⊗ 겹친 곳 (모양마다 거리를 재서 섞어요)
+  const n = pts.length / 2; if (n < 3) return; const gl = G.gl, w = Math.min(n, 1024), h = Math.ceil(n / 1024), d = new Float32Array(w * h * 4), R = rb || [[n, 0]]; let i = 0, K = 0;
+  R.forEach(([m, k]) => { const i0 = i; K = Math.max(K, k + 1); for (let j = 0; j < m && i < n; j++, i++) { d[i * 4] = pts[i * 2]; d[i * 4 + 1] = pts[i * 2 + 1]; d[i * 4 + 2] = k; d[i * 4 + 3] = j === m - 1 || i === n - 1 ? i0 : i + 1; } });
+  if (i < 3) return;
+  if (!PT) PT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, PT); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, d);
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
-  const o = { uM: Mx, uR: R2(f), uP: { tex: PT }, uN: n, uC: col4(c, a), uC2: col4(gr ? gr.c2 : c, a), uGk: 0, uG0: [0, 0, 1, 0], uG1: [0, 1, .5, 0] };
+  const o = { uM: Mx, uR: R2(f), uP: { tex: PT }, uN: i, uB: BOP[bo] || 0, uK: rb ? K : 1, uC: col4(c, a), uC2: col4(gr ? gr.c2 : c, a), uGk: 0, uG0: [0, 0, 1, 0], uG1: [0, 1, .5, 0] };
   if (gr && gr.k === 'rad') { o.uGk = 2; o.uG0 = [gr.f[0], gr.f[1], gr.c[0], gr.c[1]]; o.uG1 = [gr.fr, gr.r, gr.mid, 0]; } else if (gr) { o.uGk = 1; o.uG0 = [gr.a[0], gr.a[1], gr.b[0], gr.b[1]]; o.uG1 = [0, 1, gr.mid, 0]; }
   inst('fill', f, o, [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 4, y1 - y0 + 4, 0, 1, 0, 0, 0, 0, 0, 0]);
 }
@@ -253,7 +258,7 @@ function drawVec(f, Mx, L, dr, a) {
   ST.forEach((s, i) => {
     let fr; if (L.vec.seq) { fr = clamp(budget / lens[i], 0, 1); budget -= lens[i]; } else fr = dr; if (fr <= 0) return; const p = s.p, n = p.length / 2, op = s.o != null && s.o < 1 ? Math.max(0, s.o) : 1;
     const T = op < 1 ? fb('V', f.w, f.h) : f, aa = op < 1 ? 1 : a, lk = { d: s.d, bt: s.bt }; if (op < 1) target(T, true);   // 투명도 = 칠 · 선을 한 장에 그린 뒤 그 장째 (겹친 곳이 진해지지 않게)
-    if (s.f && s.z && n > 2) { const fa = clamp((fr - .8) / .2, 0, 1); if (fa > 0) fillPoly(T, Mx, strokePts(s), s.f, fa * aa, s.gr); }
+    if (s.f && s.z && n > 2) { const fa = clamp((fr - .8) / .2, 0, 1); if (fa > 0) fillPoly(T, Mx, strokePts(s), s.f, fa * aa, s.gr, s.rb, s.bo); }
     if (s.w > 0) {
       if (fr >= 1) caps(T, Mx, strokePts(s), s.z, s.w, s.c, aa, lk);
       else { const c = strokeLen(s), d = fr * c[c.length - 1], o = [p[0], p[1]];
@@ -427,7 +432,7 @@ function clean(P0) {   // 모션 자료 → 걸러진 것 (안 되면 null)
       case 'image': if (!L.img || !okSrc(L.img.src)) L.img = { src: '', w: 1, h: 1 }; break;
       case 'brush': if (!L.br || !okSrc(L.br.src)) L.br = { src: '' }; break;
       case 'text': if (!L.txt) return null; L.txt.s = String(L.txt.s || '').slice(0, 300); L.txt.size = num(L.txt.size, 4, 400, 40); if (!hex(L.txt.c)) L.txt.c = '#ffffff'; break;
-      case 'vector': { if (!L.vec || !Array.isArray(L.vec.strokes)) return null; let n = 0; L.vec.strokes = L.vec.strokes.slice(0, 80).filter(s => s && Array.isArray(s.p) && (n += s.p.length) < 40000); L.vec.strokes.forEach(s => { s.p = s.p.map(v => num(v, -1e4, 1e4, 0)); s.w = num(s.w, 0, 200, 4); if (s.o != null) s.o = num(s.o, 0, 1, 1); if (s.gr) { const g = s.gr, P2 = v => Array.isArray(v) && v.length === 2 ? v.map(q => num(q, -1e4, 1e4, 0)) : [0, 0]; s.gr = hex(g.c2) ? (g.k === 'rad' ? { k: 'rad', c2: g.c2, mid: num(g.mid, .02, .98, .5), f: P2(g.f), c: P2(g.c), fr: num(g.fr, 0, 1e4, 0), r: num(g.r, .1, 1e4, 10) } : { k: 'lin', c2: g.c2, mid: num(g.mid, .02, .98, .5), a: P2(g.a), b: P2(g.b) }) : null; } }); break; }
+      case 'vector': { if (!L.vec || !Array.isArray(L.vec.strokes)) return null; let n = 0; L.vec.strokes = L.vec.strokes.slice(0, 80).filter(s => s && Array.isArray(s.p) && (n += s.p.length) < 40000); L.vec.strokes.forEach(s => { s.p = s.p.map(v => num(v, -1e4, 1e4, 0)); s.w = num(s.w, 0, 200, 4); if (s.o != null) s.o = num(s.o, 0, 1, 1); if (s.rb) { s.rb = Array.isArray(s.rb) ? s.rb.slice(0, 64).filter(Array.isArray).map(q => [num(q[0], 1, 4e4, 1) | 0, num(q[1], 0, 15, 0) | 0]) : null; s.bo = BOP[s.bo] ? s.bo : 'union'; if (!s.rb || !s.rb.length) { delete s.rb; delete s.bo; } } else delete s.bo; if (s.gr) { const g = s.gr, P2 = v => Array.isArray(v) && v.length === 2 ? v.map(q => num(q, -1e4, 1e4, 0)) : [0, 0]; s.gr = hex(g.c2) ? (g.k === 'rad' ? { k: 'rad', c2: g.c2, mid: num(g.mid, .02, .98, .5), f: P2(g.f), c: P2(g.c), fr: num(g.fr, 0, 1e4, 0), r: num(g.r, .1, 1e4, 10) } : { k: 'lin', c2: g.c2, mid: num(g.mid, .02, .98, .5), a: P2(g.a), b: P2(g.b) }) : null; } }); break; }
       case 'grad': if (!L.gr || !Array.isArray(L.gr.cols) || !L.gr.cols.length) return null; L.gr.w = num(L.gr.w, 1, 4000, 100); L.gr.h = num(L.gr.h, 1, 4000, 100); break;
       case 'morph': if (!L.mp || !Array.isArray(L.mp.nodes)) return null; L.mp.nodes = L.mp.nodes.slice(0, 12).map(n => ({ n: '', sh: cleanSh(n && n.sh) })).filter(n => n.sh); break;
       case 'fx': { const F = L.fx; if (!F || !Array.isArray(F.frames)) return null; F.frames = F.frames.slice(0, 8); if (!F.frames.every(grid) && F.shape !== 'layer') return null; F.rate = num(F.rate, 0, 200, 10); F.burst = num(F.burst, 0, 400, 0); F.life = num(F.life, .05, 10, 1); F.trail = num(F.trail, 0, 3, 0); if (F.paint && !Array.isArray(F.paint)) F.paint = []; break; }

@@ -2252,18 +2252,26 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (G.k === 'lin') return { k: 'lin', c2, mid, a: [m.X(G.x0), m.Y(G.y0)], b: [m.X(G.x1), m.Y(G.y1)] };
             if (!G.k) { const b = bbox(s), cx = b.x + b.w / 2, cy = b.y + b.h / 2, an = (G.ang == null ? 90 : G.ang) * Math.PI / 180, L = (Math.abs(b.w * Math.cos(an)) + Math.abs(b.h * Math.sin(an))) / 2; return { k: 'lin', c2, mid: .5, a: [m.X(cx - Math.cos(an) * L), m.Y(cy - Math.sin(an) * L)], b: [m.X(cx + Math.cos(an) * L), m.Y(cy + Math.sin(an) * L)] }; }   // ✒️ 고른 모양 그라데이션 (방향만 · fillOf 와 같게)
             const B = G.box || [0, 0, 1, 0]; return { k: 'lin', c2, mid, a: [m.X(B[0]), m.Y((B[1] + B[3]) / 2)], b: [m.X(B[2]), m.Y((B[1] + B[3]) / 2)] }; };
-        const walk = (s, op0) => { if (!s) return; const op = op0 * (s.op == null ? 1 : s.op); if (s.k === 'group') { (s.items || []).forEach(q => walk(q, op)); return; }
+        const ring = q => { const A = q.pts; if (!A.length) return null; const o = [m.X(A[0].x), m.Y(A[0].y)];   // 길 조각 하나 → 세상 점 (곧은 마디 = 점 그대로 · 곡선 = 촘촘히)
+            const seg = (a, b) => { if (a.ox === a.x && a.oy === a.y && b.ix === b.x && b.iy === b.y) { o.push(m.X(b.x), m.Y(b.y)); return; }
+                const n = Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * m.k)); for (let i = 1; i <= n; i++) { const t = i / n; o.push(m.X(bz(a.x, a.ox, b.ix, b.x, t)), m.Y(bz(a.y, a.oy, b.iy, b.y, t))); } };
+            for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.closed && A.length > 1) seg(A[A.length - 1], A[0]);
+            if (q.closed && o.length > 3 && Math.hypot(o[0] - o[o.length - 2], o[1] - o[o.length - 1]) < .01) o.length -= 2; return o; };
+        const walk = (s, op0) => { if (!s) return; const op = op0 * (s.op == null ? 1 : s.op);
+            if (s.k === 'group' && s.bop && s.bop !== 'none') { const pp = []; (s.items || []).forEach((it, k) => vecSubs(it).forEach(q => { const o = ring(q); if (o && o.length >= 6) pp.push({ p: o, k: Math.min(k, 15) }); }));   // ⊕ 합치기 · ⊖ 빼기 · ⊗ 겹친 곳 = 그룹 모양 하나로 칠 (그림판 groupMask 와 같게 · 칠만)
+                if (pp.length) st.push(Object.assign({ p: [].concat(...pp.map(q => q.p)), w: 0, c: s.fill || P.color, f: typeof s.fill === 'string' ? s.fill : P.color, z: true, ln: 1, rb: pp.map(q => [q.p.length / 2, q.k]), bo: s.bop }, op < 1 ? { o: Math.round(op * 100) / 100 } : {}, grOf(s) ? { gr: grOf(s) } : {})); return; }
+            if (s.k === 'group') { (s.items || []).forEach(q => walk(q, op)); return; }
             if (s.k === 'text') { const ls = String(s.text || '').split('\n'), w = measureW(s), h = s.fs * 1.15 * ls.length, a = (s.rot || 0) * Math.PI / 180, cx = s.x + Math.cos(a) * w / 2 - Math.sin(a) * h / 2, cy = s.y + Math.sin(a) * w / 2 + Math.cos(a) * h / 2;
-                tx.push({ s: s.text || '', size: Math.round(s.fs * m.k), c: s.fill || P.color, x: Math.round(m.X(cx)), y: Math.round(m.Y(cy)), r: s.rot || 0, o: op }); return; }
+                tx.push(Object.assign({ s: s.text || '', size: Math.round(s.fs * m.k), c: s.fill || P.color, x: Math.round(m.X(cx)), y: Math.round(m.Y(cy)), r: s.rot || 0, o: op }, s.stroke && s.sw > 0 ? { sc: s.stroke, sw: Math.max(1, Math.round(s.sw / 3 * m.k)) } : {})); return; }   // 글씨 테두리 = 모션 글자 층 🖊 테두리 (그림판 선은 글씨 가장자리 안팎 · 모션은 바깥만 → 굵기 ⅓)
             const col = s.fill ? (typeof s.fill === 'string' ? s.fill : P.color) : '', look = { o: op < 1 ? Math.round(op * 100) / 100 : undefined, d: s.dash && s.stroke && s.sw > 0 ? 1 : undefined, bt: s.cap === 'butt' ? 1 : undefined, gr: grOf(s) || undefined };
             if (s.k === 'path' && s.raw && s.rawSig === rawSig(s)) { const o = []; for (let i = 0; i < s.raw.length; i += 2) o.push(m.X(s.raw[i]), m.Y(s.raw[i + 1])); st.push(Object.assign({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: s.closed ? col : '', z: !!s.closed && !!col }, look)); return; }   // 〰️ 곡선으로 그은 그대로 (고치지 않았으면 = 그은 점 그대로 · 모션 펜과 같아요)
-            vecSubs(s).forEach(q => { const A = q.pts; if (!A.length) return; const o = [m.X(A[0].x), m.Y(A[0].y)];
-                const seg = (a, b) => { if (a.ox === a.x && a.oy === a.y && b.ix === b.x && b.iy === b.y) { o.push(m.X(b.x), m.Y(b.y)); return; }
-                    const n = Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * m.k)); for (let i = 1; i <= n; i++) { const t = i / n; o.push(m.X(bz(a.x, a.ox, b.ix, b.x, t)), m.Y(bz(a.y, a.oy, b.iy, b.y, t))); } };
-                for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.closed && A.length > 1) seg(A[A.length - 1], A[0]);
-                if (q.closed && o.length > 3 && Math.hypot(o[0] - o[o.length - 2], o[1] - o[o.length - 1]) < .01) o.length -= 2;   // 닫힌 길 = 끝 점이 처음 점과 같으면 빼요 (닫는 선이 따로 이어요)
+            vecSubs(s).forEach(q => { const o = ring(q); if (!o) return;
                 st.push(Object.assign({ p: o, w: s.stroke && s.sw > 0 ? s.sw * m.k : 0, c: s.stroke || P.color, f: q.closed ? col : '', z: !!q.closed, ln: 1 }, look)); }); };   // ln = 점 그대로 이어요 (모서리 뾰족 · 곡선은 이미 촘촘) · 닫힌 길 = 늘 닫아요
-        (src.shapes || []).forEach(s => walk(s, 1)); return { st, tx };
+        (src.shapes || []).forEach(s => walk(s, 1));
+        (function arrows(L) { L.forEach(s => { if (s.k === 'group') { arrows(s.items || []); return; } if (!(s.arrow && s.k === 'path' && s.pts && s.pts.length > 1 && s.stroke)) return;   // ➝ 화살표 머리 = 칠한 세모 (drawShape 와 같은 자리 · 크기)
+            const a = s.pts[s.pts.length - 1], b = a.hi || s.pts[s.pts.length - 2], an = Math.atan2(a.y - b.y, a.x - b.x), Lh = Math.max(12, (s.sw || 4) * 3.2), Q = (x, y) => [m.X(x), m.Y(y)];
+            st.push(Object.assign({ p: [...Q(a.x + Math.cos(an) * Lh * .3, a.y + Math.sin(an) * Lh * .3), ...Q(a.x - Math.cos(an - .45) * Lh, a.y - Math.sin(an - .45) * Lh), ...Q(a.x - Math.cos(an + .45) * Lh, a.y - Math.sin(an + .45) * Lh)], w: 0, c: s.stroke, f: s.stroke, z: true, ln: 1 }, s.op != null && s.op < 1 ? { o: s.op } : {})); }); })(src.shapes || []);
+        return { st, tx };
     }
     const rawSig = s => (s.pts || []).map(q => q.x + ',' + q.y).join(';');
     function measureW(s) { const c = mkCv(1, 1).getContext('2d'); c.font = `${s.fs}px Jua, 'Gowun Dodum', sans-serif`; return Math.max(...String(s.text || '').split('\n').map(t => c.measureText(t).width)); }
