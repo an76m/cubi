@@ -11,6 +11,9 @@
 #tbWs.tb-paint .pp-sft button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
 #tbWs.tb-paint .pp-imp, .pp-imp { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }   /* 🗂️ 그림판 레이어 가져오기 = 🎬 모션과 같은 상자 */
 #tbWs.tb-paint .pp-imp select, .pp-imp select { width: 100%; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 10px; border-radius: 12px; border: 2px solid #a8dcc0; background: #e6f6ee; color: #3d6b55; cursor: pointer; }
+.pp-impc { grid-column: 1 / -1; background: #fff; border: 2px solid #f6d3e0; border-radius: 16px; padding: 10px 12px 12px; margin-bottom: 10px; }   /* 🗂️ 그림판 그림 가져오기 상자 = 🎬 모션 카드와 같은 모습 (맨 위 · 눈에 띄게) */
+.pp-impc h4 { margin: 0 0 8px; font-size: 14px; color: #6b3a4f; }
+.pp-impc select { width: 100%; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 10px; border-radius: 12px; border: 2px solid #a8dcc0; background: #e6f6ee; color: #3d6b55; cursor: pointer; }
 .pp-imp small { font-size: 11px; color: #9a7a86; padding-left: 4px; }
 #tbWs.tb-paint .pp-sl input, #tbWs.tb-paint .pp-trk input, html #moRoot.app input[type=range] { accent-color: var(--pa-pk); }
 #tbWs.tb-paint .pp-chips button.on, #tbWs.tb-paint .pp-prop .r button.on, #tbWs.tb-paint .pp-view button.on, html #moRoot.app .pill.on, html #moRoot.app .seg button.on, html #moRoot.app .ib button.on, html #moRoot.app .mview button.on { background: var(--pa-pick); border-color: var(--pa-pk); color: #b4537a; }
