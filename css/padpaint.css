@@ -666,3 +666,11 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-shsep { grid-column: 1 / -1; font-size: 12px; color: #b4537a; margin: 8px 2px 4px; display: flex; align-items: center; gap: 6px; }
 .pp-shsep small { color: #a07f8b; }
 .pp-shsep::after { content: ''; flex: 1; border-top: 1.5px dashed #f3b5cb; }
+.pp-shsrc { grid-column: 1 / -1; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+.pp-shsrc button { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 2px solid #f4c0d1; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
+.pp-shsrc button:hover { border-color: #ee86ac; background: #fff0f5; }
+.pp-shsrc button b { font-size: 12.5px; font-weight: normal; color: #6b4438; }
+.pp-srcpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 2px 0 6px; }
+.pp-srcpick button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer; font: inherit; }
+.pp-srcpick button small { font-size: 10px; color: #7a5566; line-height: 1.1; text-align: center; }
+.pp-srcpick button.on { border-color: #ee86ac; background: #fff0f5; }
