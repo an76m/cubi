@@ -427,10 +427,13 @@ function makePanel(R, L) {
   if (L.type === 'morph') { const M = L.mp, list = (window.ppShapeList ? ppShapeList() : []), opts = list.map(o => ['d:' + o.id, '💠 ' + o.name]), cp = o => ({ n: o.name, sh: JSON.parse(JSON.stringify(o.sh)), id: o.id });   // 🔀 모양 = 💠 모양에서만 (12-20)
     const pick = (i, v) => { const o = list.find(q => 'd:' + q.id === v); if (o) { M.nodes[i] = cp(o); } };
     const rows = M.nodes.map((nd, i) => h('div', { class: 'row mprow' }, h('b', { class: 'mpno', style: 'background:' + (nd.sh.c || '#ff8fc2') }, String.fromCharCode(65 + i)), sel([['', nd.n], ...opts.filter(o => o[0] !== 'd:' + nd.id)], () => '', v => { if (v) pick(i, v); }, true), h('button', { class: 'mini', title: '이 모양 빼기', onclick: () => { M.nodes.splice(i, 1); commit(); renderPanel(); dirty(); } }, '✕')));
-    const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="shp"]') || document.querySelector('#ppBarX [data-m="gshp"]'); if (b) b.click(); };
+    const nx = list.find(o => !M.nodes.some(n => n.id === o.id)), goShp = () => { const b = document.querySelector('#ppBarX [data-m="gshp"]') || document.querySelector('#ppBarX [data-m="shp"]'); if (b) b.click(); };
     const fresh = () => { let n = 0; M.nodes.forEach((nd, i) => { const o = list.find(q => q.id === nd.id); if (o) { M.nodes[i] = cp(o); n++; } }); commit(); renderPanel(); dirty(); toast(n ? `🔄 모양 ${n}개를 지금 모습으로 다시 가져왔어요` : '🔄 이어진 모양이 없어요 (지웠거나 옮겼어요)'); };
-    R.append(card('🔀 모핑', '💠 모양이 다른 모양으로 녹아들어요', ...rows,
-      !list.length ? note('💠 <b>모양</b>에서 모양을 2개 이상 만들어요 (＋ 새 모양) · 그다음 왼쪽 <b>🗂️ 그림판 그림 가져오기</b>에서 모양 레이어 · 🔀 모핑으로 가져오거나 여기서 골라요') : null,
+    const LYS = (window.ppMoPics ? ppMoPics() : []).filter(l => l.kind === '모양'), imp = h('select', { class: 'mpimp', 'aria-label': '모양 레이어 가져오기', onchange: async e => { const id = e.target.value; e.target.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id, 'morph'); if (!r) { toast('💠 그 레이어에 모양이 없어요'); return; }
+      M.nodes = r.nodes.slice(0, 6); L.name = '🔀 ' + r.name.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, ''); commit(); renderAll(); dirty(); toast(r.nodes.length > 1 ? `🔀 모양 ${M.nodes.length}개가 차례로 녹아요 · 원래 레이어는 👁 숨겼어요` : '🔀 모양이 하나뿐이에요 · 💠 모양에서 ＋ 새 모양으로 하나 더 만들어요'); } },   // 🗂️ 💠 모양 레이어 통째로 = 그 안의 모양들이 차례로 (도련 12-24 '모핑은 모핑 버튼으로만')
+      h('option', { value: '' }, '🗂️ 모양 레이어 가져오기…'), ...LYS.map(l => h('option', { value: l.id }, (/^\p{Extended_Pictographic}/u.test(l.name) ? '' : '💠 ') + l.name)));
+    R.append(card('🔀 모핑', '💠 모양이 다른 모양으로 녹아들어요', LYS.length ? imp : null, ...rows,
+      !list.length ? note('💠 <b>모양</b>에서 모양을 2개 이상 만들어요 (＋ 새 모양) · 그다음 여기 <b>🗂️ 모양 레이어 가져오기</b>에서 골라요') : null,
       h('div', { class: 'flex' }, M.nodes.length < 6 && nx ? h('button', { class: 'pill', onclick: () => { M.nodes.push(cp(nx)); commit(); renderPanel(); dirty(); } }, '＋ 모양 하나 더') : null, M.nodes.some(n => n.id) ? h('button', { class: 'pill', title: '💠 모양을 고친 뒤 눌러요', onclick: fresh }, '🔄 모양 다시 가져오기') : null, h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: goShp }, '💠 모양 만들러 가기')),
       seg([['pp', '↔ 갔다 오기'], ['loop', '🔁 한 바퀴']], () => M.back, v => { M.back = v; }), seg([['inOut', '부드럽게'], ['lin', '같은 빠르기'], ['pop', '통통']], () => M.ease, v => { M.ease = v; }),
       sl('모양에 머무르기', () => M.hold, v => { M.hold = v; }, 0, .8, .05),
@@ -992,12 +995,11 @@ function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = 
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
   ROOT.append($('#exPop'));                                          // 예시 메뉴 = 머리줄이 숨어도 보이게
-  const sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 그림으로' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 가져오기…</option>` + A.map(l => (l.how || [['pic', '그림으로']]).concat(l.how && l.how[0][0] === 'line' && selL() && selL().type === 'vector' ? [['add', '✍️ 고른 선 층에 더하기']] : []).map(([w, n]) => `<option value="${l.id}|${w}">${l.name.replace(/[<&"]/g, '')} (${l.kind}) · ${n}</option>`).join('')).join(''); sel.title = A.length ? '그림판에서 그린 것을 가져와 움직여요' : '먼저 그림 · 곡선으로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
+  const KICO = { 그림: '🖌️', 곡선: '✒️', 모양: '💠', 사진: '🖼️', 모션: '🎬' }, ICN = l => /^\p{Extended_Pictographic}/u.test(l.name) ? '' : (KICO[l.kind] || '') + ' ', sel = h('select', { class: 'mlysel', 'aria-label': '그림판 레이어 가져오기' }), fill = () => { const A = window.ppMoPics ? ppMoPics() : []; sel.innerHTML = `<option value="">🗂️ 그림판 레이어 가져오기…</option>` + A.map(l => (l.how || [['pic', '']]).concat(l.how && l.how[0][0] === 'line' && selL() && selL().type === 'vector' ? [['add', '✍️ 고른 선 층에 더하기']] : []).map(([w, n]) => `<option value="${l.id}|${w}">${ICN(l)}${l.name.replace(/[<&"]/g, '')}${n ? ' · ' + n : ''}</option>`).join('')).join(''); sel.title = A.length ? '그림판에서 그린 것을 가져와 움직여요' : '먼저 그림 · 곡선으로 그려요'; };   // (막아 두면 눌러도 목록이 새로 안 채워져요)
   sel.onfocus = sel.onpointerdown = fill; sel._fill = fill; fill();
   const smo = h('input', { type: 'range', class: 'mlysmo', min: 0, max: 4, step: 1, value: S.pen.smooth, 'aria-label': '선 매끈하게', oninput: e => { S.pen.smooth = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; } });
   sel.onchange = async () => { const [id, how] = sel.value.split('|'); sel.value = ''; if (!id || !window.ppMoShot) return; const r = await ppMoShot(id, how === 'add' ? 'line' : how); if (!r) { toast('🗂️ 그 레이어에 그린 것이 없어요'); return; }
     if (r.kind === 'line') { importLines(r, how === 'add'); return; }
-    if (r.kind === 'morph') { const L = NEW.morph(r.nodes); L.name = '🔀 ' + r.name; add2(L); toast(r.nodes.length > 1 ? `🔀 모양 ${r.nodes.length}개를 모핑으로 가져왔어요 · 원래 레이어는 👁 숨겼어요` : '🔀 모양이 하나뿐이에요 · 💠 모양에서 ＋ 새 모양으로 하나 더 만들어요'); return; }   // 💠 모양 레이어 → 🔀 모핑 (12-20)
     const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.name = r.name; add2(L); toast('🗂️ 그 레이어의 지금 모습을 가져왔어요 · 원래 레이어는 👁 숨겼어요 (두 번 보이지 않게)'); };
   const card = h('div', { class: 'railc mcard' }, h('h4', {}, '🗂️ 그림판 그림 가져오기'), h('div', { class: 'row' }, sel), h('label', { class: 'row mlysm' }, '✍️ 선 매끈하게', smo, h('b', {}, String(S.pen.smooth))));   // 🎨 그림 · ✒️ 곡선으로 그린 그림을 모션으로 (CSS · SVG 의 '그림판 레이어 그림으로' 와 같아요 · 도련 12-16 · 예전 📂 모션 파일 열기는 지웠어요)
   rail.prepend(card); rail.append($('#ftools'));
@@ -1186,13 +1188,13 @@ const PAL1 = (c, sc = '#right') => ({ col: IN(sc, '.pal input[type=color]'), val
 const RECS = (kind, f, dur, say) => [{ c: BT('⏺ 녹화 켜기'), say: say || '🎬 내 움직임을 녹화해요' }, { c: BT(kind), say: '' }, { st: () => recPts(dur, f), say: '무대를 잡고 움직여요' }, { c: BT('⏹ 녹화 끄기'), say: '' }];
 const MPS = i => IN('#right', '.mprow select', i);   // 🔀 모핑 모양 고르기 (A · B · C …)
 const SHSEL = { ax: 1, k: 1, how: 1 };
-const SHPS = R => { const out = [PMODE('shp', '💠 모양에서 모양을 만들어요'), { c: PPQ('#tbWsR [data-l="shp"]'), say: '＋ 모양 레이어' }]; let col = null, first = true;   // 💠 그림판 모양 차례 그대로 쌓기 (ShapeKit.REC 와 같은 모양 · 12-20)
+const SHPS = R => { const out = [PMODE((window.ppSlots || []).includes('shp') ? 'shp' : 'gshp', '💠 모양에서 모양을 만들어요'), { c: PPQ('#tbWsR [data-l="shp"]'), say: '＋ 모양 레이어' }]; let col = null, first = true;   // 💠 그림판 모양 차례 그대로 쌓기 (ShapeKit.REC 와 같은 모양 · 12-20)
   R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: PPQ('#ppOpt [data-shnew]'), say: say || '＋ 새 모양' }); else if (say) out.push({ say }); first = false; col = v; return; }
     out.push({ c: PPQ(`#ppTools [data-shp="${t}"]`), say: say || '' }); if (col) { out.push({ c: PPQ(`#ppProp [data-shcol="${col}"]`), say: '' }); col = null; }
     if (v.mode) out.push({ c: PPQ(`#ppProp .pp-shcard.on [data-shm="${v.mode}"]`), say: '' });
     Object.keys(v).forEach(k => { if (k === 'mode') return; out.push(SHSEL[k] ? { c: PPQ(`#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`), say: '' } : { v: PPQ(`#ppProp .pp-shcard.on input[data-shk="${k}"]`), val: v[k], say: '' }); }); });
   return out; };
-const MORPHIN = say => [MOBACK, IMP('morph', '모양', '🗂️ 모양 레이어 · 🔀 모핑으로 가져와요'), { say: '🔀 ' + say }];   // 💠 모양 레이어 → 🔀 모핑 층 (모양 하나 = 모양 하나)
+const MORPHIN = say => [MOBACK, { c: ADD('morph'), say: '🔀 모핑 층을 만들어요' }, { pick: PPQ('#right select.mpimp'), opt: () => { const l = (window.ppMoPics ? ppMoPics() : []).find(x => x.kind === '모양'); return l ? l.id : ''; }, say: '🗂️ 모양 레이어를 골라요' }, { say: '🔀 ' + say }];   // 💠 모양 레이어 → 🔀 모핑 층 (모양 하나 = 모양 하나)
 const PLAY = { c: () => $('#bPlay').dataset.p === '0' ? $('#bPlay') : null, opt: 1, say: '' };
 const fade = u => u < .12 ? u / .12 : u > .7 ? (1 - u) / .3 : 1;
 const HEARTD = () => fromRows(['.##..##.', '#oo##oo#', '#owoooo#', '#oooooo#', '.#oooo#.', '..#oo#..', '...##...', '........'], { '#': '#ff7aa6', o: '#ffc2d6', w: '#ffffff' });
@@ -1333,7 +1335,7 @@ const TOURS = [
     { c: LBT('도트', '뒤로'), say: '▼ 맨 뒤로' }, { c: LBT('도트', '뒤로'), say: '' },
     PLAY, { say: '🍮 젤리 물방울 완성!' }] },
   /* 🔀 모핑 예시 = 💠 모양에서 모양을 만들고 → 🗂️ 모양 레이어를 🔀 모핑으로 가져와요 (도련 12-20 '모양에서 만들어서 모션으로 가지고 와서') */
-  { k: 'mbow', d: '💠 모양 둘 (반원 거울 = 나비 · 꽃잎 돌려 찍기 = X) → 🗂️ 🔀 모핑으로 가져오기 · ↔ 갔다 오기 · 부드럽게', s: [
+  { k: 'mbow', d: '💠 모양 둘 (반원 거울 = 나비 · 꽃잎 돌려 찍기 = X) → 🔀 모핑 층 · 🗂️ 모양 레이어 가져오기 · ↔ 갔다 오기 · 부드럽게', s: [
     DUR(2), { c: BG('크림'), say: '' },
     ...SHPS([['new', '#4a7cf0', '💠 모양 1 = 나비'], ['arc', { x: 50, r: 56, span: 180, rot: -90 }, '◔ 반원 (부채꼴 180°)'], ['mirror', { ax: '좌우' }, '⇋ 거울 = 나비'],
       ['new', '#3dbb7a', '＋ 새 모양 = 모양 2 · 꽃잎'], ['circle', { r: 24 }, '● 꽃잎 하나'], ['xf', { sx: 1, sy: 1.9, dx: 0, dy: -40 }, '✋ 선택 = 길쭉하게 · 위로'], ['polarRep', { n: 4, a0: 45 }, '✿ 돌려 찍기 4 장 · 45° = X']]),
