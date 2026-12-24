@@ -2133,7 +2133,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         thumbs();
         const kidGo = e => { const kw = e.target.closest && e.target.closest('.pp-shkids'); if (!kw) return false; const L = P.layers.find(l => l.id === +kw.dataset.kid); if (!L) return true;   // 🗂 모양 줄 = 그 모양 레이어 · 💠 모양 칸으로 (종이에서 고른 것과 같게)
             if (P.mo) moShow(false); if (P.cur !== L) { commitFloat(); penEnd(); P.cur = L; } const km = L.gsh ? 'gshp' : 'shp'; if (P.mode !== km) { P.mode = km; P.tool = 'shp'; modeBtns(); }
-            if (e.type === 'click' && e.target.closest('[data-shsel], [data-shnew]')) P.rTab = 'bk'; shpOpt(e); if (e.type === 'click') { paintLayers(); paintTools(); paintProps(); } return true; };
+            if (P.rTab === 'all') P.rTab = 'ly'; shpOpt(e); if (e.type === 'click') { paintLayers(); paintTools(); paintProps(); } return true; };
         box.oninput = e => { kidGo(e); };
         box.onclick = e => { if (kidGo(e)) return; const gk = e.target.closest('[data-gk]'); if (gk) { grpAct(gk.dataset.gk); return; } const gt = e.target.closest('[data-g]'); if (gt) { commitFloat(); penEnd(); P.gpick = null; P.gsel = P.gsel === +gt.dataset.g ? null : +gt.dataset.g; P.gF = null; paintLayers(); drawOv(); return; }
             const row = e.target.closest('.pp-ly'); if (!row) return;
@@ -2143,9 +2143,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const ac = e.target.closest('[data-a]'); if (ac) { const a = ac.dataset.a; if (a === 'lock') { histSt(); L.lock = !L.lock; renderAll(); paintLayers(); paintProps(); return; } if (a !== 'cutl' && P.cur !== L) { if (P.mo && L.type !== 'mo') moShow(false); commitFloat(); penEnd(); P.cur = L; P.sel = null; } layerAct(a); return; }   // 줄 안 아이콘 = 그 레이어에
             if (P.mo) { if (L.type === 'mo') { if (L !== P.moL) moPick(L); paintProps(); return; } if (moHostOk(L)) { commitFloat(); penEnd(); P.cur = L; P.sel = null; moAim(); return; } moShow(false); }   // 🎬 모션 칸 : 그림 · 곡선 · 모양 · 사진 레이어 = 그 레이어에 붙일 모션으로   // 🎬 모션 칸 : 모션 레이어 = 그 모션 고치기 · 다른 레이어 = 그 칸으로
             const was = P.cur; commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
+            if (L.type === 'vec' && L.pat && L.shapes.length) P.sel = L.shapes[0];   /* 🔲 패턴 줄 = 그 패턴 GUI 바로 */
             if (L.type === 'vec' && L.shp && !L.pat && L.shapes.length) { const q = HSEL.get(L); P.sel = q && L.shapes.includes(q) ? q : L.shapes[L.shapes.length - 1]; }   // 💠 모양 레이어를 고르면 = 마지막에 고른 모양 (오른쪽 탭 🗂️ 레이어 | 💠 모양 그대로 · 도련 12-24)
             if (was !== L) { const E0 = moOf(was); if (E0 && E0._hv !== P.hist.length) moHostSync(E0); }   // 🎬 모션이 붙은 원본에서 나오면 = 고친 그림이 모션에 따라와요
             if (L.type === 'mo' && isFx(L)) { P.moLyOpen = 1; moShow(true); return; }   // 🎬 붙은 모션 줄 = 모션 칸 · 🗂️ 레이어 탭 그대로 (레이어 목록에서 눌렀으니 · 2116)
+            if (P.rTab === 'all') P.rTab = 'ly';   /* 🗂 레이어 칸에서 고르면 = 레이어 탭 그대로 (메뉴 탭은 종이 · GUI 를 누를 때만 · 도련 12-24) */
             if (L.type === 'px' && P.mode !== 'px') { P.mode = 'px'; P.tool = 'brush'; modeBtns(); paintTools(); } const km = L.type === 'vec' && (L.pat ? (L.gsh ? 'gpat' : 'pat') : L.gsh ? 'gshp' : L.shp ? 'shp' : null); if (km && P.mode !== km) { P.mode = km; P.tool = 'shp'; P.shpSt = -1; modeBtns(); paintTools(); } else if (L.type === 'vec' && !km && P.mode !== 'vec') { P.mode = 'vec'; P.tool = 'select'; modeBtns(); paintTools(); } if (L.type === 'css' && P.mode !== 'css') { P.mode = 'css'; P.tool = 'cbmove'; modeBtns(); paintTools(); } if (L.type === 'svg' && P.mode !== 'svg') { P.mode = 'svg'; P.tool = 'sbmove'; modeBtns(); paintTools(); }
             if (L.type === 'photo' && P.mode === 'px') setTool('move');
             if (L.type === 'fx' && P.mode !== 'flt') { P.mode = 'flt'; P.tool = 'flt'; modeBtns(); paintTools(); fltKnobs(); }   // 🧱 필터 줄 = 필터 칸 (보던 탭 그대로 · 모양 · 패턴과 같게 · 2116)
