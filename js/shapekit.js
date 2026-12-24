@@ -535,7 +535,7 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
   return F;
 }
 /* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
-function pcols(steps) { const S = []; (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim && !S.includes(st.v.col || null)) S.push(st.v.col || null); }); return S.length > 1 ? S : null; }   // 🎨 부품 색 (💠 모양 · 12-21)
+function pcols(steps) { const S = []; (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim && !S.includes(st.v.col || null)) S.push(st.v.col || null); }); return S.length > 1 || (S.length === 1 && S[0]) ? S : null; }   // 🐞 부품 색 하나뿐이어도 그 색으로 (12-25)   // 🎨 부품 색 (💠 모양 · 12-21)
 function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) { if (st.t === 'use' && st.v.parts) st.v.parts.forEach(q => S.add(q[1])); else S.add(st.v.pc || 0); } }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 모양 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
