@@ -56,6 +56,7 @@
             Object.keys(v).forEach(k => { if (k === 'mode' || cov.has(k) || (p.sel || []).some(q => q[0] === k)) return; if (k !== 'sk' && !p.f.some(f => f[0] === k)) return; out.push({ v: SHK(k), val: v[k], say: k === 'sk' ? '🫧 말랑을 올리면 말랑하게 붙어요' : '' }); });
             (hand || []).forEach(id => out.push({ drag: () => { const T = window.ppShpTour; return T ? [T.h(id), T.h(id, tgt)] : [[.5, .5], [.5, .5]]; }, say: '👆 종이 위 색 점을 끌어요' }));
         });
+        if (PT && nSrc) out.push({ c: '#ppLy .pp-ly.hasfx:not(.pp-fxr) .eye', say: '👁 원본 모양을 끄면 = 종이 전체 벽지 (켜면 모양 안에만 채워요)' });   // 🔲 패턴 줄 = 원본 안에만 (📎) · 원본을 끄면 종이 가득 (12-24)
         out.push({ c: '#ppProp .pp-shcard.on .pp-shhd', opt: 1, say: '완성! 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
         return out;
     }
