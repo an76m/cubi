@@ -1983,7 +1983,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* ================= 🗂️ 레이어 칸 ================= */
     const LYI = {dup: ['복제 (똑같이 하나 더)', '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>'], merge: ['아래 레이어로 합치기', '<svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>'], lock: ['잠그기', '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'], cutl: ['잘라 붙이기 (➰ 올가미로 떼어 낸 것 → 새 레이어)', '<svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></svg>'], del: ['지우기', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>']};   // 🗂️ 레이어 줄 안 아이콘 (도련 12-16 · 타임라인 층 줄처럼 · 복제 · 합치기 · 잠그기 · 잘라 붙이기 · 지우기)
     function lyIcons(L, i) {                                                   // 그 레이어에 쓸 수 있는 것만 보여요
-        const B = P.layers[i - 1], pap = L.type === 'paper', ks = pap ? ['lock'] : ['dup', ...(B && B.type !== 'paper' ? ['merge'] : []), 'lock', ...(L.type === 'px' ? ['cutl'] : []), 'del'];
+        const B = P.layers[i - 1], pap = L.type === 'paper', ks = pap ? ['lock'] : ['dup', ...(B && B.type !== 'paper' ? ['merge'] : []), ...(L.type === 'px' ? ['cutl'] : []), 'del'];
         return (pap ? '' : `<button type="button" data-a="set" class="pp-gear${P.lyOpen === L.id && P.cur === L ? ' on' : ''}" title="⚙ 레이어 설정" aria-label="레이어 설정">⚙</button>`) + ks.map(k => `<button type="button" data-a="${k}" class="${k === 'lock' && L.lock ? 'on' : ''}" title="${k === 'lock' && L.lock ? '잠금 풀기' : LYI[k][0]}" aria-label="${LYI[k][0]}">${LYI[k][1]}</button>`).join('');
     }
     /* 🔗 묶음 : 고르기 (P.gpick = 레이어 id) · 고른 묶음 (P.gsel = 번호) = 틀 하나로 같이 옮기기 · 돌리기 · 크기 */
@@ -2030,7 +2030,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const row = e.target.closest('.pp-ly'); if (!row) return;
             if (P.gpick) { const L0 = P.layers.find(l => l.id === +row.dataset.id); if (!GM_OK(L0)) { say('🔗 그림 · 곡선 · 모양 레이어만 묶어요'); return; } const j = P.gpick.indexOf(L0.id); if (j < 0) P.gpick.push(L0.id); else P.gpick.splice(j, 1); paintLayers(); return; }
             if (P.gsel) { P.gsel = null; P.gF = null; } const L = P.layers.find(l => l.id === +row.dataset.id); const b = e.target.closest('[data-e]');
-            if (b) { histSt(); if (b.dataset.e === 'vis') eyeAct(L); else L.lock = !L.lock; P.dirty = true; renderAll(); paintLayers(); paintProps(); return; }
+            if (b) { histSt(); if (b.dataset.e === 'vis') eyeAct(L); P.dirty = true; renderAll(); paintLayers(); paintProps(); return; }
             const ac = e.target.closest('[data-a]'); if (ac && ac.dataset.a === 'set') { P.lyOpen = P.lyOpen === L.id && P.cur === L ? null : L.id; if (P.cur === L) { paintLayers(); return; } }   /* ⚙ = 펼치기 · 접기 (다른 레이어면 고르면서 펼쳐요) */
             else if (ac) { const a = ac.dataset.a; if (a === 'lock') { histSt(); L.lock = !L.lock; renderAll(); paintLayers(); paintProps(); return; } if (a !== 'cutl' && P.cur !== L) { commitFloat(); penEnd(); P.cur = L; P.sel = null; } layerAct(a); return; }   // 줄 안 아이콘 = 그 레이어에
             const was = P.cur; commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
@@ -2202,7 +2202,6 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (ds.paper && L && L.type === 'paper') { L.mk = paperMk(ds.paper); paperPaint(L); renderAll(); paintLayers(); paintProps(); P.dirty = true; return; }   // 🧵 종이 고르기 (12-14)
         if (ds.cutsh) { P.cut = Object.assign({ on: true, w: 12, c: '#ffffff' }, P.cut); P.cut.sh = !P.cut.sh; cutSoon(); }
         if (ds.adj) { if (ds.adj === 'reset' && P.adj && P.adj.L === L) { const x = L.cv.getContext('2d'); x.clearRect(0, 0, P.W, P.H); x.drawImage(P.adj.base, 0, 0); } P.adj = null; }
-        if (ds.lk) { histSt(); L.lock = !L.lock; }
         if (ds.al) { histSt(); L.aLock = !L.aLock; }
         P.dirty = true; renderAll(); paintLayers(); paintProps();
     }
