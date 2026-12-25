@@ -114,7 +114,7 @@
         out.push({ c: M('flt'), say: '🧱 필터 = 부품을 위에서부터 쌓아요' }, { c: '#ppToolT [data-sftab="pt"]', say: '' });
         const HOST = '#ppLy .pp-ly.hasfx:not(.pp-fxr)';
         R.rows.forEach((W, ri) => { if (ri) out.push({ c: HOST, say: '🗂️ 원본을 골라요 = 새 필터 줄' }, { c: M('flt'), say: '' }); if (W.say) out.push({ say: W.say });
-        W.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
+        W.st.forEach(([t, v, at, say], i) => { const d = F.D[t]; if (!d) return; out.push({ c: `#ppTools [data-sfa="${t}"]`, say: say || '' });
             (d.ps || []).forEach(q => { const k = q[0], val = v[k], a = at && at[k];
                 if (val != null && val !== q[2]) out.push(F.isSel(q) ? { c: `#ppProp [data-sfs="${i}:${k}:${val}"]`, say: '' } : { v: `#ppProp [data-sfv="${i}:${k}"]`, val, say: '' });
                 if (a) { out.push({ c: `#ppProp [data-sfat="${i}:${k}:${a.k}"]`, say: a.k === 'mv' ? '〰 움직임 달기' : '🧩 무늬 달기' });
