@@ -447,7 +447,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 #tbWs.tb-paint .pp-ly { padding: 3px 4px 3px 6px; border-radius: 12px; }
 .pp-ly canvas, #tbWs.tb-paint .pp-ly canvas { width: 34px; height: 26px; border-radius: 6px; border-width: 1.5px; }
 .pp-ly .nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
-.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 2.6em; }
 .pp-ly .nm .tag { margin-left: 0; flex: none; }
 .pp-ly .nm i { font-style: normal; font-size: 11px; flex: none; }
 .pp-ly .nm em { font-style: normal; font-size: 10px; color: #a07f8b; font-weight: 700; flex: none; }
@@ -572,7 +572,7 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-gbar button.go { background: #8a63d2; border-color: #8a63d2; color: #fff; }
 .pp-ly.gpick { cursor: pointer; } .pp-ly.gon { border-color: #8a63d2 !important; box-shadow: 0 0 0 3px #e4d8fb; } .pp-ly.gno { opacity: .45; }
 .pp-ly.gsel { border-color: #b9a2e6 !important; background: #faf7ff; }
-.pp-gtag { font: inherit; font-size: 10.5px; font-weight: 800; padding: 0 5px; margin-right: 3px; border-radius: 8px; border: 1.5px solid #cdb8f0; background: #f4eeff; color: #5b3f8a; cursor: pointer; }
+.pp-gtag { flex: none; font: inherit; font-size: 10px; font-weight: 800; padding: 0 3px; margin-right: 1px; border-radius: 8px; border: 1.5px solid #cdb8f0; background: #f4eeff; color: #5b3f8a; cursor: pointer; }
 /* 🔤 글자 여러 줄 */
 textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; line-height: 1.35; }
 /* 🖱 곡선 · 모양 · 패턴 = 보통 화살표 (도련 12-22 '모션처럼 마우스 포인터') */
@@ -656,9 +656,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfbmp button { font: inherit; font-size: 11.5px; border: 1.5px solid #eadbe1; border-radius: 10px; background: #fff; padding: 2px 8px; cursor: pointer; color: #6b4438; }
 .pp-sfbmp button.on { border-color: #ee86ac; background: #fff0f5; color: #b4326a; }
 .pp-shref .pp-shall { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1; } .pp-shref .pp-shall small { font-size: 10px; margin-top: 2px; }   /* 🗂 전체 = 모양 레이어 통째로 (12-25) */
-.pp-shsep { grid-column: 1 / -1; font-size: 12px; color: #b4537a; margin: 8px 2px 4px; display: flex; align-items: center; gap: 6px; }
-.pp-shsep small { color: #a07f8b; }
-.pp-shsep::after { content: ''; flex: 1; border-top: 1.5px dashed #f3b5cb; }
 .pp-shsrc { grid-column: 1 / -1; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
 .pp-shsrc button { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 2px solid #f4c0d1; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
 .pp-shsrc button:hover { border-color: #ee86ac; background: #fff0f5; }
