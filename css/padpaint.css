@@ -65,13 +65,6 @@
 .pp-layers { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 300px; flex: none; }
 .pp-ly { display: grid; grid-template-columns: 22px 42px 1fr 22px; align-items: center; gap: 6px; padding: 4px 6px; border: 2px solid #f1d3dd; border-radius: 12px; background: #fff; font-size: 12px; cursor: pointer; }
 .pp-ly.on { border-color: #e88fb0; background: #fff1f6; }
-.pp-ly.pp-fxr { position: relative; grid-template-columns: 22px 1fr auto; margin: 0 0 6px 30px; padding: 3px 6px; border-style: dashed; background: #fff6f9; }
-.pp-ly.pp-fxr .pp-fxs { display: inline; font-size: 10.5px; color: #b4537a; background: #fde3ee; border-radius: 8px; padding: 1px 6px; margin-left: 6px; }
-.pp-ly.pp-fxr .pp-fxb { position: absolute; left: -22px; top: 50%; transform: translateY(-60%); color: #d4537e; font-size: 16px; pointer-events: none; }
-.pp-ly.pp-fxr.on { border-style: solid; border-color: #e88fb0; background: #fff1f6; }
-.pp-ly.pp-fxr.mo { border-color: #b9d4f5; background: #f4f9ff; }
-.pp-ly.pp-fxr.mo.on { border-style: solid; border-color: #7fb3ea; }
-.pp-ly.pp-fxr small { display: inline; font-size: 11px; }
 .pp-ly canvas { width: 42px; height: 32px; border-radius: 6px; border: 1.5px solid #ecc9d6; background: #fff; }
 .pp-ly b { font-weight: 800; }
 .pp-ly small { display: block; font-size: 10px; color: #a07f8b; font-weight: 700; }
@@ -364,9 +357,7 @@
 #tbWs.tb-paint .pp-tools > button small { font-size: 9.5px; letter-spacing: -.3px; white-space: nowrap; }
 #tbWs.tb-paint .pp-sl { grid-template-columns: 76px 1fr 38px; } #tbWs.tb-paint .pp-sl { white-space: nowrap; }
 #tbWs.tb-paint #tbWsR, #tbWs.tb-paint #tbWsL { word-break: keep-all; }
-#tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* 🎬 모션 칸 (도련 12-14 · js/padpaint.js moShow · moSync · js/motion.js moApp) : 세 칸 위에 덮어요 · 위 막대는 그대로 (예시 보기 · ↶ ↷ = 모션으로 · 규격 = 모션 종이도 같이) · 칸 끌기 손잡이 (.pp-rsz z 6) 가 모션 위에 떠요 */
-.pp-mo-on.shm-body, .shm-body:has(> #moRoot) { position: relative; }
-#moRoot { background: #fff3f6; transition: opacity .12s; }   /* 🎬 모션 칸 = js/motion.js · 자리 · 모양 = css/motion.css (1821 부터 같은 페이지) */
+#tbWs.tb-paint #tbWsL { margin-bottom: 78px; }   /* 아래 보기 막대 자리 */
 .phw .pp-mode [data-m="mo"] { display: none; }   /* 🗂️ 오른쪽 = 탭 없이 한 칸 (도련 12-14 '레이어 · 고른 레이어 · 칼선 · 완성 합쳐줘 · 카테고리로 나눌 필요 없을 것 같아' · js/padpaint.js rTab) : 레이어 → 고른 레이어 (블록 = 기능 + 레이어 설정) → 칼선 · 완성 · 사이 = 점선 */
 .pp-rtab, #tbWs.tb-paint .pp-rtab { display: none !important; }
 #tbWs.tb-paint .pp-rbox { border-radius: 20px; margin-top: 0; border-top: 2px solid var(--pa-ln); }
@@ -389,24 +380,13 @@
 #tbWs.tb-paint .shm-x { margin-left: auto; }
 #tbWs.tb-paint .pp-barx { overflow-x: auto; scrollbar-width: none; } #tbWs.tb-paint .pp-barx::-webkit-scrollbar { display: none; } #tbWs.tb-paint .pp-barx > * { flex: none; }   /* 좁은 화면 (아이패드) = 막대 안에서 옆으로 밀어 봐요 · ✕ 와 안 겹쳐요 */
 @media (max-width: 1300px) { #tbWs.tb-paint .pp-barx { gap: 5px; } #tbWs.tb-paint .pp-mode button { padding: 6px 7px; font-size: 13px; } #tbWs.tb-paint .pp-specb, #tbWs.tb-paint .pp-tourb { padding: 0 8px; font-size: 12.5px; } #tbWs.tb-paint .shm-sign { padding: 8px 9px; } }   /* 🎬 모션 칸에서도 그림판 💾 임시보관 · ✅ 도안완료 그대로 = 모션 칸 (#moRoot z 5) 위로 (12-14 하나로 2단계 · motion.html 은 그 자리를 비워요 --endh) */
-#tbWs.pp-mo-on #tbWsR .pp-end, #tbWs.pp-mo-on #tbWsR .pp-tmpt, #tbWs.pp-mo-on #tbWsR .pp-endt { position: relative; z-index: 7; }
-/* 🎬 모션 레이어 (도련 12-15 · 1822 · js/padpaint.js moStill · moShow) */
-.tag.mo { background: #fff0d6; color: #a8741a; }
 .tag.fx { background: #ffe7dc; color: #c2541f; }
-.phw .pp-lyb [data-l="mo"] { display: none; }   /* 🗂️ 모션 칸 왼쪽 위 = 그림판 레이어 카드 그대로 (도련 12-15 · 1824 · 오른쪽 칸 밖이라 그 칸 글자 모양을 같이 줘요) */
-html #moRoot.app #moLyHost h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 2px; margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); text-align: left; }
-html #moRoot.app #moLyHost h4 em { margin-left: auto; font-family: inherit; font-style: normal; font-size: 11px; color: var(--pa-mu); font-weight: 400; }
-/* 🗂️ 오른쪽 카테고리 (도련 12-15 · 1826) : CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG (모양 = 모션 그리기 · 입히기 · 움직이기 막대와 같게 · css/ppui.css .steps) */
+/* 🗂️ 오른쪽 카테고리 (도련 12-15 · 1826) : CSS = 🗂️ 레이어 | 🧩 CSS · SVG = 🗂️ 레이어 | 🌀 SVG(css/ppui.css .steps) */
 #tbWs.tb-paint .pp-rt-tabs .pp-rtab { display: flex !important; gap: 4px; padding: 8px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 20px; flex: none; margin-bottom: 10px; }
 #tbWs.tb-paint .pp-rt-tabs .pp-rtab button { flex: 1; min-height: 38px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-family: Jua, sans-serif; font-weight: 400; font-size: 14px; color: var(--pa-mu); padding: 0 4px; white-space: nowrap; cursor: pointer; }
 #tbWs.tb-paint .pp-rt-tabs .pp-rtab button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
 #tbWs.tb-paint .pp-rt-bk .pp-rbox > :is(.pp-lysec, #ppProp2C, #ppCutC) { display: none !important; }
 #tbWs.tb-paint .pp-rt-ly .pp-rbox > #ppPropC { display: none !important; }   /* 🗂️ 레이어 탭 = 쌓은 차례 숨김 (도련 12-24) */
-/* 🎬 모션 = 🗂️ 레이어 · 그리기 · 입히기 · 움직이기 (그림판 레이어 칸이 #moLyHost 로 와요) */
-html #moRoot.app:not(.mo-lytab) #moLyHost { display: none; }
-html #moRoot.app.mo-lytab #right { display: none !important; }
-html #moRoot.app #moLyHost { flex: 1; min-height: 0; overflow: auto; padding-top: 10px; }
-html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); border-radius: 20px; }
 .pt-tags .pt-tg.mo { background: #ffecc8; color: #94620f; }   /* 👀 도안완료 미리보기 = 알림창을 넓게 (padpaint.js donePreview · 1836) */
 #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max-width: none; max-height: 94vh; overflow: auto; }
 
@@ -647,7 +627,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ly.pp-dt::before, .pp-ly.pp-db::after { content: ''; position: absolute; left: -2px; right: -2px; height: 4px; border-radius: 3px; background: #ee4f8b; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
 .pp-ly.pp-dt::before { top: -7px; } .pp-ly.pp-db::after { bottom: -7px; }
 .pp-ly.pp-dno { opacity: .5; cursor: no-drop; }
-.pp-shhd, .pp-sfs > .h, #moRoot .item > .it { cursor: grab; }
+.pp-shhd, .pp-sfs > .h { cursor: grab; }
 .pp-shref .pp-shall { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1; } .pp-shref .pp-shall small { font-size: 10px; margin-top: 2px; }   /* 🗂 전체 = 모양 레이어 통째로 (12-25) */
 .pp-shsrc { grid-column: 1 / -1; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
 .pp-shsrc button { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 2px solid #f4c0d1; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
@@ -682,3 +662,8 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfkgo { padding: 0 3px; font-size: 10px; }
 #tbWs.tb-paint .pp-sfkey .pp-sl.pp-ke { grid-template-columns: auto 1fr; gap: 6px; }
 .pp-ke select { min-width: 0; font: inherit; font-size: 11.5px; padding: 2px 4px; border: 1px solid #eadde3; border-radius: 8px; background: #fff; color: #5a3a4a; }
+.pp-sfcv { display: block; width: 100%; max-width: 240px; height: 64px; margin: 4px 0; background: #fff7fa; border: 1px solid #eadde3; border-radius: 10px; touch-action: none; cursor: crosshair; }
+.pp-sfcv .g { stroke: #f1e3ea; stroke-width: 1; fill: none; }
+.pp-sfcv polyline { fill: none; stroke: #ff7aa6; stroke-width: 2; stroke-linejoin: round; }
+.pp-sfcv circle { fill: #fff; stroke: #ff7aa6; stroke-width: 1.4; }
+.pp-sfr.cv { display: block; } .pp-sfcvn { font-size: 12px; color: #6b4a5a; }

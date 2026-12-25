@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/paperview.js
    🧻 그림판 종이 보기 한 벌 (도련 12-14 '겉모습뿐 아니라 내부 기능도 통일')
-   - 쓰는 곳 = 🎨 그림판 js/padpaint.js (픽셀 · 벡터 · CSS · SVG) + 🎬 모션 js/motion.js (같은 페이지 · 1821) — 둘 다 이 파일 하나로 움직여요
+   - 쓰는 곳 = 🎨 그림판 js/padpaint.js (픽셀 · 벡터 · CSS · SVG)
    - 보기 V = { W, H (종이 css 크기) · base (맞춤 배율) · z (확대 · base 에 곱해요) · px, py (판 안 종이 왼쪽 위) · rot (돌림 · 라디안) }
      → 종이 transform = translate(px,py) · 종이 가운데 기준 rotate(rot) · scale(base × z)
    - 손 : 🖱 휠 = 그 자리 확대 · 🖱 가운데 단추 끌기 = 옮기기 · ✋ 손바닥 (또는 스페이스 누른 채) 끌기 = 옮기기
@@ -45,7 +45,7 @@
     function viewBar(zid, symT) {                 // 보기 막대 단추 한 벌 (그림판 .pp-view · 모션 #mview)
         return `<button type="button" data-v="out">－</button><b id="${zid}">100%</b><button type="button" data-v="in">＋</button><button type="button" data-v="hand">✋ 손바닥</button><button type="button" data-v="grid">▦ 격자</button><button type="button" data-v="sym"${symT ? ` title="${symT}"` : ''}>⇋ 대칭</button><button type="button" data-v="fit">🔲 맞춤</button><button type="button" data-v="real" title="화면에 실제 크기(mm)로">📏 실제 크기</button>`;
     }
-    /* 🎓 예시 보기 한 벌 (그림판 js/padtour.js 'pt' · 모션 js/motion.js 'tr' · 모양 = css/padpaint.css .pt-*) : 마우스 · 말풍선 · 반짝 고리 · 고르는 창 · 완성 창 */
+    /* 🎓 예시 보기 한 벌 (그림판 js/padtour.js 'pt' · 모양 = css/padpaint.css .pt-*) : 마우스 · 말풍선 · 반짝 고리 · 고르는 창 · 완성 창 */
     function tourWrap(p) {
         return `<div id="${p}Cur" class="pt-cur" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div><div id="${p}Bub" class="pt-bub"></div><div id="${p}Ring" class="pt-ring"></div>`;
     }

@@ -8,7 +8,7 @@
    - ⚡ 모양 스티커 <svg data-gs="레시피"> (js/glshape.js · 12-23 · 12-24 모양 자리) 도 이 길목에서 한 번 그려요 (안 움직여요 · 셰이더가 안 되면 빈 그림) */
 (function () {
     'use strict';
-    const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && (v.slice(0, 260).includes('data-fx=') || isGs(v) || isGm(v)), isGs = v => v.slice(0, 80).includes('data-gs='), isGm = v => v.slice(0, 80).includes('data-gm=');   // ⚡ 모양 스티커 (data-gs = 레시피 · js/glshape.js) · ⚡ 모션 스티커 (data-gm · js/glmotion.js) 도 같은 길목
+    const HEAD = 'data:image/svg+xml', isFx = v => typeof v === 'string' && v.startsWith(HEAD) && (v.slice(0, 260).includes('data-fx=') || isGs(v)), isGs = v => v.slice(0, 80).includes('data-gs=');   // ⚡ 모양 스티커 (data-gs = 레시피 · js/glshape.js)
     const KEYS = ['a', 'b', 'ln', 'lx', 'ly'], N = v => Math.round(v * 1000) / 1000;
     /* ---- 글 ↔ 속성 ---- */
     const ATT = (t, k) => (new RegExp(`\\s${k}="([^"]*)"`).exec(t) || [])[1];
@@ -43,9 +43,6 @@
             try {
                 if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picB(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
                     c.cv = k; c.pu = new Promise(ok => { c.ok = ok; GSQ.push(() => { if (c.u) return ok(c); k.toBlob(b => { if (!c.u) c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); }); }); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
-                if (isGm(u)) { await jsNeed('glmotion'); if (!window.GlMotion || !GlMotion.ok()) throw new Error('기기'); const x = GlMotion.parse(u); if (!x) throw new Error('글'); await GlMotion.need(x);   // ⚡ 모션 = 멈춘 한 장 (서랍 · 떼는 창) + 다이어리 위에서는 움직여요 (gmLive)
-                    const g = GlMotion.paint(x, GlMotion.dur(x) * .5, x.w, x.h); if (!g) throw new Error('셰이더'); const k = document.createElement('canvas'); k.width = x.w; k.height = x.h; k.getContext('2d').drawImage(g, 0, 0); c.cv = k; c.gm = x;
-                    c.pu = new Promise(ok => { c.ok = ok; GSQ.push(() => { if (c.u) return ok(c); k.toBlob(b => { if (!c.u) c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); }); }); gsKick(); }); return c; }
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
                 for (const m of x.L) if (m.o && m.o.g2u) { await jsNeed('glshape'); const G = window.GlShape && GlShape.ok() && await GlShape.picB(m.o.g2u), gx = G && GlShape.parse(m.o.g2u); if (!G || !gx) throw new Error('모양'); m.o.g2 = G; m.o.g2tr = gx.vb; m.o.g2k = 'f'; delete m.o.g2u; }   // 🗂 가져온 💠 모양 = 한 번 그려 두고 필터가 읽어요
@@ -72,8 +69,6 @@
     /* ---- 길목 ---- */
     function setSrc(im, v) {
         if (!isFx(v)) { if (im._fx) { im._fx = ''; im._fxw = null; gsOff(im); } D.set.call(im, v); return; }
-        if (isGm(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v), go = () => { if (im._fx !== v) return; im._fxw = null; if (c.u && ![...GML].some(q => q.im === im && q.on && q.pv)) D.set.call(im, c.u); gmLive(im, c); };   // ⚡ 모션 스티커
-            if (c.u) { go(); return; } D.set.call(im, v); im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.gm) gmLive(im, c); return (c.pu || Promise.resolve()).then(go); }); return; }
         if (isGs(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; gsOff(im); D.set.call(im, c.u); im._gsv = 1; gsAnim(im, v); return; }   // ⚡ 모양 스티커
             D.set.call(im, v);   // 그동안 = 원래 svg (투명 · 크기만)
             im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.cv && !c.u) gsOver(im, c.cv); return (c.pu || Promise.resolve()).then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); gsOff(im); im._gsv = 1; gsAnim(im, v); }); }); return; }
@@ -98,9 +93,8 @@
     const calm = () => typeof calmMotion === 'function' && calmMotion();
     ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(k => addEventListener(k, () => { const r = performance.now() - act > REST; act = performance.now(); if (r) kick(); }, { capture: true, passive: true }));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { act = performance.now(); kick(); } });
-    const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); if (!rafG && GML.size && !document.hidden) rafG = requestAnimationFrame(loopG); if (!rafS && GSA.size && !document.hidden) rafS = requestAnimationFrame(loopS); };
+    const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); if (!rafS && GSA.size && !document.hidden) rafS = requestAnimationFrame(loopS); };
     function live(im) {
-        if (isGm(srcOf(im))) { const c = pic(srcOf(im)); if (c.gm) gmLive(im, c); else c.p.then(() => { if (c.gm) gmLive(im, c); }); return; }   // ⚡ 모션 = 따로 (gmLive)
         const el = im.parentElement, u = srcOf(im); if (!el || !isFx(u) || calm() || !(el.classList.contains('element-box') ? el.closest('.canvas-area') && !el.classList.contains('el-peel-back') : im.closest(PV))) return;   // 📔 페이지 · 👀 도안완성 미리보기 (도련 12-22)
         const old = [...LIVE].find(q => q.im === im); if (old) { if (old.u === u) return; drop(old); }
         const c = pic(u), q = { im, el, u, c, cv: null, n: seq++, last: -1, chk: 0, W: 0, H: 0 }; LIVE.add(q); act = performance.now(); kick();
@@ -143,27 +137,8 @@
         L.forEach(q => { if (q.flip) { if (!draw(q, q.c.L[0], null)) return; q.cx.transferFromImageBitmap(G.cv.transferToImageBitmap()); show(q); return; }
             q.cx.clearRect(0, 0, q.W, q.H); q.c.L.forEach(m => { if (!m.o) q.cx.drawImage(m.s, ...rect(m, q.c.vb, q.W, q.H)); else if (draw(q, m, null)) q.cx.drawImage(G.cv, 0, 0, q.W, q.H, 0, 0, q.W, q.H); }); show(q); });
     }
-    /* ⚡ 모션 = 다이어리 페이지 위에서 셰이더가 그때그때 (1초 30장까지 · 보이는 것만 · 1분 동안 안 만지면 쉬어요 · 셰이더가 안 되면 멈춘 한 장) */
-    const GML = new Set(), GFPS = 30; let rafG = 0;
-    function gmLive(im, c) {
-        const el = im.parentElement; if (!el || !c.gm || calm() || !(el.classList.contains('element-box') ? el.closest('.canvas-area') && !el.classList.contains('el-peel-back') : im.closest(PV))) return;
-        for (const q of GML) if (q.im === im) { if (q.c === c) return; gmDrop(q); }
-        GML.add({ im, el, c, u: srcOf(im), cv: null, W: 0, H: 0, chk: 0, last: -1, flip: false }); act = performance.now(); kick();
-    }
-    function gmDrop(q) { GML.delete(q); if (q.cv) q.cv.remove(); q.cv = null; back(q); }
-    function loopG() {
-        rafG = 0; const now = performance.now(); if (now - act > REST || document.hidden) return;
-        for (const q of [...GML]) {
-            if (!q.el.isConnected || q.im.parentElement !== q.el || srcOf(q.im) !== q.u) { gmDrop(q); continue; }
-            const f = Math.floor(now / 1000 * GFPS); if (f === q.last && q.cv) continue;
-            if (!q.cv) { const c = document.createElement('canvas'); c.className = 'gl-live fx-live'; c._fx = 1; q.cv = c; q.cx = c.getContext('2d'); q.W = 0; q.on = false; q.pv = !q.el.classList.contains('element-box'); if (q.pv) q.im.after(c); else q.el.appendChild(c); }
-            if (now > q.chk || !q.W) size(q, now); if (!q.see) continue; q.last = f;
-            try { const x = q.c.gm, z = Math.max(q.W / x.w, q.H / x.h), pw = Math.max(2, Math.round(x.w * z)), ph = Math.max(2, Math.round(x.h * z)), g = GlMotion.paint(x, now / 1000, pw, ph); if (!g) { gmDrop(q); continue; } q.cx.clearRect(0, 0, q.W, q.H); q.cx.drawImage(g, 0, 0, pw, ph, 0, 0, q.W, q.H); show(q); } catch (e) { console.warn('⚡ 모션', e); gmDrop(q); }   // 스티커 비율 그대로 그려서 칸에 맞춰요 (그림과 같게)
-        }
-        if (GML.size) rafG = requestAnimationFrame(loopG);
-    }
     /* ⚡ 모양 = 지금 바로 그림 파일 (떼는 창 · 스티커 엔진 stkLoad 가 그림을 읽어 칼선 · 잡는 곳을 만들어요 · 줄 서지 않아요 · 도련 12-24 '스티커가 안 떼어져') */
-    async function gsPng(u) { if (!isFx(u) || !(isGs(u) || isGm(u))) return u; const c = pic(u); await c.p; if (c.u || !c.cv) return c.u || u;
+    async function gsPng(u) { if (!isFx(u) || !isGs(u)) return u; const c = pic(u); await c.p; if (c.u || !c.cv) return c.u || u;
         c.u = await new Promise(ok => c.cv.toBlob(b => ok(b ? URL.createObjectURL(b) : c.cv.toDataURL()))); if (c.ok) c.ok(c); return c.u; }
     window.FxPic = { is: isFx, png: gsPng, make, live: LIVE, lv: v => { if (v != null) { lv = v; board(); LIVE.forEach(q => { if (q.cv) q.cv.remove(); q.cv = null; back(q); }); } return lv; } };
 })();
