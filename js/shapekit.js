@@ -472,10 +472,11 @@ Object.assign(P, {
   /* 🔲 패턴 */
   curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '블록 안 도구로 그려요 (점 찍기 · 곡선 · 선 · 점 다듬기) · 🪣 칠하기 = 닫힌 선 안을 칠해요', prim: 1, f: [['w', '선 굵기', 0, 60, .5], ['op', '투명도', .05, 1, .05]],
     d: { ps: [], w: 6, op: 1 },   /* 〰 곡선 블록 (도련 12-26 '곡선을 누르면 블록 · 블록에 곡선 도구') : ps = [{ p: [{ x, y, hi, ho, sm }], cl 닫힘, fc 면 색, sc 선 색 (없으면 안 그려요) }] 모양 칸 좌표 · pl = 셰이더 조각 (선 · 면 하나씩 · js/glshape.js) */
-    fn: v => { const W = Math.max(0, +v.w || 0), S = [], Fl = []; if (Array.isArray(v.pl)) (v.k === '면' ? Fl : S).push(...v.pl.filter(Array.isArray));
-      else (Array.isArray(v.ps) ? v.ps : []).slice(0, 60).forEach(q => { const A = crvFlat(q); if (A.length < 4) return; if (q.cl && q.fc) Fl.push(A); if (q.sc) S.push(A); });
+    fn: v => { const W = Math.max(0, +v.w || 0), S = [], Fl = []; if (Array.isArray(v.pl)) { if (v.k === '면') Fl.push(...v.pl.filter(Array.isArray)); else S.push(...v.pl.filter(x => Array.isArray(x) || (x && Array.isArray(x.A)))); }
+      else { const one = q => { if (!q || typeof q !== 'object') return; if (q.g) { (Array.isArray(q.it) ? q.it.slice(0, 20) : []).forEach(x => q.g === 'none' ? one(x) : x.cl && Fl.push(crvFlat(x))); return; } const A = crvFlat(q); if (A.length < 4) return; if (q.cl && q.fc) Fl.push(A); if (q.sc) S.push({ A, r: Math.max(.5, q.w != null ? +q.w || .5 : W) / 2 }); };   // 그룹 · 점선은 모양 잡기만 (그림 = js/glshape.js crvItems)
+        (Array.isArray(v.ps) ? v.ps : []).slice(0, 60).forEach(one); }
       const F = [], toQ = (A, r) => { const Q = []; for (let i = 0; i + 1 < A.length; i += 2) Q.push([+A[i] || 0, +A[i + 1] || 0, r]); return Q; };
-      S.forEach(A => F.push(lineD(toQ(A, Math.max(W, .5) / 2)))); Fl.forEach(A => { if (A.length >= 6) F.push(polyS(toQ(A, 0))); });
+      S.forEach(x => F.push(Array.isArray(x) ? lineD(toQ(x, Math.max(W, .5) / 2)) : lineD(toQ(x.A, x.r)))); Fl.forEach(A => { if (A.length >= 6) F.push(polyS(toQ(A, 0))); });
       return F.length ? (x, y) => { let m = 1e9; for (const g of F) { const d = g(x, y); if (d < m) m = d; } return m; } : () => 1e9; } },
   cloud: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '구름', ic: 'M7 17h10a4 4 0 000-8 5 5 0 00-9.5-1.5A3.5 3.5 0 007 17z', m: '잡음을 겹겹이 (fbm) · 진한 곳만 남겨요 · 🧱 필터 불꽃 · 탄 자국의 밑재료 (모양 레이어 가져오기)', f: [['s', '크기', 10, 400, 1], ['t', '남기기', .05, .95, .01], ['o', '겹', 1, 6, 1], ['sd', '씨앗', 0, 99, 1]], d: { s: 90, t: .5, o: 4, sd: 1 },
     fn: v => (x, y) => (v.t - fbJ(x / v.s, y / v.s, v.sd, Math.round(v.o))) * v.s * .6 },
@@ -873,13 +874,14 @@ const patData = {
   turing: v => grayScott(96, v.k, v.seed),
   penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
-/* ◆ 모양 막대 값 움직이기 (도련 12-25 '꽃 피기 3번') : 블록 st.ak = { 값 이름: { w 사이 (0 부드럽게 · 1 곧게 · 2 통통), ks: [[때 0 ~ 1, 값], …] 2 ~ 6개 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 */
+/* ◆ 모양 막대 값 움직이기 (도련 12-25 '꽃 피기 3번') : 블록 st.ak = { 값 이름: { ks: [[때 0 ~ 1, 값, 오는 길 0 ~ 6 (KEN)], …] 2 ~ 6개 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 */
 const AKMAX = 6, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
 function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
-  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.ks) || typeof q[2] !== 'number') return; const ks = x.ks.slice(0, AKMAX).filter(Array.isArray).map(z => [akNum(z[0], 0, 1, 0), akNum(z[1], q[2], q[3], q[2])]).sort((m, n) => m[0] - n[0]); if (ks.length >= 2) o[k] = { w: Math.round(akNum(x.w, 0, 2, 0)), ks }; });
+  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.ks) || typeof q[2] !== 'number') return; const ks = x.ks.slice(0, AKMAX).filter(Array.isArray).map(z => [akNum(z[0], 0, 1, 0), akNum(z[1], q[2], q[3], q[2]), Math.round(akNum(z[2], 0, 6, 0))]).sort((m, n) => m[0] - n[0]); if (ks.length >= 2) o[k] = { ks }; });
   return Object.keys(o).length ? o : null; }
-const akE = (w, x) => w === 1 ? x : w === 2 ? 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2) : x * x * (3 - 2 * x);
-function akAt(a, t) { const K = a.ks; if (t <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { const d = K[j][0] - K[j - 1][0], x = d > 1e-4 ? (t - K[j - 1][0]) / d : 1; return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * akE(a.w, x); } return K[K.length - 1][1]; }
+const KEN = ['부드럽게', '곧게', '통통', '천천히 시작', '천천히 끝', '뚝', '튕기기'];   /* ◆ 키로 오는 길 (키마다 ks[j][2]) · 필터 키 (js/stackfx.js) 와 같은 7가지 */
+const akE = (w, x) => w === 1 ? x : w === 2 ? 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2) : w === 3 ? x * x * x : w === 4 ? 1 - Math.pow(1 - x, 3) : w === 5 ? (x < .999 ? 0 : 1) : w === 6 ? 1 - Math.abs(Math.cos(x * 4.712)) * (1 - x) * (1 - x) : x * x * (3 - 2 * x);
+function akAt(a, t) { const K = a.ks; if (t <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { const d = K[j][0] - K[j - 1][0], x = d > 1e-4 ? (t - K[j - 1][0]) / d : 1; return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * akE(K[j][2] || 0, x); } return K[K.length - 1][1]; }
 const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
 const tsOf = sh => akNum(sh && sh.ts, 1, 8, 2);
 function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
@@ -888,5 +890,5 @@ function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : []
   const seg = (a, b) => { const ax = N(a.x), ay = N(a.y), bx = N(b.x), by = N(b.y), ox = a.ho ? N(a.ho.x) : ax, oy = a.ho ? N(a.ho.y) : ay, ix = b.hi ? N(b.hi.x) : bx, iy = b.hi ? N(b.hi.y) : by, k = ox !== ax || oy !== ay || ix !== bx || iy !== by ? Math.max(4, Math.min(24, Math.ceil(Math.hypot(bx - ax, by - ay) / 4))) : 1;
     for (let i = 1; i <= k; i++) { const t = i / k; o.push(bz(ax, ox, ix, bx, t), bz(ay, oy, iy, by, t)); } };
   o.push(N(A[0].x), N(A[0].y)); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.cl && A.length > 2) seg(A[A.length - 1], A[0]); return o; }
-window.ShapeKit = { crvFlat, AKMAX, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { crvFlat, AKMAX, KEN, akE, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

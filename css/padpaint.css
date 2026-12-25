@@ -680,3 +680,5 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sftime input { flex: 1; min-width: 0; accent-color: #b89cff; } .pp-sftime b { min-width: 42px; text-align: right; color: #7a5a64; }
 .pp-sftime button, .pp-sfkgo { border: 1.5px solid #e6d9ff; background: #f6f1ff; border-radius: 7px; padding: 1px 6px; font: inherit; font-size: 11px; font-weight: 800; color: #5a43a8; cursor: pointer; }
 .pp-sfkgo { padding: 0 3px; font-size: 10px; }
+#tbWs.tb-paint .pp-sfkey .pp-sl.pp-ke { grid-template-columns: auto 1fr; gap: 6px; }
+.pp-ke select { min-width: 0; font: inherit; font-size: 11.5px; padding: 2px 4px; border: 1px solid #eadde3; border-radius: 8px; background: #fff; color: #5a3a4a; }
