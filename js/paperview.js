@@ -45,13 +45,13 @@
     function viewBar(zid, symT) {                 // 보기 막대 단추 한 벌 (그림판 .pp-view · 모션 #mview)
         return `<button type="button" data-v="out">－</button><b id="${zid}">100%</b><button type="button" data-v="in">＋</button><button type="button" data-v="hand">✋ 손바닥</button><button type="button" data-v="grid">▦ 격자</button><button type="button" data-v="sym"${symT ? ` title="${symT}"` : ''}>⇋ 대칭</button><button type="button" data-v="fit">🔲 맞춤</button><button type="button" data-v="real" title="화면에 실제 크기(mm)로">📏 실제 크기</button>`;
     }
-    /* 🎓 예시 보기 한 벌 (그림판 js/padtour.js 'pt' · 모양 = css/padpaint.css .pt-*) : 마우스 · 말풍선 · 반짝 고리 · 고르는 창 · 완성 창 */
+    /* 💡 예시 보기 한 벌 (그림판 js/padtour.js 'pt' · 모양 = css/padpaint.css .pt-*) : 마우스 · 말풍선 · 반짝 고리 · 고르는 창 · 완성 창 */
     function tourWrap(p) {
         return `<div id="${p}Cur" class="pt-cur" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L17.5 13 Z" fill="#fff" stroke="#3d3552" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div><div id="${p}Bub" class="pt-bub"></div><div id="${p}Ring" class="pt-ring"></div>`;
     }
     function tourDone(p, name, act) {             // 🎉 완성 창 · act(k) = close · again · more
         const m = document.createElement('div'); m.className = 'pt-done'; m.id = p + 'Done';
-        m.innerHTML = `<b>🎉 완성!</b><small>${name}</small><button type="button" data-pd="close">✕ 닫기</button><button type="button" data-pd="again">↺ 다시</button><button type="button" data-pd="more">🎓 다른 예시</button>`;
+        m.innerHTML = `<b>🎉 완성!</b><small>${name}</small><button type="button" data-pd="close">✕ 닫기</button><button type="button" data-pd="again">↺ 다시</button><button type="button" data-pd="more">💡 다른 예시</button>`;
         const bar = document.getElementById(p + 'Bar'); if (bar) bar.style.display = 'none'; document.body.appendChild(m);
         m.onclick = e => { const b = e.target.closest('[data-pd]'); if (!b) return; m.remove(); if (bar) bar.style.display = ''; act(b.dataset.pd); };
         return m;
@@ -60,13 +60,13 @@
     function tourPick(o) {                        // 고르는 창 · o = { id, sub, cards: [{ view (글 · 그림 요소), name, tags: [[칸, 이름]], tip, no, sec (칸 제목 · 바뀔 때 한 줄) , sk (제목 색 이름) }], pick(i) }
         const old = document.getElementById(o.id); if (old) old.remove();
         const m = document.createElement('div'); m.id = o.id; m.className = 'pt-pick';
-        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>🎓 예시 보기</h3><div class="pt-cards">${o.cards.map((c, i) => (c.sec && (i === 0 || o.cards[i - 1].sec !== c.sec) ? `<h4 class="pt-sec ${c.sk || ''}">${c.sec}</h4>` : '') + `<button type="button" class="pt-card${c.no ? ' no' : ''}" data-ex="${i}"><span class="pt-view">${typeof c.view === 'string' ? c.view : ''}</span><b>${c.name}</b><span class="pt-tags">${c.tags.map(([k, n]) => `<em class="pt-tg ${k}">${n}</em>`).join('')}</span></button>`).join('')}</div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
+        m.innerHTML = `<div class="pt-box"><button type="button" class="pt-x" data-pp="x">✕</button><h3>💡 예시 보기</h3><div class="pt-cards">${o.cards.map((c, i) => (c.sec && (i === 0 || o.cards[i - 1].sec !== c.sec) ? `<h4 class="pt-sec ${c.sk || ''}">${c.sec}</h4>` : '') + `<button type="button" class="pt-card${c.no ? ' no' : ''}" data-ex="${i}"><span class="pt-view">${typeof c.view === 'string' ? c.view : ''}</span><b>${c.name}</b><span class="pt-tags">${c.tags.map(([k, n]) => `<em class="pt-tg ${k}">${n}</em>`).join('')}</span></button>`).join('')}</div><p class="pt-tip">⏸ 멈춤 · ⏭ 한 걸음씩 · 🐢 🐇 빠르기 · ✋ 따라 하기 = 반짝이는 곳을 내가 눌러요</p></div>`;
         o.cards.forEach((c, i) => { if (c.view && typeof c.view !== 'string') m.querySelector(`[data-ex="${i}"] .pt-view`).append(c.view); });
         document.body.appendChild(m);
         m.onclick = e => { if (e.target === m || e.target.closest('[data-pp="x"]')) { m.remove(); return; } const c = e.target.closest('[data-ex]'); if (!c) return; if (o.pick(+c.dataset.ex) !== false) m.remove(); };
         return m;
     }
-    function tourBar(p) {                         // 🎓 예시 보기 조절 막대 한 벌 (도련 12-15 '모션 메뉴는 지우고 하나를 같이') : 그림판 js/padtour.js (p='pt') · 모션 js/motion.js (p='tr') · 모양 = css/padpaint.css .pt-bar
+    function tourBar(p) {                         // 💡 예시 보기 조절 막대 한 벌 (도련 12-15 '모션 메뉴는 지우고 하나를 같이') : 그림판 js/padtour.js (p='pt') · 모션 js/motion.js (p='tr') · 모양 = css/padpaint.css .pt-bar
         return `<div id="${p}Bar" class="pt-bar"><b id="${p}T"></b><span id="${p}N"></span><button type="button" data-${p}="play">⏸</button><button type="button" data-${p}="next" title="다음 한 걸음">⏭</button><button type="button" data-${p}="again" title="처음부터">↺</button><button type="button" data-${p}="slow" title="느리게">🐢</button><button type="button" data-${p}="fast" title="빠르게">🐇</button><button type="button" data-${p}="follow" title="반짝이는 곳을 내가 눌러요">✋ 따라 하기</button><button type="button" data-${p}="stop">✕ 끝내기</button></div>`;
     }
     function snapRot(r) { const q = Math.PI / 2, n = Math.round(r / q); return Math.abs(r - n * q) < SNAP ? n * q : r; }

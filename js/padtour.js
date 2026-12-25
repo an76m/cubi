@@ -83,7 +83,7 @@
         out.push({ say: '완성! 블록의 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
         return out.filter(Boolean);
     }
-    if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ m: 's', g: 'gshp', lv: R.lv, e: R.e, k: 'gshp-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = shpSteps(R)); } }));   // 💠 모양 예시 (옛 패턴 예시도 여기 · 12-25)
+    if (window.ShapeKit) ShapeKit.REC.forEach(R => TOUR.push({ R, m: 's', g: 'gshp', lv: R.lv, e: R.e, k: 'gshp-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = shpSteps(R)); } }));   // 💠 모양 예시 (옛 패턴 예시도 여기 · 12-25)
     /* 🪄 필터 예시 (도련 12-23 · 12-25 새 부품) = 💠 모양으로 그림 하나 → 🪄 필터 모드에서 부품을 하나씩 쌓고 값을 바꿔요 (부품 · 값 이름 = js/stackfx.js D) · 미리보기 = img/ptv/fx-*.webp
        걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선, 🔗 몇 걸음 앞 층] · 값이 처음 값과 같으면 안 바꿔요 */
     const MV = (lo, hi, w = 1, n = 1) => ({ k: 'mv', w, n, lo, hi });
@@ -172,7 +172,7 @@
         out.push({ say: '완성! 오른쪽 👁 로 부품을 하나씩 꺼 보면 원리가 보여요' });
         return out;
     }
-    FXR.forEach(R => TOUR.push({ m: 's', g: 'flt', lv: 2, e: R.e, k: 'fx-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = fxSteps(R)); } }));   // 걸음 = 처음 볼 때 (StackFx 가 읽힌 뒤)
+    FXR.forEach(R => TOUR.push({ R, m: 's', g: 'flt', lv: 2, e: R.e, k: 'fx-' + R.k, n: R.n, d: R.d, get s() { return this._s || (this._s = fxSteps(R)); } }));   // 걸음 = 처음 볼 때 (StackFx 가 읽힌 뒤)
     const GN = { gshp: '💠 모양', flt: '🪄 필터' };
 
     /* ---------- 화면 ---------- */
@@ -275,8 +275,12 @@
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 💡 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */
     const SEC = { gshp: '💠 모양 예시', flt: '🪄 필터 예시' };   // 🗂 고르는 창 칸 나누기 (도련 12-23 '섞여 있는 느낌 · 구분')
+    function tourOk(x) {   /* 지운 부품을 쓰는 예시 = 목록에서 빼요 (도련 12-26 '예시보기가 안 떠요' · 예시는 새로 만들 거예요) */
+        try { const R = x.R; if (!R) return true;
+            if (x.g === 'flt') { const D = window.StackFx && StackFx.D; return !!D && (R.rows || []).every(W => W.st.every(q => { const d = D[q[0]]; return d && !(q[1] || {}).pt && !q[2] && Object.keys(q[1] || {}).every(k => (d.ps || []).some(p => p[0] === k) && !(d.adv || []).includes(k) && !(d.hide || []).includes(k)); }) && (!W.op || D.opac)); }   /* 길 · 달기 · 더 보기 값을 쓰는 예시 = 아직 못 따라 해요 */
+            const P = window.ShapeKit && ShapeKit.P; return !!P && Object.values(R).filter(Array.isArray).every(a => a.every(q => !Array.isArray(q) || typeof q[0] !== 'string' || ['new', 'src', 'use'].includes(q[0]) || P[q[0]])) && !!x.s; } catch (e) { return false; } }
     function open() {
-        { const cur = nowKind(), GO = ['gshp', 'flt'].filter(g => (window.ppSlots || []).includes(g)), L = TOUR.filter(x => GO.includes(x.g)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g));
+        { const cur = nowKind(), GO = ['gshp', 'flt'].filter(g => (window.ppSlots || []).includes(g)), L = TOUR.filter(x => GO.includes(x.g) && tourOk(x)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g));
             PaperView.tourPick({ id: 'ptPick', sub: `지금 스티커 = <b>${KN[cur] || ''}</b>`,
                 cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })),
                 pick: i => { const ex = L[i]; if (!ex) return; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } }); }

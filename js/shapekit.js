@@ -5,7 +5,7 @@
      놓기 · 곡선 = 앞에 쌓인 것과 ＋ 합 · － 빼기 · ∩ 겹친 곳 + 🫧 말랑함 (smooth min) / 바꾸기 · 되풀이 · 무늬 = 지금까지 쌓인 것 전체
    - 손잡이 hd(v) = 종이 위에서 끄는 점 (부품 자기 좌표) : { id, p, o = 선 시작, c = 색 y 노랑 자리 · g 초록 크기 · b 파랑 각도 · p 분홍 그 밖, lab, set(v, q) }
      + 안내선 gd(v) = 점 목록들 · 바꾸기 부품 fw / bw = 점을 앞으로 · 뒤로 (뒤 단계 손잡이를 제자리에 그리려고)
-   - 예시 REC = 🎓 예시 보기 (js/padtour.js 가 클릭 순서로 · js/padtourview.js 가 미리보기 그림으로) · 같은 자료 하나
+   - 예시 REC = 💡 예시 보기 (js/padtour.js 가 클릭 순서로 · js/padtourview.js 가 미리보기 그림으로) · 같은 자료 하나
    - 좌표 = 모양 좌표 (종이 짧은 쪽 = 300 칸) · 그림판 (js/padpaint.js 💠 모양 모드) 이 종이 좌표로 옮겨 ✒️ 곡선 모양으로 굳혀요
    - 화면 · 저장 없음 (계산만) */
 (function () {
@@ -589,7 +589,7 @@ function fixModes(steps) { let first = true; for (const st of steps) if (P[st.t]
 /* 🎲 아무렇게나 = 막대 범위 안에서 (씨앗 번호도) */
 function dice(st) { const p = P[st.t]; if (!p) return; p.f.forEach(([k, , mn, mx, sp]) => { if (/^(x|y)$/.test(k)) return; const r = mn + Math.random() * (mx - mn); st.v[k] = Math.round(r / sp) * sp; st.v[k] = Math.round(st.v[k] * 1000) / 1000; }); (p.sel || []).forEach(([k, , o]) => { if (Math.random() < .4) st.v[k] = o[Math.floor(Math.random() * o.length)]; }); }
 
-/* 🎓 예시 = 빈 종이에서 부품을 하나씩 (js/padtour.js 가 클릭 · 손잡이 끌기 순서로 · js/padtourview.js 가 미리보기로)
+/* 💡 예시 = 빈 종이에서 부품을 하나씩 (js/padtour.js 가 클릭 · 손잡이 끌기 순서로 · js/padtourview.js 가 미리보기로)
    [부품, 값, 말풍선, 손잡이로 바꿀 키들] · ['new', 색] = 새 모양 · 값의 mode = 합치기 · sel 값 = 고르기 · 나머지 = 막대 (손잡이 키는 종이에서 끌기) */
 const REC = [
   { k: 'tulipframe', e: '🌷', n: '물결 틀 튤립', lv: 1, d: '네모에 물결둘레 (가로세로) = 우표 틀 · 안쪽 판 · 잎 하나를 거울로 둘 · 튤립 = 원 + 둥근 막대 셋 말랑 합', s: [
