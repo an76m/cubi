@@ -560,14 +560,14 @@ function myCard(R, L) {
   if (!B.length) bag.append(h('div', { class: 'note' }, '아직 비어 있어요 🫧 녹화하거나 줄을 그려서 첫 움직임을 만들어 봐요'));
   B.forEach((it, i) => bag.append(h('div', { class: 'mine', title: '눌러서 이 층에 꺼내기 · 두 번 누르면 빼기', onclick: () => { L.my = JSON.parse(JSON.stringify(it.m)); commit(); bump(); renderPanel(); toast(`🎒 '${it.n}' 꺼냈어요`); }, ondblclick: () => { const a = bagGet(); a.splice(i, 1); bagSet(a); renderPanel(); } }, myMini(it.m), h('span', {}, it.n))));
   R.append(card('🎬 내 움직임 만들기', '한 바퀴 · 끊김 없이 반복',
-    note('<b>① 만들기</b> : 🖐 녹화 = ⏺ 를 켜고 재생 중에 무대를 잡고 움직여요 (잡고 있는 동안만) · ✏️ 길 그리기 = 무대에 길을 그리면 한 바퀴 동안 그 길을 따라가요. 둘 다 아래 줄에 적혀서 고칠 수 있어요.'),
-    h('div', { class: 'flex' }, h('button', { class: 'pill tog' + (S.recArm ? ' on' : ''), onclick: () => { S.recArm = !S.recArm; if (S.recArm) { S.pathArm = false; S.play = true; updCtl(); } renderPanel(); dirty(); } }, S.recArm ? '⏹ 녹화 끄기' : '⏺ 녹화 켜기'),
+    h('div', { class: 'flex' }, h('button', { class: 'pill tog' + (S.recArm ? ' on' : ''), onclick: () => { S.recArm = !S.recArm; if (S.recArm) { S.pathArm = false; S.play = true; updCtl(); } renderPanel(); dirty(); } }, S.recArm ? '⏹ 녹화 그만' : '🖐 손으로 움직여 녹화'),
       h('button', { class: 'pill tog' + (S.pathArm ? ' on' : ''), onclick: () => { S.pathArm = !S.pathArm; if (S.pathArm) S.recArm = false; renderPanel(); dirty(); } }, S.pathArm ? '✏️ 그리는 중…' : '✏️ 길 그리기')),
-    S.recArm ? h('div', {}, h('div', { class: 'hint' }, '녹화할 것'), seg(REC.map(([k, n]) => [k, n]), () => S.recK, v => { S.recK = v; })) : '',
-    S.pathArm ? h('div', {}, chk('🧭 길 방향으로 돌기', () => S.popt.turn, v => { S.popt.turn = v; }), chk('↩ 갔다가 돌아오기', () => S.popt.back, v => { S.popt.back = v; })) : '',
-    h('h3', {}, '② 〰 줄로 다듬기 (가로 = 한 바퀴 · 줄을 누르면 크게 다듬어요)'), lanes,
-    h('div', { class: 'flex' }, h('button', { class: 'pill', disabled: !L.my, onclick: () => { const m = L.my; MYL.forEach(([k]) => { const a = m[k]; for (let s = 0; s < 2; s++) { const b = a.slice(); for (let i = 0; i < MYN; i++) a[i] = +((b[(i + MYN - 1) % MYN] + b[i] * 2 + b[(i + 1) % MYN]) / 4).toFixed(1); } }); commit(); bump(); draw(); toast('🧽 매끈해졌어요'); } }, '🧽 매끈하게'),
-      h('button', { class: 'pill', disabled: !L.my, onclick: () => { L.my = null; commit(); bump(); renderPanel(); } }, '🗑 다 비우기')),
+    S.recArm ? h('div', {}, h('div', { class: 'hint' }, '👉 무대를 잡고 움직여요 (잡고 있는 동안만 적혀요) · 녹화할 것'), seg(REC.map(([k, n]) => [k, n]), () => S.recK, v => { S.recK = v; })) : '',
+    S.pathArm ? h('div', {}, h('div', { class: 'hint' }, '👉 무대에 길을 그려요 · 한 바퀴 동안 그 길을 따라가요'), chk('🧭 길 방향으로 돌기', () => S.popt.turn, v => { S.popt.turn = v; }), chk('↩ 갔다가 돌아오기', () => S.popt.back, v => { S.popt.back = v; })) : '',
+    h('button', { class: 'pill', onclick: () => { S.laneOpen = !S.laneOpen; renderPanel(); } }, S.laneOpen ? '〰 자세히 다듬기 ▴' : '〰 자세히 다듬기 ▾'),   /* 줄 다듬기 = 접어 두기 (도련 12-25 '설명서가 없어도') */
+    S.laneOpen ? lanes : '',
+    S.laneOpen ? h('div', { class: 'flex' }, h('button', { class: 'pill', disabled: !L.my, onclick: () => { const m = L.my; MYL.forEach(([k]) => { const a = m[k]; for (let s = 0; s < 2; s++) { const b = a.slice(); for (let i = 0; i < MYN; i++) a[i] = +((b[(i + MYN - 1) % MYN] + b[i] * 2 + b[(i + 1) % MYN]) / 4).toFixed(1); } }); commit(); bump(); draw(); toast('🧽 매끈해졌어요'); } }, '🧽 매끈하게'),
+      h('button', { class: 'pill', disabled: !L.my, onclick: () => { L.my = null; commit(); bump(); renderPanel(); } }, '🗑 다 비우기')) : '',
     h('h3', {}, '🎒 내 움직임 보관함 (내가 만든 것만)'),
     h('div', { class: 'flex' }, nm, h('button', { class: 'pill', onclick: () => { if (myEmpty(L.my)) return toast('먼저 움직임을 만들어요'); const n = nm.value.trim() || `내 움직임 ${bagGet().length + 1}`; bagSet([{ n, m: JSON.parse(JSON.stringify(L.my)) }, ...bagGet()]); toast(`🎉 '${n}' — 내가 만든 움직임이에요!`); renderPanel(); } }, '🎒 보관함에 넣기')), bag));
   draw();

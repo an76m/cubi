@@ -501,10 +501,6 @@ html #moRoot.app.mo-lytab .rcol .steps { border-bottom: 2px solid var(--pa-ln); 
 .pp-shlist .pp-hint { grid-column: 1 / -1; }
 .pp-shnew { display: flex; gap: 6px; }
 .pp-shnew button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 8px 0; border-radius: 14px; border: 2px dashed #ee86ac; background: #fff; color: #b4537a; cursor: pointer; }
-.pp-shkey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
-.pp-shkey span { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; } .pp-shkey em { font-style: normal; width: 100%; }
-.pp-shkey i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0001; }
-.pp-shkey i.y { background: #ffd23f; } .pp-shkey i.g { background: #5fcfa8; } .pp-shkey i.b { background: #6fb8f2; } .pp-shkey i.p { background: #ff8fb8; }
 .pp-shst { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .pp-shcard { border: 2px solid #f6dce5; border-radius: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
 .pp-shcard.on { border-color: #ee86ac; box-shadow: 0 3px 10px rgba(238, 134, 172, .18); }
@@ -650,11 +646,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ly.pp-dt::before { top: -7px; } .pp-ly.pp-db::after { bottom: -7px; }
 .pp-ly.pp-dno { opacity: .5; cursor: no-drop; }
 .pp-shhd, .pp-sfs > .h, #moRoot .item > .it { cursor: grab; }
-.pp-sfs .h .pp-sfbm { margin-left: auto; margin-right: 4px; font-size: 11px; border: 1.5px solid #eadbe1; border-radius: 999px; background: #fff; color: #8d6b78; padding: 1px 8px; }   /* 🧷 무늬 겹치는 법 (12-24) */
-.pp-sfs .h .pp-sfbm.ch { border-color: #b9a2f0; background: #f4efff; color: #6d4fc9; }
-.pp-sfbmp { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; padding: 5px; border-radius: 10px; background: #fbf6f8; }
-.pp-sfbmp button { font: inherit; font-size: 11.5px; border: 1.5px solid #eadbe1; border-radius: 10px; background: #fff; padding: 2px 8px; cursor: pointer; color: #6b4438; }
-.pp-sfbmp button.on { border-color: #ee86ac; background: #fff0f5; color: #b4326a; }
 .pp-shref .pp-shall { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1; } .pp-shref .pp-shall small { font-size: 10px; margin-top: 2px; }   /* 🗂 전체 = 모양 레이어 통째로 (12-25) */
 .pp-shsrc { grid-column: 1 / -1; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
 .pp-shsrc button { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 2px solid #f4c0d1; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
@@ -675,3 +666,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 #ppMy { display: flex; gap: 5px; flex-wrap: wrap; } #ppMy i { display: block; width: 20px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #e2c3cf; cursor: pointer; }
 .pp-mycur { margin-top: 6px; flex-wrap: wrap; } .pp-myadd { width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed #ee86ac; background: #fff; color: #ee86ac; font: inherit; font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
 .pp-shcol .pp-myadd { font-size: 11px; }
+.pp-mxpic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 2px 0 6px; }
+.pp-mxpic button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border: 2px solid #eadbe1; border-radius: 11px; background: #fff; cursor: pointer; font: inherit; }
+.pp-mxpic button.on { border-color: #ee86ac; background: #fff0f5; } .pp-mxpic small { font-size: 10.5px; color: #6b4438; }
