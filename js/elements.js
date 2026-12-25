@@ -685,7 +685,7 @@
         }
         function pinRel(x, y) {                                                  // 👆 핀셋과 상관있는 곳 (그 자리로 옮겨 가요) · 아니면 그 자리에 둥실
             const top = pinTop(x, y);
-            return !!top && !pinBusy() && pinIn(top) && (!!top.closest(PIN_BTN) || !top.closest('.rl-ruler, .sk-knife, button, input, select, textarea, a, .tap-menu, .page-header, #pageHeader, .pel-hint, .bd-tool, .bd-back, .page-stamps'));
+            return !!top && !pinBusy() && pinIn(top) && (!!top.closest(PIN_BTN) || !top.closest('.rl-ruler, .sk-knife, button, input, select, textarea, a, .tap-menu, .page-header, #pageHeader, .pel-hint, .bd-tool, .bd-back'));
         }
         const pinDev = e => e.pointerType === 'mouse' || e.pointerType === 'pen' ? 'pc' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'pad';   // ✏️ 펜(애플 펜슬 · S펜)은 마우스처럼 : 닿기 전 떠 있는 펜 끝도 따라와요 (펜 호버 · 도련 10-21)
         function pinStart() {
@@ -992,10 +992,8 @@
                 return;
             }
             const day = { v: 4, i: elementsData };                              // 📏 v4 = 쪽 기준 mm (js/page.js pgToMm)
-            if (pageStamps.mo) day.mo = pageStamps.mo;                          // 😊 오늘의 기분 · ☀️ 날씨 도장 (js/stamp.js)
-            if (pageStamps.we) day.we = pageStamps.we;
             { const sj = window.lfPackNow ? lfPackNow() : {}; if (sj.l || sj.r) day.sj = sj; }   // 📃 쪽마다 붙인 속지 (js/leafpad.js · 내지는 그 다이어리 내지 상품이라 적지 않아요)
-            const has = !!(elementsData.length || day.mo || day.we || day.sj), txt = has ? JSON.stringify(day) : null;
+            const has = !!(elementsData.length || day.sj), txt = has ? JSON.stringify(day) : null;
             if (window.pgSave && pgSave(dayKey, txt)) return;                    // ✅ 완료 전 = 드라이브에 올리지 않고 이 기기에만 (✅ 완료할 때 한 번 · js/pagedone.js · 도련 11-14)
             if (txt !== store.getItem(dayKey) && window.deskLastDeco) deskLastDeco();   // 📔 꾸민 게 바뀌었으면 = 마지막으로 다꾸한 다이어리 (로그인하면 이 권이 떠요 · js/desk.js)
             if (has) store.setItem(dayKey, txt);
@@ -1082,8 +1080,6 @@
             if (window.dkSync) dkSync();                                        // 📕 고른 다이어리와 펼친 장이 맞게 (js/skins.js)
             liveSize = getPageSize();
             clearCanvas();
-            pageStamps.mo = ''; pageStamps.we = '';
-            if (typeof psRender === 'function') psRender();
             if (typeof setPageLeaf === 'function') setPageLeaf(lfPageNj(currentDate), null);
             const canvas = document.getElementById('canvasArea');
             const key = getDateKey(currentDate);
@@ -1104,14 +1100,11 @@
                 canvas.appendChild(createElementFromData(data, true));
             });
             let raw = null; try { raw = JSON.parse(store.getItem(key)); } catch (e) {}
-            pageStamps.mo = raw && raw.mo || ''; pageStamps.we = raw && raw.we || '';
-            if (typeof psRender === 'function') psRender();
             if (typeof setPageLeaf === 'function') setPageLeaf(lfPageNj(currentDate), lfUnpack(raw && raw.sj));   // 📄 내지 + 📃 그날 쪽마다 속지 (js/leafpad.js)
             if (typeof ddRefresh === 'function') ddRefresh();               // ⏳ 이 페이지 날짜 기준 D-day (js/dday.js)
             if (window.pgAfterLoad) pgAfterLoad(key);                           // ✅ 완료 버튼 · 완료한 페이지 고정 (js/pagedone.js)
             if (window.bdAfterLoad) bdAfterLoad();                          // 🗂 바인더 : 불러온 꾸밈도 바로 그 쪽 자리로 (js/skins.js)
         }
-        const pageStamps = { mo: '', we: '' };            // 지금 페이지의 기분 · 날씨 도장
 
         /* ✍ 쓰거나 옮기고 손을 떼면 1.5초 뒤 화면 → 메모리 (그 10초 뒤 드라이브에 · 쉬지 않고 바꿔도 1분 안에 한 번 · js/drive.js)
            → 앱이 갑자기 꺼져도 잃는 게 적고, 다른 기기에도 금방 보여요

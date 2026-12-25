@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/search.js
    🔍 일기 검색 : 지금까지 쓴 일기에서 낱말을 찾아요 (다이어리 위쪽 날짜 뒤의 🔍)
-   - 글상자 · 이모지 스티커 · 운세/꿈해몽/행운 카드 글 · 기분/날씨 도장 이름까지 찾아요
+   - 글상자 · 이모지 스티커 · 운세/꿈해몽/행운 카드 글까지 찾아요
    - 빠르게 찾으려고 '검색 목록'을 다이어리마다 품고 있어요 (글만 담겨요 · 도련 10-18 : 이름 = '검색-' + 담긴 폴더 이름)
        📔 날짜형 : 말랑달콤 / 날짜형바인더 / 2026 분홍 1 / 검색.json (한 권에 파일 1개)
        📕 노트 · 바인더 : 말랑달콤 / 다이어리 / <권 id> / 검색.json (한 권에 파일 1개 · 도련 11-07)
@@ -34,9 +34,6 @@
                     } catch (e) {}
                 }
             });
-            const lab = (list, id) => { const x = typeof list !== 'undefined' && list.find(q => q[0] === id); return x ? x[2] : ''; };
-            if (raw.mo) out.push('기분 ' + lab(typeof PS_MOODS !== 'undefined' ? PS_MOODS : [], raw.mo));
-            if (raw.we) out.push('날씨 ' + lab(typeof PS_WEATHERS !== 'undefined' ? PS_WEATHERS : [], raw.we));
             return out.join('\n').replace(/[ \t]+/g, ' ').slice(0, SR_MAX);
         }
         /* 키 → 목록 안의 이름 (기본 = '2026-10-18' · 유한 = 'p3') · 키 → 목록 (기본 = 'y2026' 해마다 · 유한 = 'b<권 id>' 권마다) */
@@ -151,12 +148,10 @@
             sr.built = true;
             const el = document.createElement('div');
             el.id = 'searchRoom'; el.className = 'sr-room';
-            const moods = typeof PS_MOODS !== 'undefined' ? PS_MOODS : [];
             el.innerHTML = `
               <div class="sr-bar"><span class="sr-sp"></span><b>🔍 일기 검색</b><button class="sr-x win-x" type="button" onclick="closeSearch()" aria-label="닫기">✕</button></div>
               <div class="sr-wrap">
                 <div class="sr-box"><span>🔍</span><input id="srInput" type="search" placeholder="찾고 싶은 낱말 (예: 떡볶이, 생일)" autocomplete="off" enterkeyhint="search"></div>
-                ${moods.length ? `<div class="sr-moods">${moods.map(m => `<button type="button" onclick="srMood('${m[2]}')">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>` : ''}
                 <div class="sr-status" id="srStatus"></div>
                 <div class="sr-list" id="srList"></div>
               </div>`;
@@ -165,7 +160,6 @@
             inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(srRun, 250); });
             inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); srRun(); inp.blur(); } });
         }
-        function srMood(label) { srq('srInput').value = '기분 ' + label; srRun(); }
         const srBook = () => !!(window.dkType && dkType());
         /* 📕 지금 권의 목록과 꾸민 장 맞춰 보기 (검색 창을 열 때 · 목록에 없는 장만 읽어요 · 다 지운 장은 빼요) */
         async function srBookSync(progress) {

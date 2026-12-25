@@ -1121,9 +1121,9 @@
                 let win = 0;
                 /* 한쪽이 다른 쪽을 다 품고 더 꾸민 것 = 나중 모습 (한 기기가 올린 답을 못 받고 더 꾸며 또 올렸어요) → 묻지 않고 그쪽 (도련 11-18) */
                 const items = t => { try { const o = JSON.parse(t); return ((o && o.i) || []).map(x => { const y = Object.assign({}, x); delete y.lt; delete y.z; return JSON.stringify(y); }); } catch (e) { return []; } };
-                const extra = t => { try { const o = JSON.parse(t) || {}; return JSON.stringify([o.mo || null, o.we || null, o.sj || null]); } catch (e) { return ''; } };
-                const covers = (big, small) => {                                 // big 이 small 의 붙인 것을 모두 가지고 더 있어요 (도장 · 날씨 · 속지는 같거나 small 에 없어요)
-                    const B = items(big), S = items(small), eb = extra(big), es = extra(small), none = JSON.stringify([null, null, null]);
+                const extra = t => { try { const o = JSON.parse(t) || {}; return JSON.stringify([o.sj || null]); } catch (e) { return ''; } };
+                const covers = (big, small) => {                                 // big 이 small 의 붙인 것을 모두 가지고 더 있어요 (속지는 같거나 small 에 없어요)
+                    const B = items(big), S = items(small), eb = extra(big), es = extra(small), none = JSON.stringify([null]);
                     if (!(es === eb || es === none)) return false;
                     const left = B.slice();
                     if (!S.every(x => { const n = left.indexOf(x); if (n < 0) return false; left.splice(n, 1); return true; })) return false;

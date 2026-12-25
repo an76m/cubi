@@ -1488,27 +1488,6 @@
         .mo-book .mo-bk-note { display: block; }
         .mo-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: #8a7a80; text-align: center; word-break: keep-all; }
 
-        /* ===== 😊 기분 · 날씨 도장 (js/stamp.js) ===== */
-        .page-stamps { position: absolute; top: 54px; right: 8px; z-index: 10050; display: flex; gap: 6px; pointer-events: none; }
-        .ps-st { pointer-events: auto; width: 46px; height: 46px; border-radius: 50%; border: none; padding: 0; cursor: pointer; font-family: inherit;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
-            background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5px var(--c); }
-        .ps-st b { font-size: 21px; font-weight: normal; } .ps-st small { font-size: 9px; color: #777; margin-top: 2px; }
-        .ps-st:not(.on) { background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1.5px #ddd; opacity: .8; }
-        .ps-st:not(.on) b.ps-empty { font-size: 18px; color: #bbb; font-weight: bold; }
-        .ps-st.on { transform: rotate(-8deg); }
-        .ps-st.on + .ps-st.on { transform: rotate(6deg); }
-        .ps-st.pop { animation: psPop .45s cubic-bezier(.3,1.6,.5,1); }
-        @keyframes psPop { 0% { transform: scale(1.8) rotate(-20deg); opacity: .3; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
-        body.draw-on .page-stamps { display: none; }
-        .ps-pop { position: fixed; z-index: 1200; width: 248px; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2); border: 2px solid var(--border-color, #ffb6c1); }
-        .ps-pop-t { text-align: center; font-weight: bold; font-size: 14px; color: var(--primary-accent, #ff6b81); margin-bottom: 8px; }
-        .ps-pop-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .ps-pop-g button { border: none; border-radius: 14px; background: #fafafa; padding: 6px 2px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .ps-pop-g button b { font-size: 24px; font-weight: normal; } .ps-pop-g button small { font-size: 10.5px; color: #777; white-space: nowrap; }
-        .ps-pop-g button.on { background: #fff; box-shadow: inset 0 0 0 2px var(--c); }
-        .ps-clear { width: 100%; margin-top: 8px; border: none; background: none; color: #a07888; font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
-        .mo-mood { position: absolute; top: 1px; right: 2px; font-size: 13px; z-index: 1; filter: drop-shadow(0 0 2px #fff); }
 
         /* ===== 🔍 일기 검색 (js/search.js) ===== */
         .sr-room { position: fixed; inset: 0; z-index: 1600; display: none; overflow-y: auto; overscroll-behavior: contain; color: #5a3d4a; background: var(--bg-color, #ffe6f0); }
@@ -1520,10 +1499,6 @@
         .sr-wrap { max-width: 520px; margin: 0 auto; padding: 4px 14px max(30px, env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
         .sr-box { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 16px; padding: 4px 14px; border: 2px solid var(--border-color, #ffb6c1); }
         .sr-box input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 16px; padding: 10px 0; background: none; color: #5a3d4a; }
-        .sr-moods { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-        .sr-moods::-webkit-scrollbar { display: none; }
-        .sr-moods button { flex: none; border: 1.5px solid #f3d2dc; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 15px; cursor: pointer; }
-        .sr-moods small { font-size: 11px; color: #8a6a78; margin-left: 3px; }
         .sr-status { font-size: 13px; color: #8a6a78; text-align: center; min-height: 18px; }
         .sr-status b { color: var(--primary-accent, #ff6b81); }
         .sr-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1579,7 +1554,7 @@
         .dd-note { margin: 0; font-size: 12.5px; line-height: 1.7; color: #8a7a70; word-break: keep-all; }
 
         /* ===== 👀 페이지에 보이는 것 (js/show.js) ===== */
-        html.hide-stamp .page-stamps, html.hide-dday .page-dday { display: none !important; }
+        html.hide-dday .page-dday { display: none !important; }
         .show-group #showSwitches { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
         .form-group .show-row { display: flex; margin: 0; color: inherit; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff7fa; border: 1px solid #f6dde6; cursor: pointer; }
         .show-row b { display: block; font-size: 14px; } .show-row small { font-size: 11.5px; color: #999; }
@@ -3063,9 +3038,8 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .inner-page.dy-bo-go .dy-edge-w, .inner-page.dy-bo .dy-edge-w, .inner-page.dy-bo-back .dy-edge-w { opacity: 1; }
 .dy-edge-f { position: absolute; top: 12px; bottom: 12px; left: 40px; right: 40px; border-radius: var(--bd-rad, 11px 18px 18px 11px); box-shadow: var(--bd-ring, 0 0 0 4px #fff), 4.6px 9.2px 23px rgba(160, 90, 110, .16), 0 0 0 100cqw var(--bg-color, #ffe6f0); transition: left .75s cubic-bezier(.45, .05, .3, 1), right .75s cubic-bezier(.45, .05, .3, 1); }
 .inner-page.dy-bo .dy-edge-f { left: calc(40px + var(--gh)); right: calc(40px + var(--gh)); }
-/* 종이 위 기분 · 날씨 도장 · D-day 도 종이와 같이 (도련 10-18) */
-.inner-page.dy-bdl .page-stamps, .inner-page.dy-bdl .page-dday { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
-.inner-page.dy-bo .page-stamps { translate: calc(var(--gh) * -1) 0; }
+/* 종이 위 D-day 도 종이와 같이 (도련 10-18) */
+.inner-page.dy-bdl .page-dday { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
 .inner-page.dy-bo .page-dday { translate: var(--gh) 0; }
 /* 버튼 자리 = 가운데 링 자리 전부 (js/skins.js bdHit) · 버튼은 그림만 */
 .dy-bo-btn { pointer-events: none !important; }
@@ -3151,10 +3125,10 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .inner-page.dy-free #canvasArea > * { pointer-events: none !important; }
 .inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/skins.js bdFreeBox · elements.js twzPick) */
 .inner-page.dy-free .dy-gap, .inner-page.dy-free .dy-holes, .inner-page.dy-free .dy-edge-w, .inner-page.dy-free .dy-seam, .inner-page.dy-free .dy-bo-btn { opacity: 0 !important; transition: opacity .3s; }
-.inner-page.dy-free .page-stamps, .inner-page.dy-free .page-dday, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
+.inner-page.dy-free .page-dday, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
 /* ✋ 링을 옆으로 끄는 동안 (js/skins.js bdRingStart · --bs 0 닫힘 ~ 1 열림) */
 .inner-page.dy-dg .dy-bo-btn { opacity: .35; }
-.inner-page.dy-dg .dy-rings, .inner-page.dy-dg .dy-cov, .inner-page.dy-dg .dy-gap, .inner-page.dy-dg .dy-gap::before, .inner-page.dy-dg #canvasArea > .element-box, .inner-page.dy-dg .dy-edge-w, .inner-page.dy-dg .dy-edge-f, .inner-page.dy-dg .dy-seam, .inner-page.dy-dg .page-stamps, .inner-page.dy-dg .page-dday, .inner-page.dy-dg #canvasArea, .inner-page.dy-dg .dy-holes i { transition: none !important; }
+.inner-page.dy-dg .dy-rings, .inner-page.dy-dg .dy-cov, .inner-page.dy-dg .dy-gap, .inner-page.dy-dg .dy-gap::before, .inner-page.dy-dg #canvasArea > .element-box, .inner-page.dy-dg .dy-edge-w, .inner-page.dy-dg .dy-edge-f, .inner-page.dy-dg .dy-seam, .inner-page.dy-dg .page-dday, .inner-page.dy-dg #canvasArea, .inner-page.dy-dg .dy-holes i { transition: none !important; }
 .inner-page[data-dg="ring"] .dy-rings { opacity: calc(1 - var(--bs, 0)) !important; transform: scaleX(calc(1 + .3 * var(--bs, 0))) !important; }
 .inner-page[data-dg="ring"] .dy-gap::before { opacity: calc(1 - var(--bs, 0)) !important; }
 #diaryBook.dy-one.dy-r .dy-bo-btn { transform: translate(8px, -50%); }
@@ -3288,7 +3262,6 @@ body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /*
 .cover-page.cv-ntoff .cover-notice.nt-none { display: none; }   /* 📢 상품공방 '공지' 체크 안 한 다이어리 = 평소엔 숨김 · 새 공지는 보여요 (js/skins.js dkCoverPaint · js/service.js noticePaint) */
 .cover-page.cv-can .drag-hint { z-index: 4; }   /* 꾸민 것은 공지 카드 위에 (눌러도 아래로 지나가요) */
 .cv-deco .element-box { pointer-events: none; left: 0; top: 0; }
-.inner-page.dk-cover .page-stamps { display: none; }   /* 표지엔 기분 · 날씨 도장 자리가 없어요 */
 
 /* 🧩 바인더 조립 · 내가 가진 노트 · 바인더 (js/dymaker.js · 도련 11-28 : 만들기 창 없음) */
 .dy-ed { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: #fff; box-shadow: 0 1px 4px rgba(120, 60, 90, .2); cursor: pointer; }

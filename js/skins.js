@@ -661,7 +661,7 @@
             const ip = document.getElementById('innerPage'), bk = document.getElementById('diaryBook');
             if (!ip || !bk || !isCoverOpen || !ip.classList.contains('dy-bd') || (!any && Date.now() - bdLayAt < 700)) return false;
             const g = ip.querySelector('.dy-gap'); if (!g) return false;
-            const t = e.target; if (t && t.closest && t.closest('.element-box, .bd-tool, .page-header, .page-stamps, .page-dday, .modal')) return false;
+            const t = e.target; if (t && t.closest && t.closest('.element-box, .bd-tool, .page-header, .page-dday, .modal')) return false;
             if ([...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex')) return false;   // 🪟 창이 떠 있는 동안은 뒤의 링이 안 열려요 (도련 10-19 · 창을 옮기려다 링이 열림)
             const r = (window.dyRect ? dyRect(g) : g.getBoundingClientRect()), cx = r.left + r.width / 2, out = ip.classList.contains('dy-bo'), hw = out ? Math.max(bk.offsetWidth * .03, 28) : Math.max(r.width / 2, 28);
             const [ex, ey] = window.dyIn ? dyIn(e.clientX, e.clientY) : [e.clientX, e.clientY];   // 🔄 돌린 다이어리 = 안 돌린 자리로 봐요
@@ -750,7 +750,7 @@
         /* 📄 링을 연 뒤 : 왼쪽 쪽 · 오른쪽 쪽이 스티커처럼 (도련 10-18)
            - 쪽을 누르면 골라져요 (빨간 점선 네모) · 끌면 옮겨지고 · 네 모서리를 잡고 돌리면 돌아가요 · 다른 곳을 누르면 풀려요
            - 위 날짜바를 끌면 다이어리째(js/page.js 페이지 옮기기) → 두 쪽이 같이 따라와요 (날짜바가 부모 · 쪽이 자식)
-           - 종이 = .bd-sheet 두 장 (#canvasArea 의 바탕을 그대로 옮겨 그려요) · 붙인 꾸밈 · 기분 · 날씨 도장도 그 쪽과 같이 옮겨지고 돌아가요 (translate · rotate)
+           - 종이 = .bd-sheet 두 장 (#canvasArea 의 바탕을 그대로 옮겨 그려요) · 붙인 꾸밈도 그 쪽과 같이 옮겨지고 돌아가요 (translate · rotate)
            - 저장 : 링을 연 장만 (설정 'diary_free' { 권 id : { 장 : [왼 x, y, 각도, 오른 x, y, 각도] } } · x · y 는 cqw) · 다른 장에 갔다 오거나 다시 열어도 그대로
              📥 바인더에 끼우면 그 장 기록은 지워요 (평범한 다꾸 · 다른 다이어리엔 아무것도 안 남아요 · 도련 10-18)
            - 📥 바인더 버튼(위 날짜바 오른쪽 끝) : 구멍 12개 · 두 쪽이 떨어져 있고 · 구멍을 가린 것 없고 · 책상에 안 붙어야 끼워져요 (bdBlock) */
@@ -879,7 +879,7 @@
             if (!ip) return;
             ip.classList.remove('dy-free');
             ip.querySelectorAll('.bd-sheet, .bd-hl, .bd-back, .gd-slot').forEach(x => x.remove());
-            ip.querySelectorAll('#canvasArea > .element-box, .page-stamps, .page-dday').forEach(x => { x.style.removeProperty('translate'); x.style.removeProperty('rotate'); });
+            ip.querySelectorAll('#canvasArea > .element-box, .page-dday').forEach(x => { x.style.removeProperty('translate'); x.style.removeProperty('rotate'); });
         }
         function bdFreeApply() {                                                // 그 쪽에 붙은 것들도 같이 (쪽 가운데를 축으로)
             const ip = document.getElementById('innerPage'), cv = document.getElementById('canvasArea'), bk = document.getElementById('diaryBook'); if (!bdFree || !ip || !cv || !bk) return;
@@ -896,7 +896,6 @@
             cv.querySelectorAll(':scope > .element-box').forEach(el => {
                 const r = el.classList.contains('bd-r'); move(el, r ? Rr : L, (r ? 1 : -1) * gh, ox, oy);
             });
-            ip.querySelectorAll(':scope > .page-stamps').forEach(el => move(el, Rr, 0, 0, 0));
             ip.querySelectorAll(':scope > .page-dday').forEach(el => move(el, L, 0, 0, 0));
         }
         function bdFreeSel(side) {

@@ -199,8 +199,7 @@
 .tag.cb { background: #e9fbe4; color: #3f8a3a; }
 
 /* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
-.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm .pp-trm, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
-.pp-pxm .pp-src [data-a="trf"], .pp-pxm .pp-src [data-a="trpx"], .pp-pxm .pp-trm { display: none !important; }   /* 🖌️ 그림 모드 = 📎 사진만 (도련 11-29) */
+.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm #ppColT, .pp-cssm .pp-col, .pp-cssm .pp-cur { display: none !important; }
 /* 🧩 오른쪽 탭 (도련 11-18 · 블록 레이어를 골랐을 때만 · 레이어 | 블록) · 상자 자리 접기 · ↔ 칸 폭 손잡이 */
 .pp-rtab { display: none; gap: 4px; }
 .pp-tabon .pp-rtab { display: flex; }
@@ -306,11 +305,6 @@
 .pp-stage[data-tool="direct"][data-pm="add"] { cursor: copy; }
 .pp-stage[data-tool="direct"][data-pm="rm"], .pp-stage[data-tool="direct"][data-pm="sm"], .pp-stage[data-tool="direct"][data-pm="cn"], .pp-stage[data-tool="direct"][data-pm="cut"], .pp-stage[data-tool="direct"][data-pm="join"] { cursor: pointer; }
 .pp-stage[data-tool="direct"][data-pm="simp"] { cursor: crosshair; }
-.pp-trk { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11.5px; font-weight: 800; }   /* 선 굵기 한계 (도련 12-01) */
-.pp-trk[hidden] { display: none; } .pp-trk input { flex: 1; min-width: 0; } .pp-trk b { min-width: 34px; text-align: right; color: #c2547a; }
-.pp-cssm .pp-trk, .pp-pxm .pp-trk { display: none !important; }
-.pp-trd span { font-size: 11px; color: #9a7a86; } .pp-trd b { min-width: 52px; }   /* 🎚 단순 ↔ 디테일 (도련 12-01) */
-.pp-trm { width: 100%; margin-top: 5px; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; color: inherit; }   /* 🌀 트레이싱 방법 (도련 11-30) */
 .pp-allpt { display: flex; align-items: center; gap: 5px; margin: 7px 0 2px; font-size: 12px; font-weight: 800; cursor: pointer; }   /* ================= 🎀 그림판 UI = 시안 A '스티커 다이어리' (도련 12-14 · 캔버스 '말랑 그림판 UI 시안') · 1794 = 1793 사이트 올리기 실패 (깃허브 탓) 다시 =================
    카드 = 흰 바탕 + 연분홍 선 + 아래로 떨어지는 연보라 그림자 · 고른 것 = 연분홍 + 분홍 선 · 도구 = 색 칸 아이콘 · 오른쪽 = 탭 (레이어 · 고른 레이어 · 칼선 · 완성 · 🧩 기능) */
 .pp-ti { width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; line-height: 1; background: #fff0f5; }
