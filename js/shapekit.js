@@ -289,13 +289,6 @@ function tileEval(F, cands, v) {
 const fitGap = (g, span, on) => on === '종이에 딱 맞게' ? span / Math.max(1, Math.round(span / g)) : g;   // 🧻 이음새 없이 = 종이 폭에 딱 맞는 간격
 const TSEL = [['alt', '번갈아', ALT], ['fit', '간격', ['자유', '종이에 딱 맞게']]];
 Object.assign(P, {
-  /* 💠 모양 = 모양에서 만든 모양을 조각으로 (CTX.src = 그림판이 넣어요 · ref = 모양 id · 없으면 동그라미 · 도련 12-21 '패턴은 패턴만') */
-  use: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '모양', ic: 'M12 3l8 9-8 9-8-9z', m: '💠 모양에서 만든 모양을 가져와 조각으로 · 모양을 고치면 패턴도 같이 바뀌어요', prim: 1, f: [...POS, ['s', '크기', 10, 300, 1, '%'], ['a', '돌리기', -180, 180, 1, '°']], d: { ref: '', x: 0, y: 0, s: 100, a: 0 },
-    fn: v => { const k = v.s / 100, a = v.a * D2R, c = Math.cos(a), n = Math.sin(a);   // 🗂 레이어 통째로 = parts 를 합쳐요 (12-25)
-      const one = sh => { const G = sh && compile(sh.steps); if (!G) return null; const sx = sh.sx || 1, sy = sh.sy || 1, r = (sh.r || 0) * D2R, c2 = Math.cos(r), n2 = Math.sin(r), m = Math.min(sx, sy); return (x, y) => G((x * c2 + y * n2) / sx, (-x * n2 + y * c2) / sy) * m; };
-      const fs = (v.parts ? v.parts.map(q => q[0]) : [v.ref]).map(id => one(CTX.src && CTX.src(id))).filter(Boolean), G = fs.length ? (x, y) => Math.min(...fs.map(f => f(x, y))) : (x, y) => len(x, y) - 15;
-      return (x, y) => { const X0 = (x - v.x) / k, Y0 = (y - v.y) / k; return G(X0 * c + Y0 * n, -X0 * n + Y0 * c) * k; }; },
-    hd: v => [hC(v)] },
   fill: { cat: '조각', kit: 'pat', menu: 0, lv: '초', n: '종이 가득', ic: 'M4 4h16v16H4z M4 9h16 M4 14h16 M9 4v16 M14 4v16', m: '종이 전체 = 바탕 한 장 · 그 위에 무늬로 자르기 (줄무늬 · 체크 · 보로노이 …)', prim: 1, f: [['m', '가장자리 띄우기', 0, 60, 1]], d: { m: 0 },
     fn: v => (x, y) => Math.max(CTX.x0 + v.m - x, x - CTX.x1 + v.m, CTX.y0 + v.m - y, y - CTX.y1 + v.m) },
   /* 🔲 칸 */
@@ -551,15 +544,15 @@ function compile(steps, o) {   // o.one = 🔍 한 칸만 (칸 부품 건너뛰�
     if (p.tile) { if (st.v.dx != null && st.t === 'tsq') { PITCH.x = st.v.dx; PITCH.y = st.v.dy; } else if (st.v.a) { PITCH.x = PITCH.y = st.v.a; } else if (st.v.w) { PITCH.x = st.v.w; PITCH.y = st.v.h / 2; } }
     if (o.one && p.tile) continue;
     if (p.col) { if (!o.one && PC == null) col = p.cf(st.v); continue; }   // 🔍 한 칸만 = 한 색 · 조각 색이 있으면 칸 색은 쉬어요
-    if (p.prim && PC != null && !(st.t === 'use' && st.v.parts ? st.v.parts.some(q => q[1] === PC) : (st.v.pc || 0) === PC)) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
+    if (p.prim && PC != null && (st.v.pc || 0) !== PC) continue;   // 🎨 다른 조각 색 부품은 건너뛰어요 (색마다 따로 그려 겹쳐요)
     if (p.prim && p.cf && !o.one && PC == null) col = p.cf(st.v);   // 🧶 타탄 · 비늘 = 스스로 색 번호
-    if (p.prim) { const g = p.fn(st.t === 'use' && st.v.parts && PC != null ? Object.assign({}, st.v, { parts: st.v.parts.filter(q => q[1] === PC) }) : st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
+    if (p.prim) { const g = p.fn(st.v); F = F ? ((A, B, f, k) => (x, y) => f(A(x, y), B(x, y), k))(F, g, COMB[st.v.mode] || COMB['＋ 합'], st.v.sk || 0) : g; }
     else if (F) F = p.op(F, st.v); }
   if (F && col) { const G = F, c = col; F = (x, y) => { WIN = null; return G(x, y); }; F.col = (x, y, n) => c(WIN, x, y, n); }
   return F;
 }
 /* 🎨 조각 색 = 놓기 부품마다 패턴 색 번호 (v.pc) · 2 가지 이상이면 색마다 따로 그려 차례로 겹쳐요 (딸기 = 몸통 · 잎 · 씨 · 도련 12-20) */
-function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) { if (st.t === 'use' && st.v.parts) st.v.parts.forEach(q => S.add(q[1])); else S.add(st.v.pc || 0); } }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
+function pcs(steps) { const S = new Set(); (steps || []).forEach(st => { const p = P[st.t]; if (st.on && p && p.prim) S.add(st.v.pc || 0); }); return S.size > 1 ? [...S].sort((a, b) => a - b) : null; }
 /* i 번째 단계 좌표 → 모양 좌표 (뒤에 쌓인 바꾸기를 차례로) · back = 거꾸로 */
 function fwd(steps, i, q) { for (let j = i + 1; j < steps.length; j++) { const s = steps[j], p = P[s.t]; if (s.on && p && p.fw) q = p.fw(s.v)(q); } return q; }
 function back(steps, i, q) { for (let j = steps.length - 1; j > i; j--) { const s = steps[j], p = P[s.t]; if (s.on && p && p.bw) q = p.bw(s.v)(q); } return q; }

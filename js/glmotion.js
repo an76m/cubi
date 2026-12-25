@@ -210,7 +210,6 @@ const VLEN = new WeakMap();
 function strokeLen(s) { let c = VLEN.get(s); if (c) return c; const p = s.p, n = p.length / 2; c = [0]; for (let i = 1; i < n; i++) c.push(c[c.length - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1])); if (s.z && n > 2) c.push(c[c.length - 1] + Math.hypot(p[0] - p[n * 2 - 2], p[1] - p[n * 2 - 1])); VLEN.set(s, c); return c; }
 function cbox(L) {
   switch (L.type) {
-    case 'pixel': { const h = 80 * L.px.h / L.px.w; return { x0: -80, y0: -h, x1: 80, y1: h }; }
     case 'image': return { x0: -L.img.w / 2, y0: -L.img.h / 2, x1: L.img.w / 2, y1: L.img.h / 2 };
     case 'text': return textBox(L);
     case 'vector': { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of L.vec.strokes) { const p = s.p, m = s.w / 2; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i] - m); c = Math.max(c, p[i] + m); b = Math.min(b, p[i + 1] - m); d = Math.max(d, p[i + 1] + m); } } return a > c ? { x0: -50, y0: -50, x1: 50, y1: 50 } : { x0: a, y0: b, x1: c, y1: d }; }
@@ -286,7 +285,6 @@ function drawMorph(f, Mx, L, t, a) {
 }
 function drawContent(f, Mx, L, P, a = 1) {
   switch (L.type) {
-    case 'pixel': { const h = 160 * L.px.h / L.px.w; quad(f, Mx, gridTex(L.px).t, { x0: -80, y0: -h / 2, x1: 80, y1: h / 2 }, a); break; }
     case 'image': { const o = imgTex(L.img.src); if (o) quad(f, Mx, o.t, { x0: -L.img.w / 2, y0: -L.img.h / 2, x1: L.img.w / 2, y1: L.img.h / 2 }, a); break; }
     case 'text': { const q = Math.hypot(Mx[0], Mx[1]) * Math.max(1, Math.hypot(Mx[3], Mx[4]) / (Math.hypot(Mx[0], Mx[1]) || 1)), o = textTex(L, q); quad(f, Mx, o.t, { x0: -o.w / 2, y0: -o.h / 2, x1: o.w / 2, y1: o.h / 2 }, a); break; }
     case 'vector': drawVec(f, Mx, L, P ? P.dr : 1, a); break;
@@ -428,7 +426,6 @@ function clean(P0) {   // 모션 자료 → 걸러진 것 (안 되면 null)
     if (L.scat) { L.scat.n = num(L.scat.n, 1, 60, 1); L.scat.w = num(L.scat.w, 0, 600, 320); L.scat.h = num(L.scat.h, 0, 600, 220); L.scat.ph = num(L.scat.ph, 0, 100, 100); }
     for (const p in L.keys) { if (!Array.isArray(L.keys[p])) return null; L.keys[p] = L.keys[p].slice(0, 200); if (p === 'bl') L.keys[p].forEach(q => { q.v = num(q.v, 0, 60, 0); }); if (p === 'px') L.keys[p].forEach(q => { q.v = num(q.v, 0, 64, 0); }); }
     switch (L.type) {
-      case 'pixel': if (!grid(L.px)) return null; break;
       case 'image': if (!L.img || !okSrc(L.img.src)) L.img = { src: '', w: 1, h: 1 }; break;
       case 'brush': if (!L.br || !okSrc(L.br.src)) L.br = { src: '' }; break;
       case 'text': if (!L.txt) return null; L.txt.s = String(L.txt.s || '').slice(0, 300); L.txt.size = num(L.txt.size, 4, 400, 40); if (!hex(L.txt.c)) L.txt.c = '#ffffff'; break;
