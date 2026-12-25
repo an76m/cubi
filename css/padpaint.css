@@ -669,5 +669,3 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-mxpic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 2px 0 6px; }
 .pp-mxpic button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border: 2px solid #eadbe1; border-radius: 11px; background: #fff; cursor: pointer; font: inherit; }
 .pp-mxpic button.on { border-color: #ee86ac; background: #fff0f5; } .pp-mxpic small { font-size: 10.5px; color: #6b4438; }
-.pp-shm .pp-c-src { display: none !important; }
-.pp-shm .pp-c-col { order: -1; }
