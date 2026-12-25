@@ -1036,7 +1036,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const c = $('ppOv'); if (!c) return; const x = c.getContext('2d'), k = 1 / Math.max(.05, scale()), R = hiBox(true);   // 🔍 점 · 손잡이도 화면 배율로 (보이는 칸 · 종이 밖까지)
         if (R) { hiPlace(c, R); x.setTransform(R.s, 0, 0, R.s, -R.x * R.s, -R.y * R.s); } else { if (c.width !== P.W) c.width = P.W; if (c.height !== P.H) c.height = P.H; Object.assign(c.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); x.setTransform(1, 0, 0, 1, 0, 0); } if (R) x.clearRect(R.x, R.y, R.w / R.s, R.h / R.s); else x.clearRect(0, 0, P.W, P.H);
         gdDraw(x, k);   // 📏 안내선 = 늘 종이 자리
-        if (P.mode === 'flt') sfPthDraw(x, k);   // ✏️ 고치는 길 = 점선 + 점
+        if (P.mode === 'flt') { sfPthDraw(x, k); sfEmDraw(x, k); }   // ✏️ 고치는 길 = 점선 + 점
         if (P.gsel) { grpOv(x, k); return; } if (gmOn(P.cur)) x.transform(...P.cur.gm);   // 🔗 묶음 틀만 · 배치된 레이어 = 점 · 손잡이도 그 자리에
         if (P.mode === 'px' && P.tool === 'dot' && dotS() >= 6) { const s = dotS(); x.save(); x.strokeStyle = 'rgba(224,120,154,.35)'; x.lineWidth = k; x.beginPath(); for (let i = s; i < P.W; i += s) { x.moveTo(i, 0); x.lineTo(i, P.H); } for (let j = s; j < P.H; j += s) { x.moveTo(0, j); x.lineTo(P.W, j); } x.stroke(); x.restore(); }   // 🟪 도트 칸 줄
         if (P.grid) { x.strokeStyle = 'rgba(107,68,56,.14)'; x.lineWidth = k; for (let i = 50; i < P.W; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, P.H); x.stroke(); } for (let j = 50; j < P.H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(P.W, j); x.stroke(); } }
@@ -1620,6 +1620,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (!P.cbSw && isShp() && cbSt()) { cbDo(() => down(e), 1); if (P.drag) P.drag.cb = 1; else { paintFloats(); paintProps(); } return; }   // 〰 곡선 블록 = 곡선 도구 그대로 (블록 안 점 목록)
         if (e.pointerType === 'mouse' && e.button > 0 && e.button !== 1) return;
         if (P.mode === 'flt' && P.sfPth != null && sfPthDown(e)) return;   // ✏️ 종이에서 길 고치기
+        if (P.mode === 'flt' && sfEmDown(e)) return;   // ✨ 알갱이 나오는 곳 끌기
         if (P.mode === 'flt') { if (fltL() && P.rTab === 'ly') { P.rTab = 'bk'; paintProps(); return; } say('🪄 왼쪽 부품을 쌓아 필터를 만들어요 · 다른 레이어는 오른쪽 레이어 목록에서 골라요', 1800); return; }   // 종이를 누르면 = 필터 탭 (모양 · 패턴과 같게 · 2117)
         const st = $('ppStage'); try { st.setPointerCapture(e.pointerId); } catch (er) {}
         const p = toDoc(e); P.down = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
@@ -1785,7 +1786,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const envOn = L => !!(L && L.env && fltOk(L) && window.EnvFx && EnvFx.kind(L.env));
     function cvSig(c) { const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619); return (h >>> 0).toString(36) + c.width; }   // 그림 지문 (같은 그림인지)
     const envPlace = b => b && { x: (b[0] + b[2]) / 2, y: b[3], h: Math.max(20, b[3] - b[1]), w: b[2] - b[0] };
-    const envBox = L => envPlace(alphaBox(layerImg(L)));                        // 서 있는 자리 : 바닥 · 키 (종이 px) · 필터 레이어 = 소스 그림의 자리
+    const envBox = L => envPlace(alphaBox(layerImg(L)) || (L && L.type === 'fx' ? [0, 0, P.W, P.H] : null));   /* 빈 필터 줄 (혼자 서는 필터) = 종이 전체 (도련 12-26 · 눈 · 불꽃 배경) */                        // 서 있는 자리 : 바닥 · 키 (종이 px) · 필터 레이어 = 소스 그림의 자리
     /* ⏱ 물결 한 바퀴 = 모두 1초 촘촘이 (도련 12-22 '1초 촘촘이로 다 적용해줘' · 2초는 답답 · 그냥 빠르게는 흐물) · 🎬 모션 = 모션 시간 안에 딱 떨어지게 여러 번 (2초 = 2번 · 1.5초 = 0.75초씩 2번) · 간격을 같이 줄여서 빠르기는 늘 같아요 (js/envfx.js q) */
     const envSec = L => envOn(L) ? EnvFx.sec(L.env) : 1;
     /* 🗂 필터 '모양 레이어 가져오기' (도련 12-25 추천 B · 무늬는 💠 모양에서 · 필터는 가져다 써요) : 쌓은 차례 st.ly = 💠 모양 레이어 번호 → 두 번째 그림 (종이 크기) */
@@ -1911,16 +1912,18 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 + (sfPthOk(s) ? `<div class="pp-sfsel"><span>${s.t === 'bendl' ? '줄' : '길'}</span><button type="button" data-sfpe="${i}" class="${P.sfPth === i ? 'on' : ''}">✏️ 종이에서 ${s.pp ? '고치기' : '긋기'}</button>${s.pp ? `<button type="button" data-sfpx="${i}">🗑 길 지우기</button>` : ''}</div>` : '')   /* ✏️ 길 = 종이에서 (점선 · 점 끌기) */
                 + (d.tl || d.ctl || d.du || Object.keys(s.at).length ? `<label class="pp-sl pp-sfdu">⏱ 시간<input type="range" data-sfdu="${i}" min="0" max="2" step=".1" value="${s.du != null ? s.du : 2}"><b>${s.du != null ? s.du : 2}초</b></label>` : '')   /* ⏱ 이 부품 줄 시간 (도련 12-26 '부품마다 시간을 슬라이드로 · 0 ~ 2초') */
                 + (d.gr ? grdHtml(i, s, d.ctl) : '')   /* 🎨 막대 하나 = 색 · 진하기 (도련 12-26) */
-                + (d.ps || []).map(q => { const k = q[0], id = i + ':' + k, v = s.v[k];
-                    if (d.vis && d.vis[k] && !d.vis[k].includes(s.v[d.vk])) return '';   /* 고른 모양에 쓰는 값만 */
+                + (d.pre ? `<div class="pp-sfpre">${d.pre.map(([n], j) => `<button type="button" data-sfpre="${i}:${j}">${n}</button>`).join('')}</div>` : '')   /* ⚡ 빠른 시작 = 값 한 번에 */
+                + (() => { const rows = q => { const k = q[0], id = i + ':' + k, v = s.v[k];
+                    const vv = d.vis && d.vis[k]; if (vv && (typeof vv[0] === 'string' ? !vv[1].includes(s.v[vv[0]]) : !vv.includes(s.v[d.vk]))) return '';   /* 고른 모양에 쓰는 값만 */
                     if (F.isCol(q)) return `<label class="pp-sfc">${q[1]}<input type="color" data-sfv="${id}" value="${v}"></label>`;
                     if (F.isCrv(q)) return `<div class="pp-sfr cv"><span class="pp-sfcvn">${q[1]}</span>${cvSvg(id, v)}</div>`;
                     if (F.isSel(q)) return `<div class="pp-sfsel"><span>${q[1]}</span>${q[3].map((n, j) => `<button type="button" data-sfs="${id}:${j}" class="${v === j ? 'on' : ''}">${n}</button>`).join('')}</div>`;
                     const lane = (on, nm) => `<div class="myrow"><button type="button" class="pp-tcn" data-sftc="${id}">${nm}</button><canvas class="pp-mylane" width="560" height="80" data-sftc="${id}" title="눌러서 크게 다듬어요"></canvas><button type="button" class="myclr" data-sfclr="${id}" title="이 줄 비우기"${on ? '' : ' disabled'}>${ERASER}</button></div>`;   // 🎞 작은 줄 = 누르면 커브 창 (예전 모션 그대로)
                     if (F.isTrk(q)) return lane(!!v, q[1]);
                     if (s.at[k]) return lane(true, q[1]);
-                    return `<div class="pp-sfr"><label class="pp-sl"><button type="button" class="pp-tcn" data-sftc="${id}" title="눌러서 시간에 따라">${q[1]}</button><input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label></div>`;
-                }).join('') + '</div>'; }).join('');
+                    return `<div class="pp-sfr"><label class="pp-sl"><button type="button" class="pp-tcn" data-sftc="${id}" title="눌러서 시간에 따라">${q[1]}</button><input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label></div>`; };
+                    const ps = (d.ps || []).filter(q => !(d.hide || []).includes(q[0])), adv = d.adv || [], op = !!(P.sfMore && P.sfMore[s.uid || i]);
+                    return ps.filter(q => !adv.includes(q[0])).map(rows).join('') + (adv.length ? `<button type="button" class="pp-sfmore${op ? ' on' : ''}" data-sfmore="${s.uid || i}">${op ? '▾ 접기' : '▸ 더 보기'}</button>` + (op ? ps.filter(q => adv.includes(q[0])).map(rows).join('') : '') : ''); })() + '</div>'; }).join('');   /* ▸ 더 보기 = 가끔 쓰는 값 (도련 12-26 '단순화') */
     }
     const cvPts = cv => cv.map((v, j) => `${(6 + j * 18.5).toFixed(1)},${(50 - v * 44).toFixed(1)}`);   // ✏️ 줄 9칸 → 그림 점
     const cvSvg = (id, cv) => `<svg class="pp-sfcv" data-sfcv="${id}" viewBox="0 0 160 56" aria-label="손으로 그리는 줄"><path d="M6 50H154M6 6H154" class="g"/><polyline points="${cvPts(cv).join(' ')}"/>${cvPts(cv).map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6"/>`).join('')}</svg>`;
@@ -1941,12 +1944,19 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function ppToPt(pp) { const S = ppSmooth(pp, 12), d = [0]; for (let i = 1; i < S.length; i++) d.push(d[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1])); const T = d[d.length - 1] || 1, o = []; let j = 0;
         for (let k = 0; k <= 32; k++) { const w = T * k / 32; while (j < S.length - 2 && d[j + 1] < w) j++; const f = d[j + 1] > d[j] ? (w - d[j]) / (d[j + 1] - d[j]) : 0; o.push([S[j][0] + (S[j + 1][0] - S[j][0]) * f, S[j][1] + (S[j + 1][1] - S[j][1]) * f]); }
         const N = v => Math.round(v * 1e4) / 1e4; return { pt: o.map(p => [N(p[0] - o[0][0]), N(p[1] - o[0][1])]), p0: [N(o[0][0]), N(o[0][1])] }; }
-    const sfPthOk = s => { const d = s && SF().D[s.t]; return !!d && !!d.pth && (s.t !== 'emit' || +s.v.o === 1); };
+    const sfPthOk = s => { const d = s && SF().D[s.t]; return !!d && !!d.pth && (s.t !== 'emit' || +s.v.e === 4); };
     function sfPthDraw(x, k) { const st = stkOf(fltL()), s = st && P.sfPth != null && st.L[P.sfPth], B = sfB(); if (!s || !sfPthOk(s) || !B) return; const pp = P.sfDraw || s.pp; if (!pp || !pp.length) return;
         const D = pp.map(B.s2d), S = P.sfDraw ? D : ppSmooth(pp, 12).map(B.s2d); x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
         x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 5 * k; x.beginPath(); S.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke();
         x.strokeStyle = '#ff5a8a'; x.lineWidth = 2.4 * k; x.setLineDash([7 * k, 6 * k]); x.beginPath(); S.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke(); x.setLineDash([]);
         if (!P.sfDraw) D.forEach((p, i) => { x.fillStyle = i ? '#fff' : '#ff5a8a'; x.strokeStyle = '#ff5a8a'; x.lineWidth = 2 * k; x.beginPath(); x.arc(p.x, p.y, 7 * k, 0, Math.PI * 2); x.fill(); x.stroke(); }); x.restore(); }
+    const sfEms = () => { const st = stkOf(fltL()); return st ? st.L.map((s, i) => [s, i]).filter(([s]) => s.on && s.t === 'emit' && +s.v.e !== 4) : []; };   /* ✨ 나오는 곳 = 종이 위 점 (길 따라는 길 점선) */
+    function sfEmDraw(x, k) { const B = sfB(); if (!B) return; sfEms().forEach(([s]) => { const c = B.s2d([s.v.x, s.v.y]), e = +s.v.e, zr = (s.v.z || 0) / .0015 * B.q; x.save(); x.strokeStyle = '#ff5a8a'; x.lineWidth = 2 * k; x.setLineDash([6 * k, 5 * k]);
+        if (e === 1) { x.beginPath(); x.moveTo(c.x - zr, c.y); x.lineTo(c.x + zr, c.y); x.stroke(); } else if (e === 2) { x.beginPath(); x.arc(c.x, c.y, zr, 0, Math.PI * 2); x.stroke(); }
+        x.setLineDash([]); x.fillStyle = '#fff'; x.beginPath(); x.arc(c.x, c.y, 9 * k, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = '#ff5a8a'; x.beginPath(); x.arc(c.x, c.y, 3.5 * k, 0, Math.PI * 2); x.fill(); x.restore(); }); }
+    function sfEmDown(e) { const B = sfB(); if (!B) return false; const p0 = toDoc(e), k = 1 / Math.max(.05, scale()), hit = sfEms().find(([s]) => { const c = B.s2d([s.v.x, s.v.y]); return Math.hypot(c.x - p0.x, c.y - p0.y) < 14 * k; }); if (!hit) return false;
+        const i = hit[1]; P.stkH = 0; const mv = m => { const q = B.d2s(toDoc(m)); stkEdit(st => { const s2 = st.L[i]; if (s2) { s2.v.x = Math.round(q[0] * 1000) / 1000; s2.v.y = Math.round(q[1] * 1000) / 1000; } }, true); drawOv(); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); P.stkH = 0; }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); return true; }
     function sfPthPut(i, pp) { stkEdit(st => { const s = st.L[i]; if (!s) return; if (pp && pp.length >= 2) { s.pp = pp.map(p => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4]); Object.assign(s, ppToPt(s.pp)); } else { delete s.pp; delete s.pt; delete s.p0; } }, true); drawOv(); }
     function sfPthDown(e) {   // 종이 누르기 = 점 끌기 · 줄 위 = 점 더하기 · 길이 없으면 쓱 그어요 · 두 번 = 점 빼기
         const st = stkOf(fltL()), i = P.sfPth, s = st && i != null && st.L[i], B = sfB(); if (!s || !sfPthOk(s) || !B) return false; const p0 = toDoc(e), k = 1 / Math.max(.05, scale()), pp = (s.pp || []).map(a => a.slice()), D = pp.map(B.s2d);
@@ -1964,6 +1974,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const t = e.target;
         if (e.type === 'input' && t.dataset && t.dataset.sfdu) { const v = +t.value; t.nextElementSibling.textContent = v + '초'; stkEdit(st => { const s2 = st.L[+t.dataset.sfdu]; if (s2) s2.du = v; }, true); return; }   // ⏱ 시간
         if (e.type === 'input' && t.dataset && t.dataset.sfga) { const [i, j] = t.dataset.sfga.split(':').map(Number), v = +t.value; t.nextElementSibling.textContent = v; stkEdit(st => { const g = st.L[i] && st.L[i].ga && st.L[i].ga[j]; if (g) g[1] = v; }, true); grdPaint(i); return; }   // 🎨 고른 진하기 칸 값
+        { const b = e.type === 'click' && t.closest('[data-sfmore]'); if (b) { P.sfMore = P.sfMore || {}; P.sfMore[b.dataset.sfmore] = !P.sfMore[b.dataset.sfmore]; stkProps(); return; } }   // ▸ 더 보기
+        { const b = e.type === 'click' && t.closest('[data-sfpre]'); if (b) { const [i, j] = b.dataset.sfpre.split(':').map(Number); stkEdit(st => { const s2 = st.L[i], pr = s2 && SF().D[s2.t].pre && SF().D[s2.t].pre[j]; if (!pr) return; Object.assign(s2.v, pr[1]); if (pr[2] != null) s2.du = pr[2]; else delete s2.du; }); return; } }   // ⚡ 빠른 시작
         { const b = e.type === 'click' && t.closest('[data-sfpe], [data-sfpx]'); if (b) { const i = +(b.dataset.sfpe || b.dataset.sfpx); if (b.dataset.sfpx) { P.stkH = 0; sfPthPut(i, null); P.sfPth = i; } else P.sfPth = P.sfPth === i ? null : i; stkProps(); drawOv(); return; } }   // ✏️ 종이에서 길 긋기 · 고치기 · 지우기
         { const b = e.type === 'click' && t.closest('[data-sftc], [data-sfclr]'); if (b) { const [i, k] = (b.dataset.sftc || b.dataset.sfclr).split(':'), st0 = stkOf(fltL()), s0 = st0 && st0.L[+i], F = SF(), d = s0 && F.D[s0.t], q = d && sfQ(s0, d, k); if (!q) return;   // 🎞 필터 값 = 커브 창
             const trk = F.isTrk(q), [lo, hi, z, col] = trk ? q[2].tr : [q[3], q[4], s0.v[k], '#8fd0ff'], put = v => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; if (trk) s2.v[k] = v; else if (v) s2.at[k] = { k: 'cv', v }; else delete s2.at[k]; }, true);
