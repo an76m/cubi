@@ -455,7 +455,7 @@
         gs.forEach(g => { const s = st && st.L[+g.dataset.sfgr], ph = g.querySelector('.pp-grdph'); if (s && ph) ph.style.left = (sfNowOf(s) * 100) + '%'; });   // 🎨 막대 위 지금 자리
         cs.forEach(c => { const d = c.dataset;
             if (d.sftc && st && F) { const [i, k] = d.sftc.split(':'), s = st.L[+i], q = s && sfQ(s, F.D[s.t], k); if (!q) return; const nw = sfNowOf(s);
-                if (F.isTrk(q)) { const [lo, hi, z, col, e] = q[2].tr; laneDraw(c, s.v[k] || (e === 'e' ? Array.from({ length: MYN }, (_, j) => lo + (hi - lo) * j / (MYN - 1)) : null), lo, hi, z, col, nw); } else laneDraw(c, s.at[k] && s.at[k].v, q[3], q[4], s.v[k], '#8fd0ff', nw); }
+                if (F.isTrk(q)) { const [lo, hi, z, col] = q[2].tr; laneDraw(c, s.v[k], lo, hi, z, col, nw); } else laneDraw(c, s.at[k] && s.at[k].v, q[3], q[4], s.v[k], '#8fd0ff', nw); }
             if (d.shtc && sc && K) { const stp = sc.sh.steps[+d.i], f = stp && K.P[stp.t].f.find(q => q[0] === d.shtc); if (!f) return; const F2 = shpPosF(f, sc.sh), ts = K.tsOf(sc.sh) * 1000; laneDraw(c, stp.ak && stp.ak[d.shtc] && stp.ak[d.shtc].v, F2[2], F2[3], stp.v[d.shtc], '#8fd0ff', (performance.now() % ts) / ts); } }); }
     function curveEdit(o) {   // 〰 커브 창 : o = { nm, sub, lo, hi, z, col, dec, vals, set, undo, after, now }
         const { nm, lo, hi, z, col, after } = o, lab = ['처음', '¼', '½', '¾', '끝'];
@@ -1956,7 +1956,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const trk = F.isTrk(q), [lo, hi, z, col] = trk ? q[2].tr : [q[3], q[4], s0.v[k], '#8fd0ff'], put = v => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; if (trk) s2.v[k] = v; else if (v) s2.at[k] = { k: 'cv', v }; else delete s2.at[k]; }, true);
             if (b.dataset.sfclr) { P.stkH = 0; put(null); stkProps(); return; }
             const cur0 = trk ? s0.v[k] : s0.at[k] && s0.at[k].v, old = cur0 ? cur0.slice() : null; P.stkH = 0;
-            curveEdit({ nm: d.n + ' · ' + q[1].replace(/^\S+ /, ''), lo, hi, z, col, dec: trk ? 1 : 3, sub: `${s0.du != null ? s0.du : 2}초 동안 · ${lo} ~ ${hi}`, vals: old || (trk && q[2].tr[4] === 'e' ? Array.from({ length: MYN }, (_, j) => +(lo + (hi - lo) * j / (MYN - 1)).toFixed(1)) : new Array(MYN).fill(z)), set: put, undo: () => put(old), now: () => sfNowOf(s0), done: () => { P.stkH = 0; stkProps(); } }); return; } }
+            curveEdit({ nm: d.n + ' · ' + q[1].replace(/^\S+ /, ''), lo, hi, z, col, dec: trk ? 1 : 3, sub: `${s0.du != null ? s0.du : 2}초 동안 · ${lo} ~ ${hi}`, vals: old || new Array(MYN).fill(z), set: put, undo: () => put(old), now: () => sfNowOf(s0), done: () => { P.stkH = 0; stkProps(); } }); return; } }
         { const b = e.type === 'click' && t.closest('[data-sfly]'); if (b) { stkEdit(st => { st.ly = +b.dataset.sfly; }); return; } }   // 🗂 가져올 레이어 고르기
         { const b = e.type === 'click' && t.closest('[data-sfref]'); if (b) { const [i, j] = b.dataset.sfref.split(':').map(Number); P.dd = null; stkEdit(st => { sfUid(st); if (st.L[i] && st.L[j]) st.L[i].ref = st.L[j].uid; }); return; } }   // 🔗 어느 층
         { const b = e.type === 'click' && t.closest('[data-dd]'); if (b) { P.dd = P.dd === b.dataset.dd ? null : b.dataset.dd; stkProps(); return; } }   // ▾ 펼치기
