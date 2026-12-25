@@ -611,7 +611,7 @@
     function patTileSave(s) {                                                  // 🧩 패턴 한 칸 = 이음새 없이 반복되는 그림 (네모 · 육각 · 삼각 · 마름모 · 벽지 · 칸마다 같은 것만 · 도련 12-21 시안)
         const K = window.ShapeKit, sh = s.sh, L = P.cur, T = sh.steps.find(t => t.on && K.P[t.t] && (K.P[t.t].tile || t.t === 'wallpaper') && t.t !== 'tring');
         if (!T) { say(sh.steps.some(t => t.on && ['tring', 'poisson', 'gridRep'].includes(t.t)) ? '🧩 동그랗게 · 고르게 뿌리기 · 몇 개만 은 되풀이 칸이 없어 한 칸이 없어요' : '🧩 칸 부품 (네모 · 육각 · 삼각 · 마름모 · 벽지) 이 있어야 한 칸이 생겨요', 2400); return; }
-        if (sh.steps.some(t => t.on && K.P[t.t] && (K.P[t.t].cat === '다르게' || ['crnd', 'cgrad', 'cring'].includes(t.t) || (K.P[t.t].cat === '무늬' && K.P[t.t].prim)))) { say('🧩 칸마다 달라지는 부품 (다르게 · 무작위 색 · 무늬 원리) 이 있으면 이음새가 생겨요', 2600); return; }
+        if (sh.steps.some(t => t.on && K.P[t.t] && (K.P[t.t].cat === '다르게' || (t.t === 'calt' && ['무작위', '방향 띠', '동심원'].includes(t.v.k)) || (K.P[t.t].cat === '무늬' && K.P[t.t].prim)))) { say('🧩 칸마다 달라지는 부품 (다르게 · 무작위 색 · 무늬 원리) 이 있으면 이음새가 생겨요', 2600); return; }
         if (sh.r) { say('🧩 돌린 모양은 한 칸으로 못 잘라요 (돌리기 0°)', 2200); return; }
         const u = shpU(), v = T.v, R3 = Math.sqrt(3); let pw, ph;
         if (T.t === 'tsq') { const sk = v.sk || 0, nY = !sk ? 1 : Math.abs(1 / sk - Math.round(1 / sk)) < .01 ? Math.round(1 / sk) : 0; if (!nY) { say('🧩 줄마다 밀기는 0 · 0.5 · 0.25 … 일 때만 한 칸이 돼요', 2400); return; }

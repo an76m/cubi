@@ -113,10 +113,6 @@ const P = {
   lissa: { cat: '곡선', lv: '고', n: '리사주', ic: 'M4 12c0-9 16 9 16 0S4 21 4 12', m: 'x = A·sin(at + δ) · y = B·sin(bt) (매개변수 곡선 · 진동 두 개)', prim: 1, f: [...POS, ['A', '가로 크기', 5, 150, 1], ['B', '세로 크기', 5, 150, 1], ['a', '가로 빠르기 a', 1, 9, 1], ['b', '세로 빠르기 b', 1, 9, 1], ['dl', '어긋남 δ', 0, 180, 1, '°'], ['t', '두께', 1, 30, .5]], d: { x: 0, y: 0, A: 80, B: 70, a: 3, b: 2, dl: 90, t: 5 },
     fn: v => { const Q = []; for (let i = 0; i <= 480; i++) { const t = i / 480 * TAU; Q.push([v.A * Math.sin(v.a * t + v.dl * D2R), v.B * Math.sin(v.b * t)]); } const S = lineD(Q); return (x, y) => S(x - v.x, y - v.y) - v.t / 2; },
     hd: v => [hC(v), { id: 'AB', p: [v.x + v.A, v.y + v.B], o: [v.x, v.y], c: 'g', lab: '크기', set: (v, q) => { v.A = Math.abs(q[0] - v.x); v.B = Math.abs(q[1] - v.y); } }], gd: v => [[[v.x - v.A, v.y - v.B], [v.x + v.A, v.y - v.B], [v.x + v.A, v.y + v.B], [v.x - v.A, v.y + v.B], [v.x - v.A, v.y - v.B]]] },
-  bezier: { cat: '곡선', lv: '대', n: '베지어', ic: 'M4 18C7 5 17 19 20 6 M4 18L7 5 M20 6l-3 13', m: '3차 베지어 B(t) = (1−t)³P₀ + 3(1−t)²tP₁ + 3(1−t)t²P₂ + t³P₃ · 굵기는 법선(미분) 쪽으로', prim: 1, sel: [['k', '모양', ['선', '면']]], f: [['t0', '시작 굵기', 0, 60, .5], ['t1', '끝 굵기', 0, 60, .5]], d: { k: '선', x0: -100, y0: 40, x1: -50, y1: -90, x2: 50, y2: 90, x3: 100, y3: -40, t0: 14, t1: 4 },
-    fn: v => { const Q = []; for (let i = 0; i <= 120; i++) { const t = i / 120, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; Q.push([a * v.x0 + b * v.x1 + c * v.x2 + d * v.x3, a * v.y0 + b * v.y1 + c * v.y2 + d * v.y3, mix(v.t0, v.t1, t) / 2]); }
-      return v.k === '면' ? polyS(Q) : lineD(Q); },
-    hd: v => [0, 1, 2, 3].map(i => ({ id: 'p' + i, p: [v['x' + i], v['y' + i]], o: i === 1 ? [v.x0, v.y0] : i === 2 ? [v.x3, v.y3] : null, c: i === 0 || i === 3 ? 'y' : 'p', lab: i === 0 ? '시작' : i === 3 ? '끝' : '당기기', set: (v, q) => { v['x' + i] = q[0]; v['y' + i] = q[1]; } })) },
   fourier: { cat: '곡선', lv: '대', n: '푸리에', ic: 'M12 12a6 6 0 110 .1 M12 12l6-1 M18 11a2.5 2.5 0 110 .1', m: '도는 원 여러 개를 이어 붙이기 z(t) = Σ rₖ·e^(i·fₖ·t) (푸리에 급수 · 복소수)', prim: 1, sel: [['k', '모양', ['면', '선']]], f: [...POS, ['N', '원 개수', 1, 8, 1], ['R', '첫 원 반지름', 5, 120, 1], ['q', '줄어드는 비율', .1, 1, .01], ['s', '도는 배수', -8, 8, 1], ['t', '선 두께', 1, 30, .5], ['rot', '돌리기', -180, 180, 1, '°']], d: { k: '면', x: 0, y: 0, N: 3, R: 60, q: .35, s: -4, t: 5, rot: 0 },
     fn: v => { const Q = []; for (let i = 0; i <= 600; i++) { const t = i / 600 * TAU; let X = 0, Y = 0; for (let k = 0; k < v.N; k++) { const r = v.R * Math.pow(v.q, k), f = 1 + k * v.s; X += r * Math.cos(f * t - Math.PI / 2); Y += r * Math.sin(f * t - Math.PI / 2); } Q.push([X, Y]); }
       const S = v.k === '선' ? lineD(Q) : polyS(Q), w = v.k === '선' ? v.t / 2 : 0; return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, v.rot * D2R); return S(lx, ly) - w; }; },
@@ -150,27 +146,23 @@ const P = {
   persp: { cat: '바꾸기', lv: '대', n: '원근', ic: 'M8 6h8l4 13H4z', m: '사영 변환 (x, y) → (x ÷ w, y ÷ w) · w = 1 + ax + by · 멀수록 작게 (원근법)', f: [['b', '아래위 원근', -1.5, 1.5, .02], ['a', '옆 원근', -1.5, 1.5, .02]], d: { b: .6, a: 0 },
     op: (F, v) => (x, y) => { const den = 1 - (v.a * x + v.b * y) / 150; if (den <= .05) return 40; return F(x / den, y / den) * den; },
     fw: v => q => { const w = 1 + (v.a * q[0] + v.b * q[1]) / 150; return w <= .05 ? q : [q[0] / w, q[1] / w]; }, bw: v => q => { const den = 1 - (v.a * q[0] + v.b * q[1]) / 150; return den <= .05 ? q : [q[0] / den, q[1] / den]; } },
-  bend: { cat: '바꾸기', lv: '중', n: '휘기', ic: 'M4 16c5-10 11-10 16 0', m: '이차함수만큼 밀기 y → y − k·x² (포물선 · 아치)', f: [['k', '휘는 정도', -3, 3, .05]], d: { k: .8 },
-    op: (F, v) => (x, y) => F(x, y + v.k * x * x / 100), fw: v => q => [q[0], q[1] - v.k * q[0] * q[0] / 100], bw: v => q => [q[0], q[1] + v.k * q[0] * q[0] / 100],
-    hd: v => [{ id: 'k', p: [70, -v.k * 49], o: [0, 0], c: 'b', lab: '휘기', set: (v, q) => { v.k = clamp(-q[1] / 49, -3, 3); } }] },
-  twist: { cat: '바꾸기', lv: '고', n: '비틀기', ic: 'M5 5c8 2 6 12 14 14 M19 5c-8 2-6 12-14 14', m: '극좌표 · 가운데에서 멀수록 더 돌리기 θ → θ + k·r', f: [['k', '비트는 정도', -6, 6, .1]], d: { k: 1.5 },
-    op: (F, v) => (x, y) => { const [lx, ly] = rotIn(x, y, v.k * len(x, y) / 100); return F(lx, ly); }, fw: v => q => rotP(q[0], q[1], v.k * len(q[0], q[1]) / 100), bw: v => q => rotIn(q[0], q[1], v.k * len(q[0], q[1]) / 100) },
+  bend: { cat: '바꾸기', lv: '중', n: '휘기', ic: 'M4 16c5-10 11-10 16 0', m: '아치 = 이차함수 y → y − k·x² · 비틀기 = 극좌표 θ → θ + k·r · 물결 = 사인 x → x + A·sin(2πy ÷ 길이)', sel: [['how', '어떻게', ['아치', '비틀기', '물결 세로', '물결 가로', '물결 둘 다']]], f: [['k', '휘는 정도', -3, 3, .05], ['tw', '비트는 정도', -6, 6, .1], ['A', '물결 높이', 0, 40, .5], ['w', '물결 길이', 10, 300, 1], ['ph', '밀기', 0, 360, 1, '°']], d: { how: '아치', k: .8, tw: 1.5, A: 6, w: 80, ph: 0 },
+    fv: v => P.bend.f.filter(f => v.how === '아치' ? f[0] === 'k' : v.how === '비틀기' ? f[0] === 'tw' : ['A', 'w', 'ph'].includes(f[0])),
+    op: (F, v) => { if (v.how === '비틀기') return (x, y) => { const [lx, ly] = rotIn(x, y, v.tw * len(x, y) / 100); return F(lx, ly); }; if (v.how !== '아치') { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.how === '물결 둘 다' ? 1.4 : 1), ph = v.ph * D2R; return (x, y) => { const X = v.how !== '물결 가로' ? x - v.A * Math.sin(y * k + ph) : x, Y = v.how !== '물결 세로' ? y - v.A * Math.sin(x * k + ph) : y; return F(X, Y) / n; }; } return (x, y) => F(x, y + v.k * x * x / 100); },
+    fw: v => v.how === '비틀기' ? q => rotP(q[0], q[1], v.tw * len(q[0], q[1]) / 100) : v.how !== '아치' ? q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.how !== '물결 세로') y = y + v.A * Math.sin(x * k + ph); if (v.how !== '물결 가로') x = x + v.A * Math.sin(y * k + ph); return [x, y]; } : q => [q[0], q[1] - v.k * q[0] * q[0] / 100],
+    bw: v => v.how === '비틀기' ? q => rotIn(q[0], q[1], v.tw * len(q[0], q[1]) / 100) : v.how !== '아치' ? null : q => [q[0], q[1] + v.k * q[0] * q[0] / 100],
+    hd: v => v.how === '아치' ? [{ id: 'k', p: [70, -v.k * 49], o: [0, 0], c: 'b', lab: '휘기', set: (v, q) => { v.k = clamp(-q[1] / 49, -3, 3); } }] : [] },
   cplx: { cat: '바꾸기', lv: '대', n: '복소수', ic: 'M4 12h16 M12 4v16 M12 12l5-5 M17 7h.1', m: '복소수 거듭제곱 z → zⁿ · 각도는 n 배 · 거리는 n 제곱 (등각 사상)', f: [['n', '거듭제곱 n', .5, 6, .5], ['S', '기준 크기', 20, 200, 1]], d: { n: 2, S: 80 },
     op: (F, v) => (x, y) => { const r = len(x, y), t = Math.atan2(y, x) * v.n, R = Math.pow(r / v.S, v.n) * v.S, g = Math.max(.2, v.n * Math.pow(Math.max(r, 1) / v.S, v.n - 1)); return F(R * Math.cos(t), R * Math.sin(t)) / g; } },
   morph: { cat: '바꾸기', lv: '대', n: '모핑', ic: 'M3 12a4 4 0 108 0 4 4 0 10-8 0 M14 8h7v8h-7z M11 12h3', m: '보간 = 두 모양 사이 (1 − t)·A + t·B · 모션으로 이으면 바뀌는 모습', sel: [['to', '바꿀 모양', ['원', '네모', '별', '마름모']]], f: [['t', '얼마나 (t)', 0, 1, .01], ['R', '크기', 5, 150, 1]], d: { to: '원', t: .5, R: 60 },
     op: (F, v) => { const G = v.to === '네모' ? P.box.fn({ x: 0, y: 0, w: v.R * 2, h: v.R * 2, rr: 0, rot: 0 }) : v.to === '별' ? P.star.fn({ x: 0, y: 0, n: 5, r: v.R, ri: .45, rr: 0, rot: 0 }) : v.to === '마름모' ? (x, y) => (Math.abs(x) + Math.abs(y) - v.R) * .7071 : (x, y) => len(x, y) - v.R; return (x, y) => mix(F(x, y), G(x, y), v.t); },
     hd: v => [{ id: 'R', p: [v.R, 0], o: [0, 0], c: 'g', lab: '크기', set: (v, q) => { v.R = len(q[0], q[1]); } }] },
   offset: { cat: '바꾸기', lv: '대', n: '두껍게', ic: 'M12 5a7 7 0 110 14 7 7 0 010-14z M12 9a3 3 0 110 6 3 3 0 010-6z', m: '거리장 등고선 · 둘레에서 같은 거리만큼 부풀리기 · 줄이기', f: [['d', '두께 (− 얇게 · + 두껍게)', -40, 40, 1]], d: { d: 6 }, op: (F, v) => (x, y) => F(x, y) - v.d },
-  outline: { cat: '바꾸기', lv: '대', n: '테두리', ic: 'M5 5h14v14H5z M8.5 8.5h7v7h-7z', m: '|거리| − 두께 = 속을 비우고 테두리만', f: [['t', '테두리 두께', .5, 30, .5]], d: { t: 4 }, op: (F, v) => (x, y) => Math.abs(F(x, y)) - v.t },
   onion: { cat: '바꾸기', lv: '중', n: '겹테두리', ic: 'M12 3a9 9 0 110 18 9 9 0 010-18z M12 7a5 5 0 110 10 5 5 0 010-10z M12 11a1 1 0 110 2 1 1 0 010-2z', m: '같은 거리마다 띠 (피타고라스 거리 + 나머지 mod) · 겹 동그라미 · 과녁', f: [['n', '겹 수', 1, 12, 1], ['w', '간격', 3, 60, .5], ['t', '띠 굵기', .5, 30, .5]], d: { n: 4, w: 14, t: 4 },
     op: (F, v) => (x, y) => { const d = F(x, y), k = clamp(Math.round(d / v.w), -(v.n - 1), 0); return Math.abs(d - k * v.w) - v.t / 2; } },
   wave: { cat: '바꾸기', lv: '고', n: '물결둘레', ic: 'M12 4l2 2.5 3-1v3l3 2-2 2.5 1 3h-3l-2 3-2-2.5-3 1v-3l-3-2 2-2.5-1-3h3z', m: '둘레에 삼각함수 더하기 거리 + A·sin(…) · 동그랗게 = 각도로 k 번 · 가로세로 = 변을 따라 같은 폭으로 (네모 틀 · 우표)', sel: [['how', '물결 방향', ['동그랗게', '가로세로']]], f: [['A', '물결 높이', 0, 30, .5], ['k', '물결 수 (동그랗게)', 1, 60, 1], ['w', '물결 폭 (가로세로)', 4, 80, 1], ['ph', '밀기', 0, 360, 1, '°']], d: { how: '동그랗게', A: 6, k: 12, w: 24, ph: 0 },
     op: (F, v) => v.how === '가로세로' ? (x, y) => { const f = F(x, y), gx = F(x + .5, y) - F(x - .5, y), gy = F(x, y + .5) - F(x, y - .5), u = Math.abs(gy) > Math.abs(gx) ? x : y; return f + v.A * Math.sin(u / v.w * TAU + v.ph * D2R); }   // 🔲 둘레가 가로 변이면 x · 세로 변이면 y 를 따라 (기울기 ∇F 로 어느 변인지)
       : (x, y) => F(x, y) + v.A * Math.sin(v.k * Math.atan2(x, -y) + v.ph * D2R) },
-  swave: { cat: '바꾸기', lv: '중', n: '물결 휘기', ic: 'M8 3c-4 3 4 6 0 9s4 6 0 9 M16 3c-4 3 4 6 0 9s4 6 0 9', m: '사인 곡선만큼 옆으로 밀기 x → x + A·sin(2πy ÷ 길이) · 곧은 줄이 꼬불꼬불 (줄기 · 물결 격자)', sel: [['k', '어느 쪽', ['세로 줄을', '가로 줄을', '둘 다']]], f: [['A', '물결 높이', 0, 40, .5], ['w', '물결 길이', 10, 300, 1], ['ph', '밀기', 0, 360, 1, '°']], d: { k: '세로 줄을', A: 6, w: 80, ph: 0 },
-    op: (F, v) => { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.k === '둘 다' ? 1.4 : 1), ph = v.ph * D2R; return (x, y) => { const X = v.k !== '가로 줄을' ? x - v.A * Math.sin(y * k + ph) : x, Y = v.k !== '세로 줄을' ? y - v.A * Math.sin(x * k + ph) : y; return F(X, Y) / n; }; },   // 🌊 줄기 · 격자를 꼬불꼬불 (12-20)
-    fw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '세로 줄을') y = y + v.A * Math.sin(x * k + ph); if (v.k !== '가로 줄을') x = x + v.A * Math.sin(y * k + ph); return [x, y]; },
-    bw: v => q => { const k = TAU / v.w, ph = v.ph * D2R; let [x, y] = q; if (v.k !== '가로 줄을') x = x - v.A * Math.sin(y * k + ph); if (v.k !== '세로 줄을') y = y - v.A * Math.sin(x * k + ph); return [x, y]; } },
   /* 🔁 되풀이 */
   polarRep: { cat: '되풀이', lv: '초', n: '돌려찍기', ic: 'M12 12V4 M12 12l7 4 M12 12l-7 4 M12 4h.1 M19 16h.1 M5 16h.1', m: '회전 대칭 · 360° ÷ N 마다 같은 모양 · 꽃 · 바람개비', f: [['n', '몇 개', 2, 36, 1], ['a0', '시작 각도', -180, 180, 1, '°'], ['span', '펼치는 각도', 20, 360, 1, '°'], ['d', '거리', 0, 150, 1], ['cx', '중심 가로', -150, 150, 1], ['cy', '중심 세로', -150, 150, 1]], d: { n: 5, a0: 0, span: 360, d: 0, cx: 0, cy: 0 },
     op: (F0, v) => { const s = TAU / v.n, cx = v.cx || 0, cy = v.cy || 0, dd = v.d || 0, b = cx || cy ? Math.atan2(-cx, cy) : 0, ub = [Math.sin(b), -Math.cos(b)];   // ⊙ 중심 (cx cy) 을 축으로 · 첫 장 = 모양이 있는 쪽 · 거리 d = 그쪽으로 떼어 놓고 돌려요 (도련 12-21 '어떤 건 펼쳐지고 어떤 건 겹쳐요')
@@ -213,13 +205,6 @@ const P = {
   stripes: { cat: '무늬', lv: '초', n: '줄무늬', ic: 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10 M16 20l4-4', m: '같은 간격 띠 = 나머지 연산 (x mod p)', f: [['p', '간격', 4, 100, 1], ['w', '띠 굵기', 1, 100, 1], ['a', '각도', -90, 90, 1, '°'], ['ph', '밀기', 0, 100, 1]], d: { p: 20, w: 10, a: 45, ph: 0 },
     op: (F, v) => (x, y) => { const [lx] = rotIn(x, y, v.a * D2R), u = (((lx + v.ph) % v.p) + v.p) % v.p; return Math.max(F(x, y), Math.abs(u - v.p / 2) - v.w / 2); },
     hd: v => { const a = v.a * D2R; return [{ id: 'p', p: [v.p * 2 * Math.cos(a), v.p * 2 * Math.sin(a)], o: [0, 0], c: 'b', lab: '간격 · 각도', set: (v, q) => { v.p = clamp(len(q[0], q[1]) / 2, 4, 100); v.a = clamp(Math.round(Math.atan2(q[1], q[0]) / D2R), -90, 90); } }]; } },
-  dots: { cat: '무늬', lv: '초', n: '땡땡이', ic: 'M7 7h.1 M12 7h.1 M17 7h.1 M7 12h.1 M12 12h.1 M17 12h.1 M7 17h.1 M12 17h.1 M17 17h.1', m: '같은 간격 원과 겹친 곳 · 줄마다 밀면 엇갈려요', f: [['p', '간격', 4, 80, 1], ['r', '점 크기', 1, 40, .5], ['sk', '줄마다 밀기', 0, 1, .05]], d: { p: 18, r: 6, sk: .5 },
-    op: (F, v) => (x, y) => { const iy = Math.round(y / v.p), xs = x - iy * v.sk * v.p, ix = Math.round(xs / v.p); return Math.max(F(x, y), len(xs - ix * v.p, y - iy * v.p) - v.r); },
-    hd: v => [{ id: 'r', p: [v.r, 0], o: [0, 0], c: 'g', lab: '점', set: (v, q) => { v.r = clamp(len(q[0], q[1]), 1, 40); } }, { id: 'p', p: [v.p, 0], c: 'p', lab: '간격', set: (v, q) => { v.p = clamp(Math.abs(q[0]), 4, 80); } }] },
-  checker: { cat: '무늬', lv: '초', n: '체크', ic: 'M4 4h16v16H4z M4 4h8v8H4z M12 12h8v8h-8z', m: '바둑판 칸 나누기 · 칸 번호 (가로 + 세로) 가 짝수인 칸만 = 분수 1/2', f: [['p', '칸 크기', 4, 100, 1], ['gap', '틈', 0, 20, .5], ['a', '각도', -90, 90, 1, '°']], d: { p: 24, gap: 0, a: 0 },
-    op: (F, v) => (x, y) => { const [lx, ly] = rotIn(x, y, v.a * D2R), u = lx / v.p, w = ly / v.p, iu = Math.floor(u), iw = Math.floor(w), fu = u - iu, fw = w - iw, b = Math.min(fu, 1 - fu, fw, 1 - fw) * v.p, even = ((iu + iw) % 2 + 2) % 2 === 0;
-      return Math.max(F(x, y), even ? v.gap / 2 - b : b + v.gap / 2); },
-    hd: v => [{ id: 'p', p: [v.p, v.p], o: [0, 0], c: 'g', lab: '칸', set: (v, q) => { v.p = clamp(Math.max(Math.abs(q[0]), Math.abs(q[1])), 4, 100); } }] },
   truchet: { cat: '무늬', lv: '고', n: '트루셰', ic: 'M4 4h16v16H4z M4 12a8 8 0 008-8 M12 20a8 8 0 018-8', m: '트루셰 타일 · 칸마다 두 방향 중 하나를 동전 던지기 (확률) → 구불구불 길', f: [['w', '칸 크기', 6, 100, 1], ['t', '선 굵기', 1, 40, .5], ['seed', '씨앗 번호', 1, 99, 1]], d: { w: 30, t: 6, seed: 4 },
     op: (F, v) => (x, y) => { const i = Math.floor(x / v.w), j = Math.floor(y / v.w), fx = x / v.w - i, fy = y / v.w - j, f = hsh(i, j, v.seed) < .5, h = v.w / 2;
       const d = f ? Math.min(Math.abs(len(fx, fy) * v.w - h), Math.abs(len(fx - 1, fy - 1) * v.w - h)) : Math.min(Math.abs(len(fx - 1, fy) * v.w - h), Math.abs(len(fx, fy - 1) * v.w - h)); return Math.max(F(x, y), d - v.t / 2); },
@@ -309,28 +294,19 @@ Object.assign(P, {
       return tileEval(F, (x, y) => { const o = [], gx = Math.floor(x / C), gy = Math.floor(y / C); for (let b = gy - 1; b <= gy + 1; b++) for (let a = gx - 1; a <= gx + 1; a++) (G.get(a + ',' + b) || []).forEach(n => o.push([n, 0, Q[n][0], Q[n][1]])); return o; }, { alt: '그대로' }); },
     hd: v => [{ id: 'r', p: [v.r, 0], o: [0, 0], c: 'g', lab: '거리', set: (v, q) => { v.r = clamp(len(q[0], q[1]), 8, 120); } }], gd: v => [ringPts(0, 0, v.r)] },
   /* 🎲 조각마다 다르게 (칸보다 앞에 쌓아요 = 칸마다 다르게) */
-  jscale: { cat: '다르게', kit: 'pat', lv: '고', n: '크기 다르게', ic: 'M5 15a3 3 0 106 0 3 3 0 10-6 0 M13 9a5 5 0 1010 0 5 5 0 10-10 0', m: '칸마다 무작위 크기 (확률 · 씨앗 = 칸 번호)', f: [['a', '얼마나', 0, 1, .01], ['seed', '씨앗 번호', 1, 99, 1]], d: { a: .4, seed: 1 },
-    op: (F, v) => (x, y) => { const s = Math.max(.05, 1 + (hsh(CELL * 97, 1, v.seed) * 2 - 1) * v.a); return F(x / s, y / s) * s; } },
-  jrot: { cat: '다르게', kit: 'pat', lv: '고', n: '돌기 다르게', ic: 'M19 12a7 7 0 11-3-5.7 M16 3v4h4 M12 12l3-3', m: '칸마다 무작위로 돌리기', f: [['a', '최대 각', 0, 180, 1, '°'], ['step', '각 칸 (0 = 아무 각)', 0, 90, 15, '°'], ['seed', '씨앗 번호', 1, 99, 1]], d: { a: 180, step: 0, seed: 2 },
-    op: (F, v) => (x, y) => { let a = (hsh(CELL * 53, 2, v.seed) * 2 - 1) * v.a; if (v.step) a = Math.round(a / v.step) * v.step; const [lx, ly] = rotIn(x, y, a * D2R); return F(lx, ly); } },
-  jmove: { cat: '다르게', kit: 'pat', lv: '고', n: '자리 다르게', ic: 'M12 3v18 M3 12h18 M15 8h.1 M9 16h.1', m: '칸마다 무작위로 조금 옮기기 (손으로 붙인 듯)', f: [['a', '얼마나', 0, 60, 1], ['seed', '씨앗 번호', 1, 99, 1]], d: { a: 8, seed: 3 },
-    op: (F, v) => (x, y) => F(x - (hsh(CELL * 31, 3, v.seed) * 2 - 1) * v.a, y - (hsh(CELL * 17, 4, v.seed) * 2 - 1) * v.a) },
+  jscale: { cat: '다르게', kit: 'pat', lv: '고', n: '다르게', ic: 'M5 15a3 3 0 106 0 3 3 0 10-6 0 M13 9a5 5 0 1010 0 5 5 0 10-10 0', m: '칸마다 무작위로 크기 · 돌기 · 자리를 조금씩 (확률 · 씨앗 = 칸 번호 · 손으로 붙인 듯)', f: [['s', '크기', 0, 1, .01], ['r', '돌기', 0, 180, 1, '°'], ['m', '자리', 0, 60, 1], ['seed', '씨앗 번호', 1, 99, 1]], d: { s: .3, r: 30, m: 6, seed: 1 },
+    op: (F, v) => (x, y) => { const s = Math.max(.05, 1 + (hsh(CELL * 97, 1, v.seed) * 2 - 1) * v.s), a = (hsh(CELL * 53, 2, v.seed) * 2 - 1) * v.r * D2R, [lx, ly] = rotIn(x - (hsh(CELL * 31, 3, v.seed) * 2 - 1) * v.m, y - (hsh(CELL * 17, 4, v.seed) * 2 - 1) * v.m, a); return F(lx / s, ly / s) * s; } },
   drop: { cat: '다르게', kit: 'pat', lv: '고', n: '듬성듬성', ic: 'M6 6h.1 M12 6h.1 M18 6h.1 M6 12h.1 M18 12h.1 M12 18h.1', m: '확률 p 로 칸을 비워요 (빈 칸이 생기는 무늬)', f: [['p', '비울 확률', 0, .95, .01], ['seed', '씨앗 번호', 1, 99, 1]], d: { p: .3, seed: 4 },
     op: (F, v) => (x, y) => hsh(CELL * 71, 5, v.seed) < v.p ? 60 : F(x, y) },
   gscale: { cat: '다르게', kit: 'pat', lv: '중', n: '점점 크게', ic: 'M4 16a1 1 0 102 0 1 1 0 10-2 0 M9 15a2 2 0 104 0 2 2 0 10-4 0 M15 13a4 4 0 108 0 4 4 0 10-8 0', m: '칸 자리에 따라 크기가 서서히 (일차함수 · 하프톤 원리)', f: [['s0', '처음 크기', .05, 2, .05], ['s1', '끝 크기', .05, 2, .05], ['ang', '방향', -180, 180, 5, '°']], d: { s0: .3, s1: 1.2, ang: 90 },
     op: (F, v) => (x, y) => { const span = Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0), c = Math.cos(v.ang * D2R), n = Math.sin(v.ang * D2R), t = clamp(((CI * PITCH.x) * c + (CJ * PITCH.y) * n) / span + .5, 0, 1), s = Math.max(.03, mix(v.s0, v.s1, t)); return F(x / s, y / s) * s; } },
   /* 🎨 색 (여러 색 = 오른쪽 '패턴 색') */
-  calt: { cat: '색', kit: 'pat', col: 1, lv: '초', n: '번갈아 색', ic: 'M4 4h8v8H4z M12 12h8v8h-8z', m: '칸 번호로 색 차례 (i + j) mod n · 체크 · 줄 · 대각선', sel: [['k', '어떻게', ['체크', '가로 줄', '세로 줄', '대각선', '차례대로']]], f: [], d: { k: '체크' },
-    cf: v => (w, x, y, n) => { const i = w ? w[1] : Math.floor(x / 30), j = w ? w[2] : Math.floor(y / 30), m = v.k === '가로 줄' ? j : v.k === '세로 줄' ? i : v.k === '대각선' ? i - j : v.k === '차례대로' ? i + j * 3 : i + j; return ((m % n) + n) % n; } },
-  crnd: { cat: '색', kit: 'pat', col: 1, lv: '고', n: '무작위 색', ic: 'M4 4h7v7H4z M13 13h7v7h-7z M13 4h7v7h-7z', m: '칸마다 확률로 색 하나 (씨앗 번호가 같으면 늘 같은 무작위)', f: [['seed', '씨앗 번호', 1, 99, 1]], d: { seed: 5 },
-    cf: v => (w, x, y, n) => Math.min(n - 1, Math.floor(hsh(w ? w[0] * 131 : Math.floor(x / 20), w ? 7 : Math.floor(y / 20), v.seed) * n)) },
-  cgrad: { cat: '색', kit: 'pat', col: 1, lv: '중', n: '색 띠', ic: 'M4 4h16v16H4z M9 4v16 M14 4v16', m: '자리에 따라 색이 단계로 (방향으로 나눈 띠 = 단계 그라데이션)', f: [['ang', '방향', -180, 180, 5, '°'], ['span', '한 바퀴 길이', 20, 600, 5]], d: { ang: 90, span: 300 },
-    cf: v => (w, x, y, n) => { const t = (x * Math.cos(v.ang * D2R) + y * Math.sin(v.ang * D2R)) / v.span + .5; return ((Math.floor(t * n) % n) + n) % n; } },
-  cring: { cat: '색', kit: 'pat', col: 1, lv: '중', n: '동심원 색', ic: 'M12 3a9 9 0 110 18 9 9 0 010-18z M12 8a4 4 0 110 8 4 4 0 010-8z', m: '가운데에서 거리 (√(x² + y²)) 마다 색 차례 = 과녁 색', f: [['w', '띠 너비', 5, 200, 1]], d: { w: 40 },
-    cf: v => (w, x, y, n) => Math.floor(len(x, y) / v.w) % n },
+  calt: { cat: '색', kit: 'pat', col: 1, lv: '초', n: '칸 색', ic: 'M4 4h8v8H4z M12 12h8v8h-8z', m: '칸마다 색 차례 · 번갈아 (i + j) mod n · 무작위 (확률) · 방향 띠 (단계 그라데이션) · 동심원 (√(x² + y²))', sel: [['k', '어떻게', ['체크', '가로 줄', '세로 줄', '대각선', '차례대로', '무작위', '방향 띠', '동심원']]], f: [['seed', '씨앗 번호', 1, 99, 1], ['ang', '방향', -180, 180, 5, '°'], ['span', '한 바퀴 길이', 20, 600, 5], ['w', '띠 너비', 5, 200, 1]], d: { k: '체크', seed: 5, ang: 90, span: 300, w: 40 },
+    fv: v => P.calt.f.filter(f => (f[0] === 'seed' && v.k === '무작위') || ((f[0] === 'ang' || f[0] === 'span') && v.k === '방향 띠') || (f[0] === 'w' && v.k === '동심원')),
+    cf: v => (w, x, y, n) => { if (v.k === '무작위') return Math.min(n - 1, Math.floor(hsh(w ? w[0] * 131 : Math.floor(x / 20), w ? 7 : Math.floor(y / 20), v.seed) * n));
+      if (v.k === '방향 띠') { const t = (x * Math.cos(v.ang * D2R) + y * Math.sin(v.ang * D2R)) / v.span + .5; return ((Math.floor(t * n) % n) + n) % n; } if (v.k === '동심원') return Math.floor(len(x, y) / v.w) % n;
+      const i = w ? w[1] : Math.floor(x / 30), j = w ? w[2] : Math.floor(y / 30), m = v.k === '가로 줄' ? j : v.k === '세로 줄' ? i : v.k === '대각선' ? i - j : v.k === '차례대로' ? i + j * 3 : i + j; return ((m % n) + n) % n; } },
   /* ✳️ 무늬 원리 */
-  halftone: { cat: '무늬', kit: 'pat', prim: 1, lv: '중', n: '하프톤', ic: 'M5 6h.1 M10 6a1 1 0 102 0 1 1 0 10-2 0 M16 6a2 2 0 104 0 2 2 0 10-4 0 M5 13a1 1 0 102 0 M10 13a2 2 0 104 0 M16 13a3 3 0 106 0', m: '같은 간격 점 · 점 크기로 진하기 (인쇄 망점) · 크기 = 자리의 일차함수', f: [['p', '점 간격', 4, 80, 1], ['r0', '처음 점 크기', 0, 40, .5], ['r1', '끝 점 크기', 0, 40, .5], ['ang', '방향', -180, 180, 5, '°'], ['ga', '망 각도', 0, 90, 1, '°']], d: { p: 18, r0: 1, r1: 9, ang: 90, ga: 45 },
-    fn: v => (x, y) => { const [lx, ly] = rotIn(x, y, v.ga * D2R), i = Math.round(lx / v.p), j = Math.round(ly / v.p), [cx, cy] = rotP(i * v.p, j * v.p, v.ga * D2R), span = Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0), t = clamp((cx * Math.cos(v.ang * D2R) + cy * Math.sin(v.ang * D2R)) / span + .5, 0, 1); WIN = [hh(i, j), i, j]; return len(lx - i * v.p, ly - j * v.p) - mix(v.r0, v.r1, t); } },
   moire: { cat: '무늬', kit: 'pat', prim: 1, lv: '고', n: '모아레', ic: 'M12 12m-8 0a8 8 0 1016 0 8 8 0 10-16 0 M14 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0', m: '같은 줄 두 벌을 겹치면 생기는 간섭 무늬 · 둘 중 하나만 = XOR', sel: [['k', '줄', ['동심원 둘', '곧은 줄 둘']]], f: [['w', '간격', 3, 60, .5], ['t', '줄 굵기', .5, 30, .5], ['d', '두 번째 비끼기', 0, 120, 1], ['a', '두 번째 돌리기', -45, 45, .5, '°']], d: { k: '동심원 둘', w: 12, t: 5, d: 30, a: 6 },
     fn: v => { const band = u => Math.abs(((u % v.w) + v.w) % v.w - v.w / 2) - v.t / 2;
       return (x, y) => { let a, b; if (v.k === '곧은 줄 둘') { a = band(y); const [, ly] = rotIn(x - v.d, y, v.a * D2R); b = band(ly); } else { a = band(len(x, y)); const [lx, ly] = rotIn(x - v.d, y, v.a * D2R); b = band(len(lx, ly)); } return Math.max(Math.min(a, b), -Math.max(a, b)); }; } },
@@ -450,9 +426,6 @@ Object.assign(P, {
   moon: { cat: '놓기', lv: '초', n: '초승달', ic: 'M15 3a9 9 0 100 18 7 7 0 110-18z', m: '큰 원에서 옆으로 비낀 원을 빼요 = 초승달 (원 − 원)', prim: 1, f: [...POS, ['r', '크기', 4, 150, 1], ['th', '두께', .1, 1, .01]], d: { x: 0, y: 0, r: 45, th: .45 },
     fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y; return Math.max(len(lx, ly) - v.r, -(len(lx - v.r * v.th, ly) - v.r * .9)); },
     hd: v => [hC(v), hR(v, 'r', '크기', Math.PI), { id: 'th', p: [v.x + v.r * v.th, v.y], o: [v.x, v.y], c: 'p', lab: '두께', set: (v, q) => { v.th = clamp(Math.round((q[0] - v.x) / Math.max(1, v.r) * 100) / 100, .1, 1); } }] },
-  cloud: { cat: '놓기', lv: '초', n: '구름', ic: 'M7 18a4 4 0 01-1-8 5 5 0 019-2 4 4 0 013 8z', m: '위에 몽글 원 여럿 + 아래 둥근 막대 = 말랑하게 이어 붙여요 (부드러운 합)', prim: 1, f: [...POS, ['r', '크기', 6, 150, 1], ['n', '몽글 수', 2, 7, 1]], d: { x: 0, y: 0, r: 55, n: 3 },
-    fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y, R = v.r, n = Math.round(v.n), rb = R * (n > 3 ? .36 : .44); let d = (() => { const a = [-R * .62, R * .18], b = [R * .62, R * .18], e = [b[0] - a[0], 0], t = clamp((lx - a[0]) / e[0], 0, 1); return len(lx - a[0] - e[0] * t, ly - a[1]) - R * .3; })();
-      for (let i = 0; i < n; i++) { const t = n === 1 ? .5 : i / (n - 1), cx = (t - .5) * R * 1.25, cy = -R * .08 - Math.sin(t * Math.PI) * R * .3; d = smin(d, len(lx - cx, ly - cy) - rb, R * .1); } return d; }, hd: v => [hC(v), hR(v, 'r', '크기')] },
   bubble: { cat: '놓기', lv: '초', n: '말풍선', ic: 'M4 5h16v10H10l-4 4v-4H4z', m: '둥근 네모 + 세모 꼬리 = 말풍선 (부드러운 합)', prim: 1, f: [...POS, ['r', '크기', 6, 150, 1], ['tx', '꼬리', -.8, .8, .05]], d: { x: 0, y: 0, r: 60, tx: -.35 },
     fn: v => (x, y) => { const lx = x - v.x, ly = y - v.y, R = v.r, h = R * .62, b = sdRBox(lx, ly, R, h, R * .3), X = v.tx * R; return smin(b, sdTri(lx, ly, [X - R * .14, h - R * .05], [X + R * .14, h - R * .05], [X - R * .22, h + R * .45]), R * .06); },
     hd: v => [hC(v), hR(v, 'r', '크기'), { id: 'tx', p: [v.x + v.tx * v.r - v.r * .22, v.y + v.r * 1.07], o: [v.x, v.y + v.r * 1.07], c: 'p', lab: '꼬리', set: (v, q) => { v.tx = clamp(Math.round(((q[0] - v.x) / Math.max(1, v.r) + .22) * 20) / 20, -.8, .8); } }] },
@@ -517,7 +490,7 @@ Object.assign(P, {
   kshadow: { cat: '꾸미기', meta: 1, lv: '초', n: '그림자', ic: 'M10 4a6 6 0 110 12 6 6 0 010-12z M14 20a6 6 0 006-6', m: '모양 그림자 · 거리 · 방향 (종이 위 점을 끌어도 돼요)', f: [['d', '거리', 0, 30, 1], ['a', '방향', 0, 360, 5, '°']], d: { d: 10, a: 45 } },
 });
 /* 서랍 · 모양 / 패턴 어디에 (kit = 'shp' 모양 · 'pat' 패턴 · 겹치는 부품 없음 · 도련 12-21) */
-['voronoi', 'delaunay', 'dots', 'checker', 'truchet'].forEach(k => { P[k].kit = 'pat'; }); P.stripes.kit = 'pat';   // ║ 줄무늬 = 패턴만 (도련 12-21 '모양은 모양만 · 패턴은 패턴만')
+['voronoi', 'delaunay', 'truchet'].forEach(k => { P[k].kit = 'pat'; }); P.stripes.kit = 'pat';   // ║ 줄무늬 = 패턴만 (도련 12-21 '모양은 모양만 · 패턴은 패턴만')
 P.spiro.kit = P.walk.kit = 'shp'; P.spiro.cat = P.walk.cat = '놓기';   // 🌀 스파이로 · 랜덤 워크 = 모양 하나라 💠 모양으로 (12-21)
 P.wallpaper.kit = 'pat'; P.wallpaper.cat = '칸'; P.wallpaper.tile = 1; P.gridRep.kit = 'pat'; P.gridRep.cat = '칸'; P.gridRep.n = '몇 개만'; P.jitter.cat = '바꾸기';
 P.voronoi.op0 = P.voronoi.op; P.voronoi.op = (F, v) => { const g = P.voronoi.op0(F, v), rr = rand(v.seed * 7919), Q = []; for (let i = 0; i < v.n; i++) Q.push([(rr() * 2 - 1) * v.R, (rr() * 2 - 1) * v.R]); return (x, y) => { const d = g(x, y); let b = 0, bd = 1e9; Q.forEach((q, n) => { const e = len(x - q[0], y - q[1]); if (e < bd) { bd = e; b = n; } }); WIN = [hh(b, 9), b, 0]; return d; }; };   // 🎨 보로노이 칸마다 색
@@ -632,13 +605,6 @@ const REC = [
     ['new', '#ffe39a', '💠 하트'], ['circle', { x: -30, y: -22, r: 40 }, '● 하트 왼쪽'], ['circle', { x: 30, y: -22, r: 40 }, '● 오른쪽'], ['box', { y: 18, w: 80, h: 80, rot: 45, sk: 6 }, '◆ 아래 뾰족 · 🫧 말랑'], ['grad', { k: 'free', pts: [[-55, -45, '#ffe39a'], [55, -45, '#cbb6ff'], [-45, 15, '#ffc3da'], [45, 15, '#bfeedd'], [0, 60, '#b4d4ff']] }], ['look', { fl: 'both', lw: 8, lc: '#ffffff' }],
     ['new', '#ffffff', '＋ 새 모양 = 빛 띠'], ['circle', { x: -30, y: -22, r: 40 }, '● 같은 하트'], ['circle', { x: 30, y: -22, r: 40 }, ''], ['box', { y: 18, w: 80, h: 80, rot: 45, sk: 6 }, ''], ['bar', { x: -8, y: -6, l: 260, t: 34, a: -50, mode: '∩ 겹친 곳' }, '━ 막대 ∩ 겹친 곳 = 하트 안만'], ['look', { op: .4 }],
     ['new', '#ffffff', '＋ 새 모양 = 반짝'], ['star', { x: 28, y: 8, n: 4, r: 15, ri: .22 }, '✦ 별 뿔 4 · 안쪽 작게'], ['star', { x: -32, y: 32, n: 4, r: 10, ri: .22 }, ''], ['circle', { x: -38, y: -32, r: 3.5 }, '● 작은 점'], ['circle', { x: 42, y: -40, r: 2.5 }, ''], ['circle', { x: 6, y: 46, r: 3 }, '']] },
-  { k: 'pathribbon', e: '🎀', n: '무지개 꼬불 리본', lv: 3, d: '베지어 선 토막 여섯을 끝끼리 이어 꼬불 리본 · 토막마다 🌈 선형 (시작 끝 → 끝 끝) = 길 따라 색이 바뀌어요 · ✨ 알갱이 · 뒤 토막이 위로 겹쳐요', s: [
-    ['new', '#c9a0e0', '💠 첫 토막 = 베지어 선 · 점 넷을 끌어요'], ['bezier', { k: '선', x0: -61, y0: -76, x1: -68, y1: -140, x2: -25, y2: -155, x3: 0, y3: -115, t0: 26, t1: 26 }, '〰 굵기 26 = 리본', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#2f6fe0', a: [-61, -76], b: [0, -115] }], ['look', { pg: .6 }],
-    ['new', '#2f6fe0', '＋ 새 모양 = 다음 토막 (앞 끝에서 이어요)'], ['bezier', { k: '선', x0: 0, y0: -115, x1: 25, y1: -76, x2: 94, y2: -94, x3: 72, y3: -43, t0: 26, t1: 26 }, '', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#d8344a', a: [0, -115], b: [72, -43] }], ['look', { pg: .6 }],
-    ['new', '#e8352c', ''], ['bezier', { k: '선', x0: 72, y0: -43, x1: 50, y1: 7, x2: -65, y2: -29, x3: -54, y3: 7, t0: 26, t1: 26 }, '', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#f6b820', a: [72, -43], b: [-54, 7] }], ['look', { pg: .6 }],
-    ['new', '#f6b820', ''], ['bezier', { k: '선', x0: -54, y0: 7, x1: -43, y1: 43, x2: 79, y2: 7, x3: 72, y3: 43, t0: 26, t1: 26 }, '', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#ef4f7a', a: [-54, 7], b: [72, 43] }], ['look', { pg: .6 }],
-    ['new', '#f08fc0', ''], ['bezier', { k: '선', x0: 72, y0: 43, x1: 65, y1: 79, x2: -79, y2: 50, x3: -65, y3: 86, t0: 26, t1: 26 }, '', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#5f6fe0', a: [72, 43], b: [-65, 86] }], ['look', { pg: .6 }],
-    ['new', '#5f6fe0', ''], ['bezier', { k: '선', x0: -65, y0: 86, x1: -50, y1: 122, x2: 58, y2: 94, x3: 29, y3: 133, t0: 26, t1: 26 }, '', ['p0', 'p3', 'p1', 'p2']], ['grad', { k: 'lin', c2: '#0f8a4a', a: [-65, 86], b: [29, 133] }], ['look', { pg: .6 }]] },
   /* 🔲 패턴 예시 = ['src', 색] 💠 모양에서 모양 먼저 (모양 레이어) → ['new', 색] 🔲 패턴 → ['use', { ref: 몇 번째 모양 }] 가져와 깔기 (도련 12-21 '패턴에서 모양을 만들 필요는 없어') */
   { k: 'berry', kit: 'pat', e: '🍓', n: '딸기 + 민트 줄무늬', lv: 2, d: '💠 모양에서 딸기 몸통 · 꼭지 · 씨 → 🔲 바탕 줄무늬 한 장 · 딸기 = 세 모양을 🎨 조각 색으로 한 조각에 → 돌기 다르게 → 고르게 뿌리기', s: [
     ['src', '#f7a8cc', '💠 모양부터 = 딸기 몸통'], ['circle', { y: 5, r: 15 }, '● 아래 = 동그랗게'], ['box', { y: -5, w: 36, h: 20, rr: 10, sk: 8 }, '■ 위는 넓게 · 🫧 말랑하게 붙여요'],
@@ -646,7 +612,7 @@ const REC = [
     ['src', '#ffffff', '＋ 새 모양 = 씨'], ['circle', { x: -7, y: -3, r: 1.8 }, '● 씨 여섯 개'], ['circle', { x: 5, y: -5, r: 1.8 }, ''], ['circle', { x: -2, y: 5, r: 1.8 }, ''], ['circle', { x: 8, y: 4, r: 1.8 }, ''], ['circle', { x: -9, y: 8, r: 1.8 }, ''], ['circle', { x: 2, y: 13, r: 1.8 }, ''],
     ['new', '#d4f0e2', '🔲 이제 패턴 = 바탕'], ['fill', {}, '▦ 종이 가득 한 장'], ['stripes', { p: 46, w: 18, a: 0 }, '║ 세로 줄무늬 = 민트 띠'],
     ['new', '#f7a8cc', '＋ 새 패턴 = 딸기'], ['use', { ref: '*' }, '💠 딸기 통째로 (몸통 · 꼭지 · 씨 · 색 그대로)'],
-    ['jrot', { a: 25 }, '🎲 칸마다 살짝 기울게 (칸보다 앞에!)'], ['poisson', { r: 82, seed: 4 }, '🔲 고르게 뿌리기 = 서로 너무 가깝지 않게']] },
+    ['jscale', { s: 0, r: 25, m: 0 }, '🎲 칸마다 살짝 기울게 (칸보다 앞에!)'], ['poisson', { r: 82, seed: 4 }, '🔲 고르게 뿌리기 = 서로 너무 가깝지 않게']] },
 ];
 
 /* ───────── 🕹 모든 막대 = 종이 위 GUI (도련 12-20 '슬라이드가 있으면 GUI 도 · 한글 이름표 · 알갱이처럼 재미있게') ─────────
@@ -703,9 +669,6 @@ const GHD = {
     return h0.concat(mk('A', ['A'], LW(v, 0, -rt), 'p', '꽃잎', (v, q) => { v.A = clamp(r2(len(...LI(v, q)) / v.R - 1, .01), 0, 1); }),
       mk('B', ['B'], LW(v, rb * Math.sin(tb), -rb * Math.cos(tb)), 'p', '잔물결', (v, q) => { v.B = clamp(r2(len(...LI(v, q)) - v.R * (1 + v.A * Math.cos(v.k * tb))), 0, 40); }, '모양')); },
   lissa: (v, B, h0) => h0.concat(mk('t', ['t'], [v.x + v.A * Math.sin(v.dl * D2R), v.y - v.t / 2], 'g', '두께', (v, q) => { v.t = clamp(r2(2 * Math.abs(q[1] - v.y), .5), 1, 30); })),
-  bezier: (v, B, h0) => { const nrm = (a, b) => { const d = len(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; }, P0 = [v.x0, v.y0], P3 = [v.x3, v.y3], n0 = nrm(P0, [v.x1, v.y1]), n3 = nrm([v.x2, v.y2], P3);
-    return h0.map(h => Object.assign(h, { g: '점' })).concat(mk('t0', ['t0'], [P0[0] + n0[0] * (v.t0 / 2 + 10), P0[1] + n0[1] * (v.t0 / 2 + 10)], 'g', '굵기', (v, q) => { v.t0 = clamp(r2(2 * Math.max(0, (q[0] - v.x0) * n0[0] + (q[1] - v.y0) * n0[1] - 10), .5), 0, 60); }, '굵기'),
-      mk('t1', ['t1'], [P3[0] + n3[0] * (v.t1 / 2 + 10), P3[1] + n3[1] * (v.t1 / 2 + 10)], 'g', '굵기', (v, q) => { v.t1 = clamp(r2(2 * Math.max(0, (q[0] - v.x3) * n3[0] + (q[1] - v.y3) * n3[1] - 10), .5), 0, 60); }, '굵기')); },
   fourier: (v, B, h0) => { let sr = 0; for (let k = 0; k < v.N; k++) sr += v.R * Math.pow(v.q, k);
     return h0.concat(hA(v, 'rot', sr + 24, '돌리기', -90), mk('q', ['q'], LW(v, v.R * v.q, 0), 'g', '줄어듦', (v, q) => { v.q = clamp(r2(len(...LI(v, q)) / v.R, .01), .1, 1); }, '모양'),
       ...(v.k === '선' ? [mk('t', ['t'], LW(v, 0, -sr - v.t / 2), 'g', '두께', (v, q) => { v.t = clamp(r2(2 * (-LI(v, q)[1] - sr), .5), 1, 30); }, '모양')] : [])); },
@@ -715,11 +678,8 @@ const GHD = {
   persp: (v, B) => { const b0 = B.pre || B, F = P.persp.fw(v), X = Math.max(20, b0.x1), Y = Math.max(20, b0.y1);
     return [mk('a', ['a'], F([X, b0.cy]), 'b', '옆 원근', (v, q) => { if (Math.abs(q[0]) < 4) return; v.a = clamp(r2((150 * (X / q[0] - 1) - v.b * b0.cy) / X, .02), -1.5, 1.5); }),
       mk('b', ['b'], F([b0.cx, Y]), 'b', '위아래 원근', (v, q) => { if (Math.abs(q[1]) < 4) return; v.b = clamp(r2((150 * (Y / q[1] - 1) - v.a * b0.cx) / Y, .02), -1.5, 1.5); })]; },
-  twist: (v, B) => { const b0 = B.pre || B, R = Math.max(30, .9 * Math.max(len(b0.x0, b0.y0), len(b0.x1, b0.y0), len(b0.x0, b0.y1), len(b0.x1, b0.y1))), t = v.k * R / 100;
-    return [mk('k', ['k'], rotP(0, -R, t), 'b', '비틀기', (v, q) => { const th = angN(Math.atan2(q[1], q[0]) + Math.PI / 2, v.k * R / 100); v.k = clamp(r2(th * 100 / R, .1), -6, 6); }, null, [0, 0])]; },
   cplx: v => { const a = v.n * 20 * D2R - Math.PI / 2; return [mk('n', ['n', 'S'], [v.S * Math.cos(a), v.S * Math.sin(a)], 'b', '거듭제곱', (v, q) => { v.S = clamp(r2(len(q[0], q[1])), 20, 200); v.n = clamp(r2(deg360(Math.atan2(q[1], q[0]) + Math.PI / 2) / 20, .5), .5, 6); }, null, [0, 0])]; },
   offset: (v, B) => { const base = B.x1 - (B.v0 || v).d; return [mk('d', ['d'], [base + v.d, B.cy], 'g', '두께', (v, q) => { v.d = clamp(r2(q[0] - base), -40, 40); }, null, [base, B.cy])]; },
-  outline: (v, B) => { const base = B.x1 - (B.v0 || v).t; return [mk('t', ['t'], [base + v.t, B.cy], 'g', '두께', (v, q) => { v.t = clamp(r2(q[0] - base, .5), .5, 30); })]; },
   onion: (v, B) => { const t0 = (B.v0 || v).t, E = B.x1 - t0 / 2, T = B.y0 + t0 / 2, Bt = B.y1 - t0 / 2;
     return [mk('w', ['w'], [E - v.w, B.cy], 'g', '간격', (v, q) => { v.w = clamp(r2(E - q[0], .5), 3, 60); }, null, [E, B.cy]),
       mk('n', ['n'], [B.cx, T + (v.n - 1) * v.w], 'p', '겹', (v, q) => { v.n = clamp(Math.round((q[1] - T) / v.w) + 1, 1, 12); }, null, [B.cx, T]),
@@ -731,9 +691,6 @@ const GHD = {
     const C = [B.cx, B.cy], tc = nearK((-Math.PI / 2 - v.ph * D2R) / v.k, TAU / v.k, 0), mm = Math.max(1, Math.round(v.k / 4)), t2 = tc + mm * TAU / v.k, at = (th, r) => [C[0] + r * Math.sin(th), C[1] - r * Math.cos(th)], Rb = th => Math.max(4, ellR(B, th) - A0);   // Rb = 물결 없는 둘레 (잴 때 값 B.v0 로 · 끄는 동안 흔들리지 않게)
     return [mk('A', ['A', 'ph'], at(tc, Rb(tc) + v.A), 'p', '물결', (v, q) => { const th = Math.atan2(q[0] - C[0], -(q[1] - C[1])); v.A = clamp(r2(len(q[0] - C[0], q[1] - C[1]) - Rb(th), .5), 0, 30); v.ph = Math.round(deg360(-Math.PI / 2 - v.k * th)); }, null, C),
       mk('k', ['k'], at(t2, Rb(t2) + v.A), 'p', '개수', (v, q) => { const th = angN(Math.atan2(q[0] - C[0], -(q[1] - C[1])), tc); v.k = clamp(Math.round(mm * TAU / Math.max(Math.abs(th - tc), .08)), 1, 60); })]; },   // 물결 몇 개 건너 꼭대기를 당겨 오므리면 = 촘촘하게
-  swave: (v, B) => { const H = v.k === '가로 줄을', kk = TAU / v.w, cA = H ? B.cy : B.cx, cB = H ? B.cx : B.cy, sc = nearK((Math.PI / 2 - v.ph * D2R) / kk, v.w, cB), s2 = sc + v.w, P2 = (a, b) => H ? [b, a] : [a, b];
-    return [mk('A', ['A', 'ph'], P2(cA + v.A, sc), 'p', '물결', (v, q) => { const [a, b] = H ? [q[1], q[0]] : q; v.A = clamp(r2(a - cA, .5), 0, 40); v.ph = Math.round(deg360(Math.PI / 2 - b * kk)); }),
-      mk('w', ['w'], P2(cA + v.A, s2), 'g', '길이', (v, q) => { const b = H ? q[0] : q[1]; v.w = clamp(r2(Math.abs(b - sc)), 10, 300); })]; },
   stripes: (v, B, h0) => { const a = v.a * D2R, c0 = nearK(v.p / 2 - v.ph, v.p, 0), W = (x, y) => rotP(x, y, a);
     return h0.map(h => Object.assign(h, { lab: '간격' })).concat(mk('w', ['w'], W(c0 + v.w / 2, -34), 'g', '굵기', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.w = clamp(r2(2 * Math.abs(lx - c0)), 1, 100); }),
       mk('ph', ['ph'], W(c0, 34), 'p', '밀기', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.ph = clamp(Math.round(((v.p / 2 - lx) % v.p + v.p) % v.p), 0, 100); })); },
@@ -758,24 +715,11 @@ const GHP = {
     mk('ny', ['ny'], [-v.dx * .5, Math.max(1, v.ny) * v.dy + v.dy * .5], 'p', '세로 개수', (v, q) => { v.ny = clamp(Math.round((q[1] - v.dy * .5) / v.dy), 0, 10); }),
     mk('sk', ['sk'], [v.sk * v.dx, -v.dy], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.dx, .05), 0, 1); }, null, [0, -v.dy])),
   tsq: (v, B, h0) => h0.concat(mk('sk', ['sk'], [v.sk * v.dx, -v.dy], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.dx, .05), 0, 1); }, null, [0, -v.dy])),
-  dots: (v, B, h0) => h0.concat(mk('sk', ['sk'], [v.sk * v.p, -v.p], 'b', '줄 밀기', (v, q) => { v.sk = clamp(r2(q[0] / v.p, .05), 0, 1); }, null, [0, -v.p])),
-  checker: (v, B, h0) => { const a = ang2(v, 'a'), W = (x, y) => rotP(x, y, a);
-    return [mk('p', ['p'], W(v.p * 2, v.p * 2), 'g', '칸', (v, q) => { const [lx, ly] = rotIn(q[0], q[1], a); v.p = clamp(Math.round(Math.max(Math.abs(lx), Math.abs(ly)) / 2), 4, 100); }, null, [0, 0])].concat(mk('gap', ['gap'], W(v.p - v.gap / 2, v.p / 2), 'p', '틈', (v, q) => { const [lx] = rotIn(q[0], q[1], a); v.gap = clamp(r2(2 * (v.p - lx), .5), 0, 20); }),
-      mk('a', ['a'], W(0, -v.p * 1.6), 'b', '각도', (v, q) => { v.a = clamp(Math.round(Math.atan2(q[1], q[0]) / D2R + 90), -90, 90); }, null, [0, 0])); },
-  jmove: () => [], jscale: () => [], drop: () => [],
+  jscale: () => [], drop: () => [],
   gscale: (v, B) => { const a = ang2(v, 'ang'), L = 110, n = [-Math.sin(a), Math.cos(a)], S = along(a, -L), E = along(a, L);
     return [mk('s0', ['s0'], [S[0] + n[0] * 14 * v.s0, S[1] + n[1] * 14 * v.s0], 'g', '처음', (v, q) => { v.s0 = clamp(r2(((q[0] - S[0]) * n[0] + (q[1] - S[1]) * n[1]) / 14, .05), .05, 2); }, null, S),
       mk('s1', ['s1'], [E[0] + n[0] * 14 * v.s1, E[1] + n[1] * 14 * v.s1], 'g', '끝', (v, q) => { v.s1 = clamp(r2(((q[0] - E[0]) * n[0] + (q[1] - E[1]) * n[1]) / 14, .05), .05, 2); }, null, E),
       mk('ang', ['ang'], along(a, L + 26), 'b', '방향', (v, q) => { let d = Math.round(Math.atan2(q[1], q[0]) / D2R); v.ang = d; }, null, [0, 0])]; },
-  cgrad: v => { const a = ang2(v, 'ang'); return [mk('span', ['span'], along(a, v.span / 2), 'g', '한 바퀴', (v, q) => { v.span = clamp(Math.round(2 * Math.max(10, (q[0] * Math.cos(a) + q[1] * Math.sin(a)))), 20, 600); }, null, [0, 0]),
-      mk('ang', ['ang'], along(a, -60), 'b', '방향', (v, q) => { v.ang = Math.round(Math.atan2(-q[1], -q[0]) / D2R); }, null, [0, 0])]; },
-  cring: v => [mk('w', ['w'], [v.w, 0], 'g', '띠 너비', (v, q) => { v.w = clamp(Math.round(len(q[0], q[1])), 5, 200); }, null, [0, 0])],
-  halftone: v => { const g = ang2(v, 'ga'), a = ang2(v, 'ang'), L = 120, n = [-Math.sin(a), Math.cos(a)], S = along(a, -L), E = along(a, L);
-    return [mk('p', ['p'], rotP(v.p, 0, g), 'g', '점 간격', (v, q) => { v.p = clamp(Math.round(len(q[0], q[1])), 4, 80); }, null, [0, 0]),
-      mk('ga', ['ga'], rotP(0, -v.p * 2.2, g), 'b', '망 각도', (v, q) => { v.ga = clamp(Math.round(Math.atan2(q[1], q[0]) / D2R + 90), 0, 90); }, null, [0, 0]),
-      mk('r0', ['r0'], [S[0] + n[0] * v.r0, S[1] + n[1] * v.r0], 'g', '처음 점', (v, q) => { v.r0 = clamp(r2((q[0] - S[0]) * n[0] + (q[1] - S[1]) * n[1], .5), 0, 40); }, null, S),
-      mk('r1', ['r1'], [E[0] + n[0] * v.r1, E[1] + n[1] * v.r1], 'g', '끝 점', (v, q) => { v.r1 = clamp(r2((q[0] - E[0]) * n[0] + (q[1] - E[1]) * n[1], .5), 0, 40); }, null, E),
-      mk('ang', ['ang'], along(a, L + 26), 'b', '방향', (v, q) => { v.ang = Math.round(Math.atan2(q[1], q[0]) / D2R); }, null, [0, 0])]; },
   moire: v => { const A = ang2(v, 'a');
     return [mk('w', ['w'], [0, -v.w * 2], 'g', '간격', (v, q) => { v.w = clamp(r2(Math.abs(q[1]) / 2, .5), 3, 60); }, null, [0, 0]),
       mk('t', ['t'], [-v.w * 1.5, v.t / 2 + v.w * 2], 'g', '줄 굵기', (v, q) => { v.t = clamp(r2(2 * (q[1] - v.w * 2), .5), .5, 30); }, null, [-v.w * 1.5, v.w * 2]),
@@ -794,8 +738,8 @@ const GHP = {
   walk: (v, B, h0) => h0.concat(mk('L', ['L'], [v.x + v.L * 3, v.y], 'g', '한 걸음', (v, q) => { v.L = clamp(Math.round((q[0] - v.x) / 3), 2, 40); }, null, [v.x, v.y])),
   voronoi: (v, B, h0) => h0, delaunay: (v, B, h0) => h0
 };
-['gridRep', 'tsq', 'dots', 'checker', 'jmove', 'jscale', 'drop', 'gscale', 'cgrad', 'cring', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'spiro', 'turing', 'maze', 'walk'].forEach(k => { const fn = GHP[k], h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });
-P.jmove.ring = ['a']; P.drop.ring = ['p']; P.jscale.ring = ['a'];
+['gridRep', 'tsq', 'jscale', 'drop', 'gscale', 'moire', 'herring', 'basket', 'penrose', 'girih', 'spiro', 'turing', 'maze', 'walk'].forEach(k => { const fn = GHP[k], h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });
+P.drop.ring = ['p']; P.jscale.ring = ['s'];
 /* 🏷 막대 이름 = 짧은 한 단어 (도련 12-20 '메뉴는 간단한 단어로') */
 const SHORT = { '가로 자리': '가로', '세로 자리': '세로', '모서리 둥글게': '둥글게', '왼위 둥글게': '왼위', '오른위 둥글게': '오른위', '오른아래 둥글게': '오른아래', '왼아래 둥글게': '왼아래', '꼭짓점 수': '꼭짓점', '뿔 수': '뿔', '안쪽 비율': '안쪽', '안쪽 구멍': '구멍', '벌린 각': '벌리기', '물결 높이': '높이', '물결 수': '개수', '물결 폭': '폭', '물결 길이': '길이',
   '시작 반지름': '시작', '벌어짐': '벌어짐', '바퀴 수': '바퀴', '끝으로 갈수록 두껍게': '끝 두께', '기본 반지름': '반지름', 'cos 세기': '꽃잎', '꽃잎': '꽃잎 수', 'sin 세기': '잔물결', '잔물결': '잔물결 수', '가로 크기': '가로', '세로 크기': '세로', '가로 빠르기': '가로 속도', '세로 빠르기': '세로 속도',
@@ -814,7 +758,8 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
     return (hd0 ? hd0(v, B) : []).concat(mk('kx', ['kx'], W(-(v.r * kx + 16), 0), 'g', '너비', (v, q) => { const [lx] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.kx = clamp(Math.round((-lx - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y]),
       mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
-P.box.gg = { rr: '둥글게' }; P.twist.ring = ['k']; P.jitter.ring = ['A'];   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
+P.box.gg = { rr: '둥글게' }; P.jitter.ring = ['A'];
+['bend', 'calt'].forEach(k => { P[k].noGui = v => { const on = P[k].fv(v).map(q => q[0]); return P[k].f.map(q => q[0]).filter(x => !on.includes(x)); }; });   /* 고른 방법에 쓰는 값만 손잡이 */   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
 /* ⚡ 패턴 (js/glshape.js) 이 미리 받아 가는 자료 (거리 셈은 셰이더 · 같은 식 · 같은 씨앗) */
 const patData = {
   poisson: v => poissonPts(v.r, v.seed),

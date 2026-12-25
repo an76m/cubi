@@ -9,9 +9,9 @@
 (function () {
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
-const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
+const BAKE = new Set(['graph', 'spiral', 'lissa', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
 const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', ...BAKE]);
-const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'twist', 'cplx', 'morph', 'offset', 'outline', 'onion', 'wave', 'swave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
+const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
 const HEAD = `#version 300 es
 precision highp float;
@@ -48,7 +48,7 @@ float fbS(vec2 p,float s,float o){float a=.5,t=0.,w=0.;for(int i=0;i<6;i++){if(f
 float TX(sampler2D t,vec4 b,vec2 p){vec2 q=clamp(p,b.xy,b.zw);return texture(t,(q-b.xy)/(b.zw-b.xy)).r+length(p-q);}
 `;
 /* 🧵 선분 부품 = 어떻게 놓는지 (shapekit fn 과 같게) : [옮기기 rot 돌려서 · pos 옮기기만 · none 그대로, 빼는 두께] */
-const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], curve: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
+const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], curve: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
 const SEGC = new Map();
 function segData(st) { const K = window.ShapeKit, key = JSON.stringify([st.t, st.v, st.c || 0]); if (SEGC.has(key)) return SEGC.get(key); let o = null;
   try { if (st.c) setCtx(st.c); const L = K.segsOf ? K.segsOf(st.t, st.v) : [], one = L.length === 1, mg = !one && st.t === 'curve' && L.length && L.every(q => q.closed === L[0].closed); if (one || mg) { const S = one ? simp(L[0].S, L[0].closed) : [].concat(...L.map(q => simp(q.S, q.closed))), n = S.length;   // 〰 곡선 블록 = 길 여럿을 한 장에 (선끼리 · 면끼리 · 면 = 짝홀)
@@ -101,10 +101,10 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
    - 색 = 색 부품이 칸 (WIN) · 자리로 번호 → sh.cols 에서 하나 · 조각 색 (v.pc) = 색마다 따로 그려 차례로
    - 미리 재는 자료 (고르게 뿌리기 점 · 보로노이 씨앗 · 반응확산 · 이슬람 별 선) = js/shapekit.js patData 가 같은 씨앗으로 → 자료 그림 (값만 · 코드 아님)
    - 종이 칸 CX = 모양 좌표 (종이 가득 · 테두리 · 틀 · 이음새 없이) */
-const PATP = new Set(['fill', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale', 'cloud', 'gridl', 'ripple', 'spokes', 'swirl']);
+const PATP = new Set(['fill', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale', 'cloud', 'gridl', 'ripple', 'spokes', 'swirl']);
 const PATT = new Set(['tsq', 'thex', 'ttri', 'tdia', 'tring', 'poisson', 'wallpaper', 'gridRep']);
-const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'dots', 'checker', 'truchet', 'jscale', 'jrot', 'jmove', 'drop', 'gscale', 'border', 'clip', 'stitch']);
-const PATC = new Set(['calt', 'crnd', 'cgrad', 'cring']);
+const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'truchet', 'jscale', 'drop', 'gscale', 'border', 'clip', 'stitch']);
+const PATC = new Set(['calt']);
 const PCTX = { W: 900, H: 1269, u: 3, src: null };   // 종이 px · 모양 칸 · 💠 조각 모양 찾기 (그림판 · 스티커가 넣어요)
 const ALTS = ['그대로', '번갈아 뒤집기', '번갈아 돌리기', '무늬 돌리기 4'];
 /* 자료 그림 = 숫자만 (RGBA32F 줄 · R32F 반응확산) */
@@ -150,7 +150,6 @@ function patTile(g, st, F, sh) { const t = st.t, v = st.v, u = g.u, c = PCTX.c;
   return F; }
 function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
   if (t === 'fill') return g.fn(`vec4 X=${CX};float m=${u(v.m || 0)};return max(max(X.x+m-p.x,p.x-X.z+m),max(X.y+m-p.y,p.y-X.w+m));`);
-  if (t === 'halftone') return g.fn(`float P=${u(v.p)},ga=${u(v.ga * D2R)};vec2 l=rotIn(p,ga);float i=floor(l.x/P+.5),j=floor(l.y/P+.5);vec2 cc=rotIn(vec2(i,j)*P,-ga);vec4 X=${CX};float span=max(X.z-X.x,X.w-X.y),tt=clamp((cc.x*${u(Math.cos(v.ang * D2R))}+cc.y*${u(Math.sin(v.ang * D2R))})/span+.5,0.,1.);WIN=vec3(hu(i,j,0.),i,j);WS=1.;return length(l-vec2(i,j)*P)-mix(${u(v.r0)},${u(v.r1)},tt);`);
   if (t === 'moire') { const two = v.k === '곧은 줄 둘'; return g.fn(`float w=${u(v.w)},th=${u(v.t)};vec2 l=rotIn(p-vec2(${u(v.d)},0.),${u(v.a * D2R)});float a0=${two ? 'p.y' : 'length(p)'},b0=${two ? 'l.y' : 'length(l)'},a=abs(mod(a0,w)-w/2.)-th/2.,b=abs(mod(b0,w)-w/2.)-th/2.;return max(min(a,b),-max(a,b));`); }
   if (t === 'herring') return g.fn(`float L=${u(v.L)},Wb=${u(v.W)},gp=${u(v.gap)},cw=L*.70710678,cc=floor(p.x/cw),s=mod(cc,2.)>.5?1.:-1.,ux=p.x-cc*cw;vec2 l=rotIn(vec2(ux,p.y),s*.78539816);float row=floor(l.y/Wb+.5),off=mod(row,2.)*L/2.,col=floor((l.x-off)/L+.5),bx=abs(l.x-off-col*L)-(L-gp)/2.,by=abs(l.y-row*Wb)-(Wb-gp)/2.;WIN=vec3(hu(cc,row*31.+col,0.),cc,row);WS=1.;return max(max(bx,by),max(-ux,ux-cw));`);
   if (t === 'basket') return g.fn(`float S=${u(v.s)},gp=${u(v.gap)},n=${u(v.n)},i=floor(p.x/S),j=floor(p.y/S),uu=p.x-i*S,ww=p.y-j*S;bool hz=mod(i+j,2.)<.5;float k=S/n,a=hz?ww:uu,b=hz?uu:ww,t=abs(mod(a,k)-k/2.)-(k-gp)/2.;WIN=vec3(hu(i,j,0.),i,j);WS=1.;return max(t,max(gp/2.-b,b-S+gp/2.));`);
@@ -175,8 +174,6 @@ function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `v
   return null; }   // 미로 = 선분 (prim 아래)
 function patOp(g, st, F, steps, idx) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `vec4(${u(c.x0)},${u(c.y0)},${u(c.x1)},${u(c.y1)})`;
   if (t === 'stripes') return g.fn(`float lx=rotIn(p,${u(v.a * D2R)}).x,P=${u(v.p)},uu=mod(lx+${u(v.ph || 0)},P);return max(${F}(p),abs(uu-P/2.)-${u(v.w)}/2.);`);
-  if (t === 'dots') return g.fn(`float P=${u(v.p)},iy=floor(p.y/P+.5),xs=p.x-iy*${u(v.sk)}*P,ix=floor(xs/P+.5);return max(${F}(p),length(vec2(xs-ix*P,p.y-iy*P))-${u(v.r)});`);
-  if (t === 'checker') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},gp=${u(v.gap)},uu=l.x/P,ww=l.y/P,iu=floor(uu),iw=floor(ww),fu=uu-iu,fw=ww-iw,b=min(min(fu,1.-fu),min(fw,1.-fw))*P;bool ev=mod(iu+iw,2.)<.5;return max(${F}(p),ev?gp/2.-b:b+gp/2.);`);
   if (t === 'truchet') return g.fn(`float Wt=${u(v.w)},i=floor(p.x/Wt),j=floor(p.y/Wt),fx=p.x/Wt-i,fy=p.y/Wt-j,h=Wt/2.;bool f=hu(i,j,${u(v.seed)})<.5;float d=f?min(abs(length(vec2(fx,fy))*Wt-h),abs(length(vec2(fx-1.,fy-1.))*Wt-h)):min(abs(length(vec2(fx-1.,fy))*Wt-h),abs(length(vec2(fx,fy-1.))*Wt-h));return max(${F}(p),d-${u(v.t)}/2.);`);
   if (t === 'voronoi') { const Q = window.ShapeKit.patData.vpts(Object.assign({}, v, { n: Math.max(2, Math.min(80, Math.round(v.n))) })), D = dat('vo' + JSON.stringify(v), () => ptsDat(Q)); if (!D || g.tex.length >= MAXT) return F;
     const k = g.tex.length; g.tex.push({ dat: D });
@@ -184,9 +181,7 @@ function patOp(g, st, F, steps, idx) { const t = st.t, v = st.v, u = g.u, c = PC
 float e=1e9;if(hb){vec2 m=(a+b)/2.,nn=b-a;e=dot(m-p,nn)/max(length(nn),1e-6);}WIN=vec3(hu(bi,9.,0.),bi,0.);WS=1.;float f=${F}(p);return ${v.k === '선만' ? `max(f,e-${u(v.gap)}/2.-.5)` : `max(f,${u(v.gap)}/2.-e)`};`); }
   if (t === 'delaunay') { const s0 = { t, v }; if (g.tex.length >= MAXT || !segData(s0)) return F; const k = g.tex.length; g.tex.push({ st: s0, seg: 1 }); segFn(g, k);
     return g.fn(`float e=SG${k}(p),f=${F}(p);return ${v.k === '선만' ? `max(f,e-${u(v.gap)}/2.-.5)` : `max(f,${u(v.gap)}/2.-e)`};`); }
-  if (t === 'jscale') return g.fn(`float s=max(.05,1.+(hu(CI,CJ,${u(v.seed * 16 + 1)})*2.-1.)*${u(v.a)});return ${F}(p/s)*s;`);
-  if (t === 'jrot') return g.fn(`float a=(hu(CI,CJ,${u(v.seed * 16 + 2)})*2.-1.)*${u(v.a)};${v.step ? `a=floor(a/${u(v.step)}+.5)*${u(v.step)};` : ''}return ${F}(rotIn(p,a*.017453293));`);
-  if (t === 'jmove') return g.fn(`float A=${u(v.a)};return ${F}(p-(vec2(hu(CI,CJ,${u(v.seed * 16 + 3)}),hu(CI,CJ,${u(v.seed * 16 + 4)}))*2.-1.)*A);`);
+  if (t === 'jscale') return g.fn(`float s=max(.05,1.+(hu(CI,CJ,${u(v.seed * 16 + 1)})*2.-1.)*${u(v.s)}),a=(hu(CI,CJ,${u(v.seed * 16 + 2)})*2.-1.)*${u(v.r)}*.017453293;vec2 q=rotIn(p-(vec2(hu(CI,CJ,${u(v.seed * 16 + 3)}),hu(CI,CJ,${u(v.seed * 16 + 4)}))*2.-1.)*${u(v.m)},a);return ${F}(q/s)*s;`);   /* 🎲 다르게 = 크기 · 돌기 · 자리 */
   if (t === 'drop') return g.fn(`return hu(CI,CJ,${u(v.seed * 16 + 5)})<${u(v.p)}?60.:${F}(p);`);
   if (t === 'gscale') { const T = steps.slice(idx + 1).find(q => q.on && PATT.has(q.t)), px = T ? (T.t === 'tsq' ? T.v.dx : T.v.a || T.v.w || T.v.dr || T.v.r || 50) : 50, py = T ? (T.t === 'tsq' ? T.v.dy : T.v.a || (T.v.h ? T.v.h / 2 : 0) || T.v.dr || T.v.r || 50) : 50;
     return g.fn(`vec4 X=${CX};float span=max(X.z-X.x,X.w-X.y),t=clamp((CI*${u(px)}*${u(Math.cos(v.ang * D2R))}+CJ*${u(py)}*${u(Math.sin(v.ang * D2R))})/span+.5,0.,1.),s=max(.03,mix(${u(v.s0)},${u(v.s1)},t));return ${F}(p/s)*s;`); }
@@ -197,10 +192,10 @@ float e=1e9;if(hb){vec2 m=(a+b)/2.,nn=b-a;e=dot(m-p,nn)/max(length(nn),1e-6);}WI
   if (t === 'stitch') return g.fn(`float f=${F}(p),G=${u(v.g)},Tt=${u(v.t)},s=abs(f-G)-Tt/2.,a=(atan(p.y,p.x)/6.2831853+.5)*${u(v.k)},dash=abs(fract(a)-.5)-.25;return min(f<G-Tt?f:max(f,-(G-Tt)),max(s,dash*10.));`);
   return F; }
 function patCol(g, st) { const t = st.t, v = st.v, u = g.u, N = 'cf' + (g.nf++), I = 'float i=WS>.5?WIN.y:floor(p.x/30.),j=WS>.5?WIN.z:floor(p.y/30.);';
+  if (t === 'calt' && v.k === '무작위') return [N, `float ${N}(vec2 p,float n){float i=WS>.5?WIN.y:floor(p.x/20.),j=WS>.5?WIN.z:floor(p.y/20.);return min(n-1.,floor(hu(i*131.+j,7.,${u(v.seed)})*n));}`];
+  if (t === 'calt' && v.k === '방향 띠') return [N, `float ${N}(vec2 p,float n){float t=(p.x*${u(Math.cos(v.ang * D2R))}+p.y*${u(Math.sin(v.ang * D2R))})/${u(v.span)}+.5;return mod(floor(t*n),n);}`];
+  if (t === 'calt' && v.k === '동심원') return [N, `float ${N}(vec2 p,float n){return mod(floor(length(p)/${u(v.w)}),n);}`];
   if (t === 'calt') { const m = v.k === '가로 줄' ? 'j' : v.k === '세로 줄' ? 'i' : v.k === '대각선' ? 'i-j' : v.k === '차례대로' ? 'i+j*3.' : 'i+j'; return [N, `float ${N}(vec2 p,float n){${I}return mod(${m},n);}`]; }
-  if (t === 'crnd') return [N, `float ${N}(vec2 p,float n){float i=WS>.5?WIN.y:floor(p.x/20.),j=WS>.5?WIN.z:floor(p.y/20.);return min(n-1.,floor(hu(i*131.+j,7.,${u(v.seed)})*n));}`];
-  if (t === 'cgrad') return [N, `float ${N}(vec2 p,float n){float t=(p.x*${u(Math.cos(v.ang * D2R))}+p.y*${u(Math.sin(v.ang * D2R))})/${u(v.span)}+.5;return mod(floor(t*n),n);}`];
-  if (t === 'cring') return [N, `float ${N}(vec2 p,float n){return mod(floor(length(p)/${u(v.w)}),n);}`];
   if (t === 'tartan') { const B = [[6, 0], [2, 1], [3, 0], [1, 2], [5, 0], [1, 3], [2, 1]], T = B.reduce((a, b) => a + b[0], 0); let at = ''; let acc = 0; B.forEach(([w, c2]) => { acc += w; at += `if(f<${acc}.)return ${c2}.;`; });
     return [N, `float ${N}t(float x){float f=fract(x/${u(v.s)})*${T}.;${at}return 0.;}float ${N}(vec2 p,float n){bool tw=mod(floor((p.x+p.y)/${u(v.t)}),2.)<.5;return mod(tw?${N}t(p.x):${N}t(p.y),n);}`]; }
   if (t === 'scale') return [N, `float ${N}(vec2 p,float n){return mod(SW.x+SW.y*2.,n);}`];
@@ -222,17 +217,14 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.pc = 조각 색 
     if (t === 'xf') F = g.fn(`vec2 l=rotIn(p-vec2(${u(v.dx)},${u(v.dy)}),${u(v.a * D2R)});return ${F}(l/vec2(${u(v.sx)},${u(v.sy)}))*${u(Math.min(v.sx, v.sy))};`);
     else if (t === 'skew') F = g.fn(`float y1=p.y-${u(v.ky)}*p.x,x1=p.x-${u(v.kx)}*y1;return ${F}(vec2(x1,y1))/${u(1 + Math.abs(v.kx) + Math.abs(v.ky))};`);
     else if (t === 'persp') F = g.fn(`float den=1.-(${u(v.a)}*p.x+${u(v.b)}*p.y)/150.;if(den<=.05)return 40.;return ${F}(p/den)*den;`);
-    else if (t === 'bend') F = g.fn(`return ${F}(vec2(p.x,p.y+${u(v.k)}*p.x*p.x/100.));`);
-    else if (t === 'twist') F = g.fn(`return ${F}(rotIn(p,${u(v.k)}*length(p)/100.));`);
+    else if (t === 'bend') { if (v.how === '비틀기') F = g.fn(`return ${F}(rotIn(p,${u(v.tw)}*length(p)/100.));`); else if (v.how && v.how !== '아치') { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.how === '물결 둘 다' ? 1.4 : 1);   /* 〰 휘기 = 아치 · 비틀기 · 물결 */
+      F = g.fn(`float A=${u(v.A)},k=${u(k)},ph=${u((v.ph || 0) * D2R)},X=${v.how !== '물결 가로' ? 'p.x-A*sin(p.y*k+ph)' : 'p.x'},Y=${v.how !== '물결 세로' ? 'p.y-A*sin(p.x*k+ph)' : 'p.y'};return ${F}(vec2(X,Y))/${u(n)};`); } else F = g.fn(`return ${F}(vec2(p.x,p.y+${u(v.k)}*p.x*p.x/100.));`); }
     else if (t === 'cplx') F = g.fn(`float r=length(p),t=atan(p.y,p.x)*${u(v.n)},S=${u(v.S)},n=${u(v.n)},Rr=pow(r/S,n)*S,gg=max(.2,n*pow(max(r,1.)/S,n-1.));return ${F}(vec2(Rr*cos(t),Rr*sin(t)))/gg;`);
     else if (t === 'morph') { const R = u(v.R), G = v.to === '네모' ? `sdRBox(p,vec2(${R}),0.)` : v.to === '별' ? `sdStar(p,5.,${R},.45)` : v.to === '마름모' ? `(abs(p.x)+abs(p.y)-${R})*.7071` : `length(p)-${R}`; F = g.fn(`return mix(${F}(p),${G},${u(v.t)});`); }
     else if (t === 'offset') F = g.fn(`return ${F}(p)-${u(v.d)};`);
-    else if (t === 'outline') F = g.fn(`return abs(${F}(p))-${u(v.t)};`);
     else if (t === 'onion') F = g.fn(`float d=${F}(p),w=${u(v.w)},k=clamp(floor(d/w+.5),-(${u(v.n)}-1.),0.);return abs(d-k*w)-${u(v.t)}/2.;`);
     else if (t === 'wave') F = v.how === '가로세로' ? g.fn(`float f=${F}(p),gx=${F}(p+vec2(.5,0))-${F}(p-vec2(.5,0)),gy=${F}(p+vec2(0,.5))-${F}(p-vec2(0,.5)),q=abs(gy)>abs(gx)?p.x:p.y;return f+${u(v.A)}*sin(q/${u(v.w)}*6.2831853+${u((v.ph || 0) * D2R)});`)
       : g.fn(`return ${F}(p)+${u(v.A)}*sin(${u(v.k)}*atan(p.x,-p.y)+${u((v.ph || 0) * D2R)});`);
-    else if (t === 'swave') { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.k === '둘 다' ? 1.4 : 1);
-      F = g.fn(`float A=${u(v.A)},k=${u(k)},ph=${u((v.ph || 0) * D2R)},X=${v.k !== '가로 줄을' ? 'p.x-A*sin(p.y*k+ph)' : 'p.x'},Y=${v.k !== '세로 줄을' ? 'p.y-A*sin(p.x*k+ph)' : 'p.y'};return ${F}(vec2(X,Y))/${u(n)};`); }
     else if (t === 'polarRep') { const cx = v.cx || 0, cy = v.cy || 0, dd = v.d || 0, b = cx || cy ? Math.atan2(-cx, cy) : 0, ub = [Math.sin(b), -Math.cos(b)], at = `vec2(${u(cx - dd * ub[0])}+r*sin(ff),${u(cy - dd * ub[1])}-r*cos(ff))`;
       const pre = `vec2 q=p-vec2(${u(cx)},${u(cy)});float r=length(q),a=atan(q.x,-q.y)-${u((v.a0 || 0) * D2R + b)},b=${u(b)},ff;`;
       if (v.span != null && v.span < 359.5 && v.n > 1) { const stp = v.span * D2R / (v.n - 1), h = (v.n - 1) / 2;
