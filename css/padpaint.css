@@ -531,8 +531,9 @@
 .pp-shtxt { width: 100%; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border: 2px solid #f1d3dd; border-radius: 10px; margin: 2px 0 6px; color: #3d1f30; }   /* 🔤 글자 부품 (12-21) */
 .pp-shtxt:focus { outline: none; border-color: #ff8fb8; }
 
-/* 🏷️ 위 제목 표지판 지움 (도련 12-22 '기능도 없는데') : 6 앱 모두 · 그 자리 = 위 막대 단추들 */
-#tbWsT { display: none !important; }
+/* 🏷️ 지금 만드는 상품 이름 (도련 12-26 '메뉴를 가운데로 옮기니 왼쪽이 허전 · 씰스티커 만들기 이런 식으로') : 표지판 상자 없이 글자만 · 설명 줄 없음 */
+#tbWs.tb-paint #tbWsT { display: flex; align-items: center; gap: 6px; flex: none; border: 0; box-shadow: none; background: none; padding: 0 4px; font: 400 17px Jua, sans-serif; color: #5a3d4e; white-space: nowrap; }
+#tbWs.tb-paint #tbWsT small { display: none; } #tbWs.tb-paint #tbWsT i { font-style: normal; }
 /* 🔗 묶기 (도련 12-22) */
 .pp-lyb .add.gp { border-color: #b9a2e6; color: #5b3f8a; }
 .pp-gbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; margin-bottom: 6px; border-radius: 12px; background: #f4eeff; border: 2px solid #cdb8f0; font-size: 12px; color: #4e3a78; }
@@ -648,7 +649,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ly .nm .pp-fxon:active { transform: translateY(1px); box-shadow: none; }   /* 🧱 필터보기 = 단추 (도련 12-26) */
 .pp-ly .nm .pp-fxon.mv { border-color: #b89cff; animation: ppFxOn 1.6s ease-in-out infinite; }
 @keyframes ppFxOn { 50% { background: #e9e0ff; } }
-.pp-sfrec { position: absolute; inset: 0; z-index: 40; cursor: crosshair; background: rgba(184, 156, 255, .08); outline: 3px dashed #b89cff; outline-offset: -3px; touch-action: none; }
 .pp-sfcv { display: block; width: 100%; max-width: 240px; height: 64px; margin: 4px 0; background: #fff7fa; border: 1px solid #eadde3; border-radius: 10px; touch-action: none; cursor: crosshair; }
 .pp-sfcv .g { stroke: #f1e3ea; stroke-width: 1; fill: none; }
 .pp-sfcv polyline { fill: none; stroke: #ff7aa6; stroke-width: 2; stroke-linejoin: round; }
@@ -677,3 +677,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .myed-ft { display: flex; gap: 8px; align-items: center; border-top: 2px dashed #f0d5df; padding-top: 8px; }
 .myed-out { flex: 1; min-width: 0; display: flex; flex-direction: column; } .myed-out span { font-size: 10px; color: #b09aa3; font-weight: 800; } .myed-out code { font-size: 10.5px; color: #7b6070; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-sfs .myed-tools .pill { font-size: 12px; padding: 4px 10px; border-radius: 14px; }
+
+.myrow .pp-clc { width: 40px; height: 28px; padding: 0; border: 2px solid #f3c6d6; border-radius: 8px; background: #fff; cursor: pointer; }
+.pp-sfdu { margin: 2px 0 6px; } .pp-sfdu b { min-width: 34px; }
