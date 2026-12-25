@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
-const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text']);
+const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
 const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', ...BAKE]);
 const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'twist', 'cplx', 'morph', 'offset', 'outline', 'onion', 'wave', 'swave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
@@ -46,7 +46,7 @@ float hu(float a,float b,float s){uvec3 v=uvec3(ivec3(int(floor(a)),int(floor(b)
 float TX(sampler2D t,vec4 b,vec2 p){vec2 q=clamp(p,b.xy,b.zw);return texture(t,(q-b.xy)/(b.zw-b.xy)).r+length(p-q);}
 `;
 /* 🧵 선분 부품 = 어떻게 놓는지 (shapekit fn 과 같게) : [옮기기 rot 돌려서 · pos 옮기기만 · none 그대로, 빼는 두께] */
-const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
+const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], curve: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
 const SEGC = new Map();
 function segData(st) { const K = window.ShapeKit, key = JSON.stringify([st.t, st.v, st.c || 0]); if (SEGC.has(key)) return SEGC.get(key); let o = null;
   try { if (st.c) setCtx(st.c); const L = K.segsOf ? K.segsOf(st.t, st.v) : []; if (L.length === 1) { const S = simp(L[0].S, L[0].closed), n = S.length;

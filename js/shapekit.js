@@ -472,6 +472,12 @@ Object.assign(P, {
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a); return S(lx * k + T.W / 2, ly * k + T.H / 2); }; },
     hd: v => v.path === '원 따라' || v.path === '원 아래쪽' ? [hC(v), hR(v, 'R', '원 크기', ((v.a0 == null ? -90 : v.a0) + 40) * D2R), hR(v, 'r', '글자 크기', ((v.a0 == null ? -90 : v.a0) + 140) * D2R)] : v.path === '곡선 따라' ? [0, 1, 2, 3].map(n => ({ id: 'p' + n, k: ['x' + n, 'y' + n], p: [v['x' + n], v['y' + n]], o: n === 1 ? [v.x0, v.y0] : n === 2 ? [v.x3, v.y3] : null, c: n === 0 || n === 3 ? 'y' : 'b', lab: ['시작', '휘기', '휘기', '끝'][n], set: (v, q) => { v['x' + n] = Math.round(q[0]); v['y' + n] = Math.round(q[1]); } })) : [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
   /* 🔲 패턴 */
+  curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '〰 곡선 레이어에서 그은 선을 그대로 가져와요 (점 목록 · 가운데 = 0 · 크기 = 가장 긴 쪽의 반)', prim: 1, sel: [['k', '모양', ['면', '선']]], f: [...POS, ['r', '크기', 4, 250, 1], ['rot', '돌리기', -180, 180, 1, '°'], ['w', '선 굵기', 1, 60, .5]],
+    fv: v => P.curve.f.filter(q => q[0] !== 'w' || v.k === '선'),
+    d: { k: '면', x: 0, y: 0, r: 80, rot: 0, w: 8, cl: 1, pts: [-1, 0, 0, -1, 1, 0, 0, 1] },
+    fn: v => { const A = Array.isArray(v.pts) ? v.pts.map(Number).filter(Number.isFinite) : [], a = (v.rot || 0) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), Q = [];   // 🛡 숫자만
+      for (let i = 0; i + 1 < A.length; i += 2) { const x = A[i] * v.r, y = A[i + 1] * v.r; Q.push([v.x + x * c - y * si, v.y + x * si + y * c, v.k === '선' ? v.w / 2 : 0]); }
+      if (Q.length < 2) Q.push([v.x - 1, v.y], [v.x + 1, v.y]); return v.k === '면' && Q.length > 2 ? polyS(Q) : lineD(Q); } },
   wstripe: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '물결 줄무늬', ic: 'M3 8c3-3 6 3 9 0s6 3 9 0 M3 15c3-3 6 3 9 0s6 3 9 0', m: '줄무늬 + 사인 (물결) · 삼각파 (지그재그 = 쉐브론)', sel: [['k', '모양', ['물결', '지그재그']]], f: [['p', '간격', 6, 150, 1], ['w', '굵기', 1, 100, 1], ['A', '높이', 0, 50, .5], ['L', '물결 길이', 10, 300, 1], ['a', '각도', -90, 90, 1, '°']], d: { k: '물결', p: 30, w: 12, A: 6, L: 60, a: 0 },
     fn: v => (x, y) => { const [lx, ly] = rotIn(x, y, v.a * D2R), f = lx / v.L, off = v.k === '지그재그' ? v.A * (4 * Math.abs(f - Math.floor(f) - .5) - 1) : v.A * Math.sin(TAU * f), u = ly - off, m = ((u % v.p) + v.p) % v.p; return Math.abs(m - v.p / 2) - v.w / 2; } },
   tring: { cat: '칸', kit: 'pat', tile: 1, lv: '중', n: '동그랗게 깔기', ic: 'M12 12h.1 M12 7a5 5 0 110 10 5 5 0 010-10 M12 3a9 9 0 110 18 9 9 0 010-18', m: '가운데에서 링으로 · 링마다 칸 수 = 둘레 ÷ 칸 간격 (2πR ÷ s) · 만다라 · 과녁', sel: [['k', '방향', ['바깥 보기', '그대로']]], f: [['dr', '링 간격', 10, 200, 1], ['ds', '칸 간격', 10, 200, 1]], d: { k: '바깥 보기', dr: 50, ds: 50 },
@@ -797,7 +803,7 @@ const GHD = {
     return h0.map(h => Object.assign(h, { lab: '가지' })).concat(mk('s', ['s'], [d[0] * R, d[1] * R], 'g', '작아짐', (v, q) => { v.s = clamp(r2((len(q[0], q[1]) - v.D - 8) / 30, .01), .1, .9); }, null, [d[0] * v.D, d[1] * v.D])); },
   along: (v, B, h0) => h0.map(h => Object.assign(h, { g: '길' }))
 };
-P.text.noGui = v => { const on = P.text.fv(v).map(q => q[0]); return P.text.f.map(q => q[0]).filter(k => !on.includes(k)); }; P.polar.noGui = v => v.m > 0 ? [] : ['B']; P.wave.noGui = v => v.how === '가로세로' ? ['k'] : ['w']; P.fourier.noGui = v => v.k === '선' ? [] : ['t'];   // 지금 방식에 안 쓰는 값은 숨겨요
+P.curve.noGui = v => v.k === '선' ? [] : ['w']; P.text.noGui = v => { const on = P.text.fv(v).map(q => q[0]); return P.text.f.map(q => q[0]).filter(k => !on.includes(k)); }; P.polar.noGui = v => v.m > 0 ? [] : ['B']; P.wave.noGui = v => v.how === '가로세로' ? ['k'] : ['w']; P.fourier.noGui = v => v.k === '선' ? [] : ['t'];   // 지금 방식에 안 쓰는 값은 숨겨요
 Object.assign(P.poly, { gg: { n: '모양' } }); Object.assign(P.star, { gg: { n: '모양' } }); Object.assign(P.graph, { gg: {} }); Object.assign(P.polar, { gg: { k: '모양', m: '모양' } }); Object.assign(P.lissa, { gg: { a: '모양', b: '모양', dl: '모양' } });
 Object.assign(P.fourier, { gg: { N: '모양', s: '모양' } }); Object.assign(P.lsys, { gg: { it: '모양', t: '모양' } }); Object.assign(P.jitter, { ring: ['A'] }); Object.assign(P.along, { gg: { n: '길', ph: '길', s0: '크기', s1: '크기' } }); Object.assign(P.fractal, { gg: { n: '모양', depth: '모양' } });
 Object.entries(GHD).forEach(([k, fn]) => { if (!P[k]) return; const h0 = P[k].hd; P[k].hd = (v, B) => fn(v, B || B_D, h0 ? h0(v) : []); });

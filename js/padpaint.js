@@ -305,12 +305,24 @@
         shpRegen(false); paintProps(); paintTools(); paintLayers(); say(p.n, 1600);   // 수식 글 뺐어요 (도련 12-20 '메뉴에 수식 다 지워줘' · 부품 m 은 코드 설명으로만)
     }
     /* 🧺 재료 (도련 12-25 '왼쪽에 소스가 기능과 함께 늘어져 있는 게 별로 · 알고 보면 모양과 무늬') : 💠 모양 · 🔲 무늬 · 🔤 글자 = 누르면 블록 · 종류 (원 · 별 · 줄무늬 …) = 블록 안에서 */
-    const SRC_CAT = ['놓기', '무늬'], SHP_SRC = [['shape', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z', '모양', 'pk'], ['mu', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '무늬', 'pc'], ['txt', 'M5 5h14 M12 5v14', '글자', 'sk']];
-    const srcList = st => { const K = window.ShapeKit, p = K.P[st.t]; return !p || st.t === 'text' ? null : p.cat === '놓기' ? Object.keys(K.P).filter(k => K.P[k].cat === '놓기' && k !== 'text' && K.P[k].menu !== 0) : p.cat === '무늬' ? Object.keys(K.P).filter(k => K.P[k].cat === '무늬' && K.P[k].menu !== 0) : null; };
+    const SRC_CAT = ['놓기', '무늬'], SHP_SRC = [['shape', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z', '모양', 'pk'], ['mu', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '무늬', 'pc'], ['txt', 'M5 5h14 M12 5v14', '글자', 'sk'], ['crv', 'M4 17c3-9 6-11 8-6s5 4 8-6', '곡선', 'lv']];
+    const srcList = st => { const K = window.ShapeKit, p = K.P[st.t]; return !p || st.t === 'text' || st.t === 'curve' ? null : p.cat === '놓기' ? Object.keys(K.P).filter(k => K.P[k].cat === '놓기' && k !== 'text' && K.P[k].menu !== 0) : p.cat === '무늬' ? Object.keys(K.P).filter(k => K.P[k].cat === '무늬' && K.P[k].menu !== 0) : null; };
     function srcAdd(k) { const s = shpCur();
         if (k === 'txt') { shpAdd('text'); return; }
+        if (k === 'crv') { const C = crvAll(); if (!C.length) { say('〰 곡선에서 먼저 선을 그려요', 2000); return; } shpAdd('curve', crvV(C[C.length - 1])); return; }
         if (k === 'mu') { shpAdd(P.lastMu || 'stripes'); return; }
         shpAdd(P.lastPrim || 'circle'); }
+    /* 〰 곡선 = 모양 재료 (도련 12-25 '곡선을 모양 블록 재료로') : 곡선 레이어의 선 하나를 점 목록으로 베껴요 (가운데 0 · 가장 긴 쪽의 반 = 1) · 곡선 레이어는 그대로 */
+    function crvAll() { const o = [], bz = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+        P.layers.forEach(L => { if (L.type !== 'vec' || L.gsh) return; let n = 0; (L.shapes || []).forEach(sv => vecSubs(sv).forEach(q => { const A = q.pts, pt = []; if (A.length < 2) return;
+            const seg = (a, b) => { const k = a.ox === a.x && a.oy === a.y && b.ix === b.x && b.iy === b.y ? 1 : Math.max(4, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6)); for (let i = 1; i <= k; i++) { const t = i / k; pt.push(bz(a.x, a.ox, b.ix, b.x, t), bz(a.y, a.oy, b.iy, b.y, t)); } };
+            pt.push(A[0].x, A[0].y); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.closed) seg(A[A.length - 1], A[0]);
+            o.push({ nm: L.name + ' · 선 ' + (++n), pt, cl: q.closed }); })); });
+        return o; }
+    function crvV(c) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const A = c.pt; for (let i = 0; i < A.length; i += 2) { x0 = Math.min(x0, A[i]); x1 = Math.max(x1, A[i]); y0 = Math.min(y0, A[i + 1]); y1 = Math.max(y1, A[i + 1]); }
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hf = Math.max(x1 - x0, y1 - y0, 1) / 2, st = Math.max(1, Math.ceil(A.length / 2 / 600)), pts = [];   // 점 600개까지
+        for (let i = 0; i < A.length; i += 2 * st) pts.push(Math.round((A[i] - cx) / hf * 1000) / 1000, Math.round((A[i + 1] - cy) / hf * 1000) / 1000);
+        return { pts, cl: c.cl ? 1 : 0, k: c.cl ? '면' : '선', nm: String(c.nm).slice(0, 40) }; }
     function srcSwap(i, t) {                                                   // 🧺 블록 안에서 종류 바꾸기 = 같은 자리 · 합치기 · 부품 색 · 무늬 색 그대로
         const K = window.ShapeKit, s = shpCur(); if (!s) return; const sh = s.sh, old = sh.steps[i], p = K.P[t]; if (!old || !p || old.t === t) return; histVec(P.cur);
         const before = sh.steps.slice(0, i).some(q => K.P[q.t] && K.P[q.t].prim), st = K.newStep(t, before); st.on = old.on; st.id = old.id; if (old.v.col != null) st.v.col = old.v.col; if (p.cat === '무늬' && old.v.c) st.v.c = old.v.c;
@@ -450,6 +462,7 @@
                 + `<span class="bt"><button type="button" data-sta="on" data-i="${i}" title="${st.on ? '잠깐 끄기 (이 단계 없이 보기)' : '켜기'}">${st.on ? '👁' : '🙈'}</button><button type="button" data-sta="up" data-i="${i}" title="위로">▲</button><button type="button" data-sta="dn" data-i="${i}" title="아래로">▼</button><button type="button" data-sta="del" data-i="${i}" title="빼기">✕</button></span></div>`
                 + (open ? `<div class="pp-shbd">${st.t === 'mix' ? mixUI(st, sh, i) : st.t === 'soft' ? softUI(st, sh, i) : ''}`
                     + (p.cat === '무늬' ? blkUI(st, sh) : '') + (srcList(st) ? `<div class="pp-shsub">${K.P[st.t].cat === '무늬' ? '🔲 어떤 무늬' : '💠 어떤 모양'}</div>${ddBox(i + ':src', `${shpIc(p.ic, tone)}<b>${esc(p.n)}</b>`, `<div class="pp-srcpick">${srcList(st).map(k => `<button type="button" data-srcsw="${k}" data-i="${i}" class="${k === st.t ? 'on' : ''}" title="${esc(K.P[k].n)}">${shpIc(K.P[k].ic, K.CTONE[K.P[k].cat])}<small>${esc(K.P[k].n)}</small></button>`).join('')}</div>`)}` : '')
+                    + (st.t === 'curve' ? `<div class="pp-shsub">〰 어떤 곡선</div>${ddBox(i + ':crv', `<b>${esc(st.v.nm || '곡선')}</b>`, crvAll().map((c, j) => `<button type="button" class="pp-ddi${c.nm === st.v.nm ? ' on' : ''}" data-crv="${j}" data-i="${i}">〰 ${esc(c.nm)}</button>`).join('') || '<small>곡선 레이어에 선이 없어요</small>')}` : '')   /* 〰 곡선 고르기 = 그 자리 펼침 */
                     + (p.cat === '무늬' ? '' : blkUI(st, sh)) + (p.txt ? `<div class="pp-shsub">🔤 글자 <small>Enter = 줄 바꿈</small></div><textarea class="pp-shtxt" data-shtxt="${i}" rows="${Math.min(5, String(st.v.txt || '').split('\n').length + 1)}" maxlength="80">${esc(st.v.txt || '')}</textarea>` : '')
                     + (p.prim && p.cat !== '무늬' && sh.steps.find(q => K.P[q.t] && K.P[q.t].prim && K.P[q.t].cat !== '무늬') === st ? `<div class="pp-shsub">🎨 모양 색</div>${colRow('shcol', sh.c)}` : '')   /* 🎨 모양 색 = 첫 💠 모양 블록 안 (도련 12-25) */
                     + (p.prim && p.cat !== '무늬' && sh.steps.find(q => K.P[q.t] && K.P[q.t].prim && K.P[q.t].cat !== '무늬') !== st ? `<div class="pp-shsub">🎨 부품 색</div>${colRow('shpart', st.v.col || '', `<i data-shpart="" class="auto${st.v.col ? '' : ' on'}" title="모양 색과 같게" style="background:${sh.c}">모</i>`)}` : '')
@@ -483,6 +496,7 @@
             paintProps(); return; } }
         { const z = t.closest('[data-sti], [data-sta]'); if (z) P.grEd = false; }
         { const xs = e.type === 'click' && t.closest('[data-xsel]'); if (xs) { xselTog(); return; } }   // 🌐 전체 틀
+        { const w = e.type === 'click' && t.closest('[data-crv]'); if (w) { const c = crvAll()[+w.dataset.crv], st = sh.steps[+w.dataset.i]; if (c && st) { histVec(L); Object.assign(st.v, crvV(c)); } P.dd = null; shpRegen(false); paintProps(); return; } }   // 〰 다른 곡선으로
         { const w = e.type === 'click' && t.closest('[data-srcsw]'); if (w) { P.dd = null; srcSwap(+w.dataset.i, w.dataset.srcsw); return; } }   // 🧺 블록 안 종류
         { const w = e.type === 'click' && t.closest('[data-mxa], [data-mxb], [data-mxk], [data-mxv], [data-mxc]'); if (w) { const st = sh.steps[P.shpSt]; if (!st || (st.t !== 'mix' && st.t !== 'soft')) return; histVec(L); const d = w.dataset, v = st.v;   // 🔗 섞기 · 🫧 말랑 블록 안
             if (d.mxa) { v.a = d.mxa; if (v.b === v.a) v.b = 'all'; } else if (d.mxb) v.b = d.mxb; else if (d.mxk) v.keep = d.mxk; else if (d.mxv != null) v.vis = +d.mxv; else if (d.mxc != null) v.mc = d.mxc; P.dd = null; shpRegen(false); paintProps(); return; } }
