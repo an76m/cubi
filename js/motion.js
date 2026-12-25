@@ -236,7 +236,7 @@ function updCtl() {
 // ════════ 10. 아래 : 🎞 필름 띠 + 층 막대 ════════
 const TCOL = { morph: '#d6ecf7', pixel: '#f6c3d3', vector: '#dccff6', brush: '#f4c9dc', text: '#f8d6b8', image: '#c8e3f5', grad: '#f6e3ad', fx: '#c3e9dc' };
 const TSVG = { morph: ['morph', '#6fb8f2'], pixel: ['grid', '#f27aa0'], vector: ['pen', '#c9a8ff'], brush: ['brush', '#f4a7c0'], text: ['text', '#9fd8e6'], image: ['img', '#9fd0a0'], grad: ['grad', '#e0b0f0'], fx: ['spark', '#ffd27a'] };
-const ADDS = [['pixel', '도트', '칸 그림', '#fdeef3', '#e0789a'], ['text', '글자', '', '#eaf4f6', '#5fa3b3'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
+const ADDS = [['pixel', '도트', '칸 그림', '#fdeef3', '#e0789a'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
 function renderTimeline() {
   const F = $('#film'); F.innerHTML = ''; const D = S.P.dur;
   const strip = h('div', { class: 'strip', id: 'strip', title: '끌어서 시간 옮기기' }, h('canvas', { id: 'stripCv' }), h('div', { class: 'head', id: 'head' }));
@@ -322,14 +322,16 @@ function addLayer0(k) {
   if (k === 'vector') toast('✏️ 무대 위에 바로 그려요');
   if (k === 'brush') toast('🖌 무대 위에 바로 칠해요');
 }
-function linesLayers(r) {   // ✍️ 그림판 곡선 → 선 그림 층 + 🔤 글자 층 (그림판에서 그은 점 그대로 · 그려짐 % 가 돼요 · 도련 12-17) · 붙인 모션 (hostPut) 이 써요
+function txtLayers(T) {   // 🔤 그림판 💠 모양 글자 → 모션 글자 층 (모션에서는 글자를 새로 만들지 않아요 · 도련 12-25 '소스를 가지고 와서')
+  return (T || []).map(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c, font: t.font || 'jua', b: !!t.b }); L.x = t.x; L.y = t.y; L.r = t.r || 0; return L; });
+}
+function linesLayers(r) {   // ✍️ 그림판 곡선 → 선 그림 층 (그림판에서 그은 점 그대로 · 그려짐 % 가 돼요 · 도련 12-17) · 붙인 모션 (hostPut) 이 써요
   const out = [];
   if (r.strokes.length) { const L = NEW.vector(), P0 = pose(L, S.t);
     r.strokes.forEach(q => { const lp = []; for (let i = 0; i < q.p.length; i += 2) lp.push(...toLocal(L, { x: q.p[i], y: q.p[i + 1] })); const pts = q.ln ? lp : chaikin(resampleLine(lp, 2.5 / P0.s), S.pen.smooth);   // ln = 그림판 모양 길 (점 그대로 · 모서리 뾰족)
       const T = v => toLocal(L, { x: v[0], y: v[1] }).map(n => +n.toFixed(1)), G = q.gr ? Object.assign({ k: q.gr.k, c2: q.gr.c2, mid: q.gr.mid }, q.gr.k === 'rad' ? { f: T(q.gr.f), c: T(q.gr.c), fr: +(q.gr.fr / P0.s).toFixed(1), r: +(q.gr.r / P0.s).toFixed(1) } : { a: T(q.gr.a), b: T(q.gr.b) }) : null;
       L.vec.strokes.push(Object.assign({ p: pts.map(v => +v.toFixed(1)), w: +(q.w / P0.s).toFixed(2), c: q.c, f: q.z ? q.f : '', z: q.z && pts.length > (q.ln ? 2 : 4), g: 1 }, q.ln ? { ln: 1 } : {}, q.o != null ? { o: q.o } : {}, q.d ? { d: 1 } : {}, q.bt ? { bt: 1 } : {}, G ? { gr: G } : {}, q.rb && q.ln ? { rb: q.rb, bo: q.bo } : {})); });   // 🎨 투명도 o · 점선 d · 각진 끝 bt · 그라데이션 gr · 고리 rb (합치기 · 빼기 · 겹친 곳)
     out.push(L); }
-  r.texts.forEach(t => { const L = NEW.text(); Object.assign(L.txt, { s: t.s, size: t.size, c: t.c, font: 'jua', b: false }); L.x = t.x; L.y = t.y; L.r = t.r || 0; if (t.o != null && t.o < 1) L.o = Math.round(t.o * 100); if (t.sc) Object.assign(L.look.outline, { on: true, c: t.sc, w: Math.min(30, t.sw) }); out.push(L); });   // 🔤 그림판 곡선 글씨와 같은 글꼴 (주아)
   return out;
 }
 /* 🎬 붙인 모션 (도련 12-24 '패턴 · 필터처럼 원본 레이어에 붙어서') : 그림판 원본 레이어 → 이 장면의 층 (hk = 원본 레이어 번호)
@@ -337,7 +339,7 @@ function linesLayers(r) {   // ✍️ 그림판 곡선 → 선 그림 층 + 🔤
 const KEEPX = new Set(['id', 'type', 'name', 'img', 'vec', 'txt', 'mp', 'hk', 'hx', 'hy']);
 function hostPut(hk, r) {
   const old = S.P.layers.filter(l => l.hk === hk), at0 = S.P.layers.findIndex(l => l.hk === hk), at = at0 < 0 ? S.P.layers.length : at0;
-  const A = r.kind === 'morph' ? [NEW.morph(r.nodes)] : r.kind === 'line' ? linesLayers(r) : (() => { const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.hx = r.x; L.hy = r.y; return [L]; })();
+  const A = (r.kind === 'morph' ? [NEW.morph(r.nodes)] : r.kind === 'line' ? linesLayers(r) : r.kind === 'text' ? [] : (() => { const L = NEW.image(r.src, r.w, r.h); L.x = r.x; L.y = r.y; L.hx = r.x; L.hy = r.y; return [L]; })()).concat(txtLayers(r.texts));
   A.forEach((L, i) => { L.hk = hk; if (L.type !== 'text') L.name = r.name; const k = old.find(o => o.type === L.type && !o._u); if (!k) return; k._u = 1;
     Object.keys(k).forEach(q => { if (!KEEPX.has(q) && q[0] !== '_') L[q] = k[q]; });
     if (L.type === 'morph' && k.mp) L.mp = Object.assign({}, k.mp, { nodes: r.nodes });   // 🔀 모핑 = 모양만 새로 (빠르기 · 머묾 그대로)
