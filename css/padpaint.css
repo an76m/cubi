@@ -5,7 +5,7 @@
 #tbWs.tb-paint .shm-panel h4 em { margin-left: auto; font-style: normal; font-weight: 700; color: #b08a98; font-size: 10.5px; }
 #tbWs.tb-paint .tb-mid { padding: 0; gap: 8px; justify-content: stretch; align-items: stretch; overflow: hidden; }
 /* 위 : 모드 · 되돌리기 */
-.pp-barx { display: flex; align-items: center; gap: 14px; flex: 1; margin-left: 14px; }
+.pp-barx { display: flex; align-items: center; justify-content: safe center; gap: 14px; flex: 1; margin-left: 14px; }   /* 위 메뉴 = 가운데 (도련 12-26) */
 .pp-mode { display: flex; background: #fff; border: 3px solid #6b4438; border-radius: 14px; padding: 3px; gap: 3px; }
 .pp-mode button { border: 0; background: none; padding: 6px 15px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 900; color: #8a6a76; cursor: pointer; text-align: left; }
 .pp-mode button small { display: block; font-size: 10px; font-weight: 700; opacity: .85; }
@@ -420,8 +420,8 @@
 .pp-ly { grid-template-columns: 20px 34px minmax(0, 1fr) auto; gap: 5px; }
 #tbWs.tb-paint .pp-ly { padding: 3px 4px 3px 6px; border-radius: 12px; }
 .pp-ly canvas, #tbWs.tb-paint .pp-ly canvas { width: 34px; height: 26px; border-radius: 6px; border-width: 1.5px; }
-.pp-ly .nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
-.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 2.6em; }
+.pp-ly .nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; padding: 2px 0 3px; }
+.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 1.2em; }
 .pp-ly .nm .tag { margin-left: 0; flex: none; }
 .pp-ly .nm i { font-style: normal; font-size: 11px; flex: none; }
 .pp-ly .nm em { font-style: normal; font-size: 10px; color: #a07f8b; font-weight: 700; flex: none; }
@@ -652,7 +652,9 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-mxpic button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border: 2px solid #eadbe1; border-radius: 11px; background: #fff; cursor: pointer; font: inherit; }
 .pp-mxpic button.on { border-color: #ee86ac; background: #fff0f5; } .pp-mxpic small { font-size: 10.5px; color: #6b4438; }
 
-.pp-ly .nm .pp-fxon { margin-left: auto; flex: none; border: 1.5px solid #e6d9ff; background: #f6f1ff; border-radius: 8px; padding: 1px 6px; font: inherit; font-size: 11px; font-weight: 800; color: #5a43a8; cursor: pointer; }
+.pp-ly .nm .pp-fxon { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 3px; border: 2px solid #c9b6ff; background: #f3edff; border-radius: 10px; padding: 2px 6px; font: inherit; font-size: 10.5px; font-weight: 800; color: #5a43a8; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #ddd0ff; }
+.pp-ly .nm .pp-fxon:hover { background: #e9e0ff; }
+.pp-ly .nm .pp-fxon:active { transform: translateY(1px); box-shadow: none; }   /* 🧱 필터보기 = 단추 (도련 12-26) */
 .pp-ly .nm .pp-fxon.mv { border-color: #b89cff; animation: ppFxOn 1.6s ease-in-out infinite; }
 @keyframes ppFxOn { 50% { background: #e9e0ff; } }
 .pp-sfrec { position: absolute; inset: 0; z-index: 40; cursor: crosshair; background: rgba(184, 156, 255, .08); outline: 3px dashed #b89cff; outline-offset: -3px; touch-action: none; }
