@@ -401,7 +401,7 @@
     function cbSt() { const s = shpCur(), st = s && P.shpSt >= 0 && s.sh.steps[P.shpSt]; return st && st.t === 'curve' && st.on ? { s, st } : null; }
     function cbUI() { const t = P.cbT || 'pen';
         return `<div class="pp-shsub">🛠 도구</div><div class="pp-tools pp-cbt">${CBT.map(([k, ic, n]) => `<button type="button" data-cbt="${k}" class="${k === t ? 'on' : ''}">${icTile(k, ic)}<small>${n}</small></button>`).join('')}</div>`
-            + (t === 'direct' ? `<div class="pp-chips pick pp-pm">${PM.filter(q => q[0] !== 'simp').map(([k, n]) => `<button type="button" data-cbpm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''); }
+            + `<div class="pp-cbopt">${vecOptH(t, '')}</div>`; }
     function cbF() { const o = cbSt(); if (!o) return null; const sh = o.s.sh, v = o.st.v, sig = JSON.stringify([v.ps, sh.ox, sh.oy, sh.sx, sh.sy, sh.r, shpU(), P.W, P.H]);
         if (P.cbF && P.cbF.sig === sig) return P.cbF;
         const D = q => { const a = shpToPx(sh, [+q.x || 0, +q.y || 0]); return { x: a[0], y: a[1] }; }, col = v.col || sh.c;
@@ -461,7 +461,8 @@
             paintProps(); return; } }
         { const z = t.closest('[data-sti], [data-sta]'); if (z) P.grEd = false; }
         { const xs = e.type === 'click' && t.closest('[data-xsel]'); if (xs) { xselTog(); return; } }   // 🌐 전체 틀
-        { const w = e.type === 'click' && t.closest('[data-cbt], [data-cbpm]'); if (w) { if (P.pen) cbDo(penEnd, 2); if (w.dataset.cbt) P.cbT = w.dataset.cbt; else P.pm = w.dataset.cbpm; paintProps(); drawOv(); return; } }   // 〰 곡선 블록 도구 · 점 다듬기 방법
+        { const w = e.type === 'click' && t.closest('[data-cbt]'); if (w) { if (P.pen) cbDo(penEnd, 2); P.cbT = w.dataset.cbt; paintProps(); drawOv(); return; } }   // 〰 곡선 블록 도구
+        if (t.closest && t.closest('.pp-cbopt')) { onOpt(e); if (e.type === 'click' && (t.closest('[data-pm]') || t.matches('[data-allpt], [data-hsep]'))) paintProps(); drawOv(); return; }   // 〰 곡선 블록 = 곡선 도구 칸 그대로 (점 고치기 방법 · 점 모두 보기 · 손잡이 따로 · 단순화 · 범위)
         { const w = e.type === 'click' && t.closest('[data-srcsw]'); if (w) { P.dd = null; srcSwap(+w.dataset.i, w.dataset.srcsw); return; } }   // 🧺 블록 안 종류
         { const w = e.type === 'click' && t.closest('[data-mxa], [data-mxb], [data-mxkv], [data-mxc]'); if (w) { const st = sh.steps[P.shpSt]; if (!st || (st.t !== 'mix' && st.t !== 'soft' && st.t !== 'blend')) return; histVec(L); const d = w.dataset, v = st.v;   // 🔗 섞기 · 🫧 말랑 블록 안
             if (d.mxa) { v.a = d.mxa; if (v.b === v.a) v.b = st.t === 'blend' ? '' : 'all'; } else if (d.mxb) v.b = d.mxb; else if (d.mxkv) { const [k, vv] = d.mxkv.split(':'); v.keep = k; v.vis = +vv; } else if (d.mxc != null) v.mc = d.mxc; P.dd = null; shpRegen(false); paintProps(); return; } }
@@ -617,8 +618,9 @@
     }
     async function simpApply(d) {                                               // 🖌 문지른 곳의 이어진 점 3개 이상 = 더 적은 점으로 다시 맞춰요 (js/trace1.js fit) · 끝 점은 그대로
         if (!d.hit.size) { renderAll(); return; }
+        const L = P.cur, cb = !!P.cbSw;   // 〰 곡선 블록 = 빌린 레이어 (기다리는 동안 바뀌어도)
         try { await trNeed(); } catch (e) { say('⚠ 단순화 엔진을 불러오지 못했어요'); return; }
-        const L = P.cur, err = (P.simpE || 3) / 1, U = v => { const n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; }; let n0 = 0, n1c = 0;
+        const err = (P.simpE || 3) / 1, U = v => { const n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; }; let n0 = 0, n1c = 0;
         d.hit.forEach((H, s) => {
             const A = s.pts, n = A.length, idx = [...H].sort((a, b) => a - b), runs = []; let st = null, pv = null;
             idx.forEach(i => { if (st == null) { st = pv = i; return; } if (i === pv + 1) { pv = i; return; } if (pv - st >= 2) runs.push([st, pv]); st = pv = i; }); if (st != null && pv - st >= 2) runs.push([st, pv]);
@@ -633,7 +635,7 @@
                 n0 += b - a - 1; n1c += mid.length; A.splice(a + 1, b - a - 1, ...mid);
             }
         });
-        L.dirtyV = true; P.dirty = true; renderAll(); say(n0 > n1c ? `🖌 점 ${n0} → ${n1c}개로 줄였어요` : '🖌 더 줄일 점이 없어요', 1600);
+        L.dirtyV = true; P.dirty = true; if (cb && P.cbF === L) cbPut(L, true); renderAll(); say(n0 > n1c ? `🖌 점 ${n0} → ${n1c}개로 줄였어요` : '🖌 더 줄일 점이 없어요', 1600);
     }
     /* 🔗 묶기 (도련 12-22 '여러 레이어를 한 덩어리로 같이 옮기고 돌리기') : L.grp = 묶음 번호 · L.gm = 그 레이어 배치 [a, b, c, d, e, f] (캔버스 변환 · 원래 그림은 그대로)
        - 보일 때 · 저장 · 썸네일 = layerImg 가 배치를 입혀요 · 고칠 때 = 손 자리를 거꾸로 (toDoc) · 점 · 손잡이도 같이 (drawOv)
@@ -856,6 +858,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppStage').dataset.tool = t;
     }
     const sl = (k, n, v, min, max, step, unit) => `<label class="pp-sl">${n}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step || 1}" value="${v}"><b>${unit === '%' ? Math.round(v * 100) + '%' : v + (unit || '')}</b></label>`;
+    function vecOptH(t, mid) {                                                // ✒️ 곡선 도구 칸 (곡선 카테고리 · 💠 〰 곡선 블록 같이 · 도련 12-26 '똑같이') · mid = 선 굵기 · 투명도 자리
+        const dir = t === 'direct', pm = P.pm || 'move';
+        return (dir ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === pm ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-allpt" title="고르지 않아도 모든 점이 보여요 · 보이는 점은 바로 눌러 고쳐요"><input type="checkbox" data-allpt${P.allPts ? ' checked' : ''}> 점 모두 보기</label><label class="pp-allpt" title="손잡이 (파란 선) 기울기를 왼쪽 · 오른쪽 따로 (끈 점은 꺾인 점이 돼요)"><input type="checkbox" data-hsep${P.hSep ? ' checked' : ''}> 손잡이 따로 (기울기)</label>` : '')
+            + (mid || '')
+            + (dir && pm === 'simp' ? sl('simpE', '🖌 단순화 세기', P.simpE || 3, 1, 10, 1, '') + sl('simpR', '🖌 브러시 크기', P.simpR || 20, 6, 60, 1, 'px') : '')
+            + (dir && ['move', 'rm', 'sm', 'cn', 'cut', 'join'].includes(pm) ? sl('pickR', '🎯 범위', P.pickR || 14, 6, 40, 1, 'px') : ''); }
     function paintTools() { if (P.cbSw) return;
         P.o.L.classList.toggle('pp-cssm', P.mode === 'css' || P.mode === 'svg' || P.mode === 'flt' || isShp()); P.o.L.classList.toggle('pp-sfm', P.mode === 'flt');
         P.o.L.classList.toggle('pp-pxm', P.mode === 'px'); P.o.L.classList.toggle('pp-shpm', isShp());                                         // 🖌️ 그림 모드 = 📎 사진만 (🌀 그림 → 곡선 · 🖌️ 그림 → 곡선 = 곡선 모드에 · 도련 11-29)                  // 🧩 블록 모드 = 📥 사진 · 🎨 색 칸 없이 (그림 · 곡선에 있어요 · 도련 11-18)
@@ -865,11 +873,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppToolT').innerHTML = V ? '✒️ 곡선 도구' : '🖌️ 그림 도구';
         $('ppTools').innerHTML = T.map(([k, i, n]) => `<button type="button" data-t="${k}" data-e="${i}" class="${k === P.tool ? 'on' : ''}">${icTile(k, i)}<small>${n}</small></button>`).join('');
         let h = '';
-        if (V) h = (P.tool === 'direct' ? `<h4>점 고치기 방법</h4><div class="pp-chips pick pp-pm">${PM.map(([k, n]) => `<button type="button" data-pm="${k}" class="${k === (P.pm || 'move') ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-allpt" title="고르지 않아도 이 레이어 모든 모양의 점이 보여요 · 보이는 점은 바로 눌러 고쳐요 (도련 12-01)"><input type="checkbox" data-allpt${P.allPts ? ' checked' : ''}> 점 모두 보기</label><label class="pp-allpt" title="손잡이 (파란 선) 기울기를 왼쪽 · 오른쪽 따로 (끈 점은 꺾인 점이 돼요 · 도련 12-01)"><input type="checkbox" data-hsep${P.hSep ? ' checked' : ''}> 손잡이 따로 (기울기)</label>`   // ◦ 고르고 → 점 · 선 누르기 (도련 11-29 · 왼쪽 메뉴 · 예전 떠 있는 점 막대)
-            : '')   // 점 찍기 방법 안내는 없앴어요 (도련 11-29 '찍어 보면 금방 알아요')
-            + sl('vsw', '선 굵기', P.vsw, 0, 40, 1, 'px') + sl('op', '투명도', P.op, .05, 1, .05, '%')
-            + (simpOn() ? sl('simpE', '🖌 단순화 세기', P.simpE || 3, 1, 10, 1, '') + sl('simpR', '🖌 브러시 크기', P.simpR || 20, 6, 60, 1, 'px') + `` : '')
-            + (pickOn() ? sl('pickR', '🎯 범위', P.pickR || 14, 6, 40, 1, 'px') + ((P.pm || 'move') === 'move' ? `` : '') : '');   // 설명 글은 감으로 알 수 없는 것만 (도련 12-21)
+        if (V) h = vecOptH(P.tool, sl('vsw', '선 굵기', P.vsw, 0, 40, 1, 'px') + sl('op', '투명도', P.op, .05, 1, .05, '%'));
         else {
             if (P.tool === 'brush') h += `<h4>붓 모양</h4><div class="pp-brushes">${BRUSH.map(([k, n]) => `<button type="button" data-b="${k}" class="${k === P.brush ? 'on' : ''}"><canvas width="160" height="52" data-pv="${k}"></canvas><span>${n}</span></button>`).join('')}</div>`;
             if (P.tool === 'stamp') h += `<h4>스탬프 모양</h4><div class="pp-chips pick">${STAMPS.map(([k, n]) => `<button type="button" data-stk="${k}" class="${k === (P.stampK || 'heart') ? 'on' : ''}">${n}</button>`).join('')}<button type="button" data-stj="1" class="${P.stampJ !== false ? 'on' : ''}">🎲 흩뿌리기</button></div>` + myStampUI();
@@ -1743,6 +1747,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     }
     function move(e) {
         if (!P.cbSw && P.drag && P.drag.cb) { cbDo(() => move(e), 1); return; }
+        if (!P.cbSw && !P.drag && isShp() && cbSt() && (P.cbT || 'pen') !== 'pen') { cbDo(() => move(e)); return; }   // 〰 곡선 블록 = 단순화 · 범위 동그라미 · 점 더하기 자리 미리 보기
         const p = toDoc(e), br = $('ppBr');
         { const st0 = $('ppStage'); if (st0.dataset.mode !== P.mode) st0.dataset.mode = P.mode; }   // 🖱 곡선 · 모양 · 패턴 = 보통 화살표 (도련 12-22)
         if (P.drag && P.drag.gd) { gdMove(p); return; }
