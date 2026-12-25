@@ -248,3 +248,6 @@ html #moRoot.app .strip .head{top:3px;bottom:3px;margin-left:0;transform:transla
 #moRoot .mprow { display: flex; align-items: center; gap: 8px; }
 #moRoot .mprow .mpno { width: 24px; height: 24px; border-radius: 8px; color: #fff; font-size: 12px; display: grid; place-items: center; flex: none; text-shadow: 0 0 2px #0005; }
 #moRoot .mprow select { flex: 1; min-width: 0; }
+html #moRoot.app #railmk{display:flex;flex-direction:column;gap:12px}
+html #moRoot.app #railmk .card h2{flex-wrap:wrap;white-space:nowrap}
+html #moRoot.app #railmk .card h2 em{flex-basis:100%;margin-left:0;white-space:normal}

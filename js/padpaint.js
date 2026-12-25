@@ -458,7 +458,6 @@
             <h4>🌐 모양 전체<button type="button" data-xsel class="pp-xselh${P.xsel ? ' on' : ''}" title="종이 위 틀 : 모서리 = 돌리기 · 변 = 늘이기 · 안 = 옮기기">🕹 틀</button></h4>${shpSl('g', ['sx', '가로 크기', .1, 4, .01], { sx: shpSX(sh) })}${shpSl('g', ['sy', '세로 크기', .1, 4, .01], { sy: shpSY(sh) })}${shpSl('g', ['r', '돌리기', -180, 180, 1, '°'], { r: sh.r || 0 })}
             ${gsPat(sh) ? `<div class="pp-chips"><button type="button" data-shact="tile" title="이음새 없이 반복되는 한 칸을 그림 파일로 (🧩 CSS 배경 · 굿즈)">🧩 한 칸 저장</button></div>
             <label class="pp-allpt"><input type="checkbox" data-shone${sh.one ? ' checked' : ''}> 🔍 한 칸만 보기 (조각 고치기 · 칸 부품을 잠깐 꺼요)</label>` : ''}
-            <div class="pp-chips"><button type="button" data-shact="morph" title="이 모양이 다음 모양으로 녹듯이 바뀌는 🎬 모션 층을 만들어요">🔀 모핑으로 보내기</button></div>
             `;
     }
     const shpSl = (i, [k, n, mn, mx, sp, suf = ''], v) => `<label class="pp-sl pp-shsl">${esc(n)}<input type="range" data-shk="${k}" data-i="${i}" min="${mn}" max="${mx}" step="${sp}" value="${v[k]}"><b>${Math.round(v[k] * 100) / 100}${suf}</b></label>`;
@@ -504,8 +503,6 @@
         if (a.dataset.shlc != null) { const Ln = sh.steps.find(q => q.t === 'kline'); if (!Ln) return; if (!a.dataset.nh) histVec(L); Ln.v.lc = a.dataset.shlc; shpRegen(false); paintProps(); return; }   // 선 색 (빈 값 = 면 색 진하게)
         if (a.dataset.shcol) { if (!a.dataset.nh) histVec(L); sh.c = a.dataset.shcol; P.shpCol = sh.c; if (sh.cols) sh.cols[0] = sh.c; shpRegen(false); paintProps(); paintTools(); return; }
         if (a.dataset.shact === 'tile') { patTileSave(s); return; }
-        if (a.dataset.shact === 'morph') { const L2 = P.cur, all = L2.shapes.filter(q => shpOf(q) && shpHasPrim(q)), i = all.indexOf(s), cp = q => ({ n: `${L2.name} · 모양 ${all.indexOf(q) + 1}`, sh: JSON.parse(JSON.stringify(q.sh)), id: L2.id + '_' + L2.shapes.indexOf(q) });   // 🔀 이 모양부터 레이어 모양 모두 차례로 (이름 · id = ppShapeList 와 같아 🔄 다시 가져오기 돼요 · 12-20)
-            const nodes = all.slice(i).concat(all.slice(0, i)).slice(0, 6).map(cp); moShow(true); let n = 0; const go = () => { const A = moApi(); if (A && A.morph && P.mo) { A.morph(nodes); if (nodes.length < 2) say('🔀 모양이 하나예요 · 💠 모양에서 ＋ 새 모양으로 하나 더 만들어요', 2600); } else if (n++ < 40) setTimeout(go, 150); }; setTimeout(go, 200); return; }
     }
     function shpDup() { const s = shpCur(), L = P.cur; if (!s) return; const sh = s.sh; histVec(L); const c = shpBuild(Object.assign(JSON.parse(JSON.stringify(sh)), { ox: sh.ox + 12, oy: sh.oy + 12 }, sh.id ? { id: shpId() } : {})); L.shapes.splice(L.shapes.indexOf(s) + 1, 0, c); P.sel = c; P.shpSt = -1; L.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); drawOv(); }   // ⧉ 바로 아래에 복제
     function shpDel() { const s = shpCur(); if (!s) return; histVec(P.cur); P.cur.shapes.splice(P.cur.shapes.indexOf(s), 1); P.sel = null; P.cur.dirtyV = true; P.dirty = true; renderAll(); paintProps(); paintTools(); drawOv(); }

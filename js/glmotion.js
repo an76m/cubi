@@ -7,7 +7,7 @@
 (function () {
 'use strict';
 const M = window.MoCore;
-const { clamp, lerp, TAU, RAD, W, hash, hex2rgb, rampAt, curveAt, pose, fxParticles, mpAt, frac, myAt2, MYN, MPN, mpField, mpMix, mpDark } = M;
+const { clamp, lerp, TAU, RAD, W, hash, hex2rgb, rampAt, curveAt, pose, keyVal, scMany, fxParticles, mpAt, frac, myAt2, MYN, MPN, mpField, mpMix, mpDark } = M;
 const FONTS = { round: '"Malgun Gothic","Apple SD Gothic Neo",sans-serif', jua: 'Jua,"Gowun Dodum",sans-serif', hand: '"Nanum Pen Script","Gaegu","Segoe Print",cursive', serif: '"Batang","Nanum Myeongjo",serif', mono: '"D2Coding",Consolas,monospace' };
 const tfont = L => `${L.txt.b ? '800 ' : ''}${L.txt.size}px ${FONTS[L.txt.font] || FONTS.round}`;
 const BRS = 400, FR = 230, FN = 192;   // 붓 그림판 · 🔀 모핑 거리 = ±230 을 192 칸
@@ -381,13 +381,13 @@ function finishLook(name, L, k, P) {
 
 /* ════════ 7. 한 층 · 한 장면 ════════ */
 function renderLayer(name, L, t) {
-  const k = V.k, f = fb(name, V.w, V.h), P = pose(L, t), sc = L.scat, many = L.type !== 'fx' && sc && sc.n > 1; target(f, true);
+  const k = V.k, f = fb(name, V.w, V.h), P = pose(L, t), sc = L.scat, many = scMany(L); target(f, true);
   if (L.type === 'fx') { if (P.o <= 0) return null; drawFx(f, L, t); }
   else { if (t < L.t0 - 1e-6 || t > L.t1 + 1e-6) return null;
-    if (many) { const D = SC.dur;
-      for (let i = 0; i < sc.n; i++) { const Pi = sc.desync ? pose(L, (t + hash(sc.seed, i + 50) * D) % D) : P; if (Pi.o <= 0 || Pi.s <= 0) continue;
-        const dx = (hash(sc.seed, i) - .5) * sc.w, dy = (hash(sc.seed + 1, i) - .5) * sc.h, s = lerp(sc.s0, sc.s1, hash(sc.seed + 2, i)) / 100, rr = (hash(sc.seed + 3, i) - .5) * 2 * sc.rot;
-        drawContent(f, mul(V.M, trs(Pi.x + dx, Pi.y + dy, (Pi.r + rr) * RAD, Pi.s * Pi.sx * s, Pi.s * Pi.sy * s)), L, Pi, clamp(Pi.o, 0, 1)); }
+    if (many) { const D = SC.dur, n = Math.round(clamp(keyVal(L, 'sn', t), 1, 60)), sw = keyVal(L, 'sw', t), shh = keyVal(L, 'sh', t), ph = clamp(keyVal(L, 'sp', t), 0, 100) / 100;   // 🎬 여러 개로 제각각 = 개수 · 퍼진 너비 · 높이 · 박자 차이 (◆ 키프레임 · 크기 · 기울기 섞기 = 💠 모양 패턴)
+      for (let i = 0; i < n; i++) { const Pi = ph > 0 ? pose(L, (((t + hash(sc.seed, i + 50) * D * ph) % D) + D) % D) : P; if (Pi.o <= 0 || Pi.s <= 0) continue;
+        const dx = (hash(sc.seed, i) - .5) * sw, dy = (hash(sc.seed + 1, i) - .5) * shh;
+        drawContent(f, mul(V.M, trs(Pi.x + dx, Pi.y + dy, Pi.r * RAD, Pi.s * Pi.sx, Pi.s * Pi.sy)), L, Pi, clamp(Pi.o, 0, 1)); }
       P.o = 1; }
     else { if (P.o <= 0 || P.s <= 0) return null; drawContent(f, mul(V.M, trs(P.x, P.y, P.r * RAD, P.s * P.sx, P.s * P.sy)), L, P); } }
   const bb = L.type === 'fx' || many ? { x0: 0, y0: 0, x1: W, y1: W } : bbOf(L, P);
@@ -425,7 +425,7 @@ function clean(P0) {   // 모션 자료 → 걸러진 것 (안 되면 null)
     if (!L || typeof L !== 'object') return null; L.t0 = num(L.t0, -1, 20, 0); L.t1 = num(L.t1, -1, 20, P.dur); if (!L.look || !L.move || !L.keys) return null;
     const lk = L.look; ['outline', 'shadow', 'glow'].forEach(k => { lk[k] = lk[k] || { on: false }; }); lk.outline.w = num(lk.outline.w, 0, 40, 0); lk.shadow.b = num(lk.shadow.b, 0, 80, 0); lk.glow.b = num(lk.glow.b, 0, 80, 0); lk.fx = (Array.isArray(lk.fx) ? lk.fx : []).slice(0, 8);
     lk.fx.forEach(e => { e.bl = num(e.bl, 0, 60, 0); e.edge = num(e.edge, 0, 60, 0); e.cnt = num(e.cnt, 0, 300, 0); e.ts = num(e.ts, 1, 400, 20); e.bw = num(e.bw, 1, 2000, 120); if (e.tile && !grid(e.tile)) e.tile = null; if (!Array.isArray(e.cols) || !e.cols.length) e.cols = [{ p: 0, c: '#ffffff' }]; if (!Array.isArray(e.op) || !e.op.length) e.op = [1]; });
-    if (L.scat) L.scat.n = num(L.scat.n, 1, 60, 1);
+    if (L.scat) { L.scat.n = num(L.scat.n, 1, 60, 1); L.scat.w = num(L.scat.w, 0, 600, 320); L.scat.h = num(L.scat.h, 0, 600, 220); L.scat.ph = num(L.scat.ph, 0, 100, 100); }
     for (const p in L.keys) { if (!Array.isArray(L.keys[p])) return null; L.keys[p] = L.keys[p].slice(0, 200); if (p === 'bl') L.keys[p].forEach(q => { q.v = num(q.v, 0, 60, 0); }); if (p === 'px') L.keys[p].forEach(q => { q.v = num(q.v, 0, 64, 0); }); }
     switch (L.type) {
       case 'pixel': if (!grid(L.px)) return null; break;

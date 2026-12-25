@@ -29,10 +29,12 @@ const EASE = {
 };
 const KP = { x: '가로', y: '세로', s: '크기 %', r: '돌리기 °', o: '진하기 %', draw: '그려짐 %' };
 const FKP = { gl: ['🌟 빛남 세기 %', 100, 0, 300], bl: ['🌫 흐림 px', 0, 0, 30], br: ['☀️ 밝기 %', 100, 0, 250], sa: ['🎨 채도 %', 100, 0, 300], hu: ['🌈 색 돌리기 °', 0, -180, 180], px: ['👾 칸 크기 px', 0, 0, 40] };   // 🎛 필터도 ◆ 키프레임 (모션레이어 '필터 & 글로우')
+const SKP = { sn: ['개수', 1, 1, 60, 'n'], sw: ['퍼진 너비', 320, 0, 600, 'w'], sh: ['퍼진 높이', 220, 0, 600, 'h'], sp: ['박자 차이', 100, 0, 100, 'ph'] };   // 🎬 여러 개로 제각각 움직이기 (도련 12-25) = ◆ 키프레임도 · 처음 값은 L.scat
 const FPS = typeof ANIM_FPS === 'number' ? ANIM_FPS : 15;   // 🎞 1초 = 15칸 고정 (도련 12-19 '모션 15장' · 예전 12 · 저장도 같은 장 수 · js/util.js ANIM_FPS · 빠르기 메뉴 없음)
 const fr = () => 1 / FPS;
 const MAXD = typeof ANIM_MAX === 'number' ? ANIM_MAX : 2, MIND = .2;   // ⏱ 모션 길이 = 2초까지 (도련 12-19 '움직이는 도안은 0초부터 2초까지만' · js/util.js ANIM_MAX)
-const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : L[p];
+const baseOf = (L, p) => p === 'draw' ? 100 : FKP[p] ? (L.flt && L.flt[p] != null ? L.flt[p] : FKP[p][1]) : SKP[p] ? (L.scat && L.scat[SKP[p][4]] != null ? L.scat[SKP[p][4]] : SKP[p][1]) : L[p];
+const scMany = L => L.type !== 'fx' && !!L.scat && (L.scat.n > 1 || (L.keys.sn || []).some(k => k.v > 1));   // 여러 개인 때가 있나
 function keyVal(L, p, t) {
   const K = L.keys[p]; if (!K || !K.length) return baseOf(L, p);
   if (t <= K[0].t) return K[0].v; const n = K.length; if (t >= K[n - 1].t) return K[n - 1].v;
@@ -110,5 +112,5 @@ const MPF = new Map();
 function mpField(sh) { const key = JSON.stringify(sh); if (MPF.has(key)) return MPF.get(key); const K = window.ShapeKit; let F = K && K.compile(sh.steps); if (F) { const sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, a = (sh.r || 0) * RAD, c = Math.cos(a), n = Math.sin(a), F0 = F; F = (x, y) => F0((x * c + y * n) / sx, (-x * n + y * c) / sy) * Math.min(sx, sy); } MPF.set(key, F || (() => 1e3)); if (MPF.size > 40) MPF.delete(MPF.keys().next().value); return MPF.get(key); }
 const mpHex = h => { const n = parseInt((h || '#ff8fc2').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, mpMix = (a, b, u) => { const A = mpHex(a), B = mpHex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
 const mpDark = h => { const n = parseInt(String(h || '#888888').slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * .65).toString(16).padStart(2, '0')).join(''); };   // 💠 모양 '진하게' 와 같은 셈
-window.MoCore = { cur: { P: null }, clamp, lerp, TAU, RAD, W, hash, hex2rgb, rgb2hex, mixHex, rgba, rampAt, curveAt, EASE, KP, FKP, FPS, fr, MAXD, MIND, baseOf, keyVal, pathPrep, pathAt, MYN, MYL, myAt2, myAt, IOL, pose, flyPa, heartPt, fxParticles, frac, mpAt, MPN, mpField, mpMix, mpDark };
+window.MoCore = { cur: { P: null }, clamp, lerp, TAU, RAD, W, hash, hex2rgb, rgb2hex, mixHex, rgba, rampAt, curveAt, EASE, KP, FKP, SKP, scMany, FPS, fr, MAXD, MIND, baseOf, keyVal, pathPrep, pathAt, MYN, MYL, myAt2, myAt, IOL, pose, flyPa, heartPt, fxParticles, frac, mpAt, MPN, mpField, mpMix, mpDark };
 })();

@@ -16,7 +16,7 @@ window.moBoot = host => {
 function boot() {
 
 // ════════ 0. 작은 도구 ════════
-const { clamp, lerp, TAU, RAD, W, hash, rgb2hex, rgba, rampAt, EASE, KP, FKP, FPS, fr, MAXD, MIND, keyVal, pathAt, MYN, MYL, myAt, IOL, pose, frac, mpAt } = window.MoCore;   // 🎬 모션 계산 = js/mocore.js 한 곳 (⚡ 모션 재생기와 같이)
+const { clamp, lerp, TAU, RAD, W, hash, rgb2hex, rgba, rampAt, EASE, KP, FKP, SKP, scMany, FPS, fr, MAXD, MIND, keyVal, pathAt, MYN, MYL, myAt, IOL, pose, frac, mpAt } = window.MoCore;   // 🎬 모션 계산 = js/mocore.js 한 곳 (⚡ 모션 재생기와 같이)
 const $ = s => ROOT.querySelector(s);   // 🎬 모션 칸 안에서만 찾아요 (#moRoot)
 const cap = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) { } };   // 🎓 예시 구경하기의 가짜 마우스도 받게
 let UID = (Date.now() % 100000) * 10; const uid = () => 'L' + (UID++).toString(36);
@@ -24,7 +24,7 @@ const pool = {};
 function poolCv(name, size) { const k = name + '_' + size; let c = pool[k]; if (!c) { c = pool[k] = document.createElement('canvas'); c.width = c.height = size; } return c; }
 
 // ════════ 1. 상태 · 프로젝트 · 층 ════════
-const S = { P: null, sel: null, tab: 'make', t: 0, play: true, showPath: false, grid: false, hist: [], fut: [], dirty: true,
+const S = { P: null, sel: null, tab: 'move', t: 0, play: true, showPath: false, grid: false, hist: [], fut: [], dirty: true,
   pen: { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 },
   pix: { c: '#ff7aa6', tool: 'pen', mirror: false }, pathArm: false, rib: 0, tip: '', fi: 0, ftool: 'look', fsz: 2,
   bru: { tool: 'brush', size: 14, c: '#ff7aa6', soft: 30 }, speed: 1, recK: 'move', recArm: false, recLive: null, ltRec: null, popt: { e: 'inOut', turn: false, back: false } };
@@ -33,7 +33,7 @@ function newProject() { return { v: 1, dur: 2, fps: FPS, loop: true, bg: 'dark',
 function baseLayer(type, name) {
   return { id: uid(), name, type, vis: true, t0: 0, t1: S.P.dur, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {},
     look: { blend: 'source-over', outline: { on: false, w: 6, c: '#ffffff' }, shadow: { on: false, x: 4, y: 6, b: 8, c: '#6b3a4a', a: 35 }, glow: { on: false, b: 16, c: '#ffd0e4', a: 90 }, fx: [] },
-    my: null, move: { ein: null, eout: null }, clip: false, lock: false, flt: {}, scat: { n: 1, w: 320, h: 220, s0: 60, s1: 120, rot: 30, seed: 1, desync: true } };
+    my: null, move: { ein: null, eout: null }, clip: false, lock: false, flt: {}, scat: { n: 1, w: 320, h: 220, ph: 100, seed: 1 } };
 }
 const PAL = ['#ffffff', '#ffd1e1', '#ff9bb9', '#ff7aa6', '#e2457b', '#6b3a4a', '#2a2230', '#ffe27a', '#ffb36b', '#d9a074', '#7fdcc0', '#8fd0ff', '#c9a8ff', '#b8f0a0'];
 function fromRows(rows, map) { const d = []; rows.forEach(r => [...r].forEach(ch => d.push(map[ch] || ''))); return d; }
@@ -69,7 +69,7 @@ const selL = () => (S.P && S.P.layers.find(l => l.id === S.sel)) || null;   // �
 const keyAt = (L, p, t) => (L.keys[p] || []).find(k => Math.abs(k.t - t) < fr() / 2);
 function setKey(L, p, t, v, e) { const K = L.keys[p] || (L.keys[p] = []); const k = keyAt(L, p, t); if (k) { k.v = v; if (e) k.e = e; } else { K.push({ t: +t.toFixed(4), v, e: e || 'inOut' }); K.sort((a, b) => a.t - b.t); } }
 function delKey(L, p, t) { const K = L.keys[p]; if (!K) return; const i = K.findIndex(k => Math.abs(k.t - t) < fr() / 2); if (i >= 0) K.splice(i, 1); if (!K.length) delete L.keys[p]; }
-function setProp(L, p, v) { if ((L.keys[p] && L.keys[p].length) || p === 'draw') setKey(L, p, S.t, v); else if (FKP[p]) (L.flt || (L.flt = {}))[p] = v; else L[p] = v; }   // 키프레임이 있으면 지금 때의 키프레임을 고쳐요 (자동 기록)
+function setProp(L, p, v) { if ((L.keys[p] && L.keys[p].length) || p === 'draw') setKey(L, p, S.t, v); else if (FKP[p]) (L.flt || (L.flt = {}))[p] = v; else if (SKP[p]) L.scat[SKP[p][4]] = v; else L[p] = v; }   // 키프레임이 있으면 지금 때의 키프레임을 고쳐요 (자동 기록)
 function keyTimes(L) { const s = new Set(); for (const p in L.keys) for (const k of L.keys[p]) s.add(+k.t.toFixed(4)); return [...s].sort((a, b) => a - b); }
 
 // 🎬 내 움직임 = 사용자가 손으로 녹화하고 줄로 다듬은 한 바퀴 (길이 = 전체 루프 · 48칸 · 끝과 처음이 이어져요)
@@ -191,7 +191,7 @@ const card = (title, em, ...kids) => h('div', { class: 'card' }, h('h2', {}, tit
 const note = s => h('div', { class: 'note', html: s });
 
 // ════════ 9. 왼쪽 단계 탭 · 재생 칸 ════════
-const TABS = [['make', '그리기', '① 무엇을 — 그림 · 선 · 글자 · 알갱이를 직접'], ['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 키프레임 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
+const TABS = [['look', '입히기', '② 겉모습 — 색 · 테두리 · 홀로 · 반짝이 · 일렁이기'], ['move', '움직이기', '③ 움직임 — 키프레임 · 길 · 내 움직임 · 나타나기']];   // 📤 내보내기 탭 = 앱 밖으로 파일이 나가면 안 돼서 영구 삭제 (도련 12-14)
 const ic = n => h('span', { style: 'display:contents', html: `<svg class="i"><use href="#mo-${n}"/></svg>` });   // 선 아이콘 (head 의 그림 모음)
 function updRail() {
   const T = $('#steps'); T.innerHTML = '';
@@ -203,7 +203,7 @@ function updRail() {
   A.append(h('div', { class: 'addh' }, '층 만들기'), ...ADDS.map(([k, n, d, bg, c]) => h('button', { class: 'addk', 'data-k': k, title: n + (d ? ' · ' + d : ''), onclick: () => addLayer(k) }, h('span', { class: 'ic', style: `background:${bg};color:${c}` }, ic(TSVG[k][0])), h('small', {}, n === '그라데이션' ? '그라데' : n))));
   const R = $('#toolc'); R.innerHTML = ''; R.hidden = true;   // 🧹 무대 오른쪽 도구 칸 없앰 (도련 12-15 · 어니언 · 틸트 · 터뜨리기 영구 삭제) · 〰 길 · 손잡이 = 아래 보기 막대로
   const pb = $('#mview [data-v="path"]'); if (pb) pb.classList.toggle('on', !!S.showPath);
-  const FT = $('#ftools'); FT.innerHTML = ''; const L = selL(); FT.hidden = !L || L.type !== 'fx' || S.tab !== 'make'; if ($('#mid').classList.contains('hasft') !== !FT.hidden) { $('#mid').classList.toggle('hasft', !FT.hidden); setTimeout(fit); } if (FT.hidden) return;   // ✨ 알갱이 층 : 무대 위 도구 막대 (도련 12-11 시안3 · 초록 점 = 쓰고 있어요)
+  const FT = $('#ftools'); FT.innerHTML = ''; const L = selL(); FT.hidden = !L || L.type !== 'fx'; if ($('#mid').classList.contains('hasft') !== !FT.hidden) { $('#mid').classList.toggle('hasft', !FT.hidden); setTimeout(fit); } if (FT.hidden) return;   // ✨ 알갱이 층 : 무대 위 도구 막대 (도련 12-11 시안3 · 초록 점 = 쓰고 있어요)
   const F = L.fx, g = L.look.glow, dot = u => u ? h('i', { class: 'ud' }) : null, fset = k => () => { S.ftool = k; updRail(); renderPanel(); dirty(); };
   const fb = (k, n, tt, u) => h('button', { class: S.ftool === k ? 'on' : '', 'data-f': k, title: tt, onclick: fset(k) }, ic(n), dot(u));
   const tg = (k, n, tt, u, on, off) => h('button', { 'data-f': k, title: tt + (u ? ' · 켜짐 (무대 손잡이로 조절 · 누르면 끄기)' : ' · 누르면 켜기'), onclick: () => { (u ? off : on)(); commit(); updRail(); renderPanel(); bump(); } }, ic(n), dot(u));
@@ -344,10 +344,10 @@ function hostPut(hk, r) {
     if (L.type === 'morph' && k.mp) L.mp = Object.assign({}, k.mp, { nodes: r.nodes });   // 🔀 모핑 = 모양만 새로 (빠르기 · 머묾 그대로)
     if (L.type === 'image' && k.hx != null) { L.x = k.x + (r.x - k.hx); L.y = k.y + (r.y - k.hy); } });   // 원본 그림이 옮겨졌으면 그만큼 같이
   S.P.layers = S.P.layers.filter(l => l.hk !== hk); S.P.layers.splice(Math.min(at, S.P.layers.length), 0, ...A);
-  if (A.length) { S.sel = A[0].id; S.tab = 'make'; } commit(); renderAll();
+  if (A.length) { S.sel = A[0].id; } commit(); renderAll();
 }
 function hostDrop(hk) { const n = S.P.layers.length; S.P.layers = S.P.layers.filter(l => hk == null ? l.hk == null : l.hk !== hk); if (S.P.layers.length !== n) { if (!selL()) S.sel = S.P.layers.length ? S.P.layers[S.P.layers.length - 1].id : null; commit(); renderAll(); } }
-function add2(L) { S.P.layers.push(L); S.sel = L.id; S.tab = 'make'; commit(); renderAll(); }
+function add2(L) { S.P.layers.push(L); S.sel = L.id; commit(); renderAll(); }
 function dupLayer(L) { const c = JSON.parse(JSON.stringify(L, (k, v) => k[0] === '_' ? undefined : v)); c.id = uid(); c.name = L.name + ' 2'; c.x += 16; c.y += 16; S.P.layers.splice(S.P.layers.indexOf(L) + 1, 0, c); S.sel = c.id; commit(); renderAll(); }
 function delLayer(L) { const i = S.P.layers.indexOf(L); S.P.layers.splice(i, 1); if (S.sel === L.id) S.sel = S.P.layers.length ? S.P.layers[Math.max(0, i - 1)].id : null; commit(); renderAll(); toast('🗑 층을 지웠어요 (↶ 뒤로로 되살려요)'); }
 let imgCb = null;
@@ -365,11 +365,13 @@ function toPixel(L, n, keepS) {   // 🖼 → 👾 가져온 그림을 그림 �
 // ════════ 12. 오른쪽 칸 (고른 층 + 지금 단계) ════════
 function renderPanel() {
   if (window.ppDragSort) ppDragSort($('#right'), '.item > .it', '.item', (a, b, it, all) => { const L = selL(), A = L && L.look && L.look.fx, x = it._fx, y = all[b]._fx; if (!A || !x || !y) return; A.splice(A.indexOf(x), 1); A.splice(A.indexOf(y) + (b > a ? 1 : 0), 0, x); commit(); renderPanel(); dirty(); });   // ↕ 표면 · 휘기 = 끌어서 순서 (그림판과 같은 길 · 12-24)
+  if (S.tab !== 'look') S.tab = 'move';
   updRail(); LIVE = []; const R = $('#right'), st = R.scrollTop; R.innerHTML = ''; const L = selL();
+  { const MK = $('#railmk'); if (MK) { MK.innerHTML = ''; if (L) makePanel(MK, L); } }   // 🎬 이 층 설정 (모핑 A · B · 알갱이 · 여러 개로 제각각) = 왼쪽
   if (!L) { R.append(h('div', { class: 'card', style: 'border:0;padding:28px 22px' }, h('b', { style: 'font-size:14px;display:block;line-height:1.5' }, '층을 고르면', h('br'), '여기에 옵션이 나와요'),
     note('처음이면 위 <b>예시</b> → 예시 구경하기로 만드는 모습을 봐요.'))); return; }
   R.append(h('div', { class: 'card', style: 'padding:14px 18px' }, h('div', { class: 'flex', style: 'flex-wrap:nowrap' }, h('i', { class: 'lth', style: 'color:' + TSVG[L.type][1] }, ic(TSVG[L.type][0])), h('span', {}, h('b', { style: 'font-size:14px;display:block' }, L.name), h('span', { class: 'hint' }, TYPE_N[L.type])), h('span', { class: 'sp' }), h('span', { class: 'hint' }, `${L.t0.toFixed(2)} ~ ${L.t1.toFixed(2)}초`))));
-  ({ make: makePanel, look: lookPanel, move: movePanel })[S.tab](R, L); R.scrollTop = st;
+  ({ look: lookPanel, move: movePanel })[S.tab](R, L); R.scrollTop = st;
 }
 const bump = () => { dirty(); thumbsLater(); };
 
@@ -449,11 +451,10 @@ function makePanel(R, L) {
       sl('모양에 머무르기', () => M.hold, v => { M.hold = v; }, 0, .8, .05),
       note('꽃잎 수가 달라도 녹듯이 바뀌어요 · 색도 섞여요 · 길이 = 위 길이 막대'))); }
   if (L.type === 'fx') fxMake(R, L);
-  if (L.type !== 'fx') { const sc = L.scat;
-    R.append(card('✨ 복제 · 산란', '같은 그림을 여러 자리에', sl('개수', () => sc.n, v => { sc.n = Math.round(v); }, 1, 60, 1, '개'),
-      sl('퍼진 너비', () => sc.w, v => { sc.w = v; }, 0, 600, 1, 'px'), sl('퍼진 높이', () => sc.h, v => { sc.h = v; }, 0, 600, 1, 'px'), sl('크기 작게', () => sc.s0, v => { sc.s0 = v; }, 5, 200, 1, '%'), sl('크기 크게', () => sc.s1, v => { sc.s1 = v; }, 5, 200, 1, '%'), sl('기울기', () => sc.rot, v => { sc.rot = v; }, 0, 180, 1, '°'),
-      h('div', { class: 'flex' }, chk('움직임 제각각', () => sc.desync, v => { sc.desync = v; }), h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: () => { sc.seed = Math.floor(Math.random() * 9999); commit(); bump(); } }, '🎲 자리 다시')),
-      note('개수가 2개 이상이면 여기저기 뿌려져요 (벚꽃 · 하트 · 별 가득)'))); }
+  if (L.type !== 'fx') { const sc = L.scat, ks = p => sl(SKP[p][0], () => keyVal(L, p, S.t), v => setProp(L, p, p === 'sn' ? Math.round(v) : v), SKP[p][2], SKP[p][3], 1, p === 'sn' ? '개' : p === 'sp' ? '%' : 'px', [L, p]);   // 🎬 여러 개로 제각각 움직이기 (도련 12-25 · ◆ 키프레임 · 멈춘 뿌리기 · 크기 · 기울기 섞기 = 💠 모양 패턴)
+    R.append(card('🎬 여러 개로 제각각 움직이기', '같은 움직임을 여러 개가 따로따로', ks('sn'), ks('sw'), ks('sh'), ks('sp'),
+      h('div', { class: 'flex' }, h('span', { class: 'sp' }), h('button', { class: 'pill', onclick: () => { sc.seed = Math.floor(Math.random() * 9999); commit(); bump(); } }, '🎲 자리 다시')),
+      note('박자 차이 0 = 다 같이 · 올리면 따로따로 (벚꽃이 흩날리듯) · ◆ 로 시간 따라 (모였다 펑 퍼지기 · 하나씩 늘어나기) · 크기 · 기울기를 섞으려면 💠 모양 패턴'))); }
 }
 function fxMake(R, L) {
   const F = L.fx; S.fi = Math.min(S.fi, F.frames.length - 1); const G = F.frames[S.fi];
@@ -768,7 +769,7 @@ function handles(L) {
   if (S.tab === 'look') { const b = lbb(L, P); for (const e of L.look.fx) if (e.k === 'my' && e.lt && e.lt.on && !e.off) { const i = Math.floor(frac(S.t / S.P.dur) * MYN), fx = e.lt.pth ? e.lt.pth.x[i] : e.lt.x, fy = e.lt.pth ? e.lt.pth.y[i] : e.lt.y; out.push({ id: 'lt', p: [b.x0 + fx * (b.x1 - b.x0), b.y0 + fy * (b.y1 - b.y0)], e }); } }   // 🔦 빛 자리
   return { P, list: out };
 }
-const lbb = (L, P) => L.type === 'fx' || (L.scat && L.scat.n > 1) ? { x0: 0, y0: 0, x1: W, y1: W } : bbOf(L, P || pose(L, S.t));
+const lbb = (L, P) => L.type === 'fx' || scMany(L) ? { x0: 0, y0: 0, x1: W, y1: W } : bbOf(L, P || pose(L, S.t));
 function arrow(x, a, b, col, k, lab) { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 3 * k; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.beginPath(); x.moveTo(b[0] + Math.cos(an) * 4 * k, b[1] + Math.sin(an) * 4 * k); x.lineTo(b[0] + Math.cos(an + 2.5) * 11 * k, b[1] + Math.sin(an + 2.5) * 11 * k); x.lineTo(b[0] + Math.cos(an - 2.5) * 11 * k, b[1] + Math.sin(an - 2.5) * 11 * k); x.fill(); if (lab) { x.font = `${11 * k}px sans-serif`; x.fillText(lab, b[0] + 8 * k, b[1] - 6 * k); } }
 function drawOver() {
   const x = OV, k = cssK(), L = selL(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, W);
@@ -807,7 +808,7 @@ function chaikin(p, n) { for (let r = 0; r < n; r++) { if (p.length < 6) break; 
 function moFrame(L) { const P = pose(L, S.t), b = cbox(L), sx = P.s * P.sx, sy = P.s * P.sy, lx = (b.x0 + b.x1) / 2 * sx, ly = (b.y0 + b.y1) / 2 * sy, c = Math.cos(P.r * RAD), n = Math.sin(P.r * RAD);
   return { cx: P.x + lx * c - ly * n, cy: P.y + lx * n + ly * c, w: Math.abs((b.x1 - b.x0) * sx), h: Math.abs((b.y1 - b.y0) * sy), r: P.r }; }
 const XF = () => window.XForm && S.showPath && !S.recArm && !S.pathArm;   // ✋ 선택을 고른 때만 (처음엔 안 보여요 · 도련 12-20)
-const fxLook = L => !!L && L.type === 'fx' && S.tab === 'make' && S.ftool === 'look';   // ✨ 알갱이 👁 보기 메뉴 = 무대 손잡이
+const fxLook = L => !!L && L.type === 'fx' && S.ftool === 'look';   // ✨ 알갱이 👁 보기 메뉴 = 무대 손잡이
 function moveBy(L, dx, dy) { setProp(L, 'x', +(keyVal(L, 'x', S.t) + dx).toFixed(1)); setProp(L, 'y', +(keyVal(L, 'y', S.t) + dy).toFixed(1)); }
 function pickLayer(p) {
   const k = cssK();
@@ -826,7 +827,7 @@ OVC.onpointerdown = e => {
     if (!L.my) L.my = newMy(); const P = pose(L, S.t), m = L.my; S.play = true; updCtl();
     drag = { k: 'rec', L, px: p.x, py: p.y, sx: p.x, sy: p.y, cx: P.x, cy: P.y, a0: Math.atan2(p.y - P.y, p.x - P.x), o: Object.fromEntries(MYL.map(([k]) => [k, myAt(m[k], S.t)])), done: new Set(), tr: [p.x, p.y], keys: REC.find(r => r[0] === S.recK)[2] };
     $('#stage').classList.add('rec'); return; }
-  if (L && L.type === 'fx' && S.tab === 'make' && S.ftool !== 'look' && L.vis) { S.play = false; updCtl(); if (S.ftool === 'fly') { drag = { k: 'fly', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; } drag = { k: 'cell', L }; paintCells(L, p); return; }
+  if (L && L.type === 'fx' && S.ftool !== 'look' && L.vis) { S.play = false; updCtl(); if (S.ftool === 'fly') { drag = { k: 'fly', L, sp: [p.x, p.y], lp: [...toLocal(L, p)] }; return; } drag = { k: 'cell', L }; paintCells(L, p); return; }
   if (S.pathArm && L) { S.play = false; updCtl(); drag = { k: 'path', sp: [p.x, p.y] }; return; }
   if (XF() && L && L.vis && L.type !== 'fx' && !L.lock) { const F = moFrame(L), H = XForm.hit(F, [p.x, p.y], cssK());   // 🕹 조절 틀
     if (H && H.k === 'chain') { XForm.toggle(); toast(XForm.lock ? '🔗 쇠사슬 켜짐 = 가로 · 세로 같은 비율로' : '🔗 쇠사슬 꺼짐 = 잡은 방향만 (가운데 기준 양쪽 똑같이)'); dirty(); return; }
@@ -987,7 +988,7 @@ function appPt(e) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appO
 function appScr(x, y) { const M = $('#mid'), r = M.getBoundingClientRect(), o = appOff(), q = PaperView.fwd(APPV, x + o.x, y + o.y); return [r.left + M.clientLeft + q.x, r.top + M.clientTop + q.y]; }   // 무대 → 화면
 function appLayout() {
   const mid = $('#mid'), rail = ROOT.querySelector('.rail'), rt = $('#right');
-  rail.append($('#ftools'));   // 🗂️ 그림판 그림 가져오기 상자 · ✍️ 선 매끈하게 = 없앴어요 (도련 12-24 · 레이어를 고르고 🎬 모션 = 그 레이어에 붙어요)
+  rail.append($('#ftools'), h('div', { id: 'railmk', class: 'railmk' }));   // 🎬 고른 층 설정 = 층 만들기 밑 (도련 12-25)   // 🗂️ 그림판 그림 가져오기 상자 · ✍️ 선 매끈하게 = 없앴어요 (도련 12-24 · 레이어를 고르고 🎬 모션 = 그 레이어에 붙어요)
   const cc = h('div', { class: 'ccol' }); mid.before(cc); cc.append(mid, $('#bottom'));
   const mv = h('div', { class: 'mview', id: 'mview' }); mv.innerHTML = PaperView.viewBar('mvZ', '도트 그림 : 왼쪽 · 오른쪽에 같이 그려져요');   // 보기 막대 = 그림판과 같은 단추 한 벌 (PaperView.viewBar)
   mv.insertAdjacentHTML('beforeend', '<button type="button" data-v="path" title="✋ 선택 = 조절 틀 (모서리 돌리기 · 변 늘이기) · 길 · 손잡이">✋ 선택</button>');   // 🎬 모션만 있는 단추 하나 (무대 오른쪽 도구 칸에서 옮겨 왔어요 · 12-15)
@@ -1403,7 +1404,7 @@ function trAsk() {
   trBub(''); PaperView.tourDone('tr', EXAMPLES[TR.ex.k][0], k => { if (k === 'close') trFinish(); if (k === 'again') trRestart(); if (k === 'more') { trFinish(); trOpen(); } });   // 🎉 그림판과 한 벌
 }
 function trFresh() {   // 연습 종이 (빈 작업) · 도구 상태도 처음처럼
-  S.P = newProject(); lastSnap = snap(); S.hist = []; S.fut = []; S.sel = null; S.tab = 'make'; S.t = 0; S.play = true;
+  S.P = newProject(); lastSnap = snap(); S.hist = []; S.fut = []; S.sel = null; S.tab = 'move'; S.t = 0; S.play = true;
   Object.assign(S, { pathArm: false, recArm: false, ftool: 'look', fi: 0, speed: 1, recK: 'move' }); S.pen = { tool: 'pen', w: 8, c: '#e2457b', fill: '#ffd1e1', fillOn: false, close: false, smooth: 2 }; S.pix = { c: '#ff7aa6', tool: 'pen', mirror: false }; S.popt = { e: 'inOut', turn: false, back: false };
   renderAll();
 }
