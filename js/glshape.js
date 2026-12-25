@@ -280,11 +280,11 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
     if (st.t === 'soft') { if (used.has(st)) return; const S = L.filter(it => !it.mu); if (S.length < 2) return;   // 🫧 섞기 없이 말랑 = 위 모양 모두 한 덩어리 (도련 12-25 '사용자는 그냥 쓸 뿐')
       const N = blobOf(S[S.length - 1], S, g.u(Math.max(0, st.v.k || 0)), st.v.mc, S[0].id); S.forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (p.meta) return;
-    if (st.t === 'curve' && Array.isArray(st.v.ps)) { const v = st.v, W = Math.max(0, +v.w || 0), S = [], Fl = [];   // 〰 곡선 블록 = 선 조각 하나 + 면 조각 하나 (셰이더 그림 두 장)
-      v.ps.slice(0, 60).forEach(q => { const A = K.crvFlat(q).slice(0, 2400); if (A.length < 4) return; if (q.cl && q.f) Fl.push(A); if (W > 0 || !(q.cl && q.f)) S.push(A); });
-      const its = [S.length ? { steps: [{ t: 'curve', on: true, v: { k: '선', pl: S, w: Math.max(W, .5) } }] } : null, Fl.length ? { steps: [{ t: 'curve', on: true, v: { k: '면', pl: Fl } }] } : null].filter(Boolean);
-      const F = its.map(FF).filter(Boolean).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null); if (!F) return;
-      L.push({ id: st.id || 'i' + i, steps: [], F, col: v.col || sh.c, a: Math.max(.05, Math.min(1, v.op == null ? 1 : +v.op || 1)) }); return; }
+    if (st.t === 'curve' && Array.isArray(st.v.ps)) { const v = st.v, W = Math.max(.5, +v.w || 0), ok = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c), G = new Map(), put = (k, A) => { if (!G.has(k)) G.set(k, []); G.get(k).push(A); };   // 〰 곡선 블록 = 색마다 조각 (면 먼저 · 선 위 · 셰이더 그림 5장까지)
+      v.ps.slice(0, 60).forEach(q => { const A = K.crvFlat(q).slice(0, 2400); if (A.length < 4) return; if (q.cl && ok(q.fc)) put('f' + q.fc.toLowerCase(), A); if (ok(q.sc)) put('s' + q.sc.toLowerCase(), A); });
+      let ks = [...G.keys()].sort((a, b) => (a[0] === 's') - (b[0] === 's')); while (ks.length > 5) { const x = ks.pop(), y = ks.find(k => k[0] === x[0]) || ks[0]; G.get(y).push(...G.get(x)); }
+      const a = Math.max(.05, Math.min(1, v.op == null ? 1 : +v.op || 1)); let n = 0;
+      ks.forEach(k => { const F = FF({ steps: [{ t: 'curve', on: true, v: k[0] === 'f' ? { k: '면', pl: G.get(k) } : { k: '선', pl: G.get(k), w: W } }] }); if (F) L.push({ id: n++ ? st.id + '_' + n : st.id || 'i' + i, steps: [], F, col: k.slice(1), a }); }); return; }
     if (PRIM.has(st.t) || PATP.has(st.t)) { if (p.cat === '무늬' && st.v.c) L.push({ id: st.id || 'i' + i, steps: [{ t: 'fill', on: true, v: { m: 0 } }, Object.assign({}, st, { v: Object.assign({}, st.v, { mode: '∩ 겹친 곳' }) })], col: st.v.c, mu: 1 }); else L.push({ id: st.id || 'i' + i, steps: [st], col: st.v.col || sh.c }); return; }
     if (isMu(st)) { L.push({ id: st.id || 'i' + i, steps: [{ t: 'fill', on: true, v: { m: 0 } }, st], col: st.v.c, mu: 1 }); return; }   // 🔲 무늬 = 종이 가득부터
     L.forEach(it => { if (!it.F) it.steps.push(st); else { it.steps = [{ t: '_F', fn: it.F, on: true }, st]; it.F = null; } }); });   // 바꾸기 · 칸 · 색 = 놓인 재료 모두에

@@ -471,9 +471,9 @@ Object.assign(P, {
     hd: v => v.path === '원 따라' || v.path === '원 아래쪽' ? [hC(v), hR(v, 'R', '원 크기', ((v.a0 == null ? -90 : v.a0) + 40) * D2R), hR(v, 'r', '글자 크기', ((v.a0 == null ? -90 : v.a0) + 140) * D2R)] : v.path === '곡선 따라' ? [0, 1, 2, 3].map(n => ({ id: 'p' + n, k: ['x' + n, 'y' + n], p: [v['x' + n], v['y' + n]], o: n === 1 ? [v.x0, v.y0] : n === 2 ? [v.x3, v.y3] : null, c: n === 0 || n === 3 ? 'y' : 'b', lab: ['시작', '휘기', '휘기', '끝'][n], set: (v, q) => { v['x' + n] = Math.round(q[0]); v['y' + n] = Math.round(q[1]); } })) : [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
   /* 🔲 패턴 */
   curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '블록 안 도구로 그려요 (점 찍기 · 곡선 · 선 · 점 다듬기) · 🪣 칠하기 = 닫힌 선 안을 칠해요', prim: 1, f: [['w', '선 굵기', 0, 60, .5], ['op', '투명도', .05, 1, .05]],
-    d: { ps: [], w: 6, op: 1 },   /* 〰 곡선 블록 (도련 12-26 '곡선을 누르면 블록 · 블록에 곡선 도구') : ps = [{ p: [{ x, y, hi, ho, sm }], cl 닫힘, f 칠 }] 모양 칸 좌표 · pl = 셰이더 조각 (선 · 면 하나씩 · js/glshape.js) */
+    d: { ps: [], w: 6, op: 1 },   /* 〰 곡선 블록 (도련 12-26 '곡선을 누르면 블록 · 블록에 곡선 도구') : ps = [{ p: [{ x, y, hi, ho, sm }], cl 닫힘, fc 면 색, sc 선 색 (없으면 안 그려요) }] 모양 칸 좌표 · pl = 셰이더 조각 (선 · 면 하나씩 · js/glshape.js) */
     fn: v => { const W = Math.max(0, +v.w || 0), S = [], Fl = []; if (Array.isArray(v.pl)) (v.k === '면' ? Fl : S).push(...v.pl.filter(Array.isArray));
-      else (Array.isArray(v.ps) ? v.ps : []).slice(0, 60).forEach(q => { const A = crvFlat(q); if (A.length < 4) return; if (q.cl && q.f) Fl.push(A); if (W > 0 || !(q.cl && q.f)) S.push(A); });
+      else (Array.isArray(v.ps) ? v.ps : []).slice(0, 60).forEach(q => { const A = crvFlat(q); if (A.length < 4) return; if (q.cl && q.fc) Fl.push(A); if (q.sc) S.push(A); });
       const F = [], toQ = (A, r) => { const Q = []; for (let i = 0; i + 1 < A.length; i += 2) Q.push([+A[i] || 0, +A[i + 1] || 0, r]); return Q; };
       S.forEach(A => F.push(lineD(toQ(A, Math.max(W, .5) / 2)))); Fl.forEach(A => { if (A.length >= 6) F.push(polyS(toQ(A, 0))); });
       return F.length ? (x, y) => { let m = 1e9; for (const g of F) { const d = g(x, y); if (d < m) m = d; } return m; } : () => 1e9; } },
