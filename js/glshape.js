@@ -43,6 +43,8 @@ float prl(vec2 p,float s){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
 float fbm(vec2 p,float s,float oc){float a=0.,w=1.,f=1.,t=0.;for(int i=0;i<5;i++){if(float(i)>=oc)break;a+=w*prl(p*f,s+float(i)*13.);t+=w;w*=.5;f*=2.;}return a/t;}
 float CI,CJ,WS;vec3 WIN;vec2 SW;
 float hu(float a,float b,float s){uvec3 v=uvec3(ivec3(int(floor(a)),int(floor(b)),int(floor(s*16.))));v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return float(v.x&0xffffffu)/16777216.;}
+float vnS(vec2 p,float s){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hu(i.x,i.y,s),hu(i.x+1.,i.y,s),f.x),mix(hu(i.x,i.y+1.,s),hu(i.x+1.,i.y+1.,s),f.x),f.y);}
+float fbS(vec2 p,float s,float o){float a=.5,t=0.,w=0.;for(int i=0;i<6;i++){if(float(i)>=o)break;t+=a*vnS(p,s);w+=a;p=p*2.03+7.1;a*=.5;}return t/w;}
 float TX(sampler2D t,vec4 b,vec2 p){vec2 q=clamp(p,b.xy,b.zw);return texture(t,(q-b.xy)/(b.zw-b.xy)).r+length(p-q);}
 `;
 /* 🧵 선분 부품 = 어떻게 놓는지 (shapekit fn 과 같게) : [옮기기 rot 돌려서 · pos 옮기기만 · none 그대로, 빼는 두께] */
@@ -99,7 +101,7 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
    - 색 = 색 부품이 칸 (WIN) · 자리로 번호 → sh.cols 에서 하나 · 조각 색 (v.pc) = 색마다 따로 그려 차례로
    - 미리 재는 자료 (고르게 뿌리기 점 · 보로노이 씨앗 · 반응확산 · 이슬람 별 선) = js/shapekit.js patData 가 같은 씨앗으로 → 자료 그림 (값만 · 코드 아님)
    - 종이 칸 CX = 모양 좌표 (종이 가득 · 테두리 · 틀 · 이음새 없이) */
-const PATP = new Set(['use', 'fill', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale']);
+const PATP = new Set(['use', 'fill', 'halftone', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale', 'cloud', 'gridl', 'ripple', 'spokes', 'swirl']);
 const PATT = new Set(['tsq', 'thex', 'ttri', 'tdia', 'tring', 'poisson', 'wallpaper', 'gridRep']);
 const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'dots', 'checker', 'truchet', 'jscale', 'jrot', 'jmove', 'drop', 'gscale', 'border', 'clip', 'stitch']);
 const PATC = new Set(['calt', 'crnd', 'cgrad', 'cring']);
@@ -160,6 +162,11 @@ function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `v
   if (t === 'basket') return g.fn(`float S=${u(v.s)},gp=${u(v.gap)},n=${u(v.n)},i=floor(p.x/S),j=floor(p.y/S),uu=p.x-i*S,ww=p.y-j*S;bool hz=mod(i+j,2.)<.5;float k=S/n,a=hz?ww:uu,b=hz?uu:ww,t=abs(mod(a,k)-k/2.)-(k-gp)/2.;WIN=vec3(hu(i,j,0.),i,j);WS=1.;return max(t,max(gp/2.-b,b-S+gp/2.));`);
   if (t === 'wstripe') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},f=l.x/${u(v.L)},A=${u(v.A)},off=${v.k === '지그재그' ? 'A*(4.*abs(f-floor(f)-.5)-1.)' : 'A*sin(6.2831853*f)'},m=mod(l.y-off,P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'tartan') return g.fn(`vec4 X=${CX};return max(max(X.x-p.x,p.x-X.z),max(X.y-p.y,p.y-X.w));`);
+  if (t === 'cloud') return g.fn(`float S=${u(v.s)};return (${u(v.t)}-fbS(p/S,${u(v.sd)},${u(Math.round(v.o))}))*S*.6;`);   // ☁️ shapekit fbJ 와 같은 식
+  if (t === 'gridl') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)};vec2 m=abs(mod(l+P/2.,P)-P/2.);return min(m.x,m.y)-${u(v.w)}/2.;`);
+  if (t === 'ripple') return g.fn(`float P=${u(v.p)},m=mod(length(p),P);return abs(m-P/2.)-${u(v.w)}/2.;`);
+  if (t === 'spokes') return g.fn(`float st=6.2831853/${u(Math.round(v.n))},a=atan(p.y,p.x)-${u(v.a * D2R)},m=mod(a+st/2.,st)-st/2.;return abs(sin(m))*length(p)-${u(v.w)}/2.;`);
+  if (t === 'swirl') return g.fn(`float P=${u(v.p)},q=length(p)-P*(atan(p.y,p.x)+3.14159265)/6.2831853,m=mod(q,P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'scale') return g.fn(`float r=${u(v.r)},j0=floor(p.y/r);for(int b=-1;b<=2;b++){float j=j0+float(b),cy=j*r,sh=mod(j,2.)>.5?r:0.,i0=floor((p.x-sh)/(2.*r)+.5),bd=1e9,bi=0.;for(int a=-1;a<=1;a++){float i=i0+float(a),d=length(p-vec2(i*2.*r+sh,cy));if(d<=r&&d<bd){bd=d;bi=i;}}if(bd<1e8){SW=vec2(bi,j);return ${u(v.g)}/2.-(r-bd);}}return 1.;`);
   if (t === 'turing') { const key = 'tu' + v.k + '|' + v.seed, D = dat(key, () => { const A = window.ShapeKit.patData.turing(v); return { D: A, W: 96, H: 96, f: 'r', tb: [96, 0, 0, 0] }; }); if (!D || g.tex.length >= MAXT) return g.fn('return 1e3;');
     const k = g.tex.length; g.tex.push({ dat: D }); return g.fn(`float S=${u(v.S)},val=texture(T${k},(p*96./S+.5)/96.).r;return (${u(v.th)}-val)*S/96.*6.;`); }

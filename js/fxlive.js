@@ -13,10 +13,11 @@
     /* ---- 글 ↔ 속성 ---- */
     const ATT = (t, k) => (new RegExp(`\\s${k}="([^"]*)"`).exec(t) || [])[1];
     const fxAt = (e, box, page) => [e.k, e.sc ? 1 : 0, ...KEYS.map(k => N(e[k])), ...[box.x, box.y, box.h, ...page].map(N)].join(' ');
-    const imgTag = (m, page) => { const [x, y, w, h] = m.tr.map(N), e = m.env; return `<image${e ? ` data-fx="${fxAt(e, m.box, page)}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''}` : ''} x="${x}" y="${y}" width="${w}" height="${h}" href="${m.href}"/>`; };
+    const imgTag = (m, page) => { const [x, y, w, h] = m.tr.map(N), e = m.env; return `<image${e ? ` data-fx="${fxAt(e, m.box, page)}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''}${m.g2 ? ` data-g2="${encodeURIComponent(m.g2)}"` : ''}` : ''} x="${x}" y="${y}" width="${w}" height="${h}" href="${m.href}"/>`; };
     function make(o) {                                                         // o = { env, tr 그림 자리, box, href } 하나 · 또는 { L: [{ env?, tr, box?, href }] 레이어 차례 (필터 없는 것 = 그림만) } + { page, vb, wh } → svg 글
         const head = f => `<svg data-fx="${f}" xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}">`;
         if (o.L) return head('multi') + o.L.map(m => imgTag(m, o.page)).join('') + '</svg>';   // 🧱 여러 겹 (도련 12-23 '움직이는 필터 여러 개도 가볍게')
+        if (o.g2) return head('multi') + imgTag(o, o.page) + '</svg>';   // 🗂 가져온 모양이 있으면 = 여러 겹 모양 (겹마다 data-g2)
         const e = o.env; return `<svg data-fx="${fxAt(e, o.box, o.page)}"${e.st ? ` data-fs="${encodeURIComponent(JSON.stringify(e.st))}"` : ''} xmlns="http://www.w3.org/2000/svg" width="${o.wh[0]}" height="${o.wh[1]}" viewBox="${o.vb.map(N).join(' ')}"><image x="${N(o.tr[0])}" y="${N(o.tr[1])}" width="${N(o.tr[2])}" height="${N(o.tr[3])}" href="${o.href}"/></svg>`;
     }
     function parse(u) {                                                        // → { L: [{ o 속성 (없으면 그림만), href, tr }], vb, w, h } · 틀리면 null
@@ -27,7 +28,8 @@
             if (!href || tr.some(v => !isFinite(v))) return null; const fx = ATT(src, 'data-fx'); let o = null;
             if (fx) { const f = fx.split(' '), q = f.slice(1).map(Number); if (q.length !== 13 || q.some(v => !isFinite(v))) return null;
                 const fs = ATT(src, 'data-fs'); let st = null; if (fs) { try { st = JSON.parse(decodeURIComponent(fs)); } catch (er) { } }   // 🧱 쌓은 차례 (js/stackfx.js clean 으로 걸러요)
-                o = { k: f[0], st, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); nf++; }
+                const g2 = multi ? ATT(t, 'data-g2') : null; let g2u = null; if (g2) { try { g2u = decodeURIComponent(g2); } catch (er) { } if (!g2u || !g2u.startsWith(HEAD) || !isGs(g2u)) return null; }   // 🗂 가져온 💠 모양 = ⚡ 모양 레시피만 (그림 · 코드 아님)
+                o = { k: f[0], st, g2u, sc: !!q[0], mv: true, keep: true, box: { x: q[6], y: q[7], h: q[8], w: tr[2] }, page: q.slice(9, 13), vr: vb, tr }; KEYS.forEach((k, i) => { o[k] = q[i + 1]; }); nf++; }
             L.push({ o, href, tr }); if (!multi || L.length > 9) break; }
         if (!nf || nf > 4) return null; return { L, vb, w: +ATT(root, 'width') || vb[2], h: +ATT(root, 'height') || vb[3] };
     }
@@ -46,6 +48,7 @@
                     c.pu = new Promise(ok => { c.ok = ok; GSQ.push(() => { if (c.u) return ok(c); k.toBlob(b => { if (!c.u) c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); }); }); gsKick(); }); return c; }
                 const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
+                for (const m of x.L) if (m.o && m.o.g2u) { await jsNeed('glshape'); const G = window.GlShape && GlShape.ok() && await GlShape.picB(m.o.g2u), gx = G && GlShape.parse(m.o.g2u); if (!G || !gx) throw new Error('모양'); m.o.g2 = G; m.o.g2tr = gx.vb; m.o.g2k = 'f'; delete m.o.g2u; }   // 🗂 가져온 💠 모양 = 한 번 그려 두고 필터가 읽어요
                 for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;
                     if (m.o) { const r = EnvFx.run(s, Object.assign({}, m.o, { keep: false, W, H, t: .2 })); if (!r) throw new Error('셰이더'); kx.drawImage(r, 0, 0); } else kx.drawImage(s, ...rect(m, x.vb, W, H)); }   // 레이어 차례대로 겹쳐요
                 c.L = x.L; c.vb = x.vb; c.o = x.L.find(m => m.o).o; c.sec = Math.max(...x.L.filter(m => m.o).map(m => EnvFx.sec(m.o.k))); c.wh = [W, H]; const b = await new Promise(ok => k.toBlob(ok)); c.u = b ? URL.createObjectURL(b) : k.toDataURL();

@@ -12,6 +12,11 @@
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, len = Math.hypot;
+/* ☁️ 구름 무늬 잡음 = js/glshape.js hu · vnS · fbS 와 같은 식 (점마다 같은 값) */
+const huJ = (a, b, s) => { let x = Math.floor(a) >>> 0, y = Math.floor(b) >>> 0, z = Math.floor(s * 16) >>> 0; x = (Math.imul(x, 1664525) + 1013904223) >>> 0; y = (Math.imul(y, 1664525) + 1013904223) >>> 0; z = (Math.imul(z, 1664525) + 1013904223) >>> 0;
+  x = (x + Math.imul(y, z)) >>> 0; y = (y + Math.imul(z, x)) >>> 0; z = (z + Math.imul(x, y)) >>> 0; x = (x ^ x >>> 16) >>> 0; y = (y ^ y >>> 16) >>> 0; z = (z ^ z >>> 16) >>> 0; x = (x + Math.imul(y, z)) >>> 0; return (x & 0xffffff) / 16777216; };
+const vnJ = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y); let fx = x - i, fy = y - j; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); return mix(mix(huJ(i, j, s), huJ(i + 1, j, s), fx), mix(huJ(i, j + 1, s), huJ(i + 1, j + 1, s), fx), fy); };
+const fbJ = (x, y, s, o) => { let a = .5, t = 0, w = 0; for (let i = 0; i < o; i++) { t += a * vnJ(x, y, s); w += a; x = x * 2.03 + 7.1; y = y * 2.03 + 7.1; a *= .5; } return t / w; };
 const rand = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* 말랑 합치기 (거리장 smooth min) */
 const smin = (a, b, k) => { if (k <= 0) return Math.min(a, b); const h = clamp(.5 + .5 * (b - a) / k, 0, 1); return mix(b, a, h) - k * h * (1 - h); };
@@ -478,6 +483,16 @@ Object.assign(P, {
     fn: v => { const A = Array.isArray(v.pts) ? v.pts.map(Number).filter(Number.isFinite) : [], a = (v.rot || 0) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), Q = [];   // 🛡 숫자만
       for (let i = 0; i + 1 < A.length; i += 2) { const x = A[i] * v.r, y = A[i + 1] * v.r; Q.push([v.x + x * c - y * si, v.y + x * si + y * c, v.k === '선' ? v.w / 2 : 0]); }
       if (Q.length < 2) Q.push([v.x - 1, v.y], [v.x + 1, v.y]); return v.k === '면' && Q.length > 2 ? polyS(Q) : lineD(Q); } },
+  cloud: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '구름', ic: 'M7 17h10a4 4 0 000-8 5 5 0 00-9.5-1.5A3.5 3.5 0 007 17z', m: '잡음을 겹겹이 (fbm) · 진한 곳만 남겨요 · 🧱 필터 불꽃 · 탄 자국의 밑재료 (모양 레이어 가져오기)', f: [['s', '크기', 10, 400, 1], ['t', '남기기', .05, .95, .01], ['o', '겹', 1, 6, 1], ['sd', '씨앗', 0, 99, 1]], d: { s: 90, t: .5, o: 4, sd: 1 },
+    fn: v => (x, y) => (v.t - fbJ(x / v.s, y / v.s, v.sd, Math.round(v.o))) * v.s * .6 },
+  gridl: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '모눈', ic: 'M4 4h16v16H4z M4 10h16 M4 15h16 M10 4v16 M15 4v16', m: '가로 · 세로 같은 간격 선 (x mod p · y mod p)', f: [['p', '간격', 4, 150, 1], ['w', '굵기', .5, 40, .5], ['a', '각도', -90, 90, 1, '°']], d: { p: 30, w: 3, a: 0 },
+    fn: v => (x, y) => { const [lx, ly] = rotIn(x, y, v.a * D2R), m = q => Math.abs((((q + v.p / 2) % v.p) + v.p) % v.p - v.p / 2); return Math.min(m(lx), m(ly)) - v.w / 2; } },
+  ripple: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '동심원', ic: 'M12 12h.1 M12 8a4 4 0 110 8 4 4 0 010-8 M12 4a8 8 0 110 16 8 8 0 010-16', m: '가운데에서 같은 간격 고리 (거리 mod p)', f: [['p', '간격', 4, 150, 1], ['w', '굵기', 1, 100, 1]], d: { p: 30, w: 10 },
+    fn: v => (x, y) => { const r = len(x, y), m = ((r % v.p) + v.p) % v.p; return Math.abs(m - v.p / 2) - v.w / 2; } },
+  spokes: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '방사 줄', ic: 'M12 12L12 3 M12 12l6.4-6.4 M12 12h9 M12 12l6.4 6.4 M12 12v9 M12 12l-6.4 6.4 M12 12H3 M12 12L5.6 5.6', m: '한 점에서 사방으로 퍼지는 줄 (각도 mod 360/n)', f: [['n', '줄 수', 2, 72, 1], ['w', '굵기', 1, 100, 1], ['a', '돌리기', -180, 180, 1, '°']], d: { n: 12, w: 14, a: 0 },
+    fn: v => (x, y) => { const st = TAU / Math.round(v.n), a = Math.atan2(y, x) - v.a * D2R, m = (((a + st / 2) % st) + st) % st - st / 2; return Math.abs(Math.sin(m)) * len(x, y) - v.w / 2; } },
+  swirl: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '소용돌이', ic: 'M12 12c0-1 2-1 2 0s-1 3-3 3-4-2-4-4 2-6 5-6 7 3 7 6', m: '돌수록 멀어지는 줄 (아르키메데스 나선 r = p·θ/2π)', f: [['p', '간격', 6, 150, 1], ['w', '굵기', 1, 100, 1]], d: { p: 30, w: 12 },
+    fn: v => (x, y) => { const q = len(x, y) - v.p * (Math.atan2(y, x) + Math.PI) / TAU, m = ((q % v.p) + v.p) % v.p; return Math.abs(m - v.p / 2) - v.w / 2; } },
   wstripe: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '물결 줄무늬', ic: 'M3 8c3-3 6 3 9 0s6 3 9 0 M3 15c3-3 6 3 9 0s6 3 9 0', m: '줄무늬 + 사인 (물결) · 삼각파 (지그재그 = 쉐브론)', sel: [['k', '모양', ['물결', '지그재그']]], f: [['p', '간격', 6, 150, 1], ['w', '굵기', 1, 100, 1], ['A', '높이', 0, 50, .5], ['L', '물결 길이', 10, 300, 1], ['a', '각도', -90, 90, 1, '°']], d: { k: '물결', p: 30, w: 12, A: 6, L: 60, a: 0 },
     fn: v => (x, y) => { const [lx, ly] = rotIn(x, y, v.a * D2R), f = lx / v.L, off = v.k === '지그재그' ? v.A * (4 * Math.abs(f - Math.floor(f) - .5) - 1) : v.A * Math.sin(TAU * f), u = ly - off, m = ((u % v.p) + v.p) % v.p; return Math.abs(m - v.p / 2) - v.w / 2; } },
   tring: { cat: '칸', kit: 'pat', tile: 1, lv: '중', n: '동그랗게 깔기', ic: 'M12 12h.1 M12 7a5 5 0 110 10 5 5 0 010-10 M12 3a9 9 0 110 18 9 9 0 010-18', m: '가운데에서 링으로 · 링마다 칸 수 = 둘레 ÷ 칸 간격 (2πR ÷ s) · 만다라 · 과녁', sel: [['k', '방향', ['바깥 보기', '그대로']]], f: [['dr', '링 간격', 10, 200, 1], ['ds', '칸 간격', 10, 200, 1]], d: { k: '바깥 보기', dr: 50, ds: 50 },

@@ -6,13 +6,14 @@
 (function () {
 'use strict';
 const HD = `#version 300 es
-precision highp float;precision highp sampler2D;uniform sampler2D I,F;uniform float T,LB,K;uniform vec4 B,PG;uniform vec4 NP[64];in vec2 v;out vec4 o;
+precision highp float;precision highp sampler2D;uniform sampler2D I,F,G;uniform float T,LB,K;uniform vec4 B,PG,GB;uniform vec4 NP[64];in vec2 v;out vec4 o;
 #define P2 6.2831853
 #define ph (T*P2)
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx+37.7)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}vec2 h2(vec2 p){return vec2(h1(p),h1(p.yx+61.3));}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float pn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.y,w),b=mod(i.y+1.,w);return mix(mix(h1(vec2(i.x,a)),h1(vec2(i.x+1.,a)),f.x),mix(h1(vec2(i.x,b)),h1(vec2(i.x+1.,b)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s*1.07;}
+vec4 og(vec2 p){vec2 u=(p-GB.xy)/GB.zw;return textureLod(G,fract(u),0.);}
 vec4 ob(vec2 p,float l){vec2 u=(p-B.xy)/B.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0);return textureLod(I,u,max(0.,l+LB));}
 vec4 obb(vec2 p,float l){float r=exp2(l)*.7;vec4 s=ob(p,l)*2.;for(int i=0;i<6;i++){float a=float(i)*P2/6.;s+=ob(p+vec2(cos(a),sin(a))*r,l);}return s/8.;}
 float sd(vec2 p){return texture(F,(p+300.)/600.).r;}float hh(vec2 p){return texture(F,(p+300.)/600.).g;}
