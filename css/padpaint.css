@@ -654,23 +654,26 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfcv polyline { fill: none; stroke: #ff7aa6; stroke-width: 2; stroke-linejoin: round; }
 .pp-sfcv circle { fill: #fff; stroke: #ff7aa6; stroke-width: 1.4; }
 .pp-sfr.cv { display: block; } .pp-sfcvn { font-size: 12px; color: #6b4a5a; }
-/* 🎞 커브 줄 · 커브창 (도련 12-26 '작은 아이콘 없애 · 이름을 누르면 커브') */
+/* 🎞 작은 줄 · 커브 창 = 예전 모션 그대로 (도련 12-26 '예전 커브창이 잘 만든 창이야 · 예전 그대로') */
 .pp-tcn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted #d9a7c4; text-underline-offset: 3px; }
 .pp-tcn:hover { color: #b4537a; }
-.pp-sfr.tc { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; margin: 4px 0; }
-.pp-sfr.tc .pp-tcn { font-size: 12.5px; font-weight: 700; text-decoration: none; }
-.pp-tcl { display: block; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 9px; background: #2a2230; cursor: pointer; overflow: hidden; }
-.pp-tcl svg { width: 100%; height: 100%; display: block; }
-.pp-tcl path { fill: none; stroke: #8fd0ff; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.pp-tcl:hover { box-shadow: 0 0 0 2px #ee86ac; }
-.pp-tc { position: fixed; right: 370px; top: 120px; z-index: 9000; width: 360px; padding: 12px 14px; background: #fff; border: 2px solid #f3c6d6; border-radius: 20px; box-shadow: 6px 6px 0 #e9ddf8, 0 16px 40px rgba(90, 40, 70, .18); font-size: 12.5px; color: #5a3d4e; }
-.pp-tch0 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .pp-tch0 b { font: 16px Jua, sans-serif; }
-.pp-tch0 button { border: 0; background: #fbe4ec; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: #b4537a; }
-.pp-tcs { display: block; width: 100%; height: auto; background: #2a2230; border-radius: 12px; touch-action: none; cursor: crosshair; }
-.pp-tcs .g { stroke: #3d3346; stroke-width: 1; } .pp-tcs .c { fill: none; stroke: #8fd0ff; stroke-width: 2.4; }
-.pp-tcs .pp-tch { stroke: #ff5a7a; stroke-width: 2; } .pp-tcs .d { fill: none; stroke: #ffe27a; stroke-width: 2; stroke-dasharray: 3 3; }
-.pp-tcs circle { fill: #fff; stroke: #8fd0ff; stroke-width: 2; cursor: grab; } .pp-tcs circle.on { fill: #ffe27a; stroke: #fff; }
-.pp-tcp, .pp-tcf, .pp-tck { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.pp-tcp button, .pp-tcf button, .pp-tck button { border: 2px solid #f3c6d6; background: #fff; border-radius: 14px; padding: 4px 10px; font: inherit; font-weight: 700; color: #6e5262; cursor: pointer; }
-.pp-tcp button:hover, .pp-tcf button:hover { background: #ffe3ec; }
-.pp-tck span { font-weight: 800; } .pp-tck select { font: inherit; border: 2px solid #f3c6d6; border-radius: 10px; padding: 3px 6px; }
+.myrow { display: grid; grid-template-columns: 62px 1fr 20px; gap: 6px; align-items: center; margin: 4px 0; }
+.myrow .pp-tcn { font-size: 11.5px; color: #6e5262; font-weight: 500; white-space: nowrap; text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.myrow .myclr { border: 0; background: none; cursor: pointer; color: #8a6878; padding: 0; display: grid; place-items: center; }
+.myrow .myclr:disabled { opacity: .35; cursor: default; }
+.pp-mylane { width: 100%; height: 40px; border-radius: 10px; background: #2a2230; display: block; cursor: pointer; }
+.pp-mylane:hover { outline: 2px solid #ff8fb1; }
+.myed-w { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; background: rgba(60, 35, 45, .22); }
+.myed { width: min(760px, 96vw); max-height: 94vh; overflow: auto; background: #fffdf8; border: 3px solid #6b4438; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 14px 34px rgba(90, 50, 60, .3); font-size: 13px; color: #3a2e33; }
+.myed-hd { display: flex; align-items: center; gap: 8px; } .myed-hd b { font-family: Jua, sans-serif; font-size: 17px; font-weight: normal; } .myed-hd small { color: #a58a95; font-weight: 700; }
+.myed-x { margin-left: auto; border: 0; background: none; font-size: 18px; color: #c06080; cursor: pointer; }
+.myed-cv { width: 100%; height: auto; aspect-ratio: 1200 / 460; background: #2a2230; border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
+.myed-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.myed-tools .pill, .myed-ft .pill { border: 2px solid #f3c6d6; background: #fff; color: #5a3d4e; border-radius: 16px; padding: 5px 12px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.myed-tools .pill:disabled { opacity: .45; cursor: default; }
+.myed-tools .pill.on, .myed .seg button.on, .myed-ft .pill.on { background: #ff8fb1; border-color: #ff8fb1; color: #fff; }
+.myed .hint { color: #a58a95; font-size: 11.5px; font-weight: 700; } .myed input.nb { width: 76px; font: inherit; border: 2px solid #f3c6d6; border-radius: 10px; padding: 3px 6px; }
+.myed .seg { display: flex; gap: 2px; background: #fbe4ec; border-radius: 12px; padding: 2px; } .myed .seg button { border: 0; background: none; border-radius: 10px; padding: 5px 10px; font: inherit; font-weight: 700; color: #6e5262; cursor: pointer; }
+.myed-ft { display: flex; gap: 8px; align-items: center; border-top: 2px dashed #f0d5df; padding-top: 8px; }
+.myed-out { flex: 1; min-width: 0; display: flex; flex-direction: column; } .myed-out span { font-size: 10px; color: #b09aa3; font-weight: 800; } .myed-out code { font-size: 10.5px; color: #7b6070; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-sfs .myed-tools .pill { font-size: 12px; padding: 4px 10px; border-radius: 14px; }

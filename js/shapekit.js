@@ -823,14 +823,12 @@ const patData = {
   turing: v => grayScott(96, v.k, v.seed),
   penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
-/* ◆ 모양 막대 값 움직이기 (도련 12-25 '꽃 피기 3번') : 블록 st.ak = { 값 이름: { ks: [[때 0 ~ 1, 값, 오는 길 0 ~ 6 (KEN)], …] 2 ~ 6개 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 */
-const AKMAX = 12, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+/* 🎞 모양 막대 값 움직이기 (도련 12-25 '꽃 피기' · 12-26 예전 모션 커브 창 그대로) : 블록 st.ak = { 값 이름: { v: 한 바퀴 48칸 값 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 · 칸 사이 = 곧게 · 끝 → 처음 이어서 (필터 줄 js/stackfx.js CVL 과 같은 셈) */
+const AKN = 48, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
 function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
-  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.ks) || typeof q[2] !== 'number') return; const ks = x.ks.slice(0, AKMAX).filter(Array.isArray).map(z => [akNum(z[0], 0, 1, 0), akNum(z[1], q[2], q[3], q[2]), Math.round(akNum(z[2], 0, 6, 0))]).sort((m, n) => m[0] - n[0]); if (ks.length >= 2) o[k] = { ks }; });
+  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.v) || x.v.length !== AKN || typeof q[2] !== 'number') return; const v = x.v.map(z => akNum(z, -1e4, 1e4, 0)); if (v.some(z => z !== v[0])) o[k] = { v }; });
   return Object.keys(o).length ? o : null; }
-const KEN = ['부드럽게', '곧게', '통통', '천천히 시작', '천천히 끝', '뚝', '튕기기'];   /* ◆ 키로 오는 길 (키마다 ks[j][2]) · 필터 키 (js/stackfx.js) 와 같은 7가지 */
-const akE = (w, x) => w === 1 ? x : w === 2 ? 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2) : w === 3 ? x * x * x : w === 4 ? 1 - Math.pow(1 - x, 3) : w === 5 ? (x < .999 ? 0 : 1) : w === 6 ? 1 - Math.abs(Math.cos(x * 4.712)) * (1 - x) * (1 - x) : x * x * (3 - 2 * x);
-function akAt(a, t) { const K = a.ks; if (t <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { const d = K[j][0] - K[j - 1][0], x = d > 1e-4 ? (t - K[j - 1][0]) / d : 1; return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * akE(K[j][2] || 0, x); } return K[K.length - 1][1]; }
+function akAt(a, t) { const A = a.v, f = ((t - .5 / AKN) % 1 + 1) % 1 * AKN, j = Math.floor(f) % AKN; return A[j] + (A[(j + 1) % AKN] - A[j]) * (f - Math.floor(f)); }
 const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
 const tsOf = sh => akNum(sh && sh.ts, 1, 8, 2);
 function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
@@ -839,5 +837,5 @@ function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : []
   const seg = (a, b) => { const ax = N(a.x), ay = N(a.y), bx = N(b.x), by = N(b.y), ox = a.ho ? N(a.ho.x) : ax, oy = a.ho ? N(a.ho.y) : ay, ix = b.hi ? N(b.hi.x) : bx, iy = b.hi ? N(b.hi.y) : by, k = ox !== ax || oy !== ay || ix !== bx || iy !== by ? Math.max(4, Math.min(24, Math.ceil(Math.hypot(bx - ax, by - ay) / 4))) : 1;
     for (let i = 1; i <= k; i++) { const t = i / k; o.push(bz(ax, ox, ix, bx, t), bz(ay, oy, iy, by, t)); } };
   o.push(N(A[0].x), N(A[0].y)); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.cl && A.length > 2) seg(A[A.length - 1], A[0]); return o; }
-window.ShapeKit = { crvFlat, AKMAX, KEN, akE, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { crvFlat, AKN, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

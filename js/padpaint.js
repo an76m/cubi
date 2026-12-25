@@ -425,49 +425,71 @@
             <label class="pp-allpt"><input type="checkbox" data-shone${sh.one ? ' checked' : ''}> 🔍 한 칸만 보기</label>` : ''}
             `;
     }
-    const shpSl = (i, [k, n, mn, mx, sp, suf = ''], v, st) => { const anim = st && !window.ShapeKit.P[st.t].meta && typeof v[k] === 'number', a = anim && st.ak && st.ak[k];   // 🎞 이름을 누르면 커브창 (◆ 단추 없음 · 도련 12-26)
-        if (a) return `<div class="pp-sfr tc"><button type="button" class="pp-tcn" data-shtc="${k}" data-i="${i}">${esc(n)}</button>${tcLane(a.ks, mn, mx, `data-shtc="${k}" data-i="${i}"`)}</div>`;
+    const shpSl = (i, [k, n, mn, mx, sp, suf = ''], v, st) => { const anim = st && !window.ShapeKit.P[st.t].meta && typeof v[k] === 'number', a = anim && st.ak && st.ak[k];   // 🎞 이름을 누르면 커브 창 (예전 모션 커브 창)
+        if (a) return `<div class="myrow"><button type="button" class="pp-tcn" data-shtc="${k}" data-i="${i}">${esc(n)}</button><canvas class="pp-mylane" width="560" height="80" data-shtc="${k}" data-i="${i}" title="눌러서 크게 다듬어요"></canvas><button type="button" class="myclr" data-shclr="${k}" data-i="${i}" title="이 줄 비우기">${ERASER}</button></div>`;
         return `<label class="pp-sl pp-shsl">${anim ? `<button type="button" class="pp-tcn" data-shtc="${k}" data-i="${i}" title="눌러서 시간에 따라">${esc(n)}</button>` : esc(n)}<input type="range" data-shk="${k}" data-i="${i}" min="${mn}" max="${mx}" step="${sp}" value="${v[k]}"><b>${Math.round(v[k] * 100) / 100}${suf}</b></label>`; };
-    /* 🎞 커브창 (도련 12-26 '미리 만든 움직임 말고 타임라인 키프레임 · 작은 아이콘 다닥다닥 없애') : 막대 이름 · 커브 줄을 누르면 떠요 · 필터 · 모양 같이
-       키 = [때 0 ~ 1, 값, 오는 길 (ShapeKit.KEN)] 2 ~ 12개 · 빈 곳 톡 = 키 더하기 · 끌기 = 그려서 키로 · 키 끌기 = 옮기기 · 두 번 = 빼기 · 자주 쓰는 모양 = 키를 한 번에 */
-    const TCMAX = 12, tcAt = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { const d = K[j][0] - K[j - 1][0]; return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * ShapeKit.akE(K[j][2] || 0, d > 1e-4 ? (t - K[j - 1][0]) / d : 1); } return K[K.length - 1][1]; };
-    const tcPath = (K, lo, hi, W, H, p) => { let d = ''; for (let n = 0; n <= 80; n++) { const t = n / 80, y = p + (1 - (tcAt(K, t) - lo) / ((hi - lo) || 1)) * (H - 2 * p); d += (n ? 'L' : 'M') + (p + t * (W - 2 * p)).toFixed(1) + ' ' + y.toFixed(1); } return d; };
-    const tcLane = (K, lo, hi, at) => `<button type="button" class="pp-tcl" ${at}><svg viewBox="0 0 200 30" preserveAspectRatio="none"><path d="${tcPath(K, lo, hi, 200, 30, 4)}"/></svg></button>`;
-    let TC = null;
-    function tcClose() { if (!TC) return; const o = TC.o; cancelAnimationFrame(TC.raf); TC.w.remove(); TC = null; P.tcH = 0; P.stkH = 0; if (o.done) o.done(); }
-    function tcOpen(o) { tcClose(); const w = document.createElement('div'); w.className = 'pp-tc'; w.id = 'ppTc'; document.body.appendChild(w); P.tcH = 0; P.stkH = 0; TC = { o, w, sel: -1 }; tcDraw();
-        const tick = () => { if (!TC) return; const h = TC.w.querySelector('.pp-tch'); if (h && o.now) { const x = 12 + o.now() * (320 - 24); h.setAttribute('x1', x); h.setAttribute('x2', x); } TC.raf = requestAnimationFrame(tick); }; tick();
-        w.addEventListener('click', tcClick); w.addEventListener('input', tcInput); w.addEventListener('pointerdown', tcDown); w.addEventListener('dblclick', tcDbl); }
-    const TW = 320, TH = 170, TP = 12;
-    const tcXY = K => K.map(p => [TP + p[0] * (TW - 2 * TP), TP + (1 - (p[1] - TC.o.lo) / ((TC.o.hi - TC.o.lo) || 1)) * (TH - 2 * TP)]);
-    function tcDraw() { const o = TC.o, K = o.get(), j = TC.sel < K.length ? TC.sel : -1, sec = o.sec || 2, N = v => Math.round(v * 100) / 100;
-        TC.w.innerHTML = `<div class="pp-tch0"><b>🎞 ${esc(o.title)}</b><button type="button" data-tcx="1" aria-label="닫기">✕</button></div>
-            <svg class="pp-tcs" viewBox="0 0 ${TW} ${TH}">${[0, 1, 2, 3, 4].map(n => `<line class="g" x1="${TP}" x2="${TW - TP}" y1="${TP + n * (TH - 2 * TP) / 4}" y2="${TP + n * (TH - 2 * TP) / 4}"/>`).join('')}<path class="c" d="${tcPath(K, o.lo, o.hi, TW, TH, TP)}"/><line class="pp-tch" y1="${TP}" y2="${TH - TP}" x1="0" x2="0"/>${tcXY(K).map(([x, y], n) => `<circle cx="${x}" cy="${y}" r="${n === j ? 7 : 5.5}" class="${n === j ? 'on' : ''}"/>`).join('')}</svg>
-            <div class="pp-tcp">${[['blink', '깜박'], ['ease', '서서히'], ['wave', '출렁'], ['flow', '흐르기']].map(([k, n]) => `<button type="button" data-tcp="${k}">${n}</button>`).join('')}</div>
-            ${j >= 0 ? `<div class="pp-tck"><span>${N(K[j][0] * sec)}초 · ${N(K[j][1])}</span>${j ? `<select data-tce="1">${ShapeKit.KEN.map((n, q) => `<option value="${q}"${(K[j][2] || 0) === q ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}${K.length > 2 ? `<button type="button" data-tcd="1">키 빼기</button>` : ''}</div>` : ''}
-            <div class="pp-tcf">${o.rec ? `<button type="button" data-tcr="1">🖐 녹화</button>` : ''}${o.off ? `<button type="button" data-tco="1">움직임 빼기</button>` : ''}</div>`; }
-    const tcPut = K => { TC.o.set(K.map(p => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] / (TC.o.step || .01)) * (TC.o.step || .01), p[2] || 0].map((v, n) => n === 1 ? Math.round(v * 1e4) / 1e4 : v))); tcDraw(); };
-    function tcClick(e) { const t = e.target.closest('button'); if (!t || !TC) return; const o = TC.o, K = o.get().map(p => p.slice());
-        if (t.dataset.tcx) { tcClose(); return; }
-        if (t.dataset.tco) { o.off(); tcClose(); return; }
-        if (t.dataset.tcr) { const oo = o; tcClose(); oo.rec(); return; }
-        if (t.dataset.tcd && TC.sel >= 0 && K.length > 2) { K.splice(TC.sel, 1); TC.sel = -1; tcPut(K); return; }
-        if (t.dataset.tcp) { const vs = K.map(p => p[1]), R = o.hi - o.lo; let a = Math.min(...vs), b = Math.max(...vs); if (b - a < R * .02) { b = Math.min(o.hi, a + R * .3); if (b - a < R * .02) a = Math.max(o.lo, b - R * .3); }
-            const P2 = { blink: [[0, b, 0], [.5, a, 5], [1, b, 5]], ease: [[0, a, 0], [1, b, 0]], wave: [[0, a, 0], [.5, b, 0], [1, a, 0]], flow: [[0, a, 0], [1, b, 1]] }[t.dataset.tcp]; TC.sel = -1; tcPut(P2); } }
-    function tcInput(e) { if (!TC || !e.target.dataset.tce) return; const K = TC.o.get().map(p => p.slice()); if (K[TC.sel]) { K[TC.sel][2] = +e.target.value; tcPut(K); } }
-    function tcDbl(e) { if (!TC || !e.target.closest('.pp-tcs')) return; const K = TC.o.get().map(p => p.slice()); if (TC.sel > 0 || (TC.sel === 0 && K.length > 2)) { if (K.length > 2) { K.splice(TC.sel, 1); TC.sel = -1; tcPut(K); } } }
-    function tcDown(e) { const sv = e.target.closest && e.target.closest('.pp-tcs'); if (!sv || !TC) return; e.preventDefault(); const o = TC.o, r = sv.getBoundingClientRect();
-        const tv = m => { const x = (m.clientX - r.left) / r.width * TW, y = (m.clientY - r.top) / r.height * TH; return [Math.max(0, Math.min(1, (x - TP) / (TW - 2 * TP))), Math.max(o.lo, Math.min(o.hi, o.lo + (1 - (y - TP) / (TH - 2 * TP)) * (o.hi - o.lo))), x, y]; };
-        const K = o.get().map(p => p.slice()), P0 = tv(e), hit = tcXY(K).findIndex(([x, y]) => Math.hypot(x - P0[2], y - P0[3]) < 11); try { sv.setPointerCapture(e.pointerId); } catch (er) { }
-        if (hit >= 0) { TC.sel = hit; tcDraw(); const sv2 = TC.w.querySelector('.pp-tcs'); try { sv2.setPointerCapture(e.pointerId); } catch (er) { }
-            sv2.onpointermove = m => { const [t2, v2] = tv(m); const lo = hit ? K[hit - 1][0] + .005 : 0, hi = hit < K.length - 1 ? K[hit + 1][0] - .005 : 1; K[hit][0] = Math.max(lo, Math.min(hi, t2)); K[hit][1] = v2; tcPut(K); };
-            sv2.onpointerup = sv2.onpointercancel = () => { sv2.onpointermove = null; }; return; }
-        const path = [P0]; sv.onpointermove = m => { path.push(tv(m)); const pl = sv.querySelector('.d') || sv.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'polyline')); pl.setAttribute('class', 'd'); pl.setAttribute('points', path.map(p => p[2] + ',' + p[3]).join(' ')); };
-        sv.onpointerup = sv.onpointercancel = () => { sv.onpointermove = null; const far = path.some(p => Math.hypot(p[2] - P0[2], p[3] - P0[3]) > 6);
-            if (!far) { if (K.length >= TCMAX) { tcDraw(); return; } K.push([P0[0], P0[1], 0]); K.sort((a, b) => a[0] - b[0]); TC.sel = K.findIndex(p => p[0] === P0[0]); tcPut(K); return; }   // 톡 = 키 하나 더
-            const S = path.slice().sort((a, b) => a[0] - b[0]), t0 = S[0][0], t1 = S[S.length - 1][0], n = Math.max(2, Math.min(TCMAX, Math.round((t1 - t0) * TCMAX) + 1)), at = t => { let q = S.findIndex(p => p[0] >= t); if (q < 0) q = S.length - 1; return S[q][1]; };
-            const keep = K.filter(p => p[0] < t0 - .01 || p[0] > t1 + .01), add = Array.from({ length: n }, (_, m) => { const t = t0 + (t1 - t0) * m / (n - 1); return [t, at(t), 0]; });   // 끌기 = 그린 줄 → 키
-            const NK = keep.concat(add).sort((a, b) => a[0] - b[0]).slice(0, TCMAX); TC.sel = -1; tcPut(NK.length >= 2 ? NK : K); }; }
+    /* 🎞 커브 창 = 예전 모션 커브 창 그대로 (도련 12-18 '사람이 세밀하게 컨트롤하기 쉽게' · 12-26 '예전 커브창이 잘 만든 창이야 · 예전 그대로') : 작은 줄 누르기 → 큰 창 → ✅ 넣기
+       줄 = 한 바퀴 48칸 (끝 → 처음 이어져요) · 점 끌기 · ✏️ 손으로 긋기 · 🪄 부드럽게 · 점 추가 · 빼기 · 점 개수 · 위아래만 / 자유롭게 · 늘 같은 줄 = 움직임 없음 · 필터 (타임라인 줄 · 막대 이름) · 💠 모양 막대 같이 */
+    const MYN = 48, MYE = { n: 8, xy: false }, mcl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const MYV = (A, lo, hi, z, mh = 0) => { const m = Math.min((hi - lo) / 2, Math.max(mh, Math.max((hi - lo) / 40, ...A.map(v => Math.abs(v - z))) * 1.35)); let a = z - m, b = z + m; if (b > hi) { a -= b - hi; b = hi; } if (a < lo) { b += lo - a; a = lo; } return [Math.max(lo, a), Math.min(hi, b)]; };   // 줄에 맞춰 크게 보기 (작은 움직임도 보이게)
+    const ERASER = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10 M5.5 15.5l9-9 4 4-9 9H7z M10.5 10.5l4 4"/></svg>';
+    function laneDraw(c, a, lo, hi, z, col, now) {                             // 〰 작은 줄 = 미리보기 (줄에 맞춰 크게 · 빨간 선 = 지금)
+        const A = a || new Array(MYN).fill(z), [vl, vh] = MYV(A, lo, hi, z), x = c.getContext('2d'), w = c.width, hh = c.height, Y = v => hh - (v - vl) / (vh - vl) * hh;
+        x.clearRect(0, 0, w, hh); x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, Y(z)); x.lineTo(w, Y(z)); x.stroke();
+        x.fillStyle = col + '33'; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(0, Y(z)); A.forEach((v, i) => x.lineTo((i + .5) / MYN * w, Y(v))); x.lineTo(w, Y(A[0])); x.lineTo(w, Y(z)); x.closePath(); x.fill();
+        x.beginPath(); A.forEach((v, i) => i ? x.lineTo((i + .5) / MYN * w, Y(v)) : x.moveTo((i + .5) / MYN * w, Y(v))); x.stroke(); x.fillStyle = '#ff5a7a'; x.fillRect(now * w - 1.5, 0, 3, hh); }
+    function laneTick() {                                                       // 화면에 보이는 줄 = 장마다 다시 (빨간 선이 움직여요)
+        requestAnimationFrame(laneTick); if (!P.on || document.hidden) return; const cs = document.querySelectorAll('#ppProp canvas.pp-mylane'); if (!cs.length) return;
+        const F = window.StackFx, st = stkOf(fltL()), sc = shpCur(), K = window.ShapeKit;
+        cs.forEach(c => { const d = c.dataset;
+            if (d.sftc && st && F) { const [i, k] = d.sftc.split(':'), s = st.L[+i], q = s && F.D[s.t].ps.find(x => x[0] === k); if (!q) return;
+                if (F.isTrk(q)) { const [lo, hi, z, col] = q[2].tr; laneDraw(c, s.v[k], lo, hi, z, col, sfCur()); } else laneDraw(c, s.at[k] && s.at[k].v, q[3], q[4], s.v[k], '#8fd0ff', sfCur()); }
+            if (d.shtc && sc && K) { const stp = sc.sh.steps[+d.i], f = stp && K.P[stp.t].f.find(q => q[0] === d.shtc); if (!f) return; const F2 = shpPosF(f, sc.sh), ts = K.tsOf(sc.sh) * 1000; laneDraw(c, stp.ak && stp.ak[d.shtc] && stp.ak[d.shtc].v, F2[2], F2[3], stp.v[d.shtc], '#8fd0ff', (performance.now() % ts) / ts); } }); }
+    function curveEdit(o) {   // 〰 커브 창 : o = { nm, sub, lo, hi, z, col, dec, vals, set, undo, after, now }
+        const { nm, lo, hi, z, col, after } = o, lab = ['처음', '¼', '½', '¾', '끝'];
+        let vals = o.vals.slice(), pts = [], hand = false, sel = -1, drag = false, last = null, vlo = lo, vhi = hi, raf = 0;
+        const fit = () => { [vlo, vhi] = MYV(vals, lo, hi, z, o.mh || 0); };
+        const live = () => { o.set(vals.map(v => +(+v).toFixed(o.dec))); if (after) after(); };
+        const toPts = () => { const n = MYE.n; pts = Array.from({ length: n }, (_, i) => { const u = i / n, j = Math.round(u * MYN) % MYN; return { u, v: vals[j] }; }); sel = -1; };   // 지금 줄에서 점을 고르게 (줄은 그대로)
+        const fromPts = () => { const Q = pts.slice().sort((a, b) => a.u - b.u), K = Q.length, at = j => { const q = Q[((j % K) + K) % K]; return { u: q.u + Math.floor(j / K), v: q.v }; };   // 점을 지나는 부드러운 줄 (한 바퀴 이어져요)
+            const tan = j => { const a = at(j - 1), b = at(j + 1); return (b.v - a.v) / ((b.u - a.u) || 1e-6); };
+            vals = Array.from({ length: MYN }, (_, i) => { const u = i / MYN; let j = 0; while (j < K && at(j + 1).u <= u) j++; if (at(j).u > u) j--; const a = at(j), b = at(j + 1), w = (b.u - a.u) || 1e-6, t = (u - a.u) / w, t2 = t * t, t3 = t2 * t;
+                return mcl((2 * t3 - 3 * t2 + 1) * a.v + (t3 - 2 * t2 + t) * w * tan(j) + (-2 * t3 + 3 * t2) * b.v + (t3 - t2) * w * tan(j + 1), lo, hi); }); live(); };
+        const W = document.createElement('div'); W.className = 'myed-w';
+        W.innerHTML = `<div class="myed" role="dialog"><div class="myed-hd"><b>〰 ${esc(nm)}</b><small>${esc(o.sub || `한 바퀴 동안 · ${lo} ~ ${hi}`)}</small><button type="button" class="myed-x" data-q="no">✕</button></div><canvas class="myed-cv" width="1200" height="460"></canvas>
+            <div class="myed-tools"><button type="button" class="pill" data-t="hand">✏️ 손으로 긋기</button><button type="button" class="pill" data-t="soft">🪄 부드럽게</button><button type="button" class="pill" data-t="add">＋ 점 추가</button><button type="button" class="pill" data-t="del">－ 점 빼기</button></div>
+            <div class="myed-tools"><span class="hint">점 개수</span><input type="number" class="nb" min="3" max="24" step="1" value="${MYE.n}"><span class="hint" style="margin-left:10px">점 움직이기</span><div class="seg"><button type="button" data-xy="0">↕ 위아래만</button><button type="button" data-xy="1">✥ 자유롭게</button></div></div>
+            <div class="myed-ft"><div class="myed-out"><span>줄 값</span><code></code></div><button type="button" class="pill" data-q="no">취소</button><button type="button" class="pill on" data-q="ok">✅ 넣기</button></div></div>`;
+        const big = W.querySelector('canvas'), cnt = W.querySelector('input.nb'), out = W.querySelector('code');
+        const PADY = 30, LX = 90, X = u => LX + u * (big.width - LX - 16), Y = v => PADY + (1 - (v - vlo) / (vhi - vlo)) * (big.height - PADY * 2);
+        function paint() { const g = big.getContext('2d'), Wd = big.width, Hd = big.height; g.clearRect(0, 0, Wd, Hd); g.font = '22px Jua, sans-serif'; g.textBaseline = 'middle';
+            for (let i = 0; i <= 4; i++) { const v = vlo + (vhi - vlo) * i / 4; g.strokeStyle = Math.abs(v - z) < 1e-9 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.beginPath(); g.moveTo(LX, Y(v)); g.lineTo(Wd - 16, Y(v)); g.stroke(); g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(String(+v.toFixed(o.dec > 1 ? 2 : 1)), LX - 10, Y(v)); }
+            g.textAlign = 'center'; lab.forEach((t, i) => { g.strokeStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(X(i / 4), PADY); g.lineTo(X(i / 4), Hd - PADY); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText(t, X(i / 4), Hd - 11); });
+            g.save(); g.beginPath(); g.rect(LX, PADY - 14, Wd, Hd - PADY * 2 + 28); g.clip();
+            g.strokeStyle = col; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(X((i + .5) / MYN), Y(v)) : g.moveTo(X((i + .5) / MYN), Y(v))); g.stroke();
+            if (!hand) pts.forEach((p, i) => { g.fillStyle = i === sel ? '#ff6f9c' : '#fff'; g.strokeStyle = '#ff6f9c'; g.lineWidth = 3; g.beginPath(); g.arc(X(p.u + .5 / MYN), Y(p.v), i === sel ? 13 : 10, 0, Math.PI * 2); g.fill(); g.stroke(); });
+            g.restore(); const t = o.now ? o.now() : 0; g.strokeStyle = '#ff5a7a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(t), PADY); g.lineTo(X(t), Hd - PADY); g.stroke(); }
+        function sync() { W.querySelectorAll('[data-t="hand"]').forEach(b => b.classList.toggle('on', hand)); W.querySelectorAll('[data-xy]').forEach(b => b.classList.toggle('on', (b.dataset.xy === '1') === MYE.xy));
+            if (document.activeElement !== cnt) cnt.value = MYE.n; out.textContent = vals.map(v => +(+v).toFixed(o.dec)).join(', '); paint(); }
+        const evp = e => { const r = big.getBoundingClientRect(); return { u: ((e.clientX - r.left) / r.width * big.width - LX) / (big.width - LX - 16), v: mcl(vlo + (1 - ((e.clientY - r.top) / r.height * big.height - PADY) / (big.height - PADY * 2)) * (vhi - vlo), lo, hi) }; };
+        const near = p => { let b = -1, bd = 1e9; const R = big.getBoundingClientRect(); pts.forEach((q, i) => { const dx = (X(q.u + .5 / MYN) - X(p.u)) / big.width * R.width, dy = (Y(q.v) - Y(p.v)) / big.height * R.height, dd = MYE.xy ? Math.hypot(dx, dy) : Math.abs(dx); if (dd < bd) { bd = dd; b = i; } }); return bd < (MYE.xy ? 26 : 9999) ? b : -1; };
+        const move = p => { const q = pts[sel]; q.v = p.v; if (MYE.xy) { const S2 = pts.map((x, i) => [x.u, i]).sort((a, b) => a[0] - b[0]), at = S2.findIndex(x => x[1] === sel), K = S2.length, pu = at > 0 ? S2[at - 1][0] : S2[K - 1][0] - 1, nu = at < K - 1 ? S2[at + 1][0] : S2[0][0] + 1;
+            q.u = mcl(p.u - .5 / MYN, Math.max(-.5, pu + .01), Math.min(1.5, nu - .01)); q.u = ((q.u % 1) + 1) % 1; } fromPts(); };
+        function stroke(p) { const i = mcl(Math.floor(p.u * MYN), 0, MYN - 1), v = p.v; if (last) { const a = Math.min(last[0], i), b = Math.max(last[0], i); for (let j = a; j <= b; j++) vals[j] = a === b ? v : last[1] + (v - last[1]) * (j - last[0]) / (i - last[0]); } else vals[i] = v; last = [i, v]; live(); }
+        big.onpointerdown = e => { try { big.setPointerCapture(e.pointerId); } catch (er) { } const p = evp(e); if (hand) { drag = true; last = null; stroke(p); } else { sel = near(p); drag = sel >= 0; if (drag) move(p); } sync(); };
+        big.onpointermove = e => { if (!drag || !e.buttons) return; const p = evp(e); if (hand) stroke(p); else move(p); sync(); };
+        big.onpointerup = () => { if (drag && hand) toPts(); drag = false; last = null; fit(); sync(); };
+        cnt.oninput = () => { const n = mcl(Math.round(+cnt.value || 0), 3, 24); if (n !== MYE.n && +cnt.value >= 3) { MYE.n = n; toPts(); sync(); } }; cnt.onkeydown = e => e.stopPropagation();
+        const close = ok => { W.remove(); cancelAnimationFrame(raf); if (ok) { live(); say('〰 줄에 넣었어요', 1200); } else { o.undo(); if (after) after(); } if (o.done) o.done(); };
+        W.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+            if (d.q) { close(d.q === 'ok'); return; }
+            if (d.xy) { MYE.xy = d.xy === '1'; sync(); return; }
+            if (d.t === 'hand') { hand = !hand; if (!hand) toPts(); }
+            else if (d.t === 'soft') { const v = vals; vals = v.map((_, i) => (v[(i - 2 + MYN) % MYN] + 2 * v[(i - 1 + MYN) % MYN] + 3 * v[i] + 2 * v[(i + 1) % MYN] + v[(i + 2) % MYN]) / 9); live(); toPts(); }
+            else if (d.t === 'add') { MYE.n = Math.min(24, MYE.n + 1); toPts(); } else if (d.t === 'del') { MYE.n = Math.max(3, MYE.n - 1); toPts(); }
+            sync(); });
+        W.onpointerdown = e => { if (e.target === W) close(false); };
+        document.body.appendChild(W); fit(); toPts(); sync(); const tick = () => { paint(); raf = requestAnimationFrame(tick); }; if (o.now) tick(); }
     function shpPosF(f, sh) {                                                  // 📏 자리 막대 = 종이 크기만큼 (도련 12-21 '종이 가운데인데 더 못 내려가') · 그 밖 막대 = 그대로
         if (!sh || !(PART_K.test(f[0]) || f[0] === 'cx' || f[0] === 'cy')) return f; const X = f[0][0] === 'x' || f[0] === 'cx', half = (X ? P.W : P.H) / 2 / shpU() / (X ? shpSX(sh) : shpSY(sh)) + Math.abs(X ? sh.ox || 0 : sh.oy || 0) + 40, m = Math.max(Math.abs(f[2]), Math.abs(f[3]), Math.ceil(half));
         return [f[0], f[1], -m, m].concat(f.slice(4)); }
@@ -480,12 +502,11 @@
         if (t.closest && t.closest('.pp-cbsel')) { cbDo(() => onProp(e), e.type === 'click' ? 2 : 1); if (e.type === 'click') paintProps(); return; }   // ✒️ 고른 선 칸
         if (t.closest && t.closest('.pp-cbopt')) { onOpt(e); if (e.type === 'click' && (t.closest('[data-pm]') || t.matches('[data-allpt], [data-hsep]'))) paintProps(); drawOv(); return; }   // 〰 곡선 블록 = 곡선 도구 칸 그대로 (점 고치기 방법 · 점 모두 보기 · 손잡이 따로 · 단순화 · 범위)
         if (e.type === 'input' && t.dataset && t.dataset.shtxt != null) { const st = sh.steps[+t.dataset.shtxt]; if (!st) return; if (!shpHist) { histVec(L); shpHist = true; } clearTimeout(shpProp.t); shpProp.t = setTimeout(() => { shpHist = false; }, 600); st.v.txt = t.value; shpRegen(true); return; }   // 🔤 글자
-        { const w = e.type === 'click' && t.closest('[data-shtc]'); if (w) { const i = +w.dataset.i, k = w.dataset.shtc, st0 = sh.steps[i], f = st0 && K.P[st0.t].f.find(q => q[0] === k); if (!f) return; const F2 = shpPosF(f, sh);   // 🎞 모양 값 = 커브창
-            const cur = () => { const st = shpCur() && shpCur().sh.steps[i]; return st && st.ak && st.ak[k] ? st.ak[k].ks : [[0, st ? st.v[k] : 0, 0], [1, st ? st.v[k] : 0, 0]]; };
-            tcOpen({ title: '💠 ' + K.P[st0.t].n + ' · ' + f[1], lo: F2[2], hi: F2[3], step: f[4], get: cur, now: () => { const ts = K.tsOf(sh) * 1000; return (performance.now() % ts) / ts; },
-                set: ks => { const st = shpCur() && shpCur().sh.steps[i]; if (!st) return; if (!P.tcH) { histVec(P.cur); P.tcH = 1; } st.ak = Object.assign({}, st.ak, { [k]: { ks } }); st.v[k] = ks[0][1]; shpRegen(true); envLoop(); },
-                off: () => { const st = shpCur() && shpCur().sh.steps[i]; if (!st || !st.ak) return; histVec(P.cur); delete st.ak[k]; if (!Object.keys(st.ak).length) delete st.ak; shpRegen(false); envLoop(); },
-                done: () => { paintProps(); } }); return; } }
+        { const w = e.type === 'click' && t.closest('[data-shtc], [data-shclr]'); if (w) { const i = +w.dataset.i, k = w.dataset.shtc || w.dataset.shclr, st0 = sh.steps[i], f = st0 && K.P[st0.t].f.find(q => q[0] === k); if (!f) return; const F2 = shpPosF(f, sh);   // 🎞 모양 값 = 커브 창
+            const put = v => { const st = shpCur() && shpCur().sh.steps[i]; if (!st) return; const ak = Object.assign({}, st.ak); if (v && v.some(x => x !== v[0])) ak[k] = { v }; else delete ak[k]; if (Object.keys(ak).length) st.ak = ak; else delete st.ak; shpRegen(true); envLoop(); };
+            if (w.dataset.shclr) { histVec(L); put(null); paintProps(); return; }
+            histVec(L); const old = st0.ak && st0.ak[k] ? st0.ak[k].v.slice() : null, z = st0.v[k];
+            curveEdit({ nm: K.P[st0.t].n + ' · ' + f[1], lo: F2[2], hi: F2[3], z, col: '#8fd0ff', dec: 2, vals: old || new Array(MYN).fill(z), set: put, undo: () => put(old), now: () => { const ts = K.tsOf(sh) * 1000; return (performance.now() % ts) / ts; }, done: () => paintProps() }); return; } }
         const a = t.closest('[data-sta], [data-sti], [data-shs], [data-shlc], [data-shgk], [data-shgh], [data-shgp], [data-shgadd], [data-shgdel], [data-shg2], [data-shcol], [data-shact], [data-shdc], [data-shrs], [data-shpart]'); if (!a) return; const i = +(a.dataset.i != null ? a.dataset.i : a.dataset.sti != null ? a.dataset.sti : a.dataset.shdc != null ? a.dataset.shdc : a.dataset.shrs);
         if (a.dataset.sta) { e.stopPropagation(); histVec(L); const S = sh.steps, k = a.dataset.sta;
             if (k === 'on') S[i].on = !S[i].on; else if (k === 'del') { S.splice(i, 1); P.shpSt = Math.min(P.shpSt, S.length - 1); if (!S.length) { shpDel(); return; } } else if (k === 'up' && i > 0) { [S[i], S[i - 1]] = [S[i - 1], S[i]]; P.shpSt = i - 1; } else if (k === 'dn' && i < S.length - 1) { [S[i], S[i + 1]] = [S[i + 1], S[i]]; P.shpSt = i + 1; }
@@ -704,6 +725,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         { const W = $('ppMy') && $('ppMy').closest('.pp-c-col'); if (W) { W.addEventListener('click', e => myAct(e)); W.addEventListener('dblclick', e => myAct(e)); } myPaint(); }
         ['ppProp', 'ppProp2'].forEach(id => { const b = $(id); if (b) b.addEventListener('click', e => { if (myAct(e)) e.stopImmediatePropagation(); }, true); });   // ⭐ 내 색 넣기 = 블록 색 줄에서도
         $('ppProp').addEventListener('pointerdown', e => { if (P.mode === 'flt') cvDown(e); });   // ✏️ 줄 그리기
+        if (!window.ppLaneOn) { window.ppLaneOn = 1; requestAnimationFrame(laneTick); }   // 🎞 작은 줄 빨간 선
         $('ppProp').oninput = $('ppProp').onclick = $('ppProp').onchange = e => P.mode === 'flt' ? stkProp(e) : e.type === 'change' ? 0 : P.shpPanel ? shpProp(e) : onProp(e); $('ppProp2').oninput = $('ppProp2').onclick = $('ppCut').oninput = $('ppCut').onclick = onProp;
         colorWire(); paintTools(); modeBtns(); specBtn(); glueShow();
         if ($('ppGlue')) $('ppGlue').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; P.glue = b.dataset.g; P.dirty = true; glueShow(); };
@@ -1850,10 +1872,11 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                     if (F.isCol(q)) return `<label class="pp-sfc">${q[1]}<input type="color" data-sfv="${id}" value="${v}"></label>`;
                     if (F.isCrv(q)) return `<div class="pp-sfr cv"><span class="pp-sfcvn">${q[1]}</span>${cvSvg(id, v)}</div>`;
                     if (F.isSel(q)) return `<div class="pp-sfsel"><span>${q[1]}</span>${q[3].map((n, j) => `<button type="button" data-sfs="${id}:${j}" class="${v === j ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-                    const at = s.at[k], ks = at && at.k === 'key' ? at.ks : null;   // 🎞 이름 · 줄을 누르면 커브창 (작은 아이콘 없음 · 도련 12-26)
-                    if (ks || d.tl) return `<div class="pp-sfr tc"><button type="button" class="pp-tcn" data-sftc="${id}">${q[1]}</button>${tcLane(ks || [[0, v, 0], [1, v, 0]], q[3], q[4], `data-sftc="${id}"`)}</div>`;
+                    const lane = (on, nm) => `<div class="myrow"><button type="button" class="pp-tcn" data-sftc="${id}">${nm}</button><canvas class="pp-mylane" width="560" height="80" data-sftc="${id}" title="눌러서 크게 다듬어요"></canvas><button type="button" class="myclr" data-sfclr="${id}" title="이 줄 비우기"${on ? '' : ' disabled'}>${ERASER}</button></div>`;   // 🎞 작은 줄 = 누르면 커브 창 (예전 모션 그대로)
+                    if (F.isTrk(q)) return lane(!!v, q[1]);
+                    if (s.at[k]) return lane(true, q[1]);
                     return `<div class="pp-sfr"><label class="pp-sl"><button type="button" class="pp-tcn" data-sftc="${id}" title="눌러서 시간에 따라">${q[1]}</button><input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label></div>`;
-                }).join('') + '</div>'; }).join('');
+                }).join('') + (d.ps.some(F.isTrk) ? `<div class="myed-tools"><button type="button" class="pill" data-sfrec="${i}:tl"${P.sfRec === i ? ' disabled' : ''}>${P.sfRec === i ? '👆 종이 위에서 끌어요' : '🖐 움직여 녹화'}</button><button type="button" class="pill" data-sfsmo="${i}"${d.ps.some(q => F.isTrk(q) && s.v[q[0]]) ? '' : ' disabled'}>🧽 매끈하게</button><button type="button" class="pill" data-sfclrall="${i}"${d.ps.some(q => F.isTrk(q) && s.v[q[0]]) ? '' : ' disabled'}>🗑 다 비우기</button></div>` : '') + '</div>'; }).join('');
     }
     const cvPts = cv => cv.map((v, j) => `${(6 + j * 18.5).toFixed(1)},${(50 - v * 44).toFixed(1)}`);   // ✏️ 줄 9칸 → 그림 점
     const cvSvg = (id, cv) => `<svg class="pp-sfcv" data-sfcv="${id}" viewBox="0 0 160 56" aria-label="손으로 그리는 줄"><path d="M6 50H154M6 6H154" class="g"/><polyline points="${cvPts(cv).join(' ')}"/>${cvPts(cv).map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6"/>`).join('')}</svg>`;
@@ -1879,20 +1902,22 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         ov.onpointerup = ov.onpointercancel = () => { const L = fltL(), B = L && envBox(L); if (!A || A.length < 3 || !B) { end(); return; } if (mode === 'p') { let dd = 0; A.forEach((q, k) => { if (k) dd += Math.hypot(q[0] - A[k - 1][0], q[1] - A[k - 1][1]); q[2] = dd + k * 1e-6; }); } /* ✏️ 그리기 = 같은 간격 (🖐 녹화 = 같은 시간) */ const q = Math.max(B.h, B.w || 0, 1) / 400, T0 = A[0][2], T = A[A.length - 1][2] - T0 || 1, o = []; let j = 0;
             for (let k = 0; k <= 32; k++) { const w = T0 + T * k / 32; while (j < A.length - 2 && A[j + 1][2] < w) j++; const a = A[j], b = A[j + 1], f = b[2] > a[2] ? Math.min(1, Math.max(0, (w - a[2]) / (b[2] - a[2]))) : 0; o.push([Math.round((a[0] + (b[0] - a[0]) * f - A[0][0]) / q * .0015 * 1e4) / 1e4, Math.round((a[1] + (b[1] - a[1]) * f - A[0][1]) / q * .0015 * 1e4) / 1e4]); }
             const o0 = sfOrg(A[0][0], A[0][1]); ov.remove(); P.sfRec = null;
-            if (mode === 'tl') { const n = TCMAX, kx = [], ky = []; for (let m = 0; m < n; m++) { const p = o[Math.round(m / (n - 1) * 32)], tt = Math.round(m / (n - 1) * 1000) / 1000; kx.push([tt, Math.max(-.6, Math.min(.6, p[0])), m ? 1 : 0]); ky.push([tt, Math.max(-.6, Math.min(.6, p[1])), m ? 1 : 0]); }   // 🎞 타임라인 녹화 = 가로 · 세로 키 12개 (끈 시간 그대로)
-                stkEdit(st => { const s2 = st.L[i]; if (!s2) return; s2.at.x = { k: 'key', ks: kx }; s2.at.y = { k: 'key', ks: ky }; s2.v.x = kx[0][1]; s2.v.y = ky[0][1]; }); return; }
+            if (mode === 'tl') { const dx = [], dy = []; let q2 = 0; for (let m = 0; m < MYN; m++) { const w = T0 + T * (m + .5) / MYN; while (q2 < A.length - 2 && A[q2 + 1][2] < w) q2++; const a = A[q2], b = A[q2 + 1], f = b[2] > a[2] ? Math.min(1, Math.max(0, (w - a[2]) / (b[2] - a[2]))) : 0;   // 🎞 타임라인 녹화 = 끈 시간 그대로 한 바퀴 48칸 (좌우 · 위아래)
+                    dx.push(Math.round(Math.max(-200, Math.min(200, (a[0] + (b[0] - a[0]) * f - A[0][0]) / q)) * 10) / 10); dy.push(Math.round(Math.max(-200, Math.min(200, (a[1] + (b[1] - a[1]) * f - A[0][1]) / q)) * 10) / 10); }
+                stkEdit(st => { const s2 = st.L[i]; if (!s2) return; s2.v.dx = dx; s2.v.dy = dy; }); return; }
             stkEdit(st => { if (st.L[i]) { st.L[i].pt = o; if (o0) st.L[i].p0 = o0; } }); };
         ov.onkeydown = e => { if (e.key === 'Escape') end(); }; }
     function stkProp(e) {
         const t = e.target;
         { const b = e.type === 'click' && t.closest('[data-sfrec]'); if (b) { const [i, m] = b.dataset.sfrec.split(':'); sfRec(+i, m); return; } }   // 🖐 손으로 녹화 · ✏️ 종이에 그리기
         { const b = e.type === 'click' && t.closest('[data-sfsm]'); if (b) { const i = +b.dataset.sfsm; stkEdit(st => { const s = st.L[i]; if (!s || !s.pt) return; let A = s.pt; for (let n = 0; n < 3; n++) A = A.map((p, k) => k === 0 || k === A.length - 1 ? p : [(A[k - 1][0] + 2 * p[0] + A[k + 1][0]) / 4, (A[k - 1][1] + 2 * p[1] + A[k + 1][1]) / 4]); s.pt = A.map(p => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4]); }); return; } }   // 〰 매끈하게
-        { const b = e.type === 'click' && t.closest('[data-sftc]'); if (b) { const [i, k] = b.dataset.sftc.split(':'), st0 = stkOf(fltL()), s0 = st0 && st0.L[+i], d = s0 && SF().D[s0.t], q = d && d.ps.find(x => x[0] === k); if (!q) return;   // 🎞 필터 값 = 커브창
-            const cur = () => { const S = stkOf(fltL()), s2 = S && S.L[+i]; return s2 && s2.at[k] && s2.at[k].k === 'key' ? s2.at[k].ks : [[0, s2 ? s2.v[k] : q[2], 0], [1, s2 ? s2.v[k] : q[2], 0]]; };
-            tcOpen({ title: d.n + ' · ' + q[1], lo: q[3], hi: q[4], step: q[5], get: cur, now: sfCur,
-                set: ks => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; s2.at[k] = { k: 'key', ks }; s2.v[k] = ks[0][1]; }, true),
-                off: () => stkEdit(st => { const s2 = st.L[+i]; if (s2) delete s2.at[k]; }, true),
-                rec: d.tl && (k === 'x' || k === 'y') ? () => sfRec(+i, 'tl') : null, done: () => stkProps() }); return; } }
+        { const b = e.type === 'click' && t.closest('[data-sftc], [data-sfclr]'); if (b) { const [i, k] = (b.dataset.sftc || b.dataset.sfclr).split(':'), st0 = stkOf(fltL()), s0 = st0 && st0.L[+i], F = SF(), d = s0 && F.D[s0.t], q = d && d.ps.find(x => x[0] === k); if (!q) return;   // 🎞 필터 값 = 커브 창
+            const trk = F.isTrk(q), [lo, hi, z, col] = trk ? q[2].tr : [q[3], q[4], s0.v[k], '#8fd0ff'], put = v => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; if (trk) s2.v[k] = v; else if (v) s2.at[k] = { k: 'cv', v }; else delete s2.at[k]; }, true);
+            if (b.dataset.sfclr) { P.stkH = 0; put(null); stkProps(); return; }
+            const old = trk ? (s0.v[k] ? s0.v[k].slice() : null) : (s0.at[k] ? s0.at[k].v.slice() : null); P.stkH = 0;
+            curveEdit({ nm: d.n + ' · ' + q[1].replace(/^\S+ /, ''), lo, hi, z, col, dec: trk ? 1 : 3, vals: old || new Array(MYN).fill(z), set: put, undo: () => put(old), now: sfCur, done: () => { P.stkH = 0; stkProps(); } }); return; } }
+        { const b = e.type === 'click' && t.closest('[data-sfsmo], [data-sfclrall]'); if (b) { const i = +(b.dataset.sfsmo || b.dataset.sfclrall), F = SF(); stkEdit(st => { const s2 = st.L[i]; if (!s2) return; F.D[s2.t].ps.filter(F.isTrk).forEach(q => { const a = s2.v[q[0]]; if (!a) return;   // 🧽 매끈하게 · 🗑 다 비우기 (예전 내 움직임 그대로)
+                if (b.dataset.sfclrall) { s2.v[q[0]] = null; return; } for (let r = 0; r < 2; r++) { const c = a.slice(); for (let n = 0; n < MYN; n++) a[n] = +((c[(n + MYN - 1) % MYN] + c[n] * 2 + c[(n + 1) % MYN]) / 4).toFixed(1); } }); }); return; } }
         { const b = e.type === 'click' && t.closest('[data-sfpth]'); if (b) { const [i, j] = b.dataset.sfpth.split(':').map(Number), c = crvAll()[j], pt = c && sfPath(c); P.dd = null; if (!pt) { say('〰 선을 찾지 못했어요', 1800); return; } const o0 = sfOrg(c.pt[0], c.pt[1]); stkEdit(st => { if (st.L[i]) { st.L[i].pt = pt; if (o0) st.L[i].p0 = o0; } }); return; } }   // ✏️ 길 고르기
         { const b = e.type === 'click' && t.closest('[data-sfly]'); if (b) { stkEdit(st => { st.ly = +b.dataset.sfly; }); return; } }   // 🗂 가져올 레이어 고르기
         { const b = e.type === 'click' && t.closest('[data-sfref]'); if (b) { const [i, j] = b.dataset.sfref.split(':').map(Number); P.dd = null; stkEdit(st => { sfUid(st); if (st.L[i] && st.L[j]) st.L[i].ref = st.L[j].uid; }); return; } }   // 🔗 어느 층
