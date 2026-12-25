@@ -296,7 +296,7 @@
         if (!s) { s = shpNew(); if (!s) return; }
         const sh = s.sh, has = sh.steps.some(q => K.P[q.t] && K.P[q.t].prim), st = K.newStep(t, has), other = c => SHP_COLS.find(x => x !== c && x !== '#ffffff' && !(sh.cols || []).includes(x)) || '#ffffff';
         if (p.tile) st.v.af = 1;   // ▦ 칸 간격 = 모양 크기를 따라가요 (칸 블록에서 간격을 만지면 그때부터 그 값 · tileFit)
-        if (p.cat === '무늬') st.v.c = other(sh.c);   // 🔲 무늬 = 종이 가득 · 모양과 섞기 = 🔗 섞기 블록   // 🎨 무늬 = 모양 안을 무늬 색으로 (모양 색은 그대로 · 블록 안에서 색)
+        if (p.cat === '무늬') st.v.c = other(sh.c);   // 🔲 무늬 = 종이 가득 · 모양과 겹치기 = 🔗 합치기 서랍 겹치기 블록   // 🎨 무늬 = 모양 안을 무늬 색으로 (모양 색은 그대로 · 블록 안에서 색)
         if ((p.col || p.cf) && !sh.cols) sh.cols = [sh.c, other(sh.c)];   // 🎨 색 차례 = 모양 색 + 하나 더 (블록 안에서 고쳐요)
         if (t === 'kgrad') st.v.g = shpGrNew(s, 'lin'); if (t === 'kgrad') { P.grEd = true; P.grPt = 0; }
         if (t === 'mix') mixInit(sh, st); stId(sh); st.id = stUid();
@@ -326,7 +326,7 @@
     /* ▾ 펼침 (도련 12-25 '버튼이 많으면 창이 길어져') = 평소 지금 고른 것 한 줄 · 누르면 그 자리에 펼쳐지고 · 고르면 접혀요 (P.dd = 펼친 칸) */
     const ddBox = (key, cur, list) => `<div class="pp-ddw"><button type="button" class="pp-dd${P.dd === key ? ' on' : ''}" data-dd="${key}">${cur}<em>▾</em></button>${P.dd === key ? `<div class="pp-ddl">${list}</div>` : ''}</div>`;
     function mixUI(st, sh, i) { const K = window.ShapeKit, S = sh.steps.slice(0, i).filter(q => q.on && isSrc(q)), nm = q => `${sh.steps.indexOf(q) + 1}. ${esc(K.P[q.t].n)}`, v = st.v, ch = (at, L, cur) => `<div class="pp-chips pick pp-shsel">${L.map(([k, n]) => `<button type="button" data-${at}="${k}" class="${String(cur) === String(k) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-        if (S.length < 1) return '<div class="pp-shsub">🔗 위에 💠 모양이나 🔲 무늬를 먼저 놓아요</div>';
+        if (S.length < 1) return '<div class="pp-shsub">위에 💠 모양이나 🔲 무늬를 먼저 놓아요</div>';
         const A = S.find(q => q.id === v.a), B = v.b === 'all' ? null : S.find(q => q.id === v.b), LB = [['all', '💠 모양 전체'], ...S.filter(q => q.id !== v.a).map(q => [q.id, nm(q)])], it = (at, L, cur) => L.map(([k, n]) => `<button type="button" data-${at}="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('');
         return `<div class="pp-shsub">무엇과 무엇</div><div class="pp-mxab">${ddBox(i + ':a', A ? nm(A) : '고르기', it('mxa', S.map(q => [q.id, nm(q)]), v.a))}<span class="pp-mxto">↔</span>${ddBox(i + ':b', v.b === 'all' ? '💠 모양 전체' : B ? nm(B) : '고르기', it('mxb', LB, v.b))}</div>
             <div class="pp-shsub">어디를 남길까</div>${ch('mxk', [['all', '전부'], ['in', '안에만'], ['out', '밖에만']], v.keep || 'all')}
