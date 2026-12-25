@@ -681,3 +681,10 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 
 .myrow .pp-clc { width: 40px; height: 28px; padding: 0; border: 2px solid #f3c6d6; border-radius: 8px; background: #fff; cursor: pointer; }
 .pp-sfdu { margin: 2px 0 6px; } .pp-sfdu b { min-width: 34px; }
+/* 🎨 색 타임라인 막대 = 위 진하기 칸 · 가운데 막대 (시간) · 아래 색 칸 (도련 12-26) */
+.pp-grd { margin: 6px 4px 8px; user-select: none; touch-action: none; }
+.pp-grda, .pp-grdc { position: relative; height: 18px; cursor: copy; }
+.pp-grdb { position: relative; height: 30px; border-radius: 8px; border: 2px solid #3a2f38; }
+.pp-grdph { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #ff5a7a; border-radius: 2px; pointer-events: none; }
+.pp-grd [data-gs] { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 4px; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #6b4a5a; cursor: grab; }
+.pp-grd [data-gs].on { box-shadow: 0 0 0 2.5px #e0457f; }

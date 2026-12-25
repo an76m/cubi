@@ -427,13 +427,35 @@
         x.fillStyle = col + '33'; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(0, Y(z)); A.forEach((v, i) => x.lineTo((i + .5) / MYN * w, Y(v))); x.lineTo(w, Y(A[0])); x.lineTo(w, Y(z)); x.closePath(); x.fill();
         x.beginPath(); A.forEach((v, i) => i ? x.lineTo((i + .5) / MYN * w, Y(v)) : x.moveTo((i + .5) / MYN * w, Y(v))); x.stroke(); x.fillStyle = '#ff5a7a'; x.fillRect(now * w - 1.5, 0, 3, hh); }
     const sfNowOf = s => { const u = s && s.du != null ? s.du : 2; return u > 0 ? Math.min(.9999, sfCur() * 2 / u) : 0; };   // 0초 = 멈춤   // ⏱ 이 부품 시간 안의 지금 (0 ~ 1 · 다 가면 그대로)
-    const sfQ = (s, d, k) => { const m = /^cl(\d)$/.exec(k); if (m && d.ctl) { const j = +m[1]; if (!s.cl || !s.cl[j]) return null; const q = [k, '색 줄 ' + (j + 1), { tr: [0, 100, 0, s.cl[j].c] }]; q.cl = j; return q; } return d.ps.find(x => x[0] === k) || null; };   // 🎨 색 줄 = 가짜 값 (색 · 0 ~ 100)
+    const grdV = (A, p) => { if (p <= A[0][0]) return A[0][1]; for (let j = 1; j < A.length; j++) if (p <= A[j][0]) { const a = A[j - 1], b = A[j], t = (p - a[0]) / ((b[0] - a[0]) || 1e-6); return typeof a[1] === 'string' ? '#' + [16, 8, 0].map(h => Math.round(((parseInt(a[1].slice(1), 16) >> h) & 255) * (1 - t) + ((parseInt(b[1].slice(1), 16) >> h) & 255) * t).toString(16).padStart(2, '0')).join('') : a[1] * (1 - t) + b[1] * t; } return A[A.length - 1][1]; };   // 🎨 막대 p 자리 값 (색 · 진하기)
+    const grdBg = s => { const ps = [...new Set(s.gc.map(c => c[0]).concat(s.ga.map(c => c[0]), [0, 1]))].sort((a, b) => a - b); return 'linear-gradient(90deg,' + ps.map(p => { const c = parseInt(grdV(s.gc, p).slice(1), 16); return `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${(grdV(s.ga, p) / 100).toFixed(3)}) ${(p * 100).toFixed(2)}%`; }).join(',') + '),repeating-conic-gradient(#d9d2d6 0 25%,#fff 0 50%) 0 0/12px 12px'; };
+    const grdStops = (s, k) => (k === 'a' ? s.ga : s.gc).map((c, j) => { const on = P.grSel && P.grSel.k === k && P.grSel.j === j, col = k === 'a' ? `hsl(0 0% ${100 - c[1]}%)` : c[1]; return `<i data-gs="${k}:${j}" class="${on ? 'on' : ''}" style="left:${(c[0] * 100).toFixed(2)}%;--c:${col}"></i>`; }).join('');
+    function grdHtml(i, s) { const g = P.grSel && P.grSel.i === i && P.grSel.k === 'a' && s.ga[P.grSel.j];
+        return `<div class="pp-grd" data-sfgr="${i}"><div class="pp-grda" title="진하기 칸 · 빈 곳 = 칸 더하기 · 밖으로 끌면 빼기">${grdStops(s, 'a')}</div><div class="pp-grdb" style="background:${grdBg(s)}"><i class="pp-grdph"></i></div><div class="pp-grdc" title="색 칸 · 빈 곳 = 칸 더하기 · 밖으로 끌면 빼기">${grdStops(s, 'c')}</div></div>`
+            + (g ? `<label class="pp-sl">👻 진하기<input type="range" data-sfga="${i}:${P.grSel.j}" min="0" max="100" step="1" value="${g[1]}"><b>${g[1]}</b></label>` : ''); }
+    function grdPaint(i) { const st = stkOf(fltL()), s = st && st.L[i], el = document.querySelector(`#ppProp .pp-grd[data-sfgr="${i}"]`); if (!s || !el || !s.gc) return; el.querySelector('.pp-grdb').style.background = grdBg(s); el.querySelector('.pp-grda').innerHTML = grdStops(s, 'a'); el.querySelector('.pp-grdc').innerHTML = grdStops(s, 'c'); }
+    function grdDown(e) {                                                       // 🎨 막대 칸 : 빈 곳 = 더하기 · 끌기 = 자리 · 밖으로 = 빼기 · 색 칸 누르기 = 색 고르기
+        const el = e.target.closest('.pp-grd'); if (!el) return false; const row = e.target.closest('.pp-grda, .pp-grdc'); if (!row) return true; e.preventDefault();
+        const i = +el.dataset.sfgr, k = row.classList.contains('pp-grda') ? 'a' : 'c', key = k === 'a' ? 'ga' : 'gc', st0 = stkOf(fltL()), s0 = st0 && st0.L[i]; if (!s0) return true;
+        const B = el.querySelector('.pp-grdb').getBoundingClientRect(), pOf = x => Math.max(0, Math.min(1, (x - B.left) / B.width)), st = e.target.closest('[data-gs]'); P.stkH = 0;
+        if (!st) { if (s0[key].length >= 6) { say('칸은 6개까지예요'); return true; } const p = +pOf(e.clientX).toFixed(3); let j = 0; stkEdit(S => { const A = S.L[i][key]; A.push([p, grdV(A, p)]); A.sort((a, b) => a[0] - b[0]); j = A.findIndex(c => c[0] === p); }); P.grSel = { i, k, j }; stkProps(); return true; }
+        const j = +st.dataset.gs.split(':')[1], A0 = s0[key], lo = j ? A0[j - 1][0] : 0, hi = j < A0.length - 1 ? A0[j + 1][0] : 1, x0 = e.clientX, y0 = e.clientY; let moved = false, out = false; P.grSel = { i, k, j };
+        const mv = ev => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 3) moved = true; if (!moved) return; out = A0.length > 2 && Math.abs(ev.clientY - y0) > 30; st.style.opacity = out ? .3 : '';
+            if (!out) { const p = +Math.max(lo, Math.min(hi, pOf(ev.clientX))).toFixed(3); stkEdit(S => { S.L[i][key][j][0] = p; }, true); grdPaint(i); } };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+            if (out) { P.grSel = null; stkEdit(S => { S.L[i][key].splice(j, 1); }); return; }
+            if (!moved && k === 'c') { const inp = document.createElement('input'); inp.type = 'color'; inp.value = A0[j][1]; inp.style.cssText = 'position:fixed;left:' + x0 + 'px;top:' + y0 + 'px;opacity:0;width:1px;height:1px'; document.body.appendChild(inp); P.stkH = 0;
+                inp.oninput = () => { stkEdit(S => { S.L[i].gc[j][1] = inp.value; }, true); grdPaint(i); }; inp.onchange = inp.onblur = () => { inp.remove(); }; inp.click(); return; }
+            stkProps(); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); return true; }
+    const sfQ = (s, d, k) => d.ps.find(x => x[0] === k) || null;
     function laneTick() {                                                       // 화면에 보이는 줄 = 장마다 다시 (빨간 선이 움직여요)
-        requestAnimationFrame(laneTick); if (!P.on || document.hidden) return; const cs = document.querySelectorAll('#ppProp canvas.pp-mylane'); if (!cs.length) return;
+        requestAnimationFrame(laneTick); if (!P.on || document.hidden) return; const cs = document.querySelectorAll('#ppProp canvas.pp-mylane'), gs = document.querySelectorAll('#ppProp .pp-grd'); if (!cs.length && !gs.length) return;
         const F = window.StackFx, st = stkOf(fltL()), sc = shpCur(), K = window.ShapeKit;
+        gs.forEach(g => { const s = st && st.L[+g.dataset.sfgr], ph = g.querySelector('.pp-grdph'); if (s && ph) ph.style.left = (sfNowOf(s) * 100) + '%'; });   // 🎨 막대 위 지금 자리
         cs.forEach(c => { const d = c.dataset;
             if (d.sftc && st && F) { const [i, k] = d.sftc.split(':'), s = st.L[+i], q = s && sfQ(s, F.D[s.t], k); if (!q) return; const nw = sfNowOf(s);
-                if (q.cl != null) laneDraw(c, s.cl[q.cl].v, 0, 100, 0, s.cl[q.cl].c, nw); else if (F.isTrk(q)) { const [lo, hi, z, col] = q[2].tr; laneDraw(c, s.v[k], lo, hi, z, col, nw); } else laneDraw(c, s.at[k] && s.at[k].v, q[3], q[4], s.v[k], '#8fd0ff', nw); }
+                if (F.isTrk(q)) { const [lo, hi, z, col, e] = q[2].tr; laneDraw(c, s.v[k] || (e === 'e' ? Array.from({ length: MYN }, (_, j) => lo + (hi - lo) * j / (MYN - 1)) : null), lo, hi, z, col, nw); } else laneDraw(c, s.at[k] && s.at[k].v, q[3], q[4], s.v[k], '#8fd0ff', nw); }
             if (d.shtc && sc && K) { const stp = sc.sh.steps[+d.i], f = stp && K.P[stp.t].f.find(q => q[0] === d.shtc); if (!f) return; const F2 = shpPosF(f, sc.sh), ts = K.tsOf(sc.sh) * 1000; laneDraw(c, stp.ak && stp.ak[d.shtc] && stp.ak[d.shtc].v, F2[2], F2[3], stp.v[d.shtc], '#8fd0ff', (performance.now() % ts) / ts); } }); }
     function curveEdit(o) {   // 〰 커브 창 : o = { nm, sub, lo, hi, z, col, dec, vals, set, undo, after, now }
         const { nm, lo, hi, z, col, after } = o, lab = ['처음', '¼', '½', '¾', '끝'];
@@ -729,7 +751,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         $('ppGo').onclick = () => save(); 
         { const W = $('ppMy') && $('ppMy').closest('.pp-c-col'); if (W) { W.addEventListener('click', e => myAct(e)); W.addEventListener('dblclick', e => myAct(e)); } myPaint(); }
         ['ppProp', 'ppProp2'].forEach(id => { const b = $(id); if (b) b.addEventListener('click', e => { if (myAct(e)) e.stopImmediatePropagation(); }, true); });   // ⭐ 내 색 넣기 = 블록 색 줄에서도
-        $('ppProp').addEventListener('pointerdown', e => { if (P.mode === 'flt') cvDown(e); });   // ✏️ 줄 그리기
+        $('ppProp').addEventListener('pointerdown', e => { if (P.mode === 'flt' && !grdDown(e)) cvDown(e); });   // ✏️ 줄 그리기
         if (!window.ppLaneOn) { window.ppLaneOn = 1; requestAnimationFrame(laneTick); }   // 🎞 작은 줄 빨간 선
         $('ppProp').oninput = $('ppProp').onclick = $('ppProp').onchange = e => P.mode === 'flt' ? stkProp(e) : e.type === 'change' ? 0 : P.shpPanel ? shpProp(e) : onProp(e); $('ppProp2').oninput = $('ppProp2').onclick = $('ppCut').oninput = $('ppCut').onclick = onProp;
         colorWire(); paintTools(); modeBtns(); specBtn(); glueShow();
@@ -1875,8 +1897,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 + (d.rs ? `<div class="pp-sfsel"><span>어느 층</span>${(() => { const j0 = s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1; return ddBox('sf' + i, j0 >= 0 && j0 < i ? `<b>${j0 + 1}. ${esc(F.D[st.L[j0].t].n)}</b>` : '<b>▾ 위 층에서 고르기</b>', st.L.slice(0, i).map((q, j) => `<button type="button" data-sfref="${i}:${j}" class="${j === j0 ? 'on' : ''}">${j + 1}. ${F.D[q.t].ic} ${esc(F.D[q.t].n)}</button>`).join('') || '<small>위에 쌓은 층이 없어요</small>'); })()}</div>` : '')   /* 🔗 다른 층 고르기 = 이름으로 (칸 · 담아두기 없음 · 도련 12-25 '설명서가 없어도 알 수 있게') */
                 + (s.t === 'lay' || s.t === 'skin' || (d.gp && s.v.w === d.gp) ? `<div class="pp-sfsel"><span>레이어</span>${layShp().map(l => `<button type="button" data-sfly="${l.id}" class="${st.ly === l.id ? 'on' : ''}">💠 ${esc(l.name)}</button>`).join('') || '<small>💠 모양 레이어가 없어요</small>'}</div>` : '')   /* 🗂 가져올 💠 모양 레이어 */
                 + (sfPthOk(s) ? `<div class="pp-sfsel"><span>${s.t === 'bendl' ? '줄' : '길'}</span><button type="button" data-sfpe="${i}" class="${P.sfPth === i ? 'on' : ''}">✏️ 종이에서 ${s.pp ? '고치기' : '긋기'}</button>${s.pp ? `<button type="button" data-sfpx="${i}">🗑 길 지우기</button>` : ''}</div>` : '')   /* ✏️ 길 = 종이에서 (점선 · 점 끌기) */
-                + (d.tl || d.ctl || Object.keys(s.at).length ? `<label class="pp-sl pp-sfdu">⏱ 시간<input type="range" data-sfdu="${i}" min="0" max="2" step=".1" value="${s.du != null ? s.du : 2}"><b>${s.du != null ? s.du : 2}초</b></label>` : '')   /* ⏱ 이 부품 줄 시간 (도련 12-26 '부품마다 시간을 슬라이드로 · 0 ~ 2초') */
-                + (d.ctl ? (s.cl || []).map((c, j) => `<div class="myrow"><input type="color" class="pp-clc" data-sfcc="${i}:${j}" value="${c.c}" title="이 줄 색"><canvas class="pp-mylane" width="560" height="80" data-sftc="${i}:cl${j}" title="눌러서 크게 다듬어요"></canvas><button type="button" class="myclr" data-sfcld="${i}:${j}" title="이 색 줄 빼기">${ERASER}</button></div>`).join('') : '')   /* 🎨 색 줄 = 색 하나 + 얼마나 입힐지 */
+                + (d.tl || d.ctl || d.du || Object.keys(s.at).length ? `<label class="pp-sl pp-sfdu">⏱ 시간<input type="range" data-sfdu="${i}" min="0" max="2" step=".1" value="${s.du != null ? s.du : 2}"><b>${s.du != null ? s.du : 2}초</b></label>` : '')   /* ⏱ 이 부품 줄 시간 (도련 12-26 '부품마다 시간을 슬라이드로 · 0 ~ 2초') */
+                + (d.ctl ? grdHtml(i, s) : '')   /* 🎨 막대 하나 = 색 · 진하기 (도련 12-26) */
                 + (d.ps || []).map(q => { const k = q[0], id = i + ':' + k, v = s.v[k];
                     if (F.isCol(q)) return `<label class="pp-sfc">${q[1]}<input type="color" data-sfv="${id}" value="${v}"></label>`;
                     if (F.isCrv(q)) return `<div class="pp-sfr cv"><span class="pp-sfcvn">${q[1]}</span>${cvSvg(id, v)}</div>`;
@@ -1885,7 +1907,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                     if (F.isTrk(q)) return lane(!!v, q[1]);
                     if (s.at[k]) return lane(true, q[1]);
                     return `<div class="pp-sfr"><label class="pp-sl"><button type="button" class="pp-tcn" data-sftc="${id}" title="눌러서 시간에 따라">${q[1]}</button><input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label></div>`;
-                }).join('') + (d.ctl && (s.cl || []).length < 4 ? `<div class="myed-tools"><button type="button" class="pill" data-sfcla="${i}">＋ 색 줄</button></div>` : '') + '</div>'; }).join('');
+                }).join('') + '</div>'; }).join('');
     }
     const cvPts = cv => cv.map((v, j) => `${(6 + j * 18.5).toFixed(1)},${(50 - v * 44).toFixed(1)}`);   // ✏️ 줄 9칸 → 그림 점
     const cvSvg = (id, cv) => `<svg class="pp-sfcv" data-sfcv="${id}" viewBox="0 0 160 56" aria-label="손으로 그리는 줄"><path d="M6 50H154M6 6H154" class="g"/><polyline points="${cvPts(cv).join(' ')}"/>${cvPts(cv).map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6"/>`).join('')}</svg>`;
@@ -1928,14 +1950,13 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function stkProp(e) {
         const t = e.target;
         if (e.type === 'input' && t.dataset && t.dataset.sfdu) { const v = +t.value; t.nextElementSibling.textContent = v + '초'; stkEdit(st => { const s2 = st.L[+t.dataset.sfdu]; if (s2) s2.du = v; }, true); return; }   // ⏱ 시간
-        if (e.type === 'input' && t.dataset && t.dataset.sfcc) { const [i, j] = t.dataset.sfcc.split(':').map(Number); stkEdit(st => { const c = st.L[i] && st.L[i].cl && st.L[i].cl[j]; if (c) c.c = t.value; }, true); return; }   // 🎨 색 줄 색
-        { const b = e.type === 'click' && t.closest('[data-sfcla], [data-sfcld]'); if (b) { if (b.dataset.sfcla) { const i = +b.dataset.sfcla; stkEdit(st => { const s2 = st.L[i]; if (!s2) return; s2.cl = s2.cl || []; if (s2.cl.length < 4) s2.cl.push({ c: ['#ff5a8a', '#4a8cff', '#ffd84d', '#3dbb7a'][s2.cl.length], v: null }); }); } else { const [i, j] = b.dataset.sfcld.split(':').map(Number); stkEdit(st => { const s2 = st.L[i]; if (s2 && s2.cl) s2.cl.splice(j, 1); }); } return; } }   // ＋ 색 줄 · 빼기
+        if (e.type === 'input' && t.dataset && t.dataset.sfga) { const [i, j] = t.dataset.sfga.split(':').map(Number), v = +t.value; t.nextElementSibling.textContent = v; stkEdit(st => { const g = st.L[i] && st.L[i].ga && st.L[i].ga[j]; if (g) g[1] = v; }, true); grdPaint(i); return; }   // 🎨 고른 진하기 칸 값
         { const b = e.type === 'click' && t.closest('[data-sfpe], [data-sfpx]'); if (b) { const i = +(b.dataset.sfpe || b.dataset.sfpx); if (b.dataset.sfpx) { P.stkH = 0; sfPthPut(i, null); P.sfPth = i; } else P.sfPth = P.sfPth === i ? null : i; stkProps(); drawOv(); return; } }   // ✏️ 종이에서 길 긋기 · 고치기 · 지우기
         { const b = e.type === 'click' && t.closest('[data-sftc], [data-sfclr]'); if (b) { const [i, k] = (b.dataset.sftc || b.dataset.sfclr).split(':'), st0 = stkOf(fltL()), s0 = st0 && st0.L[+i], F = SF(), d = s0 && F.D[s0.t], q = d && sfQ(s0, d, k); if (!q) return;   // 🎞 필터 값 = 커브 창
-            const trk = F.isTrk(q), [lo, hi, z, col] = trk ? q[2].tr : [q[3], q[4], s0.v[k], '#8fd0ff'], put = v => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; if (q.cl != null) { if (s2.cl && s2.cl[q.cl]) s2.cl[q.cl].v = v; } else if (trk) s2.v[k] = v; else if (v) s2.at[k] = { k: 'cv', v }; else delete s2.at[k]; }, true);
+            const trk = F.isTrk(q), [lo, hi, z, col] = trk ? q[2].tr : [q[3], q[4], s0.v[k], '#8fd0ff'], put = v => stkEdit(st => { const s2 = st.L[+i]; if (!s2) return; if (trk) s2.v[k] = v; else if (v) s2.at[k] = { k: 'cv', v }; else delete s2.at[k]; }, true);
             if (b.dataset.sfclr) { P.stkH = 0; put(null); stkProps(); return; }
-            const cur0 = q.cl != null ? s0.cl[q.cl].v : trk ? s0.v[k] : s0.at[k] && s0.at[k].v, old = cur0 ? cur0.slice() : null; P.stkH = 0;
-            curveEdit({ nm: d.n + ' · ' + q[1].replace(/^\S+ /, ''), lo, hi, z, col, dec: trk ? 1 : 3, sub: `${s0.du != null ? s0.du : 2}초 동안 · ${lo} ~ ${hi}`, vals: old || new Array(MYN).fill(z), set: put, undo: () => put(old), now: () => sfNowOf(s0), done: () => { P.stkH = 0; stkProps(); } }); return; } }
+            const cur0 = trk ? s0.v[k] : s0.at[k] && s0.at[k].v, old = cur0 ? cur0.slice() : null; P.stkH = 0;
+            curveEdit({ nm: d.n + ' · ' + q[1].replace(/^\S+ /, ''), lo, hi, z, col, dec: trk ? 1 : 3, sub: `${s0.du != null ? s0.du : 2}초 동안 · ${lo} ~ ${hi}`, vals: old || (trk && q[2].tr[4] === 'e' ? Array.from({ length: MYN }, (_, j) => +(lo + (hi - lo) * j / (MYN - 1)).toFixed(1)) : new Array(MYN).fill(z)), set: put, undo: () => put(old), now: () => sfNowOf(s0), done: () => { P.stkH = 0; stkProps(); } }); return; } }
         { const b = e.type === 'click' && t.closest('[data-sfly]'); if (b) { stkEdit(st => { st.ly = +b.dataset.sfly; }); return; } }   // 🗂 가져올 레이어 고르기
         { const b = e.type === 'click' && t.closest('[data-sfref]'); if (b) { const [i, j] = b.dataset.sfref.split(':').map(Number); P.dd = null; stkEdit(st => { sfUid(st); if (st.L[i] && st.L[j]) st.L[i].ref = st.L[j].uid; }); return; } }   // 🔗 어느 층
         { const b = e.type === 'click' && t.closest('[data-dd]'); if (b) { P.dd = P.dd === b.dataset.dd ? null : b.dataset.dd; stkProps(); return; } }   // ▾ 펼치기
