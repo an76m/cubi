@@ -677,3 +677,8 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-mxpic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 2px 0 6px; }
 .pp-mxpic button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border: 2px solid #eadbe1; border-radius: 11px; background: #fff; cursor: pointer; font: inherit; }
 .pp-mxpic button.on { border-color: #ee86ac; background: #fff0f5; } .pp-mxpic small { font-size: 10.5px; color: #6b4438; }
+
+.pp-ly .nm .pp-fxon { margin-left: auto; flex: none; border: 1.5px solid #e6d9ff; background: #f6f1ff; border-radius: 8px; padding: 1px 6px; font: inherit; font-size: 11px; font-weight: 800; color: #5a43a8; cursor: pointer; }
+.pp-ly .nm .pp-fxon.mv { border-color: #b89cff; animation: ppFxOn 1.6s ease-in-out infinite; }
+@keyframes ppFxOn { 50% { background: #e9e0ff; } }
+.pp-sfrec { position: absolute; inset: 0; z-index: 40; cursor: crosshair; background: rgba(184, 156, 255, .08); outline: 3px dashed #b89cff; outline-offset: -3px; touch-action: none; }

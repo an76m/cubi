@@ -273,6 +273,10 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
       const F = keep === 'all' ? fa : g.fn(`float a=${fa}(p),b=${keep === 'in' ? '' : '-'}${fb}(p),h=max(${k}-abs(a-b),0.)/max(${k},1e-4);return max(a,b)+h*h*${k}*.25;`);   // 👁 끔 = 자른 가장자리가 말랑
       N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu };
       [A, ...(!vis ? Bs : [])].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
+    if (st.t === 'blend') { const A = L.find(it => it.id === st.v.a), B = L.find(it => it.id === st.v.b); if (!A || !B || A.mu || B.mu) return; const fa = FF(A), fb = FF(B); if (!fa || !fb) return;   // 🔀 색 섞기 = A → B 사이 장 (모양 · 색이 조금씩)
+      const n = Math.max(1, Math.min(30, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), M = [], va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
+      for (let k = 1; k <= n; k++) { const t = k / (n + 1); M.push({ id: 'bl' + i + '_' + k, steps: [], F: g.fn(`vec2 d=vec2(${g.u(dx)},${g.u(dy)});return mix(${fa}(p-d*${g.u(t)}),${fb}(p+d*${g.u(1 - t)}),${g.u(t)});`), col: '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * t).toString(16).padStart(2, '0')).join('') }); }
+      L.splice(at, 0, ...M); return; }
     if (st.t === 'soft') { if (used.has(st)) return; const S = L.filter(it => !it.mu); if (S.length < 2) return;   // 🫧 섞기 없이 말랑 = 위 모양 모두 한 덩어리 (도련 12-25 '사용자는 그냥 쓸 뿐')
       const N = blobOf(S[S.length - 1], S, g.u(Math.max(0, st.v.k || 0)), st.v.mc, S[0].id); S.forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (p.meta) return;
@@ -375,10 +379,6 @@ function build(sh, prev, edge) { const g = Gen(); let body = ''; PCTX.c = ctxOf(
   if (edge) { const L = items(g, sh).filter(it => !it.mu), F = L.map(it => it.F).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null); if (!F) return null; const sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R, u = g.u, n = parseInt(String(edge.c || '#ffffff').slice(1), 16) || 0;   // ✂ 흰 테두리 (칼선) = 모양 둘레를 r 만큼 넓혀 한 색
     body = `vec2 xe=px/K-vec2(${u(sh.ox || 0)},${u(sh.oy || 0)});vec2 qe=vec2(xe.x*${u(Math.cos(r))}+xe.y*${u(Math.sin(r))},-xe.x*${u(Math.sin(r))}+xe.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});put(${F}(qe)*${u(Math.min(sx, sy))}*K-${u(edge.r)}*Z.z,vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)}),1.);`;
     return { src: HEAD + g.src + STYLE + `void main(){vec2 pp=Z.xy+vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Z.z;float K=Z.w*Z.z;vec2 px=pp*Z.z;C=vec4(0);${body}o=C;}`, vals: g.vals, tex: g.tex }; }
-  if (prev && sh.bln) { PCTX.c = ctxOf(prev); const A = chain(g, prev.steps, {}); PCTX.c = ctxOf(sh); const B = chain(g, sh.steps, {});
-    if (A && B) { const tr = (s, n) => { const sx = s.sx != null ? s.sx : 1, sy = s.sy != null ? s.sy : 1, r = (s.r || 0) * D2R, u = g.u; return `vec2 xa${n}=px/K-vec2(${u(s.ox || 0)},${u(s.oy || 0)});vec2 qa${n}=vec2(xa${n}.x*${u(Math.cos(r))}+xa${n}.y*${u(Math.sin(r))},-xa${n}.x*${u(Math.sin(r))}+xa${n}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float ma${n}=${u(Math.min(sx, sy))}*K;`; };
-      const hx = c => { const n = parseInt(String(c).slice(1), 16) || 0; return `vec3(${g.u((n >> 16 & 255) / 255)},${g.u((n >> 8 & 255) / 255)},${g.u((n & 255) / 255)})`; };
-      body += tr(prev, 0) + tr(sh, 1) + `float dA=${A}(qa0)*ma0,dB=${B}(qa1)*ma1;vec3 cA=${hx(prev.c)},cB=${hx(sh.c)};float N=${g.u(Math.min(30, sh.bln))};for(int i=1;i<=30;i++){if(float(i)>N)break;float t=float(i)/(N+1.);put(mix(dA,dB,t),mix(cA,cB,t),1.);}`; } }
   body += shapeProg(g, sh, 's');
   if (!body) return null;
   const src = HEAD + g.src + STYLE + `void main(){vec2 pp=Z.xy+vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/Z.z;float K=Z.w*Z.z;vec2 px=pp*Z.z;C=vec4(0);${body}o=C;}`;
@@ -400,15 +400,14 @@ function paint(ctx, W, H, list, u, R, PW, PH) { const g0 = ready(W, H); if (!g0)
   ctx.drawImage(g0.cv, 0, 0); return ok; }
 /* 🗂 작은 그림 (목록 · 💠 어떤 모양) = 레시피 좌표 상자 box 에 맞춰 */
 function thumb(sh, n, b) { if (!hasPrim(sh)) return ''; b = b || { cx: 0, cy: 0, w: 100, h: 100 }; const S = n / Math.max(b.w, b.h, 1) * .84;
-  const c = Object.assign({}, sh, { ox: 0, oy: 0, r: 0, sx: 1, sy: 1, bln: 0 }), g0 = ready(n, n); if (!g0) return ''; const o = build(c, null); if (!o || !draw(o, [b.cx - n / 2 / S, b.cy - n / 2 / S, S, 1])) return '';
+  const c = Object.assign({}, sh, { ox: 0, oy: 0, r: 0, sx: 1, sy: 1 }), g0 = ready(n, n); if (!g0) return ''; const o = build(c, null); if (!o || !draw(o, [b.cx - n / 2 / S, b.cy - n / 2 / S, S, 1])) return '';
   return g0.cv.toDataURL('image/png'); }
 /* 🗂 스티커 한 장 = 셰이더 하나 (도련 12-23 '준비시간 줄이기' 1단계) : 모양마다 · 테두리마다 따로 준비하던 것을 한 번에 · 거리는 한 번만 재고 테두리 = 모든 거리의 min */
 const COLV = (g, c) => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${g.u((n >> 16 & 255) / 255)},${g.u((n >> 8 & 255) / 255)},${g.u((n & 255) / 255)})`; };
 const xCtx = x => Object.assign(PCTX, { W: x.W, H: x.H, u: x.u });   // 📔 스티커 = 그 종이
 function sticker(x) { xCtx(x); const g = Gen(); let pre = '', dr = ''; const ds = [];
-  x.L.forEach((A, li) => { let pv = null; A.forEach((sh, si) => { if (!hasPrim(sh)) return; const o = {}; shapeProg(g, sh, `s${li}_${si}`, o); if (!o.pre) return; pre += o.pre; ds.push(...o.ds);
-    if (pv && sh.bln && pv.ds.length === 1 && o.ds.length === 1) dr += `{vec3 cA=${COLV(g, pv.c)},cB=${COLV(g, sh.c)};float N=${g.u(Math.min(30, sh.bln))};for(int i=1;i<=30;i++){if(float(i)>N)break;float t=float(i)/(N+1.);put(mix(${pv.ds[0]},${o.ds[0]},t),mix(cA,cB,t),1.);}}`;
-    dr += o.draw; pv = { ds: o.ds, c: sh.c }; }); });
+  x.L.forEach((A, li) => { A.forEach((sh, si) => { if (!hasPrim(sh)) return; const o = {}; shapeProg(g, sh, `s${li}_${si}`, o); if (!o.pre) return; pre += o.pre; ds.push(...o.ds);
+    dr += o.draw; }); });
   if (!ds.length) return null; let ed = '';
   if (x.E) ed = `put(${ds.reduce((m, d) => m ? `min(${m},${d})` : d, '')}-${g.u(x.E.r)}*Z.z,${COLV(g, x.E.c)},1.);`;   // ✂ 흰 테두리 = 모든 모양 둘레를 한 번에
   if (g.vals.length > MAXU * 4 || g.tex.length > MAXT) return null;   // 너무 크면 예전처럼 모양마다
