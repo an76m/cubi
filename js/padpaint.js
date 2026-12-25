@@ -1469,7 +1469,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function needVec() {
         if (P.mode === 'vec' && (!P.cur || P.cur.type !== 'vec')) lyAuto('vec', {}, '✒️ 곡선 레이어를 만들었어요');
         const L = P.cur;
-        if (!L || L.type !== 'vec') { say('✒️ 곡선은 곡선 레이어에 그려요 (곡선 레이어를 고르거나 아래 ＋ 곡선)', 2600); return null; }
+        if (!L || L.type !== 'vec') { say('✒️ 곡선은 곡선 레이어에 그려요 (곡선 레이어를 골라요)', 2600); return null; }
         if (L.lock) { say('🔒 잠긴 레이어예요'); return null; } if (!seen(L)) { say('👁 숨긴 레이어예요'); return null; }
         return L;
     }

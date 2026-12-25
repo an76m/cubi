@@ -470,12 +470,13 @@ Object.assign(P, {
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a); return S(lx * k + T.W / 2, ly * k + T.H / 2); }; },
     hd: v => v.path === '원 따라' || v.path === '원 아래쪽' ? [hC(v), hR(v, 'R', '원 크기', ((v.a0 == null ? -90 : v.a0) + 40) * D2R), hR(v, 'r', '글자 크기', ((v.a0 == null ? -90 : v.a0) + 140) * D2R)] : v.path === '곡선 따라' ? [0, 1, 2, 3].map(n => ({ id: 'p' + n, k: ['x' + n, 'y' + n], p: [v['x' + n], v['y' + n]], o: n === 1 ? [v.x0, v.y0] : n === 2 ? [v.x3, v.y3] : null, c: n === 0 || n === 3 ? 'y' : 'b', lab: ['시작', '휘기', '휘기', '끝'][n], set: (v, q) => { v['x' + n] = Math.round(q[0]); v['y' + n] = Math.round(q[1]); } })) : [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
   /* 🔲 패턴 */
-  curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '〰 곡선 레이어에서 그은 선을 그대로 가져와요 (점 목록 · 가운데 = 0 · 크기 = 가장 긴 쪽의 반)', prim: 1, sel: [['k', '모양', ['면', '선']]], f: [...POS, ['r', '크기', 4, 250, 1], ['rot', '돌리기', -180, 180, 1, '°'], ['w', '선 굵기', 1, 60, .5]],
-    fv: v => P.curve.f.filter(q => q[0] !== 'w' || v.k === '선'),
-    d: { k: '면', x: 0, y: 0, r: 80, rot: 0, w: 8, cl: 1, pts: [-1, 0, 0, -1, 1, 0, 0, 1] },
-    fn: v => { const A = Array.isArray(v.pts) ? v.pts.map(Number).filter(Number.isFinite) : [], a = (v.rot || 0) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), Q = [];   // 🛡 숫자만
-      for (let i = 0; i + 1 < A.length; i += 2) { const x = A[i] * v.r, y = A[i + 1] * v.r; Q.push([v.x + x * c - y * si, v.y + x * si + y * c, v.k === '선' ? v.w / 2 : 0]); }
-      if (Q.length < 2) Q.push([v.x - 1, v.y], [v.x + 1, v.y]); return v.k === '면' && Q.length > 2 ? polyS(Q) : lineD(Q); } },
+  curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '블록 안 도구로 그려요 (점 찍기 · 곡선 · 선 · 점 다듬기) · 🪣 칠하기 = 닫힌 선 안을 칠해요', prim: 1, f: [['w', '선 굵기', 0, 60, .5], ['op', '투명도', .05, 1, .05]],
+    d: { ps: [], w: 6, op: 1 },   /* 〰 곡선 블록 (도련 12-26 '곡선을 누르면 블록 · 블록에 곡선 도구') : ps = [{ p: [{ x, y, hi, ho, sm }], cl 닫힘, f 칠 }] 모양 칸 좌표 · pl = 셰이더 조각 (선 · 면 하나씩 · js/glshape.js) */
+    fn: v => { const W = Math.max(0, +v.w || 0), S = [], Fl = []; if (Array.isArray(v.pl)) (v.k === '면' ? Fl : S).push(...v.pl.filter(Array.isArray));
+      else (Array.isArray(v.ps) ? v.ps : []).slice(0, 60).forEach(q => { const A = crvFlat(q); if (A.length < 4) return; if (q.cl && q.f) Fl.push(A); if (W > 0 || !(q.cl && q.f)) S.push(A); });
+      const F = [], toQ = (A, r) => { const Q = []; for (let i = 0; i + 1 < A.length; i += 2) Q.push([+A[i] || 0, +A[i + 1] || 0, r]); return Q; };
+      S.forEach(A => F.push(lineD(toQ(A, Math.max(W, .5) / 2)))); Fl.forEach(A => { if (A.length >= 6) F.push(polyS(toQ(A, 0))); });
+      return F.length ? (x, y) => { let m = 1e9; for (const g of F) { const d = g(x, y); if (d < m) m = d; } return m; } : () => 1e9; } },
   cloud: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '구름', ic: 'M7 17h10a4 4 0 000-8 5 5 0 00-9.5-1.5A3.5 3.5 0 007 17z', m: '잡음을 겹겹이 (fbm) · 진한 곳만 남겨요 · 🧱 필터 불꽃 · 탄 자국의 밑재료 (모양 레이어 가져오기)', f: [['s', '크기', 10, 400, 1], ['t', '남기기', .05, .95, .01], ['o', '겹', 1, 6, 1], ['sd', '씨앗', 0, 99, 1]], d: { s: 90, t: .5, o: 4, sd: 1 },
     fn: v => (x, y) => (v.t - fbJ(x / v.s, y / v.s, v.sd, Math.round(v.o))) * v.s * .6 },
   gridl: { cat: '무늬', kit: 'pat', prim: 1, lv: '초', n: '모눈', ic: 'M4 4h16v16H4z M4 10h16 M4 15h16 M10 4v16 M15 4v16', m: '가로 · 세로 같은 간격 선 (x mod p · y mod p)', f: [['p', '간격', 4, 150, 1], ['w', '굵기', .5, 40, .5], ['a', '각도', -90, 90, 1, '°']], d: { p: 30, w: 3, a: 0 },
@@ -882,5 +883,10 @@ function akAt(a, t) { const K = a.ks; if (t <= K[0][0]) return K[0][1]; for (let
 const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
 const tsOf = sh => akNum(sh && sh.ts, 1, 8, 2);
 function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
-window.ShapeKit = { AKMAX, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+/* 〰 곡선 블록 길 하나 → 점 목록 [x, y, …] (베지어 = 촘촘히 · 닫힌 길 = 처음으로 돌아와요 · 숫자만) */
+function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : [], o = [], N = v => +v || 0, bz = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }; if (!A.length) return o;
+  const seg = (a, b) => { const ax = N(a.x), ay = N(a.y), bx = N(b.x), by = N(b.y), ox = a.ho ? N(a.ho.x) : ax, oy = a.ho ? N(a.ho.y) : ay, ix = b.hi ? N(b.hi.x) : bx, iy = b.hi ? N(b.hi.y) : by, k = ox !== ax || oy !== ay || ix !== bx || iy !== by ? Math.max(4, Math.min(24, Math.ceil(Math.hypot(bx - ax, by - ay) / 4))) : 1;
+    for (let i = 1; i <= k; i++) { const t = i / k; o.push(bz(ax, ox, ix, bx, t), bz(ay, oy, iy, by, t)); } };
+  o.push(N(A[0].x), N(A[0].y)); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.cl && A.length > 2) seg(A[A.length - 1], A[0]); return o; }
+window.ShapeKit = { crvFlat, AKMAX, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();
