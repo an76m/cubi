@@ -302,7 +302,7 @@
         if (mj != null) sh.steps.splice(mj + 1, 0, st); else { const low = q => K.P[q.t] && K.P[q.t].cat === '꾸미기', j = sh.steps.findIndex(low); if (low(st) || j < 0) sh.steps.push(st); else sh.steps.splice(j, 0, st); } tileFit(sh);   // ✨ 꾸미기 = 늘 맨 밑 (다 만든 모양에 칠해요 · 위에서부터 차례대로와 맞게)
         if (t === 'stitch') { const ci = sh.steps.findIndex(q => K.P[q.t] && K.P[q.t].tile); if (ci >= 0) sh.steps.splice(ci, 0, sh.steps.pop()); }   /* 🧵 바느질 선 = 칸보다 먼저 (조각마다 테두리 · 12-24) */
         K.fixModes(sh.steps); P.shpSt = sh.steps.indexOf(st); P.shpHd = P.shpSt; P.xsel = false;   // 왼쪽 부품을 고르면 = 그 GUI 바로 (도련 12-20)
-        shpRegen(false); paintProps(); paintTools(); say(p.n, 1600);   // 수식 글 뺐어요 (도련 12-20 '메뉴에 수식 다 지워줘' · 부품 m 은 코드 설명으로만)
+        shpRegen(false); paintProps(); paintTools(); paintLayers(); say(p.n, 1600);   // 수식 글 뺐어요 (도련 12-20 '메뉴에 수식 다 지워줘' · 부품 m 은 코드 설명으로만)
     }
     /* 🧺 재료 (도련 12-25 '왼쪽에 소스가 기능과 함께 늘어져 있는 게 별로 · 알고 보면 모양과 무늬') : 💠 모양 · 🔲 무늬 · 🔤 글자 = 누르면 블록 · 종류 (원 · 별 · 줄무늬 …) = 블록 안에서 */
     const SRC_CAT = ['놓기', '무늬'], SHP_SRC = [['shape', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z', '모양', 'pk'], ['mu', 'M4 8l4-4 M4 14L14 4 M4 20L20 4 M10 20l10-10', '무늬', 'pc'], ['txt', 'M5 5h14 M12 5v14', '글자', 'sk']];
@@ -315,7 +315,7 @@
         const K = window.ShapeKit, s = shpCur(); if (!s) return; const sh = s.sh, old = sh.steps[i], p = K.P[t]; if (!old || !p || old.t === t) return; histVec(P.cur);
         const before = sh.steps.slice(0, i).some(q => K.P[q.t] && K.P[q.t].prim), st = K.newStep(t, before); st.on = old.on; st.id = old.id; if (old.v.col != null) st.v.col = old.v.col; if (p.cat === '무늬' && old.v.c) st.v.c = old.v.c;
         if (p.cat === '무늬') P.lastMu = t; else P.lastPrim = t;
-        sh.steps[i] = st; K.fixModes(sh.steps); tileFit(sh); shpRegen(false); paintProps(); }
+        sh.steps[i] = st; K.fixModes(sh.steps); tileFit(sh); shpRegen(false); paintProps(); paintLayers(); }   // 🐞 레이어 칸 모양 줄 (빈칸 → 그림) 도 바로
     /* 🔗 섞기 블록 (도련 12-25 시안) : 블록 id (st.id) 로 A · B 를 가리켜요 · 그림 = js/glshape.js items */
     let stN = 0; const stUid = () => 's' + Date.now().toString(36) + (stN++).toString(36), stId = sh => sh.steps.forEach(q => { if (!q.id) q.id = stUid(); });
     const isSrc = q => { const K = window.ShapeKit, p = K.P[q.t]; return !!(p && (p.prim || (p.cat === '무늬' && q.v.c))); };
