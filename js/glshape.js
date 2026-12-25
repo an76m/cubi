@@ -426,7 +426,8 @@ function progA(src) { if (PROG.has(src)) return Promise.resolve(PROG.get(src)); 
 /* 📔 다이어리 · 서랍 · 미리보기 = <svg data-gs="레시피"> 를 한 번 그림으로 (js/fxlive.js 길목에서 불러요) · 🛡 아는 부품만 · 개수 한도 · 값은 숫자로만 셰이더에 */
 const DEFS = { ox: 0, oy: 0, sx: 1, sy: 1, r: 0 };
 function grow(o) { const K = window.ShapeKit, sh = Object.assign({}, DEFS, o, { gpu: 1 }); delete sh.s;
-  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => ({ t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }));
+  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => { const st = { t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }, ak = q.k && K.akClean ? K.akClean(q.t, q.k) : null; if (ak) st.ak = ak; return st; });   // ◆ 값 움직이기 = 아는 값 · 숫자만
+  if (sh.ts != null) sh.ts = K.tsOf(sh);
   if (typeof sh.c !== 'string' || !/^#[0-9a-f]{6}$/i.test(sh.c)) sh.c = '#ff8fc2'; if (sh.cols != null) sh.cols = Array.isArray(sh.cols) ? sh.cols.filter(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null; if (sh.cols && !sh.cols.length) sh.cols = null; delete sh.one; return sh; }
 function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).indexOf(',') + 1)), root = t.slice(0, t.indexOf('>') + 1), A = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(root) || [])[1];
   const vb = String(A('viewBox') || '').trim().split(/\s+/).map(Number), w = +A('width'), h = +A('height'); if (vb.length !== 4 || vb.some(v => !isFinite(v)) || !(w > 0 && h > 0)) return null;
@@ -442,6 +443,14 @@ async function picA(u) { const x = parse(u); if (!x) return null; const S = x.w 
   else { if (x.E) x.L.forEach(A => A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, null, x.E); if (o) draw(o, Z, true); }));   // 큰 스티커 = 예전처럼 모양마다
     x.L.forEach(A => { let prev = null; A.forEach(sh => { if (!hasPrim(sh)) return; const o = build(sh, prev); if (o) draw(o, Z, true); prev = sh; }); }); }
   const c = document.createElement('canvas'); c.width = x.w; c.height = x.h; c.getContext('2d').drawImage(g0.cv, 0, 0); return c; }
+/* ◆ 움직이는 모양 스티커 : anim (u) = 한 바퀴 초 (안 움직이면 0) · frame (u, t, c) = 그 때 그림을 캔버스 c 에 (처음 한 번 준비 · 그다음은 값만) */
+const FRX = new Map();
+function frX(u) { if (FRX.has(u)) return FRX.get(u); const x = parse(u), K = window.ShapeKit; let o = null; if (x && K && K.atT) { const A = [].concat(...x.L).filter(sh => K.anim(sh)); if (A.length) o = { x, sec: Math.max(...A.map(K.tsOf)) }; } FRX.set(u, o); if (FRX.size > 30) FRX.delete(FRX.keys().next().value); return o; }
+const anim = u => { const o = frX(u); return o ? o.sec : 0; };
+async function frame(u, t, c) { const o = frX(u); if (!o) return null; const K = window.ShapeKit, x0 = o.x, sec = o.sec, x = Object.assign({}, x0, { L: x0.L.map(A => A.map(sh => K.atT(sh, (t * sec / K.tsOf(sh)) % 1))) }), S = x.w / x.vb[2], Z = [x.vb[0] - x.W / 2, x.vb[1] - x.H / 2, S, x.u];
+  const one = sticker(x); if (one && !PROG.has(one.src)) await progA(one.src); const g0 = ready(x.w, x.h); if (!g0) return null;
+  if (one) draw(one, Z, true); else { if (x.E) x.L.forEach(A => A.forEach(sh => { if (!hasPrim(sh)) return; const b = build(sh, null, x.E); if (b) draw(b, Z, true); })); x.L.forEach(A => { let prev = null; A.forEach(sh => { if (!hasPrim(sh)) return; const b = build(sh, prev); if (b) draw(b, Z, true); prev = sh; }); }); }
+  if (!c) c = document.createElement('canvas'); if (c.width !== x.w) c.width = x.w; if (c.height !== x.h) c.height = x.h; const cx = c.getContext('2d'); cx.clearRect(0, 0, x.w, x.h); cx.drawImage(g0.cv, 0, 0); return c; }
 /* 📚 여러 장 한 번에 (도련 12-24 '속도 더 줄일 방법이 있으면 해야지') : 같은 때 들어온 스티커를 큰 판 하나에 자리 나눠 그리고 → 한 번에 나눠 담아요 (스티커마다 판을 비우고 옮기던 것) */
 const BQ = []; let BT = 0; const AW = 2048, AH = 2048;
 function picB(u) { return new Promise(ok => { BQ.push({ u, ok }); if (!BT) BT = setTimeout(flushB, 0); }); }
@@ -454,5 +463,5 @@ async function flushB() { BT = 0; const L = BQ.splice(0); if (!L.length) return;
       const S = X.w / X.vb[2]; gl.viewport(x, AH - y - X.h, X.w, X.h); draw(w.o, [X.vb[0] - X.W / 2 - x / S, X.vb[1] - X.H / 2 - y / S, S, X.u], true); page.push([w, x, y]); x += X.w + 2; row = Math.max(row, X.h); }
     page.forEach(([w, ax, ay]) => { const c = document.createElement('canvas'); c.width = w.x.w; c.height = w.x.h; c.getContext('2d').drawImage(g0.cv, ax, ay, w.x.w, w.x.h, 0, 0, w.x.w, w.x.h); w.q.ok(c); }); }
   for (const w of rest) w.q.ok(w.x ? await picA(w.q.u) : null); }   // 아주 큰 스티커 = 예전처럼 한 장씩
-window.GlShape = { paint, thumb, picB, parse, sticker, ST, src: null, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); DATC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, PATP, PATT, PATO, PATC, build, HEAD };
+window.GlShape = { anim, frame, paint, thumb, picB, parse, sticker, ST, src: null, reset: () => { try { const x = G && G.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { } G = null; PROG.clear(); PEND.clear(); TEXC.clear(); BOX.clear(); SEGC.clear(); DATC.clear(); }, ok: () => !!gl0(), PRIM, OPS, BAKE, PATP, PATT, PATO, PATC, build, HEAD };
 })();

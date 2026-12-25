@@ -871,5 +871,15 @@ const patData = {
   turing: v => grayScott(96, v.k, v.seed),
   penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
-window.ShapeKit = { segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+/* ◆ 모양 막대 값 움직이기 (도련 12-25 '꽃 피기 3번') : 블록 st.ak = { 값 이름: { w 사이 (0 부드럽게 · 1 곧게 · 2 통통), ks: [[때 0 ~ 1, 값], …] 2 ~ 6개 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 */
+const AKMAX = 6, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
+  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.ks) || typeof q[2] !== 'number') return; const ks = x.ks.slice(0, AKMAX).filter(Array.isArray).map(z => [akNum(z[0], 0, 1, 0), akNum(z[1], q[2], q[3], q[2])]).sort((m, n) => m[0] - n[0]); if (ks.length >= 2) o[k] = { w: Math.round(akNum(x.w, 0, 2, 0)), ks }; });
+  return Object.keys(o).length ? o : null; }
+const akE = (w, x) => w === 1 ? x : w === 2 ? 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2) : x * x * (3 - 2 * x);
+function akAt(a, t) { const K = a.ks; if (t <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { const d = K[j][0] - K[j - 1][0], x = d > 1e-4 ? (t - K[j - 1][0]) / d : 1; return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * akE(a.w, x); } return K[K.length - 1][1]; }
+const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
+const tsOf = sh => akNum(sh && sh.ts, 1, 8, 2);
+function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
+window.ShapeKit = { AKMAX, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

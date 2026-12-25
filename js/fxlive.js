@@ -62,14 +62,21 @@
     function gsOver(im, k) { const el = im.parentElement; if (!el || !el.classList.contains('element-box') || !el.closest('.canvas-area') || el.querySelector(':scope > canvas.gs-live')) return;
         const c = document.createElement('canvas'); c.className = 'gl-live fx-live gs-live'; c._fx = 1; c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); el.appendChild(c); im.style.opacity = 0; im._gsv = 1; }
     function gsOff(im) { const el = im.parentElement, c = el && el.querySelector(':scope > canvas.gs-live'); if (c) { c.remove(); im.style.opacity = ''; } }
+    /* ◆ 움직이는 모양 스티커 = 📔 페이지 위에서만 1초 15장 (GlShape.frame · 값만 바꿔 다시 그려요) */
+    const GSA = new Set(); let rafS = 0;
+    function gsAnim(im, v) { const el = im.parentElement; if (!window.GlShape || !GlShape.anim || !GlShape.anim(v) || calm() || !el || !el.classList.contains('element-box') || !el.closest('.canvas-area')) return; if ([...GSA].some(q => q.im === im && q.v === v)) return;
+        const c = document.createElement('canvas'); c.className = 'gl-live fx-live gs-live'; c._fx = 1; el.appendChild(c); GSA.add({ im, el, v, c, sec: GlShape.anim(v), lt: 0, busy: 0, n: 0 }); if (!rafS) rafS = requestAnimationFrame(loopS); }
+    function loopS(now) { rafS = 0; for (const q of GSA) { if (!q.el.isConnected || q.im._fx !== q.v || calm()) { GSA.delete(q); q.c.remove(); q.im.style.opacity = ''; continue; } if (q.busy || now - q.lt < 1000 / 15) continue; q.lt = now; q.busy = 1;
+            GlShape.frame(q.v, (now / 1000 / q.sec) % 1, q.c).then(r => { if (r && !q.n++) q.im.style.opacity = 0; }).catch(() => { GSA.delete(q); q.c.remove(); q.im.style.opacity = ''; }).finally(() => { q.busy = 0; }); }
+        if (GSA.size && !document.hidden) rafS = requestAnimationFrame(loopS); }
     /* ---- 길목 ---- */
     function setSrc(im, v) {
         if (!isFx(v)) { if (im._fx) { im._fx = ''; im._fxw = null; gsOff(im); } D.set.call(im, v); return; }
         if (isGm(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v), go = () => { if (im._fx !== v) return; im._fxw = null; if (c.u && ![...GML].some(q => q.im === im && q.on && q.pv)) D.set.call(im, c.u); gmLive(im, c); };   // ⚡ 모션 스티커
             if (c.u) { go(); return; } D.set.call(im, v); im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.gm) gmLive(im, c); return (c.pu || Promise.resolve()).then(go); }); return; }
-        if (isGs(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; gsOff(im); D.set.call(im, c.u); im._gsv = 1; return; }   // ⚡ 모양 스티커
+        if (isGs(v)) { if (im._fx === v && im._fxw) return; im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; gsOff(im); D.set.call(im, c.u); im._gsv = 1; gsAnim(im, v); return; }   // ⚡ 모양 스티커
             D.set.call(im, v);   // 그동안 = 원래 svg (투명 · 크기만)
-            im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.cv && !c.u) gsOver(im, c.cv); return (c.pu || Promise.resolve()).then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); gsOff(im); im._gsv = 1; }); }); return; }
+            im._fxw = c.p.then(() => { if (im._fx !== v) return; if (c.cv && !c.u) gsOver(im, c.cv); return (c.pu || Promise.resolve()).then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); gsOff(im); im._gsv = 1; gsAnim(im, v); }); }); return; }
         im._fx = v; const c = pic(v); if (c.u) { im._fxw = null; D.set.call(im, c.u); live(im); return; }
         im._fxw = c.p.then(() => { if (im._fx !== v) return; im._fxw = null; D.set.call(im, c.u); live(im); });
     }
@@ -91,7 +98,7 @@
     const calm = () => typeof calmMotion === 'function' && calmMotion();
     ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(k => addEventListener(k, () => { const r = performance.now() - act > REST; act = performance.now(); if (r) kick(); }, { capture: true, passive: true }));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { act = performance.now(); kick(); } });
-    const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); if (!rafG && GML.size && !document.hidden) rafG = requestAnimationFrame(loopG); };
+    const kick = () => { if (!raf && LIVE.size && !document.hidden) raf = requestAnimationFrame(loop); if (!rafG && GML.size && !document.hidden) rafG = requestAnimationFrame(loopG); if (!rafS && GSA.size && !document.hidden) rafS = requestAnimationFrame(loopS); };
     function live(im) {
         if (isGm(srcOf(im))) { const c = pic(srcOf(im)); if (c.gm) gmLive(im, c); else c.p.then(() => { if (c.gm) gmLive(im, c); }); return; }   // ⚡ 모션 = 따로 (gmLive)
         const el = im.parentElement, u = srcOf(im); if (!el || !isFx(u) || calm() || !(el.classList.contains('element-box') ? el.closest('.canvas-area') && !el.classList.contains('el-peel-back') : im.closest(PV))) return;   // 📔 페이지 · 👀 도안완성 미리보기 (도련 12-22)
