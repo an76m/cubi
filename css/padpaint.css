@@ -599,6 +599,11 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfr { display: flex; align-items: center; gap: 4px; } .pp-sfr .pp-sl { flex: 1; }
 .pp-sfr.at { flex-direction: column; align-items: stretch; background: #faf6ff; border-radius: 8px; padding: 4px 6px; }
 .pp-sfab { display: flex; gap: 2px; }
+.pp-sfkey { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 4px; padding: 3px 0; border-top: 1px dashed #eadde3; }
+.pp-sfkey > i { font-style: normal; color: #b89cff; font-size: 11px; }
+#tbWs.tb-paint .pp-sfkey .pp-sl { grid-template-columns: 22px 1fr 34px; }
+.pp-sfkey > button, .pp-sfkadd { border: 1.5px solid #eadde3; background: #fff; border-radius: 7px; padding: 2px 6px; font: inherit; font-size: 11px; font-weight: 800; color: #7a5a64; cursor: pointer; }
+.pp-sfkadd { margin-top: 3px; }
 .pp-sfab button, .pp-sfat > button, .pp-sfsel button { border: 1.5px solid #eadde3; background: #fff; border-radius: 7px; padding: 2px 6px; font: inherit; font-size: 11px; font-weight: 800; color: #7a5a64; cursor: pointer; }
 .pp-sfab button.on, .pp-sfat > button.on, .pp-sfsel button.on { border-color: #b89cff; background: #f2edff; color: #5a43a8; }
 .pp-sfat, .pp-sfsel { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 800; color: #6b4438; }

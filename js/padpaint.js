@@ -1982,7 +1982,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const envSec = L => envOn(L) ? EnvFx.sec(L.env) : 1;
     /* 🗂 필터 '모양 레이어 가져오기' (도련 12-25 추천 B · 무늬는 💠 모양에서 · 필터는 가져다 써요) : 쌓은 차례 st.ly = 💠 모양 레이어 번호 → 두 번째 그림 (종이 크기) */
     const layShp = () => P.layers.filter(l => l.gsh && (l.shapes || []).some(q => q.sh)).reverse();
-    function layOf(L) { const st = stkOf(L); if (!st || !st.ly || !st.L.some(q => q.on !== false && q.t === 'lay')) return null; const S = P.layers.find(l => l.id === st.ly && l.gsh); if (!S) return null;
+    function layOf(L) { const st = stkOf(L); if (!st || !st.ly || !SF().useG(st)) return null; const S = P.layers.find(l => l.id === st.ly && l.gsh); if (!S) return null;
         const j = JSON.stringify(S.shapes.map(q => q.sh)); let hh = 5381; for (let i = 0; i < j.length; i++) hh = (hh * 33 ^ j.charCodeAt(i)) >>> 0; return { S, g2: layerImg0(S), g2tr: [0, 0, P.W, P.H], g2k: hh.toString(36) + j.length }; }
     function envGo(L, src, tr, vr, w, h, t, box, at, same, q) { const G2 = layOf(L); return EnvFx.run(src, Object.assign({}, L.env, G2 ? { g2: G2.g2, g2tr: G2.g2tr, g2k: G2.g2k } : {}, { q: q || 2, tr, vr, W: w, H: h, box, at, t, same, page: P.kind === 'seal' || P.kind === 'piece' ? [0, 0, P.W, P.H] : null })); }
     function envFull(L) {                                                      // 필터까지 입힌 레이어 그림 (종이 크기 · 멈춘 장면) · 필터가 없으면 그대로
@@ -2104,22 +2104,32 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const st = stkOf(L); T.innerHTML = '🧱 쌓은 차례 · ' + esc(L.name) + '';
         if (!st) { box.innerHTML = srow + ''; return; }
         const sl2 = (id, n, v, q) => `<label class="pp-sl">${n}<input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label>`;
-        box.innerHTML = srow + st.L.map((s, i) => { const d = F.D[s.t], G = F.G[d.g];
+        box.innerHTML = srow + `<label class="pp-sl">⏱ 한 바퀴<input type="range" data-sfsec="1" min="1" max="8" step=".5" value="${st.sec || 2}"><b>${st.sec || 2}초</b></label>` + st.L.map((s, i) => { const d = F.D[s.t], G = F.G[d.g];
             return `<div class="pp-sfs${s.on ? '' : ' off'}${d.t === 'src' ? ' src' : ''}" style="--c:${G[1]}"><div class="h"><b><i>${d.ic}</i>${d.n}</b><span><button type="button" data-sfo="${i}" title="잠깐 끄기">${s.on ? '👁' : '🙈'}</button><button type="button" data-sfm="${i}:-1" title="위로"${i ? '' : ' disabled'}>↑</button><button type="button" data-sfm="${i}:1" title="아래로"${i < st.L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-sfx="${i}" title="빼기">✕</button></span></div>`
                 + (F.isNew(d, s.t) && i ? `<div class="pp-sfsel"><span>🧷 위에 쌓은 것과</span>${F.BM.map(([m, n]) => `<button type="button" data-sfbmv="${i}:${m}" class="${(s.bm || 0) === m ? 'on' : ''}">${n}</button>`).join('')}</div>` : '')   // 🧷 겹치는 법 (처음 = 보통 = 그냥 위에 덮여요 · 도련 12-24)
                 + (d.rs ? `<div class="pp-sfsel"><span>어느 층</span>${(() => { const j0 = s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1; return ddBox('sf' + i, j0 >= 0 && j0 < i ? `<b>${j0 + 1}. ${esc(F.D[st.L[j0].t].n)}</b>` : '<b>▾ 위 층에서 고르기</b>', st.L.slice(0, i).map((q, j) => `<button type="button" data-sfref="${i}:${j}" class="${j === j0 ? 'on' : ''}">${j + 1}. ${F.D[q.t].ic} ${esc(F.D[q.t].n)}</button>`).join('') || '<small>위에 쌓은 층이 없어요</small>'); })()}</div>` : '')   /* 🔗 다른 층 고르기 = 이름으로 (칸 · 담아두기 없음 · 도련 12-25 '설명서가 없어도 알 수 있게') */
-                + (s.t === 'lay' ? `<div class="pp-sfsel"><span>레이어</span>${layShp().map(l => `<button type="button" data-sfly="${l.id}" class="${st.ly === l.id ? 'on' : ''}">💠 ${esc(l.name)}</button>`).join('') || '<small>💠 모양 레이어가 없어요</small>'}</div>` : '')   /* 🗂 가져올 💠 모양 레이어 */
+                + (s.t === 'lay' || (d.gp && s.v.w === d.gp) ? `<div class="pp-sfsel"><span>레이어</span>${layShp().map(l => `<button type="button" data-sfly="${l.id}" class="${st.ly === l.id ? 'on' : ''}">💠 ${esc(l.name)}</button>`).join('') || '<small>💠 모양 레이어가 없어요</small>'}</div>` : '')   /* 🗂 가져올 💠 모양 레이어 */
+                + (d.pth ? `<div class="pp-sfsel"><span>길</span>${ddBox('sfp' + i, s.pt ? '<b>✏️ 고른 길</b>' : '<b>▾ 〰 곡선에서 고르기</b>', crvAll().map((c, j) => `<button type="button" data-sfpth="${i}:${j}">〰 ${esc(c.nm)}</button>`).join('') || '<small>〰 곡선 레이어가 없어요</small>')}</div>` : '')   /* ✏️ 길 = 〰 곡선 레이어의 선 */
                 + (d.ps || []).map(q => { const k = q[0], id = i + ':' + k, v = s.v[k];
                     if (F.isCol(q)) return `<label class="pp-sfc">${q[1]}<input type="color" data-sfv="${id}" value="${v}"></label>`;
                     if (F.isSel(q)) return `<div class="pp-sfsel"><span>${q[1]}</span>${q[3].map((n, j) => `<button type="button" data-sfs="${id}:${j}" class="${v === j ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-                    const at = s.at[k], ab = `<span class="pp-sfab"><button type="button" data-sfat="${id}:mv" class="${at && at.k === 'mv' ? 'on' : ''}" title="시간 따라 값이 바뀌어요">〰 움직임</button><button type="button" data-sfat="${id}:pt" class="${at && at.k === 'pt' ? 'on' : ''}" title="자리마다 값이 달라요 (구름 · 세로 · 가로 · 동그라미)">🧩 자리별</button></span>`;
+                    const at = s.at[k], ab = `<span class="pp-sfab"><button type="button" data-sfat="${id}:mv" class="${at && at.k === 'mv' ? 'on' : ''}" title="시간 따라 출렁 · 흐르기 · 깜박" aria-label="움직임">〰</button><button type="button" data-sfat="${id}:key" class="${at && at.k === 'key' ? 'on' : ''}" title="때마다 값을 정해요 (키)" aria-label="때마다">◆</button><button type="button" data-sfat="${id}:pt" class="${at && at.k === 'pt' ? 'on' : ''}" title="자리마다 값이 달라요 (구름 · 세로 · 가로 · 동그라미)" aria-label="자리별">🧩</button></span>`;
                     if (!at) return `<div class="pp-sfr">${sl2(id, q[1], v, q)}${ab}</div>`;
+                    if (at.k === 'key') return `<div class="pp-sfr at"><div class="pp-sfat"><span>${q[1]} ◆</span>${KEN.map((n, j) => `<button type="button" data-sfw="${id}:${j}" class="${at.w === j ? 'on' : ''}">${n}</button>`).join('')}${ab}</div>${at.ks.map((p, j) => `<div class="pp-sfkey"><i>◆</i><div>${sl2(id + ':t' + j, '때', p[0], [0, 0, 0, 0, 1, .01])}${sl2(id + ':v' + j, '값', p[1], q)}</div>${at.ks.length > 2 ? `<button type="button" data-sfkx="${id}:${j}" aria-label="빼기">✕</button>` : ''}</div>`).join('')}${at.ks.length < F.KMAX ? `<button type="button" class="pp-sfkadd" data-sfkadd="${id}">＋ ◆</button>` : ''}</div>`;
                     const W = at.k === 'mv' ? F.MVN : F.PTN;
                     return `<div class="pp-sfr at"><div class="pp-sfat"><span>${q[1]} ${at.k === 'mv' ? '〰' : '🧩'}</span>${W.map((n, j) => `<button type="button" data-sfw="${id}:${j}" class="${at.w === j ? 'on' : ''}">${n}</button>`).join('')}${ab}</div>${sl2(id + ':lo', '부터', at.lo, q)}${sl2(id + ':hi', '까지', at.hi, q)}${at.k === 'mv' ? sl2(id + ':n', '한 바퀴에', at.n, [0, 0, 0, 1, 4, 1]) : sl2(id + ':z', '무늬 크기', at.z, [0, 0, 0, .5, 8, .1])}</div>`;
                 }).join('') + '</div>'; }).join('');
     }
+    const KEN = ['부드럽게', '곧게', '통통'];   // ◆ 키 사이
+    function sfPath(c) {                                                        // ✏️ 〰 선 → 필터 칸 (s) 의 길 33점 (처음 = 0 · 같은 간격)
+        const A = c.pt, L = fltL(), B = L && envBox(L), n = A.length / 2; if (!B || n < 2) return null; const q = Math.max(B.h, B.w || 0, 1) / 400, d = [0];
+        for (let i = 1; i < n; i++) d.push(d[i - 1] + Math.hypot(A[i * 2] - A[i * 2 - 2], A[i * 2 + 1] - A[i * 2 - 1])); const T = d[n - 1] || 1, o = []; let j = 0;
+        for (let k = 0; k <= 32; k++) { const w = T * k / 32; while (j < n - 2 && d[j + 1] < w) j++; const f = d[j + 1] > d[j] ? (w - d[j]) / (d[j + 1] - d[j]) : 0, x = A[j * 2] + (A[j * 2 + 2] - A[j * 2]) * f, y = A[j * 2 + 1] + (A[j * 2 + 3] - A[j * 2 + 1]) * f; o.push([(x - A[0]) / q * .0015, (y - A[1]) / q * .0015]); }
+        return o.map(p => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4]); }
     function stkProp(e) {
         const t = e.target;
+        { const b = e.type === 'click' && t.closest('[data-sfpth]'); if (b) { const [i, j] = b.dataset.sfpth.split(':').map(Number), c = crvAll()[j], pt = c && sfPath(c); P.dd = null; if (!pt) { say('〰 선을 찾지 못했어요', 1800); return; } stkEdit(st => { if (st.L[i]) st.L[i].pt = pt; }); return; } }   // ✏️ 길 고르기
+        if (e.type === 'input' && t.dataset && t.dataset.sfsec) { const v = +t.value; t.nextElementSibling.textContent = v + '초'; stkEdit(st => { st.sec = v; }, true); return; }   // ⏱ 한 바퀴
         { const b = e.type === 'click' && t.closest('[data-sfly]'); if (b) { stkEdit(st => { st.ly = +b.dataset.sfly; }); return; } }   // 🗂 가져올 레이어 고르기
         { const b = e.type === 'click' && t.closest('[data-sfref]'); if (b) { const [i, j] = b.dataset.sfref.split(':').map(Number); P.dd = null; stkEdit(st => { sfUid(st); if (st.L[i] && st.L[j]) st.L[i].ref = st.L[j].uid; }); return; } }   // 🔗 어느 층
         { const b = e.type === 'click' && t.closest('[data-dd]'); if (b) { P.dd = P.dd === b.dataset.dd ? null : b.dataset.dd; stkProps(); return; } }   // ▾ 펼치기
@@ -2128,16 +2138,20 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             if (e.type === 'input' && t.dataset && t.dataset.f) { if (!P.stkH) { histSt(); P.stkH = 1; } const k = t.dataset.f; t.nextElementSibling.textContent = t.value; L0.env = Object.assign({}, L0.env, { [k]: k === 'a' || k === 'b' ? +t.value : +t.value / 100 }); fltChg(); fltKnobs(); return; }
             const b = e.type === 'click' && t.closest('button'); if (!b) return; histSt(); if (b.dataset.bx) delete L0.env; else if (b.dataset.t) L0.env = Object.assign({}, L0.env, { [b.dataset.t]: !L0.env[b.dataset.t] }); paintLayers(); fltChg(); paintProps(); if (P.sfTab === 'my') stkTools(); return; }
         if (e.type === 'input' && t.dataset && t.dataset.sfv) { const [i, k, sub] = t.dataset.sfv.split(':'), v = t.type === 'color' ? t.value : +t.value; if (t.type !== 'color') t.nextElementSibling.textContent = sfN(v);
-            stkEdit(st => { const s = st.L[+i]; if (!s) return; if (sub) { if (s.at[k]) s.at[k][sub] = v; } else s.v[k] = v; }, true); return; }
+            stkEdit(st => { const s = st.L[+i]; if (!s) return; const a = s.at[k], m = sub && /^([tv])(\d)$/.exec(sub);
+                if (m && a && a.ks && a.ks[+m[2]]) { const j = +m[2], K = a.ks; if (m[1] === 'v') K[j][1] = v; else { const lo = j ? K[j - 1][0] : 0, hi = j < K.length - 1 ? K[j + 1][0] : 1, c = Math.min(hi, Math.max(lo, v)); K[j][0] = c; if (c !== v) { t.value = c; t.nextElementSibling.textContent = sfN(c); } } }   // ◆ 때 = 앞뒤 키 사이에서만
+                else if (sub) { if (a) a[sub] = v; } else s.v[k] = v; }, true); return; }
         if (e.type !== 'click') return;
         const b = t.closest('button'); if (!b) return; const D = b.dataset;
         if (D.sfo) stkEdit(st => { const s = st.L[+D.sfo]; if (s) s.on = !s.on; });
         else if (D.sfx) stkEdit(st => { st.L.splice(+D.sfx, 1); });
         else if (D.sfbmv) { const [i, m] = D.sfbmv.split(':').map(Number); stkEdit(st => { if (m) st.L[i].bm = m; else delete st.L[i].bm; }); }
         else if (D.sfm) { const [i, d] = D.sfm.split(':').map(Number); stkEdit(st => { const j = i + d; if (j < 0 || j >= st.L.length) return; const x = st.L[i]; st.L[i] = st.L[j]; st.L[j] = x; }); }
-        else if (D.sfs) { const [i, k, j] = D.sfs.split(':'); stkEdit(st => { const s = st.L[+i]; if (s) s.v[k] = +j; }); }
+        else if (D.sfs) { const [i, k, j] = D.sfs.split(':'); stkEdit(st => { const s = st.L[+i]; if (!s) return; s.v[k] = +j; if (k !== 'w' || SF().D[s.t].gp !== +j) return; if (!layShp().length) say('🗂 💠 모양 레이어를 먼저 만들어요', 2400); else if (!st.ly) st.ly = layShp()[0].id; }); }   // 🗂 알갱이 내 모양 = 💠 모양 레이어
         else if (D.sfw) { const [i, k, j] = D.sfw.split(':'); stkEdit(st => { const a = st.L[+i] && st.L[+i].at[k]; if (a) a.w = +j; }); }
-        else if (D.sfat) { const [i, k, m] = D.sfat.split(':'); stkEdit(st => { const s = st.L[+i]; if (!s) return; const q = SF().D[s.t].ps.find(x => x[0] === k); if (s.at[k] && s.at[k].k === m) delete s.at[k]; else s.at[k] = m === 'mv' ? { k: 'mv', w: 0, n: 1, lo: q[3], hi: s.v[k] } : { k: 'pt', w: 0, z: 2, lo: q[3], hi: s.v[k] }; }); }
+        else if (D.sfat) { const [i, k, m] = D.sfat.split(':'); stkEdit(st => { const s = st.L[+i]; if (!s) return; const q = SF().D[s.t].ps.find(x => x[0] === k); if (s.at[k] && s.at[k].k === m) delete s.at[k]; else s.at[k] = m === 'mv' ? { k: 'mv', w: 0, n: 1, lo: q[3], hi: s.v[k] } : m === 'key' ? { k: 'key', w: 0, ks: [[0, q[3]], [1, s.v[k]]] } : { k: 'pt', w: 0, z: 2, lo: q[3], hi: s.v[k] }; }); }
+        else if (D.sfkadd) { const [i, k] = D.sfkadd.split(':'); stkEdit(st => { const a = st.L[+i] && st.L[+i].at[k]; if (!a || !a.ks || a.ks.length >= SF().KMAX) return; let g = 0; a.ks.forEach((p, j) => { if (j && p[0] - a.ks[j - 1][0] > a.ks[g + 1][0] - a.ks[g][0]) g = j - 1; }); const A = a.ks[g], B = a.ks[g + 1]; a.ks.splice(g + 1, 0, [sfN((A[0] + B[0]) / 2), sfN((A[1] + B[1]) / 2)]); }); }   // ＋ ◆ = 가장 넓은 틈 가운데
+        else if (D.sfkx) { const [i, k, j] = D.sfkx.split(':'); stkEdit(st => { const a = st.L[+i] && st.L[+i].at[k]; if (a && a.ks && a.ks.length > 2) a.ks.splice(+j, 1); }); }
     }
     function fltKnobs() {                                                      // 🕹 종이 위 손잡이 : ↕ = 물 · 바닥 높이 · 빛 = 해 자리 (🧱 필터 모드에서 · 오른쪽 막대와 같이)
         const st = $('ppStage'), on = P.mode === 'flt' && !P.mo && P.on, L = on ? fltL() : null, K = L && envOn(L) && EnvFx.kind(L.env), box = K && (L._ebx || envBox(L));
