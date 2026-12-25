@@ -427,10 +427,8 @@ function makePanel(R, L) {
       h('span', { class: 'hint' }, `선 ${ST.length}개 · 그리기 · 고치기는 그림판 곡선에서 (원본을 고치면 따라와요 · 그때 색 · 굵기도 그림판 그대로)`),
       h('h3', {}, '✍️ 그려지는 순서'), seg([[true, '한 줄씩 차례로'], [false, '한꺼번에']], () => L.vec.seq, v => { L.vec.seq = v; }),
       note('🎬 움직이기의 <b>그려짐 %</b> 키프레임이나, 나타나기 <b>그려지며</b>로 손글씨처럼 그려져요.'))); }
-  if (L.type === 'text') {   // 🔤 글자 = 모션에서 바로 써요 (도련 12-18 복원)
-    const T = L.txt, ta = h('textarea', {}, T.s); ta.oninput = () => { T.s = ta.value || ' '; bump(); }; ta.onchange = () => commit(); ta.onkeydown = e => e.stopPropagation();
-    R.append(card('🔤 글자', '', ta, seg(Object.entries(FONTS).map(([k, [n]]) => [k, n]), () => T.font, v => { T.font = v; }),
-      sl('크기', () => T.size, v => { T.size = v; }, 12, 200, 1, 'px'), h('div', { class: 'flex' }, '색', colr(() => T.c, v => { T.c = v; }), chk('굵게', () => T.b, v => { T.b = v; }))));
+  if (L.type === 'text') {   // 🔤 글자 = 그림판 💠 모양 글자에서 와요 (도련 12-25 '모양에서 글을 가지고 와서 모션에서 움직임') · 글자 · 글꼴 · 색은 모양에서 고쳐요
+    R.append(card('🔤 글자', '', h('div', { style: 'font-size:15px;padding:4px 0' }, L.txt.s), note('글자 · 글꼴 · 색 = 그림판 💠 모양 글자에서 고쳐요 (고치면 따라와요) · 여기서는 움직임을 줘요')));
   }
   if (L.type === 'image') {
     R.append(card('🖼 가져온 그림', '그림판 그림 · PNG · SVG', h('div', { style: 'text-align:center' }, h('img', { src: L.img.src, style: 'max-width:100%;max-height:160px;border-radius:12px;background:#f6eef2' })),
