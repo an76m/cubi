@@ -247,5 +247,5 @@
             if (MC) MC.run(m); };
         if (H && H.moReady) H.moReady().then(go, go); else go();
     }
-    window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
+    window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, shpSteps, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
 })();

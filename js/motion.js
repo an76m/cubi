@@ -1058,10 +1058,10 @@ function init() {
 const TR = { on: false, run: 0, i: 0, ex: null, pause: false, step: false, speed: 1, follow: false, fast: false, keep: null, err: '', done: false };
 const twait = ms => new Promise(r => setTimeout(r, TR.fast ? 0 : ms / TR.speed));
 const vis = e => !!e && e.offsetParent !== null;
-const root = sc => typeof sc === 'function' ? sc() : (!sc || sc === 'body' ? ROOT : ROOT.querySelector(sc));
+const root = sc => typeof sc === 'function' ? sc() : (!sc || sc === 'body' || sc === '#right' ? ROOT : ROOT.querySelector(sc));   // 🎓 '#right' = 모션 칸 전체 (고른 층 설정이 왼쪽으로 옮겨 가서 · 12-25)
 const norm = s => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').replace(/\s+/g, ' ').trim();   // 그림 글자 빼고 비교 (단추 글자가 차분해져도 찾아요)
 const fnd = (sel, txt, sc) => () => { const R = root(sc); return R ? [...R.querySelectorAll(sel)].find(e => vis(e) && (!txt || norm(e.textContent).includes(norm(txt)))) || null : null; };
-const ADD = k => fnd(`#rail button[data-k="${k}"]`, null, 'body'), TAB = n => fnd('#steps button', n), BT = (n, sc) => fnd('button', n, sc || '#right'), CTL = n => fnd('button', n, '#ctl');
+const ADD = k => fnd(`#rail button[data-k="${k}"]`, null, 'body'), TAB = () => fnd('#steps button', '모션'), BT = (n, sc) => fnd('button', n, sc || '#right'), CTL = n => fnd('button', n, '#ctl');
 const RT = k => fnd(`#ftools button[data-f="${k}"]`, null, 'body');   // 무대 위 알갱이 도구 막대
 const ROWOF = (n, sc) => () => { const R = root(sc || '#right'); return R ? [...R.querySelectorAll('.row')].find(r => { const l = r.querySelector('label'); return vis(r) && !!l && norm(l.textContent).includes(norm(n)); }) || null : null; };
 const ROW = (n, sc) => () => { const r = ROWOF(n, sc)(); return r && r.querySelector('input[type=range]'); };
@@ -1070,7 +1070,7 @@ const CHK = (n, sc) => () => { const l = fnd('label.chk', n, sc)(); return l && 
 const SEL = (n, sc) => () => { const f = fnd('.flex', n, sc)(); return f && f.querySelector('select'); };
 const COL = (n, sc) => () => { const f = fnd('.flex', n, sc)(); return f && f.querySelector('input[type=color]'); };
 const PALC = (c, sc) => fnd(`.pal i[title="${c}"]`, null, sc || '#right');
-const ITEM = n => () => [...ROOT.querySelectorAll('#right .item')].filter(e => vis(e) && norm(e.textContent).includes(norm(n))).pop() || null;
+const ITEM = n => () => [...ROOT.querySelectorAll('.item')].filter(e => vis(e) && norm(e.textContent).includes(norm(n))).pop() || null;
 const LBT = (n, t) => () => { const w = fnd('.lrow .who', n, '#film')(); return w && [...w.querySelectorAll('button')].find(b => (b.title || '').startsWith(t)); };
 const PG = fnd('canvas.pgrid', null, '#right'), PGI = sc => fnd('canvas.pgrid', null, sc);
 const IT = no => ITEM(`내 표면 ${no}`);
@@ -1079,7 +1079,7 @@ const RIBSET = (sc, cols, say = '') => { const st = [{ cv: IN(sc, '.ribbon .drop
   for (let i = 1; i < cols.length - 1; i++) st.push({ cv: IN(sc, '.ribbon'), pts: [[i / (cols.length - 1), .5]], say: i === 1 ? '리본을 눌러 방울을 더해요' : '' }, { col: COL('고른 방울 색', sc), val: cols[i], say: '' });
   return st; };   // 🎨 색 리본을 손으로 (빨리 칠하기 대신)
 const LANE = (sc, nm) => () => { const r = root(sc); if (!r) return null; const row = [...r.querySelectorAll('.myrow')].find(e => vis(e) && norm(e.querySelector('b').textContent).includes(norm(nm))); return row && row.querySelector('canvas'); };
-const CURVE = (sc, n = 0) => IN(sc, 'canvas.curve', n), EASEL = () => { const h3 = [...ROOT.querySelectorAll('#right h3')].find(e => e.textContent.includes('오는 길')); return h3 && h3.nextElementSibling; };
+const CURVE = (sc, n = 0) => IN(sc, 'canvas.curve', n), EASEL = () => { const h3 = [...ROOT.querySelectorAll('h3')].find(e => e.textContent.includes('오는 길')); return h3 && h3.nextElementSibling; };
 const crv = (f, n = 16) => wave(n, u => [u, clamp(f(u), .02, .98)]);   // 줄 위를 긋는 손 (화면 y 비율)
 const lanePts = (f, lo, hi) => wave(16, u => [u, clamp(1 - (f(u) - lo) / (hi - lo), .01, .99)]);
 const HUMP = sc => ({ cv: CURVE(sc), pts: () => crv(u => 1 - Math.max(0, Math.sin(u * TAU)) * .95), say: '진하기 줄을 볼록하게 그어요 = 하나씩 반짝' });
@@ -1104,12 +1104,19 @@ const PIXD = (sc, d, n, say = '') => { const st = [{ c: BT('✏️ 펜', sc), sa
   return st; };
 /* 🎨 그림판에서 그리고 🗂️ 가져오기 (도련 12-17 '그림은 그림 · 곡선 · 모션은 말 그대로 모션만' · 예시 결과는 예전과 같아요 · tests/t_motourcmp.py) */
 const PPQ = q => () => document.querySelector(q);
-const PMODE = (m, say) => ({ c: PPQ(`#ppBarX [data-m="${m}"]`), say: say || '' }), PLAYER = (t, say) => ({ c: PPQ(`#tbWsR [data-l="${t}"]`), say: say || '' }), PTOOL = (t, say) => ({ c: PPQ(`#ppTools [data-t="${t}"]`), say: say || '' });
+const PMODE = (m, say) => ({ c: PPQ(`#ppBarX [data-m="${m}"]`), say: say || '' }), PLAYER = (t, say) => ({ c: PPQ(`.pp-lyb [data-l="${t}"]`), say: say || '' }), PTOOL = (t, say) => ({ c: PPQ(`#ppTools [data-t="${t}"]`), say: say || '' });
 const PCOLOR = (c, say) => ({ col: PPQ('#ppColIn'), val: c, say: say || '' });
 const PDRAW = (pts, say, dt) => ({ cv: PPQ('#ppCv'), pts: () => (typeof pts === 'function' ? pts() : pts).map(([x, y]) => ppMoMap().px(x, y)), dt: dt || 14, say: say || '' });   // 모션 자리 → 그림판 종이 (가져오면 같은 자리)
 const MOBACK = { c: PPQ('#ppBarX [data-m="mo"]'), say: '🎬 다시 모션으로' };
 const PLINE = (pts, say, dt, c) => [PMODE('vec', '✒️ 그림판 곡선에서 그려요'), PLAYER('vec', '＋ 곡선 레이어'), PCOLOR(c || '#e2457b', '선 색'), PTOOL('curve', '〰️ 곡선'), PDRAW(pts, say, dt), MOBACK];   // 〰️ 그은 점 그대로 → ✍️ 선 그대로 가져오기
-const PTEXT = (t, say) => [PMODE('vec', '✒️ 그림판 곡선에서 글씨를 써요'), PLAYER('vec', '＋ 곡선 레이어'), PTOOL('vtext', say || '🔤 글씨'), { cv: PPQ('#ppCv'), pts: () => { const q = ppMoMap().px(200, 230); return [q, q]; }, say: '' }, { txt: PPQ('.pp-tin'), val: t, say: '' }, { key: PPQ('.pp-tin'), k: 'Enter', say: '' }, MOBACK];
+const PQ = q => PPQ('#ppProp .pp-shcard.on ' + q), PBC = c => (window.ppColBase || []).includes(String(c).toLowerCase()) ? { c: PQ(`[data-bc="${String(c).toLowerCase()}"]`), say: '' } : { col: PQ('input[data-bcx]'), val: c, say: '' };   // 🎨 💠 블록 안 색
+const PTEXT = (t, say, o = {}) => [PMODE('gshp', '💠 그림판 모양에서 글자를 써요'), PLAYER('shp', '＋ 모양 레이어'), { c: PPQ('#ppTools [data-src="txt"]'), say: say || '🔤 글자' }, { txt: PQ('textarea'), val: t, say: '' },   // 🔤 글자 = 💠 모양 글자 하나 (12-25)
+  ...(o.font ? [{ c: PQ(`[data-shs="font"][data-v="${o.font}"]`), say: '' }] : []), ...(o.r ? [{ v: PQ('input[data-shk="r"]'), val: o.r, say: '' }] : []), ...(o.c ? [PBC(o.c)] : []), MOBACK];
+/* 🟪 도트 그림 = 그림판 🖌 그림 도트 (12-25 · 모션 도트 층 없앴어요) : n × n 칸 · 칸 크기 s (종이 px) · 종이 가운데 */
+const PPIXD = (d, n, s, say) => { const cols = [...new Set(d.filter(Boolean))], F = (i, j) => { const W = ppTest().W, H = ppTest().H, ox = Math.round((W / 2 - n * s / 2) / s) * s, oy = Math.round((H * .42 - n * s / 2) / s) * s; return [(ox + (i + .5) * s) / W, (oy + (j + .5) * s) / H]; };
+  const st = [PMODE('px', say || '🖌 그림판에서 도트로 그려요'), PLAYER('px', '＋ 그림 레이어'), PTOOL('dot', '🟪 도트'), { v: PPQ('#ppOpt input[data-k="size"]'), val: s, say: '칸 크기' }];
+  cols.forEach(c => { st.push(PCOLOR(c)); for (let j = 0; j < n; j++) for (let i = 0; i < n;) { if (d[j * n + i] === c) { let e = i; while (e + 1 < n && d[j * n + e + 1] === c) e++; const a = i, b = e, jj = j; st.push({ cv: PPQ('#ppCv'), pts: () => a === b ? [F(a, jj)] : [F(a, jj), F(b, jj)], dt: 25, say: '' }); i = e + 1; } else i++; } });
+  st.push(MOBACK); return st; };
 const MYR = n => MYL.find(r => r[1] === n);
 const WARPD = (lane, f, say = '') => { const q = p => () => ROOT && ROOT.querySelector(p);   // 🌊 휘기 모양 줄 누르기 → 커브 창 ✏️ 손으로 긋기 → ✅ 넣기 (도련 12-18)
   return [{ c: lane, say }, { c: q('.myed [data-t="hand"]'), say: '✏️ 손으로 긋기' }, { cv: q('.myed-cv'), pts: () => { const c = q('.myed-cv')(); return Array.from({ length: MYN }, (_, i) => c._map((i + .5) / MYN, f(i))); }, dt: 12, say: '' }, { c: q('.myed [data-q="ok"]'), say: '✅ 넣기' }]; };
@@ -1117,16 +1124,11 @@ const TIDY = (n, f, say = '') => { const q = p => () => ROOT && ROOT.querySelect
   return [{ c: LANE('#right', n), say: say || '' }, { c: q('.myed [data-t="hand"]'), say: '✏️ 손으로 긋기' }, { cv: q('.myed-cv'), pts: () => { const c = q('.myed-cv')(); return Array.from({ length: MYN }, (_, i) => c._map((i + .5) / MYN, f(i / MYN))); }, dt: 12, say: '' }, { c: q('.myed [data-q="ok"]'), say: '✅ 넣기' }]; };
 const CEX = (sc, idx, f, say = '') => ({ cv: CURVE(sc, idx), pts: () => Array.from({ length: 16 }, (_, i) => [(i + .5) / 16, clamp(1 - f(i / 15), .0005, .9995)]), dt: 20, say });
 const PAL1 = (c, sc = '#right') => ({ col: IN(sc, '.pal input[type=color]'), val: c, say: '' });
-const RECS = (kind, f, dur, say) => [{ c: BT('⏺ 녹화 켜기'), say: say || '🎬 내 움직임을 녹화해요' }, { c: BT(kind), say: '' }, { st: () => recPts(dur, f), say: '무대를 잡고 움직여요' }, { c: BT('⏹ 녹화 끄기'), say: '' }];
+const RECS = (kind, f, dur, say) => [{ c: BT('움직여 녹화'), say: say || '🎬 내 움직임을 녹화해요' }, { c: BT(kind), say: '' }, { st: () => recPts(dur, f), say: '무대를 잡고 움직여요' }, { c: BT('녹화 그만'), say: '' }];
 const MPS = i => IN('#right', '.mprow select', i);   // 🔀 모핑 모양 고르기 (A · B · C …)
 const SHSEL = { ax: 1, k: 1, how: 1 };
-const SHPS = R => { const out = [PMODE((window.ppSlots || []).includes('shp') ? 'shp' : 'gshp', '💠 모양에서 모양을 만들어요'), { c: PPQ('#tbWsR [data-l="shp"]'), say: '＋ 모양 레이어' }]; let col = null, first = true;   // 💠 그림판 모양 차례 그대로 쌓기 (ShapeKit.REC 와 같은 모양 · 12-20)
-  R.forEach(([t, v, say]) => { if (t === 'new') { if (!first) out.push({ c: PPQ('#ppLy .pp-ly.on + .pp-shkids [data-shnew]'), say: say || '＋ 새 모양' }); else if (say) out.push({ say }); first = false; col = v; return; }
-    out.push({ c: PPQ(`#ppTools [data-shp="${t}"]`), say: say || '' }); if (col) { out.push({ c: PPQ(`#ppProp [data-shcol="${col}"]`), say: '' }); col = null; }
-    if (v.mode) out.push({ c: PPQ(`#ppProp .pp-shcard.on [data-shm="${v.mode}"]`), say: '' });
-    Object.keys(v).forEach(k => { if (k === 'mode') return; out.push(SHSEL[k] ? { c: PPQ(`#ppProp .pp-shcard.on [data-shs="${k}"][data-v="${v[k]}"]`), say: '' } : { v: PPQ(`#ppProp .pp-shcard.on input[data-shk="${k}"]`), val: v[k], say: '' }); }); });
-  return out; };
-const MORPHIN = say => [MOBACK, { c: ADD('morph'), say: '🔀 모핑 층을 만들어요' }, { pick: PPQ('#right select.mpimp'), opt: () => { const l = (window.ppMoPics ? ppMoPics() : []).find(x => x.kind === '모양'); return l ? l.id : ''; }, say: '🗂️ 모양 레이어를 골라요' }, { say: '🔀 ' + say }];   // 💠 모양 레이어 → 🔀 모핑 층 (모양 하나 = 모양 하나)
+const SHPS = R => (window.padTour && padTour.shpSteps ? padTour.shpSteps({ s: R }) : []).slice(0, -1).map(q => { const o = Object.assign({}, q), F = x => typeof x === 'function' ? x : PPQ(x); if (o.c) o.c = F(o.c); if (o.v) { const v = F(o.v); delete o.v; if (/data-bcx/.test(String(q.v))) o.col = v; else o.v = v; } if (o.drag) delete o.drag; return o; });   // 💠 모양 = 그림판 💠 모양 예시와 같은 걸음 (js/padtour.js · 12-25)
+const MORPHIN = (say, n = 2) => [MOBACK, { c: ADD('morph'), say: '🔀 모핑 층 = 💠 모양을 A · B 칸에서 골라요' }, ...Array.from({ length: Math.max(0, n - 2) }, () => ({ c: BT('＋ 모양 하나 더'), opt: 1, say: '' })), { say: say || '' }];
 const PLAY = { c: () => $('#bPlay').dataset.p === '0' ? $('#bPlay') : null, opt: 1, say: '' };
 const fade = u => u < .12 ? u / .12 : u > .7 ? (1 - u) / .3 : 1;
 const HEARTD = () => fromRows(['.##..##.', '#oo##oo#', '#owoooo#', '#oooooo#', '.#oooo#.', '..#oo#..', '...##...', '........'], { '#': '#ff7aa6', o: '#ffc2d6', w: '#ffffff' });
@@ -1153,7 +1155,7 @@ const TOURS = [
     PLAY, { say: '💗 하트 톡 완성!' }] },
   { k: 'bear', d: '16칸 그림으로 곰돌이를 한 칸씩 · 테두리 · 그림자 · 둥실 · 살랑 녹화 · 아래에서 떠오르는 비눗방울 (그린 방울 · 색 리본 · 홀로)', s: [
     DUR(2),
-    { c: ADD('pixel'), say: '🎨 도트 그림 층 (16칸)' }, ...PIXD('#right', fromRows(BEAR, { k: '#6b3a4a', b: '#e0a878', p: '#ff9bb9', l: '#fbe3c6' }), 16, '곰돌이를 한 칸씩 칠해요'),
+    ...PPIXD(fromRows(BEAR, { k: '#6b3a4a', b: '#e0a878', p: '#ff9bb9', l: '#fbe3c6' }), 16, 12, '🟪 그림판 도트로 곰돌이를 한 칸씩'),
     { c: TAB('입히기'), say: '' }, { c: CHK('🖊 테두리'), say: '흰 테두리 = 스티커처럼' }, { c: CHK('🌑 그림자'), say: '살짝 그림자' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 105, say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 236, say: '' },
     ...RECS('🖐 옮기기', u => [256, 300 - 16 * Math.sin(u * TAU * 2)], 2, '🎬 둥실 움직임을 녹화해요'), ...TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), ...TIDY('↕ 위아래', u => -8 * Math.sin(TAU * 2 * u), ''),
@@ -1182,8 +1184,7 @@ const TOURS = [
     { c: TAB('입히기'), say: '' }, ...RIBSET('#right', ['#ffd84a', '#ff7aa6'], '🎨 노랑 → 분홍'), { v: ROW('크기'), val: .9, say: '' }, CEX('#right', 1, u => 1 - u * u, '📈 진하기 = 점점 사라지게'),
     PLAY, { say: '✍️ 손글씨 하트 완성!' }] },
   { k: 'holo', d: '글자 + 테두리 + 그림자 + 내 표면 세 겹 (무지개 띠 흐르기 · 지나가는 띠 · 직접 그린 반짝이) · 쑥 나타나기 · 둥실 녹화 · 둘레에 반짝 별', s: [
-    DUR(2), ...PTEXT('말랑', '🔤 글씨 = 말랑'),
-    { v: ROW('크기'), val: 120, say: '크게' }, { col: COL('색'), val: '#ffd1e1', say: '연분홍' },
+    DUR(2), ...PTEXT('말랑', '🔤 글자 = 말랑 · 크게 · 연분홍', { r: 70, c: '#ffd1e1' }),
     { c: TAB('입히기'), say: '🎨 입히기' }, { c: CHK('🖊 테두리'), say: '흰 테두리' }, { v: ROW('테두리 굵기'), val: 9, say: '' }, { c: CHK('🌑 그림자'), say: '' },
     ...HOLO_ST(1, 50, 'overlay'), ...SHINE_ST(2), ...GLIT_ST(3, 30),
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 250, say: '' }, { c: CHK('나타날 때 줄 만들기'), say: '' }, { cv: LANE('#right', '🔍 크기 %'), pts: () => lanePts(u => 100 * EASE.out(u), 0, 160), say: '크기 줄 = 0 → 100 = 쑥' },
@@ -1199,7 +1200,7 @@ const TOURS = [
     { c: CHK('끝을 이어 닫기'), say: '' }, { c: CHK('안쪽 칠하기'), say: '' }, { col: COL('안쪽 칠하기'), val: '#ffe27a', say: '노랑' }, { v: ROW('굵기'), val: 0, say: '선은 없이' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 400, say: '오른쪽 위로' }, { v: ROW('세로'), val: 104, say: '' }, { v: ROW('크기 %'), val: 45, say: '' },
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '달빛' }, { col: COL('🌟 빛남'), val: '#fff3b0', say: '' }, { v: ROW('번짐'), val: 22, say: '' },
-    ...PTEXT('포근포근', '🔤 글씨 = 포근포근'), { c: BT('손글씨'), say: '손글씨 글꼴' }, { v: ROW('크기'), val: 64, say: '' }, { col: COL('색'), val: '#ffffff', say: '' },
+    ...PTEXT('포근포근', '🔤 글자 = 포근포근 · 손글씨 · 흰색', { font: '손글씨', r: 40, c: '#ffffff' }),
     { c: TAB('입히기'), say: '' }, { c: CHK('🌟 빛남'), say: '🌟 빛남' }, { col: COL('🌟 빛남'), val: '#c9a8ff', say: '보라빛' }, { v: ROW('번짐'), val: 12, say: '' }, { c: CHK('빛 더하기'), say: '✨ 빛 더하기 = 네온처럼 환하게' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 300, say: '' }, ...RECS('🖐 옮기기', u => [256, 330 - 10 * Math.sin(u * TAU)], 2, '글자가 둥실 = 녹화'), ...TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), ...TIDY('↕ 위아래', u => -6 * Math.sin(TAU * u), ''),
     { c: ADD('fx'), say: '❄ 눈송이 알갱이' }, { c: BT('🗑 비우기'), say: '' }, ...PIXD('#right', SPR.snow(), 8, '❄ 눈송이를 그려요'), { c: CHK('사는 동안 색 입히기'), say: '그린 색 그대로' },
@@ -1237,7 +1238,7 @@ const TOURS = [
     { c: TAB('움직이기'), say: '' }, { v: ROW('나오는 양'), val: 10, say: '' }, { v: ROW('사는 시간'), val: 2.4, say: '' }, { v: ROW('빙글빙글'), val: 140, say: '빙글빙글' }, { v: ROW('제각각'), val: 50, say: '' },
     CEX('#right', 0, u => EASE.inOut(u), '🏃 얼마나 갔나 = 천천히 출발 · 천천히 도착'),
     { c: TAB('입히기'), say: '' }, { v: ROW('크기'), val: 1.2, say: '' }, CEX('#right', 0, () => 1, '📈 크기 = 그대로'), CEX('#right', 1, fade, '📈 진하기 = 나타났다 사라지게'), { v: ROW('꼬리 길이'), val: .3, say: '✴️ 점선 꼬리' },
-    ...PTEXT('봄바람'), { c: BT('손글씨'), say: '' }, { v: ROW('크기'), val: 60, say: '' }, { col: COL('색'), val: '#e2457b', say: '' },
+    ...PTEXT('봄바람', '🔤 글자 = 봄바람 · 손글씨', { font: '손글씨', r: 38, c: '#e2457b' }),
     { c: TAB('입히기'), say: '' }, { c: CHK('🖊 테두리'), say: '흰 테두리' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 380, say: '' },
     ...RECS('↻ 돌리기', u => { const a = (-90 + 5 * Math.sin(u * TAU)) * RAD; return [256 + 110 * Math.cos(a), 380 + 110 * Math.sin(a)]; }, 2, '살랑살랑 = 돌리기 녹화'), ...TIDY('↻ 돌기', u => 4 * Math.sin(TAU * u), '줄을 그어 다듬어요'),
@@ -1245,8 +1246,7 @@ const TOURS = [
     PLAY, { say: '🌸 꽃잎 바람길 완성!' }] },
   { k: 'jelly', d: '동그란 그라데이션 (색 리본) + 내 표면 4겹 (찰랑 물결 · 그린 방울 뿌리기 · 가장자리 숨쉬기 · 🔦 길쭉한 빛) · 말랑 녹화 · ✂️ 글자를 젤리 안에만 · 하트 ✨ 복제 + 둥실 · 뒤집기', s: [
     DUR(2),
-    { c: ADD('grad'), say: '🌈 그라데이션 층' }, { c: BT('◉ 동그랗게'), say: '동그랗게' }, ...RIBSET('#right', ['#ffd1e1', '#ff9bb9', '#e2457b'], '🎨 분홍 색 리본'),
-    { v: ROW('너비'), val: 230, say: '' }, { v: ROW('높이'), val: 230, say: '' }, { v: ROW('둥근 모서리'), val: 120, say: '모서리를 둥글게 = 구슬' },
+    ...SHPS([['new', '#ffd1e1', '💠 그림판 모양 = 동그란 젤리'], ['circle', { r: 115 }, '● 원'], ['grad', { k: 'rad', c2: '#e2457b' }]]), MOBACK,
     { c: TAB('입히기'), say: '🪄 내 표면 4겹' }, { c: CHK('🌑 그림자'), say: '' },
     NEWS('🎨 표면 1 = 찰랑 물결'), ...RIBSET(IT(1), ['#ff7aa6', '#c9a8ff'], '물 색'), { c: CHK('한 줄만', IT(1)), say: '한 줄 띠 = 물' }, { v: ROW('방향', IT(1)), val: 90, say: '위 → 아래' }, { v: ROW('띠 너비', IT(1)), val: 120, say: '' }, { v: ROW('띠 자리', IT(1)), val: .8, say: '아래쪽에 물을 채워요' }, { v: ROW('진하기', IT(1)), val: 70, say: '' },
     { c: CHK('휘기 켜기', IT(1)), say: '🌊 이 표면만 휘기' }, ...WARPD(() => { const it = IT(1)(); return it && it.querySelector('canvas.wlane'); }, i => Math.sin(i / MYN * TAU), '물결 모양 줄을 그어요'), { v: ROW('휘기 세기', IT(1)), val: 6, say: '찰랑찰랑' }, { v: ROW('휘기 반복', IT(1)), val: 1, say: '' },
@@ -1255,16 +1255,16 @@ const TOURS = [
     NEWS('🎨 표면 3 = 숨쉬는 테두리 빛'), ...RIBSET(IT(3), ['#ffffff', '#ffffff'], '흰 빛'), { v: ROW('가장자리만', IT(3)), val: 10, say: '가장자리만' }, CEX(IT(3), 0, u => .35 + .65 * Math.sin(u * Math.PI), '진하기 줄을 볼록 = 숨쉬듯'),
     NEWS('🎨 표면 4 = 젤리 광택'), { c: BT('색 없이', IT(4)), say: '색 없이' }, { c: CHK('빛 켜기', IT(4)), say: '🔦 빛을 켜요 (무대의 🔦 를 끌어 자리를 바꿔요)' }, { v: ROW('빛 가로 늘이기', IT(4)), val: 1.8, say: '길쭉하게' }, { v: ROW('빛 기울기', IT(4)), val: -30, say: '비스듬히 = 젤리 광택' },
     { c: TAB('움직이기'), say: '' }, ...RECS('🍮 말랑', u => [256 + 26 * Math.sin(u * TAU * 2), 300], 2, '젤리가 말랑말랑 = 녹화'), ...TIDY('🍮 말랑', u => 6 * Math.sin(TAU * 2 * u), '줄을 그어 다듬어요'),
-    ...PTEXT('말랑', '🔤 글씨 = 말랑'), { col: COL('색'), val: '#ffffff', say: '흰 글자' }, { v: ROW('크기'), val: 70, say: '' },
+    ...PTEXT('말랑', '🔤 글자 = 말랑 · 흰색', { r: 44, c: '#ffffff' }),
     { c: LBT('글자', '✂️'), say: '✂️ 클리핑 = 아래 젤리 안에만 보여요' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 256, say: '' }, { v: ROW('진하기 %'), val: 75, say: '' }, ...RECS('🖐 옮기기', u => [256 + 30 * Math.cos(u * TAU), 256 + 14 * Math.sin(u * TAU)], 2, '글자가 젤리 안에서 동글동글'),
     ...TIDY('↔ 좌우', u => 30 * Math.cos(TAU * u), '줄을 그어 다듬어요'), ...TIDY('↕ 위아래', u => 13 * Math.sin(TAU * u), ''), ...TIDY('🍮 말랑', u => 6 * Math.sin(TAU * 2 * u), ''),
-    { c: ADD('pixel'), say: '🎨 작은 하트' }, { c: BT('8×8'), say: '8칸' }, ...PIXD('#right', SPR.heart(), 8, '하트를 칠해요'),
-    { v: ROW('개수'), val: 18, say: '✨ 복제 · 산란 18개' }, { v: ROW('퍼진 너비'), val: 460, say: '' }, { v: ROW('퍼진 높이'), val: 460, say: '' }, { v: ROW('크기 크게'), val: 140, say: '' }, { v: ROW('기울기'), val: 25, say: '' },
+    ...PPIXD(SPR.heart(), 8, 10, '🟪 그림판 도트로 작은 하트'),
+    { v: ROW('개수'), val: 18, say: '✨ 복제 · 산란 18개' }, { v: ROW('퍼진 너비'), val: 460, say: '' }, { v: ROW('퍼진 높이'), val: 460, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 22, say: '작게' }, { v: ROW('가로'), val: 256, say: '' }, { v: ROW('세로'), val: 256, say: '' }, { v: ROW('진하기 %'), val: 70, say: '' },
     ...RECS('🖐 옮기기', u => [256, 300 - 12 * Math.sin(u * TAU)], 2, '하트들이 둥실'), ...TIDY('↔ 좌우', () => 0, '줄을 그어 다듬어요'), ...TIDY('↕ 위아래', u => -10 * Math.sin(TAU * u), ''),
     ...RECS('🃏 뒤집기', u => [256 + 75 * Math.abs(Math.sin(u * Math.PI * 2)), 300], 2, '🃏 뒤집기도 녹화 = 팔랑팔랑'), ...TIDY('🃏 뒤집기', u => 100 * Math.cos(TAU * u), ''),
-    { c: LBT('도트', '뒤로'), say: '▼ 맨 뒤로' }, { c: LBT('도트', '뒤로'), say: '' },
+    { c: LBT('그림', '뒤로'), say: '▼ 맨 뒤로' }, { c: LBT('그림', '뒤로'), say: '' },
     PLAY, { say: '🍮 젤리 물방울 완성!' }] },
   /* 🔀 모핑 예시 = 💠 모양에서 모양을 만들고 → 🗂️ 모양 레이어를 🔀 모핑으로 가져와요 (도련 12-20 '모양에서 만들어서 모션으로 가지고 와서') */
   { k: 'mpin', d: '💠 모양 셋 (부채꼴 돌려 찍기 = 바람개비 · 꽃 5장 · 원) → 🔀 모핑 · 🔁 한 바퀴 · 돌기 녹화 없이 모양만 바뀌어요', s: [
@@ -1272,7 +1272,7 @@ const TOURS = [
     ...SHPS([['new', '#ff6f7d', '💠 모양 1 = 바람개비'], ['arc', { r: 75, span: 90, rot: 45 }, '◔ 부채꼴 90°'], ['polarRep', { n: 4 }, '✿ 돌려 찍기 4 = 바람개비'],
       ['new', '#ff8a3d', '＋ 새 모양 = 꽃'], ['circle', { r: 22 }, '● 꽃잎'], ['xf', { sx: 1, sy: 1.6, dx: 0, dy: -40 }, '✋ 선택 = 길쭉하게 · 위로'], ['polarRep', { n: 5 }, '✿ 5 장'], ['circle', { r: 26 }, '● 가운데 채우기'],
       ['new', '#ffd23f', '＋ 새 모양 = 동그라미'], ['circle', { r: 60 }, '● 원']]),
-    ...MORPHIN('빨강 바람개비 → 주황 꽃 → 노랑 동그라미'),
+    ...MORPHIN('빨강 바람개비 → 주황 꽃 → 노랑 동그라미', 3),
     { c: BT('🔁 한 바퀴'), say: '' }, { c: BT('부드럽게'), say: '' }, { v: ROW('모양에 머무르기'), val: .15, say: '' },
     { c: TAB('움직이기'), say: '' }, { v: ROW('크기 %'), val: 130, say: '' },
     PLAY, { say: '🌀 바람개비 → 꽃 → 동그라미 완성!' }] },
