@@ -149,7 +149,7 @@ function clean(st) {
     if (d.pth && Array.isArray(x.pt) && x.pt.length === 33) { s.pt = x.pt.map(p => [num(p && p[0], -3, 3, 0), num(p && p[1], -3, 3, 0)]); if (Array.isArray(x.p0)) s.p0 = [num(x.p0[0], -3, 3, .5), num(x.p0[1], -3, 3, .42)]; }   // ✏️ 길 = 숫자 33쌍만
     if (isNew(d, x.t) && BM.some(b => b[0] === +x.bm) && +x.bm) s.bm = +x.bm;
     if (typeof x.uid === 'string' && /^[a-z0-9]{1,12}$/.test(x.uid)) s.uid = x.uid; if (d.rs && typeof x.ref === 'string' && /^[a-z0-9]{1,12}$/.test(x.ref)) s.ref = x.ref;   // 🔗 단계 이름표 · 고른 층 (글자 · 숫자만)
-    if (x.du != null) { const u = Math.round(num(x.du, .1, 2, 2) * 10) / 10; if (u < 2) s.du = u; }   // ⏱ 이 부품 줄 시간 (0.1 ~ 2초 · 그 뒤 = 그대로)
+    if (x.du != null) { const u = Math.round(num(x.du, 0, 2, 2) * 10) / 10; if (u < 2) s.du = u; }   // ⏱ 이 부품 줄 시간 (0 = 멈춤 · ~ 2초 · 그 뒤 = 그대로)
     if (d.pth && Array.isArray(x.pp)) s.pp = x.pp.slice(0, 30).filter(Array.isArray).map(p => [num(p[0], -3, 3, .5), num(p[1], -3, 3, .5)]);   // ✏️ 고치는 점
     if (d.ctl && Array.isArray(x.cl)) s.cl = x.cl.slice(0, 4).map(c => ({ c: /^#[0-9a-f]{6}$/i.test(c && c.c) ? c.c.toLowerCase() : '#ff8fb8', v: trkOk(c && c.v, 0, 100, 0) }));   // 🎨 색 줄 4개까지
     out.L.push(s); });
@@ -174,7 +174,7 @@ function build(st) {
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = D[s.t], R = ref.get(s) || {};
     const V = k => { const q = psOf(s).find(x => x[0] === k) || [k]; if (isSel(q)) return String(s.v[k]); if (isTrk(q) && !gv(s, q)) return (+q[2].tr[2]).toFixed(4); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'crv') return Array.from({ length: CVN }, (_, j) => NP(i + j)).join(','); if (kk === 'v') return NP(i);
       const a = s.at[k];
-      if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*2./${NP(R._du[0])},0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
+      if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*2./max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
       return NP(i); };
     if (isNew(d, s.t)) { if (dirty) { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),1.);}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; } cb = s.bm || 0; }   // 🧷 무늬 위에 무늬 = 앞 층을 결과에 겹쳐 두고 새로 (그 카드 섞는 법)
     if (d.tm) mv = true; const sl = d.rs && s.ref ? names[s.ref] || 'SZ' : 'SZ';
@@ -186,7 +186,7 @@ function build(st) {
   return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total };
 }
 const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0]));
-const npv = st => { const a = new Float32Array(256), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du || 2; return; } const v = gv(s, q);
+const npv = st => { const a = new Float32Array(256), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du != null ? s.du : 2; return; } const v = gv(s, q);
   if (k === 'c') { const n = parseInt(v.slice(1), 16); a[i] = (n >> 16 & 255) / 255; a[i + 1] = (n >> 8 & 255) / 255; a[i + 2] = (n & 255) / 255; return; }
   if (k === 'v') { a[i] = v; return; } if (k === 'crv') { v.forEach((x, j) => { a[i + j] = x; }); return; } const A = k === 'trk' ? v : k === 'cv' ? s.at[q[0]].v : null; if (A) for (let j = 0; j < GS; j++) a[i + j] = (A[j * 2] + A[j * 2 + 1]) / 2; }); return a; };
 const KC = new Map(); let NK = 0;

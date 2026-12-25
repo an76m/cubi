@@ -421,7 +421,7 @@
 #tbWs.tb-paint .pp-ly { padding: 3px 4px 3px 6px; border-radius: 12px; }
 .pp-ly canvas, #tbWs.tb-paint .pp-ly canvas { width: 34px; height: 26px; border-radius: 6px; border-width: 1.5px; }
 .pp-ly .nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; padding: 2px 0 3px; }
-.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 1.2em; }
+.pp-ly .nm b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pp-ly .nm .tag { margin-left: 0; flex: none; }
 .pp-ly .nm i { font-style: normal; font-size: 11px; flex: none; }
 .pp-ly .nm em { font-style: normal; font-size: 10px; color: #a07f8b; font-weight: 700; flex: none; }
@@ -603,7 +603,8 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-shkids { margin: -2px 0 8px 30px; display: flex; flex-direction: column; gap: 4px; }   /* 🗂 모양 레이어 안 모양들 = 레이어 칸 그 줄 밑 (12-24) */
 .pp-shkids .pp-shrow > [data-shsel] { padding: 2px 8px; border-style: dashed; }
 .pp-shkids .pp-shadd { align-self: flex-start; font: inherit; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 2px dashed #7fc9a8; background: #f3fbf7; color: #3d7a5c; cursor: pointer; }
-.pp-lyi button.pp-gear { font-size: 13px; }   /* ⚙ 레이어 설정 = 그 줄 밑에 펼쳐요 (12-24) */
+.pp-lyi button.pp-gear { font-size: 17px; font-weight: 900; color: #6b4a5a; }   /* ⚙ 레이어 설정 = 그 줄 밑에 펼쳐요 (12-24) · 잘 보이게 (12-26) */
+.pp-lyi button { width: 24px; height: 26px; color: #6b4a5a; } .pp-lyi button svg { width: 17px; height: 17px; stroke-width: 2.2; }
 .pp-lyi button.pp-gear.on { background: #ffe6ef; color: #c2457a; }
 .pp-lyset { margin: -6px 0 8px 10px; padding: 10px 12px 6px; border: 2px solid #ee86ac; border-top: 0; border-radius: 0 0 14px 14px; background: #fffafc; }
 .pp-lyset.fx { margin-left: 40px; }
@@ -644,7 +645,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-mxpic button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; border: 2px solid #eadbe1; border-radius: 11px; background: #fff; cursor: pointer; font: inherit; }
 .pp-mxpic button.on { border-color: #ee86ac; background: #fff0f5; } .pp-mxpic small { font-size: 10.5px; color: #6b4438; }
 
-.pp-ly .nm .pp-fxon { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 3px; border: 2px solid #c9b6ff; background: #f3edff; border-radius: 10px; padding: 2px 6px; font: inherit; font-size: 10.5px; font-weight: 800; color: #5a43a8; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #ddd0ff; }
+.pp-ly .nm .pp-fxon { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 3px; border: 2px solid #c9b6ff; background: #f3edff; border-radius: 10px; padding: 2px 5px; font: inherit; font-size: 10px; font-weight: 800; color: #5a43a8; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #ddd0ff; }
 .pp-ly .nm .pp-fxon:hover { background: #e9e0ff; }
 .pp-ly .nm .pp-fxon:active { transform: translateY(1px); box-shadow: none; }   /* 🧱 필터보기 = 단추 (도련 12-26) */
 .pp-ly .nm .pp-fxon.mv { border-color: #b89cff; animation: ppFxOn 1.6s ease-in-out infinite; }
