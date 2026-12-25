@@ -674,3 +674,4 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ddl { border: 2px solid #f6dce5; border-top: 0; border-radius: 0 0 11px 11px; padding: 4px; margin: -4px 0 6px; background: #fff; display: flex; flex-direction: column; gap: 2px; }
 .pp-ddl > button { font: inherit; font-size: 12px; text-align: left; border: 0; border-radius: 8px; background: none; padding: 4px 8px; cursor: pointer; color: #5c4450; } .pp-ddl > button.on, .pp-ddl > button:hover { background: #fff0f5; color: #b4326a; }
 .pp-mxab { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: start; } .pp-mxab .pp-mxto { margin: 6px 0 0; }
+.pp-mode .pp-msep { display: inline-block; width: 2px; align-self: stretch; margin: 6px 6px; border-radius: 2px; background: #f0b8cc; flex: none; }

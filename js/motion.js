@@ -59,7 +59,6 @@ const NEW = {
   image(src, w, h) { const L = baseLayer('image', '가져온 그림'); L.img = { src, w, h }; return L; },
   fx() { const L = baseLayer('fx', '알갱이 무리'); L.fx = defFx(); return L; },
   morph(nodes) { const L = baseLayer('morph', '모핑'); L.mp = { nodes: nodes || [], back: 'pp', hold: .25, ease: 'inOut' }; return L; },   // 모양 = 💠 모양에서만 (미리 만든 기본 모양은 뺐어요 · 도련 12-20)
-  grad() { const L = baseLayer('grad', '그라데이션'); L.gr = { kind: 'linear', cols: [{ p: 0, c: '#ffd1e1' }, { p: .5, c: '#c9a8ff' }, { p: 1, c: '#8fd0ff' }], ang: 30, n: 0, w: 240, h: 240, r: 28 }; return L; },
   brush() { const L = baseLayer('brush', '붓 그림'); L.br = { src: '' }; return L; },
 };
 const TYPE_IC = { morph: '🔀', pixel: '🎨', vector: '✏️', brush: '🖌', text: '🔤', image: '🖼', grad: '🌈', fx: '✨' };
@@ -236,7 +235,7 @@ function updCtl() {
 // ════════ 10. 아래 : 🎞 필름 띠 + 층 막대 ════════
 const TCOL = { morph: '#d6ecf7', pixel: '#f6c3d3', vector: '#dccff6', brush: '#f4c9dc', text: '#f8d6b8', image: '#c8e3f5', grad: '#f6e3ad', fx: '#c3e9dc' };
 const TSVG = { morph: ['morph', '#6fb8f2'], pixel: ['grid', '#f27aa0'], vector: ['pen', '#c9a8ff'], brush: ['brush', '#f4a7c0'], text: ['text', '#9fd8e6'], image: ['img', '#9fd0a0'], grad: ['grad', '#e0b0f0'], fx: ['spark', '#ffd27a'] };
-const ADDS = [['pixel', '도트', '칸 그림', '#fdeef3', '#e0789a'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['grad', '그라데이션', '', '#f6eefb', '#b17ab8'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
+const ADDS = [['pixel', '도트', '칸 그림', '#fdeef3', '#e0789a'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
 function renderTimeline() {
   const F = $('#film'); F.innerHTML = ''; const D = S.P.dur;
   const strip = h('div', { class: 'strip', id: 'strip', title: '끌어서 시간 옮기기' }, h('canvas', { id: 'stripCv' }), h('div', { class: 'head', id: 'head' }));
@@ -449,11 +448,6 @@ function makePanel(R, L) {
       seg([['pp', '↔ 갔다 오기'], ['loop', '🔁 한 바퀴']], () => M.back, v => { M.back = v; }), seg([['inOut', '부드럽게'], ['lin', '같은 빠르기'], ['pop', '통통']], () => M.ease, v => { M.ease = v; }),
       sl('모양에 머무르기', () => M.hold, v => { M.hold = v; }, 0, .8, .05),
       note('꽃잎 수가 달라도 녹듯이 바뀌어요 · 색도 섞여요 · 길이 = 위 길이 막대'))); }
-  if (L.type === 'grad') { const G = L.gr;
-    R.append(card('🌈 그라데이션', '다른 층 ✂️ 클리핑으로 색 입히기', seg([['linear', '↗ 곧게'], ['radial', '◉ 동그랗게']], () => G.kind, v => { G.kind = v; }), ribbon(G, '🎨 색 리본 (눌러서 방울 넣기 · 끌어 옮기기)'),
-      G.kind === 'linear' ? sl('방향', () => G.ang, v => { G.ang = v; }, 0, 360, 1, '°') : null, sl('흐르기 (루프마다)', () => G.n, v => { G.n = Math.round(v); }, -6, 6, 1, '번'),
-      sl('너비', () => G.w, v => { G.w = v; }, 10, 700, 1, 'px'), sl('높이', () => G.h, v => { G.h = v; }, 10, 700, 1, 'px'), sl('둥근 모서리', () => G.r, v => { G.r = v; }, 0, 350, 1, 'px'),
-      note('그라데이션 위 층에서 ✂️ 를 켜면 그 층만 이 그라데이션 모양 안에 보여요. 반대로 이 층에 ✂️ 를 켜면 아래 그림에 색이 입혀져요.'))); }
   if (L.type === 'fx') fxMake(R, L);
   if (L.type !== 'fx') { const sc = L.scat;
     R.append(card('✨ 복제 · 산란', '같은 그림을 여러 자리에', sl('개수', () => sc.n, v => { sc.n = Math.round(v); }, 1, 60, 1, '개'),
