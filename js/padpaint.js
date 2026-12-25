@@ -368,7 +368,7 @@
         const K = window.ShapeKit; if (!K) { $('ppToolT').innerHTML = '💠 모양'; $('ppTools').innerHTML = ''; $('ppOpt').innerHTML = '<p class="pp-hint">💠 모양 엔진을 불러오지 못했어요</p>'; return; }
         $('ppToolT').innerHTML = '💠 모양 부품<em>누르면 차례 맨 끝에 쌓여요</em>';   // 🗂 서랍 = 다 펼쳐서 테두리로 묶기 (도련 12-20 '다 보였으면 · 그림 도구처럼') · 🔲 패턴 = 서랍 여섯
         $('ppTools').innerHTML = `<div class="pp-shsrc">${SHP_SRC.map(([k, ic, n, tone]) => `<button type="button" data-src="${k}" class="${tone}">${shpIc(ic, tone)}<b>${n}</b></button>`).join('')}</div>`   /* 🧺 재료 = 위 단추 셋 (도련 12-25 '소스와 기능을 구분') · 종류는 블록 안에서 */
-            + K.CATS.filter(([c]) => !SRC_CAT.includes(c)).map(([c, n, , tip]) => { const ps = Object.entries(K.P).filter(([k, p]) => p.cat === c && p.menu !== 0), tone = K.CTONE[c];   /* 🛠 기능 = 바꾸기 · 되풀이 → 🔲 칸 · 다르게 · 색 · 마무리 */
+            + K.CATS.filter(([c]) => !SRC_CAT.includes(c) && c !== '칸').map(([c, n, , tip]) => { const cs = c === '되풀이' ? ['되풀이', '칸'] : [c], ps = Object.entries(K.P).filter(([k, p]) => cs.includes(p.cat) && p.menu !== 0), tone = K.CTONE[c];   /* 🔁 되풀이 + 칸 = 서랍 하나 (도련 12-25 · 둘 다 반복) */   /* 🛠 기능 = 바꾸기 · 되풀이 → 🔲 칸 · 다르게 · 색 · 마무리 */
             if (!ps.length) return '';
             return `<div class="pp-shgrp ${tone}" title="${esc(tip)}"><b class="pp-shgt">${n}<em>${ps.length}</em></b><div class="pp-tools pp-shgi">${ps.map(([k, p]) => `<button type="button" data-shp="${k}" title="${esc(p.n + ' · ' + SHP_LV[p.lv])}">${shpIc(p.ic, tone)}<small>${esc(p.n)}</small></button>`).join('')}</div></div>`; }).join('');
         $('ppOpt').innerHTML = `<p class="pp-hint pp-shkey"><span><i class="y"></i>자리</span><span><i class="g"></i>크기</span><span><i class="b"></i>각도</span><span><i class="p"></i>그 밖</span><em>종이에서 색 점을 끌어요</em></p>`;   // 🗂 이 레이어의 모양 = 레이어 칸 (모양 레이어 줄 밑 · 도련 12-24 '레이어는 레이어 칸에서만') · 🔲 패턴 하나 = 레이어 줄 하나
@@ -607,7 +607,7 @@
         const K = window.ShapeKit, sh = s.sh, L = P.cur, T = sh.steps.find(t => t.on && K.P[t.t] && (K.P[t.t].tile || t.t === 'wallpaper') && t.t !== 'tring');
         if (!T) { say(sh.steps.some(t => t.on && ['tring', 'poisson', 'gridRep'].includes(t.t)) ? '🧩 동그랗게 · 고르게 뿌리기 · 몇 개만 은 되풀이 칸이 없어 한 칸이 없어요' : '🧩 칸 부품 (네모 · 육각 · 삼각 · 마름모 · 벽지) 이 있어야 한 칸이 생겨요', 2400); return; }
         if (sh.steps.some(t => t.on && K.P[t.t] && (K.P[t.t].cat === '다르게' || ['crnd', 'cgrad', 'cring'].includes(t.t) || (K.P[t.t].cat === '무늬' && K.P[t.t].prim)))) { say('🧩 칸마다 달라지는 부품 (다르게 · 무작위 색 · 무늬 원리) 이 있으면 이음새가 생겨요', 2600); return; }
-        if (sh.r) { say('🧩 돌린 패턴은 한 칸으로 못 잘라요 (돌리기 0°)', 2200); return; }
+        if (sh.r) { say('🧩 돌린 모양은 한 칸으로 못 잘라요 (돌리기 0°)', 2200); return; }
         const u = shpU(), v = T.v, R3 = Math.sqrt(3); let pw, ph;
         if (T.t === 'tsq') { const sk = v.sk || 0, nY = !sk ? 1 : Math.abs(1 / sk - Math.round(1 / sk)) < .01 ? Math.round(1 / sk) : 0; if (!nY) { say('🧩 줄마다 밀기는 0 · 0.5 · 0.25 … 일 때만 한 칸이 돼요', 2400); return; }
             const fit = (g, span) => v.fit === '종이에 딱 맞게' ? span / Math.max(1, Math.round(span / g)) : g; pw = fit(v.dx, P.W / u / shpSX(sh)); ph = fit(v.dy, P.H / u / shpSY(sh)) * nY; }
@@ -617,7 +617,7 @@
         const rep = (v.alt && v.alt !== '그대로' ? 2 : 1) * (sh.steps.some(t => t.on && t.t === 'calt') ? (sh.cols || [1]).length : 1), w = pw * u * shpSX(sh) * rep, h = ph * u * shpSY(sh) * rep;
         if (w > P.W || h > P.H || w < 2 || h < 2) { say('🧩 한 칸이 종이보다 커요 · 칸을 줄여 보세요', 2000); return; }
         const x0 = (P.W - w) / 2, y0 = (P.H - h) / 2, img = layerImg(L), c = mkCv(Math.round(w), Math.round(h)); c.getContext('2d').drawImage(img, x0, y0, w, h, 0, 0, c.width, c.height);   // 되풀이 한 벌 크기면 어디를 잘라도 이음새 없이 이어져요
-        c.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (L.name || '패턴') + ' 한 칸.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say(`🧩 한 칸 저장 (${c.width} × ${c.height})`, 1800); }, 'image/png'); }
+        c.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (L.name || '모양') + ' 한 칸.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say(`🧩 한 칸 저장 (${c.width} × ${c.height})`, 1800); }, 'image/png'); }
     function shpSnap(s, i) {                                                   // 🧲 자석 = 부품 가운데가 종이 가운데 · 다른 부품 가운데에 가까우면 톡 (도련 12-21 시안)
         P.snapG = null; const K = window.ShapeKit, sh = s.sh, st = sh.steps[i]; if (typeof st.v.x !== 'number' || typeof st.v.y !== 'number') return;
         const C = j => { const v = sh.steps[j].v; return shpToPx(sh, K.fwd(sh.steps, j, [v.x, v.y])); }, c = C(i), tol = 7 / Math.max(.05, scale()), TX = [P.W / 2, ...(P.gdOn ? gdOk().x : [])], TY = [P.H / 2, ...(P.gdOn ? gdOk().y : [])];
