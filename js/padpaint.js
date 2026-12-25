@@ -1900,6 +1900,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
                 + (d.tl || d.ctl || d.du || Object.keys(s.at).length ? `<label class="pp-sl pp-sfdu">⏱ 시간<input type="range" data-sfdu="${i}" min="0" max="2" step=".1" value="${s.du != null ? s.du : 2}"><b>${s.du != null ? s.du : 2}초</b></label>` : '')   /* ⏱ 이 부품 줄 시간 (도련 12-26 '부품마다 시간을 슬라이드로 · 0 ~ 2초') */
                 + (d.gr ? grdHtml(i, s, d.ctl) : '')   /* 🎨 막대 하나 = 색 · 진하기 (도련 12-26) */
                 + (d.ps || []).map(q => { const k = q[0], id = i + ':' + k, v = s.v[k];
+                    if (d.vis && d.vis[k] && !d.vis[k].includes(s.v[d.vk])) return '';   /* 고른 모양에 쓰는 값만 */
                     if (F.isCol(q)) return `<label class="pp-sfc">${q[1]}<input type="color" data-sfv="${id}" value="${v}"></label>`;
                     if (F.isCrv(q)) return `<div class="pp-sfr cv"><span class="pp-sfcvn">${q[1]}</span>${cvSvg(id, v)}</div>`;
                     if (F.isSel(q)) return `<div class="pp-sfsel"><span>${q[1]}</span>${q[3].map((n, j) => `<button type="button" data-sfs="${id}:${j}" class="${v === j ? 'on' : ''}">${n}</button>`).join('')}</div>`;
