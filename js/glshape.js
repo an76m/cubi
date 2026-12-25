@@ -262,7 +262,9 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.pc = 조각 색 
 /* 🧩 모양 = 재료 (💠 모양 · 🔲 무늬 블록) 하나하나가 따로 놓여요 (뒤에 쌓은 것이 위) · 바꾸기 · 칸 · 색 = 그때까지 놓인 재료 모두에
    🔗 섞기 블록 (도련 12-25 시안) = A ↔ B · 어디를 남길까 (전부 · 안에만 · 밖에만) · 👁 상대도 보이기 · 🫧 말랑 · 🎨 색이 만나는 곳 (또렷 · 부드럽게) → A 자리에 새 재료 (맨 위) · 상대 안 보이기 = B 가 빠져요 */
 const isMu = st => { const K = window.ShapeKit, p = K && K.P[st.t]; return !!(st.on && p && p.cat === '무늬' && st.v.c); };
-function items(g, sh) { const K = window.ShapeKit, L = [], used = new Set(); PCTX.c = ctxOf(sh);
+/* 🎲 조각마다 다르게 = 칸 안에서 (도련 12-25 · 다르게를 누르면 네모 칸이 먼저 생겨 밑에 놓여도 · 칸 번호를 아는 곳 = 칸 안쪽) : 칸 밑의 다르게 블록 = 그 칸 바로 위로 옮겨 셈 */
+function ordSteps(S) { const K = window.ShapeKit, o = []; S.forEach(st => { const p = K && K.P[st.t]; if (st.on && p && p.cat === '다르게') { let j = -1; for (let k = o.length - 1; k >= 0; k--) { const q = K.P[o[k].t]; if (o[k].on && q && q.tile) { j = k; break; } } if (j >= 0) { o.splice(j, 0, st); return; } } o.push(st); }); return o; }
+function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh = Object.assign({}, sh0, { steps: ordSteps(sh0.steps) }); PCTX.c = ctxOf(sh0);
   const FF = it => { if (!it.F) { it.F = chain(g, it.steps, { one: sh.one }); it.colf = g.colf; } return it.F; }, U = A => A.map(FF).filter(Boolean).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null);
   sh.steps.forEach((st, i) => { if (!st.on) return; const p = K && K.P[st.t]; if (!p) return;
     const SM = (a, b, k) => g.fn(`float a=${a}(p),b=${b}(p),h=max(${k}-abs(a-b),0.)/max(${k},1e-4);return min(a,b)-h*h*${k}*.25;`), PT = it => it.parts || [{ F: it.F, col: it.col }];   // 🫧 말랑 합 · 조각 색 (뒤 것이 위)
@@ -291,6 +293,7 @@ function shapeProg(g, sh, pre, out) { const L = items(g, sh); if (!L.length) ret
   const C = q => { let b = ''; L.forEach((it, i) => { const e = `e${q}_${i}`, c = `k${q}_${i}`; b += `float ${e}=${it.F}(q${q});vec3 ${c};`;
       if (it.parts) { const W = u(it.W || 6); b += `{float m=1e9;${it.parts.map((pt, j) => `float p${j}=${pt.F}(q${q});m=min(m,p${j});`).join('')}` + (it.mc === 'soft' ? `vec3 s=vec3(0);float ws=0.;${it.parts.map((pt, j) => `{float w=exp(-(p${j}-m)/${W});s+=${hex(pt.col)}*w;ws+=w;}`).join('')}${c}=s/ws;}`   // 부드럽게 = 가까운 색끼리 섞여요
         : `${c}=${hex(it.parts[0].col)};float pb=p0;${it.parts.slice(1).map((pt, j) => `if(p${j + 1}<=0.||(pb>0.&&p${j + 1}<pb)){pb=p${j + 1};${c}=${hex(pt.col)};}`).join('')}}`); }   // 또렷하게 = 뒤 것이 위 · 틈 = 가까운 색
+      else if (it.colf && sh.cols && sh.cols.length > 1 && it.col === sh.c) b += `{float ci=${it.colf}(q${q},${u(sh.cols.length)});${c}=${sh.cols.map((cc, j) => j < sh.cols.length - 1 ? `ci<${j}.5?${hex(cc)}:` : hex(cc)).join('')};}`;   // 🎨 칸마다 색 = 모양 색 부품에 (부품 색은 그대로 · 12-25)
       else b += `${c}=${hex(it.col)};`; });
     b += `vec3 c${q}=k${q}_0;float eb${q}=e${q}_0;` + L.slice(1).map((it, i) => `if(e${q}_${i + 1}<=0.||(eb${q}>0.&&e${q}_${i + 1}<eb${q})){eb${q}=e${q}_${i + 1};c${q}=k${q}_${i + 1};}`).join(''); return b; };   // 뒤에 놓인 것이 위 · 밖 = 가까운 것
   return shapeProg0(g, Object.assign({}, sh, { _F: all, _C: C }), pre, out); }
