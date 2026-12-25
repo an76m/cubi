@@ -53,7 +53,6 @@ function defFx() {
     cols: [{ p: 0, c: '#ffd1e1' }, { p: .5, c: '#ff7aa6' }, { p: 1, c: '#ffffff' }] };
 }
 const NEW = {
-  pixel(n = 16) { const L = baseLayer('pixel', '도트 그림'); L.px = { w: n, h: n, d: Array(n * n).fill('') }; return L; },
   vector() { const L = baseLayer('vector', '선 그림'); L.vec = { strokes: [], seq: true }; return L; },
   text() { const L = baseLayer('text', '글자'); L.txt = { s: '말랑', size: 72, font: 'round', c: '#ff7aa6', b: true }; return L; },
   image(src, w, h) { const L = baseLayer('image', '가져온 그림'); L.img = { src, w, h }; return L; },
@@ -235,7 +234,7 @@ function updCtl() {
 // ════════ 10. 아래 : 🎞 필름 띠 + 층 막대 ════════
 const TCOL = { morph: '#d6ecf7', pixel: '#f6c3d3', vector: '#dccff6', brush: '#f4c9dc', text: '#f8d6b8', image: '#c8e3f5', grad: '#f6e3ad', fx: '#c3e9dc' };
 const TSVG = { morph: ['morph', '#6fb8f2'], pixel: ['grid', '#f27aa0'], vector: ['pen', '#c9a8ff'], brush: ['brush', '#f4a7c0'], text: ['text', '#9fd8e6'], image: ['img', '#9fd0a0'], grad: ['grad', '#e0b0f0'], fx: ['spark', '#ffd27a'] };
-const ADDS = [['pixel', '도트', '칸 그림', '#fdeef3', '#e0789a'], ['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
+const ADDS = [['image', '가져오기', '내 그림', '#eef5ea', '#7aa86a'], ['morph', '모핑', '모양이 바뀌어요', '#e8f4fc', '#4f97c4'], ['fx', '알갱이', '반짝 · 눈', '#fff6df', '#d8a832']];
 function renderTimeline() {
   const F = $('#film'); F.innerHTML = ''; const D = S.P.dur;
   const strip = h('div', { class: 'strip', id: 'strip', title: '끌어서 시간 옮기기' }, h('canvas', { id: 'stripCv' }), h('div', { class: 'head', id: 'head' }));
@@ -355,12 +354,6 @@ function pickImage(cb) { imgCb = cb; $('#fImg').value = ''; $('#fImg').click(); 
 function readImage(file, cb) {
   const fr2 = new FileReader(); fr2.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 280 / Math.max(im.naturalWidth || 200, im.naturalHeight || 200)); cb(NEW.image(fr2.result, Math.round((im.naturalWidth || 200) * s), Math.round((im.naturalHeight || 200) * s))); }; im.src = fr2.result; }; fr2.readAsDataURL(file);
 }
-function toPixel(L, n, keepS) {   // 🖼 → 👾 가져온 그림을 그림 칸으로 (칸 하나하나 고칠 수 있게)
-  const im = imgOf(L); if (!im.complete || !im.naturalWidth) { im.addEventListener('load', () => toPixel(L, n, keepS), { once: true }); return; } const ratio = L.img.h / L.img.w, w = n, hh = Math.max(1, Math.round(n * ratio)), c = document.createElement('canvas'); c.width = w; c.height = hh;
-  const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, hh); const d = x.getImageData(0, 0, w, hh).data, px = [];
-  for (let i = 0; i < w * hh; i++) px.push(d[i * 4 + 3] > 110 ? rgb2hex(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) : '');
-  L.type = 'pixel'; L.px = { w, h: hh, d: px }; L.s = keepS != null ? keepS : Math.round(L.s * L.img.w / 160); delete L.img; L.name = L.name.replace('가져온 그림', '도트 그림'); commit(); renderAll();
-}
 
 // ════════ 12. 오른쪽 칸 (고른 층 + 지금 단계) ════════
 function renderPanel() {
@@ -413,12 +406,6 @@ function pixEditor(G, onAny, px = 300) {
 
 // ── 🧸 ① 그리기 ──
 function makePanel(R, L) {
-  if (L.type === 'pixel') {   // 🎨 도트 = 모션에서 바로 칸을 칠해요 (도련 12-18 복원 · 이름 = 도트)
-    const G = L.px; R.append(card('🎨 도트 그리기', '오른쪽 단추 = 지우개', ...pixTools(G, bump), pixEditor(G, bump),
-      h('h3', {}, '칸 수'), seg([[8, '8×8'], [16, '16×16'], [32, '32×32'], [64, '64×64']], () => G.w, v => { resample(G, v); }),
-      note('칸 수를 바꿔도 그린 그림은 그대로 늘리거나 줄여요.'),
-      h('button', { class: 'big soft', onclick: () => pickImage(N => { const s0 = L.s; L.img = N.img; L.type = 'image'; toPixel(L, G.w, s0); }) }, '🖼 그림을 가져와 이 칸에 도트로')));
-  }
   if (L.type === 'vector') { const ST = L.vec.strokes, g = Math.max(0, ...ST.map(q => q.g || 0)), tgt = () => S.lineAll ? ST : ST.filter(q => (q.g || 0) === g), f0 = tgt()[0] || {}, each = fn => tgt().forEach(fn);   // 🎨 선 꾸미기 = 색 · 굵기 · 닫기 · 칠 (그리기는 그림판 · 도련 12-17)
     R.append(card('✍️ 선 꾸미기', '그림판 곡선 그대로', seg([[false, '마지막 선'], [true, '모든 선']], () => !!S.lineAll, v => { S.lineAll = v; }),
       h('div', { class: 'pal' }, ...PAL.map(c => { const i = h('i', { class: f0.c === c ? 'on' : '', title: c, style: `background:${c}` }); i.onclick = () => { each(q => { q.c = c; }); commit(); dirty(); renderPanel(); }; return i; }), colr(() => f0.c || '#e2457b', v => each(q => { q.c = v; }))),
