@@ -689,3 +689,19 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-grd [data-gs] { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 4px; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #6b4a5a; cursor: grab; }
 .pp-grd [data-gs].on { box-shadow: 0 0 0 2.5px #e0457f; }
 .pp-grdl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #9a7a86; margin-top: 1px; }
+/* 🎨 화면 꾸미기 (도련 12-26) : 창 배치 = #tbWs 에 ly-l · ly-w · ly-a · 색 = th-mint · th-lav · th-night (css/pptheme.css = 도구/pptheme.py 가 만들어요) */
+.pp-uipop { position: fixed; z-index: 60; width: 460px; box-sizing: border-box; background: #fff; border: 2px solid var(--pa-ln, #f3c6d6); border-radius: 18px; padding: 14px 16px; box-shadow: 4px 4px 0 #e9ddf8; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #5a3d4e; }
+.pp-uipop > b { font-size: 14px; font-weight: 900; }
+.pp-uily, .pp-uith { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pp-uipop button { display: flex; flex-direction: column; align-items: center; gap: 5px; border: 2px solid #f1d3dd; background: #fff; border-radius: 12px; padding: 7px 4px; font: inherit; font-size: 12.5px; font-weight: 800; color: #5a3d4e; cursor: pointer; }
+.pp-uipop button.on { border-color: #ee86ac; background: #fff3f7; }
+.pp-uily i { display: grid; gap: 3px; width: 86px; height: 48px; padding: 4px; box-sizing: border-box; border: 1.5px solid #f1d3dd; border-radius: 8px; background: #fff; }
+.pp-uily s { background: #f6c5d7; border-radius: 3px; } .pp-uily s.p { background: #fff3f7; }
+.pp-uith i { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1px #e7d6de; }
+#tbWs.tb-paint.ly-l .shm-body { grid-template-columns: var(--pp-rw, 290px) minmax(0, 1fr) var(--pp-lw, 262px); }
+#tbWs.tb-paint.ly-l #tbWsR { order: 1; } #tbWs.tb-paint.ly-l #tbWsC { order: 2; } #tbWs.tb-paint.ly-l #tbWsL { order: 3; }
+#tbWs.tb-paint.ly-w .shm-body { grid-template-columns: minmax(0, 1fr) var(--pp-lw, 262px) var(--pp-rw, 290px); }
+#tbWs.tb-paint.ly-w #tbWsC { order: 1; } #tbWs.tb-paint.ly-w #tbWsL { order: 2; } #tbWs.tb-paint.ly-w #tbWsR { order: 3; }
+#tbWs.tb-paint.ly-a .shm-body { grid-template-columns: var(--pp-lw, 262px) var(--pp-rw, 290px) minmax(0, 1fr); }
+#tbWs.tb-paint.ly-a #tbWsL { order: 1; } #tbWs.tb-paint.ly-a #tbWsR { order: 2; } #tbWs.tb-paint.ly-a #tbWsC { order: 3; }
+#tbWs.tb-paint.ly-l .pp-rsz, #tbWs.tb-paint.ly-w .pp-rsz, #tbWs.tb-paint.ly-a .pp-rsz { display: none; }
