@@ -292,10 +292,13 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
       N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu };
       [A, ...(!vis ? Bs : [])].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (st.t === 'blend') { const A = L.find(it => it.id === st.v.a), B = L.find(it => it.id === st.v.b); if (!A || !B || A.mu || B.mu) return; const fa = FF(A), fb = FF(B); if (!fa || !fb) return;   // 🔀 색 섞기 = A → B 사이 장 (모양 · 색이 조금씩)
-      const n = Math.max(1, Math.min(30, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), M = [], va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
-      for (let k = 1; k <= n; k++) { const t = k / (n + 1); M.push({ id: 'bl' + i + '_' + k, steps: [], F: g.fn(`vec2 d=vec2(${g.u(dx)},${g.u(dy)});return mix(${fa}(p-d*${g.u(t)}),${fb}(p+d*${g.u(1 - t)}),${g.u(t)});`), col: '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * t).toString(16).padStart(2, '0')).join('') }); }
-      if (L.indexOf(A) > L.indexOf(B)) M.reverse();   /* 그리는 차례 = 아래 모양에 가까운 장부터 위 모양 쪽으로 */
-      L.splice(at, 0, ...M); return; }
+      const n = Math.max(1, Math.min(20, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), M = [], va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
+      /* 🔁 사이 장 = 반복문 하나 (도련 12-26 '예시보기 때 버벅') · 장 수 · 자리 · 색은 값 (U) 이라 바꿔도 셰이더를 다시 안 만들어요 · 그리는 차례 = 아래 모양에 가까운 장부터 */
+      const rv = L.indexOf(A) > L.indexOf(B), N = g.u(n), D = `vec2(${g.u(dx)},${g.u(dy)})`, T = rv ? `float(N+1-k)/float(N+1)` : `float(k)/float(N+1)`;
+      const F = g.fn(`int N=int(${N});float m=1e9;for(int k=1;k<=20;k++){if(k>N)break;float t=float(k)/float(N+1);m=min(m,mix(${fa}(p-${D}*t),${fb}(p+${D}*(1.-t)),t));}return m;`);
+      const C = (e, c, q) => `float ${e}=1e9;vec3 ${c}=vec3(0);{int N=int(${N});for(int k=1;k<=20;k++){if(k>N)break;float t=${T};float ek=mix(${fa}(${q}-${D}*t),${fb}(${q}+${D}*(1.-t)),t);if(ek<=0.||(${e}>0.&&ek<${e})){${e}=ek;${c}=mix(vec3(${g.u(ca[0] / 255)},${g.u(ca[1] / 255)},${g.u(ca[2] / 255)}),vec3(${g.u(cb[0] / 255)},${g.u(cb[1] / 255)},${g.u(cb[2] / 255)}),t);}}}`;
+      const mid = '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * .5).toString(16).padStart(2, '0')).join('');
+      L.splice(at, 0, { id: 'bl' + i, steps: [], F, col: mid, bl: { F, C } }); return; }
     if (st.t === 'soft') { if (used.has(st)) return; const S = L.filter(it => !it.mu); if (S.length < 2) return;   // 🫧 섞기 없이 말랑 = 위 모양 모두 한 덩어리 (도련 12-25 '사용자는 그냥 쓸 뿐')
       const N = blobOf(S[S.length - 1], S, g.u(Math.max(0, st.v.k || 0)), st.v.mc, S[0].id); S.forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (p.meta) return;
@@ -308,7 +311,7 @@ function shapeProg(g, sh, pre, out) { const L = items(g, sh); if (!L.length) ret
   if (L.length === 1 && !L[0].parts && !(L[0].a < 1) && !L[0].gr) { g.colf = L[0].colf; return shapeProg0(g, Object.assign({}, sh, { _F: L[0].F, c: L[0].col }), pre, out); }   // 재료 하나 = 예전 그대로 (그라데이션 · 펄 · 색 차례)
   const u = g.u, hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
   const all = L.map(it => it.F).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null);
-  const C = q => { let b = ''; L.forEach((it, i) => { const e = `e${q}_${i}`, c = `k${q}_${i}`; b += `float ${e}=${it.F}(q${q});vec3 ${c};`;
+  const C = q => { let b = ''; L.forEach((it, i) => { const e = `e${q}_${i}`, c = `k${q}_${i}`; if (it.bl && it.bl.F === it.F) { b += it.bl.C(e, c, `q${q}`); return; } b += `float ${e}=${it.F}(q${q});vec3 ${c};`;   // 🔁 색 섞기 = 장마다 거리 · 색을 한 번에
       if (it.parts) { const W = u(it.W || 6); b += `{float m=1e9;${it.parts.map((pt, j) => `float p${j}=${pt.F}(q${q});m=min(m,p${j});`).join('')}` + (it.mc === 'soft' ? `vec3 s=vec3(0);float ws=0.;${it.parts.map((pt, j) => `{float w=exp(-(p${j}-m)/${W});s+=${hex(pt.col)}*w;ws+=w;}`).join('')}${c}=s/ws;}`   // 부드럽게 = 가까운 색끼리 섞여요
         : `${c}=${hex(it.parts[0].col)};float pb=p0;${it.parts.slice(1).map((pt, j) => `if(p${j + 1}<=0.||(pb>0.&&p${j + 1}<pb)){pb=p${j + 1};${c}=${hex(pt.col)};}`).join('')}}`); }   // 또렷하게 = 뒤 것이 위 · 틈 = 가까운 색
       else if (it.colf && sh.cols && sh.cols.length > 1 && it.col === sh.c) b += `{float ci=${it.colf}(q${q},${u(sh.cols.length)});${c}=${sh.cols.map((cc, j) => j < sh.cols.length - 1 ? `ci<${j}.5?${hex(cc)}:` : hex(cc)).join('')};}`;   // 🎨 칸마다 색 = 모양 색 부품에 (부품 색은 그대로 · 12-25)
