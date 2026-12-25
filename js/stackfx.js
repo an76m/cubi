@@ -32,9 +32,6 @@ const D = {
   flip: { g: 2, n: '위아래 뒤집기', ic: '🔃', t: 'mod', d: '가로줄 하나를 거울삼아 위아래를 뒤집어요', ps: [['h', '거울 높이', .5, 0, 1, .005]], c: V => `return W(vec2(s.x,2.*${V('h')}-s.y));` },
   shift: { g: 2, n: '옮기기', ic: '↔️', t: 'mod', d: '층을 옮겨요', ps: [['x', '가로', 0, -.5, .5, .005], ['y', '세로', 0, -.5, .5, .005]], c: V => `return W(s-vec2(${V('x')},${V('y')}));` },
   grow: { g: 2, n: '키우기', ic: '🔍', t: 'mod', d: '그림 가운데를 기준으로', ps: [['k', '크기', 1, .3, 3, .01]], c: V => `return W(SC+(s-SC)/${V('k')});` },
-  grad: { g: 3, n: '색 띠', ic: '🌈', t: 'mod', d: '진하기를 세 가지 색 띠로 (옅은 곳 → 진한 곳)', ps: [['a', '옅은 곳 색', '#c81400'], ['b', '가운데 색', '#ff7a00'], ['c', '진한 곳 색', '#ffe680'], ['o', '밝은 쪽으로', 0, -.5, .5, .01]], c: V => `vec4 w=W(s);float t=clamp(w.a*Slu(w)+${V('o')},0.,1.);vec3 c=t<.5?mix(${V('a')},${V('b')},t*2.):mix(${V('b')},${V('c')},t*2.-1.);return vec4(c*w.a,w.a);` },
-  tint: { g: 3, n: '색 입히기', ic: '🖍', t: 'mod', d: '밝기는 두고 한 색으로 물들여요', ps: [['c', '색', '#9fd4ff'], ['k', '세기', .6, 0, 1, .01]], c: V => `vec4 w=W(s);vec3 c=w.rgb/max(w.a,1e-4);c=mix(c,${V('c')}*(.35+.9*Slu(w)),${V('k')});return vec4(c*w.a,w.a);` },
-  opac: { g: 3, n: '진하기', ic: '🌫', t: 'mod', d: '층을 옅게', ps: [['k', '진하기', .7, 0, 1, .01]], c: V => `return W(s)*${V('k')};` },
   blur: { g: 4, n: '흐림', ic: '💧', t: 'mod', r: 9, d: '둘레를 같이 읽어 뿌옇게', ps: [['r', '세기', .01, 0, .05, .001]], c: V => `vec4 m=vec4(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)m+=W(s+vec2(float(i),float(j))*${V('r')});return m/9.;` },
   bigblur: { g: 4, n: '크게 흐리기', ic: '🌫️', t: 'mod', r: 17, d: '넓게 뿌옇게 번져요 (색을 입혀 뒤에 깔면 빛 번짐 · 그림자)', ps: [['r', '넓이', .03, 0, .15, .001]], c: V => `vec4 m=W(s)*2.;for(int i=0;i<8;i++){vec2 u=vec2(cos(float(i)*.7854),sin(float(i)*.7854))*${V('r')};m+=W(s+u*.5)+W(s+u);}return m/18.;` },
   emboss: { g: 4, n: '볼록 새김', ic: '🪨', t: 'mod', r: 3, d: '왼쪽 위에서 빛을 비춘 듯 볼록하게', ps: [['k', '세기', .6, 0, 2, .01]], c: V => `vec4 a=W(s-vec2(.004)),b=W(s+vec2(.004)),w=W(s);float e=(Slu(a)*a.a-Slu(b)*b.a)*${V('k')}*2.;return vec4(clamp(w.rgb+e*w.a,0.,1.),w.a);` },
@@ -94,11 +91,8 @@ const D = {
   shine: { g: 4, n: '금속 반사결', ic: '🥄', t: 'mod', d: '볼록한 겉면에 주변이 비친 줄무늬 (움직임 = 결이 흘러요)', ps: [['k', '볼록함', 4, 0, 8, .01], ['o', '흐르기', 0, 0, 6.283, .01], ['m', '세기', .7, 0, 1, .01]], c: V => `vec4 w=W(s);vec3 n=Snn(s,${V('k')});float e=env(vec3(n.x,n.y+(s.y-SC.y)*2.7,n.z),${V('o')});vec3 g=mix(vec3(.12,.14,.22),vec3(.8,.86,.95),smoothstep(.1,.75,e))+smoothstep(.8,1.,e)*.5;return vec4(mix(w.rgb,min(g,1.)*w.a,${V('m')}),w.a);` },
   rays: { g: 4, n: '빛줄기', ic: '🌟', t: 'mod', r: 12, d: '한 점에서 퍼지는 빛살 (층을 그 점 쪽으로 끌어요)', ps: [['x', '빛 자리 가로', .5, -.5, 1.5, .005], ['y', '빛 자리 세로', -.1, -.8, 1.5, .005], ['l', '길이', .4, 0, 1, .01]], c: V => `vec2 c=vec2(${V('x')},${V('y')});vec4 m=vec4(0.);for(int i=0;i<12;i++){float f=float(i)/11.;m+=W(mix(s,c,f*${V('l')}))*(1.-f);}return m/6.5;` },
   wob: { g: 7, n: '일렁이기', ic: '🌊', t: 'mod', tm: 1, d: '물속처럼 여기저기 일렁여요', ps: [['a', '세기', .006, 0, .04, .0005], ['f', '촘촘', 20, 2, 80, .5], ['n', '한 바퀴에 몇 번', 1, 1, 4, 1]], c: V => `float t=P2*T*floor(${V('n')});return W(s+vec2(sin(s.y*${V('f')}+t),cos(s.x*${V('f')}+t))*${V('a')});` },
-  ctl: { g: 3, n: '색 타임라인', ic: '🎨', t: 'mod', ctl: 1, d: '막대 하나 = 시간 · 아래 칸 = 색 · 위 칸 = 진하기', ps: [], c: (V, s) => { 
-    const nc = s.gc.length, na = s.ga.length; let o = `vec4 w=W(s);vec3 c=w.rgb/max(w.a,1e-4);float u=${V('_u')};`;
-    o += '{vec3 g=' + V('gc0') + ';'; for (let j = 1; j < nc; j++) o += `g=mix(g,${V('gc' + j)},clamp((u-${V('gp' + (j - 1))})/max(${V('gp' + j)}-${V('gp' + (j - 1))},1e-4),0.,1.));`;
-    o += '{float g2=' + V('aa0') + ';'; for (let j = 1; j < na; j++) o += `g2=mix(g2,${V('aa' + j)},clamp((u-${V('ap' + (j - 1))})/max(${V('ap' + j)}-${V('ap' + (j - 1))},1e-4),0.,1.));`;
-    return o + 'c=mix(c,g,clamp(g2/100.,0.,1.));}}return vec4(c*w.a,w.a);'; } },
+  grad: { g: 3, n: '색 띠', ic: '🌈', t: 'mod', gr: 1, d: '그림의 옅은 곳 → 진한 곳을 막대 색으로 · 위 칸 = 진하기 (불꽃 · 금박)', ps: [], c: (V, s) => grC(V, s, 'clamp(w.a*Slu(w),0.,.9999)') },
+  ctl: { g: 3, n: '색 타임라인', ic: '🎨', t: 'mod', ctl: 1, gr: 1, d: '막대 하나 = 시간 · 아래 칸 = 색 · 위 칸 = 진하기', ps: [], c: (V, s) => grC(V, s, V('_u')) },
   outl: { g: 4, n: '테두리', ic: '🖍', t: 'mod', r: 13, d: '그림 둘레에 테두리', ps: [['w', '두께', .01, .001, .06, .001], ['c', '색', '#ffffff']], c: V => `vec4 w=W(s);float m=0.;for(int i=0;i<12;i++){float a=P2*float(i)/12.;m=max(m,W(s+vec2(cos(a),sin(a))*${V('w')}).a);}vec4 o=vec4(${V('c')}*m,m);return w+o*(1.-w.a);` },
   shad: { g: 4, n: '그림자', ic: '🌑', t: 'mod', r: 10, d: '그림 뒤에 그림자', ps: [['x', '가로', .015, -.1, .1, .001], ['y', '세로', .02, -.1, .1, .001], ['b', '흐림', .01, 0, .06, .001], ['k', '진하기', .5, 0, 1, .01], ['c', '색', '#5a3a4a']], c: V => `vec2 o=vec2(${V('x')},${V('y')});float a=W(s-o).a;for(int i=0;i<8;i++){float t=P2*float(i)/8.;a+=W(s-o+vec2(cos(t),sin(t))*${V('b')}).a;}a/=9.;vec4 sh=vec4(${V('c')}*a,a)*${V('k')};vec4 w=W(s);return w+sh*(1.-w.a);` },
   glw: { g: 4, n: '빛남', ic: '🌟', t: 'mod', r: 13, d: '그림 둘레가 은은하게 빛나요', ps: [['w', '크기', .02, .002, .1, .001], ['k', '세기', 1, 0, 2, .01], ['c', '빛 색', '#ffd6ea']], c: V => `float a=0.;for(int j=1;j<=2;j++)for(int i=0;i<6;i++){float t=P2*(float(i)+float(j)*.5)/6.;a+=W(s+vec2(cos(t),sin(t))*${V('w')}*float(j)/2.).a;}a=clamp(a/12.*${V('k')},0.,1.);vec4 g=vec4(${V('c')}*a,a);vec4 w=W(s);return w+g*(1.-w.a);` },
@@ -129,8 +123,13 @@ vec4 Sad(vec4 R,vec4 W,float a){W*=a;return vec4(min(R.rgb+W.rgb,1.),max(R.a,W.a
 vec4 Sat(vec4 R,vec4 W,float a){W*=a*R.a;return W+R*(1.-W.a);}vec4 Srp(vec4 R,vec4 W,float a){return mix(R,W,a);}vec4 Sli(vec4 R,vec4 W,float a){W*=a;return vec4(max(R.rgb,W.rgb),max(R.a,W.a));}vec4 Sol(vec4 R,vec4 W,float a){vec3 r=R.rgb/max(R.a,1e-4),w=W.rgb/max(W.a,1e-4),o=mix(2.*r*w,1.-2.*(1.-r)*(1.-w),step(.5,r));return vec4(mix(R.rgb,o*R.a,W.a*a),R.a);}vec4 Ser(vec4 R,vec4 W,float a){return R*(1.-W.a*a);}
 `;
 /* ---- 새 단계 · 받은 값 고치기 ---- */
+function grC(V, s, U) {   /* 🎨 막대 칸 셰이더 (색 띠 = 진하기 자리 · 색 타임라인 = 시간 자리) · 진하기 = 색이 덮는 정도 */
+    const nc = s.gc.length, na = s.ga.length; let o = `vec4 w=W(s);vec3 c=w.rgb/max(w.a,1e-4);float u=${U};`;
+    o += '{vec3 g=' + V('gc0') + ';'; for (let j = 1; j < nc; j++) o += `g=mix(g,${V('gc' + j)},clamp((u-${V('gp' + (j - 1))})/max(${V('gp' + j)}-${V('gp' + (j - 1))},1e-4),0.,1.));`;
+    o += '{float g2=' + V('aa0') + ';'; for (let j = 1; j < na; j++) o += `g2=mix(g2,${V('aa' + j)},clamp((u-${V('ap' + (j - 1))})/max(${V('ap' + j)}-${V('ap' + (j - 1))},1e-4),0.,1.));`;
+    return o + 'c=mix(c,g,clamp(g2/100.,0.,1.));}}return vec4(c*w.a,w.a);'; }
 const GMX = 6;   /* 🎨 막대 칸 (색 · 진하기) 많아야 */
-function mk(t) { const d = D[t]; if (!d) return null; const s = { t, on: true, v: {}, at: {} }; (d.ps || []).forEach(q => { s.v[q[0]] = isCrv(q) ? q[2].cv.slice() : isTrk(q) ? null : q[2]; }); if (d.ctl) { s.gc = [[0, '#ff5c8a'], [1, '#4f8cff']]; s.ga = [[0, 100], [1, 100]]; } return s; }
+function mk(t) { const d = D[t]; if (!d) return null; const s = { t, on: true, v: {}, at: {} }; (d.ps || []).forEach(q => { s.v[q[0]] = isCrv(q) ? q[2].cv.slice() : isTrk(q) ? null : q[2]; }); if (d.gr) { s.gc = d.ctl ? [[0, '#ff5c8a'], [1, '#4f8cff']] : [[0, '#c81400'], [.5, '#ff7a00'], [1, '#ffe680']]; s.ga = [[0, 100], [1, 100]]; } return s; }
 const num = (v, a, b, dv) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : dv; };
 function clean(st) {
   const L = Array.isArray(st && st.L) ? st.L : []; const out = { v: 1, L: [] };
@@ -147,7 +146,7 @@ function clean(st) {
     if (typeof x.uid === 'string' && /^[a-z0-9]{1,12}$/.test(x.uid)) s.uid = x.uid; if (d.rs && typeof x.ref === 'string' && /^[a-z0-9]{1,12}$/.test(x.ref)) s.ref = x.ref;   // 🔗 단계 이름표 · 고른 층 (글자 · 숫자만)
     if (x.du != null) { const u = Math.round(num(x.du, 0, 2, 2) * 10) / 10; if (u < 2) s.du = u; }   // ⏱ 이 부품 줄 시간 (0 = 멈춤 · ~ 2초 · 그 뒤 = 그대로)
     if (d.pth && Array.isArray(x.pp)) s.pp = x.pp.slice(0, 30).filter(Array.isArray).map(p => [num(p[0], -3, 3, .5), num(p[1], -3, 3, .5)]);   // ✏️ 고치는 점
-    if (d.ctl) { const gc = Array.isArray(x.gc) ? x.gc.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), /^#[0-9a-f]{6}$/i.test(c[1]) ? c[1].toLowerCase() : '#ff8fb8']) : [], ga = Array.isArray(x.ga) ? x.ga.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), Math.round(num(c[1], 0, 100, 100))]) : [];
+    if (d.gr) { const gc = Array.isArray(x.gc) ? x.gc.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), /^#[0-9a-f]{6}$/i.test(c[1]) ? c[1].toLowerCase() : '#ff8fb8']) : [], ga = Array.isArray(x.ga) ? x.ga.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), Math.round(num(c[1], 0, 100, 100))]) : [];
       if (gc.length >= 2) s.gc = gc.sort((a, b) => a[0] - b[0]); if (ga.length >= 2) s.ga = ga.sort((a, b) => a[0] - b[0]); }   // 🎨 막대 = 색 칸 · 진하기 칸 (2 ~ 6개 · 자리 0 ~ 1)
     out.L.push(s); });
   if (st && st.upto != null) { const u = Math.round(+st.upto); if (u >= 0 && u < out.L.length) out.upto = u; }
@@ -157,7 +156,7 @@ function clean(st) {
 }
 /* ---- 엮기 : 모양 (sig) 이 같으면 한 번만 · 값 = NP 칸 (차례대로) ---- */
 const gv = (s, q) => q.get ? q.get(s) : s.v[q[0]];   /* 값 읽기 (🎨 막대 칸 = get) */
-const psOf = s => { const d = D[s.t], P2 = d.ps || []; if (!d.ctl) return P2; const X = [], g = (k, v) => { const q = [k, '', v, 0, 100]; q.get = () => v; X.push(q); };
+const psOf = s => { const d = D[s.t], P2 = d.ps || []; if (!d.gr) return P2; const X = [], g = (k, v) => { const q = [k, '', v, 0, 100]; q.get = () => v; X.push(q); };
   (s.gc || []).forEach((c, j) => { g('gp' + j, c[0]); g('gc' + j, c[1]); }); (s.ga || []).forEach((c, j) => { g('ap' + j, c[0]); g('aa' + j, c[1]); }); return P2.concat(X); };   /* 🎨 색 타임라인 = 막대 칸 (자리 · 색 · 진하기) */
 const hasCv = s => !!(D[s.t].ctl || D[s.t].du) || psOf(s).some(q => (isTrk(q) && gv(s, q)) || (s.at[q[0]] && !isTrk(q)));   /* 줄이 있는 부품 = ⏱ 시간 칸 하나 */
 function slots(st, cb) { let n = 0; const take = k => { const i = n; n += k; return i; };
@@ -183,7 +182,7 @@ function build(st) {
   const total = C[out]; if (total > HEAVY) throw new Error('너무 무거워요 (번지기 · 빛 번짐 · 흐림 · 빛줄기 · 칸 쓰기를 줄여 주세요)');
   return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total };
 }
-const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, D[s.t].ctl ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
+const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, D[s.t].gr ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
 const npv = st => { const a = new Float32Array(256), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du != null ? s.du : 2; return; } const v = gv(s, q);
   if (k === 'c') { const n = parseInt(v.slice(1), 16); a[i] = (n >> 16 & 255) / 255; a[i + 1] = (n >> 8 & 255) / 255; a[i + 2] = (n & 255) / 255; return; }
   if (k === 'v') { a[i] = v; return; } if (k === 'crv') { v.forEach((x, j) => { a[i + j] = x; }); return; } const A = k === 'trk' ? v : k === 'cv' ? s.at[q[0]].v : null; if (A) for (let j = 0; j < GS; j++) a[i + j] = (A[j * 2] + A[j * 2 + 1]) / 2; }); return a; };
