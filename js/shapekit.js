@@ -824,7 +824,7 @@ const patData = {
   penrose: v => penroseTiles(v.a, Math.max(CTX.x1 - CTX.x0, CTX.y1 - CTX.y0) * .8, v.seed).C   // 마름모 가운데 [x, y, 종류] (칸마다 색)
 };
 /* ◆ 모양 막대 값 움직이기 (도련 12-25 '꽃 피기 3번') : 블록 st.ak = { 값 이름: { ks: [[때 0 ~ 1, 값, 오는 길 0 ~ 6 (KEN)], …] 2 ~ 6개 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 */
-const AKMAX = 6, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+const AKMAX = 12, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
 function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
   p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.ks) || typeof q[2] !== 'number') return; const ks = x.ks.slice(0, AKMAX).filter(Array.isArray).map(z => [akNum(z[0], 0, 1, 0), akNum(z[1], q[2], q[3], q[2]), Math.round(akNum(z[2], 0, 6, 0))]).sort((m, n) => m[0] - n[0]); if (ks.length >= 2) o[k] = { ks }; });
   return Object.keys(o).length ? o : null; }
