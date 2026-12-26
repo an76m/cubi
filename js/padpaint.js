@@ -330,7 +330,7 @@
         if (st && p && p.prim && st === first) return { n: '모양 색', g: () => sh.c, s: c => { sh.c = c; P.shpCol = c; if (sh.cols) sh.cols[0] = c; } };
         return null; }
     let shpColH = 0;
-    function shpColSet(c, live) { const s0 = shpCur(), T = s0 && shpColT(s0.sh); if (!T || !/^#[0-9a-f]{6}$/i.test(c)) return; if (!shpColH) histVec(P.cur); clearTimeout(shpColH); shpColH = setTimeout(() => { shpColH = 0; }, 600); T.s(c.toLowerCase()); if (cbSt() && P.cbF && P.cbF.sel) cbDo(() => { (P.many.length > 1 ? P.many : [P.sel]).forEach(q => { if (q.fill) q.fill = c.toLowerCase(); if (q.stroke) q.stroke = c.toLowerCase(); }); }, 2); shpRegen(false); if (!live) paintProps(); }   // 〰 곡선 블록 = 고른 선 색도 같이
+    function shpColSet(c, live) { const s0 = shpCur(), T = s0 && shpColT(s0.sh); if (!T || !/^#[0-9a-f]{6}$/i.test(c)) return; if (!shpColH) histVec(P.cur); clearTimeout(shpColH); shpColH = setTimeout(() => { shpColH = 0; }, 600); T.s(c.toLowerCase()); shpRegen(false); if (!live) paintProps(); }   // 〰 곡선 블록 = 고른 선은 그대로 · 칠하기 · 선 '바꾸기' 를 눌러야 그 색 (도련 12-26 '선과 내부색을 다르게')
     function blkCol(sh) { const T = shpColT(sh); if (!T) return ''; const c = String(T.g() || '').toLowerCase(), my = myCols().filter(q => !COL_BASE.includes(q));   /* 🎨 블록 안 색 줄 = 기본 색 · ⭐ 내 색 · 🎨 마음대로 · ⭐ 넣기 */
         return `<div class="pp-shsub">🎨 ${T.n}</div><div class="pp-shcol">${COL_BASE.concat(my).map(q => `<i data-bc="${q}" class="${q === c ? 'on' : ''}" style="background:${q}"></i>`).join('')}<label class="pp-colx" title="🎨 마음대로"><input type="color" data-bcx value="${/^#[0-9a-f]{6}$/.test(c) ? c : '#ff8fc2'}"><span>🎨</span></label>${/^#[0-9a-f]{6}$/.test(c) && !myCols().includes(c) ? `<b class="pp-myadd" data-myadd="${c}" title="⭐ 내 색에 넣기">⭐</b>` : ''}</div>`; }
     function blkUI(st, sh) {                                                  // 🧩 블록 안 = 그 블록 일 (도련 12-25 '블록 안에 있어야 블록에 적용된 걸 알아요') : 🎨 모양 색 · 색 차례 · 무늬 색 · ✨ 꾸미기
@@ -2263,7 +2263,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (e.type !== 'click') return;
         const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
         if (ds.vg) { histVec(L); if (ds.vg === 'on') shapeAct('grad'); else if (s.grad) s.grad.c2 = P.color; L.dirtyV = true; }
-        if (ds.vf || ds.vs || ds.vd || ds.vc) { histVec(L); if (ds.vf) s.fill = ds.vf === 'none' ? null : P.color; if (ds.vs) { s.stroke = ds.vs === 'none' ? null : P.color; if (s.stroke && !s.sw) s.sw = P.vsw || 4; } if (ds.vd) s.dash = !s.dash; if (ds.vc) s.cap = ds.vc; L.dirtyV = true; }
+        if (ds.vf || ds.vs || ds.vd || ds.vc) { histVec(L); const s0c = cbSt() && shpCur(), T0 = s0c && shpColT(s0c.sh), CC = (T0 && T0.g()) || P.color; if (ds.vf) s.fill = ds.vf === 'none' ? null : CC; if (ds.vs) { s.stroke = ds.vs === 'none' ? null : CC; if (s.stroke && !s.sw) s.sw = P.vsw || 4; } if (ds.vd) s.dash = !s.dash; if (ds.vc) s.cap = ds.vc; L.dirtyV = true; }
         if (ds.bl) { histSt(); L.blend = ds.bl; }
         if (ds.clip) { histSt(); L.clip = !L.clip; say(L.clip ? '📎 바로 아래 레이어 그림 안에만 보여요' : '📎 클리핑 끔'); }
         if (ds.cut) { P.cut = Object.assign({ on: false, w: 12, c: '#ffffff' }, P.cut); P.cut.on = !P.cut.on; cutSoon(); }
