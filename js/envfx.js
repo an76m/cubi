@@ -107,9 +107,15 @@ in vec2 a;uniform vec4 V;out vec2 v;void main(){v=V.xy+vec2(a.x*.5+.5,.5-a.y*.5)
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hold.f); gl.activeTexture(gl.TEXTURE0); gl.uniform4f(u.B, B[0], B[1], B[2], B[3]); gl.uniform1f(u.LB, Math.log2(src.width / B[2] / 1.6)); gl.uniform1f(u.K, Math.min(1, e.a / 75)); gl.uniform1f(u.T, K.mv && e.mv ? o.t || 0 : .2); if (K.np && u.NP) gl.uniform4fv(u.NP, K.np(o.st));
         gl.uniform4f(u.V, (o.vr[0] - cx) / q, (o.vr[1] - cy) / q, o.vr[2] / q, o.vr[3] / q); const p = o.page; if (p) gl.uniform4f(u.PG, (p[0] - cx) / q, (p[1] - cy) / q, (p[0] + p[2] - cx) / q, (p[1] + p[3] - cy) / q); else gl.uniform4f(u.PG, -1e5, -1e5, 1e5, 1e5);
     }
+    const COPY = { fs: `#version 300 es
+precision highp float;uniform sampler2D T;in vec2 v;out vec4 o;void main(){o=texture(T,v);}` };
     /* g = 다른 판 (없으면 공용) · o.at0 = [x, y] 그 판 안 자리 (왼쪽 아래부터 · 크기는 안 바꿔요) */
     function run(src, o, g) {
         const K = kind(o); if (!K || bad || !src.width) return null; if (!g) { if (!G) { try { G = make(); } catch (e) { console.warn('🪞 필터 webgl', e); } if (!G) { bad = true; return null; } } g = G; }
+        if (K.mo) {   // 🎬 모션 부품이 든 필터 = 여러 번 나눠 그려요 (js/stackmo.js) · 판 (다이어리) 이 있으면 그 자리에 옮겨 붙여요
+            const W = Math.max(1, Math.round(o.W)), H = Math.max(1, Math.round(o.H)), c = K.mo(src, Object.assign({}, o, { t: K.mv && o.mv !== false ? o.t || 0 : .2 }), W, H); if (!c || g === G) return c; const gl = g.gl, cv = g.cv, R = prog(g, 4999, 0, COPY), a = o.at0;
+            if (!a && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; } gl.useProgram(R.p); gl.activeTexture(gl.TEXTURE0); if (!g.txm) g.txm = tex(gl); gl.bindTexture(gl.TEXTURE_2D, g.txm); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+            gl.uniform4f(R.u.V, 0, 0, 1, 1); gl.viewport(a ? a[0] : 0, a ? a[1] : 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); return gl.isContextLost() ? null : cv; }
         const { gl, cv } = g, W = Math.max(1, Math.round(o.W)), H = Math.max(1, Math.round(o.H)); if (Math.max(W, H, src.width, src.height) > g.max) return null; let R; try { R = prog(g, K.k, o.sc && !K.gl ? 1 : 0, K); } catch (e) { console.warn('🪞 필터 셰이더', e); return null; } const u = R.u; gl.useProgram(R.p);
         let hold = g; if (o.keep) {                                                          // 그림마다 한 번만 올려요 (여러 장이 돌아가며 움직일 때)
             hold = g.tx.get(src); if (hold) gl.bindTexture(gl.TEXTURE_2D, hold.x); else { hold = { x: tex(gl) }; up(gl, src); g.tx.set(src, hold); }
