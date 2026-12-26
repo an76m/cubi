@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
-const BAKE = new Set(['graph', 'spiral', 'lissa', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
+const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
 const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', ...BAKE]);
 const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
@@ -48,7 +48,7 @@ float fbS(vec2 p,float s,float o){float a=.5,t=0.,w=0.;for(int i=0;i<6;i++){if(f
 float TX(sampler2D t,vec4 b,vec2 p){vec2 q=clamp(p,b.xy,b.zw);return texture(t,(q-b.xy)/(b.zw-b.xy)).r+length(p-q);}
 `;
 /* 🧵 선분 부품 = 어떻게 놓는지 (shapekit fn 과 같게) : [옮기기 rot 돌려서 · pos 옮기기만 · none 그대로, 빼는 두께] */
-const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], curve: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
+const SEGT = { graph: ['rot', v => v.t / 2], spiral: ['rot', 0], lissa: ['pos', v => v.t / 2], bezier: ['none', 0], curve: ['none', 0], fourier: ['rot', v => v.k === '선' ? v.t / 2 : 0], lame: ['rot', 0], lsys: ['rot', 0], spiro: ['pos', v => v.t / 2], walk: ['pos', 0], box: ['none', 0], arc: ['pos', 0], maze: ['none', v => v.t / 2] };
 const SEGC = new Map();
 function segData(st) { const K = window.ShapeKit, key = JSON.stringify([st.t, st.v, st.c || 0]); if (SEGC.has(key)) return SEGC.get(key); let o = null;
   try { if (st.c) setCtx(st.c); const L = K.segsOf ? K.segsOf(st.t, st.v) : [], one = L.length === 1, mg = !one && st.t === 'curve' && L.length && L.every(q => q.closed === L[0].closed); if (one || mg) { const S = one ? simp(L[0].S, L[0].closed) : [].concat(...L.map(q => simp(q.S, q.closed))), n = S.length;   // 〰 곡선 블록 = 길 여럿을 한 장에 (선끼리 · 면끼리 · 면 = 짝홀)
@@ -317,7 +317,8 @@ function shapeProg(g, sh, pre, out) { const L = items(g, sh); if (!L.length) ret
       else if (it.colf && sh.cols && sh.cols.length > 1 && it.col === sh.c) b += `{float ci=${it.colf}(q${q},${u(sh.cols.length)});${c}=${sh.cols.map((cc, j) => j < sh.cols.length - 1 ? `ci<${j}.5?${hex(cc)}:` : hex(cc)).join('')};}`;   // 🎨 칸마다 색 = 모양 색 부품에 (부품 색은 그대로 · 12-25)
       else if (it.gr) { const G = it.gr, dx = G.p1[0] - G.p0[0], dy = G.p1[1] - G.p0[1], dd = Math.max(1e-4, dx * dx + dy * dy); b += `${c}=mix(${hex(it.col)},${hex(G.c2)},clamp(dot(q${q}-vec2(${u(G.p0[0])},${u(G.p0[1])}),vec2(${u(dx)},${u(dy)}))/${u(dd)},0.,1.));`; }   // 🌈 곡선 블록 길 그라데이션
       else b += `${c}=${hex(it.col)};`; });
-    b += `vec3 c${q}=k${q}_0;float eb${q}=e${q}_0,a${q}=${u(L[0].a == null ? 1 : L[0].a)};` + L.slice(1).map((it, i) => `if(e${q}_${i + 1}<=0.||(eb${q}>0.&&e${q}_${i + 1}<eb${q})){eb${q}=e${q}_${i + 1};c${q}=k${q}_${i + 1};a${q}=${u(it.a == null ? 1 : it.a)};}`).join(''); return b; };   // a = 투명도 (〰 곡선 블록)   // 뒤에 놓인 것이 위 · 밖 = 가까운 것
+    const gm = it => (it.parts ? it.parts.every(pt => pt.col === sh.c) : (!it.gr && !it.bl && it.col === sh.c)) ? '1.' : '0.';   /* 🌈 그라데이션 = 모양 색 재료에만 (흰 글자처럼 따로 색 준 재료는 그 색 그대로 · 도련 12-26) */
+    b += `vec3 c${q}=k${q}_0;float eb${q}=e${q}_0,a${q}=${u(L[0].a == null ? 1 : L[0].a)},gm${q}=${gm(L[0])};` + L.slice(1).map((it, i) => `if(e${q}_${i + 1}<=0.||(eb${q}>0.&&e${q}_${i + 1}<eb${q})){eb${q}=e${q}_${i + 1};c${q}=k${q}_${i + 1};a${q}=${u(it.a == null ? 1 : it.a)};gm${q}=${gm(it)};}`).join(''); return b; };   // a = 투명도 (〰 곡선 블록)   // 뒤에 놓인 것이 위 · 밖 = 가까운 것
   return shapeProg0(g, Object.assign({}, sh, { _F: all, _C: C }), pre, out); }
 function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
   PCTX.c = ctxOf(sh); const u = g.u, K = window.ShapeKit, pcs = !sh._F && K && K.pcs ? K.pcs(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
@@ -334,6 +335,7 @@ function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색�
   if (gr && gr.k === 'lin') { const A = gr.a, B = gr.b; col = `gl(q${pre},vec2(${u(A[0])},${u(A[1])}),vec2(${u(B[0])},${u(B[1])}),${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'rad') { const Rr = Math.max(gr.r, (gr.fr || 0) + 1); col = `gr(q${pre},vec2(${u(gr.c[0])},${u(gr.c[1])}),${u(Rr)},vec2(${u(gr.f[0])},${u(gr.f[1])}),${u(Math.min(gr.fr || 0, gr.r * .9))},${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'free') { const pts = gr.pts.slice(0, 8); const W = pts.map(o => `iw((q${pre}-vec2(${u(o.p[0])},${u(o.p[1])}))*m${pre})`); col = `(${pts.map((o, i) => `${hex(o.c)}*${W[i]}`).join('+')})/(${W.join('+')})`; }
+  if (gr && sh._C) col = `mix(c${pre},${col},gm${pre})`;
   if (cf) { b += `WS=0.;float d${pre}=${F}(q${pre})*m${pre};float ci${pre}=${cf}(q${pre},${sh.cols.length}.);`;   // 🎨 칸마다 색 (패턴 색 차례)
     col = sh.cols.map((c2, i) => [c2, i]).reduceRight((e, [c2, i]) => e ? `(ci${pre}<${i}.5?${hex(c2)}:${e})` : hex(c2), ''); }
   else if (!sh._C && (sh.pg || sh.ps)) {   // ✨ 펄 = 칠을 알갱이로 (그림판 grPearlCv 와 같은 셈 · 픽셀마다 조금 비껴 집고 두 색 중 하나를 확률로 · 흰 반짝이)
