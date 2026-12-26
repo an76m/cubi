@@ -782,7 +782,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); w.classList.remove('moving'); };
             document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
         }, true); }
-        $('ppFlS').onclick = e => { const f = e.target.closest('[data-fx]'); if (f) { flAct(f.dataset.fx); return; } const b = e.target.closest('[data-s]'); if (!b) return; if (isShp() && cbSt()) { cbDo(() => shapeAct(b.dataset.s), 2); paintFloats(); return; } shapeAct(b.dataset.s); };   // 〰 곡선 블록 = 그 블록 선에
+        $('ppFlS').onclick = e => { const f = e.target.closest('[data-fx]'); if (f) flAct(f.dataset.fx); };   // 📋 붙인 그림 조절만 (고른 선 팝업 = 지움 · 도련 12-26)
     }
     /* 🗂 자리표 (도련 12-24 '모양 · 패턴 · 모션 칸을 ⚡ 로 · 옛 것은 격리') = 위 막대에 보이는 칸은 이 표뿐이에요
        [모드, 이름, 설명] · 격리한 기능 (💠 모양 · 🔲 패턴 · 🧩 CSS · 🌀 SVG = 자바스크립트로 그리던 것) 은 ../격리/ 폴더 · 되살리기 = 폴더에서 꺼내고 여기 한 줄 (격리 폴더 메모) */
@@ -1481,39 +1481,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         if (P.mode === 'px' && P.fl) { const b = P.fl.box, q = toScr({ x: b.x + P.fl.dx + b.w / 2, y: b.y + P.fl.dy }); fs.hidden = false;
             fs.innerHTML = FLGRIP + `<button data-fx="small">－ 작게</button><button data-fx="big">＋ 크게</button><button data-fx="rl">⟲</button><button data-fx="rr">⟳</button><button data-fx="fx">↔ 뒤집기</button><button data-fx="fy">↕ 뒤집기</button><button data-fx="kl">◁ 기울이기</button><button data-fx="kr">기울이기 ▷</button><button data-fx="ok">✔ 붙이기</button>`;
             { const qb = toScr({ x: 0, y: b.y + P.fl.dy + b.h }), host = fs.offsetParent, hh = host ? host.clientHeight : innerHeight, fh = fs.offsetHeight || 80, below = qb.y + 22; flPlace(fs, q.x, below + fh <= hh - 4 ? below : Math.max(4, q.y - fh - 52)); } return; }   // ⬇ 그림 아래에 (위는 🕹 조절 틀 모서리 · 쇠사슬 · 12-20)
-        const s = P.sel, V = P.mode === 'vec' && s && P.cur && P.cur.shapes && P.cur.shapes.includes(s) && !P.pen;
-        fs.hidden = !(V && ['select', 'paint'].includes(P.tool));
-        if (!fs.hidden) { const M = P.many.length > 1, b = M ? P.many.map(bbox).reduce((u, v) => ({ x: Math.min(u.x, v.x), y: Math.min(u.y, v.y), w: Math.max(u.x + u.w, v.x + v.w) - Math.min(u.x, v.x), h: 0 })) : bbox(s), q = toScr({ x: b.x + b.w / 2, y: b.y });
-            fs.innerHTML = FLGRIP + (M ? `<button data-s="bunion">⊕ 합치기</button><button data-s="bsub">⊖ 빼기 (위에서 아래)</button><button data-s="bint">⊗ 겹친 곳만</button><button data-s="group">📦 그룹</button><br><button data-s="al">⇤</button><button data-s="ac">⇹</button><button data-s="ar">⇥</button><button data-s="at">⤒</button><button data-s="am">⇳</button><button data-s="ab">⤓</button><button data-s="dh">↔ 같은 간격</button><button data-s="dv">↕ 같은 간격</button><button data-s="mdone">✔ 고르기 끝</button>`
-                : `<button data-s="fill">🎨 칠</button><button data-s="stroke">✏️ 선</button><button data-s="grad">🌈 그라데이션</button><button data-s="front">⤴ 앞으로</button><button data-s="dup">⧉ 복사</button><button data-s="del">🗑</button><br><button data-s="more" class="${P.addSel ? 'on' : ''}">➕ 더 고르기</button><button data-s="center">⊙ 종이 가운데</button>${s.k === 'group' ? '<button data-s="ungroup">📤 풀기</button>' : ''}`);
-            { const qb = toScr({ x: b.x + b.w / 2, y: b.y + (M ? P.many.map(bbox).reduce((m, v) => Math.max(m, v.y + v.h), -1e9) - b.y : b.h) }), host = fs.offsetParent, hh = host ? host.clientHeight : innerHeight, fh = fs.offsetHeight || 80, below = qb.y + 22;   // ⬇ 모양 아래에 (도련 11-20 : 위에 두면 🔄 돌리기 손잡이를 가려요) · 아래 칸이 모자라면 위로
-              flPlace(fs, q.x, below + fh <= hh - 4 ? below : Math.max(4, q.y - fh - 40)); } }
+        fs.hidden = true;   /* ✒️ 고른 선 팝업 = 지움 (도련 12-26 '오른쪽 메뉴와 겹치고 가려요') */
     }
-    function shapeAct(a) {
+    function shapeAct(a) {   // 🗑 Delete 키 · 🌈 그라데이션 켜기 (고른 선 팝업은 지웠어요)
         const L = P.cur, s = P.sel; if (!s || !L) return;
-        if (a === 'more') { P.addSel = !P.addSel; say(P.addSel ? '➕ 같이 고를 모양을 눌러요 (Shift + 누르기도 돼요)' : '더 고르기 끔'); paintFloats(); return; }
-        if (a === 'mdone') { P.many = [s]; P.addSel = false; renderAll(); paintFloats(); return; }
         histVec(L);
-        const M = P.many.length > 1 ? L.shapes.filter(q => P.many.includes(q)) : null;   // 쌓인 차례 (아래 → 위)
-        if (M && ['bunion', 'bsub', 'bint', 'group'].includes(a)) {           // ⊕ ⊖ ⊗ 📦 = 한 모양으로 (풀면 그대로 돌아와요)
-            const top = Math.max(...M.map(q => L.shapes.indexOf(q))), base = a === 'bsub' ? M[0] : M[M.length - 1], items = a === 'bsub' ? M : (a === 'bint' ? M : M);
-            const g = Object.assign(V0(), { k: 'group', bop: a === 'bunion' ? 'union' : a === 'bsub' ? 'sub' : a === 'bint' ? 'int' : 'none', items: items.map(clone), fill: base.fill || P.color, grad: base.grad || null, stroke: null, op: 1 });
-            L.shapes = L.shapes.filter((q, i) => !M.includes(q) || i === top).map(q => q === L.shapes[top] ? g : q); P.sel = g; P.many = [g];
-            say(a === 'bsub' ? '⊖ 맨 아래 모양에서 위 모양들을 뺐어요' : a === 'bint' ? '⊗ 모두 겹친 곳만 남겼어요' : a === 'group' ? '📦 그룹으로 묶었어요' : '⊕ 하나로 합쳤어요');
-        }
-        if (M && /^(a[lcrtmb]|d[hv])$/.test(a)) {                              // 정렬 · 같은 간격
-            const B = M.map(bbox), X0 = Math.min(...B.map(b => b.x)), Y0 = Math.min(...B.map(b => b.y)), X1 = Math.max(...B.map(b => b.x + b.w)), Y1 = Math.max(...B.map(b => b.y + b.h));
-            M.forEach((q, i) => { const b = B[i]; if (a === 'al') moveShape(q, X0 - b.x, 0); if (a === 'ar') moveShape(q, X1 - b.x - b.w, 0); if (a === 'ac') moveShape(q, (X0 + X1) / 2 - b.x - b.w / 2, 0); if (a === 'at') moveShape(q, 0, Y0 - b.y); if (a === 'ab') moveShape(q, 0, Y1 - b.y - b.h); if (a === 'am') moveShape(q, 0, (Y0 + Y1) / 2 - b.y - b.h / 2); });
-            if (a === 'dh' || a === 'dv') { const H = a === 'dh', o = M.map((q, i) => ({ q, b: B[i] })).sort((u, v) => H ? u.b.x - v.b.x : u.b.y - v.b.y), c0 = H ? o[0].b.x + o[0].b.w / 2 : o[0].b.y + o[0].b.h / 2, c1 = H ? o[o.length - 1].b.x + o[o.length - 1].b.w / 2 : o[o.length - 1].b.y + o[o.length - 1].b.h / 2;
-                o.forEach((e, i) => { const t = c0 + (c1 - c0) * i / (o.length - 1), c = H ? e.b.x + e.b.w / 2 : e.b.y + e.b.h / 2; moveShape(e.q, H ? t - c : 0, H ? 0 : t - c); }); }
-        }
-        if (a === 'ungroup' && s.k === 'group') { const i = L.shapes.indexOf(s); L.shapes.splice(i, 1, ...s.items); P.many = s.items.slice(); P.sel = s.items[s.items.length - 1]; say('📤 풀었어요'); }
-        if (a === 'center') { const b = bbox(s); moveShape(s, P.W / 2 - b.x - b.w / 2, P.H / 2 - b.y - b.h / 2); }
         if (a === 'grad') { if (s.grad) s.grad = null; else { if (!s.fill) s.fill = P.color; s.grad = { c2: P.recent.find(c => c !== s.fill) || '#ffffff', ang: 90 }; say('🌈 오른쪽 칸에서 끝 색 · 방향을 바꿔요'); } }
-        if (a === 'fill') s.fill = s.fill === P.color ? null : P.color;
-        if (a === 'stroke') { if (s.stroke === P.color) s.stroke = null; else s.stroke = P.color; if (!s.sw) s.sw = P.vsw || 4; }
-        if (a === 'front') { const i = L.shapes.indexOf(s); if (i < L.shapes.length - 1) { L.shapes.splice(i, 1); L.shapes.splice(i + 1, 0, s); } }
-        if (a === 'dup') { const c = clone(s); c.id = uid++; moveShape(c, 18, 18); L.shapes.push(c); P.sel = c; P.many = [c]; }
         if (a === 'del') { const D = P.many.length > 1 ? P.many : [s]; L.shapes = L.shapes.filter(x => !D.includes(x)); P.sel = null; P.many = []; }
         L.dirtyV = true; P.dirty = true; renderAll(); paintFloats(); paintProps();
     }

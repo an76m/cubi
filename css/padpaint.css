@@ -612,7 +612,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-lyset .r > div { display: flex; flex-wrap: wrap; gap: 4px; }
 /* ↕ 끌어서 순서 (12-24) : 잡은 것 = 흐리게 · 손을 따라오는 블록 · 놓을 자리 = 분홍 줄 */
 .pp-dsrc { opacity: .35; border-style: dashed !important; }
-.pp-dgh { position: fixed; z-index: 9999; pointer-events: none; opacity: .88; box-shadow: 0 10px 26px rgba(194, 69, 122, .28); transform: translate(22px, -50%) rotate(-1.2deg); max-height: 76px; overflow: hidden; background: #fff; border-radius: 14px; margin: 0 !important; }
+.pp-dgh { position: fixed; z-index: 9999; pointer-events: none; opacity: .88; box-shadow: 0 10px 26px rgba(194, 69, 122, .28); transform: translate(22px, -50%); max-height: 76px; overflow: hidden; background: #fff; border-radius: 14px; margin: 0 !important; }
 .pp-dline { position: fixed; z-index: 9998; height: 4px; border-radius: 3px; background: #ee4f8b; pointer-events: none; box-shadow: 0 0 0 2px #fff; }
 .pp-dline::before, .pp-dline::after { content: ''; position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ee4f8b; }
 .pp-dline::before { left: -5px; } .pp-dline::after { right: -5px; }
