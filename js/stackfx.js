@@ -18,6 +18,7 @@ const GO = [0, 1, 2, 7, 3, 4, 6];   /* 왼쪽 묶음 차례 (🎬 움직임 = �
 const pA = s => (s.pt && s.pt.length === 33 ? s.pt : Array.from({ length: 33 }, () => [0, 0])).map(p => `vec2(${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)})`).join(','), p0 = s => `vec2(${(s.p0 ? +s.p0[0] : .5).toFixed(4)},${(s.p0 ? +s.p0[1] : .42).toFixed(4)})`;   /* ✏️ 길 33점 (처음 = 0) · p0 = 길 처음 자리 (칸 s) */
 function pathC(V, s, k) { const A = pA(s);   /* ✏️ 길 33점 위 = 한 바퀴 동안 처음 → 끝 (갔다 오기 = 끝에서 돌아와요) */
   return `const vec2 A[33]=vec2[33](${A});float u=${V('_u')};${k ? 'u=1.-abs(1.-2.*u);' : ''}float f=u*32.;int j=min(int(f),31);vec2 z=s-mix(A[j],A[j+1],f-float(j));${+V('o') ? 'vec2 d0=A[1]-A[0],d1=A[j+1]-A[j];z=SC+rot(z-SC,atan(d1.y,d1.x)-atan(d0.y,d0.x));' : ''}return W(z);`; }
+const SPR = [["하트",[[8,["#ff7aa6","#ffc2d6","#ffffff"],".aa..aa.abbaabbaabcbbbbaabbbbbba.abbbba...abba.....aa..........."]]],["거품",[[8,["#ffffff"],"..aaa....a...a..a.....a.a.....a.a.....a..a...a....aaa..........."]]],["반짝",[[8,["#ffffff","#ffe27a"],"...a.......a......aba...aabbbaa...aba......a.......a............"]]],["눈송이",[[8,["#ffffff"],"...a.....a.a.a....aaa...aaaaaaa...aaa....a.a.a.....a............"]]],["동그라미",[[8,["#ffffff"],"..........aaa....aaaaa...aaaaa...aaaaa....aaa..................."]]],["꽃잎",[[8,["#ffb3cb","#ffffff","#ff7aa6"],"..aa.....aaaa...aabaaa...aaaaac...aaaac....aac......c..........."],[8,["#ffb3cb","#ffffff","#ff7aa6"],"...........aa.....abaa...aaaac....aac......c...................."]]],["십자",[[8,["#ffe27a"],"...a.......a.......a....aaaaaaa....a.......a.......a............"]]],["젤리 하트",[[8,["#ff7aa6","#ffc2d6","#ffffff"],".aa..aa.abbaabbaabcbbbbaabbbbbba.abbbba...abba.....aa..........."]]],["곰돌이",[[16,["#6b3a4a","#e0a878","#ff9bb9","#fbe3c6"],".................aaa........aaa.abbba......abbbaabcbbaaaaaabbcba.abbbbbbbbbbbba..abbbbbbbbbbbba.abbbbbbbbbbbbbbaabbbabbbbbbabbbaabbbabbbbbbabbbaabbbbbddddbbbbbaabccbddaaddbccbaabbbbbddddbbbbba.abbbbbbbbbbbba...abbbbbbbbbba.....aaaaaaaaaa..................."]]]];   /* 🎆 알갱이 무리 도트 그림 (모션 효과공방 예시 그대로 · 이름 · [폭, 색 모음, 칸 글자]) */
 const D = {
   solid: { g: 0, n: '단색', ic: '🟪', t: 'src', d: '온통 한 색', ps: [['c', '색', '#ff8fb8']], c: V => `return vec4(${V('c')},1.);` },
   spark: { g: 0, n: '반짝이 점', ic: '✦', t: 'src', tm: 1, d: '여기저기 반짝 (시간에 따라 깜박)', ps: [['z', '촘촘', 24, 5, 60, 1], ['n', '많이', .2, 0, 1, .01]], c: V => `vec2 g=floor(s*${V('z')}),f=fract(s*${V('z')})-.5;float h=h1(g);float on=step(1.-${V('n')},h)*(.5+.5*sin(ph*2.+h*40.));float st=max(smoothstep(.07,0.,abs(f.x))*smoothstep(.45,0.,abs(f.y)),smoothstep(.07,0.,abs(f.y))*smoothstep(.45,0.,abs(f.x)));return vec4(on*max(st,smoothstep(.18,0.,length(f))));` },
@@ -44,9 +45,9 @@ const D = {
     c: (V, s) => { const w = +V('w'), m = +V('m'), e = +V('e'), fly = e === 4;   /* 🎆 사는 동안 크기 · 진하기 · 색 = 보기 좋은 값으로 고정 (도련 12-26 '알아서 정리') */
       const area = ['vec2 E=vec2(0.);', `vec2 E=vec2((h5*2.-1.)*${V('z')},0.);`, `vec2 E=vec2(cos(h6*P2),sin(h6*P2))*sqrt(h5)*${V('z')};`, `vec2 E=SC+(vec2(h5,h6)-.5)*.6-vec2(${V('x')},${V('y')});if(Sim(SC+(vec2(h5,h6)-.5)*.6).a<.5)continue;`, 'vec2 E=vec2(0.);'][e];
       const shape = [`float M=smoothstep(1.,.6,length(f));`, `float an=atan(f.x,-f.y),sk=cos(floor(.5+an/1.25664)*1.25664-an);float M=smoothstep(1.,.8,length(f)*(.62+.38*pow(1.-sk,.6)*3.2)*.95);`, `vec2 hf=vec2(f.x,-f.y)*1.25+vec2(0.,.15);float hq=dot(hf,hf)-1.;float M=smoothstep(.06,-.06,hq*hq*hq-hf.x*hf.x*hf.y*hf.y*hf.y);`, `float M=smoothstep(1.,.85,max(abs(f.x),abs(f.y)));`, `float FN=floor(${V('fr')});vec4 K=SgpN(f*.5,${+V('fm') ? 'floor(h3*FN*.999)' : `mod(floor(a*FN*floor(${V('fc')})),FN)`},FN);`, `float lf=length(f);float M=smoothstep(1.,.82,lf)*(.25+.75*smoothstep(.6,.86,lf))+smoothstep(.3,.1,length(f-vec2(-.35,-.35)))*.8;`][w];
-      const DU = V('_D'), EA = `(${V('ea')}*.5)`;
+      const DU = V('_D'), EA = `(${V('ea')}*.5)`, LU = '(SEC*.5)';   /* 옛 시간 칸 (1 = 2초) · TT = 지금 시간 (그 칸으로) */
       return (fly ? `const vec2 A[33]=vec2[33](${pA(s)});` : '') + `float N=floor(${V('n')});vec4 o=vec4(0.);for(int i=0;i<60;i++){float I=float(i);if(I>=N)break;float h=h1(vec2(I,3.1)),h3=h1(vec2(I,8.7)),h4=h1(vec2(I,5.3)),h5=h1(vec2(I,1.9)),h6=h1(vec2(I,6.4));`
-        + (m ? `float bt=${EA}+h*.04,ag=T-bt;` : `float bt=${EA}+(I+h*.7)/N*${DU},ag=T-bt;if(ag<0.&&${EA}<.001&&${DU}>.999)ag+=1.;`) + `float Lf=${V('l')};if(ag<0.||ag>Lf)continue;float a=ag/Lf;`
+        + (m ? `float bt=${EA}+h*.04,ag=T*${LU}-bt;` : `float bt=${EA}+(I+h*.7)/N*${DU},ag=T*${LU}-bt;if(ag<0.&&${EA}<.001&&${DU}>${LU}-.001)ag+=${LU};`) + `float Lf=${V('l')};if(ag<0.||ag>Lf)continue;float a=ag/Lf;`
         + `vec2 O=vec2(${V('x')},${V('y')});` + (fly ? `{float pu=clamp((bt-${EA})/max(${DU},1e-3),0.,1.),pf=pu*32.;int pj=min(int(pf),31);O=${p0(s)}+mix(A[pj],A[pj+1],pf-float(pj));}` : '') + area
         + `float dr=radians(${V('a')}+(h3-.5)*${V('p')});vec2 dv=vec2(cos(dr),sin(dr));float sp=${V('v')}*(.6+.8*h4),dk=max(${V('dg')},1e-3)*4.,dd=(1.-exp(-dk*ag))/dk;`
         + `vec2 p=O+E+dv*sp*dd+vec2(${V('gx')},${V('gy')})*.5*ag*ag;p+=vec2(-dv.y,dv.x)*${V('j')}*.03*sin(ag*30.+h*40.);p=O+rot(p-O,${V('sw')}*ag*6.);`
@@ -55,6 +56,40 @@ const D = {
         + `vec2 f=rot(s-p,${V('sp')}*ag*P2*(h-.5)*2.)/R;` + shape
         + (w === 4 ? `K.rgb=mix(K.rgb,col*K.a,${V('ti')});vec4 C=K*al;` : `vec2 tv=vl*${V('tl')}*.15;float tq=clamp(dot(s-p,-tv)/max(dot(tv,tv),1e-8),0.,1.);M=max(M,smoothstep(1.,.5,length(s-p+tv*tq)/(R*(1.-tq*.7)))*step(1e-5,${V('tl')}));vec4 C=vec4(col,1.)*M*al;`)
         + `o=C+o*(1.-C.a);}return o;`; } },
+  swarm: { g: 0, n: '알갱이 무리', ic: '🎆', t: 'src', tm: 1, pth: 1, du: 1, d: '도트 알갱이가 하나하나 제 길로 (모션 알갱이 무리 그대로 · 시간만 알면 늘 같은 모습) · 눈 · 꽃잎 · 하트 펑 · 반짝 꼬리 · ✏️ 종이에 그은 길로 나오거나 날아가요', vk: 'e', vis: { z: [1, 2, 3, 4, 5], fw: [7] },
+    adv: ['ot', 'ti', 'gx', 'dg', 'sw', 'j', 'jf', 'sp', 'q', 'tw', 'fl', 'tl', 'fw', 'fc', 't0', 't1', 'cs', 'ca', 'cd'], hide: ['x', 'y'],
+    ps: [['w', '알갱이', 0, SPR.map(q => q[0])], ['e', '나오는 곳', 0, ['점', '선', '원', '고리', '네모', '하트', '✏️ 길 따라 나오기', '〰 길 따라 날기']], ['z', '나오는 곳 크기', 60, 0, 400, 1],
+      ['n', '1초에 몇 개', 10, 0, 60, .5], ['b', '한 번에 펑', 0, 0, 40, 1], ['l', '수명 (초)', 1.2, .1, 6, .05], ['v', '빠르기', 60, 0, 400, 1], ['a', '방향 (도)', -90, -180, 180, 1], ['p', '퍼짐 (도)', 30, 0, 360, 1], ['gy', '떨어짐', 0, -300, 300, 1], ['r', '크기', 1, .2, 6, .05],
+      ['c', '처음 색', '#ffd1e1'], ['c1', '가운데 색', '#ff7aa6'], ['c2', '끝 색', '#ffffff'],
+      ['ot', '바깥으로', 0, ['끔', '켬']], ['ti', '색 입히기', 1, ['끔', '켬']], ['gx', '바람', 0, -300, 300, 1], ['dg', '느려지기', 0, 0, 5, .05], ['sw', '소용돌이', 0, -360, 360, 1], ['j', '흔들림', 0, 0, 60, .5], ['jf', '흔들림 빠르기', 1, .1, 6, .1], ['sp', '돌기', 0, 0, 720, 1],
+      ['q', '제각각', 40, 0, 100, 1], ['tw', '반짝', 0, 0, 100, 1], ['fl', '눕히기', 1, .1, 1, .01], ['tl', '꼬리', 0, 0, 1, .01], ['fw', '길 폭', 24, 0, 200, 1], ['fc', '칸 넘기기', 1, 1, 8, 1], ['t0', '나오기 시작 (초)', 0, 0, 4, .05], ['t1', '나오기 끝 (초)', 4, 0, 4, .05],
+      ['cs', '크기 (사는 동안)', { cv: [1, 1, 1, 1, 1, 1, 1, 1, 1] }], ['ca', '진하기 (사는 동안)', { cv: [0, 1, 1, 1, 1, 1, 1, .6, 0] }], ['cd', '얼마나 갔나', { cv: [0, .125, .25, .375, .5, .625, .75, .875, 1] }],
+      ['x', '가로', 256, -300, 812, 1], ['y', '세로', 256, -300, 812, 1]],
+    c: (V, s) => { const w = +V('w'), e = +V('e'), ti = +V('ti'), F = SPR[w] ? SPR[w][1] : SPR[0][1], gw = F[0][0], gh = F[0][2].length / gw, NF = F.length, fly = e === 7, mvo = e === 6;
+      const cell = F.map(([fw, pal, st]) => '{' + [...st].map((ch, i) => { const k = 'abcdefghijklmnop'.indexOf(ch); if (k < 0) return ''; const n = parseInt(pal[k].slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return `if(ci==${i})K=vec4(${r.toFixed(3)},${g.toFixed(3)},${b.toFixed(3)},1.);`; }).join('') + '}');
+      const look = NF > 1 ? cell.map((c, i) => `if(fi==${i})${c}`).join('') : cell[0];
+      const area = ['vec2 E=vec2(0.);', 'vec2 E=vec2((r2*2.-1.)*Z,0.);', 'float rr=Z*sqrt(r2);vec2 E=vec2(cos(an),sin(an))*rr;', 'vec2 E=vec2(cos(an),sin(an))*Z;', 'vec2 E=(vec2(r2,r3)*2.-1.)*Z;', 'vec2 E=vec2(16.*pow(sin(an),3.)/16.,-(13.*cos(an)-5.*cos(2.*an)-2.*cos(3.*an)-cos(4.*an))/16.-.2)*Z;', 'vec2 E=vec2(0.);', 'vec2 E=(vec2(r2,r3)*2.-1.)*Z;'][e];
+      return `float MP=B.z*SK/512.;vec2 ST=SC+(B.xy+B.zw*.5)*SK;` + (fly || mvo ? `const vec2 A[33]=vec2[33](${pA(s)});` : '') + `float D=max(${V('_D')}*2.,.05),t=T*SEC,t0=${V('t0')},t1=min(${V('t1')},D),rt=${V('n')},rnd=${V('q')}/100.,Lf=${V('l')},Z=${V('z')},k2=${V('dg')};`
+        + `float mL=Lf*(1.+rnd*.5)+.01;int cyc=int(ceil(mL/D))+1,nn=rt>0.?int(floor((t1-t0)*rt+1e-6)):0,nb=int(${V('b')}),NT=cyc*(nn+nb);vec2 O0=ST+vec2(${V('x')}-256.,${V('y')}-256.)*MP;vec4 o=vec4(0.);`
+        + `for(int i=0;i<300;i++){if(i>=NT)break;int c=i/(nn+nb),k=i-c*(nn+nb);float bk,kk;if(k<nn){kk=float(k);bk=t0+kk/rt-float(c)*D;}else{kk=1000.+float(k-nn);bk=t0-float(c)*D;}`
+        + `float age=t-bk;if(age<0.||age>mL)continue;float r1=h1(vec2(kk,1.3)),r2=h1(vec2(kk,2.7)),r3=h1(vec2(kk,3.1)),r4=h1(vec2(kk,4.9)),r5=h1(vec2(kk,5.3)),r6=h1(vec2(kk,6.1)),r7=h1(vec2(kk,7.7)),r8=h1(vec2(kk,8.3)),r9=h1(vec2(kk,9.9));`
+        + `float life=Lf*(1.+(r1-.5)*rnd);if(age>life)continue;float u=age/life,an=r3*P2;` + area
+        + `vec2 O=O0;` + (mvo ? `{float pu=clamp((mod(bk,D)-t0)/max(t1-t0,1e-3),0.,1.),pf=pu*32.;int pj=min(int(pf),31);O=${p0(s)}+mix(A[pj],A[pj+1],pf-float(pj));}` : '')
+        + `float dir=radians(${V('a')});` + (+V('ot') ? 'dir=(E.x==0.&&E.y==0.)?r9*P2:atan(E.y,E.x);' : '') + `dir+=(r4-.5)*radians(${V('p')});float spd=${V('v')}*(1.+(r5-.5)*rnd);vec2 vv=vec2(cos(dir),sin(dir))*spd,GV=vec2(${V('gx')},${V('gy')});`
+        + `float dI=1.e9;vec2 P=vec2(0.),Q=vec2(0.);vec4 tr=vec4(0.);float tlen=${V('tl')};`
+        + `for(int j=0;j<8;j++){float ag=j==0?age:j==1?min(life,age+.02):age-tlen*float(j-1)/6.;if(j>1&&(tlen<=0.||ag<0.))break;`
+        + `float uu=clamp(ag/life,0.,1.),pr=C9(uu,${V('cd')}),ae=pr*life;vec2 q;`
+        + (fly ? `{float pf=clamp(pr,0.,1.)*32.;int pj=min(int(pf),31);vec2 a0=mix(A[pj],A[pj+1],pf-float(pj)),dd=A[pj+1]-A[pj];float qa=atan(dd.y,dd.x),ww=(r4-.5)*${V('fw')}*MP;q=E*MP+(a0-A[0])-vec2(sin(qa),-cos(qa))*ww;}`
+          : `{float f=k2>.001?(1.-exp(-k2*ae))/k2:ae,g=k2>.001?(ae-f)/k2:.5*ae*ae;q=(E+vv*f+GV*g)*MP;}`)
+        + `if(${V('sw')}!=0.){float qa=radians(${V('sw')})*ae;q=vec2(q.x*cos(qa)-q.y*sin(qa),q.x*sin(qa)+q.y*cos(qa));}`
+        + `if(${V('j')}>0.){float wb=${V('j')}*sin(P2*${V('jf')}*ag+r6*P2)*MP;q+=vec2(-sin(dir),cos(dir))*wb;}q.y*=${V('fl')};vec2 wp=` + (fly ? `${p0(s)}+q` : 'O+q') + `;`
+        + `if(j==0)P=wp;else if(j==1)Q=wp;else{float dz=max(.8,1.5*${V('r')})*MP,dl=length(s-wp);if(dl<dz*1.6){float al=clamp(C9(u,${V('ca')}),0.,1.)*(1.-float(j-2)/7.)*smoothstep(dz,dz*.5,dl);vec3 cc=u<.5?mix(${V('c')},${V('c1')},u*2.):mix(${V('c1')},${V('c2')},u*2.-1.);tr=vec4(cc,1.)*al*.8+tr*(1.-al*.8);}}}`
+        + `float z=${V('r')}*C9(u,${V('cs')})*(1.+(r7-.5)*rnd*.8);float hw=${gw}.*1.5*z*MP,hh=${gh}.*1.5*z*MP;`
+        + `float rot=radians(${V('sp')}*age*(r6<.5?-1.:1.)+(${V('sp')}>0.?r8*360.:0.));vec2 d=s-P;d=vec2(d.x*cos(rot)+d.y*sin(rot),-d.x*sin(rot)+d.y*cos(rot));`
+        + `vec4 C=tr;if(abs(d.x)<hw&&abs(d.y)<hh){vec2 g=(d/vec2(hw,hh)*.5+.5)*vec2(${gw}.,${gh}.);int ci=int(floor(g.y))*${gw}+int(floor(g.x));int fi=min(${NF - 1},int(floor(fract(min(u,.9999)*${V('fc')})*${NF}.)));vec4 K=vec4(0.);` + look
+        + `if(K.a>0.){float al=clamp(C9(u,${V('ca')}),0.,1.)*(1.-${V('tw')}/100.*(.5+.5*sin(P2*(age*3.+r8))));`
+        + (ti ? `float uq=min(15.,floor(u*16.))/15.;vec3 cc=uq<.5?mix(${V('c')},${V('c1')},uq*2.):mix(${V('c1')},${V('c2')},uq*2.-1.);float lm=dot(K.rgb,vec3(.299,.587,.114));K.rgb=lm<.5?cc*(.35+1.3*lm):mix(cc,vec3(1.),(lm-.5)*1.2);` : '')
+        + `vec4 pc=vec4(K.rgb,1.)*al;C=pc+C*(1.-pc.a);}}o=C+o*(1.-C.a);}return o;`; } },
   lay: { g: 0, n: '모양 레이어 가져오기', ic: '🗂', t: 'src', d: '💠 모양 레이어 (무늬 · 모양) 를 작업 층으로 · 끝없이 이어져요 (흐르기로 밀어도 끝이 없어요)', c: () => 'return Slay(s);' },
   orig: { g: 0, n: '내 그림', ic: '🖼', t: 'src', d: '이 레이어 그림을 새 작업 층으로 (뒤에 깔거나 다시 덮어요)', c: () => 'return Sim(s);' },
   getr: { g: 0, n: '지금 결과 꺼내기', ic: '🖼', t: 'src', d: '여기까지 섞은 결과를 작업 층으로 (결과를 비추거나 흐리게)', c: () => 'return R(s);' },
@@ -89,9 +124,9 @@ const D = {
   tl: { g: 7, n: '타임라인', ic: '🎞', t: 'mod', tl: 1, d: '좌우 · 위아래 · 돌기 · 크기 · 말랑 · 뒤집기 = 줄을 눌러 크게 다듬어요 (한 바퀴 · 끊김 없이 반복)', ps: [['dx', '↔ 좌우', { tr: [-200, 200, 0, '#8fd0ff'] }], ['dy', '↕ 위아래', { tr: [-200, 200, 0, '#7fdcc0'] }], ['rot', '↻ 돌기', { tr: [-360, 360, 0, '#ffe27a'] }], ['sc', '🔍 크기', { tr: [30, 200, 100, '#ff9bb9'] }], ['sq', '🍮 말랑', { tr: [-40, 40, 0, '#c9a8ff'] }], ['fp', '🃏 뒤집기', { tr: [-100, 100, 100, '#ffb36b'] }]],
     c: V => `vec2 d=rot(s-SC-vec2(${V('dx')},${V('dy')})*.0015,radians(${V('rot')}));float k=max(${V('sc')},1.)/100.,q=${V('sq')}/100.,f=${V('fp')}/100.;vec2 m=k*vec2((1.+q)*f,1.-q);if(abs(m.x)<.01||abs(m.y)<.01)return vec4(0.);return W(SC+d/m);` },
   path: { g: 7, n: '길 따라가기', ic: '✏️', t: 'mod', tm: 1, pth: 1, du: 1, d: '종이에 그은 길 (점선) 을 따라 한 바퀴 동안 가요 · 종이 위 점을 끌어 고쳐요', ps: [['o', '방향', 0, ['그대로', '길 따라 돌기']], ['k', '가는 법', 0, ['한 번', '갔다 오기']]], c: (V, s) => pathC(V, s, +V('k')) },
-  drawon: { g: 7, n: '그려지기', ic: '✍️', t: 'mod', tm: 1, pth: 1, du: 1, d: '종이에 그은 길을 따라 ⏱ 시간 동안 · 내 그림 드러내기 (글씨 위로 길을 그어요) · 길 선 그리기 (길이 펜 선으로)', vis: { c: ['k', [1]], w: ['k', [1]] }, ps: [['k', '어떻게', 0, ['내 그림 드러내기', '길 선 그리기']], ['c', '선 색', '#7b5cff'], ['w', '굵기', .012, .002, .06, .001]],
+  drawon: { g: 7, n: '그려지기', ic: '✍️', t: 'mod', tm: 1, pth: 1, du: 1, d: '종이에 그은 길을 따라 ⏱ 시간 동안 · 내 그림 드러내기 (글씨 위로 길을 그어요) · 길 선 그리기 (길이 펜 선으로)', vis: { c: ['k', [1]] }, ps: [['k', '어떻게', 0, ['내 그림 드러내기', '길 선 그리기']], ['c', '선 색', '#7b5cff'], ['w', '굵기', .012, .002, .06, .001]],
     c: (V, s) => +V('k') ? `const vec2 A[33]=vec2[33](${pA(s)});vec2 P0=${p0(s)};float u=${V('_u')},bd=1e9;for(int i=0;i<32;i++){float tm=clamp(u*32.-float(i),0.,1.);if(tm<=0.)break;vec2 a=P0+A[i],b=P0+A[i+1],ab=b-a;float t=clamp(dot(s-a,ab)/max(dot(ab,ab),1e-8),0.,tm);bd=min(bd,length(s-a-ab*t));}float m=smoothstep(${V('w')},${V('w')}*.75,bd)*step(.001,u);vec4 C=vec4(${V('c')},1.)*m;return C+W(s)*(1.-C.a);`   /* ✏️ 길 선 그리기 (도련 12-26) = 지나간 만큼 펜 선 · 내 그림 위에 */
-      : `const vec2 A[33]=vec2[33](${pA(s)});vec2 P0=${p0(s)};float u=${V('_u')},bd=1e9,bu=0.;for(int i=0;i<32;i++){vec2 a=P0+A[i],b=P0+A[i+1],ab=b-a;float t=clamp(dot(s-a,ab)/max(dot(ab,ab),1e-8),0.,1.),d=length(s-a-ab*t);if(d<bd){bd=d;bu=(float(i)+t)/32.;}}return W(s)*step(bd,.05)*(1.-smoothstep(u-.02,u,bu-.01))*step(.001,u);` },
+      : `const vec2 A[33]=vec2[33](${pA(s)});vec2 P0=${p0(s)};float u=${V('_u')},bd=1e9,bu=0.;for(int i=0;i<32;i++){vec2 a=P0+A[i],b=P0+A[i+1],ab=b-a;float t=clamp(dot(s-a,ab)/max(dot(ab,ab),1e-8),0.,1.),d=length(s-a-ab*t);if(d<bd){bd=d;bu=(float(i)+t)/32.;}}return W(s)*step(bd,${V('w')}*4.)*(1.-smoothstep(u-.02,u,bu-.01))*step(.001,u);` },
   bendl: { g: 2, n: '줄로 휘기', ic: '〰', t: 'mod', tm: 1, pth: 1, d: '종이에 그은 줄 모양대로 그림을 휘어요', ps: [['w', '움직임', 0, ['그대로', '출렁', '흐르기']], ['k', '세기', 1, -2, 2, .01]], c: (V, s) => { const A = (s.pt && s.pt.length === 33 ? s.pt : Array.from({ length: 33 }, () => [0, 0])).map(p => `vec2(${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)})`).join(','), w = +V('w');
     return `const vec2 A[33]=vec2[33](${A});float u=clamp((s.y-SC.y+.3)/.6,0.,1.);${w === 2 ? 'u=fract(u+T);' : ''}float f=u*32.;int j=min(int(f),31);float dx=mix(A[j].x,A[j+1].x,f-float(j))-mix(A[0].x,A[32].x,u);return W(s-vec2(dx*${V('k')}${w === 1 ? '*sin(P2*T)' : ''},0.));`; } },
   pwarp: { g: 6, n: '다른 층 굴곡대로 휘기', ic: '🫗', t: 'mod', rs: 4, d: '고른 층의 진하기 굴곡대로 지금 층을 휘어요 (유리 · 물방울 · 아지랑이)', ps: [['l', '세기', .03, -.15, .15, .001]], c: V => `const float e=.004;vec4 a=S(s+vec2(e,0.)),b=S(s-vec2(e,0.)),c=S(s+vec2(0.,e)),d=S(s-vec2(0.,e));vec2 g=vec2(a.a*Slu(a)-b.a*Slu(b),c.a*Slu(c)-d.a*Slu(d));return W(s-g*${V('l')}*30.);` },
@@ -135,7 +170,7 @@ function clean(st) {
     if (isNew(d, x.t) && BM.some(b => b[0] === +x.bm) && +x.bm) s.bm = +x.bm;
     if (isNew(d, x.t) && x.op != null) { const o = Math.round(num(x.op, 0, 1, 1) * 100) / 100; if (o < 1) s.op = o; }   // 👻 이 층 진하기 (겹치기 옆 · 도련 12-26)
     if (typeof x.uid === 'string' && /^[a-z0-9]{1,12}$/.test(x.uid)) s.uid = x.uid; if (d.rs && typeof x.ref === 'string' && /^[a-z0-9]{1,12}$/.test(x.ref)) s.ref = x.ref;   // 🔗 단계 이름표 · 고른 층 (글자 · 숫자만)
-    if (x.du != null) { const u = Math.round(num(x.du, 0, 2, 2) * 10) / 10; if (u < 2) s.du = u; }   // ⏱ 이 부품 줄 시간 (0 = 멈춤 · ~ 2초 · 그 뒤 = 그대로)
+    if (x.du != null) { const u = Math.round(num(x.du, 0, 4, 2) * 10) / 10; if (u !== 2) s.du = u; }   // ⏱ 이 부품 줄 시간 (0 = 멈춤 · ~ 4초 · 한 바퀴 = 가장 긴 부품 시간)
     if (d.pth && Array.isArray(x.pp)) s.pp = x.pp.slice(0, 30).filter(Array.isArray).map(p => [num(p[0], -3, 3, .5), num(p[1], -3, 3, .5)]);   // ✏️ 고치는 점
     if (d.gr) { const gc = Array.isArray(x.gc) ? x.gc.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), /^#[0-9a-f]{6}$/i.test(c[1]) ? c[1].toLowerCase() : '#ff8fb8']) : [], ga = Array.isArray(x.ga) ? x.ga.slice(0, GMX).filter(Array.isArray).map(c => [num(c[0], 0, 1, 0), Math.round(num(c[1], 0, 100, 100))]) : [];
       if (gc.length >= 2) s.gc = gc.sort((a, b) => a[0] - b[0]); if (ga.length >= 2) s.ga = ga.sort((a, b) => a[0] - b[0]); }   // 🎨 막대 = 색 칸 · 진하기 칸 (2 ~ 6개 · 자리 0 ~ 1)
@@ -154,15 +189,16 @@ function slots(st, cb) { let n = 0; const take = k => { const i = n; n += k; ret
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; if (hasCv(s)) cb(take(1), s, ['_du'], 'du'); psOf(s).forEach(q => { const k = q[0]; if (isSel(q)) return; if (isCol(q)) { cb(take(3), s, q, 'c'); return; } if (isCrv(q)) { cb(take(CVN), s, q, 'crv'); return; } if (isTrk(q)) { if (gv(s, q)) cb(take(GS), s, q, 'trk'); return; } const a = s.at[k]; if (!a) { cb(take(1), s, q, 'v'); return; } cb(take(GS), s, q, 'cv'); }); });
   return n; }
 const NP = i => `NP[${i >> 2}].${'xyzw'[i & 3]}`;
+const secOf = st => { let m = 0; st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto) || !hasCv(s)) return; const d = s.du != null ? +s.du : 2; if (d > m) m = d; }); return m > .05 ? Math.round(Math.min(4, m) * 10) / 10 : 2; };   /* ⏱ 한 바퀴 = 가장 긴 부품 시간 (모션 예시처럼 2.4 · 3 · 4초 · 도련 12-26) */
 function build(st) {
   const ref = new Map(); const n = slots(st, (i, s, q, k) => { if (!ref.has(s)) ref.set(s, {}); ref.get(s)[q[0]] = [i, k]; });
-  if (n > 256) throw new Error('값이 너무 많아요 (부품을 줄여 주세요)');
+  if (n > 512) throw new Error('값이 너무 많아요 (부품을 줄여 주세요)');
   /* 함수 줄 : W 작업 층 (W0 = 내 그림) · R 결과 (R0 = 빈 칸 · W0 = 원본이 처음 작업 층 (필터 = 그 레이어를 바꿔 그려요 · 사본 없음 · 도련 12-25) · 섞을 때마다 새 R) · 칸 = 담아 둔 W 이름 · 무게 C = 그 함수 한 번에 그림을 읽는 횟수 */
-  let pre = PRE + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = true, cb = 0, co = 1; const C = { W0: 1, R0: 1, SZ: 0 }, names = {};   // 🔗 다른 층 = 그 단계까지 만든 층 (s.ref = 그 단계 s.uid · 위에 있는 것만)
+  const SEC = secOf(st); let pre = PRE + `const float SEC=${SEC.toFixed(2)};\n` + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = true, cb = 0, co = 1; const C = { W0: 1, R0: 1, SZ: 0 }, names = {};   // 🔗 다른 층 = 그 단계까지 만든 층 (s.ref = 그 단계 s.uid · 위에 있는 것만)
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = D[s.t], R = ref.get(s) || {};
-    const V = k => { if (k === '_D') return `(${NP(R._du[0])}*.5)`; if (k === '_u') { mv = true; return `clamp(T*2./max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999)`; } const q = psOf(s).find(x => x[0] === k) || [k]; if (isSel(q)) return String(s.v[k]); if (isTrk(q) && !gv(s, q)) return (+q[2].tr[2]).toFixed(4); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'crv') return Array.from({ length: CVN }, (_, j) => NP(i + j)).join(','); if (kk === 'v') return NP(i);
+    const V = k => { if (k === '_D') return `(${NP(R._du[0])}*.5)`; if (k === '_u') { mv = true; return `clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999)`; } const q = psOf(s).find(x => x[0] === k) || [k]; if (isSel(q)) return String(s.v[k]); if (isTrk(q) && !gv(s, q)) return (+q[2].tr[2]).toFixed(4); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'crv') return Array.from({ length: CVN }, (_, j) => NP(i + j)).join(','); if (kk === 'v') return NP(i);
       const a = s.at[k];
-      if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*2./max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
+      if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
       return NP(i); };
     if (isNew(d, s.t)) { if (dirty) { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),${co.toFixed(2)});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; } cb = s.bm || 0; co = s.op != null ? s.op : 1; }   // 🧷 무늬 위에 무늬 = 앞 층을 결과에 겹쳐 두고 새로 (그 카드 섞는 법)
     if (d.tm) mv = true; const sl = d.rs && s.ref ? names[s.ref] || 'SZ' : 'SZ';
@@ -171,17 +207,17 @@ function build(st) {
     C[nm] = 1 + reads * C[prev] + (d.rs || 0) * C[sl] + (s.t === 'getr' ? C[rv] : 0); prev = nm; if (s.uid) names[s.uid] = nm; dirty = true; });
   let out = rv; if (dirty) { pre += `vec4 RZ(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),${co.toFixed(2)});}\n`; C.RZ = 1 + C[rv] + C[prev]; out = 'RZ'; }
   const total = C[out]; if (total > HEAVY) throw new Error('너무 무거워요 (번지기 · 빛 번짐 · 흐림 · 빛줄기 · 칸 쓰기를 줄여 주세요)');
-  return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total };
+  return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total, sec: SEC };
 }
-const sig = st => JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, s.op != null ? s.op : 1, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, D[s.t].gr ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
-const npv = st => { const a = new Float32Array(256), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du != null ? s.du : 2; return; } const v = gv(s, q);
+const sig = st => secOf(st) + JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, s.op != null ? s.op : 1, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, D[s.t].gr ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
+const npv = st => { const a = new Float32Array(512), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du != null ? s.du : 2; return; } const v = gv(s, q);
   if (k === 'c') { const n = parseInt(v.slice(1), 16); a[i] = (n >> 16 & 255) / 255; a[i + 1] = (n >> 8 & 255) / 255; a[i + 2] = (n & 255) / 255; return; }
   if (k === 'v') { a[i] = v; return; } if (k === 'crv') { v.forEach((x, j) => { a[i + j] = x; }); return; } const A = k === 'trk' ? v : k === 'cv' ? s.at[q[0]].v : null; if (A) for (let j = 0; j < GS; j++) a[i + j] = (A[j * 2] + A[j * 2 + 1]) / 2; }); return a; };
 const KC = new Map(); let NK = 0;
 function reg(st0) {
   if (!window.EnvFx) return null; const st = clean(st0); if (!st.L.some(s => s.on)) return null; const key = 'stk' + hash(sig(st)); if (KC.has(key)) return key;
   let b; try { b = build(st); } catch (e) { window.StackFx.err = String(e && e.message || e); return null; } window.StackFx.err = '';
-  const K = { k: 5000 + (NK++), n: '내 필터', gr: '내 필터', mv: b.mv ? 1 : 0, sec: b.mv ? 2 : 1, gl: b.gl, pre: b.pre, np: npv, stack: 1, tip: b.mv ? '움직여요' : '멈춘 그림이에요' };
+  const K = { k: 5000 + (NK++), n: '내 필터', gr: '내 필터', mv: b.mv ? 1 : 0, sec: b.mv ? b.sec : 1, gl: b.gl, pre: b.pre, np: npv, stack: 1, tip: b.mv ? '움직여요' : '멈춘 그림이에요' };
   EnvFx.addKind(key, K); KC.set(key, K); return key;
 }
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); }
