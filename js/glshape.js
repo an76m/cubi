@@ -330,7 +330,7 @@ function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색�
   const F = sh._F || chain(g, sh.steps, { one: sh.one }); if (!F) return ''; const cf = !sh._C && sh.cols && sh.cols.length > 1 ? g.colf : null;
   let dr = '';
   if (sh.sd) { const a = (sh.sa == null ? 45 : sh.sa) * D2R; dr += `put(${F}(q${pre}-vec2(${u(Math.cos(a) * sh.sd)},${u(Math.sin(a) * sh.sd)}))*m${pre},${hex(dark(sh.c))},.45);`; }
-  const fl = sh.fl || 'fill', gr = cf || sh._C ? null : sh.gr; let col = hex(sh.c); if (sh._C) { b += sh._C(pre); col = `c${pre}`; }   // 🧩 재료 여럿 = 자리마다 그 재료 색
+  const fl = sh.fl || 'fill', gr = cf ? null : sh.gr;   /* 🌈 그라데이션 = 재료 여럿 · 🫧 말랑 덩어리에도 (도련 12-26 '점 그라데이션이 안 먹혀') */ let col = hex(sh.c); if (sh._C) { b += sh._C(pre); col = `c${pre}`; }   // 🧩 재료 여럿 = 자리마다 그 재료 색
   if (gr && gr.k === 'lin') { const A = gr.a, B = gr.b; col = `gl(q${pre},vec2(${u(A[0])},${u(A[1])}),vec2(${u(B[0])},${u(B[1])}),${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'rad') { const Rr = Math.max(gr.r, (gr.fr || 0) + 1); col = `gr(q${pre},vec2(${u(gr.c[0])},${u(gr.c[1])}),${u(Rr)},vec2(${u(gr.f[0])},${u(gr.f[1])}),${u(Math.min(gr.fr || 0, gr.r * .9))},${u(gr.mid == null ? .5 : gr.mid)},${hex(sh.c)},${hex(gr.c2)})`; }
   else if (gr && gr.k === 'free') { const pts = gr.pts.slice(0, 8); const W = pts.map(o => `iw((q${pre}-vec2(${u(o.p[0])},${u(o.p[1])}))*m${pre})`); col = `(${pts.map((o, i) => `${hex(o.c)}*${W[i]}`).join('+')})/(${W.join('+')})`; }
