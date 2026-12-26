@@ -155,7 +155,7 @@ function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `v
   if (t === 'basket') return g.fn(`float S=${u(v.s)},gp=${u(v.gap)},n=${u(v.n)},i=floor(p.x/S),j=floor(p.y/S),uu=p.x-i*S,ww=p.y-j*S;bool hz=mod(i+j,2.)<.5;float k=S/n,a=hz?ww:uu,b=hz?uu:ww,t=abs(mod(a,k)-k/2.)-(k-gp)/2.;WIN=vec3(hu(i,j,0.),i,j);WS=1.;return max(t,max(gp/2.-b,b-S+gp/2.));`);
   if (t === 'wstripe') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},f=l.x/${u(v.L)},A=${u(v.A)},off=${v.k === '지그재그' ? 'A*(4.*abs(f-floor(f)-.5)-1.)' : 'A*sin(6.2831853*f)'},m=mod(l.y-off,P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'tartan') return g.fn(`vec4 X=${CX};return max(max(X.x-p.x,p.x-X.z),max(X.y-p.y,p.y-X.w));`);
-  if (t === 'cloud') return g.fn(`float S=${u(v.s)};return (${u(v.t)}-fbS(rotIn(p,${u((v.rot || 0) * D2R)})/S,${u(v.sd)},${u(Math.round(v.o))}))*S*.6;`);   // ☁️ shapekit fbJ 와 같은 식
+  if (t === 'cloud') { const kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; return g.fn(`float S=${u(v.s)};return (${u(v.t)}-fbS(rotIn(p,${u((v.rot || 0) * D2R)})/vec2(${u(kx)},${u(ky)})/S,${u(v.sd)},${u(Math.round(v.o))}))*S*.6*${u(Math.min(kx, ky))};`); }   // ☁️ shapekit fbJ 와 같은 식
   if (t === 'gridl') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)};vec2 m=abs(mod(l+P/2.,P)-P/2.);return min(m.x,m.y)-${u(v.w)}/2.;`);
   if (t === 'ripple') return g.fn(`float P=${u(v.p)},m=mod(length(p),P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'spokes') return g.fn(`float st=6.2831853/${u(Math.round(v.n))},a=atan(p.y,p.x)-${u(v.a * D2R)},m=mod(a+st/2.,st)-st/2.;return abs(sin(m))*length(p)-${u(v.w)}/2.;`);

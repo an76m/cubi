@@ -767,11 +767,12 @@ P.mirror.hd = v => [v.ax === '위아래' ? { id: 'o', k: ['o'], p: [-120, v.o], 
 ['circle', 'poly', 'star', 'arc', 'heart', 'tear', 'moon', 'cloud', 'bubble'].forEach(k => { const p = P[k], fn0 = p.fn, hd0 = p.hd;
   if (!p.f.some(f => f[0] === 'rot')) { p.f.push(['rot', '기울기', -180, 180, 1, '°']); p.d.rot = 0; }
   p.f.push(['kx', '너비', 10, 400, 1, '%'], ['ky', '높이', 10, 400, 1, '%']); p.d.kx = 100; p.d.ky = 100;
+  const X0 = v => v.x || 0, Y0 = v => v.y || 0, R0 = v => v.r || 45;   // ☁️ 구름 (무늬) = 자리 · 크기 칸이 없어 종이 가운데 · 45
   p.fn = v => { const g = fn0(v), kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; if (kx === 1 && ky === 1) return g; const a = (v.rot || 0) * D2R, m = Math.min(kx, ky);
-    return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a), [wx, wy] = rotP(lx / kx, ly / ky, a); return g(v.x + wx, v.y + wy) * m; }; };
-  p.hd = (v, B) => { const a = (v.rot || 0) * D2R, kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100, W = (lx, ly) => { const [wx, wy] = rotP(lx, ly, a); return [v.x + wx, v.y + wy]; };
-    return (hd0 ? hd0(v, B) : []).concat(mk('kx', ['kx'], W(-(v.r * kx + 16), 0), 'g', '너비', (v, q) => { const [lx] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.kx = clamp(Math.round((-lx - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y]),
-      mk('ky', ['ky'], W(0, v.r * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - v.x, q[1] - v.y, (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, v.r) * 100), 10, 400); }, null, [v.x, v.y])); }; });
+    return (x, y) => { const [lx, ly] = rotIn(x - X0(v), y - Y0(v), a), [wx, wy] = rotP(lx / kx, ly / ky, a); return g(X0(v) + wx, Y0(v) + wy) * m; }; };
+  p.hd = (v, B) => { const a = (v.rot || 0) * D2R, kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100, W = (lx, ly) => { const [wx, wy] = rotP(lx, ly, a); return [X0(v) + wx, Y0(v) + wy]; };
+    return (hd0 ? hd0(v, B) : []).concat(mk('kx', ['kx'], W(-(R0(v) * kx + 16), 0), 'g', '너비', (v, q) => { const [lx] = rotIn(q[0] - X0(v), q[1] - Y0(v), (v.rot || 0) * D2R); v.kx = clamp(Math.round((-lx - 16) / Math.max(1, R0(v)) * 100), 10, 400); }, null, [X0(v), Y0(v)]),
+      mk('ky', ['ky'], W(0, R0(v) * ky + 16), 'g', '높이', (v, q) => { const [, ly] = rotIn(q[0] - X0(v), q[1] - Y0(v), (v.rot || 0) * D2R); v.ky = clamp(Math.round((ly - 16) / Math.max(1, R0(v)) * 100), 10, 400); }, null, [X0(v), Y0(v)])); }; });
 Object.entries(P).forEach(([key, p]) => { if (!p.f) return; const hd0 = p.hd; p.hd = (v, B) => guiAuto(key, p, v, hd0 ? hd0(v, B) : []); });
 P.box.gg = { rr: '둥글게' }; P.jitter.ring = ['A'];
 ['bend', 'calt'].forEach(k => { P[k].noGui = v => { const on = P[k].fv(v).map(q => q[0]); return P[k].f.map(q => q[0]).filter(x => !on.includes(x)); }; });   /* 고른 방법에 쓰는 값만 손잡이 */   // 🌀 비틀기 · 흔들림 = 고리를 돌려요
