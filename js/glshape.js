@@ -82,12 +82,12 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
   if (t === 'bar') { const c = Math.cos(v.a * D2R) * v.l / 2, s = Math.sin(v.a * D2R) * v.l / 2; return g.fn(`return segD(p,vec2(${u(v.x - c)},${u(v.y - s)}),vec2(${u(v.x + c)},${u(v.y + s)}))-${u(v.t / 2)};`); }
   if (t === 'polar') return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});float th=atan(l.x,-l.y),r=${u(v.R)}*(1.+${u(v.A)}*cos(${u(v.k)}*th))+${u(v.B)}*sin(${u(v.m)}*th);return (length(l)-max(0.,r))*.7;`);
   if (t === 'heart') { const k = .55 / v.r, sq = 1.3 - .6 * v.b; return g.fn(`vec2 q=rotIn(p-vec2(${u(v.x)},${u(v.y)}),${u((v.rot || 0) * D2R)});float k=${u(k)},Y=.52-q.y*k;if(Y>.45)Y=.45+(Y-.45)*${u(sq)};return sdHeart(vec2(q.x*k,Y))/k;`); }
-  if (t === 'tear') return g.fn(`vec2 l=p-${C()};return sdUCap(vec2(l.x,-l.y),${u(v.r)},${u(v.r * .04)},${u(v.r * v.t)});`);
-  if (t === 'moon') return g.fn(`vec2 l=p-${C()};return max(length(l)-${u(v.r)},-(length(l-vec2(${u(v.r * v.th)},0.))-${u(v.r * .9)}));`);
+  if (t === 'tear') return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});return sdUCap(vec2(l.x,-l.y),${u(v.r)},${u(v.r * .04)},${u(v.r * v.t)});`);
+  if (t === 'moon') return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});return max(length(l)-${u(v.r)},-(length(l-vec2(${u(v.r * v.th)},0.))-${u(v.r * .9)}));`);
   if (t === 'cloud') { const R = v.r, n = Math.round(v.n), rb = R * (n > 3 ? .36 : .44); let b = `vec2 l=p-${C()};float d=segD(l,vec2(${u(-R * .62)},${u(R * .18)}),vec2(${u(R * .62)},${u(R * .18)}))-${u(R * .3)};`;
     for (let i = 0; i < n; i++) { const tt = n === 1 ? .5 : i / (n - 1); b += `d=smin(d,length(l-vec2(${u((tt - .5) * R * 1.25)},${u(-R * .08 - Math.sin(tt * Math.PI) * R * .3)}))-${u(rb)},${u(R * .1)});`; }
     return g.fn(b + 'return d;'); }
-  if (t === 'bubble') { const R = v.r, h = R * .62, X = v.tx * R; return g.fn(`vec2 l=p-${C()};return smin(sdRBox(l,vec2(${u(R)},${u(h)}),${u(R * .3)}),sdTri(l,vec2(${u(X - R * .14)},${u(h - R * .05)}),vec2(${u(X + R * .14)},${u(h - R * .05)}),vec2(${u(X - R * .22)},${u(h + R * .45)})),${u(R * .06)});`); }
+  if (t === 'bubble') { const R = v.r, h = R * .62, X = v.tx * R; return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});return smin(sdRBox(l,vec2(${u(R)},${u(h)}),${u(R * .3)}),sdTri(l,vec2(${u(X - R * .14)},${u(h - R * .05)}),vec2(${u(X + R * .14)},${u(h - R * .05)}),vec2(${u(X - R * .22)},${u(h + R * .45)})),${u(R * .06)});`); }
   /* 🧵 점을 따라가는 부품 · 모서리 둥근 네모 · 부채꼴 = shapekit 이 만든 선분을 그대로 셰이더에 (거리 셈은 셰이더 · 미리 재는 재료 그림 없이 · 시험 3 '재료 그림이 가장 커요') · 글자 · 너무 긴 선 = 재료 그림 */
   if (!K || !K.P[t] || g.tex.length >= MAXT) return g.fn('return 1e3;');
   const sp = SEGT[t], sg = sp && segData(st); if (sg) { const k = g.tex.length; g.tex.push({ st, seg: 1 });
@@ -155,7 +155,7 @@ function patPrim(g, st) { const t = st.t, v = st.v, u = g.u, c = PCTX.c, CX = `v
   if (t === 'basket') return g.fn(`float S=${u(v.s)},gp=${u(v.gap)},n=${u(v.n)},i=floor(p.x/S),j=floor(p.y/S),uu=p.x-i*S,ww=p.y-j*S;bool hz=mod(i+j,2.)<.5;float k=S/n,a=hz?ww:uu,b=hz?uu:ww,t=abs(mod(a,k)-k/2.)-(k-gp)/2.;WIN=vec3(hu(i,j,0.),i,j);WS=1.;return max(t,max(gp/2.-b,b-S+gp/2.));`);
   if (t === 'wstripe') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)},f=l.x/${u(v.L)},A=${u(v.A)},off=${v.k === '지그재그' ? 'A*(4.*abs(f-floor(f)-.5)-1.)' : 'A*sin(6.2831853*f)'},m=mod(l.y-off,P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'tartan') return g.fn(`vec4 X=${CX};return max(max(X.x-p.x,p.x-X.z),max(X.y-p.y,p.y-X.w));`);
-  if (t === 'cloud') return g.fn(`float S=${u(v.s)};return (${u(v.t)}-fbS(p/S,${u(v.sd)},${u(Math.round(v.o))}))*S*.6;`);   // ☁️ shapekit fbJ 와 같은 식
+  if (t === 'cloud') return g.fn(`float S=${u(v.s)};return (${u(v.t)}-fbS(rotIn(p,${u((v.rot || 0) * D2R)})/S,${u(v.sd)},${u(Math.round(v.o))}))*S*.6;`);   // ☁️ shapekit fbJ 와 같은 식
   if (t === 'gridl') return g.fn(`vec2 l=rotIn(p,${u(v.a * D2R)});float P=${u(v.p)};vec2 m=abs(mod(l+P/2.,P)-P/2.);return min(m.x,m.y)-${u(v.w)}/2.;`);
   if (t === 'ripple') return g.fn(`float P=${u(v.p)},m=mod(length(p),P);return abs(m-P/2.)-${u(v.w)}/2.;`);
   if (t === 'spokes') return g.fn(`float st=6.2831853/${u(Math.round(v.n))},a=atan(p.y,p.x)-${u(v.a * D2R)},m=mod(a+st/2.,st)-st/2.;return abs(sin(m))*length(p)-${u(v.w)}/2.;`);
