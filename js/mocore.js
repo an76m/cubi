@@ -99,7 +99,7 @@ function fxParticles(L, t, cap = 1800) {
     if (F.align) rot += Math.atan2(qy - py, qx - px) / RAD;
     let al = curveAt(F.ca, u); if (F.tw) al *= 1 - F.tw / 100 * (.5 + .5 * Math.sin(TAU * (age * 3 + r(8))));
     const P = Pnow || pose(L, loop ? ((bk % D) + D) % D : bk), cs = Math.cos(P.r * RAD), sn = Math.sin(P.r * RAD), W2 = (x, y) => [P.x + (x * cs - y * sn) * P.s, P.y + (x * sn + y * cs) * P.s];
-    const [X, Y] = W2(px, py), o = { x: X, y: Y, z: F.sz * curveAt(F.cs, u) * (1 + (r(7) - .5) * rnd * .8) * P.s, r: rot + P.r, a: al, u, c: rampAt(F.cols, u) };
+    const [X, Y] = W2(px, py), o = { x: X, y: Y, z: F.sz * curveAt(F.cs, u) * (1 + (r(7) - .5) * rnd * .8) * P.s, r: rot + P.r, a: al, u, c: rampAt(F.cols, u), h: r(11) };
     if (F.trail > 0) { o.tr = []; for (let j = 1; j <= 6; j++) { const ag = age - F.trail * j / 6; if (ag < 0) break; o.tr.push(W2(...pos(ag))); } }   // ✴️ 지나온 꼬리
     out.push(o);
   };

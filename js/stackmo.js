@@ -29,12 +29,14 @@ function pathOf(s, F) { let P = Array.isArray(s.pp) && s.pp.length > 1 ? s.pp : 
 const DR = { lin: 'lin', soft: 'inOut' };
 /* ---- 층 만들기 ---- */
 function base(sec) { return { t0: 0, t1: sec, vis: true, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {}, my: null, move: { ein: null, eout: null }, clip: false, flt: {}, scat: null, look: { blend: 'source-over', outline: { on: false }, shadow: { on: false }, glow: { on: false }, fx: [] } }; }
-function fxLayer(s, sec, F) {   // 🎆 알갱이 무리 = 모션 알갱이 층 그대로
-  const v = s.v, e = +v.e, L = base(sec), C = window.MoCore; L.type = 'fx'; L.x = +v.x; L.y = +v.y; L.t0 = Math.min(+v.t0, sec); L.t1 = Math.min(+v.t1, sec); const pa = e >= 6 ? pathOf(s, F) : null;
-  L.fx = { shape: 'spr', src: '', frames: tiles(v.w), fcyc: +v.fc, tint: !!+v.ti, emit: ['point', 'line', 'circle', 'ring', 'box', 'heart', 'point', 'box', 'paint'][e] || 'point', esz: +v.z, out: !!+v.ot, paint: [], fly: null, flyW: +v.fw, flat: +v.fl, trail: +v.tl, trailK: +v.tk ? 'line' : 'dot', rate: +v.n, burst: +v.b, life: +v.l, spd: +v.v, dir: +v.a, spread: +v.p, gx: +v.gx, gy: +v.gy, drag: +v.dg, swirl: +v.sw, wob: +v.j, wobf: +v.jf, spin: +v.sp, align: false, att: 0, ax: 0, ay: 0, sz: +v.r, rand: +v.q, tw: +v.tw, world: true, seed: +v.sd || 7, cs: v.cs, ca: v.ca, cd: v.cd, cols: cols(s) };
+function fxLayer(s, sec, F, own, shp) {   // own() = 내 그림 칸 · shp() = 가져온 💠 모양 층
+    // 🎆 알갱이 무리 = 모션 알갱이 층 그대로
+  const v = s.v, e = +v.e, L = base(sec), C = window.MoCore; L.type = 'fx'; L.x = +v.x; L.y = +v.y; L.t0 = Math.min(+v.t0, sec); L.t1 = Math.min(+v.t1, sec); const pa = e >= 6 && e < 9 ? pathOf(s, F) : null;
+  L.fx = { shape: +v.w === 14 ? 'layer' : +v.w > 8 ? 'soft' : 'spr', soft: +v.w - 9, srcL: +v.w === 14 ? shp() : null, fr: +v.fr, fm: +v.fm, src: '', frames: tiles(+v.w > 8 ? 0 : v.w), fcyc: +v.fc, tint: !!+v.ti, emit: ['point', 'line', 'circle', 'ring', 'box', 'heart', 'point', 'box', 'paint', 'paint'][e] || 'point', esz: +v.z, out: !!+v.ot, paint: [], fly: null, flyW: +v.fw, flat: +v.fl, trail: +v.tl, trailK: +v.tk ? 'line' : 'dot', rate: +v.n, burst: +v.b, life: +v.l, spd: +v.v, dir: +v.a, spread: +v.p, gx: +v.gx, gy: +v.gy, drag: +v.dg, swirl: +v.sw, wob: +v.j, wobf: +v.jf, spin: +v.sp, align: !!+v.al, att: +v.at, ax: +v.ax, ay: +v.ay, sz: +v.r, rand: +v.q, tw: +v.tw, world: true, seed: +v.sd || 7, cs: v.cs, ca: v.ca, cd: v.cd, cols: cols(s) };
   if (pa && e === 6) { const o = { pts: pa }, dx = [], dy = [], T = Math.max(1e-3, L.t1 - L.t0); for (let i = 0; i < N48; i++) { const u = Math.max(0, Math.min(1, (i / N48 * sec - L.t0) / T)), q = C.pathAt(o, +v.pe ? C.EASE.inOut(u) : u); dx.push(q.x - L.x); dy.push(q.y - L.y); } const z = c => Array(N48).fill(c); L.my = { dx, dy, rot: z(0), sc: z(100), sq: z(0), fp: z(100) }; }
-  if (pa && e >= 7) L.fx.fly = pa.map((q, i) => q - (i % 2 ? L.y : L.x));
+  if (pa && (e === 7 || e === 8)) L.fx.fly = pa.map((q, i) => q - (i % 2 ? L.y : L.x));
   if (e === 8) { const K = new Set(); (s.pn || []).forEach(p => K.add(Math.floor((p[0] - L.x) / 8) + ',' + Math.floor((p[1] - L.y) / 8))); [...K].forEach(k => { const [a, b] = k.split(',').map(Number); L.fx.paint.push(a, b); }); if (!L.fx.paint.length) L.fx.emit = 'point'; }
+  if (e === 9) { L.x = L.y = 256; L.fx.paint = own(); if (!L.fx.paint.length) L.fx.emit = 'point'; }   // 내 그림 안 = 그려진 칸 아무 데서나
   return L; }
 function mods(L, A, t, sec, F) {   // 다듬기 부품들 → 층 값 (모션 이름 그대로)
   const C = window.MoCore, z = c => Array(N48).fill(c), lk = L.look; let ox = 0, oy = 0; const add = (a, b) => a.map((q, i) => q + b[i]), mult = (a, b) => a.map((q, i) => q * b[i] / 100);
@@ -58,6 +60,9 @@ function mods(L, A, t, sec, F) {   // 다듬기 부품들 → 층 값 (모션 �
 const BB = new WeakMap();
 function inkBox(cv, key) { const o = BB.get(cv); if (o && key != null && o.key === key) return o.b; const k = Math.min(1, 400 / Math.max(cv.width, cv.height)), w = Math.max(1, Math.round(cv.width * k)), h = Math.max(1, Math.round(cv.height * k)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1;
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 8) { if (i < a) a = i; if (i > e) e = i; if (y < b) b = y; if (y > f) f = y; } const B = e < 0 ? null : [a / w, b / h, (e + 1) / w, (f + 1) / h]; BB.set(cv, { key, b: B }); return B; }   // 그려진 곳 (0 ~ 1)
+const CL = new WeakMap();
+function cellsOf(cv, tr, F, same) { const o = CL.get(cv); if (o && same) return o; const a = F.p2w([tr[0], tr[1]]), k = tr[2] / cv.width * F.k / 8, w = Math.max(1, Math.round(cv.width * k)), h = Math.max(1, Math.round(cv.height * k)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, L = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 127) L.push(Math.round((a[0] - 256) / 8) + i, Math.round((a[1] - 256) / 8) + j); CL.set(cv, L); return L; }   // 내 그림이 그려진 8 px 칸
 /* tr = 그림이 놓인 종이 자리 [x, y, w, h] · ink = 그려진 곳 (종이 px) */
 function cvLayer(cv, tr, ink, sec, F, same) { const L = base(sec), a = F.p2w([tr[0], tr[1]]), b = F.p2w([tr[0] + tr[2], tr[1] + tr[3]]), i0 = ink ? F.p2w([ink[0], ink[1]]) : a, i1 = ink ? F.p2w([ink[2], ink[3]]) : b, x = (i0[0] + i1[0]) / 2, y = (i0[1] + i1[1]) / 2;
   L.type = 'cv'; L.x = x; L.y = y; L.cv = { cv, same: !!same, b: { x0: i0[0] - x, y0: i0[1] - y, x1: i1[0] - x, y1: i1[1] - y }, q: { x0: a[0] - x, y0: a[1] - y, x1: b[0] - x, y1: b[1] - y } }; return L; }
@@ -80,12 +85,12 @@ function run(src, o, W, H) {
     const s = g.s, needLn = st.ln && st.ln.length && g.m.some(([m]) => (m.t === 'drawon' && !+m.v.k && !m.pp) || (m.t === 'ein' && !flat(m.v.dr))) && !g.m.some(([m, mo]) => !mo); let L = null, runs = [];
     g.m.forEach(([m, mo]) => { const e = runs[runs.length - 1]; if (e && e.mo === mo) e.a.push(m); else runs.push({ mo, a: [m] }); });
     if (!s || s.t === 'orig') { L = needLn ? vecLayer(st.ln, sec, F) : cvLayer(src, o.tr, srcInk, sec, F, !up); up = false; }
-    else if (s.t === 'swarm') L = fxLayer(s, sec, F);
+    else if (s.t === 'swarm') L = fxLayer(s, sec, F, () => cellsOf(src, o.tr, F, !!(o.same || o.keep)), () => { if (!o.g2) return null; const b = inkBox(o.g2, o.g2k || ''), T = o.g2tr; return b ? cvLayer(o.g2, T, [T[0] + b[0] * T[2], T[1] + b[1] * T[3], T[0] + b[2] * T[2], T[1] + b[3] * T[3]], sec, F, true) : null; });
     else if (s.t === 'dot') { L = base(sec); L.type = 'pixel'; L.px = tiles(s.v.w)[0]; L.s = +s.v.s; L.x = +s.v.x; L.y = +s.v.y; }
     else if (s.t === 'gbox') { L = base(sec); L.type = 'grad'; L.x = +s.v.x; L.y = +s.v.y; L.gr = { kind: +s.v.k ? 'radial' : 'linear', cols: cols(s), ang: +s.v.a, n: Math.round(+s.v.n), w: +s.v.w, h: +s.v.h, r: +s.v.r }; }
     else if (s.t === 'getr') { const c = snap(P.layers); L = cvLayer(c, pg, inkOf(c), sec, F, false); P.layers = []; }
     else if (s.t === 'lay' && o.g2 && (!runs.length || runs[0].mo)) { const b = inkBox(o.g2, o.g2k || ''), T = o.g2tr; L = cvLayer(o.g2, T, b ? [T[0] + b[0] * T[2], T[1] + b[1] * T[3], T[0] + b[2] * T[2], T[1] + b[3] * T[3]] : null, sec, F, false); }
-    else { const first = runs.length && !runs[0].mo ? runs.shift().a : [], c = single(src, o.tr, [s, ...first]); if (!c) return; L = cvLayer(c, pg, inkOf(c), sec, F, false); }
+    else { const first = runs.length && !runs[0].mo ? runs.shift().a : [], c = single(src, o.tr, [Object.assign({}, s, { op: null, bm: 0 }), ...first]); if (!c) return;   /* 진하기 · 섞는 법은 아래에서 한 번만 */ L = cvLayer(c, pg, inkOf(c), sec, F, false); }
     runs.forEach((r, ri) => { if (r.mo) { mods(L, r.a, t, sec, F); if (ri < runs.length - 1) { const c = snap([L]); L = cvLayer(c, pg, inkOf(c), sec, F, false); } }
       else { let c = null; if (L.type === 'cv' && !L._d) c = single(L.cv.cv, L.cv.cv === src ? o.tr : L.cv.cv === o.g2 ? o.g2tr : pg, r.a); else { const e = snap([L]); c = single(e, pg, r.a); } if (c) L = cvLayer(c, pg, inkOf(c), sec, F, false); } });
     L.o = 100 * (s && s.op != null ? s.op : 1); if (s && s.bm) L.look.blend = BMK[s.bm] || 'source-over'; P.layers.push(L); });

@@ -29,7 +29,7 @@ const HD = `#version 300 es
 precision highp float;precision highp int;out vec4 o;`;
 const FS = {
   spr: [VI, `in vec2 vU,vL;in vec4 vA,vB;uniform sampler2D uT;uniform int uMode;
-void main(){vec4 c=texture(uT,vU);if(uMode==1&&c.a>0.){vec3 q=c.rgb/c.a;float l=dot(q,vec3(.299,.587,.114));vec3 r=l<.5?vB.rgb*(.35+1.3*l):mix(vB.rgb,vec3(1),(l-.5)*1.2);c=vec4(clamp(r,0.,1.)*c.a,c.a);}o=c*vA.y;}`],
+void main(){vec4 c=texture(uT,vU);if(uMode==2)c=vec4(vB.rgb*c.a,c.a);else if(uMode==1&&c.a>0.){vec3 q=c.rgb/c.a;float l=dot(q,vec3(.299,.587,.114));vec3 r=l<.5?vB.rgb*(.35+1.3*l):mix(vB.rgb,vec3(1),(l-.5)*1.2);c=vec4(clamp(r,0.,1.)*c.a,c.a);}o=c*vA.y;}`],
   cap: [VC, `in vec2 vL;in vec4 vS,vA,vB;
 void main(){vec2 pa=vL-vS.xy,ba=vS.zw-vS.xy;float l2=max(dot(ba,ba),1e-9),w=max(length(fwidth(vL))*.7,1e-4),d;
 if(vA.z<.5){float h=clamp(dot(pa,ba)/l2,0.,1.);d=length(pa-ba*h)-vA.x;}
@@ -308,6 +308,14 @@ function drawContent(f, Mx, L, P, a = 1) {
 }
 
 /* ════════ 5. ✨ 알갱이 ════════ */
+function softTex(k) {   // 동그라미 · 별 · 하트 · 네모 · 비눗방울 (가장자리가 부드러운 흰 그림 한 장)
+  return tex('soft' + k, () => { const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); if (k === 1) { x.fillStyle = x.strokeStyle = '#fff'; x.lineJoin = 'round'; x.lineWidth = 12; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 25 : 54; x.lineTo(64 + Math.cos(a) * r, 68 + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); return { t: texOf(0, 0, null, { cv: c }) }; }
+    const im = x.createImageData(n, n), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const X = (i + .5) / n * 2 - 1, Y = (j + .5) / n * 2 - 1, l = Math.hypot(X, Y); let m = 0;
+      if (k === 0) m = ss(1, .6, l); else if (k === 2) { const a = X * 1.25, b = -Y * 1.25 + .15, q = a * a + b * b - 1; m = ss(.06, -.06, q * q * q - a * a * b * b * b); } else if (k === 3) m = ss(1, .85, Math.max(Math.abs(X), Math.abs(Y))); else m = Math.min(1, ss(1, .82, l) * (.25 + .75 * ss(.6, .86, l)) + ss(.3, .1, Math.hypot(X + .35, Y + .35)) * .8);
+      const o = (j * n + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = Math.round(m * 255); }
+    x.putImageData(im, 0, 0); return { t: texOf(0, 0, null, { cv: c }) }; });
+}
 function drawFx(f, L, t) {
   const F = L.fx, ps = fxParticles(L, t); if (!ps.length) return; const Mx = V.M;
   if (F.trail > 0) { const rows = []; for (const q of ps) if (q.tr && q.tr.length) { const c = col4(q.c);
@@ -315,12 +323,22 @@ function drawFx(f, L, t) {
       else q.tr.forEach((p, i) => rows.push(p[0], p[1], p[0], p[1], Math.max(.8, 1.5 * q.z), clamp(q.a, 0, 1) * (1 - i / 7), 0, 0, c[0], c[1], c[2], 0)); }
     inst('cap', f, { uM: Mx, uR: R2(f), uPx: 1 / V.k }, rows); }
   if (F.shape === 'layer') {
-    const src = SC.layers.find(l => l.id === F.src && l.type !== 'fx'); if (!src) return; const S2 = fb('src', 256, 256); target(S2, true);
+    const src = F.srcL || SC.layers.find(l => l.id === F.src && l.type !== 'fx'); if (!src) return;
+    if (F.srcL) {   // 🗂 내 모양 (💠 모양 레이어) = 가로로 칸을 나눠 · 사는 동안 차례로 · 알갱이마다 다르게
+      const N = clamp(Math.round(F.fr || 1), 1, 4), B = cbox(src), bw = (B.x1 - B.x0) / N, m = Math.max(bw, B.y1 - B.y0) + 4, sc = 254 / m, gl = G.gl;
+      for (let i = 0; i < N; i++) { const S3 = fb('src' + i, 256, 256), cw = Math.min(256, Math.ceil(bw * sc) + 2); target(S3, true); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(128 - cw / 2), 0, cw, 256);
+        drawContent(S3, mul(mat(sc, 0, 0, sc, 128, 128), mat(1, 0, 0, 1, -(B.x0 + bw * (i + .5)), -(B.y0 + B.y1) / 2)), src, null); gl.disable(gl.SCISSOR_TEST);
+        const rows = []; for (const q of ps) { if (q.a <= .005 || q.z <= .01) continue; const fi = F.fm ? Math.min(N - 1, Math.floor(q.h * N)) : Math.min(N - 1, Math.floor(frac(Math.min(q.u, .9999) * Math.max(1, F.fcyc)) * N)); if (fi !== i) continue; const s = q.z * 24, c = F.tint ? col4(q.c) : [0, 0, 0]; rows.push(q.x, q.y, s, s, q.r * RAD, clamp(q.a, 0, 1), 0, 0, c[0], c[1], c[2], 0); }
+        inst('spr', f, { uM: Mx, uR: R2(f), uT: { tex: S3.t }, uMode: F.tint ? 1 : 0 }, rows); }
+      return; }
+    const S2 = fb('src', 256, 256); target(S2, true);
     const b = cbox(src), w = Math.ceil(b.x1 - b.x0) + 4, h = Math.ceil(b.y1 - b.y0) + 4, sc = Math.min(1, 254 / Math.max(w, h));
     drawContent(S2, mul(mat(sc, 0, 0, sc, 128, 128), mat(1, 0, 0, 1, -(b.x0 + b.x1) / 2, -(b.y0 + b.y1) / 2)), src, null);
     const rows = []; for (const q of ps) { if (q.a <= .005 || q.z <= .01) continue; const s = q.z * .35 * 256; rows.push(q.x, q.y, s, s, q.r * RAD, clamp(q.a, 0, 1), 0, 0, 0, 0, 0, 0); }
     inst('spr', f, { uM: Mx, uR: R2(f), uT: { tex: S2.t }, uMode: 0 }, rows); return;
   }
+  if (F.shape === 'soft') { const rows = []; for (const q of ps) { if (q.a <= .005 || q.z <= .01) continue; const s = q.z * 24, c = col4(q.c); rows.push(q.x, q.y, s, s, q.r * RAD, clamp(q.a, 0, 1), 0, 0, c[0], c[1], c[2], 0); }   // ● 매끈한 모양 = 색 막대 색 그대로
+    inst('spr', f, { uM: Mx, uR: R2(f), uT: { tex: softTex(F.soft).t }, uMode: 2 }, rows); return; }
   const nf = F.frames.length, TX = F.frames.map(gridTex); let fi0 = -1, rows = [];
   const flush = () => { if (rows.length) inst('spr', f, { uM: Mx, uR: R2(f), uT: { tex: TX[fi0].t }, uMode: F.tint ? 1 : 0 }, rows); rows = []; };
   for (const q of ps) {
