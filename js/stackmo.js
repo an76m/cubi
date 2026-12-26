@@ -76,7 +76,7 @@ function run(src, o, W, H) {
   const pk = 512 / pg[2], cx = pg[0] + pg[2] / 2, cy = pg[1] + pg[3] / 2, bx = o.box, bw = bx.w || o.tr[2], q = Math.max(bx.h, bw, 1) / 400;
   const F = { k: pk, p2w: p => [(p[0] - cx) * pk + 256, (p[1] - cy) * pk + 256] }; F.s2w = a => F.p2w([bx.x + (a[0] - .5) / .0015 * q, bx.y - bx.h / 2 + (a[1] - .42) / .0015 * q]);
   const kv = W / o.vr[2] / pk, view = [kv, (cx - o.vr[0]) * W / o.vr[2] - 256 * kv, (cy - o.vr[1]) * H / o.vr[3] - 256 * kv];
-  const A = on(st), GR = [{ s: null, m: [] }]; A.forEach((s, i) => { if (isNew(s) || s.t === 'getr') GR.push({ s, m: [] }); else GR[GR.length - 1].m.push([s, isMo(s, i, A)]); });
+  const A = on(st), GR = [{ s: null, m: [] }]; A.forEach((s, i) => { if (isNew(s)) GR.push({ s, m: [] }); else GR[GR.length - 1].m.push([s, isMo(s, i, A)]); });
   const srcInk = [bx.x - bw / 2, bx.y - bx.h, bx.x + bw / 2, bx.y], pz = Math.min(1, 1000 / Math.max(pg[2], pg[3])), pw = Math.max(1, Math.round(pg[2] * pz)), ph = Math.max(1, Math.round(pg[3] * pz)), P = { dur: sec, loop: true, layers: [] }; let pi = 0, up = !(o.same || o.keep);
   const snap = LL => { const c = pool(pi++, pw, ph), k = pw / pg[2] / pk, r = G.scene({ dur: sec, loop: true, layers: LL }, t, pw, ph, k, pw / 2 - 256 * k, ph / 2 - 256 * k); c.getContext('2d').drawImage(r, 0, 0); return c; };   // 여기까지 = 종이 크기 한 장
   const inkOf = c => { const b = inkBox(c); return b ? [pg[0] + b[0] * pg[2], pg[1] + b[1] * pg[3], pg[0] + b[2] * pg[2], pg[1] + b[3] * pg[3]] : null; };
@@ -88,7 +88,6 @@ function run(src, o, W, H) {
     else if (s.t === 'swarm') L = fxLayer(s, sec, F, () => cellsOf(src, o.tr, F, !!(o.same || o.keep)), () => { if (!o.g2) return null; const b = inkBox(o.g2, o.g2k || ''), T = o.g2tr; return b ? cvLayer(o.g2, T, [T[0] + b[0] * T[2], T[1] + b[1] * T[3], T[0] + b[2] * T[2], T[1] + b[3] * T[3]], sec, F, true) : null; });
     else if (s.t === 'dot') { L = base(sec); L.type = 'pixel'; L.px = tiles(s.v.w)[0]; L.s = +s.v.s; L.x = +s.v.x; L.y = +s.v.y; }
     else if (s.t === 'gbox') { L = base(sec); L.type = 'grad'; L.x = +s.v.x; L.y = +s.v.y; L.gr = { kind: +s.v.k ? 'radial' : 'linear', cols: cols(s), ang: +s.v.a, n: Math.round(+s.v.n), w: +s.v.w, h: +s.v.h, r: +s.v.r }; }
-    else if (s.t === 'getr') { const c = snap(P.layers); L = cvLayer(c, pg, inkOf(c), sec, F, false); P.layers = []; }
     else if (s.t === 'lay' && o.g2 && (!runs.length || runs[0].mo)) { const b = inkBox(o.g2, o.g2k || ''), T = o.g2tr; L = cvLayer(o.g2, T, b ? [T[0] + b[0] * T[2], T[1] + b[1] * T[3], T[0] + b[2] * T[2], T[1] + b[3] * T[3]] : null, sec, F, false); }
     else { const first = runs.length && !runs[0].mo ? runs.shift().a : [], c = single(src, o.tr, [Object.assign({}, s, { op: null, bm: 0 }), ...first]); if (!c) return;   /* 진하기 · 섞는 법은 아래에서 한 번만 */ L = cvLayer(c, pg, inkOf(c), sec, F, false); }
     runs.forEach((r, ri) => { if (r.mo) { mods(L, r.a, t, sec, F); if (ri < runs.length - 1) { const c = snap([L]); L = cvLayer(c, pg, inkOf(c), sec, F, false); } }

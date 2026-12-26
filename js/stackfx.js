@@ -5,7 +5,7 @@
    - 쌓은 차례 st = { v: 1, L: [{ t 부품, on, v: { 값 }, at: { 값 이름: 달기 } }], upto? } · 작업 층을 만들고 다듬다가 섞기 로 그림에 섞어요 (섞은 뒤 새 층을 또 시작해요)
    - 달기 = { k: 'cv' 줄 v: 한 바퀴 48칸 값 } 하나뿐 (🎞 커브 창 = 예전 모션 커브 창 그대로 · 도련 12-26) · 줄 값 = 셰이더에 24칸 (NP · CVL · 끝 → 처음 이어져요) · 한 바퀴 = 2초
    - 🎬 움직임 = 🎞 타임라인 부품 (가로 · 세로 · 크기 · 늘이기 · 회전 · 진하기 줄) · 미리 만든 움직임 부품 없음 (도련 12-26) · 일렁 · 색 바뀌기 · 나왔다 들어가기 · 길 · 그려지기 · 쓱 · 여러 개는 그대로
-   - 📦 칸 (12-23 '기존 필터를 만들 수 있을 정도의 부품') = 담아두기 (지금 작업 층 → 가 · 나 · 다) · 꺼내기 · 칸으로 휘기 · 가리기 · 합치기 · 지금 결과 꺼내기 = 결과도 함수 줄 R0 → R1 … (섞을 때마다)
+   - 📦 칸 (12-23 '기존 필터를 만들 수 있을 정도의 부품') = 담아두기 (지금 작업 층 → 가 · 나 · 다) · 꺼내기 · 칸으로 휘기 · 가리기 · 합치기 · 결과도 함수 줄 R0 → R1 … (섞을 때마다)
    - 엮기 = 쌓은 차례 → GLSL (js/envfxmore.js 의 HD 위 · fx 몸통) → EnvFx.addKind · 값은 유니폼 NP (모양이 같으면 다시 엮지 않아요 · 막대를 끌어도 바로)
    - 그리기 = js/envfx.js (레이어 · 움직임 · 씰 완료 그대로) · 레이어 값 env = { k, st, a, mv } · EnvFx.kind 가 처음 볼 때 StackFx.reg 로 엮어요
    - 🛡 받은 값은 clean 으로 (아는 부품 · 숫자 범위 · 색 글 #rrggbb 만) · 셰이더 글은 정해진 부품 글만 이어 붙여요 · 무게 = 읽는 횟수 곱 (HEAVY 넘으면 안 엮어요) */
@@ -60,7 +60,6 @@ const D = {
   gbox: { g: 0, n: '그라데이션 판', ic: '🌈', t: 'src', mo: 1, gr: 1, gna: 1, gc0: [[0, '#ffd1e1'], [.5, '#ff9bb9'], [1, '#c9a8ff']], d: '색 막대로 채운 판 · 동그랗게 = 구슬 · 흐르기 = 색이 흘러요', vk: 'k', vis: { a: [0] }, ps: [['k', '모양', 0, ['한 방향', '동그랗게']], ['w', '너비', 200, 10, 512, 1], ['h', '높이', 200, 10, 512, 1], ['r', '둥근 모서리', 40, 0, 256, 1], ['a', '방향 (도)', 90, -180, 180, 1], ['n', '흐르기', 0, -4, 4, 1], ['x', '가로', 256, -100, 612, 1], ['y', '세로', 256, -100, 612, 1]] },
   lay: { g: 0, n: '모양 레이어 가져오기', ic: '🗂', t: 'src', d: '💠 모양 레이어 (무늬 · 모양) 를 작업 층으로 · 끝없이 이어져요 (흐르기로 밀어도 끝이 없어요)', c: () => 'return Slay(s);' },
   orig: { g: 0, n: '내 그림', ic: '🖼', t: 'src', d: '이 레이어 그림을 새 작업 층으로 (뒤에 깔거나 다시 덮어요)', c: () => 'return Sim(s);' },
-  getr: { g: 0, n: '지금 결과 꺼내기', ic: '🖼', t: 'src', d: '여기까지 섞은 결과를 작업 층으로 (결과를 비추거나 흐리게)', c: () => 'return R(s);' },
   rect: { g: 1, n: '도형 안만', ic: '⬜', t: 'mod', d: '네모 · 타원 칸 안만 남겨요 (칠판 · 화면 · 사진틀)', vk: 'k', vis: { r: [0] }, ps: [['k', '모양', 0, ['네모', '타원']], ['x', '가운데 가로', .5, 0, 1, .005], ['y', '가운데 세로', .42, 0, 1, .005], ['w', '가로', .5, .02, 1.5, .005], ['h', '세로', .6, .02, 1.5, .005], ['r', '모서리', .03, 0, .3, .005], ['s', '부드럽게', .005, .001, .2, .001]], c: V => `vec2 c=vec2(${V('x')},${V('y')}),h=vec2(${V('w')},${V('h')})*.5;${+V('k') ? 'float e=(length((s-c)/h)-1.)*min(h.x,h.y);' : `vec2 q=abs(s-c)-h+${V('r')};float e=length(max(q,0.))+min(max(q.x,q.y),0.)-${V('r')};`}return W(s)*(1.-smoothstep(-${V('s')},${V('s')},e));` },
   ainv: { g: 1, n: '있는 곳 뒤집기', ic: '🔲', t: 'mod', d: '층이 있는 곳 ↔ 없는 곳을 바꿔요 (안쪽 그늘 · 구멍 · 테두리)', c: () => 'float a=1.-W(s).a;return vec4(a);' },
   face: { g: 1, n: '그림 한쪽 면만', ic: '🌗', t: 'mod', d: '그림 테두리가 그쪽을 보는 곳만 (윗면 = 눈 쌓이는 곳)', ps: [['w', '면', 0, ['윗면', '아랫면', '왼쪽 면', '오른쪽 면']], ['s', '부드럽게', .3, .02, 1, .01]], c: V => `vec2 g=Sgd(s);float k=${['-g.y', 'g.y', '-g.x', 'g.x'][+V('w')]};return W(s)*smoothstep(.2-${V('s')},.2+${V('s')},k);` },
@@ -113,7 +112,7 @@ const D = {
 const MYN = 48, GS = 24;   /* 🎞 줄 = 한 바퀴 48칸 (커브 창) · 셰이더 = 24칸 */
 const MODE = ['Sov', 'Sun', 'Sad', 'Smu', 'Sat', 'Srp', 'Sli', 'Sol', 'Ser'], MAXL = 40, HEAVY = 6000;
 const BM = [[0, '보통'], [1, '뒤에'], [3, '곱하기'], [6, '밝게'], [7, '겹치기'], [8, '빼기']];   /* 🧷 무늬 카드 섞는 법 (MODE 번호 · 처음 = 보통 = 위에 덮기 · 도련 12-24 '레이어처럼 그냥 겹쳐요') */
-const isNew = (d, t) => d.g === 0 && d.t === 'src' && !['getr'].includes(t);   /* 🖼 새 층 무늬 카드 = 앞 작업 층을 덮어쓰지 않고 그 위에 겹쳐요 */
+const isNew = d => d.g === 0 && d.t === 'src';   /* 🖼 새 층 무늬 카드 = 앞 작업 층을 덮어쓰지 않고 그 위에 겹쳐요 */
 const isCol = q => typeof q[2] === 'string', isSel = q => Array.isArray(q[3]), isCrv = q => !!q[2] && !!q[2].cv, isTrk = q => !!q[2] && !!q[2].tr;   /* 🎞 줄 값 = q[2] { tr: [가장 작게, 가장 크게, 그대로, 줄 색] } (타임라인) */
 const trkOk = (a, lo, hi, z) => { if (!Array.isArray(a) || a.length !== MYN) return null; const o = a.map(x => num(x, lo, hi, z)); return o.every(x => Math.abs(x - z) < 1e-6) ? null : o; };   /* 늘 같은 줄 = 없음 */   /* ✏️ 줄 값 = q[2] { cv: 9칸 0 ~ 1 } (알갱이 사는 동안 크기 · 진하기 · 색) */
 const CVN = 16, cvOk = (a, d) => Array.isArray(a) && a.length === CVN ? a.map((x, i) => num(x, 0, 1, d[i])) : d.slice();
@@ -182,8 +181,8 @@ function build(st) {
     if (isNew(d, s.t)) { if (dirty) { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),${co.toFixed(2)});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; } cb = s.bm || 0; co = s.op != null ? s.op : 1; }   // 🧷 무늬 위에 무늬 = 앞 층을 결과에 겹쳐 두고 새로 (그 카드 섞는 법)
     if (d.tm) mv = true; const sl = d.rs && s.ref ? names[s.ref] || 'SZ' : 'SZ';
     const body = d.c(V, s), reads = d.t === 'src' ? 0 : d.r || 1; w++; const nm = 'W' + w;
-    pre += `vec4 ${nm}(vec2 s){${body.replace(/\bW\(/g, prev + '(').replace(/\bS\(/g, sl + '(').replace(/\bR\(/g, rv + '(')}}\n`;
-    C[nm] = 1 + reads * C[prev] + (d.rs || 0) * C[sl] + (s.t === 'getr' ? C[rv] : 0); prev = nm; if (s.uid) names[s.uid] = nm; dirty = true; });
+    pre += `vec4 ${nm}(vec2 s){${body.replace(/\bW\(/g, prev + '(').replace(/\bS\(/g, sl + '(')}}\n`;
+    C[nm] = 1 + reads * C[prev] + (d.rs || 0) * C[sl]; prev = nm; if (s.uid) names[s.uid] = nm; dirty = true; });
   let out = rv; if (dirty) { pre += `vec4 RZ(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),${co.toFixed(2)});}\n`; C.RZ = 1 + C[rv] + C[prev]; out = 'RZ'; }
   const total = C[out]; if (total > HEAVY) throw new Error('너무 무거워요 (번지기 · 빛 번짐 · 흐림 · 빛줄기 · 칸 쓰기를 줄여 주세요)');
   return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total, sec: SEC };
