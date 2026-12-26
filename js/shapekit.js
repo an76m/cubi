@@ -789,7 +789,7 @@ function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || 
   return Object.keys(o).length ? o : null; }
 function akAt(a, t) { const A = a.v, f = ((t - .5 / AKN) % 1 + 1) % 1 * AKN, j = Math.floor(f) % AKN; return A[j] + (A[(j + 1) % AKN] - A[j]) * (f - Math.floor(f)); }
 const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
-const tsOf = sh => akNum(sh && sh.ts, 1, 8, 2);
+const tsOf = sh => akNum(sh && sh.ts, .2, typeof ANIM_MAX === 'number' ? ANIM_MAX : 2, 2);
 function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
 /* 〰 곡선 블록 길 하나 → 점 목록 [x, y, …] (베지어 = 촘촘히 · 닫힌 길 = 처음으로 돌아와요 · 숫자만) */
 function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : [], o = [], N = v => +v || 0, bz = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }; if (!A.length) return o;
