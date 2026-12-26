@@ -278,14 +278,10 @@
         try { const R = x.R; if (!R) return true;
             if (x.g === 'flt') { const D = window.StackFx && StackFx.D; return !!D && (R.rows || []).every(W => W.st.every(q => { const d = D[q[0]]; return d && Object.keys(q[1] || {}).every(k => k === '_du' || (d.ps || []).some(p => p[0] === k)); })); }
             const P = window.ShapeKit && ShapeKit.P, SP = ['new', 'src', 'use', 'cols', 'grad', 'look', 'set', 'crv']; return !!P && Object.values(R).filter(Array.isArray).every(a => a.every(q => !Array.isArray(q) || typeof q[0] !== 'string' || SP.includes(q[0]) || P[q[0]])); } catch (e) { return false; } }
-    function moCard(i) {   /* 🎬 모션 예시 카드 = 장면이 그 자리에서 움직여요 (도련 12-26 모션예시_시안 그대로 · 창을 닫으면 멈춰요) */
-        const c = document.createElement('canvas'); c.width = c.height = 212; c.style.cssText = 'width:106px;height:106px;border-radius:10px;background:#fff7ec;display:block'; const x = c.getContext('2d'), P = MoScene.get(i), t0 = performance.now(); let last = 0, on = false;
-        const draw = now => { if (on && !c.isConnected) return; if (c.isConnected) on = true; if (now - last > 50) { last = now; x.fillStyle = '#fff7ec'; x.fillRect(0, 0, 212, 212); try { const g = GlMotion.render(P, ((now - t0) / 1000) % P.dur, 212); if (g) x.drawImage(g, 0, 0); } catch (e) { return; } } requestAnimationFrame(draw); };
-        requestAnimationFrame(draw); return c; }
     function open() {
         { const cur = nowKind(), GO = ['gshp', 'flt'].filter(g => (window.ppSlots || []).includes(g)), L = TOUR.filter(x => GO.includes(x.g) && tourOk(x)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g));
             PaperView.tourPick({ id: 'ptPick', sub: `지금 스티커 = <b>${KN[cur] || ''}</b>`,
-                cards: L.map(x => ({ sec: x.R && x.R.scene != null ? '🎬 모션 예시' : SEC[x.g], sk: x.g, view: x.R && x.R.scene != null && window.GlMotion && window.MoScene ? moCard(x.R.scene) : window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })),
+                cards: L.map(x => ({ sec: SEC[x.g], sk: x.g, view: window.PT_VIEW ? PT_VIEW.get(x.k) : '', name: `${x.e} ${x.n}`, tags: usedOf(x).map(m2 => [m2, UN[m2]]), tip: x.d, no: !canRun(x) })),
                 pick: i => { const ex = L[i]; if (!ex) return; if (!canRun(ex)) { noRun(ex); return false; } start(ex); } }); }
     }
     window.padTour = { open, start: i => start(TOUR[i]), finish, TOUR, shpSteps, get state() { return { on: T.on, i: T.i, done: !!T.done, err: T.err || '' }; }, set fast(v) { T.fast = !!v; }, set speed(v) { T.speed = +v || 1; } };
