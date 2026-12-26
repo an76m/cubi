@@ -1817,6 +1817,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return svgData(`<svg data-gs="${txt}" xmlns="http://www.w3.org/2000/svg" width="${wh[0]}" height="${wh[1]}" viewBox="${vb.map(N).join(' ')}"></svg>`); }
     /* ---- 필터를 쌓을 레이어 ---- */
     const fltL = () => fltOk(P.cur) ? P.cur : null;   // 필터를 쌓을 곳 = 고른 레이어 그대로
+    window.ppFxNew = () => { P.cur = P.layers.find(l => l.type === 'paper') || null; return fxMake(); };   /* 💡 예시 보기 = 빈 필터 줄 (혼자 서는 필터 · 🎬 모션 장면) */
     function fxMake() {                                                        // 🪄 필터 = 고른 레이어에 바로 · 종이 · 아무것도 안 골랐으면 빈 필터 줄 하나
         const S = P.cur; if (fltOk(S)) return S;
         if (!S || S.type === 'paper') { histSt(); const N = addLayer('fx', lyName('fx')); P.cur = N; P.sel = null; P.dirty = true; renderAll(); paintLayers(); return N; }
