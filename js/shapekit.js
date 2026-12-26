@@ -62,6 +62,27 @@ function segGrid(S, pad) {
   return (x, y) => { const i = Math.floor((x - x0) / C), j = Math.floor((y - y0) / C); if (i < 0 || j < 0 || i >= NX || j >= NY) return Math.max(x0 - x, x - x1, y0 - y, y - y1, 0) + r;
     const L = G[j * NX + i]; if (!L.length) return r; let d = 1e9; for (const n of L) { const s = S[n], dd = segD(x, y, s[0], s[1], s[2], s[3]) - (s[4] || 0); if (dd < d) d = dd; } return Math.min(d, r); };
 }
+/* 🟪 칸 도트 (벡터 도트 · 도련 12-26) : 자료 = pal 색 목록 · px = [왼쪽 칸, 위 칸, 가로 칸 수, 글자 줄] (글자 하나 = 칸 하나 · . = 빈칸 · 1 ~ z = pal 차례) · 칸 자리 = 종이 가운데가 0 · -16 ~ 15
+   붙은 칸 = 한 덩어리 둘레 · 테두리 = 둘레를 따라 w 칸 굵기 (모서리 = 각지게) */
+const DOT_M = 35, DOT_H = 16, isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+function dotDec(v) { const M = new Map(), pal = Array.isArray(v && v.pal) ? v.pal : [], q = v && v.px; if (!Array.isArray(q) || typeof q[3] !== 'string') return M; const x0 = Math.round(+q[0]) || 0, y0 = Math.round(+q[1]) || 0, w = clamp(Math.round(+q[2]) || 1, 1, DOT_H * 2);
+  for (let i = 0; i < q[3].length && i < 1024; i++) { const n = parseInt(q[3][i], 36), c = pal[n - 1], x = x0 + i % w, y = y0 + Math.floor(i / w); if (n > 0 && isHex(c) && x >= -DOT_H && y >= -DOT_H && x < DOT_H && y < DOT_H) M.set(x + ',' + y, c.toLowerCase()); } return M; }
+function dotEnc(M) { if (!M.size) return { pal: [], px: null }; let x0 = 99, y0 = 99, x1 = -99, y1 = -99; const n = {}; M.forEach((c, k) => { const [x, y] = k.split(',').map(Number); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); n[c] = (n[c] || 0) + 1; });
+  const pal = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, DOT_M); let t = ''; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const j = pal.indexOf(M.get(x + ',' + y)); t += j < 0 ? '.' : (j + 1).toString(36); } return { pal, px: [x0, y0, x1 - x0 + 1, t] }; }
+function dotLoops(has, keys) { const E = new Map(), add = (x, y, bx, by, d) => { const k = x + ',' + y; if (!E.has(k)) E.set(k, []); E.get(k).push({ x: bx, y: by, d }); };   // 칸들 → 바깥 둘레 길 (안쪽 변은 없어요 · 모서리만 닿은 칸 = 따로)
+  keys.forEach(([x, y]) => { if (!has(x, y - 1)) add(x, y, x + 1, y, 0); if (!has(x + 1, y)) add(x + 1, y, x + 1, y + 1, 1); if (!has(x, y + 1)) add(x + 1, y + 1, x, y + 1, 2); if (!has(x - 1, y)) add(x, y + 1, x, y, 3); });
+  const out = []; for (const [k0, L0] of E) while (L0.length) { let e = L0.pop(); const s = k0.split(',').map(Number), d0 = e.d, P0 = [s]; let d = d0;
+    for (;;) { const k = e.x + ',' + e.y, L = E.get(k); let i = L.findIndex(q => q.d === (d + 1) % 4); if (i < 0) { if (k === k0) break; i = L.findIndex(q => q.d === d); if (i < 0) i = L.findIndex(q => q.d === (d + 3) % 4); if (i < 0) break; } const n = L.splice(i, 1)[0]; if (n.d !== d) P0.push([e.x, e.y]); e = n; d = n.d; }
+    if (d === d0) P0.shift(); out.push(P0); }
+  return out; }
+const DOTG = new Map();
+function dotGeo(v) { const w = clamp(+v.w || 0, 0, .98), key = JSON.stringify([v.px, (v.pal || []).length, w]); if (DOTG.has(key)) return DOTG.get(key);   // A = 테두리까지 바깥 둘레 (칸 1 = 1) · 변 [x0, y0, x1, y1]
+  const M = dotDec(v), f = (x, y) => M.has(x + ',' + y), cells = [...M.keys()].map(k => k.split(',').map(Number)), segs = (Ls, m) => { const S = []; Ls.forEach(Q => Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length]; S.push([m(a[0]), m(a[1]), m(b[0]), m(b[1])]); })); return S; }; let o;
+  if (!(w > 0)) { const S = segs(dotLoops(f, cells), a => a); o = { M, w, A: S }; }
+  else { const all = new Map(), put = (x, y) => all.set(x + ',' + y, [x, y]);   // 줄 하나 = 두 칸 (짝수 = 테두리 자리 · 홀수 = 칸 속)
+    cells.forEach(([i, j]) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) put(2 * i + a, 2 * j + b); });
+    const m = a => a % 2 ? (a - 1) / 2 + w / 2 : a / 2 - w / 2, L = Q => segs(dotLoops((x, y) => Q.has(x + ',' + y), [...Q.values()]), m); o = { M, w, A: L(all) }; }
+  DOTG.set(key, o); if (DOTG.size > 40) DOTG.delete(DOTG.keys().next().value); return o; }
 const ringPts = (cx, cy, r, n = 48) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(i / n * TAU), cy + r * Math.sin(i / n * TAU)]);
 
 /* ───────── 🧰 손잡이 만들기 ───────── */
@@ -448,6 +469,12 @@ Object.assign(P, {
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a); return S(lx * k + T.W / 2, ly * k + T.H / 2); }; },
     hd: v => v.path === '원 따라' || v.path === '원 아래쪽' ? [hC(v), hR(v, 'R', '원 크기', ((v.a0 == null ? -90 : v.a0) + 40) * D2R), hR(v, 'r', '글자 크기', ((v.a0 == null ? -90 : v.a0) + 140) * D2R)] : v.path === '곡선 따라' ? [0, 1, 2, 3].map(n => ({ id: 'p' + n, k: ['x' + n, 'y' + n], p: [v['x' + n], v['y' + n]], o: n === 1 ? [v.x0, v.y0] : n === 2 ? [v.x3, v.y3] : null, c: n === 0 || n === 3 ? 'y' : 'b', lab: ['시작', '휘기', '휘기', '끝'][n], set: (v, q) => { v['x' + n] = Math.round(q[0]); v['y' + n] = Math.round(q[1]); } })) : [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
   /* 🔲 패턴 */
+  dots: { cat: '놓기', menu: 0, lv: '초', n: '칸 도트', ic: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z M9 9h6v6H9z', m: '칸에 찍어요 · 붙은 칸 = 한 덩어리 · 크게 해도 또렷 (js/glshape.js dotItems)', prim: 1,
+    f: [...POS, ['s', '칸 크기', 2, 40, .5], ['rot', '돌리기', -180, 180, 1, '°'], ['w', '테두리 굵기', 0, 1, .05]], d: { x: 0, y: 0, s: 10, n: 16, rot: 0, w: .2, ec: '#8e3a5e', pal: [], px: null }, noGui: () => ['w'],
+    fn: v => { const G = dotGeo(v), s = Math.max(.1, +v.s || 10), a = (v.rot || 0) * D2R; if (!G.A.length) return () => 1e9; const S = G.A.map(q => q.map(z => z * s)), D = segGrid(S, 40);
+      return (x, y) => { const [lx, ly] = rotIn(x - (v.x || 0), y - (v.y || 0), a), d = D(lx, ly); let ins = false; for (const q of S) if ((q[3] > ly) !== (q[1] > ly) && lx < q[0]) ins = !ins; return ins ? -d : d; }; },   // 세로 변만 세요 (변 = 가로 · 세로뿐)
+    hd: v => { const h = v.n / 2 * v.s; return [{ id: 'c', p: LW(v, 0, h + 20), o: LW(v, 0, h), c: 'y', lab: '자리', set: (v, q) => { const [ox, oy] = rotP(0, v.n / 2 * v.s + 20, (v.rot || 0) * D2R); v.x = q[0] - ox; v.y = q[1] - oy; } },
+      { id: 's', p: LW(v, h + 14, h + 14), o: LW(v, h, h), c: 'g', lab: '칸 크기', set: (v, q) => { const [lx, ly] = LI(v, q); v.s = clamp(Math.round((Math.max(lx, ly) - 14) / (v.n / 2) * 2) / 2, 2, 40); } }, Object.assign(hA(v, 'rot', h + 20, '돌리기', -90), { o: LW(v, 0, -h) })]; } },   // 점 = 모눈 밖 (찍는 데 걸리지 않게)
   curve: { cat: '놓기', menu: 0, lv: '초', n: '곡선', ic: 'M4 17c3-9 6-11 8-6s5 4 8-6', m: '블록 안 도구로 그려요 (점 찍기 · 곡선 · 선 · 점 다듬기) · 🪣 칠하기 = 닫힌 선 안을 칠해요', prim: 1, f: [['w', '선 굵기', 0, 60, .5], ['op', '투명도', .05, 1, .05]],
     d: { ps: [], w: 6, op: 1 },   /* 〰 곡선 블록 (도련 12-26 '곡선을 누르면 블록 · 블록에 곡선 도구') : ps = [{ p: [{ x, y, hi, ho, sm }], cl 닫힘, fc 면 색, sc 선 색 (없으면 안 그려요) }] 모양 칸 좌표 · pl = 셰이더 조각 (선 · 면 하나씩 · js/glshape.js) */
     fn: v => { const W = Math.max(0, +v.w || 0), S = [], Fl = []; if (Array.isArray(v.pl)) { if (v.k === '면') Fl.push(...v.pl.filter(Array.isArray)); else S.push(...v.pl.filter(x => Array.isArray(x) || (x && Array.isArray(x.A)))); }
@@ -798,5 +825,5 @@ function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : []
   const seg = (a, b) => { const ax = N(a.x), ay = N(a.y), bx = N(b.x), by = N(b.y), ox = a.ho ? N(a.ho.x) : ax, oy = a.ho ? N(a.ho.y) : ay, ix = b.hi ? N(b.hi.x) : bx, iy = b.hi ? N(b.hi.y) : by, k = ox !== ax || oy !== ay || ix !== bx || iy !== by ? Math.max(4, Math.min(24, Math.ceil(Math.hypot(bx - ax, by - ay) / 4))) : 1;
     for (let i = 1; i <= k; i++) { const t = i / k; o.push(bz(ax, ox, ix, bx, t), bz(ay, oy, iy, by, t)); } };
   o.push(N(A[0].x), N(A[0].y)); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.cl && A.length > 2) seg(A[A.length - 1], A[0]); return o; }
-window.ShapeKit = { crvFlat, AKN, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { dotDec, dotEnc, dotGeo, DOT_M, crvFlat, AKN, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

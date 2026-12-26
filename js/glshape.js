@@ -10,7 +10,7 @@
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
-const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', ...BAKE]);
+const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', 'dots', ...BAKE]);
 const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
 const HEAD = `#version 300 es
@@ -276,6 +276,23 @@ function crvItems(g, st, sh, i, FF) { const K = window.ShapeKit, v = st.v, W = M
     else F = FF({ steps: [{ t: 'curve', on: true, v: b.kind === 'f' ? { k: '면', pl: b.pl } : { k: '선', pl: b.pl, w: W } }] });
     if (F) out.push({ id: out.length ? st.id + '_' + out.length : st.id || 'i' + i, steps: [], F, col: b.col, a: b.a, gr: b.gr }); });
   return out; }
+/* 🟪 칸 도트 → 재료 : 자료 그림 한 장 (왼쪽 위 32 × 32 = 칸 색 · 그 밑 = 둘레 변) · 거리 = 둘레 5 × 5 칸만 보고 (빠르게) · 멀면 변으로 · 뒤에 모양을 바꾸는 부품이 없으면 = 재료 하나 (cp = 자리마다 색 · 색 수 상관없이) · 있으면 (거울 · 칸 · 휘기 …) = 색마다 재료 하나 (모양째 같이 바뀌게 · 많이 쓴 색 10 · 나머지는 가까운 색으로) */
+function dotDat(v, near) { const K = window.ShapeKit, key = 'dt' + JSON.stringify([v.px, v.pal, v.w, near ? 1 : 0]); return dat(key, () => { const G = K.dotGeo(v); if (!G.A.length) return null; const nA = G.A.length, W = 64, H = 32 + Math.ceil(nA / W), D = new Float32Array(W * H * 4);
+  const rgb = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }, cnt = new Map(); G.M.forEach(c => cnt.set(c, (cnt.get(c) || 0) + 1)); let cs = [...cnt.keys()].sort((a, b) => cnt.get(b) - cnt.get(a)); const all = cs; if (near) cs = cs.slice(0, 10);
+  const ix = new Map(all.map(c => { let j = cs.indexOf(c); if (j < 0) { const a = rgb(c); let m = 9; cs.forEach((q, i) => { const b = rgb(q), d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < m) { m = d; j = i; } }); } return [c, j]; }));
+  G.M.forEach((c, k) => { const [x, y] = k.split(',').map(Number), j = ix.get(c); D.set([...rgb(cs[j]), j + 1], ((y + 16) * W + x + 16) * 4); }); G.A.forEach((q, i) => D.set(q, (32 * W + i) * 4));
+  return { D, W, H, f: 'rgba', tb: [nA, G.w / 2, 0, 0], cs }; }); }
+function dotItems(g, st, sh, i, split) { const v = st.v, u = g.u, d = dotDat(v, split); if (!d || g.tex.length >= MAXT) return []; const k = g.tex.length, T = `T${k}`, id = st.id || 'i' + i, S = u(Math.max(.1, +v.s || 10)), w = +v.w > 0, ec = /^#[0-9a-f]{6}$/i.test(v.ec) ? v.ec : '#8e3a5e'; g.tex.push({ dat: d });
+  g.src += `vec2 DL${k}(vec2 p){return rotIn(p-vec2(${u(v.x || 0)},${u(v.y || 0)}),${u((v.rot || 0) * D2R)})/${S};}
+vec4 DC${k}(ivec2 t){t+=16;return t.x<0||t.y<0||t.x>31||t.y>31?vec4(0):texelFetch(${T},t,0);}
+vec2 DS${k}(vec2 p){float h=TB[${k}].y,a=9.,ca=9.,b=9.,cb=9.;ivec2 c=ivec2(floor(p));bool in0=DC${k}(c).a>.5;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ivec2 t=c+ivec2(x,y);vec2 q=max(max(vec2(t)-p,p-vec2(t)-1.),0.);if(DC${k}(t).a>.5){a=min(a,length(max(q-h,0.)));ca=min(ca,max(q.x,q.y));}else{b=min(b,length(q));cb=min(cb,max(q.x,q.y));}}
+return vec2(in0?-h-b:a>0.?a:ca-h,in0?h-cb:h+ca);}
+float DA${k}(vec2 p){float r=DS${k}(p).x;if(abs(r)<1.4)return r;float d=1e9;bool s=false;int n=int(TB[${k}].x);for(int j=0;j<4200;j++){if(j>=n)break;vec4 a=texelFetch(${T},ivec2(j%64,32+j/64),0);vec2 q=p-clamp(p,min(a.xy,a.zw),max(a.xy,a.zw));d=min(d,dot(q,q));if((a.w>p.y)!=(a.y>p.y)&&p.x<a.x)s=!s;}d=sqrt(d);return s?-d:d;}\n`;
+  const A = g.fn(`return DA${k}(DL${k}(p))*${S};`), hex = c => { const n = parseInt(c.slice(1), 16); return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
+  if (!split) return [{ id, steps: [], F: A, col: d.cs[0], cp: (e, c, q) => `if(${e}*m${q.slice(1)}<1.){vec2 l=DL${k}(${q}),gg=l-.5,ii=floor(gg);float pc=${S}*m${q.slice(1)};vec2 ff=clamp((gg-ii-.5)*pc+.5,0.,1.);vec4 s=vec4(0);for(int b=0;b<2;b++)for(int a=0;a<2;a++){vec4 e4=DC${k}(ivec2(ii)+ivec2(a,b));if(e4.a>.5)s+=vec4(e4.rgb,1.)*max(.0001,(a==1?ff.x:1.-ff.x)*(b==1?ff.y:1.-ff.y));}if(s.a>0.)${c}=s.rgb/s.a;${w ? `${c}=mix(${c},${hex(ec)},clamp(.5+DS${k}(l).y*pc,0.,1.));` : ''}}` }];
+  const L = [{ id, steps: [], F: A, col: (w ? ec : d.cs[0]).toLowerCase() }];
+  d.cs.forEach((c, j) => { if (!j && !w) return; L.push({ id: id + '_' + (j + 1), steps: [], col: c, F: g.fn(`vec2 l=DL${k}(p);ivec2 c=ivec2(floor(l));float a=9.,b=9.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ivec2 t=c+ivec2(x,y);vec2 q=max(max(vec2(t)-l,l-vec2(t)-1.),0.);float d=length(q);if(int(DC${k}(t).a+.5)==${j + 1})a=min(a,d);else b=min(b,d);}float r=a>0.?min(a,2.):-b;return ${w ? `max(r,DS${k}(l).y)` : 'r'}*${S};`) }); });
+  return L; }
 function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh = Object.assign({}, sh0, { steps: ordSteps(sh0.steps) }); PCTX.c = ctxOf(sh0);
   const FF = it => { if (!it.F) { it.F = chain(g, it.steps, { one: sh.one }); it.colf = g.colf; } return it.F; }, U = A => A.map(FF).filter(Boolean).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null);
   sh.steps.forEach((st, i) => { if (!st.on) return; const p = K && K.P[st.t]; if (!p) return;
@@ -289,7 +306,7 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
         else N = blobOf(A, keep === 'out' ? [A, ...Bs] : [...Bs, A], k, so.mc, A.id);
         [A, ...Bs].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
       const F = keep === 'all' ? fa : g.fn(`float a=${fa}(p),b=${keep === 'in' ? '' : '-'}${fb}(p),h=max(${k}-abs(a-b),0.)/max(${k},1e-4);return max(a,b)+h*h*${k}*.25;`);   // 👁 끔 = 자른 가장자리가 말랑
-      N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu };
+      N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu, cp: A.cp };
       [A, ...(!vis ? Bs : [])].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (st.t === 'blend') { const A = L.find(it => it.id === st.v.a), B = L.find(it => it.id === st.v.b); if (!A || !B || A.mu || B.mu) return; const fa = FF(A), fb = FF(B); if (!fa || !fb) return;   // 🔀 색 섞기 = A → B 사이 장 (모양 · 색이 조금씩)
       const n = Math.max(1, Math.min(20, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), M = [], va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
@@ -303,22 +320,23 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
       const N = blobOf(S[S.length - 1], S, g.u(Math.max(0, st.v.k || 0)), st.v.mc, S[0].id); S.forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (p.meta) return;
     if (st.t === 'curve' && Array.isArray(st.v.ps)) { L.push(...crvItems(g, st, sh, i, FF)); return; }   // 〰 곡선 블록 (길마다 면 · 선 · 굵기 · 투명도 · 점선 · 선 끝 · 그라데이션 · 그룹 합치기 · 빼기 · 겹친 곳)
+    if (st.t === 'dots') { L.push(...dotItems(g, st, sh, i, sh.steps.slice(i + 1).some(q => { const w = q.on && K.P[q.t]; return w && !w.meta && !w.prim && w.cat !== '무늬' && q.t !== 'mix'; }))); return; }   // 🟪 칸 도트
     if (PRIM.has(st.t) || PATP.has(st.t)) { if (p.cat === '무늬' && st.v.c) L.push({ id: st.id || 'i' + i, steps: [{ t: 'fill', on: true, v: { m: 0 } }, Object.assign({}, st, { v: Object.assign({}, st.v, { mode: '∩ 겹친 곳' }) })], col: st.v.c, mu: 1 }); else L.push({ id: st.id || 'i' + i, steps: [st], col: st.v.col || sh.c }); return; }
     if (isMu(st)) { L.push({ id: st.id || 'i' + i, steps: [{ t: 'fill', on: true, v: { m: 0 } }, st], col: st.v.c, mu: 1 }); return; }   // 🔲 무늬 = 종이 가득부터
-    L.forEach(it => { if (!it.F) it.steps.push(st); else { it.steps = [{ t: '_F', fn: it.F, on: true }, st]; it.F = null; } }); });   // 바꾸기 · 칸 · 색 = 놓인 재료 모두에
+    L.forEach(it => { if (!it.F) it.steps.push(st); else { it.steps = [{ t: '_F', fn: it.F, on: true }, st]; it.F = null; it.cp = null; } }); });   // 바꾸기 · 칸 · 색 = 놓인 재료 모두에
   L.forEach(FF); return L.filter(it => it.F); }
 function shapeProg(g, sh, pre, out) { const L = items(g, sh); if (!L.length) return '';
-  if (L.length === 1 && !L[0].parts && !(L[0].a < 1) && !L[0].gr) { g.colf = L[0].colf; return shapeProg0(g, Object.assign({}, sh, { _F: L[0].F, c: L[0].col }), pre, out); }   // 재료 하나 = 예전 그대로 (그라데이션 · 펄 · 색 차례)
+  if (L.length === 1 && !L[0].parts && !(L[0].a < 1) && !L[0].gr && !L[0].cp) { g.colf = L[0].colf; return shapeProg0(g, Object.assign({}, sh, { _F: L[0].F, c: L[0].col }), pre, out); }   // 재료 하나 = 예전 그대로 (그라데이션 · 펄 · 색 차례)
   const u = g.u, hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
   const all = L.map(it => it.F).reduce((a, b) => a ? g.fn(`return min(${a}(p),${b}(p));`) : b, null);
-  const C = q => { let b = ''; L.forEach((it, i) => { const e = `e${q}_${i}`, c = `k${q}_${i}`; if (it.bl && it.bl.F === it.F) { b += it.bl.C(e, c, `q${q}`); return; } b += `float ${e}=${it.F}(q${q});vec3 ${c};`;   // 🔁 색 섞기 = 장마다 거리 · 색을 한 번에
+  const C = q => { let b = ''; L.forEach((it, i) => { const e = `e${q}_${i}`, c = `k${q}_${i}`; if (it.bl && it.bl.F === it.F) { b += it.bl.C(e, c, `q${q}`); return; } b += `float ${e}=${it.F}(q${q});vec3 ${c};`; if (it.cp) { b += `${c}=${hex(it.col)};` + it.cp(e, c, `q${q}`); return; }   // 🔁 색 섞기 = 장마다 거리 · 색을 한 번에
       if (it.parts) { const W = u(it.W || 6); b += `{float m=1e9;${it.parts.map((pt, j) => `float p${j}=${pt.F}(q${q});m=min(m,p${j});`).join('')}` + (it.mc === 'soft' ? `vec3 s=vec3(0);float ws=0.;${it.parts.map((pt, j) => `{float w=exp(-(p${j}-m)/${W});s+=${hex(pt.col)}*w;ws+=w;}`).join('')}${c}=s/ws;}`   // 부드럽게 = 가까운 색끼리 섞여요
         : `${c}=${hex(it.parts[0].col)};float pb=p0;${it.parts.slice(1).map((pt, j) => `if(p${j + 1}<=0.||(pb>0.&&p${j + 1}<pb)){pb=p${j + 1};${c}=${hex(pt.col)};}`).join('')}}`); }   // 또렷하게 = 뒤 것이 위 · 틈 = 가까운 색
       else if (it.colf && sh.cols && sh.cols.length > 1 && it.col === sh.c) b += `{float ci=${it.colf}(q${q},${u(sh.cols.length)});${c}=${sh.cols.map((cc, j) => j < sh.cols.length - 1 ? `ci<${j}.5?${hex(cc)}:` : hex(cc)).join('')};}`;   // 🎨 칸마다 색 = 모양 색 부품에 (부품 색은 그대로 · 12-25)
       else if (it.gr) { const G = it.gr, dx = G.p1[0] - G.p0[0], dy = G.p1[1] - G.p0[1], dd = Math.max(1e-4, dx * dx + dy * dy); b += `${c}=mix(${hex(it.col)},${hex(G.c2)},clamp(dot(q${q}-vec2(${u(G.p0[0])},${u(G.p0[1])}),vec2(${u(dx)},${u(dy)}))/${u(dd)},0.,1.));`; }   // 🌈 곡선 블록 길 그라데이션
       else b += `${c}=${hex(it.col)};`; });
-    const gm = it => (it.parts ? it.parts.every(pt => pt.col === sh.c) : (!it.gr && !it.bl && it.col === sh.c)) ? '1.' : '0.';   /* 🌈 그라데이션 = 모양 색 재료에만 (흰 글자처럼 따로 색 준 재료는 그 색 그대로 · 도련 12-26) */
-    b += `vec3 c${q}=k${q}_0;float eb${q}=e${q}_0,a${q}=${u(L[0].a == null ? 1 : L[0].a)},gm${q}=${gm(L[0])};` + L.slice(1).map((it, i) => `if(e${q}_${i + 1}<=0.||(eb${q}>0.&&e${q}_${i + 1}<eb${q})){eb${q}=e${q}_${i + 1};c${q}=k${q}_${i + 1};a${q}=${u(it.a == null ? 1 : it.a)};gm${q}=${gm(it)};}`).join(''); return b; };   // a = 투명도 (〰 곡선 블록)   // 뒤에 놓인 것이 위 · 밖 = 가까운 것
+    const gm = (it, c) => it.cp ? `(distance(${c},${hex(sh.c)})<.004?1.:0.)` : (it.parts ? it.parts.every(pt => pt.col === sh.c) : (!it.gr && !it.bl && it.col === sh.c)) ? '1.' : '0.';   /* 🌈 그라데이션 = 모양 색 재료에만 (흰 글자처럼 따로 색 준 재료는 그 색 그대로 · 도련 12-26) */
+    b += `vec3 c${q}=k${q}_0;float eb${q}=e${q}_0,a${q}=${u(L[0].a == null ? 1 : L[0].a)},gm${q}=${gm(L[0], `k${q}_0`)};` + L.slice(1).map((it, i) => `if(e${q}_${i + 1}<=0.||(eb${q}>0.&&e${q}_${i + 1}<eb${q})){eb${q}=e${q}_${i + 1};c${q}=k${q}_${i + 1};a${q}=${u(it.a == null ? 1 : it.a)};gm${q}=${gm(it, `k${q}_${i + 1}`)};}`).join(''); return b; };   // a = 투명도 (〰 곡선 블록)   // 뒤에 놓인 것이 위 · 밖 = 가까운 것
   return shapeProg0(g, Object.assign({}, sh, { _F: all, _C: C }), pre, out); }
 function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색칠 차례대로) · out 을 주면 { pre 거리 셈 · ds 거리 이름들 · draw 칠 } 로 나눠요 (스티커 한 장 = 셰이더 하나)
   PCTX.c = ctxOf(sh); const u = g.u, K = window.ShapeKit, pcs = !sh._F && K && K.pcs ? K.pcs(sh.steps) : null, sx = sh.sx != null ? sh.sx : 1, sy = sh.sy != null ? sh.sy : 1, r = (sh.r || 0) * D2R;
