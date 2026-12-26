@@ -81,7 +81,7 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
   if (t === 'arc' && v.span >= 359.5) { const ri = Math.min(v.ri, v.r - 1); return ri > 0 ? g.fn(`return abs(length(p-${C()})-${u((v.r + ri) / 2)})-${u((v.r - ri) / 2)};`) : g.fn(`return length(p-${C()})-${u(v.r)};`); }
   if (t === 'bar') { const c = Math.cos(v.a * D2R) * v.l / 2, s = Math.sin(v.a * D2R) * v.l / 2; return g.fn(`return segD(p,vec2(${u(v.x - c)},${u(v.y - s)}),vec2(${u(v.x + c)},${u(v.y + s)}))-${u(v.t / 2)};`); }
   if (t === 'polar') return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});float th=atan(l.x,-l.y),r=${u(v.R)}*(1.+${u(v.A)}*cos(${u(v.k)}*th))+${u(v.B)}*sin(${u(v.m)}*th);return (length(l)-max(0.,r))*.7;`);
-  if (t === 'heart') { const k = .55 / v.r, sq = 1.3 - .6 * v.b; return g.fn(`float k=${u(k)},Y=.52-(p.y-${u(v.y)})*k;if(Y>.45)Y=.45+(Y-.45)*${u(sq)};return sdHeart(vec2((p.x-${u(v.x)})*k,Y))/k;`); }
+  if (t === 'heart') { const k = .55 / v.r, sq = 1.3 - .6 * v.b; return g.fn(`vec2 q=rotIn(p-vec2(${u(v.x)},${u(v.y)}),${u((v.rot || 0) * D2R)});float k=${u(k)},Y=.52-q.y*k;if(Y>.45)Y=.45+(Y-.45)*${u(sq)};return sdHeart(vec2(q.x*k,Y))/k;`); }
   if (t === 'tear') return g.fn(`vec2 l=p-${C()};return sdUCap(vec2(l.x,-l.y),${u(v.r)},${u(v.r * .04)},${u(v.r * v.t)});`);
   if (t === 'moon') return g.fn(`vec2 l=p-${C()};return max(length(l)-${u(v.r)},-(length(l-vec2(${u(v.r * v.th)},0.))-${u(v.r * .9)}));`);
   if (t === 'cloud') { const R = v.r, n = Math.round(v.n), rb = R * (n > 3 ? .36 : .44); let b = `vec2 l=p-${C()};float d=segD(l,vec2(${u(-R * .62)},${u(R * .18)}),vec2(${u(R * .62)},${u(R * .18)}))-${u(R * .3)};`;
