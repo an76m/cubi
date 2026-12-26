@@ -90,7 +90,6 @@ const D = {
         + `if(K.a>0.){float al=clamp(C9(u,${V('ca')}),0.,1.)*(1.-${V('tw')}/100.*(.5+.5*sin(P2*(age*3.+r8))));`
         + (ti ? `float uq=min(15.,floor(u*16.))/15.;vec3 cc=uq<.5?mix(${V('c')},${V('c1')},uq*2.):mix(${V('c1')},${V('c2')},uq*2.-1.);float lm=dot(K.rgb,vec3(.299,.587,.114));K.rgb=lm<.5?cc*(.35+1.3*lm):mix(cc,vec3(1.),(lm-.5)*1.2);` : '')
         + `vec4 pc=vec4(K.rgb,1.)*al;C=pc+C*(1.-pc.a);}}o=C+o*(1.-C.a);}return o;`; } },
-  mscene: { g: 0, n: '모션 장면', ic: '🎬', t: 'src', tm: 1, du: 1, d: '예전 🎬 모션 예시 장면을 그대로 재생해요 (말랑 효과공방 원본 · 예전 모션 셰이더 js/glmotion.js 로 그려요 · 고치는 화면 없이 보기만) · ⏱ 시간 = 그 장면 길이', ps: [['k', '장면', 0, (window.MoScene ? MoScene.names : ['장면'])]], c: () => 'return Smo(s);' },   /* 🎬 무대 512 px = 종이 폭 · 가운데 = 종이 가운데 (도련 12-26 '2번') */
   lay: { g: 0, n: '모양 레이어 가져오기', ic: '🗂', t: 'src', d: '💠 모양 레이어 (무늬 · 모양) 를 작업 층으로 · 끝없이 이어져요 (흐르기로 밀어도 끝이 없어요)', c: () => 'return Slay(s);' },
   orig: { g: 0, n: '내 그림', ic: '🖼', t: 'src', d: '이 레이어 그림을 새 작업 층으로 (뒤에 깔거나 다시 덮어요)', c: () => 'return Sim(s);' },
   getr: { g: 0, n: '지금 결과 꺼내기', ic: '🖼', t: 'src', d: '여기까지 섞은 결과를 작업 층으로 (결과를 비추거나 흐리게)', c: () => 'return R(s);' },
@@ -143,7 +142,7 @@ const trkOk = (a, lo, hi, z) => { if (!Array.isArray(a) || a.length !== MYN) ret
 const CVN = 9, cvOk = (a, d) => Array.isArray(a) && a.length === CVN ? a.map((x, i) => num(x, 0, 1, d[i])) : d.slice();
 /* 그림 가운데 = (0.5, 0.42) · 긴 쪽 = 0.6 인 칸 (s) ↔ envfx 세상 (p · 긴 쪽 400) */
 const PRE = `const vec2 SC=vec2(.5,.42);const float SK=.0015;
-vec4 Smo(vec2 s){vec2 u=(s-SC-(B.xy+B.zw*.5)*SK)/(B.z*SK)+.5;return u.x<0.||u.y<0.||u.x>1.||u.y>1.?vec4(0.):texture(MO,u);}vec4 Sim(vec2 s){return ob((s-SC)/SK,0.);}vec4 Slay(vec2 s){return og((s-SC)/SK);}vec4 Sgp(vec2 f){vec2 u=GC.xy+(f+.5)*GC.zw;return f.x<-.5||f.y<-.5||f.x>.5||f.y>.5?vec4(0.):textureLod(G,u,0.);}vec4 SgpN(vec2 f,float i,float n){if(n<1.5)return Sgp(f);vec2 u=GC.xy+vec2((i+f.x+.5)/n,.5+f.y/n)*GC.zw;return f.x<-.5||f.y<-.5||f.x>.5||f.y>.5?vec4(0.):textureLod(G,u,0.);}float NPv(int i){return NP[i>>2][i&3];}float CVL(float u,int i0){float f=fract(u-.5/24.)*24.;int j=int(f);return mix(NPv(i0+j),NPv(i0+(j+1)%24),f-float(j));}float C9(float u,float a0,float a1,float a2,float a3,float a4,float a5,float a6,float a7,float a8){float v[9]=float[9](a0,a1,a2,a3,a4,a5,a6,a7,a8);float f=clamp(u,0.,1.)*8.;int j=min(int(f),7);return mix(v[j],v[j+1],f-float(j));}float Shh(vec2 s){vec2 p=(s-SC)/SK;return max(abs(p.x),abs(p.y))>298.?0.:hh(p);}vec3 Snn(vec2 s,float k){return nn((s-SC)/SK,k);}vec2 Sgd(vec2 s){return gd((s-SC)/SK);}vec4 SZ(vec2 s){return vec4(0.);}float Sd(vec2 s){vec2 p=(s-SC)/SK;return max(abs(p.x),abs(p.y))>298.?1.:sd(p)*SK;}float Slu(vec4 w){return dot(w.rgb/max(w.a,1e-4),vec3(.3,.59,.11));}
+vec4 Sim(vec2 s){return ob((s-SC)/SK,0.);}vec4 Slay(vec2 s){return og((s-SC)/SK);}vec4 Sgp(vec2 f){vec2 u=GC.xy+(f+.5)*GC.zw;return f.x<-.5||f.y<-.5||f.x>.5||f.y>.5?vec4(0.):textureLod(G,u,0.);}vec4 SgpN(vec2 f,float i,float n){if(n<1.5)return Sgp(f);vec2 u=GC.xy+vec2((i+f.x+.5)/n,.5+f.y/n)*GC.zw;return f.x<-.5||f.y<-.5||f.x>.5||f.y>.5?vec4(0.):textureLod(G,u,0.);}float NPv(int i){return NP[i>>2][i&3];}float CVL(float u,int i0){float f=fract(u-.5/24.)*24.;int j=int(f);return mix(NPv(i0+j),NPv(i0+(j+1)%24),f-float(j));}float C9(float u,float a0,float a1,float a2,float a3,float a4,float a5,float a6,float a7,float a8){float v[9]=float[9](a0,a1,a2,a3,a4,a5,a6,a7,a8);float f=clamp(u,0.,1.)*8.;int j=min(int(f),7);return mix(v[j],v[j+1],f-float(j));}float Shh(vec2 s){vec2 p=(s-SC)/SK;return max(abs(p.x),abs(p.y))>298.?0.:hh(p);}vec3 Snn(vec2 s,float k){return nn((s-SC)/SK,k);}vec2 Sgd(vec2 s){return gd((s-SC)/SK);}vec4 SZ(vec2 s){return vec4(0.);}float Sd(vec2 s){vec2 p=(s-SC)/SK;return max(abs(p.x),abs(p.y))>298.?1.:sd(p)*SK;}float Slu(vec4 w){return dot(w.rgb/max(w.a,1e-4),vec3(.3,.59,.11));}
 vec4 Sov(vec4 R,vec4 W,float a){W*=a;return W+R*(1.-W.a);}vec4 Sun(vec4 R,vec4 W,float a){W*=a;return R+W*(1.-R.a);}
 vec4 Sad(vec4 R,vec4 W,float a){W*=a;return vec4(min(R.rgb+W.rgb,1.),max(R.a,W.a));}vec4 Smu(vec4 R,vec4 W,float a){vec3 c=W.rgb/max(W.a,1e-4);return vec4(R.rgb*mix(vec3(1.),c,W.a*a),R.a);}
 vec4 Sat(vec4 R,vec4 W,float a){W*=a*R.a;return W+R*(1.-W.a);}vec4 Srp(vec4 R,vec4 W,float a){return mix(R,W,a);}vec4 Sli(vec4 R,vec4 W,float a){W*=a;return vec4(max(R.rgb,W.rgb),max(R.a,W.a));}vec4 Sol(vec4 R,vec4 W,float a){vec3 r=R.rgb/max(R.a,1e-4),w=W.rgb/max(W.a,1e-4),o=mix(2.*r*w,1.-2.*(1.-r)*(1.-w),step(.5,r));return vec4(mix(R.rgb,o*R.a,W.a*a),R.a);}vec4 Ser(vec4 R,vec4 W,float a){return R*(1.-W.a*a);}
@@ -219,14 +218,8 @@ function reg(st0) {
   if (!window.EnvFx) return null; const st = clean(st0); if (!st.L.some(s => s.on)) return null; const key = 'stk' + hash(sig(st)); if (KC.has(key)) return key;
   let b; try { b = build(st); } catch (e) { window.StackFx.err = String(e && e.message || e); return null; } window.StackFx.err = '';
   const K = { k: 5000 + (NK++), n: '내 필터', gr: '내 필터', mv: b.mv ? 1 : 0, sec: b.mv ? b.sec : 1, gl: b.gl, pre: b.pre, np: npv, stack: 1, tip: b.mv ? '움직여요' : '멈춘 그림이에요' };
-  if (st.L.some(s => s.on && s.t === 'mscene')) K.mo = moOf;   /* 🎬 모션 장면 = 그 순간 그림 (예전 모션 셰이더) */
   EnvFx.addKind(key, K); KC.set(key, K); return key;
 }
-function moOf(st0, t) {   /* 🎬 모션 장면 그림 (js/glmotion.js · 장면 = js/moscene.js 번호) · t = 한 바퀴 0 ~ 1 */
-  if (!window.GlMotion || !window.MoScene) return null; const st = clean(st0), s = st.L.find(x => x.on && x.t === 'mscene'); if (!s) return null;
-  const P = MO_C[+s.v.k] || (MO_C[+s.v.k] = MoScene.get(+s.v.k)), sec = secOf(st), du = s.du != null ? +s.du : 2, tt = (t || 0) * sec;
-  return GlMotion.render(P, du > .05 ? Math.min(tt, du - 1e-3) % P.dur : P.dur * .5, 768); }
-const MO_C = [];
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); }
 /* 무게 (0 ~ 1 쯤 · 화면 막대) */
 const weight = st => { try { return build(clean(st)).total / HEAVY; } catch (e) { return 1.2; } };

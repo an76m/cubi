@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 const HD = `#version 300 es
-precision highp float;precision highp sampler2D;uniform sampler2D I,F,G,MO;uniform float T,LB,K;uniform vec4 B,PG,GB,GC;uniform vec4 NP[128];in vec2 v;out vec4 o;
+precision highp float;precision highp sampler2D;uniform sampler2D I,F,G;uniform float T,LB,K;uniform vec4 B,PG,GB,GC;uniform vec4 NP[128];in vec2 v;out vec4 o;
 #define P2 6.2831853
 #define ph (T*P2)
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx+37.7)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}vec2 h2(vec2 p){return vec2(h1(p),h1(p.yx+61.3));}
