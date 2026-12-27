@@ -11,7 +11,7 @@
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve', 'nd']);
 const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', 'dots', ...BAKE]);
-const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
+const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter', 'ndm']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
 const HEAD = `#version 300 es
 precision highp float;
@@ -68,6 +68,8 @@ function Gen() { const g = { src: '', vals: [], nf: 0, tex: [] };
   g.u = v => { const k = g.vals.length; g.vals.push(+v || 0); return `U[${k >> 2}].${'xyzw'[k & 3]}`; };
   g.fn = body => { const n = 'f' + (g.nf++); g.src += `float ${n}(vec2 p){${body}}\n`; return n; };
   return g; }
+/* 🧩 내 무늬 · 내 부품 (js/nodefx.js glsl) = 노드로 짠 식을 그대로 끼워요 · F = 앞에 쌓은 모양 */
+function ndG(g, st, F) { const v = st.v, u = g.u, S = u(2 * Math.max(1, v.r)), a = u((v.rot || 0) * D2R), C = `vec2(${u(v.x || 0)},${u(v.y || 0)})`, B = F ? g.fn(`return ${F}(rotIn(vec2(p.x-.5,.5-p.y)*${S},-${a})+${C})/${S};`) : '', e = window.NodeFx ? NodeFx.glsl(v, 'nd' + (g.nf++) + '_', u, B) : null; if (!e) return F || g.fn('return 1e3;'); g.src += e.src; return g.fn(`vec2 l=rotIn(p-${C},${a})/${S};return ${e.fn}(vec2(l.x+.5,.5-l.y))*${S};`); }
 const KXY = new Set(['circle', 'poly', 'star', 'arc', 'heart', 'tear', 'moon', 'cloud', 'bubble']);   // ↔ ↕ 너비 · 높이 = shapekit 과 같은 식 (그 부품 기울기 쪽으로 늘여요 · 도련 12-24 '높이 넓이가 조절이 안돼')
 function prim(g, st, sh) { const v = st.v, kx = (v.kx || 100) / 100, ky = (v.ky || 100) / 100; if (!KXY.has(st.t) || (kx === 1 && ky === 1)) return prim0(g, st, sh);
   const f = prim0(g, { t: st.t, v: Object.assign({}, v, { kx: 100, ky: 100 }) }, sh), u = g.u, a = (v.rot || 0) * D2R, C = `vec2(${u(v.x || 0)},${u(v.y || 0)})`;
@@ -103,7 +105,7 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
    - 색 = 색 부품이 칸 (WIN) · 자리로 번호 → sh.cols 에서 하나 · 조각 색 (v.pc) = 색마다 따로 그려 차례로
    - 미리 재는 자료 (고르게 뿌리기 점 · 보로노이 씨앗 · 반응확산 · 이슬람 별 선) = js/shapekit.js patData 가 같은 씨앗으로 → 자료 그림 (값만 · 코드 아님)
    - 종이 칸 CX = 모양 좌표 (종이 가득 · 테두리 · 틀 · 이음새 없이) */
-const PATP = new Set(['fill', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale', 'cloud', 'gridl', 'ripple', 'spokes', 'swirl']);
+const PATP = new Set(['ndp', 'fill', 'moire', 'herring', 'basket', 'penrose', 'girih', 'turing', 'maze', 'wstripe', 'tartan', 'scale', 'cloud', 'gridl', 'ripple', 'spokes', 'swirl']);
 const PATT = new Set(['tsq', 'thex', 'ttri', 'tdia', 'tring', 'poisson', 'wallpaper', 'gridRep']);
 const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'truchet', 'jscale', 'drop', 'gscale', 'border', 'clip', 'stitch']);
 const PATC = new Set(['calt']);
@@ -210,13 +212,14 @@ function chain(g, steps, o) {   // compile 과 같은 차례 (o.pc = 조각 색 
     if (PATC.has(t)) { if (!o.one && o.pc == null) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } } continue; }
     if (PRIM.has(t) || PATP.has(t)) { if (o.pc != null && (v.pc || 0) !== o.pc) continue;
       if ((t === 'tartan' || t === 'scale') && !o.one && o.pc == null) { const c = patCol(g, st); if (c) { g.src += c[1]; col = c[0]; } }
-      let q = PATP.has(t) ? patPrim(g, st) : null; if (!q) q = prim(g, PATP.has(t) ? { t, v, on: true, c: PCTX.c } : st); if (!F) { F = q; continue; }
+      let q = t === 'ndp' ? ndG(g, st, '') : PATP.has(t) ? patPrim(g, st) : null; if (!q) q = prim(g, PATP.has(t) ? { t, v, on: true, c: PCTX.c } : st); if (!F) { F = q; continue; }
       const k = u(v.sk || 0), m = v.mode; F = g.fn(`float a=${F}(p),b=${q}(p);` + (m === '－ 빼기' ? `return smax(a,-b,${k});` : m === '∩ 겹친 곳' ? `return smax(a,b,${k});` : `return smin(a,b,${k});`)); continue; }
     if (!F) continue;
     if (PATT.has(t)) { if (!o.one) F = patTile(g, st, F); continue; }
     if (PATO.has(t)) { F = patOp(g, st, F, steps, idx); continue; }
     if (!OPS.has(t)) continue;
-    if (t === 'xf') F = g.fn(`vec2 l=rotIn(p-vec2(${u(v.dx)},${u(v.dy)}),${u(v.a * D2R)});return ${F}(l/vec2(${u(v.sx)},${u(v.sy)}))*${u(Math.min(v.sx, v.sy))};`);
+    if (t === 'ndm') F = ndG(g, st, F);
+    else if (t === 'xf') F = g.fn(`vec2 l=rotIn(p-vec2(${u(v.dx)},${u(v.dy)}),${u(v.a * D2R)});return ${F}(l/vec2(${u(v.sx)},${u(v.sy)}))*${u(Math.min(v.sx, v.sy))};`);
     else if (t === 'skew') F = g.fn(`float y1=p.y-${u(v.ky)}*p.x,x1=p.x-${u(v.kx)}*y1;return ${F}(vec2(x1,y1))/${u(1 + Math.abs(v.kx) + Math.abs(v.ky))};`);
     else if (t === 'persp') F = g.fn(`float den=1.-(${u(v.a)}*p.x+${u(v.b)}*p.y)/150.;if(den<=.05)return 40.;return ${F}(p/den)*den;`);
     else if (t === 'bend') { if (v.how === '비틀기') F = g.fn(`return ${F}(rotIn(p,${u(v.tw)}*length(p)/100.));`); else if (v.how && v.how !== '아치') { const k = TAU / v.w, a = v.A * k, n = Math.sqrt(1 + a * a) * (v.how === '물결 둘 다' ? 1.4 : 1);   /* 〰 휘기 = 아치 · 비틀기 · 물결 */
@@ -471,8 +474,9 @@ function progA(src) { if (PROG.has(src)) return Promise.resolve(PROG.get(src)); 
   PEND.set(src, w); return w; }
 /* 📔 다이어리 · 서랍 · 미리보기 = <svg data-gs="레시피"> 를 한 번 그림으로 (js/fxlive.js 길목에서 불러요) · 🛡 아는 부품만 · 개수 한도 · 값은 숫자로만 셰이더에 */
 const DEFS = { ox: 0, oy: 0, sx: 1, sy: 1, r: 0 };
+const NDK = { nd: 'shp', ndp: 'pat', ndm: 'mod' };
 function grow(o) { const K = window.ShapeKit, sh = Object.assign({}, DEFS, o, { gpu: 1 }); delete sh.s;
-  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => { const st = { t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }; if (q.t === 'nd') { delete st.v._t; st.v.nd = window.NodeFx ? NodeFx.clean(st.v.nd) : null; if (!st.v.nd || st.v.nd.kd !== 'shp') st.on = false; } const ak = q.k && K.akClean ? K.akClean(q.t, q.k, st.v) : null; if (ak) st.ak = ak; return st; });   // ◆ 값 움직이기 = 아는 값 · 숫자만
+  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => { const st = { t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }; if (NDK[q.t]) { delete st.v._t; st.v.nd = window.NodeFx ? NodeFx.clean(st.v.nd) : null; if (!st.v.nd || st.v.nd.kd !== NDK[q.t]) st.on = false; } const ak = q.k && K.akClean ? K.akClean(q.t, q.k, st.v) : null; if (ak) st.ak = ak; return st; });   // ◆ 값 움직이기 = 아는 값 · 숫자만
   if (sh.ts != null) sh.ts = K.tsOf(sh);
   if (typeof sh.c !== 'string' || !/^#[0-9a-f]{6}$/i.test(sh.c)) sh.c = '#ff8fc2'; if (sh.cols != null) sh.cols = Array.isArray(sh.cols) ? sh.cols.filter(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null; if (sh.cols && !sh.cols.length) sh.cols = null; delete sh.one; return sh; }
 function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).indexOf(',') + 1)), root = t.slice(0, t.indexOf('>') + 1), A = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(root) || [])[1];
