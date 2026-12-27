@@ -543,7 +543,6 @@
 .pp-gbar span { display: flex; gap: 6px; margin-left: auto; }
 .pp-gbar button { font: inherit; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #cdb8f0; background: #fff; color: #5b3f8a; cursor: pointer; }
 .pp-gbar button.go { background: #8a63d2; border-color: #8a63d2; color: #fff; }
-.pp-ly.gpick { cursor: pointer; } .pp-ly.gon { border-color: #8a63d2 !important; box-shadow: 0 0 0 3px #e4d8fb; } .pp-ly.gno { opacity: .45; }
 .pp-ly.gsel { border-color: #b9a2e6 !important; background: #faf7ff; }
 /* 🔤 글자 여러 줄 */
 textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; line-height: 1.35; }

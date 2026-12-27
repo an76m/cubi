@@ -1636,7 +1636,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const st = $('ppStage'); try { st.setPointerCapture(e.pointerId); } catch (er) {}
         const p = toDoc(e); P.down = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
         if (gdDown(p)) return;   // 📏 안내선 (어느 모드에서나 먼저)
-        if (P.gsel) { grpDown(p); return; }   // 🔗 묶음 틀
+        if (P.gsel && !grpF() && P.cur && P.cur.type !== 'paper') { P.gsel = null; paintLayers(); } if (P.gsel && grpF()) { grpDown(p); return; }   // 📁 폴더 틀 (빈 폴더 = 그대로 그려요)
         const t = P.tool;
         if (isShp()) { shpDown(p); return; }   // 💠 모양 = 고르기 · 끌어 옮기기
         if (P.mode === 'px') {
@@ -2137,7 +2137,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         return o;
     }
     function fldNew() { histSt(); const c = P.cur, G = c && c.grp ? grpLs(c.grp) : null, b = G ? G[G.length - 1] : c || P.layers[P.layers.length - 1], id = Math.max(0, ...P.flds.map(f => f.id)) + 1; let n = 1; while (P.flds.some(f => f.name === '폴더 ' + n)) n++;
-        const f = { id, name: '폴더 ' + n, vis: true, lock: false, open: true, at: b ? b.id : 0 }; P.flds.push(f); P.gpick = { id, ls: [] }; P.gsel = null; P.gF = null; return f; }
+        const f = { id, name: '폴더 ' + n, vis: true, lock: false, open: true, at: b ? b.id : 0 }; P.flds.push(f); P.gsel = id; P.gF = null; }   // 만든 폴더를 골라 둬요 = 다음 새 레이어가 그 안에
     function fldPut(Ls, g, i) {                                                // 레이어들을 i 자리로 · g 폴더로 (0 = 폴더 밖)
         const mark = P.layers[i] || null; let j = i; if (mark && Ls.includes(mark)) { while (j < P.layers.length && Ls.includes(P.layers[j])) j++; } const to = P.layers[j] || null; P.layers = P.layers.filter(l => !Ls.includes(l));
         P.layers.splice(to ? P.layers.indexOf(to) : P.layers.length, 0, ...Ls); Ls.forEach(l => { l.grp = g; }); fldSync(); P.gF = null; P.dirty = true; }
@@ -2163,18 +2163,15 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         d.gF = F; d.m0.forEach(([l, m]) => { l.gm = gmMul(M, m); }); renderAll(); drawOv();
     }
     function grpBar() {
-        if (P.gpick) { const f = fldOf(P.gpick.id); if (f) return `<div class="pp-gbar"><b>📁 ${esc(f.name)}에 넣을 레이어를 눌러요</b><small>나중에 끌어서 넣어도 돼요 (${P.gpick.ls.length}개 고름)</small><span><button type="button" data-gk="x">빈 폴더로</button><button type="button" data-gk="go" class="go">넣기</button></span></div>`; }
         if (P.fdel) { const f = fldOf(P.fdel); if (f) return `<div class="pp-gbar"><b>📁 ${esc(f.name)}</b><small>무엇을 지울까요?</small><span><button type="button" data-gk="x">그만</button><button type="button" data-gk="d1">폴더만</button><button type="button" data-gk="d2" class="go">안의 레이어까지</button></span></div>`; }
-        if (P.gsel) { const f = fldOf(P.gsel); if (f) return `<div class="pp-gbar"><b>📁 ${esc(f.name)}</b><small>틀 안을 끌면 같이 옮겨요 · 모서리 = 돌리기 · 변 = 크기</small><span><button type="button" data-gk="x" class="go">다 됐어요</button></span></div>`; }
         return '';
     }
     function grpAct(k) {
-        if (k === 'go' && P.gpick) { const Ls = P.layers.filter(l => P.gpick.ls.includes(l.id)), f = fldOf(P.gpick.id); if (Ls.length && f) { const i = P.layers.indexOf(Ls[Ls.length - 1]) + 1, T = P.layers[i], o = Ls[Ls.length - 1].grp; let j = i; if (o && T && T.grp === o) { const m = grpLs(o); j = P.layers.indexOf(m[m.length - 1]) + 1; } fldPut(Ls, f.id, j); } }
         if (k === 'd1' || k === 'd2') { const f = fldOf(P.fdel); if (f) fldDel(f, k === 'd2'); }
-        P.gpick = null; P.gsel = null; P.gF = null; P.fdel = null; renderAll(); paintLayers(); paintTools(); paintProps(); paintFloats(); drawOv();
+        P.gsel = null; P.gF = null; P.fdel = null; renderAll(); paintLayers(); paintTools(); paintProps(); paintFloats(); drawOv();
     }
     function fldAct(f, k) {                                                    // 📁 폴더 줄 단추
-        commitFloat(); penEnd(); P.gpick = null; if (k !== 'del') P.fdel = null;
+        commitFloat(); penEnd(); if (k !== 'del') P.fdel = null;
         if (k === 'open') { f.open = !f.open; paintLayers(); return; }
         if (k === 'name') { P.fnm = P.fnm === f.id ? null : f.id; paintLayers(); const i = document.querySelector('#ppLy .pp-fnm'); if (i) { i.focus(); i.select(); } return; }
         if (k === 'vis' || k === 'lock') { histSt(); f[k] = !f[k]; fldSync(); P.gF = null; P.dirty = true; }
@@ -2191,13 +2188,12 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         setTimeout(fltKnobs, 0);
         const lySet = L => L.type !== 'paper' && P.lyOpen === L.id && P.cur === L ? `<div class="pp-lyset pp-prop">${lySetH(L)}</div>` : '';   // ⚙ 펼친 레이어 설정 = 그 줄 바로 밑 (한 줄만)
         box.innerHTML = fldRows().map(({ f, L }) => { if (f) return fldRow(f); const i = P.layers.indexOf(L), T = L.shp ? ['sh', '모양'] : TAG[L.type], bl = (BLEND.find(b => b[0] === L.blend) || BLEND[0])[1];
-            const V = seen(L); return `<div class="pp-ly${L === P.cur && !P.gsel ? ' on' : ''}${L.grp ? ' pp-in' : ''}${P.gpick ? (L.type !== 'paper' ? ' gpick' + (P.gpick.ls.includes(L.id) ? ' gon' : '') : ' gno') : ''}${P.gsel && L.grp === P.gsel ? ' gsel' : ''}" data-id="${L.id}" draggable="true" title="${esc(L.name)} · ${bl} · ${Math.round(L.op * 100)}%${L.clip ? ' · 📎 클리핑' : ''}${L.aLock ? ' · 🫧 그린 곳만 칠' : ''}"><button type="button" class="eye${V ? '' : ' off'}" data-e="vis">${V ? '👁' : '◌'}</button><canvas width="84" height="64" data-th="${L.id}"></canvas><div class="nm">${L.clip ? '<i>📎</i>' : ''}<b>${esc(L.name)}</b>${String(L.name).includes(T[1]) ? '' : `<span class="tag ${T[0]}">${T[1]}</span>`}${L.op < 1 ? `<em>${Math.round(L.op * 100)}%</em>` : ''}${envOn(L) ? `<button type="button" class="pp-fxon${EnvFx.anim(L.env) ? ' mv' : ''}" data-a="fx" title="이 레이어의 필터를 봐요">🪄 필터보기</button>` : ''}</div><span class="pp-lyi">${lyIcons(L, i)}</span></div>` + lySet(L); }).join('');
+            const V = seen(L); return `<div class="pp-ly${L === P.cur && !P.gsel ? ' on' : ''}${L.grp ? ' pp-in' : ''}${P.gsel && L.grp === P.gsel ? ' gsel' : ''}" data-id="${L.id}" draggable="true" title="${esc(L.name)} · ${bl} · ${Math.round(L.op * 100)}%${L.clip ? ' · 📎 클리핑' : ''}${L.aLock ? ' · 🫧 그린 곳만 칠' : ''}"><button type="button" class="eye${V ? '' : ' off'}" data-e="vis">${V ? '👁' : '◌'}</button><canvas width="84" height="64" data-th="${L.id}"></canvas><div class="nm">${L.clip ? '<i>📎</i>' : ''}<b>${esc(L.name)}</b>${String(L.name).includes(T[1]) ? '' : `<span class="tag ${T[0]}">${T[1]}</span>`}${L.op < 1 ? `<em>${Math.round(L.op * 100)}%</em>` : ''}${envOn(L) ? `<button type="button" class="pp-fxon${EnvFx.anim(L.env) ? ' mv' : ''}" data-a="fx" title="이 레이어의 필터를 봐요">🪄 필터보기</button>` : ''}</div><span class="pp-lyi">${lyIcons(L, i)}</span></div>` + lySet(L); }).join('');
         box.insertAdjacentHTML('afterbegin', grpBar());   // 🐞 앞 줄 주석 안에 들어가 묶기 막대가 안 나오던 것 (12-25) · 🗂️ 한 줄 (도련 12-16 '공간 낭비 · 타임라인처럼 한 줄로') · 섞기 · 투명도는 올려 두면 보여요
         thumbs();
         box.oninput = e => { if (e.target.closest('.pp-lyset')) onProp(e); };
         box.onclick = e => { if (e.target.closest('.pp-lyset')) { onProp(e); return; } const gk = e.target.closest('[data-gk]'); if (gk) { grpAct(gk.dataset.gk); return; } if (e.target.closest('.pp-fnm')) return; const fr = e.target.closest('.pp-fd'); if (fr) { const f = fldOf(+fr.dataset.fid), b = e.target.closest('[data-fa]'); if (f) fldAct(f, b ? b.dataset.fa : 'sel'); return; }   // 📁 폴더 줄
             const row = e.target.closest('.pp-ly'); if (!row) return;
-            if (P.gpick) { const L0 = P.layers.find(l => l.id === +row.dataset.id); if (!L0 || L0.type === 'paper') { say('🧵 종이는 늘 맨 아래예요'); return; } const S = P.gpick.ls, j = S.indexOf(L0.id); if (j < 0) S.push(L0.id); else S.splice(j, 1); paintLayers(); return; }
             if (P.gsel) { P.gsel = null; P.gF = null; } const L = P.layers.find(l => l.id === +row.dataset.id); const b = e.target.closest('[data-e]'), lk = e.target.closest('[data-a="lock"]'), fo = L && L.grp ? fldOf(L.grp) : null; P.fdel = null; if (fo && ((b && !fo.vis) || (lk && fo.lock))) { say(b ? '📁 폴더 눈이 꺼져 있어요 · 폴더 눈을 켜요' : '📁 폴더가 잠겨 있어요 · 폴더 잠금을 풀어요'); return; }
             if (b) { histSt(); if (b.dataset.e === 'vis') eyeAct(L); P.dirty = true; renderAll(); paintLayers(); paintProps(); return; }
             const ac = e.target.closest('[data-a]'); if (ac && ac.dataset.a === 'set') { P.lyOpen = P.lyOpen === L.id && P.cur === L ? null : L.id; if (P.cur === L) { paintLayers(); return; } }   /* ⚙ = 펼치기 · 접기 (다른 레이어면 고르면서 펼쳐요) */
@@ -2232,7 +2228,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     function dupLay(L, x, at) { const N = addLayer(L.type, L.name + ' 복사', Object.assign({ shp: L.shp, gsh: L.gsh, op: L.op, blend: L.blend, aLock: L.aLock, img: L.img, s: L.s, ox: L.ox, oy: L.oy, wash: L.wash, blocks: L.blocks && JSON.parse(JSON.stringify(L.blocks)), pb: L.pb && JSON.parse(JSON.stringify(L.pb)), pa: L.pa && JSON.parse(JSON.stringify(L.pa)), els: L.els && JSON.parse(JSON.stringify(L.els)), box: L.box && Object.assign({}, L.box), text: L.text, env: L.env && Object.assign({}, L.env), gm: L.gm ? L.gm.slice() : null, grp: L.grp || 0 }, x), at); if (L.type === 'vec') { N.shapes = JSON.parse(JSON.stringify(L.shapes)); } else if (L.type !== 'css') N.cv.getContext('2d').drawImage(L.cv, 0, 0); return N; }
     function layerAct(a) {
         if (a === 'cutl') { if (!cutToLayer()) say('✂ 올가미(➰)로 떼어 낸 뒤 눌러요'); return; }
-        if (a === 'fold') { commitFloat(); penEnd(); P.fdel = null; fldNew(); P.dirty = true; if (!P.layers.some(l => l.type !== 'paper')) P.gpick = null; paintLayers(); drawOv(); return; }   // 📁 새 폴더 → 넣을 레이어 고르기
+        if (a === 'fold') { commitFloat(); penEnd(); P.fdel = null; fldNew(); P.dirty = true; paintLayers(); drawOv(); return; }   // 📁 새 빈 폴더
         commitFloat(); penEnd(); const L = P.cur;
         if (a === 'fx') { if (fxMake()) { P.rTab = 'bk'; if (P.mode !== 'flt') setMode('flt'); else { paintTools(); paintProps(); } } return; }   // 🪄 필터보기 = 필터 탭으로 (도련 12-26)   // 🪄 필터 레이어 = 고른 그림 · 곡선 · 모양 · 사진 레이어를 소스로
         if (a === 'shp') { histSt(); const g = isG() || !SLOT.some(q => q[0] === a), m = g ? 'gshp' : a; P.cur = addLayer('vec', lyName(m), g ? { shp: 1, gsh: 1 } : { shp: 1 }); P.sel = null; P.shpSt = -1; if (P.mode !== m) { P.mode = m; P.tool = 'shp'; modeBtns(); } paintTools(); }   // ⚡ 모드면 = ⚡ 레이어   // 💠 모양 · 🔲 패턴 레이어 = 곡선 레이어 + shp · pat (도련 12-20)
@@ -2939,7 +2935,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     tsAuto({ dirty: () => P.on && !P.tour && P.dirty && !P.saving && !P.drag && !P.fl && !P.pen, save: () => saveDraft(true, true) });   // 📱 자동 임시보관 = 공통 (js/tempsave.js TS.ms · 앱을 내릴 때도 · 바뀐 게 있을 때만 · 이 기기에 · 도련 11-15)
     function restoreDraft(d, keep) {                                          // keep = 📐 규격 바꾸기 (조용히 · 그린 것은 그대로)
         const loadImg = loadImgOk;   // 🖼 js/util.js (12-02)
-        P.layers = []; P.cur = null; P.flds = []; P.gsel = null; P.gpick = null; P.fdel = null; P.fnm = null;
+        P.layers = []; P.cur = null; P.flds = []; P.gsel = null; P.fdel = null; P.fnm = null;
         Object.assign(P, d.set || {});
         (d.layers || []).forEach(o => {
             const L = addLayer(o.type, o.name, { vis: o.vis !== false, lock: !!o.lock, op: o.op == null ? 1 : o.op, blend: o.blend || 'source-over', aLock: !!o.aLock, clip: !!o.clip, gm: o.gm || null, grp: o.grp || 0 }, P.layers.length);
@@ -3157,7 +3153,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         get mode() { return P.mode; },                                                                        // 💠 모양 모드 = 모양 예시만 (js/padtour.js · 모션처럼 따로 · 12-20)
         get on() { return !!P.on; }, get busy() { return !!P.tour; },
         begin() { if (!P.on || P.tour) return false; commitFloat(); penEnd(); P.tour = { s0: snapshot(), dirty: P.dirty }; P.sym = false; P.symN = 0; P.dd = null; P.shpSt = -1;
-            const pp = P.layers.filter(l => l.type === 'paper'); P.layers = pp; P.flds = []; P.gsel = null; P.gpick = null; P.fdel = null; P.cur = pp[0] || null; P.hist = []; P.redo = []; P.sel = null; P.many = []; P.pt = null; P.cbOpen = null; P.sbSel = null; P.sbOpen = null; P.cbPart = 'blocks'; P.cbNode = 'root'; P.cbBox = false; P.cbCode = false; P.sbCode = false;
+            const pp = P.layers.filter(l => l.type === 'paper'); P.layers = pp; P.flds = []; P.gsel = null; P.fdel = null; P.cur = pp[0] || null; P.hist = []; P.redo = []; P.sel = null; P.many = []; P.pt = null; P.cbOpen = null; P.sbSel = null; P.sbOpen = null; P.cbPart = 'blocks'; P.cbNode = 'root'; P.cbBox = false; P.cbCode = false; P.sbCode = false;
             P.mode = ''; setMode('px'); renderAll(); paintLayers(); paintProps(); return true; },   // ✏️ 늘 새 그림 레이어부터 (이미 그림 모드였으면 종이에 그려졌어요 · 1444)
         end() { const T = P.tour; if (!T) return; commitFloat(); penEnd(); P.tour = null;   // 💡 예시 보기 결과는 버리고 원래 그림으로 (가져가기 없음 · 도련 11-19)
             restoreDraft(T.s0, true); P.hist = []; P.redo = []; P.dirty = T.dirty; },
