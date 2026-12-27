@@ -347,7 +347,6 @@
 #tbWs.tb-paint.th-cream .pp-gbar button.go { background: #a45e99; border-color: #a45e99 }
 #tbWs.tb-paint.th-cream .pp-ly.gon { border-color: #a45e99 !important; box-shadow: 0 0 0 3px #f2e1f0 }
 #tbWs.tb-paint.th-cream .pp-ly.gsel { border-color: #c392bc !important; background: #fdf9fc }
-#tbWs.tb-paint.th-cream .pp-gtag { border: 1.5px solid #e2c6dd; background: #fbf2f9; color: #775271 }
 #tbWs.tb-paint.th-cream .pp-sfg h5 { color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-sfg h5 small { color: #7f756d }
 #tbWs.tb-paint.th-cream .pp-sfg button { border: 2px solid #edeae6; color: #5d5e45 }
@@ -449,6 +448,11 @@
 #tbWs.tb-paint.th-cream .pp-sfpre button { border: 2px solid #7ec249; background: #e8f5e0; color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-sfmore { border: 2px dashed #dfd7d2; color: #786f69 }
 #tbWs.tb-paint.th-cream .pp-sfmore.on { color: #5d5e45 }
+#tbWs.tb-paint.th-cream .pp-ly.pp-fd { background: #fcf8fb }
+#tbWs.tb-paint.th-cream .pp-fop { color: #635752 }
+#tbWs.tb-paint.th-cream .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #c19e83 }
+#tbWs.tb-paint.th-cream .pp-ly.pp-din { border-color: #b77d53 !important; background: #f9f2ec !important; box-shadow: 0 0 0 3px #f3e7dc }
+#tbWs.tb-paint.th-cream .pp-fnm { border: 2px solid #c19e83; color: #453d3a }
 /* lav */
 #tbWs.tb-paint.th-lav .shm-room { color: #49405a; --line: #683b68; --pk: #b293e4; --deep: #704bbc; background: linear-gradient(#f1eafa, #e8e0f6 86px, #e6b3dc 86px) }
 #tbWs.tb-paint.th-lav .shm-sign { box-shadow: 3px 3px 0 #ddf4f7 }
@@ -797,7 +801,6 @@
 #tbWs.tb-paint.th-lav .pp-gbar button.go { background: #69c2cc; border-color: #69c2cc }
 #tbWs.tb-paint.th-lav .pp-ly.gon { border-color: #69c2cc !important; box-shadow: 0 0 0 3px #daf6f9 }
 #tbWs.tb-paint.th-lav .pp-ly.gsel { border-color: #a5dde3 !important; background: #f7feff }
-#tbWs.tb-paint.th-lav .pp-gtag { border: 1.5px solid #bbe7ed; background: #effdfe; color: #437e86 }
 #tbWs.tb-paint.th-lav .pp-sfg h5 { color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-sfg h5 small { color: #8c819e }
 #tbWs.tb-paint.th-lav .pp-sfg button { border: 2px solid #e9e4f0; color: #683b68 }
@@ -899,6 +902,11 @@
 #tbWs.tb-paint.th-lav .pp-sfpre button { border: 2px solid #f5499c; background: #fdd8e8; color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-sfmore { border: 2px dashed #d5cce5; color: #867c98 }
 #tbWs.tb-paint.th-lav .pp-sfmore.on { color: #683b68 }
+#tbWs.tb-paint.th-lav .pp-ly.pp-fd { background: #f6fcfe }
+#tbWs.tb-paint.th-lav .pp-fop { color: #544c69 }
+#tbWs.tb-paint.th-lav .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #b293e4 }
+#tbWs.tb-paint.th-lav .pp-ly.pp-din { border-color: #8c57e6 !important; background: #f0e7fe !important; box-shadow: 0 0 0 3px #e4d2fd }
+#tbWs.tb-paint.th-lav .pp-fnm { border: 2px solid #b293e4; color: #3a3649 }
 /* night */
 #tbWs.tb-paint.th-night .shm-room { color: #c3bcc5; --line: #c1b8c0; --pk: #e4a9bf; --deep: #cb85a3; background: linear-gradient(#544251, #594757 86px, #6f6068 86px) }
 #tbWs.tb-paint.th-night .shm-sign { background: #453e4c; box-shadow: 3px 3px 0 #524760 }
@@ -1276,7 +1284,6 @@
 #tbWs.tb-paint.th-night .pp-gbar button.go { background: #a48cd2; border-color: #a48cd2; color: #453e4c }
 #tbWs.tb-paint.th-night .pp-ly.gon { border-color: #a48cd2 !important; box-shadow: 0 0 0 3px #514662 }
 #tbWs.tb-paint.th-night .pp-ly.gsel { border-color: #bfade1 !important; background: #463a55 }
-#tbWs.tb-paint.th-night .pp-gtag { border: 1.5px solid #615472; background: #483d59; color: #a28ec2 }
 #tbWs.tb-paint.th-night .pp-sfg h5 { color: #c1b8c0 }
 #tbWs.tb-paint.th-night .pp-sfg h5 small { color: #b39ea6 }
 #tbWs.tb-paint.th-night .pp-sfg button { border: 2px solid #574a58; background: #453e4c; color: #c1b8c0 }
@@ -1379,3 +1386,8 @@
 #tbWs.tb-paint.th-night .pp-sfpre button { border: 2px solid #f0d477; background: #5d544f; color: #c1b8c0 }
 #tbWs.tb-paint.th-night .pp-sfmore { border: 2px dashed #645566; background: #453e4c; color: #b29fa6 }
 #tbWs.tb-paint.th-night .pp-sfmore.on { color: #c1b8c0 }
+#tbWs.tb-paint.th-night .pp-ly.pp-fd { background: #483b56 }
+#tbWs.tb-paint.th-night .pp-fop { color: #b59ca8 }
+#tbWs.tb-paint.th-night .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #e4a9bf }
+#tbWs.tb-paint.th-night .pp-ly.pp-din { border-color: #e581a7 !important; background: #573f50 !important; box-shadow: 0 0 0 3px #604558 }
+#tbWs.tb-paint.th-night .pp-fnm { border: 2px solid #e4a9bf; background: #453e4c; color: #ccc6cf }
