@@ -4,7 +4,7 @@
    - 🛠 책상 꾸미기 → 📦 소품함 → 🧱 벽지 · 🪵 책상 칸에서 톡 = 바로 바뀌어 보여요 · 하단 ✔ 완료 때 저장 · ✕ 취소 = 처음대로 (🗑 버리기도)
        꾸미기 밖(▤ 하단 메뉴 소품함)에서 바꾸면 바로 저장
    - 벽지 = 뒷벽 + 양쪽 옆벽 전체 (옆벽은 원근대로 비스듬히 · 그늘 그대로) · 책상 = 그 아래 전부 (상판 · 앞면 두께 · 안쪽 그늘)
-       방 그림(img/desk-wide.webp)은 그대로 두고 위에 그림(SVG)을 얹어요 · 선은 그림과 같은 자리에 다시 그어요
+       방 그림(img/desk-wide.webp)은 그대로 두고 위에 그림(SVG)을 얹어요 · 선 없이 빛과 그늘로 (도련 12-28)
    - 처음 온 다꾸러 = 기본 벽지 · 기본 책상 하나씩 (한 번만 · 지금 그림 그대로)
    - 저장 : 설정 / 🔐 책상설정.json 'diary_desk_skin' { own: [{ u, id, c }], wall: u, top: u } (게스트는 이 기기 malang_desk_skin)
        🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 소품 / 받은-<c>.json 🔐 (js/coll.js ofAdd · 도련 11-07 소품 폴더 하나 · SKIN_DIRS 는 이름 표) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
@@ -28,7 +28,6 @@
         }
         dsBuild();
         if (window.prodHook) prodHook(() => { dsBuild(); if (window.dsPaint) dsPaint(); });   // 📦 내 실물이 바뀌면 다시 (js/mine.js)
-        const DS_OL = '#a080a5';                                                // 방 그림(앱 배경) 선 색 · 기본 = 상품 '기본' (그림 그대로 · 얹지 않아요)
         const dsCat = id => DS_CAT.find(x => x.id === id) || null;
         const dsU = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const DS = { edit: null, gone: [] };
@@ -111,8 +110,8 @@
             if (dsOnline() && !locked && !dsBusy) { dsBusy = true; dsFilesFill().catch(e => console.warn('🧱 파일', e)).finally(() => { dsBusy = false; }); }
         }
 
-        /* 방 그림 위에 얹는 그림 = js/maker.js MK.roomSvg (상품공방 미리보기와 같은 그림 · 도련 11-05) · 선 색은 방 그림 선 (css --dsk-ol) */
-        function dsSvg(wall, top, sw) { return MK.roomSvg(wall && dsCat(wall), top && dsCat(top), sw, `var(--dsk-ol, ${DS_OL})`); }
+        /* 방 그림 위에 얹는 그림 = js/maker.js MK.roomSvg (상품공방 미리보기와 같은 그림 · 도련 11-05) */
+        function dsSvg(wall, top, sw) { return MK.roomSvg(wall && dsCat(wall), top && dsCat(top), sw); }
         /* 책상 화면에 그리기 (고른 것이 없으면 방 그림 그대로) */
         function dsPaint() {
             const st = document.getElementById('deskStage'); if (!st) return;

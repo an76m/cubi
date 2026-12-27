@@ -123,25 +123,26 @@
     MK.png = (svg, W, H) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { try { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(i, 0, 0, W, H); ok(c.toDataURL('image/png')); } catch (e) { no(e); } }; i.onerror = no; i.src = MK.url(svg); });
 
     /* ---------- 👀 보기 그림 (도련 11-05 · 상품공방에서 눈으로 고르기 · 앱과 같은 모습) ---------- */
-    /* 🪟 방 한 장 (1920 × 1080 · 방 그림 img/desk-wide.webp 와 같은 선 · 도련 11-14 새 기준 · 옆벽 없음) : wall = { c 단색 | img · iw · ih } · top = { t 책상색 5 · img · iw · ih 나뭇결 } · sw = 견본 · ol = 선 색 */
-    MK.roomSvg = (wall, top, sw, ol) => {
+    /* 🪟 방 한 장 (1920 × 1080 · 도련 11-14 새 기준 · 옆벽 없음) : wall = { img · iw · ih } · top = { t 책상색 5 · img · iw · ih 나뭇결 } · sw = 견본
+       💡 선 없이 빛과 그늘로 (도련 12-28 시안 100 가) : 왼쪽 위에서 드는 빛 · 벽 아래 옅은 그늘 · 윗면 반들거림 · 앞 모서리 빛 · 앞면 아래 그늘 (모든 벽지 · 책상판 같이) · data-an="1" = js/anime.js 가 색을 납작하게 바꾸지 않아요 */
+    MK.roomSvg = (wall, top, sw) => {
         if (!wall && !top) return '';
         const k = sw ? 'm' + Math.random().toString(36).slice(2, 7) : 'dk', t = top && top.t;
-        const pat = (c, pid, tf) => { const T = tf ? ` patternTransform="${tf}"` : '', P = (w, h, b) => `<pattern id="${pid}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${T}>${b}</pattern>`;
-            return c.img ? P(c.iw, c.ih, `<image href="${c.img}" width="${c.iw}" height="${c.ih}"/>`) : ''; };   // 📁 벽 · 윗면 = 그 상품 디자인 한 칸 (도련 11-18 · 단색 코드 없음)
+        const pat = (c, pid, y) => c.img ? `<pattern id="${pid}" width="${c.iw}" height="${c.ih}" patternUnits="userSpaceOnUse"${y ? ` patternTransform="translate(0 ${y})"` : ''}><image href="${c.img}" width="${c.iw}" height="${c.ih}"/></pattern>` : '';   // 📁 벽 · 윗면 = 그 상품 디자인 한 칸 (도련 11-18 · 단색 코드 없음)
+        const G = (id, st) => `<linearGradient id="${k + id}" x2="0" y2="1">${st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+        const R = (y, h, f) => `<rect x="0" y="${y}" width="1920" height="${h}" fill="${f}"/>`, u = id => `url(#${k + id})`, SH = '#5a3446';
         let defs = '', body = '';
         if (wall) {
-            defs += pat(wall, k + 'W');
-            body += `<rect x="0" y="0" width="1920" height="826" fill="url(#${k}W)"/>`;   // 🪟 벽 한 장 (도련 11-14 : 꺾인 옆벽 없앴어요)
+            defs += pat(wall, k + 'W') + `<radialGradient id="${k}L" gradientUnits="userSpaceOnUse" cx="620" cy="120" r="1500"><stop offset="0" stop-color="#fffdf4" stop-opacity=".26"/><stop offset=".45" stop-color="#fffdf4" stop-opacity="0"/><stop offset="1" stop-color="${SH}" stop-opacity=".06"/></radialGradient>` + G('B', [[0, SH, 0], [1, SH, .1]]);
+            body += R(0, 826, u('W')) + R(0, 826, u('L')) + R(690, 136, u('B'));   // 🪟 벽 한 장 (도련 11-14 : 꺾인 옆벽 없앴어요)
         }
         if (t) {
-            if (top.img) defs += pat(top, k + 'T');
-            body += `<rect x="0" y="826" width="1920" height="181" fill="${t[0]}"/>${top.img ? `<rect x="0" y="826" width="1920" height="181" fill="url(#${k}T)"/>` : ''}`   // 🪵 상판 = 앞 모서리 선까지 (도련 12-07 '흰 띠 없애고 선을 아래로' · 예전 흰 띠 t[2] 는 안 써요)
-                + `<rect x="0" y="827" width="1920" height="27" fill="${t[1]}"/>`   // 벽 아래 그늘 띠
-                + `<rect x="0" y="1007" width="1920" height="30" fill="${t[3]}"/><rect x="0" y="1037" width="1920" height="43" fill="${t[4]}"/>`;
+            defs += pat(top, k + 'T', 826) + G('S', [[0, SH, .26], [.16, SH, .1], [.5, SH, 0], [1, '#fff', .12]]) + G('E', [[0, '#fff', .55], [.16, '#fff', .18], [.6, SH, 0], [1, SH, .16]]) + G('U', [[0, SH, .34], [.4, SH, .1], [1, SH, 0]])
+                + `<radialGradient id="${k}H" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="900" gradientTransform="translate(760 950) scale(1 .13)"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+            body += R(826, 181, t[0]) + (top.img ? R(826, 181, u('T')) : '') + R(826, 181, u('S')) + R(826, 181, u('H'))   // 🪵 윗면
+                + R(1005, 32, t[3]) + (top.img ? `<g opacity=".4">${R(1005, 32, u('T'))}</g>` : '') + R(1005, 32, u('E')) + '<path d="M0 1006H1920" stroke="#fff" stroke-width="2" opacity=".6"/>'   // 앞 모서리
+                + R(1037, 43, t[4]) + R(1037, 43, u('U'));
         }
-        const ln = `stroke="${ol || '#5b3f4a'}" stroke-width="3" fill="none" stroke-linejoin="round"`;
-        body += `<g ${ln}><path d="M0 826 H1920 M0 1007 H1920 M0 1037 H1920"/></g>`;
         const vb = !sw ? '0 0 1920 1080' : sw === 'all' ? '0 0 1920 1080' : wall ? '0 0 1920 804' : '0 818 1920 262';   // 견본 = 벽만 · 책상만 · all = 방 전체
         return `<svg ${sw ? 'class="ds-sw"' : 'class="desk-skin"'} ${NS} data-an="1" viewBox="${vb}" preserveAspectRatio="${sw ? 'xMidYMid slice' : 'none'}" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
     };
