@@ -1834,7 +1834,7 @@
             if (t.b === 'tn') front.push('<span class="dy-band"></span>');
             if (t.b === 'spread') front.push('<span class="dy-rib"></span>');
             if (t.b === 'hard') front.push('<span class="dy-band hard"></span>');
-            return [back.join(''), front.join(''), t.b === 'ring' ? `<span class="dy-holes">${rings(12)}</span>` : ''];   // 🕳️ 구멍은 종이 위 · 스티커 아래 (#dyHoleL · 펀칭기로 뚫은 스티커에만 구멍 · bdPierce)
+            return [back.join(''), front.join(''), t.b === 'ring' ? `<span class="dy-holes">${'<i></i>'.repeat(12)}</span>` : ''];   // 🕳️ 구멍은 종이 위 · 스티커 아래 (#dyHoleL · 펀칭기로 뚫은 스티커에만 구멍 · bdPierce)
         }
         function dyDeco() {                                                    // js/page.js refreshLayout 끝에서 불러요
             const page = document.getElementById('innerPage'), cv = document.getElementById('canvasArea'), book = document.getElementById('diaryBook'), wr = document.getElementById('diaryWrapper');
@@ -1853,7 +1853,7 @@
                 const h = ((window.dyMmOf && dyMmOf()) || [105, 148])[1], Y = t.b === 'ring' && window.bookHoles ? bookHoles(h, 'ring') : null;
                 page.classList.toggle('dy-hy', !!Y); if (Y) Y.forEach((y, i) => page.style.setProperty('--hy' + (i + 1), (y / h * 100).toFixed(3) + '%'));   // 종이 세로에 대한 %
             }
-            const dk = t.id; if (bk.dataset.k !== dk) { const [b, f, h] = dyParts(t); bk.innerHTML = b; fr.innerHTML = f; hl.innerHTML = h; bk.dataset.k = fr.dataset.k = dk; }
+            const dk = t.id + t.b; if (bk.dataset.k !== dk) { const [b, f, h] = dyParts(t); bk.innerHTML = b; fr.innerHTML = f; hl.innerHTML = h; bk.dataset.k = fr.dataset.k = dk; }
             [bk, fr, hl].forEach(el => Object.assign(el.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }));
             page.dataset.dy = book.dataset.dy = t.b; page.style.setProperty('--dy-c', t.id === DY_DEF ? 'var(--border-color)' : t.c);   /* 📔 날짜형 = 그 권 색 */   // 📔 기본 다이어리 테두리는 고른 페이지 색을 따라가요 (10-18)
             page.classList.add('dy-noholes');                                  // 펼침면은 링 구멍 대신 가운데 묶음 (링 · 밴드 · 실)

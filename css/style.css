@@ -215,8 +215,8 @@
         .flap.dir-prev.page-back  { background: var(--curl-shade-prev), var(--page-bg); }
 
         .under-shadow { position: absolute; top: 48px; bottom: 0; display: none; pointer-events: none; z-index: 10050; }
-        .under-shadow.dir-next { background: linear-gradient(to right, rgba(0,0,0,.38), rgba(0,0,0,0)); }
-        .under-shadow.dir-prev { background: linear-gradient(to left,  rgba(0,0,0,.38), rgba(0,0,0,0)); }
+        .under-shadow.dir-next { background: linear-gradient(to right, rgba(90,50,60,.24), rgba(90,50,60,0)); }
+        .under-shadow.dir-prev { background: linear-gradient(to left,  rgba(90,50,60,.24), rgba(90,50,60,0)); }
 
         .modal {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;

@@ -334,7 +334,7 @@
             t.flap.style.left = (g.fx - t.fOff) + 'px';                         // 넘김 층 · 아래 장이 책 왼쪽에서 떨어진 만큼 빼요
             t.shadow.style.left = (g.sx - t.uOff) + 'px';
             if (t.dir === 1 && t.isCover && t.two) {                            // 💻 표지 : 넘긴 만큼 왼쪽 쪽이 드러나고 다이어리가 가운데로
-                t.under.style.clipPath = `inset(0 0 0 ${Math.max(0, g.fx - t.uOff)}px)`;
+                t.under.style.clipPath = `inset(${(t.under.querySelector('.canvas-area') || {}).offsetTop || 0}px 0 0 ${Math.max(0, g.fx - t.uOff)}px)`;
                 document.getElementById('diaryWrapper').style.marginLeft = g.d + 'px';
             }
         }
