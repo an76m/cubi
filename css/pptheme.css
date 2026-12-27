@@ -392,7 +392,6 @@
 #tbWs.tb-paint.th-cream .pp-ddl > button { color: #564e4a }
 #tbWs.tb-paint.th-cream .pp-ddl > button.on, #tbWs.tb-paint.th-cream .pp-ddl > button:hover { background: #fbf7f4; color: #936a53 }
 #tbWs.tb-paint.th-cream .pp-mode .pp-msep { background: #e2d2c6 }
-#tbWs.tb-paint.th-cream #ppMy i { box-shadow: 0 0 0 1.5px #dad1cb }
 #tbWs.tb-paint.th-cream .pp-myadd { border: 1.5px dashed #c49c7d; color: #c49c7d }
 #tbWs.tb-paint.th-cream .pp-mxpic button { border: 2px solid #e6e2df }
 #tbWs.tb-paint.th-cream .pp-mxpic button.on { border-color: #c49c7d; background: #fbf7f4 }
@@ -446,8 +445,9 @@
 #tbWs.tb-paint.th-cream .pp-ly.pp-din { border-color: #b77d53 !important; background: #f9f2ec !important; box-shadow: 0 0 0 3px #f3e7dc }
 #tbWs.tb-paint.th-cream .pp-fnm { border: 2px solid #c19e83; color: #453d3a }
 #tbWs.tb-paint.th-cream #phPaint .pp-c-col { border: 2px solid #eae2da }
-#tbWs.tb-paint.th-cream .pp-c-col .pp-mycur { border-top: 2px solid #f6f0ec }
-#tbWs.tb-paint.th-cream #ppMy i.on { box-shadow: 0 0 0 3px #a4754e }
+#tbWs.tb-paint.th-cream #ppNow { box-shadow: 0 0 0 2px #ddd3cc }
+#tbWs.tb-paint.th-cream #ppMy i { box-shadow: 0 0 0 1.5px #dad1cb }
+#tbWs.tb-paint.th-cream #ppMy i.on { box-shadow: 0 0 0 2.5px #a4754e }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #ddd3cc !important }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #a4754e !important }
 #tbWs.tb-paint.th-cream .pp-gband { background: repeating-conic-gradient(#e6e3e2 0 25%, #fff 0 50%) 0 0 / 12px 12px }
@@ -848,7 +848,6 @@
 #tbWs.tb-paint.th-lav .pp-ddl > button { color: #4b455b }
 #tbWs.tb-paint.th-lav .pp-ddl > button.on, #tbWs.tb-paint.th-lav .pp-ddl > button:hover { background: #f6f1fe; color: #5e38ae }
 #tbWs.tb-paint.th-lav .pp-mode .pp-msep { background: #cfbbed }
-#tbWs.tb-paint.th-lav #ppMy i { box-shadow: 0 0 0 1.5px #cfc5e0 }
 #tbWs.tb-paint.th-lav .pp-myadd { border: 1.5px dashed #af8be9; color: #af8be9 }
 #tbWs.tb-paint.th-lav .pp-mxpic button { border: 2px solid #e0dce9 }
 #tbWs.tb-paint.th-lav .pp-mxpic button.on { border-color: #af8be9; background: #f6f1fe }
@@ -902,8 +901,9 @@
 #tbWs.tb-paint.th-lav .pp-ly.pp-din { border-color: #8c57e6 !important; background: #f0e7fe !important; box-shadow: 0 0 0 3px #e4d2fd }
 #tbWs.tb-paint.th-lav .pp-fnm { border: 2px solid #b293e4; color: #3a3649 }
 #tbWs.tb-paint.th-lav #phPaint .pp-c-col { border: 2px solid #e0d4f0 }
-#tbWs.tb-paint.th-lav .pp-c-col .pp-mycur { border-top: 2px solid #efe8fa }
-#tbWs.tb-paint.th-lav #ppMy i.on { box-shadow: 0 0 0 3px #854dd8 }
+#tbWs.tb-paint.th-lav #ppNow { box-shadow: 0 0 0 2px #d1c5e4 }
+#tbWs.tb-paint.th-lav #ppMy i { box-shadow: 0 0 0 1.5px #cfc5e0 }
+#tbWs.tb-paint.th-lav #ppMy i.on { box-shadow: 0 0 0 2.5px #854dd8 }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #d1c5e4 !important }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #854dd8 !important }
 #tbWs.tb-paint.th-lav .pp-gband { background: repeating-conic-gradient(#e2dfe8 0 25%, #fff 0 50%) 0 0 / 12px 12px }
@@ -1333,7 +1333,6 @@
 #tbWs.tb-paint.th-night .pp-ddl > button { color: #c0bac4 }
 #tbWs.tb-paint.th-night .pp-ddl > button.on, #tbWs.tb-paint.th-night .pp-ddl > button:hover { background: #533c4c; color: #d081a3 }
 #tbWs.tb-paint.th-night .pp-mode .pp-msep { background: #6b5468 }
-#tbWs.tb-paint.th-night #ppMy i { border: 2px solid #453e4c; box-shadow: 0 0 0 1.5px #68596a }
 #tbWs.tb-paint.th-night .pp-myadd { border: 1.5px dashed #e9a5be; background: #453e4c; color: #e9a5be }
 #tbWs.tb-paint.th-night .pp-mxpic button { border: 2px solid #5c505e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-mxpic button.on { border-color: #e9a5be; background: #533c4c }
@@ -1388,11 +1387,12 @@
 #tbWs.tb-paint.th-night .pp-ly.pp-din { border-color: #e581a7 !important; background: #573f50 !important; box-shadow: 0 0 0 3px #604558 }
 #tbWs.tb-paint.th-night .pp-fnm { border: 2px solid #e4a9bf; background: #453e4c; color: #ccc6cf }
 #tbWs.tb-paint.th-night #phPaint .pp-c-col { border: 2px solid #5f4d5e; background: #453e4c }
-#tbWs.tb-paint.th-night .pp-wave { background: #453e4c }
+#tbWs.tb-paint.th-night .pp-top { background: #453e4c }
+#tbWs.tb-paint.th-night #ppNow { border: 4px solid #453e4c; box-shadow: 0 0 0 2px #675768 }
+#tbWs.tb-paint.th-night #ppMy i { border: 2.5px solid #453e4c; box-shadow: 0 0 0 1.5px #68596a }
+#tbWs.tb-paint.th-night #ppMy i.on { box-shadow: 0 0 0 2.5px #da7799 }
 #tbWs.tb-paint.th-night .pp-pick i { border: 4px solid #453e4c; box-shadow: 0 1px 5px rgba(240,238,241,0.35) }
 #tbWs.tb-paint.th-night .pp-cass i.on::after { background: #453e4c; box-shadow: 0 1px 4px rgba(240,238,241,0.3) }
-#tbWs.tb-paint.th-night .pp-c-col .pp-mycur { border-top: 2px solid #554252 }
-#tbWs.tb-paint.th-night #ppMy i.on { box-shadow: 0 0 0 3px #da7799 }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot { border: 4px solid #453e4c !important; box-shadow: 0 0 0 2px #675768 !important }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #da7799 !important }
 #tbWs.tb-paint.th-night .pp-gband { background: repeating-conic-gradient(#5a505e 0 25%, #453e4c 0 50%) 0 0 / 12px 12px }
