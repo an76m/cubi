@@ -718,12 +718,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-wheel { position: relative; width: min(100%, 216px); aspect-ratio: 1; margin: 2px auto 4px; touch-action: none; cursor: pointer; }
 .pp-wheel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pp-wheel i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); pointer-events: none; }
-.pp-wheel.clr i { display: none; }
 #ppMy i.on { box-shadow: 0 0 0 3px #e0457b; }
-.pp-clr, .pp-gdot.clr { background: repeating-conic-gradient(#e9dfe4 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
-.pp-clr { width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; }
-#ppClr.pp-clr { border: 2px solid #fff !important; box-shadow: 0 0 0 1.5px #e2c3cf !important; }
-#ppClr.pp-clr.on { box-shadow: 0 0 0 3px #e0457b !important; }
 .pp-gbig { display: flex; align-items: center; padding: 6px 5px; }
 .pp-gdot { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%;  cursor: pointer; position: relative; z-index: 1; transition: transform .15s; }
 #ppOpt .pp-gdot { border: 4px solid #fff !important; box-shadow: 0 0 0 2px #e6c3d0 !important; }

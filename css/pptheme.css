@@ -447,9 +447,6 @@
 #tbWs.tb-paint.th-cream .pp-ly.pp-din { border-color: #b77d53 !important; background: #f9f2ec !important; box-shadow: 0 0 0 3px #f3e7dc }
 #tbWs.tb-paint.th-cream .pp-fnm { border: 2px solid #c19e83; color: #453d3a }
 #tbWs.tb-paint.th-cream #ppMy i.on { box-shadow: 0 0 0 3px #a4754e }
-#tbWs.tb-paint.th-cream .pp-clr, #tbWs.tb-paint.th-cream .pp-gdot.clr { background: repeating-conic-gradient(#e6e3e2 0 25%, #fff 0 50%) 0 0 / 12px 12px }
-#tbWs.tb-paint.th-cream #ppClr.pp-clr { box-shadow: 0 0 0 1.5px #dad1cb !important }
-#tbWs.tb-paint.th-cream #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #a4754e !important }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #ddd3cc !important }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #a4754e !important }
 #tbWs.tb-paint.th-cream .pp-gband { background: repeating-conic-gradient(#e6e3e2 0 25%, #fff 0 50%) 0 0 / 12px 12px }
@@ -905,9 +902,6 @@
 #tbWs.tb-paint.th-lav .pp-ly.pp-din { border-color: #8c57e6 !important; background: #f0e7fe !important; box-shadow: 0 0 0 3px #e4d2fd }
 #tbWs.tb-paint.th-lav .pp-fnm { border: 2px solid #b293e4; color: #3a3649 }
 #tbWs.tb-paint.th-lav #ppMy i.on { box-shadow: 0 0 0 3px #854dd8 }
-#tbWs.tb-paint.th-lav .pp-clr, #tbWs.tb-paint.th-lav .pp-gdot.clr { background: repeating-conic-gradient(#e2dfe8 0 25%, #fff 0 50%) 0 0 / 12px 12px }
-#tbWs.tb-paint.th-lav #ppClr.pp-clr { box-shadow: 0 0 0 1.5px #cfc5e0 !important }
-#tbWs.tb-paint.th-lav #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #854dd8 !important }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #d1c5e4 !important }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #854dd8 !important }
 #tbWs.tb-paint.th-lav .pp-gband { background: repeating-conic-gradient(#e2dfe8 0 25%, #fff 0 50%) 0 0 / 12px 12px }
@@ -1394,9 +1388,6 @@
 #tbWs.tb-paint.th-night .pp-fnm { border: 2px solid #e4a9bf; background: #453e4c; color: #ccc6cf }
 #tbWs.tb-paint.th-night .pp-wheel i { border: 4px solid #453e4c; box-shadow: 0 1px 5px rgba(240,238,241,0.35) }
 #tbWs.tb-paint.th-night #ppMy i.on { box-shadow: 0 0 0 3px #da7799 }
-#tbWs.tb-paint.th-night .pp-clr, #tbWs.tb-paint.th-night .pp-gdot.clr { background: repeating-conic-gradient(#5a505e 0 25%, #453e4c 0 50%) 0 0 / 12px 12px }
-#tbWs.tb-paint.th-night #ppClr.pp-clr { border: 2px solid #453e4c !important; box-shadow: 0 0 0 1.5px #68596a !important }
-#tbWs.tb-paint.th-night #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #da7799 !important }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot { border: 4px solid #453e4c !important; box-shadow: 0 0 0 2px #675768 !important }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #da7799 !important }
 #tbWs.tb-paint.th-night .pp-gband { background: repeating-conic-gradient(#5a505e 0 25%, #453e4c 0 50%) 0 0 / 12px 12px }
