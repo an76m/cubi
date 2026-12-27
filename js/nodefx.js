@@ -220,6 +220,8 @@ function cleanP(P, end, has) {
   for (const l of P.ls) { const a = M.get(+(l && l.a)), b = M.get(+(l && l.b)), k = b && b.id + ':' + l.p; if (!a || !b || D[a.t].g === 'end' || S.has(k) || !D[b.t].in.some(q => q[0] === l.p)) return null; S.add(k); o.ls.push(Object.assign({ a: a.id, o: 0, b: b.id, p: String(l.p) }, l.w ? { w: 1 } : {})); }
   const go = new Map(), dag = i => { if (go.has(i)) return go.get(i); go.set(i, false); const r = o.ls.every(l => l.b !== i || dag(l.a)); go.set(i, r); return r; }; if (!o.ns.every(m => dag(m.id))) return null;   // 빙글 도는 선은 안 돼요
   const L = new Set(); (Array.isArray(P.lo) ? P.lo : []).forEach(l => { if (l && M.has(+l.a) && !L.has(+l.a)) { L.add(+l.a); o.lo.push({ a: +l.a, x: Math.round(fin(l.x, 0)), y: Math.round(fin(l.y, 0)) }); } });
+  /* 선으로 보기의 자리 (손으로 옮긴 것만 있어요) : 카드 wp { 번호: [x, y] } · 긴 선이 지나는 곳 wr { 칸: [[x, y] …] } */
+  const xy = q => Array.isArray(q) ? [Math.round(fin(q[0], 0)), Math.round(fin(q[1], 0))] : null, wp = {}, wr = {}; if (P.wp && typeof P.wp === 'object') { M.forEach((m, i) => { const q = xy(P.wp[i]); if (q) wp[i] = q; }); if (Object.keys(wp).length) { o.wp = wp; S.forEach(k => { const q = P.wr && Array.isArray(P.wr[k]) && P.wr[k].slice(0, 40).map(xy); if (q && q.length && q.every(Boolean)) wr[k] = q; }); if (Object.keys(wr).length) o.wr = wr; } }
   (Array.isArray(P.pn) ? P.pn : []).slice(0, 40).forEach(q => { const [i, k] = String(q && q.k).split(':'), m = M.get(+i); if (m && (m.t === 'num' ? k === 'val' : D[m.t].in.some(z => z[0] === k && z[4] != null))) o.pn.push({ k: +i + ':' + k, nm: str(q.nm, 8) }); });
   return o; }
 /* 함수들을 쓰는 차례로 (속 함수 먼저) */
