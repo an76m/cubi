@@ -741,7 +741,7 @@
     /* ================= 화면 (작업대 세 칸) ================= */
     /* 🎨 화면 꾸미기 (도련 12-26 '보기 편한 창으로 · 색도') = 창 배치 4 · 색 4 · 기기에 기억 (localStorage) · 예시 보기는 이름표로 메뉴를 찾아서 배치가 바뀌어도 그대로 */
     const UI_LY = [['', '기본', '18px 1fr 22px'], ['l', '왼손잡이', '22px 1fr 18px'], ['w', '종이 크게', '1fr 18px 22px'], ['a', '모두 왼쪽', '18px 22px 1fr']];
-    const UI_TH = [['', '딸기', '#ffd6e5', '#ee86ac'], ['mint', '민트', '#d3f5ea', '#5cc7a4'], ['lav', '라벤더', '#e6dcff', '#9d86ee'], ['night', '밤', '#4a3d52', '#1f1a26']];
+    const UI_TH = [['', '딸기', '#ffd6e5', '#ee86ac'], ['cream', '크림', '#f6ecdc', '#c9a87c'], ['lav', '라벤더', '#e6dcff', '#9d86ee'], ['night', '밤', '#7a6d86', '#463d50']];
     function uiGet() { if (P.ui) return P.ui; let u = {}; try { u = JSON.parse(localStorage.getItem('ppUi') || '{}') || {}; } catch (e) { u = {}; } P.ui = { ly: UI_LY.some(q => q[0] === u.ly) ? u.ly : '', th: UI_TH.some(q => q[0] === u.th) ? u.th : '' }; return P.ui; }
     function uiApply() { const W = $('tbWs'), u = uiGet(); if (!W) return; UI_LY.forEach(q => q[0] && W.classList.toggle('ly-' + q[0], u.ly === q[0])); UI_TH.forEach(q => q[0] && W.classList.toggle('th-' + q[0], u.th === q[0]));
         if (u.th && !document.getElementById('ppThemeCss')) { const t = document.getElementById('keepFiles'), l0 = t && t.content.querySelector('link[href^="css/pptheme.css"]'), l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'ppThemeCss'; l.href = l0 ? l0.getAttribute('href') : 'css/pptheme.css'; document.head.appendChild(l); } }   /* 색 css = 고를 때만 읽어요 */
