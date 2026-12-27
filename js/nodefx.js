@@ -271,14 +271,16 @@ const store = {   // 🪄 필터 = 내 필터 모음 그대로 (js/stackfx.js st
   /* 내 함수 모두 (접속마다 한 번) */
   fns() { return libP || (libP = (async () => { const C = coll('함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, kd: kdOf(e.x.kd), c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
     for (const f of [...LIB.values()]) if (f.c && imKeys(f.P).some(k => !IMS.has(k))) { const it = await collItem(C, f.c); await Promise.all(Object.entries(it && it.im || {}).map(([k, u]) => ID.test(k) && RU.test(u) && u.length <= UMAX ? (IMS.set(k, u), load(k, u)) : 0)); } return LIB; })().catch(e => { libP = null; throw e; })); },
-  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm, im: usedIm({ P: f.P, F: [] }) }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); } };
+  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm, im: usedIm({ P: f.P, F: [] }) }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); },
+  /* 내 함수 버리기 = 바로 영구 삭제 (만든 것에는 통째로 담겨 있어서 그대로예요) */
+  async dropFn(id) { tryOn(); const f = LIB.get(String(id)); if (!f) return; if (f.c) { const C = coll('함수-'); if (!C) throw new Error('ready'); await collRemove(C, f.c); } LIB.delete(f.id); } };
 /* 함수 하나를 내 함수로 (속에서 쓰는 함수가 먼저 있어야 해요) */
-function put(f) { const P = cleanP(f.P, 'ret', i => LIB.has(i)); if (!P) return null; const q = LIB.get(String(f.id)) || { id: String(f.id) }; q.nm = f.nm; q.P = P; q.kd = kdOf(f.kd); if (f.c) q.c = f.c; LIB.set(q.id, q); NX.reg(q); return q; }
+function put(f) { const P = cleanP(f.P, 'ret', i => LIB.has(i)); if (!P) return null; const q = LIB.get(String(f.id)) || { id: String(f.id) }; q.nm = f.nm; q.P = P; q.kd = kdOf(f.kd); if (f.in) q.in = 1; if (f.c) q.c = f.c; LIB.set(q.id, q); NX.reg(q); return q; }
 /* 함수의 넣는 칸이 바뀌었으면 없어진 칸의 선 · 막대를 빼요 */
 const fix = P => { P.ls = P.ls.filter(l => { const m = NX.node(P, l.b); return m && D[m.t] && (!D[m.t].my || D[m.t].in.some(z => z[0] === l.p)); }); P.pn = P.pn.filter(q => { const [i, k] = q.k.split(':'), n = NX.node(P, +i); return n && (n.t === 'num' || D[n.t].in.some(z => z[0] === k)); }); return P; };
 /* 이 부품이 쓰는 내 함수들 (속 함수까지) */
 function usedF(P) { const S = new Map(), go = Q => Q.ns.forEach(m => { const i = D[m.t] && D[m.t].my; if (i && MY.has(i) && !S.has(i)) { go(MY.get(i).P); S.set(i, { id: i, nm: MY.get(i).nm, P: cp(MY.get(i).P) }); } }); go(P); return [...S.values()]; }
-/* 저장한 부품 → 함수는 지금 내 함수로 (내 함수에 없으면 부품에 담긴 것을 되살려요) */
-function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(Object.assign({ kd: q.kd }, f)); }); const P = fix(cp(q.P)); return clean({ id: q.id, kd: q.kd, n: q.n, P, F: usedF(P), im: Object.assign({}, usedIm({ P, F: usedF(P) }), q.im) }); }
+/* 저장한 부품 → 함수는 지금 내 함수로 (내 함수에 없으면 = 버린 함수 → 부품에 담긴 것을 그대로 · in = 내 함수 목록에는 안 보이고 따로 저장도 안 해요) */
+function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(Object.assign({ kd: q.kd, in: 1 }, f)); }); const P = fix(cp(q.P)); return clean({ id: q.id, kd: q.kd, n: q.n, P, F: usedF(P), im: Object.assign({}, usedIm({ P, F: usedF(P) }), q.im) }); }
 const api = window.NodeFx = { KIND, shape, own, NX, D, clean, def, moves, tag: nd => { const I = inf(nd); return I ? I.tag : ''; }, uses: (nd, t) => { const I = inf(nd); return !!I && has(I.P, t); }, bad: nd => { const I = inf(nd); return I ? I.bad : '🧩 읽을 수 없는 부품이 있어요'; }, run, ready, pick, PICS, store, LIB, IMS, usedIm, put, fix, usedF, fresh, hash, pinKey, onpic: null };
 })();
