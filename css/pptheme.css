@@ -126,7 +126,6 @@
 #tbWs.tb-paint.th-cream .pp-sl b { color: #7f756d }
 #tbWs.tb-paint.th-cream .pp-chips span, #tbWs.tb-paint.th-cream .pp-chips button { border: 1.5px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-chips button.on { background: #cee9be; border-color: #7cb152 }
-#tbWs.tb-paint.th-cream #ppNow { box-shadow: 0 0 0 1.5px #a99a90 }
 #tbWs.tb-paint.th-cream .pp-doc { box-shadow: 0 0 0 2px #e7dcd1, 0 10px 26px rgba(80,71,60,0.18) }
 #tbWs.tb-paint.th-cream .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(135,119,105,0.5) }
 #tbWs.tb-paint.th-cream .pp-brush { border: 1.5px solid rgba(55,48,45,0.75) }
@@ -446,6 +445,8 @@
 #tbWs.tb-paint.th-cream .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #c19e83 }
 #tbWs.tb-paint.th-cream .pp-ly.pp-din { border-color: #b77d53 !important; background: #f9f2ec !important; box-shadow: 0 0 0 3px #f3e7dc }
 #tbWs.tb-paint.th-cream .pp-fnm { border: 2px solid #c19e83; color: #453d3a }
+#tbWs.tb-paint.th-cream #phPaint .pp-c-col { border: 2px solid #eae2da }
+#tbWs.tb-paint.th-cream .pp-c-col .pp-mycur { border-top: 2px solid #f6f0ec }
 #tbWs.tb-paint.th-cream #ppMy i.on { box-shadow: 0 0 0 3px #a4754e }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #ddd3cc !important }
 #tbWs.tb-paint.th-cream #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #a4754e !important }
@@ -581,7 +582,6 @@
 #tbWs.tb-paint.th-lav .pp-sl b { color: #8c819e }
 #tbWs.tb-paint.th-lav .pp-chips span, #tbWs.tb-paint.th-lav .pp-chips button { border: 1.5px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-chips button.on { background: #fbaccd; border-color: #df579a }
-#tbWs.tb-paint.th-lav #ppNow { box-shadow: 0 0 0 1.5px #b1a5c7 }
 #tbWs.tb-paint.th-lav .pp-doc { box-shadow: 0 0 0 2px #d9c8f0, 0 10px 26px rgba(70,52,88,0.18) }
 #tbWs.tb-paint.th-lav .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(115,93,147,0.5) }
 #tbWs.tb-paint.th-lav .pp-brush { border: 1.5px solid rgba(45,41,59,0.75) }
@@ -901,6 +901,8 @@
 #tbWs.tb-paint.th-lav .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #b293e4 }
 #tbWs.tb-paint.th-lav .pp-ly.pp-din { border-color: #8c57e6 !important; background: #f0e7fe !important; box-shadow: 0 0 0 3px #e4d2fd }
 #tbWs.tb-paint.th-lav .pp-fnm { border: 2px solid #b293e4; color: #3a3649 }
+#tbWs.tb-paint.th-lav #phPaint .pp-c-col { border: 2px solid #e0d4f0 }
+#tbWs.tb-paint.th-lav .pp-c-col .pp-mycur { border-top: 2px solid #efe8fa }
 #tbWs.tb-paint.th-lav #ppMy i.on { box-shadow: 0 0 0 3px #854dd8 }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #d1c5e4 !important }
 #tbWs.tb-paint.th-lav #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #854dd8 !important }
@@ -1048,7 +1050,6 @@
 #tbWs.tb-paint.th-night .pp-sl b { color: #b39ea6 }
 #tbWs.tb-paint.th-night .pp-chips span, #tbWs.tb-paint.th-night .pp-chips button { border: 1.5px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-chips button.on { background: #6f645e; border-color: #e0c87f }
-#tbWs.tb-paint.th-night #ppNow { border: 2px solid #453e4c; box-shadow: 0 0 0 1.5px #d3bbc4 }
 #tbWs.tb-paint.th-night .pp-doc { box-shadow: 0 0 0 2px #645061, 0 10px 26px rgba(200,192,201,0.18); background: #453e4c }
 #tbWs.tb-paint.th-night .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(186,151,163,0.5) }
 #tbWs.tb-paint.th-night .pp-brush { border: 1.5px solid rgba(213,208,215,0.75); box-shadow: 0 0 0 1px rgba(69,62,76,0.8) }
@@ -1386,7 +1387,11 @@
 #tbWs.tb-paint.th-night .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #e4a9bf }
 #tbWs.tb-paint.th-night .pp-ly.pp-din { border-color: #e581a7 !important; background: #573f50 !important; box-shadow: 0 0 0 3px #604558 }
 #tbWs.tb-paint.th-night .pp-fnm { border: 2px solid #e4a9bf; background: #453e4c; color: #ccc6cf }
-#tbWs.tb-paint.th-night .pp-wheel i { border: 4px solid #453e4c; box-shadow: 0 1px 5px rgba(240,238,241,0.35) }
+#tbWs.tb-paint.th-night #phPaint .pp-c-col { border: 2px solid #5f4d5e; background: #453e4c }
+#tbWs.tb-paint.th-night .pp-wave { background: #453e4c }
+#tbWs.tb-paint.th-night .pp-pick i { border: 4px solid #453e4c; box-shadow: 0 1px 5px rgba(240,238,241,0.35) }
+#tbWs.tb-paint.th-night .pp-cass i.on::after { background: #453e4c; box-shadow: 0 1px 4px rgba(240,238,241,0.3) }
+#tbWs.tb-paint.th-night .pp-c-col .pp-mycur { border-top: 2px solid #554252 }
 #tbWs.tb-paint.th-night #ppMy i.on { box-shadow: 0 0 0 3px #da7799 }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot { border: 4px solid #453e4c !important; box-shadow: 0 0 0 2px #675768 !important }
 #tbWs.tb-paint.th-night #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #da7799 !important }

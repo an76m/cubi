@@ -31,7 +31,6 @@
 .pp-chips span, .pp-chips button { font: inherit; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; border: 1.5px solid #f1d3dd; background: #fff; }
 .pp-chips button { cursor: pointer; } .pp-chips button.on { background: #fff0a8; border-color: #e7c24f; }
 .pp-cur { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; }
-#ppNow { width: 30px; height: 30px; border-radius: 9px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #c9a3b2; flex: none; }
 /* 가운데 */
 .pp-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 12px; touch-action: none; }
 .pp-stage[data-tool="hand"], .pp-stage[data-tool="vmove"], .pp-stage[data-tool="move"] { cursor: grab; }
@@ -185,7 +184,7 @@
 .tag.cb { background: #e9fbe4; color: #3f8a3a; }
 
 /* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
-.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm #ppColT, .pp-cssm .pp-wheel, .pp-cssm .pp-cur { display: none !important; }
+.pp-cssm #ppSrcT, .pp-cssm .pp-src, .pp-cssm .pp-cur { display: none !important; }
 /* 🧩 오른쪽 탭 (도련 11-18 · 블록 레이어를 골랐을 때만 · 레이어 | 블록) · 상자 자리 접기 · ↔ 칸 폭 손잡이 */
 .pp-rtab { display: none; gap: 4px; }
 .pp-tabon .pp-rtab { display: flex; }
@@ -334,7 +333,6 @@
 #tbWs.tb-paint .pp-sl { font-weight: 700; font-size: 12.5px; color: var(--pa-ink); grid-template-columns: 64px 1fr 40px; }
 #tbWs.tb-paint .pp-sl b { color: var(--pa-mu); font-weight: 700; }
 #tbWs.tb-paint .pp-prop .r { font-weight: 700; font-size: 12.5px; grid-template-columns: 64px 1fr; }
-#tbWs.tb-paint #ppNow { border-radius: 12px; }
 
 #tbWs.tb-paint .pp-rbox { flex: 1 1 auto; min-height: 160px; overflow-y: auto; background: #fff; border: 2px solid var(--pa-ln); border-top: 2px solid var(--pa-ln); border-radius: 0 0 20px 20px; box-shadow: var(--pa-sh); padding: 14px; margin-top: -12px; }
 #tbWs.tb-paint .pp-ly { border: 2px solid #f6dce5; border-radius: 16px; padding: 6px 8px; }
@@ -714,10 +712,24 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ly.pp-in { margin-left: 14px; }
 .pp-ly.pp-din { border-color: #ee4f8b !important; background: #ffe6ef !important; box-shadow: 0 0 0 3px #ffd0e0; }
 .pp-fnm { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 13px; padding: 3px 6px; border: 2px solid #e88fb0; border-radius: 8px; background: #fff; color: #4a3540; }
-/* 🎨 색 바퀴 · 🌈 그라데이션 색 두 개 (도련 12-28 · 시안 70 가) */
-.pp-wheel { position: relative; width: min(100%, 216px); aspect-ratio: 1; margin: 2px auto 4px; touch-action: none; cursor: pointer; }
-.pp-wheel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pp-wheel i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); pointer-events: none; }
+/* 🎨 색 칸 (도련 12-28 · 시안 75) · 무지개 줄 · 색 판 색은 js 안에 (화면 꾸미기 색으로 바뀌지 않게) */
+.pp-c-col, #tbWs.tb-paint .pp-c-col { padding: 0; gap: 0; overflow: hidden; flex: none; }
+#phPaint .pp-c-col { border: 2px solid #f1d3dd; border-radius: 18px; background: #fff; }
+.pp-wave { position: relative; height: 84px; background: #fff; }
+.pp-wave svg { display: block; width: 100%; height: 100%; }
+.pp-wave > i { position: absolute; inset: 0; }
+.pp-pick { touch-action: none; }
+.pp-pick .sv { position: relative; height: 124px; cursor: crosshair; }
+.pp-pick .hu { position: relative; height: 24px; cursor: pointer; }
+.pp-pick i { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); pointer-events: none; }
+.pp-pick .hu i { top: 12px; }
+.pp-cass { padding: 11px; display: grid; gap: 8px; }
+.pp-cass i { flex: 1; position: relative; cursor: pointer; }
+.pp-cass .shd { display: flex; height: 38px; border-radius: 13px; overflow: hidden; } .pp-cass .shd i:nth-child(3) { flex: 1.5; }
+.pp-cass .hrm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .pp-cass .hrm span { display: flex; height: 34px; border-radius: 12px; overflow: hidden; }
+.pp-cass i.on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.pp-c-col .pp-mycur { margin: 0; padding: 10px 12px 11px; border-top: 2px solid #fbe7ee; }
+/* 🌈 그라데이션 색 두 개 */
 #ppMy i.on { box-shadow: 0 0 0 3px #e0457b; }
 .pp-gbig { display: flex; align-items: center; padding: 6px 5px; }
 .pp-gdot { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%;  cursor: pointer; position: relative; z-index: 1; transition: transform .15s; }
