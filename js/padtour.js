@@ -81,6 +81,14 @@
                 if (t === 'cols') { v.forEach((c, n) => { if (n >= 2) out.push({ c: ON('[data-pcadd]'), say: n === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: ON(`[data-pslot="${n}"]`), say: n ? '' : '🎨 색 차례 = 칸을 고르고 색' }, COLB(c)); }); return; }
                 out.push({ c: SHT(t), say: say || '' }); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)]; });
             soft(); });
+        /* 🧵 바느질 선 (도련 12-27) = 길을 따라 한 땀씩 (땀 11 · 사이 8 안팎 · 닫힌 길은 딱 나눠떨어지게) */
+        if (R.sew) { const Q = R.sew, U = () => Math.min(W(), H()) / 300, F = ([x, y]) => [.5 + x * U() / W(), .5 + y * U() / H()];
+            out.push({ c: M('px'), say: '🖌️ 이제 그림 = 펜으로 바느질해요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('brush'), say: '' }, { c: `#ppOpt [data-b="round"]`, say: '🖊 둥근 펜' }, { v: '#ppOpt input[data-k="size"]', val: () => Math.round(Q.size * U() / 2.4), say: '굵기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' }, { v: '#ppOpt input[data-k="stab"]', val: 0, say: '' }, { v: '#ppColIn', val: Q.c, say: '🎨 까만 실' });
+            Q.L.forEach(([cl, ...n], li) => { const p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]); if (cl) p.push(p[0]);
+                const d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+                const len = d[d.length - 1], at = s => { let i = 1; while (i < d.length - 1 && d[i] < s) i++; const t = (s - d[i - 1]) / (d[i] - d[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; };
+                const N = Math.max(3, Math.round((len + (cl ? 0 : 8)) / 19)), w = (len + (cl ? 0 : 8)) / N;
+                for (let k = 0; k < N; k++) out.push({ q: 1, say: k ? undefined : li ? '' : '👆 가장자리 안쪽을 따라 한 땀씩', drag: () => [0, 1, 2, 3, 4, 3, 2, 1, 0].map(i => F(at(k * w + i / 4 * (w - 8)))) }); }); }
         /* 👾 도트 그림 (도련 12-27) = 색마다 · 가로로 이어진 칸은 한 번에 */
         if (R.dots) { const Q = R.dots, z = () => Math.max(2, Math.round(W() / Q.n / 2) * 2);
             out.push({ c: M('px'), say: '🖌️ 이제 그림 = 도트로 한 칸씩 칠해요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('dot'), say: '👾 도트' }, { v: '#ppOpt input[data-k="size"]', val: z, say: '칸 크기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' }, { v: '#ppOpt input[data-k="stab"]', val: 0, say: '떨림 보정 없이 = 칸에 딱' });
