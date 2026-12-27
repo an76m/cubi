@@ -633,6 +633,7 @@ function fixModes(steps) { let first = true; for (const st of steps) if (P[st.t]
 /* 🎲 아무렇게나 = 막대 범위 안에서 (씨앗 번호도) */
 function dice(st) { const p = P[st.t]; if (!p) return; p.f.forEach(([k, , mn, mx, sp]) => { if (/^(x|y)$/.test(k)) return; const r = mn + Math.random() * (mx - mn); st.v[k] = Math.round(r / sp) * sp; st.v[k] = Math.round(st.v[k] * 1000) / 1000; }); (p.sel || []).forEach(([k, , o]) => { if (Math.random() < .4) st.v[k] = o[Math.floor(Math.random() * o.length)]; }); }
 
+/* dots = 다 놓은 뒤 🖌️ 그림 · 도트로 칠하는 그림 { n 종이 가로 칸 수, S: [{ x · y 가운데 (종이 0 ~ 1), p 글자 → 색, d 줄마다 글자 (. = 빈칸) }] } */
 /* swirl = 다 놓은 뒤 🖌️ 그림 붓으로 긋는 소용돌이 [색, 가운데 가로 · 세로 (종이 0 ~ 1), 반지름 (종이 폭 = 1)] */
 /* 💡 예시 = 빈 종이에서 부품을 하나씩 (js/padtour.js 가 클릭 · 손잡이 끌기 순서로 · js/padtourview.js 가 미리보기로)
    [부품, 값, 말풍선, 손잡이로 바꿀 키들] · ['new', 색] = 새 모양 · 값의 mode = 합치기 · sel 값 = 고르기 · 나머지 = 막대 (손잡이 키는 종이에서 끌기) */
@@ -676,7 +677,19 @@ const REC = [
     ['new', '#fad9e4', '＋ 새 모양 = 분홍 점'], ['circle', { r: 3 }, '● 작은 동그라미'], ['tsq', { dx: 38, dy: 18, sk: .5 }, '⬜ 네모 칸 · 줄마다 밀기 0.5 = 엇갈린 점'],
     ['new', '#cefba4', '＋ 새 모양 = 별'], ['star', { x: -43, y: -147, r: 28, ri: .42, rot: -9 }, '★ 별 · 크기와 기울기만 바꿔요', null, '#cefba4'], ['star', { x: 103, y: -149, r: 20, ri: .42 }, '', null, '#c7e4fc'], ['star', { x: -47, y: -7, r: 18, ri: .42, rot: 17 }, '', null, '#fcd2eb'], ['star', { x: 74, y: -12, r: 14, ri: .42, rot: -6 }, '', null, '#feefa4'], ['star', { x: -82, y: 115, r: 15, ri: .42 }, '', null, '#d2f9ae'], ['star', { x: 150, y: -88, r: 17, ri: .42, rot: -5 }, '', null, '#fcd2eb'],
     ['new', '#feefa4', '＋ 새 모양 = 맨 아래 별'], ['star', { x: 6, y: 148, r: 27, ri: .42, rot: -13 }, ''], ['xf', { dy: 42 }, '✋ 선택 = 더 아래로']],
-    swirl: { b: 'crayon', size: 13, L: [['#fad4e2', 0.158, 0.083, 0.061], ['#d2faae', 0.802, 0.011, 0.061], ['#c8e5f9', 0.608, 0.342, 0.070], ['#efdefb', 0.922, 0.593, 0.055], ['#fdefb2', -0.004, 0.647, 0.059], ['#d2f9ae', 0.612, 0.680, 0.063], ['#fad3e2', 0.869, 0.851, 0.091], ['#c8e6f9', 0.162, 0.956, 0.068]] } }
+    swirl: { b: 'crayon', size: 13, L: [['#fad4e2', 0.158, 0.083, 0.061], ['#d2faae', 0.802, 0.011, 0.061], ['#c8e5f9', 0.608, 0.342, 0.070], ['#efdefb', 0.922, 0.593, 0.055], ['#fdefb2', -0.004, 0.647, 0.059], ['#d2f9ae', 0.612, 0.680, 0.063], ['#fad3e2', 0.869, 0.851, 0.091], ['#c8e6f9', 0.162, 0.956, 0.068]] } },
+  { k: 'dotfour', e: '👾', n: '도트 스티커 네 개', lv: 2, d: '💠 흰 바탕 → ✦ 뿔 네 개 별 = 반짝이 → 🖌️ 그림 · 도트로 리본 · 딸기 · 하트 · 토끼를 한 칸씩', s: [
+    ['new', '#ffffff', '💠 흰 바탕'], ['box', {}, '■ 네모 하나'], ['tsq', { dx: 78, dy: 78 }, '⬜ 네모 칸 = 종이 끝까지 되풀이'],
+    ['new', '#ffdc7e', '＋ 새 모양 = 반짝이'], ['star', { x: 8, y: -126, n: 4, r: 15, ri: .2 }, '✦ 별 · 뿔 4 = 반짝이 · 자리와 크기만 바꿔요', null, '#ffdc7e'], ['star', { x: -138, y: -36, n: 4, r: 10, ri: .2 }, '', null, '#a9d8f5'], ['star', { x: 137, y: -34, n: 4, r: 11, ri: .2 }, '', null, '#ffdc7e'], ['star', { x: -10, y: -40, n: 4, r: 7, ri: .2 }, '', null, '#ffdc7e'], ['star', { x: 4, y: 14, n: 4, r: 9, ri: .2 }, '', null, '#a9d8f5'], ['star', { x: -138, y: 42, n: 4, r: 12, ri: .2 }, '', null, '#ffdc7e'], ['star', { x: 141, y: 34, n: 4, r: 9, ri: .2 }, '', null, '#a9d8f5'], ['star', { x: -14, y: 126, n: 4, r: 11, ri: .2 }, '', null, '#a9d8f5'], ['star', { x: 140, y: 138, n: 4, r: 8, ri: .2 }, '', null, '#ffdc7e']],
+    dots: { n: 50, S: [
+      { x: 0.25, y: 0.3, say: '🎀 리본 = 색 하나씩, 이어진 칸은 한 번에', p: { o: '#f58fb4', p: '#ffd8e6', d: '#fbb4ce' },
+        d: ['..oooo.........oooo..', '.oppppoo.....ooppppo.', 'opppppppo...opppppppo', 'oppppppdooooodppppppo', 'opppppddopppoddpppppo', 'oppppdddop.podddppppo', 'opppppddopppoddpppppo', 'oppppppdooooodppppppo', 'opppppppoopoopppppppo', '.oppppoopp.ppooppppo.', '..oooooppo.oppooooo..', '....opppo...opppo....', '...oppppo...oppppo...', '...opppo.....opppo...', '..oppppo.....oppppo..', '..oppppo.....oppppo..', '.oppoppo.....oppoppo.', '.oo..oo.......oo..oo.'] },
+      { x: 0.75, y: 0.3, say: '🍓 딸기', p: { r: '#ff6485', d: '#e23f6b', s: '#fff0bd', g: '#6bb583', h: '#a3dcae' },
+        d: ['........g........', '........g........', '.......gg........', '....gghhhhhgg....', '..ghhhhhhhhhhhg..', '.ghhghhhghhhghhg.', 'dggrghgrgrghgrggd', 'drrrgrrrgrrrgrrrd', 'drrsrrrrsrrrrsrrd', 'drrsrrrrsrrrrsrrd', 'drrrrrrrrrrrrrrrd', '.drrrsrrrrrsrrrd.', '.drrrsrrrrrsrrrd.', '..dsrrrrrrrrrsd..', '...srrrrsrrrrs...', '....drrrsrrrd....', '.....ddrrrdd.....', '.......ddd.......'] },
+      { x: 0.25, y: 0.7, say: '💗 두 겹 하트', p: { a: '#ff8fb3', b: '#ffd3e2', c: '#ff5f8d' },
+        d: ['...aaaaa...aaaaa...', '..abbbbba.abbbbba..', '.ab..bbbbabbbbbbba.', 'ab..ccccbbbcccccbba', 'abbccccccbccccccbba', 'abbcc..cccccccccbba', 'abbcc.ccccccccccbba', '.abbcccccccccccbba.', '..abbcccccccccbba..', '...abbcccccccbba...', '....abbcccccbba....', '.....abbcccbba.....', '......abbcbba......', '.......abbba.......', '........aba........', '.........a.........'] },
+      { x: 0.75, y: 0.7, say: '🐰 토끼', p: { o: '#e59fc0', k: '#ffc4d8', e: '#7a4a68', c: '#ffb6cb', n: '#f27da4', m: '#c9769a', s: '#fbe6ef', y: '#ffd46b', f: '#a9cdf5' },
+        d: ['..ooo.........ooo..', '.o...o.......o...o.', '.o.k.o.......o.k.o.', '.o.k.o.......o.k.o.', '.o.k.o.......o.k.o.', '.o.k.o.......f.k.o.', '.o.k..oooooofyfk.o.', '.o...........f...o.', 'o.................o', 'o.................o', 'o.................o', 'o....e.......e....o', 'o....e.......e....o', 'o.ccc....n....ccc.o', 'o.ccc...mnm...ccc.o', 'o.................o', '.o...............o.', '..ossssssssssssso..', '...ooooooooooooo...'] }] } }
 ];
 
 /* ───────── 🕹 모든 막대 = 종이 위 GUI (도련 12-20 '슬라이드가 있으면 GUI 도 · 한글 이름표 · 알갱이처럼 재미있게') ─────────

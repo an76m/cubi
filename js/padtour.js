@@ -81,6 +81,12 @@
                 if (t === 'cols') { v.forEach((c, n) => { if (n >= 2) out.push({ c: ON('[data-pcadd]'), say: n === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: ON(`[data-pslot="${n}"]`), say: n ? '' : '🎨 색 차례 = 칸을 고르고 색' }, COLB(c)); }); return; }
                 out.push({ c: SHT(t), say: say || '' }); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)]; });
             soft(); });
+        /* 👾 도트 그림 (도련 12-27) = 색마다 · 가로로 이어진 칸은 한 번에 */
+        if (R.dots) { const Q = R.dots, z = () => Math.max(2, Math.round(W() / Q.n / 2) * 2);
+            out.push({ c: M('px'), say: '🖌️ 이제 그림 = 도트로 한 칸씩 칠해요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('dot'), say: '👾 도트' }, { v: '#ppOpt input[data-k="size"]', val: z, say: '칸 크기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' }, { v: '#ppOpt input[data-k="stab"]', val: 0, say: '떨림 보정 없이 = 칸에 딱' });
+            Q.S.forEach(q => Object.entries(q.p).forEach(([k, c], n) => { out.push({ v: '#ppColIn', val: c, say: n ? '' : q.say });
+                q.d.forEach((l, j) => { for (const m of l.matchAll(new RegExp(k + '+', 'g'))) { const a = m.index, b = a + m[0].length - 1;
+                    out.push({ q: 1, drag: () => { const s = z(), ox = Math.round(q.x * W() / s - l.length / 2), oy = Math.round(q.y * H() / s - q.d.length / 2); return Array.from({ length: b - a + 3 }, (_, i) => [(ox + Math.min(b, a + i) + .5) * s / W(), (oy + j + .5) * s / H()]); } }); } }); })); }
         /* 🖌️ 붓으로 긋는 소용돌이 (도련 12-27) = 바깥에서 가운데로 두 바퀴 남짓 · 색마다 한 번에 */
         if (R.swirl) { const Q = R.swirl, spin = (cx, cy, r) => Array.from({ length: 64 }, (_, n) => { const u = n / 63, a = -.55 + u * 11.2, q = r * (1 - .84 * u); return [cx + q * Math.cos(a), cy + q * Math.sin(a) * W() / H()]; });
             out.push({ c: M('px'), say: '🖌️ 이제 그림 = 붓으로 직접 그어요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('brush'), say: '' }, { c: `#ppOpt [data-b="${Q.b}"]`, say: '🖍 크레용 = 가장자리가 거칠거칠' }, { v: '#ppOpt input[data-k="size"]', val: Q.size, say: '크기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' });
