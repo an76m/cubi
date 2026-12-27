@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/nodefx.js
    🧩 내 부품 엔진 (도련 12-27 '시안 말고 앱에 넣어줘' · 시안 63번 그대로) : 노드 = 진짜 GLSL 의 값 · 계산 · 함수 → 셰이더 → 그림
    - 만드는 화면 = js/nodemake.js (누를 때만 읽어요) · 여기 = 셈하기 · 그리기 · 저장 (🎨 그림판 · 📔 다이어리 스티커가 같이 써요)
-   - 부품 하나 nd = { id, n 이름, e 그림글자, P 노드 { ns, ls, lo, pn }, F 쓴 내 함수들 [{ id, nm, P }], im { 그림 이름표: 그림 주소 } } · 쌓은 차례 한 칸 = { t: 'my', on, v 밖에 꺼낸 값, at 줄, nd } → 부품을 버려도 필터 · 스티커는 그대로예요
+   - 부품 하나 nd = { id, n 이름, e 그림글자, P 노드 { ns, ls, lo, pn }, kd 어디서 만들었나 (없음 부품 · flt 필터 · shp 모양), F 쓴 내 함수들 [{ id, nm, P }], im { 그림 이름표: 그림 주소 } } · 쌓은 차례 한 칸 = { t: 'my', on, v 밖에 꺼낸 값, at 줄, nd } → 부품을 버려도 필터 · 스티커는 그대로예요
    - 필터에서 = 한 장 받아 한 장 내요 (js/stackmo.js single · 여러 번 나눠 그리기) · 부품 좌표 uv = 그림 가운데가 (0.5, 0.5) · 그림의 긴 쪽 = 0.6 (js/stackfx.js 칸 s 와 같은 자)
    - 시간 = 0 → 2초 되풀이 · 🛡 받은 부품은 clean 으로 (아는 노드 · 이어지는 칸 · 숫자만 · 셰이더 글은 여기 적힌 식만)
    노드 값 종류 : n float · p vec2 · v vec3 · c vec4 · b bool · s sampler2D(그림) · G 숫자면 다 (넣은 것 가운데 가장 큰 종류가 답)
@@ -37,7 +37,7 @@ grp('ctl', '비교 · 조건 · 되풀이', {
   lt: cmp('작다', '<'), gt: cmp('크다', '>'), le: cmp('작거나 같다', '<='), ge: cmp('크거나 같다', '>='), eq: cmp('같다', '=='), ne: cmp('다르다', '!='), and: cmp('그리고', '&&', 'b'), or: cmp('또는', '||', 'b'), not: ['아니다', '!', 'b', [q9('a', '조건', 'b')], '(!$a)'], tof: ['조건 → 0 · 1', 'float', 'n', [q9('a', '조건', 'b')], 'float($a)'],
   sel: ['조건이 맞으면', '? :', 'G', [q9('q', '조건', 'b'), q9('a', '맞으면', 'G'), q9('b', '아니면', 'G')], '($q?$a:$b)', { main: 'a' }], loop: ['되풀이', 'for', 'G', [n('n', '횟수', 8, 1, 64), lit9('z', '처음 값', 0, -1, 1), q9('a', '매번', 'G'), ['q', '그만둘 때', 'b', null, null, null, 1]], '', { main: 'a' }], i: ['몇 번째', 'i', 'n', [], 'i'], acc: ['지금까지', 's', 'G', [], ''] });
 grp('pic', '그림', { img: ['그림', 'img', 's', [], ''], under: ['아래 층', 'under', 's', [], ''], pic: ['내 그림', 'pic', 's', [], ''], txt: ['글자', 'txt', 's', [], ''], dist: ['둘레 거리', 'dist', 's', [], ''], texture: ['그림에서 색 꺼내기', 'texture', 'c', [q9('g', '그림', 's'), q9('u', '좌표', 'p')], 'T$g($u)', { main: 'u', df: { g: 'img', u: 'uv' } }], buffer: ['먼저 그려 두기', 'buffer', 's', [q9('c', '색', 'c')], ''] });
-grp('end', '화면', { ret: ['결과', 'return', 'G', [q9('c', '결과', 'G')], '$c'], out: ['화면', 'fragColor', 'c', [q9('c', '색', 'c')], '$c'] });
+grp('end', '화면', { ret: ['결과', 'return', 'G', [q9('c', '결과', 'G')], '$c'], out: ['화면', 'fragColor', 'c', [q9('c', '색', 'c')], '$c'], shp: ['모양', 'shape', 'c', [q9('c', '둘레까지 거리', 'n')], 'shp9($c)'] });
 /* 함수 속의 넣는 칸 : 밖에 남긴 줄이 들어오는 곳. v = { k 어느 줄, t 종류, f 좌표와 상관없는 값인가 (미리보기용) } */
 D.arg = { g: 'var', nm: '넣는 칸', en: 'arg', out: 'G', in: [], x: '' };
 /* 계산 빈칸 : 계산 카드만 뺀 곳 (끝 숫자 = 계산 순서) */
@@ -85,6 +85,8 @@ vec4 Tdist(vec2 u){return textureLod(dist,u,0.);}vec2 pm(vec2 u){return (u-PM.xy
 vec4 Tex0(vec2 u){return textureLod(ex0,xm(0,u),0.);}vec4 Tex1(vec2 u){return textureLod(ex1,xm(1,u),0.);}vec4 Tex2(vec2 u){return textureLod(ex2,xm(2,u),0.);}vec4 Tex3(vec2 u){return textureLod(ex3,xm(3,u),0.);}vec4 Tex4(vec2 u){return textureLod(ex4,xm(4,u),0.);}
 vec4 Tbuf0(vec2 u){return textureLod(buf0,pm(u),0.);}vec4 Tbuf1(vec2 u){return textureLod(buf1,pm(u),0.);}vec4 Tbuf2(vec2 u){return textureLod(buf2,pm(u),0.);}vec4 Tbuf3(vec2 u){return textureLod(buf3,pm(u),0.);}vec4 Tbuf4(vec2 u){return textureLod(buf4,pm(u),0.);}vec4 Tbuf5(vec2 u){return textureLod(buf5,pm(u),0.);}vec4 Tbuf6(vec2 u){return textureLod(buf6,pm(u),0.);}vec4 Tbuf7(vec2 u){return textureLod(buf7,pm(u),0.);}
 vec2 at9(){return PM.xy+(gl_FragCoord.xy-O9)/(R2*PM.zw);}
+/* 모양 만들기의 끝 카드 : 0 보다 작은 곳 = 모양 안 · 바깥 옅은 줄 = 같은 거리 (S 99 = 줄 없이) */
+vec4 shp9(float d){float w=max(fwidth(d),1e-5),a=clamp(.5-d/w,0.,1.),l=S==99?0.:clamp(1.2-abs(fract(d*10.+.5)-.5)/(w*10.),0.,1.)*.4*(1.-a)*step(w,.04);return vec4(1.,.561,.722,1.)*a+vec4(.9,.48,.63,1.)*l;}
 vec4 fin(vec4 c){c=clamp(c,0.,1.);return vec4(min(c.rgb,vec3(c.a)),c.a);}
 /* 슬라이더로 훑을 때: 이미 지나간 좌표인가 (QS = 무엇으로 훑나 1 y · 2 x, 어디까지) */
 bool rg(vec2 u){return QS.x<.5||(QS.x<1.5?u.y<=QS.y:u.x<=QS.y);}
@@ -130,6 +132,8 @@ function chain(parts) { const c = fresh(); let img = 'img', f = ''; parts.filter
 /* 부품 하나의 결과 그림과, 그 그림이 붙은 좌표(q = 노드 번호) */
 function step(P, q) { if (why(P, out9(P).id)) return null; P = expand(P); const c = fresh(), g = comp(c, P, 'q', 'img'), f = g.fn(out9(P)), h = q && g.fn(node(P, q)); return pack(c, `${h ? `if(K<-2){vec2 v=${h}(uv);o=sh(rg(uv)?v:uv);}else ` : ''}o=rg(uv)?fin(${f}(uv)):Timg(uv);`); }
 /* 조각마다 들여다보기 : S = 조각 */
+/* 모양 = 끝 카드에 들어온 거리를 색 칸 셋에 나눠 담아 그려요 (−2 ~ 2) → js 가 읽어 숫자로 */
+function dist9(P) { const e = out9(P); if (why(P, e.id)) return null; P = expand(P); const c = fresh(), g = comp(c, P, 'q', 'img'), f = g.fn(node(P, link(P, out9(P).id, 'c').a)); return pack(c, `float d=clamp((${f}(uv)+2.)/4.,0.,.999999);vec3 e=fract(d*vec3(1.,255.,65025.));o=vec4(e.x-e.y/255.,e.y-e.z/255.,e.z,1.);`); }
 function peek(P) { const ok = new Set(P.ns.map(q => q.id).filter(i => !why(P, i))); P = expand(P); const c = fresh(), g = comp(c, P, 'q', 'img'), L = [], m = [], M = new Map(); P.ns.forEach(q => { if (q.t === 'loop' && ok.has(q.id)) g.fn(q); }); P.ns.forEach(q => { if (!ok.has(q.id)) return; const t = D[q.t].out === 's' ? 's' : ty(P, q.id); if (t === 's' || why(P, q.id, M) || q.t === 'acc' && !loopOf(P, q.id)) return; const f = t === 'b' ? `float(${g.fn(q)}` : g.fn(q), k = L.length, E = t === 'b' ? ')' : ''; L.push(q.id);
   m.push(`if(S==${k}){${t === 'n' || t === 'b' ? `if(K==1||K==2){vec2 p=uv*2.-1.;float s=K==1?p.y:p.x,w=K==1?p.x:p.y,q=(K==1?QS.x>.5&&QS.x<1.5:QS.x>1.5&&QS.x<2.5)?QS.y:-9.,a=s*.5+.5;float v=K==1?${f}(vec2(.5,a))${E}:${f}(vec2(a,.5))${E},v2=K==1?${f}(vec2(.5,a+.005))${E}:${f}(vec2(a+.005,.5))${E},vq=K==1?${f}(vec2(.5,q))${E}:${f}(vec2(q,.5))${E};o=bar(s,w,v,(v2-v)/.01,q*2.-1.,vq);}else if(K==3)o=gauge(uv*2.-1.,${f}(vec2(.5))${E});else{o=lv(${f}(uv)${E});if(!rg(uv))o.rgb=mix(o.rgb,vec3(1.,.985,.96),.75);}` : t === 'p' ? `vec2 v=${f}(uv);o=sh(rg(uv)?v:uv);` : t === 'v' ? `o=rg(uv)?fin(vec4(${f}(uv),1.)):Timg(uv);` : `o=rg(uv)?fin(${f}(uv)):Timg(uv);`}}`); }); return Object.assign(pack(c, m.join('else ')), { L }); }
 /* 둘레 거리 : 점마다 그림 테두리까지 거리 (안쪽 − · 바깥 + · 그림 한 변 = 1). 앱의 js/envfxmore.js field 와 같은 셈 */
@@ -175,9 +179,12 @@ function run(g, o) { if (!gl && !open(o.W, o.H)) return null; if (gc.width !== o
   if (!bt) { bt = tex(0, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR); dt = tex(1, gl.LINEAR); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bt); up(o.c); gl.generateMipmap(gl.TEXTURE_2D); if (o.d) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dt); upD(o.d); }
   if (g.im.includes('under')) { if (!un) un = { t: tex(2, gl.LINEAR) }; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, un.t); up(o.un); } IM = o.im; PM = o.pm; LB = o.lb;
   const p = use(g, o.t, o.W, o.H); if (!p) return null; gl.viewport(0, 0, o.W, o.H); gl.scissor(0, 0, o.W, o.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(p.u.Z, o.W); gl.uniform2f(p.u.R2, o.W, o.H); gl.uniform2f(p.u.O9, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return gl.isContextLost() ? null : gc; }
-return { init, use, draw, tile, look, run, sheet: () => gc, lost: () => !gl || gl.isContextLost() };
+/* 거리 그림 한 장 (z × z · 맨 아래 줄부터) → 숫자들 */
+function dist(g, t, z) { if (!gl && !open(16, 16)) return null; if (!bt) { bt = tex(0, gl.LINEAR); dt = tex(1, gl.LINEAR); } IM = PM = VI; LB = 0; const p = use(g, t, 16); if (!p) return null; const b = buf(z, 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, z, z); gl.scissor(0, 0, z, z); gl.uniform1f(p.u.Z, z); gl.uniform2f(p.u.R2, z, z); gl.uniform2f(p.u.O9, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const A = new Uint8Array(z * z * 4), D = new Float32Array(z * z); gl.readPixels(0, 0, z, z, gl.RGBA, gl.UNSIGNED_BYTE, A); gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (gl.isContextLost()) return null; for (let i = 0; i < z * z; i++) D[i] = (A[i * 4] / 255 + A[i * 4 + 1] / 65025 + A[i * 4 + 2] / 16581375) * 4 - 2; return D; }
+return { init, use, draw, tile, look, run, dist, sheet: () => gc, lost: () => !gl || gl.isContextLost() };
 }
-return { D, GR, INL, TY, takes, loose, loopOf, isPic, src, reg, uses, reach, out9, MY, chain, step, peek, board, field, link, node, ty, big, why, cast };
+return { D, GR, INL, TY, takes, loose, loopOf, isPic, src, reg, uses, reach, out9, MY, chain, step, peek, dist9, board, field, link, node, ty, big, why, cast };
 })();
 
 /* ───── 그림 카드 : 그림 (고른 파일) · 글자 · 아래 층 ───── */
@@ -211,22 +218,24 @@ function cleanP(P, end, has) {
 function order(F) { const M = new Map((Array.isArray(F) ? F : []).slice(0, 40).filter(f => f && ID.test(f.id || '') && NM.test(f.nm || '') && f.P && Array.isArray(f.P.ns)).map(f => [String(f.id), f])), O = [], S = new Map(); let ok = true;
   const go = i => { if (S.has(i)) { if (S.get(i) === 1) ok = false; return; } const f = M.get(i); if (!f) return; S.set(i, 1); f.P.ns.forEach(m => { const q = m && typeof m.t === 'string' && /^my([a-z0-9]{1,20})$/i.exec(m.t); if (q) go(q[1]); }); S.set(i, 2); O.push(f); }; [...M.keys()].forEach(go); return ok ? O : null; }
 /* 되풀이 안의 되풀이가 몇 번이나 도나 (그래픽 칩이 멈추지 않게) */
+const KIND = { '': ['내 부품', 'out'], flt: ['내 필터', 'out'], shp: ['내 모양', 'shp'] }, kdOf = k => KIND[k] ? k : '';   // 어디서 만들었나 ('' 부품 · flt 필터 · shp 모양) = 그 칸에만 보여요
 const TURN = 4096; function turns(P, G) { const V = new Map(), go = i => { if (V.has(i)) return V.get(i); V.set(i, 1); const m = NX.node(P, i), k = P.ls.filter(l => l.b === i).map(l => [l.p, go(l.a)]); let r = Math.max(1, ...k.map(q => q[1])); if (m.t === 'loop') r = Math.max(1, ...k.filter(q => 'aq'.includes(q[0])).map(q => q[1])) * (P.ls.some(l => l.b === i && l.p === 'n') || P.pn.some(q => q.k === i + ':n') ? 64 : Math.min(256, Math.max(1, m.v.n == null ? 8 : m.v.n))); const f = /^my(.+)$/.exec(m.t); if (f && G.has(f[1])) r *= G.get(f[1]); V.set(i, r); return r; }; return go(NX.out9(P).id); }
 /* 부품 하나 확인 → 아는 것만 적은 nd (이미 확인한 것은 그대로) · 틀리면 null */
 function clean(x) {
   if (!x || typeof x !== 'object') return null; if (OK.has(x)) return x; try {
-    const O = order(x.F); if (!O) return null; const id = ID.test(x.id || '') ? String(x.id) : '', tag = 'x' + hash(JSON.stringify([O.map(f => [f.id, f.nm, f.P]), x.P])), F = [], G = new Map(), un = [];
+    const O = order(x.F), kd = kdOf(x.kd); if (!O) return null; const id = ID.test(x.id || '') ? String(x.id) : '', tag = 'x' + hash(JSON.stringify([O.map(f => [f.id, f.nm, f.P]), x.P])), F = [], G = new Map(), un = [];
     /* 확인하는 동안 · 그리는 동안의 함수 이름표 = 지문이 붙은 따로 (같은 함수의 새 모습과 안 섞여요) */
     const ren = (P, to) => Object.assign({}, P, { ns: P.ns.map(m => { const q = m && typeof m.t === 'string' && /^my([a-z0-9]{1,20})$/i.exec(m.t); return q ? Object.assign({}, m, { t: 'my' + to(q[1]) }) : m; }) }), seen = new Map(), into = i => seen.get(String(i)) || '0';
     for (const f of O) { const q = tag + hash(String(f.id)), P = cleanP(ren(f.P, into), 'ret', i => MY.has(i)); if (!P) return null; NX.reg({ id: q, nm: f.nm, P }); un.push(q); seen.set(String(f.id), q); G.set(q, turns(P, G)); F.push({ id: String(f.id), nm: f.nm, P }); }
-    const P = cleanP(ren(x.P, into), 'out', i => MY.has(i)); if (!P) return null; const back = new Map([...seen].map(q => [q[1], q[0]])), unre = Q => ren(Q, i => back.get(i) || i), im = {};
+    const P = cleanP(ren(x.P, into), KIND[kd][1], i => MY.has(i)); if (!P || kd === 'shp' && [P, ...F.map(f => f.P)].some(Q => Q.ns.some(m => D[m.t].g === 'pic'))) return null;   // 모양 = 그림 카드는 못 써요
+    const back = new Map([...seen].map(q => [q[1], q[0]])), unre = Q => ren(Q, i => back.get(i) || i), im = {};
     const keys = new Set([P, ...F.map(f => f.P)].flatMap(Q => Q.ns.filter(m => m.t === 'pic' && m.v.k).map(m => m.v.k))); keys.forEach(k => { const u = x.im && x.im[k]; if (typeof u === 'string' && u.length <= UMAX && RU.test(u)) { im[k] = u; IMS.set(k, u); } });
-    const nd = { id, n: str(x.n, 20) || '내 부품', e: '🧩', P: unre(P), F: F.map(f => ({ id: f.id, nm: f.nm, P: unre(f.P) })), im }; OK.add(nd); INF.set(nd, { P, bad: (w => w === 'e' ? '🧩 빈칸이 있는 부품이 있어요' : w ? '🧩 종류가 안 맞는 칸이 있어요' : '')(NX.why(P, NX.out9(P).id)) || (turns(P, G) > TURN ? '너무 무거워요 (for 안의 for 를 줄여 주세요)' : ''), tag }); return nd;
+    const nd = { id, ...(kd ? { kd } : {}), n: str(x.n, 20) || KIND[kd][0], P: unre(P), F: F.map(f => ({ id: f.id, nm: f.nm, P: unre(f.P) })), im }; OK.add(nd); INF.set(nd, { P, bad: (w => w === 'e' ? '🧩 빈칸이 있는 부품이 있어요' : w ? '🧩 종류가 안 맞는 칸이 있어요' : '')(NX.why(P, NX.out9(P).id)) || (turns(P, G) > TURN ? '너무 무거워요 (for 안의 for 를 줄여 주세요)' : ''), tag }); return nd;
   } catch (e) { console.warn('🧩 부품', e); return null; } }
 const INF = new WeakMap(), inf = nd => INF.get(clean(nd));
 /* 필터 부품으로 : 밖에 꺼낸 값 = 막대 (이름표 = 노드번호_칸) */
 const DEF = new WeakMap(), pinKey = k => 'n' + k.replace(':', '_');
-function def(nd) { const q = clean(nd); if (!q) return null; if (!DEF.has(q)) { const P = INF.get(q).P; const say = s => s.replace(/[<>&"'`]/g, ''); DEF.set(q, { g: 99, n: say(q.n) || '내 부품', ic: '🧩', t: 'mod', mo: 1, d: '내가 만든 부품', ps: P.pn.map(z => { const [i, k] = z.k.split(':'), m = NX.node(P, +i), d = D[m.t].in.find(y => y[0] === k), lo = m.t === 'num' ? m.lo : d[4], hi = m.t === 'num' ? m.hi : d[5], v = m.v[k] != null ? m.v[k] : d[3]; return [pinKey(z.k), say(z.nm) || '값', Math.max(lo, Math.min(hi, v)), lo, hi, (hi - lo) / 200, z.k]; }) }); } return DEF.get(q); }
+function def(nd) { const q = clean(nd); if (!q) return null; if (!DEF.has(q)) { const P = INF.get(q).P; const say = s => s.replace(/[<>&"'`]/g, ''); DEF.set(q, { g: 99, n: say(q.n) || KIND[kdOf(q.kd)][0], ic: q.kd === 'flt' ? '🪄' : '🧩', t: 'mod', mo: 1, d: q.kd === 'flt' ? '내가 만든 필터' : '내가 만든 부품', ps: P.pn.map(z => { const [i, k] = z.k.split(':'), m = NX.node(P, +i), d = D[m.t].in.find(y => y[0] === k), lo = m.t === 'num' ? m.lo : d[4], hi = m.t === 'num' ? m.hi : d[5], v = m.v[k] != null ? m.v[k] : d[3]; return [pinKey(z.k), say(z.nm) || '값', Math.max(lo, Math.min(hi, v)), lo, hi, (hi - lo) / 200, z.k]; }) }); } return DEF.get(q); }
 const has = (P, t) => P.ns.some(m => m.t === t || D[m.t].my && has(MY.get(D[m.t].my).P, t)), moves = nd => { const I = inf(nd); return !!I && has(I.P, 't'); };
 /* ───── 그리기 : steps = [{ nd, v 지금 값 }] 이어서 · cv 내 그림 · tr 놓인 종이 자리 · o = { pg 종이, W, H 판, box 그림 자리, t 초, un 아래 층 (종이 크기), same 내 그림이 앞과 같아요 } → 캔버스 (다음에 그리면 바뀌어요) ───── */
 let GB = null; const PC = new Map(), FD = new WeakMap(), BLK = document.createElement('canvas'); BLK.width = BLK.height = 1;
@@ -240,29 +249,36 @@ function run(cv, tr, steps, o) {
   if (C.dist) { const f = FD.get(cv); if (f && o.same) d = f; else { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').drawImage(cv, ((tr[0] - cx) / sd + .5) * 300, ((tr[1] - cy) / sd + .5) * 300, tr[2] / sd * 300, tr[3] / sd * 300); d = NX.field(c); FD.set(cv, d); } }
   if (GB.lost && GB.sheet() && GB.lost()) { GB = NX.board(); }
   return GB.run(C.g, { c: cv, im: U(tr), pm: U(o.pg), lb: Math.max(0, Math.log2(cv.width / tr[2] * o.pg[2] / o.W)), d, un: o.un || BLK, t: (o.t || 0) % 2, W: o.W, H: o.H }); }
+/* ───── 💠 모양 : 거리 그림 z × z (부품 좌표 0 ~ 1 · 안 = 음수) · v = { nd, 꺼낸 값들, _t 초 } · 앱 모양 엔진이 재료로 써요 (js/shapekit.js P.nd · js/glshape.js) ───── */
+const SF = new Map(); function shape(v) { const q = clean(v && v.nd), I = q && INF.get(q); if (!I || q.kd !== 'shp' || I.bad) return null; const ps = def(q).ps, mv = has(I.P, 't'), t = mv ? (+v._t || 0) % 2 : 0, N = ps.map(p => isFinite(v[p[0]]) && v[p[0]] != null ? +v[p[0]] : p[2]), key = I.tag + '|' + N.join() + '|' + t; if (SF.has(key)) return SF.get(key);
+  if (!GB || GB.sheet() && GB.lost()) GB = NX.board(); const ck = 'd' + I.tag; let C = PC.get(ck); if (!C) { const A = cp(I.P); C = { A, g: NX.dist9(A) }; PC.set(ck, C); if (PC.size > 40) PC.delete(PC.keys().next().value); } if (!C.g) return null;
+  ps.forEach((p, i) => { const [n, k] = p[6].split(':'); NX.node(C.A, +n).v[k] = N[i]; }); const z = mv ? 320 : 512, D = GB.dist(C.g, t, z); if (!D) return null; const o = { D, z, key }; SF.set(key, o); if (SF.size > 70) SF.delete(SF.keys().next().value); return o; }
 const need = nd => Object.keys(clean(nd).im).filter(k => PICS.has(k)).length;
 /* 그림이 다 올 때까지 (다이어리 스티커 · 저장하기 전) */
 const ready = st => Promise.all((st && Array.isArray(st.L) ? st.L : []).filter(s => s && s.t === 'my').flatMap(s => { const q = clean(s.nd); return q ? Object.keys(q.im).map(k => load(k, q.im[k])) : []; }));
-/* ───── 저장 = 드라이브 도안 폴더 '부품-<id>.json' · '함수-<id>.json' (js/coll.js · 브라우저 사본 · 바뀐 것만 받아요) ─────
+/* 만들기 창에서 만든 필터인가 = 쌓은 차례가 그 부품 한 칸 → 그 칸 · val = 막대로 바꾼 값을 노드에 넣은 것 */
+const own = st => st && Array.isArray(st.L) && st.L.length === 1 && st.L[0].t === 'my' && st.L[0].nd && st.L[0].nd.kd === 'flt' ? st.L[0] : null, val = s => { const nd = cp(s.nd); def(s.nd).ps.forEach(p => { const [n, k] = p[6].split(':'); if (s.v && isFinite(s.v[p[0]])) NX.node(nd.P, +n).v[k] = +s.v[p[0]]; }); return nd; };
+/* ───── 저장 = 드라이브 도안 폴더 '부품-<id>.json' · '모양-<id>.json' · '함수-<id>.json' (js/coll.js · 브라우저 사본 · 바뀐 것만 받아요) ─────
    부품 : 원본 = nd · 표 x = { p: 1, nm } · th 작은 그림 / 함수 : 표 x = { g: 1, nm, P } (함수는 작아서 표 한 번에 다 읽어요 = 요청 한 번) · 함수 속 그림은 원본 { nm, im } 에 */
 const coll = pre => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), pre) : null, tryOn = () => { if (window.shopTryOn && shopTryOn()) throw (window.shopTryErr ? shopTryErr() : new Error('try')); };
 const LIB = new Map(), imKeys = Q => Q.ns.filter(m => m.t === 'pic' && m.v.k).map(m => m.v.k), usedIm = nd => { const o = {}; [nd.P, ...nd.F.map(f => f.P)].flatMap(imKeys).forEach(k => { if (IMS.has(k)) o[k] = IMS.get(k); }); return o; }; let libP = null;   // 내 함수 : id → { id, nm, P, c 모음 번호 }
-const store = {
-  async list() { const C = coll('부품-'); return C ? (await collAll(C)).filter(e => e && e.x && e.x.p).sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; },
-  async get(id) { const C = coll('부품-'), it = C && await collItem(C, id); if (!it) return null; await store.fns(); return fresh(Object.assign({}, it, { id })); },
-  async save(id, nd, th) { tryOn(); const C = coll('부품-'), q = clean(nd); if (!C || !q) throw new Error('ready'); const it = { n: q.n, P: q.P, F: q.F, im: q.im }, x = { p: 1, nm: q.n }; if (id) { await collSet(C, id, it, th, x); return id; } return collAdd(C, it, th, x); },
-  async drop(id) { tryOn(); const C = coll('부품-'); if (C) await collRemove(C, id); },
+const PRE = { '': '부품-', shp: '모양-' };
+const store = {   // 🪄 필터 = 내 필터 모음 그대로 (js/stackfx.js store · '필터-' · 쌓은 차례가 이 부품 한 칸)
+  async list(kd = '') { const C = coll(PRE[kd]); return C ? (await collAll(C)).filter(e => e && e.x && e.x.p).sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; },
+  async get(id, kd = '') { let it; if (kd === 'flt') { const f = await StackFx.store.get(id), s = own(f && f.st); it = s && Object.assign({}, val(s), { n: f.nm || s.nd.n }); } else { const C = coll(PRE[kd]); it = C && await collItem(C, id); } if (!it) return null; await store.fns(); return fresh(Object.assign({}, it, { id, kd })); },
+  async save(id, nd, th) { tryOn(); const q = clean(nd); if (!q) throw new Error('ready'); if (q.kd === 'flt') return StackFx.store.save(id || null, { st: { v: 1, L: [{ t: 'my', on: true, v: {}, at: {}, nd: q }] }, nm: q.n }, th); const C = coll(PRE[kdOf(q.kd)]); if (!C) throw new Error('ready'); const it = { n: q.n, P: q.P, F: q.F, im: q.im }, x = { p: 1, nm: q.n }; if (id) { await collSet(C, id, it, th, x); return id; } return collAdd(C, it, th, x); },
+  async drop(id, kd = '') { tryOn(); const C = coll(PRE[kd]); if (C) await collRemove(C, id); },
   /* 내 함수 모두 (접속마다 한 번) */
-  fns() { return libP || (libP = (async () => { const C = coll('함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
+  fns() { return libP || (libP = (async () => { const C = coll('함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, kd: kdOf(e.x.kd), c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
     for (const f of [...LIB.values()]) if (f.c && imKeys(f.P).some(k => !IMS.has(k))) { const it = await collItem(C, f.c); await Promise.all(Object.entries(it && it.im || {}).map(([k, u]) => ID.test(k) && RU.test(u) && u.length <= UMAX ? (IMS.set(k, u), load(k, u)) : 0)); } return LIB; })().catch(e => { libP = null; throw e; })); },
-  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P) }, it = { nm: f.nm, im: usedIm({ P: f.P, F: [] }) }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); } };
+  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm, im: usedIm({ P: f.P, F: [] }) }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); } };
 /* 함수 하나를 내 함수로 (속에서 쓰는 함수가 먼저 있어야 해요) */
-function put(f) { const P = cleanP(f.P, 'ret', i => LIB.has(i)); if (!P) return null; const q = LIB.get(String(f.id)) || { id: String(f.id) }; q.nm = f.nm; q.P = P; if (f.c) q.c = f.c; LIB.set(q.id, q); NX.reg(q); return q; }
+function put(f) { const P = cleanP(f.P, 'ret', i => LIB.has(i)); if (!P) return null; const q = LIB.get(String(f.id)) || { id: String(f.id) }; q.nm = f.nm; q.P = P; q.kd = kdOf(f.kd); if (f.c) q.c = f.c; LIB.set(q.id, q); NX.reg(q); return q; }
 /* 함수의 넣는 칸이 바뀌었으면 없어진 칸의 선 · 막대를 빼요 */
 const fix = P => { P.ls = P.ls.filter(l => { const m = NX.node(P, l.b); return m && D[m.t] && (!D[m.t].my || D[m.t].in.some(z => z[0] === l.p)); }); P.pn = P.pn.filter(q => { const [i, k] = q.k.split(':'), n = NX.node(P, +i); return n && (n.t === 'num' || D[n.t].in.some(z => z[0] === k)); }); return P; };
 /* 이 부품이 쓰는 내 함수들 (속 함수까지) */
 function usedF(P) { const S = new Map(), go = Q => Q.ns.forEach(m => { const i = D[m.t] && D[m.t].my; if (i && MY.has(i) && !S.has(i)) { go(MY.get(i).P); S.set(i, { id: i, nm: MY.get(i).nm, P: cp(MY.get(i).P) }); } }); go(P); return [...S.values()]; }
 /* 저장한 부품 → 함수는 지금 내 함수로 (내 함수에 없으면 부품에 담긴 것을 되살려요) */
-function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(f); }); const P = fix(cp(q.P)); return clean({ id: q.id, n: q.n, P, F: usedF(P), im: Object.assign({}, usedIm({ P, F: usedF(P) }), q.im) }); }
-const api = window.NodeFx = { NX, D, clean, def, moves, tag: nd => { const I = inf(nd); return I ? I.tag : ''; }, uses: (nd, t) => { const I = inf(nd); return !!I && has(I.P, t); }, bad: nd => { const I = inf(nd); return I ? I.bad : '🧩 읽을 수 없는 부품이 있어요'; }, run, ready, pick, PICS, store, LIB, IMS, usedIm, put, fix, usedF, fresh, hash, pinKey, onpic: null };
+function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(Object.assign({ kd: q.kd }, f)); }); const P = fix(cp(q.P)); return clean({ id: q.id, kd: q.kd, n: q.n, P, F: usedF(P), im: Object.assign({}, usedIm({ P, F: usedF(P) }), q.im) }); }
+const api = window.NodeFx = { KIND, shape, own, NX, D, clean, def, moves, tag: nd => { const I = inf(nd); return I ? I.tag : ''; }, uses: (nd, t) => { const I = inf(nd); return !!I && has(I.P, t); }, bad: nd => { const I = inf(nd); return I ? I.bad : '🧩 읽을 수 없는 부품이 있어요'; }, run, ready, pick, PICS, store, LIB, IMS, usedIm, put, fix, usedF, fresh, hash, pinKey, onpic: null };
 })();

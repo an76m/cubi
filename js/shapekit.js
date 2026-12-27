@@ -508,6 +508,12 @@ Object.assign(P, {
     cf: v => (w, x, y, n) => { const i = SCW[0], j = SCW[1]; return (((i + j * 2) % n) + n) % n; } },
 });
 /* 🔗 합치기 서랍 = 겹치기 (mix) · 말랑 (soft) (이름 = 도련 12-25 추천대로) · 겹치기 (도련 12-25 시안) = 그리지 않는 블록 · 그림 = js/glshape.js items · a · b = 블록 id (b 'all' = 모양 전체) · keep 전부 · 안에만 · 밖에만 · vis 상대도 보이기 · 🫧 말랑 블록 (soft) = 바로 위 섞기의 k 말랑 · mc 색이 만나는 곳 */
+/* 🧩 내 모양 (도련 12-27 · 노드로 직접 만든 모양) = 거리 그림 (js/nodefx.js shape · 부품 좌표 0 ~ 1 네모) 을 크기 r (네모 반쪽) 만큼 · 막대 = 꺼낸 값 (fv) · 그림은 js/glshape.js 가 같은 거리 그림으로 */
+P.nd = { cat: '놓기', menu: 0, prim: 1, lv: '중', n: '내 모양', ic: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', m: '노드로 직접 만든 모양', f: [...POS, ['r', '크기', 10, 400, 1], ['rot', '돌리기', -180, 180, 1, '°']], fv: v => P.nd.f.concat(v.nd && window.NodeFx ? ((NodeFx.def(v.nd) || {}).ps || []).map(q => [q[0], q[1], q[3], q[4], q[5]]) : []), d: { x: 0, y: 0, r: 100, rot: 0, nd: null },
+  hd: v => [hC(v), hR(v, 'r', '크기', (v.rot || 0) * D2R), hA(v, 'rot', v.r + 24, '돌리기', -90)],
+  fn: v => { const o = window.NodeFx && NodeFx.shape(v), S = 2 * Math.max(1, v.r), a = (v.rot || 0) * D2R; if (!o) return () => 1e3; const { D, z } = o, at = (i, j) => D[Math.max(0, Math.min(z - 1, j)) * z + Math.max(0, Math.min(z - 1, i))];
+    return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a), X = lx / S, Y = ly / S, fx = clamp((X + .5) * z - .5, 0, z - 1), fy = clamp((.5 - Y) * z - .5, 0, z - 1), i = Math.floor(fx), j = Math.floor(fy), d = mix(mix(at(i, j), at(i + 1, j), fx - i), mix(at(i, j + 1), at(i + 1, j + 1), fx - i), fy - j), bx = Math.abs(X) - .5, by = Math.abs(Y) - .5; return Math.max(d, Math.min(Math.max(bx, by), 0) + len(Math.max(bx, 0), Math.max(by, 0))) * S; }; } };
+const fOf = st => { const p = P[st.t]; return p.fv && st.t === 'nd' ? p.fv(st.v) : p.f; }, ndMv = st => st.t === 'nd' && !!st.v.nd && !!window.NodeFx && NodeFx.moves(st.v.nd);
 P.mix = { cat: '합치기', meta: 1, lv: '초', n: '겹치기', ic: 'M8 12a4 4 0 108 0 4 4 0 10-8 0 M3 12a5 5 0 1010 0 5 5 0 10-10 0 M11 12a5 5 0 1010 0 5 5 0 10-10 0', m: 'A ↔ B · 어디를 남길까 · 상대도 보이기', f: [], d: { a: '', b: '', keep: 'all', vis: 1 } };
 P.blend = { cat: '합치기', meta: 1, lv: '초', n: '색 섞기', ic: 'M4 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M12 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M8 12h8', m: '두 블록 사이를 모양 · 색이 조금씩 바뀌는 장으로 채워요', f: [['n', '장 수', 1, 20, 1]], d: { a: '', b: '', n: 10 } };   // 🔀 색 섞기 (도련 12-25 '섞기도 블록 추가로') · a · b = 블록 id
 P.soft = { cat: '합치기', meta: 1, lv: '초', n: '말랑', ic: 'M5 14c0-5 4-8 7-8s7 3 7 8-3 5-7 5-7 0-7-5z', m: '바로 위 겹치기의 경계를 말랑하게 · 색이 만나는 곳', f: [['k', '🫧 말랑', 0, 40, .5]], d: { k: 12, mc: '' } };   // 🫧 말랑 = 섞기와 따로 (도련 12-25)
@@ -813,17 +819,17 @@ const patData = {
 };
 /* 🎞 모양 막대 값 움직이기 (도련 12-25 '꽃 피기' · 12-26 예전 모션 커브 창 그대로) : 블록 st.ak = { 값 이름: { v: 한 바퀴 48칸 값 } } · 모양 sh.ts = 한 바퀴 (초 · 처음 2) · 그릴 때 atT (sh, t) = 그 때 값으로 바꾼 모양 · 칸 사이 = 곧게 · 끝 → 처음 이어서 (필터 줄 js/stackfx.js CVL 과 같은 셈) */
 const AKN = 48, akNum = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
-function akClean(t, a) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
-  p.f.forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.v) || x.v.length !== AKN || typeof q[2] !== 'number') return; const v = x.v.map(z => akNum(z, -1e4, 1e4, 0)); if (v.some(z => z !== v[0])) o[k] = { v }; });
+function akClean(t, a, v) { const p = P[t]; if (!p || !Array.isArray(p.f) || !a || typeof a !== 'object') return null; const o = {};
+  fOf({ t, v: v || {} }).forEach(q => { const k = q[0], x = a[k]; if (!x || !Array.isArray(x.v) || x.v.length !== AKN || typeof q[2] !== 'number') return; const v = x.v.map(z => akNum(z, -1e4, 1e4, 0)); if (v.some(z => z !== v[0])) o[k] = { v }; });
   return Object.keys(o).length ? o : null; }
 function akAt(a, t) { const A = a.v, f = ((t - .5 / AKN) % 1 + 1) % 1 * AKN, j = Math.floor(f) % AKN; return A[j] + (A[(j + 1) % AKN] - A[j]) * (f - Math.floor(f)); }
-const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && st.ak);
+const anim = sh => !!sh && Array.isArray(sh.steps) && sh.steps.some(st => st.on !== false && (st.ak || ndMv(st)));   // 🧩 내 모양 속 시간 카드도
 const tsOf = sh => akNum(sh && sh.ts, .2, typeof ANIM_MAX === 'number' ? ANIM_MAX : 2, 2);
-function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { if (!st.ak) return st; const v = Object.assign({}, st.v); Object.keys(st.ak).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
+function atT(sh, t) { if (!anim(sh)) return sh; return Object.assign({}, sh, { steps: sh.steps.map(st => { const m = ndMv(st); if (!st.ak && !m) return st; const v = Object.assign({}, st.v); if (m) v._t = Math.round(t * 60) / 30; Object.keys(st.ak || {}).forEach(k => { v[k] = akAt(st.ak[k], t); }); return Object.assign({}, st, { v }); }) }); }
 /* 〰 곡선 블록 길 하나 → 점 목록 [x, y, …] (베지어 = 촘촘히 · 닫힌 길 = 처음으로 돌아와요 · 숫자만) */
 function crvFlat(q) { const A = Array.isArray(q && q.p) ? q.p.slice(0, 400) : [], o = [], N = v => +v || 0, bz = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }; if (!A.length) return o;
   const seg = (a, b) => { const ax = N(a.x), ay = N(a.y), bx = N(b.x), by = N(b.y), ox = a.ho ? N(a.ho.x) : ax, oy = a.ho ? N(a.ho.y) : ay, ix = b.hi ? N(b.hi.x) : bx, iy = b.hi ? N(b.hi.y) : by, k = ox !== ax || oy !== ay || ix !== bx || iy !== by ? Math.max(4, Math.min(24, Math.ceil(Math.hypot(bx - ax, by - ay) / 4))) : 1;
     for (let i = 1; i <= k; i++) { const t = i / k; o.push(bz(ax, ox, ix, bx, t), bz(ay, oy, iy, by, t)); } };
   o.push(N(A[0].x), N(A[0].y)); for (let i = 1; i < A.length; i++) seg(A[i - 1], A[i]); if (q.cl && A.length > 2) seg(A[A.length - 1], A[0]); return o; }
-window.ShapeKit = { dotDec, dotEnc, dotGeo, DOT_M, crvFlat, AKN, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
+window.ShapeKit = { fOf, dotDec, dotEnc, dotGeo, DOT_M, crvFlat, AKN, akClean, akAt, anim, tsOf, atT, segsOf: (t, v) => { CAP = []; try { if (P[t].fn) P[t].fn(v); else P[t].op(() => 0, v); return CAP; } finally { CAP = null; } }, patData, pathPts, pitch: () => ({ x: PITCH.x, y: PITCH.y }), pcs, P, CATS, KITS, CTONE, CTX, kitOf, catOf, loopsMulti, memo, COMB, LSYS, REC, compile, loops, newStep, fixModes, fwd, back, dice, ring: ringPts };
 })();

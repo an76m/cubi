@@ -101,7 +101,7 @@ const JS_LAZY = {
     envfx: ['envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo'],   /* 🎬 mocore · glmotion · stackmo = 필터 모션 부품 (예전 모션 코드 그대로) */                                                          // 🪞 필터 엔진만 (js/fxlive.js · 필터 스티커가 보일 때)
     puppet: ['puppet'],                                                          // 🎭 인형극
     charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기
-    glshape: ['shapekit', 'glshape'],                                            // ⚡ 모양 스티커 (js/fxlive.js · 레시피 스티커가 보일 때)
+    glshape: ['shapekit', 'nodefx', 'glshape'],                                            // ⚡ 모양 스티커 (js/fxlive.js · 레시피 스티커가 보일 때)
     fortune: ['fortune'],                                                        // 🔮 포춘카드
     tojeong: ['lib/korean-lunar-calendar.min', 'tojeong'],                       // ☀️ 토정비결 (음력)
     dream: ['dream-data', 'dream'],                                              // 🌙 꿈해몽 (상징 사전)

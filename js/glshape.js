@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
-const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve']);
+const BAKE = new Set(['graph', 'spiral', 'lissa', 'bezier', 'fourier', 'lame', 'lsys', 'spiro', 'walk', 'text', 'curve', 'nd']);
 const PRIM = new Set(['circle', 'box', 'poly', 'star', 'arc', 'bar', 'polar', 'heart', 'tear', 'moon', 'cloud', 'bubble', 'dots', ...BAKE]);
 const OPS = new Set(['xf', 'skew', 'persp', 'bend', 'cplx', 'morph', 'offset', 'onion', 'wave', 'polarRep', 'mirror', 'along', 'fractal', 'jitter']);
 const MAXU = 208, MAXT = 6, SEGMAX = 1500;   // U = vec4 208 (WebGL2 가 늘 주는 224 안쪽)
@@ -88,6 +88,8 @@ function prim0(g, st, sh) { const t = st.t, v = st.v, u = g.u, K = window.ShapeK
     for (let i = 0; i < n; i++) { const tt = n === 1 ? .5 : i / (n - 1); b += `d=smin(d,length(l-vec2(${u((tt - .5) * R * 1.25)},${u(-R * .08 - Math.sin(tt * Math.PI) * R * .3)}))-${u(rb)},${u(R * .1)});`; }
     return g.fn(b + 'return d;'); }
   if (t === 'bubble') { const R = v.r, h = R * .62, X = v.tx * R; return g.fn(`vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)});return smin(sdRBox(l,vec2(${u(R)},${u(h)}),${u(R * .3)}),sdTri(l,vec2(${u(X - R * .14)},${u(h - R * .05)}),vec2(${u(X + R * .14)},${u(h - R * .05)}),vec2(${u(X - R * .22)},${u(h + R * .45)})),${u(R * .06)});`); }
+  if (t === 'nd') { if (!window.NodeFx || g.tex.length >= MAXT || !NodeFx.shape(v)) return g.fn('return 1e3;'); const k = g.tex.length; g.tex.push({ st, nd: 1 });   // 🧩 내 모양 = 거리 그림 (js/nodefx.js) · 자리 · 돌리기 · 크기는 여기서 (그림을 다시 재지 않아요)
+    return g.fn(`float S=${u(2 * Math.max(1, v.r))};vec2 l=rotIn(p-${C()},${u((v.rot || 0) * D2R)})/S,b=abs(l)-.5;return max(texture(T${k},vec2(l.x+.5,.5-l.y)).r,min(max(b.x,b.y),0.)+length(max(b,0.)))*S;`); }
   /* 🧵 점을 따라가는 부품 · 모서리 둥근 네모 · 부채꼴 = shapekit 이 만든 선분을 그대로 셰이더에 (거리 셈은 셰이더 · 미리 재는 재료 그림 없이 · 시험 3 '재료 그림이 가장 커요') · 글자 · 너무 긴 선 = 재료 그림 */
   if (!K || !K.P[t] || g.tex.length >= MAXT) return g.fn('return 1e3;');
   const sp = SEGT[t], sg = sp && segData(st); if (sg) { const k = g.tex.length; g.tex.push({ st, seg: 1 });
@@ -413,6 +415,7 @@ function bake2(st, rough) { const K = window.ShapeKit; if (st.c) setCtx(st.c); c
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, D = new Float32Array(nx * ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) D[j * nx + i] = F(x0 + i * h, y0 + j * h);
   return { D, nx, ny, b: [x0, y0, x0 + (nx - 1) * h, y0 + (ny - 1) * h], tex: null, gen: null }; }
+const NDT = new Map(); function ndTex(v) { const g0 = gl0(), gl = g0.gl, o = NodeFx.shape(v); if (!o) return null; let c = NDT.get(o.key); if (c && c.gen === g0) { NDT.delete(o.key); NDT.set(o.key, c); return c.tex; } c = { tex: texOf({ D: o.D, nx: o.z, ny: o.z }), gen: g0 }; NDT.set(o.key, c); if (NDT.size > 70) { const k = NDT.keys().next().value, q = NDT.get(k); if (q.gen === g0) gl.deleteTexture(q.tex); NDT.delete(k); } return c.tex; }
 function segTex(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) return c.tex; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, c.W, c.H, 0, gl.RGBA, gl.FLOAT, c.D); c.tex = t; c.gen = g0; return t; }
 function texOf(c) { const g0 = gl0(), gl = g0.gl; if (c.tex && c.gen === g0) return c.tex; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -429,7 +432,7 @@ function build(sh, prev, edge) { const g = Gen(); let body = ''; PCTX.c = ctxOf(
   return { src, vals: g.vals, tex: g.tex }; }
 function draw(o, Z, fine) { const g0 = gl0(), gl = g0.gl, P = prog(o.src); if (!P) return false; gl.useProgram(P.p); if (o.vals.length > MAXU * 4) console.warn('⚡ 모양 값이 너무 많아요', o.vals.length);
   const U = new Float32Array(MAXU * 4); U.set(o.vals.slice(0, MAXU * 4)); gl.uniform4fv(P.U, U); gl.uniform2f(P.R, g0.cv.width, g0.cv.height); gl.uniform4f(P.Z, Z[0], Z[1], Z[2], Z[3]);
-  const TB = new Float32Array(MAXT * 4); o.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); if (t.dat) { gl.bindTexture(gl.TEXTURE_2D, datTex(t.dat)); TB.set(t.dat.tb, i * 4); } else if (t.seg) { const c = segData(t.st); gl.bindTexture(gl.TEXTURE_2D, segTex(c)); TB.set([c.n, c.cl, c.W, 0], i * 4); } else { const c = bake(t.st, fine); gl.bindTexture(gl.TEXTURE_2D, texOf(c)); TB.set(c.b, i * 4); } gl.uniform1i(P.T[i], i); });
+  const TB = new Float32Array(MAXT * 4); o.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); if (t.dat) { gl.bindTexture(gl.TEXTURE_2D, datTex(t.dat)); TB.set(t.dat.tb, i * 4); } else if (t.seg) { const c = segData(t.st); gl.bindTexture(gl.TEXTURE_2D, segTex(c)); TB.set([c.n, c.cl, c.W, 0], i * 4); } else if (t.nd) gl.bindTexture(gl.TEXTURE_2D, ndTex(t.st.v)); else { const c = bake(t.st, fine); gl.bindTexture(gl.TEXTURE_2D, texOf(c)); TB.set(c.b, i * 4); } gl.uniform1i(P.T[i], i); });
   for (let i = o.tex.length; i < MAXT; i++) gl.uniform1i(P.T[i], i); gl.uniform4fv(P.TB, TB);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return true; }
 function ready(W, H) { const g0 = gl0(); if (!g0) return null; const gl = g0.gl; if (g0.cv.width !== W || g0.cv.height !== H) { g0.cv.width = W; g0.cv.height = H; }
@@ -469,7 +472,7 @@ function progA(src) { if (PROG.has(src)) return Promise.resolve(PROG.get(src)); 
 /* 📔 다이어리 · 서랍 · 미리보기 = <svg data-gs="레시피"> 를 한 번 그림으로 (js/fxlive.js 길목에서 불러요) · 🛡 아는 부품만 · 개수 한도 · 값은 숫자로만 셰이더에 */
 const DEFS = { ox: 0, oy: 0, sx: 1, sy: 1, r: 0 };
 function grow(o) { const K = window.ShapeKit, sh = Object.assign({}, DEFS, o, { gpu: 1 }); delete sh.s;
-  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => { const st = { t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }, ak = q.k && K.akClean ? K.akClean(q.t, q.k) : null; if (ak) st.ak = ak; return st; });   // ◆ 값 움직이기 = 아는 값 · 숫자만
+  sh.steps = (Array.isArray(o.s) ? o.s : []).slice(0, 60).filter(q => q && K.P[q.t] && (PRIM.has(q.t) || OPS.has(q.t) || PATP.has(q.t) || PATT.has(q.t) || PATO.has(q.t) || PATC.has(q.t))).map(q => { const st = { t: q.t, on: q.o !== 0, v: Object.assign(JSON.parse(JSON.stringify(K.P[q.t].d)), q.v && typeof q.v === 'object' ? q.v : {}) }; if (q.t === 'nd') { delete st.v._t; st.v.nd = window.NodeFx ? NodeFx.clean(st.v.nd) : null; if (!st.v.nd || st.v.nd.kd !== 'shp') st.on = false; } const ak = q.k && K.akClean ? K.akClean(q.t, q.k, st.v) : null; if (ak) st.ak = ak; return st; });   // ◆ 값 움직이기 = 아는 값 · 숫자만
   if (sh.ts != null) sh.ts = K.tsOf(sh);
   if (typeof sh.c !== 'string' || !/^#[0-9a-f]{6}$/i.test(sh.c)) sh.c = '#ff8fc2'; if (sh.cols != null) sh.cols = Array.isArray(sh.cols) ? sh.cols.filter(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null; if (sh.cols && !sh.cols.length) sh.cols = null; delete sh.one; return sh; }
 function parse(u) { const t = decodeURIComponent(String(u).slice(String(u).indexOf(',') + 1)), root = t.slice(0, t.indexOf('>') + 1), A = k => (new RegExp(`\\s${k}="([^"]*)"`).exec(root) || [])[1];
