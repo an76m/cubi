@@ -718,15 +718,14 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-top .mys { flex: 1; display: flex; flex-wrap: wrap; gap: 5px 4px; } #ppMy { display: contents; }
 #ppMy i { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #e2c3cf; cursor: pointer; } #ppMy i.on { box-shadow: 0 0 0 2.5px #e0457b; }
 .pp-top .pp-myadd { box-sizing: border-box; width: 24px; height: 24px; }
-.pp-pick { touch-action: none; }
+.pp-pick { touch-action: none; margin: 0 11px; }
 .pp-pick .sv { position: relative; height: 124px; cursor: crosshair; }
 .pp-pick .hu { position: relative; height: 24px; cursor: pointer; }
 .pp-pick i { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); pointer-events: none; }
 .pp-pick .hu i { top: 12px; }
-.pp-cass { padding: 11px; display: grid; gap: 8px; }
+.pp-cass { padding: 11px; }
 .pp-cass i { flex: 1; position: relative; cursor: pointer; }
 .pp-cass .shd { display: flex; height: 38px; border-radius: 13px; overflow: hidden; } .pp-cass .shd i:nth-child(3) { flex: 1.5; }
-.pp-cass .hrm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .pp-cass .hrm span { display: flex; height: 34px; border-radius: 12px; overflow: hidden; }
 .pp-cass i.on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 /* 🌈 그라데이션 색 두 개 */
 .pp-gbig { display: flex; align-items: center; padding: 6px 5px; }

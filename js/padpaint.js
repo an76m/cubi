@@ -768,8 +768,8 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
 </section>
             <section class="pp-card pp-c-tool"><h4 id="ppToolT"></h4><div class="pp-tools" id="ppTools"></div></section><section class="pp-card pp-c-opt"><div id="ppOpt"></div></section>
             <section class="pp-card pp-c-col"><div class="pp-top"><span id="ppNow" aria-label="지금 색"></span><div class="mys"><span id="ppMy"></span><button type="button" class="pp-myadd" data-myadd="now" title="지금 색을 내 색에 넣어요">＋</button></div></div>
-            <div class="pp-pick" id="ppPick" aria-label="색 고르기"><div class="sv"><i></i></div><div class="hu" style="background:linear-gradient(90deg,#ff5c5c,#ffff5c,#5cff5c,#5cffff,#5c5cff,#ff5cff,#ff5c5c)"><i></i></div></div>
-            <div class="pp-cass"><div class="shd" id="ppShd"></div><div class="hrm" id="ppHrm"></div></div></section>
+            <div class="pp-pick" id="ppPick" aria-label="색 고르기"><div class="hu" style="background:linear-gradient(90deg,#ff5c5c,#ffff5c,#5cff5c,#5cffff,#5c5cff,#ff5cff,#ff5c5c)"><i></i></div><div class="sv"><i></i></div></div>
+            <div class="pp-cass"><div class="shd" id="ppShd"></div></div></section>
             <input type="file" accept="image/*" id="ppFile" hidden>`;
         o.C.innerHTML = `<div class="pp-stage" id="ppStage"><div class="pp-doc${P.kind === 'tk' ? ' pp-tkdoc' : ''}${P.kind === 'tape' ? ' pp-tpdoc' : ''}" id="ppDoc">${P.kind === 'tk' ? '<i class="pp-gluebar" id="ppGlueBar"></i>' : ''}${P.kind === 'tape' ? `<canvas class="pp-ghost l" id="ppGhL" width="${P.W}" height="${P.H}"></canvas><canvas class="pp-ghost r" id="ppGhR" width="${P.W}" height="${P.H}"></canvas>` : ''}<canvas id="ppCv" width="${P.W}" height="${P.H}"></canvas><canvas id="ppHi" width="1" height="1" hidden></canvas><canvas id="ppOv" width="${P.W}" height="${P.H}"></canvas></div>
                 <i class="pp-brush" id="ppBr"></i><div class="pp-fl" id="ppFlS" hidden></div><div class="pp-say" id="ppSay"></div></div>
@@ -909,7 +909,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     /* ---------- 🎨 색 ---------- */
     function rgbHsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
     const hsvRgb = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))) * 255; }; return [f(5), f(3), f(1)]; };   // 🎨 색 고르기 판 (rgbHsv 반대 · 12-24 빠져 있던 것)
-    /* 🎨 색 칸 (도련 12-28 시안 75) : 큰 동그라미 = 지금 색 + 내 색 (시안 77 가) · 네모 판 = 진하기 · 밝기 · 무지개 줄 = 색 · 그림자 ~ 빛 다섯 칸 · 어울리는 색 세 쌍 (비슷한 · 반대 · 세 가지) · 🌈 그라데이션 도구 = 고른 동그라미 (시작 · 끝) 의 색을 바꿔요 */
+    /* 🎨 색 칸 (도련 12-28 시안 75) : 큰 동그라미 = 지금 색 + 내 색 (시안 77 가) · 네모 판 = 진하기 · 밝기 · 무지개 줄 = 색 · 그림자 ~ 빛 다섯 칸 · 🌈 그라데이션 도구 = 고른 동그라미 (시작 · 끝) 의 색을 바꿔요 */
     const HEX6 = /^#[0-9a-f]{6}$/i, gradOn = () => P.mode === 'px' && P.tool === 'grad';
     const gradK = () => P.gradP === 'b' ? 'b' : 'a', gradO = k => P[k] != null && Number.isFinite(+P[k]) ? Math.max(0, Math.min(1, +P[k])) : 1;   // 고른 쪽 · 그쪽 투명도
     const gradHex = k => k === 'b' ? (HEX6.test(P.gradB || '') ? P.gradB : '#a8d8ff') : P.color;
@@ -923,14 +923,13 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
     const okOf = c => { const [R, G, B] = hexRgb(c).map(z => { z /= 255; return z <= .04045 ? z / 12.92 : ((z + .055) / 1.055) ** 2.4; }), l = Math.cbrt(.4122214708 * R + .5363325363 * G + .0514459929 * B), m = Math.cbrt(.2119034982 * R + .6806995451 * G + .1073969566 * B), q = Math.cbrt(.0883024619 * R + .2817188376 * G + .6299787005 * B), a = 1.9779984951 * l - 2.428592205 * m + .4505937099 * q, b = .0259040371 * l + .7827717662 * m - .808675766 * q; return [.2104542553 * l + .793617785 * m - .0040720468 * q, Math.hypot(a, b), (Math.atan2(b, a) * 180 / Math.PI + 360) % 360]; };
     const okTurn = (h, t, d) => { const q = ((t - h + 540) % 360) - 180; return h + Math.sign(q) * Math.min(Math.abs(q), d); };
     function colShades(c) { const [L, C0, h] = okOf(c), C = C0 < .03 ? .02 : C0; return [okHex(L - .24, C * 1.05, okTurn(h, 300, 42)), okHex(L - .12, C * 1.08, okTurn(h, 300, 22)), c, okHex(L + (1 - L) * .42, C0 * .75, okTurn(h, 100, 12)), okHex(L + (1 - L) * .75, C0 * .42, okTurn(h, 100, 20))]; }
-    function colHarm(c) { const [L, C, h] = okOf(c), l = Math.max(.62, Math.min(.88, L)), k = Math.max(C, .085); return [[okHex(l + .02, k, h - 38), okHex(l + .02, k, h + 38)], [okHex(l, k, h + 180), okHex(Math.min(.94, l + .1), k * .55, h + 180)], [okHex(l, k, h + 120), okHex(l, k, h + 240)]]; }
     function colPaint() {                                                      // 지금 색 → 큰 동그라미 · 내 색 · 판 · 도우미
         const W = $('ppPick'); if (!W) return; const c = colNow(), cl = (v, a) => Math.max(a, Math.min(1 - a, v)) * 100 + '%';
         if (rgbHex(...hsvRgb(...P.hsv)).toLowerCase() !== c.toLowerCase()) { const q = rgbHsv(...hexRgb(c)); P.hsv = [q[1] && q[2] ? q[0] : P.hsv[0], q[2] ? q[1] : P.hsv[1], q[2]]; }   // 하양 · 검정 = 무지개 줄 자리는 그대로
-        const sv = W.firstElementChild, hu = W.lastElementChild, a = sv.firstElementChild, b = hu.firstElementChild, pure = rgbHex(...hsvRgb(P.hsv[0], 1, 1));
+        const hu = W.firstElementChild, sv = W.lastElementChild, a = sv.firstElementChild, b = hu.firstElementChild, pure = rgbHex(...hsvRgb(P.hsv[0], 1, 1));
         sv.style.background = `linear-gradient(0deg,#000,rgba(0,0,0,0)),linear-gradient(90deg,#fff,rgba(255,255,255,0)),${pure}`; a.style.left = cl(P.hsv[1], .04); a.style.top = cl(1 - P.hsv[2], .08); a.style.background = c; b.style.left = cl(P.hsv[0] / 360, .04); b.style.background = pure;
         const H = P.colH && P.colH.c === c.toLowerCase() ? P.colH : null, base = H ? H.b : c, on = q => q.toLowerCase() === c.toLowerCase(), box = q => `<i data-hc="${q}" class="${on(q) ? 'on' : ''}" style="background:${q}"></i>`;   // 도우미 색을 눌러도 줄은 그대로 (처음 색 기준)
-        $('ppShd').innerHTML = colShades(base).map(box).join(''); $('ppHrm').innerHTML = colHarm(base).map(p => `<span>${p.map(box).join('')}</span>`).join(''); W._b = base;
+        $('ppShd').innerHTML = colShades(base).map(box).join(''); W._b = base;
         const n = $('ppNow'); n.style.color = P.color; n.style.background = gradOn() ? `linear-gradient(90deg,${gradCols().join(',')}),repeating-conic-gradient(#e9dfe4 0 25%,#fff 0 50%) 0 0/12px 12px` : P.color;   // 큰 동그라미 = 지금 색 (휴대폰 색 점은 style.color 를 봐요) · 🌈 = 두 색
         myPaint();
     }
@@ -940,7 +939,7 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
             const mv = ev => { const X = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)); P.hsv = sv ? [P.hsv[0], X, 1 - Y] : [X * 359.9, Math.max(P.hsv[1], .35), Math.max(P.hsv[2], .6)]; colPut(rgbHex(...hsvRgb(...P.hsv))); };
             mv(e); W.onpointermove = mv; W.onpointerup = W.onpointercancel = () => { W.onpointermove = null; }; });
         W.addEventListener('input', () => { if (HEX6.test(W.value || '')) colPut(W.value); });   // 💡 예시 보기가 색을 골라요 (js/padtour.js)
-        ['ppShd', 'ppHrm'].forEach(k => { $(k).onclick = e => { const i = e.target.closest('[data-hc]'); if (i) colPut(i.dataset.hc, W._b); }; });
+        $('ppShd').onclick = e => { const i = e.target.closest('[data-hc]'); if (i) colPut(i.dataset.hc, W._b); };
         setColor(P.color);
     }
     function setColor(c) { P.color = c; colPaint(); }
