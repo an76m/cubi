@@ -110,7 +110,7 @@
         window.dyStrapPaint = dyStrapPaint; window.strapSnd = strapSnd;
         let dyyLastNote = null;
         function dyyPaint() {
-            const b = dyyBook(), yl = document.getElementById('cvYear'); if (yl) yl.textContent = b && dyyBasic() ? String(b.y) : '';   // 📔 겉표지 해 이름판 (도련 10-30 시안)
+            const b = dyyBook(), yl = document.getElementById('cvYear'); if (yl) { yl.textContent = b && dyyBasic() ? String(b.y) : ''; yl.classList.toggle('pr', !!((b && dyyDesign(b) || {}).yp)); }   // 📔 겉표지 해 이름판 (도련 10-30 시안)
             if (window.dkDeskBooks) setTimeout(dkDeskBooks, 0);              // 📔 책상 = 다이어리 보관소 (펼쳐 둔 권 · 나머지 권 다시 · js/desk.js)
             dyyColorPaint();
             if (window.dyyPastMark) dyyPastTag();
