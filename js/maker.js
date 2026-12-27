@@ -124,7 +124,7 @@
 
     /* ---------- 👀 보기 그림 (도련 11-05 · 상품공방에서 눈으로 고르기 · 앱과 같은 모습) ---------- */
     /* 🪟 방 한 장 (1920 × 1080 · 도련 11-14 새 기준 · 옆벽 없음) : wall = { img · iw · ih } · top = { t 책상색 5 · img · iw · ih 나뭇결 } · sw = 견본
-       💡 선 없이 빛과 그늘로 (도련 12-28 시안 100 가) : 왼쪽 위에서 드는 빛 · 벽 아래 옅은 그늘 · 윗면 반들거림 · 앞 모서리 빛 · 앞면 아래 그늘 (모든 벽지 · 책상판 같이) · data-an="1" = js/anime.js 가 색을 납작하게 바꾸지 않아요 */
+       💡 선 없이 빛과 그늘로 (도련 12-28 시안 101 나 '약간 덜 사실적으로' = 부드러운 그림) : 왼쪽 위에서 드는 옅은 빛 · 벽 아래 옅은 그늘 · 윗면 안쪽 그늘 띠 · 앞 모서리 빛 (모든 벽지 · 책상판 같이) · data-an="1" = js/anime.js 가 색을 납작하게 바꾸지 않아요 */
     MK.roomSvg = (wall, top, sw) => {
         if (!wall && !top) return '';
         const k = sw ? 'm' + Math.random().toString(36).slice(2, 7) : 'dk', t = top && top.t;
@@ -133,15 +133,13 @@
         const R = (y, h, f) => `<rect x="0" y="${y}" width="1920" height="${h}" fill="${f}"/>`, u = id => `url(#${k + id})`, SH = '#5a3446';
         let defs = '', body = '';
         if (wall) {
-            defs += pat(wall, k + 'W') + `<radialGradient id="${k}L" gradientUnits="userSpaceOnUse" cx="620" cy="120" r="1500"><stop offset="0" stop-color="#fffdf4" stop-opacity=".26"/><stop offset=".45" stop-color="#fffdf4" stop-opacity="0"/><stop offset="1" stop-color="${SH}" stop-opacity=".06"/></radialGradient>` + G('B', [[0, SH, 0], [1, SH, .1]]);
-            body += R(0, 826, u('W')) + R(0, 826, u('L')) + R(690, 136, u('B'));   // 🪟 벽 한 장 (도련 11-14 : 꺾인 옆벽 없앴어요)
+            defs += pat(wall, k + 'W') + `<radialGradient id="${k}L" gradientUnits="userSpaceOnUse" cx="620" cy="120" r="1500"><stop offset="0" stop-color="#fffdf4" stop-opacity=".09"/><stop offset=".5" stop-color="#fffdf4" stop-opacity="0"/></radialGradient>` + G('B', [[0, SH, 0], [1, SH, .035]]);
+            body += R(0, 826, u('W')) + R(0, 826, u('L')) + R(720, 106, u('B'));   // 🪟 벽 한 장 (도련 11-14 : 꺾인 옆벽 없앴어요)
         }
         if (t) {
-            defs += pat(top, k + 'T', 826) + G('S', [[0, SH, .26], [.16, SH, .1], [.5, SH, 0], [1, '#fff', .12]]) + G('E', [[0, '#fff', .55], [.16, '#fff', .18], [.6, SH, 0], [1, SH, .16]]) + G('U', [[0, SH, .34], [.4, SH, .1], [1, SH, 0]])
-                + `<radialGradient id="${k}H" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="900" gradientTransform="translate(760 950) scale(1 .13)"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-            body += R(826, 181, t[0]) + (top.img ? R(826, 181, u('T')) : '') + R(826, 181, u('S')) + R(826, 181, u('H'))   // 🪵 윗면
-                + R(1005, 32, t[3]) + (top.img ? `<g opacity=".4">${R(1005, 32, u('T'))}</g>` : '') + R(1005, 32, u('E')) + '<path d="M0 1006H1920" stroke="#fff" stroke-width="2" opacity=".6"/>'   // 앞 모서리
-                + R(1037, 43, t[4]) + R(1037, 43, u('U'));
+            defs += pat(top, k + 'T', 826) + G('S', [[0, SH, .11], [.2, SH, .03], [.5, SH, 0]]) + G('E', [[0, '#fff', .22], [.3, '#fff', .06], [1, SH, .045]]) + G('U', [[0, SH, .11], [.5, SH, 0]]);
+            body += R(826, 181, t[0]) + (top.img ? R(826, 181, u('T')) : '') + R(826, 181, u('S')) + `<g opacity=".45">${R(826, 22, t[1])}</g>`   // 🪵 윗면 · 안쪽 그늘 띠
+                + R(1007, 30, t[3]) + R(1007, 30, u('E')) + R(1037, 43, t[4]) + R(1037, 43, u('U')) + '<path d="M0 1007.5H1920" stroke="#fff" stroke-width="2.6" opacity=".55"/>';   // 앞 모서리 · 앞면
         }
         const vb = !sw ? '0 0 1920 1080' : sw === 'all' ? '0 0 1920 1080' : wall ? '0 0 1920 804' : '0 818 1920 262';   // 견본 = 벽만 · 책상만 · all = 방 전체
         return `<svg ${sw ? 'class="ds-sw"' : 'class="desk-skin"'} ${NS} data-an="1" viewBox="${vb}" preserveAspectRatio="${sw ? 'xMidYMid slice' : 'none'}" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
