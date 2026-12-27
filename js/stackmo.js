@@ -39,9 +39,9 @@ function fxLayer(s, sec, F, own, shp) {   // own() = 내 그림 칸 · shp() = �
   if (e === 9) { L.x = L.y = 256; L.fx.paint = own(); if (!L.fx.paint.length) L.fx.emit = 'point'; }   // 내 그림 안 = 그려진 칸 아무 데서나
   return L; }
 function mods(L, A, t, sec, F) {   // 다듬기 부품들 → 층 값 (모션 이름 그대로)
-  const C = window.MoCore, z = c => Array(N48).fill(c), lk = L.look; let ox = 0, oy = 0; const add = (a, b) => a.map((q, i) => q + b[i]), mult = (a, b) => a.map((q, i) => q * b[i] / 100);
+  const C = window.MoCore, z = c => Array(N48).fill(c), lk = L.look; const add = (a, b) => a.map((q, i) => q + b[i]), mult = (a, b) => a.map((q, i) => q * b[i] / 100);
   A.forEach(s => { const v = s.v, V = k => val(s, k, t, sec); switch (s.t) {
-    case 'tl': { const m = { dx: row(s, 'dx', 0, sec), dy: row(s, 'dy', 0, sec), rot: row(s, 'rot', 0, sec), sc: row(s, 'sc', 100, sec), sq: row(s, 'sq', 0, sec), fp: row(s, 'fp', 100, sec) }; L.my = L.my ? { dx: add(L.my.dx, m.dx), dy: add(L.my.dy, m.dy), rot: add(L.my.rot, m.rot), sc: mult(L.my.sc, m.sc), sq: add(L.my.sq, m.sq), fp: mult(L.my.fp, m.fp) } : m; if (+v.ox || +v.oy) { ox = +v.ox; oy = +v.oy; } break; }
+    case 'tl': { const m = { dx: row(s, 'dx', 0, sec), dy: row(s, 'dy', 0, sec), rot: row(s, 'rot', 0, sec), sc: row(s, 'sc', 100, sec), sq: row(s, 'sq', 0, sec), fp: row(s, 'fp', 100, sec) }; L.my = L.my ? { dx: add(L.my.dx, m.dx), dy: add(L.my.dy, m.dy), rot: add(L.my.rot, m.rot), sc: mult(L.my.sc, m.sc), sq: add(L.my.sq, m.sq), fp: mult(L.my.fp, m.fp) } : m; break; }
     case 'ein': { const q = { d: +v.d, s: v.s.map(a => a * 160), o: v.o.map(a => a * 100), dr: v.dr.map(a => a * 100), x: v.x.map(a => (a - .5) * 400), y: v.y.map(a => (a - .5) * 400), r: v.r.map(a => (a - .5) * 720) }; L.move[+v.k ? 'eout' : 'ein'] = q; break; }
     case 'scat': L.scat = { n: +v.n, w: +v.w, h: +v.h, s0: +v.s0, s1: +v.s1, rot: +v.ro, seed: +v.sd, ph: +v.ph }; if (L.scat.n < 2) L.scat = null; break;
     case 'drawon': { const T = du(s, sec) || .01, e = +v.e ? 'lin' : 'inOut'; L.keys.draw = [{ t: 0, v: 0, e }, { t: T, v: 100, e }]; const pa = pathOf(s, F), rel = p => p.map((q, i) => q - (i % 2 ? L.y : L.x)); if (pa) { const k = { p: rel(pa), w: +v.w, c: v.c, f: '', z: false, ln: true }; if (+v.k) L.pen = [k]; else { L.mask = [Object.assign({}, k, { c: '#ffffff' })]; } } break; }
@@ -54,7 +54,6 @@ function mods(L, A, t, sec, F) {   // 다듬기 부품들 → 층 값 (모션 �
     case 'wob': if (v.pr) lk.fx.push({ k: 'warp', dir: +v.w ? 'y' : 'x', prof: v.pr.map(q => q / 100), amp: V('a'), rep: +v.r, n: Math.round(+v.n), steps: +v.st, jit: !!+v.j }); break;
     case 'clipm': L.clip = true; break;
     case 'tune': L.flt = { br: V('br'), sa: V('sa'), hu: V('hu'), bl: V('bf'), px: V('px') }; break; } });
-  if ((ox || oy) && L.type !== 'fx') { L.x += ox; L.y += oy; const m = p => p.map((q, i) => q - (i % 2 ? oy : ox)); if (L.cv) { const b = q => ({ x0: q.x0 - ox, y0: q.y0 - oy, x1: q.x1 - ox, y1: q.y1 - oy }); L.cv = Object.assign({}, L.cv, { b: b(L.cv.b), q: b(L.cv.q) }); } if (L.vec) L.vec = { seq: true, strokes: L.vec.strokes.map(q => Object.assign({}, q, { p: m(q.p) })) }; ['mask', 'pen'].forEach(k => { if (L[k]) L[k] = L[k].map(q => Object.assign({}, q, { p: m(q.p) })); }); }
 }
 /* ---- 그림 (캔버스) 층 ---- */
 const BB = new WeakMap();
