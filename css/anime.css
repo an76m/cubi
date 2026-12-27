@@ -51,7 +51,8 @@ html.an .ab-tabs button { border-radius: 999px !important; color: #a68dc8 !impor
 html.an .ab-tabs button.on { background: #ffe0ea !important; color: #c8457a !important; color: #c8457a !important; box-shadow: 0 0 0 1.5px var(--an-pkl) !important; }
 /* ---------- 📔 다이어리 (도련 10-28 시안) : 코랄 표지가 둘레로 · 크림 낱장 겹침 · 파스텔 선 ---------- */
 html.an .inner-page .dy-fold { background: linear-gradient(90deg, transparent calc(50% - .7px), var(--an-ol) calc(50% - .7px) calc(50% + .7px), transparent calc(50% + .7px)) !important; opacity: 1; }
-html.an .inner-page .page-header { background: var(--page-bg) !important; border: 1.3px solid var(--an-ol) !important; box-shadow: 3px 3px 0 var(--an-sh) !important; }
+html.an .inner-page .page-header { background: var(--page-bg) !important; border: 1.3px solid color-mix(in srgb, var(--dyv-ol) 46%, #fff) !important; box-shadow: 3px 3px 0 color-mix(in srgb, var(--dyv-ol) 28%, #fff) !important; }   /* 📅 테두리 · 그림자 · 버튼 = 그 다이어리 색 (도련 12-28) */
+html.an .inner-page .page-header .page-nav-btn { color: inherit !important; }
 /* ✂️ 문구 도구(페이지 위 핀셋 · 칼 …) · 기본상품점 도구 그림 : 파스텔 아웃라인 */
 html.an .bd-tool svg, html.an .sh-tool svg, html.an .gdc-wrap svg, html.an .pc-tool svg, html.an .pc-held svg, html.an .twz svg, html.an .sk-knife svg, html.an .rl-ruler svg, html.an .scs-cur svg { filter: none !important; }   /* 문구 = 조각마다 제 색의 진한 선 (js/anime.js darkC · 페이지 위 2px · 목록 아이콘 1.2px · 도련 10-30) · 그림자 없음 */
 html.an .bd-tool:not(.need), html.an .pc-tool, html.an .twz, html.an .sk-knife, html.an .scs-cur { filter: none !important; }   /* 문구 그림자 없음 · 알려 주는 반짝(.need)은 그대로 */
@@ -388,16 +389,16 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk.inline { position: relative; left: auto !important; top: auto !important; z-index: auto; }   /* 자리(host) 안에 놓인 책 = 🧩 바인더 조립 · 📒 🤍 스티커 정리 */
 .bk.inline .bk-bar::before { display: none; }
 .bk-bar { position: relative; z-index: 9; display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: min(360px, 92vw); height: 42px; padding: 0 6px; box-sizing: border-box;
-    border: 2px solid #f6c9d8; border-radius: 14px; background: #fff3f7; color: #d2457a; font-weight: 800; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    border: 2px solid color-mix(in srgb, var(--c2) 52%, #fff); border-radius: 14px; background: color-mix(in srgb, var(--c1) 18%, #fffdfb); color: color-mix(in srgb, var(--c2) 62%, #3c1f2c); font-weight: 800; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bk.mv .bk-bar { cursor: grabbing; }
 .abs-book .bk-bar { cursor: grab; }   /* 📚 스티커 정리 책 = 막대를 끌어 옮겨요 (basket.js abGripOf) */
 .ab-ph .abs-book .bk-bar { cursor: default; }
-.bk-bar::before { content: ''; position: absolute; top: -8px; left: 50%; width: 46px; height: 13px; transform: translateX(-50%) rotate(-1.5deg); background: #f7b5ca; opacity: .75; border-radius: 2px; pointer-events: none; }   /* 마테 한 조각 (날짜바처럼) */
-.bk-bar .bk-side, .bk-bar .bk-side[aria-pressed="true"] { color: inherit; border: 0 !important; background: none !important; box-shadow: none !important; }
+.bk-bar::before { content: ''; position: absolute; top: -8px; left: 50%; width: 46px; height: 13px; transform: translateX(-50%) rotate(-1.5deg); background: var(--c1); opacity: .75; border-radius: 2px; pointer-events: none; }   /* 마테 한 조각 (날짜바처럼) */
+.bk-bar .bk-side, .bk-bar .bk-side[aria-pressed="true"] { color: inherit !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .bk-bar .bk-arr:disabled { opacity: .25; cursor: default; }
 .bk-cnt { flex: 1; text-align: center; font-size: 16px; white-space: nowrap; pointer-events: none; overflow: hidden; text-overflow: ellipsis; }
 .bk-cnt small { font-size: 13px; font-weight: 700; opacity: .7; }
-.bk-x { flex: none; width: 34px; height: 34px; margin-left: 4px; padding: 0; border: 0; background: none; color: #c2457a; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
+.bk-x { flex: none; width: 34px; height: 34px; margin-left: 4px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
 .bk-x:active { transform: scale(.88); }
 .bk-stage { position: relative; touch-action: pan-y; }
 /* 책 몸 (스티커 정리 바인더 모습 그대로) */
