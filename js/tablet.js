@@ -235,16 +235,10 @@
         const go = draft => ppOpen({ kind: k, W: 900, H, bar: q('tbWs').querySelector('.shm-bar'), L: q('tbWsL'), C: q('tbWsC'), R: q('tbWsR'),
             bg: T ? '#fff6cf' : TP ? '#ffc6d6' : PA ? '#fdfaf2' : '#ffffff',   /* 📃 속지 기본 = 흰 종이 (도련 11-14 · 예전 = 다이어리 속지색) */ mk: T ? { bg: '#fff6cf', g: 'line', lc: '#f1d58a', gap: 40 } : TP ? { bg: '#ffc6d6', g: 'plain', lc: '#ffffff', gap: 24 } : { g: 'plain', lc: '#f6d5df', gap: 56 }, draft,
             done: () => { const c = WS.close; WS.close = null; if (c) c(); wsEnd(); home(); } });
-        /* 💾 임시보관해 둔 작업이 있으면 먼저 물어요 (도련 11-14 : 종류마다 하나 · 새 작업 = 바로 지워요) */
+        /* 💾 임시보관해 둔 작업 = 묻지 않고 바로 불러와요 (도련 12-18) */
         const DK = (window.PP_DRAFT_K || {})[k] || k;
-        let has = null; try { has = window.draftHas ? await draftHas(DK) : null; } catch (e) { console.warn('📐 작업 중 파일', e); }
+        const d = await dwPick(DK, NM + ' 작업');   // 이 기기 것 = 바로 · 다른 기기 것 = 물어보고 (js/tempsave.js · 도련 12-27)
         if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
-        if (!has) { if (window.dwTell) dwTell('pp:' + DK, NM + ' 작업'); go(null); return; }   // 📍 다른 기기에 임시보관한 것 = 알려 주기 (js/tempsave.js · 그 기기에서만)
-        /* 💾 임시보관해 둔 작업 = 묻지 않고 바로 불러와요 (도련 12-18 '팝업창 없애고 무조건 임시보관 도안을 불러와줘' · 예전 [이어서 작업] [새 작업]) */
-        if (window.dwTell) dwTell('pp:' + DK, NM + ' 작업');
-        let d = null; try { d = await draftRead(DK); } catch (er) { console.warn('📐 작업 중 파일 읽기', er); }
-        if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
-        if (!d) { if (window.showMsg) showMsg('⚠ 임시보관한 작업을 열지 못했어요.<br>새로 시작해요.'); go(null); return; }
         go(d);
     }
     /* 📃 속지 · 🧻 떡메 = 예전 만들기 창 (js/leafmaker.js) 의 칸 */

@@ -43,7 +43,7 @@
             try {
                 if (isGs(u)) { await jsNeed('glshape'); if (!window.GlShape || !GlShape.ok()) throw new Error('기기'); const k = await GlShape.picB(u); if (!k) throw new Error('글');   // ⚡ 모양 = 한 번만 그려요 (안 움직여요)
                     c.cv = k; c.pu = new Promise(ok => { c.ok = ok; GSQ.push(() => { if (c.u) return ok(c); k.toBlob(b => { if (!c.u) c.u = b ? URL.createObjectURL(b) : k.toDataURL(); ok(c); }); }); gsKick(); }); return c; }   // 그림 파일은 줄 세워 천천히 (페이지 위 = 먼저 캔버스로 보여요 · 시험 3 '파일 한 장 12ms')
-                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
+                const x = parse(u); if (!x) throw new Error('글'); await jsNeed('envfx'); for (const m of x.L) if (m.o && m.o.st) await NodeFx.ready(m.o.st); if (!EnvFx.ok() || x.L.some(m => m.o && !EnvFx.kind(m.o))) throw new Error('기기');
                 const W = Math.max(1, Math.round(x.w)), H = Math.max(1, Math.round(x.h)), k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
                 for (const m of x.L) if (m.o && m.o.g2u) { await jsNeed('glshape'); const G = window.GlShape && GlShape.ok() && await GlShape.picB(m.o.g2u), gx = G && GlShape.parse(m.o.g2u); if (!G || !gx) throw new Error('모양'); m.o.g2 = G; m.o.g2tr = gx.vb; m.o.g2k = 'f'; delete m.o.g2u; }   // 🗂 가져온 💠 모양 = 한 번 그려 두고 필터가 읽어요
                 for (const m of x.L) { const i = new Image(); D.set.call(i, m.href); await DEC.call(i); const s = document.createElement('canvas'); s.width = i.naturalWidth; s.height = i.naturalHeight; s.getContext('2d').drawImage(i, 0, 0); m.s = s;

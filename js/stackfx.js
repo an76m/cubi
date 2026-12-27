@@ -123,6 +123,8 @@ vec4 Sov(vec4 R,vec4 W,float a){W*=a;return W+R*(1.-W.a);}vec4 Sun(vec4 R,vec4 W
 vec4 Sad(vec4 R,vec4 W,float a){W*=a;return vec4(min(R.rgb+W.rgb,1.),max(R.a,W.a));}vec4 Smu(vec4 R,vec4 W,float a){vec3 c=W.rgb/max(W.a,1e-4);return vec4(R.rgb*mix(vec3(1.),c,W.a*a),R.a);}
 vec4 Sat(vec4 R,vec4 W,float a){W*=a*R.a;return W+R*(1.-W.a);}vec4 Srp(vec4 R,vec4 W,float a){return mix(R,W,a);}vec4 Sli(vec4 R,vec4 W,float a){W*=a;return vec4(max(R.rgb,W.rgb),max(R.a,W.a));}vec4 Sol(vec4 R,vec4 W,float a){vec3 r=R.rgb/max(R.a,1e-4),w=W.rgb/max(W.a,1e-4),o=mix(2.*r*w,1.-2.*(1.-r)*(1.-w),step(.5,r));return vec4(mix(R.rgb,o*R.a,W.a*a),R.a);}vec4 Ser(vec4 R,vec4 W,float a){return R*(1.-W.a*a);}
 `;
+/* 🧩 부품 설명 : 앱 부품 = 표 D · 내 부품 (t: 'my' · 노드로 만든 것 · js/nodefx.js) = 그 부품 것 */
+const dOf = s => s.t === 'my' ? (s.nd && window.NodeFx ? NodeFx.def(s.nd) : null) : D[s.t];
 /* ---- 새 단계 · 받은 값 고치기 ---- */
 function grC(V, s, U) {   /* 🎨 막대 칸 셰이더 (색 띠 = 진하기 자리 · 색 타임라인 = 시간 자리) · 진하기 = 색이 덮는 정도 */
     const nc = s.gc.length, na = s.ga.length; let o = `vec4 w=W(s);vec3 c=w.rgb/max(w.a,1e-4);float u=${U};`;
@@ -130,11 +132,11 @@ function grC(V, s, U) {   /* 🎨 막대 칸 셰이더 (색 띠 = 진하기 자�
     o += '{float g2=' + V('aa0') + ';'; for (let j = 1; j < na; j++) o += `g2=mix(g2,${V('aa' + j)},clamp((u-${V('ap' + (j - 1))})/max(${V('ap' + j)}-${V('ap' + (j - 1))},1e-4),0.,1.));`;
     return o + 'c=mix(c,g,clamp(g2/100.,0.,1.));}}return vec4(c*w.a,w.a);'; }
 const GMX = 6;   /* 🎨 막대 칸 (색 · 진하기) 많아야 */
-function mk(t) { const d = D[t]; if (!d) return null; const s = { t, on: true, v: {}, at: {} }; (d.ps || []).forEach(q => { s.v[q[0]] = isCrv(q) ? q[2].cv.slice() : isTrk(q) ? null : q[2]; }); if (d.gr) { s.gc = d.gc0 ? d.gc0.map(c => c.slice()) : d.ctl ? [[0, '#ff5c8a'], [1, '#4f8cff']] : [[0, '#c81400'], [.5, '#ff7a00'], [1, '#ffe680']]; s.ga = [[0, 100], [1, 100]]; } return s; }
+function mk(t, nd) { const s = { t, on: true, v: {}, at: {} }; if (t === 'my') { s.nd = window.NodeFx ? NodeFx.clean(nd) : null; if (!s.nd) return null; } const d = dOf(s); if (!d) return null; (d.ps || []).forEach(q => { s.v[q[0]] = isCrv(q) ? q[2].cv.slice() : isTrk(q) ? null : q[2]; }); if (d.gr) { s.gc = d.gc0 ? d.gc0.map(c => c.slice()) : d.ctl ? [[0, '#ff5c8a'], [1, '#4f8cff']] : [[0, '#c81400'], [.5, '#ff7a00'], [1, '#ffe680']]; s.ga = [[0, 100], [1, 100]]; } return s; }
 const num = (v, a, b, dv) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : dv; };
 function clean(st) {
   const L = Array.isArray(st && st.L) ? st.L : []; const out = { v: 1, L: [] };
-  L.slice(0, MAXL).forEach(x => { const d = x && D[x.t]; if (!d) return; const s = mk(x.t); s.on = x.on !== false; const v = x.v || {}, at = x.at || {};
+  L.slice(0, MAXL).forEach(x => { const s = x && mk(x.t, x.nd), d = s && dOf(s); if (!d) return; s.on = x.on !== false; const v = x.v || {}, at = x.at || {};
     (d.ps || []).forEach(q => { const k = q[0];
       if (isCol(q)) { s.v[k] = /^#[0-9a-f]{6}$/i.test(v[k]) ? v[k].toLowerCase() : q[2]; return; }
       if (isCrv(q)) { s.v[k] = cvOk(v[k], q[2].cv); return; }
@@ -160,20 +162,20 @@ function clean(st) {
 }
 /* ---- 엮기 : 모양 (sig) 이 같으면 한 번만 · 값 = NP 칸 (차례대로) ---- */
 const gv = (s, q) => q.get ? q.get(s) : s.v[q[0]];   /* 값 읽기 (🎨 막대 칸 = get) */
-const psOf = s => { const d = D[s.t], P2 = d.ps || []; if (!d.gr) return P2; const X = [], g = (k, v) => { const q = [k, '', v, 0, 100]; q.get = () => v; X.push(q); };
+const psOf = s => { const d = dOf(s), P2 = d.ps || []; if (!d.gr) return P2; const X = [], g = (k, v) => { const q = [k, '', v, 0, 100]; q.get = () => v; X.push(q); };
   (s.gc || []).forEach((c, j) => { g('gp' + j, c[0]); g('gc' + j, c[1]); }); (s.ga || []).forEach((c, j) => { g('ap' + j, c[0]); g('aa' + j, c[1]); }); return P2.concat(X); };   /* 🎨 색 타임라인 = 막대 칸 (자리 · 색 · 진하기) */
-const hasCv = s => !!(D[s.t].ctl || D[s.t].du) || psOf(s).some(q => (isTrk(q) && gv(s, q)) || (s.at[q[0]] && !isTrk(q)));   /* 줄이 있는 부품 = ⏱ 시간 칸 하나 */
+const hasCv = s => !!(dOf(s).ctl || dOf(s).du) || psOf(s).some(q => (isTrk(q) && gv(s, q)) || (s.at[q[0]] && !isTrk(q)));   /* 줄이 있는 부품 = ⏱ 시간 칸 하나 */
 function slots(st, cb) { let n = 0; const take = k => { const i = n; n += k; return i; };
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; if (hasCv(s)) cb(take(1), s, ['_du'], 'du'); psOf(s).forEach(q => { const k = q[0]; if (isSel(q)) return; if (isCol(q)) { cb(take(3), s, q, 'c'); return; } if (isCrv(q)) { cb(take(CVN), s, q, 'crv'); return; } if (isTrk(q)) { if (gv(s, q)) cb(take(GS), s, q, 'trk'); return; } const a = s.at[k]; if (!a) { cb(take(1), s, q, 'v'); return; } cb(take(GS), s, q, 'cv'); }); });
   return n; }
 const NP = i => `NP[${i >> 2}].${'xyzw'[i & 3]}`;
-const secOf = st => { let m = 0; st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto) || !hasCv(s)) return; const d = s.du != null ? +s.du : 2; if (d > m) m = d; }); return m > .05 ? Math.round(Math.min(TMAX, m) * 100) / 100 : 2; };   /* ⏱ 한 바퀴 = 가장 긴 부품 시간 (모션 예시처럼 2.4 · 3 · 4초 · 도련 12-26) */
+const secOf = st => { let m = 0; st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; if (s.t === 'my' && NodeFx.moves(s.nd)) m = 2; if (!hasCv(s)) return; const d = s.du != null ? +s.du : 2; if (d > m) m = d; }); return m > .05 ? Math.round(Math.min(TMAX, m) * 100) / 100 : 2; };   /* ⏱ 한 바퀴 = 가장 긴 부품 시간 (모션 예시처럼 2.4 · 3 · 4초 · 도련 12-26) */
 function build(st) {
   const ref = new Map(); const n = slots(st, (i, s, q, k) => { if (!ref.has(s)) ref.set(s, {}); ref.get(s)[q[0]] = [i, k]; });
   if (n > 512) throw new Error('값이 너무 많아요 (부품을 줄여 주세요)');
   /* 함수 줄 : W 작업 층 (W0 = 내 그림) · R 결과 (R0 = 빈 칸 · W0 = 원본이 처음 작업 층 (필터 = 그 레이어를 바꿔 그려요 · 사본 없음 · 도련 12-25) · 섞을 때마다 새 R) · 칸 = 담아 둔 W 이름 · 무게 C = 그 함수 한 번에 그림을 읽는 횟수 */
   const SEC = secOf(st); let pre = PRE + `const float SEC=${SEC.toFixed(2)};\n` + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = true, cb = 0, co = 1; const C = { W0: 1, R0: 1, SZ: 0 }, names = {};   // 🔗 다른 층 = 그 단계까지 만든 층 (s.ref = 그 단계 s.uid · 위에 있는 것만)
-  st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = D[s.t], R = ref.get(s) || {};
+  st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = dOf(s), R = ref.get(s) || {};
     const V = k => { if (k === '_D') return `(${NP(R._du[0])}*.5)`; if (k === '_u') { mv = true; return `clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999)`; } const q = psOf(s).find(x => x[0] === k) || [k]; if (isSel(q)) return String(s.v[k]); if (isTrk(q) && !gv(s, q)) return (+q[2].tr[2]).toFixed(4); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'crv') return Array.from({ length: CVN }, (_, j) => NP(i + j)).join(','); if (kk === 'v') return NP(i);
       const a = s.at[k];
       if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
@@ -187,7 +189,7 @@ function build(st) {
   const total = C[out]; if (total > HEAVY) throw new Error('너무 무거워요 (번지기 · 빛 번짐 · 흐림 · 빛줄기 · 칸 쓰기를 줄여 주세요)');
   return { pre, gl: `return ${out}(SC+p*SK);`, mv, n, total, sec: SEC };
 }
-const sig = st => (window.StackMo && StackMo.use(st) ? 'm' + (StackMo.moves(st) ? 1 : 0) : '') + secOf(st) + JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t, s.bm || 0, s.op != null ? s.op : 1, (D[s.t].ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, D[s.t].gr ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
+const sig = st => (window.StackMo && StackMo.use(st) ? 'm' + (StackMo.moves(st) ? 1 : 0) : '') + secOf(st) + JSON.stringify(st.L.map((s, i) => !s.on || (st.upto != null && i > st.upto) ? 0 : [s.t === 'my' ? 'my' + NodeFx.tag(s.nd) : s.t, s.bm || 0, s.op != null ? s.op : 1, (dOf(s).ps || []).filter(isSel).map(q => s.v[q[0]]), s.ref ? st.L.findIndex(q => q.uid === s.ref) : -1, Object.keys(s.at).sort(), psOf(s).filter(isTrk).map(q => gv(s, q) ? 1 : 0).join(''), s.pt ? hash(JSON.stringify([s.pt, s.p0 || 0])) : 0, dOf(s).gr ? (s.gc || []).length * 10 + (s.ga || []).length : 0]));
 const npv = st => { const a = new Float32Array(512), c = clean(st); slots(c, (i, s, q, k) => { if (k === 'du') { a[i] = s.du != null ? s.du : 2; return; } const v = gv(s, q);
   if (k === 'c') { const n = parseInt(v.slice(1), 16); a[i] = (n >> 16 & 255) / 255; a[i + 1] = (n >> 8 & 255) / 255; a[i + 2] = (n & 255) / 255; return; }
   if (k === 'v') { a[i] = v; return; } if (k === 'crv') { v.forEach((x, j) => { a[i + j] = x; }); return; } const A = k === 'trk' ? v : k === 'cv' ? s.at[q[0]].v : null; if (A) for (let j = 0; j < GS; j++) a[i + j] = (A[j * 2] + A[j * 2 + 1]) / 2; }); return a; };
@@ -211,6 +213,6 @@ const store = {
   async save(id, item, th) { tryOn(); const C = coll(); if (!C) throw new Error('ready'); const v = { st: clean(item.st), nm: String(item.nm || '').slice(0, 30) }, x = { f: 1, s: 1, nm: v.nm }; if (item.mo) { v.mo = 1; x.mo = 1; } /* 🎬 움직임만 (불러오면 지금 필터 뒤에 이어 붙여요) */ if (id) { await collSet(C, id, v, th, x); return id; } return collAdd(C, v, th, x); },
   async drop(id) { tryOn(); const C = coll(); if (C) await collRemove(C, id); }
 };
-const useG = st => !!st && st.L.some(s => s.on !== false && D[s.t] && (s.t === 'lay' || s.t === 'skin' || (D[s.t].gp && +s.v.w === D[s.t].gp)));   /* 🗂 💠 모양 레이어 그림을 쓰는지 (가져오기 · 알갱이 내 모양) */
-window.StackFx = { secOf, SPR, CVN, MYN, isCrv, isTrk, useG, G, GO, D, MODE, BM, isNew, mk, clean, reg, weight, isCol, isSel, store, err: '' };
+const useG = st => !!st && st.L.some(s => s.on !== false && dOf(s) && (s.t === 'lay' || s.t === 'skin' || (dOf(s).gp && +s.v.w === dOf(s).gp)));   /* 🗂 💠 모양 레이어 그림을 쓰는지 (가져오기 · 알갱이 내 모양) */
+window.StackFx = { dOf, secOf, SPR, CVN, MYN, isCrv, isTrk, useG, G, GO, D, MODE, BM, isNew, mk, clean, reg, weight, isCol, isSel, store, err: '' };
 })();

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/tempsave.js
    💾 임시보관 공통 (도련 11-15) : 📔 다이어리 · 🎨 태블릿 그림판 앱 6개 (📱 폰 그림판도) 가 같이 써요
-   - 임시보관 = 이 기기 브라우저 저장공간(IndexedDB)에만 · 구글 드라이브는 ✅ 완료 때만
+   - 임시보관 = 이 기기 브라우저 저장공간(IndexedDB) · 구글 드라이브는 ✅ 완료 때만 · 🎨 그림판만 = 닫을 때 드라이브에도 한 번 (다른 기기에서 이어서 · 도련 12-27 · js/drive.js draftPushAll)
    - ⏱ 자동 임시보관 = TS.ms 마다 (바뀐 게 있을 때만) + 앱을 내릴 때 · 💾 임시보관 버튼 = 지금 바로 · 둘 다 같은 '저장'
    - ✕ 닫기 = 물어봐요 [💾 임시보관] [그냥 닫기] (tsCloseAsk)
        💾 임시보관 = 지금 모습을 이 기기에 저장하고 닫기 (다시 열면 이어서)
@@ -10,7 +10,7 @@
    ※ util.js 다음 · 다이어리 · 그림판 코드보다 먼저 읽어요 */
 const TS = { ms: 20000, hide: true };   /* 🌡 20초 (도련 12-18 · 예전 60초 · 앱이 갑자기 꺼지면 잃는 시간을 줄여요 · 그림판 한 번 저장 ≈ 30ms · 드라이브 요청은 그대로 = 시각만 바뀌면 안 올려요) */                                        // ⏱ 자동 임시보관 간격 (여기 한 곳만 고치면 세 곳 모두) · hide = 앱을 내릴 때도
 const TS_ASK = '💾 임시보관 = 이 기기에만 저장하고 닫아요';
-const TS_ONE = '🎨 미완성 도안은 이 기기에만 임시보관되며 다시 돌아오면 이어서 작업가능';   // 그림판 닫기 물음 (도련 12-18)   // 나머지 설명은 뺐어요 (도련 11-22)
+const tsOne = () => dwOn() ? '🎨 미완성 도안은 임시보관돼요<br>다른 기기에서도 이어서 그릴 수 있어요' : '🎨 미완성 도안은 이 기기에 임시보관되며 다시 돌아오면 이어서 작업가능';   // 그림판 닫기 물음 (도련 12-18 · 12-27)   // 나머지 설명은 뺐어요 (도련 11-22)
 function tsAuto(o) {                                                         // o = { dirty: () => 바뀐 게 있나, save: () => 이 기기에 저장 }
     const run = () => { try { if (o.dirty()) o.save(); } catch (e) { console.warn('💾 자동 임시보관', e); } };
     setInterval(run, TS.ms);
@@ -29,7 +29,7 @@ async function tsClose(o) {                                                  // 
     if (typeof showMsg === 'function') {
         const b = document.getElementById('customAlertConfirmBtn'), ob = b ? b.innerHTML : '';
         if (b) b.innerHTML = '확인';
-        let r; try { r = await showMsg(o.title || TS_ONE); } finally { if (b) b.innerHTML = ob; }
+        let r; try { r = await showMsg(o.title || tsOne()); } finally { if (b) b.innerHTML = ob; }
         if (r !== true) return false;
     }
     let ok = true; try { ok = (await o.save()) !== false; } catch (e) { ok = false; }
@@ -43,12 +43,12 @@ function tsSaved(t, note) {                                                 // �
 }
 
 /* 📍 다른 기기 임시보관 알림 (도련 12-18 '피씨에서 임시보관하고 패드를 켰을 때 작업하던 게 안 보이면 당황해요 · 날짜 시각 · 어느 기기에 있고 그 기기에서만 된다고 알려 줘요')
-   - 임시보관은 이 기기에만 (그림판 'pp:종류' · 다꾸 'dy:페이지' · 인형돌 'dl') → 드라이브 설정 칸 'diary_draft_where' 에 "어느 기기 · 무엇 · 언제" 글만 적어요 (그림 · 내용은 안 올려요)
+   - 다꾸 'dy:페이지' · 인형돌 'dl' = 이 기기에만 · 🎨 그림판 'pp:종류' = [고친 때, 드라이브에 올린 때] (도련 12-27 다른 기기에서 이어서 · dwPick) → 드라이브 설정 칸 'diary_draft_where' 에 "어느 기기 · 무엇 · 언제" 글만 적어요 (그림 · 내용은 안 올려요)
    - 적는 때 = 임시보관이 생기거나 없어질 때 바로 (앱이 켜져 있을 때라 잘 올라가요 · 평소 설정 올리기에 같이 = 요청이 따로 늘지 않아요)
        · 시각만 바뀌면 (자동 저장) = 적지 않고 기억만 → 화면을 끄거나 닫을 때 (drive.js saveOnScreenOff → dwBeforeOff) 한 번에 · 못 가면 다음에 (설정 보관 · 다시 올리기 그대로)
        · 앱을 켤 때 · 다시 돌아올 때 = 이 기기에 실제로 있는 것과 맞춰요 (dwSync · 다를 때만 적어요 · 브라우저 기록을 지웠으면 여기서 없어져요)
    - 30일이 지난 것은 저절로 지워요 · 로그인 없이 · 게스트 = 안 해요 (드라이브가 없어요)
-   - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서" (도련 12-23 '지웠다면 없을 수 있어요' 글 뺌) · 다른 기기 것 가져오기는 없어요 */
+   - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서" (도련 12-23 '지웠다면 없을 수 있어요' 글 뺌) · 다른 기기 것 가져오기 = 그림판만 (dwPick) */
 const DW = { K: 'diary_draft_where', DAY: 86400000, KEEP: 30, pend: {}, prov: {}, told: new Set() };
 const dwOn = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local && typeof store !== 'undefined';
 const dwDev = () => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } };   // drive.js 문제 기록과 같은 기기 번호
@@ -116,6 +116,24 @@ function dwTell(pre, what) {                                                    
     if (window.showMsg) showMsg(dwLine(o, typeof what === 'function' ? what(o) : what) + DW_TAIL);
     return true;
 }
+/* 🎨 그림판 = 다른 기기에서 그리던 것 이어서 (도련 12-27 '요청은 최소로 하면서 다른 곳에서 작업할 수 있게') : 그림판을 열 때 (js/tablet.js · js/phonepaint.js) → 이어서 그릴 임시보관 (없으면 null = 새로)
+   - 이 기기에 없고 다른 기기 것이 드라이브에 있으면 = [✏️ 이어서] (그때 한 번 받아요) [새로 그리기]
+   - 둘 다 있고 다른 기기 것이 새것 = 언제 · 어느 기기인지 보여 주고 골라요 · 한 번 고른 것은 다시 묻지 않아요 (이 기기 기억)
+   - 다른 기기에서 도안완성한 작업이면 = 여기 남은 같은 모습은 조용히 지워요 ('diary_draft_done' = 종류 → 끝낸 모습의 올린 때) */
+const DW_DN = 'diary_draft_done', dwDn = () => { try { const o = JSON.parse(store.getItem(DW_DN) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+function dwDone(k, up) { if (!dwOn() || !up) return; const o = dwDn(); if (+o[k] >= up) return; o[k] = up; store.setItem(DW_DN, JSON.stringify(o)); }
+async function dwPick(k, what) {
+    const SK = 'malang_pp_seen|' + k, seen = () => { try { return +localStorage.getItem(SK) || 0; } catch (e) { return 0; } }, see = v => { try { localStorage.setItem(SK, String(v)); } catch (e) {} };
+    let r = null; try { r = window.draftHas ? await draftHas(k) : null; } catch (e) { console.warn('📐 작업 중 파일', e); }
+    const dn = dwOn() ? +dwDn()[k] || 0 : 0; if (r && r.up && r.at === r.up && r.up <= dn) { await draftDrop(k); r = null; }
+    const mine = async () => { if (!r) return null; let d = null; try { d = await draftRead(k); } catch (e) { console.warn('📐 작업 중 파일 읽기', e); } if (!d && window.showMsg) showMsg('⚠ 임시보관한 작업을 열지 못했어요.<br>새로 시작해요.'); return d; };
+    const A = dwOthers('pp:' + k).filter(o => !o.c || o.c > dn), o = A.filter(q => q.c).sort((a, b) => b.c - a.c)[0];
+    if (!o || (r && o.c <= Math.max(r.up || 0, seen()))) { if (!r && !o && A[0]) dwTell('pp:' + k, what); return mine(); }
+    const go = async () => { const g = window.gaugeWait ? gaugeWait('📥 그리던 도안을 받고 있어요') : null; try { const d = await draftPull(k); if (d) return d; if (window.showMsg) showMsg('📍 그 기기에서 이미 완성했거나 지운 작업이에요'); } catch (e) { console.warn('📥 임시보관 받기', e); if (window.showMsg) showMsg('⚠ 그리던 도안을 받지 못했어요.<br>인터넷을 확인한 뒤 다시 열어 주세요.'); } finally { if (g) g.close(); } return mine(); };
+    if (!r) return await showAsk(dwLine({ n: o.n, at: o.c }, '그리던 ' + what), '✏️ 이어서', '새로 그리기') ? go() : null;
+    const own = await showAsk(`그리던 ${what}이 두 기기에 있어요<br><b>이 기기</b> · ${dwWhen(r.at)}<br><b>${o.n}</b> · ${dwWhen(o.c)}<br><span style="font-size:12px;color:#777;">어느 것을 이어서 할까요?</span>`, '이 기기 것', '다른 기기 것'); if (own) { see(o.c); return mine(); } return go();
+}
+window.dwPick = dwPick; window.dwDone = dwDone;
 /* 📔 다이어리 페이지 가져오기 (도련 12-18 '다이어리는 페이지 · 날짜가 창이라 다른 기기에서도 쓸 수 있어 · 다른 기기 임시보관본을 지울지 말지 결정') :
    다른 기기가 꾸미던 페이지에 손대면 → [그 기기 것 지우고 여기서 새로] = 'diary_draft_take' 에 "이 페이지는 ○○가 가져갔어요" + 그 기기 칸에서 그 페이지를 빼요
    그 기기는 다음에 켜거나 돌아올 때 (pagedone.js takeCheck) 꾸미던 것을 지우고 알려 줘요 → 표시를 지워요 · 30일 지난 표시는 저절로 */

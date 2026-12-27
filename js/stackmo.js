@@ -5,16 +5,16 @@
    - 무대 = 종이 폭 512 px · 종이 가운데 = (256, 256) · 시간 = 초 */
 (function () {
 'use strict';
-const D = () => window.StackFx.D, N48 = 48, MIXK = ['source-atop', 'overlay', 'screen', 'lighter', 'multiply', 'soft-light'], BMK = { 0: 'source-over', 1: 'destination-over', 3: 'multiply', 6: 'max', 7: 'overlay', 8: 'destination-out' };
-const on = st => st.L.filter((s, i) => s.on !== false && D()[s.t] && !(st.upto != null && i > st.upto)), isNew = s => window.StackFx.isNew(D()[s.t], s.t);
+const dOf = s => window.StackFx.dOf(s), N48 = 48, MIXK = ['source-atop', 'overlay', 'screen', 'lighter', 'multiply', 'soft-light'], BMK = { 0: 'source-over', 1: 'destination-over', 3: 'multiply', 6: 'max', 7: 'overlay', 8: 'destination-out' };
+const on = st => st.L.filter((s, i) => s.on !== false && dOf(s) && !(st.upto != null && i > st.upto)), isNew = s => window.StackFx.isNew(dOf(s), s.t);
 /* 🎞 타임라인은 양쪽 다 돼요 : 끝없는 모양 무늬 (가져오기) 를 흘려보내고 예전 부품으로 다듬을 때 = 셰이더 하나로 (불꽃) · 그 밖 = 모션 */
-function isMo(s, i, A) { const d = D()[s.t]; if (!d.mo) return false; if (s.t !== 'tl') return true; const p = A[i - 1], q = A[i + 1]; return !(p && p.t === 'lay' && q && !isNew(q) && !D()[q.t].mo); }
-const use = st => { const A = st && st.L ? on(st) : []; return A.some((s, i) => isMo(s, i, A)); };
-const bad = st => on(st).some(s => D()[s.t].rs) ? '🔗 다른 층 쓰기 부품은 모션 부품과 같이 못 써요' : '';
+function isMo(s, i, A) { const d = dOf(s); if (!d.mo || s.t === 'my') return false; if (s.t !== 'tl') return true; const p = A[i - 1], q = A[i + 1]; return !(p && p.t === 'lay' && q && !isNew(q) && !dOf(q).mo); }
+const use = st => { const A = st && st.L ? on(st) : []; return A.some((s, i) => s.t === 'my' || isMo(s, i, A)); };
+const bad = st => on(st).some(s => dOf(s).rs) ? '🔗 다른 층 쓰기 부품은 모션 부품 · 내 부품과 같이 못 써요' : on(st).filter(s => s.t === 'my').map(s => window.NodeFx.bad(s.nd)).find(Boolean) || '';
 const flat = a => !Array.isArray(a) || a.every(v => v === a[0]);
-function moves(st) { return on(st).some(s => { const v = s.v, d = D()[s.t]; if (Object.keys(s.at || {}).length) return true; if (!d.mo) return !!d.tm;
+function moves(st) { return on(st).some(s => { const v = s.v, d = dOf(s); if (Object.keys(s.at || {}).length) return true; if (!d.mo) return !!d.tm; if (s.t === 'my') return window.NodeFx.moves(s.nd);
   if (s.t === 'tl') return ['dx', 'dy', 'rot', 'sc', 'sq', 'fp'].some(k => v[k] && !flat(v[k])); if (s.t === 'rib') return +v.n !== 0 || !flat(v.op) || !!v.wv; if (s.t === 'sprk') return +v.f !== 0 || !flat(v.op); if (s.t === 'wob') return !!v.pr && (+v.n !== 0 || +v.st > 0); if (s.t === 'gbox') return +v.n !== 0 && +v.k === 0; return ['swarm', 'ein', 'drawon'].includes(s.t); }); }
-const weight = st => Math.min(1, on(st).reduce((n, s) => n + ({ swarm: .1, glw: .07, shad: .05, scat: .05, rib: .04, sprk: .04, spot: .03, outl: .05 }[s.t] || .02), .03));
+const weight = st => Math.min(1, on(st).reduce((n, s) => n + ({ swarm: .1, glw: .07, shad: .05, scat: .05, rib: .04, sprk: .04, spot: .03, outl: .05, my: .05 }[s.t] || .02), .03));
 /* ---- 값 · 줄 ---- */
 const du = (s, sec) => Math.min(sec, s.du != null ? +s.du : 2), lp = (a, u) => { const f = Math.max(0, Math.min(.99999, u)) * N48, i = Math.floor(f); return a[i] + (a[(i + 1) % N48] - a[i]) * (f - i); };
 const val = (s, k, t, sec) => { const a = s.at && s.at[k]; if (!a || !Array.isArray(a.v)) return +s.v[k]; const T = du(s, sec) || 1e-6; return lp(a.v, t / T); };
@@ -77,10 +77,13 @@ function run(src, o, W, H) {
   const F = { k: pk, p2w: p => [(p[0] - cx) * pk + 256, (p[1] - cy) * pk + 256] }; F.s2w = a => F.p2w([bx.x + (a[0] - .5) / .0015 * q, bx.y - bx.h / 2 + (a[1] - .42) / .0015 * q]);
   const kv = W / o.vr[2] / pk, view = [kv, (cx - o.vr[0]) * W / o.vr[2] - 256 * kv, (cy - o.vr[1]) * H / o.vr[3] - 256 * kv];
   const A = on(st), GR = [{ s: null, m: [] }]; A.forEach((s, i) => { if (isNew(s)) GR.push({ s, m: [] }); else GR[GR.length - 1].m.push([s, isMo(s, i, A)]); });
-  const srcInk = [bx.x - bw / 2, bx.y - bx.h, bx.x + bw / 2, bx.y], pz = Math.min(1, 1000 / Math.max(pg[2], pg[3])), pw = Math.max(1, Math.round(pg[2] * pz)), ph = Math.max(1, Math.round(pg[3] * pz)), P = { dur: sec, loop: true, layers: [] }; let pi = 0, up = !(o.same || o.keep);
+  const srcInk = [bx.x - bw / 2, bx.y - bx.h, bx.x + bw / 2, bx.y], pm = Math.max(pg[2], pg[3]), pz = Math.max(Math.min(1, 1000 / pm), A.some(s => s.t === 'my') ? Math.min(2048 / pm, W / o.vr[2]) : 0), pw = Math.max(1, Math.round(pg[2] * pz)), ph = Math.max(1, Math.round(pg[3] * pz)), P = { dur: sec, loop: true, layers: [] }; let pi = 0, up = !(o.same || o.keep);
   const snap = LL => { const c = pool(pi++, pw, ph), k = pw / pg[2] / pk, r = G.scene({ dur: sec, loop: true, layers: LL }, t, pw, ph, k, pw / 2 - 256 * k, ph / 2 - 256 * k); c.getContext('2d').drawImage(r, 0, 0); return c; };   // 여기까지 = 종이 크기 한 장
   const inkOf = c => { const b = inkBox(c); return b ? [pg[0] + b[0] * pg[2], pg[1] + b[1] * pg[3], pg[0] + b[2] * pg[2], pg[1] + b[3] * pg[3]] : null; };
-  const single = (cv, tr, parts) => { if (!SG) SG = EnvFx.make(); if (!SG) return null; const s2 = { v: 1, L: parts.map(x => Object.assign({}, x)) }; if (st.ly) s2.ly = st.ly; const k = window.StackFx.reg(s2); if (!k) return null; const r = EnvFx.run(cv, Object.assign({}, o, { k, st: s2, tr, vr: pg, W: pw, H: ph, at0: null, keep: false, same: false }), SG); if (!r) return null; const c = pool(pi++, pw, ph); c.getContext('2d').drawImage(r, 0, 0); return c; };   // 예전 부품 토막 = 셰이더 하나로 한 장
+  const shader = (cv, tr, parts) => { if (!SG) SG = EnvFx.make(); if (!SG) return null; const s2 = { v: 1, L: parts.map(x => Object.assign({}, x)) }; if (st.ly) s2.ly = st.ly; const k = window.StackFx.reg(s2); if (!k) return null; const r = EnvFx.run(cv, Object.assign({}, o, { k, st: s2, tr, vr: pg, W: pw, H: ph, at0: null, keep: false, same: false }), SG); if (!r) return null; const c = pool(pi++, pw, ph); c.getContext('2d').drawImage(r, 0, 0); return c; };   // 예전 부품 토막 = 셰이더 하나로 한 장
+  /* 🧩 내 부품 토막 (이어진 것끼리 한 번에) = 노드로 만든 셰이더 (js/nodefx.js) · 아래 층 = 이 필터에서 위에 쌓은 층들 */
+  const node = (cv, tr, parts) => { const un = parts.some(s => window.NodeFx.uses(s.nd, 'under')) && P.layers.length ? snap(P.layers) : null, r = window.NodeFx.run(cv, tr, parts.map(s => ({ nd: s.nd, v: Object.fromEntries(Object.keys(s.v).map(k => [k, val(s, k, t, sec)])) })), { pg, W: pw, H: ph, box: bx, t, un, same: cv === src && !!(o.same || o.keep) }); if (!r) return null; const c = pool(pi++, pw, ph); c.getContext('2d').drawImage(r, 0, 0, pw, ph); return c; };
+  const single = (cv, tr, parts) => { let c = null; for (let i = 0; i < parts.length;) { const my = parts[i].t === 'my'; let j = i + 1; while (j < parts.length && (parts[j].t === 'my') === my) j++; c = (my ? node : shader)(c || cv, c ? pg : tr, parts.slice(i, j)); if (!c) return null; i = j; } return c; };
   GR.forEach((g, gi) => {
     const s = g.s, needLn = st.ln && st.ln.length && g.m.some(([m]) => (m.t === 'drawon' && !+m.v.k && !m.pp) || (m.t === 'ein' && !flat(m.v.dr))) && !g.m.some(([m, mo]) => !mo); let L = null, runs = [];
     g.m.forEach(([m, mo]) => { const e = runs[runs.length - 1]; if (e && e.mo === mo) e.a.push(m); else runs.push({ mo, a: [m] }); });

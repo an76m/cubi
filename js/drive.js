@@ -44,7 +44,7 @@
            - ⚠ 표를 바꾸면 이미 만든 드라이브 이름을 못 읽어요 (개발 중 = 말랑달콤 폴더를 지우고 새로) · 낱말 더하기는 X 다음 남은 글자로
            ===================================================================== */
         const DN_W = [['목록', 'A'], ['받은', 'B'], ['설정', 'C'], ['다이어리', 'D'], ['빈스티커첩', 'E'], ['표지', 'F'], ['문구', 'G'], ['썸네일', 'H'], ['배경지', 'I'], ['검색', 'J'], ['소품', 'K'], ['기록', 'L'], ['바인더재료', 'M'], ['내', 'N'], ['인형돌', 'O'], ['배치', 'P'], ['인형극', 'Q'], ['실물', 'R'], ['스티커첩', 'S'], ['상태', 'T'], ['책상', 'U'], ['페이지', 'V'], ['내정보', 'W'], ['휴지', 'Y'], ['도안', 'Z'],
-            ['휴지통', 'XA'], ['그림', 'XB'], ['장부', 'XC'], ['열림', 'XD'], ['씰', 'XE'], ['조각', 'XF'], ['모조지', 'XG'], ['마테', 'XH'], ['떡메', 'XI'], ['메모지', 'XJ'], ['속지', 'XK'], ['문제', 'XL']];
+            ['휴지통', 'XA'], ['그림', 'XB'], ['장부', 'XC'], ['열림', 'XD'], ['씰', 'XE'], ['조각', 'XF'], ['모조지', 'XG'], ['마테', 'XH'], ['떡메', 'XI'], ['메모지', 'XJ'], ['속지', 'XK'], ['문제', 'XL'], ['임시', 'XM'], ['부품', 'XN'], ['함수', 'XO']];
         const DN_SRC = '0123456789abcdefghijklmnopqrstuvwxyz', DN_DST = 'h9x5qvobtcwpiy6su084drafkm17lz2jegn3';
         const DN_E = {}, DN_D = {}, DN_C = {}; [...DN_SRC].forEach((c, i) => { DN_E[c] = DN_DST[i]; DN_D[DN_DST[i]] = c; }); DN_W.forEach(([w, c]) => { DN_C[c] = w; });
         const DN_WL = DN_W.slice().sort((a, b) => b[0].length - a[0].length);
@@ -577,7 +577,7 @@
         }
         const DESK_START = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && KEY_FILES[w].path === DESK_PATH);   // 🪑 설정 폴더 = 한 번에 찾아요 (배치 · 책상설정 · 내정보)
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
-        const CAFE_MOVED = ['diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
+        const CAFE_MOVED = ['diary_draft_where', 'diary_draft_take', 'diary_draft_done', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best'], CAFE_MOVED);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32
@@ -1513,25 +1513,37 @@
 
         async function postLoginTasks() {
             await recoverPendingBackup();
+            if (window.draftPushAll) setTimeout(() => { if (!(window.ppDirty && ppDirty())) draftPushAll(); }, 9000);   // ☁ 지난번에 못 올린 그림판 임시보관
             if (window.dwSync) setTimeout(() => dwSync(), 3000);              // 📍 이 기기 임시보관 = 설정 칸과 맞추기 (다를 때만 · js/tempsave.js)
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
         }
-        /* 📱 태블릿 그림판 💾 임시보관 = 이 기기에만 (도련 11-14 · 다이어리 임시보관과 같게) : IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 저장 (js/padpaint.js)
-           드라이브에는 임시보관 파일이 없어요 → 앱을 열 때 드라이브를 묻지 않아요 (예전 '도안/작업중-' 찾기는 없앴어요 · 도련 11-17 · 쓸데없는 요청 1번) */
+        /* 📱 그림판 💾 임시보관 = 그리는 동안은 이 기기 (IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 · js/padpaint.js) · 그림판을 닫거나 앱을 내릴 때 바뀐 게 있으면 드라이브에 한 번 (도련 12-27 '요청은 최소로 · 다른 곳에서도 이어서')
+           - 드라이브 = 도안 폴더 '임시-<종류>.json' 하나를 덮어써요 { v, at, obj } · 못 올렸으면 다음에 켤 때 · 다른 기기는 📍 알림 칸 (js/tempsave.js) 으로 알고 이어서 할 때만 받아요 (찾아보는 요청 없음)
+           - 이 기기 칸 = { k, at 고친 때, obj, up 드라이브에 올린 (받은) 모습의 at, fid 파일 번호 } · 도안완성 · 빈 도안 = 파일도 지워요 */
         let ppdbP = null;
         const ppdb = () => (window.dvNoSave && dvNoSave()) ? Promise.resolve(memIdb('mallang-ppdraft')) : ppdbP || (ppdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ppdraft', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));   // 🫧 로그인 없이 = 메모리 (도련 12-02)
         async function ppdTx(mode, fn) { const d = await ppdb(); if (!d) throw new Error('이 기기에 저장할 수 없어요'); return new Promise((ok, no) => { try { const t = d.transaction('d', mode), r = fn(t.objectStore('d')); t.oncomplete = () => ok(r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error('idb')); } catch (e) { no(e); } }); }
         const ppdKey = k => pendWho() + '|' + k;
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
-        window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, size: 0 } : null; };
+        window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, up: r.up || 0, size: 0 } : null; };
         window.draftRead = async k => { const r = await draftRec(k); return r ? r.obj : null; };
-        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const at = Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, draftBlank(obj) ? 0 : at); };   // 📍 다른 기기 알림 칸 (js/tempsave.js)
-        window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); };
+        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const o = await draftRec(k) || {}, at = Math.max(Date.now(), (o.at || 0) + 1), up = o.up || 0; await ppdTx('readwrite', st => st.put({ k, at, obj, up, fid: o.fid || '' }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, draftBlank(obj) ? 0 : at, up); if (document.hidden) draftPushAll(); };   // 📍 다른 기기 알림 칸 [고친 때, 올린 때] (js/tempsave.js)
+        /* done = 도안완성 (다른 기기에 남은 같은 작업도 끝난 것으로 = 📍 끝냄 칸) */
+        window.draftDrop = async (k, done) => { if (window.shopTryOn && shopTryOn()) return; const r = await draftRec(k); await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); if (!r || !r.up) return; if (done && window.dwDone) dwDone(k, r.up);
+            if (r.fid && draftOn() && !(window.dwOthers && dwOthers('pp:' + k).some(o => o.c > r.up))) driveKill(r.fid).catch(e => console.warn('📐 임시보관 파일 지우기', e)); };
+        const draftOn = () => drive.ready && !drive.guest && !drive.local && !drive.wiped && !drive.stopped, draftName = k => `임시-${k}.json`, draftDir = make => getFolder(dirPath(DIRS.design), make);
+        let draftP = Promise.resolve();
+        window.draftPushAll = () => { if (!draftOn() || (window.shopTryOn && shopTryOn())) return Promise.resolve(); return (draftP = draftP.then(async () => {   // ☁ 바뀐 것만 · 종류마다 한 번
+            for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (!r || r.at <= (r.up || 0) || draftBlank(r.obj)) continue; const body = JSON.stringify({ v: 1, at: r.at, obj: r.obj }); let f = null;
+                for (let t = 0; t < 2 && !f; t++) { try { const dir = await draftDir(true), c = r.fid && !t ? { id: r.fid } : await findFile(dir, draftName(k)); f = await driveUpsert(dir, draftName(k), c && c.id, body); } catch (e) { if (t || !(e && e.code === 'gone')) throw e; } }
+                const n = await draftRec(k); if (!n) { await driveKill(f.id); continue; } n.up = r.at; n.fid = f.id; await ppdTx('readwrite', st => st.put(n, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, n.at, n.up); }
+        }).catch(e => console.warn('📐 임시보관 올리기 (다음에 다시)', e))); };
+        window.draftPull = async k => { const dir = await draftDir(false), f = dir && await findFile(dir, draftName(k)); if (!f) return null; const o = JSON.parse(await readFileText(f.id) || 'null'); if (!o || !o.obj) return null; const at = +o.at || Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj: o.obj, up: at, fid: f.id }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, at, at); return o.obj; };   // ✏️ 다른 기기에서 그리던 것 이어서 = 한 번 받아요
         const draftBlank = o => !!o && Array.isArray(o.layers) && !(o.pcs && o.pcs.length) && o.layers.every(L => !L || L.type === 'paper' || L.type === 'fx' || (L.type === 'px' && !L.png) || (L.type === 'vec' && !(L.shapes && L.shapes.length)) || (L.type === 'mo' && !L.mo) || (L.type === 'svg' && !(L.els && L.els.length)) || (L.type === 'css' && !((L.blocks || []).length || (L.kids || []).length)));   // 🫙 종이만 있는 임시보관 = 다른 기기 알림에 안 적어요 (도련 12-23 '아이패드엔 종이만 있는데 피씨에 알림')
-        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
+        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at, r.up || 0]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
 
         /* 드라이브에서 불러온 데이터를 화면에 반영 */
         function applyLoadedData() {
@@ -1918,6 +1930,7 @@
             try { if (!turn) saveData(false); } catch (err) {}      // 편집 중인 글/스티커를 메모리(store)에 반영
             if (!drive.ready || drive.guest || drive.wiped) return;  // 로그인 전 · 게스트면 저장할 곳이 없음 · 🗑 폴더가 지워졌으면 올리지 않음
             holdRun();                                               // ⏸ 미뤄 둔 것도 지금
+            if (window.draftPushAll && !(window.ppDirty && ppDirty())) draftPushAll();   // ☁ 그림판 임시보관 (바뀐 게 있으면 · 그리는 중이면 이 기기에 저장한 뒤 draftWrite 가)
             if (window.dwBeforeOff) { try { dwBeforeOff(); } catch (e) {} }   // 📍 임시보관 시각 (다른 기기 알림 칸 · 바뀌었으면 아래 올리기에 같이)
             if (drive.dirty || drive.uploading) {
                 savePending();                                       // 업로드 전에 먼저 이 기기에 안전하게 보관
