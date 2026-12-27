@@ -66,6 +66,12 @@
                     if (col) out.push(COLB(col)); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)];
                     if (v.sk) sk = Math.max(sk, v.sk); if (v.mode === '∩ 겹친 곳') out.push(...MIX_IN('🔗 겹치기 = 겹친 곳만 남겨요')); return; }
                 if (t === 'set') { if (last) { out.push({ say }); SL(last[0], v, last[1]); } return; }
+                /* ✒️ 점 찍기 + 점선 (도련 12-27 '예시보기는 메뉴 사용법을 가르쳐주는 곳') = 누르면 꺾인 점 · 끌면 둥근 점 · 첫 점을 다시 누르면 닫혀요 · 열린 선은 점 찍기를 다시 누르면 끝 */
+                if (t === 'pen') { const at = q => T().at(q), PEN = ON('[data-cbt="pen"]'); let c0 = 0, d0 = 0;
+                    out.push({ c: SRCB('crv'), say: say || '' }, COLB(v.c, '🎨 선 색'), { v: SHK('w'), val: v.w, say: '선 굵기' }, { c: PEN, say: '✒️ 점 찍기' });
+                    v.L.forEach(([cl, ...L], n) => { L.forEach(([x, y, hx, hy], i) => { const r = hx != null, s2 = r ? (d0++ ? '' : '👆 끌면 = 둥근 점 (끄는 쪽으로 휘어요)') : c0++ ? '' : '👆 누르면 = 꺾인 점'; out.push({ drag: () => [at([x, y]), at(r ? [x + hx, y + hy] : [x, y])], say: s2 }); });
+                        if (cl) out.push({ drag: () => [at(L[0]), at(L[0])], say: n ? '' : '⭕ 첫 점을 다시 누르면 닫혀요' }); else out.push({ c: PEN, say: '✒️ 점 찍기를 다시 누르면 = 선 끝' });
+                        out.push({ c: ON('[data-vd="1"]'), say: n ? '' : '🧵 점선 = 바느질' }); }); last = null; return; }
                 if (t === 'crv') { out.push({ c: SRCB('crv'), say: say || '' }, COLB(v.c, '🎨 선 색'), { v: SHK('w'), val: v.w, say: '선 굵기' }, { c: ON('[data-cbt="curve"]'), say: '〰 곡선 도구 = 손으로 쓱 그으면 매끈한 곡선' }, { drag: v.pts, say: '👆 종이 위에 그어요' }); last = null; return; }   // 〰 곡선 블록 (옛 베지어 예시 = 곡선 도구로)
                 if (t === 'grad') { const GD = (id, q, s2) => ({ drag: () => T() ? [T().gh(id), T().at(q)] : [[.5, .5], [.5, .5]], say: s2 || '' });
                     out.push({ c: SHT('kgrad'), say: '🌈 꾸미기 · 그라데이션' }, { c: ON(`[data-shgk="${v.k || 'lin'}"]`), say: v.k === 'rad' ? '◎ 원형' : v.k === 'free' ? '✦ 자유 점 = 색 점마다 그 색' : '↕ 선형 = 모양 색 → 끝 색' });
@@ -81,14 +87,6 @@
                 if (t === 'cols') { v.forEach((c, n) => { if (n >= 2) out.push({ c: ON('[data-pcadd]'), say: n === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: ON(`[data-pslot="${n}"]`), say: n ? '' : '🎨 색 차례 = 칸을 고르고 색' }, COLB(c)); }); return; }
                 out.push({ c: SHT(t), say: say || '' }); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)]; });
             soft(); });
-        /* 🧵 바느질 선 (도련 12-27) = 길을 따라 한 땀씩 (땀 11 · 사이 8 안팎 · 닫힌 길은 딱 나눠떨어지게) */
-        if (R.sew) { const Q = R.sew, U = () => Math.min(W(), H()) / 300, F = ([x, y]) => [.5 + x * U() / W(), .5 + y * U() / H()];
-            out.push({ c: M('px'), say: '🖌️ 이제 그림 = 펜으로 바느질해요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('brush'), say: '' }, { c: `#ppOpt [data-b="round"]`, say: '🖊 둥근 펜' }, { v: '#ppOpt input[data-k="size"]', val: () => Math.round(Q.size * U() / 2.4), say: '굵기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' }, { v: '#ppOpt input[data-k="stab"]', val: 0, say: '' }, { v: '#ppColIn', val: Q.c, say: '🎨 까만 실' });
-            Q.L.forEach(([cl, ...n], li) => { const p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]); if (cl) p.push(p[0]);
-                const d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-                const len = d[d.length - 1], at = s => { let i = 1; while (i < d.length - 1 && d[i] < s) i++; const t = (s - d[i - 1]) / (d[i] - d[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; };
-                const N = Math.max(3, Math.round((len + (cl ? 0 : 8)) / 19)), w = (len + (cl ? 0 : 8)) / N;
-                for (let k = 0; k < N; k++) out.push({ q: 1, say: k ? undefined : li ? '' : '👆 가장자리 안쪽을 따라 한 땀씩', drag: () => [0, 1, 2, 3, 4, 3, 2, 1, 0].map(i => F(at(k * w + i / 4 * (w - 8)))) }); }); }
         /* 👾 도트 그림 (도련 12-27) = 색마다 · 가로로 이어진 칸은 한 번에 */
         if (R.dots) { const Q = R.dots, z = () => Math.max(2, Math.round(W() / Q.n / 2) * 2);
             out.push({ c: M('px'), say: '🖌️ 이제 그림 = 도트로 한 칸씩 칠해요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('dot'), say: '👾 도트' }, { v: '#ppOpt input[data-k="size"]', val: z, say: '칸 크기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' }, { v: '#ppOpt input[data-k="stab"]', val: 0, say: '떨림 보정 없이 = 칸에 딱' });
@@ -307,7 +305,7 @@
     function tourOk(x) {   /* 지금 부품으로 못 따라 하는 예시 = 목록에서 빼요 (부품 이름이 바뀌면 여기서 걸러져요) */
         try { const R = x.R; if (!R) return true;
             if (x.g === 'flt') { const D = window.StackFx && StackFx.D; return !!D && (R.rows || []).every(W => W.st.every(q => { const d = D[q[0]]; return d && Object.keys(q[1] || {}).every(k => k === '_du' || (d.ps || []).some(p => p[0] === k)); })); }
-            const P = window.ShapeKit && ShapeKit.P, SP = ['new', 'src', 'use', 'cols', 'grad', 'look', 'set', 'crv']; return !!P && Object.values(R).filter(Array.isArray).every(a => a.every(q => !Array.isArray(q) || typeof q[0] !== 'string' || SP.includes(q[0]) || P[q[0]])); } catch (e) { return false; } }
+            const P = window.ShapeKit && ShapeKit.P, SP = ['new', 'src', 'use', 'cols', 'grad', 'look', 'set', 'crv', 'pen']; return !!P && Object.values(R).filter(Array.isArray).every(a => a.every(q => !Array.isArray(q) || typeof q[0] !== 'string' || SP.includes(q[0]) || P[q[0]])); } catch (e) { return false; } }
     function open() {
         { const cur = nowKind(), GO = ['gshp', 'flt'].filter(g => (window.ppSlots || []).includes(g)), L = TOUR.filter(x => GO.includes(x.g) && tourOk(x)).sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g));
             PaperView.tourPick({ id: 'ptPick', sub: `지금 스티커 = <b>${KN[cur] || ''}</b>`,
