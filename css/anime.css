@@ -361,11 +361,14 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .abx-tag { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 10px 0 0; }   /* 🏷️ 라벨 · 몇 장 · 빼기 = 책 아래 가운데 (도련 11-22) */
 .abx-tag .ab-lbdesk { flex: 0 1 200px; background: #fffdf6; border-color: var(--ol); }   /* 🏷️ 라벨 = 똑바로 (도련 11-22 · css/style.css .ab-lbdesk 도) */
 .abx-cnt { flex: none; padding: 3px 9px; border-radius: 999px; background: #fffaf2; color: #8a5a6e; font-size: 11.5px; font-weight: 700; }
-.abx-pg { position: relative; box-sizing: border-box; height: var(--ph, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.2%; padding: 6% 5% 9%; border: 1.6px solid var(--ol); border-radius: 6px; background: var(--pk-paper, #fffefb); }
+.abx-pg { position: relative; box-sizing: border-box; height: var(--ph, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.2%; padding: 6% 6% 9%; border: 0; border-radius: 3px; background: var(--pk-paper, #fffefb); }
+.bk-slot[data-slot=l] .abx-pg, .bk-book.one.even .abx-pg { padding-left: 4%; padding-right: 8%; } .bk-slot[data-slot=r] .abx-pg, .bk-book.one.odd .abx-pg { padding-left: 8%; padding-right: 4%; }   /* 포켓이 링에 안 닿게 */
+.bk:not(.bk-loose) .bk-slot :is(.abx-pg, .abf-rl, .bnd-pg:not(.end, .bnd-pg0)) { box-shadow: 0 0 0 1px #fffaf0, 0 0 0 2px #dfd0ba, 0 0 0 3px #f8efe1 !important; }   /* 겹친 속종이 */
 .abx-pg.end { background: #fbf6ef; background-image: repeating-linear-gradient(0deg, transparent 0 22px, #f1e6d8 22px 23px); }
-.abx-pg .ab-pk { position: relative; min-height: 0; padding: 12% 7% 7%; border: 1.6px solid var(--pk-ln, #9cbfd8); border-radius: 4px; background: var(--pk-bg, #eaf4fb); color: var(--pk-tx, #7d9db6); font-size: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.abx-pg .ab-pk::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7%; background: var(--pk-top, #d4e7f5); border-bottom: 1.4px solid var(--pk-ln, #9cbfd8); pointer-events: none; }   /* 포켓 입구 */
-.abx-pg .ab-pk::after { content: ''; position: absolute; right: 10%; top: 16%; width: 6px; height: 30%; border-radius: 3px; background: var(--pk-gl, rgba(255,255,255,.75)); transform: rotate(14deg); pointer-events: none; z-index: 2; }   /* 비닐 반짝 */
+.abx-pg .ab-pk { position: relative; min-height: 0; padding: 12% 7% 7%; border: 1px solid var(--pk-ln, #9cbfd8); border-radius: 4px; background: linear-gradient(135deg, #ffffff26, #ffffffb3 50%, #ffffff1a), var(--pk-bg, #eaf4fb); box-shadow: 1px 2px 3px #6d8ba045; color: var(--pk-tx, #7d9db6); font-size: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }   /* 비닐 포켓 (도련 12-28 시안 95) */
+.abx-pg .ab-pk::before, .abx-pg .ab-pk::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.abx-pg .ab-pk::before { background: linear-gradient(var(--pk-top, #d4e7f5) 5.7%, var(--pk-ln, #9cbfd8) 5.9%); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170V0H0Z' opacity='.5'/%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='4.5' stroke-dasharray='1.2 2.4' opacity='.3'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1' opacity='.45'/%3E%3Cpath d='M0 17Q85 44 170 17V15H109C100 15 100 29 85 29C70 29 70 15 61 15H0Z' opacity='.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170V0H0Z' opacity='.5'/%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='4.5' stroke-dasharray='1.2 2.4' opacity='.3'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1' opacity='.45'/%3E%3Cpath d='M0 17Q85 44 170 17V15H109C100 15 100 29 85 29C70 29 70 15 61 15H0Z' opacity='.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* 입구 (엄지 홈) · 눌러 붙인 가장자리 */
+.abx-pg .ab-pk::after { background: var(--pk-gl, rgba(255,255,255,.75)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg opacity='.5'%3E%3Cpath d='M9 150L105 22H146L9 222Z' fill='url(%23a)'/%3E%3Cpath d='M58 234L161 102V122L80 234Z' fill='%23fff' opacity='.5'/%3E%3C/g%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.6' opacity='.8' transform='translate(2 -2)'/%3E%3Cpath d='M0 13.6H61C70 13.6 70 27.6 85 27.6C100 27.6 100 13.6 109 13.6H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M150 40Q157 76 148 124' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M16 219Q40 228 70 225' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg opacity='.5'%3E%3Cpath d='M9 150L105 22H146L9 222Z' fill='url(%23a)'/%3E%3Cpath d='M58 234L161 102V122L80 234Z' fill='%23fff' opacity='.5'/%3E%3C/g%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.6' opacity='.8' transform='translate(2 -2)'/%3E%3Cpath d='M0 13.6H61C70 13.6 70 27.6 85 27.6C100 27.6 100 13.6 109 13.6H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M150 40Q157 76 148 124' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M16 219Q40 228 70 225' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* 비닐에 비친 빛 (꽂은 종이 위) */
 .abx-pg .ab-pk.full { background: var(--pk-bg, #eaf4fb); border-color: var(--pk-ln, #9cbfd8); }   /* 🎨 포켓 색 = 상품 '속지모양' (js/basket.js abInVars · 도련 12-10) */
 .abx-pg .ab-pk.ab-over { border: 2px dashed #ff6b88; background: #ffeef3; }
 .abx-no { position: absolute; bottom: 2.4%; left: 50%; translate: -50% 0; font-size: 11px; color: #b49aa8; font-weight: 700; pointer-events: none; }
@@ -398,14 +401,24 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-x:active { transform: scale(.88); }
 .bk-stage { position: relative; touch-action: pan-y; }
 /* 책 몸 (스티커 정리 바인더 모습 그대로) */
-.bk-book { position: relative; padding: 14px; box-sizing: border-box; border: 2px solid var(--ol); border-radius: 18px; background: var(--c1); }
-.bk-book.two { background-image: linear-gradient(90deg, transparent calc(50% - 22px), var(--c2) calc(50% - 22px) calc(50% + 22px), transparent calc(50% + 22px)); }
+/* 📖 펼친 책 = 진짜 천 표지 (도련 12-28 시안 95 · 96 가 · 너비 · 자리는 예전 그대로) : 표지 그림을 양쪽에 한 장씩 (::after 오른쪽 · ::before = 뒤집은 왼쪽) · 가운데 묶음 44px = 같은 색 천 · 선 대신 빛과 그늘 */
+.bk-book { --bo: color-mix(in srgb, var(--c2) 60%, #5a3a4a); position: relative; isolation: isolate; padding: 14px; box-sizing: border-box; border: 2px solid transparent; border-radius: 14px; }
+.bk-book:not(.shut) { background: var(--c1) border-box; box-shadow: 0 3px 0 color-mix(in srgb, var(--c1) 62%, var(--bo)), 1px 6px 4px #4a2c1455, 0 14px 22px #5a321f3d, 0 26px 42px #5a321f24; }
+.bk-book:not(.shut)::before, .bk-book:not(.shut)::after { content: ''; position: absolute; z-index: -1; top: -2px; bottom: -2px; pointer-events: none; }
+.bk-book.two::after, .bk-book.two::before { left: 50%; right: -2px; border-radius: 0 14px 14px 0; box-shadow: inset 0 1.4px 1.2px #ffffffb3, inset -1.4px 0 1.2px #ffffff80, inset 0 -1.6px 1.6px color-mix(in srgb, var(--bo) 34%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--bo) 24%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bo) 18%, transparent);
+    background: var(--bcl, none) 0 0 / 22px 4px repeat-y, linear-gradient(var(--c2), var(--c2)) 0 0 / 22px 100% no-repeat, var(--abf, none); }
+.bk-book.two::before { left: -2px; right: 50%; scale: -1 1; }
 .bk-book.one { --rx: 0px; } .bk-book.one:has(> .bk-spine.at > svg) { --rx: calc(4.5 * var(--mmk, 0) * 1px); }   /* 🔗 6공 링만 = 링 반대쪽 끝(안 보이는 쪽 구멍 자리)이 둘레 안에 들어오게 */
-.bk-book.one.even { padding-right: calc(64px + var(--rx)); background-image: linear-gradient(90deg, transparent calc(100% - 64px - var(--rx)), var(--c2) calc(100% - 64px - var(--rx)) calc(100% - 20px - var(--rx)), transparent calc(100% - 20px - var(--rx))); }
-.bk-book.one.odd { padding-left: calc(64px + var(--rx)); background-image: linear-gradient(90deg, transparent calc(20px + var(--rx)), var(--c2) calc(20px + var(--rx)) calc(64px + var(--rx)), transparent calc(64px + var(--rx))); }   /* 한 쪽 = 쪽 바로 옆 44px 묶음 (두 쪽 사이 틈과 같은 폭 · 링 가운데 = 쪽 끝에서 22px · 도련 11-28 링 · 구멍 맞추기) */
+.bk-book.one.even { padding-right: calc(64px + var(--rx)); }
+.bk-book.one.odd { padding-left: calc(64px + var(--rx)); }   /* 한 쪽 = 쪽 바로 옆 44px 묶음 (두 쪽 사이 틈과 같은 폭 · 링 가운데 = 쪽 끝에서 22px · 도련 11-28 링 · 구멍 맞추기) */
+.bk-book.one::before { display: none; }
+.bk-book.one::after { --bx: calc(22px + var(--rx)); left: -2px; right: -2px; border-radius: 14px; box-shadow: inset 0 1.4px 1.2px #ffffffb3, inset -1.4px 0 1.2px #ffffff80, inset 0 -1.6px 1.6px color-mix(in srgb, var(--bo) 34%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--bo) 24%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bo) 18%, transparent);
+    background: var(--bcl, none) var(--bx) 0 / 44px 4px repeat-y, linear-gradient(var(--c2), var(--c2)) var(--bx) 0 / 44px 100% no-repeat, var(--abf, none); }
+.bk-book.one.even::after { scale: -1 1; }
+.bk-mt { --bcl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' width='4' height='4'%3E%3Cpath d='M0 1H2M2 3H4' stroke='%23fff' stroke-width='1' opacity='.3'/%3E%3Cpath d='M1 2V4M3 0V2' stroke='%234a2a3a' stroke-width='.8' opacity='.13'/%3E%3C/svg%3E"); }   /* 📒 스티커바인더 · 🤍 이형지북 = 묶음도 천 (다이어리 상품 가운데는 예전 그대로 · 도련 12-28) */
 .bk-loose { --hole-c: #f8e4ec; }   /* 📄 샵 내지 펼쳐보기 = 종이만 (도련 11-28 '샵에서 본 모습 = 다꾸할 때 모습') : 표지 둘레 · 책등 없음 · 구멍 = 뒤 바탕이 비쳐요 (바인더에 끼우면 표지 색) */
-.bk-loose .bk-book { border-color: transparent; background: none !important; }
-.bk-book.shut { padding: 16px 16px 16px 22px; border: 0; background: none; }   /* 📐 덮인 책 = 펼친 책의 오른쪽 반 그대로 (쪽 + 둘레 14 + 테두리 2 · 왼쪽 = 묶음 반 22 · 도련 11-26 '규격이 달라지는 느낌' 없게) */
+.bk-loose .bk-book { background: none !important; box-shadow: none !important; } .bk-loose .bk-book::before, .bk-loose .bk-book::after { display: none; }
+.bk-book.shut { padding: 16px 16px 16px 22px; border: 0; }   /* 📐 덮인 책 = 펼친 책의 오른쪽 반 그대로 (쪽 + 둘레 14 + 테두리 2 · 왼쪽 = 묶음 반 22 · 도련 11-26 '규격이 달라지는 느낌' 없게) */
 .bk-book.shut > .bk-slot > .bk-cover { position: absolute; inset: -16px -16px -16px -22px; width: auto !important; height: auto !important; }   /* 표지 = 쪽보다 둘레만큼 커요 */
 /* 🌀 덮인 책 묶음 (도련 11-26 '보통 바인더 모습 · 그 모습 그대로 열려야') : 표지 왼쪽 가장자리 구멍에 고리가 감겨 있어요 · 자리 = 펼친 링 · 스프링과 같아요 (같은 spine 틀) */
 .bk-spine.bk-cvsp { left: 0; top: 22px; bottom: 22px; z-index: 4; }
@@ -418,9 +431,10 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-cvsp.ring b { width: 46px; background: none; }   /* 🔗 접힌 링 = 정면 알약 (펼친 링과 같은 색 · 작게 · 끝이 표지 구멍에 반쯤 덮여요 · 도련 11-28 시안6) */
 .bk-cvsp.ring b::before { left: 14px; top: 50%; width: 25px; height: 6px; translate: 0 -50%; border: 1.4px solid #8a789e !important; border-radius: 3px; background: #eeeaf6; z-index: 2; }
 .bk-cvsp.ring b::after { left: 33px; top: 50%; width: 8px; height: 8px; translate: 0 -50%; border: 0 !important; border-radius: 50%; box-sizing: border-box; background: #4a3a52; border: 1.5px solid #f3e8ee; z-index: 3; clip-path: inset(0 0 0 45%); }   /* 구멍 = 단색 + 밝은 테 (셀 애니) */
+.bk-mt .bk-cvsp.ring b::before { border: 0 !important; background: linear-gradient(#a9abb9, #f6f7fb 28%, #ffffff 40%, #cfd1dc 62%, #787889); }
 .bk-cvsp.spring b { height: 11px; background: none; }
-.bk-cvsp.spring b::before { left: 0; top: 0; width: 32px; height: 11px; translate: none; border: 1.6px solid #8a789e; border-radius: 6px; background: #eeeaf6; }   /* 🌀 스프링 = 펼친 스프링과 같은 알약 */
-.bk-cvsp.spring b::after { left: 25px; top: 2.5px; width: 6px; height: 6px; translate: none; border: 0; background: #8a789e; }
+.bk-cvsp.spring b::before { left: 0; top: 0; width: 32px; height: 11px; translate: none; border: 0; border-radius: 6px; background: linear-gradient(#a9abb9, #f6f7fb 28%, #ffffff 40%, #cfd1dc 62%, #787889) 0 0 / 100% 4px no-repeat, linear-gradient(#a9abb9, #f6f7fb 28%, #ffffff 40%, #cfd1dc 62%, #787889) 0 100% / 100% 4px no-repeat; }   /* 🌀 스프링 = 펼친 스프링과 같은 알약 */
+.bk-cvsp.spring b::after { left: 25px; top: 2.5px; width: 7px; height: 7px; translate: none; border: 0; border-radius: 2px; background: #4d3f63; }
 .bk-cvsp span { flex: 1; visibility: hidden; }
 .bk-book.shut > .bk-slot > .bk-cover { box-shadow: inset 30px 0 0 rgba(0, 0, 0, .04); }   /* 구멍 줄 (살짝) */
 .bk-slot > .bk-cur.cv { inset: -16px -16px -16px -22px; width: auto !important; height: auto !important; }   /* 📕 넘어가는 표지 = 덮인 표지와 같은 크기 (js/book.js start · cover) */   /* 🗂️ 덮인 바인더 = 왼쪽 끝에 링 반쯤 걸쳐요 (펼친 링과 같은 높이 · 도련 11-26 '표지일 때부터 바인더') */
@@ -439,11 +453,14 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-spine.at > svg { width: calc(var(--rw) * 1.2); height: auto; aspect-ratio: 120 / 34; top: calc(var(--y) * var(--mmk) * 1px - 8px - var(--rw) * .28); translate: -50% 0; }   /* 링 그림 = 120 × 34 · 끝 점 (10, 28) · (110, 28) = 구멍 가운데 · 묶음 상자는 종이보다 8px 아래(둘레 14 · 묶음 22)에서 시작 */
 .bk-spine.at > i { top: calc(var(--y) * var(--mmk) * 1px - 6px); translate: -50% -50%; }
 .bk-spine.at > span { top: calc(var(--y1) * var(--mmk) * 1px - 4px); height: max(0px, calc((var(--y2) - var(--y1)) * var(--mmk) * 1px - 22px)); translate: -50% 0; }   /* 링 기둥 = 두 묶음 사이 */
+.bk-mt .bk-spine svg { overflow: visible; }
+.bk-mt .bk-spine > span:not([class]) { width: 20px; box-sizing: border-box; border: 0; border-radius: 10px; background: radial-gradient(circle at 46% 8px, #fff 0 1.6px, #d9dbe5 2px 4.6px, #8d8e9d 5px 5.8px, #8d8e9d00 6.4px), radial-gradient(circle at 46% calc(100% - 8px), #fff 0 1.6px, #d9dbe5 2px 4.6px, #8d8e9d 5px 5.8px, #8d8e9d00 6.4px), linear-gradient(90deg, #8b8c9b, #d4d6e0 16%, #fdfdff 34%, #c4c6d2 60%, #9a9cab 86%, #747585); box-shadow: inset 0 0 0 1px #ffffff99; }   /* 링이 달린 쇠판 = 첫 링 위부터 끝 링 아래까지 (링 뒤) */
+.bk-mt .bk-spine.at > span { top: calc(var(--y1) * var(--mmk) * 1px - 46px); height: calc((var(--y2) - var(--y1)) * var(--mmk) * 1px + 70px); }
 .bk-cvsp.at > b { position: absolute; left: 50%; top: calc(var(--y) * var(--mmk) * 1px - 6px); translate: -50% -50%; }   /* 덮인 표지 고리 = 예전 가운데 맞춤 그대로 */
 .bk-slot > .bk-hole { position: absolute; width: calc(var(--pw) * .024) !important; height: auto !important; aspect-ratio: 1; top: calc(var(--y) * var(--mmk) * 1px); translate: -50% -50%; border-radius: 50%; box-sizing: border-box; background: var(--hole-c, color-mix(in srgb, var(--c1) 55%, #fff)); box-shadow: inset 0 calc(var(--pw) * .0035) 0 rgba(60, 35, 50, .3), 0 0 0 calc(var(--pw) * .002) rgba(160, 120, 135, .35); pointer-events: none; z-index: 2; }   /* 🕳️ 6공 종이 구멍 (js/book.js holes) */
 .bk-slot > .bk-hole.l { left: calc(100% - 4.5 * var(--mmk) * 1px); } .bk-slot > .bk-hole.r { left: calc(4.5 * var(--mmk) * 1px); }
 .bk-rl .bk-spine { gap: 0; justify-content: space-between; }
-.bk-rl .bk-spine i { display: block; width: 52px; height: 11px; border: 1.6px solid #8a789e; border-radius: 6px; background: #eeeaf6; }
+.bk-rl .bk-spine i { display: block; width: 64px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 18'%3E%3Crect x='1' y='6' width='9' height='11' rx='2' fill='%234d3f63'/%3E%3Cpath d='M1.5 17.4h8' stroke='%23fff' stroke-width='1'/%3E%3Crect x='54' y='6' width='9' height='11' rx='2' fill='%234d3f63'/%3E%3Cpath d='M54.5 17.4h8' stroke='%23fff' stroke-width='1'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M6 8.5C10 -0.5 54 -0.5 58 8.5' stroke='%23777888' stroke-width='3'/%3E%3Cpath d='M6 8.4C10 -0.6 54 -0.6 58 8.4' stroke='%23c3c5d1' stroke-width='2.3'/%3E%3Cpath d='M6 8.0C10 -1.0 54 -1.0 58 8.0' stroke='%23ffffff' stroke-width='1'/%3E%3Cpath d='M6 13.5C10 4.5 54 4.5 58 13.5' stroke='%23777888' stroke-width='3'/%3E%3Cpath d='M6 13.4C10 4.4 54 4.4 58 13.4' stroke='%23c3c5d1' stroke-width='2.3'/%3E%3Cpath d='M6 13.0C10 4.0 54 4.0 58 13.0' stroke='%23ffffff' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* 🌀 쇠줄 두 가닥 스프링 */
 /* 📕 표지 (덮인 책 · 왼쪽 = 묶음) */
 .bk-cover { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px solid var(--ol); border-radius: 6px 18px 18px 6px;
     background: linear-gradient(90deg, var(--c2) 0 22px, transparent 22px), var(--abf, none), var(--c1);   /* 📁 겉 = 그 상품 표지.svg (도련 11-18 · 표지 한 칸 크기 · 이어 깔기까지 = background 한 줄 · 11-27 고침 : background-image 라 그림이 안 나왔어요) */ color: #6b4a5a; text-align: center; }
@@ -456,7 +473,7 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-under { z-index: 0; } .bk-cur { z-index: 1; }   /* 넘어가는 쪽이 아래 쪽 (포켓 반짝임 …) 보다 늘 위 */
 .bk.cvturn .bk-book > .bk-spine { visibility: hidden; }   /* 🔗 표지 넘기는 동안 = 펼친 링 대신 덮인 고리 (js/book.js start) */
 .bk-under > *, .bk-cur > * { width: 100% !important; height: 100% !important; box-sizing: border-box; }
-.bk-flap { position: absolute; z-index: 6; display: none; box-sizing: border-box; pointer-events: none; border: 1.6px solid var(--ol); }
+.bk-flap { position: absolute; z-index: 6; display: none; box-sizing: border-box; pointer-events: none; border: 1px solid #a8908c66; }
 .bk-flap.dir-next { border-radius: 18px 0 0 18px; filter: drop-shadow(-6px 0 8px rgba(0,0,0,.24)); background: var(--curl-shade-next), #fffefb; }
 .bk-flap.dir-prev { border-radius: 0 18px 18px 0; filter: drop-shadow(6px 0 8px rgba(0,0,0,.24)); background: var(--curl-shade-prev), #fffefb; }
 .bk-flap.cover { background: var(--curl-shade-next), linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)), var(--c1); }
@@ -464,15 +481,15 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-ush.dir-next { background: linear-gradient(to right, rgba(0,0,0,.3), rgba(0,0,0,0)); }
 .bk-ush.dir-prev { background: linear-gradient(to left, rgba(0,0,0,.3), rgba(0,0,0,0)); }
 /* 쪽 안 (포켓 · 이형지) */
-.bk .abx-pg .ab-pk .bk-sh { width: 100% !important; max-width: 100%; max-height: 100%; box-sizing: border-box; padding: 6%; border: 1.4px solid var(--ol) !important; box-shadow: none !important; background: #fff !important; border-radius: 8px; cursor: pointer; }
-.bk .ab-rel.abf-rl { position: relative; margin: 0; border: 1.6px solid var(--ol); border-radius: 4px; outline: 0; overflow: hidden;
-    background-color: var(--rl-paper, #fdfcff); background-image: repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
+.bk .abx-pg .ab-pk .bk-sh { width: 100% !important; max-width: 100%; max-height: 100%; box-sizing: border-box; padding: 6%; border: 0 !important; box-shadow: 1px 2px 3px #6b5a6a4d !important; background: #fff !important; border-radius: 4px; cursor: pointer; }
+.bk .ab-rel.abf-rl { position: relative; margin: 0; border: 0; border-radius: 3px; outline: 0; overflow: hidden;
+    background-color: var(--rl-paper, #fdfcff); background-image: linear-gradient(125deg, #ffffff00 8%, #ffffffd9 20%, #ffffff00 31%, #ffffff00 52%, #ffffffe6 66%, #ffffff00 76%), linear-gradient(118deg, #b9a8d62e, #ffffff00 24%, #b9a8d626 44%, #ffffff00 62%, #b9a8d633 82%, #ffffff00), repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
 .bk .ab-rel.abf-rl .ab-it { width: calc(var(--ph) * .104); height: calc(var(--ph) * .104); }
 .bk .ab-rel.abf-rl .ab-it[style*="--iw"] { width: calc(var(--iw) / var(--stk-mm) * var(--mmk) * 1px); height: calc(var(--ih) / var(--stk-mm) * var(--mmk) * 1px); }   /* 📏 🤍 붙인 스티커 = 실제 크기 (그림 px ÷ STK_MM × 화면 1mm · js/book.js --mmk · 도련 11-16) */
 .bk .ab-rel.abf-rl .ab-relhint { color: #b4a6c4; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
 
 /* 🤍 스프링 이형지북 (왼쪽 스프링 · 반짝이는 이형지 · 뒤로 겹친 종이) */
-    background-color: var(--rl-paper, #fdfcff); background-image: repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
+    background-color: var(--rl-paper, #fdfcff); background-image: linear-gradient(125deg, #ffffff00 8%, #ffffffd9 20%, #ffffff00 31%, #ffffff00 52%, #ffffffe6 66%, #ffffff00 76%), linear-gradient(118deg, #b9a8d62e, #ffffff00 24%, #b9a8d626 44%, #ffffff00 62%, #b9a8d633 82%, #ffffff00), repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
 .abs-book .ab-rel.srt.ab-over, .abs-book .ab-rel.srt.ready { outline: 2px dashed #ff6b88; outline-offset: -6px; }   /* 🤍 여기에 놓여요 */
 .abs-basket.ab-over { outline: 3px dashed #ff6b88; outline-offset: 4px; border-radius: 16px; } .abx-mat.ab-over { outline: 3px dashed #fff; outline-offset: -8px; }   /* 📒 꽂은 종이 → 바구니 · 🤍 이형지북 스티커 → 매트 (여기에 놓여요) */
 .abx-pg .ab-pk.full { cursor: grab; } .ab-pk.ab-lifted .bk-sh { opacity: .35; }
@@ -689,11 +706,14 @@ html.an .inner-page, html.an .cover-page, html.an .dk-fold-f, html.an .bk-dy {
   --dyv-img: var(--dy-face, none);   /* 📁 그 상품의 표지.svg (js/dyyear.js dyyColorPaint · 도련 11-18 · 앱에 표지 무늬 코드 없음 · 없으면 색만) */
 }
 /* 표지 (펼친 모습 둘레) */
-html.an .inner-page .dy-cov { inset: -8cqw -8.2cqw -8.6cqw -8.2cqw !important; border-radius: 7.5cqw !important; background: var(--dyv-img), var(--dyv) !important; box-shadow: 0 0 0 3.5px var(--dyv-ol), 8px 9px 0 0 var(--dyv-sh) !important; }
+/* 📖 펼친 둘레 = 진짜 천 표지 (도련 12-28 시안 96 가 · 너비는 예전 그대로) : 표지.svg 를 양쪽에 한 장씩 (왼쪽 = 뒤집은 뒤표지) · 진한 테두리 선 대신 빛 · 그늘 · 아래 두께 · 부드러운 그림자 */
+html.an .inner-page .dy-cov { inset: calc(-8cqw - 3.5px) calc(-8.2cqw - 3.5px) calc(-8.6cqw - 3.5px) !important; border-radius: 3.4cqw !important; background: var(--dyv) !important; box-shadow: 0 3px 0 color-mix(in srgb, var(--dyv) 62%, var(--dyv-ol)), 1px 6px 4px #4a2c1455, 0 14px 22px #5a321f3d, 0 26px 42px #5a321f24 !important; }
+html.an .inner-page .dy-cov::before, html.an .inner-page .dy-cov::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; left: 50%; border-radius: 0 3.4cqw 3.4cqw 0; background: var(--dy-face1, none); box-shadow: inset 0 1.4px 1.2px #ffffffb3, inset -1.4px 0 1.2px #ffffff80, inset 0 -1.6px 1.6px color-mix(in srgb, var(--dyv-ol) 34%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--dyv-ol) 24%, transparent), inset 0 1px 0 color-mix(in srgb, var(--dyv-ol) 18%, transparent); }
+html.an .inner-page .dy-cov::before { left: 0; right: 50%; scale: -1 1; }
 /* 종이 = 둥근 모서리 + 선 한 줄 (양옆 · 아래) · 속지 무늬를 고르지 않았으면 줄 없는 빈 종이 */
 html.an .inner-page .canvas-area { --pg2: color-mix(in srgb, var(--page-bg), var(--dyv) 26%); --pg3: color-mix(in srgb, var(--page-bg), var(--dyv) 44%);
-  border-radius: 4cqw !important;
-  box-shadow: 0 0 0 2px var(--dyv-ol) !important; }   /* 선 한 줄 (겹친 종이 선 없음 · 도련 10-30) */
+  border-radius: 1.4cqw !important;
+  box-shadow: 0 0 0 1px #fffaf0, 0 0 0 2px #dfd0ba, 0 0 0 3px #f8efe1, 0 0 0 4px #d3c1a7, 1px 2px 5px 3px color-mix(in srgb, var(--dyv-ol) 42%, transparent) !important; }   /* 겹친 속종이 (도련 12-28 시안 96) */
 html.an .inner-page .canvas-area { background: var(--page-bg) !important; }
 /* 가운데 책등 */
 html.an .dy-gap { top: -1.2cqw !important; bottom: -1.2cqw !important; width: var(--gap) !important; margin-left: calc(var(--gh) * -1) !important; background: var(--dyv-sp) !important; box-shadow: inset 2px 0 0 var(--dyv-ol), inset -2px 0 0 var(--dyv-ol) !important; }
@@ -857,10 +877,9 @@ html.an .pc-held, html.an .pc-held.carry, html.an .pc-held.laid { filter: none !
 /* ═══ 📓 날짜형 노트 = 진짜 얇은 노트처럼 (도련 11-04 · 실물 사진 : 펼치면 표지는 거의 안 보이고 종이가 꽉 차요) ═══
    표지 = 종이 둘레로 아주 조금만 (땡땡이 없음) · 그 안쪽 양옆 = 겹친 종이 단면 줄 · 종이 모서리는 거의 각지게 · 가운데 = 접힌 곳 그늘 + 선 한 줄 (실 없음)
    닫은 겉표지(#diaryBook[data-dy="thin"]) = 같은 색 단색 + 아주 얇은 책등 (js/skins.js dyDeco 가 data-dy 를 붙여요) */
-html.an .inner-page[data-dy="thin"] .dy-cov { inset: -1.5cqw -2.6cqw -2cqw -2.6cqw !important; border-radius: 2.4cqw !important; background: var(--dyv-img), var(--dyv) !important; box-shadow: 0 0 0 2.5px var(--dyv-ol), 5px 6px 0 0 var(--dyv-sh) !important; }
-html.an .inner-page[data-dy="thin"] .dy-cov::before { content: ''; position: absolute; inset: .7cqw .6cqw 1.1cqw; border-radius: 1.8cqw; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--dyv-ol) 55%, transparent);
-  background: repeating-linear-gradient(90deg, var(--page-bg, #fff) 0 .42cqw, color-mix(in srgb, var(--dyv-ol) 32%, var(--page-bg, #fff)) .42cqw .56cqw) left / 2.2cqw 100% no-repeat, repeating-linear-gradient(270deg, var(--page-bg, #fff) 0 .42cqw, color-mix(in srgb, var(--dyv-ol) 32%, var(--page-bg, #fff)) .42cqw .56cqw) right / 2.2cqw 100% no-repeat, var(--page-bg, #fff); }   /* 겹친 종이 단면 (양옆) */
-html.an .inner-page[data-dy="thin"] .canvas-area { border-radius: 1.2cqw !important; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--dyv-ol) 70%, transparent) !important; }
+html.an .inner-page[data-dy="thin"] .dy-cov { inset: calc(-1.5cqw - 2.5px) calc(-2.6cqw - 2.5px) calc(-2cqw - 2.5px) !important; border-radius: 2.4cqw !important; }
+html.an .inner-page[data-dy="thin"] .dy-cov::before, html.an .inner-page[data-dy="thin"] .dy-cov::after { border-radius: 0 2.4cqw 2.4cqw 0; }
+html.an .inner-page[data-dy="thin"] .canvas-area { border-radius: 1cqw !important; }
 html.an .inner-page[data-dy="thin"] .dy-fold { width: 14cqw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--dyv-ol) 7%, transparent) 30%, color-mix(in srgb, var(--dyv-ol) 18%, transparent) calc(50% - .5px), color-mix(in srgb, var(--dyv-ol) 55%, transparent) calc(50% - .5px) calc(50% + .5px), color-mix(in srgb, var(--dyv-ol) 18%, transparent) calc(50% + .5px), color-mix(in srgb, var(--dyv-ol) 7%, transparent) 70%, transparent) !important; }   /* 접힌 곳 그늘 (실 없음) */
 html.an #diaryBook[data-dy="thin"] .cover-page, html.an #diaryBook[data-dy="thin"] .cover-page.cv-book { background: var(--dyv-img), var(--dyv) !important; border-radius: 1.6cqw 3.6cqw 3.6cqw 1.6cqw !important; }
 html.an #diaryBook[data-dy="thin"] .cover-page::before { width: 9cqw !important; background: linear-gradient(90deg, color-mix(in srgb, var(--dyv-ol) 62%, transparent) 0, color-mix(in srgb, var(--dyv-ol) 24%, transparent) 0.9cqw, #ffffff66 2.1cqw, color-mix(in srgb, var(--dyv-ol) 8%, transparent) 3.298cqw, color-mix(in srgb, var(--dyv-ol) 40%, transparent) 4.5105cqw, color-mix(in srgb, var(--dyv-ol) 52%, transparent) 4.85cqw, color-mix(in srgb, var(--dyv-ol) 18%, transparent) 5.3cqw, #ffffff80 6cqw, #ffffff00 8.35cqw) !important; }
@@ -877,7 +896,8 @@ html:not(.desk-on) .dkb-wait { right: 50%; top: auto; bottom: 110px; translate: 
 
 /* 📱 폰 : 펼친 다이어리 뒤 표지판(.dy-cov)이 화면 밖으로 크게 나가서 겉표지를 넘기는 순간 다이어리가 커져 보였어요 (도련 11-10)
    → 폰은 표지판 여백을 얇게 (종이 둘레 10px) · 닫힌 겉표지도 같은 크기로 (css/style.css 📱 겉표지) → 넘겨도 크기가 그대로 */
-html.an.is-phone .inner-page .dy-cov, html.an.is-phone .inner-page[data-dy] .dy-cov { inset: -10px !important; border-radius: 16px !important; }
+html.an.is-phone .inner-page .dy-cov, html.an.is-phone .inner-page[data-dy] .dy-cov { inset: -10px !important; border-radius: 12px !important; }
+html.an.is-phone .inner-page .dy-cov::before, html.an.is-phone .inner-page .dy-cov::after { border-radius: 0 12px 12px 0 !important; }
 /* 🧱 🪵 샵 벽지 · 책상판 견본 = 카드 그림 칸을 꽉 채워요 (도련 11-11 · 무늬가 잘 보이게) */
 .sh-grid .sh-look > .sh-tool.sh-ds { width: 100%; height: 100%; min-height: 0; padding: 0; }
 .sh-grid .sh-look > .sh-tool.sh-ds .ds-sw { width: 100%; height: 100%; border: 0; border-radius: 10px; box-shadow: none; }

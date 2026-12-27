@@ -69,7 +69,7 @@
             const k = b && dyyBasic() ? DY_COL[dyyColor(b.c)] : C ? { cover: C.표지색, page: C.속지색, border: C.테두리색, accent: C.강조색 } : null, r = document.documentElement.style;
             [['--dy-cover', 'cover'], ['--dy-page', 'page'], ['--dy-border', 'border'], ['--dy-accent', 'accent']].forEach(([v, n]) => k ? r.setProperty(v, k[n]) : r.removeProperty(v));
             const pid = b && dyyBasic() ? dyyColor(b.c) : t ? (t.pid || t.id) : '';   // 📁 펼친 권의 표지 · 링 = 그 상품 폴더의 파일 (도련 11-18)
-            r.setProperty('--dy-face', window.dyFaceCss ? dyFaceCss(pid) : 'none');
+            r.setProperty('--dy-face', window.dyFaceCss ? dyFaceCss(pid) : 'none'); r.setProperty('--dy-face1', window.dyFaceCss ? dyFaceCss(pid, 'px') : 'none');   // 📖 펼친 둘레 = 양쪽에 한 장씩 (css/anime.css .dy-cov)
             dyStrapPaint();                                                   // 🔘 스트랩 바인더
         }
         /* 🔘 스트랩 바인더 (도련 11-28 시안 A '모든지 현실처럼') : 링 바인더 표지 + 오른쪽 끈 + 은색 똑딱이 (상품공방 '스트랩')
