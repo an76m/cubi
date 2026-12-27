@@ -283,11 +283,11 @@
     function shpTools() {                                                       // ⬅ 왼쪽 = 부품 서랍 (서랍 다섯 · 누르면 쌓여요) + 이 레이어 모양
         const K = window.ShapeKit; if (!K) { $('ppToolT').innerHTML = '💠 모양'; $('ppTools').innerHTML = ''; $('ppOpt').innerHTML = '<p class="pp-hint">💠 모양 엔진을 불러오지 못했어요</p>'; return; }
         $('ppToolT').innerHTML = '💠 모양 부품';   // 🗂 서랍 = 다 펼쳐서 테두리로 묶기 (도련 12-20 '다 보였으면 · 그림 도구처럼') · 🔲 패턴 = 서랍 여섯
-        $('ppTools').innerHTML = `<button type="button" class="pp-ndnew" data-ndnew="shp">＋ 부품 만들기</button><div id="ppNdMy" data-kd="shp"></div><div class="pp-shsrc">${SHP_SRC.map(([k, ic, n, tone]) => `<button type="button" data-src="${k}" class="${tone}">${shpIc(ic, tone)}<b>${n}</b></button>`).join('')}</div>`   /* 🧺 재료 = 위 단추 셋 (도련 12-25 '소스와 기능을 구분') · 종류는 블록 안에서 */
+        $('ppTools').innerHTML = `<div id="ppNdMy" data-kd="shp"></div><div class="pp-shsrc">${SHP_SRC.map(([k, ic, n, tone]) => `<button type="button" data-src="${k}" class="${tone}">${shpIc(ic, tone)}<b>${n}</b></button>`).join('')}</div>`   /* 🧺 재료 = 위 단추 셋 (도련 12-25 '소스와 기능을 구분') · 종류는 블록 안에서 */
             + K.CATS.filter(([c]) => !SRC_CAT.includes(c) && c !== '칸').map(([c, n, , tip]) => { const cs = c === '되풀이' ? ['되풀이', '칸'] : [c], ps = Object.entries(K.P).filter(([k, p]) => cs.includes(p.cat) && p.menu !== 0), tone = K.CTONE[c];   /* 🔁 되풀이 + 칸 = 서랍 하나 (도련 12-25 · 둘 다 반복) */   /* 🛠 기능 = 바꾸기 · 되풀이 → 🔲 칸 · 다르게 · 색 · 마무리 */
             if (!ps.length) return '';
             return `<div class="pp-shgrp ${tone}" title="${esc(tip)}"><b class="pp-shgt">${n}<em>${ps.length}</em></b><div class="pp-tools pp-shgi">${ps.map(([k, p]) => `<button type="button" data-shp="${k}" title="${esc(p.n + ' · ' + SHP_LV[p.lv])}">${shpIc(p.ic, tone)}<small>${esc(p.n)}</small></button>`).join('')}</div></div>`; }).join('');
-        ndMy('shp'); $('ppOpt').innerHTML = ``;   /* 색 설명표 없앰 (도련 12-25 · 점 이름표로 충분) */   // 🗂 이 레이어의 모양 = 레이어 칸 (모양 레이어 줄 밑 · 도련 12-24 '레이어는 레이어 칸에서만') · 🔲 패턴 하나 = 레이어 줄 하나
+        ndNew('shp'); ndMy('shp'); $('ppOpt').innerHTML = ``;   /* 색 설명표 없앰 (도련 12-25 · 점 이름표로 충분) */   // 🗂 이 레이어의 모양 = 레이어 칸 (모양 레이어 줄 밑 · 도련 12-24 '레이어는 레이어 칸에서만') · 🔲 패턴 하나 = 레이어 줄 하나
     }
     /* ⚡ 모양 = 셰이더 모양 (js/glshape.js) · 그림 = 레이어째 셰이더 한 번 · 고르기 · 상자 = 같은 레시피를 js/shapekit.js 로 (점 하나 · 성긴 칸만) */
     const GS_F = new WeakMap();
@@ -1876,17 +1876,19 @@ ${P.kind === 'leaf' ? '<button type="button" class="pp-specb" data-q="seal" titl
         const F = SF(), my = P.sfTab === 'my'; if (!NodeFx.onpic) NodeFx.onpic = () => { if (P.on) { P.layers.forEach(l => { l._ek = ''; }); renderAll(); } };   // 🧩 내 부품 속 그림이 다 오면 다시 그려요
         $('ppToolT').innerHTML = `<span class="pp-sft"><button type="button" data-sftab="pt" class="${my ? '' : 'on'}">🪄 부품</button><button type="button" data-sftab="my" class="${my ? 'on' : ''}">🛍 내 필터</button></span>`;
         if (my) { const L = fltL(), e = L && L.env;   // 🛍 내 필터 = 기존 필터 (나중에 산 것만) + 내가 쌓아 저장한 것 · 누르면 고른 레이어에 바로 (한 레이어 = 필터 하나)
-            $('ppTools').innerHTML = `<button type="button" class="pp-ndnew" data-ndnew="flt">＋ 필터 만들기</button><div class="pp-sfg2"><h5>🪄 내가 만든 필터</h5><div class="pp-sfmy" id="ppSfMy"></div></div><button type="button" class="pp-sfno" data-k="">🚫 필터 빼기</button>`
+            $('ppTools').innerHTML = `<div class="pp-sfg2"><h5>🪄 내가 만든 필터</h5><div class="pp-sfmy" id="ppSfMy"></div></div><button type="button" class="pp-sfno" data-k="">🚫 필터 빼기</button>`
                 + fltGrs().map((g, gi) => `<div class="pp-sfg2"><h5>${g}</h5><div class="pp-flt-g">${Object.entries(EnvFx.KINDS).filter(([k]) => fltGrOf(k) === g).map(([k, K], i) => `<button type="button" data-k="${k}" title="${esc(K.tip)}" class="${e && !e.st && e.k === k ? 'on' : ''}"><i class="pp-fpic"><img src="${FLT_PIC[gi]}" alt="" loading="lazy" draggable="false" style="top:${-i * 100}%${K.mv ? `;animation-duration:${K.sec || 1}s` : ';animation:none'}"></i>${K.n}</button>`).join('')}</div></div>`).join('');
-            $('ppOpt').innerHTML = ''; stkMy(); return; }
+            ndNew('flt'); $('ppOpt').innerHTML = ''; stkMy(); return; }
         const TN = ['pk', 'sk', 'lv', 'pc', 'yl', 'sk', 'yl', 'lv'];   // 묶음 색 = 💠 모양 · 🔲 패턴 부품 칸과 같은 다섯 빛 (도련 12-24 '하나의 툴처럼')
-        $('ppTools').innerHTML = `<button type="button" class="pp-ndnew" data-ndnew="">＋ 부품 만들기</button><div id="ppNdMy" data-kd=""></div>` + F.GO.map(g => [...F.G[g], g]).map(([n, c, d, g]) => { const ps = Object.entries(F.D).filter(([k, x]) => x.g === g), tone = TN[g] || 'pk'; if (!ps.length) return '';   // 🧸 내 그림 · 🧷 섞기 = 없앴어요 (그림 앞 · 뒤는 레이어 줄로 · 도련 12-24)
+        $('ppTools').innerHTML = `<div id="ppNdMy" data-kd=""></div>` + F.GO.map(g => [...F.G[g], g]).map(([n, c, d, g]) => { const ps = Object.entries(F.D).filter(([k, x]) => x.g === g), tone = TN[g] || 'pk'; if (!ps.length) return '';   // 🧸 내 그림 · 🧷 섞기 = 없앴어요 (그림 앞 · 뒤는 레이어 줄로 · 도련 12-24)
             return `<div class="pp-shgrp ${tone}" title="${esc(d)}"><b class="pp-shgt">${esc(n.replace(/^\S+\s/, ''))}<em>${ps.length}</em></b><div class="pp-tools pp-shgi pp-sfgi">${ps.map(([k, x]) => `<button type="button" data-sfa="${k}" title="${esc(x.n + ' · ' + x.d)}"><i class="pp-ti ${tone}">${x.ic}</i><small>${esc(x.n)}</small></button>`).join('')}</div>${g === 0 ? '' : ''}</div>`; }).join('');   /* 🔲 무늬 = 모양 하나에서 (도련 12-25 · 필터 줄무늬 · 점 · 체크 · 비늘 부품 영구 삭제 · 모눈은 모양에 없어 남겨요) */
         $('ppOpt').innerHTML = `<h4>🐢 무거운 정도</h4><div class="pp-sfw"><i id="ppSfW"></i></div><p class="pp-hint" id="ppSfE"></p>
             
             <div class="pp-sfb"><input id="ppSfNm" maxlength="20" placeholder="필터 이름" value="${esc((stkOf(fltL()) && fltL().env.nm) || '')}"><button type="button" data-sfk="save">💾 내 필터에 저장</button><button type="button" data-sfk="savemo">🎬 움직임만 저장</button><button type="button" data-sfk="clr">🗑 모두 빼기</button></div>`;
-        stkW(); ndMy('');
+        stkW(); ndNew(''); ndMy('');
     }
+    /* ＋ 만들기 단추 = 메뉴 맨 아래 (도련 12-27 '만들기 버튼들 제일 하단에 배치해줘') */
+    function ndNew(kd) { $('ppTools').insertAdjacentHTML('beforeend', `<button type="button" class="pp-ndnew" data-ndnew="${kd}">＋ ${kd === 'flt' ? '필터' : '부품'} 만들기</button>`); }
     /* 🧩 내 부품 (🪄 필터 '' · 💠 모양 shp) (도련 12-27 · 노드로 직접 만든 것) = 앱 것과 똑같이 누르면 쌓여요 · 종류 (kd) 마다 제 칸에만 · ✏️ = 만들기 창에서 고치기 (js/nodemake.js) · 저장 = 드라이브 도안 폴더 '부품-' · '모양-' · 필터는 '필터-' (js/nodefx.js store) */
     const NDT = { shp: 'nd', pat: 'ndp', mod: 'ndm' };   // 💠 모양의 내 부품 = 모양 · 무늬 · 앞 모양을 바꾸는 부품 → 쌓는 블록
     const NDK = { '': ['내 부품', '🧩', '부품을', '이미 쌓은 필터는'], shp: ['내 부품', '🧩', '부품을', '이미 그린 모양은'], flt: ['내 필터', '🪄', '필터를', ''] };

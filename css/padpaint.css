@@ -568,7 +568,7 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfmy span { display: flex; gap: 4px; } .pp-sfmy span > button:first-child { flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; }
 .pp-sfmy img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
 /* 🧩 내 부품 (도련 12-27 · js/nodemake.js) */
-:is(#tbWs.tb-paint, .phw) #ppTools .pp-ndnew { grid-column: 1 / -1; width: 100%; height: auto; min-height: 46px; border: 2px dashed #8f86e0; border-radius: 14px; background: #f4f2ff; color: #3c3489; font-size: 14px; font-weight: 800; }
+:is(#tbWs.tb-paint, .phw) #ppTools .pp-ndnew { grid-column: 1 / -1; width: 100%; margin-top: 6px; height: auto; min-height: 46px; border: 2px dashed #8f86e0; border-radius: 14px; background: #f4f2ff; color: #3c3489; font-size: 14px; font-weight: 800; }
 #ppNdMy { grid-column: 1 / -1; } #ppNdMy:empty { display: none; }
 :is(#tbWs.tb-paint, .phw) .pp-tools.pp-ndgi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; padding-top: 6px; } .pp-ndgi > span { position: relative; display: block; min-width: 0; }
 :is(#tbWs.tb-paint, .phw) .pp-ndgi > span > button:first-child { width: 100%; height: auto; min-height: 76px; padding: 5px 2px; } .pp-ndgi img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #fff7ee; }
