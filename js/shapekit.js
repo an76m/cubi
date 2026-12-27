@@ -469,7 +469,7 @@ Object.assign(P, {
       return (x, y) => { const [lx, ly] = rotIn(x - v.x, y - v.y, a); return S(lx * k + T.W / 2, ly * k + T.H / 2); }; },
     hd: v => v.path === '원 따라' || v.path === '원 아래쪽' ? [hC(v), hR(v, 'R', '원 크기', ((v.a0 == null ? -90 : v.a0) + 40) * D2R), hR(v, 'r', '글자 크기', ((v.a0 == null ? -90 : v.a0) + 140) * D2R)] : v.path === '곡선 따라' ? [0, 1, 2, 3].map(n => ({ id: 'p' + n, k: ['x' + n, 'y' + n], p: [v['x' + n], v['y' + n]], o: n === 1 ? [v.x0, v.y0] : n === 2 ? [v.x3, v.y3] : null, c: n === 0 || n === 3 ? 'y' : 'b', lab: ['시작', '휘기', '휘기', '끝'][n], set: (v, q) => { v['x' + n] = Math.round(q[0]); v['y' + n] = Math.round(q[1]); } })) : [hC(v), hR(v, 'r', '크기', Math.PI / 2)] },
   /* 🔲 패턴 */
-  dots: { cat: '놓기', menu: 0, lv: '초', n: '칸 도트', ic: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z M9 9h6v6H9z', m: '칸에 찍어요 · 붙은 칸 = 한 덩어리 · 크게 해도 또렷 (js/glshape.js dotItems)', prim: 1,
+  dots: { cat: '놓기', menu: 0, lv: '초', n: '도트', ic: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z M9 9h6v6H9z', m: '칸에 찍어요 · 붙은 칸 = 한 덩어리 · 크게 해도 또렷 (js/glshape.js dotItems)', prim: 1,
     f: [...POS, ['s', '칸 크기', 2, 40, .5], ['rot', '돌리기', -180, 180, 1, '°'], ['w', '테두리 굵기', 0, 1, .05]], d: { x: 0, y: 0, s: 10, n: 16, rot: 0, w: .2, ec: '#8e3a5e', pal: [], px: null }, noGui: () => ['w'],
     fn: v => { const G = dotGeo(v), s = Math.max(.1, +v.s || 10), a = (v.rot || 0) * D2R; if (!G.A.length) return () => 1e9; const S = G.A.map(q => q.map(z => z * s)), D = segGrid(S, 40);
       return (x, y) => { const [lx, ly] = rotIn(x - (v.x || 0), y - (v.y || 0), a), d = D(lx, ly); let ins = false; for (const q of S) if ((q[3] > ly) !== (q[1] > ly) && lx < q[0]) ins = !ins; return ins ? -d : d; }; },   // 세로 변만 세요 (변 = 가로 · 세로뿐)
