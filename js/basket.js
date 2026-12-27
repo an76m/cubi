@@ -438,7 +438,7 @@
     const abBdP = b => AB_BDP.find(x => x.id === b.pid) || AB_BDP[0];         // 그 바인더 상품
     const abRlP = r => AB_RL.find(x => x.id === (r && r.pid)) || AB_RL[0];    // 그 이형지북 상품
     /* 📁 표지 = 그 상품의 표지.svg (도련 11-18 · 스티커바인더 · 이형지북도 다이어리처럼 · 앱은 깔기만) → css --abf · 책상 위 권 --dyv-img */
-    const abFace = (t, x, k) => { const P = t === 'bd' ? abBdP(x || {}) : abRlP(x), u = P && P.u && P.u.표지, wh = P && P.wh && P.wh.표지; return u && wh ? `url("${u}") 0 0 / ${(+wh[0] * (k || 1)).toFixed(1)}px ${(+wh[1] * (k || 1)).toFixed(1)}px repeat` : 'none'; };
+    const abFace = (t, x, k) => { const P = t === 'bd' ? abBdP(x || {}) : abRlP(x), u = P && P.u && P.u.표지, wh = P && P.wh && P.wh.표지; return u && wh ? +wh[0] >= 100 ? `url("${u}") center / 100% 100% no-repeat` : `url("${u}") 0 0 / ${(+wh[0] * (k || 1)).toFixed(1)}px ${(+wh[1] * (k || 1)).toFixed(1)}px repeat` : 'none'; };
     const abRlCol = r => { const c = ((abRlP(r) || {}).P || {}).색; return Array.isArray(c) && /^#[0-9a-f]{6}$/i.test(c[0] || '') && /^#[0-9a-f]{6}$/i.test(c[1] || '') ? c : ['#cbb8ec', '#b7a2dd']; };   // 🤍 이형지북 겉 · 테두리 색 (상품 값)
     const abPer = b => +abBdP(b).P.포켓;                                       // 한 쪽 포켓 수 = 상품 '포켓'
     const abRelCap = r => { const p = abRlP(r); return p ? +p.P.포켓 : 0; };
