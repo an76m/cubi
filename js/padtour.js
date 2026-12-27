@@ -66,12 +66,12 @@
                     if (col) out.push(COLB(col)); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)];
                     if (v.sk) sk = Math.max(sk, v.sk); if (v.mode === '∩ 겹친 곳') out.push(...MIX_IN('🔗 겹치기 = 겹친 곳만 남겨요')); return; }
                 if (t === 'set') { if (last) { out.push({ say }); SL(last[0], v, last[1]); } return; }
-                /* ✒️ 점 찍기 + 점선 (도련 12-27 '예시보기는 메뉴 사용법을 가르쳐주는 곳') = 누르면 꺾인 점 · 끌면 둥근 점 · 첫 점을 다시 누르면 닫혀요 · 열린 선은 점 찍기를 다시 누르면 끝 */
+                /* ✒️ 점 찍기 + 점선 (fill = 안을 칠하기 · line = 그냥 선) (도련 12-27 '예시보기는 메뉴 사용법을 가르쳐주는 곳') = 누르면 꺾인 점 · 끌면 둥근 점 · 첫 점을 다시 누르면 닫혀요 · 열린 선은 점 찍기를 다시 누르면 끝 */
                 if (t === 'pen') { const at = q => T().at(q), PEN = ON('[data-cbt="pen"]'); let c0 = 0, d0 = 0;
                     out.push({ c: SRCB('crv'), say: say || '' }, COLB(v.c, '🎨 선 색'), { v: SHK('w'), val: v.w, say: '선 굵기' }, { c: PEN, say: '✒️ 점 찍기' });
                     v.L.forEach(([cl, ...L], n) => { L.forEach(([x, y, hx, hy], i) => { const r = hx != null, s2 = r ? (d0++ ? '' : '👆 끌면 = 둥근 점 (끄는 쪽으로 휘어요)') : c0++ ? '' : '👆 누르면 = 꺾인 점'; out.push({ drag: () => [at([x, y]), at(r ? [x + hx, y + hy] : [x, y])], say: s2 }); });
                         if (cl) out.push({ drag: () => [at(L[0]), at(L[0])], say: n ? '' : '⭕ 첫 점을 다시 누르면 닫혀요' }); else out.push({ c: PEN, say: '✒️ 점 찍기를 다시 누르면 = 선 끝' });
-                        out.push({ c: ON('[data-vd="1"]'), say: n ? '' : '🧵 점선 = 바느질' }); }); last = null; return; }
+                        if (v.fill) out.push({ c: ON('[data-vf="cur"]'), say: n ? '' : '🪣 칠하기 · 지금 색 = 안을 채워요' }, { c: ON('[data-vs="none"]'), say: n ? '' : '선은 없음' }); else if (!v.line) out.push({ c: ON('[data-vd="1"]'), say: n ? '' : '🧵 점선 = 바느질' }); }); last = null; return; }
                 if (t === 'crv') { out.push({ c: SRCB('crv'), say: say || '' }, COLB(v.c, '🎨 선 색'), { v: SHK('w'), val: v.w, say: '선 굵기' }, { c: ON('[data-cbt="curve"]'), say: '〰 곡선 도구 = 손으로 쓱 그으면 매끈한 곡선' }, { drag: v.pts, say: '👆 종이 위에 그어요' }); last = null; return; }   // 〰 곡선 블록 (옛 베지어 예시 = 곡선 도구로)
                 if (t === 'grad') { const GD = (id, q, s2) => ({ drag: () => T() ? [T().gh(id), T().at(q)] : [[.5, .5], [.5, .5]], say: s2 || '' });
                     out.push({ c: SHT('kgrad'), say: '🌈 꾸미기 · 그라데이션' }, { c: ON(`[data-shgk="${v.k || 'lin'}"]`), say: v.k === 'rad' ? '◎ 원형' : v.k === 'free' ? '✦ 자유 점 = 색 점마다 그 색' : '↕ 선형 = 모양 색 → 끝 색' });
