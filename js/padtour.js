@@ -51,7 +51,7 @@
         const SL = (t, v, base, hand) => { const p = K.P[t], tgt = Object.assign(cp(base), v), cov = new Set();
             (hand || []).forEach(id => { const h = (p.hd ? p.hd(tgt) : []).find(q => q.id === id); if (!h) return; const tmp = cp(base); h.set(tmp, h.p); Object.keys(tmp).forEach(k => { if (tmp[k] !== base[k]) cov.add(k); }); });
             (p.sel || []).forEach(([k]) => { if (v[k] != null && v[k] !== base[k]) out.push({ c: ON(`[data-shs="${k}"][data-v="${v[k]}"]`), say: '' }); });
-            Object.keys(v).forEach(k => { if (k === 'mode' || k === 'sk' || cov.has(k) || (p.sel || []).some(q => q[0] === k) || !(p.f || []).some(f => f[0] === k) || v[k] === base[k]) return; out.push({ v: SHK(k), val: v[k], say: '' }); });
+            Object.keys(v).forEach(k => { if (k === 'mode' || (k === 'sk' && p.prim) || cov.has(k) || (p.sel || []).some(q => q[0] === k) || !(p.f || []).some(f => f[0] === k) || v[k] === base[k]) return; out.push({ v: SHK(k), val: v[k], say: '' }); });
             if (v.txt != null && v.txt !== base.txt) out.push({ v: ON('textarea[data-shtxt]'), val: v.txt, say: '🔤 글자를 써요' });
             (hand || []).forEach(id => out.push({ drag: () => T() ? [T().h(id), T().h(id, tgt)] : [[.5, .5], [.5, .5]], say: '👆 종이 위 점을 끌어요' })); };
         const MIX_IN = say => [{ c: SHT('mix'), say: say || '🔗 겹치기' }, { c: ON('[data-dd$=":b"]'), say: '' }, { c: ON('[data-mxb="all"]'), say: '' }, { c: ON('[data-mxkv="in:0"]'), say: '겹친 곳만' }];
@@ -81,6 +81,10 @@
                 if (t === 'cols') { v.forEach((c, n) => { if (n >= 2) out.push({ c: ON('[data-pcadd]'), say: n === 2 ? '＋ 색 하나 더' : '' }); out.push({ c: ON(`[data-pslot="${n}"]`), say: n ? '' : '🎨 색 차례 = 칸을 고르고 색' }, COLB(c)); }); return; }
                 out.push({ c: SHT(t), say: say || '' }); SL(t, v, K.P[t].d, hand); last = [t, Object.assign(cp(K.P[t].d), v)]; });
             soft(); });
+        /* 🖌️ 붓으로 긋는 소용돌이 (도련 12-27) = 바깥에서 가운데로 두 바퀴 남짓 · 색마다 한 번에 */
+        if (R.swirl) { const Q = R.swirl, spin = (cx, cy, r) => Array.from({ length: 64 }, (_, n) => { const u = n / 63, a = -.55 + u * 11.2, q = r * (1 - .84 * u); return [cx + q * Math.cos(a), cy + q * Math.sin(a) * W() / H()]; });
+            out.push({ c: M('px'), say: '🖌️ 이제 그림 = 붓으로 직접 그어요' }, { c: '.pp-lyb [data-l="px"]', say: '＋ 그림 레이어' }, { c: PT('brush'), say: '' }, { c: `#ppOpt [data-b="${Q.b}"]`, say: '🖍 크레용 = 가장자리가 거칠거칠' }, { v: '#ppOpt input[data-k="size"]', val: Q.size, say: '크기' }, { v: '#ppOpt input[data-k="op"]', val: 1, say: '' });
+            Q.L.forEach(([c, x, y, r], n) => out.push({ v: '#ppColIn', val: c, say: n ? '' : '🎨 색을 바꿔 가며' }, { drag: () => spin(x, y, r), say: n ? '' : '👆 바깥에서 안으로 빙글빙글' })); }
         out.push({ say: '완성! 블록의 👁 로 한 단계씩 꺼 보면 원리가 보여요' });
         return out.filter(Boolean);
     }
