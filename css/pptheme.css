@@ -126,10 +126,6 @@
 #tbWs.tb-paint.th-cream .pp-sl b { color: #7f756d }
 #tbWs.tb-paint.th-cream .pp-chips span, #tbWs.tb-paint.th-cream .pp-chips button { border: 1.5px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-chips button.on { background: #cee9be; border-color: #7cb152 }
-#tbWs.tb-paint.th-cream #ppSv { border: 2px solid #e3d9d2 }
-#tbWs.tb-paint.th-cream #ppHue { border: 1.5px solid #e3d9d2 }
-#tbWs.tb-paint.th-cream .pp-sw i, #tbWs.tb-paint.th-cream #ppRec i { box-shadow: 0 0 0 1.5px #dad1cb }
-#tbWs.tb-paint.th-cream .pp-sw i.on { box-shadow: 0 0 0 2.5px #85634f }
 #tbWs.tb-paint.th-cream #ppNow { box-shadow: 0 0 0 1.5px #a99a90 }
 #tbWs.tb-paint.th-cream .pp-doc { box-shadow: 0 0 0 2px #e7dcd1, 0 10px 26px rgba(80,71,60,0.18) }
 #tbWs.tb-paint.th-cream .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(135,119,105,0.5) }
@@ -291,8 +287,6 @@
 #tbWs.tb-paint.th-cream .pp-lyi button.on { color: #90684d; background: #f9f2ec }
 #tbWs.tb-paint.th-cream .pp-dpv-sheet { border: 2px solid #e8dbd1 }
 #tbWs.tb-paint.th-cream .pp-dpv-tape { filter: drop-shadow(0 3px 4px rgba(79,80,60,0.22)) }
-#tbWs.tb-paint.th-cream .pp-colin { color: #827972 }
-#tbWs.tb-paint.th-cream .pp-colin input { border: 1.5px solid #dbd3ce }
 #tbWs.tb-paint.th-cream .pp-dpv-bgs button { border: 2px solid #ece3dd }
 #tbWs.tb-paint.th-cream .pp-dpv-bgs button i { border: 1px solid #eae4e1 }
 #tbWs.tb-paint.th-cream .pp-dpv-bgs button.on { border-color: #c19e83; background: #faf3ee; color: #85634f }
@@ -452,6 +446,17 @@
 #tbWs.tb-paint.th-cream .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #c19e83 }
 #tbWs.tb-paint.th-cream .pp-ly.pp-din { border-color: #b77d53 !important; background: #f9f2ec !important; box-shadow: 0 0 0 3px #f3e7dc }
 #tbWs.tb-paint.th-cream .pp-fnm { border: 2px solid #c19e83; color: #453d3a }
+#tbWs.tb-paint.th-cream #ppMy i.on { box-shadow: 0 0 0 3px #a4754e }
+#tbWs.tb-paint.th-cream .pp-clr, #tbWs.tb-paint.th-cream .pp-gdot.clr { background: repeating-conic-gradient(#e6e3e2 0 25%, #fff 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-cream #ppClr.pp-clr { box-shadow: 0 0 0 1.5px #dad1cb !important }
+#tbWs.tb-paint.th-cream #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #a4754e !important }
+#tbWs.tb-paint.th-cream #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #ddd3cc !important }
+#tbWs.tb-paint.th-cream #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #a4754e !important }
+#tbWs.tb-paint.th-cream .pp-gband { background: repeating-conic-gradient(#e6e3e2 0 25%, #fff 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-cream .pp-gshp button { border: 2px solid #eae3df }
+#tbWs.tb-paint.th-cream .pp-gshp button.on { border-color: #c19e83; background: #faf4ef }
+#tbWs.tb-paint.th-cream .pp-gshp i { background: linear-gradient(90deg, #a4754e, #f8f1ea) }
+#tbWs.tb-paint.th-cream .pp-gshp i.r { background: radial-gradient(#a4754e, #f8f1ea) }
 /* lav */
 #tbWs.tb-paint.th-lav .shm-room { color: #49405a; --line: #683b68; --pk: #b293e4; --deep: #704bbc; background: linear-gradient(#f1eafa, #e8e0f6 86px, #e6b3dc 86px) }
 #tbWs.tb-paint.th-lav .shm-sign { box-shadow: 3px 3px 0 #ddf4f7 }
@@ -579,10 +584,6 @@
 #tbWs.tb-paint.th-lav .pp-sl b { color: #8c819e }
 #tbWs.tb-paint.th-lav .pp-chips span, #tbWs.tb-paint.th-lav .pp-chips button { border: 1.5px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-chips button.on { background: #fbaccd; border-color: #df579a }
-#tbWs.tb-paint.th-lav #ppSv { border: 2px solid #d7cbea }
-#tbWs.tb-paint.th-lav #ppHue { border: 1.5px solid #d7cbea }
-#tbWs.tb-paint.th-lav .pp-sw i, #tbWs.tb-paint.th-lav #ppRec i { box-shadow: 0 0 0 1.5px #cfc5e0 }
-#tbWs.tb-paint.th-lav .pp-sw i.on { box-shadow: 0 0 0 2.5px #704bbc }
 #tbWs.tb-paint.th-lav #ppNow { box-shadow: 0 0 0 1.5px #b1a5c7 }
 #tbWs.tb-paint.th-lav .pp-doc { box-shadow: 0 0 0 2px #d9c8f0, 0 10px 26px rgba(70,52,88,0.18) }
 #tbWs.tb-paint.th-lav .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(115,93,147,0.5) }
@@ -744,8 +745,6 @@
 #tbWs.tb-paint.th-lav .pp-lyi button.on { color: #7447c9; background: #f0e7fe }
 #tbWs.tb-paint.th-lav .pp-dpv-sheet { border: 2px solid #d8c8f1 }
 #tbWs.tb-paint.th-lav .pp-dpv-tape { filter: drop-shadow(0 3px 4px rgba(88,52,88,0.22)) }
-#tbWs.tb-paint.th-lav .pp-colin { color: #766c88 }
-#tbWs.tb-paint.th-lav .pp-colin input { border: 1.5px solid #d1c8e1 }
 #tbWs.tb-paint.th-lav .pp-dpv-bgs button { border: 2px solid #e0d7f2 }
 #tbWs.tb-paint.th-lav .pp-dpv-bgs button i { border: 1px solid #e2deed }
 #tbWs.tb-paint.th-lav .pp-dpv-bgs button.on { border-color: #b293e4; background: #f2eafe; color: #704bbc }
@@ -905,6 +904,17 @@
 #tbWs.tb-paint.th-lav .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #b293e4 }
 #tbWs.tb-paint.th-lav .pp-ly.pp-din { border-color: #8c57e6 !important; background: #f0e7fe !important; box-shadow: 0 0 0 3px #e4d2fd }
 #tbWs.tb-paint.th-lav .pp-fnm { border: 2px solid #b293e4; color: #3a3649 }
+#tbWs.tb-paint.th-lav #ppMy i.on { box-shadow: 0 0 0 3px #854dd8 }
+#tbWs.tb-paint.th-lav .pp-clr, #tbWs.tb-paint.th-lav .pp-gdot.clr { background: repeating-conic-gradient(#e2dfe8 0 25%, #fff 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-lav #ppClr.pp-clr { box-shadow: 0 0 0 1.5px #cfc5e0 !important }
+#tbWs.tb-paint.th-lav #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #854dd8 !important }
+#tbWs.tb-paint.th-lav #ppOpt .pp-gdot { box-shadow: 0 0 0 2px #d1c5e4 !important }
+#tbWs.tb-paint.th-lav #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #854dd8 !important }
+#tbWs.tb-paint.th-lav .pp-gband { background: repeating-conic-gradient(#e2dfe8 0 25%, #fff 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-lav .pp-gshp button { border: 2px solid #e2daef }
+#tbWs.tb-paint.th-lav .pp-gshp button.on { border-color: #b293e4; background: #f3ebfe }
+#tbWs.tb-paint.th-lav .pp-gshp i { background: linear-gradient(90deg, #854dd8, #efe4fe) }
+#tbWs.tb-paint.th-lav .pp-gshp i.r { background: radial-gradient(#854dd8, #efe4fe) }
 /* night */
 #tbWs.tb-paint.th-night .shm-room { color: #c3bcc5; --line: #c1b8c0; --pk: #e4a9bf; --deep: #cb85a3; background: linear-gradient(#544251, #594757 86px, #6f6068 86px) }
 #tbWs.tb-paint.th-night .shm-sign { background: #453e4c; box-shadow: 3px 3px 0 #524760 }
@@ -1044,10 +1054,6 @@
 #tbWs.tb-paint.th-night .pp-sl b { color: #b39ea6 }
 #tbWs.tb-paint.th-night .pp-chips span, #tbWs.tb-paint.th-night .pp-chips button { border: 1.5px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-chips button.on { background: #6f645e; border-color: #e0c87f }
-#tbWs.tb-paint.th-night #ppSv { border: 2px solid #645264 }
-#tbWs.tb-paint.th-night #ppHue { border: 1.5px solid #645264 }
-#tbWs.tb-paint.th-night .pp-sw i, #tbWs.tb-paint.th-night #ppRec i { border: 2px solid #453e4c; box-shadow: 0 0 0 1.5px #68596a }
-#tbWs.tb-paint.th-night .pp-sw i.on { box-shadow: 0 0 0 2.5px #cb85a3 }
 #tbWs.tb-paint.th-night #ppNow { border: 2px solid #453e4c; box-shadow: 0 0 0 1.5px #d3bbc4 }
 #tbWs.tb-paint.th-night .pp-doc { box-shadow: 0 0 0 2px #645061, 0 10px 26px rgba(200,192,201,0.18); background: #453e4c }
 #tbWs.tb-paint.th-night .pp-two-on .pp-doc::after { border-left: 2px dashed rgba(186,151,163,0.5) }
@@ -1223,8 +1229,6 @@
 #tbWs.tb-paint.th-night .pp-lyi button.on { color: #d27ea0; background: #573f50 }
 #tbWs.tb-paint.th-night .pp-dpv-sheet { border: 2px solid #644f61 }
 #tbWs.tb-paint.th-night .pp-dpv-tape { filter: drop-shadow(0 3px 4px rgba(200,193,200,0.22)) }
-#tbWs.tb-paint.th-night .pp-colin { color: #b19fa6 }
-#tbWs.tb-paint.th-night .pp-colin input { border: 1.5px solid #665869 }
 #tbWs.tb-paint.th-night .pp-dpv-bgs button { border: 2px solid #5d4c5d; background: #453e4c; color: #a097aa }
 #tbWs.tb-paint.th-night .pp-dpv-bgs button i { border: 1px solid #5a4d5d }
 #tbWs.tb-paint.th-night .pp-dpv-bgs button.on { border-color: #e4a9bf; background: #563e4f; color: #cb85a3 }
@@ -1388,3 +1392,15 @@
 #tbWs.tb-paint.th-night .pp-ly.pp-fd.has { box-shadow: inset 4px 0 0 #e4a9bf }
 #tbWs.tb-paint.th-night .pp-ly.pp-din { border-color: #e581a7 !important; background: #573f50 !important; box-shadow: 0 0 0 3px #604558 }
 #tbWs.tb-paint.th-night .pp-fnm { border: 2px solid #e4a9bf; background: #453e4c; color: #ccc6cf }
+#tbWs.tb-paint.th-night .pp-wheel i { border: 4px solid #453e4c; box-shadow: 0 1px 5px rgba(240,238,241,0.35) }
+#tbWs.tb-paint.th-night #ppMy i.on { box-shadow: 0 0 0 3px #da7799 }
+#tbWs.tb-paint.th-night .pp-clr, #tbWs.tb-paint.th-night .pp-gdot.clr { background: repeating-conic-gradient(#5a505e 0 25%, #453e4c 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-night #ppClr.pp-clr { border: 2px solid #453e4c !important; box-shadow: 0 0 0 1.5px #68596a !important }
+#tbWs.tb-paint.th-night #ppClr.pp-clr.on { box-shadow: 0 0 0 3px #da7799 !important }
+#tbWs.tb-paint.th-night #ppOpt .pp-gdot { border: 4px solid #453e4c !important; box-shadow: 0 0 0 2px #675768 !important }
+#tbWs.tb-paint.th-night #ppOpt .pp-gdot.on { box-shadow: 0 0 0 4px #da7799 !important }
+#tbWs.tb-paint.th-night .pp-gband { background: repeating-conic-gradient(#5a505e 0 25%, #453e4c 0 50%) 0 0 / 12px 12px }
+#tbWs.tb-paint.th-night .pp-gshp button { border: 2px solid #5c4d5d; background: #453e4c }
+#tbWs.tb-paint.th-night .pp-gshp button.on { border-color: #e4a9bf; background: #553e4e }
+#tbWs.tb-paint.th-night .pp-gshp i { background: linear-gradient(90deg, #da7799, #584051) }
+#tbWs.tb-paint.th-night .pp-gshp i.r { background: radial-gradient(#da7799, #584051) }
