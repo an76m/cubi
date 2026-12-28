@@ -303,6 +303,7 @@
                 hole.style.cssText = p.box + (c.inside && !c.door ? `;background-image:url("${c.inside}")` : ''); if (lay) hole.innerHTML = `<img src="${htmlEsc(c.inside)}" alt="" draggable="false" style="${p.crop}">`; holes.push(hole);
                 const fr = document.createElement('i'); fr.className = 'dkd-front' + wy.cls; fr.style.cssText = p.box; fr.dataset.ss = ' ' + ss.join(' ') + ' ';
                 fr.innerHTML = lay ? `<img src="${htmlEsc(c.door)}" alt="" draggable="false" style="${p.crop}">`
+                    : seeOn && c.door ? `<img src="${htmlEsc(c.inside)}" alt="" draggable="false" style="${p.crop}"><img class="dks-g" src="${htmlEsc(c.door)}" alt="" draggable="false" style="${p.crop}">`   // 🗄 빼는 서랍의 투명 뚜껑 = 안쪽 → 든 물건 → 뚜껑 (빛이 물건 앞에 · 도련 12-28)
                     : `<img src="${htmlEsc(img.src)}" alt="" draggable="false" style="${p.crop}">` + (seeOn && !c.door ? `<img class="dks-g" src="${htmlEsc(gl)}" alt="" draggable="false" style="${p.crop}">` : '');
                 frs.push({ fr, way: f.way });
             });

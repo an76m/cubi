@@ -81,7 +81,7 @@
             if (x.u.바늘) o.hands = x.u.바늘; else delete o.hands;   // 🕰 시계 바늘 그림 (도련 12-10)   // 🖨️ 앞모습 그림 (프린터 · 크게 = 위 모습 · 도련 12-10)
             if (x.u.서랍속) o.inside = x.u.서랍속; else delete o.inside;
             delete o.glass; delete o.door; delete o.mask;                          // 🔍 투명 칸 (소품.see · js/deskdrawer.js dkSeePaint · 도련 12-07 그림 두 장) : 유리 = 소품.gl 이 정해요 (상품공방이 적어요)
-            if (x.u.유리 && o.gl === 'door') { o.door = x.u.유리; o.inside = x.u.디자인; o.src = dkBake(o.id, 'mix', [x.u.디자인, x.u.유리]) || x.u.유리; }   // 🚪 문 그림 = 디자인(안쪽 · 맨 뒤) → 든 물건 → 유리(문 · 맨 앞) · 문을 열면 유리 그림의 문만 · 보이는 그림 = 이 기기가 둘을 겹친 그림 (그리는 동안 = 문 그림)
+            if (x.u.유리 && o.gl === 'door') { o.door = x.u.유리; o.inside = x.u.디자인; o.src = dkBake(o.id, 'mix', [x.u.디자인, x.u.유리]) || x.u.유리; }   // 🚪 문 · 🗄 투명 뚜껑 그림 (빛까지 그린 앞 그림 · 2단 3단 9칸 서랍장도 · 도련 12-28) = 디자인(안쪽 · 맨 뒤) → 든 물건 → 유리(문 · 뚜껑 · 맨 앞) · 문을 열면 유리 그림의 문만 · 보이는 그림 = 이 기기가 둘을 겹친 그림 (그리는 동안 = 문 그림)
             else if (x.u.유리) { o.mask = x.u.유리; const g = dkBake(o.id, 'glass', [x.u.디자인, x.u.유리]); if (g) o.glass = g; }   // 🔲 유리 마스크 (흰 = 그림 · 반투명 = 유리) = 이 기기가 디자인으로 유리 그림을 구워요 (구우면 투명 칸이 보여요)
             if (x.u.불꽃 && Array.isArray(o.flame) && o.flame.length === 4 && o.flame.every(v => isFinite(+v))) o.fire = x.u.불꽃; else { delete o.fire; delete o.flame; }   // 🕯️ 불꽃 그림 + 자리 [왼 · 위 · 오른 · 아래] % = 불을 켜면 살랑살랑 (js/deskcustom.js dcFlame · 도련 12-05)
             if (/\.html$/.test(x.u['3D'] || '') && /\.js$/.test(x.u.엔진 || '')) o.view = { src: x.u['3D'], eng: x.u.엔진 }; else delete o.view;   // 🧊 톡 = 크게 3D 보기 (🐠 수족관 어항 · js/deskview.js · 상품 안 코드)
