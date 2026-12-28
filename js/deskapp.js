@@ -102,7 +102,7 @@
     function paint() {
         const inn = q('appIn'); if (!inn || !T.u) return; const c = q('appCats'); if (c) c.hidden = true;
         const L = held();
-        if (L.length) { dkShelf(inn, L, card, 104, 150); return; }
+        if (L.length) { dkShelf(inn, L, card, 118, 168); return; }
         inn.innerHTML = '<div class="dkw-none">💿 서랍이 비었어요<br><small>앱 카드를 끌어다 이 서랍장에 넣어요</small></div>';
     }
     function card(o) {

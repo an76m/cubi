@@ -75,16 +75,18 @@
         }
         window.dkFilterBar = dkFilterBar; window.dkSpecOf = dkSpecOf;
         /* 🗄️ 서랍 안 진열 하나 (도련 11-21 · 1363 · 통일 : ✏️ 문구함 · 📔 📒 🧩 책 서랍 모두)
+           🪵 나무 칸막이 = 한 칸에 하나씩 (시안 131 나 · 도련 12-29) : 빈 칸도 칸막이가 보여요 · 칸 수 · 칸 폭은 서랍 폭에 맞게 (바뀌면 다시 재요)
            첫 줄부터 왼쪽 → 오른쪽 · 줄이 차면 아래 줄 · 3줄까지 보이고 (서랍 높이 = 든 만큼 · 3줄까지) · 넘으면 📦 소품함처럼 슬라이더로 내려요
            그리기 = 보이는 줄 + 조금 더만 (내릴 때 더 · 아주 많아도 가벼워요)
            L = 보일 차례 · make(x) = 카드 (글 또는 요소) · cw · ch = 카드 칸 너비 · 높이 (px) → 진열 요소 */
         function dkShelf(host, L, make, cw, ch) {
             host.innerHTML = ''; const sh = document.createElement('div'); sh.className = 'dk-shelf'; host.appendChild(sh);
             sh.style.setProperty('--cw', cw + 'px'); sh.style.setProperty('--ch', ch + 'px');
-            const G = 6, cols = Math.max(1, Math.floor((Math.max(cw, sh.clientWidth - 16) + G) / (cw + G)));
-            let n = 0;
+            let cols = 1, n = 0;
+            const fit = () => { const w = sh.clientWidth; if (!w) return; cols = Math.max(1, Math.floor(w / cw)); sh.style.setProperty('--n', cols); sh.style.setProperty('--w', Math.floor(w / cols) + 'px'); sh.classList.toggle('few', L.length <= cols * 2); };
+            fit(); new ResizeObserver((e, o) => { if (sh.isConnected) fit(); else o.disconnect(); }).observe(sh);
             const more = k => { const P = L.slice(n, n + k); n += P.length; P.forEach(x => { const c = make(x); if (typeof c === 'string') sh.insertAdjacentHTML('beforeend', c); else if (c) sh.appendChild(c); }); };
-            more(cols * 5);
+            more(cols * 5); fit();
             sh.addEventListener('scroll', () => { if (n < L.length && sh.scrollHeight - sh.scrollTop - sh.clientHeight < ch * 2) more(cols * 4); }, { passive: true });
             return sh;
         }

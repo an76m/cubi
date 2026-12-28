@@ -34,39 +34,39 @@ body:has(#pelRoom.show, #pcbRoom.show, #spkRoom.show, #pmRoom.show, #tkRoom.show
 
 /* 🗄️ 문구함 서랍 */
 .dkw-drawer { width: min(900px, 94vw); max-height: 90vh; filter: drop-shadow(0 14px 22px rgba(60, 30, 40, .3)); }
-.dkw-dtop { gap: 10px; padding: 10px 14px 8px; }   /* 틀 = css/style.css 🗄️ 서랍 창 틀 하나 */
-.dkw-dtop b { font-size: 16px; font-weight: 900; }
-.dkw-dtop small { font-size: 12px; font-weight: 700; opacity: .85; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dkw-din { flex: 1 1 auto; min-height: 0; padding: 0 14px 14px; overflow-y: auto; overflow-x: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0; overscroll-behavior: contain; }   /* 칸막이가 많아지면 서랍 안을 위아래로 (칸막이 높이 = 들어 있는 만큼) */
-.dkw-cats { display: flex; gap: 6px; padding: 2px 14px 8px; background: var(--db); border-left: 4px solid var(--dk); border-right: 4px solid var(--dk); overflow-x: auto; scrollbar-width: none; flex: none; }   /* 🗂 칸막이 이름 (도련 11-20 · 1359) */
+.dkw-din { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }   /* 틀 = css/style.css 🪵 · 넘으면 .dk-shelf 가 내려요 */
+.dkw-cats { display: flex; gap: 5px; padding: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; flex: none; }   /* 🗂 칸막이 이름 (도련 11-20 · 1359) */
 .dkw-cats::-webkit-scrollbar { display: none; }
 .dkw-cats[hidden] { display: none; }
-.dkw-cat { flex: none; border: 2px solid var(--dk); background: #fff; color: var(--dk); border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.dkw-cat { flex: none; border: 1.6px solid var(--dk); background: #fffaf0; color: var(--dk); border-radius: 5px; padding: 3px 10px; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .dkw-cat small { margin-left: 4px; font-weight: 800; opacity: .7; }
 .dkw-cat.on { background: var(--dk); color: #fff; }
 .dkw-catsep { flex: none; align-self: center; width: 2px; height: 20px; margin: 0 4px; background: var(--dk); opacity: .45; border-radius: 1px; }   /* 종류 │ 규격 (1360) */
-.dk-shelf { --g: 6px; flex: 0 0 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, var(--cw)); grid-auto-rows: minmax(var(--ch), auto); gap: var(--g); justify-content: start; align-content: start; padding: 8px; max-height: calc(var(--ch) * 3 + var(--g) * 2 + 16px + 6px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border: 3px solid var(--dk); background: repeating-linear-gradient(90deg, var(--dl) 0 22px, var(--dm) 22px 23px); }   /* 🗄️ 서랍 안 진열 하나 (js/desk.js dkShelf · 1363 · 문구함 · 책 서랍) : 3줄까지 · 넘으면 슬라이더 (📦 소품함처럼) */
-.dk-shelf > * { justify-self: center; touch-action: pan-y; }   /* 👆 위아래로 밀기 = 내리기 · 옆으로 끌기 = 꺼내기 */
+.dk-shelf { --wd: #f6dcb6; --wl: #b98c62; flex: 0 1 auto; min-height: 0; box-sizing: border-box; display: grid; grid-template-columns: repeat(var(--n, 1), var(--w, var(--cw))); grid-auto-rows: var(--ch); gap: 0; justify-content: start; align-content: start; height: calc(var(--ch) * 3); max-height: 60vh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  background: linear-gradient(90deg, var(--wd) 0 3px, var(--wl) 3px 5px, transparent 5px calc(100% - 5px), var(--wl) calc(100% - 5px) calc(100% - 3px), var(--wd) calc(100% - 3px)) 0 0 / var(--w) var(--ch) local,
+    linear-gradient(180deg, var(--wd) 0 3px, var(--wl) 3px 5px, rgba(107, 58, 58, .17) 5px, rgba(107, 58, 58, 0) 17px calc(100% - 5px), var(--wl) calc(100% - 5px) calc(100% - 3px), var(--wd) calc(100% - 3px)) 0 0 / var(--w) var(--ch) local,
+    linear-gradient(90deg, transparent 5px, rgba(107, 58, 58, .1) 5px, transparent 13px) 0 0 / var(--w) var(--ch) local,
+    repeating-conic-gradient(var(--dl) 0 25%, #fff7ea 0 50%) 0 0 / calc(var(--w) * 2) calc(var(--ch) * 2) local; }   /* 🗄️ 서랍 안 진열 하나 (js/deskdrawer.js dkShelf) = 🪵 나무 칸막이 한 칸에 하나 (시안 131 나 · 도련 12-29) : 넘으면 슬라이더 */
+.dk-shelf.few { height: calc(var(--ch) * 2); }   /* 두 줄까지면 두 줄 깊이 */
+@media (max-height: 640px) { .dk-shelf, .dk-shelf.few { height: calc(var(--ch) * 1.5); } }
+.dk-shelf > * { box-sizing: border-box; justify-self: center; align-self: center; touch-action: pan-y; }   /* 👆 위아래로 밀기 = 내리기 · 옆으로 끌기 = 꺼내기 */
 .dk-shelf::-webkit-scrollbar { width: 10px; }   /* 슬라이더 늘 보이게 (📦 소품함처럼 · scrollbar-width 를 쓰면 크롬이 이 모양을 무시해요) */
 .dk-shelf::-webkit-scrollbar-thumb { background: var(--dk); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 .dk-shelf::-webkit-scrollbar-track { background: transparent; }
-.dkw-it { position: relative; width: 74px; }
+.dkw-it { position: relative; width: calc(var(--w, 94px) - 14px); }
 .dkw-use { width: 100%; border: 0; background: transparent; border-radius: 12px; padding: 4px 2px 5px; text-align: center; color: #5b3f4a; transition: transform .12s, background .12s; }
 .dkw-use:hover { transform: translateY(-3px); background: rgba(255, 255, 255, .7); }
-.dkw-art { display: flex; justify-content: center; align-items: flex-end; height: 66px; }
+.dkw-art { display: flex; justify-content: center; align-items: flex-end; height: 84px; filter: drop-shadow(3px 4px 2px rgba(80, 45, 40, .24)); }
 .dkw-art > svg { height: 100%; width: auto; max-width: 70px; }
 .dkw-it.pen .dkw-art > svg { height: 100%; }
-.dkw-use b { display: block; font-size: 10.5px; line-height: 1.25; margin-top: 3px; word-break: keep-all; }
-.dkw-use em { display: inline-block; margin-top: 2px; font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: #8bc79a; border-radius: 999px; padding: 0 6px; }
+.dkw-use b { display: block; font-size: 10.5px; line-height: 1.25; margin-top: 4px; word-break: keep-all; background: #fffaf0; border: 1.4px solid #b98c62; border-radius: 4px; padding: 0 5px; width: fit-content; max-width: 100%; margin-inline: auto; }
+.dkw-use em { position: absolute; right: -3px; top: -9px; font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: #8bc79a; border-radius: 999px; padding: 0 6px; }
 .dkw-it.need .dkw-use { animation: gdNeedTool .65s ease-in-out 4 alternate; }
 .dkw-none { grid-column: 1 / -1; text-align: center; padding: 30px 10px; font-weight: 800; color: var(--dk); line-height: 2.2; }
-.dkw-dfront { height: 62px; gap: 16px; }
-.dkw-lbl { font-size: 13px; font-weight: 900; background: #fff; border: 2px solid var(--dk); color: var(--dk); border-radius: 6px; padding: 2px 10px; }
-.dkw-knob { width: 24px; height: 24px; }
 @media (max-height: 700px) { .dkw-cupart { margin-top: 110px; } .dkw-art { height: 60px; } }
-.dkw-drawer { position: relative; }
 /* 🗑 서랍 버리기 = 글씨 버튼 (도련 11-23 · 1420 · 🗄️ 스티커 서랍 .bkd-chip 모양 그대로 · 누르면 고르는 창 js/deskgd.js dkBinPick) */
-.dkw-dtop .dkw-binb { margin-left: auto; }
+.dkw-dfront .dkw-binb { position: absolute; right: 40px; top: calc(50% + 6px); translate: 0 -50%; border-radius: 6px; border-width: 1.8px; background: #fffaf0; }
+@media (max-width: 620px) { .dkw-dfront { justify-content: flex-start; } .dkw-dfront .dkw-knob { display: none; } .dkw-dfront .dkw-binb { right: 34px; } }
 @keyframes dkwWig { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }   /* 📱 문구함 창 (css/style.css .pk-room.binning) 이 써요
 
 /* ↩ 꺼낸 문구 정리 (도련 11-03 · js/deskgd.js dkwBackPaint) : 다이어리 아래 책상 위 버튼 → 카드 줄 (봉투 속처럼) → 톡 = 제자리로 */
@@ -153,7 +153,6 @@ html.desk-on:not(.desk-edit) .dkw-desk .dkw-t:hover { filter: drop-shadow(0 0 3p
 
 /* 🗄️ 📔 📒 책 서랍 (도련 11-20 · js/deskbook.js) : 문구함 서랍 틀 그대로 · 안 = 책 앞모습을 나란히 · 톡 = 꺼내서 펼치기 · 끌기 = 책상에 */
 #dbkTray .dkw-drawer { width: min(760px, 94vw); }
-#dbkTray .dkw-din { padding: 0 14px 14px; }   /* 진열 = .dk-shelf (문구함과 같은 것 · 1363) */
 .dbk-it { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .dbk-art { position: relative; display: block; flex: none; }
 .dbk-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
@@ -164,5 +163,4 @@ html.desk-on:not(.desk-edit) .dkw-desk .dkw-t:hover { filter: drop-shadow(0 0 3p
 /* 🧩 표지 · 내지 서랍 (도련 11-20 · 1355 · js/deskbook.js matCard) */
 .dbk-mat .dbk-art { display: flex; align-items: flex-end; justify-content: center; min-width: 64px; }
 .dbk-mat > small { font-size: 11px; color: #9a7f8c; margin-top: -4px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dk-shelf .dbk-it { max-width: var(--cw); }
-.dk-shelf .dbk-it > b { max-width: var(--cw); }
+.dk-shelf .dbk-it, .dk-shelf .dbk-it > b { max-width: calc(var(--w, var(--cw)) - 14px); }

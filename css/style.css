@@ -4061,33 +4061,37 @@ html.desk-on .toolbar { display: none !important; }   /* 💻 책상 화면에�
 #basketKindModal.bk-drw > .modal-content > .modal-title, #basketKindModal.bk-drw > .modal-content > .sub-modal-btns { display: none !important; }
 #basketKindModal.bk-drw .bk-msg { width: min(380px, 90vw); margin: 0 auto; background: #fff; border: 3px solid #8d6f7f; border-radius: 16px; color: #5a3d4a; font-weight: 700; }
 #basketKindModal.bk-drw .ab-tabs { width: min(460px, 94vw); margin: 0 auto 6px; }
-.bkd, .dkw-drawer { display: flex; flex-direction: column; }
-.bkd-top, .dkw-dtop { display: flex; align-items: center; background: var(--db); border: 4px solid var(--dk); border-bottom: 0; border-radius: 18px 18px 0 0; color: var(--dk); }
-.bkd-in, .dkw-din { background: var(--db); border-left: 4px solid var(--dk); border-right: 4px solid var(--dk); }
-.bkd-front, .dkw-dfront { display: flex; align-items: center; justify-content: center; margin: 0 10px; background: var(--db); border: 4px solid var(--dk); border-radius: 0 0 14px 14px; flex: none; }
-.bkd-knob, .dkw-knob { border-radius: 50%; background: #ffd36b; border: 3px solid var(--dk); }
+/* 🪵 진짜 나무 서랍 (시안 131 나 · 도련 12-29) : 상자 그림 = .dkw-wood (js/deskgd.js dkwWood) · 그 위에 글 · 버튼 · 물건만 · --sd = 바닥 왼쪽 자리 */
+.bkd, .dkw-drawer { position: relative; display: flex; flex-direction: column; }
+.dkw-wood { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.bkd > :not(.dkw-wood), .dkw-drawer > :not(.dkw-wood) { position: relative; }
+.bkd-top, .dkw-dtop { display: flex; align-items: center; box-sizing: border-box; min-height: 64px; padding: 24px calc(var(--sd, 57px) + 8px) 4px; color: var(--dk); flex: none; }
+.bkd-in, .dkw-din { padding: 0 var(--sd, 57px); }
+.bkd-front, .dkw-dfront { display: flex; align-items: center; justify-content: center; gap: 82px; box-sizing: border-box; height: 116px; padding: 11px 36px 0; flex: none; }
+.bkd-knob, .dkw-knob { position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; background: #fff4e2; border: 3px solid #b98c62; box-shadow: 2px 7px 0 -1px rgba(107, 58, 58, .2), inset 0 -4px 0 rgba(185, 140, 98, .22); }
+.bkd-cnt, .dkw-lbl { box-sizing: border-box; min-width: 184px; max-width: 280px; margin: 0; padding: 5px 14px; text-align: center; font-size: 16px; font-weight: 900; line-height: 1.2; color: #5b3f4a; background: #fffaf0; border: 1.6px solid #b98c62; border-radius: 4px; box-shadow: 0 0 0 5px #f3e3c8, 0 0 0 7.5px #b98c62, 2px 5px 0 7px rgba(107, 58, 58, .16); }
+.bkd-cnt small, .dkw-lbl small { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-height: 760px) { .bkd-front, .dkw-dfront { height: 92px; } }
+@media (max-width: 620px) { .bkd-front, .dkw-dfront { gap: 26px; padding: 11px 20px 0; } .bkd-cnt, .dkw-lbl { min-width: 120px; } .bkd-knob, .dkw-knob { width: 28px; height: 28px; } }
 /* ↑ 🗄️ 서랍 창 틀 하나 (도련 11-13 · 🏷 스티커 서랍 .bkd · ✏️ 문구함 서랍 .dkw-drawer 가 같이 써요 · 여기만 고치면 둘 다) · 크기 · 여백처럼 다른 것만 아래 · css/deskgd.css 에 따로 */
-.bkd { width: min(460px, 94vw); margin: 0 auto; filter: drop-shadow(0 12px 18px rgba(60, 30, 40, .28)); color: var(--dk); }
-.bkd-top { cursor: grab; touch-action: none; gap: 6px; padding: 8px 10px 8px; }
-.bkd-top > b { font-size: 15px; font-weight: 900; white-space: nowrap; }
+.bkd { width: min(500px, 96vw); margin: 0 auto; filter: drop-shadow(0 12px 18px rgba(60, 30, 40, .28)); color: var(--dk); }
+.bkd-top { cursor: grab; touch-action: none; gap: 6px; }
 .bkd-sp { flex: 1; }
 .bkd-chip { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 9px; border: 2px solid var(--dk); border-radius: 999px; background: #fff; color: var(--dk); font: inherit; font-size: 12.5px; font-weight: 900; white-space: nowrap; cursor: pointer; flex: none; }
 .bkd-chip:hover { background: var(--dl); }
-.bkd-in { padding: 0 12px 12px; }
-.bkd-in .bk-how { margin: 0 0 10px; border-color: var(--dk); color: var(--dk); }
-#basketKindModal .bkd .bk-bin { max-width: none; height: clamp(300px, 54vh, 500px); margin: 0; border-radius: 10px; background: var(--dl) !important; border: 3px solid var(--dk) !important; box-shadow: inset 0 12px 0 var(--dm) !important; }   /* 서랍 속 = 바닥 + 안쪽 벽 한 줄 */
+.bkd-in .bk-how { margin: 8px 8px 0; border-width: 1.6px; border-color: #b98c62; border-radius: 5px; background: #fffaf0; color: #5b3f4a; }
+#basketKindModal .bkd .bk-bin { max-width: none; height: clamp(300px, 54vh, 500px); margin: 0; border-radius: 0; background: none !important; border: 0 !important; box-shadow: none !important; }   /* 서랍 속 = 나무 상자 바닥 (.dkw-wood) */
 #basketKindModal .bkd .bk-bin::before, #basketKindModal .bkd .bk-bin::after { display: none !important; }
-#basketKindModal .bkd .bk-pile { inset: 16px 10px 10px; }
+#basketKindModal .bkd .bk-pile { inset: 10px 6px 6px; }
 .bkd .bk-say { border: 3px solid var(--dk) !important; color: var(--dk); }
-.bkd-front { position: relative; gap: 12px; height: 58px; }
-.bkd-knob { width: 22px; height: 22px; flex: none; }
-.bkd-cnt { font-size: 12px; font-weight: 900; background: #fffaf2; border: 2px solid var(--dk); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+.bkd-front { gap: 34px; }
+.bkd.bk-ph .bkd-front { gap: 22px; height: 88px; }
+#basketKindModal .bkd.bk-ph .bk-bin { height: clamp(260px, 46vh, 460px); }
 .bkd-get { height: 32px; }
 .bkd-get.glow { animation: bkGlow 1.4s ease-out 1; }
 .bkd-bag { margin: 8px 10px 0; padding: 6px 10px; background: #fff; border: 2px solid var(--dk); border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 1.45; text-align: center; word-break: keep-all; }
 /* 📱 폰 (basket.js bkPhone → .bk-ph) : 한 줄 = 이름 · 정리 · 공유 · 버리기(글자만) · ✕ (도련 11-09) */
-.bkd.bk-ph .bkd-top { gap: 4px; padding-right: 6px; }
-.bkd.bk-ph .bkd-top > b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bkd.bk-ph .bkd-top { gap: 4px; }
 .bkd-x { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font: inherit; cursor: pointer; padding: 0; }
 .bkd.bk-ph .bkd-tools { display: flex; gap: 4px; flex: none; }
 .bkd.bk-ph .bkd-tools .bkd-chip { height: 28px; padding: 0 8px; font-size: 12px; }
@@ -4098,7 +4102,7 @@ html:not(.desk-on) .win-x {
   background: none !important; border: 0 !important; box-shadow: none !important; outline: 0; color: #e07595 !important; font-size: 19px !important; font-weight: 800; line-height: 1; padding: 0 !important; width: 32px !important; height: 32px !important; min-width: 0 !important; place-items: center; justify-content: center; align-items: center; cursor: pointer; }   /* display 는 그대로 (숨긴 ✕ 가 보이지 않게) */
 html:not(.desk-on) .dg-x { color: #e07595; }   /* 🩷 다꾸하는 법 메모 ✕ (그림 ✕ → 같은 분홍 · 같은 굵기) */
 html:not(.desk-on) .dg-x svg { width: 15px; height: 15px; stroke-width: 2.6; }
-@media (max-width: 480px) { .bkd-top .bkd-chip > span { display: none; } .bkd-front { gap: 8px; } .bkd-get { font-size: 12px; padding: 0 8px; } }   /* 📱 위 줄 = 아이콘만 */
+@media (max-width: 480px) { .bkd-get { font-size: 12px; padding: 0 8px; } }   /* 📱 위 줄 = 아이콘만 */
 /* 🗄 서랍에서 연 창 = 화면 맨 위에 붙어요 (js/desk.js dkDrawerPull · 위에서 내려오고 · 닫으면 위로 · 도련 11-05) */
 .modal.dk-drop { align-items: flex-start !important; padding-top: 0 !important; }
 .modal.dk-drop > .modal-content { margin-top: 0 !important; }

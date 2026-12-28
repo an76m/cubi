@@ -214,7 +214,8 @@
     }
     const bkQty = L => B.kind === 'leaf' ? L.reduce((a, e) => a + (e.q0 ? Math.max(0, +e.q || 0) : 1), 0) : L.length;   // 📃 속지 = 남은 장 수 (한 묶음 30장 · 쓰면 줄어요 · 도련 12-18 '한 번 썼는데 1장') · 다른 종류 = 시트 · 묶음 · 롤 개수
     /* 🗄️ 스티커 서랍 (도련 11-05 : 창 안의 바구니 → 서랍 하나만 · 문구함 서랍과 같은 셀 그림 = 단색 + 굵은 선)
-       위 = 이름 · 📒 정리 · 📤 공유 · 🗑 버리기 (윗판을 잡고 옮겨요 · ‹ 스티커 · ✕ 없음 · 도련 11-05) · 안 = 쓰는 법 한 줄 + 종이 (끌어 치우기 · 💻 밖으로 끌어내기 · 📱 톡) · 앞판 = 🏪 받기 · 손잡이 · 몇 장 */
+       (시안 131 나 · 도련 12-29 : 나무 서랍 · 앞판 = 손잡이 둘 + 이름표(이름 · 몇 장) · 뒷벽 = 🏪 받기 · 정리 · 공유 · 버리기 · 📱 폰은 받기가 앞판)
+       위 = 📒 정리 · 📤 공유 · 🗑 버리기 (윗판을 잡고 옮겨요 · ‹ 스티커 · ✕ 없음 · 도련 11-05) · 안 = 쓰는 법 한 줄 + 종이 (끌어 치우기 · 💻 밖으로 끌어내기 · 📱 톡) · 앞판 = 🏪 받기 · 손잡이 · 몇 장 */
     const BK_DRW_RGB = [245, 166, 190];                                       // 🎨 스티커 서랍 몸 색 (문구함보다 진하게 · 도련 11-05 채도 올리기)
     function bkDraw() {
         const wrap = bq('abBody'); if (!wrap) return;
@@ -225,14 +226,16 @@
         const ord = has ? bkOrder() : [], show = ord.slice(-BK_MAX);
         const ph = UI.menu(), ti = ic => ph ? '' : ic;   // ▤ 하단 메뉴 모드 (💻 📲 📱) = 글자만 · ✕ 옆 한 줄에 (도련 11-09 폰 · 11-10 하단 메뉴 모두 · 🪑 책상은 그대로)
         const tools = `${tool(has && abSortOk(B.kind), ti('📒'), '정리', 'abDesk()')}${window.SHARE_ON ? tool(has, ti('📤'), '공유', 'bkShare()', 'bk-share') : ''}${tool(has, ti('🗑'), '버리기', 'bkBin()', 'bk-binb')}`;
+        const getB = `<button type="button" class="bkd-chip bkd-get" id="bkGet" onclick="bkGetKind()">🏪 기본${esc(nm)} 받기</button>`;
         wrap.innerHTML = `<div class="bkd${ph ? ' bk-ph' : ''}" style="--db:${c.body};--dl:${c.light};--dk:${c.line};--dm:${c.mid}">
-            <div class="bkd-top win-grip" title="끌어서 서랍을 옮길 수 있어요"><b>🗄️ ${esc(nm)}</b><i class="bkd-sp"></i>
+            <div class="bkd-top win-grip" title="끌어서 서랍을 옮길 수 있어요">${ph ? '' : getB}<i class="bkd-sp"></i>
                 ${ph ? `${has ? `<span class="bkd-tools">${tools}</span>` : ''}<button type="button" class="bkd-x win-x" onclick="closeModal('basketKindModal')" aria-label="닫기">✕</button>` : tools}</div>
             <div class="bkd-in">${how}${has
                 ? `<div class="bk-bin"><div class="bk-pile" id="bkPile">${show.map(bkCard).join('')}</div></div>`
-                : `<div class="bk-bin empty"><button type="button" class="bk-say" onclick="bkGlowGet()"><b>🗄️ 서랍이 텅 비었어요</b><span>앞의 <em>🏪 기본${esc(nm)} 받기</em>로<br>받아서 채워요</span></button></div>`}</div>
-            <div class="bkd-front"><button type="button" class="bkd-chip bkd-get" id="bkGet" onclick="bkGetKind()">🏪 기본${esc(nm)} 받기</button><i class="bkd-knob"></i><span class="bkd-cnt">${has ? bkCount(bkQty(B.list)) : '비었어요'}</span></div>
+                : `<div class="bk-bin empty"><button type="button" class="bk-say" onclick="bkGlowGet()"><b>🗄️ 서랍이 텅 비었어요</b><span><em>🏪 기본${esc(nm)} 받기</em>로<br>받아서 채워요</span></button></div>`}</div>
+            <div class="bkd-front">${ph ? '' : '<i class="bkd-knob"></i>'}<span class="bkd-cnt">${esc(nm)}<small>${has ? bkCount(bkQty(B.list)) : '비었어요'}</small></span>${ph ? getB : '<i class="bkd-knob"></i>'}</div>
             ${bagNt}</div>`;
+        if (window.dkwWood) dkwWood(wrap.querySelector('.bkd'));                // 🪵 나무 서랍 상자 (js/deskgd.js · 문구함과 같은 그림)
         if (window.dkSlotPaint) dkSlotPaint(wrap.querySelector('.bkd'), 'h:' + B.kind, null, null, BK_DRW_RGB);   // 🎨 서랍 색 = 책상 서랍장 그 칸 색 (도련 11-13 · 문구함과 같은 함수 하나 · 책상에 없으면 처음 색)
         if (!has) return;
         bkPlace(show, false);

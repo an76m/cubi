@@ -127,14 +127,43 @@
             document.body.appendChild(r); return r;
         }
         /* 🗄️ 서랍 창 하나로 (도련 11-21 · ✏️ 문구함 · 📔 📒 🧩 책 서랍 = 같은 창 · 공통 뼈대 + 서랍마다 다른 것만)
-           모양 = 위 이름줄(이름 · 어느 칸 · 덧붙일 버튼 · ✕) · 걸러 보기 줄 · 서랍 안 · 앞판 이름 · 아래 안내줄 · 색 = 그 칸 색 (dkSlotPaint) · 책상 위 그 서랍장에서 커지며 나와요
+           모양 = 진짜 나무 서랍 (시안 131 나 · 도련 12-29 · 나무 상자 그림 = dkwWood) : 안쪽 뒷벽 = 걸러 보기 이름표 · 바닥 = 칸막이 진열 (dkShelf) · 앞판 = 손잡이 둘 + 이름표(이름 · 어느 칸) + 덧붙일 버튼 · 앞판 색 = 그 칸 색 (dkSlotPaint) · 책상 위 그 서랍장에서 커지며 나와요
            op = { k, u, s : 그 칸 · title, sub, label : 이름 · tools : 위 줄에 더할 버튼 html · cats, inn : 걸러 보기 · 서랍 안 id · foot : 아래 줄 html · cls : 창 class 더하기 · shut : 닫기 }
            → 서랍 창 (그 안을 그리는 건 서랍마다 · dkFilterBar · dkShelf) */
+        /* 🪵 나무 서랍 상자 그림 하나 (시안 131 나 · 도련 12-29 · 🗄️ 문구함 · 책 · 앱 서랍 .dkw-drawer · 🏷 스티커 서랍 .bkd 가 같이)
+           뒤 테두리 · 안쪽 벽 셋 · 바닥 · 앞판을 지금 크기에 맞게 그려요 (든 만큼 높이가 달라져요) · 앞판 색 = css --db (dkSlotPaint) · 선 = --dk */
+        function dkwWood(box) {
+            const bk = box && box.querySelector('.dkw-dtop, .bkd-top'), fr = box && box.querySelector('.dkw-dfront, .bkd-front'); if (!bk || !fr) return;
+            const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'dkw-wood'); sv.setAttribute('aria-hidden', 'true'); sv.dataset.an = 1; box.prepend(sv);
+            const w0 = '#fbe9cf', ln = '#b98c62', id = 'wd' + Math.random().toString(36).slice(2, 7); let sig = '';
+            const pl = P => 'M' + P.map(p => p.map(v => Math.round(v * 10) / 10).join(' ')).join('L') + 'z', pa = (d, f, w, x) => `<path d="${d}" fill="${f}"${w ? ` stroke="${ln}" stroke-width="${w}" stroke-linejoin="round"` : ''} ${x || ''}/>`;
+            const draw = () => {
+                const W = box.clientWidth, y1 = bk.offsetTop + bk.offsetHeight, y2 = fr.offsetTop, H = y2 + fr.offsetHeight; if (!W || y2 <= y1) return;
+                const s = [W, y1, y2, H].join(); if (s === sig) return; sig = s;
+                const q = W < 620 ? .55 : 1, X = x => W - x, f = 22 * q, b = f + 9 * q, tb = 15 * q, tf = 17 * q, sd = 18 * q, y0 = 8, yi = y0 + 14;
+                const ib = b + tb, iF = f + tf, fb = ib + sd * .62, ff = iF + sd, F = pl([[fb, y1], [X(fb), y1], [X(ff), y2], [ff, y2]]);
+                box.style.setProperty('--sd', Math.ceil(ff) + 'px');
+                const fx = 4, fw = W - 8, fh = H - y2 - 13, r = Math.min(20, fh / 3);
+                const face = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+                const top = pl([[fx + 8, y2], [W - fx - 8, y2], [W - fx, y2 + 21], [fx, y2 + 21]]), fc = face(fx, y2 + 13, fw, fh, r), body = `style="fill:var(--db);stroke:var(--dk)" stroke-width="3.2" stroke-linejoin="round"`;
+                sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
+                sv.innerHTML = `<linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3a3a" stop-opacity=".22"/><stop offset="1" stop-color="#6b3a3a" stop-opacity="0"/></linearGradient><linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="${ff}" x2="${fb + 24}" y1="0" y2="0"><stop offset="0" stop-color="#6b3a3a" stop-opacity=".16"/><stop offset="1" stop-color="#6b3a3a" stop-opacity="0"/></linearGradient>`
+                    + pa(pl([[b, y0], [X(b), y0], [X(f), y2], [f, y2]]), '#fdf1e0', 3)
+                    + pa(pl([[ib, yi], [X(ib), yi], [X(fb), y1], [fb, y1]]), '#edd8bf', 2.2) + pa(pl([[ib, yi], [fb, y1], [ff, y2], [iF, y2]]), '#e3cab2', 2.2) + pa(pl([[X(ib), yi], [X(fb), y1], [X(ff), y2], [X(iF), y2]]), '#f5e2c9', 2.2)
+                    + pa(F, '#fff7ea', 2.2) + `<rect x="${ff}" y="${y1}" width="${W - 2 * ff}" height="${Math.min(20, y2 - y1)}" fill="url(#${id}a)"/>` + pa(F, `url(#${id}b)`)
+                    + `<path d="${top}" ${body}/><path d="${top}" fill="#fff" opacity=".42"/><path d="${fc}" ${body}/>`
+                    + `<path d="M${fx + 5} ${H - 15}a${r - 4} ${r - 5} 0 0 0 ${r - 4} ${r - 6}h${fw - 2 * r - 2}a${r - 4} ${r - 5} 0 0 0 ${r - 4} ${6 - r}" fill="none" stroke="#6b3a3a" stroke-width="5" opacity=".1"/><path d="M${fx + 20} ${y2 + 20}h${fw - 40}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>`
+                    + `<path d="${face(fx + 22, y2 + 28, fw - 44, fh - 30, 11)}" fill="#fff" fill-opacity=".2" stroke="#6b3a3a" stroke-opacity=".3" stroke-width="2.4"/>`;
+            };
+            const ro = new ResizeObserver(() => { if (!sv.isConnected) { ro.disconnect(); return; } draw(); }); [box, bk, fr].forEach(n => ro.observe(n)); if (box.querySelector('.dkw-din')) ro.observe(box.querySelector('.dkw-din'));
+            draw();
+        }
+        window.dkwWood = dkwWood;
         async function dkDrawerWin(id, op) {
             const r = dkwRoom(id, op.shut);
-            r.innerHTML = `<div class="dkw-drawer${op.cls ? ' ' + op.cls : ''}"><div class="dkw-dtop"><b>${op.title}</b><small>${htmlEsc(op.sub || '')}</small>${op.tools || ''}</div>`   // ✕ 닫기 · 아래 안내 줄 = 영구 삭제 (도련 11-23 · 1420 · 닫기 = 창 밖 · 서랍 톡)
-                + `<div class="dkw-cats" id="${op.cats}"></div><div class="dkw-din" id="${op.inn}"></div><div class="dkw-dfront"><span class="dkw-lbl">${op.label}</span><i class="dkw-knob"></i></div></div>`;
-            const box = r.querySelector('.dkw-drawer');
+            r.innerHTML = `<div class="dkw-drawer${op.cls ? ' ' + op.cls : ''}"><div class="dkw-dtop"><div class="dkw-cats" id="${op.cats}"></div></div><div class="dkw-din" id="${op.inn}"></div>`   // ✕ 닫기 · 아래 안내 줄 = 영구 삭제 (도련 11-23 · 1420 · 닫기 = 창 밖 · 서랍 톡)
+                + `<div class="dkw-dfront" title="${htmlEsc(op.title || '')}"><i class="dkw-knob"></i><span class="dkw-lbl">${String(op.label || '').replace(/^\S+\s/, '')}<small>${htmlEsc(op.sub || '')}</small></span><i class="dkw-knob"></i>${op.tools || ''}</div></div>`;   // 이름표 = 글씨만 (앞 그림 글자는 빼요)
+            const box = r.querySelector('.dkw-drawer'); dkwWood(box);
             await dkSlotPaint(box, op.k, op.u, op.s, [248, 191, 205]);         // 🎨 서랍 색 = 그 칸 색 (스티커 서랍과 같은 함수)
             return r;
         }
@@ -356,7 +385,7 @@
                 const pg = dkwOut(id), need = DKW.need && cabGOf(id) === DKW.need;
                 return `<div class="dkw-it${need ? ' need' : ''}${dkwIsPen(id) ? ' pen' : ''}" data-id="${htmlEsc(id)}"><button type="button" class="dkw-use" title="${twzNoHand(id) ? '고르기' : '꺼내 쓰기'}"><span class="dkw-art">${dkwArt(id)}</span><b>${htmlEsc(dkwName(id))}</b>${pg ? '<em>페이지에</em>' : dkwTwzNow(id) ? '<em>✔ 사용 중</em>' : ''}</button></div>`;
             };
-            const g = list.length ? dkShelf(inn, list, card, 74, 104) : null;   // 🗄️ 서랍 안 진열 = 책 서랍과 같은 것 (js/desk.js dkShelf · 1363)
+            const g = list.length ? dkShelf(inn, list, card, 94, 136) : null;   // 🗄️ 서랍 안 진열 = 책 서랍과 같은 것 (js/desk.js dkShelf · 1363)
             if (!g) inn.innerHTML = '<div class="dkw-none">서랍이 비었어요 · 🛍️ 봉투에서 문구를 끌어다 넣어요</div>';
             inn.onclick = e => {                                                   // 톡 = 꺼내 쓰기
                 const it = e.target.closest('.dkw-it'); if (!it || (g && g._drag)) return;
