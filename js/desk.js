@@ -890,7 +890,7 @@
             dkSave(); deskModeRender(); deskBoxRender(); deskEditPaint();
             return it;
         }
-        /* 🪑 만든 소품을 책상에 (js/propmaker.js ✅ 소품완성) : 파일 저장이 먼저 (못 하면 오류 = 만들던 것 그대로) → 목록 한 줄 → 고른 자리 · 맨 앞 */
+        /* 🪑 만든 소품을 책상에 (js/propmaker.js ✅ 도안완성) : 파일 저장이 먼저 (못 하면 오류 = 만들던 것 그대로) → 목록 한 줄 → 고른 자리 · 맨 앞 */
         window.deskMade = async m => {
             if (window.shopTryOn && shopTryOn()) throw shopTryErr();
             if (DK.partial && !(await dkOwnReady().catch(() => false))) throw new Error('own');   // 💤 먼저 가진 것 목록

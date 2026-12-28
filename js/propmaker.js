@@ -6,15 +6,15 @@
    - 오른쪽 : 🗂️ 레이어 (끌어서 차례 · 폴더 · 잠금 · ⚙) | 💠 모양 (고른 부품 · 쌓은 블록)
    - 📦 쓸 때 읽어요 (js/util.js JS_LAZY prop · 모양 = css/propmaker.css + 도안앱 css/padpaint.css .pp-*) · 여는 곳 = js/tablet.js wsProp
    - 그리기 = part (모양 → 두께 · 법선) → 재질마다 한 겹 (plate 무늬 판) → light (WebGL2 셰이더 · mt.w = 결 번호) → compose (쌓기 · 그림자)
-   - 💾 임시보관 = 그림판과 같은 칸 (js/drive.js draftWrite · 이름 '소품' · v 2) · 완성 = 책상 소품 하나 (js/desk.js deskMade) */
+   - 💾 임시보관 = 그림판과 같은 칸 (js/drive.js draftWrite · 이름 '소품' · v 2) · ✅ 도안완성 (🖨️ 3D 프린터도) = 도안 폴더 '소품-' 에 도안 하나 (js/own.js propDesignSave · 도련 12-29) → 책상 소품 하나 (js/desk.js deskMade) */
 (function () {
     'use strict';
-    let ON = false, PL = false, O_ = null, SAVED = '';
+    let ON = false, PL = false, O_ = null, SAVED = '', DZB = '';   // DZB = 도안 폴더에 이미 있는 모습 (같으면 또 저장하지 않아요)
     const N = {}, $ = q => N[q.slice(1)];
     const ROOT = document.createElement('div');
     ROOT.innerHTML = `<div class="pm-bar" data-n="bar"><div class="pp-mode pm-tabs" data-n="tabs"><button type="button" data-t="shape">💠 모양</button><button type="button" data-t="paint">🖌️ 칠하기</button><button type="button" data-t="line">🧵 실 · 끈</button></div><div class="pp-qa"><button type="button" data-n="un" aria-label="되돌리기">↶</button><button type="button" data-n="re" aria-label="다시 하기">↷</button></div><button type="button" class="pp-tourb pm-eb" data-n="eb">💡 예시 보기</button></div><div class="pm-left" data-n="left"></div>
         <div class="pm-mid" data-n="mid"><canvas class="pm-B" data-n="B"></canvas><svg class="pm-O" data-n="O" xmlns="http://www.w3.org/2000/svg"></svg><div class="pm-say" data-n="say" hidden></div><div class="pm-vb"><button type="button" class="z" data-n="zm" aria-label="작게">−</button><button type="button" data-n="zv">100%</button><button type="button" class="z" data-n="zp" aria-label="크게">+</button><button type="button" data-n="hd">✋ 손바닥</button><button type="button" data-n="gr">▦ 격자</button><button type="button" data-n="mr">⇋ 대칭</button><button type="button" data-n="ol">✒️ 선 보기</button></div></div>
-        <div class="pm-rt" data-n="rtab"></div><div class="pm-right" data-n="right"></div><button type="button" class="pm-p3" data-n="p3" hidden>🖨️ 3D 프린터로 만들기</button><button type="button" class="pm-ok" data-n="ok">✅ 소품완성</button><div class="pm-ex" data-n="ex" hidden></div>`;
+        <div class="pm-rt" data-n="rtab"></div><div class="pm-right" data-n="right"></div><button type="button" class="pm-p3" data-n="p3" hidden>🖨️ 3D 프린터로 만들기</button><button type="button" class="pm-ok" data-n="ok">✅ 도안완성</button><div class="pm-ex" data-n="ex" hidden></div>`;
     ROOT.querySelectorAll('[data-n]').forEach(e => { N[e.dataset.n] = e; });
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};let S=2.5;
 function edt(a,w,h){const I=1e20,g=new Float64Array(w*h);for(let i=0;i<w*h;i++){const v=a[i*4+3]/255;g[i]=v>=.996?I:v<=0?0:Math.max(0,v-.5)**2}
@@ -494,13 +494,14 @@ const TH={"pouch": "data:image/webp;base64,UklGRuwqAABXRUJQVlA4WAoAAAAQAAAAAwEAn
 let ro=null;
 window.propOpen=o=>{ON=true;O_=o;o.bar.insertBefore($('#bar'),o.bar.lastElementChild);o.L.append($('#left'));o.C.append($('#mid'));o.R.append($('#rtab'),$('#right'),$('#p3'),$('#ok'));$('#p3').hidden=!(window.print3dOn&&print3dOn());o.room.append($('#ex'));
  if(!gl){$('#left').innerHTML='<section class="cd"><h3>⚠ 이 기기에서는 소품 앱을 쓸 수 없어요</h3></section>';$('#ok').disabled=true;return}
- const d=o.draft&&o.draft.v===2&&o.draft.d&&Array.isArray(o.draft.d.A)?JSON.parse(JSON.stringify(o.draft.d)):{A:[],FL:[]};A=d.A;FL=d.FL||[];gid=A.concat(FL).reduce((m,p)=>Math.max(m,+p.id||0),0);gsel=0;stp=-1;rn=lyop=0;NS=null;rt='ly';join=false;sel=-1;U=[];Y=[];draft=drag=cur=null;tab='shape';tool='pick';opt={line:false,grid:true,mir:false};SAVED=body();pop(false);ui();fit();ro=new ResizeObserver(()=>{if(ON&&!PL)fit()});ro.observe($('#mid'))};
+ const d=o.draft&&o.draft.v===2&&o.draft.d&&Array.isArray(o.draft.d.A)?JSON.parse(JSON.stringify(o.draft.d)):{A:[],FL:[]};A=d.A;FL=d.FL||[];gid=A.concat(FL).reduce((m,p)=>Math.max(m,+p.id||0),0);gsel=0;stp=-1;rn=lyop=0;NS=null;rt='ly';join=false;sel=-1;U=[];Y=[];draft=drag=cur=null;tab='shape';tool='pick';opt={line:false,grid:true,mir:false};SAVED=body();DZB=o.design?SAVED:'';pop(false);ui();fit();ro=new ResizeObserver(()=>{if(ON&&!PL)fit()});ro.observe($('#mid'))};
 window.propStop=()=>{ON=false;placeEnd();if(ro)ro.disconnect();ro=null;for(const k of['bar','left','mid','rtab','right','p3','ok','ex'])ROOT.append(N[k]);A=[];FL=[];sel=-1;gsel=0;U=[];Y=[];draft=drag=NS=null;GEO.clear();IMG.clear();PM.clear();O_=null};
 window.propEmpty=()=>!A.length&&!FL.length;
 window.propDirty=()=>ON&&body()!==SAVED;
 window.propSaveDraft=async()=>{if(!ON||!window.draftWrite)return true;const s=body();if(s===SAVED)return true;try{if(A.length)await draftWrite('소품',{v:2,d:JSON.parse(s)});else await draftDrop('소품');SAVED=s;return true}catch(e){console.warn('💾 소품 임시보관',e);return false}};
 if(window.tsAuto)tsAuto({dirty:()=>propDirty(),save:()=>propSaveDraft()});
-/* ───── ✅ 소품완성 → 진짜 책상에 놓기 ───── */
+/* ───── ✅ 도안완성 → 📐 도안 저장 → 진짜 책상에 놓기 ───── */
+async function saveDz(t){const b=body();if(b===DZB||!window.propDesignSave||(window.shopTryOn&&shopTryOn()))return true;try{await propDesignSave(JSON.parse(b),window.collThumb?await collThumb(url(t),240):'');DZB=b;return true}catch(e){console.warn('📐 소품 도안',e);if(window.showMsg)showMsg('⚠ 도안을 저장하지 못했어요.<br>인터넷을 확인한 뒤 다시 해 주세요.');return false}}
 const wait=t=>new Promise(r=>setTimeout(r,t));
 async function shot(){for(let i=0;i<60&&A.some(p=>!hid(p)&&p.dirty!==0);i++){draw();await wait(40)}const x=pic.getContext('2d');compose(x);const d=x.getImageData(0,0,W*S,H*S).data;let a=1e9,b=1e9,c=-1,e=-1;for(let y=0;y<H*S;y++)for(let q=0;q<W*S;q++)if(d[(y*W*S+q)*4+3]>8){if(q<a)a=q;if(q>c)c=q;if(y<b)b=y;if(y>e)e=y}if(c<0)return null;const t=cv(c-a+3,e-b+3);t.getContext('2d').drawImage(pic,1-a,1-b);return t}
 const url=c=>{let u='';try{u=c.toDataURL('image/webp',.92)}catch(e){}return/^data:image\/webp/.test(u)?u:c.toDataURL('image/png')};
@@ -510,14 +511,14 @@ function placeDraw(){const R=stage(),k=R.width/1920,w=P_.w*P_.z,z=w*P_.r;P_.x=Ma
 function placeEnd(){if(!P_)return;P_.el.remove();removeEventListener('resize',placeDraw);document.body.classList.remove('pm-place-on');P_=null;PL=false}
 /* 🖨️ 3D 프린터 (js/print3d.js · 책상에 있을 때만) = 한 층씩 뽑은 다음 같은 책상 놓기 창으로 */
 const goOut=async p3=>{if(PL||!ON)return;const B=[$('#ok'),$('#p3')];B.forEach(b=>b.disabled=true);let t=null;try{t=await shot()}finally{B.forEach(b=>b.disabled=false)}if(!ON||PL)return;if(!t||!stage()){if(window.showMsg)showMsg('🪑 아직 만든 부품이 없어요.');return}
- PL=true;let P3=null;if(p3){document.body.classList.add('pm-place-on');try{P3=await print3dRun(t)}catch(e){console.warn('🖨️',e)}if(!ON||!PL){if(P3)P3.end();document.body.classList.remove('pm-place-on');return}}const el=h('div','pm-place',`<img alt="내가 만든 소품" draggable="false"><div class="pm-db"><button type="button" class="pm-b" data-a="back">‹ 계속 만들기</button><label><span>크기</span><input type="range" min="40" max="200" value="100" aria-label="크기"></label><button type="button" class="pm-b pm-put" data-a="put">✅ 책상에 놓기</button></div>`),im=el.firstChild,R=stage(),k=R.width/1920;
+ PL=true;if(!await saveDz(t)||!ON||!PL){PL=false;return}let P3=null;if(p3){document.body.classList.add('pm-place-on');try{P3=await print3dRun(t)}catch(e){console.warn('🖨️',e)}if(!ON||!PL){if(P3)P3.end();document.body.classList.remove('pm-place-on');return}}const el=h('div','pm-place',`<img alt="내가 만든 소품" draggable="false"><div class="pm-db"><button type="button" class="pm-b" data-a="back">‹ 계속 만들기</button><label><span>크기</span><input type="range" min="40" max="200" value="100" aria-label="크기"></label><button type="button" class="pm-b pm-put" data-a="put">✅ 책상에 놓기</button></div>`),im=el.firstChild,R=stage(),k=R.width/1920;
  P_={el,im,src:url(t),w:BASE*t.width/(W*S),r:t.height/t.width,z:1,x:(innerWidth/2-R.left)/k,y:Math.min(1000,(innerHeight*.86-R.top)/k)};im.src=P_.src;document.body.append(el);document.body.classList.add('pm-place-on');placeDraw();addEventListener('resize',placeDraw);if(P3){const a=P3,b=im.getBoundingClientRect(),k=a.width/b.width,end=()=>el.classList.remove('fly');el.classList.add('fly');P3.end();if(im.animate)im.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${k})`,easing:'cubic-bezier(.3,0,.6,1)'},{transform:`translate(${(a.left-b.left)*.45}px,${Math.min(0,(a.top-b.top)*.6)-70}px) scale(${(k+1)/2})`,offset:.5,easing:'cubic-bezier(.5,0,.8,.6)'},{transform:'none'}],{duration:760}).onfinish=end;else end()}
  el.querySelector('input').oninput=e=>{P_.z=e.target.value/100;placeDraw()};
  im.onpointerdown=e=>{e.preventDefault();im.setPointerCapture(e.pointerId);const R=stage(),k=R.width/1920,dx=e.clientX/k-P_.x,dy=e.clientY/k-P_.y;im.onpointermove=e=>{P_.x=e.clientX/k-dx;P_.y=e.clientY/k-dy;placeDraw()};im.onpointerup=im.onpointercancel=()=>{im.onpointermove=null}};
  el.querySelector('[data-a=back]').onclick=()=>{placeEnd();fit()};el.querySelector('[data-a=put]').onclick=put};
 $('#ok').onclick=()=>goOut();$('#p3').onclick=()=>goOut(1);
 async function put(){const p=P_;if(!p||p.busy)return;p.busy=true;p.el.querySelectorAll('button,input').forEach(b=>b.disabled=true);const g=window.gaugeWait?gaugeWait('🪑 소품을 책상에 놓고 있어요'):null,w=Math.round(p.w*p.z),z=Math.round(w*p.r);let u=null;
- try{u=await deskMade({name:'내가 만든 소품',img:p.src,w,h:z,x:Math.round(p.x-w/2),y:Math.round(p.y-z)})}catch(e){console.warn('🪑 소품완성',e);if(window.showMsg)showMsg(e&&e.code==='try'?'🏪 적용해보기에서는 저장하지 않아요.':'⚠ 소품을 저장하지 못했어요.<br>인터넷을 확인한 뒤 다시 해 주세요.')}finally{if(g)g.close()}
+ try{u=await deskMade({name:'내가 만든 소품',img:p.src,w,h:z,x:Math.round(p.x-w/2),y:Math.round(p.y-z)})}catch(e){console.warn('🪑 책상에 놓기',e);if(window.showMsg)showMsg(e&&e.code==='try'?'🏪 적용해보기에서는 저장하지 않아요.':'⚠ 소품을 저장하지 못했어요.<br>인터넷을 확인한 뒤 다시 해 주세요.')}finally{if(g)g.close()}
  if(!u){p.busy=false;p.el.querySelectorAll('button,input').forEach(b=>b.disabled=false);return}
  try{await draftDrop('소품',true)}catch(e){console.warn(e)}SAVED=body();const done=O_&&O_.done;placeEnd();if(done)done()}
 window.propTest=()=>({A,FL,V,sel,gsel,tab,tool,SAMPLE,MM,LINE,setTab});

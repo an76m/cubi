@@ -137,47 +137,52 @@
 
     /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (바로 영구 삭제 · js/own.js ownDesignDrop)
        뽑기는 책상 위 🖨 프린터에서 (여기서는 보고 버리기만) */
-    const DZ = { k: '', sel: '', L: [], tok: 0 };
+    const DZ = { k: '', sel: '', L: [], P: [], tok: 0 };   // L 🎨 스티커 도안 · P 🪑 소품 도안 (따로 · 도련 12-29 · js/own.js propDesigns)
+    const dzNow = () => DZ.k === 'prop' ? DZ.P : DZ.L.filter(e => !DZ.k || (e.x && e.x.k) === DZ.k);
     const dzEsc = htmlEsc;   // 🧰 js/util.js (12-02 공통으로)
     const dzName = e => (e.x && e.x.nm) || ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[2] || '도안');
     const dzWhen = e => { const t = +e.id; if (!(t > 1e12)) return ''; const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
     function dzOpen() {
-        wsOpen('📐 내 도안', '완성한 도안을 보고 버릴 수 있어요 · 뽑기는 책상 위 🖨 프린터에서', 'tb-dz');
-        DZ.k = ''; DZ.sel = ''; dzLoad();
+        const A = window.appsOf && IP.el ? appsOf(IP.el.dataset.u) : [];
+        wsOpen('📐 내 도안', '완성한 도안을 보고 버릴 수 있어요 · 스티커 뽑기는 책상 위 🖨 프린터에서', 'tb-dz');
+        DZ.k = A.length === 1 && A[0] === 'prop' ? 'prop' : ''; DZ.sel = ''; dzLoad();
     }
     async function dzLoad() {
         const tok = ++DZ.tok;
         q('tbWsC').innerHTML = '<p class="dz-empty">📐 도안을 불러오는 중…</p>'; dzSide(); dzRight();
-        let L = []; try { L = window.ownDesigns ? await ownDesigns() : []; } catch (e) { console.warn('📐 내 도안', e); q('tbWsC').innerHTML = '<p class="dz-empty">⚠ 도안을 불러오지 못했어요.</p>'; return; }
+        let L = [], P = []; try { [L, P] = await Promise.all([window.ownDesigns ? ownDesigns() : [], window.propDesigns ? propDesigns() : []]); } catch (e) { console.warn('📐 내 도안', e); q('tbWsC').innerHTML = '<p class="dz-empty">⚠ 도안을 불러오지 못했어요.</p>'; return; }
         if (tok !== DZ.tok || !q('tbWs').classList.contains('tb-dz')) return;
-        DZ.L = L; if (DZ.sel && !L.some(e => String(e.id) === DZ.sel)) DZ.sel = '';
+        DZ.L = L; DZ.P = P; if (DZ.sel && !L.concat(P).some(e => String(e.id) === DZ.sel)) DZ.sel = '';
         dzSide(); dzGrid(); dzRight();
     }
     function dzSide() {
         const n = k => DZ.L.filter(e => !k || (e.x && e.x.k) === k).length;
-        q('tbWsL').innerHTML = '<h4 class="dz-h">종류</h4>' + [['', '📐', '전체']].concat(APPS.filter(a => a[0] !== 'prop')).map(([k, ic, nm]) =>
-            `<button type="button" class="dz-k${DZ.k === k ? ' on' : ''}" data-k="${k}"><i>${ic}</i><span>${nm}</span><em>${n(k)}</em></button>`).join('');
+        q('tbWsL').innerHTML = '<h4 class="dz-h">🎨 스티커 도안</h4>' + [['', '📐', '전체']].concat(APPS.filter(a => a[0] !== 'prop')).map(([k, ic, nm]) =>
+            `<button type="button" class="dz-k${DZ.k === k ? ' on' : ''}" data-k="${k}"><i>${ic}</i><span>${nm}</span><em>${n(k)}</em></button>`).join('')
+            + `<h4 class="dz-h">🪑 소품 도안</h4><button type="button" class="dz-k${DZ.k === 'prop' ? ' on' : ''}" data-k="prop"><i>🪑</i><span>소품</span><em>${DZ.P.length}</em></button>`;
         q('tbWsL').querySelectorAll('.dz-k').forEach(b => b.onclick = () => { DZ.k = b.dataset.k; DZ.sel = ''; dzSide(); dzGrid(); dzRight(); });
     }
     function dzGrid() {
-        const L = DZ.L.filter(e => !DZ.k || (e.x && e.x.k) === DZ.k), C = q('tbWsC');
+        const L = dzNow(), C = q('tbWsC');
         if (!L.length) { C.innerHTML = `<p class="dz-empty">아직 완성한 ${DZ.k ? dzEsc((APPS.find(a => a[0] === DZ.k) || [])[2]) + ' ' : ''}도안이 없어요.<br><small>컴퓨터 앱에서 그리고 ✅ 도안완성을 누르면 여기에 모여요</small></p>`; return; }
         C.innerHTML = '<div class="dz-grid">' + L.map(e => `<button type="button" class="dz-it${String(e.id) === DZ.sel ? ' on' : ''}" data-id="${dzEsc(e.id)}"><span class="dz-th">${e.th ? `<img src="${dzEsc(e.th)}" alt="" loading="lazy" draggable="false">` : ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[1] || '📐')}</span><b>${dzEsc(dzName(e))}</b><small>${dzWhen(e)}</small></button>`).join('') + '</div>';
         C.querySelectorAll('.dz-it').forEach(b => b.onclick = () => { DZ.sel = b.dataset.id; C.querySelectorAll('.dz-it').forEach(x => x.classList.toggle('on', x === b)); dzRight(); });
     }
     function dzRight() {
-        const R = q('tbWsR'), e = DZ.L.find(x => String(x.id) === DZ.sel);
+        const R = q('tbWsR'), e = dzNow().find(x => String(x.id) === DZ.sel), pr = DZ.k === 'prop', has = pr && window.appsOf && IP.el && appsOf(IP.el.dataset.u).includes('prop');
         if (!e) { R.innerHTML = '<h4 class="dz-h">고른 도안</h4><p class="dz-hint">가운데에서 도안을 톡 고르면<br>여기에 크게 보여요</p>'; return; }
         const a = APPS.find(x => x[0] === (e.x && e.x.k)) || ['', '📐', '도안'];
         R.innerHTML = `<h4 class="dz-h">고른 도안</h4><div class="dz-pv">${e.th ? `<img src="${dzEsc(e.th)}" alt="" draggable="false">` : a[1]}</div>
             <b class="dz-nm">${dzEsc(dzName(e))}</b><small class="dz-meta">${a[1]} ${a[2]}${dzWhen(e) ? ' · ' + dzWhen(e) : ''}</small>
+            ${pr ? `<button type="button" class="dz-del" id="dzEdit"${has ? '' : ' disabled'}>✏️ 소품 앱에서 열기</button><p class="dz-hint">${has ? '고쳐서 ✅ 도안완성 = 새 도안이 하나 더 생겨요' : '이 컴퓨터에 소품 앱을 설치하면 열 수 있어요'}</p>` : ''}
             <button type="button" class="dz-del" id="dzDel">🗑 도안 버리기</button>
-            <p class="dz-hint">버리면 다시 뽑을 수 없어요 · 서랍의 종이는 그대로예요</p>`;
+            <p class="dz-hint">${pr ? '책상에 놓은 소품은 그대로예요' : '버리면 다시 뽑을 수 없어요 · 서랍의 종이는 그대로예요'}</p>`;
+        if (q('dzEdit')) q('dzEdit').onclick = () => wsProp(e.id);
         q('dzDel').onclick = async ev => {
             const b = ev.currentTarget; if (b.disabled) return;
-            if (!(await binAsk(dzName(e) + ' 도안', '서랍의 종이는 그대로예요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
+            if (!(await binAsk(dzName(e) + ' 도안', pr ? '책상에 놓은 소품은 그대로예요' : '서랍의 종이는 그대로예요'))) return;   // 🔢 번호 확인 → 바로 영구 삭제 (도련 11-29)
             b.disabled = true; b.textContent = '🗑 버리는 중…';
-            try { await ownDesignDrop(e.id); } catch (er) { console.warn('📐 도안 버리기', er); b.disabled = false; b.textContent = '🗑 도안 버리기'; if (typeof showMsg === 'function') showMsg('⚠ 도안을 버리지 못했어요.<br>' + (window.ownErrText ? ownErrText(er) : '')); return; }
+            try { await (pr ? propDesignDrop : ownDesignDrop)(e.id); } catch (er) { console.warn('📐 도안 버리기', er); b.disabled = false; b.textContent = '🗑 도안 버리기'; if (typeof showMsg === 'function') showMsg('⚠ 도안을 버리지 못했어요.<br>' + (window.ownErrText ? ownErrText(er) : '')); return; }
             DZ.sel = ''; dzLoad();
         };
     }
@@ -268,16 +273,22 @@
         if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
         go(d);
     }
-    /* 🪑 소품 앱 (js/propmaker.js · 시안 120 · 도련 12-28) : ✅ 소품완성 → 책상에 놓으면 컴퓨터도 닫혀요 */
-    async function wsProp() {
+    /* 🪑 소품 앱 (js/propmaker.js · 시안 120 · 도련 12-28) : ✅ 도안완성 → 책상에 놓으면 컴퓨터도 닫혀요 · dz = 📐 내 도안에서 연 소품 도안 */
+    async function wsProp(dz) {
+        let D = null;
+        if (dz) {
+            if (window.draftHas && await draftHas('소품') && !(await showAsk('🪑 만들던 소품이 임시보관돼 있어요.<br><span style="font-size:12px;color:#777;">이 도안을 열어 고치면 만들던 소품은 지워져요</span>', '도안 열기', '취소'))) return;
+            try { D = await propDesignItem(dz); } catch (e) { console.warn('📐 소품 도안', e); }
+            if (!D) { showMsg('⚠ 도안을 열지 못했어요.<br>인터넷을 확인한 뒤 다시 해 주세요.'); return; }
+        }
         const tok = ++wsTok;
         wsOpen('🪑 소품 만들기', '', 'tb-paint tb-prop');
         WS.k = 'prop'; WS.close = () => propStop();
         const t = q('keepFiles'), l0 = t && t.content.querySelector('link[href^="css/propmaker.css"]');
         if (!q('pmCss')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'pmCss'; l.href = l0 ? l0.getAttribute('href') : 'css/propmaker.css'; await new Promise(r => { l.onload = l.onerror = r; document.head.appendChild(l); }); }
-        const d = await dwPick('소품', '소품 작업');
+        const d = D || await dwPick('소품', '소품 작업');
         if (tok !== wsTok || WS.k !== 'prop' || !q('tbWs').classList.contains('show')) return;
-        await propOpen({ draft: d, room: q('tbWs'), bar: q('tbWs').querySelector('.shm-bar'), L: q('tbWsL'), C: q('tbWsC'), R: q('tbWsR'),
+        await propOpen({ draft: d, design: !!D, room: q('tbWs'), bar: q('tbWs').querySelector('.shm-bar'), L: q('tbWsL'), C: q('tbWsC'), R: q('tbWsR'),
             done: () => { const c = WS.close; WS.close = null; if (c) c(); wsEnd(); home(); closeTablet(); } });
         if (tok !== wsTok || WS.k !== 'prop') propStop();                     // 📦 코드를 읽는 동안 나갔어요
     }
