@@ -1,12 +1,12 @@
 /* 말랑달콤 다이어리 - js/fphone.js
    📞 반짝이 피처폰 메신저 (도련 · 2026-10-14)
-   - 📞 전화기 = 🏪 기본상품점 책상소품 종류 '전화기' (도련 12-10 · js/deskdef.js phone) : 가지고 있으면 (책상 위 · 📦 보관함 어디든) 전화 · 문자를 받아요
+   - 📞 폰 = 🏪 기본상품점 책상소품 종류 '폰' (도련 12-10 · js/deskdef.js phone) : 가지고 있으면 (책상 위 · 📦 보관함 어디든) 전화 · 문자를 받아요
        📞 · ⏻ 아래 '친구등록' · '차단목록' 단추 (폰 몸통) · 이름 줄 오른쪽 끝 '도움말' (FP_HELP)
-   - 🛫 라벨기 · 프린터처럼 (도련 12-10) : 책상 위 전화기 톡 → 떠올라 가운데 크게 (fpShow) · ⌄ · 뒤 톡 · Esc · 처음 화면 ⏻ = 책상 자리로 내려가요 (fpHide) · 떠 있는 폰 없음
-       닫혀 있는 동안 전화가 오면 = 저절로 떠올라 울려요 · 새 문자 = 책상 위 전화기가 반짝 (fpDeskMark · .fp-new)
+   - 🛫 라벨기 · 프린터처럼 (도련 12-10) : 책상 위 폰 톡 → 떠올라 가운데 크게 (fpShow) · ⌄ · 뒤 톡 · Esc · 처음 화면 ⏻ = 책상 자리로 내려가요 (fpHide) · 떠 있는 폰 없음
+       닫혀 있는 동안 전화가 오면 = 저절로 떠올라 울려요 · 새 문자 = 책상 위 폰이 반짝 (fpDeskMark · .fp-new)
    - 구글로 로그인한 회원끼리 · 둘 다 다이어리를 켜 둔 동안만 쓰는 1:1 문자 (부재중 · 기록 없음)
-   - 닉네임 : 전화기에서 정해요 → 서버 '회원 목록' R 칸 (겹치면 다른 닉네임 추천)
-   - 연락처 = 내 전화기에 등록한 닉네임들 (🔐 설정 / _내정보.json · 구글 드라이브 · 도련 11-06) · 서버는 몰라요
+   - 닉네임 : 폰에서 정해요 → 서버 '회원 목록' R 칸 (겹치면 다른 닉네임 추천)
+   - 연락처 = 내 폰에 등록한 닉네임들 (🔐 설정 / _내정보.json · 구글 드라이브 · 도련 11-06) · 서버는 몰라요
    - 걸기 : 친구를 고르고 📞 → 파이어스토어 '상대 우편함'에 신호를 넣어요 (등록 안 된 닉네임이면 바로 알려 줘요)
      받는 쪽 : 내 우편함을 듣고 있다가 바로 → 내 목록에 건 사람이 있으면 알람 · 진동 · 벨소리 / 없으면 울리지 않고 '전화를 걸 수 없습니다'
      30초 안에 안 받으면 '자리에 없어요' · 받으면 WebRTC 로 두 브라우저가 직접 연결 → 서버는 빠져요
@@ -29,7 +29,7 @@
         const fpEsc = htmlEsc;   // 🧰 js/util.js
         const fpUsable = () => typeof fbUsable === 'function' && fbUsable();
 
-        /* ---------- 연락처 (내 전화기의 닉네임 목록) ---------- */
+        /* ---------- 연락처 (내 폰의 닉네임 목록) ---------- */
         function fpContacts() { try { const a = JSON.parse(store.getItem(FP_CONTACTS) || '[]'); return Array.isArray(a) ? a.filter(n => typeof n === 'string') : []; } catch (e) { return []; } }
         function fpSaveContacts(a) { store.setItem(FP_CONTACTS, JSON.stringify(a)); }
         const fpHas = n => fpContacts().some(x => x.toLowerCase() === String(n).toLowerCase());
@@ -217,7 +217,7 @@
 
         /* ---------- 알람 · 진동 · 벨소리 ---------- */
         function fpRingOn() {
-            if (!fp.open) fpShow(fpDeskEl(), true);                           // 📞 전화가 오면 책상 위 전화기에서 떠올라요 (다른 곳에 있어도 가운데로)
+            if (!fp.open) fpShow(fpDeskEl(), true);                           // 📞 전화가 오면 책상 위 폰에서 떠올라요 (다른 곳에 있어도 가운데로)
             fp.el.classList.add('ringing');
             if (!fp.ringT) {
                 const tick = () => {
@@ -343,7 +343,7 @@
             }
             else if (a === 'del') {
                 const n = b.dataset.n;
-                showMsg(`<b>${fpEsc(n)}</b>을(를) 전화기에서 지울까요?<br><span style="font-size:12px;color:#777;">지우면 서로 전화 · 문자를 할 수 없어요.</span>`, true).then(ok => {
+                showMsg(`<b>${fpEsc(n)}</b>을(를) 폰에서 지울까요?<br><span style="font-size:12px;color:#777;">지우면 서로 전화 · 문자를 할 수 없어요.</span>`, true).then(ok => {
                     if (!ok) return;
                     fpSaveContacts(fpContacts().filter(x => x.toLowerCase() !== n.toLowerCase()));
                     const c = fp.convs.get(n); if (c) fpEnd(c, '', false);               // 지우면 바로 끊겨요 (상대에게는 '통화가 끝났어요'만)
@@ -392,10 +392,10 @@
             if ((k === 'up' || k === 'down') && fp.view === 'home' && list.length) { fp.sel = (fp.sel + (k === 'up' ? -1 : 1) + list.length) % list.length; fpRender(); }
             if (k === 'ok' && fp.view === 'home' && list[fp.sel]) fpCall(list[fp.sel]);
         }
-        /* ---------- 🛫 열기 · 🛬 닫기 = 책상 위 전화기에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') ---------- */
+        /* ---------- 🛫 열기 · 🛬 닫기 = 책상 위 폰에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') ---------- */
         function fpSetOpen(o) { if (o) fpShow(fp.src || fpDeskEl()); else fpHide(); }
         const fpQuiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const fpDeskEl = () => [...document.querySelectorAll('#deskStage .desk-item')].find(e => window.dkCat && ((window.dkCat(e.dataset.id) || {}).can || []).includes('phone')) || null;   // 책상 위 전화기 (보관함이면 없음)
+        const fpDeskEl = () => [...document.querySelectorAll('#deskStage .desk-item')].find(e => window.dkCat && ((window.dkCat(e.dataset.id) || {}).can || []).includes('phone')) || null;   // 책상 위 폰 (보관함이면 없음)
         function fpFrom(el) { const im = el && el.isConnected && (el.querySelector(':scope > img') || el), S = im && im.getBoundingClientRect(); return S && S.width > 4 ? S : null; }
         function fpFit() { const h = fp.h || 430; fp.el.style.left = (innerWidth - 210) / 2 + 'px'; fp.el.style.top = (innerHeight - h) / 2 + 'px'; return Math.min(1.6, innerHeight * .9 / h, innerWidth * .9 / 214); }   // 가운데 · 화면에 맞는 크기 (폰 그림 210px 너비 기준)
         function fpAt(S, k, ms) {                                               // S = 책상 그림 칸 (없으면 가운데 크게)
@@ -408,7 +408,7 @@
             b.classList.toggle('on', on);
         }
         /* 🎨 폰 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 펼친 폰 그림 · 속성 소품.phone = { scr: 화면 [왼, 위, 오른, 아래] %, keys: { call · end · up · down · ok · add · blist : [왼, 위, 오른, 아래] % } }
-           앱은 그림을 그리지 않아요 · 값이 모자란 전화기는 열지 않아요 (빈 값을 짐작하지 않아요 · 상품공방 검수) */
+           앱은 그림을 그리지 않아요 · 값이 모자란 폰은 열지 않아요 (빈 값을 짐작하지 않아요 · 상품공방 검수) */
         const FP_KEYS = { call: '전화 걸기 · 받기', end: '끊기 · 돌아가기', up: '위', down: '아래', ok: '확인', add: '친구등록', blist: '차단목록' };
         const fpOk4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
         function fpArt(src) {
@@ -417,7 +417,7 @@
             const c = cat(id), P = c.phone || {};
             return c.big && fpOk4(P.scr) && P.keys && typeof P.keys === 'object' ? { id, big: c.big, scr: P.scr.map(Number), keys: P.keys } : null;
         }
-        function fpDress(A) {                                                   // 그 전화기 상품의 그림 · 화면 · 단추 자리
+        function fpDress(A) {                                                   // 그 폰 상품의 그림 · 화면 · 단추 자리
             if (fp.dressed === A.id) return; fp.dressed = A.id;
             const [l, t, r, b] = A.scr, sc = fpq('.fp-screen'); Object.assign(sc.style, { left: l + '%', top: t + '%', width: (r - l) + '%', height: (b - t) + '%' });
             fpq('.fp-keys').innerHTML = Object.keys(FP_KEYS).filter(k => fpOk4(A.keys[k])).map(k => { const [x0, y0, x1, y1] = A.keys[k].map(Number); return `<button type="button" class="fp-k" data-k="${k}" aria-label="${FP_KEYS[k]}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></button>`; }).join('');
@@ -426,8 +426,8 @@
             if (!fp.act || fp.open) return;
             fpBuild();
             const A = fpArt(src);
-            if (!A) { if (!noMsg && window.showMsg) showMsg('📞 이 전화기는 아직 준비 중이에요'); return; }
-            if (fp.artId !== A.big) { if (fp.artLoad) return; fp.artLoad = true; artInto(fpq('.fp-art'), A.big).then(ok => { fp.artLoad = false; if (ok) { fp.artId = A.big; fpShow(src, noMsg); } else if (!noMsg && window.showMsg) showMsg('📞 이 전화기는 아직 준비 중이에요'); }); return; }   // 🎨 그림을 받은 뒤
+            if (!A) { if (!noMsg && window.showMsg) showMsg('📞 이 폰은 아직 준비 중이에요'); return; }
+            if (fp.artId !== A.big) { if (fp.artLoad) return; fp.artLoad = true; artInto(fpq('.fp-art'), A.big).then(ok => { fp.artLoad = false; if (ok) { fp.artId = A.big; fpShow(src, noMsg); } else if (!noMsg && window.showMsg) showMsg('📞 이 폰은 아직 준비 중이에요'); }); return; }   // 🎨 그림을 받은 뒤
             fpDress(A);
             fp.el.hidden = false; fp.h = fpq('.fp-opened').offsetHeight || 430;
             fp.open = true; fp.src = src || null;
@@ -443,7 +443,7 @@
             const done = () => { if (fp.open) return; fp.el.hidden = true; if (src) src.style.visibility = ''; fpDeskMark(); };
             if (S) { fpAt(S, 0, 480); setTimeout(done, 500); } else done();
         }
-        function fpDeskMark() {                                                 // 닫혀 있는 동안 = 책상 위 전화기가 울려요 · 새 문자 반짝
+        function fpDeskMark() {                                                 // 닫혀 있는 동안 = 책상 위 폰이 울려요 · 새 문자 반짝
             const d = fpDeskEl(); if (!d) return;
             d.classList.toggle('fp-new', !fp.open && (fp.ring.length > 0 || [...fp.convs.values()].some(c => c.unread > 0)));
         }
@@ -466,7 +466,7 @@
                 if (e.key === 'Enter' && e.target.classList.contains('fp-in')) { e.preventDefault(); if (fp.view === 'chat' || fp.view === 'add') fpAction(fp.view === 'chat' ? 'send' : 'addok'); }
             });
         }
-        /* ---------- 켜기 : 로그인 + 📞 전화기 소품을 가지고 있으면 (다이어리를 펼치지 않아도) ---------- */
+        /* ---------- 켜기 : 로그인 + 📞 폰 소품을 가지고 있으면 (다이어리를 펼치지 않아도) ---------- */
         /* 파이어스토어에 들어가면 (처음 · 닉네임을 바꿨을 때 · 로그아웃) → 우편함 다시 */
         function fpAuthed() {
             fp.nick = FB.nick; fp.err = ''; fp.retryAt = Date.now() + 60000;   // 우편함이 안 열리면 1분 뒤 다시
@@ -476,24 +476,24 @@
         }
         window.addEventListener('fbauth', fpAuthed);
         function fpSync() {
-            const show = fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));   // 📞 전화기를 가지고 있으면 늘 (다이어리를 펼치지 않은 책상에서도 · 도련 12-10 '톡해도 반응이 없어')
+            const show = fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));   // 📞 폰을 가지고 있으면 늘 (다이어리를 펼치지 않은 책상에서도 · 도련 12-10 '톡해도 반응이 없어')
             if (!show) {
                 if (fp.act) { fpHide(); fp.act = false; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
                 return;
             }
             fpBuild();
-            if (!fp.act) { fp.act = true; fpAuthed(); }                       // 📞 전화기가 있으면 닫혀 있어도 전화 · 문자를 받아요
+            if (!fp.act) { fp.act = true; fpAuthed(); }                       // 📞 폰이 있으면 닫혀 있어도 전화 · 문자를 받아요
             else if (fbOn() && fp.nick && !fp.on && Date.now() >= (fp.retryAt || 0)) fpAuthed();             // 우편함이 끊겼으면 다시
         }
         setInterval(fpSync, 1500);
         window.fpSync = fpSync;
-        /* 📞 전화기 = 🏪 기본상품점 책상소품 (도련 12-10) : 소품 종류 phone (js/deskdef.js) 을 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 전화기 톡 = 펼치기 */
+        /* 📞 폰 = 🏪 기본상품점 책상소품 (도련 12-10) : 소품 종류 phone (js/deskdef.js) 을 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 폰 톡 = 펼치기 */
         function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
         window.fpOpenFromDesk = el => {
             fpSync();
             if (fp.act) return fpShow(el);
             if (!window.showMsg) return;                                      // 안 뜬 까닭에 맞게 (도련 12-10)
-            if (typeof ftOn === 'function' && !ftOn('fphone')) return showMsg('📞 전화기는 준비 중이에요');
+            if (typeof ftOn === 'function' && !ftOn('fphone')) return showMsg('📞 폰은 준비 중이에요');
             if (!fpUsable()) return showMsg('📞 구글로 로그인하면<br>친구와 전화할 수 있어요');
         };
 

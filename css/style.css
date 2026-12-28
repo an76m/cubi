@@ -2841,7 +2841,7 @@ body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬
 .fp-phone.buzz { animation: fpShake .25s linear 2; }
 @keyframes fpShake { 0%, 100% { transform: none; } 20% { transform: translateX(-3px) rotate(-3deg); } 40% { transform: translateX(3px) rotate(3deg); } 60% { transform: translateX(-2px) rotate(-2deg); } 80% { transform: translateX(2px) rotate(2deg); } }   /* transform 만 (자리 · 크기 = translate · scale 속성 · fpAt) */
 .fp-ringv b { font-size: 14px; color: #c2385c; }
-/* 🛫 책상 위 전화기에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') : 뒤 어둡게 · 톡 = 닫기 · 닫혀 있는 동안 전화 · 새 문자 = 책상 위 전화기가 반짝 */
+/* 🛫 책상 위 폰에서 떠올라 가운데로 (도련 12-10 '라벨기 · 프린터처럼') : 뒤 어둡게 · 톡 = 닫기 · 닫혀 있는 동안 전화 · 새 문자 = 책상 위 폰이 반짝 */
 .fp-back { position: fixed; inset: 0; z-index: 1600; background: rgba(60, 30, 50, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .4s ease; }
 .fp-back.on { opacity: 1; pointer-events: auto; }
 #deskStage .desk-item.fp-new { animation: fpNew 1.2s ease-in-out infinite; }

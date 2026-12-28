@@ -402,7 +402,7 @@ function helpHtml(title, groups) {
 const rect4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
 const rectCss = a => `left:${+a[0]}%;top:${+a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%`;
 
-/* 🎨 상품 그림 넣기 (도련 12-10 '깃 = 기능 · 디자인은 상품공방' · 📞 전화기 · 🏷️ 라벨기 · 🖨️ 프린터 · 📷 디카 크게 뜬 모습)
+/* 🎨 상품 그림 넣기 (도련 12-10 '깃 = 기능 · 디자인은 상품공방' · 📞 폰 · 🏷️ 라벨기 · 🖨️ 프린터 · 📷 디카 크게 뜬 모습)
    .svg = 글을 받아 그대로 넣어요 (앱 글꼴 · 불빛 같은 상태 class 가 그림 안까지) · 그 밖 = 그림 한 장 · true = 넣었어요 · artAr = 세로 ÷ 가로 */
 const ART_SVG = new Map();
 function svgClean(t) {

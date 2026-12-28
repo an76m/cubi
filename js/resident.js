@@ -1,11 +1,11 @@
 /* 말랑달콤 다이어리 - js/resident.js
    🪪 말랑달콤 주민센터 (도련 12-09 '주민센터에서 주민증 발급 · 주민증을 만들어야 닉네임도 만들 수 있어요')
    - 이동 창 🪪 주민센터 → 주민증 창 · 지금은 닉네임만 (사진 · 별 · 공유 수는 인형방을 아바타로 바꾼 뒤)
-   - 닉네임 = 말랑달콤 하나뿐인 이름 : 📞 전화기 · 🏆 명예의 전당 · 🌈 스티커 공유 · 🎭 인형극 · 🧸 인형 만든 사람 · 👭 광장 이 모두 이 이름
+   - 닉네임 = 말랑달콤 하나뿐인 이름 : 📞 폰 · 🏆 명예의 전당 · 🌈 스티커 공유 · 🎭 인형극 · 🧸 인형 만든 사람 · 👭 광장 이 모두 이 이름
        한글 완성 글자 · 영어 · 숫자 2~10자 · 한 번 정하면 끝 (두 번 묻기) · 겹치지 않아요 (대소문자는 같은 이름)
-       서버 = 말랑달콤 서버 /member action nick (member.js mb.setnick) · 출입증(ft)도 새로 받아요 → 📞 전화기 바로 사용
+       서버 = 말랑달콤 서버 /member action nick (member.js mb.setnick) · 출입증(ft)도 새로 받아요 → 📞 폰 바로 사용
        관리센터가 지운 닉네임 (불쾌한 이름) = 서버 gone → 다음에 들어올 때 한 번 '새 닉네임을 정해 주세요' (js/fbase.js → residentGone)
-   - 📮 민원 접수 · 💌 건의하기 (🙈 숨겨 둬요 · 도련 12-11 '민원과 건의가 겹쳐 보여' → 건의 = 💌 우체통만 · hidden 을 지우면 다시 · 우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 전화기 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
+   - 📮 민원 접수 · 💌 건의하기 (🙈 숨겨 둬요 · 도련 12-11 '민원과 건의가 겹쳐 보여' → 건의 = 💌 우체통만 · hidden 을 지우면 다시 · 우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 폰 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
    - 🍭 개발자 (도련) = 닉네임 '말랑달콤' (관리센터에서만) → 이름 대신 img/dev-badge.svg
    - 이 기기 기억 = js/drive.js nickGet · nickSet (서버 이름을 따라가요)
    - 📝 주민증 발급 (도련 12-11 '신청서 쓰고 · 사진 찍고 · 수수료 내고 · 발급받는 연출') : 📝 말랑달콤 주민증 발급 신청서 (닉네임 · ✍ 확인란 = '닉네임은 바꿀 수 없어요' 따라 쓰기 · 작성방법 및 유의사항)
@@ -37,9 +37,9 @@
         let body;
         if (!on) body = `<p class="rs-note">구글로 로그인하면 주민증을 만들 수 있어요</p>`;
         else if (n) body = `<div class="rs-row"><span class="rs-k">닉네임</span>${nickHTML(n, 'rs-name')}</div><p class="rs-badge">🏡 말랑달콤 주민</p><button type="button" class="btn rs-re" id="rsRe">📷 재발급 (프로필 사진 바꾸기)</button>`;
-        else body = `<p class="rs-note">아직 주민증이 없어요.<br>주민증을 만들면 📞 전화기 · 👭 광장 · 🌈 스티커 공유에서 내 닉네임으로 보여요.</p><button type="button" class="btn btn-primary" id="rsApply">📝 주민증 발급 신청</button>`;
+        else body = `<p class="rs-note">아직 주민증이 없어요.<br>주민증을 만들면 📞 폰 · 👭 광장 · 🌈 스티커 공유에서 내 닉네임으로 보여요.</p><button type="button" class="btn btn-primary" id="rsApply">📝 주민증 발급 신청</button>`;
         const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn" hidden>💌 건의하기</button></div>
-            ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 전화기에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
+            ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 폰에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
                 <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
                 <input id="rsMinNick" maxlength="10" placeholder="상대 닉네임 (꼭 써 주세요)" autocomplete="off">
                 <textarea id="rsMinText" maxlength="300" rows="3" placeholder="어떤 일이 있었는지 적어 주세요"></textarea>
@@ -77,7 +77,7 @@
                 <p>· 진짜 이름 · 생일 · 주소 · 전화번호는 적지 마세요.</p>
                 <p>· 다른 다꾸러가 불쾌할 수 있는 닉네임은 지워질 수 있어요. 그때는 새 닉네임을 정해야 해요.</p>
                 <p>· 재발급은 프로필 사진만 바꿀 수 있어요. 재발급 때는 신청서를 다시 쓰지 않아요.</p>
-                <p>· 주민증의 닉네임은 광장 · 전화기 · 스티커 공유 · 명예의 전당에서 내 이름표가 돼요.</p>
+                <p>· 주민증의 닉네임은 광장 · 폰 · 스티커 공유 · 명예의 전당에서 내 이름표가 돼요.</p>
                 <p>· 발급 수수료는 하트 ${heartFee()}개예요.</p></div></div>
             <div class="is-btns"><button type="button" class="btn" id="isBack">← 주민센터</button><button type="button" class="btn btn-primary" id="isGo" disabled>📝 제출하기</button></div>`);
         const same = () => rq('isCf').value.replace(/\s+/g, ' ').trim() === CQ;   // ✍ 띄어쓰기 한 칸까지는 봐줘요
@@ -188,14 +188,14 @@
             <button type="button" class="btn btn-primary" id="isFin">확인</button></div>`);
         rq('isFin').onclick = () => { const f = GATE.after; GATE.after = null; if (f && !re) { closeResident(); f(); } else draw(); };   // 🪪 모임터 · 스티커 공유에서 왔으면 = 발급 뒤 바로 거기로 (도련 12-11)
     }
-    /* 🚨 신고 보내기 (주민센터 민원 · 📞 전화기) → 서버 /member action report (report.js) */
+    /* 🚨 신고 보내기 (주민센터 민원 · 📞 폰) → 서버 /member action report (report.js) */
     const RP_ERR = { nonick: '그런 닉네임을 찾지 못했어요', self: '나 자신은 신고할 수 없어요', empty: '어떤 일이 있었는지 적어 주세요', many: '오늘은 더 접수할 수 없어요. 내일 다시 해 주세요', banned: '접수할 수 없어요' };
     async function reportSend(o) {
         try { const r = await fbApi('report', Object.assign({ rq: srvRq() }, o)); return r && r.ok ? '' : RP_ERR[r && r.error] || '접수하지 못했어요'; }   // 🚨 rq = 다시 시도해도 한 번만
         catch (e) { return srvErrText(e); }
     }
     /* 🧑‍⚖️ 상대가 있는 민원 = 닉네임 꼭 (도련 12-18 '닉네임을 모르면 해결해 줄 수 없어 · 말만 믿고 처리하면 상대가 억울해요') · 그 밖에 = 안 써도 돼요
-       닉네임을 모르면 = 그 자리 🚨 신고 (편지 · 광장 · 전화기 · 스티커 공유는 상대가 저절로 붙어요) */
+       닉네임을 모르면 = 그 자리 🚨 신고 (편지 · 광장 · 폰 · 스티커 공유는 상대가 저절로 붙어요) */
     const minNeedNick = w => w !== '그 밖에';
     function minWhy() {
         const w = (document.querySelector('input[name="rsWhy"]:checked') || {}).value || '그 밖에', n = rq('rsMinNick'); if (!n) return;
@@ -204,7 +204,7 @@
     }
     async function sendMin() {
         const why = (document.querySelector('input[name="rsWhy"]:checked') || {}).value || '그 밖에', nick = rq('rsMinNick').value.normalize('NFC').trim(), text = rq('rsMinText').value.trim();
-        if (minNeedNick(why) && !nick) { rq('rsMinErr').innerHTML = '상대 닉네임을 적어 주세요.<br>닉네임을 모르면 편지 · 광장 · 전화기에서 그 자리 🚨 신고를 눌러 주세요.'; rq('rsMinNick').focus(); return; }
+        if (minNeedNick(why) && !nick) { rq('rsMinErr').innerHTML = '상대 닉네임을 적어 주세요.<br>닉네임을 모르면 편지 · 광장 · 폰에서 그 자리 🚨 신고를 눌러 주세요.'; rq('rsMinNick').focus(); return; }
         if (!text && why !== '이상한 닉네임') { rq('rsMinErr').textContent = RP_ERR.empty; return; }   // 어떤 일이 있었는지 = 확인할 때 필요해요 (이상한 닉네임은 닉네임이 곧 근거)
         rq('rsMinGo').disabled = true;
         const e = await reportSend({ kind: 'min', why, nick, text });
@@ -213,7 +213,7 @@
         if (e) { rq('rsMinErr').textContent = e; return; }
         RS.min = false; draw(); showMsg('📮 민원을 받았어요.<br>말랑달콤이 꼭 확인해 볼게요 ♡');
     }
-    /* 🚨 까닭 고르기 (📞 전화기 · 👭 광장 공용) → 까닭 또는 null */
+    /* 🚨 까닭 고르기 (📞 폰 · 👭 광장 공용) → 까닭 또는 null */
     function reportPick(who) {
         return new Promise(res => {
             const el = document.createElement('div'); el.className = 'rs-pop rs-pick';
