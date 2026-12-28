@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/print3d.js
    🖨️ 3D 프린터 (도련 12-28 · 시안 122 → '상품공방 프린터에 넣고 · 무선으로 · 위에 단추 같은 것 빼고 · 등록') : 🪑 소품 앱에서 만든 소품을 한 층씩 쌓아서 뽑아요
-   - 쓰는 곳 = js/propmaker.js 🖨️ 버튼 (책상에 3D 프린터가 있을 때만) · 무선 = 선 없이 책상 위 프린터가 떠올라요 · 같이 읽어요 (js/util.js JS_LAZY prop)
+   - 쓰는 곳 = js/propmaker.js 🖨️ 버튼 (⚙ 에서 고른 프린터 · 도안완성한 소품만) · 무선 = 선 없이 책상 위 프린터가 떠올라요 · 같이 읽어요 (js/util.js JS_LAZY prop)
    - 모습 = 상품 폴더 : 크게.webp (뒤 · 판 · 봉 · 머리 · 틀을 모아 둔 한 장) + 소품.p3 (자리값 · 단위 u) · 앱 코드에 프린터 그림 없음
        p3 = { view 보이는 네모 [x, y, w, h] · parts { back bed bar head frame : [그림 x, y, w, h, 놓는 x, y] } (그림 2px = 1u) · bed 판 윗면 [왼위 x, 오위 x, 위 y, 왼아래 x, 오아래 x, 아래 y] · base 놓이는 y · mid 가운데 x · tip 노즐 끝 [x, y] · fan [x, y] · tube 실이 들어오는 곳 [x, y] · hole 안쪽 [x, y, 오른, 아래] · lcd 화면 [x, y, 오른, 아래] · top 전파가 뜨는 곳 [x, y] · max 뽑는 크기 [w, h] }
    - 층 나누기 slice : 그림 둘레까지의 거리 = 두께 → 점마다 몇 층인지 · 아래가 빈 곳 = 받침대 · 마지막에 층 결을 매끈하게
@@ -14,8 +14,10 @@
     const rgb = (c, a = 1, m = 0) => `rgba(${c.map(v => Math.round(m > 0 ? v + (255 - v) * m : v * (1 + m)))},${a})`;
     const PICS = new Map(), pic = u => { if (!PICS.has(u)) PICS.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { PICS.delete(u); no(new Error('🖨️ 그림')); }; i.src = u; })); return PICS.get(u); };
     const good = c => !!(c && c.big && c.p3 && c.p3.parts && ['back', 'bed', 'bar', 'head', 'frame'].every(k => Array.isArray(c.p3.parts[k])));
-    /* 책상에 있는 3D 프린터 → { el, cat } */
-    const find = () => { for (const o of (typeof DK !== 'undefined' && DK.items) || []) { if (o.at !== 'desk') continue; const cat = window.dkCat && dkCat(o.id); if (good(cat)) return { el: document.querySelector(`#deskStage .desk-item[data-u="${o.u}"]`), cat }; } return null; };
+    /* 내 3D 프린터 모두 = 산 차례 (u 뒤에 산 시각이 있어요 · js/desk.js) · 고른 것 = 도안 / 설정.json p3 (js/drive.js dzSet) · 고르지 않았으면 처음 산 것 */
+    const SK = 'malang_pp_p3', born = o => parseInt(String(o.u).slice(String(o.id).length + 1, String(o.id).length + 9), 36) || 0;
+    const list = () => { const n = {}; return ((typeof DK !== 'undefined' && DK.items) || []).map(o => ({ o, cat: window.dkCat && dkCat(o.id) })).filter(q => good(q.cat)).sort((a, b) => born(a.o) - born(b.o)).map(({ o, cat }) => { const m = n[o.id] = (n[o.id] || 0) + 1; return { u: o.u, cat, src: cat.src, name: (cat.name || '3D 프린터') + (m > 1 ? ' ' + m : ''), desk: o.at === 'desk' }; }); };
+    const pick = () => { const L = list(); let u = ''; try { u = JSON.parse(localStorage.getItem(SK) || '""'); } catch (e) {} return L.find(p => p.u === u) || L[0] || null; };
 
     /* ---------- 층 나누기 ---------- */
     function slice(t, D) {
@@ -164,7 +166,8 @@
         out.end = async () => { removeEventListener('resize', fit); room.classList.remove('lit'); await fly('none', fromDesk()); if (el) el.style.visibility = ''; room.remove(); };
         return out;
     }
-    window.print3dOn = () => !!find();
-    window.print3dRun = async art => { const f = find(); return f ? run({ el: f.el, cat: f.cat, art }) : null; };
+    window.print3dList = list; window.print3dNow = pick;
+    window.print3dPick = u => { try { localStorage.setItem(SK, JSON.stringify(u)); if (window.dzSetTouch) dzSetTouch(); } catch (e) {} };
+    window.print3dRun = async art => { const p = pick(); return p && p.desk ? run({ el: document.querySelector(`#deskStage .desk-item[data-u="${p.u}"]`), cat: p.cat, art }) : null; };
     window.print3dStill = async cat => { const D = cat.p3, im = await pic(cat.big), [vx, vy, vw, vh] = D.view, c = mk(vw * 2, vh * 2), x = c.getContext('2d'); x.scale(2, 2); x.translate(-vx, -vy); draw(x, D, im, rest(D), null); return c; };   // 🧪 상품 디자인 그림을 만들 때 (쉬는 모습)
 })();

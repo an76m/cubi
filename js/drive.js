@@ -1540,8 +1540,37 @@
             for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (!r || r.at <= (r.up || 0) || draftBlank(r.obj)) continue; const body = JSON.stringify({ v: 1, at: r.at, obj: r.obj }); let f = null;
                 for (let t = 0; t < 2 && !f; t++) { try { const dir = await draftDir(true), c = r.fid && !t ? { id: r.fid } : await findFile(dir, draftName(k)); f = await driveUpsert(dir, draftName(k), c && c.id, body); } catch (e) { if (t || !(e && e.code === 'gone')) throw e; } }
                 const n = await draftRec(k); if (!n) { await driveKill(f.id); continue; } n.up = r.at; n.fid = f.id; await ppdTx('readwrite', st => st.put(n, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, n.at, n.up); }
-        }).catch(e => console.warn('📐 임시보관 올리기 (다음에 다시)', e))); };
+        }).catch(e => console.warn('📐 임시보관 올리기 (다음에 다시)', e)).then(setPush).catch(e => console.warn('⚙ 도안앱 설정 올리기 (다음에 다시)', e))); };
         window.draftPull = async k => { const dir = await draftDir(false), f = dir && await findFile(dir, draftName(k)); if (!f) return null; const o = JSON.parse(await readFileText(f.id) || 'null'); if (!o || !o.obj) return null; const at = +o.at || Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj: o.obj, up: at, fid: f.id }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, at, at); return o.obj; };   // ✏️ 다른 기기에서 그리던 것 이어서 = 한 번 받아요
+        /* ⚙ 도안앱 설정 (도련 12-29 '도안앱에서 저장할 것이 나오면 모두 도안 폴더에') = 도안 / 설정.json 하나 { v, at, d: { cols ⭐ 내 색, stamps 🖼 내 스탬프, ui 🎨 화면 꾸미기, p3 🖨️ 고른 3D 프린터 } }
+           - 쓰는 곳 = 이 브라우저 칸 (SET_K) 에 적고 dzSetTouch() · 올리기 = 닫을 때 임시보관과 같이 바뀐 것만 한 번 · 받기 = 앱을 열 때 dzSetPull() (이번에 한 번 묻고 바뀌었을 때만 읽어요) → 'dzset' 알림
+           - 새 설정 = SET_K 에 한 칸 · 계정이 바뀌면 = 그 계정 것으로 갈아 끼워요 (앞 계정 것은 SET_M|계정 에) */
+        const SET_K = { cols: 'malang_pp_mycols', stamps: 'malang_pp_mystamps', ui: 'ppUi', p3: 'malang_pp_p3' }, SET_M = 'malang_pp_set', SET_F = '설정.json';
+        const setJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, setW = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('⚙ 도안앱 설정', e); } };
+        const setAll = () => { const d = {}; for (const k in SET_K) { const v = setJ(SET_K[k]); if (v != null) d[k] = v; } return d; }, setFill = d => { for (const k in SET_K) setW(SET_K[k], d[k]); window.dispatchEvent(new Event('dzset')); };
+        function setMeta() {                                                    // 이 계정 칸 { who, at 고친 때, up 올린 때, fid, mt }
+            const who = pendWho(); let m = setJ(SET_M); if (m && m.who === who) return m;
+            if (m) { setW(SET_M + '|' + m.who, { m, d: setAll() }); const o = setJ(SET_M + '|' + who); setFill(o && o.d || {}); m = o && o.m || { who, at: 0, up: 0 }; }
+            else m = { who, at: Object.keys(setAll()).length ? Date.now() : 0, up: 0 };
+            setW(SET_M, m); return m;
+        }
+        window.dzSetTouch = () => { if (!draftOn() || (window.shopTryOn && shopTryOn())) return; const m = setMeta(); m.at = Math.max(Date.now(), m.at + 1); setW(SET_M, m); };
+        let setAsk = '';
+        async function setPull() {
+            const m = setMeta(), dir = await draftDir(false), f = dir && await findFile(dir, SET_F); if (!f || (f.id === m.fid && f.modifiedTime === m.mt)) return;
+            const o = JSON.parse(await readFileText(f.id)); if (!o || !o.d) throw new Error('설정.json'); const n = setMeta(); if (n.who !== m.who) return;
+            if (!n.fid) { const a = setAll(), b = o.d, two = (k, id, z) => { const S = new Set(), L = [...(b[k] || []), ...(a[k] || [])].filter(q => !S.has(id(q)) && S.add(id(q))).slice(0, z); return L.length ? L : null; };   // 처음 만난 기기 = 둘을 합쳐요
+                const d = Object.assign({}, a, b, { cols: two('cols', q => q, 12), stamps: two('stamps', q => q.id, 8) }), same = k => (d[k] || []).length === (b[k] || []).length; setFill(d); n.up = o.at; n.at = same('cols') && same('stamps') ? o.at : Math.max(Date.now(), o.at + 1); }
+            else if (n.at <= n.up || o.at > n.at) { setFill(o.d); n.at = n.up = o.at; }
+            n.fid = f.id; n.mt = f.modifiedTime; setW(SET_M, n);
+        }
+        window.dzSetPull = () => { if (!draftOn() || setAsk === pendWho()) return Promise.resolve(); setAsk = pendWho(); return (draftP = draftP.then(setPull).catch(e => { setAsk = ''; console.warn('⚙ 도안앱 설정 받기', e); })); };
+        async function setPush() {
+            let m = setMeta(); if (m.at <= m.up) return; if (!m.fid) { await setPull(); m = setMeta(); if (m.at <= m.up) return; }
+            const at = m.at, body = JSON.stringify({ v: 1, at, d: setAll() }), dir = await draftDir(true); let f;
+            try { f = await driveUpsert(dir, SET_F, m.fid, body); } catch (e) { if (!m.fid || !(e && e.code === 'gone')) throw e; f = await driveUpsert(dir, SET_F, null, body); }
+            const n = setMeta(); if (n.who !== m.who) return; n.up = at; n.fid = f.id; n.mt = f.modifiedTime; setW(SET_M, n);
+        }
         const draftBlank = o => !!o && Array.isArray(o.layers) && !(o.pcs && o.pcs.length) && o.layers.every(L => !L || L.type === 'paper' || L.type === 'fx' || (L.type === 'px' && !L.png) || (L.type === 'vec' && !(L.shapes && L.shapes.length)) || (L.type === 'mo' && !L.mo) || (L.type === 'svg' && !(L.els && L.els.length)) || (L.type === 'css' && !((L.blocks || []).length || (L.kids || []).length)));   // 🫙 종이만 있는 임시보관 = 다른 기기 알림에 안 적어요 (도련 12-23 '아이패드엔 종이만 있는데 피씨에 알림')
         if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at, r.up || 0]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
 

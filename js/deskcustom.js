@@ -259,7 +259,7 @@
         }
         if (K.act === 'label') { if (window.openLabeler) openLabeler(el); return true; }
         if (K.act === 'camera') { if (window.openDigicam) openDigicam({ el }); return true; }   // 📷 말랑 디카 (도련 11-08)
-        if (K.act === 'print' && dcCat(o).p3) { if (window.showMsg) showMsg('🖨️ 컴퓨터의 🪑 소품 앱에서<br>[3D 프린터로 만들기]를 누르면 여기서 뽑아요'); return true; }   // 🖨️ 3D 프린터 = 무선 · 소품 앱이 써요 (js/print3d.js · 도련 12-28)
+        if (K.act === 'print' && dcCat(o).p3) { if (window.showMsg) showMsg('🖨️ 컴퓨터의 🪑 소품 앱에서 도안완성한 뒤<br>[3D 프린터로 만들기]를 누르면 여기서 뽑아요'); return true; }   // 🖨️ 3D 프린터 = 무선 · 소품 앱이 써요 (js/print3d.js · 도련 12-28)
         if (K.act === 'print') { if (window.openStickerPrinter) openStickerPrinter({ el }); return true; }   // 🖨️ 말랑 스티커 프린터 (도련 11-08)
         if (K.act === 'cal') { const b = document.getElementById('svcCatDaily'); if (b) b.click(); return true; }   // 📅 탁상 달력 : 톡 = 장소 창 '벽걸이 달력' 칸을 누른 것과 같아요 (창 정리 · 알림 표시 · js/desk.js #moveCafe · 도련 12-04)
         if (K.act === 'phone') { if (window.fpOpenFromDesk) fpOpenFromDesk(el); return true; }   // 📞 폰 : 톡 = 피처폰 펼치기 (js/fphone.js · 도련 12-10)

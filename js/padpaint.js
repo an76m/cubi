@@ -150,9 +150,9 @@
        - ✒️ 곡선 모드에서 점을 고쳐도 되지만 💠 에서 차례를 다시 바꾸면 차례대로 새로 그려요 (점 고친 것은 사라져요)
        - 💡 예시 = 위 막대 예시 보기 (js/padtour.js · ShapeKit.REC) · 시험 tests/t_shape.py */
     const COL_BASE = ['#ff8fc2', '#ffd23f', '#3dbb7a', '#4a7cf0', '#9b7cf2', '#ff8a3d', '#ff6f7d', '#a8d8ff', '#ffffff', '#6b4438'];   // 🎨 기본 색 열 + 🎨 마음대로 (도련 12-21 '나열된 색이 너무 많아')
-    /* ⭐ 내 색 모음 (도련 12-25) = 그림 · 곡선 · 모양 어디서나 같이 · 이 브라우저에 (도안마다 아님) · 두 번 누르면 빼요 · #rrggbb 만 */
+    /* ⭐ 내 색 모음 (도련 12-25) = 그림 · 곡선 · 모양 어디서나 같이 · 도안 / 설정.json (js/drive.js dzSet · 도안마다 아님) · 두 번 누르면 빼요 · #rrggbb 만 */
     const MYK = 'malang_pp_mycols', myCols = () => { try { const a = JSON.parse(localStorage.getItem(MYK) || '[]'); return Array.isArray(a) ? a.filter(c => /^#[0-9a-f]{6}$/.test(c)).slice(0, 12) : []; } catch (e) { return []; } };
-    const mySet = a => { try { localStorage.setItem(MYK, JSON.stringify(a.slice(0, 12))); } catch (e) { } };
+    const mySet = a => { try { localStorage.setItem(MYK, JSON.stringify(a.slice(0, 12))); if (window.dzSetTouch) dzSetTouch(); } catch (e) { } };
     function myPaint() { const b = $('ppMy'); if (!b) return; const A = myCols(), I = b.children; if (A.length && A.join() === [...I].map(i => i.dataset.myc).join()) { [...I].forEach(i => i.classList.toggle('on', i.dataset.myc === colNow().toLowerCase())); return; } /* 같은 목록 = 칸을 새로 만들지 않아요 (두 번 누르기가 끊겨요) */ b.innerHTML = A.map(c => `<i style="background:${c}" data-myc="${c}" title="두 번 누르면 빼요" class="${c === colNow().toLowerCase() ? 'on' : ''}"></i>`).join(''); b.nextElementSibling.style.display = A.length < 12 ? '' : 'none'; }
     function myAct(e) { const t = e.target; if (!t.closest) return false; const a = t.closest('[data-myadd]'), d = t.closest('[data-myc]');
         if (a && e.type === 'click') { const c = String(a.dataset.myadd === 'now' ? colNow() : a.dataset.myadd).toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(c)) return true; mySet([c].concat(myCols().filter(q => q !== c))); myPaint(); paintProps(); say('⭐ 내 색에 넣었어요', 900); return true; }
@@ -744,7 +744,7 @@
     const layerImg0 = L => { if (L.type === 'fx') return L._fe && L._fe.width === P.W && L._fe.height === P.H ? L._fe : (L._fe = mkCv(P.W, P.H));   /* 🪄 빈 필터 줄 (원본 없이 시작 · 눈 · 배경) = 빈 칸 */ if (L.type === 'vec') { if (L.dirtyV) vecPaint(L); return L.cache; } return L.cv; };
 
     /* ================= 화면 (작업대 세 칸) ================= */
-    /* 🎨 화면 꾸미기 (도련 12-26 '보기 편한 창으로 · 색도') = 창 배치 4 · 색 4 · 기기에 기억 (localStorage) · 예시 보기는 이름표로 메뉴를 찾아서 배치가 바뀌어도 그대로 */
+    /* 🎨 화면 꾸미기 (도련 12-26 '보기 편한 창으로 · 색도') = 창 배치 4 · 색 4 · 도안 / 설정.json 에 기억 (js/drive.js dzSet) · 예시 보기는 이름표로 메뉴를 찾아서 배치가 바뀌어도 그대로 */
     const UI_LY = [['', '기본', '18px 1fr 22px'], ['l', '왼손잡이', '22px 1fr 18px'], ['w', '종이 크게', '1fr 18px 22px'], ['a', '모두 왼쪽', '18px 22px 1fr']];
     const UI_TH = [['', '딸기', '#ffd6e5', '#ee86ac'], ['cream', '크림', '#f6ecdc', '#c9a87c'], ['lav', '라벤더', '#e6dcff', '#9d86ee'], ['night', '밤', '#7a6d86', '#463d50']];
     function uiGet() { if (P.ui) return P.ui; let u = {}; try { u = JSON.parse(localStorage.getItem('ppUi') || '{}') || {}; } catch (e) { u = {}; } P.ui = { ly: UI_LY.some(q => q[0] === u.ly) ? u.ly : '', th: UI_TH.some(q => q[0] === u.th) ? u.th : '' }; return P.ui; }
@@ -754,7 +754,7 @@
         <b>🎨 색</b><div class="pp-uith">${UI_TH.map(([k, n, a, c]) => `<button type="button" data-uith="${k}" class="${u.th === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${a},${c})"></i>${n}</button>`).join('')}</div></div>`; }
     function uiClick(e) { const b = e.target.closest('[data-ui], [data-uily], [data-uith]'); if (!b) return false; const bar = $('ppBarX'), old = bar.querySelector('.pp-uipop'), u = uiGet();
         if (b.dataset.ui) { if (old) old.remove(); else { b.insertAdjacentHTML('afterend', uiPop()); uiAt(); setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (ev.target.closest('.pp-uipop, [data-ui]')) return; document.removeEventListener('pointerdown', off); const p = $('ppBarX') && $('ppBarX').querySelector('.pp-uipop'); if (p) p.remove(); }), 0); } return true; }
-        if (b.dataset.uily != null) u.ly = b.dataset.uily; else u.th = b.dataset.uith; try { localStorage.setItem('ppUi', JSON.stringify(u)); } catch (e2) { } uiApply(); if (old) { old.outerHTML = uiPop(); uiAt(); } return true; }
+        if (b.dataset.uily != null) u.ly = b.dataset.uily; else u.th = b.dataset.uith; try { localStorage.setItem('ppUi', JSON.stringify(u)); if (window.dzSetTouch) dzSetTouch(); } catch (e2) { } uiApply(); if (old) { old.outerHTML = uiPop(); uiAt(); } return true; }
     function uiAt() { const p = $('ppBarX').querySelector('.pp-uipop'), r = $('ppBarX').querySelector('[data-ui]').getBoundingClientRect(); if (p) { p.style.left = Math.max(8, Math.min(innerWidth - 470, r.left + r.width / 2 - 230)) + 'px'; p.style.top = (r.bottom + 8) + 'px'; } }   /* 단추 밑 (막대 칸을 밀지 않게 fixed) */
     function buildUI() {
         const o = P.o;
@@ -1098,10 +1098,11 @@
         const R = { pencil: { hard: 1, sp: .15, min: .6, grain: 1 }, round: { sp: .1, taper: 1 }, water: { a: .1, sp: .08, soft: 1 }, crayon: { tex: 1, sp: .2 }, hi: { flat: 1, comp: 'multiply', a: .55, sp: .08, pool: 1 }, glit: { sp: .12, glit: 1 }, air: { air: 1 }, erase: { sp: .1 }, stamp: { stamp: 1, sp: 1.5 }, pixel: { pix: 1, sp: .3 } }[b] || {};
         return Object.assign({ k: b }, R);
     }
-    /* 🖼 내 그림 스탬프 (도련 12-16 '자신이 그린걸 스템프로 찍을 수 있었으면') : ➰ 올가미로 떼어 낸 그림 · 없으면 고른 레이어 그림 → 스탬프 · 이 기기에 기억 (앱 안 · 8개까지) */
+    /* 🖼 내 그림 스탬프 (도련 12-16 '자신이 그린걸 스템프로 찍을 수 있었으면') : ➰ 올가미로 떼어 낸 그림 · 없으면 고른 레이어 그림 → 스탬프 · 도안 / 설정.json 에 기억 (js/drive.js dzSet · 8개까지) */
     const MYST_K = 'malang_pp_mystamps';
     function myStamps() { if (P.myStamps) return P.myStamps; P.myStamps = []; try { (JSON.parse(localStorage.getItem(MYST_K) || '[]')).forEach(q => { const m = { id: q.id, u: q.u, c: null }; const im = new Image(); im.onload = () => { const c = mkCv(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); m.c = c; if (P.tool === 'stamp') paintTools(); }; im.src = q.u; P.myStamps.push(m); }); } catch (e) { } return P.myStamps; }
-    function myStampKeep() { try { localStorage.setItem(MYST_K, JSON.stringify(myStamps().map(m => ({ id: m.id, u: m.u })))); } catch (e) { say('🖼 이 기기에 기억할 자리가 모자라요 · 지금만 쓸 수 있어요'); } }
+    window.addEventListener('dzset', () => { P.ui = null; P.myStamps = null; if (P.on) { uiApply(); myPaint(); if (P.tool === 'stamp') paintTools(); } });   // ⚙ 다른 기기에서 고친 설정을 받았어요 (js/drive.js dzSetPull)
+    function myStampKeep() { try { localStorage.setItem(MYST_K, JSON.stringify(myStamps().map(m => ({ id: m.id, u: m.u })))); if (window.dzSetTouch) dzSetTouch(); } catch (e) { say('🖼 이 기기에 기억할 자리가 모자라요 · 지금만 쓸 수 있어요'); } }
     function myStampUI() {
         const M = myStamps();
         return `<h4>🖼 내 그림 스탬프</h4><div class="pp-chips pick pp-myst">${M.map(m => `<button type="button" data-stk="my${m.id}" class="${P.stampK === 'my' + m.id ? 'on' : ''}" title="내 그림 스탬프">${m.u ? `<img src="${m.u}" alt="">` : '…'}<i data-stdel="${m.id}" title="지우기">✕</i></button>`).join('')}<button type="button" data-stmk="1" class="pp-mystmk">＋ 내 그림으로 만들기</button>${M.length ? `<button type="button" data-sttint="1" class="${P.stampTint ? 'on' : ''}">🎨 고른 색으로 찍기</button>` : ''}</div>`;
@@ -3159,7 +3160,7 @@
         show();
     }
 
-    window.ppOpen = ppOpen; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppEmpty = ppEmpty; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
+    window.ppOpen = o => { if (window.dzSetPull) dzSetPull(); return ppOpen(o); }; window.ppClose = ppClose; window.ppDirty = ppDirty; window.ppDiscard = ppDiscard; window.ppEmpty = ppEmpty; window.ppSaveDraft = saveDraft; window.ppSpecList = specList;
     window.ppTourHook = {                                                     // 💡 예시 보기 (js/padtour.js) : 지금 그림은 보관 · 빈 연습 종이 · 끝나면 가져가기 / 그냥 닫기
         get kind() { return P.kind; },                                                                        // 💡 지금 종류 (js/padtour.js 전용 예시)
         get mode() { return P.mode; },                                                                        // 💠 모양 모드 = 모양 예시만 (js/padtour.js · 모션처럼 따로 · 12-20)

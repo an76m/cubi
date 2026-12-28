@@ -684,7 +684,7 @@
         window.ownDesignBusy = ownDesignBusy;
         async function ownDesignDrop(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
         window.ownDesigns = ownDesigns; window.ownDesignPrint = ownDesignPrint; window.ownDesignDrop = ownDesignDrop;
-        /* ---------- 🪑 소품 도안 (도련 12-29 '도안완성 누른 것만 도안 폴더에 · 스티커 도안과 따로') : 소품도안앱 (js/propmaker.js) ✅ 도안완성 → 말랑달콤 / 도안 / 소품-<시각>.json (소품-목록N.json) · 스티커 도안 (내-) 과 다른 모음 = 프린터 · 폰 작업실에는 안 나와요
+        /* ---------- 🪑 소품 도안 (도련 12-29 '도안완성 누른 것만 도안 폴더에 · 스티커 도안과 따로') : 소품앱 (js/propmaker.js) ✅ 도안완성 → 말랑달콤 / 도안 / 소품-<시각>.json (소품-목록N.json) · 스티커 도안 (내-) 과 다른 모음 = 프린터 · 폰 작업실에는 안 나와요
            - 한 칸 { id, th, x: { k: 'prop', nm } } · 원본 { v: 2, d: { A 부품, FL 폴더 } } (임시보관과 같은 모양) · 보기 · 다시 열기 · 버리기 = 컴퓨터 📐 내 도안 (js/tablet.js) */
         const propDzColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '소품-') : null;
         window.propDesigns = async () => { const C = propDzColl(); return C ? (await collAll(C)).filter(e => e && e.x && e.x.k === 'prop').sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; };
