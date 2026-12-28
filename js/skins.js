@@ -941,6 +941,7 @@
             if (!e.target.closest || !e.target.closest('#innerPage')) { bdFreeSel(null); return; }   // 창 · 메뉴 · 🗑 핀셋 뜯기 화면은 그대로
             const hb = window.gdTwz && gdTwz() && bdFreeBox(e.clientX, e.clientY);
             if (hb) {
+                if (window.pinCome) pinCome(e.clientX, e.clientY);              // 🪡 저절로 (js/elements.js)
                 e.preventDefault(); e.stopPropagation(); bdEat = Date.now();
                 const box = hb.box, c0 = bdBoxC(box), sd = box.classList.contains('bd-r') ? 'r' : 'l';
                 bdBoxTap = { id: e.pointerId, box, rot: hb.rot, x: e.clientX, y: e.clientY, c0, vis: (parseFloat(box.dataset.rotation) || 0) + bdFree.sh[sd].r, a0: Math.atan2(e.clientY - c0.y, e.clientX - c0.x), moved: false };
@@ -1055,8 +1056,9 @@
              다른 문구함은 다이어리를 다시 열면 문구함 서랍으로 돌아가요 · ⚡ 자동 끼우기의 기본펀치(PUNCHES)는 목록에 없어요 (연출에만) */
         /* 🪡 핀셋 없이 스티커를 누르면 그 자리에 말풍선 '핀셋을 사용해 주세요' (도련 10-19 · 페이지 · 🪟 고르는 창 · 📒 수첩 js/stknote.js) */
         function twzSay(x, y, t, ms) {                                            // t : 다른 말 (✂️ 가위 · scsSay) · ms : 떠 있는 시간
-            bubbleAt('twzSay2', 'twz-say', t || '🪡 핀셋을 사용해 주세요', x, y, { min: 90, dy: 14, top: 40, ms: ms || 1600 });   // 💬 js/util.js (말풍선 하나) · 누른 곳 바로 위 (도련 11-13 : 예전엔 높이 줄이 주석 안에 들어가 늘 화면 가운데쯤에 떴어요)   // 말이 길어도 화면 안에 b.style.top = Math.max(40, y - 14) + 'px';
-            if (!t) gdNeed('tweez');                                            // 🩷 핀셋 있는 곳을 깜박여 알려 줘요
+            const buy = !t && !twzHandOk();                                     // 🪡 저절로 쓰는데 핀셋이 없어요 (도련 12-29)
+            bubbleAt('twzSay2', 'twz-say', t || (!buy ? '🪡 핀셋을 사용해 주세요' : (gdOwnList() || []).some(o => gdIsTwz(o.id)) ? '🪡 핀셋을 서랍에 넣은 뒤 이용해 주세요' : '🪡 핀셋을 구매한 뒤 이용해 주세요'), x, y, { min: 90, dy: 14, top: 40, ms: ms || 1600 });   // 💬 js/util.js (말풍선 하나) · 누른 곳 바로 위 (도련 11-13 : 예전엔 높이 줄이 주석 안에 들어가 늘 화면 가운데쯤에 떴어요)   // 말이 길어도 화면 안에 b.style.top = Math.max(40, y - 14) + 'px';
+            if (!t && !buy) gdNeed('tweez');                                            // 🩷 핀셋 있는 곳을 깜박여 알려 줘요
         }
         /* 🩷 이 문구가 필요해요 (도련 10-21) : 🪡 핀셋 없이 스티커를 만지거나 · ✂️ 가위 없이 모조지를 오리려 할 때 (twzSay · scsSay)
            - 그 문구가 페이지에 놓여 있으면 → 페이지의 그 문구 둘레가 핑크로 깜박 (안 보이는 쪽이면 먼저 페이지 안으로 소환 · gdHome)
@@ -1239,7 +1241,7 @@
                 if (!inDy || e.target.closest('.page-header, button, textarea, input, select')) return false;
                 gdEat(e);
                 const box = gdBoxOf(e.target);
-                if (box && !box.querySelector('textarea')) twzSay(e.clientX, e.clientY);   // 스티커는 🪡 핀셋으로
+                if (box && !box.querySelector('textarea')) { if (twzCan()) scsSnip(); else twzSay(e.clientX, e.clientY); }   // 스티커는 🪡 핀셋으로 (저절로일 땐 가위를 든 동안 핀셋이 끼어들지 않아요)
                 else scsSnip();                                                 // 빈 곳 = 허공에 싹둑
                 return true;
             }
@@ -1252,7 +1254,10 @@
             if (document.body.classList.contains('sk-held')) return false;     // 🔪 칼을 든 동안 스티커를 누름 = 칼질 (핀셋 말풍선 · 누름 먹기 없이 · 도련 11-13 : bdEat 이 칼의 손 떼기를 막아 칼이 'grab' 에 갇혀 앱이 멈춘 것처럼 됐어요 · js/stkcut.js)
             if (!gdIsTwz(gdHeld) && inDy) {                                     // 🪡 핀셋이 없으면 스티커를 못 만져요 (글 메모는 그대로 · 🎀 마스킹테이프는 손으로도 · 도련 11-03)
                 const box = gdBoxOf(e.target);
-                if (box && !box.querySelector('textarea') && !gdHandOk(box)) { gdEat(e); twzSay(e.clientX, e.clientY); return true; }
+                if (box && !box.querySelector('textarea') && !gdHandOk(box)) {
+                    if (!twzCan()) { gdEat(e); twzSay(e.clientX, e.clientY); return true; }
+                    if (window.pinCome && !elLocked(box)) pinCome(e.clientX, e.clientY);   // 🪡 저절로 : 날아와 집어요
+                }
             }
             return false;
         }
@@ -1422,6 +1427,14 @@
         window.gdStarter = () => GD_STARTER.slice();   // 🛟 되살린 목록 (js/desk.js giftEnsure)
         window.gdFilesFill = gdFilesFill; window.gdOwnList = gdOwnList; window.gdSetList = gdSetList;
         const cabOwn = g => { const st = gdOwnSet(), all = cabAll(g), H = window.deskBagHold ? deskBagHold() : null; return st ? all.filter(id => st.has(id) && !(H && H.g.has(id))) : []; };   // 🛍️ 봉투 속 문구는 꺼낼 때까지 없어요 (💻 📲 · js/desk.js)   // 목록이 없으면 = 아무것도 없어요 (처음엔 문구 없음 · 도련 10-31)
+        /* 🪡 핀셋 쓰는 법 스위치 (도련 12-29) : 'auto' = 저절로만 · 'hand' = 예전처럼 손으로 꺼내 들기만 · 'both' = 둘 다
+           - 수동 코드(꺼내기 · 들기 · 공중에 내려놓기)는 지우지 않고 그대로 있어요 → 여기 값만 바꾸면 다시 돼요 · 연습장(사용해보기)은 늘 수동
+           - 저절로 = 가진 핀셋(봉투 속 빼고)이 다이어리 옆에 떠 있다가 스티커를 누를 때만 날아와 집어요 (js/elements.js pinCome) · 여러 개면 문구함에서 골라요 (gdMain) */
+        let TWZ_MODE = 'auto';
+        const twzHandOk = () => TWZ_MODE !== 'auto' || !spKeep();               // 손으로 꺼내 들어도 되나요
+        const twzAutoId = () => TWZ_MODE === 'hand' || !spKeep() || gdIsTwz(gdHeld) ? '' : gdMain('tweez') || '';   // 저절로 쓰는 핀셋 (없으면 '')
+        const twzCan = () => gdIsTwz(gdHeld) || !!twzAutoId();                 // 지금 스티커를 뗄 수 있나요
+        const twzNoHand = id => gdIsTwz(id) && !twzHandOk();                   // 이 문구는 꺼내기 대신 고르기
         const gdIsTwz = id => !!id && cabGOf(id) === 'tweez';                    // 🪡 핀셋 (디자인이 여럿이어도 · 도련 11-02)
         const cabGOf = id => (GD[id] || {}).g || gdPre(id);
         const cabAllIds = () => GD_CAB.flatMap(([g]) => cabAll(g));
@@ -1438,7 +1451,8 @@
         };
         const GD_MAIN = 'diary_gd_main', GD_MAIN_L = 'malang_diary_gd_main';
         const gdOwn = g => g === 'clip' ? CLIPS.map(c => 'clip-' + c[0]) : Object.keys(GD).filter(id => GD[id].g === g);   // 가진 디자인 (📦 문구점이 생기면 여기에)
-        function gdMain(g) { const own = cabOwn(g), m = (prefGet(GD_MAIN, GD_MAIN_L) || {})[g]; return own.includes(m) ? m : own[0]; }
+        function gdMain(g) { const own = cabOwn(g), m = (prefGet(GD_MAIN, GD_MAIN_L) || {})[g]; return own.includes(m) ? m : gdFirst(g, own); }
+        function gdFirst(g, own) { if (g !== 'tweez') return own[0]; const o = (gdOwnList() || []).find(x => own.includes(x.id)); return o ? o.id : own[0]; }   // 🪡 핀셋 = 처음 받은 것이 기본 (도련 12-29)
         function gdMainSet(g, id) { const m = Object.assign({}, prefGet(GD_MAIN, GD_MAIN_L) || {}); if (m[g] === id) return; m[g] = id; prefSet(GD_MAIN, GD_MAIN_L, m); }
         const gdOnPage = g => cabAll(g).filter(cabIsOn);
         let cabOpen = null, cabPress = null, cabBin = null;                    // cabBin = 🗑 버리기 중인 서랍
@@ -1456,7 +1470,7 @@
                 const own = cabOwn(g), pages = Math.ceil(own.length / CAB_PER); if (!own.length) return '';
                 if (open && cabPage[g] == null) cabPage[g] = Math.max(0, own.indexOf(main)) / CAB_PER | 0;   // 처음엔 주로 쓰는 것이 있는 칸
                 const pg = Math.min(pages - 1, Math.max(0, cabPage[g] || 0));
-                const tray = open ? `<div class="gdc-tray" data-g="${g}"><div class="gdc-grid">${own.slice(pg * CAB_PER, pg * CAB_PER + CAB_PER).map(id => `<button type="button" class="gdc-it${id === main ? ' main' : ''}${cabIsOn(id) ? ' on' : ''}${cabBin === g ? ' bin' : ''}" onclick="${cabBin === g ? `gdCabBinTap('${id}')` : `gdCabItem('${g}', '${id}')`}"><span class="gdc-ic ${g}">${cabArt(id)}</span><small>${cabName(id)}</small>${gdCount(id) > 1 ? `<b class="gdc-n">×${gdCount(id)}</b>` : ''}</button>`).join('')}</div>${pages > 1
+                const tray = open ? `<div class="gdc-tray" data-g="${g}"><div class="gdc-grid">${own.slice(pg * CAB_PER, pg * CAB_PER + CAB_PER).map(id => `<button type="button" class="gdc-it${id === main ? ' main' : ''}${cabIsOn(id) ? ' on' : ''}${cabBin === g ? ' bin' : ''}" onclick="${cabBin === g ? `gdCabBinTap('${id}')` : `gdCabItem('${g}', '${id}')`}"><span class="gdc-ic ${g}">${cabArt(id)}</span><small>${cabName(id)}</small>${id === main && twzNoHand(id) ? '<b class="gdc-now">✔ 사용 중</b>' : ''}${gdCount(id) > 1 ? `<b class="gdc-n">×${gdCount(id)}</b>` : ''}</button>`).join('')}</div>${pages > 1
                     ? `<div class="gdc-pg"><button type="button" aria-label="앞 칸" onclick="gdCabPage('${g}', -1)"${pg ? '' : ' disabled'}>‹</button>${Array.from({ length: pages }, (_, i) => `<i${i === pg ? ' class="on"' : ''}></i>`).join('')}<button type="button" aria-label="다음 칸" onclick="gdCabPage('${g}', 1)"${pg < pages - 1 ? '' : ' disabled'}>›</button></div>` : ''}`
                     + `<div class="gdc-binrow"><button type="button" class="gdc-bin${cabBin === g ? ' on' : ''}" onclick="gdCabBinMode('${g}')">${cabBin === g ? '✓ 다 했어요' : '🗑 버리기'}</button><button type="button" class="gdc-shop" onclick="gdCabShop()">🏪 더 받기</button></div></div>` : '';
                 return `<div class="gdc-row${open ? ' open' : ''}"><button type="button" class="gdc-dr${on ? ' out' : ''}" data-g="${g}">
@@ -1515,6 +1529,7 @@
             addEventListener('resize', () => { w.style.left = w.style.top = ''; });
         })();
         function gdCabTap(g) {                                                  // 앞면 톡 : 주로 쓰는 것 꺼내기 · 놓여 있으면 (그 종류 전부) 치우기
+            if (twzNoHand(gdMain(g))) { cabOpen = null; gdCabPull(g); return; }   // 🪡 핀셋 = 꺼내기 대신 고르기
             const on = gdOnPage(g);
             if (on.length) on.forEach(cabFlip); else cabFlip(gdMain(g));
             gdCabRender();
@@ -1522,6 +1537,7 @@
         function gdCabPull(g) { cabOpen = cabOpen === g ? null : g; cabBin = null; delete cabPage[g]; gdCabRender(); }   // 서랍 쭉 열기 · 닫기
         function gdCabPage(g, d) { const n = Math.ceil(cabOwn(g).length / CAB_PER); cabPage[g] = Math.min(n - 1, Math.max(0, (cabPage[g] || 0) + d)); gdCabRender(); }
         function gdCabItem(g, id) {                                             // 서랍 안 디자인 톡 : 주로 쓰는 것 + 페이지에 (다시 톡 = 치우기)
+            if (twzNoHand(id)) { gdMainSet(g, id); gdCabRender(); return; }     // 🪡 핀셋 = 고르기 (✔ 사용 중)
             const was = cabIsOn(id);
             if (!GD_MULTI.includes(g) && !was) gdOnPage(g).forEach(cabFlip);   // 하나만 쓰는 것은 바꿔 놓기
             cabFlip(id); if (!was) gdMainSet(g, id);
@@ -1539,7 +1555,7 @@
             if (last && !pen && cabIsOn(id)) { if (!quiet) showMsg('페이지에 꺼내 둔 것은 버릴 수 없어요.<br><small>먼저 문구함에 넣어 주세요</small>'); return false; }
             if (!quiet && (!window.binAsk || !await binAsk(gdBinName(id) + (last ? '' : ` 하나 (${all.length}개 중)`)))) return false;
             prefSet(GD_OWN, GD_OWN_L, (gdOwnList() || []).filter(x => x.u !== o.u).map(gdRec));
-            if (!pen && last) { const g = cabGOf(id); if (gdMain(g) === id) gdMainSet(g, cabOwn(g)[0]); }
+            if (!pen && last) { const g = cabGOf(id); if (gdMain(g) === id) gdMainSet(g, gdFirst(g, cabOwn(g))); }
             await binAdd({ k: 'gd', id: o.u, o: Object.assign(gdRec(o), o.g ? { g: 1 } : {}) });   // 🎁 선물이었는지도
             gdBinAfter();
             if (!quiet) binTold('');
@@ -1818,7 +1834,7 @@
             if (isCoverOpen && !gdInit) {                                       // 🪡 다이어리를 처음 열면 핀셋이 페이지에 하나 (📱 폰 · 💻 📲 책상은 펜꽂이 · 문구함에서 꺼내요 = 앱을 켜면 페이지에 꺼낸 문구가 없어요 · 도련 11-03)
                 gdInit = true;
                 setTimeout(() => {
-                    const tw = UI.menu() && gdMain('tweez'); if (tw && !gdEl(tw)) { const el = gdMake(tw), p = gdSpot(tw); if (el) gdCenter(el, p.x, p.y + (window.dgWill && dgWill() ? cv.offsetHeight * .2 : 0)); }   // 🩷 메모가 뜰 거면 핀셋은 조금 아래 (안 가리게)
+                    const tw = UI.menu() && twzHandOk() && gdMain('tweez'); if (tw && !gdEl(tw)) { const el = gdMake(tw), p = gdSpot(tw); if (el) gdCenter(el, p.x, p.y + (window.dgWill && dgWill() ? cv.offsetHeight * .2 : 0)); }   // 🩷 메모가 뜰 거면 핀셋은 조금 아래 (안 가리게)
                     setTimeout(() => { if (isCoverOpen && window.dgShow) dgShow(); }, 450);   // 🩷 처음 쓰는 사람용 다꾸하는 법 메모 (js/dkguide.js · 예전 '핀셋으로 집어서 옮겨요' 첫 알림 대신 · 도련 10-26)
                 }, 900);
             }
@@ -2167,7 +2183,7 @@
         }
         function dyRender() { const t = dyNow(), id = t.id === DY_DEF ? (window.dyyOnId ? dyyOnId() : DY_DEF) : t.id; document.querySelectorAll('#dyModal .dy-it').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
         window.dySubNow = () => dySub;
-        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
+        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk; window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
         window.dkType = dkType; window.dkId = dkId; window.dkCoverEdit = dkCoverEdit; window.dkUnfold = dkUnfold; window.dkRefold = dkRefold; window.dkCoverPaint = dkCoverPaint; window.dkKey = dkKey; window.dkAt = dkAt; window.dkIs = dkIs; window.dkNo = dkNo; window.dkNow = dkNow; window.dkFilled = dkFilled; window.dkDayOf = dkDayOf;
         window.dkMark = dkMark; window.dkReal = dkReal; window.dkLabel = dkLabel; window.dkTap = dkTap; window.dkPath = dkPath; window.dkSync = dkSync; window.dkEnd = dkEnd; window.dkInfoOf = dkInfoOf; window.dkInfoMerge = dkInfoMerge;
 

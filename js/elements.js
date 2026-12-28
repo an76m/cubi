@@ -672,7 +672,7 @@
            - 비키는 건 핀셋을 내려놓거나(🗄️ 문구함 서랍) · 표지로 돌아가거나 · 🗑 뜯기 화면의 핀셋이 대신 나올 때뿐 (pinOff) */
         let pinRelNow = false, pinLast = null, pinEl = null, pinWatch = 0, pinKind = 'pc', pinHold = false, pinFollow = false;   // pinHold : 핀셋 자리에서 눌러 끄는 중 (스티커를 옮기는 동안은 어디서든 따라와요)
         const pinOpen = () => { const p = spHost(); return !!p && p.offsetParent !== null; };   // 🏠 지금 공간의 판 (진짜 = #innerPage · 🏪 연습장)
-        const pinOff = () => !!twz || !((window.gdTwz && gdTwz() && pinOpen()) || (window.pinForce && pinForce()));   // 🪡 정리 공간 이형지북은 핀셋이 저절로 (js/basket.js pinForce · 도련 10-29)
+        const pinOff = () => !!twz || !((window.twzHeld && twzHeld() && pinOpen()) || (window.pinForce && pinForce() && twzHandOk()));   // 🪡 정리 공간 이형지북은 핀셋이 저절로 (js/basket.js pinForce · 도련 10-29)
         const pinBusy = () => document.body.classList.contains('draw-on') || !!document.querySelector('body.sk-held, .sk-knife.grab, .rl-ruler.grab, #pcRoom:not([hidden]):not(.rest)');   // ✂️ 칼 · 📏 자를 잡고 있는 동안은 핀셋이 안 따라와요 (도련 10-19)
         const PIN_BTN = '#abUpHost .ab-it';                                // 🤍 책상에 띄운 이형지북의 스티커 = 버튼이지만 핀셋이 다가가 집어요 (도련 11-22)
         const PIN_AREA = '#pelRoom, #pmRoom, #pcbRoom, #absRoom, #abUpHost .abf-rl', pinIn = n => spHost().contains(n) || !!n.closest(PIN_AREA);   // + 지금 공간의 판   // 🪡 핀셋이 갈 수 있는 곳 (📄 모조지 종이 #pmRoom : 오린 스티커를 핀셋으로 떼요 · 도련 10-21)
@@ -740,7 +740,7 @@
         function pinStay() { pinFollow = false; document.body.classList.remove('pin-on'); if (pinEl && !pinHold) pinEl.classList.add('bob'); }   // 그 자리에 멈춰 둥실 (💻 마우스 화살표가 보여요)
         const pinPut = (x, y) => { pinLast = [x, y]; pinOrg(pinEl); pinEl.style.transform = `translate(${x - TWZ_TIP[0]}px, ${y - TWZ_TIP[1]}px)${handFlip()} rotate(${TWZ_ANG}deg)`; };
         function pinMove(e) {
-            pinKind = pinDev(e);
+            pinKind = pinDev(e); if (pinIsAuto()) return;                       // 🪡 저절로 쓰는 핀셋은 따로 (아래 pinCome)
             if (!pinEl) { if (pinOff()) return; pinStart(); }
             if (pinKind !== 'pc') {                                             // 📱 📲 터치 : 상관있는 곳만 옮겨 가요 (누른 순간 정해요)
                 pinFollow = false; document.body.classList.remove('pin-on');
@@ -758,7 +758,7 @@
         /* 🪡 📔 다이어리모드 : 핀셋은 페이지 · 책상 · 스티커 떼는 창 어디서든 손에 든 채 (도련 11-13) · 빈 책상을 톡 = 그 자리에 내려놔요 (공중에 떠 있어요 · 톡 = 다시 고르기 · js/deskgd.js)
            끌기 · 스티커 · 창 · 버튼은 그대로 · 이 톡은 내려놓기만 (책상모드로 안 넘어가요 · js/drive.js dkwAteAt) */
         let pinTap = null;
-        window.addEventListener('pointerdown', e => { pinTap = e.pointerType === 'mouse' && e.button === 0 && window.gdTwz && gdTwz() && document.documentElement.classList.contains('dk-bgon') ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
+        window.addEventListener('pointerdown', e => { pinTap = e.pointerType === 'mouse' && e.button === 0 && window.twzHeld && twzHeld() && document.documentElement.classList.contains('dk-bgon') ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
         window.addEventListener('pointerup', e => {
             const t = pinTap; pinTap = null; if (!t || t.id !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 8 || !pinEl || !window.dkwAirPut) return;
             const top = pinTop(e.clientX, e.clientY), H = document.documentElement;
@@ -769,10 +769,61 @@
             if (window.dkwAirPut(id, k, false)) pinStop();
         }, true);
         window.pinOver = pinOver; window.pinRel = pinRel; window.pinBusy = pinBusy; window.dodgeBy = dodgeBy;   // ✂️ 가위도 핀셋과 같은 규칙 (js/skins.js scsRel · scsFrame)
-        document.addEventListener('pointerdown', e => { pinHold = false; pinMove(e); if (pinEl && (pinKind === 'pc' ? pinFollow : pinRelNow)) { pinEl.classList.add('shut'); pinEl.classList.remove('bob'); pinHold = true; } }, true);
-        ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { pinHold = false; if (pinEl) { pinEl.classList.remove('shut'); pinEl.classList.add('bob'); } }, true));
-        document.addEventListener('mouseout', e => { if (!e.relatedTarget && pinEl) pinStay(); });   // 💻 마우스가 창 밖으로 나가면 그 자리에 둥실
+        document.addEventListener('pointerdown', e => { pinHold = false; pinMove(e); if (pinEl && !pinIsAuto() && (pinKind === 'pc' ? pinFollow : pinRelNow)) { pinEl.classList.add('shut'); pinEl.classList.remove('bob'); pinHold = true; } }, true);
+        ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { pinHold = false; if (pinEl && !pinIsAuto()) { pinEl.classList.remove('shut'); pinEl.classList.add('bob'); } }, true));
+        document.addEventListener('mouseout', e => { if (!e.relatedTarget && pinEl && !pinIsAuto()) pinStay(); });   // 💻 마우스가 창 밖으로 나가면 그 자리에 둥실
         window.pinAt = e => { pinMove(e); if (pinEl) { pinRelNow = false; pinEl.classList.add('bob'); pinPut(e.clientX, e.clientY); } };   // 🪡 놓인 핀셋을 막 집은 순간 (그 누름은 js/skins.js gdDown 이 먹어서 여기로 안 와요)
+        /* 🪡 저절로 쓰는 핀셋 (도련 12-29 · 스위치 = js/skins.js TWZ_MODE)
+           - 다이어리모드 · 스티커 정리에서 고른 핀셋이 다이어리 오른쪽 옆에 둥실 떠 있기만 해요 (누를 수 없는 그림 · 마우스를 안 따라와요 · 다른 문구를 써도 그대로)
+           - 스티커를 누르는 순간 pinCome(x, y) = 날아와 집고 → 손을 따라다니다가 → 놓으면 제자리로 돌아가요
+           - 📱 폰은 평소엔 안 보이고 집을 때만 나타나요 */
+        let pinA = false, pinPt = 'mouse', pinByeT = 0, pinComeT = 0, pinGlideT = 0;
+        const pinIsAuto = () => !!(pinEl && pinEl._auto);
+        const pinHost = () => {                                                 // 옆에 떠 있을 판 (정리 공간 = 이형지북 · 다이어리모드 = 다이어리) · 없으면 안 떠요
+            const L = window.pinForce && pinForce() ? [...document.querySelectorAll('#absRoom .ab-rel.srt[data-pg]')] : !pinOpen() || !spOpen() || (UI.desk() && !document.documentElement.classList.contains('dk-bgon')) ? [] : [spHost(), ...document.querySelectorAll('#dyBack .dy-cov')];
+            const R = L.map(n => n && n.getBoundingClientRect()).filter(r => r && r.width); if (!R.length) return null;
+            return { l: Math.min(...R.map(r => r.left)), t: Math.min(...R.map(r => r.top)), r: Math.max(...R.map(r => r.right)), b: Math.max(...R.map(r => r.bottom)) };
+        };
+        function pinRest(H) {                                                   // 쉬는 자리 (집게 끝의 화면 자리) : 오른쪽 옆 → 자리가 없으면 오른쪽 아래 → 왼쪽 → 그래도 없으면 오른쪽 화면 끝에 반쯤
+            const a = TWZ_ANG * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), f = handFlip() ? -1 : 1;
+            const P = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => { const x = i * TWZ_BOX[0] - TWZ_TIP[0], y = j * TWZ_BOX[1] - TWZ_TIP[1]; return [f * (x * c - y * s), x * s + y * c]; });
+            const l = Math.min(...P.map(p => p[0])), r = Math.max(...P.map(p => p[0])), t = Math.min(...P.map(p => p[1])), b = Math.max(...P.map(p => p[1])), w = r - l, G = 18;
+            if (H.r + G + w > innerWidth - 6 && H.b + G + (b - t) <= innerHeight - 8) return [H.r - r - 6, H.b + G - t];   // 옆이 좁고 아래가 비었으면 = 오른쪽 아래
+            const x = H.r + G + w <= innerWidth - 6 ? H.r + G - l : H.l - G - w >= 6 ? H.l - G - r : innerWidth - w * .55 - l;
+            return [x, Math.max(70 - t, Math.min(innerHeight - 20 - b, (H.t + H.b) / 2 - (t + b) / 2))];
+        }
+        function pinAutoOn(id, at) {
+            pinEl = document.createElement('div'); pinEl.className = 'twz pin-cur rest in'; pinEl.setAttribute('aria-hidden', 'true'); pinEl.innerHTML = pinSvg(); pinEl._auto = id;
+            document.body.appendChild(pinEl); pinPut(...(at || pinRest(pinHost()))); pinEl.classList.add('bob');
+        }
+        const pinGlide = p => { pinEl.classList.add('glide'); pinPut(...p); clearTimeout(pinGlideT); pinGlideT = setTimeout(() => { if (pinEl) pinEl.classList.remove('glide'); }, 620); };
+        function pinTick() {
+            const id = window.twzAutoId ? twzAutoId() : '', H = id && !twz ? pinHost() : null;
+            if (pinIsAuto() && !pinA && !pinByeT && (!H || pinEl._auto !== id)) pinStop();
+            if (!H || pinA || UI.menu()) return;
+            if (!pinEl) { pinAutoOn(id); return; }
+            if (!pinIsAuto()) return;
+            const p = pinRest(H); if (Math.hypot(p[0] - pinLast[0], p[1] - pinLast[1]) > 1.5) pinGlide(p);   // 다이어리를 옮기거나 화면 크기가 바뀌면 따라가요
+        }
+        setInterval(pinTick, 200);
+        window.pinCome = (x, y) => {
+            const id = window.twzAutoId ? twzAutoId() : ''; if (!id || twz || pinA) return;
+            clearTimeout(pinByeT); pinByeT = 0; clearTimeout(pinGlideT);
+            if (pinEl && pinEl._auto !== id) pinStop();
+            if (!pinEl) { pinAutoOn(id, [Math.min(innerWidth - 10, x + 130), Math.max(20, y - 90)]); pinEl.getBoundingClientRect(); }   // 📱 바로 옆에서 나타나요
+            pinA = true; pinEl.classList.remove('bob', 'glide', 'rest', 'bye'); pinEl.classList.add('come', 'shut'); pinPut(x, y);
+            clearTimeout(pinComeT); pinComeT = setTimeout(() => { if (pinEl) pinEl.classList.remove('come'); }, 170);
+            document.body.classList.add('twz-on'); if (pinPt === 'mouse') document.body.classList.add('pin-on');
+        };
+        function pinGo() {                                                      // 놓으면 = 제자리로 (📱 스르르 사라져요)
+            if (!pinA) return; pinA = false; document.body.classList.remove('twz-on', 'pin-on'); if (!pinEl) return;
+            clearTimeout(pinComeT); pinEl.classList.remove('shut', 'come'); pinEl.classList.add('rest', 'bob');
+            const H = UI.menu() ? null : pinHost();
+            if (H) pinGlide(pinRest(H)); else { pinEl.classList.add('bye'); pinByeT = setTimeout(() => { pinByeT = 0; if (pinIsAuto() && !pinA) pinStop(); }, 400); }
+        }
+        window.addEventListener('pointerdown', e => { pinPt = e.pointerType; }, true);
+        window.addEventListener('pointermove', e => { pinPt = e.pointerType; if (!pinA || !pinEl || e.isPrimary === false) return; if (e.pointerType === 'mouse' && !e.buttons) pinGo(); else pinPut(e.clientX, e.clientY); }, true);
+        ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, pinGo, true)); window.addEventListener('blur', pinGo);
         let twz = null;
         const twzReduce = () => calmMotion();
         function twzRoom(pin) {

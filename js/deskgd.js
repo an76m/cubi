@@ -211,7 +211,7 @@
             const tools = ids.map((id, i) => {
                 const f = n === 1 ? .5 : i / (n - 1), x = l + (rr - l) * (.1 + .8 * f), a = (f - .5) * Math.min(36, 6 + n * 2.6), pen = dkwIsPen(id);
                 const h = Math.round(sc * 250 * +dkwP(id).꽂이길이 * (n > 14 ? .92 : 1)), y = base - h + (i % 3) * 7 * sc;
-                return `<${big ? 'button type="button"' : 'i'} class="dkw-t${pen ? ' pen' : ' ' + cabGOf(id)}" data-id="${htmlEsc(id)}"${big ? ` title="${htmlEsc(dkwName(id))}"` : ''} style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;height:${h}px;--a:${a.toFixed(1)}deg;z-index:${i % 2 ? 2 : 1}">${dkwArt(id)}</${big ? 'button' : 'i'}>`;
+                return `<${big ? 'button type="button"' : 'i'} class="dkw-t${pen ? ' pen' : ' ' + cabGOf(id)}${big && dkwTwzNow(id) ? ' now' : ''}" data-id="${htmlEsc(id)}"${big ? ` title="${htmlEsc(dkwName(id))}"` : ''} style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;height:${h}px;--a:${a.toFixed(1)}deg;z-index:${i % 2 ? 2 : 1}">${dkwArt(id)}</${big ? 'button' : 'i'}>`;
             }).join('');
             host.innerHTML = `<img class="dkw-cupimg" src="${htmlEsc(src)}" alt=""${fl ? ' style="transform:scaleX(-1)"' : ''} draggable="false"><div class="dkw-tools">${tools}</div>`
                 + (!F.fm ? '' : `<i class="dkw-cupfm"${fl ? ' style="transform:scaleX(-1)"' : ''}><i style="--fm:url('${htmlEsc(F.fm)}')"><img src="${htmlEsc(src)}" alt="" draggable="false"></i></i>`);
@@ -290,6 +290,7 @@
                 if (!p || e.pointerId !== p.id) return;
                 const tap = !p.moved; p = null; b.classList.remove('grab'); b.style.transform = '';   // 덜 뽑았으면 쏙 내려가요 (민 자리는 그대로)
                 if (tap && desk && e.type === 'pointerup') { dkwFlyUse(b.dataset.id, b); return; }   // 📌 작은 펜꽂이 톡 = 가운데로 와서 손에
+                if (tap && twzNoHand(b.dataset.id)) { dkwTwzPick(b.dataset.id); return; }   // 🪡 핀셋 톡 = 고르기
                 if (tap) { rePop(b, 'nudge'); dkwSay('✋ 잡고 위로 쏙 끌어 올려요 · 옆으로 밀면 비켜나요', b); }
             };
             b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
@@ -342,6 +343,10 @@
             const all = []; for (let i = 0; cats.some(c => c[1][i]); i++) cats.forEach(c => { if (c[1][i]) all.push(c[1][i]); });
             return { cats, all };
         }
+        /* 🪡 핀셋 = 꺼내기 대신 고르기 (도련 12-29 · js/skins.js TWZ_MODE) : 톡 = ✔ 사용 중 → 다이어리 옆에 그 핀셋이 떠 있어요 · 끌어서 다른 보관함으로 옮기기는 그대로 */
+        const dkwTwzNow = id => twzNoHand(id) && gdMain('tweez') === id;
+        function dkwTwzPick(id) { gdMainSet('tweez', id); buzz(8); dkwTwzRe(); }
+        function dkwTwzRe() { const tr = dkwq('dkwTray'); if (tr && !tr.hidden) dkwTrayPaint(); dkwCupRepaint(); }
         function dkwTrayPaint() {
             const inn = dkwq('dkwIn'), bar = dkwq('dkwCats'); if (!inn) return;
             const { cats, all } = dkwTrayList();
@@ -349,7 +354,7 @@
             const list = dkFilterBar(bar, all.map(id => ({ id, k: dkwKindName(id) })), DKW.f, dkwTrayPaint);   // 🗂 걸러 보기 한 줄 (js/desk.js · 책 서랍과 같은 것)
             const card = id => {
                 const pg = dkwOut(id), need = DKW.need && cabGOf(id) === DKW.need;
-                return `<div class="dkw-it${need ? ' need' : ''}${dkwIsPen(id) ? ' pen' : ''}" data-id="${htmlEsc(id)}"><button type="button" class="dkw-use" title="꺼내 쓰기"><span class="dkw-art">${dkwArt(id)}</span><b>${htmlEsc(dkwName(id))}</b>${pg ? '<em>페이지에</em>' : ''}</button></div>`;
+                return `<div class="dkw-it${need ? ' need' : ''}${dkwIsPen(id) ? ' pen' : ''}" data-id="${htmlEsc(id)}"><button type="button" class="dkw-use" title="${twzNoHand(id) ? '고르기' : '꺼내 쓰기'}"><span class="dkw-art">${dkwArt(id)}</span><b>${htmlEsc(dkwName(id))}</b>${pg ? '<em>페이지에</em>' : dkwTwzNow(id) ? '<em>✔ 사용 중</em>' : ''}</button></div>`;
             };
             const g = list.length ? dkShelf(inn, list, card, 74, 104) : null;   // 🗄️ 서랍 안 진열 = 책 서랍과 같은 것 (js/desk.js dkShelf · 1363)
             if (!g) inn.innerHTML = '<div class="dkw-none">서랍이 비었어요 · 🛍️ 봉투에서 문구를 끌어다 넣어요</div>';
@@ -484,6 +489,7 @@
         window.dkwPendOff = () => { [...DKW.fl.keys()].forEach(id => dkwFloatOff(id, true)); dkwDeskSoon(); };   // 🧹 다른 곳으로 갈 때 = 모두 제자리로 (js/desk.js deskReset)
         window.dkwBack = id => { dkwBackOne(id); dkwDeskSoon(); };              // ✋ 제자리로
         async function dkwUse(id, at) {                                          // at = 그 자리 (끌어 놓은 곳 · 떠 있던 곳 · 없으면 가운데)
+            if (twzNoHand(id)) { dkwTwzRe(); return; }                            // 🪡 손으로 꺼내지 않아요 (제자리로)
             const air = !dkwOpenNow() && dkwDesk(), tr = dkwq('dkwTray'), cu = dkwq('dkwCup'), keep = air && ((tr && !tr.hidden) || (cu && !cu.hidden));   // 🗄️ 열린 서랍에서 꺼내 공중에 = 서랍은 열린 채 (도련 11-12 : 원하는 만큼 꺼내요 · 닫기는 손으로)
             if (!keep) dkwClose();
             if (dkwIsPen(id) && !pkRead().includes(id)) { pkWrite(pkRead().concat([id])); if (window.pcRefill) pcRefill(); }   // 꺼낸 필기구 = 그리기 목록에도 (그리기는 그 목록을 써요 · 책상의 집과는 따로)
@@ -494,6 +500,7 @@
         }
         /* ✋ 꺼내기 하나로 (도련 11-11 · 마테 · 스티커와 같아요) : 톡 = 그 문구가 화면 가운데로 날아와 손에 · 끌기 = 손으로 끌어내 놓은 곳에서 손에 */
         async function dkwFlyUse(id, from) {
+            if (twzNoHand(id)) { dkwTwzPick(id); return; }
             if (from && window.dkFly) await dkFly(from, innerWidth / 2, innerHeight / 2);
             dkwUse(id);
         }

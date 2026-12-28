@@ -20,7 +20,7 @@
             { key: 'p_pin', icon: TM_ICONS.pin, label: '삭제', run: () => { const a = tmPinAt; tmAnchor = null; if (tmNoTwz(a && a.x, a && a.y)) return; if (window.twzPin) twzPin(a && a.x, a && a.y); } }   // 📌 무엇이든 핀셋으로 뜯어 버려요 (도련 · 10-17 · js/elements.js twzPin)
         ];
         const tmNoTwz = (x, y) => {                                            // 🪡 스티커는 핀셋으로만 (도련 10-19) : 핀셋을 안 들었으면 삭제 대신 말풍선
-            if (!window.gdTwz || gdTwz()) return false;
+            if (!window.twzCan || twzCan()) return false;
             if (window.twzSay) twzSay(x != null ? x : innerWidth / 2, y != null ? y : innerHeight / 2);
             return true;
         };

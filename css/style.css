@@ -2943,6 +2943,11 @@ body.sk-held #innerPage { cursor: crosshair; }
 .twz.in { opacity: 1; }
 .twz.pin-cur { position: fixed; z-index: 2147483000; transition: none; }
 .twz.pin-cur.glide { transition: transform .6s cubic-bezier(.3, .7, .3, 1), opacity .25s; }   /* 👆 메뉴 · 창을 가리면 스르르 비켜요 (js/elements.js pinDodge) */
+.twz.pin-cur.come { transition: transform .15s cubic-bezier(.2, .7, .3, 1), opacity .15s; }   /* 🪡 저절로 : 스티커를 누르면 날아와요 (js/elements.js pinCome) */
+.twz.pin-cur.rest { z-index: 900; }   /* 🪡 저절로 쓰는 핀셋이 쉬는 동안 = 창 · 메뉴 뒤 */
+body:has(:is(#pelRoom, #pcbRoom, #spkRoom, #pmRoom, #tkRoom).show) .twz.pin-cur.rest { z-index: 1660; }   /* 떼는 창이 떠 있으면 그 위 */
+.twz.pin-cur.bye { opacity: 0; transition: opacity .35s; }
+body.twz-on :is(.scs-cur, .scs-aim) { visibility: hidden; }   /* ✂️ 가위를 든 채 오린 조각을 떼는 동안은 핀셋만 */
 .twz.pin-cur.bob { animation: twzBob 1.5s ease-in-out infinite alternate; }   /* 🪡 든 핀셋은 늘 공중에 떠서 위아래로 (10-21 · 1.5초) (누르는 동안만 멈춤 · js/elements.js pinMove) */
 @keyframes twzBob { from { translate: 0 0; filter: drop-shadow(2px 4px 4px rgba(120, 60, 90, .28)); } to { translate: 0 -7px; filter: drop-shadow(3px 10px 6px rgba(120, 60, 90, .2)); } }
 .twz-del { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 2px; padding: 2px 7px 2px 4px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.4; box-shadow: 0 2px 6px rgba(160, 30, 40, .3); pointer-events: none; will-change: transform; transition: opacity .12s; }   /* 🗑 삭제 핀셋 표시 (js/elements.js twzToolAt) */
@@ -3362,6 +3367,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .gdc-it .gdc-ic.tweez, .gdc-it .gdc-ic.scissors, .gdc-it .gdc-ic.knife { height: 44px; } .gdc-it .gdc-ic.ruler { height: 50px; }
 .gdc-it small { font-size: 10px; font-weight: 800; color: #9b4a68; white-space: nowrap; }
 .gdc-it.main { border-color: #ffb3c8; background: #fff; }
+.gdc-now { font-size: 9px; font-weight: 900; color: #fff; background: #8bc79a; border-radius: 999px; padding: 0 5px; white-space: nowrap; } .gdc-it.main:has(.gdc-now)::before { display: none; }   /* 🪡 고른 핀셋 (js/skins.js) */
 .gdc-it.main::before { content: '★'; position: absolute; left: 3px; top: 1px; font-size: 10px; color: #ff8fb1; }   /* 주로 쓰는 것 */
 .gdc-it.on { box-shadow: 0 0 0 2px #6fcca8; }
 .gdc-it.bin { border-color: #e7a0a0; background: #fff1f1; animation: gdcBin .9s ease-in-out infinite alternate; }   /* 🗑 버리기 중 : 톡 = 버리기 (js/skins.js gdCabBinTap) */

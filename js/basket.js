@@ -1310,6 +1310,7 @@
     function abItGrab(it, ev) {
         const D = B.desk, box = it && it.closest('.ab-rel.srt'); if (!D || !box) return;
         if (ev.preventDefault) ev.preventDefault();
+        if (window.pinCome) pinCome(ev.clientX, ev.clientY);                    // 🪡 저절로 날아와 집어요
         const r0 = it.getBoundingClientRect();
         AB.drag = { kind: 'move', desk: true, it, l0: it.style.left, t0: it.style.top, id: it.dataset.id, rid: D.rl, x0: ev.clientX, y0: ev.clientY, ox: ev.clientX - (r0.left + r0.width / 2), oy: ev.clientY - (r0.top + r0.height / 2), br: box.getBoundingClientRect(), on: false, pid: ev.pointerId };
     }
@@ -1628,7 +1629,7 @@
             rl: '스티커를 <b>한 칸씩 떼어 모아 두는 책</b>이에요 (씰 · 이모지 · 조각) · 🪡 핀셋으로 떼어 옮겨요 · 옮겨도 줄지 않아요'
         },
         gd: {
-            tweez: '<b>스티커는 핀셋을 들어야 만질 수 있어요</b> · 문구함에서 꺼내 톡 = 손에 들기 · 집어서 옮기고 돌리고 뜯어서 버려요',
+            tweez: '<b>스티커는 핀셋이 있어야 만질 수 있어요</b> · 문구함 서랍에 넣어 두면 스티커를 누를 때 저절로 날아와 집어요 · 여러 개면 서랍에서 골라요',
             clip: '들고 다이어리 테두리 가까이 가면 반짝 → 누르면 꽂혀요 · 꽂힌 집게는 끌면 테두리를 따라가고 톡 하면 빠져요 · 여러 개 꽂아요',
             punch: '바인더 링을 열고 꺼낸 종이에 구멍을 뚫어요 · 구멍 자리 가까이 가면 착 붙고 누르면 철컥 · 위에 붙은 스티커도 같이 뚫려요',
             tape: '들고 끌면 끈 만큼 테이프가 발라져요 · 바른 테이프는 핀셋으로 옮기거나 떼어 낼 수 있어요',

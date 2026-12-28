@@ -2,7 +2,7 @@
    🏷️ 스티커 엔진 (도련 11-16 · 책 엔진처럼 · 10년 쓸 기초) : 🪡 핀셋으로 떼어 쓰는 스티커가 같이 쓰는 것 = 여기 하나 · 스티커 종류는 '다른 점'만
    - 스티커 종류 : 🏷️ 씰스티커 (js/stickerpeel.js · 하얀 종이에서 떼기) · 🧩 조각스티커 (js/piecebag.js · 봉투 뜯기 · 뒷종이 벗기기) · 📄 모조지스티커 (js/papermaker.js · ✂️ 오리기 · 칼집 · 글씨 · 구김)
    - 엔진이 하는 일 (S-1)
-       🪡 핀셋 = stkTwz(x, y) : 핀셋을 들었으면 true · 아니면 그 자리에 '🪡 핀셋을 사용해 주세요' 말풍선 + 핀셋 자리 깜박 (js/skins.js twzSay)
+       🪡 핀셋 = stkTwz(x, y) : 핀셋을 들었거나 저절로 쓰면 true · 아니면 그 자리에 '🪡 핀셋을 사용해 주세요' 말풍선 + 핀셋 자리 깜박 (js/skins.js twzSay)
        🔊 떼는 소리 = stkNoise(v) : 사각사각 하나 (0 = 조용 · js/util.js scrubSound)
        📄 붙이기 = stkStick(o) : 페이지에 그림을 놓고 (자리 · 크기 · 돌기) → 저장 (공간이 정해요 · js/space.js spSave) → 내 종이에서 그 칸을 지워요 (o.own)
            o = { src 그림, cx · cy 화면 가운데, w · h 화면 크기(px), deg 돌기, clamp (가운데를 페이지 안으로), orig (붙은 뒤 원본 크기로 · js/elements.js elOrig),
@@ -35,7 +35,7 @@
    ※ util.js · space.js · elements.js 다음 · 스티커 종류 파일보다 먼저 읽어요 */
 const stkNoise = scrubSound({ hz: 3200, q: .7, hit: .3, lo: .3 });            // 🔊 🏷️ 씰 · 🧩 조각 '찌익' (예전엔 파일마다 같은 소리를 따로)
 function stkTwz(x, y) {
-    if (!window.gdTwz || gdTwz()) return true;
+    if (!window.twzCan || twzCan()) { if (window.pinCome) pinCome(x, y); return true; }   // 저절로 쓰는 핀셋이면 날아와 집어요 (js/elements.js)
     if (window.twzSay) twzSay(x, y);
     return false;
 }
