@@ -1515,6 +1515,26 @@
         if (window.shopSceneOn && shopSceneOn()) { if (vis('shelfKindModal')) { shZoomOff(); closeModal('shelfKindModal'); } return; }   // js/shopscene.js
         shWalk();
     }
+    /* ⏳ 진열창 기다림 (도련 12-29 '썸네일을 가져오는 동안 하얗게 보여요 · 메시지와 게이지로') = 목록을 받는 동안 · 썸네일 그림을 받는 동안 · 공통 게이지 모양 (js/util.js gaugeBar) 을 진열창 가운데에
+       0.3초 안에 끝나면 안 떠요 · 화면을 막지 않아요 (넘기기 · 닫기 그대로) · 막대 = 받은 그림 수 (사이는 조금씩 차올라요) · 그림은 받는 대로 바로 보여요 */
+    function shWait(box, title) {
+        if (SH.wt) SH.wt.close(true);
+        let el = null, p = 0, lo = 0, hi = 90, note = '잠깐만 기다려 주세요', off = false; const t0 = Date.now();
+        const draw = () => { if (!el) return; gaugeSet(el, p); el.querySelector('small').textContent = Date.now() - t0 > 8000 ? '📶 인터넷이 느려요 · 조금만 더 기다려 주세요' : note; };
+        const step = () => { p = Math.max(p, lo); p += (hi - p) * .05; draw(); if (!box.isConnected || Date.now() - t0 > 40000) W.close(true); };
+        const tick = setInterval(step, 200), tm = setTimeout(() => { if (off) return; el = document.createElement('div'); el.className = 'sh-wait'; el.setAttribute('role', 'status'); el.innerHTML = `<div class="mg-gbox"><b>${title}</b>${gaugeBar()}<small></small></div>`; (box.querySelector('.sh-case') || box).appendChild(el); draw(); }, 300);
+        const W = { set(n, all) { lo = n / all * 100; hi = Math.min(97, (n + .9) / all * 100); note = `${n} / ${all}`; if (lo > p) p = lo; draw(); },
+            close(now) { if (off) return; off = true; clearInterval(tick); clearTimeout(tm); if (SH.wt === W) SH.wt = null; const e = el; el = null; if (!e) return; if (now) { e.remove(); return; } gaugeSet(e, 100); setTimeout(() => e.remove(), 260); } };
+        return (SH.wt = W);
+    }
+    function shPicWait(box) {                                                 // 지금 쪽 썸네일이 쓰는 그림 (img · svg 안 그림 · 배경 그림) 을 세어요
+        const U = new Set(), add = u => { u = String(u || '').split('#')[0]; if (u && !/^(data|blob):/.test(u)) U.add(u); };
+        box.querySelectorAll('.sh-grid img').forEach(e => add(e.getAttribute('src'))); box.querySelectorAll('.sh-grid image').forEach(e => add(e.getAttribute('href')));
+        box.querySelectorAll('.sh-grid [style*="url("]').forEach(e => { for (const m of e.getAttribute('style').matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/g)) add(m[2]); });
+        if (!U.size) { if (SH.wt) SH.wt.close(true); return; }
+        const W = shWait(box, '🖼 상품 그림을 가져오고 있어요'); let n = 0; W.set(0, U.size);
+        U.forEach(u => { const im = new Image(), end = () => { n++; if (n < U.size) W.set(n, U.size); else W.close(); }; im.onload = im.onerror = end; im.src = u; });   // 같은 주소 = 한 번만 받아요 (화면의 그림과 함께)
+    }
     /* 그 종류의 기본상품점 창 */
     async function shOpenKind(k, c) {
         const K = SH_KINDS[k]; if (!K) return;
@@ -1529,9 +1549,10 @@
         const box = bq('shkWrap'); SH.kind = k; SH.items = []; SH.pg = 0; SH.cat = c || ''; SH.got = new Set(); shZoomOff();
         const seq = ++SH.seq;
         box.scrollTop = 0;
-        if (!SH.cache[k]) box.innerHTML = bkMsg('기본상품점을 채우는 중…');
+        if (SH.wt) SH.wt.close(true);
+        if (!SH.cache[k]) { box.innerHTML = '<div class="sh-case sh-empty"></div>'; shWait(box, '🏪 상품을 진열하고 있어요'); }
         let items = [];
-        try { items = await shItems(k); } catch (e) { console.warn(e); if (seq === SH.seq) box.innerHTML = bkMsg('⚠ 기본상품점을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', `<button type="button" class="btn bk-again" onclick="shOpenKind('${k}')">🔄 다시 불러오기</button>`); return; }
+        try { items = await shItems(k); } catch (e) { console.warn(e); if (seq === SH.seq && SH.wt) SH.wt.close(true); if (seq === SH.seq) box.innerHTML = bkMsg('⚠ 기본상품점을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', `<button type="button" class="btn bk-again" onclick="shOpenKind('${k}')">🔄 다시 불러오기</button>`); return; }
         if (seq !== SH.seq) return;                                              // 그사이 다른 종류를 열었어요
         items.forEach(x => { x.hp = window.heartPrice ? heartPrice(k, x) : 0; });   // 💗 값 (js/heart.js 값표 한 곳 · 도련 12-08)
         SH.items = items;
@@ -1627,7 +1648,7 @@
     const shCatOf = (k, x) => k === 'tool' ? (x.tool || x.cat) : k === 'gd' ? x.g : k === 'desk' || k === 'bg' ? x.sec : '';
     function shDraw(k) {
         const box = bq('shkWrap'), items = SH.items; if (!box) return;
-        if (!items.length) { box.innerHTML = bkMsg('아직 진열된 스티커가 없어요.'); return; }
+        if (SH.wt) SH.wt.close(true); if (!items.length) { box.innerHTML = bkMsg('아직 진열된 스티커가 없어요.'); return; }
         const cats = shCatList(k);                                             // 칸 탭 없음 = 코너에서 고른 칸만 (도련 11-04)
         const list = items.map((x, i) => [x, i]).filter(([x]) => !cats || shCatOf(k, x) === SH.cat);
         const cols = SH_COLS, per = cols * SH_ROWS;
@@ -1637,7 +1658,7 @@
         const arw = (d, on, lb) => `<button type="button" class="sh-arw ${d < 0 ? 'l' : 'r'}" aria-label="${lb}" onclick="shPage(${d})"${on ? '' : ' disabled'}><svg viewBox="0 0 40 54" aria-hidden="true"><path d="M30 5 L7 27 L30 49 Q35 51 35 45 L35 9 Q35 3 30 5Z"/><path class="hl" d="M27 13 L15 25"/></svg></button>`;
         const nav = pages > 1 ? arw(-1, SH.pg > 0, '앞 페이지') + arw(1, SH.pg < pages - 1, '다음 페이지') + `<div class="sh-pgno">${SH.pg + 1} / ${pages}</div>` : '';   // ◀ ▶ 창 양옆 · 쪽 번호는 아래 가운데 (도련 10-28 시안)
         box.innerHTML = `<div class="sh-case">${shTip(k)}${page.length ? `<div class="sh-grid" style="--cols:${cols}">${page.map(([x, i]) => shCard(x, i)).join('')}</div>` : bkMsg('아직 진열된 것이 없어요.')}</div>${nav}`;   // 🎀 레이스 창 (도련 10-28 시안 · 테두리는 shkFrame)
-        shFit(box);
+        shFit(box); shPicWait(box);
         shPreload(list.slice((SH.pg + 1) * per, (SH.pg + 2) * per));          // 다음 쪽 미리
     }
     /* 창 안에 3줄이 다 들어가게 칸 높이를 맞춰요 (넘치면 조금씩 줄여요) */
