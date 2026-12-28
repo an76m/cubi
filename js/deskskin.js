@@ -12,7 +12,7 @@
    ※ js/desk.js · js/bin.js 다음에 읽어요 (deskBoxRender · deskEditOpen · deskEditEnd · deskBuild 가 여기 함수를 불러요 · js/basket.js 샵) */
 
         const DS_KEY = 'diary_desk_skin', DS_LOCAL = 'malang_desk_skin';
-        /* 🧁 상품 = 서버 (상품공방 '벽지' · '책상판' · 도련 11-02) → { id, k: 'wall' | 'top', n, t(책상색 5 · 책상판), img · iw · ih(디자인 한 칸) }
+        /* 🧁 상품 = 서버 (상품공방 '벽지' · '책상판' · 도련 11-02) → { id, k: 'wall' | 'top', n, t(책상색 5 · 책상판), img · iw · ih(디자인 한 칸) · flat { img · iw · ih } (책상판 평면) }
            목록 = js/prod.js prodList (켜질 때 바로 · 무늬 그림 크기 = wh) · 꾸미기 상품이라 디자인을 고치면 모두 새 모습 · 기본 벽지 · 책상도 디자인 파일 (도련 11-18) · 숨김 = 샵에서만 빠져요 */
         const DS_CAT = [];
         function dsBuild() {                                                       // 🧁 서버 상품 그대로 (js/prod.js)
@@ -21,6 +21,7 @@
                 const P = x.P || {}, c = { id: x.id, k, n: String(P.이름 || '').trim() || (k === 'wall' ? '벽지' : '책상판'),   /* 🏷 이름 없어도 돼요 */ off: !!P.숨김, gift: !!P.처음받기 };   // 🔎 상품 그대로 (도련 11-02 · 빠지면 안 나와요 · 상품공방이 검수)
                 const u = x.u && x.u.디자인, wh = x.wh && x.wh.디자인;
                 if (u && Array.isArray(wh) && +wh[0] > 0 && +wh[1] > 0) { c.img = u; c.iw = +wh[0]; c.ih = +wh[1]; }   // 📁 디자인 한 칸 = 벽 · 책상 윗면에 제 크기로 이어 깔아요 (도련 11-18 · 단색 · 기본도 디자인 파일)
+                const fu = x.u && x.u.평면, fw = x.wh && x.wh.평면; if (k === 'top' && fu && Array.isArray(fw) && +fw[0] > 0 && +fw[1] > 0) c.flat = { img: fu, iw: +fw[0], ih: +fw[1] };   // 🪵 책상판 = 그림 두 장 (도련 12-29) : 디자인 = 원근 (책상 방) · 평면 = 위에서 본 한 칸 (📖 다이어리 바탕 · 📒 🧩 모드 · 샵 견본) · 없으면 디자인으로
                 if (k === 'top' && Array.isArray(P.책상색) && P.책상색.length >= 5) c.t = P.책상색.slice(0, 5);   // 🪵 안쪽 그늘 · 앞 띠 색 (값)
                 const ok = c.n && c.img && (k === 'wall' || c.t);
                 if (ok) DS_CAT.push(c); else console.warn('🧁 벽지 · 책상판 속성이 모자라요 :', x.id);
@@ -125,7 +126,7 @@
         }
         /* 견본 (샵 카드 · 소품함 칸) : 방 한 장을 작게 */
         function dsSwatch(id) {                                                  // 견본 = 평면 색 · 무늬만 (도련 11-11 : 방 모양 · 선 · 그늘 없이 · 적용한 모습은 적용해보기 dsTry)
-            const c = dsCat(id); if (!c) return '';
+            const it = dsCat(id); if (!it) return ''; const c = it.flat ? Object.assign({}, it, it.flat) : it;
             if (c.img && c.iw && c.ih) { const p = 'sw' + Math.random().toString(36).slice(2, 8); return `<svg class="ds-sw" viewBox="0 0 560 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="${p}" width="${c.iw}" height="${c.ih}" patternUnits="userSpaceOnUse"><image href="${c.img}" width="${c.iw}" height="${c.ih}"/></pattern></defs><rect width="560" height="560" fill="url(#${p})"/></svg>`; }   // 무늬 = 방에 깔리는 크기 그대로
             const col = c.t && c.t[0]; return `<span class="ds-sw" style="background:${col || '#fff'}"></span>`;
         }
@@ -243,7 +244,7 @@
             document.documentElement.classList.toggle('dk-under-top', v === 'top');
             document.querySelectorAll('#dsUnderPick [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
             const el = document.getElementById('dkUnder'); if (!el) return;
-            const t = dsOn(dsCur(), 'top'), c = t ? dsCat(t) : null, k = (typeof DK !== 'undefined' && (DK.bs || DK.s)) || 1;
+            const t = dsOn(dsCur(), 'top'), c0 = t ? dsCat(t) : null, c = c0 && c0.flat ? Object.assign({}, c0, c0.flat) : c0, k = (typeof DK !== 'undefined' && (DK.bs || DK.s)) || 1;
             if (m) { el.style.background = `url("${m.src}") 0 0 / ${(m.w * k).toFixed(1)}px ${(m.h * k).toFixed(1)}px repeat`; return; }
             el.style.background = !c ? '' : c.img && c.iw && c.ih ? `url("${c.img}") 0 0 / ${(c.iw * k).toFixed(1)}px ${(c.ih * k).toFixed(1)}px repeat ${(c.t && c.t[0]) || ''}` : (c.t && c.t[0]) || '';   // 바탕색 = 윗면 색 (책상 모드 바탕 --dku-c)
         }
