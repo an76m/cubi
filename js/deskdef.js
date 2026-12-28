@@ -21,15 +21,15 @@ const DESK_KINDS = {
     bookshelf: { n: '책꽂이', ic: '📚', furn: 1 },
     pencup: { n: '펜꽂이', ic: '🖊️' },
     basket: { n: '바구니', ic: '🧺' },
-    clock: { n: '시계', ic: '⏰', can: ['clock'] },
-    lamp: { n: '스탠드', ic: '💡', can: ['turn', 'light'] },
+    clock: { n: '시계', ic: '⏰', can: ['clock'], elec: 1 },
+    lamp: { n: '스탠드', ic: '💡', can: ['turn', 'light'], elec: 1 },
     candle: { n: '캔들', ic: '🕯️', can: ['turn', 'light'] },
     board: { n: '게시판', ic: '📌', can: ['memo'] },
-    lights: { n: '전구줄', ic: '✨', can: ['rope'] },
+    lights: { n: '전구줄', ic: '✨', can: ['rope'], elec: 1 },
     peg: { n: '집게사진', ic: '📷', can: ['peg'] },
     labeler: { n: '라벨기', ic: '🏷️', can: ['label'], elec: 1 },
     digicam: { n: '디카', ic: '📷', can: ['camera'], elec: 1 },
-    printer: { n: '프린터', ic: '🖨️', can: ['print'], elec: 1 },
+    printer: { n: '프린터', ic: '🖨️', can: ['print'], elec: 1 },   // 🖨️ 스티커 프린터 · 3D 프린터 (상품 소품.p3 가 있으면 3D · js/print3d.js · 도련 12-28)
     computer: { n: '컴퓨터', ic: '💻', can: ['pad'], elec: 1 },   // 💻 태블릿 · 노트북 · 일체형 모두 (모양만 달라요 · 할 수 있는 일 = 설치한 앱 · 도련 12-28)
     app: { n: '앱', ic: '💿', can: ['app'], elec: 1 },   // 💿 앱 카드 → 컴퓨터에 설치 (js/deskapp.js)
     phone: { n: '폰', ic: '📞', can: ['phone'], elec: 1 },   // 📞 피처폰 (js/fphone.js · 가지고 있어야 떠요 · 톡 = 펼치기 · 도련 12-10)
