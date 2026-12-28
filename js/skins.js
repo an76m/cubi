@@ -1824,7 +1824,8 @@
             }
         }
         /* 페이지 둘레 꾸밈 : 커버(뒤) · 가운데 접힘 · 링 · 밴드 · 책갈피 끈(앞) */
-        function dyParts(t) {
+        const dyHy = (b, h) => b === 'ring' && window.bookHoles ? bookHoles(h, 'ring').map(y => (y / h * 100).toFixed(3) + '%') : null;   // 🕳️ 링 · 구멍 자리 = 종이 세로에 대한 % (책상 · 샵 펼쳐보기 · 바인더 조립 같이)
+        function dyParts(t) {                                                  // 📖 노트 · 바인더 틀 부품 (책상 #dyBack · #dyFront · 책 엔진 js/book.js bookFrameHtml)
             const back = [], front = [];
             const rings = n => { let h = ''; for (let i = 0; i < n; i++) h += `<i>${window.BOOK_RING || ''}</i>`; return h; };   // 🔗 앱 공통 링 (js/book.js · 도련 12-10)
             back.push('<b class="dy-cov"></b>');
@@ -1850,8 +1851,8 @@
             if (!fr) { fr = document.createElement('div'); fr.id = 'dyFront'; fr.className = 'dy-deco'; fr.setAttribute('aria-hidden', 'true'); page.appendChild(fr); }
             let hl = document.getElementById('dyHoleL'); if (!hl) { hl = document.createElement('div'); hl.id = 'dyHoleL'; hl.className = 'dy-deco'; hl.setAttribute('aria-hidden', 'true'); cv.after(hl); }
             {   // 🕳️ 링 · 구멍 자리 = 실제 규격 (js/book.js bookHoles · 도련 11-28 '구멍도 현실 규격대로') : --hy1~6 = 종이 위에서 구멍 가운데까지 (세로 %)
-                const h = ((window.dyMmOf && dyMmOf()) || [105, 148])[1], Y = t.b === 'ring' && window.bookHoles ? bookHoles(h, 'ring') : null;
-                page.classList.toggle('dy-hy', !!Y); if (Y) Y.forEach((y, i) => page.style.setProperty('--hy' + (i + 1), (y / h * 100).toFixed(3) + '%'));   // 종이 세로에 대한 %
+                const Y = dyHy(t.b, ((window.dyMmOf && dyMmOf()) || [105, 148])[1]);
+                page.classList.toggle('dy-hy', !!Y); if (Y) Y.forEach((y, i) => page.style.setProperty('--hy' + (i + 1), y));
             }
             const dk = t.id + t.b; if (bk.dataset.k !== dk) { const [b, f, h] = dyParts(t); bk.innerHTML = b; fr.innerHTML = f; hl.innerHTML = h; bk.dataset.k = fr.dataset.k = dk; }
             [bk, fr, hl].forEach(el => Object.assign(el.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }));
@@ -2166,7 +2167,7 @@
         }
         function dyRender() { const t = dyNow(), id = t.id === DY_DEF ? (window.dyyOnId ? dyyOnId() : DY_DEF) : t.id; document.querySelectorAll('#dyModal .dy-it').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
         window.dySubNow = () => dySub;
-        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
+        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
         window.dkType = dkType; window.dkId = dkId; window.dkCoverEdit = dkCoverEdit; window.dkUnfold = dkUnfold; window.dkRefold = dkRefold; window.dkCoverPaint = dkCoverPaint; window.dkKey = dkKey; window.dkAt = dkAt; window.dkIs = dkIs; window.dkNo = dkNo; window.dkNow = dkNow; window.dkFilled = dkFilled; window.dkDayOf = dkDayOf;
         window.dkMark = dkMark; window.dkReal = dkReal; window.dkLabel = dkLabel; window.dkTap = dkTap; window.dkPath = dkPath; window.dkSync = dkSync; window.dkEnd = dkEnd; window.dkInfoOf = dkInfoOf; window.dkInfoMerge = dkInfoMerge;
 

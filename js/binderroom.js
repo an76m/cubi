@@ -83,7 +83,8 @@
         const leaf = (lf, p) => window.leafCss ? leafCss(lf, p % 2 ? 'r' : 'l') : '#fffdfb';   // 📖 펼침면 그림 = 왼쪽 반 / 오른쪽 반 (js/prod.js)
         const st = !!(window.dyStrapOf && dyStrapOf(cv.pid || cv.d));
         const spec = {
-            id: cv.id, cls: 'bk-bd bk-bnd', inline: true, real: true,   // 📏 실제 규격 크기 (도련 11-21)
+            id: cv.id, cls: 'bk-dy bk-bnd', frame: 'ring', empty: !P.length, vars: { '--dy-c': (cv.cols && cv.cols.테두리색) || cv.c, '--primary-accent': cv.cols && cv.cols.강조색, '--page-bg': (cv.cols && cv.cols.속지색) || '#fffdfb' },   // 📖 책상 바인더와 같은 틀 (js/book.js)
+            inline: true, real: true,   // 📏 실제 규격 크기 (도련 11-21)
             pages: Math.max(1, P.length), mm: mmOf(cv),
             colors: [cv.c, `color-mix(in srgb, ${cv.c} 72%, #5a3a46)`], face: window.dyFaceCss && (cv.pid || cv.d) ? dyFaceCss(cv.pid || cv.d, 'px') : 'none',
             page: p => P.length ? `<div class="bnd-pg" style="background:${esc(leaf(P[p][0], p))}"><b class="abx-no">${esc(P[p][1])}</b></div>` : empty,
