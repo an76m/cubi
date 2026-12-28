@@ -271,7 +271,7 @@
     /* 🪑 소품 앱 (js/propmaker.js · 시안 120 · 도련 12-28) : ✅ 소품완성 → 책상에 놓으면 컴퓨터도 닫혀요 */
     async function wsProp() {
         const tok = ++wsTok;
-        wsOpen('🪑 소품 만들기', '', 'tb-prop');
+        wsOpen('🪑 소품 만들기', '', 'tb-paint tb-prop');
         WS.k = 'prop'; WS.close = () => propStop();
         const t = q('keepFiles'), l0 = t && t.content.querySelector('link[href^="css/propmaker.css"]');
         if (!q('pmCss')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'pmCss'; l.href = l0 ? l0.getAttribute('href') : 'css/propmaker.css'; await new Promise(r => { l.onload = l.onerror = r; document.head.appendChild(l); }); }

@@ -96,7 +96,7 @@ const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).pa
    - 새 방 = JS_LAZY 한 줄 + JS_GO 한 줄 + index.html 은 <script> 대신 keepFiles 에 */
 const JS_LAZY = {
     paint: ['xform', 'paperview', 'shapekit', 'glshape', 'envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo', 'padpaint', 'padtourview', 'padtour'],      // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌 · 🧩🌀 cssblocks · svgblocks = 숨긴 CSS · SVG 레이어 · 앱 열 때 안 불러요 12-23) · 🪜 징검다리 창 (12-17) · 🕹 xform = 조절 틀 하나 (모션도 같이 · 12-20) · 💠 shapekit = 도형 엔진 (12-20) · 🎓 따라 보기
-    prop: ['propmaker'],                                                         // 🪑 소품 앱 (컴퓨터 · js/tablet.js wsProp · 도련 12-28)
+    prop: ['shapekit', 'propmaker'],                                                         // 🪑 소품 앱 (컴퓨터 · js/tablet.js wsProp · 도련 12-28)
     nodemake: ['nodemake'],                                                      // 🧩 부품 만들기 창 (＋ 부품 만들기를 누를 때)
     trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
     envfx: ['envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo'],   /* 🎬 mocore · glmotion · stackmo = 필터 모션 부품 (예전 모션 코드 그대로) */                                                          // 🪞 필터 엔진만 (js/fxlive.js · 필터 스티커가 보일 때)
