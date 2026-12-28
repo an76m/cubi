@@ -15,7 +15,7 @@
    - 책 종류가 알려 줄 것 (bookOpen(host, spec))
        spec = { id, cls (모양 이름 · css) , pages (쪽 수), pg (처음 쪽), open (처음부터 펼침),
                 page(p) → 한 쪽 html · blank() → 빈 쪽 html · cover() → 앞표지 html · spine(two) → 가운데 묶음 html · holes (true = 링 없이 6공 구멍만) · cvSpine ('ring' · 'spring' = 덮인 표지 왼쪽 구멍에 감긴 고리 · 펼친 묶음과 같은 자리) · colors [겉, 테두리] · face (표지 css 그림 · 없으면 'none'),
-                onClose 없으면 ✕ 없음 (🧩 바인더 조립 · 📒 스티커 정리) · stay (첫 쪽에서 덮지 않아요 · 📒 🤍 스티커 정리) · ph() (쪽 높이를 쓰는 곳이 정해요) · desk (📒 🤍 책상에서 띄운 책 = 📔 다이어리처럼 덮인 동안 막대 없음 · 도련 11-22) · inline (자리 host 안에 · 옮기기 없음) · hold (잡아 끄는 것 = 쪽을 안 넘겨요 · 📒 정리 공간 포켓의 종이 · 1425) · real (늘 실제 규격 크기 · 넘치면 자리 안에서 밀어 봐요) · side() · setSide(v) (l · r · lr) · title() (덮였을 때 가운데 글) · wire(stage) (쪽 안 손길) · onPage(pg, open) · onClose() · posKey ·
+                onClose 없으면 ✕ 없음 (🧩 바인더 조립 · 📒 스티커 정리) · vars (이 책에만 쓰는 css 색) · gut (두 쪽 사이 묶음 폭 px · 없으면 44 · 📓 노트 = 0) · stay (첫 쪽에서 덮지 않아요 · 📒 🤍 스티커 정리) · ph() (쪽 높이를 쓰는 곳이 정해요) · desk (📒 🤍 책상에서 띄운 책 = 📔 다이어리처럼 덮인 동안 막대 없음 · 도련 11-22) · inline (자리 host 안에 · 옮기기 없음) · hold (잡아 끄는 것 = 쪽을 안 넘겨요 · 📒 정리 공간 포켓의 종이 · 1425) · real (늘 실제 규격 크기 · 넘치면 자리 안에서 밀어 봐요) · side() · setSide(v) (l · r · lr) · title() (덮였을 때 가운데 글) · wire(stage) (쪽 안 손길) · onPage(pg, open) · onClose() · posKey ·
                 mm [가로, 세로] (📏 한 쪽 종이 규격 · 실제 크기로 떠요 · css --mmk = 화면 1mm) · spread (막대 글 = 펼침면 수 · 📔 샵 다이어리 펼쳐보기) }
    ※ util.js 다음 · 책을 쓰는 파일(basket.js)보다 먼저 읽어요 */
 /* 📍 쪽 자리 (도련 11-15 · 2-1 : 가짜 날짜 없애기) : 날짜가 아닌 쪽 = BookSpot(n) · 0 = 📕 표지 · 1~ = 페이지형 다이어리 장 (예전 = '2000년 1월 n일' 가짜 날짜 · 1999-12-31 = 표지)
@@ -55,7 +55,7 @@ const bookShutHtml = spec => `<div class="bk-book shut"><div class="bk-slot">${s
 /* 🏪 샵 카드 = 덮인 책 그대로 (도련 11-27 '팝업창 디자인이 실제 모습과 달라') : 펼쳐보기 · 책상과 같은 표지 (그림 · 색 · 링) · 크기만 작게 (h = 카드 높이 px) */
 function bookCoverHtml(spec, h) {
     const H = 300, W = Math.round(H * spec.mm[0] / spec.mm[1]), k = h / H, c = spec.colors;
-    return `<span class="bk-minibox" style="width:${Math.round((W + 38) * k)}px;height:${Math.round((H + 32) * k)}px"><div class="bk bk-mini ${spec.cls || ''} shut" style="--c1:${c[0]};--c2:${c[1]};--abf:${String(spec.face || 'none').replace(/"/g, '&quot;')};--ph:${H}px;--pw:${W}px;--mmk:${(H / spec.mm[1]).toFixed(4)};transform:scale(${k.toFixed(4)})"><div class="bk-stage">${bookShutHtml(spec)}</div></div></span>`;
+    return `<span class="bk-minibox" style="width:${Math.round((W + 16 + bookLc(spec, true)) * k)}px;height:${Math.round((H + 32) * k)}px"><div class="bk bk-mini ${spec.cls || ''} shut" style="--lc:${bookLc(spec, true)}px;--c1:${c[0]};--c2:${c[1]};--abf:${String(spec.face || 'none').replace(/"/g, '&quot;')};--ph:${H}px;--pw:${W}px;--mmk:${(H / spec.mm[1]).toFixed(4)};transform:scale(${k.toFixed(4)})"><div class="bk-stage">${bookShutHtml(spec)}</div></div></span>`;
 }
 const BOOK_DRAG = 8, BOOK_DONE = .35, BOOK_COVER_K = 1.5;   // BOOK_COVER_K = 펼침면 표지는 책도 같이 움직여서 손길을 더 길게 (📔 다이어리 · 📒 🧩 책 엔진 같이)                                       // 몇 px 부터 끌기 · 얼마나 끌면 넘어가요 (넘어가는 시간 = bookTurner 120 + 480 × 거리)
 /* 📖 넘어가는 그림 하나 = 종이 말림 (도련 11-15 · 2-4 · 📔 다이어리 js/page.js updateCurl · 📒 🤍 책 엔진이 같은 계산) : 넘기는 쪽 한 장(폭 W) 기준 자리
@@ -143,6 +143,8 @@ function bookMover(o) {
         busy: () => !!(M.d && M.d.on), noClick: () => performance.now() - M.at < 400
     };
 }
+/* 📓 두 쪽 사이 묶음 폭 (px) = 바인더 · 이형지북 44 · 노트 0 (spec.gut · 실로 묶여 두 쪽이 붙어 있어요 · 도련 12-28) · 표지 왼쪽 여유 = 묶음 반 (한 쪽 보기는 둘레만큼) */
+const bookGut = spec => spec.gut == null ? 44 : spec.gut, bookLc = (spec, two) => two ? bookGut(spec) / 2 : Math.max(16, bookGut(spec) / 2);
 function bookOpen(host, spec) {
     const ph = () => !!(window.UI && UI.phone());
     const B = { spec, open: !!spec.open, pg: Math.max(0, spec.pg || 0), busy: null, root: null, alive: true };
@@ -169,7 +171,7 @@ function bookOpen(host, spec) {
             B.root = document.createElement('div'); B.root.className = 'bk ' + (spec.cls || '') + (spec.inline ? ' inline' : '') + (spec.desk ? ' desk' : '');
             host.appendChild(B.root); wire();
         }
-        B.root.style.setProperty('--c1', c[0]); B.root.style.setProperty('--c2', c[1]); B.root.style.setProperty('--abf', spec.face || 'none');   // 📁 앞표지 = 그 상품 표지.svg (도련 11-18)
+        for (const k in spec.vars || {}) if (spec.vars[k]) B.root.style.setProperty(k, spec.vars[k]); B.root.style.setProperty('--lc', bookLc(spec, !ph() && spec.side() === 'lr') + 'px'); B.root.style.setProperty('--c1', c[0]); B.root.style.setProperty('--c2', c[1]); B.root.style.setProperty('--abf', spec.face || 'none');   // 📁 앞표지 = 그 상품 표지.svg (도련 11-18)
         B.root.classList.toggle('shut', !B.open);
         const book = !B.open
             ? bookShutHtml(spec)   // 🌀 덮인 책 = 표지 왼쪽 구멍에 고리가 감겨 있어요 (실제 바인더 · 스프링 노트처럼 · 펼친 링 · 스프링과 같은 자리 · 도련 11-26)
@@ -199,7 +201,7 @@ function bookOpen(host, spec) {
     /* 📐 크기 · 자리 (막대 가운데 기준) */
     function fit() {
         const W = spec.inline ? host.clientWidth : innerWidth, H = spec.inline ? host.clientHeight : innerHeight, t = !ph() && spec.side() === 'lr', one = !t;   // 🧩 inline = 자리(host) 안에 · 쪽 크기 = 덮었을 때도 펼친 모습 기준 (표지를 넘길 때 크기가 안 바뀌어요 · 📔 다이어리처럼)
-        const padW = t ? 28 + 44 : one ? 14 + 64 + 20 : 28, padH = 28 + 52 + 16 + (ph() ? 24 : 40);
+        const padW = t ? 28 + bookGut(spec) : one ? 14 + 64 + 20 : 28, padH = 28 + 52 + 16 + (ph() ? 24 : 40);
         const mm = spec.mm, R = mm[0] / mm[1];                                // 📏 한 쪽 = spec.mm [가로, 세로] 규격 · 실제 크기 (화면이 작으면 줄여요 · 도련 11-16)
         let h = Math.min(H - padH, (Math.min(W - 16, 1500) - padW) / ((t ? 2 : 1) * R), mm[1] * MM_PX);
         h = Math.max(spec.inline ? 140 : 220, Math.floor(h));                  // 🧩 작업대 안 = 더 작아도 돼요 (📱 폰)
@@ -256,9 +258,9 @@ function bookOpen(host, spec) {
         else if (dir > 0) { k = 'o'; cur = pageHtml(B.pg); under = pageHtml(B.pg + 1); after = () => { B.pg += 1; }; }
         else { k = 'o'; cur = pageHtml(B.pg); under = pageHtml(B.pg - 1); after = () => { B.pg -= 1; }; }
         const r = slotRect(k); if (!r) { if (cover) { B.open = back; render(); } return null; }
-        if (cover) { r.x -= 22; r.y -= 16; r.w += 38; r.h += 32; }               // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 도련 11-26)   // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 고리 · 도련 11-26) · 📔 다이어리처럼 말리며 열려요
+        if (cover) { const lc = bookLc(spec, t); r.x -= lc; r.y -= 16; r.w += 16 + lc; r.h += 32; }               // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 도련 11-26)   // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 고리 · 도련 11-26) · 📔 다이어리처럼 말리며 열려요
         r.s.innerHTML = `<div class="bk-under">${under}</div><div class="bk-cur">${cur}</div>`;
-        const cu = r.s.querySelector('.bk-cur'), gap = t && cdir > 0 && !cover ? 44 : 0; if (cover) cu.classList.add('cv');   // 표지 gap 0 = 이미 묶음 가운데부터 (둘레 포함) · 더 갈 틈 없음 (도련 11-26 '틈이 보여')
+        const cu = r.s.querySelector('.bk-cur'), gap = t && cdir > 0 && !cover ? bookGut(spec) : 0; if (cover) cu.classList.add('cv');   // 표지 gap 0 = 이미 묶음 가운데부터 (둘레 포함) · 더 갈 틈 없음 (도련 11-26 '틈이 보여')
         const fl = document.createElement('div'); fl.className = `bk-flap ${cdir > 0 ? 'dir-next' : 'dir-prev'}${cover ? ' cover' : ''}`; fl.style.top = r.y + 'px'; fl.style.height = r.h + 'px';
         const sh = document.createElement('i'); sh.className = `bk-ush ${cdir > 0 ? 'dir-next' : 'dir-prev'}`; sh.style.top = r.y + 'px'; sh.style.height = r.h + 'px';
         stage.appendChild(fl); stage.appendChild(sh);
