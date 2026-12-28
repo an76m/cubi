@@ -795,6 +795,21 @@ html.desk-edit .dk-vol.pose-on .dv-cv, html.desk-edit .dk-vol.lift .dv-cv { outl
 .dk-vol.alb.p-side .dv-cv { background: var(--dyv-sh); }
 .dk-vol.alb .dv-cv b { font-size: 11px; letter-spacing: 0; }
 .dk-vol.alb.p-side .dv-cv b { font-size: 11px; padding: 3px 1px; }
+/* 📕 책상 위 작은 책 재질 (도련 12-28 · 시안 121 나 '선 없이 빛과 그늘로만') : 책등까지 같은 표지 · 둥근 책등 · 접힌 홈 · 테두리 두께 · 크림색 속종이 · 부드러운 그림자 · 이름판 글자는 칸 안에 · 연한 결 = js/deskvol.js dkvSoft */
+.dk-vol { --k: color-mix(in srgb, var(--dyv-ol) 78%, #4a2030); --dyv-lw: 1px !important; filter: drop-shadow(1px 2px 1px #5a321f38) drop-shadow(3px 5px 4px #5a321f2b); }
+.dk-vol .dv-cv { box-shadow: none !important; border-color: color-mix(in srgb, var(--dyv) 62%, var(--k)); }
+.dk-vol .dv-cv b { z-index: 2; }
+.dk-vol .dv-cv::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--sw) * 1.5); z-index: 1; border-radius: inherit; border-top-right-radius: 0; border-bottom-right-radius: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--k) 50%, transparent) 0, color-mix(in srgb, var(--k) 16%, transparent) 9%, #ffffff70 24%, #ffffff10 44%, color-mix(in srgb, var(--k) 26%, transparent) 58%, color-mix(in srgb, var(--k) 58%, transparent) 65%, color-mix(in srgb, var(--k) 20%, transparent) 70%, #ffffff8c 77%, #fff0 100%); }
+.dk-vol .dv-cv::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: linear-gradient(155deg, #ffffff30, #fff0 38%, color-mix(in srgb, var(--k) 5%, transparent) 60%, color-mix(in srgb, var(--k) 20%, transparent)); box-shadow: inset 1.6px 1.8px 1px #ffffffb3, inset -2.4px -2.6px 3px color-mix(in srgb, var(--k) 52%, transparent); }
+.dk-vol.p-front { --sw: var(--dyv-sp, 14px); } .dk-vol.p-lay { --sw: calc(var(--dyv-sp, 14px) * 9 / 7 * var(--lk, 1)); } .dk-vol.note.p-front { --sw: 9px; } .dk-vol.note.p-lay { --sw: 8px; }
+.dk-vol.p-front::before { left: calc(var(--sw) * .55); right: 5px; border-radius: 3px 4px 0 0; background: linear-gradient(#fff6 0, #fff0 40%, #7a4a3838 100%), linear-gradient(90deg, #7a4a3840, #fff0 12% 88%, #7a4a3838), repeating-linear-gradient(#fffaf0 0 1px, #e6d6bf 1px 1.7px); border-color: #cdb69a; }
+.dk-vol.p-lay .dv-pg { border-color: #cdb69a; border-radius: 0 0 5px 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--dyv) 62%, var(--k)) 0, var(--dyv) calc(var(--sw) * .5), color-mix(in srgb, var(--dyv) 70%, var(--k)) var(--sw), transparent var(--sw)), linear-gradient(#5a321f4d, #fff0 45%, #7a4a3822), repeating-linear-gradient(#fffaf0 0 1px, #e6d6bf 1px 1.7px); }
+.dk-vol.p-side .dv-cv { border-radius: 4px 4px 2px 2px; background: var(--dyv-img, none), var(--dyv); }
+.dk-vol.p-side .dv-cv::before { width: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--k) 60%, transparent) 0, color-mix(in srgb, var(--k) 20%, transparent) 16%, #ffffff80 36%, #ffffff18 55%, color-mix(in srgb, var(--k) 30%, transparent) 82%, color-mix(in srgb, var(--k) 62%, transparent) 100%), linear-gradient(#fff0 9px, color-mix(in srgb, var(--k) 45%, transparent) 9px 10px, #ffffff80 10px 11px, #fff0 11px calc(100% - 12px), color-mix(in srgb, var(--k) 45%, transparent) calc(100% - 12px) calc(100% - 11px), #ffffff80 calc(100% - 11px) calc(100% - 10px), #fff0 calc(100% - 10px)); }
+.dk-vol.p-side .dv-cv::after { box-shadow: none; background: linear-gradient(#ffffff40, #fff0 12%, #fff0 86%, color-mix(in srgb, var(--k) 26%, transparent)); }
+.dk-vol.p-front:not(.yr-pr) .dv-cv b { left: calc(var(--sw) * 1.15 + 3px); right: 5px; font-size: 9.5px; letter-spacing: -.9px; word-spacing: -1px; overflow: hidden; padding: 4px 0; }
+.dk-vol.p-lay:not(.yr-pr) .dv-cv b { left: calc(50% + var(--sw) * .5); font-size: 11px; letter-spacing: -.5px; padding: 3px 5px; }
+.dk-vol .dv-cv b { box-shadow: 0 1px 1px #5a321f33; border-width: 1px; } .dk-vol.yr-pr:not(.p-side) .dv-cv b { box-shadow: none; text-shadow: 0 .8px 0 #ffffff80; }
 /* 🛍️ 봉투 : 평소 = 끌어 옮기기 · 톡 = 열기 / 🛠 꾸미는 동안은 안 눌려요 */
 .dk-bag { touch-action: none; }
 .dk-bag.lift { cursor: grabbing; filter: drop-shadow(4px 6px 0 rgba(150, 110, 170, .25)); }

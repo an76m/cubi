@@ -72,6 +72,19 @@
         const dkvName = b => b.t === 'pg' ? String(b.g || '') : b.t === 'bd' || b.t === 'rl' ? `${b.lb || DKH_NAMES[b.k] || ''} ${b.t === 'bd' ? '바인더' : '이형지북'}` : (window.dyyTitle ? dyyTitle(b) : b.id);
         const dkvIc = b => b.t === 'bd' ? '📒' : b.t === 'rl' ? '🤍' : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') : '📔';
         const dkvPos = id => (DK.volEdit && DK.volEdit[id]) || dkyPosOf(id);
+        /* 📕 작은 책 표지 = 천 결(무늬 w · q)을 연하게 (도련 12-28 시안 121 : 그대로 줄이면 촘촘한 그물처럼 보여요) · 표지.svg 를 한 번 받아 이 기기 메모리에만 · 못 받으면 원래 표지 그대로 */
+        const DKV_SOFT = new Map();
+        function dkvSoft(el) {
+            const v = el.style.getPropertyValue('--dyv-img'), m = /url\(["']?([^"')]+)["']?\)/.exec(v); if (!m) return;
+            const u = m[1], put = n => { if (n) el.style.setProperty('--dyv-img', v.replace(u, n)); };
+            const got = DKV_SOFT.get(u); if (typeof got === 'string') { put(got); return; }
+            const p = got || fetch(u).then(r => r.ok ? r.text() : '').then(t => {
+                const n = t.replace(/<pattern id="[wq]"[\s\S]*?<\/pattern>/g, s => s.replace(/opacity="([\d.]+)"/g, (_, o) => `opacity="${(o * .38).toFixed(3)}"`));
+                const r = t && n !== t ? URL.createObjectURL(new Blob([n], { type: 'image/svg+xml' })) : ''; DKV_SOFT.set(u, r); return r;
+            }).catch(() => { DKV_SOFT.delete(u); return ''; });
+            if (!got) DKV_SOFT.set(u, p);
+            p.then(put);
+        }
         /* 📔 권 그림 하나 (책상 위 · 🗄️ 서랍 속 같은 틀 · js/deskbook.js) : v = { x, y, p, lb } */
         function dkvMake(b, v, isCur) {
             const [w, h] = dkvSz(b, v.p), C = b.col ? ['', b.col[0], b.col[1]] : dkvCol(b.c);
@@ -79,6 +92,7 @@
             Object.assign(el.style, { left: Math.round((v.x || 0) - w / 2) + 'px', top: Math.round((v.y || 0) - h) + 'px', width: w + 'px', height: h + 'px' }); el.style.setProperty('--sy', dkvMm(b)[1] / 148); el.style.setProperty('--lk', dkvLk());   // 📏 실제 비율 · 🛏 눕힌 그림 줄인 비율
             el.style.setProperty('--dy-c', C[1]); el.style.setProperty('--primary-accent', C[2]);
             { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
+            dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
             if (b.t === 'dy' && window.dyyDesign && (dyyDesign(b) || {}).yp) el.classList.add('yr-pr');   // 🖨 해 숫자 인쇄 (상품 '책모양.이름판')
             const Lk = window.dyLook ? dyLook(b.t === 'dy' ? b.c : b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
