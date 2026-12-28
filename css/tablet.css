@@ -19,7 +19,7 @@
 .ip-app span { font-size: min(4.2cqh, 2.4cqw); font-weight: 800; white-space: nowrap; }
 .ip-app:hover i { transform: translateY(-2px); } .ip-app:active i, .ip-app.tap i { transform: scale(.9); }
 .ip-app .a-leaf { background: #fff0b8; } .ip-app .a-tk { background: #ffe0c8; } .ip-app .a-tape { background: #ffd1df; }
-.ip-app .a-seal { background: #cfe4ff; } .ip-app .a-piece { background: #cdeec8; } .ip-app .a-paper { background: #e7d6ff; }
+.ip-app .a-seal { background: #cfe4ff; } .ip-app .a-piece { background: #cdeec8; } .ip-app .a-paper { background: #e7d6ff; } .ip-app .a-prop { background: #d3f0ee; }
 .ip-bar { width: 18%; height: 1.2cqh; min-height: 3px; border-radius: 9px; background: #8a6070; opacity: .45; margin: 0 0 2.4cqh; }
 
 /* ✏️ 그림 앱 (🧩 조각 · 📄 모조지) */
@@ -49,7 +49,7 @@
 .dk-pad span { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--pi, 16px) * .25) calc(var(--pi, 16px) * .44); }
 .dk-pad i { width: var(--pi, 16px); height: var(--pi, 16px); border-radius: 30%; border: 1.2px solid #6b3f35; display: grid; place-items: center; font-style: normal; font-size: 9px; line-height: 1; }
 .dk-pad .a-leaf { background: #fff0b8; } .dk-pad .a-tk { background: #ffe0c8; } .dk-pad .a-tape { background: #ffd1df; }
-.dk-pad .a-seal { background: #cfe4ff; } .dk-pad .a-piece { background: #cdeec8; } .dk-pad .a-paper { background: #e7d6ff; }
+.dk-pad .a-seal { background: #cfe4ff; } .dk-pad .a-piece { background: #cdeec8; } .dk-pad .a-paper { background: #e7d6ff; } .dk-pad .a-prop { background: #d3f0ee; }
 /* 💿 앱 (js/deskapp.js · 도련 12-28) : 앱 없는 홈 · 설치 연출 · 앱 지우기 · 서랍 속 카드 */
 .ip-none { flex: 1; display: grid; place-content: center; gap: 1.6cqh; text-align: center; color: #8a6070; }
 .ip-none b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: min(8cqh, 5cqw); } .ip-none small { font-size: min(4.6cqh, 2.8cqw); }

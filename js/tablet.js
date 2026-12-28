@@ -1,16 +1,17 @@
 /* 말랑달콤 다이어리 - js/tablet.js
-   💻 컴퓨터 (도련 12-28 · 예전 이름 태블릿 11-13 · 💻 📲 책상모드만 · 📱 폰은 예전 ✂️ 스티커 만들기 그대로) : 책상 위 컴퓨터(태블릿 · 노트북 · 일체형)를 톡 = 책상 자리에서 화면 가운데로 크게 → 홈 화면 = 그 컴퓨터에 설치한 앱 (💿 앱 카드 js/deskapp.js · 앱은 모두 6가지)
+   💻 컴퓨터 (도련 12-28 · 예전 이름 태블릿 11-13 · 💻 📲 책상모드만 · 📱 폰은 예전 ✂️ 스티커 만들기 그대로) : 책상 위 컴퓨터(태블릿 · 노트북 · 일체형)를 톡 = 책상 자리에서 화면 가운데로 크게 → 홈 화면 = 그 컴퓨터에 설치한 앱 (💿 앱 카드 js/deskapp.js · 앱은 모두 7가지)
    - 상품 = 상품공방 책상소품 · 기능 'pad' (💻 컴퓨터) · '소품.scr' = 그림 속 화면 자리 [왼, 위, 오른, 아래] % · '크게.webp' = 크게 떴을 때 그림 (없으면 디자인)
    - 앱 : 📃 속지 · 🧻 떡메모지 · 🎀 마스킹테이프 · 🏷️ 씰스티커(시트 꾸미기) = 예전 만들기 화면을 그대로 열어요 (js/craft.js craftWay · 닫으면 태블릿 홈으로)
           🧩 조각스티커 · 📄 모조지스티커 = 태블릿 화면 안 그림 앱 (✏️ 직접 그리기 + 📎 사진 불러오기 · 사진 위에 그려도 돼요)
             조각 = 그린 모양대로 하얀 칼선 (js/stickermaker.js smAdd 'piece' · 🧩 봉투 하나) · 모조지 = 종이 한 장 그대로 (pmMakeSheet → smAdd 'paper')
+          🪑 소품 = 모양을 그리고 SVG 무늬 · 셰이더 재질을 입혀 진짜 책상 소품으로 (js/propmaker.js · 도안이 아니라 바로 책상에 · 도련 12-28)
    - 닫기 = 오른쪽 위 ✕ · 태블릿 바깥 톡 · Esc → 책상 자리로 작게 돌아가요
    - 커지고 작아지는 동안에도 화면(앱 6개)은 그대로 보여요 (도련 11-23 · 예전엔 날아가는 동안 화면을 가렸어요)
    - 책상 위 작은 화면 (시계 · 앱 아이콘) = js/desk.js deskItemHtml (.dk-pad) */
 (function () {
     'use strict';
-    window.PP_DRAFT_K = { leaf: '속지', tk: '떡메', tape: '마테', piece: '조각', paper: '모조지', seal: '씰' };   // 💾 그림판 임시보관 이름 (그림판 js/padpaint.js 를 읽기 전에도 써요 · 📦 쓸 때 읽기 · 도련 12-05)
-    const APPS = [['leaf', '📃', '속지'], ['tk', '🧻', '떡메모지'], ['tape', '🎀', '마스킹테이프'], ['seal', '🏷️', '씰스티커'], ['piece', '🧩', '조각스티커'], ['paper', '📄', '모조지스티커']];
+    window.PP_DRAFT_K = { leaf: '속지', tk: '떡메', tape: '마테', piece: '조각', paper: '모조지', seal: '씰', prop: '소품' };   // 💾 그림판 임시보관 이름 (그림판 js/padpaint.js 를 읽기 전에도 써요 · 📦 쓸 때 읽기 · 도련 12-05)
+    const APPS = [['leaf', '📃', '속지'], ['tk', '🧻', '떡메모지'], ['tape', '🎀', '마스킹테이프'], ['seal', '🏷️', '씰스티커'], ['piece', '🧩', '조각스티커'], ['paper', '📄', '모조지스티커'], ['prop', '🪑', '소품']];   // 🪑 소품 앱 (도련 12-28 · js/propmaker.js)
     /* 🎨 앱 아이콘 = 셀 애니메이션 느낌 (그라데이션 없이 단색 + 진한 갈색 테두리 · 도련 11-14) · 오른쪽 아래 ✏️ 연필 = '그려서 만드는 디자인 앱' 표시 (모든 앱 같아요) */
     const OL = '#5b3a33', SW = 3;
     const IC = {
@@ -21,6 +22,7 @@
         piece: `<path d="M32 7l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 24l16-2z" fill="#fff" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M32 15l4.6 9.6 10.4 1.4-7.7 7.1 1.9 10.4-9.2-5.1-9.2 5.1 1.9-10.4-7.7-7.1 10.4-1.4z" fill="#8edc8f" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`,
         paper: `<path d="M14 9h26l11 11v35H14z" fill="#f4ecff" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M40 9v11h11" fill="#d8c6ff" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M23 40c-5-6 2-12 7-7 5-5 12 1 7 7l-7 7z" fill="#c9a8ff" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 29c0-8 9-12 15-9" stroke="${OL}" stroke-width="1.8" stroke-dasharray="3 3" fill="none" stroke-linecap="round"/>`,
     };
+    IC.prop = `<path d="M17 50l-3 7M47 50l3 7" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><rect x="10" y="21" width="44" height="31" rx="5" fill="#a8dccb" stroke="${OL}" stroke-width="${SW}"/><path d="M8 23c0-9 5-14 12-14h24c7 0 12 5 12 14z" fill="#ff9db6" stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round"/><rect x="16" y="28" width="32" height="18" rx="4" fill="#fff3e0" stroke="${OL}" stroke-width="2.4"/><path d="M32 42c-6-4-5-9-2.500-9 1.500 0 2.500 1.500 2.500 1.500s1-1.500 2.500-1.500c2.500 0 3.500 5-2.500 9z" fill="#ffd23f" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
     const PENCIL = `<g transform="translate(40 40) rotate(45 10 10)"><rect x="6" y="-2" width="8" height="18" fill="#ffd23f" stroke="${OL}" stroke-width="2.4"/><path d="M6 16l4 7 4-7z" fill="#ffe7c2" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 21.5l1 1.6 1-1.6z" fill="${OL}"/><rect x="6" y="-6" width="8" height="5" rx="1.5" fill="#ff8fb1" stroke="${OL}" stroke-width="2.2"/></g>`;
     const icon = (k, pen) => `<svg viewBox="0 0 64 64" aria-hidden="true">${IC[k] || ''}${pen ? PENCIL : ''}</svg>`;
     window.tbAppName = k => (APPS.find(a => a[0] === k) || [])[2] || '';     // 💿 앱 이름 (js/deskapp.js)
@@ -121,7 +123,7 @@
         const pc = IP.el ? IP.el.dataset.u : '', mine = window.appsOf ? appsOf(pc) : [], L = mine.map(k => APPS.find(a => a[0] === k)).filter(Boolean);
         const s = q('ipScr'); s.className = 'ip-scr ip-home';
         s.innerHTML = `<div class="ip-stat"><b id="ipTime">${hm()}</b></div>
-            ${L.length ? `<div class="ip-studio"><b><svg viewBox="0 0 64 64" aria-hidden="true">${PENCIL.replace('translate(40 40)', 'translate(14 4) scale(1.9)')}</svg>스티커 디자인 스튜디오</b><small>직접 그려서 나만의 스티커를 만들어요</small></div>
+            ${L.length ? `<div class="ip-studio"><b><svg viewBox="0 0 64 64" aria-hidden="true">${PENCIL.replace('translate(40 40)', 'translate(14 4) scale(1.9)')}</svg>${mine.includes('prop') ? '디자인 스튜디오' : '스티커 디자인 스튜디오'}</b><small>직접 그려서 나만의 ${mine.includes('prop') ? (L.length > 1 ? '스티커와 소품을' : '소품을') : '스티커를'} 만들어요</small></div>
             <div class="ip-apps">${L.map(([k, ic, n]) => `<button type="button" class="ip-app" data-k="${k}" title="${n} 디자인하기"><i class="a-${k}">${icon(k, true)}</i><span>${n}<em>디자인</em></span></button>`).join('')}</div>` : '<div class="ip-none"><b>아직 설치한 앱이 없어요</b><small>앱 카드를 컴퓨터에 끌어다 놓으면 설치돼요</small></div>'}
             <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완성한 도안 보기 · 버리기">📐 내 도안</button>${L.length ? '<button type="button" class="ip-dz ip-rm" id="ipRm">🗑 앱 지우기</button>' : ''}`;
         s.querySelectorAll('.ip-app').forEach(b => b.addEventListener('click', async () => {
@@ -153,7 +155,7 @@
     }
     function dzSide() {
         const n = k => DZ.L.filter(e => !k || (e.x && e.x.k) === k).length;
-        q('tbWsL').innerHTML = '<h4 class="dz-h">종류</h4>' + [['', '📐', '전체']].concat(APPS).map(([k, ic, nm]) =>
+        q('tbWsL').innerHTML = '<h4 class="dz-h">종류</h4>' + [['', '📐', '전체']].concat(APPS.filter(a => a[0] !== 'prop')).map(([k, ic, nm]) =>
             `<button type="button" class="dz-k${DZ.k === k ? ' on' : ''}" data-k="${k}"><i>${ic}</i><span>${nm}</span><em>${n(k)}</em></button>`).join('');
         q('tbWsL').querySelectorAll('.dz-k').forEach(b => b.onclick = () => { DZ.k = b.dataset.k; DZ.sel = ''; dzSide(); dzGrid(); dzRight(); });
     }
@@ -183,6 +185,7 @@
     /* 앱 열기 */
     function launch(k) {
         if (IP.busy) return;
+        if (k === 'prop') { wsProp(); return; }                               // 🪑 소품 앱
         if (WAY[k]) {                                                         // 📃 🧻 🎀 🏷️ = 예전 만들기 화면 (태블릿는 뒤에서 기다려요 → 닫으면 홈)
             const b = q('ipScr').querySelector(`.ip-app[data-k="${k}"]`); if (b) { b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 300); }
             if ((k === 'leaf' || k === 'tk' || k === 'tape' || k === 'seal') && window.ppOpen) { wsPaint(k); return; }   // 🏷️ 씰도 같은 그림판 (도련 11-14)   // 🎀 테이프도 그림판 (도련 11-14)   // 🎨 속지 · 🧻 떡메 = 새 그림판 (js/padpaint.js · 도련 11-13 · 떡메 11-14)
@@ -225,6 +228,10 @@
         IP.D = null;
     }
     async function leaveOk() {                                               // 🎨 그림판 ‹ 홈 · ✕ = 물어봐요 (도련 11-15) : [💾 임시보관] = 이 기기에 저장하고 닫기 · [그냥 닫기] = 저장하지 않고 닫기 (1223 : 🗑 지우기 영구 삭제 · 1220 : 계속 그리기 없앰)
+        if (WS.k === 'prop') {                                                // 🪑 소품 앱 = 그림판과 같은 임시보관 (js/propmaker.js)
+            if (propEmpty()) { await propSaveDraft(); return true; }
+            return tsClose({ title: tsOne().replace('🎨 미완성 도안은', '🪑 만들던 소품은'), dirty: () => true, save: () => propSaveDraft() });
+        }
         if (WS.k && window.ppDirty && q('tbWs') && q('tbWs').classList.contains('show') && q('tbWsC').querySelector('.pp-stage, canvas')) {
             const DK = (window.PP_DRAFT_K || {})[WS.k] || WS.k;
             if (window.ppEmpty && ppEmpty()) { await ppDiscard(); if (window.draftDrop) { try { await draftDrop(DK); } catch (e) {} } return true; }   // 🫙 그린 게 없어요 = 묻지 않고 나가요 · 임시보관도 지워요 (도련 12-18)
@@ -260,6 +267,19 @@
         const d = await dwPick(DK, NM + ' 작업');   // 이 기기 것 = 바로 · 다른 기기 것 = 물어보고 (js/tempsave.js · 도련 12-27)
         if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
         go(d);
+    }
+    /* 🪑 소품 앱 (js/propmaker.js · 시안 120 · 도련 12-28) : ✅ 소품완성 → 책상에 놓으면 컴퓨터도 닫혀요 */
+    async function wsProp() {
+        const tok = ++wsTok;
+        wsOpen('🪑 소품 만들기', '', 'tb-prop');
+        WS.k = 'prop'; WS.close = () => propStop();
+        const t = q('keepFiles'), l0 = t && t.content.querySelector('link[href^="css/propmaker.css"]');
+        if (!q('pmCss')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'pmCss'; l.href = l0 ? l0.getAttribute('href') : 'css/propmaker.css'; await new Promise(r => { l.onload = l.onerror = r; document.head.appendChild(l); }); }
+        const d = await dwPick('소품', '소품 작업');
+        if (tok !== wsTok || WS.k !== 'prop' || !q('tbWs').classList.contains('show')) return;
+        await propOpen({ draft: d, room: q('tbWs'), bar: q('tbWs').querySelector('.shm-bar'), L: q('tbWsL'), C: q('tbWsC'), R: q('tbWsR'),
+            done: () => { const c = WS.close; WS.close = null; if (c) c(); wsEnd(); home(); closeTablet(); } });
+        if (tok !== wsTok || WS.k !== 'prop') propStop();                     // 📦 코드를 읽는 동안 나갔어요
     }
     /* 📃 속지 · 🧻 떡메 = 예전 만들기 창 (js/leafmaker.js) 의 칸 */
     function wsLeaf(k) {
