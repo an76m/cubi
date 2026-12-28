@@ -34,7 +34,7 @@
              slots = 서랍 칸 [왼 · 위 · 오른 · 아래] (그림 %) · surf = 올리는 면 [세로 자리, 왼쪽 끝, 오른쪽 끝] (소품 px) · clock = 바늘 { cx, cy, r } · lcd · photo = [왼 · 위 · 오른 · 아래] %
            처음받기 = 🎁 기본 세트 (아니면 nost) · 숨김 = 샵에서만 빠지고 가진 다꾸러는 그대로 · 소품은 꾸미기 상품이라 고치면 모두 새 모습 */
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
-        const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
+        const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm', 'app'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
         /* 🍞 이 기기가 굽는 그림 (도련 12-07 '그림 한 장 줄이기' · 씰 미리보기 bkLocalPv 와 같은 방식) : 상품 그림 두 장 → 한 장 · 이 기기에만 기억 (idbKV 'malang-pv' · 드라이브 · 서버에 안 올려요 · 다음엔 바로)
              mix = 디자인(안쪽) 위에 유리(문 그림)를 겹친 모습 (🚪 장식장 · 샵 · 소품함 · 책상 바탕) · glass = 디자인에서 유리 마스크의 반투명 곳 = 유리색 한 가지 (가운데 값 · 선반 선이 물건 앞에 오지 않게) · 마스크 알파 그대로
              구우면 = 그 그림을 쓰던 곳 (책상 · 샵 · 소품함 img) 을 바꾸고 투명 칸을 다시 그려요 · 처음엔 null (mix = 문 그림 · glass = 투명 칸 없음) */
@@ -205,7 +205,7 @@
                 if (!pos || (Array.isArray(bags) && bags.some(g => g && Array.isArray(g.it) && g.it.some(x => x && x.k === 'desk')))) setTimeout(() => dkOwnReady().catch(() => {}), 0);   // 자리가 없거나 · 🛍️ 책상 위 봉투가 있으면 (꺼낼 소품) = 바로 목록을 읽어요
             }
             const seenU = new Set();
-            const L = Array.isArray(v) ? v.filter(o => o && typeof o.u === 'string' && dkCat(o.id) && !seenU.has(o.u) && seenU.add(o.u)).map(o => Object.assign({ u: o.u, id: o.id, at: o.at === 'box' ? 'box' : 'desk', x: +o.x || 0, y: +o.y || 0 }, typeof o.c === 'string' ? { c: o.c } : {}, isGift(o) ? { g: 1 } : {}, o.from && o.from !== 'basic' ? { from: o.from } : {}, o.p ? { p: 1 } : {}, o.cs && typeof o.cs === 'object' ? { cs: o.cs } : {}, o.lz ? { lz: +o.lz || 0 } : {}, o.fl ? { fl: 1 } : {}, o.tag && typeof o.tag === 'object' ? { tag: o.tag } : {}, Array.isArray(o.lp) ? { lp: o.lp } : {}, Array.isArray(o.lb) ? { lb: o.lb } : {}, o.on && typeof o.on === 'object' && typeof o.on.r === 'string' ? { on: { r: o.on.r, t: +o.on.t || 0 } } : {})) : dkStarter();   // + 🗂 레이어(lz) · 🏷 이름표(tag) (10-30 : 빠져서 다시 읽으면 사라졌어요) · 💡 전구줄 핀(lp) · 네모(lb) · 📷 집힌 줄(on)
+            const L = Array.isArray(v) ? v.filter(o => o && typeof o.u === 'string' && dkCat(o.id) && !seenU.has(o.u) && seenU.add(o.u)).map(o => Object.assign({ u: o.u, id: o.id, at: o.at === 'box' ? 'box' : 'desk', x: +o.x || 0, y: +o.y || 0 }, typeof o.c === 'string' ? { c: o.c } : {}, isGift(o) ? { g: 1 } : {}, o.from && o.from !== 'basic' ? { from: o.from } : {}, o.p ? { p: 1 } : {}, o.cs && typeof o.cs === 'object' ? { cs: o.cs } : {}, o.lz ? { lz: +o.lz || 0 } : {}, o.fl ? { fl: 1 } : {}, o.tag && typeof o.tag === 'object' ? { tag: o.tag } : {}, Array.isArray(o.app) ? { app: o.app } : {}, Array.isArray(o.lp) ? { lp: o.lp } : {}, Array.isArray(o.lb) ? { lb: o.lb } : {}, o.on && typeof o.on === 'object' && typeof o.on.r === 'string' ? { on: { r: o.on.r, t: +o.on.t || 0 } } : {})) : dkStarter();   // + 🗂 레이어(lz) · 🏷 이름표(tag) (10-30 : 빠져서 다시 읽으면 사라졌어요) · 💡 전구줄 핀(lp) · 네모(lb) · 📷 집힌 줄(on)
             DK.posLost = !DK.partial && Array.isArray(v) && typeof prefGet === 'function' && prefGet(DK_POS_KEY, DK_POS_LOCAL) == null;   // 📍 목록은 있는데 배치.json(자리)이 없어요 → 백업 자리로 (giftEnsure)
             DK.fresh = !DK.partial && !Array.isArray(v);                          // 아직 목록이 없어요 → 🎁 기본세트 (드라이브를 읽은 뒤 giftEnsure)
             DK.items = L; DK.seen = JSON.stringify(L);
@@ -282,7 +282,7 @@
             const add = (o, def) => {
                 if (!o || !o.u || seen.has(o.u) || !dkCat(o.id)) return; seen.add(o.u);
                 const c = dkCat(o.id), b = pos.get(o.u), L = live && live[o.u];
-                if (live) { const sp = {}; if (L) DK_SPOT.forEach(k => { if (k in L) sp[k] = L[k]; }); out.push(Object.assign({ u: o.u, id: o.id, at: L ? 'desk' : 'box', x: c.x, y: c.y }, sp, o.c ? { c: o.c } : {}, o.p ? { p: 1 } : {}, o.g ? { g: 1 } : {})); return; }
+                if (live) { const sp = {}; if (L) DK_SPOT.forEach(k => { if (k in L) sp[k] = L[k]; }); out.push(Object.assign({ u: o.u, id: o.id, at: L ? 'desk' : 'box', x: c.x, y: c.y }, sp, L && Array.isArray(L.app) ? { app: L.app } : {}, o.c ? { c: o.c } : {}, o.p ? { p: 1 } : {}, o.g ? { g: 1 } : {})); return; }
                 out.push(Object.assign({ u: o.u, id: o.id, at: b ? (b.at === 'box' ? 'box' : 'desk') : def, x: b && isFinite(+b.x) ? +b.x : c.x, y: b && isFinite(+b.y) ? +b.y : c.y }, o.c ? { c: o.c } : {}, o.p ? { p: 1 } : {}, o.g ? { g: 1 } : {}));
             };
             (files ? files.desk : []).forEach(f => add(f, 'box'));                    // 자리를 모르면 보관함으로
@@ -458,7 +458,7 @@
         const DKBK = { dy: ['dy', '다이어리', '', '📔', 'b'], ab: ['ab', '스티커첩', '', '📒', 'b'], bm: ['bm', '표지 · 내지', '', '🧩', 'b'] };   // 🧩 = 바인더 재료 서랍 (도련 11-20 · 1355 · js/deskbook.js)
         const dkBk = k => /^(dy|ab|bm)$/.test(k || '') ? k : '';   // 책 서랍이면 'dy' · 'ab' · 🧩 'bm'
         const dkSlotK = k => dkBk(k) || k;                                     // 칸에 적는 이름 = 종류 하나 (도련 11-21 · 1364 : 📔 📒 🧩 도 ✏️ 문구처럼 한 칸만)
-        const dkWins = () => DK_FNS.filter(f => DK_FN_OK.includes(f[0])).map(f => f.concat('fn')).concat([DKBK.dy, DKBK.ab, DKBK.bm], DKB_STK.map(k => ['h:' + k, DKH_NAMES[k], '', DK_HIC[k], 'h']));   // 🗄️ 스티커는 종류마다 따로 (서랍 한 칸 = 한 종류 · 도련 11-01)
+        const dkWins = () => DK_FNS.filter(f => DK_FN_OK.includes(f[0])).map(f => f.concat('fn')).concat([DKBK.dy, DKBK.ab, DKBK.bm, ['app', '앱', '', '💿', 'b']], DKB_STK.map(k => ['h:' + k, DKH_NAMES[k], '', DK_HIC[k], 'h']));   // 🗄️ 스티커는 종류마다 따로 (서랍 한 칸 = 한 종류 · 도련 11-01)
         const dkWin = id => (id && dkBk(id) ? [id].concat(DKBK[dkBk(id)].slice(1)) : null) || (id && dkWins().find(x => x[0] === id)) || null;
         window.dkWin = dkWin;
         function deskFnMap() {                                                    // 연결한 기능 → 책상 위 소품 (소품마다 하나)
@@ -823,7 +823,7 @@
         async function deskDiscard(u) {                                          // 🚛 버리기 → 바로 영구 삭제 (js/bin.js · 도련 11-11 상품 = 쓰레기차)
             if (DK.partial && !(await dkOwnReady().catch(() => false))) return;   // 💤 먼저 가진 것 목록
             const o = DK.items.find(x => x.u === u); if (!o || dkFnBlock(u, '버릴')) return;
-            if (!window.binAsk || !await binAsk(dkName(o))) return;
+            if (!window.binAsk || !await binAsk(dkName(o), o.app && o.app.length ? `설치한 앱 ${o.app.length}개도 같이 사라져요` : '')) return;
             DK.items = DK.items.filter(x => x.u !== u); dkSave();
             deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
             if (DK.edit) { if (window.showMsg) showMsg('🚛 버릴게요.<br><small>하단 ✔ 완성을 누르면 영구 삭제돼요 (✕ 취소 = 그대로)</small>'); return; }   // 🛠 꾸미는 중이면 확정할 때
@@ -1012,6 +1012,7 @@
              - 그림 = 책상과 같은 deskItemHtml · 기능 = 원래 함수 그대로 (dkItem 이 가상 소품도 찾아요 · 💡 불빛 · 🕰 시계 · 🎐 줄 · 🎀 테이프 칸 · 기계 창)
              - 가상 소품은 저장할 곳이 없어요 (dkPersist 가 건너뛰어요) · 내 책상 · 소품 목록은 그대로 · 닫으면 다 사라져요 */
         const DK_TRY_TIP = {
+            app: '💿 컴퓨터에 끌어다 놓으면 설치돼요', computer: '💻 앱 카드를 설치하면 만들 수 있어요',
             tape: '🎀 테이프를 톡 하거나 끌어서 칸에 꽂아 보세요',
             machine: '✨ 기계를 톡 해서 만들어 보세요 (저장은 안 돼요)',
             peg: '📷 사진을 끌어 전구줄에 걸어 보세요',
@@ -1038,7 +1039,7 @@
             const st = dsRoom('dk', deskTrialEnd);
             L.forEach(o => { st.insertAdjacentHTML('beforeend', deskItemHtml(dkCat(o.id), o)); dkTryWire(st.lastElementChild); });
             document.documentElement.classList.add('dk-trial');
-            const tip = c.view ? DK_TRY_TIP.view : c.hold === 'tape' ? DK_TRY_TIP.tape : (c.slots || []).length && !(c.can || []).length ? DK_TRY_TIP.drawer : (c.can || []).some(f => ['label', 'camera', 'print', 'pad'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
+            const tip = c.view ? DK_TRY_TIP.view : c.hold === 'tape' ? DK_TRY_TIP.tape : (c.slots || []).length && !(c.can || []).length ? DK_TRY_TIP.drawer : (c.can || []).some(f => ['label', 'camera', 'print'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
             dkTrialUi(true, tip);
             L.forEach(o => { if (window.dcApply) dcApply(o.u); }); deskTick(); if (window.dlPaint) dlPaint(); if (window.dktPaint) dktPaint();
             const u0 = 'try-' + id;
@@ -1259,7 +1260,7 @@
             }
             const lt = it.lcdText;                                                   // 🔢 숫자 화면 글씨 = 상품 소품.lcdText { font, size, color, glow } (도련 12-10)
             if (it.lcd && lt && lt.color && +lt.size > 0) { const [l, t, r, b] = it.lcd; over = `<span class="dk-lcd" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b style="font-family:${htmlEsc(String(lt.font || 'Jua'))}, sans-serif;font-size:${+lt.size}px;color:${htmlEsc(String(lt.color))};text-shadow:${lt.glow ? '0 0 6px ' + htmlEsc(String(lt.glow)) : 'none'}"></b></span>`; }
-            if ((it.can || []).includes('pad')) { const [l, t, r, b] = Array.isArray(it.scr) && it.scr.length === 4 ? it.scr : [3.8, 4.7, 96.3, 75.7]; over += `<span class="dk-pad" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><b></b><span>${['leaf', 'tk', 'tape', 'seal', 'piece', 'paper'].map(k => `<i>${window.tbIcon ? tbIcon(k) : ''}</i>`).join('')}</span></span>`; }   // 📱 태블릿 홈 화면 (작게 · 시계 · 앱 · js/tablet.js)
+            if ((it.can || []).includes('pad')) { const [l, t, r, b] = Array.isArray(it.scr) && it.scr.length === 4 ? it.scr : [3.8, 4.7, 96.3, 75.7]; over += `<span class="dk-pad" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%;--pi:${(it.w * (r - l) / 1000).toFixed(1)}px"><b></b>${(p.app || []).length ? `<span>${p.app.map(k => `<i class="a-${htmlEsc(k)}">${window.tbIcon ? tbIcon(k) : ''}</i>`).join('')}</span>` : ''}</span>`; }   // 💻 컴퓨터 홈 화면 (작게 · 시계 · 설치한 앱 · js/tablet.js)
             return `<div class="${cls}" data-id="${it.id}" data-u="${p.u || it.id}" role="img" aria-label="${it.name}" style="${st}"><img src="${htmlEsc((p.u && DK.art[p.u]) || it.src)}" alt="" draggable="false" crossorigin="anonymous">${over}</div>`;
         }
         /* 🕰 ⏰ 시계는 지금 시각 (1초마다 · 책상이 보일 때만) */
@@ -1271,7 +1272,7 @@
                 const set = (c, a) => sp.querySelectorAll('.' + c).forEach(e => e.setAttribute('transform', `rotate(${a})`));
                 set('hr', (h % 12) * 30 + m * .5); set('mn', m * 6 + sec * .1); set('sc', sec * 6);
             });
-            document.querySelectorAll('#deskStage .dk-pad > b, .ds-try-st .dk-pad > b').forEach(b => { b.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); });   // 📱 태블릿 시계
+            document.querySelectorAll('#deskStage .dk-pad > b, .ds-try-st .dk-pad > b').forEach(b => { b.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); });   // 💻 컴퓨터 시계
             document.querySelectorAll('#deskStage .dk-lcd b, .ds-try-st .dk-lcd b').forEach(b => { b.innerHTML = `${h % 12 || 12}<i${sec % 2 ? ' class="off"' : ''}>:</i>${String(m).padStart(2, '0')}<small>${h < 12 ? 'AM' : 'PM'}</small>`; });   // 12시간 (21시 → 9 PM · 도련 10-26)
         }
         setInterval(deskTick, 1000);
@@ -1415,6 +1416,7 @@
             let p = null;
             el.addEventListener('pointerdown', ev => {
                 if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
+                if (!DK.edit && window.appGrab && dkDef(el).kind === 'app') { appGrab(ev, el); return; }   // 💿 앱 카드 = 평소에도 끌어서 컴퓨터 · 서랍에 (js/deskapp.js)
                 if (!DK.edit) { p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, tap: true, dd: dkdDrag(el, ev.clientX, ev.clientY) }; if (p.dd) try { el.setPointerCapture(ev.pointerId); } catch (e) {} return; }   // 평소 = 톡만 (안 움직여요) · ✋ 서랍 칸 = 끌어서 열고 닫기
                 p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false };
                 if (dkDef(el).surf) {                                            // 위에 올려 둔 물건은 함께 움직여요

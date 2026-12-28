@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/tablet.js
-   📱 태블릿 (도련 11-13 · 💻 📲 책상모드만 · 📱 폰은 예전 ✂️ 스티커 만들기 그대로) : 책상 위 태블릿를 톡 = 책상 자리에서 화면 가운데로 크게 → 홈 화면 앱 6개
-   - 상품 = 상품공방 책상소품 · 기능 'pad' (📱 태블릿) · '소품.scr' = 그림 속 화면 자리 [왼, 위, 오른, 아래] % · '크게.webp' = 크게 떴을 때 그림 (없으면 디자인)
+   💻 컴퓨터 (도련 12-28 · 예전 이름 태블릿 11-13 · 💻 📲 책상모드만 · 📱 폰은 예전 ✂️ 스티커 만들기 그대로) : 책상 위 컴퓨터(태블릿 · 노트북 · 일체형)를 톡 = 책상 자리에서 화면 가운데로 크게 → 홈 화면 = 그 컴퓨터에 설치한 앱 (💿 앱 카드 js/deskapp.js · 앱은 모두 6가지)
+   - 상품 = 상품공방 책상소품 · 기능 'pad' (💻 컴퓨터) · '소품.scr' = 그림 속 화면 자리 [왼, 위, 오른, 아래] % · '크게.webp' = 크게 떴을 때 그림 (없으면 디자인)
    - 앱 : 📃 속지 · 🧻 떡메모지 · 🎀 마스킹테이프 · 🏷️ 씰스티커(시트 꾸미기) = 예전 만들기 화면을 그대로 열어요 (js/craft.js craftWay · 닫으면 태블릿 홈으로)
           🧩 조각스티커 · 📄 모조지스티커 = 태블릿 화면 안 그림 앱 (✏️ 직접 그리기 + 📎 사진 불러오기 · 사진 위에 그려도 돼요)
             조각 = 그린 모양대로 하얀 칼선 (js/stickermaker.js smAdd 'piece' · 🧩 봉투 하나) · 모조지 = 종이 한 장 그대로 (pmMakeSheet → smAdd 'paper')
@@ -23,6 +23,7 @@
     };
     const PENCIL = `<g transform="translate(40 40) rotate(45 10 10)"><rect x="6" y="-2" width="8" height="18" fill="#ffd23f" stroke="${OL}" stroke-width="2.4"/><path d="M6 16l4 7 4-7z" fill="#ffe7c2" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 21.5l1 1.6 1-1.6z" fill="${OL}"/><rect x="6" y="-6" width="8" height="5" rx="1.5" fill="#ff8fb1" stroke="${OL}" stroke-width="2.2"/></g>`;
     const icon = (k, pen) => `<svg viewBox="0 0 64 64" aria-hidden="true">${IC[k] || ''}${pen ? PENCIL : ''}</svg>`;
+    window.tbAppName = k => (APPS.find(a => a[0] === k) || [])[2] || '';     // 💿 앱 이름 (js/deskapp.js)
     window.tbIcon = icon;                                                      // 책상 위 작은 태블릿 화면도 같은 그림 (js/desk.js)
     const WAY = { leaf: 'leaf', tk: 'tk', tape: 'tape', seal: 'sheet' };   // 예전 만들기 화면 (js/craft.js CRAFT_WAYS)
     const OPEN = { leaf: () => window.openLeafMaker && openLeafMaker(), tk: () => window.openTteokMaker && openTteokMaker() };   // 📃 🧻 = 다이어리를 펴지 않고 바로 (도련 11-13 : 태블릿은 다이어리와 상관없어요 · 서랍에 넣기만)
@@ -69,6 +70,7 @@
         const T = fitBox(ratio); place(T); scrPlace(Array.isArray(o.scr) && o.scr.length === 4 ? o.scr : SCR0);
         home();
         room.classList.add('show');
+        const F = o.fresh ? freshSet(o) : null;                                  // 💿 방금 설치한 앱 (js/deskapp.js)
         const pad = q('ipPad'), S = el && el.getBoundingClientRect();
         if (S && S.width > 4 && !quiet()) {
             room.classList.remove('lit'); pad.classList.add('fly');
@@ -79,7 +81,20 @@
             pad.style.transition = `transform ${FLY}ms cubic-bezier(.22, .9, .3, 1)`; pad.style.transform = 'none';
             await wait(FLY);
         } else room.classList.add('lit');
-        pad.classList.remove('fly'); pad.style.transition = ''; IP.busy = false;
+        pad.classList.remove('fly'); pad.style.transition = ''; if (F) await freshRun(F, o); IP.busy = false;
+    }
+    /* 💿 설치 연출 (도련 12-28) : 컴퓨터가 커지는 동안 아이콘은 흐리게 → 카드가 날아와 아이콘 속으로 쏙 → 막대가 차고 → 뿅 (모두 2초 안) */
+    function freshSet(o) {
+        const b = q('ipScr').querySelector(`.ip-app[data-k="${o.fresh}"]`); if (!b || quiet()) return null;
+        b.classList.add('ins'); b.insertAdjacentHTML('beforeend', '<u class="ip-prog"><s></s></u>'); return b;
+    }
+    async function freshRun(b, o) {
+        const R = b.querySelector('i').getBoundingClientRect(), W = 104, c = document.createElement('img');
+        c.src = o.card || ''; c.className = 'ip-card'; c.alt = ''; document.body.appendChild(c);
+        const x = isFinite(+o.cx) ? +o.cx : innerWidth / 2, y = isFinite(+o.cy) ? +o.cy : innerHeight, tx = R.left + R.width / 2, ty = R.top + R.height / 2, at = (a, b, s, r) => `translate(${a - W / 2}px, ${b - W * .7}px) scale(${s}) rotate(${r}deg)`;
+        await c.animate([{ transform: at(x, y, 1, 0) }, { transform: at(tx, ty - 60, 1.25, -8), offset: .55 }, { transform: at(tx, ty, Math.max(.15, R.width / W * .5), 0), opacity: .2 }], { duration: 560, easing: 'cubic-bezier(.4, 0, .3, 1)' }).finished.catch(() => {});
+        c.remove(); b.classList.add('run'); await wait(620);
+        const p = b.querySelector('.ip-prog'); if (p) p.remove(); b.classList.remove('ins', 'run'); b.classList.add('born'); setTimeout(() => b.classList.remove('born'), 700);
     }
     async function closeTablet() {
         if (!IP.on || IP.busy) return;
@@ -100,15 +115,20 @@
         IP.on = false; IP.busy = false; IP.D = null; IP.app = null;
     }
 
-    /* 🏠 홈 화면 : 시계 + 앱 6개 */
+    /* 🏠 홈 화면 : 시계 + 이 컴퓨터에 설치한 앱 (js/deskapp.js appsOf · 도련 12-28) · 🗑 앱 지우기 = 누르면 아이콘마다 ✕ */
     function home() {
         IP.app = null; IP.D = null;
+        const pc = IP.el ? IP.el.dataset.u : '', mine = window.appsOf ? appsOf(pc) : [], L = mine.map(k => APPS.find(a => a[0] === k)).filter(Boolean);
         const s = q('ipScr'); s.className = 'ip-scr ip-home';
         s.innerHTML = `<div class="ip-stat"><b id="ipTime">${hm()}</b></div>
-            <div class="ip-studio"><b><svg viewBox="0 0 64 64" aria-hidden="true">${PENCIL.replace('translate(40 40)', 'translate(14 4) scale(1.9)')}</svg>스티커 디자인 스튜디오</b><small>직접 그려서 나만의 스티커를 만들어요</small></div>
-            <div class="ip-apps">${APPS.map(([k, ic, n]) => `<button type="button" class="ip-app" data-k="${k}" title="${n} 디자인하기"><i class="a-${k}">${icon(k, true)}</i><span>${n}<em>디자인</em></span></button>`).join('')}</div>
-            <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완성한 도안 보기 · 버리기">📐 내 도안</button>`;
-        s.querySelectorAll('.ip-app').forEach(b => b.addEventListener('click', () => launch(b.dataset.k)));
+            ${L.length ? `<div class="ip-studio"><b><svg viewBox="0 0 64 64" aria-hidden="true">${PENCIL.replace('translate(40 40)', 'translate(14 4) scale(1.9)')}</svg>스티커 디자인 스튜디오</b><small>직접 그려서 나만의 스티커를 만들어요</small></div>
+            <div class="ip-apps">${L.map(([k, ic, n]) => `<button type="button" class="ip-app" data-k="${k}" title="${n} 디자인하기"><i class="a-${k}">${icon(k, true)}</i><span>${n}<em>디자인</em></span></button>`).join('')}</div>` : '<div class="ip-none"><b>아직 설치한 앱이 없어요</b><small>앱 카드를 컴퓨터에 끌어다 놓으면 설치돼요</small></div>'}
+            <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완성한 도안 보기 · 버리기">📐 내 도안</button>${L.length ? '<button type="button" class="ip-dz ip-rm" id="ipRm">🗑 앱 지우기</button>' : ''}`;
+        s.querySelectorAll('.ip-app').forEach(b => b.addEventListener('click', async () => {
+            if (!s.classList.contains('del')) { launch(b.dataset.k); return; }
+            if (!IP.busy && window.appRemove && await appRemove(pc, b.dataset.k) && IP.on) { if (pc) { const el = document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(pc)}"]`); if (el) { IP.el = el; el.style.visibility = 'hidden'; } } home(); }
+        }));
+        if (q('ipRm')) q('ipRm').addEventListener('click', e => { const on = s.classList.toggle('del'); e.currentTarget.textContent = on ? '✓ 다 했어요' : '🗑 앱 지우기'; });
         q('ipDz').addEventListener('click', () => { if (!IP.busy) dzOpen(); });
     }
     setInterval(() => { const t = q('ipTime'); if (t && IP.on) t.textContent = hm(); }, 5000);
@@ -139,7 +159,7 @@
     }
     function dzGrid() {
         const L = DZ.L.filter(e => !DZ.k || (e.x && e.x.k) === DZ.k), C = q('tbWsC');
-        if (!L.length) { C.innerHTML = `<p class="dz-empty">아직 완성한 ${DZ.k ? dzEsc((APPS.find(a => a[0] === DZ.k) || [])[2]) + ' ' : ''}도안이 없어요.<br><small>태블릿 앱에서 그리고 ✅ 도안완성을 누르면 여기에 모여요</small></p>`; return; }
+        if (!L.length) { C.innerHTML = `<p class="dz-empty">아직 완성한 ${DZ.k ? dzEsc((APPS.find(a => a[0] === DZ.k) || [])[2]) + ' ' : ''}도안이 없어요.<br><small>컴퓨터 앱에서 그리고 ✅ 도안완성을 누르면 여기에 모여요</small></p>`; return; }
         C.innerHTML = '<div class="dz-grid">' + L.map(e => `<button type="button" class="dz-it${String(e.id) === DZ.sel ? ' on' : ''}" data-id="${dzEsc(e.id)}"><span class="dz-th">${e.th ? `<img src="${dzEsc(e.th)}" alt="" loading="lazy" draggable="false">` : ((APPS.find(a => a[0] === (e.x && e.x.k)) || [])[1] || '📐')}</span><b>${dzEsc(dzName(e))}</b><small>${dzWhen(e)}</small></button>`).join('') + '</div>';
         C.querySelectorAll('.dz-it').forEach(b => b.onclick = () => { DZ.sel = b.dataset.id; C.querySelectorAll('.dz-it').forEach(x => x.classList.toggle('on', x === b)); dzRight(); });
     }
@@ -181,7 +201,7 @@
     function wsBuild() {
         let r = q('tbWs'); if (r) return r;
         r = document.createElement('div'); r.id = 'tbWs'; r.className = 'shm-room smk-room tb-ws';
-        r.innerHTML = `<div class="shm-bar"><button type="button" class="shm-x" id="tbWsHome">‹ 홈</button><div class="shm-sign" id="tbWsT"></div><button type="button" class="try-x tb-ws-x" id="tbWsX" aria-label="닫기" title="태블릿 닫기">✕</button></div>
+        r.innerHTML = `<div class="shm-bar"><button type="button" class="shm-x" id="tbWsHome">‹ 홈</button><div class="shm-sign" id="tbWsT"></div><button type="button" class="try-x tb-ws-x" id="tbWsX" aria-label="닫기" title="컴퓨터 닫기">✕</button></div>
             <div class="shm-body"><div class="shm-panel" id="tbWsL"></div><div class="tb-mid" id="tbWsC"></div><div class="shm-panel" id="tbWsR"></div></div>`;
         document.body.appendChild(r);
         q('tbWsHome').addEventListener('click', () => wsHome());

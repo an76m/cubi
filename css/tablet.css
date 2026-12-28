@@ -45,11 +45,28 @@
 /* 🪑 책상 위 작은 태블릿 화면 (js/desk.js deskItemHtml) */
 .dk-pad { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; pointer-events: none; overflow: hidden; border-radius: 6px;
     background: linear-gradient(#ffe6f0, #fff4e6 55%, #e8f3ff); }
-.dk-pad b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 11px; line-height: 1; color: #8a6070; }
-.dk-pad span { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 7px; }
-.dk-pad i { width: 16px; height: 16px; border-radius: 5px; border: 1.2px solid #6b3f35; display: grid; place-items: center; font-style: normal; font-size: 9px; line-height: 1; }
-.dk-pad i:nth-child(1) { background: #fff0b8; } .dk-pad i:nth-child(2) { background: #ffe0c8; } .dk-pad i:nth-child(3) { background: #ffd1df; }
-.dk-pad i:nth-child(4) { background: #cfe4ff; } .dk-pad i:nth-child(5) { background: #cdeec8; } .dk-pad i:nth-child(6) { background: #e7d6ff; }
+.dk-pad b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: calc(var(--pi, 16px) * .7); line-height: 1; color: #8a6070; }
+.dk-pad span { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--pi, 16px) * .25) calc(var(--pi, 16px) * .44); }
+.dk-pad i { width: var(--pi, 16px); height: var(--pi, 16px); border-radius: 30%; border: 1.2px solid #6b3f35; display: grid; place-items: center; font-style: normal; font-size: 9px; line-height: 1; }
+.dk-pad .a-leaf { background: #fff0b8; } .dk-pad .a-tk { background: #ffe0c8; } .dk-pad .a-tape { background: #ffd1df; }
+.dk-pad .a-seal { background: #cfe4ff; } .dk-pad .a-piece { background: #cdeec8; } .dk-pad .a-paper { background: #e7d6ff; }
+/* 💿 앱 (js/deskapp.js · 도련 12-28) : 앱 없는 홈 · 설치 연출 · 앱 지우기 · 서랍 속 카드 */
+.ip-none { flex: 1; display: grid; place-content: center; gap: 1.6cqh; text-align: center; color: #8a6070; }
+.ip-none b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: min(8cqh, 5cqw); } .ip-none small { font-size: min(4.6cqh, 2.8cqw); }
+.ip-app { position: relative; }
+.ip-app.ins i { filter: grayscale(1); opacity: .4; }
+.ip-prog { position: absolute; left: 50%; top: 24%; width: 62%; height: 2.6cqh; min-height: 6px; translate: -50% 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px #d98ea8; overflow: hidden; text-decoration: none; opacity: 0; }
+.ip-prog s { display: block; width: 0; height: 100%; border-radius: 99px; background: #ff8fb0; text-decoration: none; }
+.ip-app.run .ip-prog { opacity: 1; } .ip-app.run .ip-prog s { width: 100%; transition: width .56s cubic-bezier(.4, 0, .5, 1); }
+.ip-app.born i { animation: ip-born .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ip-born { 0% { transform: scale(.5); } 60% { transform: scale(1.16); } 100% { transform: none; } }
+.ip-card { position: fixed; left: 0; top: 0; width: 104px; z-index: 960; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(90, 40, 60, .3)); }
+.ip-home .ip-rm { right: auto; left: 3cqw; }
+.ip-home.del .ip-app i::after { content: '✕'; position: absolute; translate: calc(min(15cqh * 1.25, 12cqw) * .5) calc(min(15cqh * 1.25, 12cqw) * -.5); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; color: #fff; background: #ee5f86; border: 2px solid #fff; }
+.app-it { display: block; width: 100px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .app-it img { display: block; width: 100%; filter: drop-shadow(0 2px 2px rgba(90, 40, 60, .25)); pointer-events: none; }
+
+.dkb-card > img.dkb-app { height: 74px; }
+.dks-app { position: absolute; bottom: 0; } .dks-app img { width: 100%; height: 100%; display: block; }
 /* 📱 태블릿에서 연 만들기 = 다이어리와 상관없이 🗄️ 서랍에 넣기만 (도련 11-13 : 다이어리모드가 실행됐어요) · 📃 끼우기 · 🧻 꺼내기 · 🎀 붙이기 · ‹ 스티커만들기 숨김 */
 body.ip-on #lmGo, body.ip-on #leafMakeModal .mt-back, body.ip-on #leafMakeModal .sub-modal-btns, body.ip-on .smk-room button[onclick^="tpmFinish(true"] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .ip-dim, .ip-scr { transition: none; } }

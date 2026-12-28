@@ -3,7 +3,7 @@
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🗄️ 서랍장에 넣을 때 그 상품의 칸 종류 (도련 11-20 · 1357 : 봉투 → 서랍은 한 길) : ✏️ gd · 🏷️ h:종류 · 📔 dy · 📒 ab · 🧩 bm */
-        const dkbKey = it => it.k === 'gd' && it.gid ? 'gd' : it.k === 'tool' && it.m ? 'bm' : it.al && it.b ? 'ab' : it.k === 'tool' && it.b ? 'dy' : DKB_STK.includes(it.k) && !it.al ? 'h:' + it.k : '';
+        const dkbKey = it => it.k === 'desk' && window.appKindOf && appKindOf(it.id) ? 'app' : it.k === 'gd' && it.gid ? 'gd' : it.k === 'tool' && it.m ? 'bm' : it.al && it.b ? 'ab' : it.k === 'tool' && it.b ? 'dy' : DKB_STK.includes(it.k) && !it.al ? 'h:' + it.k : '';
         const dkbChestKey = (t, it) => { const o = t && DK.items.find(x => x.u === t.dataset.u); return o && o.at === 'desk' && dkSlots(o.id) && dkHoldOk(o.id).length ? dkbKey(it) : ''; };
         /* 🗄️ 칸 고르기 하나 (봉투 · 책상 위 책 · 꺼낸 문구 · 모두 · 도련 11-20 · 1357 '들어갈 때마다 칸을 골라요')
            → { s, agreed } · { go: 다른 서랍장 } · null (취소 · 못 넣어요) · 모든 종류 같아요 : 아무 칸 (다른 것이 든 칸은 바꿀지 물어요 · 1364) */
@@ -270,7 +270,7 @@
             ['🗄 서랍 = 열고 닫기 (든 창 · 빈 서랍 = 기능 연결 창)', c => c.si >= 0, c => dkDrawerPull(c.el, c.S[c.si], dkZoneRun(c) || (!c.edit && c.desk && c.hold.length ? () => dkEmptyOpen(c.u, c.si) : null))],
             ['👆 그린 칸 = 그 칸 창', c => !!c.z, c => dkZoneRun(c)()]
         ];
-        const dkZoneRun = c => c.z && (c.z.k === 'gd' && c.desk && window.dkwTrayOpen ? () => dkwTrayOpen(null, c.u + ':' + c.z.s) : dkBk(c.z.k) && c.desk && window.dbkOpen ? () => dbkOpen(c.u, c.z.s) : () => deskRun(c.z.k));   // 📔 📒 책 서랍 = 그 칸에 넣은 책만 (js/deskbook.js)   // 🗄️ 문구함 서랍 = 그 서랍에 넣은 문구만
+        const dkZoneRun = c => c.z && (c.z.k === 'gd' && c.desk && window.dkwTrayOpen ? () => dkwTrayOpen(null, c.u + ':' + c.z.s) : dkBk(c.z.k) && c.desk && window.dbkOpen ? () => dbkOpen(c.u, c.z.s) : c.z.k === 'app' ? () => appOpen(c.u, c.z.s) : () => deskRun(c.z.k));   // 📔 📒 책 서랍 = 그 칸에 넣은 책만 (js/deskbook.js)   // 🗄️ 문구함 서랍 = 그 서랍에 넣은 문구만
         function dkHomeTap(el, cx, cy) {
             const u = el.dataset.u, o = DK.items.find(x => x.u === u), S = o && dkSlots(o.id), p = dkzPct(el, cx, cy);
             const c = { el, u, o, S, desk: UI.desk(), edit: DK.edit, hold: dkHoldOk((o || {}).id), z: dkzHit(dkHomes()[u] || [], p),
@@ -417,7 +417,7 @@
             const [box, host] = w, done = () => { host.classList.remove('dk-drop'); box.getAnimations().forEach(a => a.cancel()); };
             if (!anim || !dkdOn(host)) { done(); return; }
             box.animate([{ translate: '0 0' }, { translate: '0 calc(-100% - 24px)' }], { duration: 300, easing: 'cubic-bezier(.5, 0, .8, .4)', fill: 'forwards' }).onfinish = () => {
-                if (host.classList.contains('modal')) closeModal(host.id); else if (host.id === 'dbkTray' && window.dbkClose) dbkClose(); else if (window.dkwClose) dkwClose();
+                if (host.classList.contains('modal')) closeModal(host.id); else if (host.id === 'dbkTray' && window.dbkClose) dbkClose(); else if (host.id === 'appTray') appTrayClose(); else if (window.dkwClose) dkwClose();
                 setTimeout(done, 200);
             };
         }
@@ -433,6 +433,10 @@
                 const L = window.dkwSeeArt ? dkwSeeArt(u + ':' + s, DKS_N.gd) : [];
                 const w = Math.min(iw / DKS_N.gd, ih * .62), g = Math.min(w * .25, (iw - w * L.length) / Math.max(1, L.length));   // ✏️ 서랍 창처럼 = 세워서 왼쪽부터 나란히 (도련 12-07 '서랍 열었을 때 모습 그대로')
                 return L.map((x, i) => `<i class="dks-gd" style="left:${(g + i * (w + g)).toFixed(1)}px;width:${w.toFixed(1)}px">${x.a}</i>`).join('');
+            }
+            if (k === 'app') {                                                     // 💿 앱 카드 = 세워서 나란히 (js/deskapp.js)
+                const L = window.appHeld ? appHeld().slice(0, DKS_N.bk) : [], h = Math.min(ih * .88, iw / DKS_N.bk * 1.3), w = h * 92 / 129;
+                return L.map((o, i) => `<i class="dks-app" style="left:${(6 + i * w * 1.08).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"><img src="${htmlEsc(dkSrc(o))}" alt="" draggable="false"></i>`).join('');
             }
             if (dkBk(k)) {
                 const gap = Math.max(2, ih * .04), fit = h => window.dbkSeeArt ? dbkSeeArt(u, s, DKS_N.bk, h) : [];   // 늘 표지 정면 (도련 12-07 · 예전 높은 칸 = 책등)

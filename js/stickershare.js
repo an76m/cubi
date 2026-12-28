@@ -123,7 +123,7 @@
             if (!sgbGoogle()) { showMsg(sgbErr({ code: 'login' })); return; }
             let L = [];
             try { L = (await ownList(true)).filter(e => e.from === 'mine'); } catch (e) { showMsg('⚠ 서랍을 읽지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); return; }
-            if (!L.length) { showMsg('✂️ 내가 만든 스티커가 아직 없어요.<br><small>📸 포토부스 · 🖥 태블릿에서 스티커를 만들면 여기서 올릴 수 있어요.</small>'); return; }
+            if (!L.length) { showMsg('✂️ 내가 만든 스티커가 아직 없어요.<br><small>📸 포토부스 · 💻 컴퓨터에서 스티커를 만들면 여기서 올릴 수 있어요.</small>'); return; }
             const pop = document.createElement('div'); pop.className = 'sgb-pick';
             pop.innerHTML = `<div class="sgb-pick-in"><b>📤 올릴 스티커를 골라요</b><small>내가 만든 스티커만 보여요 · 받은 사람에게 새 1개가 생기고 내 것은 그대로예요</small>
                 <div class="sgb-grid">${L.map(e => `<button type="button" class="sgb-card sgb-pc" data-id="${sgbEsc(e.id)}"><div class="sgb-th"><img src="${sgbEsc(e.th || '')}" alt="" draggable="false"></div><b class="sgb-nm">${sgbEsc(e.nm || '스티커')}</b></button>`).join('')}</div>
