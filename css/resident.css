@@ -22,10 +22,8 @@
 .rs-whys { display: flex; flex-wrap: wrap; gap: 6px; }
 .rs-whys label { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: #fff0f5; font-size: 13px; cursor: pointer; }
 .rs-whys input { accent-color: #ff8fb1; margin: 0; }
-.rs-pick { z-index: 2950; }
-.rs-pick .rs-note { margin-bottom: 10px; }
 .rs-picks { display: flex; flex-direction: column; gap: 6px; }
-.rs-picks .btn { justify-content: center; }
+.rs-picks .btn.btn { justify-content: center; min-height: 46px; border: 0 !important; border-radius: 12px !important; font-size: 15.5px; }
 /* 📝 주민증 발급 (도련 12-11 · js/resident.js issueForm → issuePhoto → issueFee → issuePrint → issueDone) */
 .is-paper { background: #fff; border: 1.5px solid #e8d7de; border-radius: 6px; padding: 14px; box-shadow: 0 4px 12px rgba(150, 100, 120, .12); background-image: repeating-linear-gradient(#fff 0 31px, #f6e9ee 31px 32px); }
 .is-paper h3 { margin: 0 0 6px; text-align: center; font-size: 16px; letter-spacing: .12em; }

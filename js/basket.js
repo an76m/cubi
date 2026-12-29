@@ -249,12 +249,10 @@
         if (!B.list.length || !window.ishSaveStickers) return;
         const mine = B.list.filter(e => e && e.from === 'mine');
         if (!mine.length) { showMsg('📤 <b>내가 만든 ' + esc(BK_KINDS[B.kind] || '스티커') + '</b>만 공유할 수 있어요.<br><span style="font-size:12px;color:#777;">✂️ 만들기에서 만든 것이 생기면 공유할 수 있어요.</span>'); return; }
-        const el = document.createElement('div'); el.className = 'shx-pop ish-pick';
-        el.innerHTML = `<div class="alert-card ish-card"><b class="shx-t">📤 공유할 ${esc(BK_KINDS[B.kind] || '스티커')}를 골라요</b><small class="ish-note">내가 만든 것만 보여요</small><div class="ish-grid">${mine.slice().reverse().map(e => `<label class="ish-it"><input type="checkbox" value="${esc(e.id)}"><span class="ish-card-in">${bkCard(e)}</span></label>`).join('')}</div>`
-            + `<div class="alert-btns"><button type="button" class="btn btn-primary" data-ok>다음</button><button type="button" class="btn" data-no>취소</button></div></div>`;
-        document.body.appendChild(el);
-        el.querySelector('[data-no]').onclick = () => el.remove();
-        el.querySelector('[data-ok]').onclick = () => { const ids = [...el.querySelectorAll('input:checked')].map(i => i.value); if (!ids.length) return; el.remove(); ishSaveStickers(ids, BK_KINDS[B.kind] || '스티커'); };
+        const N = noteOpen({ cls: 'ish-pick', w: 460, msg: `📤 공유할 ${esc(BK_KINDS[B.kind] || '스티커')}를 골라요<br>내가 만든 것만 보여요`,
+            body: `<div class="ish-grid">${mine.slice().reverse().map(e => `<label class="ish-it"><input type="checkbox" value="${esc(e.id)}"><span class="ish-card-in">${bkCard(e)}</span></label>`).join('')}</div>`,
+            btns: [{ t: '취소' }, { t: '다음', main: 1, ok: () => { const ids = [...N.el.querySelectorAll('input:checked')].map(i => i.value); return ids.length ? ids : undefined; } }] });
+        N.done.then(ids => { if (ids) ishSaveStickers(ids, BK_KINDS[B.kind] || '스티커'); });
     }
     window.bkShare = bkShare;
     document.addEventListener('DOMContentLoaded', () => { const b = document.querySelector('.ish-in'); if (b) b.hidden = !window.SHARE_ON; });   // 🙈 스티커 창 '공유 파일 불러오기' = 공유 스위치 따라 (js/itemshare.js SHARE_ON)
@@ -2447,7 +2445,7 @@
         let down = null;
         document.addEventListener('pointerdown', e => {
             const m = document.getElementById('shelfKindModal');
-            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, #customAlertModal, #dskLayer, .shop-spot, .shop-x, .out-dd, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
+            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, .note-dim, #dskLayer, .shop-spot, .shop-x, .out-dd, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
         }, true);
         document.addEventListener('pointerup', e => {
             if (!down) return; const [x, y] = down; down = null;

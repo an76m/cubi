@@ -173,16 +173,10 @@
              list = [{ id, el | html }] → 고른 id 들 (취소 = []) · note = 창 아래 작은 글 한 줄 */
         const DKW_BINB = '<button type="button" class="bkd-chip dkw-binb" title="버리기">🗑<span>버리기</span></button>';   // 서랍 위 '🗑 버리기' 글씨 버튼 (스티커 서랍과 같은 모습)
         function dkBinPick(nm, list, note) {
-            return new Promise(ok => {
-                const el = document.createElement('div'); el.className = 'shx-pop ish-pick dkb-pick';
-                el.innerHTML = `<div class="alert-card ish-card"><b class="shx-t">🗑 버릴 ${htmlEsc(josa(nm, '을', '를'))} 골라요</b>${note ? `<small class="ish-note">${note}</small>` : ''}<div class="ish-grid"></div>`
-                    + `<div class="alert-btns"><button type="button" class="btn btn-primary" data-ok>🚛 버리기</button><button type="button" class="btn" data-no>취소</button></div></div>`;
-                const g = el.querySelector('.ish-grid');
-                list.forEach(x => { const l = document.createElement('label'); l.className = 'ish-it'; l.innerHTML = `<input type="checkbox" value="${htmlEsc(x.id)}"><span class="ish-card-in"></span>`; const c = l.querySelector('.ish-card-in'); if (x.el) c.appendChild(x.el); else c.innerHTML = x.html || ''; g.appendChild(l); });
-                document.body.appendChild(el);
-                el.querySelector('[data-no]').onclick = () => { el.remove(); ok([]); };
-                el.querySelector('[data-ok]').onclick = () => { const ids = [...el.querySelectorAll('input:checked')].map(i => i.value); if (!ids.length) return; el.remove(); ok(ids); };
-            });
+            const g = document.createElement('div'); g.className = 'ish-grid';
+            list.forEach(x => { const l = document.createElement('label'); l.className = 'ish-it'; l.innerHTML = `<input type="checkbox" value="${htmlEsc(x.id)}"><span class="ish-card-in"></span>`; const c = l.querySelector('.ish-card-in'); if (x.el) c.appendChild(x.el); else c.innerHTML = x.html || ''; g.appendChild(l); });
+            return noteOpen({ cls: 'ish-pick dkb-pick', w: 460, msg: `🗑 버릴 ${htmlEsc(josa(nm, '을', '를'))} 골라요${note ? '<br>' + note : ''}`, body: g,
+                btns: [{ t: '취소', v: [] }, { t: '🚛 버리기', main: 1, ok: () => { const ids = [...g.querySelectorAll('input:checked')].map(i => i.value); return ids.length ? ids : undefined; } }] }).done;
         }
         window.dkBinPick = dkBinPick; window.DKW_BINB = DKW_BINB;
         function dkwFly(box, el) {                                                // 책상 위 그 소품 자리에서 커지며 나와요

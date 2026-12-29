@@ -289,9 +289,7 @@
     const canRun = ex => !ex.ks || ex.ks.includes(nowKind());
     function noRun(ex) {                                                        // 이 스티커에서 볼 수 없는 예시 (도련 11-19)
         const o = $('#ptNo'); if (o) o.remove();
-        const m = document.createElement('div'); m.id = 'ptNo'; m.className = 'pt-no';
-        m.innerHTML = `<div><b>🙅 ${KN[nowKind()] || '이 스티커'}에서는 볼 수 없는 예시예요</b><small>${ex.e} ${ex.n} = ${kindsOf(ex).map(k => KN[k]).join(' · ')} 스티커에서 볼 수 있어요</small><button type="button">알겠어요</button></div>`;
-        document.body.appendChild(m); m.onclick = e => { if (e.target === m || e.target.closest('button')) m.remove(); };
+        noteOpen({ id: 'ptNo', z: 99998, out: 1, msg: `🙅 ${KN[nowKind()] || '이 스티커'}에서는 볼 수 없는 예시예요<br>${ex.e} ${ex.n} = ${kindsOf(ex).map(k => KN[k]).join(' · ')} 스티커에서 볼 수 있어요`, btns: [{ t: '알겠어요', main: 1 }] });
     }
     /* ---------- 고르는 창 (미리보기 = js/padtourview.js 진짜 코드) ---------- */
     /* 💡 예시 보기 하나로 (도련 12-22 '모양 · 패턴 · 모션 예시보기를 합쳐 · 한 번에 다 볼 수 있게 · css · svg 는 레거시라 숨겨') : 💠 모양 + 🔲 패턴 + 🎬 모션 카드를 한 창에 · CSS · SVG 예시는 안 보여요 */

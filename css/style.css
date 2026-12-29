@@ -2389,15 +2389,15 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 
 .smk-hint b { color: var(--primary-accent); } .smk-hint small { font-size: 11px; color: var(--dk-soft, #b48b97); }   /* 🔤 글씨스티커 : 엔터 안내 2줄 */
 
-/* 💾 파일 이름 창 (js/sharebox.js shxAsk) */
-.shx-pop { position: fixed; inset: 0; z-index: 2900; display: flex; align-items: center; justify-content: center; background: rgba(90, 61, 74, .18); }
-.shx-card { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.shx-card .shx-t { text-align: center; color: var(--primary-accent); font-size: 15px; }
-.shx-card label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: #8a5a6b; }
-.shx-card input { font: inherit; font-size: 16px; padding: 8px 11px; border-radius: 12px; border: 2px solid #ffd0dd; background: #fffafc; color: #5a3d4a; outline: none; }
-.shx-card input:focus { border-color: #ff9fb8; }
-.shx-card small { font-size: 11.5px; color: #a08890; text-align: center; }
-.shx-card .alert-btns { margin-top: 4px; }
+/* 💾 파일 이름 창 안 (js/sharebox.js shxAsk · 창 = 💬 기본 창 js/note.js) */
+.shx-card .note-body { display: flex; flex-direction: column; gap: 15px; }
+.shx-card label, .shx-f { display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; font-weight: 700; color: #6d4f5a; }
+.shx-card input { box-sizing: border-box; width: 100%; min-height: 46px; font: inherit; font-size: 16.5px; padding: 8px 13px; border-radius: 12px; border: 2px solid #f2bccb; background: #fff; color: #4a343c; outline: none; }
+.shx-card input:focus { border-color: #d9527c; }
+.shx-card small { font-size: 14px; font-weight: 500; color: #75606a; line-height: 1.5; }
+.shx-wk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.note-card .shx-wk button { min-height: 46px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: #fff; color: #6d4f5a; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.note-card .shx-wk button[aria-pressed="true"] { border-color: #d9527c !important; background: #fff !important; color: #c23f6c !important; }
 
 .dy-pick-list .cs-empty { text-align: center; padding: 18px 8px 6px; font-size: 13px; line-height: 1.8; color: #a08890; }
 /* 🌈 배경지 : 칸 5개 · 지금 배경지 작은 그림 · 문구점 칸 */
@@ -3957,12 +3957,10 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 /* 📤 📥 공유 파일 (js/itemshare.js) */
 .ish-in { width: calc(100% - 16px); margin: 10px auto 0; justify-content: center; font-size: 13px; }
 .ish-in[hidden] { display: none !important; }   /* 🙈 공유 스위치 (js/itemshare.js SHARE_ON · 도련 11-10) */
-.ish-card { width: min(92vw, 460px); max-height: 80vh; display: flex; flex-direction: column; gap: 10px; }
 .ish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; overflow: auto; max-height: 52vh; padding: 4px; }
 .ish-it { position: relative; display: flex; justify-content: center; padding: 6px; border-radius: 12px; border: 2px solid #f0dbe3; background: #fff; cursor: pointer; }
 .ish-it input { position: absolute; left: 6px; top: 6px; z-index: 2; width: 18px; height: 18px; accent-color: #e2557f; }
 .ish-it:has(input:checked) { border-color: #e2557f; background: #fff3f7; }
-.ish-note { color: #8a7480; font-size: 12px; margin-top: -4px; }
 .ish-card-in { pointer-events: none; transform: scale(.8); transform-origin: 50% 50%; }
 .ish-card-in .bk-sh { position: static !important; transform: none !important; left: auto !important; top: auto !important; }
 /* 📦 소품 보관함 (js/desk.js deskBoxRender) */

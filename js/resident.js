@@ -242,15 +242,10 @@
     }
     /* 🚨 까닭 고르기 (📞 폰 · 👭 광장 공용) → 까닭 또는 null */
     function reportPick(who) {
-        return new Promise(res => {
-            const el = document.createElement('div'); el.className = 'rs-pop rs-pick';
-            el.innerHTML = `<div class="rs-box"><div class="rs-head"><b>🚨 ${who ? esc(who) + " " : ""}신고</b><button type="button" class="rs-x" aria-label="닫기">✕</button></div>
-                <p class="rs-note">어떤 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>신고한 사람은 상대에게 알려지지 않아요.</p>
-                <div class="rs-picks">${RP_WHY.map(w => `<button type="button" class="btn" data-w="${w}">${w}</button>`).join('')}</div></div>`;
-            const done = w => { el.remove(); res(w); };
-            el.onclick = e => { const b = e.target.closest('[data-w]'); if (b) done(b.dataset.w); else if (e.target === el || e.target.closest('.rs-x')) done(null); };
-            document.body.appendChild(el);
-        });
+        const N = noteOpen({ cls: 'rs-pick', z: 2950, out: 1, msg: `🚨 ${who ? esc(who) + ' ' : ''}신고<br>어떤 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>신고한 사람은 상대에게 알려지지 않아요.`, btns: [{ t: '취소' }],
+            body: `<div class="rs-picks">${RP_WHY.map(w => `<button type="button" class="btn" data-w="${w}">${w}</button>`).join('')}</div>` });
+        N.el.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) N.close(b.dataset.w); });
+        return N.done;
     }
     function openResident() {
         if (typeof closeModal === 'function') try { closeModal('moveModal'); } catch (e) {}

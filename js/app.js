@@ -14,33 +14,11 @@
 
         /* 커스텀 예쁜 메시지 모달 로직 (alert / confirm 대체) */
         let msgResolve = null;
-        /* 💬 알림창 = 색 붙임쪽지 (시안 142 라 · 도련 12-30) : 부르는 곳은 글만 (예전 그대로) → 여기서 나눠요 = 맨 앞 이모지 (.al-ic) · 첫 줄 제목 (.al-t) · 나머지 설명 (.al-s) · 그림 · 숫자판 같은 칸 (.al-x)
-           쪽지 색 (data-k) = 보통 분홍 · 경고 (⚠ · 🚨 · ❌ · showWarn) 노랑 · 지우기 물음 빨강 · 모습 = css/dakku.css */
-        const MSG_EMO = /^\s*((?:\p{Extended_Pictographic}(?:[\uFE0F\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic})*)+)\s*/u, MSG_BOX = /^(DIV|IMG|TABLE|UL|OL|P|BUTTON|CANVAS|SVG|INPUT|LABEL|H\d)$/i;
-        function msgPaint(box, html, ask) {
-            const src = document.createElement('div'); src.innerHTML = html;
-            const N = [...src.childNodes], card = box.closest('.alert-card'), blank = n => n.nodeType === 3 && !n.data.trim(), mk = (c, L) => { while (L.length && (blank(L[0]) || L[0].nodeName === 'BR')) L.shift(); while (L.length && (blank(L[L.length - 1]) || L[L.length - 1].nodeName === 'BR')) L.pop(); if (!L.length) return null; const d = document.createElement('div'); d.className = c; d.append(...L); return d; };
-            const first = N.find(n => !blank(n)), raw = !first || MSG_BOX.test(first.nodeName);          // 그림 · 칸으로 시작 = 그대로 가운데
-            let ic = '';
-            box.textContent = '';
-            if (raw) box.append(...N);
-            else {
-                const tx = document.createTreeWalker(src, NodeFilter.SHOW_TEXT); let t = tx.nextNode(); while (t && !t.data.trim()) t = tx.nextNode();
-                const m = t && MSG_EMO.exec(t.data); if (m && src.textContent.trim().length > m[1].length) { ic = [...m[1]].length === 1 ? m[1] + '\uFE0F' : m[1]; t.data = t.data.slice(m[0].length); }
-                const x = N.findIndex(n => MSG_BOX.test(n.nodeName)), L = x < 0 ? N : N.slice(0, x), br = L.findIndex((n, i) => n.nodeName === 'BR' && L.slice(0, i).some(p => p.textContent.trim()));
-                const T = mk('al-t', br < 0 ? L.slice() : L.slice(0, br)), S = br < 0 ? null : mk('al-s', L.slice(br)), X = x < 0 ? null : mk('al-x', N.slice(x)), r = document.createElement('div'), c = document.createElement('div');
-                r.className = 'al-r'; if (ic) { const e = document.createElement('span'); e.className = 'al-ic'; e.textContent = ic; r.append(e); }
-                if (T) c.append(T); if (S) c.append(S); r.append(c); box.append(r); if (X) box.append(X);
-            }
-            const tt = src.textContent + box.textContent, ok = document.getElementById('customAlertConfirmBtn').textContent;
-            card.classList.toggle('is-raw', raw);
-            card.dataset.k = card.classList.contains('is-warn') || /[⚠🚨❌⛔]/u.test(ic) ? 'warn' : ask && (/[🗑🚛🧨]/u.test(ic) || /지우기|버리기|삭제|내리기/.test(ok) || /(지울|버릴|삭제할|내릴)까요/.test(tt)) ? 'del' : '';
-            box.scrollTop = 0;
-        }
+        /* 창 모습 · 글 나누기 = 💬 기본 창 하나 (js/note.js · css/note.css) */
         function showMsg(msg, isConfirm = false) {
             return new Promise((resolve) => {
                 msgResolve = resolve;
-                msgPaint(document.getElementById('customAlertMsg'), String(msg == null ? '' : msg), isConfirm);
+                notePaint(document.querySelector('#customAlertModal .note-card'), String(msg == null ? '' : msg), isConfirm, document.getElementById('customAlertConfirmBtn').textContent);
                 document.getElementById('customAlertCancelBtn').style.display = isConfirm ? 'block' : 'none';
                 document.getElementById('customAlertModal').style.display = 'flex';
             });

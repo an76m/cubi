@@ -1,0 +1,30 @@
+/* 말랑달콤 다이어리 - css/note.css
+   💬 기본 창 하나 (js/note.js · 시안 142 라 '색 붙임쪽지' · 도련 12-30) : 작은 창의 모습은 모두 여기 한 곳 → 색 · 글씨 · 단추를 바꾸면 모든 창이 같이 바뀌어요
+   - 창마다 다른 것 = 안쪽 칸 (.note-body) 과 너비 (--nw) 만 · 바탕 · 제목 · 단추를 그 창 css 에서 다시 정하지 않기 */
+.note-dim:not(.modal) { position: fixed; inset: 0; z-index: 2900; display: flex; align-items: center; justify-content: center; }
+html body .note-dim { background: rgba(70, 40, 52, .34); }
+html body .note-card.note-card.note-card { --nt: #fde6ec; --nt2: #fbccd9; box-sizing: border-box; display: flex; flex-direction: column; width: min(var(--nw, 360px), 90vw); max-height: 92vh; max-height: 92dvh; padding: 31px 20px 20px !important; border: 0 !important; border-radius: 5px !important;
+    background: linear-gradient(var(--nt2) 0 13px, transparent 13px) var(--nt) !important; box-shadow: 0 10px 22px rgba(80, 40, 56, .26) !important; text-align: left; color: #6d555f; }
+html body .note-card.note-card.note-card[data-k="warn"] { --nt: #fff2cd; --nt2: #ffe194; }
+html body .note-card.note-card.note-card[data-k="del"] { --nt: #fde2df; --nt2: #f7b5af; }
+html body .note-card.note-card.note-card.is-raw { text-align: center; }
+html body .note-card.note-card.note-card.is-warn { padding-top: 46px !important; }   /* 🚨 경광등 자리 */
+/* 글 */
+html body .note-card .note-msg { flex: 0 1 auto; min-height: 0; margin: 0; overflow-y: auto; font-size: 15px; font-weight: 500; line-height: 1.6; color: #6d555f; overflow-wrap: anywhere; }   /* 긴 글 · 📱 가로 = 글만 밀어 봐요 (단추는 늘 보이게) */
+html body .note-card.is-raw .note-msg { font-weight: 700; color: #4a343c; }
+.al-r { display: flex; gap: 12px; }
+.al-r > div { flex: 1; min-width: 0; }
+.al-ic { flex: none; font-size: 28px; line-height: 1; }
+.al-t { font-size: 18.5px; font-weight: 800; line-height: 1.45; color: #4a343c; }
+.al-t b { color: inherit; }
+.al-s { margin-top: 4px; }
+.al-t :is(small, span[style*="font-size"]), .al-s :is(small, span[style*="font-size"]) { font-size: 15px !important; font-weight: 500; color: #6d555f !important; }
+.al-x { margin-top: 14px; text-align: center; }
+/* 그 창만의 기능 칸 */
+.note-body { flex: 0 1 auto; min-height: 0; margin-top: 16px; overflow-y: auto; }
+.note-body:has(~ .note-btns) { scrollbar-gutter: auto; }
+/* 단추 : 보통 = 흰색 · 주인공 (.note-main) = 진한 갈색 */
+html body .note-card .note-btns { flex: none; display: flex; gap: 8px; margin: 20px 0 0; }
+html body .note-card.note-card .note-btns .btn.btn { flex: 1; justify-content: center; min-width: 0; min-height: 48px; margin: 0; padding: 6px 8px; border: 0 !important; border-radius: 12px !important; background: rgba(255, 255, 255, .88) !important; color: #5d424b !important; font-size: 16px; font-weight: 800; line-height: 1.25; white-space: normal; word-break: keep-all; }
+html body .note-card.note-card .note-btns .btn.note-main { background: #6a4552 !important; color: #fff !important; }
+.note-btns .btn:disabled { opacity: .4; cursor: not-allowed; }
