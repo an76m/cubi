@@ -1,11 +1,12 @@
 /* 말랑달콤 다이어리 - js/resident.js
    🪪 말랑달콤 주민센터 (도련 12-09 '주민센터에서 주민증 발급 · 주민증을 만들어야 닉네임도 만들 수 있어요')
-   - 이동 창 🪪 주민센터 → 주민증 창 · 지금은 닉네임만 (사진 · 별 · 공유 수는 인형방을 아바타로 바꾼 뒤)
+   - 이동 창 🪪 주민센터 → 🏛 주민센터 안 (화면 전체 그림 img/resident-room.webp · 📱 -m) 이 뜨자마자 🎫 번호표 기계가 크게 → 주민증 / 민원 단추
+       → 기계가 사라지며 그 창구 전광판 번호가 천천히 두 번 깜박 + 딩 · 동 → 바로 그 절차 (도련 12-29 · 예전 주민증 + 민원 접수 창은 없앴어요 · 주민증 보기 = 👛 지갑)
    - 닉네임 = 말랑달콤 하나뿐인 이름 : 📞 폰 · 🏆 명예의 전당 · 🌈 스티커 공유 · 🎭 인형극 · 🧸 인형 만든 사람 · 👭 광장 이 모두 이 이름
        한글 완성 글자 · 영어 · 숫자 2~10자 · 한 번 정하면 끝 (두 번 묻기) · 겹치지 않아요 (대소문자는 같은 이름)
        서버 = 말랑달콤 서버 /member action nick (member.js mb.setnick) · 출입증(ft)도 새로 받아요 → 📞 폰 바로 사용
        관리센터가 지운 닉네임 (불쾌한 이름) = 서버 gone → 다음에 들어올 때 한 번 '새 닉네임을 정해 주세요' (js/fbase.js → residentGone)
-   - 📮 민원 접수 · 💌 건의하기 (🙈 숨겨 둬요 · 도련 12-11 '민원과 건의가 겹쳐 보여' → 건의 = 💌 우체통만 · hidden 을 지우면 다시 · 우체통 건의함 그대로 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 폰 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
+   - 📮 민원 접수 (건의 = 💌 우체통만 · 도련 12-11 · 도련 12-09 '어디서 신고하던 한곳에서') · 🚨 reportPick · reportSend = 📞 폰 · 👭 광장도 같이 써요 → 관리센터 🚨 신고 탭
    - 🍭 개발자 (도련) = 닉네임 '말랑달콤' (관리센터에서만) → 이름 대신 img/dev-badge.svg
    - 이 기기 기억 = js/drive.js nickGet · nickSet (서버 이름을 따라가요)
    - 📝 주민증 발급 (도련 12-11 '신청서 쓰고 · 사진 찍고 · 수수료 내고 · 발급받는 연출') : 📝 말랑달콤 주민증 발급 신청서 (닉네임 · ✍ 확인란 = '닉네임은 바꿀 수 없어요' 따라 쓰기 · 작성방법 및 유의사항)
@@ -13,7 +14,7 @@
        → 🖨 발급 (이때 서버에 닉네임 · 안 되면 하트 돌려주고 신청서로) → 🪪 주민증 · 🔁 재발급 = 프로필 사진만 (사진 → 수수료 → 발급)
        증명사진 = 이 기기 lsSet('malang_id_photo') (작은 그림 한 장 · 주민증에만) */
 (function () {
-    const RS = { busy: false, suggest: [], min: false };
+    const RS = { busy: false, suggest: [], at: '', no: 0 };   // at = 'tk' 번호표 기계 · 'call' 번호 깜박 · '' 절차 창
     const RP_WHY = ['괴롭혀요', '나쁜 말을 해요', '이상한 닉네임', '남인 척해요', '그 밖에'];   // 🚨 서버 report.js RP_WHY 와 같아요
     const rq = id => document.getElementById(id);
     const esc = htmlEsc;   // 🧰 js/util.js 한 곳
@@ -31,34 +32,60 @@
         if (n.includes(DEV)) return '사용할 수 없는 닉네임이에요';
         return '';
     }
-    function card() {
-        const n = nickNow(), on = typeof fbUsable === 'function' && fbUsable();
-        const ph = lsGet(PHOTO_K, ''), face = ph ? `<div class="rs-face rs-face-ph"><img src="${esc(ph)}" alt="증명사진"></div>` : `<div class="rs-face" aria-hidden="true"><span>🙂</span><small>사진 없음</small></div>`;
-        let body;
-        if (!on) body = `<p class="rs-note">구글로 로그인하면 주민증을 만들 수 있어요</p>`;
-        else if (n) body = `<div class="rs-row"><span class="rs-k">닉네임</span>${nickHTML(n, 'rs-name')}</div><p class="rs-badge">🏡 말랑달콤 주민</p><button type="button" class="btn rs-re" id="rsRe">📷 재발급 (프로필 사진 바꾸기)</button>`;
-        else body = `<p class="rs-note">아직 주민증이 없어요.<br>주민증을 만들면 📞 폰 · 👭 광장 · 🌈 스티커 공유에서 내 닉네임으로 보여요.</p><button type="button" class="btn btn-primary" id="rsApply">📝 주민증 발급 신청</button>`;
-        const desk = on ? `<div class="rs-desk"><button type="button" class="btn" id="rsMinBtn">📮 민원 접수</button><button type="button" class="btn" id="rsFbBtn" hidden>💌 건의하기</button></div>
-            ${RS.min ? `<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 폰에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
-                <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
-                <input id="rsMinNick" maxlength="10" placeholder="상대 닉네임 (꼭 써 주세요)" autocomplete="off">
-                <textarea id="rsMinText" maxlength="300" rows="3" placeholder="어떤 일이 있었는지 적어 주세요"></textarea>
-                <div class="rs-in"><small class="rs-err" id="rsMinErr"></small><button type="button" class="btn btn-primary" id="rsMinGo">보내기</button></div></div>` : ''}` : '';
-        return `<div class="rs-card"><div class="rs-top">🪪 말랑달콤 주민증</div><div class="rs-body">${face}<div class="rs-info">${body}</div></div></div>${desk}`;
+    /* ---------- 🏛 주민센터 안 (도련 12-29) ---------- */
+    const ROOM = { pc: { w: 1920, h: 1080, img: 'img/resident-room.webp?v=7349448a58', led: [[449, 408, 38], [1471, 408, 38]], tk: [960, 740] },
+        ph: { w: 941, h: 1672, img: 'img/resident-room-m.webp?v=c3049f208e', led: [[256, 642, 33], [685, 642, 33]], tk: [470, 1110] } };   // led = 전광판 글자 자리 · tk = 바닥 번호표 기계 (여기서 커지며 나와요)
+    const no3 = n => String(n).padStart(3, '0');
+    const nextNo = () => { let n; do n = 1 + Math.floor(Math.random() * 99); while (n === RS.no); return RS.no = n; };
+    function roomPaint() {                                                     // 그림 = 화면을 꽉 채워요 (넘치는 쪽만 잘려요) · 💻 📲 가로 / 📱 세로
+        const el = rq('rsPop'), ph = UI.tall(), R = ph ? ROOM.ph : ROOM.pc, vw = innerWidth, vh = innerHeight, k = Math.max(vw / R.w, vh / R.h), x = (vw - R.w * k) / 2, y = (vh - R.h * k) / 2, st = rq('rsStage');
+        el.classList.toggle('ph', ph);
+        if (st.dataset.k !== (ph ? 'ph' : 'pc')) {
+            st.dataset.k = ph ? 'ph' : 'pc';
+            st.innerHTML = `<img src="${R.img}" alt="" draggable="false"><svg viewBox="0 0 ${R.w} ${R.h}" data-an="1" aria-hidden="true">${R.led.map((l, i) => `<text class="rs-led" x="${l[0]}" y="${l[1]}" font-size="${l[2]}">${no3([3, 12][i])}</text>`).join('')}</svg>`;
+        }
+        st.style.cssText = `width:${R.w * k}px;height:${R.h * k}px;left:${x}px;top:${y}px`;
+        el.style.setProperty('--tx', x + R.tk[0] * k - vw / 2 + 'px'); el.style.setProperty('--ty', y + R.tk[1] * k - vh / 2 + 'px');
     }
-    function draw() {
+    const tkBtn = (k, y, c, d, n, t) => `<g class="rs-tb" data-go="${k}" tabindex="0" role="button" aria-label="${t}"><rect x="62" y="${y + 7}" width="296" height="84" rx="24" fill="${d}"/><g class="rs-tbf"><rect x="62" y="${y}" width="296" height="84" rx="24" fill="${c}" stroke="${d}" stroke-width="4"/><circle cx="108" cy="${y + 42}" r="23" fill="#fffaf3"/><text x="108" y="${y + 52}" font-size="28" fill="${d}">${n}</text><text x="236" y="${y + 53}" font-size="31" fill="#fffdf8">${t}</text></g></g>`;
+    function draw() {                                                          // 🎫 번호표 기계 (처음 · 절차가 끝나거나 그만두면 다시 여기)
         const el = rq('rsPop'); if (!el) return;
-        el.querySelector('.rs-wrap').innerHTML = card();
-        if (rq('rsMinBtn')) { rq('rsMinBtn').onclick = () => { RS.min = !RS.min; draw(); if (RS.min) rq('rsMinText').focus(); }; rq('rsFbBtn').onclick = () => { closeResident(); openFeedback(); }; }
-        if (rq('rsMinGo')) rq('rsMinGo').onclick = sendMin;
-        document.querySelectorAll('input[name="rsWhy"]').forEach(r => r.onchange = minWhy); if (rq('rsMinNick')) minWhy();
-        if (rq('rsApply')) rq('rsApply').onclick = () => issueForm('');
-        if (rq('rsRe')) rq('rsRe').onclick = () => issuePhoto(true);
+        RS.at = 'tk'; el.classList.remove('doing', 'calling');
+        rq('rsTk').innerHTML = `<svg viewBox="0 0 420 640" data-an="1">
+            <rect x="112" y="430" width="196" height="184" rx="18" fill="#fff1e2" stroke="#b98a7c" stroke-width="5"/><rect x="88" y="600" width="244" height="30" rx="13" fill="#d9c6cd" stroke="#93707d" stroke-width="5"/>
+            <rect x="26" y="14" width="368" height="438" rx="46" fill="#ffd9a8" stroke="#ae8068" stroke-width="5"/>
+            <rect x="62" y="48" width="296" height="104" rx="20" fill="#6f5a66" stroke="#4b3844" stroke-width="4"/><text x="210" y="93" font-size="36" fill="#ffe9c9">번호표</text><text x="210" y="131" font-size="22" fill="#ffd3dc">무슨 일로 오셨어요?</text>
+            ${tkBtn('id', 176, '#ff9fb6', '#cf6f89', 1, nickNow() ? '주민증 재발급' : '주민증 발급')}${tkBtn('min', 284, '#7cc9ae', '#4f9a82', 2, '민원 접수')}
+            <rect x="130" y="398" width="160" height="16" rx="8" fill="#8a6457"/><path d="M146 406H274V508L261 498L248 508L235 498L222 508L210 498L197 508L184 498L171 508L158 498L146 508Z" fill="#fffdf8" stroke="#d8b9a4" stroke-width="4" stroke-linejoin="round"/><text x="210" y="466" font-size="44" fill="#d5798e">7</text>
+            <path transform="translate(210 556) scale(1.7)" d="M0 9C-13 0 -11 -11 -4.5 -11C-1.5 -11 0 -8.5 0 -7C0 -8.5 1.5 -11 4.5 -11C11 -11 13 0 0 9Z" fill="#ffb3c4"/></svg>`;
+        rq('rsTk').querySelectorAll('.rs-tb').forEach(b => { b.onclick = () => call(b.dataset.go); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(b.dataset.go); } }; });
+    }
+    /* 🔔 기계가 사라지며 그 창구 번호가 천천히 두 번 깜박 (첫 번째 딩 · 두 번째 동) → 절차 */
+    function call(go) {
+        if (RS.at !== 'tk') return;
+        if (!(typeof fbUsable === 'function' && fbUsable())) { showMsg(go === 'id' ? '구글로 로그인하면 주민증을 만들 수 있어요' : '구글로 로그인하면 민원을 접수할 수 있어요'); return; }
+        const el = rq('rsPop'), t = el.querySelectorAll('.rs-led')[go === 'id' ? 0 : 1]; RS.at = 'call';
+        el.classList.add('calling'); t.textContent = no3(nextNo()); t.classList.remove('on'); void t.getBoundingClientRect(); t.classList.add('on');
+        sndTone(880, 1, 'sine', .22); setTimeout(() => { if (RS.at === 'call' && !el.hidden) sndTone(698, 1.2, 'sine', .22); }, 850);
+        setTimeout(() => {
+            t.classList.remove('on'); if (RS.at !== 'call' || el.hidden) return;
+            if (go === 'min') minForm(); else if (nickNow()) issuePhoto(true); else issueForm('');
+        }, 1750);
+    }
+    function minForm() {
+        wrap(`<div class="rs-min"><b>📮 민원 접수</b><small>불편한 일이 있었나요? 말랑달콤이 확인해 볼게요.<br>편지 · 스티커 공유 · 광장 · 폰에서는 그 자리 🚨 신고로도 할 수 있어요.</small>
+            <div class="rs-whys">${RP_WHY.map((w, i) => `<label><input type="radio" name="rsWhy" value="${w}" ${i ? '' : 'checked'}>${w}</label>`).join('')}</div>
+            <input id="rsMinNick" maxlength="10" placeholder="상대 닉네임 (꼭 써 주세요)" autocomplete="off">
+            <textarea id="rsMinText" maxlength="300" rows="3" placeholder="어떤 일이 있었는지 적어 주세요"></textarea>
+            <small class="rs-err" id="rsMinErr"></small></div>
+            <div class="is-btns"><button type="button" class="btn" id="isBack">← 주민센터</button><button type="button" class="btn btn-primary" id="rsMinGo">보내기</button></div>`);
+        rq('isBack').onclick = draw; rq('rsMinGo').onclick = sendMin;
+        document.querySelectorAll('input[name="rsWhy"]').forEach(r => r.onchange = minWhy); minWhy();
     }
     /* ---------- 📝 주민증 발급 (도련 12-11) ---------- */
     const PHOTO_K = 'malang_id_photo', DATE_K = 'malang_id_date', CQ = '닉네임은 바꿀 수 없어요';
     const ISS = { nick: '', photo: '', tid: '' };
-    const wrap = h => { const w = rq('rsPop').querySelector('.rs-wrap'); w.innerHTML = h; return w; };
+    const wrap = h => { const el = rq('rsPop'), w = el.querySelector('.rs-wrap'); RS.at = ''; el.classList.add('doing'); w.innerHTML = h; return w; };   // 절차 창 (번호표 기계는 숨겨요)
     function issueForm(nick, err) {
         ISS.nick = nick || ISS.nick || '';
         const w = wrap(`<div class="is-paper"><h3>말랑달콤 주민증 발급 신청서</h3>
@@ -211,7 +238,7 @@
         if (!rq('rsMinGo')) return;
         rq('rsMinGo').disabled = false;
         if (e) { rq('rsMinErr').textContent = e; return; }
-        RS.min = false; draw(); showMsg('📮 민원을 받았어요.<br>말랑달콤이 꼭 확인해 볼게요 ♡');
+        draw(); showMsg('📮 민원을 받았어요.<br>말랑달콤이 꼭 확인해 볼게요 ♡');
     }
     /* 🚨 까닭 고르기 (📞 폰 · 👭 광장 공용) → 까닭 또는 null */
     function reportPick(who) {
@@ -229,13 +256,13 @@
         if (typeof closeModal === 'function') try { closeModal('moveModal'); } catch (e) {}
         let el = rq('rsPop');
         if (!el) {
-            el = document.createElement('div'); el.id = 'rsPop'; el.className = 'rs-pop';
-            el.innerHTML = `<div class="rs-box"><div class="rs-head"><b>🏛 말랑달콤 주민센터</b><button type="button" class="rs-x" aria-label="닫기">✕</button></div><div class="rs-wrap"></div></div>`;
-            el.onclick = e => { if (e.target === el) closeResident(); };
+            el = document.createElement('div'); el.id = 'rsPop'; el.className = 'rs-pop rs-room';
+            el.innerHTML = `<div class="rs-stage" id="rsStage"></div><div class="rs-tk" id="rsTk"></div><div class="rs-box"><div class="rs-wrap"></div></div><button type="button" class="rs-x" aria-label="나가기">✕</button>`;
             el.querySelector('.rs-x').onclick = closeResident;
             document.body.appendChild(el);
+            window.addEventListener('resize', () => { if (!el.hidden) roomPaint(); });
         }
-        RS.suggest = []; RS.min = false; draw(); el.hidden = false;
+        RS.suggest = []; el.hidden = false; roomPaint(); draw();
         if (typeof fbStart === 'function' && !(typeof FB !== 'undefined' && FB.on)) fbStart();   // 아직 연결 전이면 서버 이름을 받아 와요
     }
     function closeResident() { const el = rq('rsPop'); if (el) el.hidden = true; }
@@ -243,7 +270,7 @@
     async function residentGone() {
         if (await showAsk('🪪 닉네임이 말랑달콤 규칙에 맞지 않아 지워졌어요.<br>주민센터에서 새 닉네임을 정해 주세요.', '🏛 주민센터 가기', '나중에')) openResident();
     }
-    window.addEventListener('fbauth', () => { const el = rq('rsPop'); if (el && !el.hidden && !RS.busy) draw(); });
+    window.addEventListener('fbauth', () => { const el = rq('rsPop'); if (el && !el.hidden && RS.at === 'tk') draw(); });   // 이름을 받아 오면 단추 글자만 (쓰던 신청서는 그대로)
     /* 🪪 주민증 확인 (도련 12-11 '다른 다꾸러를 만나는 곳은 주민증 필요') : 외출 ▾ 점선 아래 = 🌈 스티커 공유 · 👭 모임터 · 🎉 이벤트 광장
          있으면 = 카드를 '삑!' 찍는 짧은 연출 → 들어가요 · 없으면 = 주민만 들어갈 수 있어요 + 🪪 주민센터로 가기 (발급하면 바로 거기로) */
     const GATE = { after: null, busy: false, ok: {} };   // ok = 방금 확인한 곳 (걸어서 가는 동안 · 도착해서 다시 누를 때 또 '삑' 하지 않게 · 2분)
