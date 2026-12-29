@@ -26,7 +26,8 @@
         async function sgbApi(op, body, need) {
             let tok = '';
             if (need || sgbGoogle()) { try { tok = await sgbTok(); } catch (e) { if (need) throw Object.assign(new Error('login'), { code: 'login' }); } }
-            const go = t => srvFetch(sgbUrl().replace(/\/$/, '') + '/' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, t ? { tok: t } : {})) });
+            /* ⚠ content-type 을 적지 않아요 = 적으면 브라우저가 '물어봐도 되나요 (OPTIONS)' 를 먼저 보내서 요청이 2번이 돼요 (도련 12-30) */
+            const go = t => srvFetch(sgbUrl().replace(/\/$/, '') + '/' + op, { method: 'POST', body: JSON.stringify(Object.assign({}, body, t ? { tok: t } : {})) });
             let r; try { r = await go(tok); } catch (e) { throw Object.assign(new Error(srvErrText(e)), { code: 'srv', msg: srvErrText(e) }); }   // ☁ 다시 시도해도 안 됨
             if (r.status === 401 && tok && !(sgbLocal() && window.SGB_TOK_TEST)) { try { tok = await sgbTok(true); r = await go(tok); } catch (e) {} }
             const j = await r.json().catch(() => null);
@@ -46,7 +47,7 @@
         }
         function openStickerShare() {
             sgbBuild(); sgbq('sgbWin').hidden = false; document.body.classList.add('sgb-on');
-            SGB.items = []; SGB.next = 0; SGB.mine = null; SGB.one = {}; sgbTab('all'); sgbEarn();
+            SGB.items = []; SGB.next = 0; SGB.mine = null; SGB.one = {}; sgbTab('all'); sgbPaidGo();
         }
         function sgbClose(back) { const w = sgbq('sgbWin'); if (w) w.hidden = true; document.body.classList.remove('sgb-on'); if (back && window.deskMoveOpen) deskMoveOpen(); }
         function sgbTab(t) {
@@ -60,7 +61,7 @@
         async function sgbMore() {
             if (SGB.busy) return; SGB.busy = true;
             if (!SGB.items.length) sgbSay('⏳ 불러오는 중…');
-            try { const r = await sgbApi('list', SGB.next ? { before: SGB.next } : {}); SGB.items = SGB.items.concat(r.items || []); SGB.next = r.next || 0; }
+            try { const r = await sgbApi('list', SGB.next ? { before: SGB.next } : { earn: 1 }); if (r.earn) sgbEarnIn(r.earn); SGB.items = SGB.items.concat(r.items || []); SGB.next = r.next || 0; }
             catch (e) { console.warn('🌈 목록', e); if (!SGB.items.length) { SGB.busy = false; sgbSay(sgbErr(e) + '<br><button type="button" class="btn" data-a="retry">다시</button>'); return; } }
             SGB.busy = false; if (SGB.tab === 'all' && !SGB.view) sgbPaint();
         }
@@ -91,13 +92,13 @@
         const SGB_PG = [[13, 58, 15, -8], [31, 33, 11, 8], [36, 74, 12, -4], [66, 40, 17, 6], [84, 68, 13, -7], [60, 80, 10, 4]];   // 📔 붙이면 이런 느낌 = 자리 · 크기 · 기울기
         function sgbDraw() {
             const it = sgbIt(SGB.view); if (!it) { sgbBack(); return; }
-            const o = SGB.one[it.id] || {}, pv = o.pv || {}, S = Array.isArray(pv.s) ? pv.s.filter(imgOk) : [], id = sgbEsc(it.id), hp = +it.hp || 0, bg = `style="background:${sgbBg(it.id)}"`, d = new Date(+it.at || Date.now()), n = +it.n || 1;
-            const kind = (pv.k && window.BK_KINDS && BK_KINDS[pv.k]) || '', big = SGB.pic >= 0 && S[SGB.pic] ? S[SGB.pic] : pv.big || it.th, many = S.length > 1;
+            const o = SGB.one[it.id] || {}, pv = o.pv || {}, S = Array.isArray(pv.s) ? (pv.s.length ? pv.s : [it.th]).filter(imgOk) : [], id = sgbEsc(it.id), hp = +it.hp || 0, bg = `style="background:${sgbBg(it.id)}"`, d = new Date(+it.at || Date.now()), n = +it.n || 1;
+            const kind = (pv.k && window.BK_KINDS && BK_KINDS[pv.k]) || '', many = S.length > 1, big = SGB.pic >= 0 && S[SGB.pic] ? sgbImg(S[SGB.pic]) : many ? sgbSheet(S) : sgbImg(it.th);
             const act = it.mine ? `<p class="sgb-own">내가 올린 스티커예요</p><button type="button" class="sgb-off" data-a="del" data-id="${id}">공유에서 내리기</button>`   // 🙅 내 것 = 내리기만 (도련 12-30)
                 : !sgbGoogle() ? '<p class="sgb-own">🔐 구글로 로그인하면 받을 수 있어요</p>'
                 : `<button type="button" class="sgb-buy" data-a="get" data-id="${id}">${hp ? SGB_H + hp + ' 하트로 받기' : '무료로 받기'}</button>`
                     + (it.star ? '<p class="sgb-own">⭐ 작가에게 별을 보냈어요</p>' : it.got ? `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 작가에게 별 주기</button>` : '');
-            sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-det"><div><span class="sgb-pic sgb-big" ${bg}>${sgbImg(big)}</span>${many ? `<div class="sgb-strip"><button type="button" data-a="pic" data-p="-1" class="${SGB.pic < 0 ? 'on' : ''}" ${bg} aria-label="전체 보기">${sgbImg(it.th)}</button>${S.map((u, i) => `<button type="button" data-a="pic" data-p="${i}" class="${SGB.pic === i ? 'on' : ''}" ${bg} aria-label="${i + 1}번 스티커">${sgbImg(u)}</button>`).join('')}</div>` : ''}</div>
+            sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-det"><div><span class="sgb-pic sgb-big" ${bg}>${big}</span>${many ? `<div class="sgb-strip"><button type="button" data-a="pic" data-p="-1" class="${SGB.pic < 0 ? 'on' : ''}" ${bg} aria-label="전체 보기">${sgbImg(it.th)}</button>${S.map((u, i) => `<button type="button" data-a="pic" data-p="${i}" class="${SGB.pic === i ? 'on' : ''}" ${bg} aria-label="${i + 1}번 스티커">${sgbImg(u)}</button>`).join('')}</div>` : ''}</div>
                 <div class="sgb-inf"><h2>${sgbEsc(it.nm)}</h2>${sgbPrice(it)}
                     <dl><div><dt>들어 있는 것</dt><dd>${n}개</dd></div>${kind ? `<div><dt>종류</dt><dd>${sgbEsc(kind)}</dd></div>` : ''}<div><dt>올린 날</dt><dd>${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}</dd></div><div><dt>작가</dt><dd>${sgbEsc(it.by || '닉네임 없음')}</dd></div></dl>
                     ${act}${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${id}">이 스티커 신고하기</button>`}</div></div>
@@ -146,7 +147,7 @@
             sgbSay('⏳ 불러오는 중…');
             let r; try { r = await sgbApi('mine', {}, true); } catch (e) { sgbSay(sgbErr(e)); return; }
             if (SGB.tab !== 'mine') return;
-            const L = SGB.mine = r.items || [], G = r.log || [];
+            const L = SGB.mine = r.items || [], G = r.log || []; if (L.length) sgbUpSet();
             const top = L.length ? `<div class="sgb-mhd"><h2>내가 올린 스티커 ${L.length}개</h2><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>
                 <div class="sgb-list"><div class="sgb-row hdr"><span></span><span>스티커</span><span>하트</span><span>받아 간 수</span><span>별</span><span></span></div>${L.map(it => `<div class="sgb-row${it.hid ? ' hid' : ''}"><span class="sgb-pic" style="background:${sgbBg(it.id)}">${sgbImg(it.th)}</span><div class="sgb-rnm"><b>${sgbEsc(it.nm)}</b><small>${it.hid ? '🙈 신고가 모여 숨겨졌어요<br>' : ''}끝나는 날 ${dayTime(it.till)}</small></div>
                         <div class="sgb-rv">${sgbPrice(it)}<span>${+it.dl || 0}번</span><span class="sgb-stars">⭐ ${+it.stars || 0}</span></div><button type="button" class="sgb-del" data-a="del" data-id="${sgbEsc(it.id)}">내리기</button></div>`).join('')}</div>`
@@ -178,25 +179,30 @@
             try {
                 const pack = await ishPack('sticker', r.items, a.by), { th, pv } = await sgbPv(r.items[0]); g.set(40);
                 await sgbApi('up', { nm: a.name, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack, pv, hp: a.hp || 0, wk: a.wk }, true); g.close();
-                SGB.items = []; SGB.next = 0; showMsg('🌈 올렸어요!<br><small>🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
+                SGB.items = []; SGB.next = 0; sgbUpSet(); showMsg('🌈 올렸어요!<br><small>🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
             } catch (er) { g.close(); console.warn('🌈 올리기', er); showMsg(sgbErr(er)); }
             function say(t) { const b = sgbq('sgbBody').querySelector('.sgb-up'); if (b) { b.disabled = true; b.textContent = t; } }
         }
-        /* 🖼 올릴 때 미리보기 (시안 140) → { th : 목록 썸네일 320px, pv : { k 종류, big : 640px, s : 낱장 240px · 24장까지 } } · 같은 그림은 한 번 · 진짜 그림은 묶음 안에만 (받아야 열려요)
+        /* 🖼 올릴 때 미리보기 (시안 140 · 서버 용량을 아껴 작게 · 도련 12-30) → { th : 목록 썸네일 (여러 장 = 256px · 한 장 = 320px), pv : { k 종류, s : 낱장 200px · 24장까지 · 한 장짜리는 비워요 (th 로 보여요) } }
+           · 상세페이지 큰 그림은 저장하지 않아요 = 낱장을 같은 자리에 놓아서 그려요 (sgbSheet) · 같은 그림은 한 번 · 진짜 그림은 묶음 안에만 (받아야 열려요)
            전체 그림 = 낱장을 흩어 놓은 모습 (4 ~ 6장 = 시안 자리 · 그 밖 = 줄 맞춰) */
         const SGB_LAY = { 1: [[50, 50, 80, 0]], 2: [[31, 36, 52, -7], [69, 65, 52, 6]], 3: [[30, 30, 46, -7], [71, 36, 44, 7], [48, 73, 46, -3]], 4: [[29, 29, 44, -8], [71, 31, 42, 7], [30, 71, 42, 6], [71, 71, 44, -6]],
             5: [[30, 31, 46, -6], [74, 26, 36, 10], [23, 73, 36, -8], [54, 71, 34, 5], [82, 66, 30, -6]], 6: [[28, 27, 38, -8], [69, 26, 36, 8], [19, 64, 30, 6], [50, 57, 30, -4], [81, 60, 30, 6], [50, 85, 25, 0]] };
+        const sgbPos = n => { const g = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / g); return SGB_LAY[n] || Array.from({ length: n }, (_, i) => [(i % g + .5) * 92 / g + 4, (Math.floor(i / g) + .5) * 92 / g + 4 + (g - rows) * 46 / g, 82 / g, 0]); };   // 낱장 자리 [가운데 x · y · 크기 · 기울기] (%)
+        const sgbSheet = S => { const P = sgbPos(S.length); return `<span class="sgb-lay">${S.map((u, i) => `<span style="left:${P[i][0] - P[i][2] / 2}%;top:${P[i][1] - P[i][2] / 2}%;width:${P[i][2]}%;rotate:${P[i][3]}deg">${sgbImg(u)}</span>`).join('')}</span>`; };
         async function sgbPv(it) {
             const L = []; for (const u of [...new Set(it.imgs)].slice(0, 24)) { const im = new Image(); im.src = u; try { await im.decode(); L.push(im); } catch (e) { console.warn('🌈 미리보기', e); } }
             if (!L.length) throw new Error('미리보기 그림이 없어요');
             const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-            const put = (x, im, cx, cy, s, r) => { const w0 = im.naturalWidth || 200, h0 = im.naturalHeight || 200, k = s / Math.max(w0, h0); x.save(); x.translate(cx, cy); x.rotate(r * Math.PI / 180); x.drawImage(im, -w0 * k / 2, -h0 * k / 2, w0 * k, h0 * k); x.restore(); };
-            const out = (c, max) => { for (const q of [.85, .7, .5, .3]) { const u = c.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) break; if (u.length <= max) return u; }   // 사파리 = webp 로 못 구워요 → png 를 줄여 가며
-                for (let k = c; ; ) { const u = k.toDataURL('image/png'); if (u.length <= max || k.width < 40) return u; const n = mk(k.width * .8, k.height * .8); n.getContext('2d').drawImage(k, 0, 0, n.width, n.height); k = n; } };
-            const g = Math.ceil(Math.sqrt(L.length)), rows = Math.ceil(L.length / g), P = SGB_LAY[L.length] || L.map((_, i) => [(i % g + .5) * 92 / g + 4, (Math.floor(i / g) + .5) * 92 / g + 4 + (g - rows) * 46 / g, 82 / g, 0]);
-            const sheet = z => { const c = mk(z, z), x = c.getContext('2d'); L.forEach((im, i) => put(x, im, P[i][0] * z / 100, P[i][1] * z / 100, P[i][2] * z / 100, P[i][3])); return c; };
-            const one = im => { const w0 = im.naturalWidth || 200, h0 = im.naturalHeight || 200, k = Math.min(1, 240 / Math.max(w0, h0)), c = mk(w0 * k, h0 * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return out(c, 32000); };
-            return { th: out(sheet(320), 78000), pv: { k: it.k, big: out(sheet(640), 190000), s: L.map(one) } };
+            const wh = im => [im.naturalWidth || 200, im.naturalHeight || 200];
+            const put = (x, im, cx, cy, s, r) => { const [w0, h0] = wh(im), k = s / Math.max(w0, h0); x.save(); x.translate(cx, cy); x.rotate(r * Math.PI / 180); x.imageSmoothingQuality = 'high'; x.drawImage(im, -w0 * k / 2, -h0 * k / 2, w0 * k, h0 * k); x.restore(); };
+            const out = async (c, max) => { for (let k = c; ; ) { const u = await imgWebp(k, .72); if (u.length <= max || Math.max(k.width, k.height) < 40) return u;   // 크면 = 넘친 만큼 한 번에 줄여서 다시
+                const f = Math.min(.85, Math.sqrt(max / u.length) * .92), n = mk(k.width * f, k.height * f), x = n.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(k, 0, 0, n.width, n.height); k = n; } };
+            const P = sgbPos(L.length), z = L.length > 1 ? 256 : 320, c = mk(z, z), x = c.getContext('2d');
+            L.forEach((im, i) => put(x, im, P[i][0] * z / 100, P[i][1] * z / 100, P[i][2] * z / 100, P[i][3]));
+            const one = im => { const [w0, h0] = wh(im), k = Math.min(1, 200 / Math.max(w0, h0)), c = mk(w0 * k, h0 * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return out(c, 16000); };
+            const s = []; if (L.length > 1) for (const im of L) s.push(await one(im));
+            return { th: await out(c, 40000), pv: { k: it.k, s } };
         }
         async function sgbDel(id) {
             if (!await showAsk('🗑 이 스티커를 내릴까요?<br>그림과 별, 모든 정보가 서버에서 영구 삭제돼요. 되살릴 수 없어요.<br>이미 받은 사람의 스티커는 그대로예요.', '내리기', '취소')) return;
@@ -213,14 +219,21 @@
             else if (a === 'get') sgbGet(id, b); else if (a === 'star') sgbStar(id, b); else if (a === 'rep') sgbRep(id);
             else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id); else if (a === 'logdel') sgbLogDel(id); else if (a === 'logall') sgbLogDel('all');
         }
-        /* 💗 올린 스티커로 받은 하트 가져오기 (도련 12-23) : 구글 로그인이 되면 한 번 · 🌈 창을 열 때마다 · 서버는 가져가면 0 */
-        let sgbEarnOn = false;
-        async function sgbEarn() {
-            sgbPaidGo();
-            if (sgbEarnOn || !sgbGoogle() || !window.heartAdd) return; sgbEarnOn = true;
-            try { const r = await sgbApi('earn', {}, true), n = Math.max(0, Math.floor(+(r && r.n) || 0)); if (n) heartAdd(n, true, '🌈 스티커 공유 하트'); } catch (e) { console.warn('🌈 💗 받은 하트', e); } finally { sgbEarnOn = false; }
+        /* 💗 올린 스티커로 받은 하트 (도련 12-23 · 12-30 '서버 요청 수 줄이기' = 따로 묻지 않아요) : 🌈 둘러보기 목록 (list earn) · 앱을 켤 때 '들어왔어요' (js/presence.js here sh = 올린 적 있는 사람만) 의 답에 같이 와요
+             서버는 가져가면 0 → 먼저 이 기기에 적어 두고 (꺼져도 안 잃어버려요) 지갑이 열리면 넣어요 · 올린 적 있음 = 설정 diary_share_up (다른 기기도) */
+        const EARN_LS = 'malang_share_earn', sgbUpOnce = () => typeof prefGet === 'function' && !!prefGet('diary_share_up', 'malang_share_up');
+        function sgbUpSet() { if (!sgbUpOnce() && typeof prefSet === 'function') prefSet('diary_share_up', 'malang_share_up', 1); }
+        const earnMe = () => String((window.memberMe && memberMe()) || '');
+        function sgbEarnIn(n) { n = Math.max(0, Math.floor(+n || 0)); if (!n) return; let o = {}; try { o = JSON.parse(localStorage.getItem(EARN_LS)) || {}; } catch (e) {} const me = earnMe(); lsSet(EARN_LS, me === o.me ? { me, n: (+o.n || 0) + n } : { me, n }); sgbEarnPut(); }
+        async function sgbEarnPut() {
+            let o = null; try { o = JSON.parse(localStorage.getItem(EARN_LS)); } catch (e) {} if (!o || !o.n) return;
+            if (!sgbGoogle() || !window.heartAdd || (o.me && earnMe() && o.me !== earnMe())) return;   // 다른 계정 것 = 그 계정으로 켤 때
+            const r = await heartStatus(); if (!r.ok) { setTimeout(sgbEarnPut, 3000); return; }
+            try { if (JSON.stringify(o) !== localStorage.getItem(EARN_LS)) return sgbEarnPut(); localStorage.removeItem(EARN_LS); } catch (e) {}
+            heartAdd(+o.n, true, '🌈 스티커 공유 하트');
         }
-        { const t0 = setInterval(() => { if (!sgbGoogle()) return; clearInterval(t0); setTimeout(sgbEarn, 4000); }, 3000); }
+        { const t0 = setInterval(() => { if (!sgbGoogle()) return; clearInterval(t0); setTimeout(() => { sgbEarnPut(); if (sgbPaid().length) sgbPaidGo(); }, 4000); }, 3000); }   // 켤 때 = 서버에 안 물어요 (밀린 것이 있을 때만)
+        window.sgbUpOnce = sgbUpOnce; window.sgbEarnIn = sgbEarnIn;
         window.openStickerShare = openStickerShare; window.closeStickerShare = () => sgbClose();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

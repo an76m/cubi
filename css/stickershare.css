@@ -23,6 +23,8 @@
 /* 🛍 상세페이지 */
 .sgb-det { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 .sgb-big { border-radius: 24px; padding: 5%; }
+.sgb-lay { position: relative; display: block; width: 100%; aspect-ratio: 1; }   /* 🖼 큰 그림 = 낱장을 놓아서 (서버에 큰 그림을 안 둬요) */
+.sgb-lay > span { position: absolute; aspect-ratio: 1; }
 .sgb-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .sgb-strip button { width: 66px; height: 66px; padding: 5px; border-radius: 13px; border: 2.5px solid transparent; cursor: pointer; }
 .sgb-strip .on { border-color: #ee7fa2; }

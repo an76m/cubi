@@ -184,4 +184,5 @@
     const imgBake = (c, o) => imgBakeInfo(c, o).url;
     IMGS.fit = imgFit; IMGS.quant = quant; IMGS.webp = hasWebp; IMGS.webpLoad = webpLoad; IMGS.loss = lossOf;
     window.IMGS = IMGS; window.imgBake = imgBake; window.imgBakeInfo = imgBakeInfo; window.imgBakeBest = imgBakeBest;
+    window.imgWebp = async (c, q) => { await webpLoad(); return webpUrl(c, q, 4) || c.toDataURL('image/png'); };   // 🖼 미리보기 같은 작은 그림 = 품질을 정해서 (사파리도 WebP)
 })();

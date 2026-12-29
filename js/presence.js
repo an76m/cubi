@@ -3,7 +3,7 @@
    - 서버 = 말랑달콤 서버 /member (도구/말랑달콤서버/member.js · 도련 12-09 '회원목록도 옮겨줘' · 예전 '말랑달콤 사람들' 앱스크립트와 같은 모양) · 주소 MEMBER_API_URL (비어 있으면 아무것도 안 보내요)
    - 신호는 딱 세 가지 (사람이 많아도 서버가 바쁘지 않게)
        ① 로그인해서 다이어리가 열리면 '들어왔어요' → on
-       ② 창 · 탭 · 앱을 닫으면 '나가요' → off
+       ② '나가요' 는 따로 안 보내요 (도련 12-30 요청 줄이기) = 켜져 있는 동안 이어 둔 연결 (js/drive.js liveOn) 이 끊긴 걸로 관리센터가 알아요
        ③ 열어 둔 동안 3시간마다 '아직 있어요' (3시간이 넘도록 신호가 없으면 서버가 off 로 봐요)
      다른 탭 · 앱으로 잠깐 다녀오는 건 신호를 보내지 않아요
    - 보내는 건 구글 로그인 확인용 정보와 기기 종류(PC · 휴대폰 · 태블릿)뿐 (이메일 · 일기 내용은 보내지 않아요)
@@ -42,12 +42,13 @@
             try { await ensureToken(); } catch (e) { pr.last = Date.now() - PR_EVERY + 30000; return; }          // 못 닿으면 30초 뒤 다시 (3시간을 기다리면 선물을 늦게 받아요)
             const fb = !!(window.fbHereBegin && fbHereBegin());                // 🔥 파이어스토어 출입증도 같이 받기 (도련 11-25 · 앱스크립트 요청 2번 → 1번 · js/fbase.js fbFromHere)
             try {
-                const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, fb ? { fb: 1 } : {})) });
+                const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, fb ? { fb: 1 } : {}, window.sgbUpOnce && sgbUpOnce() ? { sh: 1 } : {})) });
                 const j = await res.json();
                 if (fb) fbFromHere(j);
                 if (!(j && j.ok)) pr.last = Date.now() - PR_EVERY + 30000;
                 if (j && j.ok && typeof wlSetMine === 'function') wlSetMine(j.walls);          // 🖼️ 내가 받은 배경화면 (js/wall.js)
                 if (j && j.ok && j.me) pr.me = String(j.me);
+                if (j && j.ok && j.earn && window.sgbEarnIn) sgbEarnIn(j.earn);                 // 💗 스티커 공유로 받은 하트 (js/stickershare.js)
                 if (j && j.ok && j.code) { pr.code = String(j.code); try { localStorage.setItem('malang_code', pr.code); } catch (e) {} }   // 🛍️ 문구점 주문에 저금 코드를 같이 적으려고 (shop/shop.js)
                 if (j && j.ok && j.gift) prGift(j.gift);
             } catch (e) { pr.last = Date.now() - PR_EVERY + 30000; if (fb) fbFromHere(null); }
@@ -76,15 +77,8 @@
         document.addEventListener('visibilitychange', () => { if (!prBell() && !document.hidden && Date.now() - pr.gLast >= 10000) prGiftAsk(); });   // 다이어리로 돌아오면 바로
         window.addEventListener('focus', () => { if (!prBell() && Date.now() - pr.gLast >= 10000) prGiftAsk(); });
         window.addEventListener('online', () => { if (!pr.me) prHere(); else prGiftAsk(); });                                       // 인터넷이 다시 연결되면 바로
-        function prBye() {
-            if (!prOk() || !pr.last || !drive.token) return;
-            pr.last = 0;
-            try { navigator.sendBeacon(MEMBER_API_URL, JSON.stringify({ action: 'bye', token: drive.token })); } catch (e) {}
-        }
         const prFirst = setInterval(() => {                                                 // ① 로그인되면 곧바로
             if (typeof drive !== 'undefined' && drive.ready && drive.guest) { clearInterval(prFirst); if (typeof wlSetMine === 'function') wlSetMine([]); return; }   // 게스트는 선물 없음
             if (prOk()) { clearInterval(prFirst); if (!pr.last) prHere(); }
         }, 1000);
         setInterval(() => { if (Date.now() - pr.last >= PR_EVERY) prHere(); }, 15000);      // ③ 그 뒤로 3시간마다
-        window.addEventListener('pagehide', prBye);                                         // ② 닫을 때
-        window.addEventListener('pageshow', e => { if (e.persisted) prHere(); });            // 닫았던 페이지가 그대로 되살아나면 다시 on

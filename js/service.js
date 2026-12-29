@@ -116,7 +116,7 @@
             if (NT.busy || (!force && Date.now() - NT.at < NOTICE_RECHECK_MS)) return;
             NT.busy = true;
             try { NT.cur = await noticeFetch(); NT.at = Date.now(); } finally { NT.busy = false; }
-            noticePaint(); evPaint(); evLiveCheck(true);
+            noticePaint(); evPaint();
         }
         /* =====================================================================
            🎉 이벤트 광장 입구 (도련 11-06) : notice.json 에 "ev" 칸을 넣으면 ☕ 카페 · 🚪 이동 창에 '🎉 이벤트 광장' 칸이 생겨요
@@ -134,11 +134,11 @@
         }
         const evTime = t => tzText(t, { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });   // 🕘 시계 한 곳 (js/util.js)
         /* 🎉 지금 열린 이벤트 (도련 11-06 · 집 PC 서버를 켜면 바로) : 평소 광장 서버 알림판 GET /event → { on, url, name, max, n }
-           - 묻는 때 : 앱을 켤 때 한 번 · ☕ 카페 · 🚪 이동 창을 열 때 (1분에 한 번까지 · 무료 한도를 아껴요)
+           - 묻는 때 : 🚪 외출 창을 열 때만 (5분에 한 번까지 · 이 칸이 거기에만 있어요 · 앱을 켤 때는 안 물어요 · 도련 12-30 요청 줄이기)
            - 켜져 있으면 notice.json 'ev' 보다 먼저 · 끄면 (2분 안에) 칸이 사라져요 */
         let evLiveAt = 0;
         async function evLiveCheck(force) {
-            if (!force && Date.now() - evLiveAt < 60000) return;
+            if (!force && Date.now() - evLiveAt < 300000) return;
             evLiveAt = Date.now();
             const base = window.WORLD_BASE ? WORLD_BASE() : ''; if (!base) return;
             try {

@@ -40,19 +40,8 @@
         const wlImg = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
         const wlImg2 = (id, w) => `https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;     // 첫 주소가 안 될 때
 
-        async function wlLoad() {
-            const open = () => ktShown(document.getElementById('wlBody'));       // 🔁 배경화면 창이 열려 있으면 받을 때까지 다시
-            try {
-                const j = await keepTrying(async () => {
-                    const res = await fetch(MEMBER_API_URL + '?action=walls', { credentials: 'omit' });
-                    const j = await res.json();
-                    if (!j || !j.ok || !Array.isArray(j.items)) throw new Error('server');
-                    return j;
-                }, { alive: open, onTry: n => { const b = document.getElementById('wlBody'); if (b && !(wl.items && wl.items.length)) b.innerHTML = `<div class="wl-wait">${WL_PHONE}<p>${KT_MSG(n)}</p></div>`; } });
-                wl.items = j.items; wl.at = Date.now();
-                lsSet(WL_LOCAL, j.items);
-            } catch (e) { if (!(wl.items && wl.items.length)) wl.items = null; wl.at = 0; }   // 못 받으면 지난번 목록은 그대로
-        }
+        /* 배경화면은 지금 안 써요 (서버도 늘 빈 목록 · 도련 12-09) → 서버에 안 물어요 (도련 12-30 요청 줄이기 · 다시 쓰게 되면 MEMBER_API_URL ?action=walls 를 여기서) */
+        async function wlLoad() { wl.items = []; wl.at = Date.now(); }
         /* 카페를 열 때 · 배경화면을 열 때 : 받아 둔 지 1분이 넘었으면 새로 받기 (받는 중이면 그걸 기다려요) */
         function wlPrefetch() {
             if (wl.loading) return wl.loading;
