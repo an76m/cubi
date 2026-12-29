@@ -96,14 +96,14 @@
             const act = it.mine ? `<p class="sgb-own">내가 올린 스티커예요</p><button type="button" class="sgb-off" data-a="del" data-id="${id}">공유에서 내리기</button>`   // 🙅 내 것 = 내리기만 (도련 12-30)
                 : !sgbGoogle() ? '<p class="sgb-own">🔐 구글로 로그인하면 받을 수 있어요</p>'
                 : `<button type="button" class="sgb-buy" data-a="get" data-id="${id}">${hp ? SGB_H + hp + ' 하트로 받기' : '무료로 받기'}</button>`
-                    + (it.star ? '<p class="sgb-own">⭐ 만든 사람에게 별을 보냈어요</p>' : it.got ? `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 만든 사람에게 별 주기</button>` : '');
+                    + (it.star ? '<p class="sgb-own">⭐ 작가에게 별을 보냈어요</p>' : it.got ? `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 작가에게 별 주기</button>` : '');
             sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-det"><div><span class="sgb-pic sgb-big" ${bg}>${sgbImg(big)}</span>${many ? `<div class="sgb-strip"><button type="button" data-a="pic" data-p="-1" class="${SGB.pic < 0 ? 'on' : ''}" ${bg} aria-label="전체 보기">${sgbImg(it.th)}</button>${S.map((u, i) => `<button type="button" data-a="pic" data-p="${i}" class="${SGB.pic === i ? 'on' : ''}" ${bg} aria-label="${i + 1}번 스티커">${sgbImg(u)}</button>`).join('')}</div>` : ''}</div>
                 <div class="sgb-inf"><h2>${sgbEsc(it.nm)}</h2>${sgbPrice(it)}
                     <dl><div><dt>들어 있는 것</dt><dd>${n}개</dd></div>${kind ? `<div><dt>종류</dt><dd>${sgbEsc(kind)}</dd></div>` : ''}<div><dt>올린 날</dt><dd>${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}</dd></div><div><dt>작가</dt><dd>${sgbEsc(it.by || '닉네임 없음')}</dd></div></dl>
                     ${act}${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${id}">이 스티커 신고하기</button>`}</div></div>
                 ${many ? `<section><h3>들어 있는 스티커</h3><div class="sgb-all">${S.map(u => `<span ${bg}>${sgbImg(u)}</span>`).join('')}</div></section>` : ''}
                 ${S.length ? `<section><h3>다이어리에 붙이면 이런 느낌</h3><div class="sgb-page"><p>오늘의 기록</p>${S.slice(0, 6).map((u, i) => { const q = SGB_PG[S.length === 1 ? 3 : i]; return `<span style="left:${q[0] - q[2] / 2}%;top:${q[1] - q[2] * 1.05}%;width:${q[2]}%;rotate:${q[3]}deg">${sgbImg(u)}</span>`; }).join('')}</div></section>` : ''}
-                ${it.mine ? '' : `<section><h3>받기 전에 알아 두세요</h3><ul><li>받은 스티커는 스티커 서랍에 들어가고, 쓰면 없어져요.</li><li>몇 번이고 받을 수 있어요. 받을 때마다 새 스티커가 생기${hp ? '고 하트가 들어요' : '어요'}.</li>${hp ? '<li>낸 하트는 만든 사람에게 가고, 돌려받을 수 없어요.</li>' : ''}</ul></section>`}
+                ${it.mine ? '' : `<section><h3>받기 전에 알아 두세요</h3><ul><li>받은 스티커는 스티커 서랍에 들어가고, 쓰면 없어져요.</li><li>몇 번이고 받을 수 있어요. 받을 때마다 새 스티커가 생기${hp ? '고 하트가 들어요' : '어요'}.</li>${hp ? '<li>낸 하트는 작가에게 가고, 돌려받을 수 없어요.</li>' : ''}</ul></section>`}
                 ${o.more && o.more.length ? `<section><h3>${o.same ? (it.by ? sgbEsc(it.by) + '님의 다른 스티커' : '이 사람의 다른 스티커') : '이런 스티커도 있어요'}</h3><div class="sgb-shop">${o.more.map(sgbCard).join('')}</div></section>` : ''}</div>`;
         }
         async function sgbGet(id, b) {
@@ -111,7 +111,7 @@
             /* 💗 하트 스티커 (도련 12-23) : 먼저 모자란지만 보고 (계산기) → 서랍에 다 넣은 뒤에 하트를 빼요 → 서버에 알려 올린 사람 앞으로 · 🛍 같은 것도 살 때마다 새 1개 + 하트 (도련 12-30) */
             const it0 = sgbIt(id); if (it0 && it0.mine) return;                  // 🙅 내가 올린 것 (서버도 막아요)
             const hp = it0 ? Math.max(0, Math.min(10, +it0.hp || 0)) : 0, hnm = '🌈 ' + String((it0 && it0.nm) || '스티커').slice(0, 20);
-            if (hp && window.heartAsk && !await heartAsk(hp, 'share:' + hnm)) return;
+            if (hp && window.heartAsk && !await heartAsk(hp, hnm)) return;
             b.disabled = true; b.textContent = '⏳ 받는 중…';
             const g = gaugeWait('📥 스티커를 받고 있어요');                   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); if (e.code === 'gone') sgbGone(id); if (SGB.tab === 'all') sgbPaint(); showMsg(sgbErr(e)); return; }
