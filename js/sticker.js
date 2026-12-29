@@ -184,6 +184,12 @@ function stkSnap(sn, t) {
 }
 
 /* ---------- 📄 붙이기 (S-1) ---------- */
+/* ✅ 완성한 페이지에 놓았어요 = 붙이지 않고 알림 → [확인] 하면 back() 으로 바로 제자리에 (도련 12-29 '스티커가 없어졌다고 착각할 수 있어' · 🏷️ 씰 · 🧩 조각 · 📄 모조지 같이) → 막혔으면 true */
+function stkDoneBack(back) {
+    if (!spKeep() || !window.pgDoneNow || !pgDoneNow()) return false;
+    Promise.resolve(elLockSay()).then(back);
+    return true;
+}
 function stkStick(o) {
     const pg = spPage(); if (!pg) return null;
     const P = pageK(pg); let cx = o.cx, cy = o.cy;

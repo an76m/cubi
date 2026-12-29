@@ -496,6 +496,11 @@
         /* 놓은 자리에 붙이기 : 화면에 보이던 크기 · 기울기 그대로 페이지에 붙어요 */
         function pelStick() {
             const S = pelS, st = S.st, a = S.a;
+            if (stkDoneBack(() => {                                              // ✅ 완성한 페이지 = 확인하면 종이의 제자리로 (js/sticker.js)
+                if (!S.on || !S.items.some(o => o.st === st)) return;
+                if (S.gone) { S.gone = 0; S.back = performance.now(); }
+                st.state = 'on'; st.snap = null; pelLayout();
+            })) { st.state = 'done'; return; }
             const el = stkStick({ src: S.src, cx: st.cx, cy: st.cy, w: (a.w - a.m * 2) * st.s, h: (a.h - a.m * 2) * st.s, deg: stkDeg(st.rot), clamp: true, orig: true,   // 📄 붙이기 = 스티커 엔진 (js/sticker.js)
                 mark: el => { if (S.ts) el.dataset.ts = 1; },
                 own: S.own ? el => stkUse(S.own.id, S.items.findIndex(o => o.st === st), el) : null });   // 🎒 그 칸은 영원히 사라져요

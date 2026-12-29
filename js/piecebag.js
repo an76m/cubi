@@ -387,6 +387,11 @@
         function pcbStick(st) {
             const S = pcbS, a = S.assets[st.k], s = st.sGoal != null ? st.sGoal : st.s;
             S.pieces = S.pieces.filter(p => p !== st); S.used.add(st.k);
+            const used = S.used;
+            if (stkDoneBack(() => {                                              // ✅ 완성한 페이지 = 확인하면 집었던 자리로 (js/sticker.js)
+                if (!S.on || S.used !== used) return;
+                used.delete(st.k); st.liner = true; st.sGoal = null; S.pieces.push(st); pcbPutBack(st, true);
+            })) return;
             const el = stkStick({ src: a.src, cx: st.cx, cy: st.cy, w: (a.w - a.m * 2) * s, h: (a.h - a.m * 2) * s, deg: stkDeg(st.rot, .5), clamp: true, orig: true,   // 📄 붙이기 = 스티커 엔진 (js/sticker.js)
                 own: S.own ? el => stkUse(S.own.id, S.own.slots ? S.own.slots[st.k] : st.k, el) : null });   // 🎒 그 조각은 영원히 사라져요
             if (!el) { pcbEnd(); return; }

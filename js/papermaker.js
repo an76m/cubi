@@ -337,7 +337,10 @@
                         if (cx + hw > r.left && cx - hw < r.right && cy + hh > r.top && cy - hh < r.bottom) { cx = Math.min(r.right - 12, Math.max(r.left + 12, cx)); cy = Math.min(r.bottom - 12, Math.max(r.top + 12, cy)); }
                     }
                     if (away) { S.gone = 0; S.back = pmNow(); }
-                    if (r && (away || !pmInSheet([cx, cy])) && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) { st.cx = cx; st.cy = cy; st.rot = rot; st.s = S.SC; pmStick(st); return; }
+                    if (r && (away || !pmInSheet([cx, cy])) && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) { 
+                        if (stkDoneBack(() => { if (S.on && S.pieces.includes(st)) back(); })) return;   // ✅ 완성한 페이지 = 확인하면 종이의 제자리로 (js/sticker.js)
+                        st.cx = cx; st.cy = cy; st.rot = rot; st.s = S.SC; pmStick(st); return;
+                    }
                     back('페이지 위에 놓아야 붙어요 · 종이에 다시 붙여 뒀어요');
                 } });
             return seal;
