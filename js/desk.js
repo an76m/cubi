@@ -1380,16 +1380,16 @@
         }
         /* 📐 책상 크기 (도련 11-19 · 아이패드에서 양옆 소품이 잘렸어요) : 소품 = 화면 안에 다 들어오게 (contain · 좁은 화면은 조금 작게) · 방 그림 = 화면 꽉 (cover)
            소품 자리는 늘 1920×1080 그림 기준으로 저장 → PC 에서 넓게 놓으면 패드에선 좁혀 보이고 · 패드에서 놓으면 PC 에선 넓게 · 크기는 가로세로 같은 비율
-           방 그림은 책상 뒤쪽 선(DESK_EDGE.back)을 기준으로 키워요 → 책상 위 소품은 책상 위에 · 벽 소품은 벽에 그대로
+           방 그림은 책상 맨 아래 끝을 화면 맨 아래에 맞춰요 (도련 12-29 '화면 밑에서부터') → 아이패드도 벽 · 책상 · 앞판 비율이 컴퓨터와 같아요 (예전 = 뒤쪽 선 기준으로 키워 앞판이 밀려나고 벽만 넓었어요)
+             소품 무대는 책상 뒤쪽 선(DESK_EDGE.back)이 방 그림의 뒤쪽 선과 만나게 같이 올려요 → 책상 위 소품은 책상 위에 · 벽 소품은 벽에 (화면이 옆으로 긴 컴퓨터 창은 위가 안 잘리게 그대로)
            세운 아이패드처럼 아주 좁으면 너무 작아지지 않게 DESK_MIN 까지만 줄이고 · 나머지는 deskKeepIn 이 화면 안쪽으로 당겨 보여 줘요 */
         const DESK_MIN = .62;
         function deskFit() {
             const st = document.getElementById('deskStage'); if (!st) return;
             const W = innerWidth, H = innerHeight, cv = Math.max(W / DESK_W, H / DESK_H), s = Math.max(Math.min(W / DESK_W, H / DESK_H), cv * DESK_MIN);
-            const tx = (W - DESK_W * s) / 2, ty = H - DESK_H * s;
-            const x0 = -tx / s, y0 = -ty / s, x1 = (W - tx) / s, y1 = (H - ty) / s, ox = DESK_W / 2, oy = DESK_EDGE.back;
-            const k = Math.max(1, (ox - x0) / ox, (x1 - ox) / (DESK_W - ox), (oy - y0) / oy, (y1 - oy) / (DESK_H - oy));
-            DK.s = s; DK.bs = s * k; st.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; st.style.setProperty('--dk-inv', (1 / s).toFixed(3));
+            const tx = (W - DESK_W * s) / 2, ox = DESK_W / 2, oy = DESK_EDGE.back, ty = Math.max(0, H - (DESK_H - oy) * cv - oy * s);
+            const x0 = -tx / s, y0 = -ty / s, x1 = (W - tx) / s, y1 = (H - ty) / s, k = cv / s;
+            DK.s = s; DK.ty = ty; DK.bs = cv; st.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; st.style.setProperty('--dk-inv', (1 / s).toFixed(3));
             st.style.setProperty('--dk-bgk', k.toFixed(4)); st.style.setProperty('--dk-bgo', `${ox}px ${oy}px`);
             deskKeepIn(x0, y0, x1, y1);
             deskTipPlace();
@@ -1535,7 +1535,7 @@
             const tip = document.getElementById('deskTip'), el = DK.sel; if (!tip || !el) return;
             if (DK.drag) dkSelPaint();                                            // 끄는 동안 '○○ 안 / 위'도 따라 바뀌어요
             const L = parseFloat(el.style.left), T = parseFloat(el.style.top), k = 1 / DK.s, th = (tip.offsetHeight + 14) * k;
-            const st = document.getElementById('deskStage'), top0 = st ? -(innerHeight - DESK_H * DK.s) / DK.s : 0;   // 화면에 보이는 맨 위 (그림 px)
+            const st = document.getElementById('deskStage'), top0 = st ? -DK.ty / DK.s : 0;   // 화면에 보이는 맨 위 (그림 px)
             const below = T - th < top0 + 8;
             tip.classList.toggle('below', below);
             tip.style.left = Math.max(170 * k, Math.min(DESK_W - 170 * k, L + el.offsetWidth / 2)) + 'px'; tip.style.top = (below ? T + el.offsetHeight : T) + 'px';
