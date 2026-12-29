@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - sw.js (서비스 워커 · 도련 11-08 : 앱을 열 때만 새 버전 · 쓰는 동안엔 아무것도 안 바꿔요)
    ▶ 앱을 열 때 (첫 화면 열기 = navigate 요청 하나만 살펴봐요)
-     1) version.txt (사이트 맨 위 · 숫자 한 줄 · 예 20261009-1238) 를 늘 새로 물어봐요 (몇십 바이트)
+     1) version.txt (사이트 맨 위 · 숫자 한 줄 · 예 20261212162630) 를 늘 새로 물어봐요 (몇십 바이트)
      2) 기기 보관함(코드 보관함 = 'malang-code-<버전>')이 그 버전과 같으면 → 깃허브에 묻지 않고 보관함에서 바로 열어요 (코드 126개를 다시 묻지 않아요)
         다르거나 없으면 → 깃허브에서 새 첫 화면을 받아 열고 · 조금 뒤 뒤에서 새 보관함을 만들어요 (다 받은 뒤에만 바꾸고 · 하나라도 못 받으면 안 바꿔요)
      3) 확인은 version.txt 하나뿐 (도련 12-12 · 예전 '첫 화면 한 번 더 확인' 안전망은 뺐어요 : 버전 · 지문은 도련 PC 올리기 bat 이 늘 같이 찍어서 버전만 보면 돼요)
@@ -63,7 +63,7 @@ async function readyVersion() {                                  // 다 받은 �
     for (const k of await codeCaches()) { const c = await caches.open(k); if (await c.match(OK_KEY)) { const v = k.slice(CODE.length); if (!best || newer(v, best)) best = v; } }
     return best;
 }
-function newer(a, b) { const p = s => s.split('-').map(n => parseInt(n, 10) || 0); const [a1, a2] = p(a), [b1, b2] = p(b); return a1 !== b1 ? a1 > b1 : a2 > b2; }
+function newer(a, b) { return (+a || 0) > (+b || 0); }
 async function cachedIndex(v) { const c = await caches.open(CODE + v); return c.match(INDEX_KEY); }
 const isApp = u => { const url = new URL(u); return url.origin === self.location.origin && (url.href.split(/[?#]/)[0] === BASE || url.href.split(/[?#]/)[0] === INDEX_KEY); };
 

@@ -727,11 +727,10 @@
            - 밑에 = 지금 인형돌 (이 단계 조각만 빼고) · 부품 = DOLL_PARTS (추천 색 · 스타일 = 예전 pickPart 그대로) */
         const hardSlots = st => st.id === 'hair' ? ['back', 'hair'] : [st.slot];
         function hardPanel(st) {
-            const mine = DR.doll.layers.filter(L => hardSlots(st).includes(L.slot)), old = mine.filter(L => L.kind !== 'vec').length;
+            const mine = DR.doll.layers.filter(L => hardSlots(st).includes(L.slot));
             return grp('🔥 직접 그리기', `<p class="dr-note">벡터 편집기에서 그려요 (선택 · 점 수정 · 점 찍기 · 곡선 · 타원 · 사각 · 대칭 · 밑그림 → 벡터). 지금 인형돌이 밑에 깔려요.</p>
                 <div class="chips"><button type="button" class="chip on" data-dhard="open">✏️ 벡터 편집기 열기</button></div>`)
-                + grp(`이 단계 조각 (${mine.length})`, mine.length ? `<div class="dr-layers">${mine.slice().reverse().map(L => `<div class="dr-layer${L.hidden ? ' off' : ''}"><span class="dr-lname"><i style="background:${L.nf ? L.stroke : L.fill}"></i>${htmlEsc(L.name || '조각')}</span></div>`).join('')}</div>`
-                    + (old ? `<p class="dr-note">예전 방식 조각 ${old}개는 그대로 보이지만 편집기에서는 고칠 수 없어요.</p>` : '') : '<p class="dr-note">아직 그린 조각이 없어요.</p>');
+                + grp(`이 단계 조각 (${mine.length})`, mine.length ? `<div class="dr-layers">${mine.slice().reverse().map(L => `<div class="dr-layer${L.hidden ? ' off' : ''}"><span class="dr-lname"><i style="background:${L.nf ? L.stroke : L.fill}"></i>${htmlEsc(L.name || '조각')}</span></div>`).join('')}</div>` : '<p class="dr-note">아직 그린 조각이 없어요.</p>');
         }
         function hardStyle(p, c) {                                                // 부품 추천 스타일 (바탕 칸 굵기) · 칠한 조각 = 진한 테두리 · 선 = 그 색 · 붓 = 선 없는 연한 조각
             const K = DOLL_ART_K, r = v => Math.round(v / K * 10) / 10;
@@ -752,7 +751,7 @@
         function hardOpen() {
             const st = DOLL_STEPS[DR.step], slots = hardSlots(st), D = DR.doll, K = DOLL_ART_K, X0 = DOLL_ART_X, XF = dollShapeXf(D);
             const M = slot => (XF && XF.slot[slot]) || [1, 1, 0, 0], inv = m => [1 / m[0], 1 / m[1], -m[2] / m[0], -m[3] / m[1]], R = v => Math.round(v * 10) / 10;
-            let edit = D.layers.filter(L => L.kind === 'vec' && slots.includes(L.slot));
+            let edit = D.layers.filter(L => slots.includes(L.slot));
             const w = wipTake('L:' + st.id), wi = w && Array.isArray(w.data) ? w.data.filter(it => it && Array.isArray(it.nodes)) : null;
             DR.wipK = 'L:' + st.id;
             const toB = L => { const m = M(L.slot), tx = L.tx || 0, ty = L.ty || 0, f = (x, y) => [R(m[0] * ((x + tx - X0) / K) + m[2]), R(m[1] * ((y + ty) / K) + m[3])];

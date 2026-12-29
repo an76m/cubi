@@ -218,7 +218,7 @@
                     }).then(L => Promise.all(L.map(([id, from]) => dyyFile(id, from)))).catch(e => console.warn('📔 다이어리 되살리기', e))
                         .finally(() => { dyyBusy = false; dyyPaint(); dyyFit(); if (window.dyRender) dyRender(); if (window.dkDeskBooks) dkDeskBooks(); });
                 }
-            } else if (dyyOnline() && !dyyBusy) {                                // 다이어리.json 이 아직 없는 권 (예전에 받은 권도)
+            } else if (dyyOnline() && !dyyBusy) {                                // 다이어리.json 이 아직 없는 권 (받다가 끊긴 권)
                 const L = dyyIds().filter(id => !(dyyLine(id) || {}).f && !dyyIsGift(id));   // 🎁 첫 선물 권은 꾸밀 때 폴더가 생겨요
                 if (L.length) { dyyBusy = true; (async () => { for (const id of L) await dyyFile(id, (dyyLine(id) || {}).from || 'basic'); })().finally(() => { dyyBusy = false; }); }
             }

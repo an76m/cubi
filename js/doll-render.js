@@ -189,37 +189,17 @@
                 .map(q => ({ k: q.k, c: dollColor(q.c, '#ffffff'), x: xy(q.x, [-60, 360]), y: xy(q.y, [-60, 530]), s: dollNum(q.s, [0.3, 4], 1), r: Math.round(dollNum(q.r, [-180, 180], 0)) }));
             out.layers = [];
             (Array.isArray(d.layers) ? d.layers : []).slice(0, DOLL_MAX_LAYERS).forEach(L => {
-                if (L && L.kind === 'vec' && Array.isArray(L.nodes)) {               // ✒ 베지어 벡터 조각 (dollcraft_vector_studio 모양 · 도련 12-12)
-                    const r = (v, a, b) => Math.round(dollNum(v, [a, b], 0) * 10) / 10;
-                    const nodes = L.nodes.slice(0, DOLL_MAX_PTS).filter(n => n && typeof n === 'object').map(n => {
-                        const x = r(n.x, -60, 360), y = r(n.y, -60, 530);
-                        return { x, y, inX: n.inX == null ? x : r(n.inX, -200, 500), inY: n.inY == null ? y : r(n.inY, -200, 700), outX: n.outX == null ? x : r(n.outX, -200, 500), outY: n.outY == null ? y : r(n.outY, -200, 700), smooth: !!n.smooth };
-                    });
-                    if (nodes.length < 2) return;
-                    out.layers.push({ slot: DOLL_SLOTS.includes(L.slot) ? L.slot : 'cloth', kind: 'vec', nodes, closed: !!L.closed,
-                        fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'), nf: !!L.nf, ns: !!L.ns,
-                        w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0, 1], 1), tx: r(L.tx, -300, 300), ty: r(L.ty, -470, 470),
-                        name: dollText(L.name, 12), hidden: !!L.hidden, lock: !!L.lock });   // 🔒 lock = 잠금 (dollcraft locked · 못 옮겨요)
-                    return;
-                }
-                if (!L || typeof L !== 'object' || !Array.isArray(L.pts)) return;
-                const kind = ['poly', 'line', 'brush'].includes(L.kind) ? L.kind : null;
-                if (!kind) return;
-                const pts = [];
-                L.pts.slice(0, DOLL_MAX_PTS).forEach(p => {
-                    if (!Array.isArray(p) || p.length < 2) return;
-                    const q = [dollNum(p[0], [-60, 360], 0), dollNum(p[1], [-60, 530], 0)].map(n => Math.round(n * 10) / 10);
-                    if (p.length >= 4 && kind !== 'brush') q.push(Math.round(dollNum(p[2], [-60, 360], 0) * 10) / 10, Math.round(dollNum(p[3], [-60, 530], 0) * 10) / 10);
-                    pts.push(q);
+                if (!L || !Array.isArray(L.nodes)) return;                            // ✒ 베지어 벡터 조각 (dollcraft_vector_studio 모양 · 도련 12-12)
+                const r = (v, a, b) => Math.round(dollNum(v, [a, b], 0) * 10) / 10;
+                const nodes = L.nodes.slice(0, DOLL_MAX_PTS).filter(n => n && typeof n === 'object').map(n => {
+                    const x = r(n.x, -60, 360), y = r(n.y, -60, 530);
+                    return { x, y, inX: n.inX == null ? x : r(n.inX, -200, 500), inY: n.inY == null ? y : r(n.inY, -200, 700), outX: n.outX == null ? x : r(n.outX, -200, 500), outY: n.outY == null ? y : r(n.outY, -200, 700), smooth: !!n.smooth };
                 });
-                if (pts.length < (kind === 'poly' ? 3 : 1)) return;
-                out.layers.push({
-                    slot: DOLL_SLOTS.includes(L.slot) ? L.slot : 'cloth', kind, pts,
-                    fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'),
-                    w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0.05, 1], 1),
-                    pat: DOLL_PATS.includes(L.pat) ? L.pat : 'none', patColor: dollColor(L.patColor, '#ffffff'),
-                    name: dollText(L.name, 12), hidden: !!L.hidden, lock: !!L.lock, nf: !!L.nf, ns: !!L.ns   // 🎨 nf = 채우기 없음 · ns = 선 없음 (도련 12-12 벡터 스타일)
-                });
+                if (nodes.length < 2) return;
+                out.layers.push({ slot: DOLL_SLOTS.includes(L.slot) ? L.slot : 'cloth', kind: 'vec', nodes, closed: !!L.closed,
+                    fill: dollColor(L.fill, '#ffffff'), stroke: dollColor(L.stroke, '#5a3d3d'), nf: !!L.nf, ns: !!L.ns,
+                    w: dollNum(L.w, [0.5, 40], 2), op: dollNum(L.op, [0, 1], 1), tx: r(L.tx, -300, 300), ty: r(L.ty, -470, 470),
+                    name: dollText(L.name, 12), hidden: !!L.hidden, lock: !!L.lock });   // 🔒 lock = 잠금 (dollcraft locked · 못 옮겨요)
             });
             const mo = d.motion && typeof d.motion === 'object' ? d.motion : {};
             const mT = Math.round(dollNum(mo.T, [0.5, 10], 2.4) * 10) / 10, mk = [];
@@ -245,7 +225,7 @@
         }
 
         function dollCounts(d) {
-            return { pieces: d.layers.length, pts: d.layers.reduce((s, L) => s + (L.nodes || L.pts).length, 0), paint: d.paint.length + d.hairPaint.length + d.patch.length };
+            return { pieces: d.layers.length, pts: d.layers.reduce((s, L) => s + L.nodes.length, 0), paint: d.paint.length + d.hairPaint.length + d.patch.length };
         }
         function dollTimeText(ms) {
             const m = Math.round(ms / 60000);
@@ -782,13 +762,6 @@
         }
 
         /* ---------- 직접 그린 조각 (어려움 버전) ---------- */
-        function dollLayerPath(pts, closed) {
-            let d = `M${pts[0][0]} ${pts[0][1]}`;
-            const seg = p => p.length >= 4 ? ` Q${p[2]} ${p[3]} ${p[0]} ${p[1]}` : ` L${p[0]} ${p[1]}`;
-            for (let i = 1; i < pts.length; i++) d += seg(pts[i]);
-            if (closed) d += (pts[0].length >= 4 ? seg(pts[0]) : '') + 'Z';
-            return d;
-        }
         /* ✒ 베지어 노드 (dollcraft_vector_studio.html 그대로 · 노드 = { x, y, inX, inY, outX, outY, smooth } · 인형돌 칸 300 × 470 · 가운데 150) */
         function dollNodesD(nodes, closed = true) {
             if (!nodes || nodes.length === 0) return '';
@@ -797,20 +770,9 @@
             if (closed && nodes.length > 1) { const p = nodes[nodes.length - 1], c = nodes[0]; d += ` C ${p.outX.toFixed(1)} ${p.outY.toFixed(1)}, ${c.inX.toFixed(1)} ${c.inY.toFixed(1)}, ${c.x.toFixed(1)} ${c.y.toFixed(1)} Z`; }
             return d;
         }
-        function dollLayerSVG(L, i, pfx, defs) {
+        function dollLayerSVG(L, i) {
             if (L.hidden) return '';
-            if (L.kind === 'vec') return `<g data-li="${i}" transform="translate(${L.tx || 0} ${L.ty || 0})" opacity="${L.op ?? 1}"><path d="${dollNodesD(L.nodes, L.closed)}" fill="${L.nf ? 'none' : L.fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-            const op = L.op < 1 ? ` opacity="${L.op}"` : '';
-            if (L.kind === 'brush') {
-                const pts = L.pts.map(p => p[0] + ',' + p[1]).join(' ');
-                return L.pts.length === 1
-                    ? `<circle data-li="${i}" cx="${L.pts[0][0]}" cy="${L.pts[0][1]}" r="${L.w / 2}" fill="${L.stroke}"${op}/>`
-                    : `<polyline data-li="${i}" points="${pts}" fill="none" stroke="${L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"${op}/>`;
-            }
-            if (L.kind === 'line') return `<path data-li="${i}" d="${dollLayerPath(L.pts, false)}" fill="none" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"${op}/>`;
-            let fill = L.fill;
-            if (L.pat !== 'none') { const id = `${pfx}-lp${i}`; defs.push(dollPatternDef(id, { color: L.fill, pat: L.pat, patColor: L.patColor, patSize: 1 })); fill = `url(#${id})`; }
-            return `<path data-li="${i}" d="${dollLayerPath(L.pts, true)}" fill="${L.nf ? 'none' : fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linejoin="round"${op}${L.nf ? ' pointer-events="visibleStroke"' : ''}/>`;
+            return `<g data-li="${i}" transform="translate(${L.tx || 0} ${L.ty || 0})" opacity="${L.op ?? 1}"><path d="${dollNodesD(L.nodes, L.closed)}" fill="${L.nf ? 'none' : L.fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
         }
 
         const DOLL_BGS = pfx => ({
@@ -838,7 +800,7 @@
                 `<filter id="${pfx}-blush" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>`,
                 `<linearGradient id="${pfx}-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3040" stop-opacity=".16"/><stop offset=".22" stop-color="#5a3040" stop-opacity="0"/><stop offset=".78" stop-color="#5a3040" stop-opacity="0"/><stop offset="1" stop-color="#5a3040" stop-opacity=".16"/></linearGradient>`);
             const upto = opts.upto == null ? D.layers.length : opts.upto;
-            const layers = slot => `<g class="dl-slot" data-slot="${slot}">${D.layers.map((L, i) => (i < upto && L.slot === slot) ? dollLayerSVG(L, i, pfx, defs) : '').join('')}</g>`;
+            const layers = slot => `<g class="dl-slot" data-slot="${slot}">${D.layers.map((L, i) => (i < upto && L.slot === slot) ? dollLayerSVG(L, i) : '').join('')}</g>`;
             const A = s => s ? `<g transform="translate(${DOLL_ART_X.toFixed(2)} 0) scale(${DOLL_ART_K.toFixed(5)})">${s}</g>` : '';
             const dress = D.dress !== 'none', tucked = !['hoodie', 'cardigan'].includes(D.top);
             const top = !dress && D.top !== 'none' ? P.topWear() : '';

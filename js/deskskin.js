@@ -66,7 +66,7 @@
             if (DS.edit) { const t = DS.edit.own.find(x => x.u === it.u); if (t) t.c = c; }
         }
         let dsBusy = false;
-        async function dsFilesFill() {                                            // 파일이 아직 없는 것 → 종류 폴더에 (드라이브를 읽은 뒤 · 예전에 받은 것도)
+        async function dsFilesFill() {                                            // 파일이 아직 없는 것 → 종류 폴더에 (드라이브를 읽은 뒤 · 받다가 끊긴 것)
             const s = dsRead(); if (!s || s.part || !dsOnline()) return;
             for (const it of s.own.filter(x => !x.c && !x.g)) await dsFile(it, 'basic');   // 🎁 선물은 목록 한 줄만 (파일 없음)
         }
