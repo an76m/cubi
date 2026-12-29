@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/stickershare.js
    🌈 스티커 공유 (장소 → 🌈 스티커 공유 · 도련 11-29) : 내가 만든 스티커를 올리고 · 다른 사람이 올린 스티커를 썸네일로 보고 받아요
    - 서버 = Cloudflare (도구/말랑달콤서버 share.js · Workers + Durable Objects · 카드 등록 없이) · 주소 SGB_URL
-   - 묶음 = 📤 공유 파일과 같은 공용 포장 (js/itemshare.js ishStickerItems · ishPack · ishReceive) → 받으면 그 사람의 새 1개 · 같은 묶음은 한 번만
+   - 묶음 = 📤 공유 파일과 같은 공용 포장 (js/itemshare.js ishStickerItems · ishPack · ishReceive) → 받을 때마다 그 사람의 새 1개 (몇 번이고 · 그때마다 💗 하트 · 기본상품점과 같게 · 도련 12-30)
    - 🔍 둘러보기 = 누구나 · 최신부터 30개씩 (썸네일 · 이름 · 만든 사람 · 장 수) · 📥 받기 = 구글 로그인만 (도련 11-29) · 내가 올린 것도 받아요 (다 쓴 칸 채우기 · 같은 묶음은 한 번)
    - ⭐ 별 주기 (도련 11-29 '기분 안 나쁘게 반응') = 구글 로그인 + 받은 사람만 · 한 번 · 내 것엔 없어요 · 별 수는 📤 내 공유에서 올린 사람만 봐요
    - 📤 내 공유 = 올리기 (✂️ 내가 만든 스티커만 · 한 장씩 · 이름 · 닉네임 = js/sharebox.js shxAsk) · 내 것 목록 + ⭐ 받은 별 · 내리기 (🔍 둘러보기의 내 카드에도 [내리기])
@@ -69,8 +69,8 @@
             const act = !sgbGoogle() ? '<span class="sgb-lock">🔐 구글 로그인하면 받을 수 있어요</span>'
                 : it.mine ? (it.got ? '<span class="sgb-done">✓ 받았어요</span>' : get) + `<button type="button" class="sgb-del" data-a="del" data-id="${id}">내리기</button>`   // 내 것 = 받기 (별 없음) + 내리기
                 : !it.got ? get
-                : it.star ? '<span class="sgb-done">⭐ 별 줬어요</span>'
-                : `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 별 주기</button>`;
+                : it.star ? get + '<span class="sgb-done sgb-st">⭐ 별 줬어요</span>'
+                : get + `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 별 주기</button>`;
             return `<div class="sgb-card" data-id="${sgbEsc(it.id)}"><div class="sgb-th"><img src="${sgbEsc(it.th)}" alt="" loading="lazy" draggable="false"></div>
                 <b class="sgb-nm">${sgbEsc(it.nm)}</b><small>${it.mine ? '📤 내 스티커 · ' : it.by ? 'by ' + sgbEsc(it.by) + ' · ' : ''}${+it.n || 1}개 · ${hp ? '💗 ' + hp : '무료'}</small>
                 <div class="sgb-act">${act}</div>${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${sgbEsc(it.id)}" title="신고">🚩</button>`}</div>`;
@@ -83,17 +83,26 @@
         const sgbIt = id => SGB.items.find(x => x.id === id);
         async function sgbGet(id, b) {
             if (!sgbGoogle()) { showMsg('🔐 구글로 로그인했을 때 받을 수 있어요.'); return; }
-            /* 💗 하트 스티커 (도련 12-23) : 먼저 모자란지만 보고 (계산기) → 서랍에 다 넣은 뒤에 하트를 빼요 → 서버에 알려 올린 사람 앞으로 · 내 것 · 이미 받은 묶음 = 안 빼요 */
-            const it0 = sgbIt(id), hp = it0 && !it0.mine && !it0.got ? Math.max(0, Math.min(10, +it0.hp || 0)) : 0, hnm = '🌈 ' + String((it0 && it0.nm) || '스티커').slice(0, 20);
+            /* 💗 하트 스티커 (도련 12-23) : 먼저 모자란지만 보고 (계산기) → 서랍에 다 넣은 뒤에 하트를 빼요 → 서버에 알려 올린 사람 앞으로 · 내 것 · 안 빼요 · 🛍 같은 것도 살 때마다 새 1개 + 하트 (도련 12-30) */
+            const it0 = sgbIt(id), hp = it0 && !it0.mine ? Math.max(0, Math.min(10, +it0.hp || 0)) : 0, hnm = '🌈 ' + String((it0 && it0.nm) || '스티커').slice(0, 20);
             if (hp && window.heartAsk && !await heartAsk(hp, 'share:' + hnm)) return;
             b.disabled = true; b.textContent = '⏳ 받는 중…';
             const g = gaugeWait('📥 스티커를 받고 있어요');                   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
-            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); b.disabled = false; b.textContent = '📥 받기'; showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
-            g.close(); const n = await ishReceive(pack, true);   // 넣는 동안은 ishReceive 의 게이지
-            if (hp && n > 0 && window.heartSpend) { const r = await heartSpend(hp, 'share:' + hnm); if (r && r.ok) sgbApi('paid', { id }, true).catch(e => console.warn('🌈 💗 알리기', e)); }
+            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); b.disabled = false; b.textContent = '📥 받기' + (hp ? ' · 💗 ' + hp : ''); showMsg(sgbErr(e)); if (e.code === 'gone') { SGB.items = SGB.items.filter(x => x.id !== id); sgbPaint(); } return; }
+            g.close(); const n = await ishReceive(pack, true, !!it0 && !it0.mine);   // 넣는 동안은 ishReceive 의 게이지
+            if (hp && n > 0 && window.heartSpend) { const r = await heartSpend(hp, 'share:' + hnm); if (r && r.ok) { sgbPaidSet(sgbPaid().concat([{ id, buy: ishRid() }])); sgbPaidGo(); } }
             const it = sgbIt(id);
             if (it && n) it.got = 1;                                            // 받았거나 (n > 0) · 이미 받은 묶음 (-1)
             sgbPaint();
+        }
+        /* 💗 올린 사람 앞으로 하트 알리기 = 구매 번호(buy)마다 하나 · 못 보냈으면 (인터넷이 끊김) 기억해 뒀다가 다음에 다시 (서버는 같은 번호를 한 번만 쌓아요 · 도련 12-30) */
+        const sgbPaid = () => { const v = typeof prefGet === 'function' ? prefGet('diary_share_paid', 'malang_share_paid') : null; return Array.isArray(v) ? v : []; };
+        const sgbPaidSet = L => { if (typeof prefSet === 'function') prefSet('diary_share_paid', 'malang_share_paid', L.slice(-500)); };
+        let sgbPaidOn = false;
+        async function sgbPaidGo() {
+            if (sgbPaidOn || !sgbGoogle()) return; sgbPaidOn = true;
+            try { let p; while ((p = sgbPaid()[0])) { try { await sgbApi('paid', p, true); } catch (e) { if (e.code !== 'gone') throw e; } sgbPaidSet(sgbPaid().filter(x => x.buy !== p.buy)); } }   // gone = 내려간 스티커
+            catch (e) { console.warn('🌈 💗 알리기 (다음에 다시)', e); } finally { sgbPaidOn = false; }
         }
         async function sgbStar(id, b) {
             b.disabled = true;
@@ -166,6 +175,7 @@
         /* 💗 올린 스티커로 받은 하트 가져오기 (도련 12-23) : 구글 로그인이 되면 한 번 · 🌈 창을 열 때마다 · 서버는 가져가면 0 */
         let sgbEarnOn = false;
         async function sgbEarn() {
+            sgbPaidGo();
             if (sgbEarnOn || !sgbGoogle() || !window.heartAdd) return; sgbEarnOn = true;
             try { const r = await sgbApi('earn', {}, true), n = Math.max(0, Math.floor(+(r && r.n) || 0)); if (n) heartAdd(n, true, '🌈 스티커 공유 하트'); } catch (e) { console.warn('🌈 💗 받은 하트', e); } finally { sgbEarnOn = false; }
         }

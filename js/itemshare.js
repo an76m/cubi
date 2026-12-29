@@ -6,7 +6,7 @@
    - 📥 불러오기 : 공용 포장을 열고 → 이 계정에서 이미 불러온 파일 번호면 거절 (같은 파일로 두 개 만들기 막기)
        → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요)
        불러온 파일 번호는 설정 / 책상설정.json (🔐) 'diary_share_got' 에 기억해요
-   - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 같은 묶음 번호(t)는 한 번만
+   - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 같은 묶음 번호(t)는 한 번만 (🌈 남이 올린 스티커만 몇 번이고 · 도련 12-30)
    - 파일 모양 : { malang_share: 1, kind, by, d: 공용 포장 } · 예전 공유 파일(malang_sticker · 포장 없음)은 안 받아요 (개발 중 · 옮기는 코드 없음) */
 
         /* 🙈 공유 스위치 (도련 11-10) : 지금은 💻 📲 📱 모두 숨김 · 카페 = 만든 스티커 선보이기 · 공유 = 나중에 🚪 이동 › 다꾸러 광장에서
@@ -77,13 +77,13 @@
             const wh = Array.isArray(it.wh) ? it.wh.slice(0, 150).map(p => Array.isArray(p) && p.length === 2 && p.every(n => typeof n === 'number' && isFinite(n) && n >= 0 && n < 1e5) ? p.slice() : [0, 0]) : undefined;
             return { k: it.k, nm: String(it.nm == null ? '' : it.nm).replace(/[<>"'`\\]/g, '').slice(0, 40), ts: !!it.ts, baked: !!it.baked, imgs: it.imgs.slice(), wh, x: ishObj(it.x), q0: typeof it.q0 === 'number' && isFinite(it.q0) && it.q0 >= 0 && it.q0 < 1e4 ? it.q0 : undefined, b: ishStr(it.b, 16) || undefined, th: imgOk(it.th) ? it.th : '' };
         }
-        async function ishReceive(o, board) {                                // board = 🌈 스티커 공유에서 받음 (말만 달라요)
+        async function ishReceive(o, board, again) {                         // board = 🌈 스티커 공유에서 받음 (말만 달라요) · again = 🛍 몇 번이고 (남이 올린 스티커 = 상품처럼 살 때마다 새 1개 · 도련 12-30)
             let body = null;
             if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.'); return 0; }
             try { body = await ownUnlock(o.d, ISH_WHO); } catch (e) { body = null; }
             if (!body || !body.t || !Array.isArray(body.items) || !ISH_NAME[body.kind]) { showMsg('⚠ 공유 파일이 깨졌어요.'); return 0; }
             const got = ishGot();
-            if (got.includes(body.t)) { showMsg(board ? '📥 이미 받은 스티커예요.<br><span style="font-size:12px;color:#777;">같은 스티커는 한 번만 받을 수 있어요.</span>' : '📥 이미 불러온 파일이에요.<br><span style="font-size:12px;color:#777;">같은 파일로는 한 번만 받을 수 있어요.</span>'); return -1; }   // -1 = 이미 받은 묶음
+            if (!again && got.includes(body.t)) { showMsg(board ? '📥 이미 받은 스티커예요.<br><span style="font-size:12px;color:#777;">같은 스티커는 한 번만 받을 수 있어요.</span>' : '📥 이미 불러온 파일이에요.<br><span style="font-size:12px;color:#777;">같은 파일로는 한 번만 받을 수 있어요.</span>'); return -1; }   // -1 = 이미 받은 묶음
             let n = 0, skip = 0; const g = gaugeWait('📥 받은 것을 넣고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try {
                 if (body.kind === 'sticker') {
@@ -101,7 +101,7 @@
                 }
             } catch (e) { console.warn(e); showMsg('⚠ 받다가 멈췄어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); }
             finally { g.close(); }
-            if (n || !skip) { got.push(body.t); if (typeof prefSet === 'function') prefSet(ISH_GOT, ISH_GOT_L, got.slice(-ISH_GOT_MAX)); }   // 하나라도 받았으면 이 파일은 끝
+            if (!again && (n || !skip)) { got.push(body.t); if (typeof prefSet === 'function') prefSet(ISH_GOT, ISH_GOT_L, got.slice(-ISH_GOT_MAX)); }   // 하나라도 받았으면 이 파일은 끝
             const where = body.kind === 'sticker' ? '✨ 스티커 → 서랍' : body.kind === 'desk' ? '📦 소품 보관함' : '🗄️ 문구함';
             showMsg(n ? `📥 받았어요! ${ISH_NAME[body.kind]} ${n}개${body.by ? ` <small>(by ${String(body.by).replace(/[<>&]/g, '')})</small>` : ''}<br><span style="font-size:12px;color:#777;">${where}에 넣었어요${skip ? ` · 이미 있는 ${skip}개는 건너뛰었어요` : ''}</span>`
                 : `받을 것이 없었어요${skip ? ` (이미 있는 ${skip}개)` : ''}.`);
