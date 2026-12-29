@@ -140,22 +140,25 @@
             try { await sgbApi('report', { id }, true); showMsg('🚩 신고했어요. 고마워요.'); } catch (e) { showMsg(sgbErr(e)); }
         }
 
-        /* 📤 내 공유 = 관리 목록 (시안 143 나 · 도련 12-30) : 한 줄에 하나 · 공유 기간 (서버 till · 끝나면 둘러보기에서 저절로 빠지고 여기엔 남아요) · 하트 · 받아 간 수 (서버 dl) · 별 · 내리기 */
+        /* 📤 내 공유 = 관리 목록 (시안 143 나 · 도련 12-30) : 한 줄에 하나 · 끝나는 날 시각 (서버 till · 끝나면 서버가 모두 영구 삭제하고 글 기록만 남겨요) · 하트 · 받아 간 수 (서버 dl) · 별 · 내리기 */
         async function sgbMine() {
             if (!sgbGoogle()) { sgbSay('📤 스티커를 올리고 받은 ⭐ 별을 보려면<br>구글로 로그인해 주세요.'); return; }
             sgbSay('⏳ 불러오는 중…');
-            try { SGB.mine = (await sgbApi('mine', {}, true)).items || []; } catch (e) { sgbSay(sgbErr(e)); return; }
+            let r; try { r = await sgbApi('mine', {}, true); } catch (e) { sgbSay(sgbErr(e)); return; }
             if (SGB.tab !== 'mine') return;
-            const L = SGB.mine;
-            if (!L.length) {
-                sgbq('sgbBody').innerHTML = `<div class="sgb-in sgb-em"><span class="sgb-empic">${SGB_EM}</span><b>첫 스티커를 올려 보세요</b><p>내가 만든 스티커를 나누면<br>받아 간 사람이 낸 하트가 나에게 와요.</p><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>`;
-                return;
-            }
-            const now = Date.now(), day = t => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
-            sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-mhd"><h2>내가 올린 스티커 ${L.length}개</h2><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>
-                <div class="sgb-list"><div class="sgb-row hdr"><span></span><span>스티커</span><span>하트</span><span>받아 간 수</span><span>별</span><span></span></div>${L.map(it => { const till = +it.till || 0, end = till && till <= now;   // ⏰ 공유 기간 (도련 12-30)
-                    return `<div class="sgb-row${it.hid || end ? ' hid' : ''}"><span class="sgb-pic" style="background:${sgbBg(it.id)}">${sgbImg(it.th)}</span><div class="sgb-rnm"><b>${sgbEsc(it.nm)}</b><small>${it.hid ? '🙈 신고가 모여 숨겨졌어요' : end ? '⏰ 공유 기간이 끝났어요' : till ? `${day(till)}까지 · ${Math.ceil((till - now) / 864e5)}일 남음` : day(+it.at || now)}</small></div>
-                        <div class="sgb-rv">${sgbPrice(it)}<span>${+it.dl || 0}번</span><span class="sgb-stars">⭐ ${+it.stars || 0}</span></div><button type="button" class="sgb-del" data-a="del" data-id="${sgbEsc(it.id)}">내리기</button></div>`; }).join('')}</div></div>`;
+            const L = SGB.mine = r.items || [], G = r.log || [];
+            const top = L.length ? `<div class="sgb-mhd"><h2>내가 올린 스티커 ${L.length}개</h2><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>
+                <div class="sgb-list"><div class="sgb-row hdr"><span></span><span>스티커</span><span>하트</span><span>받아 간 수</span><span>별</span><span></span></div>${L.map(it => `<div class="sgb-row${it.hid ? ' hid' : ''}"><span class="sgb-pic" style="background:${sgbBg(it.id)}">${sgbImg(it.th)}</span><div class="sgb-rnm"><b>${sgbEsc(it.nm)}</b><small>${it.hid ? '🙈 신고가 모여 숨겨졌어요<br>' : ''}끝나는 날 ${dayTime(it.till)}</small></div>
+                        <div class="sgb-rv">${sgbPrice(it)}<span>${+it.dl || 0}번</span><span class="sgb-stars">⭐ ${+it.stars || 0}</span></div><button type="button" class="sgb-del" data-a="del" data-id="${sgbEsc(it.id)}">내리기</button></div>`).join('')}</div>`
+                : `<div class="sgb-em"><span class="sgb-empic">${SGB_EM}</span><b>${G.length ? '새 스티커를 올려 보세요' : '첫 스티커를 올려 보세요'}</b><p>내가 만든 스티커를 나누면<br>받아 간 사람이 낸 하트가 나에게 와요.</p><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>`;
+            /* 🧾 삭제 기록 (도련 12-30) = 글씨로만 (그림은 서버에서 영구 삭제) · 올린 사람만 보고 지워요 */
+            const why = { end: '기간이 끝나 삭제', del: '내가 내려서 삭제', admin: '관리자가 삭제' }, kd = k => (window.BK_KINDS && BK_KINDS[k]) || '스티커';
+            const log = G.length ? `<section class="sgb-log"><div class="sgb-lhd"><h3>삭제 기록 ${G.length}개</h3><button type="button" class="sgb-ld" data-a="logall">모두 지우기</button></div>${G.map(g => `<div class="sgb-lr"><div><b>${sgbEsc(g.nm)}</b><p>${sgbEsc(kd(g.k))} ${+g.n || 1}개 · ${+g.hp ? `하트 ${+g.hp}` : '무료'} · 받아 간 수 ${+g.dl || 0}번 · 별 ${+g.stars || 0}</p><p>${dayTime(g.at)} 올림<br>${dayTime(g.end)} ${why[g.why] || '삭제'}</p></div><button type="button" class="sgb-ld" data-a="logdel" data-id="${sgbEsc(g.id)}">지우기</button></div>`).join('')}</section>` : '';
+            sgbq('sgbBody').innerHTML = `<div class="sgb-in">${top}${log}</div>`;
+        }
+        async function sgbLogDel(id) {
+            if (!await showAsk(id === 'all' ? '🧾 삭제 기록을 모두 지울까요?<br>지운 기록은 되살릴 수 없어요.' : '🧾 이 삭제 기록을 지울까요?<br>지운 기록은 되살릴 수 없어요.', '지우기', '취소')) return;
+            try { await sgbApi('logdel', { id }, true); sgbMine(); } catch (e) { showMsg(sgbErr(e)); }
         }
         const SGB_EM = '<svg viewBox="0 0 200 200" aria-hidden="true"><g opacity=".3"><g transform="translate(18 24) rotate(-7 50 50)"><ellipse cx="37" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="63" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="37" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="63" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="50" cy="62" rx="34" ry="29" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="41" cy="60" r="2.8" fill="#5b3d45"/><circle cx="59" cy="60" r="2.8" fill="#5b3d45"/><path d="M46 65q4 4 8 0" fill="none" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/><ellipse cx="68" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/></g><g transform="translate(98 90) scale(.8)"><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(0 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(45 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(90 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(135 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(180 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(225 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(270 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="15" fill="#ffd45e" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>';
         /* 올리기 : ✂️ 내가 만든 스티커 고르기 → 이름 · 닉네임 → 공용 포장 → 서버 */
@@ -196,7 +199,7 @@
             return { th: out(sheet(320), 78000), pv: { k: it.k, big: out(sheet(640), 190000), s: L.map(one) } };
         }
         async function sgbDel(id) {
-            if (!await showAsk('📤 이 스티커를 공유에서 내릴까요?<br><small>이미 받은 사람의 스티커는 그대로예요 · 받은 ⭐ 별도 함께 없어져요.</small>', '내리기', '취소')) return;
+            if (!await showAsk('🗑 이 스티커를 내릴까요?<br>그림과 별, 모든 정보가 서버에서 영구 삭제돼요. 되살릴 수 없어요.<br>이미 받은 사람의 스티커는 그대로예요.', '내리기', '취소')) return;
             try { await sgbApi('del', { id }, true); sgbGone(id); if (SGB.tab === 'mine') sgbMine(); else sgbPaint(); } catch (e) { showMsg(sgbErr(e)); }
         }
 
@@ -208,7 +211,7 @@
             else if (a === 'view') sgbView(id); else if (a === 'pic') { SGB.pic = +b.dataset.p; const y = sgbq('sgbBody').scrollTop; sgbDraw(); sgbq('sgbBody').scrollTop = y; }
             else if (a === 'more' || a === 'retry') sgbMore();
             else if (a === 'get') sgbGet(id, b); else if (a === 'star') sgbStar(id, b); else if (a === 'rep') sgbRep(id);
-            else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id);
+            else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id); else if (a === 'logdel') sgbLogDel(id); else if (a === 'logall') sgbLogDel('all');
         }
         /* 💗 올린 스티커로 받은 하트 가져오기 (도련 12-23) : 구글 로그인이 되면 한 번 · 🌈 창을 열 때마다 · 서버는 가져가면 0 */
         let sgbEarnOn = false;

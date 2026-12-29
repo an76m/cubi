@@ -24,7 +24,7 @@
                     } }] }), el = N.el;
                 N.done.then(resolve);
                 if (sh) {                                                    // ⏰ 공유 기간 1 ~ 4주 (도련 12-30)
-                    const tl = () => { const w = +el.querySelector('[data-wk][aria-pressed="true"]').dataset.wk, d = new Date(Date.now() + w * 7 * 864e5); shxq('shxTill').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지 · 끝나면 저절로 내려가요`; }; tl();
+                    const tl = () => { const w = +el.querySelector('[data-wk][aria-pressed="true"]').dataset.wk, d = Date.now() + w * 7 * 864e5; shxq('shxTill').textContent = `${dayTime(d)}에 끝나고 서버에서 영구 삭제돼요`; }; tl();
                     el.querySelectorAll('[data-wk]').forEach(b => { b.onclick = () => { el.querySelectorAll('[data-wk]').forEach(x => x.setAttribute('aria-pressed', x === b)); tl(); }; });
                 }
                 if (hp != null) { const sh = () => { const v = +shxq('shxHp').textContent || 0; shxq('shxHpT').textContent = v ? '10개까지 정할 수 있어요' : '무료'; }; sh(); el.querySelectorAll('[data-hp]').forEach(b => { b.onclick = () => { shxq('shxHp').textContent = Math.max(0, Math.min(10, (+shxq('shxHp').textContent || 0) + +b.dataset.hp)); sh(); }; }); }
