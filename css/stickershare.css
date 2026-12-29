@@ -62,23 +62,47 @@
     .sgb-win.det .sgb-x { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sgb-pic { transition: none; } }
-/* 📤 내 공유 · 올릴 것 고르기 */
+/* 📤 내 공유 = 관리 목록 (시안 143 나 · 도련 12-30) */
+.sgb-mhd { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.sgb-mhd h2 { margin: 0; font-size: 24px; line-height: 1.3; }
+.sgb-up { min-height: 50px; padding: 0 24px; border: 0; border-radius: 15px; background: #d9527c; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.sgb-up:disabled { opacity: .55; }
+.sgb-more { font: inherit; font-weight: 800; cursor: pointer; }
+.sgb-list { border-top: 1.5px solid #f0d7df; }
+.sgb-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) repeat(3, 88px) 84px; align-items: center; gap: 16px; padding: 14px 4px; border-bottom: 1.5px solid #f3dde4; }
+.sgb-row.hdr { padding: 9px 4px; font-size: 14px; font-weight: 600; color: #93707c; }
+.sgb-row.hdr > :nth-child(n+3) { text-align: center; }
+.sgb-row .sgb-pic { border-radius: 13px; }
+.sgb-row.hid .sgb-pic { opacity: .42; }
+.sgb-rnm b { display: block; font-size: 16.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sgb-rnm small { font-size: 14px; color: #93707c; }
+.sgb-rv { display: contents; }
+.sgb-rv > span { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sgb-rv .sgb-stars { color: #a8740a; }
+.sgb-del { min-height: 44px; padding: 0; border: 1.5px solid #ecccd7; border-radius: 12px; background: #fff; color: #8a5a6a; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.sgb-em { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 46px 10px; text-align: center; }
+.sgb-em b { font-size: 20px; }
+.sgb-em p { margin: 0 0 8px; color: #7d626c; line-height: 1.6; }
+.sgb-empic { width: 190px; height: 190px; border-radius: 26px; border: 2px dashed #efa3ba; background: #fff; }
+@media (max-width: 700px) {
+    .sgb-mhd h2 { font-size: 21px; }
+    .sgb-mhd .sgb-up { width: 100%; }
+    .sgb-row { grid-template-columns: 70px minmax(0, 1fr) 72px; gap: 4px 12px; padding: 13px 0; }
+    .sgb-row.hdr { display: none; }
+    .sgb-row .sgb-pic { grid-row: 1 / 3; }
+    .sgb-row .sgb-del { grid-column: 3; grid-row: 1 / 3; }
+    .sgb-rv { display: flex; gap: 12px; grid-column: 2; }
+    .sgb-rv > span { font-size: 15px; }
+    .sgb-rv > span:nth-child(2)::before { content: '📥'; font-size: 13px; }   /* 제목 줄이 없어서 */
+}
+/* 📤 올릴 것 고르기 */
 .sgb-say { padding: 40px 12px; text-align: center; font-size: 14px; line-height: 1.7; color: #8a7480; }
 .sgb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .sgb-card { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 8px; border-radius: 14px; border: 2px solid #f4dbe5; background: #fff; text-align: center; font: inherit; color: inherit; }
-.sgb-card.hid { opacity: .55; }
 .sgb-th { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: repeating-conic-gradient(#f7f2f4 0 25%, #fff 0 50%) 0 0 / 16px 16px; overflow: hidden; }
 .sgb-th img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .sgb-nm { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sgb-card small { font-size: 11.5px; color: #8a7480; }
-.sgb-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin-top: 2px; }
-.sgb-act button, .sgb-up, .sgb-more { font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
-.sgb-act button:disabled { opacity: .55; }
-.sgb-stars { font-size: 15px; font-weight: 800; color: #a8740a; }
-.sgb-del { min-height: 32px; padding: 0 10px; border-radius: 10px; border: 2px solid #f1d3dd; background: #fff; color: #8a6a78; font-size: 12.5px; }
-.sgb-up { display: block; width: 100%; max-width: 420px; margin: 4px auto 10px; min-height: 48px; border-radius: 14px; border: 2px dashed #ff9fbd; background: #fff; color: #c43d72; font-size: 15px; }
 .sgb-more { display: block; margin: 14px auto 4px; }
-.sgb-tip { margin: 12px 0 0; text-align: center; font-size: 12px; color: #8a7480; line-height: 1.6; }
 .sgb-pick { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(90, 61, 74, .2); }
 .sgb-pick-in { width: min(640px, 100%); max-height: 86vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: #fffdf8; box-shadow: 0 10px 30px rgba(90, 61, 74, .2); text-align: center; }
 .sgb-pick-in > small { font-size: 12px; color: #8a7480; }
