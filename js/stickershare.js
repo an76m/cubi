@@ -51,7 +51,7 @@
         }
         function sgbClose(back) { const w = sgbq('sgbWin'); if (w) w.hidden = true; document.body.classList.remove('sgb-on'); if (back && window.deskMoveOpen) deskMoveOpen(); }
         function sgbTab(t) {
-            SGB.tab = t; sgbShow(''); sgbq('sgbWin').querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+            SGB.tab = t; SGB.sub = 'up'; sgbShow(''); sgbq('sgbWin').querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
             if (t === 'all') { if (SGB.items.length) sgbPaint(); else sgbMore(); } else sgbMine();
         }
         function sgbShow(id) { SGB.view = id; SGB.pic = -1; sgbq('sgbWin').classList.toggle('det', !!id); sgbq('sgbWin').querySelector('.sgb-back').textContent = '‹ ' + (id ? '둘러보기' : TXT.out); }
@@ -147,19 +147,25 @@
             sgbSay('⏳ 불러오는 중…');
             let r; try { r = await sgbApi('mine', {}, true); } catch (e) { sgbSay(sgbErr(e)); return; }
             if (SGB.tab !== 'mine') return;
-            const L = SGB.mine = r.items || [], G = r.log || []; if (L.length) sgbUpSet();
-            const top = L.length ? `<div class="sgb-mhd"><h2>내가 올린 스티커 ${L.length}개</h2><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>
+            SGB.mine = r.items || []; SGB.log = r.log || []; if (SGB.mine.length) sgbUpSet();
+            sgbMineDraw();
+        }
+        /* 올린 스티커 ↔ 삭제 기록 = 따로 (도련 12-30 '삭제기록은 따로') · 이미 받은 것으로 바꿔 그려요 (서버에 다시 안 물어요) */
+        function sgbMineDraw() {
+            const L = SGB.mine || [], G = SGB.log || [], lg = SGB.sub === 'log', seg = (k, t, n) => `<button type="button" role="tab" data-a="sub" data-id="${k}" aria-selected="${lg === (k === 'log')}">${t} <b>${n}</b></button>`;
+            const hd = `<div class="sgb-mhd"><div class="sgb-seg" role="tablist">${seg('up', '올린 스티커', L.length)}${seg('log', '삭제 기록', G.length)}</div>${lg ? (G.length ? '<button type="button" class="sgb-ld" data-a="logall">모두 지우기</button>' : '') : L.length ? '<button type="button" class="sgb-up" data-a="up">스티커 올리기</button>' : ''}</div>`;
+            const top = L.length ? `
                 <div class="sgb-list"><div class="sgb-row hdr"><span></span><span>스티커</span><span>하트</span><span>받아 간 수</span><span>별</span><span></span></div>${L.map(it => `<div class="sgb-row${it.hid ? ' hid' : ''}"><span class="sgb-pic" style="background:${sgbBg(it.id)}">${sgbImg(it.th)}</span><div class="sgb-rnm"><b>${sgbEsc(it.nm)}</b><small>${it.hid ? '🙈 신고가 모여 숨겨졌어요<br>' : ''}끝나는 날 ${dayTime(it.till)}</small></div>
                         <div class="sgb-rv">${sgbPrice(it)}<span>${+it.dl || 0}번</span><span class="sgb-stars">⭐ ${+it.stars || 0}</span></div><button type="button" class="sgb-del" data-a="del" data-id="${sgbEsc(it.id)}">내리기</button></div>`).join('')}</div>`
-                : `<div class="sgb-em"><span class="sgb-empic">${SGB_EM}</span><b>${G.length ? '새 스티커를 올려 보세요' : '첫 스티커를 올려 보세요'}</b><p>내가 만든 스티커를 나누면<br>받아 간 사람이 낸 하트가 나에게 와요.</p><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>`;
+                : `<div class="sgb-em"><span class="sgb-empic">${SGB_EM}</span><b>스티커를 올려 보세요</b><p>내가 만든 스티커를 나누면<br>받아 간 사람이 낸 하트가 나에게 와요.</p><button type="button" class="sgb-up" data-a="up">스티커 올리기</button></div>`;
             /* 🧾 삭제 기록 (도련 12-30) = 글씨로만 (그림은 서버에서 영구 삭제) · 올린 사람만 보고 지워요 */
             const why = { end: '기간이 끝나 삭제', del: '내가 내려서 삭제', admin: '관리자가 삭제' }, kd = k => (window.BK_KINDS && BK_KINDS[k]) || '스티커';
-            const log = G.length ? `<section class="sgb-log"><div class="sgb-lhd"><h3>삭제 기록 ${G.length}개</h3><button type="button" class="sgb-ld" data-a="logall">모두 지우기</button></div>${G.map(g => `<div class="sgb-lr"><div><b>${sgbEsc(g.nm)}</b><p>${sgbEsc(kd(g.k))} ${+g.n || 1}개 · ${+g.hp ? `하트 ${+g.hp}` : '무료'} · 받아 간 수 ${+g.dl || 0}번 · 별 ${+g.stars || 0}</p><p>${dayTime(g.at)} 올림<br>${dayTime(g.end)} ${why[g.why] || '삭제'}</p></div><button type="button" class="sgb-ld" data-a="logdel" data-id="${sgbEsc(g.id)}">지우기</button></div>`).join('')}</section>` : '';
-            sgbq('sgbBody').innerHTML = `<div class="sgb-in">${top}${log}</div>`;
+            const log = G.length ? `<div class="sgb-log">${G.map(g => `<div class="sgb-lr"><div><b>${sgbEsc(g.nm)}</b><p>${sgbEsc(kd(g.k))} ${+g.n || 1}개 · ${+g.hp ? `하트 ${+g.hp}` : '무료'} · 받아 간 수 ${+g.dl || 0}번 · 별 ${+g.stars || 0}</p><p>${dayTime(g.at)} 올림<br>${dayTime(g.end)} ${why[g.why] || '삭제'}</p></div><button type="button" class="sgb-ld" data-a="logdel" data-id="${sgbEsc(g.id)}">지우기</button></div>`).join('')}</div>` : '<div class="sgb-say">삭제 기록이 없어요.<br>기간이 끝나거나 내린 스티커가 여기에 글로만 남아요.</div>';
+            sgbq('sgbBody').innerHTML = `<div class="sgb-in">${hd}${lg ? log : top}</div>`;
         }
         async function sgbLogDel(id) {
             if (!await showAsk(id === 'all' ? '🧾 삭제 기록을 모두 지울까요?<br>지운 기록은 되살릴 수 없어요.' : '🧾 이 삭제 기록을 지울까요?<br>지운 기록은 되살릴 수 없어요.', '지우기', '취소')) return;
-            try { await sgbApi('logdel', { id }, true); sgbMine(); } catch (e) { showMsg(sgbErr(e)); }
+            try { await sgbApi('logdel', { id }, true); SGB.log = id === 'all' ? [] : SGB.log.filter(g => g.id !== id); if (SGB.tab === 'mine') sgbMineDraw(); } catch (e) { showMsg(sgbErr(e)); }
         }
         const SGB_EM = '<svg viewBox="0 0 200 200" aria-hidden="true"><g opacity=".3"><g transform="translate(18 24) rotate(-7 50 50)"><ellipse cx="37" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="63" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="37" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="63" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="50" cy="62" rx="34" ry="29" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="41" cy="60" r="2.8" fill="#5b3d45"/><circle cx="59" cy="60" r="2.8" fill="#5b3d45"/><path d="M46 65q4 4 8 0" fill="none" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/><ellipse cx="68" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/></g><g transform="translate(98 90) scale(.8)"><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(0 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(45 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(90 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(135 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(180 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(225 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(270 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="15" fill="#ffd45e" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>';
         /* 올리기 : ✂️ 내가 만든 스티커 고르기 → 이름 · 닉네임 → 공용 포장 → 서버 */
@@ -217,7 +223,7 @@
             else if (a === 'view') sgbView(id); else if (a === 'pic') { SGB.pic = +b.dataset.p; const y = sgbq('sgbBody').scrollTop; sgbDraw(); sgbq('sgbBody').scrollTop = y; }
             else if (a === 'more' || a === 'retry') sgbMore();
             else if (a === 'get') sgbGet(id, b); else if (a === 'star') sgbStar(id, b); else if (a === 'rep') sgbRep(id);
-            else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id); else if (a === 'logdel') sgbLogDel(id); else if (a === 'logall') sgbLogDel('all');
+            else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id); else if (a === 'sub') { SGB.sub = id; sgbMineDraw(); } else if (a === 'logdel') sgbLogDel(id); else if (a === 'logall') sgbLogDel('all');
         }
         /* 💗 올린 스티커로 받은 하트 (도련 12-23 · 12-30 '서버 요청 수 줄이기' = 따로 묻지 않아요) : 🌈 둘러보기 목록 (list earn) · 앱을 켤 때 '들어왔어요' (js/presence.js here sh = 올린 적 있는 사람만) 의 답에 같이 와요
              서버는 가져가면 0 → 먼저 이 기기에 적어 두고 (꺼져도 안 잃어버려요) 지갑이 열리면 넣어요 · 올린 적 있음 = 설정 diary_share_up (다른 기기도) */
