@@ -2943,7 +2943,7 @@ body.sk-held #innerPage { cursor: crosshair; }
 .twz.in { opacity: 1; }
 .twz.pin-cur { position: fixed; z-index: 2147483000; transition: none; }
 .twz.pin-cur.glide { transition: transform .6s cubic-bezier(.3, .7, .3, 1), opacity .25s; }   /* 👆 메뉴 · 창을 가리면 스르르 비켜요 (js/elements.js pinDodge) */
-.twz.pin-cur.come { transition: transform .15s cubic-bezier(.2, .7, .3, 1), opacity .15s; }   /* 🪡 저절로 : 스티커를 누르면 날아와요 (js/elements.js pinCome) */
+.twz.pin-cur.glide.near { transition: transform .42s cubic-bezier(.25, .8, .35, 1); }   /* 🪡 저절로 : 놓으면 붙인 곳에서 살짝만 옆으로 (js/elements.js pinAside) */
 .twz.pin-cur.rest { z-index: 900; }   /* 🪡 저절로 쓰는 핀셋이 쉬는 동안 = 창 · 메뉴 뒤 */
 body:has(:is(#pelRoom, #pcbRoom, #spkRoom, #pmRoom, #tkRoom).show) .twz.pin-cur.rest { z-index: 1660; }   /* 떼는 창이 떠 있으면 그 위 */
 .twz.pin-cur.bye { opacity: 0; transition: opacity .35s; }
