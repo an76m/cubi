@@ -666,10 +666,10 @@
         /* 🖼 하루 장 미리보기 (도련 11-18 : 같은 날 파일이 둘일 때 두 장을 보여 주고 고르게 · 알아볼 수 있을 만큼 작게)
            day = 하루 장 json ({ v: 4, i, sj, mo, we }) · w = 펼친 두 쪽 그림 폭 px · 드라이브 요청 없음 (이미 받은 글로 그려요)
            그리기 = 붙인 것 자리 (쪽 · mm) · 크기 (W) · 돌기 · 겹침 순서 · 그림 · 글 · 속지 (정확한 다이어리 모습이 아니라 알아보기용) */
-        function dayPreviewHtml(day, w) {
+        function dayPreviewHtml(day, w, paper) {                                // paper = { l, r, bg } 내지 (js/prod.js leafCss 값 · bg 속지색 · 없으면 빈 종이)
             const mm = (window.dyMmOf && dyMmOf()) || [105, 148], W = w || 300, k = W / (mm[0] * 2), H = Math.round(mm[1] * k);
             const esc = htmlEsc;   // 🧰 js/util.js (' 도 바꿔요 = 화면에 보이는 건 같아요)
-            const sj = (day && day.sj) || {}, side = s => { const o = sj[s]; if (!o) return ''; const src = o.s ? (sj.l && sj.l.i) : o.i; return src ? `<img src="${esc(src)}" style="position:absolute;left:${s === 'r' ? '50%' : 0};top:0;width:50%;height:100%;object-fit:cover;opacity:.9">` : ''; };
+            const sj = (day && day.sj) || {}, side = s => { const o = sj[s]; if (!o) return paper && paper[s] ? `<i style="position:absolute;left:${s === 'r' ? '50%' : 0};top:0;width:50%;height:100%;background:${esc(paper[s])}"></i>` : ''; const src = o.s ? (sj.l && sj.l.i) : o.i; return src ? `<img src="${esc(src)}" style="position:absolute;left:${s === 'r' ? '50%' : 0};top:0;width:50%;height:100%;object-fit:cover;opacity:.9">` : ''; };
             const font = id => { try { const f = (window.fontList || (typeof fontList !== 'undefined' ? fontList : [])).find(x => x.id === id); return f ? f.css : ''; } catch (e) { return ''; } };
             const items = ((day && day.i) || []).slice().sort((a, b) => (a.z || 0) - (b.z || 0)).map(it => {
                 const cx = ((it.p === 'r' ? mm[0] : 0) + (+it.x || 0)) * k, cy = (+it.y || 0) * k, bw = +it.bw || +it.w || 100, bh = +it.bh || +it.h || 100;
@@ -682,15 +682,15 @@
                 }
                 return `<div style="${box};display:grid;place-items:center;font-size:${Math.max(8, hh * .6).toFixed(0)}px">🧸</div>`;
             }).join('');
-            return `<div class="dpv" style="position:relative;width:${W}px;height:${H}px;background:#fffdf8;border:1.5px solid #f1c6d6;border-radius:6px;overflow:hidden;box-sizing:content-box">${side('l')}${side('r')}<i style="position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #f1c6d6"></i>${items}</div>`;
+            return `<div class="dpv" style="${paper ? `--mm:${k}px;--page-bg:${esc(paper.bg || '#fffdf8')};` : ''}position:relative;width:${W}px;height:${H}px;background:#fffdf8;border:1.5px solid #f1c6d6;border-radius:6px;overflow:hidden;box-sizing:content-box">${side('l')}${side('r')}<i style="position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #f1c6d6"></i>${items}</div>`;
         }
         window.dayPreviewHtml = dayPreviewHtml;
         /* 🖼 물음 창에 '그게 뭔지' 보여 주기 (도련 11-19 : 임시보관 · 이어서 하기 같은 물음은 글만 보면 뭔지 몰라요) : txt = 하루 장 글 · sub = 아래 작은 글 · 못 그리면 '' */
-        function dayPreviewCard(txt, sub, w) {
+        function dayPreviewCard(txt, sub, w, paper) {
             let d = null; try { d = typeof txt === 'string' ? JSON.parse(txt) : txt; } catch (e) { return ''; }
             if (!d || typeof d !== 'object') return '';
             const W = w || Math.max(160, Math.min(280, (window.innerWidth || 360) - 90)), n = Array.isArray(d.i) ? d.i.length : 0;
-            return `<div class="dpv-card" style="display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 4px">${dayPreviewHtml(d, W)}${sub === false ? '' : `<span style="font-size:11px;color:#777">${sub ? sub + ' · ' : ''}붙인 것 ${n}개</span>`}</div>`;   // sub = false → 그림만 (아래 글 없이)
+            return `<div class="dpv-card" style="display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 4px">${dayPreviewHtml(d, W, paper)}${sub === false ? '' : `<span style="font-size:11px;color:#777">${sub ? sub + ' · ' : ''}붙인 것 ${n}개</span>`}</div>`;   // sub = false → 그림만 (아래 글 없이)
         }
         window.dayPreviewCard = dayPreviewCard;
         function convertGeometry(g, fromPage, toPage) {

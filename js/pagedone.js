@@ -235,13 +235,25 @@
     /* ---------- ✅ 완료 ---------- */
     async function done() {
         const key = curKey();
-        if (PG.busy || !on() || PG.done || !dirty(key)) return;
-        const ok = typeof showAsk === 'function'
-            ? await showAsk('✅ 이 페이지를 <b>완성</b>할까요?<br><span style="font-size:12px;color:#777;">완성하면 이 페이지는 <b>고칠 수 없어요</b><br>스티커를 더 붙이거나 글을 고칠 수도 없어요</span>', '완성', '조금 더 꾸미기')
-            : true;
+        if (PG.busy || PG.fin || !on() || PG.done || !dirty(key)) return;
+        PG.fin = true;                                                        // 두 번 눌러도 창은 하나
+        let ok = true;
+        try {
+            try { await saveData(false); } catch (e) {}                       // 마지막 손길까지 (이 기기에)
+            if (curKey() !== key || !dirty(key)) return;
+            if (typeof showAsk === 'function') ok = await finAsk(key);
+        } finally { PG.fin = false; }
         if (!ok || curKey() !== key) return;
-        try { await saveData(false); } catch (e) {}                           // 마지막 손길까지 (이 기기에)
         await finish(key);
+    }
+    /* 🖼 [다꾸 완성] 물음 = 다꾸한 페이지를 크게 보여 주고 · [계속 다꾸하기] [완성] (도련 12-29 '실수로 눌렀을 수 있으니까') */
+    async function finAsk(key) {
+        const m = q('customAlertModal'), mm = (window.dyMmOf && dyMmOf()) || [105, 148], c = q('canvasArea'), v = n => c.style.getPropertyValue(n) || 'var(--page-bg)';
+        const w = Math.round(Math.max(200, Math.min(620, innerWidth * .94 - 48, (innerHeight - 220) * mm[0] * 2 / mm[1])));
+        const pic = window.dayPreviewCard ? dayPreviewCard(store.getItem(key), false, w, { l: v('--nj-l'), r: v('--nj-r'), bg: getComputedStyle(c).getPropertyValue('--page-bg').trim() }) : '';
+        if (m) m.classList.add('pg-finask');
+        try { return await showAsk(`${pic}완성한 다꾸는 수정할 수 없어요`, '완성', '계속 다꾸하기') === true; }
+        finally { if (m) m.classList.remove('pg-finask'); }
     }
     async function finish(key) {                                              // ✅ 완료 = 하나 (이 페이지 ✅ 버튼 · 다른 페이지 '완료하고 여기서 시작' · 도련 11-25)
         const here = key === curKey();

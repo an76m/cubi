@@ -34,3 +34,7 @@ html.desk-on.dk-bgon .pg-bar.done { padding: 4px 12px; }
 html.desk-on.dk-bgon:not(.dk-landing):not(.desk-edit) .pg-fin.on { display: block; }
 .pg-fin.none { opacity: .55; }
 .pg-fin:active { translate: 0 1px; }
+/* 🖼 [다꾸 완성] 물음 = 다꾸한 페이지가 크게 보이게 창을 넓혀요 (js/pagedone.js finAsk · 도련 12-29) */
+#customAlertModal.pg-finask .alert-card { width: max-content; max-width: 94vw; box-sizing: border-box; }
+#customAlertModal.pg-finask .dpv-card { margin: 0 0 14px !important; }
+#customAlertModal.pg-finask .alert-btns { max-width: 380px; margin: 0 auto; }
