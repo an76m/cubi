@@ -30,7 +30,7 @@
            - 자리 = 권마다 'diary_desk_dy' {권 id: {x, y : 바닥 가운데 · p : side · front · lay · lb · lz}} · 자리가 없는 권은 기본 다이어리 옆에 책등으로 줄지어 꽂혀요 (잃어버리지 않게)
            - 평소 다이어리 권 톡 = 그 권 펼치기 · 🛠 꾸미기 = 끌어 옮기기 · 톡 = 모습 (📚 꽂기 · 📔 세우기 · 🛏 눕히기) · 바구니 · 받침 위도 소품처럼 (dkLayers)
            - 🛍️ 봉투의 새 다이어리 카드 = 끌어 놓은 자리에 그 권 · 📔 보관소 창은 뒤에서만 (📱 폰 · 못 찾을 때 · 🛠 다이어리 메뉴 '📔 보관소') · 📦 소품함에는 안 들어가요 */
-        /* 📏 책상 위 권 = 종이 규격 × 20% (도련 11-16 · 식 = js/maker.js MK.deskVol · 🛠 상품공방 책상 테스트와 같은 식) */
+        /* 📏 책상 위 권 = 종이 규격 × 28% (도련 12-29 · 예전 20% · 식 = js/maker.js MK.deskVol · 🛠 상품공방 책상 테스트와 같은 식) */
         const dkvMm = b => { const d = b && b.t === 'dy' ? (window.dyyDesign && dyyDesign(b)) : b; if (Array.isArray(d && d.mm)) return d.mm; return MK.mmOf(d && d.mm) || [105, 148]; };   // 📏 다이어리 · 📒 🤍 스티커첩 = 그 상품 규격 (js/basket.js abDeskList mm)
         const dkvF = () => MK.MMPX * MK.DESK_K;                                  // 책상 1mm = 몇 px
         const dkvLk = MK.deskLk;                                                  // 🛏 눕힌 그림 줄인 비율
@@ -89,7 +89,7 @@
         function dkvMake(b, v, isCur) {
             const [w, h] = dkvSz(b, v.p), C = b.col ? ['', b.col[0], b.col[1]] : dkvCol(b.c);
             const el = document.createElement('div'); el.className = 'dk-vol p-' + v.p + (window.abUpHas && abUpHas(b.id) ? ' up' : '') + (b.t === 'pg' ? (b.k === '노트' ? ' note pg' : ' pg') : b.t !== 'dy' ? ' alb ' + b.t : '') + (b.t === 'dy' && window.dyyIsNote && dyyIsNote(b) ? ' note' : '') + (isCur ? ' cur' : ''); el.dataset.b = b.id; el.setAttribute('role', 'button'); el.title = `${dkvIc(b)} ${dkvName(b)}`;
-            Object.assign(el.style, { left: Math.round((v.x || 0) - w / 2) + 'px', top: Math.round((v.y || 0) - h) + 'px', width: w + 'px', height: h + 'px' }); el.style.setProperty('--sy', dkvMm(b)[1] / 148); el.style.setProperty('--lk', dkvLk());   // 📏 실제 비율 · 🛏 눕힌 그림 줄인 비율
+            Object.assign(el.style, { left: Math.round((v.x || 0) - w / 2) + 'px', top: Math.round((v.y || 0) - h) + 'px', width: w + 'px', height: h + 'px' }); el.style.setProperty('--sy', dkvMm(b)[1] / 148); el.style.setProperty('--lk', dkvLk()); el.style.setProperty('--dkz', MK.DESK_Z);   // 📏 실제 비율 · 🛏 눕힌 그림 줄인 비율
             el.style.setProperty('--dy-c', C[1]); el.style.setProperty('--primary-accent', C[2]);
             { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게

@@ -33,15 +33,15 @@
         if (kind === 'memo') { const w = +mm > 0 ? +mm : MK.MM.memo; return [Math.round(w * k), Math.round(w * k * 300 / 440)]; }
         return null;
     };
-    /* 🪑 책상 위 권 = 종이 규격 × 20% (도련 11-16 · 앱 js/desk.js · 🛠 상품공방 책상 테스트가 같은 식) : 규격 mm × MMPX × DESK_K
-       세운 모습 = 표지 + 위 고리 8px · 꽂은 모습 = 두께 24px · 책등 위아래 15px · 눕힌 모습 = A6 를 LAY 크기로 그린 그림을 줄여서 (css --lk = deskLk) */
+    /* 🪑 책상 위 권 = 종이 규격 × 28% (도련 12-29 '너무 작아' · 예전 20% · 앱 js/desk.js · 🛠 상품공방 책상 테스트가 같은 식) : 규격 mm × MMPX × DESK_K
+       그림의 잔 px (모서리 · 책등 · 글씨 · 두께) 는 20% 때 그린 값 → DESK_Z 배로 통째로 키워요 (css zoom --dkz) · 세운 모습 = 표지 + 위 고리 8 · 꽂은 모습 = 두께 24 · 책등 위아래 15 · 눕힌 모습 = A6 를 LAY 크기로 그린 그림을 줄여서 (css --lk = deskLk) */
     MK.MMPX = 96 / 25.4;                                                       // 📏 1mm = CSS px (앱 js/skins.js MM_PX)
     MK.GAP = { ring: 8 };                                                    // 🔗 묶는 방식마다 두 쪽 사이 틈 mm (링 바인더 = 책등 · 링 자리 · 나머지 = 0 · 바인더 종류가 늘면 여기 한 줄)
     MK.STK_MM = 644 / 148;                                                     // 🏷️ 스티커 그림 1mm = 4.35px (시트 A6 세로 148mm = 644px · 도구/AI도구/스티커정리 · 앱 js/skins.js STK_MM)
-    MK.DESK_K = .2; MK.LAY = [150, 144]; MK.DESK_TILT = 55;                    // 🛏 눕힌 각도 (도련 11-16 : 71° 는 너무 납작해서 작아 보였어요 · css --dk-tilt)
+    MK.DESK_K = .28; MK.DESK_Z = MK.DESK_K / .2; MK.LAY = [150, 144]; MK.DESK_TILT = 55;                    // 🛏 눕힌 각도 (도련 11-16 : 71° 는 너무 납작해서 작아 보였어요 · css --dk-tilt)
     MK.deskLk = () => 105 * MK.MMPX * MK.DESK_K / MK.LAY[0];
-    MK.deskVol = (mm, p) => { const m = (Array.isArray(mm) ? mm : MK.mmOf(mm)) || [105, 148], f = MK.MMPX * MK.DESK_K, w = m[0] * f, h = m[1] * f;
-        return p === 'side' ? [24, Math.round(h) + 15] : p === 'lay' ? [Math.round(w), Math.round(MK.LAY[1] * MK.deskLk() * m[1] / 148)] : [Math.round(w), Math.round(h) + 8]; };
+    MK.deskVol = (mm, p) => { const m = (Array.isArray(mm) ? mm : MK.mmOf(mm)) || [105, 148], f = MK.MMPX * MK.DESK_K, z = MK.DESK_Z, w = m[0] * f, h = m[1] * f;
+        return p === 'side' ? [Math.round(24 * z), Math.round(h + 15 * z)] : p === 'lay' ? [Math.round(w), Math.round(MK.LAY[1] * MK.deskLk() * m[1] / 148)] : [Math.round(w), Math.round(h + 8 * z)]; };
     MK.BINDS = [['ring', '링'], ['thin', '실 제본'], ['tn', '고무 밴드'], ['spread', '책갈피 끈'], ['hard', '하드커버']];
     MK.COLORS = ['#ff9dbb', '#ffb3c7', '#f4a582', '#ffd479', '#8fd0b7', '#9fd3ea', '#c4b2f2', '#d9c2a6', '#a3714f', '#5a4652', '#ffffff', '#fff6cf', '#fff0f5', '#eefaf4', '#eef5ff', '#f6f0ff', '#e9d5b3', '#333333'];
     MK.spec = n => { const s = MK.SPECS.find(x => x[0] === n); return s ? { n: s[0], mm: `${s[1]}×${s[2]}`, r: Math.round(s[2] / s[1] * 1e6) / 1e6 } : null; };
