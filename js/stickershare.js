@@ -14,7 +14,7 @@
         const sgbGoogle = () => (sgbLocal() && !!window.SGB_TOK_TEST) || (typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local);
         const sgbq = id => document.getElementById(id);
         const sgbEsc = htmlEsc;   // 🧰 js/util.js
-        const SGB = { tab: 'all', items: [], next: 0, busy: false, mine: null, view: '', pic: -1, top: 0, one: {}, my: null };   // view = 보는 상세페이지 · pic = 크게 보는 낱장 (-1 = 전체) · top = 목록 자리 · one = 받아 둔 상세 · my = 내 하트
+        const SGB = { tab: 'all', items: [], next: 0, busy: false, mine: null, view: '', pic: -1, top: 0, one: {} };   // view = 보는 상세페이지 · pic = 크게 보는 낱장 (-1 = 전체) · top = 목록 자리 · one = 받아 둔 상세
 
         async function sgbTok(fresh) {
             if (sgbLocal() && window.SGB_TOK_TEST) return window.SGB_TOK_TEST;
@@ -82,15 +82,12 @@
         async function sgbView(id) {
             const body = sgbq('sgbBody'); if (!SGB.view) SGB.top = body.scrollTop;
             sgbShow(id); sgbDraw(); body.scrollTop = 0;
-            sgbMy();
             if (SGB.one[id]) return;
             try { const r = await sgbApi('one', { id }); if (r.e) throw Object.assign(new Error(r.e), { code: r.e }); SGB.one[id] = r; }
             catch (e) { console.warn('🌈 상세', e); if (e.code === 'gone') { const on = SGB.view === id; sgbGone(id); if (on) { sgbPaint(); showMsg(sgbErr(e)); } } return; }   // 못 받아도 아는 것 (썸네일 · 제목 · 받기) 은 그대로
             if (SGB.view === id) sgbDraw();
         }
         function sgbBack() { sgbShow(''); sgbPaint(); sgbq('sgbBody').scrollTop = SGB.top; }
-        async function sgbMy() { try { const r = window.heartStatus && await heartStatus(); SGB.my = r && typeof r.coins === 'number' ? r.coins : null; } catch (e) { SGB.my = null; } const m = document.querySelector('#sgbBody .sgb-sum'); if (m && SGB.view) m.outerHTML = sgbSum(sgbIt(SGB.view)); }
-        const sgbSum = it => { const hp = +it.hp || 0, my = SGB.my; return `<div class="sgb-sum">${my == null || it.mine || !sgbGoogle() ? '' : `<span>내 하트 <b>${my}</b></span><span>${!hp ? '하트가 들지 않아요' : my >= hp ? `받은 뒤 <b>${my - hp}</b>` : `하트가 <b>${hp - my}</b>개 모자라요`}</span>`}</div>`; };
         const SGB_PG = [[13, 58, 15, -8], [31, 33, 11, 8], [36, 74, 12, -4], [66, 40, 17, 6], [84, 68, 13, -7], [60, 80, 10, 4]];   // 📔 붙이면 이런 느낌 = 자리 · 크기 · 기울기
         function sgbDraw() {
             const it = sgbIt(SGB.view); if (!it) { sgbBack(); return; }
@@ -101,9 +98,9 @@
                 : `<button type="button" class="sgb-buy" data-a="get" data-id="${id}">${hp ? SGB_H + hp + ' 하트로 받기' : '무료로 받기'}</button>`
                     + (it.star ? '<p class="sgb-own">⭐ 만든 사람에게 별을 보냈어요</p>' : it.got ? `<button type="button" class="sgb-star" data-a="star" data-id="${id}">⭐ 만든 사람에게 별 주기</button>` : '');
             sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-det"><div><span class="sgb-pic sgb-big" ${bg}>${sgbImg(big)}</span>${many ? `<div class="sgb-strip"><button type="button" data-a="pic" data-p="-1" class="${SGB.pic < 0 ? 'on' : ''}" ${bg} aria-label="전체 보기">${sgbImg(it.th)}</button>${S.map((u, i) => `<button type="button" data-a="pic" data-p="${i}" class="${SGB.pic === i ? 'on' : ''}" ${bg} aria-label="${i + 1}번 스티커">${sgbImg(u)}</button>`).join('')}</div>` : ''}</div>
-                <div class="sgb-inf">${it.by ? `<span class="sgb-by">${sgbEsc(it.by)}</span>` : ''}<h2>${sgbEsc(it.nm)}</h2>${sgbPrice(it)}
-                    <dl><div><dt>들어 있는 것</dt><dd>${n}개</dd></div>${kind ? `<div><dt>종류</dt><dd>${sgbEsc(kind)}</dd></div>` : ''}<div><dt>올린 날</dt><dd>${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}</dd></div><div><dt>받는 곳</dt><dd>내 스티커 서랍</dd></div></dl>
-                    ${sgbSum(it)}${act}${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${id}">이 스티커 신고하기</button>`}</div></div>
+                <div class="sgb-inf"><h2>${sgbEsc(it.nm)}</h2>${sgbPrice(it)}
+                    <dl><div><dt>들어 있는 것</dt><dd>${n}개</dd></div>${kind ? `<div><dt>종류</dt><dd>${sgbEsc(kind)}</dd></div>` : ''}<div><dt>올린 날</dt><dd>${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}</dd></div><div><dt>올린 사람</dt><dd>${sgbEsc(it.by || '닉네임 없음')}</dd></div></dl>
+                    ${act}${it.mine ? '' : `<button type="button" class="sgb-rep" data-a="rep" data-id="${id}">이 스티커 신고하기</button>`}</div></div>
                 ${many ? `<section><h3>들어 있는 스티커</h3><div class="sgb-all">${S.map(u => `<span ${bg}>${sgbImg(u)}</span>`).join('')}</div></section>` : ''}
                 ${S.length ? `<section><h3>다이어리에 붙이면 이런 느낌</h3><div class="sgb-page"><p>오늘의 기록</p>${S.slice(0, 6).map((u, i) => { const q = SGB_PG[S.length === 1 ? 3 : i]; return `<span style="left:${q[0] - q[2] / 2}%;top:${q[1] - q[2] * 1.05}%;width:${q[2]}%;rotate:${q[3]}deg">${sgbImg(u)}</span>`; }).join('')}</div></section>` : ''}
                 ${it.mine ? '' : `<section><h3>받기 전에 알아 두세요</h3><ul><li>받은 스티커는 스티커 서랍에 들어가고, 쓰면 없어져요.</li><li>몇 번이고 받을 수 있어요. 받을 때마다 새 스티커가 생기${hp ? '고 하트가 들어요' : '어요'}.</li>${hp ? '<li>낸 하트는 만든 사람에게 가고, 돌려받을 수 없어요.</li>' : ''}</ul></section>`}
@@ -121,7 +118,7 @@
             g.close(); const n = await ishReceive(pack, true);   // 넣는 동안은 ishReceive 의 게이지
             if (hp && n > 0 && window.heartSpend) { const r = await heartSpend(hp, 'share:' + hnm); if (r && r.ok) { sgbPaidSet(sgbPaid().concat([{ id, buy: ishRid() }])); sgbPaidGo(); } }
             if (n > 0) sgbMark(id, { got: 1 });
-            if (SGB.tab === 'all') { sgbPaint(); sgbMy(); }
+            if (SGB.tab === 'all') sgbPaint();
         }
         /* 💗 올린 사람 앞으로 하트 알리기 = 구매 번호(buy)마다 하나 · 못 보냈으면 (인터넷이 끊김) 기억해 뒀다가 다음에 다시 (서버는 같은 번호를 한 번만 쌓아요 · 도련 12-30) */
         const sgbPaid = () => { const v = typeof prefGet === 'function' ? prefGet('diary_share_paid', 'malang_share_paid') : null; return Array.isArray(v) ? v : []; };

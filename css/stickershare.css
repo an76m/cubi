@@ -26,7 +26,6 @@
 .sgb-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .sgb-strip button { width: 66px; height: 66px; padding: 5px; border-radius: 13px; border: 2.5px solid transparent; cursor: pointer; }
 .sgb-strip .on { border-color: #ee7fa2; }
-.sgb-by { font-weight: 600; color: #93707c; }
 .sgb-inf h2 { margin: 4px 0 10px; font-size: 29px; line-height: 1.3; overflow-wrap: anywhere; }
 .sgb-inf > .sgb-pr { margin: 0 0 18px; gap: 8px; font-size: 29px; }
 .sgb-inf > .sgb-pr .sgb-h { width: 27px; height: 27px; }
@@ -34,10 +33,8 @@
 .sgb-inf dl div { display: flex; padding: 11px 2px; border-bottom: 1.5px solid #f3dde4; }
 .sgb-inf dt { width: 104px; color: #93707c; }
 .sgb-inf dd { margin: 0; font-weight: 600; }
-.sgb-sum { display: flex; justify-content: space-between; min-height: 24px; margin: 16px 2px 12px; font-size: 15px; color: #7d626c; }
-.sgb-sum b { color: #4b3740; font-variant-numeric: tabular-nums; }
 .sgb-buy, .sgb-star, .sgb-off { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border: 0; border-radius: 16px; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
-.sgb-buy { background: #d9527c; color: #fff; }
+.sgb-buy { margin-top: 20px; background: #d9527c; color: #fff; }
 .sgb-buy .sgb-h { fill: #fff; }
 .sgb-star { margin-top: 10px; min-height: 48px; font-size: 16px; background: #fff4d2; color: #80601a; box-shadow: inset 0 0 0 1.5px #ecd08a; }
 .sgb-off { min-height: 48px; font-size: 16px; background: #fff; color: #8a5a6a; box-shadow: inset 0 0 0 1.5px #ecccd7; }
