@@ -1,22 +1,22 @@
 /* 말랑달콤 다이어리 - js/itemshare.js
-   📤 공유 파일로 저장 · 📥 공유 파일 불러오기 (도련 10-27 · 스티커 · 책상 소품 · 문구 모두 같은 규칙)
+   📤 공유 파일로 저장 · 📥 공유 파일 불러오기 (도련 10-27 · 스티커 · 책상 소품 · 문구 · 🎭 인형극 모두 같은 규칙 = 파일 주고받기는 여기 한 곳)
    - 유일한 1개 = 계정마다 따로 인식되는 1개 (도련) : 복사는 되지만 들어오는 순간 그 계정의 새 1개로 바뀌어요
    - 📤 저장 : 내 열쇠로 잠긴 물건을 풀어서 → 모든 말랑달콤 앱이 여는 '공용 포장'(사람은 못 고침)으로 다시 싸고 → 파일 번호(t)를 붙여 기기에 저장
        저장해도 내 것은 그대로 (공유 = 복사) · ✂️ 내가 만든 것(from: 'mine')만 저장돼요 (도련 11-09 · 무료 · 선물 · 공유받은 것 · 유료는 안 돼요)
    - 📥 불러오기 : 공용 포장을 열고 → 이 계정에서 이미 불러온 파일 번호면 거절 (같은 파일로 두 개 만들기 막기)
-       → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요)
+       → 스티커 = js/own.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/desk.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요) · 🎭 인형극 = js/puppet.js psTake (내 인형극에 새 1개)
        불러온 파일 번호는 설정 / 책상설정.json (🔐) 'diary_share_got' 에 기억해요
    - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 같은 묶음 번호(t)는 한 번만 (🌈 남이 올린 스티커만 몇 번이고 · 도련 12-30)
    - 파일 모양 : { malang_share: 1, kind, by, d: 공용 포장 } · 예전 공유 파일(malang_sticker · 포장 없음)은 안 받아요 (개발 중 · 옮기는 코드 없음) */
 
         /* 🙈 공유 스위치 (도련 11-10) : 지금은 💻 📲 📱 모두 숨김 · 카페 = 만든 스티커 선보이기 · 공유 = 나중에 🚪 이동 › 다꾸러 광장에서
-           true 로 바꾸면 서랍 '공유' · 스티커 창 '공유 파일 불러오기' · 책상 꾸미기 '불러오기' 가 다시 보여요 (기능 코드는 그대로 둬요) */
+           true 로 바꾸면 서랍 '공유' · 스티커 창 '공유 파일 불러오기' · 책상 꾸미기 '불러오기' · 🎭 인형극 '파일로 저장 · 파일 불러오기' 가 다시 보여요 (기능 코드는 그대로 둬요) */
         window.SHARE_ON = false;
         const ISH_WHO = 'malang-share|v1';                                      // 🔐 공용 포장 열쇠 이름 (모든 앱이 같아요 · 바꾸면 예전 공유 파일을 못 열어요)
         const ISH_GOT = 'diary_share_got', ISH_GOT_L = 'malang_share_got', ISH_GOT_MAX = 5000;
         const ishRid = () => Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 12);
         const ishGot = () => { const v = typeof prefGet === 'function' ? prefGet(ISH_GOT, ISH_GOT_L) : null; return Array.isArray(v) ? v : []; };
-        const ISH_NAME = { sticker: '스티커', desk: '책상 소품', gd: '문구' };
+        const ISH_NAME = { sticker: '스티커', desk: '책상 소품', gd: '문구', play: '인형극' };
 
         async function ishPack(kind, items, by) {
             const body = { v: 1, t: ishRid(), kind, by: by || '', at: Date.now(), items };
@@ -55,6 +55,8 @@
             if (from !== 'mine') return ishSave('desk', [], '', 1);   // ✂️ 내가 만든 소품만 (지금은 만드는 소품이 없어서 늘 막혀요 · 버튼도 숨김)
             return ishSave('desk', [Object.assign({ id: o.id }, img ? { img } : {})], dkName(o));
         }
+        /* 📤 인형극 하나 (show = js/puppet.js psPack) : ✂️ 공유받은 것은 안 돼요 (다른 것과 같게 · 도련 12-30) */
+        function ishSavePlay(show, defName) { return show.from === 'share' ? ishSave('play', [], '', 1) : ishSave('play', [show], defName); }
         /* 📥 불러오기 */
         function ishPick() {
             const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
@@ -96,15 +98,18 @@
                 } else if (body.kind === 'desk') {
                     if (window.deskOwnReady) await deskOwnReady();                  // 💤 먼저 가진 소품 목록 (도련 11-07)
                     for (const it of body.items) { if (it && window.deskReceive && deskReceive(it.id, 'share', imgOk(it.img) ? it.img : '')) n++; else skip++; }
+                } else if (body.kind === 'play') {
+                    await jsNeed('puppet');                                     // 🎭 쓸 때 읽는 파일 (js/util.js JS_LAZY)
+                    for (const it of body.items) { if (await psTake(it, String(body.by || ''))) n++; else skip++; }
                 } else {
                     for (const it of body.items) { const r = it && window.gdGive ? gdGive(it.id, true, 'share') : 'no'; /* 같은 것이 있어도 하나 더 (도련 11-07) */ if (r === 'ok') n++; else skip++; }
                 }
-            } catch (e) { console.warn(e); showMsg('⚠ 받다가 멈췄어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); }
+            } catch (e) { console.warn(e); showMsg('⚠ 받다가 멈췄어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); if (!n) return 0; }   // 하나도 못 받았으면 = 파일을 다시 쓸 수 있게 (받은 번호에 안 적어요)
             finally { g.close(); }
             if (!again && (n || !skip)) { got.push(body.t); if (typeof prefSet === 'function') prefSet(ISH_GOT, ISH_GOT_L, got.slice(-ISH_GOT_MAX)); }   // 하나라도 받았으면 이 파일은 끝
-            const where = body.kind === 'sticker' ? '✨ 스티커 → 서랍' : body.kind === 'desk' ? '📦 소품 보관함' : '🗄️ 문구함';
+            const where = body.kind === 'sticker' ? '✨ 스티커 → 서랍' : body.kind === 'desk' ? '📦 소품 보관함' : body.kind === 'play' ? '🎭 내 인형극' : '🗄️ 문구함';
             showMsg(n ? `📥 받았어요! ${ISH_NAME[body.kind]} ${n}개${body.by ? ` <small>(by ${String(body.by).replace(/[<>&]/g, '')})</small>` : ''}<br><span style="font-size:12px;color:#777;">${where}에 넣었어요${skip ? ` · 이미 있는 ${skip}개는 건너뛰었어요` : ''}</span>`
                 : `받을 것이 없었어요${skip ? ` (이미 있는 ${skip}개)` : ''}.`);
             return n;
         }
-        window.ishSaveStickers = ishSaveStickers; window.ishStickerItems = ishStickerItems; window.ishPack = ishPack; window.ishReceive = ishReceive; window.ishSaveDesk = ishSaveDesk; window.ishPick = ishPick; window.ishImport = ishImport;
+        window.ishSaveStickers = ishSaveStickers; window.ishStickerItems = ishStickerItems; window.ishPack = ishPack; window.ishReceive = ishReceive; window.ishSaveDesk = ishSaveDesk; window.ishSavePlay = ishSavePlay; window.ishPick = ishPick; window.ishImport = ishImport;

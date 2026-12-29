@@ -1,12 +1,13 @@
 /* 말랑달콤 다이어리 - js/puppet.js
    🎭 인형극 : 내가 만든 인형들을 무대에 세우고, 장면마다 배경 · 자리 · 대사 · 표정을 정해서 짧은 상황극을 만들어요
        (카페 → 🧸 인형방 → 🎭 인형극)
-   - 📚 목록 : 내 인형극 · ➕ 새 인형극 · 📂 파일 불러오기
+   - 📚 목록 : 내 인형극 · ➕ 새 인형극 · 📂 파일 불러오기 (🙈 공유 스위치)
    - ✏️ 만들기 : 장면(최대 30) → 🏞 배경(무대 9가지 + 내 사진) · 🧸 인형(장면마다 5명까지 · 끌어서 자리 · 크기 · 뒤집기) · 💬 대사(누가 · 표정 · 말)
    - ▶ 공연 : 막이 열리고 → 제목 → 장면마다 말풍선이 타자 치듯 나오고, 말하는 인형은 콩 뛰며 표정이 바뀌어요 → 끝 → 막이 닫혀요
    - 저장 : 로그인 → 내 드라이브 / 말랑달콤 / 인형극 / 제목.json · 게스트 → 이 기기에만
-       인형극 파일 안에 나온 인형들이 같이 들어 있어서(cast) 파일 하나로 다른 사람과 나눌 수 있어요
-   - 📷 장면 사진 (PNG) · 📔 일기에 붙이기 (장면 사진) · 📤 파일로 저장 (이름.json)
+   - 📤 파일로 저장 · 📂 파일 불러오기 = 스티커 · 소품 · 문구와 같은 공유 파일 (js/itemshare.js 한 곳 · ishSavePlay · ishPick · 단추도 같은 SHARE_ON 스위치 · 도련 12-30)
+       나온 인형들이 같이 들어 있어서(cast) 파일 하나로 나눌 수 있어요 · 받은 것 = psTake 가 내 인형극에 새 1개로 (from: 'share' · 다시 공유는 안 돼요)
+   - 📷 장면 사진 (PNG) · 📔 일기에 붙이기 (장면 사진)
    - 인형 그림 · 움직임은 js/doll-render.js 의 dollDataUrl (인형에 정한 움직임 그대로 살아 움직여요)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (인형극만 '준비 중')
    ※ 파일 불러오는 순서: … → doll-render → doll-store → doll-room → doll-move → char-move → puppet → service */
@@ -66,7 +67,7 @@
                 return { bg, actors, lines };
             }).filter(Boolean);
             if (!scenes.length) scenes.push({ bg: 'room', actors: [], lines: [] });
-            return { v: 1, title: dollText(o.title, 20), by: dollText(o.by, 12), cast, pics, scenes };
+            return Object.assign({ v: 1, title: dollText(o.title, 20), by: dollText(o.by, 12), cast, pics, scenes }, o.from === 'share' ? { from: 'share' } : {});   // from = 📥 공유받은 인형극
         }
         /* 저장할 때 : 장면에서 안 쓰는 인형 · 사진은 빼고 번호를 다시 매겨요 */
         function psPack(show) {
@@ -80,7 +81,7 @@
                 });
                 return { bg, actors, lines: s.lines.filter(l => l.t).map(l => ({ w: l.w, e: l.e, t: l.t })) };
             });
-            return { v: 1, title: show.title, by: show.by, cast, pics, scenes };
+            return Object.assign({ v: 1, title: show.title, by: show.by, cast, pics, scenes }, show.from === 'share' ? { from: 'share' } : {});
         }
         const psName = show => (dollText(show.title, 20).replace(/[\\/:*?|]/g, '').trim() || '이름 없는 인형극');
 
@@ -100,22 +101,35 @@
             return psClean(JSON.parse(await readFileText(ent.id)));
         }
         async function psSaveStore() {
-            const body = psPack(PS.show), name = psName(PS.show);
+            const r = await psPut(PS.show, PS.id, PS.nm);
+            if (!r) return false;
+            PS.id = r.id; PS.mt = r.mt; PS.nm = r.nm; return true;
+        }
+        /* 인형극 하나 저장 (id 없으면 새 1개) → { id, mt, nm } · 못 하면 null */
+        async function psPut(show, id, nm) {
+            const body = psPack(show), name = psName(show);
             if (!psDrive()) {
-                const list = psGuestRead(), id = PS.id || 'g-' + Date.now().toString(36), now = Date.now();
+                const list = psGuestRead(), now = Date.now(); id = id || 'g-' + now.toString(36);
                 const next = [{ id, show: body, mt: now }].concat(list.filter(e => e.id !== id));
-                if (!psGuestWrite(next)) return false;
-                PS.id = id; PS.mt = now; return true;
+                return psGuestWrite(next) ? { id, mt: now, nm: name } : null;
             }
             const dir = await getFolder(PS_FOLDER(), true);
-            const id = PS.id;                                    // 🗑 그 사이 지워졌으면 = 쓰기가 'gone' → 아래에서 새로 만들어요 (도련 11-17 · 예전 = 쓰기 전에 살아 있나 묻기)
+            // 🗑 id 가 그 사이 지워졌으면 = 쓰기가 'gone' → 아래에서 새로 만들어요 (도련 11-17 · 예전 = 쓰기 전에 살아 있나 묻기)
             let saved;
             try { saved = await driveUpsert(dir, name + '.json', id, JSON.stringify(body)); }
             catch (e) { if (e && e.code === 'gone') saved = await driveUpsert(await getFolder(PS_FOLDER(), true), name + '.json', null, JSON.stringify(body)); else throw e; }
-            if (id && saved.id === id && PS.nm && PS.nm !== name) {                  // 제목을 바꿨으면 파일 이름도 (PS.nm = 열 때 · 저장할 때 파일 이름 · 도련 11-17)
+            if (id && saved.id === id && nm && nm !== name) {                  // 제목을 바꿨으면 파일 이름도 (nm = 열 때 · 저장할 때 파일 이름 · 도련 11-17)
                 try { await gfetch(`${DRIVE_API}/${saved.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ name: name + '.json' }) }); } catch (e) {}
             }
-            PS.id = saved.id; PS.mt = saved.modifiedTime; PS.nm = name; return true;
+            return { id: saved.id, mt: saved.modifiedTime, nm: name };
+        }
+        /* 📥 공유받은 인형극 1개 → 내 인형극에 새 1개 (js/itemshare.js ishReceive 가 불러요) → 넣었으면 true */
+        async function psTake(o, by) {
+            const show = o && Array.isArray(o.scenes) ? psClean(o) : null; if (!show) return false;
+            show.from = 'share'; show.by = dollText(by, 12) || show.by; if (!show.title) show.title = '받은 인형극';
+            if (!(await psPut(show, null))) throw new Error('인형극 저장');
+            if (PS.built && !PS.show && getComputedStyle(pzq('puppetShow')).display !== 'none') psShowList();   // 📚 목록을 보던 중 = 바로 보여요
+            return true;
         }
         async function psDelete(ent) {
             if (!psDrive()) { psGuestWrite(psGuestRead().filter(e => e.id !== ent.id)); return; }
@@ -137,9 +151,8 @@
                   <p class="ps-tip">내 인형돌이 배우가 되어 짧은 이야기를 연기해요.<br>장면마다 배경 · 자리 · 대사를 정하면 막이 열리고 공연이 시작돼요!</p>
                   <div class="ps-top-btns">
                     <button type="button" class="btn btn-primary" id="psNewBtn">➕ 새 인형극 만들기</button>
-                    <button type="button" class="btn" id="psOpenFile">📂 파일 불러오기</button>
+                    ${window.SHARE_ON ? '<button type="button" class="btn" id="psOpenFile" onclick="ishPick()">📂 파일 불러오기</button>' : ''}
                   </div>
-                  <input type="file" id="psFile" accept=".json,application/json" style="display:none">
                   <div class="ps-list" id="psList"></div>
                 </div>
                 <div id="psEdit" style="display:none">
@@ -161,7 +174,7 @@
                     <button type="button" class="btn" id="psSave">💾 저장</button>
                     <button type="button" class="btn" id="psShot">📷 장면 사진</button>
                     <button type="button" class="btn" id="psStick">📔 일기에 붙이기</button>
-                    <button type="button" class="btn" id="psExport">📤 파일로 저장</button>
+                    ${window.SHARE_ON ? '<button type="button" class="btn" id="psExport" onclick="psShare()">📤 파일로 저장</button>' : ''}
                     <button type="button" class="btn" id="psBack">◀ 목록</button>
                   </div>
                 </div>
@@ -184,8 +197,6 @@
             </div>`;
             while (w.firstElementChild) document.body.appendChild(w.firstElementChild);
             pzq('psNewBtn').onclick = () => psOpenEdit(null, psNew());
-            pzq('psOpenFile').onclick = () => pzq('psFile').click();
-            pzq('psFile').onchange = psImport;
             pzq('psList').addEventListener('click', psListClick);
             pzq('psTitle').addEventListener('input', e => { PS.show.title = dollText(e.target.value, 20); PS.dirty = true; });
             pzq('psTabs').addEventListener('click', e => { const b = e.target.closest('[data-pst]'); if (b) { PS.tab = b.dataset.pst; psRenderStage(); psRenderPanel(); } });
@@ -199,7 +210,6 @@
             pzq('psSave').onclick = () => psSave(true);
             pzq('psShot').onclick = psShot;
             pzq('psStick').onclick = psStick;
-            pzq('psExport').onclick = psExport;
             pzq('psBack').onclick = psBack;
             pzq('psPStage').addEventListener('click', () => psPlayStep(+1, true));
             pzq('psPPrev').onclick = () => psPlayStep(-1, true);
@@ -456,28 +466,7 @@
                 ? shxAsk('🎭 인형극 제목', '', '', true).then(a => a && dollText(a.name, 20))
                 : Promise.resolve(prompt('인형극 제목을 정해 주세요') || '').then(t => dollText(t, 20));
         }
-        async function psExport() {
-            if (!PS.show) return;
-            const a = await shxAsk('📤 인형극 파일로 저장', psName(PS.show), PS.show.by, false, '불러온 사람에게 <b>만든 사람</b>으로 보여요');
-            if (!a) return;
-            PS.show.by = a.by; pzq('psBy').textContent = a.by || '🏛 주민센터에서 닉네임을 정하면 들어가요';
-            const blob = new Blob([JSON.stringify(Object.assign({ malang_show: 1 }, psPack(PS.show)))], { type: 'application/json' });
-            downloadBlob(blob, `${a.name}.json`);
-        }
-        function psImport(e) {
-            const f = e.target.files && e.target.files[0]; e.target.value = '';
-            if (!f) return;
-            if (f.size > 8e6) { showMsg('인형극 파일이 너무 커요.'); return; }
-            f.text().then(t => {
-                let o = null; try { o = JSON.parse(t); } catch (x) {}
-                if (o && o.malang_doll) { showMsg('👧 인형돌 파일이에요.<br>인형돌 파일은 열 수 없어요.'); return; }
-                const show = o && o.malang_show ? psClean(o) : null;
-                if (!show) { showMsg('⚠ 말랑달콤 인형극 파일이 아니에요.'); return; }
-                if (!show.title) show.title = '받은 인형극';
-                psOpenEdit(null, show);
-                showMsg(`🎭 '${psEsc(show.title)}' 인형극을 불러왔어요!<br><span style="font-size:12px;color:#777;">💾 저장을 누르면 내 인형극에 들어가요.</span>`);
-            });
-        }
+        const psShare = () => { if (PS.show) ishSavePlay(psPack(PS.show), psName(PS.show)); };   // 📤 공유 파일 (js/itemshare.js)
         async function psBack() {
             if (PS.dirty && (await showMsg('고친 인형극이 저장되지 않았어요.<br>저장할까요?', true))) { if (!(await psSave(false))) return; }
             psShowList();
@@ -628,7 +617,7 @@
             document.body.classList.remove('fc-lock');
             if (p && p.fromList) { PS.show = null; }
         }
-        window.openPuppetShow = openPuppetShow;
+        window.openPuppetShow = openPuppetShow; window.psShare = psShare; window.psTake = psTake;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['puppet'] = true;

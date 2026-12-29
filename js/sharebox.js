@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/sharebox.js
    💾 파일로 저장 공통 : 파일 이름 · 만든 사람 묻기 (shxAsk) · .json 내려받기 (shxDownload)
-   - 쓰는 곳 : 📤 공유 파일 (js/itemshare.js) · 💾 인형 파일 (js/doll-room.js) · 🎭 인형극 제목 (js/puppet.js)
+   - 쓰는 곳 : 📤 공유 파일 (js/itemshare.js · 🎭 인형극 파일도) · 🎭 인형극 제목 (js/puppet.js)
    - 예전 스티커 · 배경지 공유 파일(malang_sticker · malang_pattern)과 공유받은 칸은 없앴어요 (도련 11-05 · 공유는 js/itemshare.js 하나) */
 
         const shxq = id => document.getElementById(id);
