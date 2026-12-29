@@ -29,8 +29,8 @@ html.desk-on.dk-bgon .pg-bar.done { padding: 4px 12px; }
 .pg-bar.done { padding: 7px 14px; background: #eefaf2; border-color: #4f8a64; box-shadow: 0 3px 0 rgba(79, 138, 100, .25); }
 .pg-bar.done .pg-t { color: #3f7a55; padding: 0; font-size: 13px; }
 .pg-bar.busy { pointer-events: none; opacity: .6; }
-#customAlertConfirmBtn .pg-ok-sub, #customAlertCancelBtn .pg-ok-sub { display: block; font-size: 11px; word-break: keep-all; font-weight: normal; opacity: .85; margin-top: 1px; }   /* 다꾸완료 단추 안 둘째 줄 '완료하면 수정불가' (도련 12-18) */
-#customAlertConfirmBtn:has(.pg-ok-sub), #customAlertCancelBtn:has(.pg-ok-sub) { flex-direction: column; line-height: 1.25; }
-#customAlertModal:has(#customAlertCancelBtn .pg-ok-sub) .alert-card { width: min(600px, 94vw); max-width: none; }   /* ✕ 물음 = 단추 글이 길어요 → 창 · 단추를 넉넉하게 (도련 12-18) */
-#customAlertModal:has(#customAlertCancelBtn .pg-ok-sub) .alert-btns .btn { border-radius: 14px !important; min-height: 74px; padding: 12px 16px; font-size: 16px; gap: 4px; }
-#customAlertModal:has(#customAlertCancelBtn .pg-ok-sub) .pg-ok-sub { font-size: 12.5px; line-height: 1.4; }
+/* ✅ 오른쪽 아래 [다꾸 완성] (도련 12-29 · js/pagedone.js ui) = 📔 다이어리모드에서만 · 완성한 페이지 · 저장 중 = 숨어요 · 꾸민 게 없으면 연하게 */
+.pg-fin { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 930; display: none; height: 48px; padding: 0 24px; border: 2px solid #fff; border-radius: 99px; background: #f27fa5; color: #fff; font: inherit; font-size: 16px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 12px rgba(160, 80, 105, .28); transition: opacity .2s; }
+html.desk-on.dk-bgon:not(.dk-landing):not(.desk-edit) .pg-fin.on { display: block; }
+.pg-fin.none { opacity: .55; }
+.pg-fin:active { translate: 0 1px; }

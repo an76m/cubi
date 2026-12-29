@@ -121,7 +121,7 @@
         mo && mo.takeRecords();                                               // 불러온 것은 '새로 붙인 것'이 아니에요
         if (prev && prev !== key && dirty(prev) && PG.warned !== prev && window.showMsg) {
             PG.warned = prev;
-            showMsg('✏️ 꾸미던 페이지는 <b>아직 완성 전</b>이에요.<br><span style="font-size:12px;color:#777;">다시 펼친 뒤 ✕ 닫기에서 <b>다꾸완성</b>를 눌러야 다이어리에 저장돼요</span>');
+            showMsg('✏️ 꾸미던 페이지는 <b>아직 완성 전</b>이에요.<br><span style="font-size:12px;color:#777;">다시 펼친 뒤 오른쪽 아래 <b>다꾸 완성</b>을 눌러야 다이어리에 저장돼요</span>');
         }
         ui();
         if (!PG.asked) ask();
@@ -305,12 +305,20 @@
         let b = q('pgBar');
         if (!b) {
             b = document.createElement('div'); b.id = 'pgBar'; b.className = 'pg-bar';
-            b.innerHTML = '<small class="pg-t" id="pgT"></small>';   // 💾 임시보관 · ✅ 완료 단추와 '이 기기에 임시보관' 글은 뺐어요 (도련 12-18 '사용자는 임시보관 · 이 기기를 잘 몰라 · 기기 저장은 숨어서') · 완료 = ✕ 닫기 물음의 다꾸완료
+            b.innerHTML = '<small class="pg-t" id="pgT"></small>';   // 💾 임시보관 · ✅ 완료 단추와 '이 기기에 임시보관' 글은 뺐어요 (도련 12-18 '사용자는 임시보관 · 이 기기를 잘 몰라 · 기기 저장은 숨어서') · 완성 = 오른쪽 아래 [다꾸 완성] (아래 #pgFin)
             document.body.appendChild(b);
+        }
+        let f = q('pgFin');
+        if (!f) {                                                              // ✅ 오른쪽 아래 [다꾸 완성] (도련 12-29) : 📔 다이어리모드에서만 (css) · 꾸민 게 없으면 연하게
+            f = document.createElement('button'); f.type = 'button'; f.id = 'pgFin'; f.className = 'pg-fin'; f.textContent = '다꾸 완성';
+            f.addEventListener('pointerdown', e => e.stopPropagation());
+            f.addEventListener('click', e => { e.stopPropagation(); if (!PG.busy && !dirty(curKey())) { showMsg('✏️ 아직 꾸민 것이 없어요.'); return; } done(); });
+            document.body.appendChild(f);
         }
         const key = curKey(), show = on() && coverOpen() && !(typeof turn !== 'undefined' && turn) && PG.key === key;
         const mode = !show ? '' : PG.done ? 'done' : '';                       // 위 띠 = 완료한 페이지 표시만
         b.className = 'pg-bar' + (mode ? ' on ' + mode : '') + (PG.busy ? ' busy' : '');
+        f.classList.toggle('on', show && !PG.done && !PG.busy); f.classList.toggle('none', !dirty(key));
         q('pgT').innerHTML = mode === 'done' ? '✅ 완성한 페이지 · 고칠 수 없어요' : '';
         if (show && !PG.gating && !PG.busy && !PG.done && dirty(key) && others(key).length) gate();   // 스티커만 쓰고 아직 저장 전이어도
     }
@@ -332,19 +340,14 @@
         mo.observe(c, { childList: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
-    /* 📔 다이어리모드 ✕ (도련 11-15 · js/desk.js dkModeExit) : 완료 전 꾸민 게 있으면 [💾 임시보관] [그냥 닫기] (1224 : 🗑 지우기 영구 삭제 · 1221 : 계속 꾸미기 없앰 · 버튼 말고 창이 닫히면 그대로)
-       💾 = 이 기기에 그대로 두고 닫기 (다시 펼치면 이어서) · 그냥 닫기 = 그대로 닫기 (꾸미는 동안 이 기기에 늘 담겨서 다시 펼치면 이어서) · 예전 🗑 지우기 = 이 페이지에 꾸민 것을 지우고 닫기 (붙인 스티커는 서랍으로 · 드라이브는 원래 그대로) */
-    async function closeAsk() {                                              // 📔 다이어리모드 ✕ (도련 12-18) : [그냥 닫기] = 이 기기에 몰래 저장하고 닫기 (다시 펼치면 이어서) · [다꾸완료 · 완료하면 수정불가] = 완료 (드라이브) · 창만 닫히면 그대로
+    /* 📔 다이어리모드 ✕ · ⏻ 전원 (도련 12-29) : 완성 전 꾸민 게 있으면 = '미완성 다꾸는 이 기기에서만 이어서 작업가능' [확인] → 이 기기에 저장하고 닫기 (다시 펼치면 이어서) · 창만 닫히면 그대로 · 완성 = 오른쪽 아래 [다꾸 완성] (ui · #pgFin) */
+    async function closeAsk() {
         const key = curKey();
         if (!on() || PG.busy || PG.done || !key || !dirty(key)) return !PG.busy;
-        const a = q('customAlertConfirmBtn'), b = q('customAlertCancelBtn'), oa = a.innerHTML, ob = b.innerHTML;
-        a.innerHTML = '다꾸 완성<small class="pg-ok-sub">완성 된 다꾸는 고정으로 저장되어 수정불가</small>'; b.innerHTML = '미완성 다꾸 닫기<small class="pg-ok-sub">미완성 다꾸는 이 기기에서만 이어서 작업가능</small>';   // 단추 글 (도련 12-18)
-        let r; try { r = await showMsg('✏️ 꾸미던 페이지를 어떻게 할까요?', true); } finally { a.innerHTML = oa; b.innerHTML = ob; }
-        if (r !== true && r !== false) return false;                          // 물음 창만 닫혔어요 = 계속 꾸미기
+        if (await showMsg('✏️ 미완성 다꾸는 이 기기에서만<br>이어서 작업가능') !== true) return false;
         if (curKey() !== key) return false;
-        try { if (typeof saveData === 'function') await saveData(false); } catch (e) {}   // 마지막 손길까지 (이 기기에)
-        if (r === false) { await flush(key); return true; }                   // 그냥 닫기 = 이 기기에 저장 (글로 알리지 않아요)
-        await finish(key); return true;                                       // 다꾸완료 = 드라이브로 (못 올리면 finish 가 이 기기에 두고 다음에 마저 올려요)
+        try { if (typeof saveData === 'function') await saveData(false); } catch (e) {}   // 마지막 손길까지
+        await flush(key); return true;
     }
     window.pgCloseAsk = closeAsk;
     window.pgDone = done; window.pgDoneOf = pgDoneOf;
