@@ -148,15 +148,26 @@
         }
     }
     /* ✨ 하트가 생겼어요 (도련 12-11 '빠져나갈 때 계산기가 있듯이 · 생길 때도 화면 가운데에 잘 보이게') : 큰 하트 톡 + '+n' + 가진 하트 세기 (전 → 후) → 작은 하트들이 ⏻ 옆 지갑으로 쏙
-         n = 받은 하트 · after = 받은 뒤 하트 (없으면 지금) · what = 어디서 (📅 출석 도장 …) · 톡 = 바로 닫기 */
-    function heartGain(n, after, what) {
-        n = Math.floor(+n || 0); if (n < 1 || !document.body) return;
-        const old = document.getElementById('heartGain'); if (old) old.remove();
-        const to = Number.isFinite(+after) ? +after : (HT.n || 0), from = Math.max(0, to - n);
+         ⭐ 하나만 있어요 (도련 12-30 '1개를 만들어두고 필요할때 가지고 와서 하트값만') = heartGain(받은 하트, 어디서) → 하트를 지갑에 넣은 뒤 부르기만 하면 돼요 (📅 js/attend.js · 🌈 js/stickershare.js)
+         로그인 · 잠금 · 알림 창 · 앞의 연출이 떠 있으면 기다렸다가 차례로 · 같은 곳에서 온 것은 합쳐서 · 톡 = 바로 닫기 · 서버에 안 물어요 */
+    const GAIN = []; let gainT = 0;
+    const gainBusy = () => document.hidden || [...document.querySelectorAll('#driveGate, #lockScreen, #oneBlock, .note-dim, .ht-calc-dim, #arPop, #heartGain, #atFlipWrap, .bc-prog, #roomExit')].some(e => getComputedStyle(e).display !== 'none');
+    function heartGain(n, what) {
+        n = Math.floor(+n || 0); if (n < 1) return;
+        what = String(what || '💗 하트를 받았어요'); const g = GAIN.find(x => x.what === what); if (g) g.n += n; else GAIN.push({ n, what });
+        gainNext();
+    }
+    function gainNext() {
+        if (gainT || !GAIN.length) return;
+        if (gainBusy()) { gainT = setTimeout(() => { gainT = 0; gainNext(); }, 400); return; }
+        const g = GAIN.shift(); gainShow(g.n, g.what); gainNext();
+    }
+    function gainShow(n, what) {
+        const to = Math.max(0, (HT.n || 0) - GAIN.reduce((t, x) => t + x.n, 0)), from = Math.max(0, to - n);   // 뒤에 기다리는 것은 그 차례에 세요
         if (HT.hold != null) heartSet(HT.hold);                                  // 👛 📅 출석 도장 = 결과창이 뜰 때 지갑에도 (heartStamp · 도련 12-19)
         const el = document.createElement('div'); el.id = 'heartGain'; el.className = 'hg-dim';
         el.innerHTML = `<div class="hg-box" role="status" aria-live="polite"><div class="hg-rays"></div><i class="ht-h hg-big"></i>`
-            + `<b class="hg-plus">+${n}</b><div class="hg-what">${htmlEsc(String(what || '💗 하트를 받았어요'))}</div>`
+            + `<b class="hg-plus">+${n}</b><div class="hg-what">${htmlEsc(what)}</div>`
             + `<div class="hg-count"><span>가진 하트</span><i class="ht-h"></i><em>${from}</em></div></div>`;
         document.body.appendChild(el); document.body.classList.add('hg-on');   // 지갑은 연출 위로 (하트가 들어가는 게 보여요)
         const em = el.querySelector('.hg-count em'), t0 = performance.now() + 700, dur = 900;
