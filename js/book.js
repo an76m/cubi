@@ -159,7 +159,7 @@ function bookEdge(spec, k) {
     const c = bookCov(spec.frame), gut = ((window.MK && MK.GAP[spec.frame]) || 0) * k, cq = (spec.mm[0] * k + gut / 2) / 100;
     return { gut, l: gut / 2, t: c.t * cq + c.p, r: c.x * cq + c.p, b: c.b * cq + c.p, cq };
 }
-const bookVars = (spec, k) => { const e = bookEdge(spec, k), o = Object.assign({ '--gut': e.gut + 'px', '--el': e.l + 'px', '--et': e.t + 'px', '--er': e.r + 'px', '--eb': e.b + 'px' }, spec.vars); if (spec.frame) Object.assign(o, { '--gap': e.gut + 'px', '--gh': e.gut / 2 + 'px', '--mm': k + 'px', '--dy-face1': spec.face || 'none' }); return o; };
+const bookVars = (spec, k) => { const e = bookEdge(spec, k), o = Object.assign({ '--gut': e.gut + 'px', '--el': e.l + 'px', '--et': e.t + 'px', '--er': e.r + 'px', '--eb': e.b + 'px' }, spec.vars); if (spec.frame) Object.assign(o, { '--gap': e.gut + 'px', '--gh': e.gut / 2 + 'px', '--mm': k + 'px', '--dy-face1': spec.face1 || spec.face || 'none' }); return o; };   // face1 = 펼친 둘레가 겉과 다를 때 (🧥 커버 안쪽)
 const bookFrameHtml = (spec, slots) => { const [bk, fr] = dyParts({ b: spec.frame }), hy = window.dyHy ? dyHy(spec.frame, spec.mm[1]) : null;   // 📖 책상과 같은 부품
     return `<div class="dy-cq"><div class="dy-frame${hy ? ' dy-hy' : ''}" data-dy="${spec.frame}" style="${hy ? hy.map((y, i) => `--hy${i + 1}:${y}`).join(';') : ''}"><div class="dy-deco dy-bk" aria-hidden="true">${bk}</div><div class="bk-spread${spec.empty ? '' : ' dy-paper'}">${slots}</div><div class="dy-deco dy-fr" aria-hidden="true">${fr}</div></div></div>`; };
 function bookOpen(host, spec) {

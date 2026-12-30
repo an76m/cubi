@@ -70,6 +70,7 @@
             [['--dy-cover', 'cover'], ['--dy-page', 'page'], ['--dy-border', 'border'], ['--dy-accent', 'accent']].forEach(([v, n]) => k ? r.setProperty(v, k[n]) : r.removeProperty(v));
             const pid = b && dyyBasic() ? dyyColor(b.c) : t ? (t.pid || t.id) : '';   // 📁 펼친 권의 표지 · 링 = 그 상품 폴더의 파일 (도련 11-18)
             r.setProperty('--dy-face', window.dyFaceCss ? dyFaceCss(pid) : 'none'); r.setProperty('--dy-face1', window.dyFaceCss ? dyFaceCss(pid, 'px') : 'none');   // 📖 펼친 둘레 = 양쪽에 한 장씩 (css/anime.css .dy-cov)
+            if (window.ckPaint) ckPaint();                                     // 🧥 씌운 커버 (js/dycase.js)
             dyStrapPaint();                                                   // 🔘 스트랩 바인더
         }
         /* 🔘 스트랩 바인더 (도련 11-28 시안 A '모든지 현실처럼') : 링 바인더 표지 + 오른쪽 끈 + 은색 똑딱이 (상품공방 '스트랩')
@@ -77,6 +78,7 @@
            - 끈을 오른쪽으로 끌면 = 풀려요 (끈이 바깥으로 젖혀져요) · 풀린 끈을 왼쪽으로 끌어 덮으면 = 잠겨요 · 덮을 때 저절로 안 잠겨요 (수동 · 도련 11-28)
            - 잠김 · 풀림 = 권마다 이 기기에 (malang_strap · 화면 모습이라 드라이브엔 안 올려요) */
         function dyStrapNow() {
+            { const id = typeof dkyCur === 'function' ? dkyCur() : '', k = window.ckKeyOf && ckKeyOf(id); if (k) return { key: 'ck:' + k, ck: 1 }; }   // 🧥 커버 끈이 먼저
             const b = dyyBook(), t = !dyyBasic() && typeof dkType === 'function' ? dkType() : null;
             const d = b && dyyBasic() ? DY_DESIGNS.find(x => x.id === dyyColor(b.c)) : t;
             return d && d.strap ? { key: String((b && b.id) || (t && t.id) || 'x') } : null;
@@ -93,7 +95,8 @@
             }
             if (el.parentNode !== bk) bk.appendChild(el);                        // 책 안 · 겉표지 위 (겉표지는 밖을 잘라서 끈이 나올 수 없어요 · css .cv-strap = 겉표지와 같은 자리)
             el.dataset.k = s.key; el.classList.toggle('open', !strapShut(s.key)); el.style.removeProperty('--sr');
-            { const cs = getComputedStyle(cp), band = el.querySelector('.cv-band'); Object.assign(band.style, { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor, backgroundSize: cs.backgroundSize, backgroundPosition: '0 0' }); }   // 끈 = 표지와 같은 무늬 그대로
+            if (s.ck) el.querySelector('.cv-band').removeAttribute('style');       // 🧥 = 상품 그림 (css/dycase.css)
+            else { const cs = getComputedStyle(cp), band = el.querySelector('.cv-band'); Object.assign(band.style, { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor, backgroundSize: cs.backgroundSize, backgroundPosition: '0 0' }); }   // 끈 = 표지와 같은 무늬 그대로
         }
         function strapDown(e) {                                                // 🔘 끌기 = js/util.js strapDrag (책 엔진과 같이)
             const el = document.getElementById('cvStrap'); if (!el) return;
@@ -317,7 +320,7 @@
                 .concat((typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.k === '노트' && !p.off).map(p => ({   // 📕 페이지노트 = 완제품 (도련 11-11 · 받으면 바로 한 권)
                     cnt: p.g, desc: `${p.g} · 페이지노트 · ${p.n} (${p.mm}) · ${p.pg}펼침면 · 받을 때마다 새 노트 한 권 (다른 노트 기록과 따로)`, look: 'pnote', pid: p.id, cols: p.cols, n: p.n, cat: 'pgn', give: () => dyyPNoteGive(p), name: p.g })))
                 .concat((typeof DY_REFILLS !== 'undefined' ? DY_REFILLS : []).filter(r => !r.off && prodList(r.K).some(x => x.id === r.id)).map(r => ({   // 📅 날짜 내지 · 📄 페이지 내지 (샵 칸도 둘 · 도련 11-07)
-                    cnt: r.g, desc: `${r.t === 'date' ? '📅 날짜 내지 · 끼운 표지의 해를 따라가요' : `📄 페이지 내지 · ${r.pg}펼침면`} · ${r.n} (${r.mm}) · 🧩 같은 크기 바인더 표지에 끼워요`, look: 'refill', rid: r.id, lf: r.lf, rt: r.t, n: r.n, cat: r.t === 'date' ? 'dyr' : 'pgr', give: () => dyyRefillGive(r), name: r.g })));
+                    cnt: r.g, desc: `${r.t === 'date' ? '📅 날짜 내지 · 끼운 표지의 해를 따라가요' : `📄 페이지 내지 · ${r.pg}펼침면`} · ${r.n} (${r.mm}) · 🧩 같은 크기 바인더 표지에 끼워요`, look: 'refill', rid: r.id, lf: r.lf, rt: r.t, n: r.n, cat: r.t === 'date' ? 'dyr' : 'pgr', give: () => dyyRefillGive(r), name: r.g })), window.ckShop ? ckShop() : []);   // 🧥 다이어리커버 (js/dycase.js)
         }
         /* 🏪 샵 📖 펼쳐보기 = 가상 틀 (도련 11-27 '가상의 다이어리 틀 안에 디자인 · 페이지 수 · 표지에서 페이지 넘기기만') : 책 엔진 (js/book.js bookTry · 📒 🤍 와 같은 틀 · 처음부터 가운데)
              - 모양은 진짜 다이어리 것을 빌려요 = 묶음 그림 js/skins.js dyParts (링 · 밴드 · 접힘 · 리본) · 그 상품 링.svg (--dy-ring) · 표지.svg · 색 · 내지 무늬 · 규격 mm · 펼침면 수
@@ -340,6 +343,7 @@
                     spine: () => ring6 ? BOOK_RINGS : '', cvSpine: ring6 && !L.strap ? 'ring' : '',   // 🔘 스트랩 = 표지가 등까지 감싸 링이 안 보여요
                     vars: { '--dy-c': L.border, '--primary-accent': L.accent, '--page-bg': L.page } };   // 🎨 접힘 · 고무줄 · 책갈피 끈 = 그 책 색 (이 틀에만 · 내 다이어리 색은 그대로)
             };
+            if (x.look === 'dycase') return window.ckTry ? ckTry(x) : null;
             if (x.look === 'diary' || x.look === 'note') {
                 const d = DY_DESIGNS.find(v => v.id === x.dc), c = d && DY_COL[d.id]; if (!d || !c) return null;
                 return book({ yv: d.yr, yr: MK.yearSvg(d.yr, +x.yr || dyyThis()), nm: x.name || d.name, n: d.n, l1: `${x.look === 'note' ? '📓' : '📔'} ${x.name || d.name}`, l2: x.look === 'note' ? `${d.n} · ${dyyDays(+x.yr || dyyThis())}펼침면` : `${d.n} · ${dyyBind(d.b)}${d.strap ? ' · 스트랩' : ''}`, strap: x.look !== 'note' && d.strap, b: d.b, mm: d.mm, pid: d.id, cover: c.cover, border: c.border, accent: c.accent, page: c.page, P: x.look === 'note' ? dates(+x.yr || dyyThis(), d.lf) : [] });

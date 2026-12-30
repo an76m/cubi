@@ -6,6 +6,7 @@
        · 🗂️ 페이지바인더 { id: 'my…', t: 'binder', from, cv · cvf (표지 · 표지 from) · rf [끼운 내지 · 내지마다 from] … }
    - 📓 노트(날짜형 · 페이지형) = 완제품 → 받거나 만들면 바로 이 목록에
    - 🗂️ 바인더(날짜형 · 페이지형) = 조립품 → 받거나 만든 표지 · 내지는 재료 목록에 있다가 🧩 조립하면 이 목록에 한 줄 · 쓴 재료는 재료 목록에서 빠져요 (현실처럼)
+       · 🧥 씌운 커버 = 그 줄에 ck { id, pid, from } (js/dycase.js) · 벗은 커버 = 재료 목록 파일의 'diary_case_own'
        · 🧩 재료 = 다이어리 / _바인더재료목록.json 'diary_cover_own' (cover 페이지 표지 · dcover 해가 적힌 날짜 표지) · 같은 파일 'diary_refill_own' (refill 페이지 내지 · drefill 날짜 내지)
        · 날짜 내지는 해가 없어요 = 끼운 표지의 해를 따라가요 · 해가 지난 표지는 조립 못 해요 · 날짜형바인더는 조립한 뒤 내지를 빼지 않아요
        · 페이지바인더는 내지를 빼면 재료로 돌아와요 (꾸민 페이지가 있는 내지는 못 빼요) · 표지를 바꾸면 예전 표지도 돌아와요
@@ -36,14 +37,14 @@
         const dyoFrom = (v, def) => DYO_FROM.includes(v) ? v : def;
 
         /* 🧩 바인더 재료 */
-        const DYM = { cover: { key: 'diary_cover_own', l: 'malang_cover_own', w: 'bmown' }, refill: { key: 'diary_refill_own', l: 'malang_refill_own', w: 'bmown' } };   // 🧩 다이어리 / _바인더재료목록.json 한 파일에 두 칸 (도련 11-08)
-        const dymKind = t => t === 'cover' || t === 'dcover' ? 'cover' : t === 'refill' || t === 'drefill' ? 'refill' : '';
+        const DYM = { case: { key: 'diary_case_own', l: 'malang_case_own', w: 'bmown' }, /* 🧥 벗어 둔 다이어리커버 (js/dycase.js) */ cover: { key: 'diary_cover_own', l: 'malang_cover_own', w: 'bmown' }, refill: { key: 'diary_refill_own', l: 'malang_refill_own', w: 'bmown' } };   // 🧩 다이어리 / _바인더재료목록.json 한 파일에 두 칸 (도련 11-08)
+        const dymKind = t => t === 'cover' || t === 'dcover' ? 'cover' : t === 'refill' || t === 'drefill' ? 'refill' : t === 'case' ? 'case' : '';
         const dymIs = t => !!dymKind(t);
         function dymAll(k) { const v = prefGet(DYM[k].key, DYM[k].l); const L = Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && dymKind(x.t) === k) : []; if (k === 'cover') L.forEach(dyoMy); return L; }
-        const dymGet = id => dymAll('cover').concat(dymAll('refill')).find(x => x.id === id) || null;
+        const dymGet = id => dymAll('cover').concat(dymAll('refill'), dymAll('case')).find(x => x.id === id) || null;
         function dymSet(k, L) { prefSet(DYM[k].key, DYM[k].l, (L || []).filter(Boolean)); if (window.mineSoon) mineSoon(); }   // 📦 받은 표지 · 내지 = 실물로
         function dymPut(it) { const k = dymKind(it && it.t); if (!k) return; const L = dymAll(k), i = L.findIndex(x => x.id === it.id); if (i >= 0) L[i] = it; else L.push(it); dymSet(k, L); }
-        function dymDel(id) { ['cover', 'refill'].forEach(k => { const L = dymAll(k); if (L.some(x => x.id === id)) dymSet(k, L.filter(x => x.id !== id)); }); if (window.dbkMatGone) dbkMatGone(id); }   // 🗄️ 서랍에 있던 재료면 서랍에서도 빠져요 (조립 ✔ 완료 · js/deskbook.js)
+        function dymDel(id) { ['cover', 'refill', 'case'].forEach(k => { const L = dymAll(k); if (L.some(x => x.id === id)) dymSet(k, L.filter(x => x.id !== id)); }); if (window.dbkMatGone) dbkMatGone(id); }   // 🗄️ 서랍에 있던 재료면 서랍에서도 빠져요 (조립 ✔ 완료 · js/deskbook.js)
         /* 💤 재료 목록 준비 : 쓰기 전에 꼭 (읽은 적 없으면 한 번 읽고 · 없어졌으면 그 폴더 백업에서) · 🆕 처음 온 다꾸러 = 찾지 않아요 */
         let dymP = null, dymGen = -1;
         function dymReady() {

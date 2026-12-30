@@ -1839,7 +1839,7 @@
         function dyParts(t) {                                                  // 📖 노트 · 바인더 틀 부품 (책상 #dyBack · #dyFront · 책 엔진 js/book.js bookFrameHtml)
             const back = [], front = [];
             const rings = n => { let h = ''; for (let i = 0; i < n; i++) h += `<i>${window.BOOK_RING || ''}</i>`; return h; };   // 🔗 앱 공통 링 (js/book.js · 도련 12-10)
-            back.push('<b class="dy-cov"></b>');
+            back.push('<i class="dy-ckst"></i><b class="dy-cov"></b>');   // dy-ckst = 🧥 커버 끈 (씌웠을 때만 보여요 · css/dycase.css)
             front.push(t.b === 'ring' ? '<span class="dy-gap"></span>' : '<span class="dy-fold"></span>');   // 🗂️ 바인더는 링 때문에 두 속지가 떨어져 있어요 (가운데로 표지 안쪽이 보여요)
             if (t.b === 'ring') front.push(`<span class="dy-rings">${rings(6)}</span><span class="dy-tape"></span><span class="dy-tape b"></span><span class="dy-seam"></span><span class="dy-edge-w"><i class="dy-edge-f"></i></span>`
                 + ['out', 'in'].map(k => `<button type="button" class="dy-bo-btn ${k}" tabindex="-1">${k === 'out' ? '<span class="a">📤<small>꺼내기</small></span><span class="h">🔓<small><i class="dy-bo-ar">↔</i> 옆으로 끌어서<br>링 열기</small></span>' : '📥<small>끼우기</small>'}</button>`).join(''));   // 📤 꺼내서 꾸미기 (bdOut · bdIn)
@@ -2006,7 +2006,7 @@
         const dkIs = d => isSpot(d);                                            // 날짜가 아닌 쪽인지 (📕 표지 0 · 📓 🗂️ 페이지형 장 · js/book.js BookSpot · 도련 11-15 : 예전 '2000년 1월 n일' 가짜 날짜)
         const dkNo = d => d.n;
         const dkAt = n => bookSpot(n);
-        function dkKey(date) { if (!dkIs(date) || !dkType()) return null; const id = dkId(true); return `dkp_${id}_${dkNo(date)}`; }   // js/page.js getDateKey
+        function dkKey(date) { if (!dkIs(date) || !dkType()) return null; const id = dkId(true), ck = !dkNo(date) && window.ckKeyOf ? ckKeyOf(dkType().id) : ''; return `dkp_${id}_${dkNo(date)}${ck ? '-' + ck : ''}`; }   // js/page.js getDateKey
         function dkInfoOf(id) {                                                // 다이어리.json 내용 (아직 없으면 그 규격으로 새로)
             let o = null; try { o = JSON.parse(store.getItem('dkb_' + id)); } catch (e) {}
             if (o && o.id) return dkInfo(o);

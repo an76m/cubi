@@ -149,7 +149,7 @@
         /* 📔 날짜 다이어리 = 한 권에 폴더 하나 (도련 10-28 · js/dyyear.js) : 권 id '2026mint2' = 해 · 바인더 색 · 그 해 그 색 몇 번째 (지워도 번호는 다시 안 써요)
              diary_2026mint2_2026_10_28 → 말랑달콤 / 날짜형바인더 / 2026 녹색 2 / 2026-10-28.json · 검색 목록 = 그 폴더 / 검색.json */
         /* 📔 날짜형 권 id '2026b-dyb-20261104090000-2' = 해 · 종류 글자(b 날짜형바인더 · n 날짜형노트) · 디자인 id · 번호 (도련 11-04 · js/dyyear.js) · 디자인이 늘어도 코드는 그대로 */
-        const DAY_KEY_RE = /^diary_(\d{4}[bn]-.+-\d+)_(?:(\d{4})_(\d{2})_(\d{2})|(cover))$/;   // 📕 그 권 표지 = diary_<권 id>_cover (도련 11-16 · ③ 가짜 날짜 없애기)
+        const DAY_KEY_RE = /^diary_(\d{4}[bn]-.+-\d+)_(?:(\d{4})_(\d{2})_(\d{2})|(cover(?:-my\w+)?))$/;   // 📕 그 권 표지 = diary_<권 id>_cover (도련 11-16 · ③ 가짜 날짜 없애기)
         const DYB_RE = /^(\d{4})([bn])-(.+)-(\d+)$/;
         function dyBookName(b) { const r = DYB_RE.exec(b || ''); return r ? `${r[1]} ${r[3]} ${r[4]}` : ''; }   // 폴더 이름 '2026 dyb-20261104090000 2' (해 · 디자인 id · 번호)
         function dyBookOfName(n, note) {                                   // 폴더 이름 → 권 id (노트인지 = 디자인으로 · 도련 11-07 다이어리 폴더 하나)
@@ -159,7 +159,7 @@
         }
         const dyBookDir = b => DIARY_PATH.concat([dyBookName(b)]);         // 📔 다이어리 / 2026 분홍 1 (노트 = 2026 분홍노트 1 · 디자인 id 로 나뉘어요)
         const dkBookDir = id => DIARY_PATH.concat([id]);                   // 📕 다이어리 / dk… (페이지형 한 권 = 폴더 하나 · 도련 11-07)
-        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(\d{4}[a-z]-.+-\d+|dk[0-9a-z]+)$/;   // 📔 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)   // 📕 유한 다이어리 : 장 · 다이어리.json (js/skins.js dk…)
+        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(\d{4}[a-z]-.+-\d+|dk[0-9a-z]+)$/;   // 📔 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)   // 📕 유한 다이어리 : 장 · 다이어리.json (js/skins.js dk…)
         const DK_INFO = '다이어리.json', dkInfoName = id => DK_INFO;   // 📕 권 정보 파일 : 그 권 폴더 / 다이어리.json (도련 11-07 · 날짜형과 같은 이름)
 
         /* 메모리 저장소: 화면이 쓰는 값은 여기(문자열)에 두고, 변경된 것만 드라이브에 올립니다.
@@ -379,16 +379,16 @@
         /* ---------- 폴더 / 파일 이름 규칙 ----------
            말랑달콤 / 날짜형바인더 / 2026 분홍 1 / 2026-09-10.json   (하루에 파일 1개, 같은 날은 항상 덮어쓰기) */
         const pad2 = n => String(n).padStart(2, '0');
-        const dayFileName = d => d.cover ? '표지.json' : `${d.y}-${pad2(d.m)}-${pad2(d.d)}.json`;   // d = parseDayKey · parseDayFile 결과 · 권 폴더 안 (dyBookDir) · 📕 표지 = 표지.json
+        const dayFileName = d => d.cover ? (d.ck ? `커버-${d.ck}.json` : '표지.json') : `${d.y}-${pad2(d.m)}-${pad2(d.d)}.json`;   // d = parseDayKey · parseDayFile 결과 · 권 폴더 안 (dyBookDir) · 📕 표지 = 표지.json
         const DAY_FILE_RE = /^(\d{4})-(\d{2})-(\d{2})\.json$/;
-        function parseDayFile(n) { if (n === '표지.json') return { cover: true }; const r = DAY_FILE_RE.exec(n); return r ? { y: +r[1], m: +r[2], d: +r[3] } : null; }
+        function parseDayFile(n) { if (n === '표지.json') return { cover: true }; const c = /^커버-(my\w+)\.json$/.exec(n); if (c) return { cover: true, ck: c[1] }; const r = DAY_FILE_RE.exec(n); return r ? { y: +r[1], m: +r[2], d: +r[3] } : null; }
         function dayKeyOf(y, m, d, b) { return `diary_${b}_${y}_${String(m).padStart(2, '0')}_${String(d).padStart(2, '0')}`; }   // b : 권 id
-        const dayCoverKey = b => `diary_${b}_cover`;                         // 📕 날짜형 권 표지 (js/page.js getDateKey)
-        const dayKeyAt = (r, b) => r.cover ? dayCoverKey(b) : dayKeyOf(r.y, r.m, r.d, b);   // parseDayFile 결과 → 키
+        const dayCoverKey = (b, ck) => `diary_${b}_cover${ck ? '-' + ck : ''}`;   // ck = 씌운 🧥 커버 id (그 위에 붙인 것 = 커버-<id>.json · js/dycase.js)                         // 📕 날짜형 권 표지 (js/page.js getDateKey)
+        const dayKeyAt = (r, b) => r.cover ? dayCoverKey(b, r.ck) : dayKeyOf(r.y, r.m, r.d, b);   // parseDayFile 결과 → 키
         const dayLabel = d => d.cover ? '표지' : `${d.m}월 ${d.d}일`;
-        function parseDayKey(k) { const r = DAY_KEY_RE.exec(k); return !r ? null : r[5] ? { b: r[1], cover: true } : { b: r[1], y: +r[2], m: +r[3], d: +r[4] }; }
+        function parseDayKey(k) { const r = DAY_KEY_RE.exec(k); return !r ? null : r[5] ? { b: r[1], cover: true, ck: r[5].slice(6) } : { b: r[1], y: +r[2], m: +r[3], d: +r[4] }; }
         function isDayKey(k) { return DAY_KEY_RE.test(k); }
-        function parsePageKey(k) { const r = PAGE_KEY_RE.exec(k); return r ? { b: r[1], n: +r[2] } : null; }
+        function parsePageKey(k) { const r = PAGE_KEY_RE.exec(k); return r ? { b: r[1], n: +r[2], ck: r[3] || '' } : null; }
         const isPageKey = k => PAGE_KEY_RE.test(k), isBookKey = k => BOOK_KEY_RE.test(k), isStateKey = k => STATE_KEY_RE.test(k);
         const STATE_FILE = '상태.json';
         const isOwnFile = k => isDayKey(k) || isPageKey(k) || isBookKey(k) || isStateKey(k);    // 키 하나가 드라이브 파일 하나 (하루 · 장 · 다이어리.json)
@@ -423,7 +423,7 @@
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / _목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
             dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / _목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
-            bmown: ['diary_cover_own', 'diary_refill_own'],                                                   // 🧩 다이어리 / _바인더재료목록.json (표지 · 내지)
+            bmown: ['diary_cover_own', 'diary_refill_own', 'diary_case_own'],                                                   // 🧩 다이어리 / _바인더재료목록.json (표지 · 내지)
             esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / _목록.json (📒 바인더 · 🤍 이형지북)
             bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / _목록.json (💤 lazy)
 
@@ -1063,7 +1063,7 @@
         }
         function fileOfKey(key) {
             const d = parseDayKey(key); if (d) return dayFileName(d);
-            const p = parsePageKey(key); if (p) return `${p.n ? p.n + '페이지' : '표지'}.json`;   // 0장 = 📕 표지 (그 권 폴더 안)
+            const p = parsePageKey(key); if (p) return `${p.n ? p.n + '페이지' : p.ck ? '커버-' + p.ck : '표지'}.json`;   // 0장 = 📕 표지 (그 권 폴더 안)
             if (isStateKey(key)) return STATE_FILE;
             const b = BOOK_KEY_RE.exec(key); return b ? dkInfoName(b[1]) : '';
         }

@@ -1,0 +1,40 @@
+/* 말랑달콤 다이어리 - css/dycase.css
+   🧥 다이어리커버 (js/dycase.js · 도련 12-31) : 그림 = 상품 표지 · 안 · 끈 → 여기는 자리와 그림자만 */
+html.an.dy-ck :is(.inner-page, .cover-page, .dk-fold-f, .flap.cover-back) { --dyv: var(--ck-c); --dyv-ol: var(--ck-o); }
+/* 덮인 겉표지 : 책등 · 해 숫자 · 테두리는 커버 속에 가려져요 */
+html.an.dy-ck #diaryBook#diaryBook .cover-page { border-radius: 5cqw !important; box-shadow: .5cqw .7cqw .7cqw #4a2c1c59, 1.2cqw 2.2cqw 5cqw #4a2c1c57; }
+html.an.dy-ck #diaryBook#diaryBook .cover-page::before, html.an.dy-ck #diaryBook#diaryBook .cover-page::after, html.an.dy-ck #diaryBook#diaryBook .cover-page .cv-year { display: none !important; }
+html.an.dy-ck .dk-fold-f { border-radius: 5cqw !important; }
+/* 펼친 둘레 = 안쪽 그림 (겉천 테두리 + 안감) */
+html.dy-ck .inner-page, .bk-ck.bk-fr { --cov-t: 5; --cov-x: 8.4; --cov-b: 5.4; } html.dy-ck .inner-page[data-dy="ring"] { --cov-t: 8; --cov-x: 8.8; --cov-b: 8.6; }
+html.is-phone.dy-ck .inner-page, html.is-phone .bk-ck.bk-fr { --cov-t: 0; --cov-x: 0; --cov-b: 0; }
+html.an.dy-ck:not(.is-phone) #dyBack#dyBack > .dy-cov, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov { border-radius: 5cqw !important; background: var(--ck-c) !important; }
+html.an.dy-ck #dyBack#dyBack > .dy-cov::before, html.an.dy-ck #dyBack#dyBack > .dy-cov::after, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::before, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::after { border: 0; border-radius: 0 5cqw 5cqw 0; background: var(--dy-face1); box-shadow: none; }
+/* 끈 : 덮였을 때 (#cvStrap · 끌어서 풀기 = 스트랩 바인더와 같은 동작) */
+html.dy-ck .cv-strap .cv-band { width: calc(var(--ck-sw) * 1cqw); height: calc(var(--ck-sw) / var(--ck-sr) * 1cqw); top: 50.2%; right: -2.25cqw; margin-top: calc(var(--ck-sw) / var(--ck-sr) * -.5cqw); border-radius: 0; box-shadow: none; background: var(--ck-st) !important; transform-origin: calc(100% - 2.25cqw) 50%; filter: drop-shadow(.4cqw .9cqw .7cqw #3a201466); }
+html.dy-ck .cv-strap .cv-band::before, html.dy-ck .cv-strap .cv-band::after { display: none; }
+html.dy-ck .cv-strap .cv-sock { top: 50.2%; right: 21cqw; background: radial-gradient(circle, #8d7a5c 0 1.3cqw, #e6cf9c 1.3cqw); border-color: #a98d5c; }
+/* 끈 : 펼쳤을 때 = 오른쪽 (뒤표지에 달려 있어요) */
+.dy-ckst { display: none; }
+html.dy-ck:not(.is-phone) #dyBack > .dy-ckst, .bk-ck .dy-frame .dy-ckst { display: block; position: absolute; left: calc(100% + var(--cov-x) * 1cqw - 1.5cqw); top: 50.2%; width: calc(var(--ck-sw) * 1cqw); height: calc(var(--ck-sw) / var(--ck-sr) * 1cqw); translate: 0 -50%; scale: -1 1; background: var(--ck-st); filter: drop-shadow(-.4cqw .9cqw .7cqw #3a201455); pointer-events: none; }
+/* 책상 위 권 */
+.dk-vol.ck .dv-cv { border-color: transparent !important; background: var(--dyv-img) !important; background-origin: border-box !important; border-radius: 9px !important; }
+.dk-vol.ck:not(.p-side) .dv-cv::before { display: none; }
+.dk-vol.ck.p-side .dv-cv { background-size: auto 100% !important; background-position: 0 0 !important; border-radius: 5px !important; }
+.dk-vol.ck .dv-st { position: absolute; z-index: 1; right: -2.25%; top: 50.2%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); translate: 0 -50%; background: var(--ck-st); filter: drop-shadow(1px 1.5px 1px #3a201459); pointer-events: none; }
+/* 🏪 샵 카드 · 펼쳐보기 */
+html .bk.bk-ck .bk-book.shut > .bk-slot > .bk-cover, html .bk.bk-ck .bk-cur.cv > .bk-cover { border: 0 !important; border-radius: calc(var(--pw) * .05) !important; background: var(--abf) !important; }
+html .bk.bk-ck .bk-cover::before, html .bk.bk-ck .bk-cover::after { display: none !important; }
+.bk-ck .bk-cover .bk-strap { top: 50.2%; right: -2.25%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); border-radius: 0; box-shadow: none; background: var(--ck-st); filter: drop-shadow(1px 2px 2px #3a201459); }
+.bk-ck .bk-cover .bk-strap::before, .bk-ck .bk-cover .bk-strap::after { display: none; }
+html .bk.bk-ck .bk-cover .ck-tag { position: absolute; left: 50%; bottom: 7%; top: auto; translate: -50% 0; margin: 0; padding: 2px 9px; border-radius: 99px; background: rgba(255, 253, 251, .92); font-size: 11px; font-weight: 700; white-space: nowrap; color: #6d4a56; }
+html .bk.bk-ck:not(.bk-mini) .ck-tag { display: none; }
+/* 🧥 커버 고르기 창 */
+.ck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 14px 10px; max-height: 52vh; overflow: auto; padding: 6px 4px; }
+.ck-it { display: grid; justify-items: center; gap: 5px; padding: 10px 6px 8px; border: 2px solid transparent; border-radius: 16px; background: rgba(255, 255, 255, .72); font: inherit; color: #6d4a56; cursor: pointer; }
+.ck-it.on { border-color: #ff8fab; cursor: default; } .ck-it b { font-size: 13px; line-height: 1.25; } .ck-it small { font-size: 12px; opacity: .8; }
+.ck-art { position: relative; display: block; width: 78px; border-radius: 4px; background: var(--ab); box-shadow: 1px 2px 4px #4a2c1c4d; }
+.ck-art .ck-st { position: absolute; right: -2.25%; top: 50.2%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); translate: 0 -50%; background: var(--ck-st); }
+.ck-no { grid-column: 1 / -1; margin: 10px 0; text-align: center; line-height: 1.6; color: #7b5a63; }
+/* 📝 '다꾸하는 법' 메모 = 표지가 덮여 있는 동안은 안 보여요 (도련 12-31 · 표지 숫자를 가렸어요) */
+#diaryBook.dk-cv .dg-note { display: none; }

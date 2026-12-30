@@ -24,7 +24,7 @@
     const G = {                                                                // 묶음 → 폴더 (drive.js DIRS) · 상품 종류 · rcv = 받은- 파일이 있어요
         소품: { dir: 'desk', K: ['책상소품', '벽지', '책상판'], rcv: 1 },         // 🧱 🪵 벽지 · 책상판도 소품 폴더 (1266)
         문구: { dir: 'gd', K: ['문구'], rcv: 1 },
-        다이어리: { dir: 'diary', K: ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트', '날짜형내지', '페이지내지'] },
+        다이어리: { dir: 'diary', K: ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트', '날짜형내지', '페이지내지', '다이어리커버'] },
         배경지: { dir: 'pattern', K: ['배경지'], rcv: 1 },                          // 🌈 (1266)
         빈스티커첩: { dir: 'emptyBook', K: ['스티커바인더', '이형지북'], rcv: 1 }   // 📒 🤍 (1266)
     };
@@ -109,7 +109,7 @@
         const L = typeof dyoAll === 'function' ? dyoAll() : [];
         walk(L);
         L.forEach(x => { const b = x.t === 'date' && typeof dyyOf === 'function' ? dyyOf(x.id) : null; if (b) out.push(b.c); });
-        if (typeof prefGet === 'function') ['diary_cover_own', 'diary_refill_own'].forEach(k => { try { walk(prefGet(k, '')); } catch (e) { } });   // 💤 재료 목록은 읽은 뒤에만
+        if (typeof prefGet === 'function') ['diary_cover_own', 'diary_refill_own', 'diary_case_own'].forEach(k => { try { walk(prefGet(k, '')); } catch (e) { } });   // 💤 재료 목록은 읽은 뒤에만
         return out;
     }
     function pids(v, out) { if (Array.isArray(v)) v.forEach(x => pids(x, out)); else if (obj(v)) Object.keys(v).forEach(k => { const x = v[k]; if (k === 'pid' && typeof x === 'string') out.push(x); else if (x && typeof x === 'object') pids(x, out); }); return out; }

@@ -108,7 +108,8 @@
         const DKV_SOFT = new Map();
         function dkvSoft(el) {
             const v = el.style.getPropertyValue('--dyv-img'), m = /url\(["']?([^"')]+)["']?\)/.exec(v); if (!m) return;
-            const u = m[1], put = n => { if (n) el.style.setProperty('--dyv-img', v.replace(u, n)); };
+            const u = m[1]; if (/\.webp$|^blob:/.test(u)) return;                 // 🧥 커버 = 사진 같은 그림 그대로
+            const put = n => { if (n) el.style.setProperty('--dyv-img', v.replace(u, n)); };
             const got = DKV_SOFT.get(u); if (typeof got === 'string') { put(got); return; }
             const p = got || fetch(u).then(r => r.ok ? r.text() : '').then(t => {
                 const n = t.replace(/<pattern id="[wq]"[\s\S]*?<\/pattern>/g, s => s.replace(/opacity="([\d.]+)"/g, (_, o) => `opacity="${(o * .38).toFixed(3)}"`));
@@ -123,13 +124,15 @@
             const el = document.createElement('div'); el.className = 'dk-vol p-' + v.p + (window.abUpHas && abUpHas(b.id) ? ' up' : '') + (b.t === 'pg' ? (b.k === '노트' ? ' note pg' : ' pg') : b.t !== 'dy' ? ' alb ' + b.t : '') + (b.t === 'dy' && window.dyyIsNote && dyyIsNote(b) ? ' note' : '') + (isCur ? ' cur' : ''); el.dataset.b = b.id; el.setAttribute('role', 'button'); el.title = `${dkvIc(b)} ${dkvName(b)}`;
             Object.assign(el.style, { left: Math.round((v.x || 0) - w / 2) + 'px', top: Math.round((v.y || 0) - h) + 'px', width: w + 'px', height: h + 'px' }); el.style.setProperty('--sy', dkvMm(b)[1] / 148); el.style.setProperty('--lk', dkvLk()); el.style.setProperty('--dkz', MK.DESK_Z);   // 📏 실제 비율 · 🛏 눕힌 그림 줄인 비율
             el.style.setProperty('--dy-c', C[1]); el.style.setProperty('--primary-accent', C[2]);
-            { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
+            { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }
+            const ck = (b.t === 'dy' || b.t === 'pg') && window.ckOf ? ckOf(b.id) : null;   // 🧥 씌운 커버 (js/dycase.js)
+            if (ck) { el.classList.add('ck'); [['--dyv-img', ck.css], ['--dy-c', ck.c], ['--primary-accent', ck.o], ['--ck-st', ck.st], ['--ck-sw', ck.sw.toFixed(2)], ['--ck-sr', ck.sr.toFixed(4)]].forEach(([k, q]) => el.style.setProperty(k, q)); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
             const D = (b.t === 'dy' && window.dyyDesign && dyyDesign(b)) || {};
             const Lk = window.dyLook ? dyLook(b.t === 'dy' ? b.c : b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'dy' ? b.y : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
-            const ft = b.t === 'dy' && v.p !== 'side' ? MK.yearSvg(D.yr, b.y) : `<b>${lb}</b>`;   // 🔢 날짜형 앞모습 = 표지에 새긴 숫자 그대로 (없으면 없어요) · 책등 = 해 이름판
+            const ft = ck ? (v.p === 'side' ? `<b>${lb}</b>` : '<i class="dv-st"></i>') : b.t === 'dy' && v.p !== 'side' ? MK.yearSvg(D.yr, b.y) : `<b>${lb}</b>`;   // 🔢 날짜형 앞모습 = 표지에 새긴 숫자 그대로 (없으면 없어요) · 책등 = 해 이름판
             el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}</i>`;
             const L = dkyLb(v), fc = dkyFace(v.p);                                // 🏷 그 권 이름표 (펼쳐 둔 권과 같은 이름표 · 책등 / 앞면 따로)
             if (L.on && (L.t || L.m === 'i' || DK.edit)) { el.querySelector('.dv-cv').appendChild(dknBuild(Object.assign({}, L, L[fc]), { t: '이름표', ic: dkvIc(b) }, 'dky-lb ' + fc)); el.classList.add('has-lb'); }
