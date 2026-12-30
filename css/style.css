@@ -3254,6 +3254,8 @@ html.dy-strap #diaryBook.dk-cv > .cv-strap { display: block !important; z-index:
 html.desk-on .inner-page.dk-cover .page-header { visibility: hidden; }
 /* 📕 딱딱한 표지 넘기기 (js/page.js coverSwing) */
 .cover-page.cv-swing { transform-origin: 0 50%; z-index: 10030; will-change: transform; }
+.cover-page.cv-spine { transform-origin: 0 50%; z-index: 10029; pointer-events: none; }
+.cover-page.cv-spine .drag-hint { visibility: hidden; }
 .cv-back { position: absolute; inset: 0; z-index: 10031; transform-origin: 0 50%; pointer-events: none; will-change: transform; }
 .cv-back .page-header { visibility: hidden; }
 .cv-back-in::before { content: ''; position: absolute; left: -100%; top: 48px; width: 100%; bottom: 0; border-radius: 3cqw 0 0 3cqw; background: linear-gradient(90deg, rgba(0,0,0,.06), rgba(255,255,255,.2) 40%, rgba(0,0,0,.08)), var(--border-color); }

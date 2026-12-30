@@ -337,22 +337,32 @@
         }
         /* 📕 표지 넘기기 (도련 12-30 '표지는 딱딱한 재질이기 때문에' · 시안 147) : 책등을 축으로 통째로 180° (종이처럼 말리지 않아요) · 열기 · 덮기(거꾸로) 같이 · 📔 📓 🗂️ 모두
            - 앞 = 겉표지 그대로 (#coverPage 를 돌려요) · 뒤 = 💻 펼쳤을 때의 왼쪽 쪽 (표지 안쪽 + 왼쪽 장) · 📱 한 쪽 보기 = 표지 안쪽 색
-           - 💻 여는 만큼 다이어리가 가운데로 */
-        const COVER_PERSP = 2600;
+           - 💻 여는 만큼 다이어리가 가운데로
+           - 📓 노트 (묶인 책) = 책등은 그대로 있고 책등 옆 접히는 자리에서 꺾여요 (도련 12-30 '노트는 묶여있기 때문에 파란선 부분이 접혀야해') · 다 열릴 때쯤 책등이 가운데로 들어가요 · 🗂️ 링 바인더 = 링 축 그대로 */
+        const COVER_PERSP = 2600, COVER_FOLD = { ring: 0, thin: .0485 };           // 접히는 자리 = 표지 너비의 몇 (css .cover-page::before 책등의 가장 진한 줄 · 그 밖의 노트 .09)
         function coverHinge(t, book) {
             t.flapLayer.style.display = 'none'; t.shadow.style.display = 'none';
             const back = document.createElement('div'); back.className = 'cv-back' + (t.two ? '' : ' cv-back-in');
             if (t.two) { const c = t.under.cloneNode(true); c.querySelectorAll('.under-shadow').forEach(n => n.remove()); c.style.clipPath = 'inset(-90px 50% -90px -90px)'; c.style.zIndex = ''; back.appendChild(c); }
             const shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade, back);
             t.back = back; t.shade = shade; t.pageEl.classList.add('cv-swing');
+            const k = COVER_FOLD[book.dataset.dy], w = t.pageEl.offsetWidth; t.fold = Math.round(w * (k == null ? .09 : k));
+            if (t.fold) {                                                       // 📓 책등 = 표지에서 접히는 자리 왼쪽만 (안 돌아가요)
+                const s = t.pageEl.cloneNode(true); s.removeAttribute('id'); s.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); s.classList.remove('cv-swing'); s.classList.add('cv-spine');
+                s.style.clipPath = `inset(-60px ${w - t.fold}px -60px -60px)`; book.appendChild(s); t.spine = s;
+                t.pageEl.style.clipPath = `inset(-90px -90px -90px ${t.fold}px)`;
+            }
+            t.pageEl.style.transformOrigin = t.fold + 'px 50%';
         }
         function coverSwing(t, d) {
             t.d = Math.max(0, Math.min(t.W, d));
             const p = t.W ? t.d / t.W : 0, a = 180 * p, r = a * Math.PI / 180, m = Math.min(90, 300 * p);
+            const q = Math.max(0, Math.min(1, (a - 90) / 90)), h = t.fold * (1 - q * q * (3 - 2 * q));   // 📓 접는 축 : 90도까지 접히는 자리 → 다 열리면 책 가운데
+            if (t.spine) t.spine.style.transform = `scaleX(${t.fold ? (h / t.fold).toFixed(4) : 0})`;
             bgReveal(p);                                                        // 🪑 표지를 넘기는 만큼 책상 → 바탕 (도련 12-02)
             t.pageEl.style.transform = `perspective(${COVER_PERSP}px) rotateY(${-a}deg)`; t.pageEl.style.visibility = a < 90 ? '' : 'hidden';
             t.pageEl.style.filter = a > 0 && a < 90 ? `brightness(${(1 - .16 * Math.sin(r)).toFixed(3)})` : '';
-            t.back.style.transform = `perspective(${COVER_PERSP}px) rotateY(${180 - a}deg)`; t.back.style.visibility = a < 90 ? 'hidden' : '';
+            t.back.style.transform = `translateX(${h.toFixed(2)}px) perspective(${COVER_PERSP}px) rotateY(${180 - a}deg)`; t.back.style.visibility = a < 90 ? 'hidden' : '';
             t.back.style.filter = a >= 90 && a < 180 ? `brightness(${(1 - .16 * Math.sin(r)).toFixed(3)})` : '';
             t.shade.style.opacity = (.3 * (1 - p)).toFixed(3);
             if (t.two) {
@@ -403,7 +413,7 @@
             if (t.keep && !complete && window.dkRefold) setTimeout(dkRefold, 0);             // 📕 덜 넘기고 놓으면 다시 표꾸 화면
             t.under.remove();
             t.flapLayer.remove();
-            if (t.back) { t.back.remove(); t.shade.remove(); t.pageEl.classList.remove('cv-swing'); Object.assign(t.pageEl.style, { transform: '', visibility: '', filter: '' }); }
+            if (t.back) { t.back.remove(); t.shade.remove(); if (t.spine) t.spine.remove(); t.pageEl.classList.remove('cv-swing'); Object.assign(t.pageEl.style, { transformOrigin: '', transform: '', visibility: '', filter: '' }); }
             t.pageEl.style.clipPath = '';
             setTimeout(() => { if (layoutDirty) refreshLayout(); }, 0);
             turn = null;
