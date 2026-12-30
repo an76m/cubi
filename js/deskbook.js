@@ -25,7 +25,7 @@
     const kindOf = b => b && b.mat ? 'bm' : b && (b.t === 'bd' || b.t === 'rl') ? 'ab' : 'dy';
     const bookOf = id => dkvEvery().find(x => x.id === id) || matOf(id);
     const say = (h) => { if (window.showMsg) showMsg(h); };
-    const save = M => { if (typeof prefSet === 'function') prefSet(DKY_KEY, DKY_LOCAL, M); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 투명 서랍 칸도 다시 (js/deskdrawer.js)
+    const save = M => { dkyPut(M); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 투명 서랍 칸도 다시 (js/deskdrawer.js)
     function slotOk(u, s, k) {                                                    // 책상 위 서랍장의 그 칸이 그 종류 책 서랍이에요
         const o = DK.items.find(x => x.u === u); if (!o || o.at !== 'desk') return false;
         return (dkHomes()[u] || []).some(e => e.s === +s && dkBk(e.k) === k);
@@ -191,7 +191,7 @@
         dkDrag(ev, it.querySelector('.dbk-art'), {
             dir: dkShelfDir,                                                      // 끌기 = 꺼내기 · 옮기기 · 👆 위아래로 밀기 = 내리기 (문구함과 같은 규칙 · js/desk.js)
             start: () => { if (window.buzz) buzz(12); },
-            tap: () => { if (b.mat) { askBuild(); return; } takeOut(b.id); dkDeskBooks(); shut(); setTimeout(() => dkVolOpen(b.id), 360); },   // 톡 = 꺼내서 펼치기 · 🧩 재료 = 바인더 조립할까요?
+            tap: () => { if (b.mat) { askBuild(); return; } shut(); setTimeout(() => dkVolOpen(b.id), 360); },   // 톡 = 꺼내서 펼치기 · 🧩 재료 = 바인더 조립할까요?
             drop: async (x, y) => {
                 if (trayHit(x, y)) return;                                       // 서랍 안 = 그대로
                 const t = chestAt(x, y);

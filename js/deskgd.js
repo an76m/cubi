@@ -423,7 +423,7 @@
         /* 🖱 마지막으로 만진 것 = 마우스에 붙어 따라와요 (도련 11-11 · 손에 든 것처럼 · 연필심이 마우스 끝) : 다이어리 페이지 클릭 = 그 자리에서 쓰기 · 들어갈 보관함 클릭 = 넣기 · 다른 곳 클릭 = 그 자리에 내려놔요 (떠 있어요) */
         /* 🪑 책상모드(책상이 보여요 · 다이어리가 접힌 채 떠 있어도)에서는 마우스에 붙지 않아요 (도련 11-12) · 📔 다이어리모드(표지를 펼쳐 바탕이 깔림 = html.dk-bgon)에서만 따라와요
            책상모드에서 고른 것(톡)은 표시만 → 📔 다이어리 톡 · 표지 밀기 = 든 채로 펼치기 (1134 : 로그인 첫 번 접힌 채 떠 있을 때 붙은 손이 표지 밀기를 먹었어요) */
-        const dkwDiaryUp = () => document.documentElement.classList.contains('dk-bgon');
+        const dkwDiaryUp = () => document.documentElement.classList.contains('dk-bgon') && isCoverOpen;   // 덮인 겉표지만 떠 있을 땐 안 붙어요
         /* 🪑 책상모드도 붙어요 (도련 11-15 · 1228) : 톡 = 마우스에 붙어 따라와요 → 보관함(서랍장 · 펜꽂이 · 열린 서랍 창) 톡 = 넣기 · 다른 곳 톡 = 그 자리에 내려놔요
            다이어리가 접힌 채 떠 있을 때(desk-show · dk-bgon 아님)만 예전처럼 안 붙어요 (1134 : 표지 밀기를 먹었어요) */
         const dkwFollowOk = () => dkwDesk() && (dkwDiaryUp() || !document.documentElement.classList.contains('desk-show'));

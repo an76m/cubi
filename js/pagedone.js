@@ -291,7 +291,6 @@
         d.done = Date.now();
         PG.orig.delete(key); PG.base.delete(key);
         store.setItem(key, JSON.stringify(d));                                // markDirty → 올리기
-        try { if (window.deskLastDeco) deskLastDeco(); } catch (e) {}
         try { if (window.dkMark) dkMark(key, true); } catch (e) {}
         try { if (typeof searchTouch === 'function') searchTouch(key); } catch (e) {}
     }

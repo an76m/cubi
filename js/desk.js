@@ -1025,7 +1025,7 @@
             DK.editFn = null; DK.back = null;
             if (window.dsEditEnd) dsEditEnd(!!ok);                                // 🧱 🪵 완료 = 저장 · 취소 = 처음대로
             { const VE = DK.volEdit; DK.volEdit = null; dkvMenu(null);
-              if (ok && VE && typeof prefSet === 'function') prefSet(DKY_KEY, DKY_LOCAL, Object.assign(dkyMap(), VE));   /* 권마다 자리 */ dknPanel(false); dkyApply(); }
+              if (ok && VE && typeof prefSet === 'function') dkyPut(Object.assign(dkyMap(), VE));   /* 권마다 자리 */ dknPanel(false); dkyApply(); }
             document.documentElement.classList.remove('desk-edit'); dkSelPaint();
             deskItemsRender(); deskModeRender(); deskBoxRender();
         }
@@ -1300,7 +1300,7 @@
         setInterval(deskTick, 1000);
         /* 📔 봉투에서 꺼내 놓은 권은 겹친 소품보다 앞에 (도련 10-31 : 소품 뒤에 숨었어요) · ⬆ 앞으로(dkvLayer)와 같은 방법 = 겹친 것만 세어 맨 앞 */
         function dkvFront(id) {
-            const put = lz => { const M = dkyMap(); M[id] = Object.assign({}, dkyPosOf(id)); if (lz) M[id].lz = lz; else delete M[id].lz; if (typeof prefSet === 'function') prefSet(DKY_KEY, DKY_LOCAL, M); dkLayers(); };
+            const put = lz => { const M = dkyMap(); M[id] = Object.assign({}, dkyPosOf(id)); if (lz) M[id].lz = lz; else delete M[id].lz; if (typeof prefSet === 'function') dkyPut(M); dkLayers(); };
             put(99);
             const el = document.querySelector(`#deskStage .dk-vol[data-b="${id}"]`);
             put((DK.lzDone && el && DK.lzDone.get(el)) || 0);
@@ -1329,29 +1329,38 @@
         }
         window.dkBookFly = dkBookFly;
         const dkDiaryFly = (w, down) => dkBookFly(w, document.querySelector('#deskStage .dk-vol.cur'), dkVisEl(document.getElementById('diaryBook'), document.getElementById('innerPage'), document.getElementById('coverPage')), dkyGet().p, down);
-        function deskOpenDiary() {
+        function deskOpenDiary(room) {                                            // room = 'room' : 로그인하면 떠 있는 것 (방이 보여요) · 없으면 = 📔 다이어리모드 (책상판 바탕)
             const H = document.documentElement, w = document.getElementById('diaryWrapper');
             if (window.diag) { const t = window.dyLook ? dyLook() : null; diag('dkup', { win: [innerWidth, innerHeight], book: window.dyyBookId ? dyyBookId() : '', look: t ? `${t.id} ${t.g || ''} ${t.n || ''} ${t.mm || ''}` : '-' }); }   // 🧾 다이어리 떠오르기 (누가 불렀는지 · 1327 크기 바뀜 찾기)
-            if (deskAnim || !w || H.classList.contains('desk-show')) return;
-            deskAnim = true; deskSelect(null);
+            if (deskAnim || !w || H.classList.contains('desk-show')) { if (!deskAnim) dkSeatDone(); return; }
+            deskAnim = true; deskSelect(null); DK.wood = false;
             if (window.dsUnderPaint) dsUnderPaint();                              // 📖 다이어리 바탕 = 🪵 책상판 무늬 / 🌈 배경지 (도련 11-12 · js/deskskin.js)
             H.classList.add('desk-show');                                         // 📖 접힌 채 떠 있는 동안은 책상이 보여요 · 표지를 펼치면 바탕 (dkBgSync) · 로그인 뒤 처음은 늘 접힌 채 (isCoverOpen = false) · 그 뒤로는 내려놓은 모양 그대로
             if (typeof refreshLayout === 'function') refreshLayout();             // 📐 떠오르기 전에 크기 · 펼침면을 지금 화면(하단 메뉴 포함)에 맞춰요 (숨어 있는 동안 맞춘 크기로 크게 떴다가 줄던 것 · 도련 10-28)
             H.classList.add('dk-landing'); requestAnimationFrame(() => requestAnimationFrame(() => H.classList.remove('dk-landing')));   // 화면 도구(안내 쪽지 · 핀셋)는 떠오르며 스르르
             const a = dkDiaryFly(w, false);                                       // 책상 위 그 권 그림(.dk-vol.cur)에서 떠올라요 (그 그림은 desk-show 동안 숨어요)
+            if (room !== 'room') dkWoodIn();
             a.onfinish = a.oncancel = () => { w.style.transformOrigin = '';
-                deskAnim = false; dkBgSync();
-                if (DK.coverOnce && !isCoverOpen && typeof openCoverAnimated === 'function') openCoverAnimated();   // 📖 표지를 한 번 열어 본 뒤로는 = 떠오르며 펼쳐져요 (도련 11-12 · 로그인 뒤 처음 한 번만 직접 열어요)
+                deskAnim = false; DK.wood = room !== 'room'; H.classList.remove('dk-bgrev'); H.style.removeProperty('--dk-open'); dkBgSync(); dkSeatDone();
+                if (window.dkCvIn) dkCvIn();                                      // 📕 표지가 보이는 채로 가만히 (도련 12-30 · 저절로 펼치기 영구 삭제) · 꾸밀 수 있는 표지면 바로 꾸며요 (js/skins.js)
             };
+        }
+        /* 📔 떠오르는 동안 책상이 스르르 걷히고 책상판 바탕이 깔려요 (css html.dk-bgrev · 표지를 넘길 때와 같은 길) */
+        function dkWoodIn() {
+            const H = document.documentElement; if (calmMotion()) return;
+            const t0 = performance.now(); H.style.setProperty('--dk-open', '0'); H.classList.add('dk-bgrev');
+            const f = t => { if (!deskAnim || !H.classList.contains('dk-bgrev')) return; H.style.setProperty('--dk-open', Math.max(0, Math.min(1, (t - t0) / 600)).toFixed(3)); requestAnimationFrame(f); };
+            requestAnimationFrame(f);
         }
         function deskCloseDiary() {
             const H = document.documentElement, w = document.getElementById('diaryWrapper');
             if (window.diag) diag('dkdown', { win: [innerWidth, innerHeight] });   // 🧾 다이어리 내려앉기 (누가 불렀는지 · 1327)
             if (deskAnim || !w || !H.classList.contains('desk-show')) return;
-            DK.coverOnce = true;                                                  // 📖 로그인 뒤 한 번 책상에 내려놓으면 (표지를 펼쳤든 안 펼쳤든) 다음부터 톡 = 떠오르며 펼쳐져요 (도련 11-12 : 안 펼치고 밖 톡으로 내려놓으면 다음 톡에도 접힌 채였어요)
             if (window.dkwFloatAll) dkwFloatAll();                                // ✋ 페이지 위 문구 · 손에 든 필기구 = 그 자리에서 공중에 떠요 (다이어리 따로 · 상품 따로 · 도련 11-11)
             if (window.penRest) penRest();                                        // ✏️ 든 필기구는 페이지에 놓고 쓴 것은 붙여요 (도련 11-03 · 손에 든 채 접히지 않게)
             if (typeof turn !== 'undefined' && turn) return;                      // 넘기는 중에는 그대로
+            if (window.dkCvOut) dkCvOut();                                        // 📕 표지를 꾸미던 중 = 덮인 겉표지로 (그대로 내려앉아요)
+            DK.wood = false;
             if (dkOpenNow()) {                                                    // 📕 펼친 채로는 책상에 안 놓아요 (도련 10-30) : 저장 → 📖 표지가 펼쳐지던 것을 그대로 거꾸로 덮여요 (도련 11-13) → 떠오르던 것을 거꾸로 내려앉아요
                 deskAnim = true;
                 const done = () => { deskAnim = false; requestAnimationFrame(() => requestAnimationFrame(deskCloseDiary)); };
@@ -1366,12 +1375,12 @@
             a.onfinish = () => { H.classList.remove('desk-show', 'dk-landing', 'dk-bgon'); a.cancel(); w.style.transformOrigin = ''; deskAnim = false; };
         }
         /* 📖 책상 대신 바탕 (도련 11-12) : 다이어리가 떠 있고(desk-show) 표지를 펼쳤을 때만 (html.dk-bgon · css/style.css) · 로그인 뒤 접힌 채 떠 있으면 책상이 보여요
+           도련 12-30 : 책상의 다이어리를 톡 = 떠오르며 바로 바탕 (DK.wood) · 표지는 덮인 채
            부르는 곳 = js/page.js refreshLayout (표지 펼치기 · 덮기 · 그 밖 모두) · 떠오르기 끝 */
-        function dkBgSync() { const H = document.documentElement; H.classList.toggle('dk-bgon', UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing') && !!isCoverOpen); }
+        function dkBgSync() { const H = document.documentElement; H.classList.toggle('dk-bgon', UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing') && (DK.wood = !!DK.wood || (isCoverOpen && !(window.dkCvUp && dkCvUp())))); }
         window.dkBgSync = dkBgSync;
         function dkFoldShut() {                                                   // 겉표지로 덮어요 (다시 펴면 밀어서 열기부터)
             if (!dkOpenNow()) return;
-            DK.coverOnce = true;                                                  // 📖 이번 로그인에서 표지를 열었어요 (다음부터 톡 = 떠오르며 펼쳐져요)
             isCoverOpen = false; selectedElement = null;
             const ip = document.getElementById('innerPage'), cp = document.getElementById('coverPage');
             if (ip) ip.style.display = 'none'; if (cp) cp.style.display = '';
@@ -1654,22 +1663,18 @@
         }, true);
         window.addEventListener('resize', () => requestAnimationFrame(deskFit));
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', deskBuild); else deskBuild();
-        /* 📔 로그인하면 늘 다이어리 겉표지가 떠요 (도련 10-31) : 처음 온 다꾸러 = 기본 다이어리 · 쓰던 다꾸러 = 마지막으로 다꾸한 다이어리 (설정 'diary_last_deco' · js/elements.js saveData)
+        /* 📔 로그인하면 늘 다이어리 겉표지가 떠요 (도련 10-31) : 처음 온 다꾸러 = 기본 다이어리 · 쓰던 다꾸러 = 마지막으로 고른 다이어리 (도련 12-30 · 예전 = 마지막으로 다꾸한 것)
            js/drive.js postLoginTasks 끝에서 (구글 · 이 브라우저 모두) */
-        const DK_LAST = 'diary_last_deco', DK_LAST_L = 'malang_last_deco';
         function deskLoginShow() {
             if (UI.menu() || !document.getElementById('deskStage')) return;
             setTimeout(() => {                                                    // 로그인 문이 걷힌 뒤 (권 목록도 다 읽은 뒤)
                 const gf = window.dkGiftFloat;                                    // 🎁
                 if (window.diag) { const t = window.dyLook ? dyLook() : null; diag('dkfloat', { gf: gf === undefined ? '-' : gf, book: window.dyyBookId ? dyyBookId() : '', look: t ? `${t.id} ${t.g || ''} ${t.n || ''} ${t.mm || ''}` : '-', key: prefGet('diary_type', 'malang_diary_type') || '' }); }   // 🧾 로그인 뒤 띄우기 (도련 11-19) 처음 온 날 = 상품공방 '처음띄움' 권만 떠요 (도련 11-06 · '' = 아무 권도 안 떠요 · 'pg' = 페이지 다이어리가 받고 나서 떠요)
-                if (gf !== undefined) { if (gf !== 'pg') window.dkGiftFloat = undefined; dkDeskBooks(); if (gf && gf !== 'pg') requestAnimationFrame(() => deskOpenDiary()); return; }
-                const last = prefGet(DK_LAST, DK_LAST_L), own = window.dyyBooks ? dyyBooks().map(b => b.id) : [];   // 버린 권이면 그대로
-                if (last && own.includes(last) && last !== dkyCur() && window.dyySelect) { dyySelect(last); dkDeskBooks(); }
-                requestAnimationFrame(() => deskOpenDiary());                     // 이미 떠 있으면 그대로 (권만 바뀌어요)
+                if (gf !== undefined) { if (gf !== 'pg') window.dkGiftFloat = undefined; dkDeskBooks(); if (gf && gf !== 'pg') requestAnimationFrame(() => deskOpenDiary('room')); return; }
+                requestAnimationFrame(() => deskOpenDiary('room'));                     // 이미 떠 있으면 그대로 (권만 바뀌어요)
             }, 350);
         }
-        function deskLastDeco() { const id = dkyCur(); if (id && prefGet(DK_LAST, DK_LAST_L) !== id) prefSet(DK_LAST, DK_LAST_L, id); }   // 꾸민 내용이 바뀌었을 때만 (js/elements.js)
-        window.deskLoginShow = deskLoginShow;  window.deskLastDeco = deskLastDeco;
+        window.deskLoginShow = deskLoginShow;
         /* 🪑 오른쪽 위 🛠 책상 꾸미기 · 🚪 이동 (도련 10-31) : 다이어리가 떠 있으면 먼저 저장 → 접히며 제자리 → 저장이 잘 됐을 때만 그 버튼 일 */
         let deskTopBusy = false;
         async function deskTopGo(run) {

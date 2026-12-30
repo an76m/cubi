@@ -577,7 +577,7 @@
         }
         const DESK_START = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && KEY_FILES[w].path === DESK_PATH);   // 🪑 설정 폴더 = 한 번에 찾아요 (배치 · 책상설정 · 내정보)
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
-        const CAFE_MOVED = ['diary_cover_tip', 'diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
+        const CAFE_MOVED = ['diary_cover_tip', 'diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_desk_seat', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best'], CAFE_MOVED);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32
@@ -1642,6 +1642,7 @@
             if (t.closest && t.closest('.diary-book, .toolbar, .modal, .drive-gate, #dskLayer, #abUpHost, button, input, textarea, select, a, [contenteditable]')) return;
             if (t !== document.body && t !== H && !(t.classList && (t.classList.contains('diary-wrapper') || t.classList.contains('desk-bg') || t.classList.contains('desk-stage')))) return;
             if (window.dkwAteAt && Date.now() - dkwAteAt < 450) return;           // ✋ 이 톡은 손에 든(마우스에 붙은) 문구 내려놓기였어요 (js/deskgd.js · 도련 11-12)
+            if (!H.classList.contains('dk-bgon') && window.dkVolTapAt && dkVolTapAt(ev.clientX, ev.clientY)) return;   // 📔 떠 있는 동안 책상의 다른 다이어리 톡 = 그 다이어리로 (js/deskvol.js)
             if (!H.classList.contains('dk-bgon') && window.deskTapAt && deskTapAt(ev.clientX, ev.clientY)) return;   // 접힌 채 떠 있어 책상이 보이면 = 옆 소품 톡 = 그 소품의 기능 (js/desk.js)
             if (H.classList.contains('dk-bgon')) return;                         // 📔 다이어리모드 = 밖 톡으로는 안 나가요 · 오른쪽 위 ✕ 로만 (도련 11-15 · 묻고 닫기 js/desk.js dkModeExit)
             if (abUp && window.abUpAll) abUpAll();                               // 📒 🤍 책상이 보이면 = 띄운 스티커첩 모두 제자리로 (펼친 책도 덮고 · 도련 11-23) · 📔 다이어리를 펴 바탕이 깔렸으면 위에서 이미 그대로 (✕ 로만)

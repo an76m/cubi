@@ -474,7 +474,8 @@
         }
         /* 날짜바 양 끝 스위치 그림 : 펼친 두 쪽 중 그 쪽만 칠한 모양 (js/page.js 넘기는 장 복사본도 같은 모양) */
         const dvSideSvg = s => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity="${s === 'l' ? '.9' : '0'}" stroke="currentColor" stroke-width="1.8"/><rect x="12.8" y="5" width="8.6" height="14" rx="1.8" fill="currentColor" fill-opacity="${s === 'r' ? '.9' : '0'}" stroke="currentColor" stroke-width="1.8"/></svg>`;
-        const dyMode = () => { if (dkCv()) return 'right'; const v = dvCfg()[dvDev()]; return v === 'r' ? 'right' : v === 'l' ? 'left' : dvDev() === 'phone' ? 'swipe' : 'spread'; };   // 📕 표꾸 중엔 접힌 겉표지처럼 앞표지 한 쪽만
+        const dvMode = () => { const v = dvCfg()[dvDev()]; return v === 'r' ? 'right' : v === 'l' ? 'left' : dvDev() === 'phone' ? 'swipe' : 'spread'; };
+        const dyMode = () => dkCv() ? 'right' : dvMode();   // 📕 표꾸 중엔 접힌 겉표지처럼 앞표지 한 쪽만
         let dyView = 'l';                                                      // 📱 지금 보는 쪽 (l 왼쪽 · r 오른쪽)
         /* 🔗 두 쪽 사이 틈 = js/maker.js MK.GAP (묶는 방식마다 mm · 링 바인더 8mm = 책등 · 링 자리 · 도련 11-16 : 종이를 가리지 않아요 · 현실처럼 종이 따로 · 책등 따로)
            책 한 쪽 = 종이 + 틈의 반 + 테두리 · 링에 끼운 동안 두 쪽이 틈의 반씩 바깥으로 (css --gh) · 링을 열면 맞붙어요 */
@@ -482,7 +483,7 @@
         function dySize() {                                                    // 📐 한 쪽 크기 (js/page.js refreshLayout) · two = 두 쪽이 다 보여요 · pw = 책등과 상관없는 종이 한 쪽 폭
             const t = dyLook(), [cw, ch] = dyPaper(t), pw = Math.round(cw) + PAGE_BORDER * 2;   // 📏 규격 mm × MM_PX
             const w = Math.round(cw + dyGapMm(t) * MM_PX / 2) + PAGE_BORDER * 2;
-            return { w, pw, h: ch + PAGE_BORDER * 2 + PAGE_HEADER_H, two: dyMode() === 'spread' };
+            return { w, pw, h: ch + PAGE_BORDER * 2 + PAGE_HEADER_H, two: (dkCv() ? dvMode() : dyMode()) === 'spread' };   // 📕 표지를 꾸미는 동안도 펼칠 때와 같은 크기로
         }
         /* 📃 속지 · 📄 내지 한 쪽 비율 (세로 ÷ 가로) = 규격 mm (도련 11-16 : 묶는 방식과 상관없이 · 같은 규격 = 같은 속지 · 📖 양쪽 디자인은 그 반) */
         function dyLeafR(t) { const m = dyMm(t || dyLook()); return m ? m[1] / m[0] : 0; }
@@ -1883,9 +1884,31 @@
         function dkCoverEdit() {
             closeModal('skinModal');
             if (!dyCvOk()) { showMsg('📕 이 다이어리 표지는 꾸밀 수 없어요.'); return; }   // 🧁 상품공방 '표지꾸미기'
-            if (!isCoverOpen || turn || dkCv()) { goToDate(dkAt(0)); return; }
+            if (!isCoverOpen && !turn) { dkCvIn(); return; }
+            if (turn || dkCv()) { goToDate(dkAt(0)); return; }
             dkFold(() => goToDate(dkAt(0)));
         }
+        /* 📕 표지가 보이는 채로 떠 있기 (도련 12-30 '공중에만 뜨고 표지가 보이는채로 가만히 있어 · 표지꾸미기가 자연스럽게') : 덮인 겉표지 위에 투명한 표지 장(0장)을 얹어요 → 겉표지 모습 그대로 스티커 · 문구를 붙여요
+           - 들어가기 = 💻 📲 다이어리가 다 떠올랐을 때 (js/desk.js deskOpenDiary) · 📱 표지 꾸미기 메뉴 · 꾸밀 수 없는 다이어리 = 덮인 겉표지 그대로
+           - 나가기 = 표지를 밀어 열기 (dkUnfold) · ✕ 로 내려놓기 (dkCvOut · 보던 장은 그대로 기억) */
+        let cvBack = null;
+        function dkCvIn() {
+            if (isCoverOpen || turn || !dyCvOk() || (window.dyyBook && !dkType() && !dyyBook())) return false;
+            cvBack = spotCopy(currentDate); isCoverOpen = true; curSet(dkAt(0)); selectedElement = null;
+            document.getElementById('innerPage').style.display = 'flex';
+            dkCvSync(); refreshLayout(); loadData();
+            document.getElementById('pageDateDisplay').innerText = formatDate(currentDate);
+            return true;
+        }
+        function dkCvOut() {
+            if (!dkCv() || turn) return false;
+            saveData(false);
+            isCoverOpen = false; selectedElement = null; curSet(cvBack && !(dkIs(cvBack) && !dkNo(cvBack)) ? cvBack : dyOpenDate() || new Date()); cvBack = null;
+            document.getElementById('innerPage').style.display = 'none';
+            dkCvSync(); refreshLayout(); updateTextPanel();
+            return true;
+        }
+        window.dkCvIn = dkCvIn; window.dkCvOut = dkCvOut; window.dkCvUp = () => dkCv() && !turn;
         /* 📕 표꾸로 갈 때 연출 : 펼친 다이어리의 왼쪽 쪽(앞표지 안쪽)이 가운데 묶음을 축으로 넘어와 덮이면서 겉표지가 돼요
            - 넘어오는 장 뒷면 = 지금 왼쪽 쪽 그대로 (#innerPage 복사) · 앞면 = 겉표지 (다이어리 색 · 책등 · 앞표지에 붙인 것)
            - 📱 한 쪽씩 보는 화면은 먼저 오른쪽 쪽으로 옮긴 뒤 접어요 · 💻 접히는 동안 다이어리가 같이 화면 가운데로 */
@@ -1923,7 +1946,7 @@
         /* 📕 표꾸 화면에서 다음 장으로 : 닫힌 겉표지로 바꿔 놓고 1장을 펼쳐요 (js/page.js beginCurl · 💻 열리면서 다이어리가 가운데로) */
         function dkUnfold() {
             if (!dkCv() || dkFolding) return false;
-            const to = dyStep(currentDate, 1); if (!to) return false;
+            const to = dyOpenDate() || dyStep(currentDate, 1); if (!to) return false;   // 겉표지를 여는 것과 같게 = 마지막으로 꾸민 장
             saveData(false);
             curSet(to); selectedElement = null;
             isCoverOpen = false;

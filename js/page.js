@@ -318,6 +318,7 @@
             const uOff = (RB(under).left - bx) / DRT.s, fOff = two ? -W : 0;     // 아래 장 · 넘김 층이 책 왼쪽에서 얼마나 떨어져 있는지
             const edgeL = !isCover && two ? -W : 0;                                          // 전날로 넘길 때 잡는 왼쪽 끝 (펼침면은 왼쪽 쪽 끝)
             turn = { isCover, dir, to: targetDate, W, pageEl, under, shadow, flapLayer, flap, d: 0, two, uOff, fOff, edgeL, keep };
+            if (isCover) coverHinge(turn, book);
             updateCurl(0);
             return true;
         }
@@ -325,17 +326,38 @@
         function updateCurl(d) {                                              // 📖 넘어가는 그림 = 공통 계산 (js/book.js bookCurlAt · 📒 🤍 책 엔진과 같아요 · 도련 11-15 · 2-4)
             const t = turn;
             if (!t) return;
+            if (t.isCover) { coverSwing(t, d); return; }                        // 📕 표지 = 딱딱해서 휘지 않고 통째로 열려요
             const g = bookCurlAt(t.W, d, t.dir, t.edgeL);
             t.d = g.d;
-            if (t.isCover) bgReveal(t.W ? g.d / t.W : 0);                       // 🪑 표지를 넘기는 만큼 책상 → 바탕 (도련 12-02)
             t.flap.style.display = t.shadow.style.display = g.show ? 'block' : 'none';
             t.flap.style.width = g.fw + 'px'; t.shadow.style.width = g.sw + 'px';
             t.pageEl.style.clipPath = g.clip;
             t.flap.style.left = (g.fx - t.fOff) + 'px';                         // 넘김 층 · 아래 장이 책 왼쪽에서 떨어진 만큼 빼요
             t.shadow.style.left = (g.sx - t.uOff) + 'px';
-            if (t.dir === 1 && t.isCover && t.two) {                            // 💻 표지 : 넘긴 만큼 왼쪽 쪽이 드러나고 다이어리가 가운데로
-                t.under.style.clipPath = `inset(${(t.under.querySelector('.canvas-area') || {}).offsetTop || 0}px 0 0 ${Math.max(0, g.fx - t.uOff)}px)`;
-                document.getElementById('diaryWrapper').style.marginLeft = g.d + 'px';
+        }
+        /* 📕 표지 넘기기 (도련 12-30 '표지는 딱딱한 재질이기 때문에' · 시안 147) : 책등을 축으로 통째로 180° (종이처럼 말리지 않아요) · 열기 · 덮기(거꾸로) 같이 · 📔 📓 🗂️ 모두
+           - 앞 = 겉표지 그대로 (#coverPage 를 돌려요) · 뒤 = 💻 펼쳤을 때의 왼쪽 쪽 (표지 안쪽 + 왼쪽 장) · 📱 한 쪽 보기 = 표지 안쪽 색
+           - 💻 여는 만큼 다이어리가 가운데로 */
+        const COVER_PERSP = 2600;
+        function coverHinge(t, book) {
+            t.flapLayer.style.display = 'none'; t.shadow.style.display = 'none';
+            const back = document.createElement('div'); back.className = 'cv-back' + (t.two ? '' : ' cv-back-in');
+            if (t.two) { const c = t.under.cloneNode(true); c.querySelectorAll('.under-shadow').forEach(n => n.remove()); c.style.clipPath = 'inset(-90px 50% -90px -90px)'; c.style.zIndex = ''; back.appendChild(c); }
+            const shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade, back);
+            t.back = back; t.shade = shade; t.pageEl.classList.add('cv-swing');
+        }
+        function coverSwing(t, d) {
+            t.d = Math.max(0, Math.min(t.W, d));
+            const p = t.W ? t.d / t.W : 0, a = 180 * p, r = a * Math.PI / 180, m = Math.min(90, 300 * p);
+            bgReveal(p);                                                        // 🪑 표지를 넘기는 만큼 책상 → 바탕 (도련 12-02)
+            t.pageEl.style.transform = `perspective(${COVER_PERSP}px) rotateY(${-a}deg)`; t.pageEl.style.visibility = a < 90 ? '' : 'hidden';
+            t.pageEl.style.filter = a > 0 && a < 90 ? `brightness(${(1 - .16 * Math.sin(r)).toFixed(3)})` : '';
+            t.back.style.transform = `perspective(${COVER_PERSP}px) rotateY(${180 - a}deg)`; t.back.style.visibility = a < 90 ? 'hidden' : '';
+            t.back.style.filter = a >= 90 && a < 180 ? `brightness(${(1 - .16 * Math.sin(r)).toFixed(3)})` : '';
+            t.shade.style.opacity = (.3 * (1 - p)).toFixed(3);
+            if (t.two) {
+                t.under.style.clipPath = `inset(-${m}px -${m}px -${m}px 50%)`;   // 오른쪽 장은 처음부터 그 자리 (표지 밑) · 둘레는 여는 만큼
+                document.getElementById('diaryWrapper').style.marginLeft = (t.W * (1 - Math.cos(r)) / 2) + 'px';
             }
         }
 
@@ -381,6 +403,7 @@
             if (t.keep && !complete && window.dkRefold) setTimeout(dkRefold, 0);             // 📕 덜 넘기고 놓으면 다시 표꾸 화면
             t.under.remove();
             t.flapLayer.remove();
+            if (t.back) { t.back.remove(); t.shade.remove(); t.pageEl.classList.remove('cv-swing'); Object.assign(t.pageEl.style, { transform: '', visibility: '', filter: '' }); }
             t.pageEl.style.clipPath = '';
             setTimeout(() => { if (layoutDirty) refreshLayout(); }, 0);
             turn = null;
@@ -392,7 +415,7 @@
         function bgReveal(p) {
             const H = document.documentElement;
             if (p == null) { H.classList.remove('dk-bgrev'); H.style.removeProperty('--dk-open'); if (window.dkBgSync) dkBgSync(); return; }
-            if (!(UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing'))) return;
+            if (!(UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing')) || DK.wood) return;   // 이미 다이어리모드 바탕이면 그대로
             H.style.setProperty('--dk-open', Math.max(0, Math.min(1, p)).toFixed(3)); H.classList.add('dk-bgrev');
         }
 
@@ -419,8 +442,9 @@
                 }
                 ready();
             };
-            if (isCoverOpen) { jump(); return; }
-            if (getDateKey(currentDate) !== getDateKey(target)) curSet(target);
+            const cv = window.dkCvUp && dkCvUp();
+            if (isCoverOpen && !(cv && getDateKey(currentDate) !== getDateKey(target))) { jump(); return; }
+            if (!cv && getDateKey(currentDate) !== getDateKey(target)) curSet(target);
             openCoverAnimated();
             let n = 0;
             const w = () => { if (isCoverOpen && !turn) jump(); else if (n++ < 40) setTimeout(w, 100); };
@@ -434,8 +458,9 @@
         }
 
         function openCoverAnimated() {
-            if (isCoverOpen || turn) return;
-            if (beginCurl(true, 1)) animateCurlTo(turn.W, true);
+            const cv = window.dkCvUp && dkCvUp();                                // 📕 표지를 꾸미던 중이면 그 표지를 열어요
+            if ((isCoverOpen && !cv) || turn) return;
+            if (beginCurl(!cv, 1)) animateCurlTo(turn.W, true);
         }
         /* 📖 표지 덮기 = 표지 펼치기를 그대로 거꾸로 (도련 11-13 · 🪑 책상에 내려놓을 때) : shut = 덮인 모습으로 바꾸기 (js/desk.js dkFoldShut) → 다 펼친 표지 넘김에서 시작해 되감아요 · 펼친 그날 장 그대로 */
         function closeCoverAnimated(shut, done) {
@@ -445,7 +470,6 @@
             try { saveData(false); } catch (e) {}
             shut();
             if (calmMotion() || !beginCurl(true, 1, true)) { fin(); return; }
-            turn.under.classList.remove('ph-wait');                               // 펼쳐 있던 모습 그대로 (날짜바도)
             updateCurl(turn.W);
             animateCurlTo(0, false, true, fin);
         }
@@ -577,13 +601,17 @@
                 grab: e => {                                                     // 펼친 뒤엔 끝을 잡아야 · 겉표지는 어디든 (그림 · 글 · 버튼 위는 안 넘겨요)
                     if (turn || e.target.closest('.element-box, button, textarea, input, select')) return false;
                     if (!isCoverOpen && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }   // 🔘 스트랩이 잠겨 있으면 안 열려요 (js/dyyear.js)
+                    const cvUp = window.dkCvUp && dkCvUp();                       // 📕 표지가 보이는 채로 떠 있어요 (꾸미는 중) = 겉표지처럼 어디든 밀어서 열어요
+                    if (cvUp && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }
+                    if (cvUp) return 0;
                     const edge = isCoverOpen ? curlEdgeAt(dyIn(e.clientX, e.clientY)[0], book) : 0;   // 🔄 돌린 다이어리 = 종이 끝 기준 (현실처럼)
                     return isCoverOpen && !edge ? false : edge;
                 },
                 start: dir => {
                     if (!isCoverOpen && dir === -1) return null;
+                    if (dir === -1 && window.dkCvUp && dkCvUp()) return null;
                     if (isCoverOpen && window.dyHalf && dyHalf(dir)) return null;   // 📱 펼침면 : 같은 날 왼쪽 ↔ 오른쪽 쪽 (js/skins.js)
-                    const cov = !isCoverOpen; if (!beginCurl(cov, dir)) return null;
+                    const cov = !isCoverOpen || !!(window.dkCvUp && dkCvUp()); if (!beginCurl(!isCoverOpen, dir)) return null;
                     if (cov) turn.hand = 1;                                       // ◀ 손으로 표지를 넘기는 중 (cvTaught)
                     return curlCtx();
                 }
