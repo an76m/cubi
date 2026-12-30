@@ -348,6 +348,51 @@
     function shrink(src, px) {
         return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, px / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(/^data:image\/png/.test(src) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .88)); }; i.onerror = () => ok(src); i.src = src; });
     }
+    /* ---------- 🔢 표지에 새기는 해 숫자 (도련 12-31 '년도가 다이어리에 새겨지고 · 위치 · 크기 · 90도 · 간격 · 방식 · 색') : 앱 · 상품공방이 같은 그림
+       상품 속성 '숫자' = { x, y : 글씨 가운데 자리 (표지 폭 · 높이의 %) · 가로, 세로 : 글자 크기 (표지 폭의 % · 둘이 같으면 원래 모양) · 간격 : 글자 사이 (표지 폭의 %) · 회전 : 0 90 180 270 · 방식 : YEAR_WAYS · 색 : 없으면 다이어리 색에 맞춰요 } · 없으면 숫자도 없어요
+       모두 비율이라 규격이 달라도 저절로 맞아요 · 숫자 모양 = 글꼴 말고 그림 (Noto Sans KR Black · OFL · 어느 기기에서나 같은 모양) */
+    MK.YEAR_WAYS = ['또렷한 인쇄', '바랜 인쇄', '금박', '은박', '로즈골드박', '무지개박', '눌러 찍기', '볼록하게', '자수', '스티커', '테두리만', '불도장'];
+    const YR_W = 79, YR_D = ['M40 100C60 100 74 83 74 49C74 16 60 0 40 0C19 0 5 16 5 49C5 83 19 100 40 100ZM40 82C33 82 27 76 27 49C27 23 33 18 40 18C46 18 52 23 52 49C52 76 46 82 40 82Z', 'M10 98L71 98L71 80L54 80L54 2L37 2C30 6 23 9 13 10L13 25L31 25L31 80L10 80Z', 'M5 98L72 98L72 79L55 79C50 79 44 79 39 80C54 65 68 47 68 30C68 12 55 0 36 0C23 0 14 5 4 15L17 27C22 22 27 18 33 18C41 18 46 23 46 32C46 46 30 63 5 85Z', 'M36 100C55 100 72 90 72 72C72 59 64 52 53 48L53 48C63 44 69 36 69 27C69 9 56 0 36 0C24 0 15 4 6 12L17 26C23 21 28 18 35 18C42 18 46 22 46 28C46 36 40 41 24 41L24 57C44 57 49 62 49 70C49 78 43 81 34 81C26 81 20 77 14 72L3 87C10 95 21 100 36 100Z', 'M43 98L65 98L65 74L76 74L76 57L65 57L65 2L36 2L3 58L3 74L43 74ZM43 57L25 57L36 38C39 32 41 27 44 21L44 21C44 27 43 36 43 42Z', 'M37 100C55 100 72 87 72 66C72 45 58 35 42 35C38 35 35 36 32 37L33 21L67 21L67 2L13 2L11 49L21 56C27 52 29 51 35 51C43 51 49 57 49 66C49 76 43 81 34 81C26 81 19 77 14 72L3 87C11 94 22 100 37 100Z', 'M42 100C59 100 74 88 74 67C74 46 62 37 45 37C40 37 32 40 27 47C28 26 36 18 46 18C51 18 57 22 60 25L72 12C66 5 57 0 44 0C24 0 6 16 6 51C6 86 24 100 42 100ZM27 62C31 56 36 53 41 53C47 53 53 57 53 67C53 78 48 83 41 83C35 83 29 78 27 62Z', 'M23 98L46 98C48 60 50 42 73 16L73 2L7 2L7 21L48 21C30 46 25 66 23 98Z', 'M39 100C59 100 73 89 73 74C73 61 66 53 57 48L57 47C63 43 69 35 69 26C69 10 57 0 40 0C22 0 9 10 9 26C9 36 15 44 22 49L22 50C13 55 6 62 6 74C6 90 20 100 39 100ZM45 42C36 38 30 34 30 26C30 19 34 16 40 16C46 16 50 20 50 27C50 32 49 37 45 42ZM40 84C32 84 26 79 26 72C26 65 28 60 32 56C44 61 52 65 52 73C52 81 47 84 40 84Z', 'M35 100C54 100 73 84 73 49C73 14 55 0 37 0C19 0 5 12 5 33C5 53 17 63 33 63C39 63 47 59 52 53C51 74 43 81 33 81C28 81 22 78 18 75L6 88C12 95 22 100 35 100ZM51 38C47 44 42 47 38 47C31 47 26 43 26 33C26 22 31 17 37 17C43 17 49 22 51 38Z'];
+    let yrNo = 0;
+    const yrLum = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
+    MK.yearMid = b => (b === 'ring' ? 55 : 51.6);                             // ↔ 책등을 뺀 표지 가운데 (%)
+    MK.yearInk = P => {                                                       // 🎨 다이어리 색에 맞춘 글씨 색 = 어두운 표지면 밝게 · 아니면 강조색을 진하게
+        const c = (String(P.표지색 || '').match(/#[0-9a-f]{6}/i) || [P.테두리색])[0], a = hex(P.강조색) ? P.강조색 : hex(c) ? c : '#ff6b81';
+        if (hex(c) && yrLum(c) < .6) return mix(c, '#fff6dc', .84);
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16) / 255), M = Math.max(r, g, b), n = Math.min(r, g, b), t = M - n, l = (M + n) / 2, s0 = t ? t / (1 - Math.abs(2 * l - 1)) : 0, h = !t ? 0 : M === r ? ((g - b) / t + 6) % 6 : M === g ? (b - r) / t + 2 : (r - g) / t + 4;
+        const S = s0 < .12 ? s0 : Math.min(.5, Math.max(.44, s0)), L = .37, k = S * Math.min(L, 1 - L), f = i => { const q = (i + h * 2) % 12; return Math.round((L - k * Math.max(-1, Math.min(q - 3, 9 - q, 1))) * 255).toString(16).padStart(2, '0'); };
+        return '#' + f(0) + f(8) + f(4);                                       // 같은 색 · 진하기만 맞춰요
+    };
+    MK.yearCls = P => {                                                       // 🏪 샵 표지 이름표 자리 = 숫자를 안 가리는 쪽 (아래 · 위 · 숫자가 길면 맨 위)
+        const o = P && P.숫자, m = MK.mmOf(P && P.mm); if (!o || !m) return ''; const t = (+o.회전 || 0) % 180, k = (t ? 4 * YR_W / 100 * +o.가로 + 3 * +o.간격 : +o.세로) / 2 * m[0] / m[1], a = +o.y - k, b = +o.y + k;
+        return ' yr' + (b < 60 ? '' : a > 40 ? ' up' : ' up hi');
+    };
+    MK.yearSvg = (P, year) => {                                               // P = 상품 속성 (숫자 · mm · 표지색 · 강조색) → 표지 전체 크기 svg ('' = 안 새겨요)
+        const o = P && P.숫자, m = MK.mmOf(P && P.mm); if (!o || typeof o !== 'object' || !m) return '';
+        const H = 100 * m[1] / m[0], v = (k, d) => (isFinite(+o[k]) && o[k] !== '' && o[k] != null ? +o[k] : d), sy = v('세로', 11), sx = v('가로', 11), gap = v('간격', .6), cx = v('x', 50), cy = v('y', 20) * H / 100, rot = v('회전', 0), way = MK.YEAR_WAYS.includes(o.방식) ? o.방식 : MK.YEAR_WAYS[0];
+        const s = String(year), gw = YR_W * sx / 100, W = s.length * gw + (s.length - 1) * gap, r2 = n => Math.round(n * 100) / 100, q = [[1, 0], [0, 1], [-1, 0], [0, -1]][((rot / 90 | 0) % 4 + 4) % 4];
+        const d = [...s].map((ch, i) => (YR_D[+ch] || '').replace(/(-?\d+) (-?\d+)/g, (_, a, b) => { const X = a * sx / 100 + i * (gw + gap) - W / 2, Y = b * sy / 100 - sy / 2; return r2(cx + X * q[0] - Y * q[1]) + ' ' + r2(cy + X * q[1] + Y * q[0]); })).join('');
+        const id = 'yr' + (++yrNo), e = Math.min(sx, sy) / 11, own = hex(o.색), ink = own ? o.색.toLowerCase() : MK.yearInk(P), lit = yrLum(ink) > .62, dk = mix(ink, '#000000', .45), lt = mix(ink, '#ffffff', .55);
+        const p = (a, x, y) => `<path d="${d}"${x || y ? ` transform="translate(${r2((x || 0) * e)} ${r2((y || 0) * e)})"` : ''} ${a}/>`, st = (c, w, x) => `stroke="${c}" stroke-width="${r2(w * e)}" stroke-linejoin="round"${x || ''}`;
+        const foil = (C, edge) => { const x0 = cx - (q[0] ? W : sy) / 2, x1 = cx + (q[0] ? W : sy) / 2, y0 = cy - (q[0] ? sy : W) / 2, y1 = cy + (q[0] ? sy : W) / 2;   // ✨ 박 = 비스듬한 빛 줄 + 가장자리
+            return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r2(x0)}" y1="${r2(y0)}" x2="${r2(x1)}" y2="${r2(y1)}">${C.map((c, i) => `<stop offset="${r2(i / (C.length - 1))}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` + p('fill="#fff" opacity=".6"', .2, .24) + p(`fill="${edge}" opacity=".55"`, -.14, -.16) + p(`fill="url(#${id})" ${st(edge, .14)}`); };
+        const tone = C => own ? [mix(ink, '#ffffff', .1), mix(ink, '#ffffff', .72), ink, mix(ink, '#000000', .22), mix(ink, '#ffffff', .6), ink, mix(ink, '#000000', .18)] : C;   // 🎨 색을 고르면 그 색 박
+        const clip = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+        const g = {
+            '또렷한 인쇄': () => p(`fill="${lit ? '#000' : '#fff'}" opacity="${lit ? .28 : .6}"`, .16, .2) + p(`fill="${ink}"`),
+            '바랜 인쇄': () => `<defs><pattern id="${id}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="#fff" opacity=".84"/><path d="M.4 .8V1.6M1.2 .8V0M0 1.2H.8M.8 .4H1.6" stroke="#fff" stroke-width=".36"/></pattern><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="${r2(H)}"><rect width="100" height="${r2(H)}" fill="url(#${id})"/></mask></defs><g mask="url(#${id}m)">${p(`fill="${mix(ink, lit ? '#000000' : '#ffffff', .04)}"`)}</g>`,
+            '금박': () => foil(tone(['#b98a2c', '#fff0b8', '#dcae4a', '#a87820', '#ffe9a0', '#c99a38', '#8f6416']), own ? dk : '#7d5510'),
+            '은박': () => foil(tone(['#9aa1ab', '#ffffff', '#c3c9d1', '#868d98', '#f6f8fb', '#aeb5bf', '#767d88']), own ? dk : '#5f6670'),
+            '로즈골드박': () => foil(tone(['#c07f74', '#ffe6dd', '#dba093', '#a9655b', '#ffd9cd', '#c98a7e', '#94544b']), own ? dk : '#7c4138'),
+            '무지개박': () => foil(['#ff9fc6', '#ffd59e', '#fff6a8', '#a8f0c6', '#9fd8ff', '#c9b0ff', '#ff9fdc'], own ? dk : '#8a6fb0'),
+            '눌러 찍기': () => clip + p('fill="#fff" opacity=".75"', .3, .34) + p(`fill="${ink}" opacity="${own ? .8 : lit ? .3 : .42}"`) + `<g clip-path="url(#${id})">${p(`fill="none" ${st('#000', 1.1)} opacity=".34"`, .36, .42)}</g>`,
+            '볼록하게': () => clip + p('fill="#000" opacity=".3"', .42, .5) + p('fill="#000" opacity=".16"', .75, .9) + p(`fill="${own ? ink : lit ? ink : lt}"`) + `<g clip-path="url(#${id})">${p(`fill="none" ${st('#fff', 1)} opacity=".85"`, .3, .34)}${p(`fill="none" ${st(dk, 1)} opacity=".4"`, -.3, -.34)}</g>`,
+            '자수': () => `<defs><pattern id="${id}" width="${r2(.62 * e)}" height="${r2(3 * e)}" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="100%" height="100%" fill="${ink}"/><rect width="${r2(.2 * e)}" height="100%" fill="${mix(ink, '#ffffff', .45)}"/><rect x="${r2(.48 * e)}" width="${r2(.14 * e)}" height="100%" fill="${dk}" opacity=".55"/></pattern></defs>` + p('fill="#000" opacity=".28"', .3, .4) + p(`fill="url(#${id})" ${st(mix(ink, '#000000', .2), .5)}`) + p(`fill="none" ${st(mix(ink, '#ffffff', .4), .3, ` stroke-dasharray="${r2(.62 * e)} ${r2(.34 * e)}"`)}`),
+            '스티커': () => p(`fill="#000" ${st('#000', 2.5)} opacity=".2"`, .3, .5) + p(`fill="#fff" ${st('#fff', 2.5)}`) + p(`fill="${lit && !own ? mix(hex(P.강조색) ? P.강조색 : '#ff6b81', '#280a2a', .3) : ink}"`),
+            '테두리만': () => p(`fill="none" ${st(lit ? '#000' : '#fff', .75)} opacity=".45"`, .16, .2) + p(`fill="${ink}" fill-opacity=".08" ${st(ink, .75)}`),
+            '불도장': () => { const b = own ? ink : '#6b3a1c'; return clip + p(`fill="none" ${st(b, 1.5)} opacity=".22"`) + p('fill="#fff" opacity=".35"', .24, .28) + p(`fill="${b}" opacity=".9"`) + `<g clip-path="url(#${id})">${p(`fill="none" ${st(mix(b, '#000000', .6), 1.3)} opacity=".6"`)}</g>`; } }[way]();
+        return `<svg ${NS} class="yr" viewBox="0 0 100 ${r2(H)}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>`;
+    };
     MK.shrink = shrink;
     window.MK = MK;
 })();

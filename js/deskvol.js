@@ -126,12 +126,11 @@
             { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
             const D = (b.t === 'dy' && window.dyyDesign && dyyDesign(b)) || {};
-            if (D.yp) el.classList.add('yr-pr');                                   // 🖨 해 숫자 인쇄 (상품 '책모양.이름판')
-            if (D.yp && D.b === 'thin') el.classList.add('yr-lb');                 // 🏷 날짜형 노트 = 표지 그림의 레이스 라벨 가운데 (높이의 31.11% · css/anime.css)
             const Lk = window.dyLook ? dyLook(b.t === 'dy' ? b.c : b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'dy' ? b.y : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
-            el.innerHTML = v.p === 'lay' ? `<i class="dv-pg"></i><i class="dv-cv"><b>${lb}</b></i>` : `<i class="dv-cv"><b>${lb}</b></i>`;
+            const ft = b.t === 'dy' && v.p !== 'side' ? MK.yearSvg(D.yr, b.y) : `<b>${lb}</b>`;   // 🔢 날짜형 앞모습 = 표지에 새긴 숫자 그대로 (없으면 없어요) · 책등 = 해 이름판
+            el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}</i>`;
             const L = dkyLb(v), fc = dkyFace(v.p);                                // 🏷 그 권 이름표 (펼쳐 둔 권과 같은 이름표 · 책등 / 앞면 따로)
             if (L.on && (L.t || L.m === 'i' || DK.edit)) { el.querySelector('.dv-cv').appendChild(dknBuild(Object.assign({}, L, L[fc]), { t: '이름표', ic: dkvIc(b) }, 'dky-lb ' + fc)); el.classList.add('has-lb'); }
             return el;
