@@ -404,7 +404,7 @@
                 if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => hx(P[n])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 페이지바인더 = 표지 (내지는 바인더내지 상품 · 981) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 페이지형 다이어리 속성이 모자라요 :', K, x.id); return; }
                 const lv = (Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]);
                 const c = (String(P.표지색).match(/#[0-9a-f]{6}/i) || [P.테두리색])[0];   // 책 그림 색 = 표지 첫 색
-                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '페이지 노트' : '페이지 표지'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상, float: !!P.처음띄움, ntOn: !!P.공지, cvOk: !!P.표지꾸미기 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter) · 📢 📕 = 상품공방 체크 (도련 11-06 · dyNtOn · dyCvOk)   // 구간 먼저 찾고 · 없으면 기본 내지
+                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '페이지 노트' : '페이지 표지'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상, float: !!P.처음띄움, cvOk: !!P.표지꾸미기 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter) · 📢 📕 = 상품공방 체크 (도련 11-06 · dyNtOn · dyCvOk)   // 구간 먼저 찾고 · 없으면 기본 내지
             }));
         }
         dyTypesBuild();
@@ -442,12 +442,9 @@
         /* 📔 날짜형 = 'basic' (날짜 · 1년 · 보관소 = js/dyyear.js) · 모양 = 펼친 권의 디자인 (규격 · 묶음 · 도련 11-04 · js/dyyear.js dyyBookType) */
         const dyNow = () => dyFind(prefGet(DY_KEY, DY_LOCAL)) || (window.dyyBookType ? dyyBookType() : null);   // js/dyyear.js 가 이 파일 뒤라 처음엔 없어요
         const dyLook = dyNow;
-        /* 📢 📕 공지 카드 · 표지 꾸미기 = 펼친 권의 상품 체크 (상품공방 '공지' · '표지꾸미기' · 도련 11-06 · 앱은 따르기만)
-           - 공지 체크 : 평소에도 환영 카드 · 안 하면 평소엔 숨기고 새 공지(notice.json id 1 이상)가 오면 어느 다이어리든 보여요
-           - 📓 내가 만든 노트 · 바인더 (상품이 아니에요) : 공지 숨김 · 표지 꾸미기 됨 · 다이어리가 아직 없으면 공지 보여요 */
-        const dyNtOn = () => { const t = dyNow(); return !t || (!t.my && !!t.ntOn); };
+        /* 📕 표지 꾸미기 = 펼친 권의 상품 체크 (상품공방 '표지꾸미기' · 도련 11-06 · 앱은 따르기만) · 📓 내가 만든 노트 · 바인더 = 늘 됨 */
         const dyCvOk = () => { const t = dyNow(); return !!t && (t.my ? true : !!t.cvOk); };
-        window.dyNtOn = dyNtOn; window.dyCvOk = dyCvOk;
+        window.dyCvOk = dyCvOk;
         /* 📖 펼침면 (도련 · 10-17) : 모든 다이어리는 펼친 두 쪽이 하루예요
            - 저장은 늘 두 쪽짜리 종이 하나 (getPageSize = 두 쪽 크기) · 보는 방법만 기기마다 설정 · 날짜바 스위치로 골라요 (⬅ 왼쪽 페이지 · ➡ 오른쪽 페이지)
            - spread : 💻 컴퓨터 · 📲 패드 양쪽 = 두 쪽이 다 보여요 (다이어리를 열면 #diaryWrapper 왼쪽에 한 쪽만큼 자리를 비워 가운데로)
@@ -1946,7 +1943,6 @@
             const cv = document.getElementById('coverPage'), t = dkType(), can = dyCvOk(); if (!cv) return;
             cv.classList.toggle('cv-book', !!t);
             cv.classList.toggle('cv-can', can);                                // 📕 꾸밀 수 있는 표지 (스티커가 밖으로 · css)
-            cv.classList.toggle('cv-ntoff', !dyNtOn());                        // 📢 평소엔 공지 카드 숨김 (새 공지는 보여요 · css .cv-ntoff .nt-none)
             let box = document.getElementById('cvDeco');
             if (!can) { if (box) box.remove(); return; }
             cv.style.setProperty('--dy-c', t ? t.c : 'var(--border-color)');   // 📔 날짜형 = 그 권 테두리 색

@@ -1,13 +1,14 @@
 /* 말랑달콤 다이어리 - js/service.js
-   겉표지 공지 · 카페 창 · 건의함
+   로그인 인사 카드 · 공지 · 카페 창 · 건의함
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         /* =====================================================================
-           📢 겉표지 공지
-           - 평소 : 겉표지에 말랑달콤 환영 카드 (NOTICE_IMAGE_SRC 에 그림을 넣으면 그 그림)
+           💌 로그인 인사 카드 · 📢 공지 (도련 12-30 · 시안 148 · 예전 = 다이어리 겉표지에 붙은 카드)
+           - 로그인하면 다이어리 앞에 카드가 따로 떠요 (NOTICE_IMAGE_SRC 에 그림을 넣으면 그 그림) · ✕ 없음 · 떠 있는 동안 다른 곳은 안 눌려요
+           - 공지 없음 (본 공지도) = 3초 뒤 저절로 사라져요
            - 새 공지 : 사이트 맨 위의 notice.json 에 공지를 쓰고 id 숫자를 하나 올리면
-               → 아직 안 본 사람은 카드 속 편지가 딸랑딸랑 흔들려요 → 누르면 공지 창 → 닫으면 '봤어요'
-               → 본 공지는 다시 흔들리지 않아요 (카드를 누르면 다시 볼 수는 있어요)
-               → 다음 공지(id 가 더 큰 수)가 올라오면 모두에게 다시 흔들려요 (못 본 지난 공지는 건너뛰고 새 공지만)
+               → 아직 안 본 사람은 카드 속 편지가 딸랑딸랑 · 안 사라져요 → 카드를 누르면 공지 (💬 기본 창 noteOpen) → [확인했어요] 를 눌러야 끝 = '봤어요'
+               → 다음 공지(id 가 더 큰 수)가 올라오면 모두에게 다시 (못 본 지난 공지는 건너뛰고 새 공지만)
+               → 3초 안에 공지를 못 읽으면 (느린 인터넷) 그냥 사라지고 다음 로그인 때
            - '봤어요' 기록 : 로그인 → 내 구글 드라이브 설정(설정.json 의 diary_notice_seen · 다른 기기도 같이) · 게스트 → 이 기기
              (개발자 서버는 쓰지 않아요)
            - notice.json 모양 (id 가 0 이거나 파일이 없으면 공지 없음)
@@ -15,9 +16,9 @@
                  "image": "notice/1.png",            ← 넣고 싶을 때만 (그림 주소)
                  "html": "<p>안녕하세요, 다꾸러 여러분!</p>" }   ← 공지 내용 (html 그대로 보여요)
            - jpg · png · webp · 움직이는 gif 모두 표시됩니다.
-           - 평소 카드를 보일지 = 펼친 권 상품의 '공지' 체크 (상품공방 · 도련 11-06 · js/skins.js dyNtOn · css .cv-ntoff) : 안 하면 id 가 0 일 때 카드가 안 보이고 1 이상이면 보여요
            ===================================================================== */
-        const NOTICE_IMAGE_SRC = '';                          // 겉표지 카드 그림 (비우면 기본 환영 카드)
+        const NOTICE_IMAGE_SRC = '';                          // 인사 카드 그림 (비우면 기본 환영 카드)
+        const NOTICE_SHOW_MS = 3000;                          // 공지가 없을 때 인사 카드가 떠 있는 시간
         const NOTICE_FILE = location.protocol === 'file:' ? 'https://softsweetdiary.com/notice.json' : 'notice.json';   // 공지 내용 파일 (사이트 맨 위 · index.html 을 바로 열면 사이트 것을)
         const NOTICE_SEEN_KEY = 'diary_notice_seen';          // 드라이브 설정에 남는 '본 공지 번호'
         const NOTICE_LOCAL_KEY = 'malang_notice_seen';        // 이 기기에도 같이 (게스트 · 로그인 전)
@@ -70,7 +71,7 @@
             return svgData(t);
         }
         const NOTICE_PLACEHOLDER = noticeCardSvg(false);
-        const NT = { cur: null, at: 0, busy: false, built: false };
+        const NT = { cur: null, at: 0, busy: false, pop: null };
 
         function noticeSeen() {
             let a = 0, b = 0;
@@ -98,25 +99,15 @@
             } catch (e) { return null; }
         }
 
-        function loadCoverNotice() {
-            const box = document.getElementById('coverNotice');
-            const img = document.getElementById('coverNoticeImg');
-            if (!box || !img) return;
-            img.onerror = () => {
-                if (img.src !== NOTICE_PLACEHOLDER) img.src = NOTICE_PLACEHOLDER;   // 공지 이미지를 못 찾으면 기본 그림으로
-                else box.classList.add('empty');
-            };
-            img.onload = () => box.classList.remove('empty');
-            noticePaint();
+        function noticeInit() {
             noticeCheck(true);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) noticeCheck(false); });
-            if (typeof COLL !== 'undefined') COLL.loginHooks.push(() => { noticeLoginCarry(); noticePaint(); });   // 로그인해서 드라이브 설정을 읽은 뒤 (다른 기기에서 본 공지)
         }
         async function noticeCheck(force) {
             if (NT.busy || (!force && Date.now() - NT.at < NOTICE_RECHECK_MS)) return;
             NT.busy = true;
             try { NT.cur = await noticeFetch(); NT.at = Date.now(); } finally { NT.busy = false; }
-            noticePaint(); evPaint();
+            if (NT.pop) NT.pop(); evPaint();                                // 💌 떠 있는 카드 (3초 안에 공지를 알게 되면 바로 딸랑딸랑)
         }
         /* =====================================================================
            🎉 이벤트 광장 입구 (도련 11-06) : notice.json 에 "ev" 칸을 넣으면 ☕ 카페 · 🚪 이동 창에 '🎉 이벤트 광장' 칸이 생겨요
@@ -192,57 +183,43 @@
                 if (l > v) store.setItem(NOTICE_SEEN_KEY, JSON.stringify(l));
             } catch (e) {}
         }
-        /* 겉표지 카드 그리기 : 안 본 공지 → 딸랑딸랑 · 공지가 있으면 눌러서 보기 */
-        function noticePaint() {
-            const box = document.getElementById('coverNotice'), img = document.getElementById('coverNoticeImg');
-            if (!box || !img) return;
-            const n = NT.cur, ring = !!n && n.id > noticeSeen();
-            const src = NOTICE_IMAGE_SRC ? resolveSrc(NOTICE_IMAGE_SRC) : noticeCardSvg(ring);
-            if (img.getAttribute('src') !== src) img.src = src;
-            box.classList.toggle('ring', ring);
-            box.classList.toggle('img', !!NOTICE_IMAGE_SRC);
-            box.classList.toggle('nt-none', !n);                            // 공지(id 1 이상)가 없어요 → '공지' 체크 안 한 다이어리는 카드를 숨겨요 (css .cover-page.cv-ntoff · 도련 11-06)
-            let hit = box.querySelector('.cn-hit');
-            if (n && !hit) {                                               // 버튼이라서 눌러도 표지가 넘어가지 않아요 (js/page.js 는 button 위 누르기를 넘기지 않아요)
-                hit = document.createElement('button');
-                hit.type = 'button'; hit.className = 'cn-hit';
-                hit.onclick = e => { e.stopPropagation(); openNotice(); };
-                box.appendChild(hit);
-            } else if (!n && hit) hit.remove();
-            if (hit) hit.setAttribute('aria-label', ring ? '새 공지 보기' : '공지 다시 보기');
+        /* 💌 로그인 인사 카드 (js/drive.js postLoginTasks 끝에서) : 화면을 덮는 투명한 판 하나 + 카드 → 다른 곳은 안 눌려요 (글쇠도) · 서버 · 드라이브 요청 없음 */
+        const NOTICE_Z = 2147483300;                                          // 지갑 · 전원보다 위
+        function noticeKeys(el) {                                              // 떠 있는 동안 앱 글쇠(F2 · 화살표 …)는 쉬어요
+            const f = e => { if (el.isConnected) e.stopImmediatePropagation(); else removeEventListener('keydown', f, true); };
+            addEventListener('keydown', f, true);
         }
+        function noticeLogin() {
+            if (NT.pop || document.querySelector('.nt-win')) return;
+            noticeLoginCarry();
+            const el = document.createElement('div'), t0 = performance.now(), wait = UI.desk() ? 1050 : 350;   // 다이어리가 떠오른 다음
+            el.className = 'nt-pop'; el.style.zIndex = NOTICE_Z;
+            el.innerHTML = '<button type="button" class="nt-card" hidden><img alt=""></button>';
+            const card = el.firstElementChild, img = card.firstElementChild;
+            let ring = null, over = false;
+            const end = () => { over = true; NT.pop = null; el.classList.add('out'); setTimeout(() => el.remove(), 260); };
+            const paint = () => {
+                const n = NT.cur, r = !!n && n.id > noticeSeen(); if (r === ring || over) return;
+                ring = r; img.src = NOTICE_IMAGE_SRC ? resolveSrc(NOTICE_IMAGE_SRC) : noticeCardSvg(r);
+                card.classList.toggle('ring', r); card.setAttribute('aria-label', r ? '새 소식이 도착했어요. 눌러서 확인해요' : '오늘 하루도 말랑하게, 달콤하게');
+            };
+            img.onerror = () => { const s = noticeCardSvg(!!ring); if (img.getAttribute('src') !== s) img.src = s; };   // 그림을 못 찾으면 기본 카드로
+            card.onclick = () => { if (ring && !over) { end(); openNotice(); } };
+            NT.pop = paint; paint();
+            document.body.appendChild(el); noticeKeys(el);
+            setTimeout(() => { card.hidden = false; card.focus({ preventScroll: true }); setTimeout(() => { if (!ring && !over) end(); }, NOTICE_SHOW_MS); }, Math.max(0, wait - (performance.now() - t0)));
+        }
+        window.noticeLogin = noticeLogin;
 
-        /* 📢 공지 창 : 닫으면 (닫기 · ✕ · 어떤 방법이든) 본 걸로 */
-        function noticeBuild() {
-            if (NT.built) return;
-            NT.built = true;
-            const w = document.createElement('div');
-            w.innerHTML = `
-            <div class="modal" id="noticeModal">
-              <div class="modal-content nt-box">
-                <div class="modal-title" id="ntTitle">📢 공지</div>
-                <div class="nt-date" id="ntDate"></div>
-                <div class="nt-body" id="ntBody"></div>
-                <button class="btn nt-close" type="button" onclick="closeModal('noticeModal')">닫기</button>
-              </div>
-            </div>`;
-            const m = w.firstElementChild;
-            document.body.appendChild(m);
-            new MutationObserver(() => { if (m.style.display === 'none' && NT.open) { NT.open = 0; noticeMarkSeen(NT.openId); noticePaint(); } })
-                .observe(m, { attributes: true, attributeFilter: ['style', 'class'] });
-        }
+        /* 📢 공지 = 💬 기본 창 (js/note.js) · 창 밖을 눌러도 안 닫혀요 · [확인했어요] = 본 걸로 */
         function openNotice() {
             const n = NT.cur; if (!n) return;
-            noticeBuild();
-            document.getElementById('ntTitle').textContent = n.title;
-            document.getElementById('ntDate').textContent = n.date;
-            const body = document.getElementById('ntBody');
-            body.innerHTML = (n.image ? `<img class="nt-img" alt="" src="${resolveSrc(n.image).replace(/"/g, '&quot;')}">` : '') + n.html;   // notice.json 은 개발자가 올리는 파일이라 html 그대로
-            body.scrollTop = 0;
-            openModal('noticeModal');
-            NT.open = 1; NT.openId = n.id;
+            const body = document.createElement('div'); body.className = 'nt-body';
+            body.innerHTML = (n.image ? `<img alt="" src="${resolveSrc(n.image).replace(/"/g, '&quot;')}">` : '') + n.html;   // notice.json 은 개발자가 올리는 파일이라 html 그대로
+            const N = noteOpen({ cls: 'nt-win', w: 460, z: NOTICE_Z, msg: htmlEsc(n.title) + (n.date ? '<br>' + htmlEsc(n.date) : ''), body, btns: [{ t: '확인했어요', v: true, main: 1 }] });
+            noticeKeys(N.el); N.q('.note-main').focus({ preventScroll: true });
+            N.done.then(() => noticeMarkSeen(n.id));
         }
-        window.openNotice = openNotice;
 
         /* =====================================================================
            ☕ 카페 창 : 카테고리 (달력 · 타로카페 · 인형방 · 오락실 · 펫 키우기 · 꿀농장 · 여행 · 보고·듣기 · 우체통 · 도련 10-31 이름 바꿈) → 그 안의 놀이

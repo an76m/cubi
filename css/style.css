@@ -435,17 +435,6 @@
         .service-btn { flex-direction: column; justify-content: center; gap: 4px; padding: 12px 4px; font-size: 13px; }
         .service-icon { font-size: 1.7rem; line-height: 1; }
 
-        /* 📢 겉표지 공지 이미지 (jpg · png · webp · 움직이는 gif 모두 가능) */
-        .cover-notice {
-            width: 80%; flex: 0 1 auto; min-height: 0; max-height: 42%;
-            margin: 14px 0 0; display: flex; align-items: center; justify-content: center;
-        }
-        .cover-notice img {
-            max-width: 100%; max-height: 100%; object-fit: contain; display: block;
-            border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-            pointer-events: none; user-select: none; -webkit-user-drag: none;
-        }
-        .cover-notice.empty { display: none; }
 
 
         /* 🎨 전체 배경 패턴 레이어 : 패턴을 쓰면 body 배경을 비우고 이 레이어가 보여요 */
@@ -2273,8 +2262,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .cover-page { --cv-ink: color-mix(in srgb, var(--primary-accent) 90%, #5a1a30 10%);
     justify-content: flex-start; padding-top: 15cqw; color: var(--cv-ink); }   /* 표지 색 · 책등 = css/anime.css (파스텔 바인더 · 노트) */
 .cover-page::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6cqw; pointer-events: none; }
-.cover-page .cover-notice { position: relative; margin-top: 5cqw; }
-.cover-page .cover-notice img { box-shadow: none; }
 .cover-page .drag-hint { position: absolute; bottom: 8cqw; left: 50%; margin: 0; font-size: 3cqw; font-weight: 700; white-space: nowrap; color: #7b5a63; animation: cvNudge 1.5s infinite; }
 @keyframes cvNudge { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(calc(-50% - 1.6cqw)); } }
 
@@ -2669,20 +2656,26 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .ps-bub.low { transform: translateX(-50%); animation: psNar .3s ease-out; }
 .ps-bub.low::after { display: none; }
 
-/* 📢 겉표지 공지 (js/service.js) : 새 공지면 카드 속 편지가 딸랑딸랑 · 누르면 공지 창 */
-.cover-notice { position: relative; }
-.cn-hit { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cn-hit:active { background: rgba(255, 255, 255, .18); }
-.cover-notice.ring.img img { animation: cnRing 1.4s ease-in-out infinite; transform-origin: 50% 0; }
-@keyframes cnRing { 0%, 48%, 100% { transform: rotate(0); } 6% { transform: rotate(-3deg); } 14% { transform: rotate(3deg); } 22% { transform: rotate(-2deg); } 30% { transform: rotate(1.5deg); } 38% { transform: rotate(-.8deg); } }
-.nt-box { max-width: 460px; width: min(92vw, 460px); }
-.nt-date { text-align: center; font-size: 12px; color: #aa8a98; margin: -4px 0 8px; }
-.nt-date:empty { display: none; }
-.nt-body { max-height: 58vh; overflow-y: auto; font-size: 14.5px; line-height: 1.75; color: #5a3d4a; padding: 4px 2px; word-break: keep-all; overflow-wrap: anywhere; }
-.nt-body img { max-width: 100%; height: auto; border-radius: 12px; display: block; margin: 0 auto 10px; }
+/* 💌 로그인 인사 카드 (js/service.js noticeLogin) = 다이어리 앞에 따로 떠서 둥실 · 판이 화면을 덮어 다른 곳은 안 눌려요 */
+.nt-pop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.nt-card { width: min(550px, 88vw); margin: 0; padding: 0; border: 0; background: none; cursor: default; filter: drop-shadow(0 18px 16px rgba(107, 44, 74, .32)) drop-shadow(0 3px 4px rgba(107, 44, 74, .2)); animation: ntIn .5s cubic-bezier(.2, 1.4, .4, 1); -webkit-tap-highlight-color: transparent; }
+.nt-card[hidden] { display: none; }
+.nt-card.ring { cursor: pointer; }
+.nt-card:is(:focus, :focus-visible) { outline: none; }
+.nt-card img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; pointer-events: none; -webkit-user-drag: none; animation: ntBob 3.6s ease-in-out .5s infinite; }
+.nt-pop.out { pointer-events: none; }
+.nt-pop.out .nt-card { animation: ntOut .26s ease-in forwards; }
+@keyframes ntIn { from { opacity: 0; transform: translateY(36px) scale(.8); } }
+@keyframes ntOut { to { opacity: 0; transform: translateY(-14px) scale(.92); } }
+@keyframes ntBob { 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .nt-card, .nt-card img { animation: none; } }
+/* 📢 공지 글 (💬 기본 창 안 · js/service.js openNotice) */
+.nt-win .note-card.note-card .note-body { max-height: 46vh; }
+.nt-body { font-size: 15px; line-height: 1.7; color: #6d555f; word-break: keep-all; overflow-wrap: anywhere; }
+.nt-body img { display: block; max-width: 100%; height: auto; margin: 0 auto 12px; border-radius: 10px; }
 .nt-body p { margin: 0 0 10px; }
+.nt-body p:last-child { margin: 0; }
 .nt-body a { color: var(--primary-accent); }
-.nt-close { width: 100%; justify-content: center; margin-top: 12px; }
 
 /* 🔓 기능 공개 스위치 (js/features.js) : 숨긴 기능의 버튼 · 칸 */
 .ft-no-cafe [data-ft~="cafe"], .ft-no-notebook [data-ft~="notebook"], .ft-no-dday [data-ft~="dday"], .ft-no-pattern [data-ft~="pattern"],
@@ -3253,7 +3246,7 @@ body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /*
     background: linear-gradient(90deg, rgba(0,0,0,.12), rgba(255,255,255,.18) 60%, rgba(0,0,0,.05)) 0 0 / 6cqw 100% no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--dy-c) 70%, #fff), var(--dy-c)); }   /* 표꾸 화면 = 접힌 겉표지 (책등 · 둥근 모서리 · 링 · 테두리 없음) · 표지 판은 오른쪽 쪽에만 그려서 스티커는 밖으로 삐져나가요 */
 #diaryBook.dk-cv, #diaryBook.dy-one.dy-r.dk-cv { clip-path: none; }
 .cover-page.cv-book, .cover-page.cv-can, .dk-fold-f { overflow: visible; }
-.cover-page.cv-plain .cover-notice, .cover-page.cv-plain .drag-hint { visibility: hidden; }   /* 📕 표꾸를 마치고 넘길 때 (js/skins.js dkUnfold) */   /* 닫힌 겉표지 · 접히는 장도 삐져나간 스티커가 보여요 */
+.cover-page.cv-plain .drag-hint { visibility: hidden; }   /* 📕 표꾸를 마치고 넘길 때 (js/skins.js dkUnfold) */   /* 닫힌 겉표지 · 접히는 장도 삐져나간 스티커가 보여요 */
 .inner-page.dk-cover > .dy-deco { display: none; }
 .dk-fold { position: absolute; inset: 0; z-index: 10030; pointer-events: none; transform-origin: 0 50%; transform: perspective(2400px) rotateY(-180deg); transform-style: preserve-3d; transition: transform .75s cubic-bezier(.45, .05, .3, 1); }
 .dk-fold.go { transform: perspective(2400px) rotateY(0deg); }
@@ -3264,7 +3257,6 @@ body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /*
     background: linear-gradient(90deg, rgba(0,0,0,.12), rgba(255,255,255,.18) 60%, rgba(0,0,0,.05)) 0 0 / 6cqw 100% no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--dy-c) 70%, #fff), var(--dy-c)); }
 .inner-page.dk-folding { clip-path: inset(-100px -100px -100px 50%); }   /* 접는 동안 진짜 왼쪽 쪽은 숨겨요 (넘어오는 장이 대신) */
 .cv-deco { position: absolute; pointer-events: none; z-index: 3; text-align: left; color: initial; }
-.cover-page.cv-ntoff .cover-notice.nt-none { display: none; }   /* 📢 상품공방 '공지' 체크 안 한 다이어리 = 평소엔 숨김 · 새 공지는 보여요 (js/skins.js dkCoverPaint · js/service.js noticePaint) */
 .cover-page.cv-can .drag-hint { z-index: 4; }   /* 꾸민 것은 공지 카드 위에 (눌러도 아래로 지나가요) */
 .cv-deco .element-box { pointer-events: none; left: 0; top: 0; }
 
@@ -4049,7 +4041,7 @@ html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { displ
 .dk-lcd small { font-size: 11px; margin-left: 3px; letter-spacing: 0; vertical-align: 2px; }
 /* 📔 책상에 눕혀 놓은 다이어리 (js/desk.js) : 지금 겉표지를 작게 복사 · 원근으로 눕히고 · 앞쪽에 책 두께(종이 단면 + 아래 표지)를 그려요 (도련 10-26) */
 /* 📖 펼친 채로 내려놓은 다이어리 = 두 쪽 (js/desk.js deskMiniPaint · 도련 10-28) · 접힘 · 펼침 모두 다이어리를 같은 비율로 복사 · MK.DESK_TILT 로 눕혀요 (55° · css --dk-tilt) */
-html.dk-landing .diary-wrapper :is(.dg-note, .bd-tool, .cover-notice, .drag-hint, .drive-badge) { opacity: 0 !important; transition: opacity .25s ease; }   /* 🪑 책상에 내려앉는 동안 화면 도구는 스르르 (js/desk.js · 도련 10-28) */
+html.dk-landing .diary-wrapper :is(.dg-note, .bd-tool, .drag-hint, .drive-badge) { opacity: 0 !important; transition: opacity .25s ease; }   /* 🪑 책상에 내려앉는 동안 화면 도구는 스르르 (js/desk.js · 도련 10-28) */
 html.desk-on .toolbar { display: none !important; }   /* 💻 책상 화면에서는 하단 메뉴를 안 보여요 (도련 10-26 · 소품으로 대신) */
 
 /* 🗄️ 스티커 서랍 (도련 11-05 · js/basket.js bkDraw) : 창 없이 서랍 하나 · 문구함 서랍(css/deskgd.css .dkw-drawer)과 같은 셀 그림 = 단색 + 굵은 선

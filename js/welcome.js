@@ -13,7 +13,7 @@
         const d = typeof drive !== 'undefined' ? drive : null;
         if (!d || !d.ready) return false;
         const a = document.getElementById('customAlertModal'); if (a && a.style.display === 'flex') return false;
-        if (document.querySelector('.modal[style*="display: flex"], .ht-calc-dim')) return false;
+        if (document.querySelector('.modal[style*="display: flex"], .ht-calc-dim, .nt-pop, .nt-win')) return false;
         if (window.bagBusy && bagBusy()) return false;
         if (document.documentElement.classList.contains('desk-on') && window.deskHere && deskHere() !== 'room') return false;
         return true;

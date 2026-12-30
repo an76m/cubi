@@ -742,12 +742,10 @@ html.an .cover-page .cv-year:not(:empty) { display: block; position: absolute; l
 /* 🖨 해 숫자 = 천에 인쇄 (상품 책모양.이름판 '인쇄' · 시안 92 · 12-28) : 판 없이 책등을 뺀 표지 가운데 · 천 결로 살짝 비쳐요 */
 html.an .cover-page .cv-year.pr:not(:empty) { left: 10cqw; top: 15.5cqw; width: 90cqw; padding: 0; background: none; border: 0; border-radius: 0; font-size: 15cqw; letter-spacing: .6cqw; line-height: 1.2; opacity: .92; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000' opacity='.8'/%3E%3Cpath d='M4 8V16M12 0V8M0 12H8M8 4H16' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 1.6cqw 1.6cqw; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000' opacity='.8'/%3E%3Cpath d='M4 8V16M12 0V8M0 12H8M8 4H16' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 1.6cqw 1.6cqw; }
 html.an #diaryBook[data-dy="thin"] .cover-page .cv-year.pr:not(:empty) { left: 3.2cqw; width: 96.8cqw; }
-html.an .cover-page .cover-notice { margin-top: 26cqw; }
 html.an .cover-page.cv-book .cv-year { display: none !important; }   /* 📓 다른 종류 다이어리는 해 이름판 없음 */
-/* 📢 겉표지 공지 카드 · 밀어서 열기 = 왼쪽 책등을 뺀 표지의 가운데 (도련 10-30) */
-html.an .cover-page .cover-notice:not(.img) { width: 72cqw; }   /* 스샷 자리 (책등과 오른쪽 끝 사이 가운데) */
-html.an .cover-page .cover-notice { translate: 5cqw 0; } html.an .cover-page .drag-hint { translate: calc(5cqw - 50%) 0; padding: .9cqw 2.6cqw; border-radius: 99px; background: rgba(255, 253, 251, .82); }
-html.an #diaryBook[data-dy="thin"] .cover-page .cover-notice { translate: 1.6cqw 0; } html.an #diaryBook[data-dy="thin"] .cover-page .drag-hint { translate: calc(1.6cqw - 50%) 0; }   /* 📓 얇은 노트 = 책등이 얇아서 조금만 */
+/* 밀어서 열기 = 왼쪽 책등을 뺀 표지의 가운데 (도련 10-30) */
+html.an .cover-page .drag-hint { translate: calc(5cqw - 50%) 0; padding: .9cqw 2.6cqw; border-radius: 99px; background: rgba(255, 253, 251, .82); }
+html.an #diaryBook[data-dy="thin"] .cover-page .drag-hint { translate: calc(1.6cqw - 50%) 0; }   /* 📓 얇은 노트 = 책등이 얇아서 조금만 */
 /* 🏪 책상 오른쪽 위 = 기본상품점 바로 가기 (도련 10-30 · js/desk.js deskBuild · 책상만 볼 때 · 다이어리를 펼치거나 🛠 꾸미는 동안은 숨겨요) */
 .desk-top-r { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 995; display: flex; gap: 8px; }   /* 🪑 오른쪽 위 : 🛠 책상 꾸미기 · 🚪 이동 (도련 10-31) */
 .desk-shop-go { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border: 2px solid #e88fb0; border-radius: 999px; background: #fff; color: #c2457a; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 3px 3px 0 #e6dcf8; }
