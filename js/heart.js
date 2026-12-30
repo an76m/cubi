@@ -148,27 +148,27 @@
         }
     }
     /* ✨ 하트가 생겼어요 (도련 12-11 '빠져나갈 때 계산기가 있듯이 · 생길 때도 화면 가운데에 잘 보이게') : 큰 하트 톡 + '+n' + 가진 하트 세기 (전 → 후) → 작은 하트들이 ⏻ 옆 지갑으로 쏙
-         ⭐ 하나만 있어요 (도련 12-30 '1개를 만들어두고 필요할때 가지고 와서 하트값만') = heartGain(받은 하트, 어디서) → 하트를 지갑에 넣은 뒤 부르기만 하면 돼요 (📅 js/attend.js · 🌈 js/stickershare.js)
+         ⭐ 하나만 있어요 (도련 12-30 '1개를 만들어두고 필요할때 가지고 와서 하트값만') = heartGain(받은 하트, 어디서, 확인) → 확인 = 1 이면 [확인] 을 누를 때까지 떠 있어요 (갑자기 뜨는 것) · 없으면 저절로 닫혀요 (직접 눌러 받은 것) · 하트를 지갑에 넣은 뒤 부르기만 하면 돼요 (📅 js/attend.js · 🌈 js/stickershare.js)
          로그인 · 잠금 · 알림 창 · 앞의 연출이 떠 있으면 기다렸다가 차례로 · 같은 곳에서 온 것은 합쳐서 · 톡 = 바로 닫기 · 서버에 안 물어요 */
     const GAIN = []; let gainT = 0;
     const gainBusy = () => document.hidden || [...document.querySelectorAll('#driveGate, #lockScreen, #oneBlock, .note-dim, .ht-calc-dim, #arPop, #heartGain, #atFlipWrap, .bc-prog, #roomExit')].some(e => getComputedStyle(e).display !== 'none');
-    function heartGain(n, what) {
+    function heartGain(n, what, ok) {
         n = Math.floor(+n || 0); if (n < 1) return;
-        what = String(what || '💗 하트를 받았어요'); const g = GAIN.find(x => x.what === what); if (g) g.n += n; else GAIN.push({ n, what });
+        what = String(what || '💗 하트를 받았어요'); const g = GAIN.find(x => x.what === what); if (g) g.n += n; else GAIN.push({ n, what, ok });
         gainNext();
     }
     function gainNext() {
         if (gainT || !GAIN.length) return;
         if (gainBusy()) { gainT = setTimeout(() => { gainT = 0; gainNext(); }, 400); return; }
-        const g = GAIN.shift(); gainShow(g.n, g.what); gainNext();
+        const g = GAIN.shift(); gainShow(g.n, g.what, g.ok); gainNext();
     }
-    function gainShow(n, what) {
+    function gainShow(n, what, ok) {
         const to = Math.max(0, (HT.n || 0) - GAIN.reduce((t, x) => t + x.n, 0)), from = Math.max(0, to - n);   // 뒤에 기다리는 것은 그 차례에 세요
         if (HT.hold != null) heartSet(HT.hold);                                  // 👛 📅 출석 도장 = 결과창이 뜰 때 지갑에도 (heartStamp · 도련 12-19)
         const el = document.createElement('div'); el.id = 'heartGain'; el.className = 'hg-dim';
         el.innerHTML = `<div class="hg-box" role="status" aria-live="polite"><div class="hg-rays"></div><i class="ht-h hg-big"></i>`
             + `<b class="hg-plus">+${n}</b><div class="hg-what">${htmlEsc(what)}</div>`
-            + `<div class="hg-count"><span>가진 하트</span><i class="ht-h"></i><em>${from}</em></div></div>`;
+            + `<div class="hg-count"><span>가진 하트</span><i class="ht-h"></i><em>${from}</em></div>${ok ? '<button type="button" class="hg-ok">확인</button>' : ''}</div>`;
         document.body.appendChild(el); document.body.classList.add('hg-on');   // 지갑은 연출 위로 (하트가 들어가는 게 보여요)
         const em = el.querySelector('.hg-count em'), t0 = performance.now() + 700, dur = 900;
         const tick = now => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (now - t0) / dur)); em.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); else em.classList.add('hg-done'); };
@@ -187,7 +187,7 @@
             setTimeout(() => { pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop'); }, 800);
         };
         const close = () => { if (gone) return; gone = true; fly(); el.classList.add('hg-out'); setTimeout(() => el.remove(), 350); setTimeout(() => { if (!document.getElementById('heartGain')) document.body.classList.remove('hg-on'); }, 1600); };
-        el.onclick = close; setTimeout(close, 2600);
+        if (ok) el.querySelector('.hg-ok').onclick = close; else { el.onclick = close; setTimeout(close, 2600); }
     }
     /* 💗 하트 계산기 (사기 전 확인 · 도련 12-08) : n = 쓸 하트 · what = 상품 이름 · pre = 미리 받는 중 (Promise · 없으면 줄 안 보여요) → true = ❤확인 · false = 취소 */
     function heartAsk(n, what, pre) {

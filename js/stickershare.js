@@ -236,7 +236,7 @@
             if (!sgbGoogle() || !window.heartAdd || (o.me && earnMe() && o.me !== earnMe())) return;   // 다른 계정 것 = 그 계정으로 켤 때
             const r = await heartStatus(); if (!r.ok) { setTimeout(sgbEarnPut, 3000); return; }
             try { if (JSON.stringify(o) !== localStorage.getItem(EARN_LS)) return sgbEarnPut(); localStorage.removeItem(EARN_LS); } catch (e) {}
-            heartAdd(+o.n, false, '🌈 스티커 공유 하트'); heartGain(+o.n, '🌈 스티커 공유 하트');   // ✨ 화면 가운데 연출 (📅 출석 도장과 같은 것 하나 · js/heart.js)
+            heartAdd(+o.n, false, '🌈 스티커 공유 하트'); heartGain(+o.n, '🌈 공유된 스티커에서 들어온 하트예요', 1);   // ✨ 화면 가운데 연출 (📅 출석 도장과 같은 것 하나 · js/heart.js)
         }
         { const t0 = setInterval(() => { if (!sgbGoogle()) return; clearInterval(t0); setTimeout(() => { sgbEarnPut(); if (sgbPaid().length) sgbPaidGo(); }, 4000); }, 3000); }   // 켤 때 = 서버에 안 물어요 (밀린 것이 있을 때만)
         window.sgbUpOnce = sgbUpOnce; window.sgbEarnIn = sgbEarnIn;
