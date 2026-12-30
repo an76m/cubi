@@ -5,6 +5,8 @@
    - 🛍 쇼핑몰 모양 (시안 140 · 도련 12-30) : 🔍 둘러보기 = 썸네일 · 제목 · 하트만 (누구나 · 최신부터 30개씩) → 누르면 상세페이지 (sgbView · 서버 /one · 낱장 미리보기 = 올릴 때 만든 작은 그림 sgbPv) · 📥 받기 = 구글 로그인만 (도련 11-29) · 🙅 내가 올린 것은 못 받아요 = [내리기] 만 (다 쓰면 📐 내 도안 → 🖨 뽑기 · 도련 12-30)
    - ⭐ 별 주기 (도련 11-29 '기분 안 나쁘게 반응') = 구글 로그인 + 받은 사람만 · 한 번 · 내 것엔 없어요 · 별 수는 📤 내 공유에서 올린 사람만 봐요 · 받기 · 별 · 신고 · 내리기 = 상세페이지에
    - 📤 내 공유 = 올리기 (✂️ 내가 만든 스티커만 · 한 장씩 · 이름 · 닉네임 = js/sharebox.js shxAsk) · 내 것 목록 + ⭐ 받은 별 · 내리기 (내 상세페이지에도 [내리기])
+   - 📋 게시판 (도련 12-30 · 시안 146 나 쪽지판) = 갖고 싶은 스티커 글 (누구나 구경 · 쓰기 · 누르기 = 구글 로그인) : 글씨만 · 1 ~ 4주 · 한 사람 3개 · 🙋 나도 갖고 싶어요 · 🎨 만들어 볼게요 (수만) → 🎨 누른 작가에게 [스티커 올리기] → 올리면 글에 🎁 나왔어요 (스티커는 둘러보기에도 그대로) · 내 글 = 삭제
+       요청 아끼기 = 탭을 누를 때 한 번 (내용까지 다 와서 글마다 안 물어요) · 🙋 🎨 는 잠깐 모았다가 마지막 모습만 보내요 · 빨간 점 = 둘러보기 답의 bd (본 때는 이 기기에만)
    - 🚩 신고 (3번이면 서버가 숨겨요 · 관리 = 서버 주소/admin)
    - 🧪 시험 = localhost 에서 window.SGB_URL_TEST · SGB_TOK_TEST (tests/t_stkshare.py · 서버는 wrangler dev) */
 
@@ -14,7 +16,7 @@
         const sgbGoogle = () => (sgbLocal() && !!window.SGB_TOK_TEST) || (typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local);
         const sgbq = id => document.getElementById(id);
         const sgbEsc = htmlEsc;   // 🧰 js/util.js
-        const SGB = { tab: 'all', items: [], next: 0, busy: false, mine: null, view: '', pic: -1, top: 0, one: {} };   // view = 보는 상세페이지 · pic = 크게 보는 낱장 (-1 = 전체) · top = 목록 자리 · one = 받아 둔 상세
+        const SGB = { tab: 'all', items: [], next: 0, busy: false, mine: null, view: '', pic: -1, top: 0, one: {}, asks: null, anext: 0, bd: 0 };   // view = 보는 상세페이지 · pic = 크게 보는 낱장 (-1 = 전체) · top = 목록 자리 · one = 받아 둔 상세
 
         async function sgbTok(fresh) {
             if (sgbLocal() && window.SGB_TOK_TEST) return window.SGB_TOK_TEST;
@@ -34,34 +36,34 @@
             if (!r.ok) throw Object.assign(new Error((j && j.e) || 'http ' + r.status), { code: (j && j.e) || 'http' });
             return j;
         }
-        const sgbErr = e => ({ login: '🔐 구글로 로그인했을 때 할 수 있어요.', day: '📤 오늘은 20개까지 올릴 수 있어요. 내일 또 올려 주세요.', big: '⚠ 스티커가 너무 커서 올릴 수 없어요.', gone: '이 스티커는 내려갔어요.', mine: '📤 내가 올린 스티커예요.', notgot: '⭐ 받은 스티커에만 별을 줄 수 있어요.', srv: e && e.msg })[e && e.code] || '⚠ 스티커 공유 서버에 닿지 못했어요.<br><small>인터넷 연결을 확인하고 다시 해 주세요.</small>';
+        const sgbErr = e => ({ login: '🔐 구글로 로그인했을 때 할 수 있어요.', day: '📤 오늘은 20개까지 올릴 수 있어요. 내일 또 올려 주세요.', big: '⚠ 스티커가 너무 커서 올릴 수 없어요.', gone: '이 스티커는 내려갔어요.', mine: '📤 내가 올린 스티커예요.', notgot: '⭐ 받은 스티커에만 별을 줄 수 있어요.', srv: e && e.msg, three: '📋 글은 3개까지 올려 둘 수 있어요.<br>지난 글을 삭제하면 또 쓸 수 있어요.', nopost: '📋 이 글은 없어졌어요.', mypost: '📋 내가 쓴 글이에요.', blocked: '🚫 지금은 쓸 수 없어요.' })[e && e.code] || '⚠ 스티커 공유 서버에 닿지 못했어요.<br><small>인터넷 연결을 확인하고 다시 해 주세요.</small>';
 
         /* ---------- 창 (전체 화면) ---------- */
         function sgbBuild() {
             if (sgbq('sgbWin')) return;
             const w = document.createElement('div'); w.id = 'sgbWin'; w.className = 'sgb-win'; w.hidden = true;
-            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back"></button><b>스티커 공유</b><div class="sgb-tabs" role="tablist"><button type="button" data-tab="all" role="tab">둘러보기</button><button type="button" data-tab="mine" role="tab">내 공유</button></div><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
+            w.innerHTML = `<div class="sgb-top"><button type="button" class="sgb-back" data-a="back"></button><b>스티커 공유</b><div class="sgb-tabs" role="tablist"><button type="button" data-tab="all" role="tab">둘러보기</button><button type="button" data-tab="ask" role="tab">게시판</button><button type="button" data-tab="mine" role="tab">내 공유</button></div><button type="button" class="sgb-x" data-a="x" aria-label="닫기">✕</button></div>
                 <div class="sgb-body" id="sgbBody"></div>`;
             document.body.appendChild(w);
             w.addEventListener('click', sgbClick);
         }
         function openStickerShare() {
             sgbBuild(); sgbq('sgbWin').hidden = false; document.body.classList.add('sgb-on');
-            SGB.items = []; SGB.next = 0; SGB.mine = null; SGB.one = {}; sgbTab('all'); sgbPaidGo();
+            SGB.items = []; SGB.next = 0; SGB.mine = null; SGB.one = {}; SGB.asks = null; SGB.made = null; SGB.bd = 0; sgbTab('all'); sgbPaidGo();
         }
         function sgbClose(back) { const w = sgbq('sgbWin'); if (w) w.hidden = true; document.body.classList.remove('sgb-on'); if (back && window.deskMoveOpen) deskMoveOpen(); }
         function sgbTab(t) {
-            SGB.tab = t; SGB.sub = 'up'; sgbShow(''); sgbq('sgbWin').querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
-            if (t === 'all') { if (SGB.items.length) sgbPaint(); else sgbMore(); } else sgbMine();
+            SGB.tab = t; SGB.sub = 'up'; SGB.made = null; sgbShow(''); sgbq('sgbWin').querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+            if (t === 'all') { if (SGB.items.length) sgbPaint(); else sgbMore(); } else if (t === 'ask') sgbAsks(); else sgbMine();
         }
-        function sgbShow(id) { SGB.view = id; SGB.pic = -1; sgbq('sgbWin').classList.toggle('det', !!id); sgbq('sgbWin').querySelector('.sgb-back').textContent = '‹ ' + (id ? '둘러보기' : TXT.out); }
+        function sgbShow(id) { SGB.view = id; SGB.pic = -1; sgbq('sgbWin').classList.toggle('det', !!id); sgbq('sgbWin').querySelector('.sgb-back').textContent = '‹ ' + (id || SGB.made ? (SGB.tab === 'ask' ? '게시판' : '둘러보기') : TXT.out); }
         const sgbSay = h => { sgbq('sgbBody').innerHTML = `<div class="sgb-say">${h}</div>`; };
 
         /* 🔍 둘러보기 */
         async function sgbMore() {
             if (SGB.busy) return; SGB.busy = true;
             if (!SGB.items.length) sgbSay('⏳ 불러오는 중…');
-            try { const r = await sgbApi('list', SGB.next ? { before: SGB.next } : { earn: 1 }); if (r.earn) sgbEarnIn(r.earn); SGB.items = SGB.items.concat(r.items || []); SGB.next = r.next || 0; }
+            try { const r = await sgbApi('list', SGB.next ? { before: SGB.next } : { earn: 1 }); if (r.earn) sgbEarnIn(r.earn); if (r.bd) { SGB.bd = r.bd; sgbDot(); } SGB.items = SGB.items.concat(r.items || []); SGB.next = r.next || 0; }
             catch (e) { console.warn('🌈 목록', e); if (!SGB.items.length) { SGB.busy = false; sgbSay(sgbErr(e) + '<br><button type="button" class="btn" data-a="retry">다시</button>'); return; } }
             SGB.busy = false; if (SGB.tab === 'all' && !SGB.view) sgbPaint();
         }
@@ -73,19 +75,20 @@
         const sgbCard = it => `<button type="button" class="sgb-it" data-a="view" data-id="${sgbEsc(it.id)}"><span class="sgb-pic" style="background:${sgbBg(it.id)}">${sgbImg(it.th)}</span><b>${sgbEsc(it.nm)}</b>${sgbPrice(it)}</button>`;
         function sgbPaint() {
             if (SGB.view) { sgbDraw(); return; }
+            if (SGB.tab === 'ask') { sgbAskDraw(); return; }
             if (!SGB.items.length) { sgbSay('아직 공유된 스티커가 없어요.<br>내 공유에서 내가 만든 스티커를 처음으로 올려 보세요!'); return; }
             sgbq('sgbBody').innerHTML = `<div class="sgb-in"><div class="sgb-shop">${SGB.items.map(sgbCard).join('')}</div>${SGB.next ? '<button type="button" class="btn sgb-more" data-a="more">더 보기</button>' : ''}</div>`;
         }
         /* 🛍 상세페이지 (시안 140) : 아는 것부터 바로 그리고 → 서버 /one 이 오면 낱장 · 다른 스티커까지 */
-        const sgbIt = id => (SGB.one[id] && SGB.one[id].it) || SGB.items.find(x => x.id === id) || Object.values(SGB.one).flatMap(o => o.more || []).find(x => x.id === id);
-        const sgbMark = (id, o) => { [SGB.one[id] && SGB.one[id].it, ...SGB.items, ...Object.values(SGB.one).flatMap(v => v.more || [])].forEach(x => { if (x && x.id === id) Object.assign(x, o); }); };
-        const sgbGone = id => { SGB.items = SGB.items.filter(x => x.id !== id); delete SGB.one[id]; Object.values(SGB.one).forEach(o => { o.more = (o.more || []).filter(x => x.id !== id); }); if (SGB.view === id) sgbShow(''); };
+        const sgbIt = id => (SGB.one[id] && SGB.one[id].it) || SGB.items.concat(SGB.made || []).find(x => x.id === id) || Object.values(SGB.one).flatMap(o => o.more || []).find(x => x.id === id);
+        const sgbMark = (id, o) => { [SGB.one[id] && SGB.one[id].it, ...SGB.items, ...(SGB.made || []), ...Object.values(SGB.one).flatMap(v => v.more || [])].forEach(x => { if (x && x.id === id) Object.assign(x, o); }); };
+        const sgbGone = id => { SGB.items = SGB.items.filter(x => x.id !== id); delete SGB.one[id]; Object.values(SGB.one).forEach(o => { o.more = (o.more || []).filter(x => x.id !== id); }); if (SGB.made) SGB.made = SGB.made.filter(x => x.id !== id); (SGB.asks || []).forEach(p => { p.g = p.g.filter(x => x !== id); }); if (SGB.view === id) sgbShow(''); };
         async function sgbView(id) {
             const body = sgbq('sgbBody'); if (!SGB.view) SGB.top = body.scrollTop;
-            sgbShow(id); sgbDraw(); body.scrollTop = 0;
+            sgbShow(id); if (sgbIt(id)) sgbDraw(); else sgbSay('⏳ 불러오는 중…'); body.scrollTop = 0;   // 📋 게시판의 🎁 = 아직 모르는 스티커
             if (SGB.one[id]) return;
             try { const r = await sgbApi('one', { id }); if (r.e) throw Object.assign(new Error(r.e), { code: r.e }); SGB.one[id] = r; }
-            catch (e) { console.warn('🌈 상세', e); if (e.code === 'gone') { const on = SGB.view === id; sgbGone(id); if (on) { sgbPaint(); showMsg(sgbErr(e)); } } return; }   // 못 받아도 아는 것 (썸네일 · 제목 · 받기) 은 그대로
+            catch (e) { console.warn('🌈 상세', e); if (e.code === 'gone') { const on = SGB.view === id; sgbGone(id); if (on) { sgbPaint(); showMsg(sgbErr(e)); } } if (SGB.view === id && !sgbIt(id)) { sgbBack(); showMsg(sgbErr(e)); } return; }   // 못 받아도 아는 것 (썸네일 · 제목 · 받기) 은 그대로
             if (SGB.view === id) sgbDraw();
         }
         function sgbBack() { sgbShow(''); sgbPaint(); sgbq('sgbBody').scrollTop = SGB.top; }
@@ -115,11 +118,11 @@
             if (hp && window.heartAsk && !await heartAsk(hp, hnm)) return;
             b.disabled = true; b.textContent = '⏳ 받는 중…';
             const g = gaugeWait('📥 스티커를 받고 있어요');                   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
-            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); if (e.code === 'gone') sgbGone(id); if (SGB.tab === 'all') sgbPaint(); showMsg(sgbErr(e)); return; }
+            let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); if (e.code === 'gone') sgbGone(id); if (SGB.tab !== 'mine') sgbPaint(); showMsg(sgbErr(e)); return; }
             g.close(); const n = await ishReceive(pack, true);   // 넣는 동안은 ishReceive 의 게이지
             if (hp && n > 0 && window.heartSpend) { const r = await heartSpend(hp, 'share:' + hnm); if (r && r.ok) { sgbPaidSet(sgbPaid().concat([{ id, buy: ishRid() }])); sgbPaidGo(); } }
             if (n > 0) sgbMark(id, { got: 1 });
-            if (SGB.tab === 'all') sgbPaint();
+            if (SGB.tab !== 'mine') sgbPaint();
         }
         /* 💗 올린 사람 앞으로 하트 알리기 = 구매 번호(buy)마다 하나 · 못 보냈으면 (인터넷이 끊김) 기억해 뒀다가 다음에 다시 (서버는 같은 번호를 한 번만 쌓아요 · 도련 12-30) */
         const sgbPaid = () => { const v = typeof prefGet === 'function' ? prefGet('diary_share_paid', 'malang_share_paid') : null; return Array.isArray(v) ? v : []; };
@@ -132,12 +135,68 @@
         }
         async function sgbStar(id, b) {
             b.disabled = true;
-            try { await sgbApi('star', { id }, true); sgbMark(id, { star: 1 }); if (SGB.tab === 'all') sgbPaint(); }
+            try { await sgbApi('star', { id }, true); sgbMark(id, { star: 1 }); if (SGB.tab !== 'mine') sgbPaint(); }
             catch (e) { b.disabled = false; showMsg(sgbErr(e)); }
         }
-        async function sgbRep(id) {
+        /* 📋 게시판 = 쪽지판 (시안 146 나) */
+        const BD_LS = 'malang_share_bd', BD_C = [['#fde6ec', '#fbccd9'], ['#fff2cd', '#ffe194'], ['#e3f4ec', '#bfe5d3'], ['#ece6fa', '#d5c8f3'], ['#e2f0fa', '#bedcf1'], ['#ffeadb', '#ffd2b3']];
+        const sgbDot = () => { const b = sgbq('sgbWin') && sgbq('sgbWin').querySelector('[data-tab="ask"]'); if (b) b.classList.toggle('dot', SGB.bd > (+lsGet(BD_LS, 0) || 0)); };   // 🔴 내 글 · 내가 🙋 한 글에 새로 나왔어요
+        const sgbPost = id => (SGB.asks || []).find(p => p.id === id);
+        async function sgbAsks(more) {
+            if (SGB.bd) { lsSet(BD_LS, SGB.bd); sgbDot(); }
+            if (SGB.asks && !more) { sgbAskDraw(); return; }
+            if (SGB.abusy) return; SGB.abusy = true; if (!more) sgbSay('⏳ 불러오는 중…');
+            try { const r = await sgbApi('asks', more ? { before: SGB.anext } : {}); SGB.asks = (more && SGB.asks || []).concat(r.items || []); SGB.anext = r.next || 0; }
+            catch (e) { SGB.abusy = false; console.warn('🌈 게시판', e); if (more) showMsg(sgbErr(e)); else if (SGB.tab === 'ask') sgbSay(sgbErr(e) + '<br><button type="button" class="btn" data-a="bretry">다시</button>'); return; }
+            SGB.abusy = false; if (SGB.tab === 'ask' && !SGB.view && !SGB.made) sgbAskDraw();
+        }
+        const sgbNote = p => { const c = BD_C[[...p.id].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7) % 997 % BD_C.length], id = sgbEsc(p.id), g = p.g.length, say = (k, t, n, on) => `<button type="button" class="sgb-r${k === 'm' ? ' mk' : ''}" data-a="say" data-k="${k}" data-id="${id}" aria-pressed="${!!on}"${p.mine ? ' disabled' : ''}>${t}<b>${+n || 0}</b></button>`;
+            return `<article class="sgb-w" style="--a:${c[0]};--b:${c[1]}"><b class="sgb-wt">${sgbEsc(p.nm)}</b><button type="button" class="sgb-wx" data-a="${p.mine ? 'bdel' : 'brep'}" data-id="${id}">${p.mine ? '삭제' : '신고'}</button><p>${sgbEsc(p.d)}</p><small>${p.hid ? '🙈 신고가 모여 숨겨졌어요<br>' : ''}${p.mine ? '내가 쓴 글' : sgbEsc(p.by || '닉네임 없음')}<br>끝나는 날 ${dayTime(p.till)}</small>
+                <div class="sgb-acts">${say('w', '🙋 나도 갖고 싶어요', p.w, p.iw)}${say('m', '🎨 만들어 볼게요', p.m, p.im)}${g ? `<button type="button" class="sgb-r out" data-a="made" data-id="${id}" aria-label="나온 스티커 ${g}개 보러 가기">🎁 나왔어요<b>${g}</b></button>` : ''}${p.im && !p.mine ? `<button type="button" class="sgb-r mkup" data-a="upfor" data-id="${id}">스티커 올리기</button>` : ''}</div></article>`; };
+        const sgbCols = () => Math.max(1, Math.min(3, Math.floor((Math.min(1192, sgbq('sgbBody').clientWidth - 32) + 20) / 340)));   // 쪽지 줄 수 = 너비 따라 1 ~ 3 · 새 글부터 왼쪽 → 오른쪽
+        function sgbAskDraw() {
+            const body = sgbq('sgbBody'), y = body.scrollTop, L = SGB.asks || [], n = SGB.cols = sgbCols();
+            if (SGB.made) { body.innerHTML = `<div class="sgb-in"><div class="sgb-mhd"><h2>이 글을 보고 나온 스티커</h2></div><div class="sgb-shop">${SGB.made.map(sgbCard).join('')}</div></div>`; return; }
+            body.innerHTML = `<div class="sgb-in"><div class="sgb-mhd"><p class="sgb-bp">갖고 싶은 스티커를 적어 주세요. 작가가 보고 만들어 줄 수 있어요.</p><button type="button" class="sgb-up" data-a="bnew">글쓰기</button></div>${L.length ? `<div class="sgb-bd">${Array.from({ length: n }, (_, c) => `<div>${L.filter((_, i) => i % n === c).map(sgbNote).join('')}</div>`).join('')}</div>${SGB.anext ? '<button type="button" class="btn sgb-more" data-a="bmore">더 보기</button>' : ''}` : '<div class="sgb-say">아직 글이 없어요.<br>갖고 싶은 스티커를 처음으로 적어 보세요!</div>'}</div>`; body.scrollTop = y;
+        }
+        window.addEventListener('resize', () => { const w = sgbq('sgbWin'); if (w && !w.hidden && SGB.tab === 'ask' && !SGB.view && !SGB.made && SGB.asks && sgbCols() !== SGB.cols) sgbAskDraw(); });
+        const sgbNeed = () => { if (sgbGoogle()) return true; showMsg(sgbErr({ code: 'login' })); return false; };
+        async function sgbNew() {
+            if (!sgbNeed()) return;
+            const cnt = (i, n) => `<span class="shx-cnt" id="${i}">0 / ${n}</span>`;
+            const N = noteOpen({ cls: 'shx-pop', cardCls: 'shx-card', w: 400, msg: '✏️ 갖고 싶은 스티커 쓰기', body: `<label><span>제목 ${cnt('sgbC1', 30)}</span><input type="text" id="sgbNm" maxlength="30" placeholder="예: 비 오는 날 고양이" enterkeyhint="next"></label><label><span>설명 ${cnt('sgbC2', 200)}</span><textarea id="sgbD" maxlength="200" placeholder="어떤 그림, 색, 크기가 좋은지 적어 주세요"></textarea></label>${shxWkHtml('보이는 기간', 4)}`,
+                btns: [{ t: '취소' }, { t: '올리기', main: 1, ok: () => { const a = sgbq('sgbNm'), b = sgbq('sgbD'), nm = a.value.trim(), d = b.value.trim(); if (!nm || !d) { (nm ? b : a).focus(); return undefined; } return { nm, d, wk: shxWkGet(N.el) }; } }] });
+            shxWkOn(N.el); [['sgbNm', 'sgbC1', 30], ['sgbD', 'sgbC2', 200]].forEach(([i, c, n]) => { sgbq(i).oninput = e => { sgbq(c).textContent = e.target.value.length + ' / ' + n; }; });
+            const v = await N.done; if (!v) return;
+            const g = gaugeWait('📋 글을 올리고 있어요');
+            try { const r = await sgbApi('ask', v, true); g.close(); SGB.asks = [r.it].concat(SGB.asks || []); if (SGB.tab === 'ask' && !SGB.view && !SGB.made) { sgbAskDraw(); sgbq('sgbBody').scrollTop = 0; } }
+            catch (e) { g.close(); showMsg(sgbErr(e)); }
+        }
+        /* 🙋 🎨 = 화면은 바로 · 서버에는 0.7초 모았다가 마지막 모습만 (눌렀다 취소하면 요청 0번) */
+        const SAY = new Map();
+        function sgbSayGo(id, k) {
+            if (!sgbNeed()) return; const p = sgbPost(id); if (!p || p.mine) return;
+            const f = 'i' + k, key = id + k, s = SAY.get(key) || { was: !!p[f] }; p[f] = p[f] ? 0 : 1; p[k] = Math.max(0, (+p[k] || 0) + (p[f] ? 1 : -1)); sgbAskDraw();
+            const nb = sgbq('sgbBody').querySelector(`[data-a="say"][data-k="${k}"][data-id="${id}"]`); if (nb) nb.focus({ preventScroll: true });
+            clearTimeout(s.t); SAY.set(key, s);
+            s.t = setTimeout(async () => {
+                SAY.delete(key); const on = !!p[f]; if (on === s.was) return;
+                try { const r = await sgbApi('say', { id, k, on: on ? 1 : 0 }, true); if (r.e) throw Object.assign(new Error(r.e), { code: r.e }); if (!SAY.has(id + 'w') && !SAY.has(id + 'm')) { p.w = r.w; p.m = r.m; } }
+                catch (e) { if (e.code === 'nopost') SGB.asks = SGB.asks.filter(x => x.id !== id); else { p[f] = s.was ? 1 : 0; p[k] = Math.max(0, p[k] + (s.was ? 1 : -1)); } showMsg(sgbErr(e)); }
+                if (SGB.tab === 'ask' && !SGB.view && !SGB.made) sgbAskDraw();
+            }, 700);
+        }
+        async function sgbMade(id) {                                         // 🎁 하나면 바로 상세페이지 · 여러 개면 고르기
+            const p = sgbPost(id); if (!p || !p.g.length) return; if (p.g.length === 1) { sgbView(p.g[0]); return; }
+            try { const r = await sgbApi('made', { id }); SGB.atop = sgbq('sgbBody').scrollTop; SGB.made = r.items || []; sgbShow(''); sgbAskDraw(); sgbq('sgbBody').scrollTop = 0; } catch (e) { showMsg(sgbErr(e)); }
+        }
+        async function sgbAskDel(id) {
+            if (!await showAsk('🗑 이 글을 삭제할까요?<br>글과 누른 표시가 서버에서 영구 삭제돼요. 되살릴 수 없어요.', '삭제', '취소')) return;
+            try { await sgbApi('del', { id }, true); SGB.asks = SGB.asks.filter(p => p.id !== id); if (SGB.tab === 'ask') sgbPaint(); } catch (e) { showMsg(sgbErr(e)); }
+        }
+        async function sgbRep(id, post) {
             if (!sgbGoogle()) { showMsg(sgbErr({ code: 'login' })); return; }
-            if (!await showAsk('🚩 이 스티커를 신고할까요?<br><small>나쁜 그림 · 남의 그림을 그대로 올린 것 같을 때 눌러 주세요.<br>신고가 모이면 숨겨져요.</small>', '🚩 신고', '취소')) return;
+            if (!await showAsk(post ? '🚩 이 글을 신고할까요?<br><small>나쁜 말 · 다른 사람을 괴롭히는 글일 때 눌러 주세요.<br>신고가 모이면 숨겨져요.</small>' : '🚩 이 스티커를 신고할까요?<br><small>나쁜 그림 · 남의 그림을 그대로 올린 것 같을 때 눌러 주세요.<br>신고가 모이면 숨겨져요.</small>', '🚩 신고', '취소')) return;
             try { await sgbApi('report', { id }, true); showMsg('🚩 신고했어요. 고마워요.'); } catch (e) { showMsg(sgbErr(e)); }
         }
 
@@ -169,7 +228,7 @@
         }
         const SGB_EM = '<svg viewBox="0 0 200 200" aria-hidden="true"><g opacity=".3"><g transform="translate(18 24) rotate(-7 50 50)"><ellipse cx="37" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="63" cy="24" rx="8" ry="20" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="37" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="63" cy="25" rx="3.5" ry="13" fill="#ffc2d3"/><ellipse cx="50" cy="62" rx="34" ry="29" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="41" cy="60" r="2.8" fill="#5b3d45"/><circle cx="59" cy="60" r="2.8" fill="#5b3d45"/><path d="M46 65q4 4 8 0" fill="none" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/><ellipse cx="68" cy="69" rx="5" ry="3.4" fill="#ffb3c6"/></g><g transform="translate(98 90) scale(.8)"><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(0 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(45 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(90 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(135 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(180 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(225 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(270 50 50)"/><ellipse cx="50" cy="24" rx="12" ry="18" fill="#fff" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="15" fill="#ffd45e" stroke="#8a5a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>';
         /* 올리기 : ✂️ 내가 만든 스티커 고르기 → 이름 · 닉네임 → 공용 포장 → 서버 */
-        async function sgbPick() {
+        async function sgbPick(ask) {   // ask = 📋 이 글을 보고 만든 것 (글 번호)
             if (!sgbGoogle()) { showMsg(sgbErr({ code: 'login' })); return; }
             let L = [];
             try { L = (await ownList(true)).filter(e => e.from === 'mine'); } catch (e) { showMsg('⚠ 서랍을 읽지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '')); return; }
@@ -184,10 +243,10 @@
             say('⏳ 올리는 중…'); const g = gaugeWait('📤 스티커를 올리고 있어요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             try {
                 const pack = await ishPack('sticker', r.items, a.by), { th, pv } = await sgbPv(r.items[0]); g.set(40);
-                await sgbApi('up', { nm: a.name, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack, pv, hp: a.hp || 0, wk: a.wk }, true); g.close();
-                SGB.items = []; SGB.next = 0; sgbUpSet(); showMsg('🌈 올렸어요!<br><small>🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
+                const up = await sgbApi('up', { ask: ask || undefined, nm: a.name, th, n: r.items.reduce((s, it) => s + it.imgs.length, 0), pack, pv, hp: a.hp || 0, wk: a.wk }, true); g.close();
+                SGB.items = []; SGB.next = 0; sgbUpSet(); const p = ask && sgbPost(ask); if (p) { p.g.unshift(up.id); if (SGB.tab === 'ask') sgbPaint(); } showMsg('🌈 올렸어요!<br><small>' + (p ? '글에 🎁 나왔어요가 붙었어요. ' : '') + '🔍 둘러보기에서 모두가 볼 수 있어요.</small>'); if (SGB.tab === 'mine') sgbMine();
             } catch (er) { g.close(); console.warn('🌈 올리기', er); showMsg(sgbErr(er)); }
-            function say(t) { const b = sgbq('sgbBody').querySelector('.sgb-up'); if (b) { b.disabled = true; b.textContent = t; } }
+            function say(t) { const b = ask ? null : sgbq('sgbBody').querySelector('.sgb-up'); if (b) { b.disabled = true; b.textContent = t; } }
         }
         /* 🖼 올릴 때 미리보기 (시안 140 · 서버 용량을 아껴 작게 · 도련 12-30) → { th : 목록 썸네일 (여러 장 = 256px · 한 장 = 320px), pv : { k 종류, s : 낱장 200px · 24장까지 · 한 장짜리는 비워요 (th 로 보여요) } }
            · 상세페이지 큰 그림은 저장하지 않아요 = 낱장을 같은 자리에 놓아서 그려요 (sgbSheet) · 같은 그림은 한 번 · 진짜 그림은 묶음 안에만 (받아야 열려요)
@@ -219,8 +278,9 @@
             const t = ev.target.closest('[data-tab]'); if (t) { sgbTab(t.dataset.tab); return; }
             const b = ev.target.closest('[data-a]'); if (!b) return;
             const a = b.dataset.a, id = b.dataset.id;
-            if (a === 'x') sgbClose(); else if (a === 'back') { if (SGB.view) sgbBack(); else sgbClose(true); }
+            if (a === 'x') sgbClose(); else if (a === 'back') { if (SGB.view) sgbBack(); else if (SGB.made) { SGB.made = null; sgbShow(''); sgbAskDraw(); sgbq('sgbBody').scrollTop = SGB.atop || 0; } else sgbClose(true); }
             else if (a === 'view') sgbView(id); else if (a === 'pic') { SGB.pic = +b.dataset.p; const y = sgbq('sgbBody').scrollTop; sgbDraw(); sgbq('sgbBody').scrollTop = y; }
+            else if (a === 'say') sgbSayGo(id, b.dataset.k); else if (a === 'made') sgbMade(id); else if (a === 'upfor') sgbPick(id); else if (a === 'bnew') sgbNew(); else if (a === 'bdel') sgbAskDel(id); else if (a === 'brep') sgbRep(id, 1); else if (a === 'bmore') sgbAsks(1); else if (a === 'bretry') sgbAsks();
             else if (a === 'more' || a === 'retry') sgbMore();
             else if (a === 'get') sgbGet(id, b); else if (a === 'star') sgbStar(id, b); else if (a === 'rep') sgbRep(id);
             else if (a === 'up') sgbPick(); else if (a === 'del') sgbDel(id); else if (a === 'sub') { SGB.sub = id; sgbMineDraw(); } else if (a === 'logdel') sgbLogDel(id); else if (a === 'logall') sgbLogDel('all');
