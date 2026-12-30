@@ -1849,7 +1849,7 @@
     function shGoSee(k, album) {                                            // 받은 것 보러 : 그 종류 서랍 (정리 도구는 📒 스티커첩 탭)
         if (shInShop()) { showMsg('🛍️ 봉투에 담았어요!<br><span style="font-size:12px;color:#777;">🚪 내 방으로 돌아가 책상 위 봉투를 열어 보세요.</span>'); return; }   // 가게 안에서는 바로 가지 않아요 (도련 10-30)
         if (window.shopSceneOn && shopSceneOn()) shopSceneClose(true);      // 🏪 가게에서 나와서 (바로)
-        if (k === 'tool' && SH.cat === 'dyk' && window.ckOpen) { shZoomOff(); closeModal('shelfKindModal'); ckOpen(); return; }   // 🧥
+        if (k === 'tool' && SH.cat === 'dyk' && window.ckOpen) { shZoomOff(); closeModal('shelfKindModal'); if (!UI.desk()) ckOpen(); return; }   // 🧥
         if (k === 'tool') { shZoomOff(); closeModal('shelfKindModal'); if (window.dyOpen) dyOpen('다이어리'); return; }   // 📔 다이어리 보관소
         if (k === 'stool') { shZoomOff(); closeModal('shelfKindModal'); return; }   // 📒 🤍 받은 스티커첩 = 책상 위에 (도련 11-08)
         if (k === 'bg') { shZoomOff(); closeModal('shelfKindModal'); if (typeof openPatternList === 'function') openPatternList('free'); return; }   // 🌈 배경지 보관함
@@ -1915,7 +1915,7 @@
             if (!await shGive(x)) return; bagNote(x, k);
             got.add(zi); if (here()) SH.redraw = true;
             const box = btn.closest('.sh-zbtns');
-            const nm = k === 'gd' ? '🗄️ 문구함' : k === 'tool' ? (['dyb', 'dyr', 'pgb', 'pgr'].includes(x.cat) ? '🧩 바인더 재료 (책상 오른쪽 위 메뉴 → 🧩 바인더 조립)' : x.cat === 'dyk' ? '🧥 다이어리 커버 보관함 (📒 다이어리 → 🧥 커버 보관함)' : '📔 다이어리 보관소') : k === 'bg' ? '🌈 배경지' : '📦 소품 보관함';
+            const nm = k === 'gd' ? '🗄️ 문구함' : k === 'tool' ? (['dyb', 'dyr', 'pgb', 'pgr'].includes(x.cat) ? '🧩 바인더 재료 (책상 오른쪽 위 메뉴 → 🧩 바인더 조립)' : x.cat === 'dyk' ? (UI.desk() ? '🛍️ 봉투' : '🧥 다이어리 커버 보관함 (📒 다이어리 → 🧥 커버 보관함)') : '📔 다이어리 보관소') : k === 'bg' ? '🌈 배경지' : '📦 소품 보관함';
             if (box) box.outerHTML = `<div class="sh-got"><b>✓ 받았어요!</b><small>${shInShop() ? '봉투에 담았어요 · 내 방에서 꺼내요' : nm + '에 넣었어요'}</small></div>`
                 + `<div class="sh-zbtns"><button type="button" class="sh-take sh-zget got" onclick="shGoSee('${k}', 0)">${shGotText()}</button></div>`;
             return;

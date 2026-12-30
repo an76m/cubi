@@ -11,15 +11,17 @@
    - 💾 저장 = 메모리 'diary_desk_dy' (권마다 한 줄 { in: '서랍장u:칸', p, lb } · 책상 위 = { x, y, p, lb }) → 책상 위 · 서랍 속 모두 설정 / 배치N.json (도련 11-21 · 서랍장 파일을 합쳤어요)
      · 빈 것인지 쓴 것인지는 여기 적지 않아요 (다이어리 = 다이어리/_목록.json w · 스티커첩 = 폴더)
      · 칸이 없어지거나 다른 것으로 바뀌면 안의 책은 책상 위로 (dbkSlotGone · js/desk.js dkHomesSet) · 서랍장을 📦 소품함에 넣으면 그동안은 책상 위에 보여요 (다시 꺼내면 서랍 속)
+   - 🧥 다이어리 커버도 🧩 서랍에 (도련 12-31 '커버는 서랍 안에 들어가야해') : 봉투 → 서랍장 · 톡 · 끌기 = 책상에 꺼내기 → 📔 다이어리모드에서 끌어다 씌워요 (js/dycase.js) · 자리는 저장하지 않아요
    - 🧩 표지 · 내지 서랍 (도련 11-20 · 1355) : 바인더 재료(🗂️ 표지 · 📅 날짜 표지 · 📄 내지 · 📅 날짜 내지)만 넣는 칸 'bm' · 다이어리 · 스티커첩과 한 칸에 섞지 않아요 · 책상 위에는 안 놓여요
      · 넣기 = 🛍️ 봉투 카드를 서랍장에 (예전 열린 🧩 서랍의 [🧺 바구니에서 넣기]는 영구 삭제 · 도련 11-23 · 1420) · 톡 · 책상에 끌어 놓기 = 🧩 바인더 조립할까요? (✔ 완료할 때까지 서랍에 그대로 · 조립 바구니에도 🗄️ 로 · 도련 11-21)로 (조립 방이 열려요) · 끌어서 다른 서랍장 = 옮기기 · 책상에 놓으면 = 못 놓아요 (서랍에 그대로 · 1358)
      · 서랍 속 재료는 🧩 조립 바구니에 안 나와요 (현실처럼 서랍에서 꺼내 써요 · js/dymaker.js dmkRmPool · 서랍장이 📦 소품함에 들어가면 바구니에 보여요)
      · 저장 = 메모리 'diary_desk_dy' 의 { in: '서랍장u:칸', m: 1 } → 배치N.json · 재료 목록(_바인더재료목록N.json)에는 적지 않아요 */
 (function () {
-    const KN = { dy: ['📔', '다이어리'], ab: ['📒', '스티커첩'], bm: ['🧩', '표지 · 내지'] };
+    const KN = { dy: ['📔', '다이어리'], ab: ['📒', '스티커첩'], bm: ['🧩', '표지 · 내지 · 커버'] };
     /* 🧩 바인더 재료 (표지 · 내지) = 책처럼 서랍에 · 책상에는 없어요 */
-    const matOf = id => { const x = window.dymGet && dymGet(id); return x ? Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x) : null; };
-    const mats = () => { if (!window.dymAll) return []; const H = window.deskBagHold && deskBagHold(), bag = H ? H.d : new Set(); return dymAll('cover').concat(dymAll('refill')).filter(x => !bag.has(x.id)).map(x => Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x)); };
+    const matOf = id => { const x = window.dymGet && dymGet(id); if (x && x.t === 'case') return window.ckMat ? ckMat(x) : null; return x ? Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x) : null; };
+    const mats = () => { if (!window.dymAll) return []; const H = window.deskBagHold && deskBagHold(), bag = H ? H.d : new Set(); return dymAll('cover').concat(dymAll('refill')).filter(x => !bag.has(x.id)).map(x => Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x)).concat(window.ckMats ? ckMats().filter(x => !bag.has(x.id)) : []); };   // 🧥 + 커버 (js/dycase.js · 자리는 안 적어요 = 벗어 둔 커버는 늘 이 서랍 속)
+    const bmAt = () => { const H = dkHomes(); for (const u of Object.keys(H)) { const e = (H[u] || []).find(e => dkBk(e.k) === 'bm'); if (e && slotOk(u, e.s, 'bm')) return u + ':' + e.s; } return ''; };   // 🧩 서랍이 있는 칸 (종류마다 하나)
     const matReady = () => window.dymReady ? dymReady().catch(e => { console.warn('🧩 재료', e); }) : Promise.resolve();
     const DBK = { u: '', s: -1, k: '' };                                          // 지금 열린 책 서랍
     const kindOf = b => b && b.mat ? 'bm' : b && (b.t === 'bd' || b.t === 'rl') ? 'ab' : 'dy';
@@ -32,11 +34,12 @@
     }
     const inOf = id => { const v = dkyMap()[id]; return v && typeof v === 'object' && typeof v.in === 'string' ? v.in : ''; };
     /* 그 권이 든 서랍 'u:칸' (없거나 칸이 맞지 않으면 '' = 책상 위) */
-    function dbkIn(id, b) { const p = inOf(id); if (!p) return ''; const [u, s] = p.split(':'); b = b || bookOf(id); return b && slotOk(u, s, kindOf(b)) ? p : ''; }
+    function dbkIn(id, b) { b = b || bookOf(id); if (b && b.t === 'case') return bmAt(); const p = inOf(id); if (!p) return ''; const [u, s] = p.split(':'); b = b || bookOf(id); return b && slotOk(u, s, kindOf(b)) ? p : ''; }
     const here = (u, s) => { const c = dkyCur(), p = u + ':' + s; return dkvEvery().concat(mats()).filter(b => b.id !== c && dbkIn(b.id, b) === p); };
     function setIn(id, p) {                                                       // 서랍에 넣어요 (봉투에서 왔으면 봉투에서도 빼요)
         const M = dkyMap(), o = M[id] && typeof M[id] === 'object' ? M[id] : {};
-        if (matOf(id)) M[id] = { in: p, m: 1 };                                   // 🧩 재료 = 자리만 (책상 모습이 없어요)
+        const mt = matOf(id); if (mt && mt.t === 'case') { if (!Array.isArray(M._bag) || !M._bag.includes(id)) { if (window.dkSeeSoon) dkSeeSoon(); return; } }   // 🧥 커버 = 적을 자리가 없어요 (저장 0)
+        else if (mt) M[id] = { in: p, m: 1 };                                   // 🧩 재료 = 자리만 (책상 모습이 없어요)
         else M[id] = Object.assign({ in: p }, o.p ? { p: o.p } : {}, o.lb ? { lb: o.lb } : {}, o.a ? { a: o.a } : {});   // a = 📒 🤍 사본 (desk.js dkAlbCopies)
         if (Array.isArray(M._bag)) { M._bag = M._bag.filter(x => x !== id); if (!M._bag.length) delete M._bag; }
         save(M);
@@ -149,7 +152,7 @@
         const show = new Set(dkFilterBar(document.getElementById('dbkCats'), L0.map(b => ({ id: b.id, k: kindName(b), s: sizeName(b) })), DBK.f, trayPaint));   // 🗂 걸러 보기 한 줄 (종류 │ 규격 · js/desk.js)
         const L = L0.filter(b => show.has(b.id));
         if (L.length) { dkShelf(inn, L, card, 118, H + 62); return; }      // 🗄️ 서랍 안 진열 = 문구함과 같은 것 (js/desk.js dkShelf · 3줄까지 · 넘으면 슬라이더 · 1363)
-        inn.innerHTML = `<div class="dkw-none">${ic} 서랍이 비었어요<br><small>${DBK.k === 'bm' ? '🛍️ 봉투의 표지 · 내지를 이 서랍장에 끌어 놓아요' : `책상 위 ${htmlEsc(josa(K, '을', '를'))} 끌어다 이 서랍장에 넣어요`}</small></div>`;
+        inn.innerHTML = `<div class="dkw-none">${ic} 서랍이 비었어요<br><small>${DBK.k === 'bm' ? '🛍️ 봉투의 표지 · 내지 · 커버를 이 서랍장에 끌어 놓아요' : `책상 위 ${htmlEsc(josa(K, '을', '를'))} 끌어다 이 서랍장에 넣어요`}</small></div>`;
     }
     function card(b) {                                                            // 서랍 속 카드 하나 (책 = 책상과 같은 그림 · 🧩 재료 = 조립 바구니 그림)
         const H = 112;
@@ -165,14 +168,14 @@
         }
     }
     /* 🗂 걸러 보기 이름 (도련 11-20 · 1360) : 종류 = 📔 날짜형바인더 · 날짜형노트 · 페이지바인더 · 페이지노트 / 📒 스티커바인더 · 이형지북 / 🧩 표지 · 내지 · 규격 = A5 · A6 … (상품공방 규격 표) */
-    const kindName = b => b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '표지' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
+    const kindName = b => b.t === 'case' ? '커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '표지' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
     const sizeName = b => b.mat ? String(b.n || '') : dkSpecOf(dkvMm(b));
     /* 🧩 재료 카드 (조립 바구니와 같은 그림 · js/dymaker.js) */
-    const matArt = (b, h) => { const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
+    const matArt = (b, h) => { if (b.t === 'case') return { R: b.r, a: ckMatArt(b) }; const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
     function matCard(b, H) {
         const it = document.createElement('div'); it.className = 'dbk-it dbk-mat'; it.dataset.b = b.id;
         const cv = b.t === 'cover' || b.t === 'dcover', art = matArt(b, 96).a;
-        const ic = b.t === 'dcover' || b.t === 'drefill' ? '📅' : cv ? '🗂️' : '📄', sub = b.t === 'dcover' ? b.y + ' · ' + (b.n || '') : b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
+        const ic = b.t === 'case' ? '🧥' : b.t === 'dcover' || b.t === 'drefill' ? '📅' : cv ? '🗂️' : '📄', sub = b.t === 'dcover' ? b.y + ' · ' + (b.n || '') : b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
         it.title = `${ic} ${b.g || ''}`;
         it.innerHTML = `<span class="dbk-art" style="height:${H}px">${art}</span><b>${ic} ${htmlEsc(b.g || (cv ? '표지' : '내지'))}</b><small>${htmlEsc(sub)}</small>`;
         it.addEventListener('pointerdown', ev => grab(ev, it, b));
@@ -191,11 +194,12 @@
         dkDrag(ev, it.querySelector('.dbk-art'), {
             dir: dkShelfDir,                                                      // 끌기 = 꺼내기 · 옮기기 · 👆 위아래로 밀기 = 내리기 (문구함과 같은 규칙 · js/desk.js)
             start: () => { if (window.buzz) buzz(12); },
-            tap: () => { if (b.mat) { askBuild(); return; } shut(); setTimeout(() => dkVolOpen(b.id), 360); },   // 톡 = 꺼내서 펼치기 · 🧩 재료 = 바인더 조립할까요?
+            tap: () => { if (b.t === 'case') { shut(); ckTake(b.id); return; } if (b.mat) { askBuild(); return; } shut(); setTimeout(() => dkVolOpen(b.id), 360); },   // 톡 = 꺼내서 펼치기 · 🧩 재료 = 바인더 조립할까요?
             drop: async (x, y) => {
                 if (trayHit(x, y)) return;                                       // 서랍 안 = 그대로
                 const t = chestAt(x, y);
                 if (t && fits(t)) { if (await dbkPut(b.id, t, kindOf(b))) trayPaint(); return; }
+                if (b.t === 'case') { shut(); ckTake(b.id, x, y); return; }          // 🧥 커버 = 놓은 자리 책상에 (js/dycase.js)
                 if (b.mat) { trayPaint(); askBuild(); return; }                   // 🧩 재료는 책상에 안 놓여요 = 서랍에 그대로 → 바인더 조립할까요? (도련 11-21)
                 if (dkvPlace(b.id, x, y)) trayPaint();                            // 📚 놓은 자리에 (책상)
             }
@@ -214,6 +218,6 @@
         const el = document.createElement('span'); el.className = 'dks-vol'; el.style.cssText = `width:${w}px;height:${h}px;transform:scale(${z.toFixed(3)})`; el.appendChild(vol);
         return { el, w: w * z };
     });
-    window.dbkMatIn = id => !!dbkIn(id, matOf(id)); window.dbkMatGone = matGone;
+    window.dbkMatIn = id => !!dbkIn(id, matOf(id)); window.dbkMatGone = matGone; window.dbkBmAt = bmAt; window.dbkRepaint = trayPaint;
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskbook'] = true;

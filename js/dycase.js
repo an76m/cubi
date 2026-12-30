@@ -40,7 +40,7 @@
             if (window.dkDeskBooks) dkDeskBooks();
             return true;
         }
-        /* 🧥 커버 보관함 (기본 창 js/note.js · 도련 12-31 '항상 봉투에서 보관함으로 가고 · 보관함에서 씌우고 싶은 다이어리에') : ① 커버를 고르고 → ② 같은 크기 다이어리 중에서 골라 씌워요
+        /* 📱 폰만 (책상 · 서랍이 없어요 · 도련 12-31) 🧥 커버 보관함 (기본 창 js/note.js · 도련 12-31 '항상 봉투에서 보관함으로 가고 · 보관함에서 씌우고 싶은 다이어리에') : ① 커버를 고르고 → ② 같은 크기 다이어리 중에서 골라 씌워요
            - 가진 커버 모두 (크기 상관없이) · 입고 있는 커버 = 어느 다이어리인지 적혀요 · 🛍️ 봉투 속 커버는 꺼낼 때까지 없어요 */
         const ckArt = K => `<span class="ck-art" style="--ab:${K.css.replace(/"/g, '&quot;')};aspect-ratio:${(MK.mmOf(K.mm) || [105, 148]).join(' / ')};${ckVars(K).replace(/"/g, '&quot;')}"><i class="ck-st"></i></span>`;
         const ckMini = pid => { const K = ckDef(pid); return K ? `<span class="ck-mini">${ckArt(K)}</span>` : ''; };
@@ -79,7 +79,107 @@
             });
             if (await N.done === 'shop') { if (window.SH_SET_CAT) SH_SET_CAT('tool', 'dyk'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); }
         }
-        const ckKept = (x, y) => { if (window.bubbleAt) bubbleAt('ckSay', 'twz-say', '🧥 커버 보관함에 넣었어요 · 오른쪽 위 메뉴에서 열어요', x, y, { half: 170, dy: 14, top: 40 }); };   // 🛍️ 봉투에서 꺼냈을 때 (js/deskbag.js)
+        /* 🗄️ 서랍 → 🪵 책상 → 📔 다이어리모드에서 끌어다 씌우기 (💻 📲 · 도련 12-31 '커버는 서랍 안에 · 모든 다이어리 작업은 다이어리모드에서 · 커버를 드래그하여 다이어리에 가져다 댄다')
+           - 서랍 = 🧩 표지 · 내지 · 커버 칸 (js/deskbook.js) · 톡 · 끌기 = 책상에 꺼내요 (CKO · 한 번에 하나 · 저장 안 해요 = 다시 켜면 서랍 속)
+           - 다이어리를 톡 = 꺼내 둔 커버도 같이 떠올라 다이어리 옆에 (.ck-hand) · 끌면 살짝 흐려지고 · 다이어리에 닿은 채 놓으면 그 자리에 맞아떨어지며 선명해져요 (ckLand) · 안 닿으면 놓은 곳에
+           - 입고 있던 커버 = 옆으로 벗겨져요 · 벗기기 = 덮인 채 [커버 벗기기] (.ck-off) · ✕ 로 나오면 책상 위에 → 서랍장에 끌어 넣어요 */
+        const CKO = { id: '', x: 0, y: 0, el: null, hand: null, busy: false }, CKO_AT = { x: 770, y: 985 };
+        const ckMat = x => { const K = ckDef(x.pid); if (!K) return null; const m = MK.mmOf(K.mm) || [105, 148]; return { mat: 1, id: x.id, t: 'case', pid: x.pid, g: K.g, n: K.n, r: m[0] / m[1] }; };
+        const ckMats = () => dymAll('case').filter(x => x.id !== CKO.id).map(ckMat).filter(Boolean);   // 서랍 속 = 벗어 둔 커버 (꺼내 둔 것 빼고)
+        const ckMatArt = b => ckArt(ckDef(b.pid));
+        const ckCase = id => dymAll('case').find(x => x.id === id) || null;
+        const ckSaw = () => { if (window.dbkRepaint) dbkRepaint(); if (window.dkSeeSoon) dkSeeSoon(); };
+        function ckDesk() {                                                        // 🪵 책상에 누운 커버
+            if (CKO.el) { CKO.el.remove(); CKO.el = null; }
+            const st = document.getElementById('deskStage'), x = CKO.id && ckCase(CKO.id), K = x && ckDef(x.pid); if (!st || !K) { if (!x) CKO.id = ''; return; }
+            const m = MK.mmOf(K.mm), [w, h] = MK.deskVol(m, 'lay'), el = document.createElement('div'); el.className = 'ck-desk'; el.title = '🧥 ' + K.g; el.setAttribute('role', 'button');
+            el.style.cssText = `left:${Math.round(CKO.x - w / 2)}px;top:${Math.round(CKO.y - h)}px;width:${w}px;height:${h}px;--sy:${m[1] / 148};--lk:${dkvLk()};--ab:${K.css};${ckVars(K)}`; el.innerHTML = '<i class="dv-cv"><i class="ck-st"></i></i>';
+            el.addEventListener('pointerdown', ev => {
+                if (ev.button > 0 || DK.edit) return; ev.preventDefault(); ev.stopPropagation();
+                dkDrag(ev, el, { ghost: () => { const g = document.createElement('div'); g.className = 'dkm-ghost ck-gh'; g.innerHTML = ckArt(K); return g; }, start: () => { if (window.buzz) buzz(12); },
+                    tap: e => bubbleAt('ckSay', 'twz-say', '📔 다이어리를 눌러 펼친 뒤 커버를 끌어다 씌워요', e.clientX, e.clientY, { half: 170, dy: 14, top: 40 }),
+                    drop: async (cx, cy) => {
+                        const t = document.elementsFromPoint(cx, cy).map(e => e.closest && e.closest('#deskStage .desk-item')).find(Boolean), o = t && DK.items.find(q => q.u === t.dataset.u);
+                        if (o && dkSlots(o.id) && dkHoldOk(o.id).includes('bm')) { if (dbkBmAt().split(':')[0] === o.u || await dbkPut(x.id, t, 'bm')) { ckAway(); dkbPulse(t); } return; }   // 🗄️ 서랍장 = 다시 서랍에
+                        ckSpot(cx, cy); ckDesk();
+                    } });
+            });
+            st.appendChild(el); CKO.el = el;
+        }
+        function ckSpot(cx, cy) {
+            const R = document.getElementById('deskStage').getBoundingClientRect(), s = DK.s || 1, on = cx != null; CKO.x = on ? clampN((cx - R.left) / s, 70, DESK_W - 70) : CKO_AT.x; CKO.y = on ? clampN((cy - R.top) / s + 50, DESK_EDGE.back + 110, 1040) : CKO_AT.y;   // 벽에 놓아도 = 책상 위
+        }
+        function ckTake(id, cx, cy) { if (!ckCase(id)) return; CKO.id = id; ckSpot(cx, cy); ckDesk(); rePop(CKO.el, 'ck-pop'); ckSaw(); }   // 서랍에서 꺼내기 (먼저 꺼내 둔 것은 서랍으로)
+        function ckAway() { CKO.id = ''; ckDesk(); ckSaw(); }
+        /* 📔 다이어리모드 : 옆에 놓인 커버 (진짜 크기 = 지금 떠 있는 표지와 같은 비율) */
+        const ckCover = () => document.getElementById('coverPage');
+        const ckShutNow = () => !isCoverOpen || !!(window.dkCvUp && dkCvUp());   // 표지가 덮인 채
+        function ckHand(K, r) {
+            const h = document.createElement('div'); h.className = 'ck-hand'; h.innerHTML = '<i class="ck-st"></i>'; h.style.cssText = `--ab:${K.css};${ckVars(K)}`; h._k = K;
+            ckPlace(h, r); document.body.appendChild(h); ckImg(K.u.끈); ckImg(K.u.끈뒤); return h;   // 끈 그림 미리 (씌우는 순간 비지 않게)
+        }
+        const ckPlace = (h, r) => Object.assign(h.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+        function ckSide(K, r) {                                                    // 다이어리 왼쪽 (좁은 화면 = 일부만 보여요)
+            const m = MK.mmOf(K.mm), d = dkvMm(dkvOf(ckCur())), k = r.width / d[0], w = m[0] * k, h = m[0] === d[0] && m[1] === d[1] ? r.height : m[1] * k; return { x: Math.max(-w * .55, Math.min((r.left - w) / 2 + 6, r.left - w - 24)), y: r.bottom - h, w, h };
+        }
+        function ckGlide(h, to, ms, ease) {                                        // 지금 자리 → to (부드럽게)
+            const a = h.getBoundingClientRect(); ckPlace(h, to); h.classList.remove('grab');
+            if (window.calmMotion && calmMotion()) return Promise.resolve();
+            return h.animate([{ transform: `translate(${a.left - to.x}px, ${a.top - to.y}px) scale(${a.width / to.w})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: ms || 420, easing: ease || 'cubic-bezier(.22, .8, .24, 1)' }).finished.catch(() => 0);
+        }
+        function ckHandWire(h) {
+            h.addEventListener('pointerdown', ev => {
+                if (ev.button > 0 || CKO.busy) return; ev.preventDefault(); ev.stopPropagation(); if (window.buzz) buzz(10);
+                const r = h.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top; h.classList.add('grab');
+                const mv = e => { if (e.pointerId === ev.pointerId) { e.stopPropagation(); h.style.left = e.clientX - dx + 'px'; h.style.top = e.clientY - dy + 'px'; } };
+                const up = e => {
+                    if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
+                    const c = ckCover().getBoundingClientRect(), n = h.getBoundingClientRect(), ow = Math.min(c.right, n.right) - Math.max(c.left, n.left), oh = Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top);
+                    if (e.type === 'pointerup' && dkFar(ev.clientX, ev.clientY, e) && ow > n.width * .1 && oh > n.height * .1) ckLand(h); else h.classList.remove('grab');   // 다이어리에 닿았어요
+                };
+                addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+            });
+        }
+        /* 놓았어요 : 다이어리 자리에 맞아떨어지며 선명해져요 → 씌우기 (입고 있던 커버는 그 아래에서 옆으로 벗겨져요) */
+        async function ckLand(h) {
+            const id = ckCur(), x = ckCase(CKO.id), K = h._k, r = ckCover().getBoundingClientRect(); if (!id || !x) return;
+            if (dkvMm(dkvOf(id)).join('×') !== ckMm(K.mm)) { await ckGlide(h, ckSide(K, r)); const b = h.getBoundingClientRect(); bubbleAt('ckSay', 'twz-say', `이 커버는 ${htmlEsc(K.n)} 크기예요 · 같은 크기 다이어리에 씌워요`, Math.max(180, b.left + b.width / 2), Math.max(90, b.top + b.height / 2), { half: 170, dy: 14, top: 40 }); return; }
+            CKO.busy = true;
+            try {
+                const old = ckLine(id), to = { x: r.left, y: r.top, w: r.width, h: r.height }; let h2 = null;
+                h.classList.add('land');
+                if (old) { const K2 = ckDef(old.pid); h2 = ckHand(K2, to); h2.classList.add('under'); await ckPut(id, null); ckGlide(h2, ckSide(K2, r), 620); }
+                await ckGlide(h, to, 460);
+                if (!await ckPut(id, x)) { ckGlide(h, ckSide(K, r)); if (h2) h2.remove(); return; }
+                if (window.strapSnd) strapSnd(); if (window.buzz) buzz(18);
+                CKO.id = old ? old.id : ''; CKO.hand = h2; if (h2) { h2.classList.remove('under'); ckHandWire(h2); } ckDesk(); ckSaw();
+                await waitMs(120); await h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.catch(() => 0); h.remove();   // 똑같은 그림이 아래에 깔린 뒤 살며시
+            } finally { CKO.busy = false; h.classList.remove('land'); ckSync(); }
+        }
+        async function ckOff() {                                                   // 🧥 벗기기 = 커버가 들려 옆으로 (✕ 로 나오면 책상 위)
+            const id = ckCur(), k = ckLine(id), K = k && ckDef(k.pid); if (!K || CKO.busy || CKO.hand) return; CKO.busy = true;
+            try {
+                const r = ckCover().getBoundingClientRect(), h = ckHand(K, { x: r.left, y: r.top, w: r.width, h: r.height }); if (!await ckPut(id, null)) { h.remove(); return; }
+                CKO.id = k.id; ckSpot(); CKO.hand = h; ckDesk(); ckHandWire(h); ckSaw(); h.classList.add('grab'); await waitMs(120); await ckGlide(h, ckSide(K, r), 620);
+            } finally { CKO.busy = false; ckSync(); }
+        }
+        function ckHandIn() {                                                      // 떠오를 때 (js/desk.js deskOpenDiary · 다이어리가 움직이기 전에 불러요)
+            if (CKO.hand) { CKO.hand.remove(); CKO.hand = null; } const x = CKO.id && CKO.el && ckCase(CKO.id), K = x && ckDef(x.pid); if (!K) return;
+            const h = CKO.hand = ckHand(K, ckSide(K, ckCover().getBoundingClientRect())); ckHandWire(h); dkBookFly(h, CKO.el, h, 'lay', false).onfinish = () => { h.style.transformOrigin = ''; };
+        }
+        function ckHandOut() {                                                     // 내려앉을 때
+            const h = CKO.hand; if (!h) return; CKO.hand = null; h.classList.remove('off'); if (!CKO.el) { h.remove(); return; }
+            dkBookFly(h, CKO.el, h, 'lay', true).onfinish = () => { h.remove(); if (!dbkBmAt() && CKO.id) ckBag(); };
+        }
+        function ckBag() { const x = ckCase(CKO.id), K = x && ckDef(x.pid); if (!K || !window.deskBagAdd) return; ckAway(); deskBagAdd([{ k: 'tool', n: K.g, m: x.id, ck: x.pid }]); }   // 🗄️ 커버 서랍이 없으면 = 봉투에 담아 둬요 (잃어버리지 않게)
+        function ckSync() {                                                        // 표지를 펼치거나 덮을 때마다 (js/desk.js dkBgSync)
+            const H = document.documentElement, up = H.classList.contains('dk-bgon') && H.classList.contains('desk-show'), shut = up && ckShutNow();
+            if (CKO.hand) { if (!H.classList.contains('desk-show')) { CKO.hand.remove(); CKO.hand = null; } else CKO.hand.classList.toggle('off', up && !shut); }   // 펼친 동안은 숨어요
+            let b = document.getElementById('ckOff'); const on = shut && !CKO.hand && !CKO.busy && !!ckLine(ckCur()); if (!on) { if (b) b.hidden = true; return; }
+            if (!b) { b = document.createElement('button'); b.id = 'ckOff'; b.type = 'button'; b.className = 'ck-off'; b.textContent = '커버 벗기기'; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); ckOff(); }); document.body.appendChild(b); }
+            const r = ckCover().getBoundingClientRect(); b.hidden = false; b.style.left = Math.min(innerWidth - 112, r.right + 22) + 'px'; b.style.top = Math.max(60, r.top + 8) + 'px';
+        }
+        addEventListener('resize', () => setTimeout(() => { if (CKO.hand && !CKO.busy) ckPlace(CKO.hand, ckSide(CKO.hand._k, ckCover().getBoundingClientRect())); ckSync(); }, 250));
         /* 🧥 말랑한 끈 (도련 12-31 '단추줄은 뒤에서부터 시작해서 부드러운 재질로 휘어져서 앞에 단추에 채워지게 · 휘어지는게 펴지는것처럼') : 뒤표지에서 나와 책 옆을 감고 앞으로 온 띠를 옆에서 본 곡선으로 셈해서 세로로 잘게 잘라 그려요 (캔버스 하나)
            - 자 = 표지 폭 400 · 0 = 표지 오른쪽 끝 · s = 띠를 따라 잰 길이 (뒤에 붙은 곳 → 단추 쪽 끝) · t = 0 잠김 · 1 다 펴짐 · 앞 그림 = 끈 (138 + 옆으로 감긴 9) · 뒤 그림 = 끈뒤 (138) · T = 살짝 위에서 내려다봐요 (앞으로 솟은 만큼 위로 → 휜 모양이 보여요)
            - 당기면 = 단추 쪽 끝이 손가락을 따라오고 (tip) · 놓으면 = 용수철처럼 펴지며 살짝 출렁 (go) */
@@ -150,7 +250,7 @@
             return { id: 'try', spread: true, strap: true, flex: (st, box, open) => ckFlex(st, box, K, open), cls: 'bk-dy bk-ck', frame: 'thin', mm: MK.mmOf(K.mm), colors: [K.c, K.o], face: K.css, face1: K.in, pages: 4, page: end, blank: end, title: () => htmlEsc(K.g) + ' <small>· 커버</small>',
                 cover: () => '<div class="bk-cover bd"><i class="bk-strap" aria-hidden="true"></i><small class="ck-tag">' + htmlEsc(K.g.replace(/ ?커버$/, '') + ' · ' + K.n) + '</small></div>', spine: () => '', vars: Object.assign({ '--dy-c': K.c, '--primary-accent': K.o, '--page-bg': '#fffdf8' }, { '--ck-c': K.c, '--ck-o': K.o, '--ck-st': K.st, '--ck-sb': K.sb, '--ck-sw': K.sw.toFixed(2), '--ck-sr': K.sr.toFixed(4) }) };
         }
-        window.ckOf = ckOf; window.ckKeyOf = ckKeyOf; window.ckPaint = ckPaint; window.ckPut = ckPut; window.ckOpen = ckOpen; window.ckMini = ckMini; window.ckKept = ckKept; window.ckFlex = ckFlex; window.ckShop = ckShop; window.ckTry = ckTry;
+        window.ckOf = ckOf; window.ckKeyOf = ckKeyOf; window.ckPaint = ckPaint; window.ckPut = ckPut; window.ckOpen = ckOpen; window.ckMini = ckMini; window.ckMat = ckMat; window.ckMats = ckMats; window.ckMatArt = ckMatArt; window.ckTake = ckTake; window.ckHandIn = ckHandIn; window.ckHandOut = ckHandOut; window.ckSync = ckSync; window.ckFlex = ckFlex; window.ckShop = ckShop; window.ckTry = ckTry;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['dycase'] = true;
