@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/news.js
    🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07 '개발자가 뒤에서 계속 일한다는 걸 보여 줘요' · 📢 업데이트는 도련 12-07 영구 삭제)
-   - 넓은 단독 창 #newsModal · 설정에서 고른 것 하나만 보여요 (← 설정 X) · openNews('log' | 'help', 'can' | 'how') · ❓ 도움말 안 = 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
+   - 💬 기본 창 (js/note.js noteOpen · id newsModal · 도련 12-30) · 설정에서 고른 것 하나만 보여요 (← 설정 X) · openNews('log' | 'help', 'can' | 'how') · ❓ 도움말 안 = 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
    - 글은 짧게 (한 줄 · 단답형) · 날짜를 적어요
    - ⚠ 작업일지 = 노력을 보여 주는 글이에요 (실제 작업 그대로 아님) · 적으면 안 되는 것 : 상황판 · 비밀번호 · 숨겨 둔 기능 · 보이지 않는 폴더 · 서버 · 보안 · 시험 도구 · 남의 이름
    - 작업일지는 worklog.json (도구/AI도구/작업일지/작업일지만들기.py · 01 '📢 소식 글' 규칙) */
@@ -90,22 +90,26 @@
         if (NV.sub === 'can') return tabs + canHtml();
         return tabs + HELP_HOW[dev()].map(([h, L]) => `<div class="nw-day"><b class="nw-h">${esc(h)}</b><ul>${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
     }
-    function paint() {
-        const m = document.getElementById('newsModal'); if (!m) return;
-        const T = { help: '❓ 도움말', log: '🛠 작업일지' }, t = m.querySelector('.nw-title .mt-text') || m.querySelector('.nw-title'); if (t) t.textContent = T[NV.tab];   // 제목 줄 ‹ · ✕ 는 그대로 (js/settings.js mtDecorate)
-        const box = m.querySelector('.nw-body'); box.innerHTML = body(); box.scrollTop = 0;
-        if (NV.tab === 'log' && !LOG) logLoad().then(() => { if (NV.tab === 'log') { box.innerHTML = body(); } });
-    }
+    const T = { help: '❓ 도움말', log: '🛠 작업일지' };
+    let WIN = null;                                                             // 떠 있는 창 { N noteOpen, tab }
+    const shut = () => { const w = WIN; WIN = null; if (w) w.N.close(null); };
     window.openNews = (tab, sub) => {
         NV.tab = tab || 'help'; if (sub) NV.sub = sub;
-        closeModal('settingsMenuModal'); openModal('newsModal');
-        paint();
+        closeModal('settingsMenuModal');
+        if (WIN && WIN.tab !== NV.tab) shut();
+        if (!WIN) {
+            const box = document.createElement('div'); box.className = 'nw-body';
+            const N = noteOpen({ id: 'newsModal', cls: 'nw-win', w: 660, z: 2147483150, out: 1, msg: T[NV.tab], body: box, btns: [{ t: '닫기', main: 1 }] }), me = WIN = { N, tab: NV.tab, box };   // 선물 봉투 · 지갑보다 위 · 새 공지 카드보다 아래
+            N.done.then(() => { if (WIN === me) WIN = null; });
+        }
+        const w = WIN; w.box.innerHTML = body(); w.N.q('.note-body').scrollTop = 0;
+        if (NV.tab === 'log' && !LOG) logLoad().then(() => { if (WIN === w) w.box.innerHTML = body(); });
     };
-    /* ⌨️ F2 = 도움말 (도련 12-08 · 💻 키보드) : 열려 있으면 닫아요 · 글을 쓰는 중엔 그대로 */
+    /* ⌨️ F2 = 도움말 (도련 12-08 · 💻 키보드) : 열려 있으면 닫아요 */
     document.addEventListener('keydown', e => {
         if (e.key !== 'F2' || e.repeat) return;
-        const m = document.getElementById('newsModal'); e.preventDefault();
-        if (m && m.style.display === 'flex' && NV.tab === 'help') { closeModal('newsModal'); return; }
+        e.preventDefault();
+        if (WIN && WIN.tab === 'help') { shut(); return; }
         window.openNews('help');
     });
 })();

@@ -55,7 +55,7 @@ html .sh-take.sh-take:has(> .ht-num), html.an .sh-take.sh-take:has(> .ht-num) { 
 @keyframes htCalcOut { to { opacity: 0; transform: scale(.8) translateY(20px); } }
 @media (prefers-reduced-motion: reduce) { .ht-calc, .ht-calc-dim, .ht-calc-row b.pop { animation: none; } }
 /* ❓ 도움말 두 칸 (js/news.js · 💗 할 수 있는 것 · 📖 사용법) · 👋 처음 안내 = '할 수 있는 것' 칸 (js/welcome.js) */
-.nw-subs { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; justify-content: center; padding: 2px 0 10px; background: #fffaf6; }
+.nw-subs { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; justify-content: center; padding: 2px 0 10px; background: var(--nt, #fde6ec); }
 .nw-sub { padding: 7px 16px; border: 2px solid #ffd0de; border-radius: 16px; background: #fff; color: #7a4a5e; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .nw-sub.on { border-color: #ff9bb9; background: #ff9bb9; color: #fff; }
 .wc-box { text-align: left; }
@@ -66,7 +66,7 @@ html .sh-take.sh-take:has(> .ht-num), html.an .sh-take.sh-take:has(> .ht-num) { 
 .wc-again, .wc-last { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; line-height: 1.5; }   /* 강조 (도련 12-08 '굵게') */
 .wc-again b, .wc-last b { color: #e2457b; }
 .wc-again { background: #eef6ff; color: #3e5a7a; }
-.wc-last { background: #ffe6ef; color: #7b3a52; }
+.wc-last { background: #fff6f9; color: #7b3a52; }
 html.is-phone .wc-list { padding-left: 24px; font-size: 14px; }
 
 /* ✨ 하트가 생겼어요 (도련 12-11 · js/heart.js heartGain) : 화면 가운데 큰 하트 + '+n' + 가진 하트 세기 → 작은 하트들이 지갑으로 */

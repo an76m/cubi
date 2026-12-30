@@ -1521,6 +1521,7 @@
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
             if (window.noticeLogin) noticeLogin();                           // 📢 새 공지가 있을 때만 (js/service.js)
+            if (drive.newbie && window.welcomeSoon) welcomeSoon();           // 👋 처음 온 사람 도움말 = 바로 (js/welcome.js)
         }
         /* 📱 그림판 · 소품 💾 임시보관 = 이 기기에만 (IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 · js/padpaint.js · js/propmaker.js)
            ⛔ 임시보관은 드라이브에 올리지 않아요 · 올리는 것 = ✅ 완성했을 때 한 번 (도련 12-30 '임시보관은 요청을 줄이기 위해서 내가 도입한 시스템 · 모든 임시보관은 올리면 안돼')
