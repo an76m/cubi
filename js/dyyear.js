@@ -100,7 +100,7 @@
         }
         function strapDown(e) {                                                // 🔘 끌기 = js/util.js strapDrag (책 엔진과 같이)
             const el = document.getElementById('cvStrap'); if (!el) return;
-            strapDrag(e, e.currentTarget, el, open => { strapPut(el.dataset.k, open); strapSnd(); });
+            strapDrag(e, e.currentTarget, el, (open, hush) => { strapPut(el.dataset.k, open); if (!hush) strapSnd(); });
         }
         function strapSnd() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = strapSnd.a || (strapSnd.a = new C()), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(500, t + .05); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .08); } catch (e) {} }   // 🔊 딱!
         let strapTold = 0;

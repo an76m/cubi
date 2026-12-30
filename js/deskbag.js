@@ -25,7 +25,7 @@
         const dkbSub = it => it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : dkbKey(it) === 'app' ? '앱 카드' : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 카드 아래 작은 글 = 무엇인지
         const dkGdIc = it => { const p = it.k === 'gd' && it.gid && window.gdPic ? gdPic(it.gid) : null; return p ? `<i class="dkb-gd${p.h / p.w > 2.2 ? ' tall' : ''}"><img src="${htmlEsc(p.u)}" alt="" draggable="false"></i>` : ''; };   // ✏️ 문구 = 그 상품 그림 (도련 11-03 · 현실처럼 · 길쭉한 필기구는 비스듬히)
         const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)
-        const dkKindIc = it => (dkbKey(it) === 'app' ? `<img class="dkb-app" src="${htmlEsc(dkCat(it.id).src)}" alt="" draggable="false">` : '') || dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${htmlEsc(it.src)}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
+        const dkKindIc = it => (it.ck && window.ckMini ? ckMini(it.ck) : '') || (dkbKey(it) === 'app' ? `<img class="dkb-app" src="${htmlEsc(dkCat(it.id).src)}" alt="" draggable="false">` : '') || dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${htmlEsc(it.src)}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
         const dkBagXY = (bg, n) => isFinite(+bg.x) && isFinite(+bg.y) ? [+bg.x, +bg.y] : [960 + [0, -300, 300, -600, 600][n % 5] + 41 * Math.floor(n / 5), 953 - 16 * Math.floor(n / 5)];
         function deskBagAdd(L, key) {                                        // key = 같은 봉투에 모으기 (🕹 인형뽑기 한 번 들어간 동안 · js/clawroom.js)
             if (!Array.isArray(L) || !L.length) return;
@@ -77,7 +77,7 @@
         }
         /* 🛍️ 봉투 속 안내 = 들어 있는 상품에 맞게 (도련 12-04 · '소품' 이란 말 대신) : 넣는 것 (스티커 · 문구 … = 서랍에) · 놓는 것 (책상 소품 · 다이어리 · 스티커첩 = 책상 · 서랍 위에) · 🧱 벽지 = 벽 · 🪵 책상 = 책상
            섞여 있으면 줄마다 하나씩 · 실제로 가는 곳은 아래 dkbGrab 이 정해요 (여기는 글만) */
-        const DKB_HOW = { ck: '🧥 커버는 <b>책상</b>에 꺼내면 다이어리에 씌울 수 있어요', in: '📥 <b>서랍</b>에 끌어다 넣어요 · 서랍을 누르면 꺼내 쓸 수 있어요', put: '🪑 <b>책상</b>이나 <b>서랍</b> 위에 끌어다 놓아요', app: '💿 앱은 <b>컴퓨터</b>에 끌어다 놓으면 설치돼요 · 컴퓨터가 없으면 <b>서랍</b>에 보관해요', wall: '🧱 벽지는 <b>벽</b>에 끌어다 놓아요', top: '🪵 책상은 <b>책상</b>에 끌어다 놓아요' };
+        const DKB_HOW = { ck: '🧥 커버는 책상에 꺼내면 <b>커버 보관함</b>으로 가요 · 거기서 다이어리에 씌워요', in: '📥 <b>서랍</b>에 끌어다 넣어요 · 서랍을 누르면 꺼내 쓸 수 있어요', put: '🪑 <b>책상</b>이나 <b>서랍</b> 위에 끌어다 놓아요', app: '💿 앱은 <b>컴퓨터</b>에 끌어다 놓으면 설치돼요 · 컴퓨터가 없으면 <b>서랍</b>에 보관해요', wall: '🧱 벽지는 <b>벽</b>에 끌어다 놓아요', top: '🪵 책상은 <b>책상</b>에 끌어다 놓아요' };
         const dkbHow = it => it.ck ? 'ck' : dkbKey(it) === 'app' ? 'app' : it.ds === 'wall' ? 'wall' : it.ds ? 'top' : (it.k === 'desk' || it.k === 'tool' || it.al) ? 'put' : 'in';
         const dkbHowTxt = L => Object.keys(DKB_HOW).filter(k => L.some(it => dkbHow(it) === k)).map(k => DKB_HOW[k]).join('<br>');
         /* 봉투 속 : 화면 맨 위 카드 줄 (봉투 위) · 카드를 끌어 책상 소품에 */
@@ -128,7 +128,7 @@
                     if (window.dsPut) dsPut(it.u, it.lk && it.lk.sid).then(k => { if (k) dkbTake(n, j); else showMsg('⚠ 이 상품을 찾지 못했어요.<br><small>잠시 뒤 다시 해 주세요</small>'); });
                     return;
                 }
-                if (it.ck) { if (onBag(e)) return; dkbTake(n, j); if (window.ckOpen) ckOpen(); return; }   // 🧥 커버 = 꺼내면 씌우기 창 (js/dycase.js)
+                if (it.ck) { if (onBag(e)) return; dkbTake(n, j); if (window.ckKept) ckKept(e.clientX, e.clientY); return; }   // 🧥 커버 = 🧥 커버 보관함으로 (씌우기는 거기서 · 도련 12-31 · js/dycase.js)
                 if (t && dkbChestKey(t, it)) { dkbHome(t, it, n, j, e.clientX, e.clientY); return; }   // 🗄️ 서랍장 위 = 무엇이든 한 길 (dkbHome → dkChestPick 칸 고르기 · 도련 11-20 · 1357)
                 if (it.al && it.b) { if (dkvPlace(it.b, e.clientX, e.clientY)) dkbTake(n, j); return; }   // 📒 🤍 새 스티커첩 = 놓은 자리에 그 책
                 if (it.k === 'tool' && it.b) {                                    // 📔 새 다이어리 : 빈 곳 = 놓은 자리에 그 권 · 소품 위 = 책상에 놓을지 · 소품 안에 넣을지 물어봐요 (도련 10-31)

@@ -197,13 +197,16 @@ function strapDrag(e, band, host, done) {                                // 끈 
     const o0 = host.classList.contains('open'), w = band.getBoundingClientRect().width || 70, x0 = e.clientX; let r = o0 ? 180 : 0;
     try { band.setPointerCapture(e.pointerId); } catch (er) {}
     host.classList.add('drag');
-    const mv = ev => { if (ev.pointerId !== e.pointerId) return; r = clampN((o0 ? 180 : 0) + (ev.clientX - x0) / w * 180, 0, 180); host.style.setProperty('--sr', r.toFixed(1) + 'deg'); };
+    /* 🧥 커버 끈 (도련 12-31 '표지 펼치듯이 단추가 똑 떨어지며 옆으로') : 조금 당기면 버티다가 → 똑 떨어지고 → 표지 끝을 축으로 책장처럼 넘어가요 (끝이 손가락을 따라와요) · 떨어진 뒤 놓으면 저절로 끝까지 */
+    const flip = getComputedStyle(band).transformStyle === 'preserve-3d', rc = band.getBoundingClientRect(), hx = o0 ? rc.left : rc.right - w * .06, len = Math.max(24, Math.abs(hx - x0)); let off = o0;
+    const turn = x => { if (!off) { if (x - x0 < 12) return Math.max(0, x - x0) * .6; off = true; rePop(host, 'pop'); if (window.strapSnd) strapSnd(); } return Math.acos(clampN((hx - x) / len, -1, 1)) * 180 / Math.PI; };
+    const mv = ev => { if (ev.pointerId !== e.pointerId) return; r = flip ? turn(ev.clientX) : clampN((o0 ? 180 : 0) + (ev.clientX - x0) / w * 180, 0, 180); host.style.setProperty('--sr', r.toFixed(1) + 'deg'); };
     const up = ev => {
         if (ev.pointerId !== e.pointerId) return;
         band.removeEventListener('pointermove', mv); band.removeEventListener('pointerup', up); band.removeEventListener('pointercancel', up);
         host.classList.remove('drag'); host.style.removeProperty('--sr');
-        const open = r > 90; if (open === o0) return;
-        host.classList.toggle('open', open); rePop(host, 'snap'); done(open);
+        const open = flip && !o0 ? off && r > 20 : r > 90; if (open === o0) return;
+        host.classList.toggle('open', open); if (!(flip && open)) rePop(host, 'snap'); done(open, flip && open);   // 둘째 = 소리는 떨어질 때 이미 났어요
     };
     band.addEventListener('pointermove', mv); band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
 }
