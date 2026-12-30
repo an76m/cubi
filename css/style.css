@@ -2656,11 +2656,10 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .ps-bub.low { transform: translateX(-50%); animation: psNar .3s ease-out; }
 .ps-bub.low::after { display: none; }
 
-/* 💌 로그인 인사 카드 (js/service.js noticeLogin) = 다이어리 앞에 따로 떠서 둥실 · 판이 화면을 덮어 다른 곳은 안 눌려요 */
+/* 📢 새 공지 카드 (js/service.js noticeLogin) = 다이어리 앞에 따로 떠서 둥실 · 판이 화면을 덮어 다른 곳은 안 눌려요 */
 .nt-pop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; }
-.nt-card { width: min(550px, 88vw); margin: 0; padding: 0; border: 0; background: none; cursor: default; filter: drop-shadow(0 18px 16px rgba(107, 44, 74, .32)) drop-shadow(0 3px 4px rgba(107, 44, 74, .2)); animation: ntIn .5s cubic-bezier(.2, 1.4, .4, 1); -webkit-tap-highlight-color: transparent; }
+.nt-card { width: min(550px, 88vw); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 18px 16px rgba(107, 44, 74, .32)) drop-shadow(0 3px 4px rgba(107, 44, 74, .2)); animation: ntIn .5s cubic-bezier(.2, 1.4, .4, 1); -webkit-tap-highlight-color: transparent; }
 .nt-card[hidden] { display: none; }
-.nt-card.ring { cursor: pointer; }
 .nt-card:is(:focus, :focus-visible) { outline: none; }
 .nt-card img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; pointer-events: none; -webkit-user-drag: none; animation: ntBob 3.6s ease-in-out .5s infinite; }
 .nt-pop.out { pointer-events: none; }

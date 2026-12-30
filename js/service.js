@@ -1,14 +1,14 @@
 /* 말랑달콤 다이어리 - js/service.js
-   로그인 인사 카드 · 공지 · 카페 창 · 건의함
+   로그인 공지 카드 · 공지 · 카페 창 · 건의함
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         /* =====================================================================
-           💌 로그인 인사 카드 · 📢 공지 (도련 12-30 · 시안 148 · 예전 = 다이어리 겉표지에 붙은 카드)
-           - 로그인하면 다이어리 앞에 카드가 따로 떠요 (NOTICE_IMAGE_SRC 에 그림을 넣으면 그 그림) · ✕ 없음 · 떠 있는 동안 다른 곳은 안 눌려요
-           - 공지 없음 (본 공지도) = 3초 뒤 저절로 사라져요
+           📢 공지 (도련 12-30 · 시안 148 · 예전 = 다이어리 겉표지에 붙은 카드)
+           - 공지 없음 (본 공지도) = 아무것도 안 떠요 (도련 12-30 '공지가 없을때 공지창 안뜨게')
            - 새 공지 : 사이트 맨 위의 notice.json 에 공지를 쓰고 id 숫자를 하나 올리면
-               → 아직 안 본 사람은 카드 속 편지가 딸랑딸랑 · 안 사라져요 → 카드를 누르면 공지 (💬 기본 창 noteOpen) → [확인했어요] 를 눌러야 끝 = '봤어요'
+               → 아직 안 본 사람은 로그인할 때 다이어리 앞에 편지가 딸랑거리는 카드가 떠요 (✕ 없음 · 다른 곳은 안 눌려요)
+               → 카드를 누르면 공지 (💬 기본 창 noteOpen) → [확인했어요] 를 눌러야 끝 = '봤어요'
                → 다음 공지(id 가 더 큰 수)가 올라오면 모두에게 다시 (못 본 지난 공지는 건너뛰고 새 공지만)
-               → 3초 안에 공지를 못 읽으면 (느린 인터넷) 그냥 사라지고 다음 로그인 때
+               → 로그인하고 3초 안에 공지를 못 읽으면 (느린 인터넷) 다음 로그인 때 (쓰는 중에 갑자기 안 막아요)
            - '봤어요' 기록 : 로그인 → 내 구글 드라이브 설정(설정.json 의 diary_notice_seen · 다른 기기도 같이) · 게스트 → 이 기기
              (개발자 서버는 쓰지 않아요)
            - notice.json 모양 (id 가 0 이거나 파일이 없으면 공지 없음)
@@ -17,13 +17,13 @@
                  "html": "<p>안녕하세요, 다꾸러 여러분!</p>" }   ← 공지 내용 (html 그대로 보여요)
            - jpg · png · webp · 움직이는 gif 모두 표시됩니다.
            ===================================================================== */
-        const NOTICE_IMAGE_SRC = '';                          // 인사 카드 그림 (비우면 기본 환영 카드)
-        const NOTICE_SHOW_MS = 3000;                          // 공지가 없을 때 인사 카드가 떠 있는 시간
+        const NOTICE_IMAGE_SRC = '';                          // 공지 카드 그림 (비우면 기본 편지 카드)
+        const NOTICE_WAIT_MS = 3000;                          // 로그인한 뒤 공지를 기다려 주는 시간
         const NOTICE_FILE = location.protocol === 'file:' ? 'https://softsweetdiary.com/notice.json' : 'notice.json';   // 공지 내용 파일 (사이트 맨 위 · index.html 을 바로 열면 사이트 것을)
         const NOTICE_SEEN_KEY = 'diary_notice_seen';          // 드라이브 설정에 남는 '본 공지 번호'
         const NOTICE_LOCAL_KEY = 'malang_notice_seen';        // 이 기기에도 같이 (게스트 · 로그인 전)
         const NOTICE_RECHECK_MS = 10 * 60 * 1000;             // 앱으로 돌아왔을 때 10분 넘게 지났으면 공지를 다시 확인
-        function noticeCardSvg(ring) {
+        function noticeCardSvg() {
             const F = "font-family=\"'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif\"";
             let t = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">' +
                 '<defs>' +
@@ -58,19 +58,17 @@
                 '<text x="180" y="146" text-anchor="middle" font-family="\'Apple SD Gothic Neo\',\'Malgun Gothic\',\'Noto Sans KR\',sans-serif" font-size="15" font-weight="bold" fill="#7a4a62">오늘 하루도 말랑하게, 달콤하게 💕</text>' +
                 '<text x="180" y="167" text-anchor="middle" font-family="\'Apple SD Gothic Neo\',\'Malgun Gothic\',\'Noto Sans KR\',sans-serif" font-size="12" fill="#a07890">표지를 넘겨 오늘의 이야기를 남겨 보세요</text>' +
                 '</svg>';
-            if (ring) {                                                  // 🔔 새 공지 : 편지가 딸랑딸랑 · 아래 글도 바꿔요
-                t = t.replace('.env{animation:env 3s ease-in-out infinite;', '.env{animation:ring 1.4s ease-in-out infinite;')
-                    .replace('</style>', '@keyframes ring{0%,48%,100%{transform:rotate(0)}4%{transform:rotate(-16deg) translateY(-3px)}10%{transform:rotate(15deg) translateY(-3px)}16%{transform:rotate(-13deg) translateY(-2px)}22%{transform:rotate(11deg) translateY(-2px)}28%{transform:rotate(-8deg)}34%{transform:rotate(6deg)}40%{transform:rotate(-3deg)}}' +
-                        '.wv{animation:wv 1.4s ease-out infinite;opacity:0}@keyframes wv{0%,6%{opacity:0}12%,34%{opacity:1}48%,100%{opacity:0}}' +
-                        '.nw{animation:nw 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes nw{0%,100%{transform:scale(1)}10%{transform:scale(1.18)}}</style>')
-                    .replace('</g><text x="180" y="146"', '<g class="nw"><rect x="196" y="76" width="34" height="17" rx="8.5" fill="#ff4f7e" stroke="#fff" stroke-width="2"/><text x="213" y="88.5" text-anchor="middle" ' + F + ' font-size="10" font-weight="bold" fill="#fff">NEW</text></g></g>' +
-                        '<g class="wv" stroke="#ff9fbd" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M146 92 q-6 13 0 26"/><path d="M139 87 q-9 18 0 36"/><path d="M214 108 q6 8 0 16"/></g><text x="180" y="146"')
-                    .replace('>오늘 하루도 말랑하게, 달콤하게 💕<', '>📢 새 소식이 도착했어요!<')
-                    .replace('>표지를 넘겨 오늘의 이야기를 남겨 보세요<', '>편지를 눌러서 확인해 보세요<');
-            }
+            // 🔔 편지가 딸랑딸랑 · NEW · 아래 글
+            t = t.replace('.env{animation:env 3s ease-in-out infinite;', '.env{animation:ring 1.4s ease-in-out infinite;')
+                .replace('</style>', '@keyframes ring{0%,48%,100%{transform:rotate(0)}4%{transform:rotate(-16deg) translateY(-3px)}10%{transform:rotate(15deg) translateY(-3px)}16%{transform:rotate(-13deg) translateY(-2px)}22%{transform:rotate(11deg) translateY(-2px)}28%{transform:rotate(-8deg)}34%{transform:rotate(6deg)}40%{transform:rotate(-3deg)}}' +
+                    '.wv{animation:wv 1.4s ease-out infinite;opacity:0}@keyframes wv{0%,6%{opacity:0}12%,34%{opacity:1}48%,100%{opacity:0}}' +
+                    '.nw{animation:nw 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes nw{0%,100%{transform:scale(1)}10%{transform:scale(1.18)}}</style>')
+                .replace('</g><text x="180" y="146"', '<g class="nw"><rect x="196" y="76" width="34" height="17" rx="8.5" fill="#ff4f7e" stroke="#fff" stroke-width="2"/><text x="213" y="88.5" text-anchor="middle" ' + F + ' font-size="10" font-weight="bold" fill="#fff">NEW</text></g></g>' +
+                    '<g class="wv" stroke="#ff9fbd" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M146 92 q-6 13 0 26"/><path d="M139 87 q-9 18 0 36"/><path d="M214 108 q6 8 0 16"/></g><text x="180" y="146"')
+                .replace('>오늘 하루도 말랑하게, 달콤하게 💕<', '>📢 새 소식이 도착했어요!<')
+                .replace('>표지를 넘겨 오늘의 이야기를 남겨 보세요<', '>편지를 눌러서 확인해 보세요<');
             return svgData(t);
         }
-        const NOTICE_PLACEHOLDER = noticeCardSvg(false);
         const NT = { cur: null, at: 0, busy: false, pop: null };
 
         function noticeSeen() {
@@ -107,7 +105,7 @@
             if (NT.busy || (!force && Date.now() - NT.at < NOTICE_RECHECK_MS)) return;
             NT.busy = true;
             try { NT.cur = await noticeFetch(); NT.at = Date.now(); } finally { NT.busy = false; }
-            if (NT.pop) NT.pop(); evPaint();                                // 💌 떠 있는 카드 (3초 안에 공지를 알게 되면 바로 딸랑딸랑)
+            if (NT.pop) NT.pop(); evPaint();                                // 📢 로그인이 먼저 끝나 기다리던 카드
         }
         /* =====================================================================
            🎉 이벤트 광장 입구 (도련 11-06) : notice.json 에 "ev" 칸을 넣으면 ☕ 카페 · 🚪 이동 창에 '🎉 이벤트 광장' 칸이 생겨요
@@ -183,31 +181,27 @@
                 if (l > v) store.setItem(NOTICE_SEEN_KEY, JSON.stringify(l));
             } catch (e) {}
         }
-        /* 💌 로그인 인사 카드 (js/drive.js postLoginTasks 끝에서) : 화면을 덮는 투명한 판 하나 + 카드 → 다른 곳은 안 눌려요 (글쇠도) · 서버 · 드라이브 요청 없음 */
+        /* 📢 로그인할 때 새 공지 카드 (js/drive.js postLoginTasks 끝에서) : 화면을 덮는 투명한 판 하나 + 카드 → 다른 곳은 안 눌려요 (글쇠도) · 새 공지가 없으면 아무것도 안 해요 */
         const NOTICE_Z = 2147483300;                                          // 지갑 · 전원보다 위
         function noticeKeys(el) {                                              // 떠 있는 동안 앱 글쇠(F2 · 화살표 …)는 쉬어요
             const f = e => { if (el.isConnected) e.stopImmediatePropagation(); else removeEventListener('keydown', f, true); };
             addEventListener('keydown', f, true);
         }
         function noticeLogin() {
-            if (NT.pop || document.querySelector('.nt-win')) return;
-            noticeLoginCarry();
-            const el = document.createElement('div'), t0 = performance.now(), wait = UI.desk() ? 1050 : 350;   // 다이어리가 떠오른 다음
+            if (document.querySelector('.nt-pop, .nt-win')) return;
+            noticeLoginCarry(); NT.pop = null;
+            const n = NT.cur, t0 = performance.now();
+            if (!n && NT.busy) { NT.pop = () => { NT.pop = null; if (performance.now() - t0 < NOTICE_WAIT_MS) noticeLogin(); }; return; }   // 아직 읽는 중 = 잠깐만 기다려요
+            if (!n || n.id <= noticeSeen()) return;
+            const el = document.createElement('div');
             el.className = 'nt-pop'; el.style.zIndex = NOTICE_Z;
-            el.innerHTML = '<button type="button" class="nt-card" hidden><img alt=""></button>';
+            el.innerHTML = '<button type="button" class="nt-card" aria-label="새 소식이 도착했어요. 눌러서 확인해요" hidden><img alt=""></button>';
             const card = el.firstElementChild, img = card.firstElementChild;
-            let ring = null, over = false;
-            const end = () => { over = true; NT.pop = null; el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-            const paint = () => {
-                const n = NT.cur, r = !!n && n.id > noticeSeen(); if (r === ring || over) return;
-                ring = r; img.src = NOTICE_IMAGE_SRC ? resolveSrc(NOTICE_IMAGE_SRC) : noticeCardSvg(r);
-                card.classList.toggle('ring', r); card.setAttribute('aria-label', r ? '새 소식이 도착했어요. 눌러서 확인해요' : '오늘 하루도 말랑하게, 달콤하게');
-            };
-            img.onerror = () => { const s = noticeCardSvg(!!ring); if (img.getAttribute('src') !== s) img.src = s; };   // 그림을 못 찾으면 기본 카드로
-            card.onclick = () => { if (ring && !over) { end(); openNotice(); } };
-            NT.pop = paint; paint();
+            img.onerror = () => { const s = noticeCardSvg(); if (img.getAttribute('src') !== s) img.src = s; };   // 그림을 못 찾으면 기본 카드로
+            img.src = NOTICE_IMAGE_SRC ? resolveSrc(NOTICE_IMAGE_SRC) : noticeCardSvg();
+            card.onclick = () => { card.onclick = null; el.classList.add('out'); setTimeout(() => el.remove(), 260); openNotice(); };
             document.body.appendChild(el); noticeKeys(el);
-            setTimeout(() => { card.hidden = false; card.focus({ preventScroll: true }); setTimeout(() => { if (!ring && !over) end(); }, NOTICE_SHOW_MS); }, Math.max(0, wait - (performance.now() - t0)));
+            setTimeout(() => { card.hidden = false; card.focus({ preventScroll: true }); }, UI.desk() ? 1050 : 350);   // 다이어리가 떠오른 다음
         }
         window.noticeLogin = noticeLogin;
 
