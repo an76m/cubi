@@ -164,7 +164,7 @@
         async function sgbNew() {
             if (!sgbNeed()) return;
             const cnt = (i, n) => `<span class="shx-cnt" id="${i}">0 / ${n}</span>`;
-            const N = noteOpen({ cls: 'shx-pop', cardCls: 'shx-card', w: 580, msg: '💌 작가님께 스티커를 요청해 보세요<br>이런 스티커가 있었으면 좋겠다 싶을 때 부탁하는 곳이에요. 마음이 닿은 작가님이 만들어 주실 수 있어요.', body: `<div class="sgb-ask"><b>이렇게 부탁하면 좋아요</b><ul><li>작가님이 시간을 내어 만들어 주시니 고운 말로 부탁해 주세요.</li><li>바로 만들어지지 않아도 천천히 기다려 주세요.</li><li>캐릭터나 남의 그림보다 내가 떠올린 생각을 적어 주세요.</li><li>이름, 전화번호는 적지 않는 게 안전해요.</li></ul></div><label><span>제목 ${cnt('sgbC1', 30)}</span><input type="text" id="sgbNm" maxlength="30" enterkeyhint="next"></label><label><span>설명 ${cnt('sgbC2', 200)}</span><textarea id="sgbD" maxlength="200"></textarea></label>${shxWkHtml('보이는 기간', 4)}`,
+            const N = noteOpen({ cls: 'shx-pop', cardCls: 'shx-card', w: 580, msg: '💌 작가님께 스티커를 요청해 보세요<br>이런 스티커가 있었으면 좋겠다 싶을 때 부탁하는 곳이에요. 마음이 닿은 작가님이 만들어 주실 수 있어요.', body: `<label><span>제목 ${cnt('sgbC1', 30)}</span><input type="text" id="sgbNm" maxlength="30" enterkeyhint="next"></label><label><span>설명 ${cnt('sgbC2', 200)}</span><textarea id="sgbD" maxlength="200"></textarea></label>${shxWkHtml('보이는 기간', 4)}`,
                 btns: [{ t: '취소' }, { t: '요청 올리기', main: 1, ok: () => { const a = sgbq('sgbNm'), b = sgbq('sgbD'), nm = a.value.trim(), d = b.value.trim(); if (!nm || !d) { (nm ? b : a).focus(); return undefined; } return { nm, d, wk: shxWkGet(N.el) }; } }] });
             shxWkOn(N.el); [['sgbNm', 'sgbC1', 30], ['sgbD', 'sgbC2', 200]].forEach(([i, c, n]) => { sgbq(i).oninput = e => { sgbq(c).textContent = e.target.value.length + ' / ' + n; }; });
             const v = await N.done; if (!v) return;
