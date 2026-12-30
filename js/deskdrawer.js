@@ -172,7 +172,29 @@
             if (cur && ck !== key) { showMsg(`🗄️ 이 서랍에는 <b>${htmlEsc(josa((dkWin(cur.k) || [])[1] || '다른 상품', '이', '가'))}</b> 들어 있어요.<br>빈 서랍을 선택해 주세요.`); return; }
             const left = () => dkBags().reduce((a, b) => a + b.it.length, 0), n0 = left();
             await dkbHome(t, it, n, j, cx, cy, { s }); if (left() === n0) return;
-            const z = (dkHomes()[u] || []).find(e => e.s === s), run = z && dkZoneRun({ u, z, desk: true }); if (run) dkdRefill(D, run);
+            const z = (dkHomes()[u] || []).find(e => e.s === s), run = z && dkZoneRun({ u, z, desk: true }); if (run && D) dkdRefill(D, run);
+        }
+        /* ⏱ 끌고 가서 0.5초 = 그 칸 선택 (도련 12-31 '0.5초동안 계속 터치한 상태면 터치가 있는 서랍이 선택 · 점선이 해당 칸만한 크기로 · 서랍과 서랍 사이면 계속 전체선택')
+           - 서랍장 위 = 전체 점선 (dkDrag) → 한 칸 안쪽에 DKB_STAY 머물면 점선이 그 칸 크기로 (떨려도 같은 칸이면 이어서 세요) → 놓으면 칸 고르는 창 없이 그 칸에 (dkbInto)
+           - 칸 가장자리 (DKB_EDGE) · 칸 사이 = 전체 선택 그대로 → 놓으면 예전처럼 칸 고르기 · 고른 칸은 그 칸을 벗어나야 풀려요 */
+        const DKB_STAY = 500, DKB_EDGE = .14;
+        function dkbStay(it) {
+            let key = '', T = 0, sel = null, box = null;
+            const off = () => { clearTimeout(T); T = 0; key = ''; if (sel) sel.t.classList.remove('dkb-one'); sel = null; if (box) box.remove(); box = null; document.querySelectorAll('.dkb-ghost.sm').forEach(g => g.classList.remove('sm')); };
+            const pick = (t, o, s) => {
+                sel = { D: DKD.cur && DKD.cur.key === o.u + '|' + dkSlots(o.id)[s].join(',') ? DKD.cur : null, u: o.u, o, s, t };
+                const im = t.querySelector(':scope > img') || t, r = dkSlots(o.id)[s]; box = document.createElement('i'); box.className = 'dkb-slot';
+                const at = (l, a, w, h) => Object.assign(box.style, { left: im.offsetLeft + im.offsetWidth * l / 100 + 'px', top: im.offsetTop + im.offsetHeight * a / 100 + 'px', width: im.offsetWidth * w / 100 + 'px', height: im.offsetHeight * h / 100 + 'px' });
+                at(0, 0, 100, 100); t.appendChild(box); t.classList.add('dkb-one'); void box.offsetWidth; at(r[0], r[1], r[2] - r[0], r[3] - r[1]);   // 전체 점선 → 그 칸 크기로
+                document.querySelectorAll('.dkb-ghost').forEach(g => g.classList.add('sm')); buzz(12);
+            };
+            return { off, get: () => sel, move: (t, x, y) => {
+                const o = t && dkbChestKey(t, it) ? DK.items.find(q => q.u === t.dataset.u) : null, S = o && dkSlots(o.id); if (!S) { off(); return; }
+                const p = dkzPct(t, x, y), inn = (r, e) => { const a = (r[2] - r[0]) * e / 2, b = (r[3] - r[1]) * e; return p[0] >= r[0] + a && p[0] <= r[2] - a && p[1] >= r[1] + b && p[1] <= r[3] - b; };
+                if (sel && sel.u === o.u && inn(S[sel.s], 0)) return;
+                const s = S.findIndex(r => inn(r, DKB_EDGE)), k = s < 0 ? '' : o.u + ':' + s; if (k && k === key) return;
+                off(); if (!k) return; key = k; T = setTimeout(() => pick(t, o, s), DKB_STAY);
+            } };
         }
         function dkdRefill(D, run) {                                              // 열린 서랍 그대로 · 안의 창만 지금 든 것으로 다시
             if (DKD.cur !== D || !D.win) return; clearInterval(D.t);

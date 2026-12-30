@@ -101,10 +101,11 @@
         function dkbGrab(ev, n, j, card) {
             if (ev.button > 0) return; ev.preventDefault();
             const it = (dkBags()[n] || { it: [] }).it[j]; if (!it) return;
+            const stay = dkbStay(it);                                             // ⏱ 서랍 칸에 0.5초 = 그 칸 (js/deskdrawer.js)
             const at = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest ? t.closest('#deskStage .desk-item') : null; };
             const onBag = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return !!(q && q.closest && q.closest('#dkBagPanel')); };   // 👆 놓은 자리가 봉투 창 위인가 = 그 자리로 봐요 (손가락은 e.target 이 늘 처음 누른 카드라 책상에 안 놓였어요 · 도련 12-21)
             const up = e => {                                                    // 끌기 하나로 (js/deskmove.js dkDrag · 바로 끌어요 · 그림 = 카드)
-                const Q = !onBag(e) && dkbOpenSlot(e.clientX, e.clientY); if (Q) { dkbInto(Q, it, n, j, e.clientX, e.clientY); return; }   // 🗄️ 열린 서랍 창 안 = 그 칸에 (도련 12-31 · js/deskdrawer.js)
+                const got = stay.get(); stay.off(); const Q = !onBag(e) && (got || dkbOpenSlot(e.clientX, e.clientY)); if (Q) { dkbInto(Q, it, n, j, e.clientX, e.clientY); return; }   // 🗄️ 0.5초 머물러 고른 칸 · 열린 서랍 창 안 = 그 칸에 (도련 12-31 · js/deskdrawer.js)
                 const t = at(e.clientX, e.clientY), stg = document.getElementById('deskStage');
                 if (it.k === 'desk' && it.id && dkCat(it.id)) {                    // 🪑 산 소품 = 놓은 자리에 바로
                     const o = (it.u && DK.items.find(x => x.u === it.u)) || [...DK.items].reverse().find(x => x.id === it.id && x.at === 'box'), R = stg && stg.getBoundingClientRect();
@@ -146,7 +147,7 @@
                 if (!t) return;                                                   // 소품 밖 = 다시 봉투로
                 dkbHome(t, it, n, j, e.clientX, e.clientY);
             };
-            dkDrag(ev, card, { min: 0, ghost: () => { const g = card.cloneNode(true); g.className = 'dkb-card dkb-ghost'; return g; }, from: 'dkb-out', at, drop: (x, y, e) => up(e) });
+            dkDrag(ev, card, { min: 0, ghost: () => { const g = card.cloneNode(true); g.className = 'dkb-card dkb-ghost'; return g; }, from: 'dkb-out', at, move: e => stay.move(onBag(e) ? null : at(e.clientX, e.clientY), e.clientX, e.clientY), cancel: () => stay.off(), drop: (x, y, e) => up(e) });
         }
         /* 봉투 카드 넣기 (도련 11-01 · 현실처럼) : 스티커 = 그 종류 창 (씰스티커 · 마스킹테이프 … · 서랍 한 칸 = 한 종류 · 도련 11-01) · 📔 다이어리 = 다이어리 · ✂️ 문구 = 문구함
            넣을 수 있는 소품이면 = 그 소품에 (서랍장 = 그림이 크게 떠서 칸을 눌러 골라요 · dkzChoose) · 한 창 = 한 자리 (다른 곳에 있으면 '옮길까요?')

@@ -167,3 +167,7 @@ html.desk-on:not(.desk-edit) .dkw-desk .dkw-t:hover { filter: drop-shadow(0 0 3p
 /* 🛍️ 봉투를 열어 둔 채 연 빈 서랍 (js/deskdrawer.js dkbTrayOpen · 도련 12-31) */
 #dkbTray .dkw-drawer { width: min(760px, 94vw); } #dkbTrayIn { position: relative; } #dkbTrayCats { visibility: hidden; }
 .dkb-into { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: 9px 18px; border-radius: 99px; background: #fffaf2; color: #5a3d4a; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px #4a2c1c33; pointer-events: none; }
+/* ⏱ 끌고 가서 0.5초 머문 칸 (js/deskdrawer.js dkbStay) : 전체 점선 → 그 칸 크기 점선 · 들고 있는 카드는 작아져서 칸이 보여요 */
+.desk-item.dkh-hi.dkb-one { outline-color: transparent !important; }
+.dkb-slot { position: absolute; z-index: 6; box-sizing: border-box; border: 3px dashed #ff6b88; border-radius: 7px; background: #fff6; pointer-events: none; transition: left .15s ease-out, top .15s ease-out, width .15s ease-out, height .15s ease-out; }
+.dkb-ghost { transition: scale .15s, opacity .15s; } .dkb-ghost.sm { scale: .62; opacity: .82; }
