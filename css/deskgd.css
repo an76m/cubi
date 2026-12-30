@@ -172,3 +172,7 @@ html.desk-on:not(.desk-edit) .dkw-desk .dkw-t:hover { filter: drop-shadow(0 0 3p
 .dkb-slot { position: absolute; z-index: 6; box-sizing: border-box; border: 3px dashed #ff6b88; border-radius: 7px; background: #fff6; pointer-events: none; transition: left .15s ease-out, top .15s ease-out, width .15s ease-out, height .15s ease-out; }
 .dkb-ghost { transition: scale .15s, opacity .15s; } .dkb-ghost.sm { scale: .62; opacity: .82; }
 body:has(#customAlertModal[style*="flex"]) #dkBagPanel { visibility: hidden; }   /* 묻는 창이 떠 있는 동안 = 봉투 창은 비켜요 (아래 버튼을 가렸어요 · 도련 12-31) */
+/* 🛍️ 봉투 속 맨 왼쪽 상품 하나만 = 그림이 살랑살랑 (시안 155 가 · 도련 12-31 '왼쪽 1개만 흔들리고 끌어다 놓으면 다음 아이콘이') : 상품을 꺼내면 봉투 창을 다시 그려서 새 맨 왼쪽이 흔들려요 · 다른 것을 꺼내도 맨 왼쪽 그대로 · 들고 있는 동안은 멈춰요 */
+@keyframes dkbWig { 0%, 100% { rotate: -5deg; translate: 0 0; } 50% { rotate: 5deg; translate: 0 -1px; } }
+.dkb-cards .dkb-card:first-child:not(.dkb-out) > :first-child { transform-origin: 50% 60%; animation: dkbWig .3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .dkb-cards .dkb-card:first-child > :first-child { animation: none !important; } }
