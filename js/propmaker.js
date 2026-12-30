@@ -495,7 +495,7 @@ let ro=null;
 window.propOpen=o=>{ON=true;O_=o;o.bar.insertBefore($('#bar'),o.bar.lastElementChild);o.L.append($('#left'));o.C.append($('#mid'));o.R.append($('#rtab'),$('#right'),$('#pw'),$('#ok'));$('#pl').hidden=true;if(window.dzSetPull)dzSetPull();o.room.append($('#ex'));
  if(!gl){$('#left').innerHTML='<section class="cd"><h3>⚠ 이 기기에서는 소품 앱을 쓸 수 없어요</h3></section>';$('#ok').disabled=true;return}
  const d=o.draft&&o.draft.v===2&&o.draft.d&&Array.isArray(o.draft.d.A)?JSON.parse(JSON.stringify(o.draft.d)):{A:[],FL:[]};A=d.A;FL=d.FL||[];gid=A.concat(FL).reduce((m,p)=>Math.max(m,+p.id||0),0);gsel=0;stp=-1;rn=lyop=0;NS=null;rt='ly';join=false;sel=-1;U=[];Y=[];draft=drag=cur=null;tab='shape';tool='pick';opt={line:false,grid:true,mir:false};SAVED=body();DZB=o.design||o.draft&&o.draft.z?SAVED:'';pop(false);ui();fit();ro=new ResizeObserver(()=>{if(ON&&!PL)fit()});ro.observe($('#mid'))};
-window.propStop=()=>{ON=false;placeEnd();if(ro)ro.disconnect();ro=null;for(const k of['bar','left','mid','rtab','right','pw','ok','ex'])ROOT.append(N[k]);A=[];FL=[];sel=-1;gsel=0;U=[];Y=[];draft=drag=NS=null;GEO.clear();IMG.clear();PM.clear();O_=null;if(window.draftPushAll)draftPushAll()};
+window.propStop=()=>{ON=false;placeEnd();if(ro)ro.disconnect();ro=null;for(const k of['bar','left','mid','rtab','right','pw','ok','ex'])ROOT.append(N[k]);A=[];FL=[];sel=-1;gsel=0;U=[];Y=[];draft=drag=NS=null;GEO.clear();IMG.clear();PM.clear();O_=null;if(window.dzSetPush)dzSetPush()};
 window.propEmpty=()=>!A.length&&!FL.length;
 window.propDirty=()=>ON&&body()!==SAVED;
 window.propSaveDraft=async()=>{if(!ON||!window.draftWrite)return true;const s=body();if(s===SAVED)return true;try{if(A.length)await draftWrite('소품',{v:2,d:JSON.parse(s),z:s===DZB?1:0});else await draftDrop('소품');SAVED=s;return true}catch(e){console.warn('💾 소품 임시보관',e);return false}};
@@ -523,6 +523,6 @@ $('#ok').onclick=()=>goOut();$('#p3').onclick=()=>goOut(1);
 async function put(){const p=P_;if(!p||p.busy)return;p.busy=true;p.el.querySelectorAll('button,input').forEach(b=>b.disabled=true);const g=window.gaugeWait?gaugeWait('🪑 소품을 책상에 놓고 있어요'):null,w=Math.round(p.w*p.z),z=Math.round(w*p.r);let u=null;
  try{u=await deskMade({name:'내가 만든 소품',img:p.src,w,h:z,x:Math.round(p.x-w/2),y:Math.round(p.y-z)})}catch(e){console.warn('🪑 책상에 놓기',e);if(window.showMsg)showMsg(e&&e.code==='try'?'🏪 적용해보기에서는 저장하지 않아요.':'⚠ 소품을 저장하지 못했어요.<br>인터넷을 확인한 뒤 다시 해 주세요.')}finally{if(g)g.close()}
  if(!u){p.busy=false;p.el.querySelectorAll('button,input').forEach(b=>b.disabled=false);return}
- try{await draftDrop('소품',true)}catch(e){console.warn(e)}SAVED=body();const done=O_&&O_.done;placeEnd();if(done)done()}
+ try{await draftDrop('소품')}catch(e){console.warn(e)}SAVED=body();const done=O_&&O_.done;placeEnd();if(done)done()}
 window.propTest=()=>({A,FL,V,sel,gsel,tab,tool,SAMPLE,MM,LINE,setTab});
 })();

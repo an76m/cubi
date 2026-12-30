@@ -80,7 +80,7 @@
         if (!T.children.length || !Ly.children.length || !$('ppToolT').textContent) { console.warn('🛟 그림판 칸이 비어서 다시 그려요'); try { fit(); } catch (e) { console.error(e); } uiPaintAll('다시'); }
     }
     function ppClose() {
-        if (!P.on) return; P.on = false; lagWatch(false); if (window.draftPushAll) draftPushAll();   // ☁ 닫을 때 바뀐 게 있으면 한 번
+        if (!P.on) return; P.on = false; lagWatch(false); if (window.dzSetPush) dzSetPush();   // ⚙ 도안앱 설정 (바뀐 게 있을 때만 · 그리던 도안은 이 기기에만)
        
         window.removeEventListener('resize', rszOn); if (P.ro) { P.ro.disconnect(); P.ro = null; } document.removeEventListener('keydown', onKey);
         document.querySelectorAll('.pp-rsz').forEach(x => x.remove()); P.rszPlace = null;
@@ -2842,7 +2842,7 @@
             else if (P.kind === 'tk') { const t = { k: 'tk', from: 'mine', imgs: [await pageBest(c)], x: { pad: 'my', glue: P.glue || '', mm: P.tkmm.slice() } }; if (!(await P.gate(t))) return; await ownTake(t); }   // 🧻 한 묶음(50장) · 📏 실제 크기 mm (js/leafpad.js tkDim)
             else { const t = { k: 'leaf', from: 'mine', imgs: [await pageBest(c)], x: Object.assign({ lf: 'my', two: !!P.two }, P.spec ? { sz: { n: P.spec.n, mm: P.spec.mm, r: P.spec.r } } : {}) }; if (!(await P.gate(t))) return; await ownTake(t); }   // 📐 어느 규격으로 그렸는지 (나중에 쓰려고 적어 둬요)
             P.dirty = false; g(85); if (P.savedAnim) say('✨ 움직이는 스티커로 저장했어요', 2200);
-            if (window.draftDrop) { try { await draftDrop(DRAFT_K[P.kind] || P.kind, true); } catch (e) { console.warn('📐 작업 중 파일 지우기', e); } }   // ✅ 완료 = 작업 중 파일은 이제 필요 없어요
+            if (window.draftDrop) { try { await draftDrop(DRAFT_K[P.kind] || P.kind); } catch (e) { console.warn('📐 작업 중 파일 지우기', e); } }   // ✅ 완료 = 작업 중 파일은 이제 필요 없어요
             if (window.ownAdd && ownAdd.design && window.ownDzMsg) ownDzMsg('design:' + ownAdd.design, nSeal ? (P.kind === 'piece' ? `🧩 조각 ${nSeal}개` : `🏷️ 스티커 ${nSeal}개`) : '');   // 📐 도안 (📱 태블릿 = 책상 프린터 · 📱 폰 = 🖨 지금 바로 뽑기)
             else if (P.kind === 'paper' && window.showMsg) showMsg('📄 모조지 한 장을 <b>🗄️ 서랍</b>에 넣었어요!<br><span style="font-size:12px;color:#777;">✂️ 가위로 오려 붙여요.</span>');
             else if (P.kind === 'piece' && window.showMsg) showMsg(`🧩 조각 ${nSeal}개를 <b>🗄️ 서랍</b>에 넣었어요!`);
@@ -2885,7 +2885,7 @@
         return v => { if (v < 0) G.close(); else G.set(v); };
     }
 
-    /* ================= 💾 임시보관 (이 기기 → 닫을 때 도안/임시-<종류>.json · 도련 11-14 · 12-27) ================= */
+    /* ================= 💾 임시보관 (이 기기에만 · 드라이브는 ✅ 도안완성 때 한 번 · 도련 11-14 · 12-30) ================= */
     const DRAFT_K = window.PP_DRAFT_K;   // 💾 임시보관 이름 = js/tablet.js (그림판을 읽기 전에도 써요 · 도련 12-05)
     const isBlank = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; };
     function snapshot() {
@@ -2903,7 +2903,7 @@
                 return o;
             }) };
     }
-    /* 📱 그리는 동안 = 이 기기 · 닫거나 앱을 내릴 때 = 드라이브에 한 번 (js/drive.js draftPushAll · 도련 12-27) : 💾 버튼 = 지금 저장하고 알려 줘요 · 그리는 동안 자동으로도 (auto = 그리던 것을 끊지 않아요) */
+    /* 📱 이 기기에만 (js/drive.js draftWrite · 드라이브에는 안 올려요 · 도련 12-30) : 💾 버튼 = 지금 저장하고 알려 줘요 · 그리는 동안 자동으로도 (auto = 그리던 것을 끊지 않아요) */
     const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
     function tmpShow() { const t = $('ppTmpT'); if (t) t.textContent = '💾 임시보관' + (P.savedAt ? ' · ' + hm(P.savedAt) : ' (자동으로도 저장돼요)'); }
     async function saveDraft(quietly, auto) {
@@ -2918,7 +2918,7 @@
         try {
             P.dirty = false;                                                  // 저장하는 사이에 그린 것은 다음 자동 저장으로
             await draftWrite(DRAFT_K[P.kind] || P.kind, snapshot()); P.savedAt = Date.now(); tmpShow();
-            if (!quietly) say(`💾 임시보관했어요 (${hm(P.savedAt)}) · 그림판을 닫으면 다른 기기에서도 이어서 할 수 있어요 · ${P.kind === 'tk' ? '떡메' : P.kind === 'tape' ? '테이프' : P.kind === 'seal' ? '씰' : P.kind === 'piece' ? '조각' : P.kind === 'paper' ? '모조지' : '속지'}마다 하나`, 3200);
+            if (!quietly) say(`💾 임시보관했어요 (${hm(P.savedAt)}) · 이 기기에서 이어서 할 수 있어요 · ${P.kind === 'tk' ? '떡메' : P.kind === 'tape' ? '테이프' : P.kind === 'seal' ? '씰' : P.kind === 'piece' ? '조각' : P.kind === 'paper' ? '모조지' : '속지'}마다 하나`, 3200);
             return true;
         }
         catch (e) { P.dirty = true; console.warn('💾 임시보관', e); if (!auto && window.showMsg) showMsg('⚠ 임시보관하지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '잠시 뒤 다시 해 주세요.')); return false; }

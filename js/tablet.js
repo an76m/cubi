@@ -269,7 +269,7 @@
             done: () => { const c = WS.close; WS.close = null; if (c) c(); wsEnd(); home(); } });
         /* 💾 임시보관해 둔 작업 = 묻지 않고 바로 불러와요 (도련 12-18) */
         const DK = (window.PP_DRAFT_K || {})[k] || k;
-        const d = await dwPick(DK, NM + ' 작업');   // 이 기기 것 = 바로 · 다른 기기 것 = 물어보고 (js/tempsave.js · 도련 12-27)
+        const d = await draftOpen(DK, NM + ' 작업');   // 이 기기 것 = 바로 · 다른 기기에만 있으면 알려만 (js/tempsave.js)
         if (tok !== wsTok || !q('tbWs').classList.contains('show')) return;
         go(d);
     }
@@ -286,7 +286,7 @@
         WS.k = 'prop'; WS.close = () => propStop();
         const t = q('keepFiles'), l0 = t && t.content.querySelector('link[href^="css/propmaker.css"]');
         if (!q('pmCss')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'pmCss'; l.href = l0 ? l0.getAttribute('href') : 'css/propmaker.css'; await new Promise(r => { l.onload = l.onerror = r; document.head.appendChild(l); }); }
-        const d = D || await dwPick('소품', '소품 작업');
+        const d = D || await draftOpen('소품', '소품 작업');
         if (tok !== wsTok || WS.k !== 'prop' || !q('tbWs').classList.contains('show')) return;
         await propOpen({ draft: d, design: !!D, room: q('tbWs'), bar: q('tbWs').querySelector('.shm-bar'), L: q('tbWsL'), C: q('tbWsC'), R: q('tbWsR'),
             done: () => { const c = WS.close; WS.close = null; if (c) c(); wsEnd(); home(); closeTablet(); } });

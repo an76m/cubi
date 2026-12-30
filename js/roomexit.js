@@ -40,7 +40,7 @@
         try { if (typeof saveOnScreenOff === 'function') saveOnScreenOff(); } catch (e) { console.warn('🚪 정리', e); }   // 편집 중인 것 → 메모리 · ⏸ 미뤄 둔 것 · 이 기기 보관 · 올리기 시작
         await wait(250); setP(el, 12);
         if (!d || d.guest || !d.ready || d.wiped) { await wait(700); setP(el, 100); return true; }   // 👀 구경 · 로그인 전 = 올릴 곳이 없어요
-        try { if (window.draftPushAll) await Promise.race([draftPushAll(), wait(30000)]); } catch (e) { console.warn('🚪 임시보관', e); }   // 🎨 그림판 임시보관 (바뀐 게 있을 때만)
+        try { if (window.dzSetPush) await Promise.race([dzSetPush(), wait(30000)]); } catch (e) { console.warn('🚪 도안앱 설정', e); }   // ⚙ 도안앱 설정 (바뀐 게 있을 때만 · 임시보관은 이 기기에만)
         /* ☁ 설정 · 책상 · 목록 (dirtyKeys 가 줄어드는 만큼 게이지) */
         const n0 = Math.max(1, d.dirtyKeys.size);
         const tick = setInterval(() => setP(el, 12 + 58 * (1 - d.dirtyKeys.size / n0)), 200);

@@ -577,7 +577,7 @@
         }
         const DESK_START = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && KEY_FILES[w].path === DESK_PATH);   // 🪑 설정 폴더 = 한 번에 찾아요 (배치 · 책상설정 · 내정보)
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
-        const CAFE_MOVED = ['diary_draft_where', 'diary_draft_take', 'diary_draft_done', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
+        const CAFE_MOVED = ['diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best'], CAFE_MOVED);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32
@@ -1456,6 +1456,7 @@
                     if (drive.stopped || drive.reopening || !drive.ready) return false;   // 다른 기기가 켜졌거나 바꿨어요 = 멈추고 · 새로 열기 (못 올린 것은 보관 → 칸마다 맞춰 올려요)
                     if (!drive.dirty) return true;
                 }
+                if (window.dwRide && Array.from(drive.dirtyKeys).some(k => !isOwnFile(k) && keyFile(k) === keyFile('diary_draft_where'))) { try { dwRide(); } catch (e) {} }   // 📍 임시보관 알림 = 기록 파일이 어차피 올라갈 때만 얹어요 (이것 때문에 올리지는 않아요 · js/tempsave.js)
                 drive.uploading = true; updateBadge();
                 let allOk = true, authFail = false, full = false;
                 const sent = [];
@@ -1513,37 +1514,29 @@
 
         async function postLoginTasks() {
             await recoverPendingBackup();
-            if (window.draftPushAll) setTimeout(() => { if (!(window.ppDirty && ppDirty())) draftPushAll(); }, 9000);   // ☁ 지난번에 못 올린 그림판 임시보관
+            if (window.dzSetPush) setTimeout(() => dzSetPush(), 9000);   // ⚙ 지난번에 못 올린 도안앱 설정 (바뀐 게 없으면 요청 0)
             if (window.dwSync) setTimeout(() => dwSync(), 3000);              // 📍 이 기기 임시보관 = 설정 칸과 맞추기 (다를 때만 · js/tempsave.js)
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
             if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
         }
-        /* 📱 그림판 💾 임시보관 = 그리는 동안은 이 기기 (IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 · js/padpaint.js) · 그림판을 닫거나 앱을 내릴 때 바뀐 게 있으면 드라이브에 한 번 (도련 12-27 '요청은 최소로 · 다른 곳에서도 이어서')
-           - 드라이브 = 도안 폴더 '임시-<종류>.json' 하나를 덮어써요 { v, at, obj } · 못 올렸으면 다음에 켤 때 · 다른 기기는 📍 알림 칸 (js/tempsave.js) 으로 알고 이어서 할 때만 받아요 (찾아보는 요청 없음)
-           - 이 기기 칸 = { k, at 고친 때, obj, up 드라이브에 올린 (받은) 모습의 at, fid 파일 번호 } · 도안완성 · 빈 도안 = 파일도 지워요 */
+        /* 📱 그림판 · 소품 💾 임시보관 = 이 기기에만 (IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 · js/padpaint.js · js/propmaker.js)
+           ⛔ 임시보관은 드라이브에 올리지 않아요 · 올리는 것 = ✅ 완성했을 때 한 번 (도련 12-30 '임시보관은 요청을 줄이기 위해서 내가 도입한 시스템 · 모든 임시보관은 올리면 안돼')
+           - 이 기기 칸 = { k, at 고친 때, obj } · 도안완성 · 빈 도안 = 지워요 */
         let ppdbP = null;
         const ppdb = () => (window.dvNoSave && dvNoSave()) ? Promise.resolve(memIdb('mallang-ppdraft')) : ppdbP || (ppdbP = new Promise(ok => { try { const r = indexedDB.open('mallang-ppdraft', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } }));   // 🫧 로그인 없이 = 메모리 (도련 12-02)
         async function ppdTx(mode, fn) { const d = await ppdb(); if (!d) throw new Error('이 기기에 저장할 수 없어요'); return new Promise((ok, no) => { try { const t = d.transaction('d', mode), r = fn(t.objectStore('d')); t.oncomplete = () => ok(r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error('idb')); } catch (e) { no(e); } }); }
         const ppdKey = k => pendWho() + '|' + k;
         async function draftRec(k) { return await ppdTx('readonly', st => st.get(ppdKey(k))) || null; }
-        window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at, up: r.up || 0, size: 0 } : null; };
+        window.draftHas = async k => { const r = await draftRec(k); return r ? { at: r.at } : null; };
         window.draftRead = async k => { const r = await draftRec(k); return r ? r.obj : null; };
-        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const o = await draftRec(k) || {}, at = Math.max(Date.now(), (o.at || 0) + 1), up = o.up || 0; await ppdTx('readwrite', st => st.put({ k, at, obj, up, fid: o.fid || '' }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, draftBlank(obj) ? 0 : at, up); if (document.hidden) draftPushAll(); };   // 📍 다른 기기 알림 칸 [고친 때, 올린 때] (js/tempsave.js)
-        /* done = 도안완성 (다른 기기에 남은 같은 작업도 끝난 것으로 = 📍 끝냄 칸) */
-        window.draftDrop = async (k, done) => { if (window.shopTryOn && shopTryOn()) return; const r = await draftRec(k); await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); if (!r || !r.up) return; if (done && window.dwDone) dwDone(k, r.up);
-            if (r.fid && draftOn() && !(window.dwOthers && dwOthers('pp:' + k).some(o => o.c > r.up))) driveKill(r.fid).catch(e => console.warn('📐 임시보관 파일 지우기', e)); };
-        const draftOn = () => drive.ready && !drive.guest && !drive.local && !drive.wiped && !drive.stopped, draftName = k => `임시-${k}.json`, draftDir = make => getFolder(dirPath(DIRS.design), make);
-        let draftP = Promise.resolve();
-        window.draftPushAll = () => { if (!draftOn() || (window.shopTryOn && shopTryOn())) return Promise.resolve(); return (draftP = draftP.then(async () => {   // ☁ 바뀐 것만 · 종류마다 한 번
-            for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (!r || r.at <= (r.up || 0) || draftBlank(r.obj)) continue; const body = JSON.stringify({ v: 1, at: r.at, obj: r.obj }); let f = null;
-                for (let t = 0; t < 2 && !f; t++) { try { const dir = await draftDir(true), c = r.fid && !t ? { id: r.fid } : await findFile(dir, draftName(k)); f = await driveUpsert(dir, draftName(k), c && c.id, body); } catch (e) { if (t || !(e && e.code === 'gone')) throw e; } }
-                const n = await draftRec(k); if (!n) { await driveKill(f.id); continue; } n.up = r.at; n.fid = f.id; await ppdTx('readwrite', st => st.put(n, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, n.at, n.up); }
-        }).catch(e => console.warn('📐 임시보관 올리기 (다음에 다시)', e)).then(setPush).catch(e => console.warn('⚙ 도안앱 설정 올리기 (다음에 다시)', e))); };
-        window.draftPull = async k => { const dir = await draftDir(false), f = dir && await findFile(dir, draftName(k)); if (!f) return null; const o = JSON.parse(await readFileText(f.id) || 'null'); if (!o || !o.obj) return null; const at = +o.at || Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj: o.obj, up: at, fid: f.id }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, at, at); return o.obj; };   // ✏️ 다른 기기에서 그리던 것 이어서 = 한 번 받아요
+        window.draftWrite = async (k, obj) => { if (window.shopTryOn && shopTryOn()) return; const at = Date.now(); await ppdTx('readwrite', st => st.put({ k, at, obj }, ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, draftBlank(obj) ? 0 : at); };   // 📍 다른 기기 알림 칸 (js/tempsave.js)
+        window.draftDrop = async k => { if (window.shopTryOn && shopTryOn()) return; await ppdTx('readwrite', st => st.delete(ppdKey(k))); if (window.dwSet) dwSet('pp:' + k, 0); };
+        const dzOn = () => drive.ready && !drive.guest && !drive.local && !drive.wiped && !drive.stopped, dzDir = make => getFolder(dirPath(DIRS.design), make);
+        let dzP = Promise.resolve();
         /* ⚙ 도안앱 설정 (도련 12-29 '도안앱에서 저장할 것이 나오면 모두 도안 폴더에') = 도안 / 설정.json 하나 { v, at, d: { cols ⭐ 내 색, stamps 🖼 내 스탬프, ui 🎨 화면 꾸미기, p3 🖨️ 고른 3D 프린터 } }
-           - 쓰는 곳 = 이 브라우저 칸 (SET_K) 에 적고 dzSetTouch() · 올리기 = 닫을 때 임시보관과 같이 바뀐 것만 한 번 · 받기 = 앱을 열 때 dzSetPull() (이번에 한 번 묻고 바뀌었을 때만 읽어요) → 'dzset' 알림
+           - 쓰는 곳 = 이 브라우저 칸 (SET_K) 에 적고 dzSetTouch() · 올리기 = 그림판을 닫거나 앱을 내릴 때 바뀐 게 있으면 한 번 (dzSetPush · 그리던 도안은 안 올려요) · 받기 = 앱을 열 때 dzSetPull() (이번에 한 번 묻고 바뀌었을 때만 읽어요) → 'dzset' 알림
            - 새 설정 = SET_K 에 한 칸 · 계정이 바뀌면 = 그 계정 것으로 갈아 끼워요 (앞 계정 것은 SET_M|계정 에) */
         const SET_K = { cols: 'malang_pp_mycols', stamps: 'malang_pp_mystamps', ui: 'ppUi', p3: 'malang_pp_p3' }, SET_M = 'malang_pp_set', SET_F = '설정.json';
         const setJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, setW = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('⚙ 도안앱 설정', e); } };
@@ -1554,25 +1547,26 @@
             else m = { who, at: Object.keys(setAll()).length ? Date.now() : 0, up: 0 };
             setW(SET_M, m); return m;
         }
-        window.dzSetTouch = () => { if (!draftOn() || (window.shopTryOn && shopTryOn())) return; const m = setMeta(); m.at = Math.max(Date.now(), m.at + 1); setW(SET_M, m); };
+        window.dzSetTouch = () => { if (!dzOn() || (window.shopTryOn && shopTryOn())) return; const m = setMeta(); m.at = Math.max(Date.now(), m.at + 1); setW(SET_M, m); };
         let setAsk = '';
         async function setPull() {
-            const m = setMeta(), dir = await draftDir(false), f = dir && await findFile(dir, SET_F); if (!f || (f.id === m.fid && f.modifiedTime === m.mt)) return;
+            const m = setMeta(), dir = await dzDir(false), f = dir && await findFile(dir, SET_F); if (!f || (f.id === m.fid && f.modifiedTime === m.mt)) return;
             const o = JSON.parse(await readFileText(f.id)); if (!o || !o.d) throw new Error('설정.json'); const n = setMeta(); if (n.who !== m.who) return;
             if (!n.fid) { const a = setAll(), b = o.d, two = (k, id, z) => { const S = new Set(), L = [...(b[k] || []), ...(a[k] || [])].filter(q => !S.has(id(q)) && S.add(id(q))).slice(0, z); return L.length ? L : null; };   // 처음 만난 기기 = 둘을 합쳐요
                 const d = Object.assign({}, a, b, { cols: two('cols', q => q, 12), stamps: two('stamps', q => q.id, 8) }), same = k => (d[k] || []).length === (b[k] || []).length; setFill(d); n.up = o.at; n.at = same('cols') && same('stamps') ? o.at : Math.max(Date.now(), o.at + 1); }
             else if (n.at <= n.up || o.at > n.at) { setFill(o.d); n.at = n.up = o.at; }
             n.fid = f.id; n.mt = f.modifiedTime; setW(SET_M, n);
         }
-        window.dzSetPull = () => { if (!draftOn() || setAsk === pendWho()) return Promise.resolve(); setAsk = pendWho(); return (draftP = draftP.then(setPull).catch(e => { setAsk = ''; console.warn('⚙ 도안앱 설정 받기', e); })); };
+        window.dzSetPull = () => { if (!dzOn() || setAsk === pendWho()) return Promise.resolve(); setAsk = pendWho(); return (dzP = dzP.then(setPull).catch(e => { setAsk = ''; console.warn('⚙ 도안앱 설정 받기', e); })); };
         async function setPush() {
             let m = setMeta(); if (m.at <= m.up) return; if (!m.fid) { await setPull(); m = setMeta(); if (m.at <= m.up) return; }
-            const at = m.at, body = JSON.stringify({ v: 1, at, d: setAll() }), dir = await draftDir(true); let f;
+            const at = m.at, body = JSON.stringify({ v: 1, at, d: setAll() }), dir = await dzDir(true); let f;
             try { f = await driveUpsert(dir, SET_F, m.fid, body); } catch (e) { if (!m.fid || !(e && e.code === 'gone')) throw e; f = await driveUpsert(dir, SET_F, null, body); }
             const n = setMeta(); if (n.who !== m.who) return; n.up = at; n.fid = f.id; n.mt = f.modifiedTime; setW(SET_M, n);
         }
+        window.dzSetPush = () => { if (!dzOn() || (window.shopTryOn && shopTryOn())) return Promise.resolve(); return (dzP = dzP.then(setPush).catch(e => console.warn('⚙ 도안앱 설정 올리기 (다음에 다시)', e))); };
         const draftBlank = o => !!o && Array.isArray(o.layers) && !(o.pcs && o.pcs.length) && o.layers.every(L => !L || L.type === 'paper' || L.type === 'fx' || (L.type === 'px' && !L.png) || (L.type === 'vec' && !(L.shapes && L.shapes.length)) || (L.type === 'mo' && !L.mo) || (L.type === 'svg' && !(L.els && L.els.length)) || (L.type === 'css' && !((L.blocks || []).length || (L.kids || []).length)));   // 🫙 종이만 있는 임시보관 = 다른 기기 알림에 안 적어요 (도련 12-23 '아이패드엔 종이만 있는데 피씨에 알림')
-        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at, r.up || 0]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
+        if (window.dwProv) dwProv('pp', async () => { const o = []; for (const k of Object.values(window.PP_DRAFT_K || {})) { const r = await draftRec(k); if (r && !draftBlank(r.obj)) o.push(['pp:' + k, r.at]); } return o; });   // 📍 이 기기 그림판 임시보관 = 종류마다
 
         /* 드라이브에서 불러온 데이터를 화면에 반영 */
         function applyLoadedData() {
@@ -1958,8 +1952,7 @@
             try { if (!turn) saveData(false); } catch (err) {}      // 편집 중인 글/스티커를 메모리(store)에 반영
             if (!drive.ready || drive.guest || drive.wiped) return;  // 로그인 전 · 게스트면 저장할 곳이 없음 · 🗑 폴더가 지워졌으면 올리지 않음
             holdRun();                                               // ⏸ 미뤄 둔 것도 지금
-            if (window.draftPushAll && !(window.ppDirty && ppDirty())) draftPushAll();   // ☁ 그림판 임시보관 (바뀐 게 있으면 · 그리는 중이면 이 기기에 저장한 뒤 draftWrite 가)
-            if (window.dwBeforeOff) { try { dwBeforeOff(); } catch (e) {} }   // 📍 임시보관 시각 (다른 기기 알림 칸 · 바뀌었으면 아래 올리기에 같이)
+            if (window.dzSetPush) dzSetPush();   // ⚙ 도안앱 설정 (바뀐 게 있을 때만 · 그리던 도안은 이 기기에만)
             if (drive.dirty || drive.uploading) {
                 savePending();                                       // 업로드 전에 먼저 이 기기에 안전하게 보관
                 if (drive.dirty) flushUpload();                      // 디바운스(3초) 기다리지 않고 즉시 업로드

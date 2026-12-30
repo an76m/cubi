@@ -6,7 +6,7 @@
        가운데 : 종이 (화면 거의 전체) / 아래 한 줄 : 🎨 도구 · 🗂 레이어 · 📔 붙여 보기 · 💾 · ✅ 완료
        🎨 도구 · 🗂 레이어 = 누를 때만 아래에서 올라오는 판 (도련 11-15 · 폰 전용 화면 · 판 밖 톡 · ✕ · ‹ · 같은 버튼 다시 = 닫기 · 도구 · 색을 골라도 열린 채)
        판의 탭 = 🎨 도구 / 🗂 레이어 · 더보기 (🧩 담은 조각 · 🎀 미리보기 · 💗 풀칠 띠도 거기) · 🎨 버튼 = 지금 도구 그림 + 지금 색 점
-   - 💾 임시보관 = 종류마다 하나 (js/drive.js draft* · js/tempsave.js dwPick · 태블릿과 같은 것) → 열 때 바로 이어서
+   - 💾 임시보관 = 종류마다 하나 (js/drive.js draft* · js/tempsave.js draftOpen · 태블릿과 같은 것) → 열 때 바로 이어서
    - ✅ 완료 = 📐 내 도안 (js/own.js ownDesignOnly : 📱 폰 작업실) → '🖨 지금 바로 뽑기' (ownDzMsg) → 🗄️ 서랍
    ※ 이 파일이 없어도 다이어리는 정상 동작 (🎨 그려서 만들기만 안 보여요) */
 (function () {
@@ -78,7 +78,7 @@
         if (!KIND[k] || !window.ppOpen) { if (window.comingSoon) comingSoon('🎨 그려서 만들기'); return; }
         const tok = ++PH.tok;
         const DK = (window.PP_DRAFT_K || {})[k] || k;
-        const draft = await dwPick(DK, KIND[k][1] + ' 작업');   // 💾 그리던 것 = 바로 · 다른 기기 것 = 물어보고 (js/tempsave.js · 태블릿과 같아요)
+        const draft = await draftOpen(DK, KIND[k][1] + ' 작업');   // 💾 그리던 것 = 바로 (이 기기 것만 · js/tempsave.js · 태블릿과 같아요)
         if (tok !== PH.tok) return;
         const el = build(k); PH.on = true; PH.k = k;
         document.body.classList.add('phw-on');
