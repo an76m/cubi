@@ -81,6 +81,10 @@ html.is-phone .wc-list { padding-left: 24px; font-size: 14px; }
 .hg-what { position: relative; z-index: 1; font-size: 15px; font-weight: 800; color: #9a6a80; }
 .hg-count { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 16px; border-radius: 99px; background: #fff3f7; font: 900 24px/1 'Jua', var(--system-font, sans-serif); color: #c2416f; }
 .hg-count .ht-h { font-size: 22px; } .hg-count span { color: #b98da0; font-size: 14px; font-family: var(--system-font, sans-serif); font-weight: 800; }
+.hg-bit { position: fixed; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 2px 3px rgba(214, 90, 140, .25)); }
+.hg-bit svg { display: block; width: 100%; height: 100%; }
+.hg-ring { position: fixed; width: 60px; height: 60px; margin: -30px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 30%, rgba(255, 224, 140, .75) 52%, rgba(255, 160, 195, 0) 72%); animation: hgRing .7s cubic-bezier(.1, .7, .3, 1) both; }   /* 🎉 팡~ (js/heart.js gainBoom) */
+@keyframes hgRing { from { transform: scale(.4); opacity: 1; } to { transform: scale(13); opacity: 0; } }
 .hg-ok { position: relative; z-index: 1; width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 12px; background: #6a4552; color: #fff; font: 800 16px/1.25 var(--system-font, sans-serif); cursor: pointer; touch-action: manipulation; }   /* 확인 = 알림 창 단추와 같은 모양 (css/note.css .note-main) */
 .hg-dim:has(.hg-ok) { cursor: default; }
 body.hg-on .ht-pill { z-index: 2147483202; }

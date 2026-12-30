@@ -148,21 +148,37 @@
         }
     }
     /* ✨ 하트가 생겼어요 (도련 12-11 '빠져나갈 때 계산기가 있듯이 · 생길 때도 화면 가운데에 잘 보이게') : 큰 하트 톡 + '+n' + 가진 하트 세기 (전 → 후) → 작은 하트들이 ⏻ 옆 지갑으로 쏙
-         ⭐ 하나만 있어요 (도련 12-30 '1개를 만들어두고 필요할때 가지고 와서 하트값만') = heartGain(받은 하트, 어디서, 확인) → 확인 = 1 이면 [확인] 을 누를 때까지 떠 있어요 (갑자기 뜨는 것) · 없으면 저절로 닫혀요 (직접 눌러 받은 것) · 하트를 지갑에 넣은 뒤 부르기만 하면 돼요 (📅 js/attend.js · 🌈 js/stickershare.js)
+         ⭐ 하나만 있어요 (도련 12-30 '1개를 만들어두고 필요할때 가지고 와서 하트값만') = heartGain(받은 하트, 어디서, 확인, 팡) → 팡 = 1 이면 +n 이 보일 때 축하 반짝이 (🎉 숨은 날) · 확인 = 1 이면 [확인] 을 누를 때까지 떠 있어요 (갑자기 뜨는 것) · 없으면 저절로 닫혀요 (직접 눌러 받은 것) · 하트를 지갑에 넣은 뒤 부르기만 하면 돼요 (📅 js/attend.js · 🌈 js/stickershare.js)
          로그인 · 잠금 · 알림 창 · 앞의 연출이 떠 있으면 기다렸다가 차례로 · 같은 곳에서 온 것은 합쳐서 · 톡 = 바로 닫기 · 서버에 안 물어요 */
     const GAIN = []; let gainT = 0;
     const gainBusy = () => document.hidden || [...document.querySelectorAll('#driveGate, #lockScreen, #oneBlock, .note-dim, .ht-calc-dim, #arPop, #heartGain, #atFlipWrap, .bc-prog, #roomExit')].some(e => getComputedStyle(e).display !== 'none');
-    function heartGain(n, what, ok) {
+    function heartGain(n, what, ok, pop) {
         n = Math.floor(+n || 0); if (n < 1) return;
-        what = String(what || '💗 하트를 받았어요'); const g = GAIN.find(x => x.what === what); if (g) g.n += n; else GAIN.push({ n, what, ok });
+        what = String(what || '💗 하트를 받았어요'); const g = GAIN.find(x => x.what === what); if (g) g.n += n; else GAIN.push({ n, what, ok, pop });
         gainNext();
     }
     function gainNext() {
         if (gainT || !GAIN.length) return;
         if (gainBusy()) { gainT = setTimeout(() => { gainT = 0; gainNext(); }, 400); return; }
-        const g = GAIN.shift(); gainShow(g.n, g.what, g.ok); gainNext();
+        const g = GAIN.shift(); gainShow(g.n, g.what, g.ok, g.pop); gainNext();
     }
-    function gainShow(n, what, ok) {
+    /* 🎉 팡~ 축하 반짝이 (도련 12-30 '50개로 보이는순간') = 카드 뒤에서 사방으로 · 끝나면 스스로 지워요 · 그림 파일 없음 */
+    const BOOM = ['M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0Z', 'M12 21C5 16 1.500 12.500 1.500 8A5.300 5.300 0 0 1 12 6.300A5.300 5.300 0 0 1 22.500 8C22.500 12.500 19 16 12 21Z', 'M12 4a8 8 0 1 0 .01 0Z'], BOOM_C = ['#ffc94d', '#ff7fa8', '#ffffff', '#b79cf2', '#7fd6c2', '#ffd9e5'];
+    function gainBoom(el) {
+        const box = el.querySelector('.hg-box'); if (!box || !el.isConnected || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const b = el.querySelector('.hg-big').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, R = Math.min(560, Math.max(innerWidth, innerHeight) * .46);
+        const ring = document.createElement('i'); ring.className = 'hg-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px'; el.insertBefore(ring, box);
+        for (let i = 0; i < 96; i++) {
+            const s = document.createElement('i'), k = i % 5 === 0 ? 1 : i % 4 === 3 ? 2 : 0, z = k === 2 ? 9 + Math.random() * 9 : 20 + Math.random() * 30, a = (i / 96 + Math.random() * .03) * 6.283 * 3, r = R * (.36 + Math.random() * .64), dx = Math.cos(a) * r, dy = Math.sin(a) * r * .8, w = i % 6 === 0 ? 90 : 0;
+            s.className = 'hg-bit'; s.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z}px;margin:${-z / 2}px;color:${BOOM_C[i % BOOM_C.length]}`;
+            s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${BOOM[k]}" fill="currentColor" stroke="#e58aa8" stroke-width="${k === 2 ? 0 : 1}" stroke-linejoin="round"/></svg>`;
+            if (i % 5 < 3) el.insertBefore(s, box); else el.appendChild(s);
+            const spin = (Math.random() - .5) * 260;
+            s.animate([{ transform: 'translate(0,0) scale(.2)', opacity: 1, easing: 'cubic-bezier(.08,.75,.25,1)' }, { transform: `translate(${dx}px,${dy}px) scale(1) rotate(${spin * .7}deg)`, opacity: 1, offset: .42, easing: 'ease-in' }, { transform: `translate(${dx * 1.04}px,${dy + 34}px) scale(.45) rotate(${spin * .85}deg)`, opacity: .55, offset: .62 }, { transform: `translate(${dx * 1.06}px,${dy + 70}px) scale(1) rotate(${spin}deg)`, opacity: 1, offset: .78 }, { transform: `translate(${dx * 1.08}px,${dy + 130}px) scale(0) rotate(${spin * 1.1}deg)`, opacity: 0 }], { duration: 1700 + Math.random() * 700, delay: w, fill: 'both' }).onfinish = () => s.remove();
+        }
+        setTimeout(() => ring.remove(), 800);
+    }
+    function gainShow(n, what, ok, pop) {
         const to = Math.max(0, (HT.n || 0) - GAIN.reduce((t, x) => t + x.n, 0)), from = Math.max(0, to - n);   // 뒤에 기다리는 것은 그 차례에 세요
         if (HT.hold != null) heartSet(HT.hold);                                  // 👛 📅 출석 도장 = 결과창이 뜰 때 지갑에도 (heartStamp · 도련 12-19)
         const el = document.createElement('div'); el.id = 'heartGain'; el.className = 'hg-dim';
@@ -187,7 +203,8 @@
             setTimeout(() => { pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop'); }, 800);
         };
         const close = () => { if (gone) return; gone = true; fly(); el.classList.add('hg-out'); setTimeout(() => el.remove(), 350); setTimeout(() => { if (!document.getElementById('heartGain')) document.body.classList.remove('hg-on'); }, 1600); };
-        if (ok) el.querySelector('.hg-ok').onclick = close; else { el.onclick = close; setTimeout(close, 2600); }
+        if (ok) el.querySelector('.hg-ok').onclick = close; else { el.onclick = close; setTimeout(close, pop ? 3600 : 2600); }
+        if (pop) setTimeout(() => gainBoom(el), 330);   // +n 이 톡 커지는 순간
     }
     /* 💗 하트 계산기 (사기 전 확인 · 도련 12-08) : n = 쓸 하트 · what = 상품 이름 · pre = 미리 받는 중 (Promise · 없으면 줄 안 보여요) → true = ❤확인 · false = 취소 */
     function heartAsk(n, what, pre) {

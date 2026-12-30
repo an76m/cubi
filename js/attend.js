@@ -164,7 +164,7 @@
             const ticks = setInterval(() => atSfx.tick(), 140);
             const [r] = await Promise.all([ask, atLater(AT_SPIN_MIN)]);
             clearInterval(ticks);
-            if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add };
+            if (r && r.ok && !r.again && +r.add > 0) atS.gain = { add: +r.add, hit: !!r.hit };
             const hit = !!(r && r.ok && r.hit);
             atFlipClose(hit ? '🎉 숨은 날! 📅 출석 도장' : '📅 출석 도장');
             if (atS.hold) { atS.hold = null; atRender(true); if (window.calRoomRefresh) calRoomRefresh(); }   // 💗 하트 받은 연출과 같이 칸에 도장 꾹 (출석 도장판 · 📅 달력)   // 돌다가 바로 💗 하트 받은 연출 (js/heart.js heartGain · 도련 12-12 '앞면 공개 화면 영구 삭제')
@@ -172,7 +172,7 @@
         }
         function atLater(ms) { return waitMs(ms); }
         function atFlipClose(what) { const w = atq('atFlipWrap'), c = atq('atCard'); if (w) w.hidden = true; if (c) c.className = 'at-card'; atGain(what); }
-        function atGain(what) { const g = atS.gain; atS.gain = null; if (g && typeof heartGain === 'function') heartGain(g.add, what || '📅 출석 도장'); }
+        function atGain(what) { const g = atS.gain; atS.gain = null; if (g && typeof heartGain === 'function') heartGain(g.add, what || '📅 출석 도장', 0, g.hit); }
 
         /* 소리 (연출 소리가 꺼져 있으면 조용히 · js/sound.js) */
         function atTone(f, dur, type, vol, at) {
