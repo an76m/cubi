@@ -2,7 +2,7 @@
    💻 컴퓨터 (도련 12-28 · 예전 이름 태블릿 11-13 · 💻 📲 책상모드만 · 📱 폰은 예전 ✂️ 스티커 만들기 그대로) : 책상 위 컴퓨터(태블릿 · 노트북 · 일체형)를 톡 = 책상 자리에서 화면 가운데로 크게 → 홈 화면 = 그 컴퓨터에 설치한 앱 (💿 앱 카드 js/deskapp.js · 앱은 모두 7가지)
    - 상품 = 상품공방 책상소품 · 기능 'pad' (💻 컴퓨터) · '소품.scr' = 그림 속 화면 자리 [왼, 위, 오른, 아래] % · '크게.webp' = 크게 떴을 때 그림 (없으면 디자인)
    - 앱 : 📃 속지 · 🧻 떡메모지 · 🎀 마스킹테이프 · 🏷️ 씰스티커(시트 꾸미기) = 예전 만들기 화면을 그대로 열어요 (js/craft.js craftWay · 닫으면 태블릿 홈으로)
-          🧩 조각스티커 · 📄 모조지스티커 = 태블릿 화면 안 그림 앱 (✏️ 직접 그리기 + 📎 사진 불러오기 · 사진 위에 그려도 돼요)
+          🧩 조각스티커 · 📄 모조지스티커 = 태블릿 화면 안 그림 앱 (✏️ 직접 그리기)
             조각 = 그린 모양대로 하얀 칼선 (js/stickermaker.js smAdd 'piece' · 🧩 봉투 하나) · 모조지 = 종이 한 장 그대로 (pmMakeSheet → smAdd 'paper')
           🪑 소품 = 모양을 그리고 SVG 무늬 · 셰이더 재질을 입혀 진짜 책상 소품으로 (js/propmaker.js · 도안이 아니라 바로 책상에 · 도련 12-28)
    - 닫기 = 오른쪽 위 ✕ · 태블릿 바깥 톡 · Esc → 책상 자리로 작게 돌아가요
@@ -297,8 +297,8 @@
         if (k === 'tk') { if (window.openTteokMaker) openTteokMaker(); } else if (window.openLeafMaker) openLeafMaker();
         const m = q('leafMakeModal'); if (!m || m.style.display !== 'flex') return;
         const T = k === 'tk';
-        wsOpen(T ? '🧻 떡메모지 만들기' : '📃 속지 만들기', T ? '사진 · 직접 그리기 · 종이 꾸미기 → 떡메 한 묶음' : '사진 · 직접 그리기 · 종이 꾸미기 → 속지 한 장', T ? 'lm-tk' : '', () => { if (typeof closeModal === 'function') closeModal('leafMakeModal'); });
-        ['lmTabs', 'lmPhotoBox', 'lmDrawBox', 'lmMkBox'].forEach(id => wsMove(q(id), 'tbWsL'));
+        wsOpen(T ? '🧻 떡메모지 만들기' : '📃 속지 만들기', T ? '직접 그리기 · 종이 꾸미기 → 떡메 한 묶음' : '직접 그리기 · 종이 꾸미기 → 속지 한 장', T ? 'lm-tk' : '', () => { if (typeof closeModal === 'function') closeModal('leafMakeModal'); });
+        ['lmTabs', 'lmDrawBox', 'lmMkBox'].forEach(id => wsMove(q(id), 'tbWsL'));
         wsMove(q('lmBox'), 'tbWsC');
         wsMove(m.querySelector('.lm-glue-box'), 'tbWsR'); wsMove(q('lmKeep'), 'tbWsR');
         wsWatch(m, () => m.style.display !== 'flex');
@@ -307,27 +307,25 @@
     function wsTape() {
         if (!window.openTapeMaker) return; openTapeMaker();
         const r = q('tpmRoom'); if (!r || !r.classList.contains('show')) return;
-        wsOpen('🎀 마스킹테이프 만들기', '한 칸을 그리면 쭉 이어져요 · 내 사진 · 무늬', 'tb-tape', () => { if (window.closeTapeMaker) closeTapeMaker(); });
-        wsMove(q('tpmTabs'), 'tbWsL'); wsMove(q('tpmPatOpts'), 'tbWsL'); wsMove(q('tpmPhotoOpts'), 'tbWsL');
+        wsOpen('🎀 마스킹테이프 만들기', '한 칸을 그리면 쭉 이어져요 · 무늬', 'tb-tape', () => { if (window.closeTapeMaker) closeTapeMaker(); });
+        wsMove(q('tpmTabs'), 'tbWsL'); wsMove(q('tpmPatOpts'), 'tbWsL');
         wsMove(r.querySelector('.tpm-top'), 'tbWsC'); wsMove(q('tpmDrawOpts'), 'tbWsC');
         wsMove(r.querySelector('button[onclick^="tpmFinish(false"]'), 'tbWsR');
         document.body.classList.remove('fc-lock');
         wsWatch(r, () => !r.classList.contains('show'));
     }
 
-    /* ✏️ 🧩 📄 그림 앱 : 직접 그리기 + 📎 사진 (사진은 맨 아래 · 그 위에 그려요) · 화면 가득 작업대 */
+    /* ✏️ 🧩 📄 그림 앱 : 직접 그리기 · 화면 가득 작업대 */
     function drawApp(k) {
         const paper = k === 'paper', W = paper ? 600 : 640, H = paper ? 800 : 640;
-        const D = { k, W, H, pen: PENS[0], size: SIZES[1], erase: false, photo: null, undo: [], dirty: false, down: null, pcs: [] };   // pcs = 🧩 담은 조각 (4개까지)
+        const D = { k, W, H, pen: PENS[0], size: SIZES[1], erase: false, undo: [], dirty: false, down: null, pcs: [] };   // pcs = 🧩 담은 조각 (4개까지)
         const name = (APPS.find(a => a[0] === k) || [])[2];
-        wsOpen(`${paper ? '📄' : '🧩'} ${name} 만들기`, paper ? '종이에 그리거나 📎 사진을 깔아요 · 종이 한 장 그대로 모조지가 돼요' : '그린 모양대로 하얀 칼선이 생겨요 · 📎 사진 위에 그려도 돼요', 'tb-draw', null);
+        wsOpen(`${paper ? '📄' : '🧩'} ${name} 만들기`, paper ? '종이 한 장 그대로 모조지가 돼요' : '그린 모양대로 하얀 칼선이 생겨요', 'tb-draw', null);
         IP.D = D; IP.app = k;
         q('tbWsL').innerHTML = `<h4>✏️ 펜 색</h4><div class="ipd-pens">${PENS.map(c => `<button type="button" class="ipd-pen${c === D.pen ? ' on' : ''}" data-c="${c}" style="--c:${c}" aria-label="펜 색"></button>`).join('')}</div>
             <h4>굵기</h4><div class="shm-row">${SIZES.map(z => `<button type="button" class="ipd-sz${z === D.size ? ' on' : ''}" data-z="${z}" aria-label="굵기"><i style="width:${Math.max(4, z * .8)}px;height:${Math.max(4, z * .8)}px"></i></button>`).join('')}</div>
-            <button type="button" class="shm-src ipd-er" data-a="erase"><i>🧽</i>지우개</button>
-            <h4>사진</h4><button type="button" class="shm-src" data-a="photo"><i>📎</i>사진 불러오기</button>
-            <p class="shm-hint">${paper ? '사진은 종이 가득 깔려요 · 그 위에 그려요' : '사진은 가운데에 놓여요 · 그 위에 그려요'}</p>`;
-        q('tbWsC').innerHTML = `<div class="ipd-cv${paper ? ' paper' : ''}" id="ipdCv" style="aspect-ratio:${W}/${H}"><canvas id="ipdPh" width="${W}" height="${H}"></canvas><canvas id="ipdInk" width="${W}" height="${H}"></canvas></div><input type="file" accept="image/*" id="ipdFile" hidden>`;
+            <button type="button" class="shm-src ipd-er" data-a="erase"><i>🧽</i>지우개</button>`;
+        q('tbWsC').innerHTML = `<div class="ipd-cv${paper ? ' paper' : ''}" id="ipdCv" style="aspect-ratio:${W}/${H}"><canvas id="ipdPh" width="${W}" height="${H}"></canvas><canvas id="ipdInk" width="${W}" height="${H}"></canvas></div>`;
         q('tbWsR').innerHTML = `<h4>고치기</h4><div class="shm-two"><button type="button" class="shm-b" data-a="undo">↩ 되돌리기</button><button type="button" class="shm-b" data-a="clear">🗑 다 지우기</button></div>
             ${paper ? '' : `<h4>🧩 담은 조각 <em id="ipdPcN">0 / 4</em></h4><div class="ipd-pcs" id="ipdPcs"></div><button type="button" class="shm-b" data-a="pc">➕ 이 조각 담기</button>`}
             <p class="shm-hint">${paper ? '📄 ✅ 완성 = 📐 내 도안 · 🖨 프린터에서 뽑으면 🗄️ 서랍에 한 장' : '🧩 조각을 1~4개 담아요 · 🖨 프린터에서 뽑으면 늘 4조각 한 봉투 (1개 = 같은 조각 4개)'}</p>
@@ -338,13 +336,11 @@
             if (p) { D.pen = p.dataset.c; D.erase = false; }
             if (z) D.size = +z.dataset.z;
             if (a && a.dataset.a === 'erase') D.erase = !D.erase;
-            if (a && a.dataset.a === 'photo') { q('ipdFile').click(); return; }
             L.querySelectorAll('.ipd-pen').forEach(b => b.classList.toggle('on', !D.erase && b.dataset.c === D.pen));
             L.querySelectorAll('.ipd-sz').forEach(b => b.classList.toggle('on', +b.dataset.z === D.size));
             L.querySelector('.ipd-er').classList.toggle('on', D.erase);
         });
         R.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); });
-        q('ipdFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) loadPhoto(f); });
         if (paper) { const x = q('ipdPh').getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
         const ink = q('ipdInk');
         ink.addEventListener('pointerdown', down); ink.addEventListener('pointermove', move);
@@ -365,31 +361,18 @@
     }
     function move(e) { const D = IP.D; if (!D || !D.down || D.down.id !== e.pointerId) return; const p = pt(e); stroke(D.down.last, p); D.down.last = p; }
     function up(e) { const D = IP.D; if (D && D.down && D.down.id === e.pointerId) D.down = null; }
-    function loadPhoto(f) {
-        const D = IP.D; if (!D) return;
-        const u = URL.createObjectURL(f), im = new Image();
-        im.onload = () => {
-            const c = q('ipdPh'), x = c.getContext('2d'), W = c.width, H = c.height;
-            x.clearRect(0, 0, W, H); if (D.k === 'paper') { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); }
-            const k = D.k === 'paper' ? Math.max(W / im.width, H / im.height) : Math.min(W * .9 / im.width, H * .9 / im.height);   // 📄 종이 가득 · 🧩 조금 작게 가운데
-            const w = im.width * k, h = im.height * k; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-            D.photo = true; D.dirty = true; URL.revokeObjectURL(u);
-        };
-        im.onerror = () => { URL.revokeObjectURL(u); if (window.showMsg) showMsg('사진을 열지 못했어요.'); };
-        im.src = u;
-    }
     async function act(a) {
         const D = IP.D; if (!D) return;
         if (a === 'undo') { const s = D.undo.pop(); if (s) q('ipdInk').getContext('2d').putImageData(s, 0, 0); return; }
         if (a === 'clear') {
             snap(); const c = q('ipdInk'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
             const p = q('ipdPh'), x = p.getContext('2d'); x.clearRect(0, 0, p.width, p.height); if (D.k === 'paper') { x.fillStyle = '#fff'; x.fillRect(0, 0, p.width, p.height); }
-            D.photo = false; D.dirty = false; return;
+            D.dirty = false; return;
         }
         if (a === 'pc') return pcAdd();
         if (a === 'make') make();
     }
-    /* 한 장으로 합치기 (사진 + 그림) */
+    /* 한 장으로 합치기 (종이 + 그림) */
     function flat() { const D = IP.D, c = document.createElement('canvas'); c.width = D.W; c.height = D.H; const x = c.getContext('2d'); x.drawImage(q('ipdPh'), 0, 0); x.drawImage(q('ipdInk'), 0, 0); return c; }
     function trim(c, pad) {                                                  // 투명한 가장자리 잘라내기 (pad = 둘레 여백)
         const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
@@ -428,7 +411,7 @@
     async function make() {
         const D = IP.D; if (!D || D.saving) return;
         if (D.k === 'piece' && D.pcs.length && !D.dirty) { D.dirty = 'pcs'; }
-        if (!D.dirty) { if (window.showMsg) showMsg(D.k === 'paper' ? '종이에 그리거나 📎 사진을 깔아 주세요.' : '먼저 그림을 그리거나 📎 사진을 넣어 주세요.'); return; }
+        if (!D.dirty) { if (window.showMsg) showMsg('먼저 그림을 그려 주세요.'); return; }
         if (window.dkTrialNoSave && dkTrialNoSave()) return;                 // 🏪 샵 적용해보기 = 만들어 보기만
         if (!window.smAdd) { if (window.comingSoon) comingSoon('📱 태블릿 만들기'); return; }
         D.saving = true; const b = q('tbWsR') && q('tbWsR').querySelector('.ipd-go'); if (b) { b.disabled = true; b.textContent = '💾 만드는 중…'; }

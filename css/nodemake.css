@@ -110,7 +110,6 @@ button,input,select{font:inherit;color:inherit}button{border:2px solid var(--ln)
 #fe{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:10px;align-items:center;padding:6px 10px;border:2px solid #afa9ec;border-radius:14px;background:#f4f2ff}#fe[hidden],#add[hidden]{display:none}#fe label{font-weight:700;font-size:13px;color:#3c3489}#fe input{width:130px;min-height:36px;margin-left:5px;border:2px solid #cdc7f5;border-radius:10px;padding:0 9px;background:#fff;font:700 15px ui-monospace,Consolas,monospace}
 #gs .i-my{border-color:#8f86e0;background:#f4f2ff;color:#3c3489}.hd{cursor:pointer}#tb button{white-space:nowrap}#cd [data-f]{color:#6b5b86}
 
-.pk{position:relative;display:grid;grid-row:2/4;justify-self:center;align-self:center;cursor:pointer}.pk input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pk::after{content:"🖼 고르기";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.92);color:#0c447c;font:700 11.5px/1.2 sans-serif;white-space:nowrap}
 .vl:has(.ti)>.tx9{width:92px;height:92px;grid-row:2}.ti{grid-row:3;width:100%;min-height:34px;border:2px solid #a9cdf0;border-radius:9px;padding:0 6px;text-align:center;background:#fff;font-weight:700;font-size:16px;color:#0c447c}
 
 /* 함수로 묶일 자리 */

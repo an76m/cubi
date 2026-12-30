@@ -14,7 +14,6 @@
 .pp-qa button { width: 40px; height: 40px; border-radius: 12px; border: 2px solid #ecc9d6; background: #fff; font-size: 18px; cursor: pointer; }
 .pp-qa button:active { transform: translateY(1px); }
 /* 왼쪽 */
-.pp-src { display: flex; gap: 5px; } .pp-src button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 7px 0; border-radius: 10px; border: 1.5px solid #f1d3dd; background: #fff; cursor: pointer; }
 .pp-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .pp-tools button { height: 46px; border: 2px solid #f1d3dd; border-radius: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; font-family: inherit; }
 .pp-tools button small { font-size: 9.5px; font-weight: 800; color: #8a6a76; margin-top: 3px; white-space: nowrap; }
@@ -62,7 +61,7 @@
 .pp-ly .eye, .pp-ly .lk { border: 0; background: none; font-size: 13px; cursor: pointer; padding: 0; }
 .pp-ly .eye.off { opacity: .5; } .pp-ly .lk:not(.on) { opacity: .35; }
 .pp-ly .tag { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; margin-left: 4px; }
-.tag.px { background: #ffe0ea; color: #c2457a; } .tag.vc { background: #dff0ff; color: #3a7bc0; } .tag.ph { background: #fff1c9; color: #a07a12; } .tag.pp { background: #eee; color: #777; }
+.tag.px { background: #ffe0ea; color: #c2457a; } .tag.vc { background: #dff0ff; color: #3a7bc0; } .tag.pp { background: #eee; color: #777; }
 .pp-prop { display: flex; flex-direction: column; gap: 6px; }
 .pp-prop .r { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: center; font-size: 11.5px; font-weight: 800; }
 .pp-prop .r div { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -183,7 +182,6 @@
 .tag.cb { background: #e9fbe4; color: #3f8a3a; }
 
 /* 🧩 블록 레이어 · 시안 13 (도련 11-18) : 공식 css 블록 · 내 블록 · 블록 모드엔 사진 · 종이 꾸미기 · 색 칸 없음 */
-.pp-cssm #ppSrcT, .pp-cssm .pp-src { display: none !important; }
 /* 🧩 오른쪽 탭 (도련 11-18 · 블록 레이어를 골랐을 때만 · 레이어 | 블록) · 상자 자리 접기 · ↔ 칸 폭 손잡이 */
 .pp-rtab { display: none; gap: 4px; }
 .pp-tabon .pp-rtab { display: flex; }
@@ -319,7 +317,7 @@
 #tbWs.tb-paint .pp-card h4 em, #tbWs.tb-paint .pp-rbox h4 em { font-family: inherit; font-size: 11px; color: var(--pa-mu); font-weight: 400; }
 #tbWs.tb-paint .pp-c-opt:has(#ppOpt:empty) { display: none; }
 #tbWs.tb-paint #ppOpt { display: flex; flex-direction: column; gap: 8px; }
-.pp-cssm .pp-c-src, .pp-cssm .pp-c-col { display: none !important; }
+.pp-cssm .pp-c-col { display: none !important; }
 #tbWs.tb-paint .pp-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }   /* 한 줄 4개 = 그림 · 모양 · 필터 같게 (도련 12-26) */
 #tbWs.tb-paint .pp-tools > button.on { background: var(--pa-pick); border-color: var(--pa-pk); }
 #tbWs.tb-paint .pp-brushes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

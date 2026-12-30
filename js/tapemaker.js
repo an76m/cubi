@@ -1,16 +1,14 @@
 /* 말랑달콤 다이어리 - js/tapemaker.js
-   🎀 마스킹테이프 만들기 : 내가 직접 그린 그림, 또는 내 사진으로 나만의 마스킹테이프를 만들어요 (하단메뉴 ✨ 스티커 → ✂️ 스티커만들기 → 🎀 마스킹테이프 만들기)
+   🎀 마스킹테이프 만들기 : 내가 직접 그린 그림 · 무늬로 나만의 마스킹테이프를 만들어요 (하단메뉴 ✨ 스티커 → ✂️ 스티커만들기 → 🎀 마스킹테이프 만들기)
    - ✏️ 그리기 : 네모 한 칸에 그리면 테이프에 쭉 이어 붙어요 = ✏️ 그리기 판 (js/maker.js MK.draw · 상품공방 직접 그리기 · 그려서 배경지와 같은 판 · 도련 11-05)
-   - 🖼️ 내 사진으로 : 사진 가운데를 네모로 잘라 테이프에 이어 붙여요 (사진은 이 기기에서만 줄여서, 완성된 테이프만 저장돼요)
    - 🧵 무늬로 : js/maker.js 무늬 메이커 (상품공방 마스킹테이프와 같은 칸 · 도련 11-05) · 한 칸으로 그려 이어 붙여요
    - 🎒 만든 테이프 = 🧺 바구니에 한 롤 (10-25 · js/own.js) : 📌 바로 꺼내 붙이기 · 🧺 바구니에 넣기 · 붙인 길이만큼 롤이 줄어요 (또 쓰려면 또 만들어요)
    - 테이프 그림은 js/tape.js 의 tapeSvg 를 그대로 써요 (끝 톱니 · 반투명 · 길이 늘이기 손잡이가 같아요)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (마스킹테이프 만들기 · 내 마스킹테이프만 '준비 중') */
 
-        const TPM_PHOTO_PX = 96;
         const TPM_PAD = 240, TPM_OUT = 120;                              // 그리는 칸(안쪽 해상도) · 저장되는 그림 크기
-        const TPM_SIZE = { d: [16, 60, 30], i: [16, 60, 30], p: [16, 60, 30] };            // 크기 막대 : [가장 작게, 가장 크게, 처음 값] (그리기 · 사진)
-        const tpmS = { built: false, m: 'd', bg: '#ffc9d9', dw: null, sd: 30, si: 30, sp: 30, dimg: '', img: '', pimg: '', pk: 1, prec: null };
+        const TPM_SIZE = { d: [16, 60, 30], p: [16, 60, 30] };            // 크기 막대 : [가장 작게, 가장 크게, 처음 값] (그리기 · 사진)
+        const tpmS = { built: false, m: 'd', bg: '#ffc9d9', dw: null, sd: 30, sp: 30, dimg: '', pimg: '', pk: 1, prec: null };
         const tpmq = id => document.getElementById(id);
 
         /* 저장해 둔 모양(o) → tape.js 의 tapeSvg 가 읽는 모양 (그림 · 사진 모두 '한 칸 그림'을 이어 붙여요) */
@@ -32,20 +30,15 @@
             el.innerHTML = `
               <div class="smk-bar"><span class="smk-x win-x"></span><b>🎀 마스킹테이프 만들기</b><button class="smk-x win-x" type="button" onclick="closeTapeMaker()" aria-label="닫기">✕</button></div>
               <div class="smk-wrap">
-                <input type="file" id="tpmFile" accept="image/*" hidden onchange="tpmPickFile(this)">
                 <section class="smk-step">
                   <div class="tpm-top"><div class="tpm-stage"><span class="tpm-tape" id="tpmTape"></span></div>
                   <label class="smk-zoom tpm-zoom">🔍 <small>크기</small> <input type="range" id="tpmSize" oninput="tpmSetSize(+this.value)"></label>
                   </div>
-                  <div class="smk-chips" id="tpmTabs"><button type="button" data-m="d" onclick="tpmSetMode('d')">✏️ 그리기</button><button type="button" data-m="i" onclick="tpmSetMode('i')">🖼️ 내 사진으로</button><button type="button" data-m="p" onclick="tpmSetMode('p')">🧵 무늬로</button></div>
+                  <div class="smk-chips" id="tpmTabs"><button type="button" data-m="d" onclick="tpmSetMode('d')">✏️ 그리기</button><button type="button" data-m="p" onclick="tpmSetMode('p')">🧵 무늬로</button></div>
                   <div id="tpmPatOpts" class="smk-step" hidden><div id="tpmMk"></div></div>
                   <div id="tpmDrawOpts" class="smk-step">
                     <p class="tpm-lead">✏️ 네모 한 칸에 그려 보세요 · 위 테이프에 쭉 이어져요</p>
                     <div id="tpmDw"></div>
-                  </div>
-                  <div id="tpmPhotoOpts" class="smk-step" hidden>
-                    <button type="button" class="smk-go smk-sub" onclick="tpmq('tpmFile').click()">🖼️ 사진 고르기</button>
-                    <p class="smk-hint">사진 가운데를 네모로 잘라서 테이프에 쭉 이어 붙여요</p>
                   </div>
                   <button type="button" class="smk-go" onclick="tpmFinish(true,this)">📌 다이어리에 붙이기</button>
                   <button type="button" class="smk-go smk-sub" onclick="tpmFinish(false,this)">🗄️ 서랍에 넣기</button>
@@ -56,29 +49,29 @@
         }
         function tpmCur() {                                            // 지금 만들고 있는 테이프 (저장 모양)
             const o = { id: Date.now().toString(36), m: tpmS.m, bg: tpmS.bg };
-            if (tpmS.m === 'i') { o.s = tpmS.si; o.img = tpmS.img; } else if (tpmS.m === 'p') { o.s = tpmS.sp; o.img = tpmS.pimg; o.bg = (tpmS.prec || {}).bg || tpmS.bg; if (tpmS.pk > 1) o.w = Math.round(o.s * tpmS.pk * 100) / 100; } else { o.s = tpmS.sd; o.img = tpmS.dimg; }
+            if (tpmS.m === 'p') { o.s = tpmS.sp; o.img = tpmS.pimg; o.bg = (tpmS.prec || {}).bg || tpmS.bg; if (tpmS.pk > 1) o.w = Math.round(o.s * tpmS.pk * 100) / 100; } else { o.s = tpmS.sd; o.img = tpmS.dimg; }
             return o;
         }
         function tpmDraw() {
             const t = tpmq('tpmTape'); if (!t) return;
-            t.style.backgroundImage = (tpmS.m === 'i' && !tpmS.img) || (tpmS.m === 'p' && !tpmS.pimg) ? 'none' : `url("${tpmUrl(tpmCur())}")`;
+            t.style.backgroundImage = tpmS.m === 'p' && !tpmS.pimg ? 'none' : `url("${tpmUrl(tpmCur())}")`;
             document.querySelectorAll('#tpmTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === tpmS.m));
-            tpmq('tpmDrawOpts').hidden = tpmS.m !== 'd'; tpmq('tpmPhotoOpts').hidden = tpmS.m !== 'i'; tpmq('tpmPatOpts').hidden = tpmS.m !== 'p';
+            tpmq('tpmDrawOpts').hidden = tpmS.m !== 'd'; tpmq('tpmPatOpts').hidden = tpmS.m !== 'p';
             const z = tpmq('tpmSize'), r = TPM_SIZE[tpmS.m];
-            z.min = r[0]; z.max = r[1]; z.step = 1; z.value = tpmS.m === 'i' ? tpmS.si : tpmS.m === 'p' ? tpmS.sp : tpmS.sd;
+            z.min = r[0]; z.max = r[1]; z.step = 1; z.value = tpmS.m === 'p' ? tpmS.sp : tpmS.sd;
         }
-        function tpmSetMode(m) { tpmS.m = m; tpmDraw(); if (m === 'i' && !tpmS.img) tpmq('tpmFile').click(); if (m === 'p') tpmPat(); }
+        function tpmSetMode(m) { tpmS.m = m; tpmDraw(); if (m === 'p') tpmPat(); }
         /* 🧵 무늬로 (js/maker.js · 상품공방 마스킹테이프와 같은 칸) : 레시피 → 이어지는 한 칸 (무늬 칸 크기의 배수) → 그림
            글씨 : 한 칸 가운데에 (진짜 마테처럼 글씨가 되풀이돼요) · 글씨가 길면 칸이 옆으로 길어져요 (무늬 칸 크기의 배수라 이음매가 안 보여요 · pk = 가로 ÷ 세로) */
         function tpmPat() {
             const host = tpmq('tpmMk'); if (!host || !window.MK) return;
-            if (!host.firstChild) MK.form(host, 'tape', tpmS.prec || { bg: '#ffc9d9', L: [{ p: 'dot', c: '#ffffff', s: 20 }] }, r => { tpmS.prec = r; tpmPatPaint(); }, { only: ['bg', 'L', 'im', 'text', 'tc'], imgPx: 200 });
+            if (!host.firstChild) MK.form(host, 'tape', tpmS.prec || { bg: '#ffc9d9', L: [{ p: 'dot', c: '#ffffff', s: 20 }] }, r => { tpmS.prec = r; tpmPatPaint(); }, { only: ['bg', 'L', 'text', 'tc'] });
         }
         let tpmPatT = 0;
         function tpmPatPaint() {
             clearTimeout(tpmPatT); tpmPatT = setTimeout(async () => {
                 const r = tpmS.prec; if (!r) return;
-                const s0 = r.L.length ? r.L[0].s : r.im ? r.im.s + r.im.g : 40, C = s0 * Math.max(1, Math.round(60 / s0));
+                const s0 = r.L.length ? r.L[0].s : 40, C = s0 * Math.max(1, Math.round(60 / s0));
                 const t = String(r.text || '').trim(), fs = TPM_OUT * .42, cv = document.createElement('canvas'), x = cv.getContext('2d');
                 x.font = `700 ${fs}px sans-serif`;
                 const k = t ? Math.min(12, Math.max(1, Math.ceil((x.measureText(t).width + fs * 1.6) / TPM_OUT * C / s0) * s0 / C)) : 1, W = Math.round(TPM_OUT * k);
@@ -91,7 +84,7 @@
                 tpmDraw();
             }, 60);
         }
-        function tpmSetSize(v) { if (tpmS.m === 'i') tpmS.si = v; else if (tpmS.m === 'p') tpmS.sp = v; else tpmS.sd = v; tpmDraw(); }
+        function tpmSetSize(v) { if (tpmS.m === 'p') tpmS.sp = v; else tpmS.sd = v; tpmDraw(); }
 
         /* ---------- ✏️ 그리기 (MK.draw 판) ---------- */
         function tpmExport() {                                         // 그린 것 → 작은 투명 그림 (cvSmall · 비었으면 '')
@@ -101,26 +94,9 @@
             tpmDraw();
         }
 
-        /* ---------- 사진 ---------- */
-        function tpmPickFile(inp) {
-            const f = inp.files && inp.files[0]; inp.value = '';
-            if (!f || !/^image\//.test(f.type)) return;
-            const im = new Image();
-            im.onload = () => {
-                const c = document.createElement('canvas'), n = TPM_PHOTO_PX, k = Math.max(n / im.width, n / im.height);
-                c.width = c.height = n;
-                c.getContext('2d').drawImage(im, (n - im.width * k) / 2, (n - im.height * k) / 2, im.width * k, im.height * k);
-                URL.revokeObjectURL(im.src);
-                tpmS.img = c.toDataURL('image/jpeg', .82); tpmS.m = 'i'; tpmDraw();
-            };
-            im.onerror = () => showMsg('사진을 열지 못했어요. 다른 사진을 골라 주세요.');
-            im.src = URL.createObjectURL(f);
-        }
-
         /* ---------- 완성 ---------- */
         function tpmFinish(stick, btn) { return smkRun(btn, stick ? '📌 붙이는 중…' : '🧺 넣는 중…', () => tpmDoFinish(stick)); }
         async function tpmDoFinish(stick) {
-            if (tpmS.m === 'i' && !tpmS.img) { showMsg('🖼️ 사진을 먼저 골라 주세요.'); return; }
             if (tpmS.m === 'p' && !tpmS.pimg) { showMsg('🧵 무늬를 먼저 골라 주세요.'); return; }
             if (tpmS.m === 'd') { tpmExport(); if (!tpmS.dimg) { showMsg('✏️ 먼저 네모 칸에 그려 주세요.'); return; } }
             const o = tpmCur(), u = tpmUrl(o);                                // 🎒 만든 테이프 = 🧺 바구니에 한 롤 (붙인 길이만큼 줄어요 · js/own.js)
@@ -135,7 +111,6 @@
 
         function openTapeMaker() {
             tpmBuild();
-            if (!tpmS.img && tpmS.m === 'i') tpmS.m = 'd';
             tpmDraw();
             tpmq('tpmRoom').classList.add('show'); tpmq('tpmRoom').querySelector('.smk-wrap').scrollTop = 0;
             document.body.classList.add('fc-lock');

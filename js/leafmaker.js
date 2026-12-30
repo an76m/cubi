@@ -1,7 +1,6 @@
 /* 말랑달콤 다이어리 - js/leafmaker.js
    📃 속지 만들기 (✂️ 스티커만들기 → 📃 속지 만들기)
-   - 🖼️ 사진 불러오기 : 사진을 페이지 비율로 맞춰 깔아요 (손가락으로 옮기기 · 확대 · 연하게 해서 글씨가 잘 보이게)
-   - ✏️ 직접 그리기 : 종이 위에 펜으로 그려요 (사진 위에 그려도 돼요)
+   - ✏️ 직접 그리기 : 종이 위에 펜으로 그려요
    - 🧵 종이 꾸미기 : js/maker.js 종이 칸 (상품공방 속지 · 떡메 · 메모지와 같은 칸 · 도련 11-05) = 종이 색 · 줄(무지 · 줄 · 모눈 · 도트) · 줄 색 · 간격 · 위 여백 · 무늬 두 겹 · 테두리 · 모서리 · 머리글
    📝 메모지 만들기 (도련 11-05) : 같은 창을 메모지 모양으로 (lm.for = 'memo' · 440 × 300) → 🧺 바구니에 한 묶음
    - 🎒 만든 속지 한 장 · 떡메 한 묶음은 🧺 바구니로 (10-25 · js/own.js) : 📃 오늘 페이지에 끼우기 · 📌 떡메 묶음으로 꺼내기 = 바구니에 넣고 바로 써요 · 🗄️ 서랍에 넣기
@@ -15,7 +14,7 @@
         const LM_SIZES = [['3', '가늘게'], ['7', '보통'], ['16', '굵게']];
         const LM_GLUES = [['', '다이어리 색'], ['#ffb3c6', '분홍'], ['#ffcf9e', '살구'], ['#ffe98a', '노랑'], ['#b9ebcf', '민트'], ['#b7dcff', '하늘'], ['#d6c6ff', '보라'], ['#d9bf94', '크라프트']];
         const LM_DEF = { leaf: { g: 'plain', lc: '#f6d5df', gap: 56 }, tk: { bg: '#fff6cf', g: 'line', lc: '#f1d58a', gap: 36, top: 30 }, memo: { bg: '#fff59a', g: 'line', lc: '#e8d27a', gap: 34, top: 20, rad: 6 } };   // 처음 종이 (속지 = 지금 다이어리 속지 색)
-        const lm = { built: false, for: 'leaf', two: false, glue: '', tab: 'photo', w: 0, h: 0, mm: null, img: null, zoom: 1, ox: 0, oy: 0, wash: 0, mk: null, mkImg: null,
+        const lm = { built: false, for: 'leaf', two: false, glue: '', tab: 'draw', w: 0, h: 0, mm: null, mk: null, mkImg: null,
             pen: LM_PENS[0], size: 7, erase: false, ink: null, undo: [], drag: null };
         const lmq = id => document.getElementById(id);
 
@@ -29,9 +28,6 @@
             const pens = lmq('lmPens');
             pens.innerHTML = LM_PENS.map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${c === lm.pen ? 'on' : ''}" aria-label="펜 색"></button>`).join('') + '<button type="button" data-c="erase" class="lm-eraser" aria-label="지우개">🧽</button>';
             pens.onclick = e => { const t = e.target.closest('button'); if (!t) return; pens.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); lm.erase = t.dataset.c === 'erase'; if (!lm.erase) lm.pen = t.dataset.c; };
-            lmq('lmZoom').oninput = e => { lm.zoom = +e.target.value; lmClamp(); lmDraw(); };
-            lmq('lmWash').oninput = e => { lm.wash = +e.target.value; lmDraw(); };
-            lmq('lmFile').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) lmPhoto(f); };
             const sd = document.createElement('div'); sd.id = 'lmSide'; sd.className = 'stk-tabs lm-tabs lm-side';   // 📃 한 쪽 디자인 (양쪽에 같이도) · 📖 양쪽 디자인 (왼쪽 · 오른쪽 따로 · 도련 11-16)
             sd.innerHTML = '<button type="button" class="stk-tab" data-two="">📄 한 페이지 디자인</button><button type="button" class="stk-tab" data-two="1">📖 양쪽 디자인</button>';
             sd.onclick = e => { const b = e.target.closest('button'); if (!b || !!b.dataset.two === lm.two) return; lm.two = !!b.dataset.two; lmOpen('leaf', true); };
@@ -63,41 +59,28 @@
             [lm.w, lm.h] = MK.drawWH(T ? 'tk' : M ? 'memo' : 'leaf', lm.mm, lm.two);
             const cv = lmq('lmCv'); cv.width = lm.w; cv.height = lm.h;
             lm.ink = document.createElement('canvas'); lm.ink.width = lm.w; lm.ink.height = lm.h;
-            lm.img = null; lm.zoom = 1; lm.ox = lm.oy = 0; lm.wash = 0; lm.undo = [];
-            lmq('lmZoom').value = 1; lmq('lmWash').value = 0;
+            lm.undo = [];
             lmq('lmBox').style.aspectRatio = `${lm.w} / ${lm.h}`; lmq('lmBox').style.setProperty('--lm-r', (lm.w / lm.h).toFixed(3));
             lm.mk = Object.assign({ bg: lmPageColor() }, LM_DEF[kind]); lm.mkImg = null;
             if (window.MK) MK.form(lmq('lmMk'), 'paper', lm.mk, r => { lm.mk = r; lmMkPaint(); }, { only: ['bg', 'g', 'lc', 'gap', 'top', 'L', 'bd', 'bw', 'bc', 'rad', 'head'] });
-            lmTab(again ? lm.tab : 'photo'); lmDraw();
+            lmTab(again ? lm.tab : 'draw'); lmDraw();
             if (!again) openModal('leafMakeModal');
         }
         function lmTab(t) {
             lm.tab = t;
             document.querySelectorAll('#lmTabs .stk-tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-            lmq('lmPhotoBox').hidden = t !== 'photo'; lmq('lmDrawBox').hidden = t !== 'draw'; lmq('lmMkBox').hidden = t !== 'paper';
-            lmq('lmPhotoTools').hidden = t !== 'photo' || !lm.img;
+            lmq('lmDrawBox').hidden = t !== 'draw'; lmq('lmMkBox').hidden = t !== 'paper';
             lmq('lmBox').classList.toggle('drawing', t === 'draw');
         }
-        function lmPhoto(file) {
-            const u = URL.createObjectURL(file), im = new Image();
-            im.onload = () => { lm.img = im; lm.zoom = 1; lm.ox = lm.oy = 0; lmq('lmZoom').value = 1; if (!lm.wash) { lm.wash = .25; lmq('lmWash').value = .25; } lmTab('photo'); lmDraw(); };
-            im.onerror = () => { URL.revokeObjectURL(u); showMsg('⚠ 사진을 열지 못했어요.'); };
-            im.src = u;
-        }
-        /* 사진은 페이지를 꽉 채워요 (cover) · 확대한 만큼 손가락으로 옮길 수 있어요 */
-        const lmCover = () => { const im = lm.img, k = Math.max(lm.w / im.width, lm.h / im.height) * lm.zoom; return { k, w: im.width * k, h: im.height * k }; };
-        function lmClamp() { if (!lm.img) return; const c = lmCover(), mx = (c.w - lm.w) / 2, my = (c.h - lm.h) / 2; lm.ox = Math.max(-mx, Math.min(mx, lm.ox)); lm.oy = Math.max(-my, Math.min(my, lm.oy)); }
         function lmPageColor() { const v = getComputedStyle(document.documentElement).getPropertyValue('--dy-page').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : '#ffffff'; }   // 처음 종이 색 = 펼친 다이어리 속지 색
         /* 🧵 종이 (js/maker.js) → 그림 한 장 (바뀔 때만 다시) */
         let lmMkT = 0;
         function lmMkPaint() { clearTimeout(lmMkT); lmMkT = setTimeout(() => { const i = new Image(); i.onload = () => { lm.mkImg = i; lmDraw(); }; i.src = MK.url(MK.paperSvg(lm.mk, lm.w, lm.h)); }, 40); }
-        /* 종이(🧵 줄 · 무늬 · 테두리) → 사진 → 연하게(하얀 막) → 그림 */
+        /* 종이(🧵 줄 · 무늬 · 테두리) → 그림 */
         function lmCompose(x) {
             const W = lm.w, H = lm.h;
             x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
             if (lm.mkImg) x.drawImage(lm.mkImg, 0, 0, W, H); else { x.fillStyle = (lm.mk || {}).bg || '#ffffff'; x.fillRect(0, 0, W, H); }
-            if (lm.img) { const c = lmCover(); x.drawImage(lm.img, (W - c.w) / 2 + lm.ox, (H - c.h) / 2 + lm.oy, c.w, c.h); }
-            if (lm.img && lm.wash) { x.fillStyle = `rgba(255,255,255,${lm.wash})`; x.fillRect(0, 0, W, H); }
             x.drawImage(lm.ink, 0, 0);
         }
         function lmDraw() { const cv = lmq('lmCv'); if (cv) lmCompose(cv.getContext('2d')); }
@@ -109,7 +92,6 @@
             if (lm.drag) return;
             const [x, y, s] = lmPt(e);
             try { e.target.setPointerCapture(e.pointerId); } catch (er) {}
-            if (lm.tab === 'photo') { if (lm.img) lm.drag = { id: e.pointerId, x, y, ox: lm.ox, oy: lm.oy }; return; }
             lm.undo.push(lm.ink.getContext('2d').getImageData(0, 0, lm.w, lm.h)); if (lm.undo.length > 15) lm.undo.shift();
             lm.drag = { id: e.pointerId, x, y, s };
             lmLine(x, y, x + .01, y);
@@ -118,7 +100,6 @@
             const d = lm.drag; if (!d || d.id !== e.pointerId) return;
             e.preventDefault();
             const [x, y] = lmPt(e);
-            if (lm.tab === 'photo') { lm.ox = d.ox + x - d.x; lm.oy = d.oy + y - d.y; lmClamp(); lmDraw(); return; }
             if (Math.abs(x - d.x) + Math.abs(y - d.y) < .5) return;
             lmLine(d.x, d.y, x, y); d.x = x; d.y = y;
         }

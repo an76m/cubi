@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/nodefx.js
    🧩 내 부품 엔진 (도련 12-27 '시안 말고 앱에 넣어줘' · 시안 63번 그대로) : 노드 = 진짜 GLSL 의 값 · 계산 · 함수 → 셰이더 → 그림
    - 만드는 화면 = js/nodemake.js (누를 때만 읽어요) · 여기 = 셈하기 · 그리기 · 저장 (🎨 그림판 · 📔 다이어리 스티커가 같이 써요)
-   - 부품 하나 nd = { id, n 이름, e 그림글자, P 노드 { ns, ls, lo, pn }, kd 어디서 만들었나 (없음 부품 · flt 필터 · shp 모양), F 쓴 내 함수들 [{ id, nm, P }], im { 그림 이름표: 그림 주소 } } · 쌓은 차례 한 칸 = { t: 'my', on, v 밖에 꺼낸 값, at 줄, nd } → 부품을 버려도 필터 · 스티커는 그대로예요
+   - 부품 하나 nd = { id, n 이름, e 그림글자, P 노드 { ns, ls, lo, pn }, kd 어디서 만들었나 (없음 부품 · flt 필터 · shp 모양), F 쓴 내 함수들 [{ id, nm, P }] } · 쌓은 차례 한 칸 = { t: 'my', on, v 밖에 꺼낸 값, at 줄, nd } → 부품을 버려도 필터 · 스티커는 그대로예요
    - 필터에서 = 한 장 받아 한 장 내요 (js/stackmo.js single · 여러 번 나눠 그리기) · 부품 좌표 uv = 그림 가운데가 (0.5, 0.5) · 그림의 긴 쪽 = 0.6 (js/stackfx.js 칸 s 와 같은 자)
    - 시간 = 0 → 2초 되풀이 · 🛡 받은 부품은 clean 으로 (아는 노드 · 이어지는 칸 · 숫자만 · 셰이더 글은 여기 적힌 식만)
    노드 값 종류 : n float · p vec2 · v vec3 · c vec4 · b bool · s sampler2D(그림) · G 숫자면 다 (넣은 것 가운데 가장 큰 종류가 답)
@@ -37,7 +37,7 @@ grp('geo', '길이 · 방향', {
 grp('ctl', '비교 · 조건 · 되풀이', {
   lt: cmp('작다', '<'), gt: cmp('크다', '>'), le: cmp('작거나 같다', '<='), ge: cmp('크거나 같다', '>='), eq: cmp('같다', '=='), ne: cmp('다르다', '!='), and: cmp('그리고', '&&', 'b'), or: cmp('또는', '||', 'b'), not: ['아니다', '!', 'b', [q9('a', '조건', 'b')], '(!$a)'], tof: ['조건 → 0 · 1', 'float', 'n', [q9('a', '조건', 'b')], 'float($a)'],
   sel: ['조건이 맞으면', '? :', 'G', [q9('q', '조건', 'b'), q9('a', '맞으면', 'G'), q9('b', '아니면', 'G')], '($q?$a:$b)', { main: 'a' }], loop: ['되풀이', 'for', 'G', [n('n', '횟수', 8, 1, 64), lit9('z', '처음 값', 0, -1, 1), q9('a', '매번', 'G'), ['q', '그만둘 때', 'b', null, null, null, 1]], '', { main: 'a' }], i: ['몇 번째', 'i', 'n', [], 'i'], acc: ['지금까지', 's', 'G', [], ''] });
-grp('pic', '그림', { img: ['그림', 'img', 's', [], ''], under: ['아래 층', 'under', 's', [], ''], pic: ['내 그림', 'pic', 's', [], ''], txt: ['글자', 'txt', 's', [], ''], dist: ['둘레 거리', 'dist', 's', [], ''], texture: ['그림에서 색 꺼내기', 'texture', 'c', [q9('g', '그림', 's'), q9('u', '좌표', 'p')], 'T$g($u)', { main: 'u', df: { g: 'img', u: 'uv' } }], buffer: ['먼저 그려 두기', 'buffer', 's', [q9('c', '색', 'c')], ''] });
+grp('pic', '그림', { img: ['그림', 'img', 's', [], ''], under: ['아래 층', 'under', 's', [], ''], txt: ['글자', 'txt', 's', [], ''], dist: ['둘레 거리', 'dist', 's', [], ''], texture: ['그림에서 색 꺼내기', 'texture', 'c', [q9('g', '그림', 's'), q9('u', '좌표', 'p')], 'T$g($u)', { main: 'u', df: { g: 'img', u: 'uv' } }], buffer: ['먼저 그려 두기', 'buffer', 's', [q9('c', '색', 'c')], ''] });
 grp('end', '화면', { ret: ['결과', 'return', 'G', [q9('c', '결과', 'G')], '$c'], out: ['화면', 'fragColor', 'c', [q9('c', '색', 'c')], '$c'], shp: ['모양', 'shape', 'c', [q9('c', '둘레까지 거리', 'n')], 'shp9($c)'] });
 /* 함수 속의 넣는 칸 : 밖에 남긴 줄이 들어오는 곳. v = { k 어느 줄, t 종류, f 좌표와 상관없는 값인가 (미리보기용) } */
 D.arg = { g: 'var', nm: '넣는 칸', en: 'arg', out: 'G', in: [], x: '' };
@@ -105,7 +105,7 @@ vec4 gd(vec4 c,vec2 v){vec2 w=max(fwidth(v),vec2(1e-4)),g=abs(fract(v*4.+.5)-.5)
 vec4 sh(vec2 v){v=v*2.-1.;vec2 q=1.-abs(v);if(min(q.x,q.y)<0.)return vec4(0);if(K==-4)return vec4(.80,.90,1.,1.)*.85;vec4 o=gd(vec4(.16,.45,.8,0),v);o.a=min(1.,o.a*1.5)*.85;o.rgb*=o.a;return o;}
 `;
 /* 그림 카드가 가리키는 그림 : 화면이 { key(노드) 이름표, cv(이름표) 캔버스 } 를 알려 줌 */
-const isPic = t => t === 'under' || t === 'pic' || t === 'txt', src = { key: m => m.t, cv: () => null };
+const isPic = t => t === 'under' || t === 'txt', src = { key: m => m.t, cv: () => null };
 /* 부품 하나 → 셰이더 함수들 · ctx = {s 글, v 값 읽는 법, ps 먼저 그릴 그림} */
 function comp(ctx, P, pre, img) {
   const F = new Map(), lit = f => { if (ctx.lit) return ctx.lit(f()); const i = ctx.v.length; ctx.v.push(f); return `N[${i >> 2}].${'xyzw'[i & 3]}`; }, vk = new Map();
@@ -197,24 +197,18 @@ return { D, GR, INL, TY, takes, loose, loopOf, isPic, src, reg, uses, reach, out
 
 /* ───── 그림 카드 : 그림 (고른 파일) · 글자 · 아래 층 ───── */
 const { D, MY } = NX, cp = o => JSON.parse(JSON.stringify(o)), hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); };
-const Z = 1024, PICS = new Map(), WAIT = new Map(), mk = f => { const c = document.createElement('canvas'); c.width = c.height = Z; f(c.getContext('2d'), Z); return c; };
+const Z = 1024, PICS = new Map(), mk = f => { const c = document.createElement('canvas'); c.width = c.height = Z; f(c.getContext('2d'), Z); return c; };
 const FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif', TX = n => 'txt:' + (n.v.s == null ? '안녕' : n.v.s);
 function txt(k) { if (!PICS.has(k)) PICS.set(k, mk((x, z) => { const s = k.slice(4), f = q => `800 ${q}px ${FONT}`; let q = 420; x.font = f(q); q = Math.min(q, q * z * .84 / Math.max(1, x.measureText(s).width)); x.font = f(q); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ff5f93'; x.fillText(s, z / 2, z / 2); })); return PICS.get(k); }
-/* 아직 안 고른 그림 = 꽃 */
-function pic0() { if (!PICS.has('pic0')) PICS.set('pic0', mk((x, z) => { x.translate(z / 2, z / 2); for (let i = 0; i < 5; i++) { x.save(); x.rotate(i * Math.PI * .4); x.fillStyle = '#ffc2d6'; x.strokeStyle = '#e88aa9'; x.lineWidth = 14; x.beginPath(); x.ellipse(0, -230, 130, 175, 0, 0, 7); x.fill(); x.stroke(); x.restore(); } x.fillStyle = '#ffe08a'; x.beginPath(); x.arc(0, 0, 115, 0, 7); x.fill(); x.strokeStyle = '#e5b84a'; x.stroke(); })); return PICS.get('pic0'); }
-NX.src.key = n => n.t === 'under' ? 'under' : n.t === 'txt' ? TX(n) : PICS.has(n.v.k) ? n.v.k : 'pic0';
-NX.src.cv = k => k === 'pic0' ? pic0() : k.startsWith('txt:') ? txt(k) : PICS.get(k) || null;
-/* 고른 그림 = 주소 (webp · 가장 긴 쪽 512) 를 부품 안에 담아요 · 이름표 = 주소 지문 (같은 그림은 한 번만) */
-const IMS = new Map(), RU = /^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/, UMAX = 400000;
-function load(k, u) { if (PICS.has(k)) return null; if (!WAIT.has(k)) WAIT.set(k, new Promise(ok => { const i = new Image(); i.onload = () => { PICS.set(k, mk((x, z) => { const s = z / Math.max(i.naturalWidth, i.naturalHeight, 1), w = i.naturalWidth * s, h = i.naturalHeight * s; x.drawImage(i, (z - w) / 2, (z - h) / 2, w, h); })); WAIT.delete(k); ok(true); }; i.onerror = () => { WAIT.delete(k); ok(false); }; i.src = u; })); return WAIT.get(k); }
-async function pick(file) { const b = await createImageBitmap(file), s = Math.min(1, 512 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * s)); c.height = Math.max(1, Math.round(b.height * s)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); let u = c.toDataURL('image/webp', .85); if (u.length > UMAX) u = c.toDataURL('image/webp', .5); if (!RU.test(u) || u.length > UMAX) throw new Error('그림'); const k = 'p' + hash(u); await load(k, u); return { k, u }; }
+NX.src.key = n => n.t === 'under' ? 'under' : TX(n);
+NX.src.cv = k => k.startsWith('txt:') ? txt(k) : PICS.get(k) || null;
 /* ───── 🛡 받은 부품 확인 ───── */
 const OK = new WeakSet(), ID = /^[a-z0-9]{1,20}$/i, NM = /^[A-Za-z_][A-Za-z0-9_]{0,15}$/, HX = /^#[0-9a-f]{6}$/i, NMAX = 120, fin = (v, d) => { v = +v; return isFinite(v) ? Math.max(-1e6, Math.min(1e6, v)) : d; }, str = (s, n) => String(s == null ? '' : s).slice(0, n);
 /* 노드 한 판 → 새로 적은 것 (모르는 것이 있으면 null) · end = 끝 카드 (out 부품 · ret 함수) */
 function cleanP(P, end, has) {
   if (!P || !Array.isArray(P.ns) || !Array.isArray(P.ls) || !P.ns.length || P.ns.length > NMAX || P.ls.length > NMAX * 4) return null; const o = { ns: [], ls: [], lo: [], pn: [], set: 1 }, M = new Map();
   for (const m of P.ns) { const id = Math.round(+(m && m.id)), t = m && m.t; if (!(id > 0 && id < 1e6) || M.has(id) || typeof t !== 'string') return null; const my = /^my([a-z0-9]{1,20})$/i.exec(t); if (my ? !has(my[1]) : !Object.prototype.hasOwnProperty.call(D, t) || D[t].my) return null; if (D[t].g === 'end' && t !== end) return null;
-    const v = m.v || {}, w = { id, t, v: {} }; if (t === 'num') { w.v.val = fin(v.val, 0); w.lo = fin(m.lo, 0); w.hi = fin(m.hi, w.lo + 1); if (w.hi <= w.lo) w.hi = w.lo + 1; } else if (t === 'tint') w.v.c = HX.test(v.c) ? v.c : '#ff5f93'; else if (t === 'txt') { if (v.s != null) w.v.s = str(v.s, 12); } else if (t === 'pic') { if (ID.test(v.k || '')) w.v.k = v.k; } else if (t === 'arg') { if (!'npvc'.includes(v.t) || !(+v.k > 0)) return null; w.v = { k: Math.round(+v.k), t: v.t, f: !!v.f }; }
+    const v = m.v || {}, w = { id, t, v: {} }; if (t === 'num') { w.v.val = fin(v.val, 0); w.lo = fin(m.lo, 0); w.hi = fin(m.hi, w.lo + 1); if (w.hi <= w.lo) w.hi = w.lo + 1; } else if (t === 'tint') w.v.c = HX.test(v.c) ? v.c : '#ff5f93'; else if (t === 'txt') { if (v.s != null) w.v.s = str(v.s, 12); } else if (t === 'arg') { if (!'npvc'.includes(v.t) || !(+v.k > 0)) return null; w.v = { k: Math.round(+v.k), t: v.t, f: !!v.f }; }
     else D[t].in.forEach(q => { if (q[3] != null && v[q[0]] != null) w.v[q[0]] = fin(v[q[0]], q[3]); }); M.set(id, w); o.ns.push(w); }
   if (o.ns.filter(m => m.t === end).length !== 1) return null; const S = new Set();
   for (const l of P.ls) { const a = M.get(+(l && l.a)), b = M.get(+(l && l.b)), k = b && b.id + ':' + l.p; if (!a || !b || D[a.t].g === 'end' || S.has(k) || !D[b.t].in.some(q => q[0] === l.p)) return null; S.add(k); o.ls.push(Object.assign({ a: a.id, o: 0, b: b.id, p: String(l.p) }, l.w ? { w: 1 } : {})); }
@@ -238,9 +232,8 @@ function clean(x) {
     const ren = (P, to) => Object.assign({}, P, { ns: P.ns.map(m => { const q = m && typeof m.t === 'string' && /^my([a-z0-9]{1,20})$/i.exec(m.t); return q ? Object.assign({}, m, { t: 'my' + to(q[1]) }) : m; }) }), seen = new Map(), into = i => seen.get(String(i)) || '0';
     for (const f of O) { const q = tag + hash(String(f.id)), P = cleanP(ren(f.P, into), 'ret', i => MY.has(i)); if (!P) return null; NX.reg({ id: q, nm: f.nm, P }); un.push(q); seen.set(String(f.id), q); G.set(q, turns(P, G)); F.push({ id: String(f.id), nm: f.nm, P }); }
     const P = cleanP(ren(x.P, into), KIND[kd][1], i => MY.has(i)); if (!P || [P, ...F.map(f => f.P)].some(Q => Q.ns.some(m => fam(kd) === 'shp' && D[m.t].g === 'pic' || kd !== 'mod' && m.t === 'sdf'))) return null;   // 모양 = 그림 카드는 못 써요 · 앞의 모양 = 부품에서만
-    const back = new Map([...seen].map(q => [q[1], q[0]])), unre = Q => ren(Q, i => back.get(i) || i), im = {};
-    const keys = new Set([P, ...F.map(f => f.P)].flatMap(Q => Q.ns.filter(m => m.t === 'pic' && m.v.k).map(m => m.v.k))); keys.forEach(k => { const u = x.im && x.im[k]; if (typeof u === 'string' && u.length <= UMAX && RU.test(u)) { im[k] = u; IMS.set(k, u); } });
-    const nd = { id, ...(kd ? { kd } : {}), n: str(x.n, 20) || KIND[kd][0], P: unre(P), F: F.map(f => ({ id: f.id, nm: f.nm, P: unre(f.P) })), im }; OK.add(nd); INF.set(nd, { P, bad: (w => w === 'e' ? '🧩 빈칸이 있는 부품이 있어요' : w ? '🧩 종류가 안 맞는 칸이 있어요' : '')(NX.why(P, NX.out9(P).id)) || (turns(P, G) > TURN ? '너무 무거워요 (for 안의 for 를 줄여 주세요)' : ''), tag }); return nd;
+    const back = new Map([...seen].map(q => [q[1], q[0]])), unre = Q => ren(Q, i => back.get(i) || i);
+    const nd = { id, ...(kd ? { kd } : {}), n: str(x.n, 20) || KIND[kd][0], P: unre(P), F: F.map(f => ({ id: f.id, nm: f.nm, P: unre(f.P) })) }; OK.add(nd); INF.set(nd, { P, bad: (w => w === 'e' ? '🧩 빈칸이 있는 부품이 있어요' : w ? '🧩 종류가 안 맞는 칸이 있어요' : '')(NX.why(P, NX.out9(P).id)) || (turns(P, G) > TURN ? '너무 무거워요 (for 안의 for 를 줄여 주세요)' : ''), tag }); return nd;
   } catch (e) { console.warn('🧩 부품', e); return null; } }
 const INF = new WeakMap(), inf = nd => INF.get(clean(nd));
 /* 필터 부품으로 : 밖에 꺼낸 값 = 막대 (이름표 = 노드번호_칸) */
@@ -251,9 +244,7 @@ const has = (P, t) => P.ns.some(m => m.t === t || D[m.t].my && has(MY.get(D[m.t]
 let GB = null; const PC = new Map(), FD = new WeakMap(), BLK = document.createElement('canvas'); BLK.width = BLK.height = 1;
 function run(cv, tr, steps, o) {
   const L = steps.map(s => ({ I: inf(s.nd), s })).filter(q => q.I && !q.I.bad); if (!L.length) return cv; if (!GB) GB = NX.board(); const key = L.map(q => q.I.tag).join(); let C = PC.get(key);
-  L.forEach(({ s }) => { const q = clean(s.nd); Object.keys(q.im).forEach(k => { const w = load(k, q.im[k]); if (w && api.onpic) w.then(api.onpic); }); });
-  const pics = L.map(q => need(q.s.nd)).join();   // 그림이 아직이면 꽃 → 오면 다시 엮어요
-  if (!C || C.pics !== pics) { const A = L.map(q => cp(q.I.P)); C = { pics, A, g: NX.chain(A), dist: A.some(P => has(P, 'dist')) }; PC.set(key, C); if (PC.size > 40) PC.delete(PC.keys().next().value); }
+  if (!C) { const A = L.map(q => cp(q.I.P)); C = { A, g: NX.chain(A), dist: A.some(P => has(P, 'dist')) }; PC.set(key, C); if (PC.size > 40) PC.delete(PC.keys().next().value); }
   L.forEach(({ s }, i) => def(s.nd).ps.forEach(q => { const [n, k] = q[6].split(':'); NX.node(C.A[i], +n).v[k] = s.v && isFinite(s.v[q[0]]) ? +s.v[q[0]] : q[2]; }));
   const b = o.box, sd = Math.max(b.h, b.w || tr[2], 1) / .6, cx = b.x, cy = b.y - b.h / 2, U = r => [(r[0] - cx) / sd + .5, .5 - (r[1] + r[3] - cy) / sd, sd / r[2], sd / r[3]]; let d = null;
   if (C.dist) { const f = FD.get(cv); if (f && o.same) d = f; else { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').drawImage(cv, ((tr[0] - cx) / sd + .5) * 300, ((tr[1] - cy) / sd + .5) * 300, tr[2] / sd * 300, tr[3] / sd * 300); d = NX.field(c); FD.set(cv, d); } }
@@ -268,25 +259,22 @@ function glsl(v, pre, u, base) { const q = clean(v && v.nd), I = q && INF.get(q)
 /* 무늬 · 부품 → 누르기 · 상자용 거리 판 (넓게 · 성기게) : H 판의 반쪽 · base 앞 모양을 잰 z × z */
 function wide(v, H, z, base) { const q = clean(v && v.nd), I = q && INF.get(q); if (!I || I.bad) return null; if (!GB || GB.sheet() && GB.lost()) GB = NX.board(); const ck = 'w' + I.tag; let C = PC.get(ck); if (!C) { const A = cp(I.P); C = { A, g: NX.onGrid(NX.dist9(A)) }; PC.set(ck, C); if (PC.size > 40) PC.delete(PC.keys().next().value); } if (!C.g) return null;
   def(q).ps.forEach(p => { const [n, k] = p[6].split(':'); NX.node(C.A, +n).v[k] = isFinite(v[p[0]]) && v[p[0]] != null ? +v[p[0]] : p[2]; }); return GB.dist(C.g, (+v._t || 0) % 2, z, { H, base }); }
-const need = nd => Object.keys(clean(nd).im).filter(k => PICS.has(k)).length;
-/* 그림이 다 올 때까지 (다이어리 스티커 · 저장하기 전) */
-const ready = st => Promise.all((st && Array.isArray(st.L) ? st.L : []).filter(s => s && s.t === 'my').flatMap(s => { const q = clean(s.nd); return q ? Object.keys(q.im).map(k => load(k, q.im[k])) : []; }));
 /* 만들기 창에서 만든 필터인가 = 쌓은 차례가 그 부품 한 칸 → 그 칸 · val = 막대로 바꾼 값을 노드에 넣은 것 */
 const own = st => st && Array.isArray(st.L) && st.L.length === 1 && st.L[0].t === 'my' && st.L[0].nd && st.L[0].nd.kd === 'flt' ? st.L[0] : null, val = s => { const nd = cp(s.nd); def(s.nd).ps.forEach(p => { const [n, k] = p[6].split(':'); if (s.v && isFinite(s.v[p[0]])) NX.node(nd.P, +n).v[k] = +s.v[p[0]]; }); return nd; };
 /* ───── 저장 = 드라이브 도안 폴더 '부품-<id>.json' · '모양-<id>.json' · '함수-<id>.json' (js/coll.js · 브라우저 사본 · 바뀐 것만 받아요) ─────
-   부품 : 원본 = nd · 표 x = { p: 1, nm } · th 작은 그림 / 함수 : 표 x = { g: 1, nm, P } (함수는 작아서 표 한 번에 다 읽어요 = 요청 한 번) · 함수 속 그림은 원본 { nm, im } 에 */
+   부품 : 원본 = nd · 표 x = { p: 1, nm } · th 작은 그림 / 함수 : 표 x = { g: 1, nm, P } (함수는 작아서 표 한 번에 다 읽어요 = 요청 한 번) */
 const coll = pre => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), pre) : null, tryOn = () => { if (window.shopTryOn && shopTryOn()) throw (window.shopTryErr ? shopTryErr() : new Error('try')); };
-const LIB = new Map(), imKeys = Q => Q.ns.filter(m => m.t === 'pic' && m.v.k).map(m => m.v.k), usedIm = nd => { const o = {}; [nd.P, ...nd.F.map(f => f.P)].flatMap(imKeys).forEach(k => { if (IMS.has(k)) o[k] = IMS.get(k); }); return o; }; let libP = null;   // 내 함수 : id → { id, nm, P, c 모음 번호 }
+const LIB = new Map(); let libP = null;   // 내 함수 : id → { id, nm, P, c 모음 번호 }
 const PRE = { '': '부품-', shp: '모양-' };
 const store = {   // 🪄 필터 = 내 필터 모음 그대로 (js/stackfx.js store · '필터-' · 쌓은 차례가 이 부품 한 칸)
   async list(kd = '') { const C = coll(PRE[fam(kd)]); return C ? (await collAll(C)).filter(e => e && e.x && e.x.p).sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; },
   async get(id, kd = '') { let it; if (kd === 'flt') { const f = await StackFx.store.get(id), s = own(f && f.st); it = s && Object.assign({}, val(s), { n: f.nm || s.nd.n }); } else { const C = coll(PRE[fam(kd)]); it = C && await collItem(C, id); } if (!it) return null; await store.fns(); return fresh(Object.assign({}, it, { id, kd: it.kd || kd })); },
-  async save(id, nd, th) { tryOn(); const q = clean(nd); if (!q) throw new Error('ready'); if (q.kd === 'flt') return StackFx.store.save(id || null, { st: { v: 1, L: [{ t: 'my', on: true, v: {}, at: {}, nd: q }] }, nm: q.n }, th); const C = coll(PRE[fam(q.kd || '')]); if (!C) throw new Error('ready'); const it = { n: q.n, P: q.P, F: q.F, im: q.im, ...(q.kd ? { kd: q.kd } : {}) }, x = { p: 1, nm: q.n }; if (id) { await collSet(C, id, it, th, x); return id; } return collAdd(C, it, th, x); },
+  async save(id, nd, th) { tryOn(); const q = clean(nd); if (!q) throw new Error('ready'); if (q.kd === 'flt') return StackFx.store.save(id || null, { st: { v: 1, L: [{ t: 'my', on: true, v: {}, at: {}, nd: q }] }, nm: q.n }, th); const C = coll(PRE[fam(q.kd || '')]); if (!C) throw new Error('ready'); const it = { n: q.n, P: q.P, F: q.F, ...(q.kd ? { kd: q.kd } : {}) }, x = { p: 1, nm: q.n }; if (id) { await collSet(C, id, it, th, x); return id; } return collAdd(C, it, th, x); },
   async drop(id, kd = '') { tryOn(); const C = coll(PRE[fam(kd)]); if (C) await collRemove(C, id); },
   /* 내 함수 모두 (접속마다 한 번) */
   fns() { return libP || (libP = (async () => { const C = coll('함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, kd: kdOf(e.x.kd), c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
-    for (const f of [...LIB.values()]) if (f.c && imKeys(f.P).some(k => !IMS.has(k))) { const it = await collItem(C, f.c); await Promise.all(Object.entries(it && it.im || {}).map(([k, u]) => ID.test(k) && RU.test(u) && u.length <= UMAX ? (IMS.set(k, u), load(k, u)) : 0)); } return LIB; })().catch(e => { libP = null; throw e; })); },
-  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm, im: usedIm({ P: f.P, F: [] }) }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); },
+return LIB; })().catch(e => { libP = null; throw e; })); },
+  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); },
   /* 내 함수 버리기 = 바로 영구 삭제 (만든 것에는 통째로 담겨 있어서 그대로예요) */
   async dropFn(id) { tryOn(); const f = LIB.get(String(id)); if (!f) return; if (f.c) { const C = coll('함수-'); if (!C) throw new Error('ready'); await collRemove(C, f.c); } LIB.delete(f.id); } };
 /* 함수 하나를 내 함수로 (속에서 쓰는 함수가 먼저 있어야 해요) */
@@ -296,6 +284,6 @@ const fix = P => { P.ls = P.ls.filter(l => { const m = NX.node(P, l.b); return m
 /* 이 부품이 쓰는 내 함수들 (속 함수까지) */
 function usedF(P) { const S = new Map(), go = Q => Q.ns.forEach(m => { const i = D[m.t] && D[m.t].my; if (i && MY.has(i) && !S.has(i)) { go(MY.get(i).P); S.set(i, { id: i, nm: MY.get(i).nm, P: cp(MY.get(i).P) }); } }); go(P); return [...S.values()]; }
 /* 저장한 부품 → 함수는 지금 내 함수로 (내 함수에 없으면 = 버린 함수 → 부품에 담긴 것을 그대로 · in = 내 함수 목록에는 안 보이고 따로 저장도 안 해요) */
-function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(Object.assign({ kd: fam(q.kd || ''), in: 1 }, f)); }); const P = fix(cp(q.P)); return clean({ id: q.id, kd: q.kd, n: q.n, P, F: usedF(P), im: Object.assign({}, usedIm({ P, F: usedF(P) }), q.im) }); }
-const api = window.NodeFx = { KIND, fam, has, glsl, wide, shape, own, NX, D, clean, def, moves, tag: nd => { const I = inf(nd); return I ? I.tag : ''; }, uses: (nd, t) => { const I = inf(nd); return !!I && has(I.P, t); }, bad: nd => { const I = inf(nd); return I ? I.bad : '🧩 읽을 수 없는 부품이 있어요'; }, run, ready, pick, PICS, store, LIB, IMS, usedIm, put, fix, usedF, fresh, hash, pinKey, onpic: null };
+function fresh(nd) { const q = clean(nd); if (!q) return null; q.F.forEach(f => { if (!LIB.has(f.id)) put(Object.assign({ kd: fam(q.kd || ''), in: 1 }, f)); }); const P = fix(cp(q.P)); return clean({ id: q.id, kd: q.kd, n: q.n, P, F: usedF(P) }); }
+const api = window.NodeFx = { KIND, fam, has, glsl, wide, shape, own, NX, D, clean, def, moves, tag: nd => { const I = inf(nd); return I ? I.tag : ''; }, uses: (nd, t) => { const I = inf(nd); return !!I && has(I.P, t); }, bad: nd => { const I = inf(nd); return I ? I.bad : '🧩 읽을 수 없는 부품이 있어요'; }, run, PICS, store, LIB, put, fix, usedF, fresh, hash, pinKey };
 })();
