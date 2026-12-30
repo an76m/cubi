@@ -360,6 +360,7 @@
                     t.pageEl.style.display = 'none';
                     document.getElementById('innerPage').style.display = 'flex';
                     isCoverOpen = true; pgmPos = { x: 0, y: 0 };
+                    if (t.hand && window.cvTaught) cvTaught();                    // ◀ 밀어서 여는 법을 알았어요 → 안내는 다시 안 보여요 (js/skins.js)
                     turn = null; refreshLayout(); turn = t;                       // 📖 펼침면이면 두 쪽으로 펼쳐져요 (js/skins.js dyDeco)
                     pgmApply();   // 다이어리를 열면 늘 가운데에서 시작
                     const ip = document.getElementById('innerPage'); rePop(ip, 'ph-in');   // 날짜바가 스르륵 나타나요
@@ -582,7 +583,9 @@
                 start: dir => {
                     if (!isCoverOpen && dir === -1) return null;
                     if (isCoverOpen && window.dyHalf && dyHalf(dir)) return null;   // 📱 펼침면 : 같은 날 왼쪽 ↔ 오른쪽 쪽 (js/skins.js)
-                    return beginCurl(!isCoverOpen, dir) ? curlCtx() : null;
+                    const cov = !isCoverOpen; if (!beginCurl(cov, dir)) return null;
+                    if (cov) turn.hand = 1;                                       // ◀ 손으로 표지를 넘기는 중 (cvTaught)
+                    return curlCtx();
                 }
             });                                                                  // 겉표지는 톡으로 안 열려요 · 밀어서만 (도련 10-31 : 현실처럼)
         }

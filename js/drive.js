@@ -577,7 +577,7 @@
         }
         const DESK_START = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && KEY_FILES[w].path === DESK_PATH);   // 🪑 설정 폴더 = 한 번에 찾아요 (배치 · 책상설정 · 내정보)
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
-        const CAFE_MOVED = ['diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
+        const CAFE_MOVED = ['diary_cover_tip', 'diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_last_deco', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best'], CAFE_MOVED);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32

@@ -93,9 +93,6 @@
         @keyframes phIn { from { opacity: 0; } }
         .inner-page.ph-in .page-header { animation: phIn .5s ease both; }   /* 표지를 다 넘긴 뒤 날짜바가 스르륵 (js/page.js endCurl) */
         .inner-page.ph-wait .page-header { opacity: 0; }                    /* 표지를 넘기는 동안 밑 장의 날짜바는 숨겨요 */
-        .drag-hint { margin-top: 25px; font-size: 0.95rem; animation: bounce 1.5s infinite; }
-
-        @keyframes bounce { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-8px); } }
 
         /* 📄 속지 : 날짜 알약은 위에 따로 떠 있고, 종이(캔버스)는 그 아래 별도 카드 */
         .inner-page { background: none; border-color: transparent; box-shadow: none; overflow: visible; z-index: 5; }
@@ -2262,8 +2259,14 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .cover-page { --cv-ink: color-mix(in srgb, var(--primary-accent) 90%, #5a1a30 10%);
     justify-content: flex-start; padding-top: 15cqw; color: var(--cv-ink); }   /* 표지 색 · 책등 = css/anime.css (파스텔 바인더 · 노트) */
 .cover-page::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6cqw; pointer-events: none; }
-.cover-page .drag-hint { position: absolute; bottom: 8cqw; left: 50%; margin: 0; font-size: 3cqw; font-weight: 700; white-space: nowrap; color: #7b5a63; animation: cvNudge 1.5s infinite; }
-@keyframes cvNudge { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(calc(-50% - 1.6cqw)); } }
+.cover-page .drag-hint { position: absolute; bottom: 8cqw; left: 50%; display: flex; align-items: center; gap: 1.6cqw; margin: 0; font-size: 4cqw; font-weight: 700; white-space: nowrap; color: #7b5a63; }
+.cover-page .drag-hint[hidden] { display: none; }
+/* ◀ 세모 둘이 미는 쪽(왼쪽)으로 흘러가요 */
+.dh-ar { position: relative; width: 11cqw; height: 4cqw; }
+.dh-ar svg { position: absolute; right: 0; top: 0; width: 3.4cqw; height: 4cqw; color: #e0567f; opacity: 0; animation: dhGo 1.5s linear infinite; }
+.dh-ar svg:nth-child(2) { animation-delay: -.75s; }
+@keyframes dhGo { 0% { opacity: 0; transform: translateX(0); } 30%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateX(-7.6cqw); } }
+@media (prefers-reduced-motion: reduce) { .dh-ar { width: 3.4cqw; } .dh-ar svg { animation: none; } .dh-ar svg:first-child { opacity: 1; } }
 
 /* 📏 종이 위 무늬 (줄 · 모눈 · 도트 · 깅엄 · 구멍) = mm (도련 11-16 : 규격이 달라도 모눈 5mm 는 5mm) · --mm = 화면에서 1mm (js/page.js refreshLayout · 처음엔 CSS 1mm) */
 :root { --mm: 1mm; --gap: 8mm; --gh: 4mm; }   /* --gap · --gh = 링 바인더 두 쪽 사이 틈 · 틈의 반 (js/maker.js MK.GAP · js/page.js refreshLayout) */

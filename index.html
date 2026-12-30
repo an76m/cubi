@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261230163215">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261230164516">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261230163215', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261230164516', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -43,9 +43,9 @@
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=9b9c6bce3a" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
-    <link rel="stylesheet" href="css/style.css?v=8c3a4d6f2e">
+    <link rel="stylesheet" href="css/style.css?v=c8fbd3bfa8">
     <link rel="stylesheet" href="css/dakku.css?v=a36b6b9092">
-    <link rel="stylesheet" href="css/anime.css?v=e77cecf203">
+    <link rel="stylesheet" href="css/anime.css?v=6cae588f21">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=2b76e2a387">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
@@ -122,7 +122,8 @@
             <!-- 📔 겉표지 = 그 권 색 · 해 이름판 · 공지 카드 (모습 = css/anime.css 파스텔 바인더 · 📓 노트) -->
             <div class="page cover-page" id="coverPage">
                 <b class="cv-year" id="cvYear"></b>
-                <div class="drag-hint">◀ 밀어서 열기</div>
+                <!-- ◀ 처음 한 번만 : 표지를 밀어서 속지를 보면 다시는 안 보여요 (js/skins.js cvTipSync · cvTaught) -->
+                <div class="drag-hint" id="cvTip" hidden><span class="dh-ar"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.6 1.5v9L1.4 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.6 1.5v9L1.4 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>밀어서 열기</div>
             </div>
 
             <!-- 속페이지 -->
@@ -786,7 +787,7 @@
     <script src="js/space.js?v=f6a0bed7af"></script>   <!-- 🏠 공간 : 문구는 하나 · 저장은 공간이 정해요 (진짜 다이어리 = 저장 · 연습장 = 저장 안 함) -->
     <script src="js/gdtry.js?v=af242c6df8"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
-    <script src="js/drive.js?v=14e2e20bbf"></script>
+    <script src="js/drive.js?v=dd87439f59"></script>
     <script src="js/desk.js?v=11adadc258"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/deskdrawer.js?v=11bff0bef8"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
@@ -804,14 +805,14 @@
     <script src="js/sound.js?v=5c45c79e36"></script>
     <script src="js/note.js?v=1c8cf2a1dd"></script>   <!-- 💬 기본 창 하나 : 작은 창은 모두 여기서 (css/note.css) -->
     <script src="js/app.js?v=e0167b15c9"></script>
-    <script src="js/page.js?v=8a67bab374"></script>
+    <script src="js/page.js?v=ab25425706"></script>
     <script src="js/elements.js?v=1c9a83a189"></script>
     <script src="js/tapmenu.js?v=2977e88e3d"></script>
     <script src="js/settings.js?v=81c0247188"></script>
     <script src="js/news.js?v=fb56db6089"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
     <script src="js/patterns.js?v=6dbb112706"></script>
     <script src="js/pattern-recipe.js?v=ab98bb6f6a"></script>
-    <script src="js/skins.js?v=9da935a66d"></script>
+    <script src="js/skins.js?v=fad8f9b1cb"></script>
     <script src="js/bin.js?v=ac821fbd22"></script>   <!-- 🚛 버리기 = 🔢 번호 확인 → 바로 영구 삭제 (모든 것 공통 · 휴지통 없음 · 도련 11-29) -->
     <script src="js/dyown.js?v=38468a228a"></script>   <!-- 📚 가진 다이어리 · 🧩 바인더 재료 (981) -->
     <script src="js/dyyear.js?v=e51518d74b"></script>

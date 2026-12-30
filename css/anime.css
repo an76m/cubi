@@ -744,7 +744,7 @@ html.an .cover-page .cv-year.pr:not(:empty) { left: 10cqw; top: 15.5cqw; width: 
 html.an #diaryBook[data-dy="thin"] .cover-page .cv-year.pr:not(:empty) { left: 3.2cqw; width: 96.8cqw; }
 html.an .cover-page.cv-book .cv-year { display: none !important; }   /* 📓 다른 종류 다이어리는 해 이름판 없음 */
 /* 밀어서 열기 = 왼쪽 책등을 뺀 표지의 가운데 (도련 10-30) */
-html.an .cover-page .drag-hint { translate: calc(5cqw - 50%) 0; padding: .9cqw 2.6cqw; border-radius: 99px; background: rgba(255, 253, 251, .82); }
+html.an .cover-page .drag-hint { translate: calc(5cqw - 50%) 0; padding: 1.6cqw 4cqw 1.6cqw 3cqw; border-radius: 99px; background: rgba(255, 253, 251, .82); }
 html.an #diaryBook[data-dy="thin"] .cover-page .drag-hint { translate: calc(1.6cqw - 50%) 0; }   /* 📓 얇은 노트 = 책등이 얇아서 조금만 */
 /* 🏪 책상 오른쪽 위 = 기본상품점 바로 가기 (도련 10-30 · js/desk.js deskBuild · 책상만 볼 때 · 다이어리를 펼치거나 🛠 꾸미는 동안은 숨겨요) */
 .desk-top-r { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 995; display: flex; gap: 8px; }   /* 🪑 오른쪽 위 : 🛠 책상 꾸미기 · 🚪 이동 (도련 10-31) */

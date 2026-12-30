@@ -1939,7 +1939,13 @@
             document.getElementById('innerPage').style.display = 'flex';
             loadData();
         }
+        /* ◀ 밀어서 열기 (도련 12-30 '처음에 표지 열리는 방법을 1번 알려주는 용도') : 표지를 손으로 밀어 속지를 보면 = 이 계정에서 영영 안 보여요 (설정 'diary_cover_tip' · 기록 파일 · 앱이 저절로 펼친 건 안 쳐요) */
+        const CV_TIP = 'diary_cover_tip', CV_TIP_L = 'malang_cover_tip';
+        function cvTipSync() { const h = document.getElementById('cvTip'); if (h) h.hidden = !(drive.ready || drive.guest) || !!prefGet(CV_TIP, CV_TIP_L); }
+        function cvTaught() { if (!prefGet(CV_TIP, CV_TIP_L)) prefSet(CV_TIP, CV_TIP_L, 1); cvTipSync(); }
+        window.cvTaught = cvTaught;
         function dkCoverPaint() {
+            cvTipSync();
             const cv = document.getElementById('coverPage'), t = dkType(), can = dyCvOk(); if (!cv) return;
             cv.classList.toggle('cv-book', !!t);
             cv.classList.toggle('cv-can', can);                                // 📕 꾸밀 수 있는 표지 (스티커가 밖으로 · css)
