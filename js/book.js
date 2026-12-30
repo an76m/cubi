@@ -209,6 +209,7 @@ function bookOpen(host, spec) {
         const st = spec.strap && B.root.querySelector('.bk-book.shut .bk-strap'); if (!st) return;
         st.classList.add('live'); st.classList.toggle('open', strapOpen());
         if (!st.parentNode.querySelector('.bk-sock')) st.insertAdjacentHTML('beforebegin', '<i class="bk-sock" aria-hidden="true"></i>');   // 표지 쪽 단추 받침 (풀면 보여요)
+        if (spec.flex) st._flex = spec.flex(st, st.parentNode, strapOpen());   // 🧥 말랑한 끈 (js/dycase.js ckTry)
         st.addEventListener('pointerdown', e => strapDrag(e, st, st, (open, hush) => { strapSave(open); if (window.strapSnd && !hush) strapSnd(); }));   // 🔘 끌기 = js/util.js strapDrag (겉표지와 같이)
     }
     function strapNudge() {

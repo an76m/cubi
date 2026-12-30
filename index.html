@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261231050021">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261231051121">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261231050021', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261231051121', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -32,11 +32,11 @@
 
     <script src="js/features.js?v=66aede1f9d"></script>   <!-- 🔓 기능 공개 스위치 (다른 것보다 먼저) -->
     <script src="js/dash.js?v=86841be8b2"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
-    <script src="js/util.js?v=e1fa4f6760"></script>
+    <script src="js/util.js?v=773efb6b45"></script>
     <script src="js/fxlive.js?v=742f8e772b"></script>   <!-- 🪞 움직이는 필터 스티커 (그림 1장 + 속성 · 그림을 불러오는 길목이라 util 바로 다음) -->
     <script src="js/imgsmall.js?v=cd7ec43a0e"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
     <script src="js/tempsave.js?v=09a37f88e5"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
-    <script src="js/book.js?v=5023ba6812"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
+    <script src="js/book.js?v=4a564429a9"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
     <script src="js/uimode.js?v=a2068cc92c"></script>   <!-- 🧭 화면 모드 한 곳 (🪑 책상 · ▤ 하단 메뉴 · 📱 세로 장소 · UI.* · 도련 11-10) -->
     <script src="js/maker.js?v=19b5e1df29"></script>
     <script src="js/deskdef.js?v=7eba037a61"></script>   <!-- 🪑 책상 소품 정의 하나로 (종류 · 기능 · 가구 · 서랍 여는 모양 · 상품공방과 같은 파일 · 도련 12-05) -->   <!-- 🧵 만들기 엔진 (상품공방과 같은 코드 · 무늬 · 종이 · 테이프 · 다이어리 값 표) -->
@@ -73,7 +73,7 @@
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
     <link rel="stylesheet" href="css/roomexit.css?v=fd84848cde">   <!-- 🌙 잠들기 (js/roomexit.js) -->
-    <link rel="stylesheet" href="css/dycase.css?v=2a61eba6c7">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
+    <link rel="stylesheet" href="css/dycase.css?v=baf0c232f2">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=cba7cdd9df">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -809,12 +809,12 @@
     <script src="js/skins.js?v=471762e916"></script>
     <script src="js/bin.js?v=ac821fbd22"></script>   <!-- 🚛 버리기 = 🔢 번호 확인 → 바로 영구 삭제 (모든 것 공통 · 휴지통 없음 · 도련 11-29) -->
     <script src="js/dyown.js?v=37a95aa45b"></script>   <!-- 📚 가진 다이어리 · 🧩 바인더 재료 (981) -->
-    <script src="js/dyyear.js?v=2a52194690"></script>
+    <script src="js/dyyear.js?v=682e0ab8ed"></script>
     <script src="js/bgown.js?v=2020c2ed62"></script>
     <script src="js/deskskin.js?v=93afc3a6ea"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
     <script src="js/dkguide.js?v=2b58c485fb"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
     <script src="js/dymaker.js?v=2f59d5fa45"></script>
-    <script src="js/dycase.js?v=06cfee48e5"></script>   <!-- 🧥 다이어리커버 -->
+    <script src="js/dycase.js?v=be3c8ec8cb"></script>   <!-- 🧥 다이어리커버 -->
     <script src="js/binderroom.js?v=35fa6b3c8a"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
     <script src="js/doll-art.js?v=edc71ffda2"></script>

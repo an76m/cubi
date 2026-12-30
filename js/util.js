@@ -197,20 +197,20 @@ function strapDrag(e, band, host, done) {                                // 끈 
     const o0 = host.classList.contains('open'), w = band.getBoundingClientRect().width || 70, x0 = e.clientX; let r = o0 ? 180 : 0;
     try { band.setPointerCapture(e.pointerId); } catch (er) {}
     host.classList.add('drag');
-    /* 🧥 커버 끈 (도련 12-31 '표지 펼치듯이 단추가 똑 떨어지며 옆으로') : 조금 당기면 버티다가 → 똑 떨어지고 → 표지 끝을 축으로 책장처럼 넘어가요 (끝이 손가락을 따라와요) · 떨어진 뒤 놓으면 저절로 끝까지 */
-    const flip = getComputedStyle(band).transformStyle === 'preserve-3d', rc = band.getBoundingClientRect(), hx = o0 ? rc.left : rc.right - w * .06, len = Math.max(24, Math.abs(hx - x0)); let off = o0;
-    const turn = x => { if (!off) { if (x - x0 < 12) return Math.max(0, x - x0) * .6; off = true; rePop(host, 'pop'); if (window.strapSnd) strapSnd(); } return Math.acos(clampN((hx - x) / len, -1, 1)) * 180 / Math.PI; };
-    const mv = ev => { if (ev.pointerId !== e.pointerId) return; r = flip ? turn(ev.clientX) : clampN((o0 ? 180 : 0) + (ev.clientX - x0) / w * 180, 0, 180); host.style.setProperty('--sr', r.toFixed(1) + 'deg'); };
+    const F = band._flex, x9 = F ? (o0 ? 166 : -138) - (e.clientX - F.cv.getBoundingClientRect().left) / F.unit() + 170 : 0; let off = o0;   // 🧥 커버 끈 = 말랑한 띠 (js/dycase.js ckFlex) : 조금 당기면 버티다 → 똑 떨어지고 → 끝이 손가락을 따라오며 펴져요
+    const flex = ev => { const dx = ev.clientX - x0; if (!off) { if (dx < 12) { F.tug(clampN(dx / 12, 0, 1)); return; } off = true; if (window.strapSnd) strapSnd(); } F.tip((ev.clientX - F.cv.getBoundingClientRect().left) / F.unit() - 170 + x9); };
+    const mv = ev => { if (ev.pointerId !== e.pointerId) return; if (F) { flex(ev); r = F.to * 180; return; } r = clampN((o0 ? 180 : 0) + (ev.clientX - x0) / w * 180, 0, 180); host.style.setProperty('--sr', r.toFixed(1) + 'deg'); };
     const up = ev => {
         if (ev.pointerId !== e.pointerId) return;
         band.removeEventListener('pointermove', mv); band.removeEventListener('pointerup', up); band.removeEventListener('pointercancel', up);
         host.classList.remove('drag'); host.style.removeProperty('--sr');
-        const open = flip && !o0 ? off && r > 20 : r > 90; if (open === o0) return;
-        host.classList.toggle('open', open); if (!(flip && open)) rePop(host, 'snap'); done(open, flip && open);   // 둘째 = 소리는 떨어질 때 이미 났어요
+        if (F) { const open = o0 ? r > 110 : off && r > 12; F.go(open); if (open !== o0) { host.classList.toggle('open', open); done(open, true); } return; }   // 소리 = 떨어질 때 · 채워질 때 (ckFlex)
+        const open = r > 90; if (open === o0) return;
+        host.classList.toggle('open', open); rePop(host, 'snap'); done(open);
     };
     band.addEventListener('pointermove', mv); band.addEventListener('pointerup', up); band.addEventListener('pointercancel', up);
 }
-function strapNudgeFx(book, strap) { if (book) { rePop(book, 'cv-nudge'); clearTimeout(book._nt); book._nt = setTimeout(() => book.classList.remove('cv-nudge'), 450); } if (strap) rePop(strap, 'hint'); }   // 잠긴 채 열면 = 들썩 + 끈 반짝
+function strapNudgeFx(book, strap) { if (book) { rePop(book, 'cv-nudge'); clearTimeout(book._nt); book._nt = setTimeout(() => book.classList.remove('cv-nudge'), 450); } if (strap) { const F = strap._flex || (strap.querySelector('.cv-band') || {})._flex; if (F) F.nudge(); else rePop(strap, 'hint'); } }   // 잠긴 채 열면 = 들썩 + 끈 반짝
 
 /* 🔊 떼는 소리 하나 (도련 11-13 · 🏷️ 씰 · 🧩 조각봉투 · 🍡 떡메가 같이 써요) : 사각사각 이어지는 잡음 · 돌려주는 함수(v) = 크기 (0 = 조용)
    o = { hz: 소리 높이, q, hit: 굵은 알갱이 비율, lo: 나머지 알갱이 크기 } · 소리 설정을 따라요 (js/sound.js sndFx · sndOut) */

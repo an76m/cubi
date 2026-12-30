@@ -95,7 +95,9 @@
             }
             if (el.parentNode !== bk) bk.appendChild(el);                        // 책 안 · 겉표지 위 (겉표지는 밖을 잘라서 끈이 나올 수 없어요 · css .cv-strap = 겉표지와 같은 자리)
             el.dataset.k = s.key; el.classList.toggle('open', !strapShut(s.key)); el.style.removeProperty('--sr');
-            if (s.ck) el.querySelector('.cv-band').removeAttribute('style');       // 🧥 = 상품 그림 (css/dycase.css)
+            { const bd = el.querySelector('.cv-band'), K = s.ck && window.ckOf ? ckOf(dkyCur()) : null; if (bd._flex && bd._flexId !== (K && K.id)) { bd._flex.kill(); bd._flex = null; }   // 🧥 = 말랑한 끈 (js/dycase.js ckFlex)
+                if (K) { bd.removeAttribute('style'); if (!bd._flex) { bd._flexId = K.id; bd._flex = ckFlex(bd, el, K, !strapShut(s.key)); } else if (!bd._flex.raf) bd._flex.at(!strapShut(s.key)); } }
+            if (s.ck) { }
             else { const cs = getComputedStyle(cp), band = el.querySelector('.cv-band'); Object.assign(band.style, { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor, backgroundSize: cs.backgroundSize, backgroundPosition: '0 0' }); }   // 끈 = 표지와 같은 무늬 그대로
         }
         function strapDown(e) {                                                // 🔘 끌기 = js/util.js strapDrag (책 엔진과 같이)

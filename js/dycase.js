@@ -80,15 +80,77 @@
             if (await N.done === 'shop') { if (window.SH_SET_CAT) SH_SET_CAT('tool', 'dyk'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); }
         }
         const ckKept = (x, y) => { if (window.bubbleAt) bubbleAt('ckSay', 'twz-say', '🧥 커버 보관함에 넣었어요 · 오른쪽 위 메뉴에서 열어요', x, y, { half: 170, dy: 14, top: 40 }); };   // 🛍️ 봉투에서 꺼냈을 때 (js/deskbag.js)
+        /* 🧥 말랑한 끈 (도련 12-31 '단추줄은 뒤에서부터 시작해서 부드러운 재질로 휘어져서 앞에 단추에 채워지게 · 휘어지는게 펴지는것처럼') : 뒤표지에서 나와 책 옆을 감고 앞으로 온 띠를 옆에서 본 곡선으로 셈해서 세로로 잘게 잘라 그려요 (캔버스 하나)
+           - 자 = 표지 폭 400 · 0 = 표지 오른쪽 끝 · s = 띠를 따라 잰 길이 (뒤에 붙은 곳 → 단추 쪽 끝) · t = 0 잠김 · 1 다 펴짐 · 앞 그림 = 끈 (138 + 옆으로 감긴 9) · 뒤 그림 = 끈뒤 (138) · T = 살짝 위에서 내려다봐요 (앞으로 솟은 만큼 위로 → 휜 모양이 보여요)
+           - 당기면 = 단추 쪽 끝이 손가락을 따라오고 (tip) · 놓으면 = 용수철처럼 펴지며 살짝 출렁 (go) */
+        const CKX = { R: 9, IN: 12, FL: 138, N: 96, D: 760, L: 170, W: 350, H: 230, T: .4 }, CK_IMG = {};
+        CKX.A = Math.PI * CKX.R; CKX.S = CKX.IN + CKX.A + CKX.FL;
+        const ckImg = u => CK_IMG[u] || (CK_IMG[u] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete CK_IMG[u]; ok(null); }; i.src = u; }));
+        const ckSm = v => { v = clampN(v, 0, 1); return v * v * (3 - 2 * v); };
+        function ckCurve(t, lag) {                                                 // → [[x, z, 각도, s] …] (각도 0 = 오른쪽 · π = 왼쪽 · 앞으로 솟으며 돌아요)
+            const X = CKX, n = X.N, ds = X.S / n, P = [], q = clampN(t, 0, 1), o = t - q, peel = Math.sin(Math.PI * Math.pow(q, .62)) * 1.75;   // peel = 단추 쪽 끝부터 말려 올라오는 만큼
+            const top = Math.PI * (1 - ckSm((q - .12) / .88)), len = X.A + (X.S * .86 - X.A) * ckSm(q * 1.15);   // 감긴 곳이 점점 넓고 느슨하게
+            let x = -X.IN, z = -2 * X.R;
+            for (let i = 0; i <= n; i++) {
+                const s = i * ds, a = clampN((s - X.IN * (1 - q)) / len, 0, 1), v = s / X.S, k = q < .02 ? a : a + (ckSm(a) - a) * q;
+                const th = top * k - peel * Math.pow(clampN((v - .2) / .8, 0, 1), 1.7) * (1 - q * .55) + (lag || 0) * v * v - o * 1.1 * v;
+                P.push([x, z, th, s]); x += Math.cos(th) * ds; z += Math.sin(th) * ds;
+            }
+            return P;
+        }
+        const CK_TIP = (() => { const L = []; let m = -1e9; for (let i = 0; i <= 60; i++) { const P = ckCurve(i / 60, 0); m = Math.max(m, P[P.length - 1][0]); L.push(m); } return L; })();   // 끝의 x (t 마다 · 손가락 자리 → t)
+        const ckTOf = x => { for (let i = 1; i <= 60; i++) if (CK_TIP[i] >= x) { const a = CK_TIP[i - 1], b = CK_TIP[i]; return (i - 1 + (b > a ? clampN((x - a) / (b - a), 0, 1) : 0)) / 60; } return 1; };
+        function ckFlex(band, box, K, open) {                                      // band = 손으로 잡는 자리 (안 보여요) · box = 표지 자리
+            const X = CKX, cv = document.createElement('canvas'); cv.className = 'ck-flex'; cv.setAttribute('aria-hidden', 'true'); box.insertBefore(cv, band);
+            const F = { t: open ? 1 : 0, v: 0, lag: 0, to: null, raf: 0, a: null, b: null, cv };
+            const draw = () => {
+                const w = cv.clientWidth; if (!w || !F.a || !F.b) return;
+                const d = Math.min(3, devicePixelRatio || 1), k = w * d / X.W, W = Math.round(w * d), H = Math.round(X.H * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+                const base = cv.getContext('2d'), L = F.lay || (F.lay = document.createElement('canvas')); if (L.width !== W || L.height !== H) { L.width = W; L.height = H; } const c = L.getContext('2d'); base.clearRect(0, 0, W, H); c.clearRect(0, 0, W, H); const fa = F.a.naturalWidth / 147, ha = F.a.naturalHeight, fb = F.b.naturalWidth / 138, hb = F.b.naturalHeight, h0 = 80 * k, cy = H / 2, ox = X.L * k;
+                if (F.t < .002 && Math.abs(F.lag) < .002) { base.save(); base.shadowColor = 'rgba(58,32,20,.4)'; base.shadowBlur = 5 * k; base.shadowOffsetY = 3 * k; base.drawImage(F.a, ox - 138 * k, cy - h0 / 2, 147 * k, h0); base.restore(); return; }
+                const P = ckCurve(F.t, F.lag), Q = P.map(p => { const e = X.D / (X.D - p[1] - 2 * X.R); return [ox + p[0] * e * k, e, (p[1] + 2 * X.R * ckSm(F.t * 1.6)) * X.T * e * k]; }), ord = [];
+                for (let i = 0; i < X.N; i++) { const p = P[i], x = (p[0] + P[i + 1][0]) / 2, z = (p[1] + P[i + 1][1]) / 2; if (x < 6.5 && z < -1.5) continue; ord.push([z, i, x]); }   // 책 뒤에 있는 곳은 안 보여요
+                ord.forEach(([z, i, x]) => { if (x > 4 || z < 0) return; const a = Q[i][0], b = Q[i + 1][0], l = Math.min(a, b), ww = Math.abs(a - b) + 1, g = clampN(1 - z / 90, .12, 1); for (let j = 0; j < 4; j++) { base.fillStyle = `rgba(58,32,20,${(.075 * g).toFixed(3)})`; const u = (j * 2.4 + z * .05) * k; base.fillRect(l + z * .1 * k, cy - h0 * .46 - u + (3 + z * .1) * k, ww, h0 * .92 + 2 * u); } });   // 표지에 지는 그늘 (뜰수록 옅고 넓게)
+                ord.sort((a, b) => a[0] - b[0]).forEach(([z, i]) => {
+                    const a = Q[i][0], b = Q[i + 1][0], th = (P[i][2] + P[i + 1][2]) / 2, front = b < a, l = Math.min(a, b), ww = Math.max(Math.abs(a - b) + .8, 1.6 * k), e = (Q[i][1] + Q[i + 1][1]) / 2, hh = h0 * e, y = cy - hh / 2 - (Q[i][2] + Q[i + 1][2]) / 2, s = P[i][3], ds = X.S / X.N, r = s - X.IN - X.A;   // r = 앞쪽 평평한 곳에서 잰 길이
+                    let im, sx, sw, sh;
+                    if (front) { im = F.a; sh = ha; const u0 = r >= 0 ? 138 - r - ds : 138 + 9 * Math.sin(clampN(-r / (X.A / 2), 0, 1) * Math.PI / 2) - .6; sx = u0 * fa; sw = ds * fa; }
+                    else { im = F.b; sh = hb; const u0 = r >= 24 ? r : 48 - r; sx = u0 * fb; sw = ds * fb; }
+                    sw = Math.max(1, sw); sx = clampN(sx, 0, im.naturalWidth - sw); c.drawImage(im, sx, 0, sw, sh, l, y, ww, hh);
+                    const li = Math.cos(th - (front ? Math.PI : 0)), dk = clampN(.46 * (1 - Math.abs(li)) + (Math.sin(th) > 0 && front ? .05 : 0), 0, .42), up = clampN((Math.sin(th * 2) * (front ? -1 : 1)) * .24, 0, .24);   // 휜 곳 = 그늘 · 빛
+                    c.globalCompositeOperation = 'source-atop'; if (dk > .01) { c.fillStyle = `rgba(50,26,18,${dk.toFixed(3)})`; c.fillRect(l, y, ww, hh); } if (up > .01) { c.fillStyle = `rgba(255,255,255,${up.toFixed(3)})`; c.fillRect(l, y, ww, hh); } c.globalCompositeOperation = 'source-over';
+                });
+                base.save(); base.shadowColor = 'rgba(58,32,20,.32)'; base.shadowBlur = 4 * k; base.shadowOffsetY = 2.5 * k; base.drawImage(L, 0, 0); base.restore();
+            };
+            const step = () => {
+                F.raf = 0; let on = false; const t0 = F.t;
+                if (F.to != null && F.drag) F.t += (F.to - F.t) * .38;                                    // 손가락을 조금 늦게 따라와요 (말랑)
+                else if (F.to != null) { F.v += (F.to - F.t) * (F.to ? .034 : .05); F.v *= F.to ? .865 : .82; F.t += F.v; if (F.to === 0 && F.t <= .004) { F.t = 0; F.v = 0; F.to = null; F.lag = 0; if (F.land) { F.land = false; if (window.strapSnd) strapSnd(); rePop(box, 'ck-snap'); } } }
+                const dv = F.t - t0; F.lag += (clampN(dv * 16, -.9, .9) - F.lag) * .3;                       // 빨리 움직이면 끝이 뒤처져 휘어요
+                if (F.to != null && !F.drag && Math.abs(F.to - F.t) < .0015 && Math.abs(F.v) < .0008 && Math.abs(F.lag) < .004) { F.t = F.to; F.v = 0; F.lag = 0; F.to = null; } else on = F.to != null || Math.abs(F.lag) > .004;
+                draw(); if (on && cv.isConnected) F.raf = requestAnimationFrame(step);
+            };
+            const run = () => { if (!F.raf) F.raf = requestAnimationFrame(step); };
+            F.at = o => { cancelAnimationFrame(F.raf); F.raf = 0; F.t = o ? 1 : 0; F.v = F.lag = 0; F.to = null; F.drag = false; draw(); };
+            F.unit = () => cv.clientWidth / X.W;
+            F.tip = x => { F.drag = true; F.to = ckTOf(x); run(); };                  // x = 끝이 갈 자리 (표지 오른쪽 끝에서 · 자)
+            F.tug = p => { F.drag = true; F.to = p * .035; run(); };                   // 떨어지기 전 = 살짝 들려요
+            F.go = o => { F.drag = false; if (window.calmMotion && calmMotion()) { F.at(o); return; } F.land = !o && F.t > .05; F.v = 0; F.to = o ? 1 : 0; run(); };
+            F.nudge = () => { if (F.t > .01 || F.raf) return; F.tug(1); setTimeout(() => F.go(false), 150); };
+            F.kill = () => { cancelAnimationFrame(F.raf); if (F.ro) F.ro.disconnect(); cv.remove(); };
+            Promise.all([ckImg(K.u.끈), ckImg(K.u.끈뒤)]).then(([a, b]) => { F.a = a; F.b = b; draw(); });
+            if (window.ResizeObserver) { F.ro = new ResizeObserver(() => draw()); F.ro.observe(cv); }
+            return F;
+        }
         /* 🏪 기본상품점 (js/dyyear.js dyyShopList · dyyTrySpec) */
         async function ckGive(K) { try { if (!await dymReady()) return 'fail'; } catch (e) { return 'fail'; } dyyMatGot({ id: dymNewId(), t: 'case', pid: K.id, from: 'basic' }); return 'ok'; }
         const ckShop = () => CK_LIST.filter(K => !K.off).map(K => ({ cnt: K.g, desc: `${K.g} · 다이어리 커버 · ${K.n} (${K.mm}) · 같은 크기 노트 · 바인더에 씌워요 · 언제든 벗길 수 있어요`, look: 'dycase', kid: K.id, n: K.n, cat: 'dyk', give: () => ckGive(K), name: K.g }));
         function ckTry(x) {                                                        // 📖 펼쳐보기 = 빈 노트에 씌운 모습
             const K = ckDef(x.kid); if (!K) return null; const end = () => '<div class="bnd-pg" style="background:#fffdf8"></div>';
-            return { id: 'try', spread: true, strap: true, cls: 'bk-dy bk-ck', frame: 'thin', mm: MK.mmOf(K.mm), colors: [K.c, K.o], face: K.css, face1: K.in, pages: 4, page: end, blank: end, title: () => htmlEsc(K.g) + ' <small>· 커버</small>',
+            return { id: 'try', spread: true, strap: true, flex: (st, box, open) => ckFlex(st, box, K, open), cls: 'bk-dy bk-ck', frame: 'thin', mm: MK.mmOf(K.mm), colors: [K.c, K.o], face: K.css, face1: K.in, pages: 4, page: end, blank: end, title: () => htmlEsc(K.g) + ' <small>· 커버</small>',
                 cover: () => '<div class="bk-cover bd"><i class="bk-strap" aria-hidden="true"></i><small class="ck-tag">' + htmlEsc(K.g.replace(/ ?커버$/, '') + ' · ' + K.n) + '</small></div>', spine: () => '', vars: Object.assign({ '--dy-c': K.c, '--primary-accent': K.o, '--page-bg': '#fffdf8' }, { '--ck-c': K.c, '--ck-o': K.o, '--ck-st': K.st, '--ck-sb': K.sb, '--ck-sw': K.sw.toFixed(2), '--ck-sr': K.sr.toFixed(4) }) };
         }
-        window.ckOf = ckOf; window.ckKeyOf = ckKeyOf; window.ckPaint = ckPaint; window.ckPut = ckPut; window.ckOpen = ckOpen; window.ckMini = ckMini; window.ckKept = ckKept; window.ckShop = ckShop; window.ckTry = ckTry;
+        window.ckOf = ckOf; window.ckKeyOf = ckKeyOf; window.ckPaint = ckPaint; window.ckPut = ckPut; window.ckOpen = ckOpen; window.ckMini = ckMini; window.ckKept = ckKept; window.ckFlex = ckFlex; window.ckShop = ckShop; window.ckTry = ckTry;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['dycase'] = true;

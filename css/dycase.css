@@ -10,16 +10,12 @@ html.dy-ck .inner-page, .bk-ck.bk-fr { --cov-t: 5; --cov-x: 8.4; --cov-b: 5.4; }
 html.is-phone.dy-ck .inner-page, html.is-phone .bk-ck.bk-fr { --cov-t: 0; --cov-x: 0; --cov-b: 0; }
 html.an.dy-ck:not(.is-phone) #dyBack#dyBack > .dy-cov, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov { border-radius: 5cqw !important; background: var(--ck-c) !important; }
 html.an.dy-ck #dyBack#dyBack > .dy-cov::before, html.an.dy-ck #dyBack#dyBack > .dy-cov::after, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::before, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::after { border: 0; border-radius: 0 5cqw 5cqw 0; background: var(--dy-face1); box-shadow: none; }
-/* 끈 : 덮였을 때 (#cvStrap · 도련 12-31 '표지 펼치듯이 단추가 똑 떨어지며 옆으로') = 표지 오른쪽 끝을 축으로 책장처럼 넘어가요 · 앞 (::before 끈) · 뒤 (::after 끈뒤 = 안감 + 쇠 단추 구멍) */
-html.dy-ck .cv-strap, .bk-ck .bk-cover { perspective: 900px; perspective-origin: 100% 50%; }
-html.dy-ck .cv-strap .cv-band, .bk.bk-ck .bk-cover .bk-strap { border-radius: 0; box-shadow: none; background: none !important; rotate: none !important; transform-style: preserve-3d; transform: rotateY(var(--sr, 0deg)); transition: transform .42s cubic-bezier(.3, .9, .4, 1.12); }
-html.dy-ck .cv-strap .cv-band { width: calc(var(--ck-sw) * 1cqw); height: calc(var(--ck-sw) / var(--ck-sr) * 1cqw); top: 50.2%; right: -2.25cqw; margin-top: calc(var(--ck-sw) / var(--ck-sr) * -.5cqw); transform-origin: calc(100% - 2.25cqw) 50%; }
-html.dy-ck .cv-strap.open .cv-band, .bk.bk-ck .bk-cover .bk-strap.live.open { transform: rotateY(var(--sr, 180deg)); }
-html.dy-ck .cv-strap.drag .cv-band, .bk.bk-ck .bk-cover .bk-strap.live.drag { transition: none; }
-html.dy-ck .cv-strap .cv-band::before, html.dy-ck .cv-strap .cv-band::after, .bk.bk-ck .bk-cover .bk-strap::before, .bk.bk-ck .bk-cover .bk-strap::after { content: ''; display: block !important; position: absolute; inset: 0 auto 0 0; width: 100%; height: 100%; margin: 0; translate: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--ck-st); backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 3px 3px #3a201459); animation: none !important; }
-html.dy-ck .cv-strap .cv-band::after, .bk.bk-ck .bk-cover .bk-strap::after { width: 93.88%; background: var(--ck-sb); transform: rotateY(180deg); }
-html.dy-ck .cv-strap.pop .cv-band, .bk.bk-ck .bk-strap.pop { animation: ckPop .16s ease-out; }
-@keyframes ckPop { 40% { scale: 1.07; } }
+/* 끈 : 덮였을 때 (#cvStrap · 샵 펼쳐보기) = 말랑한 띠를 캔버스에 그려요 (js/dycase.js ckFlex · 도련 12-31 '부드러운 재질로 휘어져서') · 여기 .cv-band · .bk-strap = 손으로 잡는 자리 (안 보여요) */
+.ck-flex { position: absolute; left: 57.5%; top: 50.2%; width: 87.5%; aspect-ratio: 350 / 230; translate: 0 -50%; pointer-events: none; }
+html.dy-ck .cv-strap .cv-band, .bk.bk-ck .bk-cover .bk-strap.live { border-radius: 0; box-shadow: none; background: none !important; rotate: none !important; transition: none; animation: none !important; }
+html.dy-ck .cv-strap .cv-band { width: 36.75cqw; height: 20cqw; top: 50.2%; right: -2.25cqw; margin-top: -10cqw; }
+html.dy-ck .cv-strap.open .cv-band { right: -41.5cqw; } .bk.bk-ck .bk-cover .bk-strap.live.open { right: -41.5%; }
+html.dy-ck .cv-strap .cv-band::before, html.dy-ck .cv-strap .cv-band::after { display: none; }
 html.dy-ck .cv-strap .cv-sock { top: 50.2%; right: 20.5cqw; background: radial-gradient(circle, #8d7a5c 0 1.3cqw, #e6cf9c 1.3cqw); border-color: #a98d5c; }
 .bk-ck .bk-cover .bk-sock { top: 50.2%; right: 21%; }
 /* 끈 : 펼쳤을 때 = 오른쪽 (뒤표지에 달려 있어요 · 안쪽이 보여요) */
@@ -33,7 +29,9 @@ html.dy-ck:not(.is-phone) #dyBack > .dy-ckst, .bk-ck .dy-frame .dy-ckst { displa
 /* 🏪 샵 카드 · 펼쳐보기 */
 html .bk.bk-ck .bk-book.shut > .bk-slot > .bk-cover, html .bk.bk-ck .bk-cur.cv > .bk-cover { border: 0 !important; border-radius: calc(var(--pw) * .05) !important; background: var(--abf) !important; }
 html .bk.bk-ck .bk-cover::before, html .bk.bk-ck .bk-cover::after { display: none !important; }
-.bk-ck .bk-cover .bk-strap { top: 50.2%; right: -2.25%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); transform-origin: 93.88% 50% !important; }
+.bk-ck .bk-cover .bk-strap { top: 50.2%; right: -2.25%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr);  }
+.bk-ck .bk-cover .bk-strap::before, .bk-ck .bk-cover .bk-strap::after { display: none !important; }
+.bk.bk-ck .bk-cover .bk-strap:not(.live) { background: var(--ck-st) !important; filter: drop-shadow(1px 2px 2px #3a201459); }
 html .bk.bk-ck .bk-cover .ck-tag { position: absolute; left: 50%; bottom: 7%; top: auto; translate: -50% 0; margin: 0; padding: 2px 9px; border-radius: 99px; background: rgba(255, 253, 251, .92); font-size: 11px; font-weight: 700; white-space: nowrap; color: #6d4a56; }
 html .bk.bk-ck:not(.bk-mini) .ck-tag { display: none; }
 /* 🧥 커버 보관함 */
