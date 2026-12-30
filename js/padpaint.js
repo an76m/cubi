@@ -2924,17 +2924,17 @@
         const loadImg = loadImgOk;   // 🖼 js/util.js (12-02)
         P.layers = []; P.cur = null; P.flds = []; P.gsel = null; P.fdel = null; P.fnm = null;
         Object.assign(P, d.set || {});
-        (d.layers || []).forEach(o => {
+        const D0 = Array.isArray(d.layers) ? d.layers : [], LS = D0.filter(o => o && TAG[o.type]), at0 = i => P.layers[LS.indexOf(D0[i])];   // 🛟 모르는 종류의 레이어는 빼고 열어요 (하나 때문에 레이어 목록이 통째로 비던 것 · 도련 12-30)
+        LS.forEach(o => {
             const L = addLayer(o.type, o.name, { vis: o.vis !== false, lock: !!o.lock, op: o.op == null ? 1 : o.op, blend: o.blend || 'source-over', aLock: !!o.aLock, clip: !!o.clip, gm: o.gm || null, grp: o.grp || 0 }, P.layers.length);
             if (o.type === 'paper') { L.mk = o.mk || { bg: '#ffffff' }; paperPaint(L); }
             if (o.env && window.EnvFx && EnvFx.kind(o.env)) L.env = o.env;
-            
             if (o.type === 'vec') { L.shapes = o.shapes || []; if (o.shp) L.shp = 1; if (o.gsh) L.gsh = 1; L.dirtyV = true; }
             if (o.type === 'px' && o.png) loadImg(o.png).then(im => { if (im) { L.cv.getContext('2d').drawImage(im, 0, 0); renderAll(); thumbsSoon(); } });
         });
         if (!P.layers.some(l => l.type === 'paper')) { const pp = addLayer('paper', '종이', { lock: true, mk: paperMk('diary') }, 0); paperPaint(pp); }
-        { const seenF = new Set(); P.flds = (Array.isArray(d.flds) ? d.flds : []).filter(f => f && +f.id > 0 && !seenF.has(+f.id) && seenF.add(+f.id)).slice(0, 99).map(f => ({ id: +f.id, name: String(f.name || '폴더').slice(0, 20), vis: f.vis !== false, lock: !!f.lock, open: f.open !== false, at: P.layers[f.at] ? P.layers[f.at].id : 0 })); fldSync(); }   // 📁 폴더
-        P.cur = P.layers[d.cur] || P.layers[P.layers.length - 1];
+        { const seenF = new Set(); P.flds = (Array.isArray(d.flds) ? d.flds : []).filter(f => f && +f.id > 0 && !seenF.has(+f.id) && seenF.add(+f.id)).slice(0, 99).map(f => ({ id: +f.id, name: String(f.name || '폴더').slice(0, 20), vis: f.vis !== false, lock: !!f.lock, open: f.open !== false, at: at0(f.at) ? at0(f.at).id : 0 })); fldSync(); }   // 📁 폴더
+        P.cur = at0(d.cur) || P.layers[P.layers.length - 1];
         uiPaintAll('이어서');   // 🛟 하나가 실패해도 나머지 칸은 그려요 (도련 12-20 '도안앱에 들어갔을 때 메뉴가 안 보여요')
         document.querySelectorAll('.pp-view [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'grid' && P.grid) || (b.dataset.v === 'guide' && P.gdOn) || (b.dataset.v === 'sym' && (P.sym || P.symN)) || (b.dataset.v === 'wrap' && P.wrap)));
         { const sb = document.querySelector('.pp-view [data-v="sym"]'); if (sb) sb.textContent = P.symN ? `🌸 만화경 ${P.symN}` : '⇋ 대칭'; } cutSoon();
