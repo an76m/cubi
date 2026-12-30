@@ -171,3 +171,4 @@ html.desk-on:not(.desk-edit) .dkw-desk .dkw-t:hover { filter: drop-shadow(0 0 3p
 .desk-item.dkh-hi.dkb-one { outline-color: transparent !important; }
 .dkb-slot { position: absolute; z-index: 6; box-sizing: border-box; border: 3px dashed #ff6b88; border-radius: 7px; background: #fff6; pointer-events: none; transition: left .15s ease-out, top .15s ease-out, width .15s ease-out, height .15s ease-out; }
 .dkb-ghost { transition: scale .15s, opacity .15s; } .dkb-ghost.sm { scale: .62; opacity: .82; }
+body:has(#customAlertModal[style*="flex"]) #dkBagPanel { visibility: hidden; }   /* 묻는 창이 떠 있는 동안 = 봉투 창은 비켜요 (아래 버튼을 가렸어요 · 도련 12-31) */
