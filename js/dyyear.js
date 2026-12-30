@@ -336,13 +336,13 @@
                 return { id: 'try', spread: true, strap: !!L.strap, cls: 'bk-dy', frame: L.b, empty: !L.P.length,   // 📖 책상과 같은 틀 (js/book.js bookEdge)   // 🔘 스트랩 = 펼쳐보기도 끈을 풀어야 열려요 (js/book.js · 이 창에서만)
                     mm: MK.mmOf(L.mm), colors: ring6 ? [c1, `color-mix(in srgb, ${c1} 72%, #5a3a46)`] : [c1, L.border], face: window.dyFaceCss ? dyFaceCss(L.pid, 'px') : 'none',
                     pages: Math.max(1, L.P.length), page: L.P.length ? pageOf(L.P, L.page) : () => '<div class="bnd-pg end"></div>', blank: () => '<div class="bnd-pg end"></div>',
-                    title: () => htmlEsc(L.nm) + ' <small>· 표지</small>', cover: () => `<div class="bk-cover bd"><span class="bk-cvlb">${htmlEsc(L.l1 || L.nm)}</span><small>${htmlEsc(L.l2 || L.n)}</small>${L.strap ? '<i class="bk-strap" aria-hidden="true"></i>' : ''}</div>`,   /* 🔘 스트랩 (도련 11-28) */   /* 🏷 썸네일 정보 = 두 줄 (도련 11-28 '어떤 상품인지 알 수 있게 · 기준 통일') : 아이콘 (해) 종류·이름 / 규격 · 펼침면 수 · 묶음 */
+                    title: () => htmlEsc(L.nm) + ' <small>· 표지</small>', cover: () => `<div class="bk-cover bd${L.lb ? ' lb' : ''}"><span class="bk-cvlb">${htmlEsc(L.l1 || L.nm)}</span><small>${htmlEsc(L.l2 || L.n)}</small>${L.strap ? '<i class="bk-strap" aria-hidden="true"></i>' : ''}</div>`,   /* 🔘 스트랩 (도련 11-28) */   /* 🏷 썸네일 정보 = 두 줄 (도련 11-28 '어떤 상품인지 알 수 있게 · 기준 통일') : 아이콘 (해) 종류·이름 / 규격 · 펼침면 수 · 묶음 */
                     spine: () => ring6 ? BOOK_RINGS : '', cvSpine: ring6 && !L.strap ? 'ring' : '',   // 🔘 스트랩 = 표지가 등까지 감싸 링이 안 보여요
                     vars: { '--dy-c': L.border, '--primary-accent': L.accent, '--page-bg': L.page } };   // 🎨 접힘 · 고무줄 · 책갈피 끈 = 그 책 색 (이 틀에만 · 내 다이어리 색은 그대로)
             };
             if (x.look === 'diary' || x.look === 'note') {
                 const d = DY_DESIGNS.find(v => v.id === x.dc), c = d && DY_COL[d.id]; if (!d || !c) return null;
-                return book({ nm: x.name || d.name, n: d.n, l1: `${x.look === 'note' ? '📓' : '📔'} ${x.name || d.name}`, l2: x.look === 'note' ? `${d.n} · ${dyyDays(+x.yr || dyyThis())}펼침면` : `${d.n} · ${dyyBind(d.b)}${d.strap ? ' · 스트랩' : ''}`, strap: x.look !== 'note' && d.strap, b: d.b, mm: d.mm, pid: d.id, cover: c.cover, border: c.border, accent: c.accent, page: c.page, P: x.look === 'note' ? dates(+x.yr || dyyThis(), d.lf) : [] });
+                return book({ lb: d.b === 'thin' && d.yp, nm: x.name || d.name, n: d.n, l1: `${x.look === 'note' ? '📓' : '📔'} ${x.name || d.name}`, l2: x.look === 'note' ? `${d.n} · ${dyyDays(+x.yr || dyyThis())}펼침면` : `${d.n} · ${dyyBind(d.b)}${d.strap ? ' · 스트랩' : ''}`, strap: x.look !== 'note' && d.strap, b: d.b, mm: d.mm, pid: d.id, cover: c.cover, border: c.border, accent: c.accent, page: c.page, P: x.look === 'note' ? dates(+x.yr || dyyThis(), d.lf) : [] });
             }
             if (x.look === 'pbinder' || x.look === 'pnote') {
                 const p = DY_TYPES.find(v => v.id === x.pid); if (!p) return null;

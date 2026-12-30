@@ -93,7 +93,9 @@
             el.style.setProperty('--dy-c', C[1]); el.style.setProperty('--primary-accent', C[2]);
             { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
-            if (b.t === 'dy' && window.dyyDesign && (dyyDesign(b) || {}).yp) el.classList.add('yr-pr');   // 🖨 해 숫자 인쇄 (상품 '책모양.이름판')
+            const D = (b.t === 'dy' && window.dyyDesign && dyyDesign(b)) || {};
+            if (D.yp) el.classList.add('yr-pr');                                   // 🖨 해 숫자 인쇄 (상품 '책모양.이름판')
+            if (D.yp && D.b === 'thin') { el.classList.add('yr-lb'); el.style.setProperty('--ly', (56 / (D.r || 1.4)).toFixed(2) + '%'); }   // 🏷 날짜형 노트 = 표지 그림의 레이스 라벨 가운데 (너비의 56% 자리 · 시안 150 나)
             const Lk = window.dyLook ? dyLook(b.t === 'dy' ? b.c : b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'dy' ? b.y : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
