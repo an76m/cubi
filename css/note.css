@@ -10,7 +10,7 @@ html body .note-card.note-card.note-card[data-k="del"] { --nt: #fde2df; --nt2: #
 html body .note-card.note-card.note-card.is-raw { text-align: center; }
 html body .note-card.note-card.note-card.is-warn { padding-top: 46px !important; }   /* 🚨 경광등 자리 */
 /* 글 */
-html body .note-card .note-msg { flex: 0 1 auto; min-height: 0; margin: 0; overflow-y: auto; font-size: 15px; font-weight: 500; line-height: 1.6; color: #6d555f; overflow-wrap: anywhere; }   /* 긴 글 · 📱 가로 = 글만 밀어 봐요 (단추는 늘 보이게) */
+html body .note-card .note-msg { flex: 0 1 auto; min-height: 0; margin: -6px 0; padding: 6px 0; overflow-y: auto; font-size: 15px; font-weight: 500; line-height: 1.6; color: #6d555f; overflow-wrap: anywhere; }   /* 긴 글 · 📱 가로 = 글만 밀어 봐요 (단추는 늘 보이게) */
 html body .note-card.is-raw .note-msg { font-weight: 700; color: #4a343c; }
 .al-r { display: flex; gap: 12px; }
 .al-r > div { flex: 1; min-width: 0; }
