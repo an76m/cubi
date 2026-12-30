@@ -93,6 +93,7 @@
             const H = dkHomes(); let he = null;
             if (u != null && s != null) he = (H[u] || []).find(e => e.k === k && e.s === +s);
             else for (const x of Object.keys(H)) { const e = H[x].find(e => e.k === k); if (e) { he = e; u = x; break; } }
+            if (!he && u && s != null) { const o = DK.items.find(x => x.u === u), r = o && (dkSlots(o.id) || [])[+s]; if (r) he = { r }; }   // 빈 서랍 색도
             const el = he && dkwItemEl(u), img = el && el.querySelector(':scope > img'); if (!img) return null;
             const R = he.r || [0, 0, 100, 100], fl = el.classList.contains('dk-fl'), fx = (R[0] + (R[2] - R[0]) * .2) / 100;
             return dkwTint(img.src, fl ? 1 - fx : fx, ((R[1] + R[3]) / 2) / 100);

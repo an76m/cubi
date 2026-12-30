@@ -1621,6 +1621,7 @@
            고르면 바로 저장 → 창이 올라가며 서랍이 닫혀요 (다음에 톡 = 넣은 것이 열려요) · 안 고르고 서랍을 다시 톡 = 닫혀요 · 🛠 꾸미기의 기능 연결과 같은 규칙 (같은 것은 한 곳에만 · 다른 곳에 있으면 이리로 옮겨요) */
         function dkEmptyOpen(u, s) {
             const o = DK.items.find(x => x.u === u), S = o && dkSlots(o.id), box = document.getElementById('deskFnList'); if (!S || !S[s] || !box || DK.edit) return;
+            if (dkBagOn()) { dkbTrayOpen(u, s); return; }                         // 🛍️ 봉투를 열어 둔 채 = 빈 서랍 그대로 (끌어다 넣어요 · js/deskdrawer.js)
             const ok = dkHoldOk(o.id), M = deskFnMap(), H = dkHomes();
             const where = k => { if (M[k]) { const x = DK.items.find(y => y.u === M[k]); return x ? dkName(x) : ''; } const zu = Object.keys(H).find(y => H[y].some(e => e.k === k)), x = zu && DK.items.find(y => y.u === zu), e = x && H[zu].find(y => y.k === k); return x ? `${dkName(x)} ${dkSlotNm(e.s, (dkSlots(x.id) || []).length)} 칸` : ''; };
             const tt = document.getElementById('deskFnTitle'); if (tt) tt.textContent = `${dkName(o)} ${dkSlotNm(s, S.length)} 칸에 넣을 것`;

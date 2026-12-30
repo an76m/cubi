@@ -77,7 +77,7 @@
         }
         /* 🛍️ 봉투 속 안내 = 들어 있는 상품에 맞게 (도련 12-04 · '소품' 이란 말 대신) : 넣는 것 (스티커 · 문구 … = 서랍에) · 놓는 것 (책상 소품 · 다이어리 · 스티커첩 = 책상 · 서랍 위에) · 🧱 벽지 = 벽 · 🪵 책상 = 책상
            섞여 있으면 줄마다 하나씩 · 실제로 가는 곳은 아래 dkbGrab 이 정해요 (여기는 글만) */
-        const DKB_HOW = { ck: '🧥 커버는 <b>서랍장</b>에 끌어다 넣어요 · 씌울 때 서랍에서 꺼내요', in: '📥 <b>서랍</b>에 끌어다 넣어요 · 서랍을 누르면 꺼내 쓸 수 있어요', put: '🪑 <b>책상</b>이나 <b>서랍</b> 위에 끌어다 놓아요', app: '💿 앱은 <b>컴퓨터</b>에 끌어다 놓으면 설치돼요 · 컴퓨터가 없으면 <b>서랍</b>에 보관해요', wall: '🧱 벽지는 <b>벽</b>에 끌어다 놓아요', top: '🪵 책상은 <b>책상</b>에 끌어다 놓아요' };
+        const DKB_HOW = { ck: '🧥 커버는 <b>서랍</b>을 눌러 열고 끌어다 넣어요 · 씌울 때 꺼내요', in: '📥 <b>서랍</b>을 눌러 열고 끌어다 넣어요', put: '🪑 <b>책상</b>이나 <b>서랍</b> 위에 끌어다 놓아요', app: '💿 앱은 <b>컴퓨터</b>에 끌어다 놓으면 설치돼요 · 컴퓨터가 없으면 <b>서랍</b>에 보관해요', wall: '🧱 벽지는 <b>벽</b>에 끌어다 놓아요', top: '🪵 책상은 <b>책상</b>에 끌어다 놓아요' };
         const dkbHow = it => it.ck ? 'ck' : dkbKey(it) === 'app' ? 'app' : it.ds === 'wall' ? 'wall' : it.ds ? 'top' : (it.k === 'desk' || it.k === 'tool' || it.al) ? 'put' : 'in';
         const dkbHowTxt = L => Object.keys(DKB_HOW).filter(k => L.some(it => dkbHow(it) === k)).map(k => DKB_HOW[k]).join('<br>');
         /* 봉투 속 : 화면 맨 위 카드 줄 (봉투 위) · 카드를 끌어 책상 소품에 */
@@ -104,6 +104,7 @@
             const at = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest ? t.closest('#deskStage .desk-item') : null; };
             const onBag = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return !!(q && q.closest && q.closest('#dkBagPanel')); };   // 👆 놓은 자리가 봉투 창 위인가 = 그 자리로 봐요 (손가락은 e.target 이 늘 처음 누른 카드라 책상에 안 놓였어요 · 도련 12-21)
             const up = e => {                                                    // 끌기 하나로 (js/deskmove.js dkDrag · 바로 끌어요 · 그림 = 카드)
+                const Q = !onBag(e) && dkbOpenSlot(e.clientX, e.clientY); if (Q) { dkbInto(Q, it, n, j, e.clientX, e.clientY); return; }   // 🗄️ 열린 서랍 창 안 = 그 칸에 (도련 12-31 · js/deskdrawer.js)
                 const t = at(e.clientX, e.clientY), stg = document.getElementById('deskStage');
                 if (it.k === 'desk' && it.id && dkCat(it.id)) {                    // 🪑 산 소품 = 놓은 자리에 바로
                     const o = (it.u && DK.items.find(x => x.u === it.u)) || [...DK.items].reverse().find(x => x.id === it.id && x.at === 'box'), R = stg && stg.getBoundingClientRect();
