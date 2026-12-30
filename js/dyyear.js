@@ -180,14 +180,14 @@
         let dyyBusy = false;
         const dyyIsGift = id => { const I = dyyLine(id); return !!I && !!I.start && !I.f; };   // 🎁 처음받기 (start · 아직 권 폴더 없음 · 도련 11-09)
         function dyyGift() {                                                   // 🎁 처음 선물 (상품 속성 '처음받기' · 도련 11-04) · 다이어리 목록에 바로 (from basic + start · 바인더는 조립된 채로 · 981)
-            const y = dyyThis(), G = DY_DESIGNS.filter(d => d.gift), ids = G.map(d => dyyNewId(y, d)), fl = G.findIndex(d => d.float);
+            const y = dyyThis(), G = DY_DESIGNS.filter(d => d.gift), ids = G.map(d => dyyNewId(y, d));
             const lines = G.map((d, i) => dyyLineNew(ids[i], 'basic', Object.assign({ start: 1 }, d.ch === 'b' ? { cv: dyyCoverOf(y, d, 'basic'), rf: [dyyRefillOf(d, 'basic')] } : {})));   // 🎁 처음받기 = 무료(basic) + start (도련 11-09)
-            dyoSet(dyoAll().filter(x => x.t !== 'date').concat(lines)); if (ids.length) prefSet(DYY_OPEN, DYY_OPEN_L, ids[Math.max(0, fl)]);
+            dyoSet(dyoAll().filter(x => x.t !== 'date').concat(lines)); if (ids.length) prefSet(DYY_OPEN, DYY_OPEN_L, ids[0]);
             setTimeout(() => { if (window.dkvNew) ids.forEach(dkvNew); }, 0);   // 🆕 처음 선물 권 = 책상 줄에 (1356)
             /* 🎁 '처음 선물을 줬다' 표시는 책상 쪽에서 한 번에 (js/desk.js giftMark · 할 일 목록과 같이) : 여기서 먼저 찍으면 그사이 꺼졌을 때 책상이 '예전에 쓰던 사람'으로 알고 남은 선물(마테 …)을 안 줬어요 (도련 12-05 · tests/t_sched) */
             if (window.deskVolInit) deskVolInit(G.map((d, i) => ({ id: ids[i], spot: d.desk, n: d.name })));   // 🎁 처음 책상 자리 = 상품공방 '처음책상' (없으면 봉투 · 도련 11-06)
-            if (window.diag) diag('dygift', { gift: G.map((d, i) => `${ids[i]} ${d.name} ${d.n} ${d.mm}${d.float ? ' 🎈' : ''}`), pg: (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.gift).map(p => `${p.id} ${p.g} ${p.n} ${p.mm}${p.float ? ' 🎈' : ''}`), open: ids[Math.max(0, fl)] || '' });   // 🧾 처음 선물 권 · 띄울 권 (도련 11-19 · 처음 로그인 규격 찾기)
-            window.dkGiftFloat = fl >= 0 ? ids[fl] : (typeof DY_TYPES !== 'undefined' && DY_TYPES.some(p => p.gift && p.float)) ? 'pg' : '';   // 🎈 처음에 떠 있는 권 (js/desk.js deskLoginShow · 'pg' = 페이지 다이어리가 뒤에 떠요)
+            if (window.diag) diag('dygift', { gift: G.map((d, i) => `${ids[i]} ${d.name} ${d.n} ${d.mm}`), pg: (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.gift).map(p => `${p.id} ${p.g} ${p.n} ${p.mm}`), open: ids[0] || '' });   // 🧾 처음 선물 권 · 띄울 권 (도련 11-19 · 처음 로그인 규격 찾기)
+            window.dkGiftFloat = ids[0] || ((typeof DY_TYPES !== 'undefined' && DY_TYPES.some(p => p.gift)) ? 'pg' : '');   // 🎈 처음에 떠 있는 권 = '처음받기' 다이어리 (도련 12-30 '처음받기 하나로 통일' · js/desk.js deskLoginShow · 'pg' = 페이지 다이어리가 뒤에 떠요)
             setTimeout(dyyPaint, 0);                                            // 📐 선물 권 모양으로 다시 그리기 (도련 11-19 : 권이 생기기 전 크기 그대로 떠올랐어요)
             return ids;
         }
@@ -458,7 +458,7 @@
         let dyyFilter = 'all';
         const dyyKindOf = () => 'date';                                       // 받은 권은 모두 날짜형 (바인더 · 노트 · 페이지형은 팔 때 여기에)
         const dyyKindName = b => dyyIsNote(b) ? `📓 ${b.y} 노트` : `📔 ${b.y} 바인더`;
-        const dyyType = b => { const d = dyyDesign(b); return d ? { id: DY_DEF, k: '다이어리', g: d.name, n: d.n, mm: d.mm, b: d.b, r: d.r, c: d.c, cvOk: d.cvOk } : null; };   // 📐 그 권의 모양 (js/skins.js dyNow 와 같은 모양)
+        const dyyType = b => { const d = dyyDesign(b); return d ? { id: DY_DEF, k: '다이어리', g: d.name, n: d.n, mm: d.mm, b: d.b, r: d.r, c: d.c } : null; };   // 📐 그 권의 모양 (js/skins.js dyNow 와 같은 모양)
         function dyyFilterSet(v) { dyyFilter = v; if (window.dyTabSet) dyTabSet('free'); }
         function dyyCells() {
             const cur = dyyBookId();
@@ -485,7 +485,7 @@
         window.dyyDesign = dyyDesign; window.dyyTitle = dyyTitle;
         if (window.prodHook) prodHook(() => { dyoAll(); if (typeof isCoverOpen !== 'undefined' && isCoverOpen) dyyColorPaint(); });   // 📦 내 실물이 바뀌면 = 내가 만든 디자인도 다시 · 펼친 권 색 (js/mine.js)
         const DYY_SEEN = {};   // 🛟 권마다 마지막으로 알던 모양 (도련 11-19 : 디자인이 목록에서 빠져도 다른 디자인 크기로 바뀌지 않게)
-        window.dyyBookType = () => { const b = dyyBook(), t = dyyType(b); if (t && b) { DYY_SEEN[b.id] = t; return t; } if (b && DYY_SEEN[b.id]) return DYY_SEEN[b.id]; const g = DY_DESIGNS.find(d => d.gift && d.float) || DY_DESIGNS.find(d => d.gift) || DY_DESIGNS[0] || {}; return dyyType({ ch: g.ch, c: g.id }); };   // 🎈 띄울 권 디자인 먼저 (도련 11-19 : 처음받기 첫 권이 바이블이라 떠오른 표지가 바이블 크기였어요)   // 📐 펼친 권 모양 (권이 없으면 처음받기 디자인 · js/skins.js dyNow)
+        window.dyyBookType = () => { const b = dyyBook(), t = dyyType(b); if (t && b) { DYY_SEEN[b.id] = t; return t; } if (b && DYY_SEEN[b.id]) return DYY_SEEN[b.id]; const g = DY_DESIGNS.find(d => d.gift) || DY_DESIGNS[0] || {}; return dyyType({ ch: g.ch, c: g.id }); };   // 📐 펼친 권 모양 (권이 없으면 처음받기 디자인 · js/skins.js dyNow)
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['dyyear'] = true;

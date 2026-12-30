@@ -1669,7 +1669,7 @@
             if (UI.menu() || !document.getElementById('deskStage')) return;
             setTimeout(() => {                                                    // 로그인 문이 걷힌 뒤 (권 목록도 다 읽은 뒤)
                 const gf = window.dkGiftFloat;                                    // 🎁
-                if (window.diag) { const t = window.dyLook ? dyLook() : null; diag('dkfloat', { gf: gf === undefined ? '-' : gf, book: window.dyyBookId ? dyyBookId() : '', look: t ? `${t.id} ${t.g || ''} ${t.n || ''} ${t.mm || ''}` : '-', key: prefGet('diary_type', 'malang_diary_type') || '' }); }   // 🧾 로그인 뒤 띄우기 (도련 11-19) 처음 온 날 = 상품공방 '처음띄움' 권만 떠요 (도련 11-06 · '' = 아무 권도 안 떠요 · 'pg' = 페이지 다이어리가 받고 나서 떠요)
+                if (window.diag) { const t = window.dyLook ? dyLook() : null; diag('dkfloat', { gf: gf === undefined ? '-' : gf, book: window.dyyBookId ? dyyBookId() : '', look: t ? `${t.id} ${t.g || ''} ${t.n || ''} ${t.mm || ''}` : '-', key: prefGet('diary_type', 'malang_diary_type') || '' }); }   // 🧾 로그인 뒤 띄우기 (도련 11-19) 처음 온 날 = 상품공방 '처음받기' 다이어리가 떠요 (도련 12-30 · '' = 처음 받는 다이어리가 없어요 · 'pg' = 페이지 다이어리가 받고 나서 떠요)
                 if (gf !== undefined) { if (gf !== 'pg') window.dkGiftFloat = undefined; dkDeskBooks(); if (gf && gf !== 'pg') requestAnimationFrame(() => deskOpenDiary('room')); return; }
                 requestAnimationFrame(() => deskOpenDiary('room'));                     // 이미 떠 있으면 그대로 (권만 바뀌어요)
             }, 350);
