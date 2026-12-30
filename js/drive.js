@@ -1016,7 +1016,7 @@
             }
             const first = D.files.get(Math.min(...D.files.keys()));
             drive[F.prop] = first ? { id: first.id, name: F.name, modifiedTime: mt } : null;
-            if (made && KEY_MADE.includes(which)) { const m = Object.assign({}, prefGet(MADE_KEY, '') || {}); if (!m[which]) { m[which] = 1; prefSet(MADE_KEY, '', m); if (window.deskBackOne) deskBackOne(which); } }   // 🛟 처음 생긴 목록 = 바로 백업도
+            if (made && KEY_MADE.includes(which)) { const m = Object.assign({}, prefGet(MADE_KEY, '') || {}); if (!m[which]) { m[which] = 1; prefSet(MADE_KEY, '', m); } }   // 🛟 처음 생긴 목록 = 바로 백업도
             if (which === 'cafe') drive.cafeBase = new Map(chunkKeys('cafe', null).map(k => { let v = null; try { v = JSON.parse(store.getItem(k)); } catch (e) {} return [k, v]; }).filter(([, v]) => v != null).map(([k, v]) => [k, JSON.stringify(v)]));   // ☕ 합칠 때 기준 = 올린 값
         }
         /* 💤 쓸 때 읽는 목록 파일 (도련 11-07 · 첫 접속자에게 필요한 파일만) : 그 창을 열거나 바꿀 때 한 번 · 없으면 그대로 (바뀔 때 처음 생겨요) · 못 열면 덮어쓰지 않아요
@@ -1120,7 +1120,7 @@
                 for (const f of list) { let t = null; try { t = JSON.stringify(parseJsonObject(await readFileText(f.id), key)); } catch (e) { if (e.type !== 'corrupt') throw e; } texts.push(t); }
                 let win = 0;
                 /* 한쪽이 다른 쪽을 다 품고 더 꾸민 것 = 나중 모습 (한 기기가 올린 답을 못 받고 더 꾸며 또 올렸어요) → 묻지 않고 그쪽 (도련 11-18) */
-                const items = t => { try { const o = JSON.parse(t); return ((o && o.i) || []).map(x => { const y = Object.assign({}, x); delete y.lt; delete y.z; return JSON.stringify(y); }); } catch (e) { return []; } };
+                const items = t => { try { const o = JSON.parse(t); return ((o && o.i) || []).map(x => { const y = Object.assign({}, x); delete y.z; return JSON.stringify(y); }); } catch (e) { return []; } };
                 const extra = t => { try { const o = JSON.parse(t) || {}; return JSON.stringify([o.sj || null]); } catch (e) { return ''; } };
                 const covers = (big, small) => {                                 // big 이 small 의 붙인 것을 모두 가지고 더 있어요 (속지는 같거나 small 에 없어요)
                     const B = items(big), S = items(small), eb = extra(big), es = extra(small), none = JSON.stringify([null]);
@@ -1589,7 +1589,6 @@
             if (typeof dyLoad === 'function') dyLoad();                     // 📒 고른 다이어리 (js/skins.js)
             if (typeof dyySync === 'function') dyySync();                   // 📔 처음 온 다꾸러 = 그 해 기본 다이어리 선물 (js/dyyear.js)
             if (typeof bgoSync === 'function') bgoSync();                   // 🌈 처음 온 다꾸러 = 상품공방 '처음받기' 배경지 · 목록이 없으면 되살리기 (js/bgown.js)
-            if (typeof dmkRescue === 'function') dmkRescue();               // 📓 🗂️ 내가 만든 노트 · 바인더 목록이 없으면 = 백업에서 (js/dymaker.js · 도련 11-06)
             if (typeof dsSync === 'function') dsSync();                     // 🧱 🪵 기본 벽지 · 기본 책상 (js/deskskin.js)
             if (typeof nwRefresh === 'function') nwRefresh();               // ✨ NEW 표시 (☁ diary_new · js/arrival.js)
             if (typeof svcDailyBadges === 'function') svcDailyBadges();     // 🔔 오늘 이미 본 알림 (☁ diary_daily_seen · js/service.js)

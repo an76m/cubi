@@ -22,9 +22,9 @@
             hairCut: 1844, bangCut: 1844, hairGrow: 1, hairSway: 0, hairTip: '#f5a3c0', hairTipA: 0,      // 💇 미용실 : 자른 높이(바탕 그림 칸) · 기른 정도 · 빗질 · 끝 물들이기
             top: 'none', bottom: 'none', dress: 'none', shoes: 'none',
             acc: { bow: false, headband: false, crown: false, glasses: false, beret: false, flower: false, tie: false },
-            accColor: '#ff6b8f', bg: 'color', bgColor: '#ffffff', flip: false,
+            accColor: '#ff6b8f', bgColor: '#ffffff', flip: false,
             lineColor: '#764e47', lineW: 3.2,
-            base: null,                                                                       // 🧸 내 틀 (null = 앱 기본 틀 · 도련 12-13)   // ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께 1~6 · 처음 = 바탕 그림 그대로)   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색 · 예전 무늬 dots · sky … 는 그리기만 남아요)
+            base: null,                                                                       // 🧸 내 틀 (null = 앱 기본 틀 · 도련 12-13)   // ✏️ 선화 (dollcraft 외곽선 색상 · 선 두께 1~6 · 처음 = 바탕 그림 그대로)   // 🎨 배경 = 고른 색 하나 (도련 12-12 · 처음 흰색)
             cloth: {
                 top:    { color: '#ffffff', pat: 'none', patColor: '#ffd1dc', patSize: 1, sleeve: 'short', len: 0.5, slen: 0.42, fl: 1 },
                 bottom: { color: '#ff9fb6', pat: 'none', patColor: '#ffffff', patSize: 1, sleeve: 'short', len: 0.45, slen: 0.42, fl: 1 },
@@ -120,7 +120,7 @@
             mouth: ['cat', 'smile', 'open', 'o', 'pout'],
             hairBack: ['none', 'long', 'bob', 'twin', 'pony', 'bun', 'short'], hairFront: ['none', 'blunt', 'wispy', 'side', 'part', 'up', 'spiky'],
             top: ['none', 'tee', 'blouse', 'shirt', 'hoodie', 'cardigan'], bottom: ['none', 'skirt', 'suspender', 'pants'],
-            dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots'], bg: ['color', 'dots', 'sky', 'check', 'room', 'none']
+            dress: ['none', 'aline', 'princess', 'hanbok'], shoes: ['none', 'mary', 'sneaker', 'boots']
         };
         const DOLL_COLORS = ['skin', 'eyeColor', 'blush', 'lip', 'shadow', 'hairColor', 'accColor', 'hairTip', 'bgColor', 'lineColor'];
         const DOLL_NUMS = { blushA: [0, 1], lipA: [0, 1], shadowA: [0, 0.8], hairCut: [200, 1844], bangCut: [200, 1844], hairGrow: [0.5, 2.5], hairSway: [-1, 1], hairTipA: [0, 1], lineW: [1, 6] };
@@ -775,14 +775,6 @@
             return `<g data-li="${i}" transform="translate(${L.tx || 0} ${L.ty || 0})" opacity="${L.op ?? 1}"><path d="${dollNodesD(L.nodes, L.closed)}" fill="${L.nf ? 'none' : L.fill}" stroke="${L.ns ? 'none' : L.stroke}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
         }
 
-        const DOLL_BGS = pfx => ({
-            dots: `<rect x="-200" y="-200" width="700" height="900" fill="#ffeef3"/><pattern id="${pfx}-bgp" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3" fill="#fff"/><circle cx="19" cy="19" r="3" fill="#fff"/></pattern><rect x="-200" y="-200" width="700" height="900" fill="url(#${pfx}-bgp)"/>`,
-            sky: `<linearGradient id="${pfx}-bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9ff"/><stop offset="1" stop-color="#fff4fb"/></linearGradient><rect x="-200" y="-200" width="700" height="900" fill="url(#${pfx}-bgg)"/><g fill="#fff" opacity=".9"><ellipse cx="60" cy="70" rx="34" ry="13"/><ellipse cx="82" cy="60" rx="20" ry="13"/><ellipse cx="240" cy="120" rx="30" ry="11"/><ellipse cx="258" cy="111" rx="16" ry="11"/></g>`,
-            check: `<rect x="-200" y="-200" width="700" height="900" fill="#eef7f1"/><pattern id="${pfx}-bgp" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="16" height="32" fill="#cfeedd" opacity=".7"/><rect width="32" height="16" fill="#cfeedd" opacity=".7"/></pattern><rect x="-200" y="-200" width="700" height="900" fill="url(#${pfx}-bgp)"/>`,
-            room: `<rect x="-200" y="-200" width="700" height="900" fill="#fff6e8"/><pattern id="${pfx}-bgp" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="24" fill="#ffe7c7"/></pattern><rect x="-200" y="-200" width="700" height="550" fill="url(#${pfx}-bgp)"/><rect x="-200" y="350" width="700" height="400" fill="#f3d2b3"/><rect x="-200" y="346" width="700" height="8" fill="#e8b994"/>`,
-            none: ''
-        });
-
         /* ---------- 인형 전체 SVG ----------
            opts.bg    : 배경 그리기 (인형방·자랑 카드) / false면 투명 (일기에 붙일 때)
            opts.crop  : 인형 둘레만 잘라내기 (일기 스티커용)
@@ -1002,7 +994,7 @@
             if (live && opts.hop) body = `<g>${anim('translate', '0 0;0 -16;0 0;0 -5;0 0', 0.7, 'keyTimes="0;.3;.6;.8;1" repeatCount="1"').replace('repeatCount="indefinite" ', '')}${body}</g>`;   // 💕 콩 뛰기 (한 번)
             if (D.flip) body = `<g transform="translate(${DOLL_W} 0) scale(-1 1)">${body}</g>`;
             const vb = opts.crop ? (rig ? '0 -12 300 482' : '46 0 208 470') : `0 0 ${DOLL_W} ${DOLL_H}`;   // 직접 만든 움직임은 팔다리가 넓게 움직여서 옆을 덜 잘라요
-            const bg = opts.bg === false ? '' : D.bg === 'color' ? `<rect x="-200" y="-200" width="700" height="900" fill="${D.bgColor}"/>` : (DOLL_BGS(pfx)[D.bg] || '');   // 🎨 배경 색 (12-12)
+            const bg = opts.bg === false ? '' : `<rect x="-200" y="-200" width="700" height="900" fill="${D.bgColor}"/>`;   // 🎨 배경 색 (12-12)
             return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}"${opts.attrs ? ' ' + opts.attrs : ''}><defs>${defs.join('')}</defs>${bg}${body}</svg>`;
         }
 

@@ -44,13 +44,13 @@ self.addEventListener('message', e => {
     if (e.data && e.data.dash && e.ports[0]) dashLoad().then(d => e.ports[0].postMessage(d)).catch(() => {});
     if (e.data && e.data.upd && e.ports[0]) updRead().then(L => e.ports[0].postMessage({ log: L, building, sw: SW_V })).catch(() => {});
 });
-const SW_V = '1760';                                              // 🔄 이 워커 판 (고치면 올려요 · 상황판에 보여요)
+const SW_V = '2310';                                              // 🔄 이 워커 판 (고치면 올려요 · 상황판에 보여요)
 const BASE = new URL('./', self.location).href;                 // 사이트 맨 위
 const INDEX_KEY = BASE + 'index.html';
 const freshIndex = () => gh(INDEX_KEY + '?t=' + Date.now(), { cache: 'no-store' });   // 첫 화면은 늘 깃허브 원본에서 (도련 11-12 : 기기 보관 · 중간 서버(CDN) 10분 보관을 모두 건너뛰어요)
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.delete('malang-kit-v1').then(() => self.clients.claim()).then(() => {   // 예전 그림 보관함(10-25) 치우기
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim().then(() => {
     e.waitUntil(askVersion().then(v => v === 'off' ? offAll() : readyVersion().then(h => h ? null : freshIndex().then(x => x.ok ? x.text() : '').then(t => t && build(t)))).catch(() => {}));   // 처음 설치 = 다음에 열 때 바로 보관함에서 열리게 지금 만들어 둬요
 })));
 

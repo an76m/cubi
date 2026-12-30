@@ -141,13 +141,13 @@
            · 화면 · 코드는 예전처럼 DK.items 하나 (at : 'desk' = 배치에 있음 · 'box' = 없음) · 목록에 없는 자리는 버려요 (목록이 진짜) · 보관함에서 꺼내면 그 소품 처음 자리라 보관함 자리는 안 남겨요 */
         const DK_OWN_KEY = 'diary_desk_own', DK_OWN_LOCAL = 'malang_desk_own', DK_POS_KEY = 'diary_desk_pos', DK_POS_LOCAL = 'malang_desk_pos';
         const DK_SPOT = ['x', 'y', 'lz', 'fl', 'lp', 'lb', 'on'];                  // 자리 · 놓인 모습 (배치.json) · 나머지(u · id · c · g · p · cs · tag)는 목록
-        function dkJoin(own, pos) {                                                // 목록 + 자리 → 예전 모양 한 줄
+        function dkJoin(own, pos) {                                                // 목록 + 자리 → 한 줄
             if (!Array.isArray(own)) return null;
             pos = pos && typeof pos === 'object' && !Array.isArray(pos) ? pos : {};
             const spot = p => { const b = {}; if (p && typeof p === 'object') DK_SPOT.forEach(k => { if (k in p) b[k] = p[k]; }); return b; };   // 자리만 (무엇인지는 목록이 진짜 · 예전 백업 자리가 목록을 덮지 않게)
             return own.map(o => { const p = o && typeof o.u === 'string' && pos[o.u]; return o ? Object.assign({}, o, spot(p), { at: p ? 'desk' : 'box' }) : o; });
         }
-        function dkSplit(L) {                                                      // 예전 모양 → 목록 · 자리
+        function dkSplit(L) {                                                      // 한 줄 → 목록 · 자리
             const own = [], pos = {};
             (L || []).forEach(o => {
                 if (!o || typeof o.u !== 'string') return;

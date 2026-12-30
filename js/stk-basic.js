@@ -27,8 +27,8 @@
         }
         /* 주소 그림 → data 주소 · 한 번 받은 건 기억
            🗜 png · jpg · webp = 받은 파일 그대로 (서버 그림은 스티커 도구가 이미 줄였어요 · 96색 무손실 WebP 를 다시 굽지 않아요 · 도련 11-04)
-              svg 처럼 그대로 못 쓰는 것만 굽기 (cvSmall : 크롬 WebP 0.9 · 사파리 투명 PNG / 불투명 JPG) · jpeg = 예전 이름 (지금은 안 써요) */
-        function sbData(url, jpeg) {
+              svg 처럼 그대로 못 쓰는 것만 굽기 (cvSmall : 크롬 WebP 0.9 · 사파리 투명 PNG / 불투명 JPG) */
+        function sbData(url) {
             if (sbCache.has(url)) return sbCache.get(url);
             const p = new Promise((ok, no) => {
                 const im = new Image(); im.crossOrigin = 'anonymous';
@@ -76,7 +76,7 @@
                 else if (kind === 'tk') out.push({ bigs, cnt: `${+x.P.묶음장수}장`, inf: `🧻 ${+x.P.묶음장수}장`, look: 'tkimg', thumbs: [thumb(x.url, 200)],   // 🧻 한 묶음 · 풀칠 띠 색 = 상품
                     take: async () => ({ k, imgs: [(await sbData(kitAt(x.url, 600))).src], q0: +x.P.묶음장수, x: { pad: 'my', glue: x.P.풀칠색, mm: x.P.크기.slice(0, 2) } }) });   // 📏 크기 = [가로, 세로] mm (상품공방)
                 else if (kind === 'leaf') out.push({ bigs, cnt: `${x.P.규격 || ''} ${+x.P.묶음장수}장`.trim(), look: 'leafimg', lb: ['📃 ' + (String(x.P.이름 || '').trim() || '속지'), `${x.P.규격 || ''} · ${+x.P.묶음장수 || 1}장`], two: !!x.P.양쪽, ar: (m => m ? m[0] * (x.P.양쪽 ? 2 : 1) / m[1] : 0)(MK.mmOf(x.P.mm)), thumbs: [thumb(x.url, 240)],
-                    take: async () => ({ k, imgs: [(await sbData(kitAt(x.url, x.P.양쪽 ? 1800 : 900), true)).src], q0: +x.P.묶음장수, x: { lf: 'my', sz: lfSz(x.P.mm), two: !!x.P.양쪽 } }) });   // 📏 규격 = 상품공방 (같은 규격 다이어리에만)
+                    take: async () => ({ k, imgs: [(await sbData(kitAt(x.url, x.P.양쪽 ? 1800 : 900))).src], q0: +x.P.묶음장수, x: { lf: 'my', sz: lfSz(x.P.mm), two: !!x.P.양쪽 } }) });   // 📏 규격 = 상품공방 (같은 규격 다이어리에만)
                 else if (kind === 'memo') out.push({ bigs, cnt: `${+x.P.묶음장수}장`, inf: `📝 ${+x.P.묶음장수}장`, look: 'memoimg', thumbs: [thumb(x.url, 120)],   // 📝 한 묶음 · 글자색 = 상품
                     take: async () => { const d = await sbData(kitAt(x.url, 600)); return { k, imgs: [d.src], q0: +x.P.묶음장수, x: { pp: 'img', w: d.w, h: d.h, tc: x.P.글자색, mm: +x.P.가로 } }; } });   // 📏 가로 mm (상품공방)
             });

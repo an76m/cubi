@@ -119,7 +119,6 @@
         }
         window.dmkStarter = dmkStarter;
         /* 🛟 다이어리 목록이 없어지면 = js/dyyear.js dyySync 가 권마다 한 줄 그대로 (노트 · 바인더도 · 981) */
-        window.dmkRescue = () => {};
 
         /* ---------- 🧩 바인더 조립 : 표지 하나 + 내지 (🧩 재료 목록에서 · 끼우면 빠지고 · 빼면 돌아와요 · 981) ---------- */
         let dmkRm = null;                                                      // { id(고칠 때), g, from, cv: 표지 재료, rf: [내지 재료], o0: { cv, rf } (고치기 전 · 돌려줄 것) }

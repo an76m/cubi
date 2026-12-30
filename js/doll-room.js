@@ -566,7 +566,6 @@
             const ks = path.split('.'), last = ks.pop(), o = ks.reduce((q, k) => q[k], DR.doll);
             if (o[last] !== v) dollPush();                                       // ↩ 쉬움 고르기도 되돌리기 한 칸 (도련 12-19 · 예전 = 기록이 없어서 되돌리기가 안 됐어요)
             o[last] = v;
-            if (last === 'bgColor') DR.doll.bg = 'color';                            // 🎨 배경 색을 고르면 = 색 배경
             if (last === 'sleeve' && SLEEVE_LEN[v]) ks.reduce((o, k) => o[k], DR.doll).slen = SLEEVE_LEN[v];   // 소매 모양을 고르면 길이도 그 모양 기본으로
             dollActive(); dollChanged(); renderDollStage(); renderDollPanel();
             const c = dollCounts(DR.doll);
@@ -858,7 +857,7 @@
             }
             if (t.dataset.dhcin) DR.hcolor = t.value;
             if (t.dataset.dpcin) { DR.pcolor = t.value; if (DR.psel >= 0 && DR.deco === 'patch') { once(); DR.doll.patch[DR.psel].c = t.value; dollChanged(); renderDollStage(); } }
-            if (t.dataset.dcolor) { once(); const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; if (last === 'bgColor') DR.doll.bg = 'color'; dollChanged(); renderDollStage(); }
+            if (t.dataset.dcolor) { once(); const ks = t.dataset.dcolor.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], DR.doll)[last] = t.value; dollChanged(); renderDollStage(); }
         });
         document.addEventListener('change', e => {
             const t = e.target, room = document.getElementById('dollRoom');

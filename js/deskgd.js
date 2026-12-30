@@ -52,16 +52,6 @@
                 }
                 return '';
             };
-            {                                                                      // 🗄️ 문구함 = 서랍 하나만 (도련 11-13 · 스티커처럼) : 예전에 여러 칸이면 문구가 가장 많은 칸 하나로 모아요
-                const G = []; Object.keys(H).forEach(u => H[u].forEach(e => { if (e.k === 'gd') G.push([u, e]); }));
-                if (G.length > 1) {
-                    const cnt = p => Object.values(at).filter(x => x === p).length;
-                    G.sort((a, b) => cnt(b[0] + ':' + b[1].s) - cnt(a[0] + ':' + a[1].s));
-                    const keep = G[0][0] + ':' + G[0][1].s;
-                    G.slice(1).forEach(([u, e]) => { const p = u + ':' + e.s; Object.keys(at).forEach(id => { if (at[id] === p) { at[id] = keep; ch = true; } }); H[u] = H[u].filter(x => x !== e); if (!H[u].length) delete H[u]; });
-                    if (ch) dkwAtSet(at); dkHomesSet(H); if (window.dknPaintAll) setTimeout(dknPaintAll, 0);
-                }
-            }
             dkwOwnAll().forEach(id => {
                 if (at[id] && dkwPlaceOk(at[id])) return;
                 const w = !at[id] && st.has(id) ? first(id) : '';

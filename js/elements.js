@@ -266,18 +266,15 @@
         window.elKeepCenter = elKeepCenter;
         /* 🔒 ✅ 완료한 페이지 = 붙인 것 모두 고정 (도련 11-14 · js/pagedone.js · 예전 '손댄 지 24시간 지나면 하나씩 고정'은 없앴어요)
            - 고정된 것 : 옮기기 · 돌리기 · 크기 · 글 고치기 · 메뉴(순서 · 🗑 삭제) 모두 안 돼요 · 덧붙이기도 안 돼요
-           - el.dataset.lt = 마지막으로 손댄 시각 (저장 lt) : 예전 페이지가 완료한 것인지 알아볼 때만 써요 (js/pagedone.js pgDoneOf) */
+           */
         const elLocked = el => !!el && !!(window.pgDoneNow && pgDoneNow());
-        const elTouch = el => { if (el && el.dataset) el.dataset.lt = Date.now(); };
         function elLockSay(x, y) { const t = '✅ 완성한 페이지예요 · 고칠 수 없어요'; if (window.twzSay && x != null) twzSay(x, y, t, 2000); else return showMsg(t); }
-        window.elLocked = elLocked; window.elLockSay = elLockSay; window.elTouch = elTouch;
-        document.addEventListener('input', e => { const b = e.target && e.target.closest && e.target.closest('#canvasArea > .element-box'); if (b && !elLocked(b)) elTouch(b); }, true);   // ✏️ 글을 고치면 다시 24시간
+        window.elLocked = elLocked; window.elLockSay = elLockSay;
         document.addEventListener('focusin', e => {                           // 🔒 완료한 페이지의 글
             const t = e.target, b = t && t.tagName === 'TEXTAREA' && t.closest('#canvasArea > .element-box');
             if (b && elLocked(b)) { t.readOnly = true; t.blur(); const r = b.getBoundingClientRect(); elLockSay(r.left + r.width / 2, r.top + r.height / 2); }
         }, true);
         function makeTransformable(el) {
-            if (!el.dataset.lt) elTouch(el);                                  // 새로 붙인 것 = 지금부터 24시간
             zRoom(); el.style.zIndex = zIndexCounter++;
             const p0 = 100 + (window.dyVisX ? dyVisX() : 0);                   // 새로 놓는 자리 : 보이는 쪽의 왼쪽 위 (📱 한쪽 보기 · 오른쪽 쪽이면 오른쪽 쪽에 · 도련 10-19)
             let posX = p0, posY = 100, scale = 1, rotation = 0; el._p0 = p0;
@@ -329,7 +326,6 @@
 
             const onStart = (e) => {
                 if (elLocked(el)) { const p0 = getClientPos(e); e.stopPropagation(); if (e.cancelable) e.preventDefault(); actionType = null; elLockSay(p0.x, p0.y); return; }   // 🔒 고정
-                elTouch(el);                                                    // 손댔어요 → 다시 24시간
                 /* 두 번째 손가락이 다른 것 위에 닿으면 고른 걸 바꾸지 않음 */
                 if (e.touches && e.touches.length > 1 && selectedElement && selectedElement !== el) return;
                 selectElement(el);
@@ -433,7 +429,6 @@
             el.addEventListener('wheel', (e) => {
                 if (EL_SCALE_LOCK) return;                                      // 🔒 크기 막기 : 휠로 크기가 안 바뀌어요
                 if (elLocked(el)) return;                                       // 🔒 고정 (도련 10-29)
-                elTouch(el);
                 e.preventDefault();
                 scale = parseFloat(el.dataset.scale) || 1;
                 posX = parseFloat(el.dataset.posX) || 0;
@@ -1016,7 +1011,6 @@
                 if (w) item.w = Math.round(w);
                 if (h) item.h = Math.round(h);
                 item.z = parseInt(el.style.zIndex) || 1;
-                if (+el.dataset.lt) item.lt = +el.dataset.lt;                 // 🔒 마지막으로 손댄 시각 (24시간 뒤 고정)
                 item.bw = el.offsetWidth; item.bh = el.offsetHeight;
                 Object.assign(item, pgToMm({ posX: el.dataset.posX, posY: el.dataset.posY, scale: el.dataset.scale, boxW: item.bw, boxH: item.bh }, cvNow, el.dataset.bs));   // 📏 쪽 · mm (js/page.js)
                 if (img && el.dataset.float) item.fm = 1;
@@ -1107,7 +1101,6 @@
                 el.appendChild(span);
             }
 
-            el.dataset.lt = +data.lt || 1;   // 🔒 시각이 없으면 = 고정
             if (interactive) makeTransformable(el);
             { const ta = el.querySelector('textarea'); if (ta && interactive && elLocked(el)) ta.readOnly = true; }   // 🔒 고정된 글은 못 고쳐요
 

@@ -279,23 +279,20 @@
            - 같은 종이 파일이 둘이면(옛 파일을 못 지운 채) 나중 것만 · 다른 계정 파일이라 하나도 못 풀면 되살리지 않아요 (null → 'corrupt')
            - 바인더 · 이형지 자리는 그 종류 스티커첩(또는 그 백업)이 기억해요
            - 목록이 없고 백업도 없으면 처음 쓰는 종류 → [] (한 번 보고 나면 다시 찾지 않아요) · 목록이 깨졌으면 백업이 없어도 종이 파일로 되살려요 */
-        /* 종이 파일 하나 → 목록 한 칸 (되살리기 ownRescue · 🗓 빠진 종이 점검 ownOrphanHeal 이 같이 써요) · b = 예전 목록 칸 (있으면 그 표시 그대로) */
-        async function ownEntOf(x, s, k, b) {
+        /* 종이 파일 하나 → 목록 한 칸 (되살리기 ownRescue · 🗓 빠진 종이 점검 ownOrphanHeal 이 같이 써요) */
+        async function ownEntOf(x, s, k) {
             const id = s.id, sx = s.x || {};
-                const e = b ? Object.assign({}, b) : { id, at: Date.parse(x.createdTime) || Date.now(), from: s.from || 'basic', nm: s.nm || '' };
+                const e = { id, at: Date.parse(x.createdTime) || Date.now(), from: s.from || 'basic', nm: s.nm || '' };
                 e.f = x.id; e.k = s.k || e.k || k; e.n = s.imgs.length || 1;
                 e.u = s.imgs.map((v, j) => v == null ? j : -1).filter(j => j >= 0); delete e.m;   // 🤍 이형지북 스티커는 되살리지 못해요 → 그 칸은 시트로 돌아와요
                 if (s.q0) { e.q0 = s.q0; e.q = Math.max(0, +s.q || 0); }
-                if (!b) {
-                    if (s.ts) e.ts = 1;
-                    if (s.b) e.b = s.b;
-                    if (s.start) e.start = 1; if (s.via) e.via = s.via; if (s.rel) e.rel = 1;   // 🛟 종이 파일에서 되살릴 때 표시도 (도련 11-09)
-                    if (sx.pad || sx.lf || sx.pp || sx.glue || sx.bg) e.x = { pad: sx.pad, lf: sx.lf, pp: sx.pp, glue: sx.glue, bg: sx.bg, w: sx.w, h: sx.h, tc: sx.tc };   // w · h · tc = 그림 메모지 크기 · 글자색
-                    if (e.k === 'tape') e.th = s.imgs.find(Boolean) || '';            // 🎀 테이프 = 테이프 그림 그대로 (받을 때처럼 · 정사각형 미리보기면 책상 롤이 하얗게 보여요 · 11-11)
-                    else if (e.k === 'tk' && sx.pad === 'my') e.th = s.imgs[0] || '';
-                    else if (!(e.k === 'memo' && sx.pp && sx.pp !== 'img')) e.th = await ownThumb(s.imgs).catch(() => '');
-                } else if (e.k === 'tape') { const u = s.imgs.find(Boolean); if (u && /^data:image\/svg/.test(u)) e.th = u; }   // 🎀 (11-11)
-                else if (e.th && !e.us && e.k !== 'tk' && e.k !== 'memo') e.th = await ownThumb(s.imgs).catch(() => e.th);   // 뗀 자리가 비게
+                if (s.ts) e.ts = 1;
+                if (s.b) e.b = s.b;
+                if (s.start) e.start = 1; if (s.via) e.via = s.via; if (s.rel) e.rel = 1;   // 🛟 종이 파일에서 되살릴 때 표시도 (도련 11-09)
+                if (sx.pad || sx.lf || sx.pp || sx.glue || sx.bg) e.x = { pad: sx.pad, lf: sx.lf, pp: sx.pp, glue: sx.glue, bg: sx.bg, w: sx.w, h: sx.h, tc: sx.tc };   // w · h · tc = 그림 메모지 크기 · 글자색
+                if (e.k === 'tape') e.th = s.imgs.find(Boolean) || '';            // 🎀 테이프 = 테이프 그림 그대로 (받을 때처럼 · 정사각형 미리보기면 책상 롤이 하얗게 보여요 · 11-11)
+                else if (e.k === 'tk' && sx.pad === 'my') e.th = s.imgs[0] || '';
+                else if (!(e.k === 'memo' && sx.pp && sx.pp !== 'img')) e.th = await ownThumb(s.imgs).catch(() => '');
             return e;
         }
         /* 🗓 빠진 종이 점검 (도련 12-02 · js/sched.js) : 받기 중간에 끊기면 종이 파일은 생겼는데 목록에 못 들어가요 (ownAddMany = 종이 먼저 → 목록)
@@ -312,7 +309,7 @@
             for (const x of cand) {
                 let s; try { s = await ownUnlock(await readFileText(x.id)); } catch (e) { continue; }
                 if (!s || !Array.isArray(s.imgs) || !/^[\w-]{4,40}$/.test(s.id || '') || knownI.has(s.id) || goneS.has(s.id) || (s.k && s.k !== k)) continue;
-                const e = await ownEntOf(x, s, k, null); if (ownHas(e)) { add.push(e); knownI.add(s.id); }
+                const e = await ownEntOf(x, s, k); if (ownHas(e)) { add.push(e); knownI.add(s.id); }
             }
             if (!add.length) return 0;
             return ownSerial(async () => {
@@ -341,15 +338,13 @@
             const none = () => { if (why === 'missing') { O.noR.add(nk); if (window.diag) diag('noList', { k }); return []; } return null; };   // 🧾 목록 없음 = 빈 목록으로 (처음 쓰는 종류)
             if (why === 'missing' && O.noR.has(nk)) return [];
             const dir = await ownKindDir(k, false); if (!dir) return none();
-            let base = [], bkOk = false;
-            const d0 = ownK(k), bkReal = false, tb0 = d0.tBase;                  // 🛟 백업 파일 없음 (도련 11-17) = 휴지통 목록 · 종이 파일로                                                  // 이 폴더의 진짜 백업이 있는지 (휴지통 목록은 빼고 · 아래 '방금 만든 종이뿐' 기다림에 써요 · 11-11)
-            if (Array.isArray(d0.tBase)) { const tb = ownIdxClean(d0.tBase, k); tb.forEach(e => { if (!base.some(b => b.id === e.id)) base.push(e); }); if (tb.length) bkOk = true; d0.tBase = null; }   // 🗑 휴지통에 들어간 목록도 바탕으로 (받은 때 · 이름 · 바구니 미리보기)
-            /* 백업도 없으면 : 그 폴더에 종이 파일이 있을 때만 종이로 되살려요 (예전엔 '처음 쓰는 종류'로 보고 빈 목록 → 종이는 남았는데 안 보이던 것 · 도련 11-06) */
+            const d0 = ownK(k);
+            /* 그 폴더에 종이 파일이 있을 때만 종이로 되살려요 (예전엔 '처음 쓰는 종류'로 보고 빈 목록 → 종이는 남았는데 안 보이던 것 · 도련 11-06) */
             const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,modifiedTime,createdTime')).filter(x => /^[a-z0-9]+\.json$/i.test(x.name));   // 내 종이만 (_ 목록 · 스티커첩 · 백업 · 공유하기 내-/받은- 파일은 빼요)
-            if (!bkOk && !files.length) return none();                          // 종이도 없으면 = 정말 처음 쓰는 종류
-            if (!bkReal && why === 'missing' && !files.some(x => Date.now() - Date.parse(x.createdTime || 0) > 10 * 60 * 1000)) { d0.tBase = tb0; if (window.diag) diag('rescueWait', { k, papers: files.length }); return none(); }   // 방금 만든 종이뿐 = 첫 종이를 받는 중 (목록이 곧 생겨요 · 10분 넘은 종이가 있을 때만 되살려요)
+            if (!files.length) return none();                          // 종이도 없으면 = 정말 처음 쓰는 종류
+            if (why === 'missing' && !files.some(x => Date.now() - Date.parse(x.createdTime || 0) > 10 * 60 * 1000)) { if (window.diag) diag('rescueWait', { k, papers: files.length }); return none(); }   // 방금 만든 종이뿐 = 첫 종이를 받는 중 (목록이 곧 생겨요 · 10분 넘은 종이가 있을 때만 되살려요)
             if (window.ledgerMix) d0.gone = ownGoneClean(ledgerMix('own:' + k, d0.gone || []));   // 📒 장부의 영구삭제도
-            const goneS = new Set((d0.gone || []).map(x => x.u)); base = base.filter(e => !goneS.has(e.id));   // 🚛 영구삭제 번호는 되살리지 않아요
+            const goneS = new Set((d0.gone || []).map(x => x.u));   // 🚛 영구삭제 번호는 되살리지 않아요
             const got = new Map(); let i = 0;
             await Promise.all(Array.from({ length: 4 }, async () => {
                 while (i < files.length) {
@@ -361,15 +356,15 @@
                     if (!was || String(x.modifiedTime) > String(was.x.modifiedTime)) got.set(s.id, { x, s });
                 }
             }));
-            if (!bkOk && !got.size) return none();
+            if (!got.size) return none();
             const list = [];
-            for (const [id, { x, s }] of got) {
-                const e = await ownEntOf(x, s, k, base.find(e => e.id === id));
-                if (ownHas(e)) list.push(e);                                      // 🗑 버린 종이도 그대로 (백업의 bin 표시째)
+            for (const { x, s } of got.values()) {
+                const e = await ownEntOf(x, s, k);
+                if (ownHas(e)) list.push(e);                                      // 🗑 버린 종이도 그대로
             }
             list.sort((p, q) => (p.at || 0) - (q.at || 0));
             { const TM = ownK(k).tm || {}; list.forEach(e => { const t = TM[e.id]; if (t) OWN_SIDE.forEach(q => { if (t[q] != null) e[q] = t[q]; }); }); }   // 🖼 썸네일 파일이 남았으면 그림 정보도 그대로 (📚 나눈 목록)
-            if (window.diag) diag('rescue', { k, why, n: list.length, papers: files.length, base: base.length });   // 🧾
+            if (window.diag) diag('rescue', { k, why, n: list.length, papers: files.length });   // 🧾
             await ownIdxWrite(k, list);
             O.noR.delete(nk); ownRescueSay();
             return list;
@@ -998,12 +993,12 @@
             if (P === undefined) { const m = ownFilesGet(k); P = m && Array.isArray(m.A) && m.A.length ? { A: m.A } : await find(); }   // ⚡ 아는 번호면 바로 (지워진 번호는 changes 로 이미 잊었어요)
             const known = P => { d.Af = new Map((P ? P.A : []).map(([n, id]) => [n, { id, b: '' }])); };   // 되살려 쓸 때도 그 파일에 (같은 이름 파일이 둘 생기지 않게)
             d.acn = new Map(); d.albF = null; known(P);
-            if (!P) return ownAlbRescue(k, 'missing');
+            if (!P) return null;
             const one = async ([n, id]) => { const t = await readFileText(id); if (!t.trim()) throw Object.assign(new Error('empty'), { code: 'corrupt' }); const o = await ownUnlock(t), b = JSON.stringify(o); return { n, id, o, b, r: chunkRatio(chunkBytes(b), t.length) }; };   // r = 📏 줄어드는 비율 (js/drive.js chunkRatio)
             let R;
             try { R = await Promise.all(P.A.map(one)); } catch (e) {
-                if (e && e.code === 'gone') { P = await find(); known(P); if (!P) return ownAlbRescue(k, 'missing'); try { R = await Promise.all(P.A.map(one)); } catch (e2) { if (e2 && e2.code === 'gone') return ownAlbRescue(k, 'missing'); const r = await ownAlbRescue(k, 'corrupt'); if (r) return r; throw e2; } }
-                else { const r = await ownAlbRescue(k, 'corrupt'); if (r) return r; throw e; }
+                if (e && e.code === 'gone') { P = await find(); known(P); if (!P) return null; try { R = await Promise.all(P.A.map(one)); } catch (e2) { if (e2 && e2.code === 'gone') return null; throw e2; } }
+                else throw e;
             }
             const all = { bd: [], rl: [], g: {} };
             R.forEach(x => {
@@ -1015,19 +1010,6 @@
             });
             d.albF = { id: R[0].id };
             return ownAlbPart(all, k);
-        }
-        /* 🛟 스티커첩 되살리기 : 그 종류 파일이 없어졌거나 깨졌을 때 백업이 있으면 (바인더를 한 번도 안 만든 종류는 백업도 없어서 null) */
-        async function ownAlbRescue(k, why) {
-            const nk = O.kw + '|alb|' + k;
-            if (why === 'missing' && O.noR.has(nk)) return null;
-            const d0 = ownK(k), tA = d0.tAlb; d0.tAlb = null;                     // 🛟 백업 파일 없음 (도련 11-17) = 휴지통에 들어간 스티커첩만
-            if (!tA) { if (why === 'missing') O.noR.add(nk); return null; }
-            const a = ownAlbPart(tA, k);                                 // 🗑 휴지통에 들어간 스티커첩 (도련 11-06)
-            if (window.diag) diag('rescue', { k, f: '스티커첩', why, ok: a ? 1 : 0 });
-            if (!a) return null;
-            await ownAlbWrite(k, ownAlbumClean(a, null));
-            O.noR.delete(nk); ownRescueSay();
-            return a;
         }
         async function ownAlbWrite(k, a) {
             if (ownHeldNow()) { OWN_HELD.alb.set(k, JSON.parse(JSON.stringify(ownAlbPart(a, k)))); ownHeldLater(); return; }

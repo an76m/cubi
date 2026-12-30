@@ -220,7 +220,6 @@
         if (orphan.length && window.ownDropHeld) ownDropHeld(orphan);
         let L = all.filter(r => !PG.drafts.has(r.key)).sort((a, b) => (b.at || 0) - (a.at || 0));
         if (!L.length) { if (!all.length && !PG.drafts.size && window.dwTell) dwTell('dy:', o => '꾸미던 ' + label(o.k.slice(3))); return; }   // 📍 이 기기엔 없고 다른 기기에 꾸미던 페이지 (다꾸완료 전 · 그 기기에서만 · js/tempsave.js)
-        if (L.length > 1) { const old = L.slice(1); old.forEach(r => draftDel(r.key)); if (window.ownDropHeld) ownDropHeld(old.map(r => r.key)); L = [L[0]]; }   // 예전에 여러 개 남은 것 = 가장 최근 것만
         const r = L[0], nm = label(r.key, r);
         if (typeof ensureKeyLoaded === 'function') { try { await ensureKeyLoaded(r.key); } catch (e) {} }
         if (drive.loadedDays.has(r.key) && r.base !== fp(PG.orig.has(r.key) ? PG.orig.get(r.key) : store.getItem(r.key))) { drop(r.key); ui(); return; }   // ☁ 그 사이 드라이브가 바뀌었어요 = 드라이브 것 (묻지 않아요) · 못 읽었으면 그대로 두고 다음에
