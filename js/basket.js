@@ -785,16 +785,16 @@
     /* 📚 책 엔진에 이 책의 다른 점만 알려 줘요 (js/book.js) */
     function abFltSpec(t, x, U) {                                             // U = 📒 🤍 책상에 띄운 책 { byId } (없으면 = 서랍에서 연 책 · 지금 서랍 B)
         const pages = t === 'bd' ? Math.ceil(x.n / abPer(x)) : x.n, byId = U ? U.byId : null;
-        const nm = (x.lb || '').trim() || (t === 'bd' ? ((abBdP(x).P || {}).이름 || '스티커바인더') : '이형지북');
+        const nm = (x.lb || '').trim() || String((((t === 'bd' ? abBdP(x) : abRlP(x)) || {}).P || {}).이름 || (t === 'bd' ? '스티커바인더' : '이형지북'));
         return {
             id: x.id, cls: 'bk-' + t, pages, posKey: U ? ABF_POS + ':' + x.id : ABF_POS, mm: abMmOf(t, x),   // 📏 한 쪽 = 그 상품 규격 mm · 책상에 띄운 책 = 권마다 자리 (여러 권 · 도련 11-22)
-            colors: t === 'bd' ? abCol(x) : abRlCol(x), face: abFace(t, x),
+            colors: t === 'bd' ? abCol(x) : abRlCol(x), face: abFace(t, x), vars: t === 'rl' && /^#[0-9a-f]{6}$/i.test(((abRlP(x) || {}).P || {}).스프링 || '') ? { '--spr': abRlP(x).P.스프링 } : {},   // 🌀 트윈링 색 = 상품 '스프링'
             page: p => t === 'bd' ? `<div class="abx-pg" style="${abInVars(t, x)}">${abPocketsAt(x, p, byId)}<b class="abx-no">${p + 1}</b></div>`
                 : `<div class="ab-rel abx-wax abf-rl" style="${abInVars(t, x)}" data-pg="${p}">${abRelItems(x, p, byId)}${x.it.some(o => (o.pg || 0) === p) ? '' : `<span class="ab-relhint">${x.it.length ? '이 페이지는 비어 있어요' : '비어 있어요<br>📒 스티커 정리에서 떼어 붙여요'}</span>`}</div>`,
             blank: () => t === 'bd' ? `<div class="abx-pg end" style="${abInVars(t, x)}"></div>` : `<div class="ab-rel abx-wax abf-rl end" style="${abInVars(t, x)}"></div>`,
-            cover: () => `<div class="bk-cover ${t}"><span class="bk-cvlb">${t === 'bd' ? '📒' : '🤍'} ${esc(nm)}</span><small>${(s => s ? esc(s) + ' · ' : '')(String(((t === 'bd' ? abBdP(x) : abRlP(x)) || { P: {} }).P.규격 || ''))}${pages}페이지</small>${U ? '<span class="bk-hint">◀ 밀어서 열기</span>' : ''}</div>`,   // 🪑 책상에 띄운 책 = 다이어리 겉표지처럼 '밀어서 열기'
-            spine: two => t === 'bd' ? ABS_RING.repeat(3) + '<span></span>' + ABS_RING.repeat(3) : '<i></i>'.repeat(14), cvSpine: t === 'bd' ? 'ring' : 'spring',
-            title: () => `${t === 'bd' ? '📒' : '🤍'} ${esc(nm)} <small>· 표지</small>`,
+            cover: () => `<div class="bk-cover ${t}">${(x.lb || '').trim() ? `<span class="bk-cvlb">${t === 'bd' ? '📒' : '🤍'} ${esc(nm)}</span>` : ''}<small class="ck-tag">${(x.lb || '').trim() ? '' : esc(String((t === 'bd' ? abBdP(x) : abRlP(x)).P.이름 || nm)) + ' · '}${(s => s ? esc(s) + ' · ' : '')(String(((t === 'bd' ? abBdP(x) : abRlP(x)) || { P: {} }).P.규격 || ''))}${pages}페이지</small>${U ? '<span class="bk-hint">◀ 밀어서 열기</span>' : ''}</div>`,   // 🪑 책상에 띄운 책 = 다이어리 겉표지처럼 '밀어서 열기'
+            spine: two => t === 'bd' ? ABS_RING.repeat(3) + '<span></span>' + ABS_RING.repeat(3) : '<i></i>'.repeat(14), cvSpine: t === 'bd' ? '' : 'spring',   // 🗂️ 바인더 = 겉에서 링이 안 보여요 (도련 12-31)
+            title: () => `${t === 'bd' ? '📒' : '🤍'} ${esc(nm)}`,
             side: () => abSideGet(), setSide: v => { try { localStorage.setItem(ABS_SIDE, v); } catch (e) {} },
             onPage: U ? null : (pg, open) => { B.pg = pg; AB.bookOpen = open; },
             onClose: U ? () => abUpLand(x.id) : () => abFltClose(), desk: !!U,  // 책상에 띄운 책 = 막대 ✕ = 덮이며 내려앉기 · 덮인 동안 막대 없음 (다이어리처럼) · 바탕은 안 깔아요 (도련 11-22)

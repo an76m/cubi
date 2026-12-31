@@ -42,12 +42,19 @@ function bookHoles(h, kind) {
     const g = h >= 200 ? 70 : h >= 160 ? 51 : h >= 135 ? 38 : 19, d = [0, 19, 38, 38 + g, 57 + g, 76 + g], t = (h - d[5]) / 2;
     return d.map(v => +(t + v).toFixed(2));
 }
+/* 🌀 트윈링 하나 (도련 12-31 이형지북 '퀄리티업') = 구멍 하나에 두 줄 · 색 = --spr (상품 '스프링') · 0 = 펼친 가운데 (두 쪽을 이어요) · 1 = 덮인 표지 왼쪽 (뒤에서 감겨 나와요) */
+const BOOK_COIL = [0, 1].map(cv => {
+    const d = [6.2, 13.4].map(y => cv ? `M53 ${y}C47 ${y - 3.6} 29 ${y - 3.8} 24 ${y - .6}C21.6 ${y + 1.2} 22.6 ${y + 3} 26.5 ${y + 2.8}` : `M6 ${y + .6}C11 ${y - 7} 53 ${y - 7} 58 ${y + .6}`).join('');
+    const hole = x => `<rect x="${x}" y="3.4" width="8.4" height="13.6" rx="2.6" fill="#43384a" opacity=".62"/><path d="M${x + .6} 16.6h7.2" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".8"/>`;
+    const w = (c, n, o, x) => `<path d="${d}" stroke="${c}" stroke-width="${n}"${o ? ` transform="translate(0 ${o})"` : ''}${x || ''}/>`;
+    return `<svg viewBox="0 0 64 20" aria-hidden="true">${cv ? hole(49) : hole(1.4) + hole(54.2)}<g fill="none" stroke-linecap="round">${w('#2f2433', 3.4, 1.5, ' opacity=".2"')}${w('color-mix(in srgb, var(--spr, #cfd3dd) 58%, #3c3346)', 3.5)}${w('var(--spr, #cfd3dd)', 2.5)}${w('color-mix(in srgb, var(--spr, #cfd3dd) 25%, #fff)', 1, -.5)}</g></svg>`;
+});
 /* 묶음 그림을 구멍 자리에 놓아요 : 🗂️ 링 그림(BOOK_RING) · 🌀 스프링(<i>) 이면 · 그 밖(📓 노트 묶음 등)은 그대로 · cv = 덮인 표지 고리 (<b>) */
 function bookSpineAt(spec, html, cv) {
     const mm = spec.mm, ring = html.includes('viewBox="0 0 120 34"'), spring = /^(<i><\/i>)+$/.test(html);
     if (!mm || !(ring || spring)) return { cls: '', html: cv ? html.replace(/<svg[\s\S]*?<\/svg>|<i><\/i>/g, '<b></b>') : html };
     const Y = bookHoles(mm[1], ring ? 'ring' : 'spring');
-    const one = y => cv ? `<b style="--y:${y}"></b>` : ring ? BOOK_RING.replace('<svg ', `<svg style="--y:${y}" `) : `<i style="--y:${y}"></i>`;
+    const one = y => cv ? `<b style="--y:${y}">${spring ? BOOK_COIL[1] : ''}</b>` : ring ? BOOK_RING.replace('<svg ', `<svg style="--y:${y}" `) : `<i style="--y:${y}">${BOOK_COIL[0]}</i>`;
     return { cls: ' at', html: (ring && !cv ? `<span style="--y1:${Y[0]};--y2:${Y[5]}"></span>` : '') + Y.map(one).join('') };
 }
 const bookCvSpine = spec => { if (!spec.cvSpine) return ''; const o = bookSpineAt(spec, spec.spine(false), true); return `<div class="bk-spine bk-cvsp ${spec.cvSpine}${o.cls}">${o.html}</div>`; };   // 🌀 덮인 표지 묶음 = 구멍 + 감긴 고리 (펼친 링 · 스프링과 같은 자리)
