@@ -16,9 +16,9 @@
         /* 종류 : note 노트 · binder 조립한 바인더 (= 📚 다이어리 목록) · cover 바인더 표지 · refill 내지 · dcover 해가 적힌 날짜 표지 · drefill 날짜 내지 (= 🧩 재료 목록 · js/dyown.js) */
         const DMK_T = {
             note: { k: '노트', name: '노트', icon: '📓' },
-            cover: { k: '바인더', name: '바인더 표지', icon: '🗂️' },
+            cover: { k: '바인더', name: '바인더 커버', icon: '🗂️' },
             refill: { k: '바인더', name: '내지', icon: '📄' },
-            dcover: { k: '바인더', name: '날짜형 바인더 표지', icon: '📅' },
+            dcover: { k: '바인더', name: '날짜형 바인더 커버', icon: '📅' },
             drefill: { k: '바인더', name: '날짜형 바인더 내지', icon: '📅' },
             binder: { k: '바인더', name: '바인더', icon: '🗂️' }
         };
@@ -86,7 +86,7 @@
         }
 
         /* ---------- 작은 그림 ---------- */
-        function dmkCvThumb(c, r, H, fid) { const f = fid && window.dyFaceCss ? dyFaceCss(fid, 'px') : 'none'; return `<span class="dmk-cvth" style="--c:${c};--cf:${htmlEsc(f)};width:${Math.round(H / r)}px;height:${H}px"></span>`; }   // 📁 fid = 그 표지 상품 (표지.svg · 도련 11-18)
+        function dmkCvThumb(c, r, H, fid) { const K = fid && window.ckBnd && ckBnd(fid); if (K) return ckArt(K, `width:auto;height:${H}px;`); const f = fid && window.dyFaceCss ? dyFaceCss(fid, 'px') : 'none'; return `<span class="dmk-cvth" style="--c:${c};--cf:${htmlEsc(f)};width:${Math.round(H / r)}px;height:${H}px"></span>`; }   // 📁 fid = 그 표지 상품 (표지.svg · 도련 11-18)
         function dmkRfThumb(lv, r, H) { const id = (lv[0] || [0, 0, ''])[2]; return `<span class="lf-pick dmk-rfth" style="width:${Math.round(H / r)}px;height:${H}px"><i class="lf-sw" style="background:var(--lf-holes), ${htmlEsc(leafBg(id, H / 148 * 1.6))}, var(--page-bg, #fff)"></i></span>`; }   // 🗒️ 그 내지무늬 상품 디자인 (도련 11-18)
 
         function dmkOpen(kind, id) { if (kind === '바인더') return dmkRoomOpen(id || ''); }   // 🧩 바인더 조립 (폰 · js/skins.js)
@@ -110,7 +110,7 @@
                 const id = 'my' + (t0 + i).toString(36);
                 return p.k === '노트'
                     ? dmkClean({ id, t: 'note', g: p.g, n: p.n, b: p.b, c: p.c, cols: p.cols, cw: 1, pg: p.pg, lv: p.lv, from: 'basic', start: 1 })
-                    : dmkClean({ id, t: 'binder', g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)
+                    : dmkClean({ id, t: 'binder', pid: p.id, g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)
             }).filter(Boolean);
             const ids = new Set(ds.map(d => d.id)); dyoSet(dyoAll().filter(x => !ids.has(x.id)).concat(ds));   // 📚 한 번에
             if (window.deskVolInit) deskVolInit(ds.map((d, i) => ({ id: d.id, spot: gs[i].desk, n: d.g })));   // 🎁 처음 책상 자리 = 상품공방 '처음책상' (없으면 봉투 · 도련 11-06)
@@ -123,7 +123,7 @@
 
         /* ---------- 🧩 바인더 조립 : 표지 하나 + 내지 (🧩 재료 목록에서 · 끼우면 빠지고 · 빼면 돌아와요 · 981) ---------- */
         let dmkRm = null;                                                      // { id(고칠 때), g, from, cv: 표지 재료, rf: [내지 재료], o0: { cv, rf } (고치기 전 · 돌려줄 것) }
-        const dmkBkCover = b => ({ id: /^my/.test(b.cv) ? b.cv : dymNewId(), t: 'cover', g: b.cg || '표지', n: b.n, c: b.c, cols: b.cols, cw: b.cvw, from: b.cvf || 'mine' });   // 바인더에 끼운 표지 → 재료 모양
+        const dmkBkCover = b => ({ id: /^my/.test(b.cv) ? b.cv : dymNewId(), t: 'cover', pid: b.pid, g: b.cg || '커버', n: b.n, c: b.c, cols: b.cols, cw: b.cvw, from: b.cvf || 'mine' });   // 바인더에 끼운 표지 → 재료 모양
         const dmkBkRefill = (b, x) => ({ id: /^my/.test(x.id) ? x.id : dymNewId(), t: 'refill', g: x.g, n: b.n, pg: x.pg, lv: x.lv, from: x.from || 'mine' });
         const dmkRmDate = () => !!(dmkRm && dmkRm.cv && dmkRm.cv.t === 'dcover');
         /* 🔒 다꾸를 완료한 바인더 = 아무것도 못 바꿔요 (도련 11-17 : 쓰기 전엔 고칠 수 있지만 다이어리에서 ✅ 완료한 순간부터 표지 · 내지 바꾸기 · 더하기 · 빼기 모두 안 돼요)
@@ -137,7 +137,7 @@
             } catch (e) { console.warn('🔒 바인더 잠그기', e); }
         }
         function dmkRmInit(id) {                                               // 조립 시작 ('' = 새 바인더 · 권 id = 고치기) · 🧩 책상 바인더 조립(js/binderroom.js)도 같이 써요
-            if (id && dmkLocked(id)) { if (window.showMsg) showMsg('🔒 다꾸를 완성한 바인더예요.<br><span style="font-size:12px;color:#777;">표지 · 내지를 바꾸거나 더하거나 뺄 수 없어요</span>'); id = ''; }
+            if (id && dmkLocked(id)) { if (window.showMsg) showMsg('🔒 다꾸를 완성한 바인더예요.<br><span style="font-size:12px;color:#777;">커버 · 내지를 바꾸거나 더하거나 뺄 수 없어요</span>'); id = ''; }
             const old = id ? dmkGet(id) : null;
             dmkRm = old && old.t === 'binder' ? { id: old.id, g: old.g, from: old.from, cv: dmkBkCover(old), rf: old.rf.map(x => dmkBkRefill(old, x)) } : { id: '', g: '', from: 'mine', cv: null, rf: [] };
             dmkRm.o0 = { cv: dmkRm.cv, rf: dmkRm.rf.slice() };
@@ -162,10 +162,10 @@
     <div class="modal" id="dmkRoom">
         <div class="modal-content dmk-win">
             <div class="modal-title">🧩 바인더 조립</div>
-            <div class="dmk-hint">바인더 표지를 고르고, 내지를 끼워요 · 끼운 표지 · 내지는 재료에서 빠져요</div>
+            <div class="dmk-hint">바인더 커버를 고르고, 내지를 끼워요 · 끼운 커버 · 내지는 재료에서 빠져요</div>
             <div class="dmk-prev" id="dmkRoomPrev"></div>
             <label class="dmk-row"><b>이름</b><input id="dmkRoomName" class="dmk-name" maxlength="20" autocomplete="off" placeholder="내 바인더" oninput="dmkRm.g = this.value; dmkRoomPrev()"></label>
-            <div class="dmk-row dmk-col"><b>① 표지 고르기</b><div class="dmk-shelf" id="dmkRoomCv"></div></div>
+            <div class="dmk-row dmk-col"><b>① 커버 고르기</b><div class="dmk-shelf" id="dmkRoomCv"></div></div>
             <div class="dmk-row dmk-col"><b>② 끼운 내지 <small id="dmkRoomPg"></small></b><div id="dmkRoomIn"></div></div>
             <div class="dmk-row dmk-col"><b>③ 내지 끼우기 <small id="dmkRoomRfHint">누르면 맨 뒤에 끼워요</small></b><div class="dmk-shelf" id="dmkRoomRf"></div></div>
             <div class="sub-modal-btns">
@@ -212,7 +212,7 @@
         const dmkRfPg = x => x.t === 'drefill' ? 0 : x.pg;
         function dmkRoomPrev() {
             const cv = dmkRm.cv && dmkClean(dmkRm.cv), H = 96;
-            if (!cv) { dmkQ('dmkRoomPrev').innerHTML = `<span class="dmk-prev-n">표지를 먼저 골라 주세요<small>표지가 없으면 📒 다이어리 → 🗂️ 바인더 만들기에서 만들거나 🏪 샵에서 받아요</small></span>`; return; }
+            if (!cv) { dmkQ('dmkRoomPrev').innerHTML = `<span class="dmk-prev-n">커버를 먼저 골라 주세요<small>커버가 없으면 📒 다이어리 → 🗂️ 바인더 만들기에서 만들거나 🏪 샵에서 받아요</small></span>`; return; }
             const pg = dmkRm.rf.reduce((s, x) => s + dmkRfPg(x), 0);
             const sub = cv.t === 'dcover' ? `📅 ${cv.y}년 · ${cv.n} · ${cv.mm}mm · ${dmkRm.rf.length ? '날짜 내지 끼움' : '날짜 내지를 끼워요'}` : `${cv.n} · ${cv.mm}mm · 내지 ${dmkRm.rf.length}묶음 · ${pg}펼침면`;
             dmkQ('dmkRoomPrev').innerHTML = `<span class="dmk-stack">${dmkCvThumb(cv.c, cv.r, H, cv.pid || cv.d)}${pg ? `<span class="dmk-stack-n">${pg}</span>` : ''}</span><span class="dmk-prev-n">${dmkEsc(dmkRm.g || cv.g || '내 바인더')}<small>${sub}</small></span>`;
@@ -224,7 +224,7 @@
             const cur = dmkRm.cv ? [dmkClean(dmkRm.cv)] : [];
             const cvCard = (c, on) => {
                 const old = c.t === 'dcover' && c.y < yr, off = !on && (old || (lock && c.n !== n));
-                return `<button type="button" class="dmk-card${on ? ' on' : ''}" ${off ? 'disabled' : ''} onclick="dmkRmPick('${c.id}')" title="${old ? '해가 지난 표지예요' : ''}">${dmkCvThumb(c.c, c.r, 56, c.pid || c.d)}<span>${dmkEsc(c.g)}</span><small>${c.t === 'dcover' ? '📅 ' + c.y : c.n}</small></button>`;
+                return `<button type="button" class="dmk-card${on ? ' on' : ''}" ${off ? 'disabled' : ''} onclick="dmkRmPick('${c.id}')" title="${old ? '해가 지난 커버예요' : ''}">${dmkCvThumb(c.c, c.r, 56, c.pid || c.d)}<span>${dmkEsc(c.g)}</span><small>${c.t === 'dcover' ? '📅 ' + c.y : c.n}</small></button>`;
             };
             dmkQ('dmkRoomCv').innerHTML = cur.map(c => cvCard(c, true)).join('') + covers.map(c => cvCard(c, false)).join('');
             let at = 0;
@@ -235,7 +235,7 @@
                 return `<div class="dmk-in"><span class="dmk-in-n">${a}~${at}</span><span class="dmk-in-g">${dmkEsc(x.g)}<small>${x.pg}펼침면</small></span>${keep ? '<span class="dmk-in-lock" title="꾸민 페이지가 있어서 뺄 수 없어요">🔒</span>' : `<button type="button" class="dmk-x" title="빼기" onclick="dmkRmOut(${i})">✕</button>`}</div>`;
             }).join('') : `<div class="dmk-empty">아직 끼운 내지가 없어요. 아래에서 눌러 끼워요.</div>`;
             dmkQ('dmkRoomPg').textContent = dmkRm.rf.length && !date ? `${at}펼침면` : '';
-            dmkQ('dmkRoomRfHint').textContent = date ? '날짜 내지 하나 · 표지의 해를 따라가요' : '누르면 맨 뒤에 끼워요';
+            dmkQ('dmkRoomRfHint').textContent = date ? '날짜 내지 하나 · 커버의 해를 따라가요' : '누르면 맨 뒤에 끼워요';
             const refills = dmkRmPool('refill').filter(r => (date ? r.t === 'drefill' : r.t === 'refill') && (!n || r.n === n));   // 같은 크기만
             dmkQ('dmkRoomRf').innerHTML = refills.map(r => r.t === 'drefill'
                 ? `<button type="button" class="dmk-card" onclick="dmkRmAdd('${r.id}')">${dmkRfThumb([[1, 1, r.lf || '']], (dmkRm.cv && dmkClean(dmkRm.cv).r) || 1.4, 56)}<span>${dmkEsc(r.g)}</span><small>📅 날짜</small></button>`
@@ -253,14 +253,14 @@
             const cv = dmkClean(dmkRm.cv);
             if (cv.t === 'dcover') {                                           // 📅 날짜형바인더 = 그 해 권 (js/dyyear.js)
                 const r = window.dyyAssemble ? dyyAssemble(cv, dmkClean(dmkRm.rf[0])) : null;
-                if (r === 'old') { showMsg(`📅 ${cv.y}년 표지는 해가 지나서 조립할 수 없어요.`); return null; }
+                if (r === 'old') { showMsg(`📅 ${cv.y}년 커버는 해가 지나서 조립할 수 없어요.`); return null; }
                 if (!r) { showMsg('⚠ 조립하지 못했어요.'); return null; }
                 closeModal('dmkRoom'); dmkRm = null; return r;
             }
             dmkRm.g = String(dmkRm.g || '').trim().replace(/\s+/g, ' ') || '내 바인더';
             if (!dmkRm.id) dmkRm.id = dymNewId();
             const rf = dmkRm.rf.map(dmkClean).filter(Boolean);
-            const d = dmkClean({ id: dmkRm.id, t: 'binder', g: dmkRm.g, n: cv.n, c: cv.c, cols: cv.cols, cv: cv.id, cg: cv.g, cvf: cv.from, cvw: cv.cw, rf: rf.map(x => ({ id: x.id, g: x.g, pg: x.pg, lv: x.lv, from: x.from })), from: dmkRm.from || 'mine' });
+            const d = dmkClean({ id: dmkRm.id, t: 'binder', pid: cv.pid, g: dmkRm.g, n: cv.n, c: cv.c, cols: cv.cols, cv: cv.id, cg: cv.g, cvf: cv.from, cvw: cv.cw, rf: rf.map(x => ({ id: x.id, g: x.g, pg: x.pg, lv: x.lv, from: x.from })), from: dmkRm.from || 'mine' });
             const used = new Set([cv.id].concat(rf.map(x => x.id)));
             [dmkRm.o0.cv].concat(dmkRm.o0.rf).filter(Boolean).forEach(x => { if (!used.has(x.id)) dymPut(dmkClean(x)); });   // 뺀 표지 · 내지 = 재료로 돌아와요
             const had = new Set([dmkRm.o0.cv && dmkRm.o0.cv.id].concat(dmkRm.o0.rf.map(x => x.id)).filter(Boolean));
@@ -283,7 +283,7 @@
         }
         async function dmkRoomDelete() {
             const d = dmkGet(dmkRm.id); if (!d) return;
-            if (!(await binAsk(d.g + ' 바인더', '끼운 표지 · 내지도 함께 버려져요. 꾸민 페이지는 드라이브 다이어리 폴더에 그대로 남아요.'))) return;   // 🔢 번호 확인 (도련 11-29)
+            if (!(await binAsk(d.g + ' 바인더', '끼운 커버 · 내지도 함께 버려져요. 꾸민 페이지는 드라이브 다이어리 폴더에 그대로 남아요.'))) return;   // 🔢 번호 확인 (도련 11-29)
             if (dyNow().id === d.id) dySet(DY_DEF);
             dmkPut({ id: d.id, del: true });
             dmkRoomClose();

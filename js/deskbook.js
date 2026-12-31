@@ -17,7 +17,7 @@
      · 서랍 속 재료는 🧩 조립 바구니에 안 나와요 (현실처럼 서랍에서 꺼내 써요 · js/dymaker.js dmkRmPool · 서랍장이 📦 소품함에 들어가면 바구니에 보여요)
      · 저장 = 메모리 'diary_desk_dy' 의 { in: '서랍장u:칸', m: 1 } → 배치N.json · 재료 목록(_바인더재료목록N.json)에는 적지 않아요 */
 (function () {
-    const KN = { dy: ['📔', '다이어리'], ab: ['📒', '스티커첩'], bm: ['🧩', '표지 · 내지 · 커버'] };
+    const KN = { dy: ['📔', '다이어리'], ab: ['📒', '스티커첩'], bm: ['🧩', '커버 · 내지'] };
     /* 🧩 바인더 재료 (표지 · 내지) = 책처럼 서랍에 · 책상에는 없어요 */
     const matOf = id => { const x = window.dymGet && dymGet(id); if (x && x.t === 'case') return window.ckMat ? ckMat(x) : null; return x ? Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x) : null; };
     const mats = () => { if (!window.dymAll) return []; const H = window.deskBagHold && deskBagHold(), bag = H ? H.d : new Set(); return dymAll('cover').concat(dymAll('refill')).filter(x => !bag.has(x.id)).map(x => Object.assign({ mat: 1 }, window.dmkClean ? (dmkClean(x) || x) : x)).concat(window.ckMats ? ckMats().filter(x => !bag.has(x.id)) : []); };   // 🧥 + 커버 (js/dycase.js · 자리는 안 적어요 = 벗어 둔 커버는 늘 이 서랍 속)
@@ -152,7 +152,7 @@
         const show = new Set(dkFilterBar(document.getElementById('dbkCats'), L0.map(b => ({ id: b.id, k: kindName(b), s: sizeName(b) })), DBK.f, trayPaint));   // 🗂 걸러 보기 한 줄 (종류 │ 규격 · js/desk.js)
         const L = L0.filter(b => show.has(b.id));
         if (L.length) { dkShelf(inn, L, card, 118, H + 62); return; }      // 🗄️ 서랍 안 진열 = 문구함과 같은 것 (js/desk.js dkShelf · 3줄까지 · 넘으면 슬라이더 · 1363)
-        inn.innerHTML = `<div class="dkw-none">${ic} 서랍이 비었어요<br><small>${DBK.k === 'bm' ? '🛍️ 봉투의 표지 · 내지 · 커버를 이 서랍장에 끌어 놓아요' : `책상 위 ${htmlEsc(josa(K, '을', '를'))} 끌어다 이 서랍장에 넣어요`}</small></div>`;
+        inn.innerHTML = `<div class="dkw-none">${ic} 서랍이 비었어요<br><small>${DBK.k === 'bm' ? '🛍️ 봉투의 커버 · 내지를 이 서랍장에 끌어 놓아요' : `책상 위 ${htmlEsc(josa(K, '을', '를'))} 끌어다 이 서랍장에 넣어요`}</small></div>`;
     }
     function card(b) {                                                            // 서랍 속 카드 하나 (책 = 책상과 같은 그림 · 🧩 재료 = 조립 바구니 그림)
         const H = 112;
@@ -168,7 +168,7 @@
         }
     }
     /* 🗂 걸러 보기 이름 (도련 11-20 · 1360) : 종류 = 📔 날짜형바인더 · 날짜형노트 · 페이지바인더 · 페이지노트 / 📒 스티커바인더 · 이형지북 / 🧩 표지 · 내지 · 규격 = A5 · A6 … (상품공방 규격 표) */
-    const kindName = b => b.t === 'case' ? '커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '표지' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
+    const kindName = b => b.t === 'case' ? '커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '커버' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
     const sizeName = b => b.mat ? String(b.n || '') : dkSpecOf(dkvMm(b));
     /* 🧩 재료 카드 (조립 바구니와 같은 그림 · js/dymaker.js) */
     const matArt = (b, h) => { if (b.t === 'case') return { R: b.r, a: ckMatArt(b) }; const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
@@ -177,13 +177,13 @@
         const cv = b.t === 'cover' || b.t === 'dcover', art = matArt(b, 96).a;
         const ic = b.t === 'case' ? '🧥' : b.t === 'dcover' || b.t === 'drefill' ? '📅' : cv ? '🗂️' : '📄', sub = b.t === 'dcover' ? b.y + ' · ' + (b.n || '') : b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
         it.title = `${ic} ${b.g || ''}`;
-        it.innerHTML = `<span class="dbk-art" style="height:${H}px">${art}</span><b>${ic} ${htmlEsc(b.g || (cv ? '표지' : '내지'))}</b><small>${htmlEsc(sub)}</small>`;
+        it.innerHTML = `<span class="dbk-art" style="height:${H}px">${art}</span><b>${ic} ${htmlEsc(b.g || (cv ? '커버' : '내지'))}</b><small>${htmlEsc(sub)}</small>`;
         it.addEventListener('pointerdown', ev => grab(ev, it, b));
         return it;
     }
     /* 🧩 표지 · 내지 톡 · 책상에 끌어 놓기 = 바인더 조립할까요? (도련 11-21) → 조립 = 서랍을 닫고 🧩 바인더 조립 (재료는 ✔ 완료할 때까지 서랍에 그대로 · 바구니에도 🗄️ 로 보여요) */
     async function askBuild() {
-        const r = await showAsk('🧩 <b>바인더를 조립</b>할까요?<br><span style="font-size:12px;color:#777;">✔ 완성하기 전까지 표지 · 내지는 서랍에 그대로 있어요</span>', '🧩 조립하기', '취소');
+        const r = await showAsk('🧩 <b>바인더를 조립</b>할까요?<br><span style="font-size:12px;color:#777;">✔ 완성하기 전까지 커버 · 내지는 서랍에 그대로 있어요</span>', '🧩 조립하기', '취소');
         if (r !== true) return;
         shut(); setTimeout(() => { if (window.bndOpen) bndOpen(); }, 360);
     }

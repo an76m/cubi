@@ -15,12 +15,12 @@
     function build() {
         let el = bq('bndRoom'); if (el) return el;
         el = document.createElement('div'); el.id = 'bndRoom'; el.className = 'bnd-room';
-        el.innerHTML = `<div class="bnd-wall"><div class="bnd-sign">🧩 바인더 조립<small>표지에 내지를 끼워 나만의 바인더를 만들어요</small></div>
+        el.innerHTML = `<div class="bnd-wall"><div class="bnd-sign">🧩 바인더 조립<small>커버에 내지를 끼워 나만의 바인더를 만들어요</small></div>
                 <div class="bnd-garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <button type="button" class="bnd-go desk-shop-go" id="bndGo">닫기</button></div>
             <div class="bnd-mat">
                 <div class="bnd-panel bnd-basket" id="bndBasket"><h3>🧺 재료 바구니</h3>
-                    <div class="bnd-sec"><b>🗂️ 표지</b><div class="bnd-grid" id="bndCovers"></div></div>
+                    <div class="bnd-sec"><b>🗂️ 커버</b><div class="bnd-grid" id="bndCovers"></div></div>
                     <div class="bnd-sec"><b>📄 내지</b><div class="bnd-grid" id="bndRefills"></div></div></div>
                 <div class="bnd-panel bnd-work"><div class="bnd-top"><span class="bnd-wt" id="bndWorkT">작업대</span><span class="bnd-mine" id="bndMine"></span>
                         <label>이름 <input id="bndName" maxlength="20" autocomplete="off" placeholder="내 바인더"></label>
@@ -56,7 +56,7 @@
     const drIn = (h, id) => window.dbkMatIn && dbkMatIn(id) ? h.replace('>', '><i class="bnd-dr" title="서랍에 있어요 · ✔ 완성하면 서랍에서 빠져요">🗄️</i>') : h;   // 🗄️ 서랍 속 재료 표시 (도련 11-21 · 바구니에도 보여요)
     function cvCard(c) {
         const yr = new Date().getFullYear(), old = c.t === 'dcover' && c.y < yr;
-        return drIn(`<div class="bnd-card bnd-cv${old ? ' old' : ''}" data-cv="${esc(c.id)}" title="${old ? '해가 지난 표지예요' : ''}">${dmkCvThumb(c.c, c.r, 64, c.pid || c.d)}<span>${esc(c.g)}</span><small>${c.t === 'dcover' ? '📅 ' + c.y + ' · ' + c.n : c.n}</small></div>`, c.id);
+        return drIn(`<div class="bnd-card bnd-cv${old ? ' old' : ''}" data-cv="${esc(c.id)}" title="${old ? '해가 지난 커버예요' : ''}">${dmkCvThumb(c.c, c.r, 64, c.pid || c.d)}<span>${esc(c.g)}</span><small>${c.t === 'dcover' ? '📅 ' + c.y + ' · ' + c.n : c.n}</small></div>`, c.id);
     }
     function rfCard(r, R) {
         return drIn(`<div class="bnd-card bnd-rf" data-rf="${esc(r.id)}">${r.t === 'drefill' ? dmkRfThumb([[1, 1, r.lf || '']], R || 1.41, 64) : dmkRfThumb(r.lv, r.r, 64)}<span>${esc(r.g)}</span><small>${r.t === 'drefill' ? '📅 날짜 · ' + r.n : r.n + ' · ' + r.pg + '펼침면'}</small></div>`, r.id);
@@ -77,7 +77,7 @@
     }
     function bookOff() { if (B.book) { B.book.destroy(); B.book = null; } }
     function bookShow(cv, s, date, lock) {
-        const P = pagesOf(s, cv), hint = open => open ? (date ? '📅 같은 크기 날짜 내지를 하나 끼워요 (톡 · 끌어서 책에)' : '📄 같은 크기 내지를 하나 끼워요 (톡 · 끌어서 책에)') : '📖 표지를 밀어서 (또는 ›) 펼쳐요';
+        const P = pagesOf(s, cv), hint = open => open ? (date ? '📅 같은 크기 날짜 내지를 하나 끼워요 (톡 · 끌어서 책에)' : '📄 같은 크기 내지를 하나 끼워요 (톡 · 끌어서 책에)') : '📖 끈을 풀고 커버를 밀어서 펼쳐요';
         B.hint = hint;
         const empty = `<div class="bnd-pg bnd-pg0"><span>${date ? '📅 같은 크기 날짜 내지를<br>여기에 끼워요' : '📄 바구니의 내지를<br>톡 하거나 끌어서<br>여기에 끼워요'}</span></div>`;
         const leaf = (lf, p) => window.leafCss ? leafCss(lf, p % 2 ? 'r' : 'l') : '#fffdfb';   // 📖 펼침면 그림 = 왼쪽 반 / 오른쪽 반 (js/prod.js)
@@ -90,11 +90,12 @@
             page: p => P.length ? `<div class="bnd-pg" style="background:${esc(leaf(P[p][0], p))}"><b class="abx-no">${esc(P[p][1])}</b></div>` : empty,
             blank: () => P.length ? '<div class="bnd-pg end"></div>' : empty,   // 내지 전 = 양쪽 모두 표지 색 위에 안내 (도련 11-23 · 1419 · 예전 왼쪽만 내지색 빗금 종이)
             cover: () => `<div class="bk-cover bd"><span class="bk-cvlb">${date ? '📅 ' + cv.y : '🗂️'} ${esc(cv.g)}</span><small>${esc(cv.n)} · ${st ? '끈을 풀고 ' : ''}밀어서 펼쳐요</small>${st ? '<i class="bk-strap" aria-hidden="true"></i>' : ''}</div>`,
-            spine: () => BOOK_RINGS, cvSpine: st ? '' : 'ring', strap: st, strapKey: st ? 'bnd:' + cv.id : '',   // 🔘 스트랩 표지 (도련 11-28 · 잠김 = 이 기기 · js/book.js)
-            title: () => `🗂️ ${esc(cv.g)} <small>· 표지</small>`,
+            spine: () => BOOK_RINGS, cvSpine: '', strap: st, strapKey: st ? 'bnd:' + cv.id : '',   // 🔘 스트랩 표지 (도련 11-28 · 잠김 = 이 기기 · js/book.js)
+            title: () => `🗂️ ${esc(cv.g)}${/커버$/.test(cv.g) ? '' : ' <small>· 커버</small>'}`,
             side: () => { try { return localStorage.getItem(BND_SIDE) || 'lr'; } catch (e) { return 'lr'; } }, setSide: v => { try { localStorage.setItem(BND_SIDE, v); } catch (e) {} },
             onPage: (pg, open) => { const e = bq('bndSheets'), h = e && e.querySelector('.bnd-empty'); if (h) h.textContent = hint(open); },   // 펼치면 안내 글이 바뀌어요 (다시 그리지 않아요)
         };
+        if (window.ckDress) ckDress(spec, cv.pid || cv.d, `${String(cv.g).replace(/ ?커버$/, '')} · ${cv.n}`, cv.t === 'dcover' ? MK.yearSvg((DY_DESIGNS.find(d => d.id === cv.d) || {}).yr, cv.y) : '');   // 🧥 바인더 커버 (js/dycase.js)
         if (B.book && B.book.id === cv.id && B.book.root()) { B.book.refresh(spec); return; }   // 같은 표지 = 쪽만 다시 (펼침 · 쪽은 그대로)
         bookOff(); B.book = bookOpen(bq('bndBookHost'), Object.assign(spec, { pg: 0, open: false }));   // 새 표지 = 덮인 책부터 (다이어리처럼 밀어서 열어요)
     }
@@ -120,7 +121,7 @@
         const sel = bq('bndMineSel'); if (sel) sel.onchange = () => { dmkRmInit(sel.value); render(); };
         const bench = bq('bndBench');
         const mat = bench.closest('.bnd-mat'), gd = mat.querySelector(':scope > .bnd-guide');   // 👉 빈 작업대 = 바구니에 걸친 '표지를 작업대로' 안내 (가진 표지가 있을 때만 · js/util.js dragGuide · 도련 11-24 · 표지를 놓으면 · 표지가 없으면 없어요)
-        if (!cv && covers.length) { if (!gd) mat.insertAdjacentHTML('beforeend', dragGuide('표지를<br>작업대로 끌어다 놓아요', 'bnd-guide')); guidePos(); } else if (gd) gd.remove();
+        if (!cv && covers.length) { if (!gd) mat.insertAdjacentHTML('beforeend', dragGuide('커버를<br>작업대로 끌어다 놓아요', 'bnd-guide')); guidePos(); } else if (gd) gd.remove();
         if (!cv) { bookOff(); bench.innerHTML = ''; }
         else {
             if (!bq('bndBookHost')) bench.innerHTML = '<div class="bnd-bookhost" id="bndBookHost"></div><div class="bnd-sheets" id="bndSheets"></div>';
@@ -136,10 +137,10 @@
     /* 톡 · 끌기 */
     function act(t) {
         const s = st(); if (!s) return;
-        if (t.dataset.cv) { if (t.classList.contains('old')) { showMsg('📅 해가 지난 표지라 조립할 수 없어요.'); return; } dmkRmPick(t.dataset.cv); if (st().cv && C(st().cv).id !== t.dataset.cv && dmkRmLock()) showMsg('꾸민 페이지가 있어서 같은 크기 표지로만 바꿀 수 있어요.'); return; }
+        if (t.dataset.cv) { if (t.classList.contains('old')) { showMsg('📅 해가 지난 커버라 조립할 수 없어요.'); return; } dmkRmPick(t.dataset.cv); if (st().cv && C(st().cv).id !== t.dataset.cv && dmkRmLock()) showMsg('꾸민 페이지가 있어서 같은 크기 커버로만 바꿀 수 있어요.'); return; }
         if (t.dataset.rf) {
-            if (!s.cv) { showMsg('🗂️ 표지를 먼저 놓아 주세요.'); return; }
-            if (!B.book || !B.book.open) { showMsg('📖 표지를 먼저 펼쳐 주세요.<br><small>책을 밀거나 › 를 눌러요</small>'); return; }   // 다이어리처럼 = 펼친 표지에 끼워요 (도련 11-21)
+            if (!s.cv) { showMsg('🗂️ 커버를 먼저 놓아 주세요.'); return; }
+            if (!B.book || !B.book.open) { showMsg('📖 커버를 먼저 펼쳐 주세요.<br><small>책을 밀거나 › 를 눌러요</small>'); return; }   // 다이어리처럼 = 펼친 표지에 끼워요 (도련 11-21)
             if (t.classList.contains('off')) { showMsg(dmkRmDate() ? `📅 ${dmkRmN()} 크기 날짜 내지만 끼울 수 있어요.` : `📄 ${dmkRmN()} 크기 내지만 끼울 수 있어요.`); return; }
             dmkRmAdd(t.dataset.rf); return;
         }
@@ -164,7 +165,7 @@
         if (!s.id) { dmkRmInit(''); render(); return; }
         if (dmkRmFilled() > 0) { showMsg('🔒 꾸민 페이지가 있어서 분리할 수 없어요.'); return; }
         const n = (s.o0.rf || []).length;
-        if (await showAsk(`⛓ <b>${esc(s.g || '내 바인더')}</b> 바인더를 분리할까요?<br><span style="font-size:12px;color:#777;">표지${n ? ` · 내지 ${n}묶음` : ''}이 바구니로 돌아가고 바인더는 없어져요</span>`, '⛓ 분리하기', '취소') !== true) return;
+        if (await showAsk(`⛓ <b>${esc(s.g || '내 바인더')}</b> 바인더를 분리할까요?<br><span style="font-size:12px;color:#777;">커버${n ? ` · 내지 ${n}묶음` : ''}이 바구니로 돌아가고 바인더는 없어져요</span>`, '⛓ 분리하기', '취소') !== true) return;
         if (window.dmkRmUnbind && dmkRmUnbind()) render();
     }
     async function save() {

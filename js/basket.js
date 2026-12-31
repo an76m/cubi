@@ -1573,7 +1573,7 @@
     function shCatList(k) {                                                    // [[칸, 이름, 아이콘]] · 칸 없는 종류 = null
         if (k === 'gd') { const L = window.gdShopList ? gdShopList() : []; return [...new Map(L.map(x => [x.g, [x.g, x.kind, stkArt('gd:' + x.g) || SH_GD_IC[x.g] || stkArt('gd')]])).values()]; }   // 🎨 아이콘 = 손그림 (도련 11-07 · 그림이 없는 새 종류만 이모지)
         if (k === 'tool') {                                                  // 📔 다이어리 코너 = 다이어리 종류 (상품이 있는 것만 · 도련 11-04)
-            const y = new Date().getFullYear(), C = [['dyb', `${y} 바인더 표지`, '📔'], ['dyr', `${y} 바인더 내지`, '📅'], ['pgb', '페이지 바인더 표지', '🗂️'], ['pgr', '페이지 바인더 내지', '📄'],   /* 다꾸러가 알아보기 쉽게 (도련 11-07 · 해 = 컴퓨터 날짜 · 해가 바뀌면 저절로) */ ['dyn', `${y} 노트`, '📓'], ['pgn', '페이지노트', '📕'], ['dyk', '다이어리 커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];   /* 📔 다꾸러에게는 '날짜형' 대신 연도 (2026 바인더 · 2026 노트 · 도련 11-04) */
+            const y = new Date().getFullYear(), C = [['dyb', `${y} 바인더 커버`, '📔'], ['dyr', `${y} 바인더 내지`, '📅'], ['pgb', '페이지 바인더 커버', '🗂️'], ['pgr', '페이지 바인더 내지', '📄'],   /* 다꾸러가 알아보기 쉽게 (도련 11-07 · 해 = 컴퓨터 날짜 · 해가 바뀌면 저절로) */ ['dyn', `${y} 노트`, '📓'], ['pgn', '페이지노트', '📕'], ['dyk', '다이어리 커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];   /* 📔 다꾸러에게는 '날짜형' 대신 연도 (2026 바인더 · 2026 노트 · 도련 11-04) */
             const have = new Set((window.dyyShopList ? dyyShopList().map(x => x.cat) : []).concat(AB_BDP.some(x => !x.P.숨김) ? ['bd'] : [], AB_RL.some(x => !x.P.숨김) ? ['rl'] : []));
             return C.filter(c => have.has(c[0])).map(([c, n, ic]) => [c, n, stkArt('tool:' + c) || ic]);   // 🎨 손그림 아이콘 (도련 11-07)
         }
@@ -1691,7 +1691,7 @@
     const shTh = x => { const T = !window.prodThumb ? null : x.t ? prodThumbOf(x.t) : prodThumb(x.kid || x.id || x.sid || x.dc || x.pid || x.rid); return T ? T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 ? Object.assign({ one: T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 }, T) : null : null; };
     function shLook0(x, big) {
         const th = big ? null : shTh(x);
-        if (x.look !== 'refill') { const ts = shTrySpec(x); if (ts && th) { ts.face = th.one.bg; if (x.look === 'dycase') { ts.face1 = 'none'; Object.assign(ts.vars, { '--ck-st': th.끈 ? th.끈.bg : 'none', '--ck-sb': 'none' }); } } if (ts && window.bookCoverHtml) return `<div class="sh-tool sh-bk">${bookCoverHtml(ts, big ? 240 : 118)}</div>`; }   // 📔 📒 🤍 = 펼쳐보기 · 책상과 같은 덮인 책 (도련 11-27 · 📅 📄 내지 = 종이 그대로 아래)
+        if (x.look !== 'refill') { const ts = shTrySpec(x); if (ts && th) { ts.face = th.one.bg; if (ts.ck) { ts.face1 = 'none'; Object.assign(ts.vars, { '--ck-st': th.끈 ? th.끈.bg : 'none', '--ck-sb': 'none' }); } } if (ts && window.bookCoverHtml) return `<div class="sh-tool sh-bk">${bookCoverHtml(ts, big ? 240 : 118)}</div>`; }   // 📔 📒 🤍 = 펼쳐보기 · 책상과 같은 덮인 책 (도련 11-27 · 📅 📄 내지 = 종이 그대로 아래)
         if (x.look === 'gd') return `<div class="sh-tool sh-gd${x.g === 'pen' ? ' sh-pen' : ''}">${x.art || ''}</div>`;
         if (x.look === 'desk') return `<div class="sh-tool sh-desk">${th ? th.one.svg : `<img src="${esc(x.src)}" alt="" loading="lazy">`}</div>`;
         if (x.look === 'dskin') return `<div class="sh-tool sh-ds">${window.dsSwatch ? dsSwatch(x.sid, th && th.one) : ''}</div>`;   // 🧱 🪵 견본
