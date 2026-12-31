@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
    🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
-   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 한쪽을 위나 아래에 걸고 반대쪽을 늘려 채우기 → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
-     채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 노트 밖으로 당기면 탁 · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
+   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 노트 위에 놓으면 가까운 끝에 걸림 → 반대쪽을 반 넘게 늘리면 채움 → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
+     채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 노트 옆으로 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
    - 저장 = 배치.json 그 소품 자리 (js/desk.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1) · 따로 파일 없음
    - 상품 = 🎗️ 띠.webp (늘어나는 무늬) · 장식.webp · 속성 밴드 { 폭, 색 ('' = 비치는 띠), 장식: [왼, 위, 폭, 높이] } (자 = A6 표지 폭 105mm 가 244) · 📌 🧵 속성 달기 { 폭, 높이 } mm · 표지 위 그림 = 목록.webp */
@@ -151,7 +151,7 @@
     }
     window.accSync = sync;
     window.accOut = () => {                                                        // 📔 → 🪑 내려앉을 때
-        if (!S.B) return; const o = itemOf(S.u), id = S.id, worn = S.B.st === 'worn', cv = S.cv; if (o && !worn && S.used) { beside(o, id); dkSave(); }
+        if (!S.B) return; const o = itemOf(S.u), id = S.id, worn = S.B.st === 'worn', cv = S.cv; if (o && worn) { o.kx = +clampN((S.B.x() - S.o.note[0]) / S.o.note[2], .08, .92).toFixed(3); dkSave(); } if (o && !worn && S.used) { beside(o, id); dkSave(); }
         if (worn) { stop(); saw(); accCover(); return; }
         S.B.stop = () => {}; S.cv = null; stop(); saw(); cv.style.opacity = 0; setTimeout(() => cv.remove(), 260);
     };
@@ -159,7 +159,7 @@
     /* 🔒 밴드를 두른 노트 = 풀어야 펼쳐져요 (js/page.js grab · 단추 끈과 같은 자리) */
     const wrapped = () => !!bandOf(cur()) && noteFit(cur()) || !!(S.B && S.B.st === 'hook'), lock0 = window.dyStrapLocked, nudge0 = window.dyStrapNudge; let told = 0;
     window.dyStrapLocked = () => wrapped() || !!(lock0 && lock0());
-    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 노트 밖으로 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
+    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 노트 옆으로 쭉 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
 
     /* ---------- 🗄️ 서랍 : 종류마다 하나 (js/deskapp.js 앱 서랍과 같은 길) · 든 것 = 책상 위에도 봉투에도 없는 그 종류 모두 ---------- */
     const T = { k: '', u: '', s: -1 };
