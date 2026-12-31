@@ -25,3 +25,8 @@ body.gdt-rk .sk-tip { display: none !important; }   /* 📏 자 연습장의 칼
 .gdt-note { position: absolute; left: 22px; top: 24px; width: 188px; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 246, 250, .92); border: 1.5px dashed #f2a9c3; color: #7a4a5e; font: 13px/1.45 "Gowun Dodum", "Apple SD Gothic Neo", sans-serif; pointer-events: none; rotate: -1.5deg; }
 .gdt-note b { font: 16px "Jua", "Gowun Dodum", sans-serif; color: #d6537c; }
 .gdt-note.one { left: 12px; top: 12px; width: calc(100% - 24px); font-size: 12px; }
+/* 🏪 악세사리 적용해보기 (js/acctry.js · 도련 12-31) */
+.act-bk { position: absolute; z-index: 0; isolation: isolate; pointer-events: none; } .act-it { position: absolute; z-index: 1; translate: -50% -50%; cursor: grab; filter: drop-shadow(1px 2px 3px #603c5438); -webkit-user-drag: none; pointer-events: auto; } .act-it.grab { cursor: grabbing; scale: 1.05; filter: drop-shadow(3px 8px 8px #603c5440); }
+.act-it.act-pop { animation: actPop .3s cubic-bezier(.3, 1.6, .5, 1); } @keyframes actPop { from { scale: 1.12; } }
+.act-cv { position: absolute; z-index: 1; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; } .kr.act-kr { position: absolute; z-index: 1; } .acc-try .gdt-tip { z-index: 2; }
+@media (max-width: 640px) { .acc-try .gdt-tip { bottom: auto; top: max(12px, env(safe-area-inset-top, 0px)); max-width: calc(100vw - 124px); padding: 7px 14px; font-size: 13px; white-space: normal; word-break: keep-all; text-align: center; width: max-content; border-radius: 18px; } }   /* 📱 안내 = 위 (아래 버튼 · 놓인 악세사리와 안 겹치게) */
