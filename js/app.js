@@ -175,7 +175,7 @@ let fontList = [
         const DY_FILES = {};
         function dyFilesBuild() {
             Object.keys(DY_FILES).forEach(k => delete DY_FILES[k]);
-            ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: +wh[0] || 0, fh: +wh[1] || 0 }; }));
+            ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; const k = +wh[0] > 100 ? 100 / wh[0] : 1; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: (+wh[0] || 0) * k, fh: Math.round((+wh[1] || 0) * k * 1e3) / 1e3 }; }));   // 🧵 webp 표지 (셰이더 재질 · px) = 가로 100 으로
         }
         dyFilesBuild();
         /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
