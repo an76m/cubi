@@ -74,9 +74,9 @@ html.dy-ck #diaryBook:has(.flap) .cv-sock { opacity: 0 !important; } html:has(#d
 .dv-vn { position: absolute; inset: -4px -5px -4px -4px; border-radius: 9px; pointer-events: none; } .dk-vol .dky-lb { z-index: 1; }
 html.dy-vn:not(.is-phone) #dyBack > .dy-cov { outline: .55cqw solid #ffffff9e; outline-offset: .15cqw; }   /* 펼치면 = 둘레에 비닐 끝만 */
 html .bk.bk-vn .bk-book.shut > .bk-slot > .bk-cover { border-radius: calc(var(--pw) * .034) !important; } .bk.bk-vn .dy-ckst { display: none !important; } html .bk.bk-vn.bk-vn .bk-cover .ck-tag { font-size: 24px; padding: 5px 16px; bottom: auto; top: 50%; translate: -50% -50%; }
-/* 🔑 키링 (js/dykey.js · 도련 12-31) : 책상 위 권 .dv-kr (커버 뒤) · 크게 뜬 표지 .kr-big */
+/* 🔑 키링 (js/dykey.js · 도련 12-31) : 책상 위 권 .dv-kr (커버 앞에 늘어져요) · 크게 뜬 표지 .kr-big */
 .dv-kr, .kr-big { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-.kr { position: absolute; overflow: visible; pointer-events: none; } .kr image { pointer-events: auto; cursor: grab; touch-action: none; }
+.kr { position: absolute; overflow: visible; pointer-events: none; filter: drop-shadow(1px 1.5px 1.5px #603c5440); } .kr image { pointer-events: auto; cursor: grab; touch-action: none; }
 html.desk-edit .dv-kr image { pointer-events: none; }
 .dk-vol.p-front .dv-kr { top: calc((var(--dyv-pt, 12px) - 4px) * var(--dkz, 1)); }
 .dk-vol.p-lay .dv-kr { top: auto; bottom: calc(13px * var(--lk, 1)); width: 100%; height: calc(287px * var(--sy, 1) * var(--lk, 1)); transform: perspective(calc(900px * var(--lk, 1))) rotateX(var(--dk-tilt, 55deg)); transform-origin: 50% 100%; }

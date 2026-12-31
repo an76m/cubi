@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101030803">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101032603">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101030803', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101032603', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -51,7 +51,7 @@
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
     <link rel="stylesheet" href="css/world.css?v=6256bc3e9d">   <!-- 🌳 말랑 광장 (임시 2.5D · js/world.js) -->
     <link rel="stylesheet" href="css/deskgd.css?v=3bb4c56895">   <!-- 🪑 책상 모드 문구 (js/deskgd.js) -->
-    <link rel="stylesheet" href="css/gdtry.css?v=ba2665989b">   <!-- 🏪 문구 사용해보기 가상 연습장 (js/gdtry.js) -->
+    <link rel="stylesheet" href="css/gdtry.css?v=761b54c49e">   <!-- 🏪 문구 사용해보기 가상 연습장 (js/gdtry.js) -->
     <link rel="stylesheet" href="css/craft.css?v=a66e7fec0c">
     <link rel="stylesheet" href="css/labeler.css?v=3bf7dce284">
     <link rel="stylesheet" href="css/digicam.css?v=ac5a9b8a36">
@@ -73,7 +73,7 @@
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
     <link rel="stylesheet" href="css/roomexit.css?v=fd84848cde">   <!-- 🌙 잠들기 (js/roomexit.js) -->
-    <link rel="stylesheet" href="css/dycase.css?v=25550c04ae">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
+    <link rel="stylesheet" href="css/dycase.css?v=0a304f8f37">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=cba7cdd9df">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -814,10 +814,10 @@
     <script src="js/dkguide.js?v=2b58c485fb"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
     <script src="js/dymaker.js?v=4428d7c63b"></script>
     <script src="js/dycase.js?v=6559c25da2"></script>   <!-- 🧥 다이어리커버 -->
-    <script src="js/dykey.js?v=74b515af4c"></script>   <!-- 🔑 키링 -->
+    <script src="js/dykey.js?v=f0a3e44953"></script>   <!-- 🔑 키링 -->
     <script src="js/dyband.js?v=12264aa2cc"></script>   <!-- 🎗️ 고무줄 물리 -->
     <script src="js/dyacc.js?v=f8870c93f9"></script>   <!-- 🎀 악세사리 : 밴드 두르기 · 뱃지 · 와펜 달기 · 종류별 서랍 -->
-    <script src="js/acctry.js?v=63ef5a6c55"></script>   <!-- 🏪 악세사리 적용해보기 -->
+    <script src="js/acctry.js?v=fd0c57dab7"></script>   <!-- 🏪 악세사리 적용해보기 -->
     <script src="js/binderroom.js?v=94b9dc5943"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
     <script src="js/doll-art.js?v=edc71ffda2"></script>
