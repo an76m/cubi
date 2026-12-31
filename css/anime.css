@@ -983,7 +983,7 @@ html.dk-trial #deskCsModal.dct-l { justify-content: flex-start; padding-right: 0
 .sh-og { --oh: 200px; position: relative; display: block; width: min(100%, calc(var(--ar) * var(--oh))); }
 .sh-zlook .sh-og { --oh: min(60vh, 440px); }
 .sh-og .sh-ogt { display: block; width: 100%; aspect-ratio: var(--ar); border-radius: 4px; box-shadow: 0 2px 8px rgba(110, 80, 95, .22); }
-.sh-og img { display: block; width: 100%; aspect-ratio: var(--ar); object-fit: fill; background: #fffaf2; border-radius: 4px; box-shadow: 0 2px 8px rgba(110, 80, 95, .22); }
+.sh-og :is(img, .sh-th) { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: fill; background: #fffaf2; border-radius: 4px; box-shadow: 0 2px 8px rgba(110, 80, 95, .22); }
 .sh-hole { position: absolute; aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border-radius: 50%; background: #e7dbe1; border: 1px solid #b89aa8; pointer-events: none; }   /* 🕳️ 내지 구멍 (js/basket.js shHolesHtml) */
 .sh-oglb { container-type: normal; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; }
 .sh-oglb b { max-width: 86%; padding: 5px 10px; border: 1.6px solid var(--ol, #b79bb0); border-radius: 10px; background: #fffdf6; font-size: 13px; font-weight: 800; transform: rotate(-1.5deg); word-break: keep-all; text-align: center; }

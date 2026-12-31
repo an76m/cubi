@@ -59,6 +59,22 @@ const prodOne = (x, srv) => {                                                // 
     if (P.스토어) P = Object.assign({}, P, { 숨김: true, 처음받기: false });   // 💎 스토어(유료) 상품 = 아직 무료 샵 · 처음 선물에 안 나와요 (말랑달콤 스토어가 생기면 거기서 · 가진 사람은 그대로)
     return { id: x.id.slice(0, 60), P, u, wh: x.wh && typeof x.wh === 'object' ? x.wh : {}, h: typeof x.h === 'string' ? x.h : '' };
 };
+/* 🔎 상점 카드 썸네일 (도련 12-31 · 상품공방 판독기 thumbs 가 무거운 상품에만 만들어요) : 서버 줄 t = [그림 이름, 가로, 세로, { 역할 : [x, y, w, h] }] · 여덟 상품이 한 장
+   prodThumb(id) → { 역할 : { bg : css 배경 한 줄, svg : 그 자리만 보이는 그림 } } · 없으면 null = 원본 그대로 */
+const prodThumb = id => {
+    if (!PROD_C.th) { PROD_C.th = new Map(); Object.keys(PROD_RAW).forEach(k => (Array.isArray(PROD_RAW[k]) ? PROD_RAW[k] : []).forEach(x => { if (x && Array.isArray(x.t)) PROD_C.th.set(x.id, x.t); })); }
+    return prodThumbOf(PROD_C.th.get(id));
+};
+const prodThumbOf = t => {                                                   // 줄 t 그대로 (📄 모조지 · 📝 메모지 · 📃 속지 = js/elements.js 목록)
+    if (!Array.isArray(t) || !/^[0-9a-f]{16}$/.test(t[0]) || !(+t[1] > 0 && +t[2] > 0) || window.PROD_OFF) return null;
+    const u = `${PROD_BASE}/p/${t[0]}.webp`, W = +t[1], H = +t[2], o = {}, pc = v => (v * 100).toFixed(4) + '%';
+    Object.keys(t[3] || {}).forEach(r => {
+        const [x, y, w, h] = t[3][r].map(Number); if (!(w > 0 && h > 0)) return;
+        o[r] = { u, bg: `url("${u}") ${pc(W > w ? x / (W - w) : 0)} ${pc(H > h ? y / (H - h) : 0)} / ${pc(W / w)} ${pc(H / h)} no-repeat`, w, h,
+            svg: `<svg class="sh-th" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><svg width="${w}" height="${h}"><image href="${u}" x="${-x}" y="${-y}" width="${W}" height="${H}"/></svg></svg>` };
+    });
+    return Object.keys(o).length ? o : null;
+};
 const prodSort = L => L.sort((a, b) => (+a.P.순서 || 0) - (+b.P.순서 || 0));
 const PROD_C = { srv: {}, all: {} };
 const prodSrv = k => PROD_C.srv[k] || (PROD_C.srv[k] = prodSort((Array.isArray(PROD_RAW[k]) ? PROD_RAW[k] : []).map(x => prodOne(x)).filter(Boolean)));   // 🧁 서버 그대로
@@ -107,8 +123,8 @@ let prodListOk = null; if (window.PROD_FROM !== 'dev') window.PROD_LIST = new Pr
 window.PROD_READY = (async function () {
     let cur = window.MALANG_PROD;
     const get = (u, ms) => PROD_GET(u, ms), first = window.PROD_FROM !== 'dev';
-    const swap = (p, keep) => { window.MALANG_PROD = cur = p; delete window.PROD_OFF; PROD_RAW = prodJoin(p); PROD_C.srv = {}; PROD_C.all = {}; if (keep !== false) prodKeep(p); prodRebuild(); if (prodListOk) prodListOk(true); };
-    const stop = why => { window.PROD_OFF = why; if (prodListOk) prodListOk(false); PROD_C.srv = {}; PROD_C.all = {}; prodRebuild(); if (window.mineSoon) setTimeout(() => mineSoon(), 0);   /* 📦 이 기기에 없는 내 실물 그림 = 드라이브 그림 묶음에서 (rescue) */ console.warn('🛟 서버 상품 목록을 확인 못 했어요 (' + why + ') → 이 기기 목록 그대로 · 가진 것 그림 = 내 실물'); return 'off'; };   // 🛟 도련 12-07 : 이 기기 목록 = 상품 자리만 · 그림 = 모두 내 실물
+    const swap = (p, keep) => { window.MALANG_PROD = cur = p; delete window.PROD_OFF; PROD_RAW = prodJoin(p); PROD_C.srv = {}; PROD_C.all = {}; PROD_C.th = null; if (keep !== false) prodKeep(p); prodRebuild(); if (prodListOk) prodListOk(true); };
+    const stop = why => { window.PROD_OFF = why; if (prodListOk) prodListOk(false); PROD_C.srv = {}; PROD_C.all = {}; PROD_C.th = null; prodRebuild(); if (window.mineSoon) setTimeout(() => mineSoon(), 0);   /* 📦 이 기기에 없는 내 실물 그림 = 드라이브 그림 묶음에서 (rescue) */ console.warn('🛟 서버 상품 목록을 확인 못 했어요 (' + why + ') → 이 기기 목록 그대로 · 가진 것 그림 = 내 실물'); return 'off'; };   // 🛟 도련 12-07 : 이 기기 목록 = 상품 자리만 · 그림 = 모두 내 실물
     const full = () => get(PROD_BASE + '/prod.js?v=' + Date.now(), 8000).then(r => r.ok ? r.text() : Promise.reject(new Error(String(r.status)))).then(t => { const p = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!prodGood(p)) throw new Error('bad'); if (prodSig(p) !== prodSig(cur)) { swap(p); return 'new'; } return 'same'; });   // 받은 김에 내용까지 비교
     const prodSig = x => JSON.stringify([String(x.v), prodJoin(x), x.rules === undefined ? null : x.rules]);   // 버전 · 상품 · 규칙 (조각표 i 는 빼고)
     const isP = n => n === 'rules' || n.startsWith('prod:');
@@ -152,6 +168,6 @@ function leafBg(id, k, side) {                                                //
     return leafPage(s.wh) ? `url("${s.u}") 0 0 / 100% 100% no-repeat` : `url("${s.u}") 0 0 / ${(+s.wh[0] * k).toFixed(2)}px ${(+s.wh[1] * k).toFixed(2)}px repeat`;
 }
 window.leafOk = leafOk; window.leafSrc = leafSrc; window.leafOf = leafOf; window.leafCss = leafCss; window.leafBg = leafBg;
-window.prodList = prodList; window.prodShelf = prodShelf; window.prodOn = prodOn; window.prodSrv = prodSrv;
+window.prodThumb = prodThumb; window.prodThumbOf = prodThumbOf; window.prodList = prodList; window.prodShelf = prodShelf; window.prodOn = prodOn; window.prodSrv = prodSrv;
 window.prodHook = prodHook; window.prodRebuild = prodRebuild; window.prodRawOf = prodRawOf; window.PROD_OKF = PROD_OKF;
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['prod'] = prodOn();   // 🛡 파일을 끝까지 읽었어요 (서버 목록이 없어도 빈 목록 PROD_OFF 로 켜요 · 도련 12-07)

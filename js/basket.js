@@ -1678,7 +1678,7 @@
     function shPage(d) { SH.pg = (SH.pg || 0) + d; shDraw(SH.kind); const box = bq('shkWrap'); if (box) box.scrollTop = 0; }
     function shPreload(list) {
         const seen = SH.pre || (SH.pre = new Set());
-        list.forEach(([x]) => (x.pv ? [x.pv.u] : x.thumbs || []).forEach(u => {
+        list.forEach(([x]) => (x.pv ? [x.pv.u] : x.t && window.prodThumbOf && prodThumbOf(x.t) ? [prodThumbOf(x.t).디자인.u] : x.thumbs || []).forEach(u => {
             u = String(u || '').split('#')[0];                             // 📦 뭉치 = 한 장만 (같은 뭉치 자리들)
             if (!u || /^data:/.test(u) || seen.has(u)) return;
             seen.add(u); const im = new Image(); im.decoding = 'async'; im.src = u;
@@ -1687,20 +1687,23 @@
     /* (미리 채우기 shWarm 은 지웠어요 · 겉표지를 열 때 버벅여서 · 도련 10-25 → 기본상품점을 열 때 채우고 그다음부터 기억해요) */
     /* 🔢 수량 · 정보가 있는 상품 (🧩 조각 수 · 🧻 📝 장 수 · 🎀 길이 · 폭) = 그림 아래 한 줄 (도련 11-28 · js/stk-basic.js inf) */
     function shLook(x, big) { const h = shLook0(x, big); return x.inf ? `<span class="sh-infw">${h}<small class="sh-side">${esc(x.inf)}</small></span>` : h; }
+    /* 🔎 무거운 상품 = 작은 썸네일 (도련 12-31 · 상품공방 판독기 · js/prod.js prodThumb) : 진열 카드만 · 확대 · 펼쳐보기 = 원본 · 썸네일이 없으면 = 원본 그대로 */
+    const shTh = x => { const T = !window.prodThumb ? null : x.t ? prodThumbOf(x.t) : prodThumb(x.kid || x.id || x.sid || x.dc || x.pid || x.rid); return T ? T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 ? Object.assign({ one: T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 }, T) : null : null; };
     function shLook0(x, big) {
-        if (x.look !== 'refill') { const ts = shTrySpec(x); if (ts && window.bookCoverHtml) return `<div class="sh-tool sh-bk">${bookCoverHtml(ts, big ? 240 : 118)}</div>`; }   // 📔 📒 🤍 = 펼쳐보기 · 책상과 같은 덮인 책 (도련 11-27 · 📅 📄 내지 = 종이 그대로 아래)
+        const th = big ? null : shTh(x);
+        if (x.look !== 'refill') { const ts = shTrySpec(x); if (ts && th) { ts.face = th.one.bg; if (x.look === 'dycase') { ts.face1 = 'none'; Object.assign(ts.vars, { '--ck-st': th.끈 ? th.끈.bg : 'none', '--ck-sb': 'none' }); } } if (ts && window.bookCoverHtml) return `<div class="sh-tool sh-bk">${bookCoverHtml(ts, big ? 240 : 118)}</div>`; }   // 📔 📒 🤍 = 펼쳐보기 · 책상과 같은 덮인 책 (도련 11-27 · 📅 📄 내지 = 종이 그대로 아래)
         if (x.look === 'gd') return `<div class="sh-tool sh-gd${x.g === 'pen' ? ' sh-pen' : ''}">${x.art || ''}</div>`;
-        if (x.look === 'desk') return `<div class="sh-tool sh-desk"><img src="${esc(x.src)}" alt="" loading="lazy"></div>`;
-        if (x.look === 'dskin') return `<div class="sh-tool sh-ds">${window.dsSwatch ? dsSwatch(x.sid) : ''}</div>`;   // 🧱 🪵 견본
+        if (x.look === 'desk') return `<div class="sh-tool sh-desk">${th ? th.one.svg : `<img src="${esc(x.src)}" alt="" loading="lazy">`}</div>`;
+        if (x.look === 'dskin') return `<div class="sh-tool sh-ds">${window.dsSwatch ? dsSwatch(x.sid, th && th.one) : ''}</div>`;   // 🧱 🪵 견본
         if (x.look === 'bg') { const p = typeof BG_PATTERNS !== 'undefined' && BG_PATTERNS.find(q => q.id === x.pid); const st = p ? Object.entries(p.css || {}).map(([k, v]) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + ':' + v).join(';') : ''; return `<div class="sh-tool sh-bg"><span class="sh-bgsw" style="${esc(st)}"></span></div>`; }   // 🌈 배경지 견본
-        if (x.look === 'refill') return shRefillHtml(x);   // 📄 바인더 내지 = 표지와 같은 자리 · 같은 이름표 (도련 11-28 '정보 위치도 통일 · 화면을 꽉')
+        if (x.look === 'refill') return shRefillHtml(x, th && th.one);   // 📄 바인더 내지 = 표지와 같은 자리 · 같은 이름표 (도련 11-28 '정보 위치도 통일 · 화면을 꽉')
         const src = big && x.bigs ? x.bigs : x.thumbs, n = (src || x.chars || []).length, cols = big ? Math.ceil(Math.sqrt(Math.max(1, n))) : Math.ceil(Math.sqrt(Math.max(1, n) * .7));   // 카드는 세로로 길게 (포장기 pvOf 와 같은 칸 수)
         if (x.look === 'tape') return `<div class="sh-tape"><i style="background-image:url(&quot;${esc(src[0])}&quot;)"></i></div>`;
         if (x.look === 'tkimg') return `<div class="sh-pad">${window.tkMiniHtml ? tkMiniHtml('my', { src: src[0] }) : ''}</div>`;
-        if (x.look === 'leafimg') return shOrigHtml(src[0], x.lb ? shOgLb(x.lb[0], x.lb[1], x.two) : '', x.two, x.ar);   // 📃 속지 = 원본 그림 그대로 (도련 11-28 · 반쪽 = 한 쪽 · 양쪽 = 펼친 두 쪽 · 사기 전에 알 수 있게)
+        if (x.look === 'leafimg') return shOrigHtml(src[0], x.lb ? shOgLb(x.lb[0], x.lb[1], x.two) : '', x.two, x.ar, null, '', th && th.one);   // 📃 속지 = 원본 그림 그대로 (도련 11-28 · 반쪽 = 한 쪽 · 양쪽 = 펼친 두 쪽 · 사기 전에 알 수 있게)
         if (!big && x.pv && x.look === 'grid') return `<div class="sh-paper">${pvSvgHtml(x.pv)}</div>`;   // 🖼️ 묶음 미리보기 (작은 그림 수십 장 대신 · 포장기 p/ 한 파일에서 내 칸만 잘라 보여요)
         if (x.L && x.look === 'grid' && (big || !x.pv)) return `<div class="sh-paper sh-lay">${abLayHtml(x.L, src)}</div>`;   // 🗺️ 시트 배치 그대로
-        if (x.look === 'memoimg' || x.look === 'sheet') return `<div class="sh-paper one"><img src="${esc(src[0])}" alt="" loading="lazy"></div>`;
+        if (x.look === 'memoimg' || x.look === 'sheet') return `<div class="sh-paper one">${th ? th.one.svg : `<img src="${esc(src[0])}" alt="" loading="lazy">`}</div>`;
         return `<div class="sh-paper${n === 1 ? ' one' : ''}"><i class="bk-grid" style="--c:${cols}">${src.map(u => kitImgHtml(u, `loading="lazy" onerror="this.style.visibility='hidden'"`)).join('')}</i></div>`;
     }
     /* 📄 내지 · 📃 속지 썸네일 = 원본 그림 그대로 (도련 11-28 '꾸미지 말고 그냥 보여줘') : 반쪽 = 한 쪽 · 양쪽 = 펼친 두 쪽 (그림 비율 그대로)
@@ -1711,15 +1714,15 @@
         const xs = two ? [m[0] - 4.5, m[0] + 4.5] : [4.5];
         return bookHoles(m[1], 'ring').map(y => xs.map(x => `<i class="sh-hole" style="left:${(x / W * 100).toFixed(3)}%;top:${(y / m[1] * 100).toFixed(3)}%;width:${d}%"></i>`).join('')).join('');
     };
-    function shOrigHtml(u, lab, two, ar, tile, hl) {   // tile = 작은 무늬 조각 (페이지 크기에 대한 % · 바둑판으로 채워요)
-        const pic = tile ? `<i class="sh-ogt" style="background:url(&quot;${esc(u || '')}&quot;) 0 0 / ${tile[0].toFixed(2)}% ${tile[1].toFixed(2)}% repeat #fffaf2"></i>` : `<img src="${esc(u || '')}" alt="" loading="lazy">`;
+    function shOrigHtml(u, lab, two, ar, tile, hl, th) {   // tile = 작은 무늬 조각 (페이지 크기에 대한 % · 바둑판으로 채워요)
+        const pic = tile ? `<i class="sh-ogt" style="background:url(&quot;${esc(u || '')}&quot;) 0 0 / ${tile[0].toFixed(2)}% ${tile[1].toFixed(2)}% repeat #fffaf2"></i>` : th ? th.svg.replace('xMidYMid meet', 'none') : `<img src="${esc(u || '')}" alt="" loading="lazy">`;
         return `<span class="sh-orig"><span class="sh-og" style="--ar:${(+ar || .7).toFixed(3)}">${pic}${hl || ''}${lab || ''}</span></span>`;   // 📄 한 쪽 / 📖 양쪽 = 이름표 두째 줄 (디자인 안 · 도련 11-28)
     }
-    function shRefillHtml(x) {
+    function shRefillHtml(x, th) {
         const r = (typeof DY_REFILLS !== 'undefined' ? DY_REFILLS : []).find(v => v.id === x.rid) || {}, s = window.leafSrc ? leafSrc(x.lf) : null, two = !!(s && s.two), m = MK.mmOf(r.mm) || [105, 148];
         const y = new Date().getFullYear(), l1 = `${r.t === 'date' ? '📅 ' + y + ' ' : '📄 '}${r.g || ''}`, l2 = `${r.n || ''} · ${r.t === 'date' ? (window.dyyDays ? dyyDays(y) : 365) : r.pg}펼침면`;
         const tile = s && !two && s.wh[0] <= 50 ? [s.wh[0] / m[0] * 100, s.wh[1] / m[1] * 100] : null;
-        return shOrigHtml(s && s.u, shOgLb(l1, l2, two), two, m[0] * (two ? 2 : 1) / m[1], tile, shHolesHtml(m, two));
+        return shOrigHtml(s && s.u, shOgLb(l1, l2, two), two, m[0] * (two ? 2 : 1) / m[1], tile, shHolesHtml(m, two), x.lf === x.rid + ':내지' ? th : null);
     }
     window.shRefillHtml = shRefillHtml;
     const SH_TRY = ['dycase', 'diary', 'note', 'pbinder', 'pnote', 'refill', 'binder', 'relbook'];   // 📖 펼쳐보기 되는 모양 (책)

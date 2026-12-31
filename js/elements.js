@@ -220,7 +220,7 @@
                 const pv = a => Array.isArray(a) && /^[0-9a-f]{16}$/.test(a[0]) && a.slice(1).every(n => typeof n === 'number' && n >= 0) ? { u: KIT_BASE + '/p/' + a[0] + '.webp', y: a[1], h: a[2], H: a[3], w: a[4] } : null;   // 🖼️ 묶음 미리보기 (포장기가 8장씩 한 파일에 세로로 · pa = [지문, y, 높이, 전체 높이, 폭] · 기본상품점 카드용)
                 const kits = {};
                 Object.keys(d.kits && typeof d.kits === 'object' ? d.kits : {}).forEach(k => {
-                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) } : kitOk(x.f) ? { c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) } : null)
+                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) } : kitOk(x.f) ? Object.assign({ c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) }, Array.isArray(x.t) ? { t: x.t } : null) : null)
                         .filter(x => x && (x.u || (x.us && x.us.length)));
                 });
                 return {

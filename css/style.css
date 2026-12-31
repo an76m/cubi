@@ -3481,7 +3481,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .sh-tape { width: 100%; padding: 14px 0; }
 .sh-tape i { display: block; height: 26px; background-size: auto 100%; background-repeat: repeat-x; transform: rotate(-4deg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .sh-pad { display: grid; place-items: center; width: 100%; min-height: 84px; }
-.sh-paper.one img { display: block; width: 100%; height: auto; }
+.sh-paper.one :is(img, .sh-th) { display: block; width: 100%; height: auto; }
 .sh-paper svg.sh-pv { display: block; width: 100%; height: 100%; }   /* 🖼️ 묶음 미리보기 (p/ 파일 속 내 칸만) */
 /* 🏪 기본상품점 종류 창 (10-25) : 카테고리 없이 한 매대 · 🔍 확대 */
 .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 10px; padding: 8px 4px 4px; }
@@ -3573,7 +3573,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .sh-tool { display: grid; place-items: center; width: 100%; min-height: 128px; padding: 6px 0; }
 .sh-tool.sh-gd svg { width: 78%; height: auto; max-height: 120px; pointer-events: none; }   /* ✏️ 문구 · 🪑 책상 소품 (도련 10-27) */
 .sh-tool.sh-gd.sh-pen svg { width: auto; height: 100px; }   /* ✏️ 필기구 = 세로로 길어서 높이로 (이름표에 안 겹치게 · 도련 10-31) */
-.sh-tool.sh-desk img { max-width: 86%; max-height: 120px; object-fit: contain; pointer-events: none; }
+.sh-tool.sh-desk :is(img, .sh-th) { max-width: 86%; max-height: 120px; object-fit: contain; pointer-events: none; }
 .sh-zlook .sh-tool { min-height: 0; padding: 18px 0; }
 .ab-plus { word-break: keep-all; }
 .sh-desc { margin-top: -6px; font-size: 12px; color: #a08890; text-align: center; word-break: keep-all; }
@@ -3637,7 +3637,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .nw-wait { text-align: center; color: #b0406a; margin: 30px 0; }
 .nw-log li b:last-child::after { content: none; }
 .sh-grid .sh-paper.one { width: auto; max-width: 100%; }
-.sh-grid .sh-paper.one img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+.sh-grid .sh-paper.one :is(img, .sh-th) { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
 .sh-grid .sh-pad, .sh-grid .sh-tool, .sh-grid .sh-leaf, .sh-grid .sh-tape { min-height: 0; padding: 0; zoom: var(--sh-z, 1); }
 .sh-grid .sh-tape { width: 100%; }
 .sh-grid .sh-cnt { margin-top: 2px; }
