@@ -22,7 +22,7 @@
             return H;
         };
         const dkHomesSet = v => { const was = typeof prefGet === 'function' ? prefGet(DKH_KEY, DKH_LOCAL) : null; if (typeof prefSet === 'function') prefSet(DKH_KEY, DKH_LOCAL, v); if (window.dbkSlotGone) dbkSlotGone(was, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 📔 📒 칸이 빠지거나 바뀌면 안의 책은 책상 위로 (js/deskbook.js)
-        const dkbSub = it => it.ck ? '다이어리 커버' : it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : dkbKey(it) === 'app' ? '앱 카드' : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 카드 아래 작은 글 = 무엇인지
+        const dkbSub = it => it.ck ? '다이어리 커버' : it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : dkbKey(it) === 'app' ? '앱 카드' : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 이름이 없는 상품 = 무엇인지
         const dkGdIc = it => { const p = it.k === 'gd' && it.gid && window.gdPic ? gdPic(it.gid) : null; return p ? `<i class="dkb-gd${p.h / p.w > 2.2 ? ' tall' : ''}"><img src="${htmlEsc(p.u)}" alt="" draggable="false"></i>` : ''; };   // ✏️ 문구 = 그 상품 그림 (도련 11-03 · 현실처럼 · 길쭉한 필기구는 비스듬히)
         const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)
         const dkKindIc = it => (it.ck && window.ckMini ? ckMini(it.ck) : '') || (dkbKey(it) === 'app' ? `<img class="dkb-app" src="${htmlEsc(dkCat(it.id).src)}" alt="" draggable="false">` : '') || dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${htmlEsc(it.src)}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
@@ -87,8 +87,8 @@
             if (!bg) { if (pn) pn.hidden = true; return; }
             if (!pn) { pn = document.createElement('div'); pn.id = 'dkBagPanel'; pn.className = 'dkb-pn'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); }
             pn.dataset.n = n;
-            pn.innerHTML = `<div class="dkb-top"><b>🛍️ 봉투 속</b><small>${dkbHowTxt(bg.it)}</small><button type="button" class="dkb-x" onclick="deskBagOpen(-1)" aria-label="닫기">✕</button></div>`
-                + `<div class="dkb-cards">${bg.it.map((it, j) => `<div class="dkb-card" data-j="${j}">${dkKindIc(it)}${DKB_STK.includes(it.k) && !it.al ? `<b>${DKH_NAMES[it.k]}</b>` : `<b>${htmlEsc(it.n || DKH_NAMES[it.k] || '')}</b><small>${dkbSub(it)}</small>`}</div>`).join('')}</div>`;
+            pn.innerHTML = `<div class="dkb-top"><small>${dkbHowTxt(bg.it)}</small><button type="button" class="dkb-x" onclick="deskBagOpen(-1)" aria-label="닫기">✕</button></div>`
+                + `<div class="dkb-cards">${bg.it.map((it, j) => `<div class="dkb-card" data-j="${j}">${dkKindIc(it)}${DKB_STK.includes(it.k) && !it.al ? `<b>${DKH_NAMES[it.k]}</b>` : `<b>${htmlEsc(it.n || dkbSub(it))}</b>`}</div>`).join('')}</div>`;
             pn.querySelectorAll('.dkb-card').forEach(c => c.addEventListener('pointerdown', e => dkbGrab(e, n, +c.dataset.j, c)));
             pn.hidden = false;
         }

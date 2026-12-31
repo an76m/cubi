@@ -622,19 +622,19 @@ html.desk-show .dk-bag { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .dk-bag.bye { animation-duration: .01s; } }
 /* 🛍️ 봉투 속 → 책상 소품에 넣기 (도련 10-30 · js/desk.js deskBagOpen · dkbGrab · dkHomeTap) */
 .dk-bag-n { position: absolute; right: 18px; top: 66px; min-width: 40px; height: 40px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: #fff6e8; border: 3px solid #5f1a2c; color: #9a2236; font: 800 22px/34px 'Jua', sans-serif; }
-.dkb-pn { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 2147482400; width: min(94vw, 620px); box-sizing: border-box; padding: 10px 12px 12px; border: 2px solid #8d6f7f; border-radius: 18px; background: #fffaf2; color: #6a4f5a; font-size: 13px; }
+.dkb-pn { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 2147482400; width: min(94vw, 640px); box-sizing: border-box; padding: 0 9px 9px; border: 2px solid #7a1a2c; border-radius: 20px; background: #9a2236; color: #6a3a48; font-size: 13px; box-shadow: 0 5px 12px #4a1a2440; }   /* 봉투 색만 · 깔끔하게 (시안 157 · 도련 12-31) */
 .dkb-pn[hidden] { display: none; }
-.dkb-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.dkb-top b { color: #9a2236; font-size: 15px; white-space: nowrap; } .dkb-top small { flex: 1; padding: 5px 10px; border: 2px solid #8d6f7f; border-radius: 10px; background: #fff; color: #5a3d4a; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }   /* 사용법 = 창 테두리 색으로 강조 (도련 11-05) */
-.dkb-x { border: 0; background: none; color: #c8457a; font-size: 18px; cursor: pointer; }
-.dkb-cards { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-.dkb-card { flex: 0 0 auto; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border: 1.6px solid #e8b9c6; border-radius: 12px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
-.dkb-card > img, .dkb-card > i { display: block; width: 52px; height: 46px; object-fit: contain; font-size: 30px; font-style: normal; line-height: 46px; text-align: center; }
+.dkb-top { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 3px 0 9px; box-sizing: border-box; }
+.dkb-top small { flex: 1; padding: 6px 0; color: #ffeedd; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; } .dkb-top small b { color: #ffd595; }
+.dkb-x { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #ffe6d6; font-size: 17px; font-weight: 700; cursor: pointer; }
+.dkb-cards { display: flex; gap: 6px; overflow-x: auto; padding: 12px 9px 6px; border-radius: 13px; background: #fffaf2; }
+.dkb-card { flex: 0 0 auto; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dkb-card > img, .dkb-card > i, .dkb-card > .ck-mini { display: block; flex: none; width: 80px; height: 78px; object-fit: contain; font-size: 46px; font-style: normal; line-height: 78px; text-align: center; pointer-events: none; }
+.dkb-card > .ck-mini { display: grid; } .dkb-card > .ck-mini .ck-art { height: 78px; }
 .dkb-card > i svg { width: 100%; height: 100%; }
-.dkb-card b { font-size: 12px; color: #6a4f5a; text-align: center; line-height: 1.2; max-height: 2.4em; overflow: hidden; }
-.dkb-card small { font-size: 10.5px; color: #b0708a; }
+.dkb-card b { display: flex; align-items: center; justify-content: center; width: 100%; height: 33px; font-size: 12px; color: #6a3a48; text-align: center; line-height: 1.3; overflow: hidden; word-break: keep-all; }
 .dkb-card.dkb-out { opacity: .35; }
-.dkb-ghost { position: fixed; z-index: 2147482600; translate: -50% -50%; pointer-events: none; rotate: -4deg; border-color: #ff6b88; }
+.dkb-ghost { position: fixed; z-index: 2147482600; translate: -50% -50%; pointer-events: none; rotate: -4deg; padding: 9px 6px 3px; border: 1.6px solid #ff6b88; border-radius: 12px; background: #fff; }
 .desk-item.dkh-hi { outline: 3px dashed #ff6b88 !important; outline-offset: 4px; }
 .desk-item.dkh-in { animation: dkhIn .55s ease; }
 @keyframes dkhIn { 30% { scale: 1.08 .94; } 60% { scale: .97 1.04; } }
@@ -893,10 +893,10 @@ html.an .pc-held, html.an .pc-held.carry, html.an .pc-held.laid { filter: none !
 /* ✏️ 봉투 속 문구 = 그 상품 그림 (도련 11-03 · js/desk.js dkGdIc) · 길쭉한 필기구는 비스듬히 눕혀요 */
 .dkb-card > i.dkb-gd { display: flex; align-items: center; justify-content: center; overflow: visible; }
 .dkb-card > i.dkb-gd img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
-.dkb-card > i.dkb-gd.tall img { max-width: none; max-height: none; height: 62px; width: auto; transform: rotate(-40deg); }
+.dkb-card > i.dkb-gd.tall img { max-width: none; max-height: none; height: 84px; width: auto; transform: rotate(38deg); }
 /* 🛍️ 봉투 속 카드 = 샵 진열 그림을 작게 (도련 11-03 · js/desk.js dkLkIc) : 샵 카드 크기(112 × 140)로 그려서 줄여요 */
 .dkb-card > i.dkb-lk { position: relative; overflow: visible; }
-.dkb-lkin { position: absolute; left: 50%; top: 50%; width: 112px; height: 140px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%) scale(.36); pointer-events: none; font-size: 14px; line-height: 1.4; }
+.dkb-lkin { position: absolute; left: 50%; top: 50%; width: 112px; height: 140px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%) scale(.56); pointer-events: none; font-size: 14px; line-height: 1.4; }
 /* ═══ 📓 날짜형 노트 = 진짜 얇은 노트처럼 (도련 11-04 · 실물 사진 : 펼치면 표지는 거의 안 보이고 종이가 꽉 차요) ═══
    표지 = 종이 둘레로 아주 조금만 (땡땡이 없음) · 그 안쪽 양옆 = 겹친 종이 단면 줄 · 종이 모서리는 거의 각지게 · 가운데 = 접힌 곳 그늘 + 선 한 줄 (실 없음)
    닫은 겉표지(#diaryBook[data-dy="thin"]) = 같은 색 단색 + 아주 얇은 책등 (js/skins.js dyDeco 가 data-dy 를 붙여요) */
