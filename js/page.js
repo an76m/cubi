@@ -342,7 +342,7 @@
         const COVER_PERSP = 2600, COVER_FOLD = { ring: 0, thin: .0485 };           // 접히는 자리 = 표지 너비의 몇 (css .cover-page::before 책등의 가장 진한 줄 · 그 밖의 노트 .09)
         function coverHinge(t, book) {
             t.flapLayer.style.display = 'none'; t.shadow.style.display = 'none';
-            if (window.coverFlip && book.dataset.dy !== 'ring' && !calmMotion()) { noteHinge(t, book); return; }   // 📓 노트 = 재질대로 (js/covflip.js)
+            if (window.coverFlip && book.dataset.dy !== 'ring' && !calmMotion()) { noteHinge(t, book); return; }   // 📓 노트 = 하드 · 소프트 (js/covflip.js)
             const back = document.createElement('div'); back.className = 'cv-back' + (t.two ? '' : ' cv-back-in');
             if (t.two) { const c = t.under.cloneNode(true); c.querySelectorAll('.under-shadow').forEach(n => n.remove()); c.style.clipPath = 'inset(-90px 50% -90px -90px)'; c.style.zIndex = ''; back.appendChild(c); }
             const shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade, back);
@@ -355,7 +355,7 @@
             }
             t.pageEl.style.transformOrigin = t.fold + 'px 50%';
         }
-        /* 📓 노트 표지 = 재질 3가지 (하드 · 소프트 · 천을 씌운 하드 · 도련 2027-01-01) : 움직임은 js/covflip.js · 여기는 책이 가운데로 · 바탕 · 그늘만 */
+        /* 📓 노트 표지 = 하드커버 · 소프트커버 (도련 2027-01-01) : 움직임은 js/covflip.js · 여기는 책이 가운데로 · 바탕 · 그늘만 */
         function noteHinge(t, book) {
             const e = t.pageEl, U = t.under, shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade); t.shade = shade;
             let bk = U; if (!t.two) { bk = document.createElement('div'); bk.className = 'cv-back cv-back-in'; book.appendChild(bk); }

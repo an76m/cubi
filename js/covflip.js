@@ -1,22 +1,23 @@
-/* 📓 노트 표지 넘기기 = 재질 3가지 (도련 2027-01-01 '재질에 따라 넘어가는 알고리즘을 다르게 · 디자인이 아니라 어떤 재질이 선택되었느냐' · 시안 180)
-   - 표지 종류 = 노트 상품 속성 '표지종류' (🧁 상품공방 재질 칸) : 하드커버 (판 · 통째로 탁) · 소프트커버 (인조가죽 · 낭창하게 휘어요) · 천을 씌운 하드커버 (판 + 천 · 폭신하게)
+/* 📓 노트 표지 넘기기 = 하드커버 · 소프트커버 2가지 (도련 2027-01-01 '겉재질은 느낌일뿐이고 휘어지는건 안에 재질이 두껍냐 얇냐에 따라' · 시안 180)
+   - 노트 상품 속성 '표지종류' (🧁 상품공방 📖 넘기는 방식) : 하드커버 (속이 두꺼운 판 · 통째로) · 소프트커버 (속이 얇은 종이 · 낭창하게 휘어요) · 겉 '재질' = 닿는 소리만 (SND)
    - 움직임 = 표지를 옆에서 본 한 줄 (22마디) 의 힘 : 무게 · 공기 · 휘는 힘 · 손 → 놓으면 손이 조금 더 데려다주고 나머지는 스스로 떨어져요 (바닥에 닿으면 조금 튕겨요)
    - 그림 = 진짜 표지 · 왼쪽 쪽 그대로 (붙인 스티커까지) : 휘는 표지는 세로로 잘라 이어 붙이고 · 판은 통째로 하나
    - 쓰는 곳 = 📔 다이어리모드 (js/page.js coverHinge · coverSwing) · 🏪 가게 펼쳐보기 (js/book.js start) · 🗂️ 바인더는 예전 그대로
-   coverFlip(o) : o = { kind, host 붙일 곳, z, x · y 표지 왼쪽 위 (host px), w · h 표지 크기, pw 펼친 왼쪽 쪽 폭, fold 접히는 자리 (책등 폭), front · back 그림 요소, fx · fy · fw · fh 앞 그림 자리 (host px), bx · by · bw · bh 뒤 그림 자리, edge 옆면 색, r 모서리 px, on(p) 넘긴 만큼 0 ~ 1 }
+   coverFlip(o) : o = { kind [종류, 재질], host 붙일 곳, z, x · y 표지 왼쪽 위 (host px), w · h 표지 크기, pw 펼친 왼쪽 쪽 폭, fold 접히는 자리 (책등 폭), front · back 그림 요소, fx · fy · fw · fh 앞 그림 자리 (host px), bx · by · bw · bh 뒤 그림 자리, edge 옆면 색, r 모서리 px, on(p) 넘긴 만큼 0 ~ 1 }
      → { set(p) 손이 끄는 만큼, fly(열기, 끝) 놓기, at(0|1) 바로 그 모습, kill() } */
 (() => {
-    const KIND = { 하드커버: { s: 2, w: 78, b: 20, air: .7, th: 3.2, gl: .04, snd: [.03, 620, .42] }, 소프트커버: { s: 58, w: 34, b: 14, air: 1.9, th: 1.4, gl: .13, snd: [.04, 480, .18] }, '천을 씌운 하드커버': { s: 4, w: 70, b: 9, air: 1, th: 4.4, gl: 0, snd: [.045, 330, .36] } };
+    const KIND = { 하드커버: { s: 2, w: 78, b: 20, air: .7, th: 3.2, gl: .04 }, 소프트커버: { s: 58, w: 34, b: 14, air: 1.9, th: 1.4, gl: .13 } };
+    const SND = { 매끈한종이: [.03, 620, .42], 종이: [.03, 620, .42], 매끈한인조가죽: [.036, 500, .36], 가죽: [.04, 440, .34] }, CLOTH = [.05, 300, .3];   // 🔊 닿는 소리 [길이, 높이, 크기] = 겉 재질 (그 밖 = 천 · 린넨 · 코듀로이 · 뜨개)
     const L = 300, N = 22, SG = L / N, DT = 1 / 240, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-    const CVT = {}; const build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['날짜형노트', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { CVT[x.id] = KIND[x.P && x.P.표지종류] ? x.P.표지종류 : '하드커버'; })); };
+    const CVT = {}, build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['날짜형노트', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = [KIND[P.표지종류] ? P.표지종류 : '하드커버', String(P.재질 || '종이')]; })); };
     build(); if (window.prodHook) prodHook(build);
-    window.dyCvt = id => CVT[id] || '';                                       // 상품 id → 표지 종류 ('' = 노트 아님)
+    window.dyCvt = id => CVT[id] || ['하드커버', '종이'];                      // 상품 id → [표지 종류, 겉 재질]
     function thud(K, v) {                                                    // 🔊 닿는 소리 (소리 끔 = 조용히)
-        try { if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const a = sndCtx(); if (!a) return; const [d, f, g0] = K.snd, n = Math.ceil(a.sampleRate * d * 3), b = a.createBuffer(1, n, a.sampleRate), y = b.getChannelData(0); for (let i = 0; i < n; i++) y[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * d));
+        try { if (!(window.sndOn && sndOn()) || !window.sndCtx) return; const a = sndCtx(); if (!a) return; const [d, f, g0] = K, n = Math.ceil(a.sampleRate * d * 3), b = a.createBuffer(1, n, a.sampleRate), y = b.getChannelData(0); for (let i = 0; i < n; i++) y[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * d));
             const s = a.createBufferSource(), g = a.createGain(), l = a.createBiquadFilter(); s.buffer = b; l.type = 'lowpass'; l.frequency.value = f; g.gain.value = g0 * .6 * cl(v / 900, .15, 1); s.connect(l); l.connect(g); g.connect(window.sndOut && sndOut() || a.destination); s.start(); } catch (e) {}
     }
     window.coverFlip = o => {
-        const K = KIND[o.kind] || KIND.하드커버, S = 1 - K.s / 100, kb = .012 + .95 * Math.pow(S, 2.1), rig = Math.pow(cl((S - .64) / .34, 0, 1), 1.5) * .9, lift = .3 + .68 * Math.pow(S, .75), G = 1500 + 52 * K.w, bo = K.b / 100, wk = Math.min(.5, kb * 1.6);
+        const K = KIND[o.kind[0]] || KIND.하드커버, snd = SND[o.kind[1].replace(/ /g, '')] || CLOTH, S = 1 - K.s / 100, kb = .012 + .95 * Math.pow(S, 2.1), rig = Math.pow(cl((S - .64) / .34, 0, 1), 1.5) * .9, lift = .3 + .68 * Math.pow(S, .75), G = 1500 + 52 * K.w, bo = K.b / 100, wk = Math.min(.5, kb * 1.6);
         const board = K.s < 20, M = board ? 1 : 14, wF = o.w - o.fold, wB = o.pw, P = []; let hand = null, open = false, open0 = false, fly = null, raf = 0, last = 0, acc = 0, dead = false, hit = true, want = null;
         /* ── 그림 ── */
         const box = document.createElement('div'); box.className = 'cvf'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = `left:${o.x}px;top:${o.y}px;height:${o.h}px;z-index:${o.z}`;
@@ -60,7 +61,7 @@
                 for (let j = 0; j < N; j++) { const a = P[j], b = P[j + 1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1e-6, e = (d - SG) / d * (j ? .5 : 1); if (j) { a.x += dx * e; a.z += dz * e; } b.x -= dx * e; b.z -= dz * e; }
                 for (const [m, k] of [[1, kb * .5], [3, (kb - .12) * .45]]) if (k > 0) for (let j = m; j <= N - m; j++) { const a = P[j - m], b = P[j], c = P[j + m], f = bad(a, b, c) ? wk : k, dx = ((a.x + c.x) / 2 - b.x) * f, dz = ((a.z + c.z) / 2 - b.z) * f; b.x += dx; b.z += dz; if (j > m) { a.x -= dx * .5; a.z -= dz * .5; } c.x -= dx * .5; c.z -= dz * .5; }
                 if (rig > .002) { let sx = 0, sz = 0; for (let j = 1; j <= N; j++) { sx += P[j].x * j; sz += P[j].z * j; } const d = Math.hypot(sx, sz) || 1; sx /= d; sz /= d; for (let j = 1; j <= N; j++) { P[j].x += (sx * j * SG - P[j].x) * rig * .55; P[j].z += (sz * j * SG - P[j].z) * rig * .55; } }
-                for (let j = 1; j <= N; j++) { const p = P[j]; if (p.z >= 0) continue; if (it === 9 && !hand) { const v = p.oz; p.z = 0; if (v > 0) { p.oz = -v * bo * .6; if (!hit && j > N * .6 && v / DT > 90) { hit = true; thud(K, v / DT); } } p.ox += (p.x - p.ox) * .12; } else p.z = 0; }
+                for (let j = 1; j <= N; j++) { const p = P[j]; if (p.z >= 0) continue; if (it === 9 && !hand) { const v = p.oz; p.z = 0; if (v > 0) { p.oz = -v * bo * .6; if (!hit && j > N * .6 && v / DT > 90) { hit = true; thud(snd, v / DT); } } p.ox += (p.x - p.ox) * .12; } else p.z = 0; }
             }
         }
         const aim = p => { const q = hand.s * .992, x = cl(hand.s * (1 - 2 * p), -q, q); hand.tx = x; hand.tz = lift * Math.sqrt(Math.max(0, q * q - x * x)); };
