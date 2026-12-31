@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261231155240">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261231163540">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261231155240', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261231163540', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -39,13 +39,13 @@
     <script src="js/book.js?v=cf26346f43"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
     <script src="js/uimode.js?v=a2068cc92c"></script>   <!-- 🧭 화면 모드 한 곳 (🪑 책상 · ▤ 하단 메뉴 · 📱 세로 장소 · UI.* · 도련 11-10) -->
     <script src="js/maker.js?v=e9d58d150f"></script>
-    <script src="js/deskdef.js?v=7eba037a61"></script>   <!-- 🪑 책상 소품 정의 하나로 (종류 · 기능 · 가구 · 서랍 여는 모양 · 상품공방과 같은 파일 · 도련 12-05) -->   <!-- 🧵 만들기 엔진 (상품공방과 같은 코드 · 무늬 · 종이 · 테이프 · 다이어리 값 표) -->
+    <script src="js/deskdef.js?v=d6e63209e4"></script>   <!-- 🪑 책상 소품 정의 하나로 (종류 · 기능 · 가구 · 서랍 여는 모양 · 상품공방과 같은 파일 · 도련 12-05) -->   <!-- 🧵 만들기 엔진 (상품공방과 같은 코드 · 무늬 · 종이 · 테이프 · 다이어리 값 표) -->
     <script src="js/onlyone.js?v=8d0a6e248f"></script>   <!-- 🔒 한 기기에 다이어리 하나만 (먼저 연 창만 · 다른 것보다 먼저) -->
     <link rel="preload" as="image" href="img/gate-wide.webp?v=9b9c6bce3a" media="(min-aspect-ratio: 1/1)">   <!-- 🚪 로그인 문 그림을 먼저 받아요 (켤 때 바탕색만 잠깐 보이는 것 줄이기 · 도련 10-29) -->
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
     <link rel="stylesheet" href="css/style.css?v=1fdaab8ef8">
     <link rel="stylesheet" href="css/dakku.css?v=a36b6b9092">
-    <link rel="stylesheet" href="css/anime.css?v=21d5555c50">
+    <link rel="stylesheet" href="css/anime.css?v=42e0b8b8f6">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=2b76e2a387">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
@@ -781,7 +781,7 @@
     <script src="js/gdtry.js?v=af242c6df8"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=ffc04a3064"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drive.js?v=7cf34fdff7"></script>
-    <script src="js/desk.js?v=b1545922ef"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
+    <script src="js/desk.js?v=87f44c93f8"></script>   <!-- 🪑 책상 꾸미기 (💻 PC · 아이패드만) -->
     <script src="js/deskdrawer.js?v=f2ed5ee70a"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=450361a885"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->

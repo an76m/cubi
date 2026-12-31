@@ -172,10 +172,13 @@ html.desk-edit #deskBoxModal { padding-top: 0; padding-bottom: 80px; }
 .iv-side .iv-tab.all.on { background: #ffe0ea; }
 .iv-body .iv-box { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .iv-body .iv-in { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; align-content: start; overscroll-behavior: contain; }
+/* 큰 묶음 → 가진 종류만 펼치기 (도련 12-31 시안 168) */
+.iv-side { flex-basis: 132px; } .iv-side .iv-tab.grp { padding: 11px 9px; } .iv-side .iv-tab.grp.op:not(.on) { color: #c8457a; }
+.iv-side .iv-tab.kid { margin-left: 12px; padding: 7px 9px; font-size: 12.5px; font-weight: 600; animation: ivKid .16s ease-out; } @keyframes ivKid { from { opacity: 0; translate: 0 -5px; } }
 @media (max-width: 480px) {                                                  /* 📱 좁으면 목록을 위 가로 칩으로 */
   .iv-body { flex-direction: column; height: min(64vh, 560px); }
   .iv-side { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-mask: none; mask: none; padding: 5px; }
-  .iv-side .iv-tab { padding: 6px 10px; } .iv-side .iv-tab.all { position: static; margin: 0; padding: 6px 10px; border: 0; border-radius: 10px; }
+  .iv-side .iv-tab { padding: 6px 10px; } .iv-side .iv-tab.grp { padding: 6px 10px; } .iv-side .iv-tab.kid { margin-left: 0; padding: 6px 9px; background: #fffafc; } .iv-side .iv-tab.all { position: static; margin: 0; padding: 6px 10px; border: 0; border-radius: 10px; }
   .iv-body .iv-in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .iv-body .iv-in { min-height: 0; grid-auto-rows: max-content; }
