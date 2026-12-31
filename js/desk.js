@@ -1665,7 +1665,8 @@
             deskSelect(null);
         }, true);
         window.addEventListener('resize', () => requestAnimationFrame(deskFit));
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', deskBuild); else deskBuild();
+        const deskStart = () => window.PROD_LIST ? PROD_LIST.then(ok => { if (ok) deskBuild(); }) : deskBuild();   // 🚪 처음 기기 = 상품 목록이 오면 (js/prod.js PROD_LIST)
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', deskStart); else deskStart();
         /* 📔 로그인하면 늘 다이어리 겉표지가 떠요 (도련 10-31) : 처음 온 다꾸러 = 기본 다이어리 · 쓰던 다꾸러 = 마지막으로 고른 다이어리 (도련 12-30 · 예전 = 마지막으로 다꾸한 것)
            js/drive.js postLoginTasks 끝에서 (구글 · 이 브라우저 모두) */
         function deskLoginShow() {

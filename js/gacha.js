@@ -40,7 +40,8 @@
         };
 
         /* 🧁 캡슐 스티커 = 서버 상품 (상품공방 '캡슐스티커' · js/prod.js · 도련 11-02 · 숨긴 것은 안 나와요) · 서랍에 넣을 땐 그림째(data 주소) */
-        const CAPS = (window.prodList ? prodList('캡슐스티커') : []).filter(x => x.u && x.u.디자인 && !(x.P && x.P.숨김)).map(x => ({ id: x.id, name: String(x.P.이름 || '').trim() || '캡슐 스티커', url: x.u.디자인 }));
+        const CAPS = [], capsBuild = () => { CAPS.length = 0; CAPS.push(...(window.prodList ? prodList('캡슐스티커') : []).filter(x => x.u && x.u.디자인 && !(x.P && x.P.숨김)).map(x => ({ id: x.id, name: String(x.P.이름 || '').trim() || '캡슐 스티커', url: x.u.디자인 }))); };
+        capsBuild(); if (window.prodHook) prodHook(capsBuild);               // 목록이 오면 다시 (처음 기기 = 화면 먼저 · 도련 12-31)
         const capsList = () => CAPS;
         const capsUrl = k => k.url;
         const capsData = async k => { const r = await fetch(k.url); if (!r.ok) throw new Error('caps'); const t = r.headers.get('content-type') || '';

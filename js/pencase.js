@@ -28,6 +28,7 @@
         ];
         let pkAllC = null;
         const pkAll = () => pkAllC || (pkAllC = PK_KINDS.reduce((a, g) => a.concat(g.list()), []));   // 처음 쓸 때 만들어요
+        window.pkReset = () => { pkAllC = null; };                            // 🧁 목록이 바뀌면 다시 (js/skins.js prodHook)
         /* ✏️ 가진 필기구 (도련 11-01 : 처음엔 🎁 5개 · js/skins.js GD_STARTER · 더는 🏪 기본상품점 '문구 → 필기구'에서 받아요) = 내 문구 목록 'diary_gd_own' 안의 필기구 (js/skins.js gdGive) */
         const pkIsId = id => pkAll().some(t => t.id === id);
         const pkOwnIds = () => { const L = window.gdOwnList ? gdOwnList() : null, H = window.deskBagHold ? deskBagHold() : null; return [...new Set((L || []).map(o => o.id))].filter(id => pkIsId(id) && !(H && H.g.has(id))); };   // 같은 필기구가 여럿이어도 한 자루로 (도련 11-07)   // 🛍️ 봉투 속 필기구는 꺼낼 때까지 없어요

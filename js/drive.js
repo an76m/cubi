@@ -1190,6 +1190,7 @@
         function prefetchAfterTurn(dir) { const d = window.dyStep ? dyStep(currentDate, dir) : addDays(currentDate, dir); return prefetchDays(d ? [d] : []); }
 
         async function loadFromDrive() {
+            if (window.PROD_LIST && !await PROD_LIST) throw bootStop('상품 서버');   // 🚪 처음 기기인데 목록을 끝내 못 받았어요
             if (window.PROD_READY) await PROD_READY;                       // 🧁 상품 목록 버전 확인이 끝난 뒤 (처음 선물 · 되살리기가 진짜 목록으로 · 못 받으면 1 · 2 · 4초 쉬고 다시 · js/prod.js)
             if (window.PROD_OFF && !drive.offTold) { drive.offTold = true; setTimeout(() => { if (window.showWarn) showWarn('🛟 상품 서버에 연결하지 못했어요.<br>가진 것으로 열었어요 · 🏪 기본상품점은 잠시 쉬어요.<br><span style="font-size:12px;color:#777;">다음에 켤 때 서버가 돌아오면 그대로예요</span>'); }, 1200); }   // 🛟 서버가 없어도 켜요 (js/prod.js PROD_OFF · 도련 12-07 · 예전 11-25 멈춤 없앰)
             resetDriveCaches(); drive.rootId = null; drive.keyNone = new Set();
@@ -1754,7 +1755,7 @@
                 return;
             }
             showGate('wait', '☁ 구글 드라이브에 연결하는 중…');
-            if (window.PROD_READY) await PROD_READY;                           // 🧁 상품 서버부터 (도련 11-25 · 모두 확인한 뒤에 첫 화면 · 못 받으면 PROD_OFF = 가진 것만 · 12-07)
+            if (window.PROD_READY && !window.PROD_LIST) await PROD_READY;      // 🚪 처음 기기는 로그인 화면 먼저 (읽기 · 로그인 없이 는 목록을 기다려요 · 도련 12-31)   // 🧁 상품 서버부터 (도련 11-25 · 모두 확인한 뒤에 첫 화면 · 못 받으면 PROD_OFF = 가진 것만 · 12-07)
             const fileHint = location.protocol === 'file:'
                 ? '<br><br><span style="font-size:12px;color:#d6487f;">이 파일이 <b>file://</b>로 열려 있어요. 구글 로그인은 https 주소(GitHub Pages 등)나 localhost에서만 동작해요.</span>' : '';
             if (!(await waitForGoogle(10000))) {

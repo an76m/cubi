@@ -204,6 +204,7 @@ let fontList = [
         if (window.prodHook) prodHook(() => { dyColorsBuild(); dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
 
         window.onload = () => oneReady(() => {                                  // 🔒 이 창이 다이어리를 맡았을 때만 시작 (한 기기에 하나 · js/onlyone.js)
+            const first = window.PROD_LIST, local = typeof LOCAL_TEST !== 'undefined' && LOCAL_TEST, rest = () => {
             setupCurlDrag();
             if (typeof loadBgPattern === 'function') loadBgPattern();   // 🌈 전체 배경지 (js/skins.js)
             setupFontSelects();
@@ -211,8 +212,12 @@ let fontList = [
             loadUIFont();
             setupLayout();
             setupPageMove();
-            initDrive();
+            if (!first || local) initDrive();
             noticeInit();
+            };
+            if (!first) return rest();                                          // 🚪 처음 기기 (도련 12-31) = 로그인 화면부터 · 책상 · 다이어리는 상품 목록이 오면 (js/prod.js PROD_LIST)
+            if (local) showGate('wait', '🧁 상품을 준비하는 중…'); else initDrive();
+            first.then(ok => ok ? rest() : bootStop('상품 서버'));
         });
 
 

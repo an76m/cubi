@@ -177,7 +177,7 @@
         const KIT_LS = 'malang_kit_last';
         async function fetchLibraryList() {
             if (!KIT_BASE || !window.prodIndex) throw new Error('setup');
-            const kept = lsGet(KIT_LS, null), K = kept && kept.i && kept.d && typeof kept.d === 'object' ? kept : { i: {}, d: {} };
+            const kept = (window.listBig && await listBig(KIT_LS)) || lsGet(KIT_LS, null), K = kept && kept.i && kept.d && typeof kept.d === 'object' ? kept : { i: {}, d: {} };
             let ix = null, ixErr = null; try { ix = await prodIndex(); } catch (e) { ixErr = e; }
             if (!ix && ixErr && ixErr.message === '404') {                   // 조각표가 없는 서버 = 목록 한 장(list.json) 통째로
                 const res = await fetch(KIT_BASE + '/list.json', { cache: 'no-cache' }); if (!res.ok) throw new Error('server');
@@ -193,11 +193,12 @@
                 }
                 if (!got) got = await prodParts(ix, names, K.i, n => K.d[n]);
                 const i = {}; names.forEach(n => { i[n] = ix.p[n]; });
-                if (JSON.stringify(K.i) !== JSON.stringify(i)) { const dd = {}; names.forEach(n => { dd[n] = got[n]; }); lsSet(KIT_LS, { i, d: dd }); }
+                if (JSON.stringify(K.i) !== JSON.stringify(i)) { const dd = {}; names.forEach(n => { dd[n] = got[n]; }); listKeep(KIT_LS, { i, d: dd }); }
             } else if (Object.keys(K.d).length) got = K.d;                    // 서버가 안 보여요 = 이 기기에 둔 것
             else throw new Error('server');
+            { const o = {}; Object.keys(ix ? ix.p : got).forEach(n => { if (n.startsWith('kit:') && n in got) o[n] = got[n]; }); got = listJoin(o); }   // 📚 1,000개씩 나뉜 종류 = 다시 하나로 (js/prod.js) · 서버 차례 그대로
             const d = { images: got['kit:images'] || [], sheets: got['kit:sheets'] || [], kits: {} };
-            Object.keys(ix ? ix.p : got).forEach(n => { if (n.startsWith('kit:') && !['kit:images', 'kit:sheets'].includes(n) && n in got) d.kits[n.slice(4)] = got[n]; });   // 서버 차례 그대로
+            Object.keys(got).forEach(n => { if (!['kit:images', 'kit:sheets'].includes(n)) d.kits[n.slice(4)] = got[n]; });   // 서버 차례 그대로
             if (!Array.isArray(d.images)) throw new Error('server');
             return kitParse(d);
         }
