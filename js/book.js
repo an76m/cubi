@@ -298,9 +298,12 @@ function bookOpen(host, spec) {
             B.root.classList.add('cvturn');
         }
         const W = Math.max(80, r.w), bk = stage.querySelector('.bk-book'), bx = bk ? bk.getBoundingClientRect().left - stage.getBoundingClientRect().left : 0, hid = Math.max(0, r.x - bx);
+        /* 🔗 덮인 모습에 고리가 안 보이는 바인더 (📒 스티커바인더 · 🗂️ 커버가 등을 감싼 바인더) : 넘기기 전부터 링이 표지 위에 보이지 않게 (도련 2027-01-01) · a = 넘어가는 표지 왼쪽 끝이 여기까지 오면 링이 다 가려져요 */
+        const late = (() => { if (!cover || spec.cvSpine || !bk) return null; const L = [...bk.querySelectorAll(':scope > .bk-spine, .dy-rings, .dy-frame[data-dy="ring"] .dy-gap')]; if (!L.length) return null; return { L, a: t ? r.x : Math.max(r.x, L[0].getBoundingClientRect().left - stage.getBoundingClientRect().left) }; })();
         const draw = d => { const g = bookCurlAt(W, d, cdir, 0), x = cdir > 0 ? g.fx - gap * d / W : g.fx;   // 펼친 두 쪽 사이 링 자리만큼 더 가요
             cu.style.clipPath = g.clip; fl.style.display = sh.style.display = g.show ? 'block' : 'none';
             fl.style.left = (r.x + x) + 'px'; fl.style.width = g.fw + 'px'; sh.style.left = (r.x + g.sx) + 'px'; sh.style.width = g.sw + 'px';
+            if (late) { const h = !(g.show && r.x + x <= late.a); for (const e of late.L) e.style.visibility = h ? 'hidden' : ''; }   // 🔗 링 = 넘어가는 표지가 링 자리를 덮은 뒤에만
             if (cover && t && bk) {                                            // 💻 펼침면 표지 = 넘긴 만큼 왼쪽 쪽이 드러나고 책이 가운데로 (📔 다이어리 updateCurl 과 같아요)
                 bk.style.clipPath = `inset(0 0 0 ${Math.max(0, Math.min(hid, r.x + (g.show ? x : W)) - bx)}px)`;
                 stage.style.translate = `${(-hid / 2 * (1 - d / W)).toFixed(1)}px 0`;
