@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20261231144740">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20261231155240">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20261231144740', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20261231155240', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -73,7 +73,7 @@
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
     <link rel="stylesheet" href="css/roomexit.css?v=fd84848cde">   <!-- 🌙 잠들기 (js/roomexit.js) -->
-    <link rel="stylesheet" href="css/dycase.css?v=9f2c814b11">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
+    <link rel="stylesheet" href="css/dycase.css?v=9e5c5db28a">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=cba7cdd9df">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -785,7 +785,7 @@
     <script src="js/deskdrawer.js?v=f2ed5ee70a"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=4ab33c5d47"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=450361a885"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskvol.js?v=c57dcd4816"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskvol.js?v=04de50856b"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=bfbb87ee72"></script>
     <script src="js/aquarium.js?v=9bf0ff0dce"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/clawroom.js?v=b1928de822"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
@@ -794,7 +794,7 @@
     <script src="js/roomexit.js?v=1b27547797"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=3985e044e4"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=38af3219e5"></script>
-    <script src="js/mine.js?v=09a21489be"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
+    <script src="js/mine.js?v=654b11b290"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
     <script src="js/sound.js?v=5c45c79e36"></script>
     <script src="js/note.js?v=1c8cf2a1dd"></script>   <!-- 💬 기본 창 하나 : 작은 창은 모두 여기서 (css/note.css) -->
     <script src="js/app.js?v=2ce9a75935"></script>
@@ -805,15 +805,15 @@
     <script src="js/news.js?v=11fef1aaad"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
     <script src="js/patterns.js?v=6dbb112706"></script>
     <script src="js/pattern-recipe.js?v=ab98bb6f6a"></script>
-    <script src="js/skins.js?v=e6cdb7bff3"></script>
+    <script src="js/skins.js?v=4b74853d0a"></script>
     <script src="js/bin.js?v=ac821fbd22"></script>   <!-- 🚛 버리기 = 🔢 번호 확인 → 바로 영구 삭제 (모든 것 공통 · 휴지통 없음 · 도련 11-29) -->
     <script src="js/dyown.js?v=37a95aa45b"></script>   <!-- 📚 가진 다이어리 · 🧩 바인더 재료 (981) -->
-    <script src="js/dyyear.js?v=0cdc2ee02b"></script>
+    <script src="js/dyyear.js?v=613610f55a"></script>
     <script src="js/bgown.js?v=2020c2ed62"></script>
     <script src="js/deskskin.js?v=b68a5b679e"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
     <script src="js/dkguide.js?v=2b58c485fb"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
     <script src="js/dymaker.js?v=0e655fa3e6"></script>
-    <script src="js/dycase.js?v=689d0f2aed"></script>   <!-- 🧥 다이어리커버 -->
+    <script src="js/dycase.js?v=af4ea4fd67"></script>   <!-- 🧥 다이어리커버 -->
     <script src="js/binderroom.js?v=94b9dc5943"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
     <script src="js/doll-art.js?v=edc71ffda2"></script>
@@ -859,7 +859,7 @@
     <script src="js/deskgd.js?v=0d3d434479"></script>   <!-- 🪑 책상 모드 문구 : ✏️ 펜꽂이가 다가와요 · 🗄️ 문구함 서랍 (💻 📲) -->
     <script src="js/desktape.js?v=a7bf832e77"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=6e5f56d6ec"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
-    <script src="js/deskbook.js?v=856a13f1d6"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
+    <script src="js/deskbook.js?v=d1f306f48c"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
     <script src="js/desklights.js?v=ba7ce9f936"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
     <script src="js/craft.js?v=f5d2cb5d40"></script>   <!-- 🎨 다꾸 작업실 : 스티커 · 배경지 만들기 한 곳에 (💻 📲 📱) -->
     <script src="js/tarotroom.js?v=ca70d8e6cc"></script>   <!-- 🔮 타로카페 : 카드 다섯 장 = 메뉴 (💻 📲) -->
@@ -896,7 +896,7 @@
     <script src="js/wall.js?v=0715048552"></script>
     <script src="js/arrival.js?v=897348a0d4"></script>
     <script src="js/own.js?v=c82ccffdb9"></script>   <!-- 🎒 유한 스티커 : 내 종이 저장 · 한 번 쓰면 영원히 사라져요 -->
-    <script src="js/basket.js?v=a348e36cc1"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품점 -->
+    <script src="js/basket.js?v=002c5cfb3d"></script>   <!-- 🧺 내 바구니 · 🏪 기본상품점 -->
     <script src="js/stktray.js?v=8298cc5d17"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->
     <script src="js/itemshare.js?v=a602e316fa"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
     <script src="js/stickershare.js?v=fa49ddf1e4"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/말랑달콤서버 · Cloudflare) -->

@@ -78,7 +78,7 @@
            - 끈을 오른쪽으로 끌면 = 풀려요 (끈이 바깥으로 젖혀져요) · 풀린 끈을 왼쪽으로 끌어 덮으면 = 잠겨요 · 덮을 때 저절로 안 잠겨요 (수동 · 도련 11-28)
            - 잠김 · 풀림 = 권마다 이 기기에 (malang_strap · 화면 모습이라 드라이브엔 안 올려요) */
         function dyStrapNow() {
-            { const id = typeof dkyCur === 'function' ? dkyCur() : '', k = window.ckKeyOf && ckKeyOf(id); if (k) return { key: 'ck:' + k, ck: 1 }; if (id && window.ckOf && ckOf(id)) return { key: id, ck: 1 }; }   // 🧥 커버 끈이 먼저
+            { const id = typeof dkyCur === 'function' ? dkyCur() : '', k = window.ckKeyOf && ckKeyOf(id); if (k && ckOf(id)) return { key: 'ck:' + k, ck: 1 }; if (id && window.ckOf && ckOf(id)) return { key: id, ck: 1 }; }   // 🧥 커버 끈이 먼저
             const b = dyyBook(), t = !dyyBasic() && typeof dkType === 'function' ? dkType() : null;
             const d = b && dyyBasic() ? DY_DESIGNS.find(x => x.id === dyyColor(b.c)) : t;
             return d && d.strap ? { key: String((b && b.id) || (t && t.id) || 'x') } : null;

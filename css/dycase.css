@@ -3,7 +3,7 @@
 html.an.dy-ck :is(.inner-page, .cover-page, .dk-fold-f, .flap.cover-back) { --dyv: var(--ck-c); --dyv-ol: var(--ck-o); }
 /* 덮인 겉표지 : 책등 · 해 숫자 · 테두리는 커버 속에 가려져요 */
 html.an.dy-ck #diaryBook#diaryBook .cover-page { border-radius: 5cqw !important; box-shadow: .5cqw .7cqw .7cqw #4a2c1c59, 1.2cqw 2.2cqw 5cqw #4a2c1c57; }
-html.an.dy-ck #diaryBook#diaryBook .cover-page::before, html.an.dy-ck #diaryBook#diaryBook .cover-page::after, html.an.dy-ck.ck-worn #diaryBook#diaryBook .cover-page .cv-year { display: none !important; }
+html.an.dy-ck #diaryBook#diaryBook .cover-page::before, html.an.dy-ck #diaryBook#diaryBook .cover-page::after, html.an.dy-ck .ck-none-x { display: none !important; }
 html.an.dy-ck .dk-fold-f { border-radius: 5cqw !important; }
 /* 펼친 둘레 = 안쪽 그림 (겉천 테두리 + 안감) */
 html.dy-ck .inner-page, .bk-ck.bk-fr { --cov-t: 5; --cov-x: 8.4; --cov-b: 5.4; } html.dy-ck .inner-page[data-dy="ring"], .bk-ck.bk-fr[data-dy="ring"] { --cov-t: 8; --cov-x: 8.2; --cov-b: 8.6; }
@@ -67,3 +67,10 @@ html:not(.desk-show) .ck-hand, html:not(.dk-bgon) .ck-off, html.dk-landing .ck-o
 .ck-off { position: fixed; z-index: 1100; padding: 8px 15px; border: 1.5px solid #ffc2d0; border-radius: 99px; background: #fffdfb; color: #6d4a56; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px #4a2c1c2e; } .ck-off:hover { background: #fff0f4; } .ck-off[hidden] { display: none; }
 /* 표지를 넘기는 동안 = 단추 구멍 · 벗기기 버튼은 숨어요 */
 html.dy-ck #diaryBook:has(.flap) .cv-sock { opacity: 0 !important; } html:has(#diaryBook .flap) .ck-off { display: none; }
+
+/* 🧥 노트투명커버 = 노트 위에 비닐 한 겹 (js/dycase.js ckVnPaint · 도련 12-31) : 안쪽 스티커 (z 3) → 비닐 (z 3) → 비닐 위 스티커 (#cvDeco) */
+.ck-vn { position: absolute; z-index: 3; inset: -1.5cqw -2cqw -1.9cqw -1.5cqw; border-radius: 3.8cqw; pointer-events: none; filter: drop-shadow(.25cqw .45cqw .4cqw #3a20142e); }
+#diaryBook.dk-cv > #coverPage > .cv-deco.ck-in { display: block; }
+.dv-vn { position: absolute; inset: -4px -5px -4px -4px; border-radius: 9px; pointer-events: none; } .dk-vol .dky-lb { z-index: 1; }
+html.dy-vn:not(.is-phone) #dyBack > .dy-cov { outline: .55cqw solid #ffffff9e; outline-offset: .15cqw; }   /* 펼치면 = 둘레에 비닐 끝만 */
+html .bk.bk-vn .bk-book.shut > .bk-slot > .bk-cover { border-radius: calc(var(--pw) * .034) !important; } .bk.bk-vn .dy-ckst { display: none !important; } html .bk.bk-vn.bk-vn .bk-cover .ck-tag { font-size: 24px; padding: 5px 16px; bottom: auto; top: 50%; translate: -50% -50%; }

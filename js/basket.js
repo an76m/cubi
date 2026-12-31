@@ -1573,7 +1573,7 @@
     function shCatList(k) {                                                    // [[칸, 이름, 아이콘]] · 칸 없는 종류 = null
         if (k === 'gd') { const L = window.gdShopList ? gdShopList() : []; return [...new Map(L.map(x => [x.g, [x.g, x.kind, stkArt('gd:' + x.g) || SH_GD_IC[x.g] || stkArt('gd')]])).values()]; }   // 🎨 아이콘 = 손그림 (도련 11-07 · 그림이 없는 새 종류만 이모지)
         if (k === 'tool') {                                                  // 📔 다이어리 코너 = 다이어리 종류 (상품이 있는 것만 · 도련 11-04)
-            const y = new Date().getFullYear(), C = [['dyb', `${y} 바인더 커버`, '📔'], ['dyr', `${y} 바인더 내지`, '📅'], ['pgb', '페이지 바인더 커버', '🗂️'], ['pgr', '페이지 바인더 내지', '📄'],   /* 다꾸러가 알아보기 쉽게 (도련 11-07 · 해 = 컴퓨터 날짜 · 해가 바뀌면 저절로) */ ['dyn', `${y} 노트`, '📓'], ['pgn', '페이지노트', '📕'], ['dyk', '다이어리 커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];   /* 📔 다꾸러에게는 '날짜형' 대신 연도 (2026 바인더 · 2026 노트 · 도련 11-04) */
+            const y = new Date().getFullYear(), C = [['dyb', `${y} 바인더 커버`, '📔'], ['dyr', `${y} 바인더 내지`, '📅'], ['pgb', '페이지 바인더 커버', '🗂️'], ['pgr', '페이지 바인더 내지', '📄'],   /* 다꾸러가 알아보기 쉽게 (도련 11-07 · 해 = 컴퓨터 날짜 · 해가 바뀌면 저절로) */ ['dyn', `${y} 노트`, '📓'], ['pgn', '페이지노트', '📕'], ['dyk', '노트투명커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];   /* 📔 다꾸러에게는 '날짜형' 대신 연도 (2026 바인더 · 2026 노트 · 도련 11-04) */
             const have = new Set((window.dyyShopList ? dyyShopList().map(x => x.cat) : []).concat(AB_BDP.some(x => !x.P.숨김) ? ['bd'] : [], AB_RL.some(x => !x.P.숨김) ? ['rl'] : []));
             return C.filter(c => have.has(c[0])).map(([c, n, ic]) => [c, n, stkArt('tool:' + c) || ic]);   // 🎨 손그림 아이콘 (도련 11-07)
         }
@@ -1626,6 +1626,7 @@
         tool: {
             dyb: '<b>1월 1일 ~ 12월 31일</b>, 하루에 한 펼침면씩 쓰는 1년 바인더 다이어리예요 · 디자인마다 따로 한 권 · 해가 바뀌면 여기서 새해 다이어리를 받아요',
             dyn: '<b>1월 1일 ~ 12월 31일</b>, 하루에 한 펼침면씩 쓰는 1년 노트예요 · 링이 없는 얇은 노트 · 디자인마다 따로 한 권 · 해가 바뀌면 여기서 새해 노트를 받아요',
+            dyk: '노트에 씌우는 <b>투명 비닐</b>이에요 · <b>같은 규격 노트</b>에만 씌워요 · 언제든 벗길 수 있어요',
             bd: '일기장이 아니라 <b>스티커 보관용</b>이에요 · 🗄️ 서랍의 스티커 종이를 포켓에 종이째 꽂아 정리해요 · 꽂아도 줄지 않아요',
             rl: '스티커를 <b>한 칸씩 떼어 모아 두는 책</b>이에요 (씰 · 이모지 · 조각) · 🪡 핀셋으로 떼어 옮겨요 · 옮겨도 줄지 않아요'
         },
@@ -1845,6 +1846,7 @@
             if (!await showAsk(`${SH.kind === 'gd' ? '✏️' : '🪑'} ${x.name}${j} 이미 있어요.<br>하나 더 받을까요?`, '하나 더 받기', '취소')) return false;   // ✏️ 문구도 같은 것을 또 (도련 11-07)
             r = await x.give(true);
         }
+        if (r === 'no') return false;                                         // 🧥 맞는 노트가 없어서 그만뒀어요
         if (r !== 'ok') { showMsg('⚠ 받지 못했어요.'); return false; }
         buzz(10);
         return true;
@@ -1918,7 +1920,7 @@
             if (!await shGive(x)) return; bagNote(x, k);
             got.add(zi); if (here()) SH.redraw = true;
             const box = btn.closest('.sh-zbtns');
-            const nm = k === 'gd' ? '🗄️ 문구함' : k === 'tool' ? (['dyb', 'dyr', 'pgb', 'pgr'].includes(x.cat) ? '🧩 바인더 재료 (책상 오른쪽 위 메뉴 → 🧩 바인더 조립)' : x.cat === 'dyk' ? (UI.desk() ? '🛍️ 봉투' : '🧥 다이어리 커버 보관함 (📒 다이어리 → 🧥 커버 보관함)') : '📔 다이어리 보관소') : k === 'bg' ? '🌈 배경지' : '📦 소품 보관함';
+            const nm = k === 'gd' ? '🗄️ 문구함' : k === 'tool' ? (['dyb', 'dyr', 'pgb', 'pgr'].includes(x.cat) ? '🧩 바인더 재료 (책상 오른쪽 위 메뉴 → 🧩 바인더 조립)' : x.cat === 'dyk' ? (UI.desk() ? '🛍️ 봉투' : '🧥 커버 보관함 (📒 다이어리 → 🧥 커버 보관함)') : '📔 다이어리 보관소') : k === 'bg' ? '🌈 배경지' : '📦 소품 보관함';
             if (box) box.outerHTML = `<div class="sh-got"><b>✓ 받았어요!</b><small>${shInShop() ? '봉투에 담았어요 · 내 방에서 꺼내요' : nm + '에 넣었어요'}</small></div>`
                 + `<div class="sh-zbtns"><button type="button" class="sh-take sh-zget got" onclick="shGoSee('${k}', 0)">${shGotText()}</button></div>`;
             return;

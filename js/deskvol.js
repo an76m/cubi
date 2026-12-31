@@ -133,7 +133,7 @@
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'dy' ? b.y : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
             const ft = ck ? (v.p === 'side' ? `<b>${lb}</b>` : (b.t === 'dy' && ck === (window.ckBnd && ckBnd(b.c)) ? MK.yearSvg(D.yr, b.y) : '') + '<i class="dv-st"></i>') : b.t === 'dy' && v.p !== 'side' ? MK.yearSvg(D.yr, b.y) : `<b>${lb}</b>`;   // 🔢 날짜형 앞모습 = 표지에 새긴 숫자 그대로 (없으면 없어요) · 책등 = 해 이름판
-            el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}</i>`;
+            el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}${v.p !== 'side' && window.ckClear && ckClear(b.id) ? '<i class="dv-vn"></i>' : ''}</i>`; { const q = el.querySelector('.dv-vn'); if (q) q.style.background = ckClear(b.id).ov; }   // 🧥 씌운 투명커버
             const L = dkyLb(v), fc = dkyFace(v.p);                                // 🏷 그 권 이름표 (펼쳐 둔 권과 같은 이름표 · 책등 / 앞면 따로)
             if (L.on && (L.t || L.m === 'i' || DK.edit)) { el.querySelector('.dv-cv').appendChild(dknBuild(Object.assign({}, L, L[fc]), { t: '이름표', ic: dkvIc(b) }, 'dky-lb ' + fc)); el.classList.add('has-lb'); }
             return el;

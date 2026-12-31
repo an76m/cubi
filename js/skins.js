@@ -1925,7 +1925,7 @@
                 const front = document.createElement('div'); front.className = 'dk-fold-f';
                 const cv = document.getElementById('coverPage'), deco = document.getElementById('cvDeco');
                 front.style.setProperty('--dy-c', cv ? cv.style.getPropertyValue('--dy-c') : '');
-                if (deco) front.appendChild(deco.cloneNode(true)).removeAttribute('id');
+                (cv ? [...cv.querySelectorAll(':scope > .ck-in, :scope > .ck-vn')] : []).concat(deco || []).forEach(n => front.appendChild(n.cloneNode(true)).removeAttribute('id'));   // 🧥 안쪽 스티커 · 비닐 · 겉 스티커
                 flap.append(back, front); book.appendChild(flap);
                 ip.classList.add('dk-folding', 'ph-wait');
                 void flap.offsetWidth; flap.classList.add('go');
@@ -1963,7 +1963,8 @@
         function cvTipSync() { const h = document.getElementById('cvTip'); if (h) h.hidden = !(drive.ready || drive.guest) || !!prefGet(CV_TIP, CV_TIP_L); }
         function cvTaught() { if (!prefGet(CV_TIP, CV_TIP_L)) prefSet(CV_TIP, CV_TIP_L, 1); cvTipSync(); }
         window.cvTaught = cvTaught;
-        function dkCoverPaint() {
+        function dkCoverPaint() { dkCoverPaint0(); if (window.ckVnPaint) { ckVnPaint(); setTimeout(ckSync, 0); } }   // 🧥 투명커버 (js/dycase.js)
+        function dkCoverPaint0() {
             cvTipSync();
             const cv = document.getElementById('coverPage'), t = dkType(), can = !!dyNow(); if (!cv) return;
             cv.classList.toggle('cv-book', !!t);
@@ -2038,10 +2039,10 @@
         }
         const dkView = () => prefGet(DK_VIEW_KEY, DK_VIEW) === 'date' ? 'date' : 'page';   // ☁ 설정.json (기기마다 같아요 · 도련 10-20)
         function dkLabel(date) {                                               // 위 바 가운데 글 (js/page.js formatDate)
-            if (dkIs(date) && !dkNo(date) && !dkType()) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : '📕 표지 꾸미기');   // 📔 날짜형 표지
+            if (dkIs(date) && !dkNo(date) && !dkType()) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : window.ckClear && ckClear(dkyCur()) ? '🧥 투명커버 꾸미기' : '📕 표지 꾸미기');   // 📔 날짜형 표지
             if (!dkIs(date) || !dkType()) return '';
             const o = dkNow(), n = dkNo(date);
-            if (!n) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : '📕 표지 꾸미기');
+            if (!n) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : window.ckClear && ckClear(dkyCur()) ? '🧥 투명커버 꾸미기' : '📕 표지 꾸미기');
             if (dkView() === 'date') return o.days[n] ? formatDate(dkDayOf(o.days[n])) : '새 펼침면';
             return `${n} / ${o.pages} 펼침면`;   // 📖 펼침면 = 왼쪽 · 오른쪽 = 하루치 (도련 11-24)
         }
