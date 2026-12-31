@@ -833,6 +833,14 @@ html.desk-edit .dk-vol.pose-on .dv-cv, html.desk-edit .dk-vol.lift .dv-cv { outl
 .dk-vol.p-side .dv-cv::after { box-shadow: none; background: linear-gradient(#ffffff40, #fff0 12%, #fff0 86%, color-mix(in srgb, var(--k) 26%, transparent)); }
 .dk-vol.p-front.p-front .dv-cv b { left: calc(var(--sw) * 1.15 + 3px); right: 5px; font-size: 9.5px; letter-spacing: -.9px; word-spacing: -1px; overflow: hidden; padding: 4px 0; }
 .dk-vol.p-lay.p-lay .dv-cv b { left: calc(50% + var(--sw) * .5); font-size: calc(11px * var(--dkz, 1)); letter-spacing: -.5px; padding: calc(3px * var(--dkz, 1)) calc(5px * var(--dkz, 1)); }
+/* 📓 노트 = 크게 볼 때처럼 깨끗하게 (도련 2027-01-01 '묶은 음영이 두껍고 작아지면 안 예뻐') : 어두운 음영 없음 · 묶은 곳 = 밝은 띠 + 얇은 선 하나 · 속종이 얇게 · 색은 살짝 화사하게 (빛만) */
+.dk-vol.note { filter: drop-shadow(1px 2px 2px #7a4a3830); } .dk-vol.note .dv-cv { border-color: color-mix(in srgb, var(--dyv) 82%, var(--k)); }
+.dk-vol.note:not(.p-side) { --dyv-pt: 8px !important; }
+.dk-vol.note:not(.p-side) .dv-cv::before { width: var(--sw); background: linear-gradient(90deg, color-mix(in srgb, var(--dyv) 80%, transparent), color-mix(in srgb, var(--dyv) 66%, transparent)); border-right: 1px solid color-mix(in srgb, var(--dyv) 78%, var(--k)); }
+.dk-vol.note:not(.p-side) .dv-cv::after { background: #ffffff33; mix-blend-mode: soft-light; box-shadow: none; }
+.dk-vol.note.p-front::before { background: repeating-linear-gradient(#fffdf8 0 1.4px, #efe3d2 1.4px 2px); border-color: #dccbb4; }
+.dk-vol.note.p-lay :is(.dv-cv, .dv-kr) { bottom: calc(9px * var(--lk, 1)); }
+.dk-vol.note.p-lay .dv-pg { border-color: #dccbb4; background: linear-gradient(90deg, var(--dyv) var(--sw), transparent var(--sw)), repeating-linear-gradient(#fffdf8 0 1.4px, #efe3d2 1.4px 2px); }
 /* 🔍 권 그림의 잔 px (모서리 · 책등 · 글씨 · 종이 두께) = 책상 배율 20% 때 그린 값 → 배율이 커진 만큼 통째로 (js/maker.js DESK_Z · 도련 12-29) · 눕힌 모습은 --lk 가 같이 커져요 */
 .dk-vol:not(.p-lay) .dv-cv, .dk-vol:not(.p-lay)::before, .dk-vol.p-lay .dkn-tag { zoom: var(--dkz, 1); }
 .dk-vol .dv-cv b { box-shadow: 0 1px 1px #5a321f33; border-width: 1px; }
