@@ -2,7 +2,7 @@
    - 노트 상품 속성 '표지종류' (🧁 상품공방 📖 넘기는 방식) : 하드커버 (속이 두꺼운 판 · 통째로) · 소프트커버 (속이 얇은 종이 · 낭창하게 휘어요) · 겉 '재질' = 닿는 소리만 (SND)
    - 움직임 = 표지를 옆에서 본 한 줄 (22마디) 의 힘 : 무게 · 공기 · 휘는 힘 · 손 → 놓으면 손이 조금 더 데려다주고 나머지는 스스로 떨어져요 (바닥에 닿으면 조금 튕겨요)
    - 그림 = 진짜 표지 · 왼쪽 쪽 그대로 (붙인 스티커까지) : 휘는 표지는 세로로 잘라 이어 붙이고 · 판은 통째로 하나
-   - 쓰는 곳 = 📔 다이어리모드 (js/page.js coverHinge · coverSwing) · 🏪 가게 펼쳐보기 (js/book.js start) · 🗂️ 바인더는 예전 그대로
+   - 쓰는 곳 = 📔 다이어리모드 (js/page.js coverHinge · coverSwing) · 🏪 가게 펼쳐보기 (js/book.js start) · 🧥 바인더 = 새로 만든 것 (속성 표지종류 있음) 도 같이 · 예전 바인더는 예전 그대로 (도련 2027-01-01)
    coverFlip(o) : o = { kind [종류, 재질, 수동 값], host 붙일 곳, z, x · y 표지 왼쪽 위 (host px), w · h 표지 크기, pw 펼친 왼쪽 쪽 폭, fold 접히는 자리 (책등 폭), front · back 그림 요소, fx · fy · fw · fh 앞 그림 자리 (host px), bx · by · bw · bh 뒤 그림 자리, edge 옆면 색, r 모서리 px, on(p) 넘긴 만큼 0 ~ 1, ac() 소리 (없으면 앱 소리), rate() 빠르기 }
      → { set(p) 손이 끄는 만큼, fly(열기, 끝) 놓기, at(0|1) 바로 그 모습, kill() } */
 (() => {
@@ -10,11 +10,12 @@
     const KEYS = [['부드러움', 's', 0, 100, 1, '휘는 정도'], ['무게', 'w', 0, 100, 1, '떨어지는 빠르기'], ['튕김', 'b', 0, 100, 1, '닿고 다시 튀는 정도'], ['공기', 'air', 0, 5, .1, '공기에 걸려 느려지는 정도'], ['두께', 'th', 0, 8, .2, '옆에서 보이는 표지 두께'], ['반들거림', 'gl', 0, .5, .01, '휠 때 지나가는 빛']];
     const KIND = { 하드커버: { s: 2, w: 78, b: 20, air: .7, th: 3.2, gl: .04 }, 소프트커버: { s: 58, w: 34, b: 14, air: 1.9, th: 1.4, gl: .13 } };
     const kindOf = ([k, , v]) => { const o = Object.assign({}, KIND[k] || KIND.하드커버); if (v && typeof v === 'object') KEYS.forEach(([n, c, a, b]) => { if (v[n] != null && isFinite(+v[n])) o[c] = Math.max(a, Math.min(b, +v[n])); }); return o; };
-    const SND = { 매끈한종이: [.03, 620, .42], 종이: [.03, 620, .42], 매끈한인조가죽: [.036, 500, .36], 가죽: [.04, 440, .34] }, CLOTH = [.05, 300, .3];   // 🔊 닿는 소리 [길이, 높이, 크기] = 겉 재질 (그 밖 = 천 · 린넨 · 코듀로이 · 뜨개)
+    const SND = { 매끈한종이: [.03, 620, .42], 종이: [.03, 620, .42], 매끈한인조가죽: [.036, 500, .36], 가죽: [.04, 440, .34], 투명: [.03, 760, .4] }, CLOTH = [.05, 300, .3];   // 🔊 닿는 소리 [길이, 높이, 크기] = 겉 재질 (그 밖 = 천 · 린넨 · 코듀로이 · 뜨개)
     const L = 300, N = 22, SG = L / N, DT = 1 / 240, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-    const CVT = {}, build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['날짜형노트', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = [KIND[P.표지종류] ? P.표지종류 : '하드커버', String(P.재질 || '종이'), P.넘김 || null]; })); };
+    const CVT = {}, build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['날짜형노트', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = [KIND[P.표지종류] ? P.표지종류 : '하드커버', String(P.재질 || '종이'), P.넘김 || null]; }));
+        ['날짜형바인더', '페이지바인더'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = KIND[P.표지종류] ? [P.표지종류, String(P.재질 || '천'), P.넘김 || null] : null; })); };   // 🧥 바인더 = 새로 만든 것 (표지종류 있음) 만 · 예전 바인더 = null (예전 넘김 그대로)
     build(); if (window.prodHook) prodHook(build);
-    window.dyCvt = id => CVT[id] || ['하드커버', '종이', null];                // 상품 id → [표지 종류, 겉 재질, 🎚 수동 값 | null]
+    window.dyCvt = id => id in CVT ? CVT[id] : ['하드커버', '종이', null];     // 상품 id → [표지 종류, 겉 재질, 🎚 수동 값 | null] · null = 예전 넘김
     let css = null; const CSS = `.cvf { position: absolute; width: 0; perspective: 2600px; perspective-origin: 0 50%; pointer-events: none; }
 .cvf-s { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; will-change: transform; }
 .cvf-s.b { transform-origin: 100% 50%; }

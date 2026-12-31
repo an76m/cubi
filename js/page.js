@@ -342,7 +342,7 @@
         const COVER_PERSP = 2600, COVER_FOLD = { ring: 0, thin: .0485 };           // 접히는 자리 = 표지 너비의 몇 (css .cover-page::before 책등의 가장 진한 줄 · 그 밖의 노트 .09)
         function coverHinge(t, book) {
             t.flapLayer.style.display = 'none'; t.shadow.style.display = 'none';
-            if (window.coverFlip && book.dataset.dy !== 'ring' && !calmMotion()) { noteHinge(t, book); return; }   // 📓 노트 = 하드 · 소프트 (js/covflip.js)
+            if (window.coverFlip && window.dyCvtNow && !calmMotion()) { noteHinge(t, book); return; }   // 📓 노트 = 하드 · 소프트 (js/covflip.js)
             const back = document.createElement('div'); back.className = 'cv-back' + (t.two ? '' : ' cv-back-in');
             if (t.two) { const c = t.under.cloneNode(true); c.querySelectorAll('.under-shadow').forEach(n => n.remove()); c.style.clipPath = 'inset(-90px 50% -90px -90px)'; c.style.zIndex = ''; back.appendChild(c); }
             const shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade, back);
@@ -359,10 +359,11 @@
         function noteHinge(t, book) {
             const e = t.pageEl, U = t.under, shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade); t.shade = shade;
             let bk = U; if (!t.two) { bk = document.createElement('div'); bk.className = 'cv-back cv-back-in'; book.appendChild(bk); }
-            const k = COVER_FOLD[book.dataset.dy], w = e.offsetWidth, cs = getComputedStyle(book);
+            const K = book.dataset.dy === 'ring' && window.ckOf && ckOf(ckCur()), k = K && K.tr ? .1 : COVER_FOLD[book.dataset.dy], w = e.offsetWidth, cs = getComputedStyle(book);   // 🧥 투명 바인더 = 쇠고리 자리는 책등에 남아요
+            const ex = K && t.two ? [e.offsetTop - U.offsetTop, U.offsetLeft + U.offsetWidth - e.offsetLeft - w, U.offsetTop + U.offsetHeight - e.offsetTop - e.offsetHeight] : [0, 0, 0];   // 🧥 펼친 커버는 덮인 표지보다 조금 커요 → 넘기는 만큼 천천히 나와요 (처음부터 위로 튀어나와 보이지 않게)
             t.fx = coverFlip({ kind: window.dyCvtNow, host: book, z: 10030, x: e.offsetLeft, y: e.offsetTop, w, h: e.offsetHeight, pw: t.W, fold: Math.round(w * (k == null ? .09 : k)), front: e, fx: e.offsetLeft, fy: e.offsetTop, fw: w, fh: e.offsetHeight,
                 back: bk, bx: t.two ? U.offsetLeft : 0, by: t.two ? U.offsetTop : 0, bw: t.two ? U.offsetWidth : t.W, bh: t.two ? U.offsetHeight : book.offsetHeight, edge: cs.getPropertyValue('--dy-border') || '#e6c3cf', r: Math.round(w * .035),
-                on: p => { const m = Math.min(90, 300 * p); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(-${m}px -${m}px -${m}px 50%)`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
+                on: p => { const m = Math.min(90, 300 * p), z = Math.min(1, p / .42), q = z * z * (3 - 2 * z), i = n => (ex[n] > 0 ? ex[n] * (1 - q) - m * q : -m).toFixed(1); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(${i(0)}px ${i(1)}px ${i(2)}px 50%${K ? ` round ${(w * .035 * (1 - q)).toFixed(1)}px` : ''})`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
             if (!t.two) bk.remove(); e.style.visibility = 'hidden';
         }
         function coverSwing(t, d) {

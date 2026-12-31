@@ -306,7 +306,7 @@ function bookOpen(host, spec) {
         let fx = null; if (cover && spec.cvt && window.coverFlip && !(window.calmMotion && calmMotion())) {
             const sr = stage.getBoundingClientRect(), br = bk.getBoundingClientRect(); let bn = bk; if (!t) { bn = document.createElement('div'); bn.style.cssText = `background:color-mix(in srgb, var(--c1) 72%, #fff);border-radius:${kr}px 0 0 ${kr}px;display:block`; stage.appendChild(bn); }
             cu.style.visibility = 'hidden'; fl.remove(); sh.remove();
-            fx = coverFlip({ kind: spec.cvt, host: stage, z: 8, x: r.x, y: r.y, w: r.w, h: r.h, pw: r.w, fold: Math.round(r.w * (spec.frame === 'thin' ? COVER_FOLD.thin : .09)), front: cu, fx: r.x, fy: r.y, fw: r.w, fh: r.h, back: bn, bx: t ? br.left - sr.left : r.x - r.w, by: t ? br.top - sr.top : r.y, bw: t ? br.width : r.w, bh: t ? br.height : r.h, edge: spec.colors[1], r: Math.round(r.w * .03),
+            fx = coverFlip({ kind: spec.cvt, host: stage, z: 8, x: r.x, y: r.y, w: r.w, h: r.h, pw: r.w, fold: Math.round(r.w * (spec.frame === 'thin' ? COVER_FOLD.thin : spec.frame === 'ring' ? spec.cvr || 0 : .09)), front: cu, fx: r.x, fy: r.y, fw: r.w, fh: r.h, back: bn, bx: t ? br.left - sr.left : r.x - r.w, by: t ? br.top - sr.top : r.y, bw: t ? br.width : r.w, bh: t ? br.height : r.h, edge: spec.colors[1], r: Math.round(r.w * .03),
                 on: p => { if (!t) return; bk.style.clipPath = `inset(-90px -400px -90px ${hid}px)`; stage.style.translate = `${(-hid / 2 * (1 - p)).toFixed(1)}px 0`; } });
             fx.box.querySelectorAll('.b .bk-cur').forEach(n => n.remove()); if (!t) bn.remove(); if (back) fx.at(1);
         }
