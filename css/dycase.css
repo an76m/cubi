@@ -82,3 +82,15 @@ html.desk-edit .dv-kr image { pointer-events: none; }
 .dk-vol.p-lay .dv-kr { top: auto; bottom: calc(13px * var(--lk, 1)); width: 100%; height: calc(287px * var(--sy, 1) * var(--lk, 1)); transform: perspective(calc(900px * var(--lk, 1))) rotateX(var(--dk-tilt, 55deg)); transform-origin: 50% 100%; }
 .iv-c img.kr-ic { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; max-width: none; max-height: none; object-fit: contain; }
 .dv-kr.dkm-from { opacity: 0; } .kr-big { z-index: 6; } html:has(#diaryBook .flap) .kr-big { display: none; }
+/* 🎗️ 밴드 · 📌 뱃지 · 🧵 와펜 (js/dyacc.js · 도련 12-31) : 표지 위 % 자리 · 책상 위 권 .dv-cv 안 · 크게 뜬 표지 .cv-acc (단추 끈 .cv-strap 과 같은 자리) · 만질 때 = 캔버스 .bd-cv */
+.cv-acc { position: absolute; top: 48px; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none; }
+html.is-phone .cv-acc { top: 42px; bottom: -6px; width: calc(100% + 6px); }
+#coverPage[style*="none"] ~ .cv-acc { display: none; } #diaryBook.dk-cv > .cv-acc { display: block !important; z-index: 11; } html:has(#diaryBook .flap) .cv-acc { display: none !important; }
+.bd-w { position: absolute; translate: -50% 0; pointer-events: none; filter: drop-shadow(0 1px 1px #603c5438); z-index: 3; } .bd-w > i { position: absolute; inset: 0; background-size: 100% 25%; } .bd-w > img { position: absolute; max-width: none; filter: drop-shadow(0 1px 1px #603c5438); }
+.cv-acc .bd-w { pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(1px 2px 3px #603c5442); } .cv-acc .bd-w > img { filter: drop-shadow(1px 2px 3px #603c5442); pointer-events: none; }
+.cv-acc .bd-w::before { content: ''; position: absolute; inset: -14px -10px; }
+.pn-w { position: absolute; translate: -50% -50%; pointer-events: auto; cursor: grab; touch-action: none; z-index: 2; } .pn-w img { display: block; width: 100%; height: 100%; pointer-events: none; } .pn-w.dkm-from { opacity: 0; } .pn-w.grab { cursor: grabbing; scale: 1.06; }
+html.desk-edit .dk-vol .pn-w { pointer-events: none; }
+.bd-cv { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1150; pointer-events: none; transition: opacity .25s ease; animation: bdIn .25s ease; } .bd-cv.under { z-index: -1; } @keyframes bdIn { from { opacity: 0; } }
+html:has(#diaryBook .flap) .bd-cv { z-index: -1; } html.bd-hold, html.bd-hold * { cursor: grabbing !important; }
+.acc-it { display: flex; align-items: center; justify-content: center; width: 104px; height: 118px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .acc-it img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 2px 2px rgba(90, 40, 60, .22)); pointer-events: none; }

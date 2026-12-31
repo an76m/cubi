@@ -1,0 +1,155 @@
+/* 말랑달콤 다이어리 - js/dyband.js
+   🎗️ 밴드 = 진짜 고무줄 (도련 12-31 '고무줄이기 때문에 늘어나야 · 탁 튕기고 흔들거리다 멈추게') · 고리를 점 64개로 나눠 당김 · 휨 · 마찰을 계산해요
+   - 자 = 노트 칸 (폭 244 · 높이 348) · 고리 0번 · 32번 = 두 끝 · 16번 = 장식 (앞쪽 띠) · 뒤쪽 띠 = 채우면 노트 뒤로 (안 보여요)
+   - st : free 풀림 (꼬불꼬불) · hook 한쪽만 걸림 · worn 채움 · 움직일 때만 돌고 멈추면 쉬어요 */
+(function () {
+    const N = 64, HALF = N / 2, SEG = 500 / N, SUB = 8, H = 1 / 960, K = .34 / (H * H), OVER = 8, WAVE = 5;
+    const cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = i => (i % N + N) % N;
+    window.bandMake = function (o) {                                              // o = { cv, k: 1칸 = 캔버스 몇 px, note: [x, y, w, h], room: [w, h], w: 띠 폭, col: 띠 색 ('' = 비치는 띠), tile, orn: { im, w, h, cx, cy }, on(이름) }
+        const cv = o.cv, c = cv.getContext('2d'), P = [], B = { st: 'free', pin: -1, run: 0 };
+        const REST = []; for (let i = 0; i < N; i++) { const e = Math.min(i, N - i), g = Math.min(e, Math.abs(i - HALF)), q = 2 * Math.PI * i / N; REST[i] = .055 + .27 * Math.exp(-g * g / 9) + (.34 * Math.cos(q * 7 + .6) + .24 * Math.cos(q * 4 + 2.1) + .16 * Math.sin(q * 11)) * cl(Math.abs(i - 16) / 6, .2, 1) * cl(g / 4, .25, 1); }
+        let held = -1, hx = 0, hy = 0, raf = 0, last = 0, still = 0, rot = 0, rv = 0, pop = 0, pv = 0, pinX = 0, topX = 0, botX = 0, hint = 0, lift = 0, off = false, ornG = false, acc = 0;
+        const note = () => o.note;
+        /* 처음 = 풀린 고리 */
+        B.place = (x, y) => {
+            let a = -Math.PI / 2, px = 0, py = 0; const L = [];
+            for (let i = 0; i < N; i++) { const t = 2 * Math.PI * i / N; L.push([x + 34 * Math.sin(t) + 0, y - 105 * Math.cos(t)]); }
+            for (let i = 0; i < N; i++) P[i] = { x: L[i][0], y: L[i][1], vx: 0, vy: 0, m: Math.abs(i - 16) < 3 ? 2.6 : 1, s: 1 };
+            B.st = 'free'; B.pin = -1; rot = 0; for (let k = 0; k < 900; k++) step(true); P.forEach(p => { p.vx = p.vy = 0; }); rot = tang(); wake();
+        };
+        const tang = () => { const a = P[12], b = P[20]; return Math.atan2(b.y - a.y, b.x - a.x) - Math.PI / 2; };   // 앞 띠 = 0(위) → 32(아래)
+        const ends = () => { const n = note(); return { 0: [topX, n[1] - OVER], [HALF]: [botX, n[1] + n[3] + OVER] }; };
+        const fx = new Float64Array(N), fy = new Float64Array(N);
+        function step(quiet) {
+            fx.fill(0); fy.fill(0);
+            for (let i = 0; i < N; i++) {                                          // 당김 (고무 = 늘어나면 세게 · 줄어들면 살짝만 버텨요) + 안쪽 마찰
+                const j = wrap(i + 1), a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, ex = d - SEG, k = ex > 0 ? K * (1 + Math.min(.62, Math.max(0, ex / SEG - .55)) * 2.2) : K * .5, ux = dx / d, uy = dy / d, rel = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy, f = Math.min(k * ex, K * 40) + 13 * rel;
+                fx[i] += f * ux; fy[i] += f * uy; fx[j] -= f * ux; fy[j] -= f * uy;
+                a.s += (cl(d / SEG, .5, 2.4) - a.s) * .12;
+            }
+            for (let i = 0; i < N; i++) {                                          // 휨 = 꼬불꼬불한 제 모양으로 돌아가려고 해요 (팽팽하면 당김이 이겨요)
+                const p = P[wrap(i - 1)], q = P[i], r = P[wrap(i + 1)], ax = q.x - p.x, ay = q.y - p.y, bx = r.x - q.x, by = r.y - q.y;
+                let e = Math.atan2(ax * by - ay * bx, ax * bx + ay * by) - REST[i]; if (e > Math.PI) e -= 2 * Math.PI; if (e < -Math.PI) e += 2 * Math.PI; e = cl(e, -1.6, 1.6);
+                const kb = K * .055 * e * cl(1 - (q.s - 1) / .3, .04, 1), ux = -ay * kb, uy = ax * kb, wx = -by * kb, wy = bx * kb;   // 왼쪽 수직
+                fx[wrap(i - 1)] -= ux; fy[wrap(i - 1)] -= uy; fx[wrap(i + 1)] -= wx; fy[wrap(i + 1)] -= wy; fx[i] += ux + wx; fy[i] += uy + wy;
+            }
+            const E = B.st === 'free' ? null : ends(), air = held >= 0 || B.st !== 'free', fr = quiet ? 9 : held >= 0 ? 4.5 : air ? 3.4 : 2.7, dry = quiet || air ? 0 : 120;
+            for (let i = 0; i < N; i++) {
+                const p = P[i];
+                if (i === held) { const k = 1 - Math.exp(-H * 90), nx = p.x + (hx - p.x) * k, ny = p.y + (hy - p.y) * k; p.vx = (nx - p.x) / H; p.vy = (ny - p.y) / H; p.x = nx; p.y = ny; continue; }
+                const w = E && (B.st === 'worn' ? E[i] : i === B.pin ? E[i] : null);
+                if (w) { const k = 1 - Math.exp(-H * 120), nx = p.x + (w[0] - p.x) * k, ny = p.y + (w[1] - p.y) * k; p.vx = 0; p.vy = 0; p.x = nx; p.y = ny; continue; }
+                p.vx += fx[i] / p.m * H; p.vy += fy[i] / p.m * H;
+                const v = Math.hypot(p.vx, p.vy), g = Math.exp(-fr * H) * (v > 1e-6 ? Math.max(0, 1 - dry * H / v) : 1), g2 = v > 9000 ? 9000 / v : 1; p.vx *= g * g2; p.vy *= g * g2; p.x += p.vx * H; p.y += p.vy * H;
+                const R = o.room, e = o.orn && i === 16 ? 66 : 16; if (p.x < e) { p.x = e; p.vx *= -.35; } else if (p.x > R[0] - e) { p.x = R[0] - e; p.vx *= -.35; } if (p.y < e) { p.y = e; p.vy *= -.35; } else if (p.y > R[1] - e) { p.y = R[1] - e; p.vy *= -.35; }
+            }
+            if (B.st === 'worn' && held < 0) { const m = (topX + botX) / 2; topX += (m - topX) * H * 7; botX += (m - botX) * H * 7; }   // 비스듬히 채워도 반듯하게 자리 잡아요
+            let e = tang() - rot; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; rv += (e * 360 - rv * 6.5) * H; rot += rv * H;   // 장식 = 조금 늦게 따라와 흔들
+            pv += (-pop * 700 - pv * 9) * H; pop += pv * H;
+        }
+        const wake = () => { still = 0; if (!raf && !off) { last = 0; raf = requestAnimationFrame(tick); } };
+        function tick(t) {
+            raf = 0; const dt = last ? Math.min(.034, (t - last) / 1000) : 1 / 60; last = t; acc += dt; let n = 0; while (acc >= H && n < 40) { step(); acc -= H; n++; } if (n >= 40) acc = 0;
+            hint += ((held >= 0 && nearEnd() ? 1 : 0) - hint) * .25; lift += ((held >= 0 ? 1 : 0) - lift) * .2;
+            let v = 0; for (const p of P) v = Math.max(v, Math.hypot(p.vx, p.vy)); draw();
+            still = held < 0 && v < 5 && Math.abs(rv) < .03 && Math.abs(topX - botX) < .3 && hint < .02 ? still + 1 : 0; if (still < 12) raf = requestAnimationFrame(tick); else { P.forEach(p => { p.vx = p.vy = 0; }); if (o.on) o.on('rest', B.st); }
+        }
+        /* 걸 수 있는 자리 : 노트 위 · 아래 모서리 가까이 (또는 그 너머) → 0 위 · 32 아래 */
+        function nearEnd() {
+            const n = note(), x = hx, y = hy; if (x < n[0] - 6 || x > n[0] + n[2] + 6 || held < 0) return null;
+            const top = y < n[1] + 40 && y > n[1] - 130, bot = y > n[1] + n[3] - 40 && y < n[1] + n[3] + 130;
+            if (held !== 0 && held !== HALF) return null;
+            if (B.st === 'free') return top ? 0 : bot ? HALF : null;
+            if (B.st === 'hook') return B.pin === HALF ? (top ? 0 : null) : (bot ? HALF : null);
+            return null;
+        }
+        const inX = x => { const n = note(); return cl(x, n[0] + 34, n[0] + n[2] - 24); };
+        /* 끝 번호 바꾸기 : 위에 거는 끝 = 늘 0번 (앞 띠가 노트 앞으로 · 고리를 뒤집어요) */
+        function swapEnds() { const Q = P.map(p => Object.assign({}, p)); for (let i = 0; i < N; i++) { const s = Q[wrap(HALF - i)]; Object.assign(P[i], { x: s.x, y: s.y, vx: s.vx, vy: s.vy, s: s.s }); } rot += Math.PI; }
+        const hit = (x, y) => {                                                    // 무엇을 잡았나 → 점 번호 · -1
+            const g = o.orn; if (g) { const a = P[16], dx = x - a.x, dy = y - a.y; if (Math.hypot(dx, dy) < Math.min(g.w, g.h) * .5) { let b = 16, bd = 0; if (B.st === 'hook') return { i: B.pin === 0 ? HALF : 0, orn: true }; return { i: 16, orn: true }; } }
+            let bi = -1, bd = 34; for (let i = 0; i < N; i++) { if (B.st === 'worn' && i > HALF) break; const d = Math.hypot(P[i].x - x, P[i].y - y); if (d < bd) { bd = d; bi = i; } } if (bi < 0) return null;
+            if (B.st === 'hook') { const d = Math.min(Math.abs(bi - B.pin), N - Math.abs(bi - B.pin)); return { i: d < 5 && Math.hypot(P[B.pin].x - x, P[B.pin].y - y) < 26 && Math.hypot(P[wrap(B.pin + HALF)].x - x, P[wrap(B.pin + HALF)].y - y) > 30 ? B.pin : wrap(B.pin + HALF) }; }
+            if (B.st === 'worn') return { i: bi < 9 ? 0 : bi > HALF - 9 ? HALF : bi };
+            const d0 = Math.min(bi, N - bi), d1 = Math.abs(bi - HALF); return { i: d0 <= d1 ? 0 : HALF };
+        };
+        B.down = (x, y) => {
+            const q = hit(x, y); if (!q) return false; held = q.i; hx = x; hy = y;
+            if (B.st === 'hook' && held === B.pin) { B.st = 'free'; B.pin = -1; }
+            if (o.on) o.on('grab'); wake(); return true;
+        };
+        B.move = (x, y) => {
+            if (held < 0) return; const n = note(); hx = cl(x, 16, o.room[0] - 16); hy = cl(y, 16, o.room[1] - 16); x = hx; y = hy;
+            if (B.st === 'hook') { const e = ends()[B.pin], dx = x - e[0], dy = y - e[1], d = Math.hypot(dx, dy), mx = n[3] * 1.42; if (d > mx) { const d2 = mx + (d - mx) * .12; hx = e[0] + dx / d * d2; hy = e[1] + dy / d * d2; } }   // 고무줄이 늘어날 수 있는 만큼
+            else if (B.st === 'worn' && (held === 0 || held === HALF)) {
+                const out = Math.max(n[0] - x, x - n[0] - n[2], held === 0 ? n[1] - y : y - n[1] - n[3]);
+                if (out > 44) { B.st = 'free'; B.pin = -1; snap(1); if (o.on) o.on('off'); }   // 탁! 빠졌어요 → 잡은 쪽으로 튕겨요
+            } else if (B.st === 'worn') { const a = P[held], cx = topX + (botX - topX) * held / HALF, dx = x - cx; hx = cx + dx / (1 + Math.abs(dx) / 90); hy = cl(y, n[1] + 30, n[1] + n[3] - 30); }   // 가운데 = 옆으로 살짝 당겼다 튕기기
+            wake();
+        };
+        const snap = f => { pv += 9 * f; rv += (Math.random() < .5 ? -1 : 1) * 6 * f; };
+        B.up = () => {
+            if (held < 0) return; let e = nearEnd(); const n = note(), was = B.st;
+            if (e !== null && was === 'free') {
+                if (held !== e) { swapEnds(); held = e; }
+                B.st = 'hook'; B.pin = e; if (e) botX = inX(hx); else topX = inX(hx); snap(.3); if (o.on) o.on('hook');
+            } else if (e !== null && was === 'hook') {
+                if (e) botX = inX(hx); else topX = inX(hx); B.st = 'worn'; B.pin = -1; snap(1); if (o.on) o.on('worn');
+            } else if (was === 'hook') { snap(.6); if (o.on) o.on('back'); }
+            else if (was === 'worn') { snap(.4); if (o.on) o.on('twang'); }
+            else if (o.on) o.on('drop');
+            held = -1; wake();
+        };
+        B.shift = (dx, dy) => { P.forEach(p => { p.x += dx; p.y += dy; }); topX += dx; botX += dx; draw(); };   // 노트와 같이 옮기기
+        B.pts = P; B.draw = draw; B.hit = (x, y) => !!hit(x, y); B.x = () => (topX + botX) / 2; B.stop = () => { cancelAnimationFrame(raf); raf = 0; off = true; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); };
+         B.wear = x => { const n = note(); topX = botX = inX(x); for (let i = 0; i < N; i++) { const h = i <= HALF ? i / HALF : (N - i) / HALF; P[i] = Object.assign(P[i] || { m: Math.abs(i - 16) < 3 ? 2.6 : 1 }, { x: topX, y: n[1] - OVER + h * (n[3] + 2 * OVER), vx: 0, vy: 0, s: 1.45 }); } B.st = 'worn'; rot = 0; wake(); };
+        /* 그리기 */
+        function side(i0, i1) {                                                    // 띠 한 가닥 → 왼쪽 · 오른쪽 가장자리 · 무늬 자리
+            const L = [], M = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, s: a.s }), ref = (e, k) => { const a = P[wrap(e)], b = P[wrap(e + k)], g = P[wrap(e - k)]; return M(g, { x: 2 * a.x - b.x, y: 2 * a.y - b.y }, B.st === 'worn' ? 1 : cl((a.s - 1.04) / .16, 0, 1)); };
+            const pt = i => i < i0 ? ref(i0, 1) : i > i1 ? ref(i1, -1) : P[wrap(i)];   // 팽팽한 끝 = 반듯하게 접힌 끝
+            for (let i = i0; i < i1; i++) for (let k = 0; k < 3; k++) {
+                const t = k / 3, a = pt(i - 1), b = pt(i), d = pt(i + 1), e = pt(i + 2), q = (p0, p1, p2, p3) => .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+                L.push([q(a.x, b.x, d.x, e.x), q(a.y, b.y, d.y, e.y), i + t, b.s + (d.s - b.s) * t]);
+            }
+            { const b = pt(i1); L.push([b.x, b.y, i1, b.s]); }
+            const e0 = pt(i0 - 1), e1 = pt(i1 + 1);
+            return L.map((p, n) => {
+                const a = n ? L[n - 1] : [p[0] + (e0.x - p[0]) / 3, p[1] + (e0.y - p[1]) / 3], b = n < L.length - 1 ? L[n + 1] : [p[0] + (e1.x - p[0]) / 3, p[1] + (e1.y - p[1]) / 3], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, s = p[3], slack = cl(1 - (s - 1) / .18, 0, 1), fl = Math.abs(wrap(p[2]) - 16) < 6 ? .25 : 1;
+                const tw = slack * fl * (.5 - .5 * Math.cos(2 * Math.PI * WAVE * 2 * p[2] / N + .8)), w = o.w / Math.sqrt(cl(s, 1, 2)) * (1 - .3 * slack * fl - .3 * tw) / 2 * 1.19;   // 풀리면 띠가 살짝 틀어져 가늘어 보여요
+                return { x: p[0], y: p[1], lx: p[0] - dy / d * w, ly: p[1] + dx / d * w, rx: p[0] + dy / d * w, ry: p[1] - dx / d * w, u: p[2], tw };
+            });
+        }
+        const path = Q => { c.beginPath(); Q.forEach((p, i) => i ? c.lineTo(p.lx, p.ly) : c.moveTo(p.lx, p.ly)); for (let i = Q.length - 1; i >= 0; i--) c.lineTo(Q[i].rx, Q[i].ry); c.closePath(); };
+        function tri(c, im, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+            const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3, g = (x, y) => { const d = Math.hypot(x - mx, y - my) || 1; return [x + (x - mx) / d * .5, y + (y - my) / d * .5]; }, D = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0); if (Math.abs(D) < 1e-6) return;
+            const a = ((x1 - x0) * (v2 - v0) - (x2 - x0) * (v1 - v0)) / D, b = ((y1 - y0) * (v2 - v0) - (y2 - y0) * (v1 - v0)) / D, cc = ((x2 - x0) * (u1 - u0) - (x1 - x0) * (u2 - u0)) / D, d = ((y2 - y0) * (u1 - u0) - (y1 - y0) * (u2 - u0)) / D;
+            c.save(); c.beginPath(); c.moveTo(...g(x0, y0)); c.lineTo(...g(x1, y1)); c.lineTo(...g(x2, y2)); c.clip(); c.transform(a, b, cc, d, x0 - a * u0 - cc * v0, y0 - b * u0 - d * v0); c.drawImage(im, 0, 0); c.restore();
+        }
+        function skin(c, Q, im) {                                                  // 무늬 입히기
+            const iw = im.width, ih = im.height, T = N / 8;
+            for (let i = 0; i < Q.length - 1; i++) { const a = Q[i], b = Q[i + 1], v0 = (((a.u % T) + T) % T) / T * ih, v1 = v0 + (b.u - a.u) / T * ih; tri(c, im, a.lx, a.ly, a.rx, a.ry, b.lx, b.ly, 0, v0, iw, v0, 0, v1); tri(c, im, b.rx, b.ry, a.rx, a.ry, b.lx, b.ly, iw, v1, iw, v0, 0, v1); }
+        }
+        function strand(i0, i1, z) {
+            const Q = side(i0, i1), im = o.tile, S = o.k, sh = () => { c.shadowColor = 'rgba(96,60,84,.26)'; c.shadowBlur = (4 + 7 * z) * S; c.shadowOffsetY = (2 + 6 * z) * S; c.shadowOffsetX = (.6 + 2 * z) * S; };
+            if (!o.col) {                                                          // 레이스 · 뜨개처럼 비치는 띠 = 따로 그려서 그림자와 함께 얹어요
+                let a = 1e9, b = 1e9, x = -1e9, y = -1e9; Q.forEach(p => { a = Math.min(a, p.lx, p.rx); x = Math.max(x, p.lx, p.rx); b = Math.min(b, p.ly, p.ry); y = Math.max(y, p.ly, p.ry); }); a = Math.floor((a - 4) * S); b = Math.floor((b - 4) * S); const w = Math.min(4096, Math.ceil((x + 4) * S - a)), h = Math.min(4096, Math.ceil((y + 4) * S - b));
+                const V = B._v || (B._v = document.createElement('canvas')); if (V.width < w || V.height < h) { V.width = Math.max(V.width, w); V.height = Math.max(V.height, h); } const g = V.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.width, V.height); g.setTransform(S, 0, 0, S, -a, -b); skin(g, Q, im);
+                c.save(); c.setTransform(1, 0, 0, 1, 0, 0); sh(); c.drawImage(V, 0, 0, w, h, a, b, w, h); c.restore(); return;
+            }
+            c.save(); c.shadowColor = 'rgba(96,60,84,.26)'; c.shadowBlur = (4 + 7 * z) * S; c.shadowOffsetY = (2 + 6 * z) * S; c.shadowOffsetX = (.6 + 2 * z) * S; c.fillStyle = o.col; path(Q); c.fill(); c.restore();
+            skin(c, Q, im);
+            for (let i = 0; i < Q.length - 1; i++) { const a = Q[i], b = Q[i + 1]; if (a.tw < .3) continue; c.fillStyle = `rgba(255,255,255,${((a.tw - .3) * .3).toFixed(3)})`; c.beginPath(); c.moveTo(a.lx, a.ly); c.lineTo(b.lx, b.ly); c.lineTo(b.rx, b.ry); c.lineTo(a.rx, a.ry); c.fill(); }   // 틀어진 곳 = 빛만 (어둡게 안 해요)
+        }
+        function draw() {
+            const S = o.k; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(S, 0, 0, S, 0, 0); const n = note();
+            if (hint > .02) { const e = nearEnd(), y = (e === null ? B._h : e) ? n[1] + n[3] : n[1]; if (e !== null) B._h = e; c.save(); c.globalAlpha = hint; c.strokeStyle = '#ff8fb0'; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([1, 9]); c.beginPath(); c.moveTo(n[0] + 14, y); c.lineTo(n[0] + n[2] - 14, y); c.stroke(); c.restore(); }
+            const z = lift;
+            if (B.st !== 'worn') strand(HALF, N, z * .5);
+            strand(0, HALF, B.st === 'worn' ? 0 : z);
+            const g = o.orn, a = P[16]; if (!g) return; const s = 1 + pop * .5;
+            c.save(); c.translate(a.x, a.y); c.rotate(rot); c.scale(s, s); c.shadowColor = 'rgba(96,60,84,.24)'; c.shadowBlur = (4 + 8 * z) * S; c.shadowOffsetY = (2 + 6 * z) * S; c.drawImage(g.im, -g.cx, -g.cy, g.w, g.h); c.restore();
+        }
+        return B;
+    };
+})();
+(window.MALLANG_LOADED = window.MALLANG_LOADED || {})['dyband'] = true;

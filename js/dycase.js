@@ -39,7 +39,7 @@
         /* 🧥 덮인 겉표지 위에 : 안쪽 스티커 (#cvIn) → 비닐 (.ck-vn) → 비닐 위 스티커 (#cvDeco · js/skins.js dkCoverPaint 끝에서 불러요) · 안쪽 = 표지.json 을 씌웠을 때만 한 번 읽어요 */
         const ckBase = f => { ckRaw = true; try { return f(); } finally { ckRaw = false; } };
         function ckVnPaint() {
-            const cv = document.getElementById('coverPage'), K = ckClear(ckCur()); if (!cv) return; if (window.krBig) krBig();   // 🔑 달린 키링 (js/dykey.js)
+            const cv = document.getElementById('coverPage'), K = ckClear(ckCur()); if (!cv) return; if (window.krBig) krBig(); if (window.accCover) accCover();   // 🔑 달린 키링 (js/dykey.js)
             let I = document.getElementById('cvIn'), V = cv.querySelector(':scope > .ck-vn'); if (!K) { if (I) I.remove(); if (V) V.remove(); return; }
             const top = document.getElementById('cvDeco');
             if (!I) { I = document.createElement('div'); I.id = 'cvIn'; I.className = 'cv-deco ck-in'; I.setAttribute('aria-hidden', 'true'); } if (!V) { V = document.createElement('i'); V.className = 'ck-vn'; V.setAttribute('aria-hidden', 'true'); }

@@ -285,7 +285,7 @@
             const d = dmkGet(dmkRm.id); if (!d) return;
             if (!(await binAsk(d.g + ' 바인더', '끼운 커버 · 내지도 함께 버려져요. 꾸민 페이지는 드라이브 다이어리 폴더에 그대로 남아요.'))) return;   // 🔢 번호 확인 (도련 11-29)
             if (dyNow().id === d.id) dySet(DY_DEF);
-            dmkPut({ id: d.id, del: true });
+            dmkPut({ id: d.id, del: true }); if (window.accLose) accLose(d.id);
             dmkRoomClose();
         }
 

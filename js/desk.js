@@ -34,7 +34,7 @@
              slots = 서랍 칸 [왼 · 위 · 오른 · 아래] (그림 %) · surf = 올리는 면 [세로 자리, 왼쪽 끝, 오른쪽 끝] (소품 px) · clock = 바늘 { cx, cy, r } · lcd · photo = [왼 · 위 · 오른 · 아래] %
            처음받기 = 🎁 기본 세트 (아니면 nost) · 숨김 = 샵에서만 빠지고 가진 다꾸러는 그대로 · 소품은 꾸미기 상품이라 고치면 모두 새 모습 */
         const DKB_STK0 = ['seal', 'piece', 'paper', 'tape', 'tk', 'leaf', 'memo'];
-        const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm', 'app'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
+        const DK_HOLD_OF = { pc: { all: ['pc'] }, skin: { all: ['skin'] }, drawer: { ok: ['gd', 'dy', 'ab', 'bm', 'app', 'band', 'keyring', 'pin', 'patch'].concat(DKB_STK0.map(k => 'h:' + k)) }, tape: null };   // 🧺 상품 '담는것' → 넣을 수 있는 창 (tape = 마테 롤만 · js/desktape.js)
         /* 🍞 이 기기가 굽는 그림 (도련 12-07 '그림 한 장 줄이기' · 씰 미리보기 bkLocalPv 와 같은 방식) : 상품 그림 두 장 → 한 장 · 이 기기에만 기억 (idbKV 'malang-pv' · 드라이브 · 서버에 안 올려요 · 다음엔 바로)
              mix = 디자인(안쪽) 위에 유리(문 그림)를 겹친 모습 (🚪 장식장 · 샵 · 소품함 · 책상 바탕) · glass = 디자인에서 유리 마스크의 반투명 곳 = 유리색 한 가지 (가운데 값 · 선반 선이 물건 앞에 오지 않게) · 마스크 알파 그대로
              구우면 = 그 그림을 쓰던 곳 (책상 · 샵 · 소품함 img) 을 바꾸고 투명 칸을 다시 그려요 · 처음엔 null (mix = 문 그림 · glass = 투명 칸 없음) */
@@ -100,6 +100,8 @@
             if (obj(P.처음칸)) o.firstSlots = P.처음칸; else delete o.firstSlots;
             if (Array.isArray(P.처음담기) || obj(P.처음담기)) o.firstIn = P.처음담기; else delete o.firstIn;
             delete o.key; { const k = obj(P.키링), b4 = v => Array.isArray(v) && v.length === 4 && v.every(n => isFinite(+n)); if (k && x.u.줄 && x.u.장식 && Array.isArray(k.끈) && +k.길이 > 0 && b4(k.줄) && b4(k.장식)) o.key = { c: k.끈.map(String), n: +k.길이, b: x.u.줄, bb: k.줄.map(Number), a: x.u.장식, ab: k.장식.map(Number) }; }   // 🔑 키링 (js/dykey.js)
+            delete o.bnd; { const k = obj(P.밴드); if (k && x.u.띠 && +k.폭 > 0) o.bnd = { w: +k.폭, col: String(k.색 || ''), t: x.u.띠, a: x.u.장식 && Array.isArray(k.장식) && k.장식.length === 4 ? x.u.장식 : '', o: (k.장식 || []).map(Number) }; }   // 🎗️ 밴드 (js/dyacc.js · js/dyband.js)
+            delete o.pin; { const k = obj(P.달기); if (k && +k.폭 > 0 && +k.높이 > 0) o.pin = { w: +k.폭, h: +k.높이 }; }   // 📌 🧵 뱃지 · 와펜 (mm · js/dyacc.js)
             if (P.숨김) o.off = 1;
             return o;
         };
@@ -141,7 +143,7 @@
         /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / _목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }
            · 화면 · 코드는 예전처럼 DK.items 하나 (at : 'desk' = 배치에 있음 · 'box' = 없음) · 목록에 없는 자리는 버려요 (목록이 진짜) · 보관함에서 꺼내면 그 소품 처음 자리라 보관함 자리는 안 남겨요 */
         const DK_OWN_KEY = 'diary_desk_own', DK_OWN_LOCAL = 'malang_desk_own', DK_POS_KEY = 'diary_desk_pos', DK_POS_LOCAL = 'malang_desk_pos';
-        const DK_SPOT = ['x', 'y', 'lz', 'fl', 'lp', 'lb', 'on', 'kr'];                  // 자리 · 놓인 모습 (배치.json) · 나머지(u · id · c · g · p · cs · tag)는 목록
+        const DK_SPOT = ['x', 'y', 'lz', 'fl', 'lp', 'lb', 'on', 'kr', 'kx', 'ky'];                  // 자리 · 놓인 모습 (배치.json) · 나머지(u · id · c · g · p · cs · tag)는 목록
         function dkJoin(own, pos) {                                                // 목록 + 자리 → 한 줄
             if (!Array.isArray(own)) return null;
             pos = pos && typeof pos === 'object' && !Array.isArray(pos) ? pos : {};
@@ -215,7 +217,7 @@
             }
             const seenU = new Set();
             if (Array.isArray(v)) v.forEach(dkMadeCat);
-            const L = Array.isArray(v) ? v.filter(o => o && typeof o.u === 'string' && dkCat(o.id) && !seenU.has(o.u) && seenU.add(o.u)).map(o => Object.assign({ u: o.u, id: o.id, at: o.at === 'box' ? 'box' : 'desk', x: +o.x || 0, y: +o.y || 0 }, typeof o.c === 'string' ? { c: o.c } : {}, isGift(o) ? { g: 1 } : {}, o.from && o.from !== 'basic' ? { from: o.from } : {}, o.p ? { p: 1 } : {}, o.mk && typeof o.mk === 'object' ? { mk: o.mk } : {}, o.cs && typeof o.cs === 'object' ? { cs: o.cs } : {}, o.lz ? { lz: +o.lz || 0 } : {}, o.fl ? { fl: 1 } : {}, o.tag && typeof o.tag === 'object' ? { tag: o.tag } : {}, Array.isArray(o.app) ? { app: o.app } : {}, Array.isArray(o.lp) ? { lp: o.lp } : {}, Array.isArray(o.lb) ? { lb: o.lb } : {}, typeof o.kr === 'string' && o.kr ? { kr: o.kr } : {}, o.on && typeof o.on === 'object' && typeof o.on.r === 'string' ? { on: { r: o.on.r, t: +o.on.t || 0 } } : {})) : dkStarter();   // + 🗂 레이어(lz) · 🏷 이름표(tag) (10-30 : 빠져서 다시 읽으면 사라졌어요) · 💡 전구줄 핀(lp) · 네모(lb) · 📷 집힌 줄(on)
+            const L = Array.isArray(v) ? v.filter(o => o && typeof o.u === 'string' && dkCat(o.id) && !seenU.has(o.u) && seenU.add(o.u)).map(o => Object.assign({ u: o.u, id: o.id, at: o.at === 'box' ? 'box' : 'desk', x: +o.x || 0, y: +o.y || 0 }, typeof o.c === 'string' ? { c: o.c } : {}, isGift(o) ? { g: 1 } : {}, o.from && o.from !== 'basic' ? { from: o.from } : {}, o.p ? { p: 1 } : {}, o.mk && typeof o.mk === 'object' ? { mk: o.mk } : {}, o.cs && typeof o.cs === 'object' ? { cs: o.cs } : {}, o.lz ? { lz: +o.lz || 0 } : {}, o.fl ? { fl: 1 } : {}, o.tag && typeof o.tag === 'object' ? { tag: o.tag } : {}, Array.isArray(o.app) ? { app: o.app } : {}, Array.isArray(o.lp) ? { lp: o.lp } : {}, Array.isArray(o.lb) ? { lb: o.lb } : {}, typeof o.kr === 'string' && o.kr ? Object.assign({ kr: o.kr }, isFinite(o.kx) ? { kx: +o.kx } : {}, isFinite(o.ky) ? { ky: +o.ky } : {}) : {}, o.on && typeof o.on === 'object' && typeof o.on.r === 'string' ? { on: { r: o.on.r, t: +o.on.t || 0 } } : {})) : dkStarter();   // + 🗂 레이어(lz) · 🏷 이름표(tag) (10-30 : 빠져서 다시 읽으면 사라졌어요) · 💡 전구줄 핀(lp) · 네모(lb) · 📷 집힌 줄(on)
             DK.posLost = !DK.partial && Array.isArray(v) && typeof prefGet === 'function' && prefGet(DK_POS_KEY, DK_POS_LOCAL) == null;   // 📍 목록은 있는데 배치.json(자리)이 없어요 → 백업 자리로 (giftEnsure)
             DK.fresh = !DK.partial && !Array.isArray(v);                          // 아직 목록이 없어요 → 🎁 기본세트 (드라이브를 읽은 뒤 giftEnsure)
             DK.items = L; DK.seen = JSON.stringify(L);
@@ -469,7 +471,7 @@
         const DKBK = { dy: ['dy', '다이어리', '', '📔', 'b'], ab: ['ab', '스티커첩', '', '📒', 'b'], bm: ['bm', '커버 · 내지', '', '🧩', 'b'] };   // 🧩 = 바인더 재료 서랍 (도련 11-20 · 1355 · js/deskbook.js)
         const dkBk = k => /^(dy|ab|bm)$/.test(k || '') ? k : '';   // 책 서랍이면 'dy' · 'ab' · 🧩 'bm'
         const dkSlotK = k => dkBk(k) || k;                                     // 칸에 적는 이름 = 종류 하나 (도련 11-21 · 1364 : 📔 📒 🧩 도 ✏️ 문구처럼 한 칸만)
-        const dkWins = () => DK_FNS.filter(f => DK_FN_OK.includes(f[0])).map(f => f.concat('fn')).concat([DKBK.dy, DKBK.ab, DKBK.bm, ['app', '앱', '', '💿', 'b']], DKB_STK.map(k => ['h:' + k, DKH_NAMES[k], '', DK_HIC[k], 'h']));   // 🗄️ 스티커는 종류마다 따로 (서랍 한 칸 = 한 종류 · 도련 11-01)
+        const dkWins = () => DK_FNS.filter(f => DK_FN_OK.includes(f[0])).map(f => f.concat('fn')).concat([DKBK.dy, DKBK.ab, DKBK.bm, ['app', '앱', '', '💿', 'b'], ['band', '밴드', '', '🎗️', 'b'], ['keyring', '키링', '', '🔑', 'b'], ['pin', '뱃지', '', '📌', 'b'], ['patch', '와펜', '', '🧵', 'b']], DKB_STK.map(k => ['h:' + k, DKH_NAMES[k], '', DK_HIC[k], 'h']));   // 🗄️ 스티커는 종류마다 따로 (서랍 한 칸 = 한 종류 · 도련 11-01)
         const dkWin = id => (id && dkBk(id) ? [id].concat(DKBK[dkBk(id)].slice(1)) : null) || (id && dkWins().find(x => x[0] === id)) || null;
         window.dkWin = dkWin;
         function deskFnMap() {                                                    // 연결한 기능 → 책상 위 소품 (소품마다 하나)
@@ -786,7 +788,7 @@
             DK.base = {};
             const at = st.querySelector('.dk-diary');
             dkOnDesk().forEach(o => {
-                if (o.kr) return;                                                // 🔑 다이어리에 달린 키링 = 그 권이 그려요 (js/dykey.js)
+                if (o.kr) return;                                                // 🎀 다이어리에 단 악세사리 = 그 권이 그려요 (js/dykey.js · js/dyacc.js)
                 const it = dkCat(o.id); DK.base[o.u] = { x: o.x, y: o.y };
                 at.insertAdjacentHTML('beforebegin', deskItemHtml(it, o));
                 deskWire(at.previousElementSibling);
@@ -829,7 +831,7 @@
             const o = DK.items.find(x => x.u === u); if (!o || o.at === where) return;
             if (where === 'box' && dkFnBlock(u, '보관함에 넣을')) return;
             if (where === 'desk') { const c = dkCat(o.id); o.x = c.x; o.y = c.y; }           // 꺼내면 그 소품 처음 자리에
-            delete o.kr; o.at = where; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
+            delete o.kr; delete o.kx; delete o.ky; o.at = where; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
             if (DK.edit && where === 'desk') { const el = document.querySelector(`#deskStage .desk-item[data-u="${u}"]`); if (el) deskSelect(el); }   // 놓은 소품을 바로 골라 줘요
         }
         async function deskDiscard(u) {                                          // 🚛 버리기 → 바로 영구 삭제 (js/bin.js · 도련 11-11 상품 = 쓰레기차)
@@ -951,7 +953,7 @@
                 const sd2 = box.querySelector('.iv-side'); if (sd2 && sTop != null) sd2.scrollTop = sTop;
                 return;
             }
-            const cells = rows.map(o => `<button type="button" class="iv-c ${o.at === 'desk' ? 'desk' : 'box'}${o.u === DK.boxSel ? ' sel' : ''}" title="${dkName(o)}" onclick="deskBoxPick('${o.u}')"><img${(dkCat(o.id) || {}).key ? ' class="kr-ic"' : ''} src="${htmlEsc((dkCat(o.id) || {}).key && dkCat(o.id).pic || dkSrc(o))}" data-art-u="${o.u}" alt="" loading="lazy">${o.at === 'desk' ? '<em>🪑</em>' : ''}</button>`);
+            const cells = rows.map(o => `<button type="button" class="iv-c ${o.at === 'desk' ? 'desk' : 'box'}${o.u === DK.boxSel ? ' sel' : ''}" title="${dkName(o)}" onclick="deskBoxPick('${o.u}')"><img${window.accKind && accKind(o.id) ? ' class="kr-ic"' : ''} src="${htmlEsc(window.accKind && accKind(o.id) && dkCat(o.id).pic || dkSrc(o))}" data-art-u="${o.u}" alt="" loading="lazy">${o.at === 'desk' ? '<em>🪑</em>' : ''}</button>`);
             const none = k === 'all' || !rows.length ? '' : `<button type="button" class="iv-c no" title="책상에서 모두 넣기" onclick="deskBoxAllIn()"><b>⊘</b></button>`;
             const fill = Math.max(0, DK_BOX_MIN - (none ? 1 : 0) - cells.length);
             const o = rows.find(x => x.u === DK.boxSel);
@@ -968,7 +970,7 @@
         function deskBoxAllIn() {                                                // ⊘ 이 종류를 책상에서 모두 보관함으로 (기능 소품은 그대로)
             const L = DK.items.filter(o => dkBoxIn(o, DK.boxKind) && o.at === 'desk' && !dkFnOf(o.u));
             if (!L.length) { if (window.showMsg) showMsg('책상 위에 넣을 수 있는 소품이 없어요.<br><small>기능이 연결된 소품은 🛠 책상 꾸미기에서 바꿔요</small>'); return; }
-            L.forEach(o => { o.at = 'box'; delete o.kr; }); dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
+            L.forEach(o => { o.at = 'box'; delete o.kr; delete o.kx; delete o.ky; }); dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
         }
         function deskBoxOpen() {                                                  // 📦 소품함 (💻 책상 · ▤ 하단 메뉴 모두 같은 창)
             if (DK.partial && window.openModal) openModal('deskBoxModal');       // 💤 창부터 열고 (여는 중…) 목록을 읽어요
@@ -1379,13 +1381,14 @@
             H.classList.add('dk-landing');                                        // 화면 도구는 내려앉는 동안 스르르 사라져요 (책상 위 다이어리엔 없어요)
             H.classList.remove('dk-bgon');                                        // 📖 책상이 먼저 돌아오고 그 위로 내려앉아요
             if (window.ckHandOut) ckHandOut();                                    // 🧥 옆에 둔 커버도 책상으로
+            if (window.accOut) accOut();                                          // 🎗️ 옆에 둔 밴드도 책상으로 (js/dyacc.js)
             const a = dkDiaryFly(w, true);                                        // 🪂 떠오르기를 그대로 거꾸로 (도련 11-13)
             a.onfinish = () => { H.classList.remove('desk-show', 'dk-landing', 'dk-bgon'); a.cancel(); w.style.transformOrigin = ''; deskAnim = false; };
         }
         /* 📖 책상 대신 바탕 (도련 11-12) : 다이어리가 떠 있고(desk-show) 표지를 펼쳤을 때만 (html.dk-bgon · css/style.css) · 로그인 뒤 접힌 채 떠 있으면 책상이 보여요
            도련 12-30 : 책상의 다이어리를 톡 = 떠오르며 바로 바탕 (DK.wood) · 표지는 덮인 채
            부르는 곳 = js/page.js refreshLayout (표지 펼치기 · 덮기 · 그 밖 모두) · 떠오르기 끝 */
-        function dkBgSync() { const H = document.documentElement; H.classList.toggle('dk-bgon', UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing') && (DK.wood = !!DK.wood || (isCoverOpen && !(window.dkCvUp && dkCvUp())))); if (window.ckSync) ckSync(); }
+        function dkBgSync() { const H = document.documentElement; H.classList.toggle('dk-bgon', UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing') && (DK.wood = !!DK.wood || (isCoverOpen && !(window.dkCvUp && dkCvUp())))); if (window.ckSync) ckSync(); if (window.accSync) accSync(); }
         window.dkBgSync = dkBgSync;
         function dkFoldShut() {                                                   // 겉표지로 덮어요 (다시 펴면 밀어서 열기부터)
             if (!dkOpenNow()) return;
@@ -1456,7 +1459,7 @@
             el.addEventListener('pointerdown', ev => {
                 if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
                 if (!DK.edit && window.appGrab && dkDef(el).kind === 'app') { appGrab(ev, el); return; }   // 💿 앱 카드 = 평소에도 끌어서 컴퓨터 · 서랍에 (js/deskapp.js)
-                if (!DK.edit && window.krGrabDesk && dkDef(el).key) { krGrabDesk(ev, el); return; }   // 🔑 키링 = 평소에도 끌어서 다이어리에 (js/dykey.js)
+                if (!DK.edit && window.accGrab && accKind((DK.items.find(i => i.u === el.dataset.u) || {}).id)) { accGrab(ev, el, el.dataset.u); return; }   // 🎀 악세사리 = 평소에도 끌어서 다이어리 · 서랍에 (js/dyacc.js)
                 if (!DK.edit) { p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, tap: true, dd: dkdDrag(el, ev.clientX, ev.clientY) }; if (p.dd) try { el.setPointerCapture(ev.pointerId); } catch (e) {} return; }   // 평소 = 톡만 (안 움직여요) · ✋ 서랍 칸 = 끌어서 열고 닫기
                 p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false };
                 if (dkDef(el).surf) {                                            // 위에 올려 둔 물건은 함께 움직여요

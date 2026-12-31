@@ -146,6 +146,7 @@
                 const el = dkvMake(b, dkvPos(b.id), b.id === cur);
                 if (DK.volSel === b.id) el.classList.add('pose-on');
                 if (window.krVol) krVol(el, b.id);                                 // 🔑 달린 키링 (js/dykey.js)
+                if (window.accVol) accVol(el, b.id);                               // 🎗️ 두른 밴드 · 📌 🧵 단 뱃지 · 와펜 (js/dyacc.js)
                 el.addEventListener('pointerdown', ev => dkvDown(ev, el));
                 st.insertBefore(el, at);
             });

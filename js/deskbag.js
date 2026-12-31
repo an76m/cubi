@@ -115,7 +115,8 @@
                         if (appPc(t)) { appInstall(o.u, t.dataset.u, e.clientX, e.clientY, () => dkbTake(n, j)); return; }
                         if (dkbChestKey(t, it)) { dkbHome(t, it, n, j, e.clientX, e.clientY); return; }
                     }
-                    if (o && window.krOn) { const k = krOn(o.u, e.clientX, e.clientY); if (k) { if (k === 1) dkbTake(n, j); return; } }   // 🔑 키링 = 다이어리 위에 놓으면 바로 달려요 (js/dykey.js)
+                    if (o && t && window.accKind && accKind(it.id) && dkbChestKey(t, it)) { dkbHome(t, it, n, j, e.clientX, e.clientY); return; }   // 🎀 악세사리 : 🗄️ 서랍장 위 = 그 종류 서랍에 (js/dyacc.js)
+                    if (o && window.accOn) { const k = accOn(o.u, e.clientX, e.clientY); if (k) { if (k === 1) dkbTake(n, j); return; } }   // 🎀 다이어리 위에 놓으면 바로 달려요
                     if (o) { const c = dkCat(o.id), s = DK.s || 1, dx = (e.clientX - R.left) / s, dy = (e.clientY - R.top) / s; o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, dx - c.w / 2))); o.y = Math.round(Math.max(0, Math.min(DESK_H - c.h, dy - c.h))); o.at = 'desk'; o.lz = 99; deskItemsRender();   // 🛍️ 꺼낸 소품 = 겹친 소품들보다 앞에 (도련 10-31 · 뒤로 가면 소품 안에 들어간 줄 알아요)
                         const nel = stg.querySelector(`.desk-item[data-u="${o.u}"]`), got = (DK.lzDone && nel && DK.lzDone.get(nel)) || 0; if (got > 0) o.lz = got; else delete o.lz;
                         dkSave(); dkLayers(); deskModeRender(); }

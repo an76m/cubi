@@ -426,7 +426,7 @@
             const b = dyyOf(id); if (!b || !dyyIds().includes(b.id)) return;
             const open = dyyBookId() === b.id;
             if (!await binAsk(`${dyyTitle(b)} 다이어리`, '꾸민 표지 · 페이지도 함께 지워져요')) return;
-            const ln = dyyLine(b.id); dyoDel(b.id);
+            const ln = dyyLine(b.id); dyoDel(b.id); if (window.accLose) accLose(b.id);
             await binAdd({ k: 'dy', id: b.id, ln });
             if (window.dkDeskBooks) dkDeskBooks();                             // 📔 책상에서도 사라져요
             const next = dyyBook();

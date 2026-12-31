@@ -50,8 +50,8 @@
         const krOkAt = (x, y) => { const e = krUnder(x, y); return e && krFit(e.dataset.b) ? e : null; };
         function krGrab(ev, el, u, svg) {
             const o = DK.items.find(x => x.u === u); if (!o) return;
-            dkDrag(ev, el, { at: krOkAt, ghost: () => { const c = dkCat(o.id), g = document.createElement('img'), z = DK.s || 1; g.src = c.src; g.className = 'dkm-ghost kr-gh'; Object.assign(g.style, { width: c.w * z + 'px', height: c.h * z + 'px' }); return g; },
-                start: () => { if (window.buzz) buzz(12); }, tap: () => { if (svg) krTap(svg); else krSay('다이어리에 끌어다 놓으면 달려요', el); }, drop: (x, y) => krDrop(u, x, y) });
+            dkDrag(ev, el, { at: (x, y) => accAt(u, x, y), ghost: () => { const c = dkCat(o.id), g = document.createElement('img'), z = DK.s || 1; g.src = c.src; g.className = 'dkm-ghost kr-gh'; Object.assign(g.style, { width: c.w * z + 'px', height: c.h * z + 'px' }); return g; },
+                start: () => { if (window.buzz) buzz(12); }, tap: () => { if (svg) krTap(svg); else krSay('다이어리에 끌어다 놓으면 달려요', el); }, drop: (x, y) => accDrop(u, x, y) });
         }
         const krSay = (t, el, x, y) => { const r = el && el.getBoundingClientRect(); bubbleAt('ckSay', 'twz-say', '🔑 ' + t, x == null ? r.left + r.width / 2 : x, y == null ? r.top + 20 : y, { half: 180, dy: 14, top: 40 }); };
         /* 다이어리 위에 놓았나 → 달면 1 · 못 다는 다이어리 = 'no' (그대로 제자리) · 다이어리가 아니면 0 (🛍️ 봉투도 같이 · js/deskbag.js) */
@@ -61,13 +61,6 @@
             const was = krOf(id); if (was && was.u !== u) krLoose(was, id);
             delete o.lz; o.at = 'desk'; o.kr = id; dkSave(); deskItemsRender(); if (window.deskModeRender) deskModeRender();
             const s = document.querySelector(`#deskStage .dv-kr[data-u="${CSS.escape(u)}"] .kr`); if (s) krKick(s, 110); return 1;
-        }
-        function krDrop(u, x, y) {
-            if (DK.edit || krOn(u, x, y)) return; const o = DK.items.find(q => q.u === u), st = document.getElementById('deskStage'), R = st && st.getBoundingClientRect(); if (!o || !R || x < R.left || x > R.right || y < R.top || y > R.bottom) return;
-            const c = dkCat(o.id), s = DK.s || 1; delete o.kr; o.at = 'desk'; o.lz = 99;
-            o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, (x - R.left) / s - c.w / 2))); o.y = Math.round(Math.max(DESK_EDGE.back - c.h + 30, Math.min(DESK_H - c.h, (y - R.top) / s - c.h / 2)));
-            deskItemsRender(); const el = document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz;
-            dkSave(); dkLayers();
         }
         function krLoose(o, id) {                                                  // 떼어서 그 권 옆 책상에
             const v = dkvPos(id), c = dkCat(o.id), w = dkvSz(dkvOf(id) || { mm: [105, 148] }, v.p || 'front')[0]; delete o.kr; o.x = Math.round(Math.max(0, (v.x || DESK_W / 2) - w / 2 - c.w - 30)); o.y = Math.round(Math.max(DESK_EDGE.back - c.h + 30, Math.min(DESK_H - c.h, (v.y || 976) - c.h)));
@@ -87,5 +80,4 @@
             });
             w.addEventListener('click', e => e.stopPropagation()); setTimeout(() => krKick(s, 85), 350);
         }
-        const krGrabDesk = (ev, el) => krGrab(ev, el, el.dataset.u, null);
-        window.krVol = krVol; window.krOn = krOn; window.krFree = krFree; window.krBig = krBig; window.krGrabDesk = krGrabDesk;
+        window.krVol = krVol; window.krOn = krOn; window.krFree = krFree; window.krBig = krBig; window.krGrab = krGrab; window.krOkAt = krOkAt; window.krUnder = krUnder;

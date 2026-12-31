@@ -139,7 +139,7 @@
         if (!pick.length || !window.binAsk || !await binAsk(pick.length > 1 ? `${K} ${pick.length}개` : (b => b.mat ? (b.g || K) : dkvName(b))(L.find(b => b.id === pick[0])))) return;
         if (k === 'bm') pick.forEach(id => window.dymDel && dymDel(id));         // 서랍 자리도 같이 빠져요 (dbkMatGone)
         else {
-            await abFreeBin(pick);
+            await abFreeBin(pick); if (window.accLose) pick.forEach(accLose);
             const M = dkyMap(); pick.forEach(id => delete M[id]); save(M);       // 서랍 자리 (배치)
             if (window.dkDeskBooks) dkDeskBooks(true);
         }

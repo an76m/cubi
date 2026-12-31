@@ -38,6 +38,8 @@ const DESK_KINDS = {
     doll: { n: '인형', ic: '🧸' },
     vase: { n: '꽃병', ic: '💐' },
     keyring: { n: '키링', g: 'acc', ic: '🔑' },   // 🔑 다는 것 (js/dykey.js · 바인더 · 투명커버 노트에 달아요 · 책상에 놓아도 돼요 · 도련 12-31)
+    band: { n: '밴드', g: 'acc', ic: '🎗️' },   // 🎗️ 고무줄 (js/dyband.js 물리 · js/dyacc.js · 노트에 둘러요 · 도련 12-31)
+    pin: { n: '뱃지', g: 'acc', ic: '📌' }, patch: { n: '와펜', g: 'acc', ic: '🧵' },   // 📌 🧵 천 · 가죽 바인더에 달아요 (js/dyacc.js)
     어항: { n: '어항', ic: '🐠' }   // 🐠 수족관 (js/aquarium.js · 톡 = 3D + 돌보기)
 };
 const DESK_SKIN_KINDS = { wallpaper: { n: '벽지', ic: '🧱', sk: 'wall' }, desktop: { n: '책상', ic: '🪵', sk: 'top' } };
