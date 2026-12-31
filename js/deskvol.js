@@ -145,6 +145,7 @@
             dkvAll().forEach(b => {                                               // 📔 모든 권 = 이 틀 하나 (펼쳐 볼 권도 · .cur · 새로 그리지 않기 · 도련 10-30)
                 const el = dkvMake(b, dkvPos(b.id), b.id === cur);
                 if (DK.volSel === b.id) el.classList.add('pose-on');
+                if (window.krVol) krVol(el, b.id);                                 // 🔑 달린 키링 (js/dykey.js)
                 el.addEventListener('pointerdown', ev => dkvDown(ev, el));
                 st.insertBefore(el, at);
             });

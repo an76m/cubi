@@ -1586,7 +1586,7 @@
     }
     function shCorner(k) {
         SH.corner = k;
-        if (window.shopSceneOn && shopSceneOn() && window.shopCorner && k !== 'bg') { ['shelfKindModal', 'shelfCornerModal'].forEach(id => { if (vis(id)) { shZoomOff(); closeModal(id); } }); shopCorner(k); return; }   // 💻 가게 안 = 코너로 걸어가요
+        if (window.shopSceneOn && shopSceneOn() && window.shopCorner && k !== 'bg') { ['shelfKindModal', 'shelfCornerModal'].forEach(id => { if (vis(id)) { shZoomOff(); closeModal(id); } }); shopCorner(k === 'desk' ? 'store' : k); return; }   // 💻 가게 안 = 코너로 걸어가요 (소품은 묶음마다 코너 · 첫 묶음으로)
         const cats = shCatList(k) || [], rows = [];
         for (let i = 0; i < cats.length; i += 3) rows.push(cats.slice(i, i + 3));
         const tt = bq('shcTitle'); if (tt) tt.textContent = '🏪 ' + SH_CORNER[k];
@@ -1643,6 +1643,7 @@
         desk: {
             desk: '받으면 📦 소품 보관함으로 · 🛠 책상 꾸미기에서 책상에 놓아요 · 소품에 기능(다이어리 · 스티커 · 문구함 …)을 이어 두면 소품을 눌러 바로 열려요',
             wall: '벽에 거는 소품이에요 · 🛠 책상 꾸미기에서 벽에 걸어요 · 기능을 이어 둘 수도 있어요',
+            keyring: '책상에서 끌어 <b>바인더</b>나 <b>투명커버를 씌운 노트</b> 위에 놓으면 달려요 · 톡 하면 달랑달랑 · 끌어내면 떨어져요',
             wallpaper: '방 벽 전체가 바뀌어요 · 🛠 책상 꾸미기 → 📦 소품함에서 골라요',
             desktop: '책상 상판이 바뀌어요 · 🛠 책상 꾸미기 → 📦 소품함에서 골라요'
         }
@@ -2324,6 +2325,29 @@
                 <defs>${lg('pnc', '#c4e2fb', '#8ec3ee')}${lg('pcl', '#ffeaa6', '#f7c34a')}</defs>`,
             gd: () => `<g transform="translate(17 -3) scale(.8)">${A['gd:pen']()}</g><g transform="translate(-6 6) scale(.92)">${A['gd:scissors']()}</g>`,   // ✂️ 문구 = 가위 + 연필 (첫 창 · 팻말)
             elec: () => `<g transform="translate(-2 4) scale(.9)">${A['desk:digicam']()}</g>`,   // 🔌 전자기기 팻말 = 디카 (도련 12-19)
+            /* 🪧 소품 묶음 팻말 (도련 12-31 · 책상소품을 카테고리대로) */
+            store: () => `<g transform="translate(-4 -2) scale(.8)">${A['desk:drawer']()}</g><g transform="translate(23 20) scale(.68)">${A['desk:basket']()}</g>`,
+            deco: () => `<g transform="translate(18 -3) scale(.82)">${A['desk:vase']()}</g><g transform="translate(-6 18) scale(.72)">${A['desk:candle']()}</g>`,
+            acc: () => A['desk:keyring'](),
+            base: () => `<g transform="translate(-3 -4) scale(.78)">${A['desk:wallpaper']()}</g><g transform="translate(16 20) scale(.74)">${A['desk:desktop']()}</g>`,
+            'desk:keyring': () => `${wire('M39 25C30 18 27 4 36 3C45 4 42 18 39 25', '#ff9fbd', 2)}<rect x="33.5" y="19" width="8" height="7" rx="1.6" fill="#e6e9f0" ${O2}/>
+                ${[['#fff', 29.4], ['#9fd0f5', 34.8]].map(([c, y]) => `<circle cx="37.5" cy="${y}" r="3" fill="${c}" ${O2}/>`).join('')}
+                <g ${S}><path d="M37.5 43C41 35 55 37 54 47.5C53.4 54 44 59 37.5 63C31 59 21.6 54 21 47.5C20 37 34 35 37.5 43Z" fill="${F('kyr')}" ${O}/></g><path d="M37.5 46.4C40.4 40.4 51 41.4 50.6 47.8C50 52.4 43 56 37.5 59.4C32 56 25 52.4 24.4 47.8C24 41.4 34.6 40.4 37.5 46.4Z" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.4 1.9"/>
+                <circle cx="33.4" cy="49.6" r="1.4" fill="#7b5a63"/><circle cx="41.6" cy="49.6" r="1.4" fill="#7b5a63"/><path d="M35.6 51.6q.95 1.5 1.9 0q.95 1.5 1.9 0" fill="none" stroke="#7b5a63" stroke-width="1" stroke-linecap="round"/><defs>${lg('kyr', '#ffc4d6', '#ff9fbd')}</defs>`,
+            'desk:vase': () => `<path d="M36 34V20M33 34Q27 28 24 24M39 34Q45 28 48 24" fill="none" stroke="#7b5a63" stroke-width="4.2" stroke-linecap="round"/><path d="M36 34V20M33 34Q27 28 24 24M39 34Q45 28 48 24" fill="none" stroke="#8fd6bc" stroke-width="2" stroke-linecap="round"/>
+                ${[[36, 11, '#ff9fbd'], [21.5, 17.5, '#ffd36e'], [50.5, 17.5, '#c7b3f2']].map(([x, y, c]) => `<g ${S}><path d="M${x - 6.4} ${y - 5}Q${x - 3} ${y - 1.4} ${x} ${y - 7}Q${x + 3} ${y - 1.4} ${x + 6.4} ${y - 5}Q${x + 7.6} ${y + 6.4} ${x} ${y + 7}Q${x - 7.6} ${y + 6.4} ${x - 6.4} ${y - 5}Z" fill="${c}" ${O2}/></g>`).join('')}
+                <g ${S}><path d="M29 31H43Q42 37 48 43Q53 51 45 60H27Q19 51 24 43Q30 37 29 31Z" fill="${F('vas')}" ${O}/></g><rect x="27.4" y="28.6" width="17.2" height="4.6" rx="2.3" fill="#e4f2ff" ${O2}/><path d="M27 45Q25 51 28.4 55.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><defs>${lg('vas', '#d6ecff', '#9fd0f5')}</defs>`,
+            'desk:candle': () => `<path d="M36 4Q44 13 41 19Q39 23 36 23Q33 23 31 19Q28 13 36 4Z" fill="#ffd36e" ${O2}/><path d="M36 12Q39.4 16.4 38 19Q37.2 20.6 36 20.6Q34.8 20.6 34 19Q32.6 16.4 36 12Z" fill="#fff6d2"/><path d="M36 22V31" stroke="#7b5a63" stroke-width="2" stroke-linecap="round"/>
+                <g ${S}><path d="M18 30H54V55A5 5 0 0 1 49 60H23A5 5 0 0 1 18 55Z" fill="${F('cnd')}" ${O}/></g><ellipse cx="36" cy="30" rx="18" ry="4.4" fill="#ffe1ea" ${O2}/>${heart(28.4, 40, .95, '#fff', '#ffe6ee', u + 'cdh')}<path d="M22.4 37V52" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><defs>${lg('cnd', '#ffb7cc', '#ff8fb0')}</defs>`,
+            'desk:deskcal': () => `<g ${S}><path d="M14 13H58L64 58H8Z" fill="#c7b3f2" ${O}/><rect x="12" y="11" width="48" height="42" rx="3" fill="#fffdf8" ${O}/></g><path d="M12 14a3 3 0 0 1 3-3H57a3 3 0 0 1 3 3v8H12Z" fill="${F('dcl')}" ${O2}/>
+                ${[20, 31, 41, 52].map(x => `<path d="M${x} 7V15" stroke="#7b5a63" stroke-width="4.4" stroke-linecap="round"/><path d="M${x} 7V15" stroke="#eef1f6" stroke-width="2" stroke-linecap="round"/>`).join('')}
+                <g fill="#e6dcf8">${[28, 36, 44].map(y => [17, 26, 35, 44, 53].map(x => `<rect x="${x - 2.6}" y="${y - 2.4}" width="5.6" height="5" rx="1.4"/>`).join('')).join('')}</g>${heart(30.4, 31.8, .6, '#ffb7cc', '#ff7fa3', u + 'dch')}<defs>${lg('dcl', '#ffc4d6', '#ff9fbd')}</defs>`,
+            'desk:장패드': () => `<g ${S}><path d="M14 20H58L68 50A3 3 0 0 1 65 54H7A3 3 0 0 1 4 50Z" fill="${F('pad')}" ${O}/></g><path d="M17.4 24H54.6L62.6 49.6H9.4Z" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2.4"/>${heart(16, 40, .7, '#ffb7cc', '#ff7fa3', u + 'pdh')}${heart(46, 40, .7, '#d6ecff', '#7fbdf0', u + 'pdb')}${star(30, 28, .72, u + 'pds')}<defs>${lg('pad', '#ffe3ec', '#ffc4d6')}</defs>`,
+            'desk:phone': () => `<g ${S}><path d="M44 11V3" stroke="#7b5a63" stroke-width="4.6" stroke-linecap="round"/><path d="M44 11V4" stroke="#eef1f6" stroke-width="2" stroke-linecap="round"/><rect x="21" y="8" width="30" height="53" rx="8" fill="${F('phn')}" ${O}/></g><rect x="26" y="14" width="20" height="16" rx="3" fill="#d6ecff" ${O2}/>${heart(31.6, 18, .55, '#ffb7cc', '#ff7fa3', u + 'phh')}
+                <path d="M22 34.4H50" stroke="#7b5a63" stroke-width="1.2" opacity=".5"/>${[40, 46, 52].map(y => [29, 36, 43].map(x => `<rect x="${x - 2.3}" y="${y - 1.7}" width="4.6" height="3.4" rx="1.6" fill="#fff" stroke="#7b5a63" stroke-width=".9"/>`).join('')).join('')}<defs>${lg('phn', '#ffcadb', '#ff9fbd')}</defs>`,
+            'desk:computer': () => `<g ${S}><rect x="10" y="8" width="52" height="37" rx="5" fill="${F('cmp')}" ${O}/><path d="M6 47H66L62 57A4 4 0 0 1 58.6 59H13.4A4 4 0 0 1 10 57Z" fill="#fff4f8" ${O}/></g><rect x="15" y="13" width="42" height="27" rx="2.5" fill="#d6ecff" ${O2}/>${heart(20, 18, .7, '#ffb7cc', '#ff7fa3', u + 'cph')}${star(38, 18, .72, u + 'cps')}<path d="M20 35H50" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                <path d="M15 51H57M17 54.6H29M43 54.6H55" stroke="#e8bccb" stroke-width="1.8" stroke-linecap="round"/><rect x="31" y="52.8" width="10" height="4" rx="1.6" fill="#ffd3e0" stroke="#7b5a63" stroke-width=".9"/><defs>${lg('cmp', '#ffcadb', '#ff9fbd')}</defs>`,
+            'desk:app': () => `<g ${S}><rect x="13" y="8" width="46" height="50" rx="6" fill="${F('app')}" ${O}/></g><circle cx="36" cy="31" r="16" fill="#fff" ${O2}/><circle cx="36" cy="31" r="12.6" fill="${F('apd')}"/><circle cx="36" cy="31" r="4.6" fill="#fffaf2" ${O2}/><path d="M27 25Q30 20.6 35 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><rect x="21" y="51" width="30" height="3.6" rx="1.8" fill="#fff" opacity=".85"/><defs>${lg('app', '#d9ccf8', '#b59cee')}${lg('apd', '#ffd3e2', '#a9d6f7', 1, 1)}</defs>`,
             /* 🪑 책상소품 코너 */
             'desk:drawer': () => `<g ${S}><rect x="12" y="11" width="48" height="45" rx="4" fill="${F('drw')}" ${O}/><rect x="15" y="55" width="6" height="5" rx="1.5" fill="#e7b84a" ${O2}/><rect x="51" y="55" width="6" height="5" rx="1.5" fill="#e7b84a" ${O2}/><rect x="9" y="6" width="54" height="7" rx="3" fill="#ffc4d6" ${O}/></g>
                 ${[16, 29, 42].map((y, i) => `<rect x="16" y="${y}" width="40" height="11" rx="2.5" fill="${['#fff8de', '#ffeaf1', '#eaf4ff'][i]}" ${O2}/><circle cx="36" cy="${y + 5.5}" r="2.3" fill="#ff9fbd" stroke="#7b5a63" stroke-width="1.1"/>`).join('')}

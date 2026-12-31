@@ -10,14 +10,14 @@
         const DOOR_W = 1672, DOOR_H = 941;
         const SHOP_SIGN = { cx: 835, cy: 431, w: 393, h: 148 };                   // 문 알림판 안쪽 (그림 px · 10-28 새 그림)
         /* 🏪 코너 그림 · 간판 · 아이콘 자리 = 서버 상품 '샵' (상품공방 🏪 샵 배치 · 도련 11-04 : 코너가 늘거나 종류가 늘어도 코드를 고치지 않게)
-           P.구역 = stk(입구 · 스티커) · tool · gd · desk · P.간판 = [가운데 x, y, 폭, 높이] · P.자리 = { 열쇠: [x, y] } · P.길 = { 구역: [x, y, l|r] } (입구의 다른 구역 가는 팻말) · 모두 그림 px
+           P.구역 = stk(입구 · 스티커) · tool · gd · 📦 소품 큰 묶음 (js/deskdef.js DESK_GRP : store 수납용품 · elec 전자기기 · deco 장식품 · acc 악세사리 · base 벽지 · 책상 · 도련 12-31 책상소품을 카테고리대로) · P.간판 = [가운데 x, y, 폭, 높이] · P.자리 = { 열쇠: [x, y] } · P.길 = { 구역: [x, y, l|r] } (입구의 다른 구역 가는 팻말) · 모두 그림 px
            구역 하나라도 없거나 모자라면 = 가게를 열지 않아요 (빈 값을 짐작하지 않아요 · 기본상품점 창으로) */
-        const SHOP_CN = ['stk', 'tool', 'gd', 'desk', 'elec'];
-        const SHOP_OPT = ['elec'];                                                // 🔌 전자기기 (도련 12-19) = 있으면 열리는 구역 (그림이 없으면 팻말만 없고 · 전자기기는 🪑 책상소품 코너에 그대로)
+        const SHOP_DK = DESK_GRP.map(g => g[0]), shopDk = c => SHOP_DK.includes(c), SHOP_CN = ['stk', 'tool', 'gd'].concat(SHOP_DK);
+        const SHOP_OPT = SHOP_DK;                                                 // 📦 소품 묶음 = 그림이 있으면 열리는 구역 (없으면 팻말만 없어요)
         const shopHas = c => !!(shopData() || {})[c];
-        const shopCnOn = c => !((c === 'desk' || c === 'elec') && UI.phone()) && shopHas(c);                      // 📱 폰 = 책상이 없어서 🪑 책상소품 팻말만 숨겨요 (도련 11-12 · 지우지 않아요 : 나중에 폰 책상 모드가 생기면 이 줄만)
+        const shopCnOn = c => !(shopDk(c) && UI.phone()) && shopHas(c);                      // 📱 폰 = 책상이 없어서 📦 소품 묶음 팻말만 숨겨요 (도련 11-12 · 지우지 않아요 : 나중에 폰 책상 모드가 생기면 이 줄만)
         const SHOP_STK = [['seal', '씰스티커'], ['piece', '조각스티커'], ['paper', '모조지스티커'], ['tape', '마스킹테이프'], ['tk', '떡메모지'], ['memo', '메모지'], ['leaf', '속지']];   // 🏷️ 입구 = 스티커 종류 (앱이 아는 종류 · 🌈 배경지는 가게에 안 나와요)
-        const SHOP_WAY_IC = {};                                                   // 🪧 팻말 아이콘 = basket.js stkArt('tool' · 'gd' · 'desk') 손그림 (도련 11-07 · 이모지 대신)
+        const SHOP_WAY_IC = {};                                                   // 🪧 팻말 아이콘 = basket.js stkArt(구역) 손그림 (도련 11-07 · 이모지 대신)
         let SHOP_D = null;
         function shopData() {
             if (SHOP_D) return SHOP_D;
@@ -30,12 +30,12 @@
             return (SHOP_D = D);
         }
         /* 📱 폰 가게 (도련 11-10 · 세로 그림 941 × 1672) : 입구 문 → 스티커 코너(입구) · 다이어리 · 문구 · 책상소품 · 코너 이름 · 칸 · 팻말은 서버(상품공방 샵) 그대로
-           그림 · 간판 자리만 폰 것 (상품공방 '샵' 상품 · 화면 = 📱 폰 · 구역마다 하나 · 넷이 다 있어야 열려요 · 모자라면 예전 기본상품점 창) · 이름표는 그림 자리 대신 아래 상자에 줄 바꿈 (폰은 좁아서 15칸이 겹쳐요) · 산 것은 🛍️ 봉투 없이 바로 서랍 (폰은 책상이 없어요 · shopBagOn) */
+           그림 · 간판 자리만 폰 것 (상품공방 '샵' 상품 · 화면 = 📱 폰 · 구역마다 하나 · 스티커 · 다이어리 · 문구가 있어야 열려요 · 모자라면 예전 기본상품점 창) · 이름표는 그림 자리 대신 아래 상자에 줄 바꿈 (폰은 좁아서 15칸이 겹쳐요) · 산 것은 🛍️ 봉투 없이 바로 서랍 (폰은 책상이 없어요 · shopBagOn) */
         const SHOP_PH = { W: 941, H: 1672,                // 📱 문만 앱 그림 (💻 문처럼 · 코너 그림 · 간판은 상품공방 샵 '화면 = 폰' · 1048 도련)
             door: { img: 'img/shop-door-m.webp?v=3d9179e9d5', sign: [472, 750, 320, 140], go: [472, 970] } };
         const shopC = c => { const A = shopData() || {}, D = A[c || 'stk']; if (!D || !SC.ph) return D; const P = (A[' ph'] || {})[c || 'stk']; return P ? Object.assign({}, D, { img: P.img, W: P.W, H: P.H, sign: P.sign }) : D; };   // 📱 이름 · 칸 · 팻말 = 💻 것 · 그림 · 간판 = 폰 것
         /* 🖼 구역 그림 미리 받기 (도련 11-04 : 처음 걸어갈 때 그림이 늦게 떠서 이름만 먼저 바뀌었어요) : 가게에 들어갈 때 모두 받아 두고 · 옮길 땐 그 그림이 준비된 뒤에 바꿔요 */
-        const shopPicAll = () => { if (shopData()) SHOP_CN.filter(shopHas).forEach(c => picReady(shopC(c).img)); };   // 🖼 js/util.js picReady (그림 준비 공용)
+        const shopPicAll = () => { if (shopData()) SHOP_CN.filter(c => c === 'stk' || shopCnOn(c)).forEach(c => picReady(shopC(c).img)); };   // 🖼 js/util.js picReady (그림 준비 공용)
         const HOME_SIGN = { cx: 836, cy: 490, w: 420, h: 200 };                   // 🚪 내 방 문 타원 판 안쪽 (img/room-door.webp px · 도련 10-30)
         const SC = { on: false, busy: false, corner: '', spots: [], ph: false, bag: false };
 
@@ -52,16 +52,15 @@
             addEventListener('resize', () => { if (!SC.on) return; if (SC.ph !== UI.tall()) { shopSceneClose(true); return; } shopFit(); });   // 폰 ↔ 넓은 화면이 바뀌면 가게를 닫아요
             return el;
         }
-        /* 🔵 가게 아이콘 테두리 색 (도련 12-04 · css .shop-spot) : 🪑 책상소품 = 묶음 색 (벽 꾸미기 분홍 · 가구 보라 · 정리 민트 · 기계 파랑 · 꾸밈 주황 · 모르는 새 종류 = 분홍) · 다른 구역 = 구역 색 */
-        const SPOT_GRP = [['#f27fa5', '벽지 집게사진 전구줄 벽선반 게시판 시계'], ['#a585e6', '책상 서랍장 받침대 스탠드 조명 책꽂이'], ['#47b99e', '바구니 소품바구니 펜꽂이 연필꽂이 마테정리함'], ['#5c9be6', '라벨기 디카 프린터 컴퓨터 앱'], ['#f2a04e', '인형 장패드 달력']];
-        const SPOT_CN = { tool: '#a585e6', gd: '#47b99e' };
-        const shopSpotCol = n => (SC.corner === 'desk' || SC.corner === 'elec') ? ((SPOT_GRP.find(([, L]) => L.split(' ').includes(n)) || ['#f27fa5'])[0]) : (SPOT_CN[SC.corner] || '#f27fa5');
+        /* 🔵 가게 아이콘 테두리 색 (도련 12-04 · css .shop-spot) = 구역마다 하나 (소품도 묶음마다 코너라서 · 도련 12-31) */
+        const SPOT_CN = { tool: '#a585e6', gd: '#47b99e', store: '#47b99e', elec: '#5c9be6', deco: '#f2a04e', acc: '#f27fa5', base: '#a585e6' };
+        const shopSpotCol = () => SPOT_CN[SC.corner] || '#f27fa5';
         function shopSpotsPaint() {
             const el = document.getElementById('shopScene'), box = el && el.querySelector('.shop-spots'); if (!box) return;
             const C = SC.corner ? shopC(SC.corner) : null, M = shopC('');
             if (C) {                                                                // 🏪 코너 = 칸마다 아이콘 (표에 없는 칸 = 아래 줄에 차례로)
-                const el = k => !!(DESK_KINDS[k] || {}).elec, dk = SC.corner === 'elec' || SC.corner === 'desk';   // 🔌 전자기기 코너 = 책상소품 중 전자기기만 · 🪑 책상소품 = 전자기기 빼고 (전자기기 코너가 있을 때)
-                const cats = (window.shCatList ? shCatList(dk ? 'desk' : SC.corner) || [] : []).filter(([c]) => SC.corner === 'elec' ? el(c) : !(SC.corner === 'desk' && el(c) && shopCnOn('elec'))); let free = 0;
+                const dk = shopDk(SC.corner);                                        // 📦 소품 코너 = 그 묶음 종류만 (js/deskdef.js dkGrpOf)
+                const cats = (window.shCatList ? shCatList(dk ? 'desk' : SC.corner) || [] : []).filter(([c]) => !dk || dkGrpOf(c) === SC.corner); let free = 0;
                 SC.spots = cats.map(([c, n, ic]) => { let p = C.at[c]; if (!p) { console.warn('🏪 구역 아이콘 자리가 없어요 (상품공방 샵 배치) :', SC.corner, c); p = [300 + (free++ % 6) * 215, 820]; } return [c, n, p[0], p[1], ic]; });
             } else {
                 let free = 0; const at = k => { const p = M.at[k]; if (Array.isArray(p)) return p; console.warn('🏪 입구 자리가 없어요 (상품공방 샵 배치) :', k); return [300 + (free++ % 6) * 215, 820]; };
@@ -70,7 +69,7 @@
             }
             box.innerHTML = SC.spots.map(([k, n, , , ic, d]) => d
                 ? `<button type="button" class="shop-spot shop-way ${d}" data-k="${k}" onclick="shopSpot('${k}')"><span class="sw-board">${d === 'l' ? '<i class="sw-ar">◀</i>' : ''}<i class="shop-ic">${ic}</i><b>${n}</b>${d === 'r' ? '<i class="sw-ar">▶</i>' : ''}</span><i class="sw-pole"></i></button>`   // 🪧 코너 팻말
-                : `<button type="button" class="shop-spot" data-k="${k}" style="--sg:${shopSpotCol(n)}" onclick="shopSpot('${k}')"><i class="shop-ic">${ic}</i><b>${n}</b></button>`).join('');
+                : `<button type="button" class="shop-spot" data-k="${k}" style="--sg:${shopSpotCol()}" onclick="shopSpot('${k}')"><i class="shop-ic">${ic}</i><b>${n}</b></button>`).join('');
             const room = el.querySelector('.shop-room'), src = (C || M).img; if (room.getAttribute('src') !== src) room.setAttribute('src', src);
             el.classList.toggle('corner', !!C); el.querySelector('.shop-cs b').textContent = (C || M).n;   // 🪧 간판 = 코너 이름
         }
@@ -180,8 +179,8 @@
         }
         function shopSpot(k) {
             if (SC.busy || !window.shOpenKind) return;
-            if (SC.corner) { shOpenKind(SC.corner === 'elec' ? 'desk' : SC.corner, k); return; }   // 🔌 전자기기 = 책상소품 상품 창                  // 코너 안 = 그 칸만 보이는 창
-            if (k !== 'stk' && shopC(k)) { shopCorner(k); return; }                      // 📔 ✂️ 🪑 = 그 코너로
+            if (SC.corner) { shOpenKind(shopDk(SC.corner) ? 'desk' : SC.corner, k); return; }   // 📦 소품 묶음 = 책상소품 상품 창                  // 코너 안 = 그 칸만 보이는 창
+            if (k !== 'stk' && shopC(k)) { shopCorner(k); return; }                      // 📔 ✂️ 📦 = 그 코너로
             const [kk, c] = k.split(':'); shOpenKind(kk, c);
         }
         const shopSceneOn = () => SC.on;
