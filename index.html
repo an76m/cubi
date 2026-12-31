@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101033303">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101033603">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101033303', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101033603', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -817,7 +817,7 @@
     <script src="js/dykey.js?v=f0a3e44953"></script>   <!-- 🔑 키링 -->
     <script src="js/dyband.js?v=12264aa2cc"></script>   <!-- 🎗️ 고무줄 물리 -->
     <script src="js/dyacc.js?v=f8870c93f9"></script>   <!-- 🎀 악세사리 : 밴드 두르기 · 뱃지 · 와펜 달기 · 종류별 서랍 -->
-    <script src="js/acctry.js?v=fd0c57dab7"></script>   <!-- 🏪 악세사리 적용해보기 -->
+    <script src="js/acctry.js?v=317ef0d935"></script>   <!-- 🏪 악세사리 적용해보기 -->
     <script src="js/binderroom.js?v=94b9dc5943"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=ab0f548655"></script>
     <script src="js/doll-art.js?v=edc71ffda2"></script>

@@ -88,9 +88,9 @@
             }
             S.to = [p[0] + off[0], p[1] + off[1]]; krWake(s);
         }, () => {
-            A.held = false; if (S.hung) { if (far) krLet(s); else krTap(s); return; }
-            if (far && meet()) { S.hung = true; S.edge = 0; S.to = A.H.slice(); A.on = true; glow(false); tip(TIP.keyring[1]); if (window.buzz) buzz(16); }   // 끈이 거는 자리로 스르륵 → 모서리 뒤로 넘어가며 이어져요
-            else S.to = null; glowAt(s); krWake(s);
+            A.held = false; glow(false); if (S.hung)   /* ⭕ 동그라미 = 키링을 잡고 있는 동안만 (도련 2027-01-01) */ { if (far) krLet(s); else krTap(s); return; }
+            if (far && meet()) { S.hung = true; S.edge = 0; S.to = A.H.slice(); A.on = true; tip(TIP.keyring[1]); if (window.buzz) buzz(16); }   // 끈이 거는 자리로 스르륵 → 모서리 뒤로 넘어가며 이어져요
+            else { S.to = null; tip(TIP.keyring[0]); } glowAt(s); krWake(s);
         });
     }
     function band() {                                                              // 🎗️ 진짜 고무줄 (js/dyband.js)
