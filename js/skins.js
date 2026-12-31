@@ -2142,7 +2142,6 @@
         /* 다이어리를 열 때 갈 날 : 켜져 있으면 마지막으로 꾸민 날 (목록을 아직 못 받았거나 하나도 없으면 null = 그대로) */
         function dyOpenDate() {
             if (dkType()) { const f = dkFilled(dkNow()); return dkAt(f.length ? f[f.length - 1] : 1); }   // 📕 유한 : 마지막으로 꾸민 장
-            if (window.dyyOnOpen) dyyOnOpen();                                 // 📔 새해인데 올해 다이어리가 없으면 알려요 (js/dyyear.js)
             const yc = d => window.dyyClamp ? dyyClamp(d) : d;                 // 📔 펼친 해 안의 날 (js/dyyear.js dyyClamp)
             const keep = () => window.dyyClamp ? yc(isSpot(currentDate) ? new Date() : new Date(currentDate)) : null;   // 그대로 (펼친 해 밖이면 그 해 안으로)
             if (!dfOn()) return keep();

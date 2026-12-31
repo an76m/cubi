@@ -12,7 +12,7 @@
    - 📓 날짜형노트 = 완제품 (샵에서 받으면 바로 권) · 🗂️ 날짜형바인더 = 조립품 (샵 = 해가 적힌 표지 + 날짜 내지 재료 → 🧩 조립하면 권 · 내지는 표지의 해를 따라가요 · 도련 11-07)
    - 처음 온 다꾸러는 그 해 '처음받기' 디자인을 한 권씩 받아요 (상품 속성 · 한 번만 · 다 버려도 다시 주지 않아요 → 샵에서 받아요)
    - 해가 바뀌면 새 다이어리는 🏪 기본상품점 → 📔 다이어리 → 날짜형에서 받아요 (공짜여도 받으러 가는 습관 · 도련)
-       · 받은 해의 12월 31일 다음으로 넘기거나 · 새해에 다이어리를 펼치면 "○○ 기본 다이어리를 받아 주세요" · 더 안 넘어가요
+       · 12월 31일 다음으로 넘기면 "페이지의 끝이에요" 만 · 새해 다이어리를 받으라는 안내는 없어요 (도련 2027-01-01)
    - 📔 다이어리 보관소 (다이어리 창) : 받은 권이 쌓여요 · 톡 = 그 권을 펼쳐요 (그 색으로) · 🗑 = 버리기 (js/bin.js · 마지막 한 권도 · 🔢 번호 확인 → 바로 영구 삭제 · 도련 11-29)
        · 다이어리가 한 권도 없으면 펼치지 못하고 "🏪 기본상품점에서 받아 주세요"
    - 펼친 권의 색 = 다이어리에만 (표지 · 테두리 · 강조 · 속지 · dyyColorPaint · 앱 화면은 늘 기본 색 · 도련 11-05)
@@ -36,7 +36,6 @@
             const ord = b => DY_DESIGNS.indexOf(dyyDesign(b));
             return dyyIds().map(dyyOf).sort((a, b) => a.y - b.y || dyyIsNote(a) - dyyIsNote(b) || ord(a) - ord(b) || a.n - b.n);
         }
-        const dyyHas = y => dyyBooks().some(b => b.y === +y);
         function dyyBook() {                                                   // 지금 펼친 권 (없으면 마지막 권 · 한 권도 없으면 null)
             const L = dyyBooks(), o = dyyOf(prefGet(DYY_OPEN, DYY_OPEN_L));
             if (o && L.some(b => b.id === o.id)) return o;
@@ -275,42 +274,22 @@
             if (y === dyyYear()) return true;
             const b = dyyPick(y);
             if (b) { dyyOpenSet(b.id); return true; }
-            dyyNeed(y);
+            showMsg(`📔 ${y}년 페이지는 이 다이어리에 없어요.`);
             return false;
         }
 
-        /* 다이어리 끝에서 더 넘기려고 할 때 (js/skins.js dkEnd) */
+        /* 다이어리 끝에서 더 넘기려고 할 때 (js/skins.js dkEnd) = 끝이라고만 알려요 (도련 2027-01-01 '새해 다이어리를 받게끔 유도하지 말고 간단하게' · 다음 해 권이 있어도 같아요) */
         let dyyMsgAt = 0;
         async function dyyEnd(dir) {
             if (!dyyBasic() || !dyyBook() || performance.now() - dyyMsgAt < 2500) return;
-            const y = dyyYear(), to = y + (dir > 0 ? 1 : -1);
             if (isSpot(currentDate)) return;                                  // 📕 표지 · 장
             const edge = dir > 0 ? currentDate.getMonth() === 11 && currentDate.getDate() === 31 : currentDate.getMonth() === 0 && currentDate.getDate() === 1;
             if (!edge) return;                                                 // 🗂 꾸민 페이지만 보기에서 꾸민 날이 더 없을 때는 그대로
             dyyMsgAt = performance.now();
-            const b = dyyPick(to);
-            if (b) {
-                if (await showAsk(`📔 ${y} 다이어리의 ${dir > 0 ? '마지막 날' : '첫날'}이에요.<br>${dyyTitle(b)} 다이어리를 펼칠까요?`, `📔 ${to} 펼치기`, '그대로 있기')) {
-                    dyyOpenSet(b.id);
-                    goToDate(dir > 0 ? new Date(to, 0, 1) : new Date(to, 11, 31));
-                }
-            } else if (dir > 0) await dyyNeed(to);
-            else await showMsg(`📔 ${y} 다이어리의 첫날이에요.`);
+            await showMsg(dir > 0 ? '📔 페이지의 끝이에요.' : '📔 첫 페이지예요.');
             dyyMsgAt = performance.now();
         }
-        /* 그 해 다이어리가 없어요 → 올해면 🏪 기본상품점으로 · 아직 안 온 해면 기다려요 */
-        async function dyyNeed(y) {
-            if (y > dyyThis()) { await showMsg(`📔 ${y} 기본 다이어리는<br><b>${y}년 1월 1일</b>부터 🏪 기본상품점에서 받을 수 있어요.`); return; }
-            if (y < dyyThis()) { await showMsg(`📔 ${y} 기본 다이어리가 없어요.`); return; }
-            if (await showAsk(`🎉 ${y}년이 되었어요!<br><b>${y} 기본 다이어리</b>를 받아 주세요.<br><small>🏪 기본상품점 → 📔 다이어리에서 받아요</small>`, '🏪 받으러 가기', '나중에')) dyyShop();
-        }
         function dyyShop() { if (typeof openShelf === 'function') { const b = dyyBook(); if (window.SH_SET_CAT) SH_SET_CAT('tool', b && dyyIsNote(b) ? 'dyn' : 'dyb'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); } }
-        /* 새해에 다이어리를 펼치면 (js/skins.js dyOpenDate) : 올해 다이어리가 없으면 한 번 알려요 */
-        function dyyOnOpen() {
-            if (!dyyBasic() || !dyyBook() || dyyHas(dyyThis()) || dyyYear() > dyyThis()) return;
-            setTimeout(() => { if (performance.now() - dyyMsgAt < 2500) return; dyyMsgAt = performance.now(); dyyNeed(dyyThis()).then(() => { dyyMsgAt = performance.now(); }); }, 900);
-        }
-
         /* 🏪 기본상품점 → 📔 다이어리 코너 → 날짜형 바인더 · 날짜형 노트 (js/basket.js) : 올해 디자인마다 · 같은 것도 또 받아요 (받을 때마다 새 다이어리 한 권) */
         function dyyShopList() {
             const y = dyyThis();
@@ -485,8 +464,8 @@
         window.dyyFilterSet = dyyFilterSet;
         const dyyOnId = () => dyyBookId();                                     // 보관소에서 지금 펼친 권 표시 (js/skins.js dyRender)
 
-        window.dyyBooks = dyyBooks; window.dyyBookId = dyyBookId; window.dyyHas = dyyHas; window.dyyYear = dyyYear; window.dyyIn = dyyIn; window.dyyClamp = dyyClamp; window.dyySync = dyySync; window.dyySelect = dyySelect;
-        window.dyyGuard = dyyGuard; window.dyyEnd = dyyEnd; window.dyyOnOpen = dyyOnOpen; window.dyyShopList = dyyShopList; window.dyyCells = dyyCells; window.dyyShop = dyyShop; window.dyyOnId = dyyOnId; window.dyyPaint = dyyPaint;
+        window.dyyBooks = dyyBooks; window.dyyBookId = dyyBookId; window.dyyYear = dyyYear; window.dyyIn = dyyIn; window.dyyClamp = dyyClamp; window.dyySync = dyySync; window.dyySelect = dyySelect;
+        window.dyyGuard = dyyGuard; window.dyyEnd = dyyEnd; window.dyyShopList = dyyShopList; window.dyyCells = dyyCells; window.dyyShop = dyyShop; window.dyyOnId = dyyOnId; window.dyyPaint = dyyPaint;
         window.dyyNone = dyyNone; window.dyyDiscard = dyyDiscard; window.dyyColor = dyyColor; window.dyyColorPaint = dyyColorPaint; window.dyyLeafNow = () => { const b = dyyBasic() && dyyBook(), L = b && dyyLine(b.id), r = L && Array.isArray(L.rf) && L.rf[0], d = b && DY_DESIGNS.find(x => x.id === dyyColor(b.c)); return r && r.lf ? r.lf : d ? d.lf : ''; };   /* 🗂️ 끼운 날짜 내지 */   // 📔 날짜형 = 모든 날 같은 내지 (상품 '내지') window.dyyIsNote = dyyIsNote;
         window.dyyDesign = dyyDesign; window.dyyTitle = dyyTitle;
         if (window.prodHook) prodHook(() => { dyoAll(); if (typeof isCoverOpen !== 'undefined' && isCoverOpen) dyyColorPaint(); });   // 📦 내 실물이 바뀌면 = 내가 만든 디자인도 다시 · 펼친 권 색 (js/mine.js)
