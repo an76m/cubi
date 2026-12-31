@@ -68,6 +68,7 @@
             const k = b && dyyBasic() ? DY_COL[dyyColor(b.c)] : C ? { cover: C.표지색, page: C.속지색, border: C.테두리색, accent: C.강조색 } : null, r = document.documentElement.style;
             [['--dy-cover', 'cover'], ['--dy-page', 'page'], ['--dy-border', 'border'], ['--dy-accent', 'accent']].forEach(([v, n]) => k ? r.setProperty(v, k[n]) : r.removeProperty(v));
             const pid = b && dyyBasic() ? dyyColor(b.c) : t ? (t.pid || t.id) : '';   // 📁 펼친 권의 표지 · 링 = 그 상품 폴더의 파일 (도련 11-18)
+            window.dyCvtNow = (window.dyCvt && dyCvt(pid)) || '하드커버';         // 📓 노트 표지 종류 → 넘기는 느낌 (js/covflip.js)
             r.setProperty('--dy-face', window.dyFaceCss ? dyFaceCss(pid) : 'none'); r.setProperty('--dy-face1', window.dyFaceCss ? dyFaceCss(pid, 'px') : 'none');   // 📖 펼친 둘레 = 양쪽에 한 장씩 (css/anime.css .dy-cov)
             if (window.ckPaint) ckPaint();                                     // 🧥 씌운 커버 (js/dycase.js)
             dyStrapPaint();                                                   // 🔘 스트랩 바인더
@@ -317,7 +318,7 @@
             const hex = v => (String(v || '').match(/#[0-9a-f]{6}/i) || [''])[0];
             const book = L => {
                 const ring6 = L.b === 'ring', c1 = hex(L.cover) || L.border;   // 🗂️ 링 바인더 = 🧩 바인더 조립 책상과 같은 묶음 · 색 (BOOK_RINGS · 도련 11-27) · 📓 노트 = 진짜 다이어리 묶음 그림 (dyParts)
-                return (window.ckDress || (v => v))({ id: 'try', spread: true, strap: !!L.strap, cls: 'bk-dy', frame: L.b, empty: !L.P.length,   // 📖 책상과 같은 틀 (js/book.js bookEdge)   // 🔘 스트랩 = 펼쳐보기도 끈을 풀어야 열려요 (js/book.js · 이 창에서만)
+                return (window.ckDress || (v => v))({ id: 'try', spread: true, strap: !!L.strap, cvt: ring6 ? '' : (window.dyCvt && dyCvt(L.pid)) || '하드커버', cls: 'bk-dy', frame: L.b, empty: !L.P.length,   // 📖 책상과 같은 틀 (js/book.js bookEdge)   // 🔘 스트랩 = 펼쳐보기도 끈을 풀어야 열려요 (js/book.js · 이 창에서만)
                     mm: MK.mmOf(L.mm), colors: ring6 ? [c1, `color-mix(in srgb, ${c1} 72%, #5a3a46)`] : [c1, L.border], face: window.dyFaceCss ? dyFaceCss(L.pid, 'px') : 'none',
                     pages: Math.max(1, L.P.length), page: L.P.length ? pageOf(L.P, L.page) : () => '<div class="bnd-pg end"></div>', blank: () => '<div class="bnd-pg end"></div>',
                     title: () => htmlEsc(L.nm) + (/커버$/.test(L.nm) ? '' : ` <small>· ${ring6 ? '커버' : '표지'}</small>`), cover: () => `<div class="bk-cover bd${L.yr ? MK.yearCls(L.yv) : ''}">${L.yr || ''}<span class="bk-cvlb">${htmlEsc(L.l1 || L.nm)}</span><small>${htmlEsc(L.l2 || L.n)}</small>${L.strap ? '<i class="bk-strap" aria-hidden="true"></i>' : ''}</div>`,   /* 🔘 스트랩 (도련 11-28) */   /* 🏷 썸네일 정보 = 두 줄 (도련 11-28 '어떤 상품인지 알 수 있게 · 기준 통일') : 아이콘 (해) 종류·이름 / 규격 · 펼침면 수 · 묶음 */

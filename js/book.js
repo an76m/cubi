@@ -112,6 +112,7 @@ function bookTurner(o) {
         const from = ctx.d || 0, dist = Math.abs(to - from), t0 = performance.now();
         const ms = window.calmMotion && calmMotion() ? 120 : (120 + 480 * dist / Math.max(1, ctx.w));
         T.anim = ctx;
+        if (ctx.fly && ctx.fly(to, () => { if (T.anim !== ctx) return; T.anim = null; ctx.done(ok); if (after) after(); })) return;   // 📓 노트 표지 = 재질대로 떨어져요 (js/covflip.js)
         const step = now => {
             if (T.anim !== ctx) return;
             const p = Math.min(1, (now - t0) / ms), k = rev ? Math.pow(p, 3) : 1 - Math.pow(1 - p, 3);
@@ -301,6 +302,14 @@ function bookOpen(host, spec) {
         const W = Math.max(80, r.w), bk = stage.querySelector('.bk-book'), bx = bk ? bk.getBoundingClientRect().left - stage.getBoundingClientRect().left : 0, hid = Math.max(0, r.x - bx);
         const kb = bk && bk.getBoundingClientRect(), kt = kb ? Math.max(0, r.y - (kb.top - stage.getBoundingClientRect().top)) : 0, kd = kb ? Math.max(0, kb.height - kt - r.h) : 0, kv = cover && cu.firstElementChild, kr = kv ? Math.ceil(parseFloat(getComputedStyle(kv).borderTopLeftRadius) || 0) + 2 : 0, kf = Math.ceil(parseFloat(getComputedStyle(fl).borderTopLeftRadius) || 0) + 2;   // ◜ 표지 왼쪽 둥근 모서리 = 아래 깔린 책도 같이 둥글게 (네모난 끝이 안 보이게) · 오른쪽 밖 = 풀린 끈 자리
         /* 🔗 덮인 모습에 고리가 안 보이는 바인더 (📒 스티커바인더 · 🗂️ 커버가 등을 감싼 바인더) : 넘기기 전부터 링이 표지 위에 보이지 않게 (도련 2027-01-01) · a = 넘어가는 표지 왼쪽 끝이 여기까지 오면 링이 다 가려져요 */
+        /* 📓 노트 표지 = 재질대로 (js/covflip.js · 도련 2027-01-01) : 표지는 통째로 · 휘어서 넘어가고 → 넘긴 만큼 책이 가운데로 */
+        let fx = null; if (cover && spec.cvt && window.coverFlip && !(window.calmMotion && calmMotion())) {
+            const sr = stage.getBoundingClientRect(), br = bk.getBoundingClientRect(); let bn = bk; if (!t) { bn = document.createElement('div'); bn.style.cssText = `background:color-mix(in srgb, var(--c1) 72%, #fff);border-radius:${kr}px 0 0 ${kr}px;display:block`; stage.appendChild(bn); }
+            cu.style.visibility = 'hidden'; fl.remove(); sh.remove();
+            fx = coverFlip({ kind: spec.cvt, host: stage, z: 8, x: r.x, y: r.y, w: r.w, h: r.h, pw: r.w, fold: Math.round(r.w * (spec.frame === 'thin' ? COVER_FOLD.thin : .09)), front: cu, fx: r.x, fy: r.y, fw: r.w, fh: r.h, back: bn, bx: t ? br.left - sr.left : r.x - r.w, by: t ? br.top - sr.top : r.y, bw: t ? br.width : r.w, bh: t ? br.height : r.h, edge: spec.colors[1], r: Math.round(r.w * .03),
+                on: p => { if (!t) return; bk.style.clipPath = `inset(-90px -400px -90px ${hid}px)`; stage.style.translate = `${(-hid / 2 * (1 - p)).toFixed(1)}px 0`; } });
+            fx.box.querySelectorAll('.b .bk-cur').forEach(n => n.remove()); if (!t) bn.remove(); if (back) fx.at(1);
+        }
         const late = (() => { if (!cover || spec.cvSpine || !bk) return null; const L = [...bk.querySelectorAll(':scope > .bk-spine, .dy-rings, .dy-frame[data-dy="ring"] .dy-gap')]; if (!L.length) return null; return { L, a: t ? r.x : Math.max(r.x, L[0].getBoundingClientRect().left - stage.getBoundingClientRect().left) }; })();
         const draw = d => { const g = bookCurlAt(W, d, cdir, 0), x = cdir > 0 ? g.fx - gap * d / W : g.fx;   // 펼친 두 쪽 사이 링 자리만큼 더 가요
             cu.style.clipPath = g.clip; fl.style.display = sh.style.display = g.show ? 'block' : 'none';
@@ -311,9 +320,10 @@ function bookOpen(host, spec) {
                 stage.style.translate = `${(-hid / 2 * (1 - d / W)).toFixed(1)}px 0`;
             } };
         const ctx = { w: W, d: 0, k: cover && t ? BOOK_COVER_K : 1, rev: back, after,   // 💻 표지는 책도 같이 움직여서 손길을 1.5배 (다이어리와 같아요) · 덮기 = 천천히 시작해 빨라져요
-            set(px) { this.d = px; draw(back ? W - px : px); },                 // 덮기 = 다 넘긴 데서 되감아요
-            done(ok) { B.busy = null; if (!B.alive || !B.root) return; B.root.classList.remove('cvturn'); if (ok) after(); else if (cover) B.open = back; render(); } };   // 넘기는 동안 닫았어요 = 그대로 끝   // 그만뒀어요 = 처음 모습 그대로
-        B.busy = ctx; ctx.set(0);
+            set(px) { this.d = px; if (fx) { fx.set((back ? W - px : px) / W); return; } draw(back ? W - px : px); },                 // 덮기 = 다 넘긴 데서 되감아요
+            fly: fx && ((to, end) => { fx.fly(back ? !to : !!to, end); return true; }),
+            done(ok) { B.busy = null; if (fx) fx.kill(); if (!B.alive || !B.root) return; B.root.classList.remove('cvturn'); if (ok) after(); else if (cover) B.open = back; render(); } };   // 넘기는 동안 닫았어요 = 그대로 끝   // 그만뒀어요 = 처음 모습 그대로
+        B.busy = ctx; if (!fx) ctx.set(0);
         return ctx;
     }
     const coverSpine = () => bookCvSpine(spec);

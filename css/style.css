@@ -3260,6 +3260,15 @@ html.desk-on .inner-page.dk-cover .page-header { visibility: hidden; }
 .cv-back .page-header { visibility: hidden; }
 .cv-back-in::before { content: ''; position: absolute; left: -100%; top: 48px; width: 100%; bottom: 0; border-radius: 3cqw 0 0 3cqw; background: linear-gradient(90deg, rgba(0,0,0,.06), rgba(255,255,255,.2) 40%, rgba(0,0,0,.08)), var(--border-color); }
 .cv-shade { position: absolute; left: 0; right: 0; top: 48px; bottom: 0; z-index: 9; pointer-events: none; background: #4a2036; border-radius: 1.4cqw 3cqw 3cqw 1.4cqw; opacity: 0; }
+/* 📓 노트 표지 = 재질대로 넘어가요 (js/covflip.js) */
+.cvf { position: absolute; width: 0; perspective: 2600px; perspective-origin: 0 50%; pointer-events: none; }
+.cvf-s { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; will-change: transform; }
+.cvf-s.b { transform-origin: 100% 50%; }
+.cvf-in { position: absolute !important; animation: none !important; transition: none !important; filter: none !important; }
+.cvf .page-header, .cvf .drag-hint, .cvf .bk-hint, .cvf .under-shadow { visibility: hidden !important; }
+.cvf-d, .cvf-l { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, #5e2c3a, #5e2c3a00); z-index: 99; will-change: opacity; } .cvf-d.r { background: linear-gradient(270deg, #5e2c3a, #5e2c3a00); } .cvf-d.all { background: #5e2c3a; } .cvf-l { background: linear-gradient(90deg, #fff, #fff0); } .cvf-l.r { background: linear-gradient(270deg, #fff, #fff0); } .cvf-l.all { background: #fff; }
+.cvf-s.e { border-radius: 2px; visibility: hidden; }
+.cvf-sh { position: absolute; left: 0; top: 0; width: 100px; height: 100%; transform-origin: 0 50%; background: #7a3a50; filter: blur(9px); opacity: 0; }
 #diaryBook.dk-cv, #diaryBook.dy-one.dy-r.dk-cv { clip-path: none; }
 .cover-page.cv-book, .cover-page.cv-can, .dk-fold-f { overflow: visible; }
 .cover-page.cv-plain .drag-hint { visibility: hidden; }   /* 📕 표꾸를 마치고 넘길 때 (js/skins.js dkUnfold) */   /* 닫힌 겉표지 · 접히는 장도 삐져나간 스티커가 보여요 */

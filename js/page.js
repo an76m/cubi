@@ -319,7 +319,7 @@
             const edgeL = !isCover && two ? -W : 0;                                          // 전날로 넘길 때 잡는 왼쪽 끝 (펼침면은 왼쪽 쪽 끝)
             turn = { isCover, dir, to: targetDate, W, pageEl, under, shadow, flapLayer, flap, d: 0, two, uOff, fOff, edgeL, keep };
             if (isCover) coverHinge(turn, book);
-            updateCurl(0);
+            if (!turn.fx) updateCurl(0);
             return true;
         }
 
@@ -342,6 +342,7 @@
         const COVER_PERSP = 2600, COVER_FOLD = { ring: 0, thin: .0485 };           // 접히는 자리 = 표지 너비의 몇 (css .cover-page::before 책등의 가장 진한 줄 · 그 밖의 노트 .09)
         function coverHinge(t, book) {
             t.flapLayer.style.display = 'none'; t.shadow.style.display = 'none';
+            if (window.coverFlip && book.dataset.dy !== 'ring' && !calmMotion()) { noteHinge(t, book); return; }   // 📓 노트 = 재질대로 (js/covflip.js)
             const back = document.createElement('div'); back.className = 'cv-back' + (t.two ? '' : ' cv-back-in');
             if (t.two) { const c = t.under.cloneNode(true); c.querySelectorAll('.under-shadow').forEach(n => n.remove()); c.style.clipPath = 'inset(-90px 50% -90px -90px)'; c.style.zIndex = ''; back.appendChild(c); }
             const shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade, back);
@@ -354,8 +355,19 @@
             }
             t.pageEl.style.transformOrigin = t.fold + 'px 50%';
         }
+        /* 📓 노트 표지 = 재질 3가지 (하드 · 소프트 · 천을 씌운 하드 · 도련 2027-01-01) : 움직임은 js/covflip.js · 여기는 책이 가운데로 · 바탕 · 그늘만 */
+        function noteHinge(t, book) {
+            const e = t.pageEl, U = t.under, shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade); t.shade = shade;
+            let bk = U; if (!t.two) { bk = document.createElement('div'); bk.className = 'cv-back cv-back-in'; book.appendChild(bk); }
+            const k = COVER_FOLD[book.dataset.dy], w = e.offsetWidth, cs = getComputedStyle(book);
+            t.fx = coverFlip({ kind: window.dyCvtNow, host: book, z: 10030, x: e.offsetLeft, y: e.offsetTop, w, h: e.offsetHeight, pw: t.W, fold: Math.round(w * (k == null ? .09 : k)), front: e, fx: e.offsetLeft, fy: e.offsetTop, fw: w, fh: e.offsetHeight,
+                back: bk, bx: t.two ? U.offsetLeft : 0, by: t.two ? U.offsetTop : 0, bw: t.two ? U.offsetWidth : t.W, bh: t.two ? U.offsetHeight : book.offsetHeight, edge: cs.getPropertyValue('--dy-border') || '#e6c3cf', r: Math.round(w * .035),
+                on: p => { const m = Math.min(90, 300 * p); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(-${m}px -${m}px -${m}px 50%)`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
+            if (!t.two) bk.remove(); e.style.visibility = 'hidden';
+        }
         function coverSwing(t, d) {
             t.d = Math.max(0, Math.min(t.W, d));
+            if (t.fx) { t.fx.set(t.W ? t.d / t.W : 0); return; }
             const p = t.W ? t.d / t.W : 0, a = 180 * p, r = a * Math.PI / 180, m = Math.min(90, 300 * p);
             const q = Math.max(0, Math.min(1, (a - 90) / 90)), h = t.fold * (1 - q * q * (3 - 2 * q));   // 📓 접는 축 : 90도까지 접히는 자리 → 다 열리면 책 가운데
             if (t.spine) t.spine.style.transform = `scaleX(${t.fold ? (h / t.fold).toFixed(4) : 0})`;
@@ -375,7 +387,7 @@
         let CURL = null;
         const curlCtx = () => {
             const t = turn, book = document.getElementById('diaryBook');
-            return { w: t.W, k: (t.isCover && t.two ? BOOK_COVER_K : 1) * DRT.s, get d() { return turn === t ? t.d : 0; }, set: d => { if (turn === t) updateCurl(d); }, done: ok => { if (turn === t) endCurl(ok); },   // 💻 표지는 다이어리도 같이 옮겨가니 손가락 따라가게 (k)
+            return { w: t.W, k: (t.isCover && t.two ? BOOK_COVER_K : 1) * DRT.s, get d() { return turn === t ? t.d : 0; }, set: d => { if (turn === t) updateCurl(d); }, fly: t.fx && ((to, end) => { t.fx.fly(to > 0, end); return true; }), done: ok => { if (turn === t) endCurl(ok); },   // 💻 표지는 다이어리도 같이 옮겨가니 손가락 따라가게 (k)
                 out: (e, dir) => { const r = DRT.a ? dyRect(book) : book.getBoundingClientRect(); return dir === 1 ? e.clientX <= r.left : e.clientX >= r.right; } };
         };
         function animateCurlTo(target, complete, rev, after) {                // rev = 거꾸로 (여는 것을 그대로 되감아요 · 천천히 시작해 빨라져요) · after = 끝난 뒤
@@ -413,6 +425,7 @@
             if (t.keep && !complete && window.dkRefold) setTimeout(dkRefold, 0);             // 📕 덜 넘기고 놓으면 다시 표꾸 화면
             t.under.remove();
             t.flapLayer.remove();
+            if (t.fx) { t.fx.kill(); t.shade.remove(); t.pageEl.style.visibility = ''; }
             if (t.back) { t.back.remove(); t.shade.remove(); if (t.spine) t.spine.remove(); t.pageEl.classList.remove('cv-swing'); Object.assign(t.pageEl.style, { transformOrigin: '', transform: '', visibility: '', filter: '' }); }
             t.pageEl.style.clipPath = '';
             setTimeout(() => { if (layoutDirty) refreshLayout(); }, 0);
@@ -480,7 +493,7 @@
             try { saveData(false); } catch (e) {}
             shut();
             if (calmMotion() || !beginCurl(true, 1, true)) { fin(); return; }
-            updateCurl(turn.W);
+            if (turn.fx) turn.fx.at(1); else updateCurl(turn.W);
             animateCurlTo(0, false, true, fin);
         }
         window.closeCoverAnimated = closeCoverAnimated;
