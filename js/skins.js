@@ -2085,7 +2085,7 @@
             if (!dkType()) { if (window.dyyEnd) dyyEnd(dir); return; }       // 📔 기본 다이어리 : 그 해 끝 (js/dyyear.js)
             if (dir < 0 || !dkIs(currentDate) || dkNo(currentDate) < dkNow().pages || performance.now() - dkEndAt < 2500) return;
             dkEndAt = performance.now();
-            if (await showMsg('📕 이 다이어리의 <b>마지막 장</b>이에요.<br>📔 기본 다이어리로 넘어갈까요?', true)) dySet(DY_DEF);
+            await showMsg('📔 페이지의 끝이에요.');                          // 끝이라고만 (도련 2027-01-01 · 날짜형 다이어리와 같은 말 · js/dyyear.js dyyEnd)
             dkEndAt = performance.now();
         }
         /* 🗂 꾸민 페이지만 보기 (도련 · 10-17) : 켜면 넘길 때 빈 날은 건너뛰고 꾸민 날만 (5 · 6 · 9 → 7 · 8 은 안 보여요)
