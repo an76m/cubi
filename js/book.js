@@ -288,7 +288,8 @@ function bookOpen(host, spec) {
         const r = slotRect(k); if (!r) { if (cover) { B.open = back; render(); } return null; }
         const py = r.y, eg = bookEdge(spec, B.k), sw = spec.frame && !t; if (cover) { r.x -= sw ? eg.r : eg.l; r.y -= eg.t; r.w += eg.l + eg.r; r.h += eg.t + eg.b; }               // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 도련 11-26)   // 📕 넘어가는 표지 = 덮인 표지 그대로 (쪽 + 둘레 · 고리 · 도련 11-26) · 📔 다이어리처럼 말리며 열려요
         r.s.innerHTML = `<div class="bk-under">${under}</div><div class="bk-cur">${cur}</div>`;
-        const cu = r.s.querySelector('.bk-cur'), gap = t && cdir > 0 && !cover ? eg.gut : 0; if (cover) cu.classList.add('cv');   // 표지 gap 0 = 이미 묶음 가운데부터 (둘레 포함) · 더 갈 틈 없음 (도련 11-26 '틈이 보여')
+        const cu = r.s.querySelector('.bk-cur'), gap = t && cdir > 0 && !cover ? eg.gut : 0; if (cover) cu.classList.add('cv'); if (cover && spec.strap && strapOpen()) cu.querySelectorAll('.bk-strap').forEach(e => { const k = document.createElement('i'); k.className = 'bk-sock'; k.style.opacity = 1; e.replaceWith(k); });   // 🔘 풀어 둔 끈 = 넘기는 동안에도 풀린 채 (표지엔 단추 받침만 · 끈은 뒤표지 오른쪽에 · 도련 2027-01-01)
+          // 표지 gap 0 = 이미 묶음 가운데부터 (둘레 포함) · 더 갈 틈 없음 (도련 11-26 '틈이 보여')
         const fl = document.createElement('div'); fl.className = `bk-flap ${cdir > 0 ? 'dir-next' : 'dir-prev'}${cover ? ' cover' : ''}`; fl.style.top = r.y + 'px'; fl.style.height = r.h + 'px';
         const sh = document.createElement('i'); sh.className = `bk-ush ${cdir > 0 ? 'dir-next' : 'dir-prev'}`; sh.style.top = r.y + 'px'; sh.style.height = r.h + 'px';
         stage.appendChild(fl); stage.appendChild(sh);
@@ -298,6 +299,7 @@ function bookOpen(host, spec) {
             B.root.classList.add('cvturn');
         }
         const W = Math.max(80, r.w), bk = stage.querySelector('.bk-book'), bx = bk ? bk.getBoundingClientRect().left - stage.getBoundingClientRect().left : 0, hid = Math.max(0, r.x - bx);
+        const kb = bk && bk.getBoundingClientRect(), kt = kb ? Math.max(0, r.y - (kb.top - stage.getBoundingClientRect().top)) : 0, kd = kb ? Math.max(0, kb.height - kt - r.h) : 0, kv = cover && cu.firstElementChild, kr = kv ? Math.ceil(parseFloat(getComputedStyle(kv).borderTopLeftRadius) || 0) + 2 : 0, kf = Math.ceil(parseFloat(getComputedStyle(fl).borderTopLeftRadius) || 0) + 2;   // ◜ 표지 왼쪽 둥근 모서리 = 아래 깔린 책도 같이 둥글게 (네모난 끝이 안 보이게) · 오른쪽 밖 = 풀린 끈 자리
         /* 🔗 덮인 모습에 고리가 안 보이는 바인더 (📒 스티커바인더 · 🗂️ 커버가 등을 감싼 바인더) : 넘기기 전부터 링이 표지 위에 보이지 않게 (도련 2027-01-01) · a = 넘어가는 표지 왼쪽 끝이 여기까지 오면 링이 다 가려져요 */
         const late = (() => { if (!cover || spec.cvSpine || !bk) return null; const L = [...bk.querySelectorAll(':scope > .bk-spine, .dy-rings, .dy-frame[data-dy="ring"] .dy-gap')]; if (!L.length) return null; return { L, a: t ? r.x : Math.max(r.x, L[0].getBoundingClientRect().left - stage.getBoundingClientRect().left) }; })();
         const draw = d => { const g = bookCurlAt(W, d, cdir, 0), x = cdir > 0 ? g.fx - gap * d / W : g.fx;   // 펼친 두 쪽 사이 링 자리만큼 더 가요
@@ -305,7 +307,7 @@ function bookOpen(host, spec) {
             fl.style.left = (r.x + x) + 'px'; fl.style.width = g.fw + 'px'; sh.style.left = (r.x + g.sx) + 'px'; sh.style.width = g.sw + 'px';
             if (late) { const h = !(g.show && r.x + x <= late.a); for (const e of late.L) e.style.visibility = h ? 'hidden' : ''; }   // 🔗 링 = 넘어가는 표지가 링 자리를 덮은 뒤에만
             if (cover && t && bk) {                                            // 💻 펼침면 표지 = 넘긴 만큼 왼쪽 쪽이 드러나고 책이 가운데로 (📔 다이어리 updateCurl 과 같아요)
-                bk.style.clipPath = `inset(0 0 0 ${Math.max(0, Math.min(hid, r.x + (g.show ? x : W)) - bx)}px)`;
+                const on = !g.show || x > 0; bk.style.clipPath = `inset(${kt}px -400px ${kd}px ${Math.max(0, Math.min(hid, r.x + (g.show ? x : W)) - bx) + 2}px round ${on ? kr : kf}px 0 0 ${on ? kr : kf}px)`;
                 stage.style.translate = `${(-hid / 2 * (1 - d / W)).toFixed(1)}px 0`;
             } };
         const ctx = { w: W, d: 0, k: cover && t ? BOOK_COVER_K : 1, rev: back, after,   // 💻 표지는 책도 같이 움직여서 손길을 1.5배 (다이어리와 같아요) · 덮기 = 천천히 시작해 빨라져요
