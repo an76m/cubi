@@ -96,9 +96,7 @@ html.rd-on.desk-show .bd-cv { z-index: 15; } html.rd-on.desk-show .bd-cv.under {
 html.rd-on.desk-show .ck-hand { z-index: 17; } html.rd-on.desk-show .ck-hand.under { z-index: 16; }
 html.rd-on.desk-show .rl-ruler { z-index: 18; } html.rd-on.desk-show .dkw-fl { z-index: 19; }
 /* 버튼은 누를 수 있게 어둠 위에 두되 · 눈부시지 않게 어두운 색으로 */
-#pageHeader, #dkModeX, #pgFin { transition: background-color .45s, color .45s, border-color .45s, opacity .3s; }
-html.rd-on.dk-bgon #diaryBook .inner-page .page-header { background: var(--nd, #2b2230) !important; border-color: #ffffff1f !important; box-shadow: none !important; color: #e0cbd0; }
-html.rd-on.dk-bgon .page-header::before { opacity: .18; }
-html.rd-on.dk-bgon #dkModeX { background: var(--nd, #2b2230); color: #e0cbd0; box-shadow: 0 0 0 1.3px #ffffff1f; }
-html.rd-on.dk-bgon #pgFin { background: color-mix(in srgb, var(--nd, #2b2230) 62%, #a8506e); border-color: #ffffff33; color: #f0dde3; }
-html.rd-on.dk-bgon #ckOff { background: var(--nd, #2b2230); border-color: #ffffff33; color: #e0cbd0; }
+#dkModeX, #pgFin { transition: background-color .45s, color .45s, border-color .45s, opacity .3s; }
+html.rd-on.dk-bgon #dkModeX { background: var(--nd, #2b2230); color: color-mix(in srgb, var(--nd, #2b2230) 45%, #d9bfc6); box-shadow: 0 0 0 1.3px #ffffff14; }
+html.rd-on.dk-bgon #pgFin { background: color-mix(in srgb, var(--nd, #2b2230) 72%, #a8506e); border-color: #ffffff1f; color: color-mix(in srgb, var(--nd, #2b2230) 45%, #d9bfc6); }
+html.rd-on.dk-bgon #ckOff { background: var(--nd, #2b2230); border-color: #ffffff1f; color: color-mix(in srgb, var(--nd, #2b2230) 45%, #d9bfc6); }
