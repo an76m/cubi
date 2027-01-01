@@ -1381,9 +1381,9 @@
         const cabK = id => gdSuf(id);
         const cabAll = g => GD_TOOL.includes(g) ? cabKinds(g).map(t => g + '-' + t.id) : gdOwn(g);   // 🏪 기본상품점에 있는 모든 디자인
         /* ✏️ 내 문구 (도련 10-27) : 처음엔 🎁 핀셋 + 필기구 5 (GD_STARTER · 도련 11-01) · 나머지는 🏪 기본상품점 '문구'에서 받고 · 서랍 속 🗑 버리기로 버려요 (→ 바로 영구 삭제 · gdBin)
-           저장 : 문구 / 🔐 _목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은- 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/desk.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
-                  🎁 처음 선물 = 목록 한 줄만 (from 선물 · 받은- 파일 없음 · 버리면 목록에서 빠져요)
-                  문구 / 받은-<c>.json = 가진 문구 하나에 파일 하나 (종류가 섞여요 · GD_DIRS 는 이름 표 · 도련 11-07) (js/coll.js · 기본 · 유료 · 이벤트 · 공유 모두 같은 폴더)
+           저장 : 문구 / 🔐 목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은 것 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/desk.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
+                  🎁 처음 선물 = 목록 한 줄만 (from 선물 · 받은 것 파일 없음 · 버리면 목록에서 빠져요)
+                  문구 / 종류_상품번호-시각무작위.json = 가진 문구 하나에 파일 하나 (종류가 섞여요 · GD_DIRS 는 이름 표 · 도련 11-07) (js/coll.js · 기본 · 유료 · 이벤트 · 공유 모두 같은 폴더)
            페이지에 꺼내 둔 것은 못 버려요 (마지막 하나도 버릴 수 있어요) */
         const GD_OWN = 'diary_gd_own', GD_OWN_L = 'malang_gd_own';
         /* ✏️ 문구도 같은 것을 여러 개 (도련 11-07 · 현실처럼 · 10-28 에 정한 것) : 한 칸 = { u : 하나하나 id (처음 것 · 선물 = 디자인 id 그대로), id : 디자인, c : 파일, g : 선물 }
@@ -1392,7 +1392,7 @@
         const gdCount = id => (gdOwnList() || []).filter(o => o.id === id).length;
         const gdNewU = id => id + '~' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);   // 받은 것 = 늘 새 번호 (선물 u = 디자인 id 와 안 겹쳐요)   // 같은 디자인은 하나만
         const gdOwnSet = () => { const L = gdOwnList(); return L ? new Set(L.map(o => o.id)) : null; };
-        const gdColl = id => { const g = cabGOf(id); if (!(typeof collOf === 'function' && GD_DIRS[g])) return null; const C = collOf(dirPath(DIRS.gd), '받은-'); C.noIdx = true; return C; };   // ✏️ 문구 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 문구 / _목록N · 도련 11-07)
+        const gdColl = id => { const g = cabGOf(id); if (!(typeof collOf === 'function' && GD_DIRS[g])) return null; const C = collOf(dirPath(DIRS.gd), fnInfo(DIRS.gd, id) + '-'); C.noIdx = true; return C; };   // ✏️ 문구 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 문구 / 목록N · 도련 11-07)
         const gdAdding = new Set();                                            // 파일을 만드는 중인 디자인 (두 번 만들지 않게)
         async function gdFileAdd(o, from) {
             const u = o.u || o.id, C = gdColl(o.id); if (!C || o.c || gdAdding.has(u)) return;
@@ -1417,7 +1417,7 @@
             const now = gdOwnList() || [];
             prefSet(GD_OWN, GD_OWN_L, now.map(o => gdRec(o.c ? o : (need.find(x => x.u === o.u && x.c) || o))));   // 그사이 받거나 버린 것은 그대로
         }
-        function gdSetList(L, mem) { const all = cabAllIds(), ok = id => !!window.PROD_OFF || all.includes(id) || !!(window.pkIsId && pkIsId(id)),   /* 🛟 상품 서버가 없으면 걸러 내지 않아요 (빈 목록으로 가진 문구를 지우지 않게 · 도련 12-07) */ v = L.filter(o => o && ok(o.id)).map(gdRec); if (mem && typeof drive !== 'undefined' && drive.ready && !drive.guest) store.putLoaded(GD_OWN, JSON.stringify(v)); else prefSet(GD_OWN, GD_OWN_L, v); }   // 💤 mem = 처음 선물 그대로 (문구 / _목록 은 바뀔 때 처음 · 도련 11-07)   // ✏️ 필기구도 (되살릴 때 빠지던 것)
+        function gdSetList(L, mem) { const all = cabAllIds(), ok = id => !!window.PROD_OFF || all.includes(id) || !!(window.pkIsId && pkIsId(id)),   /* 🛟 상품 서버가 없으면 걸러 내지 않아요 (빈 목록으로 가진 문구를 지우지 않게 · 도련 12-07) */ v = L.filter(o => o && ok(o.id)).map(gdRec); if (mem && typeof drive !== 'undefined' && drive.ready && !drive.guest) store.putLoaded(GD_OWN, JSON.stringify(v)); else prefSet(GD_OWN, GD_OWN_L, v); }   // 💤 mem = 처음 선물 그대로 (문구 / 목록 은 바뀔 때 처음 · 도련 11-07)   // ✏️ 필기구도 (되살릴 때 빠지던 것)
         /* 🎁 처음 선물 문구 (도련 11-01) : 🪡 기본 핀셋(다이어리를 처음 열면 페이지에 놓여 있어요) + ✏️ 필기구 5 (검정 · 빨강 · 파랑 색연필 · 노랑 형광펜 · 지우개 = 펜꽂이에) · 나머지는 🏪 기본상품점 */
         const GD_STARTER = [];                                                // 🧁 서버 상품 속성 '처음받기' (지금 = 핀셋 · 검정 · 빨강 · 파랑 색연필 · 노랑 형광펜 · 지우개 · gdBuild)
         window.gdStarter = () => GD_STARTER.slice();   // 🛟 되살린 목록 (js/desk.js giftEnsure)
@@ -2001,7 +2001,7 @@
             const t = dkType(); if (!t) return null;
             const o = Object.assign({}, dkMap());
             if (o[t.id] || !make) return o[t.id] || null;
-            o[t.id] = 'dk' + (String(t.id).toLowerCase().replace(/[^0-9a-z]/g, '') || Date.now().toString(36));   // 기기마다 같은 id
+            o[t.id] = dkNewId(t);                                               // 기기마다 같은 id (권 번호 그대로 + 기능번호 + 상품번호 · js/drive.js)
             prefSet(DK_KEY, DK_LOCAL, o);
             return o[t.id];
         }
@@ -2055,7 +2055,7 @@
         function dkPath(date) {                                                // 💾 저장 알림에 보여 줄 자리
             if (!dkIs(date) || !dkType()) return '';
             const id = dkId(true), o = dkInfoOf(id), b = drive.books && drive.books.get(id);
-            return `${DIRS.diary}/${id}/${dkNo(date) ? dkNo(date) + '페이지' : '표지'}.json`;   // 📕 다이어리 / 그 권 폴더 (도련 11-07)
+            return `${DIRS.diary}/${dkBookName(id)}/${dkNo(date) ? '펼침면' + dkNo(date) : '표지'}.json`;   // 📕 다이어리 / 그 권 폴더 (도련 11-07)
         }
         function dkCv() { return isCoverOpen && dkIs(currentDate) && dkNo(currentDate) === 0; }   // 📕 지금 표지를 꾸미는 중
         function dkCvSync() { const ip = document.getElementById('innerPage'), cv = dkCv(); if (ip && ip.classList.contains('dk-cover') !== cv) { ip.classList.toggle('dk-cover', cv); dyDeco(); } const b = document.getElementById('diaryBook'); if (b) b.classList.toggle('dk-cv', cv); bdSync(); }   // 📕 표꾸 중 : 접힌 겉표지 모양 (앞표지 한 쪽)

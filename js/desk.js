@@ -18,10 +18,10 @@
    - 📦 내 소품 (도련 10-27) : 처음엔 기본 세트 선물(DESK_ITEMS 중 nost 가 아닌 것 · 책상 위) · 🏪 기본상품점 '책상 소품'에서 더 받으면 📦 소품 보관함으로 (같은 것도 여러 개 · 받기 전에 물어봐요)
        보관함 ↔ 책상 · 🗑 버리기 = 🛠 책상 꾸미기에서 (▤ 하단 메뉴 화면이면 📦 소품 보관함 창) · 버린 것은 기본상품점에서 다시 받아요
    - 저장 (도련 10-27)
-       소품 / 🔐 _목록1.json … 'diary_desk_own' [{u: 하나하나 id, id: 소품, c: 받은- 파일 id, g · p · cs · tag}] (가진 것 전부 · 💤 dkOwnReady · 03_저장지도 1-1) · 📍 배치.json 'diary_desk_pos' {u: {x, y, lz, fl, lp, lb, on}} (책상 위에 놓인 것만) · ⚙ 책상설정.json 'diary_desk_fn' {기능: u} (js/drive.js DESK_FILE_KEYS · 게스트는 이 기기 · 도련 11-06)
-       소품 / 받은-<c>.json = 가진 소품 하나에 파일 하나 (종류가 섞여요 · 종류 = 파일 안 상품 id · 종류 이름 = js/deskdef.js · js/coll.js · 뒤에서 차례로 올려요)
+       소품 / 🔐 목록1.json … 'diary_desk_own' [{u: 하나하나 id, id: 소품, c: 받은 것 파일 id, g · p · cs · tag}] (가진 것 전부 · 💤 dkOwnReady · 03_저장지도 1-1) · 📍 배치.json 'diary_desk_pos' {u: {x, y, lz, fl, lp, lb, on}} (책상 위에 놓인 것만) · ⚙ 책상설정.json 'diary_desk_fn' {기능: u} (js/drive.js DESK_FILE_KEYS · 게스트는 이 기기 · 도련 11-06)
+       소품 / 종류_상품번호-시각무작위.json = 가진 소품 하나에 파일 하나 (종류가 섞여요 · 종류 = 파일 안 상품 id · 종류 이름 = js/deskdef.js · js/coll.js · 뒤에서 차례로 올려요)
          기본상품점 · 나중에 유료 · 이벤트 · 공유 = 받은- · 내가 만든 것 = 내- · 버리면 그 파일도 지워요
-       🎁 처음 선물 (도련 11-07 · 선물 폴더 · _선물.json 없음) : 처음 한 번 받는 책상 소품 + 문구 (+ 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 처음 다이어리) = 그 목록에 한 줄 (from 선물 · g: 1) · 받은- 파일은 없어요
+       🎁 처음 선물 (도련 11-07 · 선물 폴더 · _선물.json 없음) : 처음 한 번 받는 책상 소품 + 문구 (+ 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 처음 다이어리) = 그 목록에 한 줄 (from 선물 · g: 1) · 받은 것 파일은 없어요
          버리면 목록에서 빠져요 · 처음 선물을 줬다 = 설정.json diary_gifted · 목록 · 배치.json 이 없어지면 🛟 되살리기 (giftEnsure)
        기본 세트의 u = 소품 id (그래서 처음 기능 연결이 그대로 맞아요) · 선물이 아닌데 파일이 아직 없는 것(c 없음)은 드라이브를 읽은 뒤 만들어요
    ※ 소품 종류 = DESK_ITEMS (기본상품점 카탈로그) */
@@ -114,7 +114,7 @@
             const v = typeof prefGet === 'function' ? prefGet(DK_OWN_KEY, DK_OWN_LOCAL) : null;   // 가졌는데 서버에 없는 것 = 자리만 지키는 '?' (지워지지 않게 · 서버에 다시 올리면 제 모습)
             (Array.isArray(v) ? v : []).forEach(o => { if (o && typeof o.id === 'string' && !DK_CAT.has(o.id) && !dkMadeCat(o)) { const g = { id: o.id, kind: 'doll', src: DK_GHOST, name: '불러오는 중', w: 80, h: 80, x: 700, y: 560, nost: 1, off: 1, ghost: 1 }; DK_CAT.set(o.id, g); } });
         }
-        /* 🪑 내가 만든 소품 (💻 소품 앱 js/propmaker.js · 도련 12-28) : 서버 상품이 아니라 줄에 정보가 있어요 (o.mk = { n 이름, w, h } · from 'mine' · id = made-…) · 그림 = 사진 넣은 소품과 같은 길 (p: 1 · 소품 / 받은-<c>.json 의 img) */
+        /* 🪑 내가 만든 소품 (💻 소품 앱 js/propmaker.js · 도련 12-28) : 서버 상품이 아니라 줄에 정보가 있어요 (o.mk = { n 이름, w, h } · from 'mine' · id = made-…) · 그림 = 사진 넣은 소품과 같은 길 (p: 1 · 소품 / 종류_상품번호-시각무작위.json 의 img) */
         const DK_MADE = '만든 소품', DK_CLEAR = svgData('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"></svg>');
         function dkMadeCat(o) {
             const m = o && o.mk; if (!m || typeof o.id !== 'string' || !(+m.w > 0) || !(+m.h > 0)) return false;
@@ -140,7 +140,7 @@
         const DK = { s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} };   // art = 🖼 사진 넣은 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
 
         /* 📦 내 소품 목록 */
-        /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / _목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }
+        /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / 목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }
            · 화면 · 코드는 예전처럼 DK.items 하나 (at : 'desk' = 배치에 있음 · 'box' = 없음) · 목록에 없는 자리는 버려요 (목록이 진짜) · 보관함에서 꺼내면 그 소품 처음 자리라 보관함 자리는 안 남겨요 */
         const DK_OWN_KEY = 'diary_desk_own', DK_OWN_LOCAL = 'malang_desk_own', DK_POS_KEY = 'diary_desk_pos', DK_POS_LOCAL = 'malang_desk_pos';
         const DK_SPOT = ['x', 'y', 'lz', 'fl', 'lp', 'lb', 'on', 'kr', 'kx', 'ky'];                  // 자리 · 놓인 모습 (배치.json) · 나머지(u · id · c · g · p · cs · tag)는 목록
@@ -226,10 +226,10 @@
         const dkDirs = () => [...new Set(Object.values(DESK_KINDS).map(d => d.n).concat(DESK_ITEMS.map(d => dkKindName(d.kind)).filter(Boolean)))];   // 🗂 종류 이름들 (js/deskdef.js · 새 종류 = 종류 이름 그대로 · 도련 11-06)
         window.dkDirs = dkDirs;
         const dkKN = k => (DESK_ITEMS.find(d => d.kind === k && d.kn) || {}).kn || dkKindName(k);         // 소품함에 보일 종류 이름 (폴더는 '소품바구니' · 🧺 스티커 바구니와 헷갈리지 않게 · 도련 10-28)
-        const dkColl = id => { const c = dkCat(id); if (!(typeof collOf === 'function' && c)) return null; const C = collOf(dirPath(DIRS.desk), '받은-'); C.noIdx = true; return C; };   // 🪑 소품 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 소품 / _목록N · 도련 11-07)
+        const dkColl = id => { const c = dkCat(id); if (!(typeof collOf === 'function' && c)) return null; const C = collOf(dirPath(DIRS.desk), fnInfo(DIRS.desk, id) + '-'); C.noIdx = true; return C; };   // 🪑 소품 폴더 하나 (종류가 섞여요 · 원본 파일만 · 가진 것 = 소품 / 목록N · 도련 11-07)
         const dkAdding = new Set();                                                // 파일을 만드는 중인 소품 u (두 번 만들지 않게)
-        /* 🔐 받은- 파일 내용은 스티커처럼 계정마다 다른 열쇠로 암호화 (도련 10-27 · 복사해도 하나 · 남의 것은 못 열어요 · js/own.js)
-              파일 안에 고유 번호 u · 목록(소품 / _목록N · 암호화)에 있는 u 만 내 것 · 같은 u 는 하나만 */
+        /* 🔐 받은 것 파일 내용은 스티커처럼 계정마다 다른 열쇠로 암호화 (도련 10-27 · 복사해도 하나 · 남의 것은 못 열어요 · js/own.js)
+              파일 안에 고유 번호 u · 목록(소품 / 목록N · 암호화)에 있는 u 만 내 것 · 같은 u 는 하나만 */
         const dkSeal = async o => ({ s: await ownLock(o) });
         const dkRealOf = async id => Object.assign({ got: Date.now() }, (window.mineSnap && await mineSnap('책상소품', id).catch(() => null)) || {});   // 📦 받은 시각 + 실물 (속성 · 그림 · js/mine.js · 도련 11-16)
         const dkGot = c => { if (c && window.mineGot) mineGot('책상소품', c); };
@@ -266,10 +266,10 @@
                 dy: [] };                                                       // 📚 다이어리 선물은 권 폴더로 되살려요 (js/dyyear.js)
         }
         /* 🛟 되살리기 (도련 10-27 · 스티커 ownRescue 와 같게) : 배치.json 이 없어지거나 깨지면
-             가진 것 = 소품 · 문구 폴더의 받은- 파일(🔐 열리는 것만 · 같은 u 는 하나) + 처음 선물 (giftRead) · 자리는 없어요 (보관함으로)
+             가진 것 = 소품 · 문구 폴더의 받은 것 파일(🔐 열리는 것만 · 같은 u 는 하나) + 처음 선물 (giftRead) · 자리는 없어요 (보관함으로)
              → 지금 가진 것만 살아나요 (버린 것은 파일이 없어서 안 살아나요)
              처음 온 사람(diary_gifted 없음)은 폴더를 뒤지지 않고 바로 선물
-             🛟 백업 파일(_백업.json · _목록_백업.json)은 없앴어요 (도련 11-17 : 깨짐 = 올릴 때 구글 지문 md5 로 확인 · js/drive.js driveUpsert) */
+             🛟 백업 파일(_백업.json · 목록_백업.json)은 없앴어요 (도련 11-17 : 깨짐 = 올릴 때 구글 지문 md5 로 확인 · js/drive.js driveUpsert) */
         window.deskGiftRead = () => giftRead();                                  // 🎁 처음 선물 (되살리기 · js/deskskin.js · bgown.js · dyyear.js)
         async function dkScan() {                                                   // 종류 폴더의 내 파일들 → { desk: [{u, id, c, p, mt}], gd: [...] }
             const out = { desk: [], gd: [] }, kinds = [['desk', DIRS.desk], ['gd', DIRS.gd]];   // 🪑 ✏️ 폴더 하나씩 (도련 11-07 · 소품 폴더의 벽지 · 책상판은 dkRebuild 가 걸러요)
@@ -277,7 +277,7 @@
                 const dir = await getFolder(dirPath(n), false); if (!dir) continue;
                 const fs = await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,modifiedTime');
                 for (const f of fs) {
-                    if (!/^(받은|내)-\d+\.json$/.test(f.name)) continue;             // 목록 파일은 빼요
+                    if (!ofIs(n, f.name)) continue;             // 목록 파일은 빼요
                     let w, it; try { w = JSON.parse(await readFileText(f.id)); it = await dkUnseal(w && w.item); } catch (e) { continue; }   // 🔐 남의 것 · 깨진 것은 무시
                     if (!it || typeof it.id !== 'string' || !w.id) continue;
                     out[t].push(Object.assign({ u: typeof it.u === 'string' ? it.u : it.id, id: it.id, c: String(w.id), p: typeof it.img === 'string' ? 1 : 0, mt: String(f.modifiedTime || '') }, it.mk ? { mk: it.mk } : {}, it.start ? { g: 1 } : {}));   /* 🎁 사진 넣은 선물 파일 = 선물 기억도 */
@@ -332,7 +332,7 @@
                 if (DK.fresh) {
                     DK.items = back ? dkRebuild(had, files) : dkStarter().map(o => Object.assign(o, { g: 1 }));
                     if (!back) giftMark();                                             // 🎁 처음 선물을 줬어요 (다시 주지 않게)
-                    DK.fresh = false; dkSave();                                        // 🪑 소품 / _목록1.json (선물도 받은 것과 똑같이 · 도련 11-07)
+                    DK.fresh = false; dkSave();                                        // 🪑 소품 / 목록1.json (선물도 받은 것과 똑같이 · 도련 11-07)
                     if (lostD) diag('rescue', { w: 'dk', n: DK.items.length });
                     /* 🗓 처음 선물 남은 일 = giftMark 가 같이 시작해요 */   // 🗓 처음 선물 남은 일 = 할 일 목록 (끊겨도 다음에 이어서 · js/sched.js)   // 🛟 첫 백업은 처음 선물을 다 넣은 뒤 (도련 11-06 · 마테 자리까지)                // 🎁 처음 온 다꾸러 = 기본 펜꽂이 · 서랍장 한 칸을 미리 이어 둬요 (도련 11-02) · 처음 선물 테이프 (도련 11-04) · 그 밖의 스티커 · 스티커첩 · 페이지 다이어리 (도련 11-06)
                     deskItemsRender(); deskModeRender();
@@ -843,7 +843,7 @@
             if (DK.edit) { if (window.showMsg) showMsg('🚛 버릴게요.<br><small>하단 ✔ 완성을 누르면 영구 삭제돼요 (✕ 취소 = 그대로)</small>'); return; }   // 🛠 꾸미는 중이면 확정할 때
             await dkBin([o]); binTold('');
         }
-        /* 🚛 영구 삭제 (영구삭제 칸 + 받은- 파일 · 🎁 선물은 파일이 없어요) */
+        /* 🚛 영구 삭제 (영구삭제 칸 + 받은 것 파일 · 🎁 선물은 파일이 없어요) */
         async function dkBin(L) {
             for (const o of L) await binAdd({ k: 'dk', id: o.u, o: Object.assign({ u: o.u, id: o.id }, o.c ? { c: o.c } : {}, o.g ? { g: 1 } : {}) });
         }
@@ -858,7 +858,7 @@
                 dkSave();
                 deskItemsRender(); deskModeRender(); deskBoxRender();
             },
-            purge: e => { if (!e.o.g) dkFileDel(e.o); }                          // 🔥 소품 폴더 받은- 파일 (🎁 선물은 파일이 없어요 · 사진 넣은 선물은 c 가 있어서 지워요)
+            purge: e => { if (!e.o.g) dkFileDel(e.o); }                          // 🔥 소품 폴더 받은 것 파일 (🎁 선물은 파일이 없어요 · 사진 넣은 선물은 c 가 있어서 지워요)
         };
         /* 🏪 기본상품점에서 받기 (js/basket.js) : 'have' = 이미 있어요 (묻고 나서 force) · 'ok' = 📦 보관함에 넣었어요 */
         async function deskGive(id, force) {
@@ -1140,7 +1140,7 @@
         /* 위 막대 (확정 가능 여부) · 아래 📦 보관함 줄 */
         /* 🖼 사진 넣은 소품 그림 (도련 10-28 · 12-04 색칠 영구 삭제 = 사진 넣기만) : 넣으면 책상에 미리 보여 주고 · 하단 ✔ 완료 때 파일에 저장 · ✕ 취소 = 처음 그림
              DK.artPend { u: 사진 넣은 그림 } · DK.artOld { u: 넣기 전 그림(없으면 null) }
-             저장 = 소품 / 받은-<c>.json 의 item = 🔐 { s: 암호 } → 열면 { u, id, from, img } · 🎁 처음 선물 소품은 처음 넣을 때 소품 폴더에 자기 파일이 생겨요 · 배치.json 엔 p: 1 만 (그림은 그 파일 · dkArtLoad) */
+             저장 = 소품 / 종류_상품번호-시각무작위.json 의 item = 🔐 { s: 암호 } → 열면 { u, id, from, img } · 🎁 처음 선물 소품은 처음 넣을 때 소품 폴더에 자기 파일이 생겨요 · 배치.json 엔 p: 1 만 (그림은 그 파일 · dkArtLoad) */
         async function dkArtSave(o, url) {
             if (window.shopTryOn && shopTryOn()) { DK.art[o.u] = url; dkArtPaint(o.u); return; }   // 🏪 시연 = 그림은 메모리에만 (닫으면 지워요 · deskTrialEnd)
             const C = dkColl(o.id); if (!C) throw new Error('coll');

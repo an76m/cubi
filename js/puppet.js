@@ -93,8 +93,21 @@
             const dir = await getFolder(PS_FOLDER(), false);
             if (!dir) return [];
             const fs = await driveList(`'${dir}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,modifiedTime,size');
-            return fs.filter(f => /\.json$/i.test(f.name)).map(f => ({ id: f.id, name: f.name.replace(/\.json$/i, ''), mt: f.modifiedTime, size: +f.size || 0 }))
+            /* 📚 제목 = 인형극 / 목록1.json { 파일 번호: 제목 } (도련 2027-01-01 · 파일명에는 제목을 안 적어요) · 목록에 없는 것만 그 파일을 읽어서 채워요 */
+            const P = fs.filter(f => { const p = fnParse(f.name); return p && p.info === '인형극'; }), lf = fs.find(f => f.name === PS_LIST);
+            PS.lf = lf ? lf.id : ''; PS.nms = {};
+            if (lf) { try { const o = JSON.parse(await readFileText(lf.id)); if (o && o.nm && typeof o.nm === 'object') PS.nms = o.nm; } catch (e) { console.warn('인형극 목록', e); } }
+            let fix = Object.keys(PS.nms).some(id => !P.some(f => f.id === id)); if (fix) Object.keys(PS.nms).forEach(id => { if (!P.some(f => f.id === id)) delete PS.nms[id]; });
+            for (const f of P) if (typeof PS.nms[f.id] !== 'string') { try { const o = psClean(JSON.parse(await readFileText(f.id))); PS.nms[f.id] = (o && o.title) || '이름 없는 인형극'; fix = true; } catch (e) { if (e && e.code) throw e; PS.nms[f.id] = '이름 없는 인형극'; } }
+            if (fix) psNames(dir).catch(e => console.warn('인형극 목록', e));
+            return P.map(f => ({ id: f.id, name: PS.nms[f.id], mt: f.modifiedTime, size: +f.size || 0 }))
                 .sort((a, b) => Date.parse(b.mt) - Date.parse(a.mt));
+        }
+        const PS_LIST = '목록1.json';
+        async function psNames(dir) {                                         // 제목 목록 올리기
+            dir = dir || await getFolder(PS_FOLDER(), true); const body = JSON.stringify({ v: 1, nm: PS.nms || {} }); let r;
+            try { r = await driveUpsert(dir, PS_LIST, PS.lf || null, body); } catch (e) { if (!(PS.lf && e && e.code === 'gone')) throw e; r = await driveUpsert(dir, PS_LIST, null, body); }
+            PS.lf = r.id;
         }
         async function psRead(ent) {
             if (ent.show) return ent.show;
@@ -115,12 +128,11 @@
             }
             const dir = await getFolder(PS_FOLDER(), true);
             // 🗑 id 가 그 사이 지워졌으면 = 쓰기가 'gone' → 아래에서 새로 만들어요 (도련 11-17 · 예전 = 쓰기 전에 살아 있나 묻기)
-            let saved;
-            try { saved = await driveUpsert(dir, name + '.json', id, JSON.stringify(body)); }
-            catch (e) { if (e && e.code === 'gone') saved = await driveUpsert(await getFolder(PS_FOLDER(), true), name + '.json', null, JSON.stringify(body)); else throw e; }
-            if (id && saved.id === id && nm && nm !== name) {                  // 제목을 바꿨으면 파일 이름도 (nm = 열 때 · 저장할 때 파일 이름 · 도련 11-17)
-                try { await gfetch(`${DRIVE_API}/${saved.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ name: name + '.json' }) }); } catch (e) {}
-            }
+            if (!PS.nms) await psList();                                          // 제목 목록을 아직 안 읽었으면 먼저
+            let saved; const file = fnNew('인형극') + '.json';                  // 🏷 새로 만들 때만 쓰여요 (고칠 때는 번호로)
+            try { saved = await driveUpsert(dir, file, id, JSON.stringify(body)); }
+            catch (e) { if (e && e.code === 'gone') saved = await driveUpsert(await getFolder(PS_FOLDER(), true), file, null, JSON.stringify(body)); else throw e; }
+            if (PS.nms[saved.id] !== name) { PS.nms[saved.id] = name; await psNames(dir).catch(e => console.warn('인형극 목록', e)); }   // 새것 · 제목이 바뀌었을 때만
             return { id: saved.id, mt: saved.modifiedTime, nm: name };
         }
         /* 📥 공유받은 인형극 1개 → 내 인형극에 새 1개 (js/itemshare.js ishReceive 가 불러요) → 넣었으면 true */
@@ -456,7 +468,7 @@
             try {
                 if (!(await psSaveStore())) return false;
                 PS.dirty = false;
-                if (msg) showMsg(`💾 '${psEsc(PS.show.title)}' 인형극을 저장했어요!${psDrive() ? `<br><span style="font-size:12px;color:#777;">${PS_FOLDER().join(' / ')} / ${psEsc(psName(PS.show))}.json</span>` : '<br><span style="font-size:12px;color:#777;">로그인하지 않아서 이 기기에만 저장했어요.</span>'}`);
+                if (msg) showMsg(`💾 '${psEsc(PS.show.title)}' 인형극을 저장했어요!${psDrive() ? `<br><span style="font-size:12px;color:#777;">${PS_FOLDER().join(' / ')} 폴더에 있어요</span>` : '<br><span style="font-size:12px;color:#777;">로그인하지 않아서 이 기기에만 저장했어요.</span>'}`);
                 return true;
             } catch (e) { console.error('인형극 저장 오류:', e); showMsg('⚠ 저장하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 저장해 주세요.'); return false; }
             finally { PS.saving = false; }

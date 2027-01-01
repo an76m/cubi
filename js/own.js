@@ -7,10 +7,10 @@
        · 마지막 칸을 쓰면 종이 파일도 완전 삭제 → 🧺 바구니에서 사라져요
    - 다른 기기에서 이미 쓴 칸이면 : 붙이려던 스티커를 페이지에서 빼고 알려 줘요 (늘 드라이브의 지금 모습을 다시 읽고 고쳐요)
    - 저장 (도련 10-26 · 폴더 한 줄 확정 · 11-05 목록도 종류마다) : 말랑달콤 / 씰 · 조각 · 모조지 · 마테 · 떡메 · 메모지 · 속지 /
-                       _목록1.json · _목록2.json … (그 종류 바구니 목록 · 올리는 크기 55KB씩 글자만 · 1349) + _목록N_썸네일.json (그림 정보) · _스티커첩.json (그 종류 바인더 · 이형지북) · _목록_백업.json · _스티커첩_백업.json · <id>.json (종이 한 장씩)
+                       목록1.json · 목록2.json … (그 종류 바구니 목록 · 올리는 크기 55KB씩 글자만 · 1349) + 목록N_썸네일.json (그림 정보) · 스티커첩.json (그 종류 바인더 · 이형지북) · 목록_백업.json · 스티커첩_백업.json · 씰_상품번호-시각무작위.json (종이 한 장씩)
        · 목록을 종류마다 나눈 까닭 (도련 11-05) : 스티커가 몇 년 쌓여도 한 칸 쓸 때 그 종류 목록만 읽고 써요 (한 파일이면 1,000장 = 약 1MB 를 매번) · 깨져도 그 종류만
        · 종류는 받을 때 정해지고 바뀌지 않아요 → 파일이 폴더 사이를 옮겨 다니지 않아요 · 바구니 · 바인더 · 이형지도 종류마다라 목록 사이를 옮길 일이 없어요
-       · 목록 · 스티커첩 · 백업은 이름이 _ 로 시작 → 종이 파일(무작위 영문 · 숫자 이름)과 섞이지 않아요 (되살리기 · 백업에서 빼기)
+       · 종이 파일은 종류(씰_…)로 시작 → 목록 · 스티커첩과 섞이지 않아요 (되살리기 · 백업에서 빼기)
        · 받은 곳(기본 · 만든 것 · 선물 …)도 폴더로 나누지 않아요 (종이 파일 안 from)
        · 예전 '스티커목록' 폴더(목록.json 하나)는 안 써요 (개발 중이라 옮기는 코드 없음) · 공유하기는 같은 종류 폴더에 내-/받은- 이름으로 (js/coll.js stkColl · 보류)
        · 🛟 백업 : 종류마다 그날 그 종류 목록을 처음 잘 읽었을 때 3초 뒤 하루 한 번 _백업 으로 복사 → 그 종류 목록이 없어지거나 깨지면 백업 + 그 폴더의 종이 파일로 되살려요 (ownRescue)
@@ -32,16 +32,16 @@
         const ownKindPath = k => dirPath(OWN_KIND[k] || '기타');
         const OWN_KS = Object.keys(OWN_KIND);
         /* 📋 종류마다 목록 (도련 11-05) : 그 종류 폴더 안에 · _ 로 시작해서 종이 파일(무작위 이름)과 섞이지 않아요 */
-        /* 📚 목록 나눠 담기 (도련 11-20 · 저장 정리 1단계 · 03 저장지도) : 종류 폴더 / _목록1.json · _목록2.json … = 올리는 크기 55KB씩 (js/drive.js chunkPlace · 도련 11-21) · 글자만 (가진 것 · 남은 수 · 쓴 칸)
-             + _목록1_썸네일.json … = 그 파일 줄들의 그림 정보 (th 줄인 그림 · us 상품 그림 주소 · L 시트 배치) = 받을 때 · 만들 때만 바뀌어요 (스티커를 써도 안 바뀌어요)
+        /* 📚 목록 나눠 담기 (도련 11-20 · 저장 정리 1단계 · 03 저장지도) : 종류 폴더 / 목록1.json · 목록2.json … = 올리는 크기 55KB씩 (js/drive.js chunkPlace · 도련 11-21) · 글자만 (가진 것 · 남은 수 · 쓴 칸)
+             + 목록1_썸네일.json … = 그 파일 줄들의 그림 정보 (th 줄인 그림 · us 상품 그림 주소 · L 시트 배치) = 받을 때 · 만들 때만 바뀌어요 (스티커를 써도 안 바뀌어요)
              · 화면 · 코드는 예전처럼 줄 하나에 다 (읽을 때 합치고 · 쓸 때 나눠요) · 한 번 들어간 줄은 처음 파일에 그대로 · 새 줄 = 마지막 파일 (가득 차면 다음 번호)
-             · 저장 = 바뀐 파일만 · 다 빠진 뒤쪽 파일은 지워요 · 🚛 영구삭제 칸 = _목록1.json · 찾기 = 'name contains _목록' 한 번 (스티커첩 파일과 같이) */
+             · 저장 = 바뀐 파일만 · 다 빠진 뒤쪽 파일은 지워요 · 🚛 영구삭제 칸 = 목록1.json · 찾기 = 'name contains 목록' 한 번 (스티커첩 파일과 같이) */
         const OWN_SIDE = ['th', 'us', 'L'];
-        const ownIdxName = n => '_목록' + n + '.json', ownThName = n => '_목록' + n + '_썸네일.json';
-        const ownChunkOf = nm => { let m = /^_목록(\d+)\.json$/.exec(nm || ''); if (m) return { t: 'L', n: +m[1] }; m = /^_목록(\d+)_썸네일\.json$/.exec(nm || ''); return m ? { t: 'T', n: +m[1] } : null; };
-        /* 📒 스티커첩도 나눠 담기 (도련 11-20 · 저장 정리) : _스티커첩1.json · _스티커첩2.json … = 책(📒 바인더 + 🤍 이형지북) 올리는 크기 55KB씩 (chunkPlace) · 한 번 든 책은 처음 파일 그대로 · 새 책 = 마지막 파일 · 저장 = 바뀐 파일만 · g (종류 표시) = _스티커첩1 */
-        const ownAlbName = n => '_스티커첩' + n + '.json';
-        const ownAlbPre = fs => { const A = [], seen = new Set(); (fs || []).forEach(x => { const m = /^_스티커첩(\d+)\.json$/.exec((x && x.name) || ''); if (m && +m[1] > 0 && !seen.has(+m[1])) { seen.add(+m[1]); A.push([+m[1], x.id]); } }); A.sort((a, b) => a[0] - b[0]); return A.length ? { A } : null; };
+        const ownIdxName = n => '목록' + n + '.json', ownThName = n => '목록' + n + '_썸네일.json';
+        const ownChunkOf = nm => { let m = /^목록(\d+)\.json$/.exec(nm || ''); if (m) return { t: 'L', n: +m[1] }; m = /^목록(\d+)_썸네일\.json$/.exec(nm || ''); return m ? { t: 'T', n: +m[1] } : null; };
+        /* 📒 스티커첩도 나눠 담기 (도련 11-20 · 저장 정리) : 스티커첩1.json · 스티커첩2.json … = 책(📒 바인더 + 🤍 이형지북) 올리는 크기 55KB씩 (chunkPlace) · 한 번 든 책은 처음 파일 그대로 · 새 책 = 마지막 파일 · 저장 = 바뀐 파일만 · g (종류 표시) = 스티커첩1 */
+        const ownAlbName = n => '스티커첩' + n + '.json';
+        const ownAlbPre = fs => { const A = [], seen = new Set(); (fs || []).forEach(x => { const m = /^스티커첩(\d+)\.json$/.exec((x && x.name) || ''); if (m && +m[1] > 0 && !seen.has(+m[1])) { seen.add(+m[1]); A.push([+m[1], x.id]); } }); A.sort((a, b) => a[0] - b[0]); return A.length ? { A } : null; };
         const ownPre = fs => { const P = { L: [], T: [] }, seen = new Set(); (fs || []).forEach(x => { const c = ownChunkOf(x && x.name); if (c && c.n > 0 && !seen.has(c.t + c.n)) { seen.add(c.t + c.n); P[c.t].push([c.n, x.id]); } }); P.L.sort((a, b) => a[0] - b[0]); P.T.sort((a, b) => a[0] - b[0]); return P.L.length ? P : null; };   // 🛟 백업 파일은 없앴어요 (도련 11-17 · 깨짐 = 올릴 때 구글 지문 md5 확인)
         const OWN_PEND = 'malang_own_pend', OWN_FRESH = 15000;
         /* 🖨 제작 규칙 (도련 11-14) : 내가 만든 도안을 프린터로 뽑을 때 · 상품공방 '🖨 제작 규칙' → prod.js MALANG_PROD.rules (없으면 아래 값)
@@ -243,7 +243,7 @@
             const d = ownK(k);
             if (OWN_HELD.idx.has(k)) return JSON.parse(JSON.stringify(OWN_HELD.idx.get(k)));   // ⏸ 아직 안 쓴 것이 진짜 (모아 두는 중)
             if (pre === undefined && d.cache) return JSON.parse(d.cache);         // 📱 한 기기 기준 (도련 11-17) : 이 창에서 읽거나 쓴 목록 그대로 (매번 드라이브에서 새로 받지 않아요 · 다른 기기 것은 돌아올 때 drive.js checkRemote)
-            const find = async () => { const dir = await ownKindDir(k, false); return dir ? ownPre(await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and name contains '_목록'`, 'id,name,modifiedTime')) : null; };
+            const find = async () => { const dir = await ownKindDir(k, false); return dir ? ownPre(await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and name contains '목록'`, 'id,name,modifiedTime')) : null; };
             let P = pre;
             if (P === undefined) { const m = ownFilesGet(k); P = m && Array.isArray(m.L) && m.L.length ? { L: m.L, T: m.T || [] } : await find(); }   // ⚡ 아는 번호면 찾지 않고 바로 (휴지통 · 지워진 번호는 changes 로 이미 잊었어요 ownForgetIds)
             const known = P => { d.Lf = new Map((P ? P.L : []).map(([n, id]) => [n, { id, b: '' }])); d.Tf = new Map((P ? P.T || [] : []).map(([n, id]) => [n, { id, b: '' }])); };   // 아는 파일 번호 = 되살려 쓸 때도 그 파일에 (같은 이름 파일이 둘 생기지 않게)
@@ -263,7 +263,7 @@
                 } else { const r = await ownRescue(k, 'corrupt'); if (r) return r; throw e; }
             }
             const first = R[0];
-            d.gone = ownGoneClean(window.ledgerMix ? ledgerMix('own:' + k, first.o.gone) : first.o.gone);   // 🚛 영구삭제 칸 (그 종류 _목록1.json · 도련 11-11) + 📒 장부 한 벌 (예전 파일로 바꿔치기해도 · js/drive.js)
+            d.gone = ownGoneClean(window.ledgerMix ? ledgerMix('own:' + k, first.o.gone) : first.o.gone);   // 🚛 영구삭제 칸 (그 종류 목록1.json · 도련 11-11) + 📒 장부 한 벌 (예전 파일로 바꿔치기해도 · js/drive.js)
             const gs = new Set(d.gone.map(x => x.u)), TM = d.tm || {}, L0 = [];
             R.forEach(x => {
                 d.Lf.set(x.n, { id: x.id, b: x.b, r: x.r });
@@ -300,7 +300,7 @@
         async function ownOrphanHeal(k) {
             const dir = await ownKindDir(k, false); if (!dir) return 0;
             const list = await ownIdxRead(k); if (!Array.isArray(list)) return 0;
-            const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,createdTime', true)).filter(x => /^[a-z0-9]+\.json$/i.test(x.name));
+            const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,createdTime', true)).filter(x => ownIsPaper(k, x.name));
             const knownF = new Set(list.map(e => e.f)), knownI = new Set(list.map(e => e.id));
             const goneS = new Set((ownK(k).gone || []).map(x => x.u));
             const cand = files.filter(x => !knownF.has(x.id) && Date.now() - Date.parse(x.createdTime || 0) > 3 * 60 * 1000);
@@ -340,7 +340,7 @@
             const dir = await ownKindDir(k, false); if (!dir) return none();
             const d0 = ownK(k);
             /* 그 폴더에 종이 파일이 있을 때만 종이로 되살려요 (예전엔 '처음 쓰는 종류'로 보고 빈 목록 → 종이는 남았는데 안 보이던 것 · 도련 11-06) */
-            const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,modifiedTime,createdTime')).filter(x => /^[a-z0-9]+\.json$/i.test(x.name));   // 내 종이만 (_ 목록 · 스티커첩 · 백업 · 공유하기 내-/받은- 파일은 빼요)
+            const files = (await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,modifiedTime,createdTime')).filter(x => ownIsPaper(k, x.name));   // 내 종이만 (_ 목록 · 스티커첩 · 백업 · 공유하기 내-/받은 것 파일은 빼요)
             if (!files.length) return none();                          // 종이도 없으면 = 정말 처음 쓰는 종류
             if (why === 'missing' && !files.some(x => Date.now() - Date.parse(x.createdTime || 0) > 10 * 60 * 1000)) { if (window.diag) diag('rescueWait', { k, papers: files.length }); return none(); }   // 방금 만든 종이뿐 = 첫 종이를 받는 중 (목록이 곧 생겨요 · 10분 넘은 종이가 있을 때만 되살려요)
             if (window.ledgerMix) d0.gone = ownGoneClean(ledgerMix('own:' + k, d0.gone || []));   // 📒 장부의 영구삭제도
@@ -395,7 +395,7 @@
             if (ownMode() === 'mem') { O.mem.idx[k] = list.map(e => Object.assign({}, e, { u: e.u.slice() })); O.mem.gone[k] = (ownK(k).gone || []).slice(); return; }
             const d = ownK(k), dir = await ownKindDir(k, true), cn = d.cn || (d.cn = new Map()), Lf = d.Lf || (d.Lf = new Map()), Tf = d.Tf || (d.Tf = new Map());
             const split = rows => { const m = {}, lines = rows.map(e => { const o = Object.assign({}, e), t = {}; OWN_SIDE.forEach(q => { if (o[q] != null && o[q] !== '') t[q] = o[q]; delete o[q]; }); if (Object.keys(t).length) m[e.id] = t; return o; }); return { lines, m }; };   // 줄 = 글자만 · 그림 정보 = 썸네일 파일
-            const listObj = (n, rows) => rows.length || n === 1 ? Object.assign({ v: 2, k, n, list: split(rows).lines }, n === 1 && d.gone && d.gone.length ? { gone: d.gone } : {}) : null;   // 🚛 영구삭제 칸도 _목록1.json 에 (영원히)
+            const listObj = (n, rows) => rows.length || n === 1 ? Object.assign({ v: 2, k, n, list: split(rows).lines }, n === 1 && d.gone && d.gone.length ? { gone: d.gone } : {}) : null;   // 🚛 영구삭제 칸도 목록1.json 에 (영원히)
             const lock = async (M, n, obj) => { const b = JSON.stringify(obj), cur = M.get(n); if (cur && cur.b === b) return null; return { b, raw: chunkBytes(b), up: await ownLock(obj) }; };   // 바뀐 파일만 잠가 봐요
             const { by, sealed } = await chunkFit(over => chunkPlace(list, e => e.id, cn, [...Lf.keys()], e => { const o = Object.assign({}, e); OWN_SIDE.forEach(q => { delete o[q]; }); return chunkBytes(JSON.stringify(o)); }, chunkLim(Lf, over)),
                 (n, rows) => lock(Lf, n, listObj(n, rows)), cn);                  // 📚 나눠 담기 공통 (js/drive.js · 📏 비율 · 빗나가면 다시)
@@ -418,13 +418,16 @@
             if (window.diag && d.n != null && list.length < d.n - 1) diag('shrink', { k, from: d.n, to: list.length });   // 🧾 목록이 한꺼번에 줄었어요 (다 쓴 종이 하나씩은 괜찮아요)
             d.n = list.length;
         }
+        /* 🏷 종이 파일 이름 = 씰_상품번호-시각무작위 (js/util.js fnNew) · 내가 만든 것 = 씰_내것 · 공유로 받은 것 = 씰_공유 */
+        const ownPaperName = s => fnNew(OWN_KIND[s.k || 'seal'] || '기타', s.from === 'mine' ? '내것' : s.from === 'share' ? '공유' : s.pid) + '.json';
+        const ownIsPaper = (k, n) => { const p = fnParse(n); return !!p && p.ps[0] === OWN_KIND[k]; };
         async function ownFileNew(sheet) {
             const body = await ownLock(sheet);
             if (ownMode() === 'mem') { const id = 'm' + ownRid(); O.mem.files.set(id, body); return id; }
-            const dir = () => ownKindDir(sheet.k || 'seal', true);   // 종류 폴더 (말랑달콤 / 씰 …)
+            const name = ownPaperName(sheet), dir = () => ownKindDir(sheet.k || 'seal', true);   // 종류 폴더 (말랑달콤 / 씰 …)
             let saved;
-            try { saved = await driveUpsert(await dir(), ownRid() + '.json', null, body); }
-            catch (e) { if (!(e && e.code === 'gone')) throw e; drive.folderIds.delete(ownDirKey(sheet.k || 'seal')); saved = await driveUpsert(await dir(), ownRid() + '.json', null, body); }
+            try { saved = await driveUpsert(await dir(), name, null, body); }
+            catch (e) { if (!(e && e.code === 'gone')) throw e; drive.folderIds.delete(ownDirKey(sheet.k || 'seal')); saved = await driveUpsert(await dir(), name, null, body); }
             ownFileKeep(saved.id, sheet);
             return saved.id;
         }
@@ -455,7 +458,7 @@
             if (!res.ok && res.status !== 404) throw await driveFail(res, 'delete');
         }
         /* 🤍 이형지북 스티커 = 그림 파일을 따로 만들지 않아요 (도련 11-21 '스티커 하나 붙일 때마다 파일이 생겨요 · 비효율' · 그림은 원래 시트에 그대로 · 어디 있는지만 적어요)
-             · 목록 한 줄 { id, n: 1, rel: 1, ref: { s: 원래 시트 id, c: 칸 } } (f 없음) · 이형지북 자리 = _스티커첩 it { s: 그 줄 id } (예전과 같아요)
+             · 목록 한 줄 { id, n: 1, rel: 1, ref: { s: 원래 시트 id, c: 칸 } } (f 없음) · 이형지북 자리 = 스티커첩 it { s: 그 줄 id } (예전과 같아요)
              · 원래 시트 줄 m = [이형지북에 가 있는 칸] (u 에도 들어 있어요 = 바구니 · 정리 책상에선 빈 칸) · 그 칸 그림은 시트 파일에 그대로
              · 다이어리에 붙여 다 쓰면 그때 시트에서 그 칸 그림을 지워요 (ownRefSpend) · 시트는 m 이 남아 있으면 다 써도 목록에 남아요 (바구니엔 안 보여요) */
         const ownMoved = e => Array.isArray(e && e.m) ? e.m : [];
@@ -543,7 +546,7 @@
                 const dir = await ownKindDir(k, false);
                 if (!dir) { pi = pa = null; }
                 else {
-                    const fs = await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and (name contains '_목록' or name contains '_스티커첩')`, 'id,name,modifiedTime,size');   // 📚 나눈 목록 · 썸네일 · 스티커첩 = 한 번에
+                    const fs = await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and (name contains '목록' or name contains '스티커첩')`, 'id,name,modifiedTime,size');   // 📚 나눈 목록 · 썸네일 · 스티커첩 = 한 번에
                     pi = ownPre(fs); pa = ownAlbPre(fs);
                 }
             }
@@ -590,7 +593,7 @@
             const items = [];
             for (const d of ds) {
                 const imgs = (d.imgs || []).slice(), th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));
-                items.push([{ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b, L: d.L }, Object.assign({}, d.us ? { us: d.us } : {}, th ? { th } : {})]);
+                items.push([{ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b, L: d.L, pid: d.pid, oid: d.oid }, Object.assign({}, d.us ? { us: d.us } : {}, th ? { th } : {})]);
             }
             return ownAddMany(items);
         }
@@ -606,6 +609,8 @@
             if (sheet.start) full.start = ent.start = 1;                          // 🎁 처음받기 (도련 11-09 · 분류는 basic)
             if (sheet.via) full.via = ent.via = String(sheet.via);
             if (sheet.by) full.by = ent.by = String(sheet.by).slice(0, 40);      // 📥 공유로 준 사람 (닉네임)                // 🎁 선물 종류 (capsule · season · event · person · all)
+            if (sheet.pid) full.pid = String(sheet.pid).slice(0, 60);             // 🏷 상품번호 (파일 이름에도)
+            if (sheet.oid) full.oid = String(sheet.oid).slice(0, 60);             // 🌈 작품번호 = 스티커 공유에 올린 번호
             if (sheet.b) full.b = sheet.b;                                        // 🛟 되살릴 때 들어갈 바구니 (😀 이모지)
             if (meta && meta.us) ent.us = meta.us.slice(0, 150);
             if (L) ent.L = L;                                                     // 바구니 카드도 배치 그대로
@@ -640,12 +645,12 @@
         }
 
         /* ---------- 📐 내 도안 (도련 11-09) : 작가는 틀을 가지고 있어요
-           - ✂️ 내가 만든 스티커(from 'mine')는 만들 때 도안이 저절로 하나 생겨요 → 말랑달콤 / 도안 / 내-<시각>.json (js/coll.js 모음 · 내-목록N.json)
+           - ✂️ 내가 만든 스티커(from 'mine')는 만들 때 도안이 저절로 하나 생겨요 → 말랑달콤 / 도안 / 도안_스티커-시각무작위.json (js/coll.js 모음 · 내-목록N.json)
            - 도안은 쓰는 물건이 아니라 안 사라져요 · 🧺 서랍의 종이만 쓰면 사라져요 (현실 : 원본 파일은 남고 인쇄한 스티커는 쓰면 끝)
            - 📄 한 장 더 찍기 = 도안 그대로 새 종이 한 장 (수량 = 처음 만든 것과 같아요 · OWN_MINE_Q) · 🗑 도안 버리기 = 다시 못 찍어요 (서랍의 종이는 그대로)
            - 📤 공유는 종이만 (받은 사람은 도안이 없어요 · 다 쓰면 끝) · ☁ 구글로 이동 때는 따라가요 (말랑달콤 폴더째)
            - 한 칸 : { id, th, x: { k 종류, nm 이름 } } · 원본 : { v: 1, sheet : ownAdd 에 넣은 종이 (수량 · 쓴 칸 없이), meta : { th } } */
-        const ownDesignColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '내-') : null;
+        const ownDesignColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '도안_스티커-') : null;
         async function ownDesignSave(sheet, meta) {
             if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const C = ownDesignColl(); if (!C) return '';
@@ -656,7 +661,7 @@
         }
         async function ownDesigns(k) {                                           // 그 종류의 도안 (새것부터)
             const C = ownDesignColl(); if (!C) return [];
-            return (await collAll(C)).filter(e => e && e.x && (!k || e.x.k === k)).sort((a, b) => (+b.id || 0) - (+a.id || 0));
+            return (await collAll(C)).filter(e => e && e.x && (!k || e.x.k === k)).sort(collNewer);
         }
         async function ownDesignPrint(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
                                                  // 🖨 도안 → 새 종이 (제작 규칙대로) → 새 종이 id
@@ -681,8 +686,8 @@
         window.ownDesigns = ownDesigns; window.ownDesignPrint = ownDesignPrint; window.ownDesignDrop = ownDesignDrop;
         /* ---------- 🪑 소품 도안 (도련 12-29 '도안완성 누른 것만 도안 폴더에 · 스티커 도안과 따로') : 소품앱 (js/propmaker.js) ✅ 도안완성 → 말랑달콤 / 도안 / 소품-<시각>.json (소품-목록N.json) · 스티커 도안 (내-) 과 다른 모음 = 프린터 · 폰 작업실에는 안 나와요
            - 한 칸 { id, th, x: { k: 'prop', nm } } · 원본 { v: 2, d: { A 부품, FL 폴더 } } (임시보관과 같은 모양) · 보기 · 다시 열기 · 버리기 = 컴퓨터 📐 내 도안 (js/tablet.js) */
-        const propDzColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '소품-') : null;
-        window.propDesigns = async () => { const C = propDzColl(); return C ? (await collAll(C)).filter(e => e && e.x && e.x.k === 'prop').sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; };
+        const propDzColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '도안_소품-') : null;
+        window.propDesigns = async () => { const C = propDzColl(); return C ? (await collAll(C)).filter(e => e && e.x && e.x.k === 'prop').sort(collNewer) : []; };
         window.propDesignSave = async (d, th) => { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = propDzColl(); if (!C) throw new Error('ready'); return collAdd(C, { v: 2, d }, th || '', { k: 'prop', nm: '내가 만든 소품' }); };
         window.propDesignItem = async id => { const C = propDzColl(), it = C && await collItem(C, id); return it && it.v === 2 && it.d && Array.isArray(it.d.A) ? it : null; };
         window.propDesignDrop = async id => { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = propDzColl(); if (C) await collRemove(C, id); };
@@ -929,11 +934,11 @@
         }
         /* 🎁 처음 선물 씰 (도련 11-06 · 상품공방 '처음받기') : 씰 시트 → ownTakeMany 에 넘길 종이 (ownTakeKit 과 같은 모양) */
         const ownKitUrl = async u => ownBlobUrl(window.kitPlain ? await kitPlain(u) : u);   // 📦 뭉치 자리 = 잘라서 낱장으로 (js/elements.js kitPlain · 그다음은 그대로)
-        async function ownKitDesc(us, nm, L) { return { k: 'seal', from: 'basic', nm, baked: !!L, imgs: await Promise.all(us.map(ownKitUrl)), us, L }; }
-        async function ownTakeKit(us, nm, L) {
+        async function ownKitDesc(us, nm, L, pid) { return { k: 'seal', from: 'basic', nm, pid, baked: !!L, imgs: await Promise.all(us.map(ownKitUrl)), us, L }; }
+        async function ownTakeKit(us, nm, L, pid) {
             if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = await Promise.all(us.map(ownKitUrl));
-            return ownAdd({ k: 'seal', from: 'basic', nm, baked: !!L, imgs, wh: await ownSizes(imgs), L }, { us });   // 🗺️ 배치 시트는 하얀 테두리째 잘라서 더 두르지 않아요
+            return ownAdd({ k: 'seal', from: 'basic', nm, pid, baked: !!L, imgs, wh: await ownSizes(imgs), L }, { us });   // 🗺️ 배치 시트는 하얀 테두리째 잘라서 더 두르지 않아요
         }
         /* ✂️ 만든 씰 : 하얀 테두리를 이미 두른 그림들 → 내 종이로 */
         async function ownTakeMine(srcs, opt) {
@@ -947,7 +952,7 @@
             if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = (d.imgs || []).slice();
             const th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));   // noTh : 바구니가 모양을 직접 그려요 (그린 떡메 · 속지 · 메모지)
-            return ownAdd({ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b, L: d.L },   // L = 🗺️ 시트 배치 (기본스티커 묶음 · 미리 받기 ownKitDesc 도 · 도련 12-08)
+            return ownAdd({ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b, L: d.L, pid: d.pid, oid: d.oid },   // L = 🗺️ 시트 배치 (기본스티커 묶음 · 미리 받기 ownKitDesc 도 · 도련 12-08)
                 Object.assign({}, d.us ? { us: d.us } : {}, th ? { th } : {}));
         }
         /* ---------- 📒 스티커첩 (도련 10-25) : 바인더 = 종이째 포켓에 · 이형지 = 낱개로 떼어 모으기
@@ -983,12 +988,12 @@
             if (!ks.every(k => O.kd[k] && O.kd[k].live && O.kd[k].alb)) return null;
             return { list: ownPick(ks), album: ownAlbPick(ks) };
         }
-        /* 📒 스티커첩은 종류마다 작은 파일 하나 (그 종류 폴더 / _스티커첩.json · 암호화) : 바인더에 꽂을 때 목록 파일을 건드리지 않아서 빨라요 (도련 10-25) */
+        /* 📒 스티커첩은 종류마다 작은 파일 하나 (그 종류 폴더 / 스티커첩.json · 암호화) : 바인더에 꽂을 때 목록 파일을 건드리지 않아서 빨라요 (도련 10-25) */
         async function ownAlbRead(k, pre) {                                      // pre : 이미 찾은 스티커첩 파일들 { A: [[번호, id]] } (ownOpenKind · null = 없음)
             if (ownMode() === 'mem') return O.mem.alb[k] ? JSON.parse(JSON.stringify(O.mem.alb[k])) : null;
             if (OWN_HELD.alb.has(k)) return JSON.parse(JSON.stringify(OWN_HELD.alb.get(k)));   // ⏸ 아직 안 쓴 것이 진짜 (모아 두는 중)
             const d = ownK(k);
-            const find = async () => { const dir = await ownKindDir(k, false); return dir ? ownAlbPre(await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and name contains '_스티커첩'`, 'id,name,modifiedTime')) : null; };
+            const find = async () => { const dir = await ownKindDir(k, false); return dir ? ownAlbPre(await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}' and name contains '스티커첩'`, 'id,name,modifiedTime')) : null; };
             let P = pre;
             if (P === undefined) { const m = ownFilesGet(k); P = m && Array.isArray(m.A) && m.A.length ? { A: m.A } : await find(); }   // ⚡ 아는 번호면 바로 (지워진 번호는 changes 로 이미 잊었어요)
             const known = P => { d.Af = new Map((P ? P.A : []).map(([n, id]) => [n, { id, b: '' }])); };   // 되살려 쓸 때도 그 파일에 (같은 이름 파일이 둘 생기지 않게)

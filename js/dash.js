@@ -405,7 +405,7 @@ ${mem ? `<div class="card"><small>메모리 (크롬)</small><span class="big">${
             const dv = typeof drive !== 'undefined' ? drive : null;
             const rows = [['상품 목록', prodState()], ['상품 목록 버전', esc(window.MALANG_PROD && window.MALANG_PROD.v)], ['드라이브', dv ? (dv.ready ? '✅ 연결' : dv.guest ? '🏠 로그인 없이' : '연결 전') : '—'], ['올릴 것 (바뀐 키)', dv && dv.dirtyKeys ? dv.dirtyKeys.size : '—'], ['인터넷', navigator.onLine ? '✅' : '❌ 끊김']];
             return `${table(['무엇', '지금'], rows)}<p class="tip" id="dashOutbox"></p>
-${mine ? `<h4>📦 내 실물 (js/mine.js)</h4>${table(['묶음', '상품', '기기 그림', '드라이브 그림 묶음', '받은- 파일', '목록 파일'], mine.kinds.map(k => [k.g, k.n, k.img, k.gf, k.cs, k.fid ? '✅' : '—']))}<p class="tip">서버와 다른 내 실물 = ${mine.diff}개 (0 이 보통 · 크면 서버가 바뀌었거나 비상)</p>` : ''}
+${mine ? `<h4>📦 내 실물 (js/mine.js)</h4>${table(['묶음', '상품', '기기 그림', '드라이브 그림 묶음', '받은 것 파일', '목록 파일'], mine.kinds.map(k => [k.g, k.n, k.img, k.gf, k.cs, k.fid ? '✅' : '—']))}<p class="tip">서버와 다른 내 실물 = ${mine.diff}개 (0 이 보통 · 크면 서버가 바뀌었거나 비상)</p>` : ''}
 <h4>⚠ 경고 · 오류 (최근 ${D.errs.length}개 · 새것이 위)</h4>${table(['시각', '', '내용'], D.errs.slice().reverse().slice(0, 80).map(e => [(e.t / 1000).toFixed(1) + '초', e.lv === 'error' ? '<span class="warn">오류</span>' : '경고', esc(e.s)]))}`;
         },
         days() {

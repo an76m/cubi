@@ -80,6 +80,7 @@
                 else if (kind === 'memo') out.push({ bigs, t: x.t, cnt: `${+x.P.묶음장수}장`, inf: `📝 ${+x.P.묶음장수}장`, look: 'memoimg', thumbs: [thumb(x.url, 120)],   // 📝 한 묶음 · 글자색 = 상품
                     take: async () => { const d = await sbData(kitAt(x.url, 600)); return { k, imgs: [d.src], q0: +x.P.묶음장수, x: { pp: 'img', w: d.w, h: d.h, tc: x.P.글자색, mm: +x.P.가로 } }; } });   // 📏 가로 mm (상품공방)
             });
+            out.forEach((o, i) => { const t = o.take, id = String((list[i].P || {}).id || ''); o.take = async () => Object.assign(await t(), { pid: id }); });   // 🏷 상품번호 (종이 파일 이름 · js/own.js)
             return out;
         }
         async function sbShelf(kind) {

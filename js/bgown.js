@@ -1,11 +1,11 @@
 /* 말랑달콤 다이어리 - js/bgown.js
    🌈 배경지 = 상품 (도련 10-28 · 다이어리처럼) : 🏪 기본상품점 → 🌈 배경지 (🎨 단색 · ☁️ 패턴) 에서 받아야 내 것 · 같은 것도 또 받아요 · 🗑 버리면 바로 영구 삭제
    - 🌈 배경지 창의 '기본' 칸 = 내 배경지 보관함 (받은 것만) · 처음 온 다꾸러는 상품공방에서 '처음받기'에 체크한 배경지를 들고 시작해요 (도련 11-06 · 앱이 정하지 않아요)
-   - 내 배경지 'diary_bg_own' [{ u: 하나하나 id, p: 배경지 id (js/patterns.js BG_PATTERNS = 서버 상품), c: 파일 id }] (🔐 배경지 / _목록.json · 게스트는 이 기기 · 도련 11-07)
+   - 내 배경지 'diary_bg_own' [{ u: 하나하나 id, p: 배경지 id (js/patterns.js BG_PATTERNS = 서버 상품), c: 파일 id }] (🔐 배경지 / 목록.json · 게스트는 이 기기 · 도련 11-07)
        · 💤 앱을 켤 때 안 읽어요 (폰 · 책상 모두 · 지금 깐 배경지는 설정.json) → 🌈 배경지 창 · 🏪 샵 받기 · 🗑 버리기 · 되돌리기 때 bgoReady 가 한 번 읽어요 (js/drive.js keyFileLoad)
-       · 🆕 처음 온 다꾸러 = 선물 배경지가 있으면 첫 접속에 바로 _목록.json 한 줄씩 (from 선물 · 받은- 파일 없음 · 선물이 없으면 목록 파일도 안 만들어요 · 도련 11-07)
+       · 🆕 처음 온 다꾸러 = 선물 배경지가 있으면 첫 접속에 바로 목록.json 한 줄씩 (from 선물 · 받은 것 파일 없음 · 선물이 없으면 목록 파일도 안 만들어요 · 도련 11-07)
        · 목록 파일이 없으면 = 되살리기 (배경지 폴더 파일 + 처음 선물 · js/desk.js giftRead)
-       · 🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 배경지 / 받은-<c>.json 🔐 (js/coll.js ofAdd · 내가 만든 배경지 = 내-) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
+       · 🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 배경지 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 내가 만든 배경지 = 내-) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
        · 설정.json 에 목록이 없어지면 = 배경지 폴더 파일로 되살려요 · 🚛 버리면 바로 영구 삭제 (도련 11-11)
    - 쓰던 배경지를 버려서 같은 배경지가 하나도 안 남으면 배경을 빼요
    ※ js/skins.js · js/bin.js 다음에 읽어요 (patItems · patCatsPaint · renderPatternList 가 여기 함수를 불러요 · js/basket.js 샵) */
@@ -29,7 +29,7 @@
             const L = bgoOwned(), t = L.find(x => x.u === it.u); if (t && !t.c) { t.c = c; bgoSet(L); }
         }
 
-        function bgoGift() { const L = bgoFirst().map(x => Object.assign(x, { g: 1 })); if (L.length) bgoSet(L); else bgoMem(L); }   // 🎁 선물도 배경지 / _목록.json 에 (선물이 없으면 파일을 안 만들어요 · 도련 11-07)
+        function bgoGift() { const L = bgoFirst().map(x => Object.assign(x, { g: 1 })); if (L.length) bgoSet(L); else bgoMem(L); }   // 🎁 선물도 배경지 / 목록.json 에 (선물이 없으면 파일을 안 만들어요 · 도련 11-07)
         async function bgoRescue() {                                           // 🛟 로그인했는데 목록이 없으면 = 배경지 폴더 + 처음 선물 (있으면 되살리기 · 처음 온 다꾸러만 선물)
             const had = window.deskGiftRead ? await deskGiftRead() : null;
             const lost = keyMade('bgown');                                       // 📝 목록 파일을 만든 적이 있어요 = 없어진 것 · 아니면 아직 선물 그대로 (폴더를 안 뒤져요 · 도련 11-07)
@@ -87,7 +87,7 @@
         BIN_KINDS.bg = {
             name: e => { const p = bgoPat(e.p); return `🌈 ${p ? p.name + ' ' : ''}배경지`; },
             restore: async e => { await bgoReady(); if (bgoPat(e.p)) bgoSet(bgoOwned().filter(x => x.u !== e.id).concat([Object.assign({ u: e.id, p: e.p }, e.c ? { c: e.c } : {}, e.g ? { g: 1 } : {})]));  },
-            purge: e => ofDel(DIRS.pattern, e.c)                                // 🗂 배경지 폴더 파일 (도련 11-05)
+            purge: e => ofDel(DIRS.pattern, e.c, e.p)                                // 🗂 배경지 폴더 파일 (도련 11-05)
         };
         /* 🏪 기본상품점 → 🌈 배경지 (js/basket.js) : 🎨 단색 · ☁️ 패턴 · 같은 것도 또 받아요 */
         function bgoShopList() { return BG_PATTERNS.filter(p => p.tier === 'free').map(p => ({ cnt: p.name || '배경지', look: 'bg', pid: p.id, sec: patG(p), give: () => bgoGive(p.id), name: `${p.name || ''} 배경지`.trim() })); }

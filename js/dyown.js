@@ -1,13 +1,13 @@
 /* 말랑달콤 다이어리 - js/dyown.js
    📚 가진 다이어리 · 🧩 바인더 재료 (도련 11-07 · 981 "통일")
-   - 📚 다이어리 / _목록.json 'diary_own' = 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 모두) · 줄마다 from (gift 첫 선물 · basic 샵 · mine 내가 만들거나 조립)
+   - 📚 다이어리 / 목록.json 'diary_own' = 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 모두) · 줄마다 from (gift 첫 선물 · basic 샵 · mine 내가 만들거나 조립)
        · 📅 날짜형 { id: '2026b-분홍-1', t: 'date', from, at, f } · 날짜형바인더는 + cv (끼운 표지) · rf [끼운 날짜 내지]
        · 📓 노트 { id: 'my…', t: 'note', from, … 설계도 } (js/dymaker.js dmkClean)
        · 🗂️ 페이지바인더 { id: 'my…', t: 'binder', from, cv · cvf (표지 · 표지 from) · rf [끼운 내지 · 내지마다 from] … }
    - 📓 노트(날짜형 · 페이지형) = 완제품 → 받거나 만들면 바로 이 목록에
    - 🗂️ 바인더(날짜형 · 페이지형) = 조립품 → 받거나 만든 표지 · 내지는 재료 목록에 있다가 🧩 조립하면 이 목록에 한 줄 · 쓴 재료는 재료 목록에서 빠져요 (현실처럼)
        · 🧥 씌운 커버 = 그 줄에 ck { id, pid, from } (js/dycase.js) · 벗은 커버 = 재료 목록 파일의 'diary_case_own'
-       · 🧩 재료 = 다이어리 / _바인더재료목록.json 'diary_cover_own' (cover 페이지 표지 · dcover 해가 적힌 날짜 표지) · 같은 파일 'diary_refill_own' (refill 페이지 내지 · drefill 날짜 내지)
+       · 🧩 재료 = 다이어리 / 바인더재료목록.json 'diary_cover_own' (cover 페이지 표지 · dcover 해가 적힌 날짜 표지) · 같은 파일 'diary_refill_own' (refill 페이지 내지 · drefill 날짜 내지)
        · 날짜 내지는 해가 없어요 = 끼운 표지의 해를 따라가요 · 해가 지난 표지는 조립 못 해요 · 날짜형바인더는 조립한 뒤 내지를 빼지 않아요
        · 페이지바인더는 내지를 빼면 재료로 돌아와요 (꾸민 페이지가 있는 내지는 못 빼요) · 표지를 바꾸면 예전 표지도 돌아와요
        · 💤 재료 목록은 앱을 켤 때 안 읽어요 (🧩 조립 · 만들기 · 샵에서 받을 때 dymReady) · 바뀔 때 처음 생겨요
@@ -37,7 +37,7 @@
         const dyoFrom = (v, def) => DYO_FROM.includes(v) ? v : def;
 
         /* 🧩 바인더 재료 */
-        const DYM = { case: { key: 'diary_case_own', l: 'malang_case_own', w: 'bmown' }, /* 🧥 벗어 둔 다이어리커버 (js/dycase.js) */ cover: { key: 'diary_cover_own', l: 'malang_cover_own', w: 'bmown' }, refill: { key: 'diary_refill_own', l: 'malang_refill_own', w: 'bmown' } };   // 🧩 다이어리 / _바인더재료목록.json 한 파일에 두 칸 (도련 11-08)
+        const DYM = { case: { key: 'diary_case_own', l: 'malang_case_own', w: 'bmown' }, /* 🧥 벗어 둔 다이어리커버 (js/dycase.js) */ cover: { key: 'diary_cover_own', l: 'malang_cover_own', w: 'bmown' }, refill: { key: 'diary_refill_own', l: 'malang_refill_own', w: 'bmown' } };   // 🧩 다이어리 / 바인더재료목록.json 한 파일에 두 칸 (도련 11-08)
         const dymKind = t => t === 'cover' ? 'cover' : t === 'refill' ? 'refill' : t === 'case' ? 'case' : '';
         const dymIs = t => !!dymKind(t);
         function dymAll(k) { const v = prefGet(DYM[k].key, DYM[k].l); const L = Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && dymKind(x.t) === k) : []; if (k === 'cover') L.forEach(dyoMy); return L; }
@@ -63,7 +63,7 @@
             dymP.catch(e => { console.warn('🧩 재료 목록', e); if (dymGen === gen) dymP = null; });
             return dymP;
         }
-        const dymNewId = () => 'my' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const dymNewId = () => 'my' + fnTail();                                // 🏷 시각 + 무작위 (js/util.js · 한 권 폴더 이름에도 그대로)
 
         window.dyoMy = dyoMy; window.dyoAll = dyoAll; window.dyoGet = dyoGet; window.dyoPut = dyoPut; window.dyoDel = dyoDel; window.dyoHas = dyoHas; window.dyoSet = dyoSet;
         window.dymAll = dymAll; window.dymGet = dymGet; window.dymPut = dymPut; window.dymDel = dymDel; window.dymReady = dymReady; window.dymIs = dymIs;

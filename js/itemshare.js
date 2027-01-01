@@ -79,7 +79,7 @@
             const wh = Array.isArray(it.wh) ? it.wh.slice(0, 150).map(p => Array.isArray(p) && p.length === 2 && p.every(n => typeof n === 'number' && isFinite(n) && n >= 0 && n < 1e5) ? p.slice() : [0, 0]) : undefined;
             return { k: it.k, nm: String(it.nm == null ? '' : it.nm).replace(/[<>"'`\\]/g, '').slice(0, 40), ts: !!it.ts, baked: !!it.baked, imgs: it.imgs.slice(), wh, x: ishObj(it.x), q0: typeof it.q0 === 'number' && isFinite(it.q0) && it.q0 >= 0 && it.q0 < 1e4 ? it.q0 : undefined, b: ishStr(it.b, 16) || undefined, th: imgOk(it.th) ? it.th : '' };
         }
-        async function ishReceive(o, board) {                         // board = 🌈 스티커 공유에서 받음 = 🛍 몇 번이고 (남이 올린 스티커 = 상품처럼 살 때마다 새 1개 · 도련 12-30) · 없으면 📤 파일 = 한 번만
+        async function ishReceive(o, board, oid) {                         // board = 🌈 스티커 공유에서 받음 = 🛍 몇 번이고 (남이 올린 스티커 = 상품처럼 살 때마다 새 1개 · 도련 12-30) · 없으면 📤 파일 = 한 번만
             let body = null;
             if (!o || o.malang_share !== 1 || typeof o.d !== 'string') { showMsg('⚠ 말랑달콤 공유 파일이 아니에요.'); return 0; }
             try { body = await ownUnlock(o.d, ISH_WHO); } catch (e) { body = null; }
@@ -92,7 +92,7 @@
                     if (!window.ownMode || !ownMode()) { showMsg('🔐 로그인하거나 🏠 로그인 없이 다꾸할 때 받을 수 있어요.'); return 0; }
                     for (const it of body.items) {
                         const c = ishCleanSticker(it); if (!c) { skip++; continue; }
-                        await ownTake({ k: c.k, from: 'share', by: String(body.by || '').replace(/[<>"'`\\]/g, '').slice(0, 40), nm: c.nm, ts: c.ts, baked: c.baked, imgs: c.imgs, wh: c.wh, x: c.x, q0: c.q0, b: c.b, th: c.th, noTh: !c.th });
+                        await ownTake({ k: c.k, from: 'share', oid, by: String(body.by || '').replace(/[<>"'`\\]/g, '').slice(0, 40), nm: c.nm, ts: c.ts, baked: c.baked, imgs: c.imgs, wh: c.wh, x: c.x, q0: c.q0, b: c.b, th: c.th, noTh: !c.th });
                         n++; g.set((n + skip) / body.items.length * 100);
                     }
                 } else if (body.kind === 'desk') {

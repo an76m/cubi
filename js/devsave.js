@@ -106,6 +106,7 @@
                 let m;
                 if ((m = /^name='((?:\\.|[^'\\])*)'$/.exec(part))) c.name = m[1].replace(/\\(.)/g, '$1');
                 else if (/^\(name='.*'\)$/.test(part)) c.names = [...part.matchAll(/name='((?:\\.|[^'\\])*)'/g)].map(x => x[1].replace(/\\(.)/g, '$1'));   // (name='가' or name='나') · 🎒 수납함 두 파일 한 번에 (js/own.js)
+                else if (/^\(?name contains '/.test(part)) c.has = [...part.matchAll(/name contains '((?:\\.|[^'\\])*)'/g)].map(x => x[1].replace(/\\(.)/g, '$1'));   // 앞부분으로 찾기
                 else if ((m = /^'([^']*)' in parents$/.exec(part))) c.parent = m[1];
                 else if ((m = /^mimeType(!?)='(.*)'$/.exec(part))) c.folder = m[1] ? (m[2] === FOLDER ? false : null) : (m[2] === FOLDER ? true : null);
                 else if ((m = /^trashed=(true|false)$/.exec(part))) c.trashed = m[1] === 'true';
@@ -118,6 +119,7 @@
                 if (pp != null && vParent(p) !== pp) return;
                 if (c.name != null && vName(p) !== c.name) return;
                 if (c.names && !c.names.includes(vName(p))) return;
+                if (c.has && !c.has.some(h => vName(p).startsWith(h))) return;
                 if (c.folder === true && e.k !== 'd') return;
                 if (c.folder === false && e.k !== 'f') return;
                 out.push(p);
@@ -274,7 +276,7 @@
                 const [ks, vs] = await Promise.all([dvReq(st.getAllKeys()), dvReq(st.getAll())]);
                 return ks.map((k, i) => [String(k), vs[i]]);
             });
-            return all.filter(([p, t]) => typeof t === 'string' && p.startsWith(DV_TOP + '/') && (V.idx.get(p) || {}).k === 'f');
+            return all.filter(([p, t]) => typeof t === 'string' && p.startsWith(DV_TOP + '/') && (V.idx.get(p) || {}).k === 'f').map(([p, t]) => [p.split('/').map(dnDec).join('/'), t]);   // 이름 = 기호 → 한글 (올릴 때 다시 기호로)
         }
         async function dvRelock(text, to) {                              // 🔐 'device' 열쇠 → 구글 계정 열쇠 (파일 통째 · 안에 든 글 모두)
             const one = async str => { try { return await ownLock(await ownUnlock(str, 'device'), to); } catch (e) { return str; } };   // 못 열면 그대로

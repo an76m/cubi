@@ -450,11 +450,11 @@
     window.abRelCap = abRelCap;
     const abMine = arr => (arr || []).filter(x => x.k === B.kind);
     const abCol = b => abBdP(b).P.색.slice(0, 2);                              // 그 바인더 디자인 색 [겉, 테두리]
-    /* 📥 받은 📒 스티커바인더 · 🤍 이형지북 (도련 11-08) : 샵 · 처음 선물로 받으면 종류 없이 이 목록에 → 스티커 창(📒 정리하기)에서 📥 불러오면 그 종류 _스티커첩.json 으로 옮겨요
-         · 저장 = 소품 · 문구와 같은 목록 파일 (🔐 말랑달콤 / 빈스티커첩 / _목록.json 두 칸 · _목록_백업.json · 받은- 파일은 섞여요 (종류 = 상품) · js/drive.js esown · 💤 쓸 때 읽어요)
+    /* 📥 받은 📒 스티커바인더 · 🤍 이형지북 (도련 11-08) : 샵 · 처음 선물로 받으면 종류 없이 이 목록에 → 스티커 창(📒 정리하기)에서 📥 불러오면 그 종류 스티커첩.json 으로 옮겨요
+         · 저장 = 소품 · 문구와 같은 목록 파일 (🔐 말랑달콤 / 빈스티커첩 / 목록.json 두 칸 · 목록_백업.json · 받은 것 파일은 섞여요 (종류 = 상품) · js/drive.js esown · 💤 쓸 때 읽어요)
          · 한 줄 { id, pid : 상품, n : 시트 수 · 쪽수, lb : 라벨, at, from : basic 샵 · gift 처음 선물 · back 되돌린 것, c : 원본 파일 }
-         · 📦 실제 책처럼 (도련 11-08 · 소품 · 문구와 같아요) : 🏪 샵에서 받으면 목록 한 줄 + 원본 파일 받은-<c>.json (🔐 · js/coll.js ofAdd) · 🎁 처음 선물 = 목록에만
-           📥 불러오면 화면에만 · ✔ 완료 때 그 종류(씰 · 조각 …) _스티커첩N.json 에 적히고 → 이 폴더에서는 목록 한 줄 · 원본 파일 둘 다 지워요 (도련 11-21 · abLoadFree · abLoadsCommit)
+         · 📦 실제 책처럼 (도련 11-08 · 소품 · 문구와 같아요) : 🏪 샵에서 받으면 목록 한 줄 + 원본 파일 종류_상품번호-시각무작위.json (🔐 · js/coll.js ofAdd) · 🎁 처음 선물 = 목록에만
+           📥 불러오면 화면에만 · ✔ 완료 때 그 종류(씰 · 조각 …) 스티커첩N.json 에 적히고 → 이 폴더에서는 목록 한 줄 · 원본 파일 둘 다 지워요 (도련 11-21 · abLoadFree · abLoadsCommit)
            ↩ 빼면 스티커첩에서 지우고 → 이 폴더에 목록 한 줄 · 원본 파일을 다시 만들어요 · 목록이 없어지면 백업 → 원본 파일들로 되살려요
          · 빈 책(꽂은 것 · 붙인 것이 없는 책)만 ↩ 빼기 = 이 목록으로 돌아와요 · 책상 위 종류 없는 책 톡 = 안내만 */
     const FR = { bd: { key: 'diary_sbd_own', l: 'malang_sbd_own', w: 'esown', get dir() { return DIRS.emptyBook; } }, rl: { key: 'diary_rlb_own', l: 'malang_rlb_own', w: 'esown', get dir() { return DIRS.emptyBook; } } };   // 📥 빈스티커첩 한 폴더 (도련 11-08)
@@ -489,7 +489,7 @@
     async function abTakeTool(t, pid) {
         await frReady();
         const o = frNew(t, pid, 'basic');
-        if (window.ofAdd) { const c = await ofAdd(FR[t].dir, { u: o.id, id: o.pid, from: 'basic' }); if (c) o.c = c; }   // 📦 원본 파일 받은-<c>.json (소품 · 문구처럼 · 게스트는 목록만)
+        if (window.ofAdd) { const c = await ofAdd(FR[t].dir, { u: o.id, id: o.pid, from: 'basic' }); if (c) o.c = c; }   // 📦 원본 파일 종류_상품번호-시각무작위.json (소품 · 문구처럼 · 게스트는 목록만)
         window.abLastGiven = { id: o.id, t: Date.now() };
         if (window.shopBagOn && shopBagOn() && window.dkBagHold) dkBagHold(o.id);   // 🛍️ 봉투 카드가 이 책을 기억해요
         frSet(t, frAll(t).concat([o]));
@@ -498,7 +498,7 @@
     }
     /* 📒 🤍 책상에 놓는 스티커첩 (도련 10-30 · js/desk.js dkVolsPaint) : [{ id, t: 'bd' | 'rl', k: 종류, lb, col: [바탕, 진한 색], mm: [가로, 세로] 규격 }] · 톡 = 그 종류 창에서 그 책 펼치기 */
     window.abTakeTool = abTakeTool; window.abFreeOpen = abFreeOpen; window.abLoadFree = abLoadFree; window.abReturnFree = abReturnFree;
-    /* 🚛 📥 받아 둔 책 (종류 없는 빈 책) 버리기 (도련 11-23 · 1420 · 🗄️ 📒 스티커첩 서랍 🗑 버리기 · js/deskbook.js) : 목록 줄 + 원본 파일 받은-<c>.json 을 지워요
+    /* 🚛 📥 받아 둔 책 (종류 없는 빈 책) 버리기 (도련 11-23 · 1420 · 🗄️ 📒 스티커첩 서랍 🗑 버리기 · js/deskbook.js) : 목록 줄 + 원본 파일 종류_상품번호-시각무작위.json 을 지워요
          · 스티커 정리에 쓰는 책(종류 서랍 스티커첩)은 여기 없어요 → 정리에서 ↩ 빼기(빈 책만)로 이 목록에 돌린 뒤 버려요 */
     window.abFreeHas = async id => { await frReady(); return ['bd', 'rl'].some(t => frAll(t).some(x => x.id === id)); };
     window.abFreeBin = async ids => {
@@ -506,7 +506,7 @@
         for (const t of ['bd', 'rl']) {
             const L = frAll(t), out = L.filter(x => ids.includes(x.id)); if (!out.length) continue;
             frSet(t, L.filter(x => !ids.includes(x.id)));
-            out.forEach(x => { if (x.c && window.ofDel) ofDel(FR[t].dir, x.c); });
+            out.forEach(x => { if (x.c && window.ofDel) ofDel(FR[t].dir, x.c, x.pid); });
         }
     };
     window.abDeskList = async () => {
@@ -608,7 +608,7 @@
         const done = AB.loads.slice(); if (!done.length) return;
         await frReady();
         done.forEach(l => frSet(l.t, frAll(l.t).filter(b => b.id !== l.x.id)));
-        done.forEach(l => { if (l.x.c && window.ofDel) ofDel(FR[l.t].dir, l.x.c); });
+        done.forEach(l => { if (l.x.c && window.ofDel) ofDel(FR[l.t].dir, l.x.c, l.x.pid); });
         AB.loads = AB.loads.filter(l => !done.includes(l));
         if (window.dkDeskBooks) dkDeskBooks(true);
     }
@@ -1420,9 +1420,9 @@
     const SH_KINDS = {
         seal: ['씰스티커', async () => {
             const kit = await basicKit(), out = [];
-            kit.sheets.filter(x => !(x.P && x.P.스토어)).reverse().forEach(x => out.push([x.us, x.pv, x.L]));   // 💎 스토어(유료) 씰은 빼요       // 새로 들어온 것(뒤 번호)이 맨 앞 · pv = 묶음 미리보기 한 장
+            kit.sheets.filter(x => !(x.P && x.P.스토어)).reverse().forEach(x => out.push([x.us, x.pv, x.L, x.P && x.P.id]));   // 💎 스토어(유료) 씰은 빼요       // 새로 들어온 것(뒤 번호)이 맨 앞 · pv = 묶음 미리보기 한 장
             kit.images.slice().reverse().forEach(x => out.push([[x.u]]));            // 낱장
-            const items = out.map(([us, pv, L]) => ({ cnt: `씰 ${us.length}개`, inf: `🏷️ ${us.length}개`, look: 'grid', pv, L, thumbs: us, bigs: us, take: () => ownKitDesc(us, '', L) }));   // 🗺️ L = 시트 배치 그대로
+            const items = out.map(([us, pv, L, pid]) => ({ cnt: `씰 ${us.length}개`, inf: `🏷️ ${us.length}개`, look: 'grid', pv, L, thumbs: us, bigs: us, take: () => ownKitDesc(us, '', L, pid) }));   // 🗺️ L = 시트 배치 그대로
             return items;
         }],
         piece: ['조각스티커', async () => window.sbShelf ? sbShelf('piece') : []],
@@ -1448,10 +1448,10 @@
     };
     /* 🎁 처음 선물 (도련 11-06 · 상품공방 '처음받기' 체크 = 처음 온 다꾸러에게 · 앱은 체크된 것만 줘요 · js/desk.js giftEnsure)
        스티커 = 🏷️ 씰 · 🧩 조각 · 📄 모조지 · 🧻 떡메 · 📃 속지 · 📝 메모지 · 🎁 캡슐 (🎀 마스킹테이프는 마테 정리함에 꽂아서 따로 · dkStarterTapes)
-       → ownTakeMany 에 넘길 종이 [] · 그 종류 목록(_목록.json)에 들어가요 · 💎 스토어 상품은 빼요 · 숨김이어도 체크하면 줘요 */
+       → ownTakeMany 에 넘길 종이 [] · 그 종류 목록(목록.json)에 들어가요 · 💎 스토어 상품은 빼요 · 숨김이어도 체크하면 줘요 */
     async function bkStarterSheets() {
         const jobs = [], one = f => jobs.push(Promise.resolve().then(f).catch(e => { console.warn('🎁 처음 선물 스티커', e); return null; }));
-        try { const kit = await basicKit(); kit.sheets.filter(x => x.P && x.P.처음받기 && !x.P.스토어).forEach(x => one(() => ownKitDesc(x.us, '', x.L))); } catch (e) { console.warn('🎁 처음 선물 씰', e); }
+        try { const kit = await basicKit(); kit.sheets.filter(x => x.P && x.P.처음받기 && !x.P.스토어).forEach(x => one(() => ownKitDesc(x.us, '', x.L, x.P.id))); } catch (e) { console.warn('🎁 처음 선물 씰', e); }
         for (const kind of ['piece', 'paper', 'tk', 'leaf', 'memo']) (window.sbStarter ? await sbStarter(kind) : []).forEach(x => one(x.take));
         const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => svgData(t)) : Promise.resolve(u);
         (window.capsStarter ? capsStarter() : []).forEach(f => one(f));        // 🎁 캡슐 (js/gacha.js)

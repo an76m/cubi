@@ -113,7 +113,7 @@
                 const bk = window.dyyBookId ? dyyBookId() : '', idx = bk ? await getMonthIndex(0, 0, false, bk) : null;   // 📔 펼친 권 폴더의 모든 날
                 if (!idx) { sr.synced = true; return; }
                 const byYear = new Map([['d' + bk, []]]);
-                idx.files.forEach((f, name) => { const r = parseDayFile(name); if (r && !r.cover) byYear.get('d' + bk).push([r, f]); });
+                idx.files.forEach((f, name) => { const r = parseDayFile(name, bk); if (r && !r.cover) byYear.get('d' + bk).push([r, f]); });
                 const need = [];
                 for (const sc of byYear.keys()) {
                     const Y = await srYear(sc), seen = new Set();

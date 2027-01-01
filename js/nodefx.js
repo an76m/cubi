@@ -265,18 +265,18 @@ const own = st => st && Array.isArray(st.L) && st.L.length === 1 && st.L[0].t ==
    부품 : 원본 = nd · 표 x = { p: 1, nm } · th 작은 그림 / 함수 : 표 x = { g: 1, nm, P } (함수는 작아서 표 한 번에 다 읽어요 = 요청 한 번) */
 const coll = pre => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), pre) : null, tryOn = () => { if (window.shopTryOn && shopTryOn()) throw (window.shopTryErr ? shopTryErr() : new Error('try')); };
 const LIB = new Map(); let libP = null;   // 내 함수 : id → { id, nm, P, c 모음 번호 }
-const PRE = { '': '부품-', shp: '모양-' };
+const PRE = { '': '도안_부품-', shp: '도안_모양-' };
 const store = {   // 🪄 필터 = 내 필터 모음 그대로 (js/stackfx.js store · '필터-' · 쌓은 차례가 이 부품 한 칸)
-  async list(kd = '') { const C = coll(PRE[fam(kd)]); return C ? (await collAll(C)).filter(e => e && e.x && e.x.p).sort((a, b) => (+b.id || 0) - (+a.id || 0)) : []; },
+  async list(kd = '') { const C = coll(PRE[fam(kd)]); return C ? (await collAll(C)).filter(e => e && e.x && e.x.p).sort(collNewer) : []; },
   async get(id, kd = '') { let it; if (kd === 'flt') { const f = await StackFx.store.get(id), s = own(f && f.st); it = s && Object.assign({}, val(s), { n: f.nm || s.nd.n }); } else { const C = coll(PRE[fam(kd)]); it = C && await collItem(C, id); } if (!it) return null; await store.fns(); return fresh(Object.assign({}, it, { id, kd: it.kd || kd })); },
   async save(id, nd, th) { tryOn(); const q = clean(nd); if (!q) throw new Error('ready'); if (q.kd === 'flt') return StackFx.store.save(id || null, { st: { v: 1, L: [{ t: 'my', on: true, v: {}, at: {}, nd: q }] }, nm: q.n }, th); const C = coll(PRE[fam(q.kd || '')]); if (!C) throw new Error('ready'); const it = { n: q.n, P: q.P, F: q.F, ...(q.kd ? { kd: q.kd } : {}) }, x = { p: 1, nm: q.n }; if (id) { await collSet(C, id, it, th, x); return id; } return collAdd(C, it, th, x); },
   async drop(id, kd = '') { tryOn(); const C = coll(PRE[fam(kd)]); if (C) await collRemove(C, id); },
   /* 내 함수 모두 (접속마다 한 번) */
-  fns() { return libP || (libP = (async () => { const C = coll('함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, kd: kdOf(e.x.kd), c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
+  fns() { return libP || (libP = (async () => { const C = coll('도안_함수-'); if (!C) return LIB; const A = (await collAll(C)).filter(e => e && e.x && e.x.g).map(e => ({ id: e.x.id || e.id, nm: e.x.nm, P: e.x.P, kd: kdOf(e.x.kd), c: e.id })); (order(A) || []).forEach(f => { if (!LIB.has(f.id)) put(f); });
 return LIB; })().catch(e => { libP = null; throw e; })); },
-  async saveFn(f) { tryOn(); const C = coll('함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); },
+  async saveFn(f) { tryOn(); const C = coll('도안_함수-'); if (!C) throw new Error('ready'); const x = { g: 1, id: String(f.id), nm: f.nm, P: cp(f.P), ...(f.kd ? { kd: f.kd } : {}) }, it = { nm: f.nm }; if (f.c) await collSet(C, f.c, it, '', x); else f.c = await collAdd(C, it, '', x); },
   /* 내 함수 버리기 = 바로 영구 삭제 (만든 것에는 통째로 담겨 있어서 그대로예요) */
-  async dropFn(id) { tryOn(); const f = LIB.get(String(id)); if (!f) return; if (f.c) { const C = coll('함수-'); if (!C) throw new Error('ready'); await collRemove(C, f.c); } LIB.delete(f.id); } };
+  async dropFn(id) { tryOn(); const f = LIB.get(String(id)); if (!f) return; if (f.c) { const C = coll('도안_함수-'); if (!C) throw new Error('ready'); await collRemove(C, f.c); } LIB.delete(f.id); } };
 /* 함수 하나를 내 함수로 (속에서 쓰는 함수가 먼저 있어야 해요) */
 function put(f) { const P = cleanP(f.P, 'ret', i => LIB.has(i)); if (!P) return null; const q = LIB.get(String(f.id)) || { id: String(f.id) }; q.nm = f.nm; q.P = P; q.kd = kdOf(f.kd); if (f.in) q.in = 1; if (f.c) q.c = f.c; LIB.set(q.id, q); NX.reg(q); return q; }
 /* 함수의 넣는 칸이 바뀌었으면 없어진 칸의 선 · 막대를 빼요 */

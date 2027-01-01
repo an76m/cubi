@@ -1,9 +1,8 @@
 /* 말랑달콤 다이어리 - js/coll.js
    📚 모음 저장소 : 스티커 · 페이지 · 배경지처럼 '하나씩 늘어나는 것'을 드라이브에 담는 공통 코드
-   - 드라이브 (도련 10-26 · 폴더 한 줄 확정 : 모음 폴더 안에 폴더 없음 · 한 폴더에 '내-' · '받은-' 두 모음이 이름으로 나뉘어 살아요)
-                <모음 폴더> / 내-목록1.json · 내-목록2.json …   작은 그림(썸네일) 100개씩 묶음 · 화면에 보이는 묶음만 읽어요
-                <모음 폴더> / 내-1760000000000.json             하나에 파일 하나 (이름 = 머리말 + 만든 시각 ms) · 눌렀을 때만 읽어요
-                (받은 것은 받은-목록1.json · 받은-<id>.json)
+   - 드라이브 : 파일명 = 정보-시각무작위.json (js/util.js fnNew 규칙 · 도련 2027-01-01) · 모음 = 정보 (pre '도안_스티커-' · '배경지_내것-' · '소품_상품번호-' …)
+                <모음 폴더> / 도안_스티커-….json            하나에 파일 하나 · 눌렀을 때만 읽어요 (id = 시각무작위 29글자)
+                <모음 폴더> / 도안_스티커_목록1-….json      작은 그림(썸네일) 100개씩 묶음 · 화면에 보이는 묶음만 읽어요
        목록 한 칸 : { id, th : 작은 그림, x : 칸에 보일 작은 정보, f : 원본 파일 id, m : 고친 시각 }
        원본       : { v:1, id, th, x, m, item : 진짜 내용 } → 목록이 없어져도 원본만 있으면 목록을 다시 만들 수 있어요
    - 이 기기 (IndexedDB 'mallang-coll')
@@ -12,14 +11,14 @@
        local  : 게스트(로그인 안 함)의 모음 · 원본 (지우지 않아요)
        outbox : 아직 드라이브에 못 올린 일 (인터넷이 끊겨도 다음에 이어서 올려요)
    - 두 기기에서 같이 써도
-       새로 만든 것 : 시각으로 이름을 지어 겹치지 않아요
+       새로 만든 것 : 시각 + 무작위 12글자라서 겹치지 않아요
        목록 묶음을 고칠 때 : 고치기 직전에 드라이브 파일의 '마지막 수정 시각'을 보고, 바뀌었으면 다시 읽은 위에 내 것만 얹어요
        같은 것을 두 기기가 고쳤으면 : 물어봐요
        접속마다 모음을 처음 열 때 한 번 : 원본 폴더와 목록을 맞춰 봐요 (빠진 것은 원본에서 다시 넣고, 원본이 없는 칸은 빼요)
    ※ 파일 불러오는 순서: drive → coll → app … (index.html) */
 
         const COLL_PER = 100, COLL_CACHE_MAX = 200 * 1048576, COLL_TH = 96;   // 작은 그림 : 96px (폰 화면에서도 또렷하게)
-        const COLL = { db: null, who: '', map: new Map(), pumping: null, timer: 0, lastId: 0, puts: 0, fullTold: false, loginHooks: [] };
+        const COLL = { db: null, who: '', map: new Map(), pumping: null, timer: 0, puts: 0, fullTold: false, loginHooks: [] };
         const collGuest = () => typeof drive === 'undefined' || drive.guest;
         const collOnline = () => typeof drive !== 'undefined' && drive.ready && !drive.guest;
 
@@ -84,16 +83,15 @@
             return C;
         }
         const collEsc = t => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const collListRe = C => new RegExp('^' + collEsc(C.pre) + '목록(\\d+)\\.json$');   // 목록 묶음 파일
+        const collListRe = C => new RegExp('^' + collEsc(C.pre.replace(/-$/, '_')) + '목록(\\d+)\\.json$');   // 목록 묶음 파일
         const collItemRe = C => new RegExp('^' + collEsc(C.pre) + '([\\w-]{1,30})\\.json$');   // 원본 파일 (목록 파일은 한글이라 안 걸려요)
-        const collListName = (C, n) => `${C.pre}목록${n}.json`, collItemName = (C, id) => `${C.pre}${id}.json`;
+        const collListName = (C, n) => `${C.pre.replace(/-$/, '_')}목록${n}.json`, collItemName = (C, id) => `${C.pre}${id}.json`;
         const collKey = (C, x) => `${COLL.who || 'me'}|${C.key}|${x}`;
         function collNewId() {
-            let t = Date.now();
-            if (t <= COLL.lastId) t = COLL.lastId + 1;
-            COLL.lastId = t;
-            return String(t);
+            return fnTail();                                                   // 🏷 시각 + 무작위 (js/util.js 파일명 규칙 · 이름 = 머리말(정보-) + 이것)
         }
+        const collNewer = (a, b) => a.id < b.id ? 1 : a.id > b.id ? -1 : 0;     // 새것부터 (id 가 시각으로 시작해요)
+        window.collNewer = collNewer;
         /* 목록 한 칸 확인 (드라이브 · 기기에서 읽은 것) */
         function collClean(arr) {
             return (Array.isArray(arr) ? arr : []).filter(e => e && typeof e === 'object' && /^[\w-]{1,30}$/.test(e.id || ''))
@@ -447,25 +445,26 @@
         window.collLogin = collLogin; window.collWhoami = collWhoami; window.collGuestStart = collGuestStart; window.collCheck = collCheck;
 
         /* 🗂 상품 하나 = 파일 하나 (도련 11-05 · 목록에만 적던 것도 모두 : ✏️ 필기구 · 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 날짜형 다이어리)
-             말랑달콤 / <종류 폴더> / 받은-<시각>.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/own.js ownLock)
+             말랑달콤 / <종류 폴더> / 종류_상품번호-시각무작위.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/own.js ownLock)
              ofAdd = 만들기 (로그인 때만 · 게스트는 이 기기 목록만) → 파일 id (목록 칸의 c) · ofDel = 지우기 (바로 영구 삭제)
              ofScan = 목록이 없어졌을 때 되살리기 (열리는 내 파일만 · 같은 u 는 새것 하나) · 드라이브를 못 읽으면 에러 (선물을 또 주지 않게) */
-        const ofColl = n => collOf(dirPath(n), '받은-');
+        const ofColl = (n, pid) => collOf(dirPath(n), fnInfo(n, pid) + '-');       // 🏷 이름 = 종류_상품번호-시각무작위 (도련 2027-01-01)
+        window.ofIs = (n, name) => { const p = fnParse(name); return p && p.ps[0] === n && p.ps[1] !== '내것' ? p.tail : ''; };   // 받은 것 하나의 파일이면 그 번호 (목록 · 내가 만든 배경지는 빼요)
         async function ofAdd(n, it) {
             if (!n || !collOnline() || typeof ownLock !== 'function') return '';
             try {
                 const K = window.mineKOf ? mineKOf(n, it.id) : '', real = (K && window.mineSnap && await mineSnap(K, it.id).catch(() => null)) || {};   // 📦 실물 (속성 · 그림 · 받은 시각 · js/mine.js · 도련 11-16 · 🧱 🪵 🌈 📒 🤍)
-                const c = await collAdd(ofColl(n), { s: await ownLock(Object.assign({}, it, { got: it.got || Date.now() }, real)) }, '', { id: it.id }, true);
+                const c = await collAdd(ofColl(n, it.id), { s: await ownLock(Object.assign({}, it, { got: it.got || Date.now() }, real)) }, '', { id: it.id }, true);
                 if (c && K && window.mineGot) mineGot(K, c);
                 return c;
             } catch (e) { console.warn('🗂 파일', n, e); return ''; }   // 원본 파일만 (받은-목록N.json 없음 · 도련 11-07)
         }
-        function ofDel(n, c) { if (n && c && collOnline()) return collRemove(ofColl(n), c, true).catch(e => console.warn('🗂 파일', n, e)); }
+        function ofDel(n, c, pid) { if (n && c && collOnline()) return collRemove(ofColl(n, pid), c, true).catch(e => console.warn('🗂 파일', n, e)); }
         async function ofScan(n) {
             const dir = await getFolder(dirPath(n), false); if (!dir) return [];
             const out = new Map();
             for (const f of await driveList(`'${dir}' in parents and trashed=false and mimeType!='${FOLDER_MIME}'`, 'id,name,modifiedTime')) {
-                if (!/^받은-\d+\.json$/.test(f.name)) continue;                    // 목록 파일은 빼요
+                if (!ofIs(n, f.name)) continue;                    // 목록 파일은 빼요
                 let w, it; try { w = JSON.parse(await readFileText(f.id)); it = w && w.item && typeof w.item.s === 'string' ? await ownUnlock(w.item.s) : null; } catch (e) { continue; }   // 🔐 남의 것 · 깨진 것은 무시
                 if (!it || typeof it.id !== 'string' || !w.id) continue;
                 const u = typeof it.u === 'string' ? it.u : it.id, r = { u, id: it.id, c: String(w.id), mt: String(f.modifiedTime || '') }, o = out.get(u);

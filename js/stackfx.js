@@ -205,10 +205,10 @@ function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 
 /* 무게 (0 ~ 1 쯤 · 화면 막대) */
 const weight = st => { if (window.StackMo && StackMo.use(st)) return StackMo.weight(st); try { return build(clean(st)).total / HEAVY; } catch (e) { return 1.2; } };
 /* ⭐ 내 필터 = 드라이브 도안 폴더 '필터-<id>.json' { st, nm } · 표 x = { f: 1, s: 1 쌓기, nm, nd: 1 만들기 창에서 만든 것 } (docs 03) · 🛍 사 보기 중엔 저장 안 돼요 */
-const coll = () => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), '필터-') : null;
+const coll = () => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), '도안_필터-') : null;
 const tryOn = () => { if (window.shopTryOn && shopTryOn()) throw (window.shopTryErr ? shopTryErr() : new Error('try')); };
 const store = {
-  async list() { const C = coll(); if (!C) return []; return (await collAll(C)).filter(e => e && e.x && e.x.f).sort((a, b) => (+b.id || 0) - (+a.id || 0)); },
+  async list() { const C = coll(); if (!C) return []; return (await collAll(C)).filter(e => e && e.x && e.x.f).sort(collNewer); },
   async get(id) { const C = coll(); const it = C ? await collItem(C, id) : null; return it && it.st ? { st: clean(it.st), nm: String(it.nm || '').slice(0, 30), mo: it.mo ? 1 : 0 } : it; },
   async save(id, item, th) { tryOn(); const C = coll(); if (!C) throw new Error('ready'); const v = { st: clean(item.st), nm: String(item.nm || '').slice(0, 30) }, x = { f: 1, s: 1, nm: v.nm }; if (window.NodeFx && NodeFx.own(v.st)) x.nd = 1;   /* 🪄 만들기 창에서 만든 필터 (✏️ = 만들기 창) */
     if (item.mo) { v.mo = 1; x.mo = 1; } /* 🎬 움직임만 (불러오면 지금 필터 뒤에 이어 붙여요) */ if (id) { await collSet(C, id, v, th, x); return id; } return collAdd(C, v, th, x); },

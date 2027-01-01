@@ -1,14 +1,14 @@
 /* 말랑달콤 다이어리 - js/mine.js
    📦 내 실물 (도련 11-16) : 받은 상품은 다꾸러 드라이브에 진짜로 있어요 (서버 = 가게 · 서버에서 고치거나 지워도 가진 것은 받은 그때 모습)
-   - 묶음 다섯 (G · 한 줄 더하면 다른 종류도) : 🪑 소품 / _실물.json (책상소품 · 🧱 벽지 · 🪵 책상판) · ✏️ 문구 / _실물.json (문구) · 📔 다이어리 / _실물.json (날짜형 · 페이지형 바인더 · 노트 · 내지 · 1265)
-       · 🌈 배경지 / _실물.json · 📥 빈스티커첩 / _실물.json (📒 스티커바인더 · 🤍 이형지북 · 1266)
-       📒 🤍 가진 것 = 빈스티커첩 목록 + 스티커 정리에 불러온 책 (그 종류 _스티커첩.json · 읽어 둔 것만) → 받는 순간 실물이 생겨서 (받은- 파일 · 묶음) 스티커 정리로 옮겨도 그대로 · 스티커 창을 열면 빠진 것을 채워요
-       📋 목록 _실물.json 🔐 { v: 2, k, items: { '종류|상품 id': { K, P, f, wh, h, got } }, gid, gf: [그림 이름], cs: [담은 받은- 파일 번호] } = 속성 + 그림 이름만 (가벼워요 · 몇 KB)
-       🖼 그림 묶음 _실물그림.json 🔐 { v, img: { 그림 이름: 그림 } } = 묶음마다 파일 하나 (새 그림이 생기면 통째로 다시 · 목록에 파일 번호 gid · 그림 이름 gf → 🚨 비상 = 요청 1번)
+   - 묶음 다섯 (G · 한 줄 더하면 다른 종류도) : 🪑 소품 / 실물.json (책상소품 · 🧱 벽지 · 🪵 책상판) · ✏️ 문구 / 실물.json (문구) · 📔 다이어리 / 실물.json (날짜형 · 페이지형 바인더 · 노트 · 내지 · 1265)
+       · 🌈 배경지 / 실물.json · 📥 빈스티커첩 / 실물.json (📒 스티커바인더 · 🤍 이형지북 · 1266)
+       📒 🤍 가진 것 = 빈스티커첩 목록 + 스티커 정리에 불러온 책 (그 종류 스티커첩.json · 읽어 둔 것만) → 받는 순간 실물이 생겨서 (받은 것 파일 · 묶음) 스티커 정리로 옮겨도 그대로 · 스티커 창을 열면 빠진 것을 채워요
+       📋 목록 실물.json 🔐 { v: 2, k, items: { '종류|상품 id': { K, P, f, wh, h, got } }, gid, gf: [그림 이름], cs: [담은 받은 것 파일 번호] } = 속성 + 그림 이름만 (가벼워요 · 몇 KB)
+       🖼 그림 묶음 실물그림.json 🔐 { v, img: { 그림 이름: 그림 } } = 묶음마다 파일 하나 (새 그림이 생기면 통째로 다시 · 목록에 파일 번호 gid · 그림 이름 gf → 🚨 비상 = 요청 1번)
        같은 디자인은 한 번만 (여러 개 가져도) · 보관함 · 재료 · 🎁 처음 선물도
-   - 🪑 ✏️ 진짜 기준 = 물건 하나에 받은- 파일 하나 (예전 그대로 🔐 · 같은 u 는 하나) : 그 안에 실물도 { u, id, from, got 받은 시각, pr: { id, K, P, f, wh, h }, pi: { 그림 이름: 그림 } }
-       묶음이 깨지거나 없어져도 받은- 파일 · 서버로 다시 만들어요
-   - 📔 다이어리는 받은- 파일이 없어요 (목록 한 줄이 원본 · js/dyown.js) → 묶음 + 기기 사본 (백업 파일 없음 · 도련 11-17 : 깨짐 = 올릴 때 구글 지문 md5 확인)
+   - 🪑 ✏️ 진짜 기준 = 물건 하나에 받은 것 파일 하나 (예전 그대로 🔐 · 같은 u 는 하나) : 그 안에 실물도 { u, id, from, got 받은 시각, pr: { id, K, P, f, wh, h }, pi: { 그림 이름: 그림 } }
+       묶음이 깨지거나 없어져도 받은 것 파일 · 서버로 다시 만들어요
+   - 📔 다이어리는 받은 것 파일이 없어요 (목록 한 줄이 원본 · js/dyown.js) → 묶음 + 기기 사본 (백업 파일 없음 · 도련 11-17 : 깨짐 = 올릴 때 구글 지문 md5 확인)
        가진 것 = 다이어리 목록 · 바인더 재료 목록의 pid (상품 id) · 날짜 표지 d + 날짜형 권 id 안의 디자인 (dyyOf)
    - 🎯 드라이브 요청을 아껴요 (도련 11-16 · 11-17 : 많은 사용자 = 앱 전체 요청 한도 · 서버 = 요청 · 트래픽 무제한)
        평소 앱을 열 때 = 드라이브 0번 (기기 것) · 묻는 때 = 받거나 새로 생겼을 때 (쓰기 전 합치기) · 다른 기기가 고쳤을 때 (drive.js changes 를 같이 봐요) · 하루 한 번
@@ -16,12 +16,12 @@
        평소 그림 = 늘 서버 (같은 그림이면 서버 주소 그대로) · 드라이브를 물을 때도 '바뀌었나' 목록 요청 1번 · 바뀌었으면 가벼운 목록만 (그림 X)
        🚨 비상 (서버에 없거나 서버 모습이 내 것과 달라요) + 기기에 그 그림이 없어요 → 1) 서버에 같은 그림 이름이 있으면 서버 2) 없으면 드라이브 그림 묶음 (파일 번호로 바로 · 요청 1번)
    - 기기 보관 (IndexedDB 'malang-mine' · 계정|묶음) : 목록 + 받아 둔 그림 (서버에서 받은 것 · 비상 때 드라이브에서 받은 것)
-   - 두 기기 : 쓰기 전에 드라이브 목록이 바뀌었으면 먼저 읽어서 합쳐요 (상품 id 기준 · 빠지는 것 없이) · 하루 한 번 받은- 파일과 맞춰 봐요 (모든 폴더 이름 목록 요청 1번 · 빠진 것만 읽어요)
+   - 두 기기 : 쓰기 전에 드라이브 목록이 바뀌었으면 먼저 읽어서 합쳐요 (상품 id 기준 · 빠지는 것 없이) · 하루 한 번 받은 것 파일과 맞춰 봐요 (모든 폴더 이름 목록 요청 1번 · 빠진 것만 읽어요)
    - 🔄 (도련 12-02) 서버에 있는 상품 = 늘 서버 지금 모습 · 내 실물은 서버에서 지운 상품만 그려요 (받은 기록은 그대로 두어요)
    - 그리기 = js/prod.js prodList : 서버에 없는 것만 내 실물로 (mineDiff) · 같은 그림은 서버 주소 그대로 · 다르면 내 그림 (blob) · 바뀌면 prodRebuild (각 파일의 prodHook)
    - 게스트 = 이 기기에만 · 로그인 = 드라이브 + 이 기기 */
 (function () {
-    const G = {                                                                // 묶음 → 폴더 (drive.js DIRS) · 상품 종류 · rcv = 받은- 파일이 있어요
+    const G = {                                                                // 묶음 → 폴더 (drive.js DIRS) · 상품 종류 · rcv = 받은 것 파일이 있어요
         소품: { dir: 'desk', K: ['책상소품', '벽지', '책상판'], rcv: 1 },         // 🧱 🪵 벽지 · 책상판도 소품 폴더 (1266)
         문구: { dir: 'gd', K: ['문구'], rcv: 1 },
         다이어리: { dir: 'diary', K: ['바인더커버', '바인더내지', '노트', '노트투명커버'] },
@@ -29,7 +29,8 @@
         빈스티커첩: { dir: 'emptyBook', K: ['스티커바인더', '이형지북'], rcv: 1 }   // 📒 🤍 (1266)
     };
     const KINDS = {}; Object.keys(G).forEach(g => G[g].K.forEach(K => { KINDS[K] = g; }));   // 상품 종류 → 묶음
-    const FILE = '_실물.json', PK = '_실물그림.json', DAY_MAX = 40;
+    const FILE = '실물.json', PK = '실물그림.json', DAY_MAX = 40;
+    const RCV = Object.values(G).filter(g => g.rcv).map(g => DIRS[g.dir]), rcvOf = n => { for (const d of RCV) { const c = ofIs(d, n); if (c) return c; } return ''; };   // 🏷 받은 물건 하나의 파일 (종류_상품번호-시각무작위)
     const key = (K, id) => K + '|' + id;
     const M = { who: '', pg: [], k: {}, url: {}, diff: {}, sig: '', last: 0, run: null, again: false, dirty: new Set(), t: 0 };
     const blank = () => ({ items: {}, img: {}, gf: [], gid: '', cs: [], fid: '', mt: '' });   // img = 기기에만 · 드라이브 목록에는 gid 그림 묶음 파일 번호 + gf 그 안의 그림 이름
@@ -45,7 +46,7 @@
     let dbP = null;
     const db = () => dbP || (dbP = new Promise(res => { try { const r = indexedDB.open('malang-mine', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } }));
     async function idb(key, v) {
-        if (typeof drive !== 'undefined' && drive.local) return null;           // 🏠 로그인 없이 = 원본(_실물 · 그림 묶음)이 이미 이 브라우저 → 사본은 안 만들고 메모리로만 (켤 때 원본에서 읽어요 · 도련 11-18)
+        if (typeof drive !== 'undefined' && drive.local) return null;           // 🏠 로그인 없이 = 원본(실물 · 그림 묶음)이 이미 이 브라우저 → 사본은 안 만들고 메모리로만 (켤 때 원본에서 읽어요 · 도련 11-18)
         const d = await db(); if (!d) return null;
         return new Promise(res => { try { const tx = d.transaction('b', v === undefined ? 'readonly' : 'readwrite'), st = tx.objectStore('b'), q = v === undefined ? st.get(key) : st.put(v, key); q.onsuccess = () => res(v === undefined ? q.result || null : true); q.onerror = () => res(null); } catch (e) { res(null); } });
     }
@@ -91,7 +92,7 @@
         M.sig = sig; if (!first && window.prodRebuild) prodRebuild();
     }
 
-    /* 📥 받을 때 : 서버 상품 → 내 실물 (그림까지) · 받은- 파일에 넣을 것 { pr, pi } (못 받으면 null = 다음에 다시) */
+    /* 📥 받을 때 : 서버 상품 → 내 실물 (그림까지) · 받은 것 파일에 넣을 것 { pr, pi } (못 받으면 null = 다음에 다시) */
     async function mineSnap(K, id) {
         if (!KINDS[K] || typeof id !== 'string') return null;
         if (!M.who) { const w = whoNow(); if (w) await devLoad(w); }
@@ -103,7 +104,7 @@
         if (!B.items[key(K, id)]) { B.items[key(K, id)] = it; M.dirty.add(KINDS[K]); }
         return { pr: Object.assign({ id }, it), pi };
     }
-    function mineGot(K, c) { if (!KINDS[K] || !c) return; if (!M.who) { M.pg.push([K, c]); mineSoon(true); return; }   /* 기기 것을 읽기 전 = 읽은 뒤에 담아요 */ const B = kind(K); c = String(c); if (B.cs.includes(c)) return; B.cs.push(c); devSave(KINDS[K]).catch(() => {}); mineSoon(true); }   // 새 받은- 파일일 때만 · 📦 번호만 늘었으면 이 기기에만 적고 드라이브엔 다음에 실물이 바뀔 때 같이 (도련 11-17 · 같은 상품을 또 받을 때 _실물.json 다시 올리기 없음 · 새 디자인이면 fill 이 올려요)
+    function mineGot(K, c) { if (!KINDS[K] || !c) return; if (!M.who) { M.pg.push([K, c]); mineSoon(true); return; }   /* 기기 것을 읽기 전 = 읽은 뒤에 담아요 */ const B = kind(K); c = String(c); if (B.cs.includes(c)) return; B.cs.push(c); devSave(KINDS[K]).catch(() => {}); mineSoon(true); }   // 새 받은 것 파일일 때만 · 📦 번호만 늘었으면 이 기기에만 적고 드라이브엔 다음에 실물이 바뀔 때 같이 (도련 11-17 · 같은 상품을 또 받을 때 실물.json 다시 올리기 없음 · 새 디자인이면 fill 이 올려요)
     function diaryIds() {                                                      // 📔 가진 다이어리 · 재료의 상품 id (목록 · 재료 목록 · 날짜형 권 id)
         const out = [], walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (obj(v)) Object.keys(v).forEach(k => { const x = v[k]; if ((k === 'pid' || (k === 'd' && v.t === 'dcover')) && typeof x === 'string') out.push(x); else if (x && typeof x === 'object') walk(x); }); };
         const L = typeof dyoAll === 'function' ? dyoAll() : [];
@@ -163,12 +164,12 @@
         B.fid = String(r.id || ''); B.mt = String(r.modifiedTime || ''); M.dirty.delete(K);
         await devSave(K);
     }
-    async function daily(dirs, need) {                                         // 받은- 파일 중 목록에 아직 안 담긴 것만 읽어요 (모든 폴더 = 요청 1번) · need = 바뀐 것을 모르는 사이가 있었거나 받은- 파일이 바뀌었을 때만 (도련 11-17 · 예전 = 하루 한 번)
+    async function daily(dirs, need) {                                         // 받은 것 파일 중 목록에 아직 안 담긴 것만 읽어요 (모든 폴더 = 요청 1번) · need = 바뀐 것을 모르는 사이가 있었거나 받은 것 파일이 바뀌었을 때만 (도련 11-17 · 예전 = 하루 한 번)
         if (!need) return;
-        const fs = await driveList(`name contains '받은-' and trashed=false`, 'id,name,parents', true);   // 지금 모습 그대로 (드물게 · 기억 말고)
+        const fs = await driveList(`(${RCV.map(d => `name contains '${d}'`).join(' or ')}) and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,parents', true);   // 지금 모습 그대로 (드물게 · 기억 말고)
         for (const K of Object.keys(G)) {
             if (!G[K].rcv || !dirs[K]) continue;
-            const B = grp(K), C = new Map(fs.filter(f => (f.parents || []).includes(dirs[K])).map(f => [(/^받은-(\d+)\.json$/.exec(f.name) || [])[1], f]).filter(([c]) => c));
+            const B = grp(K), C = new Map(fs.filter(f => (f.parents || []).includes(dirs[K])).map(f => [ofIs(DIRS[G[K].dir], f.name), f]).filter(([c]) => c));
             const keep = B.cs.filter(c => C.has(c)); if (keep.length !== B.cs.length) { B.cs = keep; M.dirty.add(K); }   // 버린 물건 번호는 빼요 (디자인은 그대로)
             let n = 0;
             for (const [c, f] of C) {
@@ -205,14 +206,14 @@
         const who = whoNow(); if (!who) return;
         await devLoad(who);
         await fill();                                                          // 새로 생긴 것 (🎁 선물 · 보관함) = 늘 (그림은 서버에서 · 드라이브 요청 없음)
-        /* 🎯 드라이브에 묻기 (도련 11-17 · 예전 = 하루 한 번 _실물 · 받은- 파일 목록) = 받거나 새로 생겼을 때 · 구글 changes 에 _실물 · 받은- 파일이 있을 때 (켤 때 drive.drcBoot.ch · 돌아올 때 mineHint)
+        /* 🎯 드라이브에 묻기 (도련 11-17 · 예전 = 하루 한 번 실물 · 받은 것 파일 목록) = 받거나 새로 생겼을 때 · 구글 changes 에 실물 · 받은 것 파일이 있을 때 (켤 때 drive.drcBoot.ch · 돌아올 때 mineHint)
            · 바뀐 것을 모르는 사이가 있었을 때 (처음 · 기억 지움 = drcBoot.n -1) · 이 기기 실물 기억이 비었을 때 */
         const B0 = (typeof drive !== 'undefined' && drive.drcBoot) || null, first = !!B0 && M.boot !== B0;   // 이번 로그인에서 처음
         const Bs = Object.values(M.k), other = c => {                         // 다른 기기가 바꾼 내 실물 파일 (이 기기가 올린 그대로면 아니에요)
             const f = c.file, n = (f && f.name) || '';
             if (!f || c.removed || f.trashed) return Bs.some(B => B.fid === c.fileId);
             if (n === FILE) return !Bs.some(B => B.fid === f.id && B.mt === f.modifiedTime);
-            const m = /^받은-(\d+)\.json$/.exec(n); return !!m && !Bs.some(B => B.cs.includes(m[1]));
+            const c1 = rcvOf(n); return !!c1 && !Bs.some(B => B.cs.includes(c1));
         };
         const need = first && (B0.n < 0 || !Array.isArray(B0.ch) || B0.ch.some(other) || !Bs.some(B => B.fid));
         if (B0) M.boot = B0;
@@ -234,7 +235,7 @@
                 if (f && (f.id !== B.fid || f.modifiedTime !== B.mt)) {
                     const j = await read(f.id);
                     if (j) { if (merge(B, j)) M.dirty.add(K); B.fid = f.id; B.mt = String(f.modifiedTime || ''); await devSave(K); }
-                    else { B.fid = f.id; M.dirty.add(K); }                      // 못 여는 목록 = 기기 것 · 받은- 파일로 다시 써요
+                    else { B.fid = f.id; M.dirty.add(K); }                      // 못 여는 목록 = 기기 것 · 받은 것 파일로 다시 써요
                 } else if (!f) {                                               // 없어졌어요 → 기기 것으로 다시
                     if (B.fid || Object.keys(B.items).length) { B.fid = ''; M.dirty.add(K); }
                 }

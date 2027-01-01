@@ -69,7 +69,7 @@
         /* 🎁 처음 선물 캡슐 (도련 11-06 · 상품공방 캡슐스티커 '처음받기' 체크 · 앱이 고르지 않아요 · js/basket.js bkStarterSheets → js/desk.js giftEnsure)
            → [종이 만들기] · cap = 그 캡슐 id (받으면 '첫 선물이 도착했어요' 창 · capsGiftPop) */
         const capsStarter = () => (window.prodList ? prodList('캡슐스티커') : []).filter(x => x.P.처음받기 && x.u && x.u.디자인)
-            .map(x => { const k = { id: x.id, name: String(x.P.이름 || '').trim() || '캡슐 스티커', url: x.u.디자인 }; return async () => ({ k: 'seal', from: 'basic', start: 1, nm: k.name, imgs: [await capsData(k)], baked: true, cap: k.id }); });
+            .map(x => { const k = { id: x.id, name: String(x.P.이름 || '').trim() || '캡슐 스티커', url: x.u.디자인 }; return async () => ({ k: 'seal', from: 'basic', start: 1, nm: k.name, imgs: [await capsData(k)], baked: true, cap: k.id, pid: k.id }); });
         window.capsStarter = capsStarter; window.capsGiftPop = id => capsWelcomePop(id);
         function capsWelcomePop(id, until) {
             const k = capsList().find(x => x.id === id); if (!k) return;
@@ -96,7 +96,7 @@
         /* 🎒 캡슐 스티커 → 🧺 바구니에 한 장 (선물) · 새 종이 id */
         async function capsToBasket(k) {
             if (!k || !window.ownTake || !window.ownMode || !ownMode()) return '';
-            try { return await ownTake({ k: 'seal', from: 'gift', via: 'capsule', nm: k.name, imgs: [await capsData(k)], baked: true }); } catch (e) { console.warn(e); return ''; }   // 🎁 뽑기 = 선물상품 (도련 11-09)
+            try { return await ownTake({ k: 'seal', from: 'gift', via: 'capsule', pid: k.id, nm: k.name, imgs: [await capsData(k)], baked: true }); } catch (e) { console.warn(e); return ''; }   // 🎁 뽑기 = 선물상품 (도련 11-09)
         }
         async function capsTakeOut() {                                  // 당첨 화면 : 바구니에서 바로 꺼내 떼어 붙이기
             const id = await gc.own; if (!id) { showMsg('🗄️ 서랍에 넣지 못했어요.<br>인터넷 연결을 확인해 주세요.'); return; }

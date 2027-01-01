@@ -4,28 +4,29 @@
         /* =====================================================================
            ☁ 구글 드라이브 저장소 : 내 드라이브의 '말랑달콤' 폴더 하나에 모두 모여요
            📁 폴더 구조 (도련 10-26 · 10-28 고침) : 말랑달콤 바로 아래에 '종류' 폴더만 한 줄로 · 무료 · 유료 · 이벤트 · 공유 모두 종류가 같으면 같은 폴더 (받은 곳은 파일 안 · 목록에)
+              - 🏷 파일명 규칙 하나 (도련 2027-01-01 · js/util.js fnNew · 03 저장지도 맨 위) : 정보_정보-년월일시분초(1/1000)무작위12글자.json · 아래에서 '…' = 그 시각무작위 29글자
               - 상품 하나 = 따로 하나 (현실처럼 · 같은 것도 또 받아요) : 파일이 여러 개인 상품(📔 다이어리)은 한 개에 폴더 하나 · 파일 하나인 상품(🪑 소품 · ✏️ 문구)은 한 개에 파일 하나
               - 🏷️ 스티커는 예외 (바구니 ↔ 스티커첩으로 옮겨 다녀서 목록 하나 · js/own.js)
               - 새 종류 = DIRS · GD_DIRS 에 한 줄 (🪑 소품 = js/deskdef.js DESK_KINDS) · 작은 기록은 비슷한 것끼리 한 파일 (설정 폴더 · 기록.json · 설정.json)
-             ⭐ 저장 정리 (도련 11-20 · 1349~1353 · 03 저장지도 맨 위) : 목록은 모두 올리는 크기 55KB씩 _목록1.json … (도련 11-21 · 나눠 담기 공통 chunkPlace · 바뀐 파일만 올려요) · 배치N.json = 책상 위 + 서랍 속 · 백업 파일 없음
-             말랑달콤 / 다이어리 / 🔐 _목록1.json …   📔 📕 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from gift · basic · mine · 노트 = 바로 · 바인더 = 조립하면 · 도련 11-07 · js/dyown.js)
+             ⭐ 저장 정리 (도련 11-20 · 1349~1353 · 03 저장지도 맨 위) : 목록은 모두 올리는 크기 55KB씩 목록1.json … (도련 11-21 · 나눠 담기 공통 chunkPlace · 바뀐 파일만 올려요) · 배치N.json = 책상 위 + 서랍 속 · 백업 파일 없음
+             말랑달콤 / 다이어리 / 🔐 목록1.json …   📔 📕 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from gift · basic · mine · 노트 = 바로 · 바인더 = 조립하면 · 도련 11-07 · js/dyown.js)
                       / 다이어리 / 2026 분홍 1 / 2026-10-28.json · 표지.json · 검색.json · 다이어리.json   📔 날짜형 한 권 = 폴더 (노트 = 2026 분홍노트 1)
-                      / 다이어리 / dk… / 다이어리.json · 표지.json · 3페이지.json · 검색.json   📕 페이지형 한 권 = 폴더 (권 id)
-                      / 빈스티커첩 / 🔐 _목록1.json … (📒 바인더 · 🤍 이형지북 두 칸) · 받은-<c>.json   📥 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 책 (불러오면 그 종류 _스티커첩.json 으로 · 빈 책은 돌아와요 · 💤 · 도련 11-08)
-                      / 다이어리 / 🔐 _바인더재료목록1.json … (표지 · 내지 두 칸)   🧩 바인더 재료 (받거나 만든 표지 · 내지 · 조립하면 빠져요 · 💤 쓸 때 읽어요 · 도련 11-08 폴더 둘을 합쳤어요)
-                      / 배경지 / 내-<id>.json · 내-목록1.json   📚 내가 만든 배경지 모음 (js/coll.js)
-                      / 씰 · 조각 · 모조지 · 마테 · 떡메 · 메모지 · 속지 / _목록1.json … (올리는 크기 55KB씩 · 글자만) · _목록1_썸네일.json … (그림 정보) · _스티커첩1.json … (올리는 크기 55KB씩) · <id>.json (내 종이 · 암호화) · 내-/받은- (공유하기 · 보류)   🎒 유한 스티커 (js/own.js · 목록도 종류마다 · 11-05)
-                      / 소품 / 🔐 _목록1.json · _목록2.json … (올리는 크기 55KB씩 · 소품 + 벽지 · 책상판) · 받은-<id>.json   🪑 백 = 가진 소품 전부 (서랍장 · 시계 … 종류가 섞여요 · 도련 11-07 · 💤 소품함을 열 때 읽어요)
-                      / 문구 / 🔐 _목록1.json … · 받은-<id>.json   ✏️ 백 = 가진 문구 전부 (같은 것도 여러 개 · 앱을 켤 때 읽어요 · 도련 11-07)
-                      / 배경지 / 받은-<id>.json · 🔐 _목록1.json …           🌈 샵에서 받은 배경지 하나에 파일 하나 (내가 만든 배경지 = 내-) · _목록.json = 가진 배경지 (💤 창을 열 때 읽어요 · 바뀔 때 처음 생겨요 · 도련 11-07)
-                      / 인형돌 · 인형극 / <이름>.json                   👧 꾸미기용 아바타 인형 · 🎭 인형극 (js/doll-store.js · js/puppet.js · 도련 11-04 : 책상 '인형' 과 다른 폴더)
+                      / 다이어리 / 다이어리_기능1_상품번호-… / 다이어리-… · 표지-… · 펼침면3-… · 검색-… · 상태-… · 커버_커버번호-…   📕 한 권 = 폴더 (dkBookName)
+                      / 빈스티커첩 / 🔐 목록1.json … (📒 바인더 · 🤍 이형지북 두 칸) · 종류_상품번호-시각무작위.json   📥 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 책 (불러오면 그 종류 스티커첩.json 으로 · 빈 책은 돌아와요 · 💤 · 도련 11-08)
+                      / 다이어리 / 🔐 바인더재료목록1.json … (표지 · 내지 두 칸)   🧩 바인더 재료 (받거나 만든 표지 · 내지 · 조립하면 빠져요 · 💤 쓸 때 읽어요 · 도련 11-08 폴더 둘을 합쳤어요)
+                      / 배경지 / 배경지_내것-….json · 배경지_내것_목록1-….json   📚 내가 만든 배경지 모음 (js/coll.js)
+                      / 씰 · 조각 · 모조지 · 마테 · 떡메 · 메모지 · 속지 / 목록1.json … (올리는 크기 55KB씩 · 글자만) · 목록1_썸네일.json … (그림 정보) · 스티커첩1.json … (올리는 크기 55KB씩) · 씰_상품번호-….json (내 종이 · 암호화 · 내가 만든 것 씰_내것 · 공유받은 것 씰_공유) · 내-/받은- (공유하기 · 보류)   🎒 유한 스티커 (js/own.js · 목록도 종류마다 · 11-05)
+                      / 소품 / 🔐 목록1.json · 목록2.json … (올리는 크기 55KB씩 · 소품 + 벽지 · 책상판) · 종류_상품번호-시각무작위.json   🪑 백 = 가진 소품 전부 (서랍장 · 시계 … 종류가 섞여요 · 도련 11-07 · 💤 소품함을 열 때 읽어요)
+                      / 문구 / 🔐 목록1.json … · 종류_상품번호-시각무작위.json   ✏️ 백 = 가진 문구 전부 (같은 것도 여러 개 · 앱을 켤 때 읽어요 · 도련 11-07)
+                      / 배경지 / 종류_상품번호-시각무작위.json · 🔐 목록1.json …           🌈 샵에서 받은 배경지 하나에 파일 하나 (내가 만든 배경지 = 내-) · 목록.json = 가진 배경지 (💤 창을 열 때 읽어요 · 바뀔 때 처음 생겨요 · 도련 11-07)
+                      / 인형돌 / 인형돌-….json · 인형극 / 인형극-….json · 목록1-….json (제목)                   👧 꾸미기용 아바타 인형 · 🎭 인형극 (js/doll-store.js · js/puppet.js · 도련 11-04 : 책상 '인형' 과 다른 폴더)
                       / 설정 /                                          ⚙ 내 정보는 한 폴더에 (도련 11-06 · 예전 책상배치 · 기본세트 폴더를 합쳤어요 · 역할마다 파일 하나 · 바뀐 파일만 올라가요)
                               기록N.json       📒 출석 · 화분 · 달력 · D-day · 심리 · 오락실 (도련 11-13 · 예전 카페기록 / 카페.json)
                               설정N.json       ⚙ 설정 탭 값 · 펼친 권 · 본 것 표시 (🗺 인수인계 03_저장지도.md) · 상품 모습은 늘 서버 그대로 (사본 없음 · js/prod.js)
                               책상설정N.json   ⚙ 🔐 기능 연결 · 벽지 · 책상판 · 이름표 · 받은 공유 번호
                               배치N.json       📍 🔐 소품 자리 · 펜꽂이 · 서랍 칸에 든 문구 · 책 · 책상 위 다이어리 · 스티커첩 (+ 그림 사본) · 봉투 (도련 11-21 · 서랍장 파일을 합쳤어요 · 올리는 크기 55KB씩)
                               (권마다 집게 · 구멍 · 링 · 꺼낸 장 = 그 권 폴더 / 상태.json · 982)
-                              _내정보N.json    🔐 잠금 · 별명 · 생년월일 · 연락처 (개인정보)
+                              내정보N.json    🔐 잠금 · 별명 · 생년월일 · 연락처 (개인정보)
                               (_백업.json      없앴어요 · 1272 · 목록이 없어지면 받은- · 종이 파일 · 장부로 되살려요)
            - 폴더가 없으면 저장할 때 자동으로 만들어요 · 같은 이름 폴더가 둘이면 먼저 만든 쪽으로 합쳐요
            - 📱 한 기기 기준 (1275 · 도련 11-17) : 올리기 전에 다른 기기를 묻거나 합치지 않아요 · 다른 기기 것은 켤 때 · 돌아올 때 구글 changes 로 받아요
@@ -43,8 +44,8 @@
            - 거꾸로 풀기 = 📊 상황판 🗂 드라이브 탭 · tests/fakedrive.py dn_enc / dn_dec (같은 표 · 시험 t_dname)
            - ⚠ 표를 바꾸면 이미 만든 드라이브 이름을 못 읽어요 (개발 중 = 말랑달콤 폴더를 지우고 새로) · 낱말 더하기는 X 다음 남은 글자로
            ===================================================================== */
-        const DN_W = [['목록', 'A'], ['받은', 'B'], ['설정', 'C'], ['다이어리', 'D'], ['빈스티커첩', 'E'], ['표지', 'F'], ['문구', 'G'], ['썸네일', 'H'], ['배경지', 'I'], ['검색', 'J'], ['소품', 'K'], ['기록', 'L'], ['바인더재료', 'M'], ['내', 'N'], ['인형돌', 'O'], ['배치', 'P'], ['인형극', 'Q'], ['실물', 'R'], ['스티커첩', 'S'], ['상태', 'T'], ['책상', 'U'], ['페이지', 'V'], ['내정보', 'W'], ['휴지', 'Y'], ['도안', 'Z'],
-            ['휴지통', 'XA'], ['그림', 'XB'], ['장부', 'XC'], ['열림', 'XD'], ['씰', 'XE'], ['조각', 'XF'], ['모조지', 'XG'], ['마테', 'XH'], ['떡메', 'XI'], ['메모지', 'XJ'], ['속지', 'XK'], ['문제', 'XL'], ['임시', 'XM'], ['부품', 'XN'], ['함수', 'XO'], ['모양', 'XP']];
+        const DN_W = [['목록', 'XT'], ['스티커', 'B'], ['설정', 'C'], ['다이어리', 'D'], ['빈스티커첩', 'XU'], ['표지', 'F'], ['문구', 'XV'], ['썸네일', 'H'], ['배경지', 'XW'], ['검색', 'J'], ['소품', 'XY'], ['기록', 'L'], ['바인더재료', 'M'], ['내', 'N'], ['인형돌', 'O'], ['배치', 'P'], ['인형극', 'Q'], ['실물', 'XR'], ['스티커첩', 'XZ'], ['상태', 'T'], ['책상', 'U'], ['펼침면', 'V'], ['내정보', 'W'], ['내것', 'Y'], ['도안', 'Z'],
+            ['공유', 'XA'], ['그림', 'XB'], ['장부', 'XC'], ['열림', 'XD'], ['씰', 'XE'], ['조각', 'XF'], ['모조지', 'XG'], ['마테', 'XH'], ['떡메', 'XI'], ['메모지', 'XJ'], ['속지', 'XK'], ['커버', 'XL'], ['필터', 'XM'], ['부품', 'XN'], ['함수', 'XO'], ['모양', 'XP'], ['기능', 'XQ']];
         const DN_SRC = '0123456789abcdefghijklmnopqrstuvwxyz', DN_DST = 'h9x5qvobtcwpiy6su084drafkm17lz2jegn3';
         const DN_E = {}, DN_D = {}, DN_C = {}; [...DN_SRC].forEach((c, i) => { DN_E[c] = DN_DST[i]; DN_D[DN_DST[i]] = c; }); DN_W.forEach(([w, c]) => { DN_C[c] = w; });
         const DN_WL = DN_W.slice().sort((a, b) => b[0].length - a[0].length);
@@ -61,14 +62,24 @@
             s = s.replace(/[0-9a-z]/g, c => DN_D[c]).replace(/X[A-Z]|[A-Z]/g, c => DN_C[c] != null ? DN_C[c] : c);
             return s.replace(/\^(\^|[a-z])/g, (m, c) => c === '^' ? '^' : c.toUpperCase()) + ext;
         }
-        const dnQ = q => String(q || '').replace(/name( contains |=)'((?:\\.|[^'\\])*)'/g, (m, op, v) => `name${op}'${qName(dnEnc(v.replace(/\\(.)/g, '$1')))}'`);   // 검색 글 안의 이름
+        /* 🏷 파일명 규칙 (도련 2027-01-01 · js/util.js fnNew) : 드라이브 이름 = 정보-시각무작위.json
+           - 폴더에 하나뿐인 파일 (표지 · 펼침면3 · 목록2 · 설정1 · 검색 …) = 앱 안에서는 정보만 ('펼침면3.json') · 만들 때 여기서 시각 + 무작위를 붙이고 받을 때 떼요 (온전한 이름은 nmf)
+             → 같은 펼침면 파일이 둘이면 앱 안 이름이 같아서 늘 알아채요 (dayDupFix)
+           - 여러 개인 것 (씰_상품번호-… · 소품_상품번호-…) = 온전한 이름 그대로
+           - 예외 = 말랑달콤 · 종류 폴더 · 숨은 앱 데이터 칸 (장부 · _열림 · _처음선물) */
+        const FN_ONE = /^(?:[가-힣_]*목록\d+(?:_썸네일)?|스티커첩\d+|설정\d*|기록\d+|책상설정\d+|배치\d+|내정보\d+|실물|실물그림|검색|상태|다이어리|표지|펼침면\d+|커버_my[0-9a-z]+)$/;
+        const FN_FREE = /^(?:장부|_열림|_처음선물)\.json$/;
+        const fnBare = n => /\.json$/.test(n) && !FN_FREE.test(n) && !fnParse(n);   // 아직 시각 · 무작위가 없는 파일 이름
+        const dnOut = n => { n = String(n == null ? '' : n); return dnEnc(fnBare(n) ? n.slice(0, -5) + '-' + fnTail() + '.json' : n); };
+        const dnIn = o => { const full = dnDec(o.name), p = /\.json$/.test(full) ? fnParse(full) : null; if (p && FN_ONE.test(p.info)) { o.nmf = full; o.name = p.info + '.json'; } else o.name = full; };
+        const dnQ = q => String(q || '').replace(/name( contains |=)'((?:\\.|[^'\\])*)'/g, (m, op, v) => { v = v.replace(/\\(.)/g, '$1'); return op === '=' && fnBare(v) ? `name contains '${qName(dnEnc(v.slice(0, -5)))}'` : `name${op}'${qName(dnEnc(v))}'`; });   // 검색 글 안의 이름 · 하나뿐인 파일 = 앞부분으로 찾아요 (받은 뒤 이름이 똑같은 것만 · findFile)
         function dnUrl(url) {                                                     // 보낼 주소 : 목록 검색 q 만
             if (!/googleapis\.com\/drive\/v3\/files\?/.test(url)) return url;
             return url.replace(/([?&]q=)([^&]*)/, (m, k, v) => { try { return k + encodeURIComponent(dnQ(decodeURIComponent(v))); } catch (e) { return m; } });
         }
         function dnBody(body) {                                                    // 보낼 내용 : 만들기 · 이름 바꾸기의 name (여러 조각이면 첫 조각 = 파일 정보만)
             if (typeof body !== 'string' || body.indexOf('"name"') < 0) return body;
-            const one = t => t.replace(/"name":"((?:\\.|[^"\\])*)"/, (m, v) => { try { return '"name":' + JSON.stringify(dnEnc(JSON.parse('"' + v + '"'))); } catch (e) { return m; } });
+            const one = t => t.replace(/"name":"((?:\\.|[^"\\])*)"/, (m, v) => { try { return '"name":' + JSON.stringify(dnOut(JSON.parse('"' + v + '"'))); } catch (e) { return m; } });
             if (body[0] === '{') return one(body);
             const b = /^--(\S+)\r\n/.exec(body); if (!b) return body;
             const i = body.indexOf('--' + b[1], b[0].length); if (i < 0) return body;
@@ -76,16 +87,16 @@
         }
         function dnWalk(o, f) {                                                   // 답 안의 모든 name (files · file · 맨 위)
             if (Array.isArray(o)) { o.forEach(x => dnWalk(x, f)); return o; }
-            if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'name' && typeof o[k] === 'string') o[k] = f(o[k]); else if (o[k] && typeof o[k] === 'object') dnWalk(o[k], f); }
+            if (o && typeof o === 'object') { if (typeof o.name === 'string') f(o); for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') dnWalk(o[k], f); }
             return o;
         }
-        const dnRe = changes => dnWalk(JSON.parse(JSON.stringify(changes || [])), dnEnc);   // ⚡ 기억(js/drcache.js)은 드라이브 이름 그대로 (기호) 로만 비교해요
+        const dnRe = changes => dnWalk(JSON.parse(JSON.stringify(changes || [])), o => { o.name = dnEnc(o.nmf || o.name); delete o.nmf; });   // ⚡ 기억(js/drcache.js)은 드라이브 이름 그대로 (기호) 로만 비교해요
         async function dnRes(res, url) {                                         // 받은 답 : 파일 정보 · 목록 · changes 의 name 을 한글로 (내용 받기 alt=media · 버전 내용은 그대로)
             if (!res || !/googleapis\.com\/drive\/v3\/(files|changes)/.test(url) || /[?&]alt=media/.test(url) || /\/revisions\/[^/?]+/.test(url)) return res;
             let t; try { t = await res.clone().text(); } catch (e) { return res; }
             if (!t || t.indexOf('"name"') < 0) return res;
             let j; try { j = JSON.parse(t); } catch (e) { return res; }
-            dnWalk(j, dnDec); try { drvLearn(j); } catch (e) {}
+            dnWalk(j, dnIn); try { drvLearn(j); } catch (e) {}
             return new Response(JSON.stringify(j), { status: res.status, statusText: res.statusText, headers: res.headers });
         }
         window.dnEnc = dnEnc; window.dnDec = dnDec;
@@ -93,7 +104,7 @@
         const DIRS = {
             day: '날짜형바인더', dayNote: '날짜형노트', note: '페이지노트', binder: '페이지바인더',   // 📔 다이어리 종류 (도련 10-28 · 나중 날짜형노트)
             desk: '소품', gd: '문구', diary: '다이어리',   /* 📔 📕 다이어리 = 폴더 하나 · 한 권 = 그 안의 폴더 하나 (날짜형 · 페이지형 모두 · 도련 11-07) */   /* 🪑 ✏️ 소품 · 문구 = 폴더 하나씩 (도련 11-07 · 종류가 섞여 있어요 · 종류는 파일 안 상품 id · 벽지 · 책상판도 소품) */
-            pattern: '배경지', noteCover: '노트',   /* 📓 내가 만든 노트 한 권 설계도 (표지 + 내지 · 도련 11-07 이름 고침) */ emptyBook: '빈스티커첩',   /* 📥 받은 스티커바인더 · 이형지북 = 한 폴더 (종류 없이 · 도련 11-08 · 🧩 바인더 재료는 다이어리 / _바인더재료목록.json) */
+            pattern: '배경지', noteCover: '노트',   /* 📓 내가 만든 노트 한 권 설계도 (표지 + 내지 · 도련 11-07 이름 고침) */ emptyBook: '빈스티커첩',   /* 📥 받은 스티커바인더 · 이형지북 = 한 폴더 (종류 없이 · 도련 11-08 · 🧩 바인더 재료는 다이어리 / 바인더재료목록.json) */
             stkList: '스티커목록', design: '도안', doll: '인형돌', puppet: '인형극',   /* 📐 내 도안 = 내가 만든 스티커 원본 (쓰면 안 사라져요 · 한 장 더 찍기 · 도련 11-09 · js/own.js ownDesign*) */   /* 👧 꾸미기용 아바타 인형 = 인형돌 (책상 소품 인형 = 소품 종류 doll '인형' (js/deskdef.js) · 도련 11-04) */ settings: '설정'
         };
         /* 🪑 ✏️ 물건 종류 폴더 (도련 10-27 : 무료 · 유료 · 이벤트 · 공유받은 것 · 내가 만든 것 모두 종류가 같으면 같은 폴더) · 가질 때 생겨요 */
@@ -102,7 +113,7 @@
         const GD_DIRS = { tweez: '핀셋', scissors: '가위', punch: '펀칭기', tape: '양면테이프', clip: '집게', knife: '칼', ruler: '자', pen: '색연필', hi: '형광펜', erase: '지우개' };   // ✏️ 필기구도 (도련 11-05 · 문구 상품 '문구종류' = 폴더)
         const SKIN_DIRS = { wall: '벽지', top: '책상판' };            // 🧱 🪵 책상 꾸밈 (도련 11-05 · js/deskskin.js)
         const dirPath = n => [TOP_FOLDER_NAME, n];                   // 늘 말랑달콤 바로 아래 한 칸
-        const DIARY_PATH = dirPath(DIRS.diary);                     // 📔 말랑달콤 / 다이어리 / _목록.json · <권 폴더> / … (도련 11-07)
+        const DIARY_PATH = dirPath(DIRS.diary);                     // 📔 말랑달콤 / 다이어리 / 목록.json · <권 폴더> / … (도련 11-07)
         const DK_KINDS = ['노트', '바인더'];                         // 📕 페이지형 : 말랑달콤 / 페이지노트 · 페이지바인더 / <권 id>-…json
         const SETTINGS_PATH = dirPath(DIRS.settings), SETTINGS_FILE_NAME = '설정';
         /* =====================================================================
@@ -158,13 +169,17 @@
             return `${r[1]}${note ? 'n' : 'b'}-${r[2]}-${r[3]}`;
         }
         const dyBookDir = b => DIARY_PATH.concat([dyBookName(b)]);         // 📔 다이어리 / 2026 분홍 1 (노트 = 2026 분홍노트 1 · 디자인 id 로 나뉘어요)
-        const dkBookDir = id => DIARY_PATH.concat([id]);                   // 📕 다이어리 / dk… (페이지형 한 권 = 폴더 하나 · 도련 11-07)
+        /* 📕 한 권 폴더 이름 (도련 2027-01-01 파일명 규칙) : 권 id 'dk<시각무작위 29><기능번호><상품번호>' → '다이어리_기능1_pgn20261020221500-<시각무작위>' · 권 id 안에 다 들어 있어서 어디서나 같은 이름
+           기능1 = 지금의 보통 펼침면 다이어리 (새 기능의 다이어리 = 다음 번호) */
+        const dkNewId = (t, fn) => 'dk' + ((/^my(\d{17}[0-9a-z]{12})$/.exec(String((t && t.id) || '')) || [])[1] || fnTail()) + (fn || 1) + String((t && t.pid) || '').toLowerCase().replace(/[^0-9a-z]/g, '').replace(/^\d+/, '').slice(0, 40);
+        const dkBookName = id => { const m = /^dk(\d{17}[0-9a-z]{12})(\d+)([a-z][0-9a-z]*)?$/.exec(id || ''); return m ? fnInfo(DIRS.diary, '기능' + m[2], m[3]) + '-' + m[1] : String(id || ''); };
+        const dkBookDir = id => DIARY_PATH.concat([dkBookName(id)]);
         const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(\d{4}[a-z]-.+-\d+|dk[0-9a-z]+)$/;   // 📔 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)   // 📕 유한 다이어리 : 장 · 다이어리.json (js/skins.js dk…)
         const DK_INFO = '다이어리.json', dkInfoName = id => DK_INFO;   // 📕 권 정보 파일 : 그 권 폴더 / 다이어리.json (도련 11-07 · 날짜형과 같은 이름)
 
         /* 메모리 저장소: 화면이 쓰는 값은 여기(문자열)에 두고, 변경된 것만 드라이브에 올립니다.
            - 날짜 데이터  : diary_2026b-분홍-1_2026_09_10  → 말랑달콤/날짜형바인더/2026 분홍 1/2026-09-10.json (다이어리 한 권 = 폴더 하나 · 다이어리끼리 기록을 나누지 않아요)
-           - 📕 유한 다이어리 : dkp_<권 id>_3 → 말랑달콤/페이지바인더/<권 id>-3페이지.json · dkb_<권 id> → <권 id>-다이어리.json
+           - 📕 유한 다이어리 : dkp_<권 id>_3 → 말랑달콤/다이어리/<그 권 폴더>/펼침면3-….json · dkb_<권 id> → 다이어리-….json
            - 설정 데이터  : diary_ui_font 등  → 말랑달콤/설정/설정.json  (놀이 기록은 말랑달콤/설정/기록.json) */
         const store = {
             _m: new Map(),
@@ -296,13 +311,13 @@
         async function gfetch(url, opts = {}) {                              // 🙈 드라이브와 주고받는 문 하나 = 이름 기호 바꾸기 (위 DN · 앱 안은 늘 한글 이름)
             const o = opts && opts.body ? Object.assign({}, opts, { body: dnBody(opts.body) }) : opts;
             const res = await dnRes(await gfetchRaw(dnUrl(url), o), url);
-            if (res && res.ok && opts && opts.method && opts.method !== 'GET') drvWrote(url, opts, res);   // 📊 🗂 이 기기가 바꾼 것 = 상황판에 바로
+            if (res && res.ok && opts && opts.method && opts.method !== 'GET') drvWrote(url, o, res);   // 📊 🗂 이 기기가 바꾼 것 = 상황판에 바로
             return res;
         }
         /* 📊 상황판 🗂 드라이브 (도련 11-27 '앱 테스트하면서 드라이브를 실시간으로 봐야 해') : 이 기기가 만들고 · 고치고 · 지운 것 = 그 순간 (요청 0번)
              · 다른 기기 · 드라이브 화면에서 한 것 = 탭을 연 동안만 몇 초마다 changes (drvPeek · 탭을 닫으면 멈춰요) · 이름 = 한글 (기호는 옆에 작게) · js/dash.js VIEW.drv */
         const DRV = { ev: [], nm: new Map(), on: null, tok: null };
-        function drvLearn(j) { (function walk(o) { if (Array.isArray(o)) return o.forEach(walk); if (!o || typeof o !== 'object') return; if (o.id && typeof o.name === 'string') DRV.nm.set(o.id, { name: o.name, parent: (o.parents || [])[0] || '', dir: o.mimeType === FOLDER_MIME }); Object.values(o).forEach(v => { if (v && typeof v === 'object') walk(v); }); })(j); }
+        function drvLearn(j) { (function walk(o) { if (Array.isArray(o)) return o.forEach(walk); if (!o || typeof o !== 'object') return; if (o.id && typeof o.name === 'string') DRV.nm.set(o.id, { name: o.nmf || o.name, parent: (o.parents || [])[0] || '', dir: o.mimeType === FOLDER_MIME }); Object.values(o).forEach(v => { if (v && typeof v === 'object') walk(v); }); })(j); }
         function drvNote(op, id, name, who) {
             const k = DRV.nm.get(id) || {}; if (name) DRV.nm.set(id, Object.assign({}, k, { name }));
             DRV.ev.push({ t: Date.now(), op, id: id || '', name: name || k.name || '', p: k.parent || '', who: who || '이 기기' }); if (DRV.ev.length > 400) DRV.ev.shift();
@@ -312,7 +327,7 @@
             if (!/googleapis\.com\/(upload\/)?drive\/v3\/files/.test(url)) return;
             let j = null; try { j = await res.clone().json(); } catch (e) {}
             const m = /\/files\/([^/?]+)/.exec(url), id = (m && m[1]) || (j && j.id) || '', b = typeof opts.body === 'string' ? opts.body : '';
-            const nm = (/"name":"((?:\\.|[^"\\])*)"/.exec(b) || [])[1], name = nm ? JSON.parse('"' + nm + '"') : '', par = (/"parents":\["([^"]+)"/.exec(b) || [])[1] || '';
+            const nm = (/"name":"((?:\\.|[^"\\])*)"/.exec(b) || [])[1], name = nm ? dnDec(JSON.parse('"' + nm + '"')) : '', par = (/"parents":\["([^"]+)"/.exec(b) || [])[1] || '';
             if (name && id) DRV.nm.set(id, { name, parent: par, dir: /google-apps\.folder/.test(b) });
             const op = opts.method === 'DELETE' ? '🔥 지움' : /"trashed":true/.test(b) ? '🗑 휴지통' : /addParents/.test(url) ? '↪ 옮김' : opts.method === 'POST' ? (/google-apps\.folder/.test(b) ? '📁 폴더' : '➕ 만듦') : name ? '🏷 이름' : '✏️ 고침';
             drvNote(op, id, name);
@@ -323,7 +338,7 @@
                 if (!DRV.tok) { const r = await gfetch('https://www.googleapis.com/drive/v3/changes/startPageToken'); if (r.ok) DRV.tok = (await r.json()).startPageToken; return; }
                 const r = await gfetch(`https://www.googleapis.com/drive/v3/changes?pageToken=${encodeURIComponent(DRV.tok)}&pageSize=200&spaces=${CH_SPACES}&fields=*`); if (!r.ok) { DRV.tok = null; return; }
                 const j = await r.json(); drvLearn(j);
-                (j.changes || []).forEach(c => { if (mineIds.has(c.fileId)) return; const f = c.file || {}; drvNote(c.removed ? '🔥 지움' : f.trashed ? '🗑 휴지통' : '🔄 바뀜', c.fileId, f.name, '다른 곳'); });
+                (j.changes || []).forEach(c => { if (mineIds.has(c.fileId)) return; const f = c.file || {}; drvNote(c.removed ? '🔥 지움' : f.trashed ? '🗑 휴지통' : '🔄 바뀜', c.fileId, f.nmf || f.name, '다른 곳'); });
                 DRV.tok = j.newStartPageToken || j.nextPageToken || DRV.tok;
             } catch (e) {}
         }
@@ -332,7 +347,7 @@
             for (let i = 0; i < 30; i++) {
                 const r = await gfetch(`${DRIVE_API}?q=${encodeURIComponent('trashed=false')}&pageSize=1000&fields=${encodeURIComponent('nextPageToken,files(id,name,parents,mimeType,modifiedTime,size)')}${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`, { fresh: true });
                 if (!r.ok) throw new Error('drvTree ' + r.status);
-                const j = await r.json(); drvLearn(j); all.push(...(j.files || [])); pt = j.nextPageToken; if (!pt) break;
+                const j = await r.json(); drvLearn(j); all.push(...(j.files || []).map(f => f.nmf ? Object.assign(f, { name: f.nmf }) : f));   /* 상황판 = 온전한 이름 */ pt = j.nextPageToken; if (!pt) break;
             }
             return all;
         }
@@ -379,9 +394,9 @@
         /* ---------- 폴더 / 파일 이름 규칙 ----------
            말랑달콤 / 날짜형바인더 / 2026 분홍 1 / 2026-09-10.json   (하루에 파일 1개, 같은 날은 항상 덮어쓰기) */
         const pad2 = n => String(n).padStart(2, '0');
-        const dayFileName = d => d.cover ? (d.ck ? `커버-${d.ck}.json` : '표지.json') : `${d.y}-${pad2(d.m)}-${pad2(d.d)}.json`;   // d = parseDayKey · parseDayFile 결과 · 권 폴더 안 (dyBookDir) · 📕 표지 = 표지.json
-        const DAY_FILE_RE = /^(\d{4})-(\d{2})-(\d{2})\.json$/;
-        function parseDayFile(n) { if (n === '표지.json') return { cover: true }; const c = /^커버-(my\w+)\.json$/.exec(n); if (c) return { cover: true, ck: c[1] }; const r = DAY_FILE_RE.exec(n); return r ? { y: +r[1], m: +r[2], d: +r[3] } : null; }
+        const dayFileName = d => d.cover ? (d.ck ? `커버_${d.ck}.json` : '표지.json') : `펼침면${Math.round((Date.UTC(d.y, d.m - 1, d.d) - Date.UTC(d.y, 0, 1)) / 864e5) + 1}.json`;   // 📅 날짜형 = 그 해 며칠째 (1월 1일 = 펼침면1 · 도련 2027-01-01)   // d = parseDayKey · parseDayFile 결과 · 권 폴더 안 (dyBookDir) · 📕 표지 = 표지.json
+        function parseDayFile(n, b) {                                         // b = 권 id (해)
+             if (n === '표지.json') return { cover: true }; const c = /^커버_(my\w+)\.json$/.exec(n); if (c) return { cover: true, ck: c[1] }; const r = /^펼침면(\d+)\.json$/.exec(n), y = +String(b || '').slice(0, 4); if (!r || !y) return null; const t = new Date(Date.UTC(y, 0, +r[1])); return { y, m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
         function dayKeyOf(y, m, d, b) { return `diary_${b}_${y}_${String(m).padStart(2, '0')}_${String(d).padStart(2, '0')}`; }   // b : 권 id
         const dayCoverKey = (b, ck) => `diary_${b}_cover${ck ? '-' + ck : ''}`;   // ck = 씌운 🧥 커버 id (그 위에 붙인 것 = 커버-<id>.json · js/dycase.js)                         // 📕 날짜형 권 표지 (js/page.js getDateKey)
         const dayKeyAt = (r, b) => r.cover ? dayCoverKey(b, r.ck) : dayKeyOf(r.y, r.m, r.d, b);   // parseDayFile 결과 → 키
@@ -401,15 +416,15 @@
             settings: { path: SETTINGS_PATH, name: SETTINGS_FILE_NAME, prop: 'settingsFile' },
             cafe: { path: CAFE_PATH, name: CAFE_FILE_NAME, prop: 'cafeFile' },
             desk: { path: DESK_PATH, name: DESK_FILE_NAME, prop: 'deskFile' },     // 🪑 설정 / 배치1.json … = 자리 (책상 위 · 서랍 속 · 문구의 집 · 다이어리 · 봉투 · 도련 11-21 서랍장 파일을 합쳤어요)
-            dkown: { path: dirPath(DIRS.desk), name: '_목록', prop: 'deskOwnFile', lazy: 1 },   // 🪑 백 = 소품 / _목록1.json · _목록2.json … (올리는 크기 55KB씩 · 도련 11-07 · 벽지 · 책상판도) // 🔐 가진 소품 전부 (보관함 포함 · 이게 '가진 것' · 도련 11-06) · 💤 앱을 켤 때 안 읽어요 = 책상은 배치.json 만으로 · 소품함 · 꾸미기 · 받기 · 버리기 때 (도련 11-07 · js/desk.js dkOwnReady)
-            gdown: { path: dirPath(DIRS.gd), name: '_목록', prop: 'gdOwnFile' },   // 🔐 가진 문구 전부 = 백 문구 / _목록1.json … (올리는 크기 55KB씩 · 앱을 켤 때 읽어요 = 필기구 · 문구의 집 · 도련 11-07)
+            dkown: { path: dirPath(DIRS.desk), name: '목록', prop: 'deskOwnFile', lazy: 1 },   // 🪑 백 = 소품 / 목록1.json · 목록2.json … (올리는 크기 55KB씩 · 도련 11-07 · 벽지 · 책상판도) // 🔐 가진 소품 전부 (보관함 포함 · 이게 '가진 것' · 도련 11-06) · 💤 앱을 켤 때 안 읽어요 = 책상은 배치.json 만으로 · 소품함 · 꾸미기 · 받기 · 버리기 때 (도련 11-07 · js/desk.js dkOwnReady)
+            gdown: { path: dirPath(DIRS.gd), name: '목록', prop: 'gdOwnFile' },   // 🔐 가진 문구 전부 = 백 문구 / 목록1.json … (올리는 크기 55KB씩 · 앱을 켤 때 읽어요 = 필기구 · 문구의 집 · 도련 11-07)
             deskset: { path: DESK_PATH, name: '책상설정', prop: 'deskSetFile' },  // ⚙ 기능 연결 · 벽지 · 책상판 · 받은 공유 번호
-            dyown: { path: DIARY_PATH, name: '_목록', prop: 'dyOwnFile' },   // 📚 _목록1.json … (올리는 크기 55KB씩 · 도련 11-20 · 권 번호 · 규격 표 = _목록1)   // 🔐 백 = 다이어리 / _목록.json : 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from · 도련 11-07 · 981 · 앱을 켤 때 읽어요 · js/dyown.js)
-            bmown: { path: DIARY_PATH, name: '_바인더재료목록', prop: 'bmOwnFile', lazy: 1 },   // 📚 _바인더재료목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 🧩 🔐 다이어리 / _바인더재료목록.json : 가진 표지 · 내지 재료 (두 칸 · 💤 조립 · 만들기 · 받을 때 · 도련 11-08 폴더 둘을 합쳤어요)
-            esown: { path: dirPath(DIRS.emptyBook), name: '_목록', prop: 'esOwnFile', lazy: 1 },   // 📚 _목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 📥 🔐 빈스티커첩 / _목록.json : 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 📒 바인더 · 🤍 이형지북 (두 칸 · 불러오면 그 종류 _스티커첩.json 으로 · 💤 · 도련 11-08 · js/basket.js FR)
-            bgown: { path: dirPath(DIRS.pattern), name: '_목록', prop: 'bgOwnFile', lazy: 1 },   // 📚 _목록1.json … (올리는 크기 55KB씩 · 도련 11-20)  // 🔐 가진 배경지 = 배경지 / _목록.json (도련 11-07 · 💤 앱을 켤 때 안 읽어요 · 🌈 배경지 창 · 샵 · 휴지통에서 쓸 때 keyFileLoad · 처음 온 다꾸러는 바뀔 때 처음 생겨요)
+            dyown: { path: DIARY_PATH, name: '목록', prop: 'dyOwnFile' },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20 · 권 번호 · 규격 표 = 목록1)   // 🔐 백 = 다이어리 / 목록.json : 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from · 도련 11-07 · 981 · 앱을 켤 때 읽어요 · js/dyown.js)
+            bmown: { path: DIARY_PATH, name: '바인더재료목록', prop: 'bmOwnFile', lazy: 1 },   // 📚 바인더재료목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 🧩 🔐 다이어리 / 바인더재료목록.json : 가진 표지 · 내지 재료 (두 칸 · 💤 조립 · 만들기 · 받을 때 · 도련 11-08 폴더 둘을 합쳤어요)
+            esown: { path: dirPath(DIRS.emptyBook), name: '목록', prop: 'esOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 📥 🔐 빈스티커첩 / 목록.json : 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 📒 바인더 · 🤍 이형지북 (두 칸 · 불러오면 그 종류 스티커첩.json 으로 · 💤 · 도련 11-08 · js/basket.js FR)
+            bgown: { path: dirPath(DIRS.pattern), name: '목록', prop: 'bgOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)  // 🔐 가진 배경지 = 배경지 / 목록.json (도련 11-07 · 💤 앱을 켤 때 안 읽어요 · 🌈 배경지 창 · 샵 · 휴지통에서 쓸 때 keyFileLoad · 처음 온 다꾸러는 바뀔 때 처음 생겨요)
 
-            me: { path: DESK_PATH, name: '_내정보', prop: 'meFile' }              // 🔐 잠금 · 별명 · 생년월일 · 연락처 (도련 11-06 · 개인정보)
+            me: { path: DESK_PATH, name: '내정보', prop: 'meFile' }              // 🔐 잠금 · 별명 · 생년월일 · 연락처 (도련 11-06 · 개인정보)
         };
 
         /* 🔐 암호 보관 : 출석 · 화분 기록은 설정.json 에서 무엇인지 알아볼 수 없게 저장해요
@@ -420,14 +435,14 @@
         const DESK_FILE_KEYS = {
             desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
-            gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / _목록N.json
+            gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / 목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
-            dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / _목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
-            bmown: ['diary_cover_own', 'diary_refill_own', 'diary_case_own'],                                                   // 🧩 다이어리 / _바인더재료목록.json (표지 · 내지)
-            esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / _목록.json (📒 바인더 · 🤍 이형지북)
-            bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / _목록.json (💤 lazy)
+            dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / 목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
+            bmown: ['diary_cover_own', 'diary_refill_own', 'diary_case_own'],                                                   // 🧩 다이어리 / 바인더재료목록.json (표지 · 내지)
+            esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / 목록.json (📒 바인더 · 🤍 이형지북)
+            bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / 목록.json (💤 lazy)
 
-            me: ['diary_lock', 'diary_id_nick', 'diary_tojeong_birth', 'diary_fp_contacts', 'diary_fp_block']   // 🔐 _내정보.json : 🔒 잠금(해시) · 별명 · 생년월일 · 폰 연락처 · 🚫 차단 (12-10)
+            me: ['diary_lock', 'diary_id_nick', 'diary_tojeong_birth', 'diary_fp_contacts', 'diary_fp_block']   // 🔐 내정보.json : 🔒 잠금(해시) · 별명 · 생년월일 · 폰 연락처 · 🚫 차단 (12-10)
         };
         const DESK_WHICH = Object.keys(DESK_FILE_KEYS), DESK_KEYS = [].concat(...Object.values(DESK_FILE_KEYS));
         const isDeskFile = w => DESK_WHICH.includes(w);
@@ -702,7 +717,7 @@
             const made = drive.madeDirs && drive.madeDirs.get(folderId);         // 📁 이 창에서 방금 만든 폴더 = 안에 무엇이 있는지 알아요 (찾지 않아요 · 도련 11-18 요청 줄이기)
             if (made) return made.get(name) || null;
             const fs = await driveList(`name='${qName(name)}' and '${folderId}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,modifiedTime,size');
-            return fs[0] || null;
+            return fs.find(f => f.name === name) || null;                           // 앞부분으로 찾은 것 중 이름이 똑같은 것
         }
 
         /* 빈 파일이면 null, 읽을 수 없는 내용이면 corrupt 에러(→ 절대 덮어쓰지 않음) */
@@ -1063,7 +1078,7 @@
         }
         function fileOfKey(key) {
             const d = parseDayKey(key); if (d) return dayFileName(d);
-            const p = parsePageKey(key); if (p) return `${p.n ? p.n + '페이지' : p.ck ? '커버-' + p.ck : '표지'}.json`;   // 0장 = 📕 표지 (그 권 폴더 안)
+            const p = parsePageKey(key); if (p) return `${p.n ? '펼침면' + p.n : p.ck ? '커버_' + p.ck : '표지'}.json`;   // 0장 = 📕 표지 (그 권 폴더 안)
             if (isStateKey(key)) return STATE_FILE;
             const b = BOOK_KEY_RE.exec(key); return b ? dkInfoName(b[1]) : '';
         }
@@ -1502,7 +1517,7 @@
                 for (const dir of await driveList(`'${rootId}' in parents and mimeType='${FOLDER_MIME}' and trashed=false`, 'id,name')) {
                     const b = dyBookOfName(dir.name); if (!b || (only && b !== only)) continue;
                     (await driveList(`'${dir.id}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,size')).forEach(f => {
-                        const r = parseDayFile(f.name); if (!r) return;
+                        const r = parseDayFile(f.name, b); if (!r) return;
                         const key = dayKeyAt(r, b);
                         if (!out.has(key)) out.set(key, { key, id: f.id, size: +f.size || 0 });
                     });
@@ -2285,7 +2300,7 @@
                 for (const c of ch) {
                     const f = c.file, gone = c.removed || !f || f.trashed;
                     if (f && f.mimeType === FOLDER_MIME) continue;
-                    if (f && /^_실물/.test(f.name)) continue;   // 📦 js/mine.js mineHint
+                    if (f && /^실물/.test(f.name)) continue;   // 📦 js/mine.js mineHint
                     const w = keyWhich(c.fileId, f); if (w) { reKeys.set(w, gone ? null : f); continue; }
                     const par = f && (f.parents || [])[0];
                     const idx = [...drive.monthIndex.values(), ...drive.books.values()].find(e => e && ((par && e.folderId === par) || [...e.files.values()].some(x => x.id === c.fileId)));

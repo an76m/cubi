@@ -7,7 +7,7 @@
        방 그림(img/desk-wide.webp)은 그대로 두고 위에 그림(SVG)을 얹어요 · 선 없이 빛과 그늘로 (도련 12-28)
    - 처음 온 다꾸러 = 기본 벽지 · 기본 책상 하나씩 (한 번만 · 지금 그림 그대로)
    - 저장 : 설정 / 🔐 책상설정.json 'diary_desk_skin' { own: [{ u, id, c }], wall: u, top: u } (게스트는 이 기기 malang_desk_skin)
-       🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 소품 / 받은-<c>.json 🔐 (js/coll.js ofAdd · 도련 11-07 소품 폴더 하나 · SKIN_DIRS 는 이름 표) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
+       🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 소품 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 도련 11-07 소품 폴더 하나 · SKIN_DIRS 는 이름 표) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
        배치.json 이 없어지면 = 종류 폴더 파일로 되살려요 (쓰던 것 = _백업.json) · 🚛 버리면 바로 영구 삭제 (js/bin.js · BIN_KINDS.ds · 도련 11-11)
    ※ js/desk.js · js/bin.js 다음에 읽어요 (deskBoxRender · deskEditOpen · deskEditEnd · deskBuild 가 여기 함수를 불러요 · js/basket.js 샵) */
 
@@ -33,7 +33,7 @@
         const dsU = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const DS = { edit: null, gone: [] };
         /* 💾 프론트 · 백 (도련 11-07) : 지금 고른 벽지 · 책상판 = 책상설정.json 'diary_desk_skin' { wall, top : u · wi, ti : 상품 id } (앱을 켜면 이것만으로 그려요)
-                                        가진 벽지 · 책상판 = 소품 / _목록N.json 'diary_skin_own' [{ u, id, c, g }] (💤 소품함 · 꾸미기 · 받기 때 · js/desk.js dkOwnReady) */
+                                        가진 벽지 · 책상판 = 소품 / 목록N.json 'diary_skin_own' [{ u, id, c, g }] (💤 소품함 · 꾸미기 · 받기 때 · js/desk.js dkOwnReady) */
         const DSO_KEY = 'diary_skin_own', DSO_LOCAL = 'malang_skin_own';
         const dsLazy = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && typeof keyFileOn === 'function' && !keyFileOn('dkown');
         const dsOk = x => x && x.u && typeof x.id === 'string';
@@ -203,7 +203,7 @@
         BIN_KINDS.ds = {
             name: e => { const c = dsCat(e.s); return c ? (c.k === 'wall' ? '🧱 ' : '🪵 ') + c.n : '🪑 책상 꾸밈'; },
             restore: async e => { await dsReady(); const s = dsRead() || { own: [], wall: '', top: '' }, it = Object.assign({ u: e.id, id: e.s }, e.c ? { c: e.c } : {}, e.g ? { g: 1 } : {}); if (dsCat(e.s) && !s.own.some(x => x.u === e.id)) s.own.push(it); dsSave(s); if (DS.edit && !DS.edit.own.some(x => x.u === e.id)) DS.edit.own.push(Object.assign({}, it)); if (window.deskBoxRender) deskBoxRender(); },
-            purge: e => ofDel(DIRS.desk, e.c)       // 🗂 종류 폴더 파일 (도련 11-05)
+            purge: e => ofDel(DIRS.desk, e.c, e.s)       // 🗂 종류 폴더 파일 (도련 11-05)
         };
         /* 🏪 받기 (js/basket.js) : 같은 것도 또 */
         async function dsGive(id) {

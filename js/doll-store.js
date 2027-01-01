@@ -83,28 +83,15 @@
 
         /* ---------- 저장 : 결과 { id, doll } 또는 null ----------
            id : 고치고 있는 인형의 파일 id (새 인형이면 null)
-           같은 이름의 다른 인형이 있으면 물어보고 (opts.ask) 바꾸거나 '이름 (2)'로 저장 */
+           파일명 = 인형돌-시각무작위 (새로 만들 때 한 번) */
         async function saveDoll(doll, id, opts = {}) {
             const d = sanitizeDoll(doll);
             if (!d) { showMsg('⚠ 인형돌이 너무 커서 저장할 수 없어요.<br>조각 수를 조금 줄여 주세요.'); return null; }
             const list = await listDolls();
             const origId = id || null;
             if (!d.name) d.name = dollNewId();                   // 🧸 새 인형돌 = doll-시각-번호
-            let fname = dollFileName(d.name);
-            const same = list.find(e => e.name === fname && e.id !== origId);
-            let replaceId = null;
-            if (same) {
-                const yes = opts.ask === false ? false : await showMsg(`'${dollText(d.name, 12)}' 이름의 인형돌이 이미 있어요.<br>그 인형돌을 지금 인형돌로 바꿀까요?<br><span style="font-size:12px;color:#777;">취소를 누르면 '${dollText(d.name, 12)} (2)'처럼 새 이름으로 저장해요.</span>`, true);
-                if (yes) replaceId = same.id;
-                else {
-                    for (let n = 2; n < 100; n++) {
-                        const nm = dollText(d.name, 9) + ` (${n})`;
-                        if (!list.some(e => e.name === dollFileName(nm) && e.id !== origId)) { d.name = nm; break; }
-                    }
-                    fname = dollFileName(d.name);
-                }
-            }
-            const targetId = replaceId || origId;
+            const targetId = origId, was = targetId && list.find(e => e.id === targetId);
+            const fname = (was && was.name) || fnNew('인형돌') + '.json';     // 🏷 파일명 = 인형돌-시각무작위 (js/util.js) · 고칠 때는 그대로
             if (!targetId && list.length >= DOLL_MAX_COUNT) {
                 showMsg(`👧 인형돌은 최대 ${DOLL_MAX_COUNT}개까지 저장할 수 있어요.<br>안 쓰는 인형돌을 지운 뒤 다시 저장해 주세요.`);
                 return null;
@@ -124,26 +111,14 @@
             const body = JSON.stringify(d);
             /* 📱 한 기기 기준 (도련 11-17) : 묻지 않고 덮어써요 (같은 이름 인형이 있으면 그 파일에) */
             let writeId = targetId;                              // 🗑 그 사이 지워졌으면 = 쓰기가 'gone' → 아래에서 새로 만들어요 · 휴지통이면 driveUpsert 가 새로 (도련 11-17 · 예전 = 쓰기 전에 살아 있나 묻기)
-            let cur = null; if (!writeId && !opts.fresh) { cur = await findFile(folderId, fname); if (cur) writeId = cur.id; }   // ✅ 완료 (fresh) = 새 이름 (doll-시각-번호) 이라 찾지 않고 바로 만들어요 (요청 1번 · 도련 12-18)
             let saved;
             try { saved = await driveUpsert(folderId, fname, writeId, body); }
             catch (e) {
                 if (e && e.code === 'gone') saved = await driveUpsert(await getFolder(DOLL_FOLDERS.deco, true), fname, null, body);   // 그 사이 지워진 파일 · 폴더 → 폴더를 다시 찾아서 새로 만들기
                 else throw e;
             }
-            const prev = list.find(e => e.id === saved.id);
-            if (prev && prev.name !== fname) await dollRenameFile(saved.id, fname);        // 이름을 바꿨으면 파일 이름도
-            if (origId && origId !== saved.id) { try { await driveKill(origId); } catch (e) {} }   // 다른 인형을 덮어썼으면 원래 파일은 🗑 앱 휴지통으로 (도련 11-11)
             dollCache.list = [{ id: saved.id, name: fname, doll: d, time: Date.parse(saved.modifiedTime) || now }].concat(list.filter(e => e.id !== saved.id && e.id !== origId));
-            if (cur && !targetId) dollCache.list = null;   // 다른 기기 인형이 섞였으니 다음에 새로 읽어요
             return { id: saved.id, doll: d };
-        }
-
-        async function dollRenameFile(fileId, name) {
-            const res = await gfetch(`${DRIVE_API}/${fileId}?fields=id,name`, {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ name })
-            });
-            if (!res.ok) throw new Error('rename ' + res.status);
         }
 
         /* ---------- 지우기 (🔥 바로 영구 삭제 · 도련 11-29) ---------- */

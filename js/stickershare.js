@@ -119,7 +119,7 @@
             b.disabled = true; b.textContent = '⏳ 받는 중…';
             const g = gaugeWait('📥 스티커를 받고 있어요');                   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
             let pack = null; try { pack = await sgbApi('get', { id }, true); } catch (e) { g.close(); if (e.code === 'gone') sgbGone(id); if (SGB.tab !== 'mine') sgbPaint(); showMsg(sgbErr(e)); return; }
-            g.close(); const n = await ishReceive(pack, true);   // 넣는 동안은 ishReceive 의 게이지
+            g.close(); const n = await ishReceive(pack, true, id);   // 넣는 동안은 ishReceive 의 게이지
             if (hp && n > 0 && window.heartSpend) { const r = await heartSpend(hp, 'share:' + hnm); if (r && r.ok) { sgbPaidSet(sgbPaid().concat([{ id, buy: ishRid() }])); sgbPaidGo(); } }
             if (n > 0) sgbMark(id, { got: 1 });
             if (SGB.tab !== 'mine') sgbPaint();

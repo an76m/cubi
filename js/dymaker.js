@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dymaker.js
    🗂️ 바인더 조립 · 🎁 처음 선물 다이어리 · 내가 가진 권 · 재료 목록 (도련 11-28 : 다꾸러는 스티커 말고 다이어리를 만들지 않아요 → 📓 노트 만들기 · 🗂️ 바인더 만들기 창은 영구 삭제)
-   - 🧩 재료 = 받은 바인더 표지 · 내지 (다이어리 / _바인더재료목록.json · js/dyown.js) · 권 = 조립한 바인더 · 받은 노트 (_목록.json)
+   - 🧩 재료 = 받은 바인더 표지 · 내지 (다이어리 / 바인더재료목록.json · js/dyown.js) · 권 = 조립한 바인더 · 받은 노트 (목록.json)
    - 🧩 바인더 조립 : 표지 하나 + 같은 크기 내지 하나 (📄 페이지 · 📅 날짜 모두 · 도련 11-23 · 1418) = 쓸 수 있는 바인더 한 권 · 끼운 표지 · 내지는 재료에서 빠져요 (현실처럼)
        · 끼울 때의 모양을 그대로 담아요 · 빼면 (꾸민 페이지가 없는 내지만) 재료로 돌아와요 · 표지를 바꾸면 예전 표지도 돌아와요
        · 📅 날짜형바인더 = 해가 적힌 표지(샵 · 첫 선물) + 날짜 내지 하나 (해 없음 · 표지의 해를 따라가요) · 해가 지난 표지는 조립 못 해요 (js/dyyear.js dyyAssemble)
@@ -106,8 +106,8 @@
         async function dmkStarter() {
             const gs = (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.gift && DMK_SZ.some(s => s[0] === p.n));
             if (!gs.length) return 0;
-            const t0 = Date.now(), ds = gs.map((p, i) => {
-                const id = 'my' + (t0 + i).toString(36);
+            const ds = gs.map(p => {
+                const id = dymNewId();
                 return p.k === '노트'
                     ? dmkClean({ id, t: 'note', pid: p.id, g: p.g, n: p.n, b: p.b, c: p.c, cols: p.cols, cw: 1, pg: p.pg, lv: p.lv, from: 'basic', start: 1 })
                     : dmkClean({ id, t: 'binder', pid: p.id, g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)

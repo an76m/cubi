@@ -19,6 +19,20 @@ function idStamp(pre) {
     let ms = Math.floor(Date.now() / 1000) * 1000; if (ms <= ID_LAST) ms = ID_LAST + 1000; ID_LAST = ms;
     return `${pre}-${new Date(ms + 9 * 3600e3).toISOString().replace(/\D/g, '').slice(0, 14)}`;
 }
+/* 🏷 파일명 규칙 하나 (도련 2027-01-01 '파일명은 이거다! 하는 하나의 방법' · 03 저장지도 맨 위) : 정보_정보-년월일시분초(1/1000)무작위12글자.json
+   - 종류가 맨 앞 (순서가 있으면 번호 · 펼침면3 · 목록2) · 정보끼리 _ · 정보 끝 - (이름에 한 번만) · 정보 = 바뀌지 않는 것만 (제목 · 사용자가 쓴 글자는 목록 파일에) · 시각 = 한국 시간 (같은 창에서는 늘 1씩 커져요)
+   - 처음 생길 때 한 번 짓고 고칠 때는 그대로 덮어써요 · 새 파일은 늘 fnNew 로
+   fnInfo(정보 …) 앞부분 · fnTail() 시각 + 무작위 (29글자) · fnNew(정보 …) 이름 (.json 없이) · fnParse(이름) → { info, ps: [정보 …], tail } */
+let FN_LAST = 0;
+function fnTail() {
+    let ms = Date.now(); if (ms <= FN_LAST) ms = FN_LAST + 1; FN_LAST = ms;
+    let r = ''; while (r.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 252 && r.length < 12) r += (b % 36).toString(36);
+    return new Date(ms + 9 * 3600e3).toISOString().replace(/\D/g, '').slice(0, 17) + r;
+}
+const fnInfo = (...ps) => ps.map(p => String(p == null ? '' : p).replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 40)).filter(Boolean).join('_');
+const fnNew = (...ps) => fnInfo(...ps) + '-' + fnTail();
+const FN_RE = /^([^-]+)-(\d{17}[0-9a-z]{12})(?:\.json)?$/;
+function fnParse(n) { const m = FN_RE.exec(String(n || '')); return m ? { info: m[1], ps: m[1].split('_'), tail: m[2] } : null; }
 /* 🖼 SVG → data 주소 하나 (도련 11-30 : 꼭 바꿔야 하는 글자만 · % # & " ' 줄바꿈 탭 → %XX · < > 띄어쓰기 · 한글은 그대로 = encodeURIComponent 보다 짧아요 · 앱 전체가 이것 하나) */
 const svgData = s => 'data:image/svg+xml;charset=utf-8,' + String(s).replace(/[%#&"'\r\n\t]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 /* 🎬 그림 안에 그림 (도련 12-17 · 떡메 · 마테 움직임) : svg 그림을 <image> 로 넣으면 움직임이 멈춰요 (브라우저 규칙) → svg 글을 그대로 안에 넣어요 (id 는 겹치지 않게 앞에 표시) · svg 가 아니면 '' */

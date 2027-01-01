@@ -243,7 +243,7 @@
         }
         /* 펼쳐 둔 권 · 나머지 권 다시 그리기 (권이 바뀌거나 · 새로 받거나 · 버렸을 때 · js/dyyear.js dyyPaint) */
         /* 📒 🤍 책상 위 · 서랍 속 스티커첩 사본 (도련 11-20 · 저장 정리 3단계) : 그 권 자리 줄에 a = { t, k, lb, col, mm, face } (그림 그릴 것만 · 목록이 진짜)
-             · 켤 때 = 이 사본으로 그려요 (스티커 폴더 _스티커첩.json 7 + 빈스티커첩 목록 = 8파일 안 읽어요) · 진짜 목록을 읽으면 (abDeskList) 사본을 맞춰요 (없어진 책 = 사본 지우기) */
+             · 켤 때 = 이 사본으로 그려요 (스티커 폴더 스티커첩.json 7 + 빈스티커첩 목록 = 8파일 안 읽어요) · 진짜 목록을 읽으면 (abDeskList) 사본을 맞춰요 (없어진 책 = 사본 지우기) */
         const DKA_KEYS = ['t', 'k', 'lb', 'col', 'mm', 'face'];
         const dkAlbCopies = () => { const M = dkyMap(); return Object.keys(M).filter(id => id !== '_bag' && M[id] && typeof M[id] === 'object' && M[id].a && typeof M[id].a === 'object').map(id => Object.assign({}, M[id].a, { id })); };
         function dkAlbSync(L) {
