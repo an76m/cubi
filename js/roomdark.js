@@ -4,6 +4,7 @@
    - 책상 그림은 그대로 두고 그 위에 두 겹 = 어둠(곱하기) + 반짝임(스크린) → 시계 · 불꽃 · 서랍도 그대로 움직여요
    - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
    - 💡 전구줄 (도련 01-01) = 전구 자리마다 '그 전구 하나가 켜졌을 때의 빛' 을 색 없이 한 번만 계산해 둬요 (G.rp · 그림 한 장에 네 자리) → 깜빡임 · 색이 바뀌어도 다시 계산하지 않고 켜진 만큼 · 지금 색으로 더하기만 · 흔들린 전구 자리만 다시
+   - 💻 컴퓨터 화면 = 네모난 불빛 (늘 켜져 있어요 · 화면 자리 = 소품.scr) : 앞으로만 비춰요 → 앞 책상 · 키보드 · 옆 물건 테두리 · 책상에 비친 화면
    - 그림자 = 모든 불빛 (스탠드 · 캔들 · 전구) 이 모든 소품의 깊이를 보고 드리워요 (shadow · shade)
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
    - 저장 · 켤 때 그대로 = js/roomexit.js (여기는 빛만) · 다이어리모드 = js/bookdark.js */
@@ -32,19 +33,26 @@
         /* 벽 · 책상 면 (zero = 늘 0 : 0 을 바로 쓰면 어떤 그래픽 장치가 .502 로 잘못 묶어 벽이 안 어두워졌어요 · 도련 01-01) */
         base: HD + O2 + `uniform vec4 rg;uniform vec2 ln,zero;void main(){float y=rg.y+v.y*rg.w,d=y-ln.x;vec3 n=vec3(0.),m=vec3(0.,0.,.04);if(y>=ln.y){n.y=.05;m=vec3((ln.y-ln.x)*2.,ln.y-ln.x,.25);}else if(d>=0.){n.y=-.86;m=vec3(d*2.,d,.42);}a=vec4(n.x*.498+.502,n.y*.498+.502,zero);b=vec4(m.x/${ZM}.,m.y/255.,m.z,1.);}`,
         /* 소품 하나 (fl = 바닥에 깔린 것) */
-        item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g,1.);}`,
+        item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g,1.-m.b);}`,
         /* 빛 (스탠드) : L = 어둠 한 겹 · S = 반짝임 · O = 모든 소품의 깊이 (그림자) · NR = 불빛 둘레 · OW = 그 스탠드의 차례 (제 갓 · 제 몸에는 안 가려요 · 갓이 막는 쪽은 비추는 쪽 D 가 맡아요) */
         light: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[${NL}],D[${NL}],rg;uniform vec3 C[${NL}];uniform int cnt,sn;uniform float amb,pass,NR[${NL}],OW[${NL}];
 ${SHD}
-void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.)/127.;float e=n4.b;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
+void main(){vec4 n4=texture(N,v);vec4 m4=texture(M,v);vec3 m=m4.rgb;vec2 q=(n4.rg*255.-128.)/127.;float e=n4.b,sc=1.-m4.a;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
  vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.);bool tb=n.y<-.8&&s<.44;
  for(int i=0;i<${NL};i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*2.7)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.6);at*=smoothstep(l.w*2.7,l.w*.5,r);
+  if(D[i].w==4.){ /* 💻 화면 : 네모에서 가장 가까운 점이 비춰요 */
+   vec2 hf=D[i].xy;d=vec3(clamp(p.xy,l.xy-hf*.8,l.xy+hf*.8),l.z)-p;r=length(d);K=d/max(r,1.);float ow=step(abs(n4.a-OW[i]),.002),dn=w.y-(l.y+NR[i]+hf.y);
+   if(ow>.5){vec2 o=max(abs(vec2(w.x-l.x,w.y-l.y-NR[i]))-hf,0.);float g=length(o);dif+=C[i]*mix(.34*exp(-g/18.),.75*exp(-g/95.),smoothstep(-10.,46.,dn));if(pass>.5)spe+=C[i]*s*.16*exp(-g/60.)*smoothstep(0.,30.,dn);continue;}
+   float em=smoothstep(-.22,.75,-K.z),a2=em/(1.+pow(r/l.w,2.)*4.6)*smoothstep(l.w*2.7,l.w*.5,r);if(pass>.5)a2*=shadow(p+n*4.,l.xyz,40.,sn,OW[i]);
+   float nl=tb?.2-K.y*.8:dot(n,K);dif+=C[i]*a2*max(0.,(nl+.16)/1.16)*1.5;
+   if(tb){float u=(p.z-l.z)*.95-(${BACK}.-l.y-hf.y),x=abs(p.x-l.x)-hf.x,b=10.+max(0.,p.z-l.z)*.12;spe+=C[i]*.3*smoothstep(b,-b,x)*smoothstep(-b,b,u)*smoothstep(hf.y*2.+b,hf.y*2.-b*3.,u)*exp(-max(0.,p.z-l.z)/210.);}
+   else{vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001;spe+=C[i]*a2*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.05)+pow(ed,1.2)*smoothstep(0.,.7,nl)*2.2);}continue;}
   float cn=1.;if(D[i].w==1.)cn=mix(.07,1.,smoothstep(.5,.96,dot(-K,normalize(D[i].xyz))));
   if(pass>.5)at*=shadow(p+n*4.,l.xyz,NR[i],sn,OW[i]);float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,(nl+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001,lit=smoothstep(-.1,.35,nl);
   if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
   else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
  if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.);return;}
- vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));spe=spe*(1.-min(1.,e*3.))+vec3(.04,.022,.006)*e*e;
+ vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));L=mix(L,vec3(.80,.82,.90),sc);spe=spe*(1.-min(1.,e*3.))*(1.-sc)+vec3(.04,.022,.006)*e*e;
  a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
         /* 💡 전구 네 자리를 한 번에 (색 없이 · R G B A = 자리 넷) */
         bulb: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[4],rg;uniform int cnt,sn;uniform float pass;
@@ -148,7 +156,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const R = Math.min(rb, Math.max(3, mx / U)); let Z = new Float32Array(n); for (let i = 0; i < n; i++) { const d = Math.min(1, D[i] / U / R); Z[i] = Math.sqrt(Math.max(0, 1 - (1 - d) * (1 - d))) * R * (R > 25 ? .75 : 1); }
         Z = blur(Z, w, h, (R < 20 ? 1.6 : 3) * U); const mb = blur(mf, w, h, 2 * U), lb = blur(lum, w, h, 2 * U); for (let i = 0; i < n; i++) lb[i] /= mb[i] + 1e-3;
         const A = new Uint8Array(n * 4), B = new Uint8Array(n * 4), cyl = k === 'candle' || k === 'pencup', b8 = v => Math.max(0, Math.min(255, Math.round(v)));
-        const glass = it && it.gl === 'door' && it.slots ? it.slots.filter((s, i) => { const v = String(it.see || '').split(','); return (v.length > 1 ? v[i] : v[0]) === '1'; }) : [], lamp = lit && k === 'lamp' && it && mouthOf(it), P = PAD * U;
+        const glass = it && it.gl === 'door' && it.slots ? it.slots.filter((s, i) => { const v = String(it.see || '').split(','); return (v.length > 1 ? v[i] : v[0]) === '1'; }) : [], scr = it && scrOf(it), lamp = lit && k === 'lamp' && it && mouthOf(it), P = PAD * U;
         for (let y = 0; y < h; y++) {
             let l = -1, r = -1; if (cyl) for (let x = 0; x < w; x++) if (M2[y * w + x]) { if (l < 0) l = x; r = x; }
             for (let x = 0; x < w; x++) {
@@ -160,12 +168,15 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
                 const X = (x - P) / (w - 2 * P) * 100, Y = (y - P) / (h - 2 * P) * 100; let s = k === 'vase' && Y < 56 ? .1 : sp, e = 0;
                 if (glass.some(q => X > q[0] && X < q[2] && Y > q[1] && Y < q[3])) { s = 1; gx *= .15; gy *= .15; }
                 if (lamp) { const a = px[j], g = px[j + 1], b = px[j + 2]; e = lamp.shade ? (Y < lamp.y + 2 ? .85 : 0) : a > 236 && g > 222 && b > 110 && a - b > 20 && a - g < 24 ? 1 : 0; }
+                let on = 0; if (scr) { const a = Math.min(X - scr[0], scr[2] - X) / 100 * W0, b = Math.min(Y - scr[1], scr[3] - Y) / 100 * H0, q = 9, d = a < q && b < q ? q - Math.hypot(q - a, q - b) : Math.min(a, b); on = Math.max(0, Math.min(1, d / 2.4)); if (on) gx = gy = 0; }   // 💻 켜진 화면 (모서리 둥글게)
                 const nz = 1 / Math.sqrt(1 + gx * gx + gy * gy);
-                A[j] = b8(-gx * nz * 127 + 128); A[j + 1] = b8(-gy * nz * 127 + 128); A[j + 2] = b8(e * 255); B[j] = b8(Math.min(60, Z[i]) * .8 / 64 * 255); B[j + 1] = b8(s * 255); B[j + 3] = 255;
+                A[j] = b8(-gx * nz * 127 + 128); A[j + 1] = b8(-gy * nz * 127 + 128); A[j + 2] = b8(e * 255); B[j] = b8(Math.min(60, Z[i]) * .8 / 64 * 255); B[j + 1] = b8(s * 255); B[j + 2] = b8(on * 255); B[j + 3] = 255;
             }
         }
         return { t1: mkTex(w, h, A), t2: mkTex(w, h, B) };
     }
+    /* 💻 컴퓨터 화면 자리 [왼, 위, 오른, 아래] % (js/desk.js 작은 화면과 같은 자리) */
+    const scrOf = it => (it.can || []).includes('pad') ? Array.isArray(it.scr) && it.scr.length === 4 ? it.scr.map(Number) : [3.8, 4.7, 96.3, 75.7] : null, SCRC = [.62, .74, 1];
     /* 💡 갓 입구 = 상품 glow 의 1 · 2번 점 · 비추는 쪽 = 나머지 점 · 입구가 넓고 아래를 보면 천 갓 (갓이 통째로 은은하게) */
     function mouthOf(it, fl) {
         const P = (Array.isArray(it.glow) ? it.glow : []).map(p => [fl ? 100 - p[0] : +p[0], +p[1]]); if (P.length < 3) return null;
@@ -175,12 +186,12 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     function sprite(el) {
         const w = num(el, 'width'), h = num(el, 'height'), vol = el.classList.contains('dk-vol'), fr = el.classList.contains('dk-front'); if (!(w > 3 && h > 3)) return null;
         const it = vol || fr ? null : dkDef(el), k = vol ? 'book' : fr ? 'basket' : it.kind, lit = el.classList.contains('lit'), fl = el.classList.contains('dk-fl'), im = vol ? null : el.querySelector('img'), src = vol ? '' : im && im.src; if (!vol && !src) return null;
-        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', key = [vol ? 'vol' : src, w, h, lit, fl, mk].join('|'); if (SPR.has(key)) return SPR.get(key);
+        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', key = [vol ? 'vol' : src, w, h, lit, fl, mk, it && it.scr].join('|'); if (SPR.has(key)) return SPR.get(key);
         const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1; if (!a || !b) return null;
         const c = mkCanvas((w + PAD * 2) * U, (h + PAD * 2) * U), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / (w + PAD * 2), c.height / (h + PAD * 2)); x.translate(PAD, PAD);
         if (vol) { x.fillStyle = '#888'; rrPath(x, 0, 0, w, h, 6); x.fill(); }
         else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } x.restore(); }
-        const mit = it && fl ? Object.assign({}, it, { slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
+        const mit = it && fl ? Object.assign({}, it, { scr: scrOf(it) && (q => [100 - q[2], q[1], 100 - q[0], q[3]])(scrOf(it)), slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
         let s = null; try { s = build(c, k, mit, lit, w, h); } catch (e) { console.warn('🌙 소품 겉모양', k, e); }
         if (SPR.size > 260) { SPR.forEach(o => { if (o) { G.g.deleteTexture(o.t1); G.g.deleteTexture(o.t2); } }); SPR.clear(); }
         SPR.set(key, s); return s;
@@ -215,6 +226,9 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         /* 불빛 */
         const Ls = [], Fs = [], hl = [];
         LIST.forEach(t => {
+            const sq = t.it && scrOf(t.it); if (sq) {                              // 💻 컴퓨터 화면
+                const e = t.el, w = num(e, 'width'), h = num(e, 'height'), cx = (sq[0] + sq[2]) / 200, dx = (e.classList.contains('dk-fl') ? 1 - cx : cx) * w, dy = (sq[1] + sq[3]) / 200 * h, a = (sq[2] - sq[0]) / 200 * w, b = (sq[3] - sq[1]) / 200 * h, k = Math.min(1, .45 + Math.sqrt(a * b) / 260);
+                Ls.push({ x: num(e, 'left') + dx, y: num(e, 'top') + dy - t.off, z: t.z - 20, r: 120 + (a + b) * .8, c: SCRC.map(v => v * .8 * k), d: [a, b, 0, 4], nr: t.off, ow: t.rk }); hl.push({ el: e, dx, dy, r: (a + b) * 1.5, k: .16, c: SCRC }); return; }
             if (!t.it || !t.el.classList.contains('lit')) return; const el = t.el, x = num(el, 'left'), y = num(el, 'top'), w = num(el, 'width'), h = num(el, 'height'), c = el.style.getPropertyValue('--lt').trim(), fl = el.classList.contains('dk-fl');
             if (t.it.fire) {
                 const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h, top = q[3] / 100 * h;
@@ -328,7 +342,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     window.rdOn = () => on;
     /* 방이나 펼친 다이어리가 보일 때만 끄고 켜요 (장소 · 창이 덮고 있으면 아니에요) */
     window.rdCan = () => { if (!H.classList.contains('desk-on') || !stage()) return false; const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !e || e === H || e === document.body || !!e.closest('#deskBg, #diaryWrapper'); };
-    /* 📔 다이어리모드로 들어오는 빛 (js/bookdark.js) : 켠 것마다 { x 책상 자리, z 앞뒤, dx 갓이 보는 쪽, c 색, fire 캔들, shade 천 갓, far 가구 · 선반 위 } · 전구줄은 네 묶음 */
+    /* 📔 다이어리모드로 들어오는 빛 (js/bookdark.js) : 켠 것마다 { x 책상 자리, z 앞뒤, dx 갓이 보는 쪽, c 색, fire 캔들, shade 천 갓, scr 컴퓨터 화면, far 가구 · 선반 위 } · 전구줄은 네 묶음 */
     window.rdLamps = () => {
         if (!stage()) return []; const sf = deskSurfs(null), L = [];
         stage().querySelectorAll('.desk-item.lit').forEach(el => {
@@ -336,6 +350,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
             if (it.fire) { const q = (it.flame[0] + it.flame[2]) / 200; L.push({ x: x + (fl ? 1 - q : q) * w, z, c: fireC(el.style.getPropertyValue('--lt').trim()).map(v => v / .78), fire: wave(el), far }); return; }
             const m = mouthOf(it, fl); if (m) L.push({ x: x + m.x / 100 * w, z, c, dx: m.dx, shade: m.shade, far });
         });
+        stage().querySelectorAll('.desk-item').forEach(el => { const it = dkDef(el), q = scrOf(it); if (q && el.style.display !== 'none') L.push({ x: num(el, 'left') + (el.classList.contains('dk-fl') ? 200 - q[0] - q[2] : q[0] + q[2]) / 200 * num(el, 'width'), z: Math.round(depth(el, sf, 0)), c: SCRC, scr: 1 }); });   // 💻
         const B = window.dlBulbs ? dlBulbs() : [], k = Math.ceil(B.length / 4); for (let i = 0; i < B.length; i += k) { const q = B.slice(i, i + k); L.push({ x: Math.round(q.reduce((a, b) => a + b.x, 0) / q.length / 4) * 4, z: 0, c: [0, 1, 2].map(j => Math.round(q.reduce((a, b) => a + glow(b.c, 1)[j] * b.b, 0) / q.length * 50) / 50), rope: 1, n: q.length }); }
         return L;
     };
