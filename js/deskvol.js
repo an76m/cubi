@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskvol.js
    📔 책상 위 다이어리 권 (자리 · 모습 · 그림 · 권 모습 창 · 이름표 · 🧺 책 바구니 확대)
-   쓰는 부품 : desk · deskbag · deskgd · deskmove · abbook · abfloat · deskfly
+   쓰는 부품 : desk · deskbag · deskgd · desklabel · deskmove · abbook · abfloat
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 📔 책상 위 다이어리 : 톡 = 그 자리에서 떠올라 화면 가운데로 · 책상 빈 곳 톡 = 접혀서 제자리로 (js/drive.js) · 그림 = .dk-vol 틀 하나 (아래 dkVolsPaint) */
@@ -188,10 +188,11 @@
                 addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('#dkVolMenu, .dk-vol, .dky-lbp, #dknEmoWin')) dkvMenu(null); }, true); }
             const b = dkvOf(id), el = document.querySelector(`.dk-vol[data-b="${id}"]`); if (!b || !el) return;
             const p = dkvPos(id).p, bx = dkItemBox(el), bo = bx && DK.items.find(x => x.u === bx.dataset.u);
-            m.innerHTML = `<b class="dkt-hd"><span class="dkt-chip">${dkvIc(b)} ${b.t === 'pg' ? '다이어리' : '스티커첩'}</span>${dkvName(b)}${bo ? `<small>🧺 ${htmlEsc(dkName(bo))} 안</small>` : ''}</b>`
-                + (id === dkyHold() ? `<small class="dkv-mid">마지막으로 고른 다이어리는 늘 가운데에 누워 있어요</small><button type="button" class="dky-lbb" onclick="dkvLbPanel('${id}')">🏷 이름표</button>` : [['side', '📚 꽂기'], ['front', '📔 세우기'], ['lay', '🛏 눕히기']].map(([k, n]) => `<button type="button" class="${p === k ? 'on' : ''}" onclick="dkvPose('${id}','${k}')">${n}</button>`).join('')
-                + `<button type="button" class="dky-lbb" onclick="dkvLbPanel('${id}')">🏷 이름표</button><button type="button" onclick="dkvLayer('${id}',1)">⬆ 앞으로</button><button type="button" onclick="dkvLayer('${id}',-1)">⬇ 뒤로</button>`);   // 펼쳐 둔 권 메뉴와 같게 (도련 10-30)
-            const r = el.getBoundingClientRect(); m.style.left = (r.left + r.width / 2) + 'px'; m.style.top = Math.min(innerHeight - 110, r.bottom + 14) + 'px'; m.hidden = false;
+            const B = (ic, t, fn, on) => `<button type="button" class="nc-pick${on ? ' on' : ''}" onclick="${fn}"><i>${ic}</i>${t}</button>`, tag = B('🏷️', '이름표', `dkvLbPanel('${id}')`), mid = id === dkyHold();
+            m.innerHTML = dkTipCard(dkvIc(b), dkvName(b), (bo ? `🧺 ${htmlEsc(dkName(bo))} 안` : '') || (mid ? '마지막으로 고른 다이어리는 늘 가운데에 누워 있어요' : ''), mid ? [tag]
+                : [[['side', '📚', '꽂기'], ['front', '📔', '세우기'], ['lay', '🛏️', '눕히기']].map(([k, ic, n]) => B(ic, n, `dkvPose('${id}','${k}')`, p === k)).join(''), tag + B('⬆️', '앞으로', `dkvLayer('${id}',1)`) + B('⬇️', '뒤로', `dkvLayer('${id}',-1)`)]);   // 소품 말풍선과 같은 틀 (js/deskedit.js dkTipCard)
+            const r = el.getBoundingClientRect(); m.hidden = false; const h = m.offsetHeight, w = m.offsetWidth / 2 + 8, lo = innerHeight - 70 - h;
+            m.style.left = Math.max(w, Math.min(innerWidth - w, r.left + r.width / 2)) + 'px'; m.style.top = Math.max(8, r.bottom + 12 <= lo ? r.bottom + 12 : r.top - h - 12) + 'px';
             el.classList.add('pose-on'); dkSelPaint();
         }
         function dkvPose(id, p) { dkvSet(id, { p }); dkVolsPaint(); dkvMenu(id); const pn = document.getElementById('dkvLbPanel'); if (pn && !pn.hidden) dkvLbPanel(id); }
@@ -204,12 +205,11 @@
             let pn = document.getElementById('dkvLbPanel');
             if (!id || !DK.edit) { if (pn) pn.hidden = true; return; }
             const opening = !pn || pn.hidden || pn.dataset.b !== id;              // 새로 열 때만 (켠 채로 쓰다 끈 것은 그대로)
-            if (!pn) { pn = document.createElement('div'); pn.id = 'dkvLbPanel'; pn.className = 'dky-lbp'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); }
+            if (!pn) { pn = document.createElement('div'); pn.id = 'dkvLbPanel'; pn.className = 'dky-lbp note-side'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); }
             const v = dkvPos(id), L = dkyLb(v), fc = dkyFace(v.p), b = dkvOf(id);
             if (opening && !L.on) { L.on = true; dkvSet(id, { lb: L }); dkVolsPaint(); }   // 🏷 이름표를 누르면 = 붙이기 켠 채로 열려요 (도련 11-25 · 끄면 떼어져요)
             pn.dataset.b = id;
-            pn.innerHTML = dknHtml(Object.assign({}, L, L[fc]), 'dkvLbSet', 'dkvLbPanel(false)', `${b ? dkvIc(b) + ' ' + dkvName(b) + ' · ' : ''}${fc === 'side' ? '📚 책등' : '📔 앞면'} · 자리는 가로 · 세로로`, { t: '예 : 2026 · 일기', ic: b ? dkvIc(b) : '📔' });
-            pn.hidden = false;
+            dknShow(pn, dknHtml(Object.assign({}, L, L[fc]), 'dkvLbSet', 'dkvLbPanel(false)', `${b ? dkvIc(b) + ' ' + dkvName(b) + ' · ' : ''}${fc === 'side' ? '📚 책등' : '📔 앞면'}`, { t: '예 : 2026 · 일기', ic: b ? dkvIc(b) : '📔' }), document.querySelector(`.dk-vol[data-b="${id}"]`));
         }
         function dkvLbSet(k, v, live) {
             const pn = document.getElementById('dkvLbPanel'), id = pn && pn.dataset.b; if (!id || !DK.edit) return;

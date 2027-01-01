@@ -28,3 +28,45 @@ html body .note-card .note-btns { flex: none; display: flex; gap: 8px; margin: 2
 html body .note-card.note-card .note-btns .btn.btn { flex: 1; justify-content: center; min-width: 0; min-height: 48px; margin: 0; padding: 6px 8px; border: 0 !important; border-radius: 12px !important; background: rgba(255, 255, 255, .88) !important; color: #5d424b !important; font-size: 16px; font-weight: 800; line-height: 1.25; white-space: normal; word-break: keep-all; }
 html body .note-card.note-card .note-btns .btn.note-main { background: #6a4552 !important; color: #fff !important; }
 .note-btns .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- 기본 창 안쪽 칸 (도련 01-01 시안 193) : 고르기 · 적기 · 색 · 켜고 끄기 = 어느 창이든 이 모양을 가져다 써요 ---------- */
+.nc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nc-flex { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.nc-pick { box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 6px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .88); color: #5d424b; font: inherit; font-size: 15.5px; font-weight: 700; line-height: 1.25; text-align: left; word-break: keep-all; cursor: pointer; }
+.nc-pick > i { flex: none; font-style: normal; font-size: 20px; line-height: 1; }
+.nc-pick small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #7d6069; }
+.nc-pick:hover { background: #fff; }
+.nc-pick.on { background: #6a4552; color: #fff; } .nc-pick.on small { color: #f3dbe3; }
+.nc-flex > .nc-pick { flex: 1 1 88px; justify-content: center; gap: 6px; min-height: 46px; padding: 4px 6px; font-size: 15px; white-space: nowrap; }
+.nc-flex > .nc-pick > i { font-size: 17px; }
+.nc-h { margin: 16px 0 8px; font-size: 15px; font-weight: 800; color: #4a343c; }
+.nc-hint { margin: 14px 0 0; font-size: 14.5px; line-height: 1.55; color: #7d6069; text-align: center; }
+.nc-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.nc-row > span { flex: none; width: 46px; font-size: 15px; font-weight: 700; color: #5d424b; }
+.nc-row.top { align-items: flex-start; } .nc-row.top > span { line-height: 42px; }
+.nc-wrap { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.nc-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .55); }
+.nc-seg button { flex: 1; min-height: 42px; border: 0; border-radius: 11px; background: none; color: #7d6069; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.nc-seg button.on { background: #fff; color: #4a343c; box-shadow: 0 1px 4px rgba(80, 40, 56, .16); }
+.nc-in { box-sizing: border-box; flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: #4a343c; font: inherit; font-size: 16px; }
+select.nc-in { flex: 0 0 136px; padding: 0 8px; }
+.nc-ic { box-sizing: border-box; min-width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .88); color: #5d424b; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.nc-ic.tx { padding: 0 13px; font-size: 15px; font-weight: 700; } .nc-ic.on { background: #6a4552; color: #fff; }
+.nc-sw { box-sizing: border-box; width: 32px; height: 32px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(109, 85, 95, .25); cursor: pointer; }
+.nc-sw.on { box-shadow: 0 0 0 3px #6a4552; }
+.nc-ck { flex: none; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #5d424b; cursor: pointer; }
+.al-r > .nc-ck { margin-left: auto; align-self: center; }
+.nc-ck input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border: 0; border-radius: 99px; background: #e3c3ce; cursor: pointer; transition: background .15s; }
+.nc-ck input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.nc-ck input:checked { background: #6a4552; } .nc-ck input:checked::after { left: 21px; }
+.note-card input[type=range] { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: #6a4552; }
+.note-card :is(.nc-pick, .nc-ic, .nc-sw, .nc-in, .nc-seg button, .nc-ck input):focus-visible { outline: 3px solid #b9849a; outline-offset: 2px; }
+/* 옆에 떠 있는 기본 창 (뒤를 보면서 고치는 창 · .l = 왼쪽) */
+.note-side { position: fixed; right: 20px; top: 16px; z-index: 2147482500; } .note-side.l { right: auto; left: 20px; } .note-side[hidden] { display: none; }
+html body .note-side .note-card.note-card.note-card { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); }
+@media (max-width: 700px) { .note-side, .note-side.l { left: 50%; right: auto; translate: -50% 0; } }
+/* 소품 · 다이어리 위 말풍선 */
+html body :is(.desk-tip, .dkv-menu) .note-card.note-card.note-card { width: 336px; padding: 25px 14px 14px !important; }
+.desk-tip .al-ic, .dkv-menu .al-ic { font-size: 24px; } .desk-tip .note-msg, .dkv-menu .note-msg { white-space: normal; }
+/* 예전 창 틀(.modal-content · 서랍에서 내려오는 연출에 필요)에 기본 창을 얹을 때 = 바탕 · 그림자 · 너비도 기본 창으로 */
+html body .modal .modal-content.note-card.note-card.note-card { max-width: none; background: linear-gradient(var(--nt2) 0 13px, transparent 13px) var(--nt) !important; box-shadow: 0 10px 22px rgba(80, 40, 56, .26) !important; }

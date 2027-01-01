@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskfn.js
    🔗 소품에 기능 연결 : 무엇을 넣을 수 있나 · 연결 창 · 누르면 열기
-   쓰는 부품 : deskdrawer · deskitem · deskbag · deskedit · settings · pref · deskown */
+   쓰는 부품 : deskdrawer · deskitem · deskbag · deskedit · settings · deskgd · desklabel */
 
         /* josa = 🧰 js/util.js */
 
@@ -98,21 +98,23 @@
 
         /* 🔗 기능 연결 창 (도련 10-28) : 고른 소품에 기능 하나 · 다시 누르면 풀기 */
         /* 🔗 기능 연결 창 (도련 10-30 : 모든 창 한 목록) : 📌 기본 기능 · 🛍️ 상품 창 · 지금 고른 곳 = 소품 전체 / 👆 칸 / ➕ 새 칸 · 맨 아래 ➕ 누르는 곳을 따로 정해 추가 */
+        const dkfHead = html => notePaint(document.querySelector('#deskFnModal .note-card'), html);   // 머리글 = 기본 창 (js/note.js)
+        const dkfBtn = (ic, n, sm, fn, on) => `<button type="button" class="nc-pick${on ? ' on' : ''}" onclick="${htmlEsc(fn)}"><i>${ic}</i><span>${n}${sm ? `<small>${sm}</small>` : ''}</span></button>`;
         function deskFnOpen() {                                                   // 🔗 넣을 것 고르기 창 (도련 11-01 : 그 소품에 넣을 수 있는 것만 · 서랍장 = 칸마다)
             const el = DK.sel; if (!DK.edit || !el) return;
             const u = el.dataset.u, m = DK.editFn || {}, o = DK.items.find(x => x.u === u), box = document.getElementById('deskFnList'); if (!box || !o) return;
             const ok = dkHoldOk(o.id), S = dkSlots(o.id), H = dkHomes(); if (!ok.length) return;
             const where = k => { if (m[k]) { const x = DK.items.find(y => y.u === m[k]); return x ? dkName(x) : ''; } const zu = Object.keys(H).find(y => H[y].some(e => e.k === k)), x = zu && DK.items.find(y => y.u === zu), e = x && H[zu].find(y => y.k === k); return x ? `${dkName(x)} ${dkSlotNm(e.s, (dkSlots(x.id) || []).length)} 칸` : ''; };
-            const tt = document.getElementById('deskFnTitle'); if (tt) tt.textContent = dkName(o) + '에 넣을 것';
             const again = "document.getElementById('deskFnModal').style.display !== 'none' && deskFnOpen()";
             const btn = (k, mine, s) => { const [, n, , ic] = dkWin(k), w = mine ? '' : where(k);
-                return `<button type="button" class="btn${mine ? ' on' : ''}" onclick="deskFnPick('${k}'${S ? ',' + s : ''}).then(() => ${again})"><b>${ic} ${n}</b><small>${mine ? (S ? '✔ 이 칸' : '✔ 넣었어요 · 누르면 빼기') : w ? '지금 : ' + w : ''}</small></button>`; };
+                return dkfBtn(ic, n, mine ? '넣었어요 · 누르면 빼기' : w ? '지금 ' + htmlEsc(w) : '', `deskFnPick('${k}'${S ? ',' + s : ''}).then(() => ${again})`, mine); };
             const Z = H[u] || [];                                                // 🗄️ 서랍장 = ① 넣을 것 고르기 → ② 서랍장 그림에서 칸 고르기 (dkzChoose · 도련 11-08 · 칸마다 긴 목록을 내리지 않게)
-            box.innerHTML = S ? `<h4 class="dkf-g">① 넣을 것을 골라요 → ② 넣을 서랍을 골라요</h4>` + ok.map(k => { const [, n, , ic] = dkWin(k), mine = Z.filter(e => (dkBk(e.k) || e.k) === k), w = mine.length || dkBk(k) ? '' : where(k);
-                        return `<button type="button" class="btn${mine.length ? ' on' : ''}" onclick="deskFnSlotGo('${k}')"><b>${ic} ${n}</b><small>${mine.length ? '✔ ' + mine.map(e => dkSlotNm(e.s, S.length) + ' 칸').join(' · ') : w ? '지금 : ' + htmlEsc(w) : ''}</small></button>`; }).join('')
-                    + (Z.length ? `<h4 class="dkf-g">🗄️ 서랍 비우기</h4>` + Z.slice().sort((a, b) => a.s - b.s).map(e => { const [, n, , ic] = dkWin(e.k); return `<button type="button" class="btn" onclick="deskFnPick('', ${e.s}).then(() => ${again})"><b>${dkSlotNm(e.s, S.length)} 칸 비우기</b><small>${ic} ${n}</small></button>`; }).join('') : '')
-                    + '<p class="dkf-note">💡 같은 것은 한 곳에만 있어요 · 다른 칸이나 소품에 넣으면 그리로 옮겨요 (안에 든 것도 같이)</p>'
-                : `<h4 class="dkf-g">🧺 넣을 수 있는 것</h4>` + ok.map(k => btn(k, m[k] === u)).join('');
+            dkfHead(`🔗 ${htmlEsc(dkName(o))}에 무엇을 넣을까요?<br>${S ? '넣을 것을 고르면 서랍을 골라요' : '넣을 것을 눌러요'}`);
+            box.innerHTML = S ? '<div class="nc-grid">' + ok.map(k => { const [, n, , ic] = dkWin(k), mine = Z.filter(e => (dkBk(e.k) || e.k) === k), w = mine.length || dkBk(k) ? '' : where(k);
+                        return dkfBtn(ic, n, mine.length ? mine.map(e => dkSlotNm(e.s, S.length) + ' 칸').join(' · ') : w ? '지금 ' + htmlEsc(w) : '', `deskFnSlotGo('${k}')`, mine.length); }).join('') + '</div>'
+                    + (Z.length ? '<div class="nc-h">서랍 비우기</div><div class="nc-grid">' + Z.slice().sort((a, b) => a.s - b.s).map(e => { const [, n, , ic] = dkWin(e.k); return dkfBtn(ic, `${dkSlotNm(e.s, S.length)} 칸`, n, `deskFnPick('', ${e.s}).then(() => ${again})`); }).join('') + '</div>' : '')
+                    + '<p class="nc-hint">같은 것은 한 곳에만 있어요<br>다른 칸에 넣으면 안에 든 것도 같이 옮겨요</p>'
+                : '<div class="nc-grid">' + ok.map(k => btn(k, m[k] === u)).join('') + '</div>';
             if (window.openModal) openModal('deskFnModal');
         }
         window.deskFnOpen = deskFnOpen;
@@ -132,10 +134,9 @@
             if (dkBagOn()) { dkbTrayOpen(u, s); return; }                         // 🛍️ 봉투를 열어 둔 채 = 빈 서랍 그대로 (끌어다 넣어요 · js/deskdrawer.js)
             const ok = dkHoldOk(o.id), M = deskFnMap(), H = dkHomes();
             const where = k => { if (M[k]) { const x = DK.items.find(y => y.u === M[k]); return x ? dkName(x) : ''; } const zu = Object.keys(H).find(y => H[y].some(e => e.k === k)), x = zu && DK.items.find(y => y.u === zu), e = x && H[zu].find(y => y.k === k); return x ? `${dkName(x)} ${dkSlotNm(e.s, (dkSlots(x.id) || []).length)} 칸` : ''; };
-            const tt = document.getElementById('deskFnTitle'); if (tt) tt.textContent = `${dkName(o)} ${dkSlotNm(s, S.length)} 칸에 넣을 것`;
-            box.innerHTML = `<h4 class="dkf-g">🗄️ 빈 서랍이에요 · 넣을 것을 골라요</h4>` + ok.map(k => { const [, n, , ic] = dkWin(k), w = dkBk(k) ? '' : where(k);
-                    return `<button type="button" class="btn" onclick="dkEmptyPick('${u}', ${s}, '${k}')"><b>${ic} ${n}</b><small>${w ? '지금 : ' + htmlEsc(w) : ''}</small></button>`; }).join('')
-                + '<p class="dkf-note">💡 다른 곳에 있는 것은 이 서랍으로 옮겨요 · 안 넣으려면 서랍을 다시 톡</p>';
+            dkfHead(`🗄️ ${htmlEsc(dkName(o))} ${dkSlotNm(s, S.length)} 칸에 무엇을 넣을까요?<br>빈 서랍이에요 · 안 넣으려면 서랍을 다시 눌러요`);
+            box.innerHTML = '<div class="nc-grid">' + ok.map(k => { const [, n, , ic] = dkWin(k), w = dkBk(k) ? '' : where(k); return dkfBtn(ic, n, w ? '지금 ' + htmlEsc(w) : '', `dkEmptyPick('${u}', ${s}, '${k}')`); }).join('') + '</div>'
+                + '<p class="nc-hint">다른 곳에 있는 것은 이 서랍으로 옮겨요</p>';
             if (window.openModal) openModal('deskFnModal');
         }
         async function dkEmptyPick(u, s, k) {

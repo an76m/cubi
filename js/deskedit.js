@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskedit.js
    🛠 책상 꾸미기 : 시작 · 확정 · 취소 · 고른 소품 버튼 · 좌우 바꾸기
-   쓰는 부품 : deskown · deskfn · desk · deskitem · desktouch · deskbox · deskvol */
+   쓰는 부품 : deskown · deskfn · desk · deskitem · coll · deskbox · desktouch */
 
         /* ---------- 🛠 책상 꾸미기 (도련 10-27) ---------- */
         function deskEditOpen() {
@@ -122,22 +122,23 @@
             el.classList.toggle('dk-fl', !!o.fl); dkSave(); dkLayers(); deskTipPaint();
         }
         window.deskFlip = deskFlip;
+        /* 💬 소품 · 다이어리 위 말풍선 = 기본 창 모양 (css/note.css · 도련 01-01 시안 193) : 아이콘 · 이름 · 한 줄 설명 · 단추 줄들 */
+        const dkTipCard = (ic, t, s, rows) => `<div class="note-card"><div class="note-msg"><div class="al-r"><span class="al-ic">${ic}</span><div><div class="al-t">${t}</div>${s ? `<div class="al-s">${s}</div>` : ''}</div></div></div>${rows.filter(Boolean).map(r => `<div class="nc-flex">${r}</div>`).join('')}</div>`;
         function deskTipPaint() {                                                 // 🛠 고른 소품 위 : 기능 칩 + 🧲 · 📦 넣기 · 🗑 버리기
             const tip = document.getElementById('deskTip'), el = DK.sel; if (!tip) return;
             if (!el || !DK.edit) { tip.innerHTML = ''; return; }
             const u = el.dataset.u, m = DK.editFn || {};
+            const B = (ic, t2, fn, on) => `<button type="button" class="nc-pick${on ? ' on' : ''}" onclick="${htmlEsc(fn)}"><i>${ic}</i>${t2}</button>`;
             const zk = DK.zone && DK.zone.split('|')[0] === u && DK.zone.split('|')[1], ze = zk && (dkHomes()[u] || []).find(x => x.k === zk && x.r);
             if (ze) {                                                              // 👆 그린 칸을 톡 = 그 칸 메뉴 (소품 메뉴 대신 · 칸 밖을 톡 = 소품 메뉴)
-                tip.innerHTML = `<b class="dkt-hd"><span class="dkt-chip lv">🗄️ 서랍 칸</span>${(dkWin(zk) || [])[1]}<small>· ${htmlEsc(dkName(DK.items.find(x => x.u === u) || {}))}</small></b><div class="dkt-act"><button type="button" class="desk-snap" onclick="deskFnOpen()">🔗 기능 연결</button></div><div class="dkt-act">`
-                    + `<button type="button" class="desk-snap" onclick="dkzAct('tag','${DK.zone}')">🏷 칸 이름표</button><button type="button" class="desk-snap" onclick="dkzAct('del','${DK.zone}')">🗑 칸 빼기</button></div>`;
+                tip.innerHTML = dkTipCard('🗄️', (dkWin(zk) || [])[1], htmlEsc(dkName(DK.items.find(x => x.u === u) || {})) + ' 서랍 칸', [B('🔗', '기능 연결', 'deskFnOpen()'), B('🏷️', '칸 이름표', `dkzAct('tag','${DK.zone}')`) + B('🗑️', '칸 빼기', `dkzAct('del','${DK.zone}')`)]);
                 deskTipPlace(); return;
             }
             const f = Object.keys(m).find(k => m[k] === u), fi = f && DK_FNS.find(x => x[0] === f);
             const me = DK.items.find(x => x.u === u), bx = dkItemBox(el), bo = bx && DK.items.find(x => x.u === bx.dataset.u);
-            tip.innerHTML = `<b class="dkt-hd"><span class="dkt-chip">🪑 소품</span>${me ? htmlEsc(dkName(me)) : ''}${bo ? `<small>🧺 ${htmlEsc(dkName(bo))} 안</small>` : ''}</b>`
-                + `<div class="dkt-act">${me && dkHoldOk(me.id).length ? `<button type="button" class="desk-snap${fi ? ' on' : ''}" onclick="deskFnOpen()">🔗 기능 연결</button>` : ''}`   // 기능 연결은 창으로 (도련 10-28) · 연결돼도 글은 늘 '기능 연결' (기능 이름이면 샵 가는 버튼으로 착각 · 도련 10-28)
-                + `${!window.dcTabs || dcTabs(u).length ? `<button type="button" class="desk-snap" onclick="deskTipAct('deco')">🎨 꾸미기</button>` : ''}<button type="button" class="desk-snap" onclick="deskTipAct('box')">📦 넣기</button></div>`   // 🎨 꾸미기 = 칸이 있을 때만
-                + `<div class="dkt-act"><button type="button" class="desk-snap" onclick="dknPanel(true)">🏷 소품 이름표</button>${el.classList.contains('flat') ? '' : '<button type="button" class="desk-snap" onclick="deskLayer(1)">⬆ 앞으로</button><button type="button" class="desk-snap" onclick="deskLayer(-1)">⬇ 뒤로</button>'}${me && dkFlipOk(dkCat(me.id)) ? `<button type="button" class="desk-snap${me.fl ? ' on' : ''}" onclick="deskFlip()">↔ 좌우</button>` : ''}${(DK.items.find(x => x.u === u) || {}).lz ? '<button type="button" class="desk-snap" onclick="deskLayer(0)">↺ 자동</button>' : ''}</div>`;   // 🗂 레이어 (도련 10-29 : 자동 + 손으로)   // 🧲 딱 맞추기 = 작업대 · 📤 저장(공유)은 숨김 · 🗑 버리기는 📦 소품함에서
+            tip.innerHTML = dkTipCard((me && ((DESK_KINDS[(dkCat(me.id) || {}).kind] || {}).ic || (dkCat(me.id) || {}).ki)) || '🪑', me ? htmlEsc(dkName(me)) : '', bo ? `🧺 ${htmlEsc(dkName(bo))} 안` : '', [
+                (me && dkHoldOk(me.id).length ? B('🔗', '기능 연결', 'deskFnOpen()', fi) : '') + (!window.dcTabs || dcTabs(u).length ? B('🎨', '꾸미기', "deskTipAct('deco')") : '') + B('📦', '넣기', "deskTipAct('box')"),   // 연결돼도 글은 늘 '기능 연결' (도련 10-28) · 🎨 꾸미기 = 칸이 있을 때만
+                B('🏷️', '이름표', 'dknPanel(true)') + (el.classList.contains('flat') ? '' : B('⬆️', '앞으로', 'deskLayer(1)') + B('⬇️', '뒤로', 'deskLayer(-1)')) + (me && dkFlipOk(dkCat(me.id)) ? B('↔️', '좌우', 'deskFlip()', me.fl) : '') + (me && me.lz ? B('🔄', '자동', 'deskLayer(0)') : '')]);   // 🗂 레이어 (도련 10-29 : 자동 + 손으로)
             deskTipPlace();
         }
 

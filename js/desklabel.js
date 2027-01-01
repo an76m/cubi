@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desklabel.js
    🏷 이름표 (소품 · 📔 다이어리 · 칸 이름표 · 이름표 창)
-   쓰는 부품 : deskvol · deskbag · deskown · deskfn · app · deskitem · desk
+   쓰는 부품 : deskvol · deskbag · deskitem · deskown · app · desk · deskfn
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🏷 소품 이름표 (도련 10-30 : 연결한 소품을 까먹지 않게 · 다이어리 라벨처럼) : 글씨 · 아이콘 · 둘 다 · 라벨 바탕 · 아웃라인 · 글꼴 · 색 · 자리 · 크기
@@ -38,25 +38,32 @@
         /* 🏷 이름표 창 (소품 · 📔 다이어리 같이 · 도련 10-30) : set = 바꾸는 함수 이름 · close = 닫는 코드 · a = 비워 둘 때 글 · 아이콘 */
         function dknHtml(g, set, close, sub, a) {
             const fl = typeof fontList !== 'undefined' ? fontList : [], q = v => String(v).replace(/"/g, '&quot;');
-            const sw = (arr, cur, k) => arr.map(c => `<button type="button" class="dky-sw${c === cur ? ' on' : ''}" style="--c:${c}" onclick="${set}('${k}','${c}')" aria-label="${c}"></button>`).join('') + dknCc(arr, cur, k, set);
-            const icMy = g.ic && !DKN_IC.includes(g.ic) ? `<span class="dkn-my"><button type="button" class="dkn-ic-b on" onclick="${set}('ic','${q(g.ic)}')">${q(g.ic)}</button><button type="button" class="dkn-my-x" onclick="${set}('ic','')" aria-label="이모지 빼기" title="빼기">✕</button></span>` : '';   // 😀 모든 이모지에서 고른 것 · ✕ = 빼기 (기본 아이콘으로)
-            const seg = [['ti', '아이콘 + 글씨'], ['t', '글씨만'], ['i', '아이콘만']].map(([v, n]) => `<button type="button" class="dkn-seg${g.m === v ? ' on' : ''}" onclick="${set}('m','${v}')">${n}</button>`).join('');
-            return `<div class="dky-row"><b>🏷 이름표</b><label class="dky-tg"><input type="checkbox" ${g.on ? 'checked' : ''} onchange="${set}('on', this.checked)"> 붙이기</label><small>${sub}</small><button type="button" class="dky-x" onclick="${close}" aria-label="닫기">✕</button></div>`
-                + (g.on ? `<div class="dky-row">${seg}</div>`
-                + (g.m !== 'i' ? `<div class="dky-row"><input class="dky-t" maxlength="20" placeholder="${q(a.t || '이름을 적어요')}" value="${q(g.t)}" oninput="${set}('t', this.value, 1)"><select onchange="${set}('f', this.value)">${fl.map(f => `<option value="${f.id}"${f.id === g.f ? ' selected' : ''}>${f.name.replace(/ \(Local\)$/, '')}</option>`).join('')}</select></div>` : '')
-                + (g.m !== 't' ? `<div class="dky-row"><span>아이콘</span><button type="button" class="dkn-ic-b${!g.ic ? ' on' : ''}" onclick="${set}('ic','')">기본 ${a.ic.length < 9 ? a.ic : ''}</button>${DKN_IC.map(c => `<button type="button" class="dkn-ic-b${g.ic === c ? ' on' : ''}" onclick="${set}('ic','${c}')">${c}</button>`).join('')}${icMy}<button type="button" class="dkn-seg dkn-emo-b" onclick="dknEmoOpen('${set}','${q(g.ic)}')">😀 모든 이모지</button></div>` : '')
-                + `<div class="dky-row"><span>글 색</span>${sw(DKY_TC, g.c, 'c')}</div>`
-                + `<div class="dky-row"><label class="dky-tg"><input type="checkbox" ${g.bx ? 'checked' : ''} onchange="${set}('bx', this.checked)"> 라벨</label>${g.bx ? sw(DKY_BC, g.bg, 'bg') : ''}</div>`
-                + `<div class="dky-row"><label class="dky-tg"><input type="checkbox" ${g.ol ? 'checked' : ''} onchange="${set}('ol', this.checked)"> 아웃라인</label>${g.ol ? sw(DKY_OC, g.oc, 'oc') : ''}</div>`
-                + `<div class="dky-row"><span>가로</span><input type="range" min="0" max="1" step="0.01" value="${g.x}" oninput="${set}('x', this.value, 1)"><span>세로</span><input type="range" min="0" max="1" step="0.01" value="${g.y}" oninput="${set}('y', this.value, 1)"></div>`
-                + `<div class="dky-row"><span>크기</span><input type="range" min="0.4" max="3" step="0.05" value="${g.s}" oninput="${set}('s', this.value, 1)"><label class="dky-tg"><input type="checkbox" ${g.v ? 'checked' : ''} onchange="${set}('v', this.checked)"> 세로쓰기</label></div>` : '')
-                + `<div class="dky-row"><button type="button" class="dkn-done" onclick="${close}">✔ 다 됐어요</button></div>`;
+            const sw = (arr, cur, k) => `<div class="nc-wrap">` + arr.map(c => `<button type="button" class="nc-sw${c === cur ? ' on' : ''}" style="--c:${c}" onclick="${set}('${k}','${c}')" aria-label="${c}"></button>`).join('') + dknCc(arr, cur, k, set) + '</div>';
+            const ck = (k, on, t) => `<label class="nc-ck"><input type="checkbox" ${on ? 'checked' : ''} onchange="${set}('${k}', this.checked)">${t}</label>`;
+            const icMy = g.ic && !DKN_IC.includes(g.ic) ? `<span class="dkn-my"><button type="button" class="nc-ic on" onclick="${set}('ic','${q(g.ic)}')">${q(g.ic)}</button><button type="button" class="dkn-my-x" onclick="${set}('ic','')" aria-label="이모지 빼기" title="빼기">✕</button></span>` : '';   // 😀 모든 이모지에서 고른 것 · ✕ = 빼기 (기본 아이콘으로)
+            const seg = [['ti', '아이콘 + 글씨'], ['t', '글씨만'], ['i', '아이콘만']].map(([v, n]) => `<button type="button" class="${g.m === v ? 'on' : ''}" onclick="${set}('m','${v}')">${n}</button>`).join('');
+            return `<div class="note-card" style="--nw:440px"><div class="note-msg"><div class="al-r"><span class="al-ic">🏷️</span><div><div class="al-t">이름표</div><div class="al-s">${sub}</div></div>${ck('on', g.on, '붙이기')}</div></div>`   // 기본 창 모양 (css/note.css · 도련 01-01 시안 193)
+                + (g.on ? `<div class="note-body"><div class="nc-seg">${seg}</div>`
+                + (g.m !== 'i' ? `<div class="nc-row"><input class="nc-in" maxlength="20" placeholder="${q(a.t || '이름을 적어요')}" value="${q(g.t)}" oninput="${set}('t', this.value, 1)"><select class="nc-in" aria-label="글꼴" onchange="${set}('f', this.value)">${fl.map(f => `<option value="${f.id}"${f.id === g.f ? ' selected' : ''}>${f.name.replace(/ \(Local\)$/, '')}</option>`).join('')}</select></div>` : '')
+                + (g.m !== 't' ? `<div class="nc-row top"><span>아이콘</span><div class="nc-wrap"><button type="button" class="nc-ic tx${!g.ic ? ' on' : ''}" onclick="${set}('ic','')">기본 ${a.ic.length < 9 ? a.ic : ''}</button>${DKN_IC.map(c => `<button type="button" class="nc-ic${g.ic === c ? ' on' : ''}" onclick="${set}('ic','${c}')">${c}</button>`).join('')}${icMy}<button type="button" class="nc-ic tx" onclick="dknEmoOpen('${set}','${q(g.ic)}')">모든 이모지</button></div></div>` : '')
+                + `<div class="nc-row"><span>글 색</span>${sw(DKY_TC, g.c, 'c')}</div>`
+                + (g.bx ? `<div class="nc-row"><span>바탕</span>${sw(DKY_BC, g.bg, 'bg')}</div>` : '') + (g.ol ? `<div class="nc-row"><span>테두리</span>${sw(DKY_OC, g.oc, 'oc')}</div>` : '')
+                + `<div class="nc-row" style="gap:20px">${ck('bx', g.bx, '바탕 넣기')}${ck('ol', g.ol, '테두리')}${ck('v', g.v, '세로쓰기')}</div>`
+                + `<div class="nc-row"><span>가로</span><input type="range" min="0" max="1" step="0.01" value="${g.x}" oninput="${set}('x', this.value, 1)" aria-label="가로 자리"><span style="width:auto">세로</span><input type="range" min="0" max="1" step="0.01" value="${g.y}" oninput="${set}('y', this.value, 1)" aria-label="세로 자리"></div>`
+                + `<div class="nc-row"><span>크기</span><input type="range" min="0.4" max="3" step="0.05" value="${g.s}" oninput="${set}('s', this.value, 1)" aria-label="크기"></div></div>` : '')
+                + `<div class="note-btns"><button type="button" class="btn note-main" onclick="${close}">다 됐어요</button></div></div>`;
+        }
+        /* 이름표 창 그리기 : 고치는 것의 반대쪽에 떠요 (가리지 않게) · 내려 둔 자리 그대로 */
+        function dknShow(pn, html, el) {
+            const y = (pn.querySelector('.note-body') || {}).scrollTop || 0, r = el && el.getBoundingClientRect();
+            pn.innerHTML = html; if (r) pn.classList.toggle('l', r.left + r.width / 2 > innerWidth / 2);
+            pn.hidden = false; const b = pn.querySelector('.note-body'); if (b) b.scrollTop = y;
         }
         /* 🎨 내 마음대로 색 (도련 10-30) : 준비된 색 뒤 동그라미 하나 = 색 고르기 창 · 고른 색이 준비된 색에 없으면 이 동그라미가 그 색으로 골라져 있어요
            끄는 동안(oninput)은 이름표만 바로 바꾸고 창은 다시 그리지 않아요 (다시 그리면 색 고르기 창이 닫혀요) */
         function dknCc(arr, cur, k, set) {
             const my = !!cur && !arr.includes(cur), hex = /^#[0-9a-f]{6}$/i.test(cur || '') ? cur : '#ffffff';
-            return `<label class="dky-sw dkn-cc${my ? ' on' : ''}" style="--c:${my ? hex : '#fff'}" title="내 마음대로 색"><input type="color" value="${hex}" oninput="this.parentNode.style.setProperty('--c',this.value);this.parentNode.classList.add('my');${set}('${k}',this.value,1)" onchange="${set}('${k}',this.value)"></label>`;
+            return `<label class="nc-sw dkn-cc${my ? ' on' : ''}" style="--c:${my ? hex : '#fff'}" title="내 마음대로 색"><input type="color" value="${hex}" oninput="this.parentNode.style.setProperty('--c',this.value);this.parentNode.classList.add('my');${set}('${k}',this.value,1)" onchange="${set}('${k}',this.value)"></label>`;
         }
         /* 😀 모든 이모지 (도련 10-30) : 아이콘 줄 = 샘플 몇 개 그대로 + '😀 모든 이모지' → 따로 뜨는 창에서 골라요 (고르면 창이 닫혀요)
            이모지는 새로 만들지 않고 🏪 기본상품점 이모지 칸과 같은 것 그대로 (js/basket.js shEmoCats · 묶음도 같아요) · ⌨️ 키보드 이모지를 붙여 넣어도 돼요 (최대 3개) */
@@ -72,17 +79,17 @@
                 w.addEventListener('click', e => { e.stopPropagation(); if (e.target === w) dknEmoClose(); });   // 창 밖 누르면 닫혀요
             }
             w.hidden = false;
-            if (!DKN_EMO.cats) { w.innerHTML = '<div class="dkn-emo-win"><small>이모지를 꺼내는 중…</small></div>'; DKN_EMO.cats = window.shEmoCats ? await shEmoCats() : []; if (w.hidden) return; }
+            if (!DKN_EMO.cats) { w.innerHTML = '<div class="note-card is-raw"><div class="note-msg">이모지를 꺼내는 중…</div></div>'; DKN_EMO.cats = window.shEmoCats ? await shEmoCats() : []; if (w.hidden) return; }
             dknEmoPaint();
         }
         function dknEmoPaint() {
             const w = document.getElementById('dknEmoWin'), C = DKN_EMO.cats || []; if (!w) return;
             if (DKN_EMO.c >= C.length) DKN_EMO.c = 0;
-            const tabs = C.map(([n], i) => `<button type="button" class="dkn-emo-tab${i === DKN_EMO.c ? ' on' : ''}" onclick="dknEmoCat(${i})">${n}</button>`).join('');
+            const tabs = C.map(([n], i) => `<button type="button" class="nc-ic tx${i === DKN_EMO.c ? ' on' : ''}" onclick="dknEmoCat(${i})">${n}</button>`).join('');
             const cells = C.length ? C[DKN_EMO.c][1].map(e => `<button type="button" data-e="${e}"${e === DKN_EMO.cur ? ' class="on"' : ''}>${e}</button>`).join('') : '<small class="dkn-emo-none">이모지를 못 꺼냈어요</small>';
-            w.innerHTML = `<div class="dkn-emo-win"><div class="dky-row"><b>😀 모든 이모지</b><small>골라서 톡</small><button type="button" class="dky-x" onclick="dknEmoClose()" aria-label="닫기">✕</button></div>`
+            w.innerHTML = `<div class="note-card" style="--nw:440px"><div class="note-msg"><div class="al-r"><span class="al-ic">😀</span><div><div class="al-t">모든 이모지</div><div class="al-s">마음에 드는 것을 눌러요</div></div></div></div><div class="note-body dkn-emo-win">`
                 + `<div class="dkn-emo-tabs">${tabs}</div><div class="dkn-emo-grid" onclick="dknEmoPick(event)">${cells}</div>`
-                + `<input class="dkn-emo-q" placeholder="⌨️ 키보드 이모지를 붙여 넣어도 돼요" oninput="dknEmoPaste(this)"></div>`;
+                + `<input class="nc-in" placeholder="키보드 이모지를 붙여 넣어도 돼요" oninput="dknEmoPaste(this)"></div><div class="note-btns"><button type="button" class="btn" onclick="dknEmoClose()">닫기</button></div></div>`;
         }
         function dknEmoCat(i) { DKN_EMO.c = i; dknEmoPaint(); }
         function dknEmoPick(ev) { const b = ev.target.closest('button[data-e]'); if (!b) return; dknEmoClose(); window[DKN_EMO.set]('ic', b.dataset.e); }
@@ -104,11 +111,10 @@
             let pn = document.getElementById('dknPanel');
             const id = show === true ? (DK.sel && DK.sel.dataset.u) || (pn && pn.dataset.u) : show, T = id && dknTarget(id);   // 고른 소품이 바뀌어도 창은 그 소품 그대로 (체크하면 창이 닫히던 것 · 도련 10-30)
             if (!show || !T) { if (pn) pn.hidden = true; dknEmoClose(); return; }   // 🛠 꾸미기 · 상품을 넣으며 '붙이기'를 골랐을 때 (그때는 바로 저장)
-            if (!pn) { pn = document.createElement('div'); pn.id = 'dknPanel'; pn.className = 'dky-lbp'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); pn.addEventListener('click', e => e.stopPropagation()); }
+            if (!pn) { pn = document.createElement('div'); pn.id = 'dknPanel'; pn.className = 'dky-lbp note-side'; document.body.appendChild(pn); pn.addEventListener('pointerdown', e => e.stopPropagation()); pn.addEventListener('click', e => e.stopPropagation()); }
             pn.dataset.u = id;
             if (show === true && !T.g.on) { T.g.on = true; T.put(T.g); dknPaintAll(); }   // 🏷 이름표를 누르면 = 붙이기 켠 채로 열려요 (도련 11-25 · 끄면 떼어져요)
-            pn.innerHTML = dknHtml(T.g, 'dknSet', 'dknPanel(false)', htmlEsc(T.sub), T.a);
-            pn.hidden = false;
+            dknShow(pn, dknHtml(T.g, 'dknSet', 'dknPanel(false)', htmlEsc(T.sub), T.a), dkElOf(String(id).split('|')[0]));
         }
         function dknSet(k, v, live) {
             const pn = document.getElementById('dknPanel'), T = pn && dknTarget(pn.dataset.u); if (!T) return;
