@@ -8,8 +8,7 @@
            - 끈을 오른쪽으로 끌면 = 풀려요 (끈이 바깥으로 젖혀져요) · 풀린 끈을 왼쪽으로 끌어 덮으면 = 잠겨요 · 덮을 때 저절로 안 잠겨요 (수동 · 도련 11-28)
            - 잠김 · 풀림 = 권마다 이 기기에 (malang_strap · 화면 모습이라 드라이브엔 안 올려요) */
         function dyStrapNow() {
-            if (window.ckOf && (ckOf(dkyCur()) || {}).ns) return null;            // 단추끈 없는 바인더
-            { const id = dkyCur(), k = window.ckKeyOf && ckKeyOf(id); if (k && ckOf(id)) return { key: 'ck:' + k, ck: 1 }; if (id && window.ckOf && ckOf(id)) return { key: id, ck: 1 }; }   // 🧥 커버 끈이 먼저
+            const id = dkyCur(), C = id && window.ckOf && ckStrapOf(id); if (C) return C.ns ? null : { key: C.vn ? 'ck:' + ckKeyOf(id) : id, ck: C };   // 🧥 커버 끈이 먼저 (단추끈 없는 커버 = 안 잠겨요)
             const t = dkType();
             return t && t.strap ? { key: String(t.id) } : null;
         }
@@ -25,7 +24,7 @@
             }
             if (el.parentNode !== bk) bk.appendChild(el);                        // 책 안 · 겉표지 위 (겉표지는 밖을 잘라서 끈이 나올 수 없어요 · css .cv-strap = 겉표지와 같은 자리)
             el.dataset.k = s.key; el.classList.toggle('open', !strapShut(s.key)); el.style.removeProperty('--sr');
-            { const bd = el.querySelector('.cv-band'), K = s.ck && window.ckOf ? ckOf(dkyCur()) : null; if (bd._flex && bd._flexId !== (K && K.id)) { bd._flex.kill(); bd._flex = null; }   // 🧥 = 말랑한 끈 (js/dycase.js ckFlex)
+            { const bd = el.querySelector('.cv-band'), K = s.ck || null; el.classList.toggle('ck', !!K); if (bd._flex && bd._flexId !== (K && K.id)) { bd._flex.kill(); bd._flex = null; }   // 🧥 = 말랑한 끈 (js/dycase.js ckFlex)
                 if (K) { bd.removeAttribute('style'); if (!bd._flex) { bd._flexId = K.id; bd._flex = ckFlex(bd, el, K, !strapShut(s.key)); } else if (!bd._flex.raf) bd._flex.at(!strapShut(s.key)); } }
             if (s.ck) { }
             else { const cs = getComputedStyle(cp), band = el.querySelector('.cv-band'); Object.assign(band.style, { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor, backgroundSize: cs.backgroundSize, backgroundPosition: '0 0' }); }   // 끈 = 표지와 같은 무늬 그대로

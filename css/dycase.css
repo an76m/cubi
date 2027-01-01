@@ -12,20 +12,20 @@ html.an.dy-ck:not(.is-phone) #dyBack#dyBack > .dy-cov, html.an .bk-ck.bk-ck.bk-f
 html.an.dy-ck #dyBack#dyBack > .dy-cov::before, html.an.dy-ck #dyBack#dyBack > .dy-cov::after, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::before, html.an .bk-ck.bk-ck.bk-fr .dy-frame .dy-cov::after { border: 0; border-radius: 0 5cqw 5cqw 0; background: var(--dy-face1); box-shadow: none; }
 /* 끈 : 덮였을 때 (#cvStrap · 샵 펼쳐보기) = 말랑한 띠를 캔버스에 그려요 (js/dycase.js ckFlex · 도련 12-31 '부드러운 재질로 휘어져서') · 여기 .cv-band · .bk-strap = 손으로 잡는 자리 (안 보여요) */
 .ck-flex { position: absolute; left: 57.5%; top: 50.2%; width: 87.5%; aspect-ratio: 350 / 230; translate: 0 -50%; pointer-events: none; }
-html.dy-ck .cv-strap .cv-band, .bk.bk-ck .bk-cover .bk-strap.live { border-radius: 0; box-shadow: none; background: none !important; rotate: none !important; transition: none; animation: none !important; }
-html.dy-ck .cv-strap .cv-band { width: 36.75cqw; height: 20cqw; top: 50.2%; right: -2.25cqw; margin-top: -10cqw; }
-html.dy-ck .cv-strap.open .cv-band { right: -41.5cqw; } .bk.bk-ck .bk-cover .bk-strap.live.open { right: -41.5%; }
-html.dy-ck .cv-strap .cv-band::before, html.dy-ck .cv-strap .cv-band::after { display: none; }
-html.dy-ck .cv-strap .cv-sock { top: 50.2%; right: 20.5cqw; background: radial-gradient(circle, #8d7a5c 0 1.3cqw, #e6cf9c 1.3cqw); border-color: #a98d5c; }
+html .cv-strap.ck .cv-band, .bk.bk-ck .bk-cover .bk-strap.live { border-radius: 0; box-shadow: none; background: none !important; rotate: none !important; transition: none; animation: none !important; }
+html .cv-strap.ck .cv-band { width: 36.75cqw; height: 20cqw; top: 50.2%; right: -2.25cqw; margin-top: -10cqw; }
+html .cv-strap.ck.open .cv-band { right: -41.5cqw; } .bk.bk-ck .bk-cover .bk-strap.live.open { right: -41.5%; }
+html .cv-strap.ck .cv-band::before, html .cv-strap.ck .cv-band::after { display: none; }
+html .cv-strap.ck .cv-sock { top: 50.2%; right: 20.5cqw; background: radial-gradient(circle, #8d7a5c 0 1.3cqw, #e6cf9c 1.3cqw); border-color: #a98d5c; }
 .bk-ck .bk-cover .bk-sock { top: 50.2%; right: 21%; }
 /* 끈 : 펼쳤을 때 = 오른쪽 (뒤표지에 달려 있어요 · 안쪽이 보여요) */
 .dy-ckst { display: none; }
-html.dy-ck:not(.is-phone) #dyBack > .dy-ckst, .bk-ck .dy-frame .dy-ckst { display: block; position: absolute; left: calc(100% + var(--cov-x) * 1cqw + 1px); top: 50.2%; width: calc(var(--ck-sw) * .9388cqw); height: calc(var(--ck-sw) / var(--ck-sr) * 1cqw); translate: 0 -50%; background: var(--ck-sb); filter: drop-shadow(.4cqw .9cqw .7cqw #3a201455); pointer-events: none; }
+html.dy-st:not(.is-phone) #dyBack > .dy-ckst, .bk-ck .dy-frame .dy-ckst { display: block; position: absolute; left: calc(100% + var(--cov-x) * 1cqw + 1px); top: 50.2%; width: calc(var(--ck-sw) * .9388cqw); height: calc(var(--ck-sw) / var(--ck-sr) * 1cqw); translate: 0 -50%; background: var(--ck-sb); filter: drop-shadow(.4cqw .9cqw .7cqw #3a201455); pointer-events: none; }
 /* 책상 위 권 */
 .dk-vol.ck .dv-cv { border-color: transparent !important; background: var(--dyv-img) !important; background-origin: border-box !important; border-radius: 9px !important; }
 .dk-vol.ck:not(.p-side) .dv-cv::before { display: none; }
 .dk-vol.ck.p-side .dv-cv { background-size: auto 100% !important; background-position: 0 0 !important; border-radius: 5px !important; }
-.dk-vol.ck .dv-st { position: absolute; z-index: 1; right: -2.25%; top: 50.2%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); translate: 0 -50%; background: var(--ck-st); filter: drop-shadow(1px 1.5px 1px #3a201459); pointer-events: none; }
+.dk-vol .dv-st { position: absolute; z-index: 1; right: -2.25%; top: 50.2%; width: calc(var(--ck-sw) * 1%); aspect-ratio: var(--ck-sr); translate: 0 -50%; background: var(--ck-st); filter: drop-shadow(1px 1.5px 1px #3a201459); pointer-events: none; }
 /* 🏪 샵 카드 · 펼쳐보기 */
 html .bk.bk-ck .bk-book.shut > .bk-slot > .bk-cover, html .bk.bk-ck .bk-cur.cv > .bk-cover { border: 0 !important; border-radius: calc(var(--pw) * .05) !important; background: var(--abf) !important; }
 .bk.bk-ck .bk-cover { isolation: isolate; }   /* 🔢 숫자 = 커버 그림 바로 위 */
@@ -66,14 +66,14 @@ html.desk-show.dk-bgon .ck-desk, html.dk-bgrev .ck-desk, html.dk-landing .ck-des
 html:not(.desk-show) .ck-hand, html:not(.dk-bgon) .ck-off, html.dk-landing .ck-off { display: none; }
 .ck-off { position: fixed; z-index: 1100; padding: 8px 15px; border: 1.5px solid #ffc2d0; border-radius: 99px; background: #fffdfb; color: #6d4a56; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px #4a2c1c2e; } .ck-off:hover { background: #fff0f4; } .ck-off[hidden] { display: none; }
 /* 표지를 넘기는 동안 = 단추 구멍 · 벗기기 버튼은 숨어요 */
-html.dy-ck #diaryBook:has(.flap) .cv-sock { opacity: 0 !important; } html:has(#diaryBook .flap) .ck-off { display: none; }
+html #diaryBook:has(.flap) .cv-strap.ck .cv-sock { opacity: 0 !important; } html:has(#diaryBook .flap) .ck-off { display: none; }
 
 /* 🧥 노트투명커버 = 노트 위에 비닐 한 겹 (js/dycase.js ckVnPaint · 도련 12-31) : 안쪽 스티커 (z 3) → 비닐 (z 3) → 비닐 위 스티커 (#cvDeco) */
 .ck-vn { position: absolute; z-index: 3; inset: -1.5cqw -2cqw -1.9cqw -1.5cqw; border-radius: 3.8cqw; pointer-events: none; filter: drop-shadow(.25cqw .45cqw .4cqw #3a20142e); }
 #diaryBook.dk-cv > #coverPage > .cv-deco.ck-in { display: block; }
 .dv-vn { position: absolute; inset: -4px -5px -4px -4px; border-radius: 9px; pointer-events: none; } .dk-vol .dky-lb { z-index: 1; }
 html.dy-vn:not(.is-phone) #dyBack > .dy-cov { outline: .55cqw solid #ffffff9e; outline-offset: .15cqw; }   /* 펼치면 = 둘레에 비닐 끝만 */
-html .bk.bk-vn .bk-book.shut > .bk-slot > .bk-cover { border-radius: calc(var(--pw) * .034) !important; } .bk.bk-vn .dy-ckst { display: none !important; } html .bk.bk-vn.bk-vn .bk-cover .ck-tag { font-size: 24px; padding: 5px 16px; bottom: auto; top: 50%; translate: -50% -50%; }
+html .bk.bk-vn .bk-book.shut > .bk-slot > .bk-cover { border-radius: calc(var(--pw) * .034) !important; } .bk.bk-ns .dy-ckst { display: none !important; } html .bk.bk-vn.bk-vn .bk-cover .ck-tag { font-size: 24px; padding: 5px 16px; bottom: auto; top: 50%; translate: -50% -50%; } html .bk.bk-vn.bk-vn:not(.bk-ns) .bk-cover .ck-tag { top: 30%; }   /* 단추 끈 위로 */
 /* 🔑 키링 (js/dykey.js · 도련 12-31) : 책상 위 권 .dv-kr (커버 앞에 늘어져요) · 크게 뜬 표지 .kr-big */
 .dv-kr, .kr-big { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .kr { position: absolute; overflow: visible; pointer-events: none; filter: drop-shadow(1px 1.5px 1.5px #603c5440); } .kr image { pointer-events: auto; cursor: grab; touch-action: none; }

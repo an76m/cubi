@@ -9,13 +9,13 @@
 (function () {
     'use strict';
     const q = id => document.getElementById(id), itemOf = u => DK.items.find(x => x.u === u), U = 244 / 105, OVER = 8;
-    const ACC = { band: ['밴드', '🎗️', '노트나 단추끈 없는 바인더를 눌러 다이어리모드에서 채워요'], keyring: ['키링', '🔑', '다이어리에 끌어다 놓으면 달려요'], pin: ['뱃지', '📌', '천이나 가죽 바인더에 끌어다 달아요'], patch: ['와펜', '🧵', '천이나 가죽 바인더에 끌어다 달아요'] };
+    const ACC = { band: ['밴드', '🎗️', '단추끈 없는 노트나 바인더를 눌러 다이어리모드에서 채워요'], keyring: ['키링', '🔑', '다이어리에 끌어다 놓으면 달려요'], pin: ['뱃지', '📌', '천이나 가죽 바인더에 끌어다 달아요'], patch: ['와펜', '🧵', '천이나 가죽 바인더에 끌어다 달아요'] };
     window.ACC_KINDS = ACC;
     const kindOf = id => { const c = dkCat(id); return c && ACC[c.kind] ? c.kind : ''; }; window.accKind = kindOf;
     const isPin = k => k === 'pin' || k === 'patch', cur = () => typeof dkyCur === 'function' ? dkyCur() : '';
     const on = (id, f) => DK.items.filter(o => o.at === 'desk' && o.kr === id && f(kindOf(o.id)));
     const bandOf = id => on(id, k => k === 'band')[0] || null, pinsOf = id => on(id, isPin);
-    const pinFit = id => { const K = id && window.ckOf && ckOf(id); return !!K && !K.tr; }, bandFit = id => { const b = id && dkvOf(id); return !!b && (ckNote(b) || !!(window.ckOf && (ckOf(id) || {}).ns)); };   // 🎗️ 노트 · 단추끈 없는 바인더 (두를지 말지는 쓰는 사람이)
+    const pinFit = id => { const K = id && window.ckOf && ckOf(id); return !!K && !K.tr; }, bandFit = id => { const b = id && dkvOf(id); const C = b && window.ckStrapOf && ckStrapOf(id); return !!b && (C ? !!C.ns : ckNote(b)); };   // 🎗️ 단추끈 없는 노트 · 바인더 (두를지 말지는 쓰는 사람이)
     const say = (t, x, y) => bubbleAt('ckSay', 'twz-say', t, x, y, { half: 170, dy: 14, top: 40 });
     const off = o => { delete o.kr; delete o.kx; delete o.ky; };
     const saw = () => { deskItemsRender(); if (window.deskModeRender) deskModeRender(); trayPaint(); if (window.dkSeeSoon) dkSeeSoon(); };
@@ -71,7 +71,7 @@
         if (L.some(e => e.closest('.dkw-drawer, .modal-content'))) return;
         const t = chestAt(x, y); if (t) { if (!(o.at === 'box' && t.dataset.u === T.u)) store(u, t); return; }
         if (accOn(u, x, y)) return;
-        const v = k === 'band' && krUnder(x, y); if (v) { const n = bandFit(v.dataset.b); say(n ? '🎗️ 다이어리를 눌러 다이어리모드에서 채워요' : '🎗️ 밴드는 노트나 단추끈 없는 바인더에 둘러요', x, y); if (!n) return; }
+        const v = k === 'band' && krUnder(x, y); if (v) { const n = bandFit(v.dataset.b); say(n ? '🎗️ 다이어리를 눌러 다이어리모드에서 채워요' : '🎗️ 밴드는 단추끈 없는 노트나 바인더에 둘러요', x, y); if (!n) return; }
         place(o, x, y);
     };
     function beside(o, id) {                                                       // 그 권 옆 책상에
