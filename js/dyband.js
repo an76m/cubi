@@ -43,14 +43,14 @@
                 let cx = 0, cy = 0, sn = 0, cs = 0; for (const p of P) { cx += p.x / N; cy += p.y / N; } P.forEach((p, i) => { const qx = Q0[i][0] * sg, qy = Q0[i][1], x = p.x - cx, y = p.y - cy; sn += qx * y - qy * x; cs += qx * x + qy * y; });
                 const a = Math.atan2(sn, cs), z = seg / SEG, C = Math.cos(a) * z, D = Math.sin(a) * z; P.forEach((p, i) => { const qx = Q0[i][0] * sg, qy = Q0[i][1]; fx[i] += 1800 * p.m * (cx + qx * C - qy * D - p.x); fy[i] += 1800 * p.m * (cy + qx * D + qy * C - p.y); });
             }
-            const E = B.st === 'free' ? null : ends(), fr = quiet ? 9 : 32, go = !quiet && held >= 0 && B.st === 'free' ? 1 - Math.exp(-H * 90) : 0, rx = go ? (hx - P[held].x) * go / H * .85 : 0, ry = go ? (hy - P[held].y) * go / H * .85 : 0, fz = Math.exp(-fr * H);   // 🤚 탁 늘고 줄며 아주 살짝만 출렁 (도련 2027-01-01 '흔들림을 아주 조금만') · 110 = 물속처럼 느려요 · 16 아래 = 많이 흔들려요 · 풀린 고리를 들면 거의 그대로 손을 따라와요 (rx · ry = 손 빠르기)
+            const E = B.st === 'free' ? null : ends(), fr = quiet ? 9 : 21, go = !quiet && held >= 0 && B.st === 'free' ? 1 - Math.exp(-H * 90) : 0, rx = go ? (hx - P[held].x) * go / H * .8 : 0, ry = go ? (hy - P[held].y) * go / H * .8 : 0, fz = Math.exp(-fr * H);   // 🤚 탁 늘고 줄며 아주 살짝만 출렁 (도련 2027-01-01 '흔들림 조금') · 21 = 지금 · 32 = 덜 흔들려요 · 110 = 물속처럼 느려요 · 16 아래 = 많이 흔들려요 · 풀린 고리를 들면 거의 그대로 손을 따라와요 (rx · ry = 손 빠르기)
             for (let i = 0; i < N; i++) {
                 const p = P[i];
                 if (i === held) { const k = 1 - Math.exp(-H * 90), nx = p.x + (hx - p.x) * k, ny = p.y + (hy - p.y) * k; p.vx = (nx - p.x) / H; p.vy = (ny - p.y) / H; p.x = nx; p.y = ny; continue; }
                 const w = E && (B.st === 'worn' ? E[i] : i === B.pin ? E[i] : null);
                 if (w) { const k = 1 - Math.exp(-H * 120), nx = p.x + (w[0] - p.x) * k, ny = p.y + (w[1] - p.y) * k; p.vx = 0; p.vy = 0; p.x = nx; p.y = ny; continue; }
                 p.vx += fx[i] / p.m * H; p.vy += fy[i] / p.m * H;
-                p.vx = rx + (p.vx - rx) * fz; p.vy = ry + (p.vy - ry) * fz; { const v = Math.hypot(p.vx, p.vy), g = v > 9000 ? 9000 / v : held < 0 && v > 1e-6 ? Math.max(0, 1 - 900 * H / v) : 1; p.vx *= g; p.vy *= g; }   /* 놓은 뒤 거의 다 오면 = 바로 멈춰요 (둥둥 뜨지 않게) */ p.x += p.vx * H; p.y += p.vy * H;
+                p.vx = rx + (p.vx - rx) * fz; p.vy = ry + (p.vy - ry) * fz; { const v = Math.hypot(p.vx, p.vy), g = v > 9000 ? 9000 / v : held < 0 && v > 1e-6 ? Math.max(0, 1 - 420 * H / v) : 1; p.vx *= g; p.vy *= g; }   /* 놓은 뒤 거의 다 오면 = 바로 멈춰요 (둥둥 뜨지 않게) */ p.x += p.vx * H; p.y += p.vy * H;
                 if (quiet) continue; const R = room(), e = o.orn && i === 16 ? 66 : 16; if (p.x < e) { p.x = e; p.vx *= -.35; } else if (p.x > R[0] - e) { p.x = R[0] - e; p.vx *= -.35; } if (p.y < e) { p.y = e; p.vy *= -.35; } else if (p.y > R[1] - e) { p.y = R[1] - e; p.vy *= -.35; }
             }
             if (held >= 0 && outN && B.st !== 'free') {                            // 🔗 노트 밖으로 당기는 중 = 걸려 있는 쪽이 모서리를 따라 끌려와요 → 노트 끝에 닿아야 거기서 빠져요
@@ -64,7 +64,7 @@
                 if (all && slid === all) { sg = P[held].x < n[0] + n[2] / 2 ? 1 : -1; B.st = 'free'; B.pin = -1; outN = false; loose = true; if (o.on) o.on('off'); }
             }
             if (B.st === 'worn' && held < 0) { const m = (topX + botX) / 2; topX += (m - topX) * H * 7; botX += (m - botX) * H * 7; }   // 비스듬히 채워도 반듯하게 자리 잡아요
-            let e = tang() - rot; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; rv += (e * 480 - rv * 26) * H; rot += rv * H;   // 장식 = 띠를 따라오며 아주 살짝만 까딱
+            let e = tang() - rot; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; rv += (e * 480 - rv * 15) * H; rot += rv * H;   // 장식 = 띠를 따라오며 아주 살짝만 까딱
         }
         const wake = () => { still = 0; if (!raf && !off) { last = 0; raf = requestAnimationFrame(tick); } };
         function tick(t) {
