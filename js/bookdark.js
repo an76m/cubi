@@ -32,8 +32,8 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p);vec3 N=normalize(vec3(hi(p-
     const seen = e => { for (let x = e; x && x !== document.body; x = x.parentElement) if (+getComputedStyle(x).opacity < .1) return false; return getComputedStyle(e).visibility === 'visible'; };
     /* 지금 책 자리 : 겉(표지) · 속지 · 접힌 곳 · 쪽 넘기는 줄 */
     function look() {
-        const pg = box(q('#canvasArea')), cov = box(q('#coverPage')), back = box(q('#innerPage .dy-cov')), fold = box(q('#dyFront .dy-fold')), hd = q('#pageHeader'), hr = box(hd);
-        return { k: back || cov || pg, g: back ? pg : null, sp: back && fold ? fold.left + fold.width / 2 : 0, h: hr && back && seen(hd) ? hr : null };
+        const pg = box(q('#canvasArea')), cov = box(q('#coverPage')), back = box(q('#innerPage .dy-cov')), fold = box(q('#dyFront .dy-fold')), turning = !!q('#diaryBook .cvf') || [...document.querySelectorAll('#diaryBook :is(.flap, .dk-fold, .cv-back, .cv-swing)')].some(box), hd = q('#pageHeader'), hr = box(hd);
+        return { k: back || cov || pg, g: back ? pg : null, sp: back && fold ? fold.left + fold.width / 2 : 0, h: hr && back && !turning && seen(hd) ? hr : null };
     }
     function draw(B, A) {
         const g = X.g, W = innerWidth, V = innerHeight, k = W / 1920, w = Math.round(Math.min(LW, W * (devicePixelRatio || 1))), h = Math.round(w * V / W), T = performance.now(), fk = .9 + .07 * Math.sin(T * .0071) + .05 * Math.sin(T * .0173 + 1) + .03 * Math.sin(T * .031 + 2);
@@ -44,9 +44,18 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p);vec3 N=normalize(vec3(hi(p-
             pp.set([x, y, v[0], v[1]], i * 4); dd.set(l.fire || l.rope || l.shade ? [0, 0, 1, 0] : [l.dx * 800, 540, -430, 1], i * 4); cc.set(l.fire ? [l.c[0] * a, l.c[1] * a * .43, l.c[2] * a * .14] : [l.c[0] * a, l.c[1] * a * .77, l.c[2] * a * .69], i * 3);
         });
         g.uniform2f(X.u('wh'), 1920, VH); g.uniform4f(X.u('K'), ...R(B.k)); g.uniform4f(X.u('G'), ...R(B.g)); g.uniform1f(X.u('sp'), B.sp / k); g.uniform4fv(X.u('P'), pp); g.uniform4fv(X.u('D'), dd); g.uniform3fv(X.u('C'), cc); g.uniform1i(X.u('n'), Math.min(NL, A.length));
+        tone(A.length, pp, dd, cc, k);
         for (const md of [1, 0]) { g.uniform1f(X.u('md'), md); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); if (md) X.c2.drawImage(X.cv, 0, 0, X.sc.width, X.sc.height); }
         const r = B.h, a = 12, hole = r ? `M${r.left + a} ${r.top}H${r.right - a}a${a} ${a} 0 0 1 ${a} ${a}V${r.bottom - a}a${a} ${a} 0 0 1 ${-a} ${a}H${r.left + a}a${a} ${a} 0 0 1 ${-a} ${-a}V${r.top + a}a${a} ${a} 0 0 1 ${a} ${-a}Z` : '';
         [X.cv, X.sc].forEach(c => { c.style.clipPath = `path(evenodd, "M0 0H${W}V${V}H0Z${hole}")`; });
+    }
+    /* 🔘 버튼 바탕 = 그 자리 불빛 색보다 조금 어둡게 (쪽 넘기는 줄 · ✕ · 다꾸 완성 · 커버 벗기기 → css --nd) */
+    function tone(n, pp, dd, cc, k) {
+        ['pageHeader', 'dkModeX', 'pgFin', 'ckOff'].forEach(id => {
+            const e = document.getElementById(id), r = box(e); if (!r) return; const x = (r.left + r.width / 2) / k, y = (r.top + r.height / 2) / k, L = [.0042, .0046, .0125];
+            for (let i = 0; i < Math.min(NL, n); i++) { const d = [pp[i * 4] - x, pp[i * 4 + 1] - y, pp[i * 4 + 2]], m = Math.hypot(...d), q = [dd[i * 4], dd[i * 4 + 1], dd[i * 4 + 2]], a = Math.hypot(...q) || 1, c = -(d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / m / a, cn = dd[i * 4 + 3] ? .02 + .98 * Math.pow(Math.max(0, Math.min(1, (c - .5) / .5)), 1.3) : 1, t = cn * d[2] / m * 1.4 / (1 + Math.pow(m / pp[i * 4 + 3], 2) * 1.7); for (let j = 0; j < 3; j++) L[j] += cc[i * 3 + j] * t; }
+            const v = 'rgb(' + L.map(l => Math.round(Math.pow(Math.min(1, .007 + l * .2), 1 / 2.2) * 255)).join() + ')'; if (e.style.getPropertyValue('--nd') !== v) e.style.setProperty('--nd', v);
+        });
     }
     const up = () => !document.hidden && H.classList.contains('desk-show');
     function look1() {                                                       // 바뀐 게 있으면 그려요 → 바뀌었나
