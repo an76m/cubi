@@ -45,7 +45,7 @@
     /* ---------- 🪟 꾸미기 창 ---------- */
     function dcTabs(u) {                                                    // 이 소품 꾸미기 창의 칸들 (없으면 = 🎨 꾸미기 버튼도 없어요)
         const o = dcItem(u); if (!o) return [];
-        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : [];   // 🏪 적용해보기 = 누르는 곳 빼고 기능만
+        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = dcTrialTabs(o).slice();   // 🏪 적용해보기 = 누르는 곳 빼고 기능만
         if (K && K.act && dcFnOf(u) && !tr) tabs.unshift('area');
         return tabs;
     }
@@ -68,8 +68,8 @@
         const o = dcItem(DC.u), box = document.getElementById('deskCsBody'); if (!o || !box) return;
         const cs = dcCs(o), sw = (L, cur, fn) => `<div class="dcs-sw">${L.map(c => `<button type="button" class="${c === cur ? 'on' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${c}"></button>`).join('')}</div>`;
         const T = DC.tab;
-        if (T === 'light') box.innerHTML = (dcCat(o).fire ? '' : `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`)
-            + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div>` + (dcCat(o).fire ? '' : '<p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>');
+        if (T === 'light') box.innerHTML = `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`
+            + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div><p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>`;
         else if (T === 'digits') box.innerHTML = `<div class="dcs-row"><b>글꼴</b><div class="dcs-font">${DC_FONT.map(([f, n]) => `<button type="button" class="btn${(cs.font || DC_FONT[0][0]) === f ? ' primary' : ''}" style="font-family:${f}" onclick="dcFont(&quot;${f.replace(/'/g, '&#39;')}&quot;)">${n} 12:34</button>`).join('')}</div></div>`
             + `<div class="dcs-row"><b>숫자 색</b>${sw(DC_INK, cs.ink || DC_INK[0], 'dcInk')}</div>`;
         else if (T === 'alarm') { const a = cs.alarm || { t: '07:30', on: false };
@@ -196,7 +196,7 @@
         const cs = o.cs || {}, can = dcCat(o).can || [];
         if (can.includes('light')) {
             el.classList.toggle('lit', !!cs.on || !!dcCat(o).fire);                // 🕯️ 캔들은 늘 켜져 있어요 (도련 01-01)
-            el.style.setProperty('--lt', cs.light || dcLights(o)[0]);
+            el.style.setProperty('--lt', (!dcCat(o).fire && cs.light) || dcLights(o)[0]);
             dcGlow(el, dcCat(o));                                              // 💡 불빛 모양 = 상품 '소품.glow' (상품공방에서 점을 찍어요 · 도련 11-03)
             dcFlame(el, dcCat(o));                                             // 🕯️ 불꽃 (캔들)
         }
@@ -286,7 +286,7 @@
     }, 1000);
 
     /* 🏪 적용해보기 (도련 11-12) : 처음부터 기능 창이 떠 있어요 (버튼 없이 바로) · 기계(라벨기 · 디카 · 프린터) = 기계가 바로 떠요 · 소품을 톡 = 앱처럼 동작 + 창 */
-    const dcTrialTabs = o => { const K = dcKind(o); return K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []; };
+    const dcTrialTabs = o => { const K = dcKind(o); return K ? K.tabs.filter(t => (t !== 'digits' || dcCat(o).lcd) && (t !== 'light' || !dcCat(o).fire)) : []; };   // 🕯️ 캔들 = 늘 켜짐 · 불빛 색도 하나 (도련 01-01)
     function dcTrialOpen(u, did, first) {
         const o = dcItem(u); if (!o || !(window.dkTryItem && dkTryItem(u))) return;
         const K = dcKind(o), M = document.getElementById('deskCsModal'), on = M && M.style.display === 'flex';
