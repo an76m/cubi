@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
    🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트 · 단추끈 없는 바인더에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
-   쓰는 부품 : deskdrawer · deskitem · deskvol · deskgd · dykey · desk · deskfn
+   쓰는 부품 : deskdrawer · deskitem · deskvol · deskgd · dykey · pinfx · desk
    - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸림 → 남은 쪽을 맞은편까지 끌어다 놓으면 채움 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 밴드 옆으로 책 밖까지 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
@@ -46,7 +46,7 @@
     window.accAt = (u, x, y) => { const k = kindOf((itemOf(u) || {}).id), c = chestAt(x, y); if (c) return c; if (k === 'keyring') return krOkAt(x, y); if (!isPin(k)) return null; const v = krUnder(x, y); return v && pinFit(v.dataset.b) && !v.classList.contains('p-side') ? v : null; };
     function grab(ev, el, u, tap) {
         const o = itemOf(u); if (!o) return; const k = kindOf(o.id); if (k === 'keyring') { krGrab(ev, el, u, null); return; }
-        dkDrag(ev, el, { at: (x, y) => accAt(u, x, y), ghost: () => { const c = dkCat(o.id), g = document.createElement('img'), z = DK.s || 1; g.src = c.pic || c.src; g.className = 'dkm-ghost kr-gh'; Object.assign(g.style, { width: c.w * z + 'px', height: c.h * z + 'px' }); return g; },
+        dkDrag(ev, el, { at: (x, y) => accAt(u, x, y), ghost: () => { const c = dkCat(o.id), pn = isPin(k), g = document.createElement(pn ? 'div' : 'img'), z = DK.s || 1; g.className = 'dkm-ghost kr-gh'; if (pn) { g.classList.add('pn-gh'); g.innerHTML = `<i class="pn-w"><img src="${htmlEsc(c.pic || c.src)}" alt="" draggable="false"></i>`; pinDress(g.firstChild, c.pic || c.src, k); setTimeout(() => pinCarry(g.firstChild)); } else g.src = c.pic || c.src; Object.assign(g.style, { width: c.w * z + 'px', height: c.h * z + 'px' }); return g; },
             start: () => { if (window.buzz) buzz(12); }, tap: tap || (e => say(`${ACC[k][1]} ${ACC[k][2]}`, e.clientX, e.clientY)), drop: (x, y) => accDrop(u, x, y) });
     }
     window.accGrab = (ev, el, u) => grab(ev, el, u);
@@ -100,8 +100,8 @@
     };
     function pinMove(ev, p, o, id) {                                               // 📌 자리 옮기기 · 밖 = 떼기
         if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); const R = p.parentNode.getBoundingClientRect(), r = p.getBoundingClientRect(), dx = ev.clientX - r.left - r.width / 2, dy = ev.clientY - r.top - r.height / 2; let x = o.kx, y = o.ky;
-        const mv = e => { p.classList.add('grab'); x = (e.clientX - dx - R.left) / R.width; y = (e.clientY - dy - R.top) / R.height; pinAt(p, x, y); };
-        pinTug(ev, p, { pop: e0 => { mv(e0); follow(ev, mv, e => {
+        const mv = e => { x = (e.clientX - dx - R.left) / R.width; y = (e.clientY - dy - R.top) / R.height; pinAt(p, x, y); };
+        pinTug(ev, p, { pop: e0 => { p.classList.add('grab'); pinCarry(p); mv(e0); follow(ev, mv, e => {
             p.classList.remove('grab'); if (e.type === 'pointercancel') { pinAt(p, o.kx, o.ky); return; }
             if (x < -.02 || x > 1.02 || y < -.02 || y > 1.02) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 책상에 내려놨어요`, e.clientX, e.clientY); x = null; } else { o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3); }
             dkSave(); saw(); accCover(); if (x !== null) document.querySelectorAll(`#cvAcc .pn-w[data-u="${o.u}"]`).forEach(pinOnFx);
