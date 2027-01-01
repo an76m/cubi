@@ -2958,7 +2958,7 @@
         (typeof DY_DESIGNS !== 'undefined' ? DY_DESIGNS : []).forEach(d => { if (d.off && !d.mine) return; const c = (typeof DY_COL !== 'undefined' && DY_COL[d.id]) || {};
             add(d.n, d.mm, d.r, { id: d.id, name: d.mine ? d.name : `${yr} ${d.kind} · ${d.name}`, b: d.b, bd: c.border || d.c, pg: c.page || '#fffdfb' }); });
         (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).forEach(t => { if (t.off) return;
-            add(t.n, t.mm, t.r, { id: t.id, name: `${t.k === '바인더' ? '페이지바인더' : '페이지노트'} · ${t.g}`, b: t.b, bd: (t.cols && t.cols.테두리색) || t.c, pg: (t.cols && t.cols.속지색) || '#fffdfb' }); });
+            add(t.n, t.mm, t.r, { id: t.id, name: `${t.k === '바인더' ? '바인더' : '노트'} · ${t.g}`, b: t.b, bd: (t.cols && t.cols.테두리색) || t.c, pg: (t.cols && t.cols.속지색) || '#fffdfb' }); });
         return out;
     }
     function curId() {                                                        // 지금 펼친 다이어리 (📔 날짜형은 dyLook id 가 'basic' → 같은 이름 · 규격 디자인)

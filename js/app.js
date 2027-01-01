@@ -158,7 +158,7 @@ let fontList = [
            속성 : 이름 · 규격(n) · mm · r(세로÷가로) · b(묶는 방식) · 표지색 · 테두리색 · 강조색 · 속지색 · 내지(🗒️ 그 폴더의 내지 그림 이름 · js/prod.js leafOf · 모든 날 같은 내지 · 도련 11-05 · 11-28) · 처음받기
            DY_DESIGNS = 날짜형 디자인 모두 (권 · 가게 · 책상) · DY_COL = 디자인 id → 그 권 색 { cover, page, border, accent } (펼친 권 = 다이어리에만 칠해요 · js/dyyear.js dyyColorPaint · 도련 11-05) */
         const DY_COL = {}, DY_DESIGNS = [];
-        const DY_DKINDS = [['날짜형바인더', '바인더', 'b'], ['날짜형노트', '노트', 'n']];   // [상품 종류, 모양, 권 id 글자 (2026b-dyb-20261104090000-1)]
+        const DY_DKINDS = [];   // 📅 날짜형 상품 = 없어요 (도련 2027-01-01 '형태 = 바인더 커버 · 바인더 내지 · 노트 셋 · 기능은 나중에') · [상품 종류, 모양, 권 id 글자]
         function dyColorsBuild() {                                             // 🧁 서버 상품 그대로 (js/prod.js)
             Object.keys(DY_COL).forEach(k => delete DY_COL[k]); DY_DESIGNS.length = 0;
             const okC = v => /^#[0-9a-f]{6}$/i.test(v || '');
@@ -175,7 +175,7 @@ let fontList = [
         const DY_FILES = {};
         function dyFilesBuild() {
             Object.keys(DY_FILES).forEach(k => delete DY_FILES[k]);
-            ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; const k = +wh[0] > 100 ? 100 / wh[0] : 1; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: (+wh[0] || 0) * k, fh: Math.round((+wh[1] || 0) * k * 1e3) / 1e3 }; }));   // 🧵 webp 표지 (셰이더 재질 · px) = 가로 100 으로
+            ['바인더커버', '노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; const k = +wh[0] > 100 ? 100 / wh[0] : 1; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: (+wh[0] || 0) * k, fh: Math.round((+wh[1] || 0) * k * 1e3) / 1e3 }; }));   // 🧵 webp 표지 (셰이더 재질 · px) = 가로 100 으로
         }
         dyFilesBuild();
         /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
@@ -183,7 +183,7 @@ let fontList = [
         const DY_LOOK = {};
         function dyLookBuild() {
             Object.keys(DY_LOOK).forEach(k => delete DY_LOOK[k]);
-            ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트', '스티커바인더', '이형지북'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const L = x.P && x.P.책모양; if (L && typeof L === 'object') DY_LOOK[x.id] = L; }));
+            ['바인더커버', '노트', '스티커바인더', '이형지북'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const L = x.P && x.P.책모양; if (L && typeof L === 'object') DY_LOOK[x.id] = L; }));
         }
         dyLookBuild();
         window.dyLook = id => (id && DY_LOOK[id]) || null;
@@ -193,11 +193,11 @@ let fontList = [
         const DY_REFILLS = [];
         function dyRefillsBuild() {
             DY_REFILLS.length = 0;
-            [['날짜형내지', 'date'], ['페이지내지', 'page']].forEach(([K, t]) => (window.prodList ? prodList(K) : []).forEach(x => {
+            [['바인더내지', 'page']].forEach(([K, t]) => (window.prodList ? prodList(K) : []).forEach(x => {
                 const P = x.P || {}, pg = Math.round(+P.쪽수), lf = v => leafOf(x, v);   // 🗒️ 그 폴더의 내지 그림 (js/prod.js)
                 if (!String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !lf(P.내지) || (t === 'page' && !(pg > 0))) { console.warn('🧁 바인더 내지 속성이 모자라요 :', x.id); return; }
                 const lv = t === 'page' ? [[1, pg, lf(P.내지)]].concat((Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])])) : [];
-                DY_REFILLS.push({ id: x.id, K, t, g: String(P.이름 || '').trim() || (t === 'date' ? '날짜형 내지' : '페이지 내지'),   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg: t === 'page' ? pg : 0, lv, off: !!P.숨김 });
+                DY_REFILLS.push({ id: x.id, K, t, g: String(P.이름 || '').trim() || (t === 'date' ? '날짜형 내지' : '바인더 내지'),   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg: t === 'page' ? pg : 0, lv, off: !!P.숨김 });
             }));
         }
         dyRefillsBuild();

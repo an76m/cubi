@@ -12,8 +12,8 @@
     const kindOf = ([k, , v]) => { const o = Object.assign({}, KIND[k] || KIND.하드커버); if (v && typeof v === 'object') KEYS.forEach(([n, c, a, b]) => { if (v[n] != null && isFinite(+v[n])) o[c] = Math.max(a, Math.min(b, +v[n])); }); return o; };
     const SND = { 매끈한종이: [.03, 620, .42], 종이: [.03, 620, .42], 매끈한인조가죽: [.036, 500, .36], 가죽: [.04, 440, .34], 투명: [.03, 760, .4] }, CLOTH = [.05, 300, .3];   // 🔊 닿는 소리 [길이, 높이, 크기] = 겉 재질 (그 밖 = 천 · 린넨 · 코듀로이 · 뜨개)
     const L = 300, N = 22, SG = L / N, DT = 1 / 240, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-    const CVT = {}, build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['날짜형노트', '페이지노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = [KIND[P.표지종류] ? P.표지종류 : '하드커버', String(P.재질 || '종이'), P.넘김 || null]; }));
-        ['날짜형바인더', '페이지바인더'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = KIND[P.표지종류] ? [P.표지종류, String(P.재질 || '천'), P.넘김 || null] : null; })); };   // 🧥 바인더 = 새로 만든 것 (표지종류 있음) 만 · 예전 바인더 = null (예전 넘김 그대로)
+    const CVT = {}, build = () => { Object.keys(CVT).forEach(k => delete CVT[k]); ['노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = [KIND[P.표지종류] ? P.표지종류 : '하드커버', String(P.재질 || '종이'), P.넘김 || null]; }));
+        ['바인더커버'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const P = x.P || {}; CVT[x.id] = KIND[P.표지종류] ? [P.표지종류, String(P.재질 || '천'), P.넘김 || null] : null; })); };   // 🧥 바인더 = 새로 만든 것 (표지종류 있음) 만 · 예전 바인더 = null (예전 넘김 그대로)
     build(); if (window.prodHook) prodHook(build);
     window.dyCvt = id => id in CVT ? CVT[id] : ['하드커버', '종이', null];     // 상품 id → [표지 종류, 겉 재질, 🎚 수동 값 | null] · null = 예전 넘김
     let css = null; const CSS = `.cvf { position: absolute; width: 0; perspective: 2600px; perspective-origin: 0 50%; pointer-events: none; }

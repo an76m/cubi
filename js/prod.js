@@ -147,7 +147,7 @@ window.PROD_READY = (async function () {
    - 상품 속성 '양쪽' = 그림이 펼침면 크기 → 왼쪽 반 = 왼쪽 쪽 · 오른쪽 반 = 오른쪽 쪽 (없으면 = 반쪽 그림 하나를 양쪽에 같이) · 내지는 늘 양쪽 모두 깔려요 (바탕 종이)
    - 상품 속성 '내지' · '내지구간' 값 = 그 폴더의 파일 이름 하나 ('내지' · 구간 '내지2' …) → leafOf(상품, 값) = 앱 안 내지 값 '상품id:내지'
    - 쪽 = leafCss(값, 'l' | 'r') · 모르는 값 = 속지색만 */
-const LEAF_PK = ['날짜형바인더', '날짜형노트', '페이지바인더', '페이지노트', '날짜형내지', '페이지내지'];
+const LEAF_PK = ['바인더커버', '노트', '바인더내지'];
 function leafSrc(v) {                                                         // 내지 값 → { u 그림 주소, wh [가로, 세로] mm, two 펼침면 그림 }
     const k = String(v || ''), i = k.indexOf(':'); if (i < 0) return null;
     const id = k.slice(0, i), r = k.slice(i + 1);

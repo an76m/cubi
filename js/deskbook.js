@@ -168,7 +168,7 @@
         }
     }
     /* 🗂 걸러 보기 이름 (도련 11-20 · 1360) : 종류 = 📔 날짜형바인더 · 날짜형노트 · 페이지바인더 · 페이지노트 / 📒 스티커바인더 · 이형지북 / 🧩 표지 · 내지 · 규격 = A5 · A6 … (상품공방 규격 표) */
-    const kindName = b => b.t === 'case' ? '투명커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '커버' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.t === 'pg' ? (b.k === '노트' ? '페이지노트' : '페이지바인더') : b.ch === 'n' ? '날짜형노트' : '날짜형바인더';
+    const kindName = b => b.t === 'case' ? '투명커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '커버' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.k === '노트' || b.ch === 'n' ? '노트' : '바인더';
     const sizeName = b => b.mat ? String(b.n || '') : dkSpecOf(dkvMm(b));
     /* 🧩 재료 카드 (조립 바구니와 같은 그림 · js/dymaker.js) */
     const matArt = (b, h) => { if (b.t === 'case') return { R: b.r, a: ckMatArt(b) }; const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)

@@ -210,7 +210,7 @@
                     }).then(([found, had]) => {
                         if (dyoHas()) return [];                                         // 그사이 다른 기기에서
                         const gone = dyyOut(); if (window.goneHeal) goneHeal('dy').forEach(id => gone.add(id));   // 🚛 영구삭제 권 (백업 속 칸도 · 도련 11-11)
-                        const ok = x => x && typeof x === 'object' && typeof x.id === 'string' && ['date', 'note', 'binder'].includes(x.t) && !gone.has(x.id) && (x.t !== 'date' || dyyOf(x.id));
+                        const ok = x => x && typeof x === 'object' && typeof x.id === 'string' && ['note', 'binder'].includes(x.t) && !gone.has(x.id) && (x.t !== 'date' || dyyOf(x.id));
                         const gifts = (had && Array.isArray(had.dy) ? had.dy : []).filter(ok);
                         const all = [], seen = new Set(), add = x => { if (ok(x) && !seen.has(x.id)) { seen.add(x.id); all.push(x); } };
                         found.forEach(add); gifts.forEach(add);
@@ -290,7 +290,7 @@
             await showMsg(dir > 0 ? '📔 페이지의 끝이에요.' : '📔 첫 페이지예요.');
             dyyMsgAt = performance.now();
         }
-        function dyyShop() { if (typeof openShelf === 'function') { const b = dyyBook(); if (window.SH_SET_CAT) SH_SET_CAT('tool', b && dyyIsNote(b) ? 'dyn' : 'dyb'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); } }
+        function dyyShop() { if (typeof openShelf === 'function') { const b = dyyBook(); if (window.SH_SET_CAT) SH_SET_CAT('tool', 'pgn'); openShelf(); if (typeof shOpenKind === 'function') shOpenKind('tool'); } }
         /* 🏪 기본상품점 → 📔 다이어리 코너 → 날짜형 바인더 · 날짜형 노트 (js/basket.js) : 올해 디자인마다 · 같은 것도 또 받아요 (받을 때마다 새 다이어리 한 권) */
         function dyyShopList() {
             const y = dyyThis();
@@ -298,11 +298,11 @@
                 ? { cnt: `${y} ${d.name}${d.named && !/커버$/.test(d.name) ? ' 커버' : ''}`, desc: `${d.name} · 바인더 커버 · ${d.n} (${d.mm}) · 📅 ${y}년 · 🧩 바인더 조립에서 같은 크기 날짜 내지를 끼워 써요`, look: 'diary', yr: y, dc: d.id, cat: 'dyb', give: () => dyyGive(y, d), name: `${y} ${d.name}${d.named && !/커버$/.test(d.name) ? ' 커버' : ''}` }
                 : { cnt: `${y} ${d.name}`, desc: `${d.name} · 노트 · ${d.n} (${d.mm}) · ${y}년 1월 1일 ~ 12월 31일 · 받을 때마다 새 다이어리 한 권 (다른 다이어리 기록과 따로)`, look: 'note', yr: y, dc: d.id, cat: 'dyn', give: () => dyyGive(y, d), name: `${y} ${d.name}` })
                 .concat((typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.cvOnly && !p.off).map(p => ({   // 🗂️ 페이지바인더 표지 (도련 11-07)
-                    cnt: `${p.g}${p.named && !/커버$/.test(p.g) ? ' 커버' : ''}`, desc: `${p.g} · 바인더 커버 · ${p.n} (${p.mm}) · 🧩 바인더 조립에서 같은 크기 페이지 내지를 끼워 써요`, look: 'pbinder', pid: p.id, cols: p.cols, n: p.n, cat: 'pgb', give: () => dyyPCoverGive(p), name: `${p.g}${p.named && !/커버$/.test(p.g) ? ' 커버' : ''}` })))
+                    cnt: `${p.g}${p.named && !/커버$/.test(p.g) ? ' 커버' : ''}`, desc: `${p.g} · 바인더 커버 · ${p.n} (${p.mm}) · 🧩 바인더 조립에서 같은 크기 내지를 끼워 써요`, look: 'pbinder', pid: p.id, cols: p.cols, n: p.n, cat: 'pgb', give: () => dyyPCoverGive(p), name: `${p.g}${p.named && !/커버$/.test(p.g) ? ' 커버' : ''}` })))
                 .concat((typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.k === '노트' && !p.off).map(p => ({   // 📕 페이지노트 = 완제품 (도련 11-11 · 받으면 바로 한 권)
-                    cnt: p.g, desc: `${p.g} · 페이지노트 · ${p.n} (${p.mm}) · ${p.pg}펼침면 · 받을 때마다 새 노트 한 권 (다른 노트 기록과 따로)`, look: 'pnote', pid: p.id, cols: p.cols, n: p.n, cat: 'pgn', give: () => dyyPNoteGive(p), name: p.g })))
+                    cnt: p.g, desc: `${p.g} · 노트 · ${p.n} (${p.mm}) · ${p.pg}펼침면 · 받을 때마다 새 노트 한 권 (다른 노트 기록과 따로)`, look: 'pnote', pid: p.id, cols: p.cols, n: p.n, cat: 'pgn', give: () => dyyPNoteGive(p), name: p.g })))
                 .concat((typeof DY_REFILLS !== 'undefined' ? DY_REFILLS : []).filter(r => !r.off && prodList(r.K).some(x => x.id === r.id)).map(r => ({   // 📅 날짜 내지 · 📄 페이지 내지 (샵 칸도 둘 · 도련 11-07)
-                    cnt: r.g, desc: `${r.t === 'date' ? '📅 날짜 내지 · 끼운 커버의 해를 따라가요' : `📄 페이지 내지 · ${r.pg}펼침면`} · ${r.n} (${r.mm}) · 🧩 같은 크기 바인더 커버에 끼워요`, look: 'refill', rid: r.id, lf: r.lf, rt: r.t, n: r.n, cat: r.t === 'date' ? 'dyr' : 'pgr', give: () => dyyRefillGive(r), name: r.g })), window.ckShop ? ckShop() : []);   // 🧥 다이어리커버 (js/dycase.js)
+                    cnt: r.g, desc: `${r.t === 'date' ? '📅 날짜 내지 · 끼운 커버의 해를 따라가요' : `📄 바인더 내지 · ${r.pg}펼침면`} · ${r.n} (${r.mm}) · 🧩 같은 크기 바인더 커버에 끼워요`, look: 'refill', rid: r.id, lf: r.lf, rt: r.t, n: r.n, cat: r.t === 'date' ? 'dyr' : 'pgr', give: () => dyyRefillGive(r), name: r.g })), window.ckShop ? ckShop() : []);   // 🧥 다이어리커버 (js/dycase.js)
         }
         /* 🏪 샵 📖 펼쳐보기 = 가상 틀 (도련 11-27 '가상의 다이어리 틀 안에 디자인 · 페이지 수 · 표지에서 페이지 넘기기만') : 책 엔진 (js/book.js bookTry · 📒 🤍 와 같은 틀 · 처음부터 가운데)
              - 모양은 진짜 다이어리 것을 빌려요 = 묶음 그림 js/skins.js dyParts (링 · 밴드 · 접힘 · 리본) · 그 상품 링.svg (--dy-ring) · 표지.svg · 색 · 내지 무늬 · 규격 mm · 펼침면 수
@@ -446,32 +446,16 @@
         const dyyKindName = b => dyyIsNote(b) ? `📓 ${b.y} 노트` : `📔 ${b.y} 바인더`;
         const dyyType = b => { const d = dyyDesign(b); return d ? { id: DY_DEF, k: '다이어리', g: d.name, n: d.n, mm: d.mm, b: d.b, r: d.r, c: d.c } : null; };   // 📐 그 권의 모양 (js/skins.js dyNow 와 같은 모양)
         function dyyFilterSet(v) { dyyFilter = v; if (window.dyTabSet) dyTabSet('free'); }
-        function dyyCells() {
-            const cur = dyyBookId();
-            const H = window.deskBagHold ? deskBagHold() : null;                 // 🛍️ 봉투 속 다이어리는 꺼낼 때까지 보관소에 없어요 (💻 📲)
-            const sub = window.dySubNow ? dySubNow() : '', subOk = b => sub === 'b' ? !dyyIsNote(b) : sub === 'n' ? dyyIsNote(b) : true;   // 📔 날짜형바인더 · 📓 날짜형노트 버튼 (도련 11-11)
-            const all = dyyBooks().filter(b => !(H && H.d.has(b.id)) && subOk(b)).sort((a, b) => (b.id === cur) - (a.id === cur) || b.y - a.y || b.n - a.n);
-            if (!all.length) return `<div class="cs-empty">${sub === 'b' ? '📔 날짜형바인더가' : sub === 'n' ? '📓 날짜형노트가' : '📔 다이어리가'} 없어요.<br>🏪 기본상품점 → 📔 다이어리에서 받아 주세요.<br><button type="button" class="btn primary" style="margin-top:10px" onclick="closeModal('dyModal'); dyyShop()">🏪 받으러 가기</button></div>`;
-            const kinds = DYY_KINDS.filter(([k]) => all.some(b => dyyKindOf(b) === k));
-            if (kinds.length < 2 || !kinds.some(([k]) => k === dyyFilter)) dyyFilter = 'all';
-            const chips = kinds.length > 1 ? `<div class="dyy-chips">${[['all', '전체']].concat(kinds).map(([k, n]) => `<button type="button" class="${k === dyyFilter ? 'on' : ''}" onclick="dyyFilterSet('${k}')">${n}</button>`).join('')}</div>` : '';
-            const L = dyyFilter === 'all' ? all : all.filter(b => dyyKindOf(b) === dyyFilter);
-            return chips + L.map(b => {
-                const sk = DY_COL[b.c] || null, bt = dyyType(b); if (!bt) return '';   // 디자인 속성이 없으면 (console.warn 이미) 안 보여요
-                return `<button type="button" class="dy-it dy-yr" data-id="${b.id}" onclick="dyySelect('${b.id}')"><span class="dy-stage">${dyThumb(bt, sk)}<b class="dy-yr-n">${b.y}</b></span><span class="dy-n">${htmlEsc(dyyTitle(b))}</span><small>${dyyKindName(b)} · ${bt.n}</small>`
-                    + `<span class="dy-del" role="button" tabindex="0" title="버리기" aria-label="버리기" onclick="event.stopPropagation(); dyyDiscard('${b.id}')">🗑</span></button>`;
-            }).join('');
-        }
         window.dyyFilterSet = dyyFilterSet;
         const dyyOnId = () => dyyBookId();                                     // 보관소에서 지금 펼친 권 표시 (js/skins.js dyRender)
 
         window.dyyBooks = dyyBooks; window.dyyBookId = dyyBookId; window.dyyYear = dyyYear; window.dyyIn = dyyIn; window.dyyClamp = dyyClamp; window.dyySync = dyySync; window.dyySelect = dyySelect;
-        window.dyyGuard = dyyGuard; window.dyyEnd = dyyEnd; window.dyyShopList = dyyShopList; window.dyyCells = dyyCells; window.dyyShop = dyyShop; window.dyyOnId = dyyOnId; window.dyyPaint = dyyPaint;
+        window.dyyGuard = dyyGuard; window.dyyEnd = dyyEnd; window.dyyShopList = dyyShopList; window.dyyShop = dyyShop; window.dyyOnId = dyyOnId; window.dyyPaint = dyyPaint;
         window.dyyNone = dyyNone; window.dyyIsNote = dyyIsNote; window.dyyDiscard = dyyDiscard; window.dyyColor = dyyColor; window.dyyColorPaint = dyyColorPaint; window.dyyLeafNow = () => { const b = dyyBasic() && dyyBook(), L = b && dyyLine(b.id), r = L && Array.isArray(L.rf) && L.rf[0], d = b && DY_DESIGNS.find(x => x.id === dyyColor(b.c)); return r && r.lf ? r.lf : d ? d.lf : ''; };   /* 🗂️ 끼운 날짜 내지 */   // 📔 날짜형 = 모든 날 같은 내지 (상품 '내지') window.dyyIsNote = dyyIsNote;
         window.dyyDesign = dyyDesign; window.dyyTitle = dyyTitle;
         if (window.prodHook) prodHook(() => { dyoAll(); if (typeof isCoverOpen !== 'undefined' && isCoverOpen) dyyColorPaint(); });   // 📦 내 실물이 바뀌면 = 내가 만든 디자인도 다시 · 펼친 권 색 (js/mine.js)
         const DYY_SEEN = {};   // 🛟 권마다 마지막으로 알던 모양 (도련 11-19 : 디자인이 목록에서 빠져도 다른 디자인 크기로 바뀌지 않게)
-        window.dyyBookType = () => { const b = dyyBook(), t = dyyType(b); if (t && b) { DYY_SEEN[b.id] = t; return t; } if (b && DYY_SEEN[b.id]) return DYY_SEEN[b.id]; const g = DY_DESIGNS.find(d => d.gift) || DY_DESIGNS[0] || {}; return dyyType({ ch: g.ch, c: g.id }); };   // 📐 펼친 권 모양 (권이 없으면 처음받기 디자인 · js/skins.js dyNow)
+        window.dyyBookType = () => { const b = dyyBook(), t = dyyType(b); if (t && b) { DYY_SEEN[b.id] = t; return t; } if (b && DYY_SEEN[b.id]) return DYY_SEEN[b.id]; return { id: DY_DEF, k: '다이어리', g: '다이어리', n: 'A6', mm: '105×148', b: 'thin', r: 1.409524, c: '#ffb6c1' }; };   // 📐 펼친 권 모양 (권이 없으면 처음받기 디자인 · js/skins.js dyNow)
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['dyyear'] = true;

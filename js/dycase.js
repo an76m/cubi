@@ -16,7 +16,7 @@
         function ckBuild() {
             CK_LIST.length = 0; CK_BND.clear(); if (!window.prodList) return;
             prodList('노트투명커버').forEach(x => { const K = ckMake(x); if (K) CK_LIST.push(K); else console.warn('🧥 노트투명커버 속성이 모자라요 :', x.id); });
-            ['날짜형바인더', '페이지바인더'].forEach(k => prodList(k).forEach(x => { const K = x.u && x.u.끈 && ckMake(x); if (K) CK_BND.set(x.id, K); }));
+            ['바인더커버'].forEach(k => prodList(k).forEach(x => { const K = x.u && x.u.끈 && ckMake(x); if (K) CK_BND.set(x.id, K); }));
             document.documentElement.classList.toggle('ck-none', !CK_LIST.some(K => !K.off));   // 씌우는 커버 상품이 없으면 = 보관함 단추도 없어요
         }
         ckBuild(); if (window.prodHook) prodHook(ckBuild);

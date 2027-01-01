@@ -395,7 +395,7 @@
            ⚠ 브랜드 이름은 절대 쓰지 않아요 (도련 · 10-18 : 팔 때 큰일나요) → 종류 · 규격 이름으로만 (화면 · 폴더 이름 · 코드 모두) */
         /* 🧁 페이지형 다이어리 디자인 = 서버 상품 (상품공방 '페이지바인더' · '페이지노트' · 도련 11-04 : 상품 하나 = 디자인 하나 · 지금 숨김 · 팔 때) : { id, k 종류, g 이름, n 규격, mm, b 묶는 방식(ring · tn · spread · hard · thin), r 세로÷가로, c 색 }
            📔 날짜형(1년 · 기본)은 여기가 아니라 날짜형 디자인 (js/app.js DY_DESIGNS · js/dyyear.js) · 'basic' = 날짜형으로 쓰는 중 (dyNow 가 펼친 권의 모양을 줘요) */
-        const DY_TYPES = [], DY_PKINDS = [['페이지바인더', '바인더'], ['페이지노트', '노트']];
+        const DY_TYPES = [], DY_PKINDS = [['바인더커버', '바인더'], ['노트', '노트']];
         function dyTypesBuild() {                                              // 🧁 서버 상품 그대로
             DY_TYPES.length = 0;
             DY_PKINDS.forEach(([K, k]) => (window.prodList ? prodList(K) : []).forEach(x => {
@@ -404,7 +404,7 @@
                 if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => hx(P[n])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 페이지바인더 = 표지 (내지는 바인더내지 상품 · 981) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 페이지형 다이어리 속성이 모자라요 :', K, x.id); return; }
                 const lv = (Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]);
                 const c = (String(P.표지색).match(/#[0-9a-f]{6}/i) || [P.테두리색])[0];   // 책 그림 색 = 표지 첫 색
-                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '페이지 노트' : '페이지 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
+                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
             }));
         }
         dyTypesBuild();
@@ -440,7 +440,8 @@
         }
         const dyFind = id => DY_TYPES.find(t => t.id === id) || (typeof dmkGet === 'function' ? dmkGet(id) : null);   // 📓 내가 만든 노트 · 바인더도 (js/dymaker.js)
         /* 📔 날짜형 = 'basic' (날짜 · 1년 · 보관소 = js/dyyear.js) · 모양 = 펼친 권의 디자인 (규격 · 묶음 · 도련 11-04 · js/dyyear.js dyyBookType) */
-        const dyNow = () => dyFind(prefGet(DY_KEY, DY_LOCAL)) || (window.dyyBookType ? dyyBookType() : null);   // js/dyyear.js 가 이 파일 뒤라 처음엔 없어요
+        const dyNow = () => dyFind(prefGet(DY_KEY, DY_LOCAL)) || (typeof dmkAll === 'function' && dmkAll()[0]) || (window.dyyBookType ? dyyBookType() : null);   // 고른 권 → 가진 권 중 새것 → 한 권도 없으면 빈 모양
+           // js/dyyear.js 가 이 파일 뒤라 처음엔 없어요
         const dyLook = dyNow;
         /* 📖 펼침면 (도련 · 10-17) : 모든 다이어리는 펼친 두 쪽이 하루예요
            - 저장은 늘 두 쪽짜리 종이 하나 (getPageSize = 두 쪽 크기) · 보는 방법만 기기마다 설정 · 날짜바 스위치로 골라요 (⬅ 왼쪽 페이지 · ➡ 오른쪽 페이지)
@@ -2164,24 +2165,21 @@
             return `<span class="dy-th" data-b="${t.b}" style="--dy-c:${sk ? sk.border : t.c};${sk ? `--dy-p:${sk.page};` : ''}width:${W}px;height:${H}px"><i></i><i></i></span>`;
         }
         /* 다이어리 창의 📔 다이어리 · 📓 노트 · 🗂 바인더 버튼 (도련 10-18 · 스티커 창처럼 종류 버튼 → 칸 기본 · 내가만든 · 공유받은 · 이벤트 · 문구점)
-           다이어리 = 📔 다이어리 보관소 (받은 권 · js/dyyear.js dyyCells)
+           다이어리 = 📔 다이어리 보관소 (노트 · 바인더 모두)
            노트 · 바인더 = 기본 칸 없음 · 내가만든 (🧩 조립한 바인더 · js/dymaker.js · 도련 11-28 만들기 없음) · 공유받은 · 이벤트 · 문구점은 든 게 생기면
            규격 6종은 DY_TYPES 에 그대로 (나중에 문구점 바탕) */
         const DY_ICON = { '다이어리': '📔', '노트': '📓', '바인더': '🗂️' };
-        const DY_KNAME = { '다이어리': '다이어리', '노트': '페이지노트', '바인더': '페이지바인더' };   // 다꾸러에게 보이는 이름 (도련 11-04 : 현실 이름 페이지노트 · 페이지바인더 · 만년형은 다꾸용 아님 · 도련 11-04)
+        const DY_KNAME = { '다이어리': '다이어리', '노트': '노트', '바인더': '바인더' };   // 다꾸러에게 보이는 이름 (형태 · 도련 2027-01-01)
         let dyKind = '다이어리', dyTab = 'free';
         /* 📔 다이어리 = 받은 권 보관소 (11-05 도련 : 나만의 다이어리 · 내가만든 칸 없앴어요)
                        📓 노트 · 🗂️ 바인더 = 내가만든(만든 것만 · ➕ 만들기는 다이어리 창의 '페이지노트 만들기 · 페이지바인더 만들기' (11-05 들어가게)) */
         const dyNoteFree = t => t.k === '노트' && t.from !== 'mine' && !dyBagged(t.id);
         const dyBagged = id => { const H = window.deskBagHold ? deskBagHold() : null; return !!H && H.d.has(id); };   // 🛍️ 봉투 속 노트는 꺼낼 때까지 없어요 (도련 11-11)         // 📕 샵 · 선물로 받은 페이지노트 = '기본' 칸 (도련 11-11 · 내가 만든 것은 '내가만든')
-        const dyItems = (kind, tab) => kind === '다이어리' ? [] : tab === 'free' ? (kind === '노트' && typeof dmkAll === 'function' ? dmkAll().filter(dyNoteFree) : []) : tab === 'mine' ? (typeof dmkAll === 'function' ? dmkAll().filter(t => t.k === kind && !dyBagged(t.id) && !(t.k === '노트' && t.from !== 'mine')) : []) : tab === 'shop' ? DY_TYPES.filter(t => t.k === kind && !t.off && !t.cvOnly) : [];   /* 🗂️ 바인더 표지는 권이 아니에요 (🧩 조립) */   // 규격 6종은 나중에 문구점 바탕
+        const dyItems = (kind, tab) => kind === '다이어리' ? (typeof dmkAll === 'function' ? dmkAll().filter(t => !dyBagged(t.id)) : []) :   /* 📔 보관소 = 노트 · 바인더 모두 */ tab === 'free' ? (kind === '노트' && typeof dmkAll === 'function' ? dmkAll().filter(dyNoteFree) : []) : tab === 'mine' ? (typeof dmkAll === 'function' ? dmkAll().filter(t => t.k === kind && !dyBagged(t.id) && !(t.k === '노트' && t.from !== 'mine')) : []) : tab === 'shop' ? DY_TYPES.filter(t => t.k === kind && !t.off && !t.cvOnly) : [];   /* 🗂️ 바인더 표지는 권이 아니에요 (🧩 조립) */   // 규격 6종은 나중에 문구점 바탕
         const dyHide = (kind, v) => kind === '다이어리' ? v !== 'free' : v === 'free' && !(kind === '노트' && typeof dmkAll === 'function' && dmkAll().some(dyNoteFree));   // 📕 받은 페이지노트가 있으면 '기본' 칸도   // 📔 다이어리 = 기본 다이어리 보관소 하나 (도련 10-28)
-        let dySub = '';                                                        // 📔 날짜형 : 'b' 날짜형바인더 · 'n' 날짜형노트 · '' 둘 다 (도련 11-11 : 다이어리 창 버튼 넷)
-        function dyOpen(kind, sub) {
+        function dyOpen(kind) {
             dyKind = DY_TAB.includes(kind) ? kind : dyNow().k;
-            dySub = dyKind === '다이어리' && (sub === 'b' || sub === 'n') ? sub : '';
-            document.getElementById('dyTitle').textContent = dyKind === '다이어리' ? (dySub === 'b' ? '📔 날짜형바인더' : dySub === 'n' ? '📓 날짜형노트' : '📔 다이어리 보관소') : DY_ICON[dyKind] + ' ' + DY_KNAME[dyKind];
-            const ps = document.getElementById('dyPickS'); if (ps) ps.textContent = dyKind === '다이어리' ? (dySub ? `받거나 만든 ${dySub === 'b' ? '날짜형바인더' : '날짜형노트'}가 여기 쌓여요 · 톡 하면 펼쳐요` : '해마다 받은 기본 다이어리가 여기 쌓여요 · 톡 하면 그 해 다이어리를 펼쳐요') : `내가 만든 ${DY_KNAME[dyKind]}가 여기 쌓여요 · 톡 하면 펼쳐요 · ✏️ 고치기`;
+            document.getElementById('dyTitle').textContent = dyKind === '다이어리' ? '📔 다이어리 보관소' : DY_ICON[dyKind] + ' ' + DY_KNAME[dyKind];
             const bar = document.getElementById('dyTabs');
             const tabs = stkTabsOn(null, 'dy').filter(([v]) => !dyHide(dyKind, v));   // ✂️ 문구함 = 꾸미기 문구 카테고리 (지금은 📎 집게 · 나중에 키링 …)                          // 칸에 든 게 생기면 has 로 보여 주기 (지금은 공유받은 · 이벤트 · 문구점이 다 비어 있어요)
             bar.innerHTML = tabs.map(([v, n]) => `<button type="button" class="stk-tab" data-g="${v}" onclick="dyTabSet('${v}')">${n}</button>`).join('');   // 🆓 이벤트 · 문구점은 든 게 있을 때만 (js/stickermaker.js STK_HIDE)
@@ -2191,19 +2189,17 @@
         }
         function dyTabSet(g) {
             dyTab = g;
-            const ps = document.getElementById('dyPickS'); if (ps && dyKind !== '다이어리') ps.textContent = g === 'free' ? `받은 ${DY_KNAME[dyKind]}가 여기 쌓여요 · 톡 하면 펼쳐요` : `내가 만든 ${DY_KNAME[dyKind]}가 여기 쌓여요 · 톡 하면 펼쳐요 · ✏️ 고치기`;   // 📕 칸마다 (도련 11-11)
+            const ps = document.getElementById('dyPickS'); if (ps) ps.textContent = dyKind === '바인더' ? '조립한 바인더가 여기 쌓여요 · 톡 하면 펼쳐요 · ✏️ 다시 조립' : `받은 ${DY_KNAME[dyKind]}가 여기 쌓여요 · 톡 하면 펼쳐요`;
             document.querySelectorAll('#dyTabs .stk-tab').forEach(b => b.classList.toggle('on', b.dataset.g === g));
-            if (dyKind === '다이어리' && window.dyyCells) { document.getElementById('dyPickList').innerHTML = `<div class="dy-row">${dyyCells()}</div>`; dyRender(); return; }   // 📔 보관소 : 받은 해 (js/dyyear.js)
-            const list = dyItems(dyKind, g), empty = { mine: dyKind === '바인더' ? `아직 조립한 ${DY_KNAME[dyKind]}가 없어요.<br>📒 다이어리 창의 🧩 바인더 조립으로 만들어 보세요.` : `아직 가진 ${DY_KNAME[dyKind]}가 없어요.`, share: `아직 공유받은 ${DY_KNAME[dyKind]}가 없어요.`, event: `아직 받은 이벤트 ${DY_KNAME[dyKind]}가 없어요.`, shop: `문구점에서 산 ${DY_KNAME[dyKind]}가 여기에 들어와요.` }[g] || `아직 가진 ${DY_KNAME[dyKind]}가 없어요.<br>나중에 문구점에서 산 ${DY_KNAME[dyKind]}가 여기에 들어와요.`;
+            const list = dyItems(dyKind, g), empty = { mine: dyKind === '바인더' ? `아직 조립한 ${DY_KNAME[dyKind]}가 없어요.<br>📒 다이어리 창의 🧩 바인더 조립으로 만들어 보세요.` : `아직 가진 ${DY_KNAME[dyKind]}가 없어요.`, share: `아직 공유받은 ${DY_KNAME[dyKind]}가 없어요.`, event: `아직 받은 이벤트 ${DY_KNAME[dyKind]}가 없어요.`, shop: `문구점에서 산 ${DY_KNAME[dyKind]}가 여기에 들어와요.` }[g] || `아직 가진 ${DY_KNAME[dyKind]}가 없어요.<br>🏪 기본상품점 → 📔 다이어리에서 받아 주세요.`;
             const cell = it => it.my
-                ? `<button type="button" class="dy-it" data-id="${it.id}" onclick="dySet('${it.id}')"><span class="dy-stage">${dyThumb(it)}</span><span class="dy-n">${dmkEsc(it.g)}</span><small>${it.n} · ${it.pg}펼침면</small>${dyKind !== '바인더' ? '' : `<span class="dy-ed" role="button" tabindex="0" title="다시 조립" onclick="event.stopPropagation(); dmkOpen('바인더', '${it.id}')">✏️</span>`}</button>`   /* 🧩 조립한 바인더 = 다시 조립 · 노트는 상품 모양 그대로 (도련 11-28 : 다이어리 만들기 없음) */
+                ? `<button type="button" class="dy-it" data-id="${it.id}" onclick="dySet('${it.id}')"><span class="dy-stage">${dyThumb(it)}</span><span class="dy-n">${dmkEsc(it.g)}</span><small>${it.n} · ${it.pg}펼침면</small>${it.k !== '바인더' ? '' : `<span class="dy-ed" role="button" tabindex="0" title="다시 조립" onclick="event.stopPropagation(); dmkOpen('바인더', '${it.id}')">✏️</span>`}</button>`   /* 🧩 조립한 바인더 = 다시 조립 · 노트는 상품 모양 그대로 (도련 11-28 : 다이어리 만들기 없음) */
                 : `<button type="button" class="dy-it" data-id="${it.id}" onclick="dySet('${it.id}')"><span class="dy-stage">${dyThumb(it)}</span><span class="dy-n">${it.g}</span><small>${it.g === it.n ? '' : it.n + ' · '}${it.mm}</small></button>`;
             document.getElementById('dyPickList').innerHTML = list.length ? `<div class="dy-row">${list.map(cell).join('')}</div>` : `<div class="cs-empty">${empty}</div>`;
             dyRender();
-            if (g === 'mine' && dyKind !== '다이어리' && typeof dmkSync === 'function') dmkSync(dyKind);   // 드라이브의 내노트 · 내바인더 목록과 맞추기
+            if ((g === 'mine' || dyKind === '다이어리') && typeof dmkSync === 'function') dmkSync(dyKind);   // 드라이브의 내노트 · 내바인더 목록과 맞추기
         }
         function dyRender() { const t = dyNow(), id = t.id === DY_DEF ? (window.dyyOnId ? dyyOnId() : DY_DEF) : t.id; document.querySelectorAll('#dyModal .dy-it').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
-        window.dySubNow = () => dySub;
         window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk; window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
         window.dkType = dkType; window.dkId = dkId; window.dkCoverEdit = dkCoverEdit; window.dkUnfold = dkUnfold; window.dkRefold = dkRefold; window.dkCoverPaint = dkCoverPaint; window.dkKey = dkKey; window.dkAt = dkAt; window.dkIs = dkIs; window.dkNo = dkNo; window.dkNow = dkNow; window.dkFilled = dkFilled; window.dkDayOf = dkDayOf;
         window.dkMark = dkMark; window.dkReal = dkReal; window.dkLabel = dkLabel; window.dkTap = dkTap; window.dkPath = dkPath; window.dkSync = dkSync; window.dkEnd = dkEnd; window.dkInfoOf = dkInfoOf; window.dkInfoMerge = dkInfoMerge;

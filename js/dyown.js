@@ -15,7 +15,7 @@
    ※ js/bin.js 다음 · js/dyyear.js · js/dymaker.js 앞에 읽어요 */
 
         const DYO_KEY = 'diary_own', DYO_LOCAL = 'malang_diary_own';
-        const DYO_T = ['date', 'note', 'binder'];
+        const DYO_T = ['note', 'binder'];   // 📅 날짜형 권은 읽지 않아요 (도련 2027-01-01 날짜형 상품 지움)
         const dyoOnline = () => typeof drive !== 'undefined' && drive.ready && !drive.guest;
         const dyoHas = () => prefGet(DYO_KEY, DYO_LOCAL) !== null;              // 목록을 알아요 (읽었거나 · 되살렸거나 · 처음 선물)
         /* ✏️ 내가 만든 날짜형 디자인 (도련 11-11 · 노트 만들기 → 날짜형노트 · 바인더 만들기 → 날짜형 바인더 표지) : 그 권 줄 · 표지 재료 줄의 md 에 디자인을 담아요
@@ -38,7 +38,7 @@
 
         /* 🧩 바인더 재료 */
         const DYM = { case: { key: 'diary_case_own', l: 'malang_case_own', w: 'bmown' }, /* 🧥 벗어 둔 다이어리커버 (js/dycase.js) */ cover: { key: 'diary_cover_own', l: 'malang_cover_own', w: 'bmown' }, refill: { key: 'diary_refill_own', l: 'malang_refill_own', w: 'bmown' } };   // 🧩 다이어리 / _바인더재료목록.json 한 파일에 두 칸 (도련 11-08)
-        const dymKind = t => t === 'cover' || t === 'dcover' ? 'cover' : t === 'refill' || t === 'drefill' ? 'refill' : t === 'case' ? 'case' : '';
+        const dymKind = t => t === 'cover' ? 'cover' : t === 'refill' ? 'refill' : t === 'case' ? 'case' : '';
         const dymIs = t => !!dymKind(t);
         function dymAll(k) { const v = prefGet(DYM[k].key, DYM[k].l); const L = Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && dymKind(x.t) === k) : []; if (k === 'cover') L.forEach(dyoMy); return L; }
         const dymGet = id => dymAll('cover').concat(dymAll('refill'), dymAll('case')).find(x => x.id === id) || null;
