@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/news.js
    🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07 '개발자가 뒤에서 계속 일한다는 걸 보여 줘요' · 📢 업데이트는 도련 12-07 영구 삭제)
-   쓰는 부품 : dash · uimode · features · settings · note
+   쓰는 부품 : dash · features · note · settings · uimode
    - 💬 기본 창 (js/note.js noteOpen · id newsModal · 도련 12-30) · 설정에서 고른 것 하나만 보여요 (← 설정 X) · openNews('log' | 'help', 'can' | 'how') · ❓ 도움말 안 = 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
    - 글은 짧게 (한 줄 · 단답형) · 날짜를 적어요
    - ⚠ 작업일지 = 노력을 보여 주는 글이에요 (실제 작업 그대로 아님) · 적으면 안 되는 것 : 상황판 · 비밀번호 · 숨겨 둔 기능 · 보이지 않는 폴더 · 서버 · 보안 · 시험 도구 · 남의 이름
@@ -12,7 +12,7 @@
     const logLoad = () => LOG ? Promise.resolve(LOG) : fetch('worklog.json?v=' + ((document.querySelector('meta[name=app-version]') || {}).content || ''))
         .then(r => r.ok ? r.json() : []).catch(() => []).then(j => (LOG = j));
     /* ❓ 도움말 = 두 칸 (도련 12-08) : 💗 할 수 있는 것 (처음 안내 · js/welcome.js 가 처음에 이 칸을 열어요) · 📖 사용법 (처음 온 다꾸러가 다꾸하기까지)
-       ⚠ 💻 📲 (책상) · 📱 폰 글은 따로 (pc · phone) · 기능이 바뀌면 같이 고쳐요 (01 규칙) · 숨긴 기능 · 준비중은 안 적어요 · ft = 그 기능 스위치가 꺼지면 빠져요 (js/features.js)
+       ⚠ 💻 📲 (책상) · 📱 폰 글은 따로 (pc · phone) · 기능이 바뀌면 같이 고쳐요 · 숨긴 기능 · 준비중은 안 적어요 · ft = 그 기능 스위치가 꺼지면 빠져요 (js/features.js)
        할 수 있는 것 = 맨 앞 두 줄은 늘 💗 하트 · 맨 끝은 늘 ⏻ 전원 버튼으로 끄기 (HELP_LAST) · 다시 보는 곳 (HELP_AGAIN) */
     const HEART1 = '💗 <b>하트</b>는 말랑달콤에서 쓰는 화폐예요. 매일 출석 도장을 찍으면 하트가 모여요.';
     const HELP_CAN = {

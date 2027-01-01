@@ -102,11 +102,9 @@
 #tbWs.tb-paint.th-cream .dz-del { border: 2.5px solid #c19e83; color: #85634f }
 #tbWs.tb-paint.th-cream .dz-hint { color: #7f736a }
 #tbWs.tb-paint.th-cream { --pa-ln: #e8dbd1; --pa-sh: 4px 4px 0 #f1e4ee; --pa-pk: #c49c7d; --pa-pick: #f8f1ea; --pa-ink: #534744; --pa-mu: #827670 }
-#tbWs.tb-paint.th-cream .pp-src button, #tbWs.tb-paint.th-cream .pp-sfm .pp-sfno { border: 2px solid #8ea4b2; background: #e8eef1; color: #31414d }
+#tbWs.tb-paint.th-cream .pp-sfm .pp-sfno { border: 2px solid #8ea4b2; background: #e8eef1; color: #31414d }
 #tbWs.tb-paint.th-cream .pp-sft { background: #f5efea }
 #tbWs.tb-paint.th-cream .pp-sft button.on { color: #7f6655 }
-#tbWs.tb-paint.th-cream .pp-imp select, #tbWs.tb-paint.th-cream .pp-imp select { border: 2px solid #96b1bb; background: #eaf0f2; color: #485860 }
-#tbWs.tb-paint.th-cream .pp-imp small { color: #786f69 }
 #tbWs.tb-paint.th-cream .pp-chips button.on, #tbWs.tb-paint.th-cream .pp-prop .r button.on, #tbWs.tb-paint.th-cream .pp-view button.on { color: #7f6655 }
 #tbWs.tb-paint.th-cream .tb-mid { background-color: #f7f2ee; background-image: linear-gradient(#ede4dc 1px, transparent 1px), linear-gradient(90deg, #ede4dc 1px, transparent 1px) }
 #tbWs.tb-paint.th-cream .pp-doc { box-shadow: 0 0 0 2px #ded0c4, 6px 6px 0 2px #f1e4ee }
@@ -121,7 +119,6 @@
 #tbWs.tb-paint.th-cream .pp-mode button { color: #827972 }
 #tbWs.tb-paint.th-cream .pp-mode button.on { background: #f5e9e0; color: #85634f }
 #tbWs.tb-paint.th-cream .pp-qa button { border: 2px solid #e3d9d2 }
-#tbWs.tb-paint.th-cream .pp-src button { border: 1.5px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-tools button { border: 2px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-tools button small { color: #827972 }
 #tbWs.tb-paint.th-cream .pp-tools button.on { background: #cee9be; border-color: #7cb152 }
@@ -153,7 +150,6 @@
 #tbWs.tb-paint.th-cream .pp-hint { color: #7f756d }
 #tbWs.tb-paint.th-cream .pp-pop { border: 3px solid #5d5e45; box-shadow: 0 12px 30px rgba(80,71,60,0.25) }
 #tbWs.tb-paint.th-cream .pp-pop-h { border-bottom: 1.5px dashed #eae2da }
-#tbWs.tb-paint.th-cream .pp-endt { color: #635b54 }
 #tbWs.tb-paint.th-cream .pp-specb { border: 2px solid #e3d9d2; color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-specb b { color: #85634f }
 #tbWs.tb-paint.th-cream .pp-specb small { color: #827972 }
@@ -235,10 +231,6 @@
 #tbWs.tb-paint.th-cream .pt-tags .pt-tg.px { background: #f7efe8; color: #947358 }
 #tbWs.tb-paint.th-cream .pt-tags .pt-tg.vec { background: #e2ebed; color: #395864 }
 #tbWs.tb-paint.th-cream .pt-card .pt-tip { color: #726962 }
-#tbWs.tb-paint.th-cream .pt-no { background: rgba(75,60,74,0.25) }
-#tbWs.tb-paint.th-cream .pt-no > div { border: 2px solid #5d5e45; box-shadow: 0 10px 26px rgba(75,60,74,0.3) }
-#tbWs.tb-paint.th-cream .pt-no small { color: #827972 }
-#tbWs.tb-paint.th-cream .pt-no button { border: 1.5px solid #eae2da; background: #fdfaf8 }
 #tbWs.tb-paint.th-cream .pp-doc.pp-clear { background: repeating-conic-gradient(#ffffff 0 25%, #e7e5e4 0 50%) 0 0 / 24px 24px }
 #tbWs.tb-paint.th-cream .pp-flt-g button { border: 2px solid #eae2da; color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-flt-g button.on { border-color: #b88b67; background: #f8f1ea; color: #936a53 }
@@ -304,11 +296,6 @@
 #tbWs.tb-paint.th-cream .pp-shgrp.lv { --gc: #ecdbeb; --gt: #965f94 }
 #tbWs.tb-paint.th-cream .pp-shgrp.yl { --gc: #cce2bb; --gb: #fafdf8; --gt: #60843b }
 #tbWs.tb-paint.th-cream .pp-shgrp.pc { --gc: #e3e8cb; --gb: #fcfdf9; --gt: #7b824f }
-#tbWs.tb-paint.th-cream .pp-shrow > [data-shsel] { border: 2px solid #f0e8e3; color: #5d5e45 }
-#tbWs.tb-paint.th-cream .pp-shrow > [data-shsel].on { border-color: #c49c7d; background: #fbf7f4 }
-#tbWs.tb-paint.th-cream .pp-shlist .th, #tbWs.tb-paint.th-cream .pp-shkids .th { background: repeating-conic-gradient(#f9f7f5 0 25%, #fff 0 50%) 0 0 / 10px 10px }
-#tbWs.tb-paint.th-cream .pp-shlist small, #tbWs.tb-paint.th-cream .pp-shkids small { color: #7f756d }
-#tbWs.tb-paint.th-cream .pp-shnew button { border: 2px dashed #c49c7d; color: #7f6655 }
 #tbWs.tb-paint.th-cream .pp-shcard { border: 2px solid #f0e8e3 }
 #tbWs.tb-paint.th-cream .pp-shcard.on { border-color: #c49c7d; box-shadow: 0 3px 10px rgba(196,156,125,0.18) }
 #tbWs.tb-paint.th-cream .pp-shhd .nm b { color: #5d5e45 }
@@ -321,21 +308,10 @@
 #tbWs.tb-paint.th-cream .pp-pcols button { color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c49c7d }
 #tbWs.tb-paint.th-cream .pp-pcols button.add { border: 2px dashed #ded6d0; color: #7f6655 }
-#tbWs.tb-paint.th-cream .pp-shempty { border: 2px dashed #c5a895 }
-#tbWs.tb-paint.th-cream .pp-shlink { border-left: 2px dashed #ddd3ce }
-#tbWs.tb-paint.th-cream .pp-shlink.on { border-left: 3px solid #c576c0 }
-#tbWs.tb-paint.th-cream .pp-shlink .ch { border: 1.5px dashed #baa89f; color: #938378 }
-#tbWs.tb-paint.th-cream .pp-shlink.on .ch { border: 1.5px solid #c576c0; background: #fbf3fa; color: #955892 }
-#tbWs.tb-paint.th-cream .pp-shlink .sl { color: #955892 }
-#tbWs.tb-paint.th-cream .pp-shlink .sl input { accent-color: #c576c0 }
 #tbWs.tb-paint.th-cream .pp-xselh { border: 1.5px solid #eae2da; color: #7a665b }
 #tbWs.tb-paint.th-cream .pp-xselh.on { background: var(--pa-pick, #cee9be); border-color: var(--pa-pk, #7cb152) }
 #tbWs.tb-paint.th-cream .pp-shcard.gui { border-color: var(--pa-pk, #c49c7d); box-shadow: 0 0 0 2px var(--pa-pk, #c49c7d) }
 #tbWs.tb-paint.th-cream .pp-colx { background: conic-gradient(#ceb16d, #7ec249, #5d8a9b, #834fb8, #c576c0, #ceb16d); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #eae2da }
-#tbWs.tb-paint.th-cream .pp-shra button { border: 1.5px solid #eae2da }
-#tbWs.tb-paint.th-cream .pp-shra button:hover { background: #fbf7f4 }
-#tbWs.tb-paint.th-cream .pp-shref button { border: 2px solid #ece7e3 }
-#tbWs.tb-paint.th-cream .pp-shref button.on { border-color: #ce966d; box-shadow: 0 0 0 2px rgba(206,150,109,0.2) }
 #tbWs.tb-paint.th-cream .pp-shtxt { border: 2px solid #eae2da; color: #362a26 }
 #tbWs.tb-paint.th-cream .pp-shtxt:focus { border-color: #d6a885 }
 #tbWs.tb-paint.th-cream #tbWsT { color: #534744 }
@@ -345,10 +321,6 @@
 #tbWs.tb-paint.th-cream .pp-gbar button { border: 1.5px solid #e2c6dd; color: #775271 }
 #tbWs.tb-paint.th-cream .pp-gbar button.go { background: #a45e99; border-color: #a45e99 }
 #tbWs.tb-paint.th-cream .pp-ly.gsel { border-color: #c392bc !important; background: #fdf9fc }
-#tbWs.tb-paint.th-cream .pp-sfg h5 { color: #5d5e45 }
-#tbWs.tb-paint.th-cream .pp-sfg h5 small { color: #7f756d }
-#tbWs.tb-paint.th-cream .pp-sfg button { border: 2px solid #edeae6; color: #5d5e45 }
-#tbWs.tb-paint.th-cream .pp-sfg button:hover { background: #fdfaf8 }
 #tbWs.tb-paint.th-cream .pp-sfw { background: #f2efed }
 #tbWs.tb-paint.th-cream .pp-sfw i { background: #81a9b1 }
 #tbWs.tb-paint.th-cream .pp-sfw i.h { background: #9dca60 }
@@ -370,12 +342,9 @@
 #tbWs.tb-paint.th-cream .pp-sfmy button.on { border-color: #b88b67; background: #f8f1ea }
 #tbWs.tb-paint.th-cream .pp-sfs.buy { background: #f9f7fc }
 #tbWs.tb-paint.th-cream .pp-sfm .pp-flt-g button.on { background: #f8f1ea; border-color: #b88b67 }
-#tbWs.tb-paint.th-cream .pp-sfsrc { color: #5d5e45 }
-#tbWs.tb-paint.th-cream .pp-sfsrc select { border: 2px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-lyb .add.fx { border-color: #cfd685; color: #8f9948 }
-#tbWs.tb-paint.th-cream .pt-tags .pt-tg.gshp, #tbWs.tb-paint.th-cream .pt-tags .pt-tg.gpat { background: #f8ebf7; color: #945b92 }
-#tbWs.tb-paint.th-cream .pt-cards .pt-sec.gshp, #tbWs.tb-paint.th-cream .pt-cards .pt-sec.gpat { background: #fbf4fb; border-color: #b26aac }
-#tbWs.tb-paint.th-cream .pp-shkids .pp-shadd { border: 2px dashed #7391a2; background: #f5f8f9; color: #4c616b }
+#tbWs.tb-paint.th-cream .pt-tags .pt-tg.gshp { background: #f8ebf7; color: #945b92 }
+#tbWs.tb-paint.th-cream .pt-cards .pt-sec.gshp { background: #fbf4fb; border-color: #b26aac }
 #tbWs.tb-paint.th-cream .pp-lyi button.pp-gear { color: #635752 }
 #tbWs.tb-paint.th-cream .pp-lyi button { color: #635752 }
 #tbWs.tb-paint.th-cream .pp-lyi button.pp-gear.on { background: #f9f2ec; color: #85634f }
@@ -430,7 +399,6 @@
 #tbWs.tb-paint.th-cream .myed-ft { border-top: 2px dashed #e9e2dc }
 #tbWs.tb-paint.th-cream .myed-out span { color: #938a84 }
 #tbWs.tb-paint.th-cream .myed-out code { color: #746a67 }
-#tbWs.tb-paint.th-cream .myrow .pp-clc { border: 2px solid #e8dbd1 }
 #tbWs.tb-paint.th-cream .pp-grdph { background: #c99e5d }
 #tbWs.tb-paint.th-cream .pp-grd [data-gs] { box-shadow: 0 0 0 1.5px #635752 }
 #tbWs.tb-paint.th-cream .pp-grd [data-gs].on { box-shadow: 0 0 0 2.5px #a4734e }
@@ -564,11 +532,9 @@
 #tbWs.tb-paint.th-lav .dz-del { border: 2.5px solid #b293e4; color: #704bbc }
 #tbWs.tb-paint.th-lav .dz-hint { color: #706288 }
 #tbWs.tb-paint.th-lav { --pa-ln: #d8c8f1; --pa-sh: 4px 4px 0 #def2f7; --pa-pk: #af8be9; --pa-pick: #efe4fe; --pa-ink: #433e59; --pa-mu: #726a88 }
-#tbWs.tb-paint.th-lav .pp-src button, #tbWs.tb-paint.th-lav .pp-sfm .pp-sfno { border: 2px solid #c1d1a2; background: #eff5e4; color: #465727 }
+#tbWs.tb-paint.th-lav .pp-sfm .pp-sfno { border: 2px solid #c1d1a2; background: #eff5e4; color: #465727 }
 #tbWs.tb-paint.th-lav .pp-sft { background: #ede5fa }
 #tbWs.tb-paint.th-lav .pp-sft button.on { color: #7658af }
-#tbWs.tb-paint.th-lav .pp-imp select, #tbWs.tb-paint.th-lav .pp-imp select { border: 2px solid #d0d9ab; background: #f2f5e7; color: #5d693f }
-#tbWs.tb-paint.th-lav .pp-imp small { color: #867c98 }
 #tbWs.tb-paint.th-lav .pp-chips button.on, #tbWs.tb-paint.th-lav .pp-prop .r button.on, #tbWs.tb-paint.th-lav .pp-view button.on { color: #7658af }
 #tbWs.tb-paint.th-lav .tb-mid { background-color: #f1eafb; background-image: linear-gradient(#e2d5f4 1px, transparent 1px), linear-gradient(90deg, #e2d5f4 1px, transparent 1px) }
 #tbWs.tb-paint.th-lav .pp-doc { box-shadow: 0 0 0 2px #ccbae8, 6px 6px 0 2px #def2f7 }
@@ -583,7 +549,6 @@
 #tbWs.tb-paint.th-lav .pp-mode button { color: #766c88 }
 #tbWs.tb-paint.th-lav .pp-mode button.on { background: #e6d8fd; color: #704bbc }
 #tbWs.tb-paint.th-lav .pp-qa button { border: 2px solid #d7cbea }
-#tbWs.tb-paint.th-lav .pp-src button { border: 1.5px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-tools button { border: 2px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-tools button small { color: #766c88 }
 #tbWs.tb-paint.th-lav .pp-tools button.on { background: #fbaccd; border-color: #df579a }
@@ -615,7 +580,6 @@
 #tbWs.tb-paint.th-lav .pp-hint { color: #8c819e }
 #tbWs.tb-paint.th-lav .pp-pop { border: 3px solid #683b68; box-shadow: 0 12px 30px rgba(70,52,88,0.25) }
 #tbWs.tb-paint.th-lav .pp-pop-h { border-bottom: 1.5px dashed #e0d4f0 }
-#tbWs.tb-paint.th-lav .pp-endt { color: #594e69 }
 #tbWs.tb-paint.th-lav .pp-specb { border: 2px solid #d7cbea; color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-specb b { color: #704bbc }
 #tbWs.tb-paint.th-lav .pp-specb small { color: #766c88 }
@@ -697,10 +661,6 @@
 #tbWs.tb-paint.th-lav .pt-tags .pt-tg.px { background: #ede2fd; color: #6c40ac }
 #tbWs.tb-paint.th-lav .pt-tags .pt-tg.vec { background: #eff2dd; color: #647627 }
 #tbWs.tb-paint.th-lav .pt-card .pt-tip { color: #665c78 }
-#tbWs.tb-paint.th-lav .pt-no { background: rgba(54,80,81,0.25) }
-#tbWs.tb-paint.th-lav .pt-no > div { border: 2px solid #683b68; box-shadow: 0 10px 26px rgba(54,80,81,0.3) }
-#tbWs.tb-paint.th-lav .pt-no small { color: #766c88 }
-#tbWs.tb-paint.th-lav .pt-no button { border: 1.5px solid #e0d4f0; background: #faf6ff }
 #tbWs.tb-paint.th-lav .pp-doc.pp-clear { background: repeating-conic-gradient(#ffffff 0 25%, #e3e2e9 0 50%) 0 0 / 24px 24px }
 #tbWs.tb-paint.th-lav .pp-flt-g button { border: 2px solid #e0d4f0; color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-flt-g button.on { border-color: #9d70e2; background: #efe4fe; color: #5e38ae }
@@ -766,11 +726,6 @@
 #tbWs.tb-paint.th-lav .pp-shgrp.lv { --gc: #d4f2f3; --gt: #69bfbd }
 #tbWs.tb-paint.th-lav .pp-shgrp.yl { --gc: #f1acce; --gb: #fff6fa; --gt: #a11e67 }
 #tbWs.tb-paint.th-lav .pp-shgrp.pc { --gc: #f3c0ed; --gb: #fff7fe; --gt: #ba4aaf }
-#tbWs.tb-paint.th-lav .pp-shrow > [data-shsel] { border: 2px solid #e7ddf5; color: #683b68 }
-#tbWs.tb-paint.th-lav .pp-shrow > [data-shsel].on { border-color: #af8be9; background: #f6f1fe }
-#tbWs.tb-paint.th-lav .pp-shlist .th, #tbWs.tb-paint.th-lav .pp-shkids .th { background: repeating-conic-gradient(#f6f3fb 0 25%, #fff 0 50%) 0 0 / 10px 10px }
-#tbWs.tb-paint.th-lav .pp-shlist small, #tbWs.tb-paint.th-lav .pp-shkids small { color: #8c819e }
-#tbWs.tb-paint.th-lav .pp-shnew button { border: 2px dashed #af8be9; color: #7658af }
 #tbWs.tb-paint.th-lav .pp-shcard { border: 2px solid #e7ddf5 }
 #tbWs.tb-paint.th-lav .pp-shcard.on { border-color: #af8be9; box-shadow: 0 3px 10px rgba(175,139,233,0.18) }
 #tbWs.tb-paint.th-lav .pp-shhd .nm b { color: #683b68 }
@@ -783,21 +738,10 @@
 #tbWs.tb-paint.th-lav .pp-pcols button { color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #af8be9 }
 #tbWs.tb-paint.th-lav .pp-pcols button.add { border: 2px dashed #d4cae4; color: #7658af }
-#tbWs.tb-paint.th-lav .pp-shempty { border: 2px dashed #bea9e4 }
-#tbWs.tb-paint.th-lav .pp-shlink { border-left: 2px dashed #d0c8e3 }
-#tbWs.tb-paint.th-lav .pp-shlink.on { border-left: 3px solid #82ebec }
-#tbWs.tb-paint.th-lav .pp-shlink .ch { border: 1.5px dashed #beb5d7; color: #998cb2 }
-#tbWs.tb-paint.th-lav .pp-shlink.on .ch { border: 1.5px solid #82ebec; background: #f0fdfe; color: #5dc3c3 }
-#tbWs.tb-paint.th-lav .pp-shlink .sl { color: #5dc3c3 }
-#tbWs.tb-paint.th-lav .pp-shlink .sl input { accent-color: #82ebec }
 #tbWs.tb-paint.th-lav .pp-xselh { border: 1.5px solid #e0d4f0; color: #604e87 }
 #tbWs.tb-paint.th-lav .pp-xselh.on { background: var(--pa-pick, #fbaccd); border-color: var(--pa-pk, #df579a) }
 #tbWs.tb-paint.th-lav .pp-shcard.gui { border-color: var(--pa-pk, #af8be9); box-shadow: 0 0 0 2px var(--pa-pk, #af8be9) }
 #tbWs.tb-paint.th-lav .pp-colx { background: conic-gradient(#cb76f8, #f5499c, #9ab543, #52e895, #82ebec, #cb76f8); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e0d4f0 }
-#tbWs.tb-paint.th-lav .pp-shra button { border: 1.5px solid #e0d4f0 }
-#tbWs.tb-paint.th-lav .pp-shra button:hover { background: #f6f1fe }
-#tbWs.tb-paint.th-lav .pp-shref button { border: 2px solid #e5e0ef }
-#tbWs.tb-paint.th-lav .pp-shref button.on { border-color: #a776f8; box-shadow: 0 0 0 2px rgba(167,118,248,0.2) }
 #tbWs.tb-paint.th-lav .pp-shtxt { border: 2px solid #e0d4f0; color: #25203c }
 #tbWs.tb-paint.th-lav .pp-shtxt:focus { border-color: #bb95f9 }
 #tbWs.tb-paint.th-lav #tbWsT { color: #433e59 }
@@ -807,10 +751,6 @@
 #tbWs.tb-paint.th-lav .pp-gbar button { border: 1.5px solid #bbe7ed; color: #437e86 }
 #tbWs.tb-paint.th-lav .pp-gbar button.go { background: #69c2cc; border-color: #69c2cc }
 #tbWs.tb-paint.th-lav .pp-ly.gsel { border-color: #a5dde3 !important; background: #f7feff }
-#tbWs.tb-paint.th-lav .pp-sfg h5 { color: #683b68 }
-#tbWs.tb-paint.th-lav .pp-sfg h5 small { color: #8c819e }
-#tbWs.tb-paint.th-lav .pp-sfg button { border: 2px solid #e9e4f0; color: #683b68 }
-#tbWs.tb-paint.th-lav .pp-sfg button:hover { background: #faf6ff }
 #tbWs.tb-paint.th-lav .pp-sfw { background: #efebf4 }
 #tbWs.tb-paint.th-lav .pp-sfw i { background: #ccd293 }
 #tbWs.tb-paint.th-lav .pp-sfw i.h { background: #f766c1 }
@@ -832,12 +772,9 @@
 #tbWs.tb-paint.th-lav .pp-sfmy button.on { border-color: #9d70e2; background: #efe4fe }
 #tbWs.tb-paint.th-lav .pp-sfs.buy { background: #f5fef7 }
 #tbWs.tb-paint.th-lav .pp-sfm .pp-flt-g button.on { background: #efe4fe; border-color: #9d70e2 }
-#tbWs.tb-paint.th-lav .pp-sfsrc { color: #683b68 }
-#tbWs.tb-paint.th-lav .pp-sfsrc select { border: 2px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-lyb .add.fx { border-color: #f995f5; color: #ba27af }
-#tbWs.tb-paint.th-lav .pt-tags .pt-tg.gshp, #tbWs.tb-paint.th-lav .pt-tags .pt-tg.gpat { background: #e5fdfe; color: #45aaa9 }
-#tbWs.tb-paint.th-lav .pt-cards .pt-sec.gshp, #tbWs.tb-paint.th-lav .pt-cards .pt-sec.gpat { background: #f1fefe; border-color: #75d7da }
-#tbWs.tb-paint.th-lav .pp-shkids .pp-shadd { border: 2px dashed #b1c583; background: #f9fbf3; color: #697740 }
+#tbWs.tb-paint.th-lav .pt-tags .pt-tg.gshp { background: #e5fdfe; color: #45aaa9 }
+#tbWs.tb-paint.th-lav .pt-cards .pt-sec.gshp { background: #f1fefe; border-color: #75d7da }
 #tbWs.tb-paint.th-lav .pp-lyi button.pp-gear { color: #544c69 }
 #tbWs.tb-paint.th-lav .pp-lyi button { color: #544c69 }
 #tbWs.tb-paint.th-lav .pp-lyi button.pp-gear.on { background: #f0e7fe; color: #704bbc }
@@ -892,7 +829,6 @@
 #tbWs.tb-paint.th-lav .myed-ft { border-top: 2px dashed #e0d6ef }
 #tbWs.tb-paint.th-lav .myed-out span { color: #a29baf }
 #tbWs.tb-paint.th-lav .myed-out code { color: #65617a }
-#tbWs.tb-paint.th-lav .myrow .pp-clc { border: 2px solid #d8c8f1 }
 #tbWs.tb-paint.th-lav .pp-grdph { background: #b562f7 }
 #tbWs.tb-paint.th-lav .pp-grd [data-gs] { box-shadow: 0 0 0 1.5px #544c69 }
 #tbWs.tb-paint.th-lav .pp-grd [data-gs].on { box-shadow: 0 0 0 2.5px #814dd8 }
@@ -1037,11 +973,9 @@
 #tbWs.tb-paint.th-night .dz-hint { color: #b59ca5 }
 #tbWs.tb-paint.th-night { --pa-ln: #644f61; --pa-sh: 4px 4px 0 #524760; --pa-pk: #e9a5be; --pa-pick: #584051; --pa-ink: #c4bdc7; --pa-mu: #b29fa8 }
 #tbWs.tb-paint.th-night .pp-card { background: #453e4c }
-#tbWs.tb-paint.th-night .pp-src button, #tbWs.tb-paint.th-night .pp-sfm .pp-sfno { border: 2px solid #b6d8ca; background: #4d5158; color: #c9cacf }
+#tbWs.tb-paint.th-night .pp-sfm .pp-sfno { border: 2px solid #b6d8ca; background: #4d5158; color: #c9cacf }
 #tbWs.tb-paint.th-night .pp-sft { background: #574353 }
 #tbWs.tb-paint.th-night .pp-sft button.on { background: #453e4c; color: #c48da3 }
-#tbWs.tb-paint.th-night .pp-imp select, #tbWs.tb-paint.th-night .pp-imp select { border: 2px solid #b4dac5; background: #4c5056; color: #babac1 }
-#tbWs.tb-paint.th-night .pp-imp small { color: #b29fa6 }
 #tbWs.tb-paint.th-night .pp-chips button.on, #tbWs.tb-paint.th-night .pp-prop .r button.on, #tbWs.tb-paint.th-night .pp-view button.on { color: #c48da3 }
 #tbWs.tb-paint.th-night .tb-mid { background-color: #554150; background-image: linear-gradient(#5e4a5b 1px, transparent 1px), linear-gradient(90deg, #5e4a5b 1px, transparent 1px) }
 #tbWs.tb-paint.th-night .pp-doc { box-shadow: 0 0 0 2px #6c576a, 6px 6px 0 2px #524760 }
@@ -1057,7 +991,6 @@
 #tbWs.tb-paint.th-night .pp-mode button { color: #b19fa6 }
 #tbWs.tb-paint.th-night .pp-mode button.on { background: #5d4356; color: #cb85a3 }
 #tbWs.tb-paint.th-night .pp-qa button { border: 2px solid #645264; background: #453e4c }
-#tbWs.tb-paint.th-night .pp-src button { border: 1.5px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-tools button { border: 2px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-tools button small { color: #b19fa6 }
 #tbWs.tb-paint.th-night .pp-tools button.on { background: #6f645e; border-color: #e0c87f }
@@ -1091,7 +1024,6 @@
 #tbWs.tb-paint.th-night .pp-hint { color: #b39ea6 }
 #tbWs.tb-paint.th-night .pp-pop { background: #504644; border: 3px solid #c1b8c0; box-shadow: 0 12px 30px rgba(200,192,201,0.25) }
 #tbWs.tb-paint.th-night .pp-pop-h { border-bottom: 1.5px dashed #5f4d5e }
-#tbWs.tb-paint.th-night .pp-endt { color: #b49da5 }
 #tbWs.tb-paint.th-night .pp-specb { border: 2px solid #645264; background: #453e4c; color: #c1b8c0 }
 #tbWs.tb-paint.th-night .pp-specb b { color: #cb85a3 }
 #tbWs.tb-paint.th-night .pp-specb small { color: #b19fa6 }
@@ -1180,10 +1112,6 @@
 #tbWs.tb-paint.th-night .pt-tags .pt-tg.px { background: #594152; color: #cc859d }
 #tbWs.tb-paint.th-night .pt-tags .pt-tg.vec { background: #50545a; color: #bcc0c5 }
 #tbWs.tb-paint.th-night .pt-card .pt-tip { color: #b39ea6 }
-#tbWs.tb-paint.th-night .pt-no { background: rgba(199,195,205,0.25) }
-#tbWs.tb-paint.th-night .pt-no > div { background: #453e4c; border: 2px solid #c1b8c0; box-shadow: 0 10px 26px rgba(199,195,205,0.3) }
-#tbWs.tb-paint.th-night .pt-no small { color: #b19fa6 }
-#tbWs.tb-paint.th-night .pt-no button { border: 1.5px solid #5f4d5e; background: #513a4a }
 #tbWs.tb-paint.th-night .pp-doc.pp-clear { background: repeating-conic-gradient(#453e4c 0 25%, #584f5d 0 50%) 0 0 / 24px 24px }
 #tbWs.tb-paint.th-night .pp-flt-g button { border: 2px solid #5f4d5e; background: #453e4c; color: #c1b8c0 }
 #tbWs.tb-paint.th-night .pp-flt-g button.on { border-color: #e497b2; background: #584051; color: #d081a3 }
@@ -1255,11 +1183,6 @@
 #tbWs.tb-paint.th-night .pp-shgrp.yl { --gc: #716564; --gb: #514844; --gt: #ddbc74 }
 #tbWs.tb-paint.th-night .pp-shgrp.pc { --gc: #68565d; --gb: #504044; --gt: #cb9e86 }
 #tbWs.tb-paint.th-night .pp-shgi > button { background: #453e4c }
-#tbWs.tb-paint.th-night .pp-shrow > [data-shsel] { background: #453e4c; border: 2px solid #5a4858; color: #c1b8c0 }
-#tbWs.tb-paint.th-night .pp-shrow > [data-shsel].on { border-color: #e9a5be; background: #533c4c }
-#tbWs.tb-paint.th-night .pp-shlist .th, #tbWs.tb-paint.th-night .pp-shkids .th { background: repeating-conic-gradient(#4f414f 0 25%, #453e4c 0 50%) 0 0 / 10px 10px }
-#tbWs.tb-paint.th-night .pp-shlist small, #tbWs.tb-paint.th-night .pp-shkids small { color: #b39ea6 }
-#tbWs.tb-paint.th-night .pp-shnew button { border: 2px dashed #e9a5be; background: #453e4c; color: #c48da3 }
 #tbWs.tb-paint.th-night .pp-shcard { border: 2px solid #5a4858; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-shcard.on { border-color: #e9a5be; box-shadow: 0 3px 10px rgba(233,165,190,0.18) }
 #tbWs.tb-paint.th-night .pp-shhd .nm b { color: #c1b8c0 }
@@ -1273,22 +1196,11 @@
 #tbWs.tb-paint.th-night .pp-dtc { border: 2px solid #453e4c }
 #tbWs.tb-paint.th-night .pp-pcols button.on { box-shadow: 0 0 0 2px #453e4c, 0 0 0 4px #e9a5be }
 #tbWs.tb-paint.th-night .pp-pcols button.add { background: #453e4c; border: 2px dashed #655666; color: #c48da3 }
-#tbWs.tb-paint.th-night .pp-shempty { border: 2px dashed #e1adc2 }
-#tbWs.tb-paint.th-night .pp-shlink { border-left: 2px dashed #665768 }
-#tbWs.tb-paint.th-night .pp-shlink.on { border-left: 3px solid #b5a2ec }
-#tbWs.tb-paint.th-night .pp-shlink .ch { border: 1.5px dashed #d6b8c6; background: #453e4c; color: #c1a6b1 }
-#tbWs.tb-paint.th-night .pp-shlink.on .ch { border: 1.5px solid #b5a2ec; background: #473c59; color: #9785cc }
-#tbWs.tb-paint.th-night .pp-shlink .sl { color: #9785cc }
-#tbWs.tb-paint.th-night .pp-shlink .sl input { accent-color: #b5a2ec }
 #tbWs.tb-paint.th-night .pp-xselh { border: 1.5px solid #5f4d5e; background: #453e4c; color: #bd94a5 }
 #tbWs.tb-paint.th-night .pp-xselh.on { background: var(--pa-pick, #6f645e); border-color: var(--pa-pk, #e0c87f) }
 #tbWs.tb-paint.th-night .pp-shcard.gui { border-color: var(--pa-pk, #e9a5be); box-shadow: 0 0 0 2px var(--pa-pk, #e9a5be) }
 #tbWs.tb-paint.th-night .pp-colx { background: conic-gradient(#f49aa3, #f0d477, #85cca7, #7d9ce6, #b5a2ec, #f49aa3); box-shadow: 0 0 0 2px #453e4c, 0 0 0 3px #5f4d5e }
 #tbWs.tb-paint.th-night .pp-colx span { filter: drop-shadow(0 0 2px #453e4c) }
-#tbWs.tb-paint.th-night .pp-shra button { border: 1.5px solid #5f4d5e; background: #453e4c }
-#tbWs.tb-paint.th-night .pp-shra button:hover { background: #533c4c }
-#tbWs.tb-paint.th-night .pp-shref button { border: 2px solid #594c5b; background: #453e4c }
-#tbWs.tb-paint.th-night .pp-shref button.on { border-color: #f49abc; box-shadow: 0 0 0 2px rgba(244,154,188,0.2) }
 #tbWs.tb-paint.th-night .pp-shtxt { border: 2px solid #5f4d5e; color: #d9d3da }
 #tbWs.tb-paint.th-night .pp-shtxt:focus { border-color: #f49abb }
 #tbWs.tb-paint.th-night #tbWsT { color: #c4bdc7 }
@@ -1298,10 +1210,6 @@
 #tbWs.tb-paint.th-night .pp-gbar button { border: 1.5px solid #615472; background: #453e4c; color: #a28ec2 }
 #tbWs.tb-paint.th-night .pp-gbar button.go { background: #a48cd2; border-color: #a48cd2; color: #453e4c }
 #tbWs.tb-paint.th-night .pp-ly.gsel { border-color: #bfade1 !important; background: #463a55 }
-#tbWs.tb-paint.th-night .pp-sfg h5 { color: #c1b8c0 }
-#tbWs.tb-paint.th-night .pp-sfg h5 small { color: #b39ea6 }
-#tbWs.tb-paint.th-night .pp-sfg button { border: 2px solid #574a58; background: #453e4c; color: #c1b8c0 }
-#tbWs.tb-paint.th-night .pp-sfg button:hover { background: #513a4a }
 #tbWs.tb-paint.th-night .pp-sfw { background: #524754 }
 #tbWs.tb-paint.th-night .pp-sfw i { background: #b2dcc1 }
 #tbWs.tb-paint.th-night .pp-sfw i.h { background: #f3cf93 }
@@ -1323,12 +1231,9 @@
 #tbWs.tb-paint.th-night .pp-sfmy button.on { border-color: #e497b2; background: #584051 }
 #tbWs.tb-paint.th-night .pp-sfs.buy { background: #404357 }
 #tbWs.tb-paint.th-night .pp-sfm .pp-flt-g button.on { background: #584051; border-color: #e497b2 }
-#tbWs.tb-paint.th-night .pp-sfsrc { color: #c1b8c0 }
-#tbWs.tb-paint.th-night .pp-sfsrc select { border: 2px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-lyb .add.fx { border-color: #f4b49a; color: #db9776 }
-#tbWs.tb-paint.th-night .pt-tags .pt-tg.gshp, #tbWs.tb-paint.th-night .pt-tags .pt-tg.gpat { background: #4a3f5d; color: #9788c9 }
-#tbWs.tb-paint.th-night .pt-cards .pt-sec.gshp, #tbWs.tb-paint.th-night .pt-cards .pt-sec.gpat { background: #463c58; border-color: #ad99df }
-#tbWs.tb-paint.th-night .pp-shkids .pp-shadd { border: 2px dashed #a1cfbb; background: #464a50; color: #91bfa9 }
+#tbWs.tb-paint.th-night .pt-tags .pt-tg.gshp { background: #4a3f5d; color: #9788c9 }
+#tbWs.tb-paint.th-night .pt-cards .pt-sec.gshp { background: #463c58; border-color: #ad99df }
 #tbWs.tb-paint.th-night .pp-lyi button.pp-gear { color: #b59ca8 }
 #tbWs.tb-paint.th-night .pp-lyi button { color: #b59ca8 }
 #tbWs.tb-paint.th-night .pp-lyi button.pp-gear.on { background: #573f50; color: #cb85a3 }
@@ -1383,7 +1288,6 @@
 #tbWs.tb-paint.th-night .myed-ft { border-top: 2px dashed #5e4e5e }
 #tbWs.tb-paint.th-night .myed-out span { color: #c0b3b8 }
 #tbWs.tb-paint.th-night .myed-out code { color: #b1a0aa }
-#tbWs.tb-paint.th-night .myrow .pp-clc { border: 2px solid #644f61; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-grdb { border: 2px solid #d3ced7 }
 #tbWs.tb-paint.th-night .pp-grdph { background: #f38fa2 }
 #tbWs.tb-paint.th-night .pp-grd [data-gs] { border: 2px solid #453e4c; box-shadow: 0 0 0 1.5px #b59ca8 }

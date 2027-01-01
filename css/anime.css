@@ -488,7 +488,6 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk .ab-rel.abf-rl .ab-relhint { color: #b4a6c4; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
 
 /* 🤍 스프링 이형지북 (왼쪽 스프링 · 반짝이는 이형지 · 뒤로 겹친 종이) */
-    background-color: var(--rl-paper, #fdfcff); background-image: linear-gradient(125deg, #ffffff00 8%, #ffffffd9 20%, #ffffff00 31%, #ffffff00 52%, #ffffffe6 66%, #ffffff00 76%), linear-gradient(118deg, #b9a8d62e, #ffffff00 24%, #b9a8d626 44%, #ffffff00 62%, #b9a8d633 82%, #ffffff00), repeating-linear-gradient(125deg, transparent 0 46px, var(--rl-a, #f2eef9) 46px 70px, transparent 70px 96px, var(--rl-b, #f7f4fb) 96px 104px) !important; }   /* 🎨 이형지 = 상품 '속지모양' */
 .abs-book .ab-rel.srt.ab-over, .abs-book .ab-rel.srt.ready { outline: 2px dashed #ff6b88; outline-offset: -6px; }   /* 🤍 여기에 놓여요 */
 .abs-basket.ab-over { outline: 3px dashed #ff6b88; outline-offset: 4px; border-radius: 16px; } .abx-mat.ab-over { outline: 3px dashed #fff; outline-offset: -8px; }   /* 📒 꽂은 종이 → 바구니 · 🤍 이형지북 스티커 → 매트 (여기에 놓여요) */
 .abx-pg .ab-pk.full { cursor: grab; } .ab-pk.ab-lifted .bk-sh { opacity: .35; }

@@ -6,7 +6,7 @@
    - 종류 : 🛟 사용자 데이터 지키기 (처음 선물 이어 하기 · 저장 이어 하기는 js/pend.js recoverPendingBackup) · 🔧 시스템 맞추기 = 점검표 (지금 규칙대로 맞는지 보고 어긋난 것만 채워요 · 사용자 기록은 지우지 않아요)
    - 언제 : 책상 · 가진 것 목록이 준비된 뒤 (js/deskgift.js giftEnsure 끝) · 상품 목록이 바뀌면 (js/prod.js prodHook) · 못 한 일은 쉬었다가 다시 (2 · 4 · 8 · 16초 … 최대 5분)
    - 한 번에 하나씩 차례대로 · 🧾 diag('sched') 기록
-   - ✍ 새 기능을 만들면 점검 할 일도 한 줄 더해요 (01 인수인계서 '🗓 스케줄') */
+   - ✍ 새 기능을 만들면 점검 할 일도 한 줄 더해요 */
 (function () {
     const S = { list: [], busy: false, again: false, wait: 0, t: 0 };
     window.schedTask = (name, fn) => { if (typeof fn === 'function' && !S.list.some(x => x.name === name)) S.list.push({ name, fn }); };

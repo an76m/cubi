@@ -80,7 +80,6 @@
 .pp-end.pp-end1 { grid-template-columns: 1fr; }   /* ✅ 도안완료 하나 (💾 임시보관 버튼 없앴어요 · 도련 12-18) */
 
 .pp-go:disabled { opacity: .7; }
-.pp-endt { font-size: 12px; font-weight: 800; color: #6b4c57; text-align: center; margin: 4px 0 0; }
 .pp-tmpt { display: none; }   /* 열 때 : 이어서 작업 · 새 작업 (js/tablet.js) */
 
 
@@ -446,16 +445,6 @@ html body #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max
 #tbWs.tb-paint .pp-shgi > button:hover { border-color: var(--gc); transform: translateY(-1px); }
 #tbWs.tb-paint .pp-shgi > button:active { transform: scale(.94); }
 .pp-shgi > button .pp-ti { width: 28px; height: 28px; }
-.pp-shlist { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 4px; }   /* 한 줄에 하나 (모양 사이 🔀 섞기 · 12-20) */
-.pp-shrow { position: relative; }
-.pp-shrow > [data-shsel] { width: 100%; padding-right: 64px !important; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #f6dce5; border-radius: 14px; padding: 4px 8px; cursor: pointer; color: #6b4438; }
-.pp-shrow > [data-shsel].on { border-color: #ee86ac; background: #fff0f5; }
-.pp-shlist .th, .pp-shkids .th { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#fbf3f6 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 10px; }
-.pp-shlist .th svg, .pp-shkids .th svg { width: 30px; height: 30px; }
-.pp-shlist b, .pp-shkids b { font-size: 12px; } .pp-shlist small, .pp-shkids small { font-size: 9.5px; color: #a07f8b; font-weight: 700; }
-.pp-shlist .pp-hint { grid-column: 1 / -1; }
-.pp-shnew { display: flex; gap: 6px; }
-.pp-shnew button { flex: 1; font: inherit; font-size: 12px; font-weight: 800; padding: 8px 0; border-radius: 14px; border: 2px dashed #ee86ac; background: #fff; color: #b4537a; cursor: pointer; }
 .pp-shst { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .pp-shcard { border: 2px solid #f6dce5; border-radius: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
 .pp-shcard.on { border-color: #ee86ac; box-shadow: 0 3px 10px rgba(238, 134, 172, .18); }
@@ -485,16 +474,7 @@ html body #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max
 .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ee86ac; }
 .pp-pcols button.add { background: #fff; border: 2px dashed #e5c9d3; box-shadow: none; color: #b4537a; text-shadow: none; }
    /* ✒️ 선 색 · 진 = 면 색 진하게 (12-20) */
-.pp-shempty { display: block; width: 20px; height: 20px; border: 2px dashed #e7a6c0; border-radius: 6px; }   /* 빈칸 */
-.pp-shlist button.em { border-style: dashed; }
 /* 🔀 모양 사이 섞기 (블렌드 · 12-20) */
-.pp-shlink { margin: 1px 0 1px 16px; padding: 2px 0 2px 12px; border-left: 2px dashed #e5c6d4; display: flex; flex-direction: column; gap: 4px; }
-.pp-shlink.on { border-left: 3px solid #9b7cf2; }
-.pp-shlink .ch { align-self: flex-start; font: inherit; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1.5px dashed #d9b3c5; background: #fff; color: #b48a9b; cursor: pointer; }
-.pp-shlink.on .ch { border: 1.5px solid #9b7cf2; background: #f4efff; color: #7457c9; }
-.pp-shlink .sw { display: inline-block; width: 20px; height: 7px; border-radius: 4px; margin-left: 4px; }
-.pp-shlink .sl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #7457c9; }
-.pp-shlink .sl span { white-space: nowrap; } .pp-shlink .sl input { flex: 1; min-width: 0; accent-color: #9b7cf2; } .pp-shlink .sl b { min-width: 44px; text-align: right; }
 /* ✋ 선택 = 도구 칸 맨 위 (모양 · 패턴 · CSS · SVG · 고른 것만 테두리 · 12-20) · 💠 고른 단계 카드 = 손잡이 보임 */
 .pp-dotck { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 32px; font-size: 13px; cursor: pointer; }
 .pp-dotck input { width: 18px; height: 18px; margin: 0; accent-color: var(--pa-pk, #e8779b); }
@@ -506,13 +486,6 @@ html body #customAlertModal.pp-donepv .alert-card { width: min(920px, 94vw); max
 .pp-colx { position: relative; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; background: conic-gradient(#ff6f7d, #ffd23f, #3dbb7a, #4a7cf0, #9b7cf2, #ff6f7d); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #f1d3dd; }
 .pp-colx input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
 .pp-colx span { font-size: 12px; pointer-events: none; filter: drop-shadow(0 0 2px #fff); }
-.pp-shra { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
-.pp-shra button { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #f1d3dd; background: #fff; font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
-.pp-shra button:hover { background: #fff0f5; }
-.pp-shref { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }   /* 💠 패턴에 깔 모양 고르기 (12-21) */
-.pp-shref button { width: 46px; height: 46px; padding: 4px; border: 2px solid #f0dfe6; border-radius: 10px; background: #fff; cursor: pointer; }
-.pp-shref button.on { border-color: #ff6fa5; box-shadow: 0 0 0 2px rgba(255,111,165,.2); }
-.pp-shref button svg { width: 100%; height: 100%; display: block; }
 .pp-shtxt { width: 100%; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border: 2px solid #f1d3dd; border-radius: 10px; margin: 2px 0 6px; color: #3d1f30; }   /* 🔤 글자 부품 (12-21) */
 .pp-shtxt:focus { outline: none; border-color: #ff8fb8; }
 
@@ -533,12 +506,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-stage:is([data-mode="vec"], [data-mode="shp"], [data-mode="pat"]):not([data-tool="hand"]):not([data-tool="vmove"]):not([data-tool="move"]):not([data-tool="zoom"]) { cursor: default; }
 /* 🪄 필터 모드 (js/stackfx.js · 12-23) */
 .pp-sfm #ppTools { display: flex; flex-direction: column; gap: 8px; }
-.pp-sfg h5 { margin: 0 0 6px; font-size: 14px; color: #6b4438; border-left: 4px solid var(--c); padding-left: 6px; }
-.pp-sfg h5 small { font-weight: 600; color: #a07f8b; margin-left: 6px; font-size: 11.5px; }
-.pp-sfg > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.pp-sfg button { display: flex; align-items: center; gap: 5px; border: 2px solid #f1e3e8; border-left: 4px solid var(--c); background: #fff; border-radius: 9px; padding: 5px 6px; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4438; cursor: pointer; text-align: left; }
-.pp-sfg button:hover { background: #fff6f9; }
-.pp-sfg button i { font-style: normal; width: 22px; font-size: 17px; text-align: center; flex: none; }
 .pp-sfw { height: 8px; border-radius: 6px; background: #f4ebee; overflow: hidden; margin: 2px 0 6px; }
 .pp-sfw i { display: block; height: 100%; width: 0; background: #8fd6a8; transition: width .2s; }
 .pp-sfw i.h { background: #ffc25e; } .pp-sfw i.x { background: #ff6b6b; }
@@ -580,18 +547,11 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-sfm .pp-tools button { height: auto; font-size: 12px; line-height: 1.2; }
 .pp-sfm .pp-flt-g button { display: block; padding: 3px 3px 5px; }
 .pp-sfm .pp-flt-g button.on { background: #ffe3ec; border-color: #e86a97; }
-.pp-sfm .pp-sfg button { flex-direction: row; justify-content: flex-start; height: 50px; padding: 4px 8px; font-size: 13px; line-height: 1.2; text-align: left; }   /* 🪄 부품 단추 = 손가락 크기 (도련 12-23 '너무 작아서 불편해') */
 .pp-sfm .pp-sfno, .pp-sfm .pp-sfmy button { padding: 6px; font-size: 12px; flex-direction: row; justify-content: center; gap: 6px; }
 .pp-sfm .pp-sfmy span > button:first-child { justify-content: flex-start; }
-.pp-sfsrc { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: #6b4438; margin-bottom: 8px; }
-.pp-sfsrc select { flex: 1; font: inherit; font-size: 13px; padding: 5px 8px; border: 2px solid #f1d3dd; border-radius: 10px; background: #fff; }
 #tbWs.tb-paint .pp-lyb .add.fx { border-color: #ffb08f; color: #c2541f; }
 /* ⚡ 모양 · 패턴 · 모션 = 셰이더 (js/glshape.js · 12-23) */
-.pt-tags .pt-tg.gshp,.pt-tags .pt-tg.gpat { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp,.pt-cards .pt-sec.gpat { background: #f4f0ff; border-color: #8f6fe0; }
-.pp-shref img, .pp-shrow img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.pp-shkids { margin: -2px 0 8px 30px; display: flex; flex-direction: column; gap: 4px; }   /* 🗂 모양 레이어 안 모양들 = 레이어 칸 그 줄 밑 (12-24) */
-.pp-shkids .pp-shrow > [data-shsel] { padding: 2px 8px; border-style: dashed; }
-.pp-shkids .pp-shadd { align-self: flex-start; font: inherit; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 2px dashed #7fc9a8; background: #f3fbf7; color: #3d7a5c; cursor: pointer; }
+.pt-tags .pt-tg.gshp { background: #ece4ff; color: #5a3fb0; } .pt-cards .pt-sec.gshp { background: #f4f0ff; border-color: #8f6fe0; }
 .pp-lyi button.pp-gear { font-size: 17px; font-weight: 900; color: #6b4a5a; }   /* ⚙ 레이어 설정 = 그 줄 밑에 펼쳐요 (12-24) · 잘 보이게 (12-26) */
 .pp-lyi button { width: 24px; height: 26px; color: #6b4a5a; } .pp-lyi button svg { width: 17px; height: 17px; stroke-width: 2.2; }
 .pp-lyi button.pp-gear.on { background: #ffe6ef; color: #c2457a; }
@@ -610,7 +570,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .pp-ly.pp-dt::before { top: -7px; } .pp-ly.pp-db::after { bottom: -7px; }
 .pp-ly.pp-dno { opacity: .5; cursor: no-drop; }
 .pp-shhd, .pp-sfs > .h { cursor: grab; }
-.pp-shref .pp-shall { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1; } .pp-shref .pp-shall small { font-size: 10px; margin-top: 2px; }   /* 🗂 전체 = 모양 레이어 통째로 (12-25) */
 .pp-shsrc { grid-column: 1 / -1; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0 0 8px; }
 .pp-shsrc button { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border: 2px solid #f4c0d1; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
 .pp-shsrc button:hover { border-color: #ee86ac; background: #fff0f5; }
@@ -666,8 +625,6 @@ textarea.pp-shtxt { resize: vertical; min-height: 34px; font-family: inherit; li
 .myed-ft { display: flex; gap: 8px; align-items: center; border-top: 2px dashed #f0d5df; padding-top: 8px; }
 .myed-out { flex: 1; min-width: 0; display: flex; flex-direction: column; } .myed-out span { font-size: 10px; color: #b09aa3; font-weight: 800; } .myed-out code { font-size: 10.5px; color: #7b6070; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-sfs .myed-tools .pill { font-size: 12px; padding: 4px 10px; border-radius: 14px; }
-
-.myrow .pp-clc { width: 40px; height: 28px; padding: 0; border: 2px solid #f3c6d6; border-radius: 8px; background: #fff; cursor: pointer; }
 .pp-sfdu { margin: 2px 0 6px; } .pp-sfdu b { min-width: 34px; }
 /* 🎨 색 타임라인 막대 = 위 진하기 칸 · 가운데 막대 (시간) · 아래 색 칸 (도련 12-26) */
 .pp-grd { margin: 6px 4px 8px; user-select: none; touch-action: none; }

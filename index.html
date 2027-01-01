@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101144339">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101151739">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101144339', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101151739', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -34,7 +34,7 @@
     <script src="js/dash.js?v=436abbfa0f"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
     <script src="js/util.js?v=bca0246604"></script>
     <script src="js/fxlive.js?v=a67c94e105"></script>   <!-- 🪞 움직이는 필터 스티커 (그림 1장 + 속성 · 그림을 불러오는 길목이라 util 바로 다음) -->
-    <script src="js/imgsmall.js?v=b09b38f615"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
+    <script src="js/imgsmall.js?v=dc501de901"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
     <script src="js/tempsave.js?v=f659f2b5ab"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
     <script src="js/book.js?v=1b7e1859a5"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
     <script src="js/uimode.js?v=b2a08a989a"></script>   <!-- 🧭 화면 모드 한 곳 (🪑 책상 · ▤ 하단 메뉴 · 📱 세로 장소 · UI.* · 도련 11-10) -->
@@ -45,7 +45,7 @@
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
     <link rel="stylesheet" href="css/style.css?v=9fe88d6eed">
     <link rel="stylesheet" href="css/dakku.css?v=5211813a88">
-    <link rel="stylesheet" href="css/anime.css?v=21a3307451">
+    <link rel="stylesheet" href="css/anime.css?v=83caa923a0">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=1760cef1f5">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="css/digicam.css?v=ac5a9b8a36">
     <link rel="stylesheet" href="css/stickerprinter.css?v=95e9e06546">   <!-- 🖨️ 말랑 스티커 프린터 (js/stickerprinter.js) -->   <!-- 📷 말랑 디카 (js/digicam.js) -->   <!-- 🏷️ 라벨 스티커 기계 (js/labeler.js) -->
     <link rel="stylesheet" href="css/tablet.css?v=93c71877a7">   <!-- 📱 태블릿 (js/tablet.js) -->
-    <link rel="stylesheet" href="css/ppui.css?v=17cf7ec872"><link rel="stylesheet" href="css/padpaint.css?v=943a4c70bf">   <!-- 🎨 태블릿 그림판 (js/padpaint.js) -->
+    <link rel="stylesheet" href="css/ppui.css?v=367f51ca1e"><link rel="stylesheet" href="css/padpaint.css?v=b043ad3724">   <!-- 🎨 태블릿 그림판 (js/padpaint.js) -->
     <link rel="stylesheet" href="css/phonepaint.css?v=c394e70137">   <!-- 📱 폰 그림판 · 🖨 폰 프린터 (도련 11-14) -->
-    <link rel="stylesheet" href="css/pagedone.css?v=a946e5fbbe">   <!-- ✅ 다이어리 페이지 완료 (js/pagedone.js) -->
-    <link rel="stylesheet" href="css/binderroom.css?v=3d5eb7074d">   <!-- 🧩 바인더 조립 공간 (981) -->
+    <link rel="stylesheet" href="css/pagedone.css?v=caa2ef880d">   <!-- ✅ 다이어리 페이지 완료 (js/pagedone.js) -->
+    <link rel="stylesheet" href="css/binderroom.css?v=8b997948cf">   <!-- 🧩 바인더 조립 공간 (981) -->
     <link rel="stylesheet" href="css/sheetmaker.css?v=3f9136d5e3">   <!-- 🗂️ 시트 꾸미기 (js/sheetmaker.js) -->   <!-- 🎨 다꾸 작업실 (js/craft.js) -->
     <link rel="stylesheet" href="css/tarotroom.css?v=1c75777b02">   <!-- 🔮 타로카페 (💻 📲 · js/tarotroom.js) -->
     <link rel="stylesheet" href="css/aquarium.css?v=f2f82547d2">   <!-- 🐠 수족관 장소 · 어항 돌보기 판 (js/aquarium.js) -->
@@ -772,7 +772,7 @@
         (function () { var c = null; try { c = JSON.parse(localStorage.getItem('malang_prod_last') || 'null'); } catch (e) { }
             if (c && c.prod && typeof c.prod === 'object' && c.v) { window.MALANG_PROD = c; window.PROD_FROM = 'dev'; } })();</script>
     <script src="js/prod.js?v=7dd79c94db"></script>   <!-- 🧁 상품 목록 읽기 (prodList) -->
-    <script src="js/sched.js?v=ed5cb54896"></script>   <!-- 🗓 스케줄 : 처음 선물 이어 하기 · 점검표 (도련 12-02) -->
+    <script src="js/sched.js?v=5f2a535219"></script>   <!-- 🗓 스케줄 : 처음 선물 이어 하기 · 점검표 (도련 12-02) -->
     <script src="js/gdpic.js?v=22ad5e9d31"></script>   <!-- 🧁 문구 그림 = 상품공방 그림 + 속성 그대로 (gdPic · 앱은 모양을 그리지 않아요) -->
     <script src="js/space.js?v=c8ca72414f"></script>   <!-- 🏠 공간 : 문구는 하나 · 저장은 공간이 정해요 (진짜 다이어리 = 저장 · 연습장 = 저장 안 함) -->
     <script src="js/gdtry.js?v=901d302fe0"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
@@ -786,7 +786,7 @@
     <script src="js/drvkey.js?v=eedc74003a"></script>   <!-- 🗂 어느 값이 어느 파일로 -->
     <script src="js/ledger.js?v=36bca08489"></script>   <!-- 📒 장부 -->
     <script src="js/vault.js?v=2953422b02"></script>   <!-- 🔐 암호 보관 -->
-    <script src="js/pref.js?v=35aca1c0d1"></script>   <!-- 💾 설정 하나 읽기 · 쓰기 -->
+    <script src="js/pref.js?v=20a2321498"></script>   <!-- 💾 설정 하나 읽기 · 쓰기 -->
     <script src="js/drvfile.js?v=f649565a4a"></script>   <!-- 📁 드라이브 폴더 · 파일 -->
     <script src="js/drvload.js?v=131e61b534"></script>   <!-- ⬇ 드라이브에서 읽기 -->
     <script src="js/drvchunk.js?v=3f6cb2f370"></script>   <!-- 📚 나눠 담기 -->
@@ -843,7 +843,7 @@
     <script src="js/pagesave.js?v=418cf72beb"></script>   <!-- 💾 펼침면 저장 · 불러오기 -->
     <script src="js/tapmenu.js?v=139703c356"></script>
     <script src="js/settings.js?v=e404f734b5"></script>
-    <script src="js/news.js?v=8723ea00b2"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
+    <script src="js/news.js?v=f26658fbf4"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
     <script src="js/patterns.js?v=78377a2583"></script>
     <script src="js/pattern-recipe.js?v=4325e465ab"></script>
     <script src="js/winmove.js?v=78ffce85b7"></script>   <!-- ✋ 창 옮기기 -->
@@ -1036,7 +1036,7 @@
     </script>
     <!-- 🖼 keepFiles : 첫 화면에 없지만 앱이 쓰는 파일 = 기기 보관함에 넣어 두기 (도련 11-23 · sw.js 가 이 첫 화면의 ?v= 파일을 받아 둬요 · template 이라 첫 화면에서 바로 받지는 않아요)
          장소 연출 그림 · 광장 그림 · 열 때 부르는 코드 (꿈해몽 사전 · 음력 계산) · ?v= = 파일 지문 (도구/버전찍기/ai_stamp.py 가 찍어요) · js 에서 새 파일을 부르면 여기도 한 줄 (tests/t_picready.py 가 확인) -->
-    <template id="keepFiles"><!-- 📦 쓸 때 읽는 코드 (js/util.js JS_LAZY · 도련 12-05) --><link rel="stylesheet" href="css/pptheme.css?v=750b9b80c1"><link rel="stylesheet" href="css/nodemake.css?v=1a57c4038a"><script src="js/nodemake.js?v=900ac758a7"></script><script src="js/print3d.js?v=53054c333a"></script><script src="js/propmaker.js?v=4d405590dd"></script><link rel="stylesheet" href="css/propmaker.css?v=1d2be3dbe4"><img src="img/nodeth.webp?v=478e4381e0" alt=""><img src="img/nodebear.webp?v=f6069f9e22" alt=""><script src="js/xform.js?v=3bf6e2ce20"></script><script src="js/paperview.js?v=9113648242"></script><script src="js/shapekit.js?v=aebb80a866"></script><script src="js/glshape.js?v=f10572561d"></script><script src="js/envfx.js?v=abbe08c7d6"></script><script src="js/envfxmore.js?v=021cd1e6f9"></script><script src="js/nodefx.js?v=b864a88ce6"></script><script src="js/stackfx.js?v=dac1ab3c5f"></script><script src="js/mocore.js?v=0f6b0f8bd5"></script><script src="js/glmotion.js?v=e52baaa27b"></script><script src="js/stackmo.js?v=ba6b4465cd"></script><img src="img/ptv/fx-ice.webp?v=dfe6568825" alt=""><img src="img/ptv/fx-snow.webp?v=958c14c50a" alt=""><img src="img/ptv/fx-fire.webp?v=7c0a44931f" alt=""><img src="img/ptv/fx-gold.webp?v=0b18de243e" alt=""><img src="img/ptv/fx-glitch.webp?v=be53606c8d" alt=""><img src="img/ptv/fx-burn.webp?v=43eb4d9863" alt=""><img src="img/ptv/gshp-berry.webp?v=841eb72f8d" alt=""><img src="img/ptv/gshp-plaid.webp?v=059dec1f0f" alt=""><img src="img/ptv/gshp-starswirl.webp?v=862e9ad406" alt=""><img src="img/ptv/gshp-peelset.webp?v=870316a3c2" alt=""><img src="img/ptv/gshp-argyle.webp?v=35f0551556" alt=""><img src="img/ptv/gshp-flower3.webp?v=916a5c51a5" alt=""><img src="img/ptv/gshp-holoheart.webp?v=5f589b74d3" alt=""><img src="img/ptv/fx-pop.webp?v=9c41105921" alt=""><img src="img/ptv/fx-bubble.webp?v=9c64267e60" alt=""><img src="img/ptv/fx-hand.webp?v=1a270c5e75" alt=""><img src="img/ptv/fx-holo.webp?v=07aaccfdaa" alt=""><img src="img/ptv/fx-night.webp?v=b7a504f9ab" alt=""><img src="img/ptv/fx-magic.webp?v=45e1c26aaa" alt=""><img src="img/ptv/fx-wind.webp?v=d2938f4698" alt=""><img src="img/ptv/fx-jelly.webp?v=f060d79394" alt=""><img src="img/flt/1.webp?v=db39f93a1b" alt=""><img src="img/flt/2.webp?v=4a1c2d59d6" alt=""><img src="img/flt/3.webp?v=35322108fe" alt=""><img src="img/flt/4.webp?v=d4c5b8e11b" alt=""><img src="img/flt/5.webp?v=fab9ea213b" alt=""><img src="img/flt/6.webp?v=6b9fdc04b9" alt=""><script src="js/padpaint.js?v=0116d7325b"></script>   <!-- 🎨 그림판 열기 · 닫기 · 공통 값(ppP) -->
+    <template id="keepFiles"><!-- 📦 쓸 때 읽는 코드 (js/util.js JS_LAZY · 도련 12-05) --><link rel="stylesheet" href="css/pptheme.css?v=d26fc8c42e"><link rel="stylesheet" href="css/nodemake.css?v=16b5eecf50"><script src="js/nodemake.js?v=900ac758a7"></script><script src="js/print3d.js?v=53054c333a"></script><script src="js/propmaker.js?v=4d405590dd"></script><link rel="stylesheet" href="css/propmaker.css?v=1d2be3dbe4"><img src="img/nodeth.webp?v=478e4381e0" alt=""><img src="img/nodebear.webp?v=f6069f9e22" alt=""><script src="js/xform.js?v=3bf6e2ce20"></script><script src="js/paperview.js?v=9113648242"></script><script src="js/shapekit.js?v=aebb80a866"></script><script src="js/glshape.js?v=f10572561d"></script><script src="js/envfx.js?v=abbe08c7d6"></script><script src="js/envfxmore.js?v=021cd1e6f9"></script><script src="js/nodefx.js?v=b864a88ce6"></script><script src="js/stackfx.js?v=dac1ab3c5f"></script><script src="js/mocore.js?v=0f6b0f8bd5"></script><script src="js/glmotion.js?v=e52baaa27b"></script><script src="js/stackmo.js?v=ba6b4465cd"></script><img src="img/ptv/fx-ice.webp?v=dfe6568825" alt=""><img src="img/ptv/fx-snow.webp?v=958c14c50a" alt=""><img src="img/ptv/fx-fire.webp?v=7c0a44931f" alt=""><img src="img/ptv/fx-gold.webp?v=0b18de243e" alt=""><img src="img/ptv/fx-glitch.webp?v=be53606c8d" alt=""><img src="img/ptv/fx-burn.webp?v=43eb4d9863" alt=""><img src="img/ptv/gshp-berry.webp?v=841eb72f8d" alt=""><img src="img/ptv/gshp-plaid.webp?v=059dec1f0f" alt=""><img src="img/ptv/gshp-starswirl.webp?v=862e9ad406" alt=""><img src="img/ptv/gshp-peelset.webp?v=870316a3c2" alt=""><img src="img/ptv/gshp-argyle.webp?v=35f0551556" alt=""><img src="img/ptv/gshp-flower3.webp?v=916a5c51a5" alt=""><img src="img/ptv/gshp-holoheart.webp?v=5f589b74d3" alt=""><img src="img/ptv/fx-pop.webp?v=9c41105921" alt=""><img src="img/ptv/fx-bubble.webp?v=9c64267e60" alt=""><img src="img/ptv/fx-hand.webp?v=1a270c5e75" alt=""><img src="img/ptv/fx-holo.webp?v=07aaccfdaa" alt=""><img src="img/ptv/fx-night.webp?v=b7a504f9ab" alt=""><img src="img/ptv/fx-magic.webp?v=45e1c26aaa" alt=""><img src="img/ptv/fx-wind.webp?v=d2938f4698" alt=""><img src="img/ptv/fx-jelly.webp?v=f060d79394" alt=""><img src="img/flt/1.webp?v=db39f93a1b" alt=""><img src="img/flt/2.webp?v=4a1c2d59d6" alt=""><img src="img/flt/3.webp?v=35322108fe" alt=""><img src="img/flt/4.webp?v=d4c5b8e11b" alt=""><img src="img/flt/5.webp?v=fab9ea213b" alt=""><img src="img/flt/6.webp?v=6b9fdc04b9" alt=""><script src="js/padpaint.js?v=0116d7325b"></script>   <!-- 🎨 그림판 열기 · 닫기 · 공통 값(ppP) -->
     <script src="js/pplayer.js?v=28a33e89f5"></script>   <!-- 🗂 그림판 레이어 · 폴더 · 종이 종류 -->
     <script src="js/ppcolor.js?v=80936f90f8"></script>   <!-- 🎨 그림판 색 칸 · 내 색 모음 -->
     <script src="js/ppshape.js?v=f6ab41cbdf"></script>   <!-- 💠 그림판 모양 -->

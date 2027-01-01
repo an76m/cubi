@@ -5,13 +5,10 @@
 #tbWs.tb-paint { --pp-lw: 300px; --pp-rw: 330px; --pa-ln: #f3c6d6; --pa-sh: 4px 4px 0 #e9ddf8; --pa-pk: #ee86ac; --pa-pick: #ffe3ec; --pa-ink: #5a3d4e; --pa-mu: #8a6878; }
 #tbWs.tb-paint .pp-card { background: #fff; border: 2px solid var(--pa-ln); border-radius: 20px; box-shadow: var(--pa-sh); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: none; }
 #tbWs.tb-paint .pp-card h4, #tbWs.tb-paint .pp-rbox h4 { font-family: Jua, sans-serif; font-weight: 400; font-size: 16px; color: var(--pa-ink); margin: 0; }
-#tbWs.tb-paint .pp-src button, #tbWs.tb-paint .pp-sfm .pp-sfno { border: 2px solid #9fd4be; background: #e3f6ee; color: #245a45; border-radius: 16px; min-height: 34px; }
+#tbWs.tb-paint .pp-sfm .pp-sfno { border: 2px solid #9fd4be; background: #e3f6ee; color: #245a45; border-radius: 16px; min-height: 34px; }
 #tbWs.tb-paint .pp-sft { padding: 5px; background: #fbe4ec; border: 2px solid var(--pa-ln); border-radius: 18px; }   /* 🪄 필터 탭 (부품 · 내 필터) = 오른쪽 탭과 같은 분홍 (도련 12-24 '하나의 툴처럼') */
 #tbWs.tb-paint .pp-sft button { min-height: 34px; border: 2px solid transparent; border-radius: 13px; background: transparent; color: var(--pa-mu); }
 #tbWs.tb-paint .pp-sft button.on { background: #fff; border-color: var(--pa-pk); color: #b4537a; }
-#tbWs.tb-paint .pp-imp, .pp-imp { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
-#tbWs.tb-paint .pp-imp select, .pp-imp select { width: 100%; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 10px; border-radius: 12px; border: 2px solid #a8dcc0; background: #e6f6ee; color: #3d6b55; cursor: pointer; }
-.pp-imp small { font-size: 11px; color: #9a7a86; padding-left: 4px; }
 #tbWs.tb-paint .pp-sl input { accent-color: var(--pa-pk); }
 #tbWs.tb-paint .pp-chips button.on, #tbWs.tb-paint .pp-prop .r button.on, #tbWs.tb-paint .pp-view button.on { background: var(--pa-pick); border-color: var(--pa-pk); color: #b4537a; }
 #tbWs.tb-paint .tb-mid { background-color: #fce9ef; background-image: linear-gradient(#f6d3df 1px, transparent 1px), linear-gradient(90deg, #f6d3df 1px, transparent 1px); background-size: 24px 24px; border: 2px solid var(--pa-ln); border-radius: 24px; padding: 12px 12px 14px; }
@@ -27,7 +24,6 @@
 #tbWs.tb-paint .pp-end button { min-height: 56px; border-radius: 20px; font-family: Jua, sans-serif; font-weight: 400; font-size: 17px; box-shadow: var(--pa-sh); }
 
 #tbWs.tb-paint .pp-go { background: #f4709b; border: 2px solid #d9668f; color: #fff; }
-#tbWs.tb-paint .pp-endt { font-weight: 700; color: var(--pa-mu); font-size: 11.5px; }
 /* 1819 하나로 3단계 : 도구 칸 · 고르는 작은 단추 */
 #tbWs.tb-paint .pp-tools > button { height: 58px; border: 2px solid transparent; border-radius: 14px; background: transparent; gap: 4px; }
 #tbWs.tb-paint .pp-sfm .pp-tools > .pp-sfno { height: 38px; border-color: #9fd4be; flex-direction: row; }   /* 🪄 🚫 필터 빼기 = 가져오기 단추 모양 (도구 칸 단추 높이 · 투명 테두리 대신) */
