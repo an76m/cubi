@@ -13,8 +13,8 @@
     let A = null;
     /* 책 = 받을 수 있는 A6 중 첫 번째 (밴드 = 노트 · 나머지 = 천 · 가죽 바인더) */
     function bookOf(k) {
-        const L = (window.dyyShopList ? dyyShopList() : []).filter(x => k === 'band' ? x.look === 'note' : x.look === 'diary' || x.look === 'pbinder').map(x => ({ x, s: dyyTrySpec(x) })).filter(o => o.s && o.s.mm);
-        const ok = L.filter(o => { if (k === 'band') return true; const K = CK_BND.get(o.x.dc || o.x.pid); return K && !K.tr; }), a6 = ok.find(o => o.s.mm[0] === 105); return (a6 || ok[0] || {}).s || null;
+        const L = (window.dyShopList ? dyShopList() : []).filter(x => x.look === (k === 'band' ? 'pnote' : 'pbinder')).map(x => ({ x, s: dyTrySpec(x) })).filter(o => o.s && o.s.mm);
+        const ok = L.filter(o => { if (k === 'band') return true; const K = CK_BND.get(o.x.pid); return K && !K.tr; }), a6 = ok.find(o => o.s.mm[0] === 105); return (a6 || ok[0] || {}).s || null;
     }
     const tip = t => { if (A) A.r.querySelector('.gdt-tip').textContent = t; };
     function accTry(id) {

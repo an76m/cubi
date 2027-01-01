@@ -157,7 +157,7 @@
         const dkbWin = k => k === 'tool' ? 'skin' : k === 'gd' ? 'gd' : DKB_STK.includes(k) ? 'h:' + k : '';   // 스티커 = 그 종류 창 (씰스티커 · 마스킹테이프 … 칸마다 한 종류)
         /* 🛍️ 봉투 속 = 아직 꺼내지 않았어요 (도련 11-02 · 현실처럼) : 💻 📲 책상에서는 봉투에서 꺼낼 때까지 바구니 · 스티커 정리 · 오늘 쓸 스티커 · 스티커첩 어디에도 없어요 (js/basket.js)
            s = 스티커 종이 id (카드 it.s · 살 때 적어 둬요) · b = 📒 🤍 스티커첩 id (카드 it.b) · 📱 폰은 그대로 다 보여요 (나중에 폰 정리할 때 · 도련) */
-        /* 모든 상품 (도련 11-02) : g = ✏️ 문구 · 필기구 (문구함 · 펜꽂이 · js/skins.js cabOwn · js/pencase.js pkOwnIds) · u = 🪑 소품 · 🧱 🪵 (📦 소품함) · d = 📔 다이어리 (보관소 · js/dyyear.js dyyCells) */
+        /* 모든 상품 (도련 11-02) : g = ✏️ 문구 · 필기구 (문구함 · 펜꽂이 · js/skins.js cabOwn · js/pencase.js pkOwnIds) · u = 🪑 소품 · 🧱 🪵 (📦 소품함) · d = 📔 다이어리 (보관소 · js/skins.js dyOpen) */
         function deskBagHold() {
             if (UI.menu()) return null;
             const s = new Set(), b = new Set(), g = new Set(), u = new Set(), d = new Set();

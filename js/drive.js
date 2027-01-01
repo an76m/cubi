@@ -9,8 +9,7 @@
               - 🏷️ 스티커는 예외 (바구니 ↔ 스티커첩으로 옮겨 다녀서 목록 하나 · js/own.js)
               - 새 종류 = DIRS · GD_DIRS 에 한 줄 (🪑 소품 = js/deskdef.js DESK_KINDS) · 작은 기록은 비슷한 것끼리 한 파일 (설정 폴더 · 기록.json · 설정.json)
              ⭐ 저장 정리 (도련 11-20 · 1349~1353 · 03 저장지도 맨 위) : 목록은 모두 올리는 크기 55KB씩 목록1.json … (도련 11-21 · 나눠 담기 공통 chunkPlace · 바뀐 파일만 올려요) · 배치N.json = 책상 위 + 서랍 속 · 백업 파일 없음
-             말랑달콤 / 다이어리 / 🔐 목록1.json …   📔 📕 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from gift · basic · mine · 노트 = 바로 · 바인더 = 조립하면 · 도련 11-07 · js/dyown.js)
-                      / 다이어리 / 2026 분홍 1 / 2026-10-28.json · 표지.json · 검색.json · 다이어리.json   📔 날짜형 한 권 = 폴더 (노트 = 2026 분홍노트 1)
+             말랑달콤 / 다이어리 / 🔐 목록1.json …   📔 📕 쓸 수 있는 권 하나에 한 줄 (from gift · basic · mine · 노트 = 바로 · 바인더 = 조립하면 · 도련 11-07 · js/dyown.js)
                       / 다이어리 / 다이어리1_상품번호-… / 다이어리-… · 표지-… · 펼침면3-… · 검색-… · 상태-… · 커버_커버번호-…   📕 한 권 = 폴더 (dkBookName)
                       / 빈스티커첩 / 🔐 목록1.json … (📒 바인더 · 🤍 이형지북 두 칸) · 종류_상품번호-시각무작위.json   📥 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 책 (불러오면 그 종류 스티커첩.json 으로 · 빈 책은 돌아와요 · 💤 · 도련 11-08)
                       / 다이어리 / 🔐 바인더재료목록1.json … (표지 · 내지 두 칸)   🧩 바인더 재료 (받거나 만든 표지 · 내지 · 조립하면 빠져요 · 💤 쓸 때 읽어요 · 도련 11-08 폴더 둘을 합쳤어요)
@@ -102,8 +101,7 @@
         window.dnEnc = dnEnc; window.dnDec = dnDec;
         /* 📁 폴더 이름은 여기 한 곳에서만 (도련 10-26 · 새 폴더 = 한 줄 추가) · 스티커 종류 폴더는 js/own.js OWN_KIND */
         const DIRS = {
-            day: '날짜형바인더', dayNote: '날짜형노트', note: '페이지노트', binder: '페이지바인더',   // 📔 다이어리 종류 (도련 10-28 · 나중 날짜형노트)
-            desk: '소품', gd: '문구', diary: '다이어리',   /* 📔 📕 다이어리 = 폴더 하나 · 한 권 = 그 안의 폴더 하나 (날짜형 · 페이지형 모두 · 도련 11-07) */   /* 🪑 ✏️ 소품 · 문구 = 폴더 하나씩 (도련 11-07 · 종류가 섞여 있어요 · 종류는 파일 안 상품 id · 벽지 · 책상판도 소품) */
+            desk: '소품', gd: '문구', diary: '다이어리',   /* 📔 📕 다이어리 = 폴더 하나 · 한 권 = 그 안의 폴더 하나 (도련 11-07) */   /* 🪑 ✏️ 소품 · 문구 = 폴더 하나씩 (도련 11-07 · 종류가 섞여 있어요 · 종류는 파일 안 상품 id · 벽지 · 책상판도 소품) */
             pattern: '배경지', noteCover: '노트',   /* 📓 내가 만든 노트 한 권 설계도 (표지 + 내지 · 도련 11-07 이름 고침) */ emptyBook: '빈스티커첩',   /* 📥 받은 스티커바인더 · 이형지북 = 한 폴더 (종류 없이 · 도련 11-08 · 🧩 바인더 재료는 다이어리 / 바인더재료목록.json) */
             stkList: '스티커목록', design: '도안', doll: '인형돌', puppet: '인형극',   /* 📐 내 도안 = 내가 만든 스티커 원본 (쓰면 안 사라져요 · 한 장 더 찍기 · 도련 11-09 · js/own.js ownDesign*) */   /* 👧 꾸미기용 아바타 인형 = 인형돌 (책상 소품 인형 = 소품 종류 doll '인형' (js/deskdef.js) · 도련 11-04) */ settings: '설정'
         };
@@ -114,7 +112,7 @@
         const SKIN_DIRS = { wall: '벽지', top: '책상판' };            // 🧱 🪵 책상 꾸밈 (도련 11-05 · js/deskskin.js)
         const dirPath = n => [TOP_FOLDER_NAME, n];                   // 늘 말랑달콤 바로 아래 한 칸
         const DIARY_PATH = dirPath(DIRS.diary);                     // 📔 말랑달콤 / 다이어리 / 목록.json · <권 폴더> / … (도련 11-07)
-        const DK_KINDS = ['노트', '바인더'];                         // 📕 페이지형 : 말랑달콤 / 페이지노트 · 페이지바인더 / <권 id>-…json
+        const DK_KINDS = ['노트', '바인더'];                         // 📕 권의 종류 (다이어리.json kind)
         const SETTINGS_PATH = dirPath(DIRS.settings), SETTINGS_FILE_NAME = '설정';
         /* =====================================================================
            🧾 문제 기록 (도련 11-06 · 마테 목록이 사라졌을 때 원인을 알 수 없어서) : 파일을 지우거나 · 휴지통에 넣거나 · 폴더를 만들고 합치거나 · 되살릴 때마다 한 줄
@@ -157,29 +155,16 @@
         const CHUNK_WORST = 0.74;                // 하나도 안 줄어드는 글자 = 올리면 1.34배 (base64) → 글자 ÷ 올린 크기 = 0.74 · 비율을 모를 때 (어떤 글자든 안전)
         const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
         const FOLDER_MIME = 'application/vnd.google-apps.folder';
-        /* 📔 날짜 다이어리 = 한 권에 폴더 하나 (도련 10-28 · js/dyyear.js) : 권 id '2026mint2' = 해 · 바인더 색 · 그 해 그 색 몇 번째 (지워도 번호는 다시 안 써요)
-             diary_2026mint2_2026_10_28 → 말랑달콤 / 날짜형바인더 / 2026 녹색 2 / 2026-10-28.json · 검색 목록 = 그 폴더 / 검색.json */
-        /* 📔 날짜형 권 id '2026b-dyb-20261104090000-2' = 해 · 종류 글자(b 날짜형바인더 · n 날짜형노트) · 디자인 id · 번호 (도련 11-04 · js/dyyear.js) · 디자인이 늘어도 코드는 그대로 */
-        const DAY_KEY_RE = /^diary_(\d{4}[bn]-.+-\d+)_(?:(\d{4})_(\d{2})_(\d{2})|(cover(?:-my\w+)?))$/;   // 📕 그 권 표지 = diary_<권 id>_cover (도련 11-16 · ③ 가짜 날짜 없애기)
-        const DYB_RE = /^(\d{4})([bn])-(.+)-(\d+)$/;
-        function dyBookName(b) { const r = DYB_RE.exec(b || ''); return r ? `${r[1]} ${r[3]} ${r[4]}` : ''; }   // 폴더 이름 '2026 dyb-20261104090000 2' (해 · 디자인 id · 번호)
-        function dyBookOfName(n, note) {                                   // 폴더 이름 → 권 id (노트인지 = 디자인으로 · 도련 11-07 다이어리 폴더 하나)
-            const r = /^(\d{4}) (.+) (\d+)$/.exec(n || ''); if (!r) return '';
-            if (note == null) { const d = (typeof DY_DESIGNS !== 'undefined' ? DY_DESIGNS : []).find(x => x.id === r[2]); note = d ? d.ch === 'n' : /^dyn-/.test(r[2]); }   // 디자인을 아직 못 읽었으면 = id 앞머리 (dyn 날짜형노트 · 도련 11-15)
-            return `${r[1]}${note ? 'n' : 'b'}-${r[2]}-${r[3]}`;
-        }
-        const dyBookDir = b => DIARY_PATH.concat([dyBookName(b)]);         // 📔 다이어리 / 2026 분홍 1 (노트 = 2026 분홍노트 1 · 디자인 id 로 나뉘어요)
         /* 📕 한 권 폴더 이름 (도련 2027-01-01 파일명 규칙) : 권 id 'dk<시각무작위 29><다이어리 번호><상품번호>' → '다이어리1_pgn20261020221500-<시각무작위>' · 권 id 안에 다 들어 있어서 어디서나 같은 이름
            다이어리1 = 지금의 보통 펼침면 다이어리 · 새로운 다이어리 = 다음 번호 (번호표 = 03 저장지도 맨 위 · 몇 번째 권이 아니라 어떤 다이어리인지) */
         const dkNewId = (t, fn) => 'dk' + ((/^my(\d{17}[0-9a-z]{12})$/.exec(String((t && t.id) || '')) || [])[1] || fnTail()) + (fn || 1) + String((t && t.pid) || '').toLowerCase().replace(/[^0-9a-z]/g, '').replace(/^\d+/, '').slice(0, 40);
         const dkBookName = id => { const m = /^dk(\d{17}[0-9a-z]{12})(\d+)([a-z][0-9a-z]*)?$/.exec(id || ''); return m ? fnInfo(DIRS.diary + m[2], m[3]) + '-' + m[1] : String(id || ''); };
         const dkBookDir = id => DIARY_PATH.concat([dkBookName(id)]);
-        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(\d{4}[a-z]-.+-\d+|dk[0-9a-z]+)$/;   // 📔 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)   // 📕 유한 다이어리 : 장 · 다이어리.json (js/skins.js dk…)
-        const DK_INFO = '다이어리.json', dkInfoName = id => DK_INFO;   // 📕 권 정보 파일 : 그 권 폴더 / 다이어리.json (도련 11-07 · 날짜형과 같은 이름)
+        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(dk[0-9a-z]+)$/;   // 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)
+        const DK_INFO = '다이어리.json';                                  // 📕 권 정보 파일 : 그 권 폴더 / 다이어리.json
 
         /* 메모리 저장소: 화면이 쓰는 값은 여기(문자열)에 두고, 변경된 것만 드라이브에 올립니다.
-           - 날짜 데이터  : diary_2026b-분홍-1_2026_09_10  → 말랑달콤/날짜형바인더/2026 분홍 1/2026-09-10.json (다이어리 한 권 = 폴더 하나 · 다이어리끼리 기록을 나누지 않아요)
-           - 📕 유한 다이어리 : dkp_<권 id>_3 → 말랑달콤/다이어리/<그 권 폴더>/펼침면3-….json · dkb_<권 id> → 다이어리-….json
+           - 다이어리 : dkp_<권 id>_3 → 말랑달콤/다이어리/<그 권 폴더>/펼침면3-….json · dkb_<권 id> → 다이어리-….json
            - 설정 데이터  : diary_ui_font 등  → 말랑달콤/설정/설정.json  (놀이 기록은 말랑달콤/설정/기록.json) */
         const store = {
             _m: new Map(),
@@ -225,9 +210,7 @@
             folderIds: new Map(),        // 폴더 경로 → 폴더 id 캐시
             alive: new Map(),            // 폴더 id → 살아 있다고 본 시각 (도련 11-05 · 30초 안에 또 확인하지 않아요 · 요청 줄이기)
             folderBusy: new Map(), folderMiss: new Map(),   // folderMiss = 방금 없다고 본 폴더 (15초 · 처음 온 다꾸러 말랑달콤 폴더를 여러 번 묻지 않게 · 도련 11-06)
-            monthIndex: new Map(),       // 'all' → { folderId, files: Map(파일명 → 파일정보) } : 📔 권 폴더마다 ('all:<권 id>')
-            monthBusy: new Map(),
-            books: new Map(), bookBusy: new Map(),   // 📕 권 id → { folderId, files } (monthIndex 와 같은 모양)
+            books: new Map(), bookBusy: new Map(),   // 📕 권 id → { folderId, files: Map(파일명 → 파일정보) }
             get dirty() { return this.dirtyKeys.size > 0; }
         };
         let uploadTimer = null, dirtySince = 0;   // dirtySince : 아직 안 올린 첫 변경 시각 (UPLOAD_MAX_WAIT_MS)
@@ -249,7 +232,7 @@
             updateBadge();
         }
         /* ⏸ 모아 두었다가 한 번에 (도련 11-22 '요청 줄이기 · 🧩 바인더 조립은 여러 개 조립하고 나갈 때 저장') : driveHold(true) 동안
-             = 1분 올리기 안 해요 (바꾼 것은 이 기기에 보관 3초 그대로) · driveLater(fn) = 드라이브에 바로 쓰던 것(받은 목록 · 날짜형 권 폴더)을 미뤄요
+             = 1분 올리기 안 해요 (바꾼 것은 이 기기에 보관 3초 그대로) · driveLater(fn) = 드라이브에 바로 쓰던 것(받은 목록)을 미뤄요
              driveHold(false) = 미룬 것 하고 · 바로 올려요 · 앱을 내리거나 닫을 때도 미룬 것은 바로 해요 (saveOnScreenOff) */
         let holdN = 0; const holdQ = [];
         function holdRun() { holdQ.splice(0).forEach(f => { try { f(); } catch (e) { console.warn('⏸', e); } }); }
@@ -391,24 +374,13 @@
         /* 드라이브 검색 글 안의 ' \ 는 앞에 \ 를 붙여요 */
         const qName = n => String(n).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-        /* ---------- 폴더 / 파일 이름 규칙 ----------
-           말랑달콤 / 날짜형바인더 / 2026 분홍 1 / 2026-09-10.json   (하루에 파일 1개, 같은 날은 항상 덮어쓰기) */
-        const pad2 = n => String(n).padStart(2, '0');
-        const dayFileName = d => d.cover ? (d.ck ? `커버_${d.ck}.json` : '표지.json') : `펼침면${Math.round((Date.UTC(d.y, d.m - 1, d.d) - Date.UTC(d.y, 0, 1)) / 864e5) + 1}.json`;   // 📅 날짜형 = 그 해 며칠째 (1월 1일 = 펼침면1 · 도련 2027-01-01)   // d = parseDayKey · parseDayFile 결과 · 권 폴더 안 (dyBookDir) · 📕 표지 = 표지.json
-        function parseDayFile(n, b) {                                         // b = 권 id (해)
-             if (n === '표지.json') return { cover: true }; const c = /^커버_(my\w+)\.json$/.exec(n); if (c) return { cover: true, ck: c[1] }; const r = /^펼침면(\d+)\.json$/.exec(n), y = +String(b || '').slice(0, 4); if (!r || !y) return null; const t = new Date(Date.UTC(y, 0, +r[1])); return { y, m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
-        function dayKeyOf(y, m, d, b) { return `diary_${b}_${y}_${String(m).padStart(2, '0')}_${String(d).padStart(2, '0')}`; }   // b : 권 id
-        const dayCoverKey = (b, ck) => `diary_${b}_cover${ck ? '-' + ck : ''}`;   // ck = 씌운 🧥 커버 id (그 위에 붙인 것 = 커버-<id>.json · js/dycase.js)                         // 📕 날짜형 권 표지 (js/page.js getDateKey)
-        const dayKeyAt = (r, b) => r.cover ? dayCoverKey(b, r.ck) : dayKeyOf(r.y, r.m, r.d, b);   // parseDayFile 결과 → 키
-        const dayLabel = d => d.cover ? '표지' : `${d.m}월 ${d.d}일`;
-        function parseDayKey(k) { const r = DAY_KEY_RE.exec(k); return !r ? null : r[5] ? { b: r[1], cover: true, ck: r[5].slice(6) } : { b: r[1], y: +r[2], m: +r[3], d: +r[4] }; }
-        function isDayKey(k) { return DAY_KEY_RE.test(k); }
+        /* ---------- 키 ↔ 파일 ---------- */
         function parsePageKey(k) { const r = PAGE_KEY_RE.exec(k); return r ? { b: r[1], n: +r[2], ck: r[3] || '' } : null; }
         const isPageKey = k => PAGE_KEY_RE.test(k), isBookKey = k => BOOK_KEY_RE.test(k), isStateKey = k => STATE_KEY_RE.test(k);
         const STATE_FILE = '상태.json';
-        const isOwnFile = k => isDayKey(k) || isPageKey(k) || isBookKey(k) || isStateKey(k);    // 키 하나가 드라이브 파일 하나 (하루 · 장 · 다이어리.json)
-        function keyLabel(k) { if (isStateKey(k)) return '다이어리 상태'; const d = parseDayKey(k); if (d) return dayLabel(d); const p = parsePageKey(k); return p ? (p.n ? `${p.n}번째 펼침면` : '표지') : '다이어리'; }   // 📖 화면 글만 펼침면 (파일 이름 fileOfKey '-3페이지.json' 은 그대로 · 도련 11-24)
-        function isSettingKey(k) { return (k.startsWith('diary_') || VAULT_KEYS.includes(k)) && !isDayKey(k); }
+        const isOwnFile = k => isPageKey(k) || isBookKey(k) || isStateKey(k);    // 키 하나가 드라이브 파일 하나 (펼침면 · 다이어리.json · 상태.json)
+        function keyLabel(k) { if (isStateKey(k)) return '다이어리 상태'; const p = parsePageKey(k); return p ? (p.n ? `${p.n}번째 펼침면` : '표지') : '다이어리'; }   // 📖 화면 글만 펼침면 (파일 이름 fileOfKey '-3페이지.json' 은 그대로 · 도련 11-24)
+        function isSettingKey(k) { return k.startsWith('diary_') || VAULT_KEYS.includes(k); }
         /* 설정 키가 드라이브의 어느 파일로 가는지 : 'cafe' · 'split' · 'settings' */
         function keyFile(k) { if (CAFE_KEYS.includes(k)) return 'cafe'; for (const w of DESK_WHICH) if (DESK_FILE_KEYS[w].includes(k)) return w; return 'settings'; }
         /* 설정 파일 2개 : 어디에 · 무슨 이름으로 · drive 의 어느 칸에 기억 */
@@ -419,7 +391,7 @@
             dkown: { path: dirPath(DIRS.desk), name: '목록', prop: 'deskOwnFile', lazy: 1 },   // 🪑 백 = 소품 / 목록1.json · 목록2.json … (올리는 크기 55KB씩 · 도련 11-07 · 벽지 · 책상판도) // 🔐 가진 소품 전부 (보관함 포함 · 이게 '가진 것' · 도련 11-06) · 💤 앱을 켤 때 안 읽어요 = 책상은 배치.json 만으로 · 소품함 · 꾸미기 · 받기 · 버리기 때 (도련 11-07 · js/desk.js dkOwnReady)
             gdown: { path: dirPath(DIRS.gd), name: '목록', prop: 'gdOwnFile' },   // 🔐 가진 문구 전부 = 백 문구 / 목록1.json … (올리는 크기 55KB씩 · 앱을 켤 때 읽어요 = 필기구 · 문구의 집 · 도련 11-07)
             deskset: { path: DESK_PATH, name: '책상설정', prop: 'deskSetFile' },  // ⚙ 기능 연결 · 벽지 · 책상판 · 받은 공유 번호
-            dyown: { path: DIARY_PATH, name: '목록', prop: 'dyOwnFile' },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20 · 권 번호 · 규격 표 = 목록1)   // 🔐 백 = 다이어리 / 목록.json : 쓸 수 있는 권 하나에 한 줄 (날짜형 · 페이지형 · from · 도련 11-07 · 981 · 앱을 켤 때 읽어요 · js/dyown.js)
+            dyown: { path: DIARY_PATH, name: '목록', prop: 'dyOwnFile' },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20 · 권 번호 · 규격 표 = 목록1)   // 🔐 백 = 다이어리 / 목록.json : 쓸 수 있는 권 하나에 한 줄 (from · 도련 11-07 · 981 · 앱을 켤 때 읽어요 · js/dyown.js)
             bmown: { path: DIARY_PATH, name: '바인더재료목록', prop: 'bmOwnFile', lazy: 1 },   // 📚 바인더재료목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 🧩 🔐 다이어리 / 바인더재료목록.json : 가진 표지 · 내지 재료 (두 칸 · 💤 조립 · 만들기 · 받을 때 · 도련 11-08 폴더 둘을 합쳤어요)
             esown: { path: dirPath(DIRS.emptyBook), name: '목록', prop: 'esOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 📥 🔐 빈스티커첩 / 목록.json : 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 📒 바인더 · 🤍 이형지북 (두 칸 · 불러오면 그 종류 스티커첩.json 으로 · 💤 · 도련 11-08 · js/basket.js FR)
             bgown: { path: dirPath(DIRS.pattern), name: '목록', prop: 'bgOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)  // 🔐 가진 배경지 = 배경지 / 목록.json (도련 11-07 · 💤 앱을 켤 때 안 읽어요 · 🌈 배경지 창 · 샵 · 휴지통에서 쓸 때 keyFileLoad · 처음 온 다꾸러는 바뀔 때 처음 생겨요)
@@ -437,7 +409,7 @@
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / 목록N.json
             deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
-            dyown: ['diary_own', 'diary_book_n', 'diary_books', 'diary_dy_gone'],   /* diary_books = 페이지형 규격 → 권 (982 · 여러 권을 잇는 표라 목록에) */                                                              // 🔐 다이어리 / 목록.json : 권마다 한 줄 · 날짜형 권 번호 (펼친 권 'diary_year' 는 설정.json · js/dyown.js)
+            dyown: ['diary_own', 'diary_books'],   /* diary_books = 목록 줄 → 그 권 폴더 */                                                              // 🔐 다이어리 / 목록.json : 권마다 한 줄 (js/dyown.js)
             bmown: ['diary_cover_own', 'diary_refill_own', 'diary_case_own'],                                                   // 🧩 다이어리 / 바인더재료목록.json (표지 · 내지)
             esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / 목록.json (📒 바인더 · 🤍 이형지북)
             bgown: ['diary_bg_own', 'diary_bg_gone'],                                                                          // 🔐 배경지 / 목록.json (💤 lazy)
@@ -448,8 +420,8 @@
         const isDeskFile = w => DESK_WHICH.includes(w);
         /* 🚛 영구삭제 칸 (도련 11-11 · 상품은 버리면 쓰레기차 = 바로 영구 삭제 · 되살리기 없음) : 그 종류 목록 파일 안 🔐 { u: 상품 번호, at } · 영원히 남아요
            - '목록이 정답' : 두 기기 목록을 합칠 때 영구삭제 칸은 늘 양쪽을 모두 (지워지지 않아요) → 그 번호가 가진 목록에 남아 있으면 빼요 (영구삭제 > 사용 중) */
-        const GONE_OF = { dkown: { g: ['diary_dk_gone'], l: ['diary_desk_own', 'diary_skin_own'] }, gdown: { g: ['diary_gd_gone'], l: ['diary_gd_own'] }, dyown: { g: ['diary_dy_gone'], l: ['diary_own'] }, bgown: { g: ['diary_bg_gone'], l: ['diary_bg_own'] } };
-        const GONE_KEYS = ['diary_dk_gone', 'diary_gd_gone', 'diary_dy_gone', 'diary_bg_gone'];
+        const GONE_OF = { dkown: { g: ['diary_dk_gone'], l: ['diary_desk_own', 'diary_skin_own'] }, gdown: { g: ['diary_gd_gone'], l: ['diary_gd_own'] }, bgown: { g: ['diary_bg_gone'], l: ['diary_bg_own'] } };
+        const GONE_KEYS = ['diary_dk_gone', 'diary_gd_gone', 'diary_bg_gone'];
         const goneArr = v => { if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } } return Array.isArray(v) ? v.filter(x => x && typeof x.u === 'string') : []; };
         function goneUnion(k, theirs) {                                            // 이 기기가 고친 영구삭제 칸 + 다른 기기 것 = 모두
             if (!GONE_KEYS.includes(k)) return false;
@@ -592,7 +564,7 @@
         }
         const DESK_START = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && KEY_FILES[w].path === DESK_PATH);   // 🪑 설정 폴더 = 한 번에 찾아요 (배치 · 책상설정 · 내정보)
         const DESK_START2 = DESK_WHICH.filter(w => !KEY_FILES[w].lazy && !DESK_START.includes(w));   // 🚀 켤 때 읽는 백 목록 (✏️ 문구 · 📔 다이어리 · 설정 폴더 밖 · 동시에)          // 🚀 앱을 켤 때 읽는 것 (설정 폴더 · 💤 lazy 는 빼요 · 도련 11-07)
-        const CAFE_MOVED = ['diary_cover_tip', 'diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_desk_seat', 'diary_year', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
+        const CAFE_MOVED = ['diary_cover_tip', 'diary_draft_where', 'diary_draft_take', 'diary_new', 'diary_notice_seen', 'diary_type', 'diary_desk_seat', 'diary_gd_main'];   // 📒 자주 바뀌는 것 = 설정 → 기록 (도련 12-18 '자주 안 바뀌는 건 설정 · 자주 바뀌는 건 기록') : 📍 임시보관 알림 · ✨ NEW · 📢 본 공지 · 📒 지금 고른 다이어리 · 마지막 다꾸 권 · 지금 고른 날짜형 권 · 🗄️ 문구 서랍 기억
         const CAFE_KEYS = VAULT_KEYS.concat(['diary_cycle', 'diary_dday', 'diary_psy', 'diary_arcade_best'], CAFE_MOVED);   // 📒 기록.json 으로 가는 키
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32
@@ -654,12 +626,6 @@
         function handSet(v) { prefSet(HAND_KEY, HAND_LOCAL, v === 'left' ? 'left' : 'right'); handL = v === 'left'; handRender(); }
         function handLoad() { handL = null; handRender(); }
         function handRender() { const l = handLeft(); document.querySelectorAll('#handPick [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'left') === l)); }
-        function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate() + n); return d; }
-        function dayPathText(date) {                                       // 안내문용 : 맨 위 폴더 이름은 빼요 (도련 · 2026-10-13)
-            const dk = window.dkPath && dkPath(date); if (dk) return dk;     // 📕 유한 다이어리 장 (js/skins.js)
-            const k = parseDayKey(getDateKey(date)); if (!k) return '';
-            return `${dyBookDir(k.b).slice(1).join('/')}/${dayFileName(k)}`;
-        }
         function corruptError(what) { const er = new Error('corrupt'); er.type = 'corrupt'; er.what = what; return er; }
 
         /* ---------- 드라이브 기본 동작 ---------- */
@@ -801,7 +767,7 @@
                     if (empty < 2) throw new Error('folder not empty yet');           // 아직 남은 게 있으면 휴지통에 넣지 않아요 (다음에 열 때 다시 합쳐요)
                     diag('merge', { id, keep: keepId, moved: diagMoved, del: 1 });
                     await driveKill(id);                                        // 두 번 확인한 빈 폴더 = 담을 게 없어요
-                    drive.monthIndex.clear();                               // 옮겨진 일기가 다시 보이도록
+                    drive.books.clear();                                       // 옮겨진 일기가 다시 보이도록
                 } catch (e) { console.warn('같은 이름 폴더를 합치지 못했어요:', e); diag('mergeFail', { id, keep: keepId, err: String(e && e.message || e).slice(0, 60) }); }
                 finally { folderMerging.delete(id); }
             }
@@ -816,7 +782,7 @@
             return mineWrote(await res.json()).id;
         }
 
-        /* names = ['말랑달콤','설정'] / ['말랑달콤','날짜형바인더'] … (늘 말랑달콤 바로 아래 한 칸 · 도련 10-26)
+        /* names = ['말랑달콤','설정'] / ['말랑달콤','다이어리'] … (늘 말랑달콤 바로 아래 한 칸 · 도련 10-26)
            create=false : 있으면 찾기만 (읽을 때) / create=true : 없으면 만들기 (저장할 때) */
         async function getFolder(names, create) {
             const key = names.join('/');
@@ -849,9 +815,7 @@
             try { return await p; } finally { drive.folderBusy.delete(busyKey); }
         }
 
-        /* 📔 그 권 폴더의 파일 목록을 한 번만 가져와 기억 (한 권에 모든 날) → 날짜마다 목록 조회 없이 바로 읽음
-           - 예전 이름(getMonthIndex)은 그대로 · 어느 달을 물어도 같은 목록 (파일 이름에 날짜가 다 들어 있어요)
-           - 이름으로 걸러 찾지 않고 폴더를 통째로 읽어요 (이름 검색은 빠뜨릴 수 있어서 · 빠뜨리면 같은 날 파일을 또 만들어요) */
+        /* 📔 그 권 폴더의 파일 목록 (한 번만 가져와 기억 · getBookIndex) · 이름으로 걸러 찾지 않고 폴더를 통째로 읽어요 (이름 검색은 빠뜨릴 수 있어서) */
         function dayIdxOf(folderId, files) {
             const e = { folderId, files: new Map(), dups: new Map() };
             files.forEach(f => {                                                         // 같은 이름이 여러 개면 가장 오래된 것을 쓰고, 나머지는 dups 에 (dayDupFix 가 하나로 정리)
@@ -860,31 +824,9 @@
             });
             return e;
         }
-        async function getMonthIndex(y, m, create, b) {                    // b : 📔 권 id (없으면 지금 펼친 권) · 그 권 폴더의 모든 날
-            b = b || (window.dyyBookId ? dyyBookId() : ''); if (!b) return null;
-            const key = 'all:' + b;
-            let entry = drive.monthIndex.get(key);
-            if (entry) return entry;
-            if (drive.monthBusy.has(key)) {
-                entry = await drive.monthBusy.get(key);
-                if (entry || !create) return entry;
-            }
-            const p = (async () => {
-                const folderId = await getFolder(dyBookDir(b), create);
-                if (!folderId) return null;
-                const files = await driveList(`'${folderId}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,modifiedTime,size');
-                const e = dayIdxOf(folderId, files);
-                drive.monthIndex.set(key, e);
-                return e;
-            })();
-            drive.monthBusy.set(key, p);
-            try { return await p; } finally { drive.monthBusy.delete(key); }
-        }
-
         function resetDriveCaches() {
             if (drive.madeDirs) drive.madeDirs.clear();
             drive.folderIds.clear(); drive.folderBusy.clear(); drive.folderMiss.clear(); drive.alive.clear();
-            drive.monthIndex.clear(); drive.monthBusy.clear();
             drive.books.clear(); drive.bookBusy.clear();
             Object.values(KEY_FILES).forEach(F => { drive[F.prop] = null; });   // 설정 폴더 파일 모두 (도련 11-06 · 새 파일이 늘어도)
         }
@@ -1069,18 +1011,15 @@
         }
         const keyFileSeal = async (which, body) => isDeskFile(which) ? ownLock(JSON.parse(body), COLL.who) : body;
 
-        /* 키 → 그 파일이 든 폴더 목록 · 파일 이름 (하루 : 날짜형바인더 / 그 권 · 📕 장 · 다이어리.json : 페이지노트 · 페이지바인더 안 그 권 것만) */
+        /* 키 → 그 파일이 든 권 폴더의 목록 · 파일 이름 */
         function idxOfKey(key, create) {
-            const d = parseDayKey(key); if (d) return getMonthIndex(d.y, d.m, create, d.b);
-            const st = STATE_KEY_RE.exec(key); if (st) return /^dk/.test(st[1]) ? getBookIndex(st[1], create) : getMonthIndex(0, 0, create, st[1]);   // 그 권 폴더
-            const p = parsePageKey(key), b = BOOK_KEY_RE.exec(key);
-            return p || b ? getBookIndex(p ? p.b : b[1], create) : Promise.resolve(null);
+            const b = bookOfKey(key); return b ? getBookIndex(b, create) : Promise.resolve(null);
         }
+        const bookOfKey = key => (parsePageKey(key) || {}).b || (STATE_KEY_RE.exec(key) || BOOK_KEY_RE.exec(key) || [])[1] || '';   // 어느 권 것인지
         function fileOfKey(key) {
-            const d = parseDayKey(key); if (d) return dayFileName(d);
             const p = parsePageKey(key); if (p) return `${p.n ? '펼침면' + p.n : p.ck ? '커버_' + p.ck : '표지'}.json`;   // 0장 = 📕 표지 (그 권 폴더 안)
             if (isStateKey(key)) return STATE_FILE;
-            const b = BOOK_KEY_RE.exec(key); return b ? dkInfoName(b[1]) : '';
+            return isBookKey(key) ? DK_INFO : '';
         }
         async function fetchKey(key, meta) {
             const idx = await idxOfKey(key, false), name = fileOfKey(key);
@@ -1092,9 +1031,7 @@
             return obj ? JSON.stringify(obj) : null;
         }
 
-        /* 📕 페이지형 한 권 = 페이지노트 · 페이지바인더 폴더 안 '<권 id>-' 로 시작하는 파일들 (도련 10-26 · 권 폴더 없음)
-           - 종류(노트 · 바인더)는 다이어리.json 정보로 · 모르면 두 폴더 모두 봐요
-           - create=true 면 없을 때 <권 id>-다이어리.json 을 만들어요 (첫 장을 저장할 때) */
+        /* 📕 한 권 = 다이어리 / <그 권 폴더> / 펼침면N · 표지 · 다이어리 · 상태 · create = 없을 때 폴더와 다이어리.json 을 만들어요 (첫 장을 저장할 때) */
         function dkIdxOf(folderId, kind, files, id) {
             const e = dayIdxOf(folderId, files);
             e.name = id; e.kind = kind;
@@ -1114,8 +1051,8 @@
                 if (has) { const files = await driveList(`'${has}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,modifiedTime,size'); return dkIdxOf(has, kind, files, id); }
                 if (!create) return null;
                 const dir = await getFolder(dkBookDir(id), true);
-                const saved = await driveUpsert(dir, dkInfoName(id), null, JSON.stringify(info));
-                return dkIdxOf(dir, kind, [{ id: saved.id, name: dkInfoName(id), modifiedTime: saved.modifiedTime }], id);
+                const saved = await driveUpsert(dir, DK_INFO, null, JSON.stringify(info));
+                return dkIdxOf(dir, kind, [{ id: saved.id, name: DK_INFO, modifiedTime: saved.modifiedTime }], id);
             })();
             drive.bookBusy.set(id, p);
             try { return await p; } finally { drive.bookBusy.delete(id); }
@@ -1199,10 +1136,10 @@
             if (!drive.ready || drive.guest) return Promise.resolve([]);
             return Promise.all(dates.map(ensureDayLoaded));
         }
-        /* 다이어리를 처음 열 때: 오늘 + 어제 + 내일 (3개) */
-        function prefetchInitial() { const st = d => window.dyStep ? dyStep(currentDate, d) : addDays(currentDate, d); return prefetchDays([currentDate, st(-1), st(1)].filter(Boolean)); }
-        /* 페이지를 한 장 넘긴 뒤: 넘긴 방향의 다음 하루치만 (1개) */
-        function prefetchAfterTurn(dir) { const d = window.dyStep ? dyStep(currentDate, dir) : addDays(currentDate, dir); return prefetchDays(d ? [d] : []); }
+        /* 다이어리를 처음 열 때: 지금 펼침면 + 앞 + 뒤 (3개) */
+        function prefetchInitial() { const st = d => dyStep(currentDate, d); return prefetchDays([currentDate, st(-1), st(1)].filter(Boolean)); }
+        /* 페이지를 한 장 넘긴 뒤: 넘긴 방향의 다음 펼침면만 (1개) */
+        function prefetchAfterTurn(dir) { const d = dyStep(currentDate, dir); return prefetchDays(d ? [d] : []); }
 
         async function loadFromDrive() {
             if (window.PROD_LIST && !await PROD_LIST) throw bootStop('상품 서버');   // 🚪 처음 기기인데 목록을 끝내 못 받았어요
@@ -1236,7 +1173,6 @@
             lastRemoteCheck = Date.now();
             applyLoadedData();
             updateBadge();
-            prefetchInitial();                             // 기다리지 않고 백그라운드로 3일치 미리 읽기
         }
 
         /* ---------- 쓰기 : 하루 1파일 덮어쓰기 ---------- */
@@ -1389,8 +1325,6 @@
 
         /* 일기 하루 올리기 (📱 한 기기 기준 · 바로 덮어쓰기 · 도련 11-17) */
         async function writeDay(key) {
-            const dk0 = parseDayKey(key);
-            if (dk0 && dk0.b && window.dyyDead && dyyDead(dk0.b)) { drive.dirtyKeys.delete(key); if (window.dyyDeadSay) dyyDeadSay(dk0.b); return; }   // 🚛 🗑 버린 다이어리에는 저장하지 않아요 (폴더를 다시 만들지 않게 · 목록이 정답 · 도련 11-11)
             const val = store.getItem(key);
             const name = fileOfKey(key), lab = keyLabel(key);
             const idx = await idxOfKey(key, val !== null);                          // 올릴 때만 폴더 (📕 권 정보 파일) 를 만들어요
@@ -1509,32 +1443,15 @@
             return uploadChain;
         }
 
-        /* ---------- 전체 목록 (백업 / 용량 확인용) ---------- */
-        async function driveEnumerateAll(only) {                           // 📔 권 폴더마다 (only = 그 권만 · 🗂 꾸민 페이지만 보기)
-            const out = new Map();
-            for (const path of [DIARY_PATH]) {                                 // 📔 다이어리 폴더 하나 (날짜형 권 폴더만 · 페이지형 dk… 는 이름이 달라서 빠져요)
-                const rootId = await getFolder(path, false); if (!rootId) continue;
-                for (const dir of await driveList(`'${rootId}' in parents and mimeType='${FOLDER_MIME}' and trashed=false`, 'id,name')) {
-                    const b = dyBookOfName(dir.name); if (!b || (only && b !== only)) continue;
-                    (await driveList(`'${dir.id}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,size')).forEach(f => {
-                        const r = parseDayFile(f.name, b); if (!r) return;
-                        const key = dayKeyAt(r, b);
-                        if (!out.has(key)) out.set(key, { key, id: f.id, size: +f.size || 0 });
-                    });
-                }
-            }
-            return Array.from(out.values());
-        }
-
-        /* 아직 읽지 않은 모든 날짜를 메모리로 읽기 (전체 백업용). 읽지 못한 파일 수를 돌려줌 */
-
+        /* 꾸민 펼침면 파일 모두 (⚙ 설정의 용량 · 요청 1번) */
+        const pageFilesAll = () => driveList(`name contains '펼침면' and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,size');
         async function postLoginTasks() {
             await recoverPendingBackup();
             if (window.dzSetPush) setTimeout(() => dzSetPush(), 9000);   // ⚙ 지난번에 못 올린 도안앱 설정 (바뀐 게 없으면 요청 0)
             if (window.dwSync) setTimeout(() => dwSync(), 3000);              // 📍 이 기기 임시보관 = 설정 칸과 맞추기 (다를 때만 · js/tempsave.js)
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
-            if (window.dfFix) dfFix();                                       // 🗂 꾸민 페이지만 보기 : 꾸민 날 목록 (js/skins.js)
+            if (window.dkFix) dkFix();                                       // 📕 마지막으로 꾸민 펼침면으로 (js/skins.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
             if (window.noticeLogin) noticeLogin();                           // 📢 새 공지가 있을 때만 (js/service.js)
             if (drive.newbie && window.welcomeSoon) welcomeSoon();           // 👋 처음 온 사람 도움말 = 바로 (js/welcome.js)
@@ -1599,7 +1516,7 @@
             handLoad();                                                      // ✋ 쓰는 손
             deskSync(); if (window.deskModeRender) deskModeRender();         // 🪑 책상 · 📖 다이어리 바탕 = 불러온 설정으로
             if (typeof dyLoad === 'function') dyLoad();                     // 📒 고른 다이어리 (js/skins.js)
-            if (typeof dyySync === 'function') dyySync();                   // 📔 처음 온 다꾸러 = 그 해 기본 다이어리 선물 (js/dyyear.js)
+            if (typeof dyFirst === 'function') dyFirst();                   // 🎁 처음 온 다꾸러의 다이어리 (js/dyfirst.js)
             if (typeof bgoSync === 'function') bgoSync();                   // 🌈 처음 온 다꾸러 = 상품공방 '처음받기' 배경지 · 목록이 없으면 되살리기 (js/bgown.js)
             if (typeof dsSync === 'function') dsSync();                     // 🧱 🪵 기본 벽지 · 기본 책상 (js/deskskin.js)
             if (typeof nwRefresh === 'function') nwRefresh();               // ✨ NEW 표시 (☁ diary_new · js/arrival.js)
@@ -1791,51 +1708,13 @@
 
         async function driveLogin() {
             if (drive.local && window.dvLogin) return dvLogin();                   // 🏠 이 브라우저로 쓰다가 구글로 (js/devsave.js)
-            const guestDays = drive.guest ? guestSnapshot() : null;               // 👤 게스트로 쓴 일기 (로그인하면 메모리가 드라이브 것으로 바뀌어서 먼저 챙겨요)
             if (!drive.client && !driveClientMake() && await waitForGoogle(10000)) driveClientMake();   // 이 브라우저로 열었으면 구글 준비가 아직이에요
             showGate('wait', '☁ 구글 로그인 중이에요…<br>잠시만 기다려 주세요');      // 계정을 고른 뒤에도 보이는 글이라 '고르세요' 대신 (도련 10-21)
             let tok = false;
             try { await requestToken('select_account'); tok = true; showGate('wait', '☁ 다이어리를 불러오는 중이에요…<br>잠시만 기다려 주세요'); await loadFromDrive(); hideGate(); await postLoginTasks(); }
-            catch (e) { if (tok && !(e && e.type === 'corrupt')) { if (!(e && e.type === 'stop')) bootStop('구글 드라이브'); } else showGate('login', driveErrorText(e)); if (guestDays) guestHold = guestDays; return; }
+            catch (e) { if (tok && !(e && e.type === 'corrupt')) { if (!(e && e.type === 'stop')) bootStop('구글 드라이브'); } else showGate('login', driveErrorText(e)); return; }
             if (window.dvAfterLogin) dvAfterLogin();                              // 🏠 로그인 없이 쓰던 기기도 이제 드라이브로 열려요
-            if (guestDays || guestHold) guestCarry(Object.assign({}, guestHold || {}, guestDays || {}));
         }
-        /* 👤 게스트 일기 → 내 드라이브로 옮기기 (물어본 뒤 · 드라이브에도 있는 날은 "어느 쪽?") */
-        let guestHold = null;                                                       // 로그인이 실패했을 때 다음 로그인까지 들고 있어요
-        function guestSnapshot() {
-            try { if (isCoverOpen && !turn) saveData(false); } catch (e) {}
-            const o = {};
-            store.keys().forEach(k => { if (isDayKey(k)) o[k] = store.getItem(k); });
-            return Object.keys(o).length ? o : null;
-        }
-        async function guestCarry(days) {
-            guestHold = null;
-            const keys = Object.keys(days).filter(k => days[k] !== null).sort();
-            if (!keys.length) return;
-            if (!(await showMsg(`👤 게스트로 쓴 일기 <b>${keys.length}일치</b>가 있어요.<br>내 구글 드라이브에 옮길까요?<br><span style="font-size:12px;color:#777;">옮기지 않으면 게스트 일기는 사라져요.</span>`, true))) return;
-            let moved = 0, left = keys.slice();
-            for (let round = 0; left.length && round < 3; round++) {
-                const next = [];
-                for (const k of left) {
-                    const dk = parseDayKey(k);
-                    await ensureKeyLoaded(k);
-                    if (!drive.loadedDays.has(k)) { next.push(k); continue; }         // 드라이브 것을 못 읽으면 덮지 않고 다시 시도
-                    const cur = store.getItem(k), mine = days[k];
-                    if (cur === mine) continue;
-                    if (cur !== null && !(await showAsk(`📅 <b>${dayLabel(dk)}</b>은 드라이브에도 일기가 있어요.<br>어느 쪽을 남길까요?<br><span style="font-size:12px;color:#777;">고르지 않은 쪽은 사라져요.</span>`, '👤 게스트로 쓴 것', '☁ 드라이브 것'))) continue;
-                    store.setItem(k, mine); moved++;
-                }
-                left = next;
-                if (left.length && round === 2) {
-                    if (await showMsg(`⚠ ${left.length}일치는 드라이브를 읽지 못해서 아직 못 옮겼어요.<br>다시 시도할까요?<br><span style="font-size:12px;color:#777;">취소하면 그 날짜의 게스트 일기는 사라져요.</span>`, true)) round = -1;
-                } else if (left.length) await waitMs(1500);
-            }
-            if (!moved) return;
-            applyLoadedData();
-            const ok = await flushUpload({ force: true });
-            showMsg(ok ? `☁ 게스트 일기 ${moved}일치를 내 드라이브에 옮겼어요!` : `☁ 게스트 일기 ${moved}일치를 옮기는 중이에요.<br><span style="font-size:12px;color:#777;">저장이 잠깐 실패해서 자동으로 다시 시도해요.</span>`);
-        }
-
         function enterGuestMode() {
             drive.guest = true; drive.ready = false;
             if (typeof collGuestStart === 'function') collGuestStart();    // 게스트 모음은 이 기기에 (js/coll.js)
@@ -2303,7 +2182,7 @@
                     if (f && /^실물/.test(f.name)) continue;   // 📦 js/mine.js mineHint
                     const w = keyWhich(c.fileId, f); if (w) { reKeys.set(w, gone ? null : f); continue; }
                     const par = f && (f.parents || [])[0];
-                    const idx = [...drive.monthIndex.values(), ...drive.books.values()].find(e => e && ((par && e.folderId === par) || [...e.files.values()].some(x => x.id === c.fileId)));
+                    const idx = [...drive.books.values()].find(e => e && ((par && e.folderId === par) || [...e.files.values()].some(x => x.id === c.fileId)));
                     if (idx) {                                                   // 📔 일기 장 · 다이어리.json · 상태.json
                         const nm = f ? f.name : ([...idx.files.entries()].find(([, x]) => x.id === c.fileId) || [])[0];
                         if (nm) { if (gone) idx.files.delete(nm); else idx.files.set(nm, { id: c.fileId, name: nm, modifiedTime: f.modifiedTime, size: f.size }); }
@@ -2311,13 +2190,11 @@
                         continue;
                     }
                     const pf = par && ch.find(x => x.fileId === par && x.file), pn = pf && pf.file.name;   // 새 권 폴더 이름 (같은 changes 안)
-                    const bdir = k => { const pg = parsePageKey(k), d = !pg && parseDayKey(k); return pg ? dkBookDir(pg.b) : d ? dyBookDir(d.b) : null; };
+                    const bdir = k => { const b = bookOfKey(k); return b ? dkBookDir(b) : null; };
                     const lk = f && !gone && pn && [...drive.loadedDays].filter(k => fileOfKey(k) === f.name && (bdir(k) || []).slice(-1)[0] === pn);
                     if (lk && lk.length) {                                       // 📔 이 기기가 '아직 없음'으로 본 장을 다른 기기가 처음 만들었어요 (새 권 폴더) → 그 폴더만 알려 주고 다시
                         lk.forEach(k => {
-                            const pg = parsePageKey(k), d = !pg && parseDayKey(k);
-                            if (pg) { drive.folderIds.set(dkBookDir(pg.b).join('/'), par); drive.books.delete(pg.b); }
-                            else if (d) { drive.folderIds.set(dyBookDir(d.b).join('/'), par); drive.monthIndex.delete('all:' + d.b); }
+                            const b = bookOfKey(k); drive.folderIds.set(dkBookDir(b).join('/'), par); drive.books.delete(b);
                             reDays.add(k);
                         });
                         continue;

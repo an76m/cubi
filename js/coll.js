@@ -444,7 +444,7 @@
         window.collAll = collAll; window.collEnt = collEnt; window.collThumb = collThumb; window.collNewId = collNewId;
         window.collLogin = collLogin; window.collWhoami = collWhoami; window.collGuestStart = collGuestStart; window.collCheck = collCheck;
 
-        /* 🗂 상품 하나 = 파일 하나 (도련 11-05 · 목록에만 적던 것도 모두 : ✏️ 필기구 · 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 날짜형 다이어리)
+        /* 🗂 상품 하나 = 파일 하나 (도련 11-05 · 목록에만 적던 것도 모두 : ✏️ 필기구 · 🧱 벽지 · 🪵 책상판 · 🌈 배경지)
              말랑달콤 / <종류 폴더> / 종류_상품번호-시각무작위.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/own.js ownLock)
              ofAdd = 만들기 (로그인 때만 · 게스트는 이 기기 목록만) → 파일 id (목록 칸의 c) · ofDel = 지우기 (바로 영구 삭제)
              ofScan = 목록이 없어졌을 때 되살리기 (열리는 내 파일만 · 같은 u 는 새것 하나) · 드라이브를 못 읽으면 에러 (선물을 또 주지 않게) */

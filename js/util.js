@@ -201,7 +201,7 @@ const loadImgP = src => new Promise((ok, no) => { const i = new Image(); i.onloa
 const loadImgOk = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });   // 🖼 그림 불러오기 (실패 = null · 도련 12-02 공통으로 모음)
 function snapShow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }   // ⚡ 움직임 없이 바로 보이기 · 숨기기 (기계 창 공통 · 12-02)
 function snapHide(w) { w.style.transition = 'none'; w.classList.add('hide'); void w.offsetWidth; w.style.transition = ''; }
-/* 🔘 스트랩 (끈 똑딱이 · 📔 겉표지 js/dyyear.js · 📚 책 엔진 js/book.js 가 같이 · 도련 12-02 공통으로 모음) : 이 기기 malang_strap { key: 0 = 풀림 } · 처음 = 잠김 */
+/* 🔘 스트랩 (끈 똑딱이 · 📔 겉표지 js/dystrap.js · 📚 책 엔진 js/book.js 가 같이 · 도련 12-02 공통으로 모음) : 이 기기 malang_strap { key: 0 = 풀림 } · 처음 = 잠김 */
 const STRAP_LS = 'malang_strap';
 const strapIsOpen = key => { const m = lsGet(STRAP_LS, {}); return !!m && typeof m === 'object' && m[key] === 0; };
 function strapPut(key, open) { const m0 = lsGet(STRAP_LS, {}), m = m0 && typeof m0 === 'object' ? m0 : {}; if (open) m[key] = 0; else delete m[key]; lsSet(STRAP_LS, m); }

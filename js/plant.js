@@ -50,16 +50,7 @@
 
         /* ---------- 오늘 일기를 썼나요? ---------- */
         async function plWroteToday() {
-            const today = new Date();
-            try {
-                if (isCoverOpen && typeof currentDate !== 'undefined' && !isSpot(currentDate) && plDay(currentDate) === plDay(today)) {
-                    const c = pq('canvasArea');
-                    if (c && c.children.length) return true;
-                }
-                if (typeof ensureDayLoaded === 'function' && typeof drive !== 'undefined' && drive.ready) await ensureDayLoaded(today);
-                if (typeof readDayData === 'function') return readDayData(today).length > 0;
-            } catch (e) {}
-            return false;
+            try { const o = dkNow(), d = ymd(); return !!o && Object.values(o.days).includes(d); } catch (e) { return false; }   // 오늘 처음 꾸민 펼침면이 있어요 (js/skins.js dkNow)
         }
 
         /* ---------- 그림 (SVG) ---------- */
@@ -234,7 +225,7 @@
 
         function plGoWrite() {
             closePlant();
-            if (typeof goToToday === 'function') goToToday();
+            if (isCoverOpen || (window.dyNone && dyNone())) return; openCoverAnimated();
         }
 
         function openPlant() {

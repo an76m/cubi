@@ -1,11 +1,11 @@
 /* 말랑달콤 다이어리 - js/dycase.js
-   🧥 다이어리커버 (도련 12-31 · 시안154 '커버를 씌우고 열면 스트랩') · 두 가지 : ① 🗂️ 바인더 커버 = 날짜형커버 · 페이지커버 상품의 제 모습 (링 달린 커버 · 도련 12-31 '바인더는 커버') ② 🧥 노트투명커버 = 노트에 씌우는 투명 비닐 한 겹 (따로 파는 상품 · 규격만 · 표지.svg 하나 · 도련 12-31) : 노트 모습은 그대로 두고 그 위에 비닐만 얹어요 (.ck-vn)
+   🧥 다이어리커버 (도련 12-31 · 시안154 '커버를 씌우고 열면 스트랩') · 두 가지 : ① 🗂️ 바인더 커버 = 바인더커버 상품의 제 모습 (링 달린 커버 · 도련 12-31 '바인더는 커버') ② 🧥 노트투명커버 = 노트에 씌우는 투명 비닐 한 겹 (따로 파는 상품 · 규격만 · 표지.svg 하나 · 도련 12-31) : 노트 모습은 그대로 두고 그 위에 비닐만 얹어요 (.ck-vn)
      · 씌우기 전에 붙인 스티커 (표지.json) = 비닐 안쪽 (#cvIn · 보기만) · 씌운 뒤 붙인 것 (커버-<id>.json) = 비닐 위 · 벗기면 = 비닐 위 것은 커버를 따라가고 안쪽 것은 노트에 그대로
    - 상품 그림 = 표지 (덮인 앞모습) · 안 (펼쳤을 때 안쪽 한 쪽 · 왼쪽은 뒤집어 써요) · 끈 (앞 · 따로 · 끌어서 풀고 잠가요) · 끈뒤 (넘어갔을 때 보이는 안쪽) · 속성 = 이름 · 규격 · mm · 색 [겉, 선]
    - 저장 = 다이어리 목록의 그 권 줄에 ck { id, pid, from } 만 (그림 · 색은 안 적어요) · 벗은 커버 = 다이어리 / 바인더재료목록.json 'diary_case_own' (💤 쓸 때 읽어요 · js/dyown.js dym)
-   - 커버 위 스티커 = 그 권 폴더 / 커버-<커버 id>.json (붙였을 때만 생겨요) · 원래 표지에 붙인 것 = 표지.json 그대로 → 벗기면 다시 보여요 (js/drive.js dayCoverKey · js/skins.js dkKey)
-   - 그리기 = 있던 자리에 그림만 바꿔 깔아요 : 겉표지 · 펼친 둘레 (js/dyyear.js dyyColorPaint) · 끈 (dyStrapPaint) · 책상 위 권 (js/deskvol.js dkvMake) · 모습 css = css/dycase.css */
-        const CK_LIST = [], CK_BND = new Map();                                  // CK_BND = 🗂️ 바인더 커버 (날짜형커버 · 페이지커버 상품 id → 같은 모양) · 도련 12-31 '바인더는 커버라는 말이 맞아 · 다이어리커버가 날짜형커버, 페이지커버에 가 있어야해'
+   - 커버 위 스티커 = 그 권 폴더 / 커버-<커버 id>.json (붙였을 때만 생겨요) · 원래 표지에 붙인 것 = 표지.json 그대로 → 벗기면 다시 보여요 (js/skins.js dkKey)
+   - 그리기 = 있던 자리에 그림만 바꿔 깔아요 : 겉표지 · 펼친 둘레 (js/dycolor.js dyColorPaint) · 끈 (dyStrapPaint) · 책상 위 권 (js/deskvol.js dkvMake) · 모습 css = css/dycase.css */
+        const CK_LIST = [], CK_BND = new Map();                                  // CK_BND = 🗂️ 바인더 커버 (바인더커버 상품 id → 같은 모양)
         const ckMake = x => {
             const P = x.P || {}, u = x.u || {}, wh = x.wh || {}, c = Array.isArray(P.색) ? P.색 : [];
             const vn = !u.끈; if (!u.표지 || (!vn && (!u.안 || !u.끈뒤)) || !String(P.규격 || '') || !String(P.mm || '') || c.length < 2) return null;
@@ -24,14 +24,14 @@
         const ckLine = id => { const l = id && typeof dyoGet === 'function' ? dyoGet(id) : null; return l && l.ck && typeof l.ck === 'object' && /^my\w+$/.test(l.ck.id || '') && ckDef(l.ck.pid) ? l.ck : null; };
         const ckBnd = pid => CK_BND.get(pid) || null;                              // 🗂️ 바인더 커버 디자인 (상품 id)
         function ckOwn(id) {                                                       // 그 권이 바인더면 = 제 커버
-            const b = !id || !CK_BND.size ? null : (typeof dyyOf === 'function' && dyyOf(id)) || (window.dmkAll ? dmkAll().find(d => d.id === id) : null); return b ? ckBnd(b.pid || b.c) : null;
+            const b = !id || !CK_BND.size || !window.dmkAll ? null : dmkAll().find(d => d.id === id); return b ? ckBnd(b.pid) : null;
         }
         const ckOf = id => ckOwn(id);                                             // 그 권 겉모습을 통째로 바꾸는 것 = 바인더 제 커버
         const ckClear = id => { const k = ckLine(id), K = k && ckDef(k.pid); return K && K.vn ? K : null; };   // 🧥 씌운 투명커버 (노트 모습 위에 얹어요)
         const ckCur = () => typeof dkyCur === 'function' ? dkyCur() : '';
         let ckRaw = false; const ckKeyOf = id => { const k = ckRaw ? null : ckLine(id); return k ? k.id : ''; };        // 커버 위 스티커 파일 이름에 (없으면 원래 표지)
         const ckVars = K => `--ck-c:${K.c};--ck-o:${K.o};--ck-st:${K.st};--ck-sb:${K.sb};--ck-sw:${K.sw.toFixed(2)};--ck-sr:${K.sr.toFixed(4)}`;
-        function ckPaint() {                                                       // 펼친 권 (js/dyyear.js dyyColorPaint 끝)
+        function ckPaint() {                                                       // 펼친 권 (js/dycolor.js dyColorPaint 끝)
             const K = ckOf(ckCur()), r = document.documentElement; r.classList.toggle('dy-ck', !!K); r.classList.toggle('dy-vn', !!ckClear(ckCur())); { const e = document.getElementById('cvDecoT'); if (e) e.textContent = typeof dyLook === 'function' && (dyNow() || {}).b === 'ring' ? '커버 꾸미기' : ckClear(ckCur()) ? '투명커버 꾸미기' : '표지 꾸미기'; } if (!K) return;
             r.style.setProperty('--dy-face', K.css); r.style.setProperty('--dy-face1', K.in);
             [['--ck-c', K.c], ['--ck-o', K.o], ['--ck-st', K.st], ['--ck-sb', K.sb], ['--ck-sw', K.sw.toFixed(2)], ['--ck-sr', K.sr.toFixed(4)]].forEach(([k, v]) => r.style.setProperty(k, v));
@@ -65,7 +65,7 @@
             if (k) line.ck = { id: k.id, pid: k.pid, from: k.from || 'basic' }; else delete line.ck;
             if (was0 && was0 !== id) { const o = dyoGet(was0); if (o) { const q = Object.assign({}, o); delete q.ck; dyoPut(q); } }
             dyoPut(line);
-            if (on) { dyyPaint(); if (up) loadData(); refreshLayout(); }
+            if (on) { dyPaint(); if (up) loadData(); refreshLayout(); }
             if (!k && window.krFree) krFree(id); if (was0 && was0 !== id && window.krFree) krFree(was0);   // 🔑 커버를 벗기면 키링도 떨어져요
             if (window.dkDeskBooks) dkDeskBooks();
             return true;
@@ -80,7 +80,7 @@
             vol.style.left = vol.style.top = '0px'; vol.style.transform = `scale(${z.toFixed(3)})`; vol.style.transformOrigin = '0 0'; vol.removeAttribute('role'); vol.removeAttribute('title');
             el.className = 'ck-vol'; el.style.cssText = `width:${Math.round(w * z)}px;height:96px`; el.appendChild(vol); return el;
         }
-        const ckNote = b => !!b && (b.t === 'pg' ? b.k === '노트' : b.t === 'dy' && b.ch === 'n');   // 📓 씌우는 커버 = 노트에만 (바인더는 그 자체가 커버 · 도련 12-31)
+        const ckNote = b => !!b && b.t === 'pg' && b.k === '노트';   // 📓 씌우는 커버 = 노트에만 (바인더는 그 자체가 커버 · 도련 12-31)
         async function ckOpen() {
             try { if (!await dymReady()) throw 0; } catch (e) { showMsg('⚠ 커버 목록을 못 읽었어요.<br>잠시 뒤 다시 해 주세요'); return; }
             const body = document.createElement('div'); body.className = 'ck-room'; let sel = '';
@@ -273,15 +273,15 @@
             if (window.ResizeObserver) { F.ro = new ResizeObserver(() => draw()); F.ro.observe(cv); }
             return F;
         }
-        /* 🏪 기본상품점 (js/dyyear.js dyyShopList · dyyTrySpec) */
-        async function ckGive(K) { if (!dkvBooks().map(b => Object.assign({ t: 'dy' }, b)).concat(dkvPages()).some(b => dyoGet(b.id) && ckNote(b) && dkvMm(b).join('×') === ckMm(K.mm)) && !await showAsk(`${htmlEsc(K.n)} 노트가 아직 없어요.<br>그래도 받을까요?`, '받기', '취소')) return 'no'; try { if (!await dymReady()) return 'fail'; } catch (e) { return 'fail'; } dyyMatGot({ id: dymNewId(), t: 'case', pid: K.id, from: 'basic' }); return 'ok'; }
+        /* 🏪 기본상품점 (js/dyshop.js dyShopList · dyTrySpec) */
+        async function ckGive(K) { if (!dkvPages().some(b => dyoGet(b.id) && ckNote(b) && dkvMm(b).join('×') === ckMm(K.mm)) && !await showAsk(`${htmlEsc(K.n)} 노트가 아직 없어요.<br>그래도 받을까요?`, '받기', '취소')) return 'no'; try { if (!await dymReady()) return 'fail'; } catch (e) { return 'fail'; } dyMatGot({ id: dymNewId(), t: 'case', pid: K.id, from: 'basic' }); return 'ok'; }
         const ckShop = () => CK_LIST.filter(K => !K.off).map(K => ({ cnt: K.g, desc: `${K.n} 노트용 (${K.mm}) · 노트에 씌우는 투명 비닐 · 언제든 벗길 수 있어요`, look: 'dycase', kid: K.id, n: K.n, cat: 'dyk', give: () => ckGive(K), name: `${K.g} ${K.n}` }));
         const ckSpec = K => ({ strap: true, flex: (st, box, open) => ckFlex(st, box, K, open), colors: [K.c, K.o], face: K.css, face1: K.in, cvSpine: '',   // 📖 책 엔진에 커버 입히기 (펼쳐보기 · 바인더 조립 같이)
             vars: { '--ck-c': K.c, '--ck-o': K.o, '--ck-st': K.st, '--ck-sb': K.sb, '--ck-sw': K.sw.toFixed(2), '--ck-sr': K.sr.toFixed(4) } });
-        const ckCvHtml = (K, tag, yr) => `<div class="bk-cover bd${yr ? ' yr' : ''}">${yr || ''}<i class="bk-strap" aria-hidden="true"></i><small class="ck-tag">${htmlEsc(tag || K.g.replace(/ ?커버$/, '') + ' · ' + K.n)}</small></div>`;
-        function ckDress(spec, pid, tag, yr) {                                     // 🗂️ 바인더 커버면 그 모습으로 (아니면 그대로)
+        const ckCvHtml = (K, tag) => `<div class="bk-cover bd"><i class="bk-strap" aria-hidden="true"></i><small class="ck-tag">${htmlEsc(tag || K.g.replace(/ ?커버$/, '') + ' · ' + K.n)}</small></div>`;
+        function ckDress(spec, pid, tag) {                                     // 🗂️ 바인더 커버면 그 모습으로 (아니면 그대로)
             const K = ckBnd(pid); if (!K) return spec; const S = ckSpec(K);
-            return Object.assign(spec, S, { cls: (spec.cls || '') + ' bk-ck', ck: 1, cover: () => ckCvHtml(K, tag, yr), vars: Object.assign({}, spec.vars, S.vars) });
+            return Object.assign(spec, S, { cls: (spec.cls || '') + ' bk-ck', ck: 1, cover: () => ckCvHtml(K, tag), vars: Object.assign({}, spec.vars, S.vars) });
         }
         function ckTry(x) {                                                        // 📖 펼쳐보기 = 빈 노트에 씌운 모습
             const K = ckDef(x.kid); if (!K) return null; const end = () => '<div class="bnd-pg" style="background:#fffdf8"></div>', S = ckSpec(K);

@@ -2,7 +2,6 @@
    스티커/글/이미지 추가 · 라이브러리 · 요소 이동/회전/크기 · 페이지 내용 저장(saveData)/불러오기
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         function addText() {
-            if (window.dyyPastSay && dyyPastSay()) return null;              // 🔒 지난 해 다이어리 = 보기만 (도련 11-07 · js/dyyear.js)
             if (window.pgOtherSay && pgOtherSay()) return null;              // ✋ 다른 페이지를 꾸미던 중 = 붙이기 전에 물어요 (js/pagedone.js · 도련 12-18)
             const el = document.createElement('div');
             el.className = 'element-box';
@@ -79,7 +78,6 @@
 
         function addImage(src, fallback) {
             if (!spOpen()) { showMsg('먼저 다이어리를 열어주세요!'); return false; }   // 🏠 지금 공간 (진짜 다이어리 · 🏪 연습장 · js/space.js)
-            if (spKeep() && window.dyyPastSay && dyyPastSay()) return false;   // 🔒 지난 해 다이어리 = 보기만
             if (spKeep() && window.pgOtherSay && pgOtherSay()) return false;   // ✋ 다른 페이지를 꾸미던 중 = 붙이기 전에 물어요 (js/pagedone.js)
             const el = document.createElement('div');
             el.className = 'element-box';
@@ -991,7 +989,6 @@
             if (!isCoverOpen) return;
             if (window.shopTryOn && shopTryOn()) return;                         // 🏪 상품점 시연 중 = 일기도 저장 안 해요 (js/util.js)
             if (window.pgDoneNow && pgDoneNow()) return;                           // ✅ 완료한 페이지는 다시 저장하지 않아요 (고칠 수 없어요 · js/pagedone.js)
-            if (window.dyyPastLock && dyyPastLock()) return;                   // 🔒 지난 해 다이어리 = 저장하지 않아요 (펼칠 때 이미 지난 해였던 장만 · 자정 전에 쓰던 장은 저장해요)
             const canvas = document.getElementById('canvasArea');
             const r1 = v => Math.round((parseFloat(v) || 0) * 10) / 10;
             const elementsData = [], cvNow = pgCanvas();
@@ -1059,9 +1056,9 @@
             saveBusy(drive.local ? '📁 저장 중…' : '☁ 저장 중…');
             let ok = false;
             try { ok = await flushUpload({ force: true }); } finally { await saveBusy(false); }   // 파일이 없으면 생성, 있으면 덮어쓰기
-            if (drive.local) { showMsg(ok ? '🏠 ' + dvWhere() + '에 저장했어요!<br><span style="font-size:12px;color:#777;">' + dayPathText(currentDate) + '</span>' : '⚠ 이 브라우저에 저장하지 못했어요.<br>잠시 후 자동으로 다시 시도합니다.'); return; }   // 🏠 (js/devsave.js)
+            if (drive.local) { showMsg(ok ? '🏠 ' + dvWhere() + '에 저장했어요!<br><span style="font-size:12px;color:#777;">' + dkPath(currentDate) + '</span>' : '⚠ 이 브라우저에 저장하지 못했어요.<br>잠시 후 자동으로 다시 시도합니다.'); return; }   // 🏠 (js/devsave.js)
             showMsg(ok
-                ? '☁ 구글 드라이브에 저장했어요!<br><span style="font-size:12px;color:#777;">' + dayPathText(currentDate) + '</span>'
+                ? '☁ 구글 드라이브에 저장했어요!<br><span style="font-size:12px;color:#777;">' + dkPath(currentDate) + '</span>'
                 : '⚠ 구글 드라이브 저장에 실패했어요.<br>잠시 후 자동으로 다시 시도합니다.');
         }
 
@@ -1125,7 +1122,6 @@
         }
 
         function loadData() {
-            if (window.dyyPastMark) dyyPastMark();                              // 🔒 이 장을 펼친 때 지난 해 다이어리였는지
             if (window.dkSync) dkSync();                                        // 📕 고른 다이어리와 펼친 장이 맞게 (js/skins.js)
             liveSize = getPageSize();
             clearCanvas();

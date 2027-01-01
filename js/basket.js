@@ -1431,9 +1431,9 @@
         tk: ['떡메모지', async () => window.sbShelf ? sbShelf('tk') : []],
         leaf: ['속지', async () => window.sbShelf ? sbShelf('leaf') : []],
         memo: ['메모지', async () => window.sbShelf ? sbShelf('memo') : []],
-        tool: ['다이어리', async () => {                                        // 📔 날짜형 다이어리 (해마다 기본 다이어리 · js/dyyear.js · 도련 10-28) + 🗂️ 스티커 정리 바인더 · 이형지북 (공짜지만 받아 와야 내 것 · 도련 10-25)
+        tool: ['다이어리', async () => {                                        // 🗂️ 바인더 · 📓 노트 (js/dyshop.js) + 🗂️ 스티커 정리 바인더 · 이형지북 (공짜지만 받아 와야 내 것 · 도련 10-25)
             const on = (K, x) => !x.P.숨김 && prodList(K).some(y => y.id === x.id);   // 진열 = 서버에 있고 숨기지 않은 디자인
-            const out = (window.dyyShopList ? dyyShopList() : [])
+            const out = (window.dyShopList ? dyShopList() : [])
                 .concat(AB_BDP.filter(x => on('스티커바인더', x)).map(x => ({ cnt: `${x.P.이름 || '스티커바인더'} · 속지 ${Math.ceil(x.P.장수 / x.P.포켓 / 2)}장 · 시트 ${+x.P.장수}장 꽂아요`, desc: `한 페이지에 ${+x.P.포켓}포켓 · 앞뒤 ${Math.ceil(x.P.장수 / x.P.포켓)}페이지 · 꽂아도 쓴 게 아니에요`, look: 'binder', pid: x.id, tool: 'bd', name: String(x.P.이름) })))
                 .concat(AB_RL.filter(x => on('이형지북', x)).map(x => ({ cnt: `${x.P.이름 || '이형지북'} · 이형지 ${+x.P.쪽수}페이지 · 스티커 ${x.P.쪽수 * x.P.포켓}개`, desc: `한 페이지에 ${+x.P.포켓}개씩 붙여요 · 옮겨 붙여도 쓴 게 아니에요`, look: 'relbook', pid: x.id, tool: 'rl', name: String(x.P.이름) })));
             return out;
@@ -1560,8 +1560,7 @@
         SH.items = items;
         shDraw(k);
     }
-    /* 📄 쪽으로 넘겨 보기 (도련 10-25 · 게시판처럼) : 한 쪽 = 3줄 (아래로 내리지 않게 · 칸 크기를 창에 맞춰요) · 지금 쪽을 보는 동안 다음 쪽 그림을 미리
-       · 📔 다이어리 = [📔 날짜형 | 📒 스티커 바인더 | 🤍 이형지북] 칸으로 나눠요 */
+    /* 📄 쪽으로 넘겨 보기 (도련 10-25 · 게시판처럼) : 한 쪽 = 3줄 (아래로 내리지 않게 · 칸 크기를 창에 맞춰요) · 지금 쪽을 보는 동안 다음 쪽 그림을 미리 */
     const SH_ROWS = 2, SH_COLS = 2, SH_GAP = 10;   // 한 쪽 = 세로로 긴 카드 2 × 2 (도련 10-25 · 폰 · PC 모두)
     const SH_CATS = { bg: [['solid', '🎨 단색'], ['pat', '☁️ 패턴']] };   // 📔 다이어리 (도련 10-28 · 예전 정리 도구)
     /* 🏪 코너 (도련 11-04) : 칸이 있는 종류(📔 다이어리 · ✂️ 문구 · 🪑 책상소품 · 🌈 배경지)는 창 안 칸 탭 대신 코너에서 칸을 골라요 (종류가 얼마나 늘지 몰라서 넓은 화면에)
@@ -1573,8 +1572,8 @@
     function shCatList(k) {                                                    // [[칸, 이름, 아이콘]] · 칸 없는 종류 = null
         if (k === 'gd') { const L = window.gdShopList ? gdShopList() : []; return [...new Map(L.map(x => [x.g, [x.g, x.kind, stkArt('gd:' + x.g) || SH_GD_IC[x.g] || stkArt('gd')]])).values()]; }   // 🎨 아이콘 = 손그림 (도련 11-07 · 그림이 없는 새 종류만 이모지)
         if (k === 'tool') {                                                  // 📔 다이어리 코너 = 다이어리 종류 (상품이 있는 것만 · 도련 11-04)
-            const C = [['pgb', '바인더 커버', '🗂️'], ['pgr', '바인더 내지', '📄'], ['pgn', '노트', '📕'],   /* 형태 셋 (도련 2027-01-01) */ ['dyk', '노트투명커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];   /* 📔 다꾸러에게는 '날짜형' 대신 연도 (2026 바인더 · 2026 노트 · 도련 11-04) */
-            const have = new Set((window.dyyShopList ? dyyShopList().map(x => x.cat) : []).concat(AB_BDP.some(x => !x.P.숨김) ? ['bd'] : [], AB_RL.some(x => !x.P.숨김) ? ['rl'] : []));
+            const C = [['pgb', '바인더 커버', '🗂️'], ['pgr', '바인더 내지', '📄'], ['pgn', '노트', '📕'],   /* 형태 셋 (도련 2027-01-01) */ ['dyk', '노트투명커버', '🧥'], ['bd', '스티커 바인더', '📒'], ['rl', '이형지북', '🤍']];
+            const have = new Set((window.dyShopList ? dyShopList().map(x => x.cat) : []).concat(AB_BDP.some(x => !x.P.숨김) ? ['bd'] : [], AB_RL.some(x => !x.P.숨김) ? ['rl'] : []));
             return C.filter(c => have.has(c[0])).map(([c, n, ic]) => [c, n, stkArt('tool:' + c) || ic]);   // 🎨 손그림 아이콘 (도련 11-07)
         }
         if (k === 'desk') {                                                   // 🆕 새 종류도 (도련 11-06 · 이름 · 아이콘 = 상품공방 '종류이름' · '종류아이콘' → 없으면 아래 표 → 종류 이름)
@@ -1624,8 +1623,6 @@
         memo: '한 묶음 50장 · 한 장씩 페이지에 놓고 글을 써요 · 쓴 만큼 줄어요',
         bg: '받은 배경지는 🌈 배경지 창에 모여요 · 같은 것도 또 받을 수 있어요',
         tool: {
-            dyb: '<b>1월 1일 ~ 12월 31일</b>, 하루에 한 펼침면씩 쓰는 1년 바인더 다이어리예요 · 디자인마다 따로 한 권 · 해가 바뀌면 여기서 새해 다이어리를 받아요',
-            dyn: '<b>1월 1일 ~ 12월 31일</b>, 하루에 한 펼침면씩 쓰는 1년 노트예요 · 링이 없는 얇은 노트 · 디자인마다 따로 한 권 · 해가 바뀌면 여기서 새해 노트를 받아요',
             dyk: '노트에 씌우는 <b>투명 비닐</b>이에요 · <b>같은 규격 노트</b>에만 씌워요 · 언제든 벗길 수 있어요',
             bd: '일기장이 아니라 <b>스티커 보관용</b>이에요 · 🗄️ 서랍의 스티커 종이를 포켓에 종이째 꽂아 정리해요 · 꽂아도 줄지 않아요',
             rl: '스티커를 <b>한 칸씩 떼어 모아 두는 책</b>이에요 (씰 · 이모지 · 조각) · 🪡 핀셋으로 떼어 옮겨요 · 옮겨도 줄지 않아요'
@@ -1693,7 +1690,7 @@
     /* 🔢 수량 · 정보가 있는 상품 (🧩 조각 수 · 🧻 📝 장 수 · 🎀 길이 · 폭) = 그림 아래 한 줄 (도련 11-28 · js/stk-basic.js inf) */
     function shLook(x, big) { const h = shLook0(x, big); return x.inf ? `<span class="sh-infw">${h}<small class="sh-side">${esc(x.inf)}</small></span>` : h; }
     /* 🔎 무거운 상품 = 작은 썸네일 (도련 12-31 · 상품공방 판독기 · js/prod.js prodThumb) : 진열 카드만 · 확대 · 펼쳐보기 = 원본 · 썸네일이 없으면 = 원본 그대로 */
-    const shTh = x => { const T = !window.prodThumb ? null : x.t ? prodThumbOf(x.t) : prodThumb(x.kid || x.id || x.sid || x.dc || x.pid || x.rid); return T ? T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 ? Object.assign({ one: T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 }, T) : null : null; };
+    const shTh = x => { const T = !window.prodThumb ? null : x.t ? prodThumbOf(x.t) : prodThumb(x.kid || x.id || x.sid || x.pid || x.rid); return T ? T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 ? Object.assign({ one: T.평면 || T.목록 || T.디자인 || T.내지 || T.표지 }, T) : null : null; };
     function shLook0(x, big) {
         const th = big ? null : shTh(x);
         if (x.look !== 'refill') { const ts = shTrySpec(x); if (ts && th) { ts.face = th.one.bg; if (ts.ck) { ts.face1 = 'none'; Object.assign(ts.vars, { '--ck-st': th.끈 ? th.끈.bg : 'none', '--ck-sb': 'none' }); } } if (ts && window.bookCoverHtml) return `<div class="sh-tool sh-bk">${bookCoverHtml(ts, big ? 240 : 118)}</div>`; }   // 📔 📒 🤍 = 펼쳐보기 · 책상과 같은 덮인 책 (도련 11-27 · 📅 📄 내지 = 종이 그대로 아래)
@@ -1725,13 +1722,13 @@
     }
     function shRefillHtml(x, th) {
         const r = (typeof DY_REFILLS !== 'undefined' ? DY_REFILLS : []).find(v => v.id === x.rid) || {}, s = window.leafSrc ? leafSrc(x.lf) : null, two = !!(s && s.two), m = MK.mmOf(r.mm) || [105, 148];
-        const y = new Date().getFullYear(), l1 = `${r.t === 'date' ? '📅 ' + y + ' ' : '📄 '}${r.g || ''}`, l2 = `${r.n || ''} · ${r.t === 'date' ? (window.dyyDays ? dyyDays(y) : 365) : r.pg}펼침면`;
+        const l1 = `📄 ${r.g || ''}`, l2 = `${r.n || ''} · ${r.pg}펼침면`;
         const tile = s && !two && s.wh[0] <= 50 ? [s.wh[0] / m[0] * 100, s.wh[1] / m[1] * 100] : null;
         return shOrigHtml(s && s.u, shOgLb(l1, l2, two), two, m[0] * (two ? 2 : 1) / m[1], tile, shHolesHtml(m, two), x.lf === x.rid + ':내지' ? th : null);
     }
     window.shRefillHtml = shRefillHtml;
-    const SH_TRY = ['dycase', 'diary', 'note', 'pbinder', 'pnote', 'refill', 'binder', 'relbook'];   // 📖 펼쳐보기 되는 모양 (책)
-    const shTrySpec = x => !SH_TRY.includes(x.look) ? null : x.tool ? abTrySpec(x) : window.dyyTrySpec ? dyyTrySpec(x) : null;
+    const SH_TRY = ['dycase', 'pbinder', 'pnote', 'refill', 'binder', 'relbook'];   // 📖 펼쳐보기 되는 모양 (책)
+    const shTrySpec = x => !SH_TRY.includes(x.look) ? null : x.tool ? abTrySpec(x) : window.dyTrySpec ? dyTrySpec(x) : null;
     const shBuyText = x => x.hp ? heartNum(x.hp) : x.give ? '🎁 받기' : '🧺 받기';   // 💗 하트 값만 (도련 12-08 · '사기' 글은 빼요)
     function shCard(x, i) {
         return `<div class="sh-item"><button type="button" class="sh-look" onclick="shZoom(${i})" aria-label="${esc(x.cnt || '확대')}">${shLook(x)}</button>`   /* 목록 카드 = 그림 + 버튼만 (도련 11-25 · 설명 글은 🔍 확대에만) */
@@ -1767,7 +1764,7 @@
         if (al) o.n = String(x.name || '').slice(0, 30);   // 📒 🤍 정리 도구 = 그 상품 이름           // 📒 🤍 정리 도구 = 그 이름 (예전엔 '속지 10장 …' · 씰스티커로 보였어요 · 도련 10-30)
         if (x.look === 'dskin') { o.ds = x.sec === 'wallpaper' ? 'wall' : 'top'; o.n = String(x.name || '').slice(0, 30); }   // 🧱 벽지 · 🪵 책상 (책상 소품이 아니에요)
         if (al && window.abLastGiven && Date.now() - abLastGiven.t < 8000) o.b = abLastGiven.id;   // 📒 🤍 = 그 책 (책상에 끌어 놓으면 그 자리)
-        if (k === 'tool' && window.dyyLastGiven && Date.now() - dyyLastGiven.t < 8000) { if (dyyLastGiven.m) { o.m = dyyLastGiven.id; if (x.look === 'dycase') o.ck = x.kid; } else o.b = dyyLastGiven.id; }   // 🧩 바인더 재료 = m (꺼낼 때까지 조립 바구니에 없어요 · 도련 11-11)   // 📔 새 다이어리 = 그 권 (책상에 끌어 놓으면 그 자리 · js/desk.js dkvPlace)
+        if (k === 'tool' && window.dyLastGiven && Date.now() - dyLastGiven.t < 8000) { if (dyLastGiven.m) { o.m = dyLastGiven.id; if (x.look === 'dycase') o.ck = x.kid; } else o.b = dyLastGiven.id; }   // 🧩 바인더 재료 = m (꺼낼 때까지 조립 바구니에 없어요 · 도련 11-11)   // 📔 새 다이어리 = 그 권 (책상에 끌어 놓으면 그 자리 · js/desk.js dkvPlace)
         if (sid) o.s = [sid];
         if (k === 'gd' && x.gid) o.gid = x.gid;                                 // ✏️ 문구 · 필기구 = 그 디자인 (봉투에서 꺼낼 때까지 문구함 · 펜꽂이에 없어요)
         { const L = x.look === 'dskin' ? window.dsLastGiven : k === 'desk' ? window.deskLastGiven : null; if (L && L.u && Date.now() - L.t < 8000) o.u = L.u; }   // 🪑 🧱 🪵 = 그 하나 (📦 소품함에 없어요)
@@ -1784,7 +1781,7 @@
         if (x.pv && url(x.pv.u)) o.pv = { u: x.pv.u, w: x.pv.w, h: x.pv.h, y: x.pv.y, H: x.pv.H };   // 🖼️ 묶음 미리보기 한 장
         const th = (x.thumbs || []).filter(url);
         if (th.length) { if (x.L && th.length <= 24 && !o.pv) { o.L = x.L; o.thumbs = th; } else o.thumbs = th.slice(0, 9); }
-        if (!o.pv && !o.thumbs && !['binder', 'relbook', 'dskin', 'bg', 'diary'].includes(o.look)) return null;   // 그릴 것이 없으면 = 예전 아이콘
+        if (!o.pv && !o.thumbs && !['binder', 'relbook', 'dskin', 'bg'].includes(o.look)) return null;   // 그릴 것이 없으면 = 예전 아이콘
         return o;
     }
  window.shLookKeep = shLookKeep; window.shLookMini = lk => { try { return lk && lk.look ? shLook(lk) : ''; } catch (e) { return ''; } };
@@ -1868,7 +1865,7 @@
         bkOpenKind(k);
         if (album) { B.view = 'album'; bkView('album'); }
     }
-    window.SH_SET_CAT = (k, c) => { SH.wantCat = { k, c }; };             // 📔 새해 다이어리 받으러 갈 때 그 칸부터 (js/dyyear.js)
+    window.SH_SET_CAT = (k, c) => { SH.wantCat = { k, c }; };             // 📔 다이어리 받으러 갈 때 그 칸부터 (js/dyshop.js)
     function shZoomOff() { const z = bq('shZoom'); if (z) { z.hidden = true; z.innerHTML = ''; } SH.zoom = -1; if (SH.redraw) { SH.redraw = false; shDraw(SH.kind); } }
     /* 🧺 받기 하나 = 카드 · 확대 같은 코드 (도련 11-16 : 📒 🤍 정리 도구도 카드에서 바로) → { real (실제로 들어간 바구니), sid (그 종이) } */
     async function shGetOne(x, into, pre) {
@@ -2259,24 +2256,11 @@
                 <path d="M48 41.5c0-3 4.2-3.6 4.8-.6.6-3 4.8-2.4 4.8.6 0 2.9-4.8 5.6-4.8 5.6s-4.8-2.7-4.8-5.6z" fill="#ff8fb0" stroke="#7b5a63" stroke-width="1.2" stroke-linejoin="round"/>
                 </g>`,   // 🪑 책상소품 = 분홍 스탠드 + 펜꽂이 (도련 11-04 · 이모지 대신)
             /* 📔 다이어리 코너 (도련 11-07) */
-            'tool:dyb': () => cover('dyb', '#ffcadb', '#ff9fbd', '#ef86a8', `<rect x="31" y="13" width="23" height="12" rx="3" fill="#fffaf2" ${O2}/><text x="42.5" y="21.8" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Jua, sans-serif" fill="#e0668c">${YR}</text>${heart(35, 34, .95, '#fff', '#ffd6e2', u + 'dbh')}`),
             'tool:pgb': () => cover('pgb', '#d2f3e7', '#8fd6bc', '#6fc3a5', `<rect x="31" y="13" width="23" height="12" rx="3" fill="#fffaf2" ${O2}/><path d="M35 17.6h15M35 21h10" stroke="#9fd3bf" stroke-width="1.5" stroke-linecap="round"/>${star(35, 32, 1, u + 'pbs')}`),
-            'tool:dyr': () => `<rect x="14" y="10" width="38" height="50" rx="3" fill="#eaf4ff" ${O} transform="rotate(-8 33 35)" ${S}/>
-                <g ${S}><rect x="22" y="6" width="38" height="52" rx="3" fill="#fff"/></g><path d="M22 9a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v8H22z" fill="${F('dyr')}"/>
-                <path d="M31 21v34M37.5 21v34M44 21v34M50.5 21v34M57 21v34M31 21h26M31 27.8h26M31 34.6h26M31 41.4h26M31 48.2h26M31 55h26" stroke="#f5c6d5" stroke-width="1"/>
-                <rect x="44" y="34.6" width="6.5" height="6.8" fill="#ffe3ec"/>${heart(44.6, 35.4, .37, '#ffb7cc', '#ff7fa3', u + 'drh')}
-                <rect x="22" y="6" width="38" height="52" rx="3" fill="none" ${O}/><path d="M22 17h38" stroke="#7b5a63" stroke-width="1.1"/>${holes()}
-                <circle cx="38" cy="11.5" r="1.4" fill="#fff"/><circle cx="44" cy="11.5" r="1.4" fill="#fff"/><circle cx="50" cy="11.5" r="1.4" fill="#fff"/><defs>${lg('dyr', '#ffc4d6', '#ff9fbd')}</defs>`,
             'tool:pgr': () => `<rect x="14" y="10" width="38" height="50" rx="3" fill="#ffeef4" ${O} transform="rotate(-8 33 35)" ${S}/>
                 <g ${S}><rect x="22" y="6" width="38" height="52" rx="3" fill="${F('pgr')}" ${O}/></g>
                 <g fill="#b9cfe8">${[0, 1, 2, 3, 4].map(i => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(j => `<circle cx="${33 + i * 5.5}" cy="${12 + j * 5.2}" r=".95"/>`).join('')).join('')}</g>
                 ${star(42, 40, .8, u + 'prs')}${holes()}${gl(22, 6, 38, 16, 3)}<defs>${lg('pgr', '#fff', '#f1f7fd', 1, 1)}</defs>`,
-            'tool:dyn': () => `<path d="M25 50v12l3-2.6 3 2.6V50" fill="#c7b3f2" ${O2}/>
-                <g ${S}><rect x="18" y="8" width="38" height="50" rx="3" fill="#fffaf0" ${O}/><rect x="14" y="6" width="38" height="50" rx="4" fill="${F('dyn')}" ${O}/></g>
-                <path d="M53.5 12v42M55 12v42" stroke="#e8dcc0" stroke-width=".9"/>
-                <rect x="43.5" y="6" width="3.8" height="50" fill="#ff9fbd" stroke="#7b5a63" stroke-width="1.1"/>
-                <rect x="18" y="15" width="21" height="11" rx="5.5" fill="#fff" ${O2}/><text x="28.5" y="23" text-anchor="middle" font-size="7" font-weight="700" font-family="Jua, sans-serif" fill="#d9a43a">${YR}</text>
-                ${heart(21, 33, .78, '#ffb7cc', '#ff7fa3', u + 'dnh')}${dot(33, 46, 3.4, '#d6ecff', '#7fbdf0', u + 'dnb')}${gl(14, 6, 38, 16, 4)}<defs>${lg('dyn', '#fff3c4', '#ffd98a', 1, 1)}</defs>`,
             'tool:pgn': () => `<path d="M24 50v12l3-2.6 3 2.6V50" fill="#ff9fbd" ${O2}/>
                 <g ${S}><rect x="18" y="8" width="38" height="50" rx="3" fill="#fffaf0" ${O}/><rect x="14" y="6" width="38" height="50" rx="4" fill="${F('pgn')}" ${O}/></g>
                 <path d="M53.5 12v42M55 12v42" stroke="#e8dcc0" stroke-width=".9"/>

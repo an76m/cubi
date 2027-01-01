@@ -18,7 +18,7 @@
     const who = () => (window.pendWho ? pendWho() : 'g:');
     const curKey = () => (typeof currentDate !== 'undefined' && typeof getDateKey === 'function') ? getDateKey(currentDate) : '';
     const coverOpen = () => typeof isCoverOpen !== 'undefined' && isCoverOpen;
-    const curVol = () => { try { return window.dkyCur ? dkyCur() : (window.dyyBookId ? dyyBookId() : ''); } catch (e) { return ''; } };   // 지금 펼친 권 (js/desk.js)
+    const curVol = () => { try { return window.dkyCur ? dkyCur() : ''; } catch (e) { return ''; } };   // 지금 펼친 권 (js/desk.js)
     const floating = () => document.documentElement.classList.contains('desk-show');                       // 다이어리가 떠 있어요 (표지 덮인 채여도)
     const wait = waitMs;
     async function until(f, ms) { const t = Date.now() + ms; while (Date.now() < t) { try { if (f()) return true; } catch (e) {} await wait(80); } return false; }
@@ -43,7 +43,7 @@
        → 다시 켜서 이어서 할 때 드라이브 지문이 다르면 (다른 기기에서 꾸미거나 완료) = 이 기기 임시보관은 묻지 않고 지워요 (휴지통 없이 · 꺼내 둔 스티커는 시트로) */
     const fp = strFp;                                                        // 🧰 js/util.js
     const baseOf = key => { if (!PG.base.has(key)) PG.base.set(key, fp(PG.orig.has(key) ? PG.orig.get(key) : store.getItem(key))); return PG.base.get(key); };
-    const draftPut0 = (key, txt, held) => { PG.at = Date.now(); return tx('readwrite', st => st.put(Object.assign({ who: who(), key, txt, base: baseOf(key), at: PG.at, vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 }, held ? { held } : {}), idKey(key))); };   // ds = 그 날 · 그 쪽 (js/book.js spotSave)   // vol · ds = 그 권 · 그 페이지로 가려고 · held = 그때 쓴 스티커 · 모조지 종이 (그냥 닫기 = 이때로)
+    const draftPut0 = (key, txt, held) => { PG.at = Date.now(); return tx('readwrite', st => st.put(Object.assign({ who: who(), key, txt, base: baseOf(key), at: PG.at, vol: curVol(), ds: spotSave(currentDate) }, held ? { held } : {}), idKey(key))); };   // ds = 그 날 · 그 쪽 (js/book.js spotSave)   // vol · ds = 그 권 · 그 페이지로 가려고 · held = 그때 쓴 스티커 · 모조지 종이 (그냥 닫기 = 이때로)
     const draftPut = (key, txt, held) => draftPut0(key, txt, held).then(r => { if (r && window.dwSet) dwSet('dy:' + key, PG.at); return r; });   // 📍 꾸미던 페이지 = 다른 기기 알림 칸
     const draftGet = key => tx('readonly', st => st.get(idKey(key)));
     const draftDel = key => tx('readwrite', st => st.delete(idKey(key))).then(r => { if (window.dwSet) dwSet('dy:' + key, 0); return r; });   // 📍 다른 기기 알림 칸 (js/tempsave.js)
@@ -99,7 +99,7 @@
         store.putLoaded(key, txt);                                            // '바뀜' 표시 없이 (자동 업로드 안 해요)
         if (txt === PG.orig.get(key)) { drop(key); ui(); return true; }      // 🫙 붙였다 다 지워서 원래 모습과 같아요 = 손대지 않은 것 (임시보관 지우고 · 잡아 둔 스티커 · 속지는 서랍으로 · 물음 없음 · 도련 12-18 '사용자의 노력이 다 없어지면 새것')
         PG.drafts.set(key, txt);
-        PG.uns.add(key); PG.meta.set(key, { vol: curVol(), ds: typeof currentDate !== 'undefined' ? spotSave(currentDate) : 0 });   // 그 권 · 그 페이지 (아직 저장 전이어도 '그 페이지로 가기')
+        PG.uns.add(key); PG.meta.set(key, { vol: curVol(), ds: spotSave(currentDate) });   // 그 권 · 그 페이지 (아직 저장 전이어도 '그 페이지로 가기')
         //                                                                    💾 이 기기 저장은 자동 임시보관 · 💾 버튼 · ✕ 물음 때 (js/tempsave.js · 도련 11-15 · 예전 = 바꿀 때마다 바로)
         if (others(key).length) setTimeout(gate, 0);                          // 💾 임시보관은 한 페이지만 : 다른 페이지에 처음 손댔어요
         else if (fresh && PG.drafts.has(key) && !PG.mine.has(key) && window.dwOthers && dwOthers('dy:' + key).length) setTimeout(() => claim(key), 0);   // 📍 다른 기기가 꾸미던 페이지예요
@@ -131,8 +131,7 @@
     const heldKeys = () => { try { return window.ownPendGet ? ownPendGet().filter(p => p && p.h).map(p => p.h) : []; } catch (e) { return []; } };
     const others = key => [...new Set([...PG.drafts.keys(), ...heldKeys()])].filter(k => k && k !== key);
     function label(key, r) {
-        const d = typeof parseDayKey === 'function' && parseDayKey(key), p = !d && typeof parsePageKey === 'function' && parsePageKey(key);
-        const nm = d ? dayLabel(d) + ' 페이지' : p ? (p.n ? `${p.n}번째 펼침면` : '표지') : '페이지';   // 📕 페이지형 = 펼침면 (왼쪽 · 오른쪽 = 하루치 · 도련 11-24) · 이름에 '페이지 · 펼침면' 까지
+        const p = parsePageKey(key), nm = p ? (p.n ? `${p.n}번째 펼침면` : '표지') : '페이지';
         return (r && r.vol && r.vol !== curVol() ? '다른 다이어리의 ' : '') + nm;
     }
     async function recOf(key) { const r = await draftGet(key); return Object.assign({ key, txt: PG.drafts.get(key) }, PG.meta.get(key) || {}, r || {}, PG.uns.has(key) ? { txt: PG.drafts.get(key) } : {}); }

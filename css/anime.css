@@ -256,12 +256,6 @@ html .modal .mt-x, html.an .modal .mt-x, .modal-title.mt-bar .mt-x, .x-only, #sh
 .wl-view-box, .pk-body { position: relative; }
 .dr-head-btns .x-only { position: static; }
 
-/* 📔 기본 다이어리 = 연핑크 6공 바인더 A6 (도련 10-28 · js/dyyear.js) : 🏪 기본상품점 카드 · 📔 다이어리 보관소 해 표시 */
-.dy-yr .dy-stage { position: relative; }
-.dy-yr-n { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: #fff; border: 1.2px solid var(--an-ol, #bba6d6); color: #c8457a; font: 800 12px/1.3 'Jua', sans-serif; }
-/* 📔 보관소 🗑 버리기 (js/dyyear.js dyyDiscard) */
-.dy-yr { position: relative; }
-.dy-del { position: absolute; left: 6px; top: 6px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; background: #fff; border: 1.2px solid var(--an-ol, #bba6d6); cursor: pointer; }
 .tr-goods b::after { content: ''; }
 /* 🌈 배경지 샵 견본 (js/basket.js look 'bg') */
 .sh-tool.sh-bg { min-height: 128px; }
@@ -276,10 +270,6 @@ html .modal .mt-x, html.an .modal .mt-x, .modal-title.mt-bar .mt-x, .x-only, #sh
 .iv-c.ds { position: relative; padding: 6px; overflow: hidden; } .iv-c.ds .ds-sw { border: 1px solid var(--an-ol, #bba6d6); }
 .iv-c.ds em { position: absolute; right: 4px; top: 4px; font-style: normal; font-size: 11px; color: #c8457a; background: #fff; border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; }
 .ds-del { position: absolute; left: 3px; bottom: 3px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; background: #fff; border: 1px solid var(--an-ol, #bba6d6); cursor: pointer; }
-/* 📔 보관소 거르기 칩 (종류가 두 가지 이상일 때만 · js/dyyear.js) */
-.dyy-chips { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
-.dyy-chips button { padding: 4px 12px; border-radius: 999px; border: 1.5px solid #f2b6c9; background: #fff; color: #7b5a6b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.dyy-chips button.on { background: #ffe0ea; border-color: #e88fb0; color: #c8457a; }
 html.desk-on #dyModal .mt-back { visibility: hidden; }   /* 📔 책상에서는 보관소만 (‹ 다이어리 메뉴 = 배경지는 책상에서 못 써요 · 도련 10-28) */
 
 /* 🗂️ 책상 위에 눕힌 다이어리의 링 (도련 10-28) : 눕히면(rotateX --dk-tilt) 링이 납작해져서 · 책상 위 복사본에서만 링을 세로로 늘려 두면 눕힌 뒤에 둥글게 선 링처럼 보여요 (구멍 자리가 기준) */
@@ -480,8 +470,6 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk:not(.bk-mini) .bk-book.shut > .bk-slot > .bk-cover, .bk:not(.bk-mini) .bk-cur.cv > .bk-cover { isolation: isolate; border: 0; border-radius: calc(var(--pw) * 0.014) calc(var(--pw) * 0.03) calc(var(--pw) * 0.03) calc(var(--pw) * 0.014); background: linear-gradient(90deg, color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 62%, transparent) 0, color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 24%, transparent) calc(var(--pw) * 0.009), #ffffff66 calc(var(--pw) * 0.021), color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 8%, transparent) calc(var(--pw) * 0.0578), color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 40%, transparent) calc(var(--pw) * 0.07905), color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 52%, transparent) calc(var(--pw) * 0.085), color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 18%, transparent) calc(var(--pw) * 0.0895), #ffffff80 calc(var(--pw) * 0.0965), #ffffff00 calc(var(--pw) * 0.12)), var(--abf, none), var(--c1); box-shadow: inset calc(var(--pw) * 0.01) calc(var(--pw) * 0.0105) calc(var(--pw) * 0.003) calc(var(--pw) * -0.0005) #ffffffa6, inset calc(var(--pw) * -0.015) calc(var(--pw) * -0.016) calc(var(--pw) * 0.02) color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 38%, transparent), inset 0 calc(var(--pw) * 0.014) calc(var(--pw) * 0.024) color-mix(in srgb, color-mix(in srgb, var(--c2) 60%, #5a3a4a) 10%, transparent), calc(var(--pw) * 0.003) calc(var(--pw) * 0.0035) calc(var(--pw) * 0.003) #5a321f59, calc(var(--pw) * 0.004) calc(var(--pw) * 0.004) 0 calc(var(--pw) * -0.0005) #f6ecd9, calc(var(--pw) * 0.007) calc(var(--pw) * 0.007) 0 calc(var(--pw) * -0.0005) #dccbaf, calc(var(--pw) * 0.01) calc(var(--pw) * 0.01) 0 calc(var(--pw) * -0.0005) #f8f0e0, calc(var(--pw) * 0.0125) calc(var(--pw) * 0.0125) 0 calc(var(--pw) * -0.0005) #d8c5a8, calc(var(--pw) * 0.0185) calc(var(--pw) * 0.0185) 0 0 color-mix(in srgb, var(--c1) 70%, color-mix(in srgb, var(--c2) 60%, #5a3a4a)), calc(var(--pw) * 0.021) calc(var(--pw) * 0.026) calc(var(--pw) * 0.008) #5a321f4d, calc(var(--pw) * 0.032) calc(var(--pw) * 0.044) calc(var(--pw) * 0.036) #5a321f3d, calc(var(--pw) * 0.04) calc(var(--pw) * 0.066) calc(var(--pw) * 0.08) #5a321f24; }
 .bk:not(.bk-mini) .bk-book.shut > .bk-slot > .bk-cover::after, .bk:not(.bk-mini) .bk-cur.cv > .bk-cover::after { content: ''; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: calc(var(--pw) * 0.0062) solid transparent; border-radius: inherit; background: linear-gradient(150deg, color-mix(in srgb, var(--c1) 55%, #fff) 0%, color-mix(in srgb, var(--c1) 88%, color-mix(in srgb, var(--c2) 60%, #5a3a4a)) 30%, color-mix(in srgb, var(--c1) 50%, color-mix(in srgb, var(--c2) 60%, #5a3a4a)) 62%, color-mix(in srgb, var(--c1) 12%, color-mix(in srgb, var(--c2) 60%, #5a3a4a)) 100%) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 .bk-cover .bk-cvlb { max-width: 70%; padding: 8px 14px; border: 1.6px solid var(--ol); border-radius: 10px; background: #fffdf6; font-weight: 800; font-size: 16px; transform: rotate(-1.5deg); word-break: keep-all; }
-.bk-cover.yr { justify-content: flex-end; padding-bottom: 19%; } .bk-cover.yr.up { justify-content: flex-start; padding: 19% 0 0; } .bk-cover.yr.hi { padding-top: 5%; }   /* 🔢 숫자를 새긴 표지 = 이름표는 숫자를 안 가리게 아래 (숫자가 아래면 위 · 12-31) */
-.bk-cover.yr > svg.yr { z-index: -1; }
 .bk-cover small { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.8); font-size: 12px; font-weight: 700; color: #8a6a7a; }
 /* 📖 넘어가는 그림 = 종이 말림 (다이어리와 같은 그림 · js/book.js bookCurlAt) : 지금 쪽(.bk-cur)이 가려지고 · 아래(.bk-under) = 넘긴 뒤 · 뒷면(.bk-flap)이 말려 넘어가요 */
 .bk-under, .bk-cur { position: absolute; inset: 0; }
@@ -712,13 +700,13 @@ html.desk-show .dk-bag { visibility: hidden; }
 /* ═══ 📔 파스텔 바인더 = 도련 시안4 그대로 (10-30 · /home 시안 : 다이어리_시안4.png) ═══
    표지 = 다이어리 색 단색 + 작은 땡땡이 · 바깥 선(표지 둘레) 3.5px · 안쪽 선은 모두 같은 한 줄 2px(--dyv-ol · 이 다이어리만 애니 연한 선 규칙의 예외 · 여러 겹 선 없음) · 딱 떨어지는 그늘(선 없이)
    가운데 책등 = 한 톤 진한 단색 · 링 6개 = 굵은 파스텔 핑크 + 진한 선 + 그늘 한 톤 · 종이 = 둥근 모서리 + 선 한 줄 · 속지 = --page-bg (아주 연한 다이어리 색) · 줄 없음
-   닫은 겉표지 = 같은 표지 + 책등 + 해 이름판(.cv-year · js/dyyear.js dyyPaint) · 흰 박음질 · 탭 · 고무줄 · 리본 · 참 · 레이스 · 깅엄 없음 */
+   닫은 겉표지 = 같은 표지 + 책등 · 흰 박음질 · 탭 · 고무줄 · 리본 · 참 · 레이스 · 깅엄 없음 */
 html.an .inner-page, html.an .cover-page, html.an .dk-fold-f, html.an .bk-dy, html.an .flap.cover-back {
   --dyv: color-mix(in srgb, var(--dy-c, var(--border-color)), var(--primary-accent) 12%);
   --dyv-ol: color-mix(in srgb, var(--primary-accent) 68%, #3a2a55);
   --dyv-sh: color-mix(in srgb, var(--dyv), #5b3f7a 22%);
   --dyv-sp: color-mix(in srgb, var(--dyv), #5b3f7a 11%);
-  --dyv-img: var(--dy-face, none);   /* 📁 그 상품의 표지.svg (js/dyyear.js dyyColorPaint · 도련 11-18 · 앱에 표지 무늬 코드 없음 · 없으면 색만) */
+  --dyv-img: var(--dy-face, none);   /* 📁 그 상품의 표지.svg (js/dycolor.js dyColorPaint · 도련 11-18 · 앱에 표지 무늬 코드 없음 · 없으면 색만) */
 }
 html.an .flap.cover-back { border: 0 !important; border-radius: 3cqw 0 0 3cqw; background: var(--curl-shade-next), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' width='6' height='6'%3E%3Cpath d='M0 1.5H3M3 4.5H6' stroke='%23fff' stroke-width='2' opacity='.36'/%3E%3Cpath d='M1.5 3V6M4.5 0V3' stroke='%235a3a4a' stroke-width='1.3' opacity='.11'/%3E%3C/svg%3E"), color-mix(in srgb, var(--dyv) 72%, #fff) !important; box-shadow: inset 1.5px 0 1px #ffffffb3, inset 0 1.5px 1px #ffffff99, inset 0 -1.5px 1px color-mix(in srgb, var(--dyv-ol) 40%, transparent); }   /* 📕 넘기는 표지 뒷면 = 같은 천 안감 (도련 12-28) */
 /* 표지 (펼친 모습 둘레) */
@@ -755,15 +743,10 @@ html.an #diaryBook .cover-page { box-shadow: inset 1cqw 1.05cqw 0.3cqw -0.05cqw 
 html.an #diaryBook .cover-page::after { content: ''; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: .62cqw solid transparent; border-radius: inherit; background: linear-gradient(150deg, color-mix(in srgb, var(--dyv) 55%, #fff) 0%, color-mix(in srgb, var(--dyv) 88%, var(--dyv-ol)) 30%, color-mix(in srgb, var(--dyv) 50%, var(--dyv-ol)) 62%, color-mix(in srgb, var(--dyv) 12%, var(--dyv-ol)) 100%) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); pointer-events: none; }   /* 빛을 받는 가장자리 (시안 106 가) */
 html.an .cover-page::before { width: 13cqw !important; border-radius: inherit; border-top-right-radius: 0; border-bottom-right-radius: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--dyv-ol) 62%, transparent) 0, color-mix(in srgb, var(--dyv-ol) 24%, transparent) 0.9cqw, #ffffff66 2.1cqw, color-mix(in srgb, var(--dyv-ol) 8%, transparent) 6.12cqw, color-mix(in srgb, var(--dyv-ol) 40%, transparent) 8.37cqw, color-mix(in srgb, var(--dyv-ol) 52%, transparent) 9cqw, color-mix(in srgb, var(--dyv-ol) 18%, transparent) 9.45cqw, #ffffff80 10.15cqw, #ffffff00 12.5cqw) !important; }
 html.an #diaryBook[data-dy="ring"] .cover-page::before { width: 5cqw !important; background: linear-gradient(90deg, color-mix(in srgb, var(--dyv-ol) 46%, transparent) 0, color-mix(in srgb, var(--dyv-ol) 16%, transparent) .9cqw, #ffffff5c 2cqw, #ffffff00 4.6cqw) !important; }   /* 🗂️ 바인더 = 책등 골이 없어요 (노트에만 · 도련 12-31) */
-.cv-year { display: none; }
-/* 🔢 해 숫자 = 상품 속성 '숫자' 그대로 (도련 12-31 · 자리 · 크기 · 방식 · 색 = 상품공방) : 표지 전체에 덮은 그림 하나 (js/maker.js MK.yearSvg) */
-html.an .cover-page .cv-year:not(:empty) { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-svg.yr { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-html.an .cover-page.cv-book .cv-year { display: none !important; }   /* 📓 다른 종류 다이어리는 해 이름판 없음 */
 /* 밀어서 열기 = 왼쪽 책등을 뺀 표지의 가운데 (도련 10-30) */
 html.an .cover-page .drag-hint { translate: calc(5cqw - 50%) 0; padding: 1.6cqw 4cqw 1.6cqw 3cqw; border-radius: 99px; background: rgba(255, 253, 251, .82); }
 html.an #diaryBook[data-dy="thin"] .cover-page .drag-hint { translate: calc(1.6cqw - 50%) 0; }   /* 📓 얇은 노트 = 책등이 얇아서 조금만 */
-html.an #diaryBook[data-dy="thin"] .cover-page:not(.cv-book) .drag-hint { bottom: 29cqw; }   /* 🌸 날짜형 노트 = 아래 모서리 꽃을 안 가리게 위로 */
+html.an #diaryBook[data-dy="thin"] .cover-page:not(.cv-book) .drag-hint { bottom: 29cqw; }   
 /* 🏪 책상 오른쪽 위 = 기본상품점 바로 가기 (도련 10-30 · js/desk.js deskBuild · 책상만 볼 때 · 다이어리를 펼치거나 🛠 꾸미는 동안은 숨겨요) */
 .desk-top-r { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 995; display: flex; gap: 8px; }   /* 🪑 오른쪽 위 : 🛠 책상 꾸미기 · 🚪 이동 (도련 10-31) */
 .desk-shop-go { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border: 2px solid #e88fb0; border-radius: 999px; background: #fff; color: #c2457a; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 3px 3px 0 #e6dcf8; }
@@ -799,10 +782,10 @@ html.desk-edit .dk-vol { cursor: grab; } .dk-vol.lift { cursor: grabbing; }
 .dk-vol.p-lay .dv-cv { top: auto; bottom: calc(13px * var(--lk, 1)); height: calc(287px * var(--sy, 1) * var(--lk, 1));   /* 📏 눕힌 표지 길이 = 규격 세로 비율 × 줄인 비율 (js/desk.js dkvSz · 책상 = 28%) */ transform: perspective(calc(900px * var(--lk, 1))) rotateX(var(--dk-tilt, 55deg)); transform-origin: 50% 100%; border-radius: 6px 10px 10px 6px; box-shadow: inset calc(var(--dyv-sp, 14px) * 9 / 7 * var(--lk, 1)) 0 0 var(--dyv-sh), inset calc((var(--dyv-sp, 14px) * 9 / 7 + var(--dyv-lw, 2px)) * var(--lk, 1)) 0 0 var(--dyv-ol); }   /* 🛏 눕히기 = 펼쳐 둔 권처럼 표지를 비스듬히 (도련 10-30) */
 .dk-vol.p-lay .dv-pg { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--dyv-pt, 12px) * 1.25 * var(--lk, 1)); box-sizing: border-box; border: var(--dyv-lw, 2px) solid var(--dyv-ol); border-top: 0; border-radius: 0 0 10px 10px; background: linear-gradient(90deg, var(--dyv-sh) 0 calc(16px * var(--lk, 1)), transparent calc(16px * var(--lk, 1))), repeating-linear-gradient(var(--page-bg, #fff8fb) 0 2px, color-mix(in srgb, var(--dyv) 45%, #fff) 2px 3px); }
 .dk-vol.p-lay .dv-cv b { left: 50%; top: 9%; translate: -50% 0; font-size: calc(var(--dyv-nf, 13px) * 2 * var(--lk, 1)); padding: calc(4px * var(--lk, 1)) calc(18px * var(--lk, 1)); border-radius: 8px; }
-.dk-vol.note { --dyv-sp: 7px; --dyv-r1: 4px; --dyv-r2: 9px; }   /* 📓 날짜형 노트 = 얇은 책등 (도련 11-04) */
+.dk-vol.note { --dyv-sp: 7px; --dyv-r1: 4px; --dyv-r2: 9px; }   /* 📓 노트 = 얇은 책등 (도련 11-04) */
 .dk-vol.note .dv-cv { background: var(--dyv-img, none), var(--dyv); }   /* 📓 노트 표지 = 단색 (땡땡이 없음 · 도련 11-04) */
 .dk-vol.note.p-side .dv-cv { border-radius: 4px; }
-.dk-vol.has-lb .dv-cv > b, .dk-vol.has-lb .dv-cv > svg.yr { display: none; }   /* 🏷 이름표를 붙이면 해 이름판 대신 */
+.dk-vol.has-lb .dv-cv > b { display: none; }   /* 🏷 이름표를 붙이면 해 이름판 대신 */
 .dk-vol .dkn-tag.dky-lb.side { --nb: 8px; } .dk-vol .dkn-tag.dky-lb.front { --nb: 13px; } .dk-vol.p-lay .dkn-tag.dky-lb.front { --nb: calc(30px * var(--lk, 1)); }
 .dkv-menu .dky-lbb { background: #fff1c4; }
 html.desk-edit .dk-vol.pose-on .dv-cv, html.desk-edit .dk-vol.lift .dv-cv { outline: 3px solid #ff6b88; outline-offset: 2px; }
@@ -923,7 +906,7 @@ html.an .pc-held, html.an .pc-held.carry, html.an .pc-held.laid { filter: none !
 /* 🛍️ 봉투 속 카드 = 샵 진열 그림을 작게 (도련 11-03 · js/desk.js dkLkIc) : 샵 카드 크기(112 × 140)로 그려서 줄여요 */
 .dkb-card > i.dkb-lk { position: relative; overflow: visible; }
 .dkb-lkin { position: absolute; left: 50%; top: 50%; width: 112px; height: 140px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%) scale(.56); pointer-events: none; font-size: 14px; line-height: 1.4; }
-/* ═══ 📓 날짜형 노트 = 진짜 얇은 노트처럼 (도련 11-04 · 실물 사진 : 펼치면 표지는 거의 안 보이고 종이가 꽉 차요) ═══
+/* ═══ 📓 노트 = 진짜 얇은 노트처럼 (도련 11-04 · 실물 사진 : 펼치면 표지는 거의 안 보이고 종이가 꽉 차요) ═══
    표지 = 종이 둘레로 아주 조금만 (땡땡이 없음) · 그 안쪽 양옆 = 겹친 종이 단면 줄 · 종이 모서리는 거의 각지게 · 가운데 = 접힌 곳 그늘 + 선 한 줄 (실 없음)
    닫은 겉표지(#diaryBook[data-dy="thin"]) = 같은 색 단색 + 아주 얇은 책등 (js/skins.js dyDeco 가 data-dy 를 붙여요) */
 html.an :is(.inner-page, .dy-frame)[data-dy="thin"] .dy-cov { border-radius: 2.4cqw !important; }
@@ -937,7 +920,7 @@ html.an .dy-band.hard { left: auto; width: 1.2cqw; }
 html.an .dy-rib { background: linear-gradient(90deg, color-mix(in srgb, var(--bd) 80%, var(--dyv-ol)), color-mix(in srgb, var(--bd) 60%, #fff) 40%, var(--bd)); }
 html.an #diaryBook[data-dy="thin"] .cover-page, html.an #diaryBook[data-dy="thin"] .cover-page.cv-book { background: var(--dyv-img), var(--dyv) !important; border-radius: 1.6cqw 3.6cqw 3.6cqw 1.6cqw !important; }
 html.an #diaryBook[data-dy="thin"] .cover-page::before { width: 9cqw !important; background: linear-gradient(90deg, color-mix(in srgb, var(--dyv-ol) 62%, transparent) 0, color-mix(in srgb, var(--dyv-ol) 24%, transparent) 0.9cqw, #ffffff66 2.1cqw, color-mix(in srgb, var(--dyv-ol) 8%, transparent) 3.298cqw, color-mix(in srgb, var(--dyv-ol) 40%, transparent) 4.5105cqw, color-mix(in srgb, var(--dyv-ol) 52%, transparent) 4.85cqw, color-mix(in srgb, var(--dyv-ol) 18%, transparent) 5.3cqw, #ffffff80 6cqw, #ffffff00 8.35cqw) !important; }
-/* 📓 날짜형 노트 = 가죽 느낌 하드커버 (도련 12-28 시안 115 다) : 책등 · 해 숫자는 더 진한 색 · 숫자는 눌러 찍은 것처럼 · 안감과 책등에 천 결 없음 */
+/* 📓 노트 = 가죽 느낌 하드커버 (도련 12-28 시안 115 다) : 책등 · 해 숫자는 더 진한 색 · 숫자는 눌러 찍은 것처럼 · 안감과 책등에 천 결 없음 */
 html.an #diaryBook[data-dy="thin"] .cover-page:not(.cv-book)::before { --dyv-ol: color-mix(in srgb, var(--primary-accent) 60%, #280a2a); }
 html.an #diaryBook[data-dy="thin"]:has(.cover-page:not(.cv-book)) .flap.cover-back { background: var(--curl-shade-next), color-mix(in srgb, var(--dyv) 72%, #fff) !important; }
 /* 📦 소품함 준비 중 (도련 11-08) : 소품함이 뜰 오른쪽 자리에 작은 알약 · 눌러지지 않아요 (책상은 그대로 만져요) · 다 읽으면 소품함 창 */
@@ -1019,7 +1002,7 @@ html.dk-trial #deskCsModal.dct-l { justify-content: flex-start; padding-right: 0
 .sh-oglb small { white-space: nowrap; font-size: 11px !important; padding: 2px 8px !important; }
 .sh-oglb small, .sh-side { padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-size: 12px; font-weight: 700; color: #8a6a7a; }
 
-/* 🔘 스트랩 바인더 겉표지 (js/dyyear.js dyStrapPaint · 도련 11-28 시안 A) : 오른쪽 끈 = 표지와 같은 무늬 · 하얀 바느질 · 은색 똑딱이 · 끌어서 젖히기 (--sr 0 ~ 180deg) */
+/* 🔘 스트랩 바인더 겉표지 (js/dystrap.js dyStrapPaint · 도련 11-28 시안 A) : 오른쪽 끈 = 표지와 같은 무늬 · 하얀 바느질 · 은색 똑딱이 · 끌어서 젖히기 (--sr 0 ~ 180deg) */
 .cv-strap { position: absolute; top: 48px; left: 0; right: 0; bottom: 0; z-index: 11; pointer-events: none; container-type: inline-size; }   /* = 겉표지 자리 (css/style.css .cover-page) · 겉표지 위 */
 html.is-phone .cv-strap { top: 42px; bottom: -6px; width: calc(100% + 6px); }
 #coverPage[style*="none"] ~ .cv-strap, html:not(.dy-strap) .cv-strap { display: none; }   /* 펼친 동안은 안 보여요 */
@@ -1039,7 +1022,7 @@ html.is-phone .cv-strap { top: 42px; bottom: -6px; width: calc(100% + 6px); }
 @keyframes strapHint { 30% { translate: 1.5cqw 0; } 60% { translate: -.5cqw 0; } }
 .cover-page.cv-nudge { animation: cvNudge .42s ease-in-out; }
 @keyframes cvNudge { 25% { rotate: y -6deg; } 60% { rotate: y 2deg; } }
-/* 🔘 스트랩 바인더 덮인 책 (샵 · 펼쳐보기 · 상품공방 = js/dyyear.js book · 도련 11-28) : 겉표지 .cv-strap 과 같은 모양 (작게) */
+/* 🔘 스트랩 바인더 덮인 책 (샵 · 펼쳐보기 · 상품공방 = js/dyshop.js book · 도련 11-28) : 겉표지 .cv-strap 과 같은 모양 (작게) */
 .bk-cover .bk-strap { position: absolute; top: 74%; right: 0; width: 34%; aspect-ratio: 36 / 15; translate: 0 -50%; box-sizing: border-box; border-radius: 22% 5% 5% 22% / 50% 12% 12% 50%;
   background: var(--abf, none), var(--c1, #f5a3bb); background-position: 0 0; box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--c2, #c0587a) 70%, #5a3a46), 2px 3px 0 rgba(150, 80, 110, .25);   /* 제 색의 진한 아웃라인 */ pointer-events: none; }
 .bk-cover .bk-strap::before { content: ''; position: absolute; inset: 14% 8% 14% 8%; border: 1.5px dashed rgba(255, 255, 255, .85); border-radius: 20% 4% 4% 20% / 50% 10% 10% 50%; }

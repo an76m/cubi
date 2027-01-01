@@ -23,7 +23,7 @@
         function dkyGet() {                                                       // 펼쳐 둔 권의 자리 (권마다 따로 · 아래 📔 책상 = 다이어리 보관소)
             const c = dkyCur(), M = dkyMap();
             if (c && DK.volEdit) return dkvPos(c);                                 // 🛠 꾸미는 동안 = 고치는 중인 자리
-            return c ? dkyPosOf(c) : dkyOk(M._) ? M._ : dkyDef();                  // _ = 날짜형이 아닌 다이어리를 펼쳐 둔 때
+            return c ? dkyPosOf(c) : dkyDef();
         }
         /* ═══ 📔 책상 = 다이어리 보관소 (도련 10-30 : 현실처럼 받은 다이어리는 모두 책상에) ═══
            - 모든 권 = .dk-vol 틀 하나 (펼쳐 볼 권 = .cur · 그 권 색 · 해 이름판 · 이름표) · #deskDiary = 안 보이는 자리 표시만
@@ -31,12 +31,11 @@
            - 평소 다이어리 권 톡 = 그 권 펼치기 · 🛠 꾸미기 = 끌어 옮기기 · 톡 = 모습 (📚 꽂기 · 📔 세우기 · 🛏 눕히기) · 바구니 · 받침 위도 소품처럼 (dkLayers)
            - 🛍️ 봉투의 새 다이어리 카드 = 끌어 놓은 자리에 그 권 · 📔 보관소 창은 뒤에서만 (📱 폰 · 못 찾을 때 · 🛠 다이어리 메뉴 '📔 보관소') · 📦 소품함에는 안 들어가요 */
         /* 📏 책상 위 권 = 종이 규격 × 28% (도련 12-29 · 예전 20% · 식 = js/maker.js MK.deskVol · 🛠 상품공방 책상 테스트와 같은 식) */
-        const dkvMm = b => { const d = b && b.t === 'dy' ? (window.dyyDesign && dyyDesign(b)) : b; if (Array.isArray(d && d.mm)) return d.mm; return MK.mmOf(d && d.mm) || [105, 148]; };   // 📏 다이어리 · 📒 🤍 스티커첩 = 그 상품 규격 (js/basket.js abDeskList mm)
+        const dkvMm = b => { if (Array.isArray(b && b.mm)) return b.mm; return MK.mmOf(b && b.mm) || [105, 148]; };   // 📏 다이어리 · 📒 🤍 스티커첩 = 그 상품 규격 (js/basket.js abDeskList mm)
         const dkvF = () => MK.MMPX * MK.DESK_K;                                  // 책상 1mm = 몇 px
         const dkvLk = MK.deskLk;                                                  // 🛏 눕힌 그림 줄인 비율
         const dkvSz = (b, p) => MK.deskVol(dkvMm(b), p);                          // 그 권 · 그 모습의 크기 (책상 px)
-        const dkvCol = c => { const k = DY_COL[c]; return k ? ['', k.border, k.accent] : ['', '#ffb6c1', '#ff6b81']; };   // 🧁 그 권 디자인의 색 (js/app.js · 디자인 속성이 없으면 분홍으로 보여만 줘요)
-        const dkyCur = () => { if (typeof dkType === 'function' && dkType()) { const n = typeof dyNow === 'function' ? dyNow() : null; return n && n.my ? n.id : ''; } return (window.dyyBookId ? dyyBookId() : '') || ''; };   // 📓 🗂️ 페이지 다이어리를 펼쳐 둔 때 = 그 권 (도련 11-06)
+        const dkyCur = () => { const t = typeof dkType === 'function' ? dkType() : null; return t && t.my ? t.id : ''; };   // 📔 지금 펼쳐 쓰는 권 ('' = 없음)
         /* 🪑 마지막으로 고른 다이어리 = 늘 책상 가운데에 눕혀요 (도련 12-30 '항상 최신 다이어리를 중앙에서 편하게') · 가운데 있던 다이어리는 고른 다이어리가 있던 자리로 (서랍 속이었으면 그 서랍 칸으로) = 자리만 서로 바꿔서 진열은 그대로
            - 저장 = 'diary_desk_seat' { c : 가운데에 누운 권, m : { 권 : 바뀐 자리 } } → 다이어리를 바꿀 때 어차피 올라가는 기록 파일에 같이 (배치 파일은 안 올려요 = 요청이 안 늘어요)
              · 배치(diary_desk_dy)를 저장할 일이 생기면 (🛠 꾸미기 · 서랍 …) 그때 m 을 배치에 합치고 비워요 (dkyPut) */
@@ -59,7 +58,7 @@
         function dkSeat() {                                                       // 고른 권이 바뀌었으면 자리 바꾸기
             if (DK.edit || DK.seatWait || typeof drive === 'undefined' || !(drive.ready || drive.guest)) return;
             const c = dkyCur(), S = dkSeatGet(); if (!c || S.c === c || dkBagged().includes(c)) return;
-            const have = dkvEvery().filter(b => b.t === 'dy' || b.t === 'pg').map(b => b.id); if (!have.includes(c)) return;
+            const have = dkvEvery().filter(b => b.t === 'pg').map(b => b.id); if (!have.includes(c)) return;
             const M = dkyMap(), m = Object.assign({}, S.m), v = M[c];
             const used = Object.keys(M).filter(id => id !== c && dkyOk(M[id]) && !dkyMid(M[id])).map(id => M[id]);
             const free = () => { for (let k = 1; k < 400; k++) { const r = dkyRow(k); if (!used.some(p => Math.abs(p.x - r.x) < 40 && Math.abs(p.y - r.y) < 40)) { used.push(r); return r; } } return dkyRow(1); };
@@ -70,14 +69,13 @@
         }
         function dkSeatDone() { if (!DK.seatWait) return; DK.seatWait = false; dkDeskBooks(); }   // 다 떠오른 뒤 (바탕 뒤에서 조용히)
         const dkyOk = v => v && isFinite(+v.x) && isFinite(+v.y) && ['side', 'front', 'lay'].includes(v.p);
-        const dkvBooks = () => window.dyyBooks ? dyyBooks() : [];
-        /* 📓 🗂️ 페이지노트 · 페이지바인더도 책상에 (도련 11-06 · '내가 만든' 칸의 권 · 톡 = 그 권 펼치기) */
+        /* 📓 🗂️ 가진 노트 · 바인더 (톡 = 그 권 펼치기) */
         const dkvPages = () => (window.dmkAll ? dmkAll() : []).map(d => ({ t: 'pg', id: d.id, g: d.g, k: d.k, mm: d.mm, col: [d.c, (d.cols && d.cols.강조색) || d.c], pid: d.pid || '' }));
         /* 📒 스티커 바인더 · 🤍 이형지북도 책상에 (도련 10-30) : js/basket.js abDeskList 로 읽어 둔 것 (DK.albs) · 톡 = 그 종류 창에서 그 책 */
         /* 🛍️ 가게에서 산 다이어리 · 스티커첩 = 봉투 속 (도련 10-30 : 꺼내 놓기 전엔 책상에 없어요) · 'diary_desk_dy' 의 _bag = [id] · 꺼내 놓으면 빠져요 (dkvPlace) */
         const dkBagged = () => { const b = dkyMap()._bag; return Array.isArray(b) ? b : []; };
         /* 🎁 처음 선물 권 자리 (도련 11-06 · 상품공방 '처음책상' { x, y, p: side · front · lay } · 앱은 그대로) : 자리가 없으면 🛍️ 봉투에 (꺼내 놓을 때까지 책상에 없어요)
-           L = [{ id, spot, n : 이름, al : 스티커첩, k : 그 종류 }] · js/dyyear.js dyyGift · js/dymaker.js dmkStarter · js/basket.js bkStarterTools */
+           L = [{ id, spot, n : 이름, al : 스티커첩, k : 그 종류 }] · js/dymaker.js dmkStarter · js/basket.js bkStarterTools */
         const dkySpot = v => v && typeof v === 'object' && isFinite(+v.x) && isFinite(+v.y) && v.x !== '' && v.y !== '' && ['side', 'front', 'lay'].includes(v.p) ? { x: Math.round(+v.x), y: Math.round(+v.y), p: v.p } : null;
         function deskVolInit(L) {
             if (typeof prefSet !== 'function' || !Array.isArray(L) || !L.length) return;
@@ -90,7 +88,7 @@
         window.deskVolInit = deskVolInit;
         function dkBagHold(id) { const M = dkyMap(); M._bag = dkBagged().filter(x => x !== id).concat([id]); dkyPut(M); if (window.dkSeeSoon) dkSeeSoon(); }   // 🔍 봉투로 = 투명 칸에서도 빠져요
         window.dkBagHold = dkBagHold;
-        const dkvEvery = () => { const bg = dkBagged(); return dkvBooks().map(b => Object.assign({ t: 'dy' }, b)).concat(dkvPages(), (DK.albs || []).map(a => Object.assign({}, a))).filter(x => !bg.includes(x.id)); };   // 봉투 밖 모든 권 (🗄️ 서랍 속 포함)
+        const dkvEvery = () => { const bg = dkBagged(); return dkvPages().concat((DK.albs || []).map(a => Object.assign({}, a))).filter(x => !bg.includes(x.id)); };   // 봉투 밖 모든 권 (🗄️ 서랍 속 포함)
         const dkvAll = () => { const c = dkyCur(), M = dkyMap(); return dkvEvery().filter(x => x.id === c || dkyOk(M[x.id])); };   // 책상 위 = 배치.json 에 책상 자리가 있는 권만 (도련 11-20 · 저장 정리 : 권이 아주 많아도 · 나머지 = 📔 보관소 · 🗄️ 서랍 · 펼쳐 쓰는 권은 늘 책상에)
         const dkvOf = id => dkvEvery().find(x => x.id === id);   // 그 권 (책상 위가 아니어도 · 보관소 · 서랍에서 펼칠 때도 · 1352)
         function dkyPosOf(id) {                                                   // 그 권 자리 (없으면 줄지어 꽂힌 자리)
@@ -101,8 +99,8 @@
         }
         const dkyRow = k => !k ? { x: DESK_W / 2, y: 976, p: 'lay' }                // 🛏 처음 = 첫 권은 책상 가운데 앞에 눕혀요 (도련 11-03 · 떠 있던 다이어리를 내려놓으면 여기)
             : { x: 1373 - (Math.round(105 * dkvF()) + 10) * (k - 1), y: 870, p: 'front' };   // 다른 권 = 앞을 보고 나란히 (도련 10-31)
-        const dkvName = b => b.t === 'pg' ? String(b.g || '') : b.t === 'bd' || b.t === 'rl' ? `${b.lb || DKH_NAMES[b.k] || ''} ${b.t === 'bd' ? '바인더' : '이형지북'}` : (window.dyyTitle ? dyyTitle(b) : b.id);
-        const dkvIc = b => b.t === 'bd' ? '📒' : b.t === 'rl' ? '🤍' : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') : '📔';
+        const dkvName = b => b.t === 'pg' ? String(b.g || '') : `${b.lb || DKH_NAMES[b.k] || ''} ${b.t === 'bd' ? '바인더' : '이형지북'}`;
+        const dkvIc = b => b.t === 'bd' ? '📒' : b.t === 'rl' ? '🤍' : b.k === '노트' ? '📓' : '🗂️';
         const dkvPos = id => { const v = (DK.volEdit && DK.volEdit[id]) || dkyPosOf(id); return id === dkyHold() ? dkSeatOn(v, DKY_MID) : v; };
         /* 📕 작은 책 표지 = 천 결(무늬 w · q)을 연하게 (도련 12-28 시안 121 : 그대로 줄이면 촘촘한 그물처럼 보여요) · 표지.svg 를 한 번 받아 이 기기 메모리에만 · 못 받으면 원래 표지 그대로 */
         const DKV_SOFT = new Map();
@@ -120,19 +118,18 @@
         }
         /* 📔 권 그림 하나 (책상 위 · 🗄️ 서랍 속 같은 틀 · js/deskbook.js) : v = { x, y, p, lb } */
         function dkvMake(b, v, isCur) {
-            const [w, h] = dkvSz(b, v.p), C = b.col ? ['', b.col[0], b.col[1]] : dkvCol(b.c);
-            const el = document.createElement('div'); el.className = 'dk-vol p-' + v.p + (window.abUpHas && abUpHas(b.id) ? ' up' : '') + (b.t === 'pg' ? (b.k === '노트' ? ' note pg' : ' pg') : b.t !== 'dy' ? ' alb ' + b.t : '') + (b.t === 'dy' && window.dyyIsNote && dyyIsNote(b) ? ' note' : '') + (isCur ? ' cur' : ''); el.dataset.b = b.id; el.setAttribute('role', 'button'); el.title = `${dkvIc(b)} ${dkvName(b)}`;
+            const [w, h] = dkvSz(b, v.p), C = b.col ? ['', b.col[0], b.col[1]] : ['', '#ffb6c1', '#ff6b81'];
+            const el = document.createElement('div'); el.className = 'dk-vol p-' + v.p + (window.abUpHas && abUpHas(b.id) ? ' up' : '') + (b.t === 'pg' ? (b.k === '노트' ? ' note pg' : ' pg') : ' alb ' + b.t) + (isCur ? ' cur' : ''); el.dataset.b = b.id; el.setAttribute('role', 'button'); el.title = `${dkvIc(b)} ${dkvName(b)}`;
             Object.assign(el.style, { left: Math.round((v.x || 0) - w / 2) + 'px', top: Math.round((v.y || 0) - h) + 'px', width: w + 'px', height: h + 'px' }); el.style.setProperty('--sy', dkvMm(b)[1] / 148); el.style.setProperty('--lk', dkvLk()); el.style.setProperty('--dkz', MK.DESK_Z);   // 📏 실제 비율 · 🛏 눕힌 그림 줄인 비율
             el.style.setProperty('--dy-c', C[1]); el.style.setProperty('--primary-accent', C[2]);
-            { const pid = b.t === 'dy' ? b.c : b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }
-            const ck = (b.t === 'dy' || b.t === 'pg') && window.ckOf ? ckOf(b.id) : null;   // 🧥 씌운 커버 (js/dycase.js)
+            { const pid = b.t === 'pg' ? b.pid : ''; if (pid && window.dyFaceCss) el.style.setProperty('--dyv-img', dyFaceCss(pid, 'px')); else if (b.face) el.style.setProperty('--dyv-img', b.face); }
+            const ck = b.t === 'pg' && window.ckOf ? ckOf(b.id) : null;   // 🧥 씌운 커버 (js/dycase.js)
             if (ck) { el.classList.add('ck'); [['--dyv-img', ck.css], ['--dy-c', ck.c], ['--primary-accent', ck.o], ['--ck-st', ck.st], ['--ck-sw', ck.sw.toFixed(2)], ['--ck-sr', ck.sr.toFixed(4)]].forEach(([k, q]) => el.style.setProperty(k, q)); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
-            const D = (b.t === 'dy' && window.dyyDesign && dyyDesign(b)) || {};
-            const Lk = window.dyLook ? dyLook(b.t === 'dy' ? b.c : b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
+            const Lk = window.dyLook ? dyLook(b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
-            const lb = b.t === 'dy' ? b.y : b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
-            const ft = ck ? (v.p === 'side' ? `<b>${lb}</b>` : (b.t === 'dy' && ck === (window.ckBnd && ckBnd(b.c)) ? MK.yearSvg(D.yr, b.y) : '') + '<i class="dv-st"></i>') : b.t === 'dy' && v.p !== 'side' ? MK.yearSvg(D.yr, b.y) : `<b>${lb}</b>`;   // 🔢 날짜형 앞모습 = 표지에 새긴 숫자 그대로 (없으면 없어요) · 책등 = 해 이름판
+            const lb = b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
+            const ft = ck && v.p !== 'side' ? '<i class="dv-st"></i>' : `<b>${lb}</b>`;   // 커버 = 끈 · 그 밖 = 이름판
             el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}${v.p !== 'side' && window.ckClear && ckClear(b.id) ? '<i class="dv-vn"></i>' : ''}</i>`; { const q = el.querySelector('.dv-vn'); if (q) q.style.background = ckClear(b.id).ov; }   // 🧥 씌운 투명커버
             const L = dkyLb(v), fc = dkyFace(v.p);                                // 🏷 그 권 이름표 (펼쳐 둔 권과 같은 이름표 · 책등 / 앞면 따로)
             if (L.on && (L.t || L.m === 'i' || DK.edit)) { el.querySelector('.dv-cv').appendChild(dknBuild(Object.assign({}, L, L[fc]), { t: '이름표', ic: dkvIc(b) }, 'dky-lb ' + fc)); el.classList.add('has-lb'); }
@@ -191,7 +188,7 @@
                 addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('#dkVolMenu, .dk-vol, .dky-lbp, #dknEmoWin')) dkvMenu(null); }, true); }
             const b = dkvOf(id), el = document.querySelector(`.dk-vol[data-b="${id}"]`); if (!b || !el) return;
             const p = dkvPos(id).p, bx = dkItemBox(el), bo = bx && DK.items.find(x => x.u === bx.dataset.u);
-            m.innerHTML = `<b class="dkt-hd"><span class="dkt-chip">${dkvIc(b)} ${b.t === 'dy' ? '다이어리' : '스티커첩'}</span>${dkvName(b)}${bo ? `<small>🧺 ${htmlEsc(dkName(bo))} 안</small>` : ''}</b>`
+            m.innerHTML = `<b class="dkt-hd"><span class="dkt-chip">${dkvIc(b)} ${b.t === 'pg' ? '다이어리' : '스티커첩'}</span>${dkvName(b)}${bo ? `<small>🧺 ${htmlEsc(dkName(bo))} 안</small>` : ''}</b>`
                 + (id === dkyHold() ? `<small class="dkv-mid">마지막으로 고른 다이어리는 늘 가운데에 누워 있어요</small><button type="button" class="dky-lbb" onclick="dkvLbPanel('${id}')">🏷 이름표</button>` : [['side', '📚 꽂기'], ['front', '📔 세우기'], ['lay', '🛏 눕히기']].map(([k, n]) => `<button type="button" class="${p === k ? 'on' : ''}" onclick="dkvPose('${id}','${k}')">${n}</button>`).join('')
                 + `<button type="button" class="dky-lbb" onclick="dkvLbPanel('${id}')">🏷 이름표</button><button type="button" onclick="dkvLayer('${id}',1)">⬆ 앞으로</button><button type="button" onclick="dkvLayer('${id}',-1)">⬇ 뒤로</button>`);   // 펼쳐 둔 권 메뉴와 같게 (도련 10-30)
             const r = el.getBoundingClientRect(); m.style.left = (r.left + r.width / 2) + 'px'; m.style.top = Math.min(innerHeight - 110, r.bottom + 14) + 'px'; m.hidden = false;
@@ -226,22 +223,18 @@
             const L = [...document.querySelectorAll('#deskStage .dk-vol:not(.cur):not(.alb)')].filter(e => { const r = e.querySelector('.dv-cv').getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }).sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0));
             if (!L.length) return false; dkVolOpen(L[0].dataset.b); return true;
         };
-        /* 평소 다이어리 권 톡 = 그 권 펼치기 (펼쳐 둔 권은 먼저 저장 · js/dyyear.js dyySelect) */
+        /* 평소 다이어리 권 톡 = 그 권 펼치기 (펼쳐 둔 권은 먼저 저장 · js/skins.js dySet) */
         function dkVolOpen(id) {
-            const a = dkvOf(id), mine = a && (a.t === 'pg' || a.t === 'dy'), H = document.documentElement;
+            const a = dkvOf(id), mine = a && a.t === 'pg', H = document.documentElement;
             if (mine && !deskAnim && !(typeof turn !== 'undefined' && turn) && id !== dkyCur()) {
                 if (H.classList.contains('desk-show')) { if (window.dkCvOut) dkCvOut(); if (isCoverOpen) return; H.classList.remove('desk-show', 'dk-bgon'); }   // 떠 있던 권 = 가운데 자리로 · 고른 권이 떠올라요
                 DK.seatWait = true;                                               // 🪑 고른 권이 제자리에서 떠오른 뒤에 자리를 바꿔요
             }
             if (a && a.t === 'pg') { if (deskAnim) return; if (dyNow().id !== id) dySet(id); dkDeskBooks(); requestAnimationFrame(() => deskOpenDiary()); return; }   // 📓 🗂️ 페이지 다이어리 = 그 권 펼치기 (도련 11-06)
-            if (a && a.t !== 'dy' && !a.k) { if (window.abOpenFree) abOpenFree(a.t, a.id); return; }   // 📥 종류 없는 책 = 빈 책 그대로 펼쳐 보기 · 넘기기 (도련 11-15 · 예전 = 안내만)
-            if (a && a.t !== 'dy') { if (window.abOpenAt) abOpenAt(a.k, a.t, a.id); return; }   // 📒 🤍 = 그 종류 창에서 그 책 펼치기
-            if (deskAnim || !window.dyySelect) return;
-            if (id === dkyCur()) { deskOpenDiary(); return; }                       // 펼쳐 볼 권 = 바로
-            dyySelect(id);                                                        // → dyyPaint → dkDeskBooks (펼쳐 둔 권이 바뀌어 자리도 바뀌어요)
-            dkDeskBooks(); requestAnimationFrame(() => deskOpenDiary());
+            if (a && !a.k) { if (window.abOpenFree) abOpenFree(a.t, a.id); return; }   // 📥 종류 없는 책 = 빈 책 그대로 펼쳐 보기 · 넘기기 (도련 11-15 · 예전 = 안내만)
+            if (a && window.abOpenAt) abOpenAt(a.k, a.t, a.id);                // 📒 🤍 = 그 종류 창에서 그 책 펼치기
         }
-        /* 펼쳐 둔 권 · 나머지 권 다시 그리기 (권이 바뀌거나 · 새로 받거나 · 버렸을 때 · js/dyyear.js dyyPaint) */
+        /* 펼쳐 둔 권 · 나머지 권 다시 그리기 (권이 바뀌거나 · 새로 받거나 · 버렸을 때 · js/dycolor.js dyPaint) */
         /* 📒 🤍 책상 위 · 서랍 속 스티커첩 사본 (도련 11-20 · 저장 정리 3단계) : 그 권 자리 줄에 a = { t, k, lb, col, mm, face } (그림 그릴 것만 · 목록이 진짜)
              · 켤 때 = 이 사본으로 그려요 (스티커 폴더 스티커첩.json 7 + 빈스티커첩 목록 = 8파일 안 읽어요) · 진짜 목록을 읽으면 (abDeskList) 사본을 맞춰요 (없어진 책 = 사본 지우기) */
         const DKA_KEYS = ['t', 'k', 'lb', 'col', 'mm', 'face'];

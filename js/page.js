@@ -198,7 +198,7 @@
 
 
         function formatDate(date) {
-            const dk = window.dkLabel && dkLabel(date); if (dk) return dk;   // 📕 유한 다이어리 장 : 페이지 수 · 날짜 (js/skins.js)
+            if (isSpot(date)) return window.dkLabel ? dkLabel(date) : '';      // 쪽 = 몇 번째 펼침면 (js/skins.js) · 아래 = 진짜 날짜
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
@@ -207,10 +207,7 @@
         }
 
         function getDateKey(date) {
-            const dk = window.dkKey && dkKey(date); if (dk) return dk;       // 📕 유한 다이어리 장 (BookSpot) → dkp_권_장 (js/skins.js)
-            const b = window.dyyBookId && dyyBookId(); if (!b) return 'nobook';   // 📔 다이어리가 없으면 어디에도 저장 안 되는 키 (펼치지도 못해요)
-            if (isSpot(date)) return dayCoverKey(b, window.ckKeyOf && ckKeyOf(b));                          // 📔 날짜형 표지 = diary_<권 id>_cover → 그 권 표지.json (js/drive.js)
-            return dayKeyOf(date.getFullYear(), date.getMonth() + 1, date.getDate(), b);   // 📔 펼친 권마다 따로 (js/dyyear.js)
+            return (window.dkKey && dkKey(date)) || 'nobook';                   // 그 쪽의 저장 키 dkp_권_쪽 (js/skins.js) · 다이어리가 없으면 어디에도 저장 안 돼요
         }
 
         let turn = null;
@@ -270,7 +267,7 @@
 
         function beginCurl(isCover, dir, keepDate) {
             if (turn) return false;
-            if (isCover && window.dyyNone && dyyNone()) return false;              // 📔 다이어리가 한 권도 없어요 → 알려 주고 안 펼쳐요 (js/dyyear.js)
+            if (isCover && window.dyNone && dyNone()) return false;                // 📔 다이어리가 한 권도 없어요 → 알려 주고 안 펼쳐요 (js/dyshop.js)
             if (isCover && dir !== 1) return false;
             const keep = !isCover && dir === 1 && !!window.dkUnfold && dkUnfold();   // 📕 표꾸 화면에서 넘기면 겉표지를 여는 것처럼 (열리면서 가운데로 · js/skins.js)
             if (keep) isCover = true;
@@ -282,7 +279,7 @@
             if (isCover && !keep && !keepDate && window.dyOpenDate) { const od = dyOpenDate(); if (od) curSet(od); }   // 🗂 꾸민 페이지만 보기 : 열면 마지막으로 꾸민 날 (js/skins.js)
             let targetDate = spotCopy(currentDate);                                          // 📍 날짜 또는 쪽 (js/book.js BookSpot)
             if (!isCover) {
-                const to = window.dyStep ? dyStep(currentDate, dir) : addDays(currentDate, dir);   // 🗂 꾸민 페이지만 보기면 빈 날은 건너뛰어요 (js/skins.js)
+                const to = dyStep(currentDate, dir);   // 🗂 꾸민 페이지만 보기면 빈 날은 건너뛰어요 (js/skins.js)
                 if (!to) { if (window.dkEnd) dkEnd(dir); return false; }   // 📕 유한 다이어리 마지막 장 → 기본으로 넘어갈까요?
                 saveData(false);
                 targetDate = spotCopy(to);
@@ -410,7 +407,7 @@
                     pgmApply();   // 다이어리를 열면 늘 가운데에서 시작
                     const ip = document.getElementById('innerPage'); rePop(ip, 'ph-in');   // 날짜바가 스르륵 나타나요
                     setTimeout(() => ip.classList.remove('ph-in'), 600);
-                    if (window.dfFix && !t.keep) setTimeout(dfFix, 0);                      // 🗂 목록을 받기 전에 열었으면 받은 뒤 마지막으로 꾸민 날로
+                    if (window.dkFix && !t.keep) setTimeout(dkFix, 0);                      // 🗂 목록을 받기 전에 열었으면 받은 뒤 마지막으로 꾸민 날로
                 } else {
                     curSet(t.to);
                 }
@@ -443,9 +440,8 @@
             H.style.setProperty('--dk-open', Math.max(0, Math.min(1, p)).toFixed(3)); H.classList.add('dk-bgrev');
         }
 
-        /* 📅 원하는 날짜 페이지로 가기 (표지가 닫혀 있으면 열고, 다른 날짜면 저장한 뒤 그 날로) → 그날 일기를 다 불러온 뒤 done() */
+        /* 📖 원하는 쪽으로 가기 (표지가 닫혀 있으면 열고, 다른 쪽이면 저장한 뒤 그 쪽으로) → 다 불러온 뒤 done() */
         function goToDate(target, done) {
-            if (window.dyyGuard && !dyyGuard(target)) return;                // 📔 그 해 기본 다이어리가 없으면 못 가요 (js/dyyear.js)
             const ready = () => {
                 const key = getDateKey(currentDate); let n = 0;
                 const w = () => {
@@ -474,7 +470,6 @@
             const w = () => { if (isCoverOpen && !turn) jump(); else if (n++ < 40) setTimeout(w, 100); };
             setTimeout(w, 100);
         }
-        function goToToday(done) { goToDate(new Date(), done); }
 
         function changeDate(delta) {
             if (!isCoverOpen || turn) return;
@@ -624,7 +619,7 @@
                 el: wrapper, pt: e => dyIn(e.clientX, e.clientY),   // 🔄 돌린 다이어리 = 종이 방향으로 끌어요
                 grab: e => {                                                     // 펼친 뒤엔 끝을 잡아야 · 겉표지는 어디든 (그림 · 글 · 버튼 위는 안 넘겨요)
                     if (turn || e.target.closest('.element-box, button, textarea, input, select')) return false;
-                    if (!isCoverOpen && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }   // 🔘 스트랩이 잠겨 있으면 안 열려요 (js/dyyear.js)
+                    if (!isCoverOpen && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }   // 🔘 스트랩이 잠겨 있으면 안 열려요 (js/dystrap.js)
                     const cvUp = window.dkCvUp && dkCvUp();                       // 📕 표지가 보이는 채로 떠 있어요 (꾸미는 중) = 겉표지처럼 어디든 밀어서 열어요
                     if (cvUp && window.dyStrapLocked && dyStrapLocked()) { if (window.dyStrapNudge) dyStrapNudge(e); return false; }
                     if (cvUp) return 0;

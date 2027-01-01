@@ -5,13 +5,13 @@
      화면 숫자판으로 톡톡 눌러야 [🚛 버리기] 가 켜져요 (📱 패드 · 폰 = 손가락으로 · 💻 키보드 숫자도) → 버리면 되살릴 수 없어요
    - 🚛 상품 = 그 종류 목록 파일 안 🔐 영구삭제 칸에 { u: 번호, at } 한 줄이 영원히 (js/drive.js GONE_OF · 📒 스티커는 그 종류 목록.json 안 · js/own.js)
        → '목록이 정답' : 받기 · 선물 · 🛟 되살리기 · 기기 맞추기 · 백업 … 상품이 들어오는 길은 모두 목록을 보고 영구삭제 번호는 들이지 않아요
-   - 종류마다 BIN_KINDS[k].purge(e) = 그 상품 파일 지우기 (dy js/dyyear.js · ds js/deskskin.js · bg js/bgown.js · dk js/desk.js · gd js/skins.js)
+   - 종류마다 BIN_KINDS[k].purge(e) = 그 상품 파일 지우기 (ds js/deskskin.js · bg js/bgown.js · dk js/desk.js · gd js/skins.js)
    - 👀 구경 중(게스트)도 같은 창 · 같은 영구 삭제 (이 기기 메모리) */
 
         const BIN_KINDS = Object.assign({}, window.BIN_PRE);                      // 이 파일보다 먼저 읽는 것 (🪑 책상 소품 js/desk.js · ✏️ 문구 js/skins.js) 은 window.BIN_PRE 에 넣어 둬요
 
         /* 🚛 영구삭제 칸 : [키 · 게스트 키 · 그 목록 파일] (벽지 · 책상판은 소품 목록 파일 안) */
-        const GONE = { dy: ['diary_dy_gone', 'malang_dy_gone', 'dyown'], dk: ['diary_dk_gone', 'malang_dk_gone', 'dkown'], ds: ['diary_dk_gone', 'malang_dk_gone', 'dkown'], gd: ['diary_gd_gone', 'malang_gd_gone', 'gdown'], bg: ['diary_bg_gone', 'malang_bg_gone', 'bgown'] };
+        const GONE = { dk: ['diary_dk_gone', 'malang_dk_gone', 'dkown'], ds: ['diary_dk_gone', 'malang_dk_gone', 'dkown'], gd: ['diary_gd_gone', 'malang_gd_gone', 'gdown'], bg: ['diary_bg_gone', 'malang_bg_gone', 'bgown'] };
         function goneList(k) { const g = GONE[k], v = g ? prefGet(g[0], g[1]) : null; return Array.isArray(v) ? v.filter(x => x && typeof x.u === 'string') : []; }
         function goneIds(...ks) { const s = new Set(); ks.forEach(k => goneList(k).forEach(x => s.add(x.u))); return s; }
         function goneAdd(k, id) {

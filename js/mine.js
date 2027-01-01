@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/mine.js
    📦 내 실물 (도련 11-16) : 받은 상품은 다꾸러 드라이브에 진짜로 있어요 (서버 = 가게 · 서버에서 고치거나 지워도 가진 것은 받은 그때 모습)
-   - 묶음 다섯 (G · 한 줄 더하면 다른 종류도) : 🪑 소품 / 실물.json (책상소품 · 🧱 벽지 · 🪵 책상판) · ✏️ 문구 / 실물.json (문구) · 📔 다이어리 / 실물.json (날짜형 · 페이지형 바인더 · 노트 · 내지 · 1265)
+   - 묶음 다섯 (G · 한 줄 더하면 다른 종류도) : 🪑 소품 / 실물.json (책상소품 · 🧱 벽지 · 🪵 책상판) · ✏️ 문구 / 실물.json (문구) · 📔 다이어리 / 실물.json (바인더 · 노트 · 내지 · 1265)
        · 🌈 배경지 / 실물.json · 📥 빈스티커첩 / 실물.json (📒 스티커바인더 · 🤍 이형지북 · 1266)
        📒 🤍 가진 것 = 빈스티커첩 목록 + 스티커 정리에 불러온 책 (그 종류 스티커첩.json · 읽어 둔 것만) → 받는 순간 실물이 생겨서 (받은 것 파일 · 묶음) 스티커 정리로 옮겨도 그대로 · 스티커 창을 열면 빠진 것을 채워요
        📋 목록 실물.json 🔐 { v: 2, k, items: { '종류|상품 id': { K, P, f, wh, h, got } }, gid, gf: [그림 이름], cs: [담은 받은 것 파일 번호] } = 속성 + 그림 이름만 (가벼워요 · 몇 KB)
@@ -9,7 +9,7 @@
    - 🪑 ✏️ 진짜 기준 = 물건 하나에 받은 것 파일 하나 (예전 그대로 🔐 · 같은 u 는 하나) : 그 안에 실물도 { u, id, from, got 받은 시각, pr: { id, K, P, f, wh, h }, pi: { 그림 이름: 그림 } }
        묶음이 깨지거나 없어져도 받은 것 파일 · 서버로 다시 만들어요
    - 📔 다이어리는 받은 것 파일이 없어요 (목록 한 줄이 원본 · js/dyown.js) → 묶음 + 기기 사본 (백업 파일 없음 · 도련 11-17 : 깨짐 = 올릴 때 구글 지문 md5 확인)
-       가진 것 = 다이어리 목록 · 바인더 재료 목록의 pid (상품 id) · 날짜 표지 d + 날짜형 권 id 안의 디자인 (dyyOf)
+       가진 것 = 다이어리 목록 · 바인더 재료 목록의 pid (상품 id)
    - 🎯 드라이브 요청을 아껴요 (도련 11-16 · 11-17 : 많은 사용자 = 앱 전체 요청 한도 · 서버 = 요청 · 트래픽 무제한)
        평소 앱을 열 때 = 드라이브 0번 (기기 것) · 묻는 때 = 받거나 새로 생겼을 때 (쓰기 전 합치기) · 다른 기기가 고쳤을 때 (drive.js changes 를 같이 봐요) · 하루 한 번
        🛟 서버 상품 목록을 못 받으면 = 빈 서버 목록 (js/prod.js PROD_OFF · 도련 12-07) → 가진 것 모두 = 서버에 없는 내 실물 → 그림 = 이 기기 · 드라이브 그림 묶음 (서버에 묻지 않아요)
@@ -105,11 +105,9 @@
         return { pr: Object.assign({ id }, it), pi };
     }
     function mineGot(K, c) { if (!KINDS[K] || !c) return; if (!M.who) { M.pg.push([K, c]); mineSoon(true); return; }   /* 기기 것을 읽기 전 = 읽은 뒤에 담아요 */ const B = kind(K); c = String(c); if (B.cs.includes(c)) return; B.cs.push(c); devSave(KINDS[K]).catch(() => {}); mineSoon(true); }   // 새 받은 것 파일일 때만 · 📦 번호만 늘었으면 이 기기에만 적고 드라이브엔 다음에 실물이 바뀔 때 같이 (도련 11-17 · 같은 상품을 또 받을 때 실물.json 다시 올리기 없음 · 새 디자인이면 fill 이 올려요)
-    function diaryIds() {                                                      // 📔 가진 다이어리 · 재료의 상품 id (목록 · 재료 목록 · 날짜형 권 id)
-        const out = [], walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (obj(v)) Object.keys(v).forEach(k => { const x = v[k]; if ((k === 'pid' || (k === 'd' && v.t === 'dcover')) && typeof x === 'string') out.push(x); else if (x && typeof x === 'object') walk(x); }); };
-        const L = typeof dyoAll === 'function' ? dyoAll() : [];
-        walk(L);
-        L.forEach(x => { const b = x.t === 'date' && typeof dyyOf === 'function' ? dyyOf(x.id) : null; if (b) out.push(b.c); });
+    function diaryIds() {                                                      // 📔 가진 다이어리 · 재료의 상품 id (목록 · 재료 목록)
+        const out = [], walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (obj(v)) Object.keys(v).forEach(k => { const x = v[k]; if (k === 'pid' && typeof x === 'string') out.push(x); else if (x && typeof x === 'object') walk(x); }); };
+        walk(typeof dyoAll === 'function' ? dyoAll() : []);
         if (typeof prefGet === 'function') ['diary_cover_own', 'diary_refill_own', 'diary_case_own'].forEach(k => { try { walk(prefGet(k, '')); } catch (e) { } });   // 💤 재료 목록은 읽은 뒤에만
         return out;
     }

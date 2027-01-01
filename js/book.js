@@ -2,7 +2,7 @@
    📚 책 엔진 (도련 11-15 · 10년 쓸 기초) : 모든 책이 같이 쓰는 것 = 여기 하나 · 책 종류는 '다른 점'만 알려 줘요
    - 누가 무엇을 써요 (도련 11-16 · 1233 ~ 1238 다 끝)
        📒 스티커바인더 · 🤍 이형지북 (js/basket.js abFlt) = bookOpen 통째로 (표지 · 넘기기 · 막대 · 보기 · 크기)
-       📔 날짜형노트 · 🗂️ 날짜형바인더 · 📓 페이지노트 · 🗂️ 페이지바인더 (js/page.js · js/skins.js) = 쪽 그리기 · 저장은 다이어리 것 + 아래 공통 부품
+       📓 노트 · 🗂️ 바인더 (js/page.js · js/skins.js) = 쪽 그리기 · 저장은 다이어리 것 + 아래 공통 부품
        📒 🤍 스티커 정리 (js/basket.js abSpaceBook · 1408 · 도련 11-22 '스티커 정리 이형지북도 띄운 책처럼 · 공통은 통일') = bookOpen 통째로 · inline · 펼친 채 (stay)
        🧩 바인더 조립 작업대 (js/binderroom.js · 1374 · 도련 11-21 '다이어리처럼 현실적으로') = bookOpen 통째로 · inline (작업대 안) · 덮인 표지 → 펼치고 → 내지를 끼우면 쪽이 생겨요 → 넘겨 봐요
        공통 부품 = BookSpot (쪽 자리) · bookSide (◧◨) · bookCurlAt (넘어가는 그림) · bookTurner (넘기기 손길) · bookMover (막대 끌기)
@@ -18,21 +18,20 @@
                 onClose 없으면 ✕ 없음 (🧩 바인더 조립 · 📒 스티커 정리) · frame (📓 노트 · 🗂️ 바인더 = 책상과 같은 틀 · bookEdge) · empty (끼운 종이 없음) · vars (이 책에만 쓰는 css 색) · stay (첫 쪽에서 덮지 않아요 · 📒 🤍 스티커 정리) · ph() (쪽 높이를 쓰는 곳이 정해요) · desk (📒 🤍 책상에서 띄운 책 = 📔 다이어리처럼 덮인 동안 막대 없음 · 도련 11-22) · inline (자리 host 안에 · 옮기기 없음) · hold (잡아 끄는 것 = 쪽을 안 넘겨요 · 📒 정리 공간 포켓의 종이 · 1425) · real (늘 실제 규격 크기 · 넘치면 자리 안에서 밀어 봐요) · side() · setSide(v) (l · r · lr) · title() (덮였을 때 가운데 글) · wire(stage) (쪽 안 손길) · onPage(pg, open) · onClose() · posKey ·
                 mm [가로, 세로] (📏 한 쪽 종이 규격 · 실제 크기로 떠요 · css --mmk = 화면 1mm) · spread (막대 글 = 펼침면 수 · 📔 샵 다이어리 펼쳐보기) }
    ※ util.js 다음 · 책을 쓰는 파일(basket.js)보다 먼저 읽어요 */
-/* 📍 쪽 자리 (도련 11-15 · 2-1 : 가짜 날짜 없애기) : 날짜가 아닌 쪽 = BookSpot(n) · 0 = 📕 표지 · 1~ = 페이지형 다이어리 장 (예전 = '2000년 1월 n일' 가짜 날짜 · 1999-12-31 = 표지)
-   지금 보는 곳(currentDate · js/app.js) = 날짜(📔 날짜형의 날) 또는 BookSpot · 바꾸기 = curSet · 저장할 때 = spotSave / spotLoad (글자 'p3') */
+/* 📍 쪽 자리 = BookSpot(n) · 0 = 📕 표지 · 1~ = 펼침면 · 지금 보는 쪽 (currentDate · js/app.js) 은 늘 이것 · 바꾸기 = curSet · 저장할 때 = spotSave / spotLoad (글자 'p3') */
 class BookSpot { constructor(n) { this.n = Math.max(0, Math.round(+n || 0)); } }
 const bookSpot = n => new BookSpot(n);
 const isSpot = v => v instanceof BookSpot;
-const spotCopy = v => isSpot(v) ? new BookSpot(v.n) : new Date(+v);
-const spotSave = v => isSpot(v) ? 'p' + v.n : +v;
-const spotLoad = v => typeof v === 'string' && /^p\d+$/.test(v) ? new BookSpot(+v.slice(1)) : new Date(+v);
+const spotCopy = v => new BookSpot(v.n);
+const spotSave = v => 'p' + v.n;
+const spotLoad = v => new BookSpot(+String(v).slice(1));
 function bookSide(cur, s) {                                                  // ◧ ◨ 스위치 하나 켜기 · 끄기 (남은 하나는 못 꺼요) → 새 값
     const on = { l: cur.includes('l'), r: cur.includes('r') };
     on[s] = !on[s]; if (!on.l && !on.r) return cur;
     return (on.l ? 'l' : '') + (on.r ? 'r' : '');
 }
 const BOOK_RING = '<svg viewBox="0 0 120 34" aria-hidden="true"><circle cx="10" cy="28" r="7" fill="#fff" opacity=".85"/><circle cx="10" cy="27.4" r="6.8" fill="#5e4650"/><circle cx="110" cy="28" r="7" fill="#fff" opacity=".85"/><circle cx="110" cy="27.4" r="6.8" fill="#5e4650"/><g fill="none" stroke-linecap="round"><path d="M10 27C15 -2 105 -2 110 27" stroke="#777888" stroke-width="11"/><path d="M10 26.8C15 -2.2 105 -2.2 110 26.8" stroke="#a9abb9" stroke-width="9.2"/><path d="M10 26.3C15 -2.7 105 -2.7 110 26.3" stroke="#cfd1dc" stroke-width="7"/><path d="M10 25.7C15 -3.3 105 -3.3 110 25.7" stroke="#f1f2f7" stroke-width="4.4"/><path d="M10 25.1C15 -3.9 105 -3.9 110 25.1" stroke="#ffffff" stroke-width="1.9"/></g></svg>';   // 🔗 바인더 링 하나 = 둥근 쇠고리 (도련 12-28 시안 95 · 모든 바인더 공통 · 종이 구멍으로 들어가요)
-const BOOK_RINGS = BOOK_RING.repeat(3) + '<span></span>' + BOOK_RING.repeat(3);   // 🗂️ 6공 바인더 묶음 = 링 셋 + 기둥 + 링 셋 (🧩 바인더 조립 · 🏪 샵 바인더 표지 · 📅 📄 내지 · 도련 11-27 '샵에서도 책상처럼 링이 있는 표지')
+const BOOK_RINGS = BOOK_RING.repeat(3) + '<span></span>' + BOOK_RING.repeat(3);   // 🗂️ 6공 바인더 묶음 = 링 셋 + 기둥 + 링 셋 (🧩 바인더 조립 · 🏪 샵 바인더 표지 · 📄 내지 · 도련 11-27 '샵에서도 책상처럼 링이 있는 표지')
 /* 🕳️ 구멍 자리 = 실제 규격 (도련 11-28 '구멍도 현실 규격대로') : 종이 세로 h mm → 위에서부터 구멍 가운데 mm 목록 (가운데 맞춤)
    🗂️ 6공 링 = 셋씩 두 묶음 · 묶음 안 19mm · 두 묶음 사이 = 세로에 따라 70 (A5 · 슬림 · 라지 · B5) · 51 (바이블 · B6 · 한달) · 38 (A6) · 19 (미니6공 · 패스포트 · A7)
    🌀 스프링 = 3:1 (8.47mm) 같은 간격으로 종이 끝까지 (위아래 6mm 남겨요) */
@@ -209,7 +208,7 @@ function bookOpen(host, spec) {
         if (spec.wire) spec.wire(B.root.querySelector('.bk-stage'), B);
         if (spec.onPage) spec.onPage(B.pg, B.open);
     }
-    /* 🔘 스트랩 바인더 (도련 11-28 · 📔 겉표지 js/dyyear.js dyStrapPaint 와 같은 동작) : 덮인 표지의 끈(.bk-strap)을 오른쪽으로 끌면 풀려요 · 왼쪽으로 끌어 덮으면 잠겨요
+    /* 🔘 스트랩 바인더 (도련 11-28 · 📔 겉표지 js/dystrap.js dyStrapPaint 와 같은 동작) : 덮인 표지의 끈(.bk-strap)을 오른쪽으로 끌면 풀려요 · 왼쪽으로 끌어 덮으면 잠겨요
        잠겨 있으면 표지가 안 열려요 (start · 들썩) · 잠김 = 이 기기 malang_strap (spec.strapKey · 없으면 이 창에서만) */
     function strapOpen() { if (!spec.strap) return true; if (B.strapO != null) return B.strapO; return spec.strapKey ? strapIsOpen(spec.strapKey) : false; }   // 🔘 저장 = js/util.js strapIsOpen · strapPut (겉표지와 같이)
     function strapSave(open) { B.strapO = open; if (spec.strapKey) strapPut(spec.strapKey, open); }
@@ -350,7 +349,7 @@ window.bookHoles = bookHoles; window.BOOK_RING = BOOK_RING; window.BOOK_RINGS = 
 /* 🏪 샵 펼쳐보기 (도련 11-25 '받아서 책상에서 펼쳐 볼 때 그 모습을 샵에서 · 현실처럼') : 받기 전에 그 책을 규격 크기로 펼쳐 넘겨 봐요
    - 책 = bookOpen 그대로 (덮인 표지 → 밀어서 펼치기 · 넘기기 · ◧ ◨ · 막대 끌기) · 크기 = 실제 규격 (화면이 작으면 줄여요 · 책상에 띄운 책과 같아요)
    - 저장 없음 · 닫으면 사라져요 · 닫기 = 책 막대 ✕ (다이어리 날짜바처럼) · 책 밖 바탕 누르기 · 바탕 = 🏪 사용해보기와 같은 .gdt
-   - 쓰는 곳 = js/basket.js shZoom (📔 다이어리 · 노트 · 바인더 표지 · 내지 = js/dyyear.js dyyTrySpec · 📒 🤍 = basket.js abTrySpec) */
+   - 쓰는 곳 = js/basket.js shZoom (📔 다이어리 · 노트 · 바인더 표지 · 내지 = js/dyshop.js dyTrySpec · 📒 🤍 = basket.js abTrySpec) */
 const BKT_SIDE = 'malang_bktry_side';
 function bookTry(spec) {
     bookTryOff(); shopTry('book', true);

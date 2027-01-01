@@ -19,7 +19,7 @@
         gd: { pen: 1, clip: 1, tweez: 2, tape: 2, ruler: 2, knife: 2, scissors: 3, punch: 3, _: 2 },                  // ✏️ 문구 (필기구 · 집게 · 핀셋 · 양면테이프 · 자 · 칼 · 가위 · 펀칭기)
         desk: { basket: 3, pencup: 3, doll: 3, 인형: 3, clock: 3, peg: 3, lights: 4, lamp: 4, board: 4, riser: 4, taperack: 4, bookshelf: 4, wallshelf: 5, drawer: 6, tablet: 8,
             wallpaper: 5, desktop: 5, _: 4 },                                                                         // 🪑 책상 소품 · 🧱 벽지 · 🪵 책상판
-        tool: { dyb: 7, dyn: 5, pgb: 7, pgn: 5, dyr: 2, pgr: 2, bd: 4, rl: 3, _: 4 },                                  // 📔 날짜형 바인더 · 노트 · 페이지 바인더 · 노트 · 내지 · 📒 스티커 바인더 · 🤍 이형지북
+        tool: { pgb: 7, pgn: 5, pgr: 2, bd: 4, rl: 3, _: 4 },                                  // 🗂️ 바인더 커버 · 📓 노트 · 📄 내지 · 📒 스티커 바인더 · 🤍 이형지북
         play: { gacha: 2, claw: 2, booth: 1, dream: 1, fortune: 1, tojeong: 3, psy: 2, name: 1 }                                 // 🎮 놀이 (도련 12-08) : 🎁 캡슐 한 번 · 🕹 인형뽑기 한 판 · 📸 포토부스 스티커 · 🔮 타로카페 꿈해몽 · 포춘카드 · 토정비결 · 심리테스트 · 이름 궁합 (heartUse)
     };
     function heartPrice(kind, x) {

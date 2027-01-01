@@ -37,9 +37,9 @@
             const dollStats = key => (typeof DOLL_FOLDERS !== 'undefined' && DOLL_FOLDERS[key])
                 ? folderFileStats(DOLL_FOLDERS[key]).catch(() => none) : Promise.resolve(none);
             try {
-                const [all, quota, dolls, plays] = await Promise.all([driveEnumerateAll(), readDriveQuota(), dollStats('deco'), dollStats('play')]);
+                const [all, quota, dolls, plays] = await Promise.all([pageFilesAll(), readDriveQuota(), dollStats('deco'), dollStats('play')]);
                 storageStats = {
-                    days: all.length, diaryBytes: all.reduce((s, f) => s + f.size, 0),
+                    days: all.length, diaryBytes: all.reduce((s, f) => s + (+f.size || 0), 0),
                     dolls: dolls.n, dollBytes: dolls.bytes, plays: plays.n, playBytes: plays.bytes, quota
                 };
             } catch (e) {}

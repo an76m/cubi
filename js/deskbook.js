@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskbook.js
    🗄️ 📔 📒 책 서랍 (도련 11-20 · 💻 📲 책상 · 문구처럼 현실처럼)
-   - 서랍장 칸 = 📔 다이어리 서랍 (날짜형바인더 · 날짜형노트 · 페이지바인더 · 페이지노트 · 빈 것 · 쓴 것 섞어서) / 📒 스티커첩 서랍 (스티커바인더 · 이형지북 · 새것 · 채운 것 섞어서)
+   - 서랍장 칸 = 📔 다이어리 서랍 (바인더 · 노트 · 빈 것 · 쓴 것 섞어서) / 📒 스티커첩 서랍 (스티커바인더 · 이형지북 · 새것 · 채운 것 섞어서)
      · 다이어리와 스티커첩은 한 칸에 섞지 않아요 (다이어리 = 끝난 결과물 · 스티커첩 = 다꾸할 준비 · 도련 11-20)
      · 🗄️ 종류마다 서랍 하나만 (도련 11-21 · 1364 · ✏️ 문구함 · 🏷️ 스티커처럼 · 예전 '칸 여러 개'는 없앴어요 · 칸 이름 = 'dy' · 'ab' · 'bm')
    - 넣기 = 책상 위 책을 끌어 서랍장에 놓기 · 🛍️ 봉투 카드를 서랍장에 놓기 · 서랍이 열려 있으면 그 서랍 창 안에 놓기 → 칸을 골라요 (js/desk.js dkChestPick → dkSlotPut = 모든 종류 같은 길)
@@ -12,7 +12,7 @@
      · 빈 것인지 쓴 것인지는 여기 적지 않아요 (다이어리 = 다이어리/목록.json w · 스티커첩 = 폴더)
      · 칸이 없어지거나 다른 것으로 바뀌면 안의 책은 책상 위로 (dbkSlotGone · js/desk.js dkHomesSet) · 서랍장을 📦 소품함에 넣으면 그동안은 책상 위에 보여요 (다시 꺼내면 서랍 속)
    - 🧥 다이어리 커버도 🧩 서랍에 (도련 12-31 '커버는 서랍 안에 들어가야해') : 봉투 → 서랍장 · 톡 · 끌기 = 책상에 꺼내기 → 📔 다이어리모드에서 끌어다 씌워요 (js/dycase.js) · 자리는 저장하지 않아요
-   - 🧩 표지 · 내지 서랍 (도련 11-20 · 1355) : 바인더 재료(🗂️ 표지 · 📅 날짜 표지 · 📄 내지 · 📅 날짜 내지)만 넣는 칸 'bm' · 다이어리 · 스티커첩과 한 칸에 섞지 않아요 · 책상 위에는 안 놓여요
+   - 🧩 표지 · 내지 서랍 (도련 11-20 · 1355) : 바인더 재료(🗂️ 커버 · 📄 내지)만 넣는 칸 'bm' · 다이어리 · 스티커첩과 한 칸에 섞지 않아요 · 책상 위에는 안 놓여요
      · 넣기 = 🛍️ 봉투 카드를 서랍장에 (예전 열린 🧩 서랍의 [🧺 바구니에서 넣기]는 영구 삭제 · 도련 11-23 · 1420) · 톡 · 책상에 끌어 놓기 = 🧩 바인더 조립할까요? (✔ 완료할 때까지 서랍에 그대로 · 조립 바구니에도 🗄️ 로 · 도련 11-21)로 (조립 방이 열려요) · 끌어서 다른 서랍장 = 옮기기 · 책상에 놓으면 = 못 놓아요 (서랍에 그대로 · 1358)
      · 서랍 속 재료는 🧩 조립 바구니에 안 나와요 (현실처럼 서랍에서 꺼내 써요 · js/dymaker.js dmkRmPool · 서랍장이 📦 소품함에 들어가면 바구니에 보여요)
      · 저장 = 메모리 'diary_desk_dy' 의 { in: '서랍장u:칸', m: 1 } → 배치N.json · 재료 목록(바인더재료목록N.json)에는 적지 않아요 */
@@ -167,15 +167,15 @@
             return it;
         }
     }
-    /* 🗂 걸러 보기 이름 (도련 11-20 · 1360) : 종류 = 📔 날짜형바인더 · 날짜형노트 · 페이지바인더 · 페이지노트 / 📒 스티커바인더 · 이형지북 / 🧩 표지 · 내지 · 규격 = A5 · A6 … (상품공방 규격 표) */
-    const kindName = b => b.t === 'case' ? '투명커버' : b.mat ? (b.t === 'cover' || b.t === 'dcover' ? '커버' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.k === '노트' || b.ch === 'n' ? '노트' : '바인더';
+    /* 🗂 걸러 보기 이름 (도련 11-20 · 1360) : 종류 = 📔 바인더 · 노트 / 📒 스티커바인더 · 이형지북 / 🧩 표지 · 내지 · 규격 = A5 · A6 … (상품공방 규격 표) */
+    const kindName = b => b.t === 'case' ? '투명커버' : b.mat ? (b.t === 'cover' ? '커버' : '내지') : b.t === 'bd' ? '스티커바인더' : b.t === 'rl' ? '이형지북' : b.k === '노트' ? '노트' : '바인더';
     const sizeName = b => b.mat ? String(b.n || '') : dkSpecOf(dkvMm(b));
     /* 🧩 재료 카드 (조립 바구니와 같은 그림 · js/dymaker.js) */
-    const matArt = (b, h) => { if (b.t === 'case') return { R: b.r, a: ckMatArt(b) }; const cv = b.t === 'cover' || b.t === 'dcover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid || b.d) : '') : window.dmkRfThumb ? (b.t === 'drefill' ? dmkRfThumb([[1, 1, b.lf || '']], 1.41, h) : dmkRfThumb(b.lv || [], R, h)) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
+    const matArt = (b, h) => { if (b.t === 'case') return { R: b.r, a: ckMatArt(b) }; const cv = b.t === 'cover', R = +b.r > 0 ? +b.r : 1.414; return { R, a: cv ? (window.dmkCvThumb ? dmkCvThumb(b.c, R, h, b.pid) : '') : window.dmkRfThumb ? dmkRfThumb(b.lv || [], R, h) : '' }; };   // 🧩 재료 그림 하나 (서랍 카드 · 🔍 투명 칸)
     function matCard(b, H) {
         const it = document.createElement('div'); it.className = 'dbk-it dbk-mat'; it.dataset.b = b.id;
-        const cv = b.t === 'cover' || b.t === 'dcover', art = matArt(b, 96).a;
-        const ic = b.t === 'case' ? '🧥' : b.t === 'dcover' || b.t === 'drefill' ? '📅' : cv ? '🗂️' : '📄', sub = b.t === 'dcover' ? b.y + ' · ' + (b.n || '') : b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
+        const cv = b.t === 'cover', art = matArt(b, 96).a;
+        const ic = b.t === 'case' ? '🧥' : cv ? '🗂️' : '📄', sub = b.t === 'refill' ? (b.n || '') + ' · ' + (b.pg || 0) + 'p' : (b.n || '');
         it.title = `${ic} ${b.g || ''}`;
         it.innerHTML = `<span class="dbk-art" style="height:${H}px">${art}</span><b>${ic} ${htmlEsc(b.g || (cv ? '커버' : '내지'))}</b><small>${htmlEsc(sub)}</small>`;
         it.addEventListener('pointerdown', ev => grab(ev, it, b));

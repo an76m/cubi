@@ -2,18 +2,16 @@
    🔍 일기 검색 : 지금까지 쓴 일기에서 낱말을 찾아요 (다이어리 위쪽 날짜 뒤의 🔍)
    - 글상자 · 이모지 스티커 · 운세/꿈해몽/행운 카드 글까지 찾아요
    - 빠르게 찾으려고 '검색 목록'을 다이어리마다 품고 있어요 (글만 담겨요 · 도련 10-18 : 이름 = '검색-' + 담긴 폴더 이름)
-       📔 날짜형 : 말랑달콤 / 날짜형바인더 / 2026 분홍 1 / 검색.json (한 권에 파일 1개)
-       📕 노트 · 바인더 : 말랑달콤 / 다이어리 / <권 id> / 검색.json (한 권에 파일 1개 · 도련 11-07)
+       말랑달콤 / 다이어리 / <그 권 폴더> / 검색.json (한 권에 파일 1개)
      일기를 저장하면 검색 목록도 고쳐 두었다가, 20초 뒤(또는 화면을 닫을 때) 한 번에 올려요
      올리기 전에 다른 기기가 그 파일을 고쳤으면 : 그 파일 위에 이 기기에서 바뀐 날만 얹어서 올려요
-   - 검색 창을 처음 열 때 (기기마다 · 접속할 때마다 한 번) 드라이브의 일기 목록과 맞춰 봐요
-     다른 기기에서 쓴 일기처럼 목록에 없는 날만 그 일기 파일을 읽어서 채워요 (처음 한 번은 조금 걸릴 수 있어요)
+   - 검색 창을 열 때 그 권의 꾸민 쪽과 맞춰 봐요 · 목록에 없는 쪽만 그 파일을 읽어서 채워요 (다른 기기에서 꾸민 쪽)
    - 게스트(로그인 안 함)는 지금 기기에 있는 일기에서만 찾아요
-   - 📕 유한 다이어리를 쓰는 중이면 그 다이어리 장들에서만 찾아요 (그 권의 검색 목록 + 목록에 없는 꾸민 장만 읽어서)
+   - 지금 펼친 다이어리에서만 찾아요 (다이어리끼리 기록을 나누지 않아요)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (검색 버튼만 '준비 중') */
 
         const SR_MAX = 2000, SR_SAVE_MS = 20000;
-        const sr = { years: new Map(), synced: false, syncing: null, timer: 0, built: false, q: '' };
+        const sr = { years: new Map(), timer: 0, built: false, q: '' };
         const srq = id => document.getElementById(id);
         const srOn = () => typeof drive !== 'undefined' && drive.ready && !drive.guest;
         const srEsc = htmlEsc;   // 🧰 js/util.js
@@ -36,17 +34,16 @@
             });
             return out.join('\n').replace(/[ \t]+/g, ' ').slice(0, SR_MAX);
         }
-        /* 키 → 목록 안의 이름 (기본 = '2026-10-18' · 유한 = 'p3') · 키 → 목록 (기본 = 'y2026' 해마다 · 유한 = 'b<권 id>' 권마다) */
-        const srDayOf = key => { const p = parseDayKey(key); if (p) return p.cover ? '' : `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; const q = parsePageKey(key); return q ? 'p' + q.n : ''; };
-        const srScope = key => { const p = parseDayKey(key); if (p) return p.cover ? '' : 'd' + p.b;   /* 📔 권마다 (d2026mint2) */ const q = parsePageKey(key); return q && q.n ? 'b' + q.b : ''; };   // 📕 표지(0장)는 검색에 안 넣어요
+        /* 키 → 목록 안의 이름 ('p3' = 3번째 펼침면) · 키 → 그 권 · 📕 표지(0)는 검색에 안 넣어요 */
+        const srDayOf = key => { const q = parsePageKey(key); return q ? 'p' + q.n : ''; };
+        const srScope = key => { const q = parsePageKey(key); return q && q.n ? q.b : ''; };
         /* 목록 파일 자리 : { dir, name } (create : 폴더가 없으면 만들기) */
         async function srLoc(s, create) {
-            if (s[0] === 'd') return { dir: await getFolder(dyBookDir(s.slice(1)), create && !(window.dyyDead && dyyDead(s.slice(1)))), name: '검색.json' };   // 📔 그 권 폴더 / 검색.json (🚛 🗑 버린 권 폴더는 다시 만들지 않아요 · 도련 11-11)
-            const b = await getBookIndex(s.slice(1), create);
-            return { dir: b ? b.folderId : null, name: b ? '검색.json' : '' };   // 📕 그 권 폴더 / 검색.json (도련 11-07 · 날짜형과 같아요)
+            const b = await getBookIndex(s, create);
+            return { dir: b ? b.folderId : null, name: b ? '검색.json' : '' };
         }
 
-        /* ---------- 다이어리마다 검색 목록 (드라이브 파일 · sr.years 는 목록 이름 → 목록) ---------- */
+        /* ---------- 다이어리마다 검색 목록 (드라이브 파일 · sr.years 는 권 id → 목록) ---------- */
         async function srYear(s) {
             let Y = sr.years.get(s);
             if (Y && Y.ready) return Y;
@@ -105,43 +102,6 @@
         }
         document.addEventListener('visibilitychange', () => { if (document.hidden) srUpload(); });
 
-        /* ---------- 드라이브의 일기 목록과 맞춰 보기 (검색 창을 열 때 한 번) ---------- */
-        async function srSync(progress) {
-            if (sr.synced || !srOn()) return;
-            if (sr.syncing) return sr.syncing;
-            sr.syncing = (async () => {
-                const bk = window.dyyBookId ? dyyBookId() : '', idx = bk ? await getMonthIndex(0, 0, false, bk) : null;   // 📔 펼친 권 폴더의 모든 날
-                if (!idx) { sr.synced = true; return; }
-                const byYear = new Map([['d' + bk, []]]);
-                idx.files.forEach((f, name) => { const r = parseDayFile(name, bk); if (r && !r.cover) byYear.get('d' + bk).push([r, f]); });
-                const need = [];
-                for (const sc of byYear.keys()) {
-                    const Y = await srYear(sc), seen = new Set();
-                    byYear.get(sc).forEach(([r, f]) => {
-                        const key = dayKeyOf(r.y, r.m, r.d, bk), day = srDayOf(key), e = Y.d[day];
-                        seen.add(day);
-                        if (drive.loadedDays.has(key) || drive.dirtyKeys.has(key)) { srApply(Y, key); if (Y.d[day] && !Y.d[day][1]) Y.d[day][1] = f.modifiedTime || ''; return; }
-                        if (!e || (e[1] && f.modifiedTime && e[1] < f.modifiedTime) || !e[1]) need.push({ Y, key, day, f });
-                    });
-                    Object.keys(Y.d).forEach(day => { const [a, b, c] = day.split('-').map(Number); if (!seen.has(day) && !store.getItem(dayKeyOf(a, b, c, bk))) srSet(Y, day, null); });
-                }
-                for (let i = 0; i < need.length; i += 4) {                          // 목록에 없는 날만 읽어서 채우기 (4개씩)
-                    if (progress) progress(i, need.length);
-                    await Promise.all(need.slice(i, i + 4).map(async n => {
-                        try {
-                            const text = await fetchKey(n.key);                  // 메모리에 쌓아 두지 않고 글만 뽑아요
-                            let raw = null; try { raw = JSON.parse(text); } catch (e) {}
-                            const t = srText(raw);
-                            srSet(n.Y, n.day, t ? [t, n.f.modifiedTime || ''] : null);
-                        } catch (e) {}
-                    }));
-                }
-                sr.synced = true;
-                srSchedule();
-            })();
-            try { await sr.syncing; } finally { sr.syncing = null; }
-        }
-
         /* ---------- 검색 화면 ---------- */
         function srBuild() {
             if (sr.built) return;
@@ -160,10 +120,9 @@
             inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(srRun, 250); });
             inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); srRun(); inp.blur(); } });
         }
-        const srBook = () => !!(window.dkType && dkType());
         /* 📕 지금 권의 목록과 꾸민 장 맞춰 보기 (검색 창을 열 때 · 목록에 없는 장만 읽어요 · 다 지운 장은 빼요) */
-        async function srBookSync(progress) {
-            const s = 'b' + dkId(true), Y = await srYear(s);
+        async function srSync(progress) {
+            const Y = await srYear(dkId(true));
             if (Y.synced) return;
             const o = dkNow(), filled = new Set(dkFilled(o).map(n => 'p' + n));
             Object.keys(Y.d).forEach(day => { if (!filled.has(day)) srSet(Y, day, null); });
@@ -178,61 +137,46 @@
             Y.synced = true;
             srSchedule();
         }
-        function srAll() {                                                          // [{ day, text }] (최신 날 먼저 · 📕 유한은 day = 'p장' · 뒤 장 먼저)
-            const bk = srBook(), cur = bk ? 'b' + dkId(true) : 'd' + (window.dyyBookId ? dyyBookId() : ''), map = new Map();
-            const mine = s => s === cur;                                            // 📔 펼친 권 것만 (다이어리끼리 기록을 나누지 않아요)
-            sr.years.forEach((Y, s) => { if (mine(s)) Object.keys(Y.d).forEach(day => map.set(day, Y.d[day][0])); });
-            store.keys().forEach(k => { const day = srDayOf(k), s = srScope(k); if (day && mine(s) && (!srOn() || drive.loadedDays.has(k) || drive.dirtyKeys.has(k))) { let raw = null; try { raw = JSON.parse(store.getItem(k)); } catch (e) {} const t = srText(raw); if (t) map.set(day, t); else map.delete(day); } });
-            const order = bk ? (a, b) => +b[0].slice(1) - +a[0].slice(1) : (a, b) => a[0] < b[0] ? 1 : -1;
-            return [...map.entries()].sort(order).map(([day, text]) => ({ day, text }));
+        function srAll() {                                                          // [{ day: 'p3', text }] (뒤쪽 펼침면 먼저)
+            const cur = dkId(true), map = new Map(), Y0 = sr.years.get(cur);
+            if (Y0) Object.keys(Y0.d).forEach(day => map.set(day, Y0.d[day][0]));
+            store.keys().forEach(k => { const day = srDayOf(k); if (day && srScope(k) === cur && (!srOn() || drive.loadedDays.has(k) || drive.dirtyKeys.has(k))) { let raw = null; try { raw = JSON.parse(store.getItem(k)); } catch (e) {} const t = srText(raw); if (t) map.set(day, t); else map.delete(day); } });
+            return [...map.entries()].sort((a, b) => +b[0].slice(1) - +a[0].slice(1)).map(([day, text]) => ({ day, text }));
         }
         function srRun() {
             const q = srq('srInput').value.trim(), list = srq('srList');
-            const bk = srBook(), unit = bk ? '장' : '일';
-            if (!q) { list.innerHTML = ''; srq('srStatus').textContent = bk ? `📕 이 다이어리 ${srAll().length}장 중에서 찾아요` : sr.synced || !srOn() ? `📔 일기 ${srAll().length}일 중에서 찾아요` : ''; return; }
+            if (!q) { list.innerHTML = ''; srq('srStatus').textContent = `📕 이 다이어리 ${srAll().length}장 중에서 찾아요`; return; }
             const words = q.toLowerCase().split(/\s+/).filter(Boolean);
             const hits = srAll().filter(x => { const t = x.text.toLowerCase(); return words.every(w => t.includes(w)); });
-            srq('srStatus').innerHTML = hits.length ? `'<b>${srEsc(q)}</b>' 이(가) 나온 ${bk ? '장' : '날'} <b>${hits.length}</b>${unit}` : `'<b>${srEsc(q)}</b>' 이(가) 나온 ${bk ? '장' : '날'}이 없어요`;
-            const wk = ['일', '월', '화', '수', '목', '금', '토'];
+            srq('srStatus').innerHTML = hits.length ? `'<b>${srEsc(q)}</b>' 이(가) 나온 장 <b>${hits.length}</b>장` : `'<b>${srEsc(q)}</b>' 이(가) 나온 장이 없어요`;
+            const days = dkNow().days;
             list.innerHTML = hits.slice(0, 200).map(x => {
-                const pn = bk ? +x.day.slice(1) : 0, ds = bk ? dkNow().days[pn] : x.day;
-                const [y, m, d] = ds.split('-').map(Number), dt = new Date(y, m - 1, d);
+                const pn = +x.day.slice(1), [, m, d] = String(days[pn] || ymd()).split('-').map(Number);
                 const flat = x.text.replace(/\s+/g, ' '), i = flat.toLowerCase().indexOf(words[0]);
                 let snip = flat.slice(Math.max(0, i - 24), i + 60); if (i > 24) snip = '…' + snip; if (i + 60 < flat.length) snip += '…';
                 let html = srEsc(snip);
                 words.forEach(w => { html = html.replace(new RegExp(srEsc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), s => `<mark>${s}</mark>`); });
-                const head = bk ? `<b>${pn}번째 펼침면</b><small>${m}월 ${d}일</small>` : `<b>${m}월 ${d}일</b><small>${y} · ${wk[dt.getDay()]}</small>`;
+                const head = `<b>${pn}번째 펼침면</b><small>${m}월 ${d}일</small>`;
                 return `<button type="button" class="sr-it" onclick="srGo('${x.day}')"><span class="sr-d">${head}</span><span class="sr-t">${html}</span></button>`;
-            }).join('') + (hits.length > 200 ? '<p class="sr-more">최근 200일까지 보여 줘요. 낱말을 더 넣어 좁혀 보세요.</p>' : '');
+            }).join('') + (hits.length > 200 ? '<p class="sr-more">뒤에서 200장까지 보여 줘요. 낱말을 더 넣어 좁혀 보세요.</p>' : '');
         }
         function srGo(day) {
-            const [y, m, d] = day.split('-').map(Number);
             closeSearch();
-            if (day[0] === 'p') { goToDate(dkAt(+day.slice(1))); return; }   // 📕 유한 다이어리 장
-            if (typeof goToDate === 'function') goToDate(new Date(y, m - 1, d));
+            goToDate(dkAt(+day.slice(1)));
         }
         async function openSearch() {
+            if (!window.dkType || !dkType()) return;
             srBuild();
-            if (typeof isCoverOpen !== 'undefined' && isCoverOpen) saveData(false);
+            if (isCoverOpen) saveData(false);
             srq('searchRoom').classList.add('show');
             document.body.classList.add('fc-lock');
             setTimeout(() => srq('srInput').focus(), 50);
             srRun();
-            if (srBook()) {                                                     // 📕 유한 : 그 권의 검색 목록 + 목록에 없는 장만 읽어서
-                if (srOn()) {
-                    srq('srStatus').textContent = '📕 이 다이어리를 살펴보는 중…';
-                    const g = gaugeWait('📕 검색 목록을 만들고 있어요');          // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
-                    try { await srBookSync((i, n) => { srq('srStatus').textContent = `📕 검색 목록을 만드는 중… ${i} / ${n}장`; g.set(n ? i / n * 100 : 0, `📕 검색 목록을 만들고 있어요 · ${i} / ${n}장`); }); } catch (e) { srq('srStatus').textContent = '⚠ 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; } finally { g.close(); }
-                    srRun();
-                }
-                return;
-            }
-            if (srOn() && !sr.synced) {
-                srq('srStatus').textContent = '📔 일기 목록을 살펴보는 중…';
-                const g = gaugeWait('📔 검색 목록을 만들고 있어요', '처음 한 번만 · 잠깐만 기다려 주세요');   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30)
-                try { await srSync((i, n) => { srq('srStatus').textContent = `📔 검색 목록을 만드는 중… ${i} / ${n}일 (처음 한 번만)`; g.set(n ? i / n * 100 : 0, `📔 검색 목록을 만들고 있어요 · ${i} / ${n}일`); }); } catch (e) { srq('srStatus').textContent = '⚠ 일기 목록을 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; } finally { g.close(); }
-                srRun();
-            }
+            if (!srOn()) return;
+            srq('srStatus').textContent = '📕 이 다이어리를 살펴보는 중…';
+            const g = gaugeWait('📕 검색 목록을 만들고 있어요');              // ⏳ 가운데 게이지 (js/util.js)
+            try { await srSync((i, n) => { srq('srStatus').textContent = `📕 검색 목록을 만드는 중… ${i} / ${n}장`; g.set(n ? i / n * 100 : 0, `📕 검색 목록을 만들고 있어요 · ${i} / ${n}장`); }); } catch (e) { srq('srStatus').textContent = '⚠ 다 읽지 못했어요. 지금 있는 것에서 찾을게요.'; } finally { g.close(); }
+            srRun();
         }
         function closeSearch() {
             const r = srq('searchRoom'); if (r) r.classList.remove('show');

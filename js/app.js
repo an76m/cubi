@@ -1,8 +1,8 @@
 /* 말랑달콤 다이어리 - js/app.js
    공통 상태값 · 알림창 · 글꼴 목록 · 페이지 목록 · 시작(window.onload)
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
-        let currentDate = new Date();                                       // 📍 지금 보는 곳 = 날짜 또는 쪽 (BookSpot · js/book.js) · 바꿀 땐 curSet
-        function curSet(v) { currentDate = isSpot(v) ? bookSpot(v.n) : new Date(+v); }
+        let currentDate = bookSpot(0);                                      // 📍 지금 보는 쪽 (js/book.js BookSpot · 0 = 표지) · 바꿀 땐 curSet
+        function curSet(v) { currentDate = bookSpot(v.n); }
         let isCoverOpen = false;
         let selectedElement = null;
         let zIndexCounter = 10;
@@ -154,24 +154,8 @@ let fontList = [
             symbols: [[0x2702, 0x27B0], [0x1F300, 0x1F5FF]]
         };
 
-        /* 📔 날짜형 다이어리 디자인 = 서버 상품 (상품공방 '날짜형바인더' · '날짜형노트' · 도련 11-04 : 상품 하나 = 디자인 하나 · 디자인이 늘어도 코드는 그대로)
-           속성 : 이름 · 규격(n) · mm · r(세로÷가로) · b(묶는 방식) · 표지색 · 테두리색 · 강조색 · 속지색 · 내지(🗒️ 그 폴더의 내지 그림 이름 · js/prod.js leafOf · 모든 날 같은 내지 · 도련 11-05 · 11-28) · 처음받기
-           DY_DESIGNS = 날짜형 디자인 모두 (권 · 가게 · 책상) · DY_COL = 디자인 id → 그 권 색 { cover, page, border, accent } (펼친 권 = 다이어리에만 칠해요 · js/dyyear.js dyyColorPaint · 도련 11-05) */
-        const DY_COL = {}, DY_DESIGNS = [];
-        const DY_DKINDS = [];   // 📅 날짜형 상품 = 없어요 (도련 2027-01-01 '형태 = 바인더 커버 · 바인더 내지 · 노트 셋 · 기능은 나중에') · [상품 종류, 모양, 권 id 글자]
-        function dyColorsBuild() {                                             // 🧁 서버 상품 그대로 (js/prod.js)
-            Object.keys(DY_COL).forEach(k => delete DY_COL[k]); DY_DESIGNS.length = 0;
-            const okC = v => /^#[0-9a-f]{6}$/i.test(v || '');
-            DY_DKINDS.forEach(([K, kind, ch]) => (window.prodList ? prodList(K) : []).forEach(x => {   // 🔎 상품 그대로 (빠지면 안 나와요 · 상품공방이 검수)
-                const P = x.P || {}, bad = !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => okC(P[n])) || !String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || (ch === 'n' && !leafOf(x, P.내지));
-                if (bad) { console.warn('🧁 날짜형 다이어리 속성이 모자라요 :', K, x.id); return; }
-                DY_COL[x.id] = { cover: String(P.표지색), page: P.속지색, border: P.테두리색, accent: P.강조색 };
-                DY_DESIGNS.push({ id: x.id, K, kind, ch, name: String(P.이름 || '').trim() || (ch === 'b' ? '날짜형 커버' : '날짜형 노트'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 = 종류 이름 (도련 11-28) */ strap: P.b === 'ring' && !!P.스트랩,   /* 🔘 스트랩 바인더 (도련 11-28) */ n: String(P.규격), mm: String(P.mm), r: +P.r, b: P.b, c: P.테두리색, lf: leafOf(x, P.내지), rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기, desk: P.처음책상, yr: P.숫자 && typeof P.숫자 === 'object' ? { 숫자: P.숫자, mm: P.mm, b: P.b, 표지색: P.표지색, 테두리색: P.테두리색, 강조색: P.강조색 } : null,   /* 🔢 표지에 새긴 해 숫자 (상품공방 '숫자' · MK.yearSvg · 12-31) */ });   // 🎁 처음 책상 자리 = 상품공방 (도련 11-06 · js/desk.js deskVolInit)
-            }));
-        }
-        dyColorsBuild();
         /* 📁 다이어리 부품 = 상품 폴더의 코드 파일 (도련 11-18 · 2단계) : 표지.svg (겉 · 펼친 둘레 · 책상 위 권) · 🔗 링 = 앱 공통 링 하나 (js/book.js BOOK_RING · 도련 12-10 '모두 공통 링으로 통일')
-           앱은 그 파일을 제자리에 깔기만 · 디자인(상품) id → { face, ring } 주소 · 날짜형 · 페이지형 바인더 · 노트 */
+           앱은 그 파일을 제자리에 깔기만 · 디자인(상품) id → { face, ring } 주소 · 바인더 · 노트 */
         const DY_FILES = {};
         function dyFilesBuild() {
             Object.keys(DY_FILES).forEach(k => delete DY_FILES[k]);
@@ -188,20 +172,20 @@ let fontList = [
         dyLookBuild();
         window.dyLook = id => (id && DY_LOOK[id]) || null;
         window.dyFaceCss = (id, u) => { const f = DY_FILES[id]; if (!(f && f.face && f.fw > 0 && f.fh > 0)) return 'none'; return u === 'px' && f.fw >= 100 ? `url("${f.face}") center / 100% 100% no-repeat` : `url("${f.face}") 0 0 / ${f.fw}${u || 'cqw'} ${f.fh}${u || 'cqw'} repeat`; };   // 📐 표지 = 규격 크기 한 장 (도련 11-28 · 그림 1 = 종이 폭 1% · 가로 100 = 한 장) : 다이어리 겉 · 펼친 둘레 (cqw) = 그대로 · 책상 위 권 · 견본 (px) = 그 칸에 한 장 · 작은 한 칸 = 이어 깔기
-        /* 📅 📄 바인더 내지 = 서버 상품 (상품공방 '날짜형내지' · '페이지내지' · 도련 11-07 · 종류 = 폴더) : date 날짜 내지 (해 없음 · 끼운 표지의 해를 따라가요) · page 페이지 내지 (쪽수 · 내지 구간)
-           규격 = 같은 크기 표지에만 끼워요 · 🧩 받으면 바인더내지 재료 (js/dyyear.js dyyShopList · js/dymaker.js) */
+        /* 📄 바인더 내지 = 서버 상품 (쪽수 · 내지 구간)
+           규격 = 같은 크기 표지에만 끼워요 · 🧩 받으면 바인더내지 재료 (js/dyshop.js dyShopList · js/dymaker.js) */
         const DY_REFILLS = [];
         function dyRefillsBuild() {
             DY_REFILLS.length = 0;
-            [['바인더내지', 'page']].forEach(([K, t]) => (window.prodList ? prodList(K) : []).forEach(x => {
+            (window.prodList ? prodList('바인더내지') : []).forEach(x => {
                 const P = x.P || {}, pg = Math.round(+P.쪽수), lf = v => leafOf(x, v);   // 🗒️ 그 폴더의 내지 그림 (js/prod.js)
-                if (!String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !lf(P.내지) || (t === 'page' && !(pg > 0))) { console.warn('🧁 바인더 내지 속성이 모자라요 :', x.id); return; }
-                const lv = t === 'page' ? [[1, pg, lf(P.내지)]].concat((Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])])) : [];
-                DY_REFILLS.push({ id: x.id, K, t, g: String(P.이름 || '').trim() || (t === 'date' ? '날짜형 내지' : '바인더 내지'),   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg: t === 'page' ? pg : 0, lv, off: !!P.숨김 });
-            }));
+                if (!String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !lf(P.내지) || !(pg > 0)) { console.warn('🧁 바인더 내지 속성이 모자라요 :', x.id); return; }
+                const lv = [[1, pg, lf(P.내지)]].concat((Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]));
+                DY_REFILLS.push({ id: x.id, g: String(P.이름 || '').trim() || '바인더 내지',   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg, lv, off: !!P.숨김 });
+            });
         }
         dyRefillsBuild();
-        if (window.prodHook) prodHook(() => { dyColorsBuild(); dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
+        if (window.prodHook) prodHook(() => { dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
 
         window.onload = () => oneReady(() => {                                  // 🔒 이 창이 다이어리를 맡았을 때만 시작 (한 기기에 하나 · js/onlyone.js)
             const first = window.PROD_LIST, local = typeof LOCAL_TEST !== 'undefined' && LOCAL_TEST, rest = () => {

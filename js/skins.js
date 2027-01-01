@@ -393,24 +393,24 @@
            지금은 규격마다 한 권 (페이지 수 DK_PAGES) · 아래 📕 유한 다이어리
            다꾸러가 실제로 많이 쓰는 모양 · 크기만 (도련 · 10-17)
            ⚠ 브랜드 이름은 절대 쓰지 않아요 (도련 · 10-18 : 팔 때 큰일나요) → 종류 · 규격 이름으로만 (화면 · 폴더 이름 · 코드 모두) */
-        /* 🧁 페이지형 다이어리 디자인 = 서버 상품 (상품공방 '페이지바인더' · '페이지노트' · 도련 11-04 : 상품 하나 = 디자인 하나 · 지금 숨김 · 팔 때) : { id, k 종류, g 이름, n 규격, mm, b 묶는 방식(ring · tn · spread · hard · thin), r 세로÷가로, c 색 }
-           📔 날짜형(1년 · 기본)은 여기가 아니라 날짜형 디자인 (js/app.js DY_DESIGNS · js/dyyear.js) · 'basic' = 날짜형으로 쓰는 중 (dyNow 가 펼친 권의 모양을 줘요) */
+        /* 🧁 다이어리 디자인 = 서버 상품 (바인더커버 · 노트 · 상품 하나 = 디자인 하나) : { id, k 종류, g 이름, n 규격, mm, b 묶는 방식(ring · tn · spread · hard · thin), r 세로÷가로, c 색 } */
         const DY_TYPES = [], DY_PKINDS = [['바인더커버', '바인더'], ['노트', '노트']];
         function dyTypesBuild() {                                              // 🧁 서버 상품 그대로
             DY_TYPES.length = 0;
             DY_PKINDS.forEach(([K, k]) => (window.prodList ? prodList(K) : []).forEach(x => {
                 const P = x.P || {};                                           // 🔎 상품 그대로 (빠지면 안 나와요)
-                const hx = v => /^#[0-9a-f]{6}$/i.test(v || ''), lf = v => leafOf(x, v), pg = Math.round(+P.쪽수);   // 📐 날짜형과 같은 설계도 (도련 11-05) : 4색 · 쪽수 · 내지(+ 구간)
-                if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => hx(P[n])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 페이지바인더 = 표지 (내지는 바인더내지 상품 · 981) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 페이지형 다이어리 속성이 모자라요 :', K, x.id); return; }
+                const hx = v => /^#[0-9a-f]{6}$/i.test(v || ''), lf = v => leafOf(x, v), pg = Math.round(+P.쪽수);
+                if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => hx(P[n])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 바인더 = 커버 (내지는 바인더내지 상품) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 다이어리 상품 속성이 모자라요 :', K, x.id); return; }
                 const lv = (Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]);
                 const c = (String(P.표지색).match(/#[0-9a-f]{6}/i) || [P.테두리색])[0];   // 책 그림 색 = 표지 첫 색
                 DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
             }));
         }
         dyTypesBuild();
-        window.dyStrapOf = pid => { const d = (typeof DY_DESIGNS !== 'undefined' ? DY_DESIGNS : []).find(x => x.id === pid) || DY_TYPES.find(x => x.id === pid); return !!(d && d.strap); };   // 🔘 그 표지 상품이 스트랩인지 (js/binderroom.js)
+        window.dyStrapOf = pid => { const d = DY_TYPES.find(x => x.id === pid); return !!(d && d.strap); };   // 🔘 그 표지 상품이 스트랩인지 (js/binderroom.js)
         if (window.prodHook) prodHook(dyTypesBuild);                          // 📦 내 실물 (js/mine.js)
-        const DY_DEF = 'basic';                                                // 처음 설치하면 기본 다이어리
+        const DY_DEF = 'basic';                                                // '다이어리가 없어요' (가진 권이 하나도 없을 때)
+        const DY_NONE = { id: DY_DEF, k: '다이어리', g: '다이어리', n: 'A6', mm: '105×148', b: 'thin', r: 1.409524, c: '#ffb6c1' };   // 그때의 빈 모양
         const DY_TAB = ['다이어리', '노트', '바인더'];                         // 고르기 창 위 카테고리 = k (도련 · 10-18 : 실물 모양으로 · 저장 폴더는 나누지 않아요 · 다이어리.json kind)
         /* 📕 유한 다이어리 저장 규칙 (도련 · 10-17 · 10-26 폴더 한 줄 : 말랑달콤 / 페이지노트 · 페이지바인더 / <권 id>-… · 아래 폴더 이름 규칙은 이제 안내용) : 말랑달콤 / 다꾸 / 디자인 (규격) [n권] / …
            - 한 권에 폴더 하나 · 그 안 '다이어리.json' 에 id · 디자인 · 규격 · 페이지 수 · 장마다 처음 꾸민 날 (days)
@@ -439,9 +439,7 @@
             const ch = DY_H - PAGE_BORDER * 2 - PAGE_HEADER_H; return [ch / t.r, ch];
         }
         const dyFind = id => DY_TYPES.find(t => t.id === id) || (typeof dmkGet === 'function' ? dmkGet(id) : null);   // 📓 내가 만든 노트 · 바인더도 (js/dymaker.js)
-        /* 📔 날짜형 = 'basic' (날짜 · 1년 · 보관소 = js/dyyear.js) · 모양 = 펼친 권의 디자인 (규격 · 묶음 · 도련 11-04 · js/dyyear.js dyyBookType) */
-        const dyNow = () => dyFind(prefGet(DY_KEY, DY_LOCAL)) || (typeof dmkAll === 'function' && dmkAll()[0]) || (window.dyyBookType ? dyyBookType() : null);   // 고른 권 → 가진 권 중 새것 → 한 권도 없으면 빈 모양
-           // js/dyyear.js 가 이 파일 뒤라 처음엔 없어요
+        const dyNow = () => dyFind(prefGet(DY_KEY, DY_LOCAL)) || (typeof dmkAll === 'function' && dmkAll()[0]) || DY_NONE;   // 지금 권 = 고른 권 → 가진 권 중 새것 → 없으면 빈 모양
         const dyLook = dyNow;
         /* 📖 펼침면 (도련 · 10-17) : 모든 다이어리는 펼친 두 쪽이 하루예요
            - 저장은 늘 두 쪽짜리 종이 하나 (getPageSize = 두 쪽 크기) · 보는 방법만 기기마다 설정 · 날짜바 스위치로 골라요 (⬅ 왼쪽 페이지 · ➡ 오른쪽 페이지)
@@ -516,10 +514,10 @@
             const p = document.getElementById('innerPage'); return p ? p.getBoundingClientRect() : null;
         }
         function dySet(id) {
-            const t = id === DY_DEF ? ((window.dyyBookType && dyyBookType()) || { id: DY_DEF }) : dyFind(id) || dyNow();   // 📔 날짜형 = 'basic' (모양 = 펼친 권 · DY_TYPES 엔 없어요 · 도련 11-15 : 예전엔 페이지형에서 날짜형으로 못 돌아갔어요)
+            const t = id === DY_DEF ? DY_NONE : dyFind(id) || dyNow();
             if (t.id !== dyNow().id) {
                 if (isCoverOpen && !turn) saveData(false);                     // 지금 장을 먼저 저장 (다이어리가 바뀌면 저장 키가 바뀌어요)
-                prefSet(DY_KEY, DY_LOCAL, id === DY_DEF ? DY_DEF : t.id);
+                prefSet(DY_KEY, DY_LOCAL, t.id);
                 if (dkType() && isCoverOpen) { curSet(dyOpenDate()); selectedElement = null; }   // 📕 다른 노트 · 바인더로 바꾸면 그 권의 마지막으로 꾸민 장 (없으면 1장)
                 if (typeof refreshLayout === 'function') refreshLayout(); else dyDeco();
                 dkSync(true);
@@ -550,20 +548,17 @@
            - 📤 꺼내기 (펼침면 가운데 링 위 작은 버튼) : 링이 열리고 두 쪽이 빠져나와 가운데 틈이 닫혀 맞붙고 · 바인더(표지 · 링)는 빠지고 · 가운데에 테이프가 가로로 붙어요
              → 책상 위 종이 두 장 · 스티커가 가운데를 넘나들며 마음대로
            - 📥 끼우기 : 펀치를 꼭 거쳐요 (기본펀치는 처음부터 · ✂️ 문구함 → 🕳️ 펀치) · 6공 자리에 구멍이 뚫리고 (구멍에 걸친 꾸밈에도 구멍) · 테이프를 떼고 링에 끼워 닫아요
-           - 장마다 상태 : 설정 'diary_binder' { 권 id : { 장(날짜형 = 'YYYY-MM-DD') : 1 꺼냄 | 2 구멍 뚫음 } } · 뚫은 구멍은 늘 남아요 (다시 꺼내도) */
+           - 장마다 상태 : 설정 'diary_binder' { 권 id : { 쪽 번호 : 1 꺼냄 | 2 구멍 뚫음 } } · 뚫은 구멍은 늘 남아요 (다시 꺼내도) */
         const BD_KEY = 'diary_binder', BD_LOCAL = 'malang_diary_binder';
         const PUNCHES = [['basic', '기본펀치', '#9aa0aa']];                      // 🕳️ 펀치 (나중에 문구점 · 예쁜 펀치)
         const punchNow = () => PUNCHES[0];                                    // 🕳️ 고른 펀치 칸 (diary_punch) 은 지웠어요 (도련 12-18 · 펀치는 기본펀치 하나 · 고르는 곳 없음)
-        /* 📔 📕 날짜형 · 페이지형 바인더 모두 같은 기능 (도련 11-05 · 통합) : 권 = 페이지형 dyNow().id · 날짜형 펼친 권 id (2026b-분홍-1) · 장 = 페이지형 장 번호 · 날짜형 '2026-10-28'
-           diary_binder · diary_free · diary_holes 모두 { 권 : { 장 : … } } 한 모양 · 📎 diary_clips { 권 : { 색 : 자리 } }
-           💾 저장 = 그 권 폴더 / 상태.json 하나에 그 권 몫만 (도련 11-07 · 982 · 키 'dys_<권 폴더 id>' · js/drive.js STATE_KEY_RE) · 펼칠 때 그 권 것만 읽어요 · 버리면 폴더째 같이
+        /* 📕 권마다 상태 : diary_binder · diary_free · diary_holes { 권 : { 쪽 번호 : … } } · 📎 diary_clips { 권 : { 색 : 자리 } }
+           💾 저장 = 그 권 폴더 / 상태.json 하나에 그 권 몫만 (키 'dys_<권 폴더 id>' · js/drive.js STATE_KEY_RE) · 펼칠 때 그 권 것만 읽어요 · 버리면 폴더째 같이
            부르는 곳은 예전 모양 그대로 (bsGet · bsSet = 지금 권만 담은 { 권 : 값 }) · 게스트 = 이 기기 */
         const BS_LOCAL = { diary_clips: 'malang_diary_clips', diary_holes: 'malang_diary_holes', diary_free: 'malang_diary_free', diary_binder: 'malang_diary_binder' };
         const bsCloud = () => typeof drive !== 'undefined' && drive.ready && !drive.guest;
-        function bsFid(b, make) {                                              // 권 → 그 권 폴더 id (📔 날짜형 = 권 id · 📕 페이지형 = dk… · 기본 다이어리 = 펼친 날짜형 권)
-            if (!b) return '';
-            if (b === DY_DEF) return window.dyyBookId ? dyyBookId() : '';
-            if (/^\d{4}[a-z]-.+-\d+$/.test(b)) return b;
+        function bsFid(b, make) {                                              // 권 → 그 권 폴더 id ('dk…')
+            if (!b || b === DY_DEF) return '';
             const m = dkMap(); if (m[b]) return m[b];
             return make && typeof dyNow === 'function' && dyNow().id === b ? dkId(true) || '' : '';
         }
@@ -589,9 +584,9 @@
             });
         }
         function bsLoaded() { try { if (typeof gdSync === 'function') gdSync(); if (typeof gdHoleSync === 'function') gdHoleSync(); if (typeof bdSync === 'function') bdSync(); } catch (e) { console.warn('📔 상태 다시 그리기', e); } }
-        const bdBook = () => dkIs(currentDate) ? (dyNow() || {}).id || '' : (window.dyyBookId ? dyyBookId() : '');
-        const bdPg = () => { const d = currentDate; return dkIs(d) ? dkNo(d) : ymd(d); };
-        const bdLay = () => { const t = dyLook(); return !!t && t.b === 'ring' && isCoverOpen && !!bdBook() && (dkIs(currentDate) ? dkNo(currentDate) > 0 : !dkType()) && !(typeof dkCv === 'function' && dkCv()); };   // 6공 바인더 속지 (폰도)
+        const bdBook = () => (dkType() || {}).id || '';
+        const bdPg = () => dkNo(currentDate);
+        const bdLay = () => { const t = dyLook(); return !!t && t.b === 'ring' && isCoverOpen && !!bdBook() && dkNo(currentDate) > 0 && !(typeof dkCv === 'function' && dkCv()); };   // 6공 바인더 속지 (폰도)
         const bdOn = () => bdLay() && dvDev() !== 'phone';                     // 📱 폰에선 꺼내기를 못 해요 (도련 10-18 · 버튼도 안 생겨요)
         function bdGet() { if (!bdLay()) return 0; const m = bsGet(BD_KEY), b = m[bdBook()] || {}; return +b[bdPg()] || 0; }
         function bdPut(v) {
@@ -1814,7 +1809,7 @@
         function gdSync() {                                                     // dyDeco 끝에서 : 📎 그 권의 집게 · 🪡 처음 열면 핀셋
             if (!spKeep()) return;                                              // 🏠 연습장에선 진짜 다이어리 집게를 맞추지 않아요 (닫으면 다시)
             const ip = gdIp(), cv = spPage(); if (!ip || !cv) return;
-            const book = dyNow().id === DY_DEF && window.dyyBookId ? dyyBookId() || DY_DEF : dyNow().id, saved = bsGet(GD_CLIP)[book] || bsGet(GD_CLIP)[dyNow().id] || {};   /* 📔 날짜형 = 권마다 (예전엔 모든 날짜형이 한 자리) */
+            const book = dyNow().id, saved = bsGet(GD_CLIP)[book] || {};
             const sig = JSON.stringify(saved), busy = (gdHeld && gdHeld.startsWith('clip-')) || (gdG && gdG.k === 'rail');
             if (gdBook !== book || (sig !== gdClipSig && !busy)) {             // 다른 권 = 그 권의 집게로 · 드라이브를 읽은 뒤 저장이 달라졌어도 (도련 10-30 : 읽기 전 모습이 남지 않게)
                 gdClipSig = sig;
@@ -1868,15 +1863,15 @@
             }
             const dk = t.id + t.b; if (bk.dataset.k !== dk) { const [b, f, h] = dyParts(t); bk.innerHTML = b; fr.innerHTML = f; hl.innerHTML = h; bk.dataset.k = fr.dataset.k = dk; }
             [bk, fr, hl].forEach(el => Object.assign(el.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }));
-            page.dataset.dy = book.dataset.dy = t.b; page.style.setProperty('--dy-c', t.id === DY_DEF ? 'var(--border-color)' : t.c);   /* 📔 날짜형 = 그 권 색 */   // 📔 기본 다이어리 테두리는 고른 페이지 색을 따라가요 (10-18)
+            page.dataset.dy = book.dataset.dy = t.b; page.style.setProperty('--dy-c', t.c);
             page.classList.add('dy-noholes');                                  // 펼침면은 링 구멍 대신 가운데 묶음 (링 · 밴드 · 실)
-            if (window.dyyColorPaint) dyyColorPaint();                         // 🎨 펼친 권의 색 (날짜형만 · js/dyyear.js)
+            if (window.dyColorPaint) dyColorPaint();                         // 🎨 펼친 권의 색 (js/dycolor.js)
             dkCoverPaint();
             bdSync();
             gdSync();                                                          // ✂️ 📎 집게 · 🪡 핀셋
         }
         /* 📕 표지 꾸미기 (표꾸 · 도련 10-18) : 모든 다이어리 (도련 12-30 '모두 다 표지꾸미기로')
-           - 표지 = 0장 (dkAt(0) = BookSpot 0) · 📓 🗂️ 페이지형 = 키 dkp_<권 id>_0 → <권 id>-표지.json · 📔 날짜형 = 키 diary_<권 id>_cover → 권 폴더 표지.json (js/drive.js dayFileName) → 속지처럼 스티커 메뉴로 그대로 꾸며요
+           - 표지 = 0장 (dkAt(0) = BookSpot 0) · 키 dkp_<권 id>_0 → 권 폴더 표지.json → 속지처럼 스티커 메뉴로 그대로 꾸며요
            - 표꾸 화면 : 로그인 때 겉표지처럼 접힌 앞표지 한 쪽 (펼친 면의 오른쪽 쪽 자리) · 다음 장으로 넘기면 1장이에요
            - 닫힌 겉표지 : 그 다이어리 색 + 앞표지(오른쪽 쪽)에 붙인 것 (#cvDeco · 눌러도 그대로 열려요) */
         function dkCoverEdit() {
@@ -1890,7 +1885,7 @@
            - 나가기 = 표지를 밀어 열기 (dkUnfold) · ✕ 로 내려놓기 (dkCvOut · 보던 장은 그대로 기억) */
         let cvBack = null;
         function dkCvIn() {
-            if (isCoverOpen || turn || !dyNow() || (window.dyyBook && !dkType() && !dyyBook())) return false;
+            if (isCoverOpen || turn || !dkType()) return false;
             cvBack = spotCopy(currentDate); isCoverOpen = true; curSet(dkAt(0)); selectedElement = null;
             document.getElementById('innerPage').style.display = 'flex';
             dkCvSync(); refreshLayout(); loadData();
@@ -1900,7 +1895,7 @@
         function dkCvOut() {
             if (!dkCv() || turn) return false;
             saveData(false);
-            isCoverOpen = false; selectedElement = null; curSet(cvBack && !(dkIs(cvBack) && !dkNo(cvBack)) ? cvBack : dyOpenDate() || new Date()); cvBack = null;
+            isCoverOpen = false; selectedElement = null; curSet(cvBack && dkNo(cvBack) ? cvBack : dyOpenDate()); cvBack = null;
             document.getElementById('innerPage').style.display = 'none';
             dkCvSync(); refreshLayout(); updateTextPanel();
             return true;
@@ -1967,12 +1962,12 @@
         function dkCoverPaint() { dkCoverPaint0(); if (window.ckVnPaint) { ckVnPaint(); setTimeout(ckSync, 0); } }   // 🧥 투명커버 (js/dycase.js)
         function dkCoverPaint0() {
             cvTipSync();
-            const cv = document.getElementById('coverPage'), t = dkType(), can = !!dyNow(); if (!cv) return;
+            const cv = document.getElementById('coverPage'), t = dkType(), can = !!t; if (!cv) return;
             cv.classList.toggle('cv-book', !!t);
             cv.classList.toggle('cv-can', can);                                // 📕 꾸밀 수 있는 표지 (스티커가 밖으로 · css)
             let box = document.getElementById('cvDeco');
             if (!can) { if (box) box.remove(); return; }
-            cv.style.setProperty('--dy-c', t ? t.c : 'var(--border-color)');   // 📔 날짜형 = 그 권 테두리 색
+            cv.style.setProperty('--dy-c', t.c);
             const key = getDateKey(dkAt(0));
             if (!drive.guest && drive.ready && !drive.loadedDays.has(key)) { if (box) box.innerHTML = ''; ensureKeyLoaded(key).then(ok => { if (ok && getDateKey(dkAt(0)) === key) dkCoverPaint(); }).catch(() => {}); return; }
             if (!box) { box = document.createElement('div'); box.id = 'cvDeco'; box.className = 'cv-deco'; box.setAttribute('aria-hidden', 'true'); cv.appendChild(box); }
@@ -1981,10 +1976,9 @@
             box.innerHTML = '';
             readDayData(dkAt(0)).forEach(d => box.appendChild(createElementFromData(d, false)));
         }
-        /* 📕 유한 다이어리 (도련 · 10-18) : 기본이 아닌 다이어리 = 페이지 수가 정해진 다이어리 · 늘 페이지 기준 (날짜 기준 유한은 없앰)
+        /* 📕 다이어리 한 권의 쪽 (도련 · 10-18) : 페이지 수가 정해져 있어요
            - 장 = 펼친 두 쪽 하나 · 저장 키 dkp_<권 id>_<장> · 다이어리.json = dkb_<권 id> (js/drive.js)
-           - 지금 보는 곳(currentDate) = 장은 BookSpot(n) (js/book.js · dkAt · 도련 11-15 : 예전 '2000년 1월 n일' 가짜 날짜) → getDateKey 가 장 키로 바꿔요
-             진짜 날짜 (오늘 · 달력 · 검색 · D-day) 는 늘 진짜 날짜예요 · 2000년 날짜는 장으로만 써요
+           - 지금 보는 쪽 = currentDate (js/book.js BookSpot · 0 = 표지) → getDateKey 가 쪽 키로 바꿔요 · 진짜 날짜 (달력 · D-day) 는 그 쪽을 처음 꾸민 날 (dkReal)
            - 지금은 규격마다 한 권 (diary_books : 규격 id → 권 id) · 문구점 디자인이 생기면 디자인마다 권
            - ☁ 로그인 중에는 권 id 를 드라이브 설정.json 것만 따라요 (도련 10-20 · 기기 브라우저 기억 malang_books 은 로그인 전 · 게스트용)
              새 권 id 는 규격 id 로 정해요 (dk + 규격 id) → 두 기기가 따로 처음 꾸며도 같은 권 · 말랑달콤 폴더를 지우면 모든 기기가 같은 빈 권에서 다시 시작
@@ -1993,7 +1987,7 @@
            - 위 바 가운데 : 페이지 수가 기본 · 누르면 그 장을 처음 꾸민 날 (빈 장은 '새 장') ↔ 다시 누르면 페이지 수 (☁ 설정.json diary_bkview · 기기마다 같아요)
            - 📅 달력 : 꾸민 날만 누를 수 있고 나머지는 회색 · 누르면 그날 처음 꾸민 장 · 여러 장이면 작은 숫자 (js/month.js)
            - 🔍 검색 : 이 다이어리 장들에서 찾아요 (js/search.js)
-           - 마지막 장에서 더 넘기면 "기본 다이어리로 넘어갈까요?" */
+           - 마지막 쪽에서 더 넘기면 "페이지의 끝이에요" */
         const DK_KEY = 'diary_books', DK_LOCAL = 'malang_books', DK_VIEW = 'malang_bkview', DK_VIEW_KEY = 'diary_bkview', DK_PAGES = 30;
         const dkType = () => { const t = dyNow(); return t.id === DY_DEF ? null : t; };
         function dkMap() { const m = prefGet(DK_KEY, DK_LOCAL); return m && typeof m === 'object' ? m : {}; }   // 규격 id → 권 id (☁ 로그인 중엔 드라이브 것만 · js/drive.js prefGet)
@@ -2005,10 +1999,10 @@
             prefSet(DK_KEY, DK_LOCAL, o);
             return o[t.id];
         }
-        const dkIs = d => isSpot(d);                                            // 날짜가 아닌 쪽인지 (📕 표지 0 · 📓 🗂️ 페이지형 장 · js/book.js BookSpot · 도련 11-15 : 예전 '2000년 1월 n일' 가짜 날짜)
+        const dkIs = isSpot;                                                   // 쪽인지 (진짜 날짜가 아니라 · js/book.js)
         const dkNo = d => d.n;
         const dkAt = n => bookSpot(n);
-        function dkKey(date) { if (!dkIs(date) || !dkType()) return null; const id = dkId(true), ck = !dkNo(date) && window.ckKeyOf ? ckKeyOf(dkType().id) : ''; return `dkp_${id}_${dkNo(date)}${ck ? '-' + ck : ''}`; }   // js/page.js getDateKey
+        function dkKey(date) { if (!date || !dkType()) return null; const id = dkId(true), ck = !dkNo(date) && window.ckKeyOf ? ckKeyOf(dkType().id) : ''; return `dkp_${id}_${dkNo(date)}${ck ? '-' + ck : ''}`; }   // js/page.js getDateKey
         function dkInfoOf(id) {                                                // 다이어리.json 내용 (아직 없으면 그 규격으로 새로)
             let o = null; try { o = JSON.parse(store.getItem('dkb_' + id)); } catch (e) {}
             if (o && o.id) return dkInfo(o);
@@ -2035,36 +2029,35 @@
         const dkDayOf = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
         function dkReal(date) {                                                // 장 날짜 → 그 장을 처음 꾸민 날 (빈 장은 오늘) · D-day 같은 진짜 날짜용
             if (!dkIs(date)) return date;
-            if (!dkType()) return new Date();                                      // 📔 날짜형 표지 = 오늘
+            if (!dkType()) return new Date();
             const s = dkNow().days[dkNo(date)]; return s ? dkDayOf(s) : new Date();
         }
         const dkView = () => prefGet(DK_VIEW_KEY, DK_VIEW) === 'date' ? 'date' : 'page';   // ☁ 설정.json (기기마다 같아요 · 도련 10-20)
         function dkLabel(date) {                                               // 위 바 가운데 글 (js/page.js formatDate)
-            if (dkIs(date) && !dkNo(date) && !dkType()) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : window.ckClear && ckClear(dkyCur()) ? '🧥 투명커버 꾸미기' : '📕 표지 꾸미기');   // 📔 날짜형 표지
-            if (!dkIs(date) || !dkType()) return '';
+            if (!dkType()) return '';
             const o = dkNow(), n = dkNo(date);
             if (!n) return ((dyNow() || {}).b === 'ring' ? '📕 커버 꾸미기' : window.ckClear && ckClear(dkyCur()) ? '🧥 투명커버 꾸미기' : '📕 표지 꾸미기');
             if (dkView() === 'date') return o.days[n] ? formatDate(dkDayOf(o.days[n])) : '새 펼침면';
             return `${n} / ${o.pages} 펼침면`;   // 📖 펼침면 = 왼쪽 · 오른쪽 = 하루치 (도련 11-24)
         }
-        function dkTap() {                                                     // 위 바 가운데를 누르면 : 유한은 페이지 수 ↔ 날짜 · 기본은 한 달 모아보기
-            if (!dkType()) { if (window.openMonth) openMonth(); return; }
+        function dkTap() {                                                     // 위 바 가운데를 누르면 : 페이지 수 ↔ 그 쪽을 처음 꾸민 날
+            if (!dkType()) return;
             prefSet(DK_VIEW_KEY, DK_VIEW, dkView() === 'date' ? 'page' : 'date');
             document.getElementById('pageDateDisplay').innerText = formatDate(currentDate);
         }
         function dkPath(date) {                                                // 💾 저장 알림에 보여 줄 자리
-            if (!dkIs(date) || !dkType()) return '';
-            const id = dkId(true), o = dkInfoOf(id), b = drive.books && drive.books.get(id);
+            if (!dkType()) return '';
+            const id = dkId(true);
             return `${DIRS.diary}/${dkBookName(id)}/${dkNo(date) ? '펼침면' + dkNo(date) : '표지'}.json`;   // 📕 다이어리 / 그 권 폴더 (도련 11-07)
         }
-        function dkCv() { return isCoverOpen && dkIs(currentDate) && dkNo(currentDate) === 0; }   // 📕 지금 표지를 꾸미는 중
+        function dkCv() { return isCoverOpen && dkNo(currentDate) === 0; }   // 📕 지금 표지를 꾸미는 중
         function dkCvSync() { const ip = document.getElementById('innerPage'), cv = dkCv(); if (ip && ip.classList.contains('dk-cover') !== cv) { ip.classList.toggle('dk-cover', cv); dyDeco(); } const b = document.getElementById('diaryBook'); if (b) b.classList.toggle('dk-cv', cv); bdSync(); }   // 📕 표꾸 중 : 접힌 겉표지 모양 (앞표지 한 쪽)
-        /* 고른 다이어리와 지금 펼친 날짜가 맞는지 (유한인데 진짜 날짜 · 기본인데 장 날짜 · 페이지 수를 넘음) → 맞는 곳으로 */
+        /* 고른 다이어리와 지금 쪽이 맞는지 (로그인 뒤 처음 · 페이지 수를 넘음) → 마지막으로 꾸민 쪽으로 */
         function dkSync(load) {
-            const bk = !!dkType(), on = dkIs(currentDate), cvAt = on && dkNo(currentDate) === 0;   // 📕 표지(0장)는 날짜형도 그대로
-            if (cvAt ? !dyNow() : (bk !== on || (bk && dkNo(currentDate) > dkNow().pages))) {
+            const n = dkNo(currentDate);
+            if (dkType() && (n ? n > dkNow().pages : !isCoverOpen)) {
                 if (window.dyViewSet) dyViewSet('l');
-                curSet(bk ? dyOpenDate() : dyOpenDate() || new Date());
+                curSet(dyOpenDate());
                 selectedElement = null;
             } else if (!load) return dkCvSync();
             dkCvSync();
@@ -2075,90 +2068,35 @@
         async function dkFix() {
             const id = dkId(false); if (!id) return;
             await ensureKeyLoaded('dkb_' + id);
-            if (!dkType() || dkId(false) !== id || !isCoverOpen || turn || !dkIs(currentDate) || !dkNo(currentDate)) return;
+            if (!dkType() || dkId(false) !== id || !isCoverOpen || turn || !dkNo(currentDate)) return;
             const o = dkNow(), f = dkFilled(o), n = dkNo(currentDate);
             if (f.length && !o.days[n] && f[f.length - 1] !== n) goToDate(dkAt(f[f.length - 1]));
             else document.getElementById('pageDateDisplay').innerText = formatDate(currentDate);
         }
         let dkEndAt = 0;
         async function dkEnd(dir) {                                            // 마지막 장에서 더 넘기려고 할 때 (js/page.js beginCurl)
-            if (dkIs(currentDate) && !dkNo(currentDate)) return;               // 📕 표지에서 앞으로는 없어요
-            if (!dkType()) { if (window.dyyEnd) dyyEnd(dir); return; }       // 📔 기본 다이어리 : 그 해 끝 (js/dyyear.js)
-            if (dir < 0 || !dkIs(currentDate) || dkNo(currentDate) < dkNow().pages || performance.now() - dkEndAt < 2500) return;
+            if (!dkType() || !dkNo(currentDate)) return;                       // 📕 표지에서 앞으로는 없어요
+            if (dir < 0 || dkNo(currentDate) < dkNow().pages || performance.now() - dkEndAt < 2500) return;
             dkEndAt = performance.now();
-            await showMsg('📔 페이지의 끝이에요.');                          // 끝이라고만 (도련 2027-01-01 · 날짜형 다이어리와 같은 말 · js/dyyear.js dyyEnd)
+            await showMsg('📔 페이지의 끝이에요.');                          // 끝이라고만 (도련 2027-01-01)
             dkEndAt = performance.now();
         }
-        /* 🗂 꾸민 페이지만 보기 (도련 · 10-17) : 켜면 넘길 때 빈 날은 건너뛰고 꾸민 날만 (5 · 6 · 9 → 7 · 8 은 안 보여요)
-           - 켜면 빈 페이지는 절대 안 보여요 (오늘도) · 다이어리를 열면 마지막으로 꾸민 날 · 꾸민 날이 하나도 없을 때만 오늘
-           - 처음 · 마지막 꾸민 날에서 더 넘기면 안 넘어가요 · 새 날은 날짜 바 달력으로 골라서 가요
-           - 꺼져 있으면 열 때 그 날짜 (오늘) · 넘길 때 하루씩
-           - 모든 다이어리 공통 (보는 방법이라서) · 저장은 그대로 · 설정.json 'diary_filled' · 게스트는 이 기기 'malang_filled'
-           - 꾸민 날 목록 : 드라이브의 날짜 파일 목록 (켜져 있으면 처음 한 번 · driveEnumerateAll) + 이 기기에서 읽거나 고친 날
-           - 📕 유한 다이어리 : 열면 켜고 끄기와 상관없이 마지막으로 꾸민 장 · 켜면 꾸민 장 + 마지막으로 꾸민 다음 빈 장 하나만 넘겨요 */
+        /* 🗂 꾸민 페이지만 보기 (도련 · 10-17) : 켜면 꾸민 쪽 + 마지막으로 꾸민 다음 빈 쪽 하나만 넘겨요 · 꾸민 쪽은 다이어리.json days
+           - 모든 다이어리 공통 (보는 방법) · 설정.json 'diary_filled' · 게스트는 이 기기 'malang_filled' · 열면 켜고 끄기와 상관없이 마지막으로 꾸민 쪽 */
         const DF_KEY = 'diary_filled', DF_LOCAL = 'malang_filled';
-        let dfList = null, dfGen = -1, dfLoading = null, dfBook = '';
         const dfOn = () => prefGet(DF_KEY, DF_LOCAL) === 'on';
-        function dfSet(on) { prefSet(DF_KEY, DF_LOCAL, on ? 'on' : 'off'); dfRender(); if (on) dfFix(); }
+        function dfSet(on) { prefSet(DF_KEY, DF_LOCAL, on ? 'on' : 'off'); dfRender(); if (on) dkFix(); }
         function dfRender() { const s = document.getElementById('dyFillSw'); if (s) s.checked = dfOn(); }
-        function dfLoad() {
-            const bk = window.dyyBookId ? dyyBookId() : '';                  // 📔 펼친 권 것만 (권이 바뀌면 다시)
-            if (dfGen !== drive.gen || dfBook !== bk) { dfList = null; dfGen = drive.gen; dfBook = bk; }
-            if (dfList || dfLoading || !dfOn() || drive.guest || !drive.ready || !bk) return dfLoading;
-            const gen = drive.gen;
-            dfLoading = driveEnumerateAll(bk).then(a => { if (gen === drive.gen && dfBook === bk) dfList = new Set(a.map(f => f.key)); }).catch(() => {}).finally(() => { dfLoading = null; });
-            return dfLoading;
-        }
-        function dfHas(k) {                                                    // 읽었거나 고친 날은 지금 내용으로 · 아니면 드라이브 목록으로
-            if (drive.guest || drive.loadedDays.has(k) || drive.dirtyKeys.has(k)) return store.getItem(k) !== null;
-            return !!(dfList && dfList.has(k));
-        }
-        /* 넘길 날 : 꺼져 있으면 하루 앞 · 뒤 / 켜져 있으면 꾸민 날 중 가장 가까운 날 (없으면 null = 안 넘어가요) */
+        /* 넘길 쪽 (없으면 null = 안 넘어가요) */
         function dyStep(date, dir) {
-            if (!dkType() && dkIs(date) && !dkNo(date)) {                      // 📔 날짜형 표지 → 다음 = 오늘 (꾸민 날만 보기면 마지막으로 꾸민 날) · 앞 = 없음
-                if (dir < 0) return null;
-                const td = window.dyyClamp ? dyyClamp(new Date()) : new Date(), o = dfOn() ? dyOpenDate() : null;
-                return o && !dkIs(o) ? o : td;
-            }
-            if (dkType() && dkIs(date)) {                                      // 📕 유한 : 1장 ~ 마지막 장
-                const o = dkNow(), n = dkNo(date), f = dkFilled(o);
-                if (!dfOn()) { const to = n + dir; return to >= 1 && to <= o.pages ? dkAt(to) : null; }
-                const nx = (f.length ? f[f.length - 1] : 0) + 1, list = f.concat(nx <= o.pages ? [nx] : []).filter(x => dir > 0 ? x > n : x < n);
-                return list.length ? dkAt(dir > 0 ? list[0] : list[list.length - 1]) : null;
-            }
-            const yin = d => window.dyyIn ? dyyIn(d) : d;                     // 📔 기본 다이어리는 펼친 해 안에서만 (js/dyyear.js · 넘어가면 null → dkEnd)
-            if (!dfOn()) return yin(addDays(date, dir));
-            dfLoad();
-            if (!dfList && !drive.guest) return yin(addDays(date, dir));      // 목록을 받기 전에는 하루씩
-            const cur = getDateKey(date), list = dfDays().filter(k => (dir > 0 ? k > cur : k < cur) && yin(dfDate(k)));
-            return list.length ? dfDate(dir > 0 ? list[0] : list[list.length - 1]) : null;
+            if (!dkType()) return null;
+            const o = dkNow(), n = dkNo(date), f = dkFilled(o);
+            if (!dfOn()) { const to = n + dir; return to >= 1 && to <= o.pages ? dkAt(to) : null; }
+            const nx = (f.length ? f[f.length - 1] : 0) + 1, list = f.concat(nx <= o.pages ? [nx] : []).filter(x => dir > 0 ? x > n : x < n);
+            return list.length ? dkAt(dir > 0 ? list[0] : list[list.length - 1]) : null;
         }
-        function dfDays() {                                                    // 꾸민 날 (오래된 날부터)
-            const keys = new Set(dfList || []);
-            store.keys().forEach(k => { if (DAY_KEY_RE.test(k)) keys.add(k); });
-            const bk = window.dyyBookId ? dyyBookId() : '';                   // 📔 펼친 권 것만 (js/dyyear.js)
-            return [...keys].filter(k => { const p = parseDayKey(k); return p.b === bk && !p.cover; }).filter(dfHas).sort();
-        }
-        const dfDate = k => { const p = parseDayKey(k); return new Date(p.y, p.m - 1, p.d); };
-        /* 다이어리를 열 때 갈 날 : 켜져 있으면 마지막으로 꾸민 날 (목록을 아직 못 받았거나 하나도 없으면 null = 그대로) */
-        function dyOpenDate() {
-            if (dkType()) { const f = dkFilled(dkNow()); return dkAt(f.length ? f[f.length - 1] : 1); }   // 📕 유한 : 마지막으로 꾸민 장
-            const yc = d => window.dyyClamp ? dyyClamp(d) : d;                 // 📔 펼친 해 안의 날 (js/dyyear.js dyyClamp)
-            const keep = () => window.dyyClamp ? yc(isSpot(currentDate) ? new Date() : new Date(currentDate)) : null;   // 그대로 (펼친 해 밖이면 그 해 안으로)
-            if (!dfOn()) return keep();
-            dfLoad();
-            if (!dfList && !drive.guest) return keep();
-            const d = dfDays().filter(k => !window.dyyIn || dyyIn(dfDate(k))); return d.length ? dfDate(d[d.length - 1]) : keep();
-        }
-        /* 목록을 받은 뒤 · 켰을 때 : 지금 빈 페이지를 보고 있으면 마지막으로 꾸민 날로 */
-        async function dfFix() {
-            if (dkType()) return dkFix();
-            await dfLoad();
-            if (!dfOn() || !isCoverOpen || turn) return;
-            const cur = getDateKey(currentDate);
-            if (dfHas(cur)) return;
-            const d = dfDays(); if (d.length && d[d.length - 1] !== cur) goToDate(dfDate(d[d.length - 1]));
-        }
+        /* 다이어리를 열 때 갈 쪽 = 마지막으로 꾸민 쪽 (없으면 1) */
+        function dyOpenDate() { const f = dkType() ? dkFilled(dkNow()) : []; return dkAt(f.length ? f[f.length - 1] : 1); }
         /* 📒 다이어리 고르기 창 */
         function dyThumb(t, sk) {                                              // sk : 다이어리 4색 (테두리 · 속지 색)
             const H = 56, W = Math.round(H / t.r * 2);                             // 모두 펼친 두 쪽 그대로 (실제 비율)
@@ -2199,8 +2137,8 @@
             dyRender();
             if ((g === 'mine' || dyKind === '다이어리') && typeof dmkSync === 'function') dmkSync(dyKind);   // 드라이브의 내노트 · 내바인더 목록과 맞추기
         }
-        function dyRender() { const t = dyNow(), id = t.id === DY_DEF ? (window.dyyOnId ? dyyOnId() : DY_DEF) : t.id; document.querySelectorAll('#dyModal .dy-it').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
-        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk; window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dfLoad = dfLoad; window.dyOpenDate = dyOpenDate; window.dfFix = dfFix; window.dkInfo = dkInfo;
+        function dyRender() { const id = dyNow().id; document.querySelectorAll('#dyModal .dy-it').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
+        window.dvToggle = dvToggle; window.dvSideSvg = dvSideSvg; window.dySize = dySize; window.MM_PX = MM_PX; window.PAPER_MM = PAPER_MM; window.dyMmOf = t => dyMm(t || dyLook()); window.dyGapMm = dyGapMm; window.dyParts = dyParts; window.dyHy = dyHy; window.STK_MM = STK_MM; window.dyImgK = () => { const b = document.getElementById('diaryBook'), d = dySize(), h = b && b.clientHeight; return IMG_K * (h > 0 && d.h ? h / d.h : 1); };  window.dyLeafR = dyLeafR; window.dyLook = dyLook; window.dyDeco = dyDeco; window.dyHalf = dyHalf; window.dyEdgeRect = dyEdgeRect; window.dyViewSet = dyViewSet; window.dyVisX = dyVisX; window.dyVisRect = dyVisRect; window.dkMap = dkMap; window.dyUnderR = dyUnderR; window.dyTabSet = dyTabSet; window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk; window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');   // 🪡 든 핀셋 (핀셋 그림 · js/elements.js pinSvg) window.bdOut = bdOut; window.bdIn = bdIn; window.bdModeSet = bdModeSet; window.bdModeRender = bdModeRender; window.bdSync = bdSync; window.dvSet = dvSet; window.dvRender = dvRender; window.dyLoad = dyLoad; window.dyOpen = dyOpen; window.dyClose = dyClose; window.dySet = dySet; window.dfSet = dfSet; window.dfRender = dfRender; window.dyStep = dyStep; window.dyOpenDate = dyOpenDate; window.dkFix = dkFix; window.dkInfo = dkInfo;
         window.dkType = dkType; window.dkId = dkId; window.dkCoverEdit = dkCoverEdit; window.dkUnfold = dkUnfold; window.dkRefold = dkRefold; window.dkCoverPaint = dkCoverPaint; window.dkKey = dkKey; window.dkAt = dkAt; window.dkIs = dkIs; window.dkNo = dkNo; window.dkNow = dkNow; window.dkFilled = dkFilled; window.dkDayOf = dkDayOf;
         window.dkMark = dkMark; window.dkReal = dkReal; window.dkLabel = dkLabel; window.dkTap = dkTap; window.dkPath = dkPath; window.dkSync = dkSync; window.dkEnd = dkEnd; window.dkInfoOf = dkInfoOf; window.dkInfoMerge = dkInfoMerge;
 
