@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskfly.js
    🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기
-   쓰는 부품 : deskvol · dycase · dycover · page · app · pref · pagesave */
+   쓰는 부품 : deskvol · app · dycase · dycover · page · dyacc · pagesave */
 
         /* 📔 봉투에서 꺼내 놓은 권은 겹친 소품보다 앞에 (도련 10-31 : 소품 뒤에 숨었어요) · ⬆ 앞으로(dkvLayer)와 같은 방법 = 겹친 것만 세어 맨 앞 */
         function dkvFront(id) {
@@ -40,7 +40,7 @@
             if (window.dsUnderPaint) dsUnderPaint();                              // 📖 다이어리 바탕 = 🪵 책상판 무늬 / 🌈 배경지 (도련 11-12 · js/deskskin.js)
             H.classList.add('desk-show');                                         // 📖 접힌 채 떠 있는 동안은 책상이 보여요 · 표지를 펼치면 바탕 (dkBgSync) · 로그인 뒤 처음은 늘 접힌 채 (isCoverOpen = false) · 그 뒤로는 내려놓은 모양 그대로
             if (typeof refreshLayout === 'function') refreshLayout();             // 📐 떠오르기 전에 크기 · 펼침면을 지금 화면(하단 메뉴 포함)에 맞춰요 (숨어 있는 동안 맞춘 크기로 크게 떴다가 줄던 것 · 도련 10-28)
-            H.classList.add('dk-landing'); requestAnimationFrame(() => requestAnimationFrame(() => H.classList.remove('dk-landing')));   // 화면 도구(안내 쪽지 · 핀셋)는 떠오르며 스르르
+            H.classList.add('dk-landing'); requestAnimationFrame(() => requestAnimationFrame(() => { H.classList.remove('dk-landing'); if (!deskAnim) dkBgSync(); }));   // 느린 기기 = 다 떠오른 뒤에 여기 와도 바탕이 깔리게 (도련 01-01)   // 화면 도구(안내 쪽지 · 핀셋)는 떠오르며 스르르
             if (room !== 'room' && window.ckHandIn) ckHandIn();                   // 🧥 꺼내 둔 커버도 같이 떠올라요 (js/dycase.js)
             const a = dkDiaryFly(w, false);                                       // 책상 위 그 권 그림(.dk-vol.cur)에서 떠올라요 (그 그림은 desk-show 동안 숨어요)
             if (room !== 'room') dkWoodIn();

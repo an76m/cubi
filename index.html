@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101203345">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101210045">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101203345', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101210045', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
-    <link rel="stylesheet" href="css/roomexit.css?v=c7dd2bf97a">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/roomexit.css?v=d782fb334a">   <!-- 🌙 잠들기 (js/roomexit.js) -->
     <link rel="stylesheet" href="css/dycase.css?v=e8b90d226e">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=934f3fe9af">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
@@ -808,11 +808,11 @@
     <script src="js/deskbox.js?v=2917e4413c"></script>   <!-- 📦 소품함 창 -->
     <script src="js/deskedit.js?v=1c9e225d11"></script>   <!-- 🛠 책상 꾸미기 -->
     <script src="js/desktry.js?v=62fe48761c"></script>   <!-- 🏪 적용해보기 -->
-    <script src="js/deskfly.js?v=13014488b8"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
+    <script src="js/deskfly.js?v=822e8b4094"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
     <script src="js/roomdark.js?v=2fdbb0ea17"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
-    <script src="js/bookdark.js?v=47bf0cd261"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
+    <script src="js/bookdark.js?v=b40812e1ae"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
     <script src="js/deskdrawer.js?v=75c002b635"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=af4cabcf1d"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=d66191fc74"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
@@ -832,7 +832,7 @@
     <script src="js/covflip.js?v=85eb03ffaf"></script>   <!-- 📓 노트 표지 넘기기 (하드 · 소프트) -->
     <script src="js/textpanel.js?v=b149a81c88"></script>   <!-- 🔤 글씨 · 사진 꾸미기 창 -->
     <script src="js/page.js?v=24269946ab"></script>   <!-- 📖 펼침면 보여 주기 -->
-    <script src="js/pageturn.js?v=64dc052a8d"></script>   <!-- 👆 넘기는 손길 -->
+    <script src="js/pageturn.js?v=d2e54f460a"></script>   <!-- 👆 넘기는 손길 -->
     <script src="js/dyturn.js?v=bb3aacff33"></script>   <!-- 🔄 다이어리 돌리기 -->
     <script src="js/pagesize.js?v=fef90150db"></script>   <!-- 📏 페이지 크기 · 자리 -->
     <script src="js/elements.js?v=033eaf53fe"></script>   <!-- 🖼 페이지에 붙이기 -->

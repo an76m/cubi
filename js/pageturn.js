@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pageturn.js
    👆 넘기는 손길 : 표지 넘기기 · 가장자리 잡고 밀기
-   쓰는 부품 : app · page · pagesize · dyturn · dycover · dyview · dycase */
+   쓰는 부품 : app · page · pagesize · dycover · dyturn · dyview · book */
 
         /* 📕 표지 넘기기 (도련 12-30 '표지는 딱딱한 재질이기 때문에' · 시안 147) : 책등을 축으로 통째로 180° (종이처럼 말리지 않아요) · 열기 · 덮기(거꾸로) 같이 · 📔 📓 🗂️ 모두
            - 앞 = 겉표지 그대로 (#coverPage 를 돌려요) · 뒤 = 💻 펼쳤을 때의 왼쪽 쪽 (표지 안쪽 + 왼쪽 장) · 📱 한 쪽 보기 = 표지 안쪽 색
@@ -27,10 +27,10 @@
             const e = t.pageEl, U = t.under, shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade); t.shade = shade;
             let bk = U; if (!t.two) { bk = document.createElement('div'); bk.className = 'cv-back cv-back-in'; book.appendChild(bk); }
             const K = book.dataset.dy === 'ring' && window.ckOf && ckOf(ckCur()), k = K && K.tr ? .1 : COVER_FOLD[book.dataset.dy], w = e.offsetWidth, cs = getComputedStyle(book);   // 🧥 투명 바인더 = 쇠고리 자리는 책등에 남아요
-            const ex = K && t.two ? [e.offsetTop - U.offsetTop, U.offsetLeft + U.offsetWidth - e.offsetLeft - w, U.offsetTop + U.offsetHeight - e.offsetTop - e.offsetHeight] : [0, 0, 0];   // 🧥 펼친 커버는 덮인 표지보다 조금 커요 → 넘기는 만큼 천천히 나와요 (처음부터 위로 튀어나와 보이지 않게)
+            const ex = t.two ? [e.offsetTop - U.offsetTop, U.offsetLeft + U.offsetWidth - e.offsetLeft - w, U.offsetTop + U.offsetHeight - e.offsetTop - e.offsetHeight] : [0, 0, 0];   // 펼친 커버는 덮인 표지보다 조금 커요 → 덮인 표지 크기에서 넘기는 만큼 천천히 나와요 (표지 뒤로 큰 표지가 하나 더 보이지 않게 · 노트 · 바인더 같이)
             t.fx = coverFlip({ kind: window.dyCvtNow, host: book, z: 10030, x: e.offsetLeft, y: e.offsetTop, w, h: e.offsetHeight, pw: t.W, fold: Math.round(w * (k == null ? .09 : k)), front: e, fx: e.offsetLeft, fy: e.offsetTop, fw: w, fh: e.offsetHeight,
                 back: bk, bx: t.two ? U.offsetLeft : 0, by: t.two ? U.offsetTop : 0, bw: t.two ? U.offsetWidth : t.W, bh: t.two ? U.offsetHeight : book.offsetHeight, edge: cs.getPropertyValue('--dy-border') || '#e6c3cf', r: Math.round(w * .035),
-                on: p => { const m = Math.min(90, 300 * p), z = Math.min(1, p / .42), q = z * z * (3 - 2 * z), i = n => (ex[n] > 0 ? ex[n] * (1 - q) - m * q : -m).toFixed(1); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(${i(0)}px ${i(1)}px ${i(2)}px 50%${K ? ` round ${(w * .035 * (1 - q)).toFixed(1)}px` : ''})`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
+                on: p => { const m = Math.min(90, 300 * p), z = Math.min(1, p / .42), q = z * z * (3 - 2 * z), i = n => (ex[n] * (1 - q) - m * q).toFixed(1); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(${i(0)}px ${i(1)}px ${i(2)}px 50% round ${(w * .035 * (1 - q)).toFixed(1)}px)`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
             if (!t.two) bk.remove(); e.style.visibility = 'hidden';
         }
         function coverSwing(t, d) {
