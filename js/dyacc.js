@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
-   🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
-   쓰는 부품 : deskdrawer · deskitem · deskvol · dykey · deskgd · desk · deskown
+   🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트 · 단추끈 없는 바인더에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
+   쓰는 부품 : deskdrawer · deskitem · deskvol · deskgd · dykey · desk · deskfn
    - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 노트 위에 놓으면 가까운 끝에 걸림 → 반대쪽을 반 넘게 늘리면 채움 → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 노트 옆으로 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
@@ -9,13 +9,13 @@
 (function () {
     'use strict';
     const q = id => document.getElementById(id), itemOf = u => DK.items.find(x => x.u === u), U = 244 / 105, OVER = 8;
-    const ACC = { band: ['밴드', '🎗️', '노트를 눌러 다이어리모드에서 채워요'], keyring: ['키링', '🔑', '다이어리에 끌어다 놓으면 달려요'], pin: ['뱃지', '📌', '천이나 가죽 바인더에 끌어다 달아요'], patch: ['와펜', '🧵', '천이나 가죽 바인더에 끌어다 달아요'] };
+    const ACC = { band: ['밴드', '🎗️', '노트나 단추끈 없는 바인더를 눌러 다이어리모드에서 채워요'], keyring: ['키링', '🔑', '다이어리에 끌어다 놓으면 달려요'], pin: ['뱃지', '📌', '천이나 가죽 바인더에 끌어다 달아요'], patch: ['와펜', '🧵', '천이나 가죽 바인더에 끌어다 달아요'] };
     window.ACC_KINDS = ACC;
     const kindOf = id => { const c = dkCat(id); return c && ACC[c.kind] ? c.kind : ''; }; window.accKind = kindOf;
     const isPin = k => k === 'pin' || k === 'patch', cur = () => typeof dkyCur === 'function' ? dkyCur() : '';
     const on = (id, f) => DK.items.filter(o => o.at === 'desk' && o.kr === id && f(kindOf(o.id)));
     const bandOf = id => on(id, k => k === 'band')[0] || null, pinsOf = id => on(id, isPin);
-    const pinFit = id => { const K = id && window.ckOf && ckOf(id); return !!K && !K.tr; }, noteFit = id => { const b = id && dkvOf(id); return !!b && ckNote(b); };
+    const pinFit = id => { const K = id && window.ckOf && ckOf(id); return !!K && !K.tr; }, bandFit = id => { const b = id && dkvOf(id); return !!b && (ckNote(b) || !!(window.ckOf && (ckOf(id) || {}).ns)); };   // 🎗️ 노트 · 단추끈 없는 바인더 (두를지 말지는 쓰는 사람이)
     const say = (t, x, y) => bubbleAt('ckSay', 'twz-say', t, x, y, { half: 170, dy: 14, top: 40 });
     const off = o => { delete o.kr; delete o.kx; delete o.ky; };
     const saw = () => { deskItemsRender(); if (window.deskModeRender) deskModeRender(); trayPaint(); if (window.dkSeeSoon) dkSeeSoon(); };
@@ -70,7 +70,7 @@
         if (L.some(e => e.closest('.dkw-drawer, .modal-content'))) return;
         const t = chestAt(x, y); if (t) { if (!(o.at === 'box' && t.dataset.u === T.u)) store(u, t); return; }
         if (accOn(u, x, y)) return;
-        const v = k === 'band' && krUnder(x, y); if (v) { const n = noteFit(v.dataset.b); say(n ? '🎗️ 노트를 눌러 다이어리모드에서 채워요' : '🎗️ 밴드는 노트에 둘러요', x, y); if (!n) return; }
+        const v = k === 'band' && krUnder(x, y); if (v) { const n = bandFit(v.dataset.b); say(n ? '🎗️ 다이어리를 눌러 다이어리모드에서 채워요' : '🎗️ 밴드는 노트나 단추끈 없는 바인더에 둘러요', x, y); if (!n) return; }
         place(o, x, y);
     };
     function beside(o, id) {                                                       // 그 권 옆 책상에
@@ -79,11 +79,13 @@
     }
     window.accLose = id => { const L = DK.items.filter(o => o.kr === id); if (!L.length) return; L.forEach(o => { off(o); o.at = 'box'; }); dkSave(); saw(); };   // 🗑 다이어리를 버리면 = 달려 있던 것은 소품함 (서랍) 에 남아요
 
+    window.accRefit = id => { const L = DK.items.filter(o => o.kr === id && ((kindOf(o.id) === 'band' && !bandFit(id)) || (isPin(kindOf(o.id)) && !pinFit(id)))); if (!L.length) return; L.forEach(o => beside(o, id)); dkSave(); saw(); };   // 🧩 커버를 바꿔서 이제 못 다는 것 = 그 권 옆 책상에 내려놔요 (js/dymaker.js dmkRoomSave)
+
     /* ---------- 📔 다이어리모드 : 크게 뜬 덮인 표지 위 ---------- */
     const S = { B: null, u: '', id: '', o: null, cv: null, used: false, last: '', ptr: null, wait: 0 };
     const cover = () => q('coverPage'), shutNow = () => !isCoverOpen || !!(window.dkCvUp && dkCvUp());
     function accCover() {                                                          // 표지를 그릴 때마다 (js/dycase.js ckVnPaint)
-        const bk = q('diaryBook'), id = cur(); if (!bk) return; let box = q('cvAcc'); const P = pinFit(id) ? pinsOf(id) : [], b = noteFit(id) ? bandOf(id) : null, held = b && S.B && S.u === b.u;
+        const bk = q('diaryBook'), id = cur(); if (!bk) return; let box = q('cvAcc'); const P = pinFit(id) ? pinsOf(id) : [], b = bandFit(id) ? bandOf(id) : null, held = b && S.B && S.u === b.u;
         if (!P.length && (!b || held)) { if (box) box.remove(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'cvAcc'; box.className = 'cv-acc'; } if (box.parentNode !== bk) bk.appendChild(box); box.textContent = '';
         P.forEach(o => { const p = pinArt(o, id); if (p) { box.appendChild(p); p.addEventListener('pointerdown', ev => pinMove(ev, p, o, id)); } });
@@ -142,7 +144,7 @@
     }, true);
     ['touchstart', 'touchmove', 'mousedown', 'click'].forEach(t => addEventListener(t, e => { if (S.ptr !== null) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false }));
     function sync() {                                                              // 표지를 펼치거나 덮을 때 · 뜨고 내려앉을 때 (js/deskfly.js dkBgSync)
-        const id = cur(); if (!upNow() || !noteFit(id)) { if (S.B && !document.documentElement.classList.contains('dk-landing')) stop(); return; }
+        const id = cur(); if (!upNow() || !bandFit(id)) { if (S.B && !document.documentElement.classList.contains('dk-landing')) stop(); return; }
         if (S.B && S.id !== id) stop(); const shut = shutNow();
         if (S.B) { S.cv.classList.toggle('under', !shut); return; }                  // 펼친 동안 = 책 밑에 놓여 있어요 (안 눌려요)
         if (bandOf(id)) { if (!q('cvAcc')) accCover(); return; }
@@ -157,9 +159,9 @@
     };
     { let T0 = 0; addEventListener('resize', () => { clearTimeout(T0); T0 = setTimeout(() => { if (!S.B) return; const worn = S.B.st === 'worn'; stop(); if (worn) accCover(); sync(); }, 280); }); }
     /* 🔒 밴드를 두른 노트 = 풀어야 펼쳐져요 (js/page.js grab · 단추 끈과 같은 자리) */
-    const wrapped = () => !!bandOf(cur()) && noteFit(cur()) || !!(S.B && S.B.st === 'hook'), lock0 = window.dyStrapLocked, nudge0 = window.dyStrapNudge; let told = 0;
+    const wrapped = () => !!bandOf(cur()) && bandFit(cur()) || !!(S.B && S.B.st === 'hook'), lock0 = window.dyStrapLocked, nudge0 = window.dyStrapNudge; let told = 0;
     window.dyStrapLocked = () => wrapped() || !!(lock0 && lock0());
-    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 노트 옆으로 쭉 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
+    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 다이어리 옆으로 쭉 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
 
     /* ---------- 🗄️ 서랍 : 종류마다 하나 (js/deskapp.js 앱 서랍과 같은 길) · 든 것 = 책상 위에도 봉투에도 없는 그 종류 모두 ---------- */
     const T = { k: '', u: '', s: -1 };

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dystrap.js
    🔘 스트랩 (바인더 커버의 끈 · 똑딱이) : 잠겨 있으면 안 열리고, 끈을 끌면 풀려요
-   쓰는 부품 : dycase · sound · deskvol · dypage
+   쓰는 부품 : dycase · dyacc · sound · deskvol · dypage
    부르는 곳 : 색 칠할 때 js/dycolor.js · 표지를 밀 때 js/page.js (dyStrapLocked · dyStrapNudge) */
 
         /* 🔘 스트랩 바인더 (도련 11-28 시안 A '모든지 현실처럼') : 링 바인더 표지 + 오른쪽 끈 + 은색 똑딱이 (상품공방 '스트랩')
@@ -8,6 +8,7 @@
            - 끈을 오른쪽으로 끌면 = 풀려요 (끈이 바깥으로 젖혀져요) · 풀린 끈을 왼쪽으로 끌어 덮으면 = 잠겨요 · 덮을 때 저절로 안 잠겨요 (수동 · 도련 11-28)
            - 잠김 · 풀림 = 권마다 이 기기에 (malang_strap · 화면 모습이라 드라이브엔 안 올려요) */
         function dyStrapNow() {
+            if (window.ckOf && (ckOf(dkyCur()) || {}).ns) return null;            // 단추끈 없는 바인더
             { const id = dkyCur(), k = window.ckKeyOf && ckKeyOf(id); if (k && ckOf(id)) return { key: 'ck:' + k, ck: 1 }; if (id && window.ckOf && ckOf(id)) return { key: id, ck: 1 }; }   // 🧥 커버 끈이 먼저
             const t = dkType();
             return t && t.strap ? { key: String(t.id) } : null;

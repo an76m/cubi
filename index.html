@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101162243">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101164544">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101162243', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101164544', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -814,7 +814,7 @@
     <script src="js/deskdrawer.js?v=75c002b635"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=82d15e2afa"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=abb06b424a"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskvol.js?v=2a32a312c4"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskvol.js?v=68b7675578"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=3959fb2025"></script>
     <script src="js/aquarium.js?v=a99a8d1b4c"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/clawroom.js?v=943cd4edaa"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
@@ -867,20 +867,20 @@
     <script src="js/bin.js?v=5aa539434d"></script>   <!-- 🚛 버리기 = 🔢 번호 확인 → 바로 영구 삭제 (모든 것 공통 · 휴지통 없음 · 도련 11-29) -->
     <script src="js/dyown.js?v=a97e8ff71a"></script>   <!-- 📚 가진 다이어리 · 🧩 바인더 재료 (981) -->
     <script src="js/dyrescue.js?v=304edb9a7b"></script>   <!-- 🛟 다이어리 목록 되살리기 -->
-    <script src="js/dystrap.js?v=99fe36c008"></script>   <!-- 🔘 바인더 커버의 끈 -->
+    <script src="js/dystrap.js?v=ce90de5609"></script>   <!-- 🔘 바인더 커버의 끈 -->
     <script src="js/dycolor.js?v=04a3c999ab"></script>   <!-- 🎨 펼친 권의 색 -->
     <script src="js/dyshop.js?v=1cfeb5f97b"></script>   <!-- 🏪 상품점 다이어리 코너 -->
     <script src="js/dyfirst.js?v=2eb7f68ad8"></script>   <!-- 🎁 처음 온 다꾸러의 다이어리 -->
     <script src="js/bgown.js?v=fa1a4ecfdb"></script>
     <script src="js/deskskin.js?v=4ab38dcc18"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
     <script src="js/dkguide.js?v=82aa5c0354"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
-    <script src="js/dymaker.js?v=a4cd729205"></script>
-    <script src="js/dycase.js?v=e64fe5ce38"></script>   <!-- 🧥 다이어리커버 -->
+    <script src="js/dymaker.js?v=f131e4bf80"></script>
+    <script src="js/dycase.js?v=0c9bcd77be"></script>   <!-- 🧥 다이어리커버 -->
     <script src="js/dykey.js?v=61653cbb6b"></script>   <!-- 🔑 키링 -->
     <script src="js/dyband.js?v=85e3040be9"></script>   <!-- 🎗️ 고무줄 물리 -->
-    <script src="js/dyacc.js?v=ed34bd0e5a"></script>   <!-- 🎀 악세사리 : 밴드 두르기 · 뱃지 · 와펜 달기 · 종류별 서랍 -->
+    <script src="js/dyacc.js?v=f033b6211c"></script>   <!-- 🎀 악세사리 : 밴드 두르기 · 뱃지 · 와펜 달기 · 종류별 서랍 -->
     <script src="js/acctry.js?v=d0fde1a30b"></script>   <!-- 🏪 악세사리 적용해보기 -->
-    <script src="js/binderroom.js?v=bb31429058"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
+    <script src="js/binderroom.js?v=ee7a035d21"></script>   <!-- 🧩 책상 바인더 조립 공간 (981) -->
     <script src="js/pattern-maker.js?v=bbf93bb2f6"></script>
     <script src="js/doll-art.js?v=726851fcf0"></script>
     <script src="js/doll-body.js?v=836e07a4ee"></script>   <!-- 🧸 인형 맨몸 -->

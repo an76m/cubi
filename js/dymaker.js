@@ -249,7 +249,7 @@
             const had = new Set([dmkRm.o0.cv && dmkRm.o0.cv.id].concat(dmkRm.o0.rf.map(x => x.id)).filter(Boolean));
             used.forEach(id => { if (!had.has(id)) dymDel(id); });              // 새로 끼운 것 = 재료에서 빠져요
             dyoPut(d);
-            closeModal('dmkRoom'); dmkRm = null;
+            closeModal('dmkRoom'); dmkRm = null; if (window.accRefit) accRefit(d.id);
             if (quiet) { if (window.dkDeskBooks) dkDeskBooks(); } else dmkUse(d);
             return d.id;
         }
@@ -260,7 +260,7 @@
             const d = dmkGet(dmkRm.id); if (!d || dmkFilledMax(d.id) > 0) return false;
             [dmkRm.o0.cv].concat(dmkRm.o0.rf).filter(Boolean).forEach(x => { const c = dmkClean(x); if (c) dymPut(c); });   // 표지 · 내지 = 재료로 돌아와요
             if (window.dyNow && dyNow().id === d.id && window.dySet) dySet(DY_DEF);
-            dyoDel(d.id); dmkRm = null; dmkRmInit('');
+            dyoDel(d.id); if (window.accLose) accLose(d.id); dmkRm = null; dmkRmInit('');
             if (window.dkDeskBooks) dkDeskBooks();
             return true;
         }
