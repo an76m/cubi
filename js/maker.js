@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/maker.js · MK v3 (도련 11-05)
-   🧵 만들기 엔진 하나 = 앱 다꾸 작업실 · 🛠 상품공방이 똑같이 써요 (상품공방에는 이 파일을 통째로 넣어 둬요 · 버전 MK.v 가 같아야 해요)
+   🧵 만들기 엔진 하나 = 앱 다꾸 작업실 · 🛠 상품공방이 똑같이 써요 (상품공방에는 이 파일을 통째로 · 도구 zip 을 만들 때 저절로 맞춰요)
    쓰는 부품 : 없음
    - 개발자가 상품공방에서 만드는 것 = 다꾸러가 앱에서 만드는 것 (기능 · 고를 거리 · 저장 모양이 같아요)
    - 무늬 (PATS) : 한 줄 = 한 무늬 · 새 무늬 = 여기 한 줄 → 배경지 · 벽지 · 마스킹테이프 · 떡메 · 메모지 · 속지 바탕에 저절로
@@ -11,7 +11,7 @@
    - form(host, kind, rec, onChange) = 만들기 칸 (색 · 무늬 · 크기 …) · draw(host, opt) = ✏️ 그리기 판 · 상품공방 · 앱 모두 이 칸 그대로
    ※ 다른 파일 없이 혼자 동작해요 (상품공방은 앱 파일 없이 열려요) */
 (function () {
-    const MK = { v: 3 };
+    const MK = {};
     const NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
     const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
     const num = (v, a, b, d) => { const n = parseFloat(v); return isNaN(n) ? d : Math.max(a, Math.min(b, Math.round(n * 100) / 100)); };

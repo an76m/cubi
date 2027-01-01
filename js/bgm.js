@@ -14,7 +14,6 @@
    ※ 이 파일이 없어도 다이어리는 정상 동작 (배경음악 버튼만 반응 없음) */
 
         const BGM_DATA_DIR = 'js/bgm/';
-        const BGM_DATA_VER = '1';
 
         const BGM_CATS = [
             { id: 'game', name: '🎮 게임 속 그 음악' },
@@ -296,7 +295,7 @@
             if (bgm.cache[song.id]) return Promise.resolve(bgm.cache[song.id]);
             const done = r => (bgm.cache[song.id] = bgmRepeat(r, song.repeat));
             if (!song.file) return Promise.resolve(done(bgmHandEvents(song)));
-            return fetch(BGM_DATA_DIR + song.id + '.json?v=' + BGM_DATA_VER, { credentials: 'omit' })
+            return fetch(BGM_DATA_DIR + song.id + '.json?v=' + ((document.querySelector('meta[name="app-version"]') || {}).content || ''), { credentials: 'omit' })
                 .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
                 .then(d => done(bgmDecode(d)));
         }
