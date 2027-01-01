@@ -36,11 +36,11 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p);vec3 N=normalize(vec3(hi(p-
         return { k: back || cov || pg, g: back ? pg : null, sp: back && fold ? fold.left + fold.width / 2 : 0, h: hr && back && !turning && seen(hd) ? hr : null, t: turning };   // t = 표지를 넘기는 중 (책 테두리 빛 · 그림자를 안 그려요 · 넘어가는 표지와 자리가 달라서)
     }
     function draw(B, A) {
-        const g = X.g, W = innerWidth, V = innerHeight, k = W / 1920, w = Math.round(Math.min(LW, W * (devicePixelRatio || 1))), h = Math.round(w * V / W), T = performance.now(), fk = .9 + .07 * Math.sin(T * .0071) + .05 * Math.sin(T * .0173 + 1) + .03 * Math.sin(T * .031 + 2);
+        const g = X.g, W = innerWidth, V = innerHeight, k = W / 1920, w = Math.round(Math.min(LW, W * (devicePixelRatio || 1))), h = Math.round(w * V / W);
         if (X.cv.width !== w || X.cv.height !== h) { X.cv.width = w; X.cv.height = h; X.sc.width = w >> 1; X.sc.height = h >> 1; }
         g.viewport(0, 0, w, h); const R = r => r ? [r.left / k, r.top / k, r.right / k, r.bottom / k] : [0, 0, 0, 0], VH = V / k, dn = B.k ? Math.max(0, (B.k.top + B.k.bottom) / 2 / k - 680) / 2 : 0, pp = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3);
         A.slice(0, NL).forEach((l, i) => {                                    // 책상 자리 → 위에서 내려다본 자리 (책상 뒤쪽 = 화면 위 밖)
-            const x = 960 + (l.x - 960) * 1.35, y = dn + (l.rope ? -140 : Math.max(-320, -120 + (l.z - 212) * 1.07)), m = l.fire ? fk : 1, v = l.rope ? [300, 260, .1 * l.n] : l.fire ? [120, 170, 1.05] : l.shade ? [330, 420, .8] : [430, 560, 1], a = v[2] * m * (l.far ? .6 : 1);
+            const x = 960 + (l.x - 960) * 1.35 + (l.fire ? l.fire.l * 14 : 0), y = dn + (l.rope ? -140 : Math.max(-320, -120 + (l.z - 212) * 1.07)), m = l.fire ? l.fire.h : 1, v = l.rope ? [300, 260, .1 * l.n] : l.fire ? [120, 170, 1.05] : l.shade ? [330, 420, .8] : [430, 560, 1], a = v[2] * m * (l.far ? .6 : 1);
             pp.set([x, y, v[0], v[1]], i * 4); dd.set(l.fire || l.rope || l.shade ? [0, 0, 1, 0] : [l.dx * 800, 540, -430, 1], i * 4); cc.set(l.fire ? l.c.map(v => v * a) : [l.c[0] * a, l.c[1] * a * .77, l.c[2] * a * .69], i * 3);
         });
         g.uniform2f(X.u('wh'), 1920, VH); g.uniform4f(X.u('K'), ...R(B.t ? null : B.k)); g.uniform4f(X.u('G'), ...R(B.t ? null : B.g)); g.uniform1f(X.u('sp'), B.sp / k); g.uniform4fv(X.u('P'), pp); g.uniform4fv(X.u('D'), dd); g.uniform3fv(X.u('C'), cc); g.uniform1i(X.u('n'), Math.min(NL, A.length));
