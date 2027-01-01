@@ -1,18 +1,11 @@
 /* 말랑달콤 다이어리 - js/news.js
-   🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07 '개발자가 뒤에서 계속 일한다는 걸 보여 줘요' · 📢 업데이트는 도련 12-07 영구 삭제)
-   쓰는 부품 : dash · features · note · settings · uimode
-   - 💬 기본 창 (js/note.js noteOpen · id newsModal · 도련 12-30) · 설정에서 고른 것 하나만 보여요 (← 설정 X) · openNews('log' | 'help', 'can' | 'how') · ❓ 도움말 안 = 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
-   - 글은 짧게 (한 줄 · 단답형) · 날짜를 적어요
-   - ⚠ 작업일지 = 노력을 보여 주는 글이에요 (실제 작업 그대로 아님) · 적으면 안 되는 것 : 상황판 · 비밀번호 · 숨겨 둔 기능 · 보이지 않는 폴더 · 서버 · 보안 · 시험 도구 · 남의 이름
-   - 작업일지는 worklog.json (도구/AI도구/작업일지/작업일지만들기.py · 01 '📢 소식 글' 규칙) */
+   ❓ 도움말 (⚙ 설정 메뉴)
+   쓰는 부품 : features · note · settings · uimode
+   - 💬 기본 창 (js/note.js noteOpen · id newsModal · 도련 12-30) · openNews('help', 'can' | 'how') · 💗 할 수 있는 것 · 📖 사용법 두 칸 · ⌨️ F2 = 도움말
+   - 글은 짧게 (한 줄 · 단답형) · 날짜를 적어요 */
 (function () {
-    /* 🛠 작업일지 = 작업양을 보여 주는 글 (읽으라고가 아니라 · 스크롤을 한참 · 도련 12-07)
-       worklog.json = 도구/AI도구/작업일지/작업일지만들기.py 가 02_작업기록.md 에서 민감한 것을 빼고 만들어요 · 창을 열 때만 받아요 */
-    let LOG = null;
-    const logLoad = () => LOG ? Promise.resolve(LOG) : fetch('worklog.json?v=' + ((document.querySelector('meta[name=app-version]') || {}).content || ''))
-        .then(r => r.ok ? r.json() : []).catch(() => []).then(j => (LOG = j));
     /* ❓ 도움말 = 두 칸 (도련 12-08) : 💗 할 수 있는 것 (처음 안내 · js/welcome.js 가 처음에 이 칸을 열어요) · 📖 사용법 (처음 온 다꾸러가 다꾸하기까지)
-       ⚠ 💻 📲 (책상) · 📱 폰 글은 따로 (pc · phone) · 기능이 바뀌면 같이 고쳐요 · 숨긴 기능 · 준비중은 안 적어요 · ft = 그 기능 스위치가 꺼지면 빠져요 (js/features.js)
+       ⚠ 💻 📲 (책상) · 📱 폰 글은 따로 (pc · phone) · 기능이 바뀌면 같이 고쳐요 (01 규칙) · 숨긴 기능 · 준비중은 안 적어요 · ft = 그 기능 스위치가 꺼지면 빠져요 (js/features.js)
        할 수 있는 것 = 맨 앞 두 줄은 늘 💗 하트 · 맨 끝은 늘 ⏻ 전원 버튼으로 끄기 (HELP_LAST) · 다시 보는 곳 (HELP_AGAIN) */
     const HEART1 = '💗 <b>하트</b>는 말랑달콤에서 쓰는 화폐예요. 매일 출석 도장을 찍으면 하트가 모여요.';
     const HELP_CAN = {
@@ -84,33 +77,29 @@
             + HELP_CAN[d].filter(ftOk).map(x => `<li>${x.t}</li>`).join('') + `</ol><p class="wc-again">${HELP_AGAIN[d]}</p><p class="wc-last">${HELP_LAST}</p></div>`;
     }
     const esc = s => htmlEsc(s);   // 🧰 js/util.js
-    const NV = { tab: 'help', sub: 'can' };
+    const NV = { sub: 'can' };
     function body() {
-        if (NV.tab === 'log') return LOG ? `<ul class="nw-log nw-flat">${LOG.map(([n, t, x]) => `<li><span class="nw-no">${esc(n)}</span> <b>${esc(t)}</b>${x ? ` <span>${esc(x)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="nw-wait">🎀 불러오는 중…</p>';   // 작업 번호 = 원래 번호 그대로 · 날짜 X (도련 12-07)
         const tabs = `<div class="nw-subs">${[['can', '💗 할 수 있는 것'], ['how', '📖 사용법']].map(([k, n]) => `<button type="button" class="nw-sub${NV.sub === k ? ' on' : ''}" onclick="openNews('help', '${k}')">${n}</button>`).join('')}</div>`;
         if (NV.sub === 'can') return tabs + canHtml();
         return tabs + HELP_HOW[dev()].map(([h, L]) => `<div class="nw-day"><b class="nw-h">${esc(h)}</b><ul>${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
     }
-    const T = { help: '❓ 도움말', log: '🛠 작업일지' };
-    let WIN = null;                                                             // 떠 있는 창 { N noteOpen, tab }
+    let WIN = null;                                                             // 떠 있는 창 { N noteOpen }
     const shut = () => { const w = WIN; WIN = null; if (w) w.N.close(null); };
     window.openNews = (tab, sub) => {
-        NV.tab = tab || 'help'; if (sub) NV.sub = sub;
+        if (sub) NV.sub = sub;
         closeModal('settingsMenuModal');
-        if (WIN && WIN.tab !== NV.tab) shut();
         if (!WIN) {
             const box = document.createElement('div'); box.className = 'nw-body';
-            const N = noteOpen({ id: 'newsModal', cls: 'nw-win', w: 660, z: 2147483150, out: 1, msg: T[NV.tab], body: box, btns: [{ t: '닫기', main: 1 }] }), me = WIN = { N, tab: NV.tab, box };   // 선물 봉투 · 지갑보다 위 · 새 공지 카드보다 아래
+            const N = noteOpen({ id: 'newsModal', cls: 'nw-win', w: 660, z: 2147483150, out: 1, msg: '❓ 도움말', body: box, btns: [{ t: '닫기', main: 1 }] }), me = WIN = { N, box };   // 선물 봉투 · 지갑보다 위 · 새 공지 카드보다 아래
             N.done.then(() => { if (WIN === me) WIN = null; });
         }
         const w = WIN; w.box.innerHTML = body(); w.N.q('.note-body').scrollTop = 0;
-        if (NV.tab === 'log' && !LOG) logLoad().then(() => { if (WIN === w) w.box.innerHTML = body(); });
     };
     /* ⌨️ F2 = 도움말 (도련 12-08 · 💻 키보드) : 열려 있으면 닫아요 */
     document.addEventListener('keydown', e => {
         if (e.key !== 'F2' || e.repeat) return;
         e.preventDefault();
-        if (WIN && WIN.tab === 'help') { shut(); return; }
+        if (WIN) { shut(); return; }
         window.openNews('help');
     });
 })();
