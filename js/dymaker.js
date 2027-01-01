@@ -83,7 +83,7 @@
         function dmkCvThumb(c, r, H, fid) { const K = fid && window.ckBnd && ckBnd(fid); if (K) return ckArt(K, `width:auto;height:${H}px;`); const f = fid && window.dyFaceCss ? dyFaceCss(fid, 'px') : 'none'; return `<span class="dmk-cvth" style="--c:${c};--cf:${htmlEsc(f)};width:${Math.round(H / r)}px;height:${H}px"></span>`; }   // 📁 fid = 그 표지 상품 (표지.svg · 도련 11-18)
         function dmkRfThumb(lv, r, H) { const id = (lv[0] || [0, 0, ''])[2]; return `<span class="lf-pick dmk-rfth" style="width:${Math.round(H / r)}px;height:${H}px"><i class="lf-sw" style="background:var(--lf-holes), ${htmlEsc(leafBg(id, H / 148 * 1.6))}, var(--page-bg, #fff)"></i></span>`; }   // 🗒️ 그 내지무늬 상품 디자인 (도련 11-18)
 
-        function dmkOpen(kind, id) { if (kind === '바인더') return dmkRoomOpen(id || ''); }   // 🧩 바인더 조립 (폰 · js/skins.js)
+        function dmkOpen(kind, id) { if (kind === '바인더') return dmkRoomOpen(id || ''); }   // 🧩 바인더 조립 (폰 · js/dybox.js)
         function dmkUse(d) {                                                   // 만든 노트 · 조립한 바인더 열기
             const cur = dyNow().id === d.id;
             if (!cur) dySet(d.id);

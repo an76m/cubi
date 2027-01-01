@@ -46,7 +46,7 @@
             document.querySelectorAll('[data-nw]').forEach(el => el.classList.toggle('nw-on', nwOn(el.dataset.nw)));
             document.querySelectorAll('[data-nw-any]').forEach(el => el.classList.toggle('nw-on', el.dataset.nwAny.split(',').some(nwOn)));
         }
-        const nwChip = (kind, id) => nwHas(kind, id) ? '<em class="nw-chip">NEW</em>' : '';     // 목록 안 디자인 카드에 붙이는 작은 표시 (tape.js · skins.js · gacha.js · wall.js)
+        const nwChip = (kind, id) => nwHas(kind, id) ? '<em class="nw-chip">NEW</em>' : '';     // 목록 안 디자인 카드에 붙이는 작은 표시 (tape.js · gacha.js · wall.js)
         document.addEventListener('click', e => {       // 그 자리 버튼을 누르면 표시 지우기 (버튼이 하는 일이 먼저 끝난 뒤에)
             const el = e.target.closest && e.target.closest('[data-nw]');
             if (el && nwOn(el.dataset.nw)) setTimeout(() => nwClear(el.dataset.nw), 0);

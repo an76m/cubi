@@ -733,7 +733,7 @@ html.an .dy-gap::before { top: calc(6.8cqw + 3.5px) !important; bottom: calc(7.4
   box-shadow: 0 0 .25cqw #3a2a3480, .4cqw .5cqw .9cqw #3a2a3459, -.2cqw .2cqw .7cqw #3a2a3440 !important; }   /* 🔗 두꺼운 쇠판 = 두 쪽 사이를 꽉 채워요 (도련 12-31 '현실은 중앙에 쇠가 두꺼워' · 시안 165) */
 html.an.is-phone .dy-gap::before { top: 12px !important; bottom: 12px !important; }
 /* 링 6개 (선 · 핑크 · 그늘 세 겹 = 같은 모양 마스크 · 선 색은 다이어리를 따라가요) */
-/* 🔗 링 = 앱 공통 링 하나 (js/book.js BOOK_RING · js/skins.js dyParts 가 넣어요 · 도련 12-10 '모두 공통 링으로 통일') */
+/* 🔗 링 = 앱 공통 링 하나 (js/book.js BOOK_RING · js/dydeco.js dyParts 가 넣어요 · 도련 12-10 '모두 공통 링으로 통일') */
 html.an .dy-rings i { background: none !important; }
 .dy-rings i > svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 .5cqw .35cqw #2b1f2a73); }
 /* 닫은 겉표지 (책상 위 다이어리도) */
@@ -908,7 +908,7 @@ html.an .pc-held, html.an .pc-held.carry, html.an .pc-held.laid { filter: none !
 .dkb-lkin { position: absolute; left: 50%; top: 50%; width: 112px; height: 140px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%) scale(.56); pointer-events: none; font-size: 14px; line-height: 1.4; }
 /* ═══ 📓 노트 = 진짜 얇은 노트처럼 (도련 11-04 · 실물 사진 : 펼치면 표지는 거의 안 보이고 종이가 꽉 차요) ═══
    표지 = 종이 둘레로 아주 조금만 (땡땡이 없음) · 그 안쪽 양옆 = 겹친 종이 단면 줄 · 종이 모서리는 거의 각지게 · 가운데 = 접힌 곳 그늘 + 선 한 줄 (실 없음)
-   닫은 겉표지(#diaryBook[data-dy="thin"]) = 같은 색 단색 + 아주 얇은 책등 (js/skins.js dyDeco 가 data-dy 를 붙여요) */
+   닫은 겉표지(#diaryBook[data-dy="thin"]) = 같은 색 단색 + 아주 얇은 책등 (js/dydeco.js dyDeco 가 data-dy 를 붙여요) */
 html.an :is(.inner-page, .dy-frame)[data-dy="thin"] .dy-cov { border-radius: 2.4cqw !important; }
 html.an :is(.inner-page, .dy-frame)[data-dy="thin"] .dy-cov::before, html.an :is(.inner-page, .dy-frame)[data-dy="thin"] .dy-cov::after { border-radius: 0 2.4cqw 2.4cqw 0; }
 html.an :is(.inner-page[data-dy="thin"] .canvas-area, .dy-frame[data-dy="thin"] .dy-paper) { border-radius: 1cqw !important; }

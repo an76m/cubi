@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dycolor.js
    🎨 펼친 권의 색 : 표지 · 속지 · 테두리 · 강조 색을 다이어리에만 입혀요 (앱 화면은 늘 기본 색 · 도련 11-05)
-   쓰는 부품 : 지금 권 js/skins.js (dkType) · 표지 그림 js/app.js (dyFaceCss) · 넘기는 방식 js/covflip.js (dyCvt) · 커버 js/dycase.js (ckPaint) · 끈 js/dystrap.js
+   쓰는 부품 : 지금 권 js/dypage.js (dkType) · 표지 그림 js/dytypes.js (dyFaceCss) · 넘기는 방식 js/covflip.js (dyCvt) · 커버 js/dycase.js (ckPaint) · 끈 js/dystrap.js
    색 이름 = --dy-cover · --dy-page · --dy-border · --dy-accent → css 가 다이어리 안에서만 써요 */
 
         function dyColorPaint() {

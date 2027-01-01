@@ -103,7 +103,7 @@
            ===================================================================== */
         /* 🧻 떡메 = 모두 그림('my' · 🏪 상품공방 상품 · 🧻 떡메 만들기 · 도련 11-02 : 예전에 제가 CSS · SVG 로 그린 메모 · 체크 · 하늘 · 투두는 상품공방으로 옮겼어요) */
         let TW = 150, TH = 150;                                            // 지금 묶음의 한 장 크기 (📏 크기를 정한 떡메 = 실제 mm → 지금 다이어리 페이지 px · 도련 11-14)
-        /* 📏 떡메 한 장 크기 (페이지 px) : my.mm = [가로, 세로] mm × MM_PX (js/skins.js 한 곳) · 크기를 안 정한 떡메 = PAPER_MM.tk */
+        /* 📏 떡메 한 장 크기 (페이지 px) : my.mm = [가로, 세로] mm × MM_PX (js/dytypes.js 한 곳) · 크기를 안 정한 떡메 = PAPER_MM.tk */
         function tkDim(my) {
             const mm = my && Array.isArray(my.mm) && +my.mm[0] > 0 && +my.mm[1] > 0 ? my.mm : PAPER_MM.tk;
             return [Math.round(mm[0] * MM_PX), Math.round(mm[1] * MM_PX)];

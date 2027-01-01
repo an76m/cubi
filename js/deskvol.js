@@ -126,7 +126,7 @@
             const ck = b.t === 'pg' && window.ckOf ? ckOf(b.id) : null;   // 🧥 씌운 커버 (js/dycase.js)
             if (ck) { el.classList.add('ck'); [['--dyv-img', ck.css], ['--dy-c', ck.c], ['--primary-accent', ck.o], ['--ck-st', ck.st], ['--ck-sw', ck.sw.toFixed(2)], ['--ck-sr', ck.sr.toFixed(4)]].forEach(([k, q]) => el.style.setProperty(k, q)); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
-            const Lk = window.dyLook ? dyLook(b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/app.js · 도련 12-10)
+            const Lk = window.dyBookLook ? dyBookLook(b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/dytypes.js · 도련 12-10)
             if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
             const ft = ck && v.p !== 'side' ? '<i class="dv-st"></i>' : `<b>${lb}</b>`;   // 커버 = 끈 · 그 밖 = 이름판
@@ -223,7 +223,7 @@
             const L = [...document.querySelectorAll('#deskStage .dk-vol:not(.cur):not(.alb)')].filter(e => { const r = e.querySelector('.dv-cv').getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }).sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0));
             if (!L.length) return false; dkVolOpen(L[0].dataset.b); return true;
         };
-        /* 평소 다이어리 권 톡 = 그 권 펼치기 (펼쳐 둔 권은 먼저 저장 · js/skins.js dySet) */
+        /* 평소 다이어리 권 톡 = 그 권 펼치기 (펼쳐 둔 권은 먼저 저장 · js/dybox.js dySet) */
         function dkVolOpen(id) {
             const a = dkvOf(id), mine = a && a.t === 'pg', H = document.documentElement;
             if (mine && !deskAnim && !(typeof turn !== 'undefined' && turn) && id !== dkyCur()) {

@@ -12,7 +12,7 @@
    - 🪡 핀셋 · ✂️ 가위가 필요할 때(gdNeed) = 말풍선 + 밖에 떠 있으면 반짝 (dkwGlowFor) · 펜꽂이 · 서랍은 저절로 안 열려요 (도련 11-13)
    - 필기구를 꺼내 쓰면 그리기 목록(diary_pencase · js/pencase.js)에도 들어가요 (그리기는 그 목록을 써요) */
 
-        /* 🧩 문구 종류 = js/skins.js GD_CAB (종류마다 하는 일 hand) · 🧁 상품마다 = 상품공방 (도련 11-02) : 🗄️ 서랍칸 (칸막이 이름) · ✏️ 펜꽂이 (yes / no · 필기구는 늘) · 꽂이길이 · 이름
+        /* 🧩 문구 종류 = js/gdown.js GD_CAB (종류마다 하는 일 hand) · 🧁 상품마다 = 상품공방 (도련 11-02) : 🗄️ 서랍칸 (칸막이 이름) · ✏️ 펜꽂이 (yes / no · 필기구는 늘) · 꽂이길이 · 이름
              → 새 종류 · 새 상품이 생기면 서랍 칸막이 · 펜꽂이 · 꺼내 쓰기가 저절로 (이 파일은 그대로) */
         const DKW_MAX = 24, DKW_AT_KEY = 'diary_gd_at', DKW_AT_L = 'malang_gd_at';
         const dkwMeta = g => ((GD_CAB.find(x => x[0] === g) || [])[2]) || {};
@@ -335,7 +335,7 @@
             r.querySelector('.dkw-binb').onclick = dkwBinGo;                       // 🗑 버리기 = 고르는 창 (도련 11-23 · 1420 · 예전 🗑 아이콘 → 톡 모드는 영구 삭제)
             dkDrawerShow(r, hu, dkwTrayPaint);
         }
-        async function dkwBinGo() {                                               // 🚛 이 서랍 문구를 골라 버리기 (js/skins.js gdBin · 상품 = 쓰레기차)
+        async function dkwBinGo() {                                               // 🚛 이 서랍 문구를 골라 버리기 (js/gdown.js gdBin · 상품 = 쓰레기차)
             const ids = dkwTrayList().all; if (!ids.length) { showMsg('버릴 문구가 없어요.'); return; }
             const pick = await dkBinPick('문구', ids.map(id => ({ id, html: `<span class="dkw-art">${dkwArt(id)}</span><b>${htmlEsc(dkwName(id))}</b>` })));
             if (!pick.length || !window.binAsk || !await binAsk(pick.length > 1 ? `문구 ${pick.length}개` : gdBinName(pick[0]))) return;
@@ -357,7 +357,7 @@
             const all = []; for (let i = 0; cats.some(c => c[1][i]); i++) cats.forEach(c => { if (c[1][i]) all.push(c[1][i]); });
             return { cats, all };
         }
-        /* 🪡 핀셋 = 꺼내기 대신 고르기 (도련 12-29 · js/skins.js TWZ_MODE) : 톡 = ✔ 사용 중 → 다이어리 옆에 그 핀셋이 떠 있어요 · 끌어서 다른 보관함으로 옮기기는 그대로 */
+        /* 🪡 핀셋 = 꺼내기 대신 고르기 (도련 12-29 · js/gdown.js TWZ_MODE) : 톡 = ✔ 사용 중 → 다이어리 옆에 그 핀셋이 떠 있어요 · 끌어서 다른 보관함으로 옮기기는 그대로 */
         const dkwTwzNow = id => twzNoHand(id) && gdMain('tweez') === id;
         function dkwTwzPick(id) { gdMainSet('tweez', id); buzz(8); dkwTwzRe(); }
         function dkwTwzRe() { const tr = dkwq('dkwTray'); if (tr && !tr.hidden) dkwTrayPaint(); dkwCupRepaint(); }
@@ -429,7 +429,7 @@
            다이어리가 접힌 채 떠 있을 때(desk-show · dk-bgon 아님)만 예전처럼 안 붙어요 (1134 : 표지 밀기를 먹었어요) */
         const dkwFollowOk = () => dkwDesk() && (dkwDiaryUp() || !document.documentElement.classList.contains('desk-show'));
         function dkwSel(id, quiet) { const was = DKW.sel; DKW.sel = id || null; if (!DKW.sel || !dkwFollowOk()) document.body.classList.remove('dkw-follow'); DKW.fl.forEach((el, k) => el.classList.toggle('sel', k === DKW.sel)); if (id && DKW.mouse && dkwFollowOk()) dkwFollow(DKW.mouse.x, DKW.mouse.y); if (id && id !== was && !quiet && window.toolGlow) toolGlow(DKW.fl.get(id)); }   // ✨ 고르면 핑크빛으로 한 번 반짝 (손에 들 때와 같은 toolGlow · 도련 11-12)
-        /* ✋ 📔 다이어리모드 : 손에 든 문구가 페이지 밖으로 나가면 = 공중에 떠서 마우스를 따라와요 (🪡 핀셋처럼 화면 전체 · 도련 11-12) · ✏️ 필기구 (js/draw.js) · 🔪 칼 (js/stkcut.js) 도 여기로 (다른 문구는 js/skins.js gdLetAir)
+        /* ✋ 📔 다이어리모드 : 손에 든 문구가 페이지 밖으로 나가면 = 공중에 떠서 마우스를 따라와요 (🪡 핀셋처럼 화면 전체 · 도련 11-12) · ✏️ 필기구 (js/draw.js) · 🔪 칼 (js/stkcut.js) 도 여기로 (다른 문구는 js/gdhand.js gdLetAir)
            → 페이지 톡 = 그 자리에서 다시 손에 · 책상(다이어리 밖) 톡 = 고르기 풀림 (그 톡으로 책상모드로 넘어가지 않아요 · js/drive.js dkwAteAt) */
         window.dkwAirOut = (id, el) => !!id && !!el && dkwDesk() && dkwDiaryUp() && !!window.dkwAirPut && window.dkwAirPut(id, el, true);
         function dkwFollow(x, y) {
@@ -493,7 +493,7 @@
             if (DKW.sel) dkwSel(null);                                            // 🪑 책상모드로 돌아가니 마우스에 안 붙어요 (도련 11-12)
         }
         window.dkwFloatAll = dkwFloatAll;
-        /* ✋ 손에 든 문구를 내려놓으면 = 그 자리 공중에 떠요 (도련 11-12 · 💻 📲 책상 : 하단 모드는 페이지 안에 놓이지만 책상 모드는 다이어리 밖 공중) · js/skins.js gdLetAir */
+        /* ✋ 손에 든 문구를 내려놓으면 = 그 자리 공중에 떠요 (도련 11-12 · 💻 📲 책상 : 하단 모드는 페이지 안에 놓이지만 책상 모드는 다이어리 밖 공중) · js/gdhand.js gdLetAir */
         window.dkwAirPut = (id, el, keep) => {   // keep = 손에 든 채 (🖱 마우스에 붙어 따라와요)
             if (!dkwDesk() || !el) return false;
             const r = el.getBoundingClientRect(); if (!r.width) return false;
@@ -532,7 +532,7 @@
                 cancel: clr
             });
         }, true);
-        function dkwTake(id, at) {                                                  // 문구 = 페이지에 (종류 표 hand = 바로 손에) · 종류별 꺼내는 법은 js/skins.js 그대로 (cabFlip)
+        function dkwTake(id, at) {                                                  // 문구 = 페이지에 (종류 표 hand = 바로 손에) · 종류별 꺼내는 법은 js/gdcab.js 그대로 (cabFlip)
             const g = cabGOf(id); if (!g) return;
             if (cabTool(id)) {                                                   // 🔪 칼 · 📏 자처럼 따로 그리는 도구 (GD_TOOL) : cabFlip 이 꺼내요 (칼은 손에)
                 if (!cabIsOn(id)) cabFlip(id); else if (dkwMeta(g).hand) cabHoldAgain(id);

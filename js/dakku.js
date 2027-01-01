@@ -150,7 +150,7 @@
         };
         if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
         addEventListener('resize', fit);
-        box.addEventListener('dk-move', fit);                      // 창을 끌어서 옮기면 (js/skins.js setupSkinWindows)
+        box.addEventListener('dk-move', fit);                      // 창을 끌어서 옮기면 (js/winmove.js)
         fit();
     }
 

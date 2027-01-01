@@ -1350,7 +1350,7 @@
             if (room !== 'room') dkWoodIn();
             a.onfinish = a.oncancel = () => { w.style.transformOrigin = '';
                 deskAnim = false; DK.wood = room !== 'room'; H.classList.remove('dk-bgrev'); H.style.removeProperty('--dk-open'); dkBgSync(); dkSeatDone();
-                if (window.dkCvIn) dkCvIn();                                      // 📕 표지가 보이는 채로 가만히 (도련 12-30 · 저절로 펼치기 영구 삭제) · 꾸밀 수 있는 표지면 바로 꾸며요 (js/skins.js)
+                if (window.dkCvIn) dkCvIn();                                      // 📕 표지가 보이는 채로 가만히 (도련 12-30 · 저절로 펼치기 영구 삭제) · 꾸밀 수 있는 표지면 바로 꾸며요 (js/dycover.js)
             };
         }
         /* 📔 떠오르는 동안 책상이 스르르 걷히고 책상판 바탕이 깔려요 (css html.dk-bgrev · 표지를 넘길 때와 같은 길) */

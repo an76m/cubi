@@ -50,7 +50,7 @@
 
         /* ---------- 오늘 일기를 썼나요? ---------- */
         async function plWroteToday() {
-            try { const o = dkNow(), d = ymd(); return !!o && Object.values(o.days).includes(d); } catch (e) { return false; }   // 오늘 처음 꾸민 펼침면이 있어요 (js/skins.js dkNow)
+            try { const o = dkNow(), d = ymd(); return !!o && Object.values(o.days).includes(d); } catch (e) { return false; }   // 오늘 처음 꾸민 펼침면이 있어요 (js/dypage.js dkNow)
         }
 
         /* ---------- 그림 (SVG) ---------- */

@@ -4,7 +4,7 @@
    - 안에는 필기구가 한 줄로 세로로 서 있어요 · 안쪽 어디든 좌우로 밀면 끝없이 빙글빙글 넘어가요 (끝에 닿으면 처음 것이 다시 와요 · 휠 · ← → 키도)
      위 이름표(🗂 색연필 · 형광펜 · 지우개)를 누르면 그 종류로 휙 · 가운데 있는 종류에 불 · 숫자 = 그 종류에서 꽂은 개수
      톡 누르면 펜꽂이에 꽂기 / 빼기 (꽂은 것은 쏙 올라오고 하트 꼬리표) · 도구가 늘어도 줄만 길어져요
-   - ✂️ 칼 · 📏 자는 펜꽂이 · 보관함에 없어요 → 🗄️ 문구함 서랍에서 펀칭기 · 가위처럼 꺼내 써요 (js/skins.js · 도련 10-19)
+   - ✂️ 칼 · 📏 자는 펜꽂이 · 보관함에 없어요 → 🗄️ 문구함 서랍에서 펀칭기 · 가위처럼 꺼내 써요 (js/scissors.js · 도련 10-19)
    - 도구 종류는 PK_KINDS 한 곳 · 새 색을 넣으면 저절로 나와요
    - '닫기' 를 누르면 저장 → 펜꽂이에는 고른 것만 다시 꽂혀요 (js/draw.js pcList · penSetTool)
    - 펜꽂이에는 1 ~ 24 개 (너무 많으면 고르기 어려워요)
@@ -28,8 +28,8 @@
         ];
         let pkAllC = null;
         const pkAll = () => pkAllC || (pkAllC = PK_KINDS.reduce((a, g) => a.concat(g.list()), []));   // 처음 쓸 때 만들어요
-        window.pkReset = () => { pkAllC = null; };                            // 🧁 목록이 바뀌면 다시 (js/skins.js prodHook)
-        /* ✏️ 가진 필기구 (도련 11-01 : 처음엔 🎁 5개 · js/skins.js GD_STARTER · 더는 🏪 기본상품점 '문구 → 필기구'에서 받아요) = 내 문구 목록 'diary_gd_own' 안의 필기구 (js/skins.js gdGive) */
+        window.pkReset = () => { pkAllC = null; };                            // 🧁 목록이 바뀌면 다시 (js/gdown.js prodHook)
+        /* ✏️ 가진 필기구 (도련 11-01 : 처음엔 🎁 5개 · js/gdown.js GD_STARTER · 더는 🏪 기본상품점 '문구 → 필기구'에서 받아요) = 내 문구 목록 'diary_gd_own' 안의 필기구 (js/gdown.js gdGive) */
         const pkIsId = id => pkAll().some(t => t.id === id);
         const pkOwnIds = () => { const L = window.gdOwnList ? gdOwnList() : null, H = window.deskBagHold ? deskBagHold() : null; return [...new Set((L || []).map(o => o.id))].filter(id => pkIsId(id) && !(H && H.g.has(id))); };   // 같은 필기구가 여럿이어도 한 자루로 (도련 11-07)   // 🛍️ 봉투 속 필기구는 꺼낼 때까지 없어요
         const pkName = t => t.name;
@@ -86,7 +86,7 @@
             addEventListener('resize', () => { if (pk.on) pkPlace(); });
             r.querySelectorAll('.pk-t').forEach(b => b.onclick = () => pkToggle(b));
             r.querySelectorAll('.pk-tab[data-k]').forEach(b => b.onclick = () => pkTab(b.dataset.k));
-            pkq('pkBin').onclick = () => { pk.bin = !pk.bin; pkRender(); };       // 🗑 버리기 (도련 11-02 · 톡 = 🔢 번호 확인 → 바로 영구 삭제 · js/skins.js gdBin)
+            pkq('pkBin').onclick = () => { pk.bin = !pk.bin; pkRender(); };       // 🗑 버리기 (도련 11-02 · 톡 = 🔢 번호 확인 → 바로 영구 삭제 · js/gdown.js gdBin)
             pkBand(pkq('pkTray'));
             pkq('pkDone').onclick = pkClose; r.addEventListener('click', e => { if (e.target === r) pkClose(); });   // ✕ 또는 창 밖 (도련 10-28)
             r.addEventListener('keydown', e => { if (e.key === 'Escape') pkClose(); });
@@ -209,7 +209,7 @@
                 setTimeout(() => { r.hidden = true; pk.on = false; pk.busy = false; }, 220);
             }, 60);
         }
-        /* 🏪 기본상품점 '문구 → 필기구' (js/skins.js gdShopList · gdGive) */
+        /* 🏪 기본상품점 '문구 → 필기구' (js/gdown.js gdShopList · gdGive) */
         const pkShopList = () => pkAll().filter(t => !t.off).map(t => ({ id: t.id, g: 'pen', kind: '필기구', name: pkName(t), art: pkSvg(t) }));
         function pkAdd(id) {                                                    // 받은 필기구 = 펜꽂이에도 (고른 목록이 있을 때 · 24개까지)
             const v = prefGet(PK_KEY, PK_LOCAL);

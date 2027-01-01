@@ -114,7 +114,7 @@
             const go = () => requestAnimationFrame(() => requestAnimationFrame(() => {
                 const w = img.naturalWidth, h = img.naturalHeight; if (!el.isConnected || !w || !h) return;
                 const b0 = el.getBoundingClientRect(), c0 = [b0.left + b0.width / 2, b0.top + b0.height / 2];
-                const k = window.dyImgK && spKeep() ? dyImgK() : 1;              // 📏 스티커 그림 1px → 페이지 px (실제 크기 비율 · js/skins.js · 🏪 연습장은 그대로)
+                const k = window.dyImgK && spKeep() ? dyImgK() : 1;              // 📏 스티커 그림 1px → 페이지 px (실제 크기 비율 · js/dytypes.js · 🏪 연습장은 그대로)
                 el.style.width = w * k + 'px'; el.style.height = el.style.height ? h * k + 'px' : ''; el.dataset.scale = 1;
                 elCenterTo(el, c0[0], c0[1], pageK(spPage()).k, el.dataset.rotation || 0);   // 📄 페이지에 놓기 하나
                 spSave(false);
@@ -259,7 +259,7 @@
         function elKeepCenter(el, x, y) {
             const ca = spPage(); if (!ca) return [x, y];
             const W = el.offsetWidth, H = el.offsetHeight, PW = ca.offsetWidth, PH = ca.offsetHeight;
-            const L = ca.closest('.dk-cover') ? PW / 2 : 0;                     // 📕 표꾸 : 표지는 오른쪽 쪽 (js/skins.js dkCv)
+            const L = ca.closest('.dk-cover') ? PW / 2 : 0;                     // 📕 표꾸 : 표지는 오른쪽 쪽 (js/dypage.js dkCv)
             return [Math.max(L - W / 2, Math.min(PW - W / 2, x)), Math.max(-H / 2, Math.min(PH - H / 2, y))];
         }
         window.elKeepCenter = elKeepCenter;
@@ -657,7 +657,7 @@
             return gdPicSvg(id, { parts: [['왼팔', 'twz-l'], ['오른팔', 'twz-r']], over: '몸' });
         }
         const pinOrg = el => { Object.assign(el.style, { width: TWZ_BOX[0] + 'px', height: TWZ_BOX[1] + 'px', transformOrigin: `${TWZ_TIP[0]}px ${TWZ_TIP[1]}px` }); };   // 📐 상품 크기 · 집게 끝에서 돌아요
-        /* 🪡 핀셋 (도련 · 10-17 · 10-19) : 핀셋을 손에 든 동안 늘 보여요 · 절대 사라지지 않아요 · 🗄️ 문구함 🪡 핀셋 서랍 (js/skins.js gdHold) · 들어야 스티커를 만질 수 있어요
+        /* 🪡 핀셋 (도련 · 10-17 · 10-19) : 핀셋을 손에 든 동안 늘 보여요 · 절대 사라지지 않아요 · 🗄️ 문구함 🪡 핀셋 서랍 (js/gdhand.js gdHold) · 들어야 스티커를 만질 수 있어요
            - 쓰임이 없을 땐 그 자리에서 아주 느리게 위아래로 둥실 (공중에 떠서 기다리는 느낌) · 누르는 동안은 둥실 멈추고 집게가 오므라들어요
            - 💻 마우스 : 핀셋이 갈 수 있는 곳(pinOver : 페이지 · 🏷️ 씰 종이 · 🧩 조각 봉투 · 배경지)에선 마우스에 붙어 둥실거리며 따라와요
              갈 수 없는 곳(하단메뉴 · 창 · 버튼 · 메뉴 · 날짜바)으로 마우스가 가면 그 끝자리에 멈춰 둥실 (마우스 화살표가 보여요) · 돌아오면 다시 따라와요
@@ -687,7 +687,7 @@
             pinOrg(pinEl);                                                     // 📐 처음부터 상품 크기 (도련 11-05 : 처음 든 순간 크기 없이 그려져 화면만큼 커 보였어요)
             if (!pinLast) { const c = spPage(), r = c && c.getBoundingClientRect(); if (r && r.width) pinLast = [r.left + r.width / 2, r.top + r.height / 2]; }   // 처음 = 페이지 가운데 (왼쪽 위 0,0 에 뜨지 않게)
             document.body.appendChild(pinEl); pinFollow = false;
-            if (window.toolGlow) toolGlow(pinEl);                              // ✨ 든 순간 한 번 반짝 (js/skins.js)
+            if (window.toolGlow) toolGlow(pinEl);                              // ✨ 든 순간 한 번 반짝 (js/gdhand.js)
             if (pinLast) pinPut(...pinLast);
             pinWatch = setInterval(() => { if (pinOff()) pinStop(); else pinDodge(); }, 120);   // 메뉴 · 창이 가리면 비켜요 (pinDodge)
         }
@@ -700,7 +700,7 @@
         const PIN_WALL = '.modal > .modal-content, .twz-say.on';   // 페이지 팝업메뉴(.tap-menu)는 피하지 않아요 (도련 10-19 · 메뉴가 핀셋 위에 떠요)
         const PIN_COVER = '#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display: flex"], #basketModal[style*="display: flex"], #basketKindModal[style*="display: flex"], #shelfCornerModal[style*="display: flex"], #shelfKindModal[style*="display: flex"], #paperModal[style*="display: flex"], #tteokModal[style*="display: flex"], #leafModal[style*="display: flex"]';   // 🪟 고르는 창 위에 뜬 🪡 핀셋 · ✂️ 가위도 비키지 않아요 (도련 10-22)
         const pinCovered = () => !!document.querySelector(PIN_COVER);   // 🗂 문구함 · ✨ 스티커 창 · 🪟 고르는 창 : 든 문구는 그 창 뒤로 (비키지 않아요 · css · 도련 10-22)
-        function dodgeBy(b) {                                                   // b : 떠 있는 도구의 테두리 → 비킬 거리 [dx, dy] (안 겹치면 null) · ✂️ 가위도 같이 써요 (js/skins.js scsFrame)
+        function dodgeBy(b) {                                                   // b : 떠 있는 도구의 테두리 → 비킬 거리 [dx, dy] (안 겹치면 null) · ✂️ 가위도 같이 써요 (js/scissors.js scsFrame)
             if (pinCovered()) return null;
             const vis = el => { const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? r : null; };
             const walls = [...document.querySelectorAll(PIN_WALL)].filter(el => !el.closest('.modal') || el.closest('.modal').style.display === 'flex').map(vis).filter(Boolean);
@@ -762,12 +762,12 @@
             const k = pinEl; window.dkwAteAt = Date.now();
             if (window.dkwAirPut(id, k, false)) pinStop();
         }, true);
-        window.pinOver = pinOver; window.pinRel = pinRel; window.pinBusy = pinBusy; window.dodgeBy = dodgeBy;   // ✂️ 가위도 핀셋과 같은 규칙 (js/skins.js scsRel · scsFrame)
+        window.pinOver = pinOver; window.pinRel = pinRel; window.pinBusy = pinBusy; window.dodgeBy = dodgeBy;   // ✂️ 가위도 핀셋과 같은 규칙 (js/scissors.js scsRel · scsFrame)
         document.addEventListener('pointerdown', e => { pinHold = false; pinMove(e); if (pinEl && !pinIsAuto() && (pinKind === 'pc' ? pinFollow : pinRelNow)) { pinEl.classList.add('shut'); pinEl.classList.remove('bob'); pinHold = true; } }, true);
         ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { pinHold = false; if (pinEl && !pinIsAuto()) { pinEl.classList.remove('shut'); pinEl.classList.add('bob'); } }, true));
         document.addEventListener('mouseout', e => { if (!e.relatedTarget && pinEl && !pinIsAuto()) pinStay(); });   // 💻 마우스가 창 밖으로 나가면 그 자리에 둥실
-        window.pinAt = e => { pinMove(e); if (pinEl) { pinRelNow = false; pinEl.classList.add('bob'); pinPut(e.clientX, e.clientY); } };   // 🪡 놓인 핀셋을 막 집은 순간 (그 누름은 js/skins.js gdDown 이 먹어서 여기로 안 와요)
-        /* 🪡 저절로 쓰는 핀셋 (도련 12-29 · 스위치 = js/skins.js TWZ_MODE)
+        window.pinAt = e => { pinMove(e); if (pinEl) { pinRelNow = false; pinEl.classList.add('bob'); pinPut(e.clientX, e.clientY); } };   // 🪡 놓인 핀셋을 막 집은 순간 (그 누름은 js/gdhand.js gdDown 이 먹어서 여기로 안 와요)
+        /* 🪡 저절로 쓰는 핀셋 (도련 12-29 · 스위치 = js/gdown.js TWZ_MODE)
            - 다이어리모드 · 스티커 정리에서 고른 핀셋이 다이어리 오른쪽 옆에 둥실 떠 있기만 해요 (누를 수 없는 그림 · 마우스를 안 따라와요 · 다른 문구를 써도 그대로)
            - 스티커를 누르는 순간 pinCome(x, y) = 바로 그 자리에서 집고 (날아오는 시간 없음) → 손을 따라다니다가 → 놓으면 그 자리에서 살짝만 옆으로 비켜나 둥실 (pinSpot · 도련 12-29 '제자리로 가는 게 기계적 · 살짝 옆으로') · 책을 덮거나 이형지북을 바꾸면 다시 책 옆에서
            - 📱 폰은 평소엔 안 보이고 집을 때만 나타나요 */
@@ -867,7 +867,7 @@
             requestAnimationFrame(() => twz && twz.tool.classList.add('in'));
         }
         function twzPick(x, y) {                                               // 누른 곳 맨 위의 것 (뜯기는 중인 것 · 뒷면 복제본은 빼요)
-            const cv = spPage(), free = cv && cv.closest('.dy-free');   // 📄 바인더 링을 연 뒤 (꾸밈은 평소엔 못 눌러요 · js/skins.js bdFree) 에도 집어요
+            const cv = spPage(), free = cv && cv.closest('.dy-free');   // 📄 바인더 링을 연 뒤 (꾸밈은 평소엔 못 눌러요 · js/bdfree.js bdFree) 에도 집어요
             if (free) cv.classList.add('bd-pick');
             try { return twzPickAt(x, y); } finally { if (free) cv.classList.remove('bd-pick'); }
         }
@@ -891,7 +891,7 @@
         /* 스티커 안 좌표 ↔ 화면 좌표 (돌리기 · 크기 · 페이지 배율까지) */
         function twzGeo() {
             const t = twz, ca = spPage(), r = window.dyRect ? dyRect(ca) : ca.getBoundingClientRect(), k = r.width / (ca.offsetWidth || r.width) || 1;   // 🔄 돌린 다이어리 (js/page.js)
-            const s = parseFloat(t.el.dataset.scale) || 1, a = ((parseFloat(t.el.dataset.rotation) || 0) + (parseFloat(t.el.style.rotate) || 0) + (window.dyRot ? dyRot() : 0)) * Math.PI / 180;   // 📄 바인더 쪽째 돌린 것까지 (js/skins.js bdFreeApply)
+            const s = parseFloat(t.el.dataset.scale) || 1, a = ((parseFloat(t.el.dataset.rotation) || 0) + (parseFloat(t.el.style.rotate) || 0) + (window.dyRot ? dyRot() : 0)) * Math.PI / 180;   // 📄 바인더 쪽째 돌린 것까지 (js/bdfree.js bdFreeApply)
             const b = t.el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;   // 가운데는 화면에 보이는 그대로 (바인더 쪽 벌어짐 · 옮긴 쪽까지)
             return { toLoc: (X, Y) => { const ux = (X - cx) / k, uy = (Y - cy) / k; return [(ux * Math.cos(-a) - uy * Math.sin(-a)) / s + t.W / 2, (ux * Math.sin(-a) + uy * Math.cos(-a)) / s + t.H / 2]; } };
         }
@@ -1013,7 +1013,7 @@
                 Object.assign(item, pgToMm({ posX: el.dataset.posX, posY: el.dataset.posY, scale: el.dataset.scale, boxW: item.bw, boxH: item.bh }, cvNow, el.dataset.bs));   // 📏 쪽 · mm (js/page.js)
                 if (img && el.dataset.float) item.fm = 1;
                 if (img && el.dataset.cm) { try { item.cm = JSON.parse(el.dataset.cm); } catch (e) {} }   // 🪄 움직이는 캐릭터 : 칠한 곳 · 움직임 설정 (js/char-move.js)
-                if (el.dataset.ph) item.ph = el.dataset.ph;                    // 🕳️ 펀칭기로 같이 뚫린 구멍 (js/skins.js bdPierce)
+                if (el.dataset.ph) item.ph = el.dataset.ph;                    // 🕳️ 펀칭기로 같이 뚫린 구멍 (js/punch.js bdPierce)
                 if (img && el.dataset.bgp) item.bgp = 1;                        // 📄 배경 모조지 : 옮겨도 맨 뒤 그대로 (js/papermaker.js · 10-23)
                 if (img && el.dataset.ts) item.ts = 1;
                 if (img && /:/.test(el.dataset.own || '')) item.ow = el.dataset.own;   // 🎒 어느 종이의 몇째 칸인지 (완료할 때 다른 기기에서 이미 쓴 칸이면 빼요 · js/own.js ownCommit · 도련 11-22)                          // 🔤 글씨스티커 : 📷 사진 꾸미기 창이 안 떠요 (js/page.js getSelectedPhoto)                       // 📄 모조지스티커 : 옮길 때 떼지 않고 살짝 떠서 (아래 makeTransformable)
@@ -1045,7 +1045,7 @@
             if (window.pgSave && pgSave(dayKey, txt)) return;                    // ✅ 완료 전 = 드라이브에 올리지 않고 이 기기에만 (✅ 완료할 때 한 번 · js/pagedone.js · 도련 11-14)
             if (has) store.setItem(dayKey, txt);
             else store.removeItem(dayKey);   // 빈 페이지는 파일에 남기지 않음
-            if (window.dkMark) dkMark(dayKey, has);                             // 📕 유한 다이어리 : 장을 처음 꾸민 날 (js/skins.js)
+            if (window.dkMark) dkMark(dayKey, has);                             // 📕 유한 다이어리 : 장을 처음 꾸민 날 (js/dypage.js)
             if (typeof searchTouch === 'function') searchTouch(dayKey);          // 🔍 검색 목록 고치기 (js/search.js)
 
             if (!showAlert) return;          // 자동 저장: 변경이 있으면 잠시 뒤 드라이브에 자동 업로드
@@ -1101,7 +1101,7 @@
             if (interactive) makeTransformable(el);
             { const ta = el.querySelector('textarea'); if (ta && interactive && elLocked(el)) ta.readOnly = true; }   // 🔒 고정된 글은 못 고쳐요
 
-            if (data.side === 'l' || data.side === 'r') el.dataset.bs = data.side;   // 📌 저장된 쪽 (바인더 가운데 틈 근처 = 그 쪽 그대로 · js/skins.js bdSides)
+            if (data.side === 'l' || data.side === 'r') el.dataset.bs = data.side;   // 📌 저장된 쪽 (바인더 가운데 틈 근처 = 그 쪽 그대로 · js/bdring.js bdSides)
             if (data.ph && /^[\d.,|-]{1,800}$/.test(data.ph)) { el.dataset.ph = data.ph; if (window.bdPhPaint) bdPhPaint(el); }
             el.dataset.posX = data.posX || 0;
             el.dataset.posY = data.posY || 0;
@@ -1122,7 +1122,7 @@
         }
 
         function loadData() {
-            if (window.dkSync) dkSync();                                        // 📕 고른 다이어리와 펼친 장이 맞게 (js/skins.js)
+            if (window.dkSync) dkSync();                                        // 📕 고른 다이어리와 펼친 장이 맞게 (js/dypage.js)
             liveSize = getPageSize();
             clearCanvas();
             if (typeof setPageLeaf === 'function') setPageLeaf(lfPageNj(currentDate), null);
@@ -1148,7 +1148,7 @@
             if (typeof setPageLeaf === 'function') setPageLeaf(lfPageNj(currentDate), lfUnpack(raw && raw.sj));   // 📄 내지 + 📃 그날 쪽마다 속지 (js/leafpad.js)
             if (typeof ddRefresh === 'function') ddRefresh();               // ⏳ 이 페이지 날짜 기준 D-day (js/dday.js)
             if (window.pgAfterLoad) pgAfterLoad(key);                           // ✅ 완료 버튼 · 완료한 페이지 고정 (js/pagedone.js)
-            if (window.bdAfterLoad) bdAfterLoad();                          // 🗂 바인더 : 불러온 꾸밈도 바로 그 쪽 자리로 (js/skins.js)
+            if (window.bdAfterLoad) bdAfterLoad();                          // 🗂 바인더 : 불러온 꾸밈도 바로 그 쪽 자리로 (js/bdfree.js)
         }
 
         /* ✍ 쓰거나 옮기고 손을 떼면 1.5초 뒤 화면 → 메모리 (그 10초 뒤 드라이브에 · 쉬지 않고 바꿔도 1분 안에 한 번 · js/drive.js)

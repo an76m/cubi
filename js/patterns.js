@@ -3,7 +3,7 @@
    - 상품 하나 → { id, tier: 'free', name, css, g } · css = 상품 폴더의 디자인(svg · 그림) 한 칸을 제 크기(wh)로 이어 깔기 (도련 11-18 · 단색 · 무늬 모양은 모두 디자인 파일 안 · 앱에 무늬 코드 없음)
    - 분류 '단색' = 🎨 단색 칸 · 그 밖 = ☁️ 패턴 칸 · 
    - 목록 = js/prod.js prodList (앱이 켜질 때 바로) · 숨긴 상품 = tier 'off' (진열 · 받기에서 빠지고 이미 쓰는 배경은 그대로) · 꾸미기 상품이라 디자인을 고치면 모두 새 모습
-   ※ 파일 불러오는 순서: drive → app → page → elements → settings → patterns → skins → service (index.html 참고) */
+   ※ 파일 불러오는 순서: drive → app → page → elements → settings → patterns → bgroom → service (index.html 참고) */
 const BG_PATTERNS = [];
 function bgBuild() {                                                         // 🧁 서버 상품 그대로 (js/prod.js)
     BG_PATTERNS.length = 0;

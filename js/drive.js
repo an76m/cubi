@@ -160,7 +160,7 @@
         const dkNewId = (t, fn) => 'dk' + ((/^my(\d{17}[0-9a-z]{12})$/.exec(String((t && t.id) || '')) || [])[1] || fnTail()) + (fn || 1) + String((t && t.pid) || '').toLowerCase().replace(/[^0-9a-z]/g, '').replace(/^\d+/, '').slice(0, 40);
         const dkBookName = id => { const m = /^dk(\d{17}[0-9a-z]{12})(\d+)([a-z][0-9a-z]*)?$/.exec(id || ''); return m ? fnInfo(DIRS.diary + m[2], m[3]) + '-' + m[1] : String(id || ''); };
         const dkBookDir = id => DIARY_PATH.concat([dkBookName(id)]);
-        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(dk[0-9a-z]+)$/;   // 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/skins.js bsGet)
+        const PAGE_KEY_RE = /^dkp_(dk[0-9a-z]+)_(\d+)(?:-(my\w+))?$/, BOOK_KEY_RE = /^dkb_(dk[0-9a-z]+)$/, STATE_KEY_RE = /^dys_(dk[0-9a-z]+)$/;   // 📕 권마다 상태 = 그 권 폴더 / 상태.json (집게 · 구멍 · 링 · 꺼낸 장 · 도련 11-07 · 982 · js/dystate.js bsGet)
         const DK_INFO = '다이어리.json';                                  // 📕 권 정보 파일 : 그 권 폴더 / 다이어리.json
 
         /* 메모리 저장소: 화면이 쓰는 값은 여기(문자열)에 두고, 변경된 것만 드라이브에 올립니다.
@@ -1451,7 +1451,7 @@
             if (window.dwSync) setTimeout(() => dwSync(), 3000);              // 📍 이 기기 임시보관 = 설정 칸과 맞추기 (다를 때만 · js/tempsave.js)
             if (window.schedKick) schedKick();                               // 🗓 되살린 것 (처음 선물 남은 일 …) 이어 하기 (js/sched.js)
             openMark();                                                      // 🔌 이 기기가 열었어요 (먼저 켜 둔 기기는 멈춰요)
-            if (window.dkFix) dkFix();                                       // 📕 마지막으로 꾸민 펼침면으로 (js/skins.js)
+            if (window.dkFix) dkFix();                                       // 📕 마지막으로 꾸민 펼침면으로 (js/dypage.js)
             if (window.deskLoginShow) deskLoginShow();                       // 📔 로그인하면 늘 다이어리 겉표지 (js/desk.js)
             if (window.noticeLogin) noticeLogin();                           // 📢 새 공지가 있을 때만 (js/service.js)
             if (drive.newbie && window.welcomeSoon) welcomeSoon();           // 👋 처음 온 사람 도움말 = 바로 (js/welcome.js)
@@ -1515,14 +1515,14 @@
             if (typeof bgmLoadPref === 'function') bgmLoadPref();           // 🎵 배경음악 음량 · 반복 · 섞기 (js/bgm.js)
             handLoad();                                                      // ✋ 쓰는 손
             deskSync(); if (window.deskModeRender) deskModeRender();         // 🪑 책상 · 📖 다이어리 바탕 = 불러온 설정으로
-            if (typeof dyLoad === 'function') dyLoad();                     // 📒 고른 다이어리 (js/skins.js)
+            if (typeof dyLoad === 'function') dyLoad();                     // 📒 고른 다이어리 (js/dybox.js)
             if (typeof dyFirst === 'function') dyFirst();                   // 🎁 처음 온 다꾸러의 다이어리 (js/dyfirst.js)
             if (typeof bgoSync === 'function') bgoSync();                   // 🌈 처음 온 다꾸러 = 상품공방 '처음받기' 배경지 · 목록이 없으면 되살리기 (js/bgown.js)
             if (typeof dsSync === 'function') dsSync();                     // 🧱 🪵 기본 벽지 · 기본 책상 (js/deskskin.js)
             if (typeof nwRefresh === 'function') nwRefresh();               // ✨ NEW 표시 (☁ diary_new · js/arrival.js)
             if (typeof svcDailyBadges === 'function') svcDailyBadges();     // 🔔 오늘 이미 본 알림 (☁ diary_daily_seen · js/service.js)
             if (window.mineSoon) mineSoon();                                 // 📦 내 실물 : 기기 것 → 바뀌었나 한 번 묻기 (js/mine.js · 30초에 한 번)
-            const pd = document.getElementById('pageDateDisplay');          // 📅 날짜 바 페이지 수 ↔ 날짜 (☁ diary_bkview · js/skins.js)
+            const pd = document.getElementById('pageDateDisplay');          // 📅 날짜 바 페이지 수 ↔ 날짜 (☁ diary_bkview · js/dypage.js)
             if (pd && isCoverOpen && typeof formatDate === 'function') pd.innerText = formatDate(currentDate);
         }
 

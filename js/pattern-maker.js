@@ -5,7 +5,7 @@
    - 내 배경지 : 말랑달콤 / 배경지 / 내-목록N (작은 그림 100개씩) · 내-<id> (레시피 하나에 파일 하나) (js/coll.js)
        목록 칸은 작은 그림으로 그리고, 고를 때 원본을 읽어요 · 지금 고른 배경지 원본은 로그인할 때 먼저 읽어요
    - 이름 · 만든 사람은 없어요 (스티커처럼 썸네일만)
-   ※ 파일 불러오는 순서: drive → app → page → elements → settings → patterns → pattern-recipe → skins → pattern-maker → service */
+   ※ 파일 불러오는 순서: drive → app → page → elements → settings → patterns → pattern-recipe → bgroom → pattern-maker → service */
 
         /* =====================================================================
            📂 내 배경지 (저장 · 불러오기 · 삭제)

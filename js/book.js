@@ -2,7 +2,7 @@
    📚 책 엔진 (도련 11-15 · 10년 쓸 기초) : 모든 책이 같이 쓰는 것 = 여기 하나 · 책 종류는 '다른 점'만 알려 줘요
    - 누가 무엇을 써요 (도련 11-16 · 1233 ~ 1238 다 끝)
        📒 스티커바인더 · 🤍 이형지북 (js/basket.js abFlt) = bookOpen 통째로 (표지 · 넘기기 · 막대 · 보기 · 크기)
-       📓 노트 · 🗂️ 바인더 (js/page.js · js/skins.js) = 쪽 그리기 · 저장은 다이어리 것 + 아래 공통 부품
+       📓 노트 · 🗂️ 바인더 (js/page.js · js/bdring.js) = 쪽 그리기 · 저장은 다이어리 것 + 아래 공통 부품
        📒 🤍 스티커 정리 (js/basket.js abSpaceBook · 1408 · 도련 11-22 '스티커 정리 이형지북도 띄운 책처럼 · 공통은 통일') = bookOpen 통째로 · inline · 펼친 채 (stay)
        🧩 바인더 조립 작업대 (js/binderroom.js · 1374 · 도련 11-21 '다이어리처럼 현실적으로') = bookOpen 통째로 · inline (작업대 안) · 덮인 표지 → 펼치고 → 내지를 끼우면 쪽이 생겨요 → 넘겨 봐요
        공통 부품 = BookSpot (쪽 자리) · bookSide (◧◨) · bookCurlAt (넘어가는 그림) · bookTurner (넘기기 손길) · bookMover (막대 끌기)
@@ -151,7 +151,7 @@ function bookMover(o) {
     };
 }
 /* 📖 책 틀 두 가지 (도련 12-28 '노트는 노트끼리 바인더는 바인더끼리 하나로')
-   - spec.frame = 묶는 방식 (thin · tn · spread · hard = 📓 노트 · ring = 🗂️ 바인더) = 책상 다이어리와 같은 틀 : 같은 부품 (js/skins.js dyParts · dyHy) + 같은 css (.dy-cov · .dy-gap · .dy-rings · .dy-fold … · 표지 둘레 --cov-* = css/anime.css 한 곳) → 모습은 거기만 고치면 책상 · 🏪 샵 펼쳐보기 · 🧩 바인더 조립이 같이 바뀌어요
+   - spec.frame = 묶는 방식 (thin · tn · spread · hard = 📓 노트 · ring = 🗂️ 바인더) = 책상 다이어리와 같은 틀 : 같은 부품 (js/dydeco.js dyParts · dyHy) + 같은 css (.dy-cov · .dy-gap · .dy-rings · .dy-fold … · 표지 둘레 --cov-* = css/anime.css 한 곳) → 모습은 거기만 고치면 책상 · 🏪 샵 펼쳐보기 · 🧩 바인더 조립이 같이 바뀌어요
    - 없으면 = 📒 스티커바인더 · 🤍 이형지북 · 📄 내지 (책 엔진 틀 · 묶음 44px)
    bookEdge(spec, k) = 화면 1mm 가 k px 일 때 { gut 두 쪽 사이, l t r b 덮인 표지가 쪽 밖으로 나온 만큼, cq 책 한 쪽 폭의 1% } */
 const BOOK_COV = {};

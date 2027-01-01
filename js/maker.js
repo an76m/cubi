@@ -35,9 +35,9 @@
     };
     /* 🪑 책상 위 권 = 종이 규격 × 28% (도련 12-29 '너무 작아' · 예전 20% · 앱 js/desk.js · 🛠 상품공방 책상 테스트가 같은 식) : 규격 mm × MMPX × DESK_K
        그림의 잔 px (모서리 · 책등 · 글씨 · 두께) 는 20% 때 그린 값 → DESK_Z 배로 통째로 키워요 (css zoom --dkz) · 세운 모습 = 표지 + 위 고리 8 · 꽂은 모습 = 두께 24 · 책등 위아래 15 · 눕힌 모습 = A6 를 LAY 크기로 그린 그림을 줄여서 (css --lk = deskLk) */
-    MK.MMPX = 96 / 25.4;                                                       // 📏 1mm = CSS px (앱 js/skins.js MM_PX)
+    MK.MMPX = 96 / 25.4;                                                       // 📏 1mm = CSS px (앱 js/dytypes.js MM_PX)
     MK.GAP = { ring: 8 };                                                    // 🔗 묶는 방식마다 두 쪽 사이 틈 mm (링 바인더 = 책등 · 링 자리 · 나머지 = 0 · 바인더 종류가 늘면 여기 한 줄)
-    MK.STK_MM = 644 / 148;                                                     // 🏷️ 스티커 그림 1mm = 4.35px (시트 A6 세로 148mm = 644px · 도구/AI도구/스티커정리 · 앱 js/skins.js STK_MM)
+    MK.STK_MM = 644 / 148;                                                     // 🏷️ 스티커 그림 1mm = 4.35px (시트 A6 세로 148mm = 644px · 도구/AI도구/스티커정리 · 앱 js/dytypes.js STK_MM)
     MK.DESK_K = .28; MK.DESK_Z = MK.DESK_K / .2; MK.LAY = [150, 144]; MK.DESK_TILT = 55;                    // 🛏 눕힌 각도 (도련 11-16 : 71° 는 너무 납작해서 작아 보였어요 · css --dk-tilt)
     MK.deskLk = () => 105 * MK.MMPX * MK.DESK_K / MK.LAY[0];
     MK.deskVol = (mm, p) => { const m = (Array.isArray(mm) ? mm : MK.mmOf(mm)) || [105, 148], f = MK.MMPX * MK.DESK_K, z = MK.DESK_Z, w = m[0] * f, h = m[1] * f;

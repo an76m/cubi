@@ -2,7 +2,7 @@
    🏷️ 스티커 엔진 (도련 11-16 · 책 엔진처럼 · 10년 쓸 기초) : 🪡 핀셋으로 떼어 쓰는 스티커가 같이 쓰는 것 = 여기 하나 · 스티커 종류는 '다른 점'만
    - 스티커 종류 : 🏷️ 씰스티커 (js/stickerpeel.js · 하얀 종이에서 떼기) · 🧩 조각스티커 (js/piecebag.js · 봉투 뜯기 · 뒷종이 벗기기) · 📄 모조지스티커 (js/papermaker.js · ✂️ 오리기 · 칼집 · 글씨 · 구김)
    - 엔진이 하는 일 (S-1)
-       🪡 핀셋 = stkTwz(x, y) : 핀셋을 들었거나 저절로 쓰면 true · 아니면 그 자리에 '🪡 핀셋을 사용해 주세요' 말풍선 + 핀셋 자리 깜박 (js/skins.js twzSay)
+       🪡 핀셋 = stkTwz(x, y) : 핀셋을 들었거나 저절로 쓰면 true · 아니면 그 자리에 '🪡 핀셋을 사용해 주세요' 말풍선 + 핀셋 자리 깜박 (js/gdhand.js twzSay)
        🔊 떼는 소리 = stkNoise(v) : 사각사각 하나 (0 = 조용 · js/util.js scrubSound)
        📄 붙이기 = stkStick(o) : 페이지에 그림을 놓고 (자리 · 크기 · 돌기) → 저장 (공간이 정해요 · js/space.js spSave) → 내 종이에서 그 칸을 지워요 (o.own)
            o = { src 그림, cx · cy 화면 가운데, w · h 화면 크기(px), deg 돌기, clamp (가운데를 페이지 안으로), orig (붙은 뒤 원본 크기로 · js/elements.js elOrig),
@@ -102,7 +102,7 @@ function stkPeeled(a, st, C, F) {
 function stkSpeed(d, P) { const t = performance.now(), sp = Math.hypot(P[0] - d.last[0], P[1] - d.last[1]) / Math.max(1, t - d.lt); d.last = P; d.lt = t; return sp; }
 function stkSway(st, dx, base, lim) { const r = st.rot + dx * .004 - (st.rot - base) * .08; st.rot = lim ? Math.max(-lim, Math.min(lim, r)) : r; }
 function stkWiggle(st) { const r = st.rot, t0 = performance.now(); (function w() { const q = (performance.now() - t0) / 300; st.rot = r + Math.sin(q * Math.PI * 4) * .04 * (1 - q); if (q < 1) requestAnimationFrame(w); else st.rot = r; })(); }
-function stkPageScale() { const pg = spPage(), r = pg && pg.getBoundingClientRect(); return r && r.width ? r.width / (pg.offsetWidth || r.width) * (window.dyImgK && spKeep() ? dyImgK() : 1) : 0; }   // 그림 1px → 화면 px (📏 실제 크기 비율 · js/skins.js dyImgK)
+function stkPageScale() { const pg = spPage(), r = pg && pg.getBoundingClientRect(); return r && r.width ? r.width / (pg.offsetWidth || r.width) * (window.dyImgK && spKeep() ? dyImgK() : 1) : 0; }   // 그림 1px → 화면 px (📏 실제 크기 비율 · js/dytypes.js dyImgK)
 function stkCap(el, e) { try { el.setPointerCapture(e.pointerId); } catch (er) {} }
 function stkBar(e, P) { if (window.pgmOnBar && pgmOnBar(P[0], P[1])) pgmBegin(e); }   // 종이 밖 날짜바 위 → 페이지 옮기기 (js/page.js)
 

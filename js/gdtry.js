@@ -8,8 +8,8 @@
      📎 집게 = 종이 가장자리에 꽂기 · 🩹 양면테이프 = 끌어서 바르기 · 🕳️ 펀칭기 = 구멍 막힌 바인더 속지 (왼쪽 구멍 자리)
    - 🏠 공간 나누기 (도련 11-12 · js/space.js) : 연습장 = '저장하지 않는 공간' · 문구 기능은 진짜 다이어리와 같은 함수를 빌려 써요
      ✏️ 필기구 · 🖍 형광펜 · 🧽 지우개 · 📏 자 = js/draw.js · js/ruler.js 그대로 (펜꽂이 · 손 · 자에 붙이기 · 꽂으면 그림 하나)
-     🩹 양면테이프 · 📎 집게 · 🕳️ 펀칭기 = js/skins.js 문구 그대로 (들기 · 바르기 · 테두리에 꽂기 · 바인더 구멍 12칸)
-     🔪 칼 = js/stkcut.js 그대로 (샘플 스티커를 끝에서 끝까지 그으면 두 조각) · ✂️ 가위 = js/skins.js 가위 + js/papermaker.js 모조지 그대로 (샘플 모조지를 빙 둘러 오려요)
+     🩹 양면테이프 · 📎 집게 · 🕳️ 펀칭기 = js/clip.js 문구 그대로 (들기 · 바르기 · 테두리에 꽂기 · 바인더 구멍 12칸)
+     🔪 칼 = js/stkcut.js 그대로 (샘플 스티커를 끝에서 끝까지 그으면 두 조각) · ✂️ 가위 = js/scissors.js 가위 + js/papermaker.js 모조지 그대로 (샘플 모조지를 빙 둘러 오려요)
      🪡 핀셋 = js/elements.js 스티커 옮기기 그대로 (샘플 스티커 셋 · 씰처럼 떼어 옮기고 · 돌리기)
    - 붙이기도 진짜와 하나 (js/elements.js addImage = 지금 공간의 종이에) · 이 파일엔 가상 종이 · 샘플 · 여닫기만 있어요 (문구 기능은 없어요)
    ※ 이 파일이 없어도 샵은 예전처럼 확대로 보여요 (js/basket.js shZoom) */
@@ -59,7 +59,7 @@
         document.body.appendChild(r);
         const st = r.querySelector('.gdt-st');
         G = { id, g, W, one, r, st, page: r.querySelector('.gdt-page'), k: 1, z0: typeof zIndexCounter !== 'undefined' ? zIndexCounter : null };
-        if (g === 'punch') st.classList.add('dy-bdl', 'dy-bo');                    // 바인더 링을 연 두 쪽 = 가운데 구멍 자리 12칸 (js/skins.js gdHoles)
+        if (g === 'punch') st.classList.add('dy-bdl', 'dy-bo');                    // 바인더 링을 연 두 쪽 = 가운데 구멍 자리 12칸 (js/punch.js gdHoles)
         document.body.classList.add('gdt-on');
         r.querySelector('.gdt-x').onclick = gdTryOff;
         st.addEventListener('pointerdown', down);
@@ -86,7 +86,7 @@
             stick(STK[0], cx - 95, PH / 2 - 100, 190);
             G.again = () => { skKnife(mx + 90, my - 40, gdSuf(G.id)); skHold(true); }; G.again(); return;
         }
-        if (!PENS[g]) {                                                           // 🪡 📎 🕳️ 🩹 ✂️ = 판에 놓고 바로 손에 (js/skins.js gdPick · gdHold)
+        if (!PENS[g]) {                                                           // 🪡 📎 🕳️ 🩹 ✂️ = 판에 놓고 바로 손에 (js/gdhand.js gdPick · gdHold)
             if (g === 'tweez') STK.forEach((u, i) => stick(u, (G.one ? 40 : PW + 30) + i * 125, 220 + (i % 2) * 110, 100));   // 🎀 샘플 스티커 셋
             gdPick(G.id); gdHold(G.id, b0.left + b0.width * (G.one ? .5 : .62), b0.top + b0.height * .55);
             if (g === 'scissors') { const c = document.createElement('canvas'); c.width = 360; c.height = 420; paperDraw(c); openPaperSheet(c.toDataURL()); scsMore(); }   // ✂️ 샘플 모조지 (js/papermaker.js) + 🪡 핀셋 · 사용법
@@ -100,7 +100,7 @@
         drawWith(pen, mx + 40, my + 120);
         if (g === 'ruler') rulerKnife(b0);
     }
-    /* ✂️ + 🪡 가위로 오린 모조지스티커는 핀셋으로 떼어 붙여요 (도련 11-13) : 페이지에 핀셋을 놓고 (톡 = 손에 · js/skins.js gdPick) · 왼쪽 쪽에 사용법 쪽지 */
+    /* ✂️ + 🪡 가위로 오린 모조지스티커는 핀셋으로 떼어 붙여요 (도련 11-13) : 페이지에 핀셋을 놓고 (톡 = 손에 · js/gdhand.js gdPick) · 왼쪽 쪽에 사용법 쪽지 */
     function scsMore() {
         const tw = ((window.gdPicOf ? gdPicOf('tweez') : [])[0] || {}).id;
         if (tw && !gdEl(tw)) { gdPick(tw); const el = gdEl(tw); if (el) gdCenter(el, G.one ? PW * .2 : PW * .22, PH * .8); }   // 🪡 왼쪽 아래 (모조지에 안 가리게)
@@ -135,7 +135,7 @@
     }
     addEventListener('resize', fit);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && G) gdTryOff(); });
-    function down(e) {                                                            // ✏️ 꽂고 나서 · 🔪 ✕ 로 내려놓고 종이를 누르면 다시 손에 (나머지는 놓인 문구를 누르면 들어요 · js/skins.js gdDown)
+    function down(e) {                                                            // ✏️ 꽂고 나서 · 🔪 ✕ 로 내려놓고 종이를 누르면 다시 손에 (나머지는 놓인 문구를 누르면 들어요 · js/gdhand.js gdDown)
         if (!G || e.button > 0 || !G.again || (G.g === 'knife' && skKindNow()) || document.body.classList.contains('sk-held')) return;   // 🔪 칼을 든 동안은 칼이 (📏 자 연습장)
         G.again(e);
     }

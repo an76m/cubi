@@ -235,7 +235,7 @@
             (need ? dsRescue() : dsFilesFill()).catch(e => console.warn('🧱 벽지 · 책상판', e)).finally(() => { dsBusy = false; dsPaint(); if (window.deskBoxRender) deskBoxRender(); });
         };
         window.dsSync = dsSync; window.dsPaint = dsPaint; window.dsEditStart = dsEditStart; window.dsEditEnd = dsEditEnd; window.dsUse = dsUse; window.dsDiscard = dsDiscard;
-        /* 📖 다이어리 바탕 (도련 11-12 · ⚙ 설정 · 💻 📲 책상) : 책상 다이어리를 띄우면 책상 대신 깔리는 것 = 🪵 지금 책상판 무늬 (기본) / 🌈 고른 배경지 (하단 메뉴와 같은 것 · js/skins.js)
+        /* 📖 다이어리 바탕 (도련 11-12 · ⚙ 설정 · 💻 📲 책상) : 책상 다이어리를 띄우면 책상 대신 깔리는 것 = 🪵 지금 책상판 무늬 (기본) / 🌈 고른 배경지 (하단 메뉴와 같은 것 · js/bgroom.js)
            저장 = 설정.json 'diary_desk_under' ('top' | 'bg') · 그리기 = #dkUnder (책상 그림 아래 · css/style.css html.dk-under-top) · 무늬 = 견본(dsSwatch)처럼 평면 · 책상에 깔리는 크기 그대로 (책상 배율 DK.s) · 기본 책상판 = css 한 가지 색 */
         const DS_UNDER = 'diary_desk_under', DS_UNDER_L = 'malang_desk_under';
         const dsUnderGet = () => prefGet(DS_UNDER, DS_UNDER_L) === 'bg' ? 'bg' : 'top';

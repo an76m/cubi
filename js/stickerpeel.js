@@ -407,7 +407,7 @@
                 const sc = under && under.closest('.ab-sc');
                 if (sc && window.abSheetDown) { abSheetDown(sc, e); return; }   // 바구니의 다른 종이 : 톡 = 맨 위로 · 끌어서 매트에 놓기 (js/basket.js abUp)
                 const tt = under && !under.closest('button') && under.closest('.modal-title'), box = tt && tt.closest('.modal-content');
-                if (box) {                                                       // ✋ 창 제목 줄 = 창 옮기기 (떼는 판이 떠 있어도 · 도련 10-25 · js/skins.js setupSkinWindows 와 같게)
+                if (box) {                                                       // ✋ 창 제목 줄 = 창 옮기기 (떼는 판이 떠 있어도 · 도련 10-25 · js/winmove.js 와 같게)
                     S.drag = { mode: 'win', box, last: P, x: P[0], y: P[1], ox: parseFloat(box.style.left) || 0, oy: parseFloat(box.style.top) || 0 };
                     stkCap(pelq('pelHit'), e);
                     return;

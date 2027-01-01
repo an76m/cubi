@@ -3,7 +3,7 @@
      · 씌우기 전에 붙인 스티커 (표지.json) = 비닐 안쪽 (#cvIn · 보기만) · 씌운 뒤 붙인 것 (커버-<id>.json) = 비닐 위 · 벗기면 = 비닐 위 것은 커버를 따라가고 안쪽 것은 노트에 그대로
    - 상품 그림 = 표지 (덮인 앞모습) · 안 (펼쳤을 때 안쪽 한 쪽 · 왼쪽은 뒤집어 써요) · 끈 (앞 · 따로 · 끌어서 풀고 잠가요) · 끈뒤 (넘어갔을 때 보이는 안쪽) · 속성 = 이름 · 규격 · mm · 색 [겉, 선]
    - 저장 = 다이어리 목록의 그 권 줄에 ck { id, pid, from } 만 (그림 · 색은 안 적어요) · 벗은 커버 = 다이어리 / 바인더재료목록.json 'diary_case_own' (💤 쓸 때 읽어요 · js/dyown.js dym)
-   - 커버 위 스티커 = 그 권 폴더 / 커버-<커버 id>.json (붙였을 때만 생겨요) · 원래 표지에 붙인 것 = 표지.json 그대로 → 벗기면 다시 보여요 (js/skins.js dkKey)
+   - 커버 위 스티커 = 그 권 폴더 / 커버-<커버 id>.json (붙였을 때만 생겨요) · 원래 표지에 붙인 것 = 표지.json 그대로 → 벗기면 다시 보여요 (js/dypage.js dkKey)
    - 그리기 = 있던 자리에 그림만 바꿔 깔아요 : 겉표지 · 펼친 둘레 (js/dycolor.js dyColorPaint) · 끈 (dyStrapPaint) · 책상 위 권 (js/deskvol.js dkvMake) · 모습 css = css/dycase.css */
         const CK_LIST = [], CK_BND = new Map();                                  // CK_BND = 🗂️ 바인더 커버 (바인더커버 상품 id → 같은 모양)
         const ckMake = x => {
@@ -36,7 +36,7 @@
             r.style.setProperty('--dy-face', K.css); r.style.setProperty('--dy-face1', K.in);
             [['--ck-c', K.c], ['--ck-o', K.o], ['--ck-st', K.st], ['--ck-sb', K.sb], ['--ck-sw', K.sw.toFixed(2)], ['--ck-sr', K.sr.toFixed(4)]].forEach(([k, v]) => r.style.setProperty(k, v));
         }
-        /* 🧥 덮인 겉표지 위에 : 안쪽 스티커 (#cvIn) → 비닐 (.ck-vn) → 비닐 위 스티커 (#cvDeco · js/skins.js dkCoverPaint 끝에서 불러요) · 안쪽 = 표지.json 을 씌웠을 때만 한 번 읽어요 */
+        /* 🧥 덮인 겉표지 위에 : 안쪽 스티커 (#cvIn) → 비닐 (.ck-vn) → 비닐 위 스티커 (#cvDeco · js/dycover.js dkCoverPaint 끝에서 불러요) · 안쪽 = 표지.json 을 씌웠을 때만 한 번 읽어요 */
         const ckBase = f => { ckRaw = true; try { return f(); } finally { ckRaw = false; } };
         function ckVnPaint() {
             const cv = document.getElementById('coverPage'), K = ckClear(ckCur()); if (!cv) return; if (window.krBig) krBig(); if (window.accCover) accCover();   // 🔑 달린 키링 (js/dykey.js)

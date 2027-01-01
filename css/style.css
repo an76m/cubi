@@ -111,7 +111,7 @@
             display: flex; align-items: center; justify-content: center; color: inherit; transition: transform .15s ease, opacity .15s ease; }
         @media (hover: hover) { .page-arrow:hover { opacity: .75; } }
         .page-arrow:active { transform: scale(.88); }
-        /* 📖 날짜바 양 끝 왼쪽 · 오른쪽 페이지 스위치 (도련 10-29 · js/skins.js dvToggle) : 켜짐 = 날짜 색 · 꺼짐 = 연하게 */
+        /* 📖 날짜바 양 끝 왼쪽 · 오른쪽 페이지 스위치 (도련 10-29 · js/dyview.js dvToggle) : 켜짐 = 날짜 색 · 꺼짐 = 연하게 */
         .page-side { width: 26px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; color: inherit; opacity: .3; transition: transform .15s ease, opacity .15s ease; }
         .page-side.on { opacity: 1; }
@@ -588,7 +588,7 @@
         /* 💾 저장 방법 고르기 */
 
         /* ===== 🪟 창 : 제목을 끌어 옮기기 · 👀 꾹 눌러 보기 ===== */
-        .modal .drag-title { cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }   /* ✋ 창 옮기기 (js/skins.js setupSkinWindows) */
+        .modal .drag-title { cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }   /* ✋ 창 옮기기 (js/winmove.js) */
         .dy-win.peeking { opacity: 0.06; }   /* 👀 꾹 눌러 보기 : 📒 다이어리 고르기 */
         .skin-float-hint { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; color: #999; margin-bottom: 6px; }
         .skin-peek-btn { flex-shrink: 0; padding: 2px 7px !important; font-size: 11px !important; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -2988,11 +2988,11 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .rl-cal-ok { background: #ffe3ec; }
 @media (prefers-reduced-motion: reduce) { .rl-ruler.rl-off { transition: none; } }
 
-/* 📒 다이어리 고르기 (js/skins.js dyOpen · dyDeco) : 페이지 둘레 꾸밈 · 누르는 건 막지 않아요 */
+/* 📒 다이어리 고르기 (js/dybox.js dyOpen · dyDeco) : 페이지 둘레 꾸밈 · 누르는 건 막지 않아요 */
 .dy-deco { position: absolute; pointer-events: none; }
 #dyBack, .dy-deco.dy-bk { z-index: -1; }
 #dyFront, .dy-deco.dy-fr { z-index: 3; }
-#dyHoleL { z-index: 0; }   /* 🕳️ 링 구멍 : 종이 위 · 스티커(z 1~) 아래 (js/skins.js dyDeco) */
+#dyHoleL { z-index: 0; }   /* 🕳️ 링 구멍 : 종이 위 · 스티커(z 1~) 아래 (js/dydeco.js dyDeco) */
 .dy-cov { position: absolute; }   /* 표지 크기 · 색 = css/anime.css (바인더 · 📓 노트) */
 /* 🗂️ 6공 링 (도련 10-18) : 두 속지 사이가 떨어져 있고 (가운데로 표지 안쪽 · 링 받침) · 크고 쇠 느낌 나는 링이 양쪽 속지 구멍을 꿰어요 */
 .dy-gap { position: absolute; top: -.6cqw; bottom: -.6cqw; left: 50%; width: var(--gap); margin-left: calc(var(--gh) * -1); }   /* 📏 책등 = 두 쪽 사이 틈 mm (js/maker.js MK.GAP · 종이를 가리지 않아요) · 색 = css/anime.css */
@@ -3002,7 +3002,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .dy-rings i:nth-child(1) { top: 7.5cqw; } .dy-rings i:nth-child(2) { top: 16.5cqw; } .dy-rings i:nth-child(3) { top: 25.5cqw; }
 .dy-rings i:nth-child(4) { bottom: 22.2cqw; } .dy-rings i:nth-child(5) { bottom: 13.2cqw; } .dy-rings i:nth-child(6) { bottom: 4.2cqw; }
 /* 📎 집게 = 장식 (도련 10-18 · 페이지 들림 연출은 뺐어요) · 왼쪽 쪽 위 가장자리에 꽂혀요 */
-/* 📤 바인더 꺼내서 꾸미기 (js/skins.js bdOut · bdIn) : 꺼냄 = 링 열림 → 틈 닫힘 → 바인더 빠짐 → 테이프 · 끼우기 = 펀치 → 구멍 → 테이프 떼기 → 틈 열림 → 링 닫힘 */
+/* 📤 바인더 꺼내서 꾸미기 (js/bdring.js bdOut · bdIn) : 꺼냄 = 링 열림 → 틈 닫힘 → 바인더 빠짐 → 테이프 · 끼우기 = 펀치 → 구멍 → 테이프 떼기 → 틈 열림 → 링 닫힘 */
 .dy-gap { transition: width .55s .3s, margin-left .55s .3s, opacity .35s .3s; }
 .dy-rings { transition: opacity .35s .75s, transform .35s .75s; }
 .dy-cov { transition: opacity .45s .2s; }
@@ -3023,13 +3023,13 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
     background: var(--bg-color, #ffe6f0); box-shadow: -.15cqw 0 .3cqw rgba(110, 80, 95, .18), .15cqw 0 .3cqw rgba(110, 80, 95, .18); }
 .inner-page.dy-bo-go .dy-seam { transition-delay: .85s; }
 .inner-page.dy-bo .dy-seam { opacity: 1; }
-/* 📐 6공 속지 자리 : 링에 끼운 동안 두 쪽이 틈의 반(--gh)씩 바깥으로 · 꺼내면 크기 그대로 가운데로 (js/skins.js bdSides) */
+/* 📐 6공 속지 자리 : 링에 끼운 동안 두 쪽이 틈의 반(--gh)씩 바깥으로 · 꺼내면 크기 그대로 가운데로 (js/bdring.js bdSides) */
 .inner-page.dy-bdl:not(.dy-bo) #canvasArea > .element-box.bd-l { translate: calc(var(--gh) * -1) 0; }
 .inner-page.dy-bdl:not(.dy-bo) #canvasArea > .element-box.bd-r { translate: var(--gh) 0; }
 .inner-page.dy-bo-go #canvasArea > .element-box, .inner-page.dy-bo-back #canvasArea > .element-box { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
 .dy-gap::before { transition: opacity .3s; }
 .inner-page.dy-bo-go .dy-gap::before, .inner-page.dy-bo .dy-gap::before { opacity: 0; }   /* 링 받침도 링과 같이 빠져요 */
-/* 꺼낸 두 쪽의 바깥 끝 (종이 크기 그대로 · 바깥 틈의 반 --gh 는 책상) · 처음 종이처럼 둥근 모서리 + 테두리 (도련 10-18 · --bd-ring · --bd-rad = js/skins.js bdSync) */
+/* 꺼낸 두 쪽의 바깥 끝 (종이 크기 그대로 · 바깥 틈의 반 --gh 는 책상) · 처음 종이처럼 둥근 모서리 + 테두리 (도련 10-18 · --bd-ring · --bd-rad = js/bdring.js bdSync) */
 .dy-edge-w { position: absolute; top: -12px; bottom: -12px; left: -40px; right: -40px; overflow: hidden; pointer-events: none; display: none; opacity: 0; transition: opacity .3s .1s; }
 .inner-page.dy-bdl .dy-edge-w { display: block; }
 .inner-page.dy-bo-go .dy-edge-w, .inner-page.dy-bo .dy-edge-w, .inner-page.dy-bo-back .dy-edge-w { opacity: 1; }
@@ -3038,20 +3038,20 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 /* 종이 위 D-day 도 종이와 같이 (도련 10-18) */
 .inner-page.dy-bdl .page-dday { transition: translate .75s cubic-bezier(.45, .05, .3, 1); }
 .inner-page.dy-bo .page-dday { translate: var(--gh) 0; }
-/* 버튼 자리 = 가운데 링 자리 전부 (js/skins.js bdHit) · 버튼은 그림만 */
+/* 버튼 자리 = 가운데 링 자리 전부 (js/bdring.js bdHit) · 버튼은 그림만 */
 .dy-bo-btn { pointer-events: none !important; }
-/* ✋ 수동 : 링만 열었을 때 (js/skins.js bdDgEnd) · dy-bo-hold = 바인더 표지는 그대로 */
+/* ✋ 수동 : 링만 열었을 때 (js/bdring.js bdDgEnd) · dy-bo-hold = 바인더 표지는 그대로 */
 .inner-page.dy-bo-hold .dy-cov { opacity: 1; transition-delay: 0s; }
 .inner-page.dy-bo-hold .dy-edge-w { opacity: 0; }
 .inner-page.dy-bo-go .dy-gap, .inner-page.dy-bo-back .dy-gap { transition: width .75s cubic-bezier(.45, .05, .3, 1), margin-left .75s cubic-bezier(.45, .05, .3, 1), opacity .2s .75s; }
 .inner-page.dy-bo-back .dy-gap { transition: width .75s cubic-bezier(.45, .05, .3, 1), margin-left .75s cubic-bezier(.45, .05, .3, 1), opacity 0s; }
 /* 종이는 한순간도 붙어 보이지 않아요 (도련 10-18) : 움직이는 동안 가는 틈(.dy-seam)이 늘 위에 · 틈(.dy-gap)은 다 좁혀진 뒤에야 사라져요 */
 .inner-page.dy-bo-go .dy-seam, .inner-page.dy-bo-back .dy-seam { opacity: 1 !important; transition-delay: 0s !important; }
-.inner-page.dy-ring-open .dy-seam, .inner-page[data-dg] .dy-seam { opacity: 0 !important; }   /* ✋ 링만 연 채 (js/skins.js bdDgEnd) */
+.inner-page.dy-ring-open .dy-seam, .inner-page[data-dg] .dy-seam { opacity: 0 !important; }   /* ✋ 링만 연 채 (js/bdring.js bdDgEnd) */
 .dy-holes { position: absolute; inset: 0; pointer-events: none; }
 .dy-holes i { position: absolute; left: calc(50% - var(--gh) - 4.5 * var(--mm));   /* 🕳️ 구멍 = 종이 안쪽 끝에서 4.5mm */ width: 2.4cqw; height: 2.4cqw; margin: -1.2cqw 0 0 -1.2cqw; border-radius: 50%; visibility: hidden;
     background: color-mix(in srgb, var(--dy-c) 55%, #fff); box-shadow: inset 0 .35cqw 0 rgba(60, 35, 50, .3), 0 0 0 .2cqw rgba(160, 120, 135, .35); }   /* 셀 애니 = 흐림 없이 (샵 · 바인더 조립 구멍과 같은 모습 css/anime.css .bk-hole · 도련 11-28) */
-.inner-page.dy-bh .dy-holes i, .dy-holes i.on { visibility: visible; }   /* 🕳️ 펀칭기로 하나씩 뚫은 구멍 = .on (js/skins.js gdPunch) */
+.inner-page.dy-bh .dy-holes i, .dy-holes i.on { visibility: visible; }   /* 🕳️ 펀칭기로 하나씩 뚫은 구멍 = .on (js/punch.js gdPunch) */
 .dy-holes i.pop, .bd-hole.pop { animation: dyHole .35s ease-out both; }
 .inner-page.dy-bo .dy-holes i { background: color-mix(in srgb, var(--bg-color, #ffe6f0) 80%, #c9a3b3); }
 .dy-holes i:nth-child(n+7) { left: calc(50% + var(--gh) + 4.5 * var(--mm)); }
@@ -3059,7 +3059,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .dy-holes i:nth-child(6n+4) { top: calc(100% - 24.9cqw); } .dy-holes i:nth-child(6n+5) { top: calc(100% - 15.9cqw); } .dy-holes i:nth-child(6n) { top: calc(100% - 6.9cqw); }
 .inner-page.dy-bh-pop .dy-holes i { animation: dyHole .35s ease-out both; }
 .dy-holes i { transition: left .75s cubic-bezier(.45, .05, .3, 1); }
-/* 🕳️ 링 · 구멍 자리 = 실제 규격 (js/skins.js dyDeco --hy1~6 · js/book.js bookHoles · 도련 11-28) : 6공 셋씩 19mm · 두 묶음 사이는 종이 세로에 따라 */
+/* 🕳️ 링 · 구멍 자리 = 실제 규격 (js/dydeco.js dyDeco --hy1~6 · js/book.js bookHoles · 도련 11-28) : 6공 셋씩 19mm · 두 묶음 사이는 종이 세로에 따라 */
 :is(.inner-page, .dy-frame).dy-hy .dy-rings i:nth-child(1) { top: var(--hy1); bottom: auto; }
 :is(.inner-page, .dy-frame).dy-hy .dy-rings i:nth-child(2) { top: var(--hy2); bottom: auto; }
 :is(.inner-page, .dy-frame).dy-hy .dy-rings i:nth-child(3) { top: var(--hy3); bottom: auto; }
@@ -3079,7 +3079,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
     transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #fff; background: color-mix(in srgb, var(--primary-accent) 88%, #fff); color: #fff; font: inherit; font-size: 18px; line-height: 1;
     box-shadow: 0 3px 10px rgba(110, 50, 80, .3); pointer-events: auto; cursor: pointer; }
 .dy-bo-btn small { font-size: 9.5px; font-weight: 800; margin-top: 2px; }
-.dy-bo-btn { opacity: 0; scale: .7; transition: opacity .2s, scale .2s; }                 /* 평소엔 안 보여요 · 지나가거나 한 번 누르면 (js/skins.js bdShow) */
+.dy-bo-btn { opacity: 0; scale: .7; transition: opacity .2s, scale .2s; }                 /* 평소엔 안 보여요 · 지나가거나 한 번 누르면 (js/bdring.js bdShow) */
 .inner-page.dy-bo-show .dy-bo-btn { opacity: 1; scale: 1; }
 .inner-page.dy-bd:not(.dy-bo) .dy-bo-btn.out, .inner-page.dy-bd.dy-bo .dy-bo-btn.in { display: flex; }
 .inner-page.dy-bo-go .dy-bo-btn, .inner-page.dy-bo-back .dy-bo-btn { display: none !important; }
@@ -3092,38 +3092,38 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .dy-bo-ar { display: inline-block; font-style: normal; font-size: 14px; font-weight: 900; vertical-align: -1px; animation: dyBoAr 1.2s ease-in-out infinite; }
 @keyframes dyBoAr { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .dy-bo-ar { animation: none; } }
-/* 📄 링을 연 뒤 두 쪽이 스티커처럼 (js/skins.js bdFreeOn) : 종이 = .bd-sheet · 표지 · 링 · 틈은 사라져요 */
+/* 📄 링을 연 뒤 두 쪽이 스티커처럼 (js/bdfree.js bdFreeOn) : 종이 = .bd-sheet · 표지 · 링 · 틈은 사라져요 */
 .bd-sheet { position: absolute; z-index: 0; box-sizing: border-box; border-radius: var(--bd-rad, 11px 18px 18px 11px); box-shadow: var(--bd-ring, 0 0 0 4px #fff), 4.6px 9.2px 23px rgba(160, 90, 110, .16);
     transform-origin: center center; cursor: move; touch-action: none; outline: 1px dashed transparent; outline-offset: 6px; transition: box-shadow .16s; }
 .bd-sheet.sel { outline-color: #ff8fbb; }
 .bd-sheet.lift { box-shadow: var(--bd-ring, 0 0 0 4px #fff), 4px 12px 26px rgba(120, 70, 90, .3); }
 .bd-sheet.r { z-index: 1; } .bd-sheet.sel { z-index: 2; }
 .bd-sheet.stuck { animation: bdStuck .32s ease-out; }
-/* 📥 링을 연 채면 위 날짜바 오른쪽 끝에 바인더 버튼 (js/skins.js bdBack) · 구멍 12개를 다 뚫어야 끼워져요 */
+/* 📥 링을 연 채면 위 날짜바 오른쪽 끝에 바인더 버튼 (js/bdfree.js bdBack) · 구멍 12개를 다 뚫어야 끼워져요 */
 .page-header:has(> .bd-back) { position: relative; }
 .bd-back { position: absolute; left: 100%; top: 50%; translate: 0 -50%; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; height: 28px; margin: 0 0 0 8px; padding: 0 10px; border: 1.5px solid #ffc2d4; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgba(160, 90, 110, .18); font-size: 14px; line-height: 1; cursor: pointer; color: #8a5a6a; }   /* 위 날짜바 오른쪽 끝 */
 .bd-back small { font-size: 11.5px; font-weight: 800; }
-#canvasArea > .element-box.bd-bad { animation: bdBad .43s ease-in-out 3; }   /* 📥 바인더에 못 끼우게 걸린 꾸밈 (js/skins.js bdBack) */
+#canvasArea > .element-box.bd-bad { animation: bdBad .43s ease-in-out 3; }   /* 📥 바인더에 못 끼우게 걸린 꾸밈 (js/bdfree.js bdBack) */
 @keyframes bdBad { 50% { filter: drop-shadow(0 0 0 #ff4757) drop-shadow(0 0 7px #ff4757); } }
-.bd-why { position: fixed; z-index: 100000; left: 50%; top: 50%; translate: -50% -50%; max-width: calc(100vw - 32px); padding: 14px 22px; border-radius: 18px; background: #fff; color: #d94f7a; font-size: 16px; font-weight: 800; text-align: center; box-shadow: 0 8px 26px rgba(160, 90, 110, .3); pointer-events: none; opacity: 0; scale: .85; transition: opacity .22s, scale .22s; }   /* 📥 못 끼우는 이유 (js/skins.js bdWhySay) */
+.bd-why { position: fixed; z-index: 100000; left: 50%; top: 50%; translate: -50% -50%; max-width: calc(100vw - 32px); padding: 14px 22px; border-radius: 18px; background: #fff; color: #d94f7a; font-size: 16px; font-weight: 800; text-align: center; box-shadow: 0 8px 26px rgba(160, 90, 110, .3); pointer-events: none; opacity: 0; scale: .85; transition: opacity .22s, scale .22s; }   /* 📥 못 끼우는 이유 (js/bdfree.js bdWhySay) */
 .bd-why.on { opacity: 1; scale: 1; }
-.inner-page.dy-free-in .dy-rings, .inner-page.dy-free-in .dy-cov, .inner-page.dy-free-in .dy-gap, .inner-page.dy-free-in .dy-seam, .inner-page.dy-free-in .bd-tool.clip { transition: none !important; }   /* 🩹 양면테이프로 두 곳 이상 붙어서 안 움직여요 (js/skins.js) */
+.inner-page.dy-free-in .dy-rings, .inner-page.dy-free-in .dy-cov, .inner-page.dy-free-in .dy-gap, .inner-page.dy-free-in .dy-seam, .inner-page.dy-free-in .bd-tool.clip { transition: none !important; }   /* 🩹 양면테이프로 두 곳 이상 붙어서 안 움직여요 (js/bdfree.js) */
 @keyframes bdStuck { 25% { transform: translate(3px, 1px); } 50% { transform: translate(-2px, -1px); } 75% { transform: translate(1px, 0); } }
 .bd-rot { position: absolute; width: 36px; height: 36px; display: none; cursor: grab; touch-action: none; }
 .bd-sheet.sel .bd-rot { display: block; }
 .bd-rot.tl { left: -24px; top: -24px; } .bd-rot.tr { right: -24px; top: -24px; } .bd-rot.bl { left: -24px; bottom: -24px; } .bd-rot.br { right: -24px; bottom: -24px; }
 .bd-hole { position: absolute; display: block; pointer-events: none; border-radius: 50%; visibility: hidden; background: color-mix(in srgb, var(--bg-color, #ffe6f0) 80%, #c9a3b3); box-shadow: inset 0 .35cqw .5cqw rgba(60, 35, 50, .5), 0 0 0 .2cqw rgba(160, 120, 135, .35); }
 .bd-hole.on { visibility: visible; }
-.bd-hl { position: absolute; z-index: 2; pointer-events: none; transform-origin: center center; }   /* 🕳️ 구멍은 종이 위 · 스티커 아래 (펀칭기로 같이 뚫은 스티커만 구멍 · js/skins.js bdPierce) */
-.gd-slot { position: absolute; z-index: 10039; pointer-events: none; border-radius: 50%; box-sizing: border-box; border: 2px dashed rgba(70, 75, 85, .75); background: rgba(255, 255, 255, .35); }   /* 🕳️ 펀칭기가 뚫을 자리 (스티커에 가려도 보여요 · js/skins.js gdSlot) */
+.bd-hl { position: absolute; z-index: 2; pointer-events: none; transform-origin: center center; }   /* 🕳️ 구멍은 종이 위 · 스티커 아래 (펀칭기로 같이 뚫은 스티커만 구멍 · js/punch.js bdPierce) */
+.gd-slot { position: absolute; z-index: 10039; pointer-events: none; border-radius: 50%; box-sizing: border-box; border: 2px dashed rgba(70, 75, 85, .75); background: rgba(255, 255, 255, .35); }   /* 🕳️ 펀칭기가 뚫을 자리 (스티커에 가려도 보여요 · js/punch.js gdSlot) */
 .gd-slot.press { animation: gdSlot .3s ease-out; }
 @keyframes gdSlot { 30% { background: rgba(90, 95, 105, .32); } }
 .inner-page.dy-free #canvasArea { background: none !important; box-shadow: none !important; pointer-events: none; z-index: 3; }
 .inner-page.dy-free #canvasArea > * { pointer-events: none !important; }
-.inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/skins.js bdFreeBox · elements.js twzPick) */
+.inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/bdfree.js bdFreeBox · elements.js twzPick) */
 .inner-page.dy-free .dy-gap, .inner-page.dy-free .dy-holes, .inner-page.dy-free .dy-edge-w, .inner-page.dy-free .dy-seam, .inner-page.dy-free .dy-bo-btn { opacity: 0 !important; transition: opacity .3s; }
 .inner-page.dy-free .page-dday, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
-/* ✋ 링을 옆으로 끄는 동안 (js/skins.js bdRingStart · --bs 0 닫힘 ~ 1 열림) */
+/* ✋ 링을 옆으로 끄는 동안 (js/bdring.js bdRingStart · --bs 0 닫힘 ~ 1 열림) */
 .inner-page.dy-dg .dy-bo-btn { opacity: .35; }
 .inner-page.dy-dg .dy-rings, .inner-page.dy-dg .dy-cov, .inner-page.dy-dg .dy-gap, .inner-page.dy-dg .dy-gap::before, .inner-page.dy-dg #canvasArea > .element-box, .inner-page.dy-dg .dy-edge-w, .inner-page.dy-dg .dy-edge-f, .inner-page.dy-dg .dy-seam, .inner-page.dy-dg .page-dday, .inner-page.dy-dg #canvasArea, .inner-page.dy-dg .dy-holes i { transition: none !important; }
 .inner-page[data-dg="ring"] .dy-rings { opacity: calc(1 - var(--bs, 0)) !important; transform: scaleX(calc(1 + .3 * var(--bs, 0))) !important; }
@@ -3134,17 +3134,17 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .dy-punch i:first-child { position: absolute; inset: 0; border-radius: 2.4cqw; background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 70%, #000), var(--pc) 18%, color-mix(in srgb, var(--pc) 40%, #fff) 50%, var(--pc) 82%, color-mix(in srgb, var(--pc) 70%, #000)); box-shadow: 0 2cqw 4cqw rgba(40, 30, 40, .35); }
 .dy-punch i:last-child { position: absolute; left: 22%; right: 22%; top: 4%; bottom: 4%; border-radius: 2cqw; background: linear-gradient(90deg, #6d727c, #eef0f3 45%, #9aa0aa); box-shadow: inset 0 0 0 .3cqw rgba(0, 0, 0, .12); }
 @keyframes dyPunch { 0% { transform: translateY(-110%); opacity: 0; } 25% { transform: none; opacity: 1; } 42% { transform: scale(.96); } 52% { transform: none; } 72% { transform: none; opacity: 1; } 100% { transform: translateY(-110%); opacity: 0; } }
-/* ✂️ 문구함 = 손에 드는 도구 (js/skins.js gdHold · 🪡 핀셋 · 📎 집게 · 🕳️ 펀칭기 · 🩹 양면테이프) : 놓인 것 · 손에 든 것(.held) · 테두리에 꽂힌 집게(.edge) */
+/* ✂️ 문구함 = 손에 드는 도구 (js/gdhand.js gdHold · 🪡 핀셋 · 📎 집게 · 🕳️ 펀칭기 · 🩹 양면테이프) : 놓인 것 · 손에 든 것(.held) · 테두리에 꽂힌 집게(.edge) */
 .bd-tool { position: absolute; z-index: 10040; cursor: pointer; touch-action: none; filter: drop-shadow(2px 6px 6px rgba(80, 50, 60, .28)); transition: filter .15s; }
 .bd-tool svg { display: block; width: 100%; height: 100%; transition: transform .1s; }
-.bd-tool.clip { transition: filter .15s, opacity .3s; }   /* 📐 크기 · 📎 무는 자리 = 상품 크기 · 쓰는끝 (js/skins.js gdMake · 도련 11-02) */
+.bd-tool.clip { transition: filter .15s, opacity .3s; }   /* 📐 크기 · 📎 무는 자리 = 상품 크기 · 쓰는끝 (js/gdhand.js gdMake · 도련 11-02) */
 .inner-page.dy-bo .bd-tool.clip, .inner-page.dy-bo-go .bd-tool.clip, .inner-page.dy-ring-open .bd-tool.clip { opacity: 0; pointer-events: none; }   /* 📎 바인더 링이 열려 표지가 사라지면 집게도 · 다시 끼우면 다시 (도련 10-18) */
 .bd-tool.tweez { transform: rotate(-28deg); }   /* 🪡 놓인 핀셋 (든 동안은 핀셋 화살표가 따라와요 · js/elements.js pinMove) */
 .bd-tool.tweez.held { display: none; }
-.bd-tool.scissors { transform: rotate(-20deg); } .bd-tool.scissors.held { display: none; }   /* ✂️ 놓인 가위 · 든 동안은 .scs-cur 가 따라와요 (js/skins.js scs) */
+.bd-tool.scissors { transform: rotate(-20deg); } .bd-tool.scissors.held { display: none; }   /* ✂️ 놓인 가위 · 든 동안은 .scs-cur 가 따라와요 (js/scissors.js scs) */
 .scs-cur { position: fixed; left: 0; top: 0; z-index: 1700; pointer-events: none; filter: drop-shadow(4px 10px 8px rgba(80, 50, 60, .3)); will-change: transform; }
 .scs-cur[hidden] { display: none; } .scs-cur svg { display: block; width: 100%; height: 100%; overflow: visible; }   /* ✂️ 벌어진 날 · 손잡이가 그림 칸 밖으로 나가도 다 보여요 (도련 11-03) */
-/* 🎯 가위 조준 십자선 (FPS 게임처럼 · 도련 10-21 · js/skins.js SCS_LIFT) : 진짜 자르는 자리 = 가위 날 끝 · 💻 마우스 화살표(누르는 자리)는 그대로 보여요 */
+/* 🎯 가위 조준 십자선 (FPS 게임처럼 · 도련 10-21 · js/scissors.js SCS_LIFT) : 진짜 자르는 자리 = 가위 날 끝 · 💻 마우스 화살표(누르는 자리)는 그대로 보여요 */
 .scs-aim { position: fixed; left: -13px; top: -13px; width: 26px; height: 26px; z-index: 1701; pointer-events: none;
     background: linear-gradient(#ff3f8e, #ff3f8e) 50% 0 / 2.4px 9px no-repeat, linear-gradient(#ff3f8e, #ff3f8e) 50% 100% / 2.4px 9px no-repeat,
         linear-gradient(#ff3f8e, #ff3f8e) 0 50% / 9px 2.4px no-repeat, linear-gradient(#ff3f8e, #ff3f8e) 100% 50% / 9px 2.4px no-repeat;
@@ -3153,7 +3153,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .scs-aim[hidden] { display: none; }
 .bd-tool.held { z-index: 10060; pointer-events: none; filter: drop-shadow(5px 14px 10px rgba(80, 50, 60, .3)); transition: none; }
 .bd-tool.clip.held { transition: transform .15s ease; }   /* 📎 꽂힐 방향으로 스르륵 */
-.bd-tool.clip.held.rim-ok, html.an .bd-tool.clip.held.rim-ok { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ff6fa8) drop-shadow(0 0 16px rgba(255, 111, 168, .75)) !important; animation: gdRimOk .7s ease-in-out infinite alternate; }   /* 📎 여기 누르면 꽂혀요 (도련 10-30 · js/skins.js gdClipHint) */
+.bd-tool.clip.held.rim-ok, html.an .bd-tool.clip.held.rim-ok { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ff6fa8) drop-shadow(0 0 16px rgba(255, 111, 168, .75)) !important; animation: gdRimOk .7s ease-in-out infinite alternate; }   /* 📎 여기 누르면 꽂혀요 (도련 10-30 · js/clip.js gdClipHint) */
 @keyframes gdRimOk { from { scale: 1; } to { scale: 1.06; } }
 .bd-tool.edge { z-index: 10041; filter: drop-shadow(0 3px 4px rgba(50, 35, 45, .32)); cursor: grab; }
 .bd-tool.punch.press svg { transform: scale(.9); }
@@ -3166,24 +3166,24 @@ body:has(#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display:
 body:has(#pelRoom.show, #pcbRoom.show, #spkRoom.show) .toolbar { z-index: 1690; }
 /* 🗄️ 하얀 창(씰 종이 · 조각 봉투)이 떠 있을 때 문구함은 그 위로 (핀셋을 꺼내 바로 떼게 · 도련 10-21) */
 body:has(#pelRoom.show) #gdCabModal, body:has(#pcbRoom.show) #gdCabModal { z-index: 1700 !important; }
-/* ✨ 문구를 드는 순간 핑크빛 한 번 반짝 (js/skins.js toolGlow · 도련 10-21) · 안쪽 그림에 걸어 둥실 · 그림자 움직임과 안 부딪혀요 */
+/* ✨ 문구를 드는 순간 핑크빛 한 번 반짝 (js/gdhand.js toolGlow · 도련 10-21) · 안쪽 그림에 걸어 둥실 · 그림자 움직임과 안 부딪혀요 */
 .pick-glow > svg, .pick-glow > :first-child { animation: pickGlow .85s ease-out 1; }
 @keyframes pickGlow { 0% { filter: drop-shadow(0 0 0 rgba(255, 143, 192, 0)); } 30% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ff8fc0) drop-shadow(0 0 20px rgba(255, 143, 192, .7)); } 100% { filter: drop-shadow(0 0 0 rgba(255, 143, 192, 0)); } }
 @media (prefers-reduced-motion: reduce) { .pick-glow > svg, .pick-glow > :first-child { animation: none; } }
 @keyframes gdBob { from { translate: 0 0; } to { translate: 0 -6px; } }
 body.gd-press .bd-tool.held, body.gd-press .scs-cur, body.gd-press .scs-aim, body.gd-press .sk-knife, .bd-tool.held.snap, .sk-knife.grab { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bd-tool.held, .scs-cur, .scs-aim, .sk-knife { animation: none; } }
-/* 🩷 이 문구가 필요해요 : 페이지의 핀셋 · 가위 둘레 / 문구함 서랍이 핑크로 깜박깜박 (js/skins.js gdNeed · 2.6초) */
+/* 🩷 이 문구가 필요해요 : 페이지의 핀셋 · 가위 둘레 / 문구함 서랍이 핑크로 깜박깜박 (js/gdhand.js gdNeed · 2.6초) */
 .bd-tool.need { animation: gdNeedTool .65s ease-in-out 4 alternate; }
 @keyframes gdNeedTool { from { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px rgba(255, 79, 139, .45)); } to { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #ff4f8b) drop-shadow(0 0 22px #ff8fb6); } }
 .gdc-dr.need { animation: gdNeedDr .65s ease-in-out 4 alternate; }
 @keyframes gdNeedDr { from { box-shadow: 0 0 0 2px rgba(255, 95, 147, .45); } to { box-shadow: 0 0 0 5px #ff5f93, 0 0 22px 8px rgba(255, 95, 147, .6); } }
 @media (prefers-reduced-motion: reduce) { .bd-tool.need { animation: none; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff5f93); } .gdc-dr.need { animation: none; box-shadow: 0 0 0 4px #ff7fa8; } }
-/* 📥 페이지 밖에 놓인 문구를 페이지 안으로 스르르 (js/skins.js gdHome) */
+/* 📥 페이지 밖에 놓인 문구를 페이지 안으로 스르르 (js/gdhand.js gdHome) */
 .bd-tool.home { transition: left .45s cubic-bezier(.3, .7, .3, 1), top .45s cubic-bezier(.3, .7, .3, 1), filter .15s; }
 .bd-tool.snap svg { animation: gdSnap .2s ease-out; }
 @keyframes gdSnap { from { transform: scale(1.12); } to { transform: none; } }
-.bd-tool.drop svg { animation: gdDrop .3s cubic-bezier(.5, 0, .6, 1.4); }   /* 👆 터치로 바꿀 때 떠 있던 것이 그 자리에서 톡 떨어져요 (js/skins.js gdHold) */
+.bd-tool.drop svg { animation: gdDrop .3s cubic-bezier(.5, 0, .6, 1.4); }   /* 👆 터치로 바꿀 때 떠 있던 것이 그 자리에서 톡 떨어져요 (js/gdhand.js gdHold) */
 @keyframes gdDrop { from { transform: translateY(-14px) scale(1.06); } to { transform: none; } }
 body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /* 💻 다이어리 위에선 화살표 대신 든 문구함 */
 .gd-tape-pv { position: absolute; z-index: 10039; height: 12px; transform-origin: 0 50%; pointer-events: none; border-radius: 1.5px; background: linear-gradient(#fff9 0 3px, #f3e6cf 3px calc(100% - 3px), #cdb894aa 0); }   /* 🩹 바르는 중 */
@@ -3222,7 +3222,7 @@ body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /*
 .dy-th[data-b="tn"]::after { content: ''; left: 50%; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #e7768f; }
 .dy-th[data-b="hard"]::after { content: ''; right: 7px; top: -3px; bottom: -3px; width: 4px; border-radius: 2px; background: #4a3a44; }
 .dy-th[data-b="spread"]::after { content: ''; left: 56%; top: 4px; bottom: -8px; width: 3px; border-radius: 0 0 2px 2px; background: #e7768f; }
-/* 📖 펼침면 (js/skins.js dySize · dyViewSet · 🪑 책상 위 펼친 다이어리 복사본 .dk-open-wrap 도 같이 · 도련 10-28) : 책(#diaryBook)은 한 쪽 크기 · 속지는 두 배로 넓어져 왼쪽으로 한 쪽만큼 · 📱 폰은 반쪽씩 */
+/* 📖 펼침면 (js/dyview.js dySize · dyViewSet · 🪑 책상 위 펼친 다이어리 복사본 .dk-open-wrap 도 같이 · 도련 10-28) : 책(#diaryBook)은 한 쪽 크기 · 속지는 두 배로 넓어져 왼쪽으로 한 쪽만큼 · 📱 폰은 반쪽씩 */
 :is(#diaryBook, .dk-open-wrap > .diary-book).dy-sp .inner-page { left: -100%; width: 200%; }
 :is(#diaryBook, .dk-open-wrap > .diary-book).dy-sp .inner-page .page-header { width: min(calc(var(--dy-w) - 16px), calc(max(calc(var(--dy-w) * .88), 320px) + var(--rot-add, 0px))); }   /* 양 끝 왼쪽 · 오른쪽 페이지 스위치 자리까지 (도련 10-29 · 74% → 88%) */
 :is(#diaryBook, .dk-open-wrap > .diary-book).dy-one .inner-page { transform: translateX(50%); }
@@ -3238,7 +3238,7 @@ body.gd-on #innerPage, body.gd-on #innerPage * { cursor: none !important; }   /*
 :is(#diaryBook, .dk-open-wrap > .diary-book).dy-one { clip-path: inset(-80px 0 -80px -80px); }
 :is(#diaryBook, .dk-open-wrap > .diary-book).dy-one.dy-r { clip-path: inset(-80px -80px -80px 0); }
 
-/* 📕 표지 꾸미기 (js/skins.js dkCoverEdit · dkCoverPaint) : 표꾸 화면(0장) = 접힌 겉표지처럼 앞표지 한 쪽 · 그 다이어리 색 · 닫힌 겉표지도 그 색 + 앞표지에 붙인 것 */
+/* 📕 표지 꾸미기 (js/dycover.js dkCoverEdit · dkCoverPaint) : 표꾸 화면(0장) = 접힌 겉표지처럼 앞표지 한 쪽 · 그 다이어리 색 · 닫힌 겉표지도 그 색 + 앞표지에 붙인 것 */
 .inner-page.dk-cover .canvas-area { background: none !important; box-shadow: none !important; }
 .inner-page.dk-cover .canvas-area::after { display: none; }
 .inner-page.dk-cover .canvas-area::before { display: none; }
@@ -3259,7 +3259,7 @@ html.desk-on .inner-page.dk-cover .page-header { visibility: hidden; }
 .cv-shade { position: absolute; left: 0; right: 0; top: 48px; bottom: 0; z-index: 9; pointer-events: none; background: #4a2036; border-radius: 1.4cqw 3cqw 3cqw 1.4cqw; opacity: 0; }
 #diaryBook.dk-cv, #diaryBook.dy-one.dy-r.dk-cv { clip-path: none; }
 .cover-page.cv-book, .cover-page.cv-can, .dk-fold-f { overflow: visible; }
-.cover-page.cv-plain .drag-hint { visibility: hidden; }   /* 📕 표꾸를 마치고 넘길 때 (js/skins.js dkUnfold) */   /* 닫힌 겉표지 · 접히는 장도 삐져나간 스티커가 보여요 */
+.cover-page.cv-plain .drag-hint { visibility: hidden; }   /* 📕 표꾸를 마치고 넘길 때 (js/dycover.js dkUnfold) */   /* 닫힌 겉표지 · 접히는 장도 삐져나간 스티커가 보여요 */
 .inner-page.dk-cover > .dy-deco { display: none; }
 .dk-fold { position: absolute; inset: 0; z-index: 10030; pointer-events: none; transform-origin: 0 50%; transform: perspective(2400px) rotateY(-180deg); transform-style: preserve-3d; transition: transform .75s cubic-bezier(.45, .05, .3, 1); }
 .dk-fold.go { transform: perspective(2400px) rotateY(0deg); }
@@ -3314,7 +3314,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .dmk-empty { padding: 10px; font-size: 12px; color: #a08a92; text-align: center; }
 #dmkRoom .sub-modal-btns .dmk-ok { background: var(--primary-accent); color: #fff; border-color: var(--primary-accent); font-weight: 800; }
 
-/* 🪡 핀셋 없이 스티커를 누르면 그 자리에 말풍선 (js/skins.js twzSay) */
+/* 🪡 핀셋 없이 스티커를 누르면 그 자리에 말풍선 (js/gdhand.js twzSay) */
 .twz-say { position: fixed; z-index: 100000; translate: -50% -100%; padding: 7px 13px; border-radius: 14px; background: #fff; color: #e0559a; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(160, 90, 110, .25); pointer-events: none; opacity: 0; scale: .8; transition: opacity .2s, scale .2s; }
 .twz-say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: #fff; rotate: 45deg; translate: -50% 0; }
 .twz-say.on { opacity: 1; scale: 1; }
@@ -3324,11 +3324,11 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 /* 🪡 페이지 팝업메뉴는 떠 있는 핀셋보다 위 (핀셋은 메뉴를 피하지 않아요 · 도련 10-19 · js/elements.js PIN_WALL) */
 .tap-menu, .layer-menu { z-index: 2147483001; }
 
-/* 🗄️ 하단 메뉴 '문구함' : 가운데 세로 서랍장 + 위에 펜꽂이 (js/skins.js gdCab · 도련 10-19) */
+/* 🗄️ 하단 메뉴 '문구함' : 가운데 세로 서랍장 + 위에 펜꽂이 (js/gdcab.js · 도련 10-19) */
 .tb-gd { background: #cfe8f7; color: #2f6a93; }
 .gdc-modal { align-items: center; pointer-events: none; } .gdc-modal .gdc-wrap { pointer-events: auto; }   /* 🗄️ 문구함이 떠 있어도 다이어리 · 하단메뉴 · 다른 창을 그대로 써요 (도련 10-21 · js/settings.js winOne) */
 .gdc-wrap { position: relative; width: min(230px, 68vw); margin-top: min(84px, 11vh); animation: gdcPop .32s cubic-bezier(.2, .9, .3, 1.3); }
-.gdc-wrap { touch-action: none; }   /* ✋ 잡고 끌면 옮겨져요 (js/skins.js gdCabMovable) · 서랍 속은 아래 pan-y */
+.gdc-wrap { touch-action: none; }   /* ✋ 잡고 끌면 옮겨져요 (js/gdcab.js gdCabMovable) · 서랍 속은 아래 pan-y */
 .gdc-wrap.moving { cursor: grabbing; } .gdc-wrap.moving .gdc-dr { transform: none; }
 @keyframes gdcPop { from { translate: 0 18px; scale: .92; } }
 .gdc-cup { position: absolute; left: 50%; bottom: calc(100% - 8px); translate: -50% 0; width: min(92px, 12vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 4px 4px rgba(120, 70, 90, .22)); transition: transform .15s; }
@@ -3372,10 +3372,10 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .gdc-it .gdc-ic.tweez, .gdc-it .gdc-ic.scissors, .gdc-it .gdc-ic.knife { height: 44px; } .gdc-it .gdc-ic.ruler { height: 50px; }
 .gdc-it small { font-size: 10px; font-weight: 800; color: #9b4a68; white-space: nowrap; }
 .gdc-it.main { border-color: #ffb3c8; background: #fff; }
-.gdc-now { font-size: 9px; font-weight: 900; color: #fff; background: #8bc79a; border-radius: 999px; padding: 0 5px; white-space: nowrap; } .gdc-it.main:has(.gdc-now)::before { display: none; }   /* 🪡 고른 핀셋 (js/skins.js) */
+.gdc-now { font-size: 9px; font-weight: 900; color: #fff; background: #8bc79a; border-radius: 999px; padding: 0 5px; white-space: nowrap; } .gdc-it.main:has(.gdc-now)::before { display: none; }   /* 🪡 고른 핀셋 (js/gdhand.js) */
 .gdc-it.main::before { content: '★'; position: absolute; left: 3px; top: 1px; font-size: 10px; color: #ff8fb1; }   /* 주로 쓰는 것 */
 .gdc-it.on { box-shadow: 0 0 0 2px #6fcca8; }
-.gdc-it.bin { border-color: #e7a0a0; background: #fff1f1; animation: gdcBin .9s ease-in-out infinite alternate; }   /* 🗑 버리기 중 : 톡 = 버리기 (js/skins.js gdCabBinTap) */
+.gdc-it.bin { border-color: #e7a0a0; background: #fff1f1; animation: gdcBin .9s ease-in-out infinite alternate; }   /* 🗑 버리기 중 : 톡 = 버리기 (js/gdcab.js gdCabBinTap) */
 @keyframes gdcBin { from { rotate: -2deg; } to { rotate: 2deg; } }
 .gdc-binrow { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
 .gdc-binrow button { border: 1.5px solid #e9c2cf; background: #fff; color: #9b6b7b; border-radius: 12px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }

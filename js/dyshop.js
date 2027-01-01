@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyshop.js
    🏪 기본상품점의 다이어리 코너 : 바인더 커버 · 바인더 내지 · 노트를 늘어놓고 · 받고 · 펼쳐 봐요
-   쓰는 부품 : 상품 표 js/skins.js (DY_TYPES) · js/app.js (DY_REFILLS) · 가진 것 목록 js/dyown.js · 책 그림 js/book.js · 🧥 투명커버 js/dycase.js (ckShop · ckTry)
+   쓰는 부품 : 상품 표 js/dytypes.js (DY_TYPES · DY_REFILLS) · 가진 것 목록 js/dyown.js · 책 그림 js/book.js · 🧥 투명커버 js/dycase.js (ckShop · ckTry)
    받으면 : 📓 노트 = 바로 한 권 · 🗂️ 커버 · 📄 내지 = 바인더 조립 재료 (js/dymaker.js) */
 
         /* 다이어리가 한 권도 없어요 → 알려 주고 true (js/page.js beginCurl) */
@@ -39,7 +39,7 @@
 
         /* ---------- 펼쳐보기 ---------- */
         /* 🏪 샵 📖 펼쳐보기 = 가상 틀 (도련 11-27 '가상의 다이어리 틀 안에 디자인 · 페이지 수 · 표지에서 페이지 넘기기만') : 책 엔진 (js/book.js bookTry · 📒 🤍 와 같은 틀 · 처음부터 가운데)
-             - 모양은 진짜 다이어리 것을 빌려요 = 묶음 그림 js/skins.js dyParts (링 · 밴드 · 접힘 · 리본) · 그 상품 링.svg (--dy-ring) · 표지.svg · 색 · 내지 무늬 · 규격 mm · 펼침면 수
+             - 모양은 진짜 다이어리 것을 빌려요 = 묶음 그림 js/dydeco.js dyParts (링 · 밴드 · 접힘 · 리본) · 그 상품 링.svg (--dy-ring) · 표지.svg · 색 · 내지 무늬 · 규격 mm · 펼침면 수
              - 저장 · 붙이기 · 드라이브 = 이 틀에는 처음부터 없어요 (닫으면 사라져요)
              - 📓 노트 = 표지 + 모든 펼침면 · 🗂️ 바인더 커버 = 커버 + 빈 묶음 (내지는 따로 사요) · 📄 내지 = 펼친 종이만 */
         const dyBindName = b => ((window.MK && MK.BINDS || []).find(v => v[0] === b) || [, ''])[1];   // 묶음 이름 (링 · 실 제본 …)

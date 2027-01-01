@@ -8,7 +8,7 @@
        · 🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 배경지 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 내가 만든 배경지 = 내-) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
        · 설정.json 에 목록이 없어지면 = 배경지 폴더 파일로 되살려요 · 🚛 버리면 바로 영구 삭제 (도련 11-11)
    - 쓰던 배경지를 버려서 같은 배경지가 하나도 안 남으면 배경을 빼요
-   ※ js/skins.js · js/bin.js 다음에 읽어요 (patItems · patCatsPaint · renderPatternList 가 여기 함수를 불러요 · js/basket.js 샵) */
+   ※ js/bgroom.js · js/bin.js 다음에 읽어요 (patItems · patCatsPaint · renderPatternList 가 여기 함수를 불러요 · js/basket.js 샵) */
 
         const BGO_KEY = 'diary_bg_own', BGO_LOCAL = 'malang_bg_own';
         const bgoPat = id => BG_PATTERNS.find(p => p.id === id) || null;   // 🧁 숨긴 배경지(off)도 가진 사람은 그대로
@@ -66,7 +66,7 @@
             if (!bgoOnline()) { bgoSet(bgoFirst()); return; }   // 👤 게스트 = 이 기기 목록만
             if (drive.newbie) { bgoGift(); drive.lazyOn.add('bgown'); (drive.keyNone = drive.keyNone || new Set()).add('bgown'); }   // 🆕 처음 온 다꾸러 = 뒤지지 않고 바로 선물 (목록 한 줄씩) · 목록 파일이 없는 걸 알아요 (찾지 않아요)
         }
-        /* 🌈 배경지 창 '기본' 칸 (js/skins.js patItems) : 받은 것 (같은 것도 따로 · 새로 받은 것이 앞) */
+        /* 🌈 배경지 창 '기본' 칸 (js/bgroom.js patItems) : 받은 것 (같은 것도 따로 · 새로 받은 것이 앞) */
         function bgoItems(sub) {
             if ((!bgoHas() || !keyFileOn('bgown')) && !bgoRR) { bgoRR = true; bgoReady().then(ok => { bgoRR = false; if (ok && typeof renderPatternList === 'function') renderPatternList(); }, () => { bgoRR = false; }); }   // 💤 처음 열 때 읽고 다시 그려요 (한 번만)
             if (!bgoHas()) return [];

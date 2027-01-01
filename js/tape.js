@@ -26,7 +26,7 @@
         }
         const tapeUrl = t => svgData(tapeSvg(t));
         function isTapeSrc(src) { return String(src || '').indexOf(TAPE_MARK) >= 0; }
-        /* 📏 실제 크기 테이프 (도련 11-14 · 11-16) : 그림 안의 tmm(한 칸 x 폭 mm) × MM_PX = 페이지 px (js/skins.js 한 곳)
+        /* 📏 실제 크기 테이프 (도련 11-14 · 11-16) : 그림 안의 tmm(한 칸 x 폭 mm) × MM_PX = 페이지 px (js/dytypes.js 한 곳)
            → 무늬 칸 크기를 그 px 로 다시 써서 붙여요 · 붙은 테이프 높이 = 실제 폭 · tmm 없는 테이프 (🧵 테이프 만들기) = 폭 PAPER_MM.tape */
         function tapeFit(url) {
             let s; try { s = decodeURIComponent(String(url).replace(/^data:image\/svg\+xml;charset=utf-8,/, '')); } catch (e) { return { url, h: Math.round(PAPER_MM.tape * MM_PX) }; }

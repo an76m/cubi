@@ -7,7 +7,7 @@
         let selectedElement = null;
         let zIndexCounter = 10;
 
-        /* 페이지 크기 : 다이어리마다 정해져요 (js/skins.js dySize) */
+        /* 페이지 크기 : 다이어리마다 정해져요 (js/dyview.js dySize) */
         const PAGE_BORDER = 4, PAGE_HEADER_H = 48;
         let liveSize = null;
         let layoutDirty = false;
@@ -154,43 +154,11 @@ let fontList = [
             symbols: [[0x2702, 0x27B0], [0x1F300, 0x1F5FF]]
         };
 
-        /* 📁 다이어리 부품 = 상품 폴더의 코드 파일 (도련 11-18 · 2단계) : 표지.svg (겉 · 펼친 둘레 · 책상 위 권) · 🔗 링 = 앱 공통 링 하나 (js/book.js BOOK_RING · 도련 12-10 '모두 공통 링으로 통일')
-           앱은 그 파일을 제자리에 깔기만 · 디자인(상품) id → { face, ring } 주소 · 바인더 · 노트 */
-        const DY_FILES = {};
-        function dyFilesBuild() {
-            Object.keys(DY_FILES).forEach(k => delete DY_FILES[k]);
-            ['바인더커버', '노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; const k = +wh[0] > 100 ? 100 / wh[0] : 1; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: (+wh[0] || 0) * k, fh: Math.round((+wh[1] || 0) * k * 1e3) / 1e3 }; }));   // 🧵 webp 표지 (셰이더 재질 · px) = 가로 100 으로
-        }
-        dyFilesBuild();
-        /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
-           색 = 표지 · 테두리 · 강조색 (다꾸러가 고른 색도 그대로) · 앱 = js/deskvol.js dkvMake 가 그 값으로 접어 그려요 · 상품 아닌 직접 만든 표지 = css 기본 */
-        const DY_LOOK = {};
-        function dyLookBuild() {
-            Object.keys(DY_LOOK).forEach(k => delete DY_LOOK[k]);
-            ['바인더커버', '노트', '스티커바인더', '이형지북'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const L = x.P && x.P.책모양; if (L && typeof L === 'object') DY_LOOK[x.id] = L; }));
-        }
-        dyLookBuild();
-        window.dyLook = id => (id && DY_LOOK[id]) || null;
-        window.dyFaceCss = (id, u) => { const f = DY_FILES[id]; if (!(f && f.face && f.fw > 0 && f.fh > 0)) return 'none'; return u === 'px' && f.fw >= 100 ? `url("${f.face}") center / 100% 100% no-repeat` : `url("${f.face}") 0 0 / ${f.fw}${u || 'cqw'} ${f.fh}${u || 'cqw'} repeat`; };   // 📐 표지 = 규격 크기 한 장 (도련 11-28 · 그림 1 = 종이 폭 1% · 가로 100 = 한 장) : 다이어리 겉 · 펼친 둘레 (cqw) = 그대로 · 책상 위 권 · 견본 (px) = 그 칸에 한 장 · 작은 한 칸 = 이어 깔기
-        /* 📄 바인더 내지 = 서버 상품 (쪽수 · 내지 구간)
-           규격 = 같은 크기 표지에만 끼워요 · 🧩 받으면 바인더내지 재료 (js/dyshop.js dyShopList · js/dymaker.js) */
-        const DY_REFILLS = [];
-        function dyRefillsBuild() {
-            DY_REFILLS.length = 0;
-            (window.prodList ? prodList('바인더내지') : []).forEach(x => {
-                const P = x.P || {}, pg = Math.round(+P.쪽수), lf = v => leafOf(x, v);   // 🗒️ 그 폴더의 내지 그림 (js/prod.js)
-                if (!String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !lf(P.내지) || !(pg > 0)) { console.warn('🧁 바인더 내지 속성이 모자라요 :', x.id); return; }
-                const lv = [[1, pg, lf(P.내지)]].concat((Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]));
-                DY_REFILLS.push({ id: x.id, g: String(P.이름 || '').trim() || '바인더 내지',   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg, lv, off: !!P.숨김 });
-            });
-        }
-        dyRefillsBuild();
-        if (window.prodHook) prodHook(() => { dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });   // 📦 내 실물이 바뀌면 다이어리 디자인 · 내지 다시 (js/mine.js)
 
         window.onload = () => oneReady(() => {                                  // 🔒 이 창이 다이어리를 맡았을 때만 시작 (한 기기에 하나 · js/onlyone.js)
             const first = window.PROD_LIST, local = typeof LOCAL_TEST !== 'undefined' && LOCAL_TEST, rest = () => {
             setupCurlDrag();
-            if (typeof loadBgPattern === 'function') loadBgPattern();   // 🌈 전체 배경지 (js/skins.js)
+            if (typeof loadBgPattern === 'function') loadBgPattern();   // 🌈 전체 배경지 (js/bgroom.js)
             setupFontSelects();
             setupPanelDrag();
             loadUIFont();

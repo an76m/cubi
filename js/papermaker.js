@@ -4,7 +4,7 @@
      → 고른 모양대로 오린 사진들이 모조지스티커 한 장에 알아서 나란히 인쇄돼요 (pmMakeSheet) → 📄 내스티커에 '모조지스티커 한 장'으로 저장
    쓰기 : 내스티커에서 모조지스티커를 누르면 (또는 붙이기 버튼) 배경(화면) 한가운데에 스티커 종이가 나와요 (openPaperSheet)
      1) ✂️ 가위로 오리기 (도련 10-19) : ✂️ 문구함의 가위를 들고 원하는 그림 둘레를 한 바퀴 따라 그리면 그 모양대로 오려져요 (처음 자리까지 돌아와야 해요 · 종이에서 떨어지지 않아요)
-        → 가는 동안 싹둑싹둑 (소리 · 가위가 오리는 방향으로 돌아요 · js/skins.js scs) · 자른 선은 싹둑마다 한 토막씩 · 가위 없이 그리면 '✂️ 가위를 사용해 주세요'
+        → 가는 동안 싹둑싹둑 (소리 · 가위가 오리는 방향으로 돌아요 · js/scissors.js scs) · 자른 선은 싹둑마다 한 토막씩 · 가위 없이 그리면 '✂️ 가위를 사용해 주세요'
      2) 오린 스티커를 🪡 핀셋으로 누른 채 끌면 (핀셋 없이 끌면 '🪡 핀셋을 사용해 주세요') 🏷️ 씰스티커처럼 가장자리부터 말려 떼어져요 (js/peelfx.js pfxSeal) → 다 떼면 손가락을 따라와요
         → 페이지에 놓으면 그 자리 · 그 각도로 붙어요 · 덜 떼고 놓거나 페이지 밖에 놓으면 종이의 제자리로 착 돌아가요
      3) 칼집 낸 스티커 : 톡 = ✍️ 글씨 쓰기 (스티커 위에만 써져요) · 꾹 = 구김
@@ -20,7 +20,7 @@
         const PM_HINT = '✂️ <b>가위</b>를 들고 원하는 그림 둘레를 <b>한 바퀴</b> 따라 그려 오려요';
         const PM_HINT_BG = '✂️ <b>가위</b>로 원하는 그림을 오리거나 · 🪡 <b>핀셋</b>으로 종이를 누른 채 끌면 <b>통째로</b> 떼어져요';   // 📄 배경 모조지 (도련 10-23)
         const pmHint = () => pmS.bg ? PM_HINT_BG : PM_HINT;
-        const pmScs = () => !window.gdScs || gdScs();   // ✂️ 오리기는 가위로 (js/skins.js 문구함) · 🪡 떼기는 핀셋으로 = 스티커 엔진 stkTwz (js/sticker.js)
+        const pmScs = () => !window.gdScs || gdScs();   // ✂️ 오리기는 가위로 (js/gdhand.js 문구함) · 🪡 떼기는 핀셋으로 = 스티커 엔진 stkTwz (js/sticker.js)
         const PM_PENS = ['#2f2a2c', '#7a4b3a', '#d0566b', '#3f6fb5'];
         const pmS = { on: false, cv: null, ctx: null, W: 0, H: 0, DPR: 1, raf: 0, hint: '', sheet: null, SH: 0, SC: 1, X: 0, Y: 0, mv: { x: 0, y: 0 },
             pieces: [], fades: [], drag: null, edit: null, z: 1, pen: PM_PENS[0] };
@@ -273,7 +273,7 @@
                 if (!stkTwz(P[0], P[1])) return;
                 cap(); S.drag = { mode: 'whole', start: P }; return;
             }
-            const A = pmScs() && window.scsAim ? scsAim(P) : P;                          // 🎯 자르는 자리 = 가위 날 끝 십자선 (누르는 자리보다 위 · js/skins.js SCS_LIFT)
+            const A = pmScs() && window.scsAim ? scsAim(P) : P;                          // 🎯 자르는 자리 = 가위 날 끝 십자선 (누르는 자리보다 위 · js/scissors.js SCS_LIFT)
             if (!pmInSheet(A, 14) && pmScs() && pmInSheet(P, 0)) {                         // 🖱 화살표는 종이 위인데 가위 끝 ＋ 는 종이 밖 (종이 위쪽을 누르면) = 알려 줘요 (도련 11-13 : 아무 반응이 없었어요)
                 if (window.twzSay) twzSay(A[0], Math.max(A[1], 70), '✂️ 가위 끝 ＋ 가 종이 위에 오게 해요');
                 pmSay('✂️ 가위 끝 <b>＋</b> 자리가 오려져요 · <b>＋</b>를 종이 위에 대고 빙 둘러 그려요'); return;
@@ -492,7 +492,7 @@
         }
         function pmDrawCut(c, d, alpha, t) {
             const pts = d.pts; if (pts.length < 2) return;
-            const lim = alpha === 1 && d.shown != null ? d.shown : Infinity;                 // ✂️ 오리는 중 : 싹둑한 데까지만 (js/skins.js scs)
+            const lim = alpha === 1 && d.shown != null ? d.shown : Infinity;                 // ✂️ 오리는 중 : 싹둑한 데까지만 (js/scissors.js scs)
             c.save(); c.globalAlpha = alpha; c.lineJoin = 'round'; c.lineCap = 'round';
             c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
             for (let i = 1, run = 0; i < pts.length; i++) { const l = pmDist(pts[i - 1], pts[i]); if (run + l > lim) { const q = (lim - run) / l; c.lineTo(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * q, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * q); break; } run += l; c.lineTo(pts[i][0], pts[i][1]); }

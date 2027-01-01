@@ -198,7 +198,7 @@
 
 
         function formatDate(date) {
-            if (isSpot(date)) return window.dkLabel ? dkLabel(date) : '';      // 쪽 = 몇 번째 펼침면 (js/skins.js) · 아래 = 진짜 날짜
+            if (isSpot(date)) return window.dkLabel ? dkLabel(date) : '';      // 쪽 = 몇 번째 펼침면 (js/dypage.js) · 아래 = 진짜 날짜
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
@@ -207,7 +207,7 @@
         }
 
         function getDateKey(date) {
-            return (window.dkKey && dkKey(date)) || 'nobook';                   // 그 쪽의 저장 키 dkp_권_쪽 (js/skins.js) · 다이어리가 없으면 어디에도 저장 안 돼요
+            return (window.dkKey && dkKey(date)) || 'nobook';                   // 그 쪽의 저장 키 dkp_권_쪽 (js/dypage.js) · 다이어리가 없으면 어디에도 저장 안 돼요
         }
 
         let turn = null;
@@ -269,17 +269,17 @@
             if (turn) return false;
             if (isCover && window.dyNone && dyNone()) return false;                // 📔 다이어리가 한 권도 없어요 → 알려 주고 안 펼쳐요 (js/dyshop.js)
             if (isCover && dir !== 1) return false;
-            const keep = !isCover && dir === 1 && !!window.dkUnfold && dkUnfold();   // 📕 표꾸 화면에서 넘기면 겉표지를 여는 것처럼 (열리면서 가운데로 · js/skins.js)
+            const keep = !isCover && dir === 1 && !!window.dkUnfold && dkUnfold();   // 📕 표꾸 화면에서 넘기면 겉표지를 여는 것처럼 (열리면서 가운데로 · js/dycover.js)
             if (keep) isCover = true;
 
             const book = document.getElementById('diaryBook');
             const W = book.clientWidth;
             const pageEl = document.getElementById(isCover ? 'coverPage' : 'innerPage');
 
-            if (isCover && !keep && !keepDate && window.dyOpenDate) { const od = dyOpenDate(); if (od) curSet(od); }   // 🗂 꾸민 페이지만 보기 : 열면 마지막으로 꾸민 날 (js/skins.js)
+            if (isCover && !keep && !keepDate && window.dyOpenDate) { const od = dyOpenDate(); if (od) curSet(od); }   // 🗂 꾸민 페이지만 보기 : 열면 마지막으로 꾸민 날 (js/dypage.js)
             let targetDate = spotCopy(currentDate);                                          // 📍 날짜 또는 쪽 (js/book.js BookSpot)
             if (!isCover) {
-                const to = dyStep(currentDate, dir);   // 🗂 꾸민 페이지만 보기면 빈 날은 건너뛰어요 (js/skins.js)
+                const to = dyStep(currentDate, dir);   // 🗂 꾸민 페이지만 보기면 빈 날은 건너뛰어요 (js/dypage.js)
                 if (!to) { if (window.dkEnd) dkEnd(dir); return false; }   // 📕 유한 다이어리 마지막 장 → 기본으로 넘어갈까요?
                 saveData(false);
                 targetDate = spotCopy(to);
@@ -402,8 +402,8 @@
                     t.pageEl.style.display = 'none';
                     document.getElementById('innerPage').style.display = 'flex';
                     isCoverOpen = true; pgmPos = { x: 0, y: 0 };
-                    if (t.hand && window.cvTaught) cvTaught();                    // ◀ 밀어서 여는 법을 알았어요 → 안내는 다시 안 보여요 (js/skins.js)
-                    turn = null; refreshLayout(); turn = t;                       // 📖 펼침면이면 두 쪽으로 펼쳐져요 (js/skins.js dyDeco)
+                    if (t.hand && window.cvTaught) cvTaught();                    // ◀ 밀어서 여는 법을 알았어요 → 안내는 다시 안 보여요 (js/dycover.js)
+                    turn = null; refreshLayout(); turn = t;                       // 📖 펼침면이면 두 쪽으로 펼쳐져요 (js/dydeco.js dyDeco)
                     pgmApply();   // 다이어리를 열면 늘 가운데에서 시작
                     const ip = document.getElementById('innerPage'); rePop(ip, 'ph-in');   // 날짜바가 스르륵 나타나요
                     setTimeout(() => ip.classList.remove('ph-in'), 600);
@@ -629,7 +629,7 @@
                 start: dir => {
                     if (!isCoverOpen && dir === -1) return null;
                     if (dir === -1 && window.dkCvUp && dkCvUp()) return null;
-                    if (isCoverOpen && window.dyHalf && dyHalf(dir)) return null;   // 📱 펼침면 : 같은 날 왼쪽 ↔ 오른쪽 쪽 (js/skins.js)
+                    if (isCoverOpen && window.dyHalf && dyHalf(dir)) return null;   // 📱 펼침면 : 같은 날 왼쪽 ↔ 오른쪽 쪽 (js/dyview.js)
                     const cov = !isCoverOpen || !!(window.dkCvUp && dkCvUp()); if (!beginCurl(!isCoverOpen, dir)) return null;
                     if (cov) turn.hand = 1;                                       // ◀ 손으로 표지를 넘기는 중 (cvTaught)
                     return curlCtx();
@@ -695,7 +695,7 @@
         }
         function getPageSize() {
             const b = document.getElementById('diaryBook');
-            return { w: b.clientWidth * 2, h: b.clientHeight };                // 📖 펼친 두 쪽이 한 장 (js/skins.js)
+            return { w: b.clientWidth * 2, h: b.clientHeight };                // 📖 펼친 두 쪽이 한 장 (js/dyview.js)
         }
 
         /* 📏 붙인 것 저장 = 쪽 기준 mm (도련 11-16 : 하루 = 펼친 두 쪽 = json 하나 · 기기 · 화면 크기와 상관없이 같은 자리 · 같은 크기)
@@ -776,13 +776,13 @@
             const maxW = Math.floor(window.innerWidth * 0.92);
             const tbM = parseFloat(toolbar.style.marginTop) || 10, tbH = toolbar.offsetHeight + tbM - 10;   // 하단 메뉴 자리 (지난번에 늘린 여백은 빼고)
             const maxH = Math.floor(window.innerHeight - tbH - 8 - 24);
-            const dy = dySize();                                                // 📒 고른 다이어리 한 쪽 크기 (비율 지키며 화면에 맞춰요 · js/skins.js)
+            const dy = dySize();                                                // 📒 고른 다이어리 한 쪽 크기 (비율 지키며 화면에 맞춰요 · js/dyview.js)
             /* 📏 다이어리 뒤 표지판(.dy-cov · 바인더 테두리)이 종이 밖으로 나온 만큼도 화면 안에 (도련 11-10 : 하단 메뉴와 겹쳐요 · 어떤 크기든 메뉴는 다이어리 밑 · 폰도 화면 밖으로 안 나가게)
                나온 비율(종이 높이 대비)을 다이어리 모양마다 기억해요 → 덮개를 덮고 있어도 펼쳤을 때와 같은 자리 */
             const ip = document.getElementById('innerPage'), ovKey = (ip && ip.dataset.dy || '') + (dy.two ? '2' : '1') + (UI.phone() ? 'p' : '');
             const tbOn = !!toolbar.offsetParent, ov = (tbOn && (window.dyOvRat = window.dyOvRat || {})[ovKey]) || { t: 0, b: 0 };   // 🪑 책상(하단 메뉴 없음)은 그대로
             const fit = s => Math.min(1, maxW / (s.w * (dy.two ? 2 : 1)), maxH / (s.h * (1 + ov.t + ov.b)));   // 💻 양쪽 보기는 두 쪽이 화면에 들어가게
-            const k = fit(dy);   // 📏 펼친 다이어리 = 실제 크기 (규격 mm × MM_PX · js/skins.js) · 그 다이어리가 화면에 닿을 때부터 줄어요 (도련 11-16 : 기준 A5 틀 없앰)
+            const k = fit(dy);   // 📏 펼친 다이어리 = 실제 크기 (규격 mm × MM_PX · js/dytypes.js) · 그 다이어리가 화면에 닿을 때부터 줄어요 (도련 11-16 : 기준 A5 틀 없앰)
             const h = Math.round(dy.h * k);
             { const mm = (window.dyMmOf && dyMmOf()) || [105, 148]; wrapper.style.setProperty('--mm', (MM_PX * k).toFixed(4) + 'px'); wrapper.style.setProperty('--pmw', mm[0]); wrapper.style.setProperty('--pmh', mm[1]); const g = (window.dyGapMm ? dyGapMm() : 0) * MM_PX * k; wrapper.style.setProperty('--gap', g.toFixed(2) + 'px'); wrapper.style.setProperty('--gh', (g / 2).toFixed(2) + 'px'); }   // 📏 종이 위 1mm · 규격 (css 속지 · 내지 무늬)
             wrapper.style.width = Math.round(dy.w * k) + 'px'; wrapper.style.height = h + 'px';

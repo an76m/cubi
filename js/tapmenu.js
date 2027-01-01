@@ -24,7 +24,7 @@
             if (window.twzSay) twzSay(x != null ? x : innerWidth / 2, y != null ? y : innerHeight / 2);
             return true;
         };
-        const tmHandOk = el => { const im = el && el.querySelector(':scope > img'); return !!im && typeof isTapeSrc === 'function' && isTapeSrc(im.dataset.src || im.getAttribute('src')); };   // 🎀 마스킹테이프는 손으로도 (도련 11-03 · js/skins.js gdHandOk 와 같게)
+        const tmHandOk = el => { const im = el && el.querySelector(':scope > img'); return !!im && typeof isTapeSrc === 'function' && isTapeSrc(im.dataset.src || im.getAttribute('src')); };   // 🎀 마스킹테이프는 손으로도 (도련 11-03 · js/gdhand.js gdHandOk 와 같게)
         let tmPinAt = null;                                                    // 빈 곳 메뉴를 연 화면 자리 (🗑 삭제이 거기서 나와요)
         const TM_ANCHOR_MS = 120000;
         /* ⏲ 자동으로 사라지는 시간 (설정에서 정해요) : 팝업메뉴가 닫히는 시간 = 그림 선택이 풀리는 시간 (한 값으로 통일)
@@ -92,7 +92,7 @@
         function tmOpen(e) {
             if (!isCoverOpen) return;
             if (window.pgBlock && pgBlock(e.clientX, e.clientY)) return;          // ✅ 완료한 페이지 = 빈 곳 메뉴(글 · 사진 · 속지 …)도 안 나와요 (js/pagedone.js)
-            if (window.bdGapAt && bdGapAt(e.clientX, e.clientY)) return;        // 🗂️ 바인더 가운데 링 자리는 종이가 아니라서 메뉴가 없어요 (도련 10-18 · js/skins.js)
+            if (window.bdGapAt && bdGapAt(e.clientX, e.clientY)) return;        // 🗂️ 바인더 가운데 링 자리는 종이가 아니라서 메뉴가 없어요 (도련 10-18 · js/bdring.js)
             if (typeof dw !== 'undefined' && dw.on && !dw.rest) return;
             const canvas = document.getElementById('canvasArea'), r = canvas.getBoundingClientRect();
             const k = r.width / (canvas.offsetWidth || r.width) || 1;
