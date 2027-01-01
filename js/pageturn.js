@@ -27,10 +27,17 @@
             const e = t.pageEl, U = t.under, shade = document.createElement('div'); shade.className = 'cv-shade'; book.append(shade); t.shade = shade;
             let bk = U; if (!t.two) { bk = document.createElement('div'); bk.className = 'cv-back cv-back-in'; book.appendChild(bk); }
             const K = book.dataset.dy === 'ring' && window.ckOf && ckOf(ckCur()), k = K && K.tr ? .1 : COVER_FOLD[book.dataset.dy], w = e.offsetWidth, cs = getComputedStyle(book);   // 🧥 투명 바인더 = 쇠고리 자리는 책등에 남아요
-            const ex = t.two ? [e.offsetTop - U.offsetTop, U.offsetLeft + U.offsetWidth - e.offsetLeft - w, U.offsetTop + U.offsetHeight - e.offsetTop - e.offsetHeight] : [0, 0, 0];   // 펼친 커버는 덮인 표지보다 조금 커요 → 덮인 표지 크기에서 넘기는 만큼 천천히 나와요 (표지 뒤로 큰 표지가 하나 더 보이지 않게 · 노트 · 바인더 같이)
-            t.fx = coverFlip({ kind: window.dyCvtNow, host: book, z: 10030, x: e.offsetLeft, y: e.offsetTop, w, h: e.offsetHeight, pw: t.W, fold: Math.round(w * (k == null ? .09 : k)), front: e, fx: e.offsetLeft, fy: e.offsetTop, fw: w, fh: e.offsetHeight,
+            /* 📏 덮인 표지는 펼친 커버보다 작아요 (덮인 크기 = 종이) → 넘기는 동안은 앞표지도 펼친 커버와 같은 크기로 그리고, 책을 통째로 덮인 크기에서 펼친 크기로 조금씩 키워요 (도련 01-01 '넘기면 큰 표지가 하나 더 생겨요')
+               C = 덮인 표지 자리 · V = 펼친 커버의 오른쪽 반 (앞표지 · 뒤표지가 늘 이 크기) */
+            const C = { x: e.offsetLeft, y: e.offsetTop, w, h: e.offsetHeight }, cv = t.two && U.querySelector('.dy-cov'), dk = cv && cv.parentElement, mid = U.offsetLeft + U.offsetWidth / 2, V = cv && cv.offsetWidth > w ? { x: mid, y: U.offsetTop + dk.offsetTop + cv.offsetTop, w: U.offsetLeft + dk.offsetLeft + cv.offsetLeft + cv.offsetWidth - mid, h: cv.offsetHeight } : C;
+            const sx = C.w / V.w, sy = C.h / V.h, tx = C.x - V.x * sx, ty = C.y - V.y * sy;
+            t.fx = coverFlip({ kind: window.dyCvtNow, host: book, z: 10030, x: V.x, y: V.y, w: V.w, h: V.h, pw: V === C ? t.W : V.w, fold: Math.round(V.w * (k == null ? .09 : k)), front: e, fx: V.x, fy: V.y, fw: C.w, fh: C.h, fk: V === C ? null : [1 / sx, 1 / sy],
                 back: bk, bx: t.two ? U.offsetLeft : 0, by: t.two ? U.offsetTop : 0, bw: t.two ? U.offsetWidth : t.W, bh: t.two ? U.offsetHeight : book.offsetHeight, edge: cs.getPropertyValue('--dy-border') || '#e6c3cf', r: Math.round(w * .035),
-                on: p => { const m = Math.min(90, 300 * p), z = Math.min(1, p / .42), q = z * z * (3 - 2 * z), i = n => (ex[n] * (1 - q) - m * q).toFixed(1); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (t.two) { U.style.clipPath = `inset(${i(0)}px ${i(1)}px ${i(2)}px 50% round ${(w * .035 * (1 - q)).toFixed(1)}px)`; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px'; } } });
+                on: p => {
+                    const q = p * p * (3 - 2 * p), f = (a, b) => (a + (b - a) * q).toFixed(4); bgReveal(p); shade.style.opacity = (.1 * (1 - p)).toFixed(3); if (!t.two) return;
+                    book.style.transformOrigin = '0 0'; book.style.transform = V === C ? '' : `matrix(${f(sx, 1)},0,0,${f(sy, 1)},${f(tx, 0)},${f(ty, 0)})`;
+                    U.style.clipPath = 'inset(-90px -90px -90px 50%)'; document.getElementById('diaryWrapper').style.marginLeft = (t.W * p) + 'px';
+                } });
             if (!t.two) bk.remove(); e.style.visibility = 'hidden';
         }
         function coverSwing(t, d) {
@@ -91,7 +98,7 @@
             if (t.keep && !complete && window.dkRefold) setTimeout(dkRefold, 0);             // 📕 덜 넘기고 놓으면 다시 표꾸 화면
             t.under.remove();
             t.flapLayer.remove();
-            if (t.fx) { t.fx.kill(); t.shade.remove(); t.pageEl.style.visibility = ''; }
+            if (t.fx) { t.fx.kill(); t.shade.remove(); t.pageEl.style.visibility = ''; const b = document.getElementById('diaryBook'); b.style.transform = b.style.transformOrigin = ''; }
             if (t.back) { t.back.remove(); t.shade.remove(); if (t.spine) t.spine.remove(); t.pageEl.classList.remove('cv-swing'); Object.assign(t.pageEl.style, { transformOrigin: '', transform: '', visibility: '', filter: '' }); }
             t.pageEl.style.clipPath = '';
             setTimeout(() => { if (layoutDirty) refreshLayout(); }, 0);

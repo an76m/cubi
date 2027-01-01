@@ -5,7 +5,7 @@
    - 움직임 = 표지를 옆에서 본 한 줄 (22마디) 의 힘 : 무게 · 공기 · 휘는 힘 · 손 → 놓으면 손이 조금 더 데려다주고 나머지는 스스로 떨어져요 (바닥에 닿으면 조금 튕겨요)
    - 그림 = 진짜 표지 · 왼쪽 쪽 그대로 (붙인 스티커까지) : 휘는 표지는 세로로 잘라 이어 붙이고 · 판은 통째로 하나
    - 쓰는 곳 = 📔 다이어리모드 (js/pageturn.js coverHinge · coverSwing) · 🏪 가게 펼쳐보기 (js/book.js start) · 🧥 바인더 = 새로 만든 것 (속성 표지종류 있음) 도 같이 · 예전 바인더는 예전 그대로 (도련 2027-01-01)
-   coverFlip(o) : o = { kind [종류, 재질, 수동 값], host 붙일 곳, z, x · y 표지 왼쪽 위 (host px), w · h 표지 크기, pw 펼친 왼쪽 쪽 폭, fold 접히는 자리 (책등 폭), front · back 그림 요소, fx · fy · fw · fh 앞 그림 자리 (host px), bx · by · bw · bh 뒤 그림 자리, edge 옆면 색, r 모서리 px, on(p) 넘긴 만큼 0 ~ 1, ac() 소리 (없으면 앱 소리), rate() 빠르기 }
+   coverFlip(o) : o = { kind [종류, 재질, 수동 값], host 붙일 곳, z, x · y 표지 왼쪽 위 (host px), w · h 표지 크기, pw 펼친 왼쪽 쪽 폭, fold 접히는 자리 (책등 폭), front · back 그림 요소, fx · fy · fw · fh 앞 그림 자리 (host px) · fk 앞 그림을 늘리는 만큼 [가로, 세로], bx · by · bw · bh 뒤 그림 자리, edge 옆면 색, r 모서리 px, on(p) 넘긴 만큼 0 ~ 1, ac() 소리 (없으면 앱 소리), rate() 빠르기 }
      → { set(p) 손이 끄는 만큼, fly(열기, 끝) 놓기, at(0|1) 바로 그 모습, kill() } */
 (() => {
     /* 🎚 여섯 값 [이름, 자리, 가장 작게, 가장 크게, 한 칸, 뜻] = 자동은 KIND · 수동은 상품 속성 '넘김' { 부드러움, 무게, 튕김, 공기, 두께, 반들거림 } 이 먼저 (도련 2027-01-01 '수동옵션을 키면 수동이 우선순위') */
@@ -36,18 +36,18 @@
         if (!css) { css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css); }
         /* ── 그림 ── */
         const box = document.createElement('div'); box.className = 'cvf'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = `left:${o.x}px;top:${o.y}px;height:${o.h}px;z-index:${o.z}`;
-        const clone = (src, l, t, w, h) => { const c = src.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); const A = src.querySelectorAll('canvas'); c.querySelectorAll('canvas').forEach((n, i) => { try { n.getContext('2d').drawImage(A[i], 0, 0); } catch (e) {} }); c.classList.add('cvf-in'); Object.assign(c.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto', margin: 0, transform: 'none', clipPath: 'none', visibility: '', display: getComputedStyle(src).display }); return c; };
+        const clone = (src, l, t, w, h, k) => { const c = src.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); const A = src.querySelectorAll('canvas'); c.querySelectorAll('canvas').forEach((n, i) => { try { n.getContext('2d').drawImage(A[i], 0, 0); } catch (e) {} }); c.classList.add('cvf-in'); Object.assign(c.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto', margin: 0, transform: k ? `scale(${k[0]},${k[1]})` : 'none', transformOrigin: '0 0', clipPath: 'none', visibility: '', display: getComputedStyle(src).display }); return c; };
         const sh = document.createElement('i'); sh.className = 'cvf-sh'; box.appendChild(sh);
         const F = [], B = [], mk = (cls, w, css) => { const s = document.createElement('div'); s.className = 'cvf-s ' + cls; s.style.cssText = `width:${w}px;` + css; box.appendChild(s); return s; };
         for (let i = 0; i < M; i++) {
             const a = wF / M, b = wB / M, end = i === M - 1, ov = end ? 0 : 1.2, h = o.h, pl = L => `clip-path:polygon(${L.map(([x, y]) => `${x.toFixed(2)}px ${y}px`).join(',')})`;   // 조각 = 표지 안쪽만 조금 겹쳐요 (그림자는 안 겹치게 → 줄이 안 보여요)
             const f = mk('f', a + ov, 'left:0;' + pl(end ? [[0, -90], [a + 90, -90], [a + 90, h + 90], [0, h + 90]] : [[0, -90], [a, -90], [a, 0], [a + ov, 0], [a + ov, h], [a, h], [a, h + 90], [0, h + 90]])), q = mk('b', b + ov, `left:${-(b + ov)}px;` + pl(end ? [[-90, -90], [b, -90], [b, h + 90], [-90, h + 90]] : [[b + ov, -90], [ov, -90], [ov, 0], [0, 0], [0, h], [ov, h], [ov, h + 90], [b + ov, h + 90]]));
-            f.appendChild(clone(o.front, o.fx - o.x - o.fold - i * a, o.fy - o.y, o.fw, o.fh)); q.appendChild(clone(o.back, o.bx - o.x + (i + 1) * b + ov, o.by - o.y, o.bw, o.bh));
+            f.appendChild(clone(o.front, o.fx - o.x - o.fold - i * a, o.fy - o.y, o.fw, o.fh, o.fk)); q.appendChild(clone(o.back, o.bx - o.x + (i + 1) * b + ov, o.by - o.y, o.bw, o.bh));
             for (const [s, r] of [[f, `0 ${o.r}px ${o.r}px 0`], [q, `${o.r}px 0 0 ${o.r}px`]]) s._o = ['cvf-d', 'cvf-d r', 'cvf-l', 'cvf-l r'].map(n => { const d = document.createElement('i'); d.className = n + (board ? ' all' : ''); if (end) d.style.borderRadius = r; else d.style[s === f ? 'right' : 'left'] = ov + 'px'; s.appendChild(d); return d; });   // 그늘 = 왼쪽 끝 값 · 오른쪽 끝 값 (이어진 조각끼리 매끈하게) · 빛
             F.push(f); B.push(q);
         }
         const eg = mk('e', K.th, `left:0;top:${o.r * .5}px;height:${o.h - o.r}px;background:${o.edge}`);
-        let sp = null; if (o.fold) { sp = mk('p', o.fold, `left:${-o.fold}px;transform-origin:0 50%;clip-path:inset(-60px 0 -60px -60px)`); sp.appendChild(clone(o.front, o.fx - o.x, o.fy - o.y, o.fw, o.fh)); }
+        let sp = null; if (o.fold) { sp = mk('p', o.fold, `left:${-o.fold}px;transform-origin:0 50%;clip-path:inset(-60px 0 -60px -60px)`); sp.appendChild(clone(o.front, o.fx - o.x, o.fy - o.y, o.fw, o.fh, o.fk)); }
         o.host.appendChild(box);
         const pose = p => { for (let j = 0; j <= N; j++) { const x = (p ? -1 : 1) * j * SG; P[j] = { x, z: 0, ox: x, oz: 0 }; } };
         function draw() {
