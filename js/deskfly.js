@@ -78,7 +78,7 @@
             if (window.ckHandOut) ckHandOut();                                    // 🧥 옆에 둔 커버도 책상으로
             if (window.accOut) accOut();                                          // 🎗️ 옆에 둔 밴드도 책상으로 (js/dyacc.js)
             const a = dkDiaryFly(w, true);                                        // 🪂 떠오르기를 그대로 거꾸로 (도련 11-13)
-            a.onfinish = () => { H.classList.remove('desk-show', 'dk-landing', 'dk-bgon'); a.cancel(); w.style.transformOrigin = ''; deskAnim = false; };
+            a.onfinish = () => { H.classList.remove('desk-show', 'dk-landing', 'dk-bgon'); a.cancel(); w.style.transformOrigin = ''; deskAnim = false; if (window.rdNow) rdNow(); };
         }
         /* 📖 책상 대신 바탕 (도련 11-12) : 다이어리가 떠 있고(desk-show) 표지를 펼쳤을 때만 (html.dk-bgon · css/style.css) · 로그인 뒤 접힌 채 떠 있으면 책상이 보여요
            도련 12-30 : 책상의 다이어리를 톡 = 떠오르며 바로 바탕 (DK.wood) · 표지는 덮인 채

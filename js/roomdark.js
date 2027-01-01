@@ -188,7 +188,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
 
     /* ---------- 책상 읽기 ---------- */
     const ZS = new WeakMap();                                                 // 소품마다 깊이 (조금씩 따라가요 · 빛이 툭 바뀌지 않게)
-    const els = () => [...stage().querySelectorAll('.desk-item, .dk-vol, .dk-front')].filter(e => e.style.display !== 'none' && !e.classList.contains('dk-lt'));
+    const els = () => [...stage().querySelectorAll('.desk-item, .dk-vol, .dk-front')].filter(e => e.style.display !== 'none' && !e.classList.contains('dk-lt') && !(e.classList.contains('cur') && e.classList.contains('dk-vol') && H.classList.contains('desk-show')));   // 떠 있는 다이어리 = 책상에 없어요 (그림자만 남아 둘로 보이던 것 · 도련 01-02)
     function region() { const R = stage().getBoundingClientRect(), s = DK.s || 1; return { x: -R.left / s, y: -R.top / s, w: innerWidth / s, h: innerHeight / s }; }
     function depth(el, sf, d) {
         const k = el.classList.contains('dk-vol') ? '' : dkDef(el).kind, b = num(el, 'top') + num(el, 'height');
@@ -324,6 +324,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         if (fresh && G && seen()) { clearTimeout(timer); tick(); } if (!raf) raf = requestAnimationFrame(frame);
     };
     window.rdSwing = () => { if (!on) return; swT = performance.now() + 150; if (!raf) raf = requestAnimationFrame(frame); };   // 💡 전구가 흔들리는 동안 = 화면에만 다시 (빛 계산은 안 해요)
+    window.rdNow = () => { if (on && timer) { clearTimeout(timer); tick(); } };   // 📔 다이어리가 막 내려앉았어요 = 바로 다시 계산 (js/deskfly.js)
     window.rdOn = () => on;
     /* 방이나 펼친 다이어리가 보일 때만 끄고 켜요 (장소 · 창이 덮고 있으면 아니에요) */
     window.rdCan = () => { if (!H.classList.contains('desk-on') || !stage()) return false; const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !e || e === H || e === document.body || !!e.closest('#deskBg, #diaryWrapper'); };

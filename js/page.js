@@ -119,6 +119,7 @@
             turn = { isCover, dir, to: targetDate, W, pageEl, under, shadow, flapLayer, flap, d: 0, two, uOff, fOff, edgeL, keep };
             if (isCover) coverHinge(turn, book);
             if (!turn.fx) updateCurl(0);
+            if (window.bookDarkNow) bookDarkNow();                              // 🌙 불 끈 방 = 넘어가는 종이에 빛을 바로 맞춰요
             return true;
         }
         function updateCurl(d) {                                              // 📖 넘어가는 그림 = 공통 계산 (js/book.js bookCurlAt · 📒 🤍 책 엔진과 같아요 · 도련 11-15 · 2-4)
