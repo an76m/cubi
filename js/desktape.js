@@ -203,7 +203,7 @@
         if (!ids.some(v => !v)) { showMsg('🎀 마테 정리함 칸이 다 찼어요.'); return null; }
         const s = await pickSlot(t, ids, 1); return s < 0 ? null : { u: t.dataset.u, i: s };
     }
-    window.dktApi = { reload: () => { T.list = null; T.fresh = false; load(true); }, slotAt, put, isRack, held, paint: () => paint(), zoom, where, pickFor };
+    window.dktApi = { slotAt, put, isRack, held, paint: () => paint(), zoom, where, pickFor };
     /* 🛍️ 봉투 카드를 정리함에 (js/desk.js dkbHome 맨 앞) : 처리했으면 true · 칸은 고르는 창에서 (도련 11-04) */
     window.dktDrop = (t, it, n, j, cx, cy) => {
         if (!isRack(t)) return false;

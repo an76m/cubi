@@ -3,7 +3,7 @@
    쓰는 부품 : deskdrawer · deskitem · dykey · deskvol · deskgd · pinfx · desk
    - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸림 → 남은 쪽을 맞은편까지 끌어다 놓으면 채움 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 밴드 옆으로 책 밖까지 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
-   - 📌 🧵 🔑 = 책상에 꺼내 둔 것 중 가장 가까운 하나가 크게 뜬 표지 옆에 같이 나와요 (밴드처럼 · 도련 2027-01-02) → 끌어다 표지에 놓으면 달려요
+   - 🏪 상점 적용해보기 (DK.bare) 에서만 = 📌 🧵 🔑 이 크게 뜬 표지 옆에 같이 나와요 → 끌어다 표지에 놓으면 달려요 (내 책상은 아니에요 · 도련 2027-01-02)
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
    - 저장 = 배치.json 그 소품 자리 (js/deskown.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1 · 🎗️ 밴드 = 세로면 kx 만 · 가로면 ky 만) · 따로 파일 없음
    - 상품 = 🎗️ 띠.webp (늘어나는 무늬) · 장식.webp · 속성 밴드 { 폭, 색 ('' = 비치는 띠), 장식: [왼, 위, 폭, 높이] } (자 = A6 표지 폭 105mm 가 244) · 📌 🧵 속성 달기 { 폭, 높이 } mm · 표지 위 그림 = 목록.webp */
@@ -96,9 +96,9 @@
         box.addEventListener('click', e => e.stopPropagation());
     }
     window.accCover = accCover;
-    /* 📌 🧵 🔑 표지 옆에 같이 나올 하나 = 책상에 꺼내 둔 것 중 이 다이어리에 달 수 있고 가장 가까운 것 */
+    /* 🏪 (DK.bare 에서만) 📌 🧵 🔑 표지 옆에 같이 나올 하나 = 책상에 꺼내 둔 것 중 이 다이어리에 달 수 있고 가장 가까운 것 */
     const sideOf = id => {
-        if (!id || !upNow() || !shutNow()) return null; const w = q('cvKr'), h = w && w.dataset.b === id && itemOf(w.dataset.u); if (h && h.at === 'desk' && !h.kr && krFit(id) && !krOf(id)) return h;   // 지금 옆에 있는 키링 = 그대로
+        if (!DK.bare || !id || !upNow() || !shutNow()) return null; const w = q('cvKr'), h = w && w.dataset.b === id && itemOf(w.dataset.u); if (h && h.at === 'desk' && !h.kr && krFit(id) && !krOf(id)) return h;   // 지금 옆에 있는 키링 = 그대로
         return nearest(DK.items.filter(o => { const k = kindOf(o.id); return o.at === 'desk' && !o.kr && (isPin(k) ? pinFit(id) && dkCat(o.id).pin : k === 'keyring' && krFit(id) && !krOf(id)); }), id);
     };
     window.accSide = sideOf; const sidePin = id => { const o = sideOf(id); return o && isPin(kindOf(o.id)) ? o : null; };   // 🔑 키링은 js/dykey.js krBig 이 그려요
@@ -109,7 +109,7 @@
         pinAt(p, r && !(band && l) ? 1 + off : l ? -off : .5, y);   // 📱 옆이 좁으면 = 표지 아래쪽
         return p;
     }
-    const sideSync = () => { krBig(); const sd = sidePin(cur()), b = q('cvAcc'); if ((sd ? sd.u : '') !== ((b && b.dataset.side) || '')) accCover(); };
+    const sideSync = () => { if (DK.bare) krBig(); const sd = sidePin(cur()), b = q('cvAcc'); if ((sd ? sd.u : '') !== ((b && b.dataset.side) || '')) accCover(); };
     const follow = (ev, mv, up) => {
         const m = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); mv(e); }, u = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true); removeEventListener('pointercancel', u, true); up(e); };
         addEventListener('pointermove', m, true); addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true);
@@ -120,7 +120,7 @@
         const go = e0 => { p.classList.add('grab'); pinCarry(p); mv(e0); follow(ev, mv, e => {
             p.classList.remove('grab'); const out = x < -.02 || x > 1.02 || y < -.02 || y > 1.02;
             if (e.type === 'pointercancel' || (out && !worn)) { accCover(); return; }   // 제자리로
-            if (out) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 옆에 내려놨어요`, e.clientX, e.clientY); }
+            if (out) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 ${DK.bare ? '옆' : '책상'}에 내려놨어요`, e.clientX, e.clientY); }
             else {
                 if (!worn) { delete o.lz; o.at = 'desk'; o.kr = id; DK.items = DK.items.filter(i => i !== o).concat(o); }   // 나중에 단 것이 위
                 o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3);

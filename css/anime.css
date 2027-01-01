@@ -877,14 +877,14 @@ html.an.is-phone :is(.inner-page, .dy-frame) .dy-cov::before, html.an.is-phone :
 html.dk-trial #shopScene { visibility: hidden !important; }
 html.dk-trial #pgFin, html.dk-trial .twz.pin-cur.rest, html.dk-trial .desk-top-r, html.dk-trial .dkw-fl, html.dk-trial #dkwBackPn, html.dk-trial .dke-shop { display: none !important; }
 .dk-try-x { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 930; }
-html.desk-show:not(.dk-trial-up) .dk-try, html.desk-show:not(.dk-trial-up) .dk-try-x, html.desk-edit .dk-try-x, body.cal-on .dk-try, body.cal-on .dk-try-x { display: none; }
+html.desk-show:not(.dk-trial-up) .dk-try, html.desk-show:not(.dk-trial-up) .dk-try-x, body.cal-on .dk-try, body.cal-on .dk-try-x { display: none; }
 html.dk-trial-up .desk-bg { visibility: hidden !important; transition: none !important; } html.dk-trial-up .dk-under { display: block !important; opacity: 1 !important; }
 html.dk-trial-up .dk-mode-x { display: none !important; }   /* 📔 크게 떠서 써 보는 동안 = ✕ 하나 (누르면 가게로) */
 .dk-try { position: fixed; inset: 0; z-index: 930; pointer-events: none; }
 .dk-try-tip { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); translate: -50% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; width: max-content; max-width: calc(100vw - 190px); padding: 8px 18px; border: 2px solid #f4a9c4; border-radius: 22px; font-size: 15px; font-weight: 700; color: #b1407a; background: rgba(255, 255, 255, .95); box-shadow: 0 4px 0 rgba(232, 143, 176, .25); text-align: center; word-break: keep-all; pointer-events: auto; }
 .dk-try-tip > div { display: flex; gap: 6px; }
 .dk-try-tip button { padding: 5px 12px; border: 1.5px solid #f4a9c4; border-radius: 99px; background: #fff3f8; color: #b1407a; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
-html.desk-edit .dk-try-tip { bottom: auto; top: max(14px, env(safe-area-inset-top, 0px)); } html.desk-edit .dk-try-tip > div { display: none; }
+html.dk-trial-still #deskStage { pointer-events: none !important; } html.dk-trial-still #deskStage * { pointer-events: none !important; }   /* 보기만 하는 상품 = 눌러도 그대로 (상품 코드는 안 건드려요) */
 html.is-phone .dk-try-tip { bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 64px); max-width: calc(100vw - 40px); font-size: 13px; }
 /* 꾸미기 창 = 소품 반대쪽에 떠서 보며 바로 써 봐요 */
 html.dk-trial #deskCsModal { justify-content: flex-end; padding-right: 3vw; background: none; pointer-events: none; }

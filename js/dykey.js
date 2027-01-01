@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dykey.js
    🔑 키링 (도련 12-31 '키링은 달랑달랑 흔들리는 맛 · 선이 길어야' · 시안 174) : 책상 소품 종류 keyring (js/deskdef.js · 🎀 악세사리) = 책상에 놓아도 되고 다이어리에 달아도 돼요
-   쓰는 부품 : deskvol · deskitem · dyacc · desk · deskown · dycase · deskmove
+   쓰는 부품 : deskvol · deskitem · dyacc · desk · deskmove · deskown · dycase
    - 다는 곳 = 🗂️ 바인더 전부 · 🧥 투명커버를 씌운 노트 (그냥 노트는 못 달아요) · 한 권에 하나 · 다른 것을 달면 먼저 것은 책상으로
    - 달기 = 책상에서 끌어 다이어리 위에 놓기 (🛍️ 봉투에서 바로도 돼요) · 떼기 = 달린 키링을 끌어 책상에 놓기 · 톡 = 달랑 · 커버를 벗기면 키링도 떨어져요
    - 저장 = 배치.json 그 소품 자리에 kr: 다이어리 id 하나 (js/deskown.js DK_SPOT) · 따로 파일 없음
@@ -93,10 +93,25 @@
             const v = dkvPos(id), c = dkCat(o.id), w = dkvSz(dkvOf(id) || { mm: [105, 148] }, v.p || 'front')[0]; delete o.kr; o.x = Math.round(Math.max(0, (v.x || DESK_W / 2) - w / 2 - c.w - 30)); o.y = Math.round(Math.max(DESK_EDGE.back - c.h + 30, Math.min(DESK_H - c.h, (v.y || 976) - c.h)));
         }
         function krFree(id) { const o = krOf(id); if (!o) return; krLoose(o, id); dkSave(); deskItemsRender(); }   // 🧥 커버를 벗겼어요 (js/dycase.js ckPut)
-        /* 📔 크게 뜬 덮인 표지 (js/dycase.js ckVnPaint · js/dyacc.js 가 불러요) : 달린 키링 · 옆에 꺼내 둔 키링 = 같은 그림 하나 (#cvKr · 바꿔치기 없이 처음부터 끝까지)
+        /* 📔 크게 뜬 덮인 표지 (js/dycase.js ckVnPaint 가 불러요) : 표지 위 모서리에 걸려 늘어져요 · 톡 = 달랑 · 잡고 끌면 손을 따라와요 · 펼치면 안 보여요 (표지가 없어요) */
+        function krBig() {
+            if (DK.bare) { krRing(); return; } { const r = document.getElementById('cvKr'); if (r) r.remove(); }   // 🏪 상점 적용해보기 = 옆에서 잡아 걸어 보기 (아래)
+            const cv = document.getElementById('coverPage'); if (!cv) return; const id = typeof dkyCur === 'function' ? dkyCur() : '', o = krOf(id), K = o && krFit(id) ? krKey(o) : null, old = cv.querySelector(':scope > .kr-big');
+            if (!K) { if (old) old.remove(); return; } if (old && old.dataset.u === o.u && old.dataset.b === id) return; if (old) old.remove();
+            const w = document.createElement('i'), s = krMake(K, krHang(window.ckClear && ckClear(id) ? -6 : 0), true), z = KR_U / dkvMm(dkvOf(id) || { mm: [105, 148] })[0] * 100; w.className = 'kr-big'; w.dataset.u = o.u; w.dataset.b = id; w.appendChild(s); cv.appendChild(w);
+            Object.assign(s.style, { left: KR_VB[0] * z + 'cqw', top: KR_VB[1] * z + 'cqw', width: KR_VB[2] * z + 'cqw', height: KR_VB[3] * z + 'cqw' });
+            w.addEventListener('pointerdown', ev => {
+                if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); let on = false;
+                const mv = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); if (!on && !dkFar(ev.clientX, ev.clientY, e)) return; on = true; krHold(s, ...krPt(s, e)); };
+                const up = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); if (on) krLet(s); else krTap(s); };
+                addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+            });
+            w.addEventListener('click', e => e.stopPropagation()); krSway(s, 5);
+        }
+        /* 🏪 상점 적용해보기 (DK.bare) 에서만 : 크게 뜬 바인더 옆에서 키링을 잡아 걸어 보기 = 처음부터 끝까지 그림 하나 (#cvKr · 움직임은 위 물리 그대로)
              잡으면 = 끈 고리와 거는 자리 두 곳에 분홍 동그라미가 깜박 → 겹치면 초록 → 그때 놓으면 걸려요 · 톡 = 달랑 · 걸린 것을 줄보다 멀리 당기면 빠져요 (도련 2027-01-01 · 01-02) */
         const KR_GLOW = 27;                                                       // 동그라미 반지름 (키링 자)
-        function krBig() {
+        function krRing() {
             const bk = document.getElementById('diaryBook'), old = document.getElementById('cvKr'); if (!bk || (old && old._held)) return;
             const id = typeof dkyCur === 'function' ? dkyCur() : '', on = krFit(id) ? krOf(id) : null, sd = on || !window.accSide ? null : accSide(id), o = on || (sd && krKey(sd) ? sd : null);
             if (!o) { if (old) old.remove(); return; } if (old && old.dataset.u === o.u && old.dataset.b === id && old._s._k.hung === !!on) return; if (old) old.remove();

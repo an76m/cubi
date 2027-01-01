@@ -214,7 +214,6 @@
         /* ---------- 📋 바구니 목록 (새것 먼저 · 쓰는 중인 칸은 이 기기에서 바로 빠져 보여요) ----------
            ks = 읽을 종류 (한 종류 · 여러 종류 · 없으면 모든 종류) · 결과 = 그 종류들의 남은 종이 */
         async function ownList(force, ks) {
-            if (SHOP_TRY.own && SHOP_TRY.own[ks]) return SHOP_TRY.own[ks].slice();   // 🏪 써 볼 것 (js/desktry.js)
             ownReady(); ks = ownKs(ks);
             const fresh = k => O.kd[k] && O.kd[k].live && performance.now() - O.kd[k].at < OWN_FRESH;
             if (!force && ks.every(fresh)) return ownPick(ks);
@@ -274,7 +273,7 @@
             if (ownMode() !== 'mem') ownFilesNow(k);
         }
         const ownLeft = e => e.q0 ? e.q : e.n - e.u.length;
-        const ownQtyLeft = id => { const e = (SHOP_TRY.own ? Object.values(SHOP_TRY.own).flat() : O.idx || []).find(x => x.id === id); return e ? (e.q0 ? e.q : ownLeft(e)) : 0; };
+        const ownQtyLeft = id => { const e = O.idx && O.idx.find(x => x.id === id); return e ? (e.q0 ? e.q : ownLeft(e)) : 0; };
 
         window.ownList = ownList; window.ownLeft = ownLeft; window.ownQtyLeft = ownQtyLeft; window.ownOnChange = ownOnChange;
 

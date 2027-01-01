@@ -87,7 +87,7 @@ const roOf = w => { const c = String(w == null ? '' : w).trim().slice(-1).charCo
 /* 🏪 상품점 시연 = 저장 없음 (도련 12-07 '시연만 · 저장되면 안 돼 · 모든 건 메모리 · 닫으면 메모리에서 지워져야') : 시연 창이 하나라도 열려 있으면 (html.shop-try)
      기기 기억(lsSet · prefSet) = 메모리에만 · 스티커 · 도안 만들기 · 버리기 (js/own.js) · 임시보관 (drive.js draftWrite) · 일기 저장 (pagesave.js saveData) · 소품 사진 (deskedit.js dkArtSave) = 안 해요
      시연 창 = 🪑 적용해보기 (desktry.js deskTrial · 소품 · 악세사리 · 벽지 · 책상판) · ✏️ 사용해보기 (gdtry.js) · 📖 펼쳐보기 (book.js bookTry) · 모두 닫히면 메모리를 비워요 */
-const SHOP_TRY = window.SHOP_TRY = { on: new Set(), mem: new Map(), desk: false, own: null };   // desk = 빈 책상을 쓰는 중 · own = 써 볼 스티커 { 종류: 목록 } (js/desktry.js)
+const SHOP_TRY = window.SHOP_TRY = { on: new Set(), mem: new Map(), desk: false };   // desk = 빈 책상을 쓰는 중 (js/desktry.js)
 const SHOP_DESK = /^diary_(?:desk_|own$|type$|books$|cover_own$|refill_own$|case_own$|skin_own$)/;   // 책상 · 다이어리 설정 이름
 function shopTryOn() { return SHOP_TRY.on.size > 0; }
 function shopTry(name, on) { if (on) SHOP_TRY.on.add(name); else SHOP_TRY.on.delete(name); const o = shopTryOn(); document.documentElement.classList.toggle('shop-try', o); if (!o) SHOP_TRY.mem.clear(); }
