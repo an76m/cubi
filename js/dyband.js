@@ -1,16 +1,16 @@
 /* 말랑달콤 다이어리 - js/dyband.js
-   🎗️ 밴드 = 진짜 고무줄 (도련 12-31 '고무줄이기 때문에 늘어나야' · 2027-01-01 '흔들리지 않고 늘어나고 수축되고만') · 고리를 점 64개로 나눠 당김 · 휨 · 마찰을 계산해요
+   🎗️ 밴드 = 진짜 고무줄 (도련 12-31 '고무줄이기 때문에 늘어나야' · 2027-01-01 '늘어나고 수축되고 · 흔들림은 아주 조금만') · 고리를 점 64개로 나눠 당김 · 휨 · 마찰을 계산해요
    쓰는 부품 : 없음
    - 가로로 두르기 = 셈은 늘 세로로 · 자리만 90도 돌려서 (hz) : 0번 끝 = 오른쪽 · 32번 끝 = 왼쪽 · 잡으면 책 네 면이 빛나고 → 닿은 면에 놓으면 그 면이 밴드를 잡아 줘요 → 남은 쪽을 맞은편 빛나는 면까지 끌어다 놓으면 채워져요 (저절로 안 채워요 · 도련 2027-01-01 '그래야 밴드 묶는 느낌이 나')
    - 자 = 노트 칸 (폭 244 · 높이 348) · 고리 0번 · 32번 = 두 끝 · 16번 = 장식 (앞쪽 띠) · 뒤쪽 띠 = 채우면 노트 뒤로 (안 보여요)
    - st : free 풀림 (꼬불꼬불) · hook 한쪽만 걸림 · worn 채움 · 움직일 때만 돌고 멈추면 쉬어요 */
 (function () {
-    const N = 64, HALF = N / 2, SEG = 500 / N, H = 1 / 960, K = .34 / (H * H), OVER = 8, WAVE = 5, GRIP = .2;
+    const N = 64, HALF = N / 2, SEG = 500 / N, H = 1 / 960, K = .2 / (H * H), OVER = 8, WAVE = 5, GRIP = .2;
     const cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = i => (i % N + N) % N;
     window.bandMake = function (o) {                                              // o = { cv, k: 1칸 = 캔버스 몇 px, note: [x, y, w, h], room: [w, h], home: 풀린 밴드가 놓일 자리 [x, y], w: 띠 폭, col: 띠 색 ('' = 비치는 띠), tile, orn: { im, w, h, cx, cy }, on(이름) }
         const cv = o.cv, c = cv.getContext('2d'), P = [], B = { st: 'free', pin: -1, run: 0 };
         const REST = []; for (let i = 0; i < N; i++) { const e = Math.min(i, N - i), g = Math.min(e, Math.abs(i - HALF)), t = 2 * Math.PI * i / N; REST[i] = .035 + .235 * Math.exp(-g * g / 16) + (.075 * Math.cos(t * 5 + .6) + .055 * Math.cos(t * 3 + 2.1)) * cl(Math.abs(i - 16) / 6, .2, 1) * cl(g / 5, .2, 1); }   // 살짝만 물결 (도련 12-31 '살짝만 꼬불거리고')
-        let held = -1, hx = 0, hy = 0, raf = 0, last = 0, still = 0, rot = 0, topX = 0, botX = 0, hint = 0, lift = 0, beat = 0, off = false, acc = 0, sg = 1, Q0 = null, outN = false, was0 = [0, 0];
+        let held = -1, hx = 0, hy = 0, raf = 0, last = 0, still = 0, rot = 0, rv = 0, topX = 0, botX = 0, hint = 0, lift = 0, beat = 0, off = false, acc = 0, sg = 1, Q0 = null, outN = false, was0 = [0, 0];
         let hz = false, away = null, seg = SEG, hot = -1;
         const note = () => { const n = o.note; return hz ? [n[1], o.room[0] - n[0] - n[2], n[3], n[2]] : n; }, room = () => hz ? [o.room[1], o.room[0]] : o.room, out = (x, y) => hz ? [o.room[0] - y, x] : [x, y], inn = (x, y) => hz ? [y, o.room[0] - x] : [x, y];   // 셈 자리 ↔ 화면 자리
         function turn(to) { if (to === hz) return; const q = P.map(p => [...out(p.x, p.y), ...(hz ? [-p.vy, p.vx] : [p.vx, p.vy])]), h = out(hx, hy); hz = to; P.forEach((p, i) => { const a = q[i]; [p.x, p.y] = inn(a[0], a[1]); [p.vx, p.vy] = hz ? [a[3], -a[2]] : [a[2], a[3]]; }); [hx, hy] = inn(...h); }
@@ -41,16 +41,16 @@
             }
             if (Q0 && !quiet && B.st !== 'worn') {                                 // 제 모양으로 돌아가려는 힘 = 엉키지 않고 살랑거리다 고리로 펴져요
                 let cx = 0, cy = 0, sn = 0, cs = 0; for (const p of P) { cx += p.x / N; cy += p.y / N; } P.forEach((p, i) => { const qx = Q0[i][0] * sg, qy = Q0[i][1], x = p.x - cx, y = p.y - cy; sn += qx * y - qy * x; cs += qx * x + qy * y; });
-                const a = Math.atan2(sn, cs), C = Math.cos(a), D = Math.sin(a); P.forEach((p, i) => { const qx = Q0[i][0] * sg, qy = Q0[i][1]; fx[i] += 620 * p.m * (cx + qx * C - qy * D - p.x); fy[i] += 620 * p.m * (cy + qx * D + qy * C - p.y); });
+                const a = Math.atan2(sn, cs), z = seg / SEG, C = Math.cos(a) * z, D = Math.sin(a) * z; P.forEach((p, i) => { const qx = Q0[i][0] * sg, qy = Q0[i][1]; fx[i] += 1800 * p.m * (cx + qx * C - qy * D - p.x); fy[i] += 1800 * p.m * (cy + qx * D + qy * C - p.y); });
             }
-            const E = B.st === 'free' ? null : ends(), fr = quiet ? 9 : 110, go = !quiet && held >= 0 && B.st === 'free' ? 1 - Math.exp(-H * 90) : 0, rx = go ? (hx - P[held].x) * go / H : 0, ry = go ? (hy - P[held].y) * go / H : 0, fz = Math.exp(-fr * H);   // 🤚 흔들림 없음 (도련 2027-01-01 '늘어나고 수축되고만') = 힘이 줄면 바로 멈춰요 · 풀린 고리를 들면 모양 그대로 손을 따라와요 (rx · ry = 손 빠르기)
+            const E = B.st === 'free' ? null : ends(), fr = quiet ? 9 : 32, go = !quiet && held >= 0 && B.st === 'free' ? 1 - Math.exp(-H * 90) : 0, rx = go ? (hx - P[held].x) * go / H * .85 : 0, ry = go ? (hy - P[held].y) * go / H * .85 : 0, fz = Math.exp(-fr * H);   // 🤚 탁 늘고 줄며 아주 살짝만 출렁 (도련 2027-01-01 '흔들림을 아주 조금만') · 110 = 물속처럼 느려요 · 16 아래 = 많이 흔들려요 · 풀린 고리를 들면 거의 그대로 손을 따라와요 (rx · ry = 손 빠르기)
             for (let i = 0; i < N; i++) {
                 const p = P[i];
                 if (i === held) { const k = 1 - Math.exp(-H * 90), nx = p.x + (hx - p.x) * k, ny = p.y + (hy - p.y) * k; p.vx = (nx - p.x) / H; p.vy = (ny - p.y) / H; p.x = nx; p.y = ny; continue; }
                 const w = E && (B.st === 'worn' ? E[i] : i === B.pin ? E[i] : null);
                 if (w) { const k = 1 - Math.exp(-H * 120), nx = p.x + (w[0] - p.x) * k, ny = p.y + (w[1] - p.y) * k; p.vx = 0; p.vy = 0; p.x = nx; p.y = ny; continue; }
                 p.vx += fx[i] / p.m * H; p.vy += fy[i] / p.m * H;
-                p.vx = rx + (p.vx - rx) * fz; p.vy = ry + (p.vy - ry) * fz; { const v = Math.hypot(p.vx, p.vy); if (v > 9000) { p.vx *= 9000 / v; p.vy *= 9000 / v; } } p.x += p.vx * H; p.y += p.vy * H;
+                p.vx = rx + (p.vx - rx) * fz; p.vy = ry + (p.vy - ry) * fz; { const v = Math.hypot(p.vx, p.vy), g = v > 9000 ? 9000 / v : held < 0 && v > 1e-6 ? Math.max(0, 1 - 900 * H / v) : 1; p.vx *= g; p.vy *= g; }   /* 놓은 뒤 거의 다 오면 = 바로 멈춰요 (둥둥 뜨지 않게) */ p.x += p.vx * H; p.y += p.vy * H;
                 if (quiet) continue; const R = room(), e = o.orn && i === 16 ? 66 : 16; if (p.x < e) { p.x = e; p.vx *= -.35; } else if (p.x > R[0] - e) { p.x = R[0] - e; p.vx *= -.35; } if (p.y < e) { p.y = e; p.vy *= -.35; } else if (p.y > R[1] - e) { p.y = R[1] - e; p.vy *= -.35; }
             }
             if (held >= 0 && outN && B.st !== 'free') {                            // 🔗 노트 밖으로 당기는 중 = 걸려 있는 쪽이 모서리를 따라 끌려와요 → 노트 끝에 닿아야 거기서 빠져요
@@ -64,14 +64,14 @@
                 if (all && slid === all) { sg = P[held].x < n[0] + n[2] / 2 ? 1 : -1; B.st = 'free'; B.pin = -1; outN = false; loose = true; if (o.on) o.on('off'); }
             }
             if (B.st === 'worn' && held < 0) { const m = (topX + botX) / 2; topX += (m - topX) * H * 7; botX += (m - botX) * H * 7; }   // 비스듬히 채워도 반듯하게 자리 잡아요
-            let e = tang() - rot; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; rot += e * (1 - Math.exp(-H * 12));   // 장식 = 띠를 따라 천천히 돌기만 (안 흔들려요)
+            let e = tang() - rot; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; rv += (e * 480 - rv * 26) * H; rot += rv * H;   // 장식 = 띠를 따라오며 아주 살짝만 까딱
         }
         const wake = () => { still = 0; if (!raf && !off) { last = 0; raf = requestAnimationFrame(tick); } };
         function tick(t) {
             raf = 0; const dt = last ? Math.min(.034, (t - last) / 1000) : 1 / 60; last = t; if (away) { let cx = 0, cy = 0; P.forEach(p => { cx += p.x / N; cy += p.y / N; }); const k = 1 - Math.exp(-dt * 7), dx = (away[0] - cx) * k, dy = (away[1] - cy) * k; P.forEach(p => { p.x += dx; p.y += dy; }); if (Math.hypot(away[0] - cx, away[1] - cy) < 4) away = null; } acc += dt; let n = 0; while (acc >= H && n < 40) { step(); acc -= H; n++; } if (n >= 40) acc = 0;
             hot = sideNear(); hint += ((held >= 0 && B.st !== 'worn' && held !== B.pin ? 1 : 0) - hint) * .2; beat += dt; lift += ((held >= 0 ? 1 : 0) - lift) * .2;
             let v = 0; for (const p of P) v = Math.max(v, Math.hypot(p.vx, p.vy)); draw();
-            still = held < 0 && !away && v < 5 && Math.abs(topX - botX) < .3 && hint < .02 ? still + 1 : 0; if (still < 12) raf = requestAnimationFrame(tick); else { P.forEach(p => { p.vx = p.vy = 0; }); if (o.on) o.on('rest', B.st); }
+            still = held < 0 && !away && v < 5 && Math.abs(rv) < .03 && Math.abs(topX - botX) < .3 && hint < .02 ? still + 1 : 0; if (still < 12) raf = requestAnimationFrame(tick); else { P.forEach(p => { p.vx = p.vy = 0; }); if (o.on) o.on('rest', B.st); }
         }
         /* 걸 수 있는 면 : 밴드가 책에 닿았을 때 손에서 가장 가까운 면 (화면 자리로 재요) → 위 · 아래 = 세로로 · 왼쪽 · 오른쪽 = 가로로 둘러요 */
         const SIDES = [[0, 0], [0, HALF], [1, HALF], [1, 0]];                     // 위 · 아래 · 왼쪽 · 오른쪽 = [가로인지, 걸리는 끝 번호]
