@@ -2001,7 +2001,7 @@
             const t = dkType(); if (!t) return null;
             const o = Object.assign({}, dkMap());
             if (o[t.id] || !make) return o[t.id] || null;
-            o[t.id] = dkNewId(t);                                               // 기기마다 같은 id (권 번호 그대로 + 기능번호 + 상품번호 · js/drive.js)
+            o[t.id] = dkNewId(t);                                               // 기기마다 같은 id (권 번호 그대로 + 다이어리 번호 + 상품번호 · js/drive.js)
             prefSet(DK_KEY, DK_LOCAL, o);
             return o[t.id];
         }
