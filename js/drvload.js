@@ -56,7 +56,7 @@
                 if (has) { const files = await driveList(`'${has}' in parents and mimeType!='${FOLDER_MIME}' and trashed=false`, 'id,name,modifiedTime,size'); return dkIdxOf(has, kind, files, id); }
                 if (!create) return null;
                 const dir = await getFolder(dkBookDir(id), true);
-                const saved = await driveUpsert(dir, DK_INFO, null, JSON.stringify(info));
+                const saved = await driveUpsert(dir, DK_INFO, null, dyTag(id, JSON.stringify(info)));
                 return dkIdxOf(dir, kind, [{ id: saved.id, name: DK_INFO, modifiedTime: saved.modifiedTime }], id);
             })();
             drive.bookBusy.set(id, p);
@@ -153,8 +153,8 @@
             drive.newbie = !drive.rootId; diag('start', { mode: drive.local ? 'folder' : 'google', newbie: drive.newbie ? 1 : 0 });   // 🆕 말랑달콤 폴더가 아직 없어요 = 처음 온 다꾸러 (되살리려고 폴더를 뒤지지 않아요 · 요청 줄이기 · 도련 11-05)
             if (typeof collWhoami === 'function') await collWhoami();        // 🔐 계정을 먼저 알아야 배치.json 을 열 수 있어요 (js/coll.js)
             if (drive.newbie && LG.ok && LG.d.root) await freshStart();      // 🆕 말랑달콤 폴더가 없는데 장부엔 예전 폴더가 있어요 = 폴더를 지우고 다시 왔어요 → 이 계정의 옛 기억을 버려요 (첫 접속자처럼 · 1366 · 처음 온 다꾸러는 장부가 없어서 그대로)
-            drive.deskLocked = false;
-            const [desks, backs] = await Promise.all([fetchDeskFiles(), drive.newbie ? Promise.resolve(DESK_START2.map(() => null)) : Promise.all(DESK_START2.map(w => fetchKeyFile(w).catch(e => { if (e && e.type === 'corrupt') { drive.deskLocked = true; return null; } throw e; })))]);   // ✏️ 백 문구 목록도 같이 (동시에)                            // 🪑 설정 폴더의 책상 · 목록 파일 (요청 한 번으로 찾고 동시에 읽어요)   // 🔐 못 여는 배치.json (다른 계정 것 · 깨짐) : 일기는 그대로 열고 · 내 백업이 열리면 되살려 새로 쓰고 (js/deskgift.js giftEnsure) · 아니면 절대 덮어쓰지 않아요
+            drive.deskLocked = false; drive.dyBad = false;
+            const [desks, backs] = await Promise.all([fetchDeskFiles(), drive.newbie ? Promise.resolve(DESK_START2.map(() => null)) : Promise.all(DESK_START2.map(w => fetchKeyFile(w).catch(e => { if (e && e.type === 'corrupt') { if (w === 'dyown') drive.dyBad = true; else drive.deskLocked = true; return null; } throw e; })))]);   // ✏️ 백 문구 목록도 같이 (동시에)                            // 🪑 설정 폴더의 책상 · 목록 파일 (요청 한 번으로 찾고 동시에 읽어요)   // 🔐 못 여는 배치.json (다른 계정 것 · 깨짐) : 일기는 그대로 열고 · 내 백업이 열리면 되살려 새로 쓰고 (js/deskgift.js giftEnsure) · 아니면 절대 덮어쓰지 않아요
             clearTimeout(uploadTimer);
             drive.gen++;
             store.clear();

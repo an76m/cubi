@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyown.js
    📚 가진 다이어리 · 🧩 바인더 재료 목록
-   쓰는 부품 : drive · pref · mine · deskvol · deskbook · drvchunk
+   쓰는 부품 : drive · pref · deskbook · deskvol · drvchunk · dyrescue · mine
    - 📚 다이어리 / 목록.json 'diary_own' = 쓸 수 있는 권 하나에 한 줄 · 줄마다 from (어디서 받았는지 DYO_FROM)
        · 📓 노트 { id: 'my…', t: 'note', … 설계도 } (js/dymaker.js dmkClean) · 다 만들어진 상품이라 받으면 바로 여기에
        · 🗂️ 바인더 { id: 'my…', t: 'binder', cv · cvf (커버 · 커버 from) · rf [끼운 내지 · 내지마다 from] … } · 커버와 내지를 🧩 조립하면 여기에 한 줄 (쓴 재료는 재료 목록에서 빠져요)
@@ -18,8 +18,8 @@
         function dyoAll() { const v = prefGet(DYO_KEY, DYO_LOCAL); return Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && x.id && DYO_T.includes(x.t)) : []; }
         function dyoSet(L, mem) { const v = (L || []).filter(Boolean); if (mem && dyoOnline()) store.putLoaded(DYO_KEY, JSON.stringify(v)); else prefSet(DYO_KEY, DYO_LOCAL, v); if (window.mineSoon) mineSoon(); }   // 📦 받은 다이어리 = 실물로 (js/mine.js)   // mem = 메모리에만
         const dyoGet = id => dyoAll().find(x => x.id === id) || null;
-        function dyoPut(line, mem) { const L = dyoAll(), i = L.findIndex(x => x.id === line.id); if (i >= 0) L[i] = line; else L.push(line); dyoSet(L, mem); if (i < 0) setTimeout(() => { if (window.dkvNew) dkvNew(line.id); }, 0); }   // 🆕 새 권 = 책상 줄 빈자리에 (봉투에 담는 것은 그 뒤라 그대로 · js/desk.js · 1356)
-        function dyoDel(id) { const L = dyoAll(); if (L.some(x => x.id === id)) dyoSet(L.filter(x => x.id !== id)); }
+        function dyoPut(line, mem) { const L = dyoAll(), i = L.findIndex(x => x.id === line.id); if (i >= 0) L[i] = line; else L.push(line); dyoSet(L, mem); if (i >= 0 && !mem) dyTagTouch(line.id); if (i < 0) setTimeout(() => { if (window.dkvNew) dkvNew(line.id); }, 0); }   // 🆕 새 권 = 책상 줄 빈자리에 (봉투에 담는 것은 그 뒤라 그대로 · js/desk.js · 1356)
+        function dyoDel(id) { const L = dyoAll(); if (L.some(x => x.id === id)) { dyoSet(L.filter(x => x.id !== id)); dyTagTouch(id, true); } }
         const DYO_FROM = ['basic', 'gift', 'mine', 'share', 'paid'];                 // 🏷️ 상품 분류 다섯 (도련 11-09 · 무료 · 선물 · 본인 · 공유 · 유료) · 처음받기 = basic + start: 1
         const dyoFrom = (v, def) => DYO_FROM.includes(v) ? v : def;
 

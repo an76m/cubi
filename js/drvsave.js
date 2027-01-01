@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvsave.js
    ⬆ 드라이브에 올리기 : 설정 · 펼침면 · 다시 올리기 · 지문 확인
-   쓰는 부품 : drvkey · drive · drvfile · drvname · drvsync · drvload · pend */
+   쓰는 부품 : drvkey · drive · drvfile · drvname · app · drvload · drvsync */
 
         /* ---------- 쓰기 : 하루 1파일 덮어쓰기 ---------- */
         /* 화면이 꺼지는 중에도 요청이 끝까지 전송되도록 keepalive 사용 (본문이 64KB 이하일 때만 가능) */
@@ -31,6 +31,7 @@
         function md5Bad(name) { diag('md5', { name }); const er = new Error('upload checksum'); er.code = 'md5'; return er; }
         /* fileId가 있으면 그 파일을 덮어쓰고, 없으면 folderId 안에 새로 만듭니다 */
         async function driveUpsert(folderId, name, fileId, body, raw) {
+            if (!fileId && !fnOk(name)) throw new Error('파일 이름 규칙에 없어요 : ' + name);   // 🏷 js/drvname.js · 여러 개인 것 = fnNew 로 · 하나뿐인 것 = FN_ONE 에 더해요
             if (!raw) body = await bodySeal(name, body);                             // 🔐 json 은 잠가서 (도련 11-11 · raw = 받은 글 그대로)
             if (fileId) {
                 let j = null;
@@ -139,7 +140,7 @@
         /* 설정 · 목록 파일 올리기 (📱 한 기기 기준 · 도련 11-17 : 올리기 전에 드라이브를 묻거나 합치지 않아요 · 다른 기기 것은 돌아올 때 checkRemote) */
         async function writeKeyFile(which, mine) {
             const F = KEY_FILES[which];
-            if (isDeskFile(which) && drive.deskLocked && !F.lazy) return;      // 🔐 못 연 책상배치 파일이 있으면 덮어쓰지 않아요
+            if ((isDeskFile(which) && drive.deskLocked && !F.lazy) || (which === 'dyown' && drive.dyBad)) return;      // 🔐 못 연 책상배치 파일이 있으면 덮어쓰지 않아요
             if (F.lazy) { await keyFileLoad(which, mine); if (drive.lazyBad.has(which)) return; }   // 💤 아직 안 읽은 목록은 먼저 읽고 (고친 키는 그대로) · 못 연 목록은 덮어쓰지 않아요 (도련 11-07)
             return writeChunked(which, mine);                                     // 📚 나눠 담기 (모든 설정 · 목록 파일 · 도련 11-21)
         }
@@ -169,6 +170,7 @@
             const st = isStateKey(key), id = st ? STATE_KEY_RE.exec(key)[1] : BOOK_KEY_RE.exec(key)[1];
             let val = store.getItem(key);
             if (val === null) return;
+            if (!st) val = dyTag(id, val);                                          // 🏷 목록 한 줄도 같이 (js/dyrescue.js)
             const idx = await idxOfKey(key, true), nm = fileOfKey(key);
             const f = idx.files.get(nm), cur = f && f.id ? f : null;                // 📱 한 기기 기준 = 아는 파일에 바로 (합치지 않아요 · 도련 11-17)
             let saved;

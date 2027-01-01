@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/puppet.js
    🎭 인형극 만들기 창 : 목록 · 장면 · 대사 · 장면 사진
-   쓰는 부품 : puppet-data · puppet-play · app · keeptry · doll-body · settings · doll-store */
+   쓰는 부품 : puppet-data · puppet-play · app · keeptry · doll-body · doll-store · itemshare */
 
         /* =====================================================================
            화면
@@ -297,7 +297,7 @@
             if (PS.show.pics.filter(Boolean).length >= PS_MAX_PICS) { showMsg(`내 사진 배경은 ${PS_MAX_PICS}장까지 넣을 수 있어요.`); return; }
             const url = URL.createObjectURL(f);
             try {
-                const im = await loadImg(url);
+                const im = await loadImgP(url);
                 const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
                 const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
                 c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
@@ -336,13 +336,13 @@
         async function psScenePng(show, sc, lineIdx) {
             const W = 1600, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
             const x = c.getContext('2d'), s = show.scenes[sc];
-            const bg = await loadImg(psBgOf(show, s.bg));
+            const bg = await loadImgP(psBgOf(show, s.bg));
             const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
             x.drawImage(bg, (W - bg.naturalWidth * k) / 2, (H - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k);
             const order = s.actors.map((a, i) => i).sort((p, q) => s.actors[p].y - s.actors[q].y);
             for (const i of order) {
                 const a = s.actors[i], cast = show.cast[a.c]; if (!cast) continue;
-                const im = await loadImg(dollDataUrl(cast.doll, { bg: false, crop: true, pfx: 'pp' + i }));
+                const im = await loadImgP(dollDataUrl(cast.doll, { bg: false, crop: true, pfx: 'pp' + i }));
                 const h = H * .55 * a.s, w = h * im.naturalWidth / im.naturalHeight, cx = W * a.x / 100, by = H * a.y / 100;
                 x.save(); x.translate(cx, 0); if (a.f) x.scale(-1, 1); x.drawImage(im, -w / 2, by - h, w, h); x.restore();
             }

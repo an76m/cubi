@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/char-parts.js
    🧩 조각 캐릭터 : 부위마다 나눈 그림을 움직이기
-   쓰는 부품 : char-move · glrun · doll-body */
+   쓰는 부품 : char-move · doll-body · glrun */
 
         /* =====================================================================
            🧩 조각으로 입체 움직이기 (Live2D 처럼)
@@ -249,7 +249,7 @@
         /* 📔 일기 안의 조각 캐릭터 */
         async function cpDress(el, img, cm) {
             let ims;
-            try { ims = await Promise.all(cm.P.map(q => loadImg(q.s))); } catch (e) { return; }
+            try { ims = await Promise.all(cm.P.map(q => loadImgP(q.s))); } catch (e) { return; }
             const go = () => {
                 if (!img.naturalWidth || el.querySelector('canvas.gl-live')) return;
                 const pl = cpNew(cm.W, cm.H, cm);

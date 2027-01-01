@@ -72,6 +72,7 @@
         const FN_ONE = /^(?:[가-힣_]*목록\d+(?:_썸네일)?|스티커첩\d+|설정\d*|기록\d+|책상설정\d+|배치\d+|내정보\d+|실물|실물그림|검색|상태|다이어리|표지|펼침면\d+|커버_my[0-9a-z]+)$/;
         const FN_FREE = /^(?:장부|_열림|_처음선물)\.json$/;
         const fnBare = n => /\.json$/.test(n) && !FN_FREE.test(n) && !fnParse(n);   // 아직 시각 · 무작위가 없는 파일 이름
+        const fnOk = n => { const b = String(n || '').replace(/\.json$/, ''); return !!fnParse(n) || FN_ONE.test(b) || FN_FREE.test(n); };   // 규칙에 있는 이름만 새로 만들어요 (js/drvsave.js driveUpsert)
         const dnOut = n => { n = String(n == null ? '' : n); return dnEnc(fnBare(n) ? n.slice(0, -5) + '-' + fnTail() + '.json' : n); };
         const dnIn = o => { const full = dnDec(o.name), p = /\.json$/.test(full) ? fnParse(full) : null; if (p && FN_ONE.test(p.info)) { o.nmf = full; o.name = p.info + '.json'; } else o.name = full; };
         const dnQ = q => String(q || '').replace(/name( contains |=)'((?:\\.|[^'\\])*)'/g, (m, op, v) => { v = v.replace(/\\(.)/g, '$1'); return op === '=' && fnBare(v) ? `name contains '${qName(dnEnc(v.slice(0, -5)))}'` : `name${op}'${qName(dnEnc(v))}'`; });   // 검색 글 안의 이름 · 하나뿐인 파일 = 앞부분으로 찾아요 (받은 뒤 이름이 똑같은 것만 · findFile)

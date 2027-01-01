@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/propmaker.js
    🪑 소품 앱 (도련 12-28 · 시안 120 → 같은 날 '너무 허술해 · 도안앱 곡선 · 모양 · 색 · 레이어를 옮기고 재질 · 실 끈을 다 넣어줘') : 컴퓨터의 소품 앱 = 그려서 진짜 책상 소품으로
-   쓰는 부품 : draft · print3d · tempsave · owndesign · coll · app · deskget
+   쓰는 부품 : draft · print3d · app · coll · deskget · owndesign · shapekit
    - 💠 모양 : ✒️ 곡선 도구 (고르기 · 점 다듬기 · 점 찍기 · 곡선 · 선 · 칠하기 · 도안앱 T_VC · PM 과 같은 이름) · 모양 부품 = 도안앱 모양 엔진 그대로 (js/shapekit.js · 블록 = p.steps) · 도트 · 색 = 도안앱 색 칸 (내 색은 같은 곳 malang_pp_mycols)
    - 🖌️ 칠하기 : 재질 하나로 (MM · SVG 무늬 + 모양 엔진 무늬 + 셰이더 결) · 부품을 고르고 재질을 누르면 통째로 · 붓은 그 자리만 (한 부품에 재질 여러 가지)
    - 🧵 실 · 끈 : LINE 28가지 · 곡선 도구로 긋거나 모양 따라 두르기
@@ -118,7 +118,7 @@ function part(p,v){const w=Math.round(v[2]*S),h=Math.round(v[3]*S),n=w*h,m=cv(w,
  const sg=p.f==='sink'?-.8:1,X=new Float32Array(nn),Y=new Float32Array(nn);for(let y=1;y<hh-1;y++)for(let x=1;x<ww-1;x++){const i=y*ww+x;if(!d[i])continue;const s=2*Math.sqrt(Q[i]+.8),g=(a,b)=>d[a]&&d[b]?(Q[a]-Q[b])/2:d[a]?Q[a]-Q[i]:Q[i]-Q[b],gx=-g(i+1,i-1)/s*sg,gy=-g(i+ww,i-ww)/s*sg,l=Math.sqrt(1+gx*gx+gy*gy);X[i]=gx/l;Y[i]=gy/l}
  for(let k=0;k<3;k++){const a=X.slice(),b=Y.slice();for(let y=1;y<hh-1;y++)for(let x=1;x<ww-1;x++){const i=y*ww+x;if(d[i]>.9)continue;let s=0,u=0,v=0;for(const j of[-1,1,-ww,ww])if(a[i+j]||b[i+j]){u+=a[i+j];v+=b[i+j];s++}if(s){X[i]=u/s;Y[i]=v/s}}}
  const br=p.f==='tube'&&p.lw<12?2:4;blur(X,ww,hh,br);blur(Y,ww,hh,br);const NN=new Float32Array(nn*2);for(let i=0;i<nn;i++){NN[i*2]=X[i];NN[i*2+1]=Y[i]}
- const ink=cv(ww,hh),k=ink.getContext('2d');k.fillStyle=p.c;k.fillRect(0,0,ww,hh);k.setTransform(S,0,0,S,-v[0]*S-x0+2,-v[1]*S-y0+2);for(const o of p.ink||[]){k.fillStyle=k.strokeStyle=o.grad?(()=>{const g=k.createLinearGradient(0,o.grad[2],0,o.grad[3]);g.addColorStop(0,o.grad[0]);g.addColorStop(1,o.grad[1]);return g})():o.c;k.lineCap=k.lineJoin='round';if(o.svg){k.drawImage(IM[o.svg],o.x,o.y,o.W,o.H)}else if(o.t){k.font=o.font;k.textAlign='center';k.textBaseline='middle';k.fillText(o.t,o.x,o.y)}else if(o.w){k.lineWidth=o.w;k.setLineDash(o.dash||[]);k.stroke(new Path2D(o.d));k.setLineDash([])}else k.fill(new Path2D(o.d))}
+ const ink=cv(ww,hh),k=ink.getContext('2d');k.fillStyle=p.c;k.fillRect(0,0,ww,hh);k.setTransform(S,0,0,S,-v[0]*S-x0+2,-v[1]*S-y0+2);for(const o of p.ink||[]){k.fillStyle=k.strokeStyle=o.grad?(()=>{const g=k.createLinearGradient(0,o.grad[2],0,o.grad[3]);g.addColorStop(0,o.grad[0]);g.addColorStop(1,o.grad[1]);return g})():o.c;k.lineCap=k.lineJoin='round';if(o.t){k.font=o.font;k.textAlign='center';k.textBaseline='middle';k.fillText(o.t,o.x,o.y)}else if(o.w){k.lineWidth=o.w;k.setLineDash(o.dash||[]);k.stroke(new Path2D(o.d));k.setLineDash([])}else k.fill(new Path2D(o.d))}
  return{x:x0-2,y:y0-2,w:ww,h:hh,m:mm,d,N:NN,ink}}
 function light(p,s,m){if(gc.width<s.w||gc.height<s.h){gc.width=Math.max(gc.width,s.w);gc.height=Math.max(gc.height,s.h)}gl.viewport(0,gc.height-s.h,s.w,s.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG16F,s.w,s.h,0,gl.RG,gl.FLOAT,s.N);gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,s.w,s.h,0,gl.RED,gl.FLOAT,s.d);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.m);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.ink);

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/char-room.js
    🖥 캐릭터 만들기 창 : 그림 열기 · 칠하기 · 조각 편집 · 내보내기
-   쓰는 부품 : char-parts · char-move · app · doll-panel · settings · pagesave · glrun */
+   쓰는 부품 : char-parts · char-move · app · doll-panel · pagesave · settings · dyview */
 
         /* =====================================================================
            🪄 캐릭터 움직이기 창
@@ -148,7 +148,7 @@
             if (!/^image\//.test(file.type)) { showMsg('이미지 파일(PNG · JPG)을 골라 주세요.'); return; }
             let im;
             const url = URL.createObjectURL(file);
-            try { im = await loadImg(url); } catch (e) { URL.revokeObjectURL(url); showMsg('⚠ 그림을 열지 못했어요.<br>다른 파일로 해 주세요.'); return; }
+            try { im = await loadImgP(url); } catch (e) { URL.revokeObjectURL(url); showMsg('⚠ 그림을 열지 못했어요.<br>다른 파일로 해 주세요.'); return; }
             URL.revokeObjectURL(url);
             const nw = im.naturalWidth || 512, nh = im.naturalHeight || 512;
             const k = Math.min(1, CMV_MAX / Math.max(nw, nh));
@@ -246,7 +246,7 @@
             const srcs = [];
             for (const f of imgs.slice(0, CP_MAX)) {
                 const url = URL.createObjectURL(f);
-                try { srcs.push({ im: await loadImg(url), name: f.name }); } catch (e) {}
+                try { srcs.push({ im: await loadImgP(url), name: f.name }); } catch (e) {}
                 URL.revokeObjectURL(url);
             }
             if (!srcs.length) { showMsg('⚠ 그림을 열지 못했어요.<br>다른 파일로 해 주세요.'); return; }

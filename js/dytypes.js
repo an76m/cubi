@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dytypes.js
    📐 다이어리 종류와 지금 권 : 어떤 다이어리가 있는지(상품 표 DY_TYPES 커버 · 노트 / DY_REFILLS 내지 / DY_FILES 표지 그림 / DY_LOOK 책상 위 책 모양) · 지금 어느 권인지(dyNow) · 종이가 몇 mm 인지
-   쓰는 부품 : prod · app · dymaker · maker · pref · dyview
+   쓰는 부품 : prod · app · dymaker · dyview · maker · pref
    ⚠ 브랜드 이름은 절대 쓰지 않아요 · 새 디자인 = 상품 하나 (코드는 그대로) */
 
         const DY_KEY = 'diary_type', DY_LOCAL = 'malang_diary_type';            // 고른 권 (설정.json · 게스트는 이 기기)
@@ -56,7 +56,7 @@
         const DY_TAB = ['다이어리', '노트', '바인더'];                         // 고르기 창 위 카테고리 = k (도련 · 10-18 : 실물 모양으로 · 저장 폴더는 나누지 않아요 · 다이어리.json kind)
         /* 📕 그 권 폴더 / 다이어리.json 내용 : 권 id · 디자인 · 규격 · 쪽수 · days { 3: '2026-10-18' } = 쪽마다 처음 꾸민 날 (달력이 쪽 파일을 다 안 열고 이것만 읽어요) */
         function dkInfo(o) {                                                    // 다이어리.json 내용
-            return { id: o.id || 'dk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), design: o.design || '', spec: o.spec || '', kind: o.kind || '노트', pages: o.pages || 0, days: o.days && typeof o.days === 'object' ? o.days : {} };
+            return { id: o.id || 'dk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), design: o.design || '', spec: o.spec || '', kind: o.kind || '노트', pages: o.pages || 0, days: o.days && typeof o.days === 'object' ? o.days : {}, ...(o.own ? { own: o.own } : {}), ...(o.gone ? { gone: 1 } : {}) };   // own · gone = 🏷 이름표 (js/dyrescue.js)
         }
         const DY_H = 700;                                                      // 페이지 높이 기준 (규격 mm 를 모르는 다이어리만 · 예전 기준)
         /* 📏 실제 크기 비율 (도련 11-16 · 시험 : CSS 기준) : 1mm = 96 ÷ 25.4 ≈ 3.78px · 다이어리 한 쪽 = 규격 mm × 이 값 (A7 은 작게 · A5 는 크게 · 실제와 같은 비율)
