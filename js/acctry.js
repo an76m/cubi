@@ -1,16 +1,16 @@
 /* 말랑달콤 다이어리 - js/acctry.js
    🏪 악세사리 적용해보기 (도련 12-31 '뭔지 사용해 보고 · 자세히 보고 살지 말지 판단하라고') = 샵에서 받기 전에 책 한 권에 직접 써 봐요
-   쓰는 부품 : dykey · dyshop · dyacc · dycase · deskitem · book · dyband
-   - 🔑 키링 = 깜박이는 동그라미 둘을 겹쳐 걸기 · 톡 = 달랑 · 📌 뱃지 · 🧵 와펜 = 천 바인더 원하는 자리에 · 🎗️ 밴드 = 노트에 늘려 채우기 · 풀기 (모두 밖으로 끌면 떨어져요)
+   쓰는 부품 : dykey · dyacc · dyshop · book · deskitem · dyband · dycase
+   - 🔑 키링 = 깜박이는 동그라미 둘을 겹쳐 걸기 · 톡 = 달랑 · 📌 뱃지 · 🧵 와펜 = 천 바인더 원하는 자리에 · 🎗️ 밴드 = 잡으면 책 네 면이 빛나요 · 닿은 면에 놓으면 맞은편으로 채워져요 · 풀기 (모두 밖으로 끌면 떨어져요)
    - 책 = 샵에 있는 것 중 하나 (js/book.js bookCoverHtml = 샵 카드와 같은 덮인 책) · 움직임 = 진짜와 같은 함수 (js/dykey.js krMake · js/dyband.js bandMake) · 크기 = 책과 악세사리 진짜 비율
    - 저장 없음 (shopTry) · 닫으면 사라져요 · 여는 곳 = js/shopget.js shZoom · 바탕 · ✕ · 안내 한 줄 = 문구 사용해보기와 같은 .gdt (css/gdtry.css) · 📱 폰도 돼요 */
 (function () {
     'use strict';
     const TIP = {
         keyring: ['🔑 키링을 잡고 끌어서 바인더에 걸어 보세요', '걸렸어요 · 톡 하면 달랑 · 멀리 당기면 빠져요'], pin: ['📌 뱃지를 끌어서 바인더에 달아 보세요', '원하는 자리로 옮겨 보세요 · 밖으로 끌면 떨어져요'],
-        patch: ['🧵 와펜을 끌어서 바인더에 달아 보세요', '원하는 자리로 옮겨 보세요 · 밖으로 끌면 떨어져요'], band: ['🎗️ 밴드를 끌어서 노트 위에 놓아 보세요']
+        patch: ['🧵 와펜을 끌어서 바인더에 달아 보세요', '원하는 자리로 옮겨 보세요 · 밖으로 끌면 떨어져요'], band: ['🎗️ 밴드를 잡아서 빛나는 면에 대고 놓아 보세요']
     };
-    const BAND = { hook: '걸렸어요 · 반대쪽을 잡고 쭉 늘려 보세요', back: '노트 반을 넘게 늘려 보세요', worn: '채워졌어요 · 끝을 잡고 노트 옆으로 쭉 당기면 풀려요', twang: '걸린 쪽이 노트 끝까지 끌려와야 풀려요', off: '풀렸어요 · 다시 채워 보세요' };
+    const BAND = { worn: '채워졌어요 · 끝을 잡고 책 밖으로 쭉 당기면 풀려요', twang: '걸린 쪽이 책 끝까지 끌려와야 풀려요', off: '풀렸어요 · 다시 채워 보세요' };
     let A = null;
     /* 책 = 받을 수 있는 A6 중 첫 번째 (밴드 = 노트 · 나머지 = 천 · 가죽 바인더) */
     function bookOf(k) {
@@ -98,8 +98,9 @@
         const me = A, K = A.c.bnd, im = u => !u ? Promise.resolve(null) : new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
         Promise.all([im(K.t), im(K.a)]).then(([t, a]) => {
             if (A !== me || !t || A.B) return; const z = A.bz = A.R.w / (A.spec.mm[0] * 244 / 105), d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'), R = A.R; cv.className = 'act-cv'; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); A.r.insertBefore(cv, A.r.querySelector('.gdt-tip'));
-            A.B = bandMake({ cv, k: z * d, note: [R.l / z, R.t / z, R.w / z, R.h / z], room: [innerWidth / z, innerHeight / z], w: K.w, col: K.col, tile: t, orn: a ? { im: a, w: K.o[2], h: K.o[3], cx: -K.o[0], cy: -K.o[1] } : null, on: n => { if (A !== me) return; if (BAND[n]) tip(BAND[n]); if (window.accSound) accSound(n); if ((n === 'worn' || n === 'off') && window.buzz) buzz(16); } });
-            const low = innerHeight - A.R.t - A.R.h < 260 * z && innerWidth <= innerHeight * .95; A.B.place(A.home[0] / z, low ? (innerHeight / z) - 150 : A.home[1] / z);
+            const low = innerHeight - A.R.t - A.R.h < 260 * z && innerWidth <= innerHeight * .95;
+            A.B = bandMake({ cv, k: z * d, note: [R.l / z, R.t / z, R.w / z, R.h / z], room: [innerWidth / z, innerHeight / z], home: [A.home[0] / z, low ? (innerHeight / z) - 150 : A.home[1] / z], w: K.w, col: K.col, tile: t, orn: a ? { im: a, w: K.o[2], h: K.o[3], cx: -K.o[0], cy: -K.o[1] } : null, on: n => { if (A !== me) return; if (BAND[n]) tip(BAND[n]); if (window.accSound) accSound(n); if ((n === 'worn' || n === 'off') && window.buzz) buzz(16); } });
+            A.B.place();
         });
     }
     let T0 = 0; addEventListener('resize', () => { if (!A) return; clearTimeout(T0); T0 = setTimeout(() => { if (A) draw(); }, 200); });

@@ -1,10 +1,10 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
    🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트 · 단추끈 없는 바인더에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
    쓰는 부품 : deskdrawer · deskitem · deskvol · deskgd · dykey · desk · deskfn
-   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 노트 위에 놓으면 가까운 끝에 걸림 → 반대쪽을 반 넘게 늘리면 채움 → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
-     채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 노트 옆으로 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
+   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸려서 맞은편으로 채워져요 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
+     채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 밴드 옆으로 책 밖까지 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
-   - 저장 = 배치.json 그 소품 자리 (js/deskown.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1) · 따로 파일 없음
+   - 저장 = 배치.json 그 소품 자리 (js/deskown.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1 · 🎗️ 밴드 = 세로면 kx 만 · 가로면 ky 만) · 따로 파일 없음
    - 상품 = 🎗️ 띠.webp (늘어나는 무늬) · 장식.webp · 속성 밴드 { 폭, 색 ('' = 비치는 띠), 장식: [왼, 위, 폭, 높이] } (자 = A6 표지 폭 105mm 가 244) · 📌 🧵 속성 달기 { 폭, 높이 } mm · 표지 위 그림 = 목록.webp */
 (function () {
     'use strict';
@@ -25,7 +25,8 @@
     function bandArt(o, id) {
         const K = dkCat(o.id).bnd, [mw, mh] = mmOf(id), W = mw * U, H = mh * U, h = H + OVER * 2, el = document.createElement('i'); if (!K) return null;
         el.className = 'bd-w'; el.dataset.u = o.u; el.style.cssText = `left:${((isFinite(o.kx) ? o.kx : .74) * 100).toFixed(2)}%;width:${(K.w / W * 100).toFixed(2)}%;top:${(-OVER / H * 100).toFixed(2)}%;height:${(h / H * 100).toFixed(2)}%`;
-        const [ox, oy, ow, oh] = K.o; el.innerHTML = `<i style="background-image:url(&quot;${htmlEsc(K.t)}&quot;)"></i>` + (K.a ? `<img src="${htmlEsc(K.a)}" alt="" draggable="false" style="left:${((ox + K.w / 2) / K.w * 100).toFixed(1)}%;width:${(ow / K.w * 100).toFixed(1)}%;top:${((h / 2 + oy) / h * 100).toFixed(2)}%;height:${(oh / h * 100).toFixed(2)}%">` : '');
+        const hz = isFinite(o.ky), L = W + OVER * 2; if (hz) { el.classList.add('hz'); el.style.cssText = `top:${(o.ky * 100).toFixed(2)}%;height:${(K.w / H * 100).toFixed(2)}%;left:${(-OVER / W * 100).toFixed(2)}%;width:${(L / W * 100).toFixed(2)}%`; }   // 가로 = ky
+        const [ox, oy, ow, oh] = K.o, [bw, bh] = hz ? [L, K.w] : [K.w, h], p1 = v => (v * 100).toFixed(2) + '%'; el.innerHTML = `<i style="${hz ? `width:${p1(K.w / L)};height:${p1(L / K.w)};` : ''}background-image:url(&quot;${htmlEsc(K.t)}&quot;)"></i>` + (K.a ? `<img src="${htmlEsc(K.a)}" alt="" draggable="false" style="left:${p1((ox + bw / 2) / bw)};width:${p1(ow / bw)};top:${p1((bh / 2 + oy) / bh)};height:${p1(oh / bh)}">` : '');
         return el;
     }
     function pinArt(o, id) {
@@ -113,22 +114,23 @@
         const L = DK.items.filter(o => o.at === 'desk' && !o.kr && kindOf(o.id) === 'band' && dkCat(o.id).bnd), l = L.find(o => o.u === S.last); if (l || !UI.desk()) return l || null;
         const v = dkvPos(id), d = o => { const c = dkCat(o.id); return Math.hypot(o.x + c.w / 2 - (v.x || 0), o.y + c.h / 2 - (v.y || 0)); }; return L.sort((a, b) => d(a) - d(b))[0] || null;
     }
-    function geo(id) { const r = cover().getBoundingClientRect(), z = r.width / (mmOf(id)[0] * U), d = Math.min(2, devicePixelRatio || 1); return { z, d, k: z * d, note: [r.left / z, r.top / z, r.width / z, r.height / z], room: [innerWidth / z, innerHeight / z] }; }
+    function geo(id) { const r = cover().getBoundingClientRect(), z = r.width / (mmOf(id)[0] * U), d = Math.min(2, devicePixelRatio || 1); const n = [r.left / z, r.top / z, r.width / z, r.height / z], R = innerWidth / z, g = R - n[0] - n[2], x = g > 90 ? n[0] + n[2] + Math.min(g - 75, Math.max(75, g / 2)) : n[0] > 90 ? n[0] / 2 : R - 75; return { z, d, k: z * d, note: n, room: [R, innerHeight / z], home: [x, n[1] + n[3] * .62] }; }
     async function start(o, id, how) {                                             // how(B, G) = 처음 모습
         const K = dkCat(o.id).bnd, w = ++S.wait, [t, a] = await Promise.all([im(K.t), im(K.a)]); if (w !== S.wait || !t || !upNow() || cur() !== id) return null; stop();
         const G = geo(id); if (!(G.z > 0)) return null; const cv = S.cv = document.createElement('canvas'); cv.className = 'bd-cv'; cv.width = Math.round(innerWidth * G.d); cv.height = Math.round(innerHeight * G.d); document.body.appendChild(cv);
         S.u = o.u; S.id = id; S.used = false; S.o = Object.assign({ cv, w: K.w, col: K.col, tile: t, orn: a ? { im: a, w: K.o[2], h: K.o[3], cx: -K.o[0], cy: -K.o[1] } : null, on: ev => happen(ev) }, G); S.B = bandMake(S.o); how(S.B, G); return S.B;
     }
     function stop() { S.wait++; if (S.B) S.B.stop(); if (S.cv) S.cv.remove(); S.B = S.cv = S.o = null; S.u = S.id = ''; S.ptr = null; }
+    const sit = o => { delete o.kx; delete o.ky; Object.assign(o, S.B.at()); };      // 두른 자리 (세로 kx · 가로 ky)
     function happen(k) {
         const o = itemOf(S.u), id = S.id; if (!o || !S.B) return;
-        if (k === 'worn') { o.at = 'desk'; o.kr = id; o.kx = +((S.B.x() - S.o.note[0]) / S.o.note[2]).toFixed(3); delete o.lz; S.used = true; dkSave(); saw(); }
+        if (k === 'worn') { o.at = 'desk'; o.kr = id; sit(o); delete o.lz; S.used = true; dkSave(); saw(); }
         else if (k === 'off') { beside(o, id); S.last = o.u; S.used = true; dkSave(); saw(); }
-        else if (k === 'rest' && S.B.st === 'worn') { o.kx = +((S.B.x() - S.o.note[0]) / S.o.note[2]).toFixed(3); dkSave(); stop(); saw(); accCover(); return; }   // 가만히 = 그림 한 장으로
+        else if (k === 'rest' && S.B.st === 'worn') { sit(o); dkSave(); stop(); saw(); accCover(); return; }   // 가만히 = 그림 한 장으로
         sound(k); if ((k === 'worn' || k === 'off' || k === 'hook') && window.buzz) buzz(k === 'hook' ? 8 : 16);
     }
     function sound(k) {                                                            // 고무줄 소리
-        const f = { worn: [210, 90, .2, .16], off: [260, 110, .18, .2], hook: [320, 220, .06, .06], back: [240, 120, .12, .14], twang: [200, 150, .14, .25] }[k], C = f && typeof sndFx === 'function' && sndFx(); if (!C) return;
+        const f = { worn: [210, 90, .2, .16], off: [260, 110, .18, .2], hook: [320, 220, .06, .06], twang: [200, 150, .14, .25] }[k], C = f && typeof sndFx === 'function' && sndFx(); if (!C) return;
         try { const t = C.currentTime, a = C.createOscillator(), g = C.createGain(); a.type = 'triangle'; a.frequency.setValueAtTime(f[0], t); a.frequency.exponentialRampToValueAtTime(f[1], t + f[3]); g.gain.setValueAtTime(f[2], t); g.gain.exponentialRampToValueAtTime(.001, t + f[3]); a.connect(g).connect(C.destination); a.start(); a.stop(t + f[3]); } catch (e) {}
     }
     window.accSound = sound;
@@ -136,7 +138,7 @@
     function hold(ev) { S.ptr = ev.pointerId; follow(ev, e => { if (S.B) S.B.move(...pt(e)); }, () => { S.ptr = null; document.documentElement.classList.remove('bd-hold'); if (S.B) { S.B.up(); sync(); } }); document.documentElement.classList.add('bd-hold'); }
     function wornDown(ev, o, id) {                                                 // 채운 밴드를 잡으면 = 그 순간부터 고무줄
         if (ev.button > 0 || S.B) return; ev.preventDefault(); ev.stopPropagation(); let last = ev, up = false; const w = e => { if (e.pointerId === ev.pointerId) { last = e; if (e.type !== 'pointermove') up = true; } }; ['pointermove', 'pointerup', 'pointercancel'].forEach(t => addEventListener(t, w, true));
-        start(o, id, (B, G) => B.wear(G.note[0] + G.note[2] * (isFinite(o.kx) ? o.kx : .74))).then(B => { ['pointermove', 'pointerup', 'pointercancel'].forEach(t => removeEventListener(t, w, true)); if (!B) return; accCover(); if (!B.down(...pt(ev))) return; if (up) { B.up(); return; } hold(ev); B.move(...pt(last)); });
+        start(o, id, (B, G) => isFinite(o.ky) ? B.wear(0, G.note[1] + G.note[3] * o.ky) : B.wear(G.note[0] + G.note[2] * (isFinite(o.kx) ? o.kx : .74))).then(B => { ['pointermove', 'pointerup', 'pointercancel'].forEach(t => removeEventListener(t, w, true)); if (!B) return; accCover(); if (!B.down(...pt(ev))) return; if (up) { B.up(); return; } hold(ev); B.move(...pt(last)); });
     }
     addEventListener('pointerdown', ev => {                                        // 옆에 놓인 밴드 잡기 (캔버스는 눌리지 않아서 여기서 재요)
         if (!S.B || S.ptr !== null || ev.button > 0 || !shutNow() || !upNow() || (ev.target.closest && ev.target.closest('button, input, textarea, .modal, .toolbar, .pn-w'))) return;
@@ -149,11 +151,11 @@
         if (S.B) { S.cv.classList.toggle('under', !shut); return; }                  // 펼친 동안 = 책 밑에 놓여 있어요 (안 눌려요)
         if (bandOf(id)) { if (!q('cvAcc')) accCover(); return; }
         const o = near(id); if (!o || !cover().getBoundingClientRect().width) return;
-        start(o, id, (B, G) => { const n = G.note, r = G.room[0] - n[0] - n[2], x = r > 90 ? n[0] + n[2] + Math.min(r - 75, Math.max(75, r / 2)) : n[0] > 90 ? n[0] / 2 : G.room[0] - 75; B.place(x, n[1] + n[3] * .62); }).then(B => { if (B && S.cv) S.cv.classList.toggle('under', !shutNow()); });
+        start(o, id, B => B.place()).then(B => { if (B && S.cv) S.cv.classList.toggle('under', !shutNow()); });
     }
     window.accSync = sync;
     window.accOut = () => {                                                        // 📔 → 🪑 내려앉을 때
-        if (!S.B) return; const o = itemOf(S.u), id = S.id, worn = S.B.st === 'worn', cv = S.cv; if (o && worn) { o.kx = +clampN((S.B.x() - S.o.note[0]) / S.o.note[2], .08, .92).toFixed(3); dkSave(); } if (o && !worn && S.used) { beside(o, id); dkSave(); }
+        if (!S.B) return; const o = itemOf(S.u), id = S.id, worn = S.B.st === 'worn', cv = S.cv; if (o && worn) { sit(o); dkSave(); } if (o && !worn && S.used) { beside(o, id); dkSave(); }
         if (worn) { stop(); saw(); accCover(); return; }
         S.B.stop = () => {}; S.cv = null; stop(); saw(); cv.style.opacity = 0; setTimeout(() => cv.remove(), 260);
     };
@@ -161,7 +163,7 @@
     /* 🔒 밴드를 두른 노트 = 풀어야 펼쳐져요 (js/page.js grab · 단추 끈과 같은 자리) */
     const wrapped = () => !!bandOf(cur()) && bandFit(cur()) || !!(S.B && S.B.st === 'hook'), lock0 = window.dyStrapLocked, nudge0 = window.dyStrapNudge; let told = 0;
     window.dyStrapLocked = () => wrapped() || !!(lock0 && lock0());
-    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 다이어리 옆으로 쭉 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
+    window.dyStrapNudge = e => { if (!wrapped()) { if (nudge0) nudge0(e); return; } if (window.strapNudgeFx) strapNudgeFx(cover(), null); if (told++ < 3) { const r = cover().getBoundingClientRect(); say('🎗️ 밴드 끝을 잡고 책 밖으로 쭉 당겨서 먼저 풀어요', r.left + r.width / 2, r.top + 40); } };
 
     /* ---------- 🗄️ 서랍 : 종류마다 하나 (js/deskapp.js 앱 서랍과 같은 길) · 든 것 = 책상 위에도 봉투에도 없는 그 종류 모두 ---------- */
     const T = { k: '', u: '', s: -1 };
