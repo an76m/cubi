@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/twz.js
    🗑 핀셋으로 뜯어 버리기
-   쓰는 부품 : pin */
+   쓰는 부품 : pin · space · dyturn · app · ellayer · pref */
 
         let twz = null;
         const twzReduce = () => calmMotion();

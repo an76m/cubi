@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/sheetmaker.js
    🗂️ 시트 꾸미기 (도련 11-06 · 시안 '스티커 공방 시안' 시트 꾸미기) : 그림 여러 개를 한 장에 붙여 기본 씰스티커처럼
+   쓰는 부품 : app · tablet · stickermaker · ownlist · ownalb · imgsmall · owntake
    - 여는 곳 : ✂️ 스티커 만들기 → 🏷️ 씰스티커 → '🗂️ 시트 꾸미기' (js/craft.js CRAFT_WAYS.sheet)
    - 1 시트 모양 (세로 · 가로 · 정사각) · 바탕 (흰 대지 · 투명 · 크라프트 · 홀로그램)
      2 그림 넣기 : 📷 사진 찍기 · 🖼️ 앨범(여러 장) · 🔤 글씨 → 지금 스티커 만들기 화면(모양 · 오리기 · 글꼴)을 지나 '🗂️ 시트에 넣기' (js/stickermaker.js smSheetGo)

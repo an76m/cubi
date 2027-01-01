@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/world.js
    🌳 말랑 광장 = 👭 말랑달콤 다꾸러 모임터 (도련 11-02 · 임시 2.5D 월드)
+   쓰는 부품 : deskmenu · resident · fphone · features · shopscene · drive · pref
    - 이동 창 · 카페 창의 '👭 말랑달콤 다꾸러 모임터' 칸 (data-place="world" · 네이버 카페 링크 대신)
    - 🗺 맵 두 장 (도련 12-11 '오프라인 이동 · 온라인 이동') : 🏠 메뉴 이동 = 아무것도 없는 평지 + 메뉴 건물 (12-14 = 도련이 준 그림 한 장 · img/world/street.webp · MAPS.street · 서버 없이 걷는 연출)
        👭 다꾸러 모임터 = 메뉴 건물 없이 가운데 분수 광장 + 둘레 공원 (img/world/park.webp · MAPS.park · 아래 길 끝에서 걸어 올라와 분수 앞 · 서버) · useMap

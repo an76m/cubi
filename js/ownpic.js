@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/ownpic.js
    🖼 종이 미리보기 · 뗀 자리 모양
-   쓰는 부품 : imgsmall */
+   쓰는 부품 : stickerpeel */
 
         /* ---------- 🖼️ 종이 미리보기 (만든 스티커 : 바구니 칸 · 뗀 자리는 비워요) ---------- */
         const ownImg = loadImgOk;   // 🖼 js/util.js (12-02)

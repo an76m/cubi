@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/stickershare.js
    🌈 스티커 공유 (장소 → 🌈 스티커 공유 · 도련 11-29) : 내가 만든 스티커를 올리고 · 다른 사람이 올린 스티커를 썸네일로 보고 받아요
+   쓰는 부품 : itemshare · sharebox · app · pref · features · drive · drvnet
    - 서버 = Cloudflare (도구/말랑달콤서버 share.js · Workers + Durable Objects · 카드 등록 없이) · 주소 SGB_URL
    - 묶음 = 📤 공유 파일과 같은 공용 포장 (js/itemshare.js ishStickerItems · ishPack · ishReceive) → 받을 때마다 그 사람의 새 1개 (몇 번이고 · 그때마다 💗 하트 · 기본상품점과 같게 · 도련 12-30)
    - 🛍 쇼핑몰 모양 (시안 140 · 도련 12-30) : 🔍 둘러보기 = 썸네일 · 제목 · 하트만 (누구나 · 최신부터 30개씩) → 누르면 상세페이지 (sgbView · 서버 /one · 낱장 미리보기 = 올릴 때 만든 작은 그림 sgbPv) · 📥 받기 = 구글 로그인만 (도련 11-29) · 🙅 내가 올린 것은 못 받아요 = [내리기] 만 (다 쓰면 📐 내 도안 → 🖨 뽑기 · 도련 12-30)

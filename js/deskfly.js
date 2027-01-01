@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskfly.js
    🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기
-   쓰는 부품 : desk · deskvol */
+   쓰는 부품 : deskvol · dycase · dycover · page · app · pref · pagesave */
 
         /* 📔 봉투에서 꺼내 놓은 권은 겹친 소품보다 앞에 (도련 10-31 : 소품 뒤에 숨었어요) · ⬆ 앞으로(dkvLayer)와 같은 방법 = 겹친 것만 세어 맨 앞 */
         function dkvFront(id) {
@@ -82,7 +82,7 @@
         }
         /* 📖 책상 대신 바탕 (도련 11-12) : 다이어리가 떠 있고(desk-show) 표지를 펼쳤을 때만 (html.dk-bgon · css/style.css) · 로그인 뒤 접힌 채 떠 있으면 책상이 보여요
            도련 12-30 : 책상의 다이어리를 톡 = 떠오르며 바로 바탕 (DK.wood) · 표지는 덮인 채
-           부르는 곳 = js/page.js refreshLayout (표지 펼치기 · 덮기 · 그 밖 모두) · 떠오르기 끝 */
+           부르는 곳 = js/pagesize.js refreshLayout (표지 펼치기 · 덮기 · 그 밖 모두) · 떠오르기 끝 */
         function dkBgSync() { const H = document.documentElement; H.classList.toggle('dk-bgon', UI.desk() && H.classList.contains('desk-show') && !H.classList.contains('dk-landing') && (DK.wood = !!DK.wood || (isCoverOpen && !(window.dkCvUp && dkCvUp())))); if (window.ckSync) ckSync(); if (window.accSync) accSync(); }
         window.dkBgSync = dkBgSync;
         function dkFoldShut() {                                                   // 겉표지로 덮어요 (다시 펴면 밀어서 열기부터)

@@ -1,8 +1,9 @@
 /* 말랑달콤 다이어리 - js/acctry.js
    🏪 악세사리 적용해보기 (도련 12-31 '뭔지 사용해 보고 · 자세히 보고 살지 말지 판단하라고') = 샵에서 받기 전에 책 한 권에 직접 써 봐요
+   쓰는 부품 : dykey · dyshop · dyacc · dycase · deskitem · book · dyband
    - 🔑 키링 = 깜박이는 동그라미 둘을 겹쳐 걸기 · 톡 = 달랑 · 📌 뱃지 · 🧵 와펜 = 천 바인더 원하는 자리에 · 🎗️ 밴드 = 노트에 늘려 채우기 · 풀기 (모두 밖으로 끌면 떨어져요)
    - 책 = 샵에 있는 것 중 하나 (js/book.js bookCoverHtml = 샵 카드와 같은 덮인 책) · 움직임 = 진짜와 같은 함수 (js/dykey.js krMake · js/dyband.js bandMake) · 크기 = 책과 악세사리 진짜 비율
-   - 저장 없음 (shopTry) · 닫으면 사라져요 · 여는 곳 = js/basket.js shZoom · 바탕 · ✕ · 안내 한 줄 = 문구 사용해보기와 같은 .gdt (css/gdtry.css) · 📱 폰도 돼요 */
+   - 저장 없음 (shopTry) · 닫으면 사라져요 · 여는 곳 = js/shopget.js shZoom · 바탕 · ✕ · 안내 한 줄 = 문구 사용해보기와 같은 .gdt (css/gdtry.css) · 📱 폰도 돼요 */
 (function () {
     'use strict';
     const TIP = {

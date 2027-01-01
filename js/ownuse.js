@@ -1,9 +1,9 @@
 /* 말랑달콤 다이어리 - js/ownuse.js
    ✂️ 한 칸 쓰기 : 붙이기 · 페이지 완료 · 그냥 닫기
-   쓰는 부품 : ownlist · ownpic */
+   쓰는 부품 : ownlist · own · ownalb · pagedone · ownpic · devsave · dkguide */
 
         /* ---------- 📂 종이 한 장 열기 : 늘 드라이브의 지금 모습 (다른 기기에서 쓴 칸은 비어 있어요) ---------- */
-        async function ownSheet(id, moved) {                                    // moved = 🤍 칸이 모두 이형지북에 가 있는 시트도 (↩ 제자리로 돌려놓을 때 · basket.js abRelBack)
+        async function ownSheet(id, moved) {                                    // moved = 🤍 칸이 모두 이형지북에 가 있는 시트도 (↩ 제자리로 돌려놓을 때 · abtouch.js abRelBack)
             ownReady();
             return ownSerial(async () => {
                 const k = await ownFindKind(id); if (!k) { ownTell(); return null; }

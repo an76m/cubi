@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyshop.js
    🏪 기본상품점의 다이어리 코너 : 바인더 커버 · 바인더 내지 · 노트를 늘어놓고 · 받고 · 펼쳐 봐요
-   쓰는 부품 : 상품 표 js/dytypes.js (DY_TYPES · DY_REFILLS) · 가진 것 목록 js/dyown.js · 책 그림 js/book.js · 🧥 투명커버 js/dycase.js (ckShop · ckTry)
+   쓰는 부품 : dyown · dycase · dytypes · shop · prod · dypage · app
    받으면 : 📓 노트 = 바로 한 권 · 🗂️ 커버 · 📄 내지 = 바인더 조립 재료 (js/dymaker.js) */
 
         /* 다이어리가 한 권도 없어요 → 알려 주고 true (js/page.js beginCurl) */

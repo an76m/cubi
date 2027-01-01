@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/attend.js
    📅 출석 도장판 : 하루에 한 번 도장을 꾹! (카페 → 매일 → 📅 출석 도장판)
+   쓰는 부품 : vault · sound · drvkey · drive · calroom · app · settings
    - 오늘 날짜에만 찍을 수 있어요. 지나간 날은 나중에 찍을 수 없어요.
    - 날마다 도장 그림이 달라요. (날짜로 정해져서 어느 기기에서 봐도 같은 그림)
    - 💗 하트 (도련 12-08 코인 → 하트 · 지갑 = js/heart.js heartStamp) : 도장을 찍으면 그날 칸이 휘리릭 돌다가 바로 💗 하트 받은 연출 (heartGain) = +HEART_DAY (12-11 = 10) · 한 달에 두 번 숨은 날 = 💗 +50 (js/heart.js HIDDEN)

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskgd.js
    🪑 책상 모드 문구 (도련 11-02 · 현실처럼 · 💻 PC · 📲 아이패드 = html.desk-on · 📱 폰은 예전 🗄️ 문구함 창 그대로)
+   쓰는 부품 : gdown · deskdrawer · gdhand · pencase · deskmove · deskitem · pencup
    - 🏠 문구의 집 (도련 11-05 · 현실처럼) : 봉투에서 끌어 넣은 그 소품 = 그 문구의 집 · 꺼내 쓰기도 거기서만 · 페이지에 꺼낸 문구 ✕ = 집으로
        집 = 'u' (펜꽂이 소품 · 꽂을 수 있는 것만 · 24개까지) · 'u:칸' (서랍장 그 칸 = 문구함 · 문구는 한 칸에 여러 종류 함께)
        저장 = 'diary_gd_at' { 문구 id: 집 } (펜꽂이 · 서랍 칸 모두 설정 / 배치N.json · 도련 11-21) · 넣기 = js/desk.js dkGdPut (봉투 카드 · 꺼낸 문구 줄에서 끌어 옮기기)
@@ -412,7 +413,7 @@
             const rf = id.startsWith('ruler-') && window.rlFloatArt ? rlFloatArt(id) : null;   // 📏 자 = 페이지 자와 같은 눈금 자 · 같은 길이 (민무늬 큰 '가상의 자' 없앰 · 도련 11-13)
             const sz = pen && P && P.box ? P.box : rf ? [rf.w, rf.h] : (pic && pic.size ? pic.size : [40, 140]);   // 📏 자 = 쓰는 크기(진짜 cm) 그대로 (도련 11-12 : 공중의 자가 너무 작았어요)
             const el = document.createElement('div'); el.className = 'dkw-fl' + (pen ? ' pen' : ''); el.dataset.id = id;
-            el.innerHTML = `<i style="width:${sz[0]}px;height:${sz[1]}px;rotate:${pen ? (typeof handLeft === 'function' && handLeft() ? 145 : -145) : -28}deg">${rf ? rf.svg : window.gdPicSvg ? gdPicSvg(id) : dkwArt(id)}</i>`;   // ✏️ 손에 든 모습 그대로 (연필심이 왼쪽 아래 · js/draw.js PC_ANG)
+            el.innerHTML = `<i style="width:${sz[0]}px;height:${sz[1]}px;rotate:${pen ? (typeof handLeft === 'function' && handLeft() ? 145 : -145) : -28}deg">${rf ? rf.svg : window.gdPicSvg ? gdPicSvg(id) : dkwArt(id)}</i>`;   // ✏️ 손에 든 모습 그대로 (연필심이 왼쪽 아래 · js/pencup.js PC_ANG)
             el.style.left = x + 'px'; el.style.top = y + 'px';
             el._ang = pen ? (typeof handLeft === 'function' && handLeft() ? 145 : -145) : -28;
             el._tip = pen && P && P.tip ? [P.tip[0] - sz[0] / 2, P.tip[1] - sz[1] / 2] : [0, 0];   // 연필심 = 마우스 끝 (손에 든 것처럼)

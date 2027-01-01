@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdown.js
    ✏️ 가진 문구 : 문구 종류 표(GD_CAB) · 가진 목록 · 주로 쓰는 것 · 샵에서 받기 · 버리기
-   쓰는 부품 : 상품 js/prod.js · 목록 저장 js/pref.js (prefSet) · 파일 js/coll.js (collOf) · 그림 js/gdpic.js
+   쓰는 부품 : gdhand · stkcut · ruler · pencase · coll · drvname · prod
    새 문구 종류 = GD_CAB 에 한 줄 · 목록 = 문구 / 목록.json 'diary_gd_own' */
 
         /* 🗄️ 문구 종류 = 이 표 한 곳 (새 종류 = 한 줄 · 순서 = 서랍 순서) : [종류, 이름, 🪑 책상 모드 (js/deskgd.js)]

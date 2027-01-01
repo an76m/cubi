@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/gacha.js
    🎁 랜덤박스 : 문방구 캡슐 뽑기 기계
+   쓰는 부품 : sound · prod · deskmenu · dash · settings · attend · own
    - 💗 하트 2개로 한 번 뽑아요 (도련 12-08 코인 → 하트 · js/heart.js) · 하트는 📅 출석 도장 (매일 10개 · 숨은 날 50개 · 값 = js/heart.js)
    - 캡슐에서 🎁 캡슐 스티커(상품공방 '캡슐스티커' · 숨기지 않은 것)가 나오면 그 종류 서랍에 한 장이 쏙 (🎒 유한 스티커 · 한 번 붙이면 끝 · js/own.js)
    - 뽑기는 앱 안에서 (도련 12-09 '랜덤박스도 앱으로' · 개발자 서버 · 시트 없음 · 요청 0) : 당첨 GC_RATE (60%) · 나머지 꽝 (오늘의 한마디)
@@ -66,7 +67,7 @@
             if (typeof openAttend === 'function') openAttend();
         }
 
-        /* 🎁 처음 선물 캡슐 (도련 11-06 · 상품공방 캡슐스티커 '처음받기' 체크 · 앱이 고르지 않아요 · js/basket.js bkStarterSheets → js/deskgift.js giftEnsure)
+        /* 🎁 처음 선물 캡슐 (도련 11-06 · 상품공방 캡슐스티커 '처음받기' 체크 · 앱이 고르지 않아요 · js/shop.js bkStarterSheets → js/deskgift.js giftEnsure)
            → [종이 만들기] · cap = 그 캡슐 id (받으면 '첫 선물이 도착했어요' 창 · capsGiftPop) */
         const capsStarter = () => (window.prodList ? prodList('캡슐스티커') : []).filter(x => x.P.처음받기 && x.u && x.u.디자인)
             .map(x => { const k = { id: x.id, name: String(x.P.이름 || '').trim() || '캡슐 스티커', url: x.u.디자인 }; return async () => ({ k: 'seal', from: 'basic', start: 1, nm: k.name, imgs: [await capsData(k)], baked: true, cap: k.id, pid: k.id }); });

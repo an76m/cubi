@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdtape.js
    🩹 양면테이프 : 들고 끌면 끈 만큼 발라져요 (페이지 꾸밈 그림으로 붙어요)
-   쓰는 부품 : 손에 드는 법 · 종이 위 자리 js/gdhand.js (gdCv · gdSide) */
+   쓰는 부품 : gdhand · space · bdfree · pagesave · app · bdring */
 
         /* 🩹 양면테이프 : 들고 끌면 끈 만큼 테이프가 발라져요 → 페이지 꾸밈(그림)으로 붙어요 (핀셋으로 옮기고 지울 수 있어요) */
         function gdTapePv() {

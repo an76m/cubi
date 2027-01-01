@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvname.js
    ☁ 드라이브 이름 · 폴더 : 폴더 이름(DIRS) · 파일 이름 기호 · 정해 둔 값은 모두 여기
-   쓰는 부품 : util (fnNew) */
+   쓰는 부품 : drvnet · drvpeek */
 
 /* ☁ 구글 로그인 · 드라이브 저장/불러오기 · 화면 꺼짐 자동 저장  ⚠ 저장의 핵심 - 꼭 필요할 때만 수정
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */

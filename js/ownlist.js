@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/ownlist.js
    📋 내 종이 목록 : 폴더 찾기 · 목록 읽기 · 쓰기 · 종이 파일
-   쓰는 부품 : own · ownlock · drvfile · drvchunk */
+   쓰는 부품 : own · drvchunk · drvfile · drive · ownuse · ownalb · drvname */
 
         /* ---------- 저장소 (드라이브 · 이 브라우저는 js/drive.js 함수 그대로 · 구경만은 메모리) ---------- */
         const ownRid = () => Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
@@ -57,7 +57,7 @@
         }
         function ownSetKind(k, list) {
             const d = ownK(k), L = list.map(ownPendFix);
-            L.forEach(e => { if (!ownHas(e)) O.spent.add(e.id); });                 // 다 쓴 종이 = 기억 (basket.js dsEntry)
+            L.forEach(e => { if (!ownHas(e)) O.spent.add(e.id); });                 // 다 쓴 종이 = 기억 (outsheet.js dsEntry)
             d.live = L.filter(ownAlive); d.at = performance.now(); ownMerge();
         }
         function ownKindOf(id) {                                                  // 종이 id → 종류 (읽어 둔 목록에서)

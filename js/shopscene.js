@@ -1,8 +1,9 @@
 /* 말랑달콤 다이어리 - js/shopscene.js
    🏪 기본상품점 가게 (도련 10-27 · 🪑 책상 화면에서 🏪 기본상품점 소품을 누르면)
+   쓰는 부품 : shopget · deskdef · prod · deskmenu · shop · uimode · shopart
    - 분홍 문(img/shop-door.webp · 알림판에 '기본상품점') 이 화면을 채우고 → 🔔 딸랑~ (설정 ✨ 연출 소리) · 로그인 화면처럼 문 쪽으로 다가가며 연핑크 빛 → 가게 안(img/shop-inside.webp)
    - 가게 안 진열대마다 이름표 = 기본상품점 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품)
-       톡 = 그 상품을 고르는 창 (js/basket.js shOpenKind) · 창의 '‹ 기본상품점' = 창만 닫고 가게 안 그대로
+       톡 = 그 상품을 고르는 창 (js/shop.js shOpenKind) · 창의 '‹ 기본상품점' = 창만 닫고 가게 안 그대로
    - 그림은 화면을 꽉 채우고(cover) · 이름표 자리는 그림 픽셀 기준 → 화면 자리로 · 화면 밖으로 잘리면 안쪽으로 당겨요
    - 🚪 이동 (오른쪽 위 · 도련 10-31) → 이동 창 (js/deskmenu.js deskMoveOpen) 의 🚪 내 방 = 내 방 문(img/room-door.webp)을 지나 책상으로 (도련 10-30) · ▤ 하단 메뉴 화면도 같은 가게 (예전 기본상품점 창 영구 삭제 · 도련 11-10)
    - 💻 PC · 아이패드만 (도련 10-27 · html.desk-on = 화면 짧은 쪽 600px 이상 + 🪑 책상 화면) · 📱 폰 · 하단 메뉴 화면은 늘 예전 기본상품점 창 · 가게 안에서 화면이 좁아지면 가게를 닫고 기본상품점 창으로 */
@@ -17,7 +18,7 @@
         const shopHas = c => !!(shopData() || {})[c];
         const shopCnOn = c => !(shopDk(c) && UI.phone()) && shopHas(c);                      // 📱 폰 = 책상이 없어서 📦 소품 묶음 팻말만 숨겨요 (도련 11-12 · 지우지 않아요 : 나중에 폰 책상 모드가 생기면 이 줄만)
         const SHOP_STK = [['seal', '씰스티커'], ['piece', '조각스티커'], ['paper', '모조지스티커'], ['tape', '마스킹테이프'], ['tk', '떡메모지'], ['memo', '메모지'], ['leaf', '속지']];   // 🏷️ 입구 = 스티커 종류 (앱이 아는 종류 · 🌈 배경지는 가게에 안 나와요)
-        const SHOP_WAY_IC = {};                                                   // 🪧 팻말 아이콘 = basket.js stkArt(구역) 손그림 (도련 11-07 · 이모지 대신)
+        const SHOP_WAY_IC = {};                                                   // 🪧 팻말 아이콘 = shopart.js stkArt(구역) 손그림 (도련 11-07 · 이모지 대신)
         let SHOP_D = null;
         function shopData() {
             if (SHOP_D) return SHOP_D;

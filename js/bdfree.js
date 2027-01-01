@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/bdfree.js
    📄 링을 연 뒤의 종이 두 장 : 스티커처럼 옮기고 · 돌리고 · 키우고 · 테이프로 잇고 · 다시 끼울 수 있는지 봐요
-   쓰는 부품 : 링 js/bdring.js · 구멍 js/punch.js · 권마다 상태 js/dystate.js */
+   쓰는 부품 : bdring · punch · gdhand · tapmenu · dystate · dyturn · dytypes */
 
         /* 📄 링을 연 뒤 : 왼쪽 쪽 · 오른쪽 쪽이 스티커처럼 (도련 10-18)
            - 쪽을 누르면 골라져요 (빨간 점선 네모) · 끌면 옮겨지고 · 네 모서리를 잡고 돌리면 돌아가요 · 다른 곳을 누르면 풀려요

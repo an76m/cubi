@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/dyview.js
    📖 보는 방법 : 💻 두 쪽 펼침 · 📱 한 쪽씩 밀기 · 왼쪽만 · 오른쪽만
-   쓰는 부품 : 종이 크기 js/dytypes.js · 스위치 규칙 js/book.js (bookSide)
-   쓰는 곳 : 크기 재기 dySize (js/page.js refreshLayout) · ⚙ 설정 페이지 보기 */
+   쓰는 부품 : dytypes · app · pref · uimode · dybox · book · dypage
+   쓰는 곳 : 크기 재기 dySize (js/pagesize.js refreshLayout) · ⚙ 설정 페이지 보기 */
 
         /* 📖 펼침면 (도련 · 10-17) : 모든 다이어리는 펼친 두 쪽이 하루예요
            - 저장은 늘 두 쪽짜리 종이 하나 (getPageSize = 두 쪽 크기) · 보는 방법만 기기마다 설정 · 날짜바 스위치로 골라요 (⬅ 왼쪽 페이지 · ➡ 오른쪽 페이지)
@@ -38,7 +38,7 @@
         /* 🔗 두 쪽 사이 틈 = js/maker.js MK.GAP (묶는 방식마다 mm · 링 바인더 8mm = 책등 · 링 자리 · 도련 11-16 : 종이를 가리지 않아요 · 현실처럼 종이 따로 · 책등 따로)
            책 한 쪽 = 종이 + 틈의 반 + 테두리 · 링에 끼운 동안 두 쪽이 틈의 반씩 바깥으로 (css --gh) · 링을 열면 맞붙어요 */
         const dyGapMm = t => MK.GAP[(t || dyLook()).b] || 0;
-        function dySize() {                                                    // 📐 한 쪽 크기 (js/page.js refreshLayout) · two = 두 쪽이 다 보여요 · pw = 책등과 상관없는 종이 한 쪽 폭
+        function dySize() {                                                    // 📐 한 쪽 크기 (js/pagesize.js refreshLayout) · two = 두 쪽이 다 보여요 · pw = 책등과 상관없는 종이 한 쪽 폭
             const t = dyLook(), [cw, ch] = dyPaper(t), pw = Math.round(cw) + PAGE_BORDER * 2;   // 📏 규격 mm × MM_PX
             const w = Math.round(cw + dyGapMm(t) * MM_PX / 2) + PAGE_BORDER * 2;
             return { w, pw, h: ch + PAGE_BORDER * 2 + PAGE_HEADER_H, two: (dkCv() ? dvMode() : dyMode()) === 'spread' };   // 📕 표지를 꾸미는 동안도 펼칠 때와 같은 크기로
@@ -63,7 +63,7 @@
             const p = document.getElementById('innerPage'); if (p) p.classList.toggle('dy-at-r', dyView === 'r');
             if (anim) setTimeout(() => book.classList.remove('dy-anim'), 380);
         }
-        function dyHalf(dir) {                                                 // 📱 밀기 : 같은 날 안에서 쪽 옮기기면 true (js/page.js setupCurlDrag)
+        function dyHalf(dir) {                                                 // 📱 밀기 : 같은 날 안에서 쪽 옮기기면 true (js/pageturn.js setupCurlDrag)
             if (dyMode() !== 'swipe' || !isCoverOpen) return false;
             if (dir === 1 && dyView === 'l') { dyViewSet('r', true); dyHalfAt = performance.now(); return true; }
             if (dir === -1 && dyView === 'r') { dyViewSet('l', true); dyHalfAt = performance.now(); return true; }

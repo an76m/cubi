@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdtry.js
    🏪 문구 사용해보기 = 가상 연습장 (도련 11-12)
+   쓰는 부품 : gdhand · draw · stkcut · papermaker · ruler · gdpic · app
    - 샵의 문구 [사용해보기] → 화면 가득 펼친 연습장 · 그 문구를 손에 들고 바로 써 봐요 (버튼 없이 · 한 줄 안내)
    - 진짜와 가상은 따로예요 : 진짜 다이어리 · 문구함 · 드라이브 · 스티커 서랍과 아무 상관이 없어요 · 저장 없음 · 닫으면 다 사라져요
    - 크기 = 진짜 다이어리 페이지와 같은 비율 (페이지 440 × 640 · 문구는 🧁 상품공방 크기 그대로 · js/gdpic.js)
@@ -12,7 +13,7 @@
      🔪 칼 = js/stkcut.js 그대로 (샘플 스티커를 끝에서 끝까지 그으면 두 조각) · ✂️ 가위 = js/scissors.js 가위 + js/papermaker.js 모조지 그대로 (샘플 모조지를 빙 둘러 오려요)
      🪡 핀셋 = js/elements.js 스티커 옮기기 그대로 (샘플 스티커 셋 · 씰처럼 떼어 옮기고 · 돌리기)
    - 붙이기도 진짜와 하나 (js/elements.js addImage = 지금 공간의 종이에) · 이 파일엔 가상 종이 · 샘플 · 여닫기만 있어요 (문구 기능은 없어요)
-   ※ 이 파일이 없어도 샵은 예전처럼 확대로 보여요 (js/basket.js shZoom) */
+   ※ 이 파일이 없어도 샵은 예전처럼 확대로 보여요 (js/shopget.js shZoom) */
 (function () {
     const PW = Math.round(105 * MK.MMPX), PH = Math.round(148 * MK.MMPX);    // 📏 다이어리 한 쪽 = A6 종이 실제 크기 (105 × 148mm × MK.MMPX · 도련 11-16 : 앱 종이와 같은 mm)
     const TIP = {
@@ -42,7 +43,7 @@
         x.fillStyle = '#e0507f'; x.font = 'bold 22px "Jua", "Gowun Dodum", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('모조지스티커', W / 2, 44);
     }
 
-    /* 🧭 여는 곳 (js/basket.js shZoom) */
+    /* 🧭 여는 곳 (js/shopget.js shZoom) */
     function gdTry(id) {
         const p = window.gdPic && gdPic(id); if (!p) return false;
         const g = p.g;

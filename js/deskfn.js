@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskfn.js
    🔗 소품에 기능 연결 : 무엇을 넣을 수 있나 · 연결 창 · 누르면 열기
-   쓰는 부품 : deskitem · deskown */
+   쓰는 부품 : deskdrawer · deskitem · deskbag · deskedit · settings · pref · deskown */
 
         /* josa = 🧰 js/util.js */
 

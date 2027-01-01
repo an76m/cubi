@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-panel.js
    🎛 인형 만들기 옆 칸 : 단계마다 고르는 것
-   쓰는 부품 : doll-room */
+   쓰는 부품 : doll-room · doll-body · doll-shelf · doll-check · doll-vec · doll-touch · doll-render */
 
         /* =====================================================================
            🎛 오른쪽 패널

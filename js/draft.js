@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/draft.js
    📱 도안 임시보관 · 도안앱 설정
-   쓰는 부품 : drvfile */
+   쓰는 부품 : drvfile · tempsave · drvname · devsave · pend · drive · drvsave */
 
         /* 📱 그림판 · 소품 💾 임시보관 = 이 기기에만 (IndexedDB 'mallang-ppdraft' · 계정마다 · 종류마다 하나 · 자동으로도 · js/padpaint.js · js/propmaker.js)
            ⛔ 임시보관은 드라이브에 올리지 않아요 · 올리는 것 = ✅ 완성했을 때 한 번 (도련 12-30 '임시보관은 요청을 줄이기 위해서 내가 도입한 시스템 · 모든 임시보관은 올리면 안돼')

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/stickermaker.js
    ✂️ 스티커 만들기 : 내 사진이나 글씨로 하얀 테두리 '다이컷 스티커'를 만들어요 (하단메뉴 ✨ 스티커 → ✂️ 스티커만들기 → 📷 사진찍기 · 🖼️ 사진고르기 · 🔤 글씨 스티커)
+   쓰는 부품 : app · owntake · settings · basket · elements · features · own
    - 🖼 사진고르기로 여러 장(최대 SM_MANY)을 고르면 : 위쪽 사진 줄에서 한 장씩 골라 모양 · 자리 · 크기를 따로 맞춰요 (🔁 버튼 = 지금 모양 · 크기를 모든 사진에)
      📌 붙이기 → 🏷️ 씰 내스티커에 '한 칸'으로 저장 → 한 장의 하얀 종이에 씰이 여러 개 붙어 페이지 가운데 나와요 (js/stickerpeel.js)
      여러 장 한 칸 : { id, src : 종이 미리보기, ss : [스티커 그림들], k } → 누르면 종이째 다시 나와요 (11장부터는 알림 후 앞의 SM_MANY장만)
@@ -356,7 +357,7 @@
             if (!window.pmMakeSheet) { comingSoon('📄 모조지스티커'); return null; }
             try { return [await pmMakeSheet(srcs)]; } catch (e) { showMsg('모조지스티커를 만들지 못했어요.'); return null; }
         }
-        function smStickAs(k, srcs, r) {                                  // 🎒 바구니에 넣은 종이를 바로 열어 떼어 붙여요 (js/basket.js bkOpenSheet)
+        function smStickAs(k, srcs, r) {                                  // 🎒 바구니에 넣은 종이를 바로 열어 떼어 붙여요 (js/bkopen.js bkOpenSheet)
             smAddMsg(r, k, true);
             if (r !== 'ok') return;
             closeStickerMaker();

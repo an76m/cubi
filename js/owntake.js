@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/owntake.js
    ➕ 새 종이 받기 : 가게 · 선물 · 만든 것
-   쓰는 부품 : ownlist · ownpic */
+   쓰는 부품 : ownlist · ownheal · ownpic · owndesign · own · dash · basickit */
 
         /* ---------- ➕ 새 종이 넣기 (받기 · 만들기 · 나중에 사기) ----------
            sheet : { k, from, nm, ts, baked, imgs, wh } · meta : { us (kit 그림 주소) · th (작은 그림) } → id */

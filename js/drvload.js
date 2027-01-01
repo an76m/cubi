@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvload.js
    ⬇ 드라이브에서 읽기 : 켤 때 · 펼침면 열 때 · 미리 받기
-   쓰는 부품 : drvfile · drvkey · drvchunk */
+   쓰는 부품 : drvkey · drvfile · drvname · ledger · app · drive · prod */
 
         /* ---------- 읽기 : 설정 / 하루치 ---------- */
         /* 설정 · 목록 파일 읽기 : 내용(없으면 null) · 파일 정보는 drive[KEY_FILES[which].prop] 에 (모두 나눠 담기 · 도련 11-21) */
@@ -64,7 +64,7 @@
         }
         /* 📄📄 같은 날 일기 파일이 2개 이상 (올린 답을 못 받고 다시 올렸거나 · 두 기기가 거의 동시에 처음 만든 경우) → 하나로 정리 (도련 11-18)
            - 내용이 같거나 한쪽이 비었으면 · 한쪽이 다른 쪽을 다 품고 더 꾸민 것이면 = 묻지 않고 그쪽
-           - 정말 다르면 = 두 장을 작게 나란히 보여 주고 골라요 (js/page.js dayPreviewHtml) · 고른 내용을 가장 먼저 만든 파일에 두고 나머지는 바로 영구 삭제 (휴지통에 남기지 않아요) */
+           - 정말 다르면 = 두 장을 작게 나란히 보여 주고 골라요 (js/pagesize.js dayPreviewHtml) · 고른 내용을 가장 먼저 만든 파일에 두고 나머지는 바로 영구 삭제 (휴지통에 남기지 않아요) */
         const dupFixing = new Map();
         function dayDupFix(idx, name, key) {
             const list = idx.dups && idx.dups.get(name);

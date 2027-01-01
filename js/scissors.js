@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/scissors.js
    ✂️ 가위 : 손 위에 떠서 따라오고 · 싹둑싹둑 움직여요
-   쓰는 부품 : 손에 드는 법 js/gdhand.js · 오리는 모양 = js/papermaker.js */
+   쓰는 부품 : pin · gdpic · gdhand · space */
 
         /* ✂️ 가위 (도련 10-19) : 문구함 → 페이지에 놓고 → 누르면 손에 · 📄 모조지스티커는 가위로만 오려요 (js/papermaker.js)
            - 든 가위는 화면 위에 떠서 따라와요 (.scs-cur · 📒 수첩 · 모조지 종이 위로도) · 날은 벌린 채

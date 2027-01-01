@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-render.js
    🖼 인형 한 장 그리기 (dollSVG)
-   쓰는 부품 : doll-parts · doll-pose */
+   쓰는 부품 : doll-pose · doll-parts · doll-body · doll-vec */
 
         /* ---------- 직접 그린 조각 (어려움 버전) ---------- */
         /* ✒ 베지어 노드 (dollcraft_vector_studio.html 그대로 · 노드 = { x, y, inX, inY, outX, outY, smooth } · 인형돌 칸 300 × 470 · 가운데 150) */

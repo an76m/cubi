@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/stackmo.js
    🎬 필터 모션 부품 엮기 (도련 12-26 '필터 부품이 예전 모션 기능과 다르면 기능부터 같게 · 격리 된 모션 코드를 그대로 가져다 써서') : 쌓은 차례 (js/stackfx.js · mo: 1 부품) → 예전 모션 층 (js/mocore.js 계산 · js/glmotion.js 셰이더 그대로) → 그 순간 그림
+   쓰는 부품 : envfx · stackfx · nodefx · mocore · glmotion
    - 층 하나 = 새 층 부품 (내 그림 · 알갱이 · 도트 · 그라데이션 판 · 모양 레이어 …) + 그 밑 다듬기 부품들 · 모션의 층 차례 그대로 = 움직임 → 겉에 입히기 (리본 · 무늬 · 빛 · 휘기) → 테두리 → 그림자 · 빛남 → 도트 칸 → 색 다듬기 → 섞기
    - 셰이더 하나로 엮는 예전 부품 (js/stackfx.js c) 이 사이에 있으면 = 그 토막만 EnvFx 로 한 장 그려 다음 토막에 넘겨요
    - 무대 = 종이 폭 512 px · 종이 가운데 = (256, 256) · 시간 = 초 */
@@ -22,7 +23,7 @@ const row = (s, k, z, sec) => { const a = s.v[k]; if (!a) return Array(N48).fill
 const cols = s => (s.gc || [[0, '#ffffff'], [1, '#ffffff']]).map(c => ({ p: c[0], c: c[1] }));
 const tileOf = w => { const S = window.StackFx.SPR, F = (S[+w] || S[0])[1]; return F.map(([W, pal, t]) => ({ w: W, h: t.length / W, d: [...t].map(c => { const k = 'abcdefghijklmnop'.indexOf(c); return k < 0 ? '' : pal[k]; }) })); };
 const TILE = new Map(), tiles = w => TILE.get(+w) || (TILE.set(+w, tileOf(w)), TILE.get(+w));
-/* ✏️ 종이에 그은 길 (필터 칸 s) → 무대 px · 점이 적으면 부드럽게 (js/padpaint.js ppSmooth 와 같은 줄) */
+/* ✏️ 종이에 그은 길 (필터 칸 s) → 무대 px · 점이 적으면 부드럽게 (js/ppstack.js ppSmooth 와 같은 줄) */
 function pathOf(s, F) { let P = Array.isArray(s.pp) && s.pp.length > 1 ? s.pp : null; if (!P) return null;
   if (P.length <= 30) { const K = P.length, at = i => P[Math.max(0, Math.min(K - 1, i))], o = []; for (let i = 0; i < K - 1; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); for (let j = 0; j < 12; j++) { const t = j / 12, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(m => .5 * (2 * b[m] + (-a[m] + c[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (-a[m] + 3 * b[m] - 3 * c[m] + d[m]) * t3))); } } o.push(P[K - 1]); P = o; }
   const p = []; P.forEach(q => { const a = F.s2w(q); p.push(a[0], a[1]); }); return p; }

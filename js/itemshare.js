@@ -1,10 +1,11 @@
 /* 말랑달콤 다이어리 - js/itemshare.js
    📤 공유 파일로 저장 · 📥 공유 파일 불러오기 (도련 10-27 · 스티커 · 책상 소품 · 문구 · 🎭 인형극 모두 같은 규칙 = 파일 주고받기는 여기 한 곳)
+   쓰는 부품 : deskown · own · pref · ownlock · sharebox · app · ownuse
    - 유일한 1개 = 계정마다 따로 인식되는 1개 (도련) : 복사는 되지만 들어오는 순간 그 계정의 새 1개로 바뀌어요
    - 📤 저장 : 내 열쇠로 잠긴 물건을 풀어서 → 모든 말랑달콤 앱이 여는 '공용 포장'(사람은 못 고침)으로 다시 싸고 → 파일 번호(t)를 붙여 기기에 저장
        저장해도 내 것은 그대로 (공유 = 복사) · ✂️ 내가 만든 것(from: 'mine')만 저장돼요 (도련 11-09 · 무료 · 선물 · 공유받은 것 · 유료는 안 돼요)
    - 📥 불러오기 : 공용 포장을 열고 → 이 계정에서 이미 불러온 파일 번호면 거절 (같은 파일로 두 개 만들기 막기)
-       → 스티커 = js/owntake.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/deskget.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요) · 🎭 인형극 = js/puppet.js psTake (내 인형극에 새 1개)
+       → 스티커 = js/owntake.js ownTake (새 번호 · 🔐 내 열쇠) · 책상 소품 = js/deskget.js deskReceive (사진 넣은 그림째 · 📦 보관함) · 문구 = gdGive (이미 있으면 건너뛰어요) · 🎭 인형극 = js/puppet-data.js psTake (내 인형극에 새 1개)
        불러온 파일 번호는 설정 / 책상설정.json (🔐) 'diary_share_got' 에 기억해요
    - 🌈 스티커 공유 (js/stickershare.js · 도련 11-29) 도 같은 포장 · 같은 받기 (ishStickerItems · ishPack · ishReceive) · 🌈 = 몇 번이고 (상품처럼 살 때마다 새 1개) · 📤 파일 = 같은 묶음 번호(t)는 한 번만 (도련 12-30)
    - 파일 모양 : { malang_share: 1, kind, by, d: 공용 포장 } · 예전 공유 파일(malang_sticker · 포장 없음)은 안 받아요 (개발 중 · 옮기는 코드 없음) */
@@ -55,7 +56,7 @@
             if (from !== 'mine') return ishSave('desk', [], '', 1);   // ✂️ 내가 만든 소품만 (지금은 만드는 소품이 없어서 늘 막혀요 · 버튼도 숨김)
             return ishSave('desk', [Object.assign({ id: o.id }, img ? { img } : {})], dkName(o));
         }
-        /* 📤 인형극 하나 (show = js/puppet.js psPack) : ✂️ 공유받은 것은 안 돼요 (다른 것과 같게 · 도련 12-30) */
+        /* 📤 인형극 하나 (show = js/puppet-data.js psPack) : ✂️ 공유받은 것은 안 돼요 (다른 것과 같게 · 도련 12-30) */
         function ishSavePlay(show, defName) { return show.from === 'share' ? ishSave('play', [], '', 1) : ishSave('play', [show], defName); }
         /* 📥 불러오기 */
         function ishPick() {

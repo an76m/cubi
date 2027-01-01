@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/bgroom.js
    🌈 배경지 창 : 가진 배경지를 늘어놓고 · 고르고 · 크기를 바꾸고 · 화면 뒤에 깔아요
-   쓰는 부품 : 배경지 상품 js/patterns.js (BG_PATTERNS) · 가진 배경지 js/bgown.js · 내가 만든 배경지 js/pattern-maker.js (getMyPatternItems)
+   쓰는 부품 : pattern-maker · settings · bgown · stickermaker · patterns · drive · app
    고른 배경지 = 설정.json 'diary_bg_pattern' { id, scale } · 안 깔면 이 값이 없어요 · 목록 배치(줄 · 칸 · 크기)는 이 기기에만 */
 
         const BG_PATTERN_KEY = 'diary_bg_pattern';

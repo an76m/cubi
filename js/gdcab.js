@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdcab.js
    🗄️ 문구함 창 : 서랍을 열어 문구를 꺼내요 (📱 폰 · 작은 창)
-   쓰는 부품 : 가진 문구 js/gdown.js · 꺼내 들기 js/gdhand.js */
+   쓰는 부품 : gdown · app · settings · shop · uimode · gdhand · stkcut */
 
         /* 🗄️ 하단 메뉴 '문구함' : 화면 가운데 세로 서랍장 (도련 10-19)
            - 서랍장 위에는 ✏️ 펜꽂이 (톡 = 그리기 · js/draw.js openDraw · 꽂을 필기구는 펜꽂이 앞 '보관함') · 서랍마다 이름표 : 핀셋 · 집게 · 펀칭기 · 양면테이프 · 가위 · 칼 · 자

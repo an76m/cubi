@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dytypes.js
    📐 다이어리 종류와 지금 권 : 어떤 다이어리가 있는지(상품 표 DY_TYPES 커버 · 노트 / DY_REFILLS 내지 / DY_FILES 표지 그림 / DY_LOOK 책상 위 책 모양) · 지금 어느 권인지(dyNow) · 종이가 몇 mm 인지
-   쓰는 부품 : 상품 js/prod.js (prodList · leafOf) · 가진 권 js/dymaker.js (dmkAll · dmkGet) · 규격 js/maker.js (MK)
+   쓰는 부품 : prod · app · dymaker · maker · pref · dyview
    ⚠ 브랜드 이름은 절대 쓰지 않아요 · 새 디자인 = 상품 하나 (코드는 그대로) */
 
         const DY_KEY = 'diary_type', DY_LOCAL = 'malang_diary_type';            // 고른 권 (설정.json · 게스트는 이 기기)
@@ -60,7 +60,7 @@
         }
         const DY_H = 700;                                                      // 페이지 높이 기준 (규격 mm 를 모르는 다이어리만 · 예전 기준)
         /* 📏 실제 크기 비율 (도련 11-16 · 시험 : CSS 기준) : 1mm = 96 ÷ 25.4 ≈ 3.78px · 다이어리 한 쪽 = 규격 mm × 이 값 (A7 은 작게 · A5 는 크게 · 실제와 같은 비율)
-           화면에는 펼친 다이어리 자기 크기가 화면에 닿을 때부터 줄여요 (js/page.js refreshLayout · 도련 11-16) */
+           화면에는 펼친 다이어리 자기 크기가 화면에 닿을 때부터 줄여요 (js/pagesize.js refreshLayout · 도련 11-16) */
         const MM_PX = MK.MMPX;                                                  // = 96 ÷ 25.4 (js/maker.js 한 곳 · 🛠 상품공방도 같은 값)
         /* 📏 종이 기본 크기 (mm) = js/maker.js MK.MM 한 곳 (상품공방과 같은 값 · 크기를 안 정한 종이만) */
         const PAPER_MM = MK.MM;

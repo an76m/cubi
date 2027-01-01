@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/paperview.js
    🧻 그림판 종이 보기 한 벌 (도련 12-14 '겉모습뿐 아니라 내부 기능도 통일')
+   쓰는 부품 : 없음
    - 쓰는 곳 = 🎨 그림판 js/padpaint.js (픽셀 · 벡터 · CSS · SVG)
    - 보기 V = { W, H (종이 css 크기) · base (맞춤 배율) · z (확대 · base 에 곱해요) · px, py (판 안 종이 왼쪽 위) · rot (돌림 · 라디안) }
      → 종이 transform = translate(px,py) · 종이 가운데 기준 rotate(rot) · scale(base × z)

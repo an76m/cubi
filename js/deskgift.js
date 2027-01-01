@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskgift.js
    🎁 처음 선물 : 무엇을 줄지 · 준 기록 · 이어서 주기
-   쓰는 부품 : deskown · owntake · onedev */
+   쓰는 부품 : deskown · deskfn · desktape · gdown · drive · pref · deskitem */
 
         /* 🎁 처음 선물 = 누가 줬는지 기억하는 내 물건 (도련 11-07 · 선물 폴더 · _선물.json 없음)
              받으면 그 종류 폴더 목록에 다른 것과 똑같이 한 줄 · 그 줄에 from: 'basic' + start: 1 (앱 안에서는 g: 1 · 도련 11-09 처음받기 · 스티커 종이도 같아요)
@@ -87,7 +87,7 @@
             } catch (e) { console.warn('🎁 처음 선물 테이프', e); return false; }
         }
         /* 🎁 그 밖의 처음 선물 (도련 11-06 · 상품공방 '처음받기' 체크 = 처음 온 다꾸러에게 · 앱은 상품공방이 체크한 것만 줘요)
-           🏷️ 씰 · 🧩 조각 · 📄 모조지 · 🧻 떡메 · 📃 속지 · 📝 메모지 · 🎁 캡슐 = 그 종류 목록 (js/basket.js bkStarterSheets · 로그인 · 폴더 저장일 때)
+           🏷️ 씰 · 🧩 조각 · 📄 모조지 · 🧻 떡메 · 📃 속지 · 📝 메모지 · 🎁 캡슐 = 그 종류 목록 (js/shop.js bkStarterSheets · 로그인 · 폴더 저장일 때)
            📒 스티커바인더 · 🤍 이형지북 = 📥 받은 목록 (종류 없이 · bkStarterTools · 도련 11-08) · 📓 페이지노트 · 🗂️ 페이지바인더 = 내가 만든 칸 (js/dymaker.js dmkStarter) */
         async function dkStarterDy() { try { if (window.dmkStarter) await dmkStarter(); return true; } catch (e) { console.warn('🎁 처음 선물 다이어리', e); return false; } }
         async function dkStarterTools() {

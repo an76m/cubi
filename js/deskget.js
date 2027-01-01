@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskget.js
    🎒 소품 받기 · 책상에 놓기 · 보관함에 넣기 · 버리기
-   쓰는 부품 : deskown · bin */
+   쓰는 부품 : deskown · deskitem · desk · bin · deskfn · prod · desktouch */
 
         /* 고른 소품 위 버튼 : 🎨 꾸미기 · 📦 보관함에 넣기 · 🗑 버리기 */
         function deskTipAct(a) { const el = DK.sel; if (!el) return; const u = el.dataset.u; deskSelect(null); if (a === 'deco') { if (window.dcOpen) dcOpen(u); }   /* 🎨 꾸미기 창 (소품별 · js/deskcustom.js) */ else if (a === 'share') { if (window.ishSaveDesk) ishSaveDesk(u); } else if (a === 'box') deskPut(u, 'box'); else deskDiscard(u); }

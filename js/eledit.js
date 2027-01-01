@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/eledit.js
    🎨 붙인 것 다시 다듬기 · 삭제
-   쓰는 부품 : stkedit · twz */
+   쓰는 부품 : tape · stkedit · pagesave · app · twz · textpanel */
 
         /* 🎨 페이지에 붙인 것 다시 다듬기 (꾹 누르기 · 오른쪽 클릭 메뉴 · js/tapmenu.js) → js/stkedit.js · 종류마다 맞는 도구만 (도련 · 2026-10-15)
            - 스티커 · 사진 (씰 · 조각 · 내 스티커) : 전부

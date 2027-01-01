@@ -21,7 +21,7 @@
             deskset: { path: DESK_PATH, name: '책상설정', prop: 'deskSetFile' },  // ⚙ 기능 연결 · 벽지 · 책상판 · 받은 공유 번호
             dyown: { path: DIARY_PATH, name: '목록', prop: 'dyOwnFile' },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20 · 권 번호 · 규격 표 = 목록1)   // 🔐 백 = 다이어리 / 목록.json : 쓸 수 있는 권 하나에 한 줄 (from · 도련 11-07 · 981 · 앱을 켤 때 읽어요 · js/dyown.js)
             bmown: { path: DIARY_PATH, name: '바인더재료목록', prop: 'bmOwnFile', lazy: 1 },   // 📚 바인더재료목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 🧩 🔐 다이어리 / 바인더재료목록.json : 가진 표지 · 내지 재료 (두 칸 · 💤 조립 · 만들기 · 받을 때 · 도련 11-08 폴더 둘을 합쳤어요)
-            esown: { path: dirPath(DIRS.emptyBook), name: '목록', prop: 'esOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 📥 🔐 빈스티커첩 / 목록.json : 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 📒 바인더 · 🤍 이형지북 (두 칸 · 불러오면 그 종류 스티커첩.json 으로 · 💤 · 도련 11-08 · js/basket.js FR)
+            esown: { path: dirPath(DIRS.emptyBook), name: '목록', prop: 'esOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)   // 📥 🔐 빈스티커첩 / 목록.json : 받았지만 아직 어느 스티커 정리에 쓸지 안 정한 📒 바인더 · 🤍 이형지북 (두 칸 · 불러오면 그 종류 스티커첩.json 으로 · 💤 · 도련 11-08 · js/abbook.js FR)
             bgown: { path: dirPath(DIRS.pattern), name: '목록', prop: 'bgOwnFile', lazy: 1 },   // 📚 목록1.json … (올리는 크기 55KB씩 · 도련 11-20)  // 🔐 가진 배경지 = 배경지 / 목록.json (도련 11-07 · 💤 앱을 켤 때 안 읽어요 · 🌈 배경지 창 · 샵 · 휴지통에서 쓸 때 keyFileLoad · 처음 온 다꾸러는 바뀔 때 처음 생겨요)
 
             me: { path: DESK_PATH, name: '내정보', prop: 'meFile' }              // 🔐 잠금 · 별명 · 생년월일 · 연락처 (도련 11-06 · 개인정보)

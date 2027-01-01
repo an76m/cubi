@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/tapmenu.js
    📍 빈 곳을 누르면 그 자리에 추가 메뉴(✏️ 글상자 · 🗑 삭제 · 속지 빼기 · 💾 저장은 도련 11-15 영구 삭제 = 완료 전엔 이 기기에 늘 담겨요 · ✅ 완료로 저장)가 나와요. (📃 속지 다듬기는 10-17 숨김) (속지 칸은 바꾼 속지가 있을 때만 · js/leafpad.js lfMenu) (스티커 · 이미지 · 조각스티커 · 메모지는 하단메뉴 ✨ 스티커 창으로 옮겼어요)
+   쓰는 부품 : leafpad · elmove · pref · textpanel · elements · twz · gdown
    - 고른 것이 있으면(빨간 점선) 첫 번째 터치는 '선택 해제'만 (elements.js 의 canvasArea click 에서 불러요)
    - 메뉴에서 고른 것은 눌렀던 자리 근처에 놓여요 (tmPlace)
    📌 페이지에 놓은 그림은 짧게 톡 · 왼쪽 클릭하면 (도련 · 10-17 · 빈 곳 메뉴처럼 · 그림은 꾹 누르기 · 오른쪽 클릭으로는 안 나와요) / 글상자는 톡 = 글쓰기라 폰 · 아이패드에서 꾹 누르면(0.5초) · 마우스로 오른쪽 클릭하면 (🎨 다듬기는 10-17 숨김 · ✂️ 자르기는 펜꽂이의 스티커 칼로 · js/stkcut.js) · ✥ 글씨체(글) · 사진 꾸미기(사진) · ↕️ 순서 · 🗑 삭제(이 스티커만) 메뉴가 나와요 (tmOpenElem) */
@@ -103,7 +104,7 @@
                 lf.off ? [{ key: 'p_lfoff', icon: TM_ICONS.trash, label: '속지 떼기', run: () => { tmAnchor = null; lfOff(sd); } }] : []), { x: e.clientX, y: e.clientY });
         }
 
-        /* 📌 놓아 둔 그림 · 글 위에서 나오는 메뉴 : 🎨 다듬기(js/eledit.js elEditable) · ✥ 글씨체 · 사진 꾸미기(js/page.js openTextPanel) · ↕️ 순서 · 🗑️ 삭제 */
+        /* 📌 놓아 둔 그림 · 글 위에서 나오는 메뉴 : 🎨 다듬기(js/eledit.js elEditable) · ✥ 글씨체 · 사진 꾸미기(js/textpanel.js openTextPanel) · ↕️ 순서 · 🗑️ 삭제 */
         function tmOpenElem(el, x, y, byTouch) {
             if (window.elLocked && elLocked(el)) { elLockSay(x, y); return; }   // 🔒 고정된 것은 메뉴(순서 · 삭제 …)도 안 돼요 (도련 10-29)
             if (!isCoverOpen) return;

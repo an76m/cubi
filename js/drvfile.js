@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvfile.js
    📁 드라이브 폴더 · 파일 : 찾기 · 만들기 · 읽기 · 잠그기 · 영구 삭제(driveKill)
-   쓰는 부품 : drvnet · drvname · ownlock */
+   쓰는 부품 : drvname · drvnet · ledger · coll · ownlock · diag · drive */
 
         function corruptError(what) { const er = new Error('corrupt'); er.type = 'corrupt'; er.what = what; return er; }
         /* ---------- 드라이브 기본 동작 ---------- */

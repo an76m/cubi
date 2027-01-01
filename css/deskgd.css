@@ -88,7 +88,7 @@ body:has(#pelRoom.show, #pcbRoom.show, #spkRoom.show, #pmRoom.show, #tkRoom.show
 html:not(.desk-on) .dkw-strip { display: none !important; }
 /* ✏️ 책상에서는 필기구를 책상 펜꽂이에서 뽑아요 : 그리기 펜꽂이 · 구석 작은 펜꽂이 · 안내는 안 보여요 (📝 메모 쓰기는 그대로 · js/draw.js) */
 html.desk-on #pcRoom:not(.memo) .pc-cup, html.desk-on #pcRoom:not(.memo) .pc-mini, html.desk-on #pcRoom:not(.memo) .pc-tipnote { display: none !important; }
-/* ✏️ 페이지에 놓은 필기구 (여러 개 · 톡 = 다시 들기 · js/draw.js pcLayDown) */
+/* ✏️ 페이지에 놓은 필기구 (여러 개 · 톡 = 다시 들기 · js/pencup.js pcLayDown) */
 .pc-lay { position: absolute; z-index: 10040; cursor: grab; touch-action: none; transform-origin: 50% 50%; filter: drop-shadow(2px 4px 3px rgba(90, 60, 70, .25)); }
 .pc-lay svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 html.an .pc-lay { filter: none; }

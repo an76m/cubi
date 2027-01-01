@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gate.js
    🚪 로그인 화면 : 보이기 · 책상으로 넘어가기 · 그림에 카드 맞추기
-   쓰는 부품 : login · desk */
+   쓰는 부품 : uimode · stktray · pin · deskvol · deskhit · abfloat · deskfly */
 
         /* ---------- 화면(UI) ---------- */
         function showGate(state, msg) {
@@ -43,7 +43,7 @@
         let deskDownXY = null;
         document.addEventListener('pointerdown', ev => { deskDownXY = [ev.clientX, ev.clientY]; }, true);
         document.addEventListener('pointerup', ev => {
-            const H = document.documentElement, abUp = H.classList.contains('ab-up');   // 📒 🤍 책상에서 띄운 스티커첩도 다이어리와 같아요 (js/basket.js abUpLand · 도련 11-22)
+            const H = document.documentElement, abUp = H.classList.contains('ab-up');   // 📒 🤍 책상에서 띄운 스티커첩도 다이어리와 같아요 (js/abfloat.js abUpLand · 도련 11-22)
             if (UI.menu() || !(H.classList.contains('desk-show') || abUp) || !deskDownXY) return;
             if (Math.hypot(ev.clientX - deskDownXY[0], ev.clientY - deskDownXY[1]) > 8) return;   // 끌기는 아니에요
             const t = ev.target;

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskedit.js
    🛠 책상 꾸미기 : 시작 · 확정 · 취소 · 고른 소품 버튼 · 좌우 바꾸기
-   쓰는 부품 : desk · deskbox */
+   쓰는 부품 : deskown · deskfn · desk · deskitem · desktouch · deskbox · deskvol */
 
         /* ---------- 🛠 책상 꾸미기 (도련 10-27) ---------- */
         function deskEditOpen() {

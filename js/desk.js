@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desk.js
    🪑 책상 그리기 : 소품 놓기 · 앞뒤 · 시계 · 화면 크기에 맞추기
-   쓰는 부품 : deskitem · deskown */
+   쓰는 부품 : deskitem · deskown · deskmenu · desktouch · deskskin · deskedit · deskvol */
 
         /* ⚙️ 설정 📖 다이어리 바탕 칸 그리기 (js/show.js 가 설정을 다시 읽을 때도 → 다른 기기에서 바뀐 소품도 여기서 다시) · 🪑 책상 / ▤ 하단 메뉴 고르기는 영구 삭제 (도련 11-12) */
         function deskModeRender() {

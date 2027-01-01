@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/service.js
    로그인 공지 카드 · 공지 · 카페 창 · 건의함
+   쓰는 부품 : drive · world · settings · dash · features · app · elements
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         /* =====================================================================
            📢 공지 (도련 12-30 · 시안 148 · 예전 = 다이어리 겉표지에 붙은 카드)

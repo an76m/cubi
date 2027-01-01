@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/note.js
    💬 기본 창 하나 (도련 12-30 '기본 디자인창을 만들고 해당창을 가지고 와서 기능을 추가하는 방식 · 같은 디자인을 계속 유지') = 작은 창은 모두 여기서 꺼내 써요
+   쓰는 부품 : 없음
    - 모습 = css/note.css 한 곳 (색 붙임쪽지 · 시안 142 라) → 거기만 고치면 모든 창이 같이 바뀌어요 · 창마다 모습을 따로 만들지 않기
    - 가져다 쓰는 곳 : 💬 알림 · 물음 (js/app.js showMsg · showAsk … = index.html #customAlertModal 도 같은 .note-dim · .note-card) · 🌈 📤 이름 적는 창 (js/sharebox.js shxAsk) · 📤 올릴 스티커 고르기 (js/stickershare.js)
        · 🗑 버릴 것 고르기 (js/deskgd.js dkBinPick) · 📤 공유할 것 고르기 (js/basket.js bkShare) · 🚨 신고 까닭 (js/resident.js reportPick) · 🙅 못 보는 예시 (js/padtour.js noRun)

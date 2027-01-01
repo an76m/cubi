@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/ownlock.js
    🔐 잠그기 · 풀기 : 계정마다 다른 열쇠
-   쓰는 부품 : 없음 */
+   쓰는 부품 : own */
 
         /* ---------- 🔐 암호화 (계정마다 다른 열쇠 · 압축 → AES-GCM) ---------- */
         const ownEnc = s => new TextEncoder().encode(s), ownDec = b => new TextDecoder().decode(b);

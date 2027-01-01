@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvnet.js
    🔑 구글에 묻기 : 로그인 표 받기 · 요청 한 번 · 실패 이유
-   쓰는 부품 : drvname · diag */
+   쓰는 부품 : drvname · drive · savebadge · drvpeek · devsave · drcache · dash */
 
         /* ---------- 로그인 / 토큰 ---------- */
         function requestToken(prompt) {

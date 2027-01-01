@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-shelf.js
    💾 내 인형 목록 : 임시보관 · 완료 · 본뜨기 · 기본몸 고르기
-   쓰는 부품 : doll-store */
+   쓰는 부품 : doll-room · doll-store · tempsave · keeptry · doll-base-edit · doll-body · doll-panel */
 
         /* =====================================================================
            👧 내 인형들 창

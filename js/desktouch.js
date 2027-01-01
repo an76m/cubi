@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desktouch.js
    👆 책상 소품 손짓 : 톡 · 끌기 · 놓기 · 고른 것 표시
-   쓰는 부품 : desk · deskfn */
+   쓰는 부품 : deskitem · desk · deskdrawer · deskvol · desklights · deskown · dyacc */
 
         /* 👆 책상 소품 손짓 셋 (도련 11-12 정리 · deskWire 가 불러요)
              dkItemTap = 평소 톡 : 소품 동작(불 · 기계 · 알람 끄기 · js/deskcustom.js dcTap) → 담는 소품 · 서랍 · 칸 (dkHomeTap) → 연결한 기능

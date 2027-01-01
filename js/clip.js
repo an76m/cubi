@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/clip.js
    📎 집게 : 다이어리 둘레에 물려요 · 테두리를 따라 옮기고 · 권마다 기억해요
-   쓰는 부품 : 손에 드는 법 js/gdhand.js · 권마다 상태 js/dystate.js
+   쓰는 부품 : gdhand · space · dystate · gdown · dkguide · dytypes · punch
    그림 · 크기 = 문구 상품 (js/gdown.js gdBuild 가 CLIPS 를 채워요) */
 
         /* 📎 집게 (도련 10-18) : 다이어리 둘레(종이 테두리)를 물어요 · 다이어리 · 노트 · 바인더 모두 · 여러 개를 꺼내 원하는 만큼 꽂아요 (아래 ✂️ 문구함)

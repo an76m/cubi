@@ -2,7 +2,7 @@
    📅 한 달 모아보기 : 이 다이어리에서 꾸민 날을 달력 한 장으로 (다이어리 위쪽 📅 달력 단추)
    - 꾸민 날만 누를 수 있고 나머지는 회색 · 누르면 그날 처음 꾸민 펼침면으로 · 하루에 여러 쪽이면 작은 숫자
    - 대표 그림 : 사진 → 스티커 그림 → 이모지 스티커 → 인형 → 📝(글만)
-   쓰는 부품 : 꾸민 날 = 다이어리.json 의 days (js/dypage.js dkNow · dkFilled · dkDayOf) · 대표 그림 = 그날 꾸민 펼침면 파일만 읽어요
+   쓰는 부품 : dypage · page · drvload · app · elements · drive · pagesave
    ※ 이 파일이 없어도 다이어리는 정상 동작 (달력을 눌러도 아무 일 없어요) */
 
         const mo = { built: false, y: 0, m: 0, gen: 0 };

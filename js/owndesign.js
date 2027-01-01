@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/owndesign.js
    📐 내 도안 : 저장 · 목록 · 제작 규칙 · 뽑기
-   쓰는 부품 : coll · owntake */
+   쓰는 부품 : coll · craft · app · drvname · own · maker · dytypes */
 
         /* 🖨 제작 규칙 (도련 11-14) : 내가 만든 도안을 프린터로 뽑을 때 · 상품공방 '🖨 제작 규칙' → prod.js MALANG_PROD.rules (없으면 아래 값)
            seal · paper = 한 시트 · piece = 한 봉투 조각 수 · tape = 한 롤 길이 · tk · memo = 한 묶음 장 수 · leaf = 장 수 */

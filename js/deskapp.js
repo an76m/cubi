@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskapp.js
    💿 앱 카드 (도련 12-28 '6개를 각각 설치하여 팔 생각') : 앱 하나 = 카드 한 장 = 책상소품 종류 'app' (상품 '소품.app' = 앱 이름 leaf · tk · tape · seal · piece · paper · prop · js/tablet.js APPS)
+   쓰는 부품 : deskdrawer · deskitem · deskown · deskgd · deskfn · deskbag · desk
    - 💻 컴퓨터 (종류 'computer' · 기능 pad) 에 끌어다 놓기 = 물어보고 설치 → 카드는 없어지고 그 컴퓨터가 기억해요 (소품 줄 o.app = ['leaf', …]) · 카드 한 장 = 한 대
    - 앱을 지우거나 컴퓨터를 버리면 앱도 같이 사라져요 (카드로 돌아오지 않아요)
    - 컴퓨터가 없으면 🗄️ 서랍장 한 칸 (칸 종류 'app') 에 보관 · 책상 위에 그냥 놓아도 돼요 · 서랍 속 앱 = 책상에 없고 봉투에도 없는 카드 모두 (스티커 서랍처럼 종류째)

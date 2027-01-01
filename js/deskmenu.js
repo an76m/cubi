@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskmenu.js
    🔽 책상 오른쪽 위 메뉴 : 이동 · 꾸미기 · 외출 · 책상으로 돌아가기
-   쓰는 부품 : desk */
+   쓰는 부품 : binderroom · shopscene · settings · basket · deskgd · service · world */
 
         /* 🚪 이동 창 (도련 10-31) : 🏪 기본상품점 (가게 안에서는 🚪 내 방) + ☕ 칸 전부 (#moveCafe · 새 칸 = index.html 에 한 줄)
            칸 톡 = 이동 창 닫고 → 카페 칸이면 카페 창의 그 칸 · 준비중 · 따로 여는 것(인형 · 펫 …)은 그것만 */

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/sticker.js
    🏷️ 스티커 엔진 (도련 11-16 · 책 엔진처럼 · 10년 쓸 기초) : 🪡 핀셋으로 떼어 쓰는 스티커가 같이 쓰는 것 = 여기 하나 · 스티커 종류는 '다른 점'만
+   쓰는 부품 : elements · space · pagesize · gdown · pin · gdhand · ownuse
    - 스티커 종류 : 🏷️ 씰스티커 (js/stickerpeel.js · 하얀 종이에서 떼기) · 🧩 조각스티커 (js/piecebag.js · 봉투 뜯기 · 뒷종이 벗기기) · 📄 모조지스티커 (js/papermaker.js · ✂️ 오리기 · 칼집 · 글씨 · 구김)
    - 엔진이 하는 일 (S-1)
        🪡 핀셋 = stkTwz(x, y) : 핀셋을 들었거나 저절로 쓰면 true · 아니면 그 자리에 '🪡 핀셋을 사용해 주세요' 말풍선 + 핀셋 자리 깜박 (js/gdhand.js twzSay)

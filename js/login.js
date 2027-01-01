@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/login.js
    🚪 로그인 · 로그아웃 · 구경만 : 앱이 켜지는 순서
-   쓰는 부품 : drvnet · drvload · gate · pend */
+   쓰는 부품 : drvname · drive · gate · prod · drvload · savebadge · devsave */
 
         async function postLoginTasks() {
             await recoverPendingBackup();

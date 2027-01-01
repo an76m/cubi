@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dypage.js
    📕 한 권의 쪽 : 몇 쪽까지 있는지 · 어디를 꾸몄는지 · 다음 쪽 · 마지막으로 꾸민 쪽 · 위 바 글
-   쓰는 부품 : 지금 권 js/dytypes.js (dyNow) · 쪽 자리 js/book.js (BookSpot) · 저장 js/drive.js
+   쓰는 부품 : app · dytypes · drvname · page · pref · book · dycase
    키 : dkp_<권 id>_<쪽> = 펼침면 (0 = 표지) · dkb_<권 id> = 다이어리.json (꾸민 날 days) */
 
         /* 📕 다이어리 한 권의 쪽 (도련 · 10-18) : 페이지 수가 정해져 있어요

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/boothroom.js
    📸 포토부스 (도련 11-08 · 🚪 이동 → 📸 포토부스)
+   쓰는 부품 : sound · deskmenu · app · stickerpeel · stickermaker · own
    ▶ 앞 (#bthRoom)
      - 길에서 본 포토부스(img/booth-street.webp) → 캡슐기계 · 벽 달력처럼 포토부스 쪽으로 빨려 들어가며 빛 → 포토부스 앞 (뒤에서 미리 열어 둬요)
      - 포토부스 그림(img/booth.webp · 바탕 없이) + 뒤 배경 = 그림이 아니라 css 로 따로 (벽 · 바닥 · 불빛 · 장식) → 철마다 바꾸기 쉽게 (BTH_THEME · data-th · css/boothroom.css '🎨 배경 테마')

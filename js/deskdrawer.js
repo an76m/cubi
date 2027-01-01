@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskdrawer.js
    🗄️ 서랍 (칸 고르기 · 칸 옮기기 · 서랍 창 · 👆 담는 소품 · 서랍 · 칸 톡 표 DK_TAP · 🗄 열고 닫기 · ✋ 끌기 · 여는 모양 = js/deskdef.js DKD_WAY)
+   쓰는 부품 : deskfn · deskgd · dyacc · deskbook · deskbag · deskapp · deskitem
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🗄️ 서랍장에 넣을 때 그 상품의 칸 종류 (도련 11-20 · 1357 : 봉투 → 서랍은 한 길) : ✏️ gd · 🏷️ h:종류 · 📔 dy · 📒 ab · 🧩 bm */

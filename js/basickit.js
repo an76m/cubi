@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/basickit.js
    📚 기본스티커 목록 · 그림 주소
-   쓰는 부품 : prod */
+   쓰는 부품 : prod · elements · dash · keeptry */
 
         /* 📚 기본스티커 : 그림과 목록은 Cloudflare 그림 보관함(KIT_BASE)에 있어요 (도구/말랑달콤_포장기.html 로 만든 zip 을 올려요)
            - 목록 (상품 조각 kit:… · 1442 · 예전 list.json 과 같은 모양) : images [{ f, c }] 씰 낱장 · sheets [{ c, fs }] 씰 종이 · kits { 종류: [{ c, fs }] · [{ c, f }] }

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/show.js
    👀 페이지에 보이는 것 : 다이어리 페이지에 붙는 기능을 켜고 끄는 스위치 (⚙ 설정 → 설정 → 👀 페이지에 보이는 것)
+   쓰는 부품 : pref · features · tapmenu · dyview · desk · bdring · dypage
    - ⏳ D-day · 🏷️ 씰 하얀 테두리 (📷 사진 꾸미기 창은 꾹 누르기 메뉴로 열어서 스위치가 없어요)
    - 기본값과 다른 것만 설정(설정.json)에 저장 ('diary_show' = { die: 1, … }) · 게스트는 이 기기에만
    - 🏷️ 씰 하얀 테두리(die)는 기본 꺼짐 · 켜면 새로 떼어 붙이는 씰 · 조각 · 포토부스 씰에 하얀 칼선을 둘러요 (js/stickerpeel.js pelBake)

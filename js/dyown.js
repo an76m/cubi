@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyown.js
    📚 가진 다이어리 · 🧩 바인더 재료 목록
+   쓰는 부품 : drive · pref · mine · deskvol · deskbook · drvchunk
    - 📚 다이어리 / 목록.json 'diary_own' = 쓸 수 있는 권 하나에 한 줄 · 줄마다 from (어디서 받았는지 DYO_FROM)
        · 📓 노트 { id: 'my…', t: 'note', … 설계도 } (js/dymaker.js dmkClean) · 다 만들어진 상품이라 받으면 바로 여기에
        · 🗂️ 바인더 { id: 'my…', t: 'binder', cv · cvf (커버 · 커버 from) · rf [끼운 내지 · 내지마다 from] … } · 커버와 내지를 🧩 조립하면 여기에 한 줄 (쓴 재료는 재료 목록에서 빠져요)

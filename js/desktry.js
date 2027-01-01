@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desktry.js
    🏪 적용해보기 : 가짜 빈 방에서 소품 써 보기
-   쓰는 부품 : desk · deskitem */
+   쓰는 부품 : deskitem · deskcustom · desklights · deskskin · desk · desktape · deskview */
 
         /* 🏪 적용해보기 = 가상 빈 방 (도련 11-12 · 11-27 '가상틀에 책상만 가지고 오면 백업 · 저장 막기 · 되돌리기 안 해도 되잖아') : 샵에서 '쓰는 법 + 실제 크기'를 알고 받아요
              - 방 = 벽지 적용해보기와 같은 빈 방 하나 (js/deskskin.js dsRoom · 1920×1080 = 책상과 같은 크기 · 같은 맞춤) · 그 소품만 (📷 집게 사진 = 💡 전구줄과 함께)

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskitem.js
    🧁 책상 소품 정보 : 상품을 소품으로 · 그림 굽기 · 다이어리 밑 깔개
-   쓰는 부품 : prod · deskdef */
+   쓰는 부품 : deskown · deskdrawer · deskdef · prod · pref */
 
 /* 🪑 책상 꾸미기 (도련 10-26 · 💻 PC · 아이패드만 = html.desk-on · 📱 폰은 없어요)
    - 책상 그림(img/desk-wide.webp · 1920×1080 · 도련 11-14 새 기준 · 옆벽 없이 가로선만)과 소품을 한 무대(#deskStage)에 · 무대는 책상 그림 크기 그대로 화면을 꽉 채우게(cover · 아래 맞춤) 늘었다 줄었다

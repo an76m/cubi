@@ -1,4 +1,6 @@
 /* 말랑달콤 다이어리 - js/stickerpeel.js
+   🏷 스티커 떼는 창 : 종이를 펼치고 핀셋 · 손으로 떼기
+   쓰는 부품 : sticker · app · abspace · show · elements · uimode · dytypes
    🔕 떼는 창 위 안내 글(pelSay · #pelHint)은 없앴어요 (도련 11-13 : 뗄 때 화면 위 메세지 영구 삭제)
    🏷️ 씰스티커 떼어 붙이기 : 내스티커에서 고르거나 만들기에서 📌 붙이기를 누르면 페이지 앞에 스티커가 나와요 (🧩 조각스티커는 봉투 연출 js/piecebag.js)
    - 🏷️ 씰 : 하얀 네모(스티커 종이) 위에 씰이 있어요 → 가장자리를 잡고 떼어 원하는 곳에 놓으면 붙어요
@@ -213,7 +215,7 @@
 
         /* src : 그림 하나 또는 여러 개 [src, …] */
         async function openStickerPeel(src, opt) {                       // opt.ts : 🔤 글씨스티커 (붙인 뒤 📷 사진 꾸미기 창이 안 떠요)
-            if (!(opt && (opt.rel || opt.stay)) && !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return false; }   // stay = 다이어리가 책상에 있어도 스티커창만 (js/basket.js dsOpen · 도련 11-05)
+            if (!(opt && (opt.rel || opt.stay)) && !isCoverOpen) { showMsg('먼저 다이어리를 열어 주세요!'); return false; }   // stay = 다이어리가 책상에 있어도 스티커창만 (js/outsheet.js dsOpen · 도련 11-05)
             const list = Array.isArray(src) ? src : [src], own = (opt && opt.own) || null;
             let imgs;
             try { imgs = await Promise.all(list.map(u => u ? pelLoad(u) : null)); } catch (e) { showMsg('스티커를 열지 못했어요.'); return false; }
@@ -233,13 +235,13 @@
             S.rel = (opt && opt.rel) || null; S.relA = null; pelq('pelRoom').classList.toggle('pel-rel', !!S.rel);
             S.own = own; S.ts = !!(opt && opt.ts); S.drag = null; S.gone = 0; S.back = 0; S.mv = { x: 0, y: 0 }; S.on = true;
             pelLayout();
-            if (opt && opt.at && S.board && !S.rel) pelShift(opt.at.x - S.board.cx, opt.at.y - S.board.cy);   // 🗂️ 꺼내 둔 종이를 열면 그 자리에서 (basket.js dsOpen)
+            if (opt && opt.at && S.board && !S.rel) pelShift(opt.at.x - S.board.cx, opt.at.y - S.board.cy);   // 🗂️ 꺼내 둔 종이를 열면 그 자리에서 (outsheet.js dsOpen)
             stkShow(S, 'pelRoom', pelFrame);
             if (S.spot && opt.grab && opt.grab.down()) pelGrab(opt.grab);       // 아직 누르고 있으면 = 그대로 떼어져요
             return true;
         }
         function closeStickerPeel() {
-            const S = pelS, rel = S.rel; if (S.spot) { S.spot.el.style.visibility = ''; S.spot = null; S.lastAt = null; } else if (!rel && S.board && S.own) S.lastAt = { id: S.own.id, x: S.board.cx, y: S.board.cy };   // 🗂️ 꺼내 둔 종이로 돌아갈 자리 (basket.js dsMoveFromPeel)
+            const S = pelS, rel = S.rel; if (S.spot) { S.spot.el.style.visibility = ''; S.spot = null; S.lastAt = null; } else if (!rel && S.board && S.own) S.lastAt = { id: S.own.id, x: S.board.cx, y: S.board.cy };   // 🗂️ 꺼내 둔 종이로 돌아갈 자리 (outsheet.js dsMoveFromPeel)
             stkHide(S, 'pelRoom', 'pel-rel'); S.rel = null; pelNoise(0); pelLiveClear();
             if (rel) { if (rel.close) rel.close(); return; }                     // 🤍 정리 책상은 그대로
             if (window.stkReturn) stkReturn();                                // ✨ 스티커 창에서 왔으면 다시 떠요
@@ -405,7 +407,7 @@
                 const ri = under && under.closest('.ab-rel.srt .ab-it');
                 if (ri && window.abItGrab) { abItGrab(ri, e); return; }       // ✋ 이형지에 놓은 스티커 = 자리 옮기기 (js/basket.js)
                 const sc = under && under.closest('.ab-sc');
-                if (sc && window.abSheetDown) { abSheetDown(sc, e); return; }   // 바구니의 다른 종이 : 톡 = 맨 위로 · 끌어서 매트에 놓기 (js/basket.js abUp)
+                if (sc && window.abSheetDown) { abSheetDown(sc, e); return; }   // 바구니의 다른 종이 : 톡 = 맨 위로 · 끌어서 매트에 놓기 (js/abtouch.js abUp)
                 const tt = under && !under.closest('button') && under.closest('.modal-title'), box = tt && tt.closest('.modal-content');
                 if (box) {                                                       // ✋ 창 제목 줄 = 창 옮기기 (떼는 판이 떠 있어도 · 도련 10-25 · js/winmove.js 와 같게)
                     S.drag = { mode: 'win', box, last: P, x: P[0], y: P[1], ox: parseFloat(box.style.left) || 0, oy: parseFloat(box.style.top) || 0 };

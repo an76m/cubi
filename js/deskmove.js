@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskmove.js
    ✋ 꺼내기 · 넣기 하나로 (도련 11-11 · 현실처럼 · 자유롭게 · 편하게 · 💻 📲 책상)
+   쓰는 부품 : deskgd · deskdrawer · deskitem · deskfn · deskbag · outsheet · deskown
    - 꺼내기 : 톡 = 그 상품이 화면 가운데로 날아와요 (dkFly) · 끌기 = 손으로 끌어내 놓은 자리에 (dkCarry) · 확대한 보관함 = 위로 쏙 뽑은 뒤 그대로 끌어요
    - 넣기 = 밖에 나온 상품을 보관함에 **끌어 놓을 때만** · 묻지 않고 바로 넣어요 (도련 11-13 · 문구가 들어가는 곳 모두 같아요)
        자리가 여럿이면 그 자리만 골라요 (🗄 서랍장 칸 · 🎀 정리함 빈 칸 · 그 종류 서랍이 이미 있으면 바로 거기)
@@ -57,7 +58,7 @@
         const m = document.getElementById('basketKindModal'), box = m && m.querySelector('.modal-content'), u = window.dkDrawerU ? dkDrawerU() : '';
         if (!drawerHit(box, u, x, y)) return false;                            // 🗄️ 넣는 자리 = 하나로 (drawerHit)
         const A = window.dktApi; if (o.k === 'tape' && A) { const w = o.from || A.where(o.id); if (w) A.put(o.id, w, null); }   // 정리함에서 빠져요
-        if (window.dsPutBack) dsPutBack(o.id);                                  // 꺼낸 것 치우기 = 서랍 창이 바로 다시 그려요 (js/basket.js dsDrop)
+        if (window.dsPutBack) dsPutBack(o.id);                                  // 꺼낸 것 치우기 = 서랍 창이 바로 다시 그려요 (js/outsheet.js dsDrop)
         const h = u && dkElOf(u); if (h && window.dkbPulse) dkbPulse(h);
         return true;
     }

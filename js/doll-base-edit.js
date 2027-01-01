@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-base-edit.js
    🧸 내 기본몸 편집기 칸 (앱 인형돌 공방 ① 기본몸 · 도련 12-13 'A : 앱을 상품공방처럼')
+   쓰는 부품 : doll-art · doll-base-edit-html
    - 편집기 = 🧁 상품공방 '🧸 인형돌' 칸과 같은 코드 (js/doll-base-edit-html.js = 도구/AI도구/인형바탕편집/만들기.py 가 기본몸편집_틀.html 로 만들어요 · 고치기는 틀에서)
    - 쓸 때 읽어요 (js/util.js JS_LAZY dollbase) · 화면 전체 칸 안 iframe (편집기 글 · 이름이 앱과 안 섞이게)
    - 🌀 트레이싱 엔진 = 그림판과 같은 파일 (paint_render · trace1 · trace_line · ?v= 지문 그대로 = jsSrc)

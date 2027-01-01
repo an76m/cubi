@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/pattern-recipe.js
    🧾 사용자가 만든 배경지의 "레시피" (다이어리 · 배경지 등록 도구 공용)
+   쓰는 부품 : maker
    - 사용자가 만든 배경지는 CSS 코드가 아니라 짧은 설정값(레시피)으로 저장·전송해요.
        무늬 메이커 : {"v":2,"kind":"mk","bg":"#fff6f9","L":[{"p":"dot","c":"#f9cfdd","s":40,"w":100,"r":0,"o":1}],"im":{…}} (js/maker.js MK · 상품공방 배경지 레시피와 같은 모양)
        그려서     : {"v":1,"kind":"tile","src":"data:image/png;base64,...","w":80,"h":80,"bg":"#ffffff","from":"draw"}

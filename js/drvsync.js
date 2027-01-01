@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvsync.js
    🔔 다른 기기에서 바뀐 것 : 묻기 · 바뀐 파일만 다시 받기
-   쓰는 부품 : drvnet · drvload · onedev */
+   쓰는 부품 : drvload · onedev · drive · ownlist · drvname · ledger · drvkey */
 
         /* =====================================================================
            📱💻 다른 기기에서 바꾼 것 (📱 한 기기 기준 · 도련 11-17)

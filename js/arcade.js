@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/arcade.js
    🕹 오락실 : 게임 표(ARCADE_GAMES) · 창 · 점수 · 소리
-   쓰는 부품 : arcmove · arcmind */
+   쓰는 부품 : arcmove · arcmind · sound · hof · pref · service · settings */
 
 /* 🕹️ 말랑 오락실 : 옛날 오락실 느낌의 미니 게임 + 🧠 두뇌 게임 (카페 → 🕹️ 오락실)
    - 옛날 게임을 그대로 옮긴 게 아니라, 누구나 쓸 수 있는 '게임 방식'으로 새로 만든 말랑달콤 게임이에요.

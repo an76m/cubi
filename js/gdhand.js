@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdhand.js
    ✋ 문구를 손에 들기 : 집기 · 따라오기 · 내려놓기 · 쓰기 (핀셋 · 가위 · 펀칭기 · 테이프 · 집게 모두 이 규칙)
-   쓰는 부품 : 그림 js/gdpic.js · 지금 공간 js/space.js (spPage · spOpen)
+   쓰는 부품 : space · scissors · gdown · clip · dyturn · punch · app
    쓰는 법은 문구마다 : js/scissors.js · js/punch.js · js/gdtape.js · js/clip.js · 핀셋 = js/elements.js */
 
         /* ✂️ 문구함 = 손에 드는 도구 (도련 10-18 · 앞으로 더하는 문구함도 모두 이 규칙 · 쓰는 법만 문구함마다 조금씩)
@@ -46,7 +46,7 @@
         const gdToolOf = n => { for (let t = n && n.closest && n.closest('.bd-tool'); t; t = t.parentElement && t.parentElement.closest('.bd-tool')) if (t.parentElement === gdIp()) return t; return null; };   // 판에 놓인 문구 (예전 '#innerPage > .bd-tool')
         const gdBoxOf = n => { const b = n && n.closest && n.closest('.element-box'); return b && b.parentElement === spPage() ? b : null; };   // 종이에 붙은 꾸밈 (예전 '#canvasArea > .element-box')
         const gdEl = id => { const ip = gdIp(); return ip ? [...ip.querySelectorAll(':scope > .bd-tool')].find(x => x.dataset.t === id) || null : null; };
-        function gdK() { const ip = gdIp(), r = window.dyRect ? dyRect(ip) : ip.getBoundingClientRect(); return { r, k: r.width / (ip.offsetWidth || r.width) || 1 }; }   // 🔄 r = 안 돌린 상자 (js/page.js dyRect)
+        function gdK() { const ip = gdIp(), r = window.dyRect ? dyRect(ip) : ip.getBoundingClientRect(); return { r, k: r.width / (ip.offsetWidth || r.width) || 1 }; }   // 🔄 r = 안 돌린 상자 (js/dyturn.js dyRect)
         const gdTo = (x, y) => { const { r, k } = gdK(); if (window.dyIn) [x, y] = dyIn(x, y); return { x: (x - r.left) / k, y: (y - r.top) / k }; };   // 화면 → 다이어리(innerPage) 자리
         function gdArea() {                                                     // 다이어리 둘레 (집게가 물 자리만큼 조금 넉넉히) · 화면 안
             const cv = spPage(), r0 = cv && cv.getBoundingClientRect(); if (!r0 || !r0.width) return null;

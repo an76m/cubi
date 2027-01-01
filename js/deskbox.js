@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskbox.js
    📦 소품함 창
-   쓰는 부품 : deskown · deskget */
+   쓰는 부품 : deskown · deskitem · deskdef · deskskin · desk · deskedit · deskbag */
 
         /* 📦 소품 보관함 창 */
         /* 🗂 보관함 종류 칸 (도련 10-27 · 드라이브 종류 폴더와 같은 이름 : 서랍장 · 시계 · 책꽂이 … · 많아져도 찾기 쉽게) : 가진 종류만 · [이름 개수] */

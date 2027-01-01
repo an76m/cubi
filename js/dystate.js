@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dystate.js
    🗂 권마다 상태 : 집게 · 구멍 · 링 · 꺼낸 종이를 그 권 폴더 / 상태.json 하나에
-   쓰는 부품 : 저장 js/drive.js (store · STATE_KEY_RE) · 지금 권 js/dypage.js (dkType · dkMap)
+   쓰는 부품 : drive · dytypes · dypage · pref · bdring · drvload · clip
    쓰는 곳 : js/clip.js · js/punch.js · js/bdring.js · js/bdfree.js (bsGet · bsSet) */
 
         /* 📕 권마다 상태 : diary_binder · diary_free · diary_holes { 권 : { 쪽 번호 : … } } · 📎 diary_clips { 권 : { 색 : 자리 } }

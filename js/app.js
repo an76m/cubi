@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/app.js
    공통 상태값 · 알림창 · 글꼴 목록 · 페이지 목록 · 시작(window.onload)
+   쓰는 부품 : textpanel · pagesize · login · book · note · onlyone · pageturn
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         let currentDate = bookSpot(0);                                      // 📍 지금 보는 쪽 (js/book.js BookSpot · 0 = 표지) · 바꿀 땐 curSet
         function curSet(v) { currentDate = bookSpot(v.n); }

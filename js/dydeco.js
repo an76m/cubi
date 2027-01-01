@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dydeco.js
    📒 펼친 둘레 그림 : 뒤 표지 · 가운데 접힘 · 링 · 밴드 · 책갈피 끈
-   쓰는 부품 : 지금 권 js/dytypes.js · 색 js/dycolor.js · 링 그림 js/book.js (BOOK_RING) */
+   쓰는 부품 : dyview · book · dytypes · app · dycolor · dycover · bdring */
 
         /* 페이지 둘레 꾸밈 : 커버(뒤) · 가운데 접힘 · 링 · 밴드 · 책갈피 끈(앞) */
         const dyHy = (b, h) => b === 'ring' && window.bookHoles ? bookHoles(h, 'ring').map(y => (y / h * 100).toFixed(3) + '%') : null;   // 🕳️ 링 · 구멍 자리 = 종이 세로에 대한 % (책상 · 샵 펼쳐보기 · 바인더 조립 같이)
@@ -16,7 +16,7 @@
             if (t.b === 'hard') front.push('<span class="dy-band hard"></span>');
             return [back.join(''), front.join(''), t.b === 'ring' ? `<span class="dy-holes">${'<i></i>'.repeat(12)}</span>` : ''];   // 🕳️ 구멍은 종이 위 · 스티커 아래 (#dyHoleL · 펀칭기로 뚫은 스티커에만 구멍 · bdPierce)
         }
-        function dyDeco() {                                                    // js/page.js refreshLayout 끝에서 불러요
+        function dyDeco() {                                                    // js/pagesize.js refreshLayout 끝에서 불러요
             const page = document.getElementById('innerPage'), cv = document.getElementById('canvasArea'), book = document.getElementById('diaryBook'), wr = document.getElementById('diaryWrapper');
             if (!page || !cv || !book) return;
             const t = dyLook(), mode = dyMode();

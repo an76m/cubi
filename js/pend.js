@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pend.js
    🛟 못 올린 것 이 기기 보관 : 보관 · 꺼질 때 저장 · 다음에 켤 때 되살리기
-   쓰는 부품 : drive · drvsave */
+   쓰는 부품 : drvkey · drvload · drive · drvsave · drvname · devsave · diag */
 
         /* 🛟 못 올린 것 이 기기 보관 (도련 11-22) : 바꾼 뒤 3초 쉬면 (계속 바꿔도 10초에 한 번) 브라우저에 보관
            = 앱이 갑자기 꺼져도 (브라우저가 죽음 · 폰이 앱을 끔 · 전원) 다음에 켜면 알아서 올려요 (recoverPendingBackup)

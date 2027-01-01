@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dycover.js
    📕 표지 꾸미기 : 덮인 겉표지 위에 바로 붙이기 · 펼친 데서 접어 표지로 가기 · 겉표지에 붙인 것 그리기
-   쓰는 부품 : 쪽 js/dypage.js (dkAt(0) = 표지) · 투명커버 js/dycase.js */
+   쓰는 부품 : dypage · page · app · pagesize · pagesave · dyview · pref */
 
         /* 📕 표지 꾸미기 (표꾸 · 도련 10-18) : 모든 다이어리 (도련 12-30 '모두 다 표지꾸미기로')
            - 표지 = 0장 (dkAt(0) = BookSpot 0) · 키 dkp_<권 id>_0 → 권 폴더 표지.json → 속지처럼 스티커 메뉴로 그대로 꾸며요

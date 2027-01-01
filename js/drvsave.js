@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvsave.js
    ⬆ 드라이브에 올리기 : 설정 · 펼침면 · 다시 올리기 · 지문 확인
-   쓰는 부품 : drvfile · drvchunk · drive */
+   쓰는 부품 : drvkey · drive · drvfile · drvname · drvsync · drvload · pend */
 
         /* ---------- 쓰기 : 하루 1파일 덮어쓰기 ---------- */
         /* 화면이 꺼지는 중에도 요청이 끝까지 전송되도록 keepalive 사용 (본문이 64KB 이하일 때만 가능) */

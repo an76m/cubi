@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/desklabel.js
    🏷 이름표 (소품 · 📔 다이어리 · 칸 이름표 · 이름표 창)
+   쓰는 부품 : deskvol · deskbag · deskown · deskfn · app · deskitem · desk
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🏷 소품 이름표 (도련 10-30 : 연결한 소품을 까먹지 않게 · 다이어리 라벨처럼) : 글씨 · 아이콘 · 둘 다 · 라벨 바탕 · 아웃라인 · 글꼴 · 색 · 자리 · 크기

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-store.js
    👧 인형 저장소 : 구글 드라이브에 인형마다 파일 1개, 인형 이름으로 저장
+   쓰는 부품 : drvfile · drvname · drive · doll-body · doll-check · app · drvsave
        내 드라이브 / 말랑달콤 / 인형돌 / 로라.json
        🎭 인형극 : 말랑달콤 / 인형극 / 상황극.json (js/puppet.js)
    - 다이어리(말랑달콤/다이어리)와는 다른 폴더라서 일기·설정 저장과 서로 영향을 주지 않아요.

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-place.js
    🏷 완성한 인형을 페이지 · 씰로
-   쓰는 부품 : doll-render · owntake */
+   쓰는 부품 : app · pagesave · pagedone · dyview · elmove · stickermaker · doll-render */
 
         /* =====================================================================
            📔 일기 페이지와 연결

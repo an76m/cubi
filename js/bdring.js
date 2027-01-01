@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/bdring.js
    🗂️ 바인더 링 : 링을 열고 닫기 · 속지 꺼내기 · 끼우기 (✋ 수동 · ⚡ 자동)
-   쓰는 부품 : 권마다 상태 js/dystate.js · 꺼낸 종이 js/bdfree.js · 구멍 js/punch.js */
+   쓰는 부품 : bdfree · dypage · app · dyturn · gdhand · dystate · pref */
 
         /* 📤 바인더 꺼내서 꾸미기 (도련 10-18) : 6공 바인더로 다꾸하는 사람들처럼
            - 📤 꺼내기 (펼침면 가운데 링 위 작은 버튼) : 링이 열리고 두 쪽이 빠져나와 가운데 틈이 닫혀 맞붙고 · 바인더(표지 · 링)는 빠지고 · 가운데에 테이프가 가로로 붙어요
@@ -38,7 +38,7 @@
             if (fs) { bdSt = { at: bdAt(), open: 1 }; ip.classList.add('dy-bo-go', 'dy-ring-open', 'dy-free-in'); bdFreeOn(fs); requestAnimationFrame(() => requestAnimationFrame(() => ip.classList.remove('dy-free-in'))); }
         }
         /* 📐 6공 바인더 속지 자리 (도련 10-18 · 꺼낼 때 종이가 늘어나지 않고 크기 그대로 미끄러져 와야 해서)
-           - 저장된 자리 = 꺼내서 두 쪽을 맞대 놓은 자리 (양쪽 바깥 틈의 반 --gh 는 종이 밖 · 쪽 기준 mm 로 저장 js/page.js pgToMm)
+           - 저장된 자리 = 꺼내서 두 쪽을 맞대 놓은 자리 (양쪽 바깥 틈의 반 --gh 는 종이 밖 · 쪽 기준 mm 로 저장 js/pagesize.js pgToMm)
            - 링에 끼운 동안은 두 쪽이 틈의 반(--gh)씩 바깥으로 벌어져 있어요 → 왼쪽 쪽에 있는 것은 왼쪽으로 · 오른쪽 쪽에 있는 것은 오른쪽으로 (가운데 = 그것의 가운데 기준)
            - 꺼내면 두 쪽이 크기 그대로 가운데로 미끄러져 와요 (붙은 그림 · 종이 바깥 끝 · 틈 · 구멍이 같이) */
         let bdObs = null;

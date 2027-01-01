@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/desklights.js
    💡 전구줄 (도련 11-03 · 책상 소품 종류 'lights')
+   쓰는 부품 : desktry · deskitem · desktouch · uimode · deskown · desk · deskgd
    - 줄 = 진짜 끈처럼 처지고 출렁여요 (길이는 그대로) · 양 끝 · 중간 핀 = 🛠 책상 꾸미기에서만 끌어요 (줄을 잡으면 그 자리가 새 핀 · 가운데 핀 두 번 톡 = 빼기) · 평소엔 고정
    - 줄에 그림(전구)이 같은 간격으로 매달려요 · 그림 · 피봇 · 크기 · 개수 · 빛 색 · 깜빡임 = 상품 '소품.줄' (상품공방) · 깜빡임 종류의 동작 = 이 파일 DL_BLINK
    - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 톡 = 켜고 끄기 (o.cs.off · js/deskcustom.js dcTap)

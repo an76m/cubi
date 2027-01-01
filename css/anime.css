@@ -63,7 +63,7 @@ html.an .tb-btn::before { display: none !important; }   /* 반짝 하이라이�
 /* ---------- 🧚 로그인 요정 버튼 : 바닥 그림자 연보라 ---------- */
 
 
-/* ---------- ✏️ 필기구통 (js/draw.js pcBuild) : 평면 투톤 분홍 통 · 흰 물방울 · 파스텔 선 ---------- */
+/* ---------- ✏️ 필기구통 (js/pencup.js pcBuild) : 평면 투톤 분홍 통 · 흰 물방울 · 파스텔 선 ---------- */
 html.an .pc-back { background: #d9759a !important; box-shadow: 0 0 0 1.4px var(--an-ol); }
 html.an .pc-front { background: radial-gradient(circle, #fff 0 2.2px, transparent 2.6px) 0 0 / 12px 12px, linear-gradient(100deg, #ffc2d3 64%, #f7a8be 64%) !important;
   border: 1.6px solid var(--an-ol); box-shadow: 6px 7px 0 var(--an-sh) !important; }
@@ -275,7 +275,7 @@ html.desk-on #dyModal .mt-back { visibility: hidden; }   /* 📔 책상에서는
 /* 📖 날짜바 양 끝 왼쪽 · 오른쪽 페이지 스위치 (도련 10-29) : 켜진 버튼 공통 네모(aria-pressed) 없이 그림만 · 켜짐/꺼짐은 진하기로 */
 .page-header .page-side, .page-header .page-side[aria-pressed="true"] { border: 0 !important; background: none !important; box-shadow: none !important; }
 
-/* 🪑 스티커 정리 공간 (도련 10-29 · 💻 컴퓨터 · 📲 패드 · js/basket.js abSpace · abSpaceHtml) : 창이 아니라 화면 전체가 정리하는 책상
+/* 🪑 스티커 정리 공간 (도련 10-29 · 💻 컴퓨터 · 📲 패드 · js/abspace.js abSpace · abSpaceHtml) : 창이 아니라 화면 전체가 정리하는 책상
    · 그림 규칙 = 아웃라인 + 한 색 (그라데이션 · 흐린 그림자 없음) · 무늬는 색 띠를 딱 잘라 (repeating-linear-gradient 딱 끊긴 색)
    · 🧺 등나무 바구니 · 📒 6공 바인더 펼침 · 🤍 스프링 이형지북 + 🟩 커팅 매트 · 둘 다 손잡이 이름표(⠿)를 끌어 옮겨요 */
 #basketKindModal.ab-space { --ol: #8d6f7f; align-items: stretch; justify-content: stretch; }
@@ -295,7 +295,7 @@ html.desk-on #dyModal .mt-back { visibility: hidden; }   /* 📔 책상에서는
 .ab-kmenu { position: absolute; top: calc(100% - 4px); left: 92px; z-index: 30; display: grid; grid-template-columns: repeat(2, auto); gap: 4px; padding: 8px; background: #fff; border: 1.6px solid #e8bfd2; border-radius: 14px; box-shadow: 0 6px 18px rgba(141,111,127,.22); }
 .ab-kmenu button { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border: 0; border-radius: 10px; background: none; color: #7a5a6c; font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; text-align: left; }
 .ab-kmenu button:hover { background: #fff0f6; } .ab-kmenu button.on { background: #ffe3ee; color: #c8457a; }
-/* 📚 종류 + 이 종류 책 (도련 11-23 · js/basket.js abBookGrid · 빈 작업대도 같이) : 표지 + 짧은 이름 · 분홍 테두리 = 지금 작업대 · 분홍 점 = 받아 둔 새 책 */
+/* 📚 종류 + 이 종류 책 (도련 11-23 · js/abbook.js abBookGrid · 빈 작업대도 같이) : 표지 + 짧은 이름 · 분홍 테두리 = 지금 작업대 · 분홍 점 = 받아 둔 새 책 */
 .ab-kmenu:has(.abm-books) { display: flex; gap: 10px; }
 .abm-kinds { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; align-content: start; }
 .ab-kmenu:has(.abm-books) .abm-kinds { grid-template-columns: auto; padding-right: 10px; border-right: 1.5px solid #f5e6ee; }
@@ -345,7 +345,7 @@ html.desk-on #dyModal .mt-back { visibility: hidden; }   /* 📔 책상에서는
 body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur { z-index: 2147483000 !important; }
 
 /* 📒 6공 바인더 (펼친 두 쪽 · 가운데 링 · A5 속지 비율 · 크기는 js abSpaceFit 가 --ph 로) · 한 쪽만 볼 때는 링이 그 쪽 옆 (홀수 쪽 = 왼쪽 쪽 → 링이 오른쪽) */
-.abs-book { width: max-content; }   /* 📚 책 크기 = 책 엔진이 (basket.js abSpaceBook) */
+.abs-book { width: max-content; }   /* 📚 책 크기 = 책 엔진이 (abspace.js abSpaceBook) */
 .abx-tag { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 10px 0 0; }   /* 🏷️ 라벨 · 몇 장 · 빼기 = 책 아래 가운데 (도련 11-22) */
 .abx-tag .ab-lbdesk { flex: 0 1 200px; background: #fffdf6; border-color: var(--ol); }   /* 🏷️ 라벨 = 똑바로 (도련 11-22 · css/style.css .ab-lbdesk 도) */
 .abx-cnt { flex: none; padding: 3px 9px; border-radius: 999px; background: #fffaf2; color: #8a5a6e; font-size: 11.5px; font-weight: 700; }
@@ -357,11 +357,11 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .abx-pg .ab-pk::before, .abx-pg .ab-pk::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .abx-pg .ab-pk::before { background: linear-gradient(var(--pk-top, #d4e7f5) 5.7%, var(--pk-ln, #9cbfd8) 5.9%); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170V0H0Z' opacity='.5'/%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='4.5' stroke-dasharray='1.2 2.4' opacity='.3'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1' opacity='.45'/%3E%3Cpath d='M0 17Q85 44 170 17V15H109C100 15 100 29 85 29C70 29 70 15 61 15H0Z' opacity='.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170V0H0Z' opacity='.5'/%3E%3Cpath d='M0 15H61C70 15 70 29 85 29C100 29 100 15 109 15H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='4.5' stroke-dasharray='1.2 2.4' opacity='.3'/%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23000' stroke-width='1' opacity='.45'/%3E%3Cpath d='M0 17Q85 44 170 17V15H109C100 15 100 29 85 29C70 29 70 15 61 15H0Z' opacity='.1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* 입구 (엄지 홈) · 눌러 붙인 가장자리 */
 .abx-pg .ab-pk::after { background: var(--pk-gl, rgba(255,255,255,.75)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg opacity='.5'%3E%3Cpath d='M9 150L105 22H146L9 222Z' fill='url(%23a)'/%3E%3Cpath d='M58 234L161 102V122L80 234Z' fill='%23fff' opacity='.5'/%3E%3C/g%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.6' opacity='.8' transform='translate(2 -2)'/%3E%3Cpath d='M0 13.6H61C70 13.6 70 27.6 85 27.6C100 27.6 100 13.6 109 13.6H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M150 40Q157 76 148 124' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M16 219Q40 228 70 225' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 244' preserveAspectRatio='none' width='170' height='244'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg opacity='.5'%3E%3Cpath d='M9 150L105 22H146L9 222Z' fill='url(%23a)'/%3E%3Cpath d='M58 234L161 102V122L80 234Z' fill='%23fff' opacity='.5'/%3E%3C/g%3E%3Cpath d='M5 17V234Q5 239 10 239H160Q165 239 165 234V17' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.6' opacity='.8' transform='translate(2 -2)'/%3E%3Cpath d='M0 13.6H61C70 13.6 70 27.6 85 27.6C100 27.6 100 13.6 109 13.6H170' vector-effect='non-scaling-stroke' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M150 40Q157 76 148 124' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M16 219Q40 228 70 225' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* 비닐에 비친 빛 (꽂은 종이 위) */
-.abx-pg .ab-pk.full { background: var(--pk-bg, #eaf4fb); border-color: var(--pk-ln, #9cbfd8); }   /* 🎨 포켓 색 = 상품 '속지모양' (js/basket.js abInVars · 도련 12-10) */
+.abx-pg .ab-pk.full { background: var(--pk-bg, #eaf4fb); border-color: var(--pk-ln, #9cbfd8); }   /* 🎨 포켓 색 = 상품 '속지모양' (js/abfloat.js abInVars · 도련 12-10) */
 .abx-pg .ab-pk.ab-over { border: 2px dashed #ff6b88; background: #ffeef3; }
 .abx-no { position: absolute; bottom: 2.4%; left: 50%; translate: -50% 0; font-size: 11px; color: #b49aa8; font-weight: 700; pointer-events: none; }
 
-/* 📒 🤍 펼친 바인더 · 이형지북 = 창 없이 떠 있는 책 (도련 11-15 · js/basket.js abFlt) : 위 막대 = 다이어리 날짜바처럼 · 막대를 끌면 옮겨져요 · 뒤 화면은 그대로 눌려요 */
+/* 📒 🤍 펼친 바인더 · 이형지북 = 창 없이 떠 있는 책 (도련 11-15 · js/abfloat.js abFlt) : 위 막대 = 다이어리 날짜바처럼 · 막대를 끌면 옮겨져요 · 뒤 화면은 그대로 눌려요 */
 #basketKindModal.ab-flt { --ol: #8d6f7f; }
 #basketKindModal.ab-flt > .modal-content { position: static !important; width: 0 !important; height: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; padding: 0 !important; margin: 0 !important;
     border: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; transform: none !important; animation: none !important; pointer-events: none !important; }
@@ -378,7 +378,7 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk-bar { position: relative; z-index: 9; display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: min(360px, 92vw); height: 42px; padding: 0 6px; box-sizing: border-box;
     border: 2px solid color-mix(in srgb, var(--c2) 52%, #fff); border-radius: 14px; background: color-mix(in srgb, var(--c1) 18%, #fffdfb); color: color-mix(in srgb, var(--c2) 62%, #3c1f2c); font-weight: 800; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bk.mv .bk-bar { cursor: grabbing; }
-.abs-book .bk-bar { cursor: grab; }   /* 📚 스티커 정리 책 = 막대를 끌어 옮겨요 (basket.js abGripOf) */
+.abs-book .bk-bar { cursor: grab; }   /* 📚 스티커 정리 책 = 막대를 끌어 옮겨요 (abspace.js abGripOf) */
 .ab-ph .abs-book .bk-bar { cursor: default; }
 .bk-bar::before { content: ''; position: absolute; top: -8px; left: 50%; width: 46px; height: 13px; transform: translateX(-50%) rotate(-1.5deg); background: var(--c1); opacity: .75; border-radius: 2px; pointer-events: none; }   /* 마테 한 조각 (날짜바처럼) */
 .bk-bar .bk-side, .bk-bar .bk-side[aria-pressed="true"] { color: inherit !important; border: 0 !important; background: none !important; box-shadow: none !important; }
@@ -494,7 +494,7 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .abx-pg .ab-pk.full { cursor: grab; } .ab-pk.ab-lifted .bk-sh { opacity: .35; }
 /* 🧺 톡 = 그 종이를 맨 위로 (겹친 바구니에서 보기 · 도련 10-29) · 끄는 종이는 떼는 판 위로 */
 .abs-basket .ab-sc.up .bk-sh { outline: 3px solid #ffb3c9; outline-offset: 2px; }
-/* 📱 폰 정리 (도련 11-11 · js/basket.js abPh) : 위 = 바인더 · 이형지북 한 쪽 (화면 가득) · 아래 = 서랍 시트가 올라와요 (✂️ 스티커 만들기처럼)
+/* 📱 폰 정리 (도련 11-11 · js/abspace.js abPh) : 위 = 바인더 · 이형지북 한 쪽 (화면 가득) · 아래 = 서랍 시트가 올라와요 (✂️ 스티커 만들기처럼)
    종이를 손가락으로 위로 끌어 포켓에 꽂아요 (톡 → 포켓 톡도) · 서랍 줄은 옆으로 넘겨 봐요 · 🤍 = 종이 톡 → 시트가 매트로 → 🪡 떼어 위로 */
 #basketKindModal.ab-ph > .modal-content { background-image: none !important; background-color: #fbefe2 !important; }
 .ab-ph .abs-bar { flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px 8px; padding-top: max(8px, env(safe-area-inset-top)); }
@@ -550,13 +550,13 @@ body:has(#basketKindModal.ab-space) .ab-ghost { z-index: 2147482000; }
 /* 🤍 이형지북 스티커 = 다이어리에 붙였을 때와 같은 크기 (w · h × 배율 --rk · js abRelK · 도련 10-29) */
 .abs-basket .ab-stripempty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
 
-/* 🗺️ 씰 시트 배치 그대로 (도련 10-29 · js/basket.js abLayHtml) : 흰 종이 위 원래 자리 · 크기 */
+/* 🗺️ 씰 시트 배치 그대로 (도련 10-29 · js/bkcard.js abLayHtml) : 흰 종이 위 원래 자리 · 크기 */
 .bk-lay { position: relative; display: block; width: 100%; aspect-ratio: var(--r, .7); background: #fff; border-radius: 6px; overflow: hidden; }
 .bk-lay > img, .bk-lay > .kit-sp { position: absolute; object-fit: contain; pointer-events: none; }
 .bk-sh:has(> .bk-lay) { padding: 6px; }
 .sh-paper.sh-lay { display: block; padding: 6px; }
 
-/* 🛍️ 받기가 다 끝나면 쇼핑백 (도련 10-29 · js/basket.js bagShow) : 흰 창 없이 봉투만 화면 가운데 톡 → 로그인 다이어리처럼 둥실둥실 (gateBob) · 2.2초 뒤 스르르 · 누르면 닫혀요 · 어떤 창 위에도 */
+/* 🛍️ 받기가 다 끝나면 쇼핑백 (도련 10-29 · js/shopget.js bagShow) : 흰 창 없이 봉투만 화면 가운데 톡 → 로그인 다이어리처럼 둥실둥실 (gateBob) · 2.2초 뒤 스르르 · 누르면 닫혀요 · 어떤 창 위에도 */
 .sh-bag { position: fixed; left: 50%; top: 42%; z-index: 2147483100; display: none; flex-direction: column; align-items: center; gap: 10px; translate: -50% -50%; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .sh-bag.on { display: flex; animation: shBagIn .45s cubic-bezier(.3, 1.5, .5, 1) both; }
 .sh-bag.bye { animation: shBagOut .3s ease both; }
@@ -975,21 +975,21 @@ html.dk-trial #deskCsModal.dct-l { justify-content: flex-start; padding-right: 0
 .ab-ph .abs-bar .ab-done { order: 2; padding: 6px 12px; }
 /* 💾 임시보관 (도련 11-15 · 다이어리와 같은 [💾 임시보관] [✔ 완료] · js/tempsave.js) */
 #basketKindModal.abs-dkmode .abs-grip { background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .08); }
-/* 📒 🤍 책상에서 띄운 스티커첩 = 📔 다이어리처럼 (도련 11-22 · js/basket.js abUpLand · js/book.js desk) : 덮인 동안 막대 없음 · 떠 있는 동안 책상 위 그 권은 숨어요 */
+/* 📒 🤍 책상에서 띄운 스티커첩 = 📔 다이어리처럼 (도련 11-22 · js/abfloat.js abUpLand · js/book.js desk) : 덮인 동안 막대 없음 · 떠 있는 동안 책상 위 그 권은 숨어요 */
 .ab-uphost { position: fixed; inset: 0; z-index: 900; pointer-events: none; --ol: #8d6f7f; }   /* 책상에 띄운 책들 자리 (창 1000 밑 · 다이어리 위 · 빈 곳은 책상을 만져요) */
 .bk.desk.shut .bk-bar { visibility: hidden; }
-.ab-upghost { position: fixed; z-index: 1200; margin: 0; transform: translate(-50%, -50%) scale(1.15) rotate(-3deg); pointer-events: none; filter: drop-shadow(0 10px 16px rgba(120, 70, 60, .3)); }   /* 📒 바인더에서 끌어내는 종이 (js/basket.js abUpWire) */
+.ab-upghost { position: fixed; z-index: 1200; margin: 0; transform: translate(-50%, -50%) scale(1.15) rotate(-3deg); pointer-events: none; filter: drop-shadow(0 10px 16px rgba(120, 70, 60, .3)); }   /* 📒 바인더에서 끌어내는 종이 (js/abfloat.js abUpWire) */
 #deskStage .dk-vol.up { visibility: hidden; }
 .bk-cover .bk-hint { position: absolute; bottom: 7%; left: 50%; font-size: 13px; font-weight: 700; white-space: nowrap; color: #7b5a63; transform: translateX(-50%); animation: bkNudge 1.5s infinite; pointer-events: none; }   /* 📔 다이어리 겉표지 '밀어서 열기' 와 같아요 (style.css .cover-page .drag-hint) */
 @keyframes bkNudge { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(calc(-50% - 6px)); } }
 
-/* 📄 내지 · 📃 속지 샵 썸네일 = 원본 그림 그대로 (종이색 위) + 가운데 이름표 (한 쪽 / 양쪽 포함) (js/basket.js shOrigHtml · 도련 11-28) */
+/* 📄 내지 · 📃 속지 샵 썸네일 = 원본 그림 그대로 (종이색 위) + 가운데 이름표 (한 쪽 / 양쪽 포함) (js/shop.js shOrigHtml · 도련 11-28) */
 .sh-orig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 6px 4px; box-sizing: border-box; pointer-events: none; }
 .sh-og { --oh: 200px; position: relative; display: block; width: min(100%, calc(var(--ar) * var(--oh))); }
 .sh-zlook .sh-og { --oh: min(60vh, 440px); }
 .sh-og .sh-ogt { display: block; width: 100%; aspect-ratio: var(--ar); border-radius: 4px; box-shadow: 0 2px 8px rgba(110, 80, 95, .22); }
 .sh-og :is(img, .sh-th) { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: fill; background: #fffaf2; border-radius: 4px; box-shadow: 0 2px 8px rgba(110, 80, 95, .22); }
-.sh-hole { position: absolute; aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border-radius: 50%; background: #e7dbe1; border: 1px solid #b89aa8; pointer-events: none; }   /* 🕳️ 내지 구멍 (js/basket.js shHolesHtml) */
+.sh-hole { position: absolute; aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border-radius: 50%; background: #e7dbe1; border: 1px solid #b89aa8; pointer-events: none; }   /* 🕳️ 내지 구멍 (js/shop.js shHolesHtml) */
 .sh-oglb { container-type: normal; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; }
 .sh-oglb b { max-width: 86%; padding: 5px 10px; border: 1.6px solid var(--ol, #b79bb0); border-radius: 10px; background: #fffdf6; font-size: 13px; font-weight: 800; transform: rotate(-1.5deg); word-break: keep-all; text-align: center; }
 .sh-infw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 0; }

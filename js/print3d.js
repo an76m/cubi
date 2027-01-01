@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/print3d.js
    🖨️ 3D 프린터 (도련 12-28 · 시안 122 → '상품공방 프린터에 넣고 · 무선으로 · 위에 단추 같은 것 빼고 · 등록') : 🪑 소품 앱에서 만든 소품을 한 층씩 쌓아서 뽑아요
+   쓰는 부품 : deskitem · draft
    - 쓰는 곳 = js/propmaker.js 🖨️ 버튼 (⚙ 에서 고른 프린터 · 도안완성한 소품만) · 무선 = 선 없이 책상 위 프린터가 떠올라요 · 같이 읽어요 (js/util.js JS_LAZY prop)
    - 모습 = 상품 폴더 : 크게.webp (뒤 · 판 · 봉 · 머리 · 틀을 모아 둔 한 장) + 소품.p3 (자리값 · 단위 u) · 앱 코드에 프린터 그림 없음
        p3 = { view 보이는 네모 [x, y, w, h] · parts { back bed bar head frame : [그림 x, y, w, h, 놓는 x, y] } (그림 2px = 1u) · bed 판 윗면 [왼위 x, 오위 x, 위 y, 왼아래 x, 오아래 x, 아래 y] · base 놓이는 y · mid 가운데 x · tip 노즐 끝 [x, y] · fan [x, y] · tube 실이 들어오는 곳 [x, y] · hole 안쪽 [x, y, 오른, 아래] · lcd 화면 [x, y, 오른, 아래] · top 전파가 뜨는 곳 [x, y] · max 뽑는 크기 [w, h] }

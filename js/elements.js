@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/elements.js
    🖼 페이지에 붙이기 : 글 · 그림 넣기 · 크기 · 처음 자리
-   쓰는 부품 : imgsmall */
+   쓰는 부품 : app · space · dyturn · textpanel · elmove · imgsmall · pagedone */
 
 /* 스티커/글/이미지 추가 · 라이브러리 · 요소 이동/회전/크기 · 페이지 내용 저장(saveData)/불러오기
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
@@ -97,7 +97,7 @@
            pageK(pg) = { r: 페이지 화면 상자, k: 확대 비율 } · pageIn(r, x, y) = 화면 점을 페이지 안으로 · elPut = 자리 · 돌기 쓰기
            elCenterTo = 상자 가운데를 화면 점(cx, cy)에 맞춰요 (페이지 안 다른 것들 때문에 생기는 차이까지)
            elPlace = 크기 · 돌기 정하고 → (mid) → 가운데 맞추기 · PADB 14 = .element-box 안쪽 여백 6px · 테두리 1px (양쪽) */
-        const pageK = pg => { const r = window.dyRect ? dyRect(pg) : pg.getBoundingClientRect(); return { r, k: r.width / (pg.offsetWidth || r.width) || 1 }; };   // 🔄 r = 안 돌린 상자 (js/page.js dyRect)
+        const pageK = pg => { const r = window.dyRect ? dyRect(pg) : pg.getBoundingClientRect(); return { r, k: r.width / (pg.offsetWidth || r.width) || 1 }; };   // 🔄 r = 안 돌린 상자 (js/dyturn.js dyRect)
         const pageIn = (r, x, y) => { const v = window.dyIn ? dyIn(x, y) : [x, y], c = [Math.min(r.right, Math.max(r.left, v[0])), Math.min(r.bottom, Math.max(r.top, v[1]))]; return window.dyOut ? dyOut(c[0], c[1]) : c; };   // 🔄 화면 점 그대로 받고 돌려줘요
         function elPut(el, x, y, deg) { el.dataset.posX = x; el.dataset.posY = y; el.style.transform = `translate(${x}px, ${y}px) scale(1) rotate(${deg}deg)`; }
         function elCenterTo(el, cx, cy, k, deg) { const b = window.dyRect ? dyRect(el) : el.getBoundingClientRect(); [cx, cy] = window.dyIn ? dyIn(cx, cy) : [cx, cy]; elPut(el, Math.round(+el.dataset.posX + (cx - (b.left + b.width / 2)) / k), Math.round(+el.dataset.posY + (cy - (b.top + b.height / 2)) / k), deg); }

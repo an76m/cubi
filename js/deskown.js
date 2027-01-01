@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskown.js
    📦 내 소품 목록 : 읽기 · 저장 · 되살리기 · 사진 넣은 소품
-   쓰는 부품 : coll · drive · ownlock */
+   쓰는 부품 : deskitem · coll · deskgift · mine · drvname · drvfile · pref */
 
         /* 📦 내 소품 목록 */
         /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / 목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }

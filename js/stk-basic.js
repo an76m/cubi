@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/stk-basic.js
    🏪 기본상품점 상품 (🎒 유한 스티커 10-25 · js/basket.js) : 처음부터 누구나 받는 기본 스티커
+   쓰는 부품 : basickit · elements · dash · stickerpeel · maker · leafpad · dytypes
    - 🧁 모든 상품 = 서버 (도련 11-02 · 상품공방) · 이 파일엔 그림이 없어요 · 항목마다 P = 상품 속성 (P.선물 = 진열 안 함)
    - 🖼️ 개발자 그림 : Cloudflare 그림 보관함의 기본스티커 (js/basickit.js basicKit) 중 씰 말고 나머지 종류
        🧩 조각 · 📄 모조지 = 숫자 폴더 1개가 한 묶음 (낱장 폴더는 그림 1개가 한 묶음) · 🎀 테이프 · 🧻 떡메 · 📃 속지 · 📝 메모지 = 그림 1장이 1종

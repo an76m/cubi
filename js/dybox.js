@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dybox.js
    📔 다이어리 보관소 창 : 가진 다이어리 · 노트 · 바인더를 늘어놓고 골라 펼쳐요
-   쓰는 부품 : 가진 권 js/dymaker.js (dmkAll) · 지금 권 js/dytypes.js */
+   쓰는 부품 : dytypes · dypage · app · dymaker · page · pagesave · pref */
 
         function dySet(id) {
             const t = id === DY_DEF ? DY_NONE : dyFind(id) || dyNow();

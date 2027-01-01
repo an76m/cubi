@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pagesave.js
    💾 펼침면 저장 · 불러오기 : 화면 ↔ 값
-   쓰는 부품 : drive · elements */
+   쓰는 부품 : app · leafpad · pagedone · page · pagesize · dypage · drive */
 
         async function saveData(showAlert = false) {
             if (!isCoverOpen) return;
@@ -33,7 +33,7 @@
                 if (el.dataset.ph) item.ph = el.dataset.ph;                    // 🕳️ 펀칭기로 같이 뚫린 구멍 (js/punch.js bdPierce)
                 if (img && el.dataset.bgp) item.bgp = 1;                        // 📄 배경 모조지 : 옮겨도 맨 뒤 그대로 (js/papermaker.js · 10-23)
                 if (img && el.dataset.ts) item.ts = 1;
-                if (img && /:/.test(el.dataset.own || '')) item.ow = el.dataset.own;   // 🎒 어느 종이의 몇째 칸인지 (완료할 때 다른 기기에서 이미 쓴 칸이면 빼요 · js/ownuse.js ownCommit · 도련 11-22)                          // 🔤 글씨스티커 : 📷 사진 꾸미기 창이 안 떠요 (js/page.js getSelectedPhoto)                       // 📄 모조지스티커 : 옮길 때 떼지 않고 살짝 떠서 (아래 makeTransformable)
+                if (img && /:/.test(el.dataset.own || '')) item.ow = el.dataset.own;   // 🎒 어느 종이의 몇째 칸인지 (완료할 때 다른 기기에서 이미 쓴 칸이면 빼요 · js/ownuse.js ownCommit · 도련 11-22)                          // 🔤 글씨스티커 : 📷 사진 꾸미기 창이 안 떠요 (js/textpanel.js getSelectedPhoto)                       // 📄 모조지스티커 : 옮길 때 떼지 않고 살짝 떠서 (아래 makeTransformable)
                 if (img && el.dataset.frame) {                                  // 📷 사진 틀 (js/frame.js)
                     item.fr = el.dataset.frame;
                     if (el.dataset.caption) item.cp = el.dataset.caption;
@@ -56,7 +56,7 @@
                 if (showAlert) showMsg('⏳ 이 날짜를 아직 드라이브에서 불러오는 중이에요.<br>잠시 후 다시 저장해 주세요.');
                 return;
             }
-            const day = { v: 4, i: elementsData };                              // 📏 v4 = 쪽 기준 mm (js/page.js pgToMm)
+            const day = { v: 4, i: elementsData };                              // 📏 v4 = 쪽 기준 mm (js/pagesize.js pgToMm)
             { const sj = window.lfPackNow ? lfPackNow() : {}; if (sj.l || sj.r) day.sj = sj; }   // 📃 쪽마다 붙인 속지 (js/leafpad.js · 내지는 그 다이어리 내지 상품이라 적지 않아요)
             const has = !!(elementsData.length || day.sj), txt = has ? JSON.stringify(day) : null;
             if (window.pgSave && pgSave(dayKey, txt)) return;                    // ✅ 완료 전 = 드라이브에 올리지 않고 이 기기에만 (✅ 완료할 때 한 번 · js/pagedone.js · 도련 11-14)

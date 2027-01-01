@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/roomexit.js
    🚪 내 방 나가기 = 🌙 잠들기 (도련 11-23 · 12-04 = 왼쪽 아래 ⏻ 전원 버튼 rxPower · 앱 어디서나 늘 보여요)
+   쓰는 부품 : pend · ownuse · phonepaint · tablet · doll-base-edit · doll-room · drive
    ① 로그인 때 보던 문 화면 (그림만 · 로그인 창 · 글씨 없이 · css/roomexit.css 가 같은 그림을 써요 · #driveGate 는 건드리지 않아요)
    ② 저장 못 한 것을 드라이브에 모두 올리며 게이지 (설정 · 책상 · 목록 = drvsave.js flushUpload · 모음 = coll.js collPump
       · 스티커 목록 = ownlist.js ownSerial · 못 쓴 칸 ownReplay · 실물 목록 = mine.js mineFlush) · 기다리던 것만 올려요 (새 요청을 만들지 않아요)

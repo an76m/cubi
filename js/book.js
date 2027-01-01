@@ -1,9 +1,10 @@
 /* 말랑달콤 다이어리 - js/book.js
    📚 책 엔진 (도련 11-15 · 10년 쓸 기초) : 모든 책이 같이 쓰는 것 = 여기 하나 · 책 종류는 '다른 점'만 알려 줘요
+   쓰는 부품 : dydeco · maker · uimode · dyview · dystrap · dytypes · covflip
    - 누가 무엇을 써요 (도련 11-16 · 1233 ~ 1238 다 끝)
-       📒 스티커바인더 · 🤍 이형지북 (js/basket.js abFlt) = bookOpen 통째로 (표지 · 넘기기 · 막대 · 보기 · 크기)
+       📒 스티커바인더 · 🤍 이형지북 (js/abfloat.js abFlt) = bookOpen 통째로 (표지 · 넘기기 · 막대 · 보기 · 크기)
        📓 노트 · 🗂️ 바인더 (js/page.js · js/bdring.js) = 쪽 그리기 · 저장은 다이어리 것 + 아래 공통 부품
-       📒 🤍 스티커 정리 (js/basket.js abSpaceBook · 1408 · 도련 11-22 '스티커 정리 이형지북도 띄운 책처럼 · 공통은 통일') = bookOpen 통째로 · inline · 펼친 채 (stay)
+       📒 🤍 스티커 정리 (js/abspace.js abSpaceBook · 1408 · 도련 11-22 '스티커 정리 이형지북도 띄운 책처럼 · 공통은 통일') = bookOpen 통째로 · inline · 펼친 채 (stay)
        🧩 바인더 조립 작업대 (js/binderroom.js · 1374 · 도련 11-21 '다이어리처럼 현실적으로') = bookOpen 통째로 · inline (작업대 안) · 덮인 표지 → 펼치고 → 내지를 끼우면 쪽이 생겨요 → 넘겨 봐요
        공통 부품 = BookSpot (쪽 자리) · bookSide (◧◨) · bookCurlAt (넘어가는 그림) · bookTurner (넘기기 손길) · bookMover (막대 끌기)
    - 엔진이 하는 일
@@ -233,7 +234,7 @@ function bookOpen(host, spec) {
         let h = Math.min(H - padH, (Math.min(W - 16, 1500) - padW) / ((t ? 2 : 1) * R), mm[1] * MM_PX);
         if (e1) h = mm[1] * Math.min(MM_PX, (H - padH + 28 - e0.t - e0.b) / (mm[1] + e1.t - e0.t + e1.b - e0.b), (Math.min(W - 16, 1500) - (t ? 2 : 1) * e0.r) / ((t ? 2 : 1) * (mm[0] + e1.l + e1.r - e0.r)));
         h = Math.max(spec.inline ? 140 : 220, Math.floor(h));                  // 🧩 작업대 안 = 더 작아도 돼요 (📱 폰)
-        if (spec.ph) h = Math.round(spec.ph());                                // 📐 ph = 쓰는 곳이 정한 쪽 높이 (📒 🤍 스티커 정리 · 바구니 옆 남은 자리 · basket.js abSpaceFit)
+        if (spec.ph) h = Math.round(spec.ph());                                // 📐 ph = 쓰는 곳이 정한 쪽 높이 (📒 🤍 스티커 정리 · 바구니 옆 남은 자리 · abspace.js abSpaceFit)
         if (spec.real) h = Math.round(mm[1] * MM_PX);                         // 📏 real = 늘 실제 규격 크기 (화면보다 크면 자리 안에서 밀어 봐요 · 🧩 바인더 조립 · 도련 11-21)
         B.root.style.setProperty('--ph', h + 'px'); B.root.style.setProperty('--pw', (spec.frame ? h * R : Math.floor(h * R)) + 'px'); B.root.style.setProperty('--mmk', (h / mm[1]).toFixed(4)); B.k = h / mm[1]; { const V = bookVars(spec, B.k); for (const k in V) if (V[k]) B.root.style.setProperty(k, V[k]); }   // --mmk = 화면에서 1mm (px 숫자)
         if (spec.inline) return;                                              // 자리 안 = 옮기지 않아요 (가운데 · css .bk.inline)
@@ -349,7 +350,7 @@ window.bookHoles = bookHoles; window.BOOK_RING = BOOK_RING; window.BOOK_RINGS = 
 /* 🏪 샵 펼쳐보기 (도련 11-25 '받아서 책상에서 펼쳐 볼 때 그 모습을 샵에서 · 현실처럼') : 받기 전에 그 책을 규격 크기로 펼쳐 넘겨 봐요
    - 책 = bookOpen 그대로 (덮인 표지 → 밀어서 펼치기 · 넘기기 · ◧ ◨ · 막대 끌기) · 크기 = 실제 규격 (화면이 작으면 줄여요 · 책상에 띄운 책과 같아요)
    - 저장 없음 · 닫으면 사라져요 · 닫기 = 책 막대 ✕ (다이어리 날짜바처럼) · 책 밖 바탕 누르기 · 바탕 = 🏪 사용해보기와 같은 .gdt
-   - 쓰는 곳 = js/basket.js shZoom (📔 다이어리 · 노트 · 바인더 표지 · 내지 = js/dyshop.js dyTrySpec · 📒 🤍 = basket.js abTrySpec) */
+   - 쓰는 곳 = js/shopget.js shZoom (📔 다이어리 · 노트 · 바인더 표지 · 내지 = js/dyshop.js dyTrySpec · 📒 🤍 = abfloat.js abTrySpec) */
 const BKT_SIDE = 'malang_bktry_side';
 function bookTry(spec) {
     bookTryOff(); shopTry('book', true);

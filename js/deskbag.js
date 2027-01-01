@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskbag.js
    🛍️ 가게에서 사 온 봉투 (책상 위 봉투 · 봉투 속 카드 · 꺼내 넣기 · 봉투 속 = 아직 꺼내지 않은 것)
+   쓰는 부품 : deskdrawer · deskfn · deskitem · deskvol · desk · pref · shopget
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🛍️ 가게에서 사 온 봉투 (도련 10-30) : 기본상품점 가게에서 산 것이 봉투에 담겨 책상 앞쪽에 똑바로 놓여요 (끝없이 · 저장 = 'diary_desk_bags')
@@ -24,7 +25,7 @@
         const dkHomesSet = v => { const was = typeof prefGet === 'function' ? prefGet(DKH_KEY, DKH_LOCAL) : null; if (typeof prefSet === 'function') prefSet(DKH_KEY, DKH_LOCAL, v); if (window.dbkSlotGone) dbkSlotGone(was, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 📔 📒 칸이 빠지거나 바뀌면 안의 책은 책상 위로 (js/deskbook.js)
         const dkbSub = it => it.ck ? '다이어리 커버' : it.ds ? (it.ds === 'wall' ? '벽지' : '책상') : dkbKey(it) === 'app' ? '앱 카드' : it.al ? `${DKH_NAMES[it.k] || ''} 스티커첩` : DKH_NAMES[it.k] || '';   // 이름이 없는 상품 = 무엇인지
         const dkGdIc = it => { const p = it.k === 'gd' && it.gid && window.gdPic ? gdPic(it.gid) : null; return p ? `<i class="dkb-gd${p.h / p.w > 2.2 ? ' tall' : ''}"><img src="${htmlEsc(p.u)}" alt="" draggable="false"></i>` : ''; };   // ✏️ 문구 = 그 상품 그림 (도련 11-03 · 현실처럼 · 길쭉한 필기구는 비스듬히)
-        const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/basket.js shLookKeep · 도련 11-03)
+        const dkLkIc = it => { const h = it.lk && window.shLookMini ? shLookMini(it.lk) : ''; return h ? `<i class="dkb-lk"><span class="dkb-lkin k-${htmlEsc(it.k || '')}">${h}</span></i>` : ''; };   // 🛍️ 산 모습 그대로 (샵 진열 그림 · js/shopget.js shLookKeep · 도련 11-03)
         const dkKindIc = it => (it.ck && window.ckMini ? ckMini(it.ck) : '') || (dkbKey(it) === 'app' ? `<img class="dkb-app" src="${htmlEsc(dkCat(it.id).src)}" alt="" draggable="false">` : '') || dkGdIc(it) || dkLkIc(it) || (it.ds ? `<i>${it.ds === 'wall' ? '🧱' : '🪵'}</i>` : it.al ? `<i>${it.n === '이형지북' ? '🤍' : '📒'}</i>` : (it.pic || it.src) ? `<img src="${htmlEsc(it.src)}" alt="">` : `<i>${{ gd: '✂️', desk: '🪑', bg: '🌈', tool: '📔' }[it.k] || (window.stkArt ? stkArt(it.k) : '🎁')}</i>`);
         const dkBagXY = (bg, n) => isFinite(+bg.x) && isFinite(+bg.y) ? [+bg.x, +bg.y] : [960 + [0, -300, 300, -600, 600][n % 5] + 41 * Math.floor(n / 5), 953 - 16 * Math.floor(n / 5)];
         function deskBagAdd(L, key) {                                        // key = 같은 봉투에 모으기 (🕹 인형뽑기 한 번 들어간 동안 · js/clawroom.js)

@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/phonepaint.js
    🎨 폰 그림판 (도련 11-14 : '폰 스티커 만들기 다듬기 · 속지 · 떡메 · 마테 · 씰 · 조각 · 모조지 다 동일한 규칙')
+   쓰는 부품 : padpaint · ppmemo · tempsave · service · craft · draft · tablet
    - 📱 ✂️ 작업실 → 종류 → ＋ 새로 만들기 → 🎨 그려서 만들기 (js/craft.js CRAFT_WAYS.paint · 폰에서만)
    - 그림판 = 📱 태블릿 그림판 그대로 (js/padpaint.js ppOpen) · 화면만 한 손 크기로
        위 : ‹ · 제목 · 💾 저장 상태 / 그림판 막대 (🖌️ 픽셀 · ✒️ 벡터 · 종류마다 다른 칸 · ↶ ↷ · 옆으로 밀어요)

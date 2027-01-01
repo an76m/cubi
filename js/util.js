@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/util.js
    🧰 공용 도구 (도련 10-30 : 같은 걸 파일마다 또 만들지 않기 · 새 기능도 여기 것을 써요)
+   쓰는 부품 : sound · dash · app · dystrap · uimode · settings · deskmenu
    - htmlEsc(글) : 화면에 넣는 글을 안전하게 (& < > " ')
    - strFp(글) : 글의 짧은 지문 (같은 글 = 같은 지문 · 임시보관이 드라이브 그때 모습과 같은지 볼 때 · 도련 11-22)
    - josa(낱말, 받침 있을 때, 없을 때) : 낱말 + 조사 (예 josa('바구니', '으로', '로') = '바구니로') · josaOf = 조사만
@@ -110,13 +111,13 @@ const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).pa
    - JS_GO = 들어가는 함수 : 부르면 묶음을 읽고 → 진짜 함수 (진짜가 이 이름을 덮어써요) · 값이 함수면 = 아직 안 읽었을 때 그것만 (닫기 · 고침 확인 = 열린 적 없으니 할 일 없음)
    - 새 방 = JS_LAZY 한 줄 + JS_GO 한 줄 + index.html 은 <script> 대신 keepFiles 에 */
 const JS_LAZY = {
-    paint: ['xform', 'paperview', 'shapekit', 'glshape', 'envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo', 'padpaint', 'padtourview', 'padtour'],      // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌 · 🧩🌀 cssblocks · svgblocks = 숨긴 CSS · SVG 레이어 · 앱 열 때 안 불러요 12-23) · 🪜 징검다리 창 (12-17) · 🕹 xform = 조절 틀 하나 (모션도 같이 · 12-20) · 💠 shapekit = 도형 엔진 (12-20) · 🎓 따라 보기
+    paint: ['xform', 'paperview', 'shapekit', 'glshape', 'envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo', 'padpaint', 'pplayer', 'ppcolor', 'ppshape', 'ppblock', 'pplag', 'ppcurve', 'pphandle', 'ppui', 'ppview', 'ppbrush', 'ppvec', 'pptouch', 'ppfx', 'ppstack', 'pphist', 'ppprops', 'ppbake', 'ppseal', 'ppsize', 'ppsave', 'ppdraft', 'ppmemo', 'padtourview', 'padtour'],      // 🎨 그림판 (🧻 paperview = 종이 보기 · 모션과 한 벌 · 🧩🌀 cssblocks · svgblocks = 숨긴 CSS · SVG 레이어 · 앱 열 때 안 불러요 12-23) · 🪜 징검다리 창 (12-17) · 🕹 xform = 조절 틀 하나 (모션도 같이 · 12-20) · 💠 shapekit = 도형 엔진 (12-20) · 🎓 따라 보기
     prop: ['shapekit', 'print3d', 'propmaker'],                                                         // 🪑 소품 앱 (컴퓨터 · js/tablet.js wsProp · 도련 12-28)
     nodemake: ['nodemake'],                                                      // 🧩 부품 만들기 창 (＋ 부품 만들기를 누를 때)
     trace: ['paint_render', 'trace1', 'trace_line'],                             // 🌀 트레이싱 엔진 (그림판 안에서)
     envfx: ['envfx', 'envfxmore', 'nodefx', 'stackfx', 'mocore', 'glmotion', 'stackmo'],   /* 🎬 mocore · glmotion · stackmo = 필터 모션 부품 (예전 모션 코드 그대로) */                                                          // 🪞 필터 엔진만 (js/fxlive.js · 필터 스티커가 보일 때)
-    puppet: ['puppet'],                                                          // 🎭 인형극
-    charmove: ['glrun', 'char-move'],                                            // 🪄 캐릭터 움직이기
+    puppet: ['puppet-data', 'puppet', 'puppet-play'],                                                          // 🎭 인형극
+    charmove: ['glrun', 'char-move', 'char-parts', 'char-room'],                                            // 🪄 캐릭터 움직이기
     glshape: ['shapekit', 'nodefx', 'glshape'],                                            // ⚡ 모양 스티커 (js/fxlive.js · 레시피 스티커가 보일 때)
     fortune: ['fortune'],                                                        // 🔮 포춘카드
     tojeong: ['lib/korean-lunar-calendar.min', 'tojeong'],                       // ☀️ 토정비결 (음력)
@@ -134,6 +135,7 @@ const JS_ONCE = {}, JS_FILE = {};
 const jsSrc = n => { const t = document.getElementById('keepFiles'), s = t && t.content.querySelector(`script[src^="js/${n}.js?"]`); return s ? s.getAttribute('src') : 'js/' + n + '.js'; };
 function jsNeed(g) {
     if (!JS_LAZY[g]) return Promise.reject(new Error('jsNeed ' + g));
+    if (!JS_ONCE[g]) JS_LAZY[g].forEach(n => { if (JS_FILE[n]) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = jsSrc(n); document.head.appendChild(l); });   // ⚡ 한꺼번에 받아 두고 차례대로 켜요 (도련 2027-01-01 · 파일이 많아도 안 느리게)
     return JS_ONCE[g] || (JS_ONCE[g] = JS_LAZY[g].reduce((q, n) => q.then(() => JS_FILE[n] || (JS_FILE[n] = new Promise((ok, no) => {   // 같은 파일은 묶음이 달라도 한 번만 (두 번 읽으면 셰이더 판이 두 벌 생겨요 · 12-26)
         const s = document.createElement('script'); s.src = jsSrc(n); s.onload = ok; s.onerror = () => { delete JS_ONCE[g]; delete JS_FILE[n]; no(new Error('📦 못 읽었어요 ' + n)); }; document.head.appendChild(s);
     }))), Promise.resolve()));

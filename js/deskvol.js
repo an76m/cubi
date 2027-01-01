@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskvol.js
    📔 책상 위 다이어리 권 (자리 · 모습 · 그림 · 권 모습 창 · 이름표 · 🧺 책 바구니 확대)
+   쓰는 부품 : deskbag · dytypes · desk · deskmove · deskgd · deskitem · pref
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 📔 책상 위 다이어리 : 톡 = 그 자리에서 떠올라 화면 가운데로 · 책상 빈 곳 톡 = 접혀서 제자리로 (js/drive.js) · 그림 = .dk-vol 틀 하나 (아래 dkVolsPaint) */
@@ -75,7 +76,7 @@
         /* 🛍️ 가게에서 산 다이어리 · 스티커첩 = 봉투 속 (도련 10-30 : 꺼내 놓기 전엔 책상에 없어요) · 'diary_desk_dy' 의 _bag = [id] · 꺼내 놓으면 빠져요 (dkvPlace) */
         const dkBagged = () => { const b = dkyMap()._bag; return Array.isArray(b) ? b : []; };
         /* 🎁 처음 선물 권 자리 (도련 11-06 · 상품공방 '처음책상' { x, y, p: side · front · lay } · 앱은 그대로) : 자리가 없으면 🛍️ 봉투에 (꺼내 놓을 때까지 책상에 없어요)
-           L = [{ id, spot, n : 이름, al : 스티커첩, k : 그 종류 }] · js/dymaker.js dmkStarter · js/basket.js bkStarterTools */
+           L = [{ id, spot, n : 이름, al : 스티커첩, k : 그 종류 }] · js/dymaker.js dmkStarter · js/shop.js bkStarterTools */
         const dkySpot = v => v && typeof v === 'object' && isFinite(+v.x) && isFinite(+v.y) && v.x !== '' && v.y !== '' && ['side', 'front', 'lay'].includes(v.p) ? { x: Math.round(+v.x), y: Math.round(+v.y), p: v.p } : null;
         function deskVolInit(L) {
             if (typeof prefSet !== 'function' || !Array.isArray(L) || !L.length) return;

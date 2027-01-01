@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-room.js
    🧸 인형 만들기 방 : 열기 · 닫기 · 단계 · 되돌리기 · 확대
-   쓰는 부품 : doll-render · doll-panel · doll-touch */
+   쓰는 부품 : doll-shelf · doll-body · doll-touch · tempsave · doll-check · settings · doll-render */
 
 /* 👧 인형방 : 맨몸 인형에서 시작해 단계별로 인형 만들기 (쉬움 · 어려움)
    - ① 피부 → ② 눈·코·입 → ③ 헤어 → ④ 화장 → ⑤ 옷 → ⑥ 옷 꾸미기 → ⑦ 소품 → ⑧ 완성 (맨몸 인형에서 시작)

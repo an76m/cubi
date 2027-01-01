@@ -71,7 +71,7 @@
         .diary-book {
             width: 100%; height: 100%; position: relative;
         }
-        .diary-wrapper.pgm-on { cursor: grabbing; }   /* ✋ 페이지 옮기는 중 (js/page.js setupPageMove) */
+        .diary-wrapper.pgm-on { cursor: grabbing; }   /* ✋ 페이지 옮기는 중 (js/pagesize.js setupPageMove) */
 
         .page {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -91,7 +91,7 @@
         .cover-page, .flap.cover-back { top: 48px; height: auto; bottom: 0; }   /* 📏 표지 = 실제 한 쪽 종이 크기 (위 날짜바 자리 48px 는 빼요) */
         html.is-phone .cover-page, html.is-phone .flap.cover-back { top: 42px; bottom: -6px; width: calc(100% + 6px); }   /* 📱 겉표지 = 펼친 뒤 표지판과 같은 크기 (종이 둘레 + 6px · css/anime.css 📱 .dy-cov · 넘길 때 커지지 않게 · 도련 11-10) */
         @keyframes phIn { from { opacity: 0; } }
-        .inner-page.ph-in .page-header { animation: phIn .5s ease both; }   /* 표지를 다 넘긴 뒤 날짜바가 스르륵 (js/page.js endCurl) */
+        .inner-page.ph-in .page-header { animation: phIn .5s ease both; }   /* 표지를 다 넘긴 뒤 날짜바가 스르륵 (js/pageturn.js endCurl) */
         .inner-page.ph-wait .page-header { opacity: 0; }                    /* 표지를 넘기는 동안 밑 장의 날짜바는 숨겨요 */
 
         /* 📄 속지 : 날짜 알약은 위에 따로 떠 있고, 종이(캔버스)는 그 아래 별도 카드 */
@@ -2213,8 +2213,8 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 @keyframes dhGo { 0% { opacity: 0; transform: translateX(0); } 30%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateX(-7.6cqw); } }
 @media (prefers-reduced-motion: reduce) { .dh-ar { width: 3.4cqw; } .dh-ar svg { animation: none; } .dh-ar svg:first-child { opacity: 1; } }
 
-/* 📏 종이 위 무늬 (줄 · 모눈 · 도트 · 깅엄 · 구멍) = mm (도련 11-16 : 규격이 달라도 모눈 5mm 는 5mm) · --mm = 화면에서 1mm (js/page.js refreshLayout · 처음엔 CSS 1mm) */
-:root { --mm: 1mm; --gap: 8mm; --gh: 4mm; }   /* --gap · --gh = 링 바인더 두 쪽 사이 틈 · 틈의 반 (js/maker.js MK.GAP · js/page.js refreshLayout) */
+/* 📏 종이 위 무늬 (줄 · 모눈 · 도트 · 깅엄 · 구멍) = mm (도련 11-16 : 규격이 달라도 모눈 5mm 는 5mm) · --mm = 화면에서 1mm (js/pagesize.js refreshLayout · 처음엔 CSS 1mm) */
+:root { --mm: 1mm; --gap: 8mm; --gh: 4mm; }   /* --gap · --gh = 링 바인더 두 쪽 사이 틈 · 틈의 반 (js/maker.js MK.GAP · js/pagesize.js refreshLayout) */
 /* 📄 내지 · 📃 속지 = 종이 한 쪽씩 (도련 11-16 · js/leafpad.js) : ::before = 왼쪽 쪽 · ::after = 오른쪽 쪽 (규격 가로 mm · 가운데에 맞붙인 자리 · 링에 끼운 동안 틈의 반씩 비켜요)
    한 쪽 = 속지 (--sj-l · --sj-r · 붙였을 때만) 위 · 내지 무늬 (--nj-l · --nj-r = 내지무늬 상품) · 그 위에 붙인 것들 (isolation 으로 종이는 맨 아래) */
 .inner-page .canvas-area { isolation: isolate; background: var(--page-bg); box-shadow: 0 0 0 4px #fff, 1cqw 2cqw 5cqw rgba(160,90,110,.16); }
@@ -2644,7 +2644,7 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
    /* 📄 모든 창 아래 가운데 · 따로 한 겹으로 그려서 장을 넘긴 뒤에도 시트에 가려지지 않게 (아이폰 · 폰 브라우저) */
    /* 🗂 수첩 : 제목(위 칸) 바로 아래 카테고리 (js/stknote.js snbCatsSync) */
 
-/* ✏️ 📒 수첩 모드 펜꽂이 (js/draw.js pcOpen) : 페이지 가운데 길쭉한 펜꽂이에 섞여 꽂힌 필기구 · 위로 뽑기 · 페이지 오른쪽 아래 작은 펜꽂이에 꽂으면 완료 */
+/* ✏️ 📒 수첩 모드 펜꽂이 (js/pencup.js pcOpen) : 페이지 가운데 길쭉한 펜꽂이에 섞여 꽂힌 필기구 · 위로 뽑기 · 페이지 오른쪽 아래 작은 펜꽂이에 꽂으면 완료 */
 .pc-room { position: fixed; inset: 0; z-index: 1500; pointer-events: none; }
 .pc-room[hidden] { display: none; }
 body.pen-rest .draw-layer { pointer-events: none; }   /* ✏️ 필기구가 쉬는 동안은 페이지 · 스티커가 그대로 눌려요 (js/draw.js penRest) */
@@ -3171,7 +3171,7 @@ html #diaryBook .inner-page.dk-cover .canvas-area { background: none !important;
 #diaryBook.dk-cv > #coverPage > .cv-deco { display: none; }   /* 붙인 것은 위 장에 진짜로 있어요 */
 html.dy-strap #diaryBook.dk-cv > .cv-strap { display: block !important; z-index: 12; }
 html.desk-on .inner-page.dk-cover .page-header { visibility: hidden; }
-/* 📕 딱딱한 표지 넘기기 (js/page.js coverSwing) */
+/* 📕 딱딱한 표지 넘기기 (js/pageturn.js coverSwing) */
 .cover-page.cv-swing { transform-origin: 0 50%; z-index: 10030; will-change: transform; }
 .cover-page.cv-spine { transform-origin: 0 50%; z-index: 10029; pointer-events: none; }
 .cover-page.cv-spine .drag-hint { visibility: hidden; }
@@ -3467,7 +3467,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .ab-sc.ab-lifted, .ab-st.ab-lifted { opacity: .35; }
 .ab-stripempty { padding: 18px 8px; color: #fff; font-size: 12.5px; text-shadow: 0 1px 2px rgba(80,40,10,.4); }
 .ab-chip { flex: none; display: inline-block; width: 12px; height: 15px; border-radius: 2px 4px 4px 2px; background: var(--c1); box-shadow: inset 3px 0 0 var(--c2); }
-/* 📥 받아 둔 책 불러오기 (도련 11-08 · js/basket.js abFreeHtml) */
+/* 📥 받아 둔 책 불러오기 (도련 11-08 · js/abbook.js abFreeHtml) */
 .ab-free { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
 .ab-freeb { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 2px solid #f3a6c0; box-shadow: 0 3px 0 #f3a6c0; font: inherit; color: #6b3f55; cursor: pointer; }
 .ab-freeb b { font-weight: 400; }
@@ -3531,7 +3531,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .ab-pk .bk-sh.k-tape > *, .ab-pk .bk-sh.k-tk > *, .ab-pk .bk-sh.k-memo > *, .ab-pk .bk-sh.k-leaf > * { zoom: 1.5; }
 /* 🏪 기본상품점 한 쪽 = 3줄 · 확대 버튼 줄 맞춤 · 얇은 점선 (도련 10-25) */
 #shelfKindModal .sh-wrap { max-height: none; overflow: visible; }
-.sh-tip { margin: 0 2px 8px; padding: 7px 10px; border-radius: 10px; background: #fff6f9; border: 1.5px dashed #f2bfd0; font-size: 12px; line-height: 1.5; color: #8a5a6a; word-break: keep-all; text-align: left; }   /* 💡 매대 사용 팁 (도련 10-31 · js/basket.js SH_TIPS) */
+.sh-tip { margin: 0 2px 8px; padding: 7px 10px; border-radius: 10px; background: #fff6f9; border: 1.5px dashed #f2bfd0; font-size: 12px; line-height: 1.5; color: #8a5a6a; word-break: keep-all; text-align: left; }   /* 💡 매대 사용 팁 (도련 10-31 · js/shop.js SH_TIPS) */
 .sh-tip b { color: #c2457a; }
 .sh-grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px 10px; padding: 4px 4px 2px; }
 .sh-grid .sh-item { flex: none; min-width: 0; padding-bottom: 8px; border-bottom: 1px dashed #f6c3d5; }
@@ -3657,10 +3657,10 @@ body:has(#pelRoom.show.pel-rel) .twz.pin-cur, body:has(#pelRoom.show.pel-rel) .p
 #shelfCornerModal .obj-win > .modal-title.mt-bar { right: -4px; top: 13px; }
 #shelfCornerModal .obj-win .st2-case { margin-top: 21px; }
 #shelfCornerModal .st2-pole { top: 56px; }
-/* 🗂️ 꺼내 둔 스티커창 (basket.js dsTake · 도련 10-26) : 페이지 위에 몇 장이든 · 떼는 화면이 열리면 그 위로 올라와서 다른 종이를 톡 할 수 있어요 */
+/* 🗂️ 꺼내 둔 스티커창 (outsheet.js dsTake · 도련 10-26) : 페이지 위에 몇 장이든 · 떼는 화면이 열리면 그 위로 올라와서 다른 종이를 톡 할 수 있어요 */
 #dskLayer { position: fixed; inset: 0; z-index: 1010; pointer-events: none; }   /* 창들 위 (꺼내자마자 보여요 · 끌어서 옮겨요) */
 /* 🎀 기본상품점 상품 창 = 레이스 창 (도련 10-28 시안 · 모든 종류 같은 창 #shelfKindModal)
-   하얀 물결 레이스 + 파스텔 별 줄(js/basket.js shkFrame SVG) · 분홍 리본 제목 · ◀ ▶ 는 창 양옆 가운데 · 쪽 번호는 아래 가운데 · ✕ · ‹ 기본상품점 없음 = 바깥을 누르면 닫혀요 (shkOutside) */
+   하얀 물결 레이스 + 파스텔 별 줄(js/shop.js shkFrame SVG) · 분홍 리본 제목 · ◀ ▶ 는 창 양옆 가운데 · 쪽 번호는 아래 가운데 · ✕ · ‹ 기본상품점 없음 = 바깥을 누르면 닫혀요 (shkOutside) */
 #shelfKindModal > .modal-content.obj-win { position: relative; box-sizing: border-box; width: min(94vw, 520px); max-width: none; max-height: none; margin-bottom: 40px; padding: 50px 40px 58px; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 14px rgba(150, 70, 100, .28)); touch-action: none; user-select: none; -webkit-user-select: none; }
 #shelfKindModal .shk-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }   /* 창(filter) 안에서 맨 뒤 */
 #shelfKindModal .obj-win .sh-wrap { padding: 10px 8px 6px; border-radius: 18px; background: #fffafc; box-shadow: inset 0 0 0 1.5px #fbe3ec; position: static; }
@@ -3916,7 +3916,7 @@ html.desk-on.dk-bgon.dk-under-top .dk-under { display: block; }
 html.desk-on.dk-bgon.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }
 html.desk-on .desk-bg { transition: opacity .45s ease; }
 html.desk-on.dk-bgon .desk-bg { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
-/* 📖 표지를 넘기는 동안 = 넘긴 만큼 (js/page.js bgReveal · --dk-open 0 ~ 1 · 도련 12-02) */
+/* 📖 표지를 넘기는 동안 = 넘긴 만큼 (js/pageturn.js bgReveal · --dk-open 0 ~ 1 · 도련 12-02) */
 html.desk-on.dk-bgrev .desk-bg { opacity: calc(1 - var(--dk-open, 0)) !important; visibility: visible !important; transition: none !important; }
 html.desk-on.dk-bgrev.dk-under-top .dk-under { display: block; opacity: var(--dk-open, 0); }
 html.desk-on.dk-bgrev.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; opacity: var(--dk-open, 0); }
@@ -4082,17 +4082,17 @@ html.dk-dropping .modal:not(.dk-keep) > .modal-content, html.dk-dropping .dkw-ro
 .mg-gbox { width: min(340px, 86vw); background: #fff; border: 2px solid #5b3a33; border-radius: 18px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 0 rgba(91, 58, 51, .2); }
 .mg-gbox b { font-size: 16px; color: #5b3a33; text-align: center; }
 .mg-gbox small { font-size: 11px; color: #8a6070; text-align: center; }
-/* 🏪 진열창 안 기다림 (js/basket.js shWait) */
+/* 🏪 진열창 안 기다림 (js/shop.js shWait) */
 .sh-wait { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; } .sh-wait .mg-gbox { width: min(270px, 84%); } .sh-wait small { font-size: 12px; } .sh-empty { min-height: 240px; }
 body:has(.mg-gauge) #customAlertModal { z-index: 10060 !important; }   /* 저장 중에 뜬 질문 (다른 기기에서 고쳤어요 등) = 게이지 위로 */
 .rx-gauge .mg-bar { border-color: #9a6eaa; }   /* 🚪 내 방 나가기 = 문 그림의 연보라 선 */
 @media (prefers-reduced-motion: reduce) { .mg-bar > i { animation: none; } }
 
-/* 🔄 다이어리 돌리기 (js/page.js drTurn · 도련 11-28 · 12-02 모서리 손잡이 지움 → 📅 날짜바 ↺ ↻ 90도) */
+/* 🔄 다이어리 돌리기 (js/dyturn.js drTurn · 도련 11-28 · 12-02 모서리 손잡이 지움 → 📅 날짜바 ↺ ↻ 90도) */
 .diary-wrapper.dr-anim { transition: rotate .28s cubic-bezier(.3, .7, .3, 1), scale .28s ease; }
 .page-rot { width: 32px; height: 32px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; color: var(--primary-dark, #c2547a); -webkit-tap-highlight-color: transparent; }   /* 다른 날짜바 버튼처럼 테두리 없이 (12-02) */
 .page-rot:active { transform: scale(.88); }
-.inner-page .page-header { transition: opacity .3s ease; }   /* 🔄 다 돌면 스르륵 (js/page.js drTurn) */
+.inner-page .page-header { transition: opacity .3s ease; }   /* 🔄 다 돌면 스르륵 (js/dyturn.js drTurn) */
 .inner-page .page-header.ph-rot { opacity: 0; pointer-events: none; transition: opacity .14s ease; }   /* 🔄 돌아가는 동안 스르륵 사라져요 */
 .page-header { --rot-add: 64px; }
 @media (min-width: 600px) { .inner-page .page-header { min-width: max-content; } }   /* 📅 날짜바는 버튼이 겹칠 만큼 줄어들지 않아요 (좁으면 페이지보다 조금 넓어져도 가운데 그대로 · 도련 12-02 돋보기 · > 겹침) */   /* ↺ ↻ 두 개 자리만큼 날짜바를 더 길게 (도련 12-02 '억지로 끼워 넣지 말고 늘려서') */

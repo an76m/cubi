@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dystrap.js
    🔘 스트랩 (바인더 커버의 끈 · 똑딱이) : 잠겨 있으면 안 열리고, 끈을 끌면 풀려요
-   쓰는 부품 : 소리 js/sound.js (sndFx) · 끌기 · 잠김 기억 js/util.js (strapDrag · strapIsOpen · strapPut · strapNudgeFx) · 커버 모습 js/dycase.js (ckOf · ckFlex)
+   쓰는 부품 : dycase · sound · deskvol · dypage
    부르는 곳 : 색 칠할 때 js/dycolor.js · 표지를 밀 때 js/page.js (dyStrapLocked · dyStrapNudge) */
 
         /* 🔘 스트랩 바인더 (도련 11-28 시안 A '모든지 현실처럼') : 링 바인더 표지 + 오른쪽 끈 + 은색 똑딱이 (상품공방 '스트랩')

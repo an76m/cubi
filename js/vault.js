@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/vault.js
    🔐 암호 보관 : 출석 · 화분 기록을 알아볼 수 없게
-   쓰는 부품 : drvkey */
+   쓰는 부품 : drive */
 
         const VAULT_SALT = 'mL4q!z9Rw2';
         function vaultHash(t) { return (fnv32(t) >>> 0).toString(36).padStart(7, '0').slice(-7); }   // 🔢 js/util.js fnv32

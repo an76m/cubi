@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/fbase.js
    🔥 파이어스토어 연결 하나 (도련 · 2026-10-14) : 구글로 로그인한 회원 모두
+   쓰는 부품 : presence · drive · drvnet · pref · resident
    - 출입증 : 말랑달콤사람들_앱스크립트.gs 의 fb_hello (구글 로그인 확인 → uid = 회원번호 · 닉네임이 있으면 nl · nd)
    - 🔔 선물 벨 : bells/{회원번호} 를 듣고 있다가 울리면 → 지우고 → 앱스크립트에서 선물을 한 번 받아 와요 (js/presence.js 의 prGiftAsk)
               벨이 안 될 때(연결 안 됨 · 하루 무료량)는 presence.js 가 예전처럼 10분마다 물어봐요 (fbBellOn() 이 false)

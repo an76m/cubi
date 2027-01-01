@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/settings.js
    용량 확인 · 페이지 · 창 열기/닫기 (💾 저장 고르기 창 · 🖼 PNG 저장은 1422 에 지웠어요 · 11-15 빈 곳 메뉴 '저장' 영구 삭제의 뒷정리)
+   쓰는 부품 : drvfile · drvname · login · drvnet · service · deskdrawer · app
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         /* 💾 데이터 관리 버튼 글씨 : 로그인 없이(이 브라우저) 쓰는 중이면 그에 맞게 (js/devsave.js) */
         function dmLabels() {

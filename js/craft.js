@@ -1,5 +1,6 @@
 /* 말랑달콤 다이어리 - js/craft.js
    🎨 다꾸 작업실 (도련 11-02 · 다꾸러용 상품공방) : 만드는 기능을 한 장소에 · 창이 뜨는 게 아니라 작업실로 들어가요 (스티커 정리 · 오늘 쓸 스티커처럼 화면 전체)
+   쓰는 부품 : owndesign · leafmaker · app · stickermaker · settings · phonepaint · deskcustom
    - 들어오기 : 책상 오른쪽 위 메뉴 ✂️ 스티커 만들기 · 예전 ✂️ 스티커만들기 · 🖌️ 배경지 만들기 창을 여는 곳은 모두 여기로 (js/settings.js openModal)   (카페 · 이동 창 칸은 없어요 · 도련 11-02)
    - 왼쪽 = 무엇을 만들까요 (CRAFT_KINDS) · 가운데 = 새로 만들기 (그 종류에서 쓸 수 있는 방법만) · 오른쪽 = 📐 내 도안 (도련 11-09 · 만들면 저절로 생기는 원본 · 📄 한 장 더 찍기 · js/owndesign.js ownDesigns) · 고르면 가운데에 📌 꺼내 쓰기 · 🧺 · 🗑 버리기 (✕ = 다시 방법)
        ＋ 새로 만들기 카드는 📱 폰에서만 (💻 📲 은 가운데 칸이 늘 보여요 · 도련 11-02)
@@ -152,7 +153,7 @@
             if (!isCoverOpen && window.openCoverAnimated) { openCoverAnimated(); for (let i = 0; i < 40 && !isCoverOpen; i++) await waitMs(80); }
             return isCoverOpen;
         }
-        async function useMine(id) {                                             // 📌 꺼내 쓰기 = 다이어리를 펴고 그 종이를 꺼내요 (🧺 바구니와 같은 일 · js/basket.js bkOpenSheet)
+        async function useMine(id) {                                             // 📌 꺼내 쓰기 = 다이어리를 펴고 그 종이를 꺼내요 (🧺 바구니와 같은 일 · js/bkopen.js bkOpenSheet)
             closeCraft();
             if (!await diaryReady()) return;
             if (window.bkOpenSheet) bkOpenSheet(id);

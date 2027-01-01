@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/doll-parts.js
    👗 인형 부위 그리기 : 머리 · 옷 · 무늬 · 칠한 것
-   쓰는 부품 : doll-body · doll-pose */
+   쓰는 부품 : doll-body · doll-art */
 
         const dPt = p => `${dN(p[0])} ${dN(p[1])}`;
         const dMx = p => [852 - p[0], p[1]];
