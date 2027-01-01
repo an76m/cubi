@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102042651">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102052556">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102042651', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102052556', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -781,12 +781,12 @@
     <script src="js/pend.js?v=a65d1a3039"></script>   <!-- 🛟 못 올린 것 이 기기 보관 -->
     <script src="js/drvnet.js?v=a317d15aeb"></script>   <!-- 🔑 구글에 묻기 -->
     <script src="js/drvpeek.js?v=798d0a75c0"></script>   <!-- 📊 상황판 드라이브 -->
-    <script src="js/drvkey.js?v=eedc74003a"></script>   <!-- 🗂 어느 값이 어느 파일로 -->
+    <script src="js/drvkey.js?v=528a9e6bcb"></script>   <!-- 🗂 어느 값이 어느 파일로 -->
     <script src="js/ledger.js?v=36bca08489"></script>   <!-- 📒 장부 -->
     <script src="js/vault.js?v=2953422b02"></script>   <!-- 🔐 암호 보관 -->
     <script src="js/pref.js?v=20a2321498"></script>   <!-- 💾 설정 하나 읽기 · 쓰기 -->
     <script src="js/drvfile.js?v=f649565a4a"></script>   <!-- 📁 드라이브 폴더 · 파일 -->
-    <script src="js/drvload.js?v=131e61b534"></script>   <!-- ⬇ 드라이브에서 읽기 -->
+    <script src="js/drvload.js?v=984224017f"></script>   <!-- ⬇ 드라이브에서 읽기 -->
     <script src="js/drvchunk.js?v=3f6cb2f370"></script>   <!-- 📚 나눠 담기 -->
     <script src="js/drvsave.js?v=caba69293f"></script>   <!-- ⬆ 드라이브에 올리기 -->
     <script src="js/login.js?v=7149b9cf08"></script>   <!-- 🚪 로그인 · 로그아웃 · 구경만 -->
@@ -810,7 +810,7 @@
     <script src="js/deskfly.js?v=a95ba181b6"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
-    <script src="js/roomdark.js?v=ac69721ccf"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
+    <script src="js/roomdark.js?v=002ef8a1bc"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
     <script src="js/bookdark.js?v=e42a0695d3"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
     <script src="js/deskdrawer.js?v=75c002b635"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=af4cabcf1d"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
@@ -821,7 +821,7 @@
     <script src="js/clawroom.js?v=943cd4edaa"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=eea87d420d"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=41de2f1b72"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=6d70fe1f30"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=9356b29cad"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e50228af4e"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=c1d250d5b4"></script>
     <script src="js/mine.js?v=e935d31436"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->

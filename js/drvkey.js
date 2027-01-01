@@ -35,7 +35,7 @@
             desk: ['diary_desk_pos', 'diary_gd_at', 'diary_desk_tape', 'diary_pencase', 'diary_desk_dy', 'diary_desk_bags', 'diary_desk_home'],   // 📍 배치.json : 책상 위 소품 자리 · ✏️ 문구의 집 · 🎀 정리함에 꽂힌 롤 · 👝 보관함에서 펜꽂이에 꽂은 필기구 (도련 11-06) · 📔 책상 위 다이어리 · 🛍️ 봉투 · 상품을 넣은 소품
             dkown: ['diary_desk_own', 'diary_skin_own', 'diary_dk_gone'],   /* 소품 + 🧱 🪵 벽지 · 책상판 (지금 고른 것은 책상설정.json 'diary_desk_skin') */                                                                        // 🔐 _소품목록.json
             gdown: ['diary_gd_own', 'diary_gd_gone'],                                                                          // 🔐 문구 / 목록N.json
-            deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got'],                                 // ⚙ 책상설정.json
+            deskset: ['diary_desk_fn', 'diary_desk_skin', 'diary_share_got', 'diary_room_dark'],                                 // ⚙ 책상설정.json
             dyown: ['diary_own', 'diary_books'],   /* diary_books = 목록 줄 → 그 권 폴더 */                                                              // 🔐 다이어리 / 목록.json : 권마다 한 줄 (js/dyown.js)
             bmown: ['diary_cover_own', 'diary_refill_own', 'diary_case_own'],                                                   // 🧩 다이어리 / 바인더재료목록.json (표지 · 내지)
             esown: ['diary_sbd_own', 'diary_rlb_own'],                                                        // 📥 빈스티커첩 / 목록.json (📒 바인더 · 🤍 이형지북)

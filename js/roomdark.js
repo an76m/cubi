@@ -6,12 +6,12 @@
    - 💡 전구줄 (도련 01-01) = 전구 자리마다 '그 전구 하나가 켜졌을 때의 빛' 을 색 없이 한 번만 계산해 둬요 (G.rp · 그림 한 장에 네 자리) → 깜빡임 · 색이 바뀌어도 다시 계산하지 않고 켜진 만큼 · 지금 색으로 더하기만 · 흔들린 전구 자리만 다시
    - 그림자 = 모든 불빛 (스탠드 · 캔들 · 전구) 이 모든 소품의 깊이를 보고 드리워요 (shadow · shade)
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
-   - 저장하지 않아요 (앱을 새로 켜면 늘 불 켜진 방) · 다이어리모드 = js/bookdark.js */
+   - 저장 · 켤 때 그대로 = js/roomexit.js (여기는 빛만) · 다이어리모드 = js/bookdark.js */
 (function () {
     const FPS = 10, LW = 1280, U = .66, PAD = 4, NL = 16, ZM = 600, BACK = DESK_EDGE.back, FRONT = 1034;
     /* 재질 = [반짝임 0 ~ 1, 모서리 둥근 폭(px), 그림 속 굴곡] */
     const RD_MAT = { wallshelf: [.28, 9, .4], clock: [.55, 30, .12], peg: [.3, 4, .15], drawer: [.38, 16, .35], bookshelf: [.34, 12, .3], vase: [.8, 70, .9], lamp: [.7, 40, .3], riser: [.34, 9, .4], taperack: [.6, 7, .5], candle: [.9, 60, .2], phone: [.75, 16, .3], digicam: [.75, 16, .45], labeler: [.6, 12, .4], pencup: [.5, 60, .25], board: [.08, 14, .5], basket: [.45, 26, 1], computer: [.7, 14, .25], printer: [.5, 16, .35], app: [.7, 8, .1], deskcal: [.25, 8, .2], doll: [.07, 60, .7], 어항: [.95, 24, .2], book: [.24, 13, 0] }, MAT0 = [.25, 14, .3];
-    let blink = '', on = false, G = null, sig = '', timer = 0, raf = 0, kickT = 0, swT = 0, kicked = new Set(), act = [], flames = 0, halo = null, need = false;
+    let blink = '', on = false, G = null, sig = '', timer = 0, raf = 0, kickT = 0, swT = 0, kicked = new Set(), act = [], flames = 0, halo = null, need = false, still = false;
     const H = document.documentElement, stage = () => document.getElementById('deskStage'), num = (el, k) => parseFloat(el.style[k]) || 0;
     const seen = () => !document.hidden && H.classList.contains('desk-on') && !H.classList.contains('dk-bgon') && !!stage();
     const lin = c => { const n = parseInt(String(c).slice(1), 16), L = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)), m = Math.max(...L, .01); return L.map(v => v / m); };
@@ -311,7 +311,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     function tick() {
         timer = 0; if (!on) return; timer = setTimeout(tick, 1000 / FPS);
         if (!seen() && LIST.length) return;                                    // 다이어리모드에서 불을 꺼도 책상은 미리 한 번 계산해 둬요
-        if (!G) { G = init(); if (!G) { on = false; H.classList.remove('rd-on'); showMsg('이 기기에서는 방 불을 끌 수 없어요.'); return; } }
+        if (!G) { G = init(); if (!G) { on = false; H.classList.remove('rd-on'); if (!still) showMsg('이 기기에서는 방 불을 끌 수 없어요.'); return; } }
         const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
         if (LIST.some(t => !t.el.isConnected)) need = true;                    // 소품 그림을 새로 만들었어요 (책상 꾸미기 완성 · 취소) → 새 그림으로 다시 (예전엔 촛불이 멈췄어요 · 도련 01-02)
         if (s !== sig || need) { need = false; sig = s; if (calc(L, r, moving)) need = true; RD.n++; bake(moving || need); show(); } else { const q = window.dlBulbs ? dlBulbs().map(b => b.b.toFixed(1) + b.c).join() : '', n = bake(false); if (flames || n || q !== blink) show(); blink = q; }   // 깜빡임 · 색 = 계산해 둔 것을 더하기만
@@ -339,8 +339,9 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const B = window.dlBulbs ? dlBulbs() : [], k = Math.ceil(B.length / 4); for (let i = 0; i < B.length; i += k) { const q = B.slice(i, i + k); L.push({ x: Math.round(q.reduce((a, b) => a + b.x, 0) / q.length / 4) * 4, z: 0, c: [0, 1, 2].map(j => Math.round(q.reduce((a, b) => a + glow(b.c, 1)[j] * b.b, 0) / q.length * 50) / 50), rope: 1, n: q.length }); }
         return L;
     };
-    window.rdSet = v => {
-        if (v === on) return; on = v; sig = ''; if (window.bookDark) bookDark(v);
+    window.rdSet = (v, load) => {                                              // load = 앱을 켤 때 (못 꺼도 말하지 않아요)
+        if (v === on) return; on = v; still = !!load; if (load && v) H.classList.add('rd-on');   // 켤 때 = 스르르 없이 처음부터 어두운 방 (문이 열리자마자 밝은 방이 안 비치게)
+        sig = ''; if (window.bookDark) bookDark(v);
         if (v) { tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
         clearTimeout(timer); H.classList.remove('rd-on'); document.querySelectorAll('#deskStage .dk-flame').forEach(m => { m.style.transform = ''; }); setTimeout(() => { if (!on) { drop(); LIST = []; } }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
     };
