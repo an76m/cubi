@@ -10,11 +10,10 @@
             DY_TYPES.length = 0;
             DY_PKINDS.forEach(([K, k]) => (window.prodList ? prodList(K) : []).forEach(x => {
                 const P = x.P || {};                                           // 🔎 상품 그대로 (빠지면 안 나와요)
-                const hx = v => /^#[0-9a-f]{6}$/i.test(v || ''), lf = v => leafOf(x, v), pg = Math.round(+P.쪽수);
+                const hx = v => /^#[0-9a-f]{6}$/i.test(v || ''), lf = v => leafOf(x, v), pg = MK.pgOf(P.쪽수);
                 if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !(Array.isArray(P.색) && hx(P.색[0]) && hx(P.색[1])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 바인더 = 커버 (내지는 바인더내지 상품) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 다이어리 상품 속성이 모자라요 :', K, x.id); return; }
-                const lv = (Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]);
                 const c = P.색[0];                                             // 🎨 색 [겉, 진한 선] · 둘레 · 종이 색 = 저절로 (js/maker.js MK.dyCols)
-                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: MK.dyCols(P.색), pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
+                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: MK.dyCols(P.색), pg: k === '노트' ? pg : 0, lv: k === '노트' ? [[1, pg, lf(P.내지)]] : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)
             }));
         }
         dyTypesBuild();
@@ -27,16 +26,15 @@
         }
         dyFilesBuild();
         window.dyFaceCss = (id, u) => { const f = DY_FILES[id]; if (!(f && f.face && f.fw > 0 && f.fh > 0)) return 'none'; return u === 'px' && f.fw >= 100 ? `url("${f.face}") center / 100% 100% no-repeat` : `url("${f.face}") 0 0 / ${f.fw}${u || 'cqw'} ${f.fh}${u || 'cqw'} repeat`; };   // 📐 표지 = 규격 크기 한 장 (도련 11-28 · 그림 1 = 종이 폭 1% · 가로 100 = 한 장) : 다이어리 겉 · 펼친 둘레 (cqw) = 그대로 · 책상 위 권 · 견본 (px) = 그 칸에 한 장 · 작은 한 칸 = 이어 깔기
-        /* 📄 바인더 내지 = 서버 상품 (쪽수 · 내지 구간)
+        /* 📄 바인더 내지 = 서버 상품 (쪽수 = 펼침면 수 · 내지 그림 하나)
            규격 = 같은 크기 표지에만 끼워요 · 🧩 받으면 바인더내지 재료 (js/dyshop.js dyShopList · js/dymaker.js) */
         const DY_REFILLS = [];
         function dyRefillsBuild() {
             DY_REFILLS.length = 0;
             (window.prodList ? prodList('바인더내지') : []).forEach(x => {
-                const P = x.P || {}, pg = Math.round(+P.쪽수), lf = v => leafOf(x, v);   // 🗒️ 그 폴더의 내지 그림 (js/prod.js)
+                const P = x.P || {}, pg = MK.pgOf(P.쪽수), lf = v => leafOf(x, v);   // 🗒️ 그 폴더의 내지 그림 (js/prod.js)
                 if (!String(P.규격 || '') || !String(P.mm || '') || !(+P.r > 0) || !lf(P.내지) || !(pg > 0)) { console.warn('🧁 바인더 내지 속성이 모자라요 :', x.id); return; }
-                const lv = [[1, pg, lf(P.내지)]].concat((Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]));
-                DY_REFILLS.push({ id: x.id, g: String(P.이름 || '').trim() || '바인더 내지',   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg, lv, off: !!P.숨김 });
+                DY_REFILLS.push({ id: x.id, g: String(P.이름 || '').trim() || '바인더 내지',   /* 🏷 이름 없어도 돼요 */ n: String(P.규격), mm: String(P.mm), r: +P.r, lf: lf(P.내지), pg, lv: [[1, pg, lf(P.내지)]], off: !!P.숨김 });
             });
         }
         dyRefillsBuild();

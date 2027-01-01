@@ -12,7 +12,6 @@
         const DMK_BINDS = { '노트': MK.BINDS.filter(b => b[0] !== 'ring'), '바인더': MK.BINDS.filter(b => b[0] === 'ring') };
         const DMK_COLORS = MK.COLORS.slice(0, 10);
         const dmkCols = (v, c) => MK.dyCols([c, v && v.강조색]);                 // 🎨 겉 · 진한 선 두 색에서 저절로 (js/maker.js)
-        const DMK_PG = { min: 10, max: 200, def: 30 };   // 내지 쪽수
         /* 종류 : note 노트 · binder 조립한 바인더 (= 📚 다이어리 목록) · cover 바인더 표지 · refill 내지 (= 🧩 재료 목록 · js/dyown.js) */
         const DMK_T = {
             note: { k: '노트', name: '노트', icon: '📓' },
@@ -26,7 +25,7 @@
 
         /* ---------- 만든 것 목록 (바로 꺼내 쓰는 쪽) ---------- */
         function dmkMap() { const m = {}; dyoAll().concat(dymAll('cover'), dymAll('refill')).forEach(x => { m[x.id] = x; }); return m; }   // 📚 권 + 🧩 재료
-        const dmkPg = v => Math.max(DMK_PG.min, Math.min(DMK_PG.max, Math.round(+v) || DMK_PG.def));
+        const dmkPg = v => MK.pgOf(v) || 30;                                   // 📖 펼침면 수 = 상품 그대로 (js/maker.js)
         function dmkLv(lv, pg) {                                               // 내지 구간 [[처음, 끝, 내지] …] 확인
             return (Array.isArray(lv) ? lv : []).map(r => Array.isArray(r) ? [Math.max(1, Math.round(+r[0]) || 1), Math.min(pg, Math.round(+r[1]) || pg), leafOk(r[2]) ? r[2] : ''] : null).filter(r => r && r[0] <= r[1]);
         }

@@ -55,6 +55,7 @@
     MK.IN_LOOK = { bd: { 종이: '#fffefb', 포켓: '#eaf4fb', 포켓선: '#9cbfd8', 입구: '#d4e7f5', 글씨: '#7d9db6', 반짝이: 'rgba(255,255,255,.75)' }, rl: { 종이: '#fdfcff', 줄1: '#f2eef9', 줄2: '#f7f4fb' } };
     /* 📔 다이어리 색 = 두 색 [겉, 진한 선] 하나뿐 (상품 속성 '색' · 도련 2027-01-01 '정리해줘') : 둘레 · 종이 색은 여기서 저절로 · dyPair = 한 색 → 두 색 */
     const bright = c => { const v = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), m = Math.max(...v, 1); return '#' + v.map(x => Math.round(x / m * 255).toString(16).padStart(2, '0')).join(''); };   // 종이가 칙칙하지 않게 가장 밝은 빛으로
+    MK.pgOf = v => { const n = Math.round(+v); return n > 0 ? Math.min(200, n) : 0; };   // 📖 펼침면 수 = 상품공방 숫자 그대로 (1~200) · 앱과 상품공방이 같이 써요
     MK.dyPair = c => { c = hex(c) ? c.toLowerCase() : '#ff9dbb'; return [c, mix(c, '#000000', .18)]; };
     MK.dyCols = v => { const a = Array.isArray(v) && hex(v[0]) ? v[0] : '#ff9dbb', b = Array.isArray(v) && hex(v[1]) ? v[1] : MK.dyPair(a)[1]; return { 표지색: a, 테두리색: mix(a, '#ffffff', .3), 강조색: b, 속지색: mix(bright(a), '#ffffff', .92) }; };
 
