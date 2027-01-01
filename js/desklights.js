@@ -3,8 +3,8 @@
    쓰는 부품 : deskitem · desktouch · desktry · desk · deskgd · deskown · roomdark
    - 줄 = 진짜 끈처럼 처지고 출렁여요 (길이는 그대로) · 양 끝 · 중간 핀 = 🛠 책상 꾸미기에서만 끌어요 (줄을 잡으면 그 자리가 새 핀 · 가운데 핀 두 번 톡 = 빼기) · 평소엔 고정
    - 줄에 그림(전구)이 같은 간격으로 매달려요 · 그림 · 피봇 · 크기 · 개수 · 빛 색 · 깜빡임 = 상품 '소품.줄' (상품공방) · 깜빡임 종류의 동작 = 이 파일 DL_BLINK
-   - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 톡 = 켜고 끄기 (o.cs.off · js/deskcustom.js dcTap)
-   - 👆 전구 건드리기 (도련 01-01 시안 191) : 손가락 · 마우스가 닿으면 온 쪽의 반대로 밀려 돌아가요 · 놓거나 지나가면 흔들리다 멈춰요 · 줄을 따라 지나가면 차례대로 · 전구를 톡 = 흔들리기만 (켜고 끄기 = 줄을 톡)
+   - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 줄을 톡 = 깜빡임 → 켜 두기 → 꺼짐 (o.cs.lm 없음 · 1 · 2 · js/deskcustom.js dcTap)
+   - 👆 전구 건드리기 (도련 01-01 시안 191) : 손가락 · 마우스가 닿으면 온 쪽의 반대로 밀려 돌아가요 · 놓거나 지나가면 흔들리다 멈춰요 · 줄을 따라 지나가면 차례대로 · 전구를 톡 = 흔들리기만
    - 저장 : o.lp = 핀 [[줄 위 자리 0~1, x, y], …] (소품 네모 안 px) · o.lb = [가로, 세로] (핀을 옮기면 줄을 감싸게 다시 정해요)
    📷 집게 사진 (종류 'peg') : 🛠 꾸미기에서 줄 위에 놓으면 그 자리에 집혀요 (o.on = { r: 줄 소품 u, t: 줄 위 자리 0~1 }) · 줄 따라 흔들리고 무게만큼 줄이 더 처져요 · 줄 밖에 놓으면 그냥 소품 · 집는 자리 = 상품 '소품.peg' [x, y] (소품 px)
    상품 '소품.줄' = { lc: 줄 색, lw: 줄 굵기(px), len: 줄 길이(px), n: 전구 수 (0 = 줄만), glowR: 빛 크기(전구 크기 ×), cols: [빛 색 …](전구마다 돌아가며), 그림: [{ f: 파일 이름(전구1 …), pv: [x, y](0~1), s: 크기(px) }](돌아가며), 깜빡임: [{ t, d: 초, v: 한 박자 초 }](차례대로 · 끝나면 처음부터) } */
@@ -15,7 +15,14 @@
         on: () => 1,                                                          // 켜짐 그대로
         all: (i, n, t, v) => Math.floor(t / v) % 2 ? 0 : 1,                  // 전체 깜빡
         chase: (i, n, t, v) => Math.floor(t / v) % n === i ? 1 : 0,          // 차례대로 (앞부터)
-        alt: (i, n, t, v) => (i + Math.floor(t / v)) % 2 ? 0 : 1             // 한 칸 건너
+        alt: (i, n, t, v) => (i + Math.floor(t / v)) % 2 ? 0 : 1,            // 한 칸 건너
+        cyc: () => 1, fade: () => 1                                           // 색이 바뀌어요 (DL_TINT)
+    };
+    /* 🎨 색이 바뀌는 깜빡임 (도련 01-01) : 상품의 빛 색을 차례로 (한 가지뿐이면 DL_RAIN) → [r, g, b] */
+    const DL_RAIN = ['#ffd27a', '#ff9ec4', '#b79dff', '#8ecbff', '#9fe3b0'];
+    const DL_TINT = {
+        cyc: (i, t, v, C) => C[(i + C.length * 999 - Math.floor(t / v)) % C.length],   // 색 차례로 (한 박자마다 옆으로 흘러가요)
+        fade: (i, t, v, C) => { const q = t / v, k = Math.floor(q), f = q - k, u = f * f * (3 - 2 * f), a = C[k % C.length], b = C[(k + 1) % C.length]; return a.map((x, j) => Math.round(x + (b[j] - x) * u)); }   // 색 스르르 (모두 같이)
     };
     const S = new Map();                                                      // u → 줄 상태
     const IMG = new Map();                                                    // 그림 주소 → Image
@@ -26,7 +33,7 @@
     const scaleOf = stg => (stg && stg.getBoundingClientRect().width / (stg.offsetWidth || 1)) || DK.s || 1;
     const ITEMS = '#deskStage .desk-item, .ds-try-st .desk-item';
     const imgOf = src => { if (!IMG.has(src)) { const im = new Image(); im.src = src; IMG.set(src, im); } return IMG.get(src); };
-    const hex = c => { const n = parseInt(String(c || '#ffe28c').slice(1), 16) || 0xffe28c; return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); };
+    const hex = c => { const n = parseInt(String(c || '#ffe28c').slice(1), 16) || 0xffe28c; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
     /* ---------- 줄 ---------- */
     function pinsOf(el, o, c) {                                               // → Map(줄 점 번호 → 네모 안 {x, y})
@@ -122,7 +129,7 @@
     /* ---------- 그리기 ---------- */
     function fitCv(cv, w, h, k) { const W = Math.round(w * k), H = Math.round(h * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
     function draw(st, now, dt) {
-        const el = st.el, c = cfgOf(st.c), o = itemOf(st.u) || {}, on = !(o.cs && o.cs.off);
+        const el = st.el, c = cfgOf(st.c), o = itemOf(st.u) || {}, lm = (o.cs && o.cs.lm) || 0, on = lm !== 2;
         const W = el.offsetWidth + DL_M * 2, H = el.offsetHeight + DL_M * 2, ox = el.offsetLeft - DL_M, oy = el.offsetTop - DL_M;
         const k = Math.min(2, scaleOf(stageOf(el)) * (devicePixelRatio || 1));
         Object.assign(st.cv.style, { left: -DL_M + 'px', top: -DL_M + 'px', width: W + 'px', height: H + 'px' }); fitCv(st.cv, W, H, k);
@@ -133,16 +140,16 @@
         x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(P[0].x, P[0].y);   // 🔌 전기줄 : 얇은 검정
         for (let i = 1; i < DL_N - 1; i++) x.quadraticCurveTo(P[i].x, P[i].y, (P[i].x + P[i + 1].x) / 2, (P[i].y + P[i + 1].y) / 2);
         x.lineTo(P[DL_N - 1].x, P[DL_N - 1].y); x.strokeStyle = /^#[0-9a-f]{6}$/i.test(c.lc || '') ? c.lc : '#111'; x.lineWidth = +c.lw > 0 ? +c.lw : 2; x.stroke();   // 줄 색 · 굵기 = 상품
-        const n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = (st.c.bulbs || []), cols = Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c'], R = +c.glowR || 2;
-        const L = Array.isArray(c.깜빡임) ? c.깜빡임.filter(b => b && DL_BLINK[b.t]) : [], tot = L.reduce((a, b) => a + Math.max(.1, +b.d || 0), 0);
+        const n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = (st.c.bulbs || []), cols = (Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c']).map(hex), many = cols.length > 1 ? cols : DL_RAIN.map(hex), R = +c.glowR || 2;
+        const L = !lm && Array.isArray(c.깜빡임) ? c.깜빡임.filter(b => b && DL_BLINK[b.t]) : [], tot = L.reduce((a, b) => a + Math.max(.1, +b.d || 0), 0);
         let clip = null, tl = 0; if (tot) { let r = ((now - T0) / 1000) % tot; for (const b of L) { const d = Math.max(.1, +b.d || 0); if (r < d) { clip = b; tl = r; break; } r -= d; } }
-        if (st.bright.length !== n) st.bright = Array(n).fill(on ? 1 : 0);
+        if (st.bright.length !== n) st.bright = Array(n).fill(on ? 1 : 0); st.col = [];
         for (let i = 0; i < n; i++) {
             const tg = !on ? 0 : clip ? DL_BLINK[clip.t](i, n, tl, Math.max(.05, +clip.v || .5)) : 1;
-            st.bright[i] += (tg - st.bright[i]) * Math.min(1, dt / DL_FADE);
+            st.bright[i] += (tg - st.bright[i]) * Math.min(1, dt / DL_FADE); st.col[i] = clip && DL_TINT[clip.t] ? DL_TINT[clip.t](i, tl, Math.max(.05, +clip.v || .5), many) : cols[i % cols.length];
             const b = B.length ? B[i % B.length] : null, im = b && imgOf(b.src); if (!im || !im.complete || !im.naturalWidth) continue;
             const p = onRope(P, (i + .5) / n), sw = Math.max(-.35, Math.min(.35, -p.vx * .06)) - (st.sw && st.sw[i] ? st.sw[i].a : 0), s = +b.s || 30, mx = Math.max(im.naturalWidth, im.naturalHeight);
-            const w = s * im.naturalWidth / mx, h = s * im.naturalHeight / mx, pv = Array.isArray(b.pv) ? b.pv : [.5, .1], col = hex(cols[i % cols.length]), br = st.bright[i];
+            const w = s * im.naturalWidth / mx, h = s * im.naturalHeight / mx, pv = Array.isArray(b.pv) ? b.pv : [.5, .1], col = st.col[i].join(), br = st.bright[i];
             const bx = -pv[0] * w, by = -pv[1] * h, gx = bx + w / 2, gy = by + h / 2;
             if (br > .01) {                                                   // ✨ 빛 (맨 위 한 겹 · 스크린)
                 g.save(); g.translate(p.x, p.y); g.rotate(sw);
@@ -271,13 +278,13 @@
             buzz(12);
         } else if (was && window.dkwSay) dkwSay('줄에서 뺐어요', el);
     }
-    /* 🌙 불 끈 방의 빛 (js/roomdark.js) : 켠 전구 자리 · 색 (깜빡여도 자리 빛은 그대로 · 번짐만 깜빡여요) */
+    /* 🌙 불 끈 방의 빛 (js/roomdark.js) : 전구마다 { x · y 매달린 자리, sx · sy 지금 자리 (흔들림), c 지금 색 [r, g, b], b 지금 밝기 0 ~ 1 } · 꺼 둔 줄은 없어요 */
     window.dlBulbs = () => {
         const L = [];
         S.forEach(st => {
-            const c = cfgOf(st.c), o = itemOf(st.u) || {}, n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = st.c.bulbs || [], cols = Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c'];
-            if (o.cs && o.cs.off || !st.el.closest('#deskStage') || !B.length) return;
-            for (let i = 0; i < n; i++) { const p = onRope(st.pts, (i + .5) / n); const b = (st.sw || [])[i] || { a: 0 }, s = (+B[i % B.length].s || 30) * .52; L.push({ x: p.x, y: p.y + s * .87, c: cols[i % cols.length], sx: p.x + Math.sin(b.a) * s, sy: p.y + Math.cos(b.a) * s, b: st.bright[i] || 0, o: +st.el.style.zIndex || 0 }); }
+            const c = cfgOf(st.c), o = itemOf(st.u) || {}, n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = st.c.bulbs || [];
+            if ((o.cs && o.cs.lm === 2 && !st.bright.some(b => b > .02)) || !st.el.closest('#deskStage') || !B.length) return;
+            for (let i = 0; i < n; i++) { const p = onRope(st.pts, (i + .5) / n); const b = (st.sw || [])[i] || { a: 0 }, s = (+B[i % B.length].s || 30) * .52; L.push({ x: p.x, y: p.y + s * .87, c: (st.col || [])[i] || [255, 226, 140], sx: p.x + Math.sin(b.a) * s, sy: p.y + Math.cos(b.a) * s, b: st.bright[i] || 0, o: +st.el.style.zIndex || 0 }); }
         });
         return L;
     };

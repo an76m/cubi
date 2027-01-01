@@ -3,10 +3,10 @@
    쓰는 부품 : roomdark
    - 빛이 오는 쪽 = 책상에 놓인 자리 · 스탠드 갓이 보는 쪽 (↔ 돌리면 반대로) · 책 그림자는 빛 반대쪽
    - 화면에만 덮는 두 겹 (어둠 = 곱하기 · 반짝임 = 스크린 · css .nd-cv) → 저장하는 그림 · 공유하는 그림은 그대로 · 버튼과 창은 이 위에 있고 쪽 넘기는 줄 자리는 비워 둬요
-   - 계산 = 책 자리나 불빛이 바뀔 때만 · 캔들이 켜져 있으면 1초 10번 (살랑) */
+   - 계산 = 책 자리나 불빛이 바뀔 때만 · 캔들 · 깜빡이는 전구줄이 있으면 1초 10번 */
 (function () {
     const NL = 12, LW = 1280, H = document.documentElement, q = s => document.querySelector(s);
-    let X = null, timer = 0, sig = '', quick = 0, raf = 0;
+    let X = null, timer = 0, sig = '', lit = '', quick = 0, raf = 0;
     const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform vec2 wh;uniform vec4 K,G,P[${NL}],D[${NL}];uniform vec3 C[${NL}];uniform float sp,md;uniform int n;
 float sd(vec2 p,vec4 b,float r){vec2 c=(b.xy+b.zw)*.5,h=(b.zw-b.xy)*.5-r,d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
@@ -41,7 +41,7 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p);vec3 N=normalize(vec3(hi(p-
         g.viewport(0, 0, w, h); const R = r => r ? [r.left / k, r.top / k, r.right / k, r.bottom / k] : [0, 0, 0, 0], VH = V / k, dn = B.k ? Math.max(0, (B.k.top + B.k.bottom) / 2 / k - 680) / 2 : 0, pp = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3);
         A.slice(0, NL).forEach((l, i) => {                                    // 책상 자리 → 위에서 내려다본 자리 (책상 뒤쪽 = 화면 위 밖)
             const x = 960 + (l.x - 960) * 1.35, y = dn + (l.rope ? -140 : Math.max(-320, -120 + (l.z - 212) * 1.07)), m = l.fire ? fk : 1, v = l.rope ? [300, 260, .1 * l.n] : l.fire ? [120, 170, 1.05] : l.shade ? [330, 420, .8] : [430, 560, 1], a = v[2] * m * (l.far ? .6 : 1);
-            pp.set([x, y, v[0], v[1]], i * 4); dd.set(l.fire || l.rope || l.shade ? [0, 0, 1, 0] : [l.dx * 800, 540, -430, 1], i * 4); cc.set(l.fire ? [l.c[0] * a, l.c[1] * a * .43, l.c[2] * a * .14] : [l.c[0] * a, l.c[1] * a * .77, l.c[2] * a * .69], i * 3);
+            pp.set([x, y, v[0], v[1]], i * 4); dd.set(l.fire || l.rope || l.shade ? [0, 0, 1, 0] : [l.dx * 800, 540, -430, 1], i * 4); cc.set(l.fire ? l.c.map(v => v * a) : [l.c[0] * a, l.c[1] * a * .77, l.c[2] * a * .69], i * 3);
         });
         g.uniform2f(X.u('wh'), 1920, VH); g.uniform4f(X.u('K'), ...R(B.t ? null : B.k)); g.uniform4f(X.u('G'), ...R(B.t ? null : B.g)); g.uniform1f(X.u('sp'), B.sp / k); g.uniform4fv(X.u('P'), pp); g.uniform4fv(X.u('D'), dd); g.uniform3fv(X.u('C'), cc); g.uniform1i(X.u('n'), Math.min(NL, A.length));
         tone(A.length, pp, dd, cc, k);
@@ -63,8 +63,8 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p);vec3 N=normalize(vec3(hi(p-
     const up = () => !document.hidden && H.classList.contains('desk-show');
     function look1() {                                                       // 바뀐 게 있으면 그려요 → 바뀌었나
         if (!X && !(X = init())) return false;
-        const B = look(), A = window.rdLamps ? rdLamps() : [], r = b => b ? [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)).join() : '-', s = [innerWidth, innerHeight, r(B.k), r(B.g), Math.round(B.sp), r(B.h), B.t, !!q('#diaryBook .flap-layer'), JSON.stringify(A)].join('|'), ch = s !== sig;
-        if (ch || A.some(l => l.fire)) { sig = s; draw(B, A); } return ch;
+        const B = look(), A = window.rdLamps ? rdLamps() : [], r = b => b ? [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)).join() : '-', s = [innerWidth, innerHeight, r(B.k), r(B.g), Math.round(B.sp), r(B.h), B.t, !!q('#diaryBook .flap-layer')].join('|'), ls = JSON.stringify(A), ch = s !== sig;
+        if (ch || ls !== lit || A.some(l => l.fire)) { sig = s; lit = ls; draw(B, A); } return ch;
     }
     function frame() { raf = 0; if (!timer || !up()) return; if (look1()) quick = performance.now() + 300; if (performance.now() < quick) raf = requestAnimationFrame(frame); }   // 책이 움직이는 동안 (떠오르기 · 크기) 은 바로바로
     function tick() { timer = setTimeout(tick, 100); if (up() && look1() && !raf) { quick = performance.now() + 300; raf = requestAnimationFrame(frame); } }
