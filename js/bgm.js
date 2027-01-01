@@ -191,14 +191,14 @@
         const bgmClock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
         /* ---------- 상태 ---------- */
-        const BGM_PREF_KEY = 'diary_bgm_pref', BGM_PREF_LOCAL = 'malang_bgm_pref';   // 설정.json · 이 기기 (js/drive.js prefGet)
+        const BGM_PREF_KEY = 'diary_bgm_pref', BGM_PREF_LOCAL = 'malang_bgm_pref';   // 설정.json · 이 기기 (js/pref.js prefGet)
         const bgm = {
             ac: null, out: null, song: null, playing: false, loading: false, cat: 'game',
             ev: [], idx: 0, t0: 0, total: 0, timer: null, cache: {}, loadSeq: 0,
             pref: { vol: 0.5, voice: 'auto', mode: 'all', shuffle: false }      // mode : all(목록 반복) · one(한 곡 반복)
         };
         const BGM_PREF_DEF = Object.assign({}, bgm.pref);
-        function bgmLoadPref() {                                         // 드라이브 설정을 읽은 뒤에도 다시 불러요 (js/drive.js applyLoadedData)
+        function bgmLoadPref() {                                         // 드라이브 설정을 읽은 뒤에도 다시 불러요 (js/drvload.js applyLoadedData)
             const p = prefGet(BGM_PREF_KEY, BGM_PREF_LOCAL);
             bgm.pref = Object.assign({}, BGM_PREF_DEF, p && typeof p === 'object' ? p : {});
             if (bgm.out) bgm.out.gain.value = bgm.pref.vol * 0.6;

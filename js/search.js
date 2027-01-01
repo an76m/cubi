@@ -75,7 +75,7 @@
             if (v) Y.d[day] = v; else delete Y.d[day];
             Y.touched.add(day); Y.dirty = true; srSchedule();
         }
-        /* 일기를 저장할 때마다 (js/elements.js 의 saveData 에서 불러요) */
+        /* 일기를 저장할 때마다 (js/pagesave.js 의 saveData 에서 불러요) */
         function searchTouch(key) {
             if (!srOn()) return;
             const s = srScope(key); if (!s) return;

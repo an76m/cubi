@@ -157,7 +157,7 @@
             const r = ddq('ddayRoom'); if (r) r.classList.remove('show');
             document.body.classList.remove('fc-lock');
         }
-        /* 설정을 불러온 뒤 · 페이지를 바꿀 때 (js/elements.js 의 loadData 에서 불러요) */
+        /* 설정을 불러온 뒤 · 페이지를 바꿀 때 (js/pagesave.js 의 loadData 에서 불러요) */
         function ddRefresh() { dd.list = ddRead(); ddRender(); }
         window.openDday = openDday;
         /* 📅 달력 화면 (js/calroom.js · 도련 10-31) : 이 창의 목록 · 만들기를 달력 화면으로 옮겨 그대로 써요 */

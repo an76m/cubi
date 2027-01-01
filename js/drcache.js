@@ -142,7 +142,7 @@
         }
         await D.q;
     }
-    /* ---------- 꺼내 쓰기 · 기억하기 (js/drive.js gfetch) ---------- */
+    /* ---------- 꺼내 쓰기 · 기억하기 (js/drvnet.js gfetch) ---------- */
     async function serve(url) {
         if (!D.on) return null;
         if (url.startsWith(ABOUT)) { const t = D.about.get(url); if (t == null) return null; D.hit++; return new Response(t, { status: 200, headers: { 'content-type': 'application/json' } }); }

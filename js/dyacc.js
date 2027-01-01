@@ -3,7 +3,7 @@
    - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 노트 위에 놓으면 가까운 끝에 걸림 → 반대쪽을 반 넘게 늘리면 채움 → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 노트 옆으로 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
-   - 저장 = 배치.json 그 소품 자리 (js/desk.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1) · 따로 파일 없음
+   - 저장 = 배치.json 그 소품 자리 (js/deskown.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1) · 따로 파일 없음
    - 상품 = 🎗️ 띠.webp (늘어나는 무늬) · 장식.webp · 속성 밴드 { 폭, 색 ('' = 비치는 띠), 장식: [왼, 위, 폭, 높이] } (자 = A6 표지 폭 105mm 가 244) · 📌 🧵 속성 달기 { 폭, 높이 } mm · 표지 위 그림 = 목록.webp */
 (function () {
     'use strict';
@@ -140,7 +140,7 @@
         if (S.cv.classList.contains('under') || !S.B.down(...pt(ev))) return; ev.preventDefault(); ev.stopImmediatePropagation(); hold(ev);
     }, true);
     ['touchstart', 'touchmove', 'mousedown', 'click'].forEach(t => addEventListener(t, e => { if (S.ptr !== null) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false }));
-    function sync() {                                                              // 표지를 펼치거나 덮을 때 · 뜨고 내려앉을 때 (js/desk.js dkBgSync)
+    function sync() {                                                              // 표지를 펼치거나 덮을 때 · 뜨고 내려앉을 때 (js/deskfly.js dkBgSync)
         const id = cur(); if (!upNow() || !noteFit(id)) { if (S.B && !document.documentElement.classList.contains('dk-landing')) stop(); return; }
         if (S.B && S.id !== id) stop(); const shut = shutNow();
         if (S.B) { S.cv.classList.toggle('under', !shut); return; }                  // 펼친 동안 = 책 밑에 놓여 있어요 (안 눌려요)

@@ -135,7 +135,7 @@
     }
     setInterval(() => { const t = q('ipTime'); if (t && IP.on) t.textContent = hm(); }, 5000);
 
-    /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (바로 영구 삭제 · js/own.js ownDesignDrop)
+    /* 📐 내 도안 (도련 11-15 · 폰 작업실 '내가 만든 것'처럼) : 왼쪽 = 종류 · 가운데 = 완료한 도안 · 오른쪽 = 고른 도안 + 🗑 버리기 (바로 영구 삭제 · js/owndesign.js ownDesignDrop)
        뽑기는 책상 위 🖨 프린터에서 (여기서는 보고 버리기만) */
     const DZ = { k: '', sel: '', L: [], P: [], tok: 0 };   // L 🎨 스티커 도안 · P 🪑 소품 도안 (따로 · 도련 12-29 · js/own.js propDesigns)
     const dzNow = () => DZ.k === 'prop' ? DZ.P : DZ.L.filter(e => !DZ.k || (e.x && e.x.k) === DZ.k);
@@ -440,7 +440,7 @@
     });
     window.openTablet = openTablet; window.closeTablet = closeTablet; window.tabletOn = () => IP.on;
     window.tbDieCut = c => dieCut(c);   // ✏️ 그린 그림 → 하얀 칼선 (🏷️ 씰 시트 꾸미기 그리기도 · js/sheetmaker.js)
-    Object.defineProperty(window, 'tbDesignOnly', { get: () => !!IP.on, configurable: true });   // 📐 태블릿에서 만든 것 = 도안만 (js/own.js ownAdd · 🖨 프린터에서 뽑아요 · 도련 11-14)
+    Object.defineProperty(window, 'tbDesignOnly', { get: () => !!IP.on, configurable: true });   // 📐 태블릿에서 만든 것 = 도안만 (js/owntake.js ownAdd · 🖨 프린터에서 뽑아요 · 도련 11-14)
 })();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

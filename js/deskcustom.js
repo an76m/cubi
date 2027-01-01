@@ -7,7 +7,7 @@
    - 👆 누르는 곳 : 기능(다이어리 · 설정 …)이 연결된 소품만 · 네모 안 = 소품 동작 · 나머지 그림 = 연결된 기능
        네모가 소품의 85% 이상이면 기능을 누를 자리가 없어서 고쳐 달라고 해요 · 너무 작으면(그림 px 28 미만) 안 돼요
    저장 : 바꾸면 바로 책상에 보이고 · 🛠 책상 꾸미기 하단 ✔ 완료 때 한꺼번에 저장 (취소 = 처음대로 · 창마다 완료 없음 · 도련 10-28)
-          배치.json 의 소품 o.cs = { on, light, font, ink, alarm: { t, on }, area: [l, t, r, b] (%), memos: [{ p, t, x, y, r }] } (js/desk.js dkPersist)
+          배치.json 의 소품 o.cs = { on, light, font, ink, alarm: { t, on }, area: [l, t, r, b] (%), memos: [{ p, t, x, y, r }] } (js/deskown.js dkPersist)
    ※ 기능 = 소품 종류로만 (js/deskdef.js DESK_KINDS · 도련 11-27 · DC_CAN = 기능마다 꾸미기 · 톡) · 새 동작을 만들면 DC_CAN 에 한 줄 + DESK_KINDS can 에 종류 · 그림마다 다르면 DESK_ITEMS 에 area(누르는 곳) · cork(메모 붙는 곳) (도련 11-01) */
 (function () {
     /* 🧩 기능마다 꾸미기 탭 · 톡 동작 · 기본 누르는 곳 (소품 종류 → 기능 · js/deskdef.js DESK_KINDS) */
@@ -31,7 +31,7 @@
     const dcEsc = t => htmlEsc(t || '');   // 🧰 js/util.js
     const dcMemoHtml = (m, i, sel) => `<div class="dk-memo m-${m.p}${sel ? ' sel' : ''}" data-i="${i}" style="left:${m.x}%;top:${m.y}%;--r:${m.r || 0}deg"><p>${dcEsc(m.t)}</p></div>`;
 
-    const dcItem = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desk.js dkItem)
+    const dcItem = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desktry.js dkItem)
     const dcEl = u => document.querySelector(`.desk-item[data-u="${u}"]`);   // 소품 그림 (책상 · 가상 빈 방 · u 는 하나뿐)
     const dcCat = o => (o && dkCat(o.id)) || {};
     const dcKind = o => { const C = (dcCat(o).can || []).map(f => DC_CAN[f]).filter(Boolean); if (!C.length) return null; const a = C.find(c => c.act); return { tabs: [].concat(...C.map(c => c.tabs)), act: a ? a.act : null, area: a && a.area ? a.area : null }; };   // 기능을 합쳐요 (톡 동작은 하나 · 앞 기능)
@@ -100,7 +100,7 @@
         const ac = dcAc(); if (!ac) return; const t = ac.currentTime + .02, b = dcBus(ac, .3);
         [0, .18, .36].forEach(d => dcTone(ac, b, t + d, 1760, 0, .12, 'square', .35));
     }
-    /* 🖼 사진 넣기 : 지금 그림 위 사진 칸(photo %)에 내 사진을 꽉 채워 그려 한 장으로 → 소품 그림 파일 (js/desk.js dkArtDraft · dkArtSave) */
+    /* 🖼 사진 넣기 : 지금 그림 위 사진 칸(photo %)에 내 사진을 꽉 채워 그려 한 장으로 → 소품 그림 파일 (js/deskedit.js dkArtDraft · dkArtSave) */
     function dcPhoto() {
         const o = dcItem(DC.u), P = dcCat(o).photo; if (!o || !P) return;
         const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
@@ -247,7 +247,7 @@
     }
     function dcApplyAll() { dcGlowPrune(); DK.items.forEach(o => { if (o.at === 'desk') dcApply(o.u); }); }
 
-    /* ---------- 👆 톡 (js/desk.js deskWire · deskTapAt 이 먼저 물어봐요) → true 면 소품 동작을 했어요 ---------- */
+    /* ---------- 👆 톡 (js/desktouch.js deskWire · deskTapAt 이 먼저 물어봐요) → true 면 소품 동작을 했어요 ---------- */
     function dcTap(el, x, y) {
         const o = dcItem(el.dataset.u); if (!o) return false;
         if (DC.ring === o.u) { dcRingStop(); return true; }                  // ⏰ 울리는 시계 = 끄기

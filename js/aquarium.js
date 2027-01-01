@@ -95,7 +95,7 @@
     }
     function aqWater(a) { const was = a.dirt; a.dirt = Math.max(0, a.dirt - 70); return was < 5 ? '💧 물이 이미 깨끗해요' : '💧 물을 갈았어요 · 맑아졌어요'; }
 
-    /* ---------- 🧊 3D 크게 보기 + 돌보기 판 (책상 어항 톡 · js/desk.js dkItemTap) ---------- */
+    /* ---------- 🧊 3D 크게 보기 + 돌보기 판 (책상 어항 톡 · js/desktouch.js dkItemTap) ---------- */
     let V = null;
     function state3d(a) {
         return { t: 'aq-state', fish: a.fish.map(f => ({ i: f.i, k: f.k, s: +(.85 * (.35 + .65 * grown(f))).toFixed(3), sick: f.hp < 35 })), dirt: Math.round(a.dirt), mc: Object.assign({}, a.mc), food: a.food };

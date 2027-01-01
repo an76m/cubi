@@ -3,7 +3,7 @@
    - 책상 위 프린터 소품(기능 print = 프린터 종류 · js/deskcustom.js dcTap) 톡 → 프린터가 떠올라 가운데 크게 → 앞으로 기울어 위에서 내려다본 모습 (위 화면 · 버튼)
      ✂️ 스티커 만들기의 🖼️ 앨범에서 골라 만들기도 여기로 (책상에 보이면 거기서 · 아니면 아래에서 쏙 · 그 종류로) · ✕ / 바깥 톡 = 일어서서 제자리로
    🖨 도련 11-14 : 프린터 = 📐 내 도안을 뽑는 곳 (사진 → 스티커는 영구 삭제 · 사진 · 모양 · 여러 장 · 시트 꾸미기는 📱 태블릿 🏷️ 씰스티커)
-     위 화면 두 단계 : 도안 (◀ ▶ 고르기) → 출력 (전원 꾹) · 나오는 양 = 🖨 제작 규칙 (js/own.js ownRules · 상품공방) · 씰 · 모조지 한 시트 · 조각 4조각 · 마테 · 떡메 · 메모지 · 속지
+     위 화면 두 단계 : 도안 (◀ ▶ 고르기) → 출력 (전원 꾹) · 나오는 양 = 🖨 제작 규칙 (js/owndesign.js ownRules · 상품공방) · 씰 · 모조지 한 시트 · 조각 4조각 · 마테 · 떡메 · 메모지 · 속지
      그 도안으로 뽑은 것이 서랍에 남아 있으면 못 뽑아요 (다 쓰거나 🗑 버리면 다시 · ownDesignBusy)
    - (예전) 위 화면 (LCD) 네 단계 : 사진 → 모양 → 크기 · 자리 → 출력 (종류는 늘 🏷️ 씰 · 도련 11-08) (맨 위 단계 줄 · 가운데 미리보기 · 아래 할 일)
      ◀ ▶ 고르기 · ▲ ▼ 크기 · OK 다음 · 뒤로 = 한 단계 앞 · 앞으로 = 앞모습으로 세우기 · 화면을 끌면 자리 · ✂️ 손으로 = 화면에 빙 둘러 그리기
@@ -26,7 +26,7 @@
 
         /* 🎨 프린터 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 위에서 내려다본 모습 · 앞모습.* = 앞모습
            소품.mach = { top: { lcd: 화면, keys: { PW · U · D · L · R · OK · BACK · FRONT : 단추 } }, front: { led: 불, slit: [왼, 오른, 위 %] 종이 나오는 틈 } } (모두 그 그림 위 %)
-           앱은 그림 위에 화면 · 투명 단추 · 불빛만 (js/desk.js dkArtOf · js/util.js artInto) */
+           앱은 그림 위에 화면 · 투명 단추 · 불빛만 (js/desktry.js dkArtOf · js/util.js artInto) */
         const PR_KEYS = { PW: '전원 버튼 · 출력', U: '위', D: '아래', L: '왼쪽', R: '오른쪽', OK: 'OK', BACK: '뒤로', FRONT: '앞으로' };
         const prOk = A => !!A && !!A.face && !!A.mach.top && !!A.mach.front && rect4(A.mach.top.lcd) && Array.isArray(A.mach.front.slit) && A.mach.front.slit.length === 3;
         function dress(A) {
@@ -137,7 +137,7 @@
             } else { room.classList.add('bye'); setTimeout(done, quiet() ? 0 : 300); }
         }
 
-        /* ---------- 📐 내 도안 (도련 11-14 · js/own.js ownDesigns · 새것부터 · 모든 종류) ---------- */
+        /* ---------- 📐 내 도안 (도련 11-14 · js/owndesign.js ownDesigns · 새것부터 · 모든 종류) ---------- */
         async function loadDesigns() {
             P.loading = true; P.ds = []; P.di = 0;
             try { P.ds = window.ownDesigns ? await ownDesigns() : []; } catch (e) { console.warn('🖨 도안', e); P.ds = []; }
@@ -238,7 +238,7 @@
             body.classList.remove('buzz', 'busy'); body.classList.add('ready'); beep(1320, .1);
             P.busy = false; P.st = 'ready'; ctl();
         }
-        /* 톡! 떼어 서랍에 = 종이가 휙 → 🖨 제작 규칙대로 새 종이 (js/own.js ownDesignPrint) */
+        /* 톡! 떼어 서랍에 = 종이가 휙 → 🖨 제작 규칙대로 새 종이 (js/owndesign.js ownDesignPrint) */
         async function peel() {
             if (P.saving || P.st !== 'ready') return;
             if (window.dkTrialNoSave && dkTrialNoSave()) return;   // 🏪 샵 적용해보기 = 만들어 보기만 (js/desk.js)

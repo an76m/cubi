@@ -14,7 +14,7 @@ const PROD_BASE = 'https://malang-img.pages.dev';
        · 상품 목록 = 이 기기에 둔 목록 그대로 (가진 것이 목록에서 빠져 저장에서 사라지지 않게) · 처음 기기 (둔 목록 없음) = 빈 목록 + 내 실물
        · 가진 것 그림 = 모두 내 실물 (js/mine.js mineDiff 가 가진 것 모두를 돌려줘요 · prodOne 이 이 기기 · 드라이브 그림 묶음 먼저 · 서버에 묻지 않아요)
        · 🏪 기본상품점 · 🎁 처음 선물 · 🗓 스케줄 · 되살리기는 쉬어요 (서버 없이 판단하면 가진 것을 잘못 덮어써요) · 다음에 켤 때 서버가 돌아오면 그대로
-     - window.PROD_READY = 확인이 끝나면 (로그인 · 처음 선물은 이것을 기다려요 · js/drive.js loadFromDrive)
+     - window.PROD_READY = 확인이 끝나면 (로그인 · 처음 선물은 이것을 기다려요 · js/drvload.js loadFromDrive)
      - 처음 기기 = 화면을 먼저 열고 뒤에서 한 장으로 받아요 (도련 12-31 · 예전엔 prod.js 를 다 받을 때까지 화면이 안 열렸어요) */
 const PROD_LS = 'malang_prod_last';
 const prodGood = p => !!(p && p.prod && typeof p.prod === 'object' && (Object.values(p.prod).some(a => Array.isArray(a) && a.length) || Object.keys(p.c || {}).length));
@@ -118,7 +118,7 @@ window.prodParts = prodParts; window.prodIndex = prodIndex;
 /* 🔎 버전 확인 · 처음 받기
      · 기기 목록으로 시작 (dev) = 서버 조각표와 견줘 바뀐 조각만
      · 처음 기기 (first) = 화면을 먼저 열고 → 큰 칸에 있으면 그것 · 없으면 서버 조각표 → 상품 조각 모두 한 장 (ix.a · 요청 1번) · 그 한 장이 없으면 조각마다 */
-/* 🚪 PROD_LIST = 처음 기기 · 큰 칸일 때만 : 목록이 들어온 때 (true) · 끝내 못 받음 (false) → 책상 · 다이어리는 이때 그려요 (js/desk.js deskBuild · js/app.js onload) · 로그인 화면은 기다리지 않아요 (js/drive.js initDrive) */
+/* 🚪 PROD_LIST = 처음 기기 · 큰 칸일 때만 : 목록이 들어온 때 (true) · 끝내 못 받음 (false) → 책상 · 다이어리는 이때 그려요 (js/desk.js deskBuild · js/app.js onload) · 로그인 화면은 기다리지 않아요 (js/login.js initDrive) */
 let prodListOk = null; if (window.PROD_FROM !== 'dev') window.PROD_LIST = new Promise(z => { prodListOk = z; });
 window.PROD_READY = (async function () {
     let cur = window.MALANG_PROD;

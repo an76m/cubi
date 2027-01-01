@@ -15,7 +15,7 @@
         phone: () => phone,                                                   // 📱 이 기기가 폰
         dev: () => phone ? 'phone' : navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches ? 'pad' : 'pc',   // 📖 페이지 보기 설정 칸 (폰 · 패드 · 컴퓨터)
         wide: () => !phone,                                                   // 🪑 책상 모드 기기 = 💻 📲 늘 (도련 11-12 : 폰은 하단 메뉴만 · PC · 패드는 책상만 · 창을 줄여도 책상 · 고르는 칸 없음)
-        desk: () => H.classList.contains('desk-on'),                          // 🪑 책상 모드 (js/drive.js deskSync 가 켜고 꺼요)
+        desk: () => H.classList.contains('desk-on'),                          // 🪑 책상 모드 (js/gate.js deskSync 가 켜고 꺼요)
         menu: () => !H.classList.contains('desk-on'),                         // ▤ 하단 메뉴 모드
         tall: () => phone,                                                    // 🏘️ 장소 그림 = 📱 세로 · 💻 📲 가로
         pick: (land, port) => phone ? port : land                             // 🏘️ 가로 값 · 세로 값 중 이 기기 것

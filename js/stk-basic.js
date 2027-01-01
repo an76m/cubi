@@ -1,10 +1,10 @@
 /* 말랑달콤 다이어리 - js/stk-basic.js
    🏪 기본상품점 상품 (🎒 유한 스티커 10-25 · js/basket.js) : 처음부터 누구나 받는 기본 스티커
    - 🧁 모든 상품 = 서버 (도련 11-02 · 상품공방) · 이 파일엔 그림이 없어요 · 항목마다 P = 상품 속성 (P.선물 = 진열 안 함)
-   - 🖼️ 개발자 그림 : Cloudflare 그림 보관함의 기본스티커 (js/elements.js basicKit) 중 씰 말고 나머지 종류
+   - 🖼️ 개발자 그림 : Cloudflare 그림 보관함의 기본스티커 (js/basickit.js basicKit) 중 씰 말고 나머지 종류
        🧩 조각 · 📄 모조지 = 숫자 폴더 1개가 한 묶음 (낱장 폴더는 그림 1개가 한 묶음) · 🎀 테이프 · 🧻 떡메 · 📃 속지 · 📝 메모지 = 그림 1장이 1종
        📄 모조지 = 받은 그림 한 장이 종이 한 장 (도련 10-29 · 모양 · 배경 구분 없음 · ✂️ 오리기 · 🪡 통째로 떼기 둘 다)
-   - sbShelf(종류) → 기본상품점 칸 [{ cnt, look, thumbs, bigs, sec, take() }] · take() = 받을 때 그림을 받아 내 종이로 (js/own.js ownTake)
+   - sbShelf(종류) → 기본상품점 칸 [{ cnt, look, thumbs, bigs, sec, take() }] · take() = 받을 때 그림을 받아 내 종이로 (js/owntake.js ownTake)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (기본 칸만 '준비 중') */
 
     (function () {                          // 이름이 다른 파일과 겹치지 않게 이 안에만
@@ -92,13 +92,13 @@
             const L = list.filter(x => x.P && x.P.처음받기 && !x.P.스토어 && sbNeed(kind, x));
             return sbCards(kind, L).map((c, i) => ({ id: String(L[i].P.id || ''), take: c.take }));
         }
-        async function sbTapeTake(x) {                                           // 🎀 테이프 상품 → 내 종이로 받을 것 (js/own.js ownTake)
+        async function sbTapeTake(x) {                                           // 🎀 테이프 상품 → 내 종이로 받을 것 (js/owntake.js ownTake)
             const d = await sbData(kitAt(x.url, 'h120')), hm = +x.P.테이프폭, wm = Math.round(hm * d.w / d.h * 10) / 10;   // 📏 테이프 폭 = mm (상품공방) · 한 칸 길이 = 그림 비율
             const h = Math.round(hm * MM_PX * 10) / 10, w = Math.max(6, Math.round(wm * MM_PX * 10) / 10);
             const u = tapeUrl({ id: 'b-' + collHashS(x.url), name: '', bg: 'none', w, h, mm: [wm, hm], p: `<image href="${d.src}" width="${w}" height="${h}" preserveAspectRatio="none"/>` });
             return { k: 'tape', imgs: [u], th: u, q0: ownTapeQ(+x.P.롤길이) };   // 📏 한 롤 길이 = mm (상품공방)
         }
-        /* 🎁 처음 선물 테이프 (도련 11-04 · 상품공방 '처음받기') : 처음 온 다꾸러가 한 롤씩 받아요 → 책상 마테 정리함에 꽂아요 (js/desk.js giftEnsure · js/desktape.js dktStarter) */
+        /* 🎁 처음 선물 테이프 (도련 11-04 · 상품공방 '처음받기') : 처음 온 다꾸러가 한 롤씩 받아요 → 책상 마테 정리함에 꽂아요 (js/deskgift.js giftEnsure · js/desktape.js dktStarter) */
         const sbStarterTapes = () => sbStarter('tape');
         const collHashS = s => (fnv32(String(s)) >>> 0).toString(36);   // 🔢 js/util.js fnv32
         window.sbShelf = sbShelf; window.sbStarterTapes = sbStarterTapes; window.sbStarter = sbStarter; window.sbDie = sbDie;

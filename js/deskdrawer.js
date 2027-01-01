@@ -484,7 +484,7 @@
         /* 🔍 투명 서랍 칸 (도련 12-06 · B안 '앞에 물건 때문에 뒤에 서랍칸이 보이면 안 돼요') : 상품 '소품.see' (js/deskdef.js dkSeeOf) + '유리' 그림이 있는 칸만
              칸마다 .dks = [든 물건 .dks-in (불투명 · 서랍장 그림의 선반 · 안쪽을 가려요)] + [유리 그림을 그 칸만큼 자른 것 .dks-g (옅은 유리색 + 반짝이 · 맨 앞)] · 서랍장 그림 바로 위
              든 물건 = 한 칸에 5개까지 (도련 12-07) : ✏️ 문구 (서랍 창 '전체' 차례 · 세워서 나란히 = 서랍 창 모습 · deskgd.js dkwSeeArt) · 📔 📒 🧩 책 · 재료 (deskbook.js dbkSeeArt) · 🏷️ 스티커 (작게 · 씰 · 조각 = 진열대 미리보기 한 칸 · 마테 롤 · 종이 = 서랍 창 카드 · basket.js bkSeeCards · 목록을 읽기 전 = 빈 칸) · 빈 칸 = 유리만
-             🚫 드라이브 요청 0 (이미 이 기기에 있는 목록 · 그림만) · 서랍을 열면 앞판이 이 칸을 그대로 들고 나와요 (dkdMake) · 다시 그리기 = 문구 (dkwDeskPaint · dkwAtSet) · 책 (deskbook save) · 칸 (dkHomesSet) · 스티커 목록 · 스티커첩 (own.js ownMerge) · 봉투 (dkBagsSet) · 마테 정리함 (desktape write) 바뀔 때 = 옮기면 옛 칸에 잔재가 남지 않게 (도련 12-07) */
+             🚫 드라이브 요청 0 (이미 이 기기에 있는 목록 · 그림만) · 서랍을 열면 앞판이 이 칸을 그대로 들고 나와요 (dkdMake) · 다시 그리기 = 문구 (dkwDeskPaint · dkwAtSet) · 책 (deskbook save) · 칸 (dkHomesSet) · 스티커 목록 · 스티커첩 (ownlist.js ownMerge) · 봉투 (dkBagsSet) · 마테 정리함 (desktape write) 바뀔 때 = 옮기면 옛 칸에 잔재가 남지 않게 (도련 12-07) */
         const DKS_N = { gd: 5, bk: 5, stk: 5 };   // 한 칸에 대표 5개까지 (도련 12-07)
         function dksInner(u, s, k, ih, iw) {                                   // 칸 안 물건 html (ih · iw = 칸 안 높이 · 폭 px)
             if (!k) return '';

@@ -2,9 +2,9 @@
    🌈 배경지 = 상품 (도련 10-28 · 다이어리처럼) : 🏪 기본상품점 → 🌈 배경지 (🎨 단색 · ☁️ 패턴) 에서 받아야 내 것 · 같은 것도 또 받아요 · 🗑 버리면 바로 영구 삭제
    - 🌈 배경지 창의 '기본' 칸 = 내 배경지 보관함 (받은 것만) · 처음 온 다꾸러는 상품공방에서 '처음받기'에 체크한 배경지를 들고 시작해요 (도련 11-06 · 앱이 정하지 않아요)
    - 내 배경지 'diary_bg_own' [{ u: 하나하나 id, p: 배경지 id (js/patterns.js BG_PATTERNS = 서버 상품), c: 파일 id }] (🔐 배경지 / 목록.json · 게스트는 이 기기 · 도련 11-07)
-       · 💤 앱을 켤 때 안 읽어요 (폰 · 책상 모두 · 지금 깐 배경지는 설정.json) → 🌈 배경지 창 · 🏪 샵 받기 · 🗑 버리기 · 되돌리기 때 bgoReady 가 한 번 읽어요 (js/drive.js keyFileLoad)
+       · 💤 앱을 켤 때 안 읽어요 (폰 · 책상 모두 · 지금 깐 배경지는 설정.json) → 🌈 배경지 창 · 🏪 샵 받기 · 🗑 버리기 · 되돌리기 때 bgoReady 가 한 번 읽어요 (js/drvchunk.js keyFileLoad)
        · 🆕 처음 온 다꾸러 = 선물 배경지가 있으면 첫 접속에 바로 목록.json 한 줄씩 (from 선물 · 받은 것 파일 없음 · 선물이 없으면 목록 파일도 안 만들어요 · 도련 11-07)
-       · 목록 파일이 없으면 = 되살리기 (배경지 폴더 파일 + 처음 선물 · js/desk.js giftRead)
+       · 목록 파일이 없으면 = 되살리기 (배경지 폴더 파일 + 처음 선물 · js/deskgift.js giftRead)
        · 🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 배경지 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 내가 만든 배경지 = 내-) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
        · 설정.json 에 목록이 없어지면 = 배경지 폴더 파일로 되살려요 · 🚛 버리면 바로 영구 삭제 (도련 11-11)
    - 쓰던 배경지를 버려서 같은 배경지가 하나도 안 남으면 배경을 빼요
@@ -59,7 +59,7 @@
             bgoP.catch(e => { console.warn('🌈 배경지 목록', e); if (bgoP && bgoPGen === gen) bgoP = null; });
             return bgoP;
         }
-        /* 드라이브를 읽은 뒤 (js/drive.js applyLoadedData) : 💤 목록은 읽지 않아요 · 게스트 · 🆕 처음 온 다꾸러만 바로 선물 (목록 한 줄씩) */
+        /* 드라이브를 읽은 뒤 (js/drvload.js applyLoadedData) : 💤 목록은 읽지 않아요 · 게스트 · 🆕 처음 온 다꾸러만 바로 선물 (목록 한 줄씩) */
         function bgoSync() {
             bgoP = null;
             if (bgoHas()) return;
@@ -92,7 +92,7 @@
         /* 🏪 기본상품점 → 🌈 배경지 (js/basket.js) : 🎨 단색 · ☁️ 패턴 · 같은 것도 또 받아요 */
         function bgoShopList() { return BG_PATTERNS.filter(p => p.tier === 'free').map(p => ({ cnt: p.name || '배경지', look: 'bg', pid: p.id, sec: patG(p), give: () => bgoGive(p.id), name: `${p.name || ''} 배경지`.trim() })); }
 
-        window.bgoGiftIds = () => BG_PATTERNS.filter(p => p.gift).map(p => p.id);   // 🎁 상품공방 처음받기 (되살리기 · js/desk.js giftRead)
+        window.bgoGiftIds = () => BG_PATTERNS.filter(p => p.gift).map(p => p.id);   // 🎁 상품공방 처음받기 (되살리기 · js/deskgift.js giftRead)
         window.bgoOwned = bgoOwned; window.bgoSync = bgoSync; window.bgoReady = bgoReady; window.bgoItems = bgoItems; window.bgoGive = bgoGive; window.bgoDiscard = bgoDiscard; window.bgoShopList = bgoShopList;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 */

@@ -16,7 +16,7 @@
         const SCS_LIFT = 100;
         const scsSvg = id => window.gdPicSvg ? gdPicSvg(id, { parts: [['날1', 'scs-b'], ['날2', 'scs-a']] }) : '';   // ✂️ 상품공방 그림 (날1 · 날2 가 축에서 벌어져요 · 조각이 없으면 디자인 그대로)
         const scs = { el: null, x: 0, y: 0, ang: SCS_REST, to: SCS_REST, snip: -1e9, raf: 0, cut: null, on: false, gx: null, gy: 0, dodgeT: 0 };
-        /* ✂️ 가위가 갈 수 있는 곳 = 🪡 핀셋과 같은 규칙 (도련 10-21 · js/elements.js pinOver · pinRel · pinBusy) + 📄 모조지 종이 위
+        /* ✂️ 가위가 갈 수 있는 곳 = 🪡 핀셋과 같은 규칙 (도련 10-21 · js/pin.js pinOver · pinRel · pinBusy) + 📄 모조지 종이 위
            - 💻 마우스 : 갈 수 없는 곳(하단메뉴 · 창 · 버튼 · 메뉴 · 날짜바)으로 가면 그 끝자리에 멈추고 화살표 · 돌아오면 다시 따라와요
            - 📱 📲 터치 : 가위와 상관있는 곳을 누를 때만 그 자리로 · 나머지는 그 자리에
            - ✏️ 그리기 · ✂️ 칼 · 📏 자 · ✏️ 펜꽂이를 쓰는 동안은 안 따라와요 · 창 · 메뉴가 가리면 비켜요 (scsFrame · dodgeBy) */

@@ -14,7 +14,7 @@
    - 📄 모조지스티커 (도련 11-14) : 종이 = 모조지 한 장 그대로 (📐 모조지 규격 세로 · 정사각 · 길쭉 · PAPER_SZ · 가로 720px = 페이지 360px · js/papermaker.js PM_W) · 🧵 종이 꾸미기
      ✅ 완료 = 보이는 그대로 인쇄된 모조지 한 장 (ownTake paper · 쓸 때 ✂️ 가위로 오려요) → 📐 도안
    - 📔 붙여 보기 (씰 · 조각 · 모조지) : 스티커 그림 644px = 148mm (붙이면 실제 크기 비율 · js/elements.js elOrig · js/dytypes.js STK_MM · dyImgK) → 씰은 시트 세로 = 644 로 구워요
-   - ✅ 완료 = 보이는 레이어를 한 장으로 → 📃 속지 한 장 (🗄️ 서랍 + 📐 도안 · js/own.js ownTake · 예전 속지 만들기와 같아요) → 작업 중 파일은 지워요 */
+   - ✅ 완료 = 보이는 레이어를 한 장으로 → 📃 속지 한 장 (🗄️ 서랍 + 📐 도안 · js/owntake.js ownTake · 예전 속지 만들기와 같아요) → 작업 중 파일은 지워요 */
 (function () {
     'use strict';
     const $ = id => document.getElementById(id);
@@ -297,7 +297,7 @@
     /* 🌡 ⚡ 모양 버벅 기록 (도련 12-24 '특정 작업 때 온도가 오르고 팬이 빨리 돌고 렉 · 잠깐 멈추는 구간 · 알 수 있는 기록') : 그림판이 열려 있고 ⚡ 모양 모드이거나 ⚡ 레이어가 있을 때만 적어요
        - 멈춤 (gs-lag) = 화면이 0.25초 넘게 멈추면 · 무거움 (gs-hot) = 2초 넘게 계속 버벅이면 (한 초에 느린 화면 30% 넘게 · 10초에 한 번까지)
        - 적는 것 = 얼마나 · 마지막에 만진 것 (몇 ms 전) · 고른 레이어 모양들의 부품 · 종이 크기 · 지난 기록 뒤로 셰이더 준비 · 재료 그림 · 다시 그리기 횟수와 시간 (그림 · 계정은 안 적어요)
-       - 보기 = 💻 📊 백엔드 상황판 → 🧾 기록 탭 (📋 복사 → Claude 에게) · 저장 = 이 기기 브라우저 문제 기록 (js/drive.js diag · 400줄까지) */
+       - 보기 = 💻 📊 백엔드 상황판 → 🧾 기록 탭 (📋 복사 → Claude 에게) · 저장 = 이 기기 브라우저 문제 기록 (js/diag.js diag · 400줄까지) */
     const LAG = { on: false, last: 0, s0: 0, f: 0, slow: 0, hot: 0, hotAt: 0, act: '', at: 0, st0: null, pn: 0, pt: 0 };
     function lagAct(e) { const b = e.target && e.target.closest && e.target.closest('[data-shp],[data-k],[data-sba],[data-m],button,input,select'); if (!b || !b.closest('#ppBarX,#ppTools,#ppProp,#ppOpt,#ppToolT,.pp-wrap,#tbWs')) return;
         LAG.act = (b.dataset.shp ? '부품 ' + b.dataset.shp : b.dataset.k ? '값 ' + b.dataset.k : b.dataset.sba ? '모양 ' + b.dataset.sba : b.dataset.m ? '모드 ' + b.dataset.m : (b.title || b.textContent || b.tagName).trim().slice(0, 16)) + (e.type === 'input' ? ' 끌기' : ''); LAG.at = performance.now(); }
@@ -2828,7 +2828,7 @@
             let nSeal = 0; if (window.ownAdd) ownAdd.design = '';
             if (P.kind === 'seal') { if (!window.ownAdd) throw new Error('ownAdd'); nSeal = await sealSave(); if (!nSeal || nSeal < 0) return; }
             else if (P.kind === 'paper') { const t = { k: 'paper', from: 'mine', imgs: [await pageBest(c)] }; if (!(await P.gate(t))) return; await ownTake(t); }   // 📄 보이는 그대로 인쇄된 한 장 (js/papermaker.js openPaperSheet · 가로 = PM_W)
-            else if (P.kind === 'piece') {                                     // 🧩 담은 조각 + 그리던 것 (4개까지) → 봉투 하나 (🖨 뽑으면 늘 4조각 · own.js ownDesignPrint)
+            else if (P.kind === 'piece') {                                     // 🧩 담은 조각 + 그리던 것 (4개까지) → 봉투 하나 (🖨 뽑으면 늘 4조각 · owndesign.js ownDesignPrint)
                 const cur = pieceOne(), L = P.pcs.slice();
                 if (cur) { if (L.length < 4) L.push(cur); else if (window.showAsk && !(await showAsk('🧩 조각 4개가 가득 찼어요.<br><span style="font-size:12px;color:#777;">지금 그리던 조각은 빠져요 · 그래도 완성할까요?</span>', '완성', '그만'))) return; }
                 if (!L.length) { if (window.showMsg) showMsg('먼저 조각을 그려 주세요.'); return; }

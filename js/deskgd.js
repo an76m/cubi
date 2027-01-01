@@ -484,7 +484,7 @@
                 el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
             });
         }
-        /* 📔 다이어리를 접을 때 (js/desk.js deskCloseDiary 맨 앞) : 페이지 위 문구 · 손에 든 필기구 = 그 자리에서 떠요 */
+        /* 📔 다이어리를 접을 때 (js/deskfly.js deskCloseDiary 맨 앞) : 페이지 위 문구 · 손에 든 필기구 = 그 자리에서 떠요 */
         function dkwFloatAll() {
             if (!dkwDesk()) return;
             const L = dkwOutAll().filter(id => !DKW.fl.has(id)).map(id => { const r = dkwIsPen(id) ? (window.pcRectOf && pcRectOf(id)) : (gdEl(id) && gdEl(id).getBoundingClientRect()); return [id, r]; });
@@ -499,7 +499,7 @@
             dkwBackOne(id, true); dkwFloat(id, r.left + r.width / 2, r.top + r.height / 2); if (!keep) dkwSel(null);
             return true;
         };
-        window.dkwPendOff = () => { [...DKW.fl.keys()].forEach(id => dkwFloatOff(id, true)); dkwDeskSoon(); };   // 🧹 다른 곳으로 갈 때 = 모두 제자리로 (js/desk.js deskReset)
+        window.dkwPendOff = () => { [...DKW.fl.keys()].forEach(id => dkwFloatOff(id, true)); dkwDeskSoon(); };   // 🧹 다른 곳으로 갈 때 = 모두 제자리로 (js/deskmenu.js deskReset)
         window.dkwBack = id => { dkwBackOne(id); dkwDeskSoon(); };              // ✋ 제자리로
         async function dkwUse(id, at) {                                          // at = 그 자리 (끌어 놓은 곳 · 떠 있던 곳 · 없으면 가운데)
             if (twzNoHand(id)) { dkwTwzRe(); return; }                            // 🪡 손으로 꺼내지 않아요 (제자리로)

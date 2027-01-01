@@ -19,7 +19,7 @@
     const IMG = new Map();                                                    // 그림 주소 → Image
     let run = false, T0 = performance.now(), last = T0, PEGS = [];
     const cfgOf = c => (c && c.줄) || {};
-    const itemOf = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desk.js dkItem)
+    const itemOf = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desktry.js dkItem)
     const stageOf = el => el && el.closest('.desk-stage, .ds-try-st');       // 그 소품이 놓인 방 (책상 · 가상 빈 방 · 크기는 둘 다 1920×1080)
     const scaleOf = stg => (stg && stg.getBoundingClientRect().width / (stg.offsetWidth || 1)) || DK.s || 1;
     const ITEMS = '#deskStage .desk-item, .ds-try-st .desk-item';
@@ -143,7 +143,7 @@
     function wire() {
         if (WIRED) return; WIRED = true;
         document.addEventListener('pointerdown', ev => {
-            if (ev.button > 0) return; const h = hitAny(ev); if (!h) return;   // 빈 곳 = 소품째 옮기기 (js/desk.js deskWire)
+            if (ev.button > 0) return; const h = hitAny(ev); if (!h) return;   // 빈 곳 = 소품째 옮기기 (js/desktouch.js deskWire)
             const { st, k } = h, el = st.el;
             if (h.rope) st.pins.set(k, { x: st.pts[k].x - el.offsetLeft, y: st.pts[k].y - el.offsetTop });   // 줄을 잡으면 그 자리가 새 핀
             ev.stopImmediatePropagation(); ev.preventDefault();
@@ -173,7 +173,7 @@
         if (!(window.dkTryItem && dkTryItem(st.u))) DK.base[st.u] = { x: l, y: t };
         dkPersist(o); if (window.deskZAll) deskZAll(); if (window.deskTipPlace) deskTipPlace();
     }
-    function dlSolid(el, cx, cy) {                                            // 톡 · 끌기 = 줄 · 전구 · 핀 위만 (빈 곳은 아래 소품으로 · js/desk.js dkSolidAt)
+    function dlSolid(el, cx, cy) {                                            // 톡 · 끌기 = 줄 · 전구 · 핀 위만 (빈 곳은 아래 소품으로 · js/deskhit.js dkSolidAt)
         const st = S.get(el.dataset.u); if (!st) return false;
         const m = toDesk({ clientX: cx, clientY: cy }, el), r = 14 / scaleOf(stageOf(el)), c = cfgOf(st.c), n = Math.max(0, Math.round(+c.n || 0)), B = st.c.bulbs || [];
         if (st.pts.some(p => Math.hypot(p.x - m.x, p.y - m.y) < r)) return true;
@@ -213,7 +213,7 @@
         if (!mk) { mk = document.createElement('i'); mk.className = 'dl-pegmk'; mk.innerHTML = '<b>놓으면 집혀요</b>'; st0.appendChild(mk); }
         mk.style.left = b.p.x + 'px'; mk.style.top = b.p.y + 'px';
     }
-    function dlPegDrop(el) {                                                  // js/desk.js deskWire : 🛠 꾸미기에서 놓으면 = 줄 가까우면 집혀요
+    function dlPegDrop(el) {                                                  // js/desktouch.js deskWire : 🛠 꾸미기에서 놓으면 = 줄 가까우면 집혀요
         dlPegHint(null); el.classList.remove('dl-near');
         if (!isPeg(el)) return;
         const o = itemOf(el.dataset.u); if (!o) return;

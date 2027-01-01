@@ -4,7 +4,7 @@
    - ✏️ 직접 만들기 : 부위(뼈대 19개)마다 돌리기 · 옮기기 · 크기를 정한 '포즈'를 여러 장 만들면, 포즈에서 포즈로 부드럽게 이어서 움직여요
    - 고른 값은 인형 데이터의 motion { s 스타일('custom' = 직접 만든 것) · v 속도 · a 세기 · T 길이 · i 기본 숨쉬기 · k 포즈들 } 한 칸에만 저장돼요 (인형 파일 그대로)
    - 움직임 그리기는 js/doll-render.js 의 dollSVG(live) 가 해요 → 일기에 붙인 인형도 같은 움직임으로 살아 움직여요
-   - 스타일 표(DOLL_MOVES)에 한 줄을 더하면 여기 칩도 같이 늘어요 (DMV_STYLES 에 이름표만 추가) · 부위 표는 doll-render.js 의 DOLL_BONES
+   - 스타일 표(DOLL_MOVES)에 한 줄을 더하면 여기 칩도 같이 늘어요 (DMV_STYLES 에 이름표만 추가) · 부위 표는 doll-pose.js 의 DOLL_BONES
    ※ 파일 불러오는 순서: … → doll-render → doll-store → doll-room → doll-move → service */
 
         const DMV_STYLES = [

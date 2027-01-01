@@ -183,7 +183,7 @@ void main(){
             return { m: typeof cm.m === 'string' ? cm.m : '', b: cm.b === 0 ? 0 : 1, j: cm.j ? 1 : 0, v: n(cm.v, .5, 2, 1), a: n(cm.a, .4, 1.8, 1) };
         }
 
-        /* ---------- 📔 일기 안의 캐릭터 (elements.js createElementFromData 에서 불러요) ---------- */
+        /* ---------- 📔 일기 안의 캐릭터 (pagesave.js createElementFromData 에서 불러요) ---------- */
         function cmvDress(el, img, cmIn) {
             const cm = cmvClean(cmIn);
             if (!cm) return;

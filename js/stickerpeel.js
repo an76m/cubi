@@ -221,7 +221,7 @@
             pelBuild();
             const S = pelS;
             S.cv = pelq('pelCv'); S.ctx = S.cv.getContext('2d'); pelLiveClear();
-            S.items = imgs.map((im, i) => im ? { a: pelAsset(im), src: list[i], st: { state: 'on' } } : { a: null, src: '', st: { state: 'used' }, wh: pelUsedWh(own, i), g: (own && own.gh && own.gh[i]) || '' });   // 🎒 null = 이미 쓴 칸 · g = 뗀 자리 모양 (👻 js/own.js ownGhost)
+            S.items = imgs.map((im, i) => im ? { a: pelAsset(im), src: list[i], st: { state: 'on' } } : { a: null, src: '', st: { state: 'used' }, wh: pelUsedWh(own, i), g: (own && own.gh && own.gh[i]) || '' });   // 🎒 null = 이미 쓴 칸 · g = 뗀 자리 모양 (👻 js/ownpic.js ownGhost)
             await Promise.all(S.items.map(async o => { if (o.g) try { o.gm = await pelLoad(o.g); } catch (e) {} }));
             await Promise.all(S.items.map(o => pelLiveOf(o)));   // 🎬 SVG 스티커 = 종이 위에서도 움직여요 (도련 11-19 · 1326)
             if (window.diag) diag('peel', { n: S.items.length, it: S.items.map((o, i) => `${i + 1}:${o.live ? (o.anim ? '🎬' : 'svg') : 'img'}·${o.lg || (o.src ? o.src.slice(0, 12) : '빈칸')}·${o.a ? (o.a.w - o.a.m * 2) + 'x' + (o.a.h - o.a.m * 2) : ''}`).join(' | ').slice(0, 900), sheet: opt && opt.L ? 1 : 0, win: [innerWidth, innerHeight] });   // 🧾 씰 종이 열 때 스티커마다 (어디서 · 종류 · 움직이나 · 크기) · 1328

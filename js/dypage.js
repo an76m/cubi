@@ -17,7 +17,7 @@
            - 마지막 쪽에서 더 넘기면 "페이지의 끝이에요" */
         const DK_KEY = 'diary_books', DK_LOCAL = 'malang_books', DK_VIEW = 'malang_bkview', DK_VIEW_KEY = 'diary_bkview', DK_PAGES = 30;
         const dkType = () => { const t = dyNow(); return t.id === DY_DEF ? null : t; };
-        function dkMap() { const m = prefGet(DK_KEY, DK_LOCAL); return m && typeof m === 'object' ? m : {}; }   // 규격 id → 권 id (☁ 로그인 중엔 드라이브 것만 · js/drive.js prefGet)
+        function dkMap() { const m = prefGet(DK_KEY, DK_LOCAL); return m && typeof m === 'object' ? m : {}; }   // 규격 id → 권 id (☁ 로그인 중엔 드라이브 것만 · js/pref.js prefGet)
         function dkId(make) {                                                  // 지금 고른 규격의 권 id (make : 없으면 새로)
             const t = dkType(); if (!t) return null;
             const o = Object.assign({}, dkMap());
@@ -38,14 +38,14 @@
         }
         const dkNow = () => dkType() ? dkInfoOf(dkId(true)) : null;
         const dkFilled = o => Object.keys(o.days).map(Number).filter(n => n > 0).sort((a, b) => a - b);
-        function dkInfoMerge(a, b) {                                           // 두 기기 것 합치기 : 장마다 더 이른 날 (js/drive.js writeBook)
+        function dkInfoMerge(a, b) {                                           // 두 기기 것 합치기 : 장마다 더 이른 날 (js/drvsave.js writeBook)
             const o = dkInfo(Object.assign({}, b, a)), bd = b && b.days && typeof b.days === 'object' ? b.days : {};
             o.days = Object.assign({}, o.days);
             Object.keys(bd).forEach(n => { if (!o.days[n] || bd[n] < o.days[n]) o.days[n] = bd[n]; });
             o.pages = Math.max(+a.pages || 0, +(b && b.pages) || 0);
             return o;
         }
-        function dkMark(key, has) {                                            // 저장할 때 (js/elements.js saveData) : 처음 꾸민 날 적기 · 다 지운 장은 빼기
+        function dkMark(key, has) {                                            // 저장할 때 (js/pagesave.js saveData) : 처음 꾸민 날 적기 · 다 지운 장은 빼기
             const p = parsePageKey(key); if (!p || !p.n) return;              // 0장(표지)은 꾸민 장 목록에 안 넣어요
             const o = dkInfoOf(p.b), had = !!o.days[p.n];
             if (has === had) return;

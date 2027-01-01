@@ -7,7 +7,7 @@
        📄 붙이기 = stkStick(o) : 페이지에 그림을 놓고 (자리 · 크기 · 돌기) → 저장 (공간이 정해요 · js/space.js spSave) → 내 종이에서 그 칸을 지워요 (o.own)
            o = { src 그림, cx · cy 화면 가운데, w · h 화면 크기(px), deg 돌기, clamp (가운데를 페이지 안으로), orig (붙은 뒤 원본 크기로 · js/elements.js elOrig),
                  mark(el) 놓기 전에 표시 · after(el) 놓은 뒤 · own(el) 칸 지우기 } → 붙은 요소 (못 붙이면 null · addImage 가 늘 하나를 붙여요)
-           stkUse(id, slot, el) = 🎒 그 칸은 영원히 사라져요 (js/own.js ownUse · 요소에 data-own = '종이:칸')
+           stkUse(id, slot, el) = 🎒 그 칸은 영원히 사라져요 (js/ownuse.js ownUse · 요소에 data-own = '종이:칸')
        stkDeg(rad, lim) = 돌기 각도 (도 · 소수 한 자리 · lim = 이만큼까지만 기울어요)
    - 🪟 종이 화면 (S-2) : 화면 한가운데 떠 있는 종이 창 (#pelRoom · #pcbRoom · #pmRoom = .pel-room)
        stkRoom(o) = 창 한 번 만들기 { id, cls, html, hit (손가락 받는 곳 id), down · move · up, resize } · 손가락은 hit 만 받아요 (그 밖은 페이지 그대로)

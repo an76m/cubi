@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/stopgame.js
    ⏱️ 10초 맞추기 장소 (도련 12-09 '일단 장소쪽에 버튼 하나 만들어서 추가') : 스톱워치를 10.00 에 딱 멈추기
-   - 장소 창 → ⏱️ 10초 맞추기 → 화면 가득 (오른쪽 위 장소) · placeIn('cal-on', 'stop-on') · js/desk.js deskHere 'stop' · deskLeave
+   - 장소 창 → ⏱️ 10초 맞추기 → 화면 가득 (오른쪽 위 장소) · placeIn('cal-on', 'stop-on') · js/deskmenu.js deskHere 'stop' · deskLeave
    - 재기 = 손가락이 닿는 순간 (pointerdown · 떼는 순간 X) 의 시각 · 화면이 늦게 바뀌어도 손해 없어요 · ⌨ 스페이스도
    - 딱 10.00 = 대박 · 9.95~10.05 = 아깝다 · 그 밖 = 다시 · 3초 뒤 숫자 숨기기 (어려움)
    - 기록은 이 창 메모리만 (나가면 처음부터) · 💗 하트 · 보상은 아직 없어요 (도련이 정하면 js/heart.js HEART_PRICE.play 에 한 줄) */

@@ -91,7 +91,7 @@
             if (!isCoverOpen && !turn) openCoverAnimated();
         }
 
-        /* 🎁 처음 선물 📓 노트 · 🗂️ 바인더 (도련 11-06 · 상품공방 '처음받기' 체크 · 앱이 정하지 않아요 · js/desk.js giftEnsure)
+        /* 🎁 처음 선물 📓 노트 · 🗂️ 바인더 (도련 11-06 · 상품공방 '처음받기' 체크 · 앱이 정하지 않아요 · js/deskgift.js giftEnsure)
            그 상품 모양 그대로 한 권씩 📚 다이어리 목록에 (from gift · 바인더 = 상품 표지 + 처음 끼워진 내지 · 조립된 채로 · 재료 목록에는 없어요) → 준 권 수 */
         function dmkGiftRefill(p) {                                            // 🎁 첫 선물 바인더에 끼울 내지 = 커버 상품 '처음내지' (없으면 같은 크기 내지 · 그것도 없으면 줄노트 100쪽)
             const R = DY_REFILLS.filter(r => r.n === p.n), r = R.find(x => x.id === p.rf0) || R[0];

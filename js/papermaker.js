@@ -393,7 +393,7 @@
             const R = pmReal(st) || { w: st.w * st.s, h: st.h * st.s };
             const el = stkStick({ src: lsrc || cvSmall(o), cx: st.cx, cy: st.cy, w: R.w, h: R.h, deg: stkDeg(st.rot, .5),   // 📄 붙이기 = 스티커 엔진 (js/sticker.js) · 🗜 크롬 WebP 0.9 · 사파리 PNG
                 mark: el => { el.dataset.float = 1; },                         // 📄 모조지스티커 표시 (다듬기 종류 · 옮길 때 살짝 떠요)
-                after: (el, pg) => { if (st.bg) {                                                               // 통째로 뗀 종이만 (가위로 오린 건 보통 스티커처럼 위에)                                                       // 📄 배경 모조지 : 다른 스티커 · 글 뒤 맨 아래에 깔려요 (↕️ 순서 메뉴와 같은 방법 · js/elements.js layerMove)
+                after: (el, pg) => { if (st.bg) {                                                               // 통째로 뗀 종이만 (가위로 오린 건 보통 스티커처럼 위에)                                                       // 📄 배경 모조지 : 다른 스티커 · 글 뒤 맨 아래에 깔려요 (↕️ 순서 메뉴와 같은 방법 · js/ellayer.js layerMove)
                     const L = [...pg.querySelectorAll(':scope > .element-box')].filter(x => x !== el).map((x, i) => [x, parseInt(x.style.zIndex) || 1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
                     [el].concat(L).forEach((x, n) => { x.style.zIndex = n + 1; });
                     if (typeof zIndexCounter !== 'undefined') zIndexCounter = L.length + 2;

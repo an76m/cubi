@@ -22,7 +22,7 @@
 
         /* ---------- 🎨 디카 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') ----------
            크게.* = 뒷모습 (화면 + 단추) · 앞모습.* = 앞모습 (둘이 같은 크기 · 한 장의 앞뒤) · 소품.mach = { lcd: 화면, keys: { shut · off · W · T · album · cam · U · D · L · R · OK · MENU · DISP }, out: [왼, 오른, 위 %] 사진 나오는 틈 } (뒷모습 그림 위 %)
-           앱은 그림 위에 화면 · 투명 단추만 (js/desk.js dkArtOf · js/util.js artInto) */
+           앱은 그림 위에 화면 · 투명 단추만 (js/desktry.js dkArtOf · js/util.js artInto) */
         const DC_KEYS = { shut: '셔터', W: 'W', T: 'T', album: '앨범', cam: '카메라', U: '위', D: '아래', L: '왼쪽', R: '오른쪽', OK: 'OK', MENU: 'MENU', DISP: 'DISP' };
         const dcOk = A => !!A && !!A.face && rect4(A.mach.lcd) && Array.isArray(A.mach.out) && A.mach.out.length === 3;
         function dress(A) {

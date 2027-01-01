@@ -181,7 +181,7 @@
                 if (l > v) store.setItem(NOTICE_SEEN_KEY, JSON.stringify(l));
             } catch (e) {}
         }
-        /* 📢 로그인할 때 새 공지 카드 (js/drive.js postLoginTasks 끝에서) : 화면을 덮는 투명한 판 하나 + 카드 → 다른 곳은 안 눌려요 (글쇠도) · 새 공지가 없으면 아무것도 안 해요 */
+        /* 📢 로그인할 때 새 공지 카드 (js/login.js postLoginTasks 끝에서) : 화면을 덮는 투명한 판 하나 + 카드 → 다른 곳은 안 눌려요 (글쇠도) · 새 공지가 없으면 아무것도 안 해요 */
         const NOTICE_Z = 2147483300;                                          // 지갑 · 전원보다 위
         function noticeKeys(el) {                                              // 떠 있는 동안 앱 글쇠(F2 · 화살표 …)는 쉬어요
             const f = e => { if (el.isConnected) e.stopImmediatePropagation(); else removeEventListener('keydown', f, true); };

@@ -1,16 +1,16 @@
 /* 말랑달콤 다이어리 - js/dyfirst.js
    🎁 처음 온 다꾸러의 다이어리 : 가진 권 목록을 시작하고, 상품공방 '처음받기' 다이어리가 떠오르게 해요
-   쓰는 부품 : 가진 권 목록 js/dyown.js (dyoHas · dyoSet) · 선물을 줬는지 js/desk.js (giftGiven)
+   쓰는 부품 : 가진 권 목록 js/dyown.js (dyoHas · dyoSet) · 선물을 줬는지 js/deskgift.js (giftGiven)
    선물 권을 만드는 곳 = js/dymaker.js dmkStarter (책상 첫 준비 때) · 다 버린 사람에게는 다시 주지 않아요 */
 
-        function dyFirst() {                                                   // 드라이브를 읽은 뒤마다 (js/drive.js applyLoadedData)
+        function dyFirst() {                                                   // 드라이브를 읽은 뒤마다 (js/drvload.js applyLoadedData)
             if (!dyoHas() && !window.PROD_OFF) {                               // 🛟 상품 서버가 없으면 쉬어요
                 const again = drive.ready && !drive.guest && !drive.newbie && giftGiven();
                 dyoSet([], again);                                             // 이미 선물을 받은 사람 = 빈 목록 (메모리에만)
                 if (!again) {
                     const g = DY_TYPES.filter(p => p.gift);
                     diag('dygift', { pg: g.map(p => `${p.id} ${p.g} ${p.n} ${p.mm}`) });
-                    window.dkGiftFloat = g.length ? 'pg' : '';                 // 🎈 선물 권이 만들어지면 그 권이 떠올라요 (js/desk.js deskLoginShow)
+                    window.dkGiftFloat = g.length ? 'pg' : '';                 // 🎈 선물 권이 만들어지면 그 권이 떠올라요 (js/deskfly.js deskLoginShow)
                 }
             }
             dyPaint();

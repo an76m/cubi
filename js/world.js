@@ -447,7 +447,7 @@
         const WD_DOLL = 'malang_wd_doll', WD_MARK = 'malang_wd_blkmark';
         const wdDollOn = () => { try { return localStorage.getItem(WD_DOLL) === '1'; } catch (e) { return false; } };   // 🧸 처음엔 임시 캐릭터
         const wdMarkOn = () => { try { return localStorage.getItem(WD_MARK) !== '0'; } catch (e) { return true; } };   // 🚫 처음엔 표시
-        /* 👭 광장 옵션 (장소 창 맨 위 · js/desk.js deskMoveOpen 이 불러요) */
+        /* 👭 광장 옵션 (장소 창 맨 위 · js/deskmenu.js deskMoveOpen 이 불러요) */
         const WD_OPT_HELP = helpHtml('🧸 인형돌로 다니기', [
             ['🧸 나는 인형돌', [['인형돌로 다니기', '광장과 메뉴를 내 인형돌이 되어 돌아다녀요'], ['이름', '내 닉네임이 여기에 나와요 (닉네임 숨기기면 안 나와요)']]],
             ['🏷 닉네임', [['보이기', '광장에서 내 닉네임이 보여요'], ['숨기기', '내 닉네임이 안 보여요 (아무 이름도 안 보여요)'], ['닉네임이 없으면', '아무 이름도 안 보여요 (🏛 주민센터에서 만들어요)']]],

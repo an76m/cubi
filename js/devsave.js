@@ -3,13 +3,13 @@
    - 첫 화면 '로그인 없이 다꾸하기' → 묻지 않고 바로 이 브라우저 저장공간(IndexedDB 'malang-device')에 (PC · 폰 · 패드 모두 같아요)
    - 🚪 로그인 없이 쓰는 사람은 앱을 열 때마다 첫 화면 (구글 로그인을 늘 권해요 · 도련 11-09) · '로그인 없이 다꾸하기'를 누르면 쓰던 다이어리 그대로 · 구글로 로그인했던 기기는 창 없이 바로
    - 구글로 로그인했을 때와 저장 · 불러오기 · 폴더 모양 · 기능이 모두 같아요
-     → 드라이브에 말을 거는 곳(drive.js gfetch) 하나만 '이 브라우저 저장공간'으로 바꿔 끼워요 (vfsFetch : 드라이브 API 흉내)
+     → 드라이브에 말을 거는 곳(drvnet.js gfetch) 하나만 '이 브라우저 저장공간'으로 바꿔 끼워요 (vfsFetch : 드라이브 API 흉내)
      → 첫 접속 파일(설정 · 다이어리 · 소품 · 문구 목록 …)도 구글과 똑같이 이 안에 생겨요
    - 📁 PC 폴더에 저장하기 · 폴더 바꾸기는 없앴어요 (도련 11-09 · 폰 · 사파리는 폴더를 못 골라서 기기마다 달라지던 것을 하나로)
    - 브라우저 기록을 지우거나 · 브라우저를 바꾸거나 · 아이폰 사파리를 오래 안 열면 사라질 수 있어요 (맛보기라서 괜찮아요 · 지키려면 구글로)
    - ⚙ 설정 → ☁ 구글로 이동 = 말랑달콤의 이사는 이것 하나 (dvLogin · 백업 zip 은 없앴어요 · 도련 11-09) → 그 뒤로는 드라이브로 열려요
    - 안 되는 것 : 편지 · 명예의 전당 · 뽑기처럼 구글 계정이 있어야 하는 서버 기능
-   ※ drive.js 의 initDrive · gfetch · ensureToken · driveLogin · driveLogout 이 이 파일을 불러요 · 이 파일이 없어도 다이어리는 정상 */
+   ※ login.js 의 initDrive · gfetch · ensureToken · driveLogin · driveLogout 이 이 파일을 불러요 · 이 파일이 없어도 다이어리는 정상 */
 
         const DV_MODE = 'malang_dev_mode';                 // 'idb' (이 브라우저 저장공간) · 없으면 쓰지 않음
         const DV_DB = 'malang-device', DV_TOP = '말랑달콤';
@@ -95,7 +95,7 @@
             await vRemove(p);
         }
 
-        /* ---------- 🪄 드라이브 API 흉내 : drive.js gfetch 가 로그인 없이(이 브라우저)일 때 여기로 와요 ---------- */
+        /* ---------- 🪄 드라이브 API 흉내 : drvnet.js gfetch 가 로그인 없이(이 브라우저)일 때 여기로 와요 ---------- */
         const FOLDER = 'application/vnd.google-apps.folder';
         const vRes = (st, obj) => new Response(obj === undefined ? '' : typeof obj === 'string' ? obj : JSON.stringify(obj), { status: st, headers: { 'Content-Type': 'application/json' } });
         /* createdTime 도 드라이브처럼 (도련 11-09 · 없으면 '방금 받은 첫 선물 종이'를 오래된 종이로 보고 🛟 되살리기 창이 떴어요 · js/own.js rescueWait) */
@@ -239,7 +239,7 @@
             } catch (e) { return false; }
         }
         window.dvKeepNote = dvKeepNote;
-        /* drive.js initDrive 맨 앞 : true 면 구글 화면 없이 이 브라우저 저장공간으로 열렸어요 */
+        /* login.js initDrive 맨 앞 : true 면 구글 화면 없이 이 브라우저 저장공간으로 열렸어요 */
         function dvQuit() { V.on = false; drive.local = false; drive.ready = false; }
 
         /* '로그인 없이 다꾸하기' → 묻는 창 없이 바로 이 브라우저 저장공간(idb)으로 시작 → 💻 책상 · 📱 겉표지 (도련 10-28 · "어디에 둘까요?" 창 없앰) */
@@ -249,7 +249,7 @@
             dvSetMode('idb'); showGate('wait', '📔 다이어리를 펴는 중…');
             try { localStorage.removeItem('gdrive_authed'); } catch (e) {}   // 🚪 마지막에 고른 쪽으로 : 로그인 없이를 골랐으면 다음에도 첫 화면 (구글 자동 로그인 안 함)
             try { await dvStart(); }
-            catch (e) { console.warn(e); if (e && e.type === 'stop') return; dvSetMode(''); dvQuit(); enterGuestMode(); showMsg('⚠ 이 기기에 저장하지 못해서 구경만 할 수 있어요.'); }   // 🛑 상품 서버를 못 받았으면 = 멈춤 화면 그대로 (drive.js bootStop)
+            catch (e) { console.warn(e); if (e && e.type === 'stop') return; dvSetMode(''); dvQuit(); enterGuestMode(); showMsg('⚠ 이 기기에 저장하지 못해서 구경만 할 수 있어요.'); }   // 🛑 상품 서버를 못 받았으면 = 멈춤 화면 그대로 (login.js bootStop)
         }
         /* ---------- ☁ 구글로 이동 (도련 11-09 · 말랑달콤의 이사는 이것 하나) ----------
            🏠 로그인 없이(이 브라우저) → ☁ 구글 드라이브 : 짐을 100% 그대로 옮기고 · 데이터는 언제나 한 곳에만
@@ -260,7 +260,7 @@
            3. 수락한 뒤에야 이삿짐을 싸요 · 진행 0 ~ 100% = 짐 싸기 + 구글 비우기(휴지통까지) + 옮기기 + 이 브라우저 비우기를 합친 것
            5. 끝나면 다음부터 구글로 열려요 (새로고침)
            - 짐 = 말랑달콤 폴더의 파일 전부 (일기 · 설정 · 스티커 · 상품 목록 · 받은 파일 · 책상 자리 …)
-           - 🔐 계정 열쇠로 잠긴 것은 이 브라우저 열쇠('device')로 열어 구글 계정 열쇠로 다시 잠가요 (내용은 그대로 · js/own.js ownLock)
+           - 🔐 계정 열쇠로 잠긴 것은 이 브라우저 열쇠('device')로 열어 구글 계정 열쇠로 다시 잠가요 (내용은 그대로 · js/ownlock.js ownLock)
            - 옮기다 실패하면 이 브라우저 것은 지우지 않아요 (다시 누르면 처음부터 다시 · 구글 쪽은 그때 다시 비워요) */
         const DV_LOCKED = /^\{"v":1,"d":"[A-Za-z0-9+/=]*"\}$/;           // ownLock 이 만든 글 모양
         async function dvSettle() {                                      // 아직 기다리는 저장까지 이 브라우저에 다 넣어요

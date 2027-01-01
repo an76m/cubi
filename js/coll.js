@@ -390,15 +390,15 @@
             } catch (e) { C.checked = false; console.warn('모음 맞춰 보기 실패:', C.key, e); }
         }
 
-        /* ---------- 다른 기기 · 다른 탭에서 바뀌었을 때 (js/drive.js checkRemote · BroadcastChannel) ---------- */
-        window.collForgetDir = folderId => {                                    // 🔔 다른 기기가 이 모음 폴더 파일을 바꿨어요 (drive.js refreshChanged) → 목록을 새로
+        /* ---------- 다른 기기 · 다른 탭에서 바뀌었을 때 (js/drvsync.js checkRemote · BroadcastChannel) ---------- */
+        window.collForgetDir = folderId => {                                    // 🔔 다른 기기가 이 모음 폴더 파일을 바꿨어요 (drvsync.js refreshChanged) → 목록을 새로
             let hit = false;
             for (const C of COLL.map.values()) if (typeof drive !== 'undefined' && drive.folderIds.get(C.names.join('/')) === folderId) { C.lists = null; if (C.onChange) C.onChange(); hit = true; }
             return hit;
         };
 
-        /* ---------- 로그인할 때 (js/drive.js loadFromDrive) ---------- */
-        /* 지금 계정 (드라이브 permissionId) · 🔐 배치.json 을 열기 전에 먼저 (js/drive.js loadFromDrive) */
+        /* ---------- 로그인할 때 (js/drvload.js loadFromDrive) ---------- */
+        /* 지금 계정 (드라이브 permissionId) · 🔐 배치.json 을 열기 전에 먼저 (js/drvload.js loadFromDrive) */
         async function collWhoami() {
             let who = 'me';
             try {
@@ -445,7 +445,7 @@
         window.collLogin = collLogin; window.collWhoami = collWhoami; window.collGuestStart = collGuestStart; window.collCheck = collCheck;
 
         /* 🗂 상품 하나 = 파일 하나 (도련 11-05 · 목록에만 적던 것도 모두 : ✏️ 필기구 · 🧱 벽지 · 🪵 책상판 · 🌈 배경지)
-             말랑달콤 / <종류 폴더> / 종류_상품번호-시각무작위.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/own.js ownLock)
+             말랑달콤 / <종류 폴더> / 종류_상품번호-시각무작위.json = 🔐 { u 하나하나 id, id 디자인, from 받은 곳 } (스티커처럼 계정마다 다른 열쇠 · js/ownlock.js ownLock)
              ofAdd = 만들기 (로그인 때만 · 게스트는 이 기기 목록만) → 파일 id (목록 칸의 c) · ofDel = 지우기 (바로 영구 삭제)
              ofScan = 목록이 없어졌을 때 되살리기 (열리는 내 파일만 · 같은 u 는 새것 하나) · 드라이브를 못 읽으면 에러 (선물을 또 주지 않게) */
         const ofColl = (n, pid) => collOf(dirPath(n), fnInfo(n, pid) + '-');       // 🏷 이름 = 종류_상품번호-시각무작위 (도련 2027-01-01)

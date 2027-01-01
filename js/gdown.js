@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdown.js
    ✏️ 가진 문구 : 문구 종류 표(GD_CAB) · 가진 목록 · 주로 쓰는 것 · 샵에서 받기 · 버리기
-   쓰는 부품 : 상품 js/prod.js · 목록 저장 js/drive.js (prefSet) · 파일 js/coll.js (collOf) · 그림 js/gdpic.js
+   쓰는 부품 : 상품 js/prod.js · 목록 저장 js/pref.js (prefSet) · 파일 js/coll.js (collOf) · 그림 js/gdpic.js
    새 문구 종류 = GD_CAB 에 한 줄 · 목록 = 문구 / 목록.json 'diary_gd_own' */
 
         /* 🗄️ 문구 종류 = 이 표 한 곳 (새 종류 = 한 줄 · 순서 = 서랍 순서) : [종류, 이름, 🪑 책상 모드 (js/deskgd.js)]
@@ -15,7 +15,7 @@
         const cabK = id => gdSuf(id);
         const cabAll = g => GD_TOOL.includes(g) ? cabKinds(g).map(t => g + '-' + t.id) : gdOwn(g);   // 🏪 기본상품점에 있는 모든 디자인
         /* ✏️ 내 문구 (도련 10-27) : 처음엔 🎁 핀셋 + 필기구 5 (GD_STARTER · 도련 11-01) · 나머지는 🏪 기본상품점 '문구'에서 받고 · 서랍 속 🗑 버리기로 버려요 (→ 바로 영구 삭제 · gdBin)
-           저장 : 문구 / 🔐 목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은 것 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/desk.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
+           저장 : 문구 / 🔐 목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은 것 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/deskgift.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
                   🎁 처음 선물 = 목록 한 줄만 (from 선물 · 받은 것 파일 없음 · 버리면 목록에서 빠져요)
                   문구 / 종류_상품번호-시각무작위.json = 가진 문구 하나에 파일 하나 (종류가 섞여요 · GD_DIRS 는 이름 표 · 도련 11-07) (js/coll.js · 기본 · 유료 · 이벤트 · 공유 모두 같은 폴더)
            페이지에 꺼내 둔 것은 못 버려요 (마지막 하나도 버릴 수 있어요) */
@@ -54,7 +54,7 @@
         function gdSetList(L, mem) { const all = cabAllIds(), ok = id => !!window.PROD_OFF || all.includes(id) || !!(window.pkIsId && pkIsId(id)),   /* 🛟 상품 서버가 없으면 걸러 내지 않아요 (빈 목록으로 가진 문구를 지우지 않게 · 도련 12-07) */ v = L.filter(o => o && ok(o.id)).map(gdRec); if (mem && typeof drive !== 'undefined' && drive.ready && !drive.guest) store.putLoaded(GD_OWN, JSON.stringify(v)); else prefSet(GD_OWN, GD_OWN_L, v); }   // 💤 mem = 처음 선물 그대로 (문구 / 목록 은 바뀔 때 처음 · 도련 11-07)   // ✏️ 필기구도 (되살릴 때 빠지던 것)
         /* 🎁 처음 선물 문구 (도련 11-01) : 🪡 기본 핀셋(다이어리를 처음 열면 페이지에 놓여 있어요) + ✏️ 필기구 5 (검정 · 빨강 · 파랑 색연필 · 노랑 형광펜 · 지우개 = 펜꽂이에) · 나머지는 🏪 기본상품점 */
         const GD_STARTER = [];                                                // 🧁 서버 상품 속성 '처음받기' (지금 = 핀셋 · 검정 · 빨강 · 파랑 색연필 · 노랑 형광펜 · 지우개 · gdBuild)
-        window.gdStarter = () => GD_STARTER.slice();   // 🛟 되살린 목록 (js/desk.js giftEnsure)
+        window.gdStarter = () => GD_STARTER.slice();   // 🛟 되살린 목록 (js/deskgift.js giftEnsure)
         const cabOwn = g => { const st = gdOwnSet(), all = cabAll(g), H = window.deskBagHold ? deskBagHold() : null; return st ? all.filter(id => st.has(id) && !(H && H.g.has(id))) : []; };   // 🛍️ 봉투 속 문구는 꺼낼 때까지 없어요 (💻 📲 · js/desk.js)   // 목록이 없으면 = 아무것도 없어요 (처음엔 문구 없음 · 도련 10-31)
         /* 🪡 핀셋 쓰는 법 스위치 (도련 12-29) : 'auto' = 저절로만 · 'hand' = 예전처럼 손으로 꺼내 들기만 · 'both' = 둘 다
            - 수동 코드(꺼내기 · 들기 · 공중에 내려놓기)는 지우지 않고 그대로 있어요 → 여기 값만 바꾸면 다시 돼요 · 연습장(사용해보기)은 늘 수동

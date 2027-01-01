@@ -194,7 +194,7 @@
                 CKO.id = k.id; ckSpot(); CKO.hand = h; ckDesk(); ckHandWire(h); ckSaw(); h.classList.add('grab'); await waitMs(120); await ckGlide(h, ckSide(K, r), 620);
             } finally { CKO.busy = false; ckSync(); }
         }
-        function ckHandIn() {                                                      // 떠오를 때 (js/desk.js deskOpenDiary · 다이어리가 움직이기 전에 불러요)
+        function ckHandIn() {                                                      // 떠오를 때 (js/deskfly.js deskOpenDiary · 다이어리가 움직이기 전에 불러요)
             if (CKO.hand) { CKO.hand.remove(); CKO.hand = null; } const x = CKO.id && CKO.el && ckCase(CKO.id), K = x && ckDef(x.pid); if (!K) return;
             const h = CKO.hand = ckHand(K, ckSide(K, ckCover().getBoundingClientRect())); ckHandWire(h); dkBookFly(h, CKO.el, h, 'lay', false).onfinish = () => { h.style.transformOrigin = ''; };
         }
@@ -203,7 +203,7 @@
             dkBookFly(h, CKO.el, h, 'lay', true).onfinish = () => { h.remove(); if (!dbkBmAt() && CKO.id) ckBag(); };
         }
         function ckBag() { const x = ckCase(CKO.id), K = x && ckDef(x.pid); if (!K || !window.deskBagAdd) return; ckAway(); deskBagAdd([{ k: 'tool', n: K.g, m: x.id, ck: x.pid }]); }   // 🗄️ 커버 서랍이 없으면 = 봉투에 담아 둬요 (잃어버리지 않게)
-        function ckSync() {                                                        // 표지를 펼치거나 덮을 때마다 (js/desk.js dkBgSync)
+        function ckSync() {                                                        // 표지를 펼치거나 덮을 때마다 (js/deskfly.js dkBgSync)
             const H = document.documentElement, up = H.classList.contains('dk-bgon') && H.classList.contains('desk-show'), shut = up && ckShutNow();
             if (CKO.hand) { if (!H.classList.contains('desk-show')) { CKO.hand.remove(); CKO.hand = null; } else CKO.hand.classList.toggle('off', up && !shut); }   // 펼친 동안은 숨어요
             let b = document.getElementById('ckOff'); const on = shut && !CKO.hand && !CKO.busy && !!ckLine(ckCur()); if (!on) { if (b) b.hidden = true; return; }

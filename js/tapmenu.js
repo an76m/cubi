@@ -17,7 +17,7 @@
         };
         const TM_ITEMS = [
             { key: 'p_text', icon: TM_ICONS.font, label: '글상자', run: () => { if (typeof addText === 'function') addText(); } },   // ✏️ 그냥 글상자 (스티커가 아니라 늘 써요 · 예전 📝 메모지 '기본' · 🎒 10-25 · 누른 자리에 놓여요)
-            { key: 'p_pin', icon: TM_ICONS.pin, label: '삭제', run: () => { const a = tmPinAt; tmAnchor = null; if (tmNoTwz(a && a.x, a && a.y)) return; if (window.twzPin) twzPin(a && a.x, a && a.y); } }   // 📌 무엇이든 핀셋으로 뜯어 버려요 (도련 · 10-17 · js/elements.js twzPin)
+            { key: 'p_pin', icon: TM_ICONS.pin, label: '삭제', run: () => { const a = tmPinAt; tmAnchor = null; if (tmNoTwz(a && a.x, a && a.y)) return; if (window.twzPin) twzPin(a && a.x, a && a.y); } }   // 📌 무엇이든 핀셋으로 뜯어 버려요 (도련 · 10-17 · js/twz.js twzPin)
         ];
         const tmNoTwz = (x, y) => {                                            // 🪡 스티커는 핀셋으로만 (도련 10-19) : 핀셋을 안 들었으면 삭제 대신 말풍선
             if (!window.twzCan || twzCan()) return false;
@@ -103,7 +103,7 @@
                 lf.off ? [{ key: 'p_lfoff', icon: TM_ICONS.trash, label: '속지 떼기', run: () => { tmAnchor = null; lfOff(sd); } }] : []), { x: e.clientX, y: e.clientY });
         }
 
-        /* 📌 놓아 둔 그림 · 글 위에서 나오는 메뉴 : 🎨 다듬기(js/elements.js elEditable) · ✥ 글씨체 · 사진 꾸미기(js/page.js openTextPanel) · ↕️ 순서 · 🗑️ 삭제 */
+        /* 📌 놓아 둔 그림 · 글 위에서 나오는 메뉴 : 🎨 다듬기(js/eledit.js elEditable) · ✥ 글씨체 · 사진 꾸미기(js/page.js openTextPanel) · ↕️ 순서 · 🗑️ 삭제 */
         function tmOpenElem(el, x, y, byTouch) {
             if (window.elLocked && elLocked(el)) { elLockSay(x, y); return; }   // 🔒 고정된 것은 메뉴(순서 · 삭제 …)도 안 돼요 (도련 10-29)
             if (!isCoverOpen) return;

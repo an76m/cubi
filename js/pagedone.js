@@ -3,7 +3,7 @@
    - 꾸미는 동안(완료 전)은 드라이브에 올리지 않아요 : 페이지는 메모리 + 이 기기(IndexedDB)에만 · 쓴 스티커 칸도 이 기기에만 (js/own.js h = 페이지 키)
    - ✅ 완료 = 쓴 스티커(종이마다 한 번) → 페이지(done 표시) 를 차례로 올려요 · 게이지 · 다 올라가면 이 기기 보관본을 지워요
      인터넷이 끊겨 못 올리면 : 페이지는 기존 '못 올린 것 보관(savePending)' · 스티커 칸은 '이어서 지우기(ownReplay)' 로 넘겨서 다음에 마저 올려요
-   - 완료한 페이지 = 고칠 수 없어요 : 옮기기 · 글 고치기 · 지우기 · 덧붙이기 · 도장 · 속지 모두 안 돼요 (js/elements.js elLocked · saveData)
+   - 완료한 페이지 = 고칠 수 없어요 : 옮기기 · 글 고치기 · 지우기 · 덧붙이기 · 도장 · 속지 모두 안 돼요 (js/elmove.js elLocked · saveData)
    - 앱이 갑자기 꺼졌다 다시 열면 : 다이어리를 펼칠 때 "꾸미던 페이지가 있어요 [이어서 하기] [처음부터]"
      처음부터 = 이 기기 보관본을 지우고 쓴 스티커는 시트로 돌아가요 (드라이브는 원래 그대로라 저절로)
    - 완료하지 않고 다른 날로 넘기면 : 그 페이지는 이 기기에 그대로 (돌아오면 이어서) · 짧게 알려요
@@ -86,7 +86,7 @@
         return true;
     };
 
-    /* ---------- 저장 (js/elements.js saveData) : 완료 전 = 메모리 + 이 기기만 ---------- */
+    /* ---------- 저장 (js/pagesave.js saveData) : 완료 전 = 메모리 + 이 기기만 ---------- */
     window.pgSave = (key, txt) => {
         if (!on()) return false;
         if (PG.busy) return true;                                             // 완료 저장 중 = 화면에서 다시 담지 않아요
@@ -107,7 +107,7 @@
         return true;
     };
 
-    /* ---------- 불러오기 (js/elements.js loadData) ---------- */
+    /* ---------- 불러오기 (js/pagesave.js loadData) ---------- */
     window.pgBeforeLoad = key => {
         if (!on() || PG.busy || !PG.drafts.has(key)) return;               // 완료 저장 중 (다른 기기 것을 골랐으면 그것을 보여요)
         const cur = store.getItem(key), d = PG.drafts.get(key);

@@ -159,7 +159,7 @@
             return m.getBoundingClientRect();
         }
         /* 🎨 기계 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 기계 그림 · 소품.mach = { lcd: 화면, kb: 자판 칸, keys: { off · font · size · color · border · clear : 단추 }, out: [왼, 오른, 위 %] 라벨 나오는 곳 }
-           앱은 그림 위에 화면 글씨 · 자판 · 투명 단추만 (js/desk.js dkArtOf) */
+           앱은 그림 위에 화면 글씨 · 자판 · 투명 단추만 (js/desktry.js dkArtOf) */
         const LB_KEYS = { font: '글꼴', size: '크기', color: '색', border: '테두리', clear: '전체 지움' };
         function dress(A) {
             const M = A.mach, K = M.keys || {};

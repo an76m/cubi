@@ -3,7 +3,7 @@
    - 💻 컴퓨터 (종류 'computer' · 기능 pad) 에 끌어다 놓기 = 물어보고 설치 → 카드는 없어지고 그 컴퓨터가 기억해요 (소품 줄 o.app = ['leaf', …]) · 카드 한 장 = 한 대
    - 앱을 지우거나 컴퓨터를 버리면 앱도 같이 사라져요 (카드로 돌아오지 않아요)
    - 컴퓨터가 없으면 🗄️ 서랍장 한 칸 (칸 종류 'app') 에 보관 · 책상 위에 그냥 놓아도 돼요 · 서랍 속 앱 = 책상에 없고 봉투에도 없는 카드 모두 (스티커 서랍처럼 종류째)
-   - 끌기 = 🛍️ 봉투 (deskbag.js) · 🗄️ 앱 서랍 창 · 🪑 책상 위 카드 (desk.js deskWire) 모두 appDrop · appInstall 하나로 */
+   - 끌기 = 🛍️ 봉투 (deskbag.js) · 🗄️ 앱 서랍 창 · 🪑 책상 위 카드 (desktouch.js deskWire) 모두 appDrop · appInstall 하나로 */
 (function () {
     'use strict';
     const q = id => document.getElementById(id);
@@ -78,7 +78,7 @@
     }
     const say = u => { const n = nameOf(kOf(itemOf(u))); showMsg(`💿 <b>${htmlEsc(n)}</b> 앱<br><span style="font-size:12px;color:#777;">컴퓨터에 끌어다 놓으면 설치돼요</span>`); };
     window.appSay = say;
-    window.appGrab = (ev, el) => { const u = el.dataset.u; dkDrag(ev, el, { at: target, drop: (x, y) => drop(u, x, y), tap: () => say(u) }); };   // 🪑 책상 위 카드 (평소 책상 · js/desk.js deskWire)
+    window.appGrab = (ev, el) => { const u = el.dataset.u; dkDrag(ev, el, { at: target, drop: (x, y) => drop(u, x, y), tap: () => say(u) }); };   // 🪑 책상 위 카드 (평소 책상 · js/desktouch.js deskWire)
 
     /* ---------- 🗄️ 앱 서랍 창 (다른 서랍과 같은 창 · js/deskgd.js dkDrawerWin) ---------- */
     function trayClose() {

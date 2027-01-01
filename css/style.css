@@ -52,7 +52,7 @@
         #moveModal { z-index: 2147483050 !important; }   /* 🚪 이동 창은 언제나 맨 위 (도련 11-11 · 꺼내 둔 테이프 · 봉투 · 방들보다 위 · 방마다 따로 올리던 것은 없앴어요) */
         body:has(#moveModal[style*="flex"]) #customAlertModal { z-index: 2147483060 !important; }   /* 이동 창에서 뜬 알림은 그 위 */
         #moveModal .svc-cat.mv-here { display: none !important; }
-        html.desk-on #moveModal .svc-cat[data-desk-hide] { display: none !important; }   /* 📅 💻 📲 장소 창엔 벽걸이 달력 칸 없음 (도련 12-04 · 책상의 📅 탁상 달력으로 열어요 · 칸은 남겨 둬요 = 📱 폰 장소 창 · 탁상 달력 톡이 이 칸을 눌러요 js/deskcustom.js) */   /* 📍 지금 있는 곳 (js/desk.js deskMoveOpen) */   /* 📱 폰 · 💻 📲 하단 메뉴 = ☕ 카페 · ⚙ 설정 자리에 🚪 이동 하나 (설정은 이동 창 왼쪽 위 · 도련 11-09 · 11-10) */
+        html.desk-on #moveModal .svc-cat[data-desk-hide] { display: none !important; }   /* 📅 💻 📲 장소 창엔 벽걸이 달력 칸 없음 (도련 12-04 · 책상의 📅 탁상 달력으로 열어요 · 칸은 남겨 둬요 = 📱 폰 장소 창 · 탁상 달력 톡이 이 칸을 눌러요 js/deskcustom.js) */   /* 📍 지금 있는 곳 (js/deskmenu.js deskMoveOpen) */   /* 📱 폰 · 💻 📲 하단 메뉴 = ☕ 카페 · ⚙ 설정 자리에 🚪 이동 하나 (설정은 이동 창 왼쪽 위 · 도련 11-09 · 11-10) */
         .btn {
             background: #fff; border: 2px solid var(--border-color); color: #444;
             padding: 5px 10px; border-radius: 12px; font-weight: bold; cursor: pointer;
@@ -103,7 +103,7 @@
             background: var(--page-bg); box-shadow: 0 4px 12px rgba(0,0,0,.08);
             display: flex; justify-content: space-between; align-items: center;
             padding: 0 2px; font-size: 1.2rem; color: var(--primary-accent); font-weight: bold;
-            flex-shrink: 0; box-sizing: border-box; z-index: 10010;   /* 📅 날짜바 · 문구 · 도장 · 알림은 늘 스티커(z 1 ~ 9000 · js/elements.js zRoom) 위 (도련 10-21) */
+            flex-shrink: 0; box-sizing: border-box; z-index: 10010;   /* 📅 날짜바 · 문구 · 도장 · 알림은 늘 스티커(z 1 ~ 9000 · js/ellayer.js zRoom) 위 (도련 10-21) */
         }
 
         /* < > 날짜 넘기기 : 날짜 색과 같은 심플한 화살표 */
@@ -130,7 +130,7 @@
             touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;   /* 아이폰·아이패드에서 누를 때 생기는 검은 네모 없애기 */
         }
         .element-box.selected { border-color: #ff8fbb; }
-        /* 🪶 끌어 옮기는 동안 은은한 그림자 (js/elements.js makeTransformable · 액자는 액자째로) */
+        /* 🪶 끌어 옮기는 동안 은은한 그림자 (js/elmove.js makeTransformable · 액자는 액자째로) */
         .element-box:not([class*="fr-"]) > :not(.handle):not(.rot-zone), .element-box[class*="fr-"] { transition: filter .16s ease-out; }
         .element-box.lifting:not([class*="fr-"]) > :not(.handle):not(.rot-zone), .element-box.lifting[class*="fr-"] { filter: drop-shadow(3px 7px 6px rgba(120, 70, 90, .28)); }
         .element-box img { width: 100%; height: 100%; pointer-events: none; display: block; -webkit-user-drag: none; -webkit-touch-callout: none; }
@@ -299,7 +299,7 @@
 
         /* ☁ 구글 드라이브 연결 화면 / 상태 배지 */
         .drive-gate { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color);
-            display: flex; justify-content: center; align-items: center; z-index: 2500; }   /* 처음부터 덮어 둬요 : 로그인 화면이 뜨기 전에 다이어리가 비치지 않게 (js/drive.js hideGate) */
+            display: flex; justify-content: center; align-items: center; z-index: 2500; }   /* 처음부터 덮어 둬요 : 로그인 화면이 뜨기 전에 다이어리가 비치지 않게 (js/gate.js hideGate) */
         .gate-card { display: flex; flex-direction: column; align-items: center; gap: 14px; }
         .gate-title { font-size: 1.4rem; font-weight: bold; color: var(--primary-accent); }
         .gate-msg { font-size: 14px; color: #555; line-height: 1.7; }
@@ -381,7 +381,7 @@
             .gf-btn:hover .gf-sp { animation-duration: .4s; }
         }
         @media (prefers-reduced-motion: reduce) { .gf-btn * { animation: none !important; } }
-        /* ☁ 드라이브 저장 알림 : 다이어리 페이지 왼쪽 하단 · 저장 기록이 바뀔 때만 부드럽게 나왔다 사라져요 (js/drive.js updateBadge) */
+        /* ☁ 드라이브 저장 알림 : 다이어리 페이지 왼쪽 하단 · 저장 기록이 바뀔 때만 부드럽게 나왔다 사라져요 (js/savebadge.js updateBadge) */
         .drive-badge { position: absolute; left: 8px; bottom: 8px; z-index: 10040; max-width: 70%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             padding: 4px 9px; border-radius: 12px; font-size: 11px; background: rgba(255,255,255,.92);
             border: 2px solid var(--border-color); color: #555; cursor: pointer; font-family: var(--font-family);
@@ -2841,11 +2841,11 @@ body.sk-held #innerPage { cursor: crosshair; }
 .element-box.sk-new > img { animation: skPop .6s ease; }
 @keyframes skPop { 0% { transform: scale(.97); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
 
-/* 🗑️ 삭제 = 🩷 핀셋으로 뜯어 버리기 (js/elements.js elTweezers) */
+/* 🗑️ 삭제 = 🩷 핀셋으로 뜯어 버리기 (js/twz.js elTweezers) */
 #canvasArea .element-box.el-dying, #canvasArea .element-box.el-peel-back { pointer-events: none !important; border-color: transparent !important; transition: none !important; }
 #canvasArea .element-box.el-peel-back > * { filter: brightness(0) invert(.97) sepia(.12) drop-shadow(0 3px 3px rgba(110, 70, 85, .3)) !important; }
 #canvasArea .element-box.el-peel-back textarea { color: transparent !important; }
-#canvasArea .element-box.twz-vanish { animation: twzVanish .42s ease-in forwards; }   /* 뜯기는 앞면 · 뒷면 같이 스르르 (js/elements.js TWZ_FADE) */
+#canvasArea .element-box.twz-vanish { animation: twzVanish .42s ease-in forwards; }   /* 뜯기는 앞면 · 뒷면 같이 스르르 (js/twz.js TWZ_FADE) */
 @keyframes twzVanish { to { opacity: 0; filter: blur(1px); } }
 .twz-room { position: fixed; inset: 0; z-index: 4300; touch-action: none; cursor: none; }
 .twz-room[hidden] { display: none; }
@@ -2856,18 +2856,18 @@ body.sk-held #innerPage { cursor: crosshair; }
 .twz { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; filter: drop-shadow(2px 4px 4px rgba(120, 60, 90, .28)); transition: opacity .25s ease; will-change: transform; }
 .twz.in { opacity: 1; }
 .twz.pin-cur { position: fixed; z-index: 2147483000; transition: none; }
-.twz.pin-cur.glide { transition: transform .6s cubic-bezier(.3, .7, .3, 1), opacity .25s; }   /* 👆 메뉴 · 창을 가리면 스르르 비켜요 (js/elements.js pinDodge) */
-.twz.pin-cur.glide.near { transition: transform .42s cubic-bezier(.25, .8, .35, 1); }   /* 🪡 저절로 : 놓으면 붙인 곳에서 살짝만 옆으로 (js/elements.js pinAside) */
+.twz.pin-cur.glide { transition: transform .6s cubic-bezier(.3, .7, .3, 1), opacity .25s; }   /* 👆 메뉴 · 창을 가리면 스르르 비켜요 (js/pin.js pinDodge) */
+.twz.pin-cur.glide.near { transition: transform .42s cubic-bezier(.25, .8, .35, 1); }   /* 🪡 저절로 : 놓으면 붙인 곳에서 살짝만 옆으로 (js/pin.js pinAside) */
 .twz.pin-cur.rest { z-index: 900; }   /* 🪡 저절로 쓰는 핀셋이 쉬는 동안 = 창 · 메뉴 뒤 */
 body:has(:is(#pelRoom, #pcbRoom, #spkRoom, #pmRoom, #tkRoom).show) .twz.pin-cur.rest { z-index: 1660; }   /* 떼는 창이 떠 있으면 그 위 */
 .twz.pin-cur.bye { opacity: 0; transition: opacity .35s; }
 body.twz-on :is(.scs-cur, .scs-aim) { visibility: hidden; }   /* ✂️ 가위를 든 채 오린 조각을 떼는 동안은 핀셋만 */
-.twz.pin-cur.bob { animation: twzBob 1.5s ease-in-out infinite alternate; }   /* 🪡 든 핀셋은 늘 공중에 떠서 위아래로 (10-21 · 1.5초) (누르는 동안만 멈춤 · js/elements.js pinMove) */
+.twz.pin-cur.bob { animation: twzBob 1.5s ease-in-out infinite alternate; }   /* 🪡 든 핀셋은 늘 공중에 떠서 위아래로 (10-21 · 1.5초) (누르는 동안만 멈춤 · js/pin.js pinMove) */
 @keyframes twzBob { from { translate: 0 0; filter: drop-shadow(2px 4px 4px rgba(120, 60, 90, .28)); } to { translate: 0 -7px; filter: drop-shadow(3px 10px 6px rgba(120, 60, 90, .2)); } }
-.twz-del { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 2px; padding: 2px 7px 2px 4px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.4; box-shadow: 0 2px 6px rgba(160, 30, 40, .3); pointer-events: none; will-change: transform; transition: opacity .12s; }   /* 🗑 삭제 핀셋 표시 (js/elements.js twzToolAt) */
+.twz-del { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 2px; padding: 2px 7px 2px 4px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.4; box-shadow: 0 2px 6px rgba(160, 30, 40, .3); pointer-events: none; will-change: transform; transition: opacity .12s; }   /* 🗑 삭제 핀셋 표시 (js/twz.js twzToolAt) */
 .twz-del svg { width: 14px; height: 14px; }
 .twz-room.bye .twz-del { opacity: 0; }
-body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마우스를 따라오는 동안 화살표는 숨겨요 (멈춰 둥실이면 화살표 · js/elements.js pinMove) */
+body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마우스를 따라오는 동안 화살표는 숨겨요 (멈춰 둥실이면 화살표 · js/pin.js pinMove) */
 .twz.bye { opacity: 0; transition: opacity .38s ease; }
 .twz svg { display: block; overflow: visible; width: 100%; height: 100%; }
 .twz .twz-l, .twz .twz-r { transition: transform .12s ease; transform-box: view-box; }
@@ -2875,7 +2875,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .twz .twz-r { transform: rotate(4deg); }
 .twz.shut .twz-l, .twz.shut .twz-r { transform: rotate(0deg); }
 
-/* 📄 스티커가 페이지 밖으로 반쯤 삐져나가도 보여요 (진짜 다꾸처럼 · js/elements.js elKeepCenter) · PNG 저장 모양에서는 페이지 안만 */
+/* 📄 스티커가 페이지 밖으로 반쯤 삐져나가도 보여요 (진짜 다꾸처럼 · js/elmove.js elKeepCenter) · PNG 저장 모양에서는 페이지 안만 */
 #canvasArea, .inner-page .canvas-area { overflow: visible; }   /* 넘기는 중인 옆 페이지도 똑같이 */
 
 /* 📏 자 (js/ruler.js · 도련 10-17) : 페이지 위에 깔아 두는 도구 · 들고 있는 필기구(1500) · 칼 방(4200)보다 아래 */
@@ -3042,7 +3042,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 @keyframes gdSlot { 30% { background: rgba(90, 95, 105, .32); } }
 .inner-page.dy-free #canvasArea { background: none !important; box-shadow: none !important; pointer-events: none; z-index: 3; }
 .inner-page.dy-free #canvasArea > * { pointer-events: none !important; }
-.inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/bdfree.js bdFreeBox · elements.js twzPick) */
+.inner-page.dy-free #canvasArea.bd-pick, .inner-page.dy-free #canvasArea.bd-pick > .element-box { pointer-events: auto !important; }   /* 🪡 핀셋으로 집을 때만 잠깐 (js/bdfree.js bdFreeBox · twz.js twzPick) */
 .inner-page.dy-free .dy-gap, .inner-page.dy-free .dy-holes, .inner-page.dy-free .dy-edge-w, .inner-page.dy-free .dy-seam, .inner-page.dy-free .dy-bo-btn { opacity: 0 !important; transition: opacity .3s; }
 .inner-page.dy-free .page-dday, .inner-page.dy-free #canvasArea > .element-box { transition: none; }   /* 📄 붙은 꾸밈(🩹 테이프 · 스티커)은 종이와 한 몸으로 (늦게 따라오면 들쑥날쑥해 보여요) */
 /* ✋ 링을 옆으로 끄는 동안 (js/bdring.js bdRingStart · --bs 0 닫힘 ~ 1 열림) */
@@ -3061,7 +3061,7 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .bd-tool svg { display: block; width: 100%; height: 100%; transition: transform .1s; }
 .bd-tool.clip { transition: filter .15s, opacity .3s; }   /* 📐 크기 · 📎 무는 자리 = 상품 크기 · 쓰는끝 (js/gdhand.js gdMake · 도련 11-02) */
 .inner-page.dy-bo .bd-tool.clip, .inner-page.dy-bo-go .bd-tool.clip, .inner-page.dy-ring-open .bd-tool.clip { opacity: 0; pointer-events: none; }   /* 📎 바인더 링이 열려 표지가 사라지면 집게도 · 다시 끼우면 다시 (도련 10-18) */
-.bd-tool.tweez { transform: rotate(-28deg); }   /* 🪡 놓인 핀셋 (든 동안은 핀셋 화살표가 따라와요 · js/elements.js pinMove) */
+.bd-tool.tweez { transform: rotate(-28deg); }   /* 🪡 놓인 핀셋 (든 동안은 핀셋 화살표가 따라와요 · js/pin.js pinMove) */
 .bd-tool.tweez.held { display: none; }
 .bd-tool.scissors { transform: rotate(-20deg); } .bd-tool.scissors.held { display: none; }   /* ✂️ 놓인 가위 · 든 동안은 .scs-cur 가 따라와요 (js/scissors.js scs) */
 .scs-cur { position: fixed; left: 0; top: 0; z-index: 1700; pointer-events: none; filter: drop-shadow(4px 10px 8px rgba(80, 50, 60, .3)); will-change: transform; }
@@ -3081,8 +3081,8 @@ body.pin-on, body.pin-on * { cursor: none !important; }   /* 💻 핀셋이 마�
 .bd-tool.punch.press svg { transform: scale(.9); }
 /* 🎈 든 문구도 🪡 핀셋처럼 공중에 둥실 (도련 10-21) : ✂️ 가위(+ 십자선 같이) · 🕳️ 펀칭기 · 🔪 칼 · 🩹 양면테이프 · 누르는 동안(body.gd-press) · 구멍 자리에 착 붙었을 때 · 자르는 중엔 멈춰요 */
 .bd-tool.held.punch, .bd-tool.held.tape, .scs-cur, .scs-aim, .sk-knife.held { animation: gdBob 1.5s ease-in-out infinite alternate; }   /* 🎈 든 문구 둥실 (10-21 · 1.5초) */
-body:has(#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display: flex"], #basketModal[style*="display: flex"], #basketKindModal[style*="display: flex"], #shelfCornerModal[style*="display: flex"], #shelfKindModal[style*="display: flex"]) :is(.pin-cur, .scs-cur, .scs-aim, .sk-room, .pc-room) { z-index: 990 !important; }   /* 🗂 문구함 · ✨ 스티커 창 · 🧺 바구니 · 🏪 기본상품점 : 든 문구는 그 창 뒤로 (비키지 않아요 · js/elements.js PIN_COVER) */
-/* 🗂 문구함 · ✨ 스티커 창이 떠 있으면 손에 든 문구는 그 창 뒤로 · 🪟 고르는 창에서는 🪡 핀셋 · ✂️ 가위만 창 위 (칼 · 필기구는 뒤) (도련 10-22 · 📒 수첩은 늘 위 · js/elements.js pinCovered)
+body:has(#gdCabModal[style*="display: flex"], #stickerToolModal[style*="display: flex"], #basketModal[style*="display: flex"], #basketKindModal[style*="display: flex"], #shelfCornerModal[style*="display: flex"], #shelfKindModal[style*="display: flex"]) :is(.pin-cur, .scs-cur, .scs-aim, .sk-room, .pc-room) { z-index: 990 !important; }   /* 🗂 문구함 · ✨ 스티커 창 · 🧺 바구니 · 🏪 기본상품점 : 든 문구는 그 창 뒤로 (비키지 않아요 · js/pin.js PIN_COVER) */
+/* 🗂 문구함 · ✨ 스티커 창이 떠 있으면 손에 든 문구는 그 창 뒤로 · 🪟 고르는 창에서는 🪡 핀셋 · ✂️ 가위만 창 위 (칼 · 필기구는 뒤) (도련 10-22 · 📒 수첩은 늘 위 · js/pin.js pinCovered)
    🚪 스티커 떼는 창(흰 종이 · 조각 봉투)이 떠 있어도 하단 메뉴는 눌려요 (누르면 그 창은 닫혀요 · js/settings.js winOne) */
 
 body:has(#pelRoom.show, #pcbRoom.show, #spkRoom.show) .toolbar { z-index: 1690; }
@@ -3241,9 +3241,9 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .twz-say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: #fff; rotate: 45deg; translate: -50% 0; }
 .twz-say.on { opacity: 1; scale: 1; }
 
-/* ☁ 장을 펼칠 때 불러오는 중 (js/elements.js setCanvasLoading) : 하얀 바탕 · 페이지 가운데 */
+/* ☁ 장을 펼칠 때 불러오는 중 (js/pagesave.js setCanvasLoading) : 하얀 바탕 · 페이지 가운데 */
 .cv-loading { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 50; padding: 14px 24px; border-radius: 18px; background: #fff; color: var(--primary-accent); font-size: 16px; font-weight: bold; white-space: nowrap; box-shadow: 0 6px 22px rgba(160, 90, 110, .25); pointer-events: none; }
-/* 🪡 페이지 팝업메뉴는 떠 있는 핀셋보다 위 (핀셋은 메뉴를 피하지 않아요 · 도련 10-19 · js/elements.js PIN_WALL) */
+/* 🪡 페이지 팝업메뉴는 떠 있는 핀셋보다 위 (핀셋은 메뉴를 피하지 않아요 · 도련 10-19 · js/pin.js PIN_WALL) */
 .tap-menu, .layer-menu { z-index: 2147483001; }
 
 /* 🗄️ 하단 메뉴 '문구함' : 가운데 세로 서랍장 + 위에 펜꽂이 (js/gdcab.js · 도련 10-19) */
@@ -3361,7 +3361,7 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 @keyframes bkWig { 0%, 100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 4deg)) scale(1.04); } }
 .bk-grid { display: grid; grid-template-columns: repeat(var(--c, 3), 1fr); gap: 3px; font-style: normal; pointer-events: none; }
 .bk-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
-.bk-grid .kit-sp { display: block; width: 100%; aspect-ratio: 1; }   /* 📦 그림 뭉치의 한 자리 (js/elements.js kitImgHtml · img 와 같은 자리 · 도련 12-07) */
+.bk-grid .kit-sp { display: block; width: 100%; aspect-ratio: 1; }   /* 📦 그림 뭉치의 한 자리 (js/basickit.js kitImgHtml · img 와 같은 자리 · 도련 12-07) */
 .bk-hole { display: block; aspect-ratio: 1; border-radius: 7px; background: rgba(214,206,222,.3); outline: 1.2px dashed rgba(190,178,200,.6); outline-offset: -3px; }
 .bk-tools { display: flex; justify-content: center; margin: 8px 0 2px; }
 .bk-tools .btn { font-size: 13px; padding: 6px 14px; }
@@ -3737,7 +3737,7 @@ body.dg-on #deskShopGo { box-shadow: 3px 3px 0 #e6dcf8, 0 0 0 3px rgba(245, 165,
 @keyframes dskCut { to { scale: 1.12; } }
 
 /* 🚪 로그인 화면 = 커튼 달린 분홍 문 + 레이스 알림판 (도련 10-26 · img/gate-wide.webp 💻 아이패드 · PC / img/gate-tall.webp 📱 폰)
-   카드는 알림판 가운데에 붙고 알림판 안에 들어가게 크기를 맞춰요 (js/drive.js gateFit · 그림 속 알림판 자리) */
+   카드는 알림판 가운데에 붙고 알림판 안에 들어가게 크기를 맞춰요 (js/gate.js gateFit · 그림 속 알림판 자리) */
 .drive-gate.gate-art { background: #f9d9e1 url(../img/gate-wide.webp?v=9b9c6bce3a) center / cover no-repeat; }
 @media (max-aspect-ratio: 1/1) { .drive-gate.gate-art { background-image: url(../img/gate-tall.webp?v=7bdb387444); } }
 .drive-gate.gate-art:not(.gate-ready) { background-image: none; }   /* 🖼 그림이 준비되면 그림 · 카드를 한꺼번에 (index.html driveGate 아래 · 도련 11-23) */
@@ -3766,7 +3766,7 @@ body.dg-on #deskShopGo { box-shadow: 3px 3px 0 #e6dcf8, 0 0 0 3px rgba(245, 165,
     .gate-art .gate-card > .gate-pick { width: 270px; max-width: 270px; }
 }
 
-/* 🪑 책상 배경 + 🚪 문 열기 (도련 10-26 · 💻 PC · 아이패드만 · html.desk-on = 화면 짧은 쪽 600px 이상 · js/drive.js deskSync · hideGate)
+/* 🪑 책상 배경 + 🚪 문 열기 (도련 10-26 · 💻 PC · 아이패드만 · html.desk-on = 화면 짧은 쪽 600px 이상 · js/gate.js deskSync · hideGate)
    책상 = img/desk-wide.webp (갈색 선 핑크 일러스트 · 빈 책상과 벽) · 나중에 소품을 올려요 · 지금은 배경 무늬 대신 책상이 보여요 */
 .desk-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; overflow: hidden; background: #fadfe8; }
 html.desk-on:not(.desk-show) .desk-bg { z-index: 5; pointer-events: auto; }   /* 책상만 볼 때는 소품을 만질 수 있어요 (js/desk.js) */
@@ -3781,7 +3781,7 @@ html.desk-show .desk-item { pointer-events: none; }
 .desk-item[data-fn] { cursor: pointer; }
 .desk-item[data-fn]:hover { filter: drop-shadow(0 8px 6px rgba(190, 110, 140, .28)) drop-shadow(0 0 9px rgba(255, 255, 255, .95)); }
 body.dg-on .desk-item.fn-sticker { filter: drop-shadow(0 8px 6px rgba(190, 110, 140, .28)) drop-shadow(0 0 12px rgba(245, 165, 36, .85)); }   /* 🩷 다꾸하는 법 메모 : 스티커 소품이 빛나요 */
-/* ⚙️ 설정 📖 다이어리 바탕 칸 : 💻 PC · 아이패드만 (html.desk-wide · js/drive.js deskSync) */
+/* ⚙️ 설정 📖 다이어리 바탕 칸 : 💻 PC · 아이패드만 (html.desk-wide · js/gate.js deskSync) */
 .desk-tip { white-space: nowrap; }
 
 /* 🛠 책상 꾸미기 (js/desk.js · html.desk-edit) : 평소엔 소품이 안 움직여요 (톡 = 기능) · 꾸미기에서만 끌기 · 고르기 */
@@ -3882,7 +3882,7 @@ html.desk-edit .dke-tray { flex-direction: column; align-items: stretch !importa
 .ish-it:has(input:checked) { border-color: #e2557f; background: #fff3f7; }
 .ish-card-in { pointer-events: none; transform: scale(.8); transform-origin: 50% 50%; }
 .ish-card-in .bk-sh { position: static !important; transform: none !important; left: auto !important; top: auto !important; }
-/* 📦 소품 보관함 (js/desk.js deskBoxRender) */
+/* 📦 소품 보관함 (js/deskbox.js deskBoxRender) */
 .dk-tabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; grid-column: 1 / -1; }   /* 🗂 보관함 종류 칸 (서랍장 · 시계 …) */
 .dk-tab { border: 1.5px solid #ecd0da; background: #fff; color: #7b5a63; border-radius: 12px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .dk-tab small { margin-left: 4px; color: #b598a4; font-size: 10.5px; } .dk-tab.on { background: #e2557f; border-color: #e2557f; color: #fff; font-weight: 800; } .dk-tab.on small { color: #ffe3ec; }
@@ -3907,10 +3907,10 @@ html.desk-on .bg-pattern-layer { display: none; }
 .drive-gate.leave .gate-card { transition: opacity .35s ease, translate .35s ease; opacity: 0; translate: -50% calc(-50% - 10px); }
 .drive-gate.leave::after { transition: opacity .8s ease .65s; opacity: 1; }
 @keyframes gateFade { to { opacity: 0; } }
-/* 🪑 책상에 집중 (도련 10-26) : 넓은 화면은 수첩 · 하단 메뉴를 숨기고 책상만 · 책상 위 다이어리를 톡 하면 떠올라요 (html.desk-show · js/desk.js deskOpenDiary) */
+/* 🪑 책상에 집중 (도련 10-26) : 넓은 화면은 수첩 · 하단 메뉴를 숨기고 책상만 · 책상 위 다이어리를 톡 하면 떠올라요 (html.desk-show · js/deskfly.js deskOpenDiary) */
 html.desk-on:not(.desk-show) .diary-wrapper, html.desk-on:not(.desk-show) .toolbar { display: none !important; }
 /* 📖 다이어리가 뜨면 책상 대신 바탕 (도련 11-12 · ⚙ 설정 '다이어리 바탕') : 🪵 책상판 무늬 (기본 · html.dk-under-top · #dkUnder · js/deskskin.js dsUnderPaint) / 🌈 고른 배경지 (하단 메뉴와 같은 것 · 안 골랐으면 기본 바탕색)
-   떠오르는 동안 책상이 스르르 걷히고 · 내려앉기 시작하면 책상이 돌아와요 (html.dk-bgon · js/desk.js deskOpenDiary / deskCloseDiary) */
+   떠오르는 동안 책상이 스르르 걷히고 · 내려앉기 시작하면 책상이 돌아와요 (html.dk-bgon · js/deskfly.js deskOpenDiary / deskCloseDiary) */
 .dk-under { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; background: #f8d1de; }   /* 책상판을 아직 모를 때 = 방 그림 책상 색 (고른 책상판이 있으면 그 디자인 · js/deskskin.js dsUnderDraw) */
 html.desk-on.dk-bgon.dk-under-top .dk-under { display: block; }
 html.desk-on.dk-bgon.bg-pattern-on:not(.dk-under-top) .bg-pattern-layer { display: block; }

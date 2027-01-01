@@ -13,7 +13,7 @@
             dkFold(() => goToDate(dkAt(0)));
         }
         /* 📕 표지가 보이는 채로 떠 있기 (도련 12-30 '공중에만 뜨고 표지가 보이는채로 가만히 있어 · 표지꾸미기가 자연스럽게') : 덮인 겉표지 위에 투명한 표지 장(0장)을 얹어요 → 겉표지 모습 그대로 스티커 · 문구를 붙여요
-           - 들어가기 = 💻 📲 다이어리가 다 떠올랐을 때 (js/desk.js deskOpenDiary) · 📱 표지 꾸미기 메뉴
+           - 들어가기 = 💻 📲 다이어리가 다 떠올랐을 때 (js/deskfly.js deskOpenDiary) · 📱 표지 꾸미기 메뉴
            - 나가기 = 표지를 밀어 열기 (dkUnfold) · ✕ 로 내려놓기 (dkCvOut · 보던 장은 그대로 기억) */
         let cvBack = null;
         function dkCvIn() {

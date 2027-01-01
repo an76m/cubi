@@ -84,8 +84,8 @@ const josaOf = (w, a, b) => { w = String(w == null ? '' : w); const c = w.charCo
 const josa = (w, a, b) => String(w == null ? '' : w) + josaOf(w, a, b);
 const roOf = w => { const c = String(w == null ? '' : w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };   // 으로/로 (ㄹ 받침 = 로 · 길로 · 공방으로)
 /* 🏪 상품점 시연 = 저장 없음 (도련 12-07 '시연만 · 저장되면 안 돼 · 모든 건 메모리 · 닫으면 메모리에서 지워져야') : 시연 창이 하나라도 열려 있으면 (html.shop-try)
-     기기 기억(lsSet · prefSet) = 메모리에만 · 스티커 · 도안 만들기 · 버리기 (js/own.js) · 임시보관 (drive.js draftWrite) · 일기 저장 (elements.js saveData) · 소품 사진 (desk.js dkArtSave) = 안 해요
-     시연 창 = 🪑 적용해보기 (desk.js deskTrial) · 🧱 🪵 벽지 · 책상판 (deskskin.js dsTry) · ✏️ 사용해보기 (gdtry.js) · 📖 펼쳐보기 (book.js bookTry) · 모두 닫히면 메모리를 비워요 */
+     기기 기억(lsSet · prefSet) = 메모리에만 · 스티커 · 도안 만들기 · 버리기 (js/own.js) · 임시보관 (drive.js draftWrite) · 일기 저장 (pagesave.js saveData) · 소품 사진 (deskedit.js dkArtSave) = 안 해요
+     시연 창 = 🪑 적용해보기 (desktry.js deskTrial) · 🧱 🪵 벽지 · 책상판 (deskskin.js dsTry) · ✏️ 사용해보기 (gdtry.js) · 📖 펼쳐보기 (book.js bookTry) · 모두 닫히면 메모리를 비워요 */
 const SHOP_TRY = window.SHOP_TRY = { on: new Set(), mem: new Map() };
 function shopTryOn() { return SHOP_TRY.on.size > 0; }
 function shopTry(name, on) { if (on) SHOP_TRY.on.add(name); else SHOP_TRY.on.delete(name); const o = shopTryOn(); document.documentElement.classList.toggle('shop-try', o); if (!o) SHOP_TRY.mem.clear(); }
@@ -376,7 +376,7 @@ function strFp(t) { t = t == null ? '' : String(t); const h = fnv32(t); return t
 
 /* 🫧 memIdb(이름) = 메모리 IndexedDB 흉내 (도련 12-02 '로그인 없이 다꾸하기 = 다꾸는 하지만 앱을 끄면 다 날아가요 · 기기 저장 코드는 지우지 말고 브라우저 저장만 막아줘')
    - 진짜 IndexedDB 와 같은 모양 : db.transaction(이름, 모드) → objectStore → get · put · delete · getAll · getAllKeys · count · clear (요청 = onsuccess · 거래 = oncomplete)
-   - 로그인 없이 쓰는 동안 (dvNoSave()) : 🏠 다꾸 원본 (devsave.js dvDb) · 📚 보낼 함 (coll.js collDb · 사본은 로그인 없이면 원래 안 만들어요) · 💾 다이어리 임시저장 (pagedone.js) · 🎨 그림판 임시보관 (drive.js ppdb) · 📄 내 종이 (own.js ownPdb) · ⏳ 못 올린 것 (drive.js pendDb) 이 진짜 대신 이걸 받아요
+   - 로그인 없이 쓰는 동안 (dvNoSave()) : 🏠 다꾸 원본 (devsave.js dvDb) · 📚 보낼 함 (coll.js collDb · 사본은 로그인 없이면 원래 안 만들어요) · 💾 다이어리 임시저장 (pagedone.js) · 🎨 그림판 임시보관 (draft.js ppdb) · 📄 내 종이 (ownuse.js ownPdb) · ⏳ 못 올린 것 (pend.js pendDb) 이 진짜 대신 이걸 받아요
    - 이 창에만 · 새로고침 · 앱을 끄면 사라져요 (빠른 로딩 사본 = 상품 그림 · 목록 등은 그대로 브라우저에) */
 const MEM_IDB = new Map();
 function memIdb(name) {

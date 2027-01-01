@@ -5,12 +5,12 @@
    - 꽂힌 롤 = 옆모습 (그 테이프 무늬 · 남은 길이만큼 지름이 줄어요) · 톡 = 다이어리를 펴고 바로 페이지에 붙여요 (정리함엔 그대로)
    - 🛠 책상 꾸미기 : 롤은 정리함의 일부 (롤을 잡아도 정리함째 옮겨요 · 도련 12-04) · 🏪 가상 빈 방 정리함만 롤을 끌어 다른 칸 · 밖 = 빼기
    - 정리함에 꽂힌 테이프는 바구니 · 서랍 마스킹테이프 칸에 안 보여요 (js/desk.js deskBagHold 의 s 에 더해요 · 한 곳에만 있어요)
-   - 저장 : 'diary_desk_tape' { 소품 u: [칸마다 테이프 id | null] } → 🔐 설정 / 배치.json (도련 11-06 · js/drive.js DESK_FILE_KEYS · 게스트 'malang_desk_tape') */
+   - 저장 : 'diary_desk_tape' { 소품 u: [칸마다 테이프 id | null] } → 🔐 설정 / 배치.json (도련 11-06 · js/drvkey.js DESK_FILE_KEYS · 게스트 'malang_desk_tape') */
 (function () {
     const DKT_KEY = 'diary_desk_tape', DKT_L = 'malang_desk_tape';
     const T = { list: null, loading: false, fresh: false, tmp: new Map(), ov: {}, wait: new Map() };   // wait = 임시 롤을 누르고 기다리는 중 (tmp → [ok])   // ov = { 정리함 u: [칸마다 임시 롤 id] } (저장 전 · 화면에만)   // fresh = 방금 새로 읽은 목록 (없는 테이프를 뺄 때만)
     const desk = UI.desk;
-    const trying = () => !!T.try;                                             // 🏪 가상 빈 방 정리함 (js/desk.js deskTrial · 도련 11-12 · 11-27) = 그 칸은 화면에만 (저장할 곳 없음)
+    const trying = () => !!T.try;                                             // 🏪 가상 빈 방 정리함 (js/desktry.js deskTrial · 도련 11-12 · 11-27) = 그 칸은 화면에만 (저장할 곳 없음)
     const read = () => { const v0 = typeof prefGet === 'function' ? prefGet(DKT_KEY, DKT_L) : null, v = v0 && typeof v0 === 'object' && !Array.isArray(v0) ? v0 : {}; return T.try ? Object.assign({}, v, JSON.parse(JSON.stringify(T.try.M))) : v; };   // 가상 정리함 칸 = 그 정리함만 따로
     const write = v => { if (trying()) { T.try.M = { [T.try.u]: v[T.try.u] || [] }; trayPaint(); return; } if (typeof prefSet === 'function') prefSet(DKT_KEY, DKT_L, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 정리함에 꽂으면 서랍 투명 칸에서 빠져요 (도련 12-07)
     const isRack = el => !!el && dkDef(el).hold === 'tape';   // 🧺 상품 '담는것' = 마테 롤 (도련 11-06 · 종류가 아니라 상품)
@@ -276,7 +276,7 @@
         })();
         return true;
     };
-    /* 🎁 처음 선물 테이프를 정리함에 (도련 11-04 · js/desk.js giftEnsure) : 책상 위 정리함마다 상품 '처음담기' 칸 그대로 (도련 11-06 · 정리함이 여럿이어도 · 어느 정리함에도 없는 롤은 스티커 서랍에만) */
+    /* 🎁 처음 선물 테이프를 정리함에 (도련 11-04 · js/deskgift.js giftEnsure) : 책상 위 정리함마다 상품 '처음담기' 칸 그대로 (도련 11-06 · 정리함이 여럿이어도 · 어느 정리함에도 없는 롤은 스티커 서랍에만) */
     /* 🎁 처음 선물 롤 먼저 보이기 (도련 11-04 : 보이는 것부터 빨리 · 드라이브 저장은 뒤에서) : items = [{ tmp, th, q0 }] → 빈 칸에 임시 롤 (화면에만)
        → 저장이 끝나면 dktStarterReal(tmp, 진짜 id) = 그 칸에 진짜 롤로 저장 (목록에 들어오기 전에도 같은 모습) · 못 받으면 dktStarterDrop(tmp) */
     window.dktStarterShow = items => {

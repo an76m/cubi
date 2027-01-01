@@ -481,7 +481,7 @@
             if ((isCoverOpen && !cv) || turn) return;
             if (beginCurl(!cv, 1)) animateCurlTo(turn.W, true);
         }
-        /* 📖 표지 덮기 = 표지 펼치기를 그대로 거꾸로 (도련 11-13 · 🪑 책상에 내려놓을 때) : shut = 덮인 모습으로 바꾸기 (js/desk.js dkFoldShut) → 다 펼친 표지 넘김에서 시작해 되감아요 · 펼친 그날 장 그대로 */
+        /* 📖 표지 덮기 = 표지 펼치기를 그대로 거꾸로 (도련 11-13 · 🪑 책상에 내려놓을 때) : shut = 덮인 모습으로 바꾸기 (js/deskfly.js dkFoldShut) → 다 펼친 표지 넘김에서 시작해 되감아요 · 펼친 그날 장 그대로 */
         function closeCoverAnimated(shut, done) {
             const fin = () => { if (done) done(); };
             if (!isCoverOpen || turn) { fin(); return; }
@@ -808,7 +808,7 @@
             dySizeDiag('lay');
             if (isCoverOpen) { if (DRT.a) { const f = drFit(DRT.a); drApply(DRT.a, f.s, false, f.t); } drPlace(); }   // 🔄 모서리 손잡이 · 돌린 채 화면이 바뀌면 다시 맞춤
         }
-        /* 🧾 다이어리 크기 기록 (도련 11-19 · 1314 "창을 살짝 조절하니까 다이어리 규격이 바뀌었어" · 여기선 재현이 안 돼서) : 다이어리 모양 · 크기가 바뀔 때만 문제 기록에 한 줄 (js/drive.js diag 'dysize')
+        /* 🧾 다이어리 크기 기록 (도련 11-19 · 1314 "창을 살짝 조절하니까 다이어리 규격이 바뀌었어" · 여기선 재현이 안 돼서) : 다이어리 모양 · 크기가 바뀔 때만 문제 기록에 한 줄 (js/diag.js diag 'dysize')
            📊 상황판 → 🧾 기록 → 📋 복사 → Claude 에게 · 원인을 찾으면 지워요 */
         let dyDiagKey = '', dyDiagT = 0;
         function dySizeDiag(why, force) {

@@ -74,7 +74,7 @@ function dwSet(k, at, n) {                                                     /
     if (!at && ((dwAll()[devId()] || {}).p || {})[k] != null) { delete DW.pend[k]; dwWrite(p => { delete p[k]; }); return; }   // ✅ 완성 · 지움 = 이미 올라간 알림만 바로 빼요 (다른 기기가 '아직 꾸미는 중' 으로 알지 않게)
     DW.pend[k] = !at ? 0 : n == null ? at : [at, n];
 }
-function dwRide() {                                                            // 📴 기록 파일이 어차피 올라갈 때 (drive.js flushUpload) = 기억해 둔 것을 얹어요
+function dwRide() {                                                            // 📴 기록 파일이 어차피 올라갈 때 (drvsave.js flushUpload) = 기억해 둔 것을 얹어요
     if (!dwOn() || !Object.keys(DW.pend).length) return;
     const P = DW.pend; DW.pend = {};
     dwWrite(p => Object.keys(P).forEach(k => { if (P[k]) p[k] = P[k]; else delete p[k]; }));

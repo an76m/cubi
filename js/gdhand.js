@@ -165,7 +165,7 @@
         }
         function gdFollow(x, y, e) {                                            // 손끝(쓰는 끝) = 포인터
             const el = gdHeld && gdEl(gdHeld); if (!el) return;
-            if (gdIsTwz(gdHeld)) { document.body.classList.remove('gd-on'); return; }   // 🪡 핀셋은 원래 핀셋 화살표가 따라와요 (js/elements.js pinMove)
+            if (gdIsTwz(gdHeld)) { document.body.classList.remove('gd-on'); return; }   // 🪡 핀셋은 원래 핀셋 화살표가 따라와요 (js/pin.js pinMove)
             if (gdScs()) { document.body.classList.remove('gd-on'); scsPut(x, y, e, true); return; }   // ✂️ 가위는 화면 위에 떠서 따라와요 (📒 수첩 · 모조지 종이 위로도)
             const t = gdInfo(gdHeld), p = gdTo(x, y);
             tipPlace(el, p.x, p.y, [t.hx, t.hy]);                              // ✋ js/util.js (든 도구 끝 = 마우스)

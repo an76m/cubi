@@ -33,7 +33,7 @@
         const dsU = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const DS = { edit: null, gone: [] };
         /* 💾 프론트 · 백 (도련 11-07) : 지금 고른 벽지 · 책상판 = 책상설정.json 'diary_desk_skin' { wall, top : u · wi, ti : 상품 id } (앱을 켜면 이것만으로 그려요)
-                                        가진 벽지 · 책상판 = 소품 / 목록N.json 'diary_skin_own' [{ u, id, c, g }] (💤 소품함 · 꾸미기 · 받기 때 · js/desk.js dkOwnReady) */
+                                        가진 벽지 · 책상판 = 소품 / 목록N.json 'diary_skin_own' [{ u, id, c, g }] (💤 소품함 · 꾸미기 · 받기 때 · js/deskown.js dkOwnReady) */
         const DSO_KEY = 'diary_skin_own', DSO_LOCAL = 'malang_skin_own';
         const dsOk = x => x && x.u && typeof x.id === 'string';
         const dsG = x => { const y = Object.assign({}, x), g = !!(y.g || y.start); delete y.g; delete y.start; delete y.from; return g ? Object.assign(y, { g: 1 }) : y; };   // 🎁 처음받기 = 그 줄의 start: 1 (앱 안에서는 g · 도련 11-09)
@@ -76,7 +76,7 @@
             dsSave({ own, wall: first('wall'), top: first('top') });
         }
         async function dsRescue() {                                              // 🛟 가진 것 · 고른 것 중 없어진 쪽 (가진 것을 읽은 뒤에)
-            const had = window.deskGiftRead ? await deskGiftRead() : null;        // 🎁 백업 속 처음 선물 (못 읽으면 에러 → 선물을 또 주지 않아요 · js/desk.js giftRead)
+            const had = window.deskGiftRead ? await deskGiftRead() : null;        // 🎁 백업 속 처음 선물 (못 읽으면 에러 → 선물을 또 주지 않아요 · js/deskgift.js giftRead)
             let own = prefGet(DSO_KEY, DSO_LOCAL), lost = false;
             if (!Array.isArray(own)) {
                 lost = keyMade('dkown') || !!(window.giftGiven && giftGiven());                   // 📝 목록 파일을 만든 적이 있어요 = 없어진 것 · 아니면 처음 선물 그대로 (폴더를 안 뒤져요 · 도련 11-07)
@@ -153,7 +153,7 @@
         }
         window.dsPut = dsPut;
         /* 🏪 가상 빈 방 하나 (도련 11-11 · 11-27 '가상틀에 책상만') : 화면 가득 기본 방 (img/desk-wide.webp · 1920×1080 = 책상과 같은 크기 · 같은 맞춤) · 오른쪽 위 ✕
-             - 🧱 🪵 벽지 · 책상판 적용해보기 = 그 무늬만 바뀐 방 (dsTry) · 🪑 책상소품 적용해보기 = 그 소품만 놓인 방 (js/desk.js deskTrial · k 'dk' = 샵 창 · 기계 창 아래)
+             - 🧱 🪵 벽지 · 책상판 적용해보기 = 그 무늬만 바뀐 방 (dsTry) · 🪑 책상소품 적용해보기 = 그 소품만 놓인 방 (js/desktry.js deskTrial · k 'dk' = 샵 창 · 기계 창 아래)
              - 아무것도 저장하지 않아요 · 닫으면 방에 놓인 것 다 사라져요 */
         function dsRoom(k, off) {
             let r = document.getElementById('dsTry');
@@ -184,7 +184,7 @@
         function dsTryOff() {
             const r = document.getElementById('dsTry'); if (!r || r.hidden) return;
             r.hidden = true; r.querySelectorAll('.ds-try-st > :not(.desk-room)').forEach(e => e.remove());
-            const f = r._off; r._off = null; if (f) f();                       // 🪑 소품 적용해보기 끝 (js/desk.js deskTrialEnd)
+            const f = r._off; r._off = null; if (f) f();                       // 🪑 소품 적용해보기 끝 (js/desktry.js deskTrialEnd)
             shopTry('room', false);                                               // 🧹 메모리 비우기 (js/util.js)
         }
         window.dsTry = dsTry; window.dsTryOff = dsTryOff; window.dsRoom = dsRoom;
@@ -217,7 +217,7 @@
         }
         function dsShopList() { return DS_CAT.filter(c => !c.off).map(c => ({ cnt: c.n, look: 'dskin', sid: c.id, sec: c.k === 'wall' ? 'wallpaper' : 'desktop', give: () => dsGive(c.id), name: c.n })); }
 
-        /* 📦 소품함 🧱 벽지 · 🪵 책상 칸 (js/desk.js deskBoxRender) : 가진 것 · ✔ = 지금 쓰는 것 · 톡 = 쓰기 · 🗑 버리기 */
+        /* 📦 소품함 🧱 벽지 · 🪵 책상 칸 (js/deskbox.js deskBoxRender) : 가진 것 · ✔ = 지금 쓰는 것 · 톡 = 쓰기 · 🗑 버리기 */
         const dsBagged = x => { const H = window.deskBagHold ? deskBagHold() : null; return !!H && H.u.has(x.u); };   // 🛍️ 봉투 속 = 꺼낼 때까지 없어요 (js/desk.js)
         function dsBoxCells(kind) {
             const s = dsCur(), k = kind === 'wallpaper' ? 'wall' : 'top';
@@ -226,8 +226,8 @@
         const dsCount = kind => dsCur().own.filter(x => dsCat(x.id) && dsCat(x.id).k === (kind === 'wallpaper' ? 'wall' : 'top') && !dsBagged(x)).length;
         function dsName(kind) { const s = dsCur(), k = kind === 'wallpaper' ? 'wall' : 'top', id = dsOn(s, k); return id && dsCat(id) ? dsCat(id).n : (k === 'wall' ? '벽지 없음 (그림 그대로)' : '책상 꾸밈 없음 (그림 그대로)'); }
 
-        window.dsGiftIds = () => DS_CAT.filter(c => c.gift).map(c => c.id);   // 🎁 상품공방 처음받기 (되살리기 · js/desk.js giftRead)
-        window.dsAfterLoad = () => {                                              // 💤 가진 것을 읽은 뒤 (js/desk.js dkOwnReady) : 없어진 쪽이 있으면 되살리기 · 아니면 파일이 아직 없는 것
+        window.dsGiftIds = () => DS_CAT.filter(c => c.gift).map(c => c.id);   // 🎁 상품공방 처음받기 (되살리기 · js/deskgift.js giftRead)
+        window.dsAfterLoad = () => {                                              // 💤 가진 것을 읽은 뒤 (js/deskown.js dkOwnReady) : 없어진 쪽이 있으면 되살리기 · 아니면 파일이 아직 없는 것
             if (dsBusy || (typeof drive !== 'undefined' && drive.deskLocked)) return;
             dsBusy = true;
             const need = !Array.isArray(prefGet(DSO_KEY, DSO_LOCAL)) || !prefGet(DS_KEY, DS_LOCAL);

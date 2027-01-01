@@ -21,7 +21,7 @@
    - 그리기 = js/prod.js prodList : 서버에 없는 것만 내 실물로 (mineDiff) · 같은 그림은 서버 주소 그대로 · 다르면 내 그림 (blob) · 바뀌면 prodRebuild (각 파일의 prodHook)
    - 게스트 = 이 기기에만 · 로그인 = 드라이브 + 이 기기 */
 (function () {
-    const G = {                                                                // 묶음 → 폴더 (drive.js DIRS) · 상품 종류 · rcv = 받은 것 파일이 있어요
+    const G = {                                                                // 묶음 → 폴더 (drvname.js DIRS) · 상품 종류 · rcv = 받은 것 파일이 있어요
         소품: { dir: 'desk', K: ['책상소품', '벽지', '책상판'], rcv: 1 },         // 🧱 🪵 벽지 · 책상판도 소품 폴더 (1266)
         문구: { dir: 'gd', K: ['문구'], rcv: 1 },
         다이어리: { dir: 'diary', K: ['바인더커버', '바인더내지', '노트', '노트투명커버'] },

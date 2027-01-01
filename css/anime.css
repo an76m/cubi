@@ -80,7 +80,7 @@ html.an .modal .ab-tabs button.on { box-shadow: 0 0 0 1.5px var(--an-pkl) !impor
 /* 버튼 안쪽 흰 점선 · 테두리 점선도 없음 (모든 창) */
 html.an .btn::before, html.an .btn-primary::before { display: none !important; }
 html.an .modal-content .btn, html.an .alert-card .btn { border-style: solid !important; }
-/* ---------- 📦 소품함 = 게임 인벤토리 (도련 10-28 시안 · js/desk.js deskBoxRender) ---------- */
+/* ---------- 📦 소품함 = 게임 인벤토리 (도련 10-28 시안 · js/deskbox.js deskBoxRender) ---------- */
 #deskBoxModal > .modal-content.iv-win { width: min(94vw, 470px); max-width: none; padding: 10px 14px 14px !important; background: #d9cdf2 !important; border: 2px solid #b49fdc !important; border-radius: 24px !important; box-shadow: 6px 7px 0 rgba(176, 150, 214, .35) !important; overflow: visible; }
 html.desk-on #deskBoxModal { justify-content: flex-end; padding-right: 4vw; background: none; pointer-events: none; }   /* 💻 책상 : 오른쪽에 떠서 책상을 보며 */
 html.desk-on #deskBoxModal > .modal-content { pointer-events: auto; }
@@ -110,7 +110,7 @@ html.desk-edit .desk-stage::after { content: ''; position: absolute; inset: 0; z
   animation: dkeVeil .45s ease both; }
 @keyframes dkeVeil { from { opacity: 0; } }
 html.desk-edit .desk-item { outline: 2px dashed rgba(166, 141, 200, .75); outline-offset: 3px; border-radius: 6px; }
-/* 🎯 고른 것 = 그림 모양 따라 핑크 선 (도련 10-30 시안 · 번짐 없는 딱 떨어지는 선 · js/desk.js dkSelPaint) */
+/* 🎯 고른 것 = 그림 모양 따라 핑크 선 (도련 10-30 시안 · 번짐 없는 딱 떨어지는 선 · js/desktouch.js dkSelPaint) */
 html.desk-edit .desk-item.sel, html.desk-edit .desk-item.lift { outline: none; }
 html.desk-edit .desk-item.sel:not(.zsel) > img, html.desk-edit .desk-item.lift > img { filter: drop-shadow(3px 0 0 #ff6b88) drop-shadow(-3px 0 0 #ff6b88) drop-shadow(0 3px 0 #ff6b88) drop-shadow(0 -3px 0 #ff6b88); }
 /* 들어 있는 곳 · 같이 움직이는 것 = 연보라 점선 (+ '○○ 안 / 위') */
@@ -749,7 +749,7 @@ html.an #diaryBook[data-dy="thin"] .cover-page:not(.cv-book) .drag-hint { bottom
 .desk-shop-go:hover { background: #fff0f5; }
 .desk-shop-go:active { translate: 1px 1px; box-shadow: 2px 2px 0 #e6dcf8; }
 html:not(.desk-on) .desk-top-r, html.desk-edit .desk-top-r, body:has(.shop-scene.on) .desk-top-r { display: none; }
-/* ✕ 책상으로 (도련 11-15 · js/desk.js dkModeXBuild) : 📔 다이어리모드 · 📒 스티커정리모드 · 🧩 바인더조립모드 = 오른쪽 위 메뉴 · 이동 대신 ✕ 하나 · ⛔ 🔑 잠금 스위치 영구 삭제 */
+/* ✕ 책상으로 (도련 11-15 · js/deskmenu.js dkModeXBuild) : 📔 다이어리모드 · 📒 스티커정리모드 · 🧩 바인더조립모드 = 오른쪽 위 메뉴 · 이동 대신 ✕ 하나 · ⛔ 🔑 잠금 스위치 영구 삭제 */
 .dk-mode-x { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 1002; display: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(160,90,110,.22); color: #c2457a; font: inherit; font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; }   /* ✕ + 흰 동그라미 (도련 12-02 : 무늬 바탕 위에서 잘 안 보여요 · 11-15 글자만 → 다시 동그라미) */
 .dk-mode-x:hover { color: #e0628f; }
 .dk-mode-x:active { translate: 1px 1px; }
@@ -839,7 +839,7 @@ html.desk-show .desk-hint, html.desk-edit .desk-hint { display: none; }
 @keyframes deskHintIn { from { opacity: 0; } }
 @keyframes deskHintBob { to { transform: translateY(calc(-4px / var(--dk-inv, 1))); } }   /* 🌡 transform = 화면 배치를 다시 계산하지 않아요 (예전 margin-top = 1초 60번 · 도련 12-18 발열) */
 @media (prefers-reduced-motion: reduce) { .desk-hint { animation: none; } }
-/* 🔽 오른쪽 위 메뉴 셋 (도련 11-01 · js/desk.js DTM) : ▾ + 지금 메뉴 · ▾ = 나머지 둘이 아래로 */
+/* 🔽 오른쪽 위 메뉴 셋 (도련 11-01 · js/deskmenu.js DTM) : ▾ + 지금 메뉴 · ▾ = 나머지 둘이 아래로 */
 .dtm { position: relative; display: inline-flex; align-items: center; gap: 6px; }
 .dtm-list { position: absolute; left: 0; top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .dtm-list[hidden] { display: none; }
@@ -943,7 +943,7 @@ html.an.is-phone :is(.inner-page, .dy-frame) .dy-cov::before, html.an.is-phone :
 .ds-try-st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .ds-try-st > .desk-skin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ds-try-x { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 2; }
-/* 🏪 책상소품 적용해보기 = 가상 빈 방 (도련 11-12 · 11-27 · js/desk.js deskTrial · js/deskskin.js dsRoom) : 방이 책상을 덮어요 · 샵 창 · 책상 위 떠 있는 것은 잠깐 숨고 · 위에 쓰는 법 · 오른쪽 위 ✕ (방)
+/* 🏪 책상소품 적용해보기 = 가상 빈 방 (도련 11-12 · 11-27 · js/desktry.js deskTrial · js/deskskin.js dsRoom) : 방이 책상을 덮어요 · 샵 창 · 책상 위 떠 있는 것은 잠깐 숨고 · 위에 쓰는 법 · 오른쪽 위 ✕ (방)
    방 z 930 = 책상 위 · 기계 창 (📱 태블릿 940 · 🏷️ 📷 🖨️ 1600) · 기능 창 (.modal 1000) 아래 */
 .ds-try.dk { z-index: 930; }
 html.dk-trial #shopScene, html.dk-trial #shelfKindModal, html.dk-trial #shelfCornerModal { visibility: hidden !important; }

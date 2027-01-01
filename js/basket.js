@@ -92,7 +92,7 @@
         const w = bq('bkWrap'); if (w) w.innerHTML = '';
         { const m = bq('basketKindModal'); if (m) m.classList.toggle('bk-drw', B.view === 'bin'); }
         openModal('basketKindModal');
-        bkRender('keep');                                                      // 🗄️ 이 창에서 이미 읽은 서랍이면 드라이브에 묻지 않아요 (도련 11-17 · js/own.js ownOpen 'keep')
+        bkRender('keep');                                                      // 🗄️ 이 창에서 이미 읽은 서랍이면 드라이브에 묻지 않아요 (도련 11-17 · js/ownlist.js ownOpen 'keep')
     }
     function bkReopen() { if (B.kind) bkOpenKind(B.kind, true); else openBasket(); }   // 떼는 창이 닫히면 보던 바구니로
     const bkMsg = (h, btn) => `<div class="bk-msg">${h}${btn || ''}</div>`;
@@ -256,7 +256,7 @@
     }
     window.bkShare = bkShare;
     document.addEventListener('DOMContentLoaded', () => { const b = document.querySelector('.ish-in'); if (b) b.hidden = !window.SHARE_ON; });   // 🙈 스티커 창 '공유 파일 불러오기' = 공유 스위치 따라 (js/itemshare.js SHARE_ON)
-    /* 🚛 버리기 (도련 11-02 · 현실처럼 모든 상품) : 이 바구니의 종이를 골라 → 바로 영구 삭제 (도련 11-11 · 상품 = 쓰레기차 · js/own.js ownDiscard · js/bin.js) */
+    /* 🚛 버리기 (도련 11-02 · 현실처럼 모든 상품) : 이 바구니의 종이를 골라 → 바로 영구 삭제 (도련 11-11 · 상품 = 쓰레기차 · js/owndrop.js ownDiscard · js/bin.js) */
     async function bkBin() {                                                  // 고르는 창 = 서랍 버리기 하나 (js/deskgd.js dkBinPick · 문구함 · 스티커첩 · 표지 · 내지와 같아요 · 도련 11-23 · 1421)
         if (!B.list.length || !window.ownDiscard || !window.dkBinPick) return;
         const nm = BK_KINDS[B.kind] || '스티커';
@@ -411,7 +411,7 @@
     /* ---------- 📒 스티커첩 (도련 10-25) : 종류 창 = [🧺 바구니 | 📒 스티커첩] 탭
        · 📒 바인더 = 종이째 포켓에 꽂기 (시트 수 · 한 쪽 포켓 = 그 바인더 상품) · 🤍 이형지북 = 한 칸씩 떼어 모으기 (20쪽 · 🏷️ 씰 · 😀 이모지 · 🧩 조각만)
        · 📒 정리하기(정리 책상) : 위 = 바구니 종이 한 줄 · 아래 = 바인더 포켓 / 이형지 → 끌어 놓거나 · 톡 고르고 톡 놓기
-       · 이형지로 옮겨도 쓴 게 아니에요 (파일 없이 시트의 그 칸을 가리켜요 · 도련 11-21 · 다이어리에 붙일 때 사라져요 · js/own.js ownRelBatch)
+       · 이형지로 옮겨도 쓴 게 아니에요 (파일 없이 시트의 그 칸을 가리켜요 · 도련 11-21 · 다이어리에 붙일 때 사라져요 · js/ownalb.js ownRelBatch)
        · 바인더 · 이형지북도 🏪 기본상품점 → 📔 다이어리에서 받아 와야 내 것이 돼요 (공짜여도 받아서 가지고 · 칸이 차면 또 받아요 · 도련 10-25)
          → 처음부터 '받아서 가진 것을 쓰면 줄어든다'를 알게 해요 (처음 선물 · ＋ 버튼 없음)
        · 정리한 모습은 스티커목록의 스티커첩.json(암호화)에 저장 → 다른 기기에서도 그대로 ---------- */
@@ -419,7 +419,7 @@
     /* 🤍 완료 전에 이형지북에 붙인 칸 = 시트 카드에서도 뗀 자리로 (도련 11-23 · 1423 : 📒 바인더에 꽂기로 갔다 오면 시트가 바구니로 돌아가며 뗀 자국 없이 처음 모습이었어요)
          ✔ 이 책 완료 전엔 목록(e.u)에 아직 없어요 → AB.rel · AB.relFly 에서 그 시트의 칸을 더해요 (그리기만 · 저장은 그대로 ✔ 때) */
     const abRelPend = id => (AB.relFly || []).concat(AB.rel || []).filter(o => o.src === id).map(o => o.k);
-    /* ↩ 완료 전에 이형지북에서 떼어 시트 제자리로 돌려놓은 칸 (도련 11-23 · 1425 · 저장은 ✔ 이 책 완료 때 own.js ownRelBack) : 이미 담긴 이형지북 스티커만 · 담기 전 것은 AB.rel 에서 빼요 */
+    /* ↩ 완료 전에 이형지북에서 떼어 시트 제자리로 돌려놓은 칸 (도련 11-23 · 1425 · 저장은 ✔ 이 책 완료 때 ownalb.js ownRelBack) : 이미 담긴 이형지북 스티커만 · 담기 전 것은 AB.rel 에서 빼요 */
     const abBackOps = () => (AB.backFly || []).concat(AB.back || []);
     const abBackCells = id => abBackOps().filter(o => o.s === id).map(o => o.c);
     const REL_KINDS = new Set(['seal', 'piece']);                              // 🤍 이형지북 = 떼어 붙이는 것만 (현실처럼 · 도련 11-23)
@@ -684,7 +684,7 @@
         if (AB.pend.length || AB.loads.length) {
             const fns = AB.pend, lds = AB.loads.slice(); AB.pend = []; AB.fly = fns;
             const addLoads = a => lds.forEach(l => { const L = l.t === 'bd' ? a.bd : a.rl; if (!L.some(b => b.id === l.x.id)) L.push(abLoadBook(l.t, l.k, l.x)); });   // 📥 불러온 책 먼저 (그 책에 꽂은 것이 들어갈 자리)
-            try { await ownAlbum(a => { addLoads(a); fns.forEach(fn => { try { fn(a); } catch (e) {} }); }); AB.fly = null; await abLoadsCommit(); }   // 불러온 책의 종류는 열려 있지 않아도 그 종류 스티커첩에 더해져요 (js/own.js ownAlbum touched)
+            try { await ownAlbum(a => { addLoads(a); fns.forEach(fn => { try { fn(a); } catch (e) {} }); }); AB.fly = null; await abLoadsCommit(); }   // 불러온 책의 종류는 열려 있지 않아도 그 종류 스티커첩에 더해져요 (js/ownalb.js ownAlbum touched)
             catch (e) { AB.fly = null; AB.pend = fns.concat(AB.pend); abToast('', 'off'); abErr(e); B.sig = ''; bkRender(true); return; }   // 못 올렸으면 버리지 않고 다시 (✔ 완료를 또 누르면)
         }
         if (AB.back.length && window.ownRelBack) {                             // ↩ 시트 제자리로 먼저 (그 칸을 다시 떼어 붙였으면 아래에서 새로 옮겨요)
@@ -820,7 +820,7 @@
     }
     /* 📒 🤍 책상에서 띄운 스티커첩 (도련 11-22) = 📔 다이어리와 같은 움직임 · 여러 권 같이 · 다이어리와도 같이 ('스티커첩에서 다이어리로 옮겨 붙여야 해서')
          권마다 따로 : 그 종류의 종이 · 스티커첩을 그 권이 들고 있어요 (AB.ups · 서랍 창 B 와 상관없어요 · 서랍을 열고 닫아도 그대로 떠 있어요 · #abUpHost)
-         떠오르기 · 내려앉기 = js/desk.js dkBookFly (그 권 그림에서 · 그 권 그림으로) · 떠 있는 동안 책상 위 그 권은 숨어요 (.dk-vol.up)
+         떠오르기 · 내려앉기 = js/deskfly.js dkBookFly (그 권 그림에서 · 그 권 그림으로) · 떠 있는 동안 책상 위 그 권은 숨어요 (.dk-vol.up)
          덮인 채 = 막대 없음 · 책상 빈 곳 톡 = 덮인 책은 다 내려앉아요 (js/drive.js · 펼친 책은 그대로) · 펼치면 = 막대 + ✕ (덮이며 내려앉기) · 바탕은 안 깔아요
          한 번 내려놓은 뒤로는 = 떠오르며 펼쳐져요 · 누른 책이 맨 앞으로 · 종이 · 스티커 톡 = 꺼내 쓰기 (다이어리가 펼쳐져 있어야 해요) */
     AB.ups = new Map();                                                       // id → { t, k, x, byId, book }
@@ -1194,7 +1194,7 @@
         abOkSync();
     }
     /* ↩ 이형지북 스티커를 핀셋으로 떼어 🟩 매트의 그 종이 제자리로 (도련 11-23 · 현실처럼) : 그 스티커를 뗀 종이가 매트에 있거나 매트가 비었을 때 (비었으면 그 종이가 펼쳐져요)
-         · 담기 전에 붙인 것 = AB.rel 에서 빼요 · 담은 것 = AB.back (✔ 이 책 완료 때 own.js ownRelBack) */
+         · 담기 전에 붙인 것 = AB.rel 에서 빼요 · 담은 것 = AB.back (✔ 이 책 완료 때 ownalb.js ownRelBack) */
     async function abRelBack(it) {
         const D = B.desk, id = it && it.dataset.id; if (!D || !id || D.mode !== 'rl') return;
         if (AB.relFly || AB.backFly || AB.fly) { showMsg('담는 중이에요.<br><small style="color:#777;">잠시 뒤에 다시 해 주세요</small>'); return; }
@@ -1446,7 +1446,7 @@
         desk: ['책상소품', async () => (window.deskShopList ? deskShopList() : []).map(d => ({   // 🪑 책상 소품 (도련 10-27 · 받으면 📦 소품 보관함으로 · 같은 것도 여러 개 · 받기 전에 물어봐요)
             cnt: d.name, look: 'desk', src: d.src, sec: d.kind, wall: d.wall, give: f => deskGive(d.id, f), name: d.name, id: d.id })).concat(window.dsShopList ? dsShopList() : [])],   // + 🧱 벽지 · 🪵 책상 (js/deskskin.js)
     };
-    /* 🎁 처음 선물 (도련 11-06 · 상품공방 '처음받기' 체크 = 처음 온 다꾸러에게 · 앱은 체크된 것만 줘요 · js/desk.js giftEnsure)
+    /* 🎁 처음 선물 (도련 11-06 · 상품공방 '처음받기' 체크 = 처음 온 다꾸러에게 · 앱은 체크된 것만 줘요 · js/deskgift.js giftEnsure)
        스티커 = 🏷️ 씰 · 🧩 조각 · 📄 모조지 · 🧻 떡메 · 📃 속지 · 📝 메모지 · 🎁 캡슐 (🎀 마스킹테이프는 마테 정리함에 꽂아서 따로 · dkStarterTapes)
        → ownTakeMany 에 넘길 종이 [] · 그 종류 목록(목록.json)에 들어가요 · 💎 스토어 상품은 빼요 · 숨김이어도 체크하면 줘요 */
     async function bkStarterSheets() {
