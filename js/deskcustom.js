@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskcustom.js
    🎨 책상 소품 꾸미기 창 (도련 10-28 · 12-04 색칠 영구 삭제) = 그 소품만의 탭 + 👆 누르는 곳 (칸이 없는 소품은 🎨 꾸미기 버튼도 없어요)
-   쓰는 부품 : deskitem · deskown · desktry · deskfn · settings · sound · imgsmall
+   쓰는 부품 : deskitem · deskown · deskfn · desktry · settings · sound · app
    - 💡 스탠드 : 켜고 끄기 · 불빛 색            (톡 = 켜고 끄기)
    - 🔢 디지털 시계 : 숫자 글꼴 · 색  · ⏰ 알람 (시계 모두 · 울리면 시계를 톡 = 끄기)
    - 🖼 사진   : 내 사진 넣기
@@ -68,8 +68,8 @@
         const o = dcItem(DC.u), box = document.getElementById('deskCsBody'); if (!o || !box) return;
         const cs = dcCs(o), sw = (L, cur, fn) => `<div class="dcs-sw">${L.map(c => `<button type="button" class="${c === cur ? 'on' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${c}"></button>`).join('')}</div>`;
         const T = DC.tab;
-        if (T === 'light') box.innerHTML = `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`
-            + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div><p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>`;
+        if (T === 'light') box.innerHTML = (dcCat(o).fire ? '' : `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`)
+            + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div>` + (dcCat(o).fire ? '' : '<p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>');
         else if (T === 'digits') box.innerHTML = `<div class="dcs-row"><b>글꼴</b><div class="dcs-font">${DC_FONT.map(([f, n]) => `<button type="button" class="btn${(cs.font || DC_FONT[0][0]) === f ? ' primary' : ''}" style="font-family:${f}" onclick="dcFont(&quot;${f.replace(/'/g, '&#39;')}&quot;)">${n} 12:34</button>`).join('')}</div></div>`
             + `<div class="dcs-row"><b>숫자 색</b>${sw(DC_INK, cs.ink || DC_INK[0], 'dcInk')}</div>`;
         else if (T === 'alarm') { const a = cs.alarm || { t: '07:30', on: false };
@@ -195,7 +195,8 @@
         const o = dcItem(u), el = dcEl(u); if (!o || !el) return;
         const cs = o.cs || {}, can = dcCat(o).can || [];
         if (can.includes('light')) {
-            el.classList.toggle('lit', !!cs.on); el.style.setProperty('--lt', cs.light || dcLights(o)[0]);
+            el.classList.toggle('lit', !!cs.on || !!dcCat(o).fire);                // 🕯️ 캔들은 늘 켜져 있어요 (도련 01-01)
+            el.style.setProperty('--lt', cs.light || dcLights(o)[0]);
             dcGlow(el, dcCat(o));                                              // 💡 불빛 모양 = 상품 '소품.glow' (상품공방에서 점을 찍어요 · 도련 11-03)
             dcFlame(el, dcCat(o));                                             // 🕯️ 불꽃 (캔들)
         }
@@ -266,7 +267,9 @@
         if (K.act === 'phone') { if (window.fpOpenFromDesk) fpOpenFromDesk(el); return true; }   // 📞 폰 : 톡 = 피처폰 펼치기 (js/fphone.js · 도련 12-10)
         if (K.act === 'pad') { if (window.openTablet) openTablet(el, dcCat(o)); return true; }   // 💻 컴퓨터 : 크게 → 설치한 앱 (js/tablet.js · 도련 12-28)
         if (K.act === 'app') { if (window.appSay && DK.items.some(i => i.u === o.u)) appSay(o.u); return true; }   // 💿 앱 카드 (js/deskapp.js)
+        if (K.act === 'lamp' && dcCat(o).fire) return false;                 // 🕯️ 캔들 = 톡 해도 안 꺼져요
         if (K.act === 'lamp') { dcCs(o).on = !o.cs.on; dcSave(o); }
+        if (K.act === 'lights' && window.dlHit && dlHit()) return true;      // 💡 전구를 건드린 톡 = 흔들리기만 · 줄을 톡 = 켜고 끄기
         if (K.act === 'lights') { dcCs(o).off = !o.cs.off; if (!o.cs.off) delete o.cs.off; dcSave(o); }
         return true;
     }

@@ -1,9 +1,10 @@
 /* 말랑달콤 다이어리 - js/desklights.js
    💡 전구줄 (도련 11-03 · 책상 소품 종류 'lights')
-   쓰는 부품 : deskitem · desktouch · desktry · desk · deskgd · deskown · uimode
+   쓰는 부품 : deskitem · desktouch · desktry · desk · deskgd · deskown · roomdark
    - 줄 = 진짜 끈처럼 처지고 출렁여요 (길이는 그대로) · 양 끝 · 중간 핀 = 🛠 책상 꾸미기에서만 끌어요 (줄을 잡으면 그 자리가 새 핀 · 가운데 핀 두 번 톡 = 빼기) · 평소엔 고정
    - 줄에 그림(전구)이 같은 간격으로 매달려요 · 그림 · 피봇 · 크기 · 개수 · 빛 색 · 깜빡임 = 상품 '소품.줄' (상품공방) · 깜빡임 종류의 동작 = 이 파일 DL_BLINK
    - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 톡 = 켜고 끄기 (o.cs.off · js/deskcustom.js dcTap)
+   - 👆 전구 건드리기 (도련 01-01 시안 191) : 손가락 · 마우스가 닿으면 온 쪽의 반대로 밀려 돌아가요 · 놓거나 지나가면 흔들리다 멈춰요 · 줄을 따라 지나가면 차례대로 · 전구를 톡 = 흔들리기만 (켜고 끄기 = 줄을 톡)
    - 저장 : o.lp = 핀 [[줄 위 자리 0~1, x, y], …] (소품 네모 안 px) · o.lb = [가로, 세로] (핀을 옮기면 줄을 감싸게 다시 정해요)
    📷 집게 사진 (종류 'peg') : 🛠 꾸미기에서 줄 위에 놓으면 그 자리에 집혀요 (o.on = { r: 줄 소품 u, t: 줄 위 자리 0~1 }) · 줄 따라 흔들리고 무게만큼 줄이 더 처져요 · 줄 밖에 놓으면 그냥 소품 · 집는 자리 = 상품 '소품.peg' [x, y] (소품 px)
    상품 '소품.줄' = { lc: 줄 색, lw: 줄 굵기(px), len: 줄 길이(px), n: 전구 수 (0 = 줄만), glowR: 빛 크기(전구 크기 ×), cols: [빛 색 …](전구마다 돌아가며), 그림: [{ f: 파일 이름(전구1 …), pv: [x, y](0~1), s: 크기(px) }](돌아가며), 깜빡임: [{ t, d: 초, v: 한 박자 초 }](차례대로 · 끝나면 처음부터) } */
@@ -78,6 +79,46 @@
         return { x: a.x + (b.x - a.x) * r, y: a.y + (b.y - a.y) * r, vx: P[i + 1].x - P[i + 1].px };
     }
 
+    /* ---------- 👆 전구 건드리기 (a = 기운 만큼 · 오른쪽 + · w = 빠르기) ---------- */
+    const SW_MAX = 1.25, SW_K = 95, SW_F = 1.5;                               // 가장 많이 기우는 만큼 · 되돌아오는 힘 · 잦아드는 만큼
+    let FP = null, HIT = false;
+    function bulbs(st) {                                                      // 전구마다 { 매달린 곳, 길이, 흔들림 }
+        const n = Math.max(0, Math.min(60, Math.round(+cfgOf(st.c).n || 0))), B = st.c.bulbs || []; if (!B.length) return [];
+        if (!st.sw || st.sw.length !== n) st.sw = Array.from({ length: n }, () => ({ a: 0, w: 0, s: 0, hold: false, skip: false }));
+        return st.sw.map((b, i) => { const p = onRope(st.pts, (i + .5) / n), s = +B[i % B.length].s || 30, pv = Array.isArray(B[i % B.length].pv) ? B[i % B.length].pv : [.5, .1]; b.x = p.x; b.y = p.y; b.L = s * Math.max(.2, .5 - pv[1]); b.R = s * .38; return b; });
+    }
+    function poke(L, px, py, rf, dt) {                                        // 손끝 하나가 닿았나 → 안 겹칠 만큼 밀어요 · 너무 많이 밀리면 미끄러져 빠져요
+        for (const b of L) {
+            const fx = px - b.x, fy = py - b.y, ro = Math.hypot(fx, fy), R = b.R + rf, cx = b.L * Math.sin(b.a), d = Math.hypot(cx - fx, b.L * Math.cos(b.a) - fy);
+            if (d >= R) { b.skip = false; if (b.s && d > R + 1.5) { b.s = 0; b.hold = false; } continue; }
+            HIT = true; if (b.skip) continue;
+            if (!b.s) b.s = cx - fx >= 0 ? 1 : -1;
+            const q = (b.L * b.L + ro * ro - R * R) / (2 * b.L * Math.max(ro, .01)); let to = Math.abs(q) <= 1 ? Math.atan2(fx, fy) + b.s * Math.acos(q) : b.s * 9;
+            if (Math.abs(q) <= 1) { while (to - b.a > Math.PI) to -= 2 * Math.PI; while (to - b.a < -Math.PI) to += 2 * Math.PI; }
+            if (Math.abs(to) > SW_MAX) { b.a = Math.max(-SW_MAX, Math.min(SW_MAX, to)); b.skip = true; b.hold = false; b.s = 0; b.w *= .3; continue; }
+            b.w = Math.max(-16, Math.min(16, (to - b.a) / Math.max(dt, .004))); b.a = to; b.hold = true;
+        }
+    }
+    function pokeOff() { FP = null; S.forEach(st => (st.sw || []).forEach(b => { if (b.hold) b.w = Math.max(-3, Math.min(3, b.w)); b.hold = b.skip = false; b.s = 0; })); }
+    function pokeMove(ev, tg = ev.target) {
+        if (!S.size || DK.edit || DRAG) return; const room = tg && tg.closest && tg.closest('.desk-stage, .ds-try-st'); if (!room) { if (FP) pokeOff(); return; }
+        const st0 = [...S.values()].filter(st => stageOf(st.el) === room); if (!st0.length) return;
+        const k = scaleOf(room), m = toDesk(ev, st0[0].el), t = performance.now(), L = [].concat(...st0.map(bulbs)), rf = ev.pointerType === 'mouse' ? 5 : Math.max(14, Math.min(24, 12 / k)), a = FP || { x: m.x, y: m.y, t: t - 16 };
+        if (!L.some(b => b.s || b.skip || (b.x > Math.min(a.x, m.x) - 60 && b.x < Math.max(a.x, m.x) + 60 && b.y > Math.min(a.y, m.y) - 70 && b.y < Math.max(a.y, m.y) + 60))) { FP = { x: m.x, y: m.y, t }; return; }
+        const n = Math.max(1, Math.ceil(Math.hypot(m.x - a.x, m.y - a.y) / 3)), dt = Math.min(.05, (t - a.t) / 1000) / n;   // 빨리 지나가도 사이를 촘촘히
+        for (let i = 1; i <= n; i++) poke(L, a.x + (m.x - a.x) * i / n, a.y + (m.y - a.y) * i / n, rf, dt);
+        FP = { x: m.x, y: m.y, t };
+    }
+    function swing(st, dt) {
+        if (window.rdSwing && (st.sw || []).some(b => b.a || b.w)) rdSwing();
+        (st.sw || []).forEach(b => {
+            if (b.hold || (!b.a && !b.w)) return; const h = Math.min(.04, dt) / 4;
+            for (let i = 0; i < 4; i++) { b.w += (-SW_K * Math.sin(b.a) - SW_F * b.w) * h; const m = Math.sqrt(Math.max(0, 2 * SW_K * (Math.cos(b.a) - Math.cos(SW_MAX)))); if (b.w * b.a >= 0 && Math.abs(b.w) > m) b.w = Math.sign(b.w) * m; b.a = Math.max(-SW_MAX, Math.min(SW_MAX, b.a + b.w * h)); }   // 줄 위로는 못 넘어가요
+            if (Math.abs(b.a) < .002 && Math.abs(b.w) < .02) b.a = b.w = 0;
+        });
+    }
+    window.dlHit = () => HIT;                                                 // 방금 누른 것이 전구였나 (js/deskcustom.js dcTap)
+
     /* ---------- 그리기 ---------- */
     function fitCv(cv, w, h, k) { const W = Math.round(w * k), H = Math.round(h * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
     function draw(st, now, dt) {
@@ -100,7 +141,7 @@
             const tg = !on ? 0 : clip ? DL_BLINK[clip.t](i, n, tl, Math.max(.05, +clip.v || .5)) : 1;
             st.bright[i] += (tg - st.bright[i]) * Math.min(1, dt / DL_FADE);
             const b = B.length ? B[i % B.length] : null, im = b && imgOf(b.src); if (!im || !im.complete || !im.naturalWidth) continue;
-            const p = onRope(P, (i + .5) / n), sw = Math.max(-.35, Math.min(.35, -p.vx * .06)), s = +b.s || 30, mx = Math.max(im.naturalWidth, im.naturalHeight);
+            const p = onRope(P, (i + .5) / n), sw = Math.max(-.35, Math.min(.35, -p.vx * .06)) - (st.sw && st.sw[i] ? st.sw[i].a : 0), s = +b.s || 30, mx = Math.max(im.naturalWidth, im.naturalHeight);
             const w = s * im.naturalWidth / mx, h = s * im.naturalHeight / mx, pv = Array.isArray(b.pv) ? b.pv : [.5, .1], col = hex(cols[i % cols.length]), br = st.bright[i];
             const bx = -pv[0] * w, by = -pv[1] * h, gx = bx + w / 2, gy = by + h / 2;
             if (br > .01) {                                                   // ✨ 빛 (맨 위 한 겹 · 스크린)
@@ -119,7 +160,7 @@
     function frame(now) {
         const dt = Math.min(.1, (now - last) / 1000); last = now;
         if (!S.size || UI.menu()) { run = false; return; }
-        if (!document.hidden) { pegLoad(); S.forEach(st => { if (!st.el.isConnected) { dropState(st.u); return; } step(st); draw(st, now, dt); }); pegPlace(); }
+        if (!document.hidden) { pegLoad(); S.forEach(st => { if (!st.el.isConnected) { dropState(st.u); return; } step(st); swing(st, dt); draw(st, now, dt); }); pegPlace(); }
         requestAnimationFrame(frame);
     }
     function dlPaint() {                                                      // js/desk.js deskItemsRender 끝에서
@@ -143,6 +184,10 @@
     let DRAG = null, WIRED = false;
     function wire() {
         if (WIRED) return; WIRED = true;
+        document.addEventListener('pointerdown', ev => { HIT = false; pokeOff(); pokeMove(ev); }, true);
+        document.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' || ev.buttons) (ev.getCoalescedEvents && ev.getCoalescedEvents().length ? ev.getCoalescedEvents() : [ev]).forEach(e => pokeMove(e, ev.target)); }, true);
+        ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, ev => { if (ev.pointerType !== 'mouse') pokeOff(); }, true));
+        document.documentElement.addEventListener('pointerleave', pokeOff);
         document.addEventListener('pointerdown', ev => {
             if (ev.button > 0) return; const h = hitAny(ev); if (!h) return;   // 빈 곳 = 소품째 옮기기 (js/desktouch.js deskWire)
             const { st, k } = h, el = st.el;
@@ -232,7 +277,7 @@
         S.forEach(st => {
             const c = cfgOf(st.c), o = itemOf(st.u) || {}, n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = st.c.bulbs || [], cols = Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c'];
             if (o.cs && o.cs.off || !st.el.closest('#deskStage') || !B.length) return;
-            for (let i = 0; i < n; i++) { const p = onRope(st.pts, (i + .5) / n); L.push({ x: p.x, y: p.y + (+B[i % B.length].s || 30) * .45, c: cols[i % cols.length] }); }
+            for (let i = 0; i < n; i++) { const p = onRope(st.pts, (i + .5) / n); const b = (st.sw || [])[i] || { a: 0 }, s = (+B[i % B.length].s || 30) * .52; L.push({ x: p.x, y: p.y + s * .87, c: cols[i % cols.length], sx: p.x + Math.sin(b.a) * s, sy: p.y + Math.cos(b.a) * s, b: st.bright[i] || 0, o: +st.el.style.zIndex || 0 }); }
         });
         return L;
     };
