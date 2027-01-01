@@ -1,7 +1,7 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
    🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트 · 단추끈 없는 바인더에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
    쓰는 부품 : deskdrawer · deskitem · deskvol · deskgd · dykey · desk · deskfn
-   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸려서 맞은편으로 채워져요 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
+   - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸림 → 남은 쪽을 맞은편까지 끌어다 놓으면 채움 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 밴드 옆으로 책 밖까지 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 = 책상에서 끌어 바인더 위 원하는 자리에 놓기 · 크게 뜬 표지에서 끌면 자리 옮기기 · 밖으로 끌면 떨어져요 · 여러 개 돼요
    - 저장 = 배치.json 그 소품 자리 (js/deskown.js DK_SPOT) : kr 다이어리 id · kx · ky 표지 안 자리 (0 ~ 1 · 🎗️ 밴드 = 세로면 kx 만 · 가로면 ky 만) · 따로 파일 없음
@@ -130,7 +130,7 @@
         sound(k); if ((k === 'worn' || k === 'off' || k === 'hook') && window.buzz) buzz(k === 'hook' ? 8 : 16);
     }
     function sound(k) {                                                            // 고무줄 소리
-        const f = { worn: [210, 90, .2, .16], off: [260, 110, .18, .2], hook: [320, 220, .06, .06], twang: [200, 150, .14, .25] }[k], C = f && typeof sndFx === 'function' && sndFx(); if (!C) return;
+        const f = { worn: [210, 90, .2, .16], off: [260, 110, .18, .2], hook: [320, 220, .06, .06], back: [240, 120, .12, .14], twang: [200, 150, .14, .25] }[k], C = f && typeof sndFx === 'function' && sndFx(); if (!C) return;
         try { const t = C.currentTime, a = C.createOscillator(), g = C.createGain(); a.type = 'triangle'; a.frequency.setValueAtTime(f[0], t); a.frequency.exponentialRampToValueAtTime(f[1], t + f[3]); g.gain.setValueAtTime(f[2], t); g.gain.exponentialRampToValueAtTime(.001, t + f[3]); a.connect(g).connect(C.destination); a.start(); a.stop(t + f[3]); } catch (e) {}
     }
     window.accSound = sound;
