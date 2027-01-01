@@ -31,13 +31,13 @@
     }
     function pinArt(o, id) {
         const c = dkCat(o.id), K = c.pin, [mw, mh] = mmOf(id); if (!K) return null; const el = document.createElement('i'), w = K.w / mw * 100, h = K.h / mh * 100;
-        el.className = 'pn-w'; el.dataset.u = o.u; el.title = `${ACC[c.kind][1]} ${dkName(o)}`; el.innerHTML = `<img src="${htmlEsc(c.pic || c.src)}" alt="" draggable="false">`; el.style.width = w.toFixed(2) + '%'; el.style.height = h.toFixed(2) + '%'; pinAt(el, o.kx, o.ky); return el;
+        el.className = 'pn-w'; el.dataset.u = o.u; el.title = `${ACC[c.kind][1]} ${dkName(o)}`; el.innerHTML = `<img src="${htmlEsc(c.pic || c.src)}" alt="" draggable="false">`; el.style.width = w.toFixed(2) + '%'; el.style.height = h.toFixed(2) + '%'; pinAt(el, o.kx, o.ky); pinDress(el, c.pic || c.src, c.kind); return el;
     }
     const pinAt = (el, x, y) => { el.style.left = ((isFinite(x) ? x : .5) * 100).toFixed(2) + '%'; el.style.top = ((isFinite(y) ? y : .5) * 100).toFixed(2) + '%'; };
     /* 🪑 책상 위 권 (js/deskvol.js dkVolsPaint) · 책등이 보이는 권 = 앞면이 안 보여서 없어요 */
     window.accVol = (el, id) => {
         const cv = el.querySelector('.dv-cv'); if (!cv || el.classList.contains('p-side')) return;
-        pinsOf(id).forEach(o => { const p = pinArt(o, id); if (!p) return; cv.appendChild(p); p.addEventListener('pointerdown', ev => { if (DK.edit || ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); grab(ev, p, o.u, () => dkVolOpen(id)); }); });
+        pinsOf(id).forEach(o => { const p = pinArt(o, id); if (!p) return; cv.appendChild(p); p.addEventListener('pointerdown', ev => { if (DK.edit || ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); pinTug(ev, p, { tap: () => dkVolOpen(id), pop: () => grab(ev, p, o.u) }); }); });
         const b = bandOf(id), a = b && bandArt(b, id); if (a) cv.appendChild(a);
     };
 
@@ -57,7 +57,7 @@
         if (e.classList.contains('p-side')) { say(`${ic} 앞이 보이게 놓은 바인더에 달아요`, x, y); return 'no'; }
         const cv = e.querySelector('.dv-cv'), p = pinArt(o, id); if (!p) return 0; let kx = .5, ky = .5; cv.appendChild(p);   // 눕힌 표지 = 기울어 보여서 놓은 자리를 몇 번 재서 맞춰요
         for (let i = 0; i < 8; i++) { pinAt(p, kx, ky); const r = p.getBoundingClientRect(), R = cv.getBoundingClientRect(); kx = clampN(kx + (x - r.left - r.width / 2) / R.width, .06, .94); ky = clampN(ky + (y - r.top - r.height / 2) / R.height, .05, .95); } p.remove();
-        delete o.lz; o.at = 'desk'; o.kr = id; o.kx = +kx.toFixed(3); o.ky = +ky.toFixed(3); DK.items = DK.items.filter(i => i !== o).concat(o); dkSave(); saw(); if (window.buzz) buzz(14); return 1;   // 나중에 단 것이 위
+        delete o.lz; o.at = 'desk'; o.kr = id; o.kx = +kx.toFixed(3); o.ky = +ky.toFixed(3); DK.items = DK.items.filter(i => i !== o).concat(o); dkSave(); saw(); document.querySelectorAll(`#deskStage .pn-w[data-u="${u}"]`).forEach(pinOnFx); return 1;   // 나중에 단 것이 위
     }
     window.accOn = (u, x, y) => { const k = kindOf((itemOf(u) || {}).id); return k === 'keyring' ? krOn(u, x, y) : isPin(k) ? pinOn(u, x, y) : 0; };
     function place(o, x, y) {                                                      // 책상 그 자리에
@@ -99,12 +99,13 @@
         addEventListener('pointermove', m, true); addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true);
     };
     function pinMove(ev, p, o, id) {                                               // 📌 자리 옮기기 · 밖 = 떼기
-        if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); const R = p.parentNode.getBoundingClientRect(), r = p.getBoundingClientRect(), dx = ev.clientX - r.left - r.width / 2, dy = ev.clientY - r.top - r.height / 2; let x = o.kx, y = o.ky, go = false;
-        follow(ev, e => { if (!go && !dkFar(ev.clientX, ev.clientY, e)) return; if (!go) { go = true; p.classList.add('grab'); if (window.buzz) buzz(10); } x = (e.clientX - dx - R.left) / R.width; y = (e.clientY - dy - R.top) / R.height; pinAt(p, x, y); }, e => {
-            p.classList.remove('grab'); if (!go) return; if (e.type === 'pointercancel') { pinAt(p, o.kx, o.ky); return; }
-            if (x < -.02 || x > 1.02 || y < -.02 || y > 1.02) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 책상에 내려놨어요`, e.clientX, e.clientY); } else { o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3); }
-            dkSave(); saw(); accCover();
-        });
+        if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); const R = p.parentNode.getBoundingClientRect(), r = p.getBoundingClientRect(), dx = ev.clientX - r.left - r.width / 2, dy = ev.clientY - r.top - r.height / 2; let x = o.kx, y = o.ky;
+        const mv = e => { p.classList.add('grab'); x = (e.clientX - dx - R.left) / R.width; y = (e.clientY - dy - R.top) / R.height; pinAt(p, x, y); };
+        pinTug(ev, p, { pop: e0 => { mv(e0); follow(ev, mv, e => {
+            p.classList.remove('grab'); if (e.type === 'pointercancel') { pinAt(p, o.kx, o.ky); return; }
+            if (x < -.02 || x > 1.02 || y < -.02 || y > 1.02) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 책상에 내려놨어요`, e.clientX, e.clientY); x = null; } else { o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3); }
+            dkSave(); saw(); accCover(); if (x !== null) document.querySelectorAll(`#cvAcc .pn-w[data-u="${o.u}"]`).forEach(pinOnFx);
+        }); } });
     }
 
     /* 🎗️ 밴드 */
