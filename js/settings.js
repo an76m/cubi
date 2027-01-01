@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/settings.js
    용량 확인 · 페이지 · 창 열기/닫기 (💾 저장 고르기 창 · 🖼 PNG 저장은 1422 에 지웠어요 · 11-15 빈 곳 메뉴 '저장' 영구 삭제의 뒷정리)
-   쓰는 부품 : drvfile · drvname · login · drvnet · service · deskdrawer · app
+   쓰는 부품 : drvfile · drvname · app · deskdrawer · drvnet · login · service
    ※ 파일 불러오는 순서: drive → app → page → elements → settings → service (index.html 참고) */
         /* 💾 데이터 관리 버튼 글씨 : 로그인 없이(이 브라우저) 쓰는 중이면 그에 맞게 (js/devsave.js) */
         function dmLabels() {
@@ -119,7 +119,7 @@
         }
         /* 제목이 ‹ · ✕ 사이에 다 안 들어가면 글씨를 조금씩 줄여 한 줄에 맞춰요 (제목이 바뀔 때도) */
         function mtFit(modal) {
-            const t = modal && modal.querySelector('.modal-title.mt-bar .mt-text'); if (!t || !t.offsetWidth) return;
+            const t = modal && modal.querySelector('.obj-win > .modal-title.mt-bar .mt-text'); if (!t || !t.offsetWidth) return;   // 기본 창은 css/note.css 가 두 줄로 넘겨요
             t.style.fontSize = ''; t.style.paddingLeft = t.style.paddingRight = ''; t.style.whiteSpace = t.style.lineHeight = '';
             const bar = t.parentElement.getBoundingClientRect(), bk = t.parentElement.querySelector('.mt-back:not(.mt-none)'), x = t.parentElement.querySelector('.mt-x');
             const side = Math.max(bk ? bk.getBoundingClientRect().right - bar.left : 0, x ? bar.right - x.getBoundingClientRect().left : 0) + 6;

@@ -68,5 +68,38 @@ html body .note-side .note-card.note-card.note-card { max-height: calc(100vh - 9
 /* 소품 · 다이어리 위 말풍선 */
 html body :is(.desk-tip, .dkv-menu) .note-card.note-card.note-card { width: 336px; padding: 25px 14px 14px !important; }
 .desk-tip .al-ic, .dkv-menu .al-ic { font-size: 24px; } .desk-tip .note-msg, .dkv-menu .note-msg { white-space: normal; }
-/* 예전 창 틀(.modal-content · 서랍에서 내려오는 연출에 필요)에 기본 창을 얹을 때 = 바탕 · 그림자 · 너비도 기본 창으로 */
+/* 창 틀(.modal-content · 서랍에서 내려오는 연출에 필요)에 기본 창을 얹을 때 = 바탕 · 그림자 · 너비도 기본 창으로 */
 html body .modal .modal-content.note-card.note-card.note-card { max-width: none; background: linear-gradient(var(--nt2) 0 13px, transparent 13px) var(--nt) !important; box-shadow: 0 10px 22px rgba(80, 40, 56, .26) !important; }
+
+/* ---------- 🪟 앱의 모든 창 = 기본 창 (도련 01-01) : 창 틀(.modal-content)과 따로 뜨는 상자들이 모두 여기서 모습을 받아요
+   - 그 창 css 에서 바탕 · 테두리 · 둥글기 · 제목 · 단추를 다시 정하지 않기 (새로 만드는 창은 js/note.js noteOpen)
+   - 안 쓰는 것 = 🏪 기본상품점 진열대 · 레이스 창(.obj-win) · 장소 화면 · 🎨 작업대(테마 색) ---------- */
+html body :is(.modal > .modal-content:not(.obj-win, .note-card), .mg-gbox, .rl-cal-box, .sending-card, .bc-pcard, .hg-box, .se-box, .wl-view-box, .gp-card, .text-panel, .rx-pop) {
+    --nt: #fde6ec; --nt2: #fbccd9; --primary-accent: #6a4552; --border-color: #ecc3cf; --page-bg: #fff6f8; --pick: #6a4552; --pick-ink: #fff; --pick-line: #6a4552; --dk-ink: #5d424b; --dk-soft: #7d6069; --dk-line: #ecc3cf; --dk-accent: #6a4552; --dk-ribbon-ink: #4a343c;
+    border: 0; border-top: 13px solid var(--nt2); border-radius: 5px; background: var(--nt); box-shadow: 0 10px 22px rgba(80, 40, 56, .26); color: #6d555f; }
+html body .modal > .modal-content:not(.obj-win, .note-card) { padding: 16px 20px 20px; }
+/* 제목 줄 : ‹ 뒤로 · 제목 · ✕ (밀어도 위에 남아요) */
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title.mt-bar { position: sticky; top: -16px; z-index: 5; flex: none; display: flex; align-items: center; gap: 10px; margin: -16px -20px 6px; padding: 12px 12px 8px 20px; background: var(--nt); text-align: left; }
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title .mt-text { flex: 1; min-width: 0; max-width: none; padding: 0; background: none; clip-path: none; overflow: visible; white-space: normal; word-break: keep-all; text-align: left; font-size: 18.5px; font-weight: 800; line-height: 1.35; color: #4a343c; }
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title .mt-btn { position: static; flex: none; border: 0 !important; box-shadow: none !important; color: #5d424b !important; }
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title .mt-x { width: 40px; height: 40px; border-radius: 12px; background: none; font-size: 18px; }
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title .mt-back { order: -1; height: 38px; max-width: 40%; margin-left: -8px; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, .88); font-size: 15px; }
+html body .modal > .modal-content:not(.obj-win, .note-card) > .modal-title .mt-none { display: none; }
+/* 단추 · 칸 · 구역 이름 · 아이콘 이름 */
+html body :is(.modal > .modal-content:not(.obj-win, .note-card), .mg-gbox, .rl-cal-box, .sending-card, .bc-pcard, .gp-card, .wl-view-box, .text-panel) :is(.btn:not(.service-btn), .dk-cta, .stk-sub) { border: 0 !important; border-radius: 12px !important; background: rgba(255, 255, 255, .88) !important; color: #5d424b !important; box-shadow: none; }
+html body :is(.modal > .modal-content:not(.obj-win, .note-card), .rl-cal-box, .gp-card, .wl-view-box, .text-panel) :is(.btn.on, .btn.active, .btn.sel, .btn.primary, .btn.btn-primary, .dk-cta, .rl-cal-ok, .keep-main, .dmk-ok):not(.service-btn) { background: #6a4552 !important; color: #fff !important; }
+html body .modal > .modal-content:not(.obj-win, .note-card) :is(.btn-primary, .dk-cta)::before, html body .modal > .modal-content:not(.obj-win, .note-card) .dk-cta::after { display: none; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .dk-cta { width: 100%; margin: 18px 0 0; transform: none; font-size: 17px !important; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .stk-tabs { padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .55); }
+html body .modal > .modal-content:not(.obj-win, .note-card) .stk-tab { border: 0 !important; border-radius: 11px !important; background: none !important; color: #7d6069 !important; font-size: 15px; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .stk-tab.on { background: #fff !important; color: #4a343c !important; box-shadow: 0 1px 4px rgba(80, 40, 56, .16); }
+html body .modal > .modal-content:not(.obj-win, .note-card) .dk-sec { display: block; margin: 18px 0 8px; font-size: 15px; font-weight: 800; color: #4a343c; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .show-row, html body .modal > .modal-content:not(.obj-win, .note-card) details { border: 0; border-radius: 12px; background: rgba(255, 255, 255, .7); box-shadow: none; }
+html body .modal > .modal-content:not(.obj-win, .note-card) :is(textarea, select.btn, input.btn, input[type="text"], input[type="password"]) { border: 0 !important; border-radius: 12px !important; background-color: #fff !important; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .service-btn .dk-lb { padding: 0 2px; border: 0; background: none; font-size: 14.5px; color: #5d424b; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .service-btn small { font-size: 13px; color: #7d6069; }
+html body .modal > .modal-content:not(.obj-win, .note-card) .svc-tip { border-radius: 12px; background: rgba(255, 255, 255, .7); transform: none; box-shadow: none; color: #6d555f; } html body .modal > .modal-content:not(.obj-win, .note-card) .svc-tip::before { display: none; }
+html body .modal > .modal-content.modal-content:not(.obj-win, .note-card) input[type="range"]:not(.no-dk) { -webkit-appearance: auto; appearance: auto; height: 28px; border: 0; background: none; accent-color: #6a4552; } html body .rl-cal-box input[type="range"] { accent-color: #6a4552; }
+html body .modal > .modal-content:not(.obj-win, .note-card) :is(.mk-chips, .mk-dw-tools) button.on { border-color: #6a4552; background: #6a4552; color: #fff; }
+/* 🎨 소품 꾸미기 창 (js/deskcustom.js) */
+#deskCsModal > .modal-content { width: min(92vw, 400px); } #deskCsModal > .modal-content, #deskBoxModal > .modal-content, .pat-content { box-sizing: border-box; } #deskCsTabs:empty { display: none; } #deskCsBody .nc-row > span { width: 64px; }

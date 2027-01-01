@@ -59,24 +59,24 @@
         if (!keep || !tabs.includes(DC.tab)) DC.tab = tabs[0];
         const t = document.getElementById('deskCsTitle'); if (t) t.textContent = window.dkTryItem && dkTryItem(u) ? '✨ ' + dkName(o) : '🎨 ' + dkName(o) + ' 꾸미기';
         const bar = document.getElementById('deskCsTabs');
-        if (bar) bar.innerHTML = tabs.map(k => `<button type="button" class="dcs-tab${k === DC.tab ? ' on' : ''}" onclick="dcTab('${k}')">${DC_TAB[k]}</button>`).join('');
+        if (bar) bar.innerHTML = tabs.length < 2 ? '' : tabs.map(k => `<button type="button" class="${k === DC.tab ? 'on' : ''}" onclick="dcTab('${k}')">${DC_TAB[k]}</button>`).join('');
         dcBody();
         if (window.openModal) openModal('deskCsModal');
     }
     function dcTab(k) { DC.tab = k; DC.area = null; dcOpen(DC.u, 1); }
     function dcBody() {
         const o = dcItem(DC.u), box = document.getElementById('deskCsBody'); if (!o || !box) return;
-        const cs = dcCs(o), sw = (L, cur, fn) => `<div class="dcs-sw">${L.map(c => `<button type="button" class="${c === cur ? 'on' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${c}"></button>`).join('')}</div>`;
+        const cs = dcCs(o), sw = (L, cur, fn) => `<div class="nc-wrap">${L.map(c => `<button type="button" class="nc-sw${c === cur ? ' on' : ''}" style="--c:${c}" onclick="${fn}('${c}')" aria-label="${c}"></button>`).join('')}</div>`;
         const T = DC.tab;
-        if (T === 'light') box.innerHTML = `<div class="dcs-row"><b>불</b><button type="button" class="btn${cs.on ? ' primary' : ''}" onclick="dcLamp()">${cs.on ? '💡 켜짐' : '🌙 꺼짐'}</button></div>`
-            + `<div class="dcs-row"><b>불빛 색</b>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div><p class="dcs-p">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>`;
-        else if (T === 'digits') box.innerHTML = `<div class="dcs-row"><b>글꼴</b><div class="dcs-font">${DC_FONT.map(([f, n]) => `<button type="button" class="btn${(cs.font || DC_FONT[0][0]) === f ? ' primary' : ''}" style="font-family:${f}" onclick="dcFont(&quot;${f.replace(/'/g, '&#39;')}&quot;)">${n} 12:34</button>`).join('')}</div></div>`
-            + `<div class="dcs-row"><b>숫자 색</b>${sw(DC_INK, cs.ink || DC_INK[0], 'dcInk')}</div>`;
+        if (T === 'light') box.innerHTML = `<div class="nc-row"><span>불</span><label class="nc-ck"><input type="checkbox"${cs.on ? ' checked' : ''} onchange="dcLamp()"></label></div>`
+            + `<div class="nc-row"><span>불빛 색</span>${sw(dcLights(o), cs.light || dcLights(o)[0], 'dcLight')}</div><p class="nc-hint">책상에서 스탠드를 톡 하면 켜고 꺼요.</p>`;
+        else if (T === 'digits') box.innerHTML = `<div class="nc-row"><span>글꼴</span><div class="dcs-fonts">${DC_FONT.map(([f, n]) => `<button type="button" class="nc-pick${(cs.font || DC_FONT[0][0]) === f ? ' on' : ''}" style="font-family:${f}" onclick="dcFont(&quot;${f.replace(/'/g, '&#39;')}&quot;)">${n} 12:34</button>`).join('')}</div></div>`
+            + `<div class="nc-row"><span>숫자 색</span>${sw(DC_INK, cs.ink || DC_INK[0], 'dcInk')}</div>`;
         else if (T === 'alarm') { const a = cs.alarm || { t: '07:30', on: false };
-            box.innerHTML = `<div class="dcs-row"><b>시각</b><input type="time" class="dcs-time" value="${a.t}" onchange="dcAlarm(this.value, null)"></div>`
-                + `<div class="dcs-row"><b>알람</b><button type="button" class="btn${a.on ? ' primary' : ''}" onclick="dcAlarm(null, ${!a.on})">${a.on ? '⏰ 켜짐' : '💤 꺼짐'}</button><button type="button" class="btn" onclick="dcRingTest()">🔔 들어 보기</button></div>`
-                + `<p class="dcs-p">다이어리가 열려 있을 때 그 시각이 되면 시계가 울려요 · 울리는 시계를 톡 하면 꺼져요</p>`; }
-        else if (T === 'photo') box.innerHTML = `<p class="dcs-p">사진 칸에 내 사진을 넣어요.</p><div class="dcs-snd"><button type="button" class="btn primary" onclick="dcPhoto()">🖼 내 사진 넣기</button></div><p class="dcs-p">책상 꾸미기 아래 ✔ 완성을 누르면 저장돼요</p>`;
+            box.innerHTML = `<div class="nc-row"><span>시각</span><input type="time" class="nc-in" value="${a.t}" onchange="dcAlarm(this.value, null)"></div>`
+                + `<div class="nc-row"><span>알람</span><label class="nc-ck"><input type="checkbox"${a.on ? ' checked' : ''} onchange="dcAlarm(null, ${!a.on})"></label><button type="button" class="nc-ic tx" onclick="dcRingTest()">🔔 들어 보기</button></div>`
+                + `<p class="nc-hint">다이어리가 열려 있을 때 그 시각이 되면 시계가 울려요 · 울리는 시계를 톡 하면 꺼져요</p>`; }
+        else if (T === 'photo') box.innerHTML = `<p class="nc-hint">사진 칸에 내 사진을 넣어요.</p><div class="nc-flex"><button type="button" class="nc-pick" onclick="dcPhoto()">🖼 내 사진 넣기</button></div><p class="nc-hint">책상 꾸미기 아래 ✔ 완성을 누르면 저장돼요</p>`;
         else if (T === 'area') dcAreaBody(box, o);
         else if (T === 'memo') dcMemoBody(box, o);
     }
@@ -126,10 +126,10 @@
         const it = dcCat(o), fn = dcFnOf(o.u), f = window.dkWin ? dkWin(fn) : null, K = dcKind(o);
         if (!DC.area) DC.area = dcArea(o).slice();
         const k = Math.min(240 / it.w, 220 / it.h), W = Math.round(it.w * k), H = Math.round(it.h * k), [l, t, r, b] = DC.area;
-        box.innerHTML = `<p class="dcs-p">민트 네모 안을 톡 = 💡 켜고 끄기 · 나머지 그림 = ${f ? f[3] + ' ' + f[1] : '기능'}</p>`
+        box.innerHTML = `<p class="nc-hint">민트 네모 안을 톡 = 💡 켜고 끄기 · 나머지 그림 = ${f ? f[3] + ' ' + f[1] : '기능'}</p>`
             + `<div class="dcs-area" id="dcsArea" style="width:${W}px;height:${H}px"><img src="${htmlEsc(dkSrc(o))}" alt="" draggable="false"><i class="dcs-fn"></i>`
             + `<div class="dcs-box" id="dcsBox" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"><span>💡</span><b class="dcs-h" id="dcsH"></b></div></div>`
-            + `<p class="dcs-warn" id="dcsWarn" hidden></p><div class="dcs-row dcs-end"><button type="button" class="btn" onclick="dcAreaReset()">↺ 처음대로</button></div>`;
+            + `<p class="dcs-warn" id="dcsWarn" hidden></p><div class="nc-flex"><button type="button" class="nc-pick" onclick="dcAreaReset()">↺ 처음대로</button></div>`;
         const A = document.getElementById('dcsArea'), Bx = document.getElementById('dcsBox'), Hd = document.getElementById('dcsH');
         let d = null;
         const pct = ev => { const R = A.getBoundingClientRect(); return [(ev.clientX - R.left) / R.width * 100, (ev.clientY - R.top) / R.height * 100]; };
@@ -159,12 +159,12 @@
         const it = dcCat(o), L = dcMemos(o), k = Math.min(300 / it.w, 230 / it.h), W = Math.round(it.w * k), H = Math.round(it.h * k);
         if (DC.mi >= L.length) DC.mi = -1;
         const m = L[DC.mi], p = m ? m.p : DC.mp;
-        box.innerHTML = `<p class="dcs-p">${L.length ? '메모를 톡 = 고치기 · 끌어서 옮겨요' : '메모지를 고르고 글을 써서 붙여 보세요'}</p>`
+        box.innerHTML = `<p class="nc-hint">${L.length ? '메모를 톡 = 고치기 · 끌어서 옮겨요' : '메모지를 고르고 글을 써서 붙여 보세요'}</p>`
             + `<div class="dcs-board" id="dcsBoard" style="width:${W}px;height:${H}px"><div class="dcs-bin" style="width:${it.w}px;height:${it.h}px;transform:scale(${k})"><img src="${htmlEsc(dkSrc(o))}" alt="" draggable="false"><div class="dk-memos">${L.map((x, i) => dcMemoHtml(x, i, i === DC.mi)).join('')}</div></div></div>`
             + `<div class="dcs-paper">${DC_PAPER.map(([c, n]) => `<button type="button" class="${c === p ? 'on' : ''}" onclick="dcMemoPaper('${c}')"><i class="dk-memo m-${c}"></i><span>${n}</span></button>`).join('')}</div>`
             + `<textarea class="dcs-memo-t" id="dcsMemoT" maxlength="40" rows="2" placeholder="메모에 쓸 말 (40자까지)">${dcEsc(m ? m.t : DC.draft || '')}</textarea>`
-            + `<div class="dcs-row dcs-end">${m ? `<button type="button" class="btn" onclick="dcMemoNew()">➕ 새 메모</button><button type="button" class="btn" onclick="dcMemoDel()">🗑 떼기</button>`
-                : `<button type="button" class="btn primary" onclick="dcMemoAdd()">📌 붙이기 <small>${L.length}/${DC_MEMO_MAX}</small></button>`}</div>`;
+            + `<div class="nc-flex">${m ? `<button type="button" class="nc-pick" onclick="dcMemoNew()">➕ 새 메모</button><button type="button" class="nc-pick" onclick="dcMemoDel()">🗑 떼기</button>`
+                : `<button type="button" class="nc-pick on" onclick="dcMemoAdd()">📌 붙이기 <small>${L.length}/${DC_MEMO_MAX}</small></button>`}</div>`;
         const T = document.getElementById('dcsMemoT'), B = document.getElementById('dcsBoard');
         T.addEventListener('input', () => { const n = L[DC.mi]; if (!n) { DC.draft = T.value; return; } n.t = T.value; const e = B.querySelector(`.dk-memo[data-i="${DC.mi}"] p`); if (e) e.textContent = n.t; });
         T.addEventListener('change', () => { if (L[DC.mi]) dcSave(o); });

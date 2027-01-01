@@ -69,9 +69,9 @@ html:not(.desk-on) { --rx-pw-b: 86px; }
 html.an .rx-pw { box-shadow: none !important; }
 body:has(#roomExit.on) .rx-pw, body:has(#roomExit.on) .rx-hint { display: none; }
 /* ⏻ 전원 버튼 창 (방 불 · 전원 · js/roomexit.js rxPop) */
-.rx-pop { position: fixed; left: 12px; bottom: calc(var(--rx-pw-b) + 62px + env(safe-area-inset-bottom, 0px)); z-index: 2147483056; display: grid; gap: 8px; min-width: 208px; padding: 10px; border-radius: 20px; background: #fffdfb; border: 2px solid #ffc2d0; box-shadow: 0 8px 24px rgba(43, 32, 56, .35); }
-.rx-pop button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid #ffd6e0; background: #fff6f9; font-family: inherit; font-size: 17px; font-weight: 700; color: #6d4a56; cursor: pointer; }
-.rx-pop button:hover { background: #ffe9f0; }
+.rx-pop { position: fixed; left: 12px; bottom: calc(var(--rx-pw-b) + 62px + env(safe-area-inset-bottom, 0px)); z-index: 2147483056; display: grid; gap: 8px; min-width: 208px; padding: 12px; }
+.rx-pop button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .88); font-family: inherit; font-size: 17px; font-weight: 700; color: #5d424b; cursor: pointer; }
+.rx-pop button:hover { background: #fff; }
 .rx-pop svg { width: 30px; height: 30px; flex: none; }
 /* 🌙 불 끈 방 (js/roomdark.js) : 어둠 한 겹(곱하기) + 빛 한 겹(스크린) · 소품 · 봉투 위 · 불빛 번짐(9500) · 안내 글씨 아래 */
 .rd-cv { position: absolute; z-index: 9400; pointer-events: none; opacity: 0; transition: opacity .65s; }

@@ -37,14 +37,6 @@
 .skin-float .modal-title.mt-bar { cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; margin-top: -8px; padding-top: 8px; }
 .modal-title.mt-bar .mt-text { box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }   /* ‹ · ✕ 사이 넓이는 js/settings.js mtFit 이 맞춰요 */
 
-/* ---------- 구역 제목 : 마스킹테이프 ---------- */
-.modal-content .dk-sec { display: table; align-self: flex-start; width: fit-content; max-width: calc(100% + 6px); margin: 16px 0 10px -6px; padding: 4px 14px; font-size: 12.5px; font-weight: 800; text-align: left; line-height: 1.35;
-    background: rgba(255, 232, 160, .92); color: #93652a; transform: rotate(-1.5deg);
-    clip-path: polygon(3% 0, 97% 0, 100% 20%, 97% 40%, 100% 60%, 97% 80%, 100% 100%, 3% 100%, 0 80%, 3% 60%, 0 40%, 3% 20%, 0 0); }
-.modal-content .dk-sec.pk { background: color-mix(in srgb, var(--dk-accent) 30%, #fff); color: var(--dk-ribbon-ink); }
-.modal-content .dk-sec.mt { background: rgba(190, 230, 212, .95); color: #2f7356; }
-.modal-content .form-group > label.dk-sec { margin-left: -6px; }
-
 /* ---------- 메뉴 칸 : 다이컷 스티커 + 점선 라벨 ---------- */
 .modal .service-grid { gap: 16px 4px; }
 .modal .service-btn { background: none; border: 0; box-shadow: none; padding: 2px 2px 0; gap: 6px; color: var(--dk-ink); min-width: 0; }
@@ -138,8 +130,6 @@
 @media (prefers-reduced-motion: reduce) { .alert-card.is-warn, .dk-siren svg, .dk-siren .dk-sr-core { animation: none; } }
 .alert-card .btn { border: 1.5px dashed var(--dk-line) !important; background: #fff; color: var(--dk-ink); border-radius: 12px; font-weight: 700; }
 
-/* 💌 전송 중 */
-.sending-card { background: var(--win-fill, #fffdf8); background-image: radial-gradient(var(--dk-dot) 1.1px, transparent 1.3px); background-size: 15px 15px; border: 0; border-radius: 16px; box-shadow: 0 14px 34px rgba(160, 90, 110, .26); }
 
 /* ---------- ✂️ 만들기 화면들 (스티커 · 글씨스티커 · 마스킹테이프 js/stickermaker.js · js/tapemaker.js · 포토부스 js/photobooth.js)
    📃 속지 만들기 창과 같은 모양 : 스킨 바탕 위 모눈 종이 카드 + 제목 리본 + 줄무늬 큰 버튼 + 점선 작은 버튼 ---------- */
@@ -196,7 +186,7 @@
     background-position: 0 -4px; overflow-y: auto; overscroll-behavior: contain; }
 .smk-room .tpm-top { top: -8px; }
 
-#feedbackModal:not(.mt-from-set) .mt-back, #lockModal:not(.mt-from-set) .mt-back, #installModal:not(.mt-from-set) .mt-back { visibility: hidden; }   /* ‹ 설정 = 설정 메뉴에서 열었을 때만 (js/settings.js MT_FROM · 도련 11-20) */
+#feedbackModal:not(.mt-from-set) .mt-back, #lockModal:not(.mt-from-set) .mt-back, #installModal:not(.mt-from-set) .mt-back { display: none; }   /* ‹ 설정 = 설정 메뉴에서 열었을 때만 (js/settings.js MT_FROM · 도련 11-20) */
 /* 🔢 버리기 번호 확인 (js/bin.js binAsk · 도련 11-29) : 손가락으로 누르는 숫자판 */
 .bin-ck { margin: 12px auto 0; max-width: 270px; text-align: center; }
 .bin-ck p { margin: 0 0 4px; font-size: 12px; color: #8a7a80; }

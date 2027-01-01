@@ -72,7 +72,7 @@ html.is-phone .wc-list { padding-left: 24px; font-size: 14px; }
 /* ✨ 하트가 생겼어요 (도련 12-11 · js/heart.js heartGain) : 화면 가운데 큰 하트 + '+n' + 가진 하트 세기 → 작은 하트들이 지갑으로 */
 .hg-dim { position: fixed; inset: 0; z-index: 2147483200; display: flex; align-items: center; justify-content: center; background: rgba(255, 235, 243, .55); backdrop-filter: blur(2px); cursor: pointer; animation: htIn .25s; }
 .hg-dim.hg-out { animation: htOut .35s forwards; }
-.hg-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 260px; padding: 26px 34px 22px; border-radius: 28px; background: #fff; border: 3px solid #ffc3d6;
+.hg-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 260px; padding: 24px 34px 22px;
     box-shadow: 0 6px 0 #ffd0de, 0 18px 40px rgba(200, 80, 130, .3); animation: hgPop .55s cubic-bezier(.3, 1.6, .5, 1); }
 .hg-rays { position: absolute; left: 50%; top: 58px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none; z-index: 0;
     background: repeating-conic-gradient(rgba(255, 170, 200, .35) 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: hgSpin 6s linear infinite; }
