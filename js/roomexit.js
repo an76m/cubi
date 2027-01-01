@@ -135,7 +135,7 @@
     window.roomExit = roomExit;
 
     /* ⏻ 전원 버튼 (도련 12-04 · 예전 오른쪽 위 '외출 ▾ → 잠들기') : 왼쪽 아래 · 앱 어디서나 늘 보여요 (책상 · 다이어리 · 장소 · 창 위에도 · 📱 = 하단 메뉴 위)
-       톡 = 작은 창 [💡 방 불 끄기 / 켜기] [⏻ 전원 끄기] (도련 01-01 · js/roomdark.js) · 책상이 안 보이면 (📱 · 다이어리를 펼쳤을 때) 바로 전원 끄기 · 잠드는 동안은 숨어요 */
+       톡 = 작은 창 [💡 방 불 끄기 / 켜기] [⏻ 전원 끄기] (도련 01-01 · js/roomdark.js) · 방도 다이어리도 안 보이면 (📱 · 장소 · 창) 바로 전원 끄기 · 잠드는 동안은 숨어요 */
     const RX_LAMP = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v6" stroke="#7b5a63" stroke-width="2.4" stroke-linecap="round"/><path d="M6 19a10 11 0 0 1 20 0z" fill="#ffd9e4" stroke="#7b5a63" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20a4 4.500 0 0 0 8 0z" fill="#ffe28a" stroke="#7b5a63" stroke-width="2"/></svg>';
     const RX_OFF = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.500 9.500a9 9 0 1 0 11 0M16 4v11" fill="none" stroke="#e0567f" stroke-width="3" stroke-linecap="round"/></svg>';
     function rxPop() {

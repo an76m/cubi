@@ -1,10 +1,10 @@
 /* 말랑달콤 다이어리 - js/roomdark.js
    🌙 방 불 끄기 + 빛 반사 (도련 01-01 시안 185 ~ 189) : 켠 스탠드 · 캔들 · 전구줄만 방을 비춰요
-   쓰는 부품 : desk · deskitem · app · deskdef · desklights
+   쓰는 부품 : desk · deskitem · app · bookdark · deskdef · desklights
    - 책상 그림은 그대로 두고 그 위에 두 겹 = 어둠(곱하기) + 반짝임(스크린) → 시계 · 불꽃 · 서랍도 그대로 움직여요
    - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
-   - 저장하지 않아요 (앱을 새로 켜면 늘 불 켜진 방) · 다이어리를 펼치면 밝게 (css html.dk-bgon) */
+   - 저장하지 않아요 (앱을 새로 켜면 늘 불 켜진 방) · 다이어리모드 = js/bookdark.js */
 (function () {
     const FPS = 10, LW = 1280, U = .66, PAD = 4, NL = 16, ZM = 600, BACK = DESK_EDGE.back, FRONT = 1034;
     /* 재질 = [반짝임 0 ~ 1, 모서리 둥근 폭(px), 그림 속 굴곡] */
@@ -57,7 +57,7 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
         cv.addEventListener('webglcontextlost', () => { if (G === X) { drop(); need = true; } });   // 그래픽 장치가 끊기면 다음 확인 때 새로
         return X;
     }
-    function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G = null; SPR.clear(); act = []; sig = ''; }
+    function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G = null; SPR.clear(); act = []; LIST = []; sig = ''; }
     const mkTex = (w, h, d) => { const g = G.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, d || null); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); return t; };
     function fbo(w, h, k) { const g = G.g, f = g.createFramebuffer(), t = []; for (let i = 0; i < k; i++) t.push(mkTex(w, h)); g.bindFramebuffer(g.FRAMEBUFFER, f); t.forEach((x, i) => g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, x, 0)); g.drawBuffers(t.map((x, i) => g.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
     function size(w, h) {                                                     // 화면 크기에 맞춘 그림판 (크기가 바뀔 때만)
@@ -212,7 +212,7 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
     /* 1초에 10번 살펴보기 : 바뀐 게 있을 때만 계산 */
     function tick() {
         timer = 0; if (!on) return; timer = setTimeout(tick, 1000 / FPS);
-        if (!seen()) return;
+        if (!seen() && LIST.length) return;                                    // 다이어리모드에서 불을 꺼도 책상은 미리 한 번 계산해 둬요
         if (!G) { G = init(); if (!G) { on = false; H.classList.remove('rd-on'); showMsg('이 기기에서는 방 불을 끌 수 없어요.'); return; } }
         const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
         if (s !== sig || need) { need = false; sig = s; if (calc(L, r)) need = true; RD.n++; show(); } else if (flames) show();
@@ -225,11 +225,23 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
         if (fresh && G && seen()) { clearTimeout(timer); tick(); } if (!raf) raf = requestAnimationFrame(frame);
     };
     window.rdOn = () => on;
-    window.rdCan = seen;                                                      // 책상이 보일 때만 끄고 켜요
+    /* 방이나 펼친 다이어리가 보일 때만 끄고 켜요 (장소 · 창이 덮고 있으면 아니에요) */
+    window.rdCan = () => { if (!H.classList.contains('desk-on') || !stage()) return false; const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !e || e === H || e === document.body || !!e.closest('#deskBg, #diaryWrapper'); };
+    /* 📔 다이어리모드로 들어오는 빛 (js/bookdark.js) : 켠 것마다 { x 책상 자리, z 앞뒤, dx 갓이 보는 쪽, c 색, fire 캔들, shade 천 갓, far 가구 · 선반 위 } · 전구줄은 네 묶음 */
+    window.rdLamps = () => {
+        if (!stage()) return []; const sf = deskSurfs(null), L = [];
+        stage().querySelectorAll('.desk-item.lit').forEach(el => {
+            const it = dkDef(el), fl = el.classList.contains('dk-fl'), x = num(el, 'left'), w = num(el, 'width'), c = tint(el.style.getPropertyValue('--lt').trim(), 1, [1, 1, 1]), z = Math.round(depth(el, sf, 0)), far = num(el, 'top') + num(el, 'height') < BACK;
+            if (it.fire) { const q = (it.flame[0] + it.flame[2]) / 200; L.push({ x: x + (fl ? 1 - q : q) * w, z, c, fire: 1, far }); return; }
+            const m = mouthOf(it, fl); if (m) L.push({ x: x + m.x / 100 * w, z, c, dx: m.dx, shade: m.shade, far });
+        });
+        const B = window.dlBulbs ? dlBulbs() : [], k = Math.ceil(B.length / 4); for (let i = 0; i < B.length; i += k) { const q = B.slice(i, i + k); L.push({ x: Math.round(q.reduce((a, b) => a + b.x, 0) / q.length / 4) * 4, z: 0, c: tint(q[0].c, 1, [1, 1, 1]), rope: 1, n: q.length }); }
+        return L;
+    };
     window.rdSet = v => {
-        if (v === on) return; on = v; sig = '';
+        if (v === on) return; on = v; sig = ''; if (window.bookDark) bookDark(v);
         if (v) { tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
-        clearTimeout(timer); H.classList.remove('rd-on'); setTimeout(() => { if (!on) drop(); }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
+        clearTimeout(timer); H.classList.remove('rd-on'); setTimeout(() => { if (!on) { drop(); LIST = []; } }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
     };
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomdark'] = true;
