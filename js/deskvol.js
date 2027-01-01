@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskvol.js
    📔 책상 위 다이어리 권 (자리 · 모습 · 그림 · 권 모습 창 · 이름표 · 🧺 책 바구니 확대)
-   쓰는 부품 : deskbag · dytypes · desk · deskmove · deskgd · deskitem · pref
+   쓰는 부품 : desk · deskbag · deskgd · deskmove · abbook · abfloat · deskfly
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 📔 책상 위 다이어리 : 톡 = 그 자리에서 떠올라 화면 가운데로 · 책상 빈 곳 톡 = 접혀서 제자리로 (js/drive.js) · 그림 = .dk-vol 틀 하나 (아래 dkVolsPaint) */
@@ -127,8 +127,7 @@
             const ck = b.t === 'pg' && window.ckOf ? ckOf(b.id) : null;   // 🧥 씌운 커버 (js/dycase.js)
             if (ck) { el.classList.add('ck'); [['--dyv-img', ck.css], ['--dy-c', ck.c], ['--primary-accent', ck.o], ['--ck-st', ck.st], ['--ck-sw', ck.sw.toFixed(2)], ['--ck-sr', ck.sr.toFixed(4)]].forEach(([k, q]) => el.style.setProperty(k, q)); }   // 📒 🤍 스티커바인더 · 이형지북 = abDeskList face   // 📁 그 상품의 표지.svg (도련 11-18)
             dkvSoft(el);                                                           // 📕 작은 책 = 결을 연하게
-            const Lk = window.dyBookLook ? dyBookLook(b.pid) : null;   // 📐 책 모양 값 = 표지 상품 '책모양' (js/dytypes.js · 도련 12-10)
-            if (Lk) { const px = (k, v) => { if (isFinite(+v) && v !== '' && v != null) el.style.setProperty(k, +v + 'px'); }; px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); if (Array.isArray(Lk.모서리)) { px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); } if (/^#[0-9a-f]{6}$/i.test(Lk.이름판바탕 || '')) el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
+            { const Lk = MK.bookLook(b.t === 'pg' && b.k === '노트'), px = (k, v) => el.style.setProperty(k, v + 'px');   /* 📐 책 모양 (js/maker.js) */ px('--dyv-lw', Lk.선굵기); px('--dyv-sp', Lk.책등너비); px('--dyv-pt', Lk.종이두께); px('--dyv-nf', Lk.이름판글씨); px('--dyv-r1', Lk.모서리[0]); px('--dyv-r2', Lk.모서리[1]); el.style.setProperty('--dyv-nb', Lk.이름판바탕); }
             const lb = b.t === 'pg' ? (b.k === '노트' ? '📓' : '🗂️') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.g || '').slice(0, 6))) : (b.t === 'bd' ? '📒' : '🤍') + (v.p === 'side' ? '' : ' ' + htmlEsc(String(b.lb || DKH_NAMES[b.k] || '').slice(0, 6)));   // 📒 🤍 = 아이콘 + 종류(이름표)
             const ft = ck && v.p !== 'side' ? '<i class="dv-st"></i>' : `<b>${lb}</b>`;   // 커버 = 끈 · 그 밖 = 이름판
             el.innerHTML = (v.p === 'lay' ? '<i class="dv-pg"></i>' : '') + `<i class="dv-cv">${ft}${v.p !== 'side' && window.ckClear && ckClear(b.id) ? '<i class="dv-vn"></i>' : ''}</i>`; { const q = el.querySelector('.dv-vn'); if (q) q.style.background = ckClear(b.id).ov; }   // 🧥 씌운 투명커버

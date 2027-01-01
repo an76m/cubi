@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/abfloat.js
    📖 스티커첩 펼치기 : 바인더 · 이형지북 · 책상 위에 띄운 책
-   쓰는 부품 : abbook · basket · abspace · absave · ownalb · ownlist · bkopen */
+   쓰는 부품 : abbook · abspace · basket · absave · ownalb · ownlist · bkopen */
 
     /* 📒 스티커첩 탭 : 바인더 표지 · 이형지 */
     function abAlbum() {
@@ -36,10 +36,9 @@
        왼쪽 · 오른쪽 페이지 = 스티커 정리와 같은 스위치 (책 막대 ◧ ◨ · malang_ab_side) · 📱 폰 = 한 쪽씩
        📒 종이 톡 = 꺼내 쓰기 · 🤍 스티커 톡 = 다이어리에 붙이러 · 끌기 = 자리 옮기기 · 라벨 = 스티커 정리에서 · 뒤 화면은 그대로 쓸 수 있어요 (창이 막지 않아요) */
     const ABF_POS = 'malang_ab_flt';
-    /* 🎨 속 페이지 모양 = 그 상품 속성 '속지모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 📒 스티커바인더 { 종이, 포켓, 포켓선, 입구, 글씨, 반짝이 } · 🤍 이형지북 { 종이, 줄1, 줄2 } → css 변수 */
+    /* 🎨 속 페이지 색 (js/maker.js MK.IN_LOOK) → css 변수 · 📒 스티커바인더 포켓 · 🤍 이형지북 이형지 */
     const AB_IN = { bd: [['종이', '--pk-paper'], ['포켓', '--pk-bg'], ['포켓선', '--pk-ln'], ['입구', '--pk-top'], ['글씨', '--pk-tx'], ['반짝이', '--pk-gl']], rl: [['종이', '--rl-paper'], ['줄1', '--rl-a'], ['줄2', '--rl-b']] };
-    const abColOk = v => /^(#[0-9a-f]{3,8}|rgba?\([0-9., ]+\))$/i.test(String(v || '').trim());
-    function abInVars(t, x) { const L = (((t === 'bd' ? abBdP(x) : abRlP(x)) || {}).P || {}).속지모양 || {}; return (AB_IN[t] || []).filter(([k]) => abColOk(L[k])).map(([k, v]) => `${v}:${String(L[k]).trim()}`).join(';'); }
+    const abInVars = t => (AB_IN[t] || []).map(([k, v]) => `${v}:${MK.IN_LOOK[t][k]}`).join(';');
     /* 📚 책 엔진에 이 책의 다른 점만 알려 줘요 (js/book.js) */
     function abFltSpec(t, x, U) {                                             // U = 📒 🤍 책상에 띄운 책 { byId } (없으면 = 서랍에서 연 책 · 지금 서랍 B)
         const pages = t === 'bd' ? Math.ceil(x.n / abPer(x)) : x.n, byId = U ? U.byId : null;
@@ -47,9 +46,9 @@
         return {
             id: x.id, cls: 'bk-' + t, pages, posKey: U ? ABF_POS + ':' + x.id : ABF_POS, mm: abMmOf(t, x),   // 📏 한 쪽 = 그 상품 규격 mm · 책상에 띄운 책 = 권마다 자리 (여러 권 · 도련 11-22)
             colors: t === 'bd' ? abCol(x) : abRlCol(x), face: abFace(t, x), vars: t === 'rl' && /^#[0-9a-f]{6}$/i.test(((abRlP(x) || {}).P || {}).스프링 || '') ? { '--spr': abRlP(x).P.스프링 } : {},   // 🌀 트윈링 색 = 상품 '스프링'
-            page: p => t === 'bd' ? `<div class="abx-pg" style="${abInVars(t, x)}">${abPocketsAt(x, p, byId)}<b class="abx-no">${p + 1}</b></div>`
-                : `<div class="ab-rel abx-wax abf-rl" style="${abInVars(t, x)}" data-pg="${p}">${abRelItems(x, p, byId)}${x.it.some(o => (o.pg || 0) === p) ? '' : `<span class="ab-relhint">${x.it.length ? '이 페이지는 비어 있어요' : '비어 있어요<br>📒 스티커 정리에서 떼어 붙여요'}</span>`}</div>`,
-            blank: () => t === 'bd' ? `<div class="abx-pg end" style="${abInVars(t, x)}"></div>` : `<div class="ab-rel abx-wax abf-rl end" style="${abInVars(t, x)}"></div>`,
+            page: p => t === 'bd' ? `<div class="abx-pg" style="${abInVars(t)}">${abPocketsAt(x, p, byId)}<b class="abx-no">${p + 1}</b></div>`
+                : `<div class="ab-rel abx-wax abf-rl" style="${abInVars(t)}" data-pg="${p}">${abRelItems(x, p, byId)}${x.it.some(o => (o.pg || 0) === p) ? '' : `<span class="ab-relhint">${x.it.length ? '이 페이지는 비어 있어요' : '비어 있어요<br>📒 스티커 정리에서 떼어 붙여요'}</span>`}</div>`,
+            blank: () => t === 'bd' ? `<div class="abx-pg end" style="${abInVars(t)}"></div>` : `<div class="ab-rel abx-wax abf-rl end" style="${abInVars(t)}"></div>`,
             cover: () => `<div class="bk-cover ${t}">${(x.lb || '').trim() ? `<span class="bk-cvlb">${t === 'bd' ? '📒' : '🤍'} ${bkEsc(nm)}</span>` : ''}<small class="ck-tag">${(x.lb || '').trim() ? '' : bkEsc(String((t === 'bd' ? abBdP(x) : abRlP(x)).P.이름 || nm)) + ' · '}${(s => s ? bkEsc(s) + ' · ' : '')(String(((t === 'bd' ? abBdP(x) : abRlP(x)) || { P: {} }).P.규격 || ''))}${pages}페이지</small>${U ? '<span class="bk-hint">◀ 밀어서 열기</span>' : ''}</div>`,   // 🪑 책상에 띄운 책 = 다이어리 겉표지처럼 '밀어서 열기'
             spine: two => t === 'bd' ? ABS_RING.repeat(3) + '<span></span>' + ABS_RING.repeat(3) : '<i></i>'.repeat(14), cvSpine: t === 'bd' ? '' : 'spring',   // 🗂️ 바인더 = 겉에서 링이 안 보여요 (도련 12-31)
             title: () => `${t === 'bd' ? '📒' : '🤍'} ${bkEsc(nm)}`,

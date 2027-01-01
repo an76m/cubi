@@ -50,6 +50,9 @@
     /* ---------- 색 ---------- */
     const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, '0')).join('');
     MK.mix = mix; MK.defs = defsOf; MK.NS = NS;   // 🧁 상품공방 mkTool (마테 · 책상판 · 보기 그림) 도 같이 써요 (도련 12-05)
+    /* 📐 책상 위 책 모양 (책상 px) · 🎨 스티커바인더 (bd) · 이형지북 (rl) 속 페이지 색 = 모든 상품이 같아서 여기 하나 (도련 2027-01-01 '필요한것만 남겨달라는거야' · 예전 = 상품마다 속성 책모양 · 속지모양) */
+    MK.bookLook = note => ({ 선굵기: 2, 책등너비: note ? 7 : 14, 모서리: note ? [4, 9] : [3, 10], 종이두께: 12, 이름판바탕: '#fffdfb', 이름판글씨: 13 });
+    MK.IN_LOOK = { bd: { 종이: '#fffefb', 포켓: '#eaf4fb', 포켓선: '#9cbfd8', 입구: '#d4e7f5', 글씨: '#7d9db6', 반짝이: 'rgba(255,255,255,.75)' }, rl: { 종이: '#fdfcff', 줄1: '#f2eef9', 줄2: '#f7f4fb' } };
     /* 📔 다이어리 색 = 두 색 [겉, 진한 선] 하나뿐 (상품 속성 '색' · 도련 2027-01-01 '정리해줘') : 둘레 · 종이 색은 여기서 저절로 · dyPair = 한 색 → 두 색 */
     const bright = c => { const v = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), m = Math.max(...v, 1); return '#' + v.map(x => Math.round(x / m * 255).toString(16).padStart(2, '0')).join(''); };   // 종이가 칙칙하지 않게 가장 밝은 빛으로
     MK.dyPair = c => { c = hex(c) ? c.toLowerCase() : '#ff9dbb'; return [c, mix(c, '#000000', .18)]; };

@@ -1,5 +1,5 @@
 /* 말랑달콤 다이어리 - js/dytypes.js
-   📐 다이어리 종류와 지금 권 : 어떤 다이어리가 있는지(상품 표 DY_TYPES 커버 · 노트 / DY_REFILLS 내지 / DY_FILES 표지 그림 / DY_LOOK 책상 위 책 모양) · 지금 어느 권인지(dyNow) · 종이가 몇 mm 인지
+   📐 다이어리 종류와 지금 권 : 어떤 다이어리가 있는지(상품 표 DY_TYPES 커버 · 노트 / DY_REFILLS 내지 / DY_FILES 표지 그림) · 지금 어느 권인지(dyNow) · 종이가 몇 mm 인지
    쓰는 부품 : prod · app · dymaker · dyview · maker · pref
    ⚠ 브랜드 이름은 절대 쓰지 않아요 · 새 디자인 = 상품 하나 (코드는 그대로) */
 
@@ -26,15 +26,6 @@
             ['바인더커버', '노트'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const u = x.u || {}, wh = (x.wh && x.wh.표지) || []; const k = +wh[0] > 100 ? 100 / wh[0] : 1; if (u.표지) DY_FILES[x.id] = { face: u.표지, fw: (+wh[0] || 0) * k, fh: Math.round((+wh[1] || 0) * k * 1e3) / 1e3 }; }));   // 🧵 webp 표지 (셰이더 재질 · px) = 가로 100 으로
         }
         dyFilesBuild();
-        /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
-           색 = 상품 속성 '색' · 앱 = js/deskvol.js dkvMake 가 그 값으로 접어 그려요 · 상품 아닌 직접 만든 표지 = css 기본 */
-        const DY_LOOK = {};
-        function dyLookBuild() {
-            Object.keys(DY_LOOK).forEach(k => delete DY_LOOK[k]);
-            ['바인더커버', '노트', '스티커바인더', '이형지북'].forEach(K => (window.prodList ? prodList(K) : []).forEach(x => { const L = x.P && x.P.책모양; if (L && typeof L === 'object') DY_LOOK[x.id] = L; }));
-        }
-        dyLookBuild();
-        window.dyBookLook = id => DY_LOOK[id] || null;
         window.dyFaceCss = (id, u) => { const f = DY_FILES[id]; if (!(f && f.face && f.fw > 0 && f.fh > 0)) return 'none'; return u === 'px' && f.fw >= 100 ? `url("${f.face}") center / 100% 100% no-repeat` : `url("${f.face}") 0 0 / ${f.fw}${u || 'cqw'} ${f.fh}${u || 'cqw'} repeat`; };   // 📐 표지 = 규격 크기 한 장 (도련 11-28 · 그림 1 = 종이 폭 1% · 가로 100 = 한 장) : 다이어리 겉 · 펼친 둘레 (cqw) = 그대로 · 책상 위 권 · 견본 (px) = 그 칸에 한 장 · 작은 한 칸 = 이어 깔기
         /* 📄 바인더 내지 = 서버 상품 (쪽수 · 내지 구간)
            규격 = 같은 크기 표지에만 끼워요 · 🧩 받으면 바인더내지 재료 (js/dyshop.js dyShopList · js/dymaker.js) */
@@ -50,7 +41,7 @@
         }
         dyRefillsBuild();
         window.dyStrapOf = pid => { const d = DY_TYPES.find(x => x.id === pid); return !!(d && d.strap); };   // 🔘 그 표지 상품이 스트랩인지 (js/binderroom.js)
-        if (window.prodHook) prodHook(() => { dyTypesBuild(); dyFilesBuild(); dyLookBuild(); dyRefillsBuild(); });                          // 📦 내 실물 (js/mine.js)
+        if (window.prodHook) prodHook(() => { dyTypesBuild(); dyFilesBuild(); dyRefillsBuild(); });                          // 📦 내 실물 (js/mine.js)
         const DY_DEF = 'basic';                                                // '다이어리가 없어요' (가진 권이 하나도 없을 때)
         const DY_NONE = { id: DY_DEF, k: '다이어리', g: '다이어리', n: 'A6', mm: '105×148', b: 'thin', r: 1.409524, c: '#ffb6c1' };   // 그때의 빈 모양
         const DY_TAB = ['다이어리', '노트', '바인더'];                         // 고르기 창 위 카테고리 = k (도련 · 10-18 : 실물 모양으로 · 저장 폴더는 나누지 않아요 · 다이어리.json kind)
