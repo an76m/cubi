@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desk.js
    🪑 책상 그리기 : 소품 놓기 · 앞뒤 · 시계 · 화면 크기에 맞추기
-   쓰는 부품 : deskitem · deskown · deskmenu · desktouch · deskskin · deskedit · deskvol */
+   쓰는 부품 : deskitem · deskmenu · deskown · desktouch · deskedit · deskskin · deskvol */
 
         /* ⚙️ 설정 📖 다이어리 바탕 칸 그리기 (js/show.js 가 설정을 다시 읽을 때도 → 다른 기기에서 바뀐 소품도 여기서 다시) · 🪑 책상 / ▤ 하단 메뉴 고르기는 영구 삭제 (도련 11-12) */
         function deskModeRender() {
@@ -9,20 +9,22 @@
             if (document.getElementById('deskStage')) deskFnPaint();
         }
         function deskSyncItems() {                                                 // 드라이브 설정을 읽은 뒤 · 다른 기기에서 바뀌었으면 다시 그려요
-            if (DK.drag || DK.edit || DK.filing || !document.getElementById('deskStage')) return;
+            if (shopTryOn() || DK.drag || DK.edit || DK.filing || !document.getElementById('deskStage')) return;
             const prev = DK.seen; dkLoad();
             if (DK.seen !== prev) { deskItemsRender(); deskBoxRender(); }
             deskBagsPaint();                                                       // 🛍️ 봉투 · 처음 봉투 안내도 드라이브 것으로
             giftEnsure().then(() => { if (window.schedKick) schedKick(); dkFilesFill(); if (window.gdFilesFill) gdFilesFill(); if (window.mineSoon) mineSoon(); });   // 📦 선물도 실물로
         }
 
+        /* 책상 한 벌의 안쪽 (내 책상 · 🏪 적용해보기 빈 책상이 같은 틀 · js/desktry.js) */
+        const deskStageIn = () => `<img class="desk-room" src="img/desk-wide.webp?v=c5a23de2b1" alt="" draggable="false">
+                <div class="dk-diary" id="deskDiary" aria-hidden="true"></div>   <!-- 📔 기준점만 (권 그림 = .dk-vol · dkVolsPaint) -->
+                <i class="desk-guide h"></i><i class="desk-guide v"></i>
+                <div class="desk-tip" id="deskTip"></div>`;
         function deskBuild() {
             const bg = document.getElementById('deskBg'); if (!bg || bg.querySelector('#deskStage')) return;
             dkLoad();
-            bg.innerHTML = `<div id="deskStage" class="desk-stage"><img class="desk-room" src="img/desk-wide.webp?v=c5a23de2b1" alt="" draggable="false">
-                <div class="dk-diary" id="deskDiary" aria-hidden="true"></div>   <!-- 📔 기준점만 (권 그림 = .dk-vol · dkVolsPaint) -->
-                <i class="desk-guide h"></i><i class="desk-guide v"></i>
-                <div class="desk-tip" id="deskTip"></div></div>
+            bg.innerHTML = `<div id="deskStage" class="desk-stage">${deskStageIn()}</div>
                 <div class="desk-top-r">${dkMenuHtml('deskTopMenu', '')}${dkMenuHtml('deskMoveMenu', TXT.out, 'deskShopGo')}</div>`;   // 🔽 ▾ 메뉴 둘 = 틀 하나 (dkMenuHtml · 🛠 책상 꾸미기 ▾ · 🚪 이동 ▾)
             const tr = bg.querySelector('.desk-top-r'); if (tr) { document.body.appendChild(tr); Object.keys(DKM).forEach(dkMenuPaint); }
             dkModeXBuild();                                                       // ✕ 다이어리모드 · 스티커정리 · 바인더조립 = 오른쪽 위 ✕ (도련 11-15)   // 🪑 다이어리를 펼쳐도 보이게 (책상 그림 밖 · 맨 위 · 도련 10-31)   /* 🚪 오른쪽 위 이동 → 갈 곳 고르는 창 (index.html #moveModal · 도련 10-31 · 책상만 볼 때) */
@@ -163,13 +165,13 @@
         function deskTick() {
             if (UI.menu()) return;
             const n = new Date(), h = n.getHours(), m = n.getMinutes(), sec = n.getSeconds();
-            document.querySelectorAll('#deskStage .dk-hands, .ds-try-st .dk-hands').forEach(sp => {
+            document.querySelectorAll('#deskStage .dk-hands').forEach(sp => {
                 if (sp.dataset.art !== sp.dataset.src) { if (!sp.dataset.ld) { sp.dataset.ld = 1; artInto(sp, sp.dataset.src).then(() => { delete sp.dataset.ld; }); } return; }   // 🎨 바늘 그림을 받은 뒤
                 const set = (c, a) => sp.querySelectorAll('.' + c).forEach(e => e.setAttribute('transform', `rotate(${a})`));
                 set('hr', (h % 12) * 30 + m * .5); set('mn', m * 6 + sec * .1); set('sc', sec * 6);
             });
-            document.querySelectorAll('#deskStage .dk-pad > b, .ds-try-st .dk-pad > b').forEach(b => { b.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); });   // 💻 컴퓨터 시계
-            document.querySelectorAll('#deskStage .dk-lcd b, .ds-try-st .dk-lcd b').forEach(b => { b.innerHTML = `${h % 12 || 12}<i${sec % 2 ? ' class="off"' : ''}>:</i>${String(m).padStart(2, '0')}<small>${h < 12 ? 'AM' : 'PM'}</small>`; });   // 12시간 (21시 → 9 PM · 도련 10-26)
+            document.querySelectorAll('#deskStage .dk-pad > b').forEach(b => { b.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); });   // 💻 컴퓨터 시계
+            document.querySelectorAll('#deskStage .dk-lcd b').forEach(b => { b.innerHTML = `${h % 12 || 12}<i${sec % 2 ? ' class="off"' : ''}>:</i>${String(m).padStart(2, '0')}<small>${h < 12 ? 'AM' : 'PM'}</small>`; });   // 12시간 (21시 → 9 PM · 도련 10-26)
         }
         setInterval(deskTick, 1000);
 

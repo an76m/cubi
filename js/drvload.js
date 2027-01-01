@@ -111,6 +111,7 @@
         /* 하루치를 메모리로 읽어 오기 (이미 읽었으면 바로 끝, 읽는 중이면 그 요청을 같이 기다림) */
         const ensureDayLoaded = date => ensureKeyLoaded(getDateKey(date));
         function ensureKeyLoaded(key) {
+            if (key.includes('_dktry')) drive.loadedDays.add(key);                // 🏪 적용해보기 다이어리 (js/desktry.js) = 드라이브에 없어요 (찾지 않아요)
             if (drive.guest || drive.loadedDays.has(key)) return Promise.resolve(true);
             if (drive.dayLoads.has(key)) return drive.dayLoads.get(key);
             const gen = drive.gen;

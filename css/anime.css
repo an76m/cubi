@@ -698,7 +698,7 @@ html:not(.desk-on) .desk-top-r, html.desk-edit .desk-top-r, body:has(.shop-scene
 .dk-mode-x { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 1002; display: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(160,90,110,.22); color: #c2457a; font: inherit; font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; }   /* ✕ + 흰 동그라미 (도련 12-02 : 무늬 바탕 위에서 잘 안 보여요 · 11-15 글자만 → 다시 동그라미) */
 .dk-mode-x:hover { color: #e0628f; }
 .dk-mode-x:active { translate: 1px 1px; }
-/* 🏪 샵 사용해보기 · 적용해보기 닫기 = 같은 ✕ 글자만 (도련 11-15 · js/gdtry.js .gdt-x · js/deskskin.js .ds-try-x · js/desk.js .dk-try-x · 자리는 각 줄) */
+/* 🏪 샵 사용해보기 · 적용해보기 닫기 = 같은 ✕ 글자만 (도련 11-15 · js/gdtry.js .gdt-x · js/desktry.js .dk-try-x · 자리는 각 줄) */
 .try-x { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #c2457a; font: inherit; font-size: 26px; font-weight: 900; line-height: 1; cursor: pointer; }
 .try-x:hover { color: #e0628f; }
 .try-x:active { translate: 1px 1px; }
@@ -873,32 +873,24 @@ html.an.is-phone :is(.inner-page, .dy-frame) .dy-cov::before, html.an.is-phone :
 /* 🧱 🪵 샵 벽지 · 책상판 견본 = 카드 그림 칸을 꽉 채워요 (도련 11-11 · 무늬가 잘 보이게) */
 .sh-grid .sh-look > .sh-tool.sh-ds { width: 100%; height: 100%; min-height: 0; padding: 0; }
 .sh-grid .sh-look > .sh-tool.sh-ds .ds-sw { width: 100%; height: 100%; border: 0; border-radius: 10px; box-shadow: none; }
-/* 🏪 적용해보기 (도련 11-11 · js/deskskin.js dsTry) : 화면 가득 빈 방 · 소품 없이 그 벽지 · 책상판만 */
-.ds-try { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #fdecf2; }
-.ds-try[hidden] { display: none; }
-.ds-try-st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
-.ds-try-st > .desk-skin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ds-try-x { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 2; }
-/* 🏪 책상소품 적용해보기 = 가상 빈 방 (도련 11-12 · 11-27 · js/desktry.js deskTrial · js/deskskin.js dsRoom) : 방이 책상을 덮어요 · 샵 창 · 책상 위 떠 있는 것은 잠깐 숨고 · 위에 쓰는 법 · 오른쪽 위 ✕ (방)
-   방 z 930 = 책상 위 · 기계 창 (📱 태블릿 940 · 🏷️ 📷 🖨️ 1600) · 기능 창 (.modal 1000) 아래 */
-.ds-try.dk { z-index: 930; }
-html.dk-trial #shopScene, html.dk-trial #shelfKindModal, html.dk-trial #shelfCornerModal { visibility: hidden !important; }
-html.dk-trial #deskEditBar, html.dk-trial #deskEditTray, html.dk-trial .desk-top-r, html.dk-trial .dk-bag, html.dk-trial #dskLayer, html.dk-trial .dkw-fl, html.dk-trial #dkwBackPn, html.dk-trial .dke-hello, html.dk-trial .dkb-wait { display: none !important; }
-.dk-try { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; }
-.dk-try-tip { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: calc(100vw - 140px); padding: 8px 20px; border: 2px solid #f4a9c4; border-radius: 999px; font-size: 15px; font-weight: 700; color: #b1407a; white-space: nowrap; background: rgba(255, 255, 255, .95); box-shadow: 0 4px 0 rgba(232, 143, 176, .25); text-align: center; pointer-events: auto; }
-.dk-try-tip b { color: #c2457a; font-size: 15px; } .dk-try-tip span { font-size: 14px; color: #5a3d4a; } .dk-try-tip small { font-size: 11.5px; color: #9a7a88; }
-/* 🏪 적용해보기 기능 창 (도련 11-12) : 오른쪽에 떠서 소품을 보며 바로 써 봐요 (창 밖 = 책상 그대로) · 기계가 뜨면 적용해보기 띠는 잠깐 숨어요 (기계 ✕ 로 닫아요) */
+/* 🏪 적용해보기 (js/desktry.js) : 빈 책상이 내 책상 자리에 그대로 (모습 · 크기 · 창 = 책상과 같은 css) · 상점은 잠깐 숨어요 · 아래 안내 한 줄 · 오른쪽 위 ✕ */
+html.dk-trial #shopScene { visibility: hidden !important; }
+html.dk-trial .desk-top-r, html.dk-trial .dkw-fl, html.dk-trial #dkwBackPn, html.dk-trial .dke-shop { display: none !important; }
+.dk-try-x { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 930; }
+html.desk-show .dk-try, html.desk-show .dk-try-x, html.desk-edit .dk-try-x, body.cal-on .dk-try, body.cal-on .dk-try-x { display: none; }
+.dk-try { position: fixed; inset: 0; z-index: 930; pointer-events: none; }
+.dk-try-tip { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); translate: -50% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; width: max-content; max-width: calc(100vw - 190px); padding: 8px 18px; border: 2px solid #f4a9c4; border-radius: 22px; font-size: 15px; font-weight: 700; color: #b1407a; background: rgba(255, 255, 255, .95); box-shadow: 0 4px 0 rgba(232, 143, 176, .25); text-align: center; word-break: keep-all; pointer-events: auto; }
+.dk-try-tip > div { display: flex; gap: 6px; }
+.dk-try-tip button { padding: 5px 12px; border: 1.5px solid #f4a9c4; border-radius: 99px; background: #fff3f8; color: #b1407a; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+html.desk-edit .dk-try-tip { bottom: auto; top: max(14px, env(safe-area-inset-top, 0px)); } html.desk-edit .dk-try-tip > div { display: none; }
+html.is-phone .dk-try-tip { bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 64px); max-width: calc(100vw - 40px); font-size: 13px; }
+/* 꾸미기 창 = 소품 반대쪽에 떠서 보며 바로 써 봐요 */
 html.dk-trial #deskCsModal { justify-content: flex-end; padding-right: 3vw; background: none; pointer-events: none; }
 html.dk-trial #deskCsModal > .modal-content { pointer-events: auto; }
-body.lbm-on .dk-try, body.dcm-on .dk-try, body.spr-on .dk-try { display: none; }
-.dkt-try { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom, 0px)) + 52px); translate: -50% 0; z-index: 2147482001; display: flex; gap: 8px; max-width: calc(100vw - 32px); overflow-x: auto; padding: 8px 12px; background: #fffdf8; border: 2px solid #f4a9c4; border-radius: 18px; box-shadow: 0 6px 18px rgba(160, 90, 110, .2); touch-action: none; }
-.dkt-try button { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #fff center / cover no-repeat; box-shadow: inset 0 0 0 9px rgba(255, 255, 255, .55), 0 0 0 2px #f6c9da; cursor: grab; }
-.dkt-try button.in { opacity: .18; pointer-events: none; }
-.dkt-tryg { position: fixed; z-index: 2147482002; width: 46px; height: 46px; border-radius: 50%; background: center / cover no-repeat; box-shadow: inset 0 0 0 9px rgba(255, 255, 255, .55); pointer-events: none; translate: -50% -50%; }
-html.dk-trial #deskCsModal.dct-l { justify-content: flex-start; padding-right: 0; padding-left: 3vw; }
+html.dk-trial-l #deskCsModal { justify-content: flex-start; padding-right: 0; padding-left: 3vw; }
 /* 📷 집게 사진이 전구줄에 닿으면 (도련 11-12 · js/desklights.js dlPegHint) : 줄 위 그 자리 반짝 동그라미 + '놓으면 집혀요' · 집게 사진이 빛나요 */
-.desk-stage > .dl-pegmk, .ds-try-st > .dl-pegmk { position: absolute; z-index: 99990; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #ff7aa8; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 4px rgba(255, 122, 168, .25), 0 0 14px rgba(255, 122, 168, .6); pointer-events: none; animation: dlPegMk .8s ease-in-out infinite alternate; }
-.desk-stage > .dl-pegmk b, .ds-try-st > .dl-pegmk b { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; padding: 4px 12px; border-radius: 99px; background: #fff; border: 2px solid #f4a9c4; color: #c2457a; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(160, 90, 110, .2); }
+.desk-stage > .dl-pegmk { position: absolute; z-index: 99990; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #ff7aa8; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 4px rgba(255, 122, 168, .25), 0 0 14px rgba(255, 122, 168, .6); pointer-events: none; animation: dlPegMk .8s ease-in-out infinite alternate; }
+.desk-stage > .dl-pegmk b { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; padding: 4px 12px; border-radius: 99px; background: #fff; border: 2px solid #f4a9c4; color: #c2457a; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(160, 90, 110, .2); }
 @keyframes dlPegMk { from { scale: .85; } to { scale: 1.15; } }
 .desk-item.dl-near { filter: drop-shadow(0 0 6px #ff7aa8) drop-shadow(0 0 2px #fff); }
 

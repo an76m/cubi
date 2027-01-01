@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/fphone.js
    📞 반짝이 피처폰 메신저 (도련 · 2026-10-14)
-   쓰는 부품 : fbase · resident · drive · sound · app · features · deskitem
+   쓰는 부품 : fbase · resident · deskitem · app · deskown · drive · features
    - 📞 폰 = 🏪 기본상품점 책상소품 종류 '폰' (도련 12-10 · js/deskdef.js phone) : 가지고 있으면 (책상 위 · 📦 보관함 어디든) 전화 · 문자를 받아요
        📞 · ⏻ 아래 '친구등록' · '차단목록' 단추 (폰 몸통) · 이름 줄 오른쪽 끝 '도움말' (FP_HELP)
    - 🛫 라벨기 · 프린터처럼 (도련 12-10) : 책상 위 폰 톡 → 떠올라 가운데 크게 (fpShow) · ⌄ · 뒤 톡 · Esc · 처음 화면 ⏻ = 책상 자리로 내려가요 (fpHide) · 떠 있는 폰 없음
@@ -478,6 +478,7 @@
         function fpSync() {
             const show = fpUsable() && fpOwned() && (typeof ftOn !== 'function' || ftOn('fphone'));   // 📞 폰을 가지고 있으면 늘 (다이어리를 펼치지 않은 책상에서도 · 도련 12-10 '톡해도 반응이 없어')
             if (!show) {
+                if (shopTryOn()) return;                                       // 🏪 빈 책상을 쓰는 동안 = 내 폰은 켜진 그대로
                 if (fp.act) { fpHide(); fp.act = false; fpStopListen(); fp.err = ''; fp.ring = []; fpRingOff(); fp.convs.forEach(c => fpEnd(c, '', false)); fpStopCalling(); }
                 return;
             }
@@ -486,9 +487,9 @@
             else if (fbOn() && fp.nick && !fp.on && Date.now() >= (fp.retryAt || 0)) fpAuthed();             // 우편함이 끊겼으면 다시
         }
         setInterval(fpSync, 1500);
-        window.fpSync = fpSync;
+        window.fpSync = fpSync; window.fpHide = fpHide;
         /* 📞 폰 = 🏪 기본상품점 책상소품 (도련 12-10) : 소품 종류 phone (js/deskdef.js) 을 가지고 있어야 떠요 (책상 위 · 📦 보관함 어디든) · 책상 위 폰 톡 = 펼치기 */
-        function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
+        function fpOwned() { try { return !!(window.deskOwnIds && window.dkCat) && window.deskOwnIds().concat(DK.items.map(o => o.id)).some(id => ((window.dkCat(id) || {}).can || []).includes('phone')); } catch (e) { return false; } }
         window.fpOpenFromDesk = el => {
             fpSync();
             if (fp.act) return fpShow(el);

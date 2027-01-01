@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/shopscene.js
    🏪 기본상품점 가게 (도련 10-27 · 🪑 책상 화면에서 🏪 기본상품점 소품을 누르면)
-   쓰는 부품 : shopget · deskdef · prod · deskmenu · shop · uimode · shopart
+   쓰는 부품 : deskdef · deskmenu · prod · shop · shopget · app · deskbag
    - 분홍 문(img/shop-door.webp · 알림판에 '기본상품점') 이 화면을 채우고 → 🔔 딸랑~ (설정 ✨ 연출 소리) · 로그인 화면처럼 문 쪽으로 다가가며 연핑크 빛 → 가게 안(img/shop-inside.webp)
    - 가게 안 진열대마다 이름표 = 기본상품점 메뉴 (씰 · 조각 · 모조지 · 마테 · 떡메 · 속지 · 이모지 · 메모지 · 정리 도구 · 문구 · 책상 소품)
        톡 = 그 상품을 고르는 창 (js/shop.js shOpenKind) · 창의 '‹ 기본상품점' = 창만 닫고 가게 안 그대로
@@ -168,6 +168,7 @@
         function shopSceneClose(quick) {
             const el = document.getElementById('shopScene'); if (!el || !SC.on || (SC.busy && !quick)) return;
             if (quick !== true && window.bagBusy && bagBusy()) { const al = document.getElementById('customAlertModal'); if (window.showMsg && !(al && al.style.display === 'flex')) { const ok = document.getElementById('customAlertConfirmBtn'); if (ok) ok.textContent = '확인'; showMsg('🛍️ 상품을 담는 중이에요'); } return; }   // 받는 중 · 봉투 안내가 끝나기 전에는 못 나가요 (도련 10-30) · 묻는 창(하나 더 받기)이 떠 있으면 그 창을 덮지 않고 · 안내 버튼은 늘 '확인'
+            deskTrialEnd();
             ['shelfKindModal', 'shelfCornerModal'].forEach(id => { const m = document.getElementById(id); if (m && m.style.display !== 'none' && m.style.display) { if (window.shZoomOff) shZoomOff(); m.style.display = 'none'; } });
             const done = () => { el.classList.remove('on', 'inside', 'enter', 'leave', 'home', 'home-go'); SC.on = false; SC.busy = false; const L = window.SHOP_BAG || []; window.SHOP_BAG = []; if (L.length && window.deskBagAdd) setTimeout(() => deskBagAdd(L), 250); };   // 🛍️ 산 것을 봉투에 담아 책상 위에 (js/desk.js)
             if (quick === true || calmMotion()) { el.classList.add('leave'); setTimeout(done, 380); return; }

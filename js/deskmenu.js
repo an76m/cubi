@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskmenu.js
    🔽 책상 오른쪽 위 메뉴 : 이동 · 꾸미기 · 외출 · 책상으로 돌아가기
-   쓰는 부품 : binderroom · shopscene · settings · basket · deskgd · service · world */
+   쓰는 부품 : binderroom · basket · deskgd · settings · shopscene · deskfly · desklabel */
 
         /* 🚪 이동 창 (도련 10-31) : 🏪 기본상품점 (가게 안에서는 🚪 내 방) + ☕ 칸 전부 (#moveCafe · 새 칸 = index.html 에 한 줄)
            칸 톡 = 이동 창 닫고 → 카페 칸이면 카페 창의 그 칸 · 준비중 · 따로 여는 것(인형 · 펫 …)은 그것만 */
@@ -88,7 +88,7 @@
         function deskLeave() { if (window.bndClose) bndClose(); if (window.closeCraft) closeCraft(); if (window.closeCalRoom) closeCalRoom(); if (window.closeBoothPlace) closeBoothPlace(); if (window.closeStickerShare) closeStickerShare(); if (window.closePostRoom) closePostRoom(); if (window.closeWorld) closeWorld(); if (window.closeTarotRoom) closeTarotRoom(); if (window.closeArcRoom) closeArcRoom(); if (window.closeAquaRoom) closeAquaRoom(); if (window.closeClawRoom) closeClawRoom(); if (window.closeStopRoom) closeStopRoom(); if (window.closeGacha && document.body.classList.contains('gacha-on')) closeGacha(); }      // 📅 달력(벽)에서 다른 곳으로 = 달력을 떠나요
         function deskGoRoom() {                                                  // 🚪 내 방 = 어디서든 내 방 문을 지나 책상으로 (도련 10-31 · 가게는 가게 연출 · 그 밖 = roomGo)
             dtmNext();                                                           // 🔽 돌아올 때마다 오른쪽 위 메뉴가 다음 것으로 (도련 11-01)
-            if (window.shopSceneOn && shopSceneOn()) { shopSceneClose(); return; }
+            if (window.shopSceneOn && shopSceneOn() && !deskTryOn()) { shopSceneClose(); return; }   // 🏪 적용해보기에서 간 곳 = 빈 책상으로 돌아와요
             if (window.roomGo) roomGo(deskLeave); else deskLeave();
         }
         window.deskLeave = deskLeave;  window.deskGoRoom = deskGoRoom;

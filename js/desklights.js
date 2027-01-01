@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desklights.js
    💡 전구줄 (도련 11-03 · 책상 소품 종류 'lights')
-   쓰는 부품 : deskdef · deskitem · desktouch · desktry · desk · deskgd · deskown
+   쓰는 부품 : deskitem · deskdef · desktouch · desk · deskgd · deskown · roomdark
    - 줄 = 진짜 끈처럼 처지고 출렁여요 (길이는 그대로) · 양 끝 · 중간 핀 = 🛠 책상 꾸미기에서만 끌어요 (줄을 잡으면 그 자리가 새 핀 · 가운데 핀 두 번 톡 = 빼기) · 평소엔 고정
    - 줄에 그림(전구)이 같은 간격으로 매달려요 · 그림 · 피봇 · 크기 · 개수 · 빛 색 · 깜빡임 = 상품 '소품.줄' (상품공방) · 깜빡임 종류의 동작 = js/deskdef.js DL_KINDS
    - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 줄을 톡 = 깜빡임 → 켜 두기 → 꺼짐 (o.cs.lm 없음 · 1 · 2 · js/deskcustom.js dcTap)
@@ -14,10 +14,10 @@
     const IMG = new Map();                                                    // 그림 주소 → Image
     let run = false, T0 = performance.now(), last = T0, PEGS = [];
     const cfgOf = c => (c && c.줄) || {};
-    const itemOf = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desktry.js dkItem)
-    const stageOf = el => el && el.closest('.desk-stage, .ds-try-st');       // 그 소품이 놓인 방 (책상 · 가상 빈 방 · 크기는 둘 다 1920×1080)
+    const itemOf = dkItem;
+    const stageOf = el => el && el.closest('.desk-stage');       // 그 소품이 놓인 책상
     const scaleOf = stg => (stg && stg.getBoundingClientRect().width / (stg.offsetWidth || 1)) || DK.s || 1;
-    const ITEMS = '#deskStage .desk-item, .ds-try-st .desk-item';
+    const ITEMS = '#deskStage .desk-item';
     const imgOf = src => { if (!IMG.has(src)) { const im = new Image(); im.src = src; IMG.set(src, im); } return IMG.get(src); };
     const hex = c => { const n = parseInt(String(c || '#ffe28c').slice(1), 16) || 0xffe28c; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
@@ -94,7 +94,7 @@
     }
     function pokeOff() { FP = null; S.forEach(st => (st.sw || []).forEach(b => { if (b.hold) b.w = Math.max(-3, Math.min(3, b.w)); b.hold = b.skip = false; b.s = 0; })); }
     function pokeMove(ev, tg = ev.target) {
-        if (!S.size || DK.edit || DRAG) return; const room = tg && tg.closest && tg.closest('.desk-stage, .ds-try-st'); if (!room) { if (FP) pokeOff(); return; }
+        if (!S.size || DK.edit || DRAG) return; const room = tg && tg.closest && tg.closest('.desk-stage'); if (!room) { if (FP) pokeOff(); return; }
         const st0 = [...S.values()].filter(st => stageOf(st.el) === room); if (!st0.length) return;
         const k = scaleOf(room), m = toDesk(ev, st0[0].el), t = performance.now(), L = [].concat(...st0.map(bulbs)), rf = ev.pointerType === 'mouse' ? 5 : Math.max(14, Math.min(24, 12 / k)), a = FP || { x: m.x, y: m.y, t: t - 16 };
         if (!L.some(b => b.s || b.skip || (b.x > Math.min(a.x, m.x) - 60 && b.x < Math.max(a.x, m.x) + 60 && b.y > Math.min(a.y, m.y) - 70 && b.y < Math.max(a.y, m.y) + 60))) { FP = { x: m.x, y: m.y, t }; return; }
@@ -169,9 +169,10 @@
     function hitPin(st, m, r) { let best = -1, bd = r; st.pins.forEach((p, k) => { const a = absPin(st, p), d = Math.hypot(a.x - m.x, a.y - m.y); if (d < bd) { bd = d; best = k; } }); return best; }
     function hitAny(ev) {                                                     // 꾸미기 중 · 핀이나 줄 위를 눌렀나 (소품 네모 밖으로 처진 줄도)
         if (!S.size) return null;
-        const can = st => DK.edit || (window.dkTryItem && dkTryItem(st.u)), at = st => ({ m: toDesk(ev, st.el), r: 18 / scaleOf(stageOf(st.el)) });   // 🛠 꾸미기 · 🏪 가상 빈 방
-        for (const st of S.values()) { if (!can(st)) continue; const { m, r } = at(st), k = hitPin(st, m, r); if (k >= 0) return { st, k, m }; }
-        for (const st of S.values()) { if (!can(st)) continue; const { m, r } = at(st); let k = -1, bd = r * .8; st.pts.forEach((p, i) => { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; k = i; } }); if (k >= 0) return { st, k, m, rope: true }; }
+        if (!DK.edit) return null;
+        const at = st => ({ m: toDesk(ev, st.el), r: 18 / scaleOf(stageOf(st.el)) });   // 🛠 꾸미기
+        for (const st of S.values()) { const { m, r } = at(st), k = hitPin(st, m, r); if (k >= 0) return { st, k, m }; }
+        for (const st of S.values()) { const { m, r } = at(st); let k = -1, bd = r * .8; st.pts.forEach((p, i) => { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; k = i; } }); if (k >= 0) return { st, k, m, rope: true }; }
         return null;
     }
     let DRAG = null, WIRED = false;
@@ -209,7 +210,7 @@
         st.pins.forEach(p => { p.x += ol - l; p.y += ot - t; });
         Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
         o.x = l; o.y = t; o.lb = [w, h]; o.lp = [...st.pins].sort((a, b) => a[0] - b[0]).map(([k, p]) => [+(k / (DL_N - 1)).toFixed(4), Math.round(p.x), Math.round(p.y)]);
-        if (!(window.dkTryItem && dkTryItem(st.u))) DK.base[st.u] = { x: l, y: t };
+        DK.base[st.u] = { x: l, y: t };
         dkPersist(o); if (window.deskZAll) deskZAll(); if (window.deskTipPlace) deskTipPlace();
     }
     function dlSolid(el, cx, cy) {                                            // 톡 · 끌기 = 줄 · 전구 · 핀 위만 (빈 곳은 아래 소품으로 · js/deskhit.js dkSolidAt)

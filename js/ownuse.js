@@ -1,9 +1,10 @@
 /* 말랑달콤 다이어리 - js/ownuse.js
    ✂️ 한 칸 쓰기 : 붙이기 · 페이지 완료 · 그냥 닫기
-   쓰는 부품 : ownlist · own · ownalb · pagedone · ownpic · devsave · dkguide */
+   쓰는 부품 : ownlist · own · ownalb · pagedone · ownpic · app · devsave */
 
         /* ---------- 📂 종이 한 장 열기 : 늘 드라이브의 지금 모습 (다른 기기에서 쓴 칸은 비어 있어요) ---------- */
         async function ownSheet(id, moved) {                                    // moved = 🤍 칸이 모두 이형지북에 가 있는 시트도 (↩ 제자리로 돌려놓을 때 · abtouch.js abRelBack)
+            if (SHOP_TRY.own) { const e = Object.values(SHOP_TRY.own).flat().find(x => x.id === id); if (e) return { e, s: e }; }   // 🏪 써 볼 것 (js/desktry.js)
             ownReady();
             return ownSerial(async () => {
                 const k = await ownFindKind(id); if (!k) { ownTell(); return null; }
@@ -41,6 +42,7 @@
         function ownQty(id, q, el) { return ownOp(id, { q: Math.max(1, Math.round(q)) }, el); }   // 수량 (테이프 길이 · 떡메 · 메모지 · 속지)
         function ownPaper(id, img, th, left, el, a0) { return ownOp(id, { img, th, left, a0 }, el); }   // 📄 모조지 : 남은 종이 그림으로 바꾸기 (left : 남은 비율)
         function ownOp(id, op, el) {
+            if (shopTryOn()) return Promise.resolve(true);                          // 🏪 시연 = 내 스티커는 안 줄어요
             ownReset();
             if (window.pgDoneNow && pgDoneNow()) { if (window.pgBlock) pgBlock(); return Promise.resolve(false); }   // ✅ 완료한 페이지 = 더 못 붙여요 (js/pagedone.js)
             if (window.dgDone) dgDone();                                             // 🩷 처음 붙였으면 다꾸하는 법 메모는 끝 (js/dkguide.js)

@@ -110,7 +110,6 @@ html.desk-edit #deskStage .dkt-roll:hover { translate: none; cursor: inherit; } 
 .dkt-slot > i { position: absolute; inset: 6% 10% 24%; background: center / contain no-repeat; }
 .dkt-roll.dkt-pick { animation: dktPick .45s ease; }
 @keyframes dktPick { 40% { translate: 0 -14px; } }
-.dkt-ghost { position: fixed; z-index: 2147483000; pointer-events: none; opacity: .9; }
 .dkt-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .dkt-front > i { position: absolute; inset: 0; -webkit-mask: var(--fm) 0 0 / 100% 100% no-repeat; mask: var(--fm) 0 0 / 100% 100% no-repeat; }
 .dkt-front img { display: block; width: 100%; height: 100%; }

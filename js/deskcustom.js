@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskcustom.js
    🎨 책상 소품 꾸미기 창 (도련 10-28 · 12-04 색칠 영구 삭제) = 그 소품만의 탭 + 👆 누르는 곳 (칸이 없는 소품은 🎨 꾸미기 버튼도 없어요)
-   쓰는 부품 : deskitem · deskown · deskfn · desktry · settings · sound · app
+   쓰는 부품 : deskitem · deskown · deskfn · settings · sound · app · deskapp
    - 💡 스탠드 : 켜고 끄기 · 불빛 색            (톡 = 켜고 끄기) · 🕯️ 캔들 : 불빛 색 (늘 켜져 있어요)
    - 🔢 디지털 시계 : 숫자 글꼴 · 색  · ⏰ 알람 (시계 모두 · 울리면 시계를 톡 = 끄기)
    - 🖼 사진   : 내 사진 넣기
@@ -33,8 +33,8 @@
     const dcEsc = t => htmlEsc(t || '');   // 🧰 js/util.js
     const dcMemoHtml = (m, i, sel) => `<div class="dk-memo m-${m.p}${sel ? ' sel' : ''}" data-i="${i}" style="left:${m.x}%;top:${m.y}%;--r:${m.r || 0}deg"><p>${dcEsc(m.t)}</p></div>`;
 
-    const dcItem = u => window.dkItem ? dkItem(u) : DK.items.find(x => x.u === u);   // 내 책상 + 🏪 가상 빈 방 (js/desktry.js dkItem)
-    const dcEl = u => document.querySelector(`.desk-item[data-u="${u}"]`);   // 소품 그림 (책상 · 가상 빈 방 · u 는 하나뿐)
+    const dcItem = dkItem;
+    const dcEl = u => document.querySelector(`.desk-item[data-u="${u}"]`);   // 소품 그림
     const dcCat = o => (o && dkCat(o.id)) || {};
     const dcKind = o => { const C = (dcCat(o).can || []).map(f => DC_CAN[f]).filter(Boolean); if (!C.length) return null; const a = C.find(c => c.act); return { tabs: [].concat(...C.map(c => c.tabs)), act: a ? a.act : null, area: a && a.area ? a.area : null }; };   // 기능을 합쳐요 (톡 동작은 하나 · 앞 기능)
     const dcCs = o => (o.cs = o.cs || {});
@@ -46,8 +46,8 @@
     /* ---------- 🪟 꾸미기 창 ---------- */
     function dcTabs(u) {                                                    // 이 소품 꾸미기 창의 칸들 (없으면 = 🎨 꾸미기 버튼도 없어요)
         const o = dcItem(u); if (!o) return [];
-        const tr = !!(window.dkTryItem && dkTryItem(u)), K = dcKind(o), tabs = dcTrialTabs(o).slice();   // 🏪 적용해보기 = 누르는 곳 빼고 기능만
-        if (K && K.act && dcFnOf(u) && !tr) tabs.unshift('area');
+        const K = dcKind(o), tabs = K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : [];
+        if (K && K.act && dcFnOf(u)) tabs.unshift('area');
         return tabs;
     }
     window.dcTabs = dcTabs;
@@ -58,7 +58,7 @@
         if (!tabs.length) return;   /* 👆 누르는 곳 = 맨 앞 · 꾸미기 열면 바로 보여 줌 */
         if (!keep) DC.mi = -1;
         if (!keep || !tabs.includes(DC.tab)) DC.tab = tabs[0];
-        const t = document.getElementById('deskCsTitle'); if (t) t.textContent = window.dkTryItem && dkTryItem(u) ? '✨ ' + dkName(o) : '🎨 ' + dkName(o) + ' 꾸미기';
+        const t = document.getElementById('deskCsTitle'); if (t) t.textContent = '🎨 ' + dkName(o) + ' 꾸미기';
         const bar = document.getElementById('deskCsTabs');
         if (bar) bar.innerHTML = tabs.length < 2 ? '' : tabs.map(k => `<button type="button" class="${k === DC.tab ? 'on' : ''}" onclick="dcTab('${k}')">${DC_TAB[k]}</button>`).join('');
         dcBody();
@@ -218,7 +218,7 @@
     }
     function dcGlow(el, c) {
         if (c.fire) { dcHalo(el, c); return; }
-        const st = el.closest('.desk-stage, .ds-try-st'), u = el.dataset.u; if (!st) return;   // 불빛 한 겹 = 그 소품이 놓인 방 (책상 · 가상 빈 방)
+        const st = el.closest('.desk-stage'), u = el.dataset.u; if (!st) return;   // 불빛 한 겹 = 그 소품이 놓인 책상
         let L = st.querySelector(':scope > .dk-lights');
         if (!L) { L = document.createElement('div'); L.className = 'dk-lights'; L.setAttribute('aria-hidden', 'true'); st.appendChild(L); }
         let g = [...L.children].find(x => x.dataset.gu === u);
@@ -289,18 +289,7 @@
         if (window.showMsg) showMsg(`⏰ ${hm} 알람이에요!`).then(() => dcRingStop());
     }, 1000);
 
-    /* 🏪 적용해보기 (도련 11-12) : 처음부터 기능 창이 떠 있어요 (버튼 없이 바로) · 기계(라벨기 · 디카 · 프린터) = 기계가 바로 떠요 · 소품을 톡 = 앱처럼 동작 + 창 */
-    const dcTrialTabs = o => { const K = dcKind(o); return K ? K.tabs.filter(t => t !== 'digits' || dcCat(o).lcd) : []; };
-    function dcTrialOpen(u, did, first) {
-        const o = dcItem(u); if (!o || !(window.dkTryItem && dkTryItem(u))) return;
-        const K = dcKind(o), M = document.getElementById('deskCsModal'), on = M && M.style.display === 'flex';
-        if (dcTrialTabs(o).length) { if (on && DC.u === u) dcBody(); else dcOpen(u);
-            const el = dcEl(u), R = el && el.getBoundingClientRect();   // 창은 소품 반대쪽에 (소품이 가리지 않게)
-            if (M) M.classList.toggle('dct-l', !!R && R.left + R.width / 2 > innerWidth / 2); return; }
-        if (first && K && ['label', 'camera', 'print', 'pad'].includes(K.act)) { const el = dcEl(u); if (el) dcTap(el, 0, 0); }
-    }
-    function dcTrialOff() { dcRingStop(); const M = document.getElementById('deskCsModal'); if (M) M.classList.remove('dct-l'); if (M && M.style.display === 'flex' && window.closeModal) closeModal('deskCsModal'); }
-    window.dcTrialOpen = dcTrialOpen; window.dcTrialOff = dcTrialOff;
+    window.dcRingStop = dcRingStop;
     window.dcOpen = dcOpen; window.dcTab = dcTab; window.dcLamp = dcLamp; window.dcLight = dcLight; window.dcFont = dcFont; window.dcInk = dcInk;
     window.dcMemoPaper = dcMemoPaper; window.dcMemoNew = dcMemoNew; window.dcMemoAdd = dcMemoAdd; window.dcMemoDel = dcMemoDel;
     window.dcAlarm = dcAlarm; window.dcRingTest = dcRingTest; window.dcPhoto = dcPhoto;

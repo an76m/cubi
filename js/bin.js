@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/bin.js
    🚛 버리기 = 모두 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
-   쓰는 부품 : pref · ledger · diag · app · deskget
+   쓰는 부품 : pref · app · diag · gdown · ledger
    - 버리는 것 모두 같아요 : 상품 (다이어리 · 스티커 · 마테 · 종이 · 소품 · 벽지 · 책상판 · 배경지 · 문구) · 내가 만든 것 (도안 · 인형 · 인형극 · 바인더 · 배경지)
    - 실수가 아닌지 = 🔢 번호 확인 창 binAsk (도련 11-29) : 창이 뜬 때의 시분초 여섯 자리 (예 111245 · 창이 뜬 뒤엔 그대로) 를
      화면 숫자판으로 톡톡 눌러야 [🚛 버리기] 가 켜져요 (📱 패드 · 폰 = 손가락으로 · 💻 키보드 숫자도) → 버리면 되살릴 수 없어요
@@ -26,7 +26,7 @@
         function goneHeal(k) { return new Set(goneList(k).map(x => x.u)); }   // 영구삭제 번호들 (되살리는 목록에서 빼요 · 장부에도 있어요)
         /* 🚛 상품 버리기 : 영구삭제 칸 먼저 (파일을 못 지워 남아도 되살아나지 않아요) → 그 상품 파일 지우기 (📒 스티커는 ownPurge 가 칸까지) */
         async function binAdd(e) {
-            const K = BIN_KINDS[e.k]; if (!K) return;
+            const K = BIN_KINDS[e.k]; if (!K || shopTryOn()) return;             // 🏪 시연 중 = 진짜 파일 · 장부는 그대로
             goneAdd(e.k, e.id);
             try { await K.purge(e); } catch (x) { console.warn('🚛 상품 파일 지우기 (번호는 영구삭제 칸에 있어요 · 다음에 앱이 정리)', e.k, x); if (window.diag) diag('goneFile', { k: e.k }); }
         }

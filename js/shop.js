@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/shop.js
    🏪 기본상품점 진열 : 종류 표(SH_KINDS) · 칸 · 쪽 넘기기 · 카드
-   쓰는 부품 : abbook · prod · basket · shopget · basickit · stk-basic · dyshop */
+   쓰는 부품 : abbook · basket · prod · shopget · app · basickit · bkcard */
 
     /* ---------- 🏪 기본상품점 (도련 10-25) : 아이콘 8개 → 그 종류의 기본상품점 창 → 🔍 확대 → 🧺 받기
        카테고리 · 스티커 이름 없이 (현실 가게도 그렇게 팔아요) · 새로 들어온 것이 맨 앞 · 📄 모조지 = 그림 한 장이 한 장 (도련 10-29 · 모양 · 배경 구분 없음) ---------- */
@@ -353,7 +353,7 @@
         let down = null;
         document.addEventListener('pointerdown', e => {
             const m = document.getElementById('shelfKindModal');
-            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, .note-dim, #dskLayer, .shop-spot, .shop-x, .out-dd, .ds-try, .gdt, .ht-calc-dim') && !document.documentElement.classList.contains('dk-trial') ? [e.clientX, e.clientY] : null;
+            down = m && m.style.display === 'flex' && !e.target.closest('.modal-content, .alert-card, .note-dim, #dskLayer, .shop-spot, .shop-x, .out-dd, .gdt, .ht-calc-dim') ? [e.clientX, e.clientY] : null;
         }, true);
         document.addEventListener('pointerup', e => {
             if (!down) return; const [x, y] = down; down = null;

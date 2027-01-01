@@ -125,7 +125,7 @@
             if (html) { const room = st.querySelector(':scope > .desk-room'); (room || st.firstChild).insertAdjacentHTML(room ? 'afterend' : 'beforebegin', html); }
         }
         /* 견본 (샵 카드 · 소품함 칸) : 방 한 장을 작게 */
-        function dsSwatch(id, th) {                                                  // 견본 = 평면 색 · 무늬만 (도련 11-11 : 방 모양 · 선 · 그늘 없이 · 적용한 모습은 적용해보기 dsTry)
+        function dsSwatch(id, th) {                                                  // 견본 = 평면 색 · 무늬만 (도련 11-11 : 방 모양 · 선 · 그늘 없이 · 적용한 모습은 적용해보기 = js/desktry.js)
             const it = dsCat(id); if (!it) return ''; const c = it.flat ? Object.assign({}, it, it.flat) : it;
             if (c.img && c.iw && c.ih) { const p = 'sw' + Math.random().toString(36).slice(2, 8); return `<svg class="ds-sw" viewBox="0 0 560 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="${p}" width="${c.iw}" height="${c.ih}" patternUnits="userSpaceOnUse">${th ? th.svg.replace(/width="[^"]*" height="[^"]*"/, `width="${c.iw}" height="${c.ih}"`) : `<image href="${c.img}" width="${c.iw}" height="${c.ih}"/>`}</pattern></defs><rect width="560" height="560" fill="url(#${p})"/></svg>`; }   // 무늬 = 방에 깔리는 크기 그대로
             const col = c.t && c.t[0]; return `<span class="ds-sw" style="background:${col || '#fff'}"></span>`;
@@ -153,42 +153,6 @@
             if (!it || !dsCat(it.id)) return ''; dsUse(it.u); return dsCat(it.id).k;
         }
         window.dsPut = dsPut;
-        /* 🏪 가상 빈 방 하나 (도련 11-11 · 11-27 '가상틀에 책상만') : 화면 가득 기본 방 (img/desk-wide.webp · 1920×1080 = 책상과 같은 크기 · 같은 맞춤) · 오른쪽 위 ✕
-             - 🧱 🪵 벽지 · 책상판 적용해보기 = 그 무늬만 바뀐 방 (dsTry) · 🪑 책상소품 적용해보기 = 그 소품만 놓인 방 (js/desktry.js deskTrial · k 'dk' = 샵 창 · 기계 창 아래)
-             - 아무것도 저장하지 않아요 · 닫으면 방에 놓인 것 다 사라져요 */
-        function dsRoom(k, off) {
-            let r = document.getElementById('dsTry');
-            if (!r) {
-                r = document.createElement('div'); r.id = 'dsTry'; r.className = 'ds-try';
-                r.innerHTML = '<div class="ds-try-st"><img class="desk-room" src="img/desk-wide.webp?v=c5a23de2b1" alt="" draggable="false"></div><button type="button" class="try-x ds-try-x" aria-label="닫기">✕</button>';
-                r.querySelector('.ds-try-x').onclick = dsTryOff; document.body.appendChild(r);
-                addEventListener('resize', () => { if (!r.hidden) dsTryFit(); });
-                document.addEventListener('keydown', e => { if (e.key === 'Escape' && !r.hidden) dsTryOff(); });
-            }
-            const st = r.querySelector('.ds-try-st'), f = r._off; r._off = null; if (f) f();   // 다른 것이 열려 있었으면 = 먼저 닫아요
-            st.querySelectorAll(':scope > :not(.desk-room)').forEach(e => e.remove());
-            r.classList.toggle('dk', k === 'dk'); r._off = off || null;
-            r.hidden = false; dsTryFit(); shopTry('room', true);   // 🏪 시연 = 저장 없음 (js/util.js)
-            return st;
-        }
-        function dsTry(id) {
-            const c = dsCat(id); if (!c) return;
-            const st = dsRoom('ds');
-            const html = (c.k === 'wall' ? dsSvg(id, '') : dsSvg('', id)).replace(/id="dk/g, 'id="dkTry').replace(/url\(#dk/g, 'url(#dkTry');   // 기본 = 방 그림 그대로 · 무늬 이름을 책상 화면 것과 다르게 (같으면 지금 내 방 벽지가 보였어요 · 도련 11-11)
-            if (html) st.querySelector('.desk-room').insertAdjacentHTML('afterend', html);
-        }
-        function dsTryFit() {                                                    // 책상 화면과 같게 = 화면 꽉 (아래 맞춤)
-            const r = document.getElementById('dsTry'), st = r && r.querySelector('.ds-try-st'); if (!st) return;
-            const W = innerWidth, H = innerHeight, s = Math.max(W / 1920, H / 1080);
-            st.style.transform = `translate(${(W - 1920 * s) / 2}px, ${H - 1080 * s}px) scale(${s})`;
-        }
-        function dsTryOff() {
-            const r = document.getElementById('dsTry'); if (!r || r.hidden) return;
-            r.hidden = true; r.querySelectorAll('.ds-try-st > :not(.desk-room)').forEach(e => e.remove());
-            const f = r._off; r._off = null; if (f) f();                       // 🪑 소품 적용해보기 끝 (js/desktry.js deskTrialEnd)
-            shopTry('room', false);                                               // 🧹 메모리 비우기 (js/util.js)
-        }
-        window.dsTry = dsTry; window.dsTryOff = dsTryOff; window.dsRoom = dsRoom;
         /* 🗑 버리기 (마지막 하나도 · 쓰던 것이면 그림 그대로로) */
         async function dsDiscard(u) {
             try { await dsReady(); } catch (e) { return; }                      // 💤 먼저 가진 것

@@ -1,108 +1,138 @@
 /* 말랑달콤 다이어리 - js/desktry.js
-   🏪 적용해보기 : 가짜 빈 방에서 소품 써 보기
-   쓰는 부품 : deskitem · deskcustom · desklights · deskskin · desk · desktape · deskview */
+   🏪 적용해보기 = 상점에서 받기 전에, 빈 책상에 상품을 놓고 진짜 그대로 써 봐요 (도련 2027-01-02 '시스템은 하나')
+   쓰는 부품 : deskitem · deskskin · app · desk · deskedit · deskown · dypage
+   - 이 파일이 하는 일 = 바꿔 끼우기뿐 : 내 책상을 잠깐 떼어 두고 빈 책상이 그 자리 · 이름(#deskStage) · 상태(DK) · 설정(prefGet)을 넘겨받아요 → 책상 코드는 어느 책상인지 모른 채 그대로 움직여요
+   - 상품이 어떻게 움직이는지는 여기에 쓰지 않아요 (톡 · 끌기 · 걸기 · 열기 = 진짜 코드) → 진짜를 만들거나 고치면 여기는 저절로 같아요
+   - 여기에 적는 것 = 아래 SET 표의 배치 (같이 놓을 것) · 안내 글뿐 · 없어도 돼요
+   - 저장 없음 = shopTry (js/util.js) · 닫으면 빈 책상째 버리고 내 책상을 도로 끼워요 */
+(function () {
+    'use strict';
+    const H = document.documentElement, ID = 'try-', BOOK = 'mytry', FOLD = 'dktry';   // 써 볼 다이어리 한 권 (js/drvload.js 가 이 이름은 드라이브에서 안 찾아요)
+    let R = null;                                                              // 떼어 둔 내 책상 (null = 지금이 내 책상)
 
-        /* 🏪 적용해보기 = 가상 빈 방 (도련 11-12 · 11-27 '가상틀에 책상만 가지고 오면 백업 · 저장 막기 · 되돌리기 안 해도 되잖아') : 샵에서 '쓰는 법 + 실제 크기'를 알고 받아요
-             - 방 = 벽지 적용해보기와 같은 빈 방 하나 (js/deskskin.js dsRoom · 1920×1080 = 책상과 같은 크기 · 같은 맞춤) · 그 소품만 (📷 집게 사진 = 💡 전구줄과 함께)
-             - 그림 = 책상과 같은 deskItemHtml · 기능 = 원래 함수 그대로 (dkItem 이 가상 소품도 찾아요 · 💡 불빛 · 🕰 시계 · 🎐 줄 · 🎀 테이프 칸 · 기계 창)
-             - 가상 소품은 저장할 곳이 없어요 (dkPersist 가 건너뛰어요) · 내 책상 · 소품 목록은 그대로 · 닫으면 다 사라져요 */
-        const DK_TRY_TIP = {
-            app: '💿 컴퓨터에 끌어다 놓으면 설치돼요', computer: '💻 앱 카드를 설치하면 만들 수 있어요',
-            tape: '🎀 테이프를 톡 하거나 끌어서 칸에 꽂아 보세요',
-            machine: '✨ 기계를 톡 해서 만들어 보세요 (저장은 안 돼요)',
-            peg: '📷 사진을 끌어 전구줄에 걸어 보세요',
-            drawer: '🗄 서랍 · 문을 톡 해서 열어 보세요',
-            view: '🧊 톡 해서 크게 보세요',                         // 한 줄 (도련 11-12 : 길면 안 읽어요)
-            lights: '💡 줄 끝을 끌어 걸어 보세요',
-            wall: '🧱 끌어서 벽에 걸어 보세요',
-            flat: '🍭 책상 가운데 아래에 늘 깔려 있어요 (옮길 수 없어요)',
-            desk: '🪑 끌어서 책상에 놓아 보세요'
-        };
-        const DT = { L: null };
-        const dkTryItem = u => (DT.L && DT.L.find(o => o.u === u)) || null;
-        const dkItem = u => DK.items.find(x => x.u === u) || dkTryItem(u);      // 🔎 소품 찾기 = 내 책상 + 가상 빈 방 (같은 기능이 둘 다에서 일해요)
-        function deskTrial(id) {
-            const c = dkCat(id); if (!c || !window.dsRoom) return false;
-            deskTrialEnd();
-            const L = [];
-            if (c.kind === 'peg') {                                               // 📷 집게 사진 = 전구줄과 함께
-                const lt = DESK_ITEMS.find(o => o.kind === 'lights');
-                if (lt) L.push({ u: 'try-' + lt.id, id: lt.id, at: 'desk', x: lt.x, y: lt.y });
-                L.push({ u: 'try-' + id, id, at: 'desk', x: lt ? Math.max(40, lt.x + 120) : c.x, y: lt ? Math.min(520, lt.y + 260) : c.y });   // 줄에서 조금 떨어진 곳 (끌어서 걸어 봐요)
-            } else L.push({ u: 'try-' + id, id, at: 'desk', x: c.x, y: c.y });
-            DT.L = L;
-            const st = dsRoom('dk', deskTrialEnd);
-            L.forEach(o => { st.insertAdjacentHTML('beforeend', deskItemHtml(dkCat(o.id), o)); dkTryWire(st.lastElementChild); });
-            document.documentElement.classList.add('dk-trial');
-            const tip = c.view ? DK_TRY_TIP.view : c.hold === 'tape' ? DK_TRY_TIP.tape : (c.slots || []).length && !(c.can || []).length ? DK_TRY_TIP.drawer : (c.can || []).some(f => ['label', 'camera', 'print'].includes(f)) ? DK_TRY_TIP.machine : DK_TRY_TIP[c.kind] || (c.flat ? DK_TRY_TIP.flat : c.wall ? DK_TRY_TIP.wall : DK_TRY_TIP.desk);
-            dkTrialUi(true, tip);
-            L.forEach(o => { if (window.dcApply) dcApply(o.u); }); deskTick(); if (window.dlPaint) dlPaint(); if (window.dktPaint) dktPaint();
-            const u0 = 'try-' + id;
-            setTimeout(() => { if (!dkTryItem(u0)) return;                         // ✨ 처음부터 기능 창이 떠 있어요 (버튼 없이 바로 써 봐요 · 도련 11-12)
-                if (c.hold === 'tape' && window.dktTrial) dktTrial(true, u0);
-                else if (window.dcTrialOpen) dcTrialOpen(u0, false, true); }, 350);
-            return true;
-        }
-        function deskTrialEnd() {                                                 // ✕ (방 · js/deskskin.js dsTryOff) · 다시 열 때
-            if (!DT.L) return;
-            DT.L = null; dkTrialUi(false); document.documentElement.classList.remove('dk-trial');
-            if (window.dktTrial) dktTrial(false); if (window.dcTrialOff) dcTrialOff();
-            ['closeLabeler', 'closeDigicam', 'closeStickerPrinter', 'closeTablet'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 시연에서 연 기계 · 태블릿도 같이 닫아요
-            Object.keys(DK.art).forEach(u => { if (u.startsWith('try-')) delete DK.art[u]; });   // 🧹 시연 사진 = 메모리에서 지워요
-            if (window.dsTryOff) dsTryOff();
-            if (window.dlPaint) dlPaint();
-        }
-        /* 👆 가상 소품 손길 : 톡 = 그 소품 기능 (책상과 같은 dcTap) · 끌기 = 그 방 안에서 옮겨 보기 (📷 집게 = 줄에 걸기 · js/desklights.js) */
-        function dkTryWire(el) {
-            let p = null;
-            el.addEventListener('pointerdown', ev => {
-                if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
-                p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false };
-                try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-            });
-            el.addEventListener('pointermove', ev => {
-                if (!p || ev.pointerId !== p.id) return;
-                if (!p.on && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 4) return;
-                if (el.classList.contains('flat')) return;                       // 🍭 깔개는 적용해보기에서도 고정
-                p.on = true; el.classList.add('lift');
-                const s = el.parentElement.getBoundingClientRect().width / el.parentElement.offsetWidth || 1;
-                el.style.left = (p.l + (ev.clientX - p.x0) / s) + 'px'; el.style.top = (p.t + (ev.clientY - p.y0) / s) + 'px';
-                if (window.dlPegHint) dlPegHint(el);
-            });
-            const up = ev => {
-                if (!p || ev.pointerId !== p.id) return;
-                const was = p; p = null; el.classList.remove('lift');
-                const o = dkTryItem(el.dataset.u); if (!o) return;
-                if (was.on) { o.x = parseFloat(el.style.left); o.y = parseFloat(el.style.top); if (window.dlPegDrop) dlPegDrop(el); return; }
-                if (ev.type === 'pointercancel') return;
-                const v = dkDef(el).view; if (v && window.dvOpen) { dvOpen(v, el); return; }   // 🧊 3D 보기도 (도련 12-07 '상품점은 모든 상품이 체험 · 저장만 안 되게')
-                const did = window.dcTap && dcTap(el, ev.clientX, ev.clientY);
-                if (!did && window.dkTryDrawer && dkTryDrawer(el, ev.clientX, ev.clientY)) return;   // 🗄 서랍 · 문 = 톡 열고 · 다시 톡 닫고 (든 것 · 창 없음)
-                if (window.dcTrialOpen) dcTrialOpen(el.dataset.u, did);
-            };
-            el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-        }
-        function dkTrialUi(on, tip) {                                             // 쓰는 법 한 줄 (닫기 = 방 ✕ 하나)
-            let b = document.getElementById('dkTry');
-            if (!on) { if (b) b.remove(); return; }
-            if (!b) { b = document.createElement('div'); b.id = 'dkTry'; b.className = 'dk-try'; document.body.appendChild(b); }
-            b.innerHTML = `<div class="dk-try-tip">${tip}</div>`;               // 핵심 한 줄만
-        }
-        /* 🐠 어항 = 소품 종류 '어항' 또는 3D 보기 소품 (js/aquarium.js · 키우는 기록 o.aq = 배치.json) */
-        const dkIsTank = c => !!c && (c.kind === '어항' || !!c.view);
-        window.dkTanks = () => DK.items.filter(o => dkIsTank(dkCat(o.id)));
-        window.dkCat = dkCat; window.dkPersist = dkPersist;
-        /* 🎨 크게 뜨는 기계 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* 그림 + 소품.mach 자리값 (화면 · 단추 · 나오는 곳 %)
-           톡한 소품 → 내가 가진 것 → 샵 상품 순 · 그림이나 자리값이 없으면 null (짐작하지 않아요 · 상품공방 검수) · 🏷️ js/labeler.js · 🖨️ js/stickerprinter.js · 📷 js/digicam.js */
-        function dkArtOf(el, f) {
-            const ok = o => !!o && (o.can || []).includes(f) && !!o.big && !!o.mach && typeof o.mach === 'object';
-            const t = el && el.dataset && el.dataset.id ? DK_CAT.get(el.dataset.id) : null; if (ok(t)) return t;
-            return DK.items.map(o => DK_CAT.get(o.id)).find(ok) || DESK_ITEMS.find(ok) || null;
-        }
-        window.dkArtOf = dkArtOf;
-        window.dkTrialNoSave = () => { if (!DT.L) return false; if (window.showMsg) showMsg('🏪 적용해보기에서는 저장되지 않아요'); return true; };   // 🏷️📷🖨️ 기계가 만든 것 = 가상 빈 방에서는 만들어 보기만 (한 곳)
+    /* 배치 · 안내 (종류마다) : tip 안내 한 줄 · by 같이 놓을 소품 종류 · book 같이 놓을 다이어리 · edit 처음부터 책상 꾸미기로 · open 처음에 한 번 톡 · own 미리 넣어 둘 것 */
+    const SET = {
+        peg: { tip: '📷 사진을 끌어 전구줄에 걸어 보세요', by: 'lights', edit: 1 },
+        app: { tip: '💿 앱 카드를 컴퓨터에 끌어다 놓으면 설치돼요', by: 'computer' },
+        computer: { tip: '💻 앱 카드를 설치하면 만들 수 있어요', open: 1 },
+        labeler: { tip: '✨ 기계를 톡 해서 만들어 보세요 (저장은 안 돼요)', open: 1 },
+        digicam: { tip: '✨ 기계를 톡 해서 만들어 보세요 (저장은 안 돼요)', open: 1 },
+        printer: { tip: '✨ 기계를 톡 해서 써 보세요 (저장은 안 돼요)', open: 1 },
+        phone: { tip: '📞 폰을 톡 해서 펼쳐 보세요' },
+        deskcal: { tip: '📅 톡 하면 내 달력으로 가요' },
+        lamp: { tip: '💡 톡 하면 켜고 꺼요 · 왼쪽 아래 전원 단추로 방 불도 꺼 보세요' },
+        candle: { tip: '🕯️ 왼쪽 아래 전원 단추로 방 불을 끄면 더 잘 보여요' },
+        lights: { tip: '💡 전구를 건드리거나 줄을 톡 해 보세요 · 방 불은 왼쪽 아래 전원 단추' },
+        clock: { tip: '⏰ 알람을 맞추면 그 시각에 울려요' },
+        어항: { tip: '🐠 톡 해서 밥을 주고 돌봐 보세요', own: o => { if (window.aqSample) aqSample(o); } },
+        keyring: { tip: '🔑 키링을 끌어다 바인더에 달아 보세요', book: '바인더' },
+        pin: { tip: '📌 뱃지를 끌어다 바인더에 달아 보세요', book: '바인더' },
+        patch: { tip: '🧵 와펜을 끌어다 바인더에 달아 보세요', book: '바인더' },
+        band: { tip: '🎗️ 노트를 톡 해서 띄운 다음, 옆에 있는 밴드를 채워 보세요', book: '노트' }
+    };
+    const tipOf = c => (SET[c.kind] || {}).tip || (c.view ? '🧊 톡 해서 크게 보세요' : c.hold === 'tape' ? '🎀 꽂힌 테이프는 톡, 빈 칸도 톡 해 보세요' : (c.slots || []).length ? '🗄 서랍을 톡 하거나 끌어서 열어 보세요' : c.flat ? '🍭 책상 가운데 아래에 늘 깔려 있어요' : '');
 
-        window.deskTrial = deskTrial; window.deskTrialEnd = deskTrialEnd; window.dkItem = dkItem; window.dkTryItem = dkTryItem;
+    /* 써 볼 다이어리 = 상점에 있는 것 중 하나 (A6 먼저) · 바인더 = 천 · 가죽 커버 (뱃지 · 와펜도 달 수 있게) */
+    function bookLine(k) {
+        const L = DY_TYPES.filter(p => p.k === k && !p.off && (k === '노트' || (ckBnd(p.id) && !ckBnd(p.id).tr))), p = L.find(x => x.mm === '105×148') || L[0];
+        return p ? dmkOf(p, BOOK) : null;
+    }
+    const q = id => document.getElementById(id), put = (k, v) => SHOP_TRY.mem.set('p:' + k, v), SHELF = ['shelfKindModal', 'shelfCornerModal'];
+    const place = (c, x) => Object.assign({ u: ID + c.id, id: c.id, at: 'desk', g: 1, x: x == null ? c.x : x, y: c.y }, c.fl ? { fl: 1 } : {});
+    function items(c, S) {                                                     // 놓을 소품들 (써 볼 것 + 같이 놓을 것)
+        if (!c) return [];
+        const b = S.by && DESK_ITEMS.find(o => o.kind === S.by && !o.off), me = place(c);
+        if (S.book) Object.assign(me, { x: Math.round(DESK_W / 2 + 330), y: Math.round(Math.max(DESK_EDGE.back + 20, 976) - c.h) });   // 다이어리 옆
+        else if (b && S.by === 'lights') Object.assign(me, { x: Math.max(40, b.x + 120), y: Math.min(520, b.y + 260) });   // 줄에서 조금 떨어진 곳
+        else if (b) me.x = Math.round(b.x + b.w + 40 + c.w < DESK_W ? b.x + b.w + 40 : Math.max(20, b.x - c.w - 40));
+        return (b ? [place(b)] : []).concat(me);
+    }
+    /* 바뀐 책상 · 다이어리를 화면에 다시 */
+    function draw(book) {
+        dsPaint(); deskItemsRender();
+        if (book) { refreshLayout(); dkSync(true); dyPaint(); dkDeskBooks(); }
+    }
+    function bar(c, u) {                                                       // 안내 한 줄 + ✕ (단추 = 진짜 꾸미기 창 · 책상 꾸미기를 불러요)
+        const t = c ? tipOf(c) : '', acc = c && window.accKind && accKind(c.id), b = document.createElement('div'); b.id = 'dkTry'; b.className = 'dk-try';
+        const B = c && !acc ? (dcTabs(u).length ? `<button type="button" onclick="dcOpen('${u}')">🎨 꾸미기</button>` : '') + (c.flat ? '' : '<button type="button" onclick="deskEditOpen()">🛠 옮기기</button>') : '';
+        if (t || B) b.innerHTML = `<div class="dk-try-tip">${t ? `<span>${t}</span>` : ''}${B ? `<div>${B}</div>` : ''}</div>`;
+        const x = document.createElement('button'); x.type = 'button'; x.id = 'dkTryX'; x.className = 'try-x dk-try-x'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기'); x.onclick = deskTrialEnd;
+        document.body.append(b, x);
+    }
+
+    function start(c, skin, S, book) {
+        const st = q('deskStage'); if (!st || R) return;
+        /* 1) 내 책상 떼어 두기 */
+        R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && rdOn()), on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
+        if (R.dark) rdSet(false);
+        R.win.forEach(([m]) => { m.style.display = 'none'; });
+        const ns = document.createElement('div'); ns.id = 'deskStage'; ns.className = 'desk-stage'; ns.innerHTML = deskStageIn(); st.replaceWith(ns);
+        Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, dkFresh()); DS.edit = null; DS.gone = [];
+        H.classList.remove('desk-edit'); H.classList.add('dk-trial', 'desk-on');
+        /* 2) 빈 책상의 설정 (메모리에만) */
+        shopTry('desk', true); SHOP_TRY.desk = true;
+        put(DS_KEY, skin ? { [skin.k]: 'try' } : {}); put(DSO_KEY, skin ? [{ u: 'try', id: skin.id, start: 1 }] : []);
+        put(DYO_KEY, book ? [book] : []); if (book) { put(DY_KEY, BOOK); put(DK_KEY, { [BOOK]: FOLD }); }
+        const L = items(c, S); DK.items = L; dkItemsPut(L); dkLoad();
+        if (S.own) { S.own(dkItem(ID + c.id)); dkSave(); }
+        if (c && c.hold === 'tape') tapes(c);
+        /* 3) 그리기 */
+        if (book) curSet(dkAt(1));
+        draw(book); if (c) bar(c, ID + c.id); else bar(null);
+        const me = R; setTimeout(() => {                                       // ✨ 처음 한 번 열어 둬요 (누르면 되는 것을 대신 눌러 줄 뿐이에요)
+            if (R !== me || !c) return; const u = ID + c.id, el = dkElOf(u); if (!el) return;
+            if (S.edit) { deskEditOpen(); return; }
+            if (S.open && !c.p3) { const r = el.getBoundingClientRect(); dkItemTap(el, r.left + r.width / 2, r.top + r.height / 2); return; }
+            if (dcTabs(u).length) { const r = el.getBoundingClientRect(); H.classList.toggle('dk-trial-l', r.left + r.width / 2 > innerWidth / 2); dcOpen(u); }   // 창은 소품 반대쪽에
+        }, 350);
+    }
+    /* 🎀 마테 정리함 = 상점 테이프를 꽂아 둬요 (마지막 두 칸은 비워서 꽂아 볼 수 있게) */
+    async function tapes(c) {
+        const me = R, n = (c.slots || []).length || 10; let L = [];
+        try { const C = window.sbShelf ? await sbShelf('tape') : []; L = await Promise.all(C.slice(0, n).map(x => x.take().catch(() => null))); } catch (e) { console.warn('🎀 적용해보기', e); }
+        L = L.filter(x => x && x.th && x.q0); if (R !== me || !me || !L.length) return;
+        SHOP_TRY.own = { tape: Array.from({ length: n }, (_, i) => Object.assign({}, L[i % L.length], { id: 'try-tape-' + i, q: L[i % L.length].q0, n: 1, u: [], x: {} })) };
+        put('diary_desk_tape', { [ID + c.id]: SHOP_TRY.own.tape.map((e, i) => i < Math.max(1, n - 2) ? e.id : null) });
+        dktApi.reload();
+    }
+
+    /* 🏪 여는 곳 = js/shopget.js shZoom · id = 소품 · 벽지 · 책상판 상품 → 열었으면 true (아니면 상점이 크게 보기로) */
+    window.deskTrial = id => {
+        const c = dkCat(id), skin = c ? null : dsCat(id), S = (c && SET[c.kind]) || {}, book = S.book ? bookLine(S.book) : null;
+        if (!(c || skin) || !q('deskStage') || (S.book && !book) || (!UI.desk() && !book)) return false;   // 📱 책상이 없는 폰 = 악세사리만
+        deskTrialEnd();
+        const go = async () => { while (giftBusy) await waitMs(120); try { start(c, skin, S, book); } catch (e) { console.warn('🏪 적용해보기', e); deskTrialEnd(); } };   // 🎁 처음 선물을 정하는 중이면 끝난 뒤에
+        if (H.classList.contains('desk-show') && UI.desk()) { deskTopGo(go); return true; }   // 떠 있는 다이어리 = 먼저 저장하고 내려놓아요
+        if (isCoverOpen) { Promise.resolve(saveData(false)).catch(() => {}).then(() => { dkFoldShut(); go(); }); return true; }
+        go(); return true;
+    };
+    window.deskTrialEnd = () => {
+        if (!R) return; const B = R;
+        /* 1) 빈 책상에서 열린 것 모두 닫기 */
+        ['dcRingStop', 'closeLabeler', 'closeDigicam', 'closeStickerPrinter', 'closeTablet', 'fpHide', 'dvClose', 'deskReset'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn('🏪 ' + f, e); } });
+        if (H.classList.contains('desk-show')) { const w = q('diaryWrapper'); if (window.dkCvOut) dkCvOut(); dkFoldShut(); w.getAnimations().forEach(a => { a.onfinish = a.oncancel = null; a.cancel(); }); w.style.transformOrigin = ''; deskAnim = false; H.classList.remove('desk-show', 'dk-bgon', 'dk-landing', 'dk-bgrev'); if (window.accSync) accSync(); }
+        ['dkTry', 'dkTryX'].forEach(id => { const e = q(id); if (e) e.remove(); });
+        /* 2) 내 책상 도로 끼우기 */
+        R = null; const now = q('deskStage'); if (now) now.replaceWith(B.st);
+        Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, B.DK); [DS.edit, DS.gone] = B.ds;
+        SHOP_TRY.desk = false; SHOP_TRY.own = null; shopTry('desk', false);
+        H.classList.remove('dk-trial', 'dk-trial-l'); H.classList.toggle('desk-edit', B.edit); H.classList.toggle('desk-on', B.on);
+        if (DK.filing) { DK.filing = false; if (!DK.edit) dkSave(); }            // 그사이 파일이 만들어진 소품 번호
+        dkBuild(); curSet(B.date); if (window.dktApi) dktApi.reload();
+        draw(true); deskModeRender(); if (DK.edit) { deskSelect(null); deskEditPaint(); }
+        if (window.rdSet && rdOn() !== B.dark) rdSet(B.dark); if (window.fpSync) fpSync();
+        B.win.forEach(([m, d]) => { m.style.display = d; });
+    };
+    window.deskTryOn = () => !!R;
+    window.deskReal = () => R ? R.DK : DK;                                      // 늘 내 책상 (가진 것을 셀 때 · js/mine.js)
+    window.dkTrialNoSave = () => { if (!R) return false; if (window.showMsg) showMsg('🏪 적용해보기에서는 저장되지 않아요'); return true; };   // 🏷️📷🖨️ 기계가 만든 것 = 만들어 보기만
+    document.addEventListener('keydown', e => {                                 // Esc = 지금 하던 것부터 하나씩
+        if (!R || e.key !== 'Escape' || [...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex' && m.id !== 'deskBoxModal')) return;
+        if (document.querySelector('.dv') || document.body.classList.contains('cal-on')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (H.classList.contains('desk-show')) dkModeExit(); else if (DK.edit) deskEditEnd(false); else deskTrialEnd();
+    }, true);
+})();
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['desktry'] = true;

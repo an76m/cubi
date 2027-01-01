@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/aquarium.js
    🐠 수족관 (도련 12-08 '거실어항 → 수족관 · 수족관에서 받아 와서 책상 어항에서 키우기 · 밥 · 물 갈기 · 기계 · 새끼 · 자라고 · 잘못 키우면 죽기도' · 첫 판 = 보면서 고쳐요)
-   쓰는 부품 : desktry · deskown · deskitem · deskmenu · app · deskview
+   쓰는 부품 : deskitem · deskmenu · deskown · app · deskview
    - 🏪 장소 '수족관' (이동 창 칸 · data-place="aqua") = 물고기 · 먹이 · 기계 받기 (무료) → 고른 책상 어항에 바로 들어가요
    - 🐟 어항 = 책상 소품 종류 '어항' (또는 3D 보기가 있는 소품) · 키우는 기록 = 그 소품 o.aq (소품 목록 diary_desk_own · 🎨 꾸미기 cs 와 같은 곳 · dkPersist) · 💤 읽기 · 쓰기 전에 늘 deskOwnReady (목록을 아직 안 읽었으면 먼저)
        o.aq = { t: 마지막 계산 시각, dirt: 물 더러움 0~100, food: 먹이 횟수, mc: { 기계: 1 켬 · 0 끔 (없으면 안 달림) }, fish: [{ i, k: 종, sx: 'm' | 'f', g: 자란 날, hp, ful: 배부름 }],
@@ -37,6 +37,7 @@
         a.dirt = +a.dirt || 0; a.food = +a.food || 0; if (!a.t) a.t = Date.now();
         return a;
     }
+    window.aqSample = o => { const a = aqOf(o); Object.keys(AQ_FISH).slice(0, 2).forEach((k, i) => a.fish.push(newFish(k, i ? 'f' : 'm', AQ_FISH[k].adult))); };   // 🏪 적용해보기 = 물고기 두 마리를 넣어 둬요 (js/desktry.js)
     const keep = o => { if (window.dkPersist) dkPersist(o); };
     const ownReady = async () => { if (!window.deskOwnReady) return true; try { return !!(await deskOwnReady()); } catch (e) { return false; } };   // 💤 가진 소품 목록 먼저 (js/desk.js)
     const noList = () => sayMsg('🐠 어항 기록을 읽지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 해 주세요.');

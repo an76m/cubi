@@ -105,7 +105,7 @@
 
     async function roomExit() {
         if (busy || document.getElementById('roomExit')) return;
-        busy = true;
+        deskTrialEnd(); busy = true;
         try {
             if (document.documentElement.classList.contains('dk-bgon') && window.pgCloseAsk && !(await pgCloseAsk())) return;   // 📔 다이어리모드 = ✕ 와 같은 알림 먼저 '이 기기에서만 이어서' [확인] (도련 12-18 '전원 버튼을 눌러도 화면 중앙에 메세지')
             if (window.phonePaintOn && phonePaintOn()) { await closePhonePaint(); if (phonePaintOn()) return; }   // 🎨 그림판 = 홈 · ✕ 와 같은 [닫기] 창 먼저 (이 기기에 저장 · 도련 12-18)

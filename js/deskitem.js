@@ -125,6 +125,7 @@
             return true;
         }
         const dkCat = id => DK_CAT.get(id) || null;
+        const dkItem = u => DK.items.find(x => x.u === u) || null;              // 지금 책상의 그 소품 (u = 하나하나 번호)
         const dkElOf = u => u ? document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`) : null;   // 책상 위 그 소품 (u = 하나하나 번호)
         const dkUnder = (x, y) => document.elementsFromPoint(x, y).filter(e => !e.closest('.dkm-ghost'));   // 그 자리 아래 (끌고 있는 그림은 빼고)
         const dkDef = el => dkCat(el.dataset.id) || {};
@@ -142,7 +143,18 @@
         };
         const DK_SNAP = 'malang_desk_snap';
         const dkGet = lsGet, dkSet = lsSet;                                     // 🧰 js/util.js
-        const DK = { s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} };   // art = 🖼 사진 넣은 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
+        const dkFresh = () => ({ s: 1, sel: null, zone: null, snap: dkGet(DK_SNAP, true), base: {}, items: [], seen: '', art: {} });   // 빈 책상 (🏪 적용해보기 = 이것으로 바꿔 끼워요 · js/desktry.js)
+        const DK = dkFresh();   // art = 🖼 사진 넣은 그림 {u: 그림} (종류 폴더 파일에서 읽어 둔 것)   // base = 저장한 자리 (화면이 좁아 당겨 보여 줘도 그대로)
+        const dkIsTank = c => !!c && (c.kind === '어항' || !!c.view);           // 🐠 어항 = 소품 종류 '어항' 또는 3D 보기 소품 (js/aquarium.js)
+        window.dkTanks = () => DK.items.filter(o => dkIsTank(dkCat(o.id)));
+        /* 🎨 크게 뜨는 기계 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* 그림 + 소품.mach 자리값 (화면 · 단추 · 나오는 곳 %)
+           톡한 소품 → 내가 가진 것 → 샵 상품 순 · 그림이나 자리값이 없으면 null (짐작하지 않아요 · 상품공방 검수) · 🏷️ js/labeler.js · 🖨️ js/stickerprinter.js · 📷 js/digicam.js */
+        function dkArtOf(el, f) {
+            const ok = o => !!o && (o.can || []).includes(f) && !!o.big && !!o.mach && typeof o.mach === 'object';
+            const t = el && el.dataset && el.dataset.id ? DK_CAT.get(el.dataset.id) : null; if (ok(t)) return t;
+            return DK.items.map(o => DK_CAT.get(o.id)).find(ok) || DESK_ITEMS.find(ok) || null;
+        }
+        window.dkCat = dkCat; window.dkItem = dkItem; window.dkArtOf = dkArtOf;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskitem'] = true;

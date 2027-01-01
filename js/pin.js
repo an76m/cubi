@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pin.js
    🪡 손에 든 핀셋 : 따라오기 · 쉬기 · 창 비켜 가기
-   쓰는 부품 : gdown · gdpic · space · twz · abspace · gdhand · pref */
+   쓰는 부품 : gdown · space · gdpic · deskgd · abspace · gdhand · pref */
 
         /* 🗑️ 삭제 = 🩷 핀셋으로 뜯어서 버리기 (도련 · 2026-10-17 · 현실에서 스티커를 뜯어 버리는 느낌)
            - 삭제를 누르면 큼직한 핀셋이 나와서 마우스를 따라다녀요 (터치는 손가락이 닿는 곳으로) · 핀셋 끝 = 포인터 · 기울기는 글쓰기 필기구와 같아요
@@ -138,7 +138,7 @@
         let pinA = false, pinPt = 'mouse', pinByeT = 0, pinGlideT = 0, pinSpot = null;   // pinSpot = 비켜나 쉬는 자리 (판 안의 비율 · 책을 옮겨도 같이)
         const pinIsAuto = () => !!(pinEl && pinEl._auto);
         const pinHost = () => {                                                 // 옆에 떠 있을 판 (정리 공간 = 이형지북 · 다이어리모드 = 다이어리) · 없으면 안 떠요
-            const L = window.pinForce && pinForce() ? [...document.querySelectorAll('#absRoom .ab-rel.srt[data-pg]')] : !pinOpen() || !spOpen() || (UI.desk() && !document.documentElement.classList.contains('dk-bgon')) ? [] : [spHost(), ...document.querySelectorAll('#dyBack .dy-cov')];
+            const L = window.pinForce && pinForce() ? [...document.querySelectorAll('#absRoom .ab-rel.srt[data-pg]')] : !pinOpen() || !spOpen() || (spKeep() && UI.desk() && !document.documentElement.classList.contains('dk-bgon')) ? [] : [spHost(), ...document.querySelectorAll('#dyBack .dy-cov')];
             const R = L.map(n => n && n.getBoundingClientRect()).filter(r => r && r.width); if (!R.length) return null;
             return { l: Math.min(...R.map(r => r.left)), t: Math.min(...R.map(r => r.top)), r: Math.max(...R.map(r => r.right)), b: Math.max(...R.map(r => r.bottom)) };
         };

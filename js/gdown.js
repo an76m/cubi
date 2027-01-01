@@ -57,11 +57,11 @@
         window.gdStarter = () => GD_STARTER.slice();   // 🛟 되살린 목록 (js/deskgift.js giftEnsure)
         const cabOwn = g => { const st = gdOwnSet(), all = cabAll(g), H = window.deskBagHold ? deskBagHold() : null; return st ? all.filter(id => st.has(id) && !(H && H.g.has(id))) : []; };   // 🛍️ 봉투 속 문구는 꺼낼 때까지 없어요 (💻 📲 · js/desk.js)   // 목록이 없으면 = 아무것도 없어요 (처음엔 문구 없음 · 도련 10-31)
         /* 🪡 핀셋 쓰는 법 스위치 (도련 12-29) : 'auto' = 저절로만 · 'hand' = 예전처럼 손으로 꺼내 들기만 · 'both' = 둘 다
-           - 수동 코드(꺼내기 · 들기 · 공중에 내려놓기)는 지우지 않고 그대로 있어요 → 여기 값만 바꾸면 다시 돼요 · 연습장(사용해보기)은 늘 수동
+           - 수동 코드(꺼내기 · 들기 · 공중에 내려놓기)는 지우지 않고 그대로 있어요 → 여기 값만 바꾸면 다시 돼요 · 🏪 연습장(사용해보기)도 똑같아요 (써 볼 핀셋 = js/space.js spTwz)
            - 저절로 = 가진 핀셋(봉투 속 빼고)이 다이어리 옆에 떠 있다가 스티커를 누를 때만 날아와 집어요 (js/elements.js pinCome) · 여러 개면 문구함에서 골라요 (gdMain) */
         let TWZ_MODE = 'auto';
-        const twzHandOk = () => TWZ_MODE !== 'auto' || !spKeep();               // 손으로 꺼내 들어도 되나요
-        const twzAutoId = () => TWZ_MODE === 'hand' || !spKeep() || gdIsTwz(gdHeld) ? '' : gdMain('tweez') || '';   // 저절로 쓰는 핀셋 (없으면 '')
+        const twzHandOk = () => TWZ_MODE !== 'auto';               // 손으로 꺼내 들어도 되나요
+        const twzAutoId = () => TWZ_MODE === 'hand' || gdIsTwz(gdHeld) ? '' : spTwz() || gdMain('tweez') || '';   // 저절로 쓰는 핀셋 (없으면 '')
         const twzCan = () => gdIsTwz(gdHeld) || !!twzAutoId();                 // 지금 스티커를 뗄 수 있나요
         const twzNoHand = id => gdIsTwz(id) && !twzHandOk();                   // 이 문구는 꺼내기 대신 고르기
         const gdIsTwz = id => !!id && cabGOf(id) === 'tweez';                    // 🪡 핀셋 (디자인이 여럿이어도 · 도련 11-02)
@@ -144,7 +144,7 @@
 
         window.gdFilesFill = gdFilesFill; window.gdOwnList = gdOwnList; window.gdSetList = gdSetList; window.gdShopList = gdShopList; window.gdGive = gdGive;
         window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk;
-        window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : gdMain('tweez');
+        window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : spTwz() || gdMain('tweez');
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['gdown'] = true;

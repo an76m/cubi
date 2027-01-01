@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdtry.js
    🏪 문구 사용해보기 = 가상 연습장 (도련 11-12)
-   쓰는 부품 : gdhand · draw · stkcut · papermaker · ruler · gdpic · app
+   쓰는 부품 : draw · stkcut · gdhand · papermaker · ruler · app · gdpic
    - 샵의 문구 [사용해보기] → 화면 가득 펼친 연습장 · 그 문구를 손에 들고 바로 써 봐요 (버튼 없이 · 한 줄 안내)
    - 진짜와 가상은 따로예요 : 진짜 다이어리 · 문구함 · 드라이브 · 스티커 서랍과 아무 상관이 없어요 · 저장 없음 · 닫으면 다 사라져요
    - 크기 = 진짜 다이어리 페이지와 같은 비율 (페이지 440 × 640 · 문구는 🧁 상품공방 크기 그대로 · js/gdpic.js)
@@ -19,7 +19,7 @@
     const TIP = {
         pen: '✏️ 종이 위를 끌어서 써 보세요', hi: '🖍 끌어서 칠해 보세요', erase: '🧽 쓴 글씨를 문질러 지워 보세요',
         ruler: '📏 자를 대고 그어 보세요 · 🔪 칼로 스티커도 반듯하게', knife: '🔪 스티커 위를 끌어서 잘라 보세요', scissors: '✂️ 모조지 위를 빙 둘러 오려 보세요',
-        tweez: '🪡 스티커를 집어서 옮겨 보세요', clip: '📎 종이 가장자리에 꽂아 보세요', tape: '🩹 끌어서 테이프를 발라 보세요', punch: '🕳️ 가운데 구멍 자리를 눌러 뚫어 보세요'
+        tweez: '🪡 스티커를 잡고 끌어 보세요 · 핀셋이 저절로 집어요', clip: '📎 종이 가장자리에 꽂아 보세요', tape: '🩹 끌어서 테이프를 발라 보세요', punch: '🕳️ 가운데 구멍 자리를 눌러 뚫어 보세요'
     };
     const PENS = { pen: 1, hi: 1, erase: 1, ruler: 1 };                           // 그중 펜꽂이 필기구
     let G = null;                                                                 // 지금 연습장 (닫으면 null · 아무것도 남지 않아요)
@@ -65,7 +65,7 @@
         r.querySelector('.gdt-x').onclick = gdTryOff;
         st.addEventListener('pointerdown', down);
         fit();
-        G.sp = { page: () => G.page, host: () => G.st, book: () => G.st, open: () => true, rect: p => p.getBoundingClientRect(), keep: false };
+        G.sp = { page: () => G.page, host: () => G.st, book: () => G.st, open: () => true, rect: p => p.getBoundingClientRect(), keep: false, twz: g === 'tweez' ? id : gdMain('tweez') || ((gdPicOf('tweez')[0] || {}).id || '') };   // twz = 저절로 집는 핀셋 (써 볼 것 → 내 것 → 상점 것)
         spUse(G.sp); shopTry('gd', true);                                                              // 🏠 연습장 = 저장하지 않는 공간 (닫으면 진짜 다이어리로)
         start();
         return true;
@@ -89,7 +89,7 @@
         }
         if (!PENS[g]) {                                                           // 🪡 📎 🕳️ 🩹 ✂️ = 판에 놓고 바로 손에 (js/gdhand.js gdPick · gdHold)
             if (g === 'tweez') STK.forEach((u, i) => stick(u, (G.one ? 40 : PW + 30) + i * 125, 220 + (i % 2) * 110, 100));   // 🎀 샘플 스티커 셋
-            gdPick(G.id); gdHold(G.id, b0.left + b0.width * (G.one ? .5 : .62), b0.top + b0.height * .55);
+            if (g !== 'tweez') { gdPick(G.id); gdHold(G.id, b0.left + b0.width * (G.one ? .5 : .62), b0.top + b0.height * .55); }
             if (g === 'scissors') { const c = document.createElement('canvas'); c.width = 360; c.height = 420; paperDraw(c); openPaperSheet(c.toDataURL()); scsMore(); }   // ✂️ 샘플 모조지 (js/papermaker.js) + 🪡 핀셋 · 사용법
             return;
         }
@@ -101,12 +101,10 @@
         drawWith(pen, mx + 40, my + 120);
         if (g === 'ruler') rulerKnife(b0);
     }
-    /* ✂️ + 🪡 가위로 오린 모조지스티커는 핀셋으로 떼어 붙여요 (도련 11-13) : 페이지에 핀셋을 놓고 (톡 = 손에 · js/gdhand.js gdPick) · 왼쪽 쪽에 사용법 쪽지 */
+    /* ✂️ + 🪡 가위로 오린 모조지스티커는 핀셋으로 떼어 붙여요 (도련 11-13 · 핀셋은 저절로) : 왼쪽 쪽에 사용법 쪽지 */
     function scsMore() {
-        const tw = ((window.gdPicOf ? gdPicOf('tweez') : [])[0] || {}).id;
-        if (tw && !gdEl(tw)) { gdPick(tw); const el = gdEl(tw); if (el) gdCenter(el, G.one ? PW * .2 : PW * .22, PH * .8); }   // 🪡 왼쪽 아래 (모조지에 안 가리게)
         const n = document.createElement('div'); n.className = 'gdt-note' + (G.one ? ' one' : '');
-        n.innerHTML = '<b>✂️ 가위 사용법</b><span>① 가위 끝 <b>＋</b>를 모조지 위에 대고 빙 둘러 그려 처음 자리로 돌아오면 오려져요</span><span>② 🪡 핀셋을 톡 해서 들어요</span><span>③ 오린 조각을 핀셋으로 집어 떼어 페이지에 붙여요</span>';
+        n.innerHTML = '<b>✂️ 가위 사용법</b><span>① 가위 끝 <b>＋</b>를 모조지 위에 대고 빙 둘러 그려 처음 자리로 돌아오면 오려져요</span><span>② 가위를 내려놓고 오린 조각을 잡으면 🪡 핀셋이 저절로 집어요</span><span>③ 그대로 떼어 페이지에 붙여요</span>';
         G.st.insertBefore(n, G.page);                                            // 붙인 스티커가 쪽지 위로
     }
     /* 📏 + 🔪 자를 만든 까닭 (도련 11-13) : 칼만으로는 스티커가 똑바로 안 잘려요 → 자를 대고 반듯하게

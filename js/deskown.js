@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskown.js
    📦 내 소품 목록 : 읽기 · 저장 · 되살리기 · 사진 넣은 소품
-   쓰는 부품 : deskitem · coll · deskgift · mine · drvname · drvfile · pref */
+   쓰는 부품 : coll · deskitem · deskgift · drvfile · drvname · mine · desk */
 
         /* 📦 내 소품 목록 */
         /* 💾 저장은 둘로 나눠요 (도련 11-06) : 🔐 소품 / 목록N.json 'diary_desk_own' = 가진 소품 전부 (이게 '가진 것') · 📍 배치.json 'diary_desk_pos' = 책상 위에 놓인 것의 자리만 { u: { x, y, lz, fl, lp, lb, on } }
@@ -28,18 +28,19 @@
         function dkItemsPut(L, mem) { if (typeof prefSet !== 'function') return; const { own, pos } = dkSplit(L); if (!DK.partial) { if (mem && drive.ready && !drive.guest) store.putLoaded(DK_OWN_KEY, JSON.stringify(own)); else prefSet(DK_OWN_KEY, DK_OWN_LOCAL, own); } prefSet(DK_POS_KEY, DK_POS_LOCAL, pos); }   // 💤 mem = 처음 선물 그대로 (목록 파일은 바뀔 때 처음 · 도련 11-07)   // 💤 목록을 아직 안 읽었으면 자리만 (가진 것은 그대로 · 도련 11-07)   // 바뀐 쪽 파일만 올라가요 (store 가 같은 값이면 안 올려요)
         dkBuild();
         if (window.prodHook) prodHook(() => { dkBuild(); if (document.getElementById('deskStage') && !DK.edit && !DK.drag) { deskItemsRender(); deskBoxRender(); } });   // 📦 내 실물이 바뀌면 소품 다시 (js/mine.js)
-        window.deskOwnIds = () => DK.items.map(o => o.id);                     // 📦 가진 소품 (실물이 없는 것 만들기 · js/mine.js)
+        window.deskOwnIds = () => deskReal().items.map(o => o.id);                     // 📦 가진 소품 (실물이 없는 것 만들기 · js/mine.js)
         const dkStarter = () => DESK_ITEMS.filter(d => !d.nost).map(d => Object.assign({ u: d.id, id: d.id, at: 'desk', x: d.x, y: d.y }, d.fl && dkFlipOk(d) ? { fl: 1 } : {}));   // ↔ 처음엔 돌린 모습 (상품 '소품.fl' · 상품공방)   // 🎁 기본 세트 선물
         /* 💤 소품 목록 = 보관함 · 꾸미기 · 받기 · 버리기 때 (도련 11-07 · 만 개여도 앱을 켤 때 안 읽어요 · js/drvchunk.js keyFileLoad)
              DK.partial = 아직 안 읽음 : 책상 위 것만 (배치.json 의 무엇 + 자리) · 가진 것 목록은 안 써요 */
         const dkLazy = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && typeof keyFileOn === 'function' && !keyFileOn('dkown');
         let dkOwnP = null, dkOwnGen = -1;
         function dkOwnReady() {
+            if (shopTryOn()) return Promise.resolve(true);                        // 🏪 빈 책상 = 이미 다 있어요 (내 목록은 닫은 뒤에)
             if (!dkLazy()) { if (DK.partial) { DK.partial = false; dkLoad(); } return Promise.resolve(true); }
             if (dkOwnP && dkOwnGen === drive.gen) return dkOwnP;
             const gen = dkOwnGen = drive.gen;
             dkOwnP = keyFileLoad('dkown').then(async ok => {
-                while (giftBusy) await waitMs(120);      // 🎁 선물 · 되살리기를 정하는 중이면 끝난 뒤에
+                while (giftBusy || shopTryOn()) await waitMs(120);      // 🎁 선물 · 되살리기를 정하는 중이면 끝난 뒤에
                 if (gen !== drive.gen || !ok) return false;
                 const ed = DK.edit && DK.back ? { items: DK.items, back: JSON.parse(DK.back.items) } : null;   // 🛠 꾸미는 중에 목록이 왔어요 (도련 11-08 : 꾸미기는 목록 없이 먼저 열려요)
                 if (DK.edit && !ed) return true;
@@ -145,7 +146,7 @@
         }
 
         async function dkFilesFill() {                                             // 파일이 아직 없는 소품 (🎁 기본 세트 선물 · 다른 기기 것은 이미 있어요) → 만들기 · 드라이브를 읽은 뒤에만
-            if (DK.filing || DK.edit || DK.fresh || DK.partial || giftBusy || typeof drive === 'undefined' || !drive.ready) return;   // 🎁 선물을 정하는 중이면 기다려요 (선물은 종류 폴더에 안 만들어요)
+            if (shopTryOn() || DK.filing || DK.edit || DK.fresh || DK.partial || giftBusy || typeof drive === 'undefined' || !drive.ready) return;   // 🎁 선물을 정하는 중이면 기다려요 (선물은 종류 폴더에 안 만들어요)
             const need = DK.items.filter(o => !o.c && !o.g && !o.mk && !dkAdding.has(o.u)); if (!need.length) return;
             DK.filing = true;
             try { for (const o of need) await dkFileAdd(o, 'basic'); }
@@ -168,7 +169,6 @@
         /* 💾 소품 정보 저장 : 🛠 꾸미는 동안(커스텀 · 사진 미리 보기)은 저장하지 않고 들고만 있다가 하단 ✔ 완료 때 한꺼번에 (취소 = 처음대로 · 도련 10-28 : 완료는 하나)
              sys = 알람이 울린 날처럼 꾸미기와 상관없는 기록 → 꾸미는 중에도 바로 (취소해도 남아요) */
         function dkPersist(it, sys) {
-            if (dkTryItem(it.u)) return;                                          // 🏪 가상 빈 방 소품 = 저장할 곳이 없어요 (deskTrial)
             if (!(DK.edit && DK.back)) { dkSave(); return; }
             if (!sys) return;
             const b = JSON.parse(DK.back.items), i = b.findIndex(x => x.u === it.u), rec = JSON.parse(JSON.stringify(it));
@@ -176,6 +176,7 @@
             DK.back.items = JSON.stringify(b);
             dkItemsPut(b);
         }
+        window.dkPersist = dkPersist;
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['deskown'] = true;

@@ -134,7 +134,6 @@
         const f = { worn: [210, 90, .2, .16], off: [260, 110, .18, .2], hook: [320, 220, .06, .06], back: [240, 120, .12, .14], twang: [200, 150, .14, .25] }[k], C = f && typeof sndFx === 'function' && sndFx(); if (!C) return;
         try { const t = C.currentTime, a = C.createOscillator(), g = C.createGain(); a.type = 'triangle'; a.frequency.setValueAtTime(f[0], t); a.frequency.exponentialRampToValueAtTime(f[1], t + f[3]); g.gain.setValueAtTime(f[2], t); g.gain.exponentialRampToValueAtTime(.001, t + f[3]); a.connect(g).connect(C.destination); a.start(); a.stop(t + f[3]); } catch (e) {}
     }
-    window.accSound = sound;
     const pt = e => [e.clientX / S.o.z, e.clientY / S.o.z];
     function hold(ev) { S.ptr = ev.pointerId; follow(ev, e => { if (S.B) S.B.move(...pt(e)); }, () => { S.ptr = null; document.documentElement.classList.remove('bd-hold'); if (S.B) { S.B.up(); sync(); } }); document.documentElement.classList.add('bd-hold'); }
     function wornDown(ev, o, id) {                                                 // 채운 밴드를 잡으면 = 그 순간부터 고무줄

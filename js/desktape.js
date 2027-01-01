@@ -1,19 +1,18 @@
 /* 말랑달콤 다이어리 - js/desktape.js
    🎀 마테 정리함 (도련 11-03 · 💻 📲 책상 · 현실처럼 : 다꾸러들은 마스킹테이프를 꺼내 세워 두고 골라 써요)
-   쓰는 부품 : deskdrawer · deskmove · deskgd · outsheet · pref · deskitem · ownlist
+   쓰는 부품 : deskdrawer · deskgd · deskitem · deskmove · outsheet · own · ownlist
    - 상품 '담는것' = tape 인 책상소품 (상품공방 '마테 정리함' · 도련 11-06 · 종류가 달라도 돼요) · 칸 = 상품 '소품.slots' (그림 위 세로 칸 · [왼, 위, 오른, 아래] %) · 앞벽 그림이 있으면 앞 가로대가 롤 앞을 가려요
    - 🛍️ 봉투의 마스킹테이프 카드를 정리함에 끌어다 놓으면 = 정리함 그림이 크게 뜨고 꽂을 빈 칸을 골라요 (서랍장처럼 · 도련 11-04) · 칸이 모자라면 안 들어가요 (봉투에 그대로)
    - 꽂힌 롤 = 옆모습 (그 테이프 무늬 · 남은 길이만큼 지름이 줄어요) · 톡 = 다이어리를 펴고 바로 페이지에 붙여요 (정리함엔 그대로)
-   - 🛠 책상 꾸미기 : 롤은 정리함의 일부 (롤을 잡아도 정리함째 옮겨요 · 도련 12-04) · 🏪 가상 빈 방 정리함만 롤을 끌어 다른 칸 · 밖 = 빼기
+   - 🛠 책상 꾸미기 : 롤은 정리함의 일부 (롤을 잡아도 정리함째 옮겨요 · 도련 12-04) 
    - 정리함에 꽂힌 테이프는 바구니 · 서랍 마스킹테이프 칸에 안 보여요 (js/desk.js deskBagHold 의 s 에 더해요 · 한 곳에만 있어요)
    - 저장 : 'diary_desk_tape' { 소품 u: [칸마다 테이프 id | null] } → 🔐 설정 / 배치.json (도련 11-06 · js/drvkey.js DESK_FILE_KEYS · 게스트 'malang_desk_tape') */
 (function () {
     const DKT_KEY = 'diary_desk_tape', DKT_L = 'malang_desk_tape';
     const T = { list: null, loading: false, fresh: false, tmp: new Map(), ov: {}, wait: new Map() };   // wait = 임시 롤을 누르고 기다리는 중 (tmp → [ok])   // ov = { 정리함 u: [칸마다 임시 롤 id] } (저장 전 · 화면에만)   // fresh = 방금 새로 읽은 목록 (없는 테이프를 뺄 때만)
     const desk = UI.desk;
-    const trying = () => !!T.try;                                             // 🏪 가상 빈 방 정리함 (js/desktry.js deskTrial · 도련 11-12 · 11-27) = 그 칸은 화면에만 (저장할 곳 없음)
-    const read = () => { const v0 = typeof prefGet === 'function' ? prefGet(DKT_KEY, DKT_L) : null, v = v0 && typeof v0 === 'object' && !Array.isArray(v0) ? v0 : {}; return T.try ? Object.assign({}, v, JSON.parse(JSON.stringify(T.try.M))) : v; };   // 가상 정리함 칸 = 그 정리함만 따로
-    const write = v => { if (trying()) { T.try.M = { [T.try.u]: v[T.try.u] || [] }; trayPaint(); return; } if (typeof prefSet === 'function') prefSet(DKT_KEY, DKT_L, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 정리함에 꽂으면 서랍 투명 칸에서 빠져요 (도련 12-07)
+    const read = () => { const v0 = typeof prefGet === 'function' ? prefGet(DKT_KEY, DKT_L) : null, v = v0 && typeof v0 === 'object' && !Array.isArray(v0) ? v0 : {}; return v; };
+    const write = v => { if (typeof prefSet === 'function') prefSet(DKT_KEY, DKT_L, v); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 정리함에 꽂으면 서랍 투명 칸에서 빠져요 (도련 12-07)
     const isRack = el => !!el && dkDef(el).hold === 'tape';   // 🧺 상품 '담는것' = 마테 롤 (도련 11-06 · 종류가 아니라 상품)
     const slotsOf = el => (dkDef(el).slots || []).filter(r => Array.isArray(r) && r.length === 4);
     const entry = id => (T.list || []).find(e => e.id === id) || T.tmp.get(id) || null;   // T.tmp = 🎁 아직 드라이브에 저장 중인 처음 선물 롤 (먼저 보여 줘요)
@@ -31,7 +30,7 @@
     /* 정리함에 꽂힌 테이프 id (지금 책상에 있는 정리함만 · 다 쓴 · 버린 테이프는 빼요) */
     function held() {
         const M = read(), out = new Set();
-        document.querySelectorAll('#deskStage .desk-item, .ds-try-st .desk-item').forEach(el => { if (isRack(el)) (M[el.dataset.u] || []).forEach(id => { if (id) out.add(id); }); });
+        document.querySelectorAll('#deskStage .desk-item').forEach(el => { if (isRack(el)) (M[el.dataset.u] || []).forEach(id => { if (id) out.add(id); }); });
         return out;
     }
     window.dktHeld = () => desk() ? held() : new Set();
@@ -39,7 +38,7 @@
     /* 🛟 처음 선물 롤 되찾기 (도련 12-02 : 처음 선물 직후 앱을 바로 끄면 칸 저장이 빠졌어요 · 롤은 받았는데 정리함이 비어요)
        칸 기록이 한 번도 없는 정리함(처음담기 있음) + 어디에도 안 꽂힌 처음 선물 롤 → 받은 순서대로 꽂아요 (한 번 꽂으면 기록이 생겨서 다시 안 해요 · 손으로 뺀 정리함은 기록이 있어서 그대로) */
     function heal() {
-        if (trying() || !T.list || T.who !== who() || (typeof DK !== 'undefined' && DK.starting) || Object.values(T.ov).some(a => (a || []).some(Boolean))) return;
+        if (!T.list || T.who !== who() || (typeof DK !== 'undefined' && DK.starting) || Object.values(T.ov).some(a => (a || []).some(Boolean))) return;
         const M = read(), H = held(); let did = false;
         const free = T.list.filter(e => e.k === 'tape' && e.start && !H.has(e.id) && !(window.dsHas && dsHas(e.id)));
         document.querySelectorAll('#deskStage .desk-item').forEach(el => {
@@ -54,7 +53,7 @@
         if (!desk()) return;
         heal();
         const M = read(); let dirty = false;
-        document.querySelectorAll('#deskStage .desk-item, .ds-try-st .desk-item').forEach(el => {
+        document.querySelectorAll('#deskStage .desk-item').forEach(el => {
             let host = el.querySelector(':scope > .dkt-rack');
             if (!isRack(el)) { if (host) host.remove(); return; }
             if (!host) { host = document.createElement('div'); host.className = 'dkt-rack'; el.appendChild(host); }
@@ -66,7 +65,7 @@
             const img = el.querySelector(':scope > img'), d = dkDef(el);
             const iw = parseFloat(el.style.width) || el.offsetWidth, ih = parseFloat(el.style.height) || el.offsetHeight;
             host.innerHTML = S.map((r, i) => {
-                const id = ids[i]; if (!id || (T.list && !entry(id))) return DK.edit || (window.dkTryItem && dkTryItem(el.dataset.u)) ? '' : `<button type="button" class="dkt-empty" data-i="${i}" title="빈 칸 · 톡 = 서랍에서 꺼내 꽂기" style="left:${r[0]}%;top:${r[1]}%;width:${r[2] - r[0]}%;height:${r[3] - r[1]}%"></button>`;   // 🎀 빈 칸 톡 = 서랍 테이프 꽂기 (도련 11-11)
+                const id = ids[i]; if (!id || (T.list && !entry(id))) return DK.edit ? '' : `<button type="button" class="dkt-empty" data-i="${i}" title="빈 칸 · 톡 = 서랍에서 꺼내 꽂기" style="left:${r[0]}%;top:${r[1]}%;width:${r[2] - r[0]}%;height:${r[3] - r[1]}%"></button>`;   // 🎀 빈 칸 톡 = 서랍 테이프 꽂기 (도련 11-11)
                 const e = entry(id), q = e && e.q0 ? Math.max(.25, Math.min(1, e.q / e.q0)) : 1, th = e && e.th ? e.th : '';
                 const H = (r[3] - r[1]) * (.55 + .45 * q), W = (r[2] - r[0]) * .86;   // 남은 길이만큼 지름이 줄어요
                 return `<button type="button" class="dkt-roll${window.dsHas && dsHas(id) ? ' dkt-out' : ''}" data-i="${i}" data-id="${htmlEsc(id)}" title="🎀 마스킹테이프" style="left:${(r[0] + (r[2] - r[0] - W) / 2).toFixed(2)}%;top:${(r[3] - H).toFixed(2)}%;width:${W.toFixed(2)}%;height:${H.toFixed(2)}%"><i style="width:${(H / 100 * ih).toFixed(1)}px;height:${(W / 100 * iw).toFixed(1)}px;background-image:url(&quot;${htmlEsc(th)}&quot;)"></i></button>`;   // 무늬 = 테이프 결 그대로 세로로 (롤 둘레)
@@ -82,38 +81,18 @@
     function wire(b, el) {
         b.addEventListener('pointerdown', ev => {
             if (ev.button > 0) return;
-            const id = b.dataset.id, i = +b.dataset.i, u = el.dataset.u, tr = !!(window.dkTryItem && dkTryItem(u));
-            if (DK.edit && !tr) return;                                         // 🛠 책상 꾸미기 = 롤은 정리함의 일부 : 롤을 잡아도 정리함째 옮겨요 (도련 12-04 · 소품 끌기로 그대로 · 넣고 빼기는 평소 화면 칸 톡)
+            const id = b.dataset.id, i = +b.dataset.i, u = el.dataset.u;
+            if (DK.edit) return;                                         // 🛠 책상 꾸미기 = 롤은 정리함의 일부 : 롤을 잡아도 정리함째 옮겨요 (도련 12-04 · 소품 끌기로 그대로 · 넣고 빼기는 평소 화면 칸 톡)
             ev.preventDefault(); ev.stopPropagation();
-            if (!DK.edit && !tr) {             // 평소 : 톡 = 가운데로 · 끌기 = 손으로 꺼내기 (도련 11-11) · 🏪 가상 빈 방 정리함 = 꾸미기처럼 옮겨 보기 · 톡 = 빼기
-                const x0 = ev.clientX, y0 = ev.clientY;
-                const mv = e => { if (e.pointerId !== ev.pointerId || !dkFar(x0, y0, e)) return; off(); follow(id, { u, i }, e); };   // ✋ 끌기 시작 = 바로 큰 롤(꺼낸 모습)이 손을 따라와요 (도련 11-11)
-                const up = e => { if (e.pointerId !== ev.pointerId) return; off(); if (e.type === 'pointerup') use(id, b); };
-                const off = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); };
-                addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-                return;
-            }
-            dkDrag(ev, b, {                                                     // 🏪 가상 빈 방 정리함 : 롤 그림이 잡은 자리 그대로 따라와요 → 다른 칸 · 정리함 밖 = 빼기
-                grab: true, at: null, from: 'dkt-lift',
-                ghost: () => { const g = b.cloneNode(true); g.className = 'dkt-roll dkt-ghost'; return g; },
-                tap: () => { if (!trying()) return; const M0 = read(), f0 = (M0[u] || []).slice(); f0[i] = null; M0[u] = f0; write(M0); paint(); },   // 🏪 꽂힌 롤 톡 = 빼기 (아래 테이프 줄로)
-                drop: (x, y) => {
-                    const hit = slotAt(x, y), M = read(), from = (M[u] || []).slice();
-                    if (hit) {                                                  // 다른 칸으로 (차 있으면 서로 바꿔요)
-                        if (hit.u === u && hit.i === i) return;
-                        const to = hit.u === u ? from : (M[hit.u] || []).slice(), other = to[hit.i] || null;
-                        to[hit.i] = id; if (hit.u === u) to[i] = other; else { from[i] = other; M[hit.u] = to; }
-                        M[u] = from; write(M); paint(); return;
-                    }
-                    from[i] = null; M[u] = from; write(M); paint();             // 정리함 밖 = 서랍(마스킹테이프 칸)으로
-                    if (trying()) return;                                       // 🏪 = 아래 테이프 줄로 돌아가요
-                    if (window.dkwSay) dkwSay('🎀 서랍 마스킹테이프 칸으로 넣었어요', { getBoundingClientRect: () => ({ left: x - 40, width: 80, top: y }) });
-                }
-            });
+            const x0 = ev.clientX, y0 = ev.clientY;                             // 톡 = 가운데로 · 끌기 = 손으로 꺼내기 (도련 11-11)
+            const mv = e => { if (e.pointerId !== ev.pointerId || !dkFar(x0, y0, e)) return; off(); follow(id, { u, i }, e); };   // ✋ 끌기 시작 = 바로 큰 롤(꺼낸 모습)이 손을 따라와요 (도련 11-11)
+            const up = e => { if (e.pointerId !== ev.pointerId) return; off(); if (e.type === 'pointerup') use(id, b); };
+            const off = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); };
+            addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
         });
     }
     function slotAt(x, y) {                                                   // 그 자리의 정리함 칸 { u, i }
-        for (const el of document.querySelectorAll('#deskStage .desk-item, .ds-try-st .desk-item')) {
+        for (const el of document.querySelectorAll('#deskStage .desk-item')) {
             if (!isRack(el)) continue;
             const im = el.querySelector(':scope > img') || el, R = im.getBoundingClientRect(); if (x < R.left || x > R.right || y < R.top || y > R.bottom) continue;
             const px = (x - R.left) / R.width * 100, S = slotsOf(el);
@@ -183,7 +162,7 @@
     window.dktZoom = zoom;
     /* 🎀 칸 고르기 (도련 11-04 · 서랍장 dkzChoose 처럼) : 정리함 그림이 크게 뜨고 빈 칸을 직접 눌러요 · 찬 칸 = 그 테이프가 보이고 못 눌러요 · 결과 = 칸 번호 (취소 = -1) */
     async function pickSlot(t, ids, need) {                                   // 칸 고르기 창 하나로 (js/desk.js dkSlotAsk · 서랍장과 같은 창 · 칸 모습만 달라요)
-        const o = window.dkItem ? dkItem(t.dataset.u) : DK.items.find(x => x.u === t.dataset.u);
+        const o = dkItem(t.dataset.u);
         return dkSlotAsk(t, {
             slots: slotsOf(t), cls: 'dkt-pick',
             head: `🎀 <b>마스킹테이프</b>를 꽂을 칸을 눌러 주세요<br><span style="font-size:12px;color:#777;">${htmlEsc(dkName(o) || '마테 정리함')} · 빈 칸만 고를 수 있어요${need > 1 ? ` · ${need}개는 고른 칸부터 빈 칸에 차례로` : ''}</span>`,
@@ -224,41 +203,7 @@
         if (!ids.some(v => !v)) { showMsg('🎀 마테 정리함 칸이 다 찼어요.'); return null; }
         const s = await pickSlot(t, ids, 1); return s < 0 ? null : { u: t.dataset.u, i: s };
     }
-    /* 🏪 적용해보기 (도련 11-12 · 마테 정리함 = 테이프를 직접 껴 봐요 · 칸 수만큼 다) : 샵 테이프로 아래에 한 줄 · 톡 = 빈 칸에 쏙 · 끌기 = 놓은 칸에 · 꽂힌 롤 톡 = 빼기 · 저장 없음 */
-    async function trial(on, u) {
-        const old = document.getElementById('dktTry'); if (old) old.remove();
-        if (!on) { if (T.try) T.try.ids.forEach(id => T.tmp.delete(id)); T.try = null; return; }
-        const el = document.querySelector(`.desk-item[data-u="${u}"]`); if (!el || !isRack(el)) return;
-        const n = slotsOf(el).length || 10;
-        T.try = { u, M: { [u]: Array(n).fill(null) }, ids: [] };
-        let L = []; try { const C = window.sbShelf ? await sbShelf('tape') : []; L = await Promise.all(C.slice(0, n).map(c => c.take().catch(() => null))); } catch (e) {}
-        if (!T.try || T.try.u !== u) return;
-        L = L.filter(x => x && x.th); if (!L.length) { showMsg('🎀 테이프를 불러오지 못했어요.'); return; }
-        for (let i = 0; i < n; i++) { const x = L[i % L.length], id = 'try-tape-' + i; T.tmp.set(id, { id, k: 'tape', th: x.th, q: 1, q0: 1, u: [] }); T.try.ids.push(id); }   // 칸 수만큼 (샵 테이프가 모자라면 돌려 써요)
-        const bar = document.createElement('div'); bar.id = 'dktTry'; bar.className = 'dkt-try'; document.body.appendChild(bar);
-        trayPaint();
-    }
-    function trayPaint() {
-        const bar = document.getElementById('dktTry'); if (!bar || !T.try) return;
-        const inn = new Set([].concat(...Object.values(T.try.M))); 
-        bar.innerHTML = T.try.ids.map(id => `<button type="button" class="${inn.has(id) ? 'in' : ''}" data-id="${id}" style="background-image:url('${htmlEsc(T.tmp.get(id).th)}')" aria-label="마스킹테이프"></button>`).join('');
-        bar.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', ev => trayDrag(b, ev)));
-    }
-    function trayDrag(b, ev) {                                                // 🏪 적용해보기 테이프 : 톡 = 빈 칸에 차례로 · 끌기 = 놓은 칸 (끌기 하나로 · js/deskmove.js dkDrag)
-        if (ev.button > 0) return; ev.preventDefault();
-        const id = b.dataset.id;
-        const set = f => { if (!T.try) return; const M = read(), u = T.try.u, row = (M[u] || []).slice(); if (!f(row, u)) { trayPaint(); return; } M[u] = row; write(M); paint();
-            const el = document.querySelector(`.desk-item[data-u="${u}"]`); if (el && window.dkbPulse) dkbPulse(el); };
-        dkDrag(ev, b, {
-            at: null, from: 'in',
-            ghost: () => { const g = document.createElement('i'); g.className = 'dkt-tryg'; g.style.backgroundImage = b.style.backgroundImage; return g; },
-            tap: () => set(row => { const i = row.indexOf(null); if (i < 0) { showMsg('🎀 칸이 다 찼어요'); return false; } row[i] = id; return true; }),   // 톡 = 빈 칸에 차례로
-            drop: (x, y) => set((row, u) => { const hit = slotAt(x, y); if (!hit || hit.u !== u) return false; row[hit.i] = id; return true; }),   // 끌기 = 놓은 칸 (차 있으면 그 롤은 아래 줄로)
-            cancel: () => trayPaint()
-        });
-    }
-    window.dktTrial = (on, u) => { trial(on, u).catch(e => console.warn('🎀 적용해보기', e)); };
-    window.dktApi = { slotAt, put, isRack, held, paint: () => paint(), zoom, where, pickFor };
+    window.dktApi = { reload: () => { T.list = null; T.fresh = false; load(true); }, slotAt, put, isRack, held, paint: () => paint(), zoom, where, pickFor };
     /* 🛍️ 봉투 카드를 정리함에 (js/desk.js dkbHome 맨 앞) : 처리했으면 true · 칸은 고르는 창에서 (도련 11-04) */
     window.dktDrop = (t, it, n, j, cx, cy) => {
         if (!isRack(t)) return false;

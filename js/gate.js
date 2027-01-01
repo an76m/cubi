@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gate.js
    🚪 로그인 화면 : 보이기 · 책상으로 넘어가기 · 그림에 카드 맞추기
-   쓰는 부품 : uimode · stktray · pin · deskvol · deskhit · abfloat · deskfly */
+   쓰는 부품 : abfloat · deskfly · deskgd · deskhit · desktry · deskvol · stktray */
 
         /* ---------- 화면(UI) ---------- */
         function showGate(state, msg) {
@@ -26,7 +26,7 @@
         /* 🪑 화면 = 기기로만 (도련 11-12 · 고르기 영구 삭제) : 💻 PC · 📲 패드 = 늘 책상 · 📱 폰 = 늘 하단 메뉴 (js/uimode.js UI.wide) */
         const deskUse = deskWide;
         function deskSync() {
-            const H = document.documentElement, on = deskUse();
+            const H = document.documentElement, on = deskUse() || (window.deskTryOn && deskTryOn());
             H.classList.toggle('desk-wide', deskWide());
             H.classList.toggle('desk-on', on);
             if (window.dtrHome) dtrHome();                                     // 🍽 오늘 쓸 스티커 버튼 자리도 모드를 따라가요 (js/stktray.js)

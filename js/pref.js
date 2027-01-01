@@ -7,7 +7,8 @@
            - 게스트 = 이 기기 브라우저만 · 로그인 · 게스트를 고르기 전에는 처음 값 (읽은 뒤 applyLoadedData 가 다시 그려요)
            - 앱이 갑자기 꺼져 못 올린 것은 따로 (gdrive_pending_backup · 계정 확인 · 올리면 지움) */
         function prefGet(key, local) {
-            if (window.SHOP_TRY && SHOP_TRY.on.size && SHOP_TRY.mem.has('p:' + key)) return SHOP_TRY.mem.get('p:' + key);   // 🏪 시연 중 = 메모리 (js/util.js)
+            if (window.SHOP_TRY && SHOP_TRY.on.size && SHOP_TRY.mem.has('p:' + key)) return JSON.parse(JSON.stringify(SHOP_TRY.mem.get('p:' + key)));   // 🏪 시연 중 = 메모리 (js/util.js)
+            if (window.SHOP_TRY && SHOP_TRY.desk && SHOP_DESK.test(key)) return null;   // 🏪 빈 책상 = 내 책상 · 내 다이어리 것은 안 보여요 (새로 생기는 책상 설정도 저절로)
             let v = null;
             if (drive.ready && !drive.guest) { try { v = store.getItem(key); } catch (e) {} }
             else if (drive.guest) { try { v = localStorage.getItem(local); } catch (e) {} }

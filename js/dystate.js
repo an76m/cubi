@@ -1,13 +1,13 @@
 /* 말랑달콤 다이어리 - js/dystate.js
    🗂 권마다 상태 : 집게 · 구멍 · 링 · 꺼낸 종이를 그 권 폴더 / 상태.json 하나에
-   쓰는 부품 : drive · dytypes · dypage · pref · bdring · drvload · clip
+   쓰는 부품 : bdring · drive · dypage · dytypes · pref · clip · drvload
    쓰는 곳 : js/clip.js · js/punch.js · js/bdring.js · js/bdfree.js (bsGet · bsSet) */
 
         /* 📕 권마다 상태 : diary_binder · diary_free · diary_holes { 권 : { 쪽 번호 : … } } · 📎 diary_clips { 권 : { 색 : 자리 } }
            💾 저장 = 그 권 폴더 / 상태.json 하나에 그 권 몫만 (키 'dys_<권 폴더 id>' · js/drvname.js STATE_KEY_RE) · 펼칠 때 그 권 것만 읽어요 · 버리면 폴더째 같이
            부르는 곳은 예전 모양 그대로 (bsGet · bsSet = 지금 권만 담은 { 권 : 값 }) · 게스트 = 이 기기 */
         const BS_LOCAL = { diary_clips: 'malang_diary_clips', diary_holes: 'malang_diary_holes', diary_free: 'malang_diary_free', diary_binder: 'malang_diary_binder' };
-        const bsCloud = () => typeof drive !== 'undefined' && drive.ready && !drive.guest;
+        const bsCloud = () => !shopTryOn() && typeof drive !== 'undefined' && drive.ready && !drive.guest;
         function bsFid(b, make) {                                              // 권 → 그 권 폴더 id ('dk…')
             if (!b || b === DY_DEF) return '';
             const m = dkMap(); if (m[b]) return m[b];

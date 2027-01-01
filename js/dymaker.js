@@ -97,6 +97,11 @@
             const R = DY_REFILLS.filter(r => r.n === p.n), r = R.find(x => x.id === p.rf0) || R[0];
             return r ? { id: 'p:' + r.id, g: r.g, pg: r.pg, lv: r.lv, from: 'basic' } : { id: 'p:' + p.id, g: p.g + ' 내지', pg: 100, lv: [[1, 100, '']], from: 'basic' };
         }
+        function dmkOf(p, id) {                                                // 노트 · 바인더 상품 → 쓸 수 있는 한 권 (🎁 처음 선물 · 🏪 적용해보기 js/desktry.js)
+            return p.k === '노트'
+                ? dmkClean({ id, t: 'note', pid: p.id, g: p.g, n: p.n, b: p.b, c: p.c, cols: p.cols, cw: 1, pg: p.pg, lv: p.lv, from: 'basic', start: 1 })
+                : dmkClean({ id, t: 'binder', pid: p.id, g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)
+        }
         let dmkEarly = false;                                                  // ⚡ 먼저 보여 준 선물 권 (아직 이 화면에만 · 아래 dmkStarter 가 저장)
         function dmkStarterNow() { if (dyoAll().some(x => x.start)) return ''; const L = dmkStarterMake(true); dmkEarly = L.length > 0; return dmkEarly ? L[0].id : ''; }   // → 떠오를 권 번호
         window.dmkStarterNow = dmkStarterNow;
@@ -104,10 +109,7 @@
             const gs = (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.gift && DMK_SZ.some(s => s[0] === p.n));
             if (!gs.length) return [];
             const ds = gs.map(p => {
-                const id = dymNewId();
-                return p.k === '노트'
-                    ? dmkClean({ id, t: 'note', pid: p.id, g: p.g, n: p.n, b: p.b, c: p.c, cols: p.cols, cw: 1, pg: p.pg, lv: p.lv, from: 'basic', start: 1 })
-                    : dmkClean({ id, t: 'binder', pid: p.id, g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)
+                return dmkOf(p, dymNewId());
             }).filter(Boolean);
             const ids = new Set(ds.map(d => d.id)); dyoSet(dyoAll().filter(x => !ids.has(x.id)).concat(ds), mem);   // 📚 한 번에
             if (window.deskVolInit) deskVolInit(ds.map((d, i) => ({ id: d.id, spot: gs[i].desk, n: d.g })));   // 🎁 처음 책상 자리 = 상품공방 '처음책상' (없으면 봉투 · 도련 11-06)

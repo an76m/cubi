@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/mine.js
    📦 내 실물 (도련 11-16) : 받은 상품은 다꾸러 드라이브에 진짜로 있어요 (서버 = 가게 · 서버에서 고치거나 지워도 가진 것은 받은 그때 모습)
-   쓰는 부품 : prod · drvname · drive · drvfile · coll · dash · dyown
+   쓰는 부품 : prod · drive · drvfile · drvname · coll · bgown · dash
    - 묶음 다섯 (G · 한 줄 더하면 다른 종류도) : 🪑 소품 / 실물.json (책상소품 · 🧱 벽지 · 🪵 책상판) · ✏️ 문구 / 실물.json (문구) · 📔 다이어리 / 실물.json (바인더 · 노트 · 내지 · 1265)
        · 🌈 배경지 / 실물.json · 📥 빈스티커첩 / 실물.json (📒 스티커바인더 · 🤍 이형지북 · 1266)
        📒 🤍 가진 것 = 빈스티커첩 목록 + 스티커 정리에 불러온 책 (그 종류 스티커첩.json · 읽어 둔 것만) → 받는 순간 실물이 생겨서 (받은 것 파일 · 묶음) 스티커 정리로 옮겨도 그대로 · 스티커 창을 열면 빠진 것을 채워요
@@ -245,6 +245,7 @@
         apply(); await rescue();
     }
     function mineSync(force) {
+        if (shopTryOn()) { M.f = M.f || !!force; clearTimeout(M.t); M.t = setTimeout(() => { M.t = null; const f = M.f; M.f = false; mineSync(f); }, 3000); return Promise.resolve(); }   // 🏪 시연이 끝난 뒤에 (써 보는 상품은 내 것이 아니에요)
         if (M.run) { if (force) M.again = true; return M.run; }
         M.run = sync0(force).catch(e => console.warn('📦 실물', e)).finally(() => { M.run = null; if (M.again) { M.again = false; mineSync(true); } });
         return M.run;

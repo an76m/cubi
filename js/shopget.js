@@ -1,15 +1,13 @@
 /* 말랑달콤 다이어리 - js/shopget.js
    🛍 기본상품점 받기 : 확대 · 하트 계산 · 봉투
-   쓰는 부품 : basket · shop · shopscene · deskskin · abbook · app · own */
+   쓰는 부품 : basket · shop · heart · shopscene · abbook · app · own */
 
     /* 🔍 확대 : 그 스티커 전체 모습 + 아래 🧺 받기 (기본상품점 창 안에 겹쳐 떠요 · 창이 하나라는 규칙 그대로) */
     function shZoom(i) {
         const x = bkSH.items[i], z = bkBq('shZoom'); if (!x || !z) return;
-        if (x.look === 'dskin' && x.sid && window.dsTry) { dsTry(x.sid); return; }
-        if (x.look === 'desk' && x.id && window.accTry && accTry(x.id)) return;   // 🎀 악세사리 = 책 한 권에 직접 써 봐요 (📱 폰도 · js/acctry.js)
-        if (x.look === 'desk' && x.id && window.deskTrial && UI.desk() && deskTrial(x.id)) return;
+        if ((x.look === 'desk' || x.look === 'dskin') && deskTrial(x.sid || x.id)) return;   // 🪑 소품 · 🎀 악세사리 · 🧱 🪵 = 빈 책상에 놓고 진짜 그대로 써 봐요 (js/desktry.js)
         if (x.look === 'gd' && x.gid && window.gdTry && gdTry(x.gid)) return;
-        { const ts = shTrySpec(x); if (ts && window.bookTry && bookTry(ts)) return; }   // 📒 🤍 · 📔 다이어리 · 노트 · 바인더 · 📅 📄 내지 = 모두 책 엔진 (가상 틀 · 저장 없음)   // 📖 펼쳐보기 = 받아서 책상에서 펼친 모습 그대로 (도련 11-25 · 다이어리 · 노트 · 바인더 · 내지 · 📒 🤍)   // ✏️ 문구 사용해보기 = 가상 연습장 (도련 11-12 · js/gdtry.js · 저장 없음 · 닫으면 사라져요)   // 🪑 소품 적용해보기 = 빈 방에 놓고 써 봐요 (도련 11-12 · js/desk.js)   // 🧱 🪵 적용해보기 = 빈 방에 그것만 바뀐 모습 (도련 11-11 · js/deskskin.js)
+        { const ts = shTrySpec(x); if (ts && window.bookTry && bookTry(ts)) return; }   // 📒 🤍 · 📔 다이어리 · 노트 · 바인더 · 📅 📄 내지 = 모두 책 엔진 (가상 틀 · 저장 없음)   // 📖 펼쳐보기 = 받아서 책상에서 펼친 모습 그대로 (도련 11-25 · 다이어리 · 노트 · 바인더 · 내지 · 📒 🤍)   // ✏️ 문구 사용해보기 = 가상 연습장 (도련 11-12 · js/gdtry.js · 저장 없음 · 닫으면 사라져요)
         bkSH.zoom = i;
         let pick = '';
         /* 📒 🤍 정리 도구 = 종류를 고르지 않아요 (도련 11-08 · 받아서 스티커 창에서 📥 불러와요) */
@@ -153,7 +151,7 @@
         return shOne(() => shReceive0(x, into, btn, ok, pre));
     }
     async function shReceive0(x, into, btn, ok, pre) {
-        if (shopTryOn()) ['dsTryOff', 'gdTryOff', 'bookTryOff', 'accTryOff'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 받기 = 진짜 · 열린 시연 창부터 닫아요 (시연 중엔 저장이 막혀 있어요 · js/util.js)
+        if (shopTryOn()) ['deskTrialEnd', 'gdTryOff', 'bookTryOff'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn(f, e); } });   // 🏪 받기 = 진짜 · 열린 시연 창부터 닫아요 (시연 중엔 저장이 막혀 있어요 · js/util.js)
         const pay = await shPay(x); if (!pay) { btn.classList.remove('busy'); btn.innerHTML = shBuyText(x); btn.disabled = false; return; }   // 💗 하트 먼저
         bagStart(); let bagOk = false; const g = gaugeWait('🧺 받고 있어요', '', {});   // ⏳ 가운데 게이지 (js/util.js · 도련 11-30) · 🔒 받는 동안 화면 고정 (12-07)
         try {
