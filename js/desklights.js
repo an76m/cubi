@@ -140,7 +140,7 @@
         x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(P[0].x, P[0].y);   // 🔌 전기줄 : 얇은 검정
         for (let i = 1; i < DL_N - 1; i++) x.quadraticCurveTo(P[i].x, P[i].y, (P[i].x + P[i + 1].x) / 2, (P[i].y + P[i + 1].y) / 2);
         x.lineTo(P[DL_N - 1].x, P[DL_N - 1].y); x.strokeStyle = /^#[0-9a-f]{6}$/i.test(c.lc || '') ? c.lc : '#111'; x.lineWidth = +c.lw > 0 ? +c.lw : 2; x.stroke();   // 줄 색 · 굵기 = 상품
-        const n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = (st.c.bulbs || []), cols = (Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c']).map(hex), many = cols.length > 1 ? cols : DL_RAIN.map(hex), R = +c.glowR || 2;
+        const n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = (st.c.bulbs || []), cols = (Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c']).map(hex), many = cols.length > 1 ? cols : DL_RAIN.map(hex), R = +c.glowR || 2, dark = document.documentElement.classList.contains('rd-on'), gk = dark ? 1 : 1.35;
         const L = !lm && Array.isArray(c.깜빡임) ? c.깜빡임.filter(b => b && DL_BLINK[b.t]) : [], tot = L.reduce((a, b) => a + Math.max(.1, +b.d || 0), 0);
         let clip = null, tl = 0; if (tot) { let r = ((now - T0) / 1000) % tot; for (const b of L) { const d = Math.max(.1, +b.d || 0); if (r < d) { clip = b; tl = r; break; } r -= d; } }
         if (st.bright.length !== n) st.bright = Array(n).fill(on ? 1 : 0); st.col = [];
@@ -153,9 +153,9 @@
             const bx = -pv[0] * w, by = -pv[1] * h, gx = bx + w / 2, gy = by + h / 2;
             if (br > .01) {                                                   // ✨ 빛 (맨 위 한 겹 · 스크린)
                 g.save(); g.translate(p.x, p.y); g.rotate(sw);
-                const gd = g.createRadialGradient(gx, gy, 0, gx, gy, s * R);
-                gd.addColorStop(0, `rgba(${col},${.95 * br})`); gd.addColorStop(.3, `rgba(${col},${.55 * br})`); gd.addColorStop(.65, `rgba(${col},${.18 * br})`); gd.addColorStop(1, `rgba(${col},0)`);
-                g.fillStyle = gd; g.beginPath(); g.arc(gx, gy, s * R, 0, 7); g.fill(); g.restore();
+                const gd = g.createRadialGradient(gx, gy, 0, gx, gy, s * R * gk);
+(dark ? [[0, .95], [.3, .55], [.65, .18], [1, 0]] : [[0, .85], [.1, .62], [.22, .4], [.38, .22], [.58, .09], [.8, .02], [1, 0]]).forEach(([p, a]) => gd.addColorStop(p, `rgba(${col},${a * br})`));   // 불 켠 방 = 전구 둘레만 밝고 끝은 안 보이게 스르르
+                g.fillStyle = gd; g.beginPath(); g.arc(gx, gy, s * R * gk, 0, 7); g.fill(); g.restore();
             }
             x.save(); x.translate(p.x, p.y); x.rotate(sw); x.globalAlpha = .72 + .28 * br;   // 꺼지면 살짝 어둡게
             if (br > .01) { x.shadowColor = `rgba(${col},${br})`; x.shadowBlur = 10 * br; }

@@ -207,32 +207,28 @@
         }
         const lcd = el.querySelector('.dk-lcd b'); if (lcd) { const T = dcCat(o).lcdText || {}, F = `${T.font || 'Jua'}, sans-serif`, z = +T.size || 30; lcd.style.fontFamily = cs.font ? `${cs.font}, ${F}` : F; lcd.style.color = cs.ink || T.color || ''; lcd.style.fontSize = (cs.font && /Press/.test(cs.font) ? Math.round(z * 19 / 30) : z) + 'px'; }   // 🔢 다꾸러가 고른 글꼴 · 색 → 없으면 상품 소품.lcdText (도련 12-10)
     }
-    /* 💡 불빛 (도련 11-03) : 상품 '소품.glow' = 점 [x, y] (소품 크기 % · 소품 밖도 돼요) 를 이은 모양 · 1 · 2번 점 가운데(갓 입구)에서 밝고 멀어질수록 흐려져 끝은 0 (가장자리도 번져서 0) · 없으면 불빛 없어요 (검수 = 상품공방)
-       불빛은 소품 안이 아니라 책상 위 따로 한 겹 (#deskStage > .dk-lights · 모든 소품 위) = 앞에 놓인 소품에도 빛이 비쳐요 · 스탠드를 옮기거나 돌리면 따라가요 */
-    const DC_SVG = 'http://www.w3.org/2000/svg';
+    /* 💡 불 켠 방의 불빛 (도련 01-02 새로) : 상품 '소품.glow' = 점 [x, y] (소품 크기 % · 소품 밖도 돼요) · 1 · 2번 점 = 갓 입구 · 나머지 = 빛이 닿는 곳 · 없으면 불빛 없어요 (검수 = 상품공방)
+       스탠드 = 갓 입구에서 퍼지는 빛 : 멀수록 흐리고 가장자리도 멀수록 번져요 → 책상 위 따로 한 겹 (#deskStage > .dk-lights · 앞에 놓인 소품에도 비쳐요) · 작은 그림 한 장을 늘려 써요 (모양 · 색이 바뀔 때만 그려요)
+       캔들 = 불꽃을 가운데 둔 둥근 빛 : 소품 뒤 (.dk-halo · 불꽃과 유리는 안 가려요) */
     function dcGlowPts(c) { return Array.isArray(c.glow) ? c.glow.filter(p => Array.isArray(p) && isFinite(+p[0]) && isFinite(+p[1])).map(p => [+p[0], +p[1]]) : []; }
+    function dcHalo(el, c) {
+        const [l, t, r, b] = c.flame.map(Number), fl = el.classList.contains('dk-fl'), z = el.offsetWidth * 3.6; let d = el.querySelector(':scope > .dk-halo');
+        if (!d) { d = document.createElement('i'); d.className = 'dk-halo'; d.setAttribute('aria-hidden', 'true'); el.prepend(d); }
+        const m = (l + r) / 2; Object.assign(d.style, { left: (fl ? 100 - m : m) + '%', top: (t + (b - t) * .62) + '%', width: z + 'px', height: z + 'px' });
+    }
     function dcGlow(el, c) {
+        if (c.fire) { dcHalo(el, c); return; }
         const st = el.closest('.desk-stage, .ds-try-st'), u = el.dataset.u; if (!st) return;   // 불빛 한 겹 = 그 소품이 놓인 방 (책상 · 가상 빈 방)
         let L = st.querySelector(':scope > .dk-lights');
         if (!L) { L = document.createElement('div'); L.className = 'dk-lights'; L.setAttribute('aria-hidden', 'true'); st.appendChild(L); }
         let g = [...L.children].find(x => x.dataset.gu === u);
-        const fl = el.classList.contains('dk-fl'), P = dcGlowPts(c).map(p => fl ? [100 - p[0], p[1]] : p);   // ↔ 돌린 스탠드 = 불빛도 반대쪽
+        const fl = el.classList.contains('dk-fl'), W = el.offsetWidth, H = el.offsetHeight, P = dcGlowPts(c).map(p => [(fl ? 100 - p[0] : p[0]) / 100 * W, p[1] / 100 * H]);   // ↔ 돌린 스탠드 = 불빛도 반대쪽
         if (P.length < 3) { if (g) g.remove(); return; }
-        if (!g) { g = document.createElementNS(DC_SVG, 'svg'); g.setAttribute('class', 'dk-glow'); g.dataset.gu = u; g.dataset.an = 1;   /* 🎬 애니 효과(js/anime.js)가 그라데이션을 첫 색 하나로 굳히지 않게 (불빛 색이 안 바뀌던 까닭 · 11-12 고침) */ L.appendChild(g); }
+        if (!g) { g = document.createElement('canvas'); g.className = 'dk-glow'; g.dataset.gu = u; L.appendChild(g); }
         if (!el._dcGlowObs) { el._dcGlowObs = new MutationObserver(() => { const o = dcItem(el.dataset.u); if (o && el.isConnected) dcGlow(el, dcCat(o)); }); el._dcGlowObs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }   // 옮기기 · 크기 · 돌리기 · 켜고 끄기
-        const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
-        const W = el.offsetWidth, H = el.offsetHeight;
-        Object.assign(g.style, { left: (el.offsetLeft + x0 / 100 * W) + 'px', top: (el.offsetTop + y0 / 100 * H) + 'px', width: (w / 100 * W) + 'px', height: (h / 100 * H) + 'px', display: el.style.display === 'none' ? 'none' : '' });
-        g.style.filter = `blur(${Math.max(4, Math.min(w / 100 * W, h / 100 * H) * .035).toFixed(1)}px)`;   // 가장자리 = 부드럽게 0 으로 (불빛 크기에 맞춰 번져요)
-        const lt = el.style.getPropertyValue('--lt') || '#fff3c4'; g.style.setProperty('--lt', lt);
+        const C = dkCone(P); Object.assign(g.style, { left: el.offsetLeft + C.x + 'px', top: el.offsetTop + C.y + 'px', width: C.w + 'px', height: C.h + 'px', display: el.style.display === 'none' ? 'none' : '' });
         g.classList.toggle('on', el.classList.contains('lit'));
-        const paint = () => g.querySelectorAll('stop').forEach(x => { x.style.stopColor = lt; });   // 🎨 색은 점마다 바로 (크롬은 그라데이션 속 var(--lt) 가 바뀌어도 다시 안 그려요 · 11-12 고침)
-        const sig = JSON.stringify(P); if (g.dataset.sig === sig) { paint(); return; }
-        const cx = (P[0][0] + P[1][0]) / 2, cy = (P[0][1] + P[1][1]) / 2, r = Math.max(...P.map(p => Math.hypot(p[0] - cx, p[1] - cy)));
-        const id = 'dkg' + Math.random().toString(36).slice(2, 7);
-        g.dataset.sig = sig; g.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`); g.setAttribute('preserveAspectRatio', 'none');
-        g.innerHTML = `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" style="stop-color:var(--lt)" stop-opacity=".95"/><stop offset=".5" style="stop-color:var(--lt)" stop-opacity=".7"/><stop offset=".8" style="stop-color:var(--lt)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lt)" stop-opacity="0"/></radialGradient></defs><polygon points="${P.map(p => p.join(',')).join(' ')}" fill="url(#${id})"/>`;
-        paint();
+        const lt = el.style.getPropertyValue('--lt').trim() || '#fff3c4', sig = [lt, W, H, fl, JSON.stringify(c.glow)].join('|'); if (g.dataset.sig !== sig) { g.dataset.sig = sig; C.paint(g, lt); }
     }
     /* 🕯️ 불꽃 (도련 12-05 '촛불이 흔들렸으면') : 상품 폴더 불꽃.svg + '소품.flame' [왼 · 위 · 오른 · 아래] % · 디자인에는 불꽃이 없어요 (심지만)
        켜면 (.lit) 보이고 아래 가운데(심지)를 잡고 살랑살랑 흔들려요 (CSS dk-flame) · 끄면 안 보여요 · ↔ 돌린 소품 = 자리도 반대쪽 */

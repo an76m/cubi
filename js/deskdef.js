@@ -77,3 +77,22 @@ const dkdUnder = (o, F) => ((o && o.slots) || []).map((r, i) => F.some(f => f.se
 const dkSeeOf = (v, i) => { const L = dkdWays(v), t = L.length > 1 ? L[i] : L[0]; return t === '1'; };   // i 번째 칸이 투명한가요
 const dkSeeBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => t !== '1' && t !== '0') ? '1 · 0 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 투명 ${L.length}개` : ''; };   // 🧁 검수
 const dkdWayBad = (v, n) => { if (v == null || v === '') return ''; const L = dkdWays(v); return L.some(t => !DKD_WAY[t]) ? Object.keys(DKD_WAY).join(' · ') + ' 만 써요' : L.length > 1 && L.length !== n ? `칸 ${n}개 · 모양 ${L.length}개` : ''; };   // 🧁 검수
+
+/* 💡 불 켠 방의 스탠드 빛 (도련 01-02) : 점들 [[x, y] …] (1 · 2번 = 갓 입구 · 나머지 = 빛이 닿는 곳) → { x, y, w, h 자리, paint(캔버스, 색) }
+     멀수록 흐리고 가장자리도 멀수록 번져요 · 앱 (js/deskcustom.js dcGlow) 과 상품공방 미리 보기가 같이 써요 */
+function dkCone(P) {
+    const [A, B, ...R] = P, avg = i => R.reduce((a, p) => a + p[i], 0) / R.length, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, nl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    let nx = (A[1] - B[1]) / nl, ny = (B[0] - A[0]) / nl; if (nx * (avg(0) - mx) + ny * (avg(1) - my) < 0) { nx = -nx; ny = -ny; }   // 갓이 보는 쪽
+    const w0 = nl / 2, tx = -ny, ty = nx, far = Math.max(...R.map(p => (p[0] - mx) * nx + (p[1] - my) * ny), 40) * 1.45, sp = .62, wd = w0 + far * (sp + .5), k = 4;
+    const C = [[0, -w0], [0, w0], [far, -wd], [far, wd]].map(([d, v]) => [mx + nx * d + tx * v, my + ny * d + ty * v]), X = C.map(p => p[0]), Y = C.map(p => p[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0;
+    const sm = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    return { x: x0, y: y0, w, h, paint(cv, col) {
+        const cw = cv.width = Math.ceil(w / k), ch = cv.height = Math.ceil(h / k), x = cv.getContext('2d'), im = x.createImageData(cw, ch), n = parseInt(String(col).slice(1, 7), 16) || 0xfff3c4, c = [n >> 16 & 255, n >> 8 & 255, n & 255];
+        for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+            const px = x0 + (i + .5) * k - mx, py = y0 + (j + .5) * k - my, d = (px * nx + py * ny) / far, v = Math.abs(px * tx + py * ty); if (d <= 0 || d >= 1) continue;
+            const ed = w0 + d * far * sp, so = 3 + d * far * .42, q = sm(0, 6 / far, d) * (1 - sm(ed - so, ed + so, v)) * Math.pow(1 - d, 1.5), m = .55 * Math.pow(1 - d, 4);
+            im.data.set([...c.map(u => u + (255 - u) * m), 255 * q], (j * cw + i) * 4);
+        }
+        x.putImageData(im, 0, 0);
+    } };
+}

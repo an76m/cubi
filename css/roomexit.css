@@ -78,7 +78,7 @@ body:has(#roomExit.on) .rx-pw, body:has(#roomExit.on) .rx-hint { display: none; 
 .rd-cv.m { mix-blend-mode: multiply; } .rd-cv.s { mix-blend-mode: screen; }
 html.rd-on .rd-cv { opacity: 1; }
 html.dk-bgon .rd-cv { display: none; }
-html.rd-on #deskStage > .dk-lights .dk-glow { display: none !important; }
+html.rd-on #deskStage > .dk-lights .dk-glow, html.rd-on #deskStage .dk-halo { display: none !important; }
 html.rd-on #deskStage > .dk-lights .dl-glow { opacity: .5; }
 html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim > img, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-front.dk-dim img { filter: none; }   /* 어두운 방에서는 소품을 고를 때 나머지를 흐리지 않아요 */
 /* 📔 불 끈 방의 다이어리모드 (js/bookdark.js) : 책 위 · 버튼과 창 아래 · 떠오르는 동안은 다이어리를 어둡게 → 바탕이 깔리는 만큼 (--dk-open) 빛으로 바뀌어요 */
