@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dymaker.js
    🗂️ 바인더 조립 · 🎁 처음 선물 다이어리 · 내가 가진 권 · 재료 목록 (도련 11-28 : 다꾸러는 스티커 말고 다이어리를 만들지 않아요 → 📓 노트 만들기 · 🗂️ 바인더 만들기 창은 영구 삭제)
-   쓰는 부품 : dyown · dypage · dytypes · dybox · settings · prod · dycase
+   쓰는 부품 : dyown · dypage · dytypes · dybox · app · binderroom · deskvol
    - 🧩 재료 = 받은 바인더 표지 · 내지 (다이어리 / 바인더재료목록.json · js/dyown.js) · 권 = 조립한 바인더 · 받은 노트 (목록.json)
    - 🧩 바인더 조립 : 표지 하나 + 같은 크기 내지 하나 = 쓸 수 있는 바인더 한 권 · 끼운 표지 · 내지는 재료에서 빠져요 (현실처럼)
        · 끼울 때의 모양을 그대로 담아요 · 빼면 (꾸민 페이지가 없는 내지만) 재료로 돌아와요 · 표지를 바꾸면 예전 표지도 돌아와요
@@ -98,17 +98,25 @@
             const R = DY_REFILLS.filter(r => r.n === p.n), r = R.find(x => x.id === p.rf0) || R[0];
             return r ? { id: 'p:' + r.id, g: r.g, pg: r.pg, lv: r.lv, from: 'basic' } : { id: 'p:' + p.id, g: p.g + ' 내지', pg: 100, lv: [[1, 100, '']], from: 'basic' };
         }
-        async function dmkStarter() {
+        let dmkEarly = false;                                                  // ⚡ 먼저 보여 준 선물 권 (아직 이 화면에만 · 아래 dmkStarter 가 저장)
+        function dmkStarterNow() { if (dyoAll().some(x => x.start)) return ''; const L = dmkStarterMake(true); dmkEarly = L.length > 0; return dmkEarly ? L[0].id : ''; }   // → 떠오를 권 번호
+        window.dmkStarterNow = dmkStarterNow;
+        function dmkStarterMake(mem) {
             const gs = (typeof DY_TYPES !== 'undefined' ? DY_TYPES : []).filter(p => p.gift && DMK_SZ.some(s => s[0] === p.n));
-            if (!gs.length) return 0;
+            if (!gs.length) return [];
             const ds = gs.map(p => {
                 const id = dymNewId();
                 return p.k === '노트'
                     ? dmkClean({ id, t: 'note', pid: p.id, g: p.g, n: p.n, b: p.b, c: p.c, cols: p.cols, cw: 1, pg: p.pg, lv: p.lv, from: 'basic', start: 1 })
                     : dmkClean({ id, t: 'binder', pid: p.id, g: p.g, n: p.n, c: p.c, cols: p.cols, cv: 'p:' + p.id, cg: p.g, cvf: 'basic', cvw: 1, rf: [dmkGiftRefill(p)], from: 'basic', start: 1 });   // 🧩 조립한 것과 같은 모양 (표지 + 처음 끼울 내지)
             }).filter(Boolean);
-            const ids = new Set(ds.map(d => d.id)); dyoSet(dyoAll().filter(x => !ids.has(x.id)).concat(ds));   // 📚 한 번에
+            const ids = new Set(ds.map(d => d.id)); dyoSet(dyoAll().filter(x => !ids.has(x.id)).concat(ds), mem);   // 📚 한 번에
             if (window.deskVolInit) deskVolInit(ds.map((d, i) => ({ id: d.id, spot: gs[i].desk, n: d.g })));   // 🎁 처음 책상 자리 = 상품공방 '처음책상' (없으면 봉투 · 도련 11-06)
+            return ds;
+        }
+        async function dmkStarter() {
+            if (dmkEarly) { dmkEarly = false; dyoSet(dyoAll()); return dyoAll().length; }   // ⚡ 이미 보여 준 권 = 목록만 저장
+            const ds = dmkStarterMake(); if (!ds.length) return 0;
             const fl = ds[0];                                                  // 🎈 처음에 떠 있는 권 = '처음받기' 다이어리 (도련 12-30)
             if (fl && window.dkGiftFloat === 'pg') { window.dkGiftFloat = undefined; dySet(fl.id); if (UI.desk() && window.deskOpenDiary) { if (window.dkDeskBooks) dkDeskBooks(); requestAnimationFrame(() => deskOpenDiary('room')); } }
             return ds.length;

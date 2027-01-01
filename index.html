@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101151739">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101152439">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101151739', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101152439', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -800,7 +800,7 @@
     <script src="js/keeptry.js?v=5c15b5a3e9"></script>   <!-- 🔁 목록 받기 -->
     <script src="js/deskitem.js?v=12f57de288"></script>   <!-- 🧁 책상 소품 정보 -->
     <script src="js/deskown.js?v=4d7070b493"></script>   <!-- 📦 내 소품 목록 -->
-    <script src="js/deskgift.js?v=bd6fe3a4fc"></script>   <!-- 🎁 처음 선물 -->
+    <script src="js/deskgift.js?v=a9d85f7a06"></script>   <!-- 🎁 처음 선물 -->
     <script src="js/deskfn.js?v=520e9bd347"></script>   <!-- 🔗 소품에 기능 연결 -->
     <script src="js/deskhit.js?v=9dfb0a21d7"></script>   <!-- 👆 소품 그림에서 보이는 곳만 눌리게 -->
     <script src="js/desk.js?v=e20fbba9d9"></script>   <!-- 🪑 책상 그리기 -->
@@ -870,11 +870,11 @@
     <script src="js/dystrap.js?v=99fe36c008"></script>   <!-- 🔘 바인더 커버의 끈 -->
     <script src="js/dycolor.js?v=04a3c999ab"></script>   <!-- 🎨 펼친 권의 색 -->
     <script src="js/dyshop.js?v=1cfeb5f97b"></script>   <!-- 🏪 상품점 다이어리 코너 -->
-    <script src="js/dyfirst.js?v=be6d5c1498"></script>   <!-- 🎁 처음 온 다꾸러의 다이어리 -->
+    <script src="js/dyfirst.js?v=2eb7f68ad8"></script>   <!-- 🎁 처음 온 다꾸러의 다이어리 -->
     <script src="js/bgown.js?v=fa1a4ecfdb"></script>
     <script src="js/deskskin.js?v=4ab38dcc18"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
     <script src="js/dkguide.js?v=82aa5c0354"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
-    <script src="js/dymaker.js?v=440db327d3"></script>
+    <script src="js/dymaker.js?v=ccdbfb646b"></script>
     <script src="js/dycase.js?v=e64fe5ce38"></script>   <!-- 🧥 다이어리커버 -->
     <script src="js/dykey.js?v=61653cbb6b"></script>   <!-- 🔑 키링 -->
     <script src="js/dyband.js?v=85e3040be9"></script>   <!-- 🎗️ 고무줄 물리 -->

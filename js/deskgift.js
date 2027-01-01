@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskgift.js
    🎁 처음 선물 : 무엇을 줄지 · 준 기록 · 이어서 주기
-   쓰는 부품 : deskown · deskfn · desktape · gdown · drive · pref · deskitem */
+   쓰는 부품 : deskown · deskfn · desktape · gdown · desk · deskbag · deskitem */
 
         /* 🎁 처음 선물 = 누가 줬는지 기억하는 내 물건 (도련 11-07 · 선물 폴더 · _선물.json 없음)
              받으면 그 종류 폴더 목록에 다른 것과 똑같이 한 줄 · 그 줄에 from: 'basic' + start: 1 (앱 안에서는 g: 1 · 도련 11-09 처음받기 · 스티커 종이도 같아요)
@@ -107,7 +107,7 @@
         /* 🗓 처음 선물 할 일 목록 (도련 12-02 : 받자마자 끄면 남은 선물이 영영 안 왔어요) : 설정 'diary_gift_todo' = 남은 일 [이름 …] (드라이브 · 기기 보관 바로)
            하나 끝날 때마다 지워요 · 끊기면 다음에 열 때 남은 것만 (js/sched.js '처음 선물') · 모두 끝 = 키를 지워요 */
         const GIFT_TODO = 'diary_gift_todo', GIFT_TODO_L = 'malang_gift_todo';
-        const GIFT_STEP = { links: async () => { dkStarterLinks(); return true; }, tapes: dkStarterTapes, dy: dkStarterDy, tools: dkStarterTools, sheets: dkStarterSheets };
+        const GIFT_STEP = { links: async () => { dkStarterLinks(); return true; }, dy: dkStarterDy, tapes: dkStarterTapes, tools: dkStarterTools, sheets: dkStarterSheets };
         const giftTodo = () => { const v = typeof prefGet === 'function' ? prefGet(GIFT_TODO, GIFT_TODO_L) : null; return Array.isArray(v) ? v.filter(k => GIFT_STEP[k]) : []; };
         const giftTodoPut = L => { if (typeof prefSet !== 'function') return; prefSet(GIFT_TODO, GIFT_TODO_L, L.length ? L : null); if (window.driveSaveSoon) driveSaveSoon(); };
         function giftTodoStart() { giftTodoPut(Object.keys(GIFT_STEP)); if (window.schedKick) schedKick(); }
