@@ -19,8 +19,8 @@
     const VS = '#version 300 es\nin vec2 p;out vec2 v;uniform vec4 q;void main(){vec2 t=p*.5+.5;v=t;gl_Position=vec4((q.xy+t*q.zw)*2.-1.,0,1);}';
     const HD = '#version 300 es\nprecision highp float;in vec2 v;', O2 = 'layout(location=0) out vec4 a;layout(location=1) out vec4 b;';
     const FS = {
-        /* 벽 · 책상 면 */
-        base: HD + O2 + `uniform vec4 rg;uniform vec2 ln;void main(){float y=rg.y+v.y*rg.w,d=y-ln.x;vec3 n=vec3(0.),m=vec3(0.,0.,.04);if(y>=ln.y){n.y=.05;m=vec3((ln.y-ln.x)*2.,ln.y-ln.x,.25);}else if(d>=0.){n.y=-.86;m=vec3(d*2.,d,.42);}a=vec4(n.xy*.498+.502,0.,0.);b=vec4(m.x/${ZM}.,m.y/255.,m.z,1.);}`,
+        /* 벽 · 책상 면 (zero = 늘 0 : 0 을 바로 쓰면 어떤 그래픽 장치가 .502 로 잘못 묶어 벽이 안 어두워졌어요 · 도련 01-01) */
+        base: HD + O2 + `uniform vec4 rg;uniform vec2 ln,zero;void main(){float y=rg.y+v.y*rg.w,d=y-ln.x;vec3 n=vec3(0.),m=vec3(0.,0.,.04);if(y>=ln.y){n.y=.05;m=vec3((ln.y-ln.x)*2.,ln.y-ln.x,.25);}else if(d>=0.){n.y=-.86;m=vec3(d*2.,d,.42);}a=vec4(n.x*.498+.502,n.y*.498+.502,zero);b=vec4(m.x/${ZM}.,m.y/255.,m.z,1.);}`,
         /* 소품 하나 (fl = 바닥에 깔린 것) */
         item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g,1.);}`,
         /* 빛 : L = 어둠 한 겹 · S = 반짝임 */
@@ -29,18 +29,32 @@ void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.
  vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.);bool tb=n.y<-.8&&s<.44;
  for(int i=0;i<${NL};i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*2.7)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.6);at*=smoothstep(l.w*2.7,l.w*.5,r);
   float cn=1.;if(D[i].w==1.)cn=mix(.07,1.,smoothstep(.5,.96,dot(-K,normalize(D[i].xyz))));
-  float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,(nl+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=1.-n.z,lit=smoothstep(-.1,.35,nl);
-  if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(0.,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
-  else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==0.||D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
+  float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,(nl+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001,lit=smoothstep(-.1,.35,nl);
+  if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
+  else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
  if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.);return;}
  vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));spe=spe*(1.-min(1.,e*3.))+vec3(.04,.022,.006)*e*e;
  a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
+        /* 🕯️ 캔들 (도련 01-01 시안 192) : 아주 작은 불 = 가까이만 세고 금세 약해져요 · 초 몸통이 속에서 비치고 · 바로 아래는 제 몸통에 가려 어둡고 · 옆 물건은 그림자를 드리워요
+           D = [몸통 반지름, 바닥에서 불꽃까지, 몸통 높이, 불꽃 밑 세로 자리] · O = 모든 소품의 깊이 (그림자) */
+        candle: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[${NL}],D[${NL}],rg;uniform vec3 C[${NL}];uniform int cnt;uniform float pass;
+float shade(vec3 p,vec3 l,float rb){float o=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<36;i++){vec3 q=mix(p,l,.04+.026*(float(i)+j));if(abs(q.x-l.x)<rb+8.&&q.z>l.z-rb*2.-34.)continue;vec2 s=(vec2(q.x,q.y+(q.z>90.?min(200.,q.z*.5):0.))-rg.xy)/rg.zw;float z=textureLod(O,s,0.).r*${ZM}.;if(z>q.z+12.&&z<q.z+110.)o+=smoothstep(12.,26.,z-q.z);}return 1.-.8*smoothstep(0.,6.,o);}
+void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.)/127.;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
+ vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.),wax=vec3(0.);bool tb=n.y<-.8&&s<.44;
+ for(int i=0;i<${NL};i++){if(i>=cnt)break;vec4 l=P[i],b0=D[i];vec3 d=l.xyz-p;float r=length(d);if(r>760.)continue;vec3 K=d/max(r,1.);float at=1./(.22+(r/l.w)*(r/l.w))*smoothstep(760.,300.,r),nl=dot(n,K),sx=w.x-l.x,sy=w.y-b0.w;
+  if(abs(sx)<b0.x+5.&&sy>-16.&&sy<b0.z+10.&&s>.87&&s<.93){float t=max(0.,sy),k=min(1.,abs(sx)/b0.x);wax+=C[i]/max(C[i].r,max(C[i].g,C[i].b))*(1.15*exp(-t/15.)+.42*exp(-t/48.))*(1.-.45*k*k*k);continue;}
+  float sh=pass<.5?1.:shade(p,l.xyz,b0.x);if(tb){float dr=length(vec2(p.x-l.x,(p.z-l.z+28.)*.8));sh*=mix(.16,1.,smoothstep(b0.x*.9,b0.x*3.1,dr));at*=1.5;}
+  dif+=C[i]*at*sh*max(0.,(nl+.1)/1.1);vec3 h=normalize(K+V);float ed=max(0.,1.-n.z),lit=smoothstep(-.05,.35,nl);
+  if(!tb)spe+=C[i]*min(at,2.5)*sh*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.35+gl*.05)+pow(ed+.0001,1.2)*smoothstep(.1,.85,nl)*.8);
+  else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(9.+h2*.10*max(.1,.4+t));if(h2<330.)spe+=C[i]*.5*exp(-x*x)*smoothstep(.05,.3,t)*(1.-smoothstep(.3,1.5,t))*.3*sh;}}
+ if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.,0.,0.,1.);return;}
+ vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.8+wax*1.3;spe+=wax*.1;a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
         blur: HD + 'out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0.);float w=0.;for(int i=-12;i<=12;i++){float f=float(i),k=exp(-f*f/60.);c+=texture(t,v+d*f).rgb*k;w+=k;}o=vec4(c/w,1.);}',
         /* 화면에 : 움직이는 소품은 계산한 자리(cq)의 빛을 지금 자리에 */
-        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,N,t1;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}];uniform int gn,bn;uniform float f,md,mv,rk,br;uniform vec3 U[40];
+        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,GL,GS,N,t1;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}];uniform int gn,bn;uniform float f,md,mv,rk,br,lean;uniform vec3 U[40];
 vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.zw;s=nq.xy+w*nq.zw;al=texture(t1,w).a;if(al<.02||texture(N,s).a>rk)discard;}
- vec3 l=dc(texture(L,u).rgb)+dc(texture(FL,u).rgb)*f,c;float h=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
- vec2 pp=rg.xy+s*rg.zw;if(md<.5){c=pow(min(l,1.),vec3(1./2.2));if(mv>.5?rk<=br:texture(N,s).a<=br){float e=0.;for(int i=0;i<bn;i++){vec2 d=pp-U[i].xy;e=max(e,U[i].z*exp(-dot(d,d)/150.));}c=max(c,mix(c,vec3(.95,.88,.74),min(1.,e*1.3)));}}else{vec3 x=texture(S,u).rgb,y=texture(FS,u).rgb;x=x*x+y*y*f;c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=pp;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
+ vec3 l=dc(texture(L,u).rgb)+mix(dc(texture(FL,u).rgb),dc(texture(GL,u).rgb),lean)*f,c;float h=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+ vec2 pp=rg.xy+s*rg.zw;if(md<.5){c=pow(min(l,1.),vec3(1./2.2));if(mv>.5?rk<=br:texture(N,s).a<=br){float e=0.;for(int i=0;i<bn;i++){vec2 d=pp-U[i].xy;e=max(e,U[i].z*exp(-dot(d,d)/150.));}c=max(c,mix(c,vec3(.95,.88,.74),min(1.,e*1.3)));}}else{vec3 x=texture(S,u).rgb,y=mix(texture(FS,u).rgb,texture(GS,u).rgb,lean);x=x*x+y*y*f;c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=pp;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
  o=vec4(c+h,al);}`
     };
     function init() {
@@ -64,7 +78,7 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
         if (G.w === w && G.h === h) return; const g = G.g;
         if (G.fb) Object.values(G.fb).forEach(b => { b.t.forEach(t => g.deleteTexture(t)); g.deleteFramebuffer(b.f); });
         G.w = w; G.h = h; G.cv.width = w; G.cv.height = h; G.sc.width = Math.round(w / 2); G.sc.height = Math.round(h / 2);
-        G.fb = { A: fbo(w, h, 2), B: fbo(w, h, 2), La: fbo(w, h, 2), Lb: fbo(w, h, 2), Fa: fbo(w, h, 2), Fb: fbo(w, h, 2), b1: fbo(240, 135, 1), b2: fbo(240, 135, 1) };
+        G.fb = { A: fbo(w, h, 2), B: fbo(w, h, 2), La: fbo(w, h, 2), Lb: fbo(w, h, 2), Fa: fbo(w, h, 2), Fb: fbo(w, h, 2), Ga: fbo(w, h, 2), Gb: fbo(w, h, 2), O: fbo(w, h, 2), b1: fbo(240, 135, 1), b2: fbo(240, 135, 1) };
     }
     function use(k, o, T, q) {
         const g = G.g, P = G.P[k]; g.useProgram(P.P); g.bindFramebuffer(g.FRAMEBUFFER, o ? o.f : null); g.viewport(0, 0, o ? o.w : G.w, o ? o.h : G.h);
@@ -170,7 +184,10 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
         const Ls = [], Fs = [], hl = [];
         LIST.forEach(t => {
             if (!t.it || !t.el.classList.contains('lit')) return; const el = t.el, x = num(el, 'left'), y = num(el, 'top'), w = num(el, 'width'), h = num(el, 'height'), c = el.style.getPropertyValue('--lt').trim(), fl = el.classList.contains('dk-fl');
-            if (t.it.fire) { const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h; Fs.push({ x: x + dx, y: y + dy - t.off - 4, z: t.z + 28, r: 150, c: tint(c, .52, [1, .5, .26]), d: [0, 0, 1, 0] }); hl.push({ el, dx, dy, r: 82, k: .5, c: tint(c, 1, [1, .69, .55]) }); return; }
+            if (t.it.fire) {
+                const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h, top = q[3] / 100 * h;
+                Fs.push({ el, x: x + dx, y: y + dy - t.off - 7, z: t.z + 30, r: 76, c: tint(c, 1, [.78, .333, .11]), d: [w * .465, h - top + 16, h - top, y + top] });
+                hl.push({ el, fire: 1, dx, dy: dy - 4, r: 46, k: .75, c: tint(c, 1, [1, .667, .39]) }, { el, fire: 1, dx, dy: dy - 8, r: 210, k: .17, c: tint(c, 1, [1, .444, .214]) }); return; }
             const m = mouthOf(t.it, fl); if (!m) return; const dx = m.x / 100 * w, dy = (m.shade ? m.y * .57 : m.y) / 100 * h;
             Ls.push(m.shade ? { x: x + dx, y: y + dy - t.off + 20, z: t.z + 50, r: 200, c: tint(c, .52, [1, .66, .47]), d: [0, 0, 1, 3] } : { x: x + dx, y: y + dy - t.off, z: t.z + 24, r: 330, c: tint(c, 1, [1, .7, .55]), d: [m.dx, m.dy, -.34, 1] });
             hl.push({ el, dx, dy, r: m.shade ? 180 : 105, k: m.shade ? .3 : .4, c: tint(c, 1, [1, .85, .85]) });
@@ -181,32 +198,41 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
         /* 겉모양 한 장 */
         g.disable(g.BLEND); g.disable(g.SCISSOR_TEST);
         const at = el => [(num(el, 'left') - PAD - r.x) / r.w, (num(el, 'top') - PAD - r.y) / r.h, (num(el, 'width') + PAD * 2) / r.w, (num(el, 'height') + PAD * 2) / r.h];
-        const base = f => { const P = use('base', f, {}); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); quad(); };
+        const base = f => { const P = use('base', f, {}); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zero'), 0, 0); quad(); };
         const put = (t, f) => { if (!t.s) return; const P = use('item', f, { t1: t.s.t1, t2: t.s.t2 }, at(t.el)); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zo'), t.z, t.off); g.uniform1f(P.u('rk'), t.rk); g.uniform1f(P.u('em'), 1); g.uniform1f(P.u('fl'), t.fl ? 1 : 0); quad(); };
         const F = G.fb; base(F.A); LIST.forEach(t => { if (!act.includes(t)) put(t, F.A); });
         const cut = t => { const q = at(t.el), x = Math.floor(q[0] * G.w) - 2, y = Math.floor(q[1] * G.h) - 2; g.scissor(x, y, Math.ceil(q[2] * G.w) + 4, Math.ceil(q[3] * G.h) + 4); };
         if (act.length) { g.enable(g.SCISSOR_TEST); act.forEach(t => { cut(t); base(F.B); }); g.disable(g.SCISSOR_TEST); act.forEach(t => { put(t, F.B); t.cq = at(t.el); }); }
-        const pass = (N, amb, fa, fb) => {
-            const pr = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3); N.slice(0, NL).forEach((l, i) => { pr.set([l.x, l.y, l.z, l.r], i * 4); dd.set(l.d, i * 4); cc.set(l.c, i * 3); });
-            const go = (f, src, p, bt) => { const P = use('light', f, { N: src.t[0], M: src.t[1], B: bt }); g.uniform4fv(P.u('P'), pr); g.uniform4fv(P.u('D'), dd); g.uniform3fv(P.u('C'), cc); g.uniform1i(P.u('cnt'), Math.min(NL, N.length)); g.uniform4f(P.u('rg'), ...rg); g.uniform1f(P.u('amb'), amb); g.uniform1f(P.u('pass'), p); };
+        const occ = act.length ? F.O : F.A; if (act.length && Fs.length) { base(F.O); LIST.forEach(t => put(t, F.O)); }   // 그림자 = 움직이는 소품까지 모두
+        const pass = (k, N, amb, fa, fb, sh) => {
+            const pr = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3); N.slice(0, NL).forEach((l, i) => { pr.set([l.x + sh, l.y, l.z, l.r], i * 4); dd.set(l.d, i * 4); cc.set(l.c, i * 3); });
+            const go = (f, src, p, bt) => { const P = use(k, f, { N: src.t[0], M: src.t[1], B: bt, O: occ.t[1] }); g.uniform4fv(P.u('P'), pr); g.uniform4fv(P.u('D'), dd); g.uniform3fv(P.u('C'), cc); g.uniform1i(P.u('cnt'), Math.min(NL, N.length)); g.uniform4f(P.u('rg'), ...rg); g.uniform1f(P.u('amb'), amb); g.uniform1f(P.u('pass'), p); };
             go(F.b1, F.A, 0, F.b2.t[0]); quad(); let P = use('blur', F.b2, { t: F.b1.t[0] }); g.uniform2f(P.u('d'), 1 / 240, 0); quad(); P = use('blur', F.b1, { t: F.b2.t[0] }); g.uniform2f(P.u('d'), 0, 1 / 135); quad();
             go(fa, F.A, 1, F.b1.t[0]); quad(); if (act.length) { go(fb, F.B, 1, F.b1.t[0]); g.enable(g.SCISSOR_TEST); act.forEach(t => { cut(t); quad(); }); g.disable(g.SCISSOR_TEST); }
         };
-        pass(Ls, 1, F.La, F.Lb);
-        if (flames) pass(Fs, 0, F.Fa, F.Fb); else [F.Fa, F.Fb].forEach(f => { g.bindFramebuffer(g.FRAMEBUFFER, f.f); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); });
+        pass('light', Ls, 1, F.La, F.Lb, 0);
+        if (flames) { pass('candle', Fs, 0, F.Fa, F.Fb, -7); pass('candle', Fs, 0, F.Ga, F.Gb, 7); }   // 🕯️ 왼쪽 · 오른쪽으로 기운 불꽃 두 장 → 섞어서 그림자까지 흔들려요 (다시 계산하지 않고)
+        else [F.Fa, F.Fb, F.Ga, F.Gb].forEach(f => { g.bindFramebuffer(g.FRAMEBUFFER, f.f); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); });
         return soft;
+    }
+    /* 🕯️ 불꽃 흔들림 : 숨 쉬듯 느리게 + 잔떨림 + 가끔 바람이 스친 듯 → { h 밝기, l 기울기 } (캔들마다 달라요) */
+    const hs = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, ns = t => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return hs(i) * (1 - u) + hs(i + 1) * u; }, SEED = new WeakMap();
+    function wave(el) {
+        if (!SEED.has(el)) SEED.set(el, Math.random() * 90 + 3); const T = performance.now() / 1000 + SEED.get(el), g = Math.max(0, ns(T * .33) - .72) / .28;
+        return { h: .9 + .1 * ns(T * 1.1) + .07 * (ns(T * 7) - .5) - .34 * g * ns(T * 9 + 5), l: (ns(T * .9 + 20) - .5) * .8 + (ns(T * 5 + 40) - .5) * .35 + g * (ns(T * 3 + 70) - .5) * 2.2 };
     }
     /* ---------- 화면에 (가벼워요 · 촛불 흔들림 · 움직이는 소품 따라가기) ---------- */
     function show() {
-        if (!G || !G.fb || !RG) return; const g = G.g, F = G.fb, T = performance.now(), f = .9 + .07 * Math.sin(T * .0071) + .05 * Math.sin(T * .0173 + 1) + .03 * Math.sin(T * .031 + 2), r = { x: RG[0], y: RG[1], w: RG[2], h: RG[3] };
-        const gp = new Float32Array(NL * 4), gc = new Float32Array(NL * 3); halo.forEach((h, i) => { gp.set([num(h.el, 'left') + h.dx, num(h.el, 'top') + h.dy, h.r, h.k], i * 4); gc.set(h.c, i * 3); });
+        if (!G || !G.fb || !RG) return; const g = G.g, F = G.fb, W = new Map(), wv = el => W.get(el) || (W.set(el, wave(el)), W.get(el)), fe = (halo.find(h => h.fire) || {}).el, w0 = fe ? wv(fe) : { h: 1, l: 0 }, f = w0.h, lean = Math.max(0, Math.min(1, .5 + w0.l * .6)), r = { x: RG[0], y: RG[1], w: RG[2], h: RG[3] };
+        const gp = new Float32Array(NL * 4), gc = new Float32Array(NL * 3); halo.forEach((h, i) => { const q = h.fire ? wv(h.el) : null; gp.set([num(h.el, 'left') + h.dx + (q ? q.l * 8 : 0), num(h.el, 'top') + h.dy, h.r, h.k * (q ? q.h : 1)], i * 4); gc.set(h.c, i * 3); });
+        W.forEach((q, el) => { const m = el.querySelector(':scope > .dk-flame'); if (m) m.style.transform = `skewX(${(-q.l * 13).toFixed(1)}deg) scaleY(${(.72 + .3 * q.h).toFixed(3)})`; });
         const BL = (window.dlBulbs ? dlBulbs() : []).slice(0, 40), ub = new Float32Array(120), rz = BL.length ? LIST.filter(t => t.o <= BL[0].o).length / 255 + .001 : 0; BL.forEach((b, i) => ub.set([b.sx, b.sy, b.b], i * 3));   // 💡 켠 전구 = 바로 그 자리에서 밝게 (흔들려도 따라가요 · 앞에 놓인 것에는 안 비쳐요)
-        const com = (P, md) => { g.uniform3fv(P.u('U'), ub); g.uniform1i(P.u('bn'), BL.length); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('f'), f); g.uniform1f(P.u('md'), md); };
+        const com = (P, md) => { g.uniform3fv(P.u('U'), ub); g.uniform1i(P.u('bn'), BL.length); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('f'), f); g.uniform1f(P.u('lean'), lean); g.uniform1f(P.u('md'), md); };
         for (const md of [1, 0]) {
-            g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], N: F.A.t[0], t1: F.A.t[0] }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
+            g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], GL: F.Ga.t[0], GS: F.Ga.t[1], N: F.A.t[0], t1: F.A.t[0] }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
             if (act.length) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); act.forEach(t => {
                 const q = [(num(t.el, 'left') - PAD - r.x) / r.w, (num(t.el, 'top') - PAD - r.y) / r.h, (num(t.el, 'width') + PAD * 2) / r.w, (num(t.el, 'height') + PAD * 2) / r.h];
-                P = use('show', null, { L: F.Lb.t[0], S: F.Lb.t[1], FL: F.Fb.t[0], FS: F.Fb.t[1], N: F.A.t[0], t1: t.s.t1 }, [q[0], 1 - q[1] - q[3], q[2], q[3]]); com(P, md); g.uniform1f(P.u('mv'), 1); g.uniform4f(P.u('cq'), ...t.cq); g.uniform4f(P.u('nq'), ...q); g.uniform1f(P.u('rk'), t.rk); quad(); }); }
+                P = use('show', null, { L: F.Lb.t[0], S: F.Lb.t[1], FL: F.Fb.t[0], FS: F.Fb.t[1], GL: F.Gb.t[0], GS: F.Gb.t[1], N: F.A.t[0], t1: t.s.t1 }, [q[0], 1 - q[1] - q[3], q[2], q[3]]); com(P, md); g.uniform1f(P.u('mv'), 1); g.uniform4f(P.u('cq'), ...t.cq); g.uniform4f(P.u('nq'), ...q); g.uniform1f(P.u('rk'), t.rk); quad(); }); }
             if (md) G.c2.drawImage(G.cv, 0, 0, G.sc.width, G.sc.height);
         }
     }
@@ -243,7 +269,7 @@ vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w
     window.rdSet = v => {
         if (v === on) return; on = v; sig = ''; if (window.bookDark) bookDark(v);
         if (v) { tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
-        clearTimeout(timer); H.classList.remove('rd-on'); setTimeout(() => { if (!on) { drop(); LIST = []; } }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
+        clearTimeout(timer); H.classList.remove('rd-on'); document.querySelectorAll('#deskStage .dk-flame').forEach(m => { m.style.transform = ''; }); setTimeout(() => { if (!on) { drop(); LIST = []; } }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
     };
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomdark'] = true;

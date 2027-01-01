@@ -89,3 +89,4 @@ html.rd-on.desk-show.dk-bgrev .nd-cv { opacity: min(1, calc(2 * var(--dk-open, 0
 #diaryWrapper { transition: filter .45s; }
 html.rd-on.desk-show:not(.dk-bgon):not(.dk-bgrev) #diaryWrapper { filter: brightness(.35); }
 html.rd-on.desk-show.dk-bgrev #diaryWrapper { filter: brightness(calc(.35 + .65 * min(1, 2 * var(--dk-open, 0)))); transition: none; }
+html.rd-on #deskStage .dk-flame { animation: none; transform-origin: 50% 100%; transition: transform .1s linear; }   /* 🕯️ 불 끈 방 = 불꽃과 빛이 같이 흔들려요 (js/roomdark.js wave) */
