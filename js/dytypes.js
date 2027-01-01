@@ -11,10 +11,10 @@
             DY_PKINDS.forEach(([K, k]) => (window.prodList ? prodList(K) : []).forEach(x => {
                 const P = x.P || {};                                           // 🔎 상품 그대로 (빠지면 안 나와요)
                 const hx = v => /^#[0-9a-f]{6}$/i.test(v || ''), lf = v => leafOf(x, v), pg = Math.round(+P.쪽수);
-                if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !String(P.표지색 || '') || !['테두리색', '강조색', '속지색'].every(n => hx(P[n])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 바인더 = 커버 (내지는 바인더내지 상품) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 다이어리 상품 속성이 모자라요 :', K, x.id); return; }
+                if (!(+P.r > 0) || !['ring', 'tn', 'spread', 'hard', 'thin'].includes(P.b) || !(Array.isArray(P.색) && hx(P.색[0]) && hx(P.색[1])) || (k === '노트' && (!(pg > 0) || !lf(P.내지))) ||   /* 🗂️ 바인더 = 커버 (내지는 바인더내지 상품) */ !String(P.규격 || '') || !String(P.mm || '')) { console.warn('🧁 다이어리 상품 속성이 모자라요 :', K, x.id); return; }
                 const lv = (Array.isArray(P.내지구간) ? P.내지구간 : []).filter(r => Array.isArray(r) && +r[0] >= 1 && +r[1] >= +r[0] && +r[1] <= pg && lf(r[2])).map(r => [+r[0], +r[1], lf(r[2])]);
-                const c = (String(P.표지색).match(/#[0-9a-f]{6}/i) || [P.테두리색])[0];   // 책 그림 색 = 표지 첫 색
-                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: { 표지색: String(P.표지색), 테두리색: P.테두리색, 강조색: P.강조색, 속지색: P.속지색 }, pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
+                const c = P.색[0];                                             // 🎨 색 [겉, 진한 선] · 둘레 · 종이 색 = 저절로 (js/maker.js MK.dyCols)
+                DY_TYPES.push({ id: x.id, k, g: String(P.이름 || '').trim() || (k === '노트' ? '노트' : '바인더 커버'), named: !!String(P.이름 || '').trim(),   /* 🏷 이름 없어도 돼요 */ strap: P.b === 'ring' && !!P.스트랩, n: String(P.규격), mm: String(P.mm), b: P.b, r: +P.r, c, cols: MK.dyCols(P.색), pg: k === '노트' ? pg : 0, lv: k === '노트' ? lv.reverse().concat([[1, pg, lf(P.내지)]]) : [], cvOnly: k === '바인더', rf0: String(P.처음내지 || ''), off: !!P.숨김, gift: !!P.처음받기 && !P.스토어, desk: P.처음책상 });   // 🎁 처음 선물 = 상품공방 체크 (도련 11-06 · js/dymaker.js dmkStarter)   // 구간 먼저 찾고 · 없으면 기본 내지
             }));
         }
         dyTypesBuild();
@@ -27,7 +27,7 @@
         }
         dyFilesBuild();
         /* 📐 책상 위 책 모양 = 표지 상품 속성 '책모양' (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : { 선굵기, 책등너비, 모서리: [책등 쪽, 앞쪽], 종이두께, 이름판바탕, 이름판글씨 } (책상 px)
-           색 = 표지 · 테두리 · 강조색 (다꾸러가 고른 색도 그대로) · 앱 = js/deskvol.js dkvMake 가 그 값으로 접어 그려요 · 상품 아닌 직접 만든 표지 = css 기본 */
+           색 = 상품 속성 '색' · 앱 = js/deskvol.js dkvMake 가 그 값으로 접어 그려요 · 상품 아닌 직접 만든 표지 = css 기본 */
         const DY_LOOK = {};
         function dyLookBuild() {
             Object.keys(DY_LOOK).forEach(k => delete DY_LOOK[k]);
