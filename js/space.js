@@ -23,7 +23,7 @@
     window.spOpen = () => now.open();
     window.spRect = () => now.rect(now.page());
     window.spSave = full => { if (now.keep && typeof saveData === 'function') saveData(full); };
-    window.spTwz = () => now.twz || '';                                          // 연습장 = 써 볼 핀셋 · 진짜 = 내가 고른 핀셋 ('')
+    window.spTwz = () => now.twz === undefined ? null : now.twz;                  // 연습장 = 써 볼 핀셋 ('' = 핀셋이 필요 없는 문구) · 진짜 = 내가 고른 핀셋 (null)
     window.spCup = () => now.cup || null;                                         // 연습장 = 써 볼 것만 · 진짜 = 내 펜꽂이 (null)
 })();
 

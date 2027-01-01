@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desktry.js
    🏪 적용해보기 = 상점에서 받기 전에, 빈 책상에 상품을 놓고 진짜 그대로 써 봐요 (도련 2027-01-02 '시스템은 하나')
-   쓰는 부품 : deskitem · deskskin · app · desk · deskedit · deskown · dypage
+   쓰는 부품 : deskitem · deskskin · app · desk · deskedit · deskown · deskvol
    - 이 파일이 하는 일 = 바꿔 끼우기뿐 : 내 책상을 잠깐 떼어 두고 빈 책상이 그 자리 · 이름(#deskStage) · 상태(DK) · 설정(prefGet)을 넘겨받아요 → 책상 코드는 어느 책상인지 모른 채 그대로 움직여요
    - 상품이 어떻게 움직이는지는 여기에 쓰지 않아요 (톡 · 끌기 · 걸기 · 열기 = 진짜 코드) → 진짜를 만들거나 고치면 여기는 저절로 같아요
    - 여기에 적는 것 = 아래 SET 표의 배치 (같이 놓을 것) · 안내 글뿐 · 없어도 돼요
@@ -10,7 +10,7 @@
     const H = document.documentElement, ID = 'try-', BOOK = 'mytry', FOLD = 'dktry';   // 써 볼 다이어리 한 권 (js/drvload.js 가 이 이름은 드라이브에서 안 찾아요)
     let R = null;                                                              // 떼어 둔 내 책상 (null = 지금이 내 책상)
 
-    /* 배치 · 안내 (종류마다) : tip 안내 한 줄 · by 같이 놓을 소품 종류 · book 같이 놓을 다이어리 · edit 처음부터 책상 꾸미기로 · open 처음에 한 번 톡 · own 미리 넣어 둘 것 */
+    /* 배치 · 안내 (종류마다) : tip 안내 한 줄 · by 같이 놓을 소품 종류 · book 같이 놓을 다이어리 (크게 떠 있는 채로 시작) · edit 처음부터 책상 꾸미기로 · open 처음에 한 번 톡 · own 미리 넣어 둘 것 */
     const SET = {
         peg: { tip: '📷 사진을 끌어 전구줄에 걸어 보세요', by: 'lights', edit: 1 },
         app: { tip: '💿 앱 카드를 컴퓨터에 끌어다 놓으면 설치돼요', by: 'computer' },
@@ -28,7 +28,7 @@
         keyring: { tip: '🔑 키링을 끌어다 바인더에 달아 보세요', book: '바인더' },
         pin: { tip: '📌 뱃지를 끌어다 바인더에 달아 보세요', book: '바인더' },
         patch: { tip: '🧵 와펜을 끌어다 바인더에 달아 보세요', book: '바인더' },
-        band: { tip: '🎗️ 노트를 톡 해서 띄운 다음, 옆에 있는 밴드를 채워 보세요', book: '노트' }
+        band: { tip: '🎗️ 옆에 있는 밴드를 끌어 노트에 채워 보세요', book: '노트' }
     };
     const tipOf = c => (SET[c.kind] || {}).tip || (c.view ? '🧊 톡 해서 크게 보세요' : c.hold === 'tape' ? '🎀 꽂힌 테이프는 톡, 빈 칸도 톡 해 보세요' : (c.slots || []).length ? '🗄 서랍을 톡 하거나 끌어서 열어 보세요' : c.flat ? '🍭 책상 가운데 아래에 늘 깔려 있어요' : '');
 
@@ -68,7 +68,7 @@
         R.win.forEach(([m]) => { m.style.display = 'none'; });
         const ns = document.createElement('div'); ns.id = 'deskStage'; ns.className = 'desk-stage'; ns.innerHTML = deskStageIn(); st.replaceWith(ns);
         Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, dkFresh()); DS.edit = null; DS.gone = [];
-        H.classList.remove('desk-edit'); H.classList.add('dk-trial', 'desk-on');
+        H.classList.remove('desk-edit'); H.classList.add('dk-trial', 'desk-on'); H.classList.toggle('dk-trial-up', !!book);
         /* 2) 빈 책상의 설정 (메모리에만) */
         shopTry('desk', true); SHOP_TRY.desk = true;
         put(DS_KEY, skin ? { [skin.k]: 'try' } : {}); put(DSO_KEY, skin ? [{ u: 'try', id: skin.id, start: 1 }] : []);
@@ -81,6 +81,7 @@
         draw(book); if (c) bar(c, ID + c.id); else bar(null);
         const me = R; setTimeout(() => {                                       // ✨ 처음 한 번 열어 둬요 (누르면 되는 것을 대신 눌러 줄 뿐이에요)
             if (R !== me || !c) return; const u = ID + c.id, el = dkElOf(u); if (!el) return;
+            if (book) { dkVolOpen(BOOK); return; }                               // 📔 다이어리를 톡 한 것과 같아요 → 크게 떠올라요 (옆에 나오는 것 = js/dyacc.js)
             if (S.edit) { deskEditOpen(); return; }
             if (S.open && !c.p3) { const r = el.getBoundingClientRect(); dkItemTap(el, r.left + r.width / 2, r.top + r.height / 2); return; }
             if (dcTabs(u).length) { const r = el.getBoundingClientRect(); H.classList.toggle('dk-trial-l', r.left + r.width / 2 > innerWidth / 2); dcOpen(u); }   // 창은 소품 반대쪽에
@@ -116,7 +117,7 @@
         R = null; const now = q('deskStage'); if (now) now.replaceWith(B.st);
         Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, B.DK); [DS.edit, DS.gone] = B.ds;
         SHOP_TRY.desk = false; SHOP_TRY.own = null; shopTry('desk', false);
-        H.classList.remove('dk-trial', 'dk-trial-l'); H.classList.toggle('desk-edit', B.edit); H.classList.toggle('desk-on', B.on);
+        H.classList.remove('dk-trial', 'dk-trial-l', 'dk-trial-up'); H.classList.toggle('desk-edit', B.edit); H.classList.toggle('desk-on', B.on);
         if (DK.filing) { DK.filing = false; if (!DK.edit) dkSave(); }            // 그사이 파일이 만들어진 소품 번호
         dkBuild(); curSet(B.date); if (window.dktApi) dktApi.reload();
         draw(true); deskModeRender(); if (DK.edit) { deskSelect(null); deskEditPaint(); }
@@ -130,7 +131,7 @@
         if (!R || e.key !== 'Escape' || [...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex' && m.id !== 'deskBoxModal')) return;
         if (document.querySelector('.dv') || document.body.classList.contains('cal-on')) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        if (H.classList.contains('desk-show')) dkModeExit(); else if (DK.edit) deskEditEnd(false); else deskTrialEnd();
+        if (H.classList.contains('desk-show') && !H.classList.contains('dk-trial-up')) dkModeExit(); else if (DK.edit) deskEditEnd(false); else deskTrialEnd();
     }, true);
 })();
 

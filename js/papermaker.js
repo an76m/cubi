@@ -1,10 +1,11 @@
 /* 말랑달콤 다이어리 - js/papermaker.js
    📄 모조지스티커 (도톰한 미색 종이에 인쇄된 스티커 · 원하는 모양대로 ✂️ 가위로 오려서 떼어 써요)
-   쓰는 부품 : sticker · gdhand · space · scissors · app · stickermaker · peelfx
+   쓰는 부품 : sticker · scissors · space · gdhand · app · elements · ownuse
    만들기 : 스티커 만들기 결과창(📷 · 🖼️ 한 장 · 여러 장) · 📸 포토부스 → 📄 모조지스티커 만들기 / 📄 모조지스티커로 다이어리에 붙이기
      → 고른 모양대로 오린 사진들이 모조지스티커 한 장에 알아서 나란히 인쇄돼요 (pmMakeSheet) → 📄 내스티커에 '모조지스티커 한 장'으로 저장
    쓰기 : 내스티커에서 모조지스티커를 누르면 (또는 붙이기 버튼) 배경(화면) 한가운데에 스티커 종이가 나와요 (openPaperSheet)
      1) ✂️ 가위로 오리기 (도련 10-19) : ✂️ 문구함의 가위를 들고 원하는 그림 둘레를 한 바퀴 따라 그리면 그 모양대로 오려져요 (처음 자리까지 돌아와야 해요 · 종이에서 떨어지지 않아요)
+        → 🚪 종이 밖에서 시작해도 돼요 (도련 2027-01-02 '가위질은 밖에서 안으로') : 끝에서부터 잘려 들어가요 → 들어온 칼집을 다시 만나거나 · 종이 밖으로 나가면 오려져요 (나가면 둘 중 작은 쪽)
         → 가는 동안 싹둑싹둑 (소리 · 가위가 오리는 방향으로 돌아요 · js/scissors.js scs) · 자른 선은 싹둑마다 한 토막씩 · 가위 없이 그리면 '✂️ 가위를 사용해 주세요'
      2) 오린 스티커를 🪡 핀셋으로 누른 채 끌면 (핀셋 없이 끌면 '🪡 핀셋을 사용해 주세요') 🏷️ 씰스티커처럼 가장자리부터 말려 떼어져요 (js/peelfx.js pfxSeal) → 다 떼면 손가락을 따라와요
         → 페이지에 놓으면 그 자리 · 그 각도로 붙어요 · 덜 떼고 놓거나 페이지 밖에 놓으면 종이의 제자리로 착 돌아가요
@@ -17,6 +18,7 @@
    - 소리는 뗄 때 '찌익'만 (⚙ 설정의 '✨ 연출 소리' · js/peelfx.js)
    ※ 이 파일이 없어도 다이어리는 정상 동작 (모조지스티커만 '준비 중') */
 
+        const PM_SIDE = 130;                                                             // ✂️ 종이 둘레 이만큼 밖에서부터 가위질을 시작할 수 있어요 (px)
         const PM_W = 360, PM_HR = 2, PM_OUT = 420;
         const PM_HINT = '✂️ <b>가위</b>를 들고 원하는 그림 둘레를 <b>한 바퀴</b> 따라 그려 오려요';
         const PM_HINT_BG = '✂️ <b>가위</b>로 원하는 그림을 오리거나 · 🪡 <b>핀셋</b>으로 종이를 누른 채 끌면 <b>통째로</b> 떼어져요';   // 📄 배경 모조지 (도련 10-23)
@@ -115,10 +117,10 @@
         }
         /* 손가락 받는 칸 : 종이(테이프 포함) 자리만 (나머지는 페이지가 받아요) · 글씨 쓰는 중에는 화면 전체 */
         function pmZones() {
-            const S = pmS, hit = pmq('pmHit'), m = 14, z = [], lift = !S.edit && window.scsLift ? scsLift() : 0;   // ✂️ 가위를 들면 종이 아래 (손가락 자리)까지 받아요
+            const S = pmS, hit = pmq('pmHit'), m = 14, z = [], lift = !S.edit && window.scsLift ? scsLift() : 0, sd = lift ? PM_SIDE : m;   // ✂️ 가위를 들면 종이 아래 (손가락 자리) · 둘레까지 받아요 (밖에서 오려 들어와요)
             if (S.drag) return;                                                          // 끄는 중에는 그대로 (손가락은 누른 칸이 끝까지 받아요)
             if (S.edit) z.push([0, 0, S.W, S.H]);
-            else if (!S.gone) z.push([S.X - m, S.Y - 24, PM_W * S.SC + m * 2, S.SH * S.SC + 24 + m + lift]);
+            else if (!S.gone) z.push([S.X - sd, S.Y - 24, PM_W * S.SC + sd * 2, S.SH * S.SC + 24 + sd + lift]);
             while (hit.children.length < z.length) { const d = document.createElement('div'); d.className = 'pm-z'; hit.appendChild(d); }
             [...hit.children].forEach((d, i) => {
                 const q = z[i]; d.hidden = !q; if (!q) return;
@@ -266,6 +268,7 @@
             if (!pmInSheet(P, 0) && window.gdToolTap) {                                    // 🪡 종이 밖(✂️ 가위를 들면 넓어지는 아래쪽)에 놓인 페이지 문구 = 그 문구를 들어요
                 const tool = document.elementsFromPoint(P[0], P[1]).find(n => n.matches && n.matches('.bd-tool:not(.held)') && n.parentElement === spHost());
                 if (tool) { gdToolTap(tool, e); return; }
+                const bt = document.elementsFromPoint(P[0], P[1]).find(n => n.matches && n.matches('button, input, a, .page-header')); if (bt) { if (bt.matches('button, a')) bt.click(); return; }   // 둘레에 있는 버튼은 그대로 눌려요
             }
             const tp = pmTape();                                                           // 위쪽 테이프 : 종이 옮기기 (📒 수첩에는 없어요)
             if (P[0] > tp.x - 8 && P[0] < tp.x + tp.w + 8 && P[1] > tp.y - 8 && P[1] < tp.y + tp.h + 8) { cap(); S.drag = { mode: 'sheet', last: P }; pmSay('종이를 옮기는 중… ✋'); return; }
@@ -274,16 +277,54 @@
                 cap(); S.drag = { mode: 'whole', start: P }; return;
             }
             const A = pmScs() && window.scsAim ? scsAim(P) : P;                          // 🎯 자르는 자리 = 가위 날 끝 십자선 (누르는 자리보다 위 · js/scissors.js SCS_LIFT)
-            if (!pmInSheet(A, 14) && pmScs() && pmInSheet(P, 0)) {                         // 🖱 화살표는 종이 위인데 가위 끝 ＋ 는 종이 밖 (종이 위쪽을 누르면) = 알려 줘요 (도련 11-13 : 아무 반응이 없었어요)
-                if (window.twzSay) twzSay(A[0], Math.max(A[1], 70), '✂️ 가위 끝 ＋ 가 종이 위에 오게 해요');
-                pmSay('✂️ 가위 끝 <b>＋</b> 자리가 오려져요 · <b>＋</b>를 종이 위에 대고 빙 둘러 그려요'); return;
-            }
-            if (pmInSheet(A, 14)) {
+            const near = pmInSheet(A, 14) || (window.gdScs && gdScs() && pmInSheet(A, PM_SIDE + 110));
+            if (near) {
                 if (!pmScs()) { if (window.scsSay) scsSay(P[0], P[1]); return; }          // ✂️ 가위를 들어야 오려져요
-                cap(); const d = S.drag = { mode: 'cut', pts: [A], len: 0, shown: 0, lt: pmNow() };
+                const out = !pmInSheet(A, 0);                                                // 🚪 종이 밖에서 시작 = 안으로 들어올 때부터 잘려요
+                cap(); const d = S.drag = { mode: 'cut', pts: out ? [] : [A], len: 0, shown: 0, lt: pmNow(), edge: out, at: A };
                 if (window.scsCutStart) scsCutStart(P[0], P[1], () => { d.shown = d.len; }); else d.shown = Infinity;   // 자른 선은 싹둑마다 한 토막씩
-                pmSay('싹둑싹둑… <b>처음 자리</b>까지 한 바퀴 돌아와요'); return;
+                pmSay(out ? '종이 <b>끝에서부터</b> 오려 들어가요 ✂️' : '싹둑싹둑… <b>처음 자리</b>까지 한 바퀴 돌아와요'); return;
             }
+        }
+        /* ✂️ 가위가 한 걸음 (A = 가위 끝의 화면 자리) → 다 오려졌으면 true */
+        const pmBox = (m = 0) => { const S = pmS; return [S.X - m, S.Y - m, S.X + PM_W * S.SC + m, S.Y + S.SH * S.SC + m]; };
+        const pmIn = (P, B) => P[0] > B[0] && P[1] > B[1] && P[0] < B[2] && P[1] < B[3];
+        function pmEdgeAt(I, O) {                                                   // 종이 안 점 I · 밖 점 O 사이에서 종이 끝을 지나는 자리
+            const B = pmBox(); let a = I, b = O; for (let i = 0; i < 18; i++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (pmIn(m, B)) a = m; else b = m; } return a;
+        }
+        function pmCross(d, A) {                                                    // 지금 자른 토막이 앞에 자른 선을 만난 곳 → { i 그 토막, X 만난 자리 } (바로 앞 토막들은 빼요)
+            const p = d.pts, n = p.length, a = p[n - 1];
+            for (let i = 1, run = d.len; i < n; i++) {
+                const c = p[i - 1], e = p[i]; run -= pmDist(c, e); if (run < 60) break;
+                const rx = A[0] - a[0], ry = A[1] - a[1], sx = e[0] - c[0], sy = e[1] - c[1], k = rx * sy - ry * sx; if (Math.abs(k) < 1e-6) continue;
+                const u = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / k, v = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / k;
+                if (u >= 0 && u <= 1 && v >= 0 && v <= 1) return { i, X: [a[0] + rx * u, a[1] + ry * u] };
+            }
+            return null;
+        }
+        function pmThrough(pts) {                                                   // 끝에서 끝으로 지나갔어요 → 종이 둘레를 돌아 이은 두 모양 가운데 작은 쪽
+            const [l, t, r, b] = pmBox(4), w = r - l, h = b - t, T = 2 * (w + h);   // 둘레보다 조금 밖 (끝이 실처럼 남지 않게)
+            const on = q => { const L = [[q[0] - l, 3], [r - q[0], 1], [q[1] - t, 0], [b - q[1], 2]].sort((x, y) => x[0] - y[0])[0][1], x = Math.max(0, Math.min(w, q[0] - l)), y = Math.max(0, Math.min(h, q[1] - t)); return L === 0 ? x : L === 1 ? w + y : L === 2 ? w + h + w - x : 2 * w + h + h - y; };
+            const at = s => { s = ((s % T) + T) % T; return s < w ? [l + s, t] : s < w + h ? [r, t + s - w] : s < 2 * w + h ? [r - (s - w - h), b] : [l, b - (s - 2 * w - h)]; };
+            const A = on(pts[0]), Z = on(pts[pts.length - 1]), C = [0, w, w + h, 2 * w + h];
+            const go = f => { const D = f ? ((A - Z) % T + T) % T : ((Z - A) % T + T) % T, M = C.map(c => f ? ((c - Z) % T + T) % T : ((Z - c) % T + T) % T).filter(x => x > 0 && x < D).sort((x, y) => x - y); return pts.concat([0, ...M, D].map(x => at(f ? Z + x : Z - x))); };
+            const area = p => Math.abs(p.reduce((s, q, i) => { const n = p[(i + 1) % p.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0)) / 2, a = go(true), c = go(false);
+            return area(a) < area(c) ? a : c;
+        }
+        function pmCutTo(d, A) {
+            const B = pmBox(), was = d.at, inn = pmIn(A, B); d.at = A;
+            if (d.edge && !d.pts.length) {                                             // 아직 종이 밖
+                if (!inn) return false; d.pts = [pmEdgeAt(A, was)]; d.len = d.shown = 0; pmSay('싹둑싹둑… 그림을 돌아 <b>들어온 칼집</b>을 만나거나 종이 <b>밖으로</b> 나가요');
+            }
+            if (d.edge && !inn) {                                                      // 종이 밖으로 나갔어요
+                const X = pmEdgeAt(d.pts[d.pts.length - 1], A); d.len += pmDist(X, d.pts[d.pts.length - 1]); d.pts.push(X);
+                if (d.len > 30) { d.pts = pmThrough(d.pts); return true; }
+                d.pts = []; d.len = d.shown = 0; return false;                           // 끝만 스쳤어요 = 다시 밖에서
+            }
+            const hit = d.len > 90 && pmCross(d, A);
+            if (hit) { d.pts = [hit.X].concat(d.pts.slice(hit.i)); return true; }       // 자른 선끼리 만났어요 = 그 안쪽 모양
+            d.len += pmDist(A, d.pts[d.pts.length - 1]); d.pts.push(A);
+            return !d.edge && d.len > 90 && d.pts.length > 14 && pmDist(A, d.pts[0]) < 20;
         }
         function pmMove(e) {
             const S = pmS, d = S.drag; if (!d) return;
@@ -291,9 +332,8 @@
             if (d.mode === 'sheet') { pmShift(P[0] - d.last[0], P[1] - d.last[1]); d.last = P; return; }
             if (d.mode === 'cut') {
                 const A = window.scsAim ? scsAim(P) : P;                                     // 🎯 십자선 자리로 오려요
-                const L = d.pts[d.pts.length - 1], l = pmDist(A, L); if (l < 2.5) return;
-                d.pts.push(A); d.len += l;
-                if (d.len > 90 && d.pts.length > 14 && pmDist(A, d.pts[0]) < 20) pmFinishCut();
+                const L = d.at, l = pmDist(A, L); if (l < 2.5) return;
+                for (let i = 1, n = Math.ceil(l / 8); i <= n; i++) if (pmCutTo(d, [L[0] + (A[0] - L[0]) * i / n, L[1] + (A[1] - L[1]) * i / n])) { pmFinishCut(); return; }   // 빨리 그어도 촘촘히
                 return;
             }
             if (d.mode === 'ink') {
@@ -367,9 +407,10 @@
             S.drag = null;
             if (d.mode === 'sheet') { pmSay(pmHint()); return; }
             if (d.mode === 'cut') {
-                if (d.len > 90 && pmDist(d.pts[d.pts.length - 1], d.pts[0]) < 44) { S.drag = d; pmFinishCut(); return; }
+                if (!d.edge && d.len > 90 && pmDist(d.pts[d.pts.length - 1], d.pts[0]) < 44) { S.drag = d; pmFinishCut(); return; }
                 if (window.scsCutEnd) scsCutEnd(false);
                 S.fades.push({ pts: d.pts, len: d.len, t0: pmNow() });
+                if (d.edge) { pmSay(d.pts.length ? '아쉬워요! <b>들어온 칼집</b>을 만나거나 종이 <b>밖으로</b> 나가야 오려져요' : '가위 끝 <b>＋</b>가 종이를 지나가게 그어요'); return; }
                 pmSay(d.len < 60 ? '그림 둘레를 <b>쭉 이어서</b> 따라 그려요' : '아쉬워요! <b>처음 자리</b>까지 돌아와야 오려져요'); return;
             }
             if (d.mode === 'whole') { pmSay(PM_HINT_BG); return; }                       // 톡 = 떼는 법 알려 주기
@@ -499,7 +540,7 @@
             c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.4; c.stroke(); c.strokeStyle = 'rgba(70,52,58,.75)'; c.lineWidth = 1.1; c.stroke();
             if (alpha === 1) {
                 const S0 = pts[0];
-                if (d.len > 50) { const pu = .5 + .5 * Math.sin(t / 160); c.setLineDash([4, 4]); c.strokeStyle = `rgba(210,90,120,${.45 + pu * .4})`; c.lineWidth = 1.6; c.beginPath(); c.arc(S0[0], S0[1], 20 + pu * 3, 0, 7); c.stroke(); c.setLineDash([]); }
+                if (d.len > 50 && !d.edge) { const pu = .5 + .5 * Math.sin(t / 160); c.setLineDash([4, 4]); c.strokeStyle = `rgba(210,90,120,${.45 + pu * .4})`; c.lineWidth = 1.6; c.beginPath(); c.arc(S0[0], S0[1], 20 + pu * 3, 0, 7); c.stroke(); c.setLineDash([]); }
             }
             c.restore();
         }

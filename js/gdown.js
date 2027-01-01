@@ -61,7 +61,7 @@
            - 저절로 = 가진 핀셋(봉투 속 빼고)이 다이어리 옆에 떠 있다가 스티커를 누를 때만 날아와 집어요 (js/elements.js pinCome) · 여러 개면 문구함에서 골라요 (gdMain) */
         let TWZ_MODE = 'auto';
         const twzHandOk = () => TWZ_MODE !== 'auto';               // 손으로 꺼내 들어도 되나요
-        const twzAutoId = () => TWZ_MODE === 'hand' || gdIsTwz(gdHeld) ? '' : spTwz() || gdMain('tweez') || '';   // 저절로 쓰는 핀셋 (없으면 '')
+        const twzAutoId = () => TWZ_MODE === 'hand' || gdIsTwz(gdHeld) ? '' : spTwz() ?? (gdMain('tweez') || '');   // 저절로 쓰는 핀셋 (없으면 '')
         const twzCan = () => gdIsTwz(gdHeld) || !!twzAutoId();                 // 지금 스티커를 뗄 수 있나요
         const twzNoHand = id => gdIsTwz(id) && !twzHandOk();                   // 이 문구는 꺼내기 대신 고르기
         const gdIsTwz = id => !!id && cabGOf(id) === 'tweez';                    // 🪡 핀셋 (디자인이 여럿이어도 · 도련 11-02)
@@ -144,7 +144,7 @@
 
         window.gdFilesFill = gdFilesFill; window.gdOwnList = gdOwnList; window.gdSetList = gdSetList; window.gdShopList = gdShopList; window.gdGive = gdGive;
         window.gdTwz = () => gdIsTwz(gdHeld) || (!!twzAutoId() && !gdHeld && !(window.pinBusy && pinBusy())); window.twzCan = twzCan; window.twzAutoId = twzAutoId; window.twzHandOk = twzHandOk;
-        window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : spTwz() || gdMain('tweez');
+        window.twzHeld = () => gdIsTwz(gdHeld); window.gdTwzId = () => gdIsTwz(gdHeld) ? gdHeld : spTwz() ?? gdMain('tweez');
 
 /* 이 파일을 끝까지 문제없이 읽었다는 표시 (index.html에서 확인) */
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['gdown'] = true;
