@@ -396,14 +396,13 @@
                 }
                 if (bad.length) { drive.wiped = false; bcProgOff(); showMsg('⚠ 서버의 내 기록을 못 지워서 <b>아무것도 지우지 않았어요</b>.<br><br>' + bad.map(b => '· ' + htmlEsc(b)).join('<br>')); return; }   // 서버가 안 되면 드라이브 · 브라우저도 그대로 (반쯤 지우지 않게)
                 bcProg(T, '☁ 드라이브 말랑달콤 폴더 지우는 중', 1, 4);
-                const kill = async id => { const r = await gfetch(`${DRIVE_API}/${id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status); };
-                try { await ensureToken(); for (const f of (await driveList(`'root' in parents and mimeType='${FOLDER_MIME}'`, 'id,name', true)).filter(f => String(f.name || '').startsWith(TOP_FOLDER_NAME))) await kill(f.id); }   // 휴지통에 든 것 · 말랑달콤_예전_ 까지
+                try { await ensureToken(); for (const f of (await driveList(`'root' in parents and mimeType='${FOLDER_MIME}'`, 'id,name', true)).filter(f => String(f.name || '').startsWith(TOP_FOLDER_NAME))) await driveKill(f.id); }   // 휴지통에 든 것 · 말랑달콤_예전_ 까지
                 catch (e) { bad.push('드라이브 말랑달콤 폴더 (' + (e && e.message || e) + ')'); }
                 bcProg(T, '🙈 드라이브 숨은 공간 지우는 중', 2, 4);
                 try {
                     const r = await gfetch(`${DRIVE_API}?spaces=appDataFolder&pageSize=1000&fields=${encodeURIComponent('files(id)')}`, { fresh: 1 });
                     if (!r.ok) throw new Error('list ' + r.status);
-                    for (const f of ((await r.json()).files || [])) await kill(f.id);
+                    for (const f of ((await r.json()).files || [])) await driveKill(f.id);
                 } catch (e) { bad.push('드라이브 숨은 공간 (' + (e && e.message || e) + ')'); }
             }
             if (bad.length) { bcProgOff(); showMsg('⚠ 다 지우지 못해서 새로고침하지 않았어요.<br><br>' + bad.map(b => '· ' + htmlEsc(b)).join('<br>') + '<br><br><span style="font-size:12px;color:#777;">고친 뒤 다시 눌러 주세요 (지운 것은 다시 지워도 괜찮아요)</span>'); return; }

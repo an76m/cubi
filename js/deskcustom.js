@@ -243,7 +243,7 @@
     }
     function dcGlowPrune() {                                                   // 책상에서 빠진 스탠드의 불빛은 지워요
         const L = document.querySelector('#deskStage > .dk-lights'); if (!L) return;
-        [...L.children].forEach(g => { const el = document.querySelector(`#deskStage .desk-item[data-u="${g.dataset.gu}"]`); if (!el) g.remove(); });
+        [...L.children].forEach(g => { const el = dkElOf(g.dataset.gu); if (!el) g.remove(); });
     }
     function dcApplyAll() { dcGlowPrune(); DK.items.forEach(o => { if (o.at === 'desk') dcApply(o.u); }); }
 
@@ -276,7 +276,7 @@
         const n = new Date(), hm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'), day = n.toDateString();
         const o = DK.items.find(x => x.at === 'desk' && x.cs && x.cs.alarm && x.cs.alarm.on && x.cs.alarm.t === hm && x.cs.alarm.last !== day); if (!o) return;
         o.cs.alarm.last = day; dkPersist(o, 1);
-        const el = document.querySelector(`#deskStage .desk-item[data-u="${o.u}"]`); if (el) el.classList.add('ring');
+        const el = dkElOf(o.u); if (el) el.classList.add('ring');
         DC.ring = o.u; dcBeep(); let k = 0; DC.ringT = setInterval(() => { if (++k > 20) dcRingStop(); else dcBeep(); }, 1500);   // 30초 동안
         if (window.showMsg) showMsg(`⏰ ${hm} 알람이에요!`).then(() => dcRingStop());
     }, 1000);

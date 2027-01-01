@@ -166,7 +166,6 @@ function inst(k, f, o, rows, blend) {   // 한 번에 여러 개 (알갱이 · �
   gl.bindVertexArray(G.va); gl.bindBuffer(gl.ARRAY_BUFFER, G.ib); gl.bufferData(gl.ARRAY_BUFFER, rows instanceof Float32Array ? rows : new Float32Array(rows), gl.STREAM_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
 }
 const col4 = (h, a = 1) => { const c = hex2rgb(h); return [c[0] / 255, c[1] / 255, c[2] / 255, a]; };
-const pre = (h, a = 1) => { const c = col4(h); return [c[0] * a, c[1] * a, c[2] * a, a]; };
 const mat = (a, b, c, d, e, f) => new Float32Array([a, b, 0, c, d, 0, e, f, 1]);
 const mul = (A, B) => { const o = new Float32Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[j * 3 + i] = A[i] * B[j * 3] + A[3 + i] * B[j * 3 + 1] + A[6 + i] * B[j * 3 + 2]; return o; };
 const trs = (x, y, r, sx, sy) => { const c = Math.cos(r), s = Math.sin(r); return mat(c * sx, s * sx, -s * sy, c * sy, x, y); };
@@ -481,7 +480,7 @@ function need(x) {   // 그림 · 글꼴이 올 때까지 (처음 한 번)
   const L = []; x.L.forEach(o => { if (o.href) L.push(o.href); else o.P.layers.forEach(l => { if (l.type === 'image' && l.img.src) L.push(l.img.src); if (l.type === 'brush' && l.br.src) L.push(l.br.src); }); });
   const F = []; x.L.forEach(o => o.P && o.P.layers.forEach(l => { if (l.type === 'text' && document.fonts) F.push(document.fonts.load(tfont(l), l.txt.s).catch(() => null)); }));
   if (!gl0()) return Promise.resolve(false);
-  return Promise.all(L.map(s => new Promise(ok => { const o = IMG.get(s); if (o && o.t) return ok(); const was = GlMotion.onReady; imgTex(s, x.L.some(q => q.P && q.P.layers.some(l => l.type === 'brush' && l.br.src === s)) ? BRS : 0); const iv = setInterval(() => { const q = IMG.get(s); if (q && q.t) { clearInterval(iv); ok(); } }, 30); setTimeout(() => { clearInterval(iv); ok(); }, 4000); })).concat(F)).then(() => true);
+  return Promise.all(L.map(s => new Promise(ok => { const o = IMG.get(s); if (o && o.t) return ok();  imgTex(s, x.L.some(q => q.P && q.P.layers.some(l => l.type === 'brush' && l.br.src === s)) ? BRS : 0); const iv = setInterval(() => { const q = IMG.get(s); if (q && q.t) { clearInterval(iv); ok(); } }, 30); setTimeout(() => { clearInterval(iv); ok(); }, 4000); })).concat(F)).then(() => true);
 }
 function paint(x, t, w, h) {   // 그 순간 → 그림판 (w × h) · t = 초 (모션마다 제 길이로 돌아요)
   const g = gl0(); if (!g) return null; const s = w / x.vb[2], k0 = 512 / Math.max(x.W, x.H); target(fb('S', w, h), true);

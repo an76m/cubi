@@ -1,4 +1,5 @@
-/* ✅ 다이어리 페이지 완료 (도련 11-14 : 드라이브 요청 줄이기 + "다 하면 완성을 누른다" 습관)
+/* 말랑달콤 다이어리 - js/pagedone.js
+   ✅ 다이어리 페이지 완료 (도련 11-14 : 드라이브 요청 줄이기 + "다 하면 완성을 누른다" 습관)
    - 꾸미는 동안(완료 전)은 드라이브에 올리지 않아요 : 페이지는 메모리 + 이 기기(IndexedDB)에만 · 쓴 스티커 칸도 이 기기에만 (js/own.js h = 페이지 키)
    - ✅ 완료 = 쓴 스티커(종이마다 한 번) → 페이지(done 표시) 를 차례로 올려요 · 게이지 · 다 올라가면 이 기기 보관본을 지워요
      인터넷이 끊겨 못 올리면 : 페이지는 기존 '못 올린 것 보관(savePending)' · 스티커 칸은 '이어서 지우기(ownReplay)' 로 넘겨서 다음에 마저 올려요
@@ -22,7 +23,6 @@
     const floating = () => document.documentElement.classList.contains('desk-show');                       // 다이어리가 떠 있어요 (표지 덮인 채여도)
     const wait = waitMs;
     async function until(f, ms) { const t = Date.now() + ms; while (Date.now() < t) { try { if (f()) return true; } catch (e) {} await wait(80); } return false; }
-    const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
     /* ---------- 💾 이 기기 보관 (IndexedDB · 계정마다) ---------- */
     let dbP = null;
@@ -224,7 +224,7 @@
         if (drive.loadedDays.has(r.key) && r.base !== fp(PG.orig.has(r.key) ? PG.orig.get(r.key) : store.getItem(r.key))) { drop(r.key); ui(); return; }   // ☁ 그 사이 드라이브가 바뀌었어요 = 드라이브 것 (묻지 않아요) · 못 읽었으면 그대로 두고 다음에
         PG.base.set(r.key, r.base);                                           // 이어서 하면 = 처음 지문 그대로
         const go = typeof showAsk === 'function'
-            ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이었어요.${pv(r, false)}<span style="font-size:12px;color:#777;">${hm(r.at || Date.now())}에 꾸미던 모습이에요</span>`   /* 그림 아래 '임시보관한 모습 · 붙인 것' · '완성해야 다이어리에 저장돼요' 줄은 뺐어요 (도련 11-22) */, '이어서 하기', '닫기')
+            ? await showAsk(`✏️ <b>${nm}</b>${josaOf(nm, '을', '를')} 꾸미던 중이었어요.${pv(r, false)}<span style="font-size:12px;color:#777;">${hmText(r.at || Date.now())}에 꾸미던 모습이에요</span>`   /* 그림 아래 '임시보관한 모습 · 붙인 것' · '완성해야 다이어리에 저장돼요' 줄은 뺐어요 (도련 11-22) */, '이어서 하기', '닫기')
             : true;
         if (go) { PG.drafts.set(r.key, r.txt); PG.at = r.at || Date.now(); if (r.held && window.ownHeldTrim) await ownHeldTrim(r.key, r.held); ui(); await goDraft(r.key, r); return; }   // 쓴 스티커도 저장한 때로 (앱이 갑자기 꺼졌으면 그 뒤에 쓴 것은 시트로)
         PG.drafts.set(r.key, r.txt); PG.at = r.at || Date.now(); if (r.held && window.ownHeldTrim) await ownHeldTrim(r.key, r.held); ui();   // 닫기 (도련 12-18 · 예전 '완료 후 새로하기') = 완료하지 않고 이 기기에 그대로 · 그 페이지를 펼치면 이어서 꾸며요 (미완성 다꾸 닫기와 같아요)

@@ -138,7 +138,7 @@
         }
         function bdFreeApply() {                                                // 그 쪽에 붙은 것들도 같이 (쪽 가운데를 축으로)
             const ip = document.getElementById('innerPage'), cv = document.getElementById('canvasArea'), bk = document.getElementById('diaryBook'); if (!bdFree || !ip || !cv || !bk) return;
-            const cqw = bk.offsetWidth / 100, L = bdFree.sh.l, Rr = bdFree.sh.r;
+            const L = bdFree.sh.l, Rr = bdFree.sh.r;
             [L, Rr].forEach(sh => [sh.el, sh.hl].forEach(x => { x.style.translate = `${sh.x}px ${sh.y}px`; x.style.rotate = sh.r + 'deg'; }));
             const ox = cv.offsetLeft, oy = cv.offsetTop, gh = bdGh();          // #canvasArea 는 innerPage 안에 바로 · gh = 링 틈의 반 (도련 11-30 : 빠져 있어서 꺼낸 바인더 쪽을 옮기면 멈췄어요)
             const move = (el, sh, shift, bx, by) => {                         // bx · by : 그 꾸밈의 바탕 자리 (innerPage 기준)

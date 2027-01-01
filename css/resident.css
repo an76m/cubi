@@ -2,7 +2,6 @@
 .rs-pop { position: fixed; inset: 0; z-index: 2900; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(90, 61, 74, .22); }
 .rs-pop[hidden] { display: none; }
 .rs-box { width: min(420px, 100%); max-height: 100%; overflow-y: auto; background: #fffaf3; border-radius: 24px; padding: 16px 16px 20px; box-shadow: 0 12px 40px rgba(90, 61, 74, .25); color: #5a3d4a; }
-.rs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
 .rs-x { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f6c3d1; background: #fff; color: #e27396; font-size: 16px; cursor: pointer; }
 .rs-top { background: linear-gradient(90deg, #ffb4c8, #ffd3b6); color: #fff; font-weight: 800; padding: 9px 14px; letter-spacing: .5px; text-shadow: 0 1px 0 rgba(194, 69, 122, .35); }
 .rs-dev { height: 30px; width: auto; }

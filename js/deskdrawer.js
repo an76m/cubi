@@ -14,7 +14,7 @@
             let agreed = false;
             if (S.every((r, i) => Z.some(e => e.s === i)) && !Z.some(e => e.k === key)) {   // 🗄️ 서랍이 다 찼어요 (도련 11-01) : 다른 서랍장(빈 서랍 있으면) · 서랍 바꾸기 · 취소
                 const other = dkOnDesk().find(x => x.u !== u && dkSlots(x.id) && dkHoldOk(x.id).includes(key) && dkSlots(x.id).some((r, i) => !(H[x.u] || []).some(e => e.s === i)));
-                const t2 = other && document.querySelector(`#deskStage .desk-item[data-u="${other.u}"]`);
+                const t2 = other && dkElOf(other.u);
                 const q = `🗄️ ${htmlEsc(nm)}의 서랍 ${S.length}칸이 다 찼어요.<br>${ic} ${htmlEsc(josa(K, '은', '는'))} 어떻게 할까요?<br><span style="font-size:12px;color:#777;">${t2 ? `${htmlEsc(dkName(other))}에는 빈 서랍이 있어요 · ` : ''}서랍을 바꾸면 원래 있던 것은 빈 서랍으로 옮겨요</span>`;
                 const r = t2 ? await showAsk3(q, '서랍 바꾸기', '취소', `${dkName(other)}에 넣기`) : await showAsk(q, '서랍 바꾸기', '취소');
                 if (r === 'extra') return { go: t2 };
@@ -122,7 +122,7 @@
                 showMsg(`${ic} ${josa(K, '은', '는')} <b>${htmlEsc(nm)}</b>에 넣을 수 없어요.`);   // 넣을 수 있는 곳은 안 알려요 (소품이 끝없이 늘어요 · 도련 11-05)
                 return;
             }
-            const S = dkSlots(o.id), M = deskFnMap(), H = dkHomes(), zones = H[u] || [];
+            const S = dkSlots(o.id), M = deskFnMap(), H = dkHomes();
             let s = -1, old = '';                                                // old = 바꾸기로 밀려난 것 (어디로 옮길지 물어봐요 · 도련 11-01)
             if (S) {
                 const P = op || await dkChestPick(t, o, win); if (!P) return;     // 🗄️ 칸 고르기 = 한 길 (✏️ 문구 · 🏷️ 스티커 · 📔 📒 🧩 책 모두 · 1357)
@@ -167,7 +167,7 @@
             const u = D.el.dataset.u, o = DK.items.find(q => q.u === u), s = o ? (dkSlots(o.id) || []).findIndex(r => r.join(',') === D.r.join(',')) : -1; return s < 0 ? null : { D, u, o, s };
         }
         async function dkbInto(Q, it, n, j, cx, cy) {
-            const { D, u, o, s } = Q, key = dkbKey(it), W = key && dkWin(key), t = document.querySelector(`#deskStage .desk-item[data-u="${u}"]`); if (!t) return;
+            const { D, u, o, s } = Q, key = dkbKey(it), W = key && dkWin(key), t = dkElOf(u); if (!t) return;
             if (!W) { showMsg(it.ds ? '🧱 벽지 · 책상은 서랍에 넣을 수 없어요.<br><small>방에 끌어다 놓아 주세요</small>' : it.k === 'desk' ? '🪑 책상 소품은 서랍에 넣을 수 없어요.<br><small>책상에 끌어다 놓아 주세요</small>' : '이 상품은 서랍에 넣을 수 없어요.'); return; }
             if (!dkHoldOk(o.id).includes(key)) { showMsg(`${W[3]} ${htmlEsc(josa(W[1], '은', '는'))} <b>${htmlEsc(dkName(o))}</b>에 넣을 수 없어요.`); return; }
             const cur = (dkHomes()[u] || []).find(e => e.s === s), ck = cur && (dkBk(cur.k) || cur.k);
@@ -281,7 +281,7 @@
             const out = () => showMsg(`${ic} ${josa(K, '은', '는')} 서랍에서 빠졌어요.<br><span style="font-size:12px;color:#777;">스티커는 스티커 서랍에 그대로 있어요 · 🛠 책상 꾸미기 → 🔗 기능 연결에서 다시 넣을 수 있어요</span>`);
             if (!C.length) { await out(); return; }
             for (let i = 0; ; i = (i + 1) % C.length) {
-                const o = C[i], t = document.querySelector(`#deskStage .desk-item[data-u="${o.u}"]`); if (!t) { await out(); return; }
+                const o = C[i], t = dkElOf(o.u); if (!t) { await out(); return; }
                 const s = await dkzChoose(t, o, k, { free: true, ask: `${ic} 원래 있던 <b>${htmlEsc(josa(K, '은', '는'))}</b> 어느 서랍으로 옮길까요?`, no: '옮기지 않기', more: C.length > 1 ? '다른 서랍장' : '' });
                 if (s === 'more') continue;
                 if (s < 0) { await out(); return; }

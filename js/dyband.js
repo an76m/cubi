@@ -3,12 +3,12 @@
    - 자 = 노트 칸 (폭 244 · 높이 348) · 고리 0번 · 32번 = 두 끝 · 16번 = 장식 (앞쪽 띠) · 뒤쪽 띠 = 채우면 노트 뒤로 (안 보여요)
    - st : free 풀림 (꼬불꼬불) · hook 한쪽만 걸림 · worn 채움 · 움직일 때만 돌고 멈추면 쉬어요 */
 (function () {
-    const N = 64, HALF = N / 2, SEG = 500 / N, SUB = 8, H = 1 / 960, K = .34 / (H * H), OVER = 8, WAVE = 5, GRIP = .2;
+    const N = 64, HALF = N / 2, SEG = 500 / N, H = 1 / 960, K = .34 / (H * H), OVER = 8, WAVE = 5, GRIP = .2;
     const cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = i => (i % N + N) % N;
     window.bandMake = function (o) {                                              // o = { cv, k: 1칸 = 캔버스 몇 px, note: [x, y, w, h], room: [w, h], w: 띠 폭, col: 띠 색 ('' = 비치는 띠), tile, orn: { im, w, h, cx, cy }, on(이름) }
         const cv = o.cv, c = cv.getContext('2d'), P = [], B = { st: 'free', pin: -1, run: 0 };
         const REST = []; for (let i = 0; i < N; i++) { const e = Math.min(i, N - i), g = Math.min(e, Math.abs(i - HALF)), t = 2 * Math.PI * i / N; REST[i] = .035 + .235 * Math.exp(-g * g / 16) + (.075 * Math.cos(t * 5 + .6) + .055 * Math.cos(t * 3 + 2.1)) * cl(Math.abs(i - 16) / 6, .2, 1) * cl(g / 5, .2, 1); }   // 살짝만 물결 (도련 12-31 '살짝만 꼬불거리고')
-        let held = -1, hx = 0, hy = 0, raf = 0, last = 0, still = 0, rot = 0, rv = 0, pop = 0, pv = 0, pinX = 0, topX = 0, botX = 0, hint = 0, lift = 0, off = false, acc = 0, sg = 1, Q0 = null, outN = false, was0 = [0, 0];
+        let held = -1, hx = 0, hy = 0, raf = 0, last = 0, still = 0, rot = 0, rv = 0, pop = 0, pv = 0, topX = 0, botX = 0, hint = 0, lift = 0, off = false, acc = 0, sg = 1, Q0 = null, outN = false, was0 = [0, 0];
         const note = () => o.note;
         /* 처음 = 풀린 고리 */
         const lay = () => {                                                          // 제 모양 = 살짝 물결진 고리 하나 (한 번만 구해 둬요)
@@ -81,7 +81,7 @@
         /* 끝 번호 바꾸기 : 위에 거는 끝 = 늘 0번 (앞 띠가 노트 앞으로 · 고리를 뒤집어요) */
         function swapEnds() { const Q = P.map(p => Object.assign({}, p)); for (let i = 0; i < N; i++) { const s = Q[wrap(HALF - i)]; Object.assign(P[i], { x: s.x, y: s.y, vx: s.vx, vy: s.vy, s: s.s }); } sg = -sg; }
         const hit = (x, y) => {                                                    // 무엇을 잡았나 → 점 번호 · -1
-            const g = o.orn; if (g) { const a = P[16], dx = x - a.x, dy = y - a.y; if (Math.hypot(dx, dy) < Math.min(g.w, g.h) * .5) { let b = 16, bd = 0; if (B.st === 'hook') return { i: B.pin === 0 ? HALF : 0, orn: true }; return { i: 16, orn: true }; } }
+            const g = o.orn; if (g) { const a = P[16], dx = x - a.x, dy = y - a.y; if (Math.hypot(dx, dy) < Math.min(g.w, g.h) * .5) {  if (B.st === 'hook') return { i: B.pin === 0 ? HALF : 0, orn: true }; return { i: 16, orn: true }; } }
             let bi = -1, bd = 34; for (let i = 0; i < N; i++) { if (B.st === 'worn' && i > HALF) break; const d = Math.hypot(P[i].x - x, P[i].y - y); if (d < bd) { bd = d; bi = i; } } if (bi < 0) return null;
             if (B.st === 'hook') { const d = Math.min(Math.abs(bi - B.pin), N - Math.abs(bi - B.pin)); return { i: d < 5 && Math.hypot(P[B.pin].x - x, P[B.pin].y - y) < 26 && Math.hypot(P[wrap(B.pin + HALF)].x - x, P[wrap(B.pin + HALF)].y - y) > 30 ? B.pin : wrap(B.pin + HALF) }; }
             if (B.st === 'worn') return { i: bi < 9 ? 0 : bi > HALF - 9 ? HALF : bi };

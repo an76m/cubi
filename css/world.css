@@ -49,12 +49,7 @@ body.world-on .desk-top-r { display: none; }
 .rg-dim { position: fixed; inset: 0; z-index: 2147483300; display: flex; align-items: center; justify-content: center; background: rgba(60, 30, 50, .4); animation: htIn .2s; }
 .rg-dim.rg-out { animation: htOut .25s forwards; }
 /* 👛 지갑을 눌러 주세요 (말풍선 + 화살표 · 지갑은 위로 · 콩콩) */
-.rg-hint { position: fixed; inset: 0; z-index: 2147483090; background: rgba(60, 30, 50, .35); animation: htIn .2s; }
 body.rg-wait .ht-pill { z-index: 2147483150; animation: rgBob 1s ease-in-out infinite; }
-.rg-bub { position: absolute; left: 24px; bottom: 120px; display: flex; flex-direction: column; gap: 6px; max-width: 300px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px rgba(150, 60, 100, .3); color: #6a4a5a; font-size: 14px; line-height: 1.5; }
-.rg-bub > b { color: #e2457b; font-size: 16px; }
-.rg-bub .btn { align-self: flex-end; font-size: 12px; padding: 4px 12px; }
-.rg-arrow { position: absolute; left: 126px; bottom: 82px; font-size: 34px; font-style: normal; animation: rgPoint .8s ease-in-out infinite; }
 @keyframes rgBob { 50% { transform: translateY(-6px); } }
 /* 👭 모임터 주민증 확인 (도련 12-19) : 모임터 맵 아주 흐리게 + 옅은 분홍 · 안내원 말풍선 · 👛 지갑 반짝반짝 (js/resident.js residentGate 'meet') */
 #worldRoom.rg-blur canvas, #worldRoom.rg-blur > *:not(.rg-keep) { filter: blur(10px) saturate(.9); }

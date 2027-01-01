@@ -109,7 +109,6 @@
         /* ⚠ pencup 폴더 = '연필꽂이' 그대로 (화면 이름만 펜꽂이 · 도련 11-03) */
         /* ⚠ GD_DIRS · SKIN_DIRS = 종류 이름 표 (🪑 소품 종류 = js/deskdef.js DESK_KINDS) (소품함 탭 이름 · 예전 폴더 이름) · 파일은 소품 / 문구 폴더 하나에 (도련 11-07) */
         const GD_DIRS = { tweez: '핀셋', scissors: '가위', punch: '펀칭기', tape: '양면테이프', clip: '집게', knife: '칼', ruler: '자', pen: '색연필', hi: '형광펜', erase: '지우개' };   // ✏️ 필기구도 (도련 11-05 · 문구 상품 '문구종류' = 폴더)
-        const SKIN_DIRS = { wall: '벽지', top: '책상판' };            // 🧱 🪵 책상 꾸밈 (도련 11-05 · js/deskskin.js)
         const dirPath = n => [TOP_FOLDER_NAME, n];                   // 늘 말랑달콤 바로 아래 한 칸
         const DIARY_PATH = dirPath(DIRS.diary);                     // 📔 말랑달콤 / 다이어리 / 목록.json · <권 폴더> / … (도련 11-07)
         const DK_KINDS = ['노트', '바인더'];                         // 📕 권의 종류 (다이어리.json kind)
@@ -123,7 +122,7 @@
         const DIAG_MAX = 400, DIAG_LS = 'malang_diag_q', DIAG = { q: [] };
         try { const L = JSON.parse(localStorage.getItem(DIAG_LS) || '[]'); if (Array.isArray(L)) DIAG.q = L.slice(-DIAG_MAX).map(r => { delete r.up; return r; }); } catch (e) {}
         const diagKeep = () => lsSet(DIAG_LS, DIAG.q.slice(-DIAG_MAX));
-        const diagDev = (() => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } })();
+        const diagDev = devId();
         const diagVer = () => { try { return (document.querySelector('meta[name="app-version"]') || {}).content || ''; } catch (e) { return ''; } };   // 앱 버전 (파일 ?v= 는 지문이라 meta 로 · 1442)
         function diagWho() {                                                     // 누가 불렀는지 (함수 이름 두 개)
             const L = String(new Error().stack || '').split('\n').slice(1).map(l => (/at (?:async )?([\w$.]+) /.exec(l) || [])[1]).filter(n => n && !/^(diag|diagWho|driveKill|ownFileKill|Object\.|Promise|new |eval|async$)/.test(n));
@@ -416,7 +415,7 @@
 
             me: ['diary_lock', 'diary_id_nick', 'diary_tojeong_birth', 'diary_fp_contacts', 'diary_fp_block']   // 🔐 내정보.json : 🔒 잠금(해시) · 별명 · 생년월일 · 폰 연락처 · 🚫 차단 (12-10)
         };
-        const DESK_WHICH = Object.keys(DESK_FILE_KEYS), DESK_KEYS = [].concat(...Object.values(DESK_FILE_KEYS));
+        const DESK_WHICH = Object.keys(DESK_FILE_KEYS);
         const isDeskFile = w => DESK_WHICH.includes(w);
         /* 🚛 영구삭제 칸 (도련 11-11 · 상품은 버리면 쓰레기차 = 바로 영구 삭제 · 되살리기 없음) : 그 종류 목록 파일 안 🔐 { u: 상품 번호, at } · 영원히 남아요
            - '목록이 정답' : 두 기기 목록을 합칠 때 영구삭제 칸은 늘 양쪽을 모두 (지워지지 않아요) → 그 번호가 가진 목록에 남아 있으면 빼요 (영구삭제 > 사용 중) */
@@ -464,7 +463,7 @@
                 let x = await t.text(); if (SEAL_RE.test(x)) x = await sealOpen(x);
                 const o = x.trim() ? JSON.parse(x) : null; d = d ? lgMerge(d, o) : lgClean(o);
             }
-            fs.slice(1).forEach(f => gfetch(`${DRIVE_API}/${f.id}`, { method: 'DELETE' }).catch(() => {}));
+            fs.slice(1).forEach(f => driveKill(f.id).catch(() => {}));
             return { d: lgClean(d), f: fs[0] ? fs[0].id : null };
         }
         async function ledgerLoad() {
@@ -517,7 +516,7 @@
             const q = `name='${qName(LEDGER_NAME)}' and 'appDataFolder' in parents and trashed=false`;
             const r = await gfetch(`${DRIVE_API}?spaces=appDataFolder&q=${encodeURIComponent(q)}&fields=${encodeURIComponent('files(id)')}`, { fresh: 1 });   // 기억 말고 드라이브에 바로
             if (!r.ok) throw await driveFail(r, 'ledger');
-            for (const f of ((await r.json()).files || [])) { const d = await gfetch(`${DRIVE_API}/${f.id}`, { method: 'DELETE' }); if (!d.ok && d.status !== 404) throw await driveFail(d, 'ledger'); }
+            for (const f of ((await r.json()).files || [])) await driveKill(f.id);
         }
         function idbForgetWho(n, w) {                                               // 그 DB 에서 이 계정 것만 (열쇠 또는 값.who 에 계정 번호) · 없는 DB 는 만들지 않아요
             return new Promise(ok => {
@@ -740,7 +739,7 @@
             return rootPickP;
         }
         /* 🔥 지우기 = 늘 바로 영구 삭제 (도련 11-29 · 앱 휴지통 · 구글 휴지통 없음) */
-        const driveKill = id => gfetch(`${DRIVE_API}/${id}`, { method: 'DELETE' }).then(r => { if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status); });   // 🔥 영구 삭제 (빈 폴더처럼 담을 게 없는 것)
+        const driveKill = id => gfetch(`${DRIVE_API}/${id}`, { method: 'DELETE' }).then(async r => { if (!r.ok && r.status !== 404) throw await driveFail(r, 'delete'); });   // 🔥 파일 · 폴더 하나 영구 삭제 = 늘 이것으로 (이미 없으면 그대로 · 구글 휴지통에도 안 남아요)
         /* 같은 이름 폴더 합치기 : 나중 폴더 안의 것을 모두 먼저 폴더로 옮기고, 빈 폴더는 영구 삭제 (11-11)
            (옮긴 것 중 또 같은 이름 폴더가 생기면 그 폴더를 열 때 다시 합쳐져요) */
         const folderMerging = new Set();

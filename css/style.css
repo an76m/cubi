@@ -1574,36 +1574,8 @@
         .pb-fr-check { background: repeating-conic-gradient(#ffe0ea 0 25%, #fff 0 50%) 50% / 10px 10px !important; }
         .pb-go { padding: 14px; border-radius: 14px; border: none; font: inherit; font-size: 16px; font-weight: bold; cursor: pointer; background: linear-gradient(#ff9ab3, #ff6b8b); color: #fff; box-shadow: 0 4px 0 #d94a6a; }
         .pb-go.pb-sub { background: #fff; color: #c0506a; box-shadow: 0 3px 0 #f0c8d4; border: 1.5px solid #f6cad6; }
-        .pb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .pb-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: #8a6a78; text-align: center; word-break: keep-all; }
-        .pb-cam { position: relative; border-radius: 20px; overflow: hidden; background: #222; aspect-ratio: 4 / 3; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
-        .pb-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .pb-cam video.mirror { transform: scaleX(-1); }
-        .pb-count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 110px; font-weight: bold; color: #fff; text-shadow: 0 4px 16px rgba(0,0,0,.4); pointer-events: none; }
-        .pb-count.tick { animation: pbTick .8s ease-out; }
         @keyframes pbTick { 0% { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(.9); opacity: .2; } }
-        .pb-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-        .pb-flash.on { animation: pbFlash .45s ease-out; }
         @keyframes pbFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
-        .pb-num { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.45); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 14px; }
-        .pb-num:empty { display: none; }
-        .pb-thumbs { display: flex; gap: 6px; justify-content: center; }
-        .pb-thumbs span { width: 56px; height: 42px; border-radius: 8px; background: #fff; border: 1.5px dashed #f3c6d4; display: grid; place-items: center; font-size: 13px; color: #c0a0b0; overflow: hidden; }
-        .pb-thumbs img { width: 100%; height: 100%; object-fit: cover; }
-        .pb-cam-btns { display: flex; align-items: center; justify-content: space-between; }
-        .pb-shoot { width: 86px; height: 86px; border-radius: 50%; border: 6px solid #fff; background: #ff6b8b; color: #fff; font: inherit; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 0 0 3px #ff9ab3, 0 6px 14px rgba(255,107,139,.4); }
-        .pb-shoot:disabled { opacity: .5; }
-        .pb-flip, .pb-flip-sp { width: 48px; height: 48px; }
-        .pb-flip { border-radius: 50%; border: none; background: #fff; font-size: 22px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.1); }
-        .pb-preview { display: flex; justify-content: center; background: rgba(255,255,255,.6); border-radius: 18px; padding: 12px; }
-        .pb-preview canvas { max-width: 100%; max-height: 62vh; height: auto; border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
-        .pb-row { display: flex; flex-direction: column; gap: 6px; }
-        .pb-row small { font-size: 12.5px; color: #8a6a78; }
-        .pb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .pb-chips button { border: 1.5px solid #f3d2dc; background: #fff; border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13.5px; cursor: pointer; }
-        .pb-chips button.on { background: var(--pick); border-color: var(--pick-line); color: var(--pick-ink); font-weight: bold; }
-        .pb-row input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 2px solid #f3d0dc; outline: none; }
-        .pb-deco { font-size: 14px; display: flex; align-items: center; gap: 6px; }
 
         /* ===== ✂️ 스티커 만들기 (js/stickermaker.js) ===== */
         .smk-room { position: fixed; inset: 0; z-index: 1600; display: none; overflow-y: auto; overscroll-behavior: contain; color: #5a3d4a; background: linear-gradient(#f3fbff, #fff0f6); }
@@ -1617,34 +1589,13 @@
         .smk-step { display: flex; flex-direction: column; gap: 12px; }   /* 여러 장 한 칸 */
         /* ✂️ 내가만든 칸 : 씰 · 사진 스티커는 하얀 스티커 대지 위 · 📄 모조지스티커는 도톰한 미색 종이 */
 
-        .smk-stage { display: flex; justify-content: center; }
-        .smk-stage canvas { width: min(300px, 82vw); height: auto; aspect-ratio: 1; border-radius: 18px; touch-action: none; cursor: grab;
-            background: repeating-conic-gradient(#eef3f7 0 25%, #fff 0 50%) 50% / 20px 20px; box-shadow: 0 6px 18px rgba(0,0,0,.1); }
-        .smk-hint { margin: 0; text-align: center; font-size: 13px; color: #6a8aa0; min-height: 18px; }
-        .smk-col { display: flex; flex-direction: column; gap: 12px; }
         .smk-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
         .smk-chips button { border: 1.5px solid #d8e6f0; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer; }
         .smk-chips button.on { background: #5aa8e0; border-color: #5aa8e0; color: #fff; }
         .smk-zoom { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .smk-zoom input { flex: 1; }
         /* 🖼 여러 장 : 사진 줄 (js/stickermaker.js smStripDraw) */
-        .smk-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 auto 4px; max-width: min(340px, 88vw); scrollbar-width: thin; }
-        .smk-strip[hidden], .smk-all[hidden] { display: none; }
-        .smk-strip button { position: relative; flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid var(--border-color); border-radius: 14px; background: #fff; overflow: hidden; cursor: pointer; opacity: .7; transition: transform .15s, opacity .15s; }
-        .smk-strip button img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .smk-strip button span { position: absolute; right: 3px; bottom: 2px; min-width: 15px; padding: 0 3px; border-radius: 8px; background: rgba(255,255,255,.9); color: #7a5a66; font-size: 10.5px; font-weight: bold; line-height: 15px; }
-        .smk-strip button.on { opacity: 1; transform: scale(1.08); border-color: var(--pick-line); box-shadow: 0 3px 8px rgba(255,156,195,.25); }
-        .smk-all { display: block; margin: 8px auto 0; padding: 7px 14px; border: 1.5px solid var(--border-color); border-radius: 999px; background: #fff; color: #7a5a66; font-size: 13px; cursor: pointer; }
         #smText { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid #d8e6f0; outline: none; }
-        .smk-colors { display: flex; gap: 8px; justify-content: center; }
-        .smk-tsz { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; color: #8a5a6e; }   /* 🔠 글씨스티커 크기 */
-        .smk-tsz small { font-size: 11px; font-weight: 500; color: #a88; }
-        .smk-tsz input { flex: 1; max-width: 180px; }
-        .smk-colors button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; background: var(--c); box-shadow: 0 0 0 1.5px #ccc; cursor: pointer; padding: 0; }
-        .smk-colors button.on { box-shadow: 0 0 0 3px #5aa8e0; }
         /* 글꼴 버튼 : 크기를 똑같이 고정 + 글자가 칸 밖으로 안 넘치게 (웹폰트가 늦게 도착해도 칸 모양이 안 바뀌어서 아이패드 터치 위치가 안 어긋나요) */
-        .smk-fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.6); overscroll-behavior: contain; touch-action: pan-y; transform: translateZ(0); }
-        .smk-fonts button { box-sizing: border-box; height: 40px; padding: 0 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; line-height: 1; touch-action: manipulation; }
-        .smk-border { font-size: 14px; display: flex; align-items: center; gap: 6px; justify-content: center; }
         .smk-go { padding: 14px; border-radius: 14px; border: none; font: inherit; font-size: 16px; font-weight: bold; cursor: pointer; background: linear-gradient(#7cc8ff, #4aa8ef); color: #fff; box-shadow: 0 4px 0 #2f86c8; }
         .smk-go.smk-sub { background: #fff; color: #3d8fd6; box-shadow: 0 3px 0 #cfe3f0; border: 1.5px solid #cfe3f0; }
 
@@ -1695,8 +1646,6 @@
         .pel-x.pel-bx { width: 46px; height: 46px; border: 2px solid #e88fb0; border-radius: 50%; background: #fff; color: #c2457a; font-size: 12.5px; font-weight: 900; line-height: 1; letter-spacing: -.3px; text-shadow: none; box-shadow: 0 2px 6px rgba(90, 50, 60, .18); }   /* 흰 동그라미 + '축소' (도련 11-15 · 종이 오른쪽 위 모서리에 걸쳐요 · js/stickerpeel.js) */
         /* 📄 모조지스티커 만들기 (js/papermaker.js · 화면 모양은 .smk-* 를 같이 써요) */
         /* 결과창의 🧩 · 🏷️ · 📄 만들기 버튼 3개 (사진 스티커 · 포토부스) */
-        .smk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .smk-two .smk-go, .pb-kind .pb-go { padding: 10px 4px; font-size: 13.5px; line-height: 1.3; word-break: keep-all; }   /* 🧩 · 🏷️ · 📄 고른 종류 : 다이어리에 붙이기 · 만들기 */
         /* 📌 붙이기 2개 : 🏷️ 씰스티커로 · 🧩 조각스티커로 */
         #pmPens { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 12px; border: 1.5px solid var(--border-color); border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 3px 10px rgba(120,80,95,.14); }
         #pmPens[hidden] { display: none; }
@@ -2235,7 +2184,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .smk-go.smk-sub.busy { box-shadow: 0 0 0 #cfe3f0; background: #eaf5ff; }
 .smk-chips button:active, .smk-chips button.pressing { background: #eaf5ff; }
 .smk-chips button.on:active { background: #4a95cc; }
-.smk-colors button:active { scale: .85; }
 
 /* ===== ✨ 스티커 창 모으기 (20261007-07) ===== */
                          /* 목록 창의 카테고리 줄은 연결용으로만 남김 (버튼은 ✨ 스티커 창에 있어요) */
@@ -2345,8 +2293,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .lm-box canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .lm-box.drawing canvas { cursor: crosshair; }
 .lm-holes { position: absolute; inset: 0; background: var(--lf-holes); pointer-events: none; }
-.lm-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; color: #7a5a66; margin-top: 8px; white-space: nowrap; }
-.lm-row input { flex: 1; accent-color: var(--primary-accent); }
 .lm-pens { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
 .lm-pens button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #e6d6dc; cursor: pointer; padding: 0; font-size: 15px; background: #fff; }
 .lm-pens button.on { box-shadow: 0 0 0 3px var(--pick-line); }
@@ -2372,7 +2318,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
     background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%, rgba(0,0,0,.06)), var(--tk-glue, color-mix(in srgb, var(--primary-accent) 62%, #fff)); box-shadow: 0 1.5px 0 rgba(0,0,0,.08); }
 .lm-tk .lm-glue-box { display: block; }
 
-.smk-hint b { color: var(--primary-accent); } .smk-hint small { font-size: 11px; color: var(--dk-soft, #b48b97); }   /* 🔤 글씨스티커 : 엔터 안내 2줄 */
 
 /* 💾 파일 이름 창 안 (js/sharebox.js shxAsk · 창 = 💬 기본 창 js/note.js) */
 .shx-card .note-body { display: flex; flex-direction: column; gap: 15px; }
@@ -2450,32 +2395,28 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .dmv-box, .cmv-box { max-width: 640px; width: min(94vw, 640px); }
 .dmv-tip, .cmv-tip { margin: 0 0 12px; font-size: 13.5px; color: #666; line-height: 1.7; text-align: center; }
 .dmv-card { font: inherit; padding: 0; cursor: pointer; text-align: center; }
-.dmv-main, .cmv-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-@media (max-width: 560px) { .dmv-main, .cmv-main { grid-template-columns: minmax(0, 1fr); } }
+.dmv-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 560px) { .dmv-main { grid-template-columns: minmax(0, 1fr); } }
 .dmv-stagewrap { position: relative; width: min(100%, calc(46vh * 300 / 470)); margin: 0 auto; }
 .dmv-stage { width: 100%; aspect-ratio: 300 / 470; border: 3px solid var(--border-color); border-radius: 18px; overflow: hidden; background: #fff; cursor: pointer; touch-action: manipulation; box-sizing: border-box; }
 .dmv-stagewrap.dmv-edit .dmv-stage { cursor: default; }
 .dmv-stage svg { display: block; width: 100%; height: 100%; }
-.cmv-stage { position: relative; width: min(100%, calc(var(--cmv-ar, 1) * 46vh)); margin: 0 auto; border: 3px solid var(--border-color); border-radius: 18px; overflow: hidden; background: #fff
-    repeating-conic-gradient(#f6eef1 0 25%, #fff 0 50%) 0 0 / 18px 18px; }
-.cmv-stage canvas { display: block; width: 100%; height: auto; }
-.cmv-stage #cmvOv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
-.dmv-ctl, .cmv-ctl { min-width: 0; }
-.dmv-grp, .cmv-grp { margin-bottom: 12px; }
-.dmv-grp h4, .cmv-grp h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary-accent); }
-.dmv-chips, .cmv-chips, .cmv-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.dmv-ctl { min-width: 0; }
+.dmv-grp { margin-bottom: 12px; }
+.dmv-grp h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary-accent); }
+.dmv-chips { display: flex; gap: 5px; flex-wrap: wrap; }
 .dmv-chip, .cmv-chip { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--border-color); background: #fff; color: #555; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .dmv-chip.on, .cmv-chip.on { background: #fff0f5; border-color: var(--pick-line); color: var(--pick-ink); font-weight: bold; }
 .cmv-chip input { accent-color: var(--primary-accent); margin: 0; }
 .dmv-range, .cmv-range { display: flex; align-items: center; gap: 8px; }
 .dmv-range input, .cmv-range input { flex: 1; min-width: 0; accent-color: var(--primary-accent); }
 .dmv-range small, .cmv-range small { font-size: 11.5px; color: #999; white-space: nowrap; }
-.dmv-note, .cmv-note { margin: 6px 0 0; font-size: 12px; color: #999; line-height: 1.5; }
-.dmv-btns, .cmv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
-.dmv-btns .btn, .cmv-btns .btn { justify-content: center; font-size: 13px; padding: 7px 6px; }
-.dmv-btns .btn-primary, .cmv-btns .btn-primary { grid-column: 1 / -1; }
+.dmv-note { margin: 6px 0 0; font-size: 12px; color: #999; line-height: 1.5; }
+.dmv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.dmv-btns .btn { justify-content: center; font-size: 13px; padding: 7px 6px; }
+.dmv-btns .btn-primary { grid-column: 1 / -1; }
 .dmv-box .btn-primary, .cmv-box .btn-primary { background: var(--primary-accent); border-color: var(--primary-accent); color: #fff; }
-.dmv-close, .cmv-close { width: 100%; justify-content: center; margin-top: 12px; }
+.dmv-close { width: 100%; justify-content: center; margin-top: 12px; }
 /* ✏️ 인형 직접 만들기 (포즈 · 부위 고르기 · 슬라이더) */
 .dmv-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
 .dmv-tab { flex: 1; font: inherit; font-size: 13.5px; padding: 8px 6px; border-radius: 14px; border: 2px solid var(--border-color); background: #fff; color: #666; cursor: pointer; }
@@ -2498,8 +2439,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .dmv-check input { accent-color: var(--primary-accent); margin: 0; }
 .dmv-btns #dmvPlay { grid-column: 1 / -1; }
 /* 🧩 조각으로 입체 움직이기 (js/char-move.js) */
-.cp-stage #cpView { touch-action: none; cursor: pointer; }
-.cp-how { margin: 0 0 10px; color: #777; background: #fff8fb; border-radius: 10px; padding: 7px 9px; }
 #cpParts { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
 .cp-part { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px; border: 2px solid var(--border-color); border-radius: 12px; background: #fff; }
 .cp-thumb { width: 44px; height: 44px; object-fit: contain; background: repeating-conic-gradient(#f6eef1 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius: 8px; cursor: pointer; }
@@ -2517,11 +2456,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
     .dmv-main { display: block; overflow-x: clip; }
     .dmv-main > .dmv-stagewrap { position: sticky; top: 0; z-index: 6; margin-bottom: 10px; width: min(100%, calc(32vh * 300 / 470)); border-radius: 18px; }
     .dmv-main > .dmv-stagewrap::before { content: ''; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: -6px; bottom: -6px; background: #fffdf9; border-bottom: 1px solid var(--border-color); }
-    .cmv-stage { width: min(100%, calc(var(--cmv-ar, 1) * 36vh)); }
-    #cpEdit .cmv-main { display: block; overflow-x: clip; }
-    .cp-stagewrap { position: sticky; top: 0; z-index: 6; margin-bottom: 10px; }
-    .cp-stagewrap::before { content: ''; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: -6px; bottom: -6px; background: #fffdf9; border-bottom: 1px solid var(--border-color); }
-    .cp-stagewrap .cmv-stage { width: min(100%, calc(var(--cmv-ar, 1) * 30vh)); }
 }
 
 /* =====================================================================
@@ -2574,18 +2508,6 @@ button, .btn, .tb-btn, .service-btn, .smk-room label { touch-action: manipulatio
 .ps-bgc.add { border-style: dashed; }
 .ps-actctl { padding: 10px; border-radius: 14px; background: #fff8fb; border: 2px solid #ffe0ea; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ps-actctl > b { font-size: 13.5px; color: #5a3d4a; }
-.ps-role { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8a6a78; }   /* 🎭 배역 (도련 12-11) */
-.ps-role input { flex: 1; min-width: 0; padding: 6px 10px; border: 2px solid #ffd6e4; border-radius: 10px; font: inherit; background: #fff; }
-.ps-actbtns { display: flex; gap: 6px; flex-wrap: wrap; }
-.ps-actbtns .btn { font-size: 12.5px; padding: 5px 10px; }
-.ps-h4 { margin: 4px 0 8px; font-size: 13px; color: var(--primary-accent); }
-.ps-h4 small { font-weight: normal; color: #999; }
-.ps-dolls { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; max-height: 34vh; overflow-y: auto; }
-.ps-doll { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; border: 2px solid var(--border-color); background: #fff; cursor: pointer; }
-.ps-doll img { height: 84px; width: auto; max-width: 100%; }
-.ps-doll small { font-size: 11.5px; color: #666; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ps-doll:active { background: #fff0f5; }
-.ps-dolls .ps-empty { grid-column: 1 / -1; }
 .ps-note { margin: 4px 0 8px; font-size: 12px; color: #999; line-height: 1.6; }
 .ps-lines { display: flex; flex-direction: column; gap: 6px; }
 .ps-ln { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 6px; border-radius: 12px; background: #fffafc; border: 2px solid #ffe6ee; }
@@ -3526,8 +3448,6 @@ details.dmk-row > summary { cursor: pointer; list-style: none; } details.dmk-row
 .ab-plus { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 112px; padding: 6px; border: 1.5px dashed #e3b6c6; border-radius: 12px; background: rgba(255,255,255,.6); color: #a0607a; font: inherit; font-size: 11.5px; line-height: 1.45; cursor: pointer; }
 .ab-plus b { font-size: 22px; line-height: 1; color: #e08aa8; }
 .ab-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; flex-wrap: wrap; }
-.ab-mini { min-height: 36px; padding: 0 12px; border: 1.5px dashed #f2b8cb; border-radius: 18px; background: #fff; color: #8a4a64; font: inherit; font-size: 13px; cursor: pointer; }
-.ab-ttl { font-size: 15px; color: #b23b6c; }
 
 .ab-pk { display: flex; align-items: center; justify-content: center; padding: 8px; border: 1.5px dashed #e3b6c6; border-radius: 8px; color: #a0607a; font-size: 12px; text-align: center; transition: background .15s, border-color .15s; cursor: pointer; }
 .ab-pk.full { border: 1.5px solid #dbe6f0; background: rgba(214,230,245,.32); }
@@ -3635,7 +3555,7 @@ html:not(.is-phone) .bk-pile .bk-sh.one:is(.k-seal, .k-piece, .k-paper) { width:
 .nw-log li b:last-child::after { content: none; }
 .sh-grid .sh-paper.one { width: auto; max-width: 100%; }
 .sh-grid .sh-paper.one :is(img, .sh-th) { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
-.sh-grid .sh-pad, .sh-grid .sh-tool, .sh-grid .sh-leaf, .sh-grid .sh-tape { min-height: 0; padding: 0; zoom: var(--sh-z, 1); }
+.sh-grid .sh-pad, .sh-grid .sh-tool, .sh-grid .sh-tape { min-height: 0; padding: 0; zoom: var(--sh-z, 1); }
 .sh-grid .sh-tape { width: 100%; }
 .sh-grid .sh-cnt { margin-top: 2px; }
 .sh-grid .sh-cnt { text-align: center; word-break: keep-all; line-height: 1.35; }

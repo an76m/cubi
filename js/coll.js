@@ -301,7 +301,7 @@
                 let cur = v.f ? { id: v.f } : null;                            // 📱 한 기기 기준 = 아는 번호 그대로 (도련 11-17)
                 if (!cur && dir) cur = await findFile(dir, name);
                 if (cur) {
-                    const r = await gfetch(`${DRIVE_API}/${cur.id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status);   // 🔥 바로 영구 삭제 (구글 휴지통 · 앱 휴지통 없이)
+                    await driveKill(cur.id);   // 🔥 바로 영구 삭제 (구글 휴지통 · 앱 휴지통 없이)
                 }
                 if (!v.noIdx) await collListEdit(C, v.id, null);
                 C.gone.delete(v.id);

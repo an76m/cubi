@@ -454,8 +454,7 @@
             if (window.diag && ownMode() !== 'mem') diag('kill', { id: fid });   // 🧾 완전 삭제 (js/drive.js diag)
             if (ownMode() === 'mem') { O.mem.files.delete(fid); return; }
             OWN_FC.delete(fid);
-            const res = await gfetch(`${DRIVE_API}/${fid}`, { method: 'DELETE' });
-            if (!res.ok && res.status !== 404) throw await driveFail(res, 'delete');
+            await driveKill(fid);
         }
         /* 🤍 이형지북 스티커 = 그림 파일을 따로 만들지 않아요 (도련 11-21 '스티커 하나 붙일 때마다 파일이 생겨요 · 비효율' · 그림은 원래 시트에 그대로 · 어디 있는지만 적어요)
              · 목록 한 줄 { id, n: 1, rel: 1, ref: { s: 원래 시트 id, c: 칸 } } (f 없음) · 이형지북 자리 = 스티커첩 it { s: 그 줄 id } (예전과 같아요)
@@ -561,7 +560,7 @@
            sheet : { k, from, nm, ts, baked, imgs, wh } · meta : { us (kit 그림 주소) · th (작은 그림) } → id */
         /* 📦 여러 장을 한 번에 (도련 11-04 · 처음 선물 테이프 10롤 = 하나씩이면 드라이브 30번 · 10초 넘게) : 종이 파일은 동시에 만들고 · 종류마다 목록은 한 번만 읽고 써요 → [id …] */
         async function ownAddMany(items) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             ownReady();
             const built = items.map(([sheet, meta]) => ownBuild(sheet, meta));
             return ownSerial(async () => {
@@ -589,7 +588,7 @@
             });
         }
         async function ownTakeMany(ds) {                                         // ownTake 여러 장 (같은 모양)
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const items = [];
             for (const d of ds) {
                 const imgs = (d.imgs || []).slice(), th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));
@@ -620,7 +619,7 @@
             return { id, full, ent };
         }
         async function ownAdd(sheet, meta) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             ownReady();
             if (sheet && sheet.from === 'mine' && ownDesignOnly() && !(meta && (meta.noDesign || meta.print))) {   // 📱 폰 작업실도 같은 규칙 (도련 11-14 · ownDesignOnly)   // 📱 태블릿에서 만든 것 = 📐 도안만 (서랍은 🖨 프린터에서 · 도련 11-14)
                 const did = await ownDesignSave(sheet, meta); ownAdd.design = did; ownTell(); return 'design:' + did;
@@ -652,7 +651,7 @@
            - 한 칸 : { id, th, x: { k 종류, nm 이름 } } · 원본 : { v: 1, sheet : ownAdd 에 넣은 종이 (수량 · 쓴 칸 없이), meta : { th } } */
         const ownDesignColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '도안_스티커-') : null;
         async function ownDesignSave(sheet, meta) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const C = ownDesignColl(); if (!C) return '';
             const s = { k: sheet.k || 'seal', from: 'mine', nm: sheet.nm || '', ts: sheet.ts ? 1 : 0, baked: !!sheet.baked, imgs: (sheet.imgs || []).slice(0, 150), wh: sheet.wh || [], x: sheet.x || {} };
             ['L', 'b', 'q0'].forEach(k => { if (sheet[k] != null) s[k] = sheet[k]; });
@@ -663,7 +662,7 @@
             const C = ownDesignColl(); if (!C) return [];
             return (await collAll(C)).filter(e => e && e.x && (!k || e.x.k === k)).sort(collNewer);
         }
-        async function ownDesignPrint(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+        async function ownDesignPrint(id) { shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
                                                  // 🖨 도안 → 새 종이 (제작 규칙대로) → 새 종이 id
             const C = ownDesignColl(); if (!C) throw new Error('ready');
             const it = await collItem(C, id); if (!it || !it.sheet) throw new Error('gone');
@@ -682,15 +681,15 @@
             return (L || []).some(e => e && e.x && String(e.x.dz) === String(id) && ownAlive(e) && !O.spent.has(e.id));
         }
         window.ownDesignBusy = ownDesignBusy;
-        async function ownDesignDrop(id) { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
+        async function ownDesignDrop(id) { shopTryStop(); const C = ownDesignColl(); if (C) await collRemove(C, id); }   // 📐 도안 버리기 = 바로 영구 삭제 (도련 11-29)
         window.ownDesigns = ownDesigns; window.ownDesignPrint = ownDesignPrint; window.ownDesignDrop = ownDesignDrop;
         /* ---------- 🪑 소품 도안 (도련 12-29 '도안완성 누른 것만 도안 폴더에 · 스티커 도안과 따로') : 소품앱 (js/propmaker.js) ✅ 도안완성 → 말랑달콤 / 도안 / 소품-<시각>.json (소품-목록N.json) · 스티커 도안 (내-) 과 다른 모음 = 프린터 · 폰 작업실에는 안 나와요
            - 한 칸 { id, th, x: { k: 'prop', nm } } · 원본 { v: 2, d: { A 부품, FL 폴더 } } (임시보관과 같은 모양) · 보기 · 다시 열기 · 버리기 = 컴퓨터 📐 내 도안 (js/tablet.js) */
         const propDzColl = () => window.collOf && typeof DIRS !== 'undefined' ? collOf(dirPath(DIRS.design), '도안_소품-') : null;
         window.propDesigns = async () => { const C = propDzColl(); return C ? (await collAll(C)).filter(e => e && e.x && e.x.k === 'prop').sort(collNewer) : []; };
-        window.propDesignSave = async (d, th) => { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = propDzColl(); if (!C) throw new Error('ready'); return collAdd(C, { v: 2, d }, th || '', { k: 'prop', nm: '내가 만든 소품' }); };
+        window.propDesignSave = async (d, th) => { shopTryStop(); const C = propDzColl(); if (!C) throw new Error('ready'); return collAdd(C, { v: 2, d }, th || '', { k: 'prop', nm: '내가 만든 소품' }); };
         window.propDesignItem = async id => { const C = propDzColl(), it = C && await collItem(C, id); return it && it.v === 2 && it.d && Array.isArray(it.d.A) ? it : null; };
-        window.propDesignDrop = async id => { if (window.shopTryOn && shopTryOn()) throw shopTryErr(); const C = propDzColl(); if (C) await collRemove(C, id); };
+        window.propDesignDrop = async id => { shopTryStop(); const C = propDzColl(); if (C) await collRemove(C, id); };
 
         /* ---------- 📂 종이 한 장 열기 : 늘 드라이브의 지금 모습 (다른 기기에서 쓴 칸은 비어 있어요) ---------- */
         async function ownSheet(id, moved) {                                    // moved = 🤍 칸이 모두 이형지북에 가 있는 시트도 (↩ 제자리로 돌려놓을 때 · basket.js abRelBack)
@@ -936,20 +935,20 @@
         const ownKitUrl = async u => ownBlobUrl(window.kitPlain ? await kitPlain(u) : u);   // 📦 뭉치 자리 = 잘라서 낱장으로 (js/elements.js kitPlain · 그다음은 그대로)
         async function ownKitDesc(us, nm, L, pid) { return { k: 'seal', from: 'basic', nm, pid, baked: !!L, imgs: await Promise.all(us.map(ownKitUrl)), us, L }; }
         async function ownTakeKit(us, nm, L, pid) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = await Promise.all(us.map(ownKitUrl));
             return ownAdd({ k: 'seal', from: 'basic', nm, pid, baked: !!L, imgs, wh: await ownSizes(imgs), L }, { us });   // 🗺️ 배치 시트는 하얀 테두리째 잘라서 더 두르지 않아요
         }
         /* ✂️ 만든 씰 : 하얀 테두리를 이미 두른 그림들 → 내 종이로 */
         async function ownTakeMine(srcs, opt) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = (Array.isArray(srcs) ? srcs : [srcs]).filter(Boolean);
             return ownAdd({ k: 'seal', from: 'mine', nm: (opt && opt.nm) || '', ts: opt && opt.ts, baked: true, imgs, wh: await ownSizes(imgs) }, { th: await ownThumb(imgs) });
         }
 
         /* 🎒 아무 종류나 새 종이로 (기본상품점 · 만들기 · 선물) : d = { k, from, nm, imgs, baked, ts, x, q0, us, th } · th 가 없으면 그림으로 만들어요 */
         async function ownTake(d) {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
+            shopTryStop();   // 🏪 상품점 시연 = 저장 안 해요 (js/util.js)
             const imgs = (d.imgs || []).slice();
             const th = d.th || (d.us || d.noTh ? '' : await ownThumb(imgs.filter(Boolean), d.thSize));   // noTh : 바구니가 모양을 직접 그려요 (그린 떡메 · 속지 · 메모지)
             return ownAdd({ k: d.k, from: d.from || 'basic', start: d.start, via: d.via, by: d.by, nm: d.nm, ts: d.ts, baked: d.baked, imgs, wh: d.wh || (d.k === 'seal' || d.k === 'piece' ? await ownSizes(imgs) : []), x: d.x, q0: d.q0, b: d.b, L: d.L, pid: d.pid, oid: d.oid },   // L = 🗺️ 시트 배치 (기본스티커 묶음 · 미리 받기 ownKitDesc 도 · 도련 12-08)

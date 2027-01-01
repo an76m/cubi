@@ -1453,7 +1453,6 @@
         const jobs = [], one = f => jobs.push(Promise.resolve().then(f).catch(e => { console.warn('🎁 처음 선물 스티커', e); return null; }));
         try { const kit = await basicKit(); kit.sheets.filter(x => x.P && x.P.처음받기 && !x.P.스토어).forEach(x => one(() => ownKitDesc(x.us, '', x.L, x.P.id))); } catch (e) { console.warn('🎁 처음 선물 씰', e); }
         for (const kind of ['piece', 'paper', 'tk', 'leaf', 'memo']) (window.sbStarter ? await sbStarter(kind) : []).forEach(x => one(x.take));
-        const asData = u => /\.svg$/i.test(u) ? fetch(u).then(r => r.text()).then(t => svgData(t)) : Promise.resolve(u);
         (window.capsStarter ? capsStarter() : []).forEach(f => one(f));        // 🎁 캡슐 (js/gacha.js)
         return (await Promise.all(jobs)).filter(Boolean);
     }

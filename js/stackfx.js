@@ -20,7 +20,7 @@ const G = [['🖼 새 층', '#ff8fb8', '작업 층을 새로 시작해요'], ['�
 const GO = [0, 1, 2, 7, 3, 4, 6];   /* 왼쪽 묶음 차례 (🎬 움직임 = 휘기 다음 · 도련 12-23 '부품에 움직임 부품도') */
 /* 부품 : g 무리 · t (src 새 층 · mod 다듬기 · 🧷 섞기 카드 = 영구 삭제 · 무늬 카드 겹치는 법 bm 으로 · 12-24) · ps = [키, 이름, 처음, 최소, 최대, 간격] · [키, 이름, '#색'] · [키, 이름, 처음, [고를 것]] · c = 몸통 (V(키) = 값 · W(q) = 앞 층) · r = 앞 층을 읽는 횟수 (무게) */
 /* ✏️ 길 · 🖐 손 = s.pt 33점 (처음 = 0 · 길은 같은 간격 · 손은 같은 시간 간격) 을 따라 작업 층을 옮겨요 */
-const pA = s => (s.pt && s.pt.length === 33 ? s.pt : Array.from({ length: 33 }, () => [0, 0])).map(p => `vec2(${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)})`).join(','), p0 = s => `vec2(${(s.p0 ? +s.p0[0] : .5).toFixed(4)},${(s.p0 ? +s.p0[1] : .42).toFixed(4)})`;   /* ✏️ 길 33점 (처음 = 0) · p0 = 길 처음 자리 (칸 s) */
+const pA = s => (s.pt && s.pt.length === 33 ? s.pt : Array.from({ length: 33 }, () => [0, 0])).map(p => `vec2(${(+p[0]).toFixed(4)},${(+p[1]).toFixed(4)})`).join(',');   /* ✏️ 길 33점 (처음 = 0) · p0 = 길 처음 자리 (칸 s) */
 function pathC(V, s, k) { const A = pA(s);   /* ✏️ 길 33점 위 = 한 바퀴 동안 처음 → 끝 (갔다 오기 = 끝에서 돌아와요) */
   return `const vec2 A[33]=vec2[33](${A});float u=${V('_u')};${k ? 'u=1.-abs(1.-2.*u);' : ''}float f=u*32.;int j=min(int(f),31);vec2 z=s-mix(A[j],A[j+1],f-float(j));${+V('o') ? 'vec2 d0=A[1]-A[0],d1=A[j+1]-A[j];z=SC+rot(z-SC,atan(d1.y,d1.x)-atan(d0.y,d0.x));' : ''}return W(z);`; }
 const SPR = [["하트",[[8,["#ff7aa6","#ffc2d6","#ffffff"],".aa..aa.abbaabbaabcbbbbaabbbbbba.abbbba...abba.....aa..........."]]],["거품",[[8,["#ffffff"],"..aaa....a...a..a.....a.a.....a.a.....a..a...a....aaa..........."]]],["반짝",[[8,["#ffffff","#ffe27a"],"...a.......a......aba...aabbbaa...aba......a.......a............"]]],["눈송이",[[8,["#ffffff"],"...a.....a.a.a....aaa...aaaaaaa...aaa....a.a.a.....a............"]]],["동그라미",[[8,["#ffffff"],"..........aaa....aaaaa...aaaaa...aaaaa....aaa..................."]]],["꽃잎",[[8,["#ffb3cb","#ffffff","#ff7aa6"],"..aa.....aaaa...aabaaa...aaaaac...aaaac....aac......c..........."],[8,["#ffb3cb","#ffffff","#ff7aa6"],"...........aa.....abaa...aaaac....aac......c...................."]]],["십자",[[8,["#ffe27a"],"...a.......a.......a....aaaaaaa....a.......a.......a............"]]],["젤리 하트",[[8,["#ff7aa6","#ffc2d6","#ffffff"],".aa..aa.abbaabbaabcbbbbaabbbbbba.abbbba...abba.....aa..........."]]],["곰돌이",[[16,["#6b3a4a","#e0a878","#ff9bb9","#fbe3c6"],".................aaa........aaa.abbba......abbbaabcbbaaaaaabbcba.abbbbbbbbbbbba..abbbbbbbbbbbba.abbbbbbbbbbbbbbaabbbabbbbbbabbbaabbbabbbbbbabbbaabbbbbddddbbbbbaabccbddaaddbccbaabbbbbddddbbbbba.abbbbbbbbbbbba...abbbbbbbbbba.....aaaaaaaaaa..................."]]]];   /* 🎆 알갱이 무리 도트 그림 (모션 효과공방 예시 그대로 · 이름 · [폭, 색 모음, 칸 글자]) */
@@ -177,7 +177,6 @@ function build(st) {
   const SEC = secOf(st); let pre = PRE + `const float SEC=${SEC.toFixed(2)};\n` + 'vec4 W0(vec2 s){return Sim(s);}\nvec4 R0(vec2 s){return vec4(0.);}\n', prev = 'W0', rv = 'R0', w = 0, r = 0, mv = false, dirty = true, cb = 0, co = 1; const C = { W0: 1, R0: 1, SZ: 0 }, names = {};   // 🔗 다른 층 = 그 단계까지 만든 층 (s.ref = 그 단계 s.uid · 위에 있는 것만)
   st.L.forEach((s, si) => { if (!s.on || (st.upto != null && si > st.upto)) return; const d = dOf(s), R = ref.get(s) || {};
     const V = k => { if (k === '_D') return `(${NP(R._du[0])}*.5)`; if (k === '_u') { mv = true; return `clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999)`; } const q = psOf(s).find(x => x[0] === k) || [k]; if (isSel(q)) return String(s.v[k]); if (isTrk(q) && !gv(s, q)) return (+q[2].tr[2]).toFixed(4); const [i, kk] = R[k]; if (kk === 'c') return `vec3(${NP(i)},${NP(i + 1)},${NP(i + 2)})`; if (kk === 'crv') return Array.from({ length: CVN }, (_, j) => NP(i + j)).join(','); if (kk === 'v') return NP(i);
-      const a = s.at[k];
       if (kk === 'trk' || kk === 'cv') { mv = true; return `CVL(clamp(T*SEC/max(${NP(R._du[0])},1e-3)*step(.001,${NP(R._du[0])}),0.,.9999),${i})`; }   // 🎞 줄 = 한 바퀴 24칸 (끝 → 처음 이어서)
       return NP(i); };
     if (isNew(d, s.t)) { if (dirty) { r++; const nm = 'R' + r; pre += `vec4 ${nm}(vec2 s){return ${MODE[cb]}(${rv}(s),${prev}(s),${co.toFixed(2)});}\n`; C[nm] = 1 + C[rv] + C[prev]; rv = nm; dirty = false; } cb = s.bm || 0; co = s.op != null ? s.op : 1; }   // 🧷 무늬 위에 무늬 = 앞 층을 결과에 겹쳐 두고 새로 (그 카드 섞는 법)
@@ -206,13 +205,12 @@ function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 
 const weight = st => { if (window.StackMo && StackMo.use(st)) return StackMo.weight(st); try { return build(clean(st)).total / HEAVY; } catch (e) { return 1.2; } };
 /* ⭐ 내 필터 = 드라이브 도안 폴더 '필터-<id>.json' { st, nm } · 표 x = { f: 1, s: 1 쌓기, nm, nd: 1 만들기 창에서 만든 것 } (docs 03) · 🛍 사 보기 중엔 저장 안 돼요 */
 const coll = () => window.collOf && typeof DIRS !== 'undefined' && typeof dirPath === 'function' ? collOf(dirPath(DIRS.design), '도안_필터-') : null;
-const tryOn = () => { if (window.shopTryOn && shopTryOn()) throw (window.shopTryErr ? shopTryErr() : new Error('try')); };
 const store = {
   async list() { const C = coll(); if (!C) return []; return (await collAll(C)).filter(e => e && e.x && e.x.f).sort(collNewer); },
   async get(id) { const C = coll(); const it = C ? await collItem(C, id) : null; return it && it.st ? { st: clean(it.st), nm: String(it.nm || '').slice(0, 30), mo: it.mo ? 1 : 0 } : it; },
-  async save(id, item, th) { tryOn(); const C = coll(); if (!C) throw new Error('ready'); const v = { st: clean(item.st), nm: String(item.nm || '').slice(0, 30) }, x = { f: 1, s: 1, nm: v.nm }; if (window.NodeFx && NodeFx.own(v.st)) x.nd = 1;   /* 🪄 만들기 창에서 만든 필터 (✏️ = 만들기 창) */
+  async save(id, item, th) { shopTryStop(); const C = coll(); if (!C) throw new Error('ready'); const v = { st: clean(item.st), nm: String(item.nm || '').slice(0, 30) }, x = { f: 1, s: 1, nm: v.nm }; if (window.NodeFx && NodeFx.own(v.st)) x.nd = 1;   /* 🪄 만들기 창에서 만든 필터 (✏️ = 만들기 창) */
     if (item.mo) { v.mo = 1; x.mo = 1; } /* 🎬 움직임만 (불러오면 지금 필터 뒤에 이어 붙여요) */ if (id) { await collSet(C, id, v, th, x); return id; } return collAdd(C, v, th, x); },
-  async drop(id) { tryOn(); const C = coll(); if (C) await collRemove(C, id); }
+  async drop(id) { shopTryStop(); const C = coll(); if (C) await collRemove(C, id); }
 };
 const useG = st => !!st && st.L.some(s => s.on !== false && dOf(s) && (s.t === 'lay' || s.t === 'skin' || (dOf(s).gp && +s.v.w === dOf(s).gp)));   /* 🗂 💠 모양 레이어 그림을 쓰는지 (가져오기 · 알갱이 내 모양) */
 window.StackFx = { dOf, secOf, SPR, CVN, MYN, isCrv, isTrk, useG, G, GO, D, MODE, BM, isNew, mk, clean, reg, weight, isCol, isSel, store, err: '' };

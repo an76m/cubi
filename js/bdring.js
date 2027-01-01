@@ -7,7 +7,7 @@
              → 책상 위 종이 두 장 · 스티커가 가운데를 넘나들며 마음대로
            - 📥 끼우기 : 펀치를 꼭 거쳐요 (기본펀치는 처음부터 · ✂️ 문구함 → 🕳️ 펀치) · 6공 자리에 구멍이 뚫리고 (구멍에 걸친 꾸밈에도 구멍) · 테이프를 떼고 링에 끼워 닫아요
            - 장마다 상태 : 설정 'diary_binder' { 권 id : { 쪽 번호 : 1 꺼냄 | 2 구멍 뚫음 } } · 뚫은 구멍은 늘 남아요 (다시 꺼내도) */
-        const BD_KEY = 'diary_binder', BD_LOCAL = 'malang_diary_binder';
+        const BD_KEY = 'diary_binder';
         const PUNCHES = [['basic', '기본펀치', '#9aa0aa']];                      // 🕳️ 펀치 (나중에 문구점 · 예쁜 펀치)
         const punchNow = () => PUNCHES[0];                                    // 🕳️ 고른 펀치 칸 (diary_punch) 은 지웠어요 (도련 12-18 · 펀치는 기본펀치 하나 · 고르는 곳 없음)
 
@@ -45,7 +45,7 @@
         const bdGh = () => { const w = document.getElementById('diaryWrapper'); return w ? parseFloat(getComputedStyle(w).getPropertyValue('--gh')) || 0 : 0; };   // 📏 링에 끼운 동안 한 쪽이 비키는 만큼 px (틈의 반 · js/page.js --gh)
         function bdSides() {
             const cv = document.getElementById('canvasArea'), ip = document.getElementById('innerPage'); if (!cv || !ip) return;
-            const on = ip.classList.contains('dy-bdl'), half = cv.offsetWidth / 2, bk = document.getElementById('diaryBook'), band = bdGh() * 1.6;
+            const on = ip.classList.contains('dy-bdl'), half = cv.offsetWidth / 2, band = bdGh() * 1.6;
             let moved = false;
             cv.querySelectorAll(':scope > .element-box').forEach(el => {
                 const px = parseFloat(el.dataset.posX), c = (isFinite(px) ? px : 0) + el.offsetLeft + el.offsetWidth / 2;   // 자리는 transform(posX) 에 있어요

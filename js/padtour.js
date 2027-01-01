@@ -13,15 +13,8 @@
     const W = () => (window.ppTest ? ppTest().W : 900), H = () => (window.ppTest ? ppTest().H : 1200);
     /* 📐 스티커 종류마다 종이 크기가 달라요 (도련 11-19 · 1313) : 예시는 속지(900 × 1269) 기준으로 만들고 · 지금 종이에 맞게 줄여 가운데에 놓아요
        S = 줄이는 비율 · D / DH = 크기 (속지 폭 · 높이의 몇 배) · X / Y = 자리 (속지에서 몇 %) · Z = CSS px 값 · 상자 자리 (BOX) 도 같이 */
-    const LW = 900, LH = 1269, CY = .45;
-    const S = () => Math.min(W() / LW, H() / (LH * .55), 1);
-    const D = f => LW * S() * f, DH = f => LH * S() * f;
-    const X = f => W() / 2 + (f - .5) * LW * S(), Y = f => H() / 2 + (f - CY) * LH * S();
-    const Z = n => () => Math.round(n * S() * 10) / 10, ZF = n => () => Math.round(n / S() * 1000) / 1000;   // ZF = 노이즈 촘촘함 (작은 종이일수록 촘촘하게)
-    const star = () => { const w = W(), h = H(), cx = X(.5), cy = Y(.4), R = D(.28), r = R * .45, p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; p.push(`${Math.round(cx + Math.cos(a) * q)} ${Math.round(cy + Math.sin(a) * q)}`); } return 'M ' + p.join(' L ') + ' Z'; };
-    const heart = () => { const w = W(), h = H(), cx = X(.5), y = Y(.28), s = D(.3), R = n => Math.round(n); return `M ${R(cx)} ${R(y + s * 1.25)} C ${R(cx - s * 1.6)} ${R(y + s * .4)} ${R(cx - s * .9)} ${R(y - s * .6)} ${R(cx)} ${R(y + s * .15)} C ${R(cx + s * .9)} ${R(y - s * .6)} ${R(cx + s * 1.6)} ${R(y + s * .4)} ${R(cx)} ${R(y + s * 1.25)} Z`; };
+    const LW = 900, LH = 1269;
 
-    const R = Math.round, HT = (cx, cy, k) => `M ${R(cx)} ${R(cy + k * 1.25)} C ${R(cx - k * 1.6)} ${R(cy + k * .4)} ${R(cx - k * .9)} ${R(cy - k * .6)} ${R(cx)} ${R(cy + k * .15)} C ${R(cx + k * .9)} ${R(cy - k * .6)} ${R(cx + k * 1.6)} ${R(cy + k * .4)} ${R(cx)} ${R(cy + k * 1.25)} Z`;
     const TOUR = [];   // 💡 예시 = 아래에서 넣어요 (⚡ 모양 · ⚡ 패턴 · 🪄 필터 · 🎬 모션 · 🧩 CSS · 🌀 SVG 예시 = ../격리/CSS_SVG)
     /* 💠 모양 예시 (도련 12-25 '예시보기 완성' · 새 메뉴 그대로) : 자료 = ShapeKit.REC (옛 적기 그대로 읽어 새 차례로 바꿔요)
        재료 단추 (💠 모양 · 🔲 무늬) → 블록 안 ▾ 어떤 모양 → 🎨 블록 안 색 → 막대 · 고르기 · 종이 위 점 끌기 · ∩ = 🔗 겹치기 블록 · 🫧 말랑 붙이기 = 말랑 블록 · 🌈 · 면 · 선 · 알갱이 · 반짝이 · 투명도 = 꾸미기 블록
@@ -99,7 +92,7 @@
        걸음 자료 [부품, { 값 }, { 값 이름: 〰 · 🧩 달기 }, 말풍선, 🔗 몇 걸음 앞 층] · 값이 처음 값과 같으면 안 바꿔요 */
     /* 🎞 움직임 줄 48칸 (도련 12-26 새 필터 = 타임라인 줄 · 막대 이름 → 커브) : RAMP 처음 → 끝 · WAVE 오갔다 · FLICK 깜박 · FN 그대로 */
     const N48 = f => Array.from({ length: 48 }, (_, j) => Math.round(f(j / 48) * 1000) / 1000);
-    const RAMP = (a, b) => N48(u => a + (b - a) * u), WAVE = (a, b, n = 1) => N48(u => a + (b - a) * (.5 - .5 * Math.cos(Math.PI * 2 * n * u))), FLICK = (a, b, n = 8) => N48(u => { const k = Math.floor(u * n), h = Math.abs(Math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1; return a + (b - a) * h; });
+    const RAMP = (a, b) => N48(u => a + (b - a) * u), FLICK = (a, b, n = 8) => N48(u => { const k = Math.floor(u * n), h = Math.abs(Math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1; return a + (b - a) * h; });
     const ONE = (c, k = 100) => ({ gc: [[0, c], [1, c]], ga: [[0, k], [1, k]] });   // 🎨 한 색 막대 (색 띠 = 이 색으로 물들여요)
     /* 🪄 필터 예시 = 레이어 줄 여러 개 : rows 차례대로 · back = 원본 뒤 · op = 이 층 진하기 · bl 섞는 법
        걸음 자료 [부품, { 값 (_du = ⏱ 시간) }, { pre 빠른 시작 · paper 종이 손잡이 값 · tr 타임라인 줄 · at 막대 움직임 · gc/ga 막대 칸 · pp 종이에 긋는 길 }, 말풍선, 🔗 몇 걸음 앞 층] */

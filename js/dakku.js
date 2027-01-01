@@ -133,7 +133,6 @@
         '인형방': 'doll', [TXT.dollShop]: 'doll', '인형극': 'dollshow', '뿅뿅오락실': 'joy', '명예의 전당': 'trophy', '익명 편지함': 'letter', ['말랑달콤 다꾸러 ' + TXT.meet]: 'people', '주민센터': 'idcard',
         '설정': 'gear', '건의함': 'letter', '다이어리앱 잠금': 'lock', '배경음악': 'music', '앱으로 설치하기': 'install'
     };
-    const own = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
     function die(ic, k, i) {
         ic.classList.add('dk-die'); ic.style.setProperty('--r', ROT[i % ROT.length] + 'deg');
         if (k && ICON[k]) ic.innerHTML = svg(k);

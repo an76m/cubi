@@ -57,7 +57,7 @@
             gdClipPut(el, n.f); el.classList.add('snap'); setTimeout(() => el.classList.remove('snap'), 200);
             gdClipSave();
         }
-        const GD_CLIP = 'diary_clips', GD_CLIP_L = 'malang_diary_clips';
+        const GD_CLIP = 'diary_clips';
         function gdClipSave() {
             const cv = spPage(); if (!cv || !gdBook || !spKeep()) return;        // 🏠 연습장 집게는 기억하지 않아요
             const o = {}, W = cv.offsetWidth || 1, H = cv.offsetHeight || 1;

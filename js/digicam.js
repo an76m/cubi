@@ -14,7 +14,6 @@
         const dq = id => document.getElementById(id);
         const quiet = () => calmMotion();
         const api = () => window.smPhotoApi;
-        const camOk = () => window.__bthCam || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(pointer: coarse)').matches;   // 📱 📲 (아이패드는 맥처럼 보여서 터치로)
         const KINDS = [['seal', '🏷️', '씰'], ['piece', '🧩', '조각'], ['paper', '📄', '모조지']];
         const kindOf = k => KINDS.find(x => x[0] === k) || KINDS[0];
         const shapes = () => api() ? api().shapes : [['circle', '동그라미']];
@@ -79,7 +78,7 @@
         function lcdSize() { const c = dq('dcmLcd'); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.max(10, Math.round(r.width * dpr)); c.height = Math.max(10, Math.round(r.height * dpr)); }
 
         /* ---------- 🛫 책상에서 떠올라 → 휙 돌아 뒷모습 ---------- */
-        const FLY = 560, SWAP = 160, P = 3;                                      // P = 책상 그림의 몸통 둘레 (u)
+        const FLY = 560, P = 3;                                      // P = 책상 그림의 몸통 둘레 (u)
         const deskImg = el => el && (el.querySelector(':scope > img') || el);
         /* 🛫 진짜 디카가 그대로 날아요 (도련 11-11 : 책상 그림으로 바꿔 끼면 예전 영어 글씨가 잠깐 보였어요) : 책상 그림 칸(S) = 앞모습 + 둘레 P */
         function cardFrom(S, flipX) {
@@ -87,7 +86,7 @@
             return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
         }
         const cardAt = (st, ms) => { const c = dq('dcmCard'); c.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none'; c.style.translate = st ? st.t : ''; c.style.scale = st ? st.s : ''; };
-        const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
+        const showNow = snapShow;   // ⚡ js/util.js (기계 창 공통 · 12-02)
         function flip(back) { const c = dq('dcmCard'); c.classList.toggle('rear', back); }
         function flipNow(back) { const c = dq('dcmCard'); c.style.transition = 'none'; c.classList.toggle('rear', back); void c.offsetWidth; c.style.transition = ''; }
         function openDigicam(o) {

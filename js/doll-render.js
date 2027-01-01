@@ -8,7 +8,7 @@
    - 다른 사람이 만든 인형 파일도 sanitizeDoll()로 검사한 뒤에만 그려요 (정해진 값만 통과)
    ※ 파일 불러오는 순서: … → pattern-maker → doll-art → doll-render → doll-store → doll-room → service */
 
-        const DOLL_W = 300, DOLL_H = 470, DOLL_CX = 150;
+        const DOLL_W = 300, DOLL_H = 470;
         const DOLL_MAX_JSON = Infinity;        // 인형 하나 용량 제한 없음
         const DOLL_MAX_LAYERS = 400, DOLL_MAX_PTS = 800;
         const DOLL_ART_K = DOLL_H / 1844, DOLL_ART_X = (DOLL_W - 853 * DOLL_ART_K) / 2;   // 바탕 그림 → 300 × 470 칸
@@ -1094,7 +1094,7 @@
                     const cx = n.reduce((t2, q) => t2 + q.x, 0) / n.length, cy = n.reduce((t2, q) => t2 + q.y, 0) / n.length;
                     if (c2.some(P2 => !inPoly([cx, cy], P2))) return;   // ✂️ 자른 칸 밖 (눈 · 소매 반쪽) = 빼요
                     const xs = n.map(q => q.x), ys = n.map(q => q.y); if (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) < 0.3) return;
-                    const closed = sub.closed && !!fill, nf = !sub.closed || !fill, ns = !stroke || sw * sc < 0.05;
+                    const nf = !sub.closed || !fill, ns = !stroke || sw * sc < 0.05;
                     if (nf && ns) return;
                     shapes.push({ n, closed: sub.closed, fill: fill || stroke || '#000000', stroke: stroke || fill || '#000000', nf, ns, w: Math.max(0.5, Math.round(sw * sc * 100) / 100), op: Math.round(s2.op * (+(nf ? s2['stroke-opacity'] : s2['fill-opacity']) || 1) * 100) / 100 });
                 });

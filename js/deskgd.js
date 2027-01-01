@@ -27,7 +27,6 @@
         const dkwCanCup = id => dkwIsPen(id) || dkwP(id).연필꽂이 === 'yes';       // 펜꽂이에 꽂을 수 있나요 : 필기구 = 늘 · 그 밖 = 상품 '펜꽂이'
         const dkwName = id => String(dkwP(id).이름 || '');                      // 상품 이름 그대로 (상품공방에서 정해요)
         const dkwArt = id => { if (dkwIsPen(id)) { const t = pkAll().find(x => x.id === id); return t ? pkSvg(t) : ''; } return cabArt(id); };
-        const dkwItemEl = u => u ? document.querySelector(`#deskStage .desk-item[data-u="${u}"]`) : null;
         /* 🏠 문구의 집 (위 설명) */
         const dkwAt = () => { const v = prefGet(DKW_AT_KEY, DKW_AT_L); return v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, v) : {}; };
         const dkwAtSet = m => { prefSet(DKW_AT_KEY, DKW_AT_L, m); if (window.dkSeeSoon) dkSeeSoon(); };   // 🔍 옮기면 옛 투명 칸에서도 빠져요 (도련 12-07)
@@ -94,7 +93,7 @@
             if (u != null && s != null) he = (H[u] || []).find(e => e.k === k && e.s === +s);
             else for (const x of Object.keys(H)) { const e = H[x].find(e => e.k === k); if (e) { he = e; u = x; break; } }
             if (!he && u && s != null) { const o = DK.items.find(x => x.u === u), r = o && (dkSlots(o.id) || [])[+s]; if (r) he = { r }; }   // 빈 서랍 색도
-            const el = he && dkwItemEl(u), img = el && el.querySelector(':scope > img'); if (!img) return null;
+            const el = he && dkElOf(u), img = el && el.querySelector(':scope > img'); if (!img) return null;
             const R = he.r || [0, 0, 100, 100], fl = el.classList.contains('dk-fl'), fx = (R[0] + (R[2] - R[0]) * .2) / 100;
             return dkwTint(img.src, fl ? 1 - fx : fx, ((R[1] + R[3]) / 2) / 100);
         }
@@ -126,7 +125,7 @@
         function dkwWood(box) {
             const bk = box && box.querySelector('.dkw-dtop, .bkd-top'), fr = box && box.querySelector('.dkw-dfront, .bkd-front'); if (!bk || !fr) return;
             const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'dkw-wood'); sv.setAttribute('aria-hidden', 'true'); sv.dataset.an = 1; box.prepend(sv);
-            const w0 = '#fbe9cf', ln = '#b98c62', id = 'wd' + Math.random().toString(36).slice(2, 7); let sig = '';
+            const ln = '#b98c62', id = 'wd' + Math.random().toString(36).slice(2, 7); let sig = '';
             const pl = P => 'M' + P.map(p => p.map(v => Math.round(v * 10) / 10).join(' ')).join('L') + 'z', pa = (d, f, w, x) => `<path d="${d}" fill="${f}"${w ? ` stroke="${ln}" stroke-width="${w}" stroke-linejoin="round"` : ''} ${x || ''}/>`;
             const draw = () => {
                 const W = box.clientWidth, y1 = bk.offsetTop + bk.offsetHeight, y2 = fr.offsetTop, H = y2 + fr.offsetHeight; if (!W || y2 <= y1) return;
@@ -158,7 +157,7 @@
             await dkSlotPaint(box, op.k, op.u, op.s, [248, 191, 205]);         // 🎨 서랍 색 = 그 칸 색 (스티커 서랍과 같은 함수)
             return r;
         }
-        function dkDrawerShow(r, u, paint) { dkwShow(r); if (paint) paint(); dkwFly(r.querySelector('.dkw-drawer'), u && dkwItemEl(u)); }   // 보이게 한 뒤 안을 그려요 (줄이 넘치는지 재야 해서) · 그 서랍장 자리에서 커지며 나와요
+        function dkDrawerShow(r, u, paint) { dkwShow(r); if (paint) paint(); dkwFly(r.querySelector('.dkw-drawer'), u && dkElOf(u)); }   // 보이게 한 뒤 안을 그려요 (줄이 넘치는지 재야 해서) · 그 서랍장 자리에서 커지며 나와요
         window.dkDrawerWin = dkDrawerWin; window.dkDrawerShow = dkDrawerShow;
         /* 🚛 서랍 🗑 버리기 = 고르는 창 하나 (도련 11-23 · 1420 · ✏️ 문구함 · 📒 스티커첩 · 🧩 표지 · 내지 서랍 같이 · 🗄️ 스티커 서랍 basket.js bkBin 과 같은 모양)
              list = [{ id, el | html }] → 고른 id 들 (취소 = []) · note = 창 아래 작은 글 한 줄 */
@@ -238,7 +237,7 @@
             const cups = dkwDesk() ? dkOnDesk().filter(o => dkwIsCupU(o.u)).map(o => o.u) : [];
             document.querySelectorAll('#deskStage .desk-item > .dkw-desk').forEach(x => { if (!cups.includes(x.parentNode.dataset.u)) x.remove(); });
             cups.forEach(u => {
-                const el = dkwItemEl(u); if (!el) return;
+                const el = dkElOf(u); if (!el) return;
                 const img = el.querySelector(':scope > img'), F = img && dkwFrontFor(el); if (!F) return;   // 앞벽이 없으면 책상 위에는 그림 그대로
                 let host = el.querySelector(':scope > .dkw-desk'); if (!host) { host = document.createElement('div'); host.className = 'dkw-desk'; el.appendChild(host); }
                 dkwCupScene(host, u, img.src, F, el.offsetWidth || parseFloat(el.style.width), el.offsetHeight || parseFloat(el.style.height), el.classList.contains('dk-fl'), false);
@@ -249,7 +248,7 @@
         new MutationObserver(dkwDeskSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // 다이어리를 펴고 접을 때 (꺼낸 도구가 돌아오면)
         async function dkwCupOpen(u, need) {
             if (!dkwDesk()) return;
-            const el = dkwItemEl(u); if (!el) return;
+            const el = dkElOf(u); if (!el) return;
             const img = el.querySelector(':scope > img'), F = img && (dkwFrontFor(el) || { fm: '', mouth: [15, 85, 45] }), r = dkwRoom('dkwCup');   // 앞벽이 없으면 = 도구가 그림 앞에 (가리지 않아요)
             const d = dkDef(el);
             const H = Math.min(380, Math.round(innerHeight * .5)), W = Math.round(H * (d.w || el.offsetWidth) / (d.h || el.offsetHeight));
@@ -387,7 +386,7 @@
             dkwBackOne(id, true); dkwAtPut(id, DKW.place); if (DKW.f && DKW.f.k && dkwKindName(id) !== DKW.f.k) DKW.f.k = ''; dkwTrayPaint();   // 다른 종류를 보고 있었으면 = 전체로 (넣은 것이 보이게)
             const it = dkwq('dkwIn') && dkwq('dkwIn').querySelector(`.dkw-it[data-id="${CSS.escape(id)}"]:not([aria-hidden])`);
             if (it) { it.scrollIntoView({ block: 'nearest', inline: 'nearest' }); it.animate([{ transform: 'translateY(-26px) scale(1.25)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); }   // 쏙 들어가는 모습
-            if (window.dkbPulse) { const h = dkwItemEl(u); if (h) dkbPulse(h); }
+            if (window.dkbPulse) { const h = dkElOf(u); if (h) dkbPulse(h); }
             setTimeout(dkwBackPaint, 0);
             return true;
         }

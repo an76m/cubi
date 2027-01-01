@@ -128,7 +128,7 @@
             <div class="ip-bar"></div><button type="button" class="ip-dz" id="ipDz" title="완성한 도안 보기 · 버리기">📐 내 도안</button>${L.length ? '<button type="button" class="ip-dz ip-rm" id="ipRm">🗑 앱 지우기</button>' : ''}`;
         s.querySelectorAll('.ip-app').forEach(b => b.addEventListener('click', async () => {
             if (!s.classList.contains('del')) { launch(b.dataset.k); return; }
-            if (!IP.busy && window.appRemove && await appRemove(pc, b.dataset.k) && IP.on) { if (pc) { const el = document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(pc)}"]`); if (el) { IP.el = el; el.style.visibility = 'hidden'; } } home(); }
+            if (!IP.busy && window.appRemove && await appRemove(pc, b.dataset.k) && IP.on) { if (pc) { const el = dkElOf(pc); if (el) { IP.el = el; el.style.visibility = 'hidden'; } } home(); }
         }));
         if (q('ipRm')) q('ipRm').addEventListener('click', e => { const on = s.classList.toggle('del'); e.currentTarget.textContent = on ? '✓ 다 했어요' : '🗑 앱 지우기'; });
         q('ipDz').addEventListener('click', () => { if (!IP.busy) dzOpen(); });

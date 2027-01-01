@@ -20,7 +20,6 @@
         const B = { on: false, busy: false, raf: 0, t0: 0, led: null, tv: null };
         const bq = id => document.getElementById(id);
         const quiet = () => calmMotion();
-        const camOk = () => window.__bthCam || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(pointer: coarse)').matches;   // 📷 화면 안 카메라 = 📱 📲 (아이패드는 맥처럼 보여서 터치로)
 
         function build() {
             let el = bq('bthRoom'); if (el) return el;

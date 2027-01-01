@@ -36,10 +36,9 @@ async function tsClose(o) {                                                  // 
     if (ok) return true;
     return typeof showAsk === 'function' ? !!(await showAsk('⚠ 이 기기에 저장하지 못했어요.<br><span style="font-size:12px;color:#777;">나가면 마지막으로 저장한 뒤에 한 것은 사라져요</span>', '나가기', '계속하기')) : true;
 }
-const tsHm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-const tsAt = t => `📱 이 기기에 임시보관${t ? ' · ' + tsHm(t) : ''}`;        // 상태 한 줄 (다이어리 막대)
+const tsAt = t => `📱 이 기기에 임시보관${t ? ' · ' + hmText(t) : ''}`;        // 상태 한 줄 (다이어리 막대)
 function tsSaved(t, note) {                                                 // 💾 버튼을 눌렀어요 = 언제 · 어디에 저장했는지 알려 줘요 (다이어리)
-    if (window.showMsg) showMsg(`💾 이 기기에 임시보관했어요 (${tsHm(t || Date.now())})<br><span style="font-size:12px;color:#777;">다른 기기에서는 보이지 않아요${note ? '<br>' + note : ''}</span>`);
+    if (window.showMsg) showMsg(`💾 이 기기에 임시보관했어요 (${hmText(t || Date.now())})<br><span style="font-size:12px;color:#777;">다른 기기에서는 보이지 않아요${note ? '<br>' + note : ''}</span>`);
 }
 
 /* 📍 다른 기기 임시보관 알림 (도련 12-18 '피씨에서 임시보관하고 패드를 켰을 때 작업하던 게 안 보이면 당황해요 · 날짜 시각 · 어느 기기에 있고 그 기기에서만 된다고 알려 줘요')
@@ -50,7 +49,6 @@ function tsSaved(t, note) {                                                 // �
    - 알림 = 그 화면을 열 때 한 번만 (dwTell) · "~에 있었어요 · 그 기기에서만 이어서" */
 const DW = { K: 'diary_draft_where', DAY: 86400000, KEEP: 30, pend: {}, prov: {}, told: new Set() };
 const dwOn = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !drive.local && typeof store !== 'undefined';
-const dwDev = () => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } };   // drive.js 문제 기록과 같은 기기 번호
 function dwName() {                                                           // 🏷️ 기기 이름 = 앱이 알아서 (임시보관은 브라우저마다 따로라 브라우저까지)
     const u = navigator.userAgent || '', touch = (navigator.maxTouchPoints || 0) > 1;
     const dev = /iPad/.test(u) || (/Macintosh/.test(u) && touch) ? '아이패드' : /iPhone|iPod/.test(u) ? '아이폰' : /Android/.test(u) ? (/Mobile/.test(u) ? '안드로이드 폰' : '안드로이드 태블릿')
@@ -62,7 +60,7 @@ function dwAll() { try { const o = JSON.parse(store.getItem(DW.K) || '{}'); retu
 const dwAt = v => Array.isArray(v) ? +v[0] || 0 : +v || 0;                      // 값 = 시각 · 또는 [시각, 개수]
 function dwWrite(mut) {                                                         // 내 칸 고치기 → 30일 지난 것 정리 → 바뀌었으면 설정에 (드라이브는 평소처럼 1분 안에 · 화면 끌 때 바로)
     if (!dwOn()) return;
-    const all = dwAll(), id = dwDev(), was = JSON.stringify(all), old = Date.now() - DW.KEEP * DW.DAY;
+    const all = dwAll(), id = devId(), was = JSON.stringify(all), old = Date.now() - DW.KEEP * DW.DAY;
     const me = all[id] && typeof all[id] === 'object' ? all[id] : { p: {} }; me.p = me.p && typeof me.p === 'object' ? me.p : {};
     mut(me.p); me.n = dwName();
     all[id] = me;
@@ -73,7 +71,7 @@ function dwWrite(mut) {                                                         
 }
 function dwSet(k, at, n) {                                                     // 📍 k 임시보관이 생겼어요 (at = 시각 · 0 = 없어졌어요) · n = 개수 (인형돌) · 기억만 해요 (요청 0)
     if (!dwOn()) return;
-    if (!at && ((dwAll()[dwDev()] || {}).p || {})[k] != null) { delete DW.pend[k]; dwWrite(p => { delete p[k]; }); return; }   // ✅ 완성 · 지움 = 이미 올라간 알림만 바로 빼요 (다른 기기가 '아직 꾸미는 중' 으로 알지 않게)
+    if (!at && ((dwAll()[devId()] || {}).p || {})[k] != null) { delete DW.pend[k]; dwWrite(p => { delete p[k]; }); return; }   // ✅ 완성 · 지움 = 이미 올라간 알림만 바로 빼요 (다른 기기가 '아직 꾸미는 중' 으로 알지 않게)
     DW.pend[k] = !at ? 0 : n == null ? at : [at, n];
 }
 function dwRide() {                                                            // 📴 기록 파일이 어차피 올라갈 때 (drive.js flushUpload) = 기억해 둔 것을 얹어요
@@ -88,20 +86,20 @@ async function dwSync(only) {                                                  /
         if (only && part !== only) continue;
         let L = null; try { L = await DW.prov[part](); } catch (e) { continue; }
         if (!Array.isArray(L) || !dwOn()) continue;
-        const cur = (dwAll()[dwDev()] || { p: {} }).p || {}, want = {}; L.forEach(([k, at, n]) => { if (k && at) want[k] = n == null ? at : [at, n]; });
+        const cur = (dwAll()[devId()] || { p: {} }).p || {}, want = {}; L.forEach(([k, at, n]) => { if (k && at) want[k] = n == null ? at : [at, n]; });
         Object.keys(cur).forEach(k => { if ((k === part || k.startsWith(part + ':')) && !(k in want)) DW.pend[k] = 0; });
         Object.keys(want).forEach(k => { if (JSON.stringify(cur[k]) !== JSON.stringify(want[k])) DW.pend[k] = want[k]; });
     }
 }
 function dwOthers(pre) {                                                        // 📍 다른 기기의 임시보관 (pre = 'pp:씰' · 'dy:' · 'dl') → [{ n, at, k, c }] 최근 것부터
     if (!dwOn()) return [];
-    const all = dwAll(), me = dwDev(), my = dwName(), old = Date.now() - DW.KEEP * DW.DAY, out = [];
+    const all = dwAll(), me = devId(), my = dwName(), old = Date.now() - DW.KEEP * DW.DAY, out = [];
     Object.keys(all).forEach(d => { if (d === me) return; const e = all[d]; if (!e || !e.p) return;
         Object.keys(e.p).forEach(k => { if (k !== pre && !k.startsWith(pre)) return; const at = dwAt(e.p[k]); if (at < old) return;
             out.push({ d, n: (e.n === my ? '다른 ' : '') + (e.n || '다른 기기'), at, k, c: Array.isArray(e.p[k]) ? e.p[k][1] : 0 }); }); });
     return out.sort((a, b) => b.at - a.at);
 }
-const dwWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${tsHm(t)}`; };
+const dwWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${hmText(t)}`; };
 const DW_TAIL = '<br><span style="font-size:12px;color:#777;">그 기기에서만 이어서 할 수 있어요</span>';
 function dwLine(o, what) { return `📍 <b>${o.n}</b>에 ${dwWhen(o.at)} ${what}${/[가-힣]$/.test(what) && (what.charCodeAt(what.length - 1) - 0xAC00) % 28 ? '이' : '가'} 있었어요`; }
 function dwTell(pre, what) {                                                    // 💬 그 화면을 열 때 한 번만 (같은 기기 · 같은 것 · 같은 시각 = 다시 안 알려요)
@@ -130,9 +128,9 @@ function dwTake(key, victim) {                                                  
     const T = dwTakeAll(); T[key] = { d: victim, n: dwName(), at: Date.now() }; dwTakePut(T);
     const all = dwAll(), e = all[victim]; if (e && e.p && e.p['dy:' + key] != null) { delete e.p['dy:' + key]; if (!Object.keys(e.p).length) delete all[victim]; store.setItem(DW.K, JSON.stringify(all)); }
 }
-function dwTaken() { if (!dwOn()) return []; const me = dwDev(), T = dwTakeAll(); return Object.keys(T).filter(k => T[k] && T[k].d === me).map(k => ({ k, n: T[k].n || '다른 기기', at: +T[k].at || 0 })); }   // 내 페이지를 가져간 것
+function dwTaken() { if (!dwOn()) return []; const me = devId(), T = dwTakeAll(); return Object.keys(T).filter(k => T[k] && T[k].d === me).map(k => ({ k, n: T[k].n || '다른 기기', at: +T[k].at || 0 })); }   // 내 페이지를 가져간 것
 function dwTakeDone(key) { if (!dwOn()) return; const T = dwTakeAll(); if (!(key in T)) return; delete T[key]; dwTakePut(T); }
 window.dwTake = dwTake; window.dwTaken = dwTaken; window.dwTakeDone = dwTakeDone;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => dwSync(), 6000); });   // 돌아오면 = 다른 기기 것과 엇갈렸으면 내 칸 다시 (바뀐 게 없으면 요청 0)
 window.dwSet = dwSet; window.dwSync = dwSync; window.dwProv = dwProv; window.dwOthers = dwOthers; window.dwTell = dwTell; window.dwLine = dwLine; window.dwWhen = dwWhen; window.dwRide = dwRide; window.dwName = dwName; window.DW_TAIL = DW_TAIL;
-window.TS = TS; window.tsSaved = tsSaved; window.tsAuto = tsAuto; window.tsCloseAsk = tsCloseAsk; window.tsClose = tsClose; window.tsAt = tsAt; window.tsHm = tsHm;
+window.TS = TS; window.tsSaved = tsSaved; window.tsAuto = tsAuto; window.tsCloseAsk = tsCloseAsk; window.tsClose = tsClose; window.tsAt = tsAt; window.hmText = hmText;

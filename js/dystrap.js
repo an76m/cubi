@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dystrap.js
    🔘 스트랩 (바인더 커버의 끈 · 똑딱이) : 잠겨 있으면 안 열리고, 끈을 끌면 풀려요
-   쓰는 부품 : 끌기 · 잠김 기억 js/util.js (strapDrag · strapIsOpen · strapPut · strapNudgeFx) · 커버 모습 js/dycase.js (ckOf · ckFlex)
+   쓰는 부품 : 소리 js/sound.js (sndFx) · 끌기 · 잠김 기억 js/util.js (strapDrag · strapIsOpen · strapPut · strapNudgeFx) · 커버 모습 js/dycase.js (ckOf · ckFlex)
    부르는 곳 : 색 칠할 때 js/dycolor.js · 표지를 밀 때 js/page.js (dyStrapLocked · dyStrapNudge) */
 
         /* 🔘 스트랩 바인더 (도련 11-28 시안 A '모든지 현실처럼') : 링 바인더 표지 + 오른쪽 끈 + 은색 똑딱이 (상품공방 '스트랩')
@@ -33,7 +33,7 @@
             const el = document.getElementById('cvStrap'); if (!el) return;
             strapDrag(e, e.currentTarget, el, (open, hush) => { strapPut(el.dataset.k, open); if (!hush) strapSnd(); });
         }
-        function strapSnd() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = strapSnd.a || (strapSnd.a = new C()), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(500, t + .05); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .08); } catch (e) {} }   // 🔊 딱!
+        function strapSnd() { try { const a = window.sndFx && sndFx(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(500, t + .05); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(sndOut()); o.start(t); o.stop(t + .08); } catch (e) {} }   // 🔊 딱!
         let strapTold = 0;
         window.dyStrapLocked = () => { const s = dyStrapNow(); return !!s && strapShut(s.key) && !!document.getElementById('cvStrap'); };
         window.dyStrapNudge = e => {                                           // 잠긴 채 밀면 = 표지가 들썩 · 처음 몇 번은 말풍선

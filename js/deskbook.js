@@ -44,11 +44,6 @@
         if (Array.isArray(M._bag)) { M._bag = M._bag.filter(x => x !== id); if (!M._bag.length) delete M._bag; }
         save(M);
     }
-    function takeOut(id) {                                                        // 서랍에서 꺼내 책상 다이어리 줄에 (이름표 그대로 · 세워서)
-        const M = dkyMap(), o = M[id]; if (!o || typeof o !== 'object' || !o.in) return;
-        const keep = Object.assign({}, o.lb ? { lb: o.lb } : {}, o.a ? { a: o.a } : {}); M[id] = keep; save(M);
-        const at = dkyPosOf(id), M2 = dkyMap(); M2[id] = Object.assign({}, at, keep, { p: 'front' }); save(M2);   // 꺼내면 = 세워요 (도련 11-21 · 끌어 놓을 때 dkvPlace 와 같아요)
-    }
     const bndSoon = () => { if (window.bndRender) bndRender(); };
     const fits = t => { const o = t && DK.items.find(x => x.u === t.dataset.u); return !!o && o.at === 'desk' && !!dkSlots(o.id) && ['dy', 'ab', 'bm'].some(k => dkHoldOk(o.id).includes(k)); };
     const chestAt = (x, y) => document.elementsFromPoint(x, y).filter(e => !e.closest('.dkm-ghost, .dkm-fly')).map(e => e.closest('#deskStage .desk-item')).find(Boolean) || null;
@@ -80,7 +75,7 @@
         const b = bookOf(id); if (!b || DK.edit) return false;
         const k = kindOf(b);
         if (trayHit(x, y) || (DBK.k === k && trayHit(x, y, true))) {           // 다른 종류를 그 서랍장에 = 아래 칸 고르기
-            const t = document.querySelector(`#deskStage .desk-item[data-u="${DBK.u}"]`);
+            const t = dkElOf(DBK.u);
             if (DBK.k !== k) { const [ic, K] = KN[k], [ic2, K2] = KN[DBK.k]; say(`${ic2} 이 서랍은 ${K2} 서랍이에요.<br><small>${ic} ${htmlEsc(josa(K, '은', '는'))} 빈 서랍이나 ${ic} ${K} 서랍에 넣어요</small>`); return false; }
             if (dbkIn(id, b) === DBK.u + ':' + DBK.s) return false;
             return t ? dbkPut(id, t, k, { s: DBK.s }) : false;                       // 열린 서랍 창 안 = 그 칸

@@ -5,7 +5,7 @@
         /* 🕳️ 펀칭기 (도련 10-19 · 진짜처럼 12번) : 구멍 자리 근처로 가면 그 자리에 착 붙고 → 누르면 철컥 하나 뚫려요
            - 💻 마우스 = 근처로 가면 붙어서 점선 동그라미(.gd-slot)가 보여요 (스티커에 가려도) · 👆 터치 = 근처를 누르면 붙으며 바로 뚫려요 · 빗나가면 "다시 눌러 주세요"
            - 구멍은 꾸밈 위로 보여요 = 스티커째 뚫린 것처럼 (.bd-hl) · 링을 연 뒤 꺼낸 종이에서만 */
-        const GD_HOLE = 'diary_holes', GD_HOLE_L = 'malang_diary_holes';
+        const GD_HOLE = 'diary_holes';
         function gdHoleMask() {   // GD_HOLE · GD_HOLE_L (bdSync 가 먼저 불러도 되게)
             const m = bsGet('diary_holes'), b = m[bdBook()] || {}; return +b[bdPg()] || 0; }
         function gdHoleOn(bits) {                                                // bits : 뚫을 구멍 (1 << i)

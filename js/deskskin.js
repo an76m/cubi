@@ -35,13 +35,12 @@
         /* 💾 프론트 · 백 (도련 11-07) : 지금 고른 벽지 · 책상판 = 책상설정.json 'diary_desk_skin' { wall, top : u · wi, ti : 상품 id } (앱을 켜면 이것만으로 그려요)
                                         가진 벽지 · 책상판 = 소품 / 목록N.json 'diary_skin_own' [{ u, id, c, g }] (💤 소품함 · 꾸미기 · 받기 때 · js/desk.js dkOwnReady) */
         const DSO_KEY = 'diary_skin_own', DSO_LOCAL = 'malang_skin_own';
-        const dsLazy = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && typeof keyFileOn === 'function' && !keyFileOn('dkown');
         const dsOk = x => x && x.u && typeof x.id === 'string';
         const dsG = x => { const y = Object.assign({}, x), g = !!(y.g || y.start); delete y.g; delete y.start; delete y.from; return g ? Object.assign(y, { g: 1 }) : y; };   // 🎁 처음받기 = 그 줄의 start: 1 (앱 안에서는 g · 도련 11-09)
         function dsRead() {
             const v = prefGet(DS_KEY, DS_LOCAL), f = v && typeof v === 'object' && !Array.isArray(v) ? v : null, o = prefGet(DSO_KEY, DSO_LOCAL);
             if (Array.isArray(o)) return { own: o.filter(dsOk).map(dsG), wall: (f && f.wall) || '', top: (f && f.top) || '' };
-            if (f && dsLazy()) { const own = []; if (f.wall && f.wi) own.push(dsG({ u: f.wall, id: f.wi })); if (f.top && f.ti) own.push(dsG({ u: f.top, id: f.ti })); return { own, wall: f.wall || '', top: f.top || '', part: 1 }; }   // 💤 아직 안 읽음 = 지금 고른 것만
+            if (f && dkLazy()) { const own = []; if (f.wall && f.wi) own.push(dsG({ u: f.wall, id: f.wi })); if (f.top && f.ti) own.push(dsG({ u: f.top, id: f.ti })); return { own, wall: f.wall || '', top: f.top || '', part: 1 }; }   // 💤 아직 안 읽음 = 지금 고른 것만
             return null;
         }
         const dsReady = () => window.deskOwnReady ? deskOwnReady() : Promise.resolve(true);
@@ -99,7 +98,7 @@
             if (s0 && s0.part) { dsPaint(); return; }                              // 💤 지금 고른 것만으로 그려요 (가진 것은 소품함을 열 때)
             if (!s0 && !locked) {
                 if (!dsOnline() || drive.newbie) dsGift();                           // 👤 게스트 = 이 기기 목록만 · 🆕 말랑달콤 폴더가 없던 처음 온 다꾸러 = 뒤지지 않고 바로 선물
-                else if (dsLazy()) dsReady().catch(() => {});                       // 고른 것도 없어요 → 가진 것을 읽고 (읽은 뒤 dsAfterLoad)
+                else if (dkLazy()) dsReady().catch(() => {});                       // 고른 것도 없어요 → 가진 것을 읽고 (읽은 뒤 dsAfterLoad)
                 else if (!dsBusy) {
                     dsBusy = true;
                     dsRescue().catch(e => console.warn('🧱 벽지 · 책상판 되살리기', e))

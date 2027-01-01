@@ -21,14 +21,13 @@
         const hof = { built: false, open: false, game: 'shooter', tab: 'week', tickets: {}, cache: {}, nick: null, busy: false, pending: null };
         const hq = id => document.getElementById(id);
         const hofOn = () => !!HOF_API_URL;
-        const hofLogged = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !!drive.token;
         const hofEsc = htmlEsc;   // 🧰 js/util.js
         const hofNum = n => Number(n || 0).toLocaleString('ko-KR');
 
         async function hofCall(action, data) {
             try {
                 const body = Object.assign({ action }, data || {});
-                if (hofLogged()) body.token = drive.token;
+                if (gLogged()) body.token = drive.token;
                 const res = await fetch(HOF_API_URL, { method: 'POST', body: JSON.stringify(body) });
                 return await res.json();
             } catch (e) { return { ok: false, error: 'network' }; }
@@ -39,13 +38,13 @@
         /* 게임 시작 : 시작 표 받아 두기 (기다리지 않음 · 실패해도 게임은 그대로) */
         function hofStart(gameId) {
             delete hof.tickets[gameId];
-            if (!hofOn() || !hofLogged()) return;
+            if (!hofOn() || !gLogged()) return;
             hofCall('start', { game: gameId }).then(r => { if (r && r.ok) hof.tickets[gameId] = r.ticket; });
         }
         /* 게임 끝 화면에 넣을 버튼 */
         function hofOverBtn(gameId, score) {
             if (!hofOn() || !(score > 0)) return '';
-            if (!hofLogged()) return '<p class="ar-hof-note">🏆 로그인하면 명예의 전당에 점수를 올릴 수 있어요</p>';
+            if (!gLogged()) return '<p class="ar-hof-note">🏆 로그인하면 명예의 전당에 점수를 올릴 수 있어요</p>';
             hof.pending = { game: gameId, score, ticket: hof.tickets[gameId] };
             return '<button type="button" class="ar-btn hof" onclick="hofSubmit()">🏆 명예의 전당에 올리기</button>';
         }
@@ -112,7 +111,7 @@
             if (!r.ok) { hq('hofList').innerHTML = `<div class="hof-empty">${HOF_ERR[r.error] || HOF_ERR.server}</div>`; return; }
             hof.cache[g] = { at: Date.now(), r };
             if (r.me && r.me.nick) hof.nick = r.me.nick;
-            if (hofLogged() && hof.nick && nickGet() && hof.nick !== nickGet()) hofUseNick().then(ok => { if (ok) hofLoad(); });   // 🪪 주민증 닉네임으로 맞춰요
+            if (gLogged() && hof.nick && nickGet() && hof.nick !== nickGet()) hofUseNick().then(ok => { if (ok) hofLoad(); });   // 🪪 주민증 닉네임으로 맞춰요
             hofRender();
         }
         function hofRender() {
@@ -127,7 +126,7 @@
                 ? list.map((x, i) => `<div class="hof-row${i < 3 ? ' top' + (i + 1) : ''}${mine && x.n === mine ? ' me' : ''}"><span class="hof-rk">${medal(i)}</span><span class="hof-nm">${hofEsc(x.n)}</span><b>${hofNum(x.s)}</b></div>`).join('')
                 : `<div class="hof-empty">${hof.tab === 'week' ? '이번 주에는 아직 아무도 없어요.<br>첫 번째 주인공이 되어 보세요! 🏆' : '아직 기록이 없어요.<br>첫 번째 주인공이 되어 보세요! 🏆'}</div>`;
             const me = hq('hofMe');
-            if (!hofLogged()) { me.innerHTML = '☁ 로그인하면 내 순위를 볼 수 있어요'; return; }
+            if (!gLogged()) { me.innerHTML = '☁ 로그인하면 내 순위를 볼 수 있어요'; return; }
             const m = r.me && (hof.tab === 'week' ? r.me.week : r.me.all);
             const cnt = hof.tab === 'week' ? r.weekCount : r.allCount;
             me.innerHTML = (m ? `나 <b>${hofEsc(r.me.nick)}</b> · <b>${m.rank}위</b> / ${hofNum(cnt)}명 · ${hofNum(m.score)}점`

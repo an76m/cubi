@@ -144,7 +144,7 @@
         const u = el.dataset.u;
         ownReady().then(ok => {
             if (!ok) { noList(); return; }
-            const e2 = el.isConnected ? el : document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`);   // 목록을 읽으면 책상을 다시 그려요
+            const e2 = el.isConnected ? el : dkElOf(u);   // 목록을 읽으면 책상을 다시 그려요
             if (e2) aqView0(e2, v, u);
         });
         return true;

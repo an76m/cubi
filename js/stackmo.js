@@ -26,7 +26,6 @@ const TILE = new Map(), tiles = w => TILE.get(+w) || (TILE.set(+w, tileOf(w)), T
 function pathOf(s, F) { let P = Array.isArray(s.pp) && s.pp.length > 1 ? s.pp : null; if (!P) return null;
   if (P.length <= 30) { const K = P.length, at = i => P[Math.max(0, Math.min(K - 1, i))], o = []; for (let i = 0; i < K - 1; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); for (let j = 0; j < 12; j++) { const t = j / 12, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(m => .5 * (2 * b[m] + (-a[m] + c[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (-a[m] + 3 * b[m] - 3 * c[m] + d[m]) * t3))); } } o.push(P[K - 1]); P = o; }
   const p = []; P.forEach(q => { const a = F.s2w(q); p.push(a[0], a[1]); }); return p; }
-const DR = { lin: 'lin', soft: 'inOut' };
 /* ---- 층 만들기 ---- */
 function base(sec) { return { t0: 0, t1: sec, vis: true, x: 256, y: 256, s: 100, r: 0, o: 100, keys: {}, my: null, move: { ein: null, eout: null }, clip: false, flt: {}, scat: null, look: { blend: 'source-over', outline: { on: false }, shadow: { on: false }, glow: { on: false }, fx: [] } }; }
 function fxLayer(s, sec, F, own, shp) {   // own() = 내 그림 칸 · shp() = 가져온 💠 모양 층
@@ -39,7 +38,7 @@ function fxLayer(s, sec, F, own, shp) {   // own() = 내 그림 칸 · shp() = �
   if (e === 9) { L.x = L.y = 256; L.fx.paint = own(); if (!L.fx.paint.length) L.fx.emit = 'point'; }   // 내 그림 안 = 그려진 칸 아무 데서나
   return L; }
 function mods(L, A, t, sec, F) {   // 다듬기 부품들 → 층 값 (모션 이름 그대로)
-  const C = window.MoCore, z = c => Array(N48).fill(c), lk = L.look; const add = (a, b) => a.map((q, i) => q + b[i]), mult = (a, b) => a.map((q, i) => q * b[i] / 100);
+  const lk = L.look; const add = (a, b) => a.map((q, i) => q + b[i]), mult = (a, b) => a.map((q, i) => q * b[i] / 100);
   A.forEach(s => { const v = s.v, V = k => val(s, k, t, sec); switch (s.t) {
     case 'tl': { const m = { dx: row(s, 'dx', 0, sec), dy: row(s, 'dy', 0, sec), rot: row(s, 'rot', 0, sec), sc: row(s, 'sc', 100, sec), sq: row(s, 'sq', 0, sec), fp: row(s, 'fp', 100, sec) }; L.my = L.my ? { dx: add(L.my.dx, m.dx), dy: add(L.my.dy, m.dy), rot: add(L.my.rot, m.rot), sc: mult(L.my.sc, m.sc), sq: add(L.my.sq, m.sq), fp: mult(L.my.fp, m.fp) } : m; break; }
     case 'ein': { const q = { d: +v.d, s: v.s.map(a => a * 160), o: v.o.map(a => a * 100), dr: v.dr.map(a => a * 100), x: v.x.map(a => (a - .5) * 400), y: v.y.map(a => (a - .5) * 400), r: v.r.map(a => (a - .5) * 720) }; L.move[+v.k ? 'eout' : 'ein'] = q; break; }

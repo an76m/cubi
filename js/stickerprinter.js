@@ -14,11 +14,10 @@
    - 그림 · 저장 = 예전 앨범 스티커와 같아요 (js/stickermaker.js smPhotoApi.finishMany) · 사진은 이 기기 안에서만
    - 🎨 모습 = 상품 폴더 (도련 12-10) : 크게.* (위 모습) · 앞모습.* · 소품.mach 자리값 · 책상 그림(디자인) = 앞모습 둘레 3u (떠오를 때 바꿔 껴요) · 앱 코드에 프린터 그림 없음 */
     (function () {
-        const MAX = 10, PRINT = 3600, TILT = 420;
+        const PRINT = 3600, TILT = 420;
         const P = { on: false, view: 'front', step: 0, ds: [], di: 0, img: new Map(), busyD: new Set(), loading: false, kind: 'seal', src: null, busy: false, saving: false, st: 'edit', msg: '', msgT: 0 };
         const pq = id => document.getElementById(id);
         const quiet = () => calmMotion();
-        const api = () => window.smPhotoApi;
         const KINDS = [['seal', '🏷️', '씰스티커'], ['piece', '🧩', '조각스티커'], ['paper', '📄', '모조지스티커'], ['tape', '🎀', '마스킹테이프'], ['tk', '🧻', '떡메모지'], ['leaf', '📃', '속지'], ['memo', '📝', '메모지']];
         const STEPS = ['도안', '출력'];                                         // 🖨 도련 11-14 : 📐 내 도안 고르기 → 출력
         const kindOf = k => KINDS.find(x => x[0] === k) || KINDS[0];
@@ -167,7 +166,7 @@
         function say(t, ms) { P.msg = t; clearTimeout(P.msgT); P.msgT = setTimeout(() => { P.msg = ''; }, ms || 1400); }
 
         /* ---------- 🖥 위 화면 그리기 (연두 LCD · 단계 줄 · 미리보기 · 할 일) ---------- */
-        let raf = 0, box = null;
+        let raf = 0;
         function run() { if (raf) return; const f = () => { raf = 0; if (!P.on) return; draw(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
         function draw() {
             const cv = pq('sprLcd'); if (!cv || !cv.width || P.view !== 'top') return;
@@ -205,7 +204,7 @@
         function rr2(x, a, b, ww, hh, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + ww, b, a + ww, b + hh, r); x.arcTo(a + ww, b + hh, a, b + hh, r); x.arcTo(a, b + hh, a, b, r); x.arcTo(a, b, a + ww, b, r); x.closePath(); }
         /* ---------- 아래 글 · 버튼 (출력 뒤에만 버튼) ---------- */
         function ctl() {
-            const el = pq('sprCtl'); if (!el) return; const open = isCoverOpen;
+            const el = pq('sprCtl'); if (!el) return; 
             const msg = P.st === 'edit' ? ''   /* 기계 밖 안내 글은 없어요 (도련 11-11) */
                 : { print: '지이잉… 스티커가 나오고 있어요', ready: '다 나왔어요! 따끈따끈해요', peel: '톡!', done: P.doneMsg || '서랍에 쏙 넣었어요' }[P.st];
             let h = msg ? `<p class="spr-msg${P.st === 'print' ? ' blink' : ''}" id="sprTip">${msg}</p>` : '';

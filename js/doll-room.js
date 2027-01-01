@@ -51,7 +51,6 @@
             deco:   [['장식', 'deco', 'pen', '#ff6b8f'], ['무늬 선', 'deco', 'line', '#5a3d3d'], ['반짝이', 'deco', 'pen', '#ffffff'], ['스티커', 'deco', 'pen', '#ffe08a']],
             acc:    [['머리 리본', 'top', 'pen', '#ff6b8f'], ['머리핀', 'top', 'pen', '#ffd54f'], ['목걸이', 'top', 'line', '#ffd54f'], ['가방', 'top', 'pen', '#c9b6ff'], ['반짝이 효과', 'top', 'brush', '#ffffff']]
         };
-        const DOLL_SWATCH = ['#ffffff', '#2a1a17', '#7a4b3a', '#ffd1dc', '#ff9fb6', '#ff6b8f', '#ffe08a', '#c9f0d6', '#b9dcff', '#c9b6ff', '#3b3b55', '#efe4de'];
         const SKIN_SW = ['#fdead9', '#fff0e6', '#ffe2d2', '#f6cfb5', '#e8b48f', '#c98d66', '#9c6646'];
         const HAIR_SW = ['#2e221f', '#7a4b3a', '#c48a55', '#f2d27a', '#f5a3c0', '#a7c7ff', '#b49cff', '#e8e4f0'];
         const EYE_SW = ['#8c564c', '#2e221f', '#4a8bd6', '#3fa37a', '#9b6bd6', '#e0557a'];
@@ -318,12 +317,10 @@
             if (isBase && !DR.pick) D = Object.assign({}, D, { base: { lw: 3, iw: 3, parts: {} } });   // 처음 = 백지
             if (bare) D = Object.assign({}, D, { hairBack: 'none', hairFront: 'none', top: 'none', bottom: 'none', dress: 'none', shoes: 'none', acc: {}, layers: [], paint: [], patch: [], hairPaint: [] });
             host.innerHTML = dollSVG(D, { bg: true, pfx: 'rm', attrs: 'id="drSvg"', live: !still, hop: DR.react && !bare, noShape: easyTouch() || isBase, bare, baseEdit: isBase, noShade: isBase });   // 📐 직접 그리기 · 손잡이 (재단 · 붙이기) 는 처음 비율 위에서 (좌표가 맞게)
-            const svg = document.getElementById('drSvg');
             drawOverlay();
         }
 
         function renderDollRoom() {
-            const st = DOLL_STEPS[DR.step];
             document.getElementById('drSteps').innerHTML = DOLL_STEPS.map((s, i) => `<button type="button" class="dr-step${i === DR.step ? ' on' : ''}${i < DR.step ? ' passed' : ''}" onclick="dollGoStep(${i - DR.step})">${s.label}</button>`).join('')
                 + '<span class="dr-undo"><button type="button" class="dr-step" id="drUndo" onclick="dollUndo()" title="공방 전체 · 마지막에 바꾼 것 하나 (Ctrl+Z)">↩ 되돌리기</button><button type="button" class="dr-step" id="drRedo" onclick="dollRedo()" title="되돌린 것 다시">↪ 다시</button></span>';   // ↩ ↪ = 공방 전체라 위쪽 단계 줄 오른쪽 끝에 하나만 (도련 12-19 · 예전 = 칸마다 '도우미' · 재단 · 미용실 · 옷 꾸미기 아래)
             undoUi();

@@ -346,7 +346,7 @@
             const tick = (n, what) => { done += n || 0; dvBusy(`🚚 ☁ 구글로 이동 중… <b>${Math.min(99, Math.floor(done * 100 / total))}%</b><br><span style="font-size:12px;color:#777;">${what} · 창을 닫지 말아 주세요</span>`); };
             try {
                 tick(0, '구글 비우는 중');
-                for (const t of tops) { const r = await gfetch(`${DRIVE_API}/${t.id}`, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error('clear ' + r.status); tick(1, '구글 비우는 중'); }   // 🔥 휴지통에 넣지 않고 바로 (안에 든 것까지)
+                for (const t of tops) { await driveKill(t.id); tick(1, '구글 비우는 중'); }   // 🔥 휴지통에 넣지 않고 바로 (안에 든 것까지)
                 resetDriveCaches();
                 let i = 0;
                 await Promise.all(Array.from({ length: 4 }, async () => {

@@ -126,7 +126,7 @@
                     const R = stg && stg.getBoundingClientRect(); if (!R || e.clientX < R.left || e.clientX > R.right || e.clientY < R.top || e.clientY > R.bottom || onBag(e)) return;   // 책상 화면 밖 = 다시 봉투로
                     const say = it.ds === 'wall' ? '🧱 벽지는 <b>벽</b>에 끌어다 놓아요.' : '🪵 책상은 <b>책상</b>에 끌어다 놓아요.';
                     if (t) { showMsg(say); return; }                              // 서랍 · 소품 위
-                    const s = DK.s || 1, x = (e.clientX - R.left) / s, y = (e.clientY - R.top) / s;
+                    const s = DK.s || 1, y = (e.clientY - R.top) / s;
                     const edge = 826;   // 도련 11-14 : 옆벽 없이 곧은 선   // 벽과 책상이 만나는 선 (js/maker.js roomSvg 와 같은 자리)
                     if ((y < edge ? 'wall' : 'top') !== it.ds) { showMsg(say); return; }
                     if (window.dsPut) dsPut(it.u, it.lk && it.lk.sid).then(k => { if (k) dkbTake(n, j); else showMsg('⚠ 이 상품을 찾지 못했어요.<br><small>잠시 뒤 다시 해 주세요</small>'); });

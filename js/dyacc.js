@@ -16,7 +16,6 @@
     const bandOf = id => on(id, k => k === 'band')[0] || null, pinsOf = id => on(id, isPin);
     const pinFit = id => { const K = id && window.ckOf && ckOf(id); return !!K && !K.tr; }, noteFit = id => { const b = id && dkvOf(id); return !!b && ckNote(b); };
     const say = (t, x, y) => bubbleAt('ckSay', 'twz-say', t, x, y, { half: 170, dy: 14, top: 40 });
-    const elOf = u => document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`);
     const off = o => { delete o.kr; delete o.kx; delete o.ky; };
     const saw = () => { deskItemsRender(); if (window.deskModeRender) deskModeRender(); trayPaint(); if (window.dkSeeSoon) dkSeeSoon(); };
 
@@ -41,8 +40,7 @@
     };
 
     /* ---------- ✋ 끌기 하나로 (책상 · 단 것 · 서랍 카드) ---------- */
-    const under = (x, y) => document.elementsFromPoint(x, y).filter(e => !e.closest('.dkm-ghost'));
-    const chestAt = (x, y) => { const L = under(x, y); if (L.some(e => e.closest('.dkw-drawer'))) return null; const t = L.map(e => e.closest('#deskStage .desk-item')).find(Boolean), o = t && itemOf(t.dataset.u); return o && dkSlots(o.id) && dkHoldOk(o.id).includes('band') ? t : null; };
+    const chestAt = (x, y) => { const L = dkUnder(x, y); if (L.some(e => e.closest('.dkw-drawer'))) return null; const t = L.map(e => e.closest('#deskStage .desk-item')).find(Boolean), o = t && itemOf(t.dataset.u); return o && dkSlots(o.id) && dkHoldOk(o.id).includes('band') ? t : null; };
     window.accAt = (u, x, y) => { const k = kindOf((itemOf(u) || {}).id), c = chestAt(x, y); if (c) return c; if (k === 'keyring') return krOkAt(x, y); if (!isPin(k)) return null; const v = krUnder(x, y); return v && pinFit(v.dataset.b) && !v.classList.contains('p-side') ? v : null; };
     function grab(ev, el, u, tap) {
         const o = itemOf(u); if (!o) return; const k = kindOf(o.id); if (k === 'keyring') { krGrab(ev, el, u, null); return; }
@@ -63,11 +61,11 @@
     function place(o, x, y) {                                                      // 책상 그 자리에
         const st = q('deskStage'), R = st && st.getBoundingClientRect(); if (!R || x < R.left || x > R.right || y < R.top || y > R.bottom) return false; const c = dkCat(o.id), s = DK.s || 1; off(o); o.at = 'desk'; o.lz = 99;
         o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, (x - R.left) / s - c.w / 2))); o.y = Math.round(Math.max(DESK_EDGE.back - c.h + 30, Math.min(DESK_H - c.h, (y - R.top) / s - c.h / 2)));
-        deskItemsRender(); const el = elOf(o.u), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz; dkSave(); dkLayers(); saw(); return true;
+        deskItemsRender(); const el = dkElOf(o.u), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz; dkSave(); dkLayers(); saw(); return true;
     }
     window.accDrop = (u, x, y) => {
-        const o = itemOf(u); if (!o || DK.edit) return; const L = under(x, y), k = kindOf(o.id);
-        if (L.some(e => e.closest('#accTray .dkw-drawer'))) { const t = o.at === 'desk' && T.k === k && elOf(T.u); if (t) store(u, t); return; }
+        const o = itemOf(u); if (!o || DK.edit) return; const L = dkUnder(x, y), k = kindOf(o.id);
+        if (L.some(e => e.closest('#accTray .dkw-drawer'))) { const t = o.at === 'desk' && T.k === k && dkElOf(T.u); if (t) store(u, t); return; }
         if (L.some(e => e.closest('.dkw-drawer, .modal-content'))) return;
         const t = chestAt(x, y); if (t) { if (!(o.at === 'box' && t.dataset.u === T.u)) store(u, t); return; }
         if (accOn(u, x, y)) return;
@@ -169,7 +167,7 @@
     async function store(u, t) {
         const o = itemOf(t.dataset.u), a = itemOf(u), k = a && kindOf(a.id); if (!o || !k) return; const here = (dkHomes()[o.u] || []).some(e => e.k === k);
         if (!here) { const P = await dkChestPick(t, o, k); if (!P) return; if (P.go) return store(u, P.go); if (!await dkSlotPut(t, o, k, P.s, P.agreed)) return; }
-        const n = itemOf(u); if (n && n.at !== 'box') { off(n); delete n.lz; n.at = 'box'; dkSave(); } saw(); dkbPulse(elOf(o.u) || t);
+        const n = itemOf(u); if (n && n.at !== 'box') { off(n); delete n.lz; n.at = 'box'; dkSave(); } saw(); dkbPulse(dkElOf(o.u) || t);
     }
     function trayClose() { const r = q('accTray'); T.k = T.u = ''; T.s = -1; if (!r) return; r.classList.remove('show'); r.hidden = true; r.innerHTML = ''; if (!document.querySelector('.dkw-room:not([hidden])')) document.documentElement.classList.remove('dkw-on'); }
     window.accTrayClose = trayClose;

@@ -90,6 +90,7 @@ const SHOP_TRY = window.SHOP_TRY = { on: new Set(), mem: new Map() };
 function shopTryOn() { return SHOP_TRY.on.size > 0; }
 function shopTry(name, on) { if (on) SHOP_TRY.on.add(name); else SHOP_TRY.on.delete(name); const o = shopTryOn(); document.documentElement.classList.toggle('shop-try', o); if (!o) SHOP_TRY.mem.clear(); }
 const shopTryErr = () => Object.assign(new Error('shop-try'), { code: 'try' });   // 🏪 시연 중 저장 = 이 오류 (js/own.js ownErrText 가 알아들어요)
+const shopTryStop = () => { if (shopTryOn()) throw shopTryErr(); };            // 저장하는 함수 맨 앞에 한 줄
 function lsGet(k, d) { if (SHOP_TRY.on.size && SHOP_TRY.mem.has('ls:' + k)) { const v = SHOP_TRY.mem.get('ls:' + k); return v == null ? d : v; } try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { if (SHOP_TRY.on.size) { SHOP_TRY.mem.set('ls:' + k, v); return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -100,7 +101,6 @@ function lsSet(k, v) { if (SHOP_TRY.on.size) { SHOP_TRY.mem.set('ls:' + k, v); r
 const DIARY_TZ = { name: 'Asia/Seoul', h: 9 };
 const tzNow = () => new Date(Date.now() + DIARY_TZ.h * 3600000);
 const tzDay = () => tzNow().toISOString().slice(0, 10);
-const tzMD = () => tzDay().slice(5);
 const tzText = (t, o) => new Date(t).toLocaleString('ko-KR', Object.assign({}, o, { timeZone: DIARY_TZ.name }));
 const ymd = (d, sep = '-') => { d = d || new Date(); const z = n => String(n).padStart(2, '0'); return d.getFullYear() + sep + z(d.getMonth() + 1) + sep + z(d.getDate()); };   // 📅 기기 날짜 글자 (다이어리 페이지 날짜 · 'YYYY-MM-DD' · sep 로 '.' '. ')
 
@@ -418,6 +418,11 @@ function helpHtml(title, groups) {
     return `<div class="hp-box"><div class="hp-t">${title}</div>${groups.map(([h, rows]) => `<div class="hp-g"><b>${h}</b>${rows.map(([k, v]) => `<div class="hp-r"><span>${k}</span><i>-</i><em>${v}</em></div>`).join('')}</div>`).join('')}</div>`;
 }
 
+/* 📱 이 기기 번호 (다섯 글자 · 이 브라우저에만) · 📷 화면 안 카메라를 쓸 기기인지 (폰 · 패드 · 아이패드는 맥처럼 보여서 터치로) · 🕐 '오후 3:05' · ☁ 구글로 들어와 있는지 */
+const devId = () => { try { let d = localStorage.getItem('malang_dev_id'); if (!d) { d = Math.random().toString(36).slice(2, 7); localStorage.setItem('malang_dev_id', d); } return d; } catch (e) { return 'x'; } };
+const camOk = () => window.__bthCam || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(pointer: coarse)').matches;
+const hmText = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+const gLogged = () => typeof drive !== 'undefined' && drive.ready && !drive.guest && !!drive.token;
 /* 📐 자리값 [왼, 위, 오른, 아래] % (상품 속성 · 도련 12-10 기계 그림 = 상품 폴더) : rect4 = 숫자 넷이 맞나요 · rectCss = 그 자리 style */
 const rect4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
 const rectCss = a => `left:${+a[0]}%;top:${+a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%`;

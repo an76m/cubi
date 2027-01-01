@@ -170,7 +170,7 @@
             if (out) Object.assign(o.style, { left: out[0] + '%', width: (out[1] - out[0]) + '%', bottom: (100 - out[2]) + '%' });
         }
         const lbOk = A => !!A && rect4(A.mach.lcd) && rect4(A.mach.kb) && Array.isArray(A.mach.out) && A.mach.out.length === 3;
-        const FLY = 560, SWAP = 160;
+        const FLY = 560;
         /* 🛫 진짜 기계가 그대로 날아요 (도련 11-11 : 책상 그림 → 진짜 기계로 바꿔 끼면 예전 영어 글씨가 잠깐 보였어요 · 이제 그림을 띄우지 않아요)
            책상 그림 칸(S)에 진짜 기계를 줄여 겹쳐 두고 → 제자리로 (translate · scale 만 · 기울기는 그대로) */
         function machFrom(S, R, flipX) {
@@ -178,7 +178,7 @@
             return { t: `${S.left + S.width / 2 - (R.left + R.width / 2)}px ${S.top + S.height / 2 - (R.top + R.height / 2)}px`, s: `${flipX ? -sx : sx} ${sy}` };
         }
         const machAt = (m, st, ms) => { m.style.transition = ms ? `translate ${ms}ms cubic-bezier(.22, .9, .3, 1), scale ${ms}ms cubic-bezier(.22, .9, .3, 1)` : 'none'; m.style.translate = st ? st.t : ''; m.style.scale = st ? st.s : ''; };
-        const showNow = snapShow, hideNow = snapHide;   // ⚡ js/util.js (기계 창 공통 · 12-02)
+        const showNow = snapShow;   // ⚡ js/util.js (기계 창 공통 · 12-02)
         const deskImg = el => el && (el.querySelector(':scope > img') || el);
         /* 🛫 책상에서 떠올라 가운데로 (다이어리처럼) · 책상이 없으면 아래에서 쏙 */
         function openLabeler(el) {

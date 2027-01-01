@@ -12,7 +12,6 @@
     const nameOf = k => window.tbAppName ? tbAppName(k) : '';
     const isPc = t => !!t && (dkDef(t).can || []).includes('pad');
     const chestOk = t => { const o = t && itemOf(t.dataset.u); return !!o && !!dkSlots(o.id) && dkHoldOk(o.id).includes('app'); };
-    const elOf = u => document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`);
     const T = { u: '', s: -1, busy: false };
 
     /* 그 컴퓨터에 깔린 앱 (모르는 이름은 빼요) */
@@ -40,7 +39,7 @@
             if (window.deskBagOpen) deskBagOpen(-1);
             if (window.dkDrawerShut) dkDrawerShut(false); trayClose();
             deskItemsRender(); deskModeRender(); if (window.dkSeeSoon) dkSeeSoon();
-            const el = elOf(pc); if (el && window.openTablet) openTablet(el, Object.assign({}, dkCat(d2.id), { fresh: k, card: src, cx: x, cy: y }));
+            const el = dkElOf(pc); if (el && window.openTablet) openTablet(el, Object.assign({}, dkCat(d2.id), { fresh: k, card: src, cx: x, cy: y }));
             return true;
         } finally { T.busy = false; }
     }
@@ -59,15 +58,14 @@
         const o = itemOf(t.dataset.u), here = (dkHomes()[o.u] || []).some(e => e.k === 'app');
         if (!here) { const P = await dkChestPick(t, o, 'app'); if (!P) return; if (P.go) return store(u, P.go); if (!await dkSlotPut(t, o, 'app', P.s, P.agreed)) return; }
         const a = itemOf(u); if (a && a.at !== 'box') { a.at = 'box'; dkSave(); deskItemsRender(); deskModeRender(); }
-        dkbPulse(elOf(o.u) || t); paint(); if (window.dkSeeSoon) dkSeeSoon();
+        dkbPulse(dkElOf(o.u) || t); paint(); if (window.dkSeeSoon) dkSeeSoon();
     }
     /* ✋ 놓은 자리 : 💻 = 설치 · 🗄️ 서랍장 (열린 앱 서랍 창) = 보관 · 책상 = 그 자리에 */
-    const under = (x, y) => document.elementsFromPoint(x, y).filter(e => !e.closest('.dkm-ghost'));
-    const target = (x, y) => { const L = under(x, y); if (L.some(e => e.closest('.dkw-drawer'))) return null; const t = L.map(e => e.closest('#deskStage .desk-item')).find(Boolean) || null; return isPc(t) || chestOk(t) ? t : null; };
+    const target = (x, y) => { const L = dkUnder(x, y); if (L.some(e => e.closest('.dkw-drawer'))) return null; const t = L.map(e => e.closest('#deskStage .desk-item')).find(Boolean) || null; return isPc(t) || chestOk(t) ? t : null; };
     function drop(u, x, y) {
         const o = itemOf(u); if (!o || DK.edit) return;
-        const L = under(x, y);
-        if (L.some(e => e.closest('#appTray .dkw-drawer'))) { const t = elOf(T.u); if (o.at === 'desk' && t) store(u, t); return; }
+        const L = dkUnder(x, y);
+        if (L.some(e => e.closest('#appTray .dkw-drawer'))) { const t = dkElOf(T.u); if (o.at === 'desk' && t) store(u, t); return; }
         if (L.some(e => e.closest('.dkw-drawer, .modal-content'))) return;
         const t = target(x, y);
         if (isPc(t)) { install(u, t.dataset.u, x, y); return; }
@@ -75,7 +73,7 @@
         const st = q('deskStage'), R = st && st.getBoundingClientRect(); if (!R || x < R.left || x > R.right || y < R.top || y > R.bottom) return;
         const c = dkCat(o.id), s = DK.s || 1;
         o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, (x - R.left) / s - c.w / 2))); o.y = Math.round(Math.max(0, Math.min(DESK_H - c.h, (y - R.top) / s - c.h / 2))); o.at = 'desk'; o.lz = 99;
-        deskItemsRender(); const el = elOf(u), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz;
+        deskItemsRender(); const el = dkElOf(u), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz;
         dkSave(); dkLayers(); deskModeRender(); paint(); if (window.dkSeeSoon) dkSeeSoon();
     }
     const say = u => { const n = nameOf(kOf(itemOf(u))); showMsg(`💿 <b>${htmlEsc(n)}</b> 앱<br><span style="font-size:12px;color:#777;">컴퓨터에 끌어다 놓으면 설치돼요</span>`); };

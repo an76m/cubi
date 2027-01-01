@@ -58,7 +58,7 @@
         if (!drawerHit(box, u, x, y)) return false;                            // 🗄️ 넣는 자리 = 하나로 (drawerHit)
         const A = window.dktApi; if (o.k === 'tape' && A) { const w = o.from || A.where(o.id); if (w) A.put(o.id, w, null); }   // 정리함에서 빠져요
         if (window.dsPutBack) dsPutBack(o.id);                                  // 꺼낸 것 치우기 = 서랍 창이 바로 다시 그려요 (js/basket.js dsDrop)
-        const h = u && document.querySelector(`#deskStage .desk-item[data-u="${u}"]`); if (h && window.dkbPulse) dkbPulse(h);
+        const h = u && dkElOf(u); if (h && window.dkbPulse) dkbPulse(h);
         return true;
     }
     async function dropOn(x, y, o) {

@@ -110,7 +110,6 @@ const PATT = new Set(['tsq', 'thex', 'ttri', 'tdia', 'tring', 'poisson', 'wallpa
 const PATO = new Set(['voronoi', 'delaunay', 'stripes', 'truchet', 'jscale', 'drop', 'gscale', 'border', 'clip', 'stitch']);
 const PATC = new Set(['calt']);
 const PCTX = { W: 900, H: 1269, u: 3, src: null };   // 종이 px · 모양 칸 · 💠 조각 모양 찾기 (그림판 · 스티커가 넣어요)
-const ALTS = ['그대로', '번갈아 뒤집기', '번갈아 돌리기', '무늬 돌리기 4'];
 /* 자료 그림 = 숫자만 (RGBA32F 줄 · R32F 반응확산) */
 const DATC = new Map();
 function dat(key, mk) { if (DATC.has(key)) return DATC.get(key); let o = null; try { o = mk(); } catch (e) { o = null; } DATC.set(key, o); if (DATC.size > 40) DATC.delete(DATC.keys().next().value); return o; }
@@ -314,7 +313,7 @@ function items(g, sh0) { const K = window.ShapeKit, L = [], used = new Set(), sh
       N = { id: A.id, steps: [{ t: '_F', fn: F, on: true }], F, colf: A.colf, col: A.col, mu: A.mu, cp: A.cp };
       [A, ...(!vis ? Bs : [])].forEach(it => L.splice(L.indexOf(it), 1)); L.push(N); return; }
     if (st.t === 'blend') { const A = L.find(it => it.id === st.v.a), B = L.find(it => it.id === st.v.b); if (!A || !B || A.mu || B.mu) return; const fa = FF(A), fb = FF(B); if (!fa || !fb) return;   // 🔀 색 섞기 = A → B 사이 장 (모양 · 색이 조금씩)
-      const n = Math.max(1, Math.min(20, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), M = [], va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
+      const n = Math.max(1, Math.min(20, Math.round(+st.v.n || 1))), rgb = c => { const x = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return [x >> 16 & 255, x >> 8 & 255, x & 255]; }, ca = rgb(A.col), cb = rgb(B.col), at = Math.max(L.indexOf(A), L.indexOf(B)), va = (sh.steps.find(q => q.id === st.v.a) || { v: {} }).v, vb = (sh.steps.find(q => q.id === st.v.b) || { v: {} }).v, dx = (vb.x || 0) - (va.x || 0), dy = (vb.y || 0) - (va.y || 0);   // 가운데도 A → B 로 옮겨 가며 (떨어진 모양도 이어져요)
       /* 🔁 사이 장 = 반복문 하나 (도련 12-26 '예시보기 때 버벅') · 장 수 · 자리 · 색은 값 (U) 이라 바꿔도 셰이더를 다시 안 만들어요 · 그리는 차례 = 아래 모양에 가까운 장부터 */
       const rv = L.indexOf(A) > L.indexOf(B), N = g.u(n), D = `vec2(${g.u(dx)},${g.u(dy)})`, T = rv ? `float(N+1-k)/float(N+1)` : `float(k)/float(N+1)`;
       const F = g.fn(`int N=int(${N});float m=1e9;for(int k=1;k<=20;k++){if(k>N)break;float t=float(k)/float(N+1);m=min(m,mix(${fa}(p-${D}*t),${fb}(p+${D}*(1.-t)),t));}return m;`);
@@ -356,7 +355,6 @@ function shapeProg0(g, sh, pre, out) {   // → main 본문 한 덩어리 (색�
   const D = dotOf(sh), DS = D ? u(D) : '', snap = v => D ? Math.round((v || 0) / D) * D : v || 0;   // 🟪 도트
   const Q = `vec2 x${pre}=${D ? `(floor(px/K/${DS})+.504)*${DS}` : 'px/K'}-vec2(${u(snap(sh.ox))},${u(snap(sh.oy))});vec2 q${pre}=vec2(x${pre}.x*${u(Math.cos(r))}+x${pre}.y*${u(Math.sin(r))},-x${pre}.x*${u(Math.sin(r))}+x${pre}.y*${u(Math.cos(r))})/vec2(${u(sx)},${u(sy)});float m${pre}=${u(Math.min(sx, sy))}*K;`;
   const hex = c => { const n = parseInt(String(c || '#ffffff').slice(1), 16) || 0; return `vec3(${u((n >> 16 & 255) / 255)},${u((n >> 8 & 255) / 255)},${u((n & 255) / 255)})`; };
-  const toPx = q => [q[0] * sx, q[1] * sy];   // 모양 좌표 → (돌리기 전) 화면 단위 · 그라데이션 손잡이 = 모양 좌표
   let b = Q; const op = sh.op != null && sh.op < 1 ? u(sh.op) : '1.';
   let dr = ''; const fin = ds => { if (D) { dr = dr.replace(/put\(/g, 'puth('); } if (out) { out.pre = b; out.ds = ds; out.draw = dr; } return b + dr; };
   if (pcs) { const ds = [], CL = sh.cols && sh.cols.length ? sh.cols : [sh.c]; pcs.forEach((pc, i) => { const F = chain(g, sh.steps, { pc, one: sh.one }); if (!F) return; const d = `d${pre}_${i}`; b += `float ${d}=${F}(q${pre})*m${pre};`; ds.push(d); dr += `put(${d},${hex(CL[Math.min(pc, CL.length - 1)])},${op});`; });   // 🎨 조각 색 = 색마다 따로 차례로 (⚡ 패턴 · shapekit pcs)

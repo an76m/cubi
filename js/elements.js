@@ -149,7 +149,6 @@
            - 카테고리만 이름이 보여요 ('1. 캐릭터' 처럼 앞 번호는 순서용 · 화면에는 '캐릭터') · 스티커 이름은 없어요
            - 목록은 앱을 켠 동안 한 번만 받아요 (basicKit) · 🏪 기본상품점이 써요 (js/basket.js · 🎒 유한 스티커 10-25 : 예전 그림 모음 목록 창은 없앴어요) */
         const KIT_BASE = PROD_BASE;                       // ← 🖼️ 그림 보관함 (Cloudflare Pages 주소 · 끝에 / 없이)
-        const kitOk = f => typeof f === 'string' && /^[0-9a-f]{16}\.(png|jpg|gif|webp|svg)$/.test(f);
         const kitUrl = f => KIT_BASE + '/k/' + f;
         window.elOrig = elOrig;
         /* 📦 그림 뭉치 (도련 12-07 '택배 방법만 고쳐요' · 상품공방 포장 at) : 씰 · 조각 시트 그림 = 뭉치 한 장의 한 자리 → 주소 = 뭉치 주소#sp=x,y,w,h,뭉치가로,뭉치세로
@@ -205,24 +204,24 @@
         function kitLay(x) {
             const L = x && x.L, fs = Array.isArray(x && x.fs) ? x.fs : [];
             if (!L || !(+L.r > 0) || !Array.isArray(L.b) || L.b.length !== fs.length) return {};
-            const b = fs.map((f, i) => kitOk(f) ? L.b[i] : null).filter((v, i) => kitOk(fs[i])).slice(0, KIT_MAX);
+            const b = fs.map((f, i) => PROD_OKF(f) ? L.b[i] : null).filter((v, i) => PROD_OKF(fs[i])).slice(0, KIT_MAX);
             return b.every(v => Array.isArray(v) && v.length === 4 && v.every(n => typeof n === 'number' && isFinite(n))) ? { L: { r: +L.r, b } } : {};
         }
         const kitP = P => P && typeof P === 'object' && !Array.isArray(P) ? P : {};   // 🧁 상품 속성 (이름 · 분류 · 순서 · 신상 · 종류별 값 · 상품공방이 넣어요)
         function kitParse(d) {
             {
                 const us = (fs, at) => {                                     // 📦 뭉치가 있으면 = 뭉치의 그 자리 (kitSp)
-                    const A = Array.isArray(at) && kitOk(at[0]) && +at[1] > 0 && +at[2] > 0 && Array.isArray(at[3]) && at[3].length === (fs || []).length ? at : null;
-                    return (Array.isArray(fs) ? fs : []).map((f, i) => [f, i]).filter(([f]) => kitOk(f)).slice(0, KIT_MAX).map(([f, i]) => { const r = A && A[3][i]; return r && r.length === 4 && r.every(n => n >= 0) ? `${kitUrl(A[0])}#sp=${r.map(Math.round).join(',')},${Math.round(A[1])},${Math.round(A[2])}` : kitUrl(f); });
+                    const A = Array.isArray(at) && PROD_OKF(at[0]) && +at[1] > 0 && +at[2] > 0 && Array.isArray(at[3]) && at[3].length === (fs || []).length ? at : null;
+                    return (Array.isArray(fs) ? fs : []).map((f, i) => [f, i]).filter(([f]) => PROD_OKF(f)).slice(0, KIT_MAX).map(([f, i]) => { const r = A && A[3][i]; return r && r.length === 4 && r.every(n => n >= 0) ? `${kitUrl(A[0])}#sp=${r.map(Math.round).join(',')},${Math.round(A[1])},${Math.round(A[2])}` : kitUrl(f); });
                 };
                 const pv = a => Array.isArray(a) && /^[0-9a-f]{16}$/.test(a[0]) && a.slice(1).every(n => typeof n === 'number' && n >= 0) ? { u: KIT_BASE + '/p/' + a[0] + '.webp', y: a[1], h: a[2], H: a[3], w: a[4] } : null;   // 🖼️ 묶음 미리보기 (포장기가 8장씩 한 파일에 세로로 · pa = [지문, y, 높이, 전체 높이, 폭] · 기본상품점 카드용)
                 const kits = {};
                 Object.keys(d.kits && typeof d.kits === 'object' ? d.kits : {}).forEach(k => {
-                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) } : kitOk(x.f) ? Object.assign({ c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) }, Array.isArray(x.t) ? { t: x.t } : null) : null)
+                    kits[k] = (Array.isArray(d.kits[k]) ? d.kits[k] : []).map(x => !x ? null : Array.isArray(x.fs) ? { c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) } : PROD_OKF(x.f) ? Object.assign({ c: String(x.c || ''), u: kitUrl(x.f), P: kitP(x.P) }, Array.isArray(x.t) ? { t: x.t } : null) : null)
                         .filter(x => x && (x.u || (x.us && x.us.length)));
                 });
                 return {
-                    images: d.images.filter(x => x && kitOk(x.f)).map(x => ({ u: kitUrl(x.f), c: String(x.c || '') })),
+                    images: d.images.filter(x => x && PROD_OKF(x.f)).map(x => ({ u: kitUrl(x.f), c: String(x.c || '') })),
                     sheets: (Array.isArray(d.sheets) ? d.sheets : []).map(x => x && Object.assign({ c: String(x.c || ''), us: us(x.fs, x.at), pv: pv(x.pa), P: kitP(x.P) }, kitLay(x))).filter(x => x && x.us.length),
                     kits
                 };

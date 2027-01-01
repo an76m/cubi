@@ -183,10 +183,9 @@
             if (S.live) pmLivePiece(st, x0, y0);
             pmSeat(st); return st;
         }
-        const pmToLocal = (st, x, y) => { const dx = (x - st.cx) / st.s, dy = (y - st.cy) / st.s, c = Math.cos(-st.rot), s = Math.sin(-st.rot); return [dx * c - dy * s, dx * s + dy * c]; };
         function pmHit(st, P) {
             for (const [ox, oy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) {
-                const [lx, ly] = pmToLocal(st, P[0] + ox, P[1] + oy), px = Math.round((lx + st.w / 2) * PM_HR), py = Math.round((ly + st.h / 2) * PM_HR);
+                const [lx, ly] = stkToLocal(st, P[0] + ox, P[1] + oy), px = Math.round((lx + st.w / 2) * PM_HR), py = Math.round((ly + st.h / 2) * PM_HR);
                 if (px >= 0 && py >= 0 && px < st.AW && py < st.AH && st.A[(py * st.AW + px) * 4 + 3] > 60) return true;
             }
             return false;

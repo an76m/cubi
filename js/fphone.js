@@ -410,17 +410,16 @@
         /* 🎨 폰 모습 = 상품 폴더 (도련 12-10 '깃 = 기능 · 디자인은 상품공방') : 크게.* = 펼친 폰 그림 · 속성 소품.phone = { scr: 화면 [왼, 위, 오른, 아래] %, keys: { call · end · up · down · ok · add · blist : [왼, 위, 오른, 아래] % } }
            앱은 그림을 그리지 않아요 · 값이 모자란 폰은 열지 않아요 (빈 값을 짐작하지 않아요 · 상품공방 검수) */
         const FP_KEYS = { call: '전화 걸기 · 받기', end: '끊기 · 돌아가기', up: '위', down: '아래', ok: '확인', add: '친구등록', blist: '차단목록' };
-        const fpOk4 = a => Array.isArray(a) && a.length === 4 && a.every(v => v !== '' && v != null && isFinite(+v));
         function fpArt(src) {
             const cat = id => (window.dkCat && window.dkCat(id)) || {};
             const id = (src && src.dataset && src.dataset.id) || (window.deskOwnIds ? window.deskOwnIds().find(i => (cat(i).can || []).includes('phone')) : '') || '';
             const c = cat(id), P = c.phone || {};
-            return c.big && fpOk4(P.scr) && P.keys && typeof P.keys === 'object' ? { id, big: c.big, scr: P.scr.map(Number), keys: P.keys } : null;
+            return c.big && rect4(P.scr) && P.keys && typeof P.keys === 'object' ? { id, big: c.big, scr: P.scr.map(Number), keys: P.keys } : null;
         }
         function fpDress(A) {                                                   // 그 폰 상품의 그림 · 화면 · 단추 자리
             if (fp.dressed === A.id) return; fp.dressed = A.id;
             const [l, t, r, b] = A.scr, sc = fpq('.fp-screen'); Object.assign(sc.style, { left: l + '%', top: t + '%', width: (r - l) + '%', height: (b - t) + '%' });
-            fpq('.fp-keys').innerHTML = Object.keys(FP_KEYS).filter(k => fpOk4(A.keys[k])).map(k => { const [x0, y0, x1, y1] = A.keys[k].map(Number); return `<button type="button" class="fp-k" data-k="${k}" aria-label="${FP_KEYS[k]}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></button>`; }).join('');
+            fpq('.fp-keys').innerHTML = Object.keys(FP_KEYS).filter(k => rect4(A.keys[k])).map(k => { const [x0, y0, x1, y1] = A.keys[k].map(Number); return `<button type="button" class="fp-k" data-k="${k}" aria-label="${FP_KEYS[k]}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></button>`; }).join('');
         }
         function fpShow(src, noMsg) {
             if (!fp.act || fp.open) return;

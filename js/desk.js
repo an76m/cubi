@@ -122,6 +122,8 @@
             return true;
         }
         const dkCat = id => DK_CAT.get(id) || null;
+        const dkElOf = u => u ? document.querySelector(`#deskStage .desk-item[data-u="${CSS.escape(u)}"]`) : null;   // 책상 위 그 소품 (u = 하나하나 번호)
+        const dkUnder = (x, y) => document.elementsFromPoint(x, y).filter(e => !e.closest('.dkm-ghost'));   // 그 자리 아래 (끌고 있는 그림은 빼고)
         const dkDef = el => dkCat(el.dataset.id) || {};
         /* 🍭 다이어리 밑 깔개 (도련 12-02) : 책상에 깔개(flat) 소품이 있으면 다이어리 바탕 = 그 깔개 무늬 (상품 파일 '깔개' · 없으면 책상판 · ⚙ 다이어리 바탕 설정보다 먼저 · js/deskskin.js dsUnderDraw) */
         /* 🍭 깔개(장패드)는 못 옮겨요 : 늘 상품 처음 자리 (책상 가운데 아래 · 상품점 적용해보기와 같아요 · 도련 12-07 '넣었다 빼도 늘 그 자리' · 예전 = 다이어리를 따라다녔어요) */
@@ -831,7 +833,7 @@
             if (where === 'box' && dkFnBlock(u, '보관함에 넣을')) return;
             if (where === 'desk') { const c = dkCat(o.id); o.x = c.x; o.y = c.y; }           // 꺼내면 그 소품 처음 자리에
             delete o.kr; delete o.kx; delete o.ky; o.at = where; dkSave(); deskItemsRender(); deskModeRender(); deskBoxRender(); deskEditPaint();
-            if (DK.edit && where === 'desk') { const el = document.querySelector(`#deskStage .desk-item[data-u="${u}"]`); if (el) deskSelect(el); }   // 놓은 소품을 바로 골라 줘요
+            if (DK.edit && where === 'desk') { const el = dkElOf(u); if (el) deskSelect(el); }   // 놓은 소품을 바로 골라 줘요
         }
         async function deskDiscard(u) {                                          // 🚛 버리기 → 바로 영구 삭제 (js/bin.js · 도련 11-11 상품 = 쓰레기차)
             if (DK.partial && !(await dkOwnReady().catch(() => false))) return;   // 💤 먼저 가진 것 목록
@@ -895,13 +897,13 @@
         }
         /* 🪑 만든 소품을 책상에 (js/propmaker.js ✅ 도안완성) : 파일 저장이 먼저 (못 하면 오류 = 만들던 것 그대로) → 목록 한 줄 → 고른 자리 · 맨 앞 */
         window.deskMade = async m => {
-            if (window.shopTryOn && shopTryOn()) throw shopTryErr();
+            shopTryStop();
             if (DK.partial && !(await dkOwnReady().catch(() => false))) throw new Error('own');   // 💤 먼저 가진 것 목록
             const id = 'made-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), o = { u: id, id, from: 'mine', p: 1, at: 'desk', x: m.x, y: m.y, mk: { n: m.name, w: m.w, h: m.h } };
             dkMadeCat(o); const C = dkColl(id); if (!C) throw new Error('coll');
             o.c = await collAdd(C, await dkSeal({ u: id, id, from: 'mine', mk: o.mk, img: m.img, got: Date.now() }), '', { id }); dkGot(o.c);
             DK.art[id] = m.img; o.lz = 99; DK.items.push(o);
-            deskItemsRender(); const el = document.querySelector(`#deskStage .desk-item[data-u="${id}"]`), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz;
+            deskItemsRender(); const el = dkElOf(id), n = (DK.lzDone && el && DK.lzDone.get(el)) || 0; if (n > 0) o.lz = n; else delete o.lz;
             dkSave(); dkLayers(); deskModeRender(); deskBoxRender(); if (window.dkSeeSoon) dkSeeSoon();
             return id;
         };

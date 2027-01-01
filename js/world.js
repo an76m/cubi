@@ -32,7 +32,7 @@
     (function () {
         const WORLD_URL = MALANG_SERVER + '/plaza';                                                   // 🌐 광장 = 말랑달콤 서버 /plaza (도련 12-09 '서버 하나로' · 예전 malang-world)
         const W = 2400, H = 1600;
-        const SPEED = 170, CH_H = 88, CH_R = 18, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
+        const SPEED = 170, CH_H = 88, SAY_MAX = 60, SAY_MS = 7000;  // 걷는 빠르기 (광장 px / 초) · 인형 키 · 발 둘레 · 말풍선 글자 · 보이는 시간
         /* 🖼 12-14 도련 '외출 그림이 커요 → 1920×1080' : 거리 그림 = 1588×1080 (비율 그대로 · 1920×1080 안 · rs 1.08) · 👭 모임터는 원래 크기 그대로 (도련 12-14 '사람이 많이 모이는 곳이라 커야 해' = 1805 뒤 되돌림)
         /* 🏙 거리 자료 (도구/AI도구/말랑거리 가 만들어요) : 거리 그림 크기 · 마름모 원점 · 조각 배율 rs · occ = [앞뒤 순서 u+v, x, y, w, h, 조각 sx, sy, sw, sh] · blk = 못 지나가는 곳 ['c', u, v, r] · ['box', u0, v0, u1, v1] · lamps = 꼬마전구 가로등 머리 */
         const MAPS = {};   // 🗺 맵 두 장 (도련 12-11) : 🏠 street = 메뉴 이동 (평지 + 메뉴 건물 · 서버 없이 걸어가는 연출) · 👭 park = 다꾸러 모임터 (가운데 분수 광장 + 공원 · 서버)
@@ -224,7 +224,7 @@
             const L = ST.occ.map(o => ({ y: (ST.oy + o[0] * (ST.th || 16)) * K, o })).concat([{ y: S.me.y, p: S.me }]);
             S.ppl.forEach(p => L.push({ y: p.y, p }));
             L.sort((a, b) => a.y - b.y);
-            const drawn = [], fr = S.img.front, rs = ST.rs, m = S.me;
+            const drawn = [], fr = S.img.front;
             L.forEach(it => {
                 if (it.p) { const p = it.p; if (p.x > vx0 && p.x < vx1 && p.y > vy0 && p.y < vy1) { if (p.rise) { g.save(); g.globalAlpha = 1 - p.rise; g.translate(0, p.rise * 90); drawP(g, p); g.restore(); } else drawP(g, p); drawn.push({ x: p.x - 40, y: p.y - CH_H - 30, w: 80, h: CH_H + 40, me: p.me }); } return; }
                 const o = it.o, x = o[1] * K, y = o[2] * K, w = o[3] * K, h = o[4] * K;

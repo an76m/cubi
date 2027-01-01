@@ -168,6 +168,6 @@
     }
     window.print3dList = list; window.print3dNow = pick;
     window.print3dPick = u => { try { localStorage.setItem(SK, JSON.stringify(u)); if (window.dzSetTouch) dzSetTouch(); } catch (e) {} };
-    window.print3dRun = async art => { const p = pick(); return p && p.desk ? run({ el: document.querySelector(`#deskStage .desk-item[data-u="${p.u}"]`), cat: p.cat, art }) : null; };
+    window.print3dRun = async art => { const p = pick(); return p && p.desk ? run({ el: dkElOf(p.u), cat: p.cat, art }) : null; };
     window.print3dStill = async cat => { const D = cat.p3, im = await pic(cat.big), [vx, vy, vw, vh] = D.view, c = mk(vw * 2, vh * 2), x = c.getContext('2d'); x.scale(2, 2); x.translate(-vx, -vy); draw(x, D, im, rest(D), null); return c; };   // 🧪 상품 디자인 그림을 만들 때 (쉬는 모습)
 })();

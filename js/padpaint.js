@@ -254,7 +254,7 @@
         Object.assign(st.v, { a: A ? A.id : '', b: mu ? 'all' : B ? B.id : 'all', keep: mu ? 'in' : 'all', vis: 1 }); }
     /* ▾ 펼침 (도련 12-25 '버튼이 많으면 창이 길어져') = 평소 지금 고른 것 한 줄 · 누르면 그 자리에 펼쳐지고 · 고르면 접혀요 (P.dd = 펼친 칸) */
     const ddBox = (key, cur, list) => `<div class="pp-ddw"><button type="button" class="pp-dd${P.dd === key ? ' on' : ''}" data-dd="${key}">${cur}<em>▾</em></button>${P.dd === key ? `<div class="pp-ddl">${list}</div>` : ''}</div>`;
-    function mixUI(st, sh, i) { const K = window.ShapeKit, S = sh.steps.slice(0, i).filter(q => q.on && isSrc(q)), nm = q => `${sh.steps.indexOf(q) + 1}. ${esc(K.P[q.t].n)}`, v = st.v, ch = (at, L, cur) => `<div class="pp-chips pick pp-shsel">${L.map(([k, n]) => `<button type="button" data-${at}="${k}" class="${String(cur) === String(k) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    function mixUI(st, sh, i) { const K = window.ShapeKit, S = sh.steps.slice(0, i).filter(q => q.on && isSrc(q)), nm = q => `${sh.steps.indexOf(q) + 1}. ${esc(K.P[q.t].n)}`, v = st.v;
         if (S.length < 1) return '<div class="pp-shsub">위에 💠 모양이나 🔲 무늬를 먼저 놓아요</div>';
         const A = S.find(q => q.id === v.a), B = v.b === 'all' ? null : S.find(q => q.id === v.b), LB = [['all', '💠 모양 전체'], ...S.filter(q => q.id !== v.a).map(q => [q.id, nm(q)])], it = (at, L, cur) => L.map(([k, n]) => `<button type="button" data-${at}="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('');
         return `<div class="pp-shsub">무엇과 무엇</div><div class="pp-mxab">${ddBox(i + ':a', A ? nm(A) : '고르기', it('mxa', S.map(q => [q.id, nm(q)]), v.a))}<span class="pp-mxto">↔</span>${ddBox(i + ':b', v.b === 'all' ? '💠 모양 전체' : B ? nm(B) : '고르기', it('mxb', LB, v.b))}</div>
@@ -421,7 +421,7 @@
         const K = window.ShapeKit, s = shpCur(), box = $('ppProp'), T = $('ppPropT');
         if (K && !K.onFont) K.onFont = () => { if (P.on && shpCur()) shpRegen(false); renderAll(); };   // 🔤 글꼴을 다 받으면 다시 그려요
         T.onchange = e => { if (e.target.matches('[data-shdot]')) shpDot(e.target.checked); }; if (!s || !K) { T.innerHTML = '💠 모양' + dotCk(P.shDot); box.innerHTML = ''; return; }   // 설명서 글은 지웠어요 (도련 12-21)
-        const sh = s.sh, num = v => Math.round(v * 100) / 100;
+        const sh = s.sh;
         T.innerHTML = '📚 쌓은 차례' + dotCk(sh.dot);
         box.innerHTML = `${sh.dot ? shpSl('g', ['dot', '🟪 도트 칸 크기', 2, 24, 1], sh) : ''}<div class="pp-shst">${sh.steps.map((st, i) => { const p = K.P[st.t]; if (!p) return ''; const open = i === P.shpSt, tone = K.CTONE[p.cat];
             return `<div class="pp-shcard${open ? ' on' : ''}${open && stHd() ? ' gui' : ''}${st.on ? '' : ' off'}"><div class="pp-shhd" data-sti="${i}">${shpIc(p.ic, tone)}<span class="nm"><b>${i + 1}. ${esc(K.isNd(st.t) && st.v.nd ? st.v.nd.n : p.n)}</b></span>`
@@ -712,7 +712,7 @@
         try { await trNeed(); } catch (e) { say('⚠ 단순화 엔진을 불러오지 못했어요'); return; }
         const err = (P.simpE || 3) / 1, U = v => { const n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; }; let n0 = 0, n1c = 0;
         d.hit.forEach((H, s) => {
-            const A = s.pts, n = A.length, idx = [...H].sort((a, b) => a - b), runs = []; let st = null, pv = null;
+            const A = s.pts, idx = [...H].sort((a, b) => a - b), runs = []; let st = null, pv = null;
             idx.forEach(i => { if (st == null) { st = pv = i; return; } if (i === pv + 1) { pv = i; return; } if (pv - st >= 2) runs.push([st, pv]); st = pv = i; }); if (st != null && pv - st >= 2) runs.push([st, pv]);
             for (const [a, b] of runs.reverse()) {
                 const pts = []; for (let j = a; j < b; j++) { const u = A[j], v = A[j + 1], c1 = u.ho || u, c2 = v.hi || v; for (let q = 0; q < 8; q++) { const t = q / 8, m = 1 - t; pts.push([m * m * m * u.x + 3 * m * m * t * c1.x + 3 * m * t * t * c2.x + t * t * t * v.x, m * m * m * u.y + 3 * m * m * t * c1.y + 3 * m * t * t * c2.y + t * t * t * v.y]); } }
@@ -1353,7 +1353,7 @@
         return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
     }
     function vecOv(x, k) {
-        const s = P.sel, hs = 5 * k;
+        const s = P.sel;
         if (simpOn() && P.cur && P.cur.type === 'vec') {                // 🖌 단순화 = 모든 점 (작게) · 브러시 동그라미
             x.save(); x.fillStyle = '#fff'; x.strokeStyle = '#e0457b'; x.lineWidth = k; P.cur.shapes.forEach(q => { if (q.k === 'path') q.pts.forEach(a => { x.beginPath(); x.arc(a.x, a.y, 2.4 * k, 0, 7); x.fill(); x.stroke(); }); });
             if (P.hoverS) { x.strokeStyle = 'rgba(80,180,80,.8)'; x.lineWidth = 1.5 * k; x.beginPath(); x.arc(P.hoverS.x, P.hoverS.y, (P.simpR || 20) * k, 0, 7); x.stroke(); } x.restore();
@@ -1961,7 +1961,6 @@
         fltKnobs();
         const st = stkOf(L); T.innerHTML = '🪄 쌓은 차례 · ' + esc(L.name) + '';
         if (!st) { box.innerHTML = srow + ''; return; }
-        const sl2 = (id, n, v, q) => `<label class="pp-sl">${n}<input type="range" data-sfv="${id}" min="${q[3]}" max="${q[4]}" step="${q[5]}" value="${v}"><b>${sfN(v)}</b></label>`;
         box.innerHTML = srow + st.L.map((s, i) => { const d = F.dOf(s), G = F.G[d.g] || [d.d, '#8f86e0'];
             return `<div class="pp-sfs${s.on ? '' : ' off'}${d.t === 'src' ? ' src' : ''}" style="--c:${G[1]}"><div class="h"><b><i>${d.ic}</i>${d.n}</b><span><button type="button" data-sfo="${i}" title="잠깐 끄기">${s.on ? '👁' : '🙈'}</button><button type="button" data-sfm="${i}:-1" title="위로"${i ? '' : ' disabled'}>↑</button><button type="button" data-sfm="${i}:1" title="아래로"${i < st.L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-sfx="${i}" title="빼기">✕</button></span></div>`
                 + (F.isNew(d, s.t) ? `<div class="pp-sfsel"><span>🧷 겹치기</span>${F.BM.map(([m, n]) => `<button type="button" data-sfbmv="${i}:${m}" class="${(s.bm || 0) === m ? 'on' : ''}">${n}</button>`).join('')}</div><label class="pp-sl">👻 진하기<input type="range" data-sfop="${i}" min="0" max="1" step=".05" value="${s.op != null ? s.op : 1}"><b>${Math.round((s.op != null ? s.op : 1) * 100)}%</b></label>` : '')   // 🧷 겹치는 법 (처음 = 보통 = 그냥 위에 덮여요 · 도련 12-24)
@@ -2204,7 +2203,7 @@
             if (b) { histSt(); if (b.dataset.e === 'vis') eyeAct(L); P.dirty = true; renderAll(); paintLayers(); paintProps(); return; }
             const ac = e.target.closest('[data-a]'); if (ac && ac.dataset.a === 'set') { P.lyOpen = P.lyOpen === L.id && P.cur === L ? null : L.id; if (P.cur === L) { paintLayers(); return; } }   /* ⚙ = 펼치기 · 접기 (다른 레이어면 고르면서 펼쳐요) */
             else if (ac) { const a = ac.dataset.a; if (a === 'lock') { histSt(); L.lock = !L.lock; renderAll(); paintLayers(); paintProps(); return; } if (a !== 'cutl' && P.cur !== L) { commitFloat(); penEnd(); P.cur = L; P.sel = null; } layerAct(a); return; }   // 줄 안 아이콘 = 그 레이어에
-            const was = P.cur; commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
+             commitFloat(); penEnd(); P.cur = L; P.sel = null; P.pt = null; P.many = []; P.mpts = []; P.addSel = false;
             if (L.type === 'vec' && L.shp && L.shapes.length) { const q = HSEL.get(L); P.sel = q && L.shapes.includes(q) ? q : L.shapes[L.shapes.length - 1]; }   // 💠 모양 레이어를 고르면 = 마지막에 고른 모양 (오른쪽 탭 🗂️ 레이어 | 💠 모양 그대로 · 도련 12-24)
             if (P.rTab === 'all') P.rTab = 'ly';   /* 🗂 레이어 칸에서 고르면 = 레이어 탭 그대로 (메뉴 탭은 종이 · GUI 를 누를 때만 · 도련 12-24) */
             if (L.type === 'px' && P.mode !== 'px') { P.mode = 'px'; P.tool = 'brush'; modeBtns(); paintTools(); } const km = L.type === 'vec' && (L.gsh ? 'gshp' : L.shp ? 'shp' : null); if (km && P.mode !== km) { P.mode = km; P.tool = 'shp'; P.shpSt = -1; modeBtns(); paintTools(); } if (L.type === 'css' && P.mode !== 'css') { P.mode = 'css'; P.tool = 'cbmove'; modeBtns(); paintTools(); } if (L.type === 'svg' && P.mode !== 'svg') { P.mode = 'svg'; P.tool = 'sbmove'; modeBtns(); paintTools(); }
@@ -2418,8 +2417,7 @@
         let pick = (P.spec && all.find(i => i.id === P.spec.id)) || all.find(i => i.id === cur.id) || all[0], at = 'r';
         pop = document.createElement('div'); pop.id = 'ppSpecPop'; pop.className = 'pp-pop pp-specpop';
         pop.innerHTML = `<div class="pp-pop-h"><b>📔 다이어리에 ${PA ? '놓아' : '붙여'} 보기</b><button type="button" class="win-x" aria-label="닫기">✕</button></div>
-            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${L.map(g => `<div class="pp-sg"><div class="pp-sg-h"><b>${esc(g.n)}</b><small>${esc(g.mm)}mm</small></div>
-                <div class="pp-sg-i">${g.items.map(i => `<button type="button" data-sp="${esc(i.id)}"><i style="background:${esc(i.bd)}"></i>${esc(i.name)}${i.id === cur.id ? '<u>펼친 다이어리</u>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
+            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${specListHtml(L, cur.id)}</div>
             <div class="pp-sp-r"><p class="pp-sp-h">${PA ? '📄 모조지 한 장을 <b>실제 크기 비율</b>로 다이어리 위에 놓아 봤어요 · ✂️ 오린 만큼 붙어요' : `${PC ? '🧩 봉투에서 꺼내 붙이면' : '🏷️ 시트에서 떼어 붙이면'} <b>이 크기 그대로</b> 다이어리에 붙어요`}</p><div class="pp-bkw" id="ppBk"></div><p class="pp-sp-t" id="ppSpT"></p>
             <div class="pp-sl-at" id="ppSlAt"><button type="button" data-at="l">◀ 왼쪽 페이지</button><button type="button" data-at="r" class="on">오른쪽 페이지 ▶</button></div></div></div>`;
         document.body.appendChild(pop); pop.querySelector('.win-x').onclick = () => pop.remove();
@@ -2617,7 +2615,7 @@
         const ims = await Promise.all(L.map(o => loadImgOk(o.u)));   // 🖼 js/util.js
         ims.forEach((im, i) => { if (im) { const b = L[i].b; t.drawImage(im, b[0] * tc.width, b[1] * tc.height, b[2] * tc.width, b[3] * tc.height); } });
         let th = ''; try { th = tc.toDataURL('image/webp', .8); } catch (e) {} if (!/^data:image\/webp/.test(th)) th = tc.toDataURL('image/png');
-        const sealT = { k: 'seal', from: 'mine', nm: '내가 그린 씰', baked: true, imgs: L.map(o => o.u), wh: L.map(o => o.wh), L: Object.assign({ r: W / H, b: L.map(o => o.b) }, sealPh() !== 148 ? { hm: sealPh() } : {}), x: { sb } };
+        const sealT = { k: 'seal', from: 'mine', nm: '내가 그린 씰', baked: true, imgs: L.map(o => o.u), wh: L.map(o => o.wh), L: Object.assign({ r: W / H, b: L.map(o => o.b) }, sealPh() !== 148 ? { hmText: sealPh() } : {}), x: { sb } };
         if (P.gate && !(await P.gate(sealT))) return -1;   // 👀 시트 미리보기 → 더 고치기 = 저장 안 해요
         await ownAdd(sealT, { th });
         return L.length;
@@ -2665,7 +2663,7 @@
     const moUrl = async B => B.u || (B.u = await cvMo(B.cv));
     /* 🗜 장면 띠 = 용량 줄이기 (도련 12-21 아이패드에서 네 가지를 섞어 보고 '모두 괜찮아요' → 가장 작은 것) : 품질 55 WebP 와 96색 무손실 가운데 작은 것 · 🏷️ 씰 · 🧩 조각 = 한 칸도 360 → 270px (edgeArt)
          엔진 (js/imgsmall.js · 상품공방과 한 벌) 은 그대로 · 품질 값은 이 한 번 (기다림 없이) 만 바꿨다가 바로 되돌려요 = 다른 그림 굽기에 안 섞여요 */
-    const MO_Q = .55, MO_EDGE = 270, MO_ONE = 400;
+    const MO_Q = .55, MO_EDGE = 270;
     async function cvMo(c) {
         if (!window.imgBakeInfo || !window.IMGS) return cvBest(c);
         await imgBakeBest(mkCv(2, 2));                                          // WebP 프로그램이 올 때까지
@@ -2859,7 +2857,7 @@
          씰 = 시트 위 자리 그대로 + 몇 장 · 조각 = 조각들 · 그 밖 = 한 장 · ✨ 움직여요 / 🖼 멈춘 그림 · 📏 실제 크기 → [✏️ 더 고치기] [✅ 이대로 완료] */
     function donePreview(t) {
         return new Promise(done => {
-            const mm = P.kind === 'tape' || P.kind === 'tk' ? P.tkmm.slice() : paperMm(), KN = { seal: '🏷️ 씰 시트', piece: '🧩 조각 스티커', leaf: '📃 속지', paper: '📄 모조지', tk: '🧻 떡메', tape: '🎀 테이프' }, imgs = t.pv || t.imgs || [];
+            const mm = P.kind === 'tape' || P.kind === 'tk' ? P.tkmm.slice() : paperMm(), imgs = t.pv || t.imgs || [];
             const chk = 'background:#fff;background-image:linear-gradient(45deg,#f6eef2 25%,transparent 25%,transparent 75%,#f6eef2 75%),linear-gradient(45deg,#f6eef2 25%,transparent 25%,transparent 75%,#f6eef2 75%);background-size:16px 16px;background-position:0 0,8px 8px';
             let view = '', what = '';
             if (t.k === 'seal' && t.L) { const r = t.L.r; view = `<div class="pp-dpv-sheet" data-pvbg style="width:min(56vh,${Math.round(520 * r)}px,100%);aspect-ratio:${r};${chk}">${imgs.map((u, i) => { const b = t.L.b[i]; return `<img src="${u}" alt="" draggable="false" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%">`; }).join('')}</div>`; what = `스티커 <b>${imgs.length}장</b>이 붙은 시트 한 장 · 떨어져 있는 그림마다 한 장이에요 (번호 = 한 장)`; }   // 🔢 스티커마다 오른쪽 위에 번호 (도련 12-16 · 🪡 떼어 보기는 지웠어요)
@@ -2904,8 +2902,7 @@
             }) };
     }
     /* 📱 이 기기에만 (js/drive.js draftWrite · 드라이브에는 안 올려요 · 도련 12-30) : 💾 버튼 = 지금 저장하고 알려 줘요 · 그리는 동안 자동으로도 (auto = 그리던 것을 끊지 않아요) */
-    const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-    function tmpShow() { const t = $('ppTmpT'); if (t) t.textContent = '💾 임시보관' + (P.savedAt ? ' · ' + hm(P.savedAt) : ' (자동으로도 저장돼요)'); }
+    function tmpShow() { const t = $('ppTmpT'); if (t) t.textContent = '💾 임시보관' + (P.savedAt ? ' · ' + hmText(P.savedAt) : ' (자동으로도 저장돼요)'); }
     async function saveDraft(quietly, auto) {
         if (P.saving) return false;
         if (P.tour) { if (!auto) say('💡 예시 보기 중에는 저장하지 않아요 · 끝내고 저장해요'); return false; }
@@ -2918,7 +2915,7 @@
         try {
             P.dirty = false;                                                  // 저장하는 사이에 그린 것은 다음 자동 저장으로
             await draftWrite(DRAFT_K[P.kind] || P.kind, snapshot()); P.savedAt = Date.now(); tmpShow();
-            if (!quietly) say(`💾 임시보관했어요 (${hm(P.savedAt)}) · 이 기기에서 이어서 할 수 있어요 · ${P.kind === 'tk' ? '떡메' : P.kind === 'tape' ? '테이프' : P.kind === 'seal' ? '씰' : P.kind === 'piece' ? '조각' : P.kind === 'paper' ? '모조지' : '속지'}마다 하나`, 3200);
+            if (!quietly) say(`💾 임시보관했어요 (${hmText(P.savedAt)}) · 이 기기에서 이어서 할 수 있어요 · ${P.kind === 'tk' ? '떡메' : P.kind === 'tape' ? '테이프' : P.kind === 'seal' ? '씰' : P.kind === 'piece' ? '조각' : P.kind === 'paper' ? '모조지' : '속지'}마다 하나`, 3200);
             return true;
         }
         catch (e) { P.dirty = true; console.warn('💾 임시보관', e); if (!auto && window.showMsg) showMsg('⚠ 임시보관하지 못했어요.<br>' + (window.ownErrText ? ownErrText(e) : '잠시 뒤 다시 해 주세요.')); return false; }
@@ -2960,6 +2957,9 @@
         return out;
     }
     const curId = () => { const t = window.dyLook ? dyLook() : null; return t && t.id !== 'basic' ? t.id : ''; };   // 지금 펼친 다이어리 ('basic' = 없음)
+    /* 왼쪽 목록 (규격마다 묶음) · on = 지금 펼친 다이어리 · fit = '지금 종이' 표시를 붙일 것 */
+    const specListHtml = (L, on, fit) => L.map(g => `<div class="pp-sg"><div class="pp-sg-h"><b>${esc(g.n)}</b><small>${esc(g.mm)}mm</small>${fit && g.items.some(fit) ? '<em>지금 종이</em>' : ''}</div>
+                <div class="pp-sg-i">${g.items.map(i => `<button type="button" data-sp="${esc(i.id)}"><i style="background:${esc(i.bd)}"></i>${esc(i.name)}${i.id === on ? '<u>펼친 다이어리</u>' : ''}</button>`).join('')}</div></div>`).join('');
     function specNow() {                                                       // 지금 펼친 다이어리의 규격
         const t = window.dyLook ? dyLook() : null; if (!t) return null; const id = curId();
         const L = specList(), all = L.flatMap(g => g.items.map(i => [g, i])), m = all.find(([, i]) => i.id === id) || all.find(([g, i]) => g.n === t.n && g.mm === t.mm && i.b === t.b);
@@ -2968,7 +2968,7 @@
     }
     function specBtn() {
         if (P.kind === 'paper') {
-            const a = document.querySelector('#ppBarX [data-q="seal"]'), b = document.querySelector('#ppBarX [data-q="spec"]'), v = PAPER_SZ[P.sz] || PAPER_SZ.tall;
+            const a = document.querySelector('#ppBarX [data-q="seal"]'), b = document.querySelector('#ppBarX [data-q="spec"]');
             if (a) { const m = paperMm(); a.innerHTML = `<b>📐 모조지 크기</b><small>${m[0]} × ${m[1]}mm</small>`; }
             if (b) b.innerHTML = `<b>📔 다이어리에 놓아 보기</b><small>${P.spec ? '지금 다이어리 · ' + esc(P.spec.n) : '다이어리 고르기'}</small>`;
             return;
@@ -3011,8 +3011,7 @@
         const shot = specShot();
         pop = document.createElement('div'); pop.id = 'ppSpecPop'; pop.className = 'pp-pop pp-specpop';
         pop.innerHTML = `<div class="pp-pop-h"><b>📐 다이어리 규격 · 끼워 보기</b><button type="button" class="win-x" aria-label="닫기">✕</button></div>
-            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${L.map(g => `<div class="pp-sg"><div class="pp-sg-h"><b>${esc(g.n)}</b><small>${esc(g.mm)}mm</small>${g.items.some(i => ratioOk(i.r)) ? '<em>지금 종이</em>' : ''}</div>
-                <div class="pp-sg-i">${g.items.map(i => `<button type="button" data-sp="${esc(i.id)}"><i style="background:${esc(i.bd)}"></i>${esc(i.name)}${i.id === cur.id ? '<u>펼친 다이어리</u>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
+            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${specListHtml(L, cur.id, i => ratioOk(i.r))}</div>
             <div class="pp-sp-r"><p class="pp-sp-h">📃 속지 한 장 = <b>${P.two ? '펼침면 (양쪽 디자인)' : '한 페이지'}</b> 크기예요</p><div class="pp-bkw" id="ppBk"></div><p class="pp-sp-t" id="ppSpT"></p><button type="button" class="pp-sp-go" id="ppSpGo"></button></div></div>`;
         document.body.appendChild(pop); pop.querySelector('.win-x').onclick = () => pop.remove();
         const groupOf = it => L.find(g => g.items.includes(it));
@@ -3106,8 +3105,7 @@
         const shot = specShot();
         pop = document.createElement('div'); pop.id = 'ppSpecPop'; pop.className = 'pp-pop pp-specpop';
         pop.innerHTML = `<div class="pp-pop-h"><b>📔 다이어리에 붙여 보기</b><button type="button" class="win-x" aria-label="닫기">✕</button></div>
-            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${L.map(g => `<div class="pp-sg"><div class="pp-sg-h"><b>${esc(g.n)}</b><small>${esc(g.mm)}mm</small></div>
-                <div class="pp-sg-i">${g.items.map(i => `<button type="button" data-sp="${esc(i.id)}"><i style="background:${esc(i.bd)}"></i>${esc(i.name)}${i.id === cur.id ? '<u>펼친 다이어리</u>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
+            <div class="pp-sp-b"><div class="pp-sp-l" id="ppSpL">${specListHtml(L, cur.id)}</div>
             <div class="pp-sp-r"><p class="pp-sp-h">${TP ? `🎀 폭 <b>${P.tkmm[1]}mm</b> 테이프를 <b>실제 크기 비율</b>로 붙여 봤어요` : `🧻 <b>${P.tkmm[0]} × ${P.tkmm[1]}mm</b> 떡메 한 장을 <b>실제 크기 비율</b>로 붙여 봤어요`}</p><div class="pp-bkw" id="ppBk"></div><p class="pp-sp-t" id="ppSpT"></p></div></div>`;
         document.body.appendChild(pop); pop.querySelector('.win-x').onclick = () => pop.remove();
         const show = () => {
