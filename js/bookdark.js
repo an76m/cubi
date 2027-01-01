@@ -20,13 +20,9 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
   vec3 c=C[i]*at*cn;L+=c*clamp(dot(N,d),0.,1.)*1.4*(1.-.72*sh)*(1.-.5*s2);S+=c*pow(max(0.,dot(N,normalize(d+vec3(0.,0.,1.)))),38.)*(bk*(1.-pg)*.5+(1.-bk)*.05+pg*.03);}
  L+=vec3(.0042,.0046,.0125);L=mix(L,L*1.25+.004,bar);S*=1.-bar;vec3 c=md<.5?pow(min(L,1.),vec3(1./2.2)):pow(L*.5+S,vec3(1./2.2))-pow(L*.5,vec3(1./2.2));o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`;
     function init() {
-        const cv = document.createElement('canvas'), sc = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: false, antialias: false }); if (!g) return null;
-        cv.className = 'nd-cv m'; sc.className = 'nd-cv s'; const P = g.createProgram(), u = {};
-        for (const [t, s] of [[g.VERTEX_SHADER, '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}'], [g.FRAGMENT_SHADER, FS]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) console.error('🌙 다이어리 빛', g.getShaderInfoLog(o)); g.attachShader(P, o); }
-        g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-        [cv, sc].forEach(c => { c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); });
-        cv.addEventListener('webglcontextlost', () => drop());
-        return { g, cv, sc, c2: sc.getContext('2d'), u: k => k in u ? u[k] : (u[k] = g.getUniformLocation(P, k)) };
+        const X0 = glOpen(FS, { name: '다이어리 빛', lost: () => drop() }); if (!X0) return null; const sc = document.createElement('canvas');
+        X0.cv.className = 'nd-cv m'; sc.className = 'nd-cv s'; [X0.cv, sc].forEach(c => { c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); });
+        return Object.assign(X0, { sc, c2: sc.getContext('2d') });
     }
     function drop() { if (X) { X.cv.remove(); X.sc.remove(); X = null; sig = ''; } }
     const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 ? r : null; };

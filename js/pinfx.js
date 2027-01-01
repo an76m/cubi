@@ -34,15 +34,10 @@ void main(){vec2 q=(vec2(v.x,1.-v.y)*wh-${PAD}.)/${L}.,u=im(q);vec4 c=textureLod
  }
  float s=sh(q,1.,1.)*.62,s2=sh(q,.35,2.1)*.2;s=1.-(1.-s)*(1.-s2);vec2 ed=min(v,1.-v)*wh;s*=smoothstep(0.,60.,min(ed.x,ed.y));vec4 k=vec4(vec3(.2,.085,.145)*s,s);o=vec4(min(col,1.)*a,a)+k*(1.-a);}`;
     let GL = null;
-    function gl() {
-        if (GL !== null) return GL; const cv = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!g) return GL = false;
-        const P = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}'], [g.FRAGMENT_SHADER, FS]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) console.error('📌 뱃지 빛', g.getShaderInfoLog(o)); g.attachShader(P, o); }
-        g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-        cv.addEventListener('webglcontextlost', () => { GL = null; }); const u = {}; return GL = { g, cv, tx: new Map(), u: k => k in u ? u[k] : (u[k] = g.getUniformLocation(P, k)) };
-    }
+    const gl = () => { if (GL === null) { GL = glOpen(FS, { name: '뱃지', alpha: true, lost: () => { GL = null; } }) || false; if (GL) GL.tx = new Map(); } return GL; };
     function tex(X, s) {                                                          // 그림 · 볼록한 결 → 그래픽 그림 (요즘 것 여섯만)
-        let t = X.tx.get(s); if (t) return t; const g = X.g, mk = (src, pre, n) => { const a = g.createTexture(); g.bindTexture(g.TEXTURE_2D, a); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_MIN_FILTER, n ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR]].forEach(([k, v]) => g.texParameteri(g.TEXTURE_2D, k, v)); if (n) g.generateMipmap(g.TEXTURE_2D); return a; };
-        if (X.tx.size >= 6) { const [k, o] = X.tx.entries().next().value; o.forEach(a => g.deleteTexture(a)); X.tx.delete(k); } t = [mk(s.art, true, 1), mk(s.nor, false)]; X.tx.set(s, t); return t;
+        let t = X.tx.get(s); if (t) return t; const g = X.g;
+        if (X.tx.size >= 6) { const [k, o] = X.tx.entries().next().value; o.forEach(a => g.deleteTexture(a)); X.tx.delete(k); } t = [glTex(g, s.art, true, true), glTex(g, s.nor)]; X.tx.set(s, t); return t;
     }
     function draw(s, q) {                                                         // → 그린 그림판 (다음에 그리기 전에 옮겨 담아요)
         const X = gl(); if (!X) return null; const g = X.g, W = s.w + PAD * 2, H = s.h + PAD * 2, t = tex(X, s); if (X.cv.width !== W || X.cv.height !== H) { X.cv.width = W; X.cv.height = H; } g.viewport(0, 0, W, H);

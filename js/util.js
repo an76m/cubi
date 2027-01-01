@@ -199,6 +199,26 @@ async function gaugeDo(title, sub, job) { const g = gaugeWait(title, sub); try {
 function mkCanvas(w, h, up) { const c = document.createElement('canvas'), f = up ? Math.ceil : Math.round; c.width = Math.max(1, f(w)); c.height = Math.max(1, f(h)); return c; }   // 🖼 빈 그림판 (up = 올림)
 function tintCanvas(src, fill) { const c = mkCanvas(src.width, src.height), d = c.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = fill; d.fillRect(0, 0, c.width, c.height); return c; }   // 🎨 그림 모양대로 한 색
 function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }   // ▢ 둥근 네모 길
+/* ⚡ 그래픽 장치 열기 하나로 (도련 2027-01-02 · 🌙 방 불 roomdark · 펼친 다이어리 bookdark · 📌 뱃지 pinfx 가 같이) : 화면을 꽉 채우는 네모 하나에 그리는 셰이더
+   FS = 글 하나 또는 { 이름: 글 } · o = { name 오류 때 이름, alpha 비치는 그림판, vs 꼭짓점 글 (기본 = v 0~1), lost 장치가 끊겼을 때 } → { g, cv, P: { 이름: { P, u(이름) } }, u 하나일 때 } · 못 열면 null */
+function glOpen(FS, o) {
+    const cv = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: !!o.alpha, antialias: false }); if (!g) return null;
+    const one = typeof FS === 'string', X = { g, cv, P: {} }, all = one ? { main: FS } : FS, vs = o.vs || '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
+    for (const k in all) {
+        const P = g.createProgram(), u = {};
+        for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, all[k]]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) console.error('⚡', o.name, k, g.getShaderInfoLog(h)); g.attachShader(P, h); }
+        g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); X.P[k] = { P, u: n => n in u ? u[n] : (u[n] = g.getUniformLocation(P, n)) };
+    }
+    if (one) { g.useProgram(X.P.main.P); X.u = X.P.main.u; }
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    cv.addEventListener('webglcontextlost', () => o.lost(X)); return X;
+}
+function glTex(g, src, pre, mip) {                                          // 그래픽 그림 한 장 : src = 그림 · 그림판 또는 [폭, 높이, 값] · pre = 비침을 미리 곱하기 · mip = 작은 그림들도 (흐릴 때)
+    const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre);
+    if (Array.isArray(src)) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, src[0], src[1], 0, g.RGBA, g.UNSIGNED_BYTE, src[2] || null); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src);
+    for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_MIN_FILTER, mip ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
+    if (mip) g.generateMipmap(g.TEXTURE_2D); return t;
+}
 const loadImgP = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });   // 🖼 그림 불러오기 (실패 = 거절)
 const loadImgOk = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });   // 🖼 그림 불러오기 (실패 = null · 도련 12-02 공통으로 모음)
 function snapShow(w) { w.style.transition = 'none'; w.classList.remove('hide'); void w.offsetWidth; w.style.transition = ''; }   // ⚡ 움직임 없이 바로 보이기 · 숨기기 (기계 창 공통 · 12-02)

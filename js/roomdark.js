@@ -94,21 +94,12 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
  o=vec4(c+h,al);}`
     };
     function init() {
-        const cv = document.createElement('canvas'), sc = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: false, antialias: false });
-        cv.className = 'rd-cv m'; sc.className = 'rd-cv s'; [cv, sc].forEach(c => c.setAttribute('aria-hidden', 'true'));
-        if (!g) return null;
-        const X = { g, cv, sc, c2: sc.getContext('2d'), P: {}, tex: new Map(), w: 0, h: 0 };
-        for (const k in FS) {
-            const P = g.createProgram();
-            for (const [t, s] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS[k]]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) console.error('🌙 빛 계산', k, g.getShaderInfoLog(o)); g.attachShader(P, o); }
-            g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); const u = {}; X.P[k] = { P, u: n => n in u ? u[n] : (u[n] = g.getUniformLocation(P, n)) };
-        }
-        g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-        cv.addEventListener('webglcontextlost', () => { if (G === X) { drop(); need = true; } });   // 그래픽 장치가 끊기면 다음 확인 때 새로
-        return X;
+        const X = glOpen(FS, { name: '방 불', vs: VS, lost: x => { if (G === x) { drop(); need = true; } } }); if (!X) return null;   // 그래픽 장치가 끊기면 다음 확인 때 새로
+        const sc = document.createElement('canvas'); X.cv.className = 'rd-cv m'; sc.className = 'rd-cv s'; [X.cv, sc].forEach(c => c.setAttribute('aria-hidden', 'true'));
+        return Object.assign(X, { sc, c2: sc.getContext('2d'), w: 0, h: 0 });
     }
     function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G = null; SPR.clear(); act = []; LIST = []; sig = ''; }
-    const mkTex = (w, h, d) => { const g = G.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, d || null); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); return t; };
+    const mkTex = (w, h, d) => glTex(G.g, [w, h, d]);
     function fbo(w, h, k) { const g = G.g, f = g.createFramebuffer(), t = []; for (let i = 0; i < k; i++) t.push(mkTex(w, h)); g.bindFramebuffer(g.FRAMEBUFFER, f); t.forEach((x, i) => g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, x, 0)); g.drawBuffers(t.map((x, i) => g.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
     function fireTex(U) {                                                      // 🕯️ 불꽃 그림들 → 한 장 (한 칸 128) · 그림이 바뀔 때만
         if (!U.length) return null; const I = U.map(imgOf), k = U.join(); if (!I.every(Boolean)) return null; if (G.fk === k) return G.ft;
