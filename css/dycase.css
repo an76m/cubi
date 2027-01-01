@@ -74,14 +74,17 @@ html #diaryBook:has(.flap) .cv-strap.ck .cv-sock { opacity: 0 !important; } html
 .dv-vn { position: absolute; inset: -4px -5px -4px -4px; border-radius: 9px; pointer-events: none; } .dk-vol .dky-lb { z-index: 1; }
 html.dy-vn:not(.is-phone) #dyBack > .dy-cov { outline: .55cqw solid #ffffff9e; outline-offset: .15cqw; }   /* 펼치면 = 둘레에 비닐 끝만 */
 html .bk.bk-vn .bk-book.shut > .bk-slot > .bk-cover { border-radius: calc(var(--pw) * .034) !important; } .bk.bk-ns .dy-ckst { display: none !important; } html .bk.bk-vn.bk-vn .bk-cover .ck-tag { font-size: 24px; padding: 5px 16px; bottom: auto; top: 50%; translate: -50% -50%; } html .bk.bk-vn.bk-vn:not(.bk-ns) .bk-cover .ck-tag { top: 30%; }   /* 단추 끈 위로 */
-/* 🔑 키링 (js/dykey.js · 도련 12-31) : 책상 위 권 .dv-kr (커버 앞에 늘어져요) · 크게 뜬 표지 .kr-big */
-.dv-kr, .kr-big { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+/* 🔑 키링 (js/dykey.js · 도련 12-31) : 책상 위 권 .dv-kr (커버 앞에 늘어져요) · 크게 뜬 표지 · 옆 .cv-kr */
+.dv-kr { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .kr { position: absolute; overflow: visible; pointer-events: none; filter: drop-shadow(1px 1.5px 1.5px #603c5440); } .kr image { pointer-events: auto; cursor: grab; touch-action: none; }
 html.desk-edit .dv-kr image { pointer-events: none; }
 .dk-vol.p-front .dv-kr { top: calc((var(--dyv-pt, 12px) - 4px) * var(--dkz, 1)); }
 .dk-vol.p-lay .dv-kr { top: auto; bottom: calc(13px * var(--lk, 1)); width: 100%; height: calc(287px * var(--sy, 1) * var(--lk, 1)); transform: perspective(calc(900px * var(--lk, 1))) rotateX(var(--dk-tilt, 55deg)); transform-origin: 50% 100%; }
 .iv-c img.kr-ic { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; max-width: none; max-height: none; object-fit: contain; }
-.dv-kr.dkm-from { opacity: 0; } .kr-big { z-index: 6; } html:has(#diaryBook .flap) .kr-big { display: none; }
+.dv-kr.dkm-from { opacity: 0; }  .cv-kr .kr { pointer-events: none; }
+.kr-gl { position: absolute; z-index: 1; translate: -50% -50%; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #ff6f9f; background: radial-gradient(circle, #fff0 45%, #ff9dbb66 100%); box-shadow: 0 0 0 2px #ffffffcc, 0 0 16px 6px #ff8fb4b3; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.cv-kr:not(.hung) .kr-gl.top { pointer-events: auto; cursor: grab; touch-action: none; }   /* 끈 고리도 잡혀요 */
+.kr-gl.on { animation: krGl .9s ease-in-out infinite alternate; } .kr-gl.on.meet { animation: none; opacity: 1; border-color: #3fbf86; background: radial-gradient(circle, #fff0 45%, #8fe3b966 100%); box-shadow: 0 0 0 2px #ffffffcc, 0 0 18px 8px #6fd8a5b3; } @keyframes krGl { from { opacity: .3; scale: .9; } to { opacity: 1; scale: 1.08; } }
 /* 🎗️ 밴드 · 📌 뱃지 · 🧵 와펜 (js/dyacc.js · 도련 12-31) : 표지 위 % 자리 · 책상 위 권 .dv-cv 안 · 크게 뜬 표지 .cv-acc (단추 끈 .cv-strap 과 같은 자리) · 만질 때 = 캔버스 .bd-cv */
 .cv-acc { position: absolute; top: 48px; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none; }
 html.is-phone .cv-acc { top: 42px; bottom: -6px; width: calc(100% + 6px); }

@@ -327,9 +327,10 @@
             ['🧺 책 바구니 = 확대', c => c.desk && !c.edit && dkIsBox(c.el) && !c.hold.includes('pc'), c => setTimeout(() => dkBoxZoom(c.u), 0)],
             ['✏️ 펜꽂이 = 확대', c => c.o && !c.S && c.desk && c.hold.includes('pc') && window.dkwCupOpen, c => setTimeout(() => dkwCupOpen(c.u), 0)],
             ['🎀 마테 정리함 = 확대', c => c.o && c.desk && !c.edit && dkDef(c.el).hold === 'tape' && window.dktZoom, c => setTimeout(() => dktZoom(c.u), 0)],
-            ['🗄 서랍 = 열고 닫기 (든 창 · 빈 서랍 = 기능 연결 창)', c => c.si >= 0, c => dkDrawerPull(c.el, c.S[c.si], dkZoneRun(c) || (!c.edit && c.desk && c.hold.length ? () => dkEmptyOpen(c.u, c.si) : null))],
+            ['🗄 서랍 = 열고 닫기 (든 창 · 빈 서랍 = 기능 연결 창)', c => c.si >= 0, c => dkDrawerPull(c.el, c.S[c.si], dkZoneRun(c) || dkEmptyRun(c))],
             ['👆 그린 칸 = 그 칸 창', c => !!c.z, c => dkZoneRun(c)()]
         ];
+        const dkEmptyRun = c => !c.edit && c.desk && c.hold.length && !DK.bare ? () => dkEmptyOpen(c.u, c.si) : null;   // 빈 칸 = 넣을 것 고르는 창 · 넣을 것이 없는 책상(DK.bare) = 열고 닫기만
         const dkZoneRun = c => c.z && (c.z.k === 'gd' && c.desk && window.dkwTrayOpen ? () => dkwTrayOpen(null, c.u + ':' + c.z.s) : dkBk(c.z.k) && c.desk && window.dbkOpen ? () => dbkOpen(c.u, c.z.s) : c.z.k === 'app' ? () => appOpen(c.u, c.z.s) : window.ACC_KINDS && ACC_KINDS[c.z.k] ? () => accOpen(c.z.k, c.u, c.z.s) : () => deskRun(c.z.k));   // 📔 📒 책 서랍 = 그 칸에 넣은 책만 (js/deskbook.js)   // 🗄️ 문구함 서랍 = 그 서랍에 넣은 문구만
         function dkHomeTap(el, cx, cy) {
             const u = el.dataset.u, o = DK.items.find(x => x.u === u), S = o && dkSlots(o.id), p = dkzPct(el, cx, cy);
@@ -342,7 +343,7 @@
            원래 자리 = 서랍 속 (상품 '서랍속' 그림 · 없으면 그림자) · 다 열리면 넣어 둔 창을 열고 · 조금 뒤 닫혀요 · 손잡이 · 태슬도 앞판과 같이 */
         /* 🗄 서랍 열고 닫기 2 (도련 11-05 · 고개를 숙여 서랍을 여닫는 눈길) : 톡 = 열려요 · 다시 톡 = 닫혀요
            열면 → 그 서랍에 든 창이 화면 위에서 아래로 내려와 화면 맨 위에 붙어요 (서랍은 열린 채) · 닫으면 → 창이 위로 올라가며 사라지고 서랍도 같이 닫혀요
-           창을 다른 데서 닫으면(✕ · 메뉴) 서랍도 닫혀요 · 든 게 없는 서랍(창 없음) = 예전처럼 쏙 열렸다 닫혀요 */
+           창을 다른 데서 닫으면(✕ · 메뉴) 서랍도 닫혀요 · 든 게 없는 서랍(창 없음) = 열린 채로 있다가 다시 톡 하면 닫혀요 */
         const DKD = { cur: null };
         const dkdBoxes = () => {                                                // 지금 떠 있는 창 [창 상자, 바깥(모달 · 방)]
             const L = [];
@@ -389,15 +390,15 @@
         }
         function dkDrawerPull(el, r, run, D0) {                                 // 톡 = 열기 · 다시 톡 = 닫기 · D0 = 끌어서 이미 연 서랍 (✋ dkdDrag)
             const key = el.dataset.u + '|' + r.join(',');
-            if (!D0 && DKD.cur && DKD.cur.key === key) { dkDrawerShut(true); return; }   // 다시 톡 = 닫기
+            const si = ((dkCat((dkItem(el.dataset.u) || {}).id) || {}).slots || []).findIndex(q => q.join(',') === r.join(','));
+            if (!D0 && DKD.cur && (DKD.cur.key === key || (!run && DKD.cur.el === el && DKD.cur.ss.includes(si)))) { dkDrawerShut(true); return; }   // 다시 톡 = 닫기 (🚪 문 하나로 가린 칸들은 같은 문)
             if (DKD.cur && DKD.cur !== D0) { const w = DKD.cur.win; dkDrawerShut(false); if (w) dkdHide(w[1]); }   // 다른 서랍 = 열린 서랍(앞판은 닫히고 · 창은 바로 치워요) → 이 서랍 창이 위에서 내려와요
             dkdUnhide();
             if (!D0 && (calmMotion() || el.querySelector(':scope > .dkd-front:not(.bye)'))) { if (run) run(); return; }   // .bye = 닫히는 중인 앞판 (다른 서랍으로 바로 넘어가요)
             const D = D0 || dkdMake(el, r); if (!D) { if (run) run(); return; }
             if (!D0 && window.sndDrawer) sndDrawer(true);
             if (D0) dkdSet(D, 1, true); else requestAnimationFrame(() => requestAnimationFrame(() => dkdSet(D, 1, true)));
-            if (!run) { setTimeout(() => dkdFront(D), 760); return; }            // 든 게 없는 서랍 = 쏙 열렸다 닫혀요
-            DKD.cur = D;
+            DKD.cur = D; if (!run) return;                                       // 든 게 없는 서랍 = 열린 채로 · 다시 톡 = 닫혀요
             dkdBoxes().forEach(([b, h]) => { if (h.id === 'basketKindModal' || h.id === 'dkwTray') dkdHide(h); });   // 서랍 밖에서 떠 있던 서랍 창(가운데)은 먼저 치워요 → 이 서랍에서 다시 내려와요 (도련 11-05)
             const now = dkdBoxes(), before = new Set(now.map(x => x[0])), t0 = performance.now();
             setTimeout(() => {
@@ -431,7 +432,7 @@
                 },
                 up(x, y) {
                     if (!on) return false;
-                    const f = fOf(x, y), run = dkZoneRun(c) || (c.desk && c.hold.length ? () => dkEmptyOpen(u, c.si) : null);
+                    const f = fOf(x, y), run = dkZoneRun(c) || dkEmptyRun(c);
                     if (mine) { if (f < .6) dkDrawerShut(true); else dkdSet(D, 1, true); return true; }   // 열린 서랍 = 반대로 끌었으면 닫혀요
                     if (f >= .4) dkDrawerPull(el, r, run, D); else { dkdSet(D, 0, true); dkdFront(D); }
                     return true;

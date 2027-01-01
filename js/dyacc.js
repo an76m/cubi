@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyacc.js
    🎀 악세사리 쓰기 (도련 12-31) : 🎗️ 밴드 = 노트 · 단추끈 없는 바인더에 두르기 · 📌 뱃지 · 🧵 와펜 = 천 · 가죽 바인더에 달기 · 🗄️ 서랍 = 종류마다 따로 (밴드 · 키링 · 뱃지 · 와펜) · 🔑 키링 흔들림 = js/dykey.js
-   쓰는 부품 : deskdrawer · deskitem · deskvol · dykey · deskgd · pinfx · desk
+   쓰는 부품 : deskdrawer · deskitem · dykey · deskvol · deskgd · pinfx · desk
    - 🎗️ 밴드 = 다이어리모드에서만 채우고 풀어요 (고무줄 물리 = js/dyband.js) : 책상에 꺼내 둔 밴드 (그 노트에 가장 가까운 하나) 가 노트 옆에 같이 나와요 → 잡으면 책 네 면이 빛나요 → 닿은 면에 놓으면 걸림 → 남은 쪽을 맞은편까지 끌어다 놓으면 채움 (위 · 아래 = 세로 · 왼쪽 · 오른쪽 = 가로) → ✕ = 채운 채 책상에 · 노트와 같이 다녀요
      채운 노트 = 밴드를 풀어야 펼쳐져요 · 풀기 = 끝을 밴드 옆으로 책 밖까지 당기면 걸려 있는 쪽이 모서리를 따라 끌려오다 노트 끝에서 탁 (안에서는 절대 안 풀려요) · 가만히 있으면 그림 한 장 (.bd-w) · 만질 때만 캔버스
    - 📌 🧵 🔑 = 책상에 꺼내 둔 것 중 가장 가까운 하나가 크게 뜬 표지 옆에 같이 나와요 (밴드처럼 · 도련 2027-01-02) → 끌어다 표지에 놓으면 달려요
@@ -87,7 +87,7 @@
     const S = { B: null, u: '', id: '', o: null, cv: null, used: false, last: '', ptr: null, wait: 0 };
     const cover = () => q('coverPage'), shutNow = () => !isCoverOpen || !!(window.dkCvUp && dkCvUp());
     function accCover() {                                                          // 표지를 그릴 때마다 (js/dycase.js ckVnPaint)
-        const bk = q('diaryBook'), id = cur(); if (!bk) return; let box = q('cvAcc'); const P = pinFit(id) ? pinsOf(id) : [], b = bandFit(id) ? bandOf(id) : null, held = b && S.B && S.u === b.u, sd = sideOf(id);
+        const bk = q('diaryBook'), id = cur(); if (!bk) return; let box = q('cvAcc'); const P = pinFit(id) ? pinsOf(id) : [], b = bandFit(id) ? bandOf(id) : null, held = b && S.B && S.u === b.u, sd = sidePin(id);
         if (!P.length && !sd && (!b || held)) { if (box) box.remove(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'cvAcc'; box.className = 'cv-acc'; } if (box.parentNode !== bk) bk.appendChild(box); box.textContent = ''; box.dataset.side = sd ? sd.u : '';
         P.forEach(o => { const p = pinArt(o, id); if (p) { box.appendChild(p); p.addEventListener('pointerdown', ev => pinMove(ev, p, o, id)); } });
@@ -97,33 +97,35 @@
     }
     window.accCover = accCover;
     /* 📌 🧵 🔑 표지 옆에 같이 나올 하나 = 책상에 꺼내 둔 것 중 이 다이어리에 달 수 있고 가장 가까운 것 */
-    const sideOf = id => { if (!id || !upNow() || !shutNow()) return null; return nearest(DK.items.filter(o => { const k = kindOf(o.id); return o.at === 'desk' && !o.kr && (isPin(k) ? pinFit(id) && dkCat(o.id).pin : k === 'keyring' && krFit(id) && !krOf(id)); }), id); };
+    const sideOf = id => {
+        if (!id || !upNow() || !shutNow()) return null; const w = q('cvKr'), h = w && w.dataset.b === id && itemOf(w.dataset.u); if (h && h.at === 'desk' && !h.kr && krFit(id) && !krOf(id)) return h;   // 지금 옆에 있는 키링 = 그대로
+        return nearest(DK.items.filter(o => { const k = kindOf(o.id); return o.at === 'desk' && !o.kr && (isPin(k) ? pinFit(id) && dkCat(o.id).pin : k === 'keyring' && krFit(id) && !krOf(id)); }), id);
+    };
+    window.accSide = sideOf; const sidePin = id => { const o = sideOf(id); return o && isPin(kindOf(o.id)) ? o : null; };   // 🔑 키링은 js/dykey.js krBig 이 그려요
     function sideArt(o, id, box) {
-        const c = dkCat(o.id), [mw, mh] = mmOf(id), R = box.getBoundingClientRect(); let p = isPin(kindOf(o.id)) ? pinArt(o, id) : null;
-        if (!p) { p = document.createElement('i'); p.className = 'pn-w'; p.dataset.u = o.u; p.title = `${ACC[c.kind][1]} ${dkName(o)}`; p.innerHTML = `<img src="${htmlEsc(c.src)}" alt="" draggable="false">`; p.style.width = (c.w / (mw * dkvF()) * 100).toFixed(2) + '%'; p.style.height = (c.h / (mh * dkvF()) * 100).toFixed(2) + '%'; }
+        const R = box.getBoundingClientRect(), p = pinArt(o, id); if (!p) return null;
         const w = parseFloat(p.style.width) / 100, h = parseFloat(p.style.height) / 100, off = w / 2 + .09, need = (w + .12) * R.width, r = innerWidth - R.right > need, l = R.left > need, band = bandFit(id) && near(id);   // 밴드가 오른쪽에 나오면 = 왼쪽
         const y = 1 - h / 2 - .02;   // 아래쪽 (가운데 높이는 핀셋 자리)
         pinAt(p, r && !(band && l) ? 1 + off : l ? -off : .5, y);   // 📱 옆이 좁으면 = 표지 아래쪽
         return p;
     }
-    const sideSync = () => { const sd = sideOf(cur()), b = q('cvAcc'); if ((sd ? sd.u : '') !== ((b && b.dataset.side) || '')) accCover(); };
+    const sideSync = () => { krBig(); const sd = sidePin(cur()), b = q('cvAcc'); if ((sd ? sd.u : '') !== ((b && b.dataset.side) || '')) accCover(); };
     const follow = (ev, mv, up) => {
         const m = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); mv(e); }, u = e => { if (e.pointerId !== ev.pointerId) return; e.stopPropagation(); removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true); removeEventListener('pointercancel', u, true); up(e); };
         addEventListener('pointermove', m, true); addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true);
     };
     function pinMove(ev, p, o, id) {                                               // 📌 단 것 = 자리 옮기기 · 밖 = 떼기 · 옆에 있는 것 = 표지에 놓으면 달기
-        if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); const k = kindOf(o.id), pn = isPin(k), worn = o.kr === id, R = p.parentNode.getBoundingClientRect(), r = p.getBoundingClientRect(), dx = ev.clientX - r.left - r.width / 2, dy = ev.clientY - r.top - r.height / 2; let x = 0, y = 0;
+        if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation(); const worn = o.kr === id, R = p.parentNode.getBoundingClientRect(), r = p.getBoundingClientRect(), dx = ev.clientX - r.left - r.width / 2, dy = ev.clientY - r.top - r.height / 2; let x = 0, y = 0;
         const mv = e => { x = (e.clientX - dx - R.left) / R.width; y = (e.clientY - dy - R.top) / R.height; pinAt(p, x, y); };
-        const go = e0 => { p.classList.add('grab'); if (pn) pinCarry(p); mv(e0); follow(ev, mv, e => {
+        const go = e0 => { p.classList.add('grab'); pinCarry(p); mv(e0); follow(ev, mv, e => {
             p.classList.remove('grab'); const out = x < -.02 || x > 1.02 || y < -.02 || y > 1.02;
             if (e.type === 'pointercancel' || (out && !worn)) { accCover(); return; }   // 제자리로
-            if (out) { beside(o, id); say(`${ACC[k][1]} 떼어서 옆에 내려놨어요`, e.clientX, e.clientY); }
+            if (out) { beside(o, id); say(`${ACC[kindOf(o.id)][1]} 떼어서 옆에 내려놨어요`, e.clientX, e.clientY); }
             else {
                 if (!worn) { delete o.lz; o.at = 'desk'; o.kr = id; DK.items = DK.items.filter(i => i !== o).concat(o); }   // 나중에 단 것이 위
-                if (pn) { o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3); }
+                o.kx = +clampN(x, .06, .94).toFixed(3); o.ky = +clampN(y, .05, .95).toFixed(3);
             }
-            dkSave(); saw(); accCover(); if (out) return;
-            if (pn) document.querySelectorAll(`#cvAcc .pn-w[data-u="${o.u}"]`).forEach(pinOnFx); else krBig();
+            dkSave(); saw(); accCover(); if (!out) document.querySelectorAll(`#cvAcc .pn-w[data-u="${o.u}"]`).forEach(pinOnFx);
         }); };
         if (worn) pinTug(ev, p, { pop: go }); else go(ev);                         // 핀에 붙들린 것만 버텨요
     }
