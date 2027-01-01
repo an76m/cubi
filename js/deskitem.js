@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskitem.js
    🧁 책상 소품 정보 : 상품을 소품으로 · 그림 굽기 · 다이어리 밑 깔개
-   쓰는 부품 : deskown · deskdrawer · deskdef · prod · pref */
+   쓰는 부품 : deskown · deskdef · deskdrawer · pref · prod */
 
 /* 🪑 책상 꾸미기 (도련 10-26 · 💻 PC · 아이패드만 = html.desk-on · 📱 폰은 없어요)
    - 책상 그림(img/desk-wide.webp · 1920×1080 · 도련 11-14 새 기준 · 옆벽 없이 가로선만)과 소품을 한 무대(#deskStage)에 · 무대는 책상 그림 크기 그대로 화면을 꽉 채우게(cover · 아래 맞춤) 늘었다 줄었다
@@ -21,7 +21,7 @@
    - 📦 내 소품 (도련 10-27) : 처음엔 기본 세트 선물(DESK_ITEMS 중 nost 가 아닌 것 · 책상 위) · 🏪 기본상품점 '책상 소품'에서 더 받으면 📦 소품 보관함으로 (같은 것도 여러 개 · 받기 전에 물어봐요)
        보관함 ↔ 책상 · 🗑 버리기 = 🛠 책상 꾸미기에서 (▤ 하단 메뉴 화면이면 📦 소품 보관함 창) · 버린 것은 기본상품점에서 다시 받아요
    - 저장 (도련 10-27)
-       소품 / 🔐 목록1.json … 'diary_desk_own' [{u: 하나하나 id, id: 소품, c: 받은 것 파일 id, g · p · cs · tag}] (가진 것 전부 · 💤 dkOwnReady · 03_저장지도 1-1) · 📍 배치.json 'diary_desk_pos' {u: {x, y, lz, fl, lp, lb, on}} (책상 위에 놓인 것만) · ⚙ 책상설정.json 'diary_desk_fn' {기능: u} (js/drvkey.js DESK_FILE_KEYS · 게스트는 이 기기 · 도련 11-06)
+       소품 / 🔐 목록1.json … 'diary_desk_own' [{u: 하나하나 id, id: 소품, c: 받은 것 파일 id, g · p · cs · tag}] (가진 것 전부 · 💤 dkOwnReady) · 📍 배치.json 'diary_desk_pos' {u: {x, y, lz, fl, lp, lb, on}} (책상 위에 놓인 것만) · ⚙ 책상설정.json 'diary_desk_fn' {기능: u} (js/drvkey.js DESK_FILE_KEYS · 게스트는 이 기기 · 도련 11-06)
        소품 / 종류_상품번호-시각무작위.json = 가진 소품 하나에 파일 하나 (종류가 섞여요 · 종류 = 파일 안 상품 id · 종류 이름 = js/deskdef.js · js/coll.js · 뒤에서 차례로 올려요)
          기본상품점 · 나중에 유료 · 이벤트 · 공유 = 받은- · 내가 만든 것 = 내- · 버리면 그 파일도 지워요
        🎁 처음 선물 (도련 11-07 · 선물 폴더 · _선물.json 없음) : 처음 한 번 받는 책상 소품 + 문구 (+ 🧱 벽지 · 🪵 책상판 · 🌈 배경지 · 📔 처음 다이어리) = 그 목록에 한 줄 (from 선물 · g: 1) · 받은 것 파일은 없어요

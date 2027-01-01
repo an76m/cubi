@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101143539">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101144339">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101143539', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101144339', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -32,7 +32,7 @@
 
     <script src="js/features.js?v=8748b98c22"></script>   <!-- 🔓 기능 공개 스위치 (다른 것보다 먼저) -->
     <script src="js/dash.js?v=436abbfa0f"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
-    <script src="js/util.js?v=d9152341d2"></script>
+    <script src="js/util.js?v=bca0246604"></script>
     <script src="js/fxlive.js?v=a67c94e105"></script>   <!-- 🪞 움직이는 필터 스티커 (그림 1장 + 속성 · 그림을 불러오는 길목이라 util 바로 다음) -->
     <script src="js/imgsmall.js?v=b09b38f615"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
     <script src="js/tempsave.js?v=f659f2b5ab"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
@@ -777,7 +777,7 @@
     <script src="js/space.js?v=c8ca72414f"></script>   <!-- 🏠 공간 : 문구는 하나 · 저장은 공간이 정해요 (진짜 다이어리 = 저장 · 연습장 = 저장 안 함) -->
     <script src="js/gdtry.js?v=901d302fe0"></script>   <!-- 🏪 문구 사용해보기 = 가상 연습장 (저장 없음 · 닫으면 사라져요) -->
     <script src="js/drcache.js?v=cce8827526"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
-    <script src="js/drvname.js?v=16ca868f69"></script>   <!-- ☁ 드라이브 이름 · 폴더 -->
+    <script src="js/drvname.js?v=3e98fc8167"></script>   <!-- ☁ 드라이브 이름 · 폴더 -->
     <script src="js/diag.js?v=ca608a636a"></script>   <!-- 🩺 오류 기록 -->
     <script src="js/drive.js?v=5022be196f"></script>   <!-- ☁ 드라이브 저장소 -->
     <script src="js/pend.js?v=a65d1a3039"></script>   <!-- 🛟 못 올린 것 이 기기 보관 -->
@@ -798,7 +798,7 @@
     <script src="js/drvsync.js?v=75f6f91dc5"></script>   <!-- 🔔 다른 기기에서 바뀐 것 -->
     <script src="js/onedev.js?v=8e6a5b343f"></script>   <!-- 🔌 한 번에 한 기기 -->
     <script src="js/keeptry.js?v=5c15b5a3e9"></script>   <!-- 🔁 목록 받기 -->
-    <script src="js/deskitem.js?v=de361cfb33"></script>   <!-- 🧁 책상 소품 정보 -->
+    <script src="js/deskitem.js?v=12f57de288"></script>   <!-- 🧁 책상 소품 정보 -->
     <script src="js/deskown.js?v=4d7070b493"></script>   <!-- 📦 내 소품 목록 -->
     <script src="js/deskgift.js?v=bd6fe3a4fc"></script>   <!-- 🎁 처음 선물 -->
     <script src="js/deskfn.js?v=520e9bd347"></script>   <!-- 🔗 소품에 기능 연결 -->
@@ -829,10 +829,10 @@
     <script src="js/app.js?v=8aac14063f"></script>
     <script src="js/covflip.js?v=85eb03ffaf"></script>   <!-- 📓 노트 표지 넘기기 (하드 · 소프트) -->
     <script src="js/textpanel.js?v=b149a81c88"></script>   <!-- 🔤 글씨 · 사진 꾸미기 창 -->
-    <script src="js/page.js?v=3d99af6eb9"></script>   <!-- 📖 펼침면 보여 주기 -->
+    <script src="js/page.js?v=24269946ab"></script>   <!-- 📖 펼침면 보여 주기 -->
     <script src="js/pageturn.js?v=64dc052a8d"></script>   <!-- 👆 넘기는 손길 -->
     <script src="js/dyturn.js?v=bb3aacff33"></script>   <!-- 🔄 다이어리 돌리기 -->
-    <script src="js/pagesize.js?v=5b3f77ca08"></script>   <!-- 📏 페이지 크기 · 자리 -->
+    <script src="js/pagesize.js?v=fef90150db"></script>   <!-- 📏 페이지 크기 · 자리 -->
     <script src="js/elements.js?v=033eaf53fe"></script>   <!-- 🖼 페이지에 붙이기 -->
     <script src="js/basickit.js?v=1515b110d6"></script>   <!-- 📚 기본스티커 목록 · 그림 주소 -->
     <script src="js/elmove.js?v=c423221ee8"></script>   <!-- 👆 붙인 것 고르기 · 옮기기 · 완료한 페이지 고정 -->
@@ -856,7 +856,7 @@
     <script src="js/bdfree.js?v=3dcf772d15"></script>   <!-- 📄 링을 연 뒤의 종이 두 장 -->
     <script src="js/gdhand.js?v=c2404cb514"></script>   <!-- ✋ 문구를 손에 들기 -->
     <script src="js/scissors.js?v=f60f255130"></script>   <!-- ✂️ 가위 -->
-    <script src="js/gdown.js?v=b1f4c1291d"></script>   <!-- ✏️ 가진 문구 -->
+    <script src="js/gdown.js?v=1d8328da14"></script>   <!-- ✏️ 가진 문구 -->
     <script src="js/gdcab.js?v=394a2449ef"></script>   <!-- 🗄️ 문구함 창 -->
     <script src="js/punch.js?v=61beea3f5d"></script>   <!-- 🕳️ 펀칭기 -->
     <script src="js/gdtape.js?v=d90a5faef5"></script>   <!-- 🩹 양면테이프 -->
@@ -871,8 +871,8 @@
     <script src="js/dycolor.js?v=04a3c999ab"></script>   <!-- 🎨 펼친 권의 색 -->
     <script src="js/dyshop.js?v=1cfeb5f97b"></script>   <!-- 🏪 상품점 다이어리 코너 -->
     <script src="js/dyfirst.js?v=be6d5c1498"></script>   <!-- 🎁 처음 온 다꾸러의 다이어리 -->
-    <script src="js/bgown.js?v=e1aced0cf9"></script>
-    <script src="js/deskskin.js?v=dc9d4bc032"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
+    <script src="js/bgown.js?v=fa1a4ecfdb"></script>
+    <script src="js/deskskin.js?v=4ab38dcc18"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
     <script src="js/dkguide.js?v=82aa5c0354"></script>   <!-- 🩷 처음 쓰는 사람용 다꾸하는 법 메모 -->
     <script src="js/dymaker.js?v=440db327d3"></script>
     <script src="js/dycase.js?v=e64fe5ce38"></script>   <!-- 🧥 다이어리커버 -->
@@ -974,7 +974,7 @@
     <script src="js/piggy.js?v=946e03ff05"></script>
     <script src="js/wall.js?v=eaf6b53cb0"></script>
     <script src="js/arrival.js?v=a5a91b7eb6"></script>
-    <script src="js/own.js?v=f3934f7c9e"></script>   <!-- 🎒 내 종이 공통 -->
+    <script src="js/own.js?v=9e8db3300b"></script>   <!-- 🎒 내 종이 공통 -->
     <script src="js/owndesign.js?v=e97d353236"></script>   <!-- 📐 내 도안 -->
     <script src="js/ownlock.js?v=cf84b9fcb4"></script>   <!-- 🔐 잠그기 · 풀기 -->
     <script src="js/ownlist.js?v=6401df3274"></script>   <!-- 📋 내 종이 목록 -->

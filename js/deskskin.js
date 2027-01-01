@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskskin.js
    🧱 벽지 · 🪵 책상 = 책상 화면의 상품 (도련 10-28 · 배경지와는 다른 것)
-   쓰는 부품 : bin · deskown · coll · prod · pref · deskitem · drive
+   쓰는 부품 : bin · coll · deskown · deskitem · drive · pref · prod
    - 🏪 기본상품점 → 🪑 책상 소품 → 🧱 벽지 · 🪵 책상 칸에서 받아요 (같은 것도 또 · 받아야 내 것)
    - 🛠 책상 꾸미기 → 📦 소품함 → 🧱 벽지 · 🪵 책상 칸에서 톡 = 바로 바뀌어 보여요 · 하단 ✔ 완료 때 저장 · ✕ 취소 = 처음대로 (🗑 버리기도)
        꾸미기 밖(▤ 하단 메뉴 소품함)에서 바꾸면 바로 저장
@@ -8,7 +8,7 @@
        방 그림(img/desk-wide.webp)은 그대로 두고 위에 그림(SVG)을 얹어요 · 선 없이 빛과 그늘로 (도련 12-28)
    - 처음 온 다꾸러 = 기본 벽지 · 기본 책상 하나씩 (한 번만 · 지금 그림 그대로)
    - 저장 : 설정 / 🔐 책상설정.json 'diary_desk_skin' { own: [{ u, id, c }], wall: u, top: u } (게스트는 이 기기 malang_desk_skin)
-       🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 소품 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 도련 11-07 소품 폴더 하나 · SKIN_DIRS 는 이름 표) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음 · 03_저장지도 0)
+       🗂 하나에 파일 하나 (도련 11-05) : 말랑달콤 / 소품 / 종류_상품번호-시각무작위.json 🔐 (js/coll.js ofAdd · 도련 11-07 소품 폴더 하나 · SKIN_DIRS 는 이름 표) · 🎁 처음 선물(g: 1)은 목록 한 줄만 (파일 없음)
        배치.json 이 없어지면 = 종류 폴더 파일로 되살려요 (쓰던 것 = _백업.json) · 🚛 버리면 바로 영구 삭제 (js/bin.js · BIN_KINDS.ds · 도련 11-11)
    ※ js/desk.js · js/bin.js 다음에 읽어요 (deskBoxRender · deskEditOpen · deskEditEnd · deskBuild 가 여기 함수를 불러요 · js/basket.js 샵) */
 

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/util.js
    🧰 공용 도구 (도련 10-30 : 같은 걸 파일마다 또 만들지 않기 · 새 기능도 여기 것을 써요)
-   쓰는 부품 : sound · dash · app · dystrap · uimode · settings · deskmenu
+   쓰는 부품 : sound · app · dash · deskmenu · drive · dystrap · settings
    - htmlEsc(글) : 화면에 넣는 글을 안전하게 (& < > " ')
    - strFp(글) : 글의 짧은 지문 (같은 글 = 같은 지문 · 임시보관이 드라이브 그때 모습과 같은지 볼 때 · 도련 11-22)
    - josa(낱말, 받침 있을 때, 없을 때) : 낱말 + 조사 (예 josa('바구니', '으로', '로') = '바구니로') · josaOf = 조사만
@@ -20,7 +20,7 @@ function idStamp(pre) {
     let ms = Math.floor(Date.now() / 1000) * 1000; if (ms <= ID_LAST) ms = ID_LAST + 1000; ID_LAST = ms;
     return `${pre}-${new Date(ms + 9 * 3600e3).toISOString().replace(/\D/g, '').slice(0, 14)}`;
 }
-/* 🏷 파일명 규칙 하나 (도련 2027-01-01 '파일명은 이거다! 하는 하나의 방법' · 03 저장지도 맨 위) : 정보_정보-년월일시분초(1/1000)무작위12글자.json
+/* 🏷 파일명 규칙 하나 (도련 2027-01-01 '파일명은 이거다! 하는 하나의 방법') : 정보_정보-년월일시분초(1/1000)무작위12글자.json
    - 종류가 맨 앞 (순서가 있으면 번호 · 펼침면3 · 목록2) · 정보끼리 _ · 정보 끝 - (이름에 한 번만) · 정보 = 바뀌지 않는 것만 (제목 · 사용자가 쓴 글자는 목록 파일에) · 시각 = 한국 시간 (같은 창에서는 늘 1씩 커져요)
    - 처음 생길 때 한 번 짓고 고칠 때는 그대로 덮어써요 · 새 파일은 늘 fnNew 로
    fnInfo(정보 …) 앞부분 · fnTail() 시각 + 무작위 (29글자) · fnNew(정보 …) 이름 (.json 없이) · fnParse(이름) → { info, ps: [정보 …], tail } */

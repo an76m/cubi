@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pagesize.js
    📏 페이지 크기 · 자리 : 옮기기 · mm 로 바꾸기 · 창 크기에 맞추기 · 작은 미리보기
-   쓰는 부품 : app · dyturn · dytypes · page · dyview · book · textpanel */
+   쓰는 부품 : app · dyturn · dytypes · dyview · page · book · deskfly */
 
         /* ✋ 페이지 옮기기 : 다이어리를 연 뒤 위쪽 날짜바(#pageHeader)를 누른 채 끌면 배경 안에서 마음대로 옮겨져요 (겉표지는 가운데 고정 · 페이지 여백을 끌면 안 옮겨져요)
            - 살짝 누르기(탭)는 그대로 날짜바 버튼 (BOOK_MOVE 8px 넘게 끌어야 옮겨져요 · js/book.js bookMover) · 양쪽 끝은 그대로 페이지 넘기기
@@ -75,7 +75,7 @@
             return { posX: cx - d.boxW / 2, posY: cy - d.boxH / 2, scale: s };
         }
         /* 🖼 하루 장 미리보기 (도련 11-18 : 같은 날 파일이 둘일 때 두 장을 보여 주고 고르게 · 알아볼 수 있을 만큼 작게)
-           day = 하루 장 json ({ v: 4, i, sj, mo, we }) · w = 펼친 두 쪽 그림 폭 px · 드라이브 요청 없음 (이미 받은 글로 그려요)
+           day = 하루 장 json ({ v: 4, i, sj }) · w = 펼친 두 쪽 그림 폭 px · 드라이브 요청 없음 (이미 받은 글로 그려요)
            그리기 = 붙인 것 자리 (쪽 · mm) · 크기 (W) · 돌기 · 겹침 순서 · 그림 · 글 · 속지 (정확한 다이어리 모습이 아니라 알아보기용) */
         function dayPreviewHtml(day, w, paper) {                                // paper = { l, r, bg } 내지 (js/prod.js leafCss 값 · bg 속지색 · 없으면 빈 종이)
             const mm = (window.dyMmOf && dyMmOf()) || [105, 148], W = w || 300, k = W / (mm[0] * 2), H = Math.round(mm[1] * k);

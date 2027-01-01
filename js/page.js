@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/page.js
    📖 펼침면 보여 주기 : 원하는 쪽으로 가기 · 쪽 그리기 · 종이가 말리는 모습
-   쓰는 부품 : dypage · app · dyview · book · pagesave · dyturn · pageturn */
+   쓰는 부품 : app · dypage · dyview · book · dyturn · pagesave · pageturn */
 
         function formatDate(date) {
             if (isSpot(date)) return window.dkLabel ? dkLabel(date) : '';      // 쪽 = 몇 번째 펼침면 (js/dypage.js) · 아래 = 진짜 날짜
@@ -29,6 +29,10 @@
             try { const ref = 'sv:' + decodeURIComponent(src.slice(SLIM_PFX.length)); if (slimDec(ref) === src) return ref; } catch (e) {}
             return src;
         }
+        /* 📄 펼침면 파일 { v: 4, i: [붙인 것 …], sj } (파일 하나 = 펼친 두 쪽)
+           i 한 줄 : t 종류 (i 그림 · t 글 · s 스티커 · d 인형) · c 내용 · p 쪽 (l 왼쪽 · r 오른쪽) · x y W 자리 · 너비 (쪽 기준 mm) · w h 그때 px · r 기울기 · z 겹친 순서
+                     f 글꼴 · k 글자 색 · fs 글자 크기 · pp 글 종이 · fr 사진 틀 · cp 사진 글 · bgp 배경 모조지 · ph 펀칭 구멍 · ow 어느 종이 몇째 칸 · cm 움직이는 캐릭터 · tk 떡메 (tb 그림)
+           sj 붙인 속지 { l: { i 그림, h 반쪽 ('' 통째 · l · r) }, r: { i, h } 또는 { s: 1, h } = 왼쪽과 같은 그림 } */
         function normalizeItem(d) {
             const f = fontList.find(x => x.id === d.f);
             return { type: ({ i: 'image', t: 'text', s: 'sticker', d: 'doll' })[d.t] || 'sticker', content: d.t === 'i' ? slimDec(d.c) : d.c,

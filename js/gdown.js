@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/gdown.js
    ✏️ 가진 문구 : 문구 종류 표(GD_CAB) · 가진 목록 · 주로 쓰는 것 · 샵에서 받기 · 버리기
-   쓰는 부품 : gdhand · stkcut · ruler · pencase · coll · drvname · prod
+   쓰는 부품 : gdhand · stkcut · ruler · pencase · bin · coll · drvname
    새 문구 종류 = GD_CAB 에 한 줄 · 목록 = 문구 / 목록.json 'diary_gd_own' */
 
         /* 🗄️ 문구 종류 = 이 표 한 곳 (새 종류 = 한 줄 · 순서 = 서랍 순서) : [종류, 이름, 🪑 책상 모드 (js/deskgd.js)]
@@ -15,7 +15,7 @@
         const cabK = id => gdSuf(id);
         const cabAll = g => GD_TOOL.includes(g) ? cabKinds(g).map(t => g + '-' + t.id) : gdOwn(g);   // 🏪 기본상품점에 있는 모든 디자인
         /* ✏️ 내 문구 (도련 10-27) : 처음엔 🎁 핀셋 + 필기구 5 (GD_STARTER · 도련 11-01) · 나머지는 🏪 기본상품점 '문구'에서 받고 · 서랍 속 🗑 버리기로 버려요 (→ 바로 영구 삭제 · gdBin)
-           저장 : 문구 / 🔐 목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은 것 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (03_저장지도 1-1) (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/deskgift.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
+           저장 : 문구 / 🔐 목록1.json … 'diary_gd_own' [{u, id: 디자인, c: 받은 것 파일 id} | {u, id, g: 1 = 🎁 처음 선물}] (없으면 = 아무것도 없음 · 예전에 쓰던 사람은 드라이브를 읽은 뒤 js/deskgift.js giftEnsure 가 되살려요) · 게스트는 이 기기 malang_gd_own
                   🎁 처음 선물 = 목록 한 줄만 (from 선물 · 받은 것 파일 없음 · 버리면 목록에서 빠져요)
                   문구 / 종류_상품번호-시각무작위.json = 가진 문구 하나에 파일 하나 (종류가 섞여요 · GD_DIRS 는 이름 표 · 도련 11-07) (js/coll.js · 기본 · 유료 · 이벤트 · 공유 모두 같은 폴더)
            페이지에 꺼내 둔 것은 못 버려요 (마지막 하나도 버릴 수 있어요) */
