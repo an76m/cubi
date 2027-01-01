@@ -96,3 +96,14 @@ function dkCone(P) {
         x.putImageData(im, 0, 0);
     } };
 }
+
+/* 💡 전구줄 깜빡임 (앱 js/desklights.js 와 상품공방이 같이 써요) : 종류 → [ 이름, 상품공방 칸 색, 밝기(i 전구 번호, n 전구 수, t 지난 초, v 한 박자 초) → 0 ~ 1, 색(i, t, v, C 빛 색들) → [r, g, b] ] */
+const DL_KINDS = {
+    on: ['켜짐 그대로', '#e0a000', () => 1],
+    all: ['전체 깜빡', '#e05a8a', (i, n, t, v) => Math.floor(t / v) % 2 ? 0 : 1],
+    chase: ['차례대로 (앞부터)', '#5a8ae0', (i, n, t, v) => Math.floor(t / v) % n === i ? 1 : 0],
+    alt: ['한 칸 건너', '#3fae7a', (i, n, t, v) => (i + Math.floor(t / v)) % 2 ? 0 : 1],
+    cyc: ['색 차례로', '#9a6ae0', () => 1, (i, t, v, C) => C[(i + C.length * 999 - Math.floor(t / v)) % C.length]],   // 한 박자마다 옆으로 흘러가요
+    fade: ['색 스르르', '#d06ab8', () => 1, (i, t, v, C) => { const q = t / v, k = Math.floor(q), f = q - k, u = f * f * (3 - 2 * f), a = C[k % C.length], b = C[(k + 1) % C.length]; return a.map((x, j) => Math.round(x + (b[j] - x) * u)); }],   // 모두 같이
+};
+const DL_RAIN = ['#ffd27a', '#ff9ec4', '#b79dff', '#8ecbff', '#9fe3b0'];          // 색이 바뀌는 깜빡임인데 상품 빛 색이 한 가지뿐일 때

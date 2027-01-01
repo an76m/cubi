@@ -1,6 +1,6 @@
 /* 🎨 화면 꾸미기 색 (도련 12-26) = 도구/pptheme.py 가 만든 파일 · 손으로 고치지 않아요 (padpaint.css · ppui.css 를 고치면 다시 돌려요) */
 /* cream */
-#tbWs.tb-paint.th-cream .shm-room { color: #544c46; --line: #5d5e45; --pk: #c19e83; --deep: #85634f; background: linear-gradient(#f6f2ee, #f1eae5 86px, #d4dbbe 86px) }
+#tbWs.tb-paint.th-cream .shm-room { color: #544c46; --line: #5d5e45; --pk: #c19e83; --deep: #85634f; background: linear-gradient(#f6f2ed, #f1eae5 86px, #d4dbbe 86px) }
 #tbWs.tb-paint.th-cream .shm-sign { box-shadow: 3px 3px 0 #f1e3ef }
 #tbWs.tb-paint.th-cream .shm-sign small { color: #7f756d }
 #tbWs.tb-paint.th-cream .shm-body { background: #c8d6da; background-image: linear-gradient(rgba(93,94,69,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(93,94,69,0.08) 1px, transparent 1px) }
@@ -26,13 +26,13 @@
 #tbWs.tb-paint.th-cream .shm-pk { border: 2px solid #eae2da }
 #tbWs.tb-paint.th-cream .shm-pk.on { border-color: #7cb152; background: #e4f3db }
 @media (max-width: 760px) {
-#tbWs.tb-paint.th-cream .shm-room { background: linear-gradient(#f6f2ee, #f1eae5 64px, #d4dbbe 64px) }
+#tbWs.tb-paint.th-cream .shm-room { background: linear-gradient(#f6f2ed, #f1eae5 64px, #d4dbbe 64px) }
 #tbWs.tb-paint.th-cream .shm-mat { background: #c8d6da }
 }
 #tbWs.tb-paint.th-cream .shm-draw { background: rgba(82,72,66,0.35) }
 #tbWs.tb-paint.th-cream .shm-draw-box { box-shadow: 0 10px 30px rgba(82,72,66,0.3) }
 #tbWs.tb-paint.th-cream .shm-draw-box .shm-pick-h small { color: #7d726a }
-#tbWs.tb-paint.th-cream .shm-draw-cv { border: 2px dashed #e5d9d1; background: repeating-conic-gradient(#f9f7f5 0% 25%, #fff 0% 50%) 0 0 / 24px 24px }
+#tbWs.tb-paint.th-cream .shm-draw-cv { border: 2px dashed #e6d9d0; background: repeating-conic-gradient(#f9f7f5 0% 25%, #fff 0% 50%) 0 0 / 24px 24px }
 #tbWs.tb-paint.th-cream .ip-dim { background: rgba(64,55,50,0.34) }
 #tbWs.tb-paint.th-cream .ip-scr { color: #544c46 }
 #tbWs.tb-paint.th-cream .ip-home { background: linear-gradient(#f9f1ec, #f4f9ec 55%, #f1eef9) }
@@ -45,9 +45,10 @@
 #tbWs.tb-paint.th-cream .ip-app .a-seal { background: #e4dbf3 }
 #tbWs.tb-paint.th-cream .ip-app .a-piece { background: #d2e4de }
 #tbWs.tb-paint.th-cream .ip-app .a-paper { background: #f5e0f0 }
+#tbWs.tb-paint.th-cream .ip-app .a-prop { background: #dadee9 }
 #tbWs.tb-paint.th-cream .ip-bar { background: #7f736a }
 #tbWs.tb-paint.th-cream .ipd-go { background: #d6ae85; border-color: #d6ae85 }
-#tbWs.tb-paint.th-cream .ipd-cv { box-shadow: 0 0 0 1.5px #e2dbd6, 0 4px 12px rgba(108,92,82,0.12); background: repeating-conic-gradient(#f2f0ee 0 25%, #fff 0 50%) 0 0 / 18px 18px }
+#tbWs.tb-paint.th-cream .ipd-cv { box-shadow: 0 0 0 1.5px #e3dbd6, 0 4px 12px rgba(108,92,82,0.12); background: repeating-conic-gradient(#f2f0ee 0 25%, #fff 0 50%) 0 0 / 18px 18px }
 #tbWs.tb-paint.th-cream .ipd-pen { box-shadow: 0 0 0 1.5px #baaba1 }
 #tbWs.tb-paint.th-cream .ipd-pen.on { box-shadow: 0 0 0 2.5px #ce9c6d }
 #tbWs.tb-paint.th-cream .ipd-sz { border: 1.5px solid #dad1cb }
@@ -64,13 +65,14 @@
 #tbWs.tb-paint.th-cream .dk-pad .a-seal { background: #e4dbf3 }
 #tbWs.tb-paint.th-cream .dk-pad .a-piece { background: #d2e4de }
 #tbWs.tb-paint.th-cream .dk-pad .a-paper { background: #f5e0f0 }
+#tbWs.tb-paint.th-cream .dk-pad .a-prop { background: #dadee9 }
 #tbWs.tb-paint.th-cream .ip-none { color: #7f736a }
 #tbWs.tb-paint.th-cream .ip-prog { box-shadow: 0 0 0 1.5px #b39881 }
 #tbWs.tb-paint.th-cream .ip-prog s { background: #d6ae85 }
 #tbWs.tb-paint.th-cream .ip-card { filter: drop-shadow(0 6px 8px rgba(78,62,52,0.3)) }
 #tbWs.tb-paint.th-cream .ip-home.del .ip-app i::after { background: #bb905f }
 #tbWs.tb-paint.th-cream .app-it img { filter: drop-shadow(0 2px 2px rgba(78,62,52,0.25)) }
-#tbWs.tb-paint.th-cream.smk-room { background: linear-gradient(#f6f2ee, #f1eae5 86px, #d4dbbe 86px); color: #544c46 }
+#tbWs.tb-paint.th-cream.smk-room { background: linear-gradient(#f6f2ed, #f1eae5 86px, #d4dbbe 86px); color: #544c46 }
 #tbWs.tb-paint.th-cream .ipd-er.on { border-color: #ce9c6d; background: #f9f1ec }
 #tbWs.tb-paint.th-cream #lmKeep.btn, #tbWs.tb-paint.th-cream .shm-panel > .smk-go.smk-sub { background: var(--pk, #c19e83); box-shadow: 0 4px 0 #85634f }
 #tbWs.tb-paint.th-cream html #tbWs #lmKeep.btn { background: #c19e83 !important; box-shadow: 0 4px 0 #85634f !important }
@@ -144,7 +146,6 @@
 #tbWs.tb-paint.th-cream .pp-ly small { color: #7f756d }
 #tbWs.tb-paint.th-cream .tag.px { background: #f7efe8; color: #85634f }
 #tbWs.tb-paint.th-cream .tag.vc { background: #ebe7f7; color: #715b9e }
-#tbWs.tb-paint.th-cream .tag.ph { background: #e3f2d6; color: #577c35 }
 #tbWs.tb-paint.th-cream .pp-prop .r button { border: 1.5px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-prop .r button.on { background: #cee9be; border-color: #7cb152 }
 #tbWs.tb-paint.th-cream .pp-hint { color: #7f756d }
@@ -193,7 +194,7 @@
 #tbWs.tb-paint.th-cream .pp-rsz::after { background: #ddd1c7 }
 #tbWs.tb-paint.th-cream .pp-rsz:hover::before, #tbWs.tb-paint.th-cream .pp-rsz.on::before { background: #decbbb }
 #tbWs.tb-paint.th-cream .pp-rsz:hover::after, #tbWs.tb-paint.th-cream .pp-rsz.on::after { background: #85634f }
-#tbWs.tb-paint.th-cream .tag.sv { background: #f8ebf8; color: #81537e }
+#tbWs.tb-paint.th-cream .tag.sv { background: #f8ecf8; color: #81537e }
 #tbWs.tb-paint.th-cream .pp-fl button.on { background: #cea46d; border-color: #cea46d }
 #tbWs.tb-paint.th-cream .pp-tourb { border: 2px solid #7ec249; background: #e8f5e0 }
 #tbWs.tb-paint.th-cream .pp-tourb small { color: #827972 }
@@ -268,7 +269,7 @@
 #tbWs.tb-paint.th-cream .pp-rt-tabs .pp-rtab button.on { color: #7f6655 }
 #tbWs.tb-paint.th-cream .pt-tags .pt-tg.mo { background: #e5f1d6; color: #577330 }
 #tbWs.tb-paint.th-cream .pp-myst button[data-stk^="my"] { background: repeating-conic-gradient(#f2f0ef 0 25%, #fff 0 50%) 0 0 / 10px 10px }
-#tbWs.tb-paint.th-cream .pp-myst button[data-stk^="my"] i { border: 1.5px solid #dbcec3; color: #85634f }
+#tbWs.tb-paint.th-cream .pp-myst button[data-stk^="my"] i { border: 1.5px solid #dccec2; color: #85634f }
 #tbWs.tb-paint.th-cream .pp-lyb button { border: 1.5px solid #eae2da }
 #tbWs.tb-paint.th-cream .pp-lyb button.add { background: #f5e9e0; border-color: #c19e83; color: #85634f }
 #tbWs.tb-paint.th-cream .pp-lyb [data-l="px"] { border-color: #c49c7d; color: #7f6655 }
@@ -279,14 +280,14 @@
 #tbWs.tb-paint.th-cream .pp-lyi button { color: #998e86 }
 #tbWs.tb-paint.th-cream .pp-lyi button:hover { background: #f9f2ec; color: #85634f }
 #tbWs.tb-paint.th-cream .pp-lyi button.on { color: #85634f }
-#tbWs.tb-paint.th-cream .pp-lyi button[data-a="del"]:hover { background: #faf6ee; color: #967d50 }
+#tbWs.tb-paint.th-cream .pp-lyi button[data-a="del"]:hover { background: #f9f6ee; color: #967d50 }
 #tbWs.tb-paint.th-cream .pp-ly .nm em { color: #7f756d }
 #tbWs.tb-paint.th-cream .pp-lyi button.on { color: #90684d; background: #f9f2ec }
 #tbWs.tb-paint.th-cream .pp-dpv-sheet { border: 2px solid #e8dbd1 }
 #tbWs.tb-paint.th-cream .pp-dpv-tape { filter: drop-shadow(0 3px 4px rgba(79,80,60,0.22)) }
 #tbWs.tb-paint.th-cream .pp-dpv-bgs button { border: 2px solid #ece3dd }
 #tbWs.tb-paint.th-cream .pp-dpv-bgs button i { border: 1px solid #eae4e1 }
-#tbWs.tb-paint.th-cream .pp-dpv-bgs button.on { border-color: #c19e83; background: #faf3ee; color: #85634f }
+#tbWs.tb-paint.th-cream .pp-dpv-bgs button.on { border-color: #c19e83; background: #f9f3ee; color: #85634f }
 #tbWs.tb-paint.th-cream .pp-dpv-warn { color: #85634f; background: #fbf6f2 }
 #tbWs.tb-paint.th-cream .tag.sh { background: #eaeff3; color: #455e73 }
 #tbWs.tb-paint.th-cream .pp-lyb [data-l="shp"] { border-color: #7492ab; color: #415667 }
@@ -308,6 +309,7 @@
 #tbWs.tb-paint.th-cream .pp-pcols button { color: #5d5e45 }
 #tbWs.tb-paint.th-cream .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c49c7d }
 #tbWs.tb-paint.th-cream .pp-pcols button.add { border: 2px dashed #ded6d0; color: #7f6655 }
+#tbWs.tb-paint.th-cream .pp-dotck input { accent-color: var(--pa-pk, #bb9571) }
 #tbWs.tb-paint.th-cream .pp-xselh { border: 1.5px solid #eae2da; color: #7a665b }
 #tbWs.tb-paint.th-cream .pp-xselh.on { background: var(--pa-pick, #cee9be); border-color: var(--pa-pk, #7cb152) }
 #tbWs.tb-paint.th-cream .pp-shcard.gui { border-color: var(--pa-pk, #c49c7d); box-shadow: 0 0 0 2px var(--pa-pk, #c49c7d) }
@@ -475,6 +477,7 @@
 #tbWs.tb-paint.th-lav .ip-app .a-seal { background: #d1fddf }
 #tbWs.tb-paint.th-lav .ip-app .a-piece { background: #ecdfca }
 #tbWs.tb-paint.th-lav .ip-app .a-paper { background: #d8f7fd }
+#tbWs.tb-paint.th-lav .ip-app .a-prop { background: #ddefd4 }
 #tbWs.tb-paint.th-lav .ip-bar { background: #706288 }
 #tbWs.tb-paint.th-lav .ipd-go { background: #c395f9; border-color: #c395f9 }
 #tbWs.tb-paint.th-lav .ipd-cv { box-shadow: 0 0 0 1.5px #dad0e8, 0 4px 12px rgba(88,73,118,0.12); background: repeating-conic-gradient(#efecf4 0 25%, #fff 0 50%) 0 0 / 18px 18px }
@@ -494,6 +497,7 @@
 #tbWs.tb-paint.th-lav .dk-pad .a-seal { background: #d1fddf }
 #tbWs.tb-paint.th-lav .dk-pad .a-piece { background: #ecdfca }
 #tbWs.tb-paint.th-lav .dk-pad .a-paper { background: #d8f7fd }
+#tbWs.tb-paint.th-lav .dk-pad .a-prop { background: #ddefd4 }
 #tbWs.tb-paint.th-lav .ip-none { color: #706288 }
 #tbWs.tb-paint.th-lav .ip-prog { box-shadow: 0 0 0 1.5px #ad92d5 }
 #tbWs.tb-paint.th-lav .ip-prog s { background: #c395f9 }
@@ -509,7 +513,7 @@
 @media (max-width: 760px) {
 #tbWs.tb-paint.th-lav.smk-room { background: linear-gradient(#edf7fa, #d9ebf2 64px, #e6b3dc 64px) }
 }
-#tbWs.tb-paint.th-lav .pp-doc { box-shadow: 0 0 0 4px #bdacda, 0 14px 34px rgba(70,52,88,0.28) }
+#tbWs.tb-paint.th-lav .pp-doc { box-shadow: 0 0 0 4px #bdacd9, 0 14px 34px rgba(70,52,88,0.28) }
 #tbWs.tb-paint.th-lav .ip-studio b { color: #704bbc; border: 2px solid #563559; box-shadow: 0 2px 0 rgba(86,53,89,0.25) }
 #tbWs.tb-paint.th-lav .ip-studio small { color: #706288 }
 #tbWs.tb-paint.th-lav .ip-app span em { background: #c295f9; border: 1.5px solid #563559 }
@@ -574,7 +578,6 @@
 #tbWs.tb-paint.th-lav .pp-ly small { color: #8c819e }
 #tbWs.tb-paint.th-lav .tag.px { background: #ede2fd; color: #704bbc }
 #tbWs.tb-paint.th-lav .tag.vc { background: #e1fde7; color: #41b961 }
-#tbWs.tb-paint.th-lav .tag.ph { background: #fccce4; color: #99195b }
 #tbWs.tb-paint.th-lav .pp-prop .r button { border: 1.5px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-prop .r button.on { background: #fbaccd; border-color: #df579a }
 #tbWs.tb-paint.th-lav .pp-hint { color: #8c819e }
@@ -593,7 +596,7 @@
 #tbWs.tb-paint.th-lav .pp-bk { box-shadow: 0 8px 18px rgba(70,52,88,0.22) }
 #tbWs.tb-paint.th-lav .pp-sp-h { color: #766c88 }
 #tbWs.tb-paint.th-lav .pp-sp-t { color: #683b68 }
-#tbWs.tb-paint.th-lav .pp-sp-go { background: #b681f8; box-shadow: 0 3px 0 #915ed2 }
+#tbWs.tb-paint.th-lav .pp-sp-go { background: #b681f8; box-shadow: 0 3px 0 #915dd3 }
 #tbWs.tb-paint.th-lav .pp-sp-go:disabled { background: #ded8e8; color: #766c88 }
 #tbWs.tb-paint.th-lav .pp-glue button { border: 2px solid #e9e4f0; color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-glue button.on { border-color: #c295f9; background: #efe7fe; color: #704bbc }
@@ -698,7 +701,7 @@
 #tbWs.tb-paint.th-lav .pp-rt-tabs .pp-rtab button.on { color: #7658af }
 #tbWs.tb-paint.th-lav .pt-tags .pt-tg.mo { background: #fccbe8; color: #8d1661 }
 #tbWs.tb-paint.th-lav .pp-myst button[data-stk^="my"] { background: repeating-conic-gradient(#f0eef3 0 25%, #fff 0 50%) 0 0 / 10px 10px }
-#tbWs.tb-paint.th-lav .pp-myst button[data-stk^="my"] i { border: 1.5px solid #cab9e5; color: #704bbc }
+#tbWs.tb-paint.th-lav .pp-myst button[data-stk^="my"] i { border: 1.5px solid #cab8e6; color: #704bbc }
 #tbWs.tb-paint.th-lav .pp-lyb button { border: 1.5px solid #e0d4f0 }
 #tbWs.tb-paint.th-lav .pp-lyb button.add { background: #e6d8fd; border-color: #b293e4; color: #704bbc }
 #tbWs.tb-paint.th-lav .pp-lyb [data-l="px"] { border-color: #af8be9; color: #7658af }
@@ -738,6 +741,7 @@
 #tbWs.tb-paint.th-lav .pp-pcols button { color: #683b68 }
 #tbWs.tb-paint.th-lav .pp-pcols button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #af8be9 }
 #tbWs.tb-paint.th-lav .pp-pcols button.add { border: 2px dashed #d4cae4; color: #7658af }
+#tbWs.tb-paint.th-lav .pp-dotck input { accent-color: var(--pa-pk, #a97de2) }
 #tbWs.tb-paint.th-lav .pp-xselh { border: 1.5px solid #e0d4f0; color: #604e87 }
 #tbWs.tb-paint.th-lav .pp-xselh.on { background: var(--pa-pick, #fbaccd); border-color: var(--pa-pk, #df579a) }
 #tbWs.tb-paint.th-lav .pp-shcard.gui { border-color: var(--pa-pk, #af8be9); box-shadow: 0 0 0 2px var(--pa-pk, #af8be9) }
@@ -757,7 +761,7 @@
 #tbWs.tb-paint.th-lav .pp-sfw i.x { background: #d672f8 }
 #tbWs.tb-paint.th-lav .pp-sfb input { border: 2px solid #e9e4f0 }
 #tbWs.tb-paint.th-lav .pp-sfb button, #tbWs.tb-paint.th-lav .pp-sfmy button { border: 2px solid #e9e4f0; color: #683b68 }
-#tbWs.tb-paint.th-lav :is(#tbWs.tb-paint, #tbWs.tb-paint.th-lav .phw) #ppTools .pp-ndnew { border: 2px dashed #8bdbcf; background: #f3fefd; color: #388579 }
+#tbWs.tb-paint.th-lav :is(#tbWs.tb-paint, #tbWs.tb-paint.th-lav .phw) #ppTools .pp-ndnew { border: 2px dashed #8adbcf; background: #f3fefd; color: #388579 }
 #tbWs.tb-paint.th-lav .pp-ndgi img { background: #feeffa }
 #tbWs.tb-paint.th-lav :is(#tbWs.tb-paint, #tbWs.tb-paint.th-lav .phw) .pp-ndgi > span > button[aria-label] { border: 1.5px solid #d4f2f3 }
 #tbWs.tb-paint.th-lav .pp-sfs { border: 2px solid #e9e4f0 }
@@ -809,7 +813,7 @@
 #tbWs.tb-paint.th-lav .pp-sfcv polyline { stroke: #b381f8 }
 #tbWs.tb-paint.th-lav .pp-sfcv circle { stroke: #b381f8 }
 #tbWs.tb-paint.th-lav .pp-sfcvn { color: #544c69 }
-#tbWs.tb-paint.th-lav .pp-tcn { text-decoration: underline dotted #b1aad6 }
+#tbWs.tb-paint.th-lav .pp-tcn { text-decoration: underline dotted #b1a9d7 }
 #tbWs.tb-paint.th-lav .pp-tcn:hover { color: #7658af }
 #tbWs.tb-paint.th-lav .myrow .pp-tcn { color: #58536d }
 #tbWs.tb-paint.th-lav .myrow .myclr { color: #726a88 }
@@ -911,6 +915,7 @@
 #tbWs.tb-paint.th-night .ip-app .a-seal { background: #4b4e66 }
 #tbWs.tb-paint.th-night .ip-app .a-piece { background: #5a5d5f }
 #tbWs.tb-paint.th-night .ip-app .a-paper { background: #514363 }
+#tbWs.tb-paint.th-night .ip-app .a-prop { background: #545964 }
 #tbWs.tb-paint.th-night .ip-bar { background: #b59ca5 }
 #tbWs.tb-paint.th-night .ipd-go { background: #f49ab4; border-color: #f49ab4; color: #453e4c }
 #tbWs.tb-paint.th-night .ipd-cv { box-shadow: 0 0 0 1.5px #625363, 0 4px 12px rgba(187,150,165,0.12); background: repeating-conic-gradient(#524754 0 25%, #453e4c 0 50%) 0 0 / 18px 18px }
@@ -931,6 +936,7 @@
 #tbWs.tb-paint.th-night .dk-pad .a-seal { background: #4b4e66 }
 #tbWs.tb-paint.th-night .dk-pad .a-piece { background: #5a5d5f }
 #tbWs.tb-paint.th-night .dk-pad .a-paper { background: #514363 }
+#tbWs.tb-paint.th-night .dk-pad .a-prop { background: #545964 }
 #tbWs.tb-paint.th-night .ip-none { color: #b59ca5 }
 #tbWs.tb-paint.th-night .ip-prog { background: #453e4c; box-shadow: 0 0 0 1.5px #ddb1c0 }
 #tbWs.tb-paint.th-night .ip-prog s { background: #f49ab4 }
@@ -1016,7 +1022,6 @@
 #tbWs.tb-paint.th-night .pp-ly small { color: #b39ea6 }
 #tbWs.tb-paint.th-night .tag.px { background: #594152; color: #cb85a3 }
 #tbWs.tb-paint.th-night .tag.vc { background: #464b5f; color: #83a7cd }
-#tbWs.tb-paint.th-night .tag.ph { background: #625753; color: #c0b7b7 }
 #tbWs.tb-paint.th-night .tag.pp { background: #514959; color: #a49bad }
 #tbWs.tb-paint.th-night .pp-prop .r button { border: 1.5px solid #5f4d5e; background: #453e4c }
 #tbWs.tb-paint.th-night .pp-prop .r button.on { background: #6f645e; border-color: #e0c87f }
@@ -1196,6 +1201,7 @@
 #tbWs.tb-paint.th-night .pp-dtc { border: 2px solid #453e4c }
 #tbWs.tb-paint.th-night .pp-pcols button.on { box-shadow: 0 0 0 2px #453e4c, 0 0 0 4px #e9a5be }
 #tbWs.tb-paint.th-night .pp-pcols button.add { background: #453e4c; border: 2px dashed #655666; color: #c48da3 }
+#tbWs.tb-paint.th-night .pp-dotck input { accent-color: var(--pa-pk, #e6a2b8) }
 #tbWs.tb-paint.th-night .pp-xselh { border: 1.5px solid #5f4d5e; background: #453e4c; color: #bd94a5 }
 #tbWs.tb-paint.th-night .pp-xselh.on { background: var(--pa-pick, #6f645e); border-color: var(--pa-pk, #e0c87f) }
 #tbWs.tb-paint.th-night .pp-shcard.gui { border-color: var(--pa-pk, #e9a5be); box-shadow: 0 0 0 2px var(--pa-pk, #e9a5be) }
