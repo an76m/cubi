@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/roomexit.js
    🚪 내 방 나가기 = 🌙 잠들기 (도련 11-23 · 12-04 = 왼쪽 아래 ⏻ 전원 버튼 rxPower · 앱 어디서나 늘 보여요)
-   쓰는 부품 : pend · ownuse · phonepaint · tablet · doll-base-edit · doll-room · drive
+   쓰는 부품 : roomdark · doll-base-edit · doll-room · ownuse · pend · phonepaint · tablet
    ① 로그인 때 보던 문 화면 (그림만 · 로그인 창 · 글씨 없이 · css/roomexit.css 가 같은 그림을 써요 · #driveGate 는 건드리지 않아요)
    ② 저장 못 한 것을 드라이브에 모두 올리며 게이지 (설정 · 책상 · 목록 = drvsave.js flushUpload · 모음 = coll.js collPump
       · 스티커 목록 = ownlist.js ownSerial · 못 쓴 칸 ownReplay · 실물 목록 = mine.js mineFlush) · 기다리던 것만 올려요 (새 요청을 만들지 않아요)
@@ -135,12 +135,23 @@
     window.roomExit = roomExit;
 
     /* ⏻ 전원 버튼 (도련 12-04 · 예전 오른쪽 위 '외출 ▾ → 잠들기') : 왼쪽 아래 · 앱 어디서나 늘 보여요 (책상 · 다이어리 · 장소 · 창 위에도 · 📱 = 하단 메뉴 위)
-       톡 = 잠들기 (저장 게이지 → 인사 → 불 꺼진 문) · 잠드는 동안은 숨어요 (문 화면이 덮어요) */
+       톡 = 작은 창 [💡 방 불 끄기 / 켜기] [⏻ 전원 끄기] (도련 01-01 · js/roomdark.js) · 책상이 안 보이면 (📱 · 다이어리를 펼쳤을 때) 바로 전원 끄기 · 잠드는 동안은 숨어요 */
+    const RX_LAMP = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v6" stroke="#7b5a63" stroke-width="2.4" stroke-linecap="round"/><path d="M6 19a10 11 0 0 1 20 0z" fill="#ffd9e4" stroke="#7b5a63" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20a4 4.500 0 0 0 8 0z" fill="#ffe28a" stroke="#7b5a63" stroke-width="2"/></svg>';
+    const RX_OFF = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.500 9.500a9 9 0 1 0 11 0M16 4v11" fill="none" stroke="#e0567f" stroke-width="3" stroke-linecap="round"/></svg>';
+    function rxPop() {
+        const old = document.getElementById('rxPop'); if (old) { old.remove(); return; }
+        if (!window.rdCan || !rdCan()) { roomExit(); return; }
+        const p = document.createElement('div'); p.id = 'rxPop'; p.className = 'rx-pop'; p.setAttribute('role', 'menu');
+        p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rdOn() ? '방 불 켜기' : '방 불 끄기'}</button><button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
+        const off = e => { if (e && (p.contains(e.target) || e.target.closest('#rxPower'))) return; p.remove(); removeEventListener('pointerdown', off, true); };
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.k === 'light') rdSet(!rdOn()); else roomExit(); });
+        document.body.appendChild(p); addEventListener('pointerdown', off, true);
+    }
     function rxPower() {
         if (document.getElementById('rxPower')) return;
-        const b = document.createElement('button'); b.type = 'button'; b.id = 'rxPower'; b.className = 'rx-pw'; b.title = '잠들기'; b.setAttribute('aria-label', '잠들기 (저장하고 끄기)');
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'rxPower'; b.className = 'rx-pw'; b.title = '전원'; b.setAttribute('aria-label', '전원 (방 불 · 전원 끄기)');
         b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#ffe3ec" stroke="#7b5a63" stroke-width="2.4"/><circle cx="17" cy="15" r="3.2" fill="#fff" opacity=".8"/><path d="M16.6,16.8 A10.4,10.4 0 1 0 31.4,16.8" fill="none" stroke="#e0567f" stroke-width="3.6" stroke-linecap="round"/><path d="M24,11.5 V23.5" stroke="#e0567f" stroke-width="3.6" stroke-linecap="round"/></svg>';
-        b.addEventListener('click', () => roomExit());
+        b.addEventListener('click', () => rxPop());
         document.body.appendChild(b);
     }
     if (document.body) rxPower(); else document.addEventListener('DOMContentLoaded', rxPower);

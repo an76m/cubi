@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desktouch.js
    👆 책상 소품 손짓 : 톡 · 끌기 · 놓기 · 고른 것 표시
-   쓰는 부품 : deskitem · desk · deskdrawer · deskvol · desklights · deskown · dyacc */
+   쓰는 부품 : desk · deskitem · deskdrawer · deskvol · deskfall · desklights · deskown */
 
         /* 👆 책상 소품 손짓 셋 (도련 11-12 정리 · deskWire 가 불러요)
              dkItemTap = 평소 톡 : 소품 동작(불 · 기계 · 알람 끄기 · js/deskcustom.js dcTap) → 담는 소품 · 서랍 · 칸 (dkHomeTap) → 연결한 기능
@@ -18,12 +18,13 @@
         }
         function dkItemDrop(el, riders) {
             if (window.dlPegDrop) dlPegDrop(el);                                  // 📷 집게 사진 = 줄 가까이 놓으면 집혀요 (js/desklights.js)
+            const fall = dkFall(el, (riders || []).map(r => r.o));               // 🍎 공중이면 아래로 (js/deskfall.js) · 저장 = 놓일 자리
             [el].concat((riders || []).map(r => r.o)).forEach(o => {
                 if (o.classList.contains('dk-vol')) { dkvSet(o.dataset.b, dkvFromEl(o)); return; }   // 📔 같이 옮긴 다이어리 권
                 const v = { x: Math.round(parseFloat(o.style.left)), y: Math.round(parseFloat(o.style.top)) }, it = DK.items.find(i => i.u === o.dataset.u);
                 DK.base[o.dataset.u] = v; if (it) { it.x = v.x; it.y = v.y; }
             });
-            dkSave();
+            dkSave(); dkLayers(); fall();
         }
         function deskWire(el) {
             let p = null;
@@ -32,6 +33,7 @@
                 if (!DK.edit && window.appGrab && dkDef(el).kind === 'app') { appGrab(ev, el); return; }   // 💿 앱 카드 = 평소에도 끌어서 컴퓨터 · 서랍에 (js/deskapp.js)
                 if (!DK.edit && window.accGrab && accKind((DK.items.find(i => i.u === el.dataset.u) || {}).id)) { accGrab(ev, el, el.dataset.u); return; }   // 🎀 악세사리 = 평소에도 끌어서 다이어리 · 서랍에 (js/dyacc.js)
                 if (!DK.edit) { p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, tap: true, dd: dkdDrag(el, ev.clientX, ev.clientY) }; if (p.dd) try { el.setPointerCapture(ev.pointerId); } catch (e) {} return; }   // 평소 = 톡만 (안 움직여요) · ✋ 서랍 칸 = 끌어서 열고 닫기
+                dkFallEnd(el);
                 p = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false };
                 if (dkDef(el).surf) {                                            // 위에 올려 둔 물건은 함께 움직여요
                     const mine = deskSurfs(null).filter(s => s.el === el);
@@ -69,7 +71,7 @@
                 el.style.left = x + 'px'; el.style.top = y + 'px';
                 if (p.riders) p.riders.forEach(r => { r.o.style.left = (x + r.dx) + 'px'; r.o.style.top = (y + r.dy) + 'px'; });
                 deskZAll();
-                deskGuide(gh, gv); deskTipPlace();
+                deskGuide(gh, gv); deskTipPlace(); if (window.rdKick) rdKick([el].concat((p.riders || []).map(r => r.o)));   // 🌙 불 끈 방 = 빛도 따라와요
                 if (window.dlPegHint) dlPegHint(el);                             // 📷 집게 사진이 줄에 닿으면 = '놓으면 집혀요' (js/desklights.js)
             });
             const up = ev => {

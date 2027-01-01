@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270101175744">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270101190845">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/버전찍기/ai_stamp.py 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270101175744', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270101190845', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
-    <link rel="stylesheet" href="css/roomexit.css?v=fd84848cde">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/roomexit.css?v=cb66e59a29">   <!-- 🌙 잠들기 (js/roomexit.js) -->
     <link rel="stylesheet" href="css/dycase.css?v=e8b90d226e">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=cba7cdd9df">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
@@ -810,17 +810,19 @@
     <script src="js/deskedit.js?v=79855a41c0"></script>   <!-- 🛠 책상 꾸미기 -->
     <script src="js/desktry.js?v=62fe48761c"></script>   <!-- 🏪 적용해보기 -->
     <script src="js/deskfly.js?v=13014488b8"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
-    <script src="js/desktouch.js?v=18ae082f52"></script>   <!-- 👆 책상 소품 손짓 -->
+    <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
+    <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
+    <script src="js/roomdark.js?v=84c9aec73a"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
     <script src="js/deskdrawer.js?v=75c002b635"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=82d15e2afa"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
-    <script src="js/deskbag.js?v=abb06b424a"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
+    <script src="js/deskbag.js?v=d66191fc74"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskvol.js?v=dfe063a665"></script>   <!-- 📔 책상 위 다이어리 권 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskview.js?v=3959fb2025"></script>
     <script src="js/aquarium.js?v=a99a8d1b4c"></script>   <!-- 🐠 수족관 장소 · 책상 어항 키우기 (o.aq · 톡 = 3D + 돌보기 판) -->   <!-- 🧊 소품 크게 보기 공간 (톡 = 커지며 단색 바탕 위 3D · 🐠 수족관 어항 · 상품 안 코드) -->
     <script src="js/clawroom.js?v=943cd4edaa"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=eea87d420d"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=41de2f1b72"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=102bce74c2"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=23bb5de5fc"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=1cae67569b"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=c1d250d5b4"></script>
     <script src="js/mine.js?v=e935d31436"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
@@ -939,7 +941,7 @@
     <script src="js/desktape.js?v=aa94d8d4f1"></script>   <!-- 🎀 마테 정리함 : 마스킹테이프를 세워 두고 골라 써요 (💻 📲 책상) -->
     <script src="js/deskmove.js?v=09fb01a8cf"></script>   <!-- 🔁 꾹 잡아 옮기기 : 정리함 · 펜꽂이 · 서랍 · 다이어리 (💻 📲 책상 · 도련 11-11) -->
     <script src="js/deskbook.js?v=9dfa05aa24"></script>   <!-- 🗄️ 📔 📒 책 서랍 : 다이어리 · 스티커첩을 서랍장 칸에 넣고 빼요 (💻 📲 책상 · 도련 11-20) -->
-    <script src="js/desklights.js?v=9f48637598"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
+    <script src="js/desklights.js?v=85e13c0470"></script>   <!-- 💡 전구줄 : 출렁이는 줄 · 전구 · 빛 · 깜빡임 (책상 소품 lights) -->
     <script src="js/craft.js?v=8f211163e1"></script>   <!-- 🎨 다꾸 작업실 : 스티커 · 배경지 만들기 한 곳에 (💻 📲 📱) -->
     <script src="js/tarotroom.js?v=5ff65da85f"></script>   <!-- 🔮 타로카페 : 카드 다섯 장 = 메뉴 (💻 📲) -->
     <script src="js/arcroom.js?v=a2d5944ecd"></script>   <!-- 🕹️ 뿅뿅오락실 장소 : 오락기 화면마다 게임 (💻 📲) -->
@@ -951,7 +953,7 @@
     <script src="js/digicam.js?v=d4aef80c8a"></script>
     <script src="js/stickerprinter.js?v=7180a351e2"></script>   <!-- 🖨️ 말랑 스티커 프린터 : 책상에서 떠올라 → 사진 한 장 · 여러 장 → 버튼 꾹 = 종이가 지이잉 (예전 🖼️ 앨범에서 골라 만들기) -->   <!-- 📷 말랑 디카 : 책상에서 떠올라 휙 → 화면 보며 사진 스티커 · 폴라로이드처럼 출력 (예전 📷 사진 찍어 만들기) -->   <!-- 🏷️ 라벨 스티커 기계 : 책상에서 떠올라 자판으로 글씨 스티커 (예전 🔤 글씨 스티커) -->
     <script src="js/tablet.js?v=8b71c73579"></script>   <!-- 💻 컴퓨터 : 책상에서 크게 → 설치한 앱 (속지 · 떡메 · 마테 · 씰 · 🧩 조각 · 📄 모조지) -->
-    <script src="js/deskapp.js?v=361a9ff714"></script>   <!-- 💿 앱 카드 : 컴퓨터에 설치 · 앱 서랍 (도련 12-28) -->
+    <script src="js/deskapp.js?v=1f0a35ae29"></script>   <!-- 💿 앱 카드 : 컴퓨터에 설치 · 앱 서랍 (도련 12-28) -->
     <script src="js/phonepaint.js?v=a672e0607c"></script>   <!-- 🎨 📱 폰 그림판 : 태블릿 그림판을 한 손 크기로 (속지 · 떡메 · 마테 · 씰 · 조각 · 모조지 · 도련 11-14) -->
     <script src="js/phoneprint.js?v=ef6c6a4f6d"></script>   <!-- 🖨 📱 폰 프린터 : 📐 내 도안 → 서랍 (제작 규칙 · 도련 11-14) -->
     <script src="js/sheetmaker.js?v=da8e7f40b6"></script>   <!-- 🗂️ 시트 꾸미기 : 그림 여러 개 → 씰 시트 한 장 (✂️ 스티커 만들기 → 🏷️ 씰) -->

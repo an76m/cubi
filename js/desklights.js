@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desklights.js
    💡 전구줄 (도련 11-03 · 책상 소품 종류 'lights')
-   쓰는 부품 : desktry · deskitem · desktouch · uimode · deskown · desk · deskgd
+   쓰는 부품 : deskitem · desktouch · desktry · desk · deskgd · deskown · uimode
    - 줄 = 진짜 끈처럼 처지고 출렁여요 (길이는 그대로) · 양 끝 · 중간 핀 = 🛠 책상 꾸미기에서만 끌어요 (줄을 잡으면 그 자리가 새 핀 · 가운데 핀 두 번 톡 = 빼기) · 평소엔 고정
    - 줄에 그림(전구)이 같은 간격으로 매달려요 · 그림 · 피봇 · 크기 · 개수 · 빛 색 · 깜빡임 = 상품 '소품.줄' (상품공방) · 깜빡임 종류의 동작 = 이 파일 DL_BLINK
    - 빛 = 책상 맨 위 한 겹 (#deskStage > .dk-lights · 스크린) · 톡 = 켜고 끄기 (o.cs.off · js/deskcustom.js dcTap)
@@ -226,5 +226,15 @@
             buzz(12);
         } else if (was && window.dkwSay) dkwSay('줄에서 뺐어요', el);
     }
+    /* 🌙 불 끈 방의 빛 (js/roomdark.js) : 켠 전구 자리 · 색 (깜빡여도 자리 빛은 그대로 · 번짐만 깜빡여요) */
+    window.dlBulbs = () => {
+        const L = [];
+        S.forEach(st => {
+            const c = cfgOf(st.c), o = itemOf(st.u) || {}, n = Math.max(0, Math.min(60, Math.round(+c.n || 0))), B = st.c.bulbs || [], cols = Array.isArray(c.cols) && c.cols.length ? c.cols : ['#ffe28c'];
+            if (o.cs && o.cs.off || !st.el.closest('#deskStage') || !B.length) return;
+            for (let i = 0; i < n; i++) { const p = onRope(st.pts, (i + .5) / n); L.push({ x: p.x, y: p.y + (+B[i % B.length].s || 30) * .45, c: cols[i % cols.length] }); }
+        });
+        return L;
+    };
     window.dlPaint = dlPaint; window.dlSolid = dlSolid; window.dlPegDrop = dlPegDrop; window.dlPegHint = dlPegHint;
 })();

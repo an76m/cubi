@@ -68,3 +68,16 @@ html:not(.desk-on) { --rx-pw-b: 86px; }
 .rx-pw:hover { transform: scale(1.08); } .rx-pw:active { transform: scale(.94); }
 html.an .rx-pw { box-shadow: none !important; }
 body:has(#roomExit.on) .rx-pw, body:has(#roomExit.on) .rx-hint { display: none; }
+/* ⏻ 전원 버튼 창 (방 불 · 전원 · js/roomexit.js rxPop) */
+.rx-pop { position: fixed; left: 12px; bottom: calc(var(--rx-pw-b) + 62px + env(safe-area-inset-bottom, 0px)); z-index: 2147483056; display: grid; gap: 8px; min-width: 208px; padding: 10px; border-radius: 20px; background: #fffdfb; border: 2px solid #ffc2d0; box-shadow: 0 8px 24px rgba(43, 32, 56, .35); }
+.rx-pop button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid #ffd6e0; background: #fff6f9; font-family: inherit; font-size: 17px; font-weight: 700; color: #6d4a56; cursor: pointer; }
+.rx-pop button:hover { background: #ffe9f0; }
+.rx-pop svg { width: 30px; height: 30px; flex: none; }
+/* 🌙 불 끈 방 (js/roomdark.js) : 어둠 한 겹(곱하기) + 빛 한 겹(스크린) · 소품 · 봉투 위 · 불빛 번짐(9500) · 안내 글씨 아래 */
+.rd-cv { position: absolute; z-index: 9400; pointer-events: none; opacity: 0; transition: opacity .65s; }
+.rd-cv.m { mix-blend-mode: multiply; } .rd-cv.s { mix-blend-mode: screen; }
+html.rd-on .rd-cv { opacity: 1; }
+html.dk-bgon .rd-cv { display: none; }
+html.rd-on #deskStage > .dk-lights .dk-glow { display: none !important; }
+html.rd-on #deskStage > .dk-lights .dl-glow { opacity: .5; }
+html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim > img, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-front.dk-dim img { filter: none; }   /* 어두운 방에서는 소품을 고를 때 나머지를 흐리지 않아요 */

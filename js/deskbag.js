@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskbag.js
    🛍️ 가게에서 사 온 봉투 (책상 위 봉투 · 봉투 속 카드 · 꺼내 넣기 · 봉투 속 = 아직 꺼내지 않은 것)
-   쓰는 부품 : deskdrawer · deskfn · deskitem · deskvol · desk · pref · shopget
+   쓰는 부품 : deskdrawer · deskfn · deskitem · deskvol · desk · app · deskapp
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 🛍️ 가게에서 사 온 봉투 (도련 10-30) : 기본상품점 가게에서 산 것이 봉투에 담겨 책상 앞쪽에 똑바로 놓여요 (끝없이 · 저장 = 'diary_desk_bags')
@@ -119,8 +119,9 @@
                     if (o && t && window.accKind && accKind(it.id) && dkbChestKey(t, it)) { dkbHome(t, it, n, j, e.clientX, e.clientY); return; }   // 🎀 악세사리 : 🗄️ 서랍장 위 = 그 종류 서랍에 (js/dyacc.js)
                     if (o && window.accOn) { const k = accOn(o.u, e.clientX, e.clientY); if (k) { if (k === 1) dkbTake(n, j); return; } }   // 🎀 다이어리 위에 놓으면 바로 달려요
                     if (o) { const c = dkCat(o.id), s = DK.s || 1, dx = (e.clientX - R.left) / s, dy = (e.clientY - R.top) / s; o.x = Math.round(Math.max(0, Math.min(DESK_W - c.w, dx - c.w / 2))); o.y = Math.round(Math.max(0, Math.min(DESK_H - c.h, dy - c.h))); o.at = 'desk'; o.lz = 99; deskItemsRender();   // 🛍️ 꺼낸 소품 = 겹친 소품들보다 앞에 (도련 10-31 · 뒤로 가면 소품 안에 들어간 줄 알아요)
-                        const nel = stg.querySelector(`.desk-item[data-u="${o.u}"]`), got = (DK.lzDone && nel && DK.lzDone.get(nel)) || 0; if (got > 0) o.lz = got; else delete o.lz;
-                        dkSave(); dkLayers(); deskModeRender(); }
+                        const nel = stg.querySelector(`.desk-item[data-u="${o.u}"]`), fall = nel ? dkFall(nel) : () => {}; if (nel) { o.y = Math.round(parseFloat(nel.style.top)); DK.base[o.u] = { x: o.x, y: o.y }; dkLayers(); }   // 🍎 공중이면 아래로 (js/deskfall.js)
+                        const got = (DK.lzDone && nel && DK.lzDone.get(nel)) || 0; if (got > 0) o.lz = got; else delete o.lz;
+                        dkSave(); dkLayers(); deskModeRender(); fall(); }
                     dkbTake(n, j); return;
                 }
                 if (it.ds) {                                                      // 🧱 벽지 = 벽에 · 🪵 책상 = 책상에 끌어다 놓으면 바로 바뀌어요 (도련 11-11 · 서랍 · 소품에는 못 넣어요)

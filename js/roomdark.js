@@ -1,0 +1,235 @@
+/* 말랑달콤 다이어리 - js/roomdark.js
+   🌙 방 불 끄기 + 빛 반사 (도련 01-01 시안 185 ~ 189) : 켠 스탠드 · 캔들 · 전구줄만 방을 비춰요
+   쓰는 부품 : desk · deskitem · app · deskdef · desklights
+   - 책상 그림은 그대로 두고 그 위에 두 겹 = 어둠(곱하기) + 반짝임(스크린) → 시계 · 불꽃 · 서랍도 그대로 움직여요
+   - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
+   - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
+   - 저장하지 않아요 (앱을 새로 켜면 늘 불 켜진 방) · 다이어리를 펼치면 밝게 (css html.dk-bgon) */
+(function () {
+    const FPS = 10, LW = 1280, U = .66, PAD = 4, NL = 16, ZM = 600, BACK = DESK_EDGE.back, FRONT = 1034;
+    /* 재질 = [반짝임 0 ~ 1, 모서리 둥근 폭(px), 그림 속 굴곡] */
+    const RD_MAT = { wallshelf: [.28, 9, .4], clock: [.55, 30, .12], peg: [.3, 4, .15], drawer: [.38, 16, .35], bookshelf: [.34, 12, .3], vase: [.8, 70, .9], lamp: [.7, 40, .3], riser: [.34, 9, .4], taperack: [.6, 7, .5], candle: [.9, 60, .2], phone: [.75, 16, .3], digicam: [.75, 16, .45], labeler: [.6, 12, .4], pencup: [.5, 60, .25], board: [.08, 14, .5], basket: [.45, 26, 1], computer: [.7, 14, .25], printer: [.5, 16, .35], app: [.7, 8, .1], deskcal: [.25, 8, .2], doll: [.07, 60, .7], 어항: [.95, 24, .2], book: [.24, 13, 0] }, MAT0 = [.25, 14, .3];
+    let on = false, G = null, sig = '', timer = 0, raf = 0, kickT = 0, kicked = new Set(), act = [], flames = 0, halo = null, need = false;
+    const H = document.documentElement, stage = () => document.getElementById('deskStage'), num = (el, k) => parseFloat(el.style[k]) || 0;
+    const seen = () => !document.hidden && H.classList.contains('desk-on') && !H.classList.contains('dk-bgon') && !!stage();
+    const lin = c => { const n = parseInt(String(c).slice(1), 16), L = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)), m = Math.max(...L, .01); return L.map(v => v / m); };
+    const tint = (c, k, t) => lin(/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#fff3c4').map((v, i) => v * t[i] * k);
+
+    /* ---------- 셰이더 ---------- */
+    const VS = '#version 300 es\nin vec2 p;out vec2 v;uniform vec4 q;void main(){vec2 t=p*.5+.5;v=t;gl_Position=vec4((q.xy+t*q.zw)*2.-1.,0,1);}';
+    const HD = '#version 300 es\nprecision highp float;in vec2 v;', O2 = 'layout(location=0) out vec4 a;layout(location=1) out vec4 b;';
+    const FS = {
+        /* 벽 · 책상 면 */
+        base: HD + O2 + `uniform vec4 rg;uniform vec2 ln;void main(){float y=rg.y+v.y*rg.w,d=y-ln.x;vec3 n=vec3(0.),m=vec3(0.,0.,.04);if(y>=ln.y){n.y=.05;m=vec3((ln.y-ln.x)*2.,ln.y-ln.x,.25);}else if(d>=0.){n.y=-.86;m=vec3(d*2.,d,.42);}a=vec4(n.xy*.498+.502,0.,0.);b=vec4(m.x/${ZM}.,m.y/255.,m.z,1.);}`,
+        /* 소품 하나 (fl = 바닥에 깔린 것) */
+        item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g,1.);}`,
+        /* 빛 : L = 어둠 한 겹 · S = 반짝임 */
+        light: HD + O2 + `uniform sampler2D N,M,B;uniform vec4 P[${NL}],D[${NL}],rg;uniform vec3 C[${NL}];uniform int cnt;uniform float amb,pass;
+void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.)/127.;float e=n4.b;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
+ vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.);bool tb=n.y<-.8&&s<.44;
+ for(int i=0;i<${NL};i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*2.7)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.6);at*=smoothstep(l.w*2.7,l.w*.5,r);
+  float cn=1.;if(D[i].w==1.)cn=mix(.07,1.,smoothstep(.5,.96,dot(-K,normalize(D[i].xyz))));if(D[i].w==2.)e=max(e,amb*exp(-dot(w-l.xy+vec2(0.,4.),w-l.xy+vec2(0.,4.))/160.));
+  float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,(nl+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=1.-n.z,lit=smoothstep(-.1,.35,nl);
+  if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(0.,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
+  else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==0.||D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
+ if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.);return;}
+ vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));spe=spe*(1.-min(1.,e*3.))+vec3(.04,.022,.006)*e*e;
+ a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
+        blur: HD + 'out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0.);float w=0.;for(int i=-12;i<=12;i++){float f=float(i),k=exp(-f*f/60.);c+=texture(t,v+d*f).rgb*k;w+=k;}o=vec4(c/w,1.);}',
+        /* 화면에 : 움직이는 소품은 계산한 자리(cq)의 빛을 지금 자리에 */
+        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,N,t1;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}];uniform int gn;uniform float f,md,mv,rk;
+vec3 dc(vec3 c){return pow(c,vec3(2.2));}void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.zw;s=nq.xy+w*nq.zw;al=texture(t1,w).a;if(al<.02||texture(N,s).a>rk)discard;}
+ vec3 l=dc(texture(L,u).rgb)+dc(texture(FL,u).rgb)*f,c;float h=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+ if(md<.5)c=pow(min(l,1.),vec3(1./2.2));else{vec3 x=texture(S,u).rgb,y=texture(FS,u).rgb;x=x*x+y*y*f;c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=rg.xy+s*rg.zw;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
+ o=vec4(c+h,al);}`
+    };
+    function init() {
+        const cv = document.createElement('canvas'), sc = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: false, antialias: false });
+        cv.className = 'rd-cv m'; sc.className = 'rd-cv s'; [cv, sc].forEach(c => c.setAttribute('aria-hidden', 'true'));
+        if (!g) return null;
+        const X = { g, cv, sc, c2: sc.getContext('2d'), P: {}, tex: new Map(), w: 0, h: 0 };
+        for (const k in FS) {
+            const P = g.createProgram();
+            for (const [t, s] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS[k]]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) console.error('🌙 빛 계산', k, g.getShaderInfoLog(o)); g.attachShader(P, o); }
+            g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); const u = {}; X.P[k] = { P, u: n => n in u ? u[n] : (u[n] = g.getUniformLocation(P, n)) };
+        }
+        g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+        cv.addEventListener('webglcontextlost', () => { if (G === X) { drop(); need = true; } });   // 그래픽 장치가 끊기면 다음 확인 때 새로
+        return X;
+    }
+    function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G = null; SPR.clear(); act = []; sig = ''; }
+    const mkTex = (w, h, d) => { const g = G.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, d || null); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); return t; };
+    function fbo(w, h, k) { const g = G.g, f = g.createFramebuffer(), t = []; for (let i = 0; i < k; i++) t.push(mkTex(w, h)); g.bindFramebuffer(g.FRAMEBUFFER, f); t.forEach((x, i) => g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, x, 0)); g.drawBuffers(t.map((x, i) => g.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
+    function size(w, h) {                                                     // 화면 크기에 맞춘 그림판 (크기가 바뀔 때만)
+        if (G.w === w && G.h === h) return; const g = G.g;
+        if (G.fb) Object.values(G.fb).forEach(b => { b.t.forEach(t => g.deleteTexture(t)); g.deleteFramebuffer(b.f); });
+        G.w = w; G.h = h; G.cv.width = w; G.cv.height = h; G.sc.width = Math.round(w / 2); G.sc.height = Math.round(h / 2);
+        G.fb = { A: fbo(w, h, 2), B: fbo(w, h, 2), La: fbo(w, h, 2), Lb: fbo(w, h, 2), Fa: fbo(w, h, 2), Fb: fbo(w, h, 2), b1: fbo(240, 135, 1), b2: fbo(240, 135, 1) };
+    }
+    function use(k, o, T, q) {
+        const g = G.g, P = G.P[k]; g.useProgram(P.P); g.bindFramebuffer(g.FRAMEBUFFER, o ? o.f : null); g.viewport(0, 0, o ? o.w : G.w, o ? o.h : G.h);
+        Object.entries(T).forEach(([n, t], i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(P.u(n), i); });
+        g.uniform4f(P.u('q'), ...(q || [0, 0, 1, 1])); return P;
+    }
+    const quad = () => G.g.drawArrays(G.g.TRIANGLE_STRIP, 0, 4);
+
+    /* ---------- 소품 겉모양 (그림 한 장에 한 번 · 기억해 둬요) ---------- */
+    const SPR = new Map(), IMG = new Map();
+    const imgOf = u => { let i = IMG.get(u); if (!i) { i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { need = true; }; i.src = u; IMG.set(u, i); } return i.complete && i.naturalWidth ? i : null; };
+    function dist(M, w, h) {                                                  // 테두리까지 거리
+        const D = new Float32Array(w * h), a = 1, b = Math.SQRT2;
+        for (let i = 0; i < D.length; i++) D[i] = M[i] ? 1e6 : 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!D[i]) continue; if (!x || !y || x === w - 1 || y === h - 1) { D[i] = 1; continue; } D[i] = Math.min(D[i], D[i - 1] + a, D[i - w] + a, D[i - w - 1] + b, D[i - w + 1] + b); }
+        for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) { const i = y * w + x; if (D[i]) D[i] = Math.min(D[i], D[i + 1] + a, D[i + w] + a, D[i + w + 1] + b, D[i + w - 1] + b); }
+        return D;
+    }
+    function blur(A, w, h, s) {
+        const r = Math.max(1, Math.ceil(s * 2.5)), K = []; let t = 0; for (let i = -r; i <= r; i++) { const k = Math.exp(-i * i / (2 * s * s)); K.push(k); t += k; }
+        const go = (S, dx, n, m) => { const O = new Float32Array(S.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let c = 0; const p = dx ? x : y; for (let i = -r; i <= r; i++) { const q = Math.max(0, Math.min(n, p + i)); c += S[dx ? y * w + q : q * w + x] * K[i + r]; } O[y * w + x] = c / t; } return O; };
+        return go(go(A, true, w - 1), false, h - 1);
+    }
+    function fill(M, w, h) {                                                  // 안쪽 구멍 메우기 (바깥에서 닿지 않는 곳)
+        const S = new Uint8Array(M.length), Q = []; const put = i => { if (!M[i] && !S[i]) { S[i] = 1; Q.push(i); } };
+        for (let x = 0; x < w; x++) { put(x); put((h - 1) * w + x); } for (let y = 0; y < h; y++) { put(y * w); put(y * w + w - 1); }
+        while (Q.length) { const i = Q.pop(), x = i % w; if (x) put(i - 1); if (x < w - 1) put(i + 1); if (i >= w) put(i - w); if (i < w * (h - 1)) put(i + w); }
+        return S.map(v => v ? 0 : 1);
+    }
+    function build(c, k, it, lit, W0, H0) {                                   // c = 소품 그림 (빈 둘레 PAD) → 그래픽 그림 두 장
+        const w = c.width, h = c.height, px = c.getContext('2d').getImageData(0, 0, w, h).data, [sp, rb, dt] = RD_MAT[k] || MAT0, n = w * h;
+        const M = new Uint8Array(n), lum = new Float32Array(n), mf = new Float32Array(n); for (let i = 0; i < n; i++) { M[i] = px[i * 4 + 3] > 150 ? 1 : 0; mf[i] = M[i]; lum[i] = M[i] ? (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 765 : 0; }
+        const M2 = k === 'wallshelf' || k === 'basket' ? M : fill(M, w, h), D = dist(M2, w, h); let mx = 0; for (const d of D) if (d > mx) mx = d;
+        const R = Math.min(rb, Math.max(3, mx / U)); let Z = new Float32Array(n); for (let i = 0; i < n; i++) { const d = Math.min(1, D[i] / U / R); Z[i] = Math.sqrt(Math.max(0, 1 - (1 - d) * (1 - d))) * R * (R > 25 ? .75 : 1); }
+        Z = blur(Z, w, h, (R < 20 ? 1.6 : 3) * U); const mb = blur(mf, w, h, 2 * U), lb = blur(lum, w, h, 2 * U); for (let i = 0; i < n; i++) lb[i] /= mb[i] + 1e-3;
+        const A = new Uint8Array(n * 4), B = new Uint8Array(n * 4), cyl = k === 'candle' || k === 'pencup', b8 = v => Math.max(0, Math.min(255, Math.round(v)));
+        const glass = it && it.gl === 'door' && it.slots ? it.slots.filter((s, i) => { const v = String(it.see || '').split(','); return (v.length > 1 ? v[i] : v[0]) === '1'; }) : [], fm = lit && it && it.fire && it.flame, lamp = lit && k === 'lamp' && it && mouthOf(it), P = PAD * U;
+        for (let y = 0; y < h; y++) {
+            let l = -1, r = -1; if (cyl) for (let x = 0; x < w; x++) if (M2[y * w + x]) { if (l < 0) l = x; r = x; }
+            for (let x = 0; x < w; x++) {
+                const i = y * w + x, j = i * 4, al = px[j + 3]; A[j + 3] = al; A[j] = A[j + 1] = 128; if (!al) continue;
+                const xa = Math.max(0, x - 1), xb = Math.min(w - 1, x + 1), ya = Math.max(0, y - 1) * w, yb = Math.min(h - 1, y + 1) * w;
+                let gx = (Z[y * w + xb] - Z[y * w + xa]) / 2 * U, gy = (Z[yb + x] - Z[ya + x]) / 2 * U;
+                if (cyl && r - l > 8) { const u = Math.max(-1, Math.min(1, (x - l) / (r - l) * 2 - 1)) * .95; gx = -u / Math.sqrt(Math.max(.06, 1 - u * u)) * .9; gy *= .3; }
+                if (D[i] > 4 * U) { gx += (lb[y * w + xb] - lb[y * w + xa]) / 2 * U * dt * 7; gy += (lb[yb + x] - lb[ya + x]) / 2 * U * dt * 7; }
+                const X = (x - P) / (w - 2 * P) * 100, Y = (y - P) / (h - 2 * P) * 100; let s = k === 'vase' && Y < 56 ? .1 : sp, e = 0;
+                if (glass.some(q => X > q[0] && X < q[2] && Y > q[1] && Y < q[3])) { s = 1; gx *= .15; gy *= .15; }
+                if (fm) { const q = it.flame, ex = (X - (q[0] + q[2]) / 2) / 100 * W0 / 15, ey = (Y - (q[1] + q[3]) / 2) / 100 * H0 / 24; e = Math.exp(-ex * ex - ey * ey); }
+                if (lamp) { const a = px[j], g = px[j + 1], b = px[j + 2]; e = lamp.shade ? (Y < lamp.y + 2 ? .85 : 0) : a > 236 && g > 222 && b > 110 && a - b > 20 && a - g < 24 ? 1 : 0; }
+                const nz = 1 / Math.sqrt(1 + gx * gx + gy * gy);
+                A[j] = b8(-gx * nz * 127 + 128); A[j + 1] = b8(-gy * nz * 127 + 128); A[j + 2] = b8(e * 255); B[j] = b8(Math.min(60, Z[i]) * .8 / 64 * 255); B[j + 1] = b8(s * 255); B[j + 3] = 255;
+            }
+        }
+        return { t1: mkTex(w, h, A), t2: mkTex(w, h, B) };
+    }
+    /* 💡 갓 입구 = 상품 glow 의 1 · 2번 점 · 비추는 쪽 = 나머지 점 · 입구가 넓고 아래를 보면 천 갓 (갓이 통째로 은은하게) */
+    function mouthOf(it, fl) {
+        const P = (Array.isArray(it.glow) ? it.glow : []).map(p => [fl ? 100 - p[0] : +p[0], +p[1]]); if (P.length < 3) return null;
+        const x = (P[0][0] + P[1][0]) / 2, y = (P[0][1] + P[1][1]) / 2, R = P.slice(2), dx = (R.reduce((a, p) => a + p[0], 0) / R.length - x) * it.w, dy = (R.reduce((a, p) => a + p[1], 0) / R.length - y) * it.h, d = Math.hypot(dx, dy) || 1;
+        return { x, y, dx: dx / d, dy: dy / d, shade: Math.abs(P[0][0] - P[1][0]) > 60 && Math.abs(P[0][1] - P[1][1]) < 6 && Math.abs(dx / d) < .35 };
+    }
+    function sprite(el) {
+        const w = num(el, 'width'), h = num(el, 'height'), vol = el.classList.contains('dk-vol'), fr = el.classList.contains('dk-front'); if (!(w > 3 && h > 3)) return null;
+        const it = vol || fr ? null : dkDef(el), k = vol ? 'book' : fr ? 'basket' : it.kind, lit = el.classList.contains('lit'), fl = el.classList.contains('dk-fl'), im = vol ? null : el.querySelector('img'), src = vol ? '' : im && im.src; if (!vol && !src) return null;
+        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', key = [vol ? 'vol' : src, w, h, lit, fl, mk].join('|'); if (SPR.has(key)) return SPR.get(key);
+        const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1, f = lit && it && it.fire ? imgOf(it.fire) : 1; if (!a || !b || !f) return null;
+        const c = mkCanvas((w + PAD * 2) * U, (h + PAD * 2) * U), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / (w + PAD * 2), c.height / (h + PAD * 2)); x.translate(PAD, PAD);
+        if (vol) { x.fillStyle = '#888'; rrPath(x, 0, 0, w, h, 6); x.fill(); }
+        else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } if (f !== 1) { const q = it.flame; x.drawImage(f, q[0] / 100 * w, q[1] / 100 * h, (q[2] - q[0]) / 100 * w, (q[3] - q[1]) / 100 * h); } x.restore(); }
+        const mit = it && fl ? Object.assign({}, it, { slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
+        let s = null; try { s = build(c, k, mit, lit, w, h); } catch (e) { console.warn('🌙 소품 겉모양', k, e); }
+        if (SPR.size > 260) { SPR.forEach(o => { if (o) { G.g.deleteTexture(o.t1); G.g.deleteTexture(o.t2); } }); SPR.clear(); }
+        SPR.set(key, s); return s;
+    }
+
+    /* ---------- 책상 읽기 ---------- */
+    const ZS = new WeakMap();                                                 // 소품마다 깊이 (조금씩 따라가요 · 빛이 툭 바뀌지 않게)
+    const els = () => [...stage().querySelectorAll('.desk-item, .dk-vol, .dk-front')].filter(e => e.style.display !== 'none' && !e.classList.contains('dk-lt'));
+    function region() { const R = stage().getBoundingClientRect(), s = DK.s || 1; return { x: -R.left / s, y: -R.top / s, w: innerWidth / s, h: innerHeight / s }; }
+    function depth(el, sf, d) {
+        const k = el.classList.contains('dk-vol') ? '' : dkDef(el).kind, b = num(el, 'top') + num(el, 'height');
+        if (k === 'wallshelf') return 70; if (el.classList.contains('wall')) return 12;
+        const up = d < 5 && (dkItemBox(el) || (deskOn(el, sf) || {}).el); if (up && up !== el) return depth(up, sf, d + 1) + (dkKindFurn(dkDef(up).kind) && dkDef(up).kind !== 'wallshelf' ? -8 : 10);
+        return b >= BACK + 8 ? (b - BACK) * 2 : 40;
+    }
+    function signOf(L, r) { return [r.x, r.y, r.w, r.h].map(Math.round).join() + L.map(e => { const s = e.style, i = e.classList.contains('dk-vol') ? null : e.querySelector('img'); return Math.round(num(e, 'left')) + ',' + Math.round(num(e, 'top')) + s.width + s.zIndex + (e.classList.contains('lit') ? 'L' + s.getPropertyValue('--lt') : '') + (e.classList.contains('dk-fl') ? 'F' : '') + (i ? i.src.length + i.src.slice(-12) : ''); }).join('|') + (window.dlBulbs ? dlBulbs().map(b => Math.round(b.x / 3) + ',' + Math.round(b.y / 3)).join() : ''); }
+
+    /* ---------- 빛 계산 (1초에 많아도 10번) ---------- */
+    let LIST = [], RG = null;
+    function calc(L, r) {
+        const g = G.g, now = performance.now(), k = (DK.bs || DK.s) / DK.s, ln = [BACK, BACK + (FRONT - BACK) * k], rg = [r.x, r.y, r.w, r.h]; RG = rg;
+        size(Math.min(LW, Math.round(innerWidth * (devicePixelRatio || 1))), Math.round(Math.min(LW, innerWidth * (devicePixelRatio || 1)) * innerHeight / innerWidth));
+        [G.cv, G.sc].forEach(c => { if (c.parentNode !== stage()) stage().appendChild(c); Object.assign(c.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); });
+        const sf = deskSurfs(null), mv = now < kickT ? kicked : new Set(); let soft = false;
+        LIST = L.map(el => {
+            const fr = el.classList.contains('dk-front'), base = fr ? L.find(e => e.dataset.u === el.dataset.fu && e !== el) || el : el, tz = depth(base, sf, 0), z0 = ZS.has(el) ? ZS.get(el) : tz, z = Math.abs(tz - z0) < 4 ? tz : z0 + (tz - z0) * .5; if (z !== tz) soft = true; ZS.set(el, z);
+            const b = num(el, 'top') + num(el, 'height'), it = fr || el.classList.contains('dk-vol') ? null : dkDef(el);
+            return { el, it, z, off: b >= BACK + 8 || z > 90 ? Math.min(200, Math.max(0, z / 2)) : 0, fl: el.classList.contains('flat') || !!(it && it.kind === 'vase' && it.w / it.h > 1.6), s: sprite(el), o: +el.style.zIndex || 0, mv: mv.has(el) };
+        }).sort((a, b) => a.o - b.o);
+        LIST.forEach((t, i) => { t.rk = (i + 1) / 255; });
+        act = LIST.filter(t => t.mv && t.s && !t.fl);
+        /* 불빛 */
+        const Ls = [], Fs = [], hl = [];
+        LIST.forEach(t => {
+            if (!t.it || !t.el.classList.contains('lit')) return; const el = t.el, x = num(el, 'left'), y = num(el, 'top'), w = num(el, 'width'), h = num(el, 'height'), c = el.style.getPropertyValue('--lt').trim(), fl = el.classList.contains('dk-fl');
+            if (t.it.fire) { const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h; Fs.push({ x: x + dx, y: y + dy - t.off - 4, z: t.z + 28, r: 150, c: tint(c, .52, [1, .5, .26]), d: [0, 0, 1, 0] }); hl.push({ el, dx, dy, r: 82, k: .5, c: tint(c, 1, [1, .69, .55]) }); return; }
+            const m = mouthOf(t.it, fl); if (!m) return; const dx = m.x / 100 * w, dy = (m.shade ? m.y * .57 : m.y) / 100 * h;
+            Ls.push(m.shade ? { x: x + dx, y: y + dy - t.off + 20, z: t.z + 50, r: 200, c: tint(c, .52, [1, .66, .47]), d: [0, 0, 1, 3] } : { x: x + dx, y: y + dy - t.off, z: t.z + 24, r: 330, c: tint(c, 1, [1, .7, .55]), d: [m.dx, m.dy, -.34, 1] });
+            hl.push({ el, dx, dy, r: m.shade ? 180 : 105, k: m.shade ? .3 : .4, c: tint(c, 1, [1, .85, .85]) });
+        });
+        const room = Math.max(1, NL - Ls.length), B = window.dlBulbs ? dlBulbs() : [], per = Math.ceil(B.length / room);   // 전구가 많으면 이웃끼리 묶어요
+        for (let i = 0; i < B.length && Ls.length < NL; i += per) { const q = B.slice(i, i + per), a = f => q.reduce((s, b) => s + f(b), 0) / q.length; Ls.push({ x: a(b => b.x), y: a(b => b.y) + 4, z: 46, r: 84 + (per - 1) * 12, c: tint(q[0].c, .27 * per, [1, .76, .85]), d: [0, 0, 1, 2] }); }
+        flames = Fs.length; halo = hl.slice(0, NL);
+        /* 겉모양 한 장 */
+        g.disable(g.BLEND); g.disable(g.SCISSOR_TEST);
+        const at = el => [(num(el, 'left') - PAD - r.x) / r.w, (num(el, 'top') - PAD - r.y) / r.h, (num(el, 'width') + PAD * 2) / r.w, (num(el, 'height') + PAD * 2) / r.h];
+        const base = f => { const P = use('base', f, {}); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); quad(); };
+        const put = (t, f) => { if (!t.s) return; const P = use('item', f, { t1: t.s.t1, t2: t.s.t2 }, at(t.el)); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zo'), t.z, t.off); g.uniform1f(P.u('rk'), t.rk); g.uniform1f(P.u('em'), 1); g.uniform1f(P.u('fl'), t.fl ? 1 : 0); quad(); };
+        const F = G.fb; base(F.A); LIST.forEach(t => { if (!act.includes(t)) put(t, F.A); });
+        const cut = t => { const q = at(t.el), x = Math.floor(q[0] * G.w) - 2, y = Math.floor(q[1] * G.h) - 2; g.scissor(x, y, Math.ceil(q[2] * G.w) + 4, Math.ceil(q[3] * G.h) + 4); };
+        if (act.length) { g.enable(g.SCISSOR_TEST); act.forEach(t => { cut(t); base(F.B); }); g.disable(g.SCISSOR_TEST); act.forEach(t => { put(t, F.B); t.cq = at(t.el); }); }
+        const pass = (N, amb, fa, fb) => {
+            const pr = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3); N.slice(0, NL).forEach((l, i) => { pr.set([l.x, l.y, l.z, l.r], i * 4); dd.set(l.d, i * 4); cc.set(l.c, i * 3); });
+            const go = (f, src, p, bt) => { const P = use('light', f, { N: src.t[0], M: src.t[1], B: bt }); g.uniform4fv(P.u('P'), pr); g.uniform4fv(P.u('D'), dd); g.uniform3fv(P.u('C'), cc); g.uniform1i(P.u('cnt'), Math.min(NL, N.length)); g.uniform4f(P.u('rg'), ...rg); g.uniform1f(P.u('amb'), amb); g.uniform1f(P.u('pass'), p); };
+            go(F.b1, F.A, 0, F.b2.t[0]); quad(); let P = use('blur', F.b2, { t: F.b1.t[0] }); g.uniform2f(P.u('d'), 1 / 240, 0); quad(); P = use('blur', F.b1, { t: F.b2.t[0] }); g.uniform2f(P.u('d'), 0, 1 / 135); quad();
+            go(fa, F.A, 1, F.b1.t[0]); quad(); if (act.length) { go(fb, F.B, 1, F.b1.t[0]); g.enable(g.SCISSOR_TEST); act.forEach(t => { cut(t); quad(); }); g.disable(g.SCISSOR_TEST); }
+        };
+        pass(Ls, 1, F.La, F.Lb);
+        if (flames) pass(Fs, 0, F.Fa, F.Fb); else [F.Fa, F.Fb].forEach(f => { g.bindFramebuffer(g.FRAMEBUFFER, f.f); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); });
+        return soft;
+    }
+    /* ---------- 화면에 (가벼워요 · 촛불 흔들림 · 움직이는 소품 따라가기) ---------- */
+    function show() {
+        if (!G || !G.fb || !RG) return; const g = G.g, F = G.fb, T = performance.now(), f = .9 + .07 * Math.sin(T * .0071) + .05 * Math.sin(T * .0173 + 1) + .03 * Math.sin(T * .031 + 2), r = { x: RG[0], y: RG[1], w: RG[2], h: RG[3] };
+        const gp = new Float32Array(NL * 4), gc = new Float32Array(NL * 3); halo.forEach((h, i) => { gp.set([num(h.el, 'left') + h.dx, num(h.el, 'top') + h.dy, h.r, h.k], i * 4); gc.set(h.c, i * 3); });
+        const com = (P, md) => { g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('f'), f); g.uniform1f(P.u('md'), md); };
+        for (const md of [1, 0]) {
+            g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], N: F.A.t[0], t1: F.A.t[0] }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
+            if (act.length) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); act.forEach(t => {
+                const q = [(num(t.el, 'left') - PAD - r.x) / r.w, (num(t.el, 'top') - PAD - r.y) / r.h, (num(t.el, 'width') + PAD * 2) / r.w, (num(t.el, 'height') + PAD * 2) / r.h];
+                P = use('show', null, { L: F.Lb.t[0], S: F.Lb.t[1], FL: F.Fb.t[0], FS: F.Fb.t[1], N: F.A.t[0], t1: t.s.t1 }, [q[0], 1 - q[1] - q[3], q[2], q[3]]); com(P, md); g.uniform1f(P.u('mv'), 1); g.uniform4f(P.u('cq'), ...t.cq); g.uniform4f(P.u('nq'), ...q); g.uniform1f(P.u('rk'), t.rk); quad(); }); }
+            if (md) G.c2.drawImage(G.cv, 0, 0, G.sc.width, G.sc.height);
+        }
+    }
+    /* 1초에 10번 살펴보기 : 바뀐 게 있을 때만 계산 */
+    function tick() {
+        timer = 0; if (!on) return; timer = setTimeout(tick, 1000 / FPS);
+        if (!seen()) return;
+        if (!G) { G = init(); if (!G) { on = false; H.classList.remove('rd-on'); showMsg('이 기기에서는 방 불을 끌 수 없어요.'); return; } }
+        const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
+        if (s !== sig || need) { need = false; sig = s; if (calc(L, r)) need = true; RD.n++; show(); } else if (flames) show();
+    }
+    function frame() { if (!on || performance.now() > kickT) { raf = 0; return; } raf = requestAnimationFrame(frame); if (seen()) show(); }
+    const RD = window.RD = { n: 0 };                                          // 🔎 시험용 : 계산한 횟수
+    /* 소품이 움직여요 (끌기 · 떨어지기) → 이제부터 그 소품만 따로 그려요 */
+    window.rdKick = L => {
+        if (!on) return; const now = performance.now(), fresh = now > kickT || L.some(e => !kicked.has(e)); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260;
+        if (fresh && G && seen()) { clearTimeout(timer); tick(); } if (!raf) raf = requestAnimationFrame(frame);
+    };
+    window.rdOn = () => on;
+    window.rdCan = seen;                                                      // 책상이 보일 때만 끄고 켜요
+    window.rdSet = v => {
+        if (v === on) return; on = v; sig = '';
+        if (v) { tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
+        clearTimeout(timer); H.classList.remove('rd-on'); setTimeout(() => { if (!on) drop(); }, 800);   // 밝아진 뒤 그래픽 그림을 비워요
+    };
+})();
+(window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomdark'] = true;
