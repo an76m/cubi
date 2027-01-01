@@ -72,11 +72,11 @@ void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.
  vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.8+wax*1.3;spe+=wax*.1;a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
         blur: HD + 'out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=vec4(0.);float w=0.;for(int i=-12;i<=12;i++){float f=float(i),k=exp(-f*f/60.);c+=texture(t,v+d*f)*k;w+=k;}o=c/w;}',
         /* 화면에 : 움직이는 소품은 계산한 자리(cq)의 빛을 지금 자리에 */
-        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,GL,GS,N,t1,R0,R1,R2,R3,Q0,Q1,Q2,Q3;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}],RC[16];uniform int gn,bn,rn;uniform float f,md,mv,rk,br,lean;uniform vec3 U[40],UC[40];
+        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,GL,GS,N,t1,R0,R1,R2,R3,Q0,Q1,Q2,Q3;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}],RC[16];uniform int gn,bn,rn;uniform float f,md,mv,rk,br,lean;uniform vec3 U[40],UC[40];uniform vec4 FP[8],FQ[8];uniform int fn;
 vec3 dc(vec3 c){return pow(c,vec3(2.2));}vec3 mx(vec4 k,int i){k*=k*2.;return k.r*RC[i]+k.g*RC[i+1]+k.b*RC[i+2]+k.a*RC[i+3];}
 void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.zw;s=nq.xy+w*nq.zw;al=texture(t1,w).a;if(al<.02||texture(N,s).a>rk)discard;}
  vec3 l=dc(texture(L,u).rgb)+mix(dc(texture(FL,u).rgb),dc(texture(GL,u).rgb),lean)*f,c;if(rn>0)l+=mx(texture(R0,u),0);if(rn>4)l+=mx(texture(R1,u),4);if(rn>8)l+=mx(texture(R2,u),8);if(rn>12)l+=mx(texture(R3,u),12);float h=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
- vec2 pp=rg.xy+s*rg.zw;if(md<.5){c=pow(min(l,1.),vec3(1./2.2));if(mv>.5?rk<=br:texture(N,s).a<=br){for(int i=0;i<bn;i++){vec2 d=pp-U[i].xy;c=max(c,mix(c,UC[i],min(1.,1.3*U[i].z*exp(-dot(d,d)/150.))));}}}else{vec3 x=texture(S,u).rgb,y=mix(texture(FS,u).rgb,texture(GS,u).rgb,lean);x=x*x+y*y*f;if(rn>0)x+=mx(texture(Q0,u),0);if(rn>4)x+=mx(texture(Q1,u),4);if(rn>8)x+=mx(texture(Q2,u),8);if(rn>12)x+=mx(texture(Q3,u),12);c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=pp;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
+ vec2 pp=rg.xy+s*rg.zw;if(md<.5){c=pow(min(l,1.),vec3(1./2.2));if(mv>.5?rk<=br:texture(N,s).a<=br){for(int i=0;i<bn;i++){vec2 d=pp-U[i].xy;c=max(c,mix(c,UC[i],min(1.,1.3*U[i].z*exp(-dot(d,d)/150.))));}}float ra=mv>.5?rk:texture(N,s).a;for(int i=0;i<fn;i++){if(ra>FQ[i].y+.002)continue;float up=(FP[i].y-pp.y)/FP[i].w,hw=FP[i].z*mix(1.,.2,smoothstep(.3,1.,up)),x=(pp.x-FP[i].x-FQ[i].x*up*FP[i].w)/hw,y=(up-.47)/.53,k=x*x+y*y;c=mix(c,vec3(1.),exp(-k*k)*(1.-smoothstep(.8,1.02,up)));}}else{vec3 x=texture(S,u).rgb,y=mix(texture(FS,u).rgb,texture(GS,u).rgb,lean);x=x*x+y*y*f;if(rn>0)x+=mx(texture(Q0,u),0);if(rn>4)x+=mx(texture(Q1,u),4);if(rn>8)x+=mx(texture(Q2,u),8);if(rn>12)x+=mx(texture(Q3,u),12);c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=pp;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
  o=vec4(c+h,al);}`
     };
     function init() {
@@ -137,7 +137,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const R = Math.min(rb, Math.max(3, mx / U)); let Z = new Float32Array(n); for (let i = 0; i < n; i++) { const d = Math.min(1, D[i] / U / R); Z[i] = Math.sqrt(Math.max(0, 1 - (1 - d) * (1 - d))) * R * (R > 25 ? .75 : 1); }
         Z = blur(Z, w, h, (R < 20 ? 1.6 : 3) * U); const mb = blur(mf, w, h, 2 * U), lb = blur(lum, w, h, 2 * U); for (let i = 0; i < n; i++) lb[i] /= mb[i] + 1e-3;
         const A = new Uint8Array(n * 4), B = new Uint8Array(n * 4), cyl = k === 'candle' || k === 'pencup', b8 = v => Math.max(0, Math.min(255, Math.round(v)));
-        const glass = it && it.gl === 'door' && it.slots ? it.slots.filter((s, i) => { const v = String(it.see || '').split(','); return (v.length > 1 ? v[i] : v[0]) === '1'; }) : [], fm = lit && it && it.fire && it.flame, lamp = lit && k === 'lamp' && it && mouthOf(it), P = PAD * U;
+        const glass = it && it.gl === 'door' && it.slots ? it.slots.filter((s, i) => { const v = String(it.see || '').split(','); return (v.length > 1 ? v[i] : v[0]) === '1'; }) : [], lamp = lit && k === 'lamp' && it && mouthOf(it), P = PAD * U;
         for (let y = 0; y < h; y++) {
             let l = -1, r = -1; if (cyl) for (let x = 0; x < w; x++) if (M2[y * w + x]) { if (l < 0) l = x; r = x; }
             for (let x = 0; x < w; x++) {
@@ -148,7 +148,6 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
                 if (D[i] > 4 * U) { gx += (lb[y * w + xb] - lb[y * w + xa]) / 2 * U * dt * 7; gy += (lb[yb + x] - lb[ya + x]) / 2 * U * dt * 7; }
                 const X = (x - P) / (w - 2 * P) * 100, Y = (y - P) / (h - 2 * P) * 100; let s = k === 'vase' && Y < 56 ? .1 : sp, e = 0;
                 if (glass.some(q => X > q[0] && X < q[2] && Y > q[1] && Y < q[3])) { s = 1; gx *= .15; gy *= .15; }
-                if (fm) { const q = it.flame, ex = (X - (q[0] + q[2]) / 2) / 100 * W0 / 15, ey = (Y - (q[1] + q[3]) / 2) / 100 * H0 / 24; e = Math.exp(-ex * ex - ey * ey); }
                 if (lamp) { const a = px[j], g = px[j + 1], b = px[j + 2]; e = lamp.shade ? (Y < lamp.y + 2 ? .85 : 0) : a > 236 && g > 222 && b > 110 && a - b > 20 && a - g < 24 ? 1 : 0; }
                 const nz = 1 / Math.sqrt(1 + gx * gx + gy * gy);
                 A[j] = b8(-gx * nz * 127 + 128); A[j + 1] = b8(-gy * nz * 127 + 128); A[j + 2] = b8(e * 255); B[j] = b8(Math.min(60, Z[i]) * .8 / 64 * 255); B[j + 1] = b8(s * 255); B[j + 3] = 255;
@@ -166,10 +165,10 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const w = num(el, 'width'), h = num(el, 'height'), vol = el.classList.contains('dk-vol'), fr = el.classList.contains('dk-front'); if (!(w > 3 && h > 3)) return null;
         const it = vol || fr ? null : dkDef(el), k = vol ? 'book' : fr ? 'basket' : it.kind, lit = el.classList.contains('lit'), fl = el.classList.contains('dk-fl'), im = vol ? null : el.querySelector('img'), src = vol ? '' : im && im.src; if (!vol && !src) return null;
         const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', key = [vol ? 'vol' : src, w, h, lit, fl, mk].join('|'); if (SPR.has(key)) return SPR.get(key);
-        const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1, f = lit && it && it.fire ? imgOf(it.fire) : 1; if (!a || !b || !f) return null;
+        const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1; if (!a || !b) return null;
         const c = mkCanvas((w + PAD * 2) * U, (h + PAD * 2) * U), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / (w + PAD * 2), c.height / (h + PAD * 2)); x.translate(PAD, PAD);
         if (vol) { x.fillStyle = '#888'; rrPath(x, 0, 0, w, h, 6); x.fill(); }
-        else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } if (f !== 1) { const q = it.flame; x.drawImage(f, q[0] / 100 * w, q[1] / 100 * h, (q[2] - q[0]) / 100 * w, (q[3] - q[1]) / 100 * h); } x.restore(); }
+        else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } x.restore(); }
         const mit = it && fl ? Object.assign({}, it, { slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
         let s = null; try { s = build(c, k, mit, lit, w, h); } catch (e) { console.warn('🌙 소품 겉모양', k, e); }
         if (SPR.size > 260) { SPR.forEach(o => { if (o) { G.g.deleteTexture(o.t1); G.g.deleteTexture(o.t2); } }); SPR.clear(); }
@@ -209,7 +208,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
             if (t.it.fire) {
                 const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h, top = q[3] / 100 * h;
                 Fs.push({ el, x: x + dx, y: y + dy - t.off - 7, z: t.z + 30, r: 76, c: fireC(c), d: [w * .465, h - top + 16, h - top, y + top] });
-                hl.push({ el, fire: 1, dx, dy: dy - 4, r: 46, k: .75, c: fireH(c, [1, .667, .39]) }, { el, fire: 1, dx, dy: dy - 8, r: 210, k: .17, c: fireH(c, [1, .444, .214]) }); return; }
+                hl.push({ el, fire: 1, dx, dy: dy - 4, r: 46, k: .75, c: fireH(c, [1, .667, .39]), fb: top, fw: (q[2] - q[0]) / 200 * w, fh: (q[3] - q[1]) / 100 * h, rk: t.rk }, { el, fire: 1, dx, dy: dy - 8, r: 210, k: .17, c: fireH(c, [1, .444, .214]) }); return; }
             const m = mouthOf(t.it, fl); if (!m) return; const dx = m.x / 100 * w, dy = (m.shade ? m.y * .57 : m.y) / 100 * h;
             Ls.push(m.shade ? { x: x + dx, y: y + dy - t.off + 20, z: t.z + 50, r: 200, c: tint(c, .52, [1, .66, .47]), d: [0, 0, 1, 3], nr: w * .6, ow: t.rk } : { x: x + dx, y: y + dy - t.off, z: t.z + 24, r: 330, c: tint(c, 1, [1, .7, .55]), d: [m.dx, m.dy, -.34, 1], nr: 40, ow: t.rk });
             hl.push({ el, dx, dy, r: m.shade ? 180 : 105, k: m.shade ? .3 : .4, c: tint(c, 1, [1, .85, .85]) });
@@ -268,7 +267,9 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const gp = new Float32Array(NL * 4), gc = new Float32Array(NL * 3); halo.forEach((h, i) => { const q = h.fire ? wv(h.el) : null; gp.set([num(h.el, 'left') + h.dx + (q ? q.l * 8 : 0), num(h.el, 'top') + h.dy, h.r, h.k * (q ? q.h : 1)], i * 4); gc.set(h.c, i * 3); });
         W.forEach((q, el) => { const m = el.querySelector(':scope > .dk-flame'); if (m) m.style.transform = `skewX(${(-q.l * 13).toFixed(1)}deg) scaleY(${(.72 + .3 * q.h).toFixed(3)})`; });
         const BL = (window.dlBulbs ? dlBulbs() : []).slice(0, 40), ub = new Float32Array(120), uc = new Float32Array(120), SE = seats(window.dlBulbs ? dlBulbs() : []), rc = new Float32Array(48), rt = s => Object.fromEntries([0, 1, 2, 3].flatMap(k => { const q = G.rp[s + k] || F.b1; return [['R' + k, q.t[0]], ['Q' + k, (q.t[1] || q.t[0])]]; })), rz = BL.length ? LIST.filter(t => t.o <= BL[0].o).length / 255 + .001 : 0; BL.forEach((b, i) => { const m = Math.max(...b.c, 1); ub.set([b.sx, b.sy, b.b], i * 3); uc.set(b.c.map(v => .95 * (.35 + .65 * v / m)), i * 3); }); SE.forEach((q, i) => q.forEach(b => glow(b.c).forEach((v, j) => { rc[i * 3 + j] += v * .27 * b.b; })));   // 💡 켠 전구 = 바로 그 자리에서 밝게 (흔들려도 따라가요 · 앞에 놓인 것에는 안 비쳐요)
-        const com = (P, md) => { g.uniform3fv(P.u('U'), ub); g.uniform3fv(P.u('UC'), uc); g.uniform3fv(P.u('RC'), rc); g.uniform1i(P.u('rn'), G.rk[0] ? SE.length : 0); g.uniform1i(P.u('bn'), BL.length); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('f'), f); g.uniform1f(P.u('lean'), lean); g.uniform1f(P.u('md'), md); };
+        /* 🕯️ 불꽃 자리 = 어둠을 비워 둬요 : 불꽃 그림과 같은 기울기 · 높이로 같이 흔들려요 (소품 그림에 넣으면 멈춘 불꽃이 뒤에 한 겹 더 보여요 · 도련 01-02) */
+        const FM = halo.filter(h => h.fb).slice(0, 8), fp = new Float32Array(32), fq = new Float32Array(32); FM.forEach((h, i) => { const q = wv(h.el); fp.set([num(h.el, 'left') + h.dx, num(h.el, 'top') + h.fb, h.fw, h.fh * (.72 + .3 * q.h)], i * 4); fq.set([Math.tan(q.l * 13 * Math.PI / 180), h.rk], i * 4); });
+        const com = (P, md) => { g.uniform4fv(P.u('FP'), fp); g.uniform4fv(P.u('FQ'), fq); g.uniform1i(P.u('fn'), FM.length); g.uniform3fv(P.u('U'), ub); g.uniform3fv(P.u('UC'), uc); g.uniform3fv(P.u('RC'), rc); g.uniform1i(P.u('rn'), G.rk[0] ? SE.length : 0); g.uniform1i(P.u('bn'), BL.length); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('f'), f); g.uniform1f(P.u('lean'), lean); g.uniform1f(P.u('md'), md); };
         for (const md of [1, 0]) {
             g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], GL: F.Ga.t[0], GS: F.Ga.t[1], N: F.A.t[0], t1: F.A.t[0], ...rt('a') }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
             if (act.length) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); act.forEach(t => {
