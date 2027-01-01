@@ -4,7 +4,7 @@
    - 책상 그림은 그대로 두고 그 위에 두 겹 = 어둠(곱하기) + 반짝임(스크린) → 시계 · 불꽃 · 서랍도 그대로 움직여요
    - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
    - 💡 전구줄 (도련 01-01) = 전구 자리마다 '그 전구 하나가 켜졌을 때의 빛' 을 색 없이 한 번만 계산해 둬요 (G.rp · 그림 한 장에 네 자리) → 깜빡임 · 색이 바뀌어도 다시 계산하지 않고 켜진 만큼 · 지금 색으로 더하기만 · 흔들린 전구 자리만 다시
-   - 💻 컴퓨터 화면 = 네모난 불빛 (늘 켜져 있어요 · 화면 자리 = 소품.scr) : 앞으로만 비춰요 → 앞 책상 · 키보드 · 옆 물건 테두리 · 책상에 비친 화면
+   - 💻 컴퓨터 화면 = 네모난 불빛 (늘 켜져 있어요 · 화면 자리 = 소품.scr) : 화면만 밝고 몸통은 어두워요 · 앞으로만 비춰요 → 키보드는 화면 가까운 줄의 윗모서리만 · 앞 책상 · 옆 물건 테두리 · 책상에 비친 화면
    - 그림자 = 모든 불빛 (스탠드 · 캔들 · 전구) 이 모든 소품의 깊이를 보고 드리워요 (shadow · shade)
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
    - 저장 · 켤 때 그대로 = js/roomexit.js (여기는 빛만) · 다이어리모드 = js/bookdark.js */
@@ -38,11 +38,11 @@
         light: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[${NL}],D[${NL}],rg;uniform vec3 C[${NL}];uniform int cnt,sn;uniform float amb,pass,NR[${NL}],OW[${NL}];
 ${SHD}
 void main(){vec4 n4=texture(N,v);vec4 m4=texture(M,v);vec3 m=m4.rgb;vec2 q=(n4.rg*255.-128.)/127.;float e=n4.b,sc=1.-m4.a;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
- vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.);bool tb=n.y<-.8&&s<.44;
+ vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);float oc=1.;vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.)),dif=vec3(0.),spe=vec3(0.);bool tb=n.y<-.8&&s<.44;
  for(int i=0;i<${NL};i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*2.7)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.6);at*=smoothstep(l.w*2.7,l.w*.5,r);
   if(D[i].w==4.){ /* 💻 화면 : 네모에서 가장 가까운 점이 비춰요 */
    vec2 hf=D[i].xy;d=vec3(clamp(p.xy,l.xy-hf*.8,l.xy+hf*.8),l.z)-p;r=length(d);K=d/max(r,1.);float ow=step(abs(n4.a-OW[i]),.002),dn=w.y-(l.y+NR[i]+hf.y);
-   if(ow>.5){vec2 o=max(abs(vec2(w.x-l.x,w.y-l.y-NR[i]))-hf,0.);float g=length(o);dif+=C[i]*mix(.34*exp(-g/18.),.75*exp(-g/95.),smoothstep(-10.,46.,dn));if(pass>.5)spe+=C[i]*s*.16*exp(-g/60.)*smoothstep(0.,30.,dn);continue;}
+   if(ow>.5){vec2 o=max(abs(vec2(w.x-l.x,w.y-l.y-NR[i]))-hf,0.);float g=length(o);float kb=smoothstep(6.,44.,dn)*exp(-max(0.,dn-44.)/46.)*exp(-max(0.,abs(w.x-l.x)-hf.x*.7)/(hf.x*.45)),up=smoothstep(.04,.5,-n.y);dif+=C[i]*(.1*exp(-g/6.)+kb*(.17+1.05*up)*(1.-.85*smoothstep(.04,.4,n.y)));if(pass>.5)spe+=C[i]*s*.3*kb*up;oc=dn>0.?mix(.7,.22,smoothstep(40.,130.,dn)):.35;continue;}
    float em=smoothstep(-.22,.75,-K.z),a2=em/(1.+pow(r/l.w,2.)*4.6)*smoothstep(l.w*2.7,l.w*.5,r);if(pass>.5)a2*=shadow(p+n*4.,l.xyz,40.,sn,OW[i]);
    float nl=tb?.2-K.y*.8:dot(n,K);dif+=C[i]*a2*max(0.,(nl+.16)/1.16)*1.5;
    if(tb){float u=(p.z-l.z)*.95-(${BACK}.-l.y-hf.y),x=abs(p.x-l.x)-hf.x,b=10.+max(0.,p.z-l.z)*.12;spe+=C[i]*.3*smoothstep(b,-b,x)*smoothstep(-b,b,u)*smoothstep(hf.y*2.+b,hf.y*2.-b*3.,u)*exp(-max(0.,p.z-l.z)/210.);}
@@ -52,7 +52,7 @@ void main(){vec4 n4=texture(N,v);vec4 m4=texture(M,v);vec3 m=m4.rgb;vec2 q=(n4.r
   if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
   else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
  if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.);return;}
- vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));L=mix(L,vec3(.80,.82,.90),sc);spe=spe*(1.-min(1.,e*3.))*(1.-sc)+vec3(.04,.022,.006)*e*e;
+ vec3 bn=texture(B,v).rgb,L=dif+bn*bn*.9*oc+vec3(.0042,.0046,.0125)*amb;L=mix(L,max(L,vec3(.8,.69,.5)),min(1.,e*1.2));L=mix(L,vec3(.86,.88,.95),sc);spe=spe*(1.-min(1.,e*3.))*(1.-sc)+vec3(.04,.022,.006)*e*e;
  a=vec4(pow(min(L,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(spe,1.)),1.);}`,
         /* 💡 전구 네 자리를 한 번에 (색 없이 · R G B A = 자리 넷) */
         bulb: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[4],rg;uniform int cnt,sn;uniform float pass;
@@ -228,7 +228,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         LIST.forEach(t => {
             const sq = t.it && scrOf(t.it); if (sq) {                              // 💻 컴퓨터 화면
                 const e = t.el, w = num(e, 'width'), h = num(e, 'height'), cx = (sq[0] + sq[2]) / 200, dx = (e.classList.contains('dk-fl') ? 1 - cx : cx) * w, dy = (sq[1] + sq[3]) / 200 * h, a = (sq[2] - sq[0]) / 200 * w, b = (sq[3] - sq[1]) / 200 * h, k = Math.min(1, .45 + Math.sqrt(a * b) / 260);
-                Ls.push({ x: num(e, 'left') + dx, y: num(e, 'top') + dy - t.off, z: t.z - 20, r: 120 + (a + b) * .8, c: SCRC.map(v => v * .8 * k), d: [a, b, 0, 4], nr: t.off, ow: t.rk }); hl.push({ el: e, dx, dy, r: (a + b) * 1.5, k: .16, c: SCRC }); return; }
+                Ls.push({ x: num(e, 'left') + dx, y: num(e, 'top') + dy - t.off, z: t.z - 20, r: 120 + (a + b) * .8, c: SCRC.map(v => v * .8 * k), d: [a, b, 0, 4], nr: t.off, ow: t.rk }); hl.push({ el: e, dx, dy, r: (a + b) * 1.5, k: .06, c: SCRC }); return; }
             if (!t.it || !t.el.classList.contains('lit')) return; const el = t.el, x = num(el, 'left'), y = num(el, 'top'), w = num(el, 'width'), h = num(el, 'height'), c = el.style.getPropertyValue('--lt').trim(), fl = el.classList.contains('dk-fl');
             if (t.it.fire) {
                 const q = t.it.flame, dx = (fl ? 100 - (q[0] + q[2]) / 2 : (q[0] + q[2]) / 2) / 100 * w, dy = (q[1] + q[3]) / 200 * h, top = q[3] / 100 * h;
