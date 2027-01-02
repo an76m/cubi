@@ -152,7 +152,6 @@
             await ledgerLoad();                                              // 📒 장부 먼저 (은퇴한 예전 폴더는 쓰지 않아요 · 영구삭제 한 벌)
             const [settings, cafe] = await Promise.all([fetchKeyFile('settings'), fetchKeyFile('cafe')]);   // 읽지 못하면 여기서 에러 → 아무것도 바꾸지 않음
             drive.newbie = !drive.rootId; diag('start', { mode: drive.local ? 'folder' : 'google', newbie: drive.newbie ? 1 : 0 });   // 🆕 말랑달콤 폴더가 아직 없어요 = 처음 온 다꾸러 (되살리려고 폴더를 뒤지지 않아요 · 요청 줄이기 · 도련 11-05)
-            if (drive.newbie && !(LG.ok && LG.d && LG.d.root) && window.joinGate) await joinGate(drive.local ? '' : drive.token);   // 🚪 처음 온 사람 = 우리나라에서만 (js/presence.js · 외국이면 여기서 흰 화면)
             if (typeof collWhoami === 'function') await collWhoami();        // 🔐 계정을 먼저 알아야 배치.json 을 열 수 있어요 (js/coll.js)
             if (drive.newbie && LG.ok && LG.d.root) await freshStart();      // 🆕 말랑달콤 폴더가 없는데 장부엔 예전 폴더가 있어요 = 폴더를 지우고 다시 왔어요 → 이 계정의 옛 기억을 버려요 (첫 접속자처럼 · 1366 · 처음 온 다꾸러는 장부가 없어서 그대로)
             drive.deskLocked = false; drive.dyBad = false;

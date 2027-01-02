@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/presence.js
    👥 접속 신호 : 로그인한 사람이 다이어리를 쓰는지 말랑달콤 서버 회원 목록에 🟢 on / ⚪ off 를 남겨요 (🎛 관리센터 👥 회원 탭)
-   쓰는 부품 : fbase · stickershare · arrival · dash · drive · drvnet · wall
+   쓰는 부품 : fbase · stickershare · arrival · dash · drive · drvnet · nation
    - 서버 = 말랑달콤 서버 /member (도구/말랑달콤서버/member.js · 도련 12-09 '회원목록도 옮겨줘' · 예전 '말랑달콤 사람들' 앱스크립트와 같은 모양) · 주소 MEMBER_API_URL (비어 있으면 아무것도 안 보내요)
    - 신호는 딱 세 가지 (사람이 많아도 서버가 바쁘지 않게)
        ① 로그인해서 다이어리가 열리면 '들어왔어요' → on
@@ -29,15 +29,6 @@
             const r = await fetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify({ action: 'forget', token: drive.token }) });
             return await r.json();
         };
-        /* 🚪 가입은 우리나라에서만 (도련 2027-01-02) : 처음 온 사람만 서버에 한 번 물어봐요 (js/drvload.js · js/devsave.js) · 말랑달콤 폴더가 있는 사람 (이미 회원) = 안 물어봐요 → 여행 가서도 그대로
-           외국 + 회원 아님 = 아무것도 없는 흰 화면 (blank.html) · 그 사람 드라이브 · 회원 목록에는 아무것도 안 남아요 · 서버가 답이 없으면 (5초) = 그냥 열려요 */
-        window.joinGate = async token => {
-            try {
-                const c = new AbortController(), t = setTimeout(() => c.abort(), 5000), r = await fetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify({ action: 'gate', token: token || '' }), signal: c.signal }), j = await r.json(); clearTimeout(t);
-                if (!j || j.ok || j.error !== 'abroad') return;
-            } catch (e) { return; }
-            location.replace('blank.html'); await new Promise(() => {});     // 여기서 끝 (뒤의 일은 아무것도 안 해요)
-        };
         const prOk = () => MEMBER_API_URL && !pr.stop && typeof drive !== 'undefined' && drive.ready && !drive.guest;
         function prDevice() {
             const ua = navigator.userAgent;
@@ -52,10 +43,10 @@
             try { await ensureToken(); } catch (e) { pr.last = Date.now() - PR_EVERY + 30000; return; }          // 못 닿으면 30초 뒤 다시 (3시간을 기다리면 선물을 늦게 받아요)
             const fb = !!(window.fbHereBegin && fbHereBegin());                // 🔥 파이어스토어 출입증도 같이 받기 (도련 11-25 · 앱스크립트 요청 2번 → 1번 · js/fbase.js fbFromHere)
             try {
-                const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, drive.newbie ? {} : { old: 1 }, fb ? { fb: 1 } : {}, window.sgbUpOnce && sgbUpOnce() ? { sh: 1 } : {})) });
+                const res = await srvFetch(MEMBER_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'here', token: drive.token, dev: prDevice() }, fb ? { fb: 1 } : {}, window.sgbUpOnce && sgbUpOnce() ? { sh: 1 } : {})) });
                 const j = await res.json();
                 if (fb) fbFromHere(j);
-                if (!(j && j.ok) && !(j && j.error === 'abroad')) pr.last = Date.now() - PR_EVERY + 30000;
+                if (!(j && j.ok)) pr.last = Date.now() - PR_EVERY + 30000;
                 if (j && j.ok && typeof wlSetMine === 'function') wlSetMine(j.walls);          // 🖼️ 내가 받은 배경화면 (js/wall.js)
                 if (j && j.ok && j.me) pr.me = String(j.me);
                 if (j && j.ok && j.earn && window.sgbEarnIn) sgbEarnIn(j.earn);                 // 💗 스티커 공유로 받은 하트 (js/stickershare.js)

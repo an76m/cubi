@@ -49,8 +49,6 @@ function svgNest(u, w, h, pre) {
     if (!/viewBox=/.test(a)) { const W = (m[1].match(/\bwidth="([\d.]+)/) || [])[1], H = (m[1].match(/\bheight="([\d.]+)/) || [])[1]; if (W && H) a += ` viewBox="0 0 ${W} ${H}"`; }
     return `<svg${a} x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none">${body}</svg>`;
 }
-/* 🌐 주소 한 곳 (도련 12-11 '흩어진 것들 한 곳에') : 말랑달콤 서버 (편지 · 회원 · 건의 · 스티커 공유 · 모임터) · 상품 서버는 js/prod.js PROD_BASE 한 곳 */
-const MALANG_SERVER = 'https://malang-server.podcast20260131.workers.dev';
 /* ☁ 서버 부르기 한 곳 (도련 12-11 '서버가 꺼졌을 때 앱이 알아서 다시 · 안 되면 서버 상황을 말해 주기') : 말랑달콤 서버를 부르는 곳은 모두 srvFetch
    실패 (연결 안 됨 · 5xx) = 1초 · 2초 · 4초 뒤 다시 (서버를 올리는 몇 초는 모르고 지나가요) · 4xx = 그대로 돌려줘요 · 인터넷이 끊겼으면 바로 그만
    두 번 들어가면 안 되는 일 (편지 보내기 · 신고) = body 에 rq (srvRq()) → 서버가 같은 rq 는 한 번만 (api.js Store) · 안 되면 srvErrText(e) = 인터넷 / 서버 쉬는 중 구분 */
