@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/onedev.js
    🔌 한 번에 한 기기 : 켜짐 표시 · 꺼짐 표시 · 처음 선물 맡기
-   쓰는 부품 : pend · drive · diag · app · drvsync · drvnet · drvname */
+   쓰는 부품 : pend · app · diag · drive · drvsync · dash · drvname */
 
         /* 🔌 한 번에 한 기기만 (도련 11-22 '동시에 켜면 한쪽 기기를 끄게 · 그 뒤로 드라이브에 저장 · 요청은 가능한 안 쓰게')
              켤 때 = 숨은 칸(appDataFolder)에 '열림' 표시 1번 쓰기 (이 기기 파일 하나 · 번호는 이 기기에 기억 · 요청 1번)
@@ -68,7 +68,7 @@
             if (LV.ws || document.hidden || openSlept || drive.local || !drive.ready || drive.guest || drive.stopped || !drive.token || typeof MALANG_SERVER === 'undefined') return;
             try {
                 const w = LV.ws = new WebSocket(MALANG_SERVER.replace(/^http/, 'ws') + '/plaza/on?dev=' + encodeURIComponent(diagDev) + '&tok=' + encodeURIComponent(drive.token));
-                w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === 'on') { LV.n = +m.n || 0; LV.wait.splice(0).forEach(f => f(LV.n)); clearInterval(LV.ping); LV.ping = setInterval(() => { try { w.send('ping'); } catch (er) {} }, 25000); } };
+                w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === 'on') { if (window.rwSky) rwSky(m.w); LV.n = +m.n || 0;   /* 🌦 오늘 우리 지역 날씨 (js/roomwin.js) */ LV.wait.splice(0).forEach(f => f(LV.n)); clearInterval(LV.ping); LV.ping = setInterval(() => { try { w.send('ping'); } catch (er) {} }, 25000); } };
                 w.onclose = w.onerror = () => { if (LV.ws === w) liveOff(); };
             } catch (e) { LV.ws = null; }
         }

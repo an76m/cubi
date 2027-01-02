@@ -9,7 +9,7 @@
    - 그리기 = js/roomdark.js 의 그래픽 장치를 같이 써요 (소품 겉모양 · 깊이가 거기 있어요) : wvis 창 모양 × 소품 그림자 (굽기) → wlight 나무 · 비 · 눈 · 잎 그림자를 얹기
    - 굽기 = 5분마다 한 번 (스르르 겹쳐 바꿔요) · 소품을 옮길 때 · 커튼 · 창문을 움직일 때만 · 움직이는 날씨는 1초 24번 얹기만
    - 창문을 열면 들어와요 = 바람 세기만큼 (없음 안 들어옴 · 산들 가끔 · 센 많이) : 낙엽 · 벚꽃 · 비 = 소품 · 책상에 놓여 앱을 끌 때까지 그대로 (LAND · 메모리에만 · 어디에도 저장 안 해요) · 눈 = 녹아요 (MELT) · 소품 위에 놓인 것은 그 소품의 자식이라 옮기면 같이 가요
-   - 날씨 = 앱을 켤 때 한 번 정하고 끌 때까지 그대로 (달마다 다른 확률 · 아래 MONTH) · 새로 그리지 않는 것 = 움직임 줄이기를 켠 기기 */
+   - 날씨 = 앱을 켤 때 한 번 정하고 끌 때까지 그대로 (달마다 다른 확률 · 아래 MONTH · 관리센터에서 오늘 우리 지역 날씨를 줬으면 그것 = rwSky) · 새로 그리지 않는 것 = 움직임 줄이기를 켠 기기 */
 (function () {
     const H = document.documentElement, mix = (a, b, t) => a + (b - a) * t, mx3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
     const calm = () => !!(window.calmMotion && calmMotion()), stage = () => document.getElementById('deskStage');
@@ -28,6 +28,12 @@
         const d = new Date(); let s = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); const r = () => { s = (s * 16807 + 12345) % 2147483647; return s / 2147483647; }, of = L => { let n = r() * 100; return Math.max(0, L.findIndex(v => (n -= v) < 0)); }; r(); r();
         S.sn = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][d.getMonth()]; S.wx = of(MONTH[d.getMonth()]); S.am = S.wx === 3 && r() < .25 ? 3 : of([35, 45, 20]); S.ss = +(r() < .5); S.wd = S.wx === 3 ? 2 : of(BREEZE[S.sn]);
     })();
+    /* 🌦 도련이 준 오늘 우리 지역 날씨 (관리센터 → 서버 → js/onedev.js 켜짐 연결의 첫 답) [날씨, 양, 바람, 눈 속도] · -1 = 저절로 · 켤 때 한 번만 받고 끌 때까지 그대로 */
+    let sky = false;
+    window.rwSky = w => {
+        if (sky) return; sky = true; if (!Array.isArray(w) || !(w[0] >= 0 && w[0] <= 4)) return; S.wx = w[0]; if (w[1] >= 0 && w[1] <= (S.wx === 3 ? 3 : 2)) S.am = w[1]; else if (S.am === 3 && S.wx !== 3) S.am = 1;
+        if (w[2] >= 0 && w[2] <= 2) S.wd = w[2]; if (w[3] === 0 || w[3] === 1) S.ss = w[3]; FLY.length = 0; M.stk = []; RW.dirty = true; if (live()) rdWin();
+    };
     const KN = s => [[0, 0], [s[0] - 1.6, 4.4], [s[0] + 1.5, 7.5], [12.5, 12.5], [s[1] - 1.3, 17.3], [s[1] + 1.3, 19.9], [24, 24]], warp = (k, x) => { let i = 0; while (i < k.length - 2 && k[i + 1][0] < x) i++; return mix(k[i][1], k[i + 1][1], cl((x - k[i][0]) / (k[i + 1][0] - k[i][0]))); };
     /* ---------- 셋을 섞기 → { amb, sun, rm, dk, soft, A 해, B 달 { w 몫, e 높이, k 방향 } } ---------- */
     function light(hr) {

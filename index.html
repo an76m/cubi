@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102121459">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102122059">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102121459', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102122059', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -803,7 +803,7 @@
     <script src="js/gate.js?v=9e4695ab2d"></script>   <!-- 🚪 로그인 화면 -->
     <script src="js/savebadge.js?v=cd0680dac3"></script>   <!-- ☁ 저장 경고 알림 -->
     <script src="js/drvsync.js?v=75f6f91dc5"></script>   <!-- 🔔 다른 기기에서 바뀐 것 -->
-    <script src="js/onedev.js?v=8e6a5b343f"></script>   <!-- 🔌 한 번에 한 기기 -->
+    <script src="js/onedev.js?v=3c725679e1"></script>   <!-- 🔌 한 번에 한 기기 -->
     <script src="js/keeptry.js?v=5c15b5a3e9"></script>   <!-- 🔁 목록 받기 -->
     <script src="js/deskitem.js?v=999f8c4fcd"></script>   <!-- 🧁 책상 소품 정보 -->
     <script src="js/deskown.js?v=b6844ac000"></script>   <!-- 📦 내 소품 목록 -->
@@ -819,7 +819,7 @@
     <script src="js/deskfly.js?v=a95ba181b6"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
-    <script src="js/roomwin.js?v=ea097367d9"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
+    <script src="js/roomwin.js?v=6b18d8e948"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
     <script src="js/roomdark.js?v=043915c1fd"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
     <script src="js/bookdark.js?v=cf14a58261"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
     <script src="js/deskdrawer.js?v=031dfa2879"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
