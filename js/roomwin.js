@@ -20,7 +20,7 @@
     const SN = [[6.25, 18.9, .37, 1, [1.03, .975, .985]], [5.25, 19.8, .46, 1.07, [1, 1, .965]], [6.6, 18, .33, 1, [1.06, .97, .84]], [7.67, 17.45, .23, .92, [.95, .985, 1.07]]];
     /* ---------- 날씨 : 해 · 달빛 세기, 구름에 씻긴 정도, 번짐, 방 밝기, 방 색, 해 자리를 가운데로, 밤 창밖 빛, 밤 방 밝기, 어두워진 정도 (맑음 · 흐림 · 비 · 천둥번개 · 눈) ---------- */
     const WX = [[1, 0, 0, 1, [1, 1, 1], 0, [0, 0, 0], 1, 0], [.40, .72, 1.25, .90, [1.005, .955, 1.03], .75, [.050, .046, .070], .95, .14], [.36, .80, .35, .70, [.87, .93, 1.09], .8, [.125, .092, .066], .86, .34], [.25, .88, .45, .47, [.80, .86, 1.14], .85, [.085, .072, .085], .74, .62], [.48, .66, .45, 1, [1, .99, 1.045], .7, [.165, .165, .215], 1.9, .06]];
-    const AMT = [.06, .5, 1, .5], WIND = [0, .4, 1], SLOW = .42, TONE = 6.5, CURT = 4.2, LITSUN = .85, SASH = 1.7;   // am 3 = 비 없이 번개만 · 걸리는 시간 (초)
+    const AMT = [.06, .5, 1, .5], WIND = [0, .4, 1], SLOW = .42, TONE = 6.5, CURT = 4.2, LITSUN = .85, SASH = 1.7;   // am 3 = 비 없이 번개만 · 걸리는 시간 (초) · 걷을 때는 창문 빛도 커튼과 같은 시간에 다 들어요 (TONE = 칠 때만 · 도련 01-02)
     /* 달마다 날씨가 나올 몫 [맑음, 흐림, 비, 천둥번개, 눈] · 바람 [없음, 산들, 센] */
     const MONTH = [[50, 22, 5, 0, 23], [50, 23, 10, 0, 17], [50, 25, 22, 0, 3], [50, 25, 25, 0, 0], [52, 24, 24, 0, 0], [40, 28, 28, 4, 0], [24, 26, 40, 10, 0], [34, 26, 31, 9, 0], [46, 25, 27, 2, 0], [60, 22, 18, 0, 0], [50, 25, 23, 0, 2], [50, 22, 7, 0, 21]], BREEZE = [[38, 44, 18], [55, 37, 8], [34, 44, 22], [48, 37, 15]];
     const S = { st: 0, open: 0, wo: 0, cp: 0, wp: 0, cw: 0, cv: 0, tp: 1, rv: 1, sd: 1, wx: 0, am: 1, wd: 0, sn: 0, ss: 0, h: null };    // cp · wp = 커튼 · 창문이 움직인 만큼 (0 ~ 1) · cw = 커튼 흔들림 · tp = 원래 책상 색 (1) · rv = 방 불이 켜진 만큼 · ss = 1 눈이 천천히 · sd = 1 왼쪽 창 · -1 오른쪽 창 · h = 시험용 시각
@@ -252,7 +252,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         /* 한 장면 : 값 섞기 · 바람 · 방 안 (r = 보이는 자리) → { D, ev : 낙엽 그림자가 바뀌었나 } */
         step(now, r) {
             const t = now / 1000, gap = M.last ? (now - M.last) / 1000 : 0, dt = M.dt = Math.min(.1, gap), dq = Math.min(.35, gap), o = S.open; M.last = now; M.t = t; S.rv = near(S.rv, lit(), 1 - Math.exp(-dt * 3));
-            S.cp = go(S.cp, +(S.st > 0), dq / CURT); S.wp = go(S.wp, +(S.st === 2), dq / SASH); S.tp = go(S.tp, toneTo(), dq / TONE); S.open = ez(S.cp); S.wo = ez(S.wp);
+            S.cp = go(S.cp, +(S.st > 0), dq / CURT); S.wp = go(S.wp, +(S.st === 2), dq / SASH); S.tp = go(S.tp, toneTo(), dq / (toneTo() ? TONE : CURT)); S.open = ez(S.cp); S.wo = ez(S.wp);
             const v = dq ? (S.open - o) / dq : 0; for (let i = 0; i < 4; i++) { const h = dt / 4; S.cv += ((v * .55 - S.cw) * 46 - S.cv * 4.6) * h; S.cw += S.cv * h; } if (S.cp === +(S.st > 0) && Math.abs(S.cw) < .006 && Math.abs(S.cv) < .04) S.cw = S.cv = 0;   // 천이 늦게 따라와 흔들리다 멈춰요
             const s = this.slot(); if (s !== sl || !D) { sl = s; D = null; } if (!D || this.dirty) { this.dirty = false; const n = new Date(slot() * 3e5); D = light(S.h == null ? n.getHours() + n.getMinutes() / 60 : S.h); } const b = mix(.35 + .6 * cl(this.amb(true)[1] * 1.15), 1, Math.max(this.tone(), this.rm())).toFixed(2); if (b !== this.rb) { this.rb = b; H.style.setProperty('--rdb', b); }
             let ev = false; if (!calm()) { sim(t, dt); ev = events(t, D); if (r) room(t, dt, D, r); } return { D, ev };
