@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/devsave.js
    🏠 로그인 없이 쓰기 : 이 브라우저 안에 '말랑달콤' 폴더를 만들어 저장 (도련 · 2026-10-13 · 11-09 하나로 통일)
-   쓰는 부품 : login · ownlock · drvfile · drvname · app · gate · install
+   쓰는 부품 : drvfile · login · ownlock · app · drvname · coll · drvsave
    - 첫 화면 '로그인 없이 다꾸하기' → 묻지 않고 바로 이 브라우저 저장공간(IndexedDB 'malang-device')에 (PC · 폰 · 패드 모두 같아요)
    - 🚪 로그인 없이 쓰는 사람은 앱을 열 때마다 첫 화면 (구글 로그인을 늘 권해요 · 도련 11-09) · '로그인 없이 다꾸하기'를 누르면 쓰던 다이어리 그대로 · 구글로 로그인했던 기기는 창 없이 바로
    - 구글로 로그인했을 때와 저장 · 불러오기 · 폴더 모양 · 기능이 모두 같아요
@@ -246,7 +246,7 @@
         /* '로그인 없이 다꾸하기' → 묻는 창 없이 바로 이 브라우저 저장공간(idb)으로 시작 → 💻 책상 · 📱 겉표지 (도련 10-28 · "어디에 둘까요?" 창 없앰) */
         async function dvChoose() {
             V.mode = 'idb';                                                 // 🫧 고르자마자 = 이 기기 임시저장들도 메모리로
-            try { await dvDb(); } catch (e) { enterGuestMode(); showMsg('⚠ 이 브라우저에서는 저장할 수 없어서 구경만 할 수 있어요.<br><span style="font-size:12px;color:#777;">시크릿 모드라면 일반 창으로 열어 주세요.</span>'); return; }
+            try { await dvDb(); } catch (e) { if (window.joinGate) await joinGate(''); enterGuestMode(); showMsg('⚠ 이 브라우저에서는 저장할 수 없어서 구경만 할 수 있어요.<br><span style="font-size:12px;color:#777;">시크릿 모드라면 일반 창으로 열어 주세요.</span>'); return; }
             dvSetMode('idb'); showGate('wait', '📔 다이어리를 펴는 중…');
             try { localStorage.removeItem('gdrive_authed'); } catch (e) {}   // 🚪 마지막에 고른 쪽으로 : 로그인 없이를 골랐으면 다음에도 첫 화면 (구글 자동 로그인 안 함)
             try { await dvStart(); }

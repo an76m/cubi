@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102141959">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102143900">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102141959', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102143900', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -773,7 +773,7 @@
     </div>
 
     <!-- 📦 코드 파일 (순서 중요 · 업데이트할 때 ?v= 뒤 숫자를 바꾸면 모든 사용자가 새 파일을 받아요) -->
-    <script src="js/devsave.js?v=50ee55b464"></script>   <!-- 📁 로그인 없이 : 이 기기의 말랑달콤 폴더에 저장 -->
+    <script src="js/devsave.js?v=41e4392321"></script>   <!-- 📁 로그인 없이 : 이 기기의 말랑달콤 폴더에 저장 -->
     <script>/* 🧁 상품 목록 (도련 11-17 · 버전 확인) : 이 기기에 둔 목록이 있으면 그것을 먼저 (js/prod.js 가 서버 조각표 prod-i.json 과 같은지 · 1442 바로 확인 · 다르면 새로 받아 바꿔요 · 로그인은 확인이 끝난 뒤)
          · 처음 기기 = 로그인 화면 먼저 · 목록은 js/prod.js 가 뒤에서 (도련 12-31) */
         (function () { var c = null; try { c = JSON.parse(localStorage.getItem('malang_prod_last') || 'null'); } catch (e) { }
@@ -795,7 +795,7 @@
     <script src="js/vault.js?v=2953422b02"></script>   <!-- 🔐 암호 보관 -->
     <script src="js/pref.js?v=bbdafdfe7c"></script>   <!-- 💾 설정 하나 읽기 · 쓰기 -->
     <script src="js/drvfile.js?v=f649565a4a"></script>   <!-- 📁 드라이브 폴더 · 파일 -->
-    <script src="js/drvload.js?v=77ef55299d"></script>   <!-- ⬇ 드라이브에서 읽기 -->
+    <script src="js/drvload.js?v=c1c825faf6"></script>   <!-- ⬇ 드라이브에서 읽기 -->
     <script src="js/drvchunk.js?v=3f6cb2f370"></script>   <!-- 📚 나눠 담기 -->
     <script src="js/drvsave.js?v=caba69293f"></script>   <!-- ⬆ 드라이브에 올리기 -->
     <script src="js/login.js?v=7149b9cf08"></script>   <!-- 🚪 로그인 · 로그아웃 · 구경만 -->
@@ -914,7 +914,7 @@
     <script src="js/heart.js?v=0c20fd9716"></script>   <!-- 💗 하트 지갑 · 값표 · ⏻ 옆 알약 (랜덤박스 서버 · 🏠 이 기기) -->
     <script src="js/wallet.js?v=9d82c5536e"></script>   <!-- 👛 지갑 = 🪪 주민증 + 💗 하트 · 기록 (도련 12-11) -->
     <script src="js/welcome.js?v=35d10ab658"></script>   <!-- 👋 처음 안내 (앱에서 할 수 있는 것 · 기능이 바뀌면 목록도 같이) -->
-    <script src="js/presence.js?v=a97f1f9e4f"></script>
+    <script src="js/presence.js?v=08d51d5e98"></script>
     <script src="js/fbase.js?v=cb2eb963d8"></script>   <!-- 🔥 파이어스토어 연결 (🔔 선물 벨 · 📞 폰) -->
     <script src="js/fphone.js?v=566b3e9571"></script>   <!-- 📞 반짝이 피처폰 메신저 (로그인 회원끼리) -->
     <!-- 🎵 배경음악 (없어도 다이어리는 정상 동작) -->
