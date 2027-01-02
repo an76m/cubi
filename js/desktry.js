@@ -38,6 +38,13 @@
         const L = DY_TYPES.filter(p => p.k === k && !p.off && (k === '노트' || (ckBnd(p.id) && !ckBnd(p.id).tr))), p = L.find(x => x.mm === '105×148') || L[0];
         return p ? dmkOf(p, BOOK) : null;
     }
+    /* 📖 펼쳐보기 (📓 노트 · 🗂️ 바인더 커버 · 📄 내지 · 🧥 노트투명커버) = 진짜 다이어리 그대로 한 권 → { line, tip, open } (없으면 null) */
+    function shopBook(id) {
+        const p = DY_TYPES.find(v => v.id === id); if (p) return { line: dmkOf(p, BOOK), tip: p.k === '노트' ? '📓 표지를 밀어서 펼쳐 보세요' : '🗂️ 표지를 밀어서 펼쳐 보세요 · 안의 내지는 보기용이에요' };
+        const r = DY_REFILLS.find(v => v.id === id), same = (k, n) => { const L = DY_TYPES.filter(v => v.k === k && v.n === n && !v.off); return L.find(v => !v.strap && !(ckBnd(v.id) && !ckBnd(v.id).ns)) || L[0]; };   // 끈 없는 것 먼저 (바로 펼쳐지게)
+        if (r) { const b = same('바인더', r.n), l = b && dmkOf(b, BOOK); return l ? { line: Object.assign(l, dmkClean(Object.assign({}, l, { rf: [{ id: 'p:' + r.id, g: r.g, pg: r.pg, lv: r.lv, from: 'basic' }] }))), tip: '📄 내지를 넘겨 보세요 · 커버는 보기용이에요', open: 1 } : null; }
+        const K = ckDef(id), n = K && same('노트', K.n); return n ? { line: Object.assign(dmkOf(n, BOOK), { ck: { id: 'mytryck', pid: id } }), tip: '🧥 투명커버를 씌운 노트예요 · 밀어서 펼쳐 보세요' } : null;
+    }
     const q = id => document.getElementById(id), put = (k, v) => SHOP_TRY.mem.set('p:' + k, v), SHELF = ['shelfKindModal', 'shelfCornerModal'];
     /* 상품 = 화면 가운데 (dx = 옆으로) */
     const place = (c, dx) => { const s = R.DK.s, y = s ? (innerHeight / 2 - R.DK.ty) / s : DESK_H / 2; return Object.assign({ u: ID + c.id, id: c.id, at: 'desk', g: 1, x: Math.round((DESK_W - c.w) / 2 + (dx || 0)), y: Math.round(y - c.h / 2) }, c.fl ? { fl: 1 } : {}); };
@@ -53,15 +60,16 @@
         if (book) { refreshLayout(); dkSync(true); dyPaint(); dkDeskBooks(); }
     }
     const still = c => !!(SET[c.kind] || {}).still || c.hold === 'tape';
-    function bar(c, u) {                                                       // 안내 한 줄 + ✕ (단추 = 진짜 꾸미기 창)
-        const t = c ? tipOf(c) : '', acc = c && window.accKind && accKind(c.id), b = document.createElement('div'); b.id = 'dkTry'; b.className = 'dk-try';
+    function bar(c, u, tip) {                                                       // 안내 한 줄 + ✕ (단추 = 진짜 꾸미기 창)
+        const t = c ? tipOf(c) : tip || '', acc = c && window.accKind && accKind(c.id), b = document.createElement('div'); b.id = 'dkTry'; b.className = 'dk-try';
         const B = c && !acc && !still(c) && dcTabs(u).length ? `<button type="button" onclick="dcOpen('${u}')">🎨 꾸미기</button>` : '';
         if (t || B) b.innerHTML = `<div class="dk-try-tip">${t ? `<span>${t}</span>` : ''}${B ? `<div>${B}</div>` : ''}</div>`;
         const x = document.createElement('button'); x.type = 'button'; x.id = 'dkTryX'; x.className = 'try-x dk-try-x'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기'); x.onclick = deskTrialEnd;
         document.body.append(b, x);
+        H.onclick = e => { if (e.target.id === 'lbmBack' && !q('lbmActs').hidden) closeLabeler(); };   // 🏷️ 라벨이 다 나온 뒤에도 바깥을 누르면 줄어들어요
     }
 
-    function start(c, skin, S, book) {
+    function start(c, skin, S, book, bk) {
         const st = q('deskStage'); if (!st || R) return;
         /* 1) 내 책상 떼어 두기 */
         R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && rdOn()), on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
@@ -80,21 +88,20 @@
         if (c && c.hold === 'tape') put('diary_desk_tape', { [ID + c.id]: [] });   // 🎀 정리함만 (테이프 없이)
         /* 3) 그리기 */
         if (book) curSet(dkAt(1));
-        draw(book); if (c) bar(c, ID + c.id); else bar(null);
-        if (book) { deskOpenDiary(); q('diaryWrapper').getAnimations().forEach(a => a.finish()); return; }   // 📔 떠오르는 연출 없이 처음부터 떠 있어요 (옆에 나오는 것 = js/dyacc.js · js/dykey.js)
+        draw(book); if (c) bar(c, ID + c.id); else bar(null, '', bk && bk.tip);
+        if (book) { deskOpenDiary(); q('diaryWrapper').getAnimations().forEach(a => a.finish()); if (bk && bk.open) { const me = R; setTimeout(() => { if (R === me) openCoverAnimated(); }, 300); } return; }   // 📔 떠오르는 연출 없이 처음부터 떠 있어요 (옆에 나오는 것 = js/dyacc.js · js/dykey.js)
         const me = R; setTimeout(() => {                                       // ✨ 처음 한 번 열어 둬요 (누르면 되는 것을 대신 눌러 줄 뿐이에요)
             if (R !== me || !c || still(c)) return; const u = ID + c.id, el = dkElOf(u); if (!el) return;
             if (S.open && !c.p3) { const r = el.getBoundingClientRect(); dkItemTap(el, r.left + r.width / 2, r.top + r.height / 2); return; }
-            if (dcTabs(u).length) { const r = el.getBoundingClientRect(); H.classList.toggle('dk-trial-l', r.left + r.width / 2 > innerWidth / 2); dcOpen(u); }   // 창은 소품 반대쪽에
         }, 350);
     }
 
-    /* 🏪 여는 곳 = js/shopget.js shZoom · id = 소품 · 벽지 · 책상판 상품 → 열었으면 true (아니면 상점이 크게 보기로) */
+    /* 🏪 여는 곳 = js/shopget.js shZoom · id = 소품 · 벽지 · 책상판 · 노트 · 바인더 커버 · 내지 · 투명커버 상품 → 열었으면 true (아니면 상점이 크게 보기로) */
     window.deskTrial = id => {
-        const c = dkCat(id), skin = c ? null : dsCat(id), S = (c && SET[c.kind]) || {}, book = S.book ? bookLine(S.book) : null;
-        if (!(c || skin) || !q('deskStage') || (S.book && !book) || (!UI.desk() && !book)) return false;   // 📱 책상이 없는 폰 = 악세사리만
+        const c = dkCat(id), skin = c ? null : dsCat(id), S = (c && SET[c.kind]) || {}, bk = c || skin ? null : shopBook(id), book = S.book ? bookLine(S.book) : bk && bk.line;
+        if (!(c || skin || book) || !q('deskStage') || (S.book && !book) || (!UI.desk() && !book)) return false;   // 📱 책상이 없는 폰 = 악세사리만
         deskTrialEnd();
-        const go = async () => { while (giftBusy) await waitMs(120); try { start(c, skin, S, book); } catch (e) { console.warn('🏪 적용해보기', e); deskTrialEnd(); } };   // 🎁 처음 선물을 정하는 중이면 끝난 뒤에
+        const go = async () => { while (giftBusy) await waitMs(120); try { start(c, skin, S, book, bk); } catch (e) { console.warn('🏪 적용해보기', e); deskTrialEnd(); } };   // 🎁 처음 선물을 정하는 중이면 끝난 뒤에
         if (H.classList.contains('desk-show') && UI.desk()) { deskTopGo(go); return true; }   // 떠 있는 다이어리 = 먼저 저장하고 내려놓아요
         if (isCoverOpen) { Promise.resolve(saveData(false)).catch(() => {}).then(() => { dkFoldShut(); go(); }); return true; }
         go(); return true;
@@ -104,12 +111,12 @@
         /* 1) 빈 책상에서 열린 것 모두 닫기 */
         ['dkDrawerShut', 'dcRingStop', 'closeLabeler', 'closeDigicam', 'closeStickerPrinter', 'closeTablet', 'fpHide', 'dvClose', 'deskReset'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { console.warn('🏪 ' + f, e); } });
         if (H.classList.contains('desk-show')) { const w = q('diaryWrapper'); if (window.dkCvOut) dkCvOut(); dkFoldShut(); w.getAnimations().forEach(a => { a.onfinish = a.oncancel = null; a.cancel(); }); w.style.transformOrigin = ''; deskAnim = false; H.classList.remove('desk-show', 'dk-bgon', 'dk-landing', 'dk-bgrev'); if (window.accSync) accSync(); }
-        ['dkTry', 'dkTryX'].forEach(id => { const e = q(id); if (e) e.remove(); });
+        H.onclick = null; ['dkTry', 'dkTryX'].forEach(id => { const e = q(id); if (e) e.remove(); });
         /* 2) 내 책상 도로 끼우기 */
         R = null; window.dkGdWait--; const now = q('deskStage'); if (now) now.replaceWith(B.st);
         Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, B.DK); [DS.edit, DS.gone] = B.ds;
         SHOP_TRY.desk = false; shopTry('desk', false);
-        H.classList.remove('dk-trial', 'dk-trial-l', 'dk-trial-up', 'dk-trial-still'); H.classList.toggle('desk-edit', B.edit); H.classList.toggle('desk-on', B.on);
+        H.classList.remove('dk-trial', 'dk-trial-up', 'dk-trial-still'); H.classList.toggle('desk-edit', B.edit); H.classList.toggle('desk-on', B.on);
         if (DK.filing) { DK.filing = false; if (!DK.edit) dkSave(); }            // 그사이 파일이 만들어진 소품 번호
         dkBuild(); curSet(B.date);
         draw(true); deskModeRender(); if (DK.edit) { deskSelect(null); deskEditPaint(); }

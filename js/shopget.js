@@ -7,7 +7,8 @@
         const x = bkSH.items[i], z = bkBq('shZoom'); if (!x || !z) return;
         if ((x.look === 'desk' || x.look === 'dskin') && deskTrial(x.sid || x.id)) return;   // 🪑 소품 · 🎀 악세사리 · 🧱 🪵 = 빈 책상에 놓고 진짜 그대로 써 봐요 (js/desktry.js)
         if (x.look === 'gd' && x.gid && window.gdTry && gdTry(x.gid)) return;
-        { const ts = shTrySpec(x); if (ts && window.bookTry && bookTry(ts)) return; }   // 📒 🤍 · 📔 다이어리 · 노트 · 바인더 · 📅 📄 내지 = 모두 책 엔진 (가상 틀 · 저장 없음)   // 📖 펼쳐보기 = 받아서 책상에서 펼친 모습 그대로 (도련 11-25 · 다이어리 · 노트 · 바인더 · 내지 · 📒 🤍)   // ✏️ 문구 사용해보기 = 가상 연습장 (도련 11-12 · js/gdtry.js · 저장 없음 · 닫으면 사라져요)
+        if (['pnote', 'pbinder', 'refill', 'dycase'].includes(x.look) && deskTrial(x.pid || x.rid || x.kid)) return;   // 📖 노트 · 바인더 · 내지 · 투명커버 = 진짜 다이어리 그대로 펼쳐 봐요 (js/desktry.js)
+        { const ts = x.tool && shTrySpec(x); if (ts && window.bookTry && bookTry(ts)) return; }   // 📒 🤍 = 책상에 띄운 책과 같은 책 엔진   // 📖 펼쳐보기 = 받아서 책상에서 펼친 모습 그대로 (도련 11-25 · 다이어리 · 노트 · 바인더 · 내지 · 📒 🤍)   // ✏️ 문구 사용해보기 = 가상 연습장 (도련 11-12 · js/gdtry.js · 저장 없음 · 닫으면 사라져요)
         bkSH.zoom = i;
         let pick = '';
         /* 📒 🤍 정리 도구 = 종류를 고르지 않아요 (도련 11-08 · 받아서 스티커 창에서 📥 불러와요) */

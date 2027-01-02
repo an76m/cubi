@@ -324,7 +324,7 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .abx-cnt { flex: none; padding: 3px 9px; border-radius: 999px; background: #fffaf2; color: #8a5a6e; font-size: 11.5px; font-weight: 700; }
 .abx-pg { position: relative; box-sizing: border-box; height: var(--ph, 520px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.2%; padding: 6% 6% 9%; border: 0; border-radius: 3px; background: var(--pk-paper, #fffefb); }
 .bk-slot[data-slot=l] .abx-pg, .bk-book.one.even .abx-pg { padding-left: 4%; padding-right: 8%; } .bk-slot[data-slot=r] .abx-pg, .bk-book.one.odd .abx-pg { padding-left: 8%; padding-right: 4%; }   /* 포켓이 링에 안 닿게 */
-.bk:not(.bk-loose, .bk-fr) .bk-slot :is(.abx-pg, .abf-rl, .bnd-pg:not(.end, .bnd-pg0)) { box-shadow: 0 0 0 1px #fffaf0, 0 0 0 2px #dfd0ba, 0 0 0 3px #f8efe1 !important; }   /* 겹친 속종이 */
+.bk:not(.bk-fr) .bk-slot :is(.abx-pg, .abf-rl, .bnd-pg:not(.end, .bnd-pg0)) { box-shadow: 0 0 0 1px #fffaf0, 0 0 0 2px #dfd0ba, 0 0 0 3px #f8efe1 !important; }   /* 겹친 속종이 */
 .abx-pg.end { background: #fbf6ef; background-image: repeating-linear-gradient(0deg, transparent 0 22px, #f1e6d8 22px 23px); }
 .abx-pg .ab-pk { position: relative; min-height: 0; padding: 12% 7% 7%; border: 1px solid var(--pk-ln, #9cbfd8); border-radius: 4px; background: linear-gradient(135deg, #ffffff26, #ffffffb3 50%, #ffffff1a), var(--pk-bg, #eaf4fb); box-shadow: 1px 2px 3px #6d8ba045; color: var(--pk-tx, #7d9db6); font-size: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }   /* 비닐 포켓 (도련 12-28 시안 95) */
 .abx-pg .ab-pk::before, .abx-pg .ab-pk::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -378,8 +378,6 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
     background: linear-gradient(90deg, #ffffff00 5px, #ffffff80 50%, #ffffff00 39px) var(--bx) 0 / 44px 100% no-repeat, var(--spcl), linear-gradient(var(--csp), var(--csp)) var(--bx) 0 / 44px 100% no-repeat, var(--abf, none) border-box padding-box, var(--eg) border-box; }
 .bk-book.one.even::after { scale: -1 1; --eg: linear-gradient(210deg, color-mix(in srgb, var(--c1) 55%, #fff) 0%, color-mix(in srgb, var(--c1) 88%, var(--bo)) 30%, color-mix(in srgb, var(--c1) 50%, var(--bo)) 62%, color-mix(in srgb, var(--c1) 12%, var(--bo)) 100%); box-shadow: inset -1.5px 1.5px 1.2px #ffffffb3, inset 0 -3px 5px color-mix(in srgb, var(--bo) 24%, transparent); }
 .bk { --bcl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' width='6' height='6'%3E%3Cpath d='M0 1.5H3M3 4.5H6' stroke='%23fff' stroke-width='2' opacity='.36'/%3E%3Cpath d='M1.5 3V6M4.5 0V3' stroke='%235a3a4a' stroke-width='1.3' opacity='.11'/%3E%3C/svg%3E"); --csp: color-mix(in srgb, var(--c1) 42%, var(--c2)); }   /* 🧵 묶음 = 표지와 같은 천 (어두운 그늘 없이 · 도련 12-28) */
-.bk-loose { --hole-c: #f8e4ec; }   /* 📄 샵 내지 펼쳐보기 = 종이만 (도련 11-28 '샵에서 본 모습 = 다꾸할 때 모습') : 표지 둘레 · 책등 없음 · 구멍 = 뒤 바탕이 비쳐요 (바인더에 끼우면 표지 색) */
-.bk-loose .bk-book { background: none !important; box-shadow: none !important; } .bk-loose .bk-book::before, .bk-loose .bk-book::after { display: none; }
 .bk-book.shut { padding: var(--et, 16px) var(--er, 16px) var(--eb, 16px) var(--el, 22px); border: 0; }   /* 📐 덮인 책 = 펼친 책의 오른쪽 반 그대로 (쪽 + 둘레 14 + 테두리 2 · 왼쪽 = 묶음 반 22 · 도련 11-26 '규격이 달라지는 느낌' 없게) */
 .bk-book.shut > .bk-slot > .bk-cover { position: absolute; inset: calc(-1 * var(--et, 16px)) calc(-1 * var(--er, 16px)) calc(-1 * var(--eb, 16px)) calc(-1 * var(--el, 22px)); width: auto !important; height: auto !important; }   /* 표지 = 쪽보다 둘레만큼 커요 */
 /* 🌀 덮인 책 묶음 (도련 11-26 '보통 바인더 모습 · 그 모습 그대로 열려야') : 표지 왼쪽 가장자리 구멍에 고리가 감겨 있어요 · 자리 = 펼친 링 · 스프링과 같아요 (같은 spine 틀) */
@@ -426,7 +424,7 @@ body:has(#basketKindModal.ab-space.abs-rl[style*="display: flex"]) .twz.pin-cur 
 .bk:is(.bk-bd, .bk-rl) .bk-book.shut > .bk-slot > .bk-cover, .bk:is(.bk-bd, .bk-rl) .bk-cur.cv > .bk-cover { border: 0 !important; border-radius: calc(var(--pw) * .045) !important; background: var(--abf), var(--c1) !important; box-shadow: calc(var(--pw) * .004) calc(var(--pw) * .005) calc(var(--pw) * .005) #4a2c1c40, calc(var(--pw) * .009) calc(var(--pw) * .01) 0 calc(var(--pw) * -.001) color-mix(in srgb, var(--c1) 45%, #fff), calc(var(--pw) * .012) calc(var(--pw) * .013) 0 0 color-mix(in srgb, var(--c1) 72%, var(--c2)), calc(var(--pw) * .02) calc(var(--pw) * .035) calc(var(--pw) * .05) #4a2c1c45 !important; }
 .bk:is(.bk-bd, .bk-rl) .bk-book.shut > .bk-slot > .bk-cover::after, .bk:is(.bk-bd, .bk-rl) .bk-cur.cv > .bk-cover::after { display: none; }
 .bk:is(.bk-bd, .bk-rl) .bk-cover .ck-tag { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; margin: 0; padding: 2px 9px; background: rgba(255, 253, 251, .92); font-size: 11px; font-weight: 700; white-space: nowrap; color: #6d4a56; } .bk:is(.bk-bd, .bk-rl):not(.bk-mini) .ck-tag { display: none; }
-.bk-bd:not(.bk-loose) .bk-book { --spcl: linear-gradient(#0000, #0000); --csp: color-mix(in srgb, var(--c1) 78%, #fff); } .bk-bd .bk-spine.at > span:not([class]) { top: -14px; height: calc(100% + 28px); width: 40px; border-radius: 7px;
+.bk-bd .bk-book { --spcl: linear-gradient(#0000, #0000); --csp: color-mix(in srgb, var(--c1) 78%, #fff); } .bk-bd .bk-spine.at > span:not([class]) { top: -14px; height: calc(100% + 28px); width: 40px; border-radius: 7px;
   --rv: #fff 0 1.6px, #e3e5ec 2px 3.7px, #8a8c9b 4.1px 5.6px, #5f606e 5.8px 6.3px, #5f606e00 6.7px; background: radial-gradient(circle at 50% 14px, var(--rv)), radial-gradient(circle at 50% calc(100% - 14px), var(--rv)), linear-gradient(180deg, #5a5b6a80, #5a5b6a00 3px calc(100% - 4px), #4a4b5a99), linear-gradient(90deg, #6f7080, #a9abb8 5%, #e9ebf1 11%, #c3c5d0 17%, #b4b6c3 24%, #d9dbe4 33%, #ffffff 44%, #f4f5f9 52%, #cfd1db 66%, #a7a9b7 79%, #8f91a0 85%, #d2d4dd 91%, #8d8f9e 96%, #62636f); box-shadow: 0 0 1px #3a2a3480, 2px 2px 4px #3a2a3459, -1px 1px 3px #3a2a3440; }   /* 🔗 두꺼운 쇠판 (바인더와 같이 · 도련 12-31) */
 .bk-bd .bk-spine.at > svg { filter: drop-shadow(0 2px 1.5px #2b1f2a73); }
 /* 🤍 펼친 이형지북 = 앞 · 뒤 판 두 장을 트윈링이 이어요 (가운데 책등 없음) */
@@ -879,7 +877,13 @@ html.dk-trial #pgFin, html.dk-trial .twz.pin-cur.rest, html.dk-trial .desk-top-r
 .dk-try-x { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 930; }
 html.desk-show:not(.dk-trial-up) .dk-try, html.desk-show:not(.dk-trial-up) .dk-try-x, body.cal-on .dk-try, body.cal-on .dk-try-x { display: none; }
 html.dk-trial-up .desk-bg { visibility: hidden !important; transition: none !important; } html.dk-trial-up .dk-under { display: block !important; opacity: 1 !important; }
-html.dk-trial-up .dk-mode-x { display: none !important; }   /* 📔 크게 떠서 써 보는 동안 = ✕ 하나 (누르면 가게로) */
+/* 기계가 크게 떠 있을 때 = 기계 밖 어디를 눌러도 줄어들어요 (디카 위 사진 자리 · 프린터 둘레도) */
+html.dk-trial :is(.dcm-wrap, .lbm-wrap, .spr-wrap) > *, html.dk-trial .spr-ctl { pointer-events: none; }
+html.dk-trial :is(.dcm-wrap, .lbm-wrap, .spr-wrap):not(.hide) :is(.dcm-card, .dcm-a, .lbm-body, .lbm-a, .spr-body, .spr-top, .spr-ctl > *) { pointer-events: auto; }
+/* 폰 = 보기만 (접기 단추 · 바깥만) · 컴퓨터 = 📐 내 도안은 안 눌려요 · 다이어리 = 펼치고 넘기기만 (종이 메뉴 · 달력 없이) */
+html.dk-trial .fp-phone * { pointer-events: none !important; } html.dk-trial .fp-phone .fp-fold { pointer-events: auto !important; }
+html.dk-trial #ipDz, html.dk-trial-up #canvasArea, html.dk-trial-up .page-date-wrap { pointer-events: none !important; }
+html.dk-trial-up :is(.dk-mode-x, .ck-off, .dg-note) { display: none !important; }   /* 📔 크게 떠서 써 보는 동안 = ✕ 하나 (누르면 가게로) */
 .dk-try { position: fixed; inset: 0; z-index: 930; pointer-events: none; }
 .dk-try-tip { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); translate: -50% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; width: max-content; max-width: calc(100vw - 190px); padding: 8px 18px; border: 2px solid #f4a9c4; border-radius: 22px; font-size: 15px; font-weight: 700; color: #b1407a; background: rgba(255, 255, 255, .95); box-shadow: 0 4px 0 rgba(232, 143, 176, .25); text-align: center; word-break: keep-all; pointer-events: auto; }
 .dk-try-tip > div { display: flex; gap: 6px; }
@@ -889,7 +893,6 @@ html.is-phone .dk-try-tip { bottom: calc(max(18px, env(safe-area-inset-bottom, 0
 /* 꾸미기 창 = 소품 반대쪽에 떠서 보며 바로 써 봐요 */
 html.dk-trial #deskCsModal { justify-content: flex-end; padding-right: 3vw; background: none; pointer-events: none; }
 html.dk-trial #deskCsModal > .modal-content { pointer-events: auto; }
-html.dk-trial-l #deskCsModal { justify-content: flex-start; padding-right: 0; padding-left: 3vw; }
 /* 📷 집게 사진이 전구줄에 닿으면 (도련 11-12 · js/desklights.js dlPegHint) : 줄 위 그 자리 반짝 동그라미 + '놓으면 집혀요' · 집게 사진이 빛나요 */
 .desk-stage > .dl-pegmk { position: absolute; z-index: 99990; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #ff7aa8; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 4px rgba(255, 122, 168, .25), 0 0 14px rgba(255, 122, 168, .6); pointer-events: none; animation: dlPegMk .8s ease-in-out infinite alternate; }
 .desk-stage > .dl-pegmk b { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; padding: 4px 12px; border-radius: 99px; background: #fff; border: 2px solid #f4a9c4; color: #c2457a; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(160, 90, 110, .2); }

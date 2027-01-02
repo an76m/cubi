@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102084057">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102091357">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102084057', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102091357', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -45,7 +45,7 @@
     <link rel="preload" as="image" href="img/gate-tall.webp?v=7bdb387444" media="(max-aspect-ratio: 1/1)">
     <link rel="stylesheet" href="css/style.css?v=a026137a6a">
     <link rel="stylesheet" href="css/dakku.css?v=92986b1674">
-    <link rel="stylesheet" href="css/anime.css?v=7ec28097b5">
+    <link rel="stylesheet" href="css/anime.css?v=28541b571e">
     <link rel="stylesheet" href="css/boothroom.css?v=8b3a99af67">   <!-- 📸 포토부스 거리 (js/boothroom.js) -->
     <link rel="stylesheet" href="css/calroom.css?v=1760cef1f5">   <!-- 📅 달력 (💻 📲 · js/calroom.js) -->   <!-- 🎬 애니 스타일 (맨 뒤 · js/anime.js) -->
     <link rel="stylesheet" href="css/postroom.css?v=cb8a8ccb94">   <!-- 📮 우체통 (💻 📲 · js/postroom.js) -->
@@ -806,7 +806,7 @@
     <script src="js/deskget.js?v=7e7e8f166f"></script>   <!-- 🎒 소품 받기 · 책상에 놓기 · 보관함에 넣기 · 버리기 -->
     <script src="js/deskbox.js?v=2917e4413c"></script>   <!-- 📦 소품함 창 -->
     <script src="js/deskedit.js?v=1c9e225d11"></script>   <!-- 🛠 책상 꾸미기 -->
-    <script src="js/desktry.js?v=a1decbd17c"></script>   <!-- 🏪 적용해보기 -->
+    <script src="js/desktry.js?v=e38a70f1cc"></script>   <!-- 🏪 적용해보기 -->
     <script src="js/deskfly.js?v=a95ba181b6"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
@@ -870,7 +870,7 @@
     <script src="js/dyrescue.js?v=304edb9a7b"></script>   <!-- 🛟 다이어리 목록 되살리기 -->
     <script src="js/dystrap.js?v=3bf9b2d574"></script>   <!-- 🔘 바인더 커버의 끈 -->
     <script src="js/dycolor.js?v=04a3c999ab"></script>   <!-- 🎨 펼친 권의 색 -->
-    <script src="js/dyshop.js?v=1cfeb5f97b"></script>   <!-- 🏪 상품점 다이어리 코너 -->
+    <script src="js/dyshop.js?v=69ec033322"></script>   <!-- 🏪 상품점 다이어리 코너 -->
     <script src="js/dyfirst.js?v=2eb7f68ad8"></script>   <!-- 🎁 처음 온 다꾸러의 다이어리 -->
     <script src="js/bgown.js?v=fa1a4ecfdb"></script>
     <script src="js/deskskin.js?v=40e4bb1ec5"></script>   <!-- 🧱 벽지 · 🪵 책상 (책상 화면 · 샵 책상 소품 · 소품함) -->   <!-- 🌈 배경지 = 상품 (샵에서 받기 · 보관함 · 버리기) -->   <!-- 📔 기본 다이어리 = 1년짜리 날짜 다이어리 · 해마다 기본상품점에서 받기 · 다이어리 보관소 -->
@@ -995,7 +995,7 @@
     <script src="js/abspace.js?v=5826825e9b"></script>   <!-- 🪑 정리 공간 -->
     <script src="js/abtouch.js?v=70d6b3749a"></script>   <!-- ✋ 스티커 정리 손짓 -->
     <script src="js/shop.js?v=86806ccbcd"></script>   <!-- 🏪 기본상품점 진열 -->
-    <script src="js/shopget.js?v=5eda790f3e"></script>   <!-- 🛍 기본상품점 받기 -->
+    <script src="js/shopget.js?v=1d323d71b7"></script>   <!-- 🛍 기본상품점 받기 -->
     <script src="js/outsheet.js?v=5356722661"></script>   <!-- 🗂 꺼내 둔 스티커창 -->
     <script src="js/shopart.js?v=9406ab5643"></script>   <!-- 🎨 종류마다 물건 그림 (손그림) -->
     <script src="js/stktray.js?v=cec85044ae"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->

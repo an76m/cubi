@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dyshop.js
    🏪 기본상품점의 다이어리 코너 : 바인더 커버 · 바인더 내지 · 노트를 늘어놓고 · 받고 · 펼쳐 봐요
-   쓰는 부품 : dyown · dycase · dytypes · shop · prod · dypage · app
+   쓰는 부품 : dycase · dyown · dytypes · prod · shop · app · book
    받으면 : 📓 노트 = 바로 한 권 · 🗂️ 커버 · 📄 내지 = 바인더 조립 재료 (js/dymaker.js) */
 
         /* 다이어리가 한 권도 없어요 → 알려 주고 true (js/page.js beginCurl) */
@@ -61,12 +61,6 @@
             if (x.look === 'pbinder' || x.look === 'pnote') {
                 const p = DY_TYPES.find(v => v.id === x.pid); if (!p) return null;
                 return book({ nm: p.g, n: p.n, l1: x.look === 'pnote' ? `📕 ${p.g}` : `🗂️ ${p.g}${p.named && !/커버$/.test(p.g) ? ' 커버' : ''}`, l2: x.look === 'pnote' ? `${p.n} · ${p.pg}펼침면` : `${p.n} · ${dyBindName(p.b)}${p.strap ? ' · 스트랩' : ''}`, strap: x.look !== 'pnote' && p.strap, b: p.b, mm: p.mm, pid: p.id, g: p.g.replace(/ ?커버$/, ''), cover: p.cols.표지색 || p.c, border: p.cols.테두리색, accent: p.cols.강조색, page: p.cols.속지색, P: x.look === 'pnote' ? nums(p.pg, p.lv, (p.lv[p.lv.length - 1] || [])[2]) : [] });
-            }
-            if (x.look === 'refill') {                                         // 📄 내지 = 표지 없이 펼친 종이 묶음 (구멍 자리)
-                const r = DY_REFILLS.find(v => v.id === x.rid); if (!r) return null;
-                const P = nums(r.pg, r.lv, r.lf);
-                return { id: 'try', spread: true, cls: 'bk-bd bk-try-dy bk-loose', mm: MK.mmOf(r.mm), colors: ['#fffdfb', '#d9cbd2'], face: 'none', open: true, stay: true, pages: P.length, page: pageOf(P, '#fffdfb'),
-                    blank: () => '<div class="bnd-pg end"></div>', title: () => htmlEsc(r.g), cover: () => '', spine: () => '', holes: true };   // 🕳️ 내지만 = 구멍만 (링 없이 · 도련 11-28) · bk-loose = 표지 · 책등 없이 종이만 (다이어리에 끼운 종이와 같은 모습 · 구멍 = 뒤가 비쳐요 · css/anime.css)
             }
             return null;
         }
