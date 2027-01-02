@@ -416,7 +416,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     function winEnd() { H.classList.remove('rd-win', 'rd-back'); RW.end(); if (!on) { rest(); if (window.bookDark) bookDark(false); } }   // 방 불 = 그대로
     /* 🪟 커튼 · 창문이 바뀌었어요 (js/roomwin.js rwSet) */
     window.rdWin = load => {
-        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); H.classList.toggle('rd-back', !rwState() && !on); if (G) G.wk = '';
+        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); H.classList.toggle('rd-back', !rwState() && !on); if (G) G.wk = ''; sig = '';   // 방 불이 켜진 채 걷어도 빛 그림판을 꼭 새로 (반사만 그리던 때와 소품이 같아서 건너뛰던 것 · 도련 01-02)
         if (window.bookDark) bookDark(true); clearTimeout(timer); tick(); if (RW.live()) requestAnimationFrame(() => H.classList.add('rd-win'));
     };
 })();
