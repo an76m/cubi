@@ -8,6 +8,7 @@
    - 그림자 = 모든 불빛 (스탠드 · 캔들 · 전구) 이 모든 소품의 깊이를 보고 드리워요 (shadow · shade)
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
    - 🪟 커튼을 걷으면 (js/roomwin.js) = 창문 빛도 여기서 같이 그려요 (winBake 굽기 → winLight 얹기 → show) · 방 불이 켜져 있어도 그래픽 장치를 써요 (busy)
+   - 🪞 반사 (js/roomref.js) = 방 불이 켜진 평소 책상에서도 늘 → 소품 겉모양까지만 만들고 (빛 계산은 안 해요) 바뀔 때 한 장만 그려요 (refTick)
    - 저장 · 켤 때 그대로 = js/roomexit.js (여기는 빛만) · 다이어리모드 = js/bookdark.js */
 (function () {
     const FPS = 10, LW = 1280, U = .66, PAD = 4, NL = 16, ZM = 600, BACK = DESK_EDGE.back, FRONT = 1034;
@@ -34,7 +35,7 @@
         /* 벽 · 책상 면 (zero = 늘 0 : 0 을 바로 쓰면 어떤 그래픽 장치가 .502 로 잘못 묶어 벽이 안 어두워졌어요 · 도련 01-01) */
         base: HD + O2 + `uniform vec4 rg;uniform vec2 ln,zero;void main(){float y=rg.y+v.y*rg.w,d=y-ln.x;vec3 n=vec3(0.),m=vec3(0.,0.,.04);if(y>=ln.y){n.y=.05;m=vec3((ln.y-ln.x)*2.,ln.y-ln.x,.25);}else if(d>=0.){n.y=-.86;m=vec3(d*2.,d,.42);}a=vec4(n.x*.498+.502,n.y*.498+.502,zero);b=vec4(m.x/${ZM}.,m.y/255.,m.z,1.);}`,
         /* 소품 하나 (fl = 바닥에 깔린 것) */
-        item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g,1.-m.b);}`,
+        item: HD + O2 + `uniform sampler2D t1,t2;uniform vec4 rg,q;uniform vec2 ln,zo;uniform float rk,em,fl,mu;void main(){vec4 n=texture(t1,v);if(n.a<.5)discard;vec4 m=texture(t2,v);if(fl>.5){float d=max(0.,rg.y+(q.y+v.y*q.w)*rg.w-ln.x);a=vec4(.502,-.86*.498+.502,0.,rk);b=vec4(d*2./${ZM}.,d/255.,.05,1.);return;}a=vec4(n.rg,n.b*em,rk);b=vec4((zo.x+m.r*64.)/${ZM}.,zo.y/255.,m.g*mu,1.-m.b);}`,
         /* 빛 (스탠드) : L = 어둠 한 겹 · S = 반짝임 · O = 모든 소품의 깊이 (그림자) · NR = 불빛 둘레 · OW = 그 스탠드의 차례 (제 갓 · 제 몸에는 안 가려요 · 갓이 막는 쪽은 비추는 쪽 D 가 맡아요) */
         light: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[${NL}],D[${NL}],rg;uniform vec3 C[${NL}];uniform int cnt,sn;uniform float amb,pass,NR[${NL}],OW[${NL}];
 ${SHD}
@@ -96,12 +97,12 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
  c=md<.5?mix(c,vec3(1.),wk):c*(1.-wk);o=vec4(c+h,al);}`   /* 🪟 wk = 원래 책상 색이 섞인 만큼 (커튼을 치면 천천히 1) */
     };
     function init() {
-        const X = glOpen(Object.assign({}, FS, RW.FS), { name: '방 불', vs: VS, lost: x => { if (G === x) { drop(); need = true; } } }); if (!X) return null;   // 그래픽 장치가 끊기면 다음 확인 때 새로
-        const sc = document.createElement('canvas'); X.cv.className = 'rd-cv m'; sc.className = 'rd-cv s'; [X.cv, sc].forEach(c => c.setAttribute('aria-hidden', 'true'));
-        return Object.assign(X, { sc, c2: sc.getContext('2d'), w: 0, h: 0 });
+        const X = glOpen(Object.assign({}, FS, RW.FS, RF.FS), { name: '방 불', vs: VS, alpha: true, lazy: true, lost: x => { if (G === x) { drop(); need = true; } } }); if (!X) return null;   // 그래픽 장치가 끊기면 다음 확인 때 새로
+        const sc = document.createElement('canvas'), rf = document.createElement('canvas'); X.cv.className = 'rd-cv m'; sc.className = 'rd-cv s'; rf.className = 'rd-rf'; [X.cv, sc, rf].forEach(c => c.setAttribute('aria-hidden', 'true'));
+        return Object.assign(X, { sc, rf, c2: sc.getContext('2d'), w: 0, h: 0 });
     }
     const busy = () => on || RW.live();                                     // 그래픽 장치를 쓰는 중 = 방 불을 껐거나 커튼을 걷었어요
-    function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G = null; SPR.clear(); act = []; LIST = []; sig = ''; }
+    function drop() { if (!G) return; G.cv.remove(); G.sc.remove(); G.rf.remove(); G = null; SPR.clear(); act = []; LIST = []; sig = ''; }
     const mkTex = (w, h, d) => glTex(G.g, [w, h, d]);
     function fbo(w, h, k) { const g = G.g, f = g.createFramebuffer(), t = []; for (let i = 0; i < k; i++) t.push(mkTex(w, h)); g.bindFramebuffer(g.FRAMEBUFFER, f); t.forEach((x, i) => g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, x, 0)); g.drawBuffers(t.map((x, i) => g.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
     function fireTex(U) {                                                      // 🕯️ 불꽃 그림들 → 한 장 (한 칸 128) · 그림이 바뀔 때만
@@ -111,10 +112,10 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     }
     function size(w, h) {                                                     // 화면 크기에 맞춘 그림판 (크기가 바뀔 때만)
         if (G.w === w && G.h === h) return; const g = G.g;
-        if (G.fb) [...Object.values(G.fb), ...Object.values(G.rp), ...Object.values(G.cp)].forEach(b => { b.t.forEach(t => g.deleteTexture(t)); g.deleteFramebuffer(b.f); });
+        RF.free(G); if (G.fb) [...G.fl, ...Object.values(G.rp), ...Object.values(G.cp)].forEach(b => { b.t.forEach(t => g.deleteTexture(t)); g.deleteFramebuffer(b.f); });
         if (G.W) Object.values(G.W).forEach(b => { b.t.forEach(t => g.deleteTexture(t)); g.deleteFramebuffer(b.f); }); G.W = null; G.wk = '';
         G.rp = {}; G.rk = {}; G.cp = {}; G.cs = []; G.w = w; G.h = h; G.cv.width = w; G.cv.height = h; G.sc.width = Math.round(w / 2); G.sc.height = Math.round(h / 2);
-        G.fb = { A: fbo(w, h, 2), B: fbo(w, h, 2), La: fbo(w, h, 2), Lb: fbo(w, h, 2), Fa: fbo(w, h, 2), Fb: fbo(w, h, 2), O: fbo(w, h, 2), b1: fbo(240, 135, 1), b2: fbo(240, 135, 1) };
+        G.fl = []; G.fb = {}; for (const [k, q] of Object.entries({ A: [w, h, 2], B: [w, h, 2], La: [w, h, 2], Lb: [w, h, 2], Fa: [w, h, 2], Fb: [w, h, 2], O: [w, h, 2], b1: [240, 135, 1], b2: [240, 135, 1] })) Object.defineProperty(G.fb, k, { configurable: true, get() { const v = fbo(...q); G.fl.push(v); Object.defineProperty(G.fb, k, { value: v }); return v; } });   // 쓸 때 하나씩 (평소 책상 = 반사에 쓰는 것만)
     }
     function use(k, o, T, q) {
         const g = G.g, P = G.P[k]; g.useProgram(P.P); g.bindFramebuffer(g.FRAMEBUFFER, o ? o.f : null); g.viewport(0, 0, o ? o.w : G.w, o ? o.h : G.h);
@@ -168,7 +169,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
                 A[j] = b8(-gx * nz * 127 + 128); A[j + 1] = b8(-gy * nz * 127 + 128); A[j + 2] = b8(e * 255); B[j] = b8(Math.min(60, Z[i]) * .8 / 64 * 255); B[j + 1] = b8(s * 255); B[j + 2] = b8(on * 255); B[j + 3] = 255;
             }
         }
-        return { t1: mkTex(w, h, A), t2: mkTex(w, h, B) };
+        RD.s++; return { t1: mkTex(w, h, A), t2: mkTex(w, h, B), t3: glTex(G.g, c, true) };   // t3 = 색 (🪞 반사)
     }
     /* 💻 컴퓨터 화면 자리 [왼, 위, 오른, 아래] % (js/desk.js 작은 화면과 같은 자리) */
     const scrOf = it => (it.can || []).includes('pad') ? Array.isArray(it.scr) && it.scr.length === 4 ? it.scr.map(Number) : [3.8, 4.7, 96.3, 75.7] : null, SCRC = [.62, .74, 1];
@@ -178,17 +179,19 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const x = (P[0][0] + P[1][0]) / 2, y = (P[0][1] + P[1][1]) / 2, R = P.slice(2), dx = (R.reduce((a, p) => a + p[0], 0) / R.length - x) * it.w, dy = (R.reduce((a, p) => a + p[1], 0) / R.length - y) * it.h, d = Math.hypot(dx, dy) || 1;
         return { x, y, dx: dx / d, dy: dy / d, shade: Math.abs(P[0][0] - P[1][0]) > 60 && Math.abs(P[0][1] - P[1][1]) < 6 && Math.abs(dx / d) < .35 };
     }
+    /* 📔 책의 색 (반사에만) = 표지 그림 · 없으면 표지 색 */
+    function face(el) { const s = el.style, im = el.querySelector(':scope > img'), u = (/url\(["']?([^"')]+)/.exec(s.getPropertyValue('--dyv-img')) || [])[1] || (im && im.src) || '', i = u && imgOf(u), c = s.getPropertyValue('--dy-c').trim(); return { c: /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#f2c3d1', im: i || null, k: c + (i ? u : '') }; }
     function sprite(el) {
         const w = num(el, 'width'), h = num(el, 'height'), vol = el.classList.contains('dk-vol'), fr = el.classList.contains('dk-front'); if (!(w > 3 && h > 3)) return null;
         const it = vol || fr ? null : dkDef(el), k = vol ? 'book' : fr ? 'basket' : it.kind, lit = el.classList.contains('lit'), fl = el.classList.contains('dk-fl'), im = vol ? null : el.querySelector('img'), src = vol ? '' : im && im.src; if (!vol && !src) return null;
-        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', key = [vol ? 'vol' : src, w, h, lit, fl, mk, it && it.scr].join('|'); if (SPR.has(key)) return SPR.get(key);
+        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', vf = vol ? face(el) : null, key = [vol ? 'vol' + vf.k : src, w, h, lit, fl, mk, it && it.scr].join('|'); if (SPR.has(key)) return SPR.get(key);
         const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1; if (!a || !b) return null;
         const c = mkCanvas((w + PAD * 2) * U, (h + PAD * 2) * U), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / (w + PAD * 2), c.height / (h + PAD * 2)); x.translate(PAD, PAD);
-        if (vol) { x.fillStyle = '#888'; rrPath(x, 0, 0, w, h, 6); x.fill(); }
+        if (vol) { x.fillStyle = vf.c; rrPath(x, 0, 0, w, h, 6); x.fill(); if (vf.im) { x.globalCompositeOperation = 'source-atop'; const k = Math.max(w / vf.im.naturalWidth, h / vf.im.naturalHeight), a = vf.im.naturalWidth * k, b = vf.im.naturalHeight * k; x.drawImage(vf.im, (w - a) / 2, (h - b) / 2, a, b); } }
         else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } x.restore(); }
         const mit = it && fl ? Object.assign({}, it, { scr: scrOf(it) && (q => [100 - q[2], q[1], 100 - q[0], q[3]])(scrOf(it)), slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
         let s = null; try { s = build(c, k, mit, lit, w, h); } catch (e) { console.warn('🌙 소품 겉모양', k, e); }
-        if (SPR.size > 260) { SPR.forEach(o => { if (o) { G.g.deleteTexture(o.t1); G.g.deleteTexture(o.t2); } }); SPR.clear(); }
+        if (SPR.size > 260) { SPR.forEach(o => { if (o) { G.g.deleteTexture(o.t1); G.g.deleteTexture(o.t2); G.g.deleteTexture(o.t3); } }); SPR.clear(); }
         SPR.set(key, s); return s;
     }
 
@@ -207,9 +210,9 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     /* ---------- 빛 계산 (1초에 많아도 10번) ---------- */
     let LIST = [], RG = null;
     function calc(L, r, moving) {
-        const g = G.g, now = performance.now(), k = (DK.bs || DK.s) / DK.s, ln = [BACK, BACK + (FRONT - BACK) * k], rg = [r.x, r.y, r.w, r.h]; RG = rg;
+        const lit = busy(), g = G.g, now = performance.now(), k = (DK.bs || DK.s) / DK.s, ln = [BACK, BACK + (FRONT - BACK) * k], rg = [r.x, r.y, r.w, r.h]; RG = rg;
         size(Math.min(LW, Math.round(innerWidth * (devicePixelRatio || 1))), Math.round(Math.min(LW, innerWidth * (devicePixelRatio || 1)) * innerHeight / innerWidth));
-        [G.cv, G.sc].forEach(c => { if (c.parentNode !== stage()) stage().appendChild(c); Object.assign(c.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); });
+        [G.cv, G.sc, G.rf].forEach((c, i) => { if (!lit && i < 2) { c.remove(); return; } if (c.parentNode !== stage()) stage().appendChild(c); Object.assign(c.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); });
         const sf = deskSurfs(null), mv = now < kickT ? kicked : new Set(); let soft = false;
         LIST = L.map(el => {
             const fr = el.classList.contains('dk-front'), base = fr ? L.find(e => e.dataset.u === el.dataset.fu && e !== el) || el : el, tz = depth(base, sf, 0), z0 = ZS.has(el) ? ZS.get(el) : tz, z = Math.abs(tz - z0) < 4 ? tz : z0 + (tz - z0) * .5; if (z !== tz) soft = true; ZS.set(el, z);
@@ -217,7 +220,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
             return { el, it, z, off: b >= BACK + 8 || z > 90 ? Math.min(200, Math.max(0, z / 2)) : 0, fl: el.classList.contains('flat') || !!(it && it.kind === 'vase' && it.w / it.h > 1.6), s: sprite(el), o: +el.style.zIndex || 0, mv: mv.has(el) };
         }).sort((a, b) => a.o - b.o);
         LIST.forEach((t, i) => { t.rk = (i + 1) / 255; });
-        act = LIST.filter(t => t.mv && t.s && !t.fl); G.rk = {}; G.wk = '';   // 방이 바뀌면 전구 자리도 모두 다시
+        act = lit ? LIST.filter(t => t.mv && t.s && !t.fl) : []; G.rk = {}; G.wk = '';   // 방이 바뀌면 전구 자리도 모두 다시
         /* 불빛 */
         const Ls = [], Fs = [], hl = [];
         LIST.forEach(t => {
@@ -238,11 +241,12 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         g.disable(g.BLEND); g.disable(g.SCISSOR_TEST);
         const at = el => [(num(el, 'left') - PAD - r.x) / r.w, (num(el, 'top') - PAD - r.y) / r.h, (num(el, 'width') + PAD * 2) / r.w, (num(el, 'height') + PAD * 2) / r.h];
         const base = f => { const P = use('base', f, {}); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zero'), 0, 0); quad(); };
-        const put = (t, f) => { if (!t.s) return; const P = use('item', f, { t1: t.s.t1, t2: t.s.t2 }, at(t.el)); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zo'), t.z, t.off); g.uniform1f(P.u('rk'), t.rk); g.uniform1f(P.u('em'), 1); g.uniform1f(P.u('fl'), t.fl ? 1 : 0); quad(); };
-        const F = G.fb; base(F.A); LIST.forEach(t => { if (!act.includes(t)) put(t, F.A); });
+        const put = (t, f, mu = 1) => { if (!t.s) return; const P = use('item', f, { t1: t.s.t1, t2: t.s.t2 }, at(t.el)); g.uniform4f(P.u('rg'), ...rg); g.uniform2f(P.u('ln'), ...ln); g.uniform2f(P.u('zo'), t.z, t.off); g.uniform1f(P.u('rk'), t.rk); g.uniform1f(P.u('em'), 1); g.uniform1f(P.u('mu'), mu); g.uniform1f(P.u('fl'), t.fl ? 1 : 0); quad(); };
+        const F = G.fb; base(F.A); LIST.forEach(t => { if (!act.includes(t)) put(t, F.A, !lit && t.mv ? 0 : 1); });
         const cut = t => { const q = at(t.el), x = Math.floor(q[0] * G.w) - 2, y = Math.floor(q[1] * G.h) - 2; g.scissor(x, y, Math.ceil(q[2] * G.w) + 4, Math.ceil(q[3] * G.h) + 4); };
         if (act.length) { g.enable(g.SCISSOR_TEST); act.forEach(t => { cut(t); base(F.B); }); g.disable(g.SCISSOR_TEST); act.forEach(t => { put(t, F.B); t.cq = at(t.el); }); }
-        const occ = act.length ? F.O : F.A; if (act.length) { base(F.O); LIST.forEach(t => put(t, F.O)); }   // 그림자 = 움직이는 소품까지 모두
+        const occ = act.length ? F.O : F.A; if (act.length) { base(F.O); LIST.forEach(t => put(t, F.O, act.includes(t) ? 0 : 1)); }   // 그림자 = 움직이는 소품까지 모두 (mu 0 = 옮기는 소품 위에는 안 비쳐요 · 놓으면 다시)
+        RF.bake(G, kit(at), LIST, rg, ln, occ, moving); if (!lit) return soft;
         const pass = (k, N, amb, fa, fb, sh) => {
             const pr = new Float32Array(NL * 4), dd = new Float32Array(NL * 4), cc = new Float32Array(NL * 3), nr = new Float32Array(NL), ow = new Float32Array(NL); N.slice(0, NL).forEach((l, i) => { pr.set([l.x + sh, l.y, l.z, l.r], i * 4); dd.set(l.d, i * 4); cc.set(l.c, i * 3); nr[i] = l.nr || 20; ow[i] = l.ow || 0; });
             const go = (f, src, p, bt) => { const P = use(k, f, { N: src.t[0], M: src.t[1], B: bt, O: occ.t[1], OR: occ.t[0] }); g.uniform4fv(P.u('P'), pr); g.uniform4fv(P.u('D'), dd); g.uniform3fv(P.u('C'), cc); g.uniform1i(P.u('cnt'), Math.min(NL, N.length)); g.uniform1fv(P.u('NR'), nr); g.uniform1fv(P.u('OW'), ow); g.uniform1i(P.u('sn'), moving ? 18 : 34); g.uniform4f(P.u('rg'), ...rg); g.uniform1f(P.u('amb'), amb); g.uniform1f(P.u('pass'), p); };
@@ -262,6 +266,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         if (!flames) [F.Fa, F.Fb].forEach(f => { g.bindFramebuffer(g.FRAMEBUFFER, f.f); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); });
         return soft;
     }
+    const kit = at => ({ use, quad, at, st: stage(), imgOf });
     /* 💡 전구 자리 (많으면 16자리로 묶어요 · 한 칸 건너 깜빡임이 섞이지 않게 홀수 · 짝수 따로) */
     function seats(B) {
         const per = Math.ceil(B.length / 16); if (per < 2) return B.map(b => [b]); const S = [];
@@ -329,13 +334,17 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const ft = fireTex(FM.map(h => h.fi));
         const wt = k => ({ WE: win ? G.W[k].t[0] : F.b1.t[0], WX: win ? G.W[k].t[1] : F.b1.t[0] });
         const com = (P, md) => { g.uniform1f(P.u('wk'), win ? RW.tone() : 0); g.uniform3f(P.u('wq'), win ? 1 : 0, win ? RW.rm() : 0, lk); g.uniform4fv(P.u('FP'), fp); g.uniform4fv(P.u('FQ'), fq); g.uniform1i(P.u('fn'), ft && lk > .3 ? FM.length : 0); g.uniform3fv(P.u('U'), ub); g.uniform3fv(P.u('UC'), uc); g.uniform3fv(P.u('RC'), rc); g.uniform1i(P.u('rn'), G.rk[0] ? SE.length : 0); g.uniform1i(P.u('bn'), lk > .3 ? BL.length : 0); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('md'), md); };
-        for (const md of [1, 0]) {
+        const ref = refT < 1 || !G.R || !G.R.L; refT = ref ? 3 : refT - 1;      // 🪞 비친 모습 = 세 번에 한 번 새로 (빛을 읽어 오느라 어둠을 한 번 더 그려요)
+        for (const md of ref ? [1, 0, -1, 0] : [1, 0]) {
+            if (md < 0) { RF.keep(G, 'LT'); g.bindFramebuffer(g.FRAMEBUFFER, null); g.colorMask(true, true, true, true); RF.draw(G, kit(), true); continue; }
+            g.bindFramebuffer(g.FRAMEBUFFER, null); g.colorMask(true, true, true, true); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); g.colorMask(true, true, true, false);   // 어둠 · 반짝임은 빈틈없이 (비치는 것은 반사뿐)
             g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: md ? F.La.t[1] : ft || F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], N: F.A.t[0], t1: F.A.t[0], ...rt('a'), ...wt('l') }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
             if (act.length) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); act.forEach(t => {
                 const q = [(num(t.el, 'left') - PAD - r.x) / r.w, (num(t.el, 'top') - PAD - r.y) / r.h, (num(t.el, 'width') + PAD * 2) / r.w, (num(t.el, 'height') + PAD * 2) / r.h];
                 P = use('show', null, { L: F.Lb.t[0], S: md ? F.Lb.t[1] : ft || F.Lb.t[1], FL: F.Fb.t[0], FS: F.Fb.t[1], N: F.A.t[0], t1: t.s.t1, ...rt('b'), ...wt('lb') }, [q[0], 1 - q[1] - q[3], q[2], q[3]]); com(P, md); g.uniform1f(P.u('mv'), 1); g.uniform4f(P.u('cq'), ...t.cq); g.uniform4f(P.u('nq'), ...q); g.uniform1f(P.u('rk'), t.rk); quad(); }); }
-            if (md) G.c2.drawImage(G.cv, 0, 0, G.sc.width, G.sc.height);
+            if (md) { G.c2.drawImage(G.cv, 0, 0, G.sc.width, G.sc.height); if (ref) RF.keep(G, 'ST'); }
         }
+        g.colorMask(true, true, true, true);
     }
     /* 1초에 10번 살펴보기 : 바뀐 게 있을 때만 계산 */
     function tick() {
@@ -344,18 +353,34 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         if (!G) { G = init(); if (!G) { const w = RW.live(); on = false; RW.kill(); H.classList.remove('rd-on', 'rd-win'); if (!still) showMsg(w ? '이 기기에서는 창문 빛을 볼 수 없어요.' : '이 기기에서는 방 불을 끌 수 없어요.'); return; } }
         const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
         if (LIST.some(t => !t.el.isConnected)) need = true;                    // 소품 그림을 새로 만들었어요 (책상 꾸미기 완성 · 취소) → 새 그림으로 다시 (예전엔 촛불이 멈췄어요 · 도련 01-02)
-        if (s !== sig || need) { need = false; sig = s; if (calc(L, r, moving)) need = true; RD.n++; bake(moving || need); show(); } else { const q = window.dlBulbs ? dlBulbs().map(b => b.b.toFixed(1) + b.c).join() : '', n = bake(false), w = RW.live() && (RW.slot() !== G.ws || G.wf || ++idle % 5 === 0); if ((flames || n || w || q !== blink) && !raf) show(); blink = q; }   // 🪟 구름 · 먼지 · 5분마다
+        if (s !== sig || need) { need = false; sig = s; refT = 0; if (calc(L, r, moving)) need = true; RD.n++; bake(moving || need); show(); } else { const q = window.dlBulbs ? dlBulbs().map(b => b.b.toFixed(1) + b.c).join() : '', n = bake(false), w = RW.live() && (RW.slot() !== G.ws || G.wf || ++idle % 5 === 0); if ((flames || n || w || q !== blink) && !raf) show(); blink = q; }   // 🪟 구름 · 먼지 · 5분마다
         if (RW.live() && !raf) raf = requestAnimationFrame(frame);   // 깜빡임 · 색 = 계산해 둔 것을 더하기만
     }
-    let idle = 0, shown = 0;
+    let idle = 0, shown = 0, refT = 0;
     function frame() {                                                       // 소품이 움직일 때 = 바로바로 · 창밖이 움직일 때 = 1초 24번 · 커튼을 걷는 동안 = 1초 30번
         winOff(); const n = performance.now(), k = n <= Math.max(kickT, swT), w = RW.live() && (RW.gl() || RW.anim()); if (!busy() || !(k || w) || !seen()) { raf = 0; return; }
         raf = requestAnimationFrame(frame); if (k && n <= kickT || n - shown > (RW.anim() || k ? 30 : 40)) { shown = n; show(); }
     }
-    const RD = window.RD = { n: 0, b: 0, w: 0 };                                    // 🔎 시험용 : 계산한 횟수 (b = 전구 자리)
+    /* 🪞 평소 책상 (방 불 켜짐 · 커튼 침) = 바뀌었을 때만 반사 한 장 · 소품을 옮기는 동안 1초에 10번 · 가만히 있으면 1초에 한 번 바뀐 게 있나 보기만 (그리지 않아요) */
+    let rt = 0, rl = 0;
+    function refTick() {
+        rt = 0; if (busy() || RF.off) return; const now = performance.now(), moving = now < kickT; let wait = moving ? 100 : 1000;
+        if (seen() && document.readyState === 'complete') {
+            if (!G) { G = init(); if (!G) { RF.off = true; return; } sig = ''; } const L = els(), r = region(), s = signOf(L, r) + (moving ? 'm' : '');
+            if (s !== sig || need || LIST.some(t => !t.el.isConnected)) {
+                const n = RD.s; let late = false; for (const e of L) { sprite(e); if (RD.s > n && performance.now() - now > 10) { late = true; break; } }   // 소품 겉모양 = 조금씩 나눠서 (켤 때 안 멈칫하게)
+                if (late && !moving) wait = 30; else { need = false; sig = s; rl = now; if (calc(L, r, moving)) { need = true; wait = 100; } RF.draw(G, kit(), false); }
+            }
+        }
+        rt = setTimeout(refTick, wait);
+    }
+    const refSoon = ms => { if (busy() || RF.off) return; clearTimeout(rt); rt = setTimeout(refTick, ms); };
+    window.rdRef = () => refSoon(G ? 60 : 500);                                // 소품을 놓거나 바꿨어요 (js/desk.js dkLayers)
+    addEventListener('resize', () => refSoon(200));
+    const RD = window.RD = { n: 0, b: 0, w: 0, s: 0 };                                    // 🔎 시험용 : 계산한 횟수 (b = 전구 자리)
     /* 소품이 움직여요 (끌기 · 떨어지기) → 이제부터 그 소품만 따로 그려요 */
     window.rdKick = L => {
-        if (!busy()) return; RW.shake(L); const now = performance.now(), fresh = now > kickT || L.some(e => !kicked.has(e)); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260;
+        if (!busy()) { const now = performance.now(); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260; if (G) refSoon(Math.max(0, 100 - (now - rl))); return; } RW.shake(L); const now = performance.now(), fresh = now > kickT || L.some(e => !kicked.has(e)); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260;
         if (fresh && G && seen()) { clearTimeout(timer); tick(); } if (!raf) raf = requestAnimationFrame(frame);
     };
     window.rdSwing = () => { if (!busy()) return; swT = performance.now() + 150; if (!raf) raf = requestAnimationFrame(frame); };   // 💡 전구가 흔들리는 동안 = 화면에만 다시 (빛 계산은 안 해요)
@@ -379,10 +404,10 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         if (v === on) return; on = v; still = !!load; if (load && v) H.classList.add('rd-on');   // 켤 때 = 스르르 없이 처음부터 어두운 방 (문이 열리자마자 밝은 방이 안 비치게)
         sig = ''; if (window.bookDark) bookDark(v);
         if (!v) { H.classList.remove('rd-on'); document.querySelectorAll('#deskStage .dk-flame').forEach(m => { m.style.transform = ''; }); }
-        if (busy()) { clearTimeout(timer); tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
+        if (busy()) { clearTimeout(rt); clearTimeout(timer); tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
         rest();
     };
-    function rest() { clearTimeout(timer); timer = 0; setTimeout(() => { if (!busy()) { drop(); LIST = []; } }, 800); }   // 밝아진 뒤 그래픽 그림을 비워요
+    function rest() { clearTimeout(timer); timer = 0; setTimeout(() => { if (busy() || !G) return; G.cv.remove(); G.sc.remove(); G.w = 0; sig = ''; LIST = []; refTick(); }, 800); }   // 밝아진 뒤 = 빛 그림판은 비우고 반사만
     function winOff() { if (!RW.live() && H.classList.contains('rd-win')) { winEnd(); sig = ''; } }   // 커튼을 다 쳤어요
     function winEnd() { H.classList.remove('rd-win', 'rd-back'); RW.end(); if (on !== RW.pre()) rdSet(RW.pre()); else if (!on) rest(); }   // 방 불 = 커튼을 걷기 전 그대로
     /* 🪟 커튼 · 창문이 바뀌었어요 (js/roomwin.js rwSet) */

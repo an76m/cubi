@@ -201,15 +201,16 @@ function mkCanvas(w, h, up) { const c = document.createElement('canvas'), f = up
 function tintCanvas(src, fill) { const c = mkCanvas(src.width, src.height), d = c.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = fill; d.fillRect(0, 0, c.width, c.height); return c; }   // 🎨 그림 모양대로 한 색
 function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }   // ▢ 둥근 네모 길
 /* ⚡ 그래픽 장치 열기 하나로 (도련 2027-01-02 · 🌙 방 불 roomdark · 펼친 다이어리 bookdark · 📌 뱃지 pinfx 가 같이) : 화면을 꽉 채우는 네모 하나에 그리는 셰이더
-   FS = 글 하나 또는 { 이름: 글 } · o = { name 오류 때 이름, alpha 비치는 그림판, vs 꼭짓점 글 (기본 = v 0~1), lost 장치가 끊겼을 때 } → { g, cv, P: { 이름: { P, u(이름) } }, u 하나일 때 } · 못 열면 null */
+   FS = 글 하나 또는 { 이름: 글 } · o = { name 오류 때 이름, alpha 비치는 그림판, vs 꼭짓점 글 (기본 = v 0~1), lost 장치가 끊겼을 때, lazy 처음 쓸 때 하나씩 준비 (켤 때 안 멈칫하게) } → { g, cv, P: { 이름: { P, u(이름) } }, u 하나일 때 } · 못 열면 null */
 function glOpen(FS, o) {
     const cv = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: !!o.alpha, antialias: false }); if (!g) return null;
     const one = typeof FS === 'string', X = { g, cv, P: {} }, all = one ? { main: FS } : FS, vs = o.vs || '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
-    for (const k in all) {
+    const mk = k => {
         const P = g.createProgram(), u = {};
         for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, all[k]]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) console.error('⚡', o.name, k, g.getShaderInfoLog(h)); g.attachShader(P, h); }
-        g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); X.P[k] = { P, u: n => n in u ? u[n] : (u[n] = g.getUniformLocation(P, n)) };
-    }
+        g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); return { P, u: n => n in u ? u[n] : (u[n] = g.getUniformLocation(P, n)) };
+    };
+    for (const k in all) if (o.lazy) Object.defineProperty(X.P, k, { configurable: true, get() { const v = mk(k); Object.defineProperty(X.P, k, { value: v }); return v; } }); else X.P[k] = mk(k);
     if (one) { g.useProgram(X.P.main.P); X.u = X.P.main.u; }
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     cv.addEventListener('webglcontextlost', () => o.lost(X)); return X;

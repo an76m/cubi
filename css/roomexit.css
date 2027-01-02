@@ -85,6 +85,8 @@ html.dk-bgon :is(.rw-in, .rw-mo) { display: none; }
 .rw-l.thin::before { top: -.2em; height: .6em; } .rw-l.w::before { display: none; }
 .rw-l > em { position: absolute; left: -1em; top: -1em; width: 2em; height: 2em; background: center / 100% 100% no-repeat; }
 html.dk-bgon .rd-cv { display: none; }
+/* 🪞 반사 (js/roomref.js) : 비친 것만 · 평소 책상에서도 늘 · 어둠 · 빛 위 */
+.rd-rf { position: absolute; z-index: 9401; pointer-events: none; opacity: 0; transition: opacity .65s; } .rd-rf.on { opacity: 1; } html.dk-bgon .rd-rf { display: none; } html.desk-edit.dk-sel-on .rd-rf.on { opacity: .45; }
 html.rd-on:not(.rd-win) #deskStage > .dk-lights .dk-glow, html.rd-on:not(.rd-win) #deskStage .dk-halo { display: none !important; }
 html.rd-win #deskStage > .dk-lights .dk-glow, html.rd-win #deskStage .dk-halo { transition: opacity 5s; } html.rd-win:not(.rd-back) #deskStage > .dk-lights .dk-glow, html.rd-win:not(.rd-back) #deskStage .dk-halo { opacity: 0 !important; }   /* 🪟 커튼을 치면 불빛 번짐도 천천히 돌아와요 */
 html.rd-on #deskStage > .dk-lights .dl-glow { opacity: .5; }
