@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/arrival.js
    🎁 선물 도착 (🎁 아이템 주기 = 이벤트 선물 · 🐷 저금 선물은 없어요 도련 12-13) : 💗 하트 · 🎁 캡슐 스티커 · 🖼️ 배경화면 을 '알림 창 하나'로 보여 줘요 + 메뉴에 NEW 표시
-   쓰는 부품 : wall · gacha · presence · pref · dash · sound · piggy
+   쓰는 부품 : wall · gacha · heart · pref · presence · basket · dash
    - 서버(말랑달콤 사람들)가 도착 신호 한 장을 남겨요 (js/presence.js 가 로그인할 때 · 벨이 울릴 때 · 벨이 안 되면 10분마다 받아 와요)
        { s: 🎁 → { all 또는 이름: [끝나는 날, 늘어남(1=원래 있던 것에 이어 붙음), 더한 일수] } , c: 💗 [더한 개수, 지금 하트] , w: 🖼️ { 번호: [이름, 링크] } , n: 신호 번호 }
    - 놓치지 않게 (알림이 안 뜨는 일이 없게)
@@ -86,6 +86,7 @@
         }
         function arPush(g) {
             if (!g || typeof g !== 'object') return false;
+            if (shopTryOn()) { shopAfter(() => arPush(g)); return false; }          // 🔒 써 보는 중에 온 선물 = 창을 닫은 뒤에 (잃지 않게)
             const hasT = o => o && typeof o === 'object' && Object.keys(o).length;
             if (!(hasT(g.s) || hasT(g.w) || Array.isArray(g.c))) { arAck(g.n); return false; }
             const n = String(g.n || ''), seen = arRead(AR_SEEN, []);

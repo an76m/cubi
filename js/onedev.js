@@ -28,7 +28,7 @@
                 if (!L.some(x => live(x))) {
                     const b = 'diary_boundary_' + Math.random().toString(36).slice(2), meta = { name: NAME, mimeType: 'application/json', parents: ['appDataFolder'], appProperties: { dev: me } };
                     const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n{}\r\n--${b}--`;
-                    await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+                    await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { sys: 1, method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
                     await waitMs(1500); L = (await list()) || L;
                 }
                 const w = L.filter(live).sort((a, c) => (a.createdTime || '').localeCompare(c.createdTime || '') || a.id.localeCompare(c.id))[0];
@@ -43,10 +43,10 @@
             const id = openMine(); openOffSent = false; openSlept = false;
             try {
                 let r = null;
-                if (id) { const m = part(ON); r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart&fields=id,modifiedTime`, { method: 'PATCH', headers: { 'Content-Type': 'multipart/related; boundary=' + m.b }, body: m.body }); }
+                if (id) { const m = part(ON); r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart&fields=id,modifiedTime`, { sys: 1, method: 'PATCH', headers: { 'Content-Type': 'multipart/related; boundary=' + m.b }, body: m.body }); }
                 if (!r || !r.ok) {                                              // 처음 · 지워졌어요 = 새로
                     const m = part(Object.assign({ name: OPEN_NAME, mimeType: 'application/json', parents: ['appDataFolder'] }, ON));
-                    r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + m.b }, body: m.body });
+                    r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`, { sys: 1, method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + m.b }, body: m.body });
                     if (!r.ok) return;
                 }
                 const j = await r.json(); try { localStorage.setItem(lk, j.id); } catch (e) {}
@@ -77,7 +77,7 @@
         async function openTell(mine) {
             const seen = drive.openSeen || []; drive.openSeen = null;
             const old = seen.filter(f => f.id !== mine && (f.appProperties || {}).on === '1' && (f.appProperties || {}).dev === diagDev);   // 🧹 이 기기가 예전에 만든 표시 (캐시를 지워 번호를 잊었어요) = 꺼짐으로
-            old.forEach(f => gfetch(`${DRIVE_API}/${f.id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).catch(() => {}));
+            old.forEach(f => gfetch(`${DRIVE_API}/${f.id}?fields=id`, { sys: 1, method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '0' } }) }).catch(() => {}));
             const live = await liveAsk(), pend1 = f => (f.appProperties || {}).pend === '1';
             const on = seen.filter(f => f.id !== mine && (live !== 0 || pend1(f)) && !old.includes(f) && (f.appProperties || {}).on === '1' && ((f.appProperties || {}).pend === '1' || Date.now() - Math.max(Date.parse(f.modifiedTime || 0) || 0, +(f.appProperties || {}).beat || 0) < OPEN_STALE));   // 💾 pend '1' = 그 기기에 못 올린 게 있어요 = 오래돼도 알려요   // ⏳ 1시간 넘게 안 고쳐진 표시 = 꺼진 셈
             if (!on.length) return;
@@ -108,7 +108,7 @@
         let offWait = 0, pendMarked = false;
         function openPendClear() {                                           // 💾 나중에 다 올렸어요 = 못 올린 표시 지우기
             if (!pendMarked || drive.dirty || drive.uploading || drive.error) return; const id = openMine(); if (!id) return; pendMarked = false;
-            gfetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { hb: '1', pend: '0' } }) }).catch(() => { pendMarked = true; });
+            gfetch(`${DRIVE_API}/${id}?fields=id`, { sys: 1, method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { hb: '1', pend: '0' } }) }).catch(() => { pendMarked = true; });
         }
         window.openPendClear = openPendClear;
         function openOffWhenSaved() {
@@ -133,7 +133,7 @@
             if (document.hidden || openOffSent || drive.local || !drive.ready || drive.guest || drive.stopped || !openAt || Date.now() - openBeatAt < OPEN_BEAT) return;
             const id = openMine(); if (!id) return;
             openBeatAt = Date.now();
-            gfetch(`${DRIVE_API}/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '1', hb: '1', beat: String(Date.now()) } }) }).catch(() => {});   // 글자만 바꾸면 구글 시각은 그대로라 = beat 에 시각
+            gfetch(`${DRIVE_API}/${id}?fields=id`, { sys: 1, method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ appProperties: { on: '1', hb: '1', beat: String(Date.now()) } }) }).catch(() => {});   // 글자만 바꾸면 구글 시각은 그대로라 = beat 에 시각
         }
         setInterval(openBeat, 60000); window.openBeat = openBeat;
         window.addEventListener('pageshow', e => { if (e.persisted && openOffSent && !openSlept) openMark(); });   // 되돌아온 창 (뒤로 가기 보관) = 다시 켜짐

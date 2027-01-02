@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/tempsave.js
    💾 임시보관 공통 (도련 11-15) : 📔 다이어리 · 🎨 태블릿 그림판 앱 6개 (📱 폰 그림판도) 가 같이 써요
-   쓰는 부품 : app · drive · draft
+   쓰는 부품 : app · draft · drive
    - 임시보관 = 이 기기 브라우저 저장공간(IndexedDB) · 구글 드라이브는 ✅ 완성했을 때 한 번만 (⛔ 임시보관은 어떤 것도 올리지 않아요 · 요청 줄이기 · 도련 12-30)
    - ⏱ 자동 임시보관 = TS.ms 마다 (바뀐 게 있을 때만) + 앱을 내릴 때 · 💾 임시보관 버튼 = 지금 바로 · 둘 다 같은 '저장'
    - ✕ 닫기 = 물어봐요 [💾 임시보관] [그냥 닫기] (tsCloseAsk)
@@ -12,7 +12,9 @@
 const TS = { ms: 20000, hide: true };   /* 🌡 20초 (도련 12-18 · 예전 60초 · 앱이 갑자기 꺼지면 잃는 시간을 줄여요 · 그림판 한 번 저장 ≈ 30ms · 드라이브 요청은 그대로 = 시각만 바뀌면 안 올려요) */                                        // ⏱ 자동 임시보관 간격 (여기 한 곳만 고치면 세 곳 모두) · hide = 앱을 내릴 때도
 const TS_ASK = '💾 임시보관 = 이 기기에만 저장하고 닫아요';
 const tsOne = () => '🎨 미완성 도안은 이 기기에만 임시보관돼요<br>이 기기에서 이어서 그릴 수 있어요';   // 그림판 닫기 물음 (도련 12-18 · 12-30 다른 기기 글 뺌)
+const TS_L = [], tsSaveAll = async () => { let ok = true; for (const o of TS_L) try { if (o.dirty() && (await o.save()) === false) ok = false; } catch (e) { console.warn('💾 임시보관', e); ok = false; } return ok; };   // 지금 모두 → 됐나 (js/trylock.js)
 function tsAuto(o) {                                                         // o = { dirty: () => 바뀐 게 있나, save: () => 이 기기에 저장 }
+    TS_L.push(o);
     const run = () => { try { if (o.dirty()) o.save(); } catch (e) { console.warn('💾 자동 임시보관', e); } };
     setInterval(run, TS.ms);
     if (TS.hide) { document.addEventListener('visibilitychange', () => { if (document.hidden) run(); }); addEventListener('pagehide', run); }

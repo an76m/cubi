@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drive.js
    ☁ 드라이브 저장소 : 화면이 쓰는 값(store) · 바뀐 것 표시 · 모았다가 한 번에 올리기
-   쓰는 부품 : pend · drvname · savebadge · drvsave */
+   쓰는 부품 : pend · drvname · drvsave · savebadge */
 
         /* 메모리 저장소: 화면이 쓰는 값은 여기(문자열)에 두고, 변경된 것만 드라이브에 올립니다.
            - 다이어리 : dkp_<권 id>_3 → 말랑달콤/다이어리/<그 권 폴더>/펼침면3-….json · dkb_<권 id> → 다이어리-….json
@@ -9,15 +9,17 @@
             _m: new Map(),
             _silent: false,
             keys() { return Array.from(this._m.keys()); },
-            getItem(k) { return this._m.has(k) ? this._m.get(k) : null; },
+            getItem(k) { if (SHOP_TRY.st.size && SHOP_TRY.st.has(k)) return SHOP_TRY.st.get(k); return this._m.has(k) ? this._m.get(k) : null; },
             setItem(k, v) {
                 v = String(v);
+                if (shopTryOn()) { SHOP_TRY.st.set(k, v); return; }            // 🔒 써 보는 중 = 메모리에만 (js/trylock.js)
                 if (v === 'undefined' || this._m.get(k) === v) return;
                 const old = this._m.has(k) ? this._m.get(k) : null;
                 this._m.set(k, v);
                 if (!this._silent) markDirty(k, old);
             },
             removeItem(k) {
+                if (shopTryOn()) { SHOP_TRY.st.set(k, null); return; }
                 const old = this._m.has(k) ? this._m.get(k) : null;
                 if (this._m.delete(k) && !this._silent) markDirty(k, old);
             },

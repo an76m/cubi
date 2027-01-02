@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/pend.js
    🛟 못 올린 것 이 기기 보관 : 보관 · 꺼질 때 저장 · 다음에 켤 때 되살리기
-   쓰는 부품 : drvkey · drvload · drive · drvsave · drvname · devsave · diag */
+   쓰는 부품 : drvkey · drvload · drive · drvsave · drvname · app · coll */
 
         /* 🛟 못 올린 것 이 기기 보관 (도련 11-22) : 바꾼 뒤 3초 쉬면 (계속 바꿔도 10초에 한 번) 브라우저에 보관
            = 앱이 갑자기 꺼져도 (브라우저가 죽음 · 폰이 앱을 끔 · 전원) 다음에 켜면 알아서 올려요 (recoverPendingBackup)
@@ -64,7 +64,7 @@
         }
         window.dvConflicts = async () => { const db = await cfDb(); if (!db) return []; return new Promise(ok => { try { const r = db.transaction('c').objectStore('c').getAll(); r.onsuccess = () => ok((r.result || []).filter(x => x.who === pendWho())); r.onerror = () => ok([]); } catch (e) { ok([]); } }); };
         function savePending() {
-            if (drive.wiped) return;
+            if (drive.wiped) return Promise.resolve(false);
             try {
                 const items = {}, b = {}, bv = {}, bk = {};
                 drive.dirtyKeys.forEach(k => { items[k] = store.getItem(k); });          // null = 내용을 지운 날
@@ -78,10 +78,11 @@
                     }
                 });
                 const rec = { savedAt: Date.now(), tab: PEND_TAB, who: pendWho(), items, b, bv, bk };   // who : 어느 계정 · 어느 폴더 것인지
-                if (!(window.dvNoSave && dvNoSave())) try { localStorage.setItem(PEND_LS, JSON.stringify(rec)); }   // 🫧 로그인 없이 = 브라우저에 안 남겨요
+                let ls = false;
+                if (!(window.dvNoSave && dvNoSave())) try { localStorage.setItem(PEND_LS, JSON.stringify(rec)); ls = true; }   // 🫧 로그인 없이 = 브라우저에 안 남겨요
                 catch (e) { try { localStorage.removeItem(PEND_LS); } catch (x) {} }     // 너무 커서 못 담으면 옛 보관본이 남지 않게 지우고 IndexedDB 만
-                pendTx('readwrite', st => st.put(rec, PEND_TAB));
-            } catch (e) { /* 임시 보관은 포기하고 업로드만 시도 */ }
+                return pendTx('readwrite', st => st.put(rec, PEND_TAB)).then(r => r != null || ls);   // → 이 브라우저에 저장됐나
+            } catch (e) { return Promise.resolve(false); /* 임시 보관은 포기하고 업로드만 시도 */ }
         }
         function clearPending() {
             try { localStorage.removeItem(PEND_LS); } catch (e) {}

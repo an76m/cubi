@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/drvnet.js
    🔑 구글에 묻기 : 로그인 표 받기 · 요청 한 번 · 실패 이유
-   쓰는 부품 : drvname · drive · savebadge · drvpeek · devsave · drcache · dash */
+   쓰는 부품 : drvname · drive · dash · devsave · drcache · drvpeek · drvsync */
 
         /* ---------- 로그인 / 토큰 ---------- */
         function requestToken(prompt) {
@@ -32,8 +32,10 @@
             }
         }
         async function gfetch(url, opts = {}) {                              // 🙈 드라이브와 주고받는 문 하나 = 이름 기호 바꾸기 (위 DN · 앱 안은 늘 한글 이름)
+            const w = !!(opts && opts.method && opts.method !== 'GET' && !opts.sys);   // sys = 앱 신호 (켜짐 · 장부) · 저장이 아니에요
+            if (w && shopTryOn() && !(document.hidden && drive.uploading)) throw shopTryErr();   // 🔒 써 보는 중 = 안 보내요 (js/trylock.js) · 앱을 내리는 순간의 내 것만 보내요
             const o = opts && opts.body ? Object.assign({}, opts, { body: dnBody(opts.body) }) : opts;
-            const res = await dnRes(await gfetchRaw(dnUrl(url), o), url);
+            let res; if (w) SHOP_TRY.send++; try { res = await dnRes(await gfetchRaw(dnUrl(url), o), url); } finally { if (w) setTimeout(() => SHOP_TRY.send--, 150); }
             if (res && res.ok && opts && opts.method && opts.method !== 'GET') drvWrote(url, o, res);   // 📊 🗂 이 기기가 바꾼 것 = 상황판에 바로
             return res;
         }

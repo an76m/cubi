@@ -3,7 +3,9 @@
    쓰는 부품 : basket · shop · heart · shopscene · abbook · app · own */
 
     /* 🔍 확대 : 그 스티커 전체 모습 + 아래 🧺 받기 (기본상품점 창 안에 겹쳐 떠요 · 창이 하나라는 규칙 그대로) */
-    function shZoom(i) {
+    const SH_USE = /^(?:desk|dskin|gd|pnote|pbinder|refill|dycase)$/;           // 써 보는 창이 열리는 것
+    function shZoom(i) { const x = bkSH.items[i]; if (!x) return; if (SH_USE.test(x.look) || x.tool) shopOpen(() => { if (bkSH.items[i] === x) shZoomGo(i); }); else shZoomGo(i); }   // 💾 내 것을 먼저 저장하고 열어요 (js/trylock.js)
+    function shZoomGo(i) {
         const x = bkSH.items[i], z = bkBq('shZoom'); if (!x || !z) return;
         if ((x.look === 'desk' || x.look === 'dskin') && deskTrial(x.sid || x.id)) return;   // 🪑 소품 · 🎀 악세사리 · 🧱 🪵 = 빈 책상에 놓고 진짜 그대로 써 봐요 (js/desktry.js)
         if (x.look === 'gd' && x.gid && window.gdTry && gdTry(x.gid)) return;

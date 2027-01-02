@@ -210,11 +210,13 @@
         /* 🔁 못 올렸을 때 다시 올리기 (도련 11-25) : 30초 → 1분 → 2분 → 5분 (계속 5분) · 올리면 처음부터 · 인터넷이 돌아오면 (online) 기다리지 않고 바로 */
         const UP_RETRY = [30000, 60000, 120000, 300000];
         let upFails = 0;
+        const upAfter = () => { if (drive.dirty) { drive.error = false; flushUpload(); } updateBadge(); };
         addEventListener('online', () => { lastRemoteCheck = 0; if (drive.error && !drive.full && uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; flushUpload(); } });   // 🔒 다시 연결 = 올리기 전에 꼭 다른 기기부터 확인 (lastRemoteCheck = 0)
         function flushUpload(opts) {
             const force = !!(opts && opts.force);
             clearTimeout(uploadTimer); dirtySince = 0;
             uploadChain = uploadChain.then(async () => {
+                if (shopTryOn() && !document.hidden) { shopAfter(upAfter); return false; }   // 🔒 써 보는 중 = 창을 닫은 뒤에 (이 브라우저에는 저장돼 있어요)
                 if (!drive.ready || drive.guest || drive.stopped) return false;   // 🔌 다른 기기에서 열어서 멈춘 기기 = 안 올려요
                 if (force && isCoverOpen) {                                 // 💾 저장 버튼: 지금 보고 있는 날짜 파일을 한 번 더 덮어씀
                     const k = getDateKey(currentDate);
@@ -228,7 +230,7 @@
                 }
                 if (window.dwRide && Array.from(drive.dirtyKeys).some(k => !isOwnFile(k) && keyFile(k) === keyFile('diary_draft_where'))) { try { dwRide(); } catch (e) {} }   // 📍 임시보관 알림 = 기록 파일이 어차피 올라갈 때만 얹어요 (이것 때문에 올리지는 않아요 · js/tempsave.js)
                 drive.uploading = true; updateBadge();
-                let allOk = true, authFail = false, full = false;
+                let allOk = true, authFail = false, full = false, held = false;
                 const sent = [];
                 const done = new Set();
                 for (const key of Array.from(drive.dirtyKeys)) {
@@ -240,12 +242,13 @@
                     try { await driveWriteKey(key, false, new Set(group)); sent.push(isOwnFile(key) ? key : keyFile(key)); group.forEach(k => { if (!drive.dirtyKeys.has(k)) drive.base.delete(k); }); }
                     catch (e) {
                         group.forEach(k => drive.dirtyKeys.add(k)); allOk = false;
+                        if (e && e.code === 'try') { held = true; break; }
                         if (e && e.code === 'auth') { authFail = true; break; }
                         if (e && e.code === 'full') { full = true; break; }
                         console.warn('드라이브에 올리지 못했어요:', key, e);
                     }
                 }
-                drive.inflight = null; drive.uploading = false; drive.error = !allOk; if (allOk && window.openPendClear) setTimeout(openPendClear, 0);
+                drive.inflight = null; drive.uploading = false; drive.error = !allOk && !held; if (allOk && window.openPendClear) setTimeout(openPendClear, 0);
                 if (full && !drive.full) {                                  // 💾 공간이 꽉 참 : 이 기기에 보관하고 알려요
                     drive.full = true; savePending();
                     showMsg('☁ 구글 드라이브 저장공간이 <b>가득 찼어요.</b><br>고친 내용은 이 기기에 보관해 둘게요.<br><span style="font-size:12px;color:#777;">지메일 · 구글 포토 등에서 필요 없는 파일을 지우면 자동으로 다시 저장해요.</span>');
@@ -255,7 +258,7 @@
                     if (!drive.dirty) clearPending();                       // 그 사이 새 변경이 없을 때만 임시 보관본 삭제
                 } else {
                     savePending();                                          // 🛟 못 올렸으면 바로 이 기기에 보관 (도련 11-09 : 다시 하기를 기다리는 중에 앱이 갑자기 꺼져도 · 다음에 열면 복구 · 올리면 지워요)
-                    if (!authFail) { const w = full ? 5 * 60000 : UP_RETRY[Math.min(upFails, UP_RETRY.length - 1)]; upFails++; uploadTimer = setTimeout(() => flushUpload(), w); }   // 🔁 30초 → 1분 → 2분 → 5분 (도련 11-25 · 인터넷이 돌아오면 바로 · 아래 online)
+                    if (held) shopAfter(upAfter); else if (!authFail) { const w = full ? 5 * 60000 : UP_RETRY[Math.min(upFails, UP_RETRY.length - 1)]; upFails++; uploadTimer = setTimeout(() => flushUpload(), w); }   // 🔁 30초 → 1분 → 2분 → 5분 (도련 11-25 · 인터넷이 돌아오면 바로 · 아래 online)
                 }
                 updateBadge(); updateStorageInfo();
                 return allOk;

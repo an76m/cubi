@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/coll.js
    📚 모음 저장소 : 스티커 · 페이지 · 배경지처럼 '하나씩 늘어나는 것'을 드라이브에 담는 공통 코드
-   쓰는 부품 : drvfile · mine · drvname · ownlock · drive · devsave · app
+   쓰는 부품 : drvfile · mine · drvname · ownlock · app · devsave · drive
    - 드라이브 : 파일명 = 정보-시각무작위.json (js/util.js fnNew 규칙 · 도련 2027-01-01) · 모음 = 정보 (pre '도안_스티커-' · '배경지_내것-' · '소품_상품번호-' …)
                 <모음 폴더> / 도안_스티커-….json            하나에 파일 하나 · 눌렀을 때만 읽어요 (id = 시각무작위 29글자)
                 <모음 폴더> / 도안_스티커_목록1-….json      작은 그림(썸네일) 100개씩 묶음 · 화면에 보이는 묶음만 읽어요
@@ -189,6 +189,7 @@
         /* th : 작은 그림 · x : 칸에 보일 작은 정보 · item : 진짜 내용 → 새 id */
         /* noIdx (도련 11-07) = 원본 파일만 · 목록 묶음(받은-목록N.json)은 안 만들어요 : 🪑 소품 · ✏️ 문구 · 🧱 벽지 · 🪵 책상판 · 🌈 샵 배경지 (가진 것 목록은 따로 있고 · 되살리기는 원본 파일을 직접 봐요 · 읽는 곳이 없어서) */
         async function collAdd(C, item, th, x, noIdx) {
+            shopTryStop();                                                       // 🔒 써 보는 중 = 저장 안 해요
             const id = collNewId(), ent = { id, th: th || '', x: x || {}, f: '', m: Date.now() };
             noIdx = !!(noIdx || C.noIdx);
             if (collGuest()) {
@@ -204,6 +205,7 @@
             return id;
         }
         async function collSet(C, id, item, th, x) {
+            shopTryStop();
             const old = collEnt(C, id) || {};
             const ent = { id, th: th == null ? old.th || '' : th, x: x || old.x || {}, f: old.f || '', m: Date.now() };
             if (collGuest()) {
@@ -216,6 +218,7 @@
             await collQueue(Object.assign({ op: 'put', names: C.names, pre: C.pre, id, ent, item, base: old.m || 0, f: old.f || '' }, C.noIdx ? { noIdx: 1 } : {}));   // 원본만 (목록 묶음 없음 · 사진 넣은 소품 다시 넣기)
         }
         async function collRemove(C, id, noIdx) {                           // 🔥 지우기 = 늘 바로 영구 삭제 (도련 11-29 · 휴지통 없음)
+            shopTryStop();
             const old = collEnt(C, id) || {};
             noIdx = !!(noIdx || C.noIdx);
             if (collGuest()) {
@@ -262,10 +265,11 @@
             });
         }
         function collPump() {
+            if (shopTryOn()) { shopAfter(collPump); return Promise.resolve(); }
             if (COLL.pumping) return COLL.pumping;
             clearTimeout(COLL.timer);
             COLL.pumping = (async () => {
-                while (collOnline()) {
+                while (collOnline() && !shopTryOn()) {
                     const ops = (await collScan('outbox', (k, v) => v && v.who === COLL.who)) || [];
                     if (!ops.length) break;
                     const { k, v } = ops[0];
@@ -278,11 +282,12 @@
                             if (!v.noIdx) await collListAdd(C, ents);
                             for (const o of run) { await collDel('outbox', o.k); C.pend = C.pend.filter(e => e.id !== o.v.id); }
                             continue;
-                        } catch (e) { if (e && e.code === 'auth') break; console.warn('모음 한꺼번에 올리기 → 하나씩', e); }
+                        } catch (e) { if (e && e.code === 'auth') break; if (e && e.code === 'try') { shopAfter(collPump); break; } console.warn('모음 한꺼번에 올리기 → 하나씩', e); }
                     }
                     try { await collDo(v, k); await collDel('outbox', k); }
                     catch (e) {
                         if (e && e.code === 'auth') break;                              // 다시 로그인하면 이어서
+                        if (e && e.code === 'try') { shopAfter(collPump); break; }      // 🔒 창을 닫은 뒤에
                         if (e && e.code === 'full' && !COLL.fullTold) {
                             COLL.fullTold = true;
                             showMsg('☁ 구글 드라이브 저장공간이 <b>가득 찼어요.</b><br>새로 만든 것은 이 기기에 보관해 둘게요.<br><span style="font-size:12px;color:#777;">공간을 비우면 자동으로 다시 저장해요.</span>');
@@ -292,7 +297,7 @@
                         break;
                     }
                 }
-            })().finally(() => { COLL.pumping = null; });
+            })().finally(() => { COLL.pumping = null; if (shopTryOn()) shopAfter(collPump); });
             return COLL.pumping;
         }
         async function collDo(v, k, noList) {

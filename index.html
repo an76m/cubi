@@ -7,10 +7,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102164601">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102172801">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102164601', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102172801', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -33,10 +33,11 @@
 
     <script src="js/features.js?v=8748b98c22"></script>   <!-- 🔓 기능 공개 스위치 (다른 것보다 먼저) -->
     <script src="js/dash.js?v=723749bf49"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
-    <script src="js/util.js?v=dd201bdc7f"></script>
+    <script src="js/util.js?v=934ecb15a3"></script>
+    <script src="js/trylock.js?v=77ea7c8a40"></script>   <!-- 🔒 적용해보기 = 저장 잠금 (브라우저의 저장하는 문 · 다른 코드보다 먼저) -->
     <script src="js/fxlive.js?v=a67c94e105"></script>   <!-- 🪞 움직이는 필터 스티커 (그림 1장 + 속성 · 그림을 불러오는 길목이라 util 바로 다음) -->
     <script src="js/imgsmall.js?v=90bcc1a8c4"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
-    <script src="js/tempsave.js?v=f659f2b5ab"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
+    <script src="js/tempsave.js?v=e1436f97c3"></script>   <!-- 💾 임시보관 공통 (자동 20초 · ✕ [💾 임시보관] [그냥 닫기] · 다이어리 · 그림판 · 스티커 정리 · 도련 11-15) -->
     <script src="js/book.js?v=1b7e1859a5"></script>   <!-- 📚 책 엔진 (표지 · 넘기기 · 두 쪽/한 쪽 · 상단바 · 지금 = 스티커바인더 · 이형지북 · 도련 11-15) -->
     <script src="js/uimode.js?v=b2a08a989a"></script>   <!-- 🧭 화면 모드 한 곳 (🪑 책상 · ▤ 하단 메뉴 · 📱 세로 장소 · UI.* · 도련 11-10) -->
     <script src="js/maker.js?v=6f1af57716"></script>
@@ -787,24 +788,24 @@
     <script src="js/drcache.js?v=cce8827526"></script>   <!-- ⚡ 드라이브 읽기 기억 (켤 때 바뀐 것만 받기 · 도련 11-17) -->
     <script src="js/drvname.js?v=3e98fc8167"></script>   <!-- ☁ 드라이브 이름 · 폴더 -->
     <script src="js/diag.js?v=ca608a636a"></script>   <!-- 🩺 오류 기록 -->
-    <script src="js/drive.js?v=5022be196f"></script>   <!-- ☁ 드라이브 저장소 -->
-    <script src="js/pend.js?v=a65d1a3039"></script>   <!-- 🛟 못 올린 것 이 기기 보관 -->
-    <script src="js/drvnet.js?v=a317d15aeb"></script>   <!-- 🔑 구글에 묻기 -->
+    <script src="js/drive.js?v=1ba90dfedd"></script>   <!-- ☁ 드라이브 저장소 -->
+    <script src="js/pend.js?v=695ba8a70e"></script>   <!-- 🛟 못 올린 것 이 기기 보관 -->
+    <script src="js/drvnet.js?v=11190a5670"></script>   <!-- 🔑 구글에 묻기 -->
     <script src="js/drvpeek.js?v=798d0a75c0"></script>   <!-- 📊 상황판 드라이브 -->
     <script src="js/drvkey.js?v=3e14664354"></script>   <!-- 🗂 어느 값이 어느 파일로 -->
-    <script src="js/ledger.js?v=36bca08489"></script>   <!-- 📒 장부 -->
+    <script src="js/ledger.js?v=4f430cfa8e"></script>   <!-- 📒 장부 -->
     <script src="js/vault.js?v=2953422b02"></script>   <!-- 🔐 암호 보관 -->
     <script src="js/pref.js?v=bbdafdfe7c"></script>   <!-- 💾 설정 하나 읽기 · 쓰기 -->
     <script src="js/drvfile.js?v=f649565a4a"></script>   <!-- 📁 드라이브 폴더 · 파일 -->
     <script src="js/drvload.js?v=77ef55299d"></script>   <!-- ⬇ 드라이브에서 읽기 -->
     <script src="js/drvchunk.js?v=3f6cb2f370"></script>   <!-- 📚 나눠 담기 -->
-    <script src="js/drvsave.js?v=caba69293f"></script>   <!-- ⬆ 드라이브에 올리기 -->
+    <script src="js/drvsave.js?v=6fc18aecd4"></script>   <!-- ⬆ 드라이브에 올리기 -->
     <script src="js/login.js?v=7149b9cf08"></script>   <!-- 🚪 로그인 · 로그아웃 · 구경만 -->
     <script src="js/draft.js?v=ce8c9b95ad"></script>   <!-- 📱 도안 임시보관 · 도안앱 설정 -->
     <script src="js/gate.js?v=9e4695ab2d"></script>   <!-- 🚪 로그인 화면 -->
     <script src="js/savebadge.js?v=cd0680dac3"></script>   <!-- ☁ 저장 경고 알림 -->
     <script src="js/drvsync.js?v=75f6f91dc5"></script>   <!-- 🔔 다른 기기에서 바뀐 것 -->
-    <script src="js/onedev.js?v=3c725679e1"></script>   <!-- 🔌 한 번에 한 기기 -->
+    <script src="js/onedev.js?v=088168f628"></script>   <!-- 🔌 한 번에 한 기기 -->
     <script src="js/keeptry.js?v=5c15b5a3e9"></script>   <!-- 🔁 목록 받기 -->
     <script src="js/deskitem.js?v=999f8c4fcd"></script>   <!-- 🧁 책상 소품 정보 -->
     <script src="js/deskown.js?v=b6844ac000"></script>   <!-- 📦 내 소품 목록 -->
@@ -835,7 +836,7 @@
     <script src="js/resident.js?v=41de2f1b72"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
     <script src="js/roomexit.js?v=08464dba71"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e0112e4dd9"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
-    <script src="js/coll.js?v=c1d250d5b4"></script>
+    <script src="js/coll.js?v=2883e178fc"></script>
     <script src="js/mine.js?v=1523da0a54"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
     <script src="js/sound.js?v=78f5543af9"></script>
     <script src="js/note.js?v=85e24a8a41"></script>   <!-- 💬 기본 창 하나 : 작은 창은 모두 여기서 (css/note.css) -->
@@ -986,7 +987,7 @@
     <script src="js/install.js?v=e077140c42"></script>
     <script src="js/piggy.js?v=946e03ff05"></script>
     <script src="js/wall.js?v=eaf6b53cb0"></script>
-    <script src="js/arrival.js?v=a5a91b7eb6"></script>
+    <script src="js/arrival.js?v=4638b082c0"></script>
     <script src="js/own.js?v=9e8db3300b"></script>   <!-- 🎒 내 종이 공통 -->
     <script src="js/owndesign.js?v=e97d353236"></script>   <!-- 📐 내 도안 -->
     <script src="js/ownlock.js?v=cf84b9fcb4"></script>   <!-- 🔐 잠그기 · 풀기 -->
@@ -1007,20 +1008,20 @@
     <script src="js/abspace.js?v=5826825e9b"></script>   <!-- 🪑 정리 공간 -->
     <script src="js/abtouch.js?v=70d6b3749a"></script>   <!-- ✋ 스티커 정리 손짓 -->
     <script src="js/shop.js?v=86806ccbcd"></script>   <!-- 🏪 기본상품점 진열 -->
-    <script src="js/shopget.js?v=1d323d71b7"></script>   <!-- 🛍 기본상품점 받기 -->
+    <script src="js/shopget.js?v=604b22e35f"></script>   <!-- 🛍 기본상품점 받기 -->
     <script src="js/outsheet.js?v=5356722661"></script>   <!-- 🗂 꺼내 둔 스티커창 -->
     <script src="js/shopart.js?v=9406ab5643"></script>   <!-- 🎨 종류마다 물건 그림 (손그림) -->
     <script src="js/stktray.js?v=cec85044ae"></script>   <!-- 🍽 오늘 쓸 스티커 : 고르기 · 쟁반 (📱 폰만 · 저장 안 함) -->
     <script src="js/itemshare.js?v=66daaf0c37"></script>   <!-- 📤 공유 파일로 저장 · 📥 불러오기 (받으면 그 계정의 새 1개) -->
     <script src="js/stickershare.js?v=26de046109"></script>   <!-- 🌈 스티커 공유 : 만든 스티커 올리기 · 받기 · ⭐ 별 (서버 = 도구/말랑달콤서버 · Cloudflare) -->
-    <script src="js/shopscene.js?v=0fbf7b9691"></script>
+    <script src="js/shopscene.js?v=ffe51e4239"></script>
     <script src="js/anime.js?v=33b9fb3ee3"></script>   <!-- 🎬 애니 스타일 : SVG 그림을 단색 · 파스텔 선으로 (css/anime.css) -->   <!-- 🏪 기본상품점 가게 (문 → 연핑크 → 가게 안) -->
     <script src="js/pagedone.js?v=adec070008"></script>   <!-- ✅ 다이어리 페이지 완료 : 완료 전 = 이 기기에만 · 완료 = 드라이브에 한 번 · 완료한 페이지는 고칠 수 없어요 -->
 
     <!-- 🛡 파일 누락 확인 : 하나라도 못 읽었으면 다이어리를 시작하지 않아서 잘못된 저장을 막아요 -->
     <script>
         (function () {
-            var need = ['uimode', 'prod', 'sched', 'onlyone', 'drvname', 'diag', 'drive', 'pend', 'drvnet', 'drvpeek', 'drvkey', 'ledger', 'vault', 'pref', 'drvfile', 'drvload', 'drvchunk', 'drvsave', 'login', 'draft', 'gate', 'savebadge', 'drvsync', 'onedev', 'keeptry', 'coll', 'mine', 'note', 'app', 'textpanel', 'page', 'pageturn', 'dyturn', 'pagesize', 'elements', 'basickit', 'elmove', 'ellayer', 'eledit', 'pin', 'twz', 'pagesave', 'settings', 'patterns', 'pattern-recipe', 'winmove', 'bgroom', 'dytypes', 'dyview', 'dystate', 'clip', 'bdring', 'bdfree', 'gdhand', 'scissors', 'gdown', 'gdcab', 'punch', 'gdtape', 'dydeco', 'dypage', 'dycover', 'dybox', 'bin', 'dyown', 'dyrescue', 'dystrap', 'dycolor', 'dyshop', 'dyfirst', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-body', 'doll-pose', 'doll-check', 'doll-parts', 'doll-render', 'doll-vec', 'doll-store', 'doll-room', 'doll-shelf', 'doll-touch', 'doll-panel', 'doll-place', 'doll-move', 'service'];
+            var need = ['trylock', 'uimode', 'prod', 'sched', 'onlyone', 'drvname', 'diag', 'drive', 'pend', 'drvnet', 'drvpeek', 'drvkey', 'ledger', 'vault', 'pref', 'drvfile', 'drvload', 'drvchunk', 'drvsave', 'login', 'draft', 'gate', 'savebadge', 'drvsync', 'onedev', 'keeptry', 'coll', 'mine', 'note', 'app', 'textpanel', 'page', 'pageturn', 'dyturn', 'pagesize', 'elements', 'basickit', 'elmove', 'ellayer', 'eledit', 'pin', 'twz', 'pagesave', 'settings', 'patterns', 'pattern-recipe', 'winmove', 'bgroom', 'dytypes', 'dyview', 'dystate', 'clip', 'bdring', 'bdfree', 'gdhand', 'scissors', 'gdown', 'gdcab', 'punch', 'gdtape', 'dydeco', 'dypage', 'dycover', 'dybox', 'bin', 'dyown', 'dyrescue', 'dystrap', 'dycolor', 'dyshop', 'dyfirst', 'bgown', 'deskskin', 'pattern-maker', 'doll-art', 'doll-body', 'doll-pose', 'doll-check', 'doll-parts', 'doll-render', 'doll-vec', 'doll-store', 'doll-room', 'doll-shelf', 'doll-touch', 'doll-panel', 'doll-place', 'doll-move', 'service'];
             var loaded = window.MALLANG_LOADED || {};
             var missing = need.filter(function (k) { return !loaded[k]; });
             if (!missing.length) return;
