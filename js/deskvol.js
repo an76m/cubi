@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskvol.js
    📔 책상 위 다이어리 권 (자리 · 모습 · 그림 · 권 모습 창 · 이름표 · 🧺 책 바구니 확대)
-   쓰는 부품 : desk · deskbag · deskgd · desklabel · deskmove · abbook · abfloat
+   쓰는 부품 : desk · deskbag · deskfall · deskgd · desklabel · deskmove · abbook
    📂 js/desk.js 에서 나눴어요 (도련 12-05 · 효율 정리 2단계 · 내용은 그대로) · desk.js 바로 뒤에 읽어요 (index.html) · 책상 공통(DK · dkCat · dkDef …)은 desk.js */
 
         /* 📔 책상 위 다이어리 : 톡 = 그 자리에서 떠올라 화면 가운데로 · 책상 빈 곳 톡 = 접혀서 제자리로 (js/drive.js) · 그림 = .dk-vol 틀 하나 (아래 dkVolsPaint) */
@@ -152,9 +152,12 @@
         /* 권 자리 바꾸기 (🛠 꾸미는 동안 = DK.volEdit · ✔ 완료 때 저장) */
         function dkvSet(id, v) { if (DK.volEdit) DK.volEdit[id] = Object.assign({}, dkvPos(id), v); }
         const dkvFromEl = el => { const x = parseFloat(el.style.left) + parseFloat(el.style.width) / 2, y = parseFloat(el.style.top) + parseFloat(el.style.height); return { x: Math.round(x), y: Math.round(y) }; };
+        /* 🍎 끌어 놓은 권 = 공중이면 아래로 (소품과 같은 js/deskfall.js) · 적는 자리 = 놓일 자리 */
+        const dkvFallFrom = (id, t0) => { const n = document.querySelector(`#deskStage .dk-vol[data-b="${id}"]`); if (n && parseFloat(n.style.top) > t0) { n.style.top = t0 + 'px'; dkFall(n)(); } };
+        function dkvDrop(id, el) { const t0 = parseFloat(el.style.top), to = dkFallTo(el); if (to !== null) el.style.top = to + 'px'; dkvSet(id, dkvFromEl(el)); dkVolsPaint(); dkvFallFrom(id, t0); }
         function dkvDown(ev, el) {
             if (ev.button > 0) return; ev.preventDefault(); ev.stopPropagation();
-            const id = el.dataset.b, x0 = ev.clientX, y0 = ev.clientY, s = DK.s || 1, v0 = dkvPos(id); let moved = false, carried = false;
+            const id = el.dataset.b, x0 = ev.clientX, y0 = ev.clientY, s = DK.s || 1, v0 = dkvPos(id); let moved = false, carried = false; dkFallEnd(el);
             if (DK.edit) deskSelect(null);
             const mid = DK.edit && id === dkyHold();                              // 🪑 가운데 누운 권 = 끌어도 그대로 (이름표만)
             const mv = e => {
@@ -174,7 +177,7 @@
                 if (e.pointerId !== ev.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.classList.remove('lift');
                 if (e.type === 'pointercancel') return;
                 if (!DK.edit) { if (!dkFar(x0, y0, e)) dkVolOpen(id); return; }   // 평소 톡 = 그 권 펼치기
-                if (moved) { dkvSet(id, dkvFromEl(el)); dkVolsPaint(); dkvMenu(null); } else dkvMenu(id);
+                if (moved) { dkvDrop(id, el); dkvMenu(null); } else dkvMenu(id);
             };
             addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
         }
@@ -287,8 +290,10 @@
             const M = dkyMap(), o0 = M[id] && typeof M[id] === 'object' ? M[id] : {}; const out = !dkyOk(o0) || (Array.isArray(M._bag) && M._bag.includes(id));   // 🗄️ 서랍 · 🛍 봉투에서 꺼내 놓으면 = 세워요 (도련 11-21 · 예전 자세가 눕기여도)
             M[id] = Object.assign({}, dkyOk(o0) ? o0 : o0.in ? { lb: o0.lb, a: o0.a } : {}, { x, y, p: out ? 'front' : o0.p || 'front' }); delete M[id].in; if (!M[id].lb) delete M[id].lb; if (!M[id].a) delete M[id].a;   // 처음 = 앞을 보고 세워요 · 🗄️ 서랍에서 꺼낸 책 = 이름표 · 모습 그대로 (js/deskbook.js)
             if (Array.isArray(M._bag)) { M._bag = M._bag.filter(x => x !== id); if (!M._bag.length) delete M._bag; }   // 봉투에서 꺼냈어요
+            const [vw, vh] = dkvSz(dkvPages().concat(DK.albs || []).find(b => b.id === id), M[id].p), g = document.createElement('div'); g.className = 'dk-vol p-' + M[id].p; Object.assign(g.style, { left: x - vw / 2 + 'px', top: y - vh + 'px', width: vw + 'px', height: vh + 'px' });
+            const to = dkFallTo(g); if (to !== null) M[id].y = Math.round(to + vh);   // 🍎 공중이면 놓일 자리로 적고 → 아래로 떨어져요
             dkyPut(M); if (window.dkSeeSoon) dkSeeSoon();   // 🔍 서랍에서 꺼낸 책 = 옛 투명 칸에서 빠져요 (도련 12-07)
-            dkDeskBooks(); dkvFront(id); return true;
+            dkDeskBooks(); dkvFront(id); dkvFallFrom(id, y - vh); return true;
         }
         /* 📚 다이어리 줄의 빈 자리 (도련 11-20 · 1356 : 책상에는 자리가 적힌 권만 보여요 → 새 권은 자리를 적어 줘요 · 예전엔 자리가 없으면 줄지어 저절로) */
         function dkyFree() {
