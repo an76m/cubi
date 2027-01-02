@@ -5,6 +5,7 @@
    - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
    - 💡 전구줄 (도련 01-01) = 전구 자리마다 '그 전구 하나가 켜졌을 때의 빛' 을 색 없이 한 번만 계산해 둬요 (G.rp · 그림 한 장에 네 자리) → 깜빡임 · 색이 바뀌어도 다시 계산하지 않고 켜진 만큼 · 지금 색으로 더하기만 · 흔들린 전구 자리만 다시
    - 💻 컴퓨터 화면 = 네모난 불빛 (늘 켜져 있어요 · 화면 자리 = 소품.scr) : 화면만 밝고 몸통은 어두워요 · 앞으로만 비춰요 → 키보드는 화면 가까운 줄의 윗모서리만 · 앞 책상 · 옆 물건 테두리 · 책상에 비친 화면
+   - 소품 = 2D 그림답게 거의 평평 (FLAT · 도련 01-02 시안 216) : 둥근 명암만 줄이고 받는 빛 (가까울수록 밝게 · 반짝임 · 윗면 빛) 은 그대로
    - 그림자 = 모든 불빛 (스탠드 · 캔들 · 전구) 이 모든 소품의 깊이를 보고 드리워요 (shadow · shade)
    - 계산 = 무언가 바뀌었을 때만 (자리 · 불 켜고 끄기) · 움직이는 동안 1초에 10번 · 멈추면 계산 안 해요 · 움직이는 소품은 따로 그려서 손을 바로 따라와요
    - 🪟 커튼을 걷으면 (js/roomwin.js) = 창문 빛도 여기서 같이 그려요 (winBake 굽기 → winLight 얹기 → show) · 방 불이 켜져 있어도 그래픽 장치를 써요 (busy)
@@ -28,7 +29,9 @@
     const CN = 7, FX = 12, FY = [7, -15];                                     // 🕯️ 따로 흔들리는 촛불 수 (더 많으면 묶어요) · 미리 계산해 두는 네 모습 = 왼쪽 · 오른쪽으로 기움 × 작은 불꽃 · 큰 불꽃
     /* ---------- 셰이더 ---------- */
     /* 그림자 : 이 자리 → 불빛까지 걸어가며 앞을 막는 소품이 있나 (sn = 걸음 수) */
-    const SHD = `uniform sampler2D OR;float shadow(vec3 p,vec3 l,float nr,int n,float own){float o=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<40;i++){if(i>=n)break;vec3 q=mix(p,l,.03+.95*(float(i)+j)/float(n));if(distance(q,l)<nr)continue;vec2 s=(vec2(q.x,q.y+(q.z>90.?min(200.,q.z*.5):0.))-rg.xy)/rg.zw;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)continue;ivec2 k=ivec2(s*vec2(textureSize(O,0)));float z=texelFetch(O,k,0).r*${ZM}.;if(z>q.z+6.&&z<q.z+120.&&(own<=0.||abs(texelFetch(OR,k,0).a-own)>.002))o+=smoothstep(6.,20.,z-q.z);}return 1.-.82*smoothstep(0.,float(n)*.14,o);}`;
+    /* 소품이 받는 빛 : nl = 둥근 모양대로 (FLAT 만큼만) · 나머지 = 납작한 판이 f 만큼 앞에 있는 불빛을 받듯이 · id 0 = 벽 · 책상 (그대로) */
+    const FLAT = .04, FLT = `float flt(vec3 d,float nl,float id,float f){if(id<.002)return nl;vec3 e=d+vec3(0.,0.,f);return mix(e.z/max(length(e),1.),nl,${FLAT});}`;
+    const SHD = FLT + `uniform sampler2D OR;float shadow(vec3 p,vec3 l,float nr,int n,float own){float o=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<40;i++){if(i>=n)break;vec3 q=mix(p,l,.03+.95*(float(i)+j)/float(n));if(distance(q,l)<nr)continue;vec2 s=(vec2(q.x,q.y+(q.z>90.?min(200.,q.z*.5):0.))-rg.xy)/rg.zw;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)continue;ivec2 k=ivec2(s*vec2(textureSize(O,0)));float z=texelFetch(O,k,0).r*${ZM}.;if(z>q.z+6.&&z<q.z+120.&&(own<=0.||abs(texelFetch(OR,k,0).a-own)>.002))o+=smoothstep(6.,20.,z-q.z);}return 1.-.82*smoothstep(0.,float(n)*.14,o);}`;
     const VS = '#version 300 es\nin vec2 p;out vec2 v;uniform vec4 q;void main(){vec2 t=p*.5+.5;v=t;gl_Position=vec4((q.xy+t*q.zw)*2.-1.,0,1);}';
     const HD = '#version 300 es\nprecision highp float;in vec2 v;', O2 = 'layout(location=0) out vec4 a;layout(location=1) out vec4 b;';
     const FS = {
@@ -46,11 +49,11 @@ void main(){vec4 n4=texture(N,v);vec4 m4=texture(M,v);vec3 m=m4.rgb;vec2 q=(n4.r
    vec2 hf=D[i].xy;d=vec3(clamp(p.xy,l.xy-hf*.8,l.xy+hf*.8),l.z)-p;r=length(d);K=d/max(r,1.);float ow=step(abs(n4.a-OW[i]),.002),dn=w.y-(l.y+NR[i]+hf.y);
    if(ow>.5){vec2 o=max(abs(vec2(w.x-l.x,w.y-l.y-NR[i]))-hf,0.);float g=length(o);float kb=smoothstep(6.,44.,dn)*exp(-max(0.,dn-44.)/46.)*exp(-max(0.,abs(w.x-l.x)-hf.x*.7)/(hf.x*.45)),up=smoothstep(.04,.5,-n.y);dif+=C[i]*(.1*exp(-g/6.)+kb*(.17+1.05*up)*(1.-.85*smoothstep(.04,.4,n.y)));if(pass>.5)spe+=C[i]*s*.3*kb*up;oc=dn>0.?mix(.7,.22,smoothstep(40.,130.,dn)):.35;continue;}
    float em=smoothstep(-.22,.75,-K.z),a2=em/(1.+pow(r/l.w,2.)*4.6)*smoothstep(l.w*2.7,l.w*.5,r);if(pass>.5)a2*=shadow(p+n*4.,l.xyz,40.,sn,OW[i]);
-   float nl=tb?.2-K.y*.8:dot(n,K);dif+=C[i]*a2*max(0.,(nl+.16)/1.16)*1.5;
+   float nl=tb?.2-K.y*.8:dot(n,K);dif+=C[i]*a2*max(0.,((tb?nl:flt(d,nl,n4.a,110.))+.16)/1.16)*1.5;
    if(tb){float u=(p.z-l.z)*.95-(${BACK}.-l.y-hf.y),x=abs(p.x-l.x)-hf.x,b=10.+max(0.,p.z-l.z)*.12;spe+=C[i]*.3*smoothstep(b,-b,x)*smoothstep(-b,b,u)*smoothstep(hf.y*2.+b,hf.y*2.-b*3.,u)*exp(-max(0.,p.z-l.z)/210.);}
    else{vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001;spe+=C[i]*a2*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.05)+pow(ed,1.2)*smoothstep(0.,.7,nl)*2.2);}continue;}
-  float cn=1.;if(D[i].w==1.)cn=mix(.07,1.,smoothstep(.5,.96,dot(-K,normalize(D[i].xyz))));
-  if(pass>.5)at*=shadow(p+n*4.,l.xyz,NR[i],sn,OW[i]);float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,(nl+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001,lit=smoothstep(-.1,.35,nl);
+  float cn=1.;if(D[i].w==1.)cn=mix(abs(n4.a-OW[i])<.002?.035:.07,1.,smoothstep(.5,.96,dot(-K,normalize(D[i].xyz))));
+  if(pass>.5)at*=shadow(p+n*4.,l.xyz,NR[i],sn,OW[i]);float nl=dot(n,K);dif+=C[i]*at*cn*max(0.,((tb?nl:flt(d,nl,n4.a,110.))+.16)/1.16)*1.25;vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001,lit=smoothstep(-.1,.35,nl);
   if(!tb){spe+=C[i]*at*cn*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);if(s>.98){float g=fract((w.x*.9+w.y)/190.);spe+=C[i]*at*cn*(smoothstep(.62,.72,g)*smoothstep(.98,.9,g)*.5+.1);}}
   else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)spe+=C[i]*(D[i].w==2.?.8:.4)*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}}
  if(pass<.5){a=vec4(sqrt(min(dif*.6,1.)),1.);b=vec4(0.);return;}
@@ -61,7 +64,7 @@ void main(){vec4 n4=texture(N,v);vec4 m4=texture(M,v);vec3 m=m4.rgb;vec2 q=(n4.r
 ${SHD}
 void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.)/127.;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
  vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s);vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.));vec4 dif=vec4(0.),spe=vec4(0.);bool tb=n.y<-.8&&s<.44;
- for(int i=0;i<4;i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*3.6)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.)*smoothstep(l.w*3.6,l.w*.5,r),nl=dot(n,K),ds=at*max(0.,(nl+.12)/1.12)*1.25,sp=0.;
+ for(int i=0;i<4;i++){if(i>=cnt)break;vec4 l=P[i];vec3 d=l.xyz-p;float r=length(d);if(r>l.w*3.6)continue;vec3 K=d/max(r,1.);float at=1./(1.+pow(r/l.w,2.)*4.)*smoothstep(l.w*3.6,l.w*.5,r),nl=dot(n,K),ds=at*max(0.,((tb?nl:flt(d,nl,n4.a,110.))+.12)/1.12)*1.25,sp=0.;
   vec3 h=normalize(K+V);float ed=max(0.,1.-n.z)+.0001,lit=smoothstep(-.1,.35,nl);if(!tb)sp=at*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.5+gl*.075)+pow(ed,1.2)*smoothstep(.1,.85,nl)*2.2);
   else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(20.+h2*.16*(.5+t));if(h2<330.)sp=.8*exp(-x*x)*smoothstep(-.06,.22,t)*(1.-smoothstep(.35,1.5,t))*mix(.34,.42,smoothstep(.05,.42,s))*1.1;}
   float f=pass>.5&&ds+sp>.002?shadow(p+n*4.,l.xyz,14.,sn,0.):1.;dif[i]=ds*f;spe[i]=sp*f;}
@@ -70,6 +73,7 @@ void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.
         /* 🕯️ 캔들 (도련 01-01 시안 192) : 아주 작은 불 = 가까이만 세고 금세 약해져요 · 초 몸통이 속에서 비치고 · 바로 아래는 제 몸통에 가려 어둡고 · 옆 물건은 그림자를 드리워요
            D = [몸통 반지름, 바닥에서 불꽃까지, 몸통 높이, 불꽃 밑 세로 자리] · O = 모든 소품의 깊이 (그림자) */
         candle: HD + O2 + `uniform sampler2D N,M,B,O;uniform vec4 P[4],D[4],rg;uniform int cnt,sn;uniform float pass,cm;
+${FLT}
 float shade(vec3 p,vec3 l,float rb){float o=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),e=.936/float(sn);for(int i=0;i<36;i++){if(i>=sn)break;vec3 q=mix(p,l,.04+e*(float(i)+j));if(abs(q.x-l.x)<rb+8.&&q.z>l.z-rb*2.-34.)continue;vec2 s=(vec2(q.x,q.y+(q.z>90.?min(200.,q.z*.5):0.))-rg.xy)/rg.zw;float z=textureLod(O,s,0.).r*${ZM}.;if(z>q.z+12.&&z<q.z+110.)o+=smoothstep(12.,26.,z-q.z);}return 1.-.8*smoothstep(0.,float(sn)/6.,o);}
 void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.)/127.;vec3 n=vec3(q,sqrt(max(.04,1.-dot(q,q))));vec2 w=rg.xy+v*rg.zw;
  vec3 p=vec3(w.x,w.y-m.g*255.,m.r*${ZM}.);float s=m.b,gl=mix(7.,95.,s*s),wax=0.;vec3 V=normalize(vec3((960.-w.x)*.25,-360.,900.));vec4 dif=vec4(0.),spe=vec4(0.);bool tb=n.y<-.8&&s<.44;
@@ -77,7 +81,7 @@ void main(){vec4 n4=texture(N,v);vec3 m=texture(M,v).rgb;vec2 q=(n4.rg*255.-128.
   if(abs(sx)<b0.x+5.&&sy>-16.&&sy<b0.z+10.&&s>.87&&s<.93){float t=max(0.,sy),k=min(1.,abs(sx)/b0.x);wax+=(1.15*exp(-t/15.)+.42*exp(-t/48.))*(1.-.45*k*k*k)/cm;continue;}
   for(int k=0;k<4;k++){vec4 l=P[i]+vec4(k%2==0?-${FX}.:${FX}.,k<2?${FY[0]}.:${FY[1]}.,0.,0.);vec3 d=l.xyz-p;float r=length(d);vec3 K=d/max(r,1.);float at=1./(.22+(r/l.w)*(r/l.w))*smoothstep(760.,300.,r),nl=dot(n,K);
    float sh=pass<.5?1.:shade(p,l.xyz,b0.x);if(tb){float dr=length(vec2(p.x-l.x,(p.z-l.z+28.)*.8));sh*=mix(.16,1.,smoothstep(b0.x*.9,b0.x*3.1,dr));at*=1.5;}
-   dif[k]+=at*sh*max(0.,(nl+.1)/1.1);vec3 h=normalize(K+V);float ed=max(0.,1.-n.z),lit=smoothstep(-.05,.35,nl);
+   dif[k]+=at*sh*max(0.,((tb?nl:flt(d,nl,n4.a,70.))+.1)/1.1);vec3 h=normalize(K+V);float ed=max(0.,1.-n.z),lit=smoothstep(-.05,.35,nl);
    if(!tb)spe[k]+=min(at,2.5)*sh*lit*s*(pow(max(.0001,dot(n,h)),gl)*(.35+gl*.05)+pow(ed+.0001,1.2)*smoothstep(.1,.85,nl)*.8);
    else{float h2=max(20.,p.y-l.y),t=(p.z-l.z)/(h2*1.9),x=(p.x-l.x)/(9.+h2*.10*max(.1,.4+t));if(h2<330.)spe[k]+=.5*exp(-x*x)*smoothstep(.05,.3,t)*(1.-smoothstep(.3,1.5,t))*.3*sh;}}}
  if(pass<.5){a=sqrt(min(dif*.6,vec4(1.)));b=vec4(0.);return;}

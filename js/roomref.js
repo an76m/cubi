@@ -2,7 +2,7 @@
    🪞 반사 : 물건이 책상과 다른 물건에 은은하게 비쳐요 (도련 01-02 시안 208 ~ 213)
    쓰는 부품 : 없음
    - 늘 보여요 = 커튼 · 창문이 닫힌 평소 책상에서도, 방 불을 꺼도 · 비친 것만 얇은 그림판 (.rd-rf) 에 그려 책상 위에 얹어요 (소품 · 벽지 그림은 그대로)
-   - 세 가지 = 책상에 비치기 · 물건끼리 비치기 (유리문 · 꽃병 · 캔들 · 가구 윗면) · 둘레 물건의 색이 물들기 (세기 = KA)
+   - 세 가지 = 책상에 비치기 · 물건끼리 비치기 (유리문 = 바로 앞에 있는 것만 · 좌우 그대로 · 시안 215 / 꽃병 · 캔들 · 가구 윗면) · 둘레 물건의 색이 물들기 (세기 = KA)
    - 소품의 겉모양 · 깊이 · 재질 = js/roomdark.js 가 만든 것 그대로 (G.fb) · 어디가 비치나 (fmir · fgi) 는 소품이 바뀔 때만 한 번 계산해 둬요
    - 평소 책상 = 바뀔 때 한 장만 그리고 쉬어요 · 불 끈 방 · 창문 빛 = 지금 빛을 읽어 와 (LT 어둠 · ST 반짝임) 가끔 다시 그려요 */
 (function () {
@@ -23,11 +23,13 @@ void main(){vec2 u=v,h=vec2(0.),W0=wl(u);vec4 m4=texelFetch(M,px(u),0),n4=texelF
   vec3 I=normalize(vec3((P.x-960.)*.16,400.,-900.)),D=vec3(I.x,-I.y,I.z);float pz=P.z,st=fine>.5?2.3:6.9;
   for(int i=0;i<300;i++){float t=1.5+float(i)*st;if(t>690.)break;vec3 c=P+D*t;if(c.z<4.)break;vec2 k=scr(c);if(k.x<0.||k.x>1.||k.y<0.)break;float o=oid(k);if(o>.5&&!tbl(k)){float z=texelFetch(M,px(k),0).r*600.,d=z-c.z;if(d>=-3.&&d<pz-c.z+7.){h=k;w=exp(-t/330.)*smoothstep(0.,1.,1.-t/760.);bl=.9+t*.0105;break;}}pz=c.z;}
   w*=s>.3?1.:.34;}
- else if(id>.5&&n4.b<.3&&m4.a>.5&&s>.2){vec4 B=box(id);float Wd=B.y-B.x,sg=B.x+B.y<1920.?1.:-1.,fl=1.-smoothstep(.10,.24,abs(n.x));      /* 물건 : 앞 · 옆에 있는 것들이 놓인 면을 거울처럼 · 납작한 유리 = 안쪽 옆에 있는 것이 뒤집혀 · 둥근 것 = 휘어서 */
-  float Rx=2.*n.x*n.z,Rz=max(2.*n.z*n.z-1.,.10),cx=P.x+(Rx/Rz)*(70.+Wd*.55),E=sg>0.?B.y:B.x,fx=2.*E-P.x+sg*8.;vec2 k=uv(vec2(mix(cx,fx,fl),W0.y+n.y*130.*(1.-fl)+6.));
-  float f=pow(1.-n.z,1.05);w=s*s*mix(.17+2.1*f,s>.96?.50:.15,fl);w*=smoothstep(.20,.46,n.z);for(int i=0;i<4;i++){vec2 e=vec2(i<2?float(i*2-1):0.,i<2?0.:float(i*2-5))*3.2/rg.zw;if(oid(u+e)!=id)w*=.45;}
+ else if(id>.5&&n4.b<.3&&m4.a>.5&&s>.2){vec4 B=box(id);float Wd=B.y-B.x,fl=1.-smoothstep(.10,.24,abs(n.x));      /* 물건 : 둥근 것 = 둘레가 휘어서 비쳐요 */
+  float Rx=2.*n.x*n.z,Rz=max(2.*n.z*n.z-1.,.10),cx=P.x+(Rx/Rz)*(70.+Wd*.55);vec2 k=uv(vec2(cx,W0.y+n.y*130.+6.));float far=0.;
+  if(fl>.5){k=vec2(-1.);vec3 D=vec3((P.x-960.)*.25,360.,900.)/900.;float pz=P.z,st=fine>.5?2.:5.;      /* 납작한 면 = 우리를 보는 거울 : 눈길이 튕겨 앞으로 나오다 만나는 것만 (옆에 있는 것은 안 비쳐요 · 좌우도 안 뒤집혀요) */
+   for(int i=1;i<220;i++){float t=6.+float(i)*st;if(t>400.)break;vec3 c=P+D*t;vec2 e=scr(c);if(e.x<0.||e.x>1.||e.y>1.)break;float o=oid(e);if(o>.5&&o!=id&&!tbl(e)){float z=texelFetch(M,px(e),0).r*600.;if(c.z>=z-3.&&pz<=z+5.){k=e;far=t;break;}}pz=c.z;}}
+  float f=pow(1.-n.z,1.05);w=s*s*mix(.17+2.1*f,s>.96?1.05:.2,fl);w*=smoothstep(.20,.46,n.z);for(int i=0;i<4;i++){vec2 e=vec2(i<2?float(i*2-1):0.,i<2?0.:float(i*2-5))*3.2/rg.zw;if(oid(u+e)!=id)w*=.45;}
   if(s>.96){vec2 e=vec2(24.);for(int i=1;i<12;i++){float d=float(i)*2.;if(e.x>23.&&(sh(u+vec2(d/rg.z,0.))<.96||sh(u-vec2(d/rg.z,0.))<.96))e.x=d;if(e.y>23.&&(sh(u+vec2(0.,d/rg.w))<.96||sh(u-vec2(0.,d/rg.w))<.96))e.y=d;}w*=smoothstep(24.,20.,length(24.-e))*smoothstep(0.,5.,min(e.x,e.y));}
-  if(k.x<.002||k.x>.998||k.y>.998)w=0.;else{h=clamp(k,.002,.998);float o=oid(h);if(o==id)w=0.;else if(o<.5)w*=.42;bl=mix(4.6,s>.96?.7:1.5,smoothstep(.3,.95,s))+(1.-fl)*.4;}
+  if(k.x<.002||k.x>.998||k.y>.998)w=0.;else{h=clamp(k,.002,.998);float o=oid(h);if(o==id)w=0.;else if(o<.5)w*=.42;if(fl>.5)w*=exp(-far/520.);bl=far*.004+mix(4.6,s>.96?.7:1.5,smoothstep(.3,.95,s))+(1.-fl)*.4;}
   /* 가구 · 소품 윗면 = 바로 위에 놓인 것이 거꾸로 */
   for(int i=1;i<20;i++){float d=float(i)*1.6;vec2 e=u-vec2(0.,d/rg.w);if(e.y<0.)break;float o=oid(e);if(o==id)continue;if(o>.5&&box(o).w<B.z+60.){float x=.62*exp(-d/15.)*smoothstep(.15,.45,s);if(x>w){w=x;h=u-vec2(0.,d*2.3/rg.w);bl=1.1+d*.05;}}break;}}
  vec2 g=clamp(h,0.,1.)*65535.,hi=floor(g/256.);a=vec4(hi/255.,(g-hi*256.)/255.);b=vec4(w,bl/8.,tb,1.);}`,
