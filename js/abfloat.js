@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/abfloat.js
    📖 스티커첩 펼치기 : 바인더 · 이형지북 · 책상 위에 띄운 책
-   쓰는 부품 : abbook · abspace · basket · absave · ownalb · ownlist · bkopen */
+   쓰는 부품 : abbook · abspace · basket · absave · ownalb · ownlist · absort */
 
     /* 📒 스티커첩 탭 : 바인더 표지 · 이형지 */
     function abAlbum() {
@@ -163,10 +163,10 @@
     }
     if (window.ownOnChange) ownOnChange(() => { clearTimeout(bkAB.upT); bkAB.upT = setTimeout(abUpRefresh, 120); });
     window.abUpOpen = id => { const u = bkAB.ups.get(id); return !!(u && u.book.open); };
-    window.abUpHas = id => bkAB.ups.has(id);                                    // 책상을 다시 그려도 떠 있는 권 그림은 숨긴 채 (js/desk.js dkVolsPaint)
+    window.abUpHas = id => bkAB.ups.has(id) || bkAB.sortId === id;                                    // 책상을 다시 그려도 떠 있는 권 그림은 숨긴 채 (js/desk.js dkVolsPaint)
     function abBookOff() { if (bkAB.book) { bkAB.book.destroy(); bkAB.book = null; } }
     /* 📥 종류 없는 책 (아직 정리할 스티커를 정하지 않은 바인더 · 이형지북) = 빈 책 그대로 펼쳐 보고 넘겨 봐요 (도련 11-15 · 다이어리처럼 · 꽂기 · 붙이기는 📒 스티커 정리에서) */
-    window.abOpenFree = (t, id) => abUpRise(t, '', id);
+    window.abOpenFree = (t, id) => abSortRise(t, '', id);
     /* 🏪 샵 펼쳐보기 (도련 11-25 · js/book.js bookTry) : 📒 스티커바인더 · 🤍 이형지북 = 받은 그때 모습 = 빈 책 (포켓 · 이형지만) · 같은 책 그림 (abFltSpec) */
     function abTrySpec(it) {
         const t = it.tool, p = (t === 'bd' ? AB_BDP : AB_RL).find(v => v.id === it.pid); if (!p) return null;

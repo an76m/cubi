@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/absave.js
    💾 스티커 정리 화면 바꾸기 · 모았다가 저장 · 되돌리기
-   쓰는 부품 : abbook · basket · abfloat · ownalb · abdesk · abspace · outsheet */
+   쓰는 부품 : abbook · basket · abfloat · ownalb · abdesk · abspace · app */
 
     function abSplit() {
         const a = bkB.album || { bd: [], rl: [] }, placed = bkPlaced(a);
@@ -22,7 +22,7 @@
         const V = bkB.view || 'bin', sc = wrap.closest('.modal-content'), keep = sc ? sc.scrollTop : 0;
         { const m = bkBq('basketKindModal'); if (m) { m.classList.toggle('bk-drw', V === 'bin'); m.classList.toggle('ab-flt', V === 'bd' || V === 'rl'); } }   // 🗄️ 서랍 = 창 없이 서랍만 (도련 11-05) · 📒 🤍 펼친 책 = 창 없이 떠 있는 책 (도련 11-15)
         { const m = bkBq('basketKindModal'); if (m) { const dm = V === 'desk' && abSpace() && !abPh() && document.documentElement.classList.contains('desk-on');   // 📒 스티커정리모드 = 책상 위 (도련 11-14)
-            m.classList.toggle('abs-dkmode', dm); if (dm) { if (window.dkUnderVars) dkUnderVars(); if (window.dtmShow) dtmShow('스티커 정리'); absWatch(m); } else if (window.dtmShow) dtmShow(null);
+            m.classList.toggle('abs-dkmode', dm); if (dm) { if (window.dkUnderVars) dkUnderVars(); absWatch(m); }
             m.classList.toggle('ab-space', V === 'desk' && abSpace()); m.classList.toggle('ab-ph', V === 'desk' && abPh()); m.classList.toggle('abs-rl', V === 'desk' && abSpace() && !!bkB.desk && bkB.desk.mode === 'rl'); } }   // abs-rl : 🪡 핀셋이 저절로 (js/elements.js pinForce)   // 🪑 💻 📲 정리하기 = 화면 전체 정리 공간 (📱 폰은 창 그대로 · 도련 10-29)
         wrap.innerHTML = '<div class="ab-body" id="abBody"></div>';             // 🗄️ 서랍 위 [서랍 · 스티커첩] 줄은 없앴어요 (도련 11-21 '스티커첩을 만드니까 서랍 위에 메뉴가 생겨요 · 안 생기게')
         if (V === 'bin') bkDraw(); else if (V === 'album') abAlbum(); else if (V === 'bd') abBinder(); else if (V === 'rl') abRel(); else if (V === 'desk') abDeskDraw();

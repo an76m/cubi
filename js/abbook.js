@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/abbook.js
    📒 스티커첩 책 : 상품 정보 · 받아 둔 책 · 불러오기 · 빼기
-   쓰는 부품 : absave · basket · abfloat · coll · app · prod · pref */
+   쓰는 부품 : absave · basket · app · coll · abfloat · deskvol · drvchunk */
 
     /* ---------- 📒 스티커첩 (도련 10-25) : 종류 창 = [🧺 바구니 | 📒 스티커첩] 탭
        · 📒 바인더 = 종이째 포켓에 꽂기 (시트 수 · 한 쪽 포켓 = 그 바인더 상품) · 🤍 이형지북 = 한 칸씩 떼어 모으기 (20쪽 · 🏷️ 씰 · 😀 이모지 · 🧩 조각만)
@@ -107,7 +107,7 @@
         const free = frAll('bd').filter(x => !ids.has(x.id)).map(b => ({ id: b.id, t: 'bd', k: '', lb: b.lb || '', col: abCol(b), pid: (abBdP(b) || {}).id || '', mm: abMmOf('bd', b), face: abFace('bd', b) })).concat(frAll('rl').filter(x => !ids.has(x.id)).map(r => ({ id: r.id, t: 'rl', k: '', lb: r.lb || '', col: abRlCol(r), pid: (abRlP(r) || {}).id || '', mm: abMmOf('rl', r), face: abFace('rl', r) })));   // 📥 종류 없는 책 (도련 11-08)
         return (a.bd || []).map(b => ({ id: b.id, t: 'bd', k: b.k, lb: b.lb || '', col: abCol(b), pid: (abBdP(b) || {}).id || '', mm: abMmOf('bd', b), face: abFace('bd', b) })).concat((a.rl || []).map(r => ({ id: r.id, t: 'rl', k: r.k, lb: r.lb || '', col: abRlCol(r), pid: (abRlP(r) || {}).id || '', mm: abMmOf('rl', r), face: abFace('rl', r) })), free);
     };
-    window.abOpenAt = (k, v, id) => abUpRise(v, k, id);                       // 🪑 책상의 책 = 📔 다이어리처럼 그 권에서 떠올라요 (여러 권 · 다이어리와도 같이 · 도련 11-22)
+    window.abOpenAt = (k, v, id) => abSortRise(v, k, id);                     // 🪑 책상의 책 = 📔 다이어리처럼 떠오르며 스티커정리모드로 (js/absort.js · 도련 01-02)
     function abGoShelf() { openShelf(); shOpenKind('tool'); }
     /* 정리한 종이는 바구니에서 빠져요 */
     /* 🛍️ 봉투 속 (💻 📲 책상 · 도련 11-02) : 꺼내기 전 = 보이지 않아요 · 저장은 하나씩 고치는 방식이라 보이는 것만 걸러도 안전해요 */
@@ -188,7 +188,7 @@
         const k = bkB.kind; if (!abFreeOk(t) || !window.ownAlbum) return;
         await frReady().catch(() => {});
         const x = frAll(t).find(o => o.id === id); if (!x) { bkView(); return; }
-        if (!bkAB.loads.some(l => l.x.id === id)) bkAB.loads.push({ t, k, x: Object.assign({}, x) });
+        const ld = bkAB.loads.find(l => l.x.id === id); if (ld) ld.k = k; else bkAB.loads.push({ t, k, x: Object.assign({}, x) });
         abLoadsShow();
         const o = (t === 'bd' ? bkB.album.bd : bkB.album.rl).find(b => b.id === id);
         if (bkB.desk && o) { bkB.desk.mode = t; if (t === 'bd') { bkB.desk.bd = o.id; bkB.pg = 0; } else { bkB.desk.rl = o.id; bkB.desk.rpg = 0; } }

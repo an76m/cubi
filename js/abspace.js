@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/abspace.js
    🪑 정리 공간 : 상자 자리 · 크기 맞추기 · 매트 · 안내
-   쓰는 부품 : basket · abbook · abfloat · book · absave · dytypes · uimode */
+   쓰는 부품 : basket · abbook · abfloat · absave · book · dytypes · abdesk */
 
     /* 🪑 정리 공간 (도련 10-29 · 💻 컴퓨터 · 📲 패드) : 창 대신 화면 전체가 정리하는 책상 · 🧺 바구니와 📒 정리북(바인더 · 이형지북)이 펼쳐져 있어요
        · 둘 다 위쪽 손잡이를 끌어 원하는 자리로 (다이어리처럼) → 정리북을 왼쪽 · 바구니를 오른쪽에 두는 것도 마음대로
@@ -98,12 +98,12 @@
     }
     /* 📚 정리 공간의 책 = 책 엔진 (js/book.js · 책상에 띄운 책과 같은 모습 · 도련 11-22) : 자리 안(inline) · 펼친 채 (첫 쪽에서 덮지 않아요 stay) · ✕ 없음
          쪽 = 바인더 포켓 (.ab-pk · 끌어 꽂기 · 톡 빼기) · 이형지 (.ab-rel.srt[data-pg] · 떼어 붙이기 · 끌어 옮기기) → 두 쪽이 보이면 놓은 쪽에 붙어요 */
-    function abSpaceBook() {
+    function abSpaceBook(shut) {                                              // shut = 덮인 표지로 (📒 책상에서 떠오를 때 · js/absort.js)
         const host = bkBq('abBkHost'), D = bkB.desk; if (bkAB.sbook) { bkAB.sbook.destroy(); bkAB.sbook = null; }
         if (!host || !D) return;
         const t = D.mode, x = t === 'bd' ? abBdOf(D.bd) : abRlOf(D.rl); if (!x) return;
         bkAB.sbook = bookOpen(host, Object.assign(abFltSpec(t, x, null), {
-            inline: true, open: true, stay: true, onClose: null, ph: () => bkAB.sph || 400, pg: t === 'bd' ? bkB.pg || 0 : D.rpg || 0, hold: t === 'bd' ? '.ab-pk.full' : '',   // 📒 꽂은 종이를 잡아 끌면 쪽은 안 넘어가요
+            inline: true, open: !shut, stay: true, onClose: null, ph: () => bkAB.sph || 400, pg: t === 'bd' ? bkB.pg || 0 : D.rpg || 0, hold: t === 'bd' ? '.ab-pk.full' : '',   // 📒 꽂은 종이를 잡아 끌면 쪽은 안 넘어가요
             page: p => t === 'bd' ? `<div class="abx-pg">${abPocketsAt(x, p)}<b class="abx-no">${p + 1}</b></div>`
                 : `<div class="ab-rel abx-wax abf-rl srt" data-pg="${p}">${abRelItems(x, p)}<span class="ab-relhint">${D.sheet ? '떼어 낸 스티커를 여기에 놓아요' : ''}</span><b class="abx-no">${p + 1}</b></div>`,
             onPage: pg => { if (t === 'bd') bkB.pg = pg; else D.rpg = pg; abRelHi(); },

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskmenu.js
    🔽 책상 오른쪽 위 메뉴 : 이동 · 꾸미기 · 외출 · 책상으로 돌아가기
-   쓰는 부품 : binderroom · basket · deskgd · settings · shopscene · deskfly · desklabel */
+   쓰는 부품 : binderroom · deskgd · settings · shopscene · basket · deskfly · desklabel */
 
         /* 🚪 이동 창 (도련 10-31) : 🏪 기본상품점 (가게 안에서는 🚪 내 방) + ☕ 칸 전부 (#moveCafe · 새 칸 = index.html 에 한 줄)
            칸 톡 = 이동 창 닫고 → 카페 칸이면 카페 창의 그 칸 · 준비중 · 따로 여는 것(인형 · 펫 …)은 그것만 */
@@ -40,9 +40,9 @@
             if (/준비중/.test(b.textContent) || b.hasAttribute('data-keep')) return;
             closeModal('moveModal'); deskReset(); if (window.shopSceneOn && shopSceneOn()) shopSceneClose(true);
         }, true);
-        /* 🔽 오른쪽 위 메뉴 셋 (도련 11-01) : 🛠 책상 꾸미기 · ✂️ 스티커 만들기(→ 🎨 다꾸 작업실) · 📒 스티커 정리 · 한 개만 보이고 ▾ 를 누르면 나머지 둘
+        /* 🔽 오른쪽 위 메뉴 셋 (도련 11-01) : 🛠 책상 꾸미기 · 🧩 바인더 조립 (📒 스티커 정리 = 책상의 바인더 · 이형지북을 톡 · js/absort.js · 도련 01-02) · 한 개만 보이고 ▾ 를 누르면 나머지 둘
            다른 곳에 갔다 내 방으로 돌아올 때마다(deskGoRoom) 보이는 메뉴가 다음 것으로 돌아가요 (이 창이 열려 있는 동안만 기억 · 처음 = 책상 꾸미기) */
-        const DTM_ITEMS = [['책상 꾸미기', () => deskRun('edit')], ['스티커 정리', () => window.bkSortOpen && bkSortOpen()], ['바인더 조립', () => window.bndOpen && bndOpen()]];   // 🧩 바인더 조립 공간 (도련 11-07 · js/binderroom.js) · 🍽 오늘 쓸 스티커는 📱 폰만 (도련 11-13 · 책상은 다이어리모드로 충분)
+        const DTM_ITEMS = [['책상 꾸미기', () => deskRun('edit')], ['바인더 조립', () => window.bndOpen && bndOpen()]];   // 🧩 바인더 조립 공간 (도련 11-07 · js/binderroom.js) · 🍽 오늘 쓸 스티커는 📱 폰만 (도련 11-13 · 책상은 다이어리모드로 충분)
         /* ✂️ 스티커 만들기는 뺐어요 (도련 11-14 : 책상에서는 📱 태블릿으로 만들어요 · openCraft 코드는 그대로) */
         const DTM = { i: 0 };
         /* 🔽 ▾ 메뉴 = 틀 하나 (도련 11-23 · 1421 '공통 기능은 하나로' · 🛠 책상 꾸미기 ▾ · 🚪 이동 ▾ 가 같이 써요 · 새 ▾ 메뉴 = DKM 에 한 줄)

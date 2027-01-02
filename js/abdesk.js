@@ -1,11 +1,13 @@
 /* 말랑달콤 다이어리 - js/abdesk.js
    📒 정리 책상 : 종류 바꾸기 · 그리기
-   쓰는 부품 : abtouch · abbook · basket · abspace · absave · stickerpeel · dakku */
+   쓰는 부품 : abtouch · abbook · basket · abspace · abfloat · absave · stickerpeel */
 
     /* 📒 정리 책상 */
     function abDesk() {
         bkAB.rise = true;                                                       // 📱 서랍 시트가 아래에서 올라와요 (처음 한 번)
-        bkB.desk = { mode: bkB.wantMode || 'bd', bd: (abMine(bkB.album.bd)[0] || {}).id || '', rl: (abMine(bkB.album.rl)[0] || {}).id || '', pick: '', sheet: null, sel: -1 };
+        const w = bkB.wantBook, wb = w && abMine(bkB.album[w.t]).some(x => x.id === w.id) ? w : null; bkB.wantBook = null;   // 📒 책상에서 톡 한 그 책 (js/absort.js)
+        bkB.desk = { mode: wb ? wb.t : bkB.wantMode || 'bd', bd: (abMine(bkB.album.bd)[0] || {}).id || '', rl: (abMine(bkB.album.rl)[0] || {}).id || '', pick: '', sheet: null, sel: -1 };
+        if (wb) bkB.desk[wb.t] = wb.id;
         bkB.wantMode = ''; bkB.pg = 0; bkView('desk');
     }
     /* 🔁 정리할 스티커 바꾸기 (도련 11-11) : 정리 책상 위 줄 버튼 ▾ → 종류 목록 → 고르면 그 종류 정리 책상 (보던 📒 / 🤍 그대로) */
@@ -23,6 +25,8 @@
         if (!BK_KINDS[k] || k === bkB.kind) return;
         const mode = bkB.desk ? bkB.desk.mode : '';
         if (bkB.view === 'desk') { if (bkAB.peelOn && window.closeStickerPeel) closeStickerPeel(); }   // 띄운 종이는 닫아요 · 담지 않은 정리는 그대로 (✔ 이 책 완료 때 같이) · (띄운 종이 닫기 · 정리한 건 ✔ 완료 때 같이 저장)
+        const l = mode && bkAB.loads.find(v => v.t === mode && v.x.id === bkB.desk[mode]), o = l && (mode === 'bd' ? abBdOf : abRlOf)(l.x.id);   // 📥 아직 빈 새 책 = 고른 종류로 같이 가요 (도련 01-02)
+        if (o && (mode === 'bd' ? BD_KINDS : REL_KINDS).has(k) && !(mode === 'bd' ? Object.keys(o.p || {}).length : (o.it || []).length)) { l.k = k; bkB.wantBook = { t: mode, id: l.x.id }; }
         bkB.wantSort = true; bkB.wantMode = mode; bkOpenKind(k);
     }
     function abMode(m) { const D = bkB.desk; if (!D) return; D.mode = m; D.sel = -1; if (bkAB.peelOn && m !== 'rl' && window.closeStickerPeel) closeStickerPeel(); bkView(); }   // 🟩 매트에 펼친 종이(D.pick)는 그대로 (도련 11-23 · 1424 : 📒 바인더에 꽂기로 갔다 와도 뗀 모습 그대로 그 자리 · 바인더에 꽂으면 매트에서도 빠져요) · 떼는 종이 그림만 잠깐 닫아요

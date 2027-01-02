@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/basket.js
    🧺 내 바구니 창 : 종류 표(BK_KINDS) · 열기 · 그리기 · 공유 · 버리기
-   쓰는 부품 : absave · abbook · deskgd · shop · own · settings · app */
+   쓰는 부품 : absave · abbook · deskgd · shop · absort · app · bkopen */
 
 /* 🧺 내 바구니 · 🏪 기본상품점 (도련 10-25 · 유한 스티커 · 저장 · 쓰기는 js/own.js)
    - ✨ 스티커 창 → 🧺 내 바구니 : 종류 아이콘 8개 → 종류마다 바구니 하나 (도련 10-25 · 온갖 종류가 한데 섞이지 않게) · 위에서 내려다본 바구니
@@ -70,19 +70,18 @@
         if (had && D && D === bkB.desk && m && !abDirty() && !bkAB.loads.length) { D[m] = ''; if (bkB.view === 'desk') bkView(); }   // 📚 다 담았으면 작업대에서 그 책을 치워요 (도련 11-23 · 📒 바인더에 꽂기 = 바인더만 · 🤍 이형지북에 붙이기 = 이형지북만 · 매트 위 종이는 그대로)
     };
     window.abCancel = async close => {
-        if (abDirty() || bkAB.loads.length) {
+        if (abDirty()) {                                                       // 📥 불러오기만 한 책 = 바뀐 것 아님 (안 물어요 · 도련 01-02)
             if (!await showAsk('이 책 정리완성을 누르지 않은 정리가 있어요.<br>정리하지 않고 나갈까요?', '정리 안 하고 나가기', '계속 정리하기')) return;
-            abDiscard();
         }
-        const m = bkBq('basketKindModal'); if (m && m.classList.contains('abs-dkmode')) { window.abSpaceOff(); return; } bkView('bin'); if (close) closeModal('basketKindModal');
+        if (abDirty() || bkAB.loads.length) abDiscard();
+        const m = bkBq('basketKindModal'); if (m && m.classList.contains('abs-dkmode')) { abSortLand(window.abSpaceOff); return; } bkView('bin'); if (close) closeModal('basketKindModal');
     };
     window.abSpaceOff = () => { const m = bkBq('basketKindModal'); if (!m || !bkVis('basketKindModal') || bkB.view !== 'desk') return; bkView('bin'); closeModal('basketKindModal'); };
     function absWatch(m) {
         if (m._absW) return;
-        m._absW = new MutationObserver(() => { if (getComputedStyle(m).display === 'none') { if (window.dtmShow) dtmShow(null); abHold(false); } });   // ☁ 정리 공간이 닫히면 = 한 번에 드라이브로
+        m._absW = new MutationObserver(() => { if (getComputedStyle(m).display === 'none') { abHold(false); if (window.abSortOff) abSortOff(); } });   // ☁ 정리 공간이 닫히면 = 한 번에 드라이브로
         m._absW.observe(m, { attributes: true, attributeFilter: ['style'] });
     }
-    window.bkSortOpen = () => { if (bkB.view === 'desk' && bkVis('basketKindModal')) return; bkB.wantSort = true; bkOpenKind('seal'); };   // 📒 스티커 정리 (🪑 위 메뉴) = 고르는 창 없이 바로 씰스티커 정리 책상 · 다른 스티커는 위 줄 버튼으로 (도련 11-11)
     function bkOpenKind(k, keep) {                                            // 그 종류의 창 (🧺 바구니 · 📒 스티커첩)
         if (!BK_KINDS[k]) return;
         bkB.free = null; abBookOff();                                            // 📥 빈 책 보기는 끝 · 📚 떠 있는 책도 닫아요
@@ -120,6 +119,7 @@
         if (sig === bkB.sig && wrap.querySelector('.ab-body')) return;            // 그대로면 다시 그리지 않아요 (깜빡이지 않게)
         bkB.sig = sig;
         abSplit();
+        if (bkAB.sortOn) { bkAB.sortLate = true; return; }                       // 📒 책이 떠오르는 중 = 다 펼쳐진 뒤에
         if (bkB.drag || bkAB.drag) return;                                          // 끄는 중에는 다시 그리지 않아요 (놓으면 그려요)
         bkView();
     }
