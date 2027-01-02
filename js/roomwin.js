@@ -287,7 +287,8 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     window.rwSet = (v, load) => {
         v = cl(Math.round(+v || 0), 0, 2); if (v === S.st) return;
         if (!live()) { S.pre = rdOn(); S.tp = S.pre ? 0 : 1; S.rv = lit(); S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; }
-        if (!v) S.lt = false; S.st = v; const dark = v ? !S.lt : S.pre || rdOn(); if (dark !== rdOn()) { rdSet(dark, load); if (S.tp === 1) S.rv = lit(); }   // 커튼을 걷으면 방 불은 꺼져요
+        if (!v) { if (!rdOn()) S.pre = false; S.lt = false; } S.st = v;   // 💡 방 불이 켜져 있으면 커튼을 쳐도 켜진 채로 (도련 01-02)
+        const dark = v ? !S.lt : S.pre || rdOn(); if (dark !== rdOn()) { rdSet(dark, load); if (S.tp === 1) S.rv = lit(); }   // 커튼을 걷으면 방 불은 꺼져요
         if (load) { S.cp = S.open = +(v > 0); S.wp = S.wo = +(v === 2); S.tp = toneTo(); S.cw = S.cv = 0; S.rv = lit(); } rdWin(load);
     };
     window.rwGo = v => { rwSet(v); if (S.st === v) save(); };                       // 전원 버튼 창에서 = 적어요

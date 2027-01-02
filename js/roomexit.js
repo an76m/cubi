@@ -152,7 +152,7 @@
         const p = document.createElement('div'); p.id = 'rxPop'; p.className = 'rx-pop'; p.setAttribute('role', 'menu');
         p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rwDark() ? '방 불 켜기' : '방 불 끄기'}</button>${RX_NEXT[rwState()].map(([i, t, v]) => `<button type="button" role="menuitem" data-w="${v}">${i}${t}</button>`).join('')}<button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
         const off = e => { if (e && (p.contains(e.target) || e.target.closest('#rxPower'))) return; p.remove(); removeEventListener('pointerdown', off, true); };
-        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.w) { rwGo(+b.dataset.w); return; } if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rwDark(); if (rwLight(v)) return; if (!RW.live()) rdSet(v); if (rwDark() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });   // 🪟 커튼을 걷어 둔 동안 = rwLight
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.w) { rwGo(+b.dataset.w); if (!rwDark() && !rwState() && prefGet(RD_KEY, RD_LOCAL) === 1) prefSet(RD_KEY, RD_LOCAL, 0); return; } if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rwDark(); if (rwLight(v)) return; if (!RW.live()) rdSet(v); if (rwDark() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });   // 🪟 커튼을 걷어 둔 동안 = rwLight
         document.body.appendChild(p); addEventListener('pointerdown', off, true);
     }
     function rxPower() {
