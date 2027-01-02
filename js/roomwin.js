@@ -88,7 +88,7 @@ float snow(vec2 w){float o=0.;for(int i=0;i<5;i++){float f=float(i),c=62.-f*9.;v
 /* 🍁🌸 날리는 잎 */
 float fly(vec2 w,float c,float v,vec2 R,float dens,float sd){vec2 q=w;q.x-=drift*1.5+sin(tm*.7+w.y*.008+sd)*22.;float id=floor(q.x/c),s=h1(vec2(id,sd));q.y-=sp*v*(.55+.9*s)-sin(tm*1.1+s*9.)*14.;vec2 k=vec2(id,floor(q.y/c)),r=h2(k+sd);float a=tm*(.5+r.x)+drift*.013*(r.y+.4)+r.y*6.3;vec2 f=(fract(q/c)-.5-(r-.5)*.5)*c;f=mat2(cos(a),-sin(a),sin(a),cos(a))*f/R;f.y/=.3+.7*abs(cos(a*1.3+r.x*5.));float d=abs(f.y)-(1.-f.x*f.x);d=min(d,max(abs(f.y)-.10,abs(f.x+1.2)-.42));return 1.-.74*smoothstep(.22,-.25,d)*step(1.-dens,h1(k+8.+sd));}
 float mv(vec3 p,vec2 L){vec2 w0=wat(p,L);if(abs(w0.x)>300.||abs(w0.y)>330.)return 1.;vec2 w=vec2(w0.x/L.y,w0.y+w0.x*L.x/L.y),u0=vec2(w0.x/600.+.5,w0.y/640.+.5);float o=1.;
- vec2 sw=vec2(sin(tm*1.55+w0.y*.008+w0.x*.005)+.5*sin(tm*3.3+w0.y*.021)+gust*1.3,.55*sin(tm*2.1+w0.x*.011)+.35*sin(tm*4.1+w0.x*.03))*wnd*(.5+gust)*13.;o*=1.-dot(textureLod(TR,u0+sw/vec2(600.,640.),1.7+soft*.8),sv)*.64*(.42+.58*wv.x);
+ o*=1.-dot(textureLod(TR,u0,1.7+soft*.8),sv)*.64*(.42+.58*wv.x);
  if(wv.z>.01)o*=rain(w,rp,max(step(w0.x,0.),step(abs(w0.x-131.+250.*wo),131.)));if(wv.w>.01)o*=snow(w);
  if(leafk>.01){o*=fly(w,205.,62.,vec2(17.,8.5),leafk*.62,1.);o*=fly(w,138.,84.,vec2(11.5,6.),leafk*.55,7.);}if(petk>.01){o*=fly(w,112.,52.,vec2(9.5,6.5),petk*.7,3.);o*=fly(w,78.,70.,vec2(6.5,4.6),petk*.6,5.);}
  return mvk>.5?o*(1.-.96*texture(EV,u0).a):o;}
@@ -103,7 +103,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
  b=vec4(sqrt(min(X*(1.-sc),1.))+g,1.);}`
     };
 
-    /* ---------- 창밖 나무 그림자 (봄 벚꽃 · 여름 잎 · 가을 단풍 · 겨울 가지 = 그림 한 장의 네 칸) ---------- */
+    /* ---------- 창밖 나무 그림자 = 가만히 있어요 (바람이 불어도 휘지 않아요 · 물속처럼 물렁거려 보여서 뺐어요 · 도련 01-02) (봄 벚꽃 · 여름 잎 · 가을 단풍 · 겨울 가지 = 그림 한 장의 네 칸) ---------- */
     function trees(g) {const N=512,out=new Uint8Array(N*N*4),ro=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
      [0,1,2,3].forEach(k=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),r=ro(77+k*31),tips=[];x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';
       const br=(X,Y,a,l,w,d)=>{let px=X,py=Y;for(let i=0;i<5;i++){a+=(r()-.5)*.34;const nx=px+Math.cos(a)*l/5,ny=py+Math.sin(a)*l/5;x.lineWidth=w*(1-i*.11);x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny;if(d<3||r()<.6)tips.push([px,py,a]);if(d<4&&i>0&&r()<(k===3?.78:.66))br(px,py,a+(r()<.5?-1:1)*(.45+r()*.55),l*(.5+r()*.18),w*.56,d+1)}};
@@ -246,7 +246,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     window.RW = {
         FS, live, trees, ec, moving, pre: v => v === undefined ? S.pre : (S.pre = !!v),
         anim: () => moving() || S.tp !== toneTo() || S.rv !== lit(),
-        gl: () => !calm() && (S.wx > 1 || S.wd > 0 || S.sn === 0 || S.sn === 2 || FLY.length > 0 || MELT.length > 0),                    // 그래픽으로 계속 그려야 하는 날씨
+        gl: () => !calm() && (S.wx > 1 || (S.wd > 0 && (!S.wx || S.st === 2 || S.sn === 1)) || S.sn === 0 || S.sn === 2 || FLY.length > 0 || MELT.length > 0),                    // 그래픽으로 계속 그려야 하는 날씨
         slot: () => S.h == null ? slot() : S.h, key: () => [moving(), S.cw.toFixed(3), S.open.toFixed(3), S.wo.toFixed(3), S.sd, S.wx, S.am, S.sn].join(),
         /* 한 장면 : 값 섞기 · 바람 · 방 안 (r = 보이는 자리) → { D, ev : 낙엽 그림자가 바뀌었나 } */
         step(now, r) {
