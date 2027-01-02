@@ -62,13 +62,13 @@
         const OPEN_TOLD = 'malang_open_told';
         /* 🔌 정말 켜져 있나 (도련 12-22 '확실히 껐는데도 나와 · 피씨 · 아이패드 반대도') : 드라이브 표시는 앱이 갑자기 꺼지면 '켜짐'으로 남아요 → 화면에 떠 있는 동안 서버와 이어 두고 (도구/말랑달콤서버 plaza.js /on · 끊기면 서버가 바로 알아요)
              경고하기 전에 물어봐요 : 이어진 다른 기기가 없으면 = 안 떠요 · 서버에 못 닿으면 (6초) = 예전처럼 드라이브 표시로 · 못 올린 게 있는 기기 (pend) 는 꺼져 있어도 알려요 */
-        const LV = { ws: null, n: null, ping: 0, wait: [] };
+        const LV = { ws: null, n: null, ping: 0, wait: [], wx: 0 };                  // wx = 오늘 날씨를 받았어요 (켤 때 한 번만 물어요)
         function liveOff() { clearInterval(LV.ping); const w = LV.ws; LV.ws = null; LV.n = null; if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} } LV.wait.splice(0).forEach(f => f(null)); }
         function liveOn() {
             if (LV.ws || document.hidden || openSlept || drive.local || !drive.ready || drive.guest || drive.stopped || !drive.token || typeof MALANG_SERVER === 'undefined') return;
             try {
-                const w = LV.ws = new WebSocket(MALANG_SERVER.replace(/^http/, 'ws') + '/plaza/on?dev=' + encodeURIComponent(diagDev) + '&tok=' + encodeURIComponent(drive.token));
-                w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === 'on') { if (window.rwSky) rwSky(m.w); LV.n = +m.n || 0;   /* 🌦 오늘 우리 지역 날씨 (js/roomwin.js) */ LV.wait.splice(0).forEach(f => f(LV.n)); clearInterval(LV.ping); LV.ping = setInterval(() => { try { w.send('ping'); } catch (er) {} }, 25000); } };
+                const w = LV.ws = new WebSocket(MALANG_SERVER.replace(/^http/, 'ws') + '/plaza/on?dev=' + encodeURIComponent(diagDev) + (LV.wx ? '&wx=0' : '') + '&tok=' + encodeURIComponent(drive.token));
+                w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (m.t === 'on') { if (window.rwSky) rwSky(m.w); LV.wx = 1; LV.n = +m.n || 0;   /* 🌦 오늘 우리 지역 날씨 (js/roomwin.js) */ LV.wait.splice(0).forEach(f => f(LV.n)); clearInterval(LV.ping); LV.ping = setInterval(() => { try { w.send('ping'); } catch (er) {} }, 25000); } };
                 w.onclose = w.onerror = () => { if (LV.ws === w) liveOff(); };
             } catch (e) { LV.ws = null; }
         }

@@ -77,8 +77,8 @@ body:has(#roomExit.on) .rx-pw, body:has(#roomExit.on) .rx-hint { display: none; 
 .rd-cv { position: absolute; z-index: 9400; pointer-events: none; opacity: 0; transition: opacity .65s; }
 .rd-cv.m { mix-blend-mode: multiply; } .rd-cv.s { mix-blend-mode: screen; }
 html:is(.rd-on, .rd-win) .rd-cv { opacity: 1; }   /* 🪟 rd-win = 커튼을 걷었어요 (js/roomwin.js) */
-.rw-in, .rw-mo { position: absolute; z-index: 9390; pointer-events: none; } .rw-mo { z-index: 9402; mix-blend-mode: screen; }   /* 창으로 들어온 비 · 눈 · 잎 = 빛 아래 · 햇살 속 먼지 = 빛 위 */
-html.dk-bgon :is(.rw-in, .rw-mo) { display: none; }
+.rw-in { position: absolute; z-index: 9390; pointer-events: none; }   /* 창으로 들어온 비 · 눈 · 잎 = 빛 아래 */
+html.dk-bgon .rw-in { display: none; }
 /* 🍂 놓인 잎 · 꽃잎 · 빗방울 (js/roomwin.js make) : 그림자 한 점 + 눕혀 돌린 그림 · 글자 크기 = 잎 크기 */
 .rw-l { position: absolute; width: 0; height: 0; pointer-events: none; }
 .rw-l::before { content: ""; position: absolute; left: -.92em; top: -.38em; width: 1.9em; height: 1em; background: radial-gradient(closest-side, rgba(104, 58, 80, .34), rgba(104, 58, 80, 0)); }

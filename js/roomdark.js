@@ -357,7 +357,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         if (!G) { G = init(); if (!G) { const w = RW.live(); on = false; RW.kill(); H.classList.remove('rd-on', 'rd-win'); if (!still) showMsg(w ? '이 기기에서는 창문 빛을 볼 수 없어요.' : '이 기기에서는 방 불을 끌 수 없어요.'); return; } }
         const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
         if (LIST.some(t => !t.el.isConnected)) need = true;                    // 소품 그림을 새로 만들었어요 (책상 꾸미기 완성 · 취소) → 새 그림으로 다시 (예전엔 촛불이 멈췄어요 · 도련 01-02)
-        if (s !== sig || need) { need = false; sig = s; refT = 0; if (calc(L, r, moving)) need = true; RD.n++; bake(moving || need); show(); } else { const q = window.dlBulbs ? dlBulbs().map(b => b.b.toFixed(1) + b.c).join() : '', n = bake(false), w = RW.live() && (RW.slot() !== G.ws || G.wf || ++idle % 5 === 0); if ((flames || n || w || q !== blink) && !raf) show(); blink = q; }   // 🪟 구름 · 먼지 · 5분마다
+        if (s !== sig || need) { need = false; sig = s; refT = 0; if (calc(L, r, moving)) need = true; RD.n++; bake(moving || need); show(); } else { const q = window.dlBulbs ? dlBulbs().map(b => b.b.toFixed(1) + b.c).join() : '', n = bake(false), w = RW.live() && (RW.slot() !== G.ws || G.wf || ++idle % 5 === 0); if ((flames || n || w || q !== blink) && !raf) show(); blink = q; }   // 🪟 구름 · 5분마다
         if (RW.live() && !raf) raf = requestAnimationFrame(frame);   // 깜빡임 · 색 = 계산해 둔 것을 더하기만
     }
     let idle = 0, shown = 0, refT = 0;

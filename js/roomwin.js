@@ -140,10 +140,9 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         return true;
     }
 
-    /* ---------- 방 안 : 햇살 속 먼지 · 창문을 열면 들어와 놓이는 것 ---------- */
-    let inC = null, moC = null, owe = 0, owe2 = 0, lift = 0, RC = [], rcT = 0, VW = null;
+    /* ---------- 방 안 : 창문을 열면 들어와 놓이는 것 ---------- */
+    let inC = null, owe = 0, owe2 = 0, lift = 0, RC = [], rcT = 0, VW = null;
     const LAND = [], FLY = [], MELT = [], CAP = { leaf: 46, petal: 120, rain: 160 }, ND = { leaf: 0, petal: 0, rain: 0 }, BACK = DESK_EDGE.back, rnd = Math.random, big = y => .8 + .34 * cl((y - 480) / 540);
-    const MO = [...Array(60)].map((_, i) => { const r = n => hsh(i * 7.3 + n * 31.7); return { x: r(1) * 1920, y: r(2) * 900, z: 60 + r(3) * 560, a: r(4) * 6.28, s: .7 + r(5) * 1.5, v: .3 + r(6) * .7 }; });
     function layer(old, cls, r) {                                            // 방에 까는 그림판 (책상 그림 좌표로 그려요)
         let c = old; if (!c) { c = document.createElement('canvas'); c.className = cls; c.setAttribute('aria-hidden', 'true'); } if (c.parentNode !== stage()) stage().appendChild(c);
         const w = Math.round(Math.min(1280, innerWidth)), h = Math.round(w * r.h / r.w); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } Object.assign(c.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
@@ -205,12 +204,6 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     function up(o, a) { take(o); FLY.push(Object.assign(o, { x0: o.X, y0: o.Y, u: 0, out: 0 }, a)); }
     function slide(o, r) { const far = (28 + Math.pow(rnd(), 1.6) * 210) * (.6 + M.gu * .7), dy = (rnd() - .5) * 26; let x = o.X, y = o.Y, g = 0; for (let d = 10; d <= far; d += 10) { const X = o.X + S.sd * d, Y = cl(o.Y + dy * d / far, BACK + 14, lowY(r)); if (X < r.x + 16 || X > r.x + r.w - 16 || over(X, Y, 14)) break; x = X; y = Y; g = d; } if (g >= 20) up(o, { to: { x, y, t: o.t }, sl: 1, hop: 0, T: .55 + g / 190 + rnd() * .35, tw: (rnd() - .35) * (.5 + g / 90) * S.sd, ph: rnd() * 6.3 }); }
     function hop(o, r) { const x = o.X + S.sd * (160 + rnd() * 420), y = cl(o.Y + rnd() * 60 - 20, BACK + 16, lowY(r)), inn = x > r.x + 20 && x < r.x + r.w - 20; if (inn && over(x, y, 14)) return; up(o, { to: inn ? { x, y, t: .5 } : { x: S.sd < 0 ? r.x - 90 : r.x + r.w + 90, y: y - 120, t: .5, out: 1 }, sl: 0, ph: rnd() * 6.3, hop: 60 + rnd() * 90, T: 1.1 + rnd() * .7, am: 14, n: 1 }); }
-    function dust(t, D, r) {
-        const sunny = D.A.w * (S.wx ? 0 : 1) * ss(5.9, 7, D.h) * (1 - ss(18, 18.9, D.h)) * S.open * (1 - S.rv * .5) * (1 - RW.tone());
-        if (sunny < .02) { moC = off(moC); return; }
-        moC = layer(moC, 'rw-mo', r); const g = moC.getContext('2d'), c = D.sun, m = Math.max(...c), col = c.map(v => Math.round(255 * Math.pow(v / m, .45))), L = D.A; if (S.sd < 0) g.transform(-1, 0, 0, 1, 1920, 0);
-        for (const o of MO) { const X = ((o.x + t * 7 * o.v + Math.sin(t * .35 + o.a) * 30) % 1960 + 1960) % 1960 - 20, y = ((o.y - t * 4 * o.v + Math.sin(t * .5 + o.a * 2) * 18) % 940 + 940) % 940, q = X + 500, b = y - q * L.e - 95, a = o.z + q * L.k - 850 - b * L.e * .62; if (Math.abs(a) > 225 || Math.abs(b) > 285 || Math.abs(a) < 16) continue; const al = sunny * (.35 + .65 * Math.abs(Math.sin(t * .8 * o.v + o.a))), Y = y + Math.min(200, o.z * .5), R = o.s * 3.6, G = g.createRadialGradient(X, Y, 0, X, Y, R); G.addColorStop(0, `rgba(255,255,250,${al})`); G.addColorStop(.35, `rgba(${col},${al * .6})`); G.addColorStop(1, `rgba(${col},0)`); g.fillStyle = G; g.fillRect(X - R, Y - R, R * 2, R * 2); }
-    }
     /* ❄️ 놓인 눈 = 녹아요 : 그대로 5 ~ 9초 → 작아지며 물방울로 5 ~ 8초 → 말라요 7 ~ 12초 */
     function melting(g, dt) {
         for (let i = MELT.length - 1; i >= 0; i--) {
@@ -220,8 +213,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         } g.globalAlpha = 1;
     }
     function shade(g, x, y, l, t, a) { g.save(); g.translate(x, y); g.scale(1, t); const G = g.createRadialGradient(0, 0, l * .3, 0, 0, l * 1.15); G.addColorStop(0, `rgba(104,58,80,${a})`); G.addColorStop(1, 'rgba(104,58,80,0)'); g.fillStyle = G; g.fillRect(-l * 1.2, -l * 1.2, l * 2.4, l * 2.4); g.restore(); }
-    function room(t, dt, D, r) {
-        dust(t, D, r); VW = r; const wn = WIND[S.wd], a = AMT[S.am], k = kind(), ok = S.st === 2 && S.wo > .3 && wn > 0; if (performance.now() - rcT > 1200 && (ok || FLY.length)) rects();
+    function room(t, dt, D, r) { VW = r; const wn = WIND[S.wd], a = AMT[S.am], k = kind(), ok = S.st === 2 && S.wo > .3 && wn > 0; if (performance.now() - rcT > 1200 && (ok || FLY.length)) rects();
         const rate = k => ok && k ? { leaf: S.sn === 1 ? .1 : .52, petal: 1.25, snow: (3 + 11 * a) * (S.ss ? .62 : 1), rain: 3 + 14 * a }[k] * (1 + .9 * M.gu) * Math.pow(wn, { leaf: 2, petal: 1.6 }[k] || 2.5) : 0;
         owe = Math.min(6, owe + rate(k) * dt); while (owe >= 1) { owe--; if (FLY.length < 120) born(k, r); }
         if (k === 'rain' && S.sn === 0) { owe2 = Math.min(3, owe2 + rate('petal') * .6 * dt); while (owe2 >= 1) { owe2--; if (FLY.length < 120) born('petal', r); } }   // 🌸 봄에는 비가 와도 벚꽃잎
@@ -277,7 +269,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         },
         bolt: () => M.fl > .003,
         shake: L => { if (MELT.length) for (const e of L) { const s = e.style, x = px(s.left), y = px(s.top), r = x + px(s.width), b = y + px(s.height); for (let i = MELT.length - 1; i >= 0; i--) { const o = MELT[i]; if (o.x > x - 8 && o.x < r + 8 && o.y > y - 8 && o.y < b + 8) MELT.splice(i, 1); } } },   // 옮기는 소품에 놓인 눈은 털려요
-        end() { inC = off(inC); moC = off(moC); FLY.splice(0).forEach(o => { if (o.k !== 'rain' && o.k !== 'snow' && !o.to.out && stage()) set(o); }); MELT.length = 0; M.last = 0; M.stk = []; if (!S.st) { S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; S.tp = 1; } this.rb = ''; H.style.removeProperty('--rdb'); },
+        end() { inC = off(inC); FLY.splice(0).forEach(o => { if (o.k !== 'rain' && o.k !== 'snow' && !o.to.out && stage()) set(o); }); MELT.length = 0; M.last = 0; M.stk = []; if (!S.st) { S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; S.tp = 1; } this.rb = ''; H.style.removeProperty('--rdb'); },
         kill() { S.st = 0; S.tp = 1; S.open = S.wo = 0; this.end(); }
     };
     /* ---------- 바꾸기 · 기억하기 (적는 값 = st · 커튼을 걷어 둔 채 방 불을 켰으면 + 2) ---------- */
