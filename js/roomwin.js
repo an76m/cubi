@@ -270,6 +270,12 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         rm: () => S.rv * (D.rm > .5 ? 1 - (1 - D.rm) * .4 : D.rm), lk: () => (1 - S.rv) * mix(1, mix(.16, 1, D.dk), S.open),
         /* 📔 다이어리에 드는 은은한 바깥빛 (js/bookdark.js) */
         amb: raw => { const b = [.0042, .0046, .0125]; if (!live() || !D) return raw ? [0, 0, 0] : b; const o = raw || !S.pre ? 1 : S.open; return b.map((v, i) => Math.round((v + (D.amb[i] + D.sun[i] * .22 * Math.max(D.A.w, D.B.w) * (raw ? 1 : S.open)) * o) * 200) / 200); },
+        /* 📔 다이어리모드에 드는 창문 빛 (시안 218 · js/bookdark.js) : w 창문 쪽 빛 · s 반짝임 · sd 창문 자리 · 그림자 없이 창문 쪽이 밝고 멀수록 어두워요 */
+        sky() {
+            if (!live() || !D) return null; const l = v => v[0] * .3 + v[1] * .5 + v[2] * .2, day = ss(.10, .5, l(D.amb)), q = this.sun(), m = l(q), e = mix(.24, .36, ss(17, 18.2, D.h) * (1 - ss(19.3, 20, D.h))), k = mix(1, .80, day) * Math.max(D.A.w, D.B.w) * S.open, s = q.map(v => mix(v, m, e) * k), o = S.pre ? S.open : 1;
+            return { sd: S.sd, s, w: D.amb.map((v, i) => v * mix(1.06, .80, day) * o + s[i] * .72 + [.72, .80, 1.12][i] * M.fl * .95 * S.open) };
+        },
+        bolt: () => M.fl > .003,
         shake: L => { if (MELT.length) for (const e of L) { const s = e.style, x = px(s.left), y = px(s.top), r = x + px(s.width), b = y + px(s.height); for (let i = MELT.length - 1; i >= 0; i--) { const o = MELT[i]; if (o.x > x - 8 && o.x < r + 8 && o.y > y - 8 && o.y < b + 8) MELT.splice(i, 1); } } },   // 옮기는 소품에 놓인 눈은 털려요
         end() { inC = off(inC); moC = off(moC); FLY.splice(0).forEach(o => { if (o.k !== 'rain' && o.k !== 'snow' && !o.to.out && stage()) set(o); }); MELT.length = 0; M.last = 0; M.stk = []; if (!S.st) { S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; S.tp = 1; } this.rb = ''; H.style.removeProperty('--rdb'); },
         kill() { S.st = 0; S.tp = 1; S.open = S.wo = 0; this.end(); }
