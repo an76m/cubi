@@ -185,13 +185,27 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     }
     /* 📔 책의 색 (반사에만) = 표지 그림 · 없으면 표지 색 */
     function face(el) { const s = el.style, im = el.querySelector(':scope > img'), u = (/url\(["']?([^"')]+)/.exec(s.getPropertyValue('--dyv-img')) || [])[1] || (im && im.src) || '', i = u && imgOf(u), c = s.getPropertyValue('--dy-c').trim(); return { c: /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#f2c3d1', im: i || null, k: c + (i ? u : '') }; }
+    /* 📔 눕힌 책 = 화면에 보이는 기울어진 모양 그대로 (도련 01-02 '원근감 없이 그냥 사각형') : 표지 네 모서리 (css .dk-vol.p-lay .dv-cv 의 원근을 그대로 읽어요) + 앞에 보이는 종이 두께 */
+    function lay(el) {
+        const cv = el.classList.contains('p-lay') && el.querySelector(':scope > .dv-cv'); if (!cv || !cv.offsetWidth) return null;
+        const cs = getComputedStyle(cv), m = new DOMMatrix(cs.transform), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat), W = cv.offsetWidth, H = cv.offsetHeight, pg = el.querySelector(':scope > .dv-pg');
+        const at = (x, y) => { const q = m.transformPoint(new DOMPoint(x - ox, y - oy)); return [cv.offsetLeft + ox + q.x / q.w, cv.offsetTop + oy + q.y / q.w]; };
+        return { at, W, H, pg: pg && pg.offsetHeight ? [pg.offsetLeft, pg.offsetTop, pg.offsetWidth, pg.offsetHeight] : null, k: [at(0, 0), at(W, H)].flat().map(Math.round).join() };
+    }
+    function layDraw(x, L, vf) {
+        if (L.pg) { x.fillStyle = '#efe3d2'; x.fillRect(...L.pg); }
+        const C = [L.at(0, 0), L.at(L.W, 0), L.at(L.W, L.H), L.at(0, L.H)]; x.save(); x.beginPath(); const n = C[3], f = C[0]; x.moveTo((n[0] + f[0]) / 2, (n[1] + f[1]) / 2); C.forEach((p, i) => x.arcTo(...p, ...C[(i + 1) % 4], 5)); x.closePath(); x.fillStyle = vf.c; x.fill(); x.clip();
+        if (vf.im) { const im = vf.im, k = Math.max(L.W / im.naturalWidth, L.H / im.naturalHeight), sw = L.W / k, sh = L.H / k, sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2, N = 48; for (let i = 0; i < N; i++) { const a = L.at(0, L.H * i / N), b = L.at(L.W, L.H * (i + 1) / N); x.drawImage(im, sx, sy + sh * i / N, sw, sh / N, a[0], a[1], b[0] - a[0], b[1] - a[1] + .6); } }
+        x.restore();
+    }
     function sprite(el) {
         const w = num(el, 'width'), h = num(el, 'height'), vol = el.classList.contains('dk-vol'), fr = el.classList.contains('dk-front'); if (!(w > 3 && h > 3)) return null;
         const it = vol || fr ? null : dkDef(el), k = vol ? 'book' : fr ? 'basket' : it.kind, lit = el.classList.contains('lit'), fl = el.classList.contains('dk-fl'), im = vol ? null : el.querySelector('img'), src = vol ? '' : im && im.src; if (!vol && !src) return null;
-        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', vf = vol ? face(el) : null, key = [vol ? 'vol' + vf.k : src, w, h, lit, fl, mk, it && it.scr].join('|'); if (SPR.has(key)) return SPR.get(key);
+        const mk = fr ? (/url\(["']?([^"')]+)/.exec(el.style.getPropertyValue('--fm')) || [])[1] : '', vf = vol ? face(el) : null, ly = vol ? lay(el) : null, key = [vol ? 'vol' + vf.k + (ly ? ly.k : '') : src, w, h, lit, fl, mk, it && it.scr].join('|'); if (SPR.has(key)) return SPR.get(key);
         const a = vol ? 1 : imgOf(src), b = mk ? imgOf(mk) : 1; if (!a || !b) return null;
         const c = mkCanvas((w + PAD * 2) * U, (h + PAD * 2) * U), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / (w + PAD * 2), c.height / (h + PAD * 2)); x.translate(PAD, PAD);
-        if (vol) { x.fillStyle = vf.c; rrPath(x, 0, 0, w, h, 6); x.fill(); if (vf.im) { x.globalCompositeOperation = 'source-atop'; const k = Math.max(w / vf.im.naturalWidth, h / vf.im.naturalHeight), a = vf.im.naturalWidth * k, b = vf.im.naturalHeight * k; x.drawImage(vf.im, (w - a) / 2, (h - b) / 2, a, b); } }
+        if (ly) layDraw(x, ly, vf);
+        else if (vol) { x.fillStyle = vf.c; rrPath(x, 0, 0, w, h, 6); x.fill(); if (vf.im) { x.globalCompositeOperation = 'source-atop'; const k = Math.max(w / vf.im.naturalWidth, h / vf.im.naturalHeight), a = vf.im.naturalWidth * k, b = vf.im.naturalHeight * k; x.drawImage(vf.im, (w - a) / 2, (h - b) / 2, a, b); } }
         else { x.save(); if (fl) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(a, 0, 0, w, h); if (mk) { x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0, w, h); } x.restore(); }
         const mit = it && fl ? Object.assign({}, it, { scr: scrOf(it) && (q => [100 - q[2], q[1], 100 - q[0], q[3]])(scrOf(it)), slots: (it.slots || []).map(q => [100 - q[2], q[1], 100 - q[0], q[3]]), flame: it.flame && [100 - it.flame[2], it.flame[1], 100 - it.flame[0], it.flame[3]] }) : it;
         let s = null; try { s = build(c, k, mit, lit, w, h); } catch (e) { console.warn('🌙 소품 겉모양', k, e); }
