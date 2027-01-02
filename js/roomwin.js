@@ -8,7 +8,7 @@
    - 하루 · 계절 · 날씨 = 빛 값 (해 자리 · 색 · 세기 · 번짐) 을 먼저 섞고 그림은 한 번만 그려요 (light)
    - 그리기 = js/roomdark.js 의 그래픽 장치를 같이 써요 (소품 겉모양 · 깊이가 거기 있어요) : wvis 창 모양 × 소품 그림자 (굽기) → wlight 나무 · 비 · 눈 · 잎 그림자를 얹기
    - 굽기 = 5분마다 한 번 (스르르 겹쳐 바꿔요) · 소품을 옮길 때 · 커튼 · 창문을 움직일 때만 · 움직이는 날씨는 1초 24번 얹기만
-   - 창문을 열면 들어와요 = 바람 세기만큼 (없음 안 들어옴 · 산들 가끔 · 센 많이) : 낙엽 · 벚꽃 · 비 = 소품 · 책상에 놓여 앱을 끌 때까지 그대로 (LAND · 메모리에만 · 어디에도 저장 안 해요) · 눈 = 녹아요 (MELT) · 소품 위에 놓인 것은 그 소품의 자식이라 옮기면 같이 가요
+   - 창문을 열면 들어와요 = 바람 세기만큼 (없음 안 들어옴 · 산들 가끔 · 센 많이) : 낙엽 · 벚꽃 · 비 = 소품 · 책상에 놓여 앱을 끌 때까지 그대로 (LAND · 메모리에만 · 어디에도 저장 안 해요) · 눈 = 2 ~ 3초 있다가 사라져요 (MELT) · 소품 위에 놓인 것은 그 소품의 자식이라 옮기면 같이 가요
    - 날씨 = 앱을 켤 때 한 번 정하고 끌 때까지 그대로 (달마다 다른 확률 · 아래 MONTH · 관리센터에서 오늘 우리 지역 날씨를 줬으면 그것 = rwSky) · 새로 그리지 않는 것 = 움직임 줄이기를 켠 기기 */
 (function () {
     const H = document.documentElement, mix = (a, b, t) => a + (b - a) * t, mx3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -158,7 +158,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     function petalArt(x,o,l){if(o.f===9){const c=o.c;x.strokeStyle=c[1];x.lineWidth=1.1;for(let i=0;i<5;i++){x.save();x.rotate(i*1.2566);x.translate(0,-l*.86);x.beginPath();x.moveTo(0,l*.8);x.bezierCurveTo(-l*.95,l*.2,-l*.75,-l*.75,-l*.2,-l*.8);x.lineTo(0,-l*.55);x.lineTo(l*.2,-l*.8);x.bezierCurveTo(l*.75,-l*.75,l*.95,l*.2,0,l*.8);x.fillStyle=c[0];x.fill();x.stroke();x.restore()}x.fillStyle='#f0849f';x.beginPath();x.arc(0,0,l*.3,0,7);x.fill();x.fillStyle='#ffe28a';for(let i=0;i<5;i++){const a=i*1.2566+.6;x.beginPath();x.arc(Math.cos(a)*l*.5,Math.sin(a)*l*.5,l*.11,0,7);x.fill()}return}const c=o.c;x.fillStyle=c[0];x.strokeStyle=c[1];x.lineWidth=1.1;x.beginPath();x.moveTo(0,l);x.bezierCurveTo(-l*1.05,l*.3,-l*.8,-l*.9,-l*.22,-l);x.lineTo(0,-l*.68);x.lineTo(l*.22,-l);x.bezierCurveTo(l*.8,-l*.9,l*1.05,l*.3,0,l);x.fill();x.stroke();x.strokeStyle=c[2];x.beginPath();x.moveTo(0,l*.6);x.lineTo(0,-l*.3);x.stroke()}
     const art = (x, o, l) => o.k === 'leaf' ? leafArt(x, o, l) : petalArt(x, o, l);
     function dropArt(x, l) { x.scale(1, .52); x.beginPath(); x.ellipse(0, l * .16, l * 1.05, l, 0, 0, 7); x.fillStyle = 'rgba(96,84,128,.20)'; x.fill(); x.beginPath(); x.ellipse(0, 0, l, l * .92, 0, 0, 7); const G = x.createLinearGradient(0, -l, 0, l); G.addColorStop(0, 'rgba(168,178,214,.38)'); G.addColorStop(1, 'rgba(236,243,255,.55)'); x.fillStyle = G; x.fill(); x.beginPath(); x.ellipse(-l * .32, -l * .36, l * .34, l * .2, -.4, 0, 7); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); }
-    const spr = f => { const c = mkCanvas(64, 64), x = c.getContext('2d'); x.translate(32, 32); f(x); return c; }, WTR = spr(x => dropArt(x, 23)), SNW = spr(x => { x.scale(1, .55); let G = x.createRadialGradient(0, 7, 5, 0, 7, 31); G.addColorStop(0, 'rgba(150,140,185,.30)'); G.addColorStop(1, 'rgba(150,140,185,0)'); x.fillStyle = G; x.fillRect(-32, -50, 64, 100); G = x.createRadialGradient(0, -2, 0, 0, 0, 23); G.addColorStop(0, '#fff'); G.addColorStop(.6, 'rgba(255,255,255,.96)'); G.addColorStop(.85, 'rgba(244,246,255,.6)'); G.addColorStop(1, 'rgba(240,244,255,0)'); x.fillStyle = G; x.fillRect(-32, -50, 64, 100); });
+    const spr = f => { const c = mkCanvas(64, 64), x = c.getContext('2d'); x.translate(32, 32); f(x); return c; }, SNW = spr(x => { x.scale(1, .55); let G = x.createRadialGradient(0, 7, 5, 0, 7, 31); G.addColorStop(0, 'rgba(150,140,185,.30)'); G.addColorStop(1, 'rgba(150,140,185,0)'); x.fillStyle = G; x.fillRect(-32, -50, 64, 100); G = x.createRadialGradient(0, -2, 0, 0, 0, 23); G.addColorStop(0, '#fff'); G.addColorStop(.6, 'rgba(255,255,255,.96)'); G.addColorStop(.85, 'rgba(244,246,255,.6)'); G.addColorStop(1, 'rgba(240,244,255,0)'); x.fillStyle = G; x.fillRect(-32, -50, 64, 100); });
     /* 놓인 것 하나 = 작은 그림 조각 (같은 모양은 그림 주소를 같이 써요) */
     const URLS = new Map();
     function pic(o) { const key = o.k === 'rain' ? 'rain' : [o.k, o.f, o.c[0]].join(); if (!URLS.has(key)) { const c = mkCanvas(132, 132), x = c.getContext('2d'); x.translate(66, 66); if (o.k === 'rain') dropArt(x, 50); else art(x, o, o.k === 'petal' ? (o.f === 9 ? 32 : 50) : 52); URLS.set(key, `url(${c.toDataURL()})`); } return URLS.get(key); }
@@ -186,7 +186,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         } return null;
     }
     /* 놓기 · 들기 */
-    function set(o) { if (o.k === 'snow') { if (MELT.length < 460) MELT.push({ x: o.to.x, y: o.to.y, r: o.l * big(o.to.y), d: 0, h: 5 + rnd() * 4, m: 5 + rnd() * 3, w: 7 + rnd() * 5 }); return; } if (ND[o.k] >= CAP[o.k]) return; const t = o.to, h = t.h; home = stage(); ND[o.k]++; const q = { k: o.k, X: t.x, Y: t.y, x: h ? t.x - h.x : t.x, y: h ? t.y - h.y : t.y, t: t.t, a: o.a, l: o.l, f: o.f, c: o.c, sp: o.sp, h: h ? h.id : '' }; q.e = make(q); LAND.push(q); (h && h.e.isConnected ? h.e : stage()).appendChild(q.e); if (!h) q.e.style.zIndex = zOf(q.X, q.Y); }
+    function set(o) { if (o.k === 'snow') { if (MELT.length < 460) MELT.push({ x: o.to.x, y: o.to.y, r: o.l * big(o.to.y), at: M.t, h: 2 + rnd() * .4, m: .6 }); return; } if (ND[o.k] >= CAP[o.k]) return; const t = o.to, h = t.h; home = stage(); ND[o.k]++; const q = { k: o.k, X: t.x, Y: t.y, x: h ? t.x - h.x : t.x, y: h ? t.y - h.y : t.y, t: t.t, a: o.a, l: o.l, f: o.f, c: o.c, sp: o.sp, h: h ? h.id : '' }; q.e = make(q); LAND.push(q); (h && h.e.isConnected ? h.e : stage()).appendChild(q.e); if (!h) q.e.style.zIndex = zOf(q.X, q.Y); }
     const zOf = (x, y) => { let f = 1e9, m = 9; for (const q of RC) if (!q.wall && x > q.x - 16 && x < q.r + 16 && y > q.y && y < q.b + 12) { if (!q.flat && q.b > y + 2) f = Math.min(f, q.z); else m = Math.max(m, q.z); } return f < 1e9 ? f - 1 : m + 1; };   // 앞에 있는 소품 바로 뒤 · 뒤에 있는 소품 · 깔개 앞
     function take(o) { LAND.splice(LAND.indexOf(o), 1); ND[o.k]--; o.e.remove(); }
     let putT = 0, home = null;                                               // home = 잎이 놓인 책상 (잠깐 다른 책상을 펼친 동안은 그대로 둬요)
@@ -204,12 +204,11 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     function up(o, a) { take(o); FLY.push(Object.assign(o, { x0: o.X, y0: o.Y, u: 0, out: 0 }, a)); }
     function slide(o, r) { const far = (28 + Math.pow(rnd(), 1.6) * 210) * (.6 + M.gu * .7), dy = (rnd() - .5) * 26; let x = o.X, y = o.Y, g = 0; for (let d = 10; d <= far; d += 10) { const X = o.X + S.sd * d, Y = cl(o.Y + dy * d / far, BACK + 14, lowY(r)); if (X < r.x + 16 || X > r.x + r.w - 16 || over(X, Y, 14)) break; x = X; y = Y; g = d; } if (g >= 20) up(o, { to: { x, y, t: o.t }, sl: 1, hop: 0, T: .55 + g / 190 + rnd() * .35, tw: (rnd() - .35) * (.5 + g / 90) * S.sd, ph: rnd() * 6.3 }); }
     function hop(o, r) { const x = o.X + S.sd * (160 + rnd() * 420), y = cl(o.Y + rnd() * 60 - 20, BACK + 16, lowY(r)), inn = x > r.x + 20 && x < r.x + r.w - 20; if (inn && over(x, y, 14)) return; up(o, { to: inn ? { x, y, t: .5 } : { x: S.sd < 0 ? r.x - 90 : r.x + r.w + 90, y: y - 120, t: .5, out: 1 }, sl: 0, ph: rnd() * 6.3, hop: 60 + rnd() * 90, T: 1.1 + rnd() * .7, am: 14, n: 1 }); }
-    /* ❄️ 놓인 눈 = 녹아요 : 그대로 5 ~ 9초 → 작아지며 물방울로 5 ~ 8초 → 말라요 7 ~ 12초 */
-    function melting(g, dt) {
+    /* ❄️ 놓인 눈 = 2 ~ 3초 있다가 스르르 사라져요 (물방울 안 남아요 · 도련 01-02) */
+    function melting(g) {                                                     // 진짜 시계로 (화면이 느린 기기도 같아요)
         for (let i = MELT.length - 1; i >= 0; i--) {
-            const o = MELT[i]; o.d += dt; const m = cl((o.d - o.h) / o.m), w = cl((o.d - o.h - o.m) / o.w), s = o.r / 23 * 64; if (w >= 1) { MELT.splice(i, 1); continue; }
-            if (m > .25) { const q = s * mix(.55, .72, ss(.25, 1, m)) * (1 - .35 * w); g.globalAlpha = ss(.25, .8, m) * (1 - w * w); g.drawImage(WTR, o.x - q / 2, o.y - q / 2 + 1, q, q); }
-            if (m < 1) { const q = s * (1 - .58 * m); g.globalAlpha = 1 - ss(.55, 1, m); g.drawImage(SNW, o.x - q / 2, o.y - q / 2, q, q); }
+            const o = MELT[i], m = (M.t - o.at - o.h) / o.m, s = o.r / 23 * 64; if (m >= 1) { MELT.splice(i, 1); continue; }
+            const e = Math.max(0, m), q = s * (1 - .4 * e); g.globalAlpha = 1 - e * e; g.drawImage(SNW, o.x - q / 2, o.y - q / 2, q, q);
         } g.globalAlpha = 1;
     }
     function shade(g, x, y, l, t, a) { g.save(); g.translate(x, y); g.scale(1, t); const G = g.createRadialGradient(0, 0, l * .3, 0, 0, l * 1.15); G.addColorStop(0, `rgba(104,58,80,${a})`); G.addColorStop(1, 'rgba(104,58,80,0)'); g.fillStyle = G; g.fillRect(-l * 1.2, -l * 1.2, l * 2.4, l * 2.4); g.restore(); }
@@ -219,7 +218,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         if (k === 'rain' && S.sn === 0) { owe2 = Math.min(3, owe2 + rate('petal') * .6 * dt); while (owe2 >= 1) { owe2--; if (FLY.length < 120) born('petal', r); } }   // 🌸 봄에는 비가 와도 벚꽃잎
         if (ok && wn > .75 && M.gu > .42 && t > lift) { lift = t + .9 + rnd() * 2.4; const L = LAND.filter(o => o.k !== 'rain' && !o.h); for (let n = 1 + Math.floor(rnd() * 3); n-- && L.length > 2;) { const o = L.splice(Math.floor(rnd() * L.length), 1)[0]; if (rnd() < .24) hop(o, r); else slide(o, r); } }
         if (!FLY.length && !MELT.length) { inC = off(inC); return; }
-        inC = layer(inC, 'rw-in', r); const g = inC.getContext('2d'); g.lineCap = 'round'; melting(g, dt);
+        inC = layer(inC, 'rw-in', r); const g = inC.getContext('2d'); g.lineCap = 'round'; melting(g);
         for (let i = FLY.length - 1; i >= 0; i--) {
             const o = FLY[i], q = o.to; o.u += dt / o.T; const u = Math.min(1, o.u), e = 1 - u;
             if (o.k === 'rain') {
