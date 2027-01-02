@@ -10,7 +10,7 @@
     const NL = 12, LW = 1280, H = document.documentElement, q = s => document.querySelector(s);
     let X = null, timer = 0, sig = '', lit = '', quick = 0, raf = 0;
     const FS = `#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform vec2 wh;uniform vec4 K,G,Q,F,P[${NL}],D[${NL}];uniform vec3 C[${NL}],am,W,Ws;uniform float wd,mo[${NL}];uniform float sp,md,wk;uniform int n;
+precision highp float;in vec2 v;out vec4 o;uniform vec2 wh;uniform vec4 K,G,Q,F,P[${NL}],D[${NL}];uniform vec3 C[${NL}],am,W,Ws;uniform float wd,rm,mo[${NL}];uniform float sp,md,wk;uniform int n;
 float sd(vec2 p,vec4 b,float r){vec2 c=(b.xy+b.zw)*.5,h=(b.zw-b.xy)*.5-r,d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
 float up(float d,float w){float s=clamp(-d/w,0.,1.);return sqrt(1.-(1.-s)*(1.-s));}
 float fall(vec2 p){vec2 d=(p-vec2(wd<0.?2070.:-150.,120.))*vec2(1.,.80);return .30+1.08*exp(-pow(length(d)/1120.,1.55));}
@@ -22,7 +22,7 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
   float at=1./(1.+pow(r/P[i].w,2.)*1.7);vec2 f=(m-P[i].xy)*13.5/P[i].z;f*=min(1.,46./max(1.,length(f)));float sh=(1.-smoothstep(-15.,15.,sd(p-f,K,14.)))*(1.-bk)*step(K.x,K.z-1.),s2=G.z>G.x?(1.-smoothstep(-5.,5.,sd(p-f*.35,G,6.)))*(1.-pg)*bk:0.;
   vec2 e=p-P[i].xy;L+=C[i]*mo[i]/(1.+dot(e,e)/384400.)*(1.-.35*sh);vec3 c=C[i]*at*cn;L+=c*clamp(dot(N,d),0.,1.)*1.4*(1.-.72*sh)*(1.-.5*s2);S+=c*pow(max(0.,dot(N,normalize(d+vec3(0.,0.,1.)))),38.)*(bk*(1.-pg)*.5+(1.-bk)*.05+pg*.03);}
  if(W.y>0.){float g=fall(p);vec2 d=normalize(vec2(wd,.28));vec3 s=normalize(vec3(-d,.95));float l=clamp(dot(N,s)/s.z,0.,1.5),sh=K.z>K.x?(1.-smoothstep(-20.,16.,sd(p-d*24.,K,14.)))*(1.-bk):0.;L+=W*g*mix(1.,l,.40)*(1.-.34*sh);S+=Ws*g*pow(max(0.,dot(N,normalize(s+vec3(0.,0.,1.)))),22.)*(bk*(1.-pg)*.10+.012);}
- L+=am;L=mix(L,L*1.25+.004,bar);S*=1.-bar;vec3 c=md<.5?pow(min(L,1.),vec3(1./2.2)):pow(L*.5+S,vec3(1./2.2))-pow(L*.5,vec3(1./2.2));c=md<.5?mix(c,vec3(1.),wk):c*(1.-wk);o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`;
+ L+=am;L=mix(L,vec3(1.,.985,.965),rm);S*=1.-rm;L=mix(L,L*1.25+.004,bar);S*=1.-bar;vec3 c=md<.5?pow(min(L,1.),vec3(1./2.2)):pow(L*.5+S,vec3(1./2.2))-pow(L*.5,vec3(1./2.2));c=md<.5?mix(c,vec3(1.),wk):c*(1.-wk);o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`;
     function init() {
         const X0 = glOpen(FS, { name: '다이어리 빛', lost: () => drop() }); if (!X0) return null; const sc = document.createElement('canvas');
         X0.cv.className = 'nd-cv m'; sc.className = 'nd-cv s'; [X0.cv, sc].forEach(c => { c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); });
@@ -40,7 +40,7 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
     }
     const BASE = [.0042, .0046, .0125], fall = (x, y, sd) => .30 + 1.08 * Math.exp(-Math.pow(Math.hypot(x - (sd < 0 ? 2070 : -150), (y - 120) * .8) / 1120, 1.55));   // 셰이더의 fall 과 같아요
     const MOOD = l => l.scr ? .03 : l.rope ? .22 : l.fire ? .20 : .17, mo = new Float32Array(NL), TINT = c => { const m = Math.max(...c, .001), w = Math.max(0, Math.min(1, (c[0] - c[2]) / m * 2)); return c.map((v, i) => Math.pow(v / m, 1.45) * m * (1 - w * [0, .16, .22][i])); };   // 번지는 세기 · 불빛 색을 조금 더 또렷하게 (붉은 쪽은 더 따뜻하게)
-    let sky = null, dim = 1;
+    let sky = null, dim = 1, lit1 = 0;                                       // lit1 = 방 불이 켜진 만큼 (커튼을 걷어 둔 채 불을 켰을 때)
     function draw(B, A) {
         const g = X.g, W = innerWidth, V = innerHeight, k = W / 1920, w = Math.round(Math.min(LW, W * (devicePixelRatio || 1))), h = Math.round(w * V / W);
         if (X.cv.width !== w || X.cv.height !== h) { X.cv.width = w; X.cv.height = h; X.sc.width = w >> 1; X.sc.height = h >> 1; }
@@ -49,7 +49,7 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
             const x = 960 + (l.x - 960) * 1.1 + (l.fire ? l.fire.l * 14 : 0), y = dn + (l.rope ? -140 : l.far ? -70 : 10 + (Math.max(212, l.z) - 212) * 1.5), m = l.fire ? l.fire.h : 1, v = l.rope ? [300, 260, .1 * l.n] : l.fire ? [150, 230, 1.05] : l.scr ? [300, 480, .9] : l.shade ? [330, 420, .8] : [430, 560, 1], a = v[2] * m * (l.far ? .6 : 1) * dim;
             pp.set([x, y, v[0], v[1]], i * 4); dd.set(l.fire || l.rope || l.shade || l.scr ? [0, 0, 1, 0] : [l.dx * 800, 540, -430, 1], i * 4); cc.set((l.fire || l.scr ? l.c : TINT(l.c)).map(v => v * a), i * 3); mo[i] = MOOD(l);
         });
-        g.uniform2f(X.u('wh'), 1920, VH); g.uniform4f(X.u('K'), ...R(B.t ? null : B.k)); g.uniform4f(X.u('G'), ...R(B.t ? null : B.g)); g.uniform4f(X.u('Q'), ...R(B.h)); g.uniform4f(X.u('F'), ...(B.f ? [B.f[0] / k, 0, B.f[1] / k, B.f[2]] : [0, 0, 0, 0])); g.uniform1f(X.u('sp'), B.sp / k); g.uniform4fv(X.u('P'), pp); g.uniform4fv(X.u('D'), dd); g.uniform3fv(X.u('C'), cc); g.uniform1i(X.u('n'), Math.min(NL, A.length)); g.uniform1fv(X.u('mo'), mo); g.uniform1f(X.u('wk'), RW.tone()); g.uniform3fv(X.u('am'), BASE); g.uniform3fv(X.u('W'), sky ? sky.w : [0, 0, 0]); g.uniform3fv(X.u('Ws'), sky ? sky.s : [0, 0, 0]); g.uniform1f(X.u('wd'), sky ? sky.sd : 1);   // 🪟 커튼을 걷었으면 창문 빛
+        g.uniform2f(X.u('wh'), 1920, VH); g.uniform4f(X.u('K'), ...R(B.t ? null : B.k)); g.uniform4f(X.u('G'), ...R(B.t ? null : B.g)); g.uniform4f(X.u('Q'), ...R(B.h)); g.uniform4f(X.u('F'), ...(B.f ? [B.f[0] / k, 0, B.f[1] / k, B.f[2]] : [0, 0, 0, 0])); g.uniform1f(X.u('sp'), B.sp / k); g.uniform4fv(X.u('P'), pp); g.uniform4fv(X.u('D'), dd); g.uniform3fv(X.u('C'), cc); g.uniform1i(X.u('n'), Math.min(NL, A.length)); g.uniform1fv(X.u('mo'), mo); g.uniform1f(X.u('wk'), RW.tone()); g.uniform1f(X.u('rm'), lit1); g.uniform3fv(X.u('am'), BASE); g.uniform3fv(X.u('W'), sky ? sky.w : [0, 0, 0]); g.uniform3fv(X.u('Ws'), sky ? sky.s : [0, 0, 0]); g.uniform1f(X.u('wd'), sky ? sky.sd : 1);   // 🪟 커튼을 걷었으면 창문 빛
         tone(A.length, pp, dd, cc, k);
         for (const md of [1, 0]) { g.uniform1f(X.u('md'), md); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); if (md) X.c2.drawImage(X.cv, 0, 0, X.sc.width, X.sc.height); }
     }
@@ -65,8 +65,8 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
     const up = () => !document.hidden && H.classList.contains('desk-show');
     function look1() {                                                       // 바뀐 게 있으면 그려요 → 바뀌었나
         if (!X && !(X = init())) return false;
-        if (RW.live()) RW.step(performance.now(), null); sky = RW.sky(); dim = RW.live() ? .4 + .6 * RW.lk() : 1;                 // 구름 · 번개 · 시각도 여기서 흘러가요 (책상이 안 보이는 동안)
-        const B = look(), A = window.rdLamps ? rdLamps() : [], r = b => b ? [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)).join() : '-', s = [innerWidth, innerHeight, r(B.k), r(B.g), Math.round(B.sp), r(B.h), B.t, B.f].join('|'), ls = JSON.stringify(A) + (sky ? [...sky.w, ...sky.s].map(v => v.toFixed(2)) + sky.sd + RW.amb() : '') + dim.toFixed(2) + RW.tone().toFixed(3), ch = s !== sig;
+        if (RW.live()) RW.step(performance.now(), null); sky = RW.sky(); dim = RW.live() ? .4 + .6 * RW.lk() : 1; lit1 = RW.live() ? RW.rm() : 0;                 // 구름 · 번개 · 시각도 여기서 흘러가요 (책상이 안 보이는 동안)
+        const B = look(), A = window.rdLamps ? rdLamps() : [], r = b => b ? [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)).join() : '-', s = [innerWidth, innerHeight, r(B.k), r(B.g), Math.round(B.sp), r(B.h), B.t, B.f].join('|'), ls = JSON.stringify(A) + (sky ? [...sky.w, ...sky.s].map(v => v.toFixed(2)) + sky.sd + RW.amb() : '') + dim.toFixed(2) + lit1.toFixed(2) + RW.tone().toFixed(3), ch = s !== sig;
         if (ch || ls !== lit || A.some(l => l.fire)) { sig = s; lit = ls; draw(B, A); } return ch;
     }
     function frame() { raf = 0; if (!timer || !up()) return; if (look1()) quick = performance.now() + 300; if (performance.now() < quick) raf = requestAnimationFrame(frame); }   // 책이 움직이는 동안 (떠오르기 · 크기) 은 바로바로

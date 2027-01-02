@@ -7,10 +7,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102183201">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102185103">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102183201', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102185103', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -74,7 +74,7 @@
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
-    <link rel="stylesheet" href="css/roomexit.css?v=bd53c860c5">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/roomexit.css?v=6e27b24b25">   <!-- 🌙 잠들기 (js/roomexit.js) -->
     <link rel="stylesheet" href="css/dycase.css?v=c18791c2e1">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=934f3fe9af">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
@@ -817,14 +817,14 @@
     <script src="js/deskget.js?v=7e7e8f166f"></script>   <!-- 🎒 소품 받기 · 책상에 놓기 · 보관함에 넣기 · 버리기 -->
     <script src="js/deskbox.js?v=2917e4413c"></script>   <!-- 📦 소품함 창 -->
     <script src="js/deskedit.js?v=1c9e225d11"></script>   <!-- 🛠 책상 꾸미기 -->
-    <script src="js/desktry.js?v=61dc260e66"></script>   <!-- 🏪 적용해보기 -->
+    <script src="js/desktry.js?v=8d38eafc97"></script>   <!-- 🏪 적용해보기 -->
     <script src="js/deskfly.js?v=a95ba181b6"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
-    <script src="js/roomwin.js?v=deaa7a3ae8"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
+    <script src="js/roomwin.js?v=05494ed7c3"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
     <script src="js/roomref.js?v=b491a35570"></script>   <!-- 🪞 반사 (물건이 책상 · 물건에 비치기) -->
-    <script src="js/roomdark.js?v=69e4d3db89"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
-    <script src="js/bookdark.js?v=c77b3b32f6"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
+    <script src="js/roomdark.js?v=8c9b593321"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
+    <script src="js/bookdark.js?v=d71fdfe232"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
     <script src="js/deskdrawer.js?v=031dfa2879"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=af4cabcf1d"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=d66191fc74"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
@@ -834,7 +834,7 @@
     <script src="js/clawroom.js?v=943cd4edaa"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=eea87d420d"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=41de2f1b72"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=08464dba71"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=72de96445a"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e0112e4dd9"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=2883e178fc"></script>
     <script src="js/mine.js?v=1523da0a54"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->

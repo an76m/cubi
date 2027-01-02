@@ -88,23 +88,23 @@ html.dk-bgon .rd-cv { display: none; }
 /* 🪞 반사 (js/roomref.js) : 비친 것만 · 평소 책상에서도 늘 · 어둠 · 빛 위 */
 .rd-rf { position: absolute; z-index: 9401; pointer-events: none; opacity: 0; transition: opacity .65s; } .rd-rf.on { opacity: 1; } html.dk-bgon .rd-rf { display: none; } html.desk-edit.dk-sel-on .rd-rf.on { opacity: .45; }
 html.rd-on:not(.rd-win) #deskStage > .dk-lights .dk-glow, html.rd-on:not(.rd-win) #deskStage .dk-halo { display: none !important; }
-html.rd-win #deskStage > .dk-lights .dk-glow, html.rd-win #deskStage .dk-halo { transition: opacity 5s; } html.rd-win:not(.rd-back) #deskStage > .dk-lights .dk-glow, html.rd-win:not(.rd-back) #deskStage .dk-halo { opacity: 0 !important; }   /* 🪟 커튼을 치면 불빛 번짐도 천천히 돌아와요 */
+html.rd-win #deskStage > .dk-lights .dk-glow, html.rd-win #deskStage .dk-halo { transition: opacity 5s; } html.rd-win.rd-on:not(.rd-back) #deskStage > .dk-lights .dk-glow, html.rd-win.rd-on:not(.rd-back) #deskStage .dk-halo { opacity: 0 !important; }   /* 🪟 커튼을 치면 불빛 번짐도 천천히 돌아와요 */
 html.rd-on #deskStage > .dk-lights .dl-glow { opacity: .5; }
 html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim > img, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-front.dk-dim img { filter: none; }   /* 어두운 방에서는 소품을 고를 때 나머지를 흐리지 않아요 */
 /* 📔 불 끈 방의 다이어리모드 (js/bookdark.js) : 책 위 · 버튼과 창 아래 · 떠오르는 동안은 다이어리를 어둡게 → 바탕이 깔리는 만큼 (--dk-open) 빛으로 바뀌어요 */
 .nd-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .45s; }
 .nd-cv.m { mix-blend-mode: multiply; } .nd-cv.s { mix-blend-mode: screen; }
-html.rd-on.desk-show.dk-bgon .nd-cv { opacity: 1; }
-html.rd-on.desk-show.dk-bgrev .nd-cv { opacity: min(1, calc(2 * var(--dk-open, 0))); transition: none; }
+html:is(.rd-on, .rd-win).desk-show.dk-bgon .nd-cv { opacity: 1; }
+html:is(.rd-on, .rd-win).desk-show.dk-bgrev .nd-cv { opacity: min(1, calc(2 * var(--dk-open, 0))); transition: none; }
 #diaryWrapper { transition: filter .45s; }
-html.rd-on.desk-show:not(.dk-bgon):not(.dk-bgrev) #diaryWrapper { filter: brightness(var(--rdb, .35)); }
-html.rd-on.desk-show.dk-bgrev #diaryWrapper { filter: brightness(calc(var(--rdb, .35) + (1 - var(--rdb, .35)) * min(1, 2 * var(--dk-open, 0)))); transition: none; }
+html:is(.rd-on, .rd-win).desk-show:not(.dk-bgon):not(.dk-bgrev) #diaryWrapper { filter: brightness(var(--rdb, .35)); }
+html:is(.rd-on, .rd-win).desk-show.dk-bgrev #diaryWrapper { filter: brightness(calc(var(--rdb, .35) + (1 - var(--rdb, .35)) * min(1, 2 * var(--dk-open, 0)))); transition: none; }
 html.rd-on #deskStage .dk-flame { animation: none; transform-origin: 50% 100%; transition: transform .1s linear; }   /* 🕯️ 불 끈 방 = 불꽃과 빛이 같이 흔들려요 (js/roomdark.js wave) */
 /* 책 = 한 묶음으로 어둠(.nd-cv z 20) 아래 (넘기는 표지 · 투명 커버 · 안쪽 층 z 10031 까지 모두) · 책 옆에 둔 커버 · 밴드 · 자 · 꺼내 둔 문구도 아래 → 불빛을 같이 받아요 */
-html.rd-on.desk-show #diaryWrapper { z-index: 0; }
-html.rd-on.desk-show .bd-cv { z-index: 15; } html.rd-on.desk-show .bd-cv.under { z-index: -1; }
-html.rd-on.desk-show .ck-hand { z-index: 17; } html.rd-on.desk-show .ck-hand.under { z-index: 16; }
-html.rd-on.desk-show .rl-ruler { z-index: 18; } html.rd-on.desk-show .dkw-fl { z-index: 19; }
+html:is(.rd-on, .rd-win).desk-show #diaryWrapper { z-index: 0; }
+html:is(.rd-on, .rd-win).desk-show .bd-cv { z-index: 15; } html:is(.rd-on, .rd-win).desk-show .bd-cv.under { z-index: -1; }
+html:is(.rd-on, .rd-win).desk-show .ck-hand { z-index: 17; } html:is(.rd-on, .rd-win).desk-show .ck-hand.under { z-index: 16; }
+html:is(.rd-on, .rd-win).desk-show .rl-ruler { z-index: 18; } html:is(.rd-on, .rd-win).desk-show .dkw-fl { z-index: 19; }
 /* 버튼은 누를 수 있게 어둠 위에 두되 · 눈부시지 않게 어두운 색으로 */
 #dkModeX, #pgFin { transition: background-color .45s, color .45s, border-color .45s, opacity .3s; }
 html.rd-on.dk-bgon:not(.rd-day) #dkModeX { background: var(--nd, #2b2230); color: color-mix(in srgb, var(--nd, #2b2230) 45%, #d9bfc6); box-shadow: 0 0 0 1.3px #ffffff14; }

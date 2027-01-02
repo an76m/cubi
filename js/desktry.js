@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/desktry.js
    🏪 적용해보기 = 상점에서 받기 전에, 빈 책상에 상품을 놓고 진짜 그대로 써 봐요 (도련 2027-01-02 '시스템은 하나')
-   쓰는 부품 : deskitem · deskskin · app · roomwin · desk · deskfly · deskown
+   쓰는 부품 : deskitem · deskskin · app · desk · deskfly · deskown · dypage
    - 이 파일이 하는 일 = 바꿔 끼우기뿐 : 내 책상을 잠깐 떼어 두고 빈 책상이 그 자리 · 이름(#deskStage) · 상태(DK) · 설정(prefGet)을 넘겨받아요 → 책상 코드는 어느 책상인지 모른 채 그대로 움직여요
    - 상품이 어떻게 움직이는지는 여기에 쓰지 않아요 (톡 · 끌기 · 걸기 · 열기 = 진짜 코드) → 진짜를 만들거나 고치면 여기는 저절로 같아요
    - 여기에 적는 것 = 아래 SET 표의 배치 (같이 놓을 것) · 안내 글뿐 · 없어도 돼요
@@ -72,7 +72,7 @@
     function start(c, skin, S, book, bk) {
         const st = q('deskStage'); if (!st || R) return;
         /* 1) 내 책상 떼어 두기 */
-        R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && (rwState() ? RW.pre() : rdOn())), lit: !!(window.rdOn && rwState() && !rdOn()), cur: window.rwState ? rwState() : 0, on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
+        R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && rdOn()), cur: window.rwState ? rwState() : 0, on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
         if (R.cur) rwSet(0, true); if (window.rdOn && rdOn()) rdSet(false); window.dkGdWait = (window.dkGdWait || 0) + 1;    // ✏️ 내 문구 정리(봉투)는 내 책상에서만
         R.win.forEach(([m]) => { m.style.display = 'none'; });
         const ns = document.createElement('div'); ns.id = 'deskStage'; ns.className = 'desk-stage'; ns.innerHTML = deskStageIn(); st.replaceWith(ns);
@@ -120,7 +120,7 @@
         if (DK.filing) { DK.filing = false; if (!DK.edit) dkSave(); }            // 그사이 파일이 만들어진 소품 번호
         dkBuild(); curSet(B.date);
         draw(true); deskModeRender(); if (DK.edit) { deskSelect(null); deskEditPaint(); }
-        if (window.rdSet && rdOn() !== B.dark) rdSet(B.dark); if (B.cur) { rwSet(B.cur, true); if (B.lit) rwLight(false); } if (window.fpSync) fpSync();
+        if (window.rdSet && rdOn() !== B.dark) rdSet(B.dark); if (B.cur) rwSet(B.cur, true); if (window.fpSync) fpSync();
         B.win.forEach(([m, d]) => { m.style.display = d; });
     };
     window.deskTryOn = () => !!R;

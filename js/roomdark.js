@@ -406,18 +406,18 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     };
     window.rdSet = (v, load) => {                                              // load = 앱을 켤 때 (못 꺼도 말하지 않아요)
         if (v === on) return; on = v; still = !!load; if (load && v) H.classList.add('rd-on');   // 켤 때 = 스르르 없이 처음부터 어두운 방 (문이 열리자마자 밝은 방이 안 비치게)
-        sig = ''; if (window.bookDark) bookDark(v);
+        sig = ''; if (window.bookDark) bookDark(busy());
         if (!v) { H.classList.remove('rd-on'); document.querySelectorAll('#deskStage .dk-flame').forEach(m => { m.style.transform = ''; }); }
         if (busy()) { clearTimeout(rt); clearTimeout(timer); tick(); if (on) requestAnimationFrame(() => H.classList.add('rd-on')); return; }
         rest();
     };
     function rest() { clearTimeout(timer); timer = 0; setTimeout(() => { if (busy() || !G) return; G.cv.remove(); G.sc.remove(); G.w = 0; sig = ''; LIST = []; refTick(); }, 800); }   // 밝아진 뒤 = 빛 그림판은 비우고 반사만
     function winOff() { if (!RW.live() && H.classList.contains('rd-win')) { winEnd(); sig = ''; } }   // 커튼을 다 쳤어요
-    function winEnd() { H.classList.remove('rd-win', 'rd-back'); RW.end(); if (on !== RW.pre()) rdSet(RW.pre()); else if (!on) rest(); }   // 방 불 = 커튼을 걷기 전 그대로
+    function winEnd() { H.classList.remove('rd-win', 'rd-back'); RW.end(); if (!on) { rest(); if (window.bookDark) bookDark(false); } }   // 방 불 = 그대로
     /* 🪟 커튼 · 창문이 바뀌었어요 (js/roomwin.js rwSet) */
     window.rdWin = load => {
-        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); H.classList.toggle('rd-back', !rwState() && !RW.pre()); if (G) G.wk = '';
-        clearTimeout(timer); tick(); if (RW.live()) requestAnimationFrame(() => H.classList.add('rd-win'));
+        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); H.classList.toggle('rd-back', !rwState() && !on); if (G) G.wk = '';
+        if (window.bookDark) bookDark(true); clearTimeout(timer); tick(); if (RW.live()) requestAnimationFrame(() => H.classList.add('rd-win'));
     };
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomdark'] = true;

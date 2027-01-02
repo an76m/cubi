@@ -1,9 +1,9 @@
 /* 말랑달콤 다이어리 - js/roomwin.js
    🪟 커튼 · 창문 : 창문으로 드는 하루 빛 · 날씨 · 계절 · 바람 (도련 01-02 시안 195 ~ 197)
-   쓰는 부품 : deskitem · roomdark · desk · pref · desklights
+   쓰는 부품 : deskitem · desk · pref · roomdark · desklights
    - 창문은 화면 밖 왼쪽 (또는 오른쪽 · ⚙ 설정) 벽에 있어요 → 책상에는 들어온 빛과 그림자만 보여요
    - 상태 st : 0 커튼 침 (처음) → 1 커튼 걷음 → 2 창문까지 엶 · 여는 차례 · 닫는 차례가 정해져 있어요 (js/roomexit.js 전원 버튼 창)
-   - 커튼을 걷으면 방 불은 저절로 꺼져요 (창문 빛만) · [방 불 켜기] 는 커튼을 걷어 둔 동안만 따로 기억 (lt) · 커튼을 치면 = 누를 때부터 화면 전체가 천천히 (TONE 초) 원래 책상으로 (pre = 커튼을 걷기 전 방 불)
+   - 방 불과 커튼 · 창문은 서로 상관없어요 : 커튼을 걷어도 쳐도 방 불은 그대로 (불을 켜 뒀으면 밝은 방에 창문 빛만 더해져요) · 커튼을 치면 = 누를 때부터 화면 전체가 천천히 (TONE 초) 원래 책상으로
    - 커튼 두 폭 (cur) 이 주름지며 모이고 · 창 한 짝 (wo) 이 옆으로 밀려요 · 햇빛이 기운 만큼 창 · 커튼 그림자도 비스듬해요 (wat)
    - 하루 · 계절 · 날씨 = 빛 값 (해 자리 · 색 · 세기 · 번짐) 을 먼저 섞고 그림은 한 번만 그려요 (light)
    - 그리기 = js/roomdark.js 의 그래픽 장치를 같이 써요 (소품 겉모양 · 깊이가 거기 있어요) : wvis 창 모양 × 소품 그림자 (굽기) → wlight 나무 · 비 · 눈 · 잎 그림자를 얹기
@@ -23,7 +23,7 @@
     const AMT = [.06, .5, 1, .5], WIND = [0, .4, 1], SLOW = .42, TONE = 6.5, CURT = 4.2, SASH = 1.7;   // am 3 = 비 없이 번개만 · 걸리는 시간 (초)
     /* 달마다 날씨가 나올 몫 [맑음, 흐림, 비, 천둥번개, 눈] · 바람 [없음, 산들, 센] */
     const MONTH = [[50, 22, 5, 0, 23], [50, 23, 10, 0, 17], [50, 25, 22, 0, 3], [50, 25, 25, 0, 0], [52, 24, 24, 0, 0], [40, 28, 28, 4, 0], [24, 26, 40, 10, 0], [34, 26, 31, 9, 0], [46, 25, 27, 2, 0], [60, 22, 18, 0, 0], [50, 25, 23, 0, 2], [50, 22, 7, 0, 21]], BREEZE = [[38, 44, 18], [55, 37, 8], [34, 44, 22], [48, 37, 15]];
-    const S = { st: 0, open: 0, wo: 0, cp: 0, wp: 0, cw: 0, cv: 0, tp: 1, pre: false, lt: false, rv: 1, sd: 1, wx: 0, am: 1, wd: 0, sn: 0, ss: 0, h: null };    // cp · wp = 커튼 · 창문이 움직인 만큼 (0 ~ 1) · cw = 커튼 흔들림 · tp = 원래 책상 색 (1) · rv = 방 불이 켜진 만큼 · ss = 1 눈이 천천히 · sd = 1 왼쪽 창 · -1 오른쪽 창 · h = 시험용 시각
+    const S = { st: 0, open: 0, wo: 0, cp: 0, wp: 0, cw: 0, cv: 0, tp: 1, rv: 1, sd: 1, wx: 0, am: 1, wd: 0, sn: 0, ss: 0, h: null };    // cp · wp = 커튼 · 창문이 움직인 만큼 (0 ~ 1) · cw = 커튼 흔들림 · tp = 원래 책상 색 (1) · rv = 방 불이 켜진 만큼 · ss = 1 눈이 천천히 · sd = 1 왼쪽 창 · -1 오른쪽 창 · h = 시험용 시각
     (function pick() {                                                       // 오늘 날씨 = 앱을 켤 때 한 번
         const d = new Date(); let s = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); const r = () => { s = (s * 16807 + 12345) % 2147483647; return s / 2147483647; }, of = L => { let n = r() * 100; return Math.max(0, L.findIndex(v => (n -= v) < 0)); }; r(); r();
         S.sn = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][d.getMonth()]; S.wx = of(MONTH[d.getMonth()]); S.am = S.wx === 3 && r() < .25 ? 3 : of([35, 45, 20]); S.ss = +(r() < .5); S.wd = S.wx === 3 ? 2 : of(BREEZE[S.sn]);
@@ -240,11 +240,12 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     }
 
     /* ---------- js/roomdark.js 가 쓰는 것 ---------- */
-    const live = () => S.st > 0 || S.open > .003 || (S.tp < 1 && !S.pre), near = (v, to, k) => Math.abs(to - v) < .004 ? to : v + (to - v) * k, slot = () => Math.floor(Date.now() / 3e5), ez = p => p * p * p * (p * (6 * p - 15) + 10), go = (p, to, d) => to > p ? Math.min(to, p + d) : Math.max(to, p - d);
+    const dark = () => !!window.rdOn && rdOn();                              // 💡 방 불은 따로예요 : 커튼 · 창문은 켜고 끄지 않아요 (보기만 · 도련 01-02)
+    const live = () => S.st > 0 || S.open > .003 || (S.tp < 1 && !dark()), near = (v, to, k) => Math.abs(to - v) < .004 ? to : v + (to - v) * k, slot = () => Math.floor(Date.now() / 3e5), ez = p => p * p * p * (p * (6 * p - 15) + 10), go = (p, to, d) => to > p ? Math.min(to, p + d) : Math.max(to, p - d);
     let D = null, sl = -1;
-    const moving = () => S.cp !== +(S.st > 0) || S.wp !== +(S.st === 2) || S.cw !== 0, toneTo = () => S.st || S.pre ? 0 : 1, lit = () => +!rdOn();
+    const moving = () => S.cp !== +(S.st > 0) || S.wp !== +(S.st === 2) || S.cw !== 0, toneTo = () => S.st || dark() ? 0 : 1, lit = () => +!rdOn();
     window.RW = {
-        FS, live, trees, ec, moving, pre: v => v === undefined ? S.pre : (S.pre = !!v),
+        FS, live, trees, ec, moving,
         anim: () => moving() || S.tp !== toneTo() || S.rv !== lit(),
         gl: () => !calm() && (S.wx > 1 || (S.wd > 0 && (!S.wx || S.st === 2 || S.sn === 1)) || S.sn === 0 || S.sn === 2 || FLY.length > 0 || MELT.length > 0),                    // 그래픽으로 계속 그려야 하는 날씨
         slot: () => S.h == null ? slot() : S.h, key: () => [moving(), S.cw.toFixed(3), S.open.toFixed(3), S.wo.toFixed(3), S.sd, S.wx, S.am, S.sn].join(),
@@ -253,18 +254,19 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
             const t = now / 1000, gap = M.last ? (now - M.last) / 1000 : 0, dt = M.dt = Math.min(.1, gap), dq = Math.min(.35, gap), o = S.open; M.last = now; M.t = t; S.rv = near(S.rv, lit(), 1 - Math.exp(-dt * 3));
             S.cp = go(S.cp, +(S.st > 0), dq / CURT); S.wp = go(S.wp, +(S.st === 2), dq / SASH); S.tp = go(S.tp, toneTo(), dq / TONE); S.open = ez(S.cp); S.wo = ez(S.wp);
             const v = dq ? (S.open - o) / dq : 0; for (let i = 0; i < 4; i++) { const h = dt / 4; S.cv += ((v * .55 - S.cw) * 46 - S.cv * 4.6) * h; S.cw += S.cv * h; } if (S.cp === +(S.st > 0) && Math.abs(S.cw) < .006 && Math.abs(S.cv) < .04) S.cw = S.cv = 0;   // 천이 늦게 따라와 흔들리다 멈춰요
-            const s = this.slot(); if (s !== sl || !D) { sl = s; D = null; } if (!D || this.dirty) { this.dirty = false; const n = new Date(slot() * 3e5); D = light(S.h == null ? n.getHours() + n.getMinutes() / 60 : S.h); } const b = mix(.35 + .6 * cl(this.amb(true)[1] * 1.15), 1, this.tone()).toFixed(2); if (b !== this.rb) { this.rb = b; H.style.setProperty('--rdb', b); }
+            const s = this.slot(); if (s !== sl || !D) { sl = s; D = null; } if (!D || this.dirty) { this.dirty = false; const n = new Date(slot() * 3e5); D = light(S.h == null ? n.getHours() + n.getMinutes() / 60 : S.h); } const b = mix(.35 + .6 * cl(this.amb(true)[1] * 1.15), 1, Math.max(this.tone(), this.rm())).toFixed(2); if (b !== this.rb) { this.rb = b; H.style.setProperty('--rdb', b); }
             let ev = false; if (!calm()) { sim(t, dt); ev = events(t, D); if (r) room(t, dt, D, r); } return { D, ev };
         },
-        uni: () => ({ sd: S.sd, open: S.open, wo: S.wo, cw: S.cw, dkk: +S.pre, soft: D.soft, wa: D.A.w, wb: D.B.w, tm: M.t % 3000, rp: M.rp, sp: M.sp, sps: M.sps, drift: M.dr, wnd: calm() ? 0 : WIND[S.wd], gust: M.gu, amt: AMT[S.am], flash: M.fl, leafk: calm() || S.wx === 4 ? 0 : S.sn === 2 ? .28 + .72 * WIND[S.wd] : S.sn === 1 ? Math.max(0, WIND[S.wd] - .3) * .35 : 0, petk: calm() || S.wx === 4 || S.sn ? 0 : .38 + .62 * WIND[S.wd], mvk: drawn ? 1 : 0 }),
+        uni: () => ({ sd: S.sd, open: S.open, wo: S.wo, cw: S.cw, dkk: +dark(), soft: D.soft, wa: D.A.w, wb: D.B.w, tm: M.t % 3000, rp: M.rp, sp: M.sp, sps: M.sps, drift: M.dr, wnd: calm() ? 0 : WIND[S.wd], gust: M.gu, amt: AMT[S.am], flash: M.fl, leafk: calm() || S.wx === 4 ? 0 : S.sn === 2 ? .28 + .72 * WIND[S.wd] : S.sn === 1 ? Math.max(0, WIND[S.wd] - .3) * .35 : 0, petk: calm() || S.wx === 4 || S.sn ? 0 : .38 + .62 * WIND[S.wd], mvk: drawn ? 1 : 0 }),
         sv: () => [0, 1, 2, 3].map(i => +(i === S.sn)), wv: () => [+(S.wx === 0), +(S.wx === 1), +(S.wx === 2 || (S.wx === 3 && S.am !== 3)), +(S.wx === 4)], sun: () => D.sun.map(v => v * (1 - M.cp)),
-        tone: () => live() && !S.pre ? S.tp * .4 + ss(0, 1, S.tp) * .6 : 0,      // 원래 책상 색이 섞인 만큼
-        rm: () => S.rv * (D.rm > .5 ? 1 - (1 - D.rm) * .4 : D.rm), lk: () => (1 - S.rv) * mix(1, mix(.16, 1, D.dk), S.open),
+        tone: () => live() ? S.tp * .4 + ss(0, 1, S.tp) * .6 : 0,      // 원래 책상 색이 섞인 만큼
+        rm: () => S.rv * Math.max(.88, 1 - (1 - D.rm) * .4),                      // 불이 켜진 방 = 커튼을 걷어도 밝은 그대로 · 창문 빛만 더해져요
+        lk: () => (1 - S.rv) * mix(1, mix(.16, 1, D.dk), S.open),
         /* 📔 다이어리에 드는 은은한 바깥빛 (js/bookdark.js) */
-        amb: raw => { const b = [.0042, .0046, .0125]; if (!live() || !D) return raw ? [0, 0, 0] : b; const o = raw || !S.pre ? 1 : S.open; return b.map((v, i) => Math.round((v + (D.amb[i] + D.sun[i] * .22 * Math.max(D.A.w, D.B.w) * (raw ? 1 : S.open)) * o) * 200) / 200); },
+        amb: raw => { const b = [.0042, .0046, .0125]; if (!live() || !D) return raw ? [0, 0, 0] : b; const o = raw || !dark() ? 1 : S.open; return b.map((v, i) => Math.round((v + (D.amb[i] + D.sun[i] * .22 * Math.max(D.A.w, D.B.w) * (raw ? 1 : S.open)) * o) * 200) / 200); },
         /* 📔 다이어리모드에 드는 창문 빛 (시안 218 · js/bookdark.js) : w 창문 쪽 빛 · s 반짝임 · sd 창문 자리 · 그림자 없이 창문 쪽이 밝고 멀수록 어두워요 */
         sky() {
-            if (!live() || !D) return null; const l = v => v[0] * .3 + v[1] * .5 + v[2] * .2, day = ss(.10, .5, l(D.amb)), q = this.sun(), m = l(q), e = mix(.24, .36, ss(17, 18.2, D.h) * (1 - ss(19.3, 20, D.h))), k = mix(1, .80, day) * Math.max(D.A.w, D.B.w) * S.open, s = q.map(v => mix(v, m, e) * k), o = S.pre ? S.open : 1;
+            if (!live() || !D) return null; const l = v => v[0] * .3 + v[1] * .5 + v[2] * .2, day = ss(.10, .5, l(D.amb)), q = this.sun(), m = l(q), e = mix(.24, .36, ss(17, 18.2, D.h) * (1 - ss(19.3, 20, D.h))), k = mix(1, .80, day) * Math.max(D.A.w, D.B.w) * S.open, s = q.map(v => mix(v, m, e) * k), o = dark() ? S.open : 1;
             return { sd: S.sd, s, w: D.amb.map((v, i) => v * mix(1.06, .80, day) * o + s[i] * .72 + [.72, .80, 1.12][i] * M.fl * .95 * S.open) };
         },
         bolt: () => M.fl > .003,
@@ -272,24 +274,20 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         end() { inC = off(inC); FLY.splice(0).forEach(o => { if (o.k !== 'rain' && o.k !== 'snow' && !o.to.out && stage()) set(o); }); MELT.length = 0; M.last = 0; M.stk = []; if (!S.st) { S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; S.tp = 1; } this.rb = ''; H.style.removeProperty('--rdb'); },
         kill() { S.st = 0; S.tp = 1; S.open = S.wo = 0; this.end(); }
     };
-    /* ---------- 바꾸기 · 기억하기 (적는 값 = st · 커튼을 걷어 둔 채 방 불을 켰으면 + 2) ---------- */
-    const KEY = 'diary_room_win', LOCAL = 'malang_room_win', SIDE = 'diary_win_side', SLOCAL = 'malang_win_side', save = () => prefSet(KEY, LOCAL, S.st ? S.st + (S.lt ? 2 : 0) : 0);
+    /* ---------- 바꾸기 · 기억하기 (적는 값 = st) ---------- */
+    const KEY = 'diary_room_win', LOCAL = 'malang_room_win', SIDE = 'diary_win_side', SLOCAL = 'malang_win_side', save = () => prefSet(KEY, LOCAL, S.st);
     window.rwState = () => S.st;
     /* 바꾸기만 (적지 않아요) · load = 스르르 없이 바로 */
     window.rwSet = (v, load) => {
         v = cl(Math.round(+v || 0), 0, 2); if (v === S.st) return;
-        if (!live()) { S.pre = rdOn(); S.tp = S.pre ? 0 : 1; S.rv = lit(); S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; }
-        if (!v) { if (!rdOn()) S.pre = false; S.lt = false; } S.st = v;   // 💡 방 불이 켜져 있으면 커튼을 쳐도 켜진 채로 (도련 01-02)
-        const dark = v ? !S.lt : S.pre || rdOn(); if (dark !== rdOn()) { rdSet(dark, load); if (S.tp === 1) S.rv = lit(); }   // 커튼을 걷으면 방 불은 꺼져요
+        if (!live()) { S.tp = dark() ? 0 : 1; S.rv = lit(); S.open = S.wo = S.cp = S.wp = S.cw = S.cv = 0; }
+        S.st = v;
         if (load) { S.cp = S.open = +(v > 0); S.wp = S.wo = +(v === 2); S.tp = toneTo(); S.cw = S.cv = 0; S.rv = lit(); } rdWin(load);
     };
     window.rwGo = v => { rwSet(v); if (S.st === v) save(); };                       // 전원 버튼 창에서 = 적어요
-    /* 💡 전원 버튼 창의 방 불 (js/roomexit.js) : 커튼을 걷어 둔 동안은 여기서 따로 → 했나 · rwDark = 지금 방 불이 꺼져 있나 (커튼을 치는 중이면 치고 난 뒤) */
-    window.rwDark = () => S.st || !live() ? rdOn() : S.pre;
-    window.rwLight = dark => { if (!live()) return false; if (!S.st) { S.pre = dark; return false; } S.lt = !dark; rdSet(dark); save(); return true; };
     const sideShow = () => document.querySelectorAll('#winSide [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'right') === (S.sd < 0)));
     window.rwSide = v => { prefSet(SIDE, SLOCAL, v === 'right' ? 'right' : 'left'); S.sd = v === 'right' ? -1 : 1; FLY.length = 0; sideShow(); rdWin(); };   // ⚙ 설정 🪟 창문 자리
-    window.rwLoad = () => { S.sd = prefGet(SIDE, SLOCAL) === 'right' ? -1 : 1; sideShow(); const v = +prefGet(KEY, LOCAL) || 0; if ((v > 2 ? v - 2 : v) !== S.st) { S.lt = v > 2; rwSet(v > 2 ? v - 2 : v, true); } };   // js/drvload.js applyLoadedData
+    window.rwLoad = () => { S.sd = prefGet(SIDE, SLOCAL) === 'right' ? -1 : 1; sideShow(); rwSet(+prefGet(KEY, LOCAL) || 0, true); };   // js/drvload.js applyLoadedData
     window.rwTest = o => { const q = Object.assign({}, o); delete q.go; Object.assign(S, q); if ('wx' in o || 'wd' in o || 'sn' in o) { FLY.length = 0; M.stk = []; } if (o.go === 'bolt') M.ft = performance.now() / 1000; if (o.go === 'wipe') wipe(); RW.dirty = true; if (!S.st) rwSet(1); else rdWin(); return Object.assign({ land: LAND.length, nd: Object.assign({}, ND), melt: MELT.length, fly: FLY.length }, S); };   // 🧪 상황판 테스트 탭 · 시험 (이 화면에서만 · 적지 않아요)
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomwin'] = true;
