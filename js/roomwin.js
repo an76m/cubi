@@ -168,7 +168,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     }
     /* 지금 책상에 있는 것들의 네모 */
     const px = v => parseFloat(v) || 0;
-    function rects() { const st = stage(); RC = st ? [...st.querySelectorAll('.desk-item, .dk-vol')].filter(e => e.style.display !== 'none' && !e.classList.contains('dk-lt')).map(e => { const s = e.style, x = px(s.left), y = px(s.top), c = e.classList, vol = c.contains('dk-vol'); return { e, x, y, r: x + px(s.width), b: y + px(s.height), z: +s.zIndex || 0, flat: c.contains('flat'), wall: c.contains('wall'), vol, side: c.contains('p-side'), id: vol ? '.dk-vol[data-b="' + e.dataset.b + '"]' : '.desk-item[data-u="' + e.dataset.u + '"]' }; }) : []; rcT = performance.now(); }
+    function rects() { const st = stage(); RC = st ? [...st.querySelectorAll('.desk-item, .dk-vol')].filter(e => e.style.display !== 'none' && !e.classList.contains('dk-lt')).map(e => { const s = e.style, x = px(s.left), y = px(s.top), c = e.classList, vol = c.contains('dk-vol'); return { e, x, y, r: x + px(s.width), b: y + px(s.height), z: +s.zIndex || 0, flat: c.contains('flat'), wall: c.contains('wall'), vol, side: c.contains('p-side'), id: e.dataset.b ? 'b' + e.dataset.b : 'u' + e.dataset.u }; }) : []; rcT = performance.now(); }
     const over = (x, y, p = 10) => RC.some(q => !q.flat && !q.wall && x + p > q.x && x - p < q.r && y > q.y && y < q.b), lowY = r => Math.min(BACK + 207 * (DK.bs || DK.s || 1) / (DK.s || 1), r.y + r.h) - 14;
     /* 놓일 자리 (창문 쪽에 더 많이) → { x, y 책상 그림 좌표, t 눕는 정도, h 올라앉은 소품 } */
     function spot(k, reach, r) {
