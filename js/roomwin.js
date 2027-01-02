@@ -57,7 +57,7 @@ float ray(vec2 w,float z0,vec2 L,float j){float a=0.;for(int i=0;i<9;i++){float 
 void main(){vec3 m=texture(M,v).rgb;vec2 q=wld(v);vec3 p=pos(q,m),n=nor(v);float j=ign(gl_FragCoord.xy);o=vec4(0.);
  if(wa>.003){float w=win(p,LA);o.r=w>.004?w*occ(p,n,LA,j):0.;o.b=ray(q,p.z,LA,j);}if(wb>.003){float w=win(p,LB);o.g=w>.004?w*occ(p,n,LB,j):0.;o.a=ray(q,p.z,LB,j);}}`,
         wblur: HD + `out vec4 o;uniform sampler2D T,M;uniform vec2 px;void main(){float z=texture(M,v).r*600.,W=0.;o=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 d=vec2(x,y);float k=exp(-dot(d,d)/4.)*exp(-abs(texture(M,v+d*px).r*600.-z)/16.);o+=texture(T,v+d*px)*k;W+=k;}o/=W;}`,
-        /* 얹기 : 구워 둔 것 (T 지금 · T0 바로 앞 5분) 위에 나무 · 비 · 눈 · 잎 · 새 그림자 → a 빛 (√(E/2)) · b 반짝임 */
+        /* 얹기 : 구워 둔 것 (T 지금 · T0 바로 앞 5분) 위에 나무 · 비 · 눈 · 잎 그림자 → a 빛 (√(E/2)) · b 반짝임 */
         wlight: HD + COM + `layout(location=0) out vec4 a;layout(location=1) out vec4 b;uniform sampler2D T,T0,BN,TR,EV;uniform vec2 LA,LB;uniform vec3 amb,cs;uniform float wa,wb,fd,tm,rp,sp,drift,wnd,gust,amt,flash,leafk,petk,mvk;
 float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}vec2 h2(vec2 p){return vec2(h1(p),h1(p+17.31));}
 /* 💧 맺힌 방울 · 멈췄다 아래로만 흐르는 방울 · 창밖 빗줄기 */
@@ -95,37 +95,28 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
      const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,N,N,0,g.RGBA,g.UNSIGNED_BYTE,out);g.generateMipmap(g.TEXTURE_2D);for(const q of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);return t}
 
     /* ---------- 바람 · 번개 · 구름 ---------- */
-    const M = { rp: 50, sp: 20, dr: 0, gu: 0, fl: 0, cp: 0, ft: -9, nx: 0, t: 0, last: 0, stk: [], ev: {}, auto: {} }, hsh = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); }, nz = t => { const i = Math.floor(t), f = t - i; return mix(hsh(i), hsh(i + 1), f * f * (3 - 2 * f)); };
+    const M = { rp: 50, sp: 20, dr: 0, gu: 0, fl: 0, cp: 0, ft: -9, nx: 0, t: 0, last: 0, stk: [] }, hsh = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); }, nz = t => { const i = Math.floor(t), f = t - i; return mix(hsh(i), hsh(i + 1), f * f * (3 - 2 * f)); };
     function sim(t, dt) {
         const wn = WIND[S.wd], a = AMT[S.am]; M.gu = cl(nz(t * .42) * 1.5 - .35 + .35 * nz(t * 1.3 + 9)); M.dr += dt * wn * (70 + 260 * M.gu); M.rp += dt * (.75 + .9 * a); M.sp += dt * (.8 + .35 * a + .25 * wn); M.cp = S.wx ? 0 : .42 * ss(.5, .85, nz(t * (.10 + .22 * wn) + 40));
         if (S.wx === 3) { if (t > M.nx) { if (M.nx) M.ft = t; M.nx = t + 4.5 + hsh(Math.floor(t)) * 6; } } else M.nx = 0;
         const d = t - M.ft, pk = (a, k) => d > a ? k * Math.exp(-(d - a) * (d - a < .05 ? 0 : 5.5)) : 0; M.fl = d < 2.2 ? Math.max(pk(0, .7), pk(.22, 1), pk(.62, .5)) : 0;
         if (S.st === 2 && wn && window.dlWind) dlWind(S.sd * wn * (.25 + M.gu) * (.6 + .4 * Math.sin(t * 2.3)), dt);          // 💡 열린 창으로 바람 = 전구줄이 살랑
     }
-    /* ---------- 창가를 지나가는 그림자 (그림판 하나 · 새 · 나비 · 유리에 붙은 낙엽) ---------- */
+
+    /* ---------- 유리에 붙은 낙엽 그림자 (그림판 하나 · 살아 있는 것은 없어요) ---------- */
     const ec = document.createElement('canvas'), x = ec.getContext('2d'); ec.width = 300; ec.height = 320; let drawn = false;
     function leafPath(x,l){x.beginPath();x.moveTo(-l,0);x.quadraticCurveTo(-l*.2,-l*.72,l,0);x.quadraticCurveTo(-l*.2,l*.72,-l,0);x.fill();x.lineWidth=l*.13;x.beginPath();x.moveTo(-l*.8,0);x.lineTo(-l*1.5,l*.16);x.stroke()}
     function maple(x,l){for(let i=-2;i<=2;i++){x.save();x.rotate(i*.68);const s=l*(1.25-Math.abs(i)*.2);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(s*.45,-s*.36,s,0);x.quadraticCurveTo(s*.45,s*.36,0,0);x.fill();x.restore()}x.lineWidth=l*.12;x.beginPath();x.moveTo(0,0);x.lineTo(-l*.9,l*.1);x.stroke()}
     function events(t, D) {                                                  // → 그릴 것이 있나
-        const day = D.h > 6 && D.h < 18.9, A = M.auto, wn = WIND[S.wd], L = D.A.w > D.B.w ? D.A : D.B, put = (X, Y) => { x.translate(X, Y); x.transform(L.k, -L.e, 0, 1, 0, 0); }, top = (X, lim, y) => Math.min(y, lim - (X + 850) / L.k * L.e - 95);
-        const may = (k, ok, a, b) => { if (!ok) { A[k] = 0; return; } if (!A[k]) A[k] = t + a * (.4 + Math.random()); if (t > A[k]) { M.ev[k] = { t, s: Math.random() }; A[k] = t + a + Math.random() * b; } };
-        may('bird', day && S.wx < 2, 40, 60); may('fly', day && S.wx === 0 && S.sn === 0 && S.wd < 2, 25, 35);
+        const wn = WIND[S.wd], L = D.A.w > D.B.w ? D.A : D.B, put = (X, Y) => { x.translate(X, Y); x.transform(L.k, -L.e, 0, 1, 0, 0); };
         const want = S.sn === 2 && wn && S.wx !== 4 ? (wn > .7 ? 6 : 2) : 0; if (M.stk.length < want && Math.random() < M.dt * (wn > .7 ? 1.3 : .3)) M.stk.push({ x: -225 + Math.random() * 450, y: -250 + Math.random() * 470, a: Math.random() * 6.3, l: 22 + Math.random() * 11, m: Math.random() < .5, t, k: 3 + Math.random() * 2 });   // 🍂 3 ~ 5초 붙어 있어요
-        const any = M.stk.length || M.ev.bird || M.ev.fly; if (!any && !drawn) return false; drawn = !!any;
+        const any = M.stk.length; if (!any && !drawn) return false; drawn = !!any;
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 300, 320); x.setTransform(.5, 0, 0, .5, 150, 160); x.fillStyle = x.strokeStyle = '#000'; x.lineCap = x.lineJoin = 'round';
         M.stk = M.stk.filter(o => {
             const d = t - o.t; let X = o.x, Y = o.y, a = o.a, s = 1; if (S.wo > .5 && X > 0 && d < .5) return false;             // 열린 쪽에는 유리가 없어요
             if (d < .45) { const e = 1 - d / .45; X -= e * e * 330; Y -= e * e * 90; a += e * 5; } else if (d > o.k) { const e = d - o.k; if (e > 1.1) return false; X += e * e * 520 + e * 60; Y += Math.sin(e * 6) * 26 - e * 40; a += e * 9; } else { const q = wn * (.35 + M.gu); a += Math.sin(t * 23 + o.a * 9) * .09 * q + Math.sin(t * 3 + o.a) * .06; Y += (d - .45) * 3.2; s = 1 + Math.sin(t * 19 + o.a) * .05 * q; }
             x.save(); put(X, Y); x.scale(s, 1); x.rotate(a); if (o.m) maple(x, o.l * 1.1); else leafPath(x, o.l); x.restore(); return true;
         });
-        const B = M.ev.bird, F = M.ev.fly;
-        if (B) { const d = (t - B.t) / 2.9; if (d > 1) M.ev.bird = 0; else for (let i = 0; i < 4; i++) { const q = d * 1.5 - i * .11, X = -330 + q * 640, Y = top(X, 500, 40) - 90 * (q - .5) - 60 + B.s * 70 + (i % 2 ? -44 : 36) * (.5 + i * .25) + Math.sin(q * 9 + i) * 8, f = Math.sin(t * 15 + i * 1.7), s = 38 - i * 4; x.save(); put(X, Y); x.rotate(-.2); x.beginPath(); x.moveTo(-s * 1.3, -f * s * .8); x.quadraticCurveTo(-s * .5, -s * .34 - f * s * .45, 0, 0); x.quadraticCurveTo(s * .5, -s * .34 - f * s * .45, s * 1.3, -f * s * .8); x.quadraticCurveTo(s * .5, s * .02 - f * s * .2, 0, s * .34); x.quadraticCurveTo(-s * .5, s * .02 - f * s * .2, -s * 1.3, -f * s * .8); x.fill(); x.beginPath(); x.ellipse(0, s * .1, s * .22, s * .5, 1.2, 0, 7); x.fill(); x.restore(); } }
-        if (F) {                                                             // 🦋 작게 · 크고 둥근 곡선을 그리며 지나가요
-            const d = (t - F.t) / 13; if (d > 1) M.ev.fly = 0; else for (let i = 0; i < 2; i++) {
-                const way = q => { const X = -330 + q * 660 + Math.sin(q * 7.5 + i * .9 + F.s * 6) * 105; return [X, top(X, 560, 60) - 70 + i * 44 + Math.sin(q * 6.1 + 1.1 + i * .7 + F.s * 3) * 118]; }, q = d * 1.12 - i * .07, [X, Y] = way(q), [X2, Y2] = way(q + .01), w = Math.abs(Math.cos(t * (8.5 + i) + i)) * .7 + .3, s = 22 - i * 5;
-                x.save(); put(X, Y + Math.sin(t * 7 + i) * 4); x.rotate(Math.atan2(Y2 - Y, X2 - X) * .55 + .5); for (const m of [-1, 1]) { x.save(); x.scale(m * w, 1); x.beginPath(); x.moveTo(0, -s * .1); x.bezierCurveTo(s * .3, -s * 1.25, s * 1.45, -s * 1.2, s * 1.15, -s * .35); x.bezierCurveTo(s * 1.05, 0, s * .5, .05 * s, 0, s * .08); x.bezierCurveTo(s * .55, s * .1, s * 1.05, s * .45, s * .72, s * .92); x.bezierCurveTo(s * .45, s * 1.15, s * .12, s * .7, 0, s * .1); x.fill(); x.restore(); } x.beginPath(); x.ellipse(0, 0, s * .1, s * .5, 0, 0, 7); x.fill(); x.restore();
-            }
-        }
         return true;
     }
 
@@ -168,9 +159,9 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     window.RW = {
         FS, live, trees, ec,
         anim: () => S.open !== +(S.st > 0) || S.wo !== +(S.st === 2) || S.rv !== +!rdOn(),
-        gl: () => !calm() && (S.wx > 1 || S.wd > 0 || S.sn === 0 || S.sn === 2 || !!M.ev.bird || !!M.ev.fly),                    // 그래픽으로 계속 그려야 하는 날씨
+        gl: () => !calm() && (S.wx > 1 || S.wd > 0 || S.sn === 0 || S.sn === 2),                    // 그래픽으로 계속 그려야 하는 날씨
         slot: () => S.h == null ? slot() : S.h, key: () => [S.open.toFixed(2), S.wo.toFixed(2), S.sd, S.wx, S.am, S.sn].join(),
-        /* 한 장면 : 값 섞기 · 바람 · 방 안 (r = 보이는 자리) → { D, ev : 지나가는 그림자가 바뀌었나 } */
+        /* 한 장면 : 값 섞기 · 바람 · 방 안 (r = 보이는 자리) → { D, ev : 낙엽 그림자가 바뀌었나 } */
         step(now, r) {
             const t = now / 1000, dt = M.dt = Math.min(.1, M.last ? (now - M.last) / 1000 : 0); M.last = now; M.t = t; const k = 1 - Math.exp(-dt * 3.4); S.open = near(S.open, +(S.st > 0), k); S.wo = near(S.wo, +(S.st === 2), k); S.rv = near(S.rv, +!rdOn(), 1 - Math.exp(-dt * 6));
             const s = this.slot(); if (s !== sl || !D) { sl = s; D = null; } if (!D || this.dirty) { this.dirty = false; const n = new Date(slot() * 3e5); D = light(S.h == null ? n.getHours() + n.getMinutes() / 60 : S.h); H.style.setProperty('--rdb', (.35 + .6 * cl(this.amb(true)[1] * 1.15)).toFixed(3)); }
@@ -181,7 +172,7 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
         rm: () => S.rv * mix(1, D.rm > .5 ? 1 - (1 - D.rm) * .4 : D.rm, S.open), lk: () => (1 - S.rv) * mix(1, mix(.16, 1, D.dk), S.open),
         /* 📔 다이어리에 드는 은은한 바깥빛 (js/bookdark.js) */
         amb: raw => { const b = [.0042, .0046, .0125]; if (!live() || !D) return raw ? [0, 0, 0] : b; const o = raw ? 1 : S.open; return b.map((v, i) => Math.round((v + (D.amb[i] + D.sun[i] * .22 * Math.max(D.A.w, D.B.w)) * o) * 200) / 200); },
-        end() { inC = off(inC); moC = off(moC); P = []; M.last = 0; M.stk = []; M.ev = {}; if (!S.st) S.open = S.wo = 0; H.style.removeProperty('--rdb'); },
+        end() { inC = off(inC); moC = off(moC); P = []; M.last = 0; M.stk = []; if (!S.st) S.open = S.wo = 0; H.style.removeProperty('--rdb'); },
         kill() { S.st = 0; S.open = S.wo = 0; this.end(); }
     };
     /* ---------- 바꾸기 · 기억하기 ---------- */
@@ -192,6 +183,6 @@ void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=
     const sideShow = () => document.querySelectorAll('#winSide [data-v]').forEach(b => b.classList.toggle('on', (b.dataset.v === 'right') === (S.sd < 0)));
     window.rwSide = v => { prefSet(SIDE, SLOCAL, v === 'right' ? 'right' : 'left'); S.sd = v === 'right' ? -1 : 1; P = []; sideShow(); rdWin(); };   // ⚙ 설정 🪟 창문 자리
     window.rwLoad = () => { S.sd = prefGet(SIDE, SLOCAL) === 'right' ? -1 : 1; sideShow(); rwSet(prefGet(KEY, LOCAL), true); };   // js/drvload.js applyLoadedData
-    window.rwTest = o => { Object.assign(S, o); if ('wx' in o || 'wd' in o || 'sn' in o) { P = []; M.stk = []; M.ev = {}; } if (o.go) { M.ev[o.go] = { t: performance.now() / 1000, s: Math.random() }; if (o.go === 'bolt') M.ft = performance.now() / 1000; } RW.dirty = true; if (!S.st) rwSet(1); else rdWin(); return Object.assign({}, S); };   // 🧪 상황판 테스트 탭 (이 화면에서만 · 적지 않아요)
+    window.rwTest = o => { Object.assign(S, o); if ('wx' in o || 'wd' in o || 'sn' in o) { P = []; M.stk = []; } if (o.go === 'bolt') M.ft = performance.now() / 1000; RW.dirty = true; if (!S.st) rwSet(1); else rdWin(); return Object.assign({}, S); };   // 🧪 상황판 테스트 탭 (이 화면에서만 · 적지 않아요)
 })();
 (window.MALLANG_LOADED = window.MALLANG_LOADED || {})['roomwin'] = true;
