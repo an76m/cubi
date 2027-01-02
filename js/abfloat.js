@@ -79,7 +79,7 @@
          권마다 따로 : 그 종류의 종이 · 스티커첩을 그 권이 들고 있어요 (AB.ups · 서랍 창 B 와 상관없어요 · 서랍을 열고 닫아도 그대로 떠 있어요 · #abUpHost)
          떠오르기 · 내려앉기 = js/deskfly.js dkBookFly (그 권 그림에서 · 그 권 그림으로) · 떠 있는 동안 책상 위 그 권은 숨어요 (.dk-vol.up)
          덮인 채 = 막대 없음 · 책상 빈 곳 톡 = 덮인 책은 다 내려앉아요 (js/drive.js · 펼친 책은 그대로) · 펼치면 = 막대 + ✕ (덮이며 내려앉기) · 바탕은 안 깔아요
-         한 번 내려놓은 뒤로는 = 떠오르며 펼쳐져요 · 누른 책이 맨 앞으로 · 종이 · 스티커 톡 = 꺼내 쓰기 (다이어리가 펼쳐져 있어야 해요) */
+         누른 책이 맨 앞으로 · 종이 · 스티커 톡 = 꺼내 쓰기 (다이어리가 펼쳐져 있어야 해요) */
     bkAB.ups = new Map();                                                       // id → { t, k, x, byId, book }
     /* 🪑 책상에 띄운 책에서 꺼내 쓰기 (도련 11-22)
          📒 바인더 = 포켓의 종이를 톡 하거나 끌어내면 = 그 종이가 크게 펼쳐져요 (떼는 화면 · 끌어낸 곳에서) → 페이지에 붙여요
@@ -139,13 +139,12 @@
         u.book = bookOpen(abUpHost(), Object.assign(abFltSpec(t, d.x, u), { pg: 0, open: false, nudge: (bkAB.ups.size - 1) * 40 }));   // 두 번째 권부터 = 조금씩 비켜 떠요
         const R = u.book.root(), vo = abUpVol(id); R.style.zIndex = ++bkAB.upZ;
         H.classList.add('ab-up'); if (vo) vo.classList.add('up');
-        const a = vo && window.dkBookFly ? dkBookFly(R, vo, R.querySelector('.bk-book'), '', false) : null;
-        if (a && bkAB.coverOnce) a.onfinish = () => { if (u.book && !u.book.open) u.book.turn(1); };   // 📖 한 번 내려놓은 뒤로는 = 떠오르며 펼쳐져요 (다이어리 DK.coverOnce 처럼)
+        if (vo && window.dkBookFly) dkBookFly(R, vo, R.querySelector('.bk-book'), '', false);   // 📕 덮인 채 떠 있어요 · 저절로 안 펼쳐요 (도련 01-02)
     }
     function abUpLand(id, after) {                                            // 📕 덮고 그 권 자리로 내려앉아요 (id 없으면 = 덮인 책 모두)
         if (!id) { const L = [...bkAB.ups.keys()].filter(i => !bkAB.ups.get(i).book.open); let n = L.length; if (!n) { if (after) after(); return; } L.forEach(i => abUpLand(i, () => { if (!--n && after) after(); })); return; }
         const u = bkAB.ups.get(id); if (!u || u.landing) { if (!u && after) after(); return; }
-        u.landing = true; bkAB.coverOnce = true;
+        u.landing = true;
         u.book.shut(() => {
             const R = u.book.root(), vo = abUpVol(id);
             const fin = () => { if (!bkAB.ups.has(id)) return; bkAB.ups.delete(id); if (vo) vo.classList.remove('up'); u.book.destroy(); if (!bkAB.ups.size) document.documentElement.classList.remove('ab-up'); if (after) after(); };

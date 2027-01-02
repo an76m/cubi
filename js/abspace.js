@@ -98,18 +98,21 @@
     }
     /* 📚 정리 공간의 책 = 책 엔진 (js/book.js · 책상에 띄운 책과 같은 모습 · 도련 11-22) : 자리 안(inline) · 펼친 채 (첫 쪽에서 덮지 않아요 stay) · ✕ 없음
          쪽 = 바인더 포켓 (.ab-pk · 끌어 꽂기 · 톡 빼기) · 이형지 (.ab-rel.srt[data-pg] · 떼어 붙이기 · 끌어 옮기기) → 두 쪽이 보이면 놓은 쪽에 붙어요 */
-    function abSpaceBook(shut) {                                              // shut = 덮인 표지로 (📒 책상에서 떠오를 때 · js/absort.js)
+    function abSpaceBook() {                                                  // 📕 책상에서 떠오른 책 (bkAB.shutId · js/absort.js) = 덮인 표지로 두고 · 밀어서 열 때까지 그대로 (다시 그려도 · 도련 01-02)
         const host = bkBq('abBkHost'), D = bkB.desk; if (bkAB.sbook) { bkAB.sbook.destroy(); bkAB.sbook = null; }
         if (!host || !D) return;
-        const t = D.mode, x = t === 'bd' ? abBdOf(D.bd) : abRlOf(D.rl); if (!x) return;
-        bkAB.sbook = bookOpen(host, Object.assign(abFltSpec(t, x, null), {
-            inline: true, open: !shut, stay: true, onClose: null, ph: () => bkAB.sph || 400, pg: t === 'bd' ? bkB.pg || 0 : D.rpg || 0, hold: t === 'bd' ? '.ab-pk.full' : '',   // 📒 꽂은 종이를 잡아 끌면 쪽은 안 넘어가요
+        const t = D.mode, x = t === 'bd' ? abBdOf(D.bd) : abRlOf(D.rl); if (!x) return; let made = false; const cov = () => abFltSpec(t, x, null).cover();
+        const base = abFltSpec(t, x, null), shut = bkAB.shutId === x.id; host.style.width = ''; host.classList.remove('lock');
+        const make = open => bookOpen(host, Object.assign(base, {
+            inline: true, open, stay: true, cover: shut ? () => cov().replace(/<\/div>\s*$/, '<span class="bk-hint">◀ 밀어서 열기</span></div>') : cov, onClose: null, ph: () => bkAB.sph || 400, pg: t === 'bd' ? bkB.pg || 0 : D.rpg || 0, hold: t === 'bd' ? '.ab-pk.full' : '',   // 📒 꽂은 종이를 잡아 끌면 쪽은 안 넘어가요
             page: p => t === 'bd' ? `<div class="abx-pg">${abPocketsAt(x, p)}<b class="abx-no">${p + 1}</b></div>`
                 : `<div class="ab-rel abx-wax abf-rl srt" data-pg="${p}">${abRelItems(x, p)}<span class="ab-relhint">${D.sheet ? '떼어 낸 스티커를 여기에 놓아요' : ''}</span><b class="abx-no">${p + 1}</b></div>`,
-            onPage: pg => { if (t === 'bd') bkB.pg = pg; else D.rpg = pg; abRelHi(); },
+            onPage: (pg, open) => { if (t === 'bd') bkB.pg = pg; else D.rpg = pg; if (made && shut) bkAB.shutId = open ? '' : x.id; abRelHi(); },
             setSide: v => { try { localStorage.setItem(ABS_SIDE, v); } catch (e) {} setTimeout(() => bkView(), 0); },   // 두 쪽 ↔ 한 쪽 = 크기부터 다시
             wire: null
         }));
+        if (shut) { const b = make(true); host.style.width = host.offsetWidth + 'px'; b.destroy(); host.classList.add('lock'); }   // 자리 = 펼친 두 쪽 폭 그대로
+        bkAB.sbook = make(!shut); made = true;
     }
     const abRelBoxes = () => [...document.querySelectorAll('#absRoom .ab-rel.srt[data-pg]')];   // 🤍 보이는 이형지 쪽 (펼친 두 쪽이면 둘)
     function abRelAt(cx, cy) { return abRelBoxes().find(b => { const r = b.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; }) || null; }

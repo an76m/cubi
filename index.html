@@ -7,10 +7,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102200803">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102201202">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102200803', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102201202', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -1003,10 +1003,10 @@
     <script src="js/bkopen.js?v=22aba9e93f"></script>   <!-- 👆 바구니에서 종이 꺼내기 -->
     <script src="js/abbook.js?v=8bf7601755"></script>   <!-- 📒 스티커첩 책 -->
     <script src="js/absave.js?v=ff786f5117"></script>   <!-- 💾 스티커 정리 화면 바꾸기 · 모았다가 저장 · 되돌리기 -->
-    <script src="js/abfloat.js?v=5fdcb3cfee"></script>   <!-- 📖 스티커첩 펼치기 -->
+    <script src="js/abfloat.js?v=889ff914b6"></script>   <!-- 📖 스티커첩 펼치기 -->
     <script src="js/abdesk.js?v=5524521aa4"></script>   <!-- 📒 정리 책상 -->
-    <script src="js/abspace.js?v=90b9b262f3"></script>   <!-- 🪑 정리 공간 -->
-    <script src="js/absort.js?v=51c03ad449"></script>   <!-- 🪂 책상의 바인더 · 이형지북 톡 = 떠오르며 스티커정리모드로 -->
+    <script src="js/abspace.js?v=c5a26759a2"></script>   <!-- 🪑 정리 공간 -->
+    <script src="js/absort.js?v=b4881f9363"></script>   <!-- 🪂 책상의 바인더 · 이형지북 톡 = 떠오르며 스티커정리모드로 -->
     <script src="js/abtouch.js?v=70d6b3749a"></script>   <!-- ✋ 스티커 정리 손짓 -->
     <script src="js/shop.js?v=86806ccbcd"></script>   <!-- 🏪 기본상품점 진열 -->
     <script src="js/shopget.js?v=604b22e35f"></script>   <!-- 🛍 기본상품점 받기 -->
