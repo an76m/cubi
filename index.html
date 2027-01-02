@@ -6,10 +6,10 @@
     <title>🎀 말랑달콤 다이어리 🎀</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffb6c1">
-    <meta name="app-version" content="20270102110358">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
+    <meta name="app-version" content="20270102121459">   <!-- 🔢 이 첫 화면의 버전 = version.txt (sw.js · 도련 11-08) · 파일 ?v= = 그 파일 내용의 지문 (1442 · 바뀐 파일만 새로 받아요) · 손으로 고치지 말고 도구/깃허브올리기/stamp.js 로 (한국 시각 12자리 + 지문) -->
     <script>/* 🔢 열 때 한 번만 (도련 11-08) : 서비스 워커가 아직 없는 첫 방문 등에서 옛 첫 화면이 열렸으면 → 로그인 전에만 조용히 한 번 다시 열어 새 버전 · 쓰는 동안엔 확인하지 않아요 */
     (function () {
-        var V = '20270102110358', t0 = Date.now(), K = 'malang_ver_jump';
+        var V = '20270102121459', t0 = Date.now(), K = 'malang_ver_jump';
         if (location.protocol === 'file:' || !window.fetch || (navigator.serviceWorker && navigator.serviceWorker.controller)) return;   // 서비스 워커가 이미 열 때 확인했어요
         fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) {
             s = (s || '').trim();
@@ -31,7 +31,7 @@
     
 
     <script src="js/features.js?v=8748b98c22"></script>   <!-- 🔓 기능 공개 스위치 (다른 것보다 먼저) -->
-    <script src="js/dash.js?v=8e84517a83"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
+    <script src="js/dash.js?v=723749bf49"></script>   <!-- 📊 백엔드 상황판 (💻 F2 · 드라이브 요청 · 점수 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 도련 QA) -->
     <script src="js/util.js?v=fbf2f4eba2"></script>
     <script src="js/fxlive.js?v=a67c94e105"></script>   <!-- 🪞 움직이는 필터 스티커 (그림 1장 + 속성 · 그림을 불러오는 길목이라 util 바로 다음) -->
     <script src="js/imgsmall.js?v=90bcc1a8c4"></script>   <!-- 🗜 그림 굽기 엔진 하나 (상품공방 · AI 와 같은 규칙 · elements.js cvSmall · 그림판) -->
@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="css/arcroom.css?v=4385212313">   <!-- 🕹️ 뿅뿅오락실 장소 (💻 📲 · js/arcroom.js) -->
     <link rel="stylesheet" href="css/gachascene.css?v=1bd418bbd5">   <!-- 🏪 문방구 앞 캡슐기계 (💻 📲 · js/gacha.js gcSceneBuild) -->
     <link rel="stylesheet" href="css/stktray.css?v=7f38e6cf96">   <!-- 🍽 오늘 쓸 스티커 (js/stktray.js) -->
-    <link rel="stylesheet" href="css/roomexit.css?v=e64ff214a2">   <!-- 🌙 잠들기 (js/roomexit.js) -->
+    <link rel="stylesheet" href="css/roomexit.css?v=661e838032">   <!-- 🌙 잠들기 (js/roomexit.js) -->
     <link rel="stylesheet" href="css/dycase.css?v=c18791c2e1">   <!-- 🧥 다이어리커버 (js/dycase.js) -->
     <link rel="stylesheet" href="css/note.css?v=934f3fe9af">   <!-- 💬 기본 창 하나 (js/note.js) -->
     <link rel="stylesheet" href="css/stickershare.css?v=9e3fedd078">   <!-- 🌈 스티커 공유 (js/stickershare.js) -->
@@ -810,18 +810,18 @@
     <script src="js/deskgift.js?v=a9d85f7a06"></script>   <!-- 🎁 처음 선물 -->
     <script src="js/deskfn.js?v=80480f2b3e"></script>   <!-- 🔗 소품에 기능 연결 -->
     <script src="js/deskhit.js?v=9dfb0a21d7"></script>   <!-- 👆 소품 그림에서 보이는 곳만 눌리게 -->
-    <script src="js/desk.js?v=448592a2d7"></script>   <!-- 🪑 책상 그리기 -->
+    <script src="js/desk.js?v=6cd157e366"></script>   <!-- 🪑 책상 그리기 -->
     <script src="js/deskmenu.js?v=255f83f7f8"></script>   <!-- 🔽 책상 오른쪽 위 메뉴 -->
     <script src="js/deskget.js?v=7e7e8f166f"></script>   <!-- 🎒 소품 받기 · 책상에 놓기 · 보관함에 넣기 · 버리기 -->
     <script src="js/deskbox.js?v=2917e4413c"></script>   <!-- 📦 소품함 창 -->
     <script src="js/deskedit.js?v=1c9e225d11"></script>   <!-- 🛠 책상 꾸미기 -->
-    <script src="js/desktry.js?v=6d8be8d369"></script>   <!-- 🏪 적용해보기 -->
+    <script src="js/desktry.js?v=61dc260e66"></script>   <!-- 🏪 적용해보기 -->
     <script src="js/deskfly.js?v=a95ba181b6"></script>   <!-- 🪂 다이어리 · 스티커첩이 책상에서 떠오르고 내려앉기 -->
     <script src="js/desktouch.js?v=236295fb06"></script>   <!-- 👆 책상 소품 손짓 -->
     <script src="js/deskfall.js?v=cb4f1cf08a"></script>   <!-- 🍎 공중에서 놓으면 떨어지기 -->
-    <script src="js/roomwin.js?v=68170ebf64"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
-    <script src="js/roomdark.js?v=da1ea0960b"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
-    <script src="js/bookdark.js?v=2f5602a5f4"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
+    <script src="js/roomwin.js?v=ea097367d9"></script>   <!-- 🪟 커튼 · 창문 (하루 빛 · 날씨 · 계절 · 바람) -->
+    <script src="js/roomdark.js?v=043915c1fd"></script>   <!-- 🌙 방 불 끄기 · 빛 반사 -->
+    <script src="js/bookdark.js?v=cf14a58261"></script>   <!-- 🌙 불 끈 방의 다이어리모드 -->
     <script src="js/deskdrawer.js?v=031dfa2879"></script>   <!-- 🗄️ 서랍 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/desklabel.js?v=af4cabcf1d"></script>   <!-- 🏷 이름표 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
     <script src="js/deskbag.js?v=d66191fc74"></script>   <!-- 🛍️ 봉투 (js/desk.js 에서 나눴어요 · 도련 12-05) -->
@@ -831,7 +831,7 @@
     <script src="js/clawroom.js?v=943cd4edaa"></script>   <!-- 🕹 인형뽑기 장소 (뽑은 인형 = 봉투 · 기계 = js/clawgame.html) -->
     <script src="js/stopgame.js?v=eea87d420d"></script>   <!-- ⏱️ 10초 맞추기 장소 (도련 12-09) -->
     <script src="js/resident.js?v=41de2f1b72"></script>   <!-- 🪪 주민센터 · 주민증 닉네임 (도련 12-09) -->
-    <script src="js/roomexit.js?v=5e25023c1c"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
+    <script src="js/roomexit.js?v=3dca6a0877"></script>   <!-- 🚪 내 방 나가기 = 저장 게이지 → 카메라 아웃 → 앱 끄기 (도련 11-23) -->
     <script src="js/deskcustom.js?v=e0112e4dd9"></script>   <!-- 🎨 소품 꾸미기 창 (불빛 · 숫자 · 알람 · 사진 · 누르는 곳) -->
     <script src="js/coll.js?v=c1d250d5b4"></script>
     <script src="js/mine.js?v=1523da0a54"></script>   <!-- 📦 내 실물 : 받은 소품 · 문구 = 내 드라이브에 진짜로 (받은 그때 모습 · 종류마다 묶음 _실물.json · 기기 보관) -->
@@ -854,7 +854,7 @@
     <script src="js/pagesave.js?v=418cf72beb"></script>   <!-- 💾 펼침면 저장 · 불러오기 -->
     <script src="js/tapmenu.js?v=139703c356"></script>
     <script src="js/settings.js?v=969fc839f6"></script>
-    <script src="js/news.js?v=7709591c4c"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
+    <script src="js/news.js?v=8d569e99a2"></script>   <!-- 🛠 작업일지 · ❓ 도움말 (⚙ 설정 메뉴 · 도련 12-07) -->
     <script src="js/patterns.js?v=78377a2583"></script>
     <script src="js/pattern-recipe.js?v=4325e465ab"></script>
     <script src="js/winmove.js?v=78ffce85b7"></script>   <!-- ✋ 창 옮기기 -->

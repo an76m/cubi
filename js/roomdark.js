@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/roomdark.js
    🌙 방 불 끄기 + 빛 반사 (도련 01-01 시안 185 ~ 189) : 켠 스탠드 · 캔들 · 전구줄만 방을 비춰요
-   쓰는 부품 : desk · deskitem · app · bookdark · deskdef · desklights · roomwin
+   쓰는 부품 : desk · deskitem · roomwin · app · bookdark · deskdef · desklights
    - 책상 그림은 그대로 두고 그 위에 두 겹 = 어둠(곱하기) + 반짝임(스크린) → 시계 · 불꽃 · 서랍도 그대로 움직여요
    - 소품마다 겉모양(그림의 테두리 · 밝고 어두움으로 짐작한 둥근 정도) · 깊이 · 재질(종류 표 RD_MAT) 을 두고 그래픽 장치가 빛을 계산해요
    - 💡 전구줄 (도련 01-01) = 전구 자리마다 '그 전구 하나가 켜졌을 때의 빛' 을 색 없이 한 번만 계산해 둬요 (G.rp · 그림 한 장에 네 자리) → 깜빡임 · 색이 바뀌어도 다시 계산하지 않고 켜진 만큼 · 지금 색으로 더하기만 · 흔들린 전구 자리만 다시
@@ -87,13 +87,13 @@ void main(){vec3 l=vec3(0.),s=vec3(0.);vec4 k;${[...Array(CN).keys()].map(i => `
  a=vec4(pow(min(l,1.),vec3(1./2.2)),1.);b=vec4(sqrt(min(s,1.)),1.);}`,
         blur: HD + 'out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=vec4(0.);float w=0.;for(int i=-12;i<=12;i++){float f=float(i),k=exp(-f*f/60.);c+=texture(t,v+d*f)*k;w+=k;}o=c/w;}',
         /* 화면에 : 움직이는 소품은 계산한 자리(cq)의 빛을 지금 자리에 */
-        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,N,t1,R0,R1,R2,R3,Q0,Q1,Q2,Q3,WE,WX;uniform vec3 wq;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}],RC[16];uniform int gn,bn,rn;uniform float md,mv,rk,br;uniform vec3 U[40],UC[40];uniform vec4 FP[8],FQ[8];uniform int fn;
+        show: HD + `out vec4 o;uniform sampler2D L,S,FL,FS,N,t1,R0,R1,R2,R3,Q0,Q1,Q2,Q3,WE,WX;uniform vec3 wq;uniform float wk;uniform vec4 rg,cq,nq,G[${NL}];uniform vec3 GC[${NL}],RC[16];uniform int gn,bn,rn;uniform float md,mv,rk,br;uniform vec3 U[40],UC[40];uniform vec4 FP[8],FQ[8];uniform int fn;
 vec3 dc(vec3 c){return pow(c,vec3(2.2));}vec3 mx(vec4 k,int i){k*=k*2.;return k.r*RC[i]+k.g*RC[i+1]+k.b*RC[i+2]+k.a*RC[i+3];}
 void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.zw;s=nq.xy+w*nq.zw;al=texture(t1,w).a;if(al<.02||texture(N,s).a>rk)discard;}
  vec3 l=dc(texture(L,u).rgb)+dc(texture(FL,u).rgb),c;if(rn>0)l+=mx(texture(R0,u),0);if(rn>4)l+=mx(texture(R1,u),4);if(rn>8)l+=mx(texture(R2,u),8);if(rn>12)l+=mx(texture(R3,u),12);float h=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
- vec3 wx=vec3(0.);if(wq.x>.5){vec3 e=texture(WE,u).rgb;wx=texture(WX,u).rgb;wx*=wx*(1.-wq.y*.6);wx+=e*e*wq.y*.34;l=mix(l*wq.z+e*e*2.,vec3(1.,.985,.965),wq.y);}   /* 🪟 wq = [창문 빛, 켠 방 불의 몫, 소품 불빛의 몫] */
+ vec3 wx=vec3(0.);if(wq.x>.5){vec3 e=texture(WE,u).rgb;wx=texture(WX,u).rgb;wx*=wx*(1.-wq.y*.6);wx+=e*e*wq.y*.34;l=mix(l*wq.z+e*e*2.,mix(vec3(1.,.985,.965),vec3(1.),wk),wq.y);}   /* 🪟 wq = [창문 빛, 켠 방 불의 몫, 소품 불빛의 몫] */
  vec2 pp=rg.xy+s*rg.zw;if(md<.5){c=pow(min(l,1.),vec3(1./2.2));if(mv>.5?rk<=br:texture(N,s).a<=br){for(int i=0;i<bn;i++){vec2 d=pp-U[i].xy;c=max(c,mix(c,UC[i],min(1.,1.3*U[i].z*exp(-dot(d,d)/150.))));}}float ra=mv>.5?rk:texture(N,s).a;for(int i=0;i<fn;i++){if(ra>FQ[i].y+.002)continue;float up=(FP[i].y-pp.y)/FP[i].w,x=(pp.x-FP[i].x-FQ[i].x*up*FP[i].w)/FP[i].z/.84;up=(up-.05)/.86;if(abs(x)<1.&&up>0.&&up<1.)c=mix(c,vec3(1.),textureLod(S,vec2((clamp(x*.5+.5,.01,.99)+float(i))/8.,1.-up),0.).a);}}else{vec3 x=texture(S,u).rgb,y=texture(FS,u).rgb;x=x*x+y*y;if(rn>0)x+=mx(texture(Q0,u),0);if(rn>4)x+=mx(texture(Q1,u),4);if(rn>8)x+=mx(texture(Q2,u),8);if(rn>12)x+=mx(texture(Q3,u),12);if(wq.x>.5){x=x*wq.z+wx+max(l-1.,0.)*.42;l=min(l,1.);}c=pow(l*.5+x,vec3(1./2.2))-pow(l*.5,vec3(1./2.2));vec2 p=pp;for(int i=0;i<gn;i++){float r=length(p-G[i].xy)/G[i].z;if(r<1.){float e=1.-r;e=e*e*e*(.35+.65*e*e)*G[i].w;c+=(1.-c)*GC[i]*e;}}}
- o=vec4(c+h,al);}`
+ c=md<.5?mix(c,vec3(1.),wk):c*(1.-wk);o=vec4(c+h,al);}`   /* 🪟 wk = 원래 책상 색이 섞인 만큼 (커튼을 치면 천천히 1) */
     };
     function init() {
         const X = glOpen(Object.assign({}, FS, RW.FS), { name: '방 불', vs: VS, lost: x => { if (G === x) { drop(); need = true; } } }); if (!X) return null;   // 그래픽 장치가 끊기면 다음 확인 때 새로
@@ -304,7 +304,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const g = G.g, F = G.fb, k = RW.key(), s = RW.slot(), same = G.wk === k; if (same && G.ws === s) return false;
         const a = Math.round(G.w * .75), b = Math.round(G.h * .75), W = G.W || (G.W = { t: fbo(a, b, 1), o: fbo(a, b, 1), n: fbo(a, b, 1), m: fbo(a, b, 1), s: fbo(240, 135, 1), l: fbo(G.w, G.h, 2), lb: fbo(G.w, G.h, 2) }), occ = act.length ? F.O : F.A; g.disable(g.BLEND); g.disable(g.SCISSOR_TEST);
         if (same) { const o = W.o; W.o = W.n; W.n = o; G.wt = performance.now(); } else G.wt = 0; G.wk = k; G.ws = s;
-        const go = (src, to) => { let P = use('wvis', W.t, { N: src.t[0], M: src.t[1], O: occ.t[1] }); winCom(P, D); g.uniform1f(P.u('fine'), RW.anim() || act.length ? 20 : 42); quad(); P = use('wblur', to, { T: W.t.t[0], M: src.t[1] }); g.uniform2f(P.u('px'), 1 / a, 1 / b); quad(); };
+        const go = (src, to) => { let P = use('wvis', W.t, { N: src.t[0], M: src.t[1], O: occ.t[1] }); winCom(P, D); g.uniform1f(P.u('fine'), RW.moving() || act.length ? 20 : 42); quad(); P = use('wblur', to, { T: W.t.t[0], M: src.t[1] }); g.uniform2f(P.u('px'), 1 / a, 1 / b); quad(); };
         go(F.A, W.n); let P = use('blur', F.b2, { t: W.n.t[0] }); g.uniform2f(P.u('d'), 1 / 240, 0); quad(); P = use('blur', W.s, { t: F.b2.t[0] }); g.uniform2f(P.u('d'), 0, 1 / 135); quad(); if (act.length) go(F.B, W.m);
         RD.w++; return true;
     }
@@ -328,7 +328,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
         const FM = halo.filter(h => h.fb).slice(0, 8), fp = new Float32Array(32), fq = new Float32Array(32); FM.forEach((h, i) => { const n = wv(h.el), o = h.w0 || n, q = { s: (n.s + o.s) / 2, l: (n.l + o.l) / 2 }; h.w0 = n; fp.set([num(h.el, 'left') + h.dx, num(h.el, 'top') + h.fb, h.fw * fireX(q), h.fh * q.s], i * 4); fq.set([Math.tan(q.l * 13 * Math.PI / 180), h.rk], i * 4); });
         const ft = fireTex(FM.map(h => h.fi));
         const wt = k => ({ WE: win ? G.W[k].t[0] : F.b1.t[0], WX: win ? G.W[k].t[1] : F.b1.t[0] });
-        const com = (P, md) => { g.uniform3f(P.u('wq'), win ? 1 : 0, win ? RW.rm() : 0, lk); g.uniform4fv(P.u('FP'), fp); g.uniform4fv(P.u('FQ'), fq); g.uniform1i(P.u('fn'), ft && lk > .3 ? FM.length : 0); g.uniform3fv(P.u('U'), ub); g.uniform3fv(P.u('UC'), uc); g.uniform3fv(P.u('RC'), rc); g.uniform1i(P.u('rn'), G.rk[0] ? SE.length : 0); g.uniform1i(P.u('bn'), lk > .3 ? BL.length : 0); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('md'), md); };
+        const com = (P, md) => { g.uniform1f(P.u('wk'), win ? RW.tone() : 0); g.uniform3f(P.u('wq'), win ? 1 : 0, win ? RW.rm() : 0, lk); g.uniform4fv(P.u('FP'), fp); g.uniform4fv(P.u('FQ'), fq); g.uniform1i(P.u('fn'), ft && lk > .3 ? FM.length : 0); g.uniform3fv(P.u('U'), ub); g.uniform3fv(P.u('UC'), uc); g.uniform3fv(P.u('RC'), rc); g.uniform1i(P.u('rn'), G.rk[0] ? SE.length : 0); g.uniform1i(P.u('bn'), lk > .3 ? BL.length : 0); g.uniform1f(P.u('br'), rz); g.uniform4f(P.u('rg'), ...RG); g.uniform4fv(P.u('G'), gp); g.uniform3fv(P.u('GC'), gc); g.uniform1i(P.u('gn'), halo.length); g.uniform1f(P.u('md'), md); };
         for (const md of [1, 0]) {
             g.disable(g.BLEND); let P = use('show', null, { L: F.La.t[0], S: md ? F.La.t[1] : ft || F.La.t[1], FL: F.Fa.t[0], FS: F.Fa.t[1], N: F.A.t[0], t1: F.A.t[0], ...rt('a'), ...wt('l') }); com(P, md); g.uniform1f(P.u('mv'), 0); quad();
             if (act.length) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); act.forEach(t => {
@@ -340,7 +340,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     /* 1초에 10번 살펴보기 : 바뀐 게 있을 때만 계산 */
     function tick() {
         timer = 0; winOff(); if (!busy()) return; timer = setTimeout(tick, 1000 / FPS);
-        if (!seen() && LIST.length) return;                                    // 다이어리모드에서 불을 꺼도 책상은 미리 한 번 계산해 둬요
+        if (!seen() && LIST.length) { if (RW.live() && RW.anim()) RW.step(performance.now(), null); return; }                                    // 다이어리모드에서 불을 꺼도 책상은 미리 한 번 계산해 둬요
         if (!G) { G = init(); if (!G) { const w = RW.live(); on = false; RW.kill(); H.classList.remove('rd-on', 'rd-win'); if (!still) showMsg(w ? '이 기기에서는 창문 빛을 볼 수 없어요.' : '이 기기에서는 방 불을 끌 수 없어요.'); return; } }
         const L = els(), r = region(), moving = performance.now() < kickT, s = signOf(L, r) + (moving ? 'm' : '');
         if (LIST.some(t => !t.el.isConnected)) need = true;                    // 소품 그림을 새로 만들었어요 (책상 꾸미기 완성 · 취소) → 새 그림으로 다시 (예전엔 촛불이 멈췄어요 · 도련 01-02)
@@ -355,7 +355,7 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     const RD = window.RD = { n: 0, b: 0, w: 0 };                                    // 🔎 시험용 : 계산한 횟수 (b = 전구 자리)
     /* 소품이 움직여요 (끌기 · 떨어지기) → 이제부터 그 소품만 따로 그려요 */
     window.rdKick = L => {
-        if (!busy()) return; const now = performance.now(), fresh = now > kickT || L.some(e => !kicked.has(e)); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260;
+        if (!busy()) return; RW.shake(L); const now = performance.now(), fresh = now > kickT || L.some(e => !kicked.has(e)); if (now > kickT) kicked = new Set(); L.forEach(e => kicked.add(e)); kickT = now + 260;
         if (fresh && G && seen()) { clearTimeout(timer); tick(); } if (!raf) raf = requestAnimationFrame(frame);
     };
     window.rdSwing = () => { if (!busy()) return; swT = performance.now() + 150; if (!raf) raf = requestAnimationFrame(frame); };   // 💡 전구가 흔들리는 동안 = 화면에만 다시 (빛 계산은 안 해요)
@@ -384,10 +384,10 @@ void main(){vec2 w=vec2(v.x,1.-v.y),u=w,s=w;float al=1.;if(mv>.5){u=cq.xy+w*cq.z
     };
     function rest() { clearTimeout(timer); timer = 0; setTimeout(() => { if (!busy()) { drop(); LIST = []; } }, 800); }   // 밝아진 뒤 그래픽 그림을 비워요
     function winOff() { if (!RW.live() && H.classList.contains('rd-win')) { winEnd(); sig = ''; } }   // 커튼을 다 쳤어요
-    function winEnd() { H.classList.remove('rd-win'); RW.end(); if (!on) rest(); }
+    function winEnd() { H.classList.remove('rd-win', 'rd-back'); RW.end(); if (on !== RW.pre()) rdSet(RW.pre()); else if (!on) rest(); }   // 방 불 = 커튼을 걷기 전 그대로
     /* 🪟 커튼 · 창문이 바뀌었어요 (js/roomwin.js rwSet) */
     window.rdWin = load => {
-        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); if (G) G.wk = '';
+        if (!RW.live()) { winOff(); return; } still = !!load; if (load) H.classList.add('rd-win'); H.classList.toggle('rd-back', !rwState() && !RW.pre()); if (G) G.wk = '';
         clearTimeout(timer); tick(); if (RW.live()) requestAnimationFrame(() => H.classList.add('rd-win'));
     };
 })();

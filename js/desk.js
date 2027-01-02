@@ -142,6 +142,7 @@
             });
             stg.querySelectorAll('.dk-front').forEach(f => { if (!keep.has(f.dataset.fu)) f.remove(); });
             if (dy) dy.classList.toggle('in-box', !!(par.get(dy) && par.get(dy).k === 'in'));
+            if (window.rwPut) rwPut();                                            // 🍂 창으로 들어와 놓인 잎 (js/roomwin.js)
         }
         function deskLayer(d) {                                                   // 🛠 고른 소품 ⬆ 앞으로 · ⬇ 뒤로 · ↺ 자동
             const el = DK.sel, it = el && DK.items.find(x => x.u === el.dataset.u); if (!it) return;

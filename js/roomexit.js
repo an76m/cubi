@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/roomexit.js
    🚪 내 방 나가기 = 🌙 잠들기 (도련 11-23 · 12-04 = 왼쪽 아래 ⏻ 전원 버튼 rxPower · 앱 어디서나 늘 보여요)
-   쓰는 부품 : roomdark · doll-base-edit · doll-room · ownuse · pend · phonepaint · pref
+   쓰는 부품 : roomwin · doll-base-edit · doll-room · ownuse · pend · phonepaint · pref
    ① 로그인 때 보던 문 화면 (그림만 · 로그인 창 · 글씨 없이 · css/roomexit.css 가 같은 그림을 써요 · #driveGate 는 건드리지 않아요)
    ② 저장 못 한 것을 드라이브에 모두 올리며 게이지 (설정 · 책상 · 목록 = drvsave.js flushUpload · 모음 = coll.js collPump
       · 스티커 목록 = ownlist.js ownSerial · 못 쓴 칸 ownReplay · 실물 목록 = mine.js mineFlush) · 기다리던 것만 올려요 (새 요청을 만들지 않아요)
@@ -145,14 +145,14 @@
     /* 🌙 방 불 = 기억해요 (도련 2027-01-02 '외출 · 앱을 꺼도 · 다시 로그인해도 꺼져 있게') : 책상설정.json 'diary_room_dark' 1 | 0 · 버튼을 눌렀을 때만 적어요 (1분 모아 올리기 · 전원 끄기 · 화면 내리기 때 바로 = 다른 설정과 같은 길)
        불을 못 끄는 기기 = 밝은 방 · 적어 둔 값은 그대로 */
     const RD_KEY = 'diary_room_dark', RD_LOCAL = 'malang_room_dark';
-    window.rdLoad = () => rdSet(prefGet(RD_KEY, RD_LOCAL) === 1, true);         // js/drvload.js applyLoadedData
+    window.rdLoad = () => { const v = prefGet(RD_KEY, RD_LOCAL) === 1; if (rwState()) RW.pre(v); else rdSet(v, true); };         // js/drvload.js applyLoadedData
     function rxPop() {
         const old = document.getElementById('rxPop'); if (old) { old.remove(); return; }
         if (!window.rdCan || !rdCan()) { roomExit(); return; }
         const p = document.createElement('div'); p.id = 'rxPop'; p.className = 'rx-pop'; p.setAttribute('role', 'menu');
-        p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rdOn() ? '방 불 켜기' : '방 불 끄기'}</button>${RX_NEXT[rwState()].map(([i, t, v]) => `<button type="button" role="menuitem" data-w="${v}">${i}${t}</button>`).join('')}<button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
+        p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rwDark() ? '방 불 켜기' : '방 불 끄기'}</button>${RX_NEXT[rwState()].map(([i, t, v]) => `<button type="button" role="menuitem" data-w="${v}">${i}${t}</button>`).join('')}<button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
         const off = e => { if (e && (p.contains(e.target) || e.target.closest('#rxPower'))) return; p.remove(); removeEventListener('pointerdown', off, true); };
-        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.w) { rwGo(+b.dataset.w); return; } if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rdOn(); rdSet(v); if (rdOn() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.w) { rwGo(+b.dataset.w); return; } if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rwDark(); if (rwLight(v)) return; if (!RW.live()) rdSet(v); if (rwDark() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });   // 🪟 커튼을 걷어 둔 동안 = rwLight
         document.body.appendChild(p); addEventListener('pointerdown', off, true);
     }
     function rxPower() {

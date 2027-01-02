@@ -79,8 +79,14 @@ body:has(#roomExit.on) .rx-pw, body:has(#roomExit.on) .rx-hint { display: none; 
 html:is(.rd-on, .rd-win) .rd-cv { opacity: 1; }   /* 🪟 rd-win = 커튼을 걷었어요 (js/roomwin.js) */
 .rw-in, .rw-mo { position: absolute; z-index: 9390; pointer-events: none; } .rw-mo { z-index: 9402; mix-blend-mode: screen; }   /* 창으로 들어온 비 · 눈 · 잎 = 빛 아래 · 햇살 속 먼지 = 빛 위 */
 html.dk-bgon :is(.rw-in, .rw-mo) { display: none; }
+/* 🍂 놓인 잎 · 꽃잎 · 빗방울 (js/roomwin.js make) : 그림자 한 점 + 눕혀 돌린 그림 · 글자 크기 = 잎 크기 */
+.rw-l { position: absolute; width: 0; height: 0; pointer-events: none; }
+.rw-l::before { content: ""; position: absolute; left: -.92em; top: -.38em; width: 1.9em; height: 1em; background: radial-gradient(closest-side, rgba(104, 58, 80, .34), rgba(104, 58, 80, 0)); }
+.rw-l.thin::before { top: -.2em; height: .6em; } .rw-l.w::before { display: none; }
+.rw-l > em { position: absolute; left: -1em; top: -1em; width: 2em; height: 2em; background: center / 100% 100% no-repeat; }
 html.dk-bgon .rd-cv { display: none; }
-html.rd-on #deskStage > .dk-lights .dk-glow, html.rd-on #deskStage .dk-halo { display: none !important; }
+html.rd-on:not(.rd-win) #deskStage > .dk-lights .dk-glow, html.rd-on:not(.rd-win) #deskStage .dk-halo { display: none !important; }
+html.rd-win #deskStage > .dk-lights .dk-glow, html.rd-win #deskStage .dk-halo { transition: opacity 5s; } html.rd-win:not(.rd-back) #deskStage > .dk-lights .dk-glow, html.rd-win:not(.rd-back) #deskStage .dk-halo { opacity: 0 !important; }   /* 🪟 커튼을 치면 불빛 번짐도 천천히 돌아와요 */
 html.rd-on #deskStage > .dk-lights .dl-glow { opacity: .5; }
 html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-dim > img, html.rd-on.desk-edit.dk-sel-on #deskStage .dk-front.dk-dim img { filter: none; }   /* 어두운 방에서는 소품을 고를 때 나머지를 흐리지 않아요 */
 /* 📔 불 끈 방의 다이어리모드 (js/bookdark.js) : 책 위 · 버튼과 창 아래 · 떠오르는 동안은 다이어리를 어둡게 → 바탕이 깔리는 만큼 (--dk-open) 빛으로 바뀌어요 */
