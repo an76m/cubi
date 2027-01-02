@@ -11,7 +11,7 @@
      can  = 기능 (종류로만 · 도련 11-27 '현실처럼 · 기능을 섞지 않아요') : turn ↔ 좌우 돌리기 · light 💡 불빛 (🕯️ 불꽃) · clock 🕰 시계 · memo 📝 메모 붙이기
             rope 🎐 전구줄 (js/desklights.js) · peg 📷 집게 사진 · label 🏷️ 라벨 기계 (js/labeler.js) · camera 📷 말랑 디카 · print 🖨️ 스티커 프린터 · pad 💻 컴퓨터 · app 💿 앱 카드 · phone 📞 폰 (js/fphone.js) · cal 📅 탁상 달력
             → 기능마다 꾸미기 · 톡 = js/deskcustom.js DC_CAN
-     g    = 📦 소품 큰 묶음 (도련 12-31 · 시안 168) : store 🗄️ 수납용품 (담는 것) · acc 🎀 악세사리 (다는 것) · 없으면 elec 이면 🔌 전자기기 · 나머지 (새 종류 폴더도) 🪴 장식품 (놓고 보는 것) → DESK_GRP · dkGrpOf · 📦 소품함 왼쪽 · 🧁 상품공방 목록이 같이 써요 (상품 폴더 · 드라이브는 안 나눠요)
+     g    = 📦 소품 큰 묶음 (도련 12-31 · 시안 168) : store 🗄️ 수납 · 책상 (담는 것 + 🪵 책상판) · acc 🎀 악세사리 (다는 것) · 없으면 elec 이면 🔌 전자기기 · 나머지 (새 종류 폴더도) 🪴 장식 · 벽지 (놓고 보는 것 + 🧱 벽지) → DESK_GRP · dkGrpOf · 📦 소품함 왼쪽 · 🧁 상품공방 목록이 같이 써요 (상품 폴더 · 드라이브는 안 나눠요)
      furn = 🗄 가구 (도련 12-04) : 늘 다른 소품 · 다이어리 뒤 층 (js/desk.js dkLayers)
      elec = 🔌 전자기기 (도련 12-19) : 🏪 가게 🔌 전자기기 코너에 놓여요
      sk   = 🏪 샵 · 📦 소품함에만 보이는 꾸밈 칸 (🧱 벽지 · 🪵 책상판 = 소품이 아니에요 · js/deskskin.js) */
@@ -43,9 +43,9 @@ const DESK_KINDS = {
     pin: { n: '뱃지', g: 'acc', ic: '📌' }, patch: { n: '와펜', g: 'acc', ic: '🧵' },   // 📌 🧵 천 · 가죽 바인더에 달아요 (js/dyacc.js)
     어항: { n: '어항', ic: '🐠' }   // 🐠 수족관 (js/aquarium.js · 톡 = 3D + 돌보기)
 };
-const DESK_SKIN_KINDS = { wallpaper: { n: '벽지', ic: '🧱', sk: 'wall' }, desktop: { n: '책상', ic: '🪵', sk: 'top' } };
-const DESK_GRP = [['store', '🗄️', '수납용품'], ['elec', '🔌', '전자기기'], ['deco', '🪴', '장식품'], ['acc', '🎀', '악세사리'], ['base', '🧱', '벽지 · 책상']];   // 📦 소품 큰 묶음 (보이는 차례) · 🏪 가게 코너도 이 묶음 그대로 (js/shopscene.js · 도련 12-31)
-const dkGrpOf = k => DESK_SKIN_KINDS[k] ? 'base' : (DESK_KINDS[k] || {}).g || ((DESK_KINDS[k] || {}).elec ? 'elec' : 'deco');   // 종류 → 큰 묶음
+const DESK_SKIN_KINDS = { wallpaper: { n: '벽지', g: 'deco', ic: '🧱', sk: 'wall' }, desktop: { n: '책상', g: 'store', ic: '🪵', sk: 'top' } };
+const DESK_GRP = [['store', '🗄️', '수납 · 책상'], ['elec', '🔌', '전자기기'], ['deco', '🪴', '장식 · 벽지'], ['acc', '🎀', '악세사리']];   // 📦 소품 큰 묶음 (보이는 차례) · 🏪 가게 코너도 이 묶음 그대로 (js/shopscene.js · 도련 12-31)
+const dkGrpOf = k => (DESK_KINDS[k] || DESK_SKIN_KINDS[k] || {}).g || ((DESK_KINDS[k] || {}).elec ? 'elec' : 'deco');   // 종류 → 큰 묶음
 const dkKindCan = k => ((DESK_KINDS[k] || {}).can || []).slice();               // 그 종류 기능
 const dkKindFurn = k => !!(DESK_KINDS[k] || {}).furn;                            // 🗄 가구인가요
 const dkKindName = k => (DESK_KINDS[k] || DESK_SKIN_KINDS[k] || {}).n || String(k || '');   // 이름 (표에 없으면 종류 그대로 = 새 종류 폴더 이름)

@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/deskbox.js
    📦 소품함 창
-   쓰는 부품 : deskown · deskitem · deskdef · deskskin · desk · deskedit · deskbag */
+   쓰는 부품 : deskown · deskitem · deskdef · deskskin · desk · app · deskbag */
 
         /* 📦 소품 보관함 창 */
         /* 🗂 보관함 종류 칸 (도련 10-27 · 드라이브 종류 폴더와 같은 이름 : 서랍장 · 시계 · 책꽂이 … · 많아져도 찾기 쉽게) : 가진 종류만 · [이름 개수] */
@@ -31,24 +31,25 @@
             if (DK.boxSel && !rows.some(o => o.u === DK.boxSel)) DK.boxSel = null;
             const tab = (kk, n, c, cls) => `<button type="button" class="iv-tab${kk === k ? ' on' : ''}${cls || ''}" onclick="deskBoxTab('${kk}')"><span>${n}</span><i>${c || ''}</i></button>`;
             const side = tab('all', '전체', IT.length, ' all') + DESK_GRP.map(([g, ic, n]) => {
-                const L = g === 'base' ? SK.map(([kk, m]) => [kk, m, dsCount(kk)]) : kinds.filter(kk => dkGrpOf(kk) === g).map(kk => [kk, dkKN(kk), IT.filter(o => dkKindOf(o) === kk).length]);
+                const L = kinds.filter(kk => dkGrpOf(kk) === g).map(kk => [kk, dkKN(kk), IT.filter(o => dkKindOf(o) === kk).length]).concat(SK.filter(x => dkGrpOf(x[0]) === g).map(([kk, m]) => [kk, m, dsCount(kk)]));
                 return tab('g:' + g, `${ic} ${n}`, L.reduce((a, x) => a + x[2], 0), ' grp' + (g === gOn ? ' op' : '')) + (g === gOn ? L.filter(x => x[2] || x[0] === k).map(x => tab(x[0], x[1], x[2], ' kid')).join('') : '');
             }).join('');   // ✨ 새 모습 (js/snap.js · 있을 때만)
-            if (gOn === 'base') {                                       // 🧱 벽지 · 🪵 책상 : 톡 = 쓰기 · 🗑 버리기 (js/deskskin.js)
-                const cs = k === 'g:base' ? SK.flatMap(x => dsBoxCells(x[0])) : dsBoxCells(k);
+            if (SK.some(x => x[0] === k)) {                                     // 🧱 벽지 · 🪵 책상 : 톡 = 쓰기 · 🗑 버리기 (js/deskskin.js)
+                const cs = dsBoxCells(k);
                 box.innerHTML = `<div class="iv-body"><div class="iv-side">${side}</div><div class="iv-box"><div class="iv-in">${cs.join('')}${'<span class="iv-c empty"></span>'.repeat(Math.max(0, DK_BOX_MIN - cs.length))}</div>`
-                    + `<div class="iv-name"><b>${k === 'g:base' ? '' : dsName(k)}</b><small>톡 = ${k === 'wallpaper' ? '벽 전체에 바르기' : k === 'g:base' ? '바꾸기' : '책상 바꾸기'}${DK.edit ? ' · ✔ 완성 때 저장' : ''}</small></div></div></div>`;
+                    + `<div class="iv-name"><b>${dsName(k)}</b><small>톡 = ${k === 'wallpaper' ? '벽 전체에 바르기' : '책상 바꾸기'}${DK.edit ? ' · ✔ 완성 때 저장' : ''}</small></div></div></div>`;
                 const sd2 = box.querySelector('.iv-side'); if (sd2 && sTop != null) sd2.scrollTop = sTop;
                 return;
             }
             const cells = rows.map(o => `<button type="button" class="iv-c ${o.at === 'desk' ? 'desk' : 'box'}${o.u === DK.boxSel ? ' sel' : ''}" title="${dkName(o)}" onclick="deskBoxPick('${o.u}')"><img${window.accKind && accKind(o.id) ? ' class="kr-ic"' : ''} src="${htmlEsc(window.accKind && accKind(o.id) && dkCat(o.id).pic || dkSrc(o))}" data-art-u="${o.u}" alt="" loading="lazy">${o.at === 'desk' ? '<em>🪑</em>' : ''}</button>`);
+            if (k.startsWith('g:')) SK.filter(x => dkGrpOf(x[0]) === gOn).forEach(x => cells.push(...dsBoxCells(x[0])));   // 🧱 벽지 · 🪵 책상판 = 그 묶음 뒤에 같이 (톡 = 바꾸기)
             const none = k === 'all' || !rows.length ? '' : `<button type="button" class="iv-c no" title="책상에서 모두 넣기" onclick="deskBoxAllIn()"><b>⊘</b></button>`;
             const fill = Math.max(0, DK_BOX_MIN - (none ? 1 : 0) - cells.length);
             const o = rows.find(x => x.u === DK.boxSel);
             const act = o ? (o.at === 'box' ? `<button type="button" class="btn primary" onclick="deskPut('${o.u}', 'desk')">🪑 책상에 놓기</button>` : `<button type="button" class="btn" onclick="deskPut('${o.u}', 'box')">📦 넣기</button>`)
                 + `<button type="button" class="btn iv-del" onclick="deskDiscard('${o.u}')" aria-label="버리기">🗑</button>` : '';
             box.innerHTML = `<div class="iv-body"><div class="iv-side">${side}</div><div class="iv-box"><div class="iv-in">${none}${cells.join('')}${'<span class="iv-c empty"></span>'.repeat(fill)}</div>`
-                + `<div class="iv-name">${o ? `<b>${dkName(o)}</b><small>${o.at === 'desk' ? '🪑 책상 위' : '📦 보관 중'}</small>` : rows.length ? '' : '<small>아직 없어요 · 🏪 기본상품점에서 받아요</small>'}</div>${o ? `<div class="iv-foot">${act}</div>` : ''}</div></div>`;
+                + `<div class="iv-name">${o ? `<b>${dkName(o)}</b><small>${o.at === 'desk' ? '🪑 책상 위' : '📦 보관 중'}</small>` : cells.length ? '' : '<small>아직 없어요 · 🏪 기본상품점에서 받아요</small>'}</div>${o ? `<div class="iv-foot">${act}</div>` : ''}</div></div>`;
             const sd = box.querySelector('.iv-side'); if (sd && sTop != null) sd.scrollTop = sTop;   // 왼쪽 목록은 보던 자리 그대로
             const g = box.querySelector('.iv-in'); if (g && DK.boxSel) g.scrollTop = gTop;
         }

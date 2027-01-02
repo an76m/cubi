@@ -145,7 +145,6 @@
             store: () => `<g transform="translate(-4 -2) scale(.8)">${A['desk:drawer']()}</g><g transform="translate(23 20) scale(.68)">${A['desk:basket']()}</g>`,
             deco: () => `<g transform="translate(18 -3) scale(.82)">${A['desk:vase']()}</g><g transform="translate(-6 18) scale(.72)">${A['desk:candle']()}</g>`,
             acc: () => A['desk:keyring'](),
-            base: () => `<g transform="translate(-3 -4) scale(.78)">${A['desk:wallpaper']()}</g><g transform="translate(16 20) scale(.74)">${A['desk:desktop']()}</g>`,
             'desk:keyring': () => `${wire('M39 25C30 18 27 4 36 3C45 4 42 18 39 25', '#ff9fbd', 2)}<rect x="33.5" y="19" width="8" height="7" rx="1.6" fill="#e6e9f0" ${O2}/>
                 ${[['#fff', 29.4], ['#9fd0f5', 34.8]].map(([c, y]) => `<circle cx="37.5" cy="${y}" r="3" fill="${c}" ${O2}/>`).join('')}
                 <g ${S}><path d="M37.5 43C41 35 55 37 54 47.5C53.4 54 44 59 37.5 63C31 59 21.6 54 21 47.5C20 37 34 35 37.5 43Z" fill="${F('kyr')}" ${O}/></g><path d="M37.5 46.4C40.4 40.4 51 41.4 50.6 47.8C50 52.4 43 56 37.5 59.4C32 56 25 52.4 24.4 47.8C24 41.4 34.6 40.4 37.5 46.4Z" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.4 1.9"/>

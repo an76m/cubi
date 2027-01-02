@@ -11,7 +11,7 @@
         const DOOR_W = 1672, DOOR_H = 941;
         const SHOP_SIGN = { cx: 835, cy: 431, w: 393, h: 148 };                   // 문 알림판 안쪽 (그림 px · 10-28 새 그림)
         /* 🏪 코너 그림 · 간판 · 아이콘 자리 = 서버 상품 '샵' (상품공방 🏪 샵 배치 · 도련 11-04 : 코너가 늘거나 종류가 늘어도 코드를 고치지 않게)
-           P.구역 = stk(입구 · 스티커) · tool · gd · 📦 소품 큰 묶음 (js/deskdef.js DESK_GRP : store 수납용품 · elec 전자기기 · deco 장식품 · acc 악세사리 · base 벽지 · 책상 · 도련 12-31 책상소품을 카테고리대로) · P.간판 = [가운데 x, y, 폭, 높이] · P.자리 = { 열쇠: [x, y] } · P.길 = { 구역: [x, y, l|r] } (입구의 다른 구역 가는 팻말) · 모두 그림 px
+           P.구역 = stk(입구 · 스티커) · tool · gd · 📦 소품 큰 묶음 (js/deskdef.js DESK_GRP : store 수납 · 책상 · elec 전자기기 · deco 장식 · 벽지 · acc 악세사리 · 도련 12-31 책상소품을 카테고리대로) · P.간판 = [가운데 x, y, 폭, 높이] · P.자리 = { 열쇠: [x, y] } · P.길 = { 구역: [x, y, l|r] } (입구의 다른 구역 가는 팻말) · 모두 그림 px
            구역 하나라도 없거나 모자라면 = 가게를 열지 않아요 (빈 값을 짐작하지 않아요 · 기본상품점 창으로) */
         const SHOP_DK = DESK_GRP.map(g => g[0]), shopDk = c => SHOP_DK.includes(c), SHOP_CN = ['stk', 'tool', 'gd'].concat(SHOP_DK);
         const SHOP_OPT = SHOP_DK;                                                 // 📦 소품 묶음 = 그림이 있으면 열리는 구역 (없으면 팻말만 없어요)
@@ -54,7 +54,7 @@
             return el;
         }
         /* 🔵 가게 아이콘 테두리 색 (도련 12-04 · css .shop-spot) = 구역마다 하나 (소품도 묶음마다 코너라서 · 도련 12-31) */
-        const SPOT_CN = { tool: '#a585e6', gd: '#47b99e', store: '#47b99e', elec: '#5c9be6', deco: '#f2a04e', acc: '#f27fa5', base: '#a585e6' };
+        const SPOT_CN = { tool: '#a585e6', gd: '#47b99e', store: '#47b99e', elec: '#5c9be6', deco: '#f2a04e', acc: '#f27fa5' };
         const shopSpotCol = () => SPOT_CN[SC.corner] || '#f27fa5';
         function shopSpotsPaint() {
             const el = document.getElementById('shopScene'), box = el && el.querySelector('.shop-spots'); if (!box) return;
