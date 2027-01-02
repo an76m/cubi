@@ -110,6 +110,8 @@
             if (Math.abs(b.a) < .002 && Math.abs(b.w) < .02) b.a = b.w = 0;
         });
     }
+    /* 🪟 열린 창으로 든 바람 (js/roomwin.js) = 전구를 살짝 밀어요 */
+    window.dlWind = (v, dt) => { if (!S.size) return; S.forEach(st => bulbs(st).forEach((b, i) => { if (!b.hold) b.w += v * dt * (16 + 9 * Math.sin(i * 1.7 + performance.now() / 430)); })); if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); } };
     window.dlHit = () => HIT;                                                 // 방금 누른 것이 전구였나 (js/deskcustom.js dcTap)
 
     /* ---------- 그리기 ---------- */

@@ -135,8 +135,12 @@
     window.roomExit = roomExit;
 
     /* ⏻ 전원 버튼 (도련 12-04 · 예전 오른쪽 위 '외출 ▾ → 잠들기') : 왼쪽 아래 · 앱 어디서나 늘 보여요 (책상 · 다이어리 · 장소 · 창 위에도 · 📱 = 하단 메뉴 위)
-       톡 = 작은 창 [💡 방 불 끄기 / 켜기] [⏻ 전원 끄기] (도련 01-01 · js/roomdark.js) · 방도 다이어리도 안 보이면 (📱 · 장소 · 창) 바로 전원 끄기 · 잠드는 동안은 숨어요 */
+       톡 = 작은 창 [💡 방 불 끄기 / 켜기] [커튼 · 창문] [⏻ 전원 끄기] (도련 01-01 · 01-02 · js/roomdark.js · js/roomwin.js) · 방도 다이어리도 안 보이면 (📱 · 장소 · 창) 바로 전원 끄기 · 잠드는 동안은 숨어요 */
     const RX_LAMP = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v6" stroke="#7b5a63" stroke-width="2.4" stroke-linecap="round"/><path d="M6 19a10 11 0 0 1 20 0z" fill="#ffd9e4" stroke="#7b5a63" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20a4 4.500 0 0 0 8 0z" fill="#ffe28a" stroke="#7b5a63" stroke-width="2"/></svg>';
+    const RX_CUR = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26" stroke="#7b5a63" stroke-width="2.6" stroke-linecap="round"/><path d="M5 6h9c0 9-3 14-8 17l-1 4zM27 6h-9c0 9 3 14 8 17l1 4z" fill="#ffd9e4" stroke="#7b5a63" stroke-width="2.1" stroke-linejoin="round"/></svg>';
+    const RX_WIN = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="23" rx="2.5" fill="#dff1ff" stroke="#7b5a63" stroke-width="2.2"/><path d="M16 4v23M5 15.500h22" stroke="#7b5a63" stroke-width="2"/><path d="M3 28.500h26" stroke="#7b5a63" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    /* 🪟 커튼을 걷어야 창문을 열고 · 창문을 닫아야 커튼을 쳐요 (도련 01-02) → 지금 할 수 있는 것만 보여요 [그림, 이름, 바꿀 상태] */
+    const RX_NEXT = [[[RX_CUR, '커튼 걷기', 1]], [[RX_CUR, '커튼 치기', 0], [RX_WIN, '창문 열기', 2]], [[RX_WIN, '창문 닫기', 1]]];
     const RX_OFF = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.500 9.500a9 9 0 1 0 11 0M16 4v11" fill="none" stroke="#e0567f" stroke-width="3" stroke-linecap="round"/></svg>';
     /* 🌙 방 불 = 기억해요 (도련 2027-01-02 '외출 · 앱을 꺼도 · 다시 로그인해도 꺼져 있게') : 책상설정.json 'diary_room_dark' 1 | 0 · 버튼을 눌렀을 때만 적어요 (1분 모아 올리기 · 전원 끄기 · 화면 내리기 때 바로 = 다른 설정과 같은 길)
        불을 못 끄는 기기 = 밝은 방 · 적어 둔 값은 그대로 */
@@ -146,9 +150,9 @@
         const old = document.getElementById('rxPop'); if (old) { old.remove(); return; }
         if (!window.rdCan || !rdCan()) { roomExit(); return; }
         const p = document.createElement('div'); p.id = 'rxPop'; p.className = 'rx-pop'; p.setAttribute('role', 'menu');
-        p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rdOn() ? '방 불 켜기' : '방 불 끄기'}</button><button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
+        p.innerHTML = `<button type="button" role="menuitem" data-k="light">${RX_LAMP}${rdOn() ? '방 불 켜기' : '방 불 끄기'}</button>${RX_NEXT[rwState()].map(([i, t, v]) => `<button type="button" role="menuitem" data-w="${v}">${i}${t}</button>`).join('')}<button type="button" role="menuitem" data-k="off">${RX_OFF}전원 끄기</button>`;
         const off = e => { if (e && (p.contains(e.target) || e.target.closest('#rxPower'))) return; p.remove(); removeEventListener('pointerdown', off, true); };
-        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rdOn(); rdSet(v); if (rdOn() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.remove(); off(); if (b.dataset.w) { rwGo(+b.dataset.w); return; } if (b.dataset.k !== 'light') { roomExit(); return; } const v = !rdOn(); rdSet(v); if (rdOn() === v) prefSet(RD_KEY, RD_LOCAL, v ? 1 : 0); });
         document.body.appendChild(p); addEventListener('pointerdown', off, true);
     }
     function rxPower() {

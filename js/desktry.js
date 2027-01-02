@@ -72,8 +72,8 @@
     function start(c, skin, S, book, bk) {
         const st = q('deskStage'); if (!st || R) return;
         /* 1) 내 책상 떼어 두기 */
-        R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && rdOn()), on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
-        if (R.dark) rdSet(false); window.dkGdWait = (window.dkGdWait || 0) + 1;    // ✏️ 내 문구 정리(봉투)는 내 책상에서만
+        R = { st, DK: Object.assign({}, DK), ds: [DS.edit, DS.gone], edit: H.classList.contains('desk-edit'), date: spotCopy(currentDate), dark: !!(window.rdOn && rdOn()), cur: window.rwState ? rwState() : 0, on: H.classList.contains('desk-on'), win: SHELF.map(id => q(id)).filter(m => m && m.style.display && m.style.display !== 'none').map(m => [m, m.style.display]) };
+        if (R.dark) rdSet(false); if (R.cur) rwSet(0, true); window.dkGdWait = (window.dkGdWait || 0) + 1;    // ✏️ 내 문구 정리(봉투)는 내 책상에서만
         R.win.forEach(([m]) => { m.style.display = 'none'; });
         const ns = document.createElement('div'); ns.id = 'deskStage'; ns.className = 'desk-stage'; ns.innerHTML = deskStageIn(); st.replaceWith(ns);
         Object.keys(DK).forEach(k => delete DK[k]); Object.assign(DK, dkFresh(), { bare: 1 });   // bare = 넣을 것이 없는 책상 (js/deskdrawer.js)
@@ -120,7 +120,7 @@
         if (DK.filing) { DK.filing = false; if (!DK.edit) dkSave(); }            // 그사이 파일이 만들어진 소품 번호
         dkBuild(); curSet(B.date);
         draw(true); deskModeRender(); if (DK.edit) { deskSelect(null); deskEditPaint(); }
-        if (window.rdSet && rdOn() !== B.dark) rdSet(B.dark); if (window.fpSync) fpSync();
+        if (window.rdSet && rdOn() !== B.dark) rdSet(B.dark); if (B.cur) rwSet(B.cur, true); if (window.fpSync) fpSync();
         B.win.forEach(([m, d]) => { m.style.display = d; });
     };
     window.deskTryOn = () => !!R;

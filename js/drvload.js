@@ -192,7 +192,7 @@
             if (typeof bgmLoadPref === 'function') bgmLoadPref();           // 🎵 배경음악 음량 · 반복 · 섞기 (js/bgm.js)
             handLoad();                                                      // ✋ 쓰는 손
             deskSync(); if (window.deskModeRender) deskModeRender();         // 🪑 책상 · 📖 다이어리 바탕 = 불러온 설정으로
-            if (window.rdLoad) rdLoad();                                     // 🌙 불 끈 방 그대로 (js/roomexit.js)
+            if (window.rdLoad) { rdLoad(); rwLoad(); }                                     // 🌙 불 끈 방 그대로 (js/roomexit.js)
             if (typeof dyLoad === 'function') dyLoad();                     // 📒 고른 다이어리 (js/dybox.js)
             if (typeof dyFirst === 'function') dyFirst();                   // 🎁 처음 온 다꾸러의 다이어리 (js/dyfirst.js)
             if (typeof bgoSync === 'function') bgoSync();                   // 🌈 처음 온 다꾸러 = 상품공방 '처음받기' 배경지 · 목록이 없으면 되살리기 (js/bgown.js)

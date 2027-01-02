@@ -1,6 +1,6 @@
 /* 말랑달콤 다이어리 - js/dash.js
    📊 백엔드 상황판 (도련 11-17 · Esc = 닫기 · 🪟 앱과 따로 창 (팝업 · 윗단 잡고 옮기기 · 막히면 앱 안에 옮길 수 있는 창) · 개발 중 도련 QA 용 · 상품공방처럼 써 보면서 고쳐요)
-   쓰는 부품 : prod · drvpeek · settings · coll · diag · drvname · drvfile
+   쓰는 부품 : drvpeek · coll · prod · settings · app · attend · diag
    - 다른 파일을 고치지 않아요 : fetch 를 감싸서 모든 요청을 기록 + 몇 개의 전역 함수(loadFromDrive · applyLoadedData · deskItemsRender · openCoverAnimated)에 시각 표시
    - 요약 = 🌐 종류별 요청 수 (도련 11-25 · 드라이브 · 깃허브 · 상품 서버 · 앱스크립트 · 구글 로그인 · 그 밖 · 이번 실행 / 오늘) · 드라이브 점수 · 한도는 '드라이브 요청' · '사용자 수' 탭
    - 탭 : 요약 · 드라이브 요청 · 사용자 수 · 속도 · 데이터 · 브라우저 저장 · 상태 · 기록(날마다)
@@ -259,7 +259,7 @@
         const st = DOC.createElement('style'); st.textContent = css + (DOC !== document ? POP_CSS : ''); DOC.head.appendChild(st);
         p = DOC.createElement('div'); p.id = 'dashP';
         p.innerHTML = `<div class="dh"><b>📊 백엔드 상황판</b>${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}<button data-a="copy">📋 복사</button><button data-a="x">✕</button></div><div class="db"></div>`;
-        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { D.tab = b.dataset.t; paint(true); } else if (b.dataset.a === 'x') dashToggle(false); else if (b.dataset.a === 'copy') copy(b); else if (b.dataset.a === 'undo') undoStamp(b); else if (b.dataset.a === 'idDel') idDel(b); else if (b.dataset.a === 'keyForget') { try { localStorage.removeItem(TEST_KEY); } catch (er) {} b.textContent = '✅ 열쇠를 잊었어요'; } else if (b.dataset.a === 'upd') { UPD.txt = ''; paint(true); updRun(); } else if (b.dataset.a === 'wipe') { if (window.wipeAsNew) { try { window.focus(); } catch (x) { } wipeAsNew(); } } else if (b.dataset.a === 'bclear') { if (window.clearBrowserStore) { try { window.focus(); } catch (x) { } clearBrowserStore(); } } else if (b.dataset.a === 'reset') { if (confirm('날마다 기록을 지울까요?')) { days = {}; localStorage.removeItem(DAYS_KEY); paint(true); } } });
+        p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rw) { const [k, v] = b.dataset.rw.split(':'); if (k === 'go') rwTest({ go: v }); else rwTest({ [k]: v === '' ? null : +v }); return; } if (b.dataset.t) { D.tab = b.dataset.t; paint(true); } else if (b.dataset.a === 'x') dashToggle(false); else if (b.dataset.a === 'copy') copy(b); else if (b.dataset.a === 'undo') undoStamp(b); else if (b.dataset.a === 'idDel') idDel(b); else if (b.dataset.a === 'keyForget') { try { localStorage.removeItem(TEST_KEY); } catch (er) {} b.textContent = '✅ 열쇠를 잊었어요'; } else if (b.dataset.a === 'upd') { UPD.txt = ''; paint(true); updRun(); } else if (b.dataset.a === 'wipe') { if (window.wipeAsNew) { try { window.focus(); } catch (x) { } wipeAsNew(); } } else if (b.dataset.a === 'bclear') { if (window.clearBrowserStore) { try { window.focus(); } catch (x) { } clearBrowserStore(); } } else if (b.dataset.a === 'reset') { if (confirm('날마다 기록을 지울까요?')) { days = {}; localStorage.removeItem(DAYS_KEY); paint(true); } } });
         p.addEventListener('input', e => { const i = e.target; if (i.dataset.c) { calc[i.dataset.c] = +i.value || 0; try { localStorage.setItem(CALC_KEY, JSON.stringify(calc)); } catch (x) { } paintSoon(); } else if (i.dataset.f != null) { D.filt = i.value; paintSoon(); } });
         p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); dashToggle(false); } e.stopPropagation(); });   // 상황판 안에서 누른 키는 앱으로 안 가요 (Esc = 닫기)
         if (DOC === document) drag(p);
@@ -507,7 +507,10 @@ ${s.ss.length ? `<h4>🗂 sessionStorage (${s.ss.length}개 · 이 탭만)</h4>$
             + row('undo', '🧪 오늘 도장 되돌리기', '오늘 출석 도장을 지우고 오늘 받은 하트를 빼요 → 다시 찍어 볼 수 있어요')
             + row('idDel', '🧪 내 주민증 지우기', '서버의 내 닉네임 + 이 기기의 증명사진 · 발급일을 지워요 → 처음 발급부터 다시 (하트는 그대로) · 처음 한 번 말랑달콤 열쇠')
             + row('wipe', '🧨 새 사용자로 처음부터', '내 드라이브 말랑달콤 폴더 · 숨은 공간 · 서버의 내 기록 (회원 목록 · 저금 · 선물) · 이 브라우저를 모두 지우고 바로 새로고침 (앱 창에서 · 「지우기」 입력)')   // 🧨 브라우저 저장 탭에서 옮겼어요 (도련 12-11 · 시험할 때 나를 지우기)
-            + row('keyForget', '🔑 열쇠 잊기', '이 기기에 기억한 말랑달콤 열쇠를 지워요');
+            + row('keyForget', '🔑 열쇠 잊기', '이 기기에 기억한 말랑달콤 열쇠를 지워요')
+            /* 🪟 창밖 바꿔 보기 (js/roomwin.js rwTest · 새로고침하면 오늘 날씨로) */
+            + '<p style="margin:14px 0 4px;color:#c25a80;font-weight:800">🪟 창밖 바꿔 보기 <small style="color:#9a7a88">커튼이 저절로 걷혀요 · 새로고침하면 오늘 날씨로 돌아가요</small></p>'
+            + [['시각', 'h', [['지금', ''], ['새벽', 5], ['해돋이', 6.5], ['아침', 8.5], ['점심', 12.5], ['오후', 15.5], ['해 질 녘', 17.3], ['노을', 18.3], ['저녁', 20.5], ['한밤', 0.1]]], ['날씨', 'wx', [['맑음', 0], ['흐림', 1], ['비', 2], ['천둥번개', 3], ['눈', 4]]], ['비 · 눈 양', 'am', [['조금', 0], ['보통', 1], ['많이', 2]]], ['바람', 'wd', [['없음', 0], ['산들', 1], ['센', 2]]], ['계절', 'sn', [['봄', 0], ['여름', 1], ['가을', 2], ['겨울', 3]]], ['지나가기', 'go', [['새', 'bird'], ['나비', 'fly'], ['번개', 'bolt']]]].map(([n, k, L]) => `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 4px"><small style="min-width:64px;color:#9a7a88">${n}</small>${L.map(([t, v]) => `<button data-rw="${k}:${v}">${t}</button>`).join('')}</div>`).join('');
     }
     async function idDel(b) {                                                  // 🧪 내 주민증 지우기 (서버 = 관리 열쇠로 닉네임 비우기 · quiet = '지워졌어요' 안내 없이)
         const me = window.memberMe ? memberMe() : '';
