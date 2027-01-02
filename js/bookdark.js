@@ -65,7 +65,7 @@ void main(){vec2 p=vec2(v.x,1.-v.y)*wh;float h=hi(p),bar=Q.z>Q.x?smoothstep(.7,-
     const up = () => !document.hidden && H.classList.contains('desk-show');
     function look1() {                                                       // 바뀐 게 있으면 그려요 → 바뀌었나
         if (!X && !(X = init())) return false;
-        if (RW.live()) RW.step(performance.now(), null); sky = RW.sky(); dim = RW.live() ? .4 + .6 * RW.lk() : 1; lit1 = RW.live() ? RW.rm() : 0;                 // 구름 · 번개 · 시각도 여기서 흘러가요 (책상이 안 보이는 동안)
+        if (RW.live()) RW.step(performance.now(), null); sky = RW.sky(); dim = RW.live() ? .4 + .6 * RW.lk() : 1; lit1 = RW.live() ? Math.min(1, RW.rm() * 1.1) : 0;                 // 구름 · 번개 · 시각도 여기서 흘러가요 (책상이 안 보이는 동안)
         const B = look(), A = window.rdLamps ? rdLamps() : [], r = b => b ? [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)).join() : '-', s = [innerWidth, innerHeight, r(B.k), r(B.g), Math.round(B.sp), r(B.h), B.t, B.f].join('|'), ls = JSON.stringify(A) + (sky ? [...sky.w, ...sky.s].map(v => v.toFixed(2)) + sky.sd + RW.amb() : '') + dim.toFixed(2) + lit1.toFixed(2) + RW.tone().toFixed(3), ch = s !== sig;
         if (ch || ls !== lit || A.some(l => l.fire)) { sig = s; lit = ls; draw(B, A); } return ch;
     }
