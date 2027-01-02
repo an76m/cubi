@@ -99,7 +99,8 @@ float veil(vec3 p,vec2 L){vec2 w=wat(p,L);return(1.-cur(w,8.+(p.x+X0)*.004).y)*b
 void main(){vec4 m4=texture(M,v);vec3 m=m4.rgb,n=nor(v),p=pos(wld(v),m);float s=m.b,sc=1.-m4.a;vec4 t=mix(texture(T0,v),texture(T,v),fd),bn=texture(BN,v);vec3 V=normalize(vec3((960.-p.x)*.25,-360.,900.));bool tb=n.y<-.8&&s<.44;
  vec3 cT=mix(vec3(1.),vec3(1.20,.80,.86),veil(p,wa>=wb?LA:LB));float side=mix(1.10,.84,smoothstep(0.,1920.,p.x));vec3 E=amb*side*(1.-.10*n.y-.16*n.x)*mix(1.,open,dkk),X=vec3(0.);E+=cs*(wa*bn.r+wb*bn.g)*vec3(.20,.165,.17);float q=0.;
  if(wa>.003){float k=t.r>.004?t.r*mv(p,LA):0.;one(LA,cs*cT*wa,k,t.b,n,V,p,s,tb,E,X);q=max(q,k*wa);}if(wb>.003){float k=t.g>.004?t.g*mv(p,LB):0.;one(LB,cs*cT*wb,k,t.a,n,V,p,s,tb,E,X);q=max(q,k*wb);}
- E+=vec3(.72,.80,1.12)*flash*(.20*side+1.15*q);float g=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;a=vec4(sqrt(min(E*(1.-sc)*.5,1.))+g,1.);b=vec4(sqrt(min(X*(1.-sc),1.))+g,1.);}`
+ E+=vec3(.72,.80,1.12)*flash*(.20*side+1.15*q);float g=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;a=vec4(sqrt(min(E*(1.-sc)*.5,1.))+g,sc);   /* 비침 자리 = 💻 켜진 화면 (js/roomdark.js show) */
+ b=vec4(sqrt(min(X*(1.-sc),1.))+g,1.);}`
     };
 
     /* ---------- 창밖 나무 그림자 (봄 벚꽃 · 여름 잎 · 가을 단풍 · 겨울 가지 = 그림 한 장의 네 칸) ---------- */
